@@ -15,7 +15,7 @@ export default function SolutionCatalogEntryModal({
   saving = false,
   interventionOptions = [],
   onClose,
-  onSave
+  onSave,
 }) {
   const ss = useAdminSupportSettingsCopy();
   const m = ss.modals.solution;
@@ -23,25 +23,40 @@ export default function SolutionCatalogEntryModal({
   const isCreate = mode === "create";
   const isAction = draft.category === "action";
   const categoryLabel = isAction ? m.categoryAction : m.categoryIntervention;
-  const interventionChoices = Array.isArray(interventionOptions) ? interventionOptions.filter(Boolean) : [];
+  const interventionChoices = Array.isArray(interventionOptions)
+    ? interventionOptions.filter(Boolean)
+    : [];
   const hasIntervention = Boolean(String(draft.intervention || "").trim());
   const canSubmit = Boolean(String(draft.label || "").trim()) && (!isAction || hasIntervention);
-  const patchDraft = patch => setDraft(prev => ({
-    ...prev,
-    ...patch
-  }));
-  const handleSubmit = event => {
+  const patchDraft = (patch) =>
+    setDraft((prev) => ({
+      ...prev,
+      ...patch,
+    }));
+  const handleSubmit = (event) => {
     event.preventDefault();
     if (!canSubmit) return;
     onSave?.();
   };
-  const modalTitle = isCreate ? isAction ? m.createActionTitle : m.createInterventionTitle : interpolate(m.editTitle, {
-    name: draft.label || categoryLabel.toLowerCase()
-  });
-  return createPortal(<div className={layout.overlay} onClick={onClose} role="presentation">
-      <div className={layout.shell} style={{
-      maxWidth: "min(480px, 100%)"
-    }} onClick={e => e.stopPropagation()} role="dialog" aria-modal="true" aria-labelledby="solution-catalog-modal-title">
+  const modalTitle = isCreate
+    ? isAction
+      ? m.createActionTitle
+      : m.createInterventionTitle
+    : interpolate(m.editTitle, {
+        name: draft.label || categoryLabel.toLowerCase(),
+      });
+  return createPortal(
+    <div className={layout.overlay} onClick={onClose} role="presentation">
+      <div
+        className={layout.shell}
+        style={{
+          maxWidth: "min(480px, 100%)",
+        }}
+        onClick={(e) => e.stopPropagation()}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="solution-catalog-modal-title"
+      >
         <div className={layout.accentBar} aria-hidden />
         <header className={layout.header}>
           <div className={layout.headerMain}>
@@ -56,7 +71,13 @@ export default function SolutionCatalogEntryModal({
               <p className={layout.subtitle}>{m.subtitle}</p>
             </div>
           </div>
-          <button type="button" className={layout.closeBtn} onClick={onClose} disabled={saving} aria-label={m.closeAria}>
+          <button
+            type="button"
+            className={layout.closeBtn}
+            onClick={onClose}
+            disabled={saving}
+            aria-label={m.closeAria}
+          >
             <FaTimes />
           </button>
         </header>
@@ -64,37 +85,80 @@ export default function SolutionCatalogEntryModal({
         <form className={styles.form} onSubmit={handleSubmit}>
           <div className={layout.content}>
             <div className={layout.fieldStack}>
-              {isAction && <div className={layout.field}>
-                  <label className={`${layout.label} ${layout.labelRequired}`} htmlFor="solution-catalog-intervention">
+              {isAction && (
+                <div className={layout.field}>
+                  <label
+                    className={`${layout.label} ${layout.labelRequired}`}
+                    htmlFor="solution-catalog-intervention"
+                  >
                     {m.interventionLabel}
                   </label>
-                  <select id="solution-catalog-intervention" className={layout.input} value={draft.intervention || ""} onChange={e => patchDraft({
-                intervention: e.target.value
-              })} disabled={saving || interventionChoices.length === 0} required>
+                  <select
+                    id="solution-catalog-intervention"
+                    className={layout.input}
+                    value={draft.intervention || ""}
+                    onChange={(e) =>
+                      patchDraft({
+                        intervention: e.target.value,
+                      })
+                    }
+                    disabled={saving || interventionChoices.length === 0}
+                    required
+                  >
                     <option value="">{m.interventionPlaceholder}</option>
-                    {interventionChoices.map(name => <option key={name} value={name}>
+                    {interventionChoices.map((name) => (
+                      <option key={name} value={name}>
                         {name}
-                      </option>)}
+                      </option>
+                    ))}
                   </select>
-                  {interventionChoices.length === 0 && <p className={shared.statusHint}>{m.noInterventions}</p>}
-                </div>}
+                  {interventionChoices.length === 0 && (
+                    <p className={shared.statusHint}>{m.noInterventions}</p>
+                  )}
+                </div>
+              )}
 
               <div className={layout.field}>
-                <label className={`${layout.label} ${layout.labelRequired}`} htmlFor="solution-catalog-label">
+                <label
+                  className={`${layout.label} ${layout.labelRequired}`}
+                  htmlFor="solution-catalog-label"
+                >
                   {m.labelField}
                 </label>
-                <input id="solution-catalog-label" type="text" className={layout.input} value={draft.label || ""} onChange={e => patchDraft({
-                label: e.target.value
-              })} placeholder={m.labelPlaceholder} maxLength={120} autoFocus disabled={saving} />
+                <input
+                  id="solution-catalog-label"
+                  type="text"
+                  className={layout.input}
+                  value={draft.label || ""}
+                  onChange={(e) =>
+                    patchDraft({
+                      label: e.target.value,
+                    })
+                  }
+                  placeholder={m.labelPlaceholder}
+                  maxLength={120}
+                  autoFocus
+                  disabled={saving}
+                />
               </div>
 
               <div className={layout.field}>
                 <label className={layout.label} htmlFor="solution-catalog-order">
                   {m.orderLabel}
                 </label>
-                <input id="solution-catalog-order" type="number" min="0" className={layout.input} value={Number(draft.displayOrder) || 0} onChange={e => patchDraft({
-                displayOrder: Number(e.target.value) || 0
-              })} disabled={saving} />
+                <input
+                  id="solution-catalog-order"
+                  type="number"
+                  min="0"
+                  className={layout.input}
+                  value={Number(draft.displayOrder) || 0}
+                  onChange={(e) =>
+                    patchDraft({
+                      displayOrder: Number(e.target.value) || 0,
+                    })
+                  }
+                  disabled={saving}
+                />
               </div>
 
               <div className={`${shared.statusRow} ${styles.statusRow}`}>
@@ -102,15 +166,26 @@ export default function SolutionCatalogEntryModal({
                   <div className={shared.statusLabel}>{m.activeLabel}</div>
                   <p className={shared.statusHint}>{m.activeHint}</p>
                 </div>
-                <Switch checked={draft.isActive !== false} onChange={on => patchDraft({
-                isActive: on
-              })} label={draft.isActive !== false ? m.activeOn : m.activeOff} disabled={saving} />
+                <Switch
+                  checked={draft.isActive !== false}
+                  onChange={(on) =>
+                    patchDraft({
+                      isActive: on,
+                    })
+                  }
+                  label={draft.isActive !== false ? m.activeOn : m.activeOff}
+                  disabled={saving}
+                />
               </div>
             </div>
           </div>
 
           <footer className={layout.footer}>
-            <span className={layout.footerHint}>{isAction && draft.intervention ? `${categoryLabel} · ${draft.intervention}` : categoryLabel}</span>
+            <span className={layout.footerHint}>
+              {isAction && draft.intervention
+                ? `${categoryLabel} · ${draft.intervention}`
+                : categoryLabel}
+            </span>
             <div className={layout.footerActions}>
               <button type="button" className={layout.ghostBtn} onClick={onClose} disabled={saving}>
                 {m.cancel}
@@ -122,5 +197,7 @@ export default function SolutionCatalogEntryModal({
           </footer>
         </form>
       </div>
-    </div>, document.body);
+    </div>,
+    document.body,
+  );
 }

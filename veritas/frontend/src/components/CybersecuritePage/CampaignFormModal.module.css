@@ -68,7 +68,10 @@
   cursor: pointer;
   text-align: center;
   font-family: inherit;
-  transition: border-color 0.15s, box-shadow 0.15s, background 0.15s;
+  transition:
+    border-color 0.15s,
+    box-shadow 0.15s,
+    background 0.15s;
 }
 
 .providerCard:hover:not(:disabled) {
@@ -156,7 +159,9 @@
   text-align: left;
   font-family: inherit;
   cursor: pointer;
-  transition: border-color 0.15s, box-shadow 0.15s;
+  transition:
+    border-color 0.15s,
+    box-shadow 0.15s;
 }
 
 .tenantCard:hover:not(:disabled) {

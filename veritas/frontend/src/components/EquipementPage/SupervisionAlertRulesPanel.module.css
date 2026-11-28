@@ -170,7 +170,9 @@
   cursor: pointer;
   text-align: left;
   font: inherit;
-  transition: background 0.12s, color 0.12s;
+  transition:
+    background 0.12s,
+    color 0.12s;
 }
 
 .navItem:hover {
@@ -296,11 +298,17 @@
 
 .ruleRowClickable {
   cursor: pointer;
-  transition: border-color 0.12s, background 0.12s;
+  transition:
+    border-color 0.12s,
+    background 0.12s;
 }
 
 .ruleRowClickable:hover {
-  border-color: color-mix(in srgb, var(--msp-accent, #2b5fab) 35%, var(--msp-border-light, #e2e8f0));
+  border-color: color-mix(
+    in srgb,
+    var(--msp-accent, #2b5fab) 35%,
+    var(--msp-border-light, #e2e8f0)
+  );
 }
 
 .ruleRowClickable:focus-visible {
@@ -309,7 +317,11 @@
 }
 
 .ruleRowOn {
-  border-color: color-mix(in srgb, var(--msp-accent, #2b5fab) 28%, var(--msp-border-light, #e2e8f0));
+  border-color: color-mix(
+    in srgb,
+    var(--msp-accent, #2b5fab) 28%,
+    var(--msp-border-light, #e2e8f0)
+  );
   background: color-mix(in srgb, var(--msp-accent, #2b5fab) 5%, var(--msp-surface, #fff));
 }
 

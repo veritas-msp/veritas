@@ -6,7 +6,7 @@ import {
   createKnowledgeCategory,
   deleteKnowledgeCategory,
   listKnowledgeCategories,
-  updateKnowledgeCategory
+  updateKnowledgeCategory,
 } from "../../services/knowledgeCategoriesService.js";
 
 const router = express.Router();
@@ -42,7 +42,7 @@ router.post(
       console.error("[POST /knowledge-categories]", err);
       res.status(err.status || 500).json({ error: err.message || "Error creating category." });
     }
-  }
+  },
 );
 
 router.patch(
@@ -59,7 +59,7 @@ router.patch(
       console.error("[PATCH /knowledge-categories/:id]", err);
       res.status(err.status || 500).json({ error: err.message || "Error saving category." });
     }
-  }
+  },
 );
 
 router.delete(
@@ -76,7 +76,7 @@ router.delete(
       console.error("[DELETE /knowledge-categories/:id]", err);
       res.status(500).json({ error: "Error deleting category." });
     }
-  }
+  },
 );
 
 export default router;

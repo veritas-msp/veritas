@@ -33,7 +33,6 @@
   width: 100%;
 }
 
-
 .moduleCard {
   background: #ffffff;
   border: 1px solid #e5e7eb;
@@ -60,7 +59,6 @@
 .dark .moduleCard:hover {
   box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.3);
 }
-
 
 .moduleHeader {
   display: flex;
@@ -124,7 +122,6 @@
   background-color: #4a4a6a;
 }
 
-
 .antivirusContent {
   display: flex;
   flex-direction: column;
@@ -133,7 +130,6 @@
   max-width: 100%;
   box-sizing: border-box;
 }
-
 
 .antivirusCard {
   background-color: transparent;
@@ -162,7 +158,6 @@
   border: none;
   transform: none;
 }
-
 
 .antivirusInfo {
   display: flex;
@@ -204,7 +199,6 @@
   color: #9ca3af;
 }
 
-
 .antivirusLabel {
   font-size: 10px;
   font-weight: 600;
@@ -217,7 +211,6 @@
   text-transform: uppercase;
   letter-spacing: 0.5px;
 }
-
 
 .firewallDetailsContainer {
   width: 100%;
@@ -239,7 +232,6 @@
   color: #9ca3af;
 }
 
-
 .cardSeparator {
   border: none;
   height: 1px;
@@ -250,7 +242,6 @@
 .dark .cardSeparator {
   background-color: #4a4a6a;
 }
-
 
 .statsSection {
   margin-top: 1rem;
@@ -341,8 +332,6 @@
   color: #9ca3af;
 }
 
-
-
 .cardHeader {
   display: flex;
   justify-content: space-between;
@@ -386,30 +375,25 @@
   font-size: 8px;
 }
 
-
 .statusDot.excellent {
   background-color: #10b981;
   color: #10b981;
 }
-
 
 .statusDot.good {
   background-color: #22c55e;
   color: #22c55e;
 }
 
-
 .statusDot.warning {
   background-color: #f59e0b;
   color: #f59e0b;
 }
 
-
 .statusDot.critical {
   background-color: #ef4444;
   color: #ef4444;
 }
-
 
 .statusDot.unknown {
   background-color: #6b7280;
@@ -438,7 +422,6 @@
   color: #f9fafb;
 }
 
-
 .subtitleSection {
   margin-bottom: 0.5rem;
 }
@@ -455,7 +438,6 @@
 .dark .backupDetails {
   color: #9ca3af;
 }
-
 
 .jobsCountSection {
   display: flex;
@@ -518,7 +500,6 @@
   color: white;
 }
 
-
 .separator {
   border: none;
   height: 1px;
@@ -529,7 +510,6 @@
 .dark .separator {
   background-color: #374151;
 }
-
 
 .flowInfo {
   display: flex;
@@ -611,7 +591,6 @@
   background-color: #374151;
 }
 
-
 .globalStats {
   margin-top: 1.5rem;
 }
@@ -622,7 +601,6 @@
   gap: 1rem;
   width: 100%;
 }
-
 
 @media (max-width: 768px) {
   .globalStats .statsGrid {
@@ -636,32 +614,31 @@
     grid-template-columns: 1fr;
     gap: 0.5rem;
   }
-  
+
   .statCard {
     padding: 0.75rem;
     min-height: 60px;
   }
-  
+
   .statIcon {
     font-size: 1.25rem;
   }
-  
+
   .statName {
     font-size: 0.8rem;
   }
-  
+
   .statPercentage {
     font-size: 0.7rem;
     padding: 0.15rem 0.3rem;
   }
-  
+
   .statCount {
     font-size: 0.9rem;
     padding: 0.4rem 0.6rem;
     min-width: 30px;
   }
 }
-
 
 .percentageStats {
   margin-top: 1.5rem;
@@ -742,7 +719,6 @@
 .dark .statValue {
   color: #e2e8f0;
 }
-
 
 .metricsSection {
   margin-top: 1rem;
@@ -874,11 +850,9 @@
   color: #ef4444;
 }
 
-
 .threatDetails {
   margin-top: 1.5rem;
 }
-
 
 .threatContainer {
   display: flex;
@@ -889,7 +863,6 @@
   box-sizing: border-box;
   overflow: hidden;
 }
-
 
 .chartSection,
 .endpointsSection {
@@ -929,7 +902,6 @@
   transform: translateY(-1px);
 }
 
-
 .sectionTitle {
   font-size: 1.5rem;
   font-weight: 600;
@@ -945,7 +917,6 @@
   color: #9ca3af;
 }
 
-
 .chartBox {
   flex: 1;
   display: flex;
@@ -954,7 +925,6 @@
   min-height: 250px;
   position: relative;
 }
-
 
 .noDataMessage {
   display: flex;
@@ -980,7 +950,6 @@
   color: #9ca3af;
 }
 
-
 .endpointsContainer {
   display: flex;
   flex-direction: column;
@@ -1003,8 +972,6 @@
   background-color: #1e1e3f;
   border-color: #4a4a6a;
 }
-
-
 
 .endpointIcon {
   font-size: 1.25rem;
@@ -1067,18 +1034,17 @@
   color: #9ca3af;
 }
 
-
 @media (max-width: 1024px) {
   .threatContainer {
     gap: 1rem;
   }
-  
+
   .chartSection,
   .endpointsSection {
     padding: 1rem;
     min-height: 250px;
   }
-  
+
   .chartBox {
     min-height: 200px;
   }
@@ -1089,40 +1055,40 @@
     flex-direction: column;
     gap: 1rem;
   }
-  
+
   .chartSection,
   .endpointsSection {
     padding: 1rem;
     min-height: 200px;
     max-width: 100%;
   }
-  
+
   .chartBox {
     min-height: 150px;
   }
-  
+
   .endpointsContainer {
     gap: 0.5rem;
   }
-  
+
   .endpointCard {
     padding: 0.5rem;
   }
-  
+
   .endpointIcon {
     font-size: 1rem;
     width: 20px;
   }
-  
+
   .endpointName {
     font-size: 0.8rem;
   }
-  
+
   .endpointPercentage {
     font-size: 0.7rem;
     padding: 0.2rem 0.4rem;
   }
-  
+
   .endpointCount {
     font-size: 0.9rem;
     padding: 0.4rem 0.6rem;
@@ -1134,26 +1100,26 @@
   .threatDetails {
     margin-top: 1rem;
   }
-  
+
   .chartSection,
   .endpointsSection {
     padding: 0.75rem;
     min-height: 180px;
   }
-  
+
   .sectionTitle {
     font-size: 0.9rem;
     margin-bottom: 0.75rem;
   }
-  
+
   .chartBox {
     min-height: 120px;
   }
-  
+
   .noDataIcon {
     font-size: 2rem;
   }
-  
+
   .noDataText {
     font-size: 0.9rem;
   }
@@ -1180,13 +1146,12 @@
   }
 }
 
-
 @media (max-width: 768px) {
   .threatLayout {
     grid-template-columns: 1fr;
     gap: 1rem;
   }
-  
+
   .chartColumn,
   .endpointsColumn {
     min-height: 250px;
@@ -1202,7 +1167,6 @@
     min-height: 55px;
   }
 }
-
 
 .chartsContainer {
   display: grid;
@@ -1244,7 +1208,6 @@
 .dark .chartTitle {
   color: #e5e7eb;
 }
-
 
 .metricsRow {
   display: grid;
@@ -1294,7 +1257,6 @@
 .dark .metricValue {
   color: #e5e7eb;
 }
-
 
 .licenseSection {
   width: 100%;
@@ -1357,7 +1319,6 @@
   color: #e5e7eb;
 }
 
-
 .policiesSection {
   width: 100%;
 }
@@ -1366,13 +1327,13 @@
   width: 100%;
   overflow-x: auto;
   margin-top: 1rem;
-  
-  scrollbar-width: none; 
-  -ms-overflow-style: none; 
+
+  scrollbar-width: none;
+  -ms-overflow-style: none;
 }
 
 .policiesTableContainer::-webkit-scrollbar {
-  height: 0; 
+  height: 0;
   display: none;
 }
 
@@ -1439,7 +1400,6 @@
   color: #d1d5db;
 }
 
-
 .scoreCard {
   background-color: #ffffff;
   border: 1px solid #e5e7eb;
@@ -1455,7 +1415,6 @@
   border-color: #3a3a5a;
 }
 
-
 .endpointsTableSection {
   width: 100%;
 }
@@ -1464,13 +1423,13 @@
   width: 100%;
   overflow-x: auto;
   margin-top: 1rem;
-  
-  scrollbar-width: none; 
-  -ms-overflow-style: none; 
+
+  scrollbar-width: none;
+  -ms-overflow-style: none;
 }
 
 .endpointsTableContainer::-webkit-scrollbar {
-  height: 0; 
+  height: 0;
   display: none;
 }
 
@@ -1548,7 +1507,6 @@
   color: #9ca3af;
 }
 
-
 .commentSection {
   display: flex;
   flex-direction: column;
@@ -1575,9 +1533,6 @@
   background-color: #2a2a4a;
 }
 
-
-
-
 .antivirusDetailsContainer {
   margin-bottom: 1rem;
 }
@@ -1588,7 +1543,6 @@
   margin: 0;
   line-height: 1.5;
 }
-
 
 .endpointSection {
   margin-bottom: 1.5rem;
@@ -1637,7 +1591,6 @@
   border-color: #4a4a6a;
   color: #d1d5db;
 }
-
 
 .threatsSection {
   margin-bottom: 1.5rem;
@@ -1723,9 +1676,6 @@
   color: #6b7280;
 }
 
-
-
-
 .customTooltip {
   background-color: #ffffff;
   border: 1px solid #e5e7eb;
@@ -1767,18 +1717,17 @@
   color: #9ca3af;
 }
 
-
 @media (max-width: 768px) {
   .customTooltip {
     padding: 8px 12px;
     font-size: 12px;
     max-width: 150px;
   }
-  
+
   .tooltipLabel {
     font-size: 13px;
   }
-  
+
   .tooltipValue {
     font-size: 11px;
   }
@@ -1790,11 +1739,11 @@
     font-size: 11px;
     max-width: 120px;
   }
-  
+
   .tooltipLabel {
     font-size: 12px;
   }
-  
+
   .tooltipValue {
     font-size: 10px;
   }

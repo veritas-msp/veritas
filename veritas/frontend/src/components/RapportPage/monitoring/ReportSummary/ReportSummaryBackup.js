@@ -4,12 +4,12 @@ import {
   formatServeurLieLabel,
   normalizeServeurLieList,
   pickBackupJobDestination,
-  pickBackupJobType
+  pickBackupJobType,
 } from "../../../EnterprisesPage/backupJobUtils";
 import {
   getBackupJobStatus,
   getBackupJobStatusLabel,
-  normalizeBackupJobForStatus
+  normalizeBackupJobForStatus,
 } from "../../../CybersecuritePage/backupJobStatusUtils";
 import { ReportTableBlock } from "./ReportSummaryBlocks";
 import ReportSynthesisEditor from "./ReportSynthesisEditor";
@@ -24,12 +24,16 @@ function listBackupInstances(client) {
 
 function getBackupInstanceEquipmentKey(inst, instances = []) {
   const idx = Array.isArray(instances) ? instances.indexOf(inst) : -1;
-  const instanceName = inst?.nom || inst?.logiciel || (idx >= 0 ? `instance-${idx}` : inst?.id || "instance");
-  return inst?.commentKey || (inst?.id != null ? `Backup:instance:${inst.id}` : `Backup:instance:${instanceName}`);
+  const instanceName =
+    inst?.nom || inst?.logiciel || (idx >= 0 ? `instance-${idx}` : inst?.id || "instance");
+  return (
+    inst?.commentKey ||
+    (inst?.id != null ? `Backup:instance:${inst.id}` : `Backup:instance:${instanceName}`)
+  );
 }
 
 function formatCommentsPreview(items = []) {
-  const texts = items.map(item => String(item?.text || "").trim()).filter(Boolean);
+  const texts = items.map((item) => String(item?.text || "").trim()).filter(Boolean);
   return texts.length ? texts.join(" · ") : "—";
 }
 
@@ -74,7 +78,8 @@ function statusToneClass(status) {
   const s = String(status || "").toLowerCase();
   if (s === "ok" || s === "success") return styles.statusOk;
   if (s === "warning") return styles.statusWarn;
-  if (s === "critical" || s === "fail" || s === "failed" || s === "error") return styles.statusError;
+  if (s === "critical" || s === "fail" || s === "failed" || s === "error")
+    return styles.statusError;
   return styles.statusNeutral;
 }
 
@@ -112,7 +117,7 @@ const INSTANCE_COLUMNS = [
   {
     id: "name",
     label: "Instance",
-    render: row => <span className={execStyles.equipmentChip}>{row.name || "—"}</span>
+    render: (row) => <span className={execStyles.equipmentChip}>{row.name || "—"}</span>,
   },
   { id: "logiciel", label: "Solution" },
   { id: "server", label: "Serveur" },
@@ -120,20 +125,20 @@ const INSTANCE_COLUMNS = [
   {
     id: "expiration",
     label: "Expiration licence",
-    render: row => formatDateFr(row.expiration)
+    render: (row) => formatDateFr(row.expiration),
   },
   {
     id: "commentPreview",
     label: "Commentaires",
-    render: row => <CommentCell value={row.commentPreview} />
-  }
+    render: (row) => <CommentCell value={row.commentPreview} />,
+  },
 ];
 
 const JOB_COLUMNS = [
   {
     id: "name",
     label: "Nom",
-    render: row => <span className={execStyles.equipmentChip}>{row.name || "—"}</span>
+    render: (row) => <span className={execStyles.equipmentChip}>{row.name || "—"}</span>,
   },
   { id: "typeLabel", label: "Type" },
   { id: "instanceName", label: "Instance" },
@@ -141,27 +146,27 @@ const JOB_COLUMNS = [
   { id: "destination", label: "Destination" },
   { id: "regularite", label: "Fréquence" },
   { id: "horaire", label: "Horaires" },
-  { id: "retention", label: "Rétention", render: row => formatRetentionLabel(row.retention) },
+  { id: "retention", label: "Rétention", render: (row) => formatRetentionLabel(row.retention) },
   {
     id: "lastBackupStart",
     label: "Dernière sauvegarde",
-    render: row => formatDateTimeFr(row.lastBackupStart)
+    render: (row) => formatDateTimeFr(row.lastBackupStart),
   },
   {
     id: "lastBackupSync",
     label: "Dernière sync",
-    render: row => formatDateTimeFr(row.lastBackupSync)
+    render: (row) => formatDateTimeFr(row.lastBackupSync),
   },
   {
     id: "lastStatus",
     label: "Statut",
-    render: row => <StatusBadge status={row.lastStatus} label={row.statusLabel} />
+    render: (row) => <StatusBadge status={row.lastStatus} label={row.statusLabel} />,
   },
   {
     id: "commentPreview",
     label: "Commentaires",
-    render: row => <CommentCell value={row.commentPreview} />
-  }
+    render: (row) => <CommentCell value={row.commentPreview} />,
+  },
 ];
 
 function buildBackupSynthesis({ totalJobs, issueCount, criticalCount, instanceCount }) {
@@ -184,31 +189,27 @@ export default function ReportSummaryBackup({
   client,
   comments = [],
   synthesisHtml = null,
-  onSynthesisChange = null
+  onSynthesisChange = null,
 }) {
   const instances = useMemo(() => listBackupInstances(client), [client]);
   const standardInstances = useMemo(
-    () => instances.filter(inst => Boolean(String(inst?.logiciel || "").trim())),
-    [instances]
+    () => instances.filter((inst) => Boolean(String(inst?.logiciel || "").trim())),
+    [instances],
   );
 
   const reportComments = useMemo(
     () =>
-      (Array.isArray(comments) ? comments : []).filter(comment => {
+      (Array.isArray(comments) ? comments : []).filter((comment) => {
         if (!String(comment?.text || "").trim()) return false;
         const key = String(comment.equipmentKey || "");
-        return (
-          comment.moduleKey === "Backup" ||
-          key === "Backup" ||
-          key.startsWith("Backup:")
-        );
+        return comment.moduleKey === "Backup" || key === "Backup" || key.startsWith("Backup:");
       }),
-    [comments]
+    [comments],
   );
 
   const commentsByEquipmentKey = useMemo(() => {
     const map = {};
-    reportComments.forEach(comment => {
+    reportComments.forEach((comment) => {
       const key = comment.equipmentKey ? String(comment.equipmentKey) : "";
       if (!key) return;
       if (!map[key]) map[key] = [];
@@ -257,21 +258,24 @@ export default function ReportSummaryBackup({
           lastBackupSync,
           lastStatus,
           statusLabel: getBackupJobStatusLabel(lastStatus) || statusLabelFr(lastStatus),
-          commentPreview: formatCommentsPreview(commentsByEquipmentKey[equipmentKey])
+          commentPreview: formatCommentsPreview(commentsByEquipmentKey[equipmentKey]),
         };
       });
     });
   }, [instances, standardInstances, commentsByEquipmentKey]);
 
   const activeJobs = useMemo(
-    () => jobRows.filter(job => String(job.lastStatus).toLowerCase() !== "inactive"),
-    [jobRows]
+    () => jobRows.filter((job) => String(job.lastStatus).toLowerCase() !== "inactive"),
+    [jobRows],
   );
   const evaluatedJobs = useMemo(
-    () => activeJobs.filter(job => String(job.lastStatus).toLowerCase() !== "unmapped"),
-    [activeJobs]
+    () => activeJobs.filter((job) => String(job.lastStatus).toLowerCase() !== "unmapped"),
+    [activeJobs],
   );
-  const issueJobs = useMemo(() => evaluatedJobs.filter(job => isIssueStatus(job.lastStatus)), [evaluatedJobs]);
+  const issueJobs = useMemo(
+    () => evaluatedJobs.filter((job) => isIssueStatus(job.lastStatus)),
+    [evaluatedJobs],
+  );
 
   const totalJobs = activeJobs.length;
 
@@ -279,7 +283,7 @@ export default function ReportSummaryBackup({
     const source = standardInstances.length ? standardInstances : instances;
     return source.map((inst, idx) => {
       const jobs = Array.isArray(inst.jobs) ? inst.jobs : [];
-      const activeCount = jobs.filter(job => {
+      const activeCount = jobs.filter((job) => {
         const status = getBackupJobStatus(normalizeBackupJobForStatus(job, inst));
         return String(status).toLowerCase() !== "inactive";
       }).length;
@@ -292,7 +296,7 @@ export default function ReportSummaryBackup({
         server: inst.server || inst.serveur || inst.serveurLie || "—",
         jobsCount: activeCount || jobs.length,
         expiration: inst.expiration || null,
-        commentPreview: formatCommentsPreview(commentsByEquipmentKey[equipmentKey])
+        commentPreview: formatCommentsPreview(commentsByEquipmentKey[equipmentKey]),
       };
     });
   }, [instances, standardInstances, commentsByEquipmentKey]);
@@ -307,7 +311,7 @@ export default function ReportSummaryBackup({
         key: inst.id || `${inst.nom || inst.logiciel || "lic"}-${idx}`,
         label: `Expiration de la licence ${inst.logiciel || "sauvegarde"}`,
         server: inst.server || inst.serveur || inst.nom || "—",
-        expiration: inst.expiration
+        expiration: inst.expiration,
       });
     });
     return rows;
@@ -315,7 +319,7 @@ export default function ReportSummaryBackup({
 
   const licenseExpiration = useMemo(() => {
     let earliest = null;
-    licenseRows.forEach(row => {
+    licenseRows.forEach((row) => {
       if (!row.expiration) return;
       const ts = new Date(row.expiration).getTime();
       if (Number.isNaN(ts)) return;
@@ -328,11 +332,11 @@ export default function ReportSummaryBackup({
 
   const criticalCount = useMemo(
     () =>
-      issueJobs.filter(job => {
+      issueJobs.filter((job) => {
         const s = String(job.lastStatus || "").toLowerCase();
         return s === "critical" || s === "fail" || s === "failed" || s === "error";
       }).length,
-    [issueJobs]
+    [issueJobs],
   );
 
   const synthesis = useMemo(
@@ -341,16 +345,20 @@ export default function ReportSummaryBackup({
         totalJobs,
         issueCount: issueJobs.length,
         criticalCount,
-        instanceCount
+        instanceCount,
       }),
-    [totalJobs, issueJobs.length, criticalCount, instanceCount]
+    [totalJobs, issueJobs.length, criticalCount, instanceCount],
   );
 
   return (
     <div className={execStyles.executiveRoot}>
       <section className={execStyles.reportChapter}>
         <h3 className={execStyles.reportSectionTitle}>Sauvegardes</h3>
-        <div className={`${execStyles.kpiStrip} ${execStyles.kpiStripTriple}`} role="list" aria-label="Indicateurs sauvegarde">
+        <div
+          className={`${execStyles.kpiStrip} ${execStyles.kpiStripTriple}`}
+          role="list"
+          aria-label="Indicateurs sauvegarde"
+        >
           <div className={execStyles.kpiItem} role="listitem">
             <span className={execStyles.kpiLabel}>Instances</span>
             <span className={execStyles.kpiValue}>{instanceCount}</span>
@@ -365,29 +373,31 @@ export default function ReportSummaryBackup({
             <span className={execStyles.kpiLabel}>Expiration licence</span>
             <span className={execStyles.kpiValue}>{formatDateFr(licenseExpiration)}</span>
             <span className={execStyles.kpiHint}>
-              {licenseRows.length > 1 ? `${licenseRows.length} licences suivies` : "licence sauvegarde"}
+              {licenseRows.length > 1
+                ? `${licenseRows.length} licences suivies`
+                : "licence sauvegarde"}
             </span>
           </div>
         </div>
 
         <div className={execStyles.sectionBlock}>
-        <h4 className={execStyles.reportSubsectionTitle}>Instances</h4>
-        <ReportTableBlock
-          title={null}
-          columns={INSTANCE_COLUMNS}
-          rows={instanceRows}
-          emptyMessage="Aucune instance de sauvegarde."
-        />
+          <h4 className={execStyles.reportSubsectionTitle}>Instances</h4>
+          <ReportTableBlock
+            title={null}
+            columns={INSTANCE_COLUMNS}
+            rows={instanceRows}
+            emptyMessage="Aucune instance de sauvegarde."
+          />
         </div>
 
         <div className={execStyles.sectionBlock}>
-        <h4 className={execStyles.reportSubsectionTitle}>Jobs de sauvegarde</h4>
-        <ReportTableBlock
-          title={null}
-          columns={JOB_COLUMNS}
-          rows={activeJobs}
-          emptyMessage="Aucun job de sauvegarde à afficher."
-        />
+          <h4 className={execStyles.reportSubsectionTitle}>Jobs de sauvegarde</h4>
+          <ReportTableBlock
+            title={null}
+            columns={JOB_COLUMNS}
+            rows={activeJobs}
+            emptyMessage="Aucun job de sauvegarde à afficher."
+          />
         </div>
 
         <div className={execStyles.sectionBlock}>
@@ -424,11 +434,16 @@ export default function ReportSummaryBackup({
           <p className={execStyles.commentsEmpty}>Aucun commentaire ajouté sur ce rapport.</p>
         ) : (
           <ul className={execStyles.commentsList}>
-            {reportComments.map(comment => (
-              <li key={comment.id || `${comment.linkedLabel}-${comment.createdAt}`} className={execStyles.commentCard}>
+            {reportComments.map((comment) => (
+              <li
+                key={comment.id || `${comment.linkedLabel}-${comment.createdAt}`}
+                className={execStyles.commentCard}
+              >
                 <div className={execStyles.commentMeta}>
                   <span className={execStyles.commentLink}>{comment.linkedLabel || "Note"}</span>
-                  {comment.dateLabel ? <span className={execStyles.commentDate}>{comment.dateLabel}</span> : null}
+                  {comment.dateLabel ? (
+                    <span className={execStyles.commentDate}>{comment.dateLabel}</span>
+                  ) : null}
                 </div>
                 <p className={execStyles.commentBody}>{comment.text}</p>
               </li>

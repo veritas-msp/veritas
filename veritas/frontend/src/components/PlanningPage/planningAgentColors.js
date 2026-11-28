@@ -1,4 +1,21 @@
-export const PLANNING_AGENT_PALETTE = ["#2563eb", "#7c3aed", "#c026d3", "#db2777", "#dc2626", "#ea580c", "#ca8a04", "#16a34a", "#0891b2", "#0d9488", "#4f46e5", "#9333ea", "#0369a1", "#b45309", "#15803d", "#be123c"];
+export const PLANNING_AGENT_PALETTE = [
+  "#2563eb",
+  "#7c3aed",
+  "#c026d3",
+  "#db2777",
+  "#dc2626",
+  "#ea580c",
+  "#ca8a04",
+  "#16a34a",
+  "#0891b2",
+  "#0d9488",
+  "#4f46e5",
+  "#9333ea",
+  "#0369a1",
+  "#b45309",
+  "#15803d",
+  "#be123c",
+];
 const UNASSIGNED_COLOR = "#64748b";
 function hashUserId(userId) {
   const id = String(userId || "");
@@ -27,6 +44,6 @@ export function getPlanningEventColors(event, agentId = null) {
   const color = getAgentColor(resolvedAgentId);
   return {
     backgroundColor: color,
-    borderColor: color
+    borderColor: color,
   };
 }

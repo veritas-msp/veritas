@@ -4,15 +4,27 @@ import { pool } from "../../database/db.js";
 import verifyJWT from "../../middleware/auth.js";
 import { normalizeRules, validateViewRules } from "../../services/ticketViewRules.js";
 import { ensureTicketViewsSchema } from "../../services/ensureTicketViewsSchema.js";
-import { countTickets, countTicketsByStatus, resolveTicketListSchema } from "../../services/ticketPagedListService.js";
+import {
+  countTickets,
+  countTicketsByStatus,
+  resolveTicketListSchema,
+} from "../../services/ticketPagedListService.js";
 import { resolveBuiltinViewRules } from "../../utils/builtinTicketViews.js";
 import { isCommunity } from "../../utils/edition.js";
-import { loadAssignmentsByViewIds, syncViewAssignments, getUserTeamIds, isAssignedVisibility, hasAssignmentTargets, userCanAccessAssignedView, mapViewAssignments } from "../../services/ticketViewAssignments.js";
+import {
+  loadAssignmentsByViewIds,
+  syncViewAssignments,
+  getUserTeamIds,
+  isAssignedVisibility,
+  hasAssignmentTargets,
+  userCanAccessAssignedView,
+  mapViewAssignments,
+} from "../../services/ticketViewAssignments.js";
 import {
   listMergedBuiltinViews,
   upsertBuiltinOverride,
   deleteBuiltinOverride,
-  ensureBuiltinOverridesTable
+  ensureBuiltinOverridesTable,
 } from "../../services/ticketViewBuiltinOverrides.js";
 import { userHasAnyPermission } from "../../services/permissionService.js";
 import { isAdminLevelProfile } from "../../config/permissionPresets.js";
@@ -20,12 +32,13 @@ const router = express.Router();
 router.use(verifyJWT);
 function isAdminUser(req) {
   return (
-    String(req.user?.role || "").toLowerCase() === "admin" ||
-    isAdminLevelProfile(req.user?.profile)
+    String(req.user?.role || "").toLowerCase() === "admin" || isAdminLevelProfile(req.user?.profile)
   );
 }
 function manageViewsKeyForScope(pageScope) {
-  return String(pageScope || "ticket") === "ticket_sales" ? "sales.manage_views" : "tickets.manage_views";
+  return String(pageScope || "ticket") === "ticket_sales"
+    ? "sales.manage_views"
+    : "tickets.manage_views";
 }
 async function userCanManageViews(req, pageScope) {
   if (isAdminUser(req)) return true;
@@ -35,7 +48,7 @@ function validationErrorOrNull(req, res) {
   const errors = validationResult(req);
   if (!errors.isEmpty()) {
     res.status(400).json({
-      errors: errors.array()
+      errors: errors.array(),
     });
     return true;
   }
@@ -63,7 +76,7 @@ function mapViewRow(row, assignments = {}) {
     sortDirection: row.sort_direction || "desc",
     displayOrder: row.display_order ?? 0,
     isBuiltin: row.is_builtin === true,
-    ...mappedAssignments
+    ...mappedAssignments,
   };
 }
 async function getViewById(viewId) {
@@ -78,9 +91,11 @@ async function resolveViewRulesForCount(viewId, customViews = []) {
   if (normalizedId === "__satisfaction_mine__" || normalizedId === "__satisfaction_all__") {
     return null;
   }
-  const fromList = customViews.find(view => String(view.id) === normalizedId);
+  const fromList = customViews.find((view) => String(view.id) === normalizedId);
   if (fromList?.rules) return normalizeRules(fromList.rules);
-  const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(normalizedId);
+  const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(
+    normalizedId,
+  );
   if (!isUuid) return null;
   const viewRow = await getViewById(normalizedId);
   if (viewRow?.rules) return normalizeRules(viewRow.rules);
@@ -95,7 +110,7 @@ function extractAssignmentsFromBody(body = {}, fallback = {}) {
   return {
     profileNames: body.profileNames !== undefined ? body.profileNames : fallback.profileNames || [],
     userIds: body.userIds !== undefined ? body.userIds : fallback.userIds || [],
-    teamIds: body.teamIds !== undefined ? body.teamIds : fallback.teamIds || []
+    teamIds: body.teamIds !== undefined ? body.teamIds : fallback.teamIds || [],
   };
 }
 function canReadView(view, userId, userProfileName, assignments, userTeamIds) {
@@ -119,20 +134,31 @@ async function canChangeViewVisibility(nextVisibility, view, req) {
   if (normalizedNext === "private") return true;
   return userCanManageViews(req, view?.page_scope || req.body?.pageScope);
 }
-router.get("/counts", verifyJWT, [query("pageScope").optional().isIn(["ticket", "ticket_sales"]), query("viewId").optional().isString(), query("search").optional().isString(), query("ticketType").optional().isString(), query("scope").optional().isIn(["all", "views", "statuses"])], async (req, res) => {
-  if (validationErrorOrNull(req, res)) return;
-  try {
-    const pageScope = String(req.query.pageScope || "ticket");
-    const scope = String(req.query.scope || "all");
-    const ticketFamily = pageScope === "ticket_sales" ? "sales" : "support";
-    const schema = await resolveTicketListSchema(pool, {
-      isCommunityEdition: isCommunity
-    });
-    const userId = req.user?.id;
-    const userProfileName = await getUserProfileName(userId);
-    let customViews = [];
-    if (scope === "all" || scope === "views") {
-      const result = await pool.query(`SELECT DISTINCT v.*
+router.get(
+  "/counts",
+  verifyJWT,
+  [
+    query("pageScope").optional().isIn(["ticket", "ticket_sales"]),
+    query("viewId").optional().isString(),
+    query("search").optional().isString(),
+    query("ticketType").optional().isString(),
+    query("scope").optional().isIn(["all", "views", "statuses"]),
+  ],
+  async (req, res) => {
+    if (validationErrorOrNull(req, res)) return;
+    try {
+      const pageScope = String(req.query.pageScope || "ticket");
+      const scope = String(req.query.scope || "all");
+      const ticketFamily = pageScope === "ticket_sales" ? "sales" : "support";
+      const schema = await resolveTicketListSchema(pool, {
+        isCommunityEdition: isCommunity,
+      });
+      const userId = req.user?.id;
+      const userProfileName = await getUserProfileName(userId);
+      let customViews = [];
+      if (scope === "all" || scope === "views") {
+        const result = await pool.query(
+          `SELECT DISTINCT v.*
            FROM v_b_ticket_views v
            LEFT JOIN v_b_ticket_view_profiles vp ON vp.view_id = v.id
            LEFT JOIN v_b_ticket_view_users vu ON vu.view_id = v.id
@@ -151,93 +177,126 @@ router.get("/counts", verifyJWT, [query("pageScope").optional().isIn(["ticket", 
                  )
                )
              )
-           ORDER BY v.display_order ASC, v.name ASC`, [pageScope, userId, userProfileName]);
-      customViews = (result.rows || []).map(row => ({
-        id: row.id,
-        rules: normalizeRules(row.rules)
-      }));
-    }
-    let views = {};
-    if (scope === "all" || scope === "views") {
-      const builtinViews = await listMergedBuiltinViews(pageScope);
-      const viewsToCount = [...builtinViews.map(view => ({
-        id: view.id,
-        rules: view.rules
-      })), ...customViews];
-      const viewCountsResults = await Promise.allSettled(viewsToCount.map(async view => {
-        const rules = normalizeRules(view.rules);
-        const viewMode = rules.viewMode === "trash" ? "trash" : "active";
-        const total = await countTickets(pool, {
-          viewRules: rules,
-          viewMode,
-          ticketFamily,
-          currentUserId: userId
-        }, schema);
-        return [String(view.id), total];
-      }));
-      views = Object.fromEntries(viewCountsResults.filter(result => result.status === "fulfilled").map(result => result.value));
-    }
-    let statuses = null;
-    if (scope === "all" || scope === "statuses") {
-      const viewId = String(req.query.viewId || "").trim();
-      if (viewId) {
-        const rules = await resolveViewRulesForCount(viewId, customViews);
-        if (rules) {
-          const viewMode = rules.viewMode === "trash" ? "trash" : "active";
-          statuses = await countTicketsByStatus(pool, {
-            viewRules: rules,
-            viewMode,
-            search: req.query.search || "",
-            ticketType: req.query.ticketType || "",
-            ticketFamily,
-            currentUserId: userId
-          }, schema);
+           ORDER BY v.display_order ASC, v.name ASC`,
+          [pageScope, userId, userProfileName],
+        );
+        customViews = (result.rows || []).map((row) => ({
+          id: row.id,
+          rules: normalizeRules(row.rules),
+        }));
+      }
+      let views = {};
+      if (scope === "all" || scope === "views") {
+        const builtinViews = await listMergedBuiltinViews(pageScope);
+        const viewsToCount = [
+          ...builtinViews.map((view) => ({
+            id: view.id,
+            rules: view.rules,
+          })),
+          ...customViews,
+        ];
+        const viewCountsResults = await Promise.allSettled(
+          viewsToCount.map(async (view) => {
+            const rules = normalizeRules(view.rules);
+            const viewMode = rules.viewMode === "trash" ? "trash" : "active";
+            const total = await countTickets(
+              pool,
+              {
+                viewRules: rules,
+                viewMode,
+                ticketFamily,
+                currentUserId: userId,
+              },
+              schema,
+            );
+            return [String(view.id), total];
+          }),
+        );
+        views = Object.fromEntries(
+          viewCountsResults
+            .filter((result) => result.status === "fulfilled")
+            .map((result) => result.value),
+        );
+      }
+      let statuses = null;
+      if (scope === "all" || scope === "statuses") {
+        const viewId = String(req.query.viewId || "").trim();
+        if (viewId) {
+          const rules = await resolveViewRulesForCount(viewId, customViews);
+          if (rules) {
+            const viewMode = rules.viewMode === "trash" ? "trash" : "active";
+            statuses = await countTicketsByStatus(
+              pool,
+              {
+                viewRules: rules,
+                viewMode,
+                search: req.query.search || "",
+                ticketType: req.query.ticketType || "",
+                ticketFamily,
+                currentUserId: userId,
+              },
+              schema,
+            );
+          }
         }
       }
+      return res.json({
+        views,
+        statuses,
+      });
+    } catch (err) {
+      console.error("Failed to count ticket views:", err);
+      return res.status(500).json({
+        error: "Error during counting tickand views",
+      });
     }
-    return res.json({
-      views,
-      statuses
-    });
-  } catch (err) {
-    console.error("Failed to count ticket views:", err);
-    return res.status(500).json({
-      error: "Error during counting tickand views"
-    });
-  }
-});
-router.get("/admin", verifyJWT, [query("pageScope").optional().isIn(["ticket", "ticket_sales"])], async (req, res) => {
-  const pageScope = String(req.query.pageScope || "ticket");
-  if (!(await userCanManageViews(req, pageScope))) {
-    return res.status(403).json({
-      error: "You do not have permission to manage views.",
-      code: "PERMISSION_DENIED"
-    });
-  }
-  if (validationErrorOrNull(req, res)) return;
-  try {
-    await ensureTicketViewsSchema();
-    const result = await pool.query(`SELECT * FROM v_b_ticket_views
-         WHERE page_scope = $1
-         ORDER BY display_order ASC, name ASC`, [pageScope]);
-    const rows = result.rows || [];
-    const assignmentMap = await loadAssignmentsByViewIds(rows.map(r => r.id));
-    return res.json(rows.map(row => mapViewRow(row, assignmentMap[String(row.id)])));
-  } catch (err) {
-    console.error("Failed to load admin ticket views:", err);
-    return res.status(500).json({
-      error: "Error loading ticket views"
-    });
-  }
-});
-router.get("/", verifyJWT, [query("pageScope").optional().isIn(["ticket", "ticket_sales"])], async (req, res) => {
-  if (validationErrorOrNull(req, res)) return;
-  try {
-    await ensureTicketViewsSchema();
+  },
+);
+router.get(
+  "/admin",
+  verifyJWT,
+  [query("pageScope").optional().isIn(["ticket", "ticket_sales"])],
+  async (req, res) => {
     const pageScope = String(req.query.pageScope || "ticket");
-    const userId = req.user?.id;
-    const userProfileName = await getUserProfileName(userId);
-    const result = await pool.query(`SELECT DISTINCT v.*
+    if (!(await userCanManageViews(req, pageScope))) {
+      return res.status(403).json({
+        error: "You do not have permission to manage views.",
+        code: "PERMISSION_DENIED",
+      });
+    }
+    if (validationErrorOrNull(req, res)) return;
+    try {
+      await ensureTicketViewsSchema();
+      const result = await pool.query(
+        `SELECT * FROM v_b_ticket_views
+         WHERE page_scope = $1
+         ORDER BY display_order ASC, name ASC`,
+        [pageScope],
+      );
+      const rows = result.rows || [];
+      const assignmentMap = await loadAssignmentsByViewIds(rows.map((r) => r.id));
+      return res.json(rows.map((row) => mapViewRow(row, assignmentMap[String(row.id)])));
+    } catch (err) {
+      console.error("Failed to load admin ticket views:", err);
+      return res.status(500).json({
+        error: "Error loading ticket views",
+      });
+    }
+  },
+);
+router.get(
+  "/",
+  verifyJWT,
+  [query("pageScope").optional().isIn(["ticket", "ticket_sales"])],
+  async (req, res) => {
+    if (validationErrorOrNull(req, res)) return;
+    try {
+      await ensureTicketViewsSchema();
+      const pageScope = String(req.query.pageScope || "ticket");
+      const userId = req.user?.id;
+      const userProfileName = await getUserProfileName(userId);
+      const result = await pool.query(
+        `SELECT DISTINCT v.*
          FROM v_b_ticket_views v
          LEFT JOIN v_b_ticket_view_profiles vp ON vp.view_id = v.id
          LEFT JOIN v_b_ticket_view_users vu ON vu.view_id = v.id
@@ -256,214 +315,318 @@ router.get("/", verifyJWT, [query("pageScope").optional().isIn(["ticket", "ticke
                )
              )
            )
-         ORDER BY v.display_order ASC, v.name ASC`, [pageScope, userId, userProfileName]);
-    const rows = result.rows || [];
-    const assignmentMap = await loadAssignmentsByViewIds(rows.map(r => r.id));
-    return res.json(rows.map(row => mapViewRow(row, assignmentMap[String(row.id)])));
-  } catch (err) {
-    console.error("Failed to load ticket views:", err);
-    return res.status(500).json({
-      error: "Error loading ticket views"
-    });
-  }
-});
-const viewBodyValidators = [body("name").optional().isString().trim().isLength({
-  min: 1,
-  max: 120
-}), body("description").optional({
-  nullable: true
-}).isString(), body("pageScope").optional().isIn(["ticket", "ticket_sales"]), body("visibility").optional().isIn(["private", "public", "profile", "assigned"]), body("profileNames").optional().isArray(), body("userIds").optional().isArray(), body("teamIds").optional().isArray(), body("icon").optional().isString(), body("color").optional({
-  nullable: true
-}).isString(), body("rules").optional().isObject(), body("sortBy").optional().isString(), body("sortDirection").optional().isIn(["asc", "desc"]), body("displayOrder").optional().isInt()];
-router.get("/builtins", verifyJWT, [query("pageScope").optional().isIn(["ticket", "ticket_sales"])], async (req, res) => {
-  if (validationErrorOrNull(req, res)) return;
-  try {
-    await ensureTicketViewsSchema();
-    await ensureBuiltinOverridesTable();
-    const pageScope = String(req.query.pageScope || "ticket");
-    const merged = await listMergedBuiltinViews(pageScope);
-    return res.json(merged.map(view => ({
-      id: view.id,
-      name: view.name || view.id,
-      description: view.description || "",
-      pageScope,
-      visibility: "public",
-      icon: view.icon || "mdi:view-list",
-      rules: normalizeRules(view.rules),
-      sortBy: view.sortBy || "updated_at",
-      sortDirection: view.sortDirection || "desc",
-      section: view.section || "general",
-      isBuiltin: true,
-      hasOverride: Boolean(view.hasOverride)
-    })));
-  } catch (err) {
-    console.error("Failed to load builtin ticket views:", err);
-    return res.status(500).json({
-      error: "Error loading builtin views"
-    });
-  }
-});
-router.put("/builtins/:builtinId", verifyJWT, [param("builtinId").isString().trim().isLength({
-  min: 3,
-  max: 80
-}), ...viewBodyValidators], async (req, res) => {
-  if (validationErrorOrNull(req, res)) return;
-  try {
-    await ensureTicketViewsSchema();
-    const pageScope = String(req.body.pageScope || "ticket");
-    if (!(await userCanManageViews(req, pageScope))) {
-      return res.status(403).json({
-        error: "Only administrators can edit default views.",
-        code: "PERMISSION_DENIED"
+         ORDER BY v.display_order ASC, v.name ASC`,
+        [pageScope, userId, userProfileName],
+      );
+      const rows = result.rows || [];
+      const assignmentMap = await loadAssignmentsByViewIds(rows.map((r) => r.id));
+      return res.json(rows.map((row) => mapViewRow(row, assignmentMap[String(row.id)])));
+    } catch (err) {
+      console.error("Failed to load ticket views:", err);
+      return res.status(500).json({
+        error: "Error loading ticket views",
       });
     }
-    const rules = req.body.rules !== undefined ? normalizeRules(req.body.rules) : undefined;
-    if (rules) {
+  },
+);
+const viewBodyValidators = [
+  body("name").optional().isString().trim().isLength({
+    min: 1,
+    max: 120,
+  }),
+  body("description")
+    .optional({
+      nullable: true,
+    })
+    .isString(),
+  body("pageScope").optional().isIn(["ticket", "ticket_sales"]),
+  body("visibility").optional().isIn(["private", "public", "profile", "assigned"]),
+  body("profileNames").optional().isArray(),
+  body("userIds").optional().isArray(),
+  body("teamIds").optional().isArray(),
+  body("icon").optional().isString(),
+  body("color")
+    .optional({
+      nullable: true,
+    })
+    .isString(),
+  body("rules").optional().isObject(),
+  body("sortBy").optional().isString(),
+  body("sortDirection").optional().isIn(["asc", "desc"]),
+  body("displayOrder").optional().isInt(),
+];
+router.get(
+  "/builtins",
+  verifyJWT,
+  [query("pageScope").optional().isIn(["ticket", "ticket_sales"])],
+  async (req, res) => {
+    if (validationErrorOrNull(req, res)) return;
+    try {
+      await ensureTicketViewsSchema();
+      await ensureBuiltinOverridesTable();
+      const pageScope = String(req.query.pageScope || "ticket");
+      const merged = await listMergedBuiltinViews(pageScope);
+      return res.json(
+        merged.map((view) => ({
+          id: view.id,
+          name: view.name || view.id,
+          description: view.description || "",
+          pageScope,
+          visibility: "public",
+          icon: view.icon || "mdi:view-list",
+          rules: normalizeRules(view.rules),
+          sortBy: view.sortBy || "updated_at",
+          sortDirection: view.sortDirection || "desc",
+          section: view.section || "general",
+          isBuiltin: true,
+          hasOverride: Boolean(view.hasOverride),
+        })),
+      );
+    } catch (err) {
+      console.error("Failed to load builtin ticket views:", err);
+      return res.status(500).json({
+        error: "Error loading builtin views",
+      });
+    }
+  },
+);
+router.put(
+  "/builtins/:builtinId",
+  verifyJWT,
+  [
+    param("builtinId").isString().trim().isLength({
+      min: 3,
+      max: 80,
+    }),
+    ...viewBodyValidators,
+  ],
+  async (req, res) => {
+    if (validationErrorOrNull(req, res)) return;
+    try {
+      await ensureTicketViewsSchema();
+      const pageScope = String(req.body.pageScope || "ticket");
+      if (!(await userCanManageViews(req, pageScope))) {
+        return res.status(403).json({
+          error: "Only administrators can edit default views.",
+          code: "PERMISSION_DENIED",
+        });
+      }
+      const rules = req.body.rules !== undefined ? normalizeRules(req.body.rules) : undefined;
+      if (rules) {
+        const rulesError = validateViewRules(rules);
+        if (rulesError)
+          return res.status(400).json({
+            error: rulesError,
+          });
+      }
+      const merged = await upsertBuiltinOverride(
+        req.params.builtinId,
+        pageScope,
+        {
+          name: req.body.name,
+          description: req.body.description,
+          icon: req.body.icon,
+          rules,
+          sortBy: req.body.sortBy,
+          sortDirection: req.body.sortDirection,
+        },
+        req.user?.id,
+      );
+      return res.json({
+        id: merged.id,
+        name: merged.name || merged.id,
+        description: merged.description || "",
+        pageScope,
+        visibility: "public",
+        icon: merged.icon || "mdi:view-list",
+        rules: normalizeRules(merged.rules),
+        sortBy: merged.sortBy || "updated_at",
+        sortDirection: merged.sortDirection || "desc",
+        section: merged.section || "general",
+        isBuiltin: true,
+        hasOverride: true,
+      });
+    } catch (err) {
+      if (err?.status === 404) {
+        return res.status(404).json({
+          error: err.message || "Builtin view not found",
+        });
+      }
+      console.error("Failed to update builtin ticket view:", err);
+      return res.status(500).json({
+        error: "Error updating builtin view",
+      });
+    }
+  },
+);
+router.delete(
+  "/builtins/:builtinId",
+  verifyJWT,
+  [
+    param("builtinId").isString().trim().isLength({
+      min: 3,
+      max: 80,
+    }),
+    query("pageScope").optional().isIn(["ticket", "ticket_sales"]),
+  ],
+  async (req, res) => {
+    if (validationErrorOrNull(req, res)) return;
+    try {
+      const pageScope = String(req.query.pageScope || req.body?.pageScope || "ticket");
+      if (!(await userCanManageViews(req, pageScope))) {
+        return res.status(403).json({
+          error: "Only administrators can reset default views.",
+          code: "PERMISSION_DENIED",
+        });
+      }
+      await deleteBuiltinOverride(req.params.builtinId, pageScope);
+      return res.status(204).send();
+    } catch (err) {
+      console.error("Failed to reset builtin ticket view:", err);
+      return res.status(500).json({
+        error: "Error resetting builtin view",
+      });
+    }
+  },
+);
+router.post(
+  "/",
+  verifyJWT,
+  [
+    body("name").isString().trim().isLength({
+      min: 1,
+      max: 120,
+    }),
+    body("description")
+      .optional({
+        nullable: true,
+      })
+      .isString(),
+    body("pageScope").optional().isIn(["ticket", "ticket_sales"]),
+    body("visibility").optional().isIn(["private", "public", "profile", "assigned"]),
+    body("profileNames").optional().isArray(),
+    body("userIds").optional().isArray(),
+    body("teamIds").optional().isArray(),
+    body("icon").optional().isString(),
+    body("color")
+      .optional({
+        nullable: true,
+      })
+      .isString(),
+    body("rules").optional().isObject(),
+    body("sortBy").optional().isString(),
+    body("sortDirection").optional().isIn(["asc", "desc"]),
+    body("displayOrder").optional().isInt(),
+  ],
+  async (req, res) => {
+    if (validationErrorOrNull(req, res)) return;
+    try {
+      const pageScope = String(req.body.pageScope || "ticket");
+      const canManage = await userCanManageViews(req, pageScope);
+      const visibility = normalizeVisibility(req.body.visibility || "private");
+      if (visibility !== "private" && !canManage) {
+        return res.status(403).json({
+          error: "Only users with manage views permission can create an assigned or public view",
+          code: "PERMISSION_DENIED",
+        });
+      }
+      const assignments = extractAssignmentsFromBody(req.body);
+      if (visibility === "assigned" && !hasAssignmentTargets(assignments)) {
+        return res.status(400).json({
+          error: "Select at least one user, profile or team for an assigned view",
+        });
+      }
+      const rules = normalizeRules(req.body.rules);
       const rulesError = validateViewRules(rules);
-      if (rulesError) return res.status(400).json({
-        error: rulesError
-      });
-    }
-    const merged = await upsertBuiltinOverride(req.params.builtinId, pageScope, {
-      name: req.body.name,
-      description: req.body.description,
-      icon: req.body.icon,
-      rules,
-      sortBy: req.body.sortBy,
-      sortDirection: req.body.sortDirection
-    }, req.user?.id);
-    return res.json({
-      id: merged.id,
-      name: merged.name || merged.id,
-      description: merged.description || "",
-      pageScope,
-      visibility: "public",
-      icon: merged.icon || "mdi:view-list",
-      rules: normalizeRules(merged.rules),
-      sortBy: merged.sortBy || "updated_at",
-      sortDirection: merged.sortDirection || "desc",
-      section: merged.section || "general",
-      isBuiltin: true,
-      hasOverride: true
-    });
-  } catch (err) {
-    if (err?.status === 404) {
-      return res.status(404).json({
-        error: err.message || "Builtin view not found"
-      });
-    }
-    console.error("Failed to update builtin ticket view:", err);
-    return res.status(500).json({
-      error: "Error updating builtin view"
-    });
-  }
-});
-router.delete("/builtins/:builtinId", verifyJWT, [param("builtinId").isString().trim().isLength({
-  min: 3,
-  max: 80
-}), query("pageScope").optional().isIn(["ticket", "ticket_sales"])], async (req, res) => {
-  if (validationErrorOrNull(req, res)) return;
-  try {
-    const pageScope = String(req.query.pageScope || req.body?.pageScope || "ticket");
-    if (!(await userCanManageViews(req, pageScope))) {
-      return res.status(403).json({
-        error: "Only administrators can reset default views.",
-        code: "PERMISSION_DENIED"
-      });
-    }
-    await deleteBuiltinOverride(req.params.builtinId, pageScope);
-    return res.status(204).send();
-  } catch (err) {
-    console.error("Failed to reset builtin ticket view:", err);
-    return res.status(500).json({
-      error: "Error resetting builtin view"
-    });
-  }
-});
-router.post("/", verifyJWT, [body("name").isString().trim().isLength({
-  min: 1,
-  max: 120
-}), body("description").optional({
-  nullable: true
-}).isString(), body("pageScope").optional().isIn(["ticket", "ticket_sales"]), body("visibility").optional().isIn(["private", "public", "profile", "assigned"]), body("profileNames").optional().isArray(), body("userIds").optional().isArray(), body("teamIds").optional().isArray(), body("icon").optional().isString(), body("color").optional({
-  nullable: true
-}).isString(), body("rules").optional().isObject(), body("sortBy").optional().isString(), body("sortDirection").optional().isIn(["asc", "desc"]), body("displayOrder").optional().isInt()], async (req, res) => {
-  if (validationErrorOrNull(req, res)) return;
-  try {
-    const pageScope = String(req.body.pageScope || "ticket");
-    const canManage = await userCanManageViews(req, pageScope);
-    const visibility = normalizeVisibility(req.body.visibility || "private");
-    if (visibility !== "private" && !canManage) {
-      return res.status(403).json({
-        error: "Only users with manage views permission can create an assigned or public view",
-        code: "PERMISSION_DENIED"
-      });
-    }
-    const assignments = extractAssignmentsFromBody(req.body);
-    if (visibility === "assigned" && !hasAssignmentTargets(assignments)) {
-      return res.status(400).json({
-        error: "Select at least one user, profile or team for an assigned view"
-      });
-    }
-    const rules = normalizeRules(req.body.rules);
-    const rulesError = validateViewRules(rules);
-    if (rulesError) return res.status(400).json({
-      error: rulesError
-    });
-    const result = await pool.query(`INSERT INTO v_b_ticket_views
+      if (rulesError)
+        return res.status(400).json({
+          error: rulesError,
+        });
+      const result = await pool.query(
+        `INSERT INTO v_b_ticket_views
           (name, description, page_scope, visibility, owner_user_id, icon, color, rules, sort_by, sort_direction, display_order, is_builtin, created_at, updated_at)
          VALUES ($1, $2, $3, $4, $5, $6, $7, $8::jsonb, $9, $10, $11, FALSE, NOW(), NOW())
-         RETURNING *`, [String(req.body.name).trim(), req.body.description ? String(req.body.description).trim() : null, pageScope, visibility, req.user?.id, String(req.body.icon || "mdi:view-list").trim(), req.body.color ? String(req.body.color).trim() : null, JSON.stringify(rules), String(req.body.sortBy || "updated_at"), String(req.body.sortDirection || "desc"), Number(req.body.displayOrder) || 0]);
-    const created = result.rows[0];
-    if (visibility === "assigned") {
-      await syncViewAssignments(created.id, assignments);
-    }
-    const assignmentMap = await loadAssignmentsByViewIds([created.id]);
-    return res.status(201).json(mapViewRow(created, assignmentMap[String(created.id)]));
-  } catch (err) {
-    console.error("Failed to create vue ticket:", err);
-    return res.status(500).json({
-      error: "Error creating view"
-    });
-  }
-});
-router.put("/:viewId", verifyJWT, [param("viewId").isUUID(), ...viewBodyValidators], async (req, res) => {
-  if (validationErrorOrNull(req, res)) return;
-  try {
-    const view = await getViewById(req.params.viewId);
-    if (!view) return res.status(404).json({
-      error: "View not found"
-    });
-    const userProfileName = await getUserProfileName(req.user?.id);
-    const userTeamIds = await getUserTeamIds(req.user?.id);
-    const existingMap = await loadAssignmentsByViewIds([view.id]);
-    const existingAssignments = existingMap[String(view.id)] || {};
-    if (!canReadView(view, req.user?.id, userProfileName, existingAssignments, userTeamIds)) {
-      return res.status(403).json({
-        error: "Access denied"
+         RETURNING *`,
+        [
+          String(req.body.name).trim(),
+          req.body.description ? String(req.body.description).trim() : null,
+          pageScope,
+          visibility,
+          req.user?.id,
+          String(req.body.icon || "mdi:view-list").trim(),
+          req.body.color ? String(req.body.color).trim() : null,
+          JSON.stringify(rules),
+          String(req.body.sortBy || "updated_at"),
+          String(req.body.sortDirection || "desc"),
+          Number(req.body.displayOrder) || 0,
+        ],
+      );
+      const created = result.rows[0];
+      if (visibility === "assigned") {
+        await syncViewAssignments(created.id, assignments);
+      }
+      const assignmentMap = await loadAssignmentsByViewIds([created.id]);
+      return res.status(201).json(mapViewRow(created, assignmentMap[String(created.id)]));
+    } catch (err) {
+      console.error("Failed to create vue ticket:", err);
+      return res.status(500).json({
+        error: "Error creating view",
       });
     }
-    if (!(await canWriteView(view, req))) return res.status(403).json({
-      error: "Modification not allowed"
-    });
-    const nextVisibility = req.body.visibility !== undefined ? normalizeVisibility(req.body.visibility) : normalizeVisibility(view.visibility);
-    if ((nextVisibility === "public" || nextVisibility === "assigned") && !(await canChangeViewVisibility(nextVisibility, view, req))) {
-      return res.status(403).json({
-        error: "Only users with manage views permission can publish a view"
-      });
-    }
-    const assignments = extractAssignmentsFromBody(req.body, existingAssignments);
-    if (nextVisibility === "assigned" && !hasAssignmentTargets(assignments)) {
-      return res.status(400).json({
-        error: "Select at least one user, profile or team for an assigned view"
-      });
-    }
-    const rules = req.body.rules !== undefined ? normalizeRules(req.body.rules) : normalizeRules(view.rules);
-    const rulesError = validateViewRules(rules);
-    if (rulesError) return res.status(400).json({
-      error: rulesError
-    });
-    const result = await pool.query(`UPDATE v_b_ticket_views SET
+  },
+);
+router.put(
+  "/:viewId",
+  verifyJWT,
+  [param("viewId").isUUID(), ...viewBodyValidators],
+  async (req, res) => {
+    if (validationErrorOrNull(req, res)) return;
+    try {
+      const view = await getViewById(req.params.viewId);
+      if (!view)
+        return res.status(404).json({
+          error: "View not found",
+        });
+      const userProfileName = await getUserProfileName(req.user?.id);
+      const userTeamIds = await getUserTeamIds(req.user?.id);
+      const existingMap = await loadAssignmentsByViewIds([view.id]);
+      const existingAssignments = existingMap[String(view.id)] || {};
+      if (!canReadView(view, req.user?.id, userProfileName, existingAssignments, userTeamIds)) {
+        return res.status(403).json({
+          error: "Access denied",
+        });
+      }
+      if (!(await canWriteView(view, req)))
+        return res.status(403).json({
+          error: "Modification not allowed",
+        });
+      const nextVisibility =
+        req.body.visibility !== undefined
+          ? normalizeVisibility(req.body.visibility)
+          : normalizeVisibility(view.visibility);
+      if (
+        (nextVisibility === "public" || nextVisibility === "assigned") &&
+        !(await canChangeViewVisibility(nextVisibility, view, req))
+      ) {
+        return res.status(403).json({
+          error: "Only users with manage views permission can publish a view",
+        });
+      }
+      const assignments = extractAssignmentsFromBody(req.body, existingAssignments);
+      if (nextVisibility === "assigned" && !hasAssignmentTargets(assignments)) {
+        return res.status(400).json({
+          error: "Select at least one user, profile or team for an assigned view",
+        });
+      }
+      const rules =
+        req.body.rules !== undefined ? normalizeRules(req.body.rules) : normalizeRules(view.rules);
+      const rulesError = validateViewRules(rules);
+      if (rulesError)
+        return res.status(400).json({
+          error: rulesError,
+        });
+      const result = await pool.query(
+        `UPDATE v_b_ticket_views SET
           name = COALESCE($2, name),
           description = COALESCE($3, description),
           visibility = COALESCE($4, visibility),
@@ -475,51 +638,75 @@ router.put("/:viewId", verifyJWT, [param("viewId").isUUID(), ...viewBodyValidato
           display_order = COALESCE($10, display_order),
           updated_at = NOW()
          WHERE id = $1
-         RETURNING *`, [req.params.viewId, req.body.name !== undefined ? String(req.body.name).trim() : null, req.body.description !== undefined ? req.body.description ? String(req.body.description).trim() : null : null, req.body.visibility !== undefined ? nextVisibility : null, req.body.icon !== undefined ? String(req.body.icon).trim() : null, req.body.color !== undefined ? req.body.color ? String(req.body.color).trim() : null : null, req.body.rules !== undefined ? JSON.stringify(rules) : null, req.body.sortBy !== undefined ? String(req.body.sortBy) : null, req.body.sortDirection !== undefined ? String(req.body.sortDirection) : null, req.body.displayOrder !== undefined ? Number(req.body.displayOrder) : null]);
-    const updated = result.rows[0];
-    if (nextVisibility === "assigned") {
-      await syncViewAssignments(updated.id, assignments);
-    } else {
-      await syncViewAssignments(updated.id, {
-        profileNames: [],
-        userIds: [],
-        teamIds: []
+         RETURNING *`,
+        [
+          req.params.viewId,
+          req.body.name !== undefined ? String(req.body.name).trim() : null,
+          req.body.description !== undefined
+            ? req.body.description
+              ? String(req.body.description).trim()
+              : null
+            : null,
+          req.body.visibility !== undefined ? nextVisibility : null,
+          req.body.icon !== undefined ? String(req.body.icon).trim() : null,
+          req.body.color !== undefined
+            ? req.body.color
+              ? String(req.body.color).trim()
+              : null
+            : null,
+          req.body.rules !== undefined ? JSON.stringify(rules) : null,
+          req.body.sortBy !== undefined ? String(req.body.sortBy) : null,
+          req.body.sortDirection !== undefined ? String(req.body.sortDirection) : null,
+          req.body.displayOrder !== undefined ? Number(req.body.displayOrder) : null,
+        ],
+      );
+      const updated = result.rows[0];
+      if (nextVisibility === "assigned") {
+        await syncViewAssignments(updated.id, assignments);
+      } else {
+        await syncViewAssignments(updated.id, {
+          profileNames: [],
+          userIds: [],
+          teamIds: [],
+        });
+      }
+      const assignmentMap = await loadAssignmentsByViewIds([updated.id]);
+      return res.json(mapViewRow(updated, assignmentMap[String(updated.id)]));
+    } catch (err) {
+      console.error("Error updating tickand view:", err);
+      return res.status(500).json({
+        error: "Error updating view",
       });
     }
-    const assignmentMap = await loadAssignmentsByViewIds([updated.id]);
-    return res.json(mapViewRow(updated, assignmentMap[String(updated.id)]));
-  } catch (err) {
-    console.error("Error updating tickand view:", err);
-    return res.status(500).json({
-      error: "Error updating view"
-    });
-  }
-});
+  },
+);
 router.delete("/:viewId", verifyJWT, [param("viewId").isUUID()], async (req, res) => {
   if (validationErrorOrNull(req, res)) return;
   try {
     const view = await getViewById(req.params.viewId);
-    if (!view) return res.status(404).json({
-      error: "View not found"
-    });
+    if (!view)
+      return res.status(404).json({
+        error: "View not found",
+      });
     const userProfileName = await getUserProfileName(req.user?.id);
     const userTeamIds = await getUserTeamIds(req.user?.id);
     const existingMap = await loadAssignmentsByViewIds([view.id]);
     const existingAssignments = existingMap[String(view.id)] || {};
     if (!canReadView(view, req.user?.id, userProfileName, existingAssignments, userTeamIds)) {
       return res.status(403).json({
-        error: "Access denied"
+        error: "Access denied",
       });
     }
-    if (!(await canWriteView(view, req))) return res.status(403).json({
-      error: "Deletion not allowed"
-    });
+    if (!(await canWriteView(view, req)))
+      return res.status(403).json({
+        error: "Deletion not allowed",
+      });
     await pool.query(`DELETE FROM v_b_ticket_views WHERE id = $1`, [req.params.viewId]);
     return res.status(204).send();
   } catch (err) {
     console.error("Failed to delete vue ticket:", err);
     return res.status(500).json({
-      error: "Error deleting view"
+      error: "Error deleting view",
     });
   }
 });

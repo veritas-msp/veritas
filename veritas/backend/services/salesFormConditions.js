@@ -8,7 +8,7 @@ function normalizeFieldValue(value) {
 function normalizeFieldValueList(value) {
   if (value === undefined || value === null) return [];
   if (Array.isArray(value)) {
-    return value.flatMap(item => normalizeFieldValueList(item));
+    return value.flatMap((item) => normalizeFieldValueList(item));
   }
   if (typeof value === "boolean") return [value ? "true" : "false"];
   if (typeof value === "number" && Number.isFinite(value)) return [String(value)];
@@ -29,21 +29,22 @@ function normalizeJoin(value, fallback = "and") {
   return fallback === "or" ? "or" : "and";
 }
 export function deriveVisibilityMatchMode(conditions = []) {
-  const joins = (Array.isArray(conditions) ? conditions : []).slice(1).map(condition => normalizeJoin(condition?.join, "and"));
+  const joins = (Array.isArray(conditions) ? conditions : [])
+    .slice(1)
+    .map((condition) => normalizeJoin(condition?.join, "and"));
   if (!joins.length) return "all";
-  if (joins.every(join => join === "or")) return "any";
-  if (joins.every(join => join === "and")) return "all";
+  if (joins.every((join) => join === "or")) return "any";
+  if (joins.every((join) => join === "and")) return "all";
   return "mixed";
 }
-export function normalizeCondition(raw = {}, {
-  index = 0,
-  defaultJoin = "and"
-} = {}) {
-  const operator = CONDITION_OPERATORS.has(String(raw.operator || "")) ? String(raw.operator) : "equals";
+export function normalizeCondition(raw = {}, { index = 0, defaultJoin = "and" } = {}) {
+  const operator = CONDITION_OPERATORS.has(String(raw.operator || ""))
+    ? String(raw.operator)
+    : "equals";
   const condition = {
     fieldKey: String(raw.fieldKey || "").trim(),
     operator,
-    value: raw.value === undefined || raw.value === null ? "" : String(raw.value)
+    value: raw.value === undefined || raw.value === null ? "" : String(raw.value),
   };
   if (index > 0) {
     condition.join = normalizeJoin(raw.join, defaultJoin);
@@ -53,15 +54,21 @@ export function normalizeCondition(raw = {}, {
 export function normalizeVisibilityRules(raw = {}) {
   const source = raw && typeof raw === "object" ? raw : {};
   const rawConditions = Array.isArray(source.conditions) ? source.conditions : [];
-  const hasExplicitJoins = rawConditions.some((condition, index) => index > 0 && (condition?.join === "and" || condition?.join === "or"));
+  const hasExplicitJoins = rawConditions.some(
+    (condition, index) => index > 0 && (condition?.join === "and" || condition?.join === "or"),
+  );
   const defaultJoin = hasExplicitJoins ? "and" : source.matchMode === "any" ? "or" : "and";
-  const conditions = rawConditions.map((condition, index) => normalizeCondition(condition, {
-    index,
-    defaultJoin
-  })).filter(condition => condition.fieldKey);
+  const conditions = rawConditions
+    .map((condition, index) =>
+      normalizeCondition(condition, {
+        index,
+        defaultJoin,
+      }),
+    )
+    .filter((condition) => condition.fieldKey);
   return {
     matchMode: deriveVisibilityMatchMode(conditions),
-    conditions
+    conditions,
   };
 }
 export function evaluateCondition(condition, fieldValues = {}) {
@@ -70,8 +77,10 @@ export function evaluateCondition(condition, fieldValues = {}) {
   const actualValues = normalizeFieldValueList(fieldValues[fieldKey]);
   const expected = normalizeFieldValue(condition?.value).trim();
   const expectedLower = expected.toLowerCase();
-  const actualLowerValues = actualValues.map(value => value.toLowerCase());
-  const operator = CONDITION_OPERATORS.has(String(condition?.operator || "")) ? String(condition.operator) : "equals";
+  const actualLowerValues = actualValues.map((value) => value.toLowerCase());
+  const operator = CONDITION_OPERATORS.has(String(condition?.operator || ""))
+    ? String(condition.operator)
+    : "equals";
   switch (operator) {
     case "equals":
       // Multiselect: "equals option A" means A is among the selected values.
@@ -82,11 +91,15 @@ export function evaluateCondition(condition, fieldValues = {}) {
       return !actualLowerValues.includes(expectedLower);
     case "contains":
       if (!expectedLower) return actualLowerValues.length > 0;
-      return actualLowerValues.some(value => value.includes(expectedLower));
+      return actualLowerValues.some((value) => value.includes(expectedLower));
     case "checked":
-      return actualLowerValues.some(value => value === "true" || value === "1" || value === "oui" || value === "yes");
+      return actualLowerValues.some(
+        (value) => value === "true" || value === "1" || value === "oui" || value === "yes",
+      );
     case "not_checked":
-      return !actualLowerValues.some(value => value === "true" || value === "1" || value === "oui" || value === "yes");
+      return !actualLowerValues.some(
+        (value) => value === "true" || value === "1" || value === "oui" || value === "yes",
+      );
     default:
       return actualLowerValues.includes(expectedLower);
   }
@@ -110,7 +123,9 @@ export function conditionsMatch(rules = {}, fieldValues = {}) {
     currentGroup.push(condition);
   });
   if (currentGroup.length) groups.push(currentGroup);
-  return groups.some(group => group.every(condition => evaluateCondition(condition, fieldValues)));
+  return groups.some((group) =>
+    group.every((condition) => evaluateCondition(condition, fieldValues)),
+  );
 }
 export function fieldIsVisible(visibilityRules = {}, fieldValues = {}) {
   return conditionsMatch(visibilityRules, fieldValues);

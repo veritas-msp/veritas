@@ -98,7 +98,10 @@
   font-size: 0.8125rem;
   font-weight: 600;
   font-family: inherit;
-  transition: border-color 0.15s, color 0.15s, box-shadow 0.15s;
+  transition:
+    border-color 0.15s,
+    color 0.15s,
+    box-shadow 0.15s;
 }
 
 .backBtn:hover {

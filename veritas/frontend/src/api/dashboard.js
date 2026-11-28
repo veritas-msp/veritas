@@ -3,7 +3,7 @@ import { buildScopeQueryParams } from "../components/DashboardPage/dashboardScop
 export function buildPeriodQueryParams(filter) {
   const f = filter || {
     mode: "preset",
-    preset: "365d"
+    preset: "365d",
   };
   if (f.mode === "custom") {
     const params = new URLSearchParams();
@@ -12,7 +12,7 @@ export function buildPeriodQueryParams(filter) {
     return params;
   }
   return new URLSearchParams({
-    period: String(f.preset || "365d")
+    period: String(f.preset || "365d"),
   });
 }
 function buildDashboardParams(periodFilter, scopeFilter, extra = {}) {
@@ -32,7 +32,7 @@ export async function fetchAnalyticsDashboard(periodFilter, scopeFilter, options
   const res = await fetch(`${API_BASE_URL}/stats/analytics-dashboard?${params}`, {
     credentials: "include",
     cache: "no-store",
-    signal: options.signal
+    signal: options.signal,
   });
   if (!res.ok) {
     const body = await res.json().catch(() => ({}));
@@ -42,17 +42,14 @@ export async function fetchAnalyticsDashboard(periodFilter, scopeFilter, options
   }
   return res.json();
 }
-export async function downloadKpiReportPdf(periodFilter, scopeFilter, {
-  categories,
-  locale
-} = {}) {
+export async function downloadKpiReportPdf(periodFilter, scopeFilter, { categories, locale } = {}) {
   const params = buildDashboardParams(periodFilter, scopeFilter, {
     categories,
-    locale
+    locale,
   });
   const res = await fetch(`${API_BASE_URL}/stats/analytics-dashboard/pdf?${params}`, {
     credentials: "include",
-    cache: "no-store"
+    cache: "no-store",
   });
   if (!res.ok) {
     const body = await res.json().catch(() => ({}));
@@ -63,7 +60,7 @@ export async function downloadKpiReportPdf(periodFilter, scopeFilter, {
   const match = disposition.match(/filename="?([^"]+)"?/i);
   return {
     blob,
-    filename: match?.[1] || "veritas-kpi.pdf"
+    filename: match?.[1] || "veritas-kpi.pdf",
   };
 }
 export async function emailKpiReport(periodFilter, scopeFilter, payload = {}) {
@@ -72,9 +69,9 @@ export async function emailKpiReport(periodFilter, scopeFilter, payload = {}) {
     method: "POST",
     credentials: "include",
     headers: {
-      "Content-Type": "application/json"
+      "Content-Type": "application/json",
     },
-    body: JSON.stringify(payload)
+    body: JSON.stringify(payload),
   });
   if (!res.ok) {
     const body = await res.json().catch(() => ({}));
@@ -85,7 +82,7 @@ export async function emailKpiReport(periodFilter, scopeFilter, payload = {}) {
 export async function fetchKpiReportSchedules() {
   const res = await fetch(`${API_BASE_URL}/stats/analytics-dashboard/schedules`, {
     credentials: "include",
-    cache: "no-store"
+    cache: "no-store",
   });
   if (!res.ok) {
     const body = await res.json().catch(() => ({}));
@@ -98,9 +95,9 @@ export async function createKpiReportSchedule(payload) {
     method: "POST",
     credentials: "include",
     headers: {
-      "Content-Type": "application/json"
+      "Content-Type": "application/json",
     },
-    body: JSON.stringify(payload)
+    body: JSON.stringify(payload),
   });
   if (!res.ok) {
     const body = await res.json().catch(() => ({}));
@@ -113,9 +110,9 @@ export async function updateKpiReportSchedule(id, payload) {
     method: "PATCH",
     credentials: "include",
     headers: {
-      "Content-Type": "application/json"
+      "Content-Type": "application/json",
     },
-    body: JSON.stringify(payload)
+    body: JSON.stringify(payload),
   });
   if (!res.ok) {
     const body = await res.json().catch(() => ({}));
@@ -126,7 +123,7 @@ export async function updateKpiReportSchedule(id, payload) {
 export async function deleteKpiReportSchedule(id) {
   const res = await fetch(`${API_BASE_URL}/stats/analytics-dashboard/schedules/${id}`, {
     method: "DELETE",
-    credentials: "include"
+    credentials: "include",
   });
   if (!res.ok) {
     const body = await res.json().catch(() => ({}));
@@ -139,9 +136,9 @@ export async function testKpiReportSchedule(id) {
     method: "POST",
     credentials: "include",
     headers: {
-      "Content-Type": "application/json"
+      "Content-Type": "application/json",
     },
-    body: "{}"
+    body: "{}",
   });
   if (!res.ok) {
     const body = await res.json().catch(() => ({}));

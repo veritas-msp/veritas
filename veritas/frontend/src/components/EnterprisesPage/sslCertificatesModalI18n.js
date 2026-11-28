@@ -9,30 +9,33 @@ const SSL_MODAL_COPY = {
     sections: {
       info: {
         label: "Informations",
-        description: "Hôte, port et intervalle"
+        description: "Hôte, port et intervalle",
       },
       add: {
         label: "Informations",
-        description: "Hôte, port et intervalle"
+        description: "Hôte, port et intervalle",
       },
       edit: {
         label: "Informations",
-        description: "Hôte, port et intervalle"
+        description: "Hôte, port et intervalle",
       },
       inventory: {
         label: "Certificats",
-        description: "État TLS par hôte"
-      }
+        description: "État TLS par hôte",
+      },
     },
     overview: {
-      unknownNoticeOne: "{count} certificat n'a pas encore été vérifié. Lancez une vérification pour récupérer les dates d'expiration.",
-      unknownNoticeMany: "{count} certificats n'ont pas encore été vérifiés. Lancez une vérification pour récupérer les dates d'expiration.",
-      addHostBtn: "Ajouter un hôte"
+      unknownNoticeOne:
+        "{count} certificat n'a pas encore été vérifié. Lancez une vérification pour récupérer les dates d'expiration.",
+      unknownNoticeMany:
+        "{count} certificats n'ont pas encore été vérifiés. Lancez une vérification pour récupérer les dates d'expiration.",
+      addHostBtn: "Ajouter un hôte",
     },
     add: {
       titleNew: "Nouvel hôte",
       titleEdit: "Modifier l'hôte",
-      descriptionNew: "Ajoutez un nom d'hôte ou un sous-domaine à surveiller (port HTTPS par défaut : 443).",
+      descriptionNew:
+        "Ajoutez un nom d'hôte ou un sous-domaine à surveiller (port HTTPS par défaut : 443).",
       descriptionEdit: "Ajustez le nom d'hôte, le port ou la fréquence de vérification TLS.",
       hostname: "Nom d'hôte",
       hostnamePlaceholder: "exemple.fr, host:7002 ou https://host:7002/path",
@@ -42,20 +45,20 @@ const SSL_MODAL_COPY = {
       portDecrease: "Diminuer le port",
       intervalIncrease: "Augmenter l'intervalle",
       intervalDecrease: "Diminuer l'intervalle",
-      cancelEdit: "Annuler la modification"
+      cancelEdit: "Annuler la modification",
     },
     inventory: {
       title: "Certificats surveillés",
       description: "État TLS, émetteur et date d'expiration pour chaque hôte.",
       filteredSuffix: " (filtré)",
       countOne: "{count} certificat",
-      countMany: "{count} certificats"
+      countMany: "{count} certificats",
     },
     kpi: {
       all: "Total",
       active: "Valides",
       warning: "À surveiller",
-      problem: "Problèmes"
+      problem: "Problèmes",
     },
     filters: {
       all: "Tous",
@@ -63,7 +66,7 @@ const SSL_MODAL_COPY = {
       warning: "À surveiller",
       expired: "Expirés",
       error: "Erreurs",
-      unknown: "Non vérifiés"
+      unknown: "Non vérifiés",
     },
     status: {
       error: "Erreur",
@@ -71,7 +74,7 @@ const SSL_MODAL_COPY = {
       unknownInvalid: "Inconnu",
       expired: "Expiré",
       warning: "Expire bientôt",
-      active: "Valide"
+      active: "Valide",
     },
     meta: {
       issuer: "Émetteur",
@@ -88,31 +91,31 @@ const SSL_MODAL_COPY = {
       serialNumber: "N° série",
       trustChain: "Chaîne de confiance",
       trustValid: "Valide",
-      trustInvalid: "Non valide"
+      trustInvalid: "Non valide",
     },
     interval: {
       daysOne: "{days} jour",
       daysMany: "{days} jours",
-      hours: "{value} h"
+      hours: "{value} h",
     },
     empty: {
       noneTitle: "Aucun certificat surveillé",
       noFilterTitle: "Aucun certificat pour ce filtre",
       noneHint: "Ajoutez un hôte avec le bouton + pour démarrer la surveillance TLS.",
       noFilterHint: "Modifiez le filtre pour afficher d'autres certificats.",
-      addBtn: "Ajouter un hôte"
+      addBtn: "Ajouter un hôte",
     },
     footer: {
       hostRequired: "Le nom d'hôte est obligatoire",
       hostCountOne: "{count} hôte surveillé",
-      hostCountMany: "{count} hôtes surveillés"
+      hostCountMany: "{count} hôtes surveillés",
     },
     primary: {
       saving: "Enregistrement…",
       update: "Mettre à jour",
       addHost: "Ajouter l'hôte",
       checking: "Vérification…",
-      checkAll: "Vérifier tout"
+      checkAll: "Vérifier tout",
     },
     actions: {
       check: "Vérifier",
@@ -122,7 +125,7 @@ const SSL_MODAL_COPY = {
       edit: "Modifier",
       editAria: "Modifier l'hôte",
       delete: "Supprimer",
-      deleteAria: "Supprimer de la surveillance"
+      deleteAria: "Supprimer de la surveillance",
     },
     toasts: {
       hostnameRequired: "Le nom d'hôte est obligatoire",
@@ -134,8 +137,8 @@ const SSL_MODAL_COPY = {
       hostRemoved: "Hôte retiré de la surveillance",
       deleteError: "Impossible de supprimer l'hôte",
       checkCertSuccess: "Certificat vérifié · {host}",
-      checkCertError: "Erreur lors de la vérification"
-    }
+      checkCertError: "Erreur lors de la vérification",
+    },
   },
   en: {
     bcp47: "en-GB",
@@ -146,25 +149,27 @@ const SSL_MODAL_COPY = {
     sections: {
       info: {
         label: "Information",
-        description: "Host, port and interval"
+        description: "Host, port and interval",
       },
       add: {
         label: "Information",
-        description: "Host, port and interval"
+        description: "Host, port and interval",
       },
       edit: {
         label: "Information",
-        description: "Host, port and interval"
+        description: "Host, port and interval",
       },
       inventory: {
         label: "Certificates",
-        description: "TLS status per host"
-      }
+        description: "TLS status per host",
+      },
     },
     overview: {
-      unknownNoticeOne: "{count} certificate has not been checked yet. Run a check to retrieve expiration dates.",
-      unknownNoticeMany: "{count} certificates have not been checked yet. Run a check to retrieve expiration dates.",
-      addHostBtn: "Add a host"
+      unknownNoticeOne:
+        "{count} certificate has not been checked yet. Run a check to retrieve expiration dates.",
+      unknownNoticeMany:
+        "{count} certificates have not been checked yet. Run a check to retrieve expiration dates.",
+      addHostBtn: "Add a host",
     },
     add: {
       titleNew: "New host",
@@ -179,20 +184,20 @@ const SSL_MODAL_COPY = {
       portDecrease: "Decrease port",
       intervalIncrease: "Increase interval",
       intervalDecrease: "Decrease interval",
-      cancelEdit: "Cancel edit"
+      cancelEdit: "Cancel edit",
     },
     inventory: {
       title: "Monitored certificates",
       description: "TLS status, issuer and expiration date for each host.",
       filteredSuffix: " (filtered)",
       countOne: "{count} certificate",
-      countMany: "{count} certificates"
+      countMany: "{count} certificates",
     },
     kpi: {
       all: "Total",
       active: "Valid",
       warning: "To monitor",
-      problem: "Issues"
+      problem: "Issues",
     },
     filters: {
       all: "All",
@@ -200,7 +205,7 @@ const SSL_MODAL_COPY = {
       warning: "To monitor",
       expired: "Expired",
       error: "Errors",
-      unknown: "Unchecked"
+      unknown: "Unchecked",
     },
     status: {
       error: "Error",
@@ -208,7 +213,7 @@ const SSL_MODAL_COPY = {
       unknownInvalid: "Unknown",
       expired: "Expired",
       warning: "Expiring soon",
-      active: "Valid"
+      active: "Valid",
     },
     meta: {
       issuer: "Issuer",
@@ -225,31 +230,31 @@ const SSL_MODAL_COPY = {
       serialNumber: "Serial no.",
       trustChain: "Trust chain",
       trustValid: "Valid",
-      trustInvalid: "Invalid"
+      trustInvalid: "Invalid",
     },
     interval: {
       daysOne: "{days} day",
       daysMany: "{days} days",
-      hours: "{value} h"
+      hours: "{value} h",
     },
     empty: {
       noneTitle: "No monitored certificates",
       noFilterTitle: "No certificates for this filter",
       noneHint: "Add a host with the + button to start TLS monitoring.",
       noFilterHint: "Change the filter to display other certificates.",
-      addBtn: "Add a host"
+      addBtn: "Add a host",
     },
     footer: {
       hostRequired: "Hostname is required",
       hostCountOne: "{count} monitored host",
-      hostCountMany: "{count} monitored hosts"
+      hostCountMany: "{count} monitored hosts",
     },
     primary: {
       saving: "Saving…",
       update: "Update",
       addHost: "Add host",
       checking: "Checking…",
-      checkAll: "Check all"
+      checkAll: "Check all",
     },
     actions: {
       check: "Check",
@@ -259,7 +264,7 @@ const SSL_MODAL_COPY = {
       edit: "Edit",
       editAria: "Edit host",
       delete: "Delete",
-      deleteAria: "Remove from monitoring"
+      deleteAria: "Remove from monitoring",
     },
     toasts: {
       hostnameRequired: "Hostname is required",
@@ -271,8 +276,8 @@ const SSL_MODAL_COPY = {
       hostRemoved: "Host removed from monitoring",
       deleteError: "Unable to delete host",
       checkCertSuccess: "Certificate checked · {host}",
-      checkCertError: "Error during check"
-    }
+      checkCertError: "Error during check",
+    },
   },
   de: {
     bcp47: "de-DE",
@@ -283,30 +288,33 @@ const SSL_MODAL_COPY = {
     sections: {
       info: {
         label: "Informationen",
-        description: "Host, Port und Intervall"
+        description: "Host, Port und Intervall",
       },
       add: {
         label: "Informationen",
-        description: "Host, Port und Intervall"
+        description: "Host, Port und Intervall",
       },
       edit: {
         label: "Informationen",
-        description: "Host, Port und Intervall"
+        description: "Host, Port und Intervall",
       },
       inventory: {
         label: "Zertifikate",
-        description: "TLS-Status pro Host"
-      }
+        description: "TLS-Status pro Host",
+      },
     },
     overview: {
-      unknownNoticeOne: "{count} Zertifikat wurde noch nicht geprüft. Starten Sie eine Prüfung, um Ablaufdaten abzurufen.",
-      unknownNoticeMany: "{count} Zertifikate wurden noch nicht geprüft. Starten Sie eine Prüfung, um Ablaufdaten abzurufen.",
-      addHostBtn: "Host hinzufügen"
+      unknownNoticeOne:
+        "{count} Zertifikat wurde noch nicht geprüft. Starten Sie eine Prüfung, um Ablaufdaten abzurufen.",
+      unknownNoticeMany:
+        "{count} Zertifikate wurden noch nicht geprüft. Starten Sie eine Prüfung, um Ablaufdaten abzurufen.",
+      addHostBtn: "Host hinzufügen",
     },
     add: {
       titleNew: "Neuer Host",
       titleEdit: "Host bearbeiten",
-      descriptionNew: "Fügen Sie einen Hostnamen oder Subdomain zur Überwachung hinzu (Standard-HTTPS-Port: 443).",
+      descriptionNew:
+        "Fügen Sie einen Hostnamen oder Subdomain zur Überwachung hinzu (Standard-HTTPS-Port: 443).",
       descriptionEdit: "Passen Sie Hostname, Port oder TLS-Prüfintervall an.",
       hostname: "Hostname",
       hostnamePlaceholder: "beispiel.de oder api.beispiel.de",
@@ -316,20 +324,20 @@ const SSL_MODAL_COPY = {
       portDecrease: "Port verringern",
       intervalIncrease: "Intervall erhöhen",
       intervalDecrease: "Intervall verringern",
-      cancelEdit: "Bearbeitung abbrechen"
+      cancelEdit: "Bearbeitung abbrechen",
     },
     inventory: {
       title: "Überwachte Zertifikate",
       description: "TLS-Status, Aussteller und Ablaufdatum für jeden Host.",
       filteredSuffix: " (gefiltert)",
       countOne: "{count} Zertifikat",
-      countMany: "{count} Zertifikate"
+      countMany: "{count} Zertifikate",
     },
     kpi: {
       all: "Gesamt",
       active: "Gültig",
       warning: "Zu überwachen",
-      problem: "Probleme"
+      problem: "Probleme",
     },
     filters: {
       all: "Alle",
@@ -337,7 +345,7 @@ const SSL_MODAL_COPY = {
       warning: "Zu überwachen",
       expired: "Abgelaufen",
       error: "Fehler",
-      unknown: "Ungeprüft"
+      unknown: "Ungeprüft",
     },
     status: {
       error: "Fehler",
@@ -345,7 +353,7 @@ const SSL_MODAL_COPY = {
       unknownInvalid: "Unbekannt",
       expired: "Abgelaufen",
       warning: "Läuft bald ab",
-      active: "Gültig"
+      active: "Gültig",
     },
     meta: {
       issuer: "Aussteller",
@@ -362,31 +370,31 @@ const SSL_MODAL_COPY = {
       serialNumber: "Seriennr.",
       trustChain: "Vertrauenskette",
       trustValid: "Gültig",
-      trustInvalid: "Ungültig"
+      trustInvalid: "Ungültig",
     },
     interval: {
       daysOne: "{days} Tag",
       daysMany: "{days} Tage",
-      hours: "{value} h"
+      hours: "{value} h",
     },
     empty: {
       noneTitle: "Keine überwachten Zertifikate",
       noFilterTitle: "Keine Zertifikate für diesen Filter",
       noneHint: "Fügen Sie mit dem +-Button einen Host hinzu, um die TLS-Überwachung zu starten.",
       noFilterHint: "Ändern Sie den Filter, um andere Zertifikate anzuzeigen.",
-      addBtn: "Host hinzufügen"
+      addBtn: "Host hinzufügen",
     },
     footer: {
       hostRequired: "Hostname ist Pflicht",
       hostCountOne: "{count} überwachter Host",
-      hostCountMany: "{count} überwachte Hosts"
+      hostCountMany: "{count} überwachte Hosts",
     },
     primary: {
       saving: "Speichern…",
       update: "Aktualisieren",
       addHost: "Host hinzufügen",
       checking: "Prüfung…",
-      checkAll: "Alle prüfen"
+      checkAll: "Alle prüfen",
     },
     actions: {
       check: "Prüfen",
@@ -396,7 +404,7 @@ const SSL_MODAL_COPY = {
       edit: "Bearbeiten",
       editAria: "Host bearbeiten",
       delete: "Löschen",
-      deleteAria: "Aus Überwachung entfernen"
+      deleteAria: "Aus Überwachung entfernen",
     },
     toasts: {
       hostnameRequired: "Hostname ist Pflicht",
@@ -408,8 +416,8 @@ const SSL_MODAL_COPY = {
       hostRemoved: "Host aus Überwachung entfernt",
       deleteError: "Host konnte nicht gelöscht werden",
       checkCertSuccess: "Zertifikat geprüft · {host}",
-      checkCertError: "Fehler bei der Prüfung"
-    }
+      checkCertError: "Fehler bei der Prüfung",
+    },
   },
   it: {
     bcp47: "it-IT",
@@ -420,30 +428,33 @@ const SSL_MODAL_COPY = {
     sections: {
       info: {
         label: "Informazioni",
-        description: "Host, porta e intervallo"
+        description: "Host, porta e intervallo",
       },
       add: {
         label: "Informazioni",
-        description: "Host, porta e intervallo"
+        description: "Host, porta e intervallo",
       },
       edit: {
         label: "Informazioni",
-        description: "Host, porta e intervallo"
+        description: "Host, porta e intervallo",
       },
       inventory: {
         label: "Certificati",
-        description: "Stato TLS per host"
-      }
+        description: "Stato TLS per host",
+      },
     },
     overview: {
-      unknownNoticeOne: "{count} certificato non è ancora stato verificato. Avvia una verifica per recuperare le date di scadenza.",
-      unknownNoticeMany: "{count} certificati non sono ancora stati verificati. Avvia una verifica per recuperare le date di scadenza.",
-      addHostBtn: "Aggiungi host"
+      unknownNoticeOne:
+        "{count} certificato non è ancora stato verificato. Avvia una verifica per recuperare le date di scadenza.",
+      unknownNoticeMany:
+        "{count} certificati non sono ancora stati verificati. Avvia una verifica per recuperare le date di scadenza.",
+      addHostBtn: "Aggiungi host",
     },
     add: {
       titleNew: "Nuovo host",
       titleEdit: "Modifica host",
-      descriptionNew: "Aggiungi un nome host o sottodominio da monitorare (porta HTTPS predefinita: 443).",
+      descriptionNew:
+        "Aggiungi un nome host o sottodominio da monitorare (porta HTTPS predefinita: 443).",
       descriptionEdit: "Modifica nome host, porta o frequenza di verifica TLS.",
       hostname: "Nome host",
       hostnamePlaceholder: "esempio.it o api.esempio.it",
@@ -453,20 +464,20 @@ const SSL_MODAL_COPY = {
       portDecrease: "Diminuisci la porta",
       intervalIncrease: "Aumenta l'intervallo",
       intervalDecrease: "Diminuisci l'intervallo",
-      cancelEdit: "Annulla modifica"
+      cancelEdit: "Annulla modifica",
     },
     inventory: {
       title: "Certificati monitorati",
       description: "Stato TLS, emittente e data di scadenza per ogni host.",
       filteredSuffix: " (filtrato)",
       countOne: "{count} certificato",
-      countMany: "{count} certificati"
+      countMany: "{count} certificati",
     },
     kpi: {
       all: "Totale",
       active: "Validi",
       warning: "Da monitorare",
-      problem: "Problemi"
+      problem: "Problemi",
     },
     filters: {
       all: "Tutti",
@@ -474,7 +485,7 @@ const SSL_MODAL_COPY = {
       warning: "Da monitorare",
       expired: "Scaduti",
       error: "Errori",
-      unknown: "Non verificati"
+      unknown: "Non verificati",
     },
     status: {
       error: "Errore",
@@ -482,7 +493,7 @@ const SSL_MODAL_COPY = {
       unknownInvalid: "Sconosciuto",
       expired: "Scaduto",
       warning: "In scadenza",
-      active: "Valido"
+      active: "Valido",
     },
     meta: {
       issuer: "Emittente",
@@ -499,31 +510,31 @@ const SSL_MODAL_COPY = {
       serialNumber: "N. serie",
       trustChain: "Catena di fiducia",
       trustValid: "Valido",
-      trustInvalid: "Non valido"
+      trustInvalid: "Non valido",
     },
     interval: {
       daysOne: "{days} giorno",
       daysMany: "{days} giorni",
-      hours: "{value} h"
+      hours: "{value} h",
     },
     empty: {
       noneTitle: "Nessun certificato monitorato",
       noFilterTitle: "Nessun certificato per questo filtro",
       noneHint: "Aggiungi un host con il pulsante + per avviare il monitoraggio TLS.",
       noFilterHint: "Modifica il filtro per visualizzare altri certificati.",
-      addBtn: "Aggiungi host"
+      addBtn: "Aggiungi host",
     },
     footer: {
       hostRequired: "Il nome host è obbligatorio",
       hostCountOne: "{count} host monitorato",
-      hostCountMany: "{count} host monitorati"
+      hostCountMany: "{count} host monitorati",
     },
     primary: {
       saving: "Salvataggio…",
       update: "Aggiorna",
       addHost: "Aggiungi host",
       checking: "Verifica…",
-      checkAll: "Verifica tutto"
+      checkAll: "Verifica tutto",
     },
     actions: {
       check: "Verifica",
@@ -533,7 +544,7 @@ const SSL_MODAL_COPY = {
       edit: "Modifica",
       editAria: "Modifica host",
       delete: "Elimina",
-      deleteAria: "Rimuovi dal monitoraggio"
+      deleteAria: "Rimuovi dal monitoraggio",
     },
     toasts: {
       hostnameRequired: "Il nome host è obbligatorio",
@@ -545,8 +556,8 @@ const SSL_MODAL_COPY = {
       hostRemoved: "Host rimosso dal monitoraggio",
       deleteError: "Impossibile eliminare l'host",
       checkCertSuccess: "Certificato verificato · {host}",
-      checkCertError: "Errore durante la verifica"
-    }
+      checkCertError: "Errore durante la verifica",
+    },
   },
   es: {
     bcp47: "es-ES",
@@ -557,30 +568,33 @@ const SSL_MODAL_COPY = {
     sections: {
       info: {
         label: "Información",
-        description: "Host, puerto e intervalo"
+        description: "Host, puerto e intervalo",
       },
       add: {
         label: "Información",
-        description: "Host, puerto e intervalo"
+        description: "Host, puerto e intervalo",
       },
       edit: {
         label: "Información",
-        description: "Host, puerto e intervalo"
+        description: "Host, puerto e intervalo",
       },
       inventory: {
         label: "Certificados",
-        description: "Estado TLS por host"
-      }
+        description: "Estado TLS por host",
+      },
     },
     overview: {
-      unknownNoticeOne: "{count} certificado aún no ha sido verificado. Ejecute una verificación para obtener las fechas de vencimiento.",
-      unknownNoticeMany: "{count} certificados aún no han sido verificados. Ejecute una verificación para obtener las fechas de vencimiento.",
-      addHostBtn: "Añadir host"
+      unknownNoticeOne:
+        "{count} certificado aún no ha sido verificado. Ejecute una verificación para obtener las fechas de vencimiento.",
+      unknownNoticeMany:
+        "{count} certificados aún no han sido verificados. Ejecute una verificación para obtener las fechas de vencimiento.",
+      addHostBtn: "Añadir host",
     },
     add: {
       titleNew: "Nuevo host",
       titleEdit: "Editar host",
-      descriptionNew: "Añada un nombre de host o subdominio a monitorizar (puerto HTTPS predeterminado: 443).",
+      descriptionNew:
+        "Añada un nombre de host o subdominio a monitorizar (puerto HTTPS predeterminado: 443).",
       descriptionEdit: "Ajuste el nombre de host, el puerto o la frecuencia de verificación TLS.",
       hostname: "Nombre de host",
       hostnamePlaceholder: "ejemplo.es o api.ejemplo.es",
@@ -590,20 +604,20 @@ const SSL_MODAL_COPY = {
       portDecrease: "Disminuir puerto",
       intervalIncrease: "Aumentar intervalo",
       intervalDecrease: "Disminuir intervalo",
-      cancelEdit: "Cancelar edición"
+      cancelEdit: "Cancelar edición",
     },
     inventory: {
       title: "Certificados monitorizados",
       description: "Estado TLS, emisor y fecha de vencimiento de cada host.",
       filteredSuffix: " (filtrado)",
       countOne: "{count} certificado",
-      countMany: "{count} certificados"
+      countMany: "{count} certificados",
     },
     kpi: {
       all: "Total",
       active: "Válidos",
       warning: "A vigilar",
-      problem: "Problemas"
+      problem: "Problemas",
     },
     filters: {
       all: "Todos",
@@ -611,7 +625,7 @@ const SSL_MODAL_COPY = {
       warning: "A vigilar",
       expired: "Vencidos",
       error: "Errores",
-      unknown: "No verificados"
+      unknown: "No verificados",
     },
     status: {
       error: "Error",
@@ -619,7 +633,7 @@ const SSL_MODAL_COPY = {
       unknownInvalid: "Desconocido",
       expired: "Vencido",
       warning: "Vence pronto",
-      active: "Válido"
+      active: "Válido",
     },
     meta: {
       issuer: "Emisor",
@@ -636,31 +650,31 @@ const SSL_MODAL_COPY = {
       serialNumber: "N.º serie",
       trustChain: "Cadena de confianza",
       trustValid: "Válido",
-      trustInvalid: "No válido"
+      trustInvalid: "No válido",
     },
     interval: {
       daysOne: "{days} día",
       daysMany: "{days} días",
-      hours: "{value} h"
+      hours: "{value} h",
     },
     empty: {
       noneTitle: "Ningún certificado monitorizado",
       noFilterTitle: "Ningún certificado para este filtro",
       noneHint: "Añada un host con el botón + para iniciar la supervisión TLS.",
       noFilterHint: "Modifique el filtro para mostrar otros certificados.",
-      addBtn: "Añadir host"
+      addBtn: "Añadir host",
     },
     footer: {
       hostRequired: "El nombre de host es obligatorio",
       hostCountOne: "{count} host monitorizado",
-      hostCountMany: "{count} hosts monitorizados"
+      hostCountMany: "{count} hosts monitorizados",
     },
     primary: {
       saving: "Guardando…",
       update: "Actualizar",
       addHost: "Añadir host",
       checking: "Verificando…",
-      checkAll: "Verificar todo"
+      checkAll: "Verificar todo",
     },
     actions: {
       check: "Verificar",
@@ -670,7 +684,7 @@ const SSL_MODAL_COPY = {
       edit: "Editar",
       editAria: "Editar host",
       delete: "Eliminar",
-      deleteAria: "Quitar de la supervisión"
+      deleteAria: "Quitar de la supervisión",
     },
     toasts: {
       hostnameRequired: "El nombre de host es obligatorio",
@@ -682,68 +696,75 @@ const SSL_MODAL_COPY = {
       hostRemoved: "Host retirado de la supervisión",
       deleteError: "No se pudo eliminar el host",
       checkCertSuccess: "Certificado verificado · {host}",
-      checkCertError: "Error durante la verificación"
-    }
-  }
+      checkCertError: "Error durante la verificación",
+    },
+  },
 };
-const FILTER_CONFIG = [{
-  value: "all",
-  labelKey: "all"
-}, {
-  value: "active",
-  labelKey: "active"
-}, {
-  value: "warning",
-  labelKey: "warning"
-}, {
-  value: "expired",
-  labelKey: "expired"
-}, {
-  value: "error",
-  labelKey: "error"
-}, {
-  value: "unknown",
-  labelKey: "unknown"
-}];
+const FILTER_CONFIG = [
+  {
+    value: "all",
+    labelKey: "all",
+  },
+  {
+    value: "active",
+    labelKey: "active",
+  },
+  {
+    value: "warning",
+    labelKey: "warning",
+  },
+  {
+    value: "expired",
+    labelKey: "expired",
+  },
+  {
+    value: "error",
+    labelKey: "error",
+  },
+  {
+    value: "unknown",
+    labelKey: "unknown",
+  },
+];
 export function getSslModalCopy(locale) {
   const t = pickLocaleMessages(SSL_MODAL_COPY, locale);
   return {
     ...t,
-    filterOptions: FILTER_CONFIG.map(item => ({
+    filterOptions: FILTER_CONFIG.map((item) => ({
       value: item.value,
-      label: t.filters[item.labelKey]
+      label: t.filters[item.labelKey],
     })),
-    formatInventoryCount: count => {
+    formatInventoryCount: (count) => {
       const template = count > 1 ? t.inventory.countMany : t.inventory.countOne;
       return interpolate(template, {
-        count: String(count)
+        count: String(count),
       });
     },
-    formatHostCount: count => {
+    formatHostCount: (count) => {
       const template = count > 1 ? t.footer.hostCountMany : t.footer.hostCountOne;
       return interpolate(template, {
-        count: String(count)
+        count: String(count),
       });
     },
-    formatUnknownNotice: count => {
+    formatUnknownNotice: (count) => {
       const template = count > 1 ? t.overview.unknownNoticeMany : t.overview.unknownNoticeOne;
       return interpolate(template, {
-        count: String(count)
+        count: String(count),
       });
     },
-    formatIntervalHours: hours => {
+    formatIntervalHours: (hours) => {
       const value = Number(hours) || 24;
       if (value >= 24 && value % 24 === 0) {
         const days = value / 24;
         const template = days > 1 ? t.interval.daysMany : t.interval.daysOne;
         return interpolate(template, {
-          days: String(days)
+          days: String(days),
         });
       }
       return interpolate(t.interval.hours, {
-        value: String(value)
+        value: String(value),
       });
     },
-    statusLabels: t.status
+    statusLabels: t.status,
   };
 }

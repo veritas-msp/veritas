@@ -1,6 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useAppGeneralSettings } from "./useAppGeneralSettings";
-import { clearOnboardingState, ONBOARDING_RELAUNCH_EVENT, persistOnboardingCompleted, readOnboardingLocalState, writeOnboardingLocalState } from "../components/Onboarding/onboardingStorage";
+import {
+  clearOnboardingState,
+  ONBOARDING_RELAUNCH_EVENT,
+  persistOnboardingCompleted,
+  readOnboardingLocalState,
+  writeOnboardingLocalState,
+} from "../components/Onboarding/onboardingStorage";
 
 function isOnboardingCompletedFlag(value) {
   return value === true || String(value || "").toLowerCase() === "true";
@@ -10,13 +16,8 @@ function isOnboardingCompletedFlag(value) {
  * Premiers pas = once per instance deployment (server flag), not per user.
  * Never shown while impersonating. Only admins run the wizard.
  */
-export function useOnboarding(user, userRole, {
-  impersonating = false
-} = {}) {
-  const {
-    settings,
-    loaded: settingsLoaded
-  } = useAppGeneralSettings();
+export function useOnboarding(user, userRole, { impersonating = false } = {}) {
+  const { settings, loaded: settingsLoaded } = useAppGeneralSettings();
   const [ready, setReady] = useState(false);
   const [completed, setCompleted] = useState(false);
   const [showWizard, setShowWizard] = useState(false);
@@ -55,7 +56,7 @@ export function useOnboarding(user, userRole, {
       if (!local.completed) {
         writeOnboardingLocalState({
           completed: true,
-          pausedAtStep: null
+          pausedAtStep: null,
         });
       }
       return;
@@ -64,17 +65,19 @@ export function useOnboarding(user, userRole, {
     // Migrate legacy per-user completion → instance flag (existing installs).
     if (local.completed && !migrationAttemptedRef.current) {
       migrationAttemptedRef.current = true;
-      persistOnboardingCompleted().then(() => {
-        setReady(true);
-        setCompleted(true);
-        setShowWizard(false);
-        setShowResumeFab(false);
-      }).catch(() => {
-        setReady(true);
-        setCompleted(true);
-        setShowWizard(false);
-        setShowResumeFab(false);
-      });
+      persistOnboardingCompleted()
+        .then(() => {
+          setReady(true);
+          setCompleted(true);
+          setShowWizard(false);
+          setShowResumeFab(false);
+        })
+        .catch(() => {
+          setReady(true);
+          setCompleted(true);
+          setShowWizard(false);
+          setShowResumeFab(false);
+        });
       return;
     }
 
@@ -107,7 +110,7 @@ export function useOnboarding(user, userRole, {
       console.error("Failed to persist onboarding completion", err);
       writeOnboardingLocalState({
         completed: true,
-        pausedAtStep: null
+        pausedAtStep: null,
       });
     }
     setCompleted(true);
@@ -115,25 +118,28 @@ export function useOnboarding(user, userRole, {
     setShowResumeFab(false);
   }, [user?.id]);
 
-  const pauseAtStep = useCallback(nextStep => {
-    if (!user?.id) return;
-    writeOnboardingLocalState({
-      pausedAtStep: nextStep
-    });
-    setCompleted(false);
-    setShowWizard(false);
-    setShowResumeFab(true);
-  }, [user?.id]);
+  const pauseAtStep = useCallback(
+    (nextStep) => {
+      if (!user?.id) return;
+      writeOnboardingLocalState({
+        pausedAtStep: nextStep,
+      });
+      setCompleted(false);
+      setShowWizard(false);
+      setShowResumeFab(true);
+    },
+    [user?.id],
+  );
 
   const resume = useCallback(() => {
     setShowWizard(true);
     setShowResumeFab(false);
   }, []);
 
-  const goToStep = useCallback(nextStep => {
+  const goToStep = useCallback((nextStep) => {
     setStep(nextStep);
     writeOnboardingLocalState({
-      pausedAtStep: null
+      pausedAtStep: null,
     });
   }, []);
 
@@ -164,6 +170,6 @@ export function useOnboarding(user, userRole, {
     complete,
     pauseAtStep,
     resume,
-    restart
+    restart,
   };
 }

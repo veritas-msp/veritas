@@ -29,10 +29,11 @@ function resolveOffice365LicenseName(item) {
     item?.sku,
     item?.name,
     item?.sku?.skuPartNumber,
-    item?.sku?.name
+    item?.sku?.name,
   );
   if (raw) return getLicenseDisplayName(raw) || raw;
-  const fallback = item?.skuPartNumber || item?.nom || item?.displayName || item?.name || item?.skuId || "";
+  const fallback =
+    item?.skuPartNumber || item?.nom || item?.displayName || item?.name || item?.skuId || "";
   return fallback ? getLicenseDisplayName(fallback) || fallback : "—";
 }
 
@@ -72,7 +73,7 @@ function formatCompactDateTimeValue(value) {
       month: "2-digit",
       year: "numeric",
       hour: "2-digit",
-      minute: "2-digit"
+      minute: "2-digit",
     });
   } catch {
     return String(value);
@@ -119,44 +120,45 @@ function getColumns(brickType) {
           key: "logiciel",
           label: "Logiciel",
           className: equipStyles.embeddedColName,
-          get: item => item?.logiciel || item?.name || item?.solution || "—"
+          get: (item) => item?.logiciel || item?.name || item?.solution || "—",
         },
         {
           key: "server",
           label: "Serveur",
           className: equipStyles.embeddedColSite,
-          get: item => item?.server || item?.serveur || item?.host || "—"
+          get: (item) => item?.server || item?.serveur || item?.host || "—",
         },
         {
           key: "version",
           label: "Version",
           className: equipStyles.embeddedColVersion,
-          get: item => item?.version || "—"
+          get: (item) => item?.version || "—",
         },
         {
           key: "expiration",
           label: "Expiration",
           className: equipStyles.embeddedColMetric,
-          get: item => formatDateValue(item?.expiration)
+          get: (item) => formatDateValue(item?.expiration),
         },
         {
           key: "jobs",
           label: "Jobs",
           className: equipStyles.embeddedColCount,
-          get: item => {
+          get: (item) => {
             if (Number.isFinite(Number(item?.jobsCount))) return String(item.jobsCount);
             if (Array.isArray(item?.jobs)) return String(item.jobs.length);
             return "—";
           },
-          sortValue: item => Number(item?.jobsCount) || (Array.isArray(item?.jobs) ? item.jobs.length : 0)
+          sortValue: (item) =>
+            Number(item?.jobsCount) || (Array.isArray(item?.jobs) ? item.jobs.length : 0),
         },
         {
           key: "mapped",
           label: "Mappés",
           className: equipStyles.embeddedColCount,
-          get: item => (item?.mappedJobsCount != null ? String(item.mappedJobsCount) : "—"),
-          sortValue: item => Number(item?.mappedJobsCount) || 0
-        }
+          get: (item) => (item?.mappedJobsCount != null ? String(item.mappedJobsCount) : "—"),
+          sortValue: (item) => Number(item?.mappedJobsCount) || 0,
+        },
       ];
     case "BackupJobs":
       return [
@@ -164,62 +166,62 @@ function getColumns(brickType) {
           key: "nom",
           label: "Job",
           className: equipStyles.embeddedColJobName,
-          get: item => item?.nom || "—"
+          get: (item) => item?.nom || "—",
         },
         {
           key: "instance",
           label: "Instance",
           className: equipStyles.embeddedColJobInstance,
-          get: item => item?.instanceLogiciel || "—"
+          get: (item) => item?.instanceLogiciel || "—",
         },
         {
           key: "type",
           label: "Type",
           className: equipStyles.embeddedColJobType,
-          get: item => item?.typeBackup || item?.type || "—"
+          get: (item) => item?.typeBackup || item?.type || "—",
         },
         {
           key: "serveur",
           label: "Serveur",
           className: equipStyles.embeddedColJobHost,
-          get: item => {
+          get: (item) => {
             if (Array.isArray(item?.serveurLie) && item.serveurLie.length) {
               return item.serveurLie.join(", ");
             }
             return item?.serveurLie || "—";
-          }
+          },
         },
         {
           key: "destination",
           label: "Destination",
           className: equipStyles.embeddedColJobHost,
-          get: item => item?.destination || item?.stockageLie || "—"
+          get: (item) => item?.destination || item?.stockageLie || "—",
         },
         {
           key: "regularite",
           label: "Régularité",
           className: equipStyles.embeddedColJobSchedule,
-          get: item => item?.regularite || "—"
+          get: (item) => item?.regularite || "—",
         },
         {
           key: "horaire",
           label: "Horaire",
           className: equipStyles.embeddedColJobTime,
-          get: item => item?.horaire || "—"
+          get: (item) => item?.horaire || "—",
         },
         {
           key: "retention",
           label: "Rétention",
           className: equipStyles.embeddedColJobRetention,
-          get: item => item?.retention || "—"
+          get: (item) => item?.retention || "—",
         },
         {
           key: "mapped",
           label: "Mappé",
           className: equipStyles.embeddedColJobMapped,
-          get: item => (item?.isMapped ? "Oui" : "Non"),
-          sortValue: item => (item?.isMapped ? 1 : 0),
-          render: item => {
+          get: (item) => (item?.isMapped ? "Oui" : "Non"),
+          sortValue: (item) => (item?.isMapped ? 1 : 0),
+          render: (item) => {
             const mapped = Boolean(item?.isMapped);
             const label = mapped ? "Mappé" : "Non mappé";
             return (
@@ -232,94 +234,105 @@ function getColumns(brickType) {
                 title={label}
               />
             );
-          }
+          },
         },
         {
           key: "lastBackup",
           label: "Dernière",
           headerTitle: "Dernière sauvegarde",
           className: equipStyles.embeddedColJobLast,
-          get: item => formatCompactDateTimeValue(item?.last_backup_date || item?.last_backup_start),
-          sortValue: item => {
+          get: (item) =>
+            formatCompactDateTimeValue(item?.last_backup_date || item?.last_backup_start),
+          sortValue: (item) => {
             const raw = item?.last_backup_date || item?.last_backup_start;
             if (!raw) return 0;
             const t = new Date(raw).getTime();
             return Number.isFinite(t) ? t : 0;
-          }
-        }
+          },
+        },
       ];
     case "NDD":
       return [
         {
           key: "domain",
           label: "Domaine",
-          get: item => item?.nom || item?.domaine || item?.name || item?.domain || "—"
+          get: (item) => item?.nom || item?.domaine || item?.name || item?.domain || "—",
         },
         {
           key: "registrar",
           label: "Registrar",
-          get: item => item?.registrar || item?.providerId || (item?.isManual ? "Manuel" : "—")
+          get: (item) => item?.registrar || item?.providerId || (item?.isManual ? "Manuel" : "—"),
         },
-        { key: "expiration", label: "Expiration", get: item => formatDateValue(item?.expiration) },
+        {
+          key: "expiration",
+          label: "Expiration",
+          get: (item) => formatDateValue(item?.expiration),
+        },
         {
           key: "renewal",
           label: "Renouvellement",
-          get: item => {
+          get: (item) => {
             if (item?.autoRenew === true) return "Auto";
             if (item?.autoRenew === false) return "Manuel";
             return item?.renewalMode || item?.renewalPeriod || "—";
-          }
+          },
         },
         {
           key: "dns",
           label: "Zone DNS",
-          get: item => (item?.hasDnsZone != null ? boolLabel(item.hasDnsZone) : item?.dnsZone || "—")
-        }
+          get: (item) =>
+            item?.hasDnsZone != null ? boolLabel(item.hasDnsZone) : item?.dnsZone || "—",
+        },
       ];
     case "CertificatsSSL":
       return [
         {
           key: "hostname",
           label: "Nom d'hôte",
-          get: item => item?.hostname || item?.host || item?.commonName || item?.subjectCN || "—"
+          get: (item) => item?.hostname || item?.host || item?.commonName || item?.subjectCN || "—",
         },
-        { key: "port", label: "Port", get: item => (item?.port != null ? String(item.port) : "—") },
+        {
+          key: "port",
+          label: "Port",
+          get: (item) => (item?.port != null ? String(item.port) : "—"),
+        },
         {
           key: "checkInterval",
           label: "Période de vérification",
-          get: item => formatCheckIntervalHours(item?.checkIntervalHours ?? item?.check_interval_hours),
-          sortValue: item => Number(item?.checkIntervalHours ?? item?.check_interval_hours) || 0
+          get: (item) =>
+            formatCheckIntervalHours(item?.checkIntervalHours ?? item?.check_interval_hours),
+          sortValue: (item) => Number(item?.checkIntervalHours ?? item?.check_interval_hours) || 0,
         },
         {
           key: "lastChecked",
           label: "Dernière vérification",
-          get: item =>
+          get: (item) =>
             formatDateTimeValue(
-              item?.lastChecked || item?.last_checked || item?.lastCheck || item?.updated_at
+              item?.lastChecked || item?.last_checked || item?.lastCheck || item?.updated_at,
             ),
-          sortValue: item => {
+          sortValue: (item) => {
             const raw =
               item?.lastChecked || item?.last_checked || item?.lastCheck || item?.updated_at;
             if (!raw) return 0;
             const t = new Date(raw).getTime();
             return Number.isFinite(t) ? t : 0;
-          }
+          },
         },
         {
           key: "expiration",
           label: "Expiration",
-          get: item => formatDateValue(item?.expiration || item?.validTo)
+          get: (item) => formatDateValue(item?.expiration || item?.validTo),
         },
-        { key: "days", label: "Jours", get: item => formatDaysRemaining(item) },
+        { key: "days", label: "Jours", get: (item) => formatDaysRemaining(item) },
         {
           key: "issuer",
           label: "Émetteur",
-          get: item => item?.issuerCN || item?.issuer || "—"
+          get: (item) => item?.issuerCN || item?.issuer || "—",
         },
         {
           key: "status",
           label: "Statut",
-          get: item => {
+          get: (item) => {
             if (item?.error) return "Erreur";
             if (item?.authorized === false) return "Non autorisé";
             const days = Number(formatDaysRemaining(item));
@@ -329,111 +342,117 @@ function getColumns(brickType) {
               return "OK";
             }
             return "—";
-          }
-        }
+          },
+        },
       ];
     case "LicensesAbonnements":
       return [
-        { key: "name", label: "Nom", get: item => item?.nom || item?.name || item?.label || "—" },
+        { key: "name", label: "Nom", get: (item) => item?.nom || item?.name || item?.label || "—" },
         {
           key: "vendor",
           label: "Fournisseur",
-          get: item => item?.fournisseur || item?.vendor || item?.editeur || "—"
+          get: (item) => item?.fournisseur || item?.vendor || item?.editeur || "—",
         },
-        { key: "expiration", label: "Expiration", get: item => formatDateValue(item?.expiration) },
-        { key: "days", label: "Jours", get: item => formatDaysRemaining(item) },
-        { key: "notes", label: "Notes", get: item => item?.notes || "—" }
+        {
+          key: "expiration",
+          label: "Expiration",
+          get: (item) => formatDateValue(item?.expiration),
+        },
+        { key: "days", label: "Jours", get: (item) => formatDaysRemaining(item) },
+        { key: "notes", label: "Notes", get: (item) => item?.notes || "—" },
       ];
     case "Office365Users":
       return [
         {
           key: "name",
           label: "Nom",
-          get: item => item?.name || item?.displayName || item?.userPrincipalName || "—"
+          get: (item) => item?.name || item?.displayName || item?.userPrincipalName || "—",
         },
         {
           key: "email",
           label: "E-mail",
-          get: item => item?.email || item?.userPrincipalName || "—"
+          get: (item) => item?.email || item?.userPrincipalName || "—",
         },
         {
           key: "status",
           label: "Statut",
-          get: item => (item?.accountEnabled === false ? "Bloqué" : "Actif")
+          get: (item) => (item?.accountEnabled === false ? "Bloqué" : "Actif"),
         },
         {
           key: "lastLogin",
           label: "Dernière connexion",
-          get: item => formatDateValue(item?.lastLoginDate),
-          sortValue: item => {
+          get: (item) => formatDateValue(item?.lastLoginDate),
+          sortValue: (item) => {
             const ms = item?.lastLoginDate ? new Date(item.lastLoginDate).getTime() : 0;
             return Number.isFinite(ms) ? ms : 0;
-          }
+          },
         },
         {
           key: "licenses",
           label: "Licences",
-          get: item => item?.licenses || "—"
-        }
+          get: (item) => item?.licenses || "—",
+        },
       ];
     case "Office365Licenses":
       return [
         {
           key: "name",
           label: "Licence",
-          get: item => resolveOffice365LicenseName(item)
+          get: (item) => resolveOffice365LicenseName(item),
         },
         {
           key: "sku",
           label: "SKU",
-          get: item => firstNonGuid(item?.skuPartNumber, item?.sku, item?.sku?.skuPartNumber) || item?.skuId || "—"
+          get: (item) =>
+            firstNonGuid(item?.skuPartNumber, item?.sku, item?.sku?.skuPartNumber) ||
+            item?.skuId ||
+            "—",
         },
         {
           key: "total",
           label: "Total",
-          get: item => (item?.total != null ? String(item.total) : "—")
+          get: (item) => (item?.total != null ? String(item.total) : "—"),
         },
         {
           key: "used",
           label: "Utilisées",
-          get: item => {
+          get: (item) => {
             const used = item?.utilisees ?? item?.used;
             return used != null ? String(used) : "—";
-          }
+          },
         },
         {
           key: "available",
           label: "Disponibles",
-          get: item => {
+          get: (item) => {
             const total = Number(item?.total);
             const used = Number(item?.utilisees ?? item?.used);
-            if (Number.isFinite(total) && Number.isFinite(used)) return String(Math.max(0, total - used));
+            if (Number.isFinite(total) && Number.isFinite(used))
+              return String(Math.max(0, total - used));
             return "—";
-          }
+          },
         },
         {
           key: "usage",
           label: "Usage",
-          get: item => {
+          get: (item) => {
             const total = Number(item?.total);
             const used = Number(item?.utilisees ?? item?.used);
             if (Number.isFinite(total) && total > 0 && Number.isFinite(used)) {
               return `${Math.round((used / total) * 100)} %`;
             }
             return "—";
-          }
-        }
+          },
+        },
       ];
     default:
-      return [
-        { key: "name", label: "Nom", get: item => item?.name || item?.nom || "—" }
-      ];
+      return [{ key: "name", label: "Nom", get: (item) => item?.name || item?.nom || "—" }];
   }
 }
 
 function rowMatches(item, columns, query) {
   const haystack = columns
-    .map(col => String(col.get(item) ?? ""))
+    .map((col) => String(col.get(item) ?? ""))
     .join(" ")
     .toLowerCase();
   return haystack.includes(query);
@@ -460,7 +479,13 @@ function getSortScalar(col, item) {
   const raw = col.get(item);
   if (raw == null || raw === "—") return "";
   const asNumber = Number(raw);
-  if (typeof raw === "number" || (typeof raw === "string" && raw.trim() !== "" && Number.isFinite(asNumber) && String(asNumber) === String(raw).trim())) {
+  if (
+    typeof raw === "number" ||
+    (typeof raw === "string" &&
+      raw.trim() !== "" &&
+      Number.isFinite(asNumber) &&
+      String(asNumber) === String(raw).trim())
+  ) {
     return asNumber;
   }
   return String(raw).toLowerCase();
@@ -496,7 +521,7 @@ export default function CyberBrickItemsTable({
   onToggleItem = null,
   onToggleAll = null,
   selectAllLabel = "Tout sélectionner",
-  selectRowLabel = "Sélectionner"
+  selectRowLabel = "Sélectionner",
 }) {
   const [openRowMenuKey, setOpenRowMenuKey] = useState(null);
   const baseColumns = useMemo(() => getColumns(brickType), [brickType]);
@@ -508,7 +533,7 @@ export default function CyberBrickItemsTable({
         label: "",
         sortable: false,
         get: () => "",
-        render: item => {
+        render: (item) => {
           const id = cyberBrickItemKey(item);
           const checked = selectedIds instanceof Set ? selectedIds.has(id) : false;
           return (
@@ -516,15 +541,15 @@ export default function CyberBrickItemsTable({
               type="checkbox"
               className={equipStyles.embeddedRowCheckbox}
               checked={checked}
-              onChange={event => {
+              onChange={(event) => {
                 event.stopPropagation();
                 onToggleItem?.(id, event.target.checked);
               }}
-              onClick={event => event.stopPropagation()}
+              onClick={(event) => event.stopPropagation()}
               aria-label={`${selectRowLabel} ${baseColumns[0]?.get?.(item) || id}`}
             />
           );
-        }
+        },
       });
     }
     const useMenu = typeof getActionMenuItems === "function";
@@ -534,13 +559,16 @@ export default function CyberBrickItemsTable({
         label: "Actions",
         sortable: false,
         get: () => "",
-        render: item => {
+        render: (item) => {
           const menuKey = cyberBrickItemKey(item);
           if (useMenu) {
             const items = getActionMenuItems(item) || [];
             if (!items.length) return null;
             return (
-              <div className={equipStyles.embeddedRowActions} onClick={event => event.stopPropagation()}>
+              <div
+                className={equipStyles.embeddedRowActions}
+                onClick={(event) => event.stopPropagation()}
+              >
                 <EmbeddedEquipmentActionsMenu
                   menuKey={menuKey}
                   openMenuKey={openRowMenuKey}
@@ -551,7 +579,10 @@ export default function CyberBrickItemsTable({
             );
           }
           return (
-            <div className={equipStyles.embeddedRowActions} onClick={event => event.stopPropagation()}>
+            <div
+              className={equipStyles.embeddedRowActions}
+              onClick={(event) => event.stopPropagation()}
+            >
               <button
                 type="button"
                 className={equipStyles.embeddedQuickActionButton}
@@ -563,7 +594,7 @@ export default function CyberBrickItemsTable({
               </button>
             </div>
           );
-        }
+        },
       });
     }
     return next;
@@ -576,7 +607,7 @@ export default function CyberBrickItemsTable({
     openRowMenuKey,
     selectRowLabel,
     selectable,
-    selectedIds
+    selectedIds,
   ]);
   const defaultSortKey = columns[0]?.key || "name";
   const [internalSearch, setInternalSearch] = useState("");
@@ -593,7 +624,7 @@ export default function CyberBrickItemsTable({
   const list = Array.isArray(items) ? items : [];
 
   useEffect(() => {
-    if (!columns.some(col => col.key === sortBy)) {
+    if (!columns.some((col) => col.key === sortBy)) {
       setSortBy(columns[0]?.key || "name");
       setSortDirection("asc");
     }
@@ -602,17 +633,17 @@ export default function CyberBrickItemsTable({
   const filtered = useMemo(() => {
     const query = search.trim().toLowerCase();
     if (!query) return list;
-    return list.filter(item => rowMatches(item, columns, query));
+    return list.filter((item) => rowMatches(item, columns, query));
   }, [list, columns, search]);
 
   const sorted = useMemo(() => {
     if (!sortable) return filtered;
-    const col = columns.find(c => c.key === sortBy) || columns[0];
+    const col = columns.find((c) => c.key === sortBy) || columns[0];
     if (!col) return filtered;
     return [...filtered].sort((a, b) => compareRows(a, b, col, sortDirection));
   }, [filtered, columns, sortBy, sortDirection, sortable]);
 
-  const handleSort = key => {
+  const handleSort = (key) => {
     if (!sortable) return;
     const next = cycleSortState({
       column: key,
@@ -620,7 +651,7 @@ export default function CyberBrickItemsTable({
       sortDirection,
       defaultSortBy: defaultSortKey,
       defaultSortDirection: "asc",
-      firstDirection: "asc"
+      firstDirection: "asc",
     });
     setSortBy(next.sortBy);
     setSortDirection(next.sortDirection);
@@ -632,7 +663,7 @@ export default function CyberBrickItemsTable({
     const syncFadeTopOffset = () => {
       const head = theadRef.current;
       const next = head ? Math.ceil(head.getBoundingClientRect().height) : 0;
-      setFadeTopOffset(prev => (prev === next ? prev : next));
+      setFadeTopOffset((prev) => (prev === next ? prev : next));
     };
     const updateFade = () => {
       syncFadeTopOffset();
@@ -667,7 +698,7 @@ export default function CyberBrickItemsTable({
                 type="search"
                 className={equipStyles.embeddedSearchInput}
                 value={search}
-                onChange={event => setSearch(event.target.value)}
+                onChange={(event) => setSearch(event.target.value)}
                 placeholder={searchPlaceholder}
                 aria-label={searchPlaceholder}
               />
@@ -694,7 +725,7 @@ export default function CyberBrickItemsTable({
               equipStyles.tableWrapper,
               equipStyles.tableWrapperEmbedded,
               equipStyles.tableWrapperEmbeddedScroll,
-              brickType === "BackupJobs" ? equipStyles.tableWrapperBackupJobs : undefined
+              brickType === "BackupJobs" ? equipStyles.tableWrapperBackupJobs : undefined,
             ]
               .filter(Boolean)
               .join(" ")}
@@ -703,14 +734,14 @@ export default function CyberBrickItemsTable({
               <table
                 className={[
                   equipStyles.equipmentTableEmbedded,
-                  brickType === "BackupJobs" ? equipStyles.equipmentTableBackupJobs : undefined
+                  brickType === "BackupJobs" ? equipStyles.equipmentTableBackupJobs : undefined,
                 ]
                   .filter(Boolean)
                   .join(" ")}
               >
                 <thead ref={theadRef}>
                   <tr>
-                    {columns.map(col => {
+                    {columns.map((col) => {
                       const isActions = col.key === "actions";
                       const isSelect = col.key === "select";
                       const canSort = sortable && col.sortable !== false && !isActions && !isSelect;
@@ -720,12 +751,16 @@ export default function CyberBrickItemsTable({
                         <th
                           key={col.key}
                           scope="col"
-                          className={[
-                            canSort ? equipStyles.sortableTh : undefined,
-                            isActions ? equipStyles.embeddedColActions : undefined,
-                            isSelect ? equipStyles.embeddedColCheckbox : undefined,
-                            col.className
-                          ].filter(Boolean).join(" ") || undefined}
+                          className={
+                            [
+                              canSort ? equipStyles.sortableTh : undefined,
+                              isActions ? equipStyles.embeddedColActions : undefined,
+                              isSelect ? equipStyles.embeddedColCheckbox : undefined,
+                              col.className,
+                            ]
+                              .filter(Boolean)
+                              .join(" ") || undefined
+                          }
                           onClick={canSort ? () => handleSort(col.key) : undefined}
                           aria-sort={
                             canSort
@@ -773,29 +808,38 @@ export default function CyberBrickItemsTable({
                   {sorted.length ? (
                     sorted.map((item, index) => {
                       const id = `${rowKey(item, index)}:${index}`;
-                      const isSelected = selectedIds instanceof Set && selectedIds.has(cyberBrickItemKey(item, index));
+                      const isSelected =
+                        selectedIds instanceof Set &&
+                        selectedIds.has(cyberBrickItemKey(item, index));
                       return (
                         <tr
                           key={id}
                           className={[
                             equipStyles.equipmentRowEmbedded,
-                            isSelected ? equipStyles.equipmentRowEmbeddedSelected : undefined
-                          ].filter(Boolean).join(" ")}
+                            isSelected ? equipStyles.equipmentRowEmbeddedSelected : undefined,
+                          ]
+                            .filter(Boolean)
+                            .join(" ")}
                         >
-                          {columns.map(col => {
+                          {columns.map((col) => {
                             const isActions = col.key === "actions";
                             const isSelect = col.key === "select";
                             const hasCustomRender = typeof col.render === "function";
                             const text = String(col.get(item) ?? "");
-                            const showTitle = !isActions && !isSelect && !hasCustomRender && text && text !== "—";
+                            const showTitle =
+                              !isActions && !isSelect && !hasCustomRender && text && text !== "—";
                             return (
                               <td
                                 key={col.key}
-                                className={[
-                                  isActions ? equipStyles.embeddedColActions : undefined,
-                                  isSelect ? equipStyles.embeddedColCheckbox : undefined,
-                                  col.className
-                                ].filter(Boolean).join(" ") || undefined}
+                                className={
+                                  [
+                                    isActions ? equipStyles.embeddedColActions : undefined,
+                                    isSelect ? equipStyles.embeddedColCheckbox : undefined,
+                                    col.className,
+                                  ]
+                                    .filter(Boolean)
+                                    .join(" ") || undefined
+                                }
                                 title={showTitle ? text : undefined}
                               >
                                 {hasCustomRender ? (

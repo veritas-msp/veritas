@@ -5,7 +5,7 @@ const LOCALE_BCP47 = {
   en: "en-GB",
   de: "de-DE",
   it: "it-IT",
-  es: "es-ES"
+  es: "es-ES",
 };
 
 const STATUS_KEYS = ["new", "in_progress", "pending", "resolved", "closed"];
@@ -18,11 +18,11 @@ const COPY = {
     notFound: "Demande introuvable",
     kind: {
       prestation: "Prestation",
-      installation: "Installation"
+      installation: "Installation",
     },
     family: {
       support: "Support",
-      services: "Services"
+      services: "Services",
     },
     ticketNumber: "Ticket #{number}",
     status: {
@@ -30,7 +30,7 @@ const COPY = {
       in_progress: "En cours",
       pending: "En attente",
       resolved: "Résolu",
-      closed: "Fermé"
+      closed: "Fermé",
     },
     progress: "Avancement",
     progressFromTodos: "Calculé automatiquement selon les to-dos cochées",
@@ -48,7 +48,7 @@ const COPY = {
       added: "Étiquette ajoutée",
       addError: "Erreur lors de l'ajout de l'étiquette",
       removed: "Étiquette retirée",
-      removeError: "Erreur lors de la suppression de l'étiquette"
+      removeError: "Erreur lors de la suppression de l'étiquette",
     },
     planning: {
       title: "Planification",
@@ -56,7 +56,7 @@ const COPY = {
       openPlanning: "Ouvrir le planning",
       start: "Début",
       end: "Fin",
-      noEventHint: "Ajoutez une tâche avec une date pour créer un événement sur le planning."
+      noEventHint: "Ajoutez une tâche avec une date pour créer un événement sur le planning.",
     },
     form: {
       title: "Formulaire",
@@ -74,7 +74,7 @@ const COPY = {
       saveError: "Impossible d’enregistrer le formulaire",
       validationError: "Veuillez renseigner les champs obligatoires",
       loadDefinitionError: "Impossible de charger le formulaire pour édition",
-      filesReadOnly: "Les fichiers joints ne sont pas modifiables ici"
+      filesReadOnly: "Les fichiers joints ne sont pas modifiables ici",
     },
     searchRequester: "Rechercher un agent…",
     noRequesterFound: "Aucun agent trouvé",
@@ -101,7 +101,7 @@ const COPY = {
       clientSaved: "Entreprise mise à jour",
       typeSaved: "Type mis à jour",
       categorySaved: "Catégorie mise à jour",
-      prioritySaved: "Priorité mise à jour"
+      prioritySaved: "Priorité mise à jour",
     },
     team: {
       title: "Équipe",
@@ -115,7 +115,7 @@ const COPY = {
       noAgentFound: "Aucun agent trouvé",
       noAssignee: "Aucun assigné",
       noFollower: "Aucun suiveur",
-      error: "Impossible de mettre à jour l'équipe"
+      error: "Impossible de mettre à jour l'équipe",
     },
     tasks: {
       title: "Tâches",
@@ -131,8 +131,10 @@ const COPY = {
       cancel: "Annuler",
       remove: "Supprimer la tâche",
       removeConfirmTitle: "Supprimer la tâche ?",
-      removeConfirmMessage: "Voulez-vous vraiment supprimer « {label} » ? Cette action est irréversible.",
-      removeConfirmMessageFallback: "Voulez-vous vraiment supprimer cette tâche ? Cette action est irréversible.",
+      removeConfirmMessage:
+        "Voulez-vous vraiment supprimer « {label} » ? Cette action est irréversible.",
+      removeConfirmMessageFallback:
+        "Voulez-vous vraiment supprimer cette tâche ? Cette action est irréversible.",
       removeConfirm: "Supprimer",
       saving: "Enregistrement…",
       saveError: "Erreur lors de l'enregistrement des tâches",
@@ -154,8 +156,10 @@ const COPY = {
       eventTypeRequired: "Le type d'événement est obligatoire.",
       eventTypeRequiredShort: "Type requis",
       planningSyncError: "Impossible de synchroniser la tâche avec le planning.",
-      planningLinkedHint: "Si une date est renseignée, un événement est créé ou mis à jour sur le planning.",
-      planningOptionalHint: "La date est optionnelle. Sans date, la tâche reste uniquement dans le ticket.",
+      planningLinkedHint:
+        "Si une date est renseignée, un événement est créé ou mis à jour sur le planning.",
+      planningOptionalHint:
+        "La date est optionnelle. Sans date, la tâche reste uniquement dans le ticket.",
       markDone: "Marquer comme faite",
       markTodo: "Marquer comme à faire",
       equipment: "Périphérique",
@@ -167,7 +171,8 @@ const COPY = {
       byAuthor: "par",
       unknownAuthor: "Utilisateur",
       documents: "Documents",
-      documentsHint: "Glissez-déposez ou joignez des fichiers (PDF, images, Office, e-mails .eml/.msg, ZIP…).",
+      documentsHint:
+        "Glissez-déposez ou joignez des fichiers (PDF, images, Office, e-mails .eml/.msg, ZIP…).",
       documentsAdd: "Ajouter un document",
       documentsDropHint: "Déposez vos fichiers ici",
       documentsTypeError: "Type de fichier non autorisé. Formats : {formats}.",
@@ -210,9 +215,9 @@ const COPY = {
           assignee: { label: "Assignés", description: "Responsables" },
           equipment: { label: "Périphérique", description: "Matériel" },
           documents: { label: "Documents", description: "Fichiers" },
-          credits: { label: "Crédits", description: "Ajout / remboursement" }
-        }
-      }
+          credits: { label: "Crédits", description: "Ajout / remboursement" },
+        },
+      },
     },
     chat: {
       title: "Journal du projet",
@@ -222,19 +227,19 @@ const COPY = {
       fileTooLarge: "Fichier trop volumineux (max 15 Mo)",
       attachment: "Pièce jointe",
       attachmentOnlyFallback: "Pièce(s) jointe(s)",
-      unknownAuthor: "Utilisateur"
+      unknownAuthor: "Utilisateur",
     },
     centerTabs: {
       aria: "Contenu de la demande",
       chat: "Discussion",
       tasks: "Tâches",
-      form: "Formulaire"
+      form: "Formulaire",
     },
     rightPaneToggle: {
       collapseTitle: "Masquer le panneau latéral",
       collapseAria: "Masquer le panneau latéral",
       expandTitle: "Afficher le panneau latéral",
-      expandAria: "Afficher le panneau latéral"
+      expandAria: "Afficher le panneau latéral",
     },
     report: {
       title: "Rapport des tâches",
@@ -258,21 +263,22 @@ const COPY = {
       planningNone: "Non planifié",
       credits: "Crédits",
       creditsNone: "Aucun",
-      noValue: "—"
+      noValue: "—",
     },
     delivery: {
       title: "Jalons",
       plan: "Intervention planifiée",
       tasks: "Tâches terminées",
       progress: "Avancement à 100%",
-      close: "Demande clôturée"
+      close: "Demande clôturée",
     },
     taskStats: {
       title: "Statistiques des tâches",
       toggleTitle: "Statistiques des tâches",
       toggleAria: "Afficher les statistiques des tâches",
       empty: "Aucune tâche pour calculer des statistiques.",
-      hoursHint: "Heures calculées à partir des plages début → fin des tâches. 1 jour = {hours} h ouvrées (Administration → SLA).",
+      hoursHint:
+        "Heures calculées à partir des plages début → fin des tâches. 1 jour = {hours} h ouvrées (Administration → SLA).",
       hoursPlanned: "Heures planifiées",
       hoursDone: "Heures terminées",
       hoursRemaining: "Heures restantes",
@@ -284,7 +290,7 @@ const COPY = {
       unscheduled: "Sans plage",
       byAssignee: "Par assigné",
       noAssignee: "Non assigné",
-      tasksCount: "{done}/{total} tâches"
+      tasksCount: "{done}/{total} tâches",
     },
     formatDuration: {
       lessThanOneMin: "< 1 min",
@@ -292,7 +298,7 @@ const COPY = {
       daysOnly: "{days} j",
       hoursMinutes: "{hours} h {minutes} min",
       hoursOnly: "{hours} h",
-      minutesOnly: "{minutes} min"
+      minutesOnly: "{minutes} min",
     },
     comments: {
       title: "Commentaires",
@@ -302,7 +308,7 @@ const COPY = {
       submitting: "Envoi…",
       added: "Message ajouté",
       error: "Erreur lors de l'ajout du message",
-      internal: "Privé"
+      internal: "Privé",
     },
     credits: {
       title: "Crédits entreprise",
@@ -337,7 +343,7 @@ const COPY = {
         skip: "Ne pas décompter",
         cancel: "Annuler",
         close: "Fermer",
-        saving: "Décompte…"
+        saving: "Décompte…",
       },
       toast: {
         success: "{count} crédit(s) décompté(s)",
@@ -346,9 +352,9 @@ const COPY = {
         already: "Des crédits ont déjà été décomptés pour cette source",
         error: "Impossible de décompter les crédits",
         refundError: "Impossible de rembourser les crédits",
-        insufficient: "Solde de crédits insuffisant"
-      }
-    }
+        insufficient: "Solde de crédits insuffisant",
+      },
+    },
   },
   en: {
     back: "Back to requests",
@@ -357,11 +363,11 @@ const COPY = {
     notFound: "Request not found",
     kind: {
       prestation: "Service",
-      installation: "Installation"
+      installation: "Installation",
     },
     family: {
       support: "Support",
-      services: "Services"
+      services: "Services",
     },
     ticketNumber: "Ticket #{number}",
     status: {
@@ -369,7 +375,7 @@ const COPY = {
       in_progress: "In progress",
       pending: "Pending",
       resolved: "Resolved",
-      closed: "Closed"
+      closed: "Closed",
     },
     progress: "Progress",
     progressFromTodos: "Calculated automatically from completed to-dos",
@@ -387,7 +393,7 @@ const COPY = {
       added: "Tag added",
       addError: "Error adding tag",
       removed: "Tag removed",
-      removeError: "Error removing tag"
+      removeError: "Error removing tag",
     },
     planning: {
       title: "Planning",
@@ -395,7 +401,7 @@ const COPY = {
       openPlanning: "Open planning",
       start: "Start",
       end: "End",
-      noEventHint: "Add a task with a date to create a planning event."
+      noEventHint: "Add a task with a date to create a planning event.",
     },
     form: {
       title: "Form",
@@ -413,7 +419,7 @@ const COPY = {
       saveError: "Unable to save the form",
       validationError: "Please fill in the required fields",
       loadDefinitionError: "Unable to load the form for editing",
-      filesReadOnly: "Attached files cannot be edited here"
+      filesReadOnly: "Attached files cannot be edited here",
     },
     searchRequester: "Search for an agent…",
     noRequesterFound: "No agent found",
@@ -440,7 +446,7 @@ const COPY = {
       clientSaved: "Company updated",
       typeSaved: "Type updated",
       categorySaved: "Category updated",
-      prioritySaved: "Priority updated"
+      prioritySaved: "Priority updated",
     },
     team: {
       title: "Team",
@@ -454,7 +460,7 @@ const COPY = {
       noAgentFound: "No agent found",
       noAssignee: "None assigned",
       noFollower: "No follower",
-      error: "Unable to update team"
+      error: "Unable to update team",
     },
     tasks: {
       title: "Tasks",
@@ -471,7 +477,8 @@ const COPY = {
       remove: "Remove task",
       removeConfirmTitle: "Delete this task?",
       removeConfirmMessage: "Do you really want to delete “{label}”? This action cannot be undone.",
-      removeConfirmMessageFallback: "Do you really want to delete this task? This action cannot be undone.",
+      removeConfirmMessageFallback:
+        "Do you really want to delete this task? This action cannot be undone.",
       removeConfirm: "Delete",
       saving: "Saving…",
       saveError: "Error saving tasks",
@@ -549,9 +556,9 @@ const COPY = {
           assignee: { label: "Assignees", description: "Owners" },
           equipment: { label: "Device", description: "Hardware" },
           documents: { label: "Documents", description: "Files" },
-          credits: { label: "Credits", description: "Add / refund" }
-        }
-      }
+          credits: { label: "Credits", description: "Add / refund" },
+        },
+      },
     },
     chat: {
       title: "Project feed",
@@ -561,19 +568,19 @@ const COPY = {
       fileTooLarge: "File too large (max 15 MB)",
       attachment: "Attachment",
       attachmentOnlyFallback: "Attachment(s)",
-      unknownAuthor: "User"
+      unknownAuthor: "User",
     },
     centerTabs: {
       aria: "Request content",
       chat: "Discussion",
       tasks: "Tasks",
-      form: "Form"
+      form: "Form",
     },
     rightPaneToggle: {
       collapseTitle: "Hide side panel",
       collapseAria: "Hide side panel",
       expandTitle: "Show side panel",
-      expandAria: "Show side panel"
+      expandAria: "Show side panel",
     },
     report: {
       title: "Task report",
@@ -597,21 +604,22 @@ const COPY = {
       planningNone: "Not scheduled",
       credits: "Credits",
       creditsNone: "None",
-      noValue: "—"
+      noValue: "—",
     },
     delivery: {
       title: "Milestones",
       plan: "Intervention scheduled",
       tasks: "Tasks completed",
       progress: "Progress at 100%",
-      close: "Request closed"
+      close: "Request closed",
     },
     taskStats: {
       title: "Task statistics",
       toggleTitle: "Task statistics",
       toggleAria: "Show task statistics",
       empty: "No tasks to compute statistics.",
-      hoursHint: "Hours are calculated from each task’s start → end range. 1 day = {hours} business hours (Administration → SLA).",
+      hoursHint:
+        "Hours are calculated from each task’s start → end range. 1 day = {hours} business hours (Administration → SLA).",
       hoursPlanned: "Planned hours",
       hoursDone: "Completed hours",
       hoursRemaining: "Remaining hours",
@@ -623,7 +631,7 @@ const COPY = {
       unscheduled: "No time range",
       byAssignee: "By assignee",
       noAssignee: "Unassigned",
-      tasksCount: "{done}/{total} tasks"
+      tasksCount: "{done}/{total} tasks",
     },
     formatDuration: {
       lessThanOneMin: "< 1 min",
@@ -631,7 +639,7 @@ const COPY = {
       daysOnly: "{days} d",
       hoursMinutes: "{hours} h {minutes} min",
       hoursOnly: "{hours} h",
-      minutesOnly: "{minutes} min"
+      minutesOnly: "{minutes} min",
     },
     comments: {
       title: "Comments",
@@ -641,7 +649,7 @@ const COPY = {
       submitting: "Sending…",
       added: "Message added",
       error: "Error adding message",
-      internal: "Private"
+      internal: "Private",
     },
     credits: {
       title: "Company credits",
@@ -676,7 +684,7 @@ const COPY = {
         skip: "Do not deduct",
         cancel: "Cancel",
         close: "Close",
-        saving: "Deducting…"
+        saving: "Deducting…",
       },
       toast: {
         success: "{count} credit(s) deducted",
@@ -685,9 +693,9 @@ const COPY = {
         already: "Credits were already deducted for this source",
         error: "Unable to deduct credits",
         refundError: "Unable to refund credits",
-        insufficient: "Insufficient credit balance"
-      }
-    }
+        insufficient: "Insufficient credit balance",
+      },
+    },
   },
   de: {
     back: "Zurück zu Anfragen",
@@ -696,11 +704,11 @@ const COPY = {
     notFound: "Anfrage nicht gefunden",
     kind: {
       prestation: "Leistung",
-      installation: "Installation"
+      installation: "Installation",
     },
     family: {
       support: "Support",
-      services: "Services"
+      services: "Services",
     },
     ticketNumber: "Ticket #{number}",
     status: {
@@ -708,7 +716,7 @@ const COPY = {
       in_progress: "In Bearbeitung",
       pending: "Ausstehend",
       resolved: "Gelöst",
-      closed: "Geschlossen"
+      closed: "Geschlossen",
     },
     progress: "Fortschritt",
     progressFromTodos: "Automatisch aus erledigten To-dos berechnet",
@@ -726,7 +734,7 @@ const COPY = {
       added: "Tag hinzugefügt",
       addError: "Fehler beim Hinzufügen des Tags",
       removed: "Tag entfernt",
-      removeError: "Fehler beim Entfernen des Tags"
+      removeError: "Fehler beim Entfernen des Tags",
     },
     planning: {
       title: "Planung",
@@ -734,7 +742,7 @@ const COPY = {
       openPlanning: "Planung öffnen",
       start: "Beginn",
       end: "Ende",
-      noEventHint: "Fügen Sie eine Aufgabe mit Datum hinzu, um ein Planungsereignis zu erstellen."
+      noEventHint: "Fügen Sie eine Aufgabe mit Datum hinzu, um ein Planungsereignis zu erstellen.",
     },
     form: {
       title: "Formular",
@@ -752,7 +760,7 @@ const COPY = {
       saveError: "Formular konnte nicht gespeichert werden",
       validationError: "Bitte Pflichtfelder ausfüllen",
       loadDefinitionError: "Formular konnte nicht zum Bearbeiten geladen werden",
-      filesReadOnly: "Anhänge können hier nicht bearbeitet werden"
+      filesReadOnly: "Anhänge können hier nicht bearbeitet werden",
     },
     searchRequester: "Agent suchen…",
     noRequesterFound: "Kein Agent gefunden",
@@ -779,7 +787,7 @@ const COPY = {
       clientSaved: "Unternehmen aktualisiert",
       typeSaved: "Typ aktualisiert",
       categorySaved: "Kategorie aktualisiert",
-      prioritySaved: "Priorität aktualisiert"
+      prioritySaved: "Priorität aktualisiert",
     },
     team: {
       title: "Team",
@@ -791,7 +799,7 @@ const COPY = {
       noAgentFound: "Kein Agent gefunden",
       noAssignee: "Nicht zugewiesen",
       noFollower: "Kein Follower",
-      error: "Team konnte nicht aktualisiert werden"
+      error: "Team konnte nicht aktualisiert werden",
     },
     tasks: {
       title: "Aufgaben",
@@ -805,8 +813,10 @@ const COPY = {
       cancel: "Abbrechen",
       remove: "Aufgabe entfernen",
       removeConfirmTitle: "Aufgabe löschen?",
-      removeConfirmMessage: "Möchten Sie „{label}“ wirklich löschen? Diese Aktion kann nicht rückgängig gemacht werden.",
-      removeConfirmMessageFallback: "Möchten Sie diese Aufgabe wirklich löschen? Diese Aktion kann nicht rückgängig gemacht werden.",
+      removeConfirmMessage:
+        "Möchten Sie „{label}“ wirklich löschen? Diese Aktion kann nicht rückgängig gemacht werden.",
+      removeConfirmMessageFallback:
+        "Möchten Sie diese Aufgabe wirklich löschen? Diese Aktion kann nicht rückgängig gemacht werden.",
       removeConfirm: "Löschen",
       saving: "Speichern…",
       saveError: "Fehler beim Speichern der Aufgaben",
@@ -881,9 +891,9 @@ const COPY = {
           assignee: { label: "Bearbeiter", description: "Verantwortlich" },
           equipment: { label: "Gerät", description: "Hardware" },
           documents: { label: "Dokumente", description: "Dateien" },
-          credits: { label: "Kredite", description: "Hinzufügen / Erstatten" }
-        }
-      }
+          credits: { label: "Kredite", description: "Hinzufügen / Erstatten" },
+        },
+      },
     },
     chat: {
       title: "Projekt-Feed",
@@ -893,19 +903,19 @@ const COPY = {
       fileTooLarge: "Datei zu groß (max. 15 MB)",
       attachment: "Anhang",
       attachmentOnlyFallback: "Anhang/Anhänge",
-      unknownAuthor: "Benutzer"
+      unknownAuthor: "Benutzer",
     },
     centerTabs: {
       aria: "Anfrageinhalt",
       chat: "Diskussion",
       tasks: "Aufgaben",
-      form: "Formular"
+      form: "Formular",
     },
     rightPaneToggle: {
       collapseTitle: "Seitenbereich ausblenden",
       collapseAria: "Seitenbereich ausblenden",
       expandTitle: "Seitenbereich anzeigen",
-      expandAria: "Seitenbereich anzeigen"
+      expandAria: "Seitenbereich anzeigen",
     },
     report: {
       title: "Aufgabenbericht",
@@ -929,21 +939,22 @@ const COPY = {
       planningNone: "Nicht geplant",
       credits: "Kredite",
       creditsNone: "Keine",
-      noValue: "—"
+      noValue: "—",
     },
     delivery: {
       title: "Meilensteine",
       plan: "Einsatz geplant",
       tasks: "Aufgaben erledigt",
       progress: "Fortschritt bei 100%",
-      close: "Anfrage geschlossen"
+      close: "Anfrage geschlossen",
     },
     taskStats: {
       title: "Aufgabenstatistik",
       toggleTitle: "Aufgabenstatistik",
       toggleAria: "Aufgabenstatistik anzeigen",
       empty: "Keine Aufgaben für Statistiken.",
-      hoursHint: "Stunden werden aus den Start→Ende-Zeiträumen der Aufgaben berechnet. 1 Tag = {hours} Geschäftsstunden (Administration → SLA).",
+      hoursHint:
+        "Stunden werden aus den Start→Ende-Zeiträumen der Aufgaben berechnet. 1 Tag = {hours} Geschäftsstunden (Administration → SLA).",
       hoursPlanned: "Geplante Stunden",
       hoursDone: "Erledigte Stunden",
       hoursRemaining: "Verbleibende Stunden",
@@ -955,7 +966,7 @@ const COPY = {
       unscheduled: "Ohne Zeitraum",
       byAssignee: "Nach Zuweisung",
       noAssignee: "Nicht zugewiesen",
-      tasksCount: "{done}/{total} Aufgaben"
+      tasksCount: "{done}/{total} Aufgaben",
     },
     formatDuration: {
       lessThanOneMin: "< 1 Min.",
@@ -963,7 +974,7 @@ const COPY = {
       daysOnly: "{days} T",
       hoursMinutes: "{hours} Std. {minutes} Min.",
       hoursOnly: "{hours} Std.",
-      minutesOnly: "{minutes} Min."
+      minutesOnly: "{minutes} Min.",
     },
     comments: {
       title: "Kommentare",
@@ -973,7 +984,7 @@ const COPY = {
       submitting: "Wird gesendet…",
       added: "Nachricht hinzugefügt",
       error: "Fehler beim Hinzufügen der Nachricht",
-      internal: "Privat"
+      internal: "Privat",
     },
     credits: {
       title: "Unternehmenskredite",
@@ -1008,7 +1019,7 @@ const COPY = {
         skip: "Nicht abziehen",
         cancel: "Abbrechen",
         close: "Schließen",
-        saving: "Wird abgezogen…"
+        saving: "Wird abgezogen…",
       },
       toast: {
         success: "{count} Kredit(e) abgezogen",
@@ -1017,9 +1028,9 @@ const COPY = {
         already: "Kredite für diese Quelle bereits abgezogen",
         error: "Kredite konnten nicht abgezogen werden",
         refundError: "Kredite konnten nicht erstattet werden",
-        insufficient: "Unzureichender Kreditsaldo"
-      }
-    }
+        insufficient: "Unzureichender Kreditsaldo",
+      },
+    },
   },
   it: {
     back: "Torna alle richieste",
@@ -1028,11 +1039,11 @@ const COPY = {
     notFound: "Richiesta non trovata",
     kind: {
       prestation: "Prestazione",
-      installation: "Installazione"
+      installation: "Installazione",
     },
     family: {
       support: "Supporto",
-      services: "Servizi"
+      services: "Servizi",
     },
     ticketNumber: "Ticket #{number}",
     status: {
@@ -1040,7 +1051,7 @@ const COPY = {
       in_progress: "In corso",
       pending: "In attesa",
       resolved: "Risolto",
-      closed: "Chiuso"
+      closed: "Chiuso",
     },
     progress: "Avanzamento",
     progressFromTodos: "Calcolato automaticamente dai to-do completati",
@@ -1058,7 +1069,7 @@ const COPY = {
       added: "Tag aggiunto",
       addError: "Errore durante l'aggiunta del tag",
       removed: "Tag rimosso",
-      removeError: "Errore durante la rimozione del tag"
+      removeError: "Errore durante la rimozione del tag",
     },
     planning: {
       title: "Pianificazione",
@@ -1066,7 +1077,7 @@ const COPY = {
       openPlanning: "Apri pianificazione",
       start: "Inizio",
       end: "Fine",
-      noEventHint: "Aggiungi un'attività con una data per creare un evento nel planning."
+      noEventHint: "Aggiungi un'attività con una data per creare un evento nel planning.",
     },
     form: {
       title: "Modulo",
@@ -1084,7 +1095,7 @@ const COPY = {
       saveError: "Impossibile salvare il modulo",
       validationError: "Compila i campi obbligatori",
       loadDefinitionError: "Impossibile caricare il modulo per la modifica",
-      filesReadOnly: "I file allegati non sono modificabili qui"
+      filesReadOnly: "I file allegati non sono modificabili qui",
     },
     searchRequester: "Cerca un agente…",
     noRequesterFound: "Nessun agente trovato",
@@ -1111,7 +1122,7 @@ const COPY = {
       clientSaved: "Azienda aggiornata",
       typeSaved: "Tipo aggiornato",
       categorySaved: "Categoria aggiornata",
-      prioritySaved: "Priorità aggiornata"
+      prioritySaved: "Priorità aggiornata",
     },
     team: {
       title: "Team",
@@ -1123,7 +1134,7 @@ const COPY = {
       noAgentFound: "Nessun agente trovato",
       noAssignee: "Nessun assegnatario",
       noFollower: "Nessun follower",
-      error: "Impossibile aggiornare il team"
+      error: "Impossibile aggiornare il team",
     },
     tasks: {
       title: "Attività",
@@ -1138,7 +1149,8 @@ const COPY = {
       remove: "Rimuovi attività",
       removeConfirmTitle: "Eliminare l'attività?",
       removeConfirmMessage: "Vuoi davvero eliminare « {label} »? Questa azione è irreversibile.",
-      removeConfirmMessageFallback: "Vuoi davvero eliminare questa attività? Questa azione è irreversibile.",
+      removeConfirmMessageFallback:
+        "Vuoi davvero eliminare questa attività? Questa azione è irreversibile.",
       removeConfirm: "Elimina",
       saving: "Salvataggio…",
       saveError: "Errore nel salvataggio delle attività",
@@ -1213,9 +1225,9 @@ const COPY = {
           assignee: { label: "Assegnatario", description: "Responsabile" },
           equipment: { label: "Dispositivo", description: "Hardware" },
           documents: { label: "Documenti", description: "File" },
-          credits: { label: "Crediti", description: "Aggiunta / rimborso" }
-        }
-      }
+          credits: { label: "Crediti", description: "Aggiunta / rimborso" },
+        },
+      },
     },
     chat: {
       title: "Feed di progetto",
@@ -1225,19 +1237,19 @@ const COPY = {
       fileTooLarge: "File troppo grande (max 15 MB)",
       attachment: "Allegato",
       attachmentOnlyFallback: "Allegato/i",
-      unknownAuthor: "Utente"
+      unknownAuthor: "Utente",
     },
     centerTabs: {
       aria: "Contenuto della richiesta",
       chat: "Discussione",
       tasks: "Attività",
-      form: "Modulo"
+      form: "Modulo",
     },
     rightPaneToggle: {
       collapseTitle: "Nascondi pannello laterale",
       collapseAria: "Nascondi pannello laterale",
       expandTitle: "Mostra pannello laterale",
-      expandAria: "Mostra pannello laterale"
+      expandAria: "Mostra pannello laterale",
     },
     report: {
       title: "Rapporto attività",
@@ -1261,21 +1273,22 @@ const COPY = {
       planningNone: "Non pianificato",
       credits: "Crediti",
       creditsNone: "Nessuno",
-      noValue: "—"
+      noValue: "—",
     },
     delivery: {
       title: "Milestone",
       plan: "Intervento pianificato",
       tasks: "Attività completate",
       progress: "Avanzamento al 100%",
-      close: "Richiesta chiusa"
+      close: "Richiesta chiusa",
     },
     taskStats: {
       title: "Statistiche attività",
       toggleTitle: "Statistiche attività",
       toggleAria: "Mostra le statistiche delle attività",
       empty: "Nessuna attività per calcolare le statistiche.",
-      hoursHint: "Le ore sono calcolate dagli intervalli inizio → fine delle attività. 1 giorno = {hours} ore lavorative (Amministrazione → SLA).",
+      hoursHint:
+        "Le ore sono calcolate dagli intervalli inizio → fine delle attività. 1 giorno = {hours} ore lavorative (Amministrazione → SLA).",
       hoursPlanned: "Ore pianificate",
       hoursDone: "Ore completate",
       hoursRemaining: "Ore rimanenti",
@@ -1287,7 +1300,7 @@ const COPY = {
       unscheduled: "Senza intervallo",
       byAssignee: "Per assegnatario",
       noAssignee: "Non assegnato",
-      tasksCount: "{done}/{total} attività"
+      tasksCount: "{done}/{total} attività",
     },
     formatDuration: {
       lessThanOneMin: "< 1 min",
@@ -1295,7 +1308,7 @@ const COPY = {
       daysOnly: "{days} g",
       hoursMinutes: "{hours} h {minutes} min",
       hoursOnly: "{hours} h",
-      minutesOnly: "{minutes} min"
+      minutesOnly: "{minutes} min",
     },
     comments: {
       title: "Commenti",
@@ -1305,7 +1318,7 @@ const COPY = {
       submitting: "Invio…",
       added: "Messaggio aggiunto",
       error: "Errore durante l'aggiunta del messaggio",
-      internal: "Privato"
+      internal: "Privato",
     },
     credits: {
       title: "Crediti azienda",
@@ -1340,7 +1353,7 @@ const COPY = {
         skip: "Non scalare",
         cancel: "Annulla",
         close: "Chiudi",
-        saving: "Addebito…"
+        saving: "Addebito…",
       },
       toast: {
         success: "{count} credito/i scalati",
@@ -1349,9 +1362,9 @@ const COPY = {
         already: "Crediti già scalati per questa fonte",
         error: "Impossibile scalare i crediti",
         refundError: "Impossibile rimborsare i crediti",
-        insufficient: "Saldo crediti insufficiente"
-      }
-    }
+        insufficient: "Saldo crediti insufficiente",
+      },
+    },
   },
   es: {
     back: "Volver a solicitudes",
@@ -1360,11 +1373,11 @@ const COPY = {
     notFound: "Solicitud no encontrada",
     kind: {
       prestation: "Prestación",
-      installation: "Instalación"
+      installation: "Instalación",
     },
     family: {
       support: "Soporte",
-      services: "Servicios"
+      services: "Servicios",
     },
     ticketNumber: "Ticket #{number}",
     status: {
@@ -1372,7 +1385,7 @@ const COPY = {
       in_progress: "En curso",
       pending: "Pendiente",
       resolved: "Resuelto",
-      closed: "Cerrado"
+      closed: "Cerrado",
     },
     progress: "Progreso",
     progressFromTodos: "Calculado automáticamente según las tareas completadas",
@@ -1390,7 +1403,7 @@ const COPY = {
       added: "Etiqueta añadida",
       addError: "Error al añadir la etiqueta",
       removed: "Etiqueta eliminada",
-      removeError: "Error al eliminar la etiqueta"
+      removeError: "Error al eliminar la etiqueta",
     },
     planning: {
       title: "Planificación",
@@ -1398,7 +1411,7 @@ const COPY = {
       openPlanning: "Abrir planificación",
       start: "Inicio",
       end: "Fin",
-      noEventHint: "Añada una tarea con fecha para crear un evento en la planificación."
+      noEventHint: "Añada una tarea con fecha para crear un evento en la planificación.",
     },
     form: {
       title: "Formulario",
@@ -1416,7 +1429,7 @@ const COPY = {
       saveError: "No se pudo guardar el formulario",
       validationError: "Complete los campos obligatorios",
       loadDefinitionError: "No se pudo cargar el formulario para editar",
-      filesReadOnly: "Los archivos adjuntos no se pueden editar aquí"
+      filesReadOnly: "Los archivos adjuntos no se pueden editar aquí",
     },
     searchRequester: "Buscar un agente…",
     noRequesterFound: "Ningún agente encontrado",
@@ -1443,7 +1456,7 @@ const COPY = {
       clientSaved: "Empresa actualizada",
       typeSaved: "Tipo actualizado",
       categorySaved: "Categoría actualizada",
-      prioritySaved: "Prioridad actualizada"
+      prioritySaved: "Prioridad actualizada",
     },
     team: {
       title: "Equipo",
@@ -1455,7 +1468,7 @@ const COPY = {
       noAgentFound: "Ningún agente encontrado",
       noAssignee: "Sin asignar",
       noFollower: "Sin seguidor",
-      error: "No se pudo actualizar el equipo"
+      error: "No se pudo actualizar el equipo",
     },
     tasks: {
       title: "Tareas",
@@ -1469,8 +1482,10 @@ const COPY = {
       cancel: "Cancelar",
       remove: "Eliminar tarea",
       removeConfirmTitle: "¿Eliminar la tarea?",
-      removeConfirmMessage: "¿Seguro que quieres eliminar « {label} »? Esta acción no se puede deshacer.",
-      removeConfirmMessageFallback: "¿Seguro que quieres eliminar esta tarea? Esta acción no se puede deshacer.",
+      removeConfirmMessage:
+        "¿Seguro que quieres eliminar « {label} »? Esta acción no se puede deshacer.",
+      removeConfirmMessageFallback:
+        "¿Seguro que quieres eliminar esta tarea? Esta acción no se puede deshacer.",
       removeConfirm: "Eliminar",
       saving: "Guardando…",
       saveError: "Error al guardar las tareas",
@@ -1495,7 +1510,8 @@ const COPY = {
       markTodo: "Marcar como pendiente",
       equipment: "Dispositivo",
       equipmentNone: "Sin dispositivo",
-      equipmentHint: "Vincule un dispositivo del parque del cliente (sincronizado con el planning).",
+      equipmentHint:
+        "Vincule un dispositivo del parque del cliente (sincronizado con el planning).",
       equipmentEmpty: "Ningún dispositivo disponible para esta empresa.",
       createdBy: "Creado",
       updatedBy: "Última actualización",
@@ -1545,9 +1561,9 @@ const COPY = {
           assignee: { label: "Asignado", description: "Responsable" },
           equipment: { label: "Dispositivo", description: "Hardware" },
           documents: { label: "Documentos", description: "Archivos" },
-          credits: { label: "Créditos", description: "Añadir / reembolsar" }
-        }
-      }
+          credits: { label: "Créditos", description: "Añadir / reembolsar" },
+        },
+      },
     },
     chat: {
       title: "Feed del proyecto",
@@ -1557,19 +1573,19 @@ const COPY = {
       fileTooLarge: "Archivo demasiado grande (máx. 15 MB)",
       attachment: "Adjunto",
       attachmentOnlyFallback: "Adjunto(s)",
-      unknownAuthor: "Usuario"
+      unknownAuthor: "Usuario",
     },
     centerTabs: {
       aria: "Contenido de la solicitud",
       chat: "Discusión",
       tasks: "Tareas",
-      form: "Formulario"
+      form: "Formulario",
     },
     rightPaneToggle: {
       collapseTitle: "Ocultar panel lateral",
       collapseAria: "Ocultar panel lateral",
       expandTitle: "Mostrar panel lateral",
-      expandAria: "Mostrar panel lateral"
+      expandAria: "Mostrar panel lateral",
     },
     report: {
       title: "Informe de tareas",
@@ -1593,21 +1609,22 @@ const COPY = {
       planningNone: "Sin planificar",
       credits: "Créditos",
       creditsNone: "Ninguno",
-      noValue: "—"
+      noValue: "—",
     },
     delivery: {
       title: "Hitos",
       plan: "Intervención planificada",
       tasks: "Tareas completadas",
       progress: "Progreso al 100%",
-      close: "Solicitud cerrada"
+      close: "Solicitud cerrada",
     },
     taskStats: {
       title: "Estadísticas de tareas",
       toggleTitle: "Estadísticas de tareas",
       toggleAria: "Mostrar estadísticas de tareas",
       empty: "No hay tareas para calcular estadísticas.",
-      hoursHint: "Las horas se calculan a partir de los rangos inicio → fin de las tareas. 1 día = {hours} h laborables (Administración → SLA).",
+      hoursHint:
+        "Las horas se calculan a partir de los rangos inicio → fin de las tareas. 1 día = {hours} h laborables (Administración → SLA).",
       hoursPlanned: "Horas planificadas",
       hoursDone: "Horas completadas",
       hoursRemaining: "Horas restantes",
@@ -1619,7 +1636,7 @@ const COPY = {
       unscheduled: "Sin rango",
       byAssignee: "Por asignado",
       noAssignee: "Sin asignar",
-      tasksCount: "{done}/{total} tareas"
+      tasksCount: "{done}/{total} tareas",
     },
     formatDuration: {
       lessThanOneMin: "< 1 min",
@@ -1627,7 +1644,7 @@ const COPY = {
       daysOnly: "{days} d",
       hoursMinutes: "{hours} h {minutes} min",
       hoursOnly: "{hours} h",
-      minutesOnly: "{minutes} min"
+      minutesOnly: "{minutes} min",
     },
     comments: {
       title: "Comentarios",
@@ -1637,7 +1654,7 @@ const COPY = {
       submitting: "Enviando…",
       added: "Mensaje añadido",
       error: "Error al añadir el mensaje",
-      internal: "Privado"
+      internal: "Privado",
     },
     credits: {
       title: "Créditos de empresa",
@@ -1672,7 +1689,7 @@ const COPY = {
         skip: "No descontar",
         cancel: "Cancelar",
         close: "Cerrar",
-        saving: "Descontando…"
+        saving: "Descontando…",
       },
       toast: {
         success: "{count} crédito(s) descontado(s)",
@@ -1681,10 +1698,10 @@ const COPY = {
         already: "Ya se descontaron créditos para esta fuente",
         error: "No se pudieron descontar los créditos",
         refundError: "No se pudieron reembolsar los créditos",
-        insufficient: "Saldo de créditos insuficiente"
-      }
-    }
-  }
+        insufficient: "Saldo de créditos insuficiente",
+      },
+    },
+  },
 };
 
 export function getTicketSalesDetailCopy(locale, { standardWorkdayHours = 8 } = {}) {
@@ -1699,18 +1716,18 @@ export function getTicketSalesDetailCopy(locale, { standardWorkdayHours = 8 } = 
     standardWorkdayHours: dayHours,
     taskStats: {
       ...t.taskStats,
-      hoursHint: interpolate(t.taskStats.hoursHint, { hours: String(dayHours) })
+      hoursHint: interpolate(t.taskStats.hoursHint, { hours: String(dayHours) }),
     },
-    statusOptions: STATUS_KEYS.map(value => ({
+    statusOptions: STATUS_KEYS.map((value) => ({
       value,
-      label: t.status[value]
+      label: t.status[value],
     })),
-    formatTicketNumber: number => {
+    formatTicketNumber: (number) => {
       const raw = String(number ?? "").trim();
       const normalized = raw.replace(/^#/, "");
       return interpolate(t.ticketNumber, { number: normalized || "-" });
     },
-    formatDateTime: value => {
+    formatDateTime: (value) => {
       if (!value) return t.meta.none;
       const d = new Date(value);
       if (Number.isNaN(d.getTime())) return t.meta.none;
@@ -1719,10 +1736,10 @@ export function getTicketSalesDetailCopy(locale, { standardWorkdayHours = 8 } = 
         month: "2-digit",
         year: "numeric",
         hour: "2-digit",
-        minute: "2-digit"
+        minute: "2-digit",
       });
     },
-    formatDurationMs: ms => {
+    formatDurationMs: (ms) => {
       if (ms == null || Number.isNaN(ms) || ms < 0) return t.meta.none;
       if (ms === 0) return interpolate(t.formatDuration.hoursOnly, { hours: "0" });
       if (ms < 60000) return t.formatDuration.lessThanOneMin;
@@ -1738,11 +1755,14 @@ export function getTicketSalesDetailCopy(locale, { standardWorkdayHours = 8 } = 
       }
       if (hours > 0) {
         return minutes > 0
-          ? interpolate(t.formatDuration.hoursMinutes, { hours: String(hours), minutes: String(minutes) })
+          ? interpolate(t.formatDuration.hoursMinutes, {
+              hours: String(hours),
+              minutes: String(minutes),
+            })
           : interpolate(t.formatDuration.hoursOnly, { hours: String(hours) });
       }
       return interpolate(t.formatDuration.minutesOnly, { minutes: String(minutes) });
-    }
+    },
   };
 }
 

@@ -13,7 +13,7 @@ export default function ContextMenu({
   title = null,
   items = [],
   onClose,
-  ariaLabel = "Menu contextuel"
+  ariaLabel = "Menu contextuel",
 }) {
   const menuRef = useRef(null);
   const [coords, setCoords] = useState({ left: x, top: y });
@@ -25,16 +25,18 @@ export default function ContextMenu({
     const pad = 8;
     let left = x;
     let top = y;
-    if (left + rect.width > window.innerWidth - pad) left = Math.max(pad, window.innerWidth - rect.width - pad);
-    if (top + rect.height > window.innerHeight - pad) top = Math.max(pad, window.innerHeight - rect.height - pad);
+    if (left + rect.width > window.innerWidth - pad)
+      left = Math.max(pad, window.innerWidth - rect.width - pad);
+    if (top + rect.height > window.innerHeight - pad)
+      top = Math.max(pad, window.innerHeight - rect.height - pad);
     setCoords({ left, top });
   }, [x, y, items.length, title]);
 
   useEffect(() => {
-    const onKeyDown = event => {
+    const onKeyDown = (event) => {
       if (event.key === "Escape") onClose?.();
     };
-    const onPointerDown = event => {
+    const onPointerDown = (event) => {
       if (!menuRef.current?.contains(event.target)) onClose?.();
     };
     const onScroll = () => onClose?.();
@@ -61,7 +63,7 @@ export default function ContextMenu({
       aria-label={ariaLabel}
     >
       {title ? <div className={styles.contextMenuTitle}>{title}</div> : null}
-      {items.map(item =>
+      {items.map((item) =>
         item.separator ? (
           <div key={item.key} className={styles.contextMenuSep} role="separator" />
         ) : (
@@ -80,9 +82,9 @@ export default function ContextMenu({
             {item.icon ? <Icon icon={item.icon} aria-hidden /> : null}
             <span>{item.label}</span>
           </button>
-        )
+        ),
       )}
     </div>,
-    document.body
+    document.body,
   );
 }

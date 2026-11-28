@@ -11,11 +11,14 @@ function formatClientShortLabel(data) {
 function formatPersonTabName(data) {
   const prenom = (data?.prenom || "").trim();
   const nom = (data?.nom || "").trim();
-  const cap = value => value ? value.charAt(0).toUpperCase() + value.slice(1).toLowerCase() : "";
+  const cap = (value) =>
+    value ? value.charAt(0).toUpperCase() + value.slice(1).toLowerCase() : "";
   if (prenom && nom) return `${cap(prenom)} ${nom.toUpperCase()}`;
   if (nom) return nom.toUpperCase();
   if (prenom) return cap(prenom);
-  const fallback = String(data?.name || data?.label || data?.full_name || data?.fullName || "").trim();
+  const fallback = String(
+    data?.name || data?.label || data?.full_name || data?.fullName || "",
+  ).trim();
   return fallback || null;
 }
 function formatEnterpriseTabName(data) {
@@ -82,7 +85,7 @@ export function generateTabTitle(type, data = {}, locale = "fr") {
     const clientLabel = formatClientShortLabel({
       name: data.clientName,
       client_number: data.client_number,
-      clientNumber: data.clientNumber
+      clientNumber: data.clientNumber,
     });
     const typeLabel = equipmentTypeLabel(data.equipmentType, copy);
     if (clientLabel) return `${clientLabel} · ${typeLabel}`;
@@ -91,7 +94,7 @@ export function generateTabTitle(type, data = {}, locale = "fr") {
   if (type === "EquipmentDetail") {
     const equipmentName = (data?.name || "").trim();
     const clientLabel = formatClientShortLabel({
-      name: data?.clientName
+      name: data?.clientName,
     });
     if (equipmentName && clientLabel) {
       return `${equipmentName} · ${getClientNameWithoutCode(data.clientName)}`;
@@ -102,7 +105,7 @@ export function generateTabTitle(type, data = {}, locale = "fr") {
   if (type === "JobDetail") {
     const jobName = (data?.nom || data?.name || data?.jobName || "").trim();
     const clientLabel = formatClientShortLabel({
-      name: data?.clientName
+      name: data?.clientName,
     });
     if (jobName && clientLabel) {
       return `${jobName} · ${getClientNameWithoutCode(data.clientName)}`;
@@ -113,7 +116,7 @@ export function generateTabTitle(type, data = {}, locale = "fr") {
   if (type === "InstanceDetail") {
     const instanceName = (data?.instanceName || data?.name || data?.logiciel || "").trim();
     const clientLabel = formatClientShortLabel({
-      name: data?.clientName
+      name: data?.clientName,
     });
     if (instanceName && clientLabel) {
       return `${getClientNameWithoutCode(data.clientName)} · ${truncateLabel(instanceName, 24)}`;
@@ -123,7 +126,7 @@ export function generateTabTitle(type, data = {}, locale = "fr") {
   }
   if (type === "CampaignDetail") {
     const clientLabel = formatClientShortLabel({
-      name: data?.clientName
+      name: data?.clientName,
     });
     const campaignName = truncateLabel(data?.name, 22);
     if (clientLabel && campaignName) return `${clientLabel} · ${campaignName}`;
@@ -150,22 +153,27 @@ export function generateTabTitle(type, data = {}, locale = "fr") {
   if (type === "ComputerFleetStats") {
     const number = (data?.client_number ?? data?.clientNumber ?? getClientNumber(data)) || "";
     const customType = String(data?.equipmentType || "");
-    const typeLabel = String(data?.familyLabel || "").trim()
-      || (customType.startsWith("Custom:") ? customType.slice("Custom:".length) : "")
-      || getLocalizedEquipmentTypeLabel(data?.equipmentType, locale, equipmentTypeLabel(data?.equipmentType, copy) || d.fleet);
+    const typeLabel =
+      String(data?.familyLabel || "").trim() ||
+      (customType.startsWith("Custom:") ? customType.slice("Custom:".length) : "") ||
+      getLocalizedEquipmentTypeLabel(
+        data?.equipmentType,
+        locale,
+        equipmentTypeLabel(data?.equipmentType, copy) || d.fleet,
+      );
     if (number && typeLabel) return `${number} · ${typeLabel}`;
     return typeLabel || d.fleet;
   }
   if (type === "TenantDetail") {
     const clientLabel = formatClientShortLabel({
-      name: data?.clientName || data?.name
+      name: data?.clientName || data?.name,
     });
     if (clientLabel) return `${clientLabel} · ${d.microsoftSuffix}`;
     return d.tenantMicrosoft;
   }
   if (type === "MonitoringDetail") {
     const clientLabel = formatClientShortLabel({
-      name: data?.client?.name || data?.client?.nom
+      name: data?.client?.name || data?.client?.nom,
     });
     const reportPeriod = (data?.client?.reportPeriod || data?.reportPeriod || "").trim();
     if (clientLabel && reportPeriod) {

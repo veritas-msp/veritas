@@ -3,12 +3,7 @@ import { Icon } from "@iconify/react";
 import { setupSetupAdminMfa, verifySetupAdminMfa } from "../../api/setup";
 import { showError } from "../../utils/toast";
 import styles from "./SetupMfaStep.module.css";
-export default function SetupMfaStep({
-  copy,
-  loading,
-  onLoadingChange,
-  onComplete
-}) {
+export default function SetupMfaStep({ copy, loading, onLoadingChange, onComplete }) {
   const [setupData, setSetupData] = useState(null);
   const [code, setCode] = useState("");
   const [bootstrapped, setBootstrapped] = useState(false);
@@ -37,7 +32,7 @@ export default function SetupMfaStep({
       cancelled = true;
     };
   }, [onLoadingChange]);
-  const handleVerify = async e => {
+  const handleVerify = async (e) => {
     e.preventDefault();
     if (!code.trim()) return;
     onLoadingChange(true);
@@ -50,7 +45,8 @@ export default function SetupMfaStep({
       onLoadingChange(false);
     }
   };
-  return <div className={styles.wrap}>
+  return (
+    <div className={styles.wrap}>
       <div className={styles.iconWrap}>
         <Icon icon="mdi:shield-key" className={styles.icon} aria-hidden />
       </div>
@@ -59,7 +55,8 @@ export default function SetupMfaStep({
 
       {loading && !setupData ? <p className={styles.loading}>{copy.loading}</p> : null}
 
-      {setupData && bootstrapped ? <>
+      {setupData && bootstrapped ? (
+        <>
           <div className={styles.qrWrap}>
             <img src={setupData.qrCodeDataUrl} alt={copy.qrAlt} className={styles.qr} />
           </div>
@@ -68,28 +65,42 @@ export default function SetupMfaStep({
           </p>
           <form className={styles.form} onSubmit={handleVerify}>
             <SetupFieldLike id="mfaCode" label={copy.codeLabel} hint={copy.codeHint}>
-              <input id="mfaCode" type="text" inputMode="numeric" autoComplete="one-time-code" maxLength={6} placeholder={copy.codePlaceholder} value={code} onChange={e => setCode(e.target.value.replace(/\D/g, ""))} disabled={loading} required />
+              <input
+                id="mfaCode"
+                type="text"
+                inputMode="numeric"
+                autoComplete="one-time-code"
+                maxLength={6}
+                placeholder={copy.codePlaceholder}
+                value={code}
+                onChange={(e) => setCode(e.target.value.replace(/\D/g, ""))}
+                disabled={loading}
+                required
+              />
             </SetupFieldLike>
             <div className={styles.actions}>
-              <button type="submit" className={styles.btnPrimary} disabled={loading || code.length < 6}>
+              <button
+                type="submit"
+                className={styles.btnPrimary}
+                disabled={loading || code.length < 6}
+              >
                 {loading ? copy.verifying : copy.finish}
               </button>
             </div>
           </form>
-        </> : null}
-    </div>;
+        </>
+      ) : null}
+    </div>
+  );
 }
-function SetupFieldLike({
-  id,
-  label,
-  hint,
-  children
-}) {
-  return <div className={styles.field}>
+function SetupFieldLike({ id, label, hint, children }) {
+  return (
+    <div className={styles.field}>
       <label htmlFor={id} className={styles.fieldLabel}>
         {label}
       </label>
       {children}
       {hint ? <p className={styles.fieldHint}>{hint}</p> : null}
-    </div>;
+    </div>
+  );
 }

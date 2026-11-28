@@ -53,7 +53,7 @@ export function writeContactDetailUi(contactId, patch = {}) {
   const next = {
     ...previous,
     ...patch,
-    updatedAt: Date.now()
+    updatedAt: Date.now(),
   };
   if (Object.prototype.hasOwnProperty.call(patch, "overviewTab")) {
     next.overviewTab = normalizeContactOverviewTab(patch.overviewTab);

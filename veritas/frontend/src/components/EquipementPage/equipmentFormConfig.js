@@ -2,11 +2,17 @@ import { normalizeServerRoles } from "./constants/serverRoleOptions";
 import { normalizeStorageRoles } from "./constants/storageRoleOptions";
 import { readServerRemoteAccess } from "./constants/serverRemoteAccessCore";
 import { toDateInputValue } from "./constants/firewallLicenceUtils";
-import { applyFirewallDeploymentTypeChange, applyRouterTypeChange } from "./constants/equipmentCatalog";
+import {
+  applyFirewallDeploymentTypeChange,
+  applyRouterTypeChange,
+} from "./constants/equipmentCatalog";
 import { isInternetIpNonFixe } from "../RapportPage/monitoring/internetIpUtils";
 import { getSiteLocationValue, normalizeClientSites } from "../../utils/clientSites";
 import { getEquipmentDbId } from "../../utils/equipmentIdentity";
-import { readInternetConnectionFields, buildInternetSectionNavMeta } from "./internetConnectionUtils";
+import {
+  readInternetConnectionFields,
+  buildInternetSectionNavMeta,
+} from "./internetConnectionUtils";
 import { buildBorneWifiSsidFormState, collectEquipmentAssignedSsids } from "./wifiApSsidUtils";
 import { repairRmmTextEncoding } from "../../utils/rmmTextEncoding";
 import { buildSharedEquipmentFormData } from "./sharedEquipmentFields";
@@ -14,58 +20,72 @@ export {
   OS_OPTION_GROUPS,
   OS_OPTIONS,
   RAID_OPTIONS,
-  SERVER_HYPERVISOR_OPTIONS
+  SERVER_HYPERVISOR_OPTIONS,
 } from "./equipmentFormSelectConstants";
-export const ALIMENTATION_TYPE_OPTIONS = [{
-  value: "Onduleur",
-  label: "UPS (on-site)",
-  icon: "mdi:power-plug",
-  description: "Rack or tower UPS · offline, line-interactive or online"
-}, {
-  value: "PDU",
-  label: "PDU (rack)",
-  icon: "mdi:power-socket-eu",
-  description: "Rack PDU strip · basic, metered, switched or managed"
-}];
-export const ROUTEUR_TYPE_OPTIONS = [{
-  value: "Routeur",
-  label: "Routeur",
-  icon: "mdi:router-wireless",
-  description: "Edge router, ISP box or appliance"
-}, {
-  value: "SD-WAN",
-  label: "SD-WAN",
-  icon: "mdi:wan",
-  description: "SD-WAN overlay, orchestrator or cloud service"
-}];
-export const TOIP_TYPE_OPTIONS = [{
-  value: "IP-PBX",
-  label: "IP-PBX (on-prem / VM)",
-  icon: "mdi:phone-in-talk",
-  description: "Local or virtualized IP PBX (3CX, Yeastar, CUCM…)"
-}, {
-  value: "Passerelle",
-  label: "Gateway (SIP trunk)",
-  icon: "mdi:gate",
-  description: "FXO/FXS gateway or SIP trunk to the carrier"
-}, {
-  value: "SBC",
-  label: "SBC (SIP edge)",
-  icon: "mdi:shield-key",
-  description: "Session Border Controller at the edge of the VoIP network"
-}, {
-  value: "Phone IP",
-  label: "Phone IP (poste)",
-  icon: "mdi:deskphone",
-  description: "Desktop phone, DECT, conference or softphone endpoint"
-}, {
-  value: "Autre",
-  label: "Other",
-  icon: "mdi:dots-horizontal",
-  description: "VoIP equipment not listed"
-}];
-const TOIP_DEPLOYMENT_TYPE_VALUES = new Set(TOIP_TYPE_OPTIONS.map(option => option.value));
-const ALIMENTATION_DEPLOYMENT_TYPE_VALUES = new Set(ALIMENTATION_TYPE_OPTIONS.map(option => option.value));
+export const ALIMENTATION_TYPE_OPTIONS = [
+  {
+    value: "Onduleur",
+    label: "UPS (on-site)",
+    icon: "mdi:power-plug",
+    description: "Rack or tower UPS · offline, line-interactive or online",
+  },
+  {
+    value: "PDU",
+    label: "PDU (rack)",
+    icon: "mdi:power-socket-eu",
+    description: "Rack PDU strip · basic, metered, switched or managed",
+  },
+];
+export const ROUTEUR_TYPE_OPTIONS = [
+  {
+    value: "Routeur",
+    label: "Routeur",
+    icon: "mdi:router-wireless",
+    description: "Edge router, ISP box or appliance",
+  },
+  {
+    value: "SD-WAN",
+    label: "SD-WAN",
+    icon: "mdi:wan",
+    description: "SD-WAN overlay, orchestrator or cloud service",
+  },
+];
+export const TOIP_TYPE_OPTIONS = [
+  {
+    value: "IP-PBX",
+    label: "IP-PBX (on-prem / VM)",
+    icon: "mdi:phone-in-talk",
+    description: "Local or virtualized IP PBX (3CX, Yeastar, CUCM…)",
+  },
+  {
+    value: "Passerelle",
+    label: "Gateway (SIP trunk)",
+    icon: "mdi:gate",
+    description: "FXO/FXS gateway or SIP trunk to the carrier",
+  },
+  {
+    value: "SBC",
+    label: "SBC (SIP edge)",
+    icon: "mdi:shield-key",
+    description: "Session Border Controller at the edge of the VoIP network",
+  },
+  {
+    value: "Phone IP",
+    label: "Phone IP (poste)",
+    icon: "mdi:deskphone",
+    description: "Desktop phone, DECT, conference or softphone endpoint",
+  },
+  {
+    value: "Autre",
+    label: "Other",
+    icon: "mdi:dots-horizontal",
+    description: "VoIP equipment not listed",
+  },
+];
+const TOIP_DEPLOYMENT_TYPE_VALUES = new Set(TOIP_TYPE_OPTIONS.map((option) => option.value));
+const ALIMENTATION_DEPLOYMENT_TYPE_VALUES = new Set(
+  ALIMENTATION_TYPE_OPTIONS.map((option) => option.value),
+);
 export function resolveToipDeploymentType(...candidates) {
   for (const value of candidates) {
     const trimmed = String(value ?? "").trim();
@@ -80,21 +100,38 @@ export function resolveAlimentationDeploymentType(...candidates) {
   }
   return "";
 }
-export const INTERNET_TYPE_OPTIONS = ["Fibre", "ADSL", "SDSL", "VDSL", "4G", "5G", "Satellite", "Câble", "Radio", "SD-WAN", "Autre"];
+export const INTERNET_TYPE_OPTIONS = [
+  "Fibre",
+  "ADSL",
+  "SDSL",
+  "VDSL",
+  "4G",
+  "5G",
+  "Satellite",
+  "Câble",
+  "Radio",
+  "SD-WAN",
+  "Autre",
+];
 export const INTERNET_CATEGORIE_OPTIONS = ["Primary", "Backup"];
-export const SERVER_TYPE_OPTIONS = [{
-  value: "physique",
-  label: "Physical",
-  icon: "mdi:server",
-  description: "Bare-metal, blade or tower"
-}, {
-  value: "virtuel",
-  label: "Virtual",
-  icon: "mdi:cloud-outline",
-  description: "Machine virtuelle on-prem ou cloud"
-}];
+export const SERVER_TYPE_OPTIONS = [
+  {
+    value: "physique",
+    label: "Physical",
+    icon: "mdi:server",
+    description: "Bare-metal, blade or tower",
+  },
+  {
+    value: "virtuel",
+    label: "Virtual",
+    icon: "mdi:cloud-outline",
+    description: "Machine virtuelle on-prem ou cloud",
+  },
+];
 export function normalizeServerType(value) {
-  const normalized = String(value || "").trim().toLowerCase();
+  const normalized = String(value || "")
+    .trim()
+    .toLowerCase();
   if (!normalized) return "";
   if (["physique", "physical", "hardware", "bare-metal", "baremetal"].includes(normalized)) {
     return "physique";
@@ -104,40 +141,47 @@ export function normalizeServerType(value) {
 }
 export function getServerTypeLabel(value) {
   const key = normalizeServerType(value);
-  return SERVER_TYPE_OPTIONS.find(option => option.value === key)?.label || value || "";
+  return SERVER_TYPE_OPTIONS.find((option) => option.value === key)?.label || value || "";
 }
-export const COMPUTER_TYPE_OPTIONS = [{
-  value: "laptop",
-  label: "Laptop",
-  icon: "mdi:laptop",
-  description: "Notebook, ultrabook or 2-in-1"
-}, {
-  value: "desktop",
-  label: "Desktop",
-  icon: "mdi:desktop-classic",
-  description: "Tower or desktop workstation"
-}, {
-  value: "all-in-one",
-  label: "All-in-one",
-  icon: "mdi:monitor",
-  description: "iMac, Surface Studio or AIO"
-}, {
-  value: "mini-pc",
-  label: "Mini-PC",
-  icon: "mdi:desktop-tower",
-  description: "NUC, Tiny, SFF or stick PC"
-}, {
-  value: "tablet",
-  label: "Tablet",
-  icon: "mdi:tablet",
-  description: "Tablet or detachable"
-}, {
-  value: "other",
-  label: "Other",
-  icon: "mdi:dots-horizontal",
-  description: "Other form factor"
-}];
-const COMPUTER_TYPE_VALUES = new Set(COMPUTER_TYPE_OPTIONS.map(option => option.value));
+export const COMPUTER_TYPE_OPTIONS = [
+  {
+    value: "laptop",
+    label: "Laptop",
+    icon: "mdi:laptop",
+    description: "Notebook, ultrabook or 2-in-1",
+  },
+  {
+    value: "desktop",
+    label: "Desktop",
+    icon: "mdi:desktop-classic",
+    description: "Tower or desktop workstation",
+  },
+  {
+    value: "all-in-one",
+    label: "All-in-one",
+    icon: "mdi:monitor",
+    description: "iMac, Surface Studio or AIO",
+  },
+  {
+    value: "mini-pc",
+    label: "Mini-PC",
+    icon: "mdi:desktop-tower",
+    description: "NUC, Tiny, SFF or stick PC",
+  },
+  {
+    value: "tablet",
+    label: "Tablet",
+    icon: "mdi:tablet",
+    description: "Tablet or detachable",
+  },
+  {
+    value: "other",
+    label: "Other",
+    icon: "mdi:dots-horizontal",
+    description: "Other form factor",
+  },
+];
+const COMPUTER_TYPE_VALUES = new Set(COMPUTER_TYPE_OPTIONS.map((option) => option.value));
 const SMBIOS_CHASSIS_TO_COMPUTER_TYPE = {
   3: "desktop",
   4: "desktop",
@@ -157,7 +201,7 @@ const SMBIOS_CHASSIS_TO_COMPUTER_TYPE = {
   31: "laptop",
   32: "laptop",
   35: "mini-pc",
-  36: "mini-pc"
+  36: "mini-pc",
 };
 function mapSmbiosChassisType(code) {
   const numeric = Number(code);
@@ -167,21 +211,49 @@ function mapSmbiosChassisType(code) {
   return normalizeComputerType(code);
 }
 export function normalizeComputerType(value) {
-  const raw = String(value || "").trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+  const raw = String(value || "")
+    .trim()
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "");
   if (!raw) return "";
   const compact = raw.replace(/[\s_]+/g, "-").replace(/-+/g, "-");
   if (COMPUTER_TYPE_VALUES.has(compact)) return compact;
-  if (["laptop", "portable", "notebook", "ultrabook", "chromebook", "pc-portable", "2-in-1", "2in1", "convertible"].some(hint => compact.includes(hint))) {
+  if (
+    [
+      "laptop",
+      "portable",
+      "notebook",
+      "ultrabook",
+      "chromebook",
+      "pc-portable",
+      "2-in-1",
+      "2in1",
+      "convertible",
+    ].some((hint) => compact.includes(hint))
+  ) {
     return "laptop";
   }
-  if (["all-in-one", "allinone", "aio", "tout-en-un", "toutenun", "imac"].some(hint => compact.includes(hint))) {
+  if (
+    ["all-in-one", "allinone", "aio", "tout-en-un", "toutenun", "imac"].some((hint) =>
+      compact.includes(hint),
+    )
+  ) {
     return "all-in-one";
   }
-  if (["mini-pc", "minipc", "nuc", "sff", "micro", "tiny", "stick"].some(hint => compact.includes(hint))) {
+  if (
+    ["mini-pc", "minipc", "nuc", "sff", "micro", "tiny", "stick"].some((hint) =>
+      compact.includes(hint),
+    )
+  ) {
     return "mini-pc";
   }
-  if (["tablet", "tablette", "surface"].some(hint => compact.includes(hint))) return "tablet";
-  if (["desktop", "fixe", "tower", "tour", "workstation", "pc-fixe", "desk"].some(hint => compact.includes(hint))) {
+  if (["tablet", "tablette", "surface"].some((hint) => compact.includes(hint))) return "tablet";
+  if (
+    ["desktop", "fixe", "tower", "tour", "workstation", "pc-fixe", "desk"].some((hint) =>
+      compact.includes(hint),
+    )
+  ) {
     return "desktop";
   }
   if (["other", "autre", "unknown", "inconnu"].includes(compact)) return "other";
@@ -189,11 +261,11 @@ export function normalizeComputerType(value) {
 }
 export function getComputerTypeLabel(value) {
   const key = canonicalizeComputerType(value) || normalizeComputerType(value);
-  return COMPUTER_TYPE_OPTIONS.find(option => option.value === key)?.label || value || "";
+  return COMPUTER_TYPE_OPTIONS.find((option) => option.value === key)?.label || value || "";
 }
 export function getComputerTypeIcon(value) {
   const key = canonicalizeComputerType(value);
-  return COMPUTER_TYPE_OPTIONS.find(option => option.value === key)?.icon || "mdi:laptop";
+  return COMPUTER_TYPE_OPTIONS.find((option) => option.value === key)?.icon || "mdi:laptop";
 }
 export function canonicalizeComputerType(value) {
   const key = normalizeComputerType(value);
@@ -202,56 +274,70 @@ export function canonicalizeComputerType(value) {
 export function applyComputerTypeChange(prev, nextType) {
   return {
     ...prev,
-    computerType: canonicalizeComputerType(nextType)
+    computerType: canonicalizeComputerType(nextType),
   };
 }
 export function inferComputerTypeFromInventory(inventory = {}) {
   const hardware = inventory.hardware || {};
   const chassis = inventory.chassis || {};
-  const types = hardware.chassisTypes || chassis.chassisTypes || hardware.chassisType || chassis.type;
+  const types =
+    hardware.chassisTypes || chassis.chassisTypes || hardware.chassisType || chassis.type;
   const codes = Array.isArray(types) ? types : types != null && types !== "" ? [types] : [];
   for (const code of codes) {
     const mapped = mapSmbiosChassisType(code);
     if (COMPUTER_TYPE_VALUES.has(mapped)) return mapped;
   }
-  const pcSystemType = Number(chassis.pcSystemType ?? inventory.pcSystemType ?? inventory.domain?.pcSystemType);
+  const pcSystemType = Number(
+    chassis.pcSystemType ?? inventory.pcSystemType ?? inventory.domain?.pcSystemType,
+  );
   if (Number.isFinite(pcSystemType)) {
     if (pcSystemType === 2) return "laptop";
     if (pcSystemType === 8) return "tablet";
     if (pcSystemType === 1 || pcSystemType === 3) return "desktop";
   }
-  return canonicalizeComputerType(hardware.formFactor || chassis.model || inventory.modele || inventory.model || "");
+  return canonicalizeComputerType(
+    hardware.formFactor || chassis.model || inventory.modele || inventory.model || "",
+  );
 }
-export const FIREWALL_TYPE_OPTIONS = [{
-  value: "materiel",
-  label: "Hardware",
-  icon: "mdi:shield-outline",
-  description: "Appliance physique (FortiGate, Stormshield…)"
-}, {
-  value: "virtuel",
-  label: "Virtual",
-  icon: "mdi:cloud-outline",
-  description: "Machine virtuelle (FortiGate VM, vSN…)"
-}, {
-  value: "cloud",
-  label: "Cloud",
-  icon: "mdi:cloud-lock-outline",
-  description: "FWaaS / managed cloud firewall"
-}, {
-  value: "logiciel",
-  label: "Logiciel",
-  icon: "mdi:application-outline",
-  description: "Software firewall (pfSense, OPNsense, DynFi…)"
-}, {
-  value: "autre",
-  label: "Other",
-  icon: "mdi:dots-horizontal",
-  description: "Other deployment mode"
-}];
+export const FIREWALL_TYPE_OPTIONS = [
+  {
+    value: "materiel",
+    label: "Hardware",
+    icon: "mdi:shield-outline",
+    description: "Appliance physique (FortiGate, Stormshield…)",
+  },
+  {
+    value: "virtuel",
+    label: "Virtual",
+    icon: "mdi:cloud-outline",
+    description: "Machine virtuelle (FortiGate VM, vSN…)",
+  },
+  {
+    value: "cloud",
+    label: "Cloud",
+    icon: "mdi:cloud-lock-outline",
+    description: "FWaaS / managed cloud firewall",
+  },
+  {
+    value: "logiciel",
+    label: "Logiciel",
+    icon: "mdi:application-outline",
+    description: "Software firewall (pfSense, OPNsense, DynFi…)",
+  },
+  {
+    value: "autre",
+    label: "Other",
+    icon: "mdi:dots-horizontal",
+    description: "Other deployment mode",
+  },
+];
 export function normalizeFirewallType(value) {
-  const normalized = String(value || "").trim().toLowerCase();
+  const normalized = String(value || "")
+    .trim()
+    .toLowerCase();
   if (!normalized) return "";
-  if (["materiel", "hardware", "physique", "hardware", "appliance"].includes(normalized)) return "materiel";
+  if (["materiel", "hardware", "physique", "hardware", "appliance"].includes(normalized))
+    return "materiel";
   if (["virtuel", "virtual", "vm", "vfw"].includes(normalized)) return "virtuel";
   if (["cloud", "fwaas", "saas"].includes(normalized)) return "cloud";
   if (["logiciel", "software", "lpe"].includes(normalized)) return "logiciel";
@@ -260,7 +346,7 @@ export function normalizeFirewallType(value) {
 }
 export function getFirewallTypeLabel(value) {
   const key = normalizeFirewallType(value);
-  return FIREWALL_TYPE_OPTIONS.find(option => option.value === key)?.label || value || "";
+  return FIREWALL_TYPE_OPTIONS.find((option) => option.value === key)?.label || value || "";
 }
 const FIREWALL_FORM_PROFILES = {
   materiel: {
@@ -276,7 +362,7 @@ const FIREWALL_FORM_PROFILES = {
     modelPlaceholder: "FortiGate 60F",
     firmwareLabel: "Firmware",
     firmwarePlaceholder: "4.8.1",
-    adminUrlPlaceholder: "https://192.168.10.1:10443"
+    adminUrlPlaceholder: "https://192.168.10.1:10443",
   },
   virtuel: {
     sectionIds: new Set(["identity", "common", "hardware", "network", "ha", "licences", "notes"]),
@@ -291,7 +377,7 @@ const FIREWALL_FORM_PROFILES = {
     modelPlaceholder: "FortiGate-VM64",
     firmwareLabel: "Firmware",
     firmwarePlaceholder: "7.4.3",
-    adminUrlPlaceholder: "https://192.168.10.1:10443"
+    adminUrlPlaceholder: "https://192.168.10.1:10443",
   },
   cloud: {
     sectionIds: new Set(["identity", "common", "hardware", "network", "licences", "notes"]),
@@ -306,7 +392,7 @@ const FIREWALL_FORM_PROFILES = {
     modelPlaceholder: "Prisma Access",
     firmwareLabel: "Firmware",
     firmwarePlaceholder: "",
-    adminUrlPlaceholder: "https://admin.cloudprovider.com"
+    adminUrlPlaceholder: "https://admin.cloudprovider.com",
   },
   logiciel: {
     sectionIds: new Set(["identity", "common", "hardware", "network", "ha", "licences", "notes"]),
@@ -321,7 +407,7 @@ const FIREWALL_FORM_PROFILES = {
     modelPlaceholder: "pfSense CE",
     firmwareLabel: "Version",
     firmwarePlaceholder: "2.7.2",
-    adminUrlPlaceholder: "https://192.168.10.1"
+    adminUrlPlaceholder: "https://192.168.10.1",
   },
   autre: {
     sectionIds: new Set(["identity", "common", "hardware", "network", "ha", "licences", "notes"]),
@@ -336,8 +422,8 @@ const FIREWALL_FORM_PROFILES = {
     modelPlaceholder: "FortiGate 60F",
     firmwareLabel: "Firmware",
     firmwarePlaceholder: "4.8.1",
-    adminUrlPlaceholder: "https://192.168.10.1:10443"
-  }
+    adminUrlPlaceholder: "https://192.168.10.1:10443",
+  },
 };
 export function getFirewallFormProfile(deploymentType) {
   const key = normalizeFirewallType(deploymentType) || "materiel";
@@ -346,31 +432,36 @@ export function getFirewallFormProfile(deploymentType) {
 export function applyFirewallTypeChange(prev, nextType) {
   let next = applyFirewallDeploymentTypeChange(prev, nextType);
   const profile = getFirewallFormProfile(nextType);
-  if (!profile.showSerial) next = {
-    ...next,
-    serial: ""
-  };
-  if (!profile.showFirmware) next = {
-    ...next,
-    firmware: ""
-  };
-  if (!profile.showWarranty) next = {
-    ...next,
-    expirationGarantie: ""
-  };
+  if (!profile.showSerial)
+    next = {
+      ...next,
+      serial: "",
+    };
+  if (!profile.showFirmware)
+    next = {
+      ...next,
+      firmware: "",
+    };
+  if (!profile.showWarranty)
+    next = {
+      ...next,
+      expirationGarantie: "",
+    };
   if (!profile.showHa) {
     next = {
       ...next,
       modeHA: false,
       roleHA: "",
       firewallHAName: "",
-      firewallHA: null
+      firewallHA: null,
     };
   }
   return next;
 }
 export function normalizeRouteurType(value) {
-  const normalized = String(value || "").trim().toLowerCase();
+  const normalized = String(value || "")
+    .trim()
+    .toLowerCase();
   if (!normalized) return "";
   if (normalized === "routeur" || normalized === "router") return "Routeur";
   if (["sd-wan", "sdwan", "sd wan", "overlay"].includes(normalized)) return "SD-WAN";
@@ -379,7 +470,7 @@ export function normalizeRouteurType(value) {
 }
 export function getRouteurTypeLabel(value) {
   const key = normalizeRouteurType(value);
-  return ROUTEUR_TYPE_OPTIONS.find(option => option.value === key)?.label || value || "";
+  return ROUTEUR_TYPE_OPTIONS.find((option) => option.value === key)?.label || value || "";
 }
 const ROUTER_FORM_PROFILES = {
   Routeur: {
@@ -396,7 +487,7 @@ const ROUTER_FORM_PROFILES = {
     modelPlaceholder: "ISR 4331",
     firmwareLabel: "Firmware",
     firmwarePlaceholder: "17.9.4",
-    adminUrlPlaceholder: "https://192.168.1.1"
+    adminUrlPlaceholder: "https://192.168.1.1",
   },
   "SD-WAN": {
     sectionIds: new Set(["identity", "common", "hardware", "network", "notes"]),
@@ -412,8 +503,8 @@ const ROUTER_FORM_PROFILES = {
     modelPlaceholder: "Prisma SD-WAN",
     firmwareLabel: "Firmware",
     firmwarePlaceholder: "",
-    adminUrlPlaceholder: "https://admin.sdwan.example.com"
-  }
+    adminUrlPlaceholder: "https://admin.sdwan.example.com",
+  },
 };
 export function getRouterFormProfile(routeurType) {
   const key = normalizeRouteurType(routeurType) || "Routeur";
@@ -422,22 +513,26 @@ export function getRouterFormProfile(routeurType) {
 export function applyRouteurTypeChange(prev, nextType) {
   let next = applyRouterTypeChange(prev, nextType);
   const profile = getRouterFormProfile(nextType);
-  if (!profile.showSerial) next = {
-    ...next,
-    serial: ""
-  };
-  if (!profile.showFirmware) next = {
-    ...next,
-    firmware: ""
-  };
-  if (!profile.showWarranty) next = {
-    ...next,
-    expirationGarantie: ""
-  };
-  if (!profile.showMac) next = {
-    ...next,
-    adresseMac: ""
-  };
+  if (!profile.showSerial)
+    next = {
+      ...next,
+      serial: "",
+    };
+  if (!profile.showFirmware)
+    next = {
+      ...next,
+      firmware: "",
+    };
+  if (!profile.showWarranty)
+    next = {
+      ...next,
+      expirationGarantie: "",
+    };
+  if (!profile.showMac)
+    next = {
+      ...next,
+      adresseMac: "",
+    };
   return next;
 }
 export function getAlimentationFormProfile(alimentationType) {
@@ -453,8 +548,12 @@ export function getAlimentationFormProfile(alimentationType) {
     showWarranty: true,
     modelPlaceholder: isPdu ? "AP8941" : "Smart-UPS 1500",
     managementLabel: isPdu ? "PDU manageable" : "Manageable UPS",
-    managementHint: isPdu ? "PDU with web or SNMP interface for outlet and power monitoring." : "UPS with network card or web monitoring interface.",
-    adminUrlPlaceholder: isPdu ? "https://192.168.1.50 ou https://pdu.example.com" : "https://192.168.1.51 ou interface NMC/APC"
+    managementHint: isPdu
+      ? "PDU with web or SNMP interface for outlet and power monitoring."
+      : "UPS with network card or web monitoring interface.",
+    adminUrlPlaceholder: isPdu
+      ? "https://192.168.1.50 ou https://pdu.example.com"
+      : "https://192.168.1.51 ou interface NMC/APC",
   };
 }
 export function applyAlimentationTypeChange(prev, nextType) {
@@ -462,7 +561,7 @@ export function applyAlimentationTypeChange(prev, nextType) {
     ...prev,
     alimentationType: nextType,
     manufacturer: "",
-    model: ""
+    model: "",
   };
 }
 export function isToipVoipSectionVisible(toipType) {
@@ -491,10 +590,16 @@ export function getToipFormProfile(toipType) {
     extensionsPlaceholder: isPbx ? "48" : "8",
     firmwareLabel: isPhone ? "Firmware" : "Version logiciel",
     firmwarePlaceholder: isPhone ? "126.96.36.199" : "20.0 Update 1",
-    managementLabel: isPbx ? "IP-PBX manageable" : isSbc ? "SBC manageable" : "Equipment manageable",
+    managementLabel: isPbx
+      ? "IP-PBX manageable"
+      : isSbc
+        ? "SBC manageable"
+        : "Equipment manageable",
     managementHint: "Console web ou interface d'administration de la solution VoIP.",
-    adminUrlPlaceholder: isPbx ? "https://pbx.exemple.fr:5001 ou https://3cx.example.com" : "https://192.168.1.60",
-    modelPlaceholder: isPhone ? "T46U" : isPbx ? "P-Series" : isSbc ? "Mediant VE" : "TA400"
+    adminUrlPlaceholder: isPbx
+      ? "https://pbx.exemple.fr:5001 ou https://3cx.example.com"
+      : "https://192.168.1.60",
+    modelPlaceholder: isPhone ? "T46U" : isPbx ? "P-Series" : isSbc ? "Mediant VE" : "TA400",
   };
 }
 export function applyToipTypeChange(prev, nextType) {
@@ -504,12 +609,22 @@ export function applyToipTypeChange(prev, nextType) {
     manufacturer: "",
     model: "",
     nombreExtensions: "",
-    domaineSip: ""
+    domaineSip: "",
   };
 }
 const SERVER_FORM_PROFILES = {
   physique: {
-    sectionIds: new Set(["identity", "common", "network", "hardware", "system", "roles", "ha", "remote", "notes"]),
+    sectionIds: new Set([
+      "identity",
+      "common",
+      "network",
+      "hardware",
+      "system",
+      "roles",
+      "ha",
+      "remote",
+      "notes",
+    ]),
     showHardware: true,
     showSerial: true,
     showWarranty: true,
@@ -524,7 +639,7 @@ const SERVER_FORM_PROFILES = {
     cpuPlaceholder: "2 × Xeon Silver 4314",
     ramPlaceholder: "64 Go",
     storagePlaceholder: "2 × 480 Go SSD + 4 × 1,92 To SSD",
-    namePlaceholder: "SRV-AD-01"
+    namePlaceholder: "SRV-AD-01",
   },
   virtuel: {
     sectionIds: new Set(["identity", "common", "network", "system", "roles", "remote", "notes"]),
@@ -539,8 +654,8 @@ const SERVER_FORM_PROFILES = {
     cpuPlaceholder: "4 vCPU",
     ramPlaceholder: "16 Go",
     storagePlaceholder: "120 Go SSD",
-    namePlaceholder: "VM-APP-01"
-  }
+    namePlaceholder: "VM-APP-01",
+  },
 };
 export function getServerFormProfile(serverType) {
   const key = normalizeServerType(serverType) || "virtuel";
@@ -551,7 +666,7 @@ export function applyServerTypeChange(prev, nextType) {
   const profile = getServerFormProfile(type);
   let next = {
     ...prev,
-    typeServer: type
+    typeServer: type,
   };
   if (!profile.showHardware) {
     next = {
@@ -559,14 +674,14 @@ export function applyServerTypeChange(prev, nextType) {
       manufacturer: "",
       model: "",
       serial: "",
-      expirationGarantie: ""
+      expirationGarantie: "",
     };
   }
   if (!profile.showHypervisor) {
     next = {
       ...next,
       hypervisor: "",
-      hostServerName: ""
+      hostServerName: "",
     };
   }
   if (!profile.showHa) {
@@ -575,13 +690,15 @@ export function applyServerTypeChange(prev, nextType) {
       modeHA: false,
       roleHA: "",
       serverHAName: "",
-      serverHA: null
+      serverHA: null,
     };
   }
   return next;
 }
 function readServerRoles(server) {
-  const layers = [server, server?.data, server?.rawData, server?.rawData?.data].filter(layer => layer && typeof layer === "object");
+  const layers = [server, server?.data, server?.rawData, server?.rawData?.data].filter(
+    (layer) => layer && typeof layer === "object",
+  );
   for (const layer of layers) {
     if (Array.isArray(layer.role)) return layer.role;
     if (layer.role) return [layer.role];
@@ -589,44 +706,74 @@ function readServerRoles(server) {
   return [];
 }
 function readServerTypeValue(server) {
-  return normalizeServerType(server?.typeServer || server?.type || server?.data?.type || server?.rawData?.type || server?.rawData?.data?.type || "");
+  return normalizeServerType(
+    server?.typeServer ||
+      server?.type ||
+      server?.data?.type ||
+      server?.rawData?.type ||
+      server?.rawData?.data?.type ||
+      "",
+  );
 }
 export function getServerDisplayName(server) {
-  return (server?.nom || server?.name || server?.data?.nom || server?.data?.name || server?.rawData?.nom || server?.rawData?.name || "").trim();
+  return (
+    server?.nom ||
+    server?.name ||
+    server?.data?.nom ||
+    server?.data?.name ||
+    server?.rawData?.nom ||
+    server?.rawData?.name ||
+    ""
+  ).trim();
 }
 function normalizeRoleToken(role) {
-  return String(role || "").trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+  return String(role || "")
+    .trim()
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "");
 }
 export function isPhysicalHostServer(server) {
   if (!server || readServerTypeValue(server) !== "physique") return false;
-  return readServerRoles(server).some(role => {
+  return readServerRoles(server).some((role) => {
     const token = normalizeRoleToken(role);
     return token === "hote" || token === "host";
   });
 }
 function mergeServerPeerSources(...sources) {
   const merged = new Map();
-  sources.flat().forEach(server => {
+  sources.flat().forEach((server) => {
     if (!server || typeof server !== "object") return;
     const name = getServerDisplayName(server);
-    const id = server.id != null ? String(server.id) : server.rawData?.id != null ? String(server.rawData.id) : name || null;
+    const id =
+      server.id != null
+        ? String(server.id)
+        : server.rawData?.id != null
+          ? String(server.rawData.id)
+          : name || null;
     const key = id || name;
     if (!key) return;
     merged.set(key, server);
   });
   return Array.from(merged.values());
 }
-export function getHostServerOptions(client, currentEquipment, {
-  currentHostName = "",
-  peerServers = []
-} = {}) {
+export function getHostServerOptions(
+  client,
+  currentEquipment,
+  { currentHostName = "", peerServers = [] } = {},
+) {
   const currentId = currentEquipment?.id != null ? String(currentEquipment.id) : null;
-  const currentRawId = currentEquipment?.rawData?.id != null ? String(currentEquipment.rawData.id) : null;
+  const currentRawId =
+    currentEquipment?.rawData?.id != null ? String(currentEquipment.rawData.id) : null;
   const currentName = getServerDisplayName(currentEquipment);
   const keepHostName = String(currentHostName || "").trim();
-  const servers = mergeServerPeerSources(Array.isArray(client?.equipements?.Servers) ? client.equipements.Servers : [], Array.isArray(client?.equipements?.Serveurs) ? client.equipements.Serveurs : [], peerServers);
+  const servers = mergeServerPeerSources(
+    Array.isArray(client?.equipements?.Servers) ? client.equipements.Servers : [],
+    Array.isArray(client?.equipements?.Serveurs) ? client.equipements.Serveurs : [],
+    peerServers,
+  );
   const options = new Map();
-  servers.forEach(server => {
+  servers.forEach((server) => {
     const id = server?.id != null ? String(server.id) : null;
     const rawId = server?.rawData?.id != null ? String(server.rawData.id) : null;
     if (id && currentId && id === currentId) return;
@@ -634,7 +781,7 @@ export function getHostServerOptions(client, currentEquipment, {
     if (rawId && currentRawId && rawId === currentRawId) return;
     if (id && currentRawId && id === currentRawId) return;
     const name = getServerDisplayName(server);
-    if (!name || currentName && name.toLowerCase() === currentName.toLowerCase()) return;
+    if (!name || (currentName && name.toLowerCase() === currentName.toLowerCase())) return;
     const isKept = keepHostName && name.toLowerCase() === keepHostName.toLowerCase();
     if (!isPhysicalHostServer(server) && !isKept) return;
     options.set(name, name);
@@ -643,16 +790,30 @@ export function getHostServerOptions(client, currentEquipment, {
 }
 export function resolveHostServerPeer(equipment, peers = []) {
   const catalog = mergeServerPeerSources(peers);
-  const hostName = String(equipment?.hostServerName || equipment?.data?.hostServerName || equipment?.rawData?.hostServerName || equipment?.rawData?.data?.hostServerName || "").trim();
+  const hostName = String(
+    equipment?.hostServerName ||
+      equipment?.data?.hostServerName ||
+      equipment?.rawData?.hostServerName ||
+      equipment?.rawData?.data?.hostServerName ||
+      "",
+  ).trim();
   if (!hostName) return null;
   const lower = hostName.toLowerCase();
-  return catalog.find(server => {
-    const name = getServerDisplayName(server);
-    return name && name.toLowerCase() === lower;
-  }) || null;
+  return (
+    catalog.find((server) => {
+      const name = getServerDisplayName(server);
+      return name && name.toLowerCase() === lower;
+    }) || null
+  );
 }
 function readServerHaPartnerName(server) {
-  return String(server?.serverHAName || server?.data?.serverHAName || server?.rawData?.serverHAName || server?.rawData?.data?.serverHAName || "").trim();
+  return String(
+    server?.serverHAName ||
+      server?.data?.serverHAName ||
+      server?.rawData?.serverHAName ||
+      server?.rawData?.data?.serverHAName ||
+      "",
+  ).trim();
 }
 function isSameServerEquipment(a, b) {
   if (!a || !b) return false;
@@ -663,46 +824,54 @@ function isSameServerEquipment(a, b) {
   const nameB = getServerDisplayName(b);
   return Boolean(nameA && nameB && nameA.toLowerCase() === nameB.toLowerCase());
 }
-function findServerByName(catalog, partnerName, {
-  exclude
-} = {}) {
+function findServerByName(catalog, partnerName, { exclude } = {}) {
   const trimmed = String(partnerName || "").trim();
   if (!trimmed) return null;
   const lower = trimmed.toLowerCase();
-  return catalog.find(server => {
-    if (exclude && isSameServerEquipment(server, exclude)) return false;
-    const name = getServerDisplayName(server);
-    return name === trimmed || name.toLowerCase() === lower;
-  }) || null;
+  return (
+    catalog.find((server) => {
+      if (exclude && isSameServerEquipment(server, exclude)) return false;
+      const name = getServerDisplayName(server);
+      return name === trimmed || name.toLowerCase() === lower;
+    }) || null
+  );
 }
 export function resolveServerHaPeer(equipment, peers = []) {
   const catalog = mergeServerPeerSources(peers);
   const partnerName = readServerHaPartnerName(equipment);
   if (partnerName) {
     const forward = findServerByName(catalog, partnerName, {
-      exclude: equipment
+      exclude: equipment,
     });
     if (forward) return forward;
   }
   const selfName = getServerDisplayName(equipment);
   if (!selfName) return null;
-  return catalog.find(server => {
-    if (isSameServerEquipment(server, equipment)) return false;
-    const peerPartner = readServerHaPartnerName(server);
-    return peerPartner && peerPartner.toLowerCase() === selfName.toLowerCase();
-  }) || null;
+  return (
+    catalog.find((server) => {
+      if (isSameServerEquipment(server, equipment)) return false;
+      const peerPartner = readServerHaPartnerName(server);
+      return peerPartner && peerPartner.toLowerCase() === selfName.toLowerCase();
+    }) || null
+  );
 }
-export function getServerHaPartnerOptions(client, currentEquipment, {
-  currentPartnerName = "",
-  peerServers = []
-} = {}) {
+export function getServerHaPartnerOptions(
+  client,
+  currentEquipment,
+  { currentPartnerName = "", peerServers = [] } = {},
+) {
   const currentId = currentEquipment?.id != null ? String(currentEquipment.id) : null;
-  const currentRawId = currentEquipment?.rawData?.id != null ? String(currentEquipment.rawData.id) : null;
+  const currentRawId =
+    currentEquipment?.rawData?.id != null ? String(currentEquipment.rawData.id) : null;
   const currentName = getServerDisplayName(currentEquipment);
   const keepPartnerName = String(currentPartnerName || "").trim();
-  const servers = mergeServerPeerSources(Array.isArray(client?.equipements?.Servers) ? client.equipements.Servers : [], Array.isArray(client?.equipements?.Serveurs) ? client.equipements.Serveurs : [], peerServers);
+  const servers = mergeServerPeerSources(
+    Array.isArray(client?.equipements?.Servers) ? client.equipements.Servers : [],
+    Array.isArray(client?.equipements?.Serveurs) ? client.equipements.Serveurs : [],
+    peerServers,
+  );
   const options = new Map();
-  servers.forEach(server => {
+  servers.forEach((server) => {
     const id = server?.id != null ? String(server.id) : null;
     const rawId = server?.rawData?.id != null ? String(server.rawData.id) : null;
     if (id && currentId && id === currentId) return;
@@ -711,7 +880,7 @@ export function getServerHaPartnerOptions(client, currentEquipment, {
     if (id && currentRawId && id === currentRawId) return;
     if (readServerTypeValue(server) !== "physique") return;
     const name = getServerDisplayName(server);
-    if (!name || currentName && name.toLowerCase() === currentName.toLowerCase()) return;
+    if (!name || (currentName && name.toLowerCase() === currentName.toLowerCase())) return;
     const peerPartner = readServerHaPartnerName(server);
     if (peerPartner) {
       const peerPartnerLower = peerPartner.toLowerCase();
@@ -732,7 +901,7 @@ export async function syncServerHaPeerLink({
   currentEquipment,
   submitData,
   peerServers = [],
-  updateEquipmentFn
+  updateEquipmentFn,
 } = {}) {
   if (!clientId || typeof updateEquipmentFn !== "function") return;
   const catalog = mergeServerPeerSources(peerServers);
@@ -751,73 +920,88 @@ export async function syncServerHaPeerLink({
       id: peerDbId,
       dbId: peerDbId,
       name: getServerDisplayName(peer),
-      rawData: peer.rawData?.data != null && peer.rawData?.id != null ? peer.rawData : peer.rawData || peer
+      rawData:
+        peer.rawData?.data != null && peer.rawData?.id != null
+          ? peer.rawData
+          : peer.rawData || peer,
     };
     const equipmentId = peerForUpdate.dbId || peerForUpdate.id;
     if (!equipmentId) return;
-    await updateEquipmentFn(String(equipmentId), {
-      name: getServerDisplayName(peer),
-      modeHA: haPatch.modeHA,
-      roleHA: haPatch.roleHA,
-      serverHAName: haPatch.serverHAName,
-      serverHA: null
-    }, peerForUpdate);
+    await updateEquipmentFn(
+      String(equipmentId),
+      {
+        name: getServerDisplayName(peer),
+        modeHA: haPatch.modeHA,
+        roleHA: haPatch.roleHA,
+        serverHAName: haPatch.serverHAName,
+        serverHA: null,
+      },
+      peerForUpdate,
+    );
   };
   if (previousPartnerName && previousPartnerName.toLowerCase() !== nextPartnerName.toLowerCase()) {
     const oldPeer = findServerByName(catalog, previousPartnerName, {
-      exclude: currentEquipment
+      exclude: currentEquipment,
     });
-    const oldPeerPointsHere = oldPeer && readServerHaPartnerName(oldPeer).toLowerCase() === selfName.toLowerCase();
+    const oldPeerPointsHere =
+      oldPeer && readServerHaPartnerName(oldPeer).toLowerCase() === selfName.toLowerCase();
     if (oldPeer && (oldPeerPointsHere || !nextPartnerName)) {
       await patchPeerHa(oldPeer, {
         modeHA: false,
         roleHA: "",
-        serverHAName: ""
+        serverHAName: "",
       });
     }
   }
   if (!haEnabled || !nextPartnerName || !selfName) return;
   const peer = findServerByName(catalog, nextPartnerName, {
-    exclude: currentEquipment
+    exclude: currentEquipment,
   });
   if (!peer) return;
   await patchPeerHa(peer, {
     modeHA: true,
     roleHA: peerRole,
-    serverHAName: selfName
+    serverHAName: selfName,
   });
 }
-export const STORAGE_TYPE_OPTIONS = [{
-  value: "nas",
-  label: "NAS",
-  icon: "mdi:nas",
-  description: "Appliance NAS (Synology, QNAP…)"
-}, {
-  value: "san",
-  label: "SAN",
-  icon: "mdi:server-network-outline",
-  description: "Baie SAN ou appliance block storage"
-}, {
-  value: "virtuel",
-  label: "Virtual",
-  icon: "mdi:cloud-outline",
-  description: "Virtual storage, vSAN or dedicated VM"
-}, {
-  value: "cloud",
-  label: "Cloud",
-  icon: "mdi:cloud-lock-outline",
-  description: "Managed cloud storage (Azure, AWS…)"
-}, {
-  value: "robot",
-  label: "Backup robot",
-  icon: "mdi:backup-restore",
-  description: "Robot de bandes ou librairie RDX"
-}, {
-  value: "externe",
-  label: "Disque externe",
-  icon: "mdi:harddisk",
-  description: "Disque USB ou rotation externe"
-}];
+export const STORAGE_TYPE_OPTIONS = [
+  {
+    value: "nas",
+    label: "NAS",
+    icon: "mdi:nas",
+    description: "Appliance NAS (Synology, QNAP…)",
+  },
+  {
+    value: "san",
+    label: "SAN",
+    icon: "mdi:server-network-outline",
+    description: "Baie SAN ou appliance block storage",
+  },
+  {
+    value: "virtuel",
+    label: "Virtual",
+    icon: "mdi:cloud-outline",
+    description: "Virtual storage, vSAN or dedicated VM",
+  },
+  {
+    value: "cloud",
+    label: "Cloud",
+    icon: "mdi:cloud-lock-outline",
+    description: "Managed cloud storage (Azure, AWS…)",
+  },
+  {
+    value: "robot",
+    label: "Backup robot",
+    icon: "mdi:backup-restore",
+    description: "Robot de bandes ou librairie RDX",
+  },
+  {
+    value: "externe",
+    label: "Disque externe",
+    icon: "mdi:harddisk",
+    description: "Disque USB ou rotation externe",
+  },
+];
 export function normalizeStorageType(value) {
   const raw = String(value || "").trim();
   if (!raw) return "";
@@ -844,13 +1028,13 @@ export function storageTypeToLegacyType(storageType) {
     virtuel: "Virtual storage",
     cloud: "Cloud storage",
     robot: "Robot de sauvegarde",
-    externe: "Disque dur externe"
+    externe: "Disque dur externe",
   };
   return map[key] || "NAS";
 }
 export function getStorageTypeLabel(value) {
   const key = normalizeStorageType(value);
-  return STORAGE_TYPE_OPTIONS.find(option => option.value === key)?.label || value || "";
+  return STORAGE_TYPE_OPTIONS.find((option) => option.value === key)?.label || value || "";
 }
 const STORAGE_FORM_PROFILES = {
   nas: {
@@ -868,7 +1052,7 @@ const STORAGE_FORM_PROFILES = {
     hardwareLabel: "Hardware",
     hardwareDescription: "Brand, model, serial number and warranty",
     modelPlaceholder: "DS923+",
-    namePlaceholder: "NAS-Backup"
+    namePlaceholder: "NAS-Backup",
   },
   san: {
     sectionIds: new Set(["identity", "common", "network", "hardware", "storage", "ha", "notes"]),
@@ -885,7 +1069,7 @@ const STORAGE_FORM_PROFILES = {
     hardwareLabel: "Hardware",
     hardwareDescription: "Brand, model, serial number and warranty",
     modelPlaceholder: "PowerStore 500T",
-    namePlaceholder: "SAN-Prod-01"
+    namePlaceholder: "SAN-Prod-01",
   },
   virtuel: {
     sectionIds: new Set(["identity", "common", "network", "hardware", "storage", "notes"]),
@@ -902,7 +1086,7 @@ const STORAGE_FORM_PROFILES = {
     hardwareLabel: "Plateforme",
     hardwareDescription: "Hyperviseur, appliance virtuelle ou service",
     modelPlaceholder: "TrueNAS Scale VM",
-    namePlaceholder: "VM-STORAGE-01"
+    namePlaceholder: "VM-STORAGE-01",
   },
   cloud: {
     sectionIds: new Set(["identity", "common", "hardware", "storage", "notes"]),
@@ -919,7 +1103,7 @@ const STORAGE_FORM_PROFILES = {
     hardwareLabel: "Fournisseur cloud",
     hardwareDescription: "Service et ressource cloud",
     modelPlaceholder: "Azure Files Premium",
-    namePlaceholder: "CLOUD-BACKUP"
+    namePlaceholder: "CLOUD-BACKUP",
   },
   robot: {
     sectionIds: new Set(["identity", "common", "network", "hardware", "storage", "notes"]),
@@ -936,7 +1120,7 @@ const STORAGE_FORM_PROFILES = {
     hardwareLabel: "Hardware",
     hardwareDescription: "Brand, model, serial number and warranty",
     modelPlaceholder: "Scalar i3",
-    namePlaceholder: "ROBOT-BACKUP"
+    namePlaceholder: "ROBOT-BACKUP",
   },
   externe: {
     sectionIds: new Set(["identity", "common", "hardware", "storage", "notes"]),
@@ -954,8 +1138,8 @@ const STORAGE_FORM_PROFILES = {
     hardwareLabel: "Hardware",
     hardwareDescription: "Brand et model du device",
     modelPlaceholder: "Expansion Desktop 8 To",
-    namePlaceholder: "DD-Externe-01"
-  }
+    namePlaceholder: "DD-Externe-01",
+  },
 };
 export function getStorageFormProfile(storageType) {
   const key = normalizeStorageType(storageType) || "nas";
@@ -967,7 +1151,7 @@ export function applyStorageTypeChange(prev, nextType) {
   let next = {
     ...prev,
     storageType: type,
-    type: storageTypeToLegacyType(type)
+    type: storageTypeToLegacyType(type),
   };
   if (!profile.showHardware) {
     next = {
@@ -975,19 +1159,19 @@ export function applyStorageTypeChange(prev, nextType) {
       manufacturer: "",
       model: "",
       serial: "",
-      expirationGarantie: ""
+      expirationGarantie: "",
     };
   }
   if (!profile.showQuickConnect) {
     next = {
       ...next,
-      quickConnect: ""
+      quickConnect: "",
     };
   }
   if (!profile.showNumeroDisque) {
     next = {
       ...next,
-      numeroDisque: ""
+      numeroDisque: "",
     };
   }
   if (!profile.showHa) {
@@ -996,21 +1180,40 @@ export function applyStorageTypeChange(prev, nextType) {
       modeHA: false,
       roleHA: "",
       storageHAName: "",
-      storageHA: null
+      storageHA: null,
     };
   }
   return next;
 }
 export function getStorageDisplayName(storage) {
-  return (storage?.nom || storage?.name || storage?.data?.nom || storage?.data?.name || storage?.rawData?.nom || storage?.rawData?.name || "").trim();
+  return (
+    storage?.nom ||
+    storage?.name ||
+    storage?.data?.nom ||
+    storage?.data?.name ||
+    storage?.rawData?.nom ||
+    storage?.rawData?.name ||
+    ""
+  ).trim();
 }
 /** Family keys used on list rows (not the NAS/SAN/… subtype stored in rawData.type). */
 function isStorageFamilyTypeLabel(value) {
-  const lower = String(value || "").trim().toLowerCase();
+  const lower = String(value || "")
+    .trim()
+    .toLowerCase();
   return lower === "nas" || lower === "storage" || lower === "stockage";
 }
 function readStorageTypeValue(storage) {
-  const candidates = [storage?.storageType, storage?.data?.storageType, storage?.data?.type, storage?.rawData?.storageType, storage?.rawData?.data?.storageType, storage?.rawData?.data?.type, storage?.rawData?.type, storage?.type];
+  const candidates = [
+    storage?.storageType,
+    storage?.data?.storageType,
+    storage?.data?.type,
+    storage?.rawData?.storageType,
+    storage?.rawData?.data?.storageType,
+    storage?.rawData?.data?.type,
+    storage?.rawData?.type,
+    storage?.type,
+  ];
   let familyFallback = "";
   for (const candidate of candidates) {
     if (candidate == null || String(candidate).trim() === "") continue;
@@ -1018,7 +1221,10 @@ function readStorageTypeValue(storage) {
     if (isStorageFamilyTypeLabel(candidate)) {
       if (!familyFallback) {
         const normalizedFamily = normalizeStorageType(candidate);
-        familyFallback = normalizedFamily === "storage" || normalizedFamily === "stockage" ? "nas" : normalizedFamily || "nas";
+        familyFallback =
+          normalizedFamily === "storage" || normalizedFamily === "stockage"
+            ? "nas"
+            : normalizedFamily || "nas";
       }
       continue;
     }
@@ -1029,10 +1235,15 @@ function readStorageTypeValue(storage) {
 }
 function mergeStoragePeerSources(...sources) {
   const merged = new Map();
-  sources.flat().forEach(storage => {
+  sources.flat().forEach((storage) => {
     if (!storage || typeof storage !== "object") return;
     const name = getStorageDisplayName(storage);
-    const id = storage.id != null ? String(storage.id) : storage.rawData?.id != null ? String(storage.rawData.id) : name || null;
+    const id =
+      storage.id != null
+        ? String(storage.id)
+        : storage.rawData?.id != null
+          ? String(storage.rawData.id)
+          : name || null;
     const key = id || name;
     if (!key) return;
     merged.set(key, storage);
@@ -1040,7 +1251,13 @@ function mergeStoragePeerSources(...sources) {
   return Array.from(merged.values());
 }
 function readStorageHaPartnerName(storage) {
-  return String(storage?.storageHAName || storage?.data?.storageHAName || storage?.rawData?.storageHAName || storage?.rawData?.data?.storageHAName || "").trim();
+  return String(
+    storage?.storageHAName ||
+      storage?.data?.storageHAName ||
+      storage?.rawData?.storageHAName ||
+      storage?.rawData?.data?.storageHAName ||
+      "",
+  ).trim();
 }
 function isSameStorageEquipment(a, b) {
   if (!a || !b) return false;
@@ -1051,46 +1268,55 @@ function isSameStorageEquipment(a, b) {
   const nameB = getStorageDisplayName(b);
   return Boolean(nameA && nameB && nameA.toLowerCase() === nameB.toLowerCase());
 }
-function findStorageByName(catalog, partnerName, {
-  exclude
-} = {}) {
+function findStorageByName(catalog, partnerName, { exclude } = {}) {
   const trimmed = String(partnerName || "").trim();
   if (!trimmed) return null;
   const lower = trimmed.toLowerCase();
-  return catalog.find(storage => {
-    if (exclude && isSameStorageEquipment(storage, exclude)) return false;
-    const name = getStorageDisplayName(storage);
-    return name === trimmed || name.toLowerCase() === lower;
-  }) || null;
+  return (
+    catalog.find((storage) => {
+      if (exclude && isSameStorageEquipment(storage, exclude)) return false;
+      const name = getStorageDisplayName(storage);
+      return name === trimmed || name.toLowerCase() === lower;
+    }) || null
+  );
 }
 export function resolveStorageHaPeer(equipment, peers = []) {
   const catalog = mergeStoragePeerSources(peers);
   const partnerName = readStorageHaPartnerName(equipment);
   if (partnerName) {
     const forward = findStorageByName(catalog, partnerName, {
-      exclude: equipment
+      exclude: equipment,
     });
     if (forward) return forward;
   }
   const selfName = getStorageDisplayName(equipment);
   if (!selfName) return null;
-  return catalog.find(storage => {
-    if (isSameStorageEquipment(storage, equipment)) return false;
-    const peerPartner = readStorageHaPartnerName(storage);
-    return peerPartner && peerPartner.toLowerCase() === selfName.toLowerCase();
-  }) || null;
+  return (
+    catalog.find((storage) => {
+      if (isSameStorageEquipment(storage, equipment)) return false;
+      const peerPartner = readStorageHaPartnerName(storage);
+      return peerPartner && peerPartner.toLowerCase() === selfName.toLowerCase();
+    }) || null
+  );
 }
-export function getStorageHaPartnerOptions(client, currentEquipment, {
-  currentPartnerName = "",
-  peerStorage = []
-} = {}) {
+export function getStorageHaPartnerOptions(
+  client,
+  currentEquipment,
+  { currentPartnerName = "", peerStorage = [] } = {},
+) {
   const currentId = currentEquipment?.id != null ? String(currentEquipment.id) : null;
-  const currentRawId = currentEquipment?.rawData?.id != null ? String(currentEquipment.rawData.id) : null;
+  const currentRawId =
+    currentEquipment?.rawData?.id != null ? String(currentEquipment.rawData.id) : null;
   const currentName = getStorageDisplayName(currentEquipment);
   const keepPartnerName = String(currentPartnerName || "").trim();
-  const storages = mergeStoragePeerSources(Array.isArray(client?.equipements?.NAS) ? client.equipements.NAS : [], Array.isArray(client?.equipements?.Storage) ? client.equipements.Storage : [], Array.isArray(client?.equipements?.Stockage) ? client.equipements.Stockage : [], peerStorage);
+  const storages = mergeStoragePeerSources(
+    Array.isArray(client?.equipements?.NAS) ? client.equipements.NAS : [],
+    Array.isArray(client?.equipements?.Storage) ? client.equipements.Storage : [],
+    Array.isArray(client?.equipements?.Stockage) ? client.equipements.Stockage : [],
+    peerStorage,
+  );
   const options = new Map();
-  storages.forEach(storage => {
+  storages.forEach((storage) => {
     const id = storage?.id != null ? String(storage.id) : null;
     const rawId = storage?.rawData?.id != null ? String(storage.rawData.id) : null;
     if (id && currentId && id === currentId) return;
@@ -1099,7 +1325,7 @@ export function getStorageHaPartnerOptions(client, currentEquipment, {
     if (id && currentRawId && id === currentRawId) return;
     if (readStorageTypeValue(storage) !== "san") return;
     const name = getStorageDisplayName(storage);
-    if (!name || currentName && name.toLowerCase() === currentName.toLowerCase()) return;
+    if (!name || (currentName && name.toLowerCase() === currentName.toLowerCase())) return;
     const peerPartner = readStorageHaPartnerName(storage);
     if (peerPartner) {
       const peerPartnerLower = peerPartner.toLowerCase();
@@ -1120,7 +1346,7 @@ export async function syncStorageHaPeerLink({
   currentEquipment,
   submitData,
   peerStorage = [],
-  updateEquipmentFn
+  updateEquipmentFn,
 } = {}) {
   if (!clientId || typeof updateEquipmentFn !== "function") return;
   const catalog = mergeStoragePeerSources(peerStorage);
@@ -1139,162 +1365,176 @@ export async function syncStorageHaPeerLink({
       id: peerDbId,
       dbId: peerDbId,
       name: getStorageDisplayName(peer),
-      rawData: peer.rawData?.data != null && peer.rawData?.id != null ? peer.rawData : peer.rawData || peer
+      rawData:
+        peer.rawData?.data != null && peer.rawData?.id != null
+          ? peer.rawData
+          : peer.rawData || peer,
     };
     const equipmentId = peerForUpdate.dbId || peerForUpdate.id;
     if (!equipmentId) return;
-    await updateEquipmentFn(String(equipmentId), {
-      name: getStorageDisplayName(peer),
-      modeHA: haPatch.modeHA,
-      roleHA: haPatch.roleHA,
-      storageHAName: haPatch.storageHAName,
-      storageHA: null
-    }, peerForUpdate);
+    await updateEquipmentFn(
+      String(equipmentId),
+      {
+        name: getStorageDisplayName(peer),
+        modeHA: haPatch.modeHA,
+        roleHA: haPatch.roleHA,
+        storageHAName: haPatch.storageHAName,
+        storageHA: null,
+      },
+      peerForUpdate,
+    );
   };
   if (previousPartnerName && previousPartnerName.toLowerCase() !== nextPartnerName.toLowerCase()) {
     const oldPeer = findStorageByName(catalog, previousPartnerName, {
-      exclude: currentEquipment
+      exclude: currentEquipment,
     });
-    const oldPeerPointsHere = oldPeer && readStorageHaPartnerName(oldPeer).toLowerCase() === selfName.toLowerCase();
+    const oldPeerPointsHere =
+      oldPeer && readStorageHaPartnerName(oldPeer).toLowerCase() === selfName.toLowerCase();
     if (oldPeer && (oldPeerPointsHere || !nextPartnerName)) {
       await patchPeerHa(oldPeer, {
         modeHA: false,
         roleHA: "",
-        storageHAName: ""
+        storageHAName: "",
       });
     }
   }
   if (!haEnabled || !nextPartnerName || !selfName) return;
   const peer = findStorageByName(catalog, nextPartnerName, {
-    exclude: currentEquipment
+    exclude: currentEquipment,
   });
   if (!peer) return;
   await patchPeerHa(peer, {
     modeHA: true,
     roleHA: peerRole,
-    storageHAName: selfName
+    storageHAName: selfName,
   });
 }
 const SECTION_IDENTITY = {
   id: "identity",
   label: "Identity",
   icon: "mdi:tag-text-outline",
-  description: "Name and site"
+  description: "Name and site",
 };
 const SECTION_NETWORK = {
   id: "network",
   label: "Network",
   icon: "mdi:lan",
-  description: "IP address and VLAN"
+  description: "IP address and VLAN",
 };
 const SECTION_COMMON = {
   id: "common",
   label: "Facturation et installation",
   icon: "mdi:file-document-outline",
-  description: "Purchase, invoice and installation"
+  description: "Purchase, invoice and installation",
 };
 const SECTION_INTERNET_TYPE = {
   id: "internetType",
   label: "Type",
   icon: "mdi:transmission-tower",
-  description: "Technologie d'access"
+  description: "Technologie d'access",
 };
 const SECTION_INTERNET_LINK = {
   id: "internetLink",
   label: "Liaison",
   icon: "mdi:handshake-outline",
-  description: "Site, provider and bandwidth"
+  description: "Site, provider and bandwidth",
 };
 const SECTION_INTERNET_NETWORK = {
   id: "internetNetwork",
   label: "Network",
   icon: "mdi:ip-network-outline",
-  description: "IP publique et passerelle"
+  description: "IP publique et passerelle",
 };
 const SECTION_INTERNET_CONTRACT = {
   id: "internetContract",
   label: "Contrat",
   icon: "mdi:file-document-outline",
-  description: "References and support"
+  description: "References and support",
 };
 const SECTION_INTERNET_NOTES = {
   id: "internetNotes",
   label: "Notes",
   icon: "mdi:note-text-outline",
-  description: "Additional information"
+  description: "Additional information",
 };
-export const INTERNET_DRAFT_FORM_SECTIONS = [SECTION_INTERNET_TYPE, SECTION_INTERNET_LINK, SECTION_INTERNET_NETWORK, SECTION_INTERNET_CONTRACT, SECTION_INTERNET_NOTES];
+export const INTERNET_DRAFT_FORM_SECTIONS = [
+  SECTION_INTERNET_TYPE,
+  SECTION_INTERNET_LINK,
+  SECTION_INTERNET_NETWORK,
+  SECTION_INTERNET_CONTRACT,
+  SECTION_INTERNET_NOTES,
+];
 const SECTION_HARDWARE = {
   id: "hardware",
   label: "Hardware",
   icon: "mdi:server-outline",
-  description: "Brand, model and serial number"
+  description: "Brand, model and serial number",
 };
 const SECTION_SYSTEM = {
   id: "system",
   label: "System",
   icon: "mdi:microsoft-windows",
-  description: "OS and resources"
+  description: "OS and resources",
 };
 const SECTION_ROLES = {
   id: "roles",
   label: "Roles",
   icon: "mdi:badge-account-horizontal-outline",
-  description: "Server roles and workloads"
+  description: "Server roles and workloads",
 };
 const SECTION_STORAGE = {
   id: "storage",
   label: "Storage",
   icon: "mdi:database-outline",
-  description: "RAID, capacity and disks"
+  description: "RAID, capacity and disks",
 };
 const SECTION_HA = {
   id: "ha",
   label: "High availability",
   icon: "mdi:shield-sync-outline",
-  description: "Cluster and HA peer"
+  description: "Cluster and HA peer",
 };
 const SECTION_LICENCES = {
   id: "licences",
   label: "Licenses",
   icon: "mdi:license",
-  description: "Licenses and expiration dates"
+  description: "Licenses and expiration dates",
 };
 const SECTION_NOTES = {
   id: "notes",
   label: "Notes",
   icon: "mdi:note-text-outline",
-  description: "Access, procedures et useful information"
+  description: "Access, procedures et useful information",
 };
 const SECTION_REMOTE = {
   id: "remote",
   label: "Prise en main",
   icon: "mdi:remote-desktop",
-  description: "Remote solution and connection ID"
+  description: "Remote solution and connection ID",
 };
 const SECTION_MANAGEMENT = {
   id: "management",
   label: "Gestion",
   icon: "mdi:cog-outline",
-  description: "Manageability and admin interface"
+  description: "Manageability and admin interface",
 };
 const SECTION_WIFI = {
   id: "wifi",
   label: "WiFi",
   icon: "mdi:wifi",
-  description: "Broadcast SSIDs and radio settings"
+  description: "Broadcast SSIDs and radio settings",
 };
 const SECTION_POWER = {
   id: "power",
   label: "Puissance",
   icon: "mdi:flash",
-  description: "Capacity, outlets and battery"
+  description: "Capacity, outlets and battery",
 };
 const SECTION_VOIP = {
   id: "voip",
   label: "Telephony",
   icon: "mdi:phone-voip",
-  description: "Extensions, domaine SIP et version logicielle"
+  description: "Extensions, domaine SIP et version logicielle",
 };
 /** Groupes de nav pour les modales équipement (titre + séparateur). */
 export const EQUIPMENT_FORM_NAV_GROUP_ORDER = ["general", "technical", "notes"];
@@ -1322,7 +1562,7 @@ export const EQUIPMENT_FORM_NAV_GROUP_BY_SECTION = {
   notes: "notes",
   internetNotes: "notes",
   details: "technical",
-  extra: "notes"
+  extra: "notes",
 };
 /**
  * Regroupe les sections visibles pour la nav latérale.
@@ -1332,173 +1572,254 @@ export function groupEquipmentFormSections(sections = []) {
   const list = Array.isArray(sections) ? sections : [];
   if (list.length === 0) return [];
   const buckets = new Map();
-  list.forEach(section => {
+  list.forEach((section) => {
     const groupId = EQUIPMENT_FORM_NAV_GROUP_BY_SECTION[section?.id] || "general";
     if (!buckets.has(groupId)) buckets.set(groupId, []);
     buckets.get(groupId).push(section);
   });
-  const groups = EQUIPMENT_FORM_NAV_GROUP_ORDER.filter(id => (buckets.get(id) || []).length > 0).map(id => ({
+  const groups = EQUIPMENT_FORM_NAV_GROUP_ORDER.filter(
+    (id) => (buckets.get(id) || []).length > 0,
+  ).map((id) => ({
     id,
-    sections: buckets.get(id)
+    sections: buckets.get(id),
   }));
   if (groups.length <= 1) {
-    return [{
-      id: groups[0]?.id || "general",
-      hideTitle: true,
-      sections: list
-    }];
+    return [
+      {
+        id: groups[0]?.id || "general",
+        hideTitle: true,
+        sections: list,
+      },
+    ];
   }
   return groups;
 }
 export const EQUIPMENT_FORM_SECTIONS_BY_MODULE = {
-  Internet: [SECTION_IDENTITY, SECTION_COMMON, SECTION_INTERNET_TYPE, SECTION_INTERNET_LINK, SECTION_INTERNET_NETWORK, SECTION_INTERNET_CONTRACT, SECTION_INTERNET_NOTES],
-  Firewalls: [{
-    ...SECTION_IDENTITY,
-    description: "Name, site and deployment type"
-  }, {
-    ...SECTION_COMMON,
-    description: "Purchase, invoice and installation"
-  }, {
-    ...SECTION_HARDWARE,
-    description: "Brand, model, serial and warranty"
-  }, {
-    ...SECTION_NETWORK,
-    description: "IP, VLAN and admin URL"
-  }, SECTION_HA, SECTION_LICENCES, SECTION_NOTES],
-  Servers: [{
-    ...SECTION_IDENTITY,
-    description: "Name, site and type (Physical / Virtual)"
-  }, {
-    ...SECTION_COMMON,
-    description: "Purchase, invoice and installation"
-  }, {
-    ...SECTION_HARDWARE,
-    description: "Brand, model, serial number and warranty"
-  }, {
-    ...SECTION_NETWORK,
-    description: "IP address and VLAN"
-  }, {
-    ...SECTION_SYSTEM,
-    description: "OS and resources"
-  }, {
-    ...SECTION_ROLES,
-    description: "Server roles and workloads"
-  }, SECTION_HA, SECTION_REMOTE, SECTION_NOTES],
-  Storage: [{
-    ...SECTION_IDENTITY,
-    description: "Name, site and storage type"
-  }, {
-    ...SECTION_COMMON,
-    description: "Purchase, invoice and installation"
-  }, {
-    ...SECTION_HARDWARE,
-    description: "Brand, model et serial number"
-  }, {
-    ...SECTION_NETWORK,
-    description: "IP address and VLAN"
-  }, {
-    ...SECTION_STORAGE,
-    description: "Role, RAID, capacity and disks"
-  }, SECTION_HA, SECTION_NOTES],
-  Switch: [{
-    ...SECTION_IDENTITY,
-    description: "Name and site"
-  }, {
-    ...SECTION_COMMON,
-    description: "Purchase, invoice and installation"
-  }, {
-    ...SECTION_HARDWARE,
-    description: "Brand, model, firmware and specifications"
-  }, {
-    ...SECTION_NETWORK,
-    description: "IP address, VLAN and MAC"
-  }, {
-    ...SECTION_MANAGEMENT,
-    description: "Manageability and admin interface"
-  }, SECTION_NOTES],
-  BorneWifi: [{
-    ...SECTION_IDENTITY,
-    description: "Name and site"
-  }, {
-    ...SECTION_COMMON,
-    description: "Purchase, invoice and installation"
-  }, {
-    ...SECTION_HARDWARE,
-    description: "Brand, model, serial number and firmware"
-  }, {
-    ...SECTION_NETWORK,
-    description: "IP address, VLAN and MAC"
-  }, {
-    ...SECTION_WIFI,
-    description: "SSIDs broadcast by the access point"
-  }, SECTION_NOTES],
-  Alimentation: [{
-    ...SECTION_IDENTITY,
-    description: "Name, site and deployment type (UPS / PDU)"
-  }, {
-    ...SECTION_COMMON,
-    description: "Purchase, invoice and installation"
-  }, {
-    ...SECTION_HARDWARE,
-    description: "Brand, model, serial number, firmware et warranty"
-  }, {
-    ...SECTION_POWER,
-    description: "Capacity, outlets and battery"
-  }, {
-    ...SECTION_NETWORK,
-    description: "IP address, VLAN and MAC"
-  }, {
-    ...SECTION_MANAGEMENT,
-    description: "Network management and web interface"
-  }, SECTION_NOTES],
-  Routeur: [{
-    ...SECTION_IDENTITY,
-    description: "Name, site and type (Router / SD-WAN)"
-  }, {
-    ...SECTION_COMMON,
-    description: "Purchase, invoice and installation"
-  }, {
-    ...SECTION_HARDWARE,
-    description: "Brand, model and specifications"
-  }, {
-    ...SECTION_NETWORK,
-    description: "IP, VLAN and admin URL"
-  }, SECTION_NOTES],
-  TOIP: [{
-    ...SECTION_IDENTITY,
-    description: "Name, site and VoIP deployment type"
-  }, {
-    ...SECTION_COMMON,
-    description: "Purchase, invoice and installation"
-  }, {
-    ...SECTION_HARDWARE,
-    description: "Brand, model, serial number and firmware"
-  }, {
-    ...SECTION_VOIP,
-    description: "Extensions, domaine SIP et version"
-  }, {
-    ...SECTION_NETWORK,
-    description: "IP address, VLAN and MAC"
-  }, {
-    ...SECTION_MANAGEMENT,
-    description: "Administration and monitoring console"
-  }, SECTION_NOTES],
-  Ordinateurs: [{
-    ...SECTION_IDENTITY,
-    description: "Nom Veritas, type et lieu du poste"
-  }, {
-    ...SECTION_COMMON,
-    description: "Purchase, invoice and installation"
-  }, {
-    ...SECTION_HARDWARE,
-    description: "Brand, model and serial number (recommended to link the RMM agent)"
-  }, {
-    ...SECTION_NETWORK,
-    description: "IP address, VLAN and MAC (recommended to link the RMM agent)"
-  }, {
-    ...SECTION_SYSTEM,
-    description: "Operating system, domain and resources"
-  }, SECTION_NOTES]
+  Internet: [
+    SECTION_IDENTITY,
+    SECTION_COMMON,
+    SECTION_INTERNET_TYPE,
+    SECTION_INTERNET_LINK,
+    SECTION_INTERNET_NETWORK,
+    SECTION_INTERNET_CONTRACT,
+    SECTION_INTERNET_NOTES,
+  ],
+  Firewalls: [
+    {
+      ...SECTION_IDENTITY,
+      description: "Name, site and deployment type",
+    },
+    {
+      ...SECTION_COMMON,
+      description: "Purchase, invoice and installation",
+    },
+    {
+      ...SECTION_HARDWARE,
+      description: "Brand, model, serial and warranty",
+    },
+    {
+      ...SECTION_NETWORK,
+      description: "IP, VLAN and admin URL",
+    },
+    SECTION_HA,
+    SECTION_LICENCES,
+    SECTION_NOTES,
+  ],
+  Servers: [
+    {
+      ...SECTION_IDENTITY,
+      description: "Name, site and type (Physical / Virtual)",
+    },
+    {
+      ...SECTION_COMMON,
+      description: "Purchase, invoice and installation",
+    },
+    {
+      ...SECTION_HARDWARE,
+      description: "Brand, model, serial number and warranty",
+    },
+    {
+      ...SECTION_NETWORK,
+      description: "IP address and VLAN",
+    },
+    {
+      ...SECTION_SYSTEM,
+      description: "OS and resources",
+    },
+    {
+      ...SECTION_ROLES,
+      description: "Server roles and workloads",
+    },
+    SECTION_HA,
+    SECTION_REMOTE,
+    SECTION_NOTES,
+  ],
+  Storage: [
+    {
+      ...SECTION_IDENTITY,
+      description: "Name, site and storage type",
+    },
+    {
+      ...SECTION_COMMON,
+      description: "Purchase, invoice and installation",
+    },
+    {
+      ...SECTION_HARDWARE,
+      description: "Brand, model et serial number",
+    },
+    {
+      ...SECTION_NETWORK,
+      description: "IP address and VLAN",
+    },
+    {
+      ...SECTION_STORAGE,
+      description: "Role, RAID, capacity and disks",
+    },
+    SECTION_HA,
+    SECTION_NOTES,
+  ],
+  Switch: [
+    {
+      ...SECTION_IDENTITY,
+      description: "Name and site",
+    },
+    {
+      ...SECTION_COMMON,
+      description: "Purchase, invoice and installation",
+    },
+    {
+      ...SECTION_HARDWARE,
+      description: "Brand, model, firmware and specifications",
+    },
+    {
+      ...SECTION_NETWORK,
+      description: "IP address, VLAN and MAC",
+    },
+    {
+      ...SECTION_MANAGEMENT,
+      description: "Manageability and admin interface",
+    },
+    SECTION_NOTES,
+  ],
+  BorneWifi: [
+    {
+      ...SECTION_IDENTITY,
+      description: "Name and site",
+    },
+    {
+      ...SECTION_COMMON,
+      description: "Purchase, invoice and installation",
+    },
+    {
+      ...SECTION_HARDWARE,
+      description: "Brand, model, serial number and firmware",
+    },
+    {
+      ...SECTION_NETWORK,
+      description: "IP address, VLAN and MAC",
+    },
+    {
+      ...SECTION_WIFI,
+      description: "SSIDs broadcast by the access point",
+    },
+    SECTION_NOTES,
+  ],
+  Alimentation: [
+    {
+      ...SECTION_IDENTITY,
+      description: "Name, site and deployment type (UPS / PDU)",
+    },
+    {
+      ...SECTION_COMMON,
+      description: "Purchase, invoice and installation",
+    },
+    {
+      ...SECTION_HARDWARE,
+      description: "Brand, model, serial number, firmware et warranty",
+    },
+    {
+      ...SECTION_POWER,
+      description: "Capacity, outlets and battery",
+    },
+    {
+      ...SECTION_NETWORK,
+      description: "IP address, VLAN and MAC",
+    },
+    {
+      ...SECTION_MANAGEMENT,
+      description: "Network management and web interface",
+    },
+    SECTION_NOTES,
+  ],
+  Routeur: [
+    {
+      ...SECTION_IDENTITY,
+      description: "Name, site and type (Router / SD-WAN)",
+    },
+    {
+      ...SECTION_COMMON,
+      description: "Purchase, invoice and installation",
+    },
+    {
+      ...SECTION_HARDWARE,
+      description: "Brand, model and specifications",
+    },
+    {
+      ...SECTION_NETWORK,
+      description: "IP, VLAN and admin URL",
+    },
+    SECTION_NOTES,
+  ],
+  TOIP: [
+    {
+      ...SECTION_IDENTITY,
+      description: "Name, site and VoIP deployment type",
+    },
+    {
+      ...SECTION_COMMON,
+      description: "Purchase, invoice and installation",
+    },
+    {
+      ...SECTION_HARDWARE,
+      description: "Brand, model, serial number and firmware",
+    },
+    {
+      ...SECTION_VOIP,
+      description: "Extensions, domaine SIP et version",
+    },
+    {
+      ...SECTION_NETWORK,
+      description: "IP address, VLAN and MAC",
+    },
+    {
+      ...SECTION_MANAGEMENT,
+      description: "Administration and monitoring console",
+    },
+    SECTION_NOTES,
+  ],
+  Ordinateurs: [
+    {
+      ...SECTION_IDENTITY,
+      description: "Nom Veritas, type et lieu du poste",
+    },
+    {
+      ...SECTION_COMMON,
+      description: "Purchase, invoice and installation",
+    },
+    {
+      ...SECTION_HARDWARE,
+      description: "Brand, model and serial number (recommended to link the RMM agent)",
+    },
+    {
+      ...SECTION_NETWORK,
+      description: "IP address, VLAN and MAC (recommended to link the RMM agent)",
+    },
+    {
+      ...SECTION_SYSTEM,
+      description: "Operating system, domain and resources",
+    },
+    SECTION_NOTES,
+  ],
 };
 export const EQUIPMENT_MODULE_LABELS = {
   Internet: "Internet",
@@ -1510,7 +1831,7 @@ export const EQUIPMENT_MODULE_LABELS = {
   Alimentation: "Alimentation",
   Routeur: "Router / SD-WAN",
   TOIP: "TOIP / VOIP",
-  Ordinateurs: "Ordinateur"
+  Ordinateurs: "Ordinateur",
 };
 export const EQUIPMENT_MODULE_ICONS = {
   Internet: "mdi:web",
@@ -1522,7 +1843,7 @@ export const EQUIPMENT_MODULE_ICONS = {
   Alimentation: "mdi:power-plug",
   Routeur: "mdi:router-wireless",
   TOIP: "mdi:phone-voip",
-  Ordinateurs: "mdi:laptop"
+  Ordinateurs: "mdi:laptop",
 };
 const EQUIPMENT_NAME_PLACEHOLDERS = {
   Internet: "INT-Primary-HQ",
@@ -1534,14 +1855,13 @@ const EQUIPMENT_NAME_PLACEHOLDERS = {
   Alimentation: "PDU-Baie-A",
   Routeur: "RT-HQ",
   TOIP: "PBX-HQ",
-  Ordinateurs: "PC-COMPTA-01"
+  Ordinateurs: "PC-COMPTA-01",
 };
 export const EQUIPMENT_SERIAL_PLACEHOLDER = "ABC123456789";
-export function getEquipmentNamePlaceholder(apiType, {
-  routeurType,
-  serverType,
-  storageType
-} = {}) {
+export function getEquipmentNamePlaceholder(
+  apiType,
+  { routeurType, serverType, storageType } = {},
+) {
   if (apiType === "Routeur" && normalizeRouteurType(routeurType) === "SD-WAN") {
     return "SDWAN-HQ";
   }
@@ -1553,73 +1873,78 @@ export function getEquipmentNamePlaceholder(apiType, {
   }
   return EQUIPMENT_NAME_PLACEHOLDERS[apiType] || "Equipment name";
 }
-export function getEquipmentFormSections(moduleKey, {
-  firewallType,
-  routeurType,
-  serverType,
-  storageType,
-  toipType
-} = {}) {
+export function getEquipmentFormSections(
+  moduleKey,
+  { firewallType, routeurType, serverType, storageType, toipType } = {},
+) {
   const base = EQUIPMENT_FORM_SECTIONS_BY_MODULE[moduleKey] || [SECTION_IDENTITY, SECTION_NETWORK];
   if (moduleKey === "Firewalls") {
     const profile = getFirewallFormProfile(firewallType);
-    return base.filter(section => profile.sectionIds.has(section.id)).map(section => {
-      if (section.id !== "hardware") return section;
-      return {
-        ...section,
-        label: profile.hardwareLabel,
-        description: profile.hardwareDescription
-      };
-    });
+    return base
+      .filter((section) => profile.sectionIds.has(section.id))
+      .map((section) => {
+        if (section.id !== "hardware") return section;
+        return {
+          ...section,
+          label: profile.hardwareLabel,
+          description: profile.hardwareDescription,
+        };
+      });
   }
   if (moduleKey === "Routeur") {
     const profile = getRouterFormProfile(routeurType);
-    return base.filter(section => profile.sectionIds.has(section.id)).map(section => {
-      if (section.id !== "hardware") return section;
-      return {
-        ...section,
-        label: profile.hardwareLabel,
-        description: profile.hardwareDescription
-      };
-    });
+    return base
+      .filter((section) => profile.sectionIds.has(section.id))
+      .map((section) => {
+        if (section.id !== "hardware") return section;
+        return {
+          ...section,
+          label: profile.hardwareLabel,
+          description: profile.hardwareDescription,
+        };
+      });
   }
   if (moduleKey === "Servers") {
     const profile = getServerFormProfile(serverType);
-    return base.filter(section => profile.sectionIds.has(section.id)).map(section => {
-      if (section.id === "hardware") {
-        return {
-          ...section,
-          label: profile.hardwareLabel,
-          description: profile.hardwareDescription
-        };
-      }
-      if (section.id === "system") {
-        return {
-          ...section,
-          label: profile.systemLabel,
-          description: profile.systemDescription
-        };
-      }
-      return section;
-    });
+    return base
+      .filter((section) => profile.sectionIds.has(section.id))
+      .map((section) => {
+        if (section.id === "hardware") {
+          return {
+            ...section,
+            label: profile.hardwareLabel,
+            description: profile.hardwareDescription,
+          };
+        }
+        if (section.id === "system") {
+          return {
+            ...section,
+            label: profile.systemLabel,
+            description: profile.systemDescription,
+          };
+        }
+        return section;
+      });
   }
   if (moduleKey === "Storage") {
     const profile = getStorageFormProfile(storageType);
-    return base.filter(section => profile.sectionIds.has(section.id)).map(section => {
-      if (section.id === "hardware") {
-        return {
-          ...section,
-          label: profile.hardwareLabel,
-          description: profile.hardwareDescription
-        };
-      }
-      return section;
-    });
+    return base
+      .filter((section) => profile.sectionIds.has(section.id))
+      .map((section) => {
+        if (section.id === "hardware") {
+          return {
+            ...section,
+            label: profile.hardwareLabel,
+            description: profile.hardwareDescription,
+          };
+        }
+        return section;
+      });
   }
   if (moduleKey === "TOIP") {
     const profile = getToipFormProfile(toipType);
     const showVoip = isToipVoipSectionVisible(toipType);
-    return base.filter(section => {
+    return base.filter((section) => {
       if (section.id === "management" && !profile.showManagement) return false;
       if (section.id === "voip" && !showVoip) return false;
       return true;
@@ -1629,12 +1954,19 @@ export function getEquipmentFormSections(moduleKey, {
 }
 export function extractEquipmentSite(equipment) {
   if (!equipment) return "";
-  const normalize = value => {
+  const normalize = (value) => {
     if (value == null) return "";
     const trimmed = String(value).trim();
     return trimmed && trimmed !== "Sans site" ? trimmed : "";
   };
-  const layers = [equipment, equipment.data && typeof equipment.data === "object" ? equipment.data : null, equipment.rawData && typeof equipment.rawData === "object" ? equipment.rawData : null, equipment.rawData?.data && typeof equipment.rawData.data === "object" ? equipment.rawData.data : null].filter(Boolean);
+  const layers = [
+    equipment,
+    equipment.data && typeof equipment.data === "object" ? equipment.data : null,
+    equipment.rawData && typeof equipment.rawData === "object" ? equipment.rawData : null,
+    equipment.rawData?.data && typeof equipment.rawData.data === "object"
+      ? equipment.rawData.data
+      : null,
+  ].filter(Boolean);
   for (const layer of layers) {
     for (const key of ["site", "location", "emplacement"]) {
       const found = normalize(layer[key]);
@@ -1647,7 +1979,7 @@ export function patchEquipmentLocation(equipment, location) {
   if (!equipment || location === undefined) return equipment;
   const trimmed = String(location || "").trim();
   const raw = {
-    ...(equipment.rawData || {})
+    ...(equipment.rawData || {}),
   };
   raw.site = trimmed;
   raw.location = trimmed;
@@ -1655,17 +1987,17 @@ export function patchEquipmentLocation(equipment, location) {
   return {
     ...equipment,
     location: trimmed,
-    rawData: raw
+    rawData: raw,
   };
 }
 function collectSitesFromEquipements(equipements) {
   const sites = new Set();
   if (!equipements || typeof equipements !== "object") return sites;
-  const visit = item => {
+  const visit = (item) => {
     const site = extractEquipmentSite(item);
     if (site) sites.add(site);
   };
-  Object.values(equipements).forEach(bucket => {
+  Object.values(equipements).forEach((bucket) => {
     if (Array.isArray(bucket)) {
       bucket.forEach(visit);
       return;
@@ -1679,7 +2011,7 @@ function collectSitesFromEquipements(equipements) {
 }
 export function buildAvailableSites(client, equipment) {
   const sites = collectSitesFromEquipements(client?.equipements);
-  normalizeClientSites(client?.sites).forEach(site => {
+  normalizeClientSites(client?.sites).forEach((site) => {
     const value = getSiteLocationValue(site);
     if (value) sites.add(value);
   });
@@ -1688,14 +2020,34 @@ export function buildAvailableSites(client, equipment) {
   return Array.from(sites).sort((a, b) => a.localeCompare(b, "fr"));
 }
 function readEquipmentBool(equipment, key) {
-  const layers = [equipment, equipment?.data, equipment?.rawData, equipment?.rawData?.data].filter(layer => layer && typeof layer === "object");
+  const layers = [equipment, equipment?.data, equipment?.rawData, equipment?.rawData?.data].filter(
+    (layer) => layer && typeof layer === "object",
+  );
   for (const layer of layers) {
     if (layer[key] !== undefined && layer[key] !== null) return !!layer[key];
   }
   return false;
 }
-const EQUIPMENT_INACTIVE_FLAGS = new Set(["false", "0", "no", "non", "off", "inactif", "inactive", "disabled"]);
-const EQUIPMENT_ACTIVE_FLAGS = new Set(["true", "1", "yes", "oui", "on", "actif", "active", "enabled"]);
+const EQUIPMENT_INACTIVE_FLAGS = new Set([
+  "false",
+  "0",
+  "no",
+  "non",
+  "off",
+  "inactif",
+  "inactive",
+  "disabled",
+]);
+const EQUIPMENT_ACTIVE_FLAGS = new Set([
+  "true",
+  "1",
+  "yes",
+  "oui",
+  "on",
+  "actif",
+  "active",
+  "enabled",
+]);
 export function parseEquipmentActiveFlag(...values) {
   for (const value of values) {
     if (value === undefined || value === null || value === "") continue;
@@ -1709,9 +2061,11 @@ export function parseEquipmentActiveFlag(...values) {
 }
 export function readEquipmentIsActive(equipment) {
   const data = equipment?.data && typeof equipment.data === "object" ? equipment.data : null;
-  const raw = equipment?.rawData && typeof equipment.rawData === "object" ? equipment.rawData : null;
+  const raw =
+    equipment?.rawData && typeof equipment.rawData === "object" ? equipment.rawData : null;
   const nested = raw?.data && typeof raw.data === "object" ? raw.data : null;
-  const fields = equipment?.fields && typeof equipment.fields === "object" ? equipment.fields : null;
+  const fields =
+    equipment?.fields && typeof equipment.fields === "object" ? equipment.fields : null;
   // Top-level / DB column is_active is the source of truth (form modal writes it).
   const parsed = parseEquipmentActiveFlag(
     equipment?.is_active,
@@ -1733,12 +2087,14 @@ export function readEquipmentIsActive(equipment) {
     raw?.active,
     data?.active,
     nested?.active,
-    fields?.active
+    fields?.active,
   );
   return parsed !== undefined ? parsed : true;
 }
 function readEquipmentText(equipment, key, fallback = "") {
-  const layers = [equipment, equipment?.data, equipment?.rawData, equipment?.rawData?.data].filter(layer => layer && typeof layer === "object");
+  const layers = [equipment, equipment?.data, equipment?.rawData, equipment?.rawData?.data].filter(
+    (layer) => layer && typeof layer === "object",
+  );
   for (const layer of layers) {
     const value = layer[key];
     if (value != null && String(value).trim()) return String(value).trim();
@@ -1749,7 +2105,13 @@ export function getFirewallDisplayName(fw) {
   return (fw?.nom || fw?.name || fw?.data?.nom || fw?.data?.name || "").trim();
 }
 function readFirewallHaPartnerName(fw) {
-  return String(fw?.firewallHAName || fw?.data?.firewallHAName || fw?.rawData?.firewallHAName || fw?.rawData?.data?.firewallHAName || "").trim();
+  return String(
+    fw?.firewallHAName ||
+      fw?.data?.firewallHAName ||
+      fw?.rawData?.firewallHAName ||
+      fw?.rawData?.data?.firewallHAName ||
+      "",
+  ).trim();
 }
 function isSameFirewallEquipment(a, b) {
   if (!a || !b) return false;
@@ -1760,58 +2122,66 @@ function isSameFirewallEquipment(a, b) {
   const nameB = getFirewallDisplayName(b);
   return Boolean(nameA && nameB && nameA.toLowerCase() === nameB.toLowerCase());
 }
-function findFirewallByName(catalog, partnerName, {
-  exclude
-} = {}) {
+function findFirewallByName(catalog, partnerName, { exclude } = {}) {
   const trimmed = String(partnerName || "").trim();
   if (!trimmed) return null;
   const lower = trimmed.toLowerCase();
-  return catalog.find(fw => {
-    if (exclude && isSameFirewallEquipment(fw, exclude)) return false;
-    const name = getFirewallDisplayName(fw);
-    return name === trimmed || name.toLowerCase() === lower;
-  }) || null;
+  return (
+    catalog.find((fw) => {
+      if (exclude && isSameFirewallEquipment(fw, exclude)) return false;
+      const name = getFirewallDisplayName(fw);
+      return name === trimmed || name.toLowerCase() === lower;
+    }) || null
+  );
 }
 export function resolveFirewallHaPeer(equipment, peers = []) {
   const catalog = mergeFirewallPeerSources(peers);
   const partnerName = readFirewallHaPartnerName(equipment);
   if (partnerName) {
     const forward = findFirewallByName(catalog, partnerName, {
-      exclude: equipment
+      exclude: equipment,
     });
     if (forward) return forward;
   }
   const selfName = getFirewallDisplayName(equipment);
   if (!selfName) return null;
-  return catalog.find(fw => {
-    if (isSameFirewallEquipment(fw, equipment)) return false;
-    const peerPartner = readFirewallHaPartnerName(fw);
-    return peerPartner && peerPartner.toLowerCase() === selfName.toLowerCase();
-  }) || null;
+  return (
+    catalog.find((fw) => {
+      if (isSameFirewallEquipment(fw, equipment)) return false;
+      const peerPartner = readFirewallHaPartnerName(fw);
+      return peerPartner && peerPartner.toLowerCase() === selfName.toLowerCase();
+    }) || null
+  );
 }
 function mergeFirewallPeerSources(...sources) {
   const merged = new Map();
-  sources.flat().forEach(fw => {
+  sources.flat().forEach((fw) => {
     if (!fw || typeof fw !== "object") return;
     const name = getFirewallDisplayName(fw);
-    const id = fw.id != null ? String(fw.id) : fw.rawData?.id != null ? String(fw.rawData.id) : name || null;
+    const id =
+      fw.id != null ? String(fw.id) : fw.rawData?.id != null ? String(fw.rawData.id) : name || null;
     const key = id || name;
     if (!key) return;
     merged.set(key, fw);
   });
   return Array.from(merged.values());
 }
-export function getFirewallPartnerOptions(client, currentEquipment, {
-  currentPartnerName = "",
-  peerFirewalls = []
-} = {}) {
+export function getFirewallPartnerOptions(
+  client,
+  currentEquipment,
+  { currentPartnerName = "", peerFirewalls = [] } = {},
+) {
   const currentId = currentEquipment?.id != null ? String(currentEquipment.id) : null;
-  const currentRawId = currentEquipment?.rawData?.id != null ? String(currentEquipment.rawData.id) : null;
+  const currentRawId =
+    currentEquipment?.rawData?.id != null ? String(currentEquipment.rawData.id) : null;
   const currentName = getFirewallDisplayName(currentEquipment);
   const keepPartnerName = String(currentPartnerName || "").trim();
-  const firewalls = mergeFirewallPeerSources(Array.isArray(client?.equipements?.Firewalls) ? client.equipements.Firewalls : [], peerFirewalls);
+  const firewalls = mergeFirewallPeerSources(
+    Array.isArray(client?.equipements?.Firewalls) ? client.equipements.Firewalls : [],
+    peerFirewalls,
+  );
   const options = new Map();
-  firewalls.forEach(fw => {
+  firewalls.forEach((fw) => {
     const id = fw?.id != null ? String(fw.id) : null;
     const rawId = fw?.rawData?.id != null ? String(fw.rawData.id) : null;
     if (id && currentId && id === currentId) return;
@@ -1819,7 +2189,7 @@ export function getFirewallPartnerOptions(client, currentEquipment, {
     if (rawId && currentRawId && rawId === currentRawId) return;
     if (id && currentRawId && id === currentRawId) return;
     const name = getFirewallDisplayName(fw);
-    if (!name || currentName && name.toLowerCase() === currentName.toLowerCase()) return;
+    if (!name || (currentName && name.toLowerCase() === currentName.toLowerCase())) return;
     // Exclude only peers already linked to someone else (not the current firewall).
     const peerPartner = readFirewallHaPartnerName(fw);
     if (peerPartner) {
@@ -1841,11 +2211,13 @@ export async function syncFirewallHaPeerLink({
   currentEquipment,
   submitData,
   peerFirewalls = [],
-  updateEquipmentFn
+  updateEquipmentFn,
 } = {}) {
   if (!clientId || typeof updateEquipmentFn !== "function") return;
   const catalog = mergeFirewallPeerSources(peerFirewalls);
-  const selfName = String(submitData?.name || getFirewallDisplayName(currentEquipment) || "").trim();
+  const selfName = String(
+    submitData?.name || getFirewallDisplayName(currentEquipment) || "",
+  ).trim();
   const previousPartnerName = readFirewallHaPartnerName(currentEquipment);
   const haEnabled = Boolean(submitData?.modeHA);
   const nextPartnerName = haEnabled ? String(submitData?.firewallHAName || "").trim() : "";
@@ -1861,29 +2233,37 @@ export async function syncFirewallHaPeerLink({
       id: peerDbId,
       dbId: peerDbId,
       name: getFirewallDisplayName(peer),
-      rawData: peer.rawData?.data != null && peer.rawData?.id != null ? peer.rawData : peer.rawData || peer
+      rawData:
+        peer.rawData?.data != null && peer.rawData?.id != null
+          ? peer.rawData
+          : peer.rawData || peer,
     };
     const equipmentId = peerForUpdate.dbId || peerForUpdate.id;
     if (!equipmentId) return;
-    await updateEquipmentFn(String(equipmentId), {
-      name: getFirewallDisplayName(peer),
-      modeHA: haPatch.modeHA,
-      roleHA: haPatch.roleHA,
-      firewallHAName: haPatch.firewallHAName,
-      firewallHA: null
-    }, peerForUpdate);
+    await updateEquipmentFn(
+      String(equipmentId),
+      {
+        name: getFirewallDisplayName(peer),
+        modeHA: haPatch.modeHA,
+        roleHA: haPatch.roleHA,
+        firewallHAName: haPatch.firewallHAName,
+        firewallHA: null,
+      },
+      peerForUpdate,
+    );
   };
 
   if (previousPartnerName && previousPartnerName.toLowerCase() !== nextPartnerName.toLowerCase()) {
     const oldPeer = findFirewallByName(catalog, previousPartnerName, {
-      exclude: currentEquipment
+      exclude: currentEquipment,
     });
-    const oldPeerPointsHere = oldPeer && readFirewallHaPartnerName(oldPeer).toLowerCase() === selfName.toLowerCase();
+    const oldPeerPointsHere =
+      oldPeer && readFirewallHaPartnerName(oldPeer).toLowerCase() === selfName.toLowerCase();
     if (oldPeer && (oldPeerPointsHere || !nextPartnerName)) {
       await patchPeerHa(oldPeer, {
         modeHA: false,
         roleHA: "",
-        firewallHAName: ""
+        firewallHAName: "",
       });
     }
   }
@@ -1891,19 +2271,16 @@ export async function syncFirewallHaPeerLink({
   if (!haEnabled || !nextPartnerName || !selfName) return;
 
   const peer = findFirewallByName(catalog, nextPartnerName, {
-    exclude: currentEquipment
+    exclude: currentEquipment,
   });
   if (!peer) return;
   await patchPeerHa(peer, {
     modeHA: true,
     roleHA: peerRole,
-    firewallHAName: selfName
+    firewallHAName: selfName,
   });
 }
-export function buildInitialFormData(equipment, moduleKey, {
-  client,
-  peerBorneWifi = []
-} = {}) {
+export function buildInitialFormData(equipment, moduleKey, { client, peerBorneWifi = [] } = {}) {
   const raw = equipment?.data || equipment?.rawData || equipment;
   if (!raw && !equipment) return {};
   const pickValue = (...values) => {
@@ -1922,20 +2299,20 @@ export function buildInitialFormData(equipment, moduleKey, {
     location: extractEquipmentSite(equipment),
     ip: d("ip", ""),
     is_active: readEquipmentIsActive(equipment),
-    ...buildSharedEquipmentFormData(raw)
+    ...buildSharedEquipmentFormData(raw),
   };
   if (moduleKey === "Internet") {
     const ipFromData = d("ip", "");
     const ipNonFixe = isInternetIpNonFixe({
       ip: ipFromData,
-      ipNonFixe: d("ipNonFixe", false)
+      ipNonFixe: d("ipNonFixe", false),
     });
     const connection = readInternetConnectionFields({
       ...raw,
       type: d("type", d("internetType", "")),
       internetType: d("internetType", d("type", "")),
       ip: ipFromData,
-      ipNonFixe
+      ipNonFixe,
     });
     return {
       ...base,
@@ -1950,17 +2327,24 @@ export function buildInitialFormData(equipment, moduleKey, {
       numeroLigne: connection.numeroLigne,
       referenceContrat: connection.referenceContrat,
       supportTelephone: connection.supportTelephone,
-      dateMiseEnService: connection.dateMiseEnService?.slice?.(0, 10) || connection.dateMiseEnService || "",
+      dateMiseEnService:
+        connection.dateMiseEnService?.slice?.(0, 10) || connection.dateMiseEnService || "",
       boxModele: connection.boxModele,
       gateway: connection.gateway,
-      commentaire: connection.commentaire
+      commentaire: connection.commentaire,
     };
   }
   if (moduleKey === "Firewalls" || moduleKey === "Firewall") {
-    const licences = Array.isArray(raw.licences) ? raw.licences : Array.isArray(equipment?.licences) ? equipment.licences : [];
+    const licences = Array.isArray(raw.licences)
+      ? raw.licences
+      : Array.isArray(equipment?.licences)
+        ? equipment.licences
+        : [];
     return {
       ...base,
-      firewallType: normalizeFirewallType(d("firewallType", d("type", equipment ? "" : "materiel"))),
+      firewallType: normalizeFirewallType(
+        d("firewallType", d("type", equipment ? "" : "materiel")),
+      ),
       manufacturer: d("fabricant", d("marque", d("manufacturer", ""))),
       model: d("modele", d("model", "")),
       serial: d("numeroSerie", d("sn", d("serial", ""))),
@@ -1970,15 +2354,19 @@ export function buildInitialFormData(equipment, moduleKey, {
       modeHA: readEquipmentBool(equipment, "modeHA") || !!d("modeHA", false),
       roleHA: readEquipmentText(equipment, "roleHA", d("roleHA", "")),
       firewallHAName: readEquipmentText(equipment, "firewallHAName", d("firewallHAName", "")),
-      stormshieldWanUrl: readEquipmentText(equipment, "stormshieldWanUrl", d("stormshieldWanUrl", "")),
-      commentaire: d("commentaire", "")
+      stormshieldWanUrl: readEquipmentText(
+        equipment,
+        "stormshieldWanUrl",
+        d("stormshieldWanUrl", ""),
+      ),
+      commentaire: d("commentaire", ""),
     };
   }
   if (moduleKey === "Servers") {
     const serverType = normalizeServerType(d("type", d("typeServer", "")));
     const remoteAccess = readServerRemoteAccess({
       ...raw,
-      ...equipment
+      ...equipment,
     });
     return {
       ...base,
@@ -1999,7 +2387,7 @@ export function buildInitialFormData(equipment, moduleKey, {
       roleHA: readEquipmentText(equipment, "roleHA", d("roleHA", "")),
       serverHAName: readEquipmentText(equipment, "serverHAName", d("serverHAName", "")),
       commentaire: d("commentaire", ""),
-      role: normalizeServerRoles(raw.role ?? equipment?.role)
+      role: normalizeServerRoles(raw.role ?? equipment?.role),
     };
   }
   if (moduleKey === "Routeur") {
@@ -2020,7 +2408,7 @@ export function buildInitialFormData(equipment, moduleKey, {
       adresseMac: d("adresseMac", d("mac", "")),
       vlan: d("vlan", ""),
       adminUrl: d("adminUrl", d("urlAdministration", "")),
-      commentaire: d("commentaire", "")
+      commentaire: d("commentaire", ""),
     };
   }
   if (moduleKey === "Switch") {
@@ -2036,15 +2424,12 @@ export function buildInitialFormData(equipment, moduleKey, {
       manageable: Boolean(d("manageable", false)),
       adminUrl: d("adminUrl", d("urlAdministration", "")),
       poeSupport: Boolean(d("poeSupport", false)),
-      empilage: Boolean(d("empilage", false))
+      empilage: Boolean(d("empilage", false)),
     };
   }
   if (moduleKey === "BorneWifi") {
-    const {
-      clientSsids,
-      assignedSsidIds
-    } = buildBorneWifiSsidFormState(equipment, client, {
-      peerBorneWifi
+    const { clientSsids, assignedSsidIds } = buildBorneWifiSsidFormState(equipment, client, {
+      peerBorneWifi,
     });
     const rawSsids = collectEquipmentAssignedSsids(equipment);
     return {
@@ -2059,7 +2444,7 @@ export function buildInitialFormData(equipment, moduleKey, {
       clientSsids,
       assignedSsidIds,
       ssids: rawSsids,
-      alimentationPoE: Boolean(d("alimentationPoE", d("poe", false)))
+      alimentationPoE: Boolean(d("alimentationPoE", d("poe", false))),
     };
   }
   if (moduleKey === "TOIP") {
@@ -2074,14 +2459,16 @@ export function buildInitialFormData(equipment, moduleKey, {
       toipType: (() => {
         const resolved = resolveToipDeploymentType(d("toipType"), equipment?.toipType);
         if (resolved) return resolved;
-        const hasPersistedIdentity = Boolean(equipment?.id || d("nom", d("name", "")).trim() || d("marque", d("fabricant", "")).trim());
+        const hasPersistedIdentity = Boolean(
+          equipment?.id || d("nom", d("name", "")).trim() || d("marque", d("fabricant", "")).trim(),
+        );
         return hasPersistedIdentity ? "IP-PBX" : "";
       })(),
       nombreExtensions: d("nombreExtensions", d("nbExtensions", d("extensions", ""))),
       domaineSip: d("domaineSip", d("domaine", "")),
       manageable: Boolean(d("manageable", false)),
       adminUrl: d("adminUrl", d("urlAdministration", "")),
-      commentaire: d("commentaire", "")
+      commentaire: d("commentaire", ""),
     };
   }
   if (moduleKey === "Alimentation") {
@@ -2093,14 +2480,19 @@ export function buildInitialFormData(equipment, moduleKey, {
       serial: d("numeroSerie", d("sn", d("serial", ""))),
       firmware: d("firmware", d("version", "")),
       adresseMac: d("adresseMac", d("mac", "")),
-      alimentationType: resolveAlimentationDeploymentType(d("alimentationType"), d("type"), equipment?.alimentationType) || "UPS",
+      alimentationType:
+        resolveAlimentationDeploymentType(
+          d("alimentationType"),
+          d("type"),
+          equipment?.alimentationType,
+        ) || "UPS",
       capaciteVA: d("capaciteVA", d("capacite", "")),
       capaciteW: d("capaciteW", d("puissanceW", "")),
       nbPrises: d("nbPrises", d("nombrePrises", "")),
       dateBatterie: toDateInputValue(d("dateBatterie", "")),
       manageable: Boolean(d("manageable", false)),
       adminUrl: d("adminUrl", d("urlAdministration", "")),
-      commentaire: d("commentaire", "")
+      commentaire: d("commentaire", ""),
     };
   }
   if (moduleKey === "Storage") {
@@ -2117,7 +2509,11 @@ export function buildInitialFormData(equipment, moduleKey, {
       capacite: d("capacite", ""),
       nbDisquesActuels: d("nbDisquesActuels", ""),
       nbDisquesMax: d("nbDisquesMax", ""),
-      disques: Array.isArray(raw.disques) ? raw.disques : Array.isArray(d("disques")) ? d("disques") : [],
+      disques: Array.isArray(raw.disques)
+        ? raw.disques
+        : Array.isArray(d("disques"))
+          ? d("disques")
+          : [],
       numeroDisque: d("numeroDisque", ""),
       storageType,
       type: legacyType || storageTypeToLegacyType(storageType),
@@ -2125,13 +2521,17 @@ export function buildInitialFormData(equipment, moduleKey, {
       modeHA: readEquipmentBool(equipment, "modeHA") || !!d("modeHA", false),
       roleHA: readEquipmentText(equipment, "roleHA", d("roleHA", "")),
       storageHAName: readEquipmentText(equipment, "storageHAName", d("storageHAName", "")),
-      commentaire: d("commentaire", "")
+      commentaire: d("commentaire", ""),
     };
   }
   if (moduleKey === "Ordinateurs") {
     return {
       ...base,
-      computerType: canonicalizeComputerType(d("type", d("computerType", ""))) || inferComputerTypeFromInventory(raw) || inferComputerTypeFromInventory(equipment) || "",
+      computerType:
+        canonicalizeComputerType(d("type", d("computerType", ""))) ||
+        inferComputerTypeFromInventory(raw) ||
+        inferComputerTypeFromInventory(equipment) ||
+        "",
       netbios: d("netbios", d("hostname", "")),
       vlan: d("vlan", ""),
       manufacturer: d("fabricant", d("marque", d("manufacturer", ""))),
@@ -2142,7 +2542,7 @@ export function buildInitialFormData(equipment, moduleKey, {
       mac: d("mac", d("adresseMac", "")),
       processeur: d("processeur", ""),
       memoire: d("memoire", ""),
-      commentaire: d("commentaire", "")
+      commentaire: d("commentaire", ""),
     };
   }
   return base;
@@ -2160,8 +2560,11 @@ export function buildEquipmentId(clientId, moduleKey, equipment) {
     }
   }
   const apiType = getApiType(moduleKey, equipment);
-  const name = (equipment?.nom || equipment?.name || equipment?.type || "").replace(/\s+/g, "-").slice(0, 50);
-  const suffix = equipment?.numeroSerie || equipment?.serial || equipment?.adresseMac || equipment?.mac || "";
+  const name = (equipment?.nom || equipment?.name || equipment?.type || "")
+    .replace(/\s+/g, "-")
+    .slice(0, 50);
+  const suffix =
+    equipment?.numeroSerie || equipment?.serial || equipment?.adresseMac || equipment?.mac || "";
   if (suffix) return `${clientId}-${apiType}-${name}-${String(suffix).slice(0, 20)}`;
   return `${clientId}-${apiType}-${name}`;
 }
@@ -2175,7 +2578,7 @@ export function buildEquipmentForUpdate(clientId, moduleKey, equipment) {
     id: getEquipmentDbId(equipment) || equipment?.id,
     dbId: getEquipmentDbId(equipment) || equipment?.dbId || null,
     rawData: row || raw || equipment,
-    name: equipment?.nom || equipment?.name || ""
+    name: equipment?.nom || equipment?.name || "",
   };
 }
 export function cloneEquipmentFormSnapshot(form) {
@@ -2184,46 +2587,86 @@ export function cloneEquipmentFormSnapshot(form) {
 export function equipmentFormsEqual(a, b) {
   return JSON.stringify(a || {}) === JSON.stringify(b || {});
 }
-export function buildEquipmentSectionMeta(form, moduleKey, {
-  isPhysicalServer = false,
-  isAddMode = false
-} = {}) {
+export function buildEquipmentSectionMeta(
+  form,
+  moduleKey,
+  { isPhysicalServer = false, isAddMode = false } = {},
+) {
   if (moduleKey === "Internet") {
     return buildInternetSectionNavMeta(form, {
       isAddMode,
-      includeIdentity: true
+      includeIdentity: true,
     }).complete;
   }
   const meta = {
     identity: Boolean(form?.name?.trim()),
-    common: Boolean(form?.purchaseDate?.trim() || form?.invoiceNumber?.trim() || form?.installDate?.trim() || form?.expirationGarantie?.trim()),
+    common: Boolean(
+      form?.purchaseDate?.trim() ||
+        form?.invoiceNumber?.trim() ||
+        form?.installDate?.trim() ||
+        form?.expirationGarantie?.trim(),
+    ),
     network: Boolean(form?.ip?.trim() || form?.vlan?.trim()),
     connection: false,
     hardware: Boolean(form?.manufacturer?.trim() || form?.model?.trim() || form?.serial?.trim()),
-    system: Boolean(form?.systeme?.trim() || form?.processeur?.trim() || form?.memoire?.trim() || Array.isArray(form?.role) && form.role.length > 0),
+    system: Boolean(
+      form?.systeme?.trim() ||
+        form?.processeur?.trim() ||
+        form?.memoire?.trim() ||
+        (Array.isArray(form?.role) && form.role.length > 0),
+    ),
     storage: Boolean(form?.raid?.trim() || form?.capacite?.trim() || form?.quickConnect?.trim()),
     ha: Boolean(form?.modeHA),
-    maintenance: Boolean(form?.expirationGarantie?.trim() || form?.stormshieldWanUrl?.trim() || form?.dateBatterie?.trim() || form?.capaciteVA?.trim())
+    maintenance: Boolean(
+      form?.expirationGarantie?.trim() ||
+        form?.stormshieldWanUrl?.trim() ||
+        form?.dateBatterie?.trim() ||
+        form?.capaciteVA?.trim(),
+    ),
   };
   if (moduleKey === "Firewalls") {
     const profile = getFirewallFormProfile(form?.firewallType);
     meta.identity = Boolean(form?.name?.trim() && form?.firewallType?.trim());
-    meta.hardware = Boolean(form?.manufacturer?.trim() || profile.showModel && form?.model?.trim() || profile.showSerial && form?.serial?.trim() || profile.showFirmware && form?.firmware?.trim() || profile.showWarranty && form?.expirationGarantie?.trim());
+    meta.hardware = Boolean(
+      form?.manufacturer?.trim() ||
+        (profile.showModel && form?.model?.trim()) ||
+        (profile.showSerial && form?.serial?.trim()) ||
+        (profile.showFirmware && form?.firmware?.trim()) ||
+        (profile.showWarranty && form?.expirationGarantie?.trim()),
+    );
     if (!profile.showHa) meta.ha = false;
-    meta.licences = Boolean(Array.isArray(form?.licences) && form.licences.some(lic => String(lic?.nom || "").trim() || String(lic?.expiration || "").trim()));
-    meta.network = Boolean(form?.ip?.trim() || form?.vlan?.trim() || form?.stormshieldWanUrl?.trim());
+    meta.licences = Boolean(
+      Array.isArray(form?.licences) &&
+        form.licences.some(
+          (lic) => String(lic?.nom || "").trim() || String(lic?.expiration || "").trim(),
+        ),
+    );
+    meta.network = Boolean(
+      form?.ip?.trim() || form?.vlan?.trim() || form?.stormshieldWanUrl?.trim(),
+    );
     meta.notes = Boolean(form?.commentaire?.trim());
   }
   if (moduleKey === "Routeur") {
     const profile = getRouterFormProfile(form?.routeurType);
     meta.identity = Boolean(form?.name?.trim() && form?.routeurType?.trim());
-    meta.hardware = Boolean(form?.manufacturer?.trim() || profile.showModel && form?.model?.trim() || profile.showSerial && form?.serial?.trim() || profile.showFirmware && form?.firmware?.trim() || profile.showWarranty && form?.expirationGarantie?.trim());
+    meta.hardware = Boolean(
+      form?.manufacturer?.trim() ||
+        (profile.showModel && form?.model?.trim()) ||
+        (profile.showSerial && form?.serial?.trim()) ||
+        (profile.showFirmware && form?.firmware?.trim()) ||
+        (profile.showWarranty && form?.expirationGarantie?.trim()),
+    );
     meta.network = Boolean(form?.ip?.trim() || form?.vlan?.trim() || form?.adminUrl?.trim());
     meta.notes = Boolean(form?.commentaire?.trim());
   }
   if (moduleKey === "Ordinateurs") {
     meta.identity = Boolean(form?.name?.trim());
-    meta.system = Boolean(form?.systeme?.trim() || form?.domaine?.trim() || form?.processeur?.trim() || form?.memoire?.trim());
+    meta.system = Boolean(
+      form?.systeme?.trim() ||
+        form?.domaine?.trim() ||
+        form?.processeur?.trim() ||
+        form?.memoire?.trim(),
+    );
     meta.network = Boolean(form?.ip?.trim() || form?.vlan?.trim() || form?.mac?.trim());
     meta.notes = Boolean(form?.commentaire?.trim());
   }
@@ -2231,12 +2674,23 @@ export function buildEquipmentSectionMeta(form, moduleKey, {
     const profile = getServerFormProfile(form?.typeServer);
     meta.identity = Boolean(form?.name?.trim() && form?.typeServer?.trim());
     if (profile.showHardware) {
-      meta.hardware = Boolean(form?.manufacturer?.trim() || form?.model?.trim() || form?.serial?.trim() || form?.expirationGarantie?.trim());
+      meta.hardware = Boolean(
+        form?.manufacturer?.trim() ||
+          form?.model?.trim() ||
+          form?.serial?.trim() ||
+          form?.expirationGarantie?.trim(),
+      );
     } else {
       meta.hardware = false;
     }
     if (!profile.showHa) meta.ha = false;
-    meta.system = Boolean(form?.systeme?.trim() || form?.processeur?.trim() || form?.memoire?.trim() || form?.stockage?.trim() || profile.showHypervisor && (form?.hypervisor?.trim() || form?.hostServerName?.trim()));
+    meta.system = Boolean(
+      form?.systeme?.trim() ||
+        form?.processeur?.trim() ||
+        form?.memoire?.trim() ||
+        form?.stockage?.trim() ||
+        (profile.showHypervisor && (form?.hypervisor?.trim() || form?.hostServerName?.trim())),
+    );
     meta.roles = Boolean(Array.isArray(form?.role) && form.role.length > 0);
     meta.remote = Boolean(form?.remoteAccessSolution?.trim() && form?.remoteAccessId?.trim());
     meta.network = Boolean(form?.ip?.trim() || form?.vlan?.trim());
@@ -2245,8 +2699,19 @@ export function buildEquipmentSectionMeta(form, moduleKey, {
   if (moduleKey === "Alimentation") {
     const profile = getAlimentationFormProfile(form?.alimentationType);
     meta.identity = Boolean(form?.name?.trim() && form?.alimentationType?.trim());
-    meta.hardware = Boolean(form?.manufacturer?.trim() || form?.model?.trim() || form?.serial?.trim() || form?.firmware?.trim() || profile.showWarranty && form?.expirationGarantie?.trim());
-    meta.power = Boolean(profile.showCapaciteVA && form?.capaciteVA?.trim() || profile.showCapaciteW && form?.capaciteW?.trim() || profile.showNbPrises && form?.nbPrises?.trim() || profile.showBatteryDate && form?.dateBatterie?.trim());
+    meta.hardware = Boolean(
+      form?.manufacturer?.trim() ||
+        form?.model?.trim() ||
+        form?.serial?.trim() ||
+        form?.firmware?.trim() ||
+        (profile.showWarranty && form?.expirationGarantie?.trim()),
+    );
+    meta.power = Boolean(
+      (profile.showCapaciteVA && form?.capaciteVA?.trim()) ||
+        (profile.showCapaciteW && form?.capaciteW?.trim()) ||
+        (profile.showNbPrises && form?.nbPrises?.trim()) ||
+        (profile.showBatteryDate && form?.dateBatterie?.trim()),
+    );
     meta.network = Boolean(form?.ip?.trim() || form?.vlan?.trim() || form?.adresseMac?.trim());
     meta.management = Boolean(form?.manageable || form?.adminUrl?.trim());
     meta.maintenance = false;
@@ -2255,29 +2720,61 @@ export function buildEquipmentSectionMeta(form, moduleKey, {
   if (moduleKey === "TOIP") {
     const profile = getToipFormProfile(form?.toipType);
     meta.identity = Boolean(form?.name?.trim() && form?.toipType?.trim());
-    meta.hardware = Boolean(form?.manufacturer?.trim() || form?.model?.trim() || form?.serial?.trim() || form?.firmware?.trim());
-    meta.voip = isToipVoipSectionVisible(form?.toipType) && Boolean(profile.showExtensions && form?.nombreExtensions?.trim() || profile.showDomainSip && form?.domaineSip?.trim());
+    meta.hardware = Boolean(
+      form?.manufacturer?.trim() ||
+        form?.model?.trim() ||
+        form?.serial?.trim() ||
+        form?.firmware?.trim(),
+    );
+    meta.voip =
+      isToipVoipSectionVisible(form?.toipType) &&
+      Boolean(
+        (profile.showExtensions && form?.nombreExtensions?.trim()) ||
+          (profile.showDomainSip && form?.domaineSip?.trim()),
+      );
     meta.network = Boolean(form?.ip?.trim() || form?.vlan?.trim() || form?.adresseMac?.trim());
     meta.management = Boolean(form?.manageable || form?.adminUrl?.trim());
     meta.notes = Boolean(form?.commentaire?.trim());
   }
   if (moduleKey === "Switch") {
-    meta.hardware = Boolean(form?.manufacturer?.trim() || form?.model?.trim() || form?.serial?.trim() || form?.firmware?.trim() || form?.poeSupport || form?.empilage);
+    meta.hardware = Boolean(
+      form?.manufacturer?.trim() ||
+        form?.model?.trim() ||
+        form?.serial?.trim() ||
+        form?.firmware?.trim() ||
+        form?.poeSupport ||
+        form?.empilage,
+    );
     meta.network = Boolean(form?.ip?.trim() || form?.vlan?.trim() || form?.adresseMac?.trim());
     meta.management = Boolean(form?.manageable || form?.adminUrl?.trim());
     meta.notes = Boolean(form?.commentaire?.trim());
   }
   if (moduleKey === "BorneWifi") {
-    meta.hardware = Boolean(form?.manufacturer?.trim() || form?.model?.trim() || form?.serial?.trim() || form?.firmware?.trim() || form?.alimentationPoE);
+    meta.hardware = Boolean(
+      form?.manufacturer?.trim() ||
+        form?.model?.trim() ||
+        form?.serial?.trim() ||
+        form?.firmware?.trim() ||
+        form?.alimentationPoE,
+    );
     meta.network = Boolean(form?.ip?.trim() || form?.vlan?.trim() || form?.adresseMac?.trim());
-    meta.wifi = Boolean(Array.isArray(form?.assignedSsidIds) && form.assignedSsidIds.length > 0 || Array.isArray(form?.clientSsids) && form.clientSsids.some(entry => String(entry?.nom || "").trim()));
+    meta.wifi = Boolean(
+      (Array.isArray(form?.assignedSsidIds) && form.assignedSsidIds.length > 0) ||
+        (Array.isArray(form?.clientSsids) &&
+          form.clientSsids.some((entry) => String(entry?.nom || "").trim())),
+    );
     meta.notes = Boolean(form?.commentaire?.trim());
   }
   if (moduleKey === "Storage") {
     const profile = getStorageFormProfile(form?.storageType);
     meta.identity = Boolean(form?.name?.trim() && form?.storageType?.trim());
     if (profile.showHardware) {
-      meta.hardware = Boolean(form?.manufacturer?.trim() || form?.model?.trim() || profile.showSerial && form?.serial?.trim() || profile.showWarranty && form?.expirationGarantie?.trim());
+      meta.hardware = Boolean(
+        form?.manufacturer?.trim() ||
+          form?.model?.trim() ||
+          (profile.showSerial && form?.serial?.trim()) ||
+          (profile.showWarranty && form?.expirationGarantie?.trim()),
+      );
     } else {
       meta.hardware = false;
     }
@@ -2287,21 +2784,30 @@ export function buildEquipmentSectionMeta(form, moduleKey, {
       meta.network = false;
     }
     if (!profile.showHa) meta.ha = false;
-    meta.storage = Boolean(profile.showRole && (Array.isArray(form?.role) ? form.role.length > 0 : String(form?.role || "").trim()) || profile.showRaid && form?.raid?.trim() || profile.showCapacite && form?.capacite?.trim() || profile.showDisques && (form?.nbDisquesActuels?.trim() || form?.nbDisquesMax?.trim()) || profile.showQuickConnect && form?.quickConnect?.trim() || profile.showNumeroDisque && form?.numeroDisque?.trim());
+    meta.storage = Boolean(
+      (profile.showRole &&
+        (Array.isArray(form?.role) ? form.role.length > 0 : String(form?.role || "").trim())) ||
+        (profile.showRaid && form?.raid?.trim()) ||
+        (profile.showCapacite && form?.capacite?.trim()) ||
+        (profile.showDisques && (form?.nbDisquesActuels?.trim() || form?.nbDisquesMax?.trim())) ||
+        (profile.showQuickConnect && form?.quickConnect?.trim()) ||
+        (profile.showNumeroDisque && form?.numeroDisque?.trim()),
+    );
     meta.maintenance = false;
     meta.notes = Boolean(form?.commentaire?.trim());
   }
   return meta;
 }
-export function isEquipmentRequiredSectionIncomplete(form, moduleKey, sectionId, {
-  isAddMode = false
-} = {}) {
+export function isEquipmentRequiredSectionIncomplete(
+  form,
+  moduleKey,
+  sectionId,
+  { isAddMode = false } = {},
+) {
   if (moduleKey === "Internet") {
-    const {
-      requiredIncomplete
-    } = buildInternetSectionNavMeta(form, {
+    const { requiredIncomplete } = buildInternetSectionNavMeta(form, {
       isAddMode,
-      includeIdentity: true
+      includeIdentity: true,
     });
     return Boolean(requiredIncomplete[sectionId]);
   }
@@ -2353,8 +2859,10 @@ export function isEquipmentRequiredSectionIncomplete(form, moduleKey, sectionId,
     return !form?.manufacturer?.trim();
   }
   if (sectionId === "extra") {
-    const extraFields = Array.isArray(form?.__systemExtensionFields) ? form.__systemExtensionFields : [];
-    return extraFields.some(field => {
+    const extraFields = Array.isArray(form?.__systemExtensionFields)
+      ? form.__systemExtensionFields
+      : [];
+    return extraFields.some((field) => {
       if (!field?.required || !field.fieldKey || field.fieldType === "boolean") return false;
       const value = form[field.fieldKey];
       return value == null || String(value).trim() === "";
@@ -2362,10 +2870,7 @@ export function isEquipmentRequiredSectionIncomplete(form, moduleKey, sectionId,
   }
   return false;
 }
-export function validateEquipmentForm(form, moduleKey, {
-  setActiveSection,
-  isAddMode
-}) {
+export function validateEquipmentForm(form, moduleKey, { setActiveSection, isAddMode }) {
   if (isAddMode && !form?.name?.trim()) {
     setActiveSection("identity");
     return "Name is required";
@@ -2382,7 +2887,12 @@ export function validateEquipmentForm(form, moduleKey, {
     setActiveSection("identity");
     return "Server type is required";
   }
-  if (moduleKey === "Servers" && isAddMode && getServerFormProfile(form?.typeServer).showHardware && !form?.manufacturer?.trim()) {
+  if (
+    moduleKey === "Servers" &&
+    isAddMode &&
+    getServerFormProfile(form?.typeServer).showHardware &&
+    !form?.manufacturer?.trim()
+  ) {
     setActiveSection("hardware");
     return "Brand is required";
   }
@@ -2390,7 +2900,12 @@ export function validateEquipmentForm(form, moduleKey, {
     setActiveSection("identity");
     return "Storage type is required";
   }
-  if (moduleKey === "Storage" && isAddMode && getStorageFormProfile(form?.storageType).showHardware && !form?.manufacturer?.trim()) {
+  if (
+    moduleKey === "Storage" &&
+    isAddMode &&
+    getStorageFormProfile(form?.storageType).showHardware &&
+    !form?.manufacturer?.trim()
+  ) {
     setActiveSection("hardware");
     return "Brand is required";
   }

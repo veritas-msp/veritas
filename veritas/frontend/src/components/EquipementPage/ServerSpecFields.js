@@ -1,7 +1,22 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { Icon } from "@iconify/react";
 import { interpolate } from "../../i18n/translate";
-import { CPU_MODEL_PRESETS, MEMORY_PRESETS, MEMORY_UNITS, STORAGE_CAPACITY_PRESETS, STORAGE_MEDIA_TYPES, VCPU_PRESETS, formatCpu, formatMemory, formatStorageHint, formatStorageVolumes, parseCpu, parseMemory, parseStorageVolumes, sanitizeDecimalInput } from "./serverSpecUtils";
+import {
+  CPU_MODEL_PRESETS,
+  MEMORY_PRESETS,
+  MEMORY_UNITS,
+  STORAGE_CAPACITY_PRESETS,
+  STORAGE_MEDIA_TYPES,
+  VCPU_PRESETS,
+  formatCpu,
+  formatMemory,
+  formatStorageHint,
+  formatStorageVolumes,
+  parseCpu,
+  parseMemory,
+  parseStorageVolumes,
+  sanitizeDecimalInput,
+} from "./serverSpecUtils";
 import styles from "./ServerSpecFields.module.css";
 function useSyncedState(value, parser) {
   const [state, setState] = useState(() => parser(value));
@@ -10,22 +25,22 @@ function useSyncedState(value, parser) {
   }, [value, parser]);
   return [state, setState];
 }
-function CpuField({
-  label,
-  value,
-  isVirtual,
-  onChange,
-  widgetsCopy = {}
-}) {
-  const parser = useMemo(() => raw => parseCpu(raw, {
-    isVirtual
-  }), [isVirtual]);
+function CpuField({ label, value, isVirtual, onChange, widgetsCopy = {} }) {
+  const parser = useMemo(
+    () => (raw) =>
+      parseCpu(raw, {
+        isVirtual,
+      }),
+    [isVirtual],
+  );
   const [cpu, setCpu] = useSyncedState(value, parser);
-  const emit = next => {
+  const emit = (next) => {
     setCpu(next);
-    onChange(formatCpu(next, {
-      isVirtual
-    }));
+    onChange(
+      formatCpu(next, {
+        isVirtual,
+      }),
+    );
   };
   if (isVirtual) {
     return (
@@ -43,23 +58,27 @@ function CpuField({
             className={`${styles.numberInput} ${styles.numberInputWide}`}
             value={cpu.count}
             placeholder="4"
-            onChange={e => emit({
-              ...cpu,
-              count: e.target.value.replace(/[^0-9]/g, "")
-            })}
+            onChange={(e) =>
+              emit({
+                ...cpu,
+                count: e.target.value.replace(/[^0-9]/g, ""),
+              })
+            }
           />
           <span className={styles.unitSuffix}>{widgetsCopy.vcpuSuffix || "vCPU"}</span>
         </div>
         <div className={styles.presets}>
-          {VCPU_PRESETS.map(preset => (
+          {VCPU_PRESETS.map((preset) => (
             <button
               key={preset}
               type="button"
               className={styles.presetBtn}
-              onClick={() => emit({
-                count: preset,
-                model: ""
-              })}
+              onClick={() =>
+                emit({
+                  count: preset,
+                  model: "",
+                })
+              }
             >
               {preset} {widgetsCopy.vcpuSuffix || "vCPU"}
             </button>
@@ -84,37 +103,47 @@ function CpuField({
           value={cpu.count}
           min="1"
           aria-label={widgetsCopy.processorCountAria || "Number of processors"}
-          onChange={e => emit({
-            ...cpu,
-            count: e.target.value.replace(/[^0-9]/g, "") || "1"
-          })}
+          onChange={(e) =>
+            emit({
+              ...cpu,
+              count: e.target.value.replace(/[^0-9]/g, "") || "1",
+            })
+          }
         />
-        <span className={styles.timesLabel} aria-hidden>×</span>
+        <span className={styles.timesLabel} aria-hidden>
+          ×
+        </span>
         <input
           type="text"
           className={styles.textInput}
           list="server-cpu-model-presets"
           value={cpu.model}
           placeholder="Xeon Silver 4314"
-          onChange={e => emit({
-            ...cpu,
-            model: e.target.value
-          })}
+          onChange={(e) =>
+            emit({
+              ...cpu,
+              model: e.target.value,
+            })
+          }
         />
       </div>
       <datalist id="server-cpu-model-presets">
-        {CPU_MODEL_PRESETS.map(preset => <option key={preset} value={preset} />)}
+        {CPU_MODEL_PRESETS.map((preset) => (
+          <option key={preset} value={preset} />
+        ))}
       </datalist>
       <div className={styles.presets}>
-        {CPU_MODEL_PRESETS.slice(0, 4).map(preset => (
+        {CPU_MODEL_PRESETS.slice(0, 4).map((preset) => (
           <button
             key={preset}
             type="button"
             className={styles.presetBtn}
-            onClick={() => emit({
-              ...cpu,
-              model: preset
-            })}
+            onClick={() =>
+              emit({
+                ...cpu,
+                model: preset,
+              })
+            }
           >
             {preset.replace("Intel ", "").replace("AMD ", "")}
           </button>
@@ -123,14 +152,10 @@ function CpuField({
     </div>
   );
 }
-function MemoryField({
-  value,
-  onChange,
-  widgetsCopy = {}
-}) {
-  const parser = useMemo(() => raw => parseMemory(raw), []);
+function MemoryField({ value, onChange, widgetsCopy = {} }) {
+  const parser = useMemo(() => (raw) => parseMemory(raw), []);
   const [memory, setMemory] = useSyncedState(value, parser);
-  const emit = next => {
+  const emit = (next) => {
     setMemory(next);
     onChange(formatMemory(next));
   };
@@ -149,21 +174,25 @@ function MemoryField({
           className={`${styles.numberInput} ${styles.numberInputWide}`}
           value={memory.amount}
           placeholder="64"
-          onChange={e => emit({
-            ...memory,
-            amount: sanitizeDecimalInput(e.target.value)
-          })}
+          onChange={(e) =>
+            emit({
+              ...memory,
+              amount: sanitizeDecimalInput(e.target.value),
+            })
+          }
         />
         <select
           className={`${styles.selectInput} ${styles.selectInputFixed}`}
           value={memory.unit}
-          onChange={e => emit({
-            ...memory,
-            unit: e.target.value
-          })}
+          onChange={(e) =>
+            emit({
+              ...memory,
+              unit: e.target.value,
+            })
+          }
           aria-label={widgetsCopy.ramUnitAria || "RAM unit"}
         >
-          {MEMORY_UNITS.map(unit => (
+          {MEMORY_UNITS.map((unit) => (
             <option key={unit.value} value={unit.value}>
               {unit.label}
             </option>
@@ -171,7 +200,7 @@ function MemoryField({
         </select>
       </div>
       <div className={styles.presets}>
-        {MEMORY_PRESETS.map(preset => (
+        {MEMORY_PRESETS.map((preset) => (
           <button
             key={`${preset.amount}-${preset.unit}`}
             type="button"
@@ -185,41 +214,49 @@ function MemoryField({
     </div>
   );
 }
-function StorageField({
-  value,
-  isVirtual,
-  onChange,
-  widgetsCopy = {}
-}) {
-  const parser = useMemo(() => raw => parseStorageVolumes(raw), []);
+function StorageField({ value, isVirtual, onChange, widgetsCopy = {} }) {
+  const parser = useMemo(() => (raw) => parseStorageVolumes(raw), []);
   const [volumes, setVolumes] = useSyncedState(value, parser);
-  const emit = nextVolumes => {
+  const emit = (nextVolumes) => {
     setVolumes(nextVolumes);
     onChange(formatStorageVolumes(nextVolumes));
   };
   const updateVolume = (index, patch) => {
-    const nextVolumes = volumes.map((volume, volumeIndex) => volumeIndex === index ? {
-      ...volume,
-      ...patch
-    } : volume);
+    const nextVolumes = volumes.map((volume, volumeIndex) =>
+      volumeIndex === index
+        ? {
+            ...volume,
+            ...patch,
+          }
+        : volume,
+    );
     emit(nextVolumes);
   };
   const addVolume = () => {
-    emit([...volumes, {
-      count: "1",
-      capacity: "",
-      unit: "Go",
-      media: "SSD"
-    }]);
+    emit([
+      ...volumes,
+      {
+        count: "1",
+        capacity: "",
+        unit: "Go",
+        media: "SSD",
+      },
+    ]);
   };
-  const removeVolume = index => {
+  const removeVolume = (index) => {
     const nextVolumes = volumes.filter((_, volumeIndex) => volumeIndex !== index);
-    emit(nextVolumes.length > 0 ? nextVolumes : [{
-      count: "1",
-      capacity: "",
-      unit: "Go",
-      media: "SSD"
-    }]);
+    emit(
+      nextVolumes.length > 0
+        ? nextVolumes
+        : [
+            {
+              count: "1",
+              capacity: "",
+              unit: "Go",
+              media: "SSD",
+            },
+          ],
+    );
   };
   const preview = formatStorageVolumes(volumes);
   const hint = formatStorageHint(volumes);
@@ -242,13 +279,17 @@ function StorageField({
                   className={styles.countInput}
                   value={volume.count}
                   aria-label={interpolate(widgetsCopy.diskCountAria || "Number of disks {index}", {
-                    index: index + 1
+                    index: index + 1,
                   })}
-                  onChange={e => updateVolume(index, {
-                    count: e.target.value.replace(/[^0-9]/g, "") || "1"
-                  })}
+                  onChange={(e) =>
+                    updateVolume(index, {
+                      count: e.target.value.replace(/[^0-9]/g, "") || "1",
+                    })
+                  }
                 />
-                <span className={styles.timesLabel} aria-hidden>×</span>
+                <span className={styles.timesLabel} aria-hidden>
+                  ×
+                </span>
               </>
             ) : null}
             <input
@@ -258,23 +299,27 @@ function StorageField({
               value={volume.capacity}
               placeholder="480"
               aria-label={interpolate(widgetsCopy.diskCapacityAria || "Disk capacity {index}", {
-                index: index + 1
+                index: index + 1,
               })}
-              onChange={e => updateVolume(index, {
-                capacity: sanitizeDecimalInput(e.target.value)
-              })}
+              onChange={(e) =>
+                updateVolume(index, {
+                  capacity: sanitizeDecimalInput(e.target.value),
+                })
+              }
             />
             <select
               className={styles.selectInput}
               value={volume.unit}
-              onChange={e => updateVolume(index, {
-                unit: e.target.value
-              })}
+              onChange={(e) =>
+                updateVolume(index, {
+                  unit: e.target.value,
+                })
+              }
               aria-label={interpolate(widgetsCopy.diskUnitAria || "Disk unit {index}", {
-                index: index + 1
+                index: index + 1,
               })}
             >
-              {MEMORY_UNITS.map(unit => (
+              {MEMORY_UNITS.map((unit) => (
                 <option key={unit.value} value={unit.value}>
                   {unit.label}
                 </option>
@@ -283,14 +328,16 @@ function StorageField({
             <select
               className={styles.selectInput}
               value={volume.media}
-              onChange={e => updateVolume(index, {
-                media: e.target.value
-              })}
+              onChange={(e) =>
+                updateVolume(index, {
+                  media: e.target.value,
+                })
+              }
               aria-label={interpolate(widgetsCopy.diskTypeAria || "Disk type {index}", {
-                index: index + 1
+                index: index + 1,
               })}
             >
-              {STORAGE_MEDIA_TYPES.map(media => (
+              {STORAGE_MEDIA_TYPES.map((media) => (
                 <option key={media.value} value={media.value}>
                   {media.label}
                 </option>
@@ -302,7 +349,7 @@ function StorageField({
                 className={styles.removeBtn}
                 onClick={() => removeVolume(index)}
                 aria-label={interpolate(widgetsCopy.removeVolumeAria || "Remove volume {index}", {
-                  index: index + 1
+                  index: index + 1,
                 })}
               >
                 <Icon icon="mdi:close" />
@@ -320,17 +367,21 @@ function StorageField({
         ) : null}
       </div>
       <div className={styles.presets}>
-        {STORAGE_CAPACITY_PRESETS.map(preset => (
+        {STORAGE_CAPACITY_PRESETS.map((preset) => (
           <button
             key={`${preset.capacity}-${preset.unit}`}
             type="button"
             className={styles.presetBtn}
-            onClick={() => emit([{
-              count: "1",
-              capacity: preset.capacity,
-              unit: preset.unit,
-              media: "SSD"
-            }])}
+            onClick={() =>
+              emit([
+                {
+                  count: "1",
+                  capacity: preset.capacity,
+                  unit: preset.unit,
+                  media: "SSD",
+                },
+              ])
+            }
           >
             {preset.capacity} {preset.unit}
           </button>
@@ -340,7 +391,7 @@ function StorageField({
       {hint ? (
         <p className={styles.hint}>
           {interpolate(widgetsCopy.totalCapacityApprox || "Total capacity ≈ {hint}", {
-            hint
+            hint,
           })}
         </p>
       ) : null}
@@ -356,11 +407,24 @@ export default function ServerSpecFields({
   onProcesseurChange,
   onMemoireChange,
   onStorageChange,
-  widgetsCopy = {}
+  widgetsCopy = {},
 }) {
-  return <div className={styles.wrap}>
-      <CpuField label={cpuLabel} value={processeur} isVirtual={isVirtual} onChange={onProcesseurChange} widgetsCopy={widgetsCopy} />
+  return (
+    <div className={styles.wrap}>
+      <CpuField
+        label={cpuLabel}
+        value={processeur}
+        isVirtual={isVirtual}
+        onChange={onProcesseurChange}
+        widgetsCopy={widgetsCopy}
+      />
       <MemoryField value={memoire} onChange={onMemoireChange} widgetsCopy={widgetsCopy} />
-      <StorageField value={stockage} isVirtual={isVirtual} onChange={onStorageChange} widgetsCopy={widgetsCopy} />
-    </div>;
+      <StorageField
+        value={stockage}
+        isVirtual={isVirtual}
+        onChange={onStorageChange}
+        widgetsCopy={widgetsCopy}
+      />
+    </div>
+  );
 }

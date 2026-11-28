@@ -1,5 +1,9 @@
 import express from "express";
-import { getWhatsAppConfig, handleWhatsAppWebhookPayload, verifyWebhookSignature } from "../../../services/whatsappService.js";
+import {
+  getWhatsAppConfig,
+  handleWhatsAppWebhookPayload,
+  verifyWebhookSignature,
+} from "../../../services/whatsappService.js";
 const router = express.Router();
 router.get("/", async (req, res) => {
   try {
@@ -22,26 +26,26 @@ router.post("/", async (req, res) => {
     if (!config.enabled) {
       return res.status(200).json({
         success: true,
-        skipped: true
+        skipped: true,
       });
     }
     const rawBody = req.rawBody;
     const signature = req.get("x-hub-signature-256");
     if (config.appSecret && !verifyWebhookSignature(rawBody, signature, config.appSecret)) {
       return res.status(403).json({
-        error: "Invalid Signature"
+        error: "Invalid Signature",
       });
     }
     const results = await handleWhatsAppWebhookPayload(req.body || {});
     return res.status(200).json({
       success: true,
-      results
+      results,
     });
   } catch (error) {
     console.error("WhatsApp webhook error:", error);
     return res.status(200).json({
       success: false,
-      error: error?.message || "Internal error"
+      error: error?.message || "Internal error",
     });
   }
 });

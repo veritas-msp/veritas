@@ -1,27 +1,35 @@
-export const RMM_TOKEN_FORM_SECTIONS = [{
-  id: "enterprise",
-  label: "Company",
-  description: "Veritas assignment",
-  icon: "mdi:office-building-outline"
-}, {
-  id: "details",
-  label: "Details",
-  description: "Label and expiration",
-  icon: "mdi:tag-outline"
-}];
-export const RMM_TOKEN_EXPIRE_PRESETS = [{
-  key: "d7",
-  days: 7
-}, {
-  key: "d30",
-  days: 30
-}, {
-  key: "d90",
-  days: 90
-}, {
-  key: "never",
-  days: null
-}];
+export const RMM_TOKEN_FORM_SECTIONS = [
+  {
+    id: "enterprise",
+    label: "Company",
+    description: "Veritas assignment",
+    icon: "mdi:office-building-outline",
+  },
+  {
+    id: "details",
+    label: "Details",
+    description: "Label and expiration",
+    icon: "mdi:tag-outline",
+  },
+];
+export const RMM_TOKEN_EXPIRE_PRESETS = [
+  {
+    key: "d7",
+    days: 7,
+  },
+  {
+    key: "d30",
+    days: 30,
+  },
+  {
+    key: "d90",
+    days: 90,
+  },
+  {
+    key: "never",
+    days: null,
+  },
+];
 function pad2(value) {
   return String(value).padStart(2, "0");
 }
@@ -47,7 +55,7 @@ export function buildDefaultTokenDraft() {
     id: null,
     clientId: "",
     label: "",
-    expiresAt: ""
+    expiresAt: "",
   };
 }
 export function buildEditTokenDraft(token) {
@@ -55,6 +63,6 @@ export function buildEditTokenDraft(token) {
     id: token?.id || null,
     clientId: String(token?.client_id || ""),
     label: token?.label || "",
-    expiresAt: toDatetimeLocalValue(token?.expires_at)
+    expiresAt: toDatetimeLocalValue(token?.expires_at),
   };
 }

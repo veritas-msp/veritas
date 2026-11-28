@@ -16,52 +16,55 @@ export default function SetupGate({ children }) {
   const hasBeenReadyRef = useRef(false);
   const checkSeqRef = useRef(0);
 
-  const check = useCallback(async ({ isRetry = false } = {}) => {
-    const seq = ++checkSeqRef.current;
-    if (isRetry) setRetrying(true);
-    try {
-      const status = await getSetupStatus();
-      if (seq !== checkSeqRef.current) return;
+  const check = useCallback(
+    async ({ isRetry = false } = {}) => {
+      const seq = ++checkSeqRef.current;
+      if (isRetry) setRetrying(true);
+      try {
+        const status = await getSetupStatus();
+        if (seq !== checkSeqRef.current) return;
 
-      if (
-        status.unavailableReason === "database" ||
-        (status.databaseReachable === false && !status.needsSetup)
-      ) {
-        setUnavailableReason("database");
+        if (
+          status.unavailableReason === "database" ||
+          (status.databaseReachable === false && !status.needsSetup)
+        ) {
+          setUnavailableReason("database");
+          setReady(true);
+          hasBeenReadyRef.current = true;
+          if (location.pathname === "/setup") {
+            navigate("/", { replace: true });
+          }
+          return;
+        }
+
+        setUnavailableReason(null);
+        const onSetup = location.pathname === "/setup";
+        if (status.needsSetup && !onSetup) {
+          setReady(false);
+          navigate("/setup", { replace: true });
+          return;
+        }
+        if (!status.needsSetup && onSetup) {
+          setReady(false);
+          navigate("/login", { replace: true });
+          return;
+        }
+        setReady(true);
+        hasBeenReadyRef.current = true;
+      } catch {
+        if (seq !== checkSeqRef.current) return;
+        setUnavailableReason("server");
         setReady(true);
         hasBeenReadyRef.current = true;
         if (location.pathname === "/setup") {
           navigate("/", { replace: true });
         }
-        return;
+      } finally {
+        if (seq === checkSeqRef.current) setRetrying(false);
       }
-
-      setUnavailableReason(null);
-      const onSetup = location.pathname === "/setup";
-      if (status.needsSetup && !onSetup) {
-        setReady(false);
-        navigate("/setup", { replace: true });
-        return;
-      }
-      if (!status.needsSetup && onSetup) {
-        setReady(false);
-        navigate("/login", { replace: true });
-        return;
-      }
-      setReady(true);
-      hasBeenReadyRef.current = true;
-    } catch {
-      if (seq !== checkSeqRef.current) return;
-      setUnavailableReason("server");
-      setReady(true);
-      hasBeenReadyRef.current = true;
-      if (location.pathname === "/setup") {
-        navigate("/", { replace: true });
-      }
-    } finally {
-      if (seq === checkSeqRef.current) setRetrying(false);
-    }
-  }, [location.pathname, navigate]);
+    },
+    [location.pathname, navigate],
+  );
 
   useEffect(() => {
     if (!hasBeenReadyRef.current) {
@@ -81,7 +84,7 @@ export default function SetupGate({ children }) {
           height: "100vh",
           gap: "0.75rem",
           color: "#64748b",
-          background: theme === "dark" ? "#060a10" : "#0f1c2e"
+          background: theme === "dark" ? "#060a10" : "#0f1c2e",
         }}
       >
         <div
@@ -91,7 +94,7 @@ export default function SetupGate({ children }) {
             border: "3px solid #dde3ed",
             borderTopColor: "#2b5fab",
             borderRadius: "50%",
-            animation: "setupGateSpin 0.7s linear infinite"
+            animation: "setupGateSpin 0.7s linear infinite",
           }}
         />
         <p style={{ margin: 0, fontSize: "0.95rem", color: "#9eb0c8" }}>
@@ -113,7 +116,7 @@ export default function SetupGate({ children }) {
         copy={{
           ...(t.availability || {}),
           themeUseLight: t.layout?.themeUseLight,
-          themeUseDark: t.layout?.themeUseDark
+          themeUseDark: t.layout?.themeUseDark,
         }}
         onRetry={() => check({ isRetry: true })}
         retrying={retrying}

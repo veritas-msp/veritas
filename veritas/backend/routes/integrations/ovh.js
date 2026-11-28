@@ -1,106 +1,140 @@
-import express from 'express';
-import { pool } from '../../database/db.js';
-import verifyJWT from '../../middleware/auth.js';
-import crypto from 'crypto';
-import { getSettingsMap } from '../../utils/settingsHelper.js';
+import express from "express";
+import { pool } from "../../database/db.js";
+import verifyJWT from "../../middleware/auth.js";
+import crypto from "crypto";
+import { getSettingsMap } from "../../utils/settingsHelper.js";
 const router = express.Router();
 router.use(verifyJWT);
 async function getOvhSettings() {
   try {
-    const settings = await getSettingsMap(['OVH_APPLICATION_KEY', 'OVH_APPLICATION_SECRET', 'OVH_CONSUMER_KEY']);
+    const settings = await getSettingsMap([
+      "OVH_APPLICATION_KEY",
+      "OVH_APPLICATION_SECRET",
+      "OVH_CONSUMER_KEY",
+    ]);
     return {
-      applicationKey: settings.OVH_APPLICATION_KEY || '',
-      applicationSecret: settings.OVH_APPLICATION_SECRET || '',
-      consumerKey: settings.OVH_CONSUMER_KEY || ''
+      applicationKey: settings.OVH_APPLICATION_KEY || "",
+      applicationSecret: settings.OVH_APPLICATION_SECRET || "",
+      consumerKey: settings.OVH_CONSUMER_KEY || "",
     };
   } catch (error) {
     return null;
   }
 }
 async function getOvhCredentialsFromRequest(req) {
-  const bodyKey = (req.body?.OVH_APPLICATION_KEY || req.body?.applicationKey || '').trim();
-  const bodySecret = (req.body?.OVH_APPLICATION_SECRET || req.body?.applicationSecret || '').trim();
-  const bodyConsumer = (req.body?.OVH_CONSUMER_KEY || req.body?.consumerKey || '').trim();
+  const bodyKey = (req.body?.OVH_APPLICATION_KEY || req.body?.applicationKey || "").trim();
+  const bodySecret = (req.body?.OVH_APPLICATION_SECRET || req.body?.applicationSecret || "").trim();
+  const bodyConsumer = (req.body?.OVH_CONSUMER_KEY || req.body?.consumerKey || "").trim();
   if (bodyKey && bodySecret && bodyConsumer) {
     return {
       applicationKey: bodyKey,
       applicationSecret: bodySecret,
       consumerKey: bodyConsumer,
-      source: 'inline'
+      source: "inline",
     };
   }
   const settings = await getOvhSettings();
   if (!settings?.applicationKey || !settings?.applicationSecret || !settings?.consumerKey) {
-    throw new Error('OVH settings not configured. Please configure Application Key, Application Secret and Consumer Key.');
+    throw new Error(
+      "OVH settings not configured. Please configure Application Key, Application Secret and Consumer Key.",
+    );
   }
   return {
     ...settings,
-    source: 'settings'
+    source: "settings",
   };
 }
 function createOvhSignature(method, url, body, timestamp, applicationSecret, consumerKey) {
   const toSign = `${applicationSecret}+${consumerKey}+${method}+${url}+${body}+${timestamp}`;
-  const hash = crypto.createHash('sha1').update(toSign).digest('hex');
+  const hash = crypto.createHash("sha1").update(toSign).digest("hex");
   return `$1$${hash}`;
 }
-async function callOvhApi(endpoint, method = 'GET', body = null, settingsOverride = null) {
+async function callOvhApi(endpoint, method = "GET", body = null, settingsOverride = null) {
   const settings = settingsOverride || (await getOvhSettings());
-  if (!settings || !settings.applicationKey || !settings.applicationSecret || !settings.consumerKey) {
-    throw new Error('OVH settings not configured. Please configure Application Key, Application Secret and Consumer Key in settings.');
+  if (
+    !settings ||
+    !settings.applicationKey ||
+    !settings.applicationSecret ||
+    !settings.consumerKey
+  ) {
+    throw new Error(
+      "OVH settings not configured. Please configure Application Key, Application Secret and Consumer Key in settings.",
+    );
   }
-  const baseUrl = 'https://eu.api.ovh.com/1.0';
+  const baseUrl = "https://eu.api.ovh.com/1.0";
   const fullUrl = `${baseUrl}${endpoint}`;
   const timestamp = Math.floor(Date.now() / 1000).toString();
-  const bodyString = body ? JSON.stringify(body) : '';
-  const signature = createOvhSignature(method, fullUrl, bodyString, timestamp, settings.applicationSecret, settings.consumerKey);
+  const bodyString = body ? JSON.stringify(body) : "";
+  const signature = createOvhSignature(
+    method,
+    fullUrl,
+    bodyString,
+    timestamp,
+    settings.applicationSecret,
+    settings.consumerKey,
+  );
   const headers = {
-    'X-Ovh-Application': settings.applicationKey,
-    'X-Ovh-Consumer': settings.consumerKey,
-    'X-Ovh-Signature': signature,
-    'X-Ovh-Timestamp': timestamp,
-    'Content-Type': 'application/json',
-    'Accept': 'application/json'
+    "X-Ovh-Application": settings.applicationKey,
+    "X-Ovh-Consumer": settings.consumerKey,
+    "X-Ovh-Signature": signature,
+    "X-Ovh-Timestamp": timestamp,
+    "Content-Type": "application/json",
+    Accept: "application/json",
   };
   const fetchOptions = {
     method: method,
-    headers: headers
+    headers: headers,
   };
-  if (body && method !== 'GET') {
+  if (body && method !== "GET") {
     fetchOptions.body = bodyString;
   }
-  const fetch = (await import('node-fetch')).default;
+  const fetch = (await import("node-fetch")).default;
   const response = await fetch(fullUrl, fetchOptions);
   if (!response.ok) {
-    const errorText = await response.text().catch(() => '');
+    const errorText = await response.text().catch(() => "");
     let errorData;
     try {
       errorData = JSON.parse(errorText);
     } catch {
       errorData = {
-        message: errorText || `HTTP ${response.status}`
+        message: errorText || `HTTP ${response.status}`,
       };
     }
-    if (errorData.message && (errorData.message.includes('not been granted') || errorData.message.includes('Invalid credential'))) {
-      throw new Error(`Permissions insuffisantes pour ${method} ${endpoint}. ` + `The Consumer Key must have GET permissions. ` + `Options : ` + `1) GET /domain/* (recommended): https://auth.eu.ovhcloud.com/api/createToken?GET=/domain/* ` + `2) GET /* (all GET rights): https://auth.eu.ovhcloud.com/api/createToken?GET=/*`);
+    if (
+      errorData.message &&
+      (errorData.message.includes("not been granted") ||
+        errorData.message.includes("Invalid credential"))
+    ) {
+      throw new Error(
+        `Permissions insuffisantes pour ${method} ${endpoint}. ` +
+          `The Consumer Key must have GET permissions. ` +
+          `Options : ` +
+          `1) GET /domain/* (recommended): https://auth.eu.ovhcloud.com/api/createToken?GET=/domain/* ` +
+          `2) GET /* (all GET rights): https://auth.eu.ovhcloud.com/api/createToken?GET=/*`,
+      );
     }
-    throw new Error(errorData.message || errorData.error || `HTTP ${response.status}: ${response.statusText}`);
+    throw new Error(
+      errorData.message || errorData.error || `HTTP ${response.status}: ${response.statusText}`,
+    );
   }
-  if (response.status === 204 || response.headers.get('content-length') === '0') {
+  if (response.status === 204 || response.headers.get("content-length") === "0") {
     return {};
   }
   return await response.json();
 }
 async function getOvhConfigStatus() {
   const settings = await getOvhSettings();
-  const configured = Boolean(settings?.applicationKey && settings?.applicationSecret && settings?.consumerKey);
+  const configured = Boolean(
+    settings?.applicationKey && settings?.applicationSecret && settings?.consumerKey,
+  );
   return {
     configured,
-    endpoint: 'https://eu.api.ovh.com/1.0'
+    endpoint: "https://eu.api.ovh.com/1.0",
   };
 }
 async function listOvhDnsZones() {
   try {
-    const zones = await callOvhApi('/domain/zone');
+    const zones = await callOvhApi("/domain/zone");
     return Array.isArray(zones) ? zones : [];
   } catch {
     return [];
@@ -110,12 +144,12 @@ const OVH_DOMAINS_CACHE_TTL_MS = 2 * 60 * 1000;
 const ovhDomainsCache = {
   light: {
     data: null,
-    expiresAt: 0
+    expiresAt: 0,
   },
   full: {
     data: null,
-    expiresAt: 0
-  }
+    expiresAt: 0,
+  },
 };
 function readOvhDomainsCache(mode) {
   const entry = ovhDomainsCache[mode];
@@ -125,7 +159,7 @@ function readOvhDomainsCache(mode) {
 function writeOvhDomainsCache(mode, data) {
   ovhDomainsCache[mode] = {
     data,
-    expiresAt: Date.now() + OVH_DOMAINS_CACHE_TTL_MS
+    expiresAt: Date.now() + OVH_DOMAINS_CACHE_TTL_MS,
   };
 }
 async function mapWithConcurrency(items, limit, mapper) {
@@ -141,9 +175,14 @@ async function mapWithConcurrency(items, limit, mapper) {
       results[index] = await mapper(list[index], index);
     }
   }
-  await Promise.all(Array.from({
-    length: concurrency
-  }, () => worker()));
+  await Promise.all(
+    Array.from(
+      {
+        length: concurrency,
+      },
+      () => worker(),
+    ),
+  );
   return results;
 }
 async function fetchOvhDomainServiceInfos(domainName) {
@@ -160,15 +199,17 @@ function buildDomainFromServiceInfos(domainName, serviceInfos, dnsZones = null) 
   const domainLower = String(domainName).toLowerCase();
   let hasDnsZone = false;
   if (Array.isArray(dnsZones)) {
-    const zoneSet = new Set(dnsZones.map(zone => String(zone).toLowerCase()));
-    hasDnsZone = zoneSet.has(domainLower) || [...zoneSet].some(zone => domainLower === zone || domainLower.endsWith(`.${zone}`));
+    const zoneSet = new Set(dnsZones.map((zone) => String(zone).toLowerCase()));
+    hasDnsZone =
+      zoneSet.has(domainLower) ||
+      [...zoneSet].some((zone) => domainLower === zone || domainLower.endsWith(`.${zone}`));
   }
   return {
     domain: domainName,
     name: domainName,
     nom: domainName,
-    registrar: 'OVH',
-    providerId: 'ovh',
+    registrar: "OVH",
+    providerId: "ovh",
     expiration: normalizedExpiration,
     expirationDate: normalizedExpiration,
     autoRenew: Boolean(renew.automatic),
@@ -181,36 +222,36 @@ function buildDomainFromServiceInfos(domainName, serviceInfos, dnsZones = null) 
     creationDate: normalizeExpirationDate(serviceInfos?.creation),
     dnsZone: hasDnsZone ? domainName : null,
     hasDnsZone,
-    syncData: serviceInfos ? {
-      serviceInfos,
-      lastSync: new Date().toISOString()
-    } : null
+    syncData: serviceInfos
+      ? {
+          serviceInfos,
+          lastSync: new Date().toISOString(),
+        }
+      : null,
   };
 }
 async function fetchOvhDomainLightDetails(domainName, dnsZones = null) {
   const serviceInfos = await fetchOvhDomainServiceInfos(domainName);
   return buildDomainFromServiceInfos(domainName, serviceInfos, dnsZones);
 }
-async function fetchAllOvhDomainsLight({
-  useCache = true
-} = {}) {
+async function fetchAllOvhDomainsLight({ useCache = true } = {}) {
   if (useCache) {
-    const cached = readOvhDomainsCache('light');
+    const cached = readOvhDomainsCache("light");
     if (cached) return cached;
   }
-  const domainList = await callOvhApi('/domain');
+  const domainList = await callOvhApi("/domain");
   if (!Array.isArray(domainList)) {
-    throw new Error('Unexpected response format from OVH API');
+    throw new Error("Unexpected response format from OVH API");
   }
   const dnsZones = await listOvhDnsZones();
-  const domainsWithDetails = await mapWithConcurrency(domainList, 6, async domainName => {
+  const domainsWithDetails = await mapWithConcurrency(domainList, 6, async (domainName) => {
     try {
       return await fetchOvhDomainLightDetails(domainName, dnsZones);
     } catch {
       return buildDomainFromServiceInfos(domainName, null, dnsZones);
     }
   });
-  writeOvhDomainsCache('light', domainsWithDetails);
+  writeOvhDomainsCache("light", domainsWithDetails);
   return domainsWithDetails;
 }
 function normalizeExpirationDate(raw) {
@@ -220,9 +261,9 @@ function normalizeExpirationDate(raw) {
   return date.toISOString();
 }
 function formatRenewalMode(renew = {}) {
-  if (renew.automatic) return 'automatic';
-  if (renew.manualPayment) return 'manual';
-  return 'unknown';
+  if (renew.automatic) return "automatic";
+  if (renew.manualPayment) return "manual";
+  return "unknown";
 }
 function sanitizeOvhDomainName(raw) {
   let name = String(raw || "").trim();
@@ -232,7 +273,11 @@ function sanitizeOvhDomainName(raw) {
   return name;
 }
 
-export async function fetchOvhDomainDetails(domainName, dnsZones = null, { resolveFromList = true } = {}) {
+export async function fetchOvhDomainDetails(
+  domainName,
+  dnsZones = null,
+  { resolveFromList = true } = {},
+) {
   const requested = sanitizeOvhDomainName(domainName);
   if (!requested) {
     throw new Error("Nom de domaine manquant.");
@@ -241,8 +286,10 @@ export async function fetchOvhDomainDetails(domainName, dnsZones = null, { resol
   if (resolveFromList) {
     try {
       const domainList = await callOvhApi("/domain");
-      const list = Array.isArray(domainList) ? domainList.map(item => String(item || "").trim()).filter(Boolean) : [];
-      const match = list.find(item => item.toLowerCase() === requested.toLowerCase());
+      const list = Array.isArray(domainList)
+        ? domainList.map((item) => String(item || "").trim()).filter(Boolean)
+        : [];
+      const match = list.find((item) => item.toLowerCase() === requested.toLowerCase());
       if (!match) {
         const err = new Error(`Domaine introuvable chez OVH (${requested}).`);
         err.code = "OVH_DOMAIN_NOT_FOUND";
@@ -254,8 +301,11 @@ export async function fetchOvhDomainDetails(domainName, dnsZones = null, { resol
     }
   }
   const zones = dnsZones ?? (await listOvhDnsZones());
-  const zoneSet = new Set(zones.map(zone => String(zone).toLowerCase()));
-  const [domainInfo, serviceInfosResult] = await Promise.allSettled([callOvhApi(`/domain/${encodeURIComponent(canonical)}`), callOvhApi(`/domain/${encodeURIComponent(canonical)}/serviceInfos`)]);
+  const zoneSet = new Set(zones.map((zone) => String(zone).toLowerCase()));
+  const [domainInfo, serviceInfosResult] = await Promise.allSettled([
+    callOvhApi(`/domain/${encodeURIComponent(canonical)}`),
+    callOvhApi(`/domain/${encodeURIComponent(canonical)}/serviceInfos`),
+  ]);
   const domainData = domainInfo.status === "fulfilled" ? domainInfo.value : {};
   const serviceInfos = serviceInfosResult.status === "fulfilled" ? serviceInfosResult.value : null;
   if (domainInfo.status === "rejected" && serviceInfosResult.status === "rejected") {
@@ -267,13 +317,15 @@ export async function fetchOvhDomainDetails(domainName, dnsZones = null, { resol
   const expiration = serviceInfos?.expiration || serviceInfos?.expir || renew?.expiration || null;
   const normalizedExpiration = normalizeExpirationDate(expiration);
   const domainLower = String(canonical).toLowerCase();
-  const hasDnsZone = zoneSet.has(domainLower) || [...zoneSet].some(zone => domainLower === zone || domainLower.endsWith(`.${zone}`));
+  const hasDnsZone =
+    zoneSet.has(domainLower) ||
+    [...zoneSet].some((zone) => domainLower === zone || domainLower.endsWith(`.${zone}`));
   return {
     domain: canonical,
     name: canonical,
     nom: canonical,
-    registrar: 'OVH',
-    providerId: 'ovh',
+    registrar: "OVH",
+    providerId: "ovh",
     expiration: normalizedExpiration,
     expirationDate: normalizedExpiration,
     autoRenew: Boolean(renew.automatic),
@@ -292,131 +344,144 @@ export async function fetchOvhDomainDetails(domainName, dnsZones = null, { resol
     syncData: {
       domain: domainData,
       serviceInfos,
-      lastSync: new Date().toISOString()
-    }
+      lastSync: new Date().toISOString(),
+    },
   };
 }
-async function fetchAllOvhDomainsWithDetails({
-  useCache = true
-} = {}) {
+async function fetchAllOvhDomainsWithDetails({ useCache = true } = {}) {
   if (useCache) {
-    const cached = readOvhDomainsCache('full');
+    const cached = readOvhDomainsCache("full");
     if (cached) return cached;
   }
-  const domainList = await callOvhApi('/domain');
+  const domainList = await callOvhApi("/domain");
   if (!Array.isArray(domainList)) {
-    throw new Error('Unexpected response format from OVH API');
+    throw new Error("Unexpected response format from OVH API");
   }
   const dnsZones = await listOvhDnsZones();
-  const domainsWithDetails = await mapWithConcurrency(domainList, 6, async domainName => {
+  const domainsWithDetails = await mapWithConcurrency(domainList, 6, async (domainName) => {
     try {
       return await fetchOvhDomainDetails(domainName, dnsZones, { resolveFromList: false });
     } catch {
       return buildDomainFromServiceInfos(domainName, null, dnsZones);
     }
   });
-  writeOvhDomainsCache('full', domainsWithDetails);
+  writeOvhDomainsCache("full", domainsWithDetails);
   return domainsWithDetails;
 }
-router.get('/config', async (_req, res) => {
+router.get("/config", async (_req, res) => {
   try {
     const status = await getOvhConfigStatus();
     res.json({
       success: true,
-      ...status
+      ...status,
     });
   } catch (err) {
     res.status(500).json({
       success: false,
-      error: err.message
+      error: err.message,
     });
   }
 });
-router.post('/test', async (req, res) => {
+router.post("/test", async (req, res) => {
   try {
     const credentials = await getOvhCredentialsFromRequest(req);
-    const domains = await callOvhApi('/domain', 'GET', null, credentials);
+    const domains = await callOvhApi("/domain", "GET", null, credentials);
     const domainList = Array.isArray(domains) ? domains : [];
     res.json({
       success: true,
-      message: 'Successfully connected to OVH API',
+      message: "Successfully connected to OVH API",
       tenant: {
-        endpoint: 'https://eu.api.ovh.com/1.0',
+        endpoint: "https://eu.api.ovh.com/1.0",
         applicationKeyPreview: `${credentials.applicationKey.substring(0, 6)}…`,
         domainsCount: domainList.length,
         domains: domainList.slice(0, 50),
-        testedAt: new Date().toISOString()
+        testedAt: new Date().toISOString(),
       },
       domainsCount: domainList.length,
-      endpoint: 'https://eu.api.ovh.com/1.0'
+      endpoint: "https://eu.api.ovh.com/1.0",
     });
   } catch (error) {
     let statusCode = 500;
-    if (error.message && error.message.includes('not configured')) {
+    if (error.message && error.message.includes("not configured")) {
       statusCode = 400;
-    } else if (error.message && error.message.includes('Permissions insuffisantes')) {
+    } else if (error.message && error.message.includes("Permissions insuffisantes")) {
       statusCode = 403;
     }
     res.status(statusCode).json({
       success: false,
-      error: error.message || 'OVH API connection error',
-      details: error.message
+      error: error.message || "OVH API connection error",
+      details: error.message,
     });
   }
 });
-router.get('/domains', async (req, res) => {
+router.get("/domains", async (req, res) => {
   try {
     const settings = await getOvhSettings();
-    if (!settings || !settings.applicationKey || !settings.applicationSecret || !settings.consumerKey) {
+    if (
+      !settings ||
+      !settings.applicationKey ||
+      !settings.applicationSecret ||
+      !settings.consumerKey
+    ) {
       return res.status(400).json({
         success: false,
-        error: 'OVH settings not configured',
-        details: 'Please configure Application Key, Application Secret and Consumer Key in administration settings.'
+        error: "OVH settings not configured",
+        details:
+          "Please configure Application Key, Application Secret and Consumer Key in administration settings.",
       });
     }
-    const light = req.query.light === '1' || req.query.light === 'true' || req.query.mode === 'light';
-    const refresh = req.query.refresh === '1' || req.query.refresh === 'true';
-    const domainsWithDetails = light ? await fetchAllOvhDomainsLight({
-      useCache: !refresh
-    }) : await fetchAllOvhDomainsWithDetails({
-      useCache: !refresh
-    });
+    const light =
+      req.query.light === "1" || req.query.light === "true" || req.query.mode === "light";
+    const refresh = req.query.refresh === "1" || req.query.refresh === "true";
+    const domainsWithDetails = light
+      ? await fetchAllOvhDomainsLight({
+          useCache: !refresh,
+        })
+      : await fetchAllOvhDomainsWithDetails({
+          useCache: !refresh,
+        });
     res.json({
       success: true,
       domains: domainsWithDetails,
       total: domainsWithDetails.length,
-      mode: light ? 'light' : 'full',
-      cached: !refresh
+      mode: light ? "light" : "full",
+      cached: !refresh,
     });
   } catch (error) {
     res.status(500).json({
       success: false,
-      error: error.message || 'Unable to retrieve OVH domains',
-      details: error.message
+      error: error.message || "Unable to retrieve OVH domains",
+      details: error.message,
     });
   }
 });
 async function sendOvhDomainDetails(res, domainName) {
   const settings = await getOvhSettings();
-  if (!settings || !settings.applicationKey || !settings.applicationSecret || !settings.consumerKey) {
+  if (
+    !settings ||
+    !settings.applicationKey ||
+    !settings.applicationSecret ||
+    !settings.consumerKey
+  ) {
     return res.status(400).json({
       success: false,
       error: "OVH settings not configured",
-      details: "Please configure Application Key, Application Secret and Consumer Key in administration settings."
+      details:
+        "Please configure Application Key, Application Secret and Consumer Key in administration settings.",
     });
   }
   try {
     const domain = await fetchOvhDomainDetails(domainName);
     return res.json({
       success: true,
-      domain
+      domain,
     });
   } catch (error) {
     const notFound = error?.code === "OVH_DOMAIN_NOT_FOUND";
     return res.status(notFound ? 404 : 500).json({
       success: false,
       error: error.message || `Unable to retrieve information for domain ${domainName}`,
-      details: error.message
+      details: error.message,
     });
   }
 }
@@ -426,7 +491,7 @@ router.get("/domain-details", async (req, res) => {
     if (!domainName) {
       return res.status(400).json({
         success: false,
-        error: "Nom de domaine manquant."
+        error: "Nom de domaine manquant.",
       });
     }
     await sendOvhDomainDetails(res, domainName);
@@ -434,7 +499,7 @@ router.get("/domain-details", async (req, res) => {
     res.status(500).json({
       success: false,
       error: error.message || "Unable to retrieve OVH domain",
-      details: error.message
+      details: error.message,
     });
   }
 });
@@ -444,7 +509,7 @@ router.get(/^\/domain\/(.+)$/, async (req, res) => {
     if (!domainName) {
       return res.status(400).json({
         success: false,
-        error: "Nom de domaine manquant."
+        error: "Nom de domaine manquant.",
       });
     }
     await sendOvhDomainDetails(res, domainName);
@@ -452,32 +517,42 @@ router.get(/^\/domain\/(.+)$/, async (req, res) => {
     res.status(500).json({
       success: false,
       error: error.message || `Unable to retrieve information for domain ${req.params[0]}`,
-      details: error.message
+      details: error.message,
     });
   }
 });
-router.post('/domains/sync-all', async (req, res) => {
+router.post("/domains/sync-all", async (req, res) => {
   try {
     const settings = await getOvhSettings();
-    if (!settings || !settings.applicationKey || !settings.applicationSecret || !settings.consumerKey) {
+    if (
+      !settings ||
+      !settings.applicationKey ||
+      !settings.applicationSecret ||
+      !settings.consumerKey
+    ) {
       return res.status(400).json({
         success: false,
-        error: 'OVH settings not configured',
-        details: 'Please configure Application Key, Application Secret and Consumer Key in administration settings.'
+        error: "OVH settings not configured",
+        details:
+          "Please configure Application Key, Application Secret and Consumer Key in administration settings.",
       });
     }
-    const domainList = await callOvhApi('/domain');
+    const domainList = await callOvhApi("/domain");
     if (!Array.isArray(domainList)) {
       return res.status(500).json({
         success: false,
-        error: 'Unexpected response format from OVH API'
+        error: "Unexpected response format from OVH API",
       });
     }
-    const assignedResult = await pool.query(`SELECT id, client_id, item_key, data FROM v_b_clients_m_ndd`);
+    const assignedResult = await pool.query(
+      `SELECT id, client_id, item_key, data FROM v_b_clients_m_ndd`,
+    );
     const assignedByName = new Map();
     for (const row of assignedResult.rows) {
-      const data = row.data && typeof row.data === 'object' ? row.data : {};
-      const names = [data.nom, data.name, data.domain, data.domaine, row.item_key, row.name].filter(Boolean);
+      const data = row.data && typeof row.data === "object" ? row.data : {};
+      const names = [data.nom, data.name, data.domain, data.domaine, row.item_key, row.name].filter(
+        Boolean,
+      );
       for (const rawName of names) {
         const key = String(rawName).trim().toLowerCase();
         if (key && !assignedByName.has(key)) assignedByName.set(key, row);
@@ -488,28 +563,41 @@ router.post('/domains/sync-all', async (req, res) => {
     let errorCount = 0;
     for (const domainName of domainList) {
       try {
-        const assigned = assignedByName.get(String(domainName || '').trim().toLowerCase());
+        const assigned = assignedByName.get(
+          String(domainName || "")
+            .trim()
+            .toLowerCase(),
+        );
         if (!assigned) {
           skippedUnassigned++;
           continue;
         }
-        const [expirationInfo] = await Promise.allSettled([callOvhApi(`/domain/${encodeURIComponent(domainName)}/serviceInfos`).catch(() => null)]);
-        const expirationData = expirationInfo.status === 'fulfilled' && expirationInfo.value ? expirationInfo.value : null;
+        const [expirationInfo] = await Promise.allSettled([
+          callOvhApi(`/domain/${encodeURIComponent(domainName)}/serviceInfos`).catch(() => null),
+        ]);
+        const expirationData =
+          expirationInfo.status === "fulfilled" && expirationInfo.value
+            ? expirationInfo.value
+            : null;
         const expiration = expirationData?.expiration || expirationData?.expir || null;
-        const existingData = assigned.data && typeof assigned.data === 'object' ? assigned.data : {};
+        const existingData =
+          assigned.data && typeof assigned.data === "object" ? assigned.data : {};
         const domainDataToSave = {
           ...existingData,
           nom: existingData.nom || domainName,
           name: existingData.name || domainName,
           domain: existingData.domain || domainName,
-          registrar: existingData.registrar || 'OVH',
-          providerId: existingData.providerId || 'ovh',
+          registrar: existingData.registrar || "OVH",
+          providerId: existingData.providerId || "ovh",
           expiration: expiration || existingData.expiration || null,
-          expirationDate: expiration || existingData.expirationDate || null
+          expirationDate: expiration || existingData.expirationDate || null,
         };
-        await pool.query(`UPDATE v_b_clients_m_ndd
+        await pool.query(
+          `UPDATE v_b_clients_m_ndd
            SET data = $1, updated_at = NOW()
-           WHERE id = $2`, [JSON.stringify(domainDataToSave), assigned.id]);
+           WHERE id = $2`,
+          [JSON.stringify(domainDataToSave), assigned.id],
+        );
         syncedCount++;
       } catch (domainError) {
         console.error(`Error synchronisation du domaine ${domainName}:`, domainError);
@@ -518,18 +606,18 @@ router.post('/domains/sync-all', async (req, res) => {
     }
     res.json({
       success: true,
-      message: `Synchronization completed: ${syncedCount} domain(s) synchronized${errorCount > 0 ? `, ${errorCount} erreur(s)` : ''}`,
+      message: `Synchronization completed: ${syncedCount} domain(s) synchronized${errorCount > 0 ? `, ${errorCount} erreur(s)` : ""}`,
       syncedCount,
       skippedUnassigned,
       errorCount,
-      totalDomains: domainList.length
+      totalDomains: domainList.length,
     });
   } catch (error) {
-    console.error('Error synchronisation des domaines OVH:', error);
+    console.error("Error synchronisation des domaines OVH:", error);
     res.status(500).json({
       success: false,
-      error: error.message || 'Unable to synchronize OVH domains',
-      details: error.message
+      error: error.message || "Unable to synchronize OVH domains",
+      details: error.message,
     });
   }
 });

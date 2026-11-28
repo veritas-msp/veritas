@@ -1,8 +1,4 @@
-export function resolveLicenseStatusMessage({
-  isValid,
-  status,
-  copy
-}) {
+export function resolveLicenseStatusMessage({ isValid, status, copy }) {
   if (status === "offline_lease" && isValid) {
     return copy.offlineLeaseMessage || copy.validMessage;
   }

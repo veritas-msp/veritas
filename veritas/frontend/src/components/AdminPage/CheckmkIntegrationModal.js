@@ -16,7 +16,7 @@ const SECTION_ICONS = {
   monitoring: "mdi:timer-sync-outline",
   logs: "mdi:text-box-outline",
   guide: "mdi:book-open-outline",
-  info: "mdi:information-outline"
+  info: "mdi:information-outline",
 };
 
 const SYNC_INTERVAL_PRESETS = [5, 15, 30, 60, 120, 360, 720, 1440];
@@ -36,7 +36,7 @@ function formatSyncRunTime(value, locale) {
   try {
     return new Intl.DateTimeFormat(locale || "fr-FR", {
       dateStyle: "short",
-      timeStyle: "medium"
+      timeStyle: "medium",
     }).format(new Date(value));
   } catch {
     return String(value);
@@ -52,21 +52,31 @@ function syncRunStatusClass(status) {
   return checkmkStyles.logStatusMuted;
 }
 
-function CheckmkTestResultModal({
-  result,
-  error,
-  onClose,
-  copy
-}) {
+function CheckmkTestResultModal({ result, error, onClose, copy }) {
   const isSuccess = Boolean(result?.success);
-  const errorMessage = (typeof error === "string" ? error : error?.message) || result?.error || null;
-  const errorDetails = (typeof error === "object" ? error?.details : null) || result?.details || null;
-  return createPortal(<div className={`${formStyles.overlay} ${formStyles.overlayStacked}`} onClick={onClose} role="presentation">
-      <div className={`${formStyles.shell} ${styles.testResultShell}`} onClick={e => e.stopPropagation()} role="dialog" aria-modal="true">
+  const errorMessage =
+    (typeof error === "string" ? error : error?.message) || result?.error || null;
+  const errorDetails =
+    (typeof error === "object" ? error?.details : null) || result?.details || null;
+  return createPortal(
+    <div
+      className={`${formStyles.overlay} ${formStyles.overlayStacked}`}
+      onClick={onClose}
+      role="presentation"
+    >
+      <div
+        className={`${formStyles.shell} ${styles.testResultShell}`}
+        onClick={(e) => e.stopPropagation()}
+        role="dialog"
+        aria-modal="true"
+      >
         <div className={`${formStyles.accentBar} ${checkmkStyles.accentBarCheckmk}`} aria-hidden />
         <header className={formStyles.header}>
           <div className={formStyles.headerMain}>
-            <div className={`${formStyles.headerIconWrap} ${checkmkStyles.headerIconCheckmk}`} aria-hidden>
+            <div
+              className={`${formStyles.headerIconWrap} ${checkmkStyles.headerIconCheckmk}`}
+              aria-hidden
+            >
               <Icon icon="simple-icons:checkmk" />
             </div>
             <div className={formStyles.headerText}>
@@ -77,29 +87,44 @@ function CheckmkTestResultModal({
               </p>
             </div>
           </div>
-          <button type="button" className={formStyles.closeBtn} onClick={onClose} aria-label={copy.closeAria}>
+          <button
+            type="button"
+            className={formStyles.closeBtn}
+            onClick={onClose}
+            aria-label={copy.closeAria}
+          >
             <FaTimes />
           </button>
         </header>
 
         <div className={formStyles.bodySingle}>
           <div className={formStyles.content}>
-            <div className={`${styles.resultNotice} ${isSuccess ? styles.resultNoticeSuccess : styles.resultNoticeError}`}>
-              <Icon icon={isSuccess ? "mdi:check-circle-outline" : "mdi:alert-circle-outline"} className={styles.resultNoticeIcon} aria-hidden />
+            <div
+              className={`${styles.resultNotice} ${isSuccess ? styles.resultNoticeSuccess : styles.resultNoticeError}`}
+            >
+              <Icon
+                icon={isSuccess ? "mdi:check-circle-outline" : "mdi:alert-circle-outline"}
+                className={styles.resultNoticeIcon}
+                aria-hidden
+              />
               <div>
                 <strong>{isSuccess ? copy.connectionSuccess : copy.connectionFailed}</strong>
                 <p>
-                  {isSuccess ? result.message || copy.testApiSuccess : errorMessage || copy.apiUnreachable}
+                  {isSuccess
+                    ? result.message || copy.testApiSuccess
+                    : errorMessage || copy.apiUnreachable}
                 </p>
                 {errorDetails ? <pre className={styles.errorDetails}>{errorDetails}</pre> : null}
               </div>
             </div>
-            {isSuccess ? <div className={styles.kpiGrid}>
+            {isSuccess ? (
+              <div className={styles.kpiGrid}>
                 <div className={styles.kpiCard}>
                   <div className={styles.kpiValue}>{result.hostsCount ?? 0}</div>
                   <div className={styles.kpiLabel}>{copy.hosts}</div>
                 </div>
-              </div> : null}
+              </div>
+            ) : null}
           </div>
         </div>
 
@@ -114,7 +139,9 @@ function CheckmkTestResultModal({
           </div>
         </footer>
       </div>
-    </div>, document.getElementById("modal-root") || document.body);
+    </div>,
+    document.getElementById("modal-root") || document.body,
+  );
 }
 
 export default function CheckmkIntegrationModal({
@@ -139,16 +166,20 @@ export default function CheckmkIntegrationModal({
   onSurveillanceSuspendedChange,
   onClose,
   onSave,
-  saving = false
+  saving = false,
 }) {
   const locale = useAppLocale();
   const copy = useMemo(() => getCheckmkIntegrationModalCopy(locale), [locale]);
-  const sections = useMemo(() => ["connection", "monitoring", "logs", "guide", "info"].map(id => ({
-    id,
-    label: copy.sections[id]?.label || copy.sections[id]?.description || id,
-    description: copy.sections[id]?.description,
-    icon: SECTION_ICONS[id]
-  })), [copy]);
+  const sections = useMemo(
+    () =>
+      ["connection", "monitoring", "logs", "guide", "info"].map((id) => ({
+        id,
+        label: copy.sections[id]?.label || copy.sections[id]?.description || id,
+        description: copy.sections[id]?.description,
+        icon: SECTION_ICONS[id],
+      })),
+    [copy],
+  );
   const [activeSection, setActiveSection] = useState("connection");
   const [testing, setTesting] = useState(false);
   const [testResult, setTestResult] = useState(null);
@@ -158,10 +189,12 @@ export default function CheckmkIntegrationModal({
   const [logsLoading, setLogsLoading] = useState(false);
   const [logsRunning, setLogsRunning] = useState(false);
   const intervalValue = parseSyncIntervalMinutes(syncIntervalMinutes);
-  const intervalPresets = copy.syncIntervalPresets || SYNC_INTERVAL_PRESETS.map(value => ({
-    value,
-    label: `${value} min`
-  }));
+  const intervalPresets =
+    copy.syncIntervalPresets ||
+    SYNC_INTERVAL_PRESETS.map((value) => ({
+      value,
+      label: `${value} min`,
+    }));
 
   const loadSyncLogs = async () => {
     setLogsLoading(true);
@@ -206,19 +239,19 @@ export default function CheckmkIntegrationModal({
         username: (username || "").trim(),
         password: password || "",
         site: (site || "").trim(),
-        verifyTls: String(verifyTls || "false")
+        verifyTls: String(verifyTls || "false"),
       });
       setTestResult(data);
       setShowTestModal(true);
     } catch (err) {
       setTestError({
         message: err.message,
-        details: err.details || null
+        details: err.details || null,
       });
       setTestResult({
         success: false,
         error: err.message,
-        details: err.details
+        details: err.details,
       });
       setShowTestModal(true);
     } finally {
@@ -226,13 +259,20 @@ export default function CheckmkIntegrationModal({
     }
   };
 
-  const renderConnection = () => <>
+  const renderConnection = () => (
+    <>
       <div className={styles.statusRow}>
         <span className={styles.statusLabel}>
           {enabled ? copy.integrationActive : copy.integrationInactive}
         </span>
         <label className={formStyles.switchWrap}>
-          <input type="checkbox" className={formStyles.switchInput} checked={enabled} onChange={e => onEnabledChange(e.target.checked)} disabled={saving || testing} />
+          <input
+            type="checkbox"
+            className={formStyles.switchInput}
+            checked={enabled}
+            onChange={(e) => onEnabledChange(e.target.checked)}
+            disabled={saving || testing}
+          />
           <span className={formStyles.switchTrack} aria-hidden>
             <span className={formStyles.switchThumb} />
           </span>
@@ -246,41 +286,97 @@ export default function CheckmkIntegrationModal({
 
       <div className={formStyles.fieldStack}>
         <div className={formStyles.field}>
-          <label className={formStyles.label} htmlFor="checkmk-api-url">{copy.apiUrl}</label>
-          <input id="checkmk-api-url" type="url" className={formStyles.input} value={apiUrl || ""} placeholder="https://checkmk.example.com/site/check_mk/api/1.0" onChange={e => onApiUrlChange(e.target.value)} disabled={saving || testing} autoComplete="off" />
+          <label className={formStyles.label} htmlFor="checkmk-api-url">
+            {copy.apiUrl}
+          </label>
+          <input
+            id="checkmk-api-url"
+            type="url"
+            className={formStyles.input}
+            value={apiUrl || ""}
+            placeholder="https://checkmk.example.com/site/check_mk/api/1.0"
+            onChange={(e) => onApiUrlChange(e.target.value)}
+            disabled={saving || testing}
+            autoComplete="off"
+          />
         </div>
         <div className={formStyles.field}>
-          <label className={formStyles.label} htmlFor="checkmk-username">{copy.username}</label>
-          <input id="checkmk-username" type="text" className={formStyles.input} value={username || ""} onChange={e => onUsernameChange(e.target.value)} disabled={saving || testing} autoComplete="off" />
+          <label className={formStyles.label} htmlFor="checkmk-username">
+            {copy.username}
+          </label>
+          <input
+            id="checkmk-username"
+            type="text"
+            className={formStyles.input}
+            value={username || ""}
+            onChange={(e) => onUsernameChange(e.target.value)}
+            disabled={saving || testing}
+            autoComplete="off"
+          />
         </div>
         <div className={formStyles.field}>
-          <label className={formStyles.label} htmlFor="checkmk-password">{copy.password}</label>
-          <input id="checkmk-password" type="password" className={formStyles.input} value={password || ""} onChange={e => onPasswordChange(e.target.value)} disabled={saving || testing} autoComplete="off" />
-          <button type="button" className={styles.guideLinkBtn} onClick={() => setActiveSection("guide")}>
+          <label className={formStyles.label} htmlFor="checkmk-password">
+            {copy.password}
+          </label>
+          <input
+            id="checkmk-password"
+            type="password"
+            className={formStyles.input}
+            value={password || ""}
+            onChange={(e) => onPasswordChange(e.target.value)}
+            disabled={saving || testing}
+            autoComplete="off"
+          />
+          <button
+            type="button"
+            className={styles.guideLinkBtn}
+            onClick={() => setActiveSection("guide")}
+          >
             <Icon icon="mdi:help-circle-outline" aria-hidden />
             {copy.howToGetCredentials}
           </button>
         </div>
         <div className={formStyles.field}>
-          <label className={formStyles.label} htmlFor="checkmk-site">{copy.site}</label>
-          <input id="checkmk-site" type="text" className={formStyles.input} value={site || ""} placeholder={copy.sitePlaceholder} onChange={e => onSiteChange(e.target.value)} disabled={saving || testing} autoComplete="off" />
+          <label className={formStyles.label} htmlFor="checkmk-site">
+            {copy.site}
+          </label>
+          <input
+            id="checkmk-site"
+            type="text"
+            className={formStyles.input}
+            value={site || ""}
+            placeholder={copy.sitePlaceholder}
+            onChange={(e) => onSiteChange(e.target.value)}
+            disabled={saving || testing}
+            autoComplete="off"
+          />
         </div>
         <div className={formStyles.field}>
-          <label className={formStyles.label} htmlFor="checkmk-verify-tls">{copy.verifyTls}</label>
-          <select id="checkmk-verify-tls" className={formStyles.input} value={String(verifyTls || "false")} onChange={e => onVerifyTlsChange?.(e.target.value)} disabled={saving || testing}>
+          <label className={formStyles.label} htmlFor="checkmk-verify-tls">
+            {copy.verifyTls}
+          </label>
+          <select
+            id="checkmk-verify-tls"
+            className={formStyles.input}
+            value={String(verifyTls || "false")}
+            onChange={(e) => onVerifyTlsChange?.(e.target.value)}
+            disabled={saving || testing}
+          >
             <option value="false">{copy.verifyTlsNo}</option>
             <option value="true">{copy.verifyTlsYes}</option>
           </select>
         </div>
       </div>
       <p className={formStyles.sectionDesc}>{copy.testUsesFormHint}</p>
-    </>;
+    </>
+  );
 
-  const bumpInterval = delta => {
+  const bumpInterval = (delta) => {
     onSyncIntervalChange?.(String(parseSyncIntervalMinutes(intervalValue + delta)));
   };
 
-  const renderMonitoring = () => <>
+  const renderMonitoring = () => (
+    <>
       <div className={`${formStyles.sectionHead} ${checkmkStyles.sectionHead}`}>
         <h3 className={checkmkStyles.sectionTitle}>{copy.monitoringTitle}</h3>
         <p className={checkmkStyles.sectionSubtitle}>{copy.monitoringDesc}</p>
@@ -288,9 +384,15 @@ export default function CheckmkIntegrationModal({
 
       <div className={`${formStyles.fieldStack} ${checkmkStyles.monitoringStack}`}>
         <div className={`${formStyles.field} ${checkmkStyles.intervalField}`}>
-          <label className={formStyles.label} htmlFor="checkmk-sync-interval">{copy.syncInterval}</label>
+          <label className={formStyles.label} htmlFor="checkmk-sync-interval">
+            {copy.syncInterval}
+          </label>
           <div className={checkmkStyles.intervalRow}>
-            <div className={checkmkStyles.intervalStepper} role="group" aria-label={copy.syncInterval}>
+            <div
+              className={checkmkStyles.intervalStepper}
+              role="group"
+              aria-label={copy.syncInterval}
+            >
               <div className={checkmkStyles.intervalCenter}>
                 <input
                   id="checkmk-sync-interval"
@@ -299,7 +401,7 @@ export default function CheckmkIntegrationModal({
                   pattern="[0-9]*"
                   className={checkmkStyles.intervalInput}
                   value={intervalValue}
-                  onChange={e => {
+                  onChange={(e) => {
                     const raw = e.target.value.replace(/\D/g, "");
                     if (raw === "") return;
                     onSyncIntervalChange?.(String(parseSyncIntervalMinutes(raw)));
@@ -331,15 +433,17 @@ export default function CheckmkIntegrationModal({
             </div>
           </div>
           <div className={checkmkStyles.presetRow} role="group" aria-label={copy.syncInterval}>
-            {intervalPresets.map(preset => <button
-              key={preset.value}
-              type="button"
-              className={`${checkmkStyles.presetChip} ${intervalValue === preset.value ? checkmkStyles.presetChipActive : ""}`}
-              onClick={() => onSyncIntervalChange?.(String(preset.value))}
-              disabled={saving || testing}
-            >
-              {preset.label}
-            </button>)}
+            {intervalPresets.map((preset) => (
+              <button
+                key={preset.value}
+                type="button"
+                className={`${checkmkStyles.presetChip} ${intervalValue === preset.value ? checkmkStyles.presetChipActive : ""}`}
+                onClick={() => onSyncIntervalChange?.(String(preset.value))}
+                disabled={saving || testing}
+              >
+                {preset.label}
+              </button>
+            ))}
           </div>
         </div>
 
@@ -349,7 +453,13 @@ export default function CheckmkIntegrationModal({
             <p className={checkmkStyles.toggleHint}>{copy.syncSuspendedHint}</p>
           </div>
           <label className={formStyles.switchWrap}>
-            <input type="checkbox" className={formStyles.switchInput} checked={isSettingTrue(syncSuspended) || syncSuspended === true} onChange={e => onSyncSuspendedChange?.(e.target.checked)} disabled={saving || testing} />
+            <input
+              type="checkbox"
+              className={formStyles.switchInput}
+              checked={isSettingTrue(syncSuspended) || syncSuspended === true}
+              onChange={(e) => onSyncSuspendedChange?.(e.target.checked)}
+              disabled={saving || testing}
+            />
             <span className={formStyles.switchTrack} aria-hidden>
               <span className={formStyles.switchThumb} />
             </span>
@@ -362,14 +472,21 @@ export default function CheckmkIntegrationModal({
             <p className={checkmkStyles.toggleHint}>{copy.surveillanceSuspendedHint}</p>
           </div>
           <label className={formStyles.switchWrap}>
-            <input type="checkbox" className={formStyles.switchInput} checked={isSettingTrue(surveillanceSuspended) || surveillanceSuspended === true} onChange={e => onSurveillanceSuspendedChange?.(e.target.checked)} disabled={saving || testing} />
+            <input
+              type="checkbox"
+              className={formStyles.switchInput}
+              checked={isSettingTrue(surveillanceSuspended) || surveillanceSuspended === true}
+              onChange={(e) => onSurveillanceSuspendedChange?.(e.target.checked)}
+              disabled={saving || testing}
+            />
             <span className={formStyles.switchTrack} aria-hidden>
               <span className={formStyles.switchThumb} />
             </span>
           </label>
         </div>
       </div>
-    </>;
+    </>
+  );
 
   const handleRunFleetSync = async () => {
     setLogsRunning(true);
@@ -388,7 +505,8 @@ export default function CheckmkIntegrationModal({
     }
   };
 
-  const renderLogs = () => <>
+  const renderLogs = () => (
+    <>
       <div className={`${formStyles.sectionHead} ${checkmkStyles.sectionHead}`}>
         <h3 className={checkmkStyles.sectionTitle}>{copy.logsTitle}</h3>
         <p className={checkmkStyles.sectionSubtitle}>{copy.logsDesc}</p>
@@ -400,7 +518,11 @@ export default function CheckmkIntegrationModal({
           onClick={loadSyncLogs}
           disabled={logsLoading || logsRunning || saving || testing}
         >
-          <Icon icon={logsLoading ? "mdi:loading" : "mdi:refresh"} className={logsLoading ? formStyles.spinning : ""} aria-hidden />
+          <Icon
+            icon={logsLoading ? "mdi:loading" : "mdi:refresh"}
+            className={logsLoading ? formStyles.spinning : ""}
+            aria-hidden
+          />
           {copy.logsRefresh}
         </button>
         <button
@@ -409,7 +531,11 @@ export default function CheckmkIntegrationModal({
           onClick={handleRunFleetSync}
           disabled={logsLoading || logsRunning || saving || testing}
         >
-          <Icon icon={logsRunning ? "mdi:loading" : "mdi:sync"} className={logsRunning ? formStyles.spinning : ""} aria-hidden />
+          <Icon
+            icon={logsRunning ? "mdi:loading" : "mdi:sync"}
+            className={logsRunning ? formStyles.spinning : ""}
+            aria-hidden
+          />
           {logsRunning ? copy.logsRunning : copy.logsRunNow}
         </button>
       </div>
@@ -419,7 +545,7 @@ export default function CheckmkIntegrationModal({
         <p className={formStyles.sectionDesc}>{copy.logsEmpty}</p>
       ) : (
         <ul className={checkmkStyles.logsList}>
-          {syncLogs.map(run => (
+          {syncLogs.map((run) => (
             <li key={run.id} className={checkmkStyles.logCard}>
               <div className={checkmkStyles.logCardTop}>
                 <span className={`${checkmkStyles.logStatus} ${syncRunStatusClass(run.status)}`}>
@@ -433,81 +559,138 @@ export default function CheckmkIntegrationModal({
                 </time>
               </div>
               <p className={checkmkStyles.logMessage}>
-                {run.message || copy.formatLogSummary?.(run) || `${run.synced}/${run.targetsTotal} synced`}
+                {run.message ||
+                  copy.formatLogSummary?.(run) ||
+                  `${run.synced}/${run.targetsTotal} synced`}
               </p>
               <div className={checkmkStyles.logMeta}>
-                <span>{copy.formatLogCounts?.(run) || `✓ ${run.synced} · ⏭ ${run.skipped} · ✕ ${run.failed}`}</span>
-                {(run.alertsCreated > 0 || run.alertsResolved > 0) ? (
-                  <span>{copy.formatLogAlerts?.(run) || `alerts +${run.alertsCreated}/-${run.alertsResolved}`}</span>
+                <span>
+                  {copy.formatLogCounts?.(run) ||
+                    `✓ ${run.synced} · ⏭ ${run.skipped} · ✕ ${run.failed}`}
+                </span>
+                {run.alertsCreated > 0 || run.alertsResolved > 0 ? (
+                  <span>
+                    {copy.formatLogAlerts?.(run) ||
+                      `alerts +${run.alertsCreated}/-${run.alertsResolved}`}
+                  </span>
                 ) : null}
               </div>
             </li>
           ))}
         </ul>
       )}
-    </>;
+    </>
+  );
 
-  const renderGuide = () => <>
+  const renderGuide = () => (
+    <>
       <div className={formStyles.sectionHead}>
         <h3 className={formStyles.sectionTitle}>{copy.guideTitle}</h3>
         <p className={formStyles.sectionDesc}>{copy.guideDesc}</p>
       </div>
       <ol className={styles.guideSteps}>
-        {copy.guideSteps.map((step, index) => <li key={step.title} className={styles.guideStep}>
-            <span className={styles.guideStepNum} aria-hidden>{index + 1}</span>
+        {copy.guideSteps.map((step, index) => (
+          <li key={step.title} className={styles.guideStep}>
+            <span className={styles.guideStepNum} aria-hidden>
+              {index + 1}
+            </span>
             <div className={styles.guideStepBody}>
               <p className={styles.guideStepTitle}>{step.title}</p>
               <p className={styles.guideStepDesc}>{step.desc}</p>
             </div>
-          </li>)}
+          </li>
+        ))}
       </ol>
-    </>;
+    </>
+  );
 
-  const renderInfo = () => <>
+  const renderInfo = () => (
+    <>
       <div className={formStyles.sectionHead}>
         <h3 className={formStyles.sectionTitle}>{copy.infoTitle}</h3>
         <p className={formStyles.sectionDesc}>{copy.infoDesc}</p>
       </div>
       <ul className={styles.apiList}>
-        {copy.infoApis.map(item => <li key={item}>{item}</li>)}
+        {copy.infoApis.map((item) => (
+          <li key={item}>{item}</li>
+        ))}
       </ul>
       <p className={formStyles.sectionDesc}>{copy.infoFooter}</p>
-    </>;
+    </>
+  );
 
   if (!open) return null;
 
-  return createPortal(<>
-      <div className={formStyles.overlay} onClick={saving || testing ? undefined : onClose} role="presentation">
-        <div className={formStyles.shell} onClick={e => e.stopPropagation()} role="dialog" aria-modal="true" aria-labelledby="checkmk-integration-modal-title">
+  return createPortal(
+    <>
+      <div
+        className={formStyles.overlay}
+        onClick={saving || testing ? undefined : onClose}
+        role="presentation"
+      >
+        <div
+          className={formStyles.shell}
+          onClick={(e) => e.stopPropagation()}
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="checkmk-integration-modal-title"
+        >
           <div className={checkmkStyles.accentBarCheckmk} aria-hidden />
           <header className={formStyles.header}>
             <div className={formStyles.headerMain}>
-              <div className={`${formStyles.headerIconWrap} ${checkmkStyles.headerIconCheckmk}`} aria-hidden>
+              <div
+                className={`${formStyles.headerIconWrap} ${checkmkStyles.headerIconCheckmk}`}
+                aria-hidden
+              >
                 <Icon icon="simple-icons:checkmk" />
               </div>
               <div className={formStyles.headerText}>
                 <p className={formStyles.eyebrow}>{copy.eyebrow}</p>
-                <h2 className={formStyles.title} id="checkmk-integration-modal-title">{copy.title}</h2>
+                <h2 className={formStyles.title} id="checkmk-integration-modal-title">
+                  {copy.title}
+                </h2>
                 <p className={formStyles.subtitle}>{copy.subtitle}</p>
               </div>
             </div>
-            <button type="button" className={formStyles.closeBtn} onClick={onClose} disabled={saving || testing} aria-label={copy.closeAria}>
+            <button
+              type="button"
+              className={formStyles.closeBtn}
+              onClick={onClose}
+              disabled={saving || testing}
+              aria-label={copy.closeAria}
+            >
               <FaTimes />
             </button>
           </header>
 
           <div className={formStyles.body}>
             <nav className={formStyles.nav} aria-label={copy.configNavAria}>
-              {sections.map(section => <button key={section.id} type="button" className={`${formStyles.navItem} ${activeSection === section.id ? formStyles.navItemActive : ""}`} onClick={() => setActiveSection(section.id)} aria-current={activeSection === section.id ? "step" : undefined}>
+              {sections.map((section) => (
+                <button
+                  key={section.id}
+                  type="button"
+                  className={`${formStyles.navItem} ${activeSection === section.id ? formStyles.navItemActive : ""}`}
+                  onClick={() => setActiveSection(section.id)}
+                  aria-current={activeSection === section.id ? "step" : undefined}
+                >
                   <Icon icon={section.icon} className={formStyles.navItemIcon} aria-hidden />
                   <span className={formStyles.navItemText}>
                     <span className={formStyles.navItemLabel}>{section.label}</span>
                     <span className={formStyles.navItemHint}>{section.description}</span>
                   </span>
-                </button>)}
+                </button>
+              ))}
             </nav>
             <div className={formStyles.content}>
-              {activeSection === "guide" ? renderGuide() : activeSection === "info" ? renderInfo() : activeSection === "monitoring" ? renderMonitoring() : activeSection === "logs" ? renderLogs() : renderConnection()}
+              {activeSection === "guide"
+                ? renderGuide()
+                : activeSection === "info"
+                  ? renderInfo()
+                  : activeSection === "monitoring"
+                    ? renderMonitoring()
+                    : activeSection === "logs"
+                      ? renderLogs()
+                      : renderConnection()}
             </div>
           </div>
 
@@ -516,20 +699,48 @@ export default function CheckmkIntegrationModal({
               {enabled ? copy.footerActive : copy.footerInactive}
             </span>
             <div className={formStyles.footerActions}>
-              <button type="button" className={formStyles.ghostBtn} onClick={handleTest} disabled={saving || testing}>
-                <Icon icon={testing ? "mdi:loading" : "mdi:connection"} className={testing ? formStyles.spinning : ""} aria-hidden />
+              <button
+                type="button"
+                className={formStyles.ghostBtn}
+                onClick={handleTest}
+                disabled={saving || testing}
+              >
+                <Icon
+                  icon={testing ? "mdi:loading" : "mdi:connection"}
+                  className={testing ? formStyles.spinning : ""}
+                  aria-hidden
+                />
                 {testing ? copy.testing : copy.testConnection}
               </button>
-              <button type="button" className={formStyles.ghostBtn} onClick={onClose} disabled={saving || testing}>
+              <button
+                type="button"
+                className={formStyles.ghostBtn}
+                onClick={onClose}
+                disabled={saving || testing}
+              >
                 {copy.cancel}
               </button>
-              <button type="button" className={formStyles.primaryBtn} onClick={onSave} disabled={saving || testing}>
+              <button
+                type="button"
+                className={formStyles.primaryBtn}
+                onClick={onSave}
+                disabled={saving || testing}
+              >
                 {saving ? copy.saving : copy.save}
               </button>
             </div>
           </footer>
         </div>
       </div>
-      {showTestModal ? <CheckmkTestResultModal result={testResult} error={testError} onClose={() => setShowTestModal(false)} copy={copy} /> : null}
-    </>, document.getElementById("modal-root") || document.body);
+      {showTestModal ? (
+        <CheckmkTestResultModal
+          result={testResult}
+          error={testError}
+          onClose={() => setShowTestModal(false)}
+          copy={copy}
+        />
+      ) : null}
+    </>,
+    document.getElementById("modal-root") || document.body,
+  );
 }

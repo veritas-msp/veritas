@@ -15,7 +15,7 @@ export default function ConfirmModal({
   loading = false,
   onClose,
   onConfirm,
-  container
+  container,
 }) {
   const copy = useCommonCopy();
   const isDanger = variant === "danger";
@@ -26,7 +26,7 @@ export default function ConfirmModal({
     if (!open) return undefined;
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
-    const handleKeyDown = event => {
+    const handleKeyDown = (event) => {
       if (event.key === "Escape" && !loading) onClose?.();
     };
     window.addEventListener("keydown", handleKeyDown);
@@ -36,12 +36,25 @@ export default function ConfirmModal({
     };
   }, [open, loading, onClose]);
   if (!open) return null;
-  return createPortal(<div className={styles.overlay} onClick={loading ? undefined : onClose} role="presentation">
-      <div className={styles.shell} onClick={event => event.stopPropagation()} role="dialog" aria-modal="true" aria-labelledby={titleId}>
-        <div className={`${styles.accentBar} ${isDanger ? styles.accentBarDanger : ""}`.trim()} aria-hidden />
+  return createPortal(
+    <div className={styles.overlay} onClick={loading ? undefined : onClose} role="presentation">
+      <div
+        className={styles.shell}
+        onClick={(event) => event.stopPropagation()}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={titleId}
+      >
+        <div
+          className={`${styles.accentBar} ${isDanger ? styles.accentBarDanger : ""}`.trim()}
+          aria-hidden
+        />
         <div className={styles.header}>
           <div className={styles.headerMain}>
-            <div className={`${styles.iconWrap} ${isDanger ? styles.iconWrapDanger : ""}`.trim()} aria-hidden>
+            <div
+              className={`${styles.iconWrap} ${isDanger ? styles.iconWrapDanger : ""}`.trim()}
+              aria-hidden
+            >
               <Icon icon={icon} className={styles.headerIcon} />
             </div>
             <div>
@@ -51,7 +64,13 @@ export default function ConfirmModal({
               {message ? <p className={styles.message}>{message}</p> : null}
             </div>
           </div>
-          <button type="button" className={styles.closeBtn} onClick={onClose} disabled={loading} aria-label={copy.close}>
+          <button
+            type="button"
+            className={styles.closeBtn}
+            onClick={onClose}
+            disabled={loading}
+            aria-label={copy.close}
+          >
             <FaTimes />
           </button>
         </div>
@@ -59,11 +78,21 @@ export default function ConfirmModal({
           <button type="button" className={styles.cancelBtn} onClick={onClose} disabled={loading}>
             {resolvedCancel}
           </button>
-          <button type="button" className={`${styles.confirmBtn} ${isDanger ? styles.confirmBtnDanger : ""}`.trim()} onClick={onConfirm} disabled={loading}>
-            <Icon icon={loading ? "mdi:loading" : isDanger ? "mdi:delete-outline" : "mdi:check-bold"} className={loading ? styles.confirmSpinner : undefined} />
+          <button
+            type="button"
+            className={`${styles.confirmBtn} ${isDanger ? styles.confirmBtnDanger : ""}`.trim()}
+            onClick={onConfirm}
+            disabled={loading}
+          >
+            <Icon
+              icon={loading ? "mdi:loading" : isDanger ? "mdi:delete-outline" : "mdi:check-bold"}
+              className={loading ? styles.confirmSpinner : undefined}
+            />
             {loading ? copy.processing : resolvedConfirm}
           </button>
         </div>
       </div>
-    </div>, container || document.body);
+    </div>,
+    container || document.body,
+  );
 }

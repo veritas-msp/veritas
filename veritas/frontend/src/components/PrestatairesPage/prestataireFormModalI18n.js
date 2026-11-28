@@ -48,34 +48,34 @@ const FORM_COPY = {
     footerNoChanges: "Aucune modification",
     createPrestataire: "Créer le prestataire",
     validation: {
-      nameRequired: "Le nom du prestataire est obligatoire."
+      nameRequired: "Le nom du prestataire est obligatoire.",
     },
     successCreate: "Prestataire créé",
     successUpdate: "Prestataire mis à jour",
     errorSave: "Impossible d'enregistrer le prestataire",
-    getClientLabel: id => (id != null ? `Client #${id}` : ""),
+    getClientLabel: (id) => (id != null ? `Client #${id}` : ""),
     sections: {
       identity: {
         label: "Identité",
-        description: "Nom, type et note"
+        description: "Nom, type et note",
       },
       contacts: {
         label: "Contacts",
-        description: "Personnes à contacter chez le prestataire"
+        description: "Personnes à contacter chez le prestataire",
       },
       coordinates: {
         label: "Coordonnées",
-        description: "Site web et adresse"
+        description: "Site web et adresse",
       },
       enterprise: {
         label: "Entreprises",
-        description: "Entreprises rattachées"
+        description: "Entreprises rattachées",
       },
       status: {
         label: "Statut",
-        description: "Actif ou inactif"
-      }
-    }
+        description: "Actif ou inactif",
+      },
+    },
   },
   en: {
     eyebrow: "Providers",
@@ -123,53 +123,53 @@ const FORM_COPY = {
     footerNoChanges: "No changes",
     createPrestataire: "Create provider",
     validation: {
-      nameRequired: "Provider name is required."
+      nameRequired: "Provider name is required.",
     },
     successCreate: "Provider created",
     successUpdate: "Provider updated",
     errorSave: "Unable to save provider",
-    getClientLabel: id => (id != null ? `Client #${id}` : ""),
+    getClientLabel: (id) => (id != null ? `Client #${id}` : ""),
     sections: {
       identity: {
         label: "Identity",
-        description: "Name, type and note"
+        description: "Name, type and note",
       },
       contacts: {
         label: "Contacts",
-        description: "People to contact at this provider"
+        description: "People to contact at this provider",
       },
       coordinates: {
         label: "Details",
-        description: "Website and address"
+        description: "Website and address",
       },
       enterprise: {
         label: "Companies",
-        description: "Linked companies"
+        description: "Linked companies",
       },
       status: {
         label: "Status",
-        description: "Active or inactive"
-      }
-    }
-  }
+        description: "Active or inactive",
+      },
+    },
+  },
 };
 
 export function getPrestataireFormModalCopy(locale) {
   const t = pickLocaleMessages(FORM_COPY, locale);
   return {
     ...t,
-    modalTitle: isEditing => (isEditing ? t.editTitle : t.createTitle),
-    modalSubtitle: isEditing => (isEditing ? t.editSubtitle : t.createSubtitle),
-    successMessage: isEditing => (isEditing ? t.successUpdate : t.successCreate)
+    modalTitle: (isEditing) => (isEditing ? t.editTitle : t.createTitle),
+    modalSubtitle: (isEditing) => (isEditing ? t.editSubtitle : t.createSubtitle),
+    successMessage: (isEditing) => (isEditing ? t.successUpdate : t.successCreate),
   };
 }
 
 export function getPrestataireFormSections(locale) {
   const t = pickLocaleMessages(FORM_COPY, locale);
-  return PRESTATAIRE_FORM_SECTIONS.map(section => ({
+  return PRESTATAIRE_FORM_SECTIONS.map((section) => ({
     ...section,
     label: t.sections?.[section.id]?.label || section.label,
-    description: t.sections?.[section.id]?.description || section.description
+    description: t.sections?.[section.id]?.description || section.description,
   }));
 }
 

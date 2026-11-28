@@ -14,7 +14,7 @@ export async function fetchSubscriptions() {
   const response = await fetch(`${API_BASE_URL}/subscriptions`, {
     method: "GET",
     credentials: "include",
-    headers: { "Content-Type": "application/json" }
+    headers: { "Content-Type": "application/json" },
   });
   return handleJsonResponse(response, "Error fetching subscriptions");
 }
@@ -25,8 +25,8 @@ export async function fetchSubscription(entityType, entityId) {
     {
       method: "GET",
       credentials: "include",
-      headers: { "Content-Type": "application/json" }
-    }
+      headers: { "Content-Type": "application/json" },
+    },
   );
   return handleJsonResponse(response, "Error fetching subscription");
 }
@@ -41,8 +41,8 @@ export async function saveSubscription(entityType, entityId, { notifyInapp, noti
       method: "PUT",
       credentials: "include",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(body)
-    }
+      body: JSON.stringify(body),
+    },
   );
   return handleJsonResponse(response, "Error saving subscription");
 }
@@ -53,8 +53,8 @@ export async function removeSubscription(entityType, entityId) {
     {
       method: "DELETE",
       credentials: "include",
-      headers: { "Content-Type": "application/json" }
-    }
+      headers: { "Content-Type": "application/json" },
+    },
   );
   return handleJsonResponse(response, "Error removing subscription");
 }

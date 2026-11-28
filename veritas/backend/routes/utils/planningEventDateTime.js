@@ -1,4 +1,5 @@
-const WALL_CLOCK_RE = /^(\d{4}-\d{2}-\d{2})[T ](\d{2}:\d{2})(?::(\d{2}))?(?:\.\d+)?(?:[zZ]|[+-]\d{2}:?\d{2})?$/;
+const WALL_CLOCK_RE =
+  /^(\d{4}-\d{2}-\d{2})[T ](\d{2}:\d{2})(?::(\d{2}))?(?:\.\d+)?(?:[zZ]|[+-]\d{2}:?\d{2})?$/;
 function pad2(value) {
   return String(value).padStart(2, "0");
 }
@@ -9,14 +10,28 @@ export function normalizePlanningEventDateInput(value) {
   if (value == null || value === "") return null;
   if (value instanceof Date) {
     if (Number.isNaN(value.getTime())) return null;
-    return formatWallClockFromParts(value.getFullYear(), value.getMonth() + 1, value.getDate(), value.getHours(), value.getMinutes(), value.getSeconds());
+    return formatWallClockFromParts(
+      value.getFullYear(),
+      value.getMonth() + 1,
+      value.getDate(),
+      value.getHours(),
+      value.getMinutes(),
+      value.getSeconds(),
+    );
   }
   const str = String(value).trim();
   const match = str.match(WALL_CLOCK_RE);
   if (!match) {
     const parsed = new Date(str);
     if (Number.isNaN(parsed.getTime())) return null;
-    return formatWallClockFromParts(parsed.getFullYear(), parsed.getMonth() + 1, parsed.getDate(), parsed.getHours(), parsed.getMinutes(), parsed.getSeconds());
+    return formatWallClockFromParts(
+      parsed.getFullYear(),
+      parsed.getMonth() + 1,
+      parsed.getDate(),
+      parsed.getHours(),
+      parsed.getMinutes(),
+      parsed.getSeconds(),
+    );
   }
   const [, datePart, hourMinute, secondsPart] = match;
   const seconds = secondsPart != null ? secondsPart : "00";

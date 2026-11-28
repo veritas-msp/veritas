@@ -14,14 +14,14 @@ const STATUS_LABELS = {
   pending: "En attente",
   in_progress: "En cours",
   resolved: "Résolu",
-  closed: "Clôturé"
+  closed: "Clôturé",
 };
 
 const PRIORITY_LABELS = {
   urgent: "Urgente",
   high: "Haute",
   normal: "Normale",
-  low: "Basse"
+  low: "Basse",
 };
 
 const TYPE_LABELS = {
@@ -29,7 +29,7 @@ const TYPE_LABELS = {
   demande: "Demande",
   request: "Demande",
   probleme: "Problème",
-  changement: "Changement"
+  changement: "Changement",
 };
 
 function ticketCreatedAt(ticket) {
@@ -69,7 +69,10 @@ function getTicketEquipmentInfo(ticket) {
 }
 
 function categoryLabel(raw) {
-  const text = String(raw || "").replace(/^prestation-/, "").replace(/-/g, " ").trim();
+  const text = String(raw || "")
+    .replace(/^prestation-/, "")
+    .replace(/-/g, " ")
+    .trim();
   return text || "—";
 }
 
@@ -78,7 +81,7 @@ export default function EquipmentTicketsModal({
   onClose,
   equipment = null,
   tickets = [],
-  moduleKey = null
+  moduleKey = null,
 }) {
   const equipmentName =
     equipment?.nom || equipment?.name || equipment?.logiciel || equipment?.solution || "Équipement";
@@ -90,7 +93,7 @@ export default function EquipmentTicketsModal({
     <div className={formStyles.overlay} onClick={onClose} role="presentation">
       <div
         className={`${formStyles.shell} ${formStyles.shellBackup} ${modalStyles.shell}`}
-        onClick={event => event.stopPropagation()}
+        onClick={(event) => event.stopPropagation()}
         role="dialog"
         aria-modal="true"
         aria-labelledby="equipment-tickets-modal-title"
@@ -113,7 +116,12 @@ export default function EquipmentTicketsModal({
               </p>
             </div>
           </div>
-          <button type="button" className={formStyles.closeBtn} onClick={onClose} aria-label="Fermer">
+          <button
+            type="button"
+            className={formStyles.closeBtn}
+            onClick={onClose}
+            aria-label="Fermer"
+          >
             <FaTimes />
           </button>
         </header>
@@ -141,26 +149,45 @@ export default function EquipmentTicketsModal({
                     </tr>
                   </thead>
                   <tbody>
-                    {rows.map(ticket => {
+                    {rows.map((ticket) => {
                       const eq = getTicketEquipmentInfo(ticket);
-                      const typeKey = String(ticket.type || "").trim().toLowerCase();
+                      const typeKey = String(ticket.type || "")
+                        .trim()
+                        .toLowerCase();
                       const statusKey = normalizeStatus(ticket.status || ticket.etat);
-                      const priorityKey = String(ticket.priority || ticket.priorite || "").toLowerCase();
+                      const priorityKey = String(
+                        ticket.priority || ticket.priorite || "",
+                      ).toLowerCase();
                       const typeLabel =
-                        TYPE_LABELS[typeKey === "request" ? "demande" : typeKey] || ticket.type || "—";
+                        TYPE_LABELS[typeKey === "request" ? "demande" : typeKey] ||
+                        ticket.type ||
+                        "—";
                       const equipmentLabel = eq.concerned
                         ? [
                             eq.source === "external"
                               ? "Externe"
                               : getLocalizedEquipmentTypeLabel(eq.type, "fr") || eq.type,
-                            eq.name
+                            eq.name,
                           ]
                             .filter(Boolean)
                             .join(" · ")
                         : equipmentName;
                       return (
-                        <tr key={ticket.id || ticket.uuid || ticket.ticket_number || ticketCreatedAt(ticket)}>
-                          <td>{ticket.ticket_number || ticket.ticketNumber || ticket.reference || ticket.ref || "—"}</td>
+                        <tr
+                          key={
+                            ticket.id ||
+                            ticket.uuid ||
+                            ticket.ticket_number ||
+                            ticketCreatedAt(ticket)
+                          }
+                        >
+                          <td>
+                            {ticket.ticket_number ||
+                              ticket.ticketNumber ||
+                              ticket.reference ||
+                              ticket.ref ||
+                              "—"}
+                          </td>
                           <td>{ticket.title || ticket.subject || ticket.sujet || "—"}</td>
                           <td>{categoryLabel(ticket.category)}</td>
                           <td>{typeLabel}</td>

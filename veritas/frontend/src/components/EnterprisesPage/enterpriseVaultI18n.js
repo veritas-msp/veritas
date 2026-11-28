@@ -4,9 +4,18 @@ const LOCALE_BCP47 = {
   en: "en-GB",
   de: "de-DE",
   it: "it-IT",
-  es: "es-ES"
+  es: "es-ES",
 };
-const CATEGORY_KEYS = ["Facture", "Image client", "Baie de brassage", "Plan de réseau", "Procédure", "Contrat", "Rapport", "Autre"];
+const CATEGORY_KEYS = [
+  "Facture",
+  "Image client",
+  "Baie de brassage",
+  "Plan de réseau",
+  "Procédure",
+  "Contrat",
+  "Rapport",
+  "Autre",
+];
 const ENTERPRISE_VAULT_COPY = {
   fr: {
     categories: {
@@ -18,12 +27,13 @@ const ENTERPRISE_VAULT_COPY = {
       Procédure: "Procédure",
       Contrat: "Contrat",
       Rapport: "Rapport",
-      Autre: "Autre"
+      Autre: "Autre",
     },
     panel: {
       sectionTitle: "Coffre-fort",
       addToVault: "Ajouter au coffre-fort",
-      intro: "Factures, notices, guides et rapports partagés avec le contact sur son portail client.",
+      intro:
+        "Factures, notices, guides et rapports partagés avec le contact sur son portail client.",
       sharedCountOne: " {count} document visible côté client.",
       sharedCountMany: " {count} documents visibles côté client.",
       searchPlaceholder: "Rechercher",
@@ -81,11 +91,12 @@ const ENTERPRISE_VAULT_COPY = {
       dragHint: "Glissez un élément sur un dossier (liste ou arbre) pour le ranger.",
       dragHandleAria: "Glisser pour déplacer",
       moveIntoSelfError: "Impossible de déplacer un dossier dans lui-même.",
-      fileDropHint: "Déposez un fichier ici pour l’importer, ou glissez un élément vers un dossier.",
+      fileDropHint:
+        "Déposez un fichier ici pour l’importer, ou glissez un élément vers un dossier.",
       fileDropOverlay: "Déposez le fichier — il sera ajouté dans ce dossier",
       uploadDocument: "Ajouter un document",
       contextMenuAria: "Menu contextuel du coffre-fort",
-      contextBlankTitle: "Coffre-fort"
+      contextBlankTitle: "Coffre-fort",
     },
     columnsSettings: "Colonnes",
     table: {
@@ -93,7 +104,7 @@ const ENTERPRISE_VAULT_COPY = {
       description: "Description",
       visibility: "Portail",
       size: "Taille",
-      date: "Date"
+      date: "Date",
     },
     columnsModal: {
       title: "Colonnes du coffre-fort",
@@ -102,14 +113,17 @@ const ENTERPRISE_VAULT_COPY = {
       publicTab: "Vue publique",
       privateTabMeta: "Pour moi",
       publicTabMeta: "Pour l'équipe",
-      privateExplain: "La vue privée est personnelle : tout agent peut l'utiliser, elle ne change les colonnes que pour lui.",
+      privateExplain:
+        "La vue privée est personnelle : tout agent peut l'utiliser, elle ne change les colonnes que pour lui.",
       publicExplain: "La vue publique définit les colonnes par défaut pour toute l'équipe.",
       privateStatusActive: "Active — elle remplace la vue publique pour vous.",
       privateStatusInactive: "Pas encore définie — vous voyez actuellement la vue publique.",
       listHeading: "Colonnes",
       tabsAria: "Type de vue",
-      adminOnly: "Vous n'avez pas la permission de modifier la vue publique (Administration → Permissions).",
-      publicReadOnlyStatus: "Lecture seule — modification réservée via Administration → Permissions.",
+      adminOnly:
+        "Vous n'avez pas la permission de modifier la vue publique (Administration → Permissions).",
+      publicReadOnlyStatus:
+        "Lecture seule — modification réservée via Administration → Permissions.",
       readOnlyHint: "Lecture seule",
       resetPrivate: "Revenir à la vue publique",
       resetSuccess: "Vue privée réinitialisée",
@@ -119,10 +133,10 @@ const ENTERPRISE_VAULT_COPY = {
       atLeastOne: "Sélectionnez au moins une colonne.",
       reorderHint: "Glissez pour réordonner",
       dragColumn: "Glisser la colonne {name}",
-      save: "Enregistrer"
+      save: "Enregistrer",
     },
     toasts: {
-      loadColumns: "Erreur lors du chargement des colonnes"
+      loadColumns: "Erreur lors du chargement des colonnes",
     },
     card: {
       previewTitle: "Prévisualiser",
@@ -137,7 +151,7 @@ const ENTERPRISE_VAULT_COPY = {
       openInBuilderUnavailable: "Ce dossier n’est pas lié à un rapport rééditable.",
       openInBuilderError: "Impossible d’ouvrir le rapport dans le builder.",
       removeTitle: "Retirer",
-      moveTitle: "Déplacer"
+      moveTitle: "Déplacer",
     },
     uploadModal: {
       eyebrow: "Coffre-fort",
@@ -149,18 +163,18 @@ const ENTERPRISE_VAULT_COPY = {
         file: {
           navLabel: "Fichier",
           title: "Fichier",
-          desc: "Sélectionnez le document à archiver."
+          desc: "Sélectionnez le document à archiver.",
         },
         info: {
           navLabel: "Informations",
           title: "Informations",
-          desc: "Type, nom et description du document."
+          desc: "Type, nom et description du document.",
         },
         portal: {
           navLabel: "Portail client",
           title: "Visibilité portail",
-          desc: "Contrôlez l'accès depuis le portail client."
-        }
+          desc: "Contrôlez l'accès depuis le portail client.",
+        },
       },
       destinationLabel: "Dossier de destination",
       destinationHint: "Sélectionnez où ranger le document dans l’arborescence.",
@@ -174,14 +188,15 @@ const ENTERPRISE_VAULT_COPY = {
       dropHint: "Glisser-déposer ou cliquer pour sélectionner",
       dropFormats: "PDF, images, Word, Excel, HTML, ZIP · max 50 Mo",
       visiblePortalLabel: "Visible sur le portail client",
-      visiblePortalHint: "Activé : le contact peut consulter le document. Désactivé : réservé aux agents.",
+      visiblePortalHint:
+        "Activé : le contact peut consulter le document. Désactivé : réservé aux agents.",
       visibleOn: "Visible",
       visibleOff: "Masqué",
       footerRequired: "Les champs * sont obligatoires",
       cancel: "Annuler",
       upload: "Ajouter au coffre-fort",
       uploading: "Envoi…",
-      closeAria: "Fermer"
+      closeAria: "Fermer",
     },
     editModal: {
       eyebrow: "Coffre-fort",
@@ -191,14 +206,15 @@ const ENTERPRISE_VAULT_COPY = {
       descriptionLabel: "Description",
       descriptionPlaceholder: "Ex. : Facture Q1 2026, Guide utilisateur VPN…",
       visiblePortalLabel: "Visible sur le portail client",
-      visiblePortalHint: "Activé : le contact peut consulter le document. Désactivé : réservé aux agents.",
+      visiblePortalHint:
+        "Activé : le contact peut consulter le document. Désactivé : réservé aux agents.",
       visibleOn: "Visible",
       visibleOff: "Masqué",
       footerHint: "",
       cancel: "Annuler",
       save: "Enregistrer",
       saving: "Enregistrement…",
-      closeAria: "Fermer"
+      closeAria: "Fermer",
     },
     previewModal: {
       download: "Télécharger",
@@ -207,12 +223,12 @@ const ENTERPRISE_VAULT_COPY = {
       unsupported: "Aperçu non disponible pour ce type de fichier.",
       noDescription: "Aucune description",
       editDescriptionTitle: "Modifier la description",
-      editDescriptionAria: "Modifier la description"
+      editDescriptionAria: "Modifier la description",
     },
     size: {
       bytes: "{value} o",
       kb: "{value} Ko",
-      mb: "{value} Mo"
+      mb: "{value} Mo",
     },
     confirmDelete: "Retirer « {name} » du coffre-fort ?",
     toast: {
@@ -229,8 +245,8 @@ const ENTERPRISE_VAULT_COPY = {
       uploadedInternal: "Document ajouté au coffre-fort (masqué pour le client).",
       clientNotFound: "Entreprise introuvable.",
       fileRequired: "Sélectionnez un fichier.",
-      uploadError: "Erreur lors de l'upload."
-    }
+      uploadError: "Erreur lors de l'upload.",
+    },
   },
   en: {
     categories: {
@@ -242,12 +258,13 @@ const ENTERPRISE_VAULT_COPY = {
       Procédure: "Procedure",
       Contrat: "Contract",
       Rapport: "Report",
-      Autre: "Other"
+      Autre: "Other",
     },
     panel: {
       sectionTitle: "Vault",
       addToVault: "Add to vault",
-      intro: "Invoices, manuals, guides and reports shared with the contact on their client portal.",
+      intro:
+        "Invoices, manuals, guides and reports shared with the contact on their client portal.",
       sharedCountOne: " {count} document visible on the portal.",
       sharedCountMany: " {count} documents visible on the portal.",
       searchPlaceholder: "Search",
@@ -309,7 +326,7 @@ const ENTERPRISE_VAULT_COPY = {
       fileDropOverlay: "Drop the file — it will be added to this folder",
       uploadDocument: "Add a document",
       contextMenuAria: "Vault context menu",
-      contextBlankTitle: "Vault"
+      contextBlankTitle: "Vault",
     },
     columnsSettings: "Columns",
     table: {
@@ -317,7 +334,7 @@ const ENTERPRISE_VAULT_COPY = {
       description: "Description",
       visibility: "Portal",
       size: "Size",
-      date: "Date"
+      date: "Date",
     },
     columnsModal: {
       title: "Vault columns",
@@ -326,13 +343,15 @@ const ENTERPRISE_VAULT_COPY = {
       publicTab: "Public view",
       privateTabMeta: "Just me",
       publicTabMeta: "Whole team",
-      privateExplain: "The private view is personal: any agent can use it, and it only changes columns for them.",
+      privateExplain:
+        "The private view is personal: any agent can use it, and it only changes columns for them.",
       publicExplain: "The public view sets the default columns for the whole team.",
       privateStatusActive: "Active — it overrides the public view for you.",
       privateStatusInactive: "Not set yet — you currently see the public view.",
       listHeading: "Columns",
       tabsAria: "View type",
-      adminOnly: "You do not have permission to edit the public view (Administration → Permissions).",
+      adminOnly:
+        "You do not have permission to edit the public view (Administration → Permissions).",
       publicReadOnlyStatus: "Read-only — editing requires Administration → Permissions.",
       readOnlyHint: "Read-only",
       resetPrivate: "Use public view",
@@ -343,10 +362,10 @@ const ENTERPRISE_VAULT_COPY = {
       atLeastOne: "Select at least one column.",
       reorderHint: "Drag to reorder",
       dragColumn: "Drag column {name}",
-      save: "Save"
+      save: "Save",
     },
     toasts: {
-      loadColumns: "Error loading columns"
+      loadColumns: "Error loading columns",
     },
     card: {
       previewTitle: "Preview",
@@ -361,7 +380,7 @@ const ENTERPRISE_VAULT_COPY = {
       openInBuilderUnavailable: "This folder is not linked to an editable report.",
       openInBuilderError: "Unable to open the report in the builder.",
       removeTitle: "Remove",
-      moveTitle: "Move"
+      moveTitle: "Move",
     },
     uploadModal: {
       eyebrow: "Vault",
@@ -373,18 +392,18 @@ const ENTERPRISE_VAULT_COPY = {
         file: {
           navLabel: "File",
           title: "File",
-          desc: "Select the document to archive."
+          desc: "Select the document to archive.",
         },
         info: {
           navLabel: "Details",
           title: "Details",
-          desc: "Document type, name and description."
+          desc: "Document type, name and description.",
         },
         portal: {
           navLabel: "Client portal",
           title: "Portal visibility",
-          desc: "Control access from the client portal."
-        }
+          desc: "Control access from the client portal.",
+        },
       },
       destinationLabel: "Destination folder",
       destinationHint: "Select where to store the document in the tree.",
@@ -405,7 +424,7 @@ const ENTERPRISE_VAULT_COPY = {
       cancel: "Cancel",
       upload: "Add to vault",
       uploading: "Uploading…",
-      closeAria: "Close"
+      closeAria: "Close",
     },
     editModal: {
       eyebrow: "Vault",
@@ -422,7 +441,7 @@ const ENTERPRISE_VAULT_COPY = {
       cancel: "Cancel",
       save: "Save",
       saving: "Saving…",
-      closeAria: "Close"
+      closeAria: "Close",
     },
     previewModal: {
       download: "Download",
@@ -431,12 +450,12 @@ const ENTERPRISE_VAULT_COPY = {
       unsupported: "Preview not available for this file type.",
       noDescription: "No description",
       editDescriptionTitle: "Edit description",
-      editDescriptionAria: "Edit description"
+      editDescriptionAria: "Edit description",
     },
     size: {
       bytes: "{value} B",
       kb: "{value} KB",
-      mb: "{value} MB"
+      mb: "{value} MB",
     },
     confirmDelete: "Remove « {name} » from the vault?",
     toast: {
@@ -453,8 +472,8 @@ const ENTERPRISE_VAULT_COPY = {
       uploadedInternal: "Document added to vault (hidden from client).",
       clientNotFound: "Company not found.",
       fileRequired: "Select a file.",
-      uploadError: "Error uploading file."
-    }
+      uploadError: "Error uploading file.",
+    },
   },
   de: {
     categories: {
@@ -466,12 +485,13 @@ const ENTERPRISE_VAULT_COPY = {
       Procédure: "Verfahren",
       Contrat: "Vertrag",
       Rapport: "Bericht",
-      Autre: "Sonstiges"
+      Autre: "Sonstiges",
     },
     panel: {
       sectionTitle: "Dokumententresor",
       addToVault: "Zum Tresor hinzufügen",
-      intro: "Rechnungen, Handbücher, Anleitungen und Berichte, die mit dem Kontakt im Kundenportal geteilt werden.",
+      intro:
+        "Rechnungen, Handbücher, Anleitungen und Berichte, die mit dem Kontakt im Kundenportal geteilt werden.",
       sharedCountOne: " {count} Dokument im Portal sichtbar.",
       sharedCountMany: " {count} Dokumente im Portal sichtbar.",
       searchPlaceholder: "Suchen",
@@ -491,7 +511,8 @@ const ENTERPRISE_VAULT_COPY = {
       folderNameRequired: "Geben Sie einen Ordnernamen ein.",
       renameFolder: "Umbenennen",
       deleteFolder: "Ordner löschen",
-      confirmDeleteFolder: "Ordner « {name} » löschen? Der Inhalt wird eine Ebene nach oben verschoben.",
+      confirmDeleteFolder:
+        "Ordner « {name} » löschen? Der Inhalt wird eine Ebene nach oben verschoben.",
       deleteFileTitle: "Dokument entfernen",
       deleteFolderTitle: "Ordner löschen",
       folderDeleted: "Ordner gelöscht.",
@@ -530,7 +551,7 @@ const ENTERPRISE_VAULT_COPY = {
       dragHandleAria: "Ziehen zum Verschieben",
       moveIntoSelfError: "Ein Ordner kann nicht in sich selbst verschoben werden.",
       fileDropHint: "Datei hier ablegen zum Importieren, oder Element auf einen Ordner ziehen.",
-      fileDropOverlay: "Datei zum Importieren ablegen"
+      fileDropOverlay: "Datei zum Importieren ablegen",
     },
     card: {
       previewTitle: "Vorschau",
@@ -542,9 +563,10 @@ const ENTERPRISE_VAULT_COPY = {
       editDescriptionTitle: "Beschreibung bearbeiten",
       editDescriptionAria: "Beschreibung bearbeiten",
       openInBuilderTitle: "Im Builder öffnen",
-      openInBuilderUnavailable: "Dieser Ordner ist nicht mit einem bearbeitbaren Bericht verknüpft.",
+      openInBuilderUnavailable:
+        "Dieser Ordner ist nicht mit einem bearbeitbaren Bericht verknüpft.",
       openInBuilderError: "Bericht kann nicht im Builder geöffnet werden.",
-      removeTitle: "Entfernen"
+      removeTitle: "Entfernen",
     },
     uploadModal: {
       eyebrow: "Dokumententresor",
@@ -556,18 +578,18 @@ const ENTERPRISE_VAULT_COPY = {
         file: {
           navLabel: "Datei",
           title: "Datei",
-          desc: "Wählen Sie das zu archivierende Dokument."
+          desc: "Wählen Sie das zu archivierende Dokument.",
         },
         info: {
           navLabel: "Informationen",
           title: "Informationen",
-          desc: "Typ, Name und Beschreibung des Dokuments."
+          desc: "Typ, Name und Beschreibung des Dokuments.",
         },
         portal: {
           navLabel: "Kundenportal",
           title: "Portal-Sichtbarkeit",
-          desc: "Steuern Sie den Zugriff über das Kundenportal."
-        }
+          desc: "Steuern Sie den Zugriff über das Kundenportal.",
+        },
       },
       categoryLabel: "Dokumenttyp",
       nameLabel: "Dokumentname",
@@ -585,7 +607,7 @@ const ENTERPRISE_VAULT_COPY = {
       cancel: "Abbrechen",
       upload: "Zum Tresor hinzufügen",
       uploading: "Senden…",
-      closeAria: "Schließen"
+      closeAria: "Schließen",
     },
     editModal: {
       eyebrow: "Dokumententresor",
@@ -602,7 +624,7 @@ const ENTERPRISE_VAULT_COPY = {
       cancel: "Abbrechen",
       save: "Speichern",
       saving: "Speichern…",
-      closeAria: "Schließen"
+      closeAria: "Schließen",
     },
     previewModal: {
       download: "Herunterladen",
@@ -611,12 +633,12 @@ const ENTERPRISE_VAULT_COPY = {
       unsupported: "Vorschau für diesen Dateityp nicht verfügbar.",
       noDescription: "Keine Beschreibung",
       editDescriptionTitle: "Beschreibung bearbeiten",
-      editDescriptionAria: "Beschreibung bearbeiten"
+      editDescriptionAria: "Beschreibung bearbeiten",
     },
     size: {
       bytes: "{value} B",
       kb: "{value} KB",
-      mb: "{value} MB"
+      mb: "{value} MB",
     },
     confirmDelete: "« {name} » aus dem Tresor entfernen?",
     toast: {
@@ -633,8 +655,8 @@ const ENTERPRISE_VAULT_COPY = {
       uploadedInternal: "Dokument zum Tresor hinzugefügt (für Kunde verborgen).",
       clientNotFound: "Unternehmen nicht gefunden.",
       fileRequired: "Datei auswählen.",
-      uploadError: "Fehler beim Hochladen."
-    }
+      uploadError: "Fehler beim Hochladen.",
+    },
   },
   it: {
     categories: {
@@ -646,7 +668,7 @@ const ENTERPRISE_VAULT_COPY = {
       Procédure: "Procedura",
       Contrat: "Contratto",
       Rapport: "Report",
-      Autre: "Altro"
+      Autre: "Altro",
     },
     panel: {
       sectionTitle: "Cassaforte documenti",
@@ -710,13 +732,14 @@ const ENTERPRISE_VAULT_COPY = {
       dragHandleAria: "Trascina per spostare",
       moveIntoSelfError: "Impossibile spostare una cartella dentro se stessa.",
       fileDropHint: "Trascina qui un file per importarlo, o un elemento su una cartella.",
-      fileDropOverlay: "Rilascia il file per importarlo"
+      fileDropOverlay: "Rilascia il file per importarlo",
     },
     card: {
       previewTitle: "Anteprima",
       visiblePortal: "Visibile portale",
       notShared: "Non condiviso",
-      notSharedTitle: "Documento riservato agli agenti · clicca per condividere sul portale cliente",
+      notSharedTitle:
+        "Documento riservato agli agenti · clicca per condividere sul portale cliente",
       noDescription: "Nessuna descrizione",
       downloadTitle: "Scarica",
       editDescriptionTitle: "Modifica descrizione",
@@ -724,7 +747,7 @@ const ENTERPRISE_VAULT_COPY = {
       openInBuilderTitle: "Apri nel builder",
       openInBuilderUnavailable: "Questa cartella non è collegata a un report modificabile.",
       openInBuilderError: "Impossibile aprire il report nel builder.",
-      removeTitle: "Rimuovi"
+      removeTitle: "Rimuovi",
     },
     uploadModal: {
       eyebrow: "Cassaforte documenti",
@@ -736,18 +759,18 @@ const ENTERPRISE_VAULT_COPY = {
         file: {
           navLabel: "File",
           title: "File",
-          desc: "Seleziona il documento da archiviare."
+          desc: "Seleziona il documento da archiviare.",
         },
         info: {
           navLabel: "Informazioni",
           title: "Informazioni",
-          desc: "Tipo, nome e descrizione del documento."
+          desc: "Tipo, nome e descrizione del documento.",
         },
         portal: {
           navLabel: "Portale cliente",
           title: "Visibilità portale",
-          desc: "Controlla l'accesso dal portale cliente."
-        }
+          desc: "Controlla l'accesso dal portale cliente.",
+        },
       },
       categoryLabel: "Tipo di documento",
       nameLabel: "Nome del documento",
@@ -765,7 +788,7 @@ const ENTERPRISE_VAULT_COPY = {
       cancel: "Annulla",
       upload: "Aggiungi alla cassaforte",
       uploading: "Invio…",
-      closeAria: "Chiudi"
+      closeAria: "Chiudi",
     },
     editModal: {
       eyebrow: "Cassaforte documenti",
@@ -782,7 +805,7 @@ const ENTERPRISE_VAULT_COPY = {
       cancel: "Annulla",
       save: "Salva",
       saving: "Salvataggio…",
-      closeAria: "Chiudi"
+      closeAria: "Chiudi",
     },
     previewModal: {
       download: "Scarica",
@@ -791,12 +814,12 @@ const ENTERPRISE_VAULT_COPY = {
       unsupported: "Anteprima non disponibile per questo tipo di file.",
       noDescription: "Nessuna descrizione",
       editDescriptionTitle: "Modifica descrizione",
-      editDescriptionAria: "Modifica descrizione"
+      editDescriptionAria: "Modifica descrizione",
     },
     size: {
       bytes: "{value} B",
       kb: "{value} KB",
-      mb: "{value} MB"
+      mb: "{value} MB",
     },
     confirmDelete: "Rimuovere « {name} » dalla cassaforte?",
     toast: {
@@ -813,8 +836,8 @@ const ENTERPRISE_VAULT_COPY = {
       uploadedInternal: "Documento aggiunto alla cassaforte (nascosto al cliente).",
       clientNotFound: "Azienda non trovata.",
       fileRequired: "Seleziona un file.",
-      uploadError: "Errore durante il caricamento."
-    }
+      uploadError: "Errore durante il caricamento.",
+    },
   },
   es: {
     categories: {
@@ -826,12 +849,13 @@ const ENTERPRISE_VAULT_COPY = {
       Procédure: "Procedimiento",
       Contrat: "Contrato",
       Rapport: "Informe",
-      Autre: "Otro"
+      Autre: "Otro",
     },
     panel: {
       sectionTitle: "Caja fuerte documental",
       addToVault: "Añadir a la caja fuerte",
-      intro: "Facturas, manuales, guías e informes compartidos con el contacto en su portal cliente.",
+      intro:
+        "Facturas, manuales, guías e informes compartidos con el contacto en su portal cliente.",
       sharedCountOne: " {count} documento visible en el portal.",
       sharedCountMany: " {count} documentos visibles en el portal.",
       searchPlaceholder: "Buscar",
@@ -890,7 +914,7 @@ const ENTERPRISE_VAULT_COPY = {
       dragHandleAria: "Arrastrar para mover",
       moveIntoSelfError: "No se puede mover una carpeta dentro de sí misma.",
       fileDropHint: "Suelte un archivo aquí para importarlo, o arrastre un elemento a una carpeta.",
-      fileDropOverlay: "Suelte el archivo para importarlo"
+      fileDropOverlay: "Suelte el archivo para importarlo",
     },
     card: {
       previewTitle: "Vista previa",
@@ -904,7 +928,7 @@ const ENTERPRISE_VAULT_COPY = {
       openInBuilderTitle: "Abrir en el builder",
       openInBuilderUnavailable: "Esta carpeta no está vinculada a un informe editable.",
       openInBuilderError: "No se puede abrir el informe en el builder.",
-      removeTitle: "Retirar"
+      removeTitle: "Retirar",
     },
     uploadModal: {
       eyebrow: "Caja fuerte documental",
@@ -916,18 +940,18 @@ const ENTERPRISE_VAULT_COPY = {
         file: {
           navLabel: "Archivo",
           title: "Archivo",
-          desc: "Seleccione el documento a archivar."
+          desc: "Seleccione el documento a archivar.",
         },
         info: {
           navLabel: "Información",
           title: "Información",
-          desc: "Tipo, nombre y descripción del documento."
+          desc: "Tipo, nombre y descripción del documento.",
         },
         portal: {
           navLabel: "Portal cliente",
           title: "Visibilidad portal",
-          desc: "Controle el acceso desde el portal cliente."
-        }
+          desc: "Controle el acceso desde el portal cliente.",
+        },
       },
       categoryLabel: "Tipo de documento",
       nameLabel: "Nombre del documento",
@@ -945,7 +969,7 @@ const ENTERPRISE_VAULT_COPY = {
       cancel: "Cancelar",
       upload: "Añadir a la caja fuerte",
       uploading: "Enviando…",
-      closeAria: "Cerrar"
+      closeAria: "Cerrar",
     },
     editModal: {
       eyebrow: "Caja fuerte documental",
@@ -962,7 +986,7 @@ const ENTERPRISE_VAULT_COPY = {
       cancel: "Cancelar",
       save: "Guardar",
       saving: "Guardando…",
-      closeAria: "Cerrar"
+      closeAria: "Cerrar",
     },
     previewModal: {
       download: "Descargar",
@@ -971,12 +995,12 @@ const ENTERPRISE_VAULT_COPY = {
       unsupported: "Vista previa no disponible para este tipo de archivo.",
       noDescription: "Sin descripción",
       editDescriptionTitle: "Editar descripción",
-      editDescriptionAria: "Editar descripción"
+      editDescriptionAria: "Editar descripción",
     },
     size: {
       bytes: "{value} B",
       kb: "{value} KB",
-      mb: "{value} MB"
+      mb: "{value} MB",
     },
     confirmDelete: "¿Retirar « {name} » de la caja fuerte?",
     toast: {
@@ -993,9 +1017,9 @@ const ENTERPRISE_VAULT_COPY = {
       uploadedInternal: "Documento añadido a la caja fuerte (oculto para el cliente).",
       clientNotFound: "Empresa no encontrada.",
       fileRequired: "Seleccione un archivo.",
-      uploadError: "Error al subir el archivo."
-    }
-  }
+      uploadError: "Error al subir el archivo.",
+    },
+  },
 };
 export function getEnterpriseVaultCopy(locale) {
   const code = normalizeLocale(locale);
@@ -1006,76 +1030,77 @@ export function getEnterpriseVaultCopy(locale) {
     ...t,
     categories: {
       ...fallback.categories,
-      ...(t.categories || {})
+      ...(t.categories || {}),
     },
     panel: {
       ...fallback.panel,
-      ...(t.panel || {})
+      ...(t.panel || {}),
     },
     table: {
       ...fallback.table,
-      ...(t.table || {})
+      ...(t.table || {}),
     },
     columnsModal: {
       ...fallback.columnsModal,
-      ...(t.columnsModal || {})
+      ...(t.columnsModal || {}),
     },
     toasts: {
       ...fallback.toasts,
-      ...(t.toasts || {})
+      ...(t.toasts || {}),
     },
     card: {
       ...fallback.card,
-      ...(t.card || {})
+      ...(t.card || {}),
     },
     uploadModal: {
       ...fallback.uploadModal,
-      ...(t.uploadModal || {})
+      ...(t.uploadModal || {}),
     },
     editModal: {
       ...fallback.editModal,
-      ...(t.editModal || {})
+      ...(t.editModal || {}),
     },
     previewModal: {
       ...fallback.previewModal,
-      ...(t.previewModal || {})
+      ...(t.previewModal || {}),
     },
     size: {
       ...fallback.size,
-      ...(t.size || {})
+      ...(t.size || {}),
     },
     toast: {
       ...fallback.toast,
-      ...(t.toast || {})
-    }
+      ...(t.toast || {}),
+    },
   };
   const bcp47 = LOCALE_BCP47[code] || LOCALE_BCP47.fr;
   return {
     ...merged,
     categoryKeys: CATEGORY_KEYS,
-    getCategoryLabel: category => merged.categories[category] || category,
-    formatIntroSharedCount: count => {
+    getCategoryLabel: (category) => merged.categories[category] || category,
+    formatIntroSharedCount: (count) => {
       if (count <= 0) return "";
       const template = count > 1 ? merged.panel.sharedCountMany : merged.panel.sharedCountOne;
       return interpolate(template, {
-        count: String(count)
+        count: String(count),
       });
     },
-    formatSize: bytes => {
+    formatSize: (bytes) => {
       const value = Number(bytes) || 0;
-      if (value < 1024) return interpolate(merged.size.bytes, {
-        value: String(value)
-      });
+      if (value < 1024)
+        return interpolate(merged.size.bytes, {
+          value: String(value),
+        });
       if (value < 1024 * 1024) {
         return interpolate(merged.size.kb, {
-          value: (value / 1024).toFixed(1)
+          value: (value / 1024).toFixed(1),
         });
       }
       return interpolate(merged.size.mb, {
-        value: (value / (1024 * 1024)).toFixed(1)
+        value: (value / (1024 * 1024)).toFixed(1),
       });
     },
-    formatDate: value => {
+    formatDate: (value) => {
       if (!value) return "-";
       const d = new Date(value);
       return Number.isNaN(d.getTime())
@@ -1085,11 +1110,12 @@ export function getEnterpriseVaultCopy(locale) {
             month: "2-digit",
             year: "numeric",
             hour: "2-digit",
-            minute: "2-digit"
+            minute: "2-digit",
           });
     },
-    formatDeleteConfirm: name => interpolate(merged.confirmDelete, {
-      name: String(name || "")
-    })
+    formatDeleteConfirm: (name) =>
+      interpolate(merged.confirmDelete, {
+        name: String(name || ""),
+      }),
   };
 }

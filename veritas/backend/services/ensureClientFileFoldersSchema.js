@@ -22,7 +22,7 @@ async function columnExists(client, table, column) {
        FROM information_schema.columns
       WHERE table_schema = 'public' AND table_name = $1 AND column_name = $2
       LIMIT 1`,
-    [table, column]
+    [table, column],
   );
   return rows.length > 0;
 }
@@ -46,13 +46,15 @@ export async function ensureClientFileFoldersSchema() {
   try {
     const needsFolders = !(await tableExists(client, "v_b_client_file_folders"));
     const needsFolderCol =
-      (await tableExists(client, "v_b_client_files"))
-      && !(await columnExists(client, "v_b_client_files", "folder_id"));
+      (await tableExists(client, "v_b_client_files")) &&
+      !(await columnExists(client, "v_b_client_files", "folder_id"));
     if (needsFolders || needsFolderCol) {
       await runMigrationFile(client, MIGRATION);
     }
-    if (await tableExists(client, "v_b_client_file_folders")
-      && !(await columnExists(client, "v_b_client_file_folders", "visible_to_client"))) {
+    if (
+      (await tableExists(client, "v_b_client_file_folders")) &&
+      !(await columnExists(client, "v_b_client_file_folders", "visible_to_client"))
+    ) {
       await runMigrationFile(client, VISIBILITY_MIGRATION);
     }
     ensured = true;
@@ -69,7 +71,7 @@ export async function hasClientFileFoldersTable() {
   await ensureClientFileFoldersSchema();
   try {
     const { rows } = await pool.query(
-      `SELECT to_regclass('public.v_b_client_file_folders') AS reg`
+      `SELECT to_regclass('public.v_b_client_file_folders') AS reg`,
     );
     return Boolean(rows[0]?.reg);
   } catch {

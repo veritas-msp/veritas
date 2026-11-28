@@ -15,21 +15,21 @@ export async function sendNotificationEmailPreview({
   subject,
   title,
   htmlContent,
-  sampleContext = true
+  sampleContext = true,
 } = {}) {
   const response = await fetch(`${API_BASE_URL}/notifications/email-preview-test`, {
     method: "POST",
     credentials: "include",
     headers: {
-      "Content-Type": "application/json"
+      "Content-Type": "application/json",
     },
     body: JSON.stringify({
       to: to || undefined,
       subject: subject || "",
       title: title || subject || "Aperçu Veritas",
       htmlContent: htmlContent || "",
-      sampleContext: sampleContext !== false
-    })
+      sampleContext: sampleContext !== false,
+    }),
   });
   return parseJson(response);
 }
@@ -41,7 +41,7 @@ export async function uploadNotificationEmailAsset(file) {
   const response = await fetch(`${API_BASE_URL}/notifications/email-assets`, {
     method: "POST",
     credentials: "include",
-    body: form
+    body: form,
   });
   return parseJson(response);
 }

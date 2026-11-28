@@ -126,7 +126,10 @@
   border-radius: 9px;
   cursor: pointer;
   flex-shrink: 0;
-  transition: border-color 0.15s, color 0.15s, background 0.15s;
+  transition:
+    border-color 0.15s,
+    color 0.15s,
+    background 0.15s;
 }
 
 .closeBtn:hover:not(:disabled) {
@@ -359,7 +362,11 @@
   border-radius: 11px;
   background: var(--msp-surface-2, #f8fafc);
   user-select: none;
-  transition: border-color 0.15s, background 0.15s, box-shadow 0.15s, opacity 0.15s;
+  transition:
+    border-color 0.15s,
+    background 0.15s,
+    box-shadow 0.15s,
+    opacity 0.15s;
 }
 
 .columnRow:hover {
@@ -482,7 +489,10 @@
   font-weight: 600;
   cursor: pointer;
   font-family: inherit;
-  transition: border-color 0.15s, color 0.15s, background 0.15s;
+  transition:
+    border-color 0.15s,
+    color 0.15s,
+    background 0.15s;
 }
 
 .resetBtn:hover:not(:disabled) {
@@ -510,7 +520,10 @@
   font-weight: 600;
   cursor: pointer;
   font-family: inherit;
-  transition: border-color 0.15s, color 0.15s, background 0.15s;
+  transition:
+    border-color 0.15s,
+    color 0.15s,
+    background 0.15s;
 }
 
 .cancelBtn:hover:not(:disabled) {
@@ -537,7 +550,9 @@
   font-weight: 600;
   cursor: pointer;
   font-family: inherit;
-  transition: background 0.15s, opacity 0.15s;
+  transition:
+    background 0.15s,
+    opacity 0.15s;
 }
 
 .saveBtn:hover:not(:disabled) {

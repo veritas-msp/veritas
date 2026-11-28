@@ -13,7 +13,7 @@ export function createTrackedAbortController() {
     activeControllers.delete(controller);
   };
   controller.signal.addEventListener("abort", release, {
-    once: true
+    once: true,
   });
   return controller;
 }

@@ -2,23 +2,23 @@ import { createLocaleGetter } from "../../../i18n/translate";
 const EDITION_BADGES_COPY = {
   fr: {
     community: "Community",
-    pro: "Pro"
+    pro: "Pro",
   },
   en: {
     community: "Community",
-    pro: "Pro"
+    pro: "Pro",
   },
   de: {
     community: "Community",
-    pro: "Pro"
+    pro: "Pro",
   },
   it: {
     community: "Community",
-    pro: "Pro"
+    pro: "Pro",
   },
   es: {
     community: "Community",
-    pro: "Pro"
-  }
+    pro: "Pro",
+  },
 };
 export const getEditionBadgesCopy = createLocaleGetter(EDITION_BADGES_COPY);

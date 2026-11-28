@@ -19,44 +19,49 @@ export default function ClientDashboard() {
 
   if (!data) return null;
 
-  const {
-    stats,
-    tickets,
-    actionRequiredTickets,
-    pendingValidationTickets
-  } = data;
-  const actionRequiredRows = actionRequiredTickets?.length ? actionRequiredTickets : pendingValidationTickets || [];
-  const actionRequiredCount = stats.actionRequiredCount ?? stats.pendingValidationCount ?? actionRequiredRows.length ?? 0;
-  const healthPct = stats.totalEquipment ? Math.round(stats.activeEquipment / stats.totalEquipment * 100) : 100;
-  const kpiItems = [{
-    key: "devices",
-    to: "/client/devices",
-    icon: "mdi:devices",
-    value: stats.totalEquipment ?? 0,
-    label: t.kpiDevices,
-    tone: "blue"
-  }, {
-    key: "active",
-    to: "/client/devices",
-    icon: "mdi:check-circle-outline",
-    value: stats.activeEquipment ?? 0,
-    label: t.kpiActive,
-    tone: "green"
-  }, {
-    key: "tickets",
-    to: "/client/tickets",
-    icon: "mdi:ticket-outline",
-    value: stats.openTickets ?? 0,
-    label: t.kpiTickets,
-    tone: stats.openTickets > 0 ? "orange" : "green"
-  }, {
-    key: "vault",
-    to: "/client/documents",
-    icon: "mdi:file-document-outline",
-    value: stats.vaultFileCount ?? 0,
-    label: t.kpiVault,
-    tone: "violet"
-  }];
+  const { stats, tickets, actionRequiredTickets, pendingValidationTickets } = data;
+  const actionRequiredRows = actionRequiredTickets?.length
+    ? actionRequiredTickets
+    : pendingValidationTickets || [];
+  const actionRequiredCount =
+    stats.actionRequiredCount ?? stats.pendingValidationCount ?? actionRequiredRows.length ?? 0;
+  const healthPct = stats.totalEquipment
+    ? Math.round((stats.activeEquipment / stats.totalEquipment) * 100)
+    : 100;
+  const kpiItems = [
+    {
+      key: "devices",
+      to: "/client/devices",
+      icon: "mdi:devices",
+      value: stats.totalEquipment ?? 0,
+      label: t.kpiDevices,
+      tone: "blue",
+    },
+    {
+      key: "active",
+      to: "/client/devices",
+      icon: "mdi:check-circle-outline",
+      value: stats.activeEquipment ?? 0,
+      label: t.kpiActive,
+      tone: "green",
+    },
+    {
+      key: "tickets",
+      to: "/client/tickets",
+      icon: "mdi:ticket-outline",
+      value: stats.openTickets ?? 0,
+      label: t.kpiTickets,
+      tone: stats.openTickets > 0 ? "orange" : "green",
+    },
+    {
+      key: "vault",
+      to: "/client/documents",
+      icon: "mdi:file-document-outline",
+      value: stats.vaultFileCount ?? 0,
+      label: t.kpiVault,
+      tone: "violet",
+    },
+  ];
 
   return (
     <div className={`${styles.mainScrollFill} ${styles.portalPage}`}>
@@ -71,7 +76,7 @@ export default function ClientDashboard() {
               <span
                 className={styles.healthDot}
                 style={{
-                  background: healthPct >= 80 ? "#16a34a" : healthPct >= 50 ? "#f59e0b" : "#dc2626"
+                  background: healthPct >= 80 ? "#16a34a" : healthPct >= 50 ? "#f59e0b" : "#dc2626",
                 }}
               />
               {t.healthBadge.replace("{pct}", String(healthPct))}
@@ -80,13 +85,11 @@ export default function ClientDashboard() {
         />
 
         <div className={pageStyles.kpiRowFamily}>
-          {kpiItems.map(item => (
-            <Link
-              key={item.key}
-              to={item.to}
-              className={layout.kpiCard}
-            >
-              <div className={`${layout.kpiIconWrap} ${layout[`kpiIcon_${item.tone}`] || layout.kpiIcon_blue}`}>
+          {kpiItems.map((item) => (
+            <Link key={item.key} to={item.to} className={layout.kpiCard}>
+              <div
+                className={`${layout.kpiIconWrap} ${layout[`kpiIcon_${item.tone}`] || layout.kpiIcon_blue}`}
+              >
                 <Icon icon={item.icon} aria-hidden />
               </div>
               <div className={layout.kpiBody}>
@@ -109,13 +112,15 @@ export default function ClientDashboard() {
               </div>
             </div>
             <ul className={styles.actionRequiredList}>
-              {actionRequiredRows.map(ticket => (
+              {actionRequiredRows.map((ticket) => (
                 <li key={ticket.id}>
                   <Link to={`/client/tickets/${ticket.id}`} className={styles.actionRequiredLink}>
                     <span className={styles.actionRequiredTicketTitle}>{ticket.title}</span>
                     {ticket.resolutionValidation?.autoCloseAt ? (
                       <span className={styles.actionRequiredMeta}>
-                        {copy.formatAutoCloseAt(copy.formatPortalDateTime(ticket.resolutionValidation.autoCloseAt))}
+                        {copy.formatAutoCloseAt(
+                          copy.formatPortalDateTime(ticket.resolutionValidation.autoCloseAt),
+                        )}
                       </span>
                     ) : copy.isTicketPendingClientResponse(ticket) ? (
                       <span className={styles.actionRequiredMeta}>{t.pendingYourResponse}</span>
@@ -150,7 +155,7 @@ export default function ClientDashboard() {
                 </tr>
               </thead>
               <tbody>
-                {tickets.slice(0, 5).map(ticket => (
+                {tickets.slice(0, 5).map((ticket) => (
                   <tr key={ticket.id}>
                     <td>
                       <Link to={`/client/tickets/${ticket.id}`} className={portalStyles.tableLink}>
@@ -161,9 +166,17 @@ export default function ClientDashboard() {
                       {(() => {
                         const actionBadge = getPortalTicketActionRequiredBadge(ticket, copy);
                         if (actionBadge) {
-                          return <span className={portalStyles.validationPendingBadge}>{actionBadge.label}</span>;
+                          return (
+                            <span className={portalStyles.validationPendingBadge}>
+                              {actionBadge.label}
+                            </span>
+                          );
                         }
-                        return <span className={styles.badge}>{copy.getTicketStatus(ticket.status)}</span>;
+                        return (
+                          <span className={styles.badge}>
+                            {copy.getTicketStatus(ticket.status)}
+                          </span>
+                        );
                       })()}
                     </td>
                     <td>{copy.getTicketPriority(ticket.priority)}</td>

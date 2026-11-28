@@ -11,68 +11,53 @@ async function handleTestResponse(res) {
   return data;
 }
 
-export async function testCheckmkConnection({
-  apiUrl,
-  username,
-  password,
-  site,
-  verifyTls
-} = {}) {
+export async function testCheckmkConnection({ apiUrl, username, password, site, verifyTls } = {}) {
   const res = await fetch(`${API_BASE_URL}/checkmk/test`, {
     method: "POST",
     credentials: "include",
     headers: {
-      "Content-Type": "application/json"
+      "Content-Type": "application/json",
     },
     body: JSON.stringify({
       CHECKMK_API_URL: apiUrl,
       CHECKMK_USERNAME: username,
       CHECKMK_PASSWORD: password,
       CHECKMK_SITE: site,
-      CHECKMK_VERIFY_TLS: verifyTls
-    })
+      CHECKMK_VERIFY_TLS: verifyTls,
+    }),
   });
   return handleTestResponse(res);
 }
 
-export async function testHycuConnection({
-  apiUrl,
-  apiKey,
-  username,
-  password,
-  verifyTls
-} = {}) {
+export async function testHycuConnection({ apiUrl, apiKey, username, password, verifyTls } = {}) {
   const res = await fetch(`${API_BASE_URL}/hycu/test`, {
     method: "POST",
     credentials: "include",
     headers: {
-      "Content-Type": "application/json"
+      "Content-Type": "application/json",
     },
     body: JSON.stringify({
       HYCU_API_URL: apiUrl,
       HYCU_API_KEY: apiKey,
       HYCU_USERNAME: username,
       HYCU_PASSWORD: password,
-      HYCU_VERIFY_TLS: verifyTls
-    })
+      HYCU_VERIFY_TLS: verifyTls,
+    }),
   });
   return handleTestResponse(res);
 }
 
-export async function testUnifiConnection({
-  api = "site-manager",
-  apiKey
-} = {}) {
+export async function testUnifiConnection({ api = "site-manager", apiKey } = {}) {
   const res = await fetch(`${API_BASE_URL}/unifi/test`, {
     method: "POST",
     credentials: "include",
     headers: {
-      "Content-Type": "application/json"
+      "Content-Type": "application/json",
     },
     body: JSON.stringify({
       api,
-      apiKey
-    })
+      apiKey,
+    }),
   });
   return handleTestResponse(res);
 }
@@ -82,9 +67,9 @@ export async function testWhatsappConnection() {
     method: "POST",
     credentials: "include",
     headers: {
-      "Content-Type": "application/json"
+      "Content-Type": "application/json",
     },
-    body: JSON.stringify({})
+    body: JSON.stringify({}),
   });
   return handleTestResponse(res);
 }

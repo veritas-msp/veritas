@@ -4,7 +4,9 @@ import { ensureEntitySubscriptionsSchema } from "./ensureEntitySubscriptionsSche
 export const ENTITY_SUBSCRIPTION_TYPES = ["enterprise", "contact", "equipment"];
 
 function normalizeEntityType(raw) {
-  const value = String(raw || "").trim().toLowerCase();
+  const value = String(raw || "")
+    .trim()
+    .toLowerCase();
   return ENTITY_SUBSCRIPTION_TYPES.includes(value) ? value : null;
 }
 
@@ -22,7 +24,7 @@ function mapSubscriptionRow(row) {
     notifyEmail: row.notify_email === true,
     createdAt: row.created_at || null,
     label: row.label || null,
-    meta: row.meta || null
+    meta: row.meta || null,
   };
 }
 
@@ -40,15 +42,17 @@ export async function getSubscription(userId, entityType, entityId) {
      FROM v_b_entity_subscriptions
      WHERE user_id = $1 AND entity_type = $2 AND entity_id = $3
      LIMIT 1`,
-    [userId, type, id]
+    [userId, type, id],
   );
   return mapSubscriptionRow(result.rows[0]);
 }
 
-export async function upsertSubscription(userId, entityType, entityId, {
-  notifyInapp = true,
-  notifyEmail = false
-} = {}) {
+export async function upsertSubscription(
+  userId,
+  entityType,
+  entityId,
+  { notifyInapp = true, notifyEmail = false } = {},
+) {
   await ensureReady();
   const type = normalizeEntityType(entityType);
   const id = normalizeEntityId(entityId);
@@ -64,7 +68,7 @@ export async function upsertSubscription(userId, entityType, entityId, {
        notify_inapp = EXCLUDED.notify_inapp,
        notify_email = EXCLUDED.notify_email
      RETURNING user_id, entity_type, entity_id, notify_inapp, notify_email, created_at`,
-    [userId, type, id, notifyInapp !== false, notifyEmail === true]
+    [userId, type, id, notifyInapp !== false, notifyEmail === true],
   );
   return mapSubscriptionRow(result.rows[0]);
 }
@@ -77,7 +81,7 @@ export async function deleteSubscription(userId, entityType, entityId) {
   const result = await pool.query(
     `DELETE FROM v_b_entity_subscriptions
      WHERE user_id = $1 AND entity_type = $2 AND entity_id = $3`,
-    [userId, type, id]
+    [userId, type, id],
   );
   return result.rowCount > 0;
 }
@@ -94,21 +98,17 @@ export async function listSubscriberUserIds(entityType, entityId, { channel = "i
      WHERE entity_type = $1
        AND entity_id = $2
        AND ${channelColumn} = TRUE`,
-    [type, id]
+    [type, id],
   );
-  return result.rows.map(row => String(row.user_id)).filter(Boolean);
+  return result.rows.map((row) => String(row.user_id)).filter(Boolean);
 }
 
 function extractTicketEquipmentIds(ticket = {}) {
   const ids = new Set();
   const info = ticket.equipment_info;
   if (info && typeof info === "object") {
-    const candidates = [
-      info.equipmentId,
-      info.equipment_id,
-      info.id
-    ];
-    candidates.forEach(value => {
+    const candidates = [info.equipmentId, info.equipment_id, info.id];
+    candidates.forEach((value) => {
       const id = normalizeEntityId(value);
       if (id) ids.add(id);
     });
@@ -161,7 +161,7 @@ export async function loadTicketSubscriptionContext(ticketId) {
      FROM v_b_tickets t
      WHERE t.id = $1
      LIMIT 1`,
-    [ticketId]
+    [ticketId],
   );
   return result.rows[0] || null;
 }
@@ -174,7 +174,7 @@ export async function listTicketSubscriberUserIds(ticketOrId, { channel = "inapp
   } else if (!ticket.client_id && !ticket.requester_contact_id && ticket.id) {
     ticket = {
       ...ticket,
-      ...(await loadTicketSubscriptionContext(ticket.id) || {})
+      ...((await loadTicketSubscriptionContext(ticket.id)) || {}),
     };
   }
   if (!ticket) return [];
@@ -183,7 +183,7 @@ export async function listTicketSubscriberUserIds(ticketOrId, { channel = "inapp
   const addAll = async (entityType, entityId) => {
     if (!entityId) return;
     const users = await listSubscriberUserIds(entityType, entityId, { channel });
-    users.forEach(id => ids.add(id));
+    users.forEach((id) => ids.add(id));
   };
 
   await addAll("enterprise", ticket.client_id);
@@ -201,7 +201,7 @@ async function resolveEnterpriseLabel(entityId) {
      FROM v_b_clients
      WHERE id::text = $1
      LIMIT 1`,
-    [String(entityId)]
+    [String(entityId)],
   );
   const row = result.rows[0];
   if (!row) return { label: String(entityId), meta: null };
@@ -209,7 +209,7 @@ async function resolveEnterpriseLabel(entityId) {
   const name = String(row.name || "").trim() || String(entityId);
   return {
     label: code ? `${code} · ${name}` : name,
-    meta: { clientId: String(entityId), clientNumber: code || null }
+    meta: { clientId: String(entityId), clientNumber: code || null },
   };
 }
 
@@ -219,14 +219,14 @@ async function resolveContactLabel(entityId) {
      FROM v_b_contacts
      WHERE id::text = $1
      LIMIT 1`,
-    [String(entityId)]
+    [String(entityId)],
   );
   const row = result.rows[0];
   if (!row) return { label: String(entityId), meta: null };
   const fullName = `${row.prenom || ""} ${row.nom || ""}`.trim();
   return {
     label: fullName || row.email || String(entityId),
-    meta: { contactId: String(entityId), email: row.email || null }
+    meta: { contactId: String(entityId), email: row.email || null },
   };
 }
 
@@ -239,7 +239,7 @@ async function resolveEquipmentLabel(entityId) {
        WHERE equipment_id::text = $1
        ORDER BY updated_at DESC NULLS LAST, created_at DESC NULLS LAST
        LIMIT 1`,
-      [String(entityId)]
+      [String(entityId)],
     );
     const row = result.rows[0];
     if (row?.equipment_name) {
@@ -248,8 +248,8 @@ async function resolveEquipmentLabel(entityId) {
         meta: {
           equipmentId: String(entityId),
           clientId: row.client_id != null ? String(row.client_id) : null,
-          family: row.equipment_family || null
-        }
+          family: row.equipment_family || null,
+        },
       };
     }
   } catch {
@@ -257,7 +257,7 @@ async function resolveEquipmentLabel(entityId) {
   }
   return {
     label: `Équipement ${String(entityId).slice(0, 8)}`,
-    meta: { equipmentId: String(entityId) }
+    meta: { equipmentId: String(entityId) },
   };
 }
 
@@ -275,7 +275,7 @@ async function enrichSubscription(row) {
   return {
     ...base,
     label: resolved.label,
-    meta: resolved.meta
+    meta: resolved.meta,
   };
 }
 
@@ -287,7 +287,7 @@ export async function listSubscriptions(userId) {
      FROM v_b_entity_subscriptions
      WHERE user_id = $1
      ORDER BY created_at DESC`,
-    [userId]
+    [userId],
   );
   const enriched = [];
   for (const row of result.rows) {

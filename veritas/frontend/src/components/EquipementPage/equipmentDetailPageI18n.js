@@ -2,7 +2,11 @@ import { createLocaleGetter, interpolate } from "../../i18n/translate";
 import { getEquipmentModuleLabel } from "./equipmentModalsI18n";
 import { getFormFields } from "./equipmentFormFieldsI18n";
 import { localizeFormSection } from "./equipmentModalsI18n";
-import { canonicalizeComputerType, normalizeServerType, normalizeStorageType } from "./equipmentFormConfig";
+import {
+  canonicalizeComputerType,
+  normalizeServerType,
+  normalizeStorageType,
+} from "./equipmentFormConfig";
 const FR = {
   loading: "Chargement…",
   loadingTags: "Chargement des étiquettes…",
@@ -23,8 +27,10 @@ const FR = {
     unavailableSupervisionHint:
       "Associez cet équipement à un hôte CheckMK via le mapping pour activer la supervision.",
     unavailableSupervisionAction: "Configurer le mapping",
-    unavailableSupervisionType: "La supervision CheckMK n’est pas disponible pour ce type de matériel.",
-    unavailableSupervisionIntegration: "L’intégration CheckMK n’est pas activée sur cette instance.",
+    unavailableSupervisionType:
+      "La supervision CheckMK n’est pas disponible pour ce type de matériel.",
+    unavailableSupervisionIntegration:
+      "L’intégration CheckMK n’est pas activée sur cette instance.",
     general: "Synthèse RMM",
     rmm: "Agent RMM",
     synthese: "Synthèse RMM",
@@ -41,7 +47,7 @@ const FR = {
     history: "Historique",
     documents: "Documents",
     notes: "Notes",
-    logs: "Logs"
+    logs: "Logs",
   },
   rmmPane: {
     aria: "Sections Agent RMM",
@@ -49,15 +55,15 @@ const FR = {
     operations: "Cybersécurité",
     peripherals: "Software & peripherals",
     metrics: "Métriques",
-    historique: "Historique"
+    historique: "Historique",
   },
   supervisionPane: {
     aria: "Sections supervision",
     main: "Synthèse",
-    history: "Historique"
+    history: "Historique",
   },
   historyTab: {
-    subtitle: "Alertes récentes et périodes de maintenance de ce périphérique."
+    subtitle: "Alertes récentes et périodes de maintenance de ce périphérique.",
   },
   hero: {
     metaAria: "Informations matériel",
@@ -76,7 +82,8 @@ const FR = {
     maintenanceReasonLabel: "Motif",
     maintenanceAria: "Maintenance périphérique",
     maintenanceEndConfirmTitle: "Terminer la maintenance ?",
-    maintenanceEndConfirmMessage: "Les alertes de ce périphérique pourront à nouveau remonter dans le centre de supervision.",
+    maintenanceEndConfirmMessage:
+      "Les alertes de ce périphérique pourront à nouveau remonter dans le centre de supervision.",
     maintenanceEndConfirm: "Terminer",
     maintenanceOk: "Maintenance enregistrée",
     maintenanceEnded: "Maintenance terminée",
@@ -114,7 +121,7 @@ const FR = {
     availabilityLabel: "Disponibilité",
     servicesCritical: "Services critiques",
     servicesWarning: "Services en warning",
-    servicesOk: "Services OK"
+    servicesOk: "Services OK",
   },
   overview: {
     paneAria: "Vue d'ensemble informations matériel, RMM ou synthèse",
@@ -178,7 +185,7 @@ const FR = {
     colMessage: "Détail",
     colBy: "Par",
     colStatus: "Statut",
-    colInterface: "Interface"
+    colInterface: "Interface",
   },
   aside: {
     infoTitle: "Informations détaillées",
@@ -225,13 +232,13 @@ const FR = {
     statusOk: "OK",
     statusWarn: "Warn",
     statusUnmapped: "À mapper",
-    statusDown: "KO"
+    statusDown: "KO",
   },
   subscribe: {
     subscribe: "S’abonner aux notifications",
     unsubscribe: "Se désabonner",
     subscribedToast: "Abonnement activé",
-    unsubscribedToast: "Abonnement retiré"
+    unsubscribedToast: "Abonnement retiré",
   },
   specs: {
     title: "Fiche matériel",
@@ -247,20 +254,21 @@ const FR = {
     sourceRmm: "Agent RMM",
     sourceCheckmk: "CheckMK",
     openHaPeer: "Ouvrir la fiche du pair HA",
-    openHostServer: "Ouvrir la fiche du serveur hôte"
+    openHostServer: "Ouvrir la fiche du serveur hôte",
   },
   events: {
     title: "Événements liés",
     create: "Créer un événement",
     emptyTitle: "Aucun événement ni ticket",
-    emptyHint: "Planifiez une intervention ou consultez les tickets liés à ce matériel sur la période choisie.",
+    emptyHint:
+      "Planifiez une intervention ou consultez les tickets liés à ce matériel sur la période choisie.",
     searchPlaceholder: "Rechercher",
     searchAria: "Rechercher dans les événements liés",
     clearSearch: "Effacer la recherche",
     noMatch: "Aucun résultat pour « {query} »",
     colTitle: "Titre",
     colDate: "Date",
-    fallbackTitle: "Événement"
+    fallbackTitle: "Événement",
   },
   maintenanceHistory: {
     title: "Historique des maintenances",
@@ -284,7 +292,7 @@ const FR = {
     noReason: "—",
     durationMinutes: "{n} min",
     durationHours: "{n} h",
-    durationDays: "{n} j"
+    durationDays: "{n} j",
   },
   dateRange: {
     aria: "Filtrer par période",
@@ -295,8 +303,8 @@ const FR = {
       "7d": "7 j",
       "30d": "30 j",
       "90d": "3 mois",
-      "1y": "1 an"
-    }
+      "1y": "1 an",
+    },
   },
   activity: {
     colKind: "Type",
@@ -309,14 +317,14 @@ const FR = {
       in_progress: "En cours",
       pending: "En attente",
       resolved: "Résolu",
-      closed: "Clôturé"
+      closed: "Clôturé",
     },
     priority: {
       urgent: "Urgent",
       high: "Élevée",
       normal: "Normale",
-      low: "Basse"
-    }
+      low: "Basse",
+    },
   },
   stats: {
     title: "Statistiques",
@@ -339,7 +347,7 @@ const FR = {
     rmmYes: "Géré par agent",
     lastSync: "Dernière remontée",
     createdInVeritas: "Créé dans Veritas",
-    avgResolution: "Délai moyen de résolution : {hours} h"
+    avgResolution: "Délai moyen de résolution : {hours} h",
   },
   documents: {
     subtitle: "Factures, schémas, manuels et pièces jointes liés à ce matériel.",
@@ -379,7 +387,7 @@ const FR = {
       cancel: "Annuler",
       upload: "Ajouter",
       uploading: "Envoi…",
-      closeAria: "Fermer"
+      closeAria: "Fermer",
     },
     categoryLabels: {
       "Facture / garantie": "Facture / garantie",
@@ -387,7 +395,7 @@ const FR = {
       Configuration: "Configuration",
       Manuel: "Manuel",
       Procédure: "Procédure",
-      Autre: "Autre"
+      Autre: "Autre",
     },
     bulk: {
       selected: "sélectionné",
@@ -400,7 +408,7 @@ const FR = {
       deleteTitle: "Supprimer la sélection",
       deleteMessage: "Supprimer {count} document ? Cette action est irréversible.",
       deleteMessagePlural: "Supprimer {count} documents ? Cette action est irréversible.",
-      deleteConfirm: "Supprimer"
+      deleteConfirm: "Supprimer",
     },
     toasts: {
       loadError: "Impossible de charger les documents",
@@ -411,8 +419,8 @@ const FR = {
       bulkDeletedPlural: "{count} documents supprimés",
       bulkDeletePartial: "{deleted} supprimé(s), {failed} en échec",
       bulkDeleteError: "Impossible de supprimer la sélection",
-      deleteError: "Erreur lors de la suppression"
-    }
+      deleteError: "Erreur lors de la suppression",
+    },
   },
   notes: {
     sidebarTitle: "Notes",
@@ -444,7 +452,7 @@ const FR = {
       publicTitle: "Publique",
       publicHint: "Visible sur le portail client",
       addBtn: "Ajouter",
-      saveBtn: "Enregistrer"
+      saveBtn: "Enregistrer",
     },
     toasts: {
       loadError: "Impossible de charger les notes",
@@ -452,24 +460,25 @@ const FR = {
       updated: "Note mise à jour",
       deleted: "Note supprimée",
       saveError: "Erreur lors de l'enregistrement de la note",
-      deleteError: "Erreur lors de la suppression de la note"
-    }
+      deleteError: "Erreur lors de la suppression de la note",
+    },
   },
   alertSettings: {
     statusSuspended: "Suspendues",
     statusActive: "Actives",
     statusDisabled: "Désactivées",
     durations: {
-      "60": "1 heure",
-      "120": "2 heures",
-      "240": "4 heures",
-      "1440": "24 heures",
-      "10080": "7 jours",
-      "43200": "30 jours"
+      60: "1 heure",
+      120: "2 heures",
+      240: "4 heures",
+      1440: "24 heures",
+      10080: "7 jours",
+      43200: "30 jours",
     },
     modal: {
       title: "Alertes supervision",
-      subtitle: "Par défaut, aucun ticket automatique. Activez ou suspendez les alertes pour ce périphérique (CheckMK ou agent RMM).",
+      subtitle:
+        "Par défaut, aucun ticket automatique. Activez ou suspendez les alertes pour ce périphérique (CheckMK ou agent RMM).",
       unavailable: "Identifiant périphérique indisponible · gestion des alertes impossible.",
       currentStatus: "État actuel",
       mode: "Mode",
@@ -489,7 +498,7 @@ const FR = {
       close: "Fermer",
       cancel: "Annuler",
       save: "Enregistrer",
-      saving: "Enregistrement…"
+      saving: "Enregistrement…",
     },
     toasts: {
       loadError: "Impossible de charger les alertes",
@@ -498,18 +507,18 @@ const FR = {
       suspended: "Alertes suspendues pour ce périphérique",
       reactivated: "Alertes réactivées",
       saveError: "Erreur lors de l'enregistrement",
-      untilInvalid: "Choisissez une date et une heure dans le futur"
-    }
+      untilInvalid: "Choisissez une date et une heure dans le futur",
+    },
   },
   metrics: {
     unavailableTitle: "Métriques indisponibles",
-    unavailableHint: "L'agent RMM doit être enrôlé pour afficher l'historique."
+    unavailableHint: "L'agent RMM doit être enrôlé pour afficher l'historique.",
   },
   activityPane: {
     aria: "Type d'activité",
     metrics: "Métriques",
     veritas: "Interventions",
-    maintenance: "Maintenance"
+    maintenance: "Maintenance",
   },
   logs: {
     title: "Journal d'activité",
@@ -535,10 +544,10 @@ const FR = {
       user: "Actions utilisateur",
       modifications: "Modifications de champs",
       rmm: "Agent RMM",
-      remote: "Connexions distantes"
+      remote: "Connexions distantes",
     },
     purgeNone: "Aucun log à supprimer",
-    purgeSuccess: "{count} log(s) supprimé(s)"
+    purgeSuccess: "{count} log(s) supprimé(s)",
   },
   agent: {
     online: "En ligne",
@@ -551,7 +560,7 @@ const FR = {
     tooltipLastInventory: "Dernier inventaire : {when}",
     tooltipManualEntry: "Poste saisi manuellement (sans agent RMM)",
     chip: "Agent v{version}",
-    versionTitle: "Version de l'agent RMM installé sur ce poste"
+    versionTitle: "Version de l'agent RMM installé sur ce poste",
   },
   rmm: {
     title: "Surveillance RMM",
@@ -578,7 +587,8 @@ const FR = {
       loadingMore: "Chargement…",
       loadMore: "Charger plus",
       emptyTitle: "Aucune communication RMM",
-      emptyHint: "Les heartbeats, syncs et commandes apparaîtront ici dès que l’agent échange avec Veritas.",
+      emptyHint:
+        "Les heartbeats, syncs et commandes apparaîtront ici dès que l’agent échange avec Veritas.",
       timelineAria: "Journal des communications RMM",
       viewDetails: "Détails",
       unknownAction: "Événement RMM",
@@ -586,13 +596,17 @@ const FR = {
       version: "v",
       modeFull: "sync complet",
       modeLight: "léger",
-      serverTriggered: "déclenché serveur"
+      serverTriggered: "déclenché serveur",
     },
-    installAgentGeneral: "Poste géré manuellement dans Veritas. Installez l'agent Veritas sur le PC pour remonter automatiquement l'inventaire (OS, réseau, matériel, correctifs…).",
-    installAgentPeripherals: "Installez l'agent Veritas sur ce poste pour remonter imprimantes, écrans et logiciels.",
+    installAgentGeneral:
+      "Poste géré manuellement dans Veritas. Installez l'agent Veritas sur le PC pour remonter automatiquement l'inventaire (OS, réseau, matériel, correctifs…).",
+    installAgentPeripherals:
+      "Installez l'agent Veritas sur ce poste pour remonter imprimantes, écrans et logiciels.",
     peripheralsEmptyTitle: "Aucun périphérique ni logiciel remonté",
-    peripheralsEmptyHint: "Lancez un sync complet de l'agent pour peupler imprimantes, écrans et logiciels sur cet onglet.",
-    installAgentOperations: "Installez l'agent Veritas sur ce poste pour suivre les mises à jour Windows, BitLocker et les services critiques.",
+    peripheralsEmptyHint:
+      "Lancez un sync complet de l'agent pour peupler imprimantes, écrans et logiciels sur cet onglet.",
+    installAgentOperations:
+      "Installez l'agent Veritas sur ce poste pour suivre les mises à jour Windows, BitLocker et les services critiques.",
     syncPending: {
       title: "Sync complet demandé",
       bannerTitle: "Sync complet en attente",
@@ -605,7 +619,7 @@ const FR = {
       cancel: "Annuler",
       nextAgentPass: "En attente du prochain passage de l'agent",
       wuaNote: "Sync complet demandé · analyse WUA {when}.",
-      nextAgentPassLabel: "au prochain passage agent"
+      nextAgentPassLabel: "au prochain passage agent",
     },
     agentUpdate: {
       eyebrow: "Agent RMM",
@@ -618,9 +632,10 @@ const FR = {
       stepConfirming: "En attente de confirmation",
       awaitingConfirmShort: "…",
       progressHint: "Progression estimée (pas de % réel côté MSI).",
-      progressHintConfirm: "Un heartbeat est redemandé automatiquement toutes les ~15 s jusqu'à confirmation de la nouvelle version.",
+      progressHintConfirm:
+        "Un heartbeat est redemandé automatiquement toutes les ~15 s jusqu'à confirmation de la nouvelle version.",
       requested: "Demandée {when}",
-      cancel: "Annuler la mise à jour"
+      cancel: "Annuler la mise à jour",
     },
     instant: {
       aria: "Instantané agent",
@@ -641,7 +656,7 @@ const FR = {
       cpuMissing: "CPU non remonté par l'agent",
       ramMissing: "RAM non remontée par l'agent",
       diskMissing: "Aucun volume disque remonté par l'agent",
-      diskCapacityMissing: "{title} · capacité non remontée"
+      diskCapacityMissing: "{title} · capacité non remontée",
     },
     overview: {
       aria: "Vue matériel du poste",
@@ -690,7 +705,8 @@ const FR = {
       ramSpeed: "Fréquence",
       scoreTitle: "Note du périphérique",
       scoreBreakdownTitle: "Détail du calcul",
-      scoreBreakdownHint: "Départ à 100. Chaque critère OK maintient la note ; un problème retire des points.",
+      scoreBreakdownHint:
+        "Départ à 100. Chaque critère OK maintient la note ; un problème retire des points.",
       scoreBreakdownEmpty: "Pas encore assez de données pour détailler la note.",
       scoreStatusOk: "OK",
       scoreStatusBad: "À traiter",
@@ -705,8 +721,8 @@ const FR = {
         updates: "Mises à jour",
         services: "Services",
         online: "Connexion agent",
-        disk: "Espace disque"
-      }
+        disk: "Espace disque",
+      },
     },
     cyber: {
       aria: "Cybersécurité du poste",
@@ -746,7 +762,7 @@ const FR = {
       no: "Non",
       on: "On",
       off: "Off",
-      unknown: "—"
+      unknown: "—",
     },
     inventoryOverview: {
       aria: "Applications, partages et périphériques",
@@ -767,7 +783,7 @@ const FR = {
       colVersion: "Version",
       colPublisher: "Éditeur",
       online: "En ligne",
-      offline: "Hors ligne"
+      offline: "Hors ligne",
     },
     fields: {
       workstation: "Poste",
@@ -811,8 +827,8 @@ const FR = {
       disabled: "Désactivé",
       sensors: "Capteurs",
       maxTemperature: "Température max.",
-      battery: "Batterie"
-    }
+      battery: "Batterie",
+    },
   },
   fields: {
     clientName: "Entreprise",
@@ -891,24 +907,25 @@ const FR = {
     nbPrises: "Nombre de prises",
     dateBatterie: "Date batterie",
     commentaire: "Notes",
-    assignedSsids: "SSID"
+    assignedSsids: "SSID",
   },
   formatValues: {
     yes: "Oui",
     no: "Non",
     ipNonFixe: "IP non fixe",
     principale: "Principale",
-    assignedSsids: "{count} SSID assigné(s)"
+    assignedSsids: "{count} SSID assigné(s)",
   },
   relative: {
     justNow: "à l'instant",
     minutesAgo: "il y a {count} min",
     hoursAgo: "il y a {count} h",
-    daysAgo: "il y a {count} j"
+    daysAgo: "il y a {count} j",
   },
   alertsGlance: {
     title: "Historique des alertes",
-    subtitle: "Alertes natives Veritas et événements/notifications de supervision (intégration) sur 30 jours",
+    subtitle:
+      "Alertes natives Veritas et événements/notifications de supervision (intégration) sur 30 jours",
     emptyTitle: "Aucune alerte",
     empty: "Aucune alerte sur les 30 derniers jours pour cet équipement.",
     emptyHint: "Les alertes Veritas et de supervision apparaîtront ici.",
@@ -922,7 +939,7 @@ const FR = {
       devices: "Périphérique",
       backups: "Sauvegarde",
       contracts: "Contrat",
-      rmm: "RMM"
+      rmm: "RMM",
     },
     status: {
       open: "Ouverte",
@@ -930,32 +947,35 @@ const FR = {
       linked: "Liée",
       closed: "Close",
       pending: "En attente",
-      processed: "Traitée"
+      processed: "Traitée",
     },
     severity: {
       critical: "Critique",
       warning: "Warning",
-      info: "Info"
+      info: "Info",
     },
     eventTypes: {
       criterion_activated: "Déclenchée",
       criterion_resolved: "Résolue",
       alert: "Alerte",
       checkmk_event: "CheckMK · événement",
-      checkmk_notification: "CheckMK · notification"
-    }
+      checkmk_notification: "CheckMK · notification",
+    },
   },
   toasts: {
     rmmAgentNotFound: "Agent RMM introuvable pour ce poste",
     fullSyncRequested: "Sync complet demandé.",
     fullSyncRequestedFast: "Sync complet demandé · l'agent le traite sous ~30 s.",
-    fullSyncRequestedOffline: "Sync complet demandé · l'agent est hors ligne, il partira à son retour.",
+    fullSyncRequestedOffline:
+      "Sync complet demandé · l'agent est hors ligne, il partira à son retour.",
     fullSyncRequestedWithCollection: "Sync complet demandé · prochaine récolte {label}",
     fullSyncRequestError: "Impossible de demander le sync complet",
     fullSyncCancelled: "Demande de sync complet annulée.",
     fullSyncCancelError: "Impossible d'annuler le sync complet",
-    agentUpdateRequested: "Mise à jour agent demandée · v{version} sera poussée au prochain passage.",
-    agentUpdateRequestedFast: "Mise à jour agent demandée · l'agent traite sous ~30 s (v{version}).",
+    agentUpdateRequested:
+      "Mise à jour agent demandée · v{version} sera poussée au prochain passage.",
+    agentUpdateRequestedFast:
+      "Mise à jour agent demandée · l'agent traite sous ~30 s (v{version}).",
     agentUpdateAlreadyLatest: "L'agent est déjà à jour (v{version}).",
     agentUpdateRequestError: "Impossible de demander la mise à jour de l'agent",
     agentUpdateCancelled: "Demande de mise à jour agent annulée.",
@@ -972,7 +992,7 @@ const FR = {
     checkmkSyncSuccess: "Données CheckMK actualisées.",
     checkmkSyncSkipped: "Sync CheckMK ignorée (données déjà récentes ou sync suspendue).",
     checkmkSyncError: "Échec de l'actualisation CheckMK.",
-    checkmkSyncMissingParams: "Impossible d'actualiser CheckMK (équipement ou mapping incomplets)."
+    checkmkSyncMissingParams: "Impossible d'actualiser CheckMK (équipement ou mapping incomplets).",
   },
   types: {
     serverVirtual: "Serveur virtuel",
@@ -990,7 +1010,7 @@ const FR = {
       Câble: "Câble",
       Radio: "Radio",
       "SD-WAN": "SD-WAN",
-      Autre: "Autre"
+      Autre: "Autre",
     },
     extraModuleLabels: {
       NAS: "Stockage",
@@ -1000,9 +1020,9 @@ const FR = {
       "Robot de sauvegarde": "Robot de sauvegarde",
       "Disque dur externe": "Disque dur externe",
       "Stockage virtuel": "Stockage virtuel",
-      "Stockage cloud": "Stockage cloud"
-    }
-  }
+      "Stockage cloud": "Stockage cloud",
+    },
+  },
 };
 const EN = {
   loading: "Loading…",
@@ -1018,8 +1038,7 @@ const EN = {
     unavailableRmmHint:
       "Install the Veritas (RMM) agent on this device to enable this section and report inventory, cybersecurity and metrics.",
     unavailableRmmTypeTitle: "Workstations only",
-    unavailableRmmTypeHint:
-      "This section is only available for computers managed by an RMM agent.",
+    unavailableRmmTypeHint: "This section is only available for computers managed by an RMM agent.",
     rmm: "RMM agent",
     unavailableSupervisionTitle: "Supervision not enabled",
     unavailableSupervisionHint:
@@ -1042,7 +1061,7 @@ const EN = {
     history: "History",
     documents: "Documents",
     notes: "Notes",
-    logs: "Logs"
+    logs: "Logs",
   },
   rmmPane: {
     aria: "RMM agent sections",
@@ -1050,15 +1069,15 @@ const EN = {
     operations: "Cybersecurity",
     peripherals: "Software & peripherals",
     metrics: "Metrics",
-    historique: "History"
+    historique: "History",
   },
   supervisionPane: {
     aria: "Supervision sections",
     main: "Overview",
-    history: "History"
+    history: "History",
   },
   historyTab: {
-    subtitle: "Recent alerts and maintenance periods for this device."
+    subtitle: "Recent alerts and maintenance periods for this device.",
   },
   hero: {
     metaAria: "Hardware information",
@@ -1077,7 +1096,8 @@ const EN = {
     maintenanceReasonLabel: "Reason",
     maintenanceAria: "Device maintenance",
     maintenanceEndConfirmTitle: "End maintenance?",
-    maintenanceEndConfirmMessage: "Alerts for this device can appear again in the supervision center.",
+    maintenanceEndConfirmMessage:
+      "Alerts for this device can appear again in the supervision center.",
     maintenanceEndConfirm: "End",
     maintenanceOk: "Maintenance recorded",
     maintenanceEnded: "Maintenance ended",
@@ -1115,7 +1135,7 @@ const EN = {
     availabilityLabel: "Availability",
     servicesCritical: "Critical services",
     servicesWarning: "Warning services",
-    servicesOk: "OK services"
+    servicesOk: "OK services",
   },
   overview: {
     paneAria: "Overview hardware info, RMM or summary",
@@ -1179,7 +1199,7 @@ const EN = {
     colMessage: "Detail",
     colBy: "By",
     colStatus: "Status",
-    colInterface: "Interface"
+    colInterface: "Interface",
   },
   aside: {
     infoTitle: "Detailed information",
@@ -1226,13 +1246,13 @@ const EN = {
     statusUnmapped: "Unmapped",
     statusOk: "OK",
     statusWarn: "Warn",
-    statusDown: "Down"
+    statusDown: "Down",
   },
   subscribe: {
     subscribe: "Subscribe to notifications",
     unsubscribe: "Unsubscribe",
     subscribedToast: "Subscription enabled",
-    unsubscribedToast: "Subscription removed"
+    unsubscribedToast: "Subscription removed",
   },
   specs: {
     title: "Hardware record",
@@ -1248,20 +1268,21 @@ const EN = {
     sourceRmm: "RMM agent",
     sourceCheckmk: "CheckMK",
     openHaPeer: "Open HA peer record",
-    openHostServer: "Open host server record"
+    openHostServer: "Open host server record",
   },
   events: {
     title: "Related events",
     create: "Create event",
     emptyTitle: "No events or tickets",
-    emptyHint: "Schedule maintenance or review tickets linked to this device for the selected period.",
+    emptyHint:
+      "Schedule maintenance or review tickets linked to this device for the selected period.",
     searchPlaceholder: "Search",
     searchAria: "Search related events",
     clearSearch: "Clear search",
     noMatch: "No results for “{query}”",
     colTitle: "Title",
     colDate: "Date",
-    fallbackTitle: "Event"
+    fallbackTitle: "Event",
   },
   maintenanceHistory: {
     title: "Maintenance history",
@@ -1285,7 +1306,7 @@ const EN = {
     noReason: "—",
     durationMinutes: "{n} min",
     durationHours: "{n} h",
-    durationDays: "{n} d"
+    durationDays: "{n} d",
   },
   dateRange: {
     aria: "Filter by period",
@@ -1296,8 +1317,8 @@ const EN = {
       "7d": "7 d",
       "30d": "30 d",
       "90d": "3 mo",
-      "1y": "1 y"
-    }
+      "1y": "1 y",
+    },
   },
   activity: {
     colKind: "Type",
@@ -1310,14 +1331,14 @@ const EN = {
       in_progress: "In progress",
       pending: "Pending",
       resolved: "Resolved",
-      closed: "Closed"
+      closed: "Closed",
     },
     priority: {
       urgent: "Urgent",
       high: "High",
       normal: "Normal",
-      low: "Low"
-    }
+      low: "Low",
+    },
   },
   stats: {
     title: "Statistics",
@@ -1340,7 +1361,7 @@ const EN = {
     rmmYes: "Agent managed",
     lastSync: "Last sync",
     createdInVeritas: "Created in Veritas",
-    avgResolution: "Average resolution time: {hours} h"
+    avgResolution: "Average resolution time: {hours} h",
   },
   documents: {
     subtitle: "Invoices, diagrams, manuals and attachments linked to this device.",
@@ -1380,7 +1401,7 @@ const EN = {
       cancel: "Cancel",
       upload: "Add",
       uploading: "Uploading…",
-      closeAria: "Close"
+      closeAria: "Close",
     },
     categoryLabels: {
       "Facture / garantie": "Invoice / warranty",
@@ -1388,7 +1409,7 @@ const EN = {
       Configuration: "Configuration",
       Manuel: "Manual",
       Procédure: "Procedure",
-      Autre: "Other"
+      Autre: "Other",
     },
     bulk: {
       selected: "selected",
@@ -1401,7 +1422,7 @@ const EN = {
       deleteTitle: "Delete selection",
       deleteMessage: "Delete {count} document? This cannot be undone.",
       deleteMessagePlural: "Delete {count} documents? This cannot be undone.",
-      deleteConfirm: "Delete"
+      deleteConfirm: "Delete",
     },
     toasts: {
       loadError: "Unable to load documents",
@@ -1412,8 +1433,8 @@ const EN = {
       bulkDeletedPlural: "{count} documents deleted",
       bulkDeletePartial: "{deleted} deleted, {failed} failed",
       bulkDeleteError: "Unable to delete selection",
-      deleteError: "Unable to delete document"
-    }
+      deleteError: "Unable to delete document",
+    },
   },
   notes: {
     sidebarTitle: "Notes",
@@ -1445,7 +1466,7 @@ const EN = {
       publicTitle: "Public",
       publicHint: "Visible on the client portal",
       addBtn: "Add",
-      saveBtn: "Save"
+      saveBtn: "Save",
     },
     toasts: {
       loadError: "Unable to load notes",
@@ -1453,24 +1474,25 @@ const EN = {
       updated: "Note updated",
       deleted: "Note deleted",
       saveError: "Unable to save note",
-      deleteError: "Unable to delete note"
-    }
+      deleteError: "Unable to delete note",
+    },
   },
   alertSettings: {
     statusSuspended: "Suspended",
     statusActive: "Active",
     statusDisabled: "Disabled",
     durations: {
-      "60": "1 hour",
-      "120": "2 hours",
-      "240": "4 hours",
-      "1440": "24 hours",
-      "10080": "7 days",
-      "43200": "30 days"
+      60: "1 hour",
+      120: "2 hours",
+      240: "4 hours",
+      1440: "24 hours",
+      10080: "7 days",
+      43200: "30 days",
     },
     modal: {
       title: "Monitoring alerts",
-      subtitle: "By default, no automatic tickets. Enable or suspend alerts for this device (CheckMK or RMM agent).",
+      subtitle:
+        "By default, no automatic tickets. Enable or suspend alerts for this device (CheckMK or RMM agent).",
       unavailable: "Device identifier unavailable · cannot manage alerts.",
       currentStatus: "Current status",
       mode: "Mode",
@@ -1490,7 +1512,7 @@ const EN = {
       close: "Close",
       cancel: "Cancel",
       save: "Save",
-      saving: "Saving…"
+      saving: "Saving…",
     },
     toasts: {
       loadError: "Unable to load alerts",
@@ -1499,18 +1521,18 @@ const EN = {
       suspended: "Alerts suspended for this device",
       reactivated: "Alerts re-enabled",
       saveError: "Unable to save settings",
-      untilInvalid: "Pick a date and time in the future"
-    }
+      untilInvalid: "Pick a date and time in the future",
+    },
   },
   metrics: {
     unavailableTitle: "Metrics unavailable",
-    unavailableHint: "The RMM agent must be enrolled to show history."
+    unavailableHint: "The RMM agent must be enrolled to show history.",
   },
   activityPane: {
     aria: "Activity type",
     metrics: "Metrics",
     veritas: "Interventions",
-    maintenance: "Maintenance"
+    maintenance: "Maintenance",
   },
   logs: {
     title: "Activity log",
@@ -1536,10 +1558,10 @@ const EN = {
       user: "User actions",
       modifications: "Field changes",
       rmm: "RMM agent",
-      remote: "Remote connections"
+      remote: "Remote connections",
     },
     purgeNone: "No logs to delete",
-    purgeSuccess: "{count} log(s) deleted"
+    purgeSuccess: "{count} log(s) deleted",
   },
   agent: {
     online: "Online",
@@ -1552,7 +1574,7 @@ const EN = {
     tooltipLastInventory: "Last inventory: {when}",
     tooltipManualEntry: "Manually entered workstation (no RMM agent)",
     chip: "Agent v{version}",
-    versionTitle: "RMM agent version installed on this workstation"
+    versionTitle: "RMM agent version installed on this workstation",
   },
   rmm: {
     title: "RMM monitoring",
@@ -1587,13 +1609,17 @@ const EN = {
       version: "v",
       modeFull: "full sync",
       modeLight: "light",
-      serverTriggered: "server-triggered"
+      serverTriggered: "server-triggered",
     },
-    installAgentGeneral: "Workstation managed manually in Veritas. Install the Veritas agent on the PC to automatically report inventory (OS, network, hardware, patches…).",
-    installAgentPeripherals: "Install the Veritas agent on this workstation to report printers, displays and software.",
+    installAgentGeneral:
+      "Workstation managed manually in Veritas. Install the Veritas agent on the PC to automatically report inventory (OS, network, hardware, patches…).",
+    installAgentPeripherals:
+      "Install the Veritas agent on this workstation to report printers, displays and software.",
     peripheralsEmptyTitle: "No printer, display, or software reported yet",
-    peripheralsEmptyHint: "Run a full agent sync to populate printers, displays and software on this tab.",
-    installAgentOperations: "Install the Veritas agent on this workstation to track Windows updates, BitLocker and critical services.",
+    peripheralsEmptyHint:
+      "Run a full agent sync to populate printers, displays and software on this tab.",
+    installAgentOperations:
+      "Install the Veritas agent on this workstation to track Windows updates, BitLocker and critical services.",
     syncPending: {
       title: "Full sync requested",
       bannerTitle: "Full sync pending",
@@ -1606,7 +1632,7 @@ const EN = {
       cancel: "Cancel",
       nextAgentPass: "Waiting for next agent pass",
       wuaNote: "Full sync requested · WUA scan {when}.",
-      nextAgentPassLabel: "on next agent pass"
+      nextAgentPassLabel: "on next agent pass",
     },
     agentUpdate: {
       eyebrow: "RMM agent",
@@ -1619,9 +1645,10 @@ const EN = {
       stepConfirming: "Awaiting confirmation",
       awaitingConfirmShort: "…",
       progressHint: "Estimated progress (no real MSI percentage).",
-      progressHintConfirm: "A heartbeat is re-requested automatically every ~15 s until the new version is confirmed.",
+      progressHintConfirm:
+        "A heartbeat is re-requested automatically every ~15 s until the new version is confirmed.",
       requested: "Requested {when}",
-      cancel: "Cancel update"
+      cancel: "Cancel update",
     },
     instant: {
       aria: "Agent snapshot",
@@ -1642,7 +1669,7 @@ const EN = {
       cpuMissing: "CPU not reported by agent",
       ramMissing: "RAM not reported by agent",
       diskMissing: "No disk volume reported by agent",
-      diskCapacityMissing: "{title} · capacity not reported"
+      diskCapacityMissing: "{title} · capacity not reported",
     },
     overview: {
       aria: "Workstation hardware overview",
@@ -1691,7 +1718,8 @@ const EN = {
       ramSpeed: "Speed",
       scoreTitle: "Device score",
       scoreBreakdownTitle: "Score breakdown",
-      scoreBreakdownHint: "Starts at 100. Each healthy check keeps the score; issues subtract points.",
+      scoreBreakdownHint:
+        "Starts at 100. Each healthy check keeps the score; issues subtract points.",
       scoreBreakdownEmpty: "Not enough data yet to explain the score.",
       scoreStatusOk: "OK",
       scoreStatusBad: "Needs attention",
@@ -1706,8 +1734,8 @@ const EN = {
         updates: "Updates",
         services: "Services",
         online: "Agent online",
-        disk: "Disk space"
-      }
+        disk: "Disk space",
+      },
     },
     cyber: {
       aria: "Device cybersecurity",
@@ -1747,7 +1775,7 @@ const EN = {
       no: "No",
       on: "On",
       off: "Off",
-      unknown: "—"
+      unknown: "—",
     },
     inventoryOverview: {
       aria: "Applications, shares and peripherals",
@@ -1768,7 +1796,7 @@ const EN = {
       colVersion: "Version",
       colPublisher: "Publisher",
       online: "Online",
-      offline: "Offline"
+      offline: "Offline",
     },
     fields: {
       workstation: "Workstation",
@@ -1812,8 +1840,8 @@ const EN = {
       disabled: "Disabled",
       sensors: "Sensors",
       maxTemperature: "Max. temperature",
-      battery: "Battery"
-    }
+      battery: "Battery",
+    },
   },
   fields: {
     clientName: "Company",
@@ -1892,24 +1920,25 @@ const EN = {
     nbPrises: "Outlet count",
     dateBatterie: "Battery date",
     commentaire: "Notes",
-    assignedSsids: "SSID"
+    assignedSsids: "SSID",
   },
   formatValues: {
     yes: "Yes",
     no: "No",
     ipNonFixe: "Non-fixed IP",
     principale: "Primary",
-    assignedSsids: "{count} assigned SSID(s)"
+    assignedSsids: "{count} assigned SSID(s)",
   },
   relative: {
     justNow: "just now",
     minutesAgo: "{count} min ago",
     hoursAgo: "{count} h ago",
-    daysAgo: "{count} d ago"
+    daysAgo: "{count} d ago",
   },
   alertsGlance: {
     title: "Alert history",
-    subtitle: "Native Veritas alerts and supervision events/notifications (integration) over 30 days",
+    subtitle:
+      "Native Veritas alerts and supervision events/notifications (integration) over 30 days",
     emptyTitle: "No alerts",
     empty: "No alerts in the last 30 days for this equipment.",
     emptyHint: "Veritas and supervision alerts will appear here.",
@@ -1923,7 +1952,7 @@ const EN = {
       devices: "Device",
       backups: "Backup",
       contracts: "Contract",
-      rmm: "RMM"
+      rmm: "RMM",
     },
     status: {
       open: "Open",
@@ -1931,32 +1960,34 @@ const EN = {
       linked: "Linked",
       closed: "Closed",
       pending: "Pending",
-      processed: "Processed"
+      processed: "Processed",
     },
     severity: {
       critical: "Critical",
       warning: "Warning",
-      info: "Info"
+      info: "Info",
     },
     eventTypes: {
       criterion_activated: "Triggered",
       criterion_resolved: "Resolved",
       alert: "Alert",
       checkmk_event: "CheckMK · event",
-      checkmk_notification: "CheckMK · notification"
-    }
+      checkmk_notification: "CheckMK · notification",
+    },
   },
   toasts: {
     rmmAgentNotFound: "RMM agent not found for this workstation",
     fullSyncRequested: "Full sync requested.",
     fullSyncRequestedFast: "Full sync requested · the agent picks it up within ~30 s.",
-    fullSyncRequestedOffline: "Full sync requested · the agent is offline and will run it when it reconnects.",
+    fullSyncRequestedOffline:
+      "Full sync requested · the agent is offline and will run it when it reconnects.",
     fullSyncRequestedWithCollection: "Full sync requested · next collection {label}",
     fullSyncRequestError: "Unable to request full sync",
     fullSyncCancelled: "Full sync request cancelled.",
     fullSyncCancelError: "Unable to cancel full sync",
     agentUpdateRequested: "Agent update requested · v{version} will be pushed on the next pass.",
-    agentUpdateRequestedFast: "Agent update requested · the agent picks it up within ~30 s (v{version}).",
+    agentUpdateRequestedFast:
+      "Agent update requested · the agent picks it up within ~30 s (v{version}).",
     agentUpdateAlreadyLatest: "Agent is already up to date (v{version}).",
     agentUpdateRequestError: "Unable to request agent update",
     agentUpdateCancelled: "Agent update request cancelled.",
@@ -1973,7 +2004,7 @@ const EN = {
     checkmkSyncSuccess: "CheckMK data refreshed.",
     checkmkSyncSkipped: "CheckMK sync skipped (data already fresh or sync suspended).",
     checkmkSyncError: "CheckMK refresh failed.",
-    checkmkSyncMissingParams: "Unable to refresh CheckMK (incomplete equipment or mapping)."
+    checkmkSyncMissingParams: "Unable to refresh CheckMK (incomplete equipment or mapping).",
   },
   types: {
     serverVirtual: "Virtual server",
@@ -1991,7 +2022,7 @@ const EN = {
       Câble: "Cable",
       Radio: "Radio",
       "SD-WAN": "SD-WAN",
-      Autre: "Other"
+      Autre: "Other",
     },
     extraModuleLabels: {
       NAS: "Storage",
@@ -2001,9 +2032,9 @@ const EN = {
       "Robot de sauvegarde": "Backup robot",
       "Disque dur externe": "External hard drive",
       "Stockage virtuel": "Virtual storage",
-      "Stockage cloud": "Cloud storage"
-    }
-  }
+      "Stockage cloud": "Cloud storage",
+    },
+  },
 };
 const DE = {
   ...EN,
@@ -2018,7 +2049,7 @@ const DE = {
     createdInVeritas: "Erstellt am {date}",
     active: "Aktiv",
     inactive: "Inaktiv",
-    maintenanceBadge: "In Wartung"
+    maintenanceBadge: "In Wartung",
   },
   tabs: {
     ...EN.tabs,
@@ -2038,12 +2069,12 @@ const DE = {
     history: "Historie",
     documents: "Dokumente",
     notes: "Notizen",
-    logs: "Logs"
+    logs: "Logs",
   },
   supervisionPane: {
     ...EN.supervisionPane,
     main: "Übersicht",
-    history: "Historie"
+    history: "Historie",
   },
   notes: {
     ...EN.notes,
@@ -2076,7 +2107,7 @@ const DE = {
       publicTitle: "Öffentlich",
       publicHint: "Im Kundenportal sichtbar",
       addBtn: "Hinzufügen",
-      saveBtn: "Speichern"
+      saveBtn: "Speichern",
     },
     toasts: {
       loadError: "Notizen konnten nicht geladen werden",
@@ -2084,8 +2115,8 @@ const DE = {
       updated: "Notiz aktualisiert",
       deleted: "Notiz gelöscht",
       saveError: "Notiz konnte nicht gespeichert werden",
-      deleteError: "Notiz konnte nicht gelöscht werden"
-    }
+      deleteError: "Notiz konnte nicht gelöscht werden",
+    },
   },
   specs: {
     ...EN.specs,
@@ -2096,7 +2127,7 @@ const DE = {
     manualOrIntegrations: "Manuelle Eingabe oder Integrationen.",
     sourceManual: "Eingabe",
     sourceRmm: "RMM-Agent",
-    sourceCheckmk: "CheckMK"
+    sourceCheckmk: "CheckMK",
   },
   events: {
     ...EN.events,
@@ -2107,17 +2138,17 @@ const DE = {
     searchPlaceholder: "Suchen",
     colTitle: "Titel",
     colDate: "Datum",
-    fallbackTitle: "Ereignis"
+    fallbackTitle: "Ereignis",
   },
   metrics: {
     unavailableTitle: "Metriken nicht verfügbar",
-    unavailableHint: "Der RMM-Agent muss registriert sein, um den Verlauf anzuzeigen."
+    unavailableHint: "Der RMM-Agent muss registriert sein, um den Verlauf anzuzeigen.",
   },
   activityPane: {
     aria: "Aktivitätstyp",
     metrics: "Metriken",
     veritas: "Einsätze",
-    maintenance: "Wartung"
+    maintenance: "Wartung",
   },
   agent: {
     ...EN.agent,
@@ -2131,7 +2162,7 @@ const DE = {
     tooltipLastInventory: "Letztes Inventar: {when}",
     tooltipManualEntry: "Manuell erfasster Computer (ohne RMM-Agent)",
     chip: "Agent v{version}",
-    versionTitle: "Auf diesem Computer installierte RMM-Agent-Version"
+    versionTitle: "Auf diesem Computer installierte RMM-Agent-Version",
   },
   rmm: {
     ...EN.rmm,
@@ -2141,11 +2172,15 @@ const DE = {
     heartbeat: "Heartbeat {when}",
     fullSync: "Sync {when}",
     nextCollection: "Nächste {when}",
-    installAgentGeneral: "Computer manuell in Veritas verwaltet. Installieren Sie den Veritas-Agenten, um Inventar automatisch zu melden (OS, Netzwerk, Hardware, Patches…).",
-    installAgentPeripherals: "Installieren Sie den Veritas-Agenten, um Drucker, Bildschirme und Software zu melden.",
+    installAgentGeneral:
+      "Computer manuell in Veritas verwaltet. Installieren Sie den Veritas-Agenten, um Inventar automatisch zu melden (OS, Netzwerk, Hardware, Patches…).",
+    installAgentPeripherals:
+      "Installieren Sie den Veritas-Agenten, um Drucker, Bildschirme und Software zu melden.",
     peripheralsEmptyTitle: "Noch keine Drucker, Bildschirme oder Software gemeldet",
-    peripheralsEmptyHint: "Starten Sie eine vollständige Agent-Synchronisation, um Drucker, Bildschirme und Software zu füllen.",
-    installAgentOperations: "Installieren Sie den Veritas-Agenten, um Windows-Updates, BitLocker und kritische Dienste zu verfolgen.",
+    peripheralsEmptyHint:
+      "Starten Sie eine vollständige Agent-Synchronisation, um Drucker, Bildschirme und Software zu füllen.",
+    installAgentOperations:
+      "Installieren Sie den Veritas-Agenten, um Windows-Updates, BitLocker und kritische Dienste zu verfolgen.",
     syncPending: {
       ...EN.rmm.syncPending,
       title: "Vollständiger Sync angefordert",
@@ -2159,7 +2194,7 @@ const DE = {
       cancel: "Abbrechen",
       nextAgentPass: "Warten auf nächsten Agentenlauf",
       wuaNote: "Vollständiger Sync angefordert · WUA-Scan {when}.",
-      nextAgentPassLabel: "beim nächsten Agentenlauf"
+      nextAgentPassLabel: "beim nächsten Agentenlauf",
     },
     instant: {
       ...EN.rmm.instant,
@@ -2181,7 +2216,7 @@ const DE = {
       cpuMissing: "CPU nicht vom Agenten gemeldet",
       ramMissing: "RAM nicht vom Agenten gemeldet",
       diskMissing: "Kein Festplattenvolume vom Agenten gemeldet",
-      diskCapacityMissing: "{title} · Kapazität nicht gemeldet"
+      diskCapacityMissing: "{title} · Kapazität nicht gemeldet",
     },
     fields: {
       ...EN.rmm.fields,
@@ -2225,8 +2260,8 @@ const DE = {
       disabled: "Deaktiviert",
       sensors: "Sensoren",
       maxTemperature: "Max. Temperatur",
-      battery: "Batterie"
-    }
+      battery: "Batterie",
+    },
   },
   fields: {
     ...EN.fields,
@@ -2236,26 +2271,26 @@ const DE = {
     location: "Standort",
     manufacturer: "Marke",
     computerType: "Computertyp",
-    commentaire: "Notizen"
+    commentaire: "Notizen",
   },
   formatValues: {
     yes: "Ja",
     no: "Nein",
     ipNonFixe: "Keine feste IP",
     principale: "Primär",
-    assignedSsids: "{count} zugewiesene SSID(s)"
+    assignedSsids: "{count} zugewiesene SSID(s)",
   },
   relative: {
     justNow: "gerade eben",
     minutesAgo: "vor {count} Min.",
     hoursAgo: "vor {count} Std.",
-    daysAgo: "vor {count} T."
+    daysAgo: "vor {count} T.",
   },
   types: {
     ...EN.types,
     serverVirtual: "Virtueller Server",
     serverPhysical: "Physischer Server",
-    storageNas: "NAS-Speicher"
+    storageNas: "NAS-Speicher",
   },
   stats: {
     ...EN.stats,
@@ -2278,7 +2313,7 @@ const DE = {
     rmmYes: "Durch Agent verwaltet",
     lastSync: "Letzte Meldung",
     createdInVeritas: "In Veritas erstellt",
-    avgResolution: "Durchschnittliche Lösungszeit: {hours} h"
+    avgResolution: "Durchschnittliche Lösungszeit: {hours} h",
   },
   activity: {
     ...EN.activity,
@@ -2291,14 +2326,14 @@ const DE = {
       in_progress: "In Bearbeitung",
       pending: "Ausstehend",
       resolved: "Gelöst",
-      closed: "Geschlossen"
+      closed: "Geschlossen",
     },
     priority: {
       urgent: "Dringend",
       high: "Hoch",
       normal: "Normal",
-      low: "Niedrig"
-    }
+      low: "Niedrig",
+    },
   },
   dateRange: {
     ...EN.dateRange,
@@ -2310,8 +2345,8 @@ const DE = {
       "7d": "7 T.",
       "30d": "30 T.",
       "90d": "3 Mon.",
-      "1y": "1 J."
-    }
+      "1y": "1 J.",
+    },
   },
   documents: {
     ...EN.documents,
@@ -2337,7 +2372,7 @@ const DE = {
       Configuration: "Konfiguration",
       Manuel: "Handbuch",
       Procédure: "Prozedur",
-      Autre: "Sonstiges"
+      Autre: "Sonstiges",
     },
     bulk: {
       ...EN.documents.bulk,
@@ -2351,7 +2386,7 @@ const DE = {
       deleteTitle: "Auswahl löschen",
       deleteMessage: "{count} Dokument löschen? Dies kann nicht rückgängig gemacht werden.",
       deleteMessagePlural: "{count} Dokumente löschen? Dies kann nicht rückgängig gemacht werden.",
-      deleteConfirm: "Löschen"
+      deleteConfirm: "Löschen",
     },
     toasts: {
       loadError: "Dokumente konnten nicht geladen werden",
@@ -2362,8 +2397,8 @@ const DE = {
       bulkDeletedPlural: "{count} Dokumente gelöscht",
       bulkDeletePartial: "{deleted} gelöscht, {failed} fehlgeschlagen",
       bulkDeleteError: "Auswahl konnte nicht gelöscht werden",
-      deleteError: "Dokument konnte nicht gelöscht werden"
-    }
+      deleteError: "Dokument konnte nicht gelöscht werden",
+    },
   },
   alertSettings: {
     ...EN.alertSettings,
@@ -2371,17 +2406,18 @@ const DE = {
     statusActive: "Aktiv",
     statusDisabled: "Deaktiviert",
     durations: {
-      "60": "1 Stunde",
-      "120": "2 Stunden",
-      "240": "4 Stunden",
-      "1440": "24 Stunden",
-      "10080": "7 Tage",
-      "43200": "30 Tage"
+      60: "1 Stunde",
+      120: "2 Stunden",
+      240: "4 Stunden",
+      1440: "24 Stunden",
+      10080: "7 Tage",
+      43200: "30 Tage",
     },
     modal: {
       ...EN.alertSettings.modal,
       title: "Überwachungsalarme",
-      subtitle: "Standardmäßig keine automatischen Tickets. Alarme für dieses Gerät aktivieren oder aussetzen (CheckMK oder RMM-Agent).",
+      subtitle:
+        "Standardmäßig keine automatischen Tickets. Alarme für dieses Gerät aktivieren oder aussetzen (CheckMK oder RMM-Agent).",
       unavailable: "Gerätekennung nicht verfügbar · Alarmverwaltung nicht möglich.",
       currentStatus: "Aktueller Status",
       modeDisabled: "Deaktiviert (Standard)",
@@ -2397,7 +2433,7 @@ const DE = {
       close: "Schließen",
       cancel: "Abbrechen",
       save: "Speichern",
-      saving: "Speichern…"
+      saving: "Speichern…",
     },
     toasts: {
       loadError: "Alarme konnten nicht geladen werden",
@@ -2405,9 +2441,9 @@ const DE = {
       disabled: "Überwachungsalarme deaktiviert",
       suspended: "Alarme für dieses Gerät ausgesetzt",
       reactivated: "Alarme reaktiviert",
-      saveError: "Speichern fehlgeschlagen"
-    }
-  }
+      saveError: "Speichern fehlgeschlagen",
+    },
+  },
 };
 const IT = {
   ...EN,
@@ -2422,7 +2458,7 @@ const IT = {
     createdInVeritas: "Creato il {date}",
     active: "Attivo",
     inactive: "Inattivo",
-    maintenanceBadge: "In manutenzione"
+    maintenanceBadge: "In manutenzione",
   },
   tabs: {
     ...EN.tabs,
@@ -2442,11 +2478,11 @@ const IT = {
     history: "Cronologia",
     documents: "Documenti",
     notes: "Note",
-    logs: "Log"
+    logs: "Log",
   },
   supervisionPane: {
     ...EN.supervisionPane,
-    history: "Cronologia"
+    history: "Cronologia",
   },
   notes: {
     ...EN.notes,
@@ -2479,7 +2515,7 @@ const IT = {
       publicTitle: "Pubblica",
       publicHint: "Visibile sul portale cliente",
       addBtn: "Aggiungi",
-      saveBtn: "Salva"
+      saveBtn: "Salva",
     },
     toasts: {
       loadError: "Impossibile caricare le note",
@@ -2487,8 +2523,8 @@ const IT = {
       updated: "Nota aggiornata",
       deleted: "Nota eliminata",
       saveError: "Impossibile salvare la nota",
-      deleteError: "Impossibile eliminare la nota"
-    }
+      deleteError: "Impossibile eliminare la nota",
+    },
   },
   specs: {
     ...EN.specs,
@@ -2499,7 +2535,7 @@ const IT = {
     manualOrIntegrations: "Inserimento manuale o integrazioni.",
     sourceManual: "Inserimento",
     sourceRmm: "Agente RMM",
-    sourceCheckmk: "CheckMK"
+    sourceCheckmk: "CheckMK",
   },
   events: {
     ...EN.events,
@@ -2510,17 +2546,17 @@ const IT = {
     searchPlaceholder: "Cerca",
     colTitle: "Titolo",
     colDate: "Data",
-    fallbackTitle: "Evento"
+    fallbackTitle: "Evento",
   },
   metrics: {
     unavailableTitle: "Metriche non disponibili",
-    unavailableHint: "L'agente RMM deve essere registrato per mostrare lo storico."
+    unavailableHint: "L'agente RMM deve essere registrato per mostrare lo storico.",
   },
   activityPane: {
     aria: "Tipo di attività",
     metrics: "Metriche",
     veritas: "Interventi",
-    maintenance: "Manutenzione"
+    maintenance: "Manutenzione",
   },
   agent: {
     ...EN.agent,
@@ -2534,7 +2570,7 @@ const IT = {
     tooltipLastInventory: "Ultimo inventario: {when}",
     tooltipManualEntry: "Computer inserito manualmente (senza agente RMM)",
     chip: "Agente v{version}",
-    versionTitle: "Versione agente RMM installata su questo computer"
+    versionTitle: "Versione agente RMM installata su questo computer",
   },
   rmm: {
     ...EN.rmm,
@@ -2544,11 +2580,15 @@ const IT = {
     heartbeat: "Heartbeat {when}",
     fullSync: "Sync {when}",
     nextCollection: "Prossima {when}",
-    installAgentGeneral: "Computer gestito manualmente in Veritas. Installa l'agente Veritas per rilevare automaticamente l'inventario (OS, rete, hardware, patch…).",
-    installAgentPeripherals: "Installa l'agente Veritas per rilevare stampanti, schermi e software.",
+    installAgentGeneral:
+      "Computer gestito manualmente in Veritas. Installa l'agente Veritas per rilevare automaticamente l'inventario (OS, rete, hardware, patch…).",
+    installAgentPeripherals:
+      "Installa l'agente Veritas per rilevare stampanti, schermi e software.",
     peripheralsEmptyTitle: "Nessuna stampante, display o software segnalato",
-    peripheralsEmptyHint: "Esegui un sync completo dell'agente per popolare stampanti, display e software in questa scheda.",
-    installAgentOperations: "Installa l'agente Veritas per monitorare aggiornamenti Windows, BitLocker e servizi critici.",
+    peripheralsEmptyHint:
+      "Esegui un sync completo dell'agente per popolare stampanti, display e software in questa scheda.",
+    installAgentOperations:
+      "Installa l'agente Veritas per monitorare aggiornamenti Windows, BitLocker e servizi critici.",
     syncPending: {
       ...EN.rmm.syncPending,
       title: "Sync completo richiesto",
@@ -2562,7 +2602,7 @@ const IT = {
       cancel: "Annulla",
       nextAgentPass: "In attesa del prossimo passaggio agente",
       wuaNote: "Sync completo richiesto · scansione WUA {when}.",
-      nextAgentPassLabel: "al prossimo passaggio agente"
+      nextAgentPassLabel: "al prossimo passaggio agente",
     },
     instant: {
       ...EN.rmm.instant,
@@ -2584,7 +2624,7 @@ const IT = {
       cpuMissing: "CPU non rilevata dall'agente",
       ramMissing: "RAM non rilevata dall'agente",
       diskMissing: "Nessun volume disco rilevato dall'agente",
-      diskCapacityMissing: "{title} · capacità non rilevata"
+      diskCapacityMissing: "{title} · capacità non rilevata",
     },
     fields: {
       ...EN.rmm.fields,
@@ -2628,8 +2668,8 @@ const IT = {
       disabled: "Disattivato",
       sensors: "Sensori",
       maxTemperature: "Temp. max.",
-      battery: "Batteria"
-    }
+      battery: "Batteria",
+    },
   },
   fields: {
     ...EN.fields,
@@ -2639,26 +2679,26 @@ const IT = {
     location: "Sede",
     manufacturer: "Marca",
     computerType: "Tipo di computer",
-    commentaire: "Note"
+    commentaire: "Note",
   },
   formatValues: {
     yes: "Sì",
     no: "No",
     ipNonFixe: "IP non fissa",
     principale: "Principale",
-    assignedSsids: "{count} SSID assegnati"
+    assignedSsids: "{count} SSID assegnati",
   },
   relative: {
     justNow: "proprio ora",
     minutesAgo: "{count} min fa",
     hoursAgo: "{count} h fa",
-    daysAgo: "{count} g fa"
+    daysAgo: "{count} g fa",
   },
   types: {
     ...EN.types,
     serverVirtual: "Server virtuale",
     serverPhysical: "Server fisico",
-    storageNas: "Storage NAS"
+    storageNas: "Storage NAS",
   },
   stats: {
     ...EN.stats,
@@ -2681,7 +2721,7 @@ const IT = {
     rmmYes: "Gestito da agente",
     lastSync: "Ultima sincronizzazione",
     createdInVeritas: "Creato in Veritas",
-    avgResolution: "Tempo medio di risoluzione: {hours} h"
+    avgResolution: "Tempo medio di risoluzione: {hours} h",
   },
   activity: {
     ...EN.activity,
@@ -2693,14 +2733,14 @@ const IT = {
       in_progress: "In corso",
       pending: "In attesa",
       resolved: "Risolto",
-      closed: "Chiuso"
+      closed: "Chiuso",
     },
     priority: {
       urgent: "Urgente",
       high: "Alta",
       normal: "Normale",
-      low: "Bassa"
-    }
+      low: "Bassa",
+    },
   },
   dateRange: {
     ...EN.dateRange,
@@ -2712,8 +2752,8 @@ const IT = {
       "7d": "7 g",
       "30d": "30 g",
       "90d": "3 mesi",
-      "1y": "1 anno"
-    }
+      "1y": "1 anno",
+    },
   },
   documents: {
     ...EN.documents,
@@ -2739,7 +2779,7 @@ const IT = {
       Configuration: "Configurazione",
       Manuel: "Manuale",
       Procédure: "Procedura",
-      Autre: "Altro"
+      Autre: "Altro",
     },
     bulk: {
       ...EN.documents.bulk,
@@ -2753,7 +2793,7 @@ const IT = {
       deleteTitle: "Elimina selezione",
       deleteMessage: "Eliminare {count} documento? L'azione è irreversibile.",
       deleteMessagePlural: "Eliminare {count} documenti? L'azione è irreversibile.",
-      deleteConfirm: "Elimina"
+      deleteConfirm: "Elimina",
     },
     toasts: {
       loadError: "Impossibile caricare i documenti",
@@ -2764,8 +2804,8 @@ const IT = {
       bulkDeletedPlural: "{count} documenti eliminati",
       bulkDeletePartial: "{deleted} eliminato/i, {failed} non riusciti",
       bulkDeleteError: "Impossibile eliminare la selezione",
-      deleteError: "Impossibile eliminare il documento"
-    }
+      deleteError: "Impossibile eliminare il documento",
+    },
   },
   alertSettings: {
     ...EN.alertSettings,
@@ -2773,17 +2813,18 @@ const IT = {
     statusActive: "Attive",
     statusDisabled: "Disattivate",
     durations: {
-      "60": "1 ora",
-      "120": "2 ore",
-      "240": "4 ore",
-      "1440": "24 ore",
-      "10080": "7 giorni",
-      "43200": "30 giorni"
+      60: "1 ora",
+      120: "2 ore",
+      240: "4 ore",
+      1440: "24 ore",
+      10080: "7 giorni",
+      43200: "30 giorni",
     },
     modal: {
       ...EN.alertSettings.modal,
       title: "Avvisi di supervisione",
-      subtitle: "Per impostazione predefinita, nessun ticket automatico. Attiva o sospendi gli avvisi per questo dispositivo (CheckMK o agente RMM).",
+      subtitle:
+        "Per impostazione predefinita, nessun ticket automatico. Attiva o sospendi gli avvisi per questo dispositivo (CheckMK o agente RMM).",
       unavailable: "Identificativo dispositivo non disponibile · impossibile gestire gli avvisi.",
       currentStatus: "Stato attuale",
       modeDisabled: "Disattivate (predefinito)",
@@ -2799,7 +2840,7 @@ const IT = {
       close: "Chiudi",
       cancel: "Annulla",
       save: "Salva",
-      saving: "Salvataggio…"
+      saving: "Salvataggio…",
     },
     toasts: {
       loadError: "Impossibile caricare gli avvisi",
@@ -2807,9 +2848,9 @@ const IT = {
       disabled: "Avvisi di supervisione disattivati",
       suspended: "Avvisi sospesi per questo dispositivo",
       reactivated: "Avvisi riattivati",
-      saveError: "Salvataggio non riuscito"
-    }
-  }
+      saveError: "Salvataggio non riuscito",
+    },
+  },
 };
 const ES = {
   ...EN,
@@ -2824,7 +2865,7 @@ const ES = {
     createdInVeritas: "Creado el {date}",
     active: "Activo",
     inactive: "Inactivo",
-    maintenanceBadge: "En mantenimiento"
+    maintenanceBadge: "En mantenimiento",
   },
   tabs: {
     ...EN.tabs,
@@ -2844,11 +2885,11 @@ const ES = {
     history: "Historial",
     documents: "Documentos",
     notes: "Notas",
-    logs: "Logs"
+    logs: "Logs",
   },
   supervisionPane: {
     ...EN.supervisionPane,
-    history: "Historial"
+    history: "Historial",
   },
   notes: {
     ...EN.notes,
@@ -2881,7 +2922,7 @@ const ES = {
       publicTitle: "Pública",
       publicHint: "Visible en el portal del cliente",
       addBtn: "Añadir",
-      saveBtn: "Guardar"
+      saveBtn: "Guardar",
     },
     toasts: {
       loadError: "No se pudieron cargar las notas",
@@ -2889,8 +2930,8 @@ const ES = {
       updated: "Nota actualizada",
       deleted: "Nota eliminada",
       saveError: "No se pudo guardar la nota",
-      deleteError: "No se pudo eliminar la nota"
-    }
+      deleteError: "No se pudo eliminar la nota",
+    },
   },
   specs: {
     ...EN.specs,
@@ -2901,7 +2942,7 @@ const ES = {
     manualOrIntegrations: "Entrada manual o integraciones.",
     sourceManual: "Entrada",
     sourceRmm: "Agente RMM",
-    sourceCheckmk: "CheckMK"
+    sourceCheckmk: "CheckMK",
   },
   events: {
     ...EN.events,
@@ -2912,17 +2953,17 @@ const ES = {
     searchPlaceholder: "Buscar",
     colTitle: "Título",
     colDate: "Fecha",
-    fallbackTitle: "Evento"
+    fallbackTitle: "Evento",
   },
   metrics: {
     unavailableTitle: "Métricas no disponibles",
-    unavailableHint: "El agente RMM debe estar registrado para mostrar el historial."
+    unavailableHint: "El agente RMM debe estar registrado para mostrar el historial.",
   },
   activityPane: {
     aria: "Tipo de actividad",
     metrics: "Métricas",
     veritas: "Intervenciones",
-    maintenance: "Mantenimiento"
+    maintenance: "Mantenimiento",
   },
   agent: {
     ...EN.agent,
@@ -2936,7 +2977,7 @@ const ES = {
     tooltipLastInventory: "Último inventario: {when}",
     tooltipManualEntry: "Equipo introducido manualmente (sin agente RMM)",
     chip: "Agente v{version}",
-    versionTitle: "Versión del agente RMM instalada en este equipo"
+    versionTitle: "Versión del agente RMM instalada en este equipo",
   },
   rmm: {
     ...EN.rmm,
@@ -2946,11 +2987,15 @@ const ES = {
     heartbeat: "Heartbeat {when}",
     fullSync: "Sync {when}",
     nextCollection: "Próxima {when}",
-    installAgentGeneral: "Equipo gestionado manualmente en Veritas. Instale el agente Veritas para reportar automáticamente el inventario (SO, red, hardware, parches…).",
-    installAgentPeripherals: "Instale el agente Veritas para reportar impresoras, pantallas y software.",
+    installAgentGeneral:
+      "Equipo gestionado manualmente en Veritas. Instale el agente Veritas para reportar automáticamente el inventario (SO, red, hardware, parches…).",
+    installAgentPeripherals:
+      "Instale el agente Veritas para reportar impresoras, pantallas y software.",
     peripheralsEmptyTitle: "Ninguna impresora, pantalla o software reportado",
-    peripheralsEmptyHint: "Ejecute un sync completo del agente para rellenar impresoras, pantallas y software en esta pestaña.",
-    installAgentOperations: "Instale el agente Veritas para seguir actualizaciones Windows, BitLocker y servicios críticos.",
+    peripheralsEmptyHint:
+      "Ejecute un sync completo del agente para rellenar impresoras, pantallas y software en esta pestaña.",
+    installAgentOperations:
+      "Instale el agente Veritas para seguir actualizaciones Windows, BitLocker y servicios críticos.",
     syncPending: {
       ...EN.rmm.syncPending,
       title: "Sync completo solicitado",
@@ -2964,7 +3009,7 @@ const ES = {
       cancel: "Cancelar",
       nextAgentPass: "Esperando el próximo paso del agente",
       wuaNote: "Sync completo solicitado · análisis WUA {when}.",
-      nextAgentPassLabel: "en el próximo paso del agente"
+      nextAgentPassLabel: "en el próximo paso del agente",
     },
     instant: {
       ...EN.rmm.instant,
@@ -2986,7 +3031,7 @@ const ES = {
       cpuMissing: "CPU no reportada por el agente",
       ramMissing: "RAM no reportada por el agente",
       diskMissing: "Ningún volumen de disco reportado por el agente",
-      diskCapacityMissing: "{title} · capacidad no reportada"
+      diskCapacityMissing: "{title} · capacidad no reportada",
     },
     fields: {
       ...EN.rmm.fields,
@@ -3030,8 +3075,8 @@ const ES = {
       disabled: "Desactivado",
       sensors: "Sensores",
       maxTemperature: "Temp. máx.",
-      battery: "Batería"
-    }
+      battery: "Batería",
+    },
   },
   fields: {
     ...EN.fields,
@@ -3041,26 +3086,26 @@ const ES = {
     location: "Sitio",
     manufacturer: "Marca",
     computerType: "Tipo de ordenador",
-    commentaire: "Notas"
+    commentaire: "Notas",
   },
   formatValues: {
     yes: "Sí",
     no: "No",
     ipNonFixe: "IP no fija",
     principale: "Principal",
-    assignedSsids: "{count} SSID asignados"
+    assignedSsids: "{count} SSID asignados",
   },
   relative: {
     justNow: "ahora mismo",
     minutesAgo: "hace {count} min",
     hoursAgo: "hace {count} h",
-    daysAgo: "hace {count} d"
+    daysAgo: "hace {count} d",
   },
   types: {
     ...EN.types,
     serverVirtual: "Servidor virtual",
     serverPhysical: "Servidor físico",
-    storageNas: "Almacenamiento NAS"
+    storageNas: "Almacenamiento NAS",
   },
   stats: {
     ...EN.stats,
@@ -3083,7 +3128,7 @@ const ES = {
     rmmYes: "Gestionado por agente",
     lastSync: "Última sincronización",
     createdInVeritas: "Creado en Veritas",
-    avgResolution: "Tiempo medio de resolución: {hours} h"
+    avgResolution: "Tiempo medio de resolución: {hours} h",
   },
   activity: {
     ...EN.activity,
@@ -3095,14 +3140,14 @@ const ES = {
       in_progress: "En curso",
       pending: "Pendiente",
       resolved: "Resuelto",
-      closed: "Cerrado"
+      closed: "Cerrado",
     },
     priority: {
       urgent: "Urgente",
       high: "Alta",
       normal: "Normal",
-      low: "Baja"
-    }
+      low: "Baja",
+    },
   },
   dateRange: {
     ...EN.dateRange,
@@ -3114,8 +3159,8 @@ const ES = {
       "7d": "7 d",
       "30d": "30 d",
       "90d": "3 meses",
-      "1y": "1 año"
-    }
+      "1y": "1 año",
+    },
   },
   documents: {
     ...EN.documents,
@@ -3141,7 +3186,7 @@ const ES = {
       Configuration: "Configuración",
       Manuel: "Manual",
       Procédure: "Procedimiento",
-      Autre: "Otro"
+      Autre: "Otro",
     },
     bulk: {
       ...EN.documents.bulk,
@@ -3155,7 +3200,7 @@ const ES = {
       deleteTitle: "Eliminar selección",
       deleteMessage: "¿Eliminar {count} documento? Esta acción no se puede deshacer.",
       deleteMessagePlural: "¿Eliminar {count} documentos? Esta acción no se puede deshacer.",
-      deleteConfirm: "Eliminar"
+      deleteConfirm: "Eliminar",
     },
     toasts: {
       loadError: "No se pudieron cargar los documentos",
@@ -3166,8 +3211,8 @@ const ES = {
       bulkDeletedPlural: "{count} documentos eliminados",
       bulkDeletePartial: "{deleted} eliminado(s), {failed} fallido(s)",
       bulkDeleteError: "No se pudo eliminar la selección",
-      deleteError: "No se pudo eliminar el documento"
-    }
+      deleteError: "No se pudo eliminar el documento",
+    },
   },
   alertSettings: {
     ...EN.alertSettings,
@@ -3175,18 +3220,20 @@ const ES = {
     statusActive: "Activas",
     statusDisabled: "Desactivadas",
     durations: {
-      "60": "1 hora",
-      "120": "2 horas",
-      "240": "4 horas",
-      "1440": "24 horas",
-      "10080": "7 días",
-      "43200": "30 días"
+      60: "1 hora",
+      120: "2 horas",
+      240: "4 horas",
+      1440: "24 horas",
+      10080: "7 días",
+      43200: "30 días",
     },
     modal: {
       ...EN.alertSettings.modal,
       title: "Alertas de supervisión",
-      subtitle: "Por defecto, sin tickets automáticos. Active o suspenda las alertas de este dispositivo (CheckMK o agente RMM).",
-      unavailable: "Identificador de dispositivo no disponible · no se pueden gestionar las alertas.",
+      subtitle:
+        "Por defecto, sin tickets automáticos. Active o suspenda las alertas de este dispositivo (CheckMK o agente RMM).",
+      unavailable:
+        "Identificador de dispositivo no disponible · no se pueden gestionar las alertas.",
       currentStatus: "Estado actual",
       modeDisabled: "Desactivadas (predeterminado)",
       modeActive: "Alertas activas",
@@ -3201,7 +3248,7 @@ const ES = {
       close: "Cerrar",
       cancel: "Cancelar",
       save: "Guardar",
-      saving: "Guardando…"
+      saving: "Guardando…",
     },
     toasts: {
       loadError: "No se pudieron cargar las alertas",
@@ -3209,16 +3256,16 @@ const ES = {
       disabled: "Alertas de supervisión desactivadas",
       suspended: "Alertas suspendidas para este dispositivo",
       reactivated: "Alertas reactivadas",
-      saveError: "No se pudo guardar la configuración"
-    }
-  }
+      saveError: "No se pudo guardar la configuración",
+    },
+  },
 };
 const PAGE_COPY = {
   fr: FR,
   en: EN,
   de: DE,
   it: IT,
-  es: ES
+  es: ES,
 };
 const ALERT_DURATION_VALUES = [60, 120, 240, 1440, 10080, 43200];
 export const getEquipmentDetailCopy = createLocaleGetter(PAGE_COPY);
@@ -3229,25 +3276,40 @@ export function getAlertStatusLabel(locale, suspended, alertsEnabled) {
 }
 export function getAlertDurationOptions(locale) {
   const durations = getEquipmentDetailCopy(locale).alertSettings.durations;
-  return ALERT_DURATION_VALUES.map(value => ({
+  return ALERT_DURATION_VALUES.map((value) => ({
     value,
-    label: durations[String(value)] || String(value)
+    label: durations[String(value)] || String(value),
   }));
 }
 export function getEquipmentCreatedAt(equipment) {
-  return equipment?.createdAt || equipment?.created_at || equipment?.rawData?.created_at || equipment?.rawData?.createdAt || null;
+  return (
+    equipment?.createdAt ||
+    equipment?.created_at ||
+    equipment?.rawData?.created_at ||
+    equipment?.rawData?.createdAt ||
+    null
+  );
 }
 export function formatAlertSettingsDateTime(iso, locale) {
   if (!iso) return "-";
   const date = new Date(iso);
   if (Number.isNaN(date.getTime())) return "-";
-  const localeCode = locale === "en" ? "en-GB" : locale === "de" ? "de-DE" : locale === "it" ? "it-IT" : locale === "es" ? "es-ES" : "fr-FR";
+  const localeCode =
+    locale === "en"
+      ? "en-GB"
+      : locale === "de"
+        ? "de-DE"
+        : locale === "it"
+          ? "it-IT"
+          : locale === "es"
+            ? "es-ES"
+            : "fr-FR";
   return date.toLocaleString(localeCode, {
     day: "2-digit",
     month: "short",
     year: "numeric",
     hour: "2-digit",
-    minute: "2-digit"
+    minute: "2-digit",
   });
 }
 export function formatEquipmentDetailRelative(isoOrDate, locale) {
@@ -3258,22 +3320,34 @@ export function formatEquipmentDetailRelative(isoOrDate, locale) {
   const diffMs = Date.now() - d.getTime();
   const diffMin = Math.floor(diffMs / 60000);
   if (diffMin < 1) return copy.justNow;
-  if (diffMin < 60) return interpolate(copy.minutesAgo, {
-    count: diffMin
-  });
+  if (diffMin < 60)
+    return interpolate(copy.minutesAgo, {
+      count: diffMin,
+    });
   const diffH = Math.floor(diffMin / 60);
-  if (diffH < 24) return interpolate(copy.hoursAgo, {
-    count: diffH
-  });
+  if (diffH < 24)
+    return interpolate(copy.hoursAgo, {
+      count: diffH,
+    });
   const diffD = Math.floor(diffH / 24);
-  if (diffD < 7) return interpolate(copy.daysAgo, {
-    count: diffD
-  });
-  const localeCode = locale === "en" ? "en-GB" : locale === "de" ? "de-DE" : locale === "it" ? "it-IT" : locale === "es" ? "es-ES" : "fr-FR";
+  if (diffD < 7)
+    return interpolate(copy.daysAgo, {
+      count: diffD,
+    });
+  const localeCode =
+    locale === "en"
+      ? "en-GB"
+      : locale === "de"
+        ? "de-DE"
+        : locale === "it"
+          ? "it-IT"
+          : locale === "es"
+            ? "es-ES"
+            : "fr-FR";
   return d.toLocaleString(localeCode, {
     dateStyle: "short",
     timeStyle: "short",
-    hour12: false
+    hour12: false,
   });
 }
 export function getEquipmentDetailFieldLabel(fieldKey, locale, equipment) {
@@ -3319,10 +3393,14 @@ export function getEquipmentDetailTypeLabel(equipment, locale) {
     const normalized = normalizeServerType(serverType);
     if (normalized === "virtuel") return types.serverVirtual;
     if (normalized === "physique") return types.serverPhysical;
-    return String(serverType).toLowerCase().includes("virtuel") ? types.serverVirtual : types.serverPhysical;
+    return String(serverType).toLowerCase().includes("virtuel")
+      ? types.serverVirtual
+      : types.serverPhysical;
   }
   if (equipment.type === "Ordinateurs") {
-    const computerType = canonicalizeComputerType(equipment.computerType || equipment.rawData?.type || "");
+    const computerType = canonicalizeComputerType(
+      equipment.computerType || equipment.rawData?.type || "",
+    );
     const computerLabel = getFormFields(locale).typeOptions?.computer?.[computerType]?.label;
     const base = localizeModuleTypeLabel(equipment.type, locale);
     if (computerLabel) return `${base}${types.internetSeparator}${computerLabel}`;

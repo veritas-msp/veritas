@@ -33,7 +33,10 @@
   font-weight: 600;
   font-family: inherit;
   cursor: pointer;
-  transition: border-color 0.15s, color 0.15s, background 0.15s;
+  transition:
+    border-color 0.15s,
+    color 0.15s,
+    background 0.15s;
 }
 
 .filterBtn:hover {
@@ -106,7 +109,11 @@
   text-align: left;
   font-family: inherit;
   cursor: pointer;
-  transition: border-color 0.18s ease, box-shadow 0.18s ease, transform 0.18s ease, background 0.18s ease;
+  transition:
+    border-color 0.18s ease,
+    box-shadow 0.18s ease,
+    transform 0.18s ease,
+    background 0.18s ease;
 }
 
 .card:focus-visible {
@@ -198,11 +205,7 @@
 
 :global(body.dark-mode) .logoIcon svg,
 :global(html.dark) .logoIcon svg {
-  color: color-mix(
-    in srgb,
-    var(--integration-icon-color, var(--msp-accent, #2b5fab)) 42%,
-    #ffffff
-  );
+  color: color-mix(in srgb, var(--integration-icon-color, var(--msp-accent, #2b5fab)) 42%, #ffffff);
 }
 
 .logoImg {
@@ -282,7 +285,9 @@
   color: #2b5fab;
   opacity: 0;
   transform: translateY(4px);
-  transition: opacity 0.15s ease, transform 0.15s ease;
+  transition:
+    opacity 0.15s ease,
+    transform 0.15s ease;
   pointer-events: none;
 }
 

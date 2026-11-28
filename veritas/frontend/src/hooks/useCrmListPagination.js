@@ -4,7 +4,13 @@ import { useLayoutEffect, useMemo, useRef } from "react";
  * Pagination listes CRM — borne la page avant paint (évite slice vide / flash).
  * Aligné sur useTablePagination, avec clamp synchrone pour les filtres client-side.
  */
-export function useCrmListPagination(items, pageSize, currentPage, setCurrentPage, resetPageWhen = []) {
+export function useCrmListPagination(
+  items,
+  pageSize,
+  currentPage,
+  setCurrentPage,
+  resetPageWhen = [],
+) {
   const list = Array.isArray(items) ? items : [];
   const totalPages = Math.max(1, Math.ceil(list.length / pageSize) || 1);
   const effectivePage =
@@ -12,7 +18,7 @@ export function useCrmListPagination(items, pageSize, currentPage, setCurrentPag
 
   const prevResetKeyRef = useRef(null);
   const resetKey = resetPageWhen
-    .map(v => {
+    .map((v) => {
       if (v instanceof Set) return [...v].sort().join(",");
       if (v && typeof v === "object") return JSON.stringify(v);
       return String(v ?? "");
@@ -46,6 +52,6 @@ export function useCrmListPagination(items, pageSize, currentPage, setCurrentPag
     effectivePage,
     isFilteredEmpty: list.length === 0,
     rangeStart: list.length === 0 ? 0 : (effectivePage - 1) * pageSize + 1,
-    rangeEnd: Math.min(effectivePage * pageSize, list.length)
+    rangeEnd: Math.min(effectivePage * pageSize, list.length),
   };
 }

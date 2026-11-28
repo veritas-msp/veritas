@@ -1,5 +1,3 @@
-
-
 .grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -18,7 +16,10 @@
   background: var(--msp-surface, #fff);
   color: var(--msp-text, #0f1c2e);
   text-decoration: none;
-  transition: border-color 0.15s, box-shadow 0.15s, transform 0.15s;
+  transition:
+    border-color 0.15s,
+    box-shadow 0.15s,
+    transform 0.15s;
   position: relative;
 }
 
@@ -99,7 +100,9 @@
   right: 1.15rem;
   font-size: 1.1rem;
   color: var(--msp-muted-light, #94a3b8);
-  transition: color 0.15s, transform 0.15s;
+  transition:
+    color 0.15s,
+    transform 0.15s;
 }
 
 .card:hover .cardArrow {

@@ -3,7 +3,7 @@ export const EXPIRATION_SOON_DAYS = 30;
 export const EXPIRATION_STATUS_COLORS = {
   expired: "#dc2626",
   soon: "#ea580c",
-  ok: "#6b7280"
+  ok: "#6b7280",
 };
 export function getExpirationStatus(value) {
   const iso = toDateInputValue(value);
@@ -30,7 +30,7 @@ function excelSerialToIso(serial) {
   return parsed.toISOString().slice(0, 10);
 }
 
-export const toDateInputValue = value => {
+export const toDateInputValue = (value) => {
   if (value == null || value === "") return "";
   if (value instanceof Date && !Number.isNaN(value.getTime())) {
     return value.toISOString().slice(0, 10);
@@ -64,17 +64,17 @@ export const toDateInputValue = value => {
   }
   return "";
 };
-const isMaintenanceLicense = licence => {
+const isMaintenanceLicense = (licence) => {
   const nom = String(licence?.nom || "").toLowerCase();
   const type = String(licence?.type || "").toLowerCase();
   return nom.includes("maintenance") || type.includes("maintenance");
 };
-export const getMaintenanceLicenseExpiration = licences => {
+export const getMaintenanceLicenseExpiration = (licences) => {
   if (!Array.isArray(licences)) return "";
   const maintenanceLicense = licences.find(isMaintenanceLicense);
   return toDateInputValue(maintenanceLicense?.expiration || "");
 };
-export const formatDateFr = value => {
+export const formatDateFr = (value) => {
   const iso = toDateInputValue(value);
   if (!iso) return "";
   const [year, month, day] = iso.split("-");
@@ -91,12 +91,12 @@ export const setMaintenanceLicenseExpiration = (licences, expiration) => {
   const entry = {
     nom: MAINTENANCE_LICENCE_LABEL,
     expiration: trimmed,
-    type: "maintenance"
+    type: "maintenance",
   };
   if (index >= 0) {
     list[index] = {
       ...list[index],
-      ...entry
+      ...entry,
     };
   } else {
     list.push(entry);

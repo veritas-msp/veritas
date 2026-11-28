@@ -1,13 +1,23 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Icon } from "@iconify/react";
 import { toast } from "react-toastify";
-import { createPlanningEventType, deletePlanningEventType, fetchPlanningEventTypes, resetPlanningEventTypes, updatePlanningEventType } from "../../api/planningEventTypes";
+import {
+  createPlanningEventType,
+  deletePlanningEventType,
+  fetchPlanningEventTypes,
+  resetPlanningEventTypes,
+  updatePlanningEventType,
+} from "../../api/planningEventTypes";
 import { useAdminCommonCopy } from "../../hooks/useAdminCopy";
 import { useAppLocale } from "../../hooks/useAppGeneralSettings";
 import { interpolate } from "../../i18n/translate";
 import { getPlanningAdminPageCopy } from "./adminPlanningI18n";
 import PlanningEventTypeFormModal from "./PlanningEventTypeFormModal";
-import { buildDefaultPlanningEventTypeDraft, buildPlanningEventTypeDraftFromType, getPlanningKpiToneColor } from "./planningEventTypeConstants";
+import {
+  buildDefaultPlanningEventTypeDraft,
+  buildPlanningEventTypeDraftFromType,
+  getPlanningKpiToneColor,
+} from "./planningEventTypeConstants";
 import { Btn, ConfirmModal, Switch, Table, Toolbar } from "./AdminUi";
 import AdminPlatformShell from "./AdminPlatformShell";
 import SettingsSection from "./AdminGeneralSettingsSection";
@@ -17,9 +27,7 @@ import formStyles from "./ContractModuleOptionFormModal.module.css";
 
 const EMPTY_FORM = buildDefaultPlanningEventTypeDraft();
 
-export default function AdminPlanning({
-  embedded = false
-}) {
+export default function AdminPlanning({ embedded = false }) {
   const locale = useAppLocale();
   const copy = useMemo(() => getPlanningAdminPageCopy(locale), [locale]);
   const adminCopy = useAdminCommonCopy();
@@ -40,7 +48,7 @@ export default function AdminPlanning({
     setLoading(true);
     try {
       const data = await fetchPlanningEventTypes({
-        admin: true
+        admin: true,
       });
       setTypes(data);
     } catch (err) {
@@ -61,7 +69,7 @@ export default function AdminPlanning({
     setModalOpen(true);
   };
 
-  const openEdit = type => {
+  const openEdit = (type) => {
     setEditing(type);
     setForm(buildPlanningEventTypeDraftFromType(type));
     setModalOpen(true);
@@ -82,7 +90,7 @@ export default function AdminPlanning({
         icon: form.icon.trim() || "mdi:calendar-blank",
         kpiTone: form.kpiTone || "blue",
         enabled: form.enabled !== false,
-        formSelectable: form.formSelectable !== false
+        formSelectable: form.formSelectable !== false,
       };
       if (!payload.label) {
         toast.warn(copy.labelRequired);
@@ -90,17 +98,13 @@ export default function AdminPlanning({
       }
       if (form.sortOrder !== "") payload.sortOrder = Number(form.sortOrder);
       if (editing) {
-        const {
-          type
-        } = await updatePlanningEventType(editing.id, payload);
-        setTypes(prev => prev.map(item => item.id === type.id ? type : item));
+        const { type } = await updatePlanningEventType(editing.id, payload);
+        setTypes((prev) => prev.map((item) => (item.id === type.id ? type : item)));
         toast.success(copy.updated);
       } else {
         if (form.typeKey.trim()) payload.typeKey = form.typeKey.trim();
-        const {
-          type
-        } = await createPlanningEventType(payload);
-        setTypes(prev => [...prev, type].sort((a, b) => a.sortOrder - b.sortOrder));
+        const { type } = await createPlanningEventType(payload);
+        setTypes((prev) => [...prev, type].sort((a, b) => a.sortOrder - b.sortOrder));
         toast.success(copy.created);
       }
       notifyUpdated();
@@ -114,12 +118,10 @@ export default function AdminPlanning({
 
   const toggleEnabled = async (type, enabled) => {
     try {
-      const {
-        type: updated
-      } = await updatePlanningEventType(type.id, {
-        enabled
+      const { type: updated } = await updatePlanningEventType(type.id, {
+        enabled,
       });
-      setTypes(prev => prev.map(item => item.id === updated.id ? updated : item));
+      setTypes((prev) => prev.map((item) => (item.id === updated.id ? updated : item)));
       notifyUpdated();
     } catch (err) {
       toast.error(err.message || copy.toggleError);
@@ -131,7 +133,7 @@ export default function AdminPlanning({
     setSaving(true);
     try {
       await deletePlanningEventType(confirmDelete.id);
-      setTypes(prev => prev.filter(item => item.id !== confirmDelete.id));
+      setTypes((prev) => prev.filter((item) => item.id !== confirmDelete.id));
       notifyUpdated();
       toast.success(copy.deleted);
       setConfirmDelete(null);
@@ -157,111 +159,220 @@ export default function AdminPlanning({
     }
   };
 
-  const columns = [{
-    key: "enabled",
-    label: adminCopy.activeColumn,
-    width: "72px",
-    render: row => <Switch checked={row.enabled} onChange={on => toggleEnabled(row, on)} />
-  }, {
-    key: "label",
-    label: adminCopy.label,
-    render: row => <div>
+  const columns = [
+    {
+      key: "enabled",
+      label: adminCopy.activeColumn,
+      width: "72px",
+      render: (row) => <Switch checked={row.enabled} onChange={(on) => toggleEnabled(row, on)} />,
+    },
+    {
+      key: "label",
+      label: adminCopy.label,
+      render: (row) => (
+        <div>
           <div className={adminUi.tablePrimaryText}>{row.label}</div>
           <div className={adminUi.tableSubtext}>
             {row.typeKey}
-            {row.eventUsageCount > 0 ? <span className={adminUi.tableUsageWarn}>
+            {row.eventUsageCount > 0 ? (
+              <span className={adminUi.tableUsageWarn}>
                 {interpolate(row.eventUsageCount > 1 ? copy.eventUsagePlural : copy.eventUsage, {
-            count: row.eventUsageCount
-          })}
-              </span> : null}
+                  count: row.eventUsageCount,
+                })}
+              </span>
+            ) : null}
           </div>
         </div>
-  }, {
-    key: "icon",
-    label: adminCopy.icon,
-    width: "72px",
-    render: row => <Icon icon={row.icon || "mdi:calendar-blank"} style={{
-      fontSize: "1.25rem",
-      color: "var(--msp-accent)"
-    }} />
-  }, {
-    key: "kpiTone",
-    label: copy.toneColumn,
-    width: "100px",
-    render: row => {
-      const tone = row.kpiTone || "blue";
-      return <span className={formStyles.toneSwatchInline} style={{
-        background: getPlanningKpiToneColor(tone)
-      }} title={tone} aria-label={tone} />;
-    }
-  }, {
-    key: "formSelectable",
-    label: copy.formSelectableYes,
-    width: "140px",
-    render: row => row.formSelectable !== false ? copy.formSelectableYes : copy.formSelectableNo
-  }, {
-    key: "actions",
-    label: "",
-    width: "88px",
-    render: row => {
-      const blocked = row.typeKey === "campagne" || row.eventUsageCount > 0;
-      return <div className={adminUi.tableActions}>
-            <button type="button" className={adminUi.tableActionBtn} title={adminCopy.edit} onClick={() => openEdit(row)}>
+      ),
+    },
+    {
+      key: "icon",
+      label: adminCopy.icon,
+      width: "72px",
+      render: (row) => (
+        <Icon
+          icon={row.icon || "mdi:calendar-blank"}
+          style={{
+            fontSize: "1.25rem",
+            color: "var(--msp-accent)",
+          }}
+        />
+      ),
+    },
+    {
+      key: "kpiTone",
+      label: copy.toneColumn,
+      width: "100px",
+      render: (row) => {
+        const tone = row.kpiTone || "blue";
+        return (
+          <span
+            className={formStyles.toneSwatchInline}
+            style={{
+              background: getPlanningKpiToneColor(tone),
+            }}
+            title={tone}
+            aria-label={tone}
+          />
+        );
+      },
+    },
+    {
+      key: "formSelectable",
+      label: copy.formSelectableYes,
+      width: "140px",
+      render: (row) =>
+        row.formSelectable !== false ? copy.formSelectableYes : copy.formSelectableNo,
+    },
+    {
+      key: "actions",
+      label: "",
+      width: "88px",
+      render: (row) => {
+        const blocked = row.typeKey === "campagne" || row.eventUsageCount > 0;
+        return (
+          <div className={adminUi.tableActions}>
+            <button
+              type="button"
+              className={adminUi.tableActionBtn}
+              title={adminCopy.edit}
+              onClick={() => openEdit(row)}
+            >
               <Icon icon="mdi:pencil-outline" />
             </button>
-            <button type="button" className={`${adminUi.tableActionBtn} ${adminUi.tableActionBtnDanger}`} title={blocked ? interpolate(row.eventUsageCount > 1 ? copy.deleteBlockedPlural : copy.deleteBlocked, {
-          count: row.eventUsageCount || 0
-        }) : adminCopy.delete} disabled={blocked} onClick={() => !blocked && setConfirmDelete(row)}>
+            <button
+              type="button"
+              className={`${adminUi.tableActionBtn} ${adminUi.tableActionBtnDanger}`}
+              title={
+                blocked
+                  ? interpolate(
+                      row.eventUsageCount > 1 ? copy.deleteBlockedPlural : copy.deleteBlocked,
+                      {
+                        count: row.eventUsageCount || 0,
+                      },
+                    )
+                  : adminCopy.delete
+              }
+              disabled={blocked}
+              onClick={() => !blocked && setConfirmDelete(row)}
+            >
               <Icon icon="mdi:trash-can-outline" />
             </button>
-          </div>;
-    }
-  }];
+          </div>
+        );
+      },
+    },
+  ];
 
-  const activeCount = types.filter(t => t.enabled).length;
+  const activeCount = types.filter((t) => t.enabled).length;
   const total = types.length;
-  const metaKey = total > 1 && activeCount > 1 ? "metaBothPlural" : total > 1 ? "metaPlural" : activeCount > 1 ? "metaActivePlural" : "meta";
-  const planningToolbar = <Toolbar
-    meta={interpolate(copy[metaKey], { total, active: activeCount })}
-    action={
-      <div style={{ display: "inline-flex", alignItems: "center", gap: "0.5rem" }}>
-        <Btn variant="secondary" size="sm" icon="mdi:restore" onClick={() => setConfirmReset(true)}>
-          {copy.reset}
-        </Btn>
-        {embedded ? (
-          <Btn icon="mdi:plus" onClick={openCreate}>{copy.newType}</Btn>
-        ) : null}
-      </div>
-    }
-  />;
+  const metaKey =
+    total > 1 && activeCount > 1
+      ? "metaBothPlural"
+      : total > 1
+        ? "metaPlural"
+        : activeCount > 1
+          ? "metaActivePlural"
+          : "meta";
+  const planningToolbar = (
+    <Toolbar
+      meta={interpolate(copy[metaKey], { total, active: activeCount })}
+      action={
+        <div style={{ display: "inline-flex", alignItems: "center", gap: "0.5rem" }}>
+          <Btn
+            variant="secondary"
+            size="sm"
+            icon="mdi:restore"
+            onClick={() => setConfirmReset(true)}
+          >
+            {copy.reset}
+          </Btn>
+          {embedded ? (
+            <Btn icon="mdi:plus" onClick={openCreate}>
+              {copy.newType}
+            </Btn>
+          ) : null}
+        </div>
+      }
+    />
+  );
 
-  const planningTable = loading ? <AdminGeneralSettingsLoading message={adminCopy.loading} /> : <Table columns={columns} rows={types} emptyMessage={copy.empty} />;
+  const planningTable = loading ? (
+    <AdminGeneralSettingsLoading message={adminCopy.loading} />
+  ) : (
+    <Table columns={columns} rows={types} emptyMessage={copy.empty} />
+  );
 
-  const planningModals = <>
-      <PlanningEventTypeFormModal open={modalOpen} mode={editing ? "edit" : "create"} draft={form} setDraft={setForm} saving={saving} onClose={closeModal} onSave={saveType} />
+  const planningModals = (
+    <>
+      <PlanningEventTypeFormModal
+        open={modalOpen}
+        mode={editing ? "edit" : "create"}
+        draft={form}
+        setDraft={setForm}
+        saving={saving}
+        onClose={closeModal}
+        onSave={saveType}
+      />
 
-      <ConfirmModal open={Boolean(confirmDelete)} onClose={() => !saving && setConfirmDelete(null)} onConfirm={handleDelete} title={copy.deleteTitle} message={confirmDelete ? interpolate(copy.deleteMessage, {
-      label: confirmDelete.label
-    }) : ""} confirmLabel={adminCopy.delete} icon="mdi:trash-can-outline" confirmVariant="danger" />
+      <ConfirmModal
+        open={Boolean(confirmDelete)}
+        onClose={() => !saving && setConfirmDelete(null)}
+        onConfirm={handleDelete}
+        title={copy.deleteTitle}
+        message={
+          confirmDelete
+            ? interpolate(copy.deleteMessage, {
+                label: confirmDelete.label,
+              })
+            : ""
+        }
+        confirmLabel={adminCopy.delete}
+        icon="mdi:trash-can-outline"
+        confirmVariant="danger"
+      />
 
-      <ConfirmModal open={confirmReset} onClose={() => !saving && setConfirmReset(false)} onConfirm={handleReset} title={copy.resetTitle} message={copy.resetMessage} confirmLabel={copy.reset} icon="mdi:restore" confirmVariant="primary" />
-    </>;
+      <ConfirmModal
+        open={confirmReset}
+        onClose={() => !saving && setConfirmReset(false)}
+        onConfirm={handleReset}
+        title={copy.resetTitle}
+        message={copy.resetMessage}
+        confirmLabel={copy.reset}
+        icon="mdi:restore"
+        confirmVariant="primary"
+      />
+    </>
+  );
 
   if (embedded) {
-    return <>
+    return (
+      <>
         {planningToolbar}
         {planningTable}
         {planningModals}
-      </>;
+      </>
+    );
   }
 
-  return <>
+  return (
+    <>
       <AdminPlatformShell>
-        <SettingsSection title={copy.title} description={copy.description} icon="mdi:calendar-clock-outline" action={<Btn icon="mdi:plus" onClick={openCreate}>{copy.newType}</Btn>}>
+        <SettingsSection
+          title={copy.title}
+          description={copy.description}
+          icon="mdi:calendar-clock-outline"
+          action={
+            <Btn icon="mdi:plus" onClick={openCreate}>
+              {copy.newType}
+            </Btn>
+          }
+        >
           {planningToolbar}
           {planningTable}
         </SettingsSection>
       </AdminPlatformShell>
       {planningModals}
-    </>;
+    </>
+  );
 }

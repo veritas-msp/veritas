@@ -1,6 +1,16 @@
 import { interpolate, pickLocaleMessages } from "../../i18n/translate";
 const TAB_IDS = ["operations", "history", "settings"];
-const LICENSE_MODULE_KEYS = ["antivirus", "antispam", "domain", "ssl", "licences", "o365", "backup", "firewall", "toip"];
+const LICENSE_MODULE_KEYS = [
+  "antivirus",
+  "antispam",
+  "domain",
+  "ssl",
+  "licences",
+  "o365",
+  "backup",
+  "firewall",
+  "toip",
+];
 const SUPERVISION_COPY = {
   fr: {
     eyebrow: "Services managés",
@@ -42,7 +52,8 @@ const SUPERVISION_COPY = {
       errorGeneric: "Impossible de lancer la synchronisation.",
       noActive: "Aucune synchronisation en cours.",
       integrationDisabled: "L'intégration CheckMK est désactivée.",
-      syncSuspended: "La sync auto est suspendue. Relancez avec force ou réactivez-la dans Administration.",
+      syncSuspended:
+        "La sync auto est suspendue. Relancez avec force ou réactivez-la dans Administration.",
       alreadyRunning: "Une synchronisation est déjà en cours.",
       status: {
         running: "Synchronisation en cours...",
@@ -50,7 +61,7 @@ const SUPERVISION_COPY = {
         partial: "Terminée avec des erreurs partielles",
         error: "Échec de la synchronisation",
         cancelled: "Synchronisation arrêtée",
-        skipped: "Synchronisation ignorée"
+        skipped: "Synchronisation ignorée",
       },
       poller: {
         label: "Sync auto",
@@ -61,13 +72,13 @@ const SUPERVISION_COPY = {
         lastManual: "Dernière manuelle",
         never: "Jamais",
         titleActive: "Poller CheckMK actif (Administration → Intégrations → CheckMK)",
-        titleSuspended: "Sync automatique suspendue dans Administration → Intégrations → CheckMK"
-      }
+        titleSuspended: "Sync automatique suspendue dans Administration → Intégrations → CheckMK",
+      },
     },
     tabs: {
       operations: "Alertes",
       history: "Historique",
-      settings: "Règles d'alerte"
+      settings: "Règles d'alerte",
     },
     guide: {
       fabLabel: "Guide du centre de supervision",
@@ -75,29 +86,34 @@ const SUPERVISION_COPY = {
       steps: {
         hero: {
           title: "Centre de supervision",
-          content: "Parcours de triage matinal des alertes CheckMK. Objectif : 0 critique dans « À traiter »."
+          content:
+            "Parcours de triage matinal des alertes CheckMK. Objectif : 0 critique dans « À traiter ».",
         },
         tabs: {
           title: "Vues principales",
-          content: "Alertes = une seule file, filtrée par À traiter ou En cours. Historique = recherche et corbeille. Règles = critères par famille. Les maintenances restent dans le panneau de droite."
+          content:
+            "Alertes = une seule file, filtrée par À traiter ou En cours. Historique = recherche et corbeille. Règles = critères par famille. Les maintenances restent dans le panneau de droite.",
         },
         kpis: {
           title: "Filtres de la file",
-          content: "À traiter et En cours filtrent la même liste sans perdre la sélection. Critiques et Warnings s'appliquent à toute la file. Le matin, les critiques non prises en charge arrivent en premier."
+          content:
+            "À traiter et En cours filtrent la même liste sans perdre la sélection. Critiques et Warnings s'appliquent à toute la file. Le matin, les critiques non prises en charge arrivent en premier.",
         },
         filters: {
           title: "Recherche",
-          content: "Recherchez un service, un périphérique ou un client dans la file."
+          content: "Recherchez un service, un périphérique ou un client dans la file.",
         },
         queue: {
           title: "File d’alertes",
-          content: "Prendre en charge, ticket, résoudre, ignorer et maintenance restent sur la ligne. Le statut décide ce qui est actif. Le menu Plus ne garde que la resynchronisation. Résoudre ou ignorer laisse quelques secondes pour annuler."
+          content:
+            "Prendre en charge, ticket, résoudre, ignorer et maintenance restent sur la ligne. Le statut décide ce qui est actif. Le menu Plus ne garde que la resynchronisation. Résoudre ou ignorer laisse quelques secondes pour annuler.",
         },
         history: {
           title: "Historique",
-          content: "L'historique complet s'ouvre aussi en tiroir depuis la file, sans quitter le triage. L'onglet sert à la recherche et à la corbeille."
-        }
-      }
+          content:
+            "L'historique complet s'ouvre aussi en tiroir depuis la file, sans quitter le triage. L'onglet sert à la recherche et à la corbeille.",
+        },
+      },
     },
     ops: {
       kpi: {
@@ -107,7 +123,7 @@ const SUPERVISION_COPY = {
         devices: "Périphériques",
         backups: "Sauvegardes",
         contracts: "Contrats",
-        rmm: "RMM offline"
+        rmm: "RMM offline",
       },
       coverage: {
         aria: "Couverture de supervision par famille",
@@ -125,8 +141,8 @@ const SUPERVISION_COPY = {
           Stockage: "Stockage",
           Alimentation: "Alimentation",
           TOIP: "TOIP",
-          Videosurveillance: "Vidéosurveillance"
-        }
+          Videosurveillance: "Vidéosurveillance",
+        },
       },
       domainAria: "Filtrer par domaine",
       domains: {
@@ -134,7 +150,7 @@ const SUPERVISION_COPY = {
         devices: "Périphériques",
         backups: "Sauvegardes",
         contracts: "Contrats",
-        rmm: "RMM"
+        rmm: "RMM",
       },
       workflow: {
         aria: "Filtrer par statut",
@@ -142,13 +158,13 @@ const SUPERVISION_COPY = {
         open: "Ouvertes",
         acked: "Prises en charge",
         linked: "Ticket associé",
-        closed: "Closes"
+        closed: "Closes",
       },
       searchPlaceholder: "Rechercher titre, entreprise, IP, hôte…",
       sortBy: "Trier par {label}",
       backupReasons: {
         critical: "Dernière sauvegarde il y a plus de 48 h",
-        warning: "Dernière sauvegarde il y a plus de 24 h"
+        warning: "Dernière sauvegarde il y a plus de 24 h",
       },
       emptyTitle: "Zzz... tout est calme",
       emptyText: "Aucune alerte pour le moment. On peut souffler un peu.",
@@ -160,7 +176,7 @@ const SUPERVISION_COPY = {
         resolved: "Résolue",
         dismissed: "Ignorée",
         action: "Annuler",
-        hint: "Quelques secondes pour annuler"
+        hint: "Quelques secondes pour annuler",
       },
       actionsAria: "Actions sur l'alerte",
       severityInfo: "Info",
@@ -169,7 +185,7 @@ const SUPERVISION_COPY = {
         ticketSupport: "Ticket Support lié",
         ticketPresta: "Ticket Presta lié",
         planning: "Événement planifié",
-        remediation: "Remédiation liée"
+        remediation: "Remédiation liée",
       },
       actions: {
         support: "Ticket Support",
@@ -184,7 +200,7 @@ const SUPERVISION_COPY = {
         resync: "Resync",
         mute: "Mute",
         unmute: "Réactiver",
-        diagnose: "Diagnostic"
+        diagnose: "Diagnostic",
       },
       merge: {
         bulkAria: "Sélection pour fusion d'alertes",
@@ -195,7 +211,8 @@ const SUPERVISION_COPY = {
         parentLabel: "Fusionner vers",
         merge: "Fusionner",
         merging: "Fusion…",
-        mergeHint: "Cochez au moins deux alertes principales du même client, puis choisissez celle qui reste la principale. Les alertes déjà fusionnées ne se sélectionnent pas.",
+        mergeHint:
+          "Cochez au moins deux alertes principales du même client, puis choisissez celle qui reste la principale. Les alertes déjà fusionnées ne se sélectionnent pas.",
         mergeHere: "Fusionner la sélection ici",
         parentBadge: "+{count}",
         parentBadgeHint: "Alertes fusionnées sous celle-ci",
@@ -204,7 +221,7 @@ const SUPERVISION_COPY = {
         childNotSelectable: "Alerte fusionnée : seule l’alerte principale est sélectionnable",
         multipleParents: "Une seule alerte qui a déjà des branches peut recevoir la fusion.",
         differentClients: "La fusion est limitée aux alertes d’un même client.",
-        unmerge: "Détacher du merge"
+        unmerge: "Détacher du merge",
       },
       actionHints: {
         ack: "Prendre en charge cette alerte",
@@ -221,13 +238,13 @@ const SUPERVISION_COPY = {
         unmute: "Réactiver les alertes de ce périphérique",
         diagnose: "Voir le diagnostic admin de cette alerte",
         maintenance: "Mettre cette alerte en maintenance",
-        unmerge: "Détacher cette alerte de la fusion"
+        unmerge: "Détacher cette alerte de la fusion",
       },
       freshness: {
         fresh: "Sync récente",
         stale: "Données périmées",
         never: "Jamais sync",
-        ago: "Sync il y a {time}"
+        ago: "Sync il y a {time}",
       },
       mute: {
         title: "Mute périphérique",
@@ -244,14 +261,14 @@ const SUPERVISION_COPY = {
         muted: "Mute",
         until: "jusqu’à {date}",
         disabledBadge: "Alertes off",
-        client: "Client suspendu"
+        client: "Client suspendu",
       },
       triage: {
         aria: "Vues de triage",
         todo: "À traiter",
         inProgress: "En cours",
         waiting: "En attente",
-        history: "Historique"
+        history: "Historique",
       },
       moreMenu: {
         open: "Plus",
@@ -263,7 +280,7 @@ const SUPERVISION_COPY = {
         technical: "Actions techniques",
         resync: "Relancer la synchronisation",
         diagnose: "Diagnostic",
-        openDevice: "Voir le périphérique"
+        openDevice: "Voir le périphérique",
       },
       ignoreModal: {
         title: "Ignorer l’alerte",
@@ -287,7 +304,7 @@ const SUPERVISION_COPY = {
           threshold: "Seuil non pertinent",
           handled_elsewhere: "Action prévue ailleurs",
           no_action: "Pas d’action nécessaire",
-          other: "Autre"
+          other: "Autre",
         },
         exclusions: {
           none: "Ignorer uniquement cette alerte",
@@ -295,8 +312,8 @@ const SUPERVISION_COPY = {
           h4: "4 heures",
           h24: "24 heures",
           custom: "Jusqu’à une date précise",
-          forever: "Toujours ignorer ce service"
-        }
+          forever: "Toujours ignorer ce service",
+        },
       },
       maintenanceModal: {
         eyebrow: "Maintenance",
@@ -326,7 +343,7 @@ const SUPERVISION_COPY = {
         footerHint: "Les champs marqués * sont obligatoires",
         cancel: "Annuler",
         confirm: "Mettre en maintenance",
-        working: "En cours…"
+        working: "En cours…",
       },
       waitingPanel: {
         emptyTitle: "Aucune maintenance active",
@@ -338,7 +355,7 @@ const SUPERVISION_COPY = {
         colActions: "Actions",
         allServices: "Tous",
         indefinite: "Indéterminée",
-        end: "Terminer"
+        end: "Terminer",
       },
       maintenanceSidebar: {
         title: "Périphériques en maintenance",
@@ -353,7 +370,7 @@ const SUPERVISION_COPY = {
         openDevice: "Ouvrir le périphérique",
         end: "Terminer",
         deviceScope: "Tous les services",
-        serviceScope: "Service · {service}"
+        serviceScope: "Service · {service}",
       },
       emptyTodoTitle: "Rien à traiter",
       emptyTodoText: "Aucune alerte ouverte. Objectif du matin atteint.",
@@ -377,14 +394,14 @@ const SUPERVISION_COPY = {
         output: "Sortie plugin",
         events: "Historique",
         loading: "Chargement du diagnostic…",
-        error: "Impossible de charger le diagnostic."
+        error: "Impossible de charger le diagnostic.",
       },
       createModal: {
         title: "Créer une remédiation",
         subtitle: "Choisissez le type d'action à lier à cette alerte.",
         supportDesc: "Ouvrir un ticket Support lié à l'alerte",
         prestaDesc: "Ouvrir un ticket Presta lié à l'alerte",
-        planDesc: "Planifier un événement lié à l'alerte"
+        planDesc: "Planifier un événement lié à l'alerte",
       },
       columns: {
         alert: "Alerte",
@@ -394,18 +411,18 @@ const SUPERVISION_COPY = {
         severity: "Sévérité",
         status: "Statut",
         when: "Date",
-        actions: "Actions"
+        actions: "Actions",
       },
       severityLabels: {
         critical: "Critique",
         warning: "Warning",
-        info: "Info"
+        info: "Info",
       },
       statusLabels: {
         open: "À traiter",
         acked: "En cours",
         linked: "Ticket associé",
-        closed: "Fermée"
+        closed: "Fermée",
       },
       toasts: {
         acked: "Alerte prise en charge",
@@ -423,7 +440,8 @@ const SUPERVISION_COPY = {
         ackRequiredResolve: "Prenez d’abord l’alerte en charge avant de la résoudre.",
         linked: "Ticket associé à l'alerte",
         actionFailed: "Action impossible sur l'alerte",
-        supportFormRequired: "Configurez un formulaire support dans la règle d'alerte avant de créer un ticket.",
+        supportFormRequired:
+          "Configurez un formulaire support dans la règle d'alerte avant de créer un ticket.",
         ticketCreated: "Ticket #{number} créé",
         openTicket: "Ouvrir",
         ticketNeedsForm: "Complétez le formulaire pour créer le ticket.",
@@ -435,12 +453,12 @@ const SUPERVISION_COPY = {
         merged: "{count} alerte(s) fusionnée(s)",
         mergeFailed: "Impossible de fusionner les alertes",
         unmerged: "Alerte détachée du merge",
-        unmergeFailed: "Impossible de détacher l’alerte"
+        unmergeFailed: "Impossible de détacher l’alerte",
       },
       detailBackups: "Détail sauvegardes",
       detailContracts: "Détail contrats & licences",
       detailRmm: "Détail agents RMM",
-      offline: "Hors ligne"
+      offline: "Hors ligne",
     },
     history: {
       searchPlaceholder: "Historique : titre, entreprise, IP, hôte…",
@@ -486,14 +504,14 @@ const SUPERVISION_COPY = {
         devices: "Périphériques",
         backups: "Sauvegardes",
         contracts: "Contrats",
-        rmm: "RMM"
+        rmm: "RMM",
       },
       status: {
         all: "Tous statuts",
         closed: "Closes",
         acked: "Prises en charge",
         linked: "Ticket associé",
-        open: "Ouvertes"
+        open: "Ouvertes",
       },
       actions: {
         opened: "Ouverte",
@@ -505,7 +523,7 @@ const SUPERVISION_COPY = {
         reopen: "Réouverte",
         note: "Note",
         trashed: "Mise à la corbeille",
-        restored: "Restaurée"
+        restored: "Restaurée",
       },
       columns: {
         alert: "Alerte",
@@ -513,7 +531,7 @@ const SUPERVISION_COPY = {
         domain: "Domaine",
         status: "Statut",
         when: "Date",
-        actions: "Actions"
+        actions: "Actions",
       },
       actionHints: {
         reopen: "Réouvrir cette alerte et la renvoyer dans la table active",
@@ -521,18 +539,18 @@ const SUPERVISION_COPY = {
         collapse: "Replier la timeline",
         trash: "Mettre cette alerte à la corbeille",
         restore: "Restaurer cette alerte dans l'historique",
-        purge: "Supprimer définitivement"
-      }
+        purge: "Supprimer définitivement",
+      },
     },
     fleet: {
       remediationSupport: "Ticket Support",
       remediationPresta: "Ticket Presta",
-      remediationPlan: "Planifier"
+      remediationPlan: "Planifier",
     },
     contractStatus: {
       expired: "Expiré",
       expiring: "Expire bientôt",
-      suspended: "Suspendu"
+      suspended: "Suspendu",
     },
     licenseModules: {
       antivirus: "Antivirus",
@@ -543,12 +561,12 @@ const SUPERVISION_COPY = {
       o365: "Microsoft 365",
       backup: "Sauvegarde",
       firewall: "Firewall",
-      toip: "TOIP / VoIP"
+      toip: "TOIP / VoIP",
     },
     contractType: {
       msp: "Contrat MSP",
       enterprise: "Contrat entreprise",
-      license: "Licence"
+      license: "Licence",
     },
     table: {
       name: "Nom",
@@ -556,18 +574,19 @@ const SUPERVISION_COPY = {
       status: "Statut",
       expiration: "Expiration",
       actions: "Actions",
-      sortBy: "Trier par {label}"
+      sortBy: "Trier par {label}",
     },
     contracts: {
       okTitle: "Contrats et licences OK",
-      okText: "Aucune échéance expirée ou à renouveler dans les 60 prochains jours (contrats, antivirus, antispam, domaines, SSL, licences).",
+      okText:
+        "Aucune échéance expirée ou à renouveler dans les 60 prochains jours (contrats, antivirus, antispam, domaines, SSL, licences).",
       alertCount: "{count} alerte",
       alertCountPlural: "{count} alertes",
       expiredCount: "{count} expirée",
       expiredCountPlural: "{count} expirées",
       expiringCount: "{count} à renouveler",
       viewEnterprise: "Voir l'entreprise",
-      panelTitle: "Contrats & licences à traiter"
+      panelTitle: "Contrats & licences à traiter",
     },
     priority: {
       emptyTitle: "Aucune alerte périphérique",
@@ -580,7 +599,8 @@ const SUPERVISION_COPY = {
       hints: {
         monitor_critical: "Intervenir sur l'alerte CheckMK et rétablir le service.",
         monitor_warning: "Analyser le warning CheckMK avant dégradation.",
-        agent_offline: "Contrôler alimentation, réseau et service agent RMM (hors ligne depuis plus de 48 h).",
+        agent_offline:
+          "Contrôler alimentation, réseau et service agent RMM (hors ligne depuis plus de 48 h).",
         unmapped: "Lier l'équipement à une intégration de supervision depuis la fiche matériel.",
         no_data: "Vérifier le mapping CheckMK et la remontée des métriques.",
         warranty_expired: "Renouveler ou mettre à jour la garantie constructeur.",
@@ -592,7 +612,7 @@ const SUPERVISION_COPY = {
         updates_pending: "Planifier l'installation des mises à jour Windows.",
         disk_critical: "Libérer ou étendre l'espace disque en urgence.",
         disk_warn: "Surveiller l'espace disque et planifier un nettoyage.",
-        missing_ip: "Compléter l'adresse IP dans la fiche matériel."
+        missing_ip: "Compléter l'adresse IP dans la fiche matériel.",
       },
       statusHints: {
         critical: "Alerte critique · intervention immédiate.",
@@ -600,8 +620,8 @@ const SUPERVISION_COPY = {
         warning: "Warning CheckMK · analyser le service avant dégradation.",
         unmapped: "Équipement non lié à une supervision · activer le mapping.",
         no_data: "Aucune donnée de supervision · vérifier le mapping.",
-        default: "Point de vigilance à traiter depuis la fiche matériel."
-      }
+        default: "Point de vigilance à traiter depuis la fiche matériel.",
+      },
     },
     familyStats: {
       emptyTitle: "Aucun équipement trouvé",
@@ -610,7 +630,7 @@ const SUPERVISION_COPY = {
       uncovered: "Non couvert",
       supervisedLabel: "supervisé",
       tooltip: "{label} · {monitored}/{total} supervisés",
-      openFamily: "Voir les périphériques {label}"
+      openFamily: "Voir les périphériques {label}",
     },
     overview: {
       hexTitle: "Vue d'ensemble",
@@ -621,11 +641,11 @@ const SUPERVISION_COPY = {
         critical: "Critiques",
         offline: "Hors ligne",
         backups: "Sauvegardes",
-        supervised: "Supervisé"
+        supervised: "Supervisé",
       },
       priorityTitle: "À traiter en priorité",
       viewAll: "Voir tout",
-      familyTitle: "Supervision par type de périphérique"
+      familyTitle: "Supervision par type de périphérique",
     },
     search: {
       devices: "Rechercher un périphérique, client, IP...",
@@ -633,7 +653,7 @@ const SUPERVISION_COPY = {
       clients: "Clients",
       clearFilters: "Effacer ({count})",
       agentCount: "{count} agent",
-      agentCountPlural: "{count} agents"
+      agentCountPlural: "{count} agents",
     },
     rmm: {
       online: "En ligne",
@@ -652,7 +672,7 @@ const SUPERVISION_COPY = {
         offline: "hors ligne",
         pendingUpdates: "MAJ en attente",
         diskAlert: "disque > 85%",
-        diskAlertPlural: "disques > 85%"
+        diskAlertPlural: "disques > 85%",
       },
       table: {
         hostname: "Poste",
@@ -663,7 +683,7 @@ const SUPERVISION_COPY = {
         updates: "MAJ Windows",
         agent: "Agent",
         lastSeen: "Dernière activité",
-        actions: "Actions"
+        actions: "Actions",
       },
       empty: {
         noMatchTitle: "Aucun agent ne correspond",
@@ -671,7 +691,7 @@ const SUPERVISION_COPY = {
         noAgentsTitle: "Aucun agent RMM",
         noMatchText: "Ajustez la recherche (poste, client, IP, OS, domaine...).",
         allOnlineText: "Aucun poste n'est actuellement hors ligne.",
-        noAgentsText: "Déployez l'agent Veritas sur les postes clients pour la supervision RMM."
+        noAgentsText: "Déployez l'agent Veritas sur les postes clients pour la supervision RMM.",
       },
       menu: {
         viewEnterprise: "Voir l'entreprise",
@@ -680,29 +700,30 @@ const SUPERVISION_COPY = {
         metricsHistory: "Historique métriques",
         copyHost: "Copier le nom du poste",
         copyIp: "Copier l'adresse IP",
-        revoke: "Révoquer l'agent"
+        revoke: "Révoquer l'agent",
       },
       clipboard: {
         hostName: "Nom du poste",
         ipAddress: "Adresse IP",
         copied: "{label} copié",
-        copyFailed: "Impossible de copier"
+        copyFailed: "Impossible de copier",
       },
       toasts: {
-        syncRequested: "Sync complet demandé pour {hostname}. L'inventaire sera mis à jour au prochain passage de l'agent.",
+        syncRequested:
+          "Sync complet demandé pour {hostname}. L'inventaire sera mis à jour au prochain passage de l'agent.",
         syncRequestFailed: "Impossible de demander la synchronisation",
         syncCancelled: "Demande de sync complet annulée pour {hostname}.",
         syncCancelFailed: "Impossible d'annuler la synchronisation",
         revokeFailed: "Poste introuvable pour révoquer cet agent",
-        metricsNoEquipment: "Aucun équipement lié à cet agent pour afficher les métriques"
-      }
+        metricsNoEquipment: "Aucun équipement lié à cet agent pour afficher les métriques",
+      },
     },
     time: {
-      never: "Jamais"
+      never: "Jamais",
     },
     error: {
-      title: "Erreur de chargement"
-    }
+      title: "Erreur de chargement",
+    },
   },
   en: {
     eyebrow: "Managed services",
@@ -710,7 +731,7 @@ const SUPERVISION_COPY = {
     subtitle: "CheckMK alerts for mapped devices (auto or manual sync)",
     loading: "Scanning...",
     tabSectionsAria: "Monitoring sections",
-        fleetSync: {
+    fleetSync: {
       button: "Sync",
       buttonBusy: "Syncing...",
       buttonTitle: "Run a CheckMK sync on all mapped devices",
@@ -752,7 +773,7 @@ const SUPERVISION_COPY = {
         partial: "Completed with partial errors",
         error: "Synchronization failed",
         cancelled: "Synchronization stopped",
-        skipped: "Synchronization skipped"
+        skipped: "Synchronization skipped",
       },
       poller: {
         label: "Auto sync",
@@ -763,13 +784,13 @@ const SUPERVISION_COPY = {
         lastManual: "Last manual",
         never: "Never",
         titleActive: "CheckMK poller active (Administration → Integrations → CheckMK)",
-        titleSuspended: "Automatic sync suspended in Administration → Integrations → CheckMK"
-      }
+        titleSuspended: "Automatic sync suspended in Administration → Integrations → CheckMK",
+      },
     },
     tabs: {
       operations: "Alerts",
       history: "History",
-      settings: "Alert rules"
+      settings: "Alert rules",
     },
     guide: {
       fabLabel: "Monitoring center guide",
@@ -777,29 +798,33 @@ const SUPERVISION_COPY = {
       steps: {
         hero: {
           title: "Monitoring center",
-          content: "Morning triage for CheckMK alerts. Goal: 0 critical alerts in To handle."
+          content: "Morning triage for CheckMK alerts. Goal: 0 critical alerts in To handle.",
         },
         tabs: {
           title: "Main views",
-          content: "Alerts = one queue, filtered by To handle or In progress. History = search and trash. Rules = criteria per device family. Maintenances stay in the right panel."
+          content:
+            "Alerts = one queue, filtered by To handle or In progress. History = search and trash. Rules = criteria per device family. Maintenances stay in the right panel.",
         },
         kpis: {
           title: "Queue filters",
-          content: "To handle and In progress filter the same list without clearing the selection. Critical and Warning apply to the whole queue. In the morning, unacknowledged criticals come first."
+          content:
+            "To handle and In progress filter the same list without clearing the selection. Critical and Warning apply to the whole queue. In the morning, unacknowledged criticals come first.",
         },
         filters: {
           title: "Search",
-          content: "Search a service, device or client in the queue."
+          content: "Search a service, device or client in the queue.",
         },
         queue: {
           title: "Alert queue",
-          content: "Acknowledge, ticket, resolve, ignore and maintenance stay on the row. Status decides which are active. More only keeps resync. Resolve or ignore leaves a few seconds to undo."
+          content:
+            "Acknowledge, ticket, resolve, ignore and maintenance stay on the row. Status decides which are active. More only keeps resync. Resolve or ignore leaves a few seconds to undo.",
         },
         history: {
           title: "History",
-          content: "Full history also opens as a drawer from the queue, without leaving triage. The tab is for search and trash."
-        }
-      }
+          content:
+            "Full history also opens as a drawer from the queue, without leaving triage. The tab is for search and trash.",
+        },
+      },
     },
     ops: {
       kpi: {
@@ -809,7 +834,7 @@ const SUPERVISION_COPY = {
         devices: "Devices",
         backups: "Backups",
         contracts: "Contracts",
-        rmm: "RMM offline"
+        rmm: "RMM offline",
       },
       coverage: {
         aria: "Supervision coverage by family",
@@ -827,8 +852,8 @@ const SUPERVISION_COPY = {
           Stockage: "Storage",
           Alimentation: "Power",
           TOIP: "TOIP",
-          Videosurveillance: "Video surveillance"
-        }
+          Videosurveillance: "Video surveillance",
+        },
       },
       domainAria: "Filter by domain",
       domains: {
@@ -836,7 +861,7 @@ const SUPERVISION_COPY = {
         devices: "Devices",
         backups: "Backups",
         contracts: "Contracts",
-        rmm: "RMM"
+        rmm: "RMM",
       },
       workflow: {
         aria: "Filter by status",
@@ -844,13 +869,13 @@ const SUPERVISION_COPY = {
         open: "Open",
         acked: "Acknowledged",
         linked: "With ticket",
-        closed: "Closed"
+        closed: "Closed",
       },
       searchPlaceholder: "Search title, company, IP, host…",
       sortBy: "Sort by {label}",
       backupReasons: {
         critical: "Last backup more than 48 h ago",
-        warning: "Last backup more than 24 h ago"
+        warning: "Last backup more than 24 h ago",
       },
       emptyTitle: "Zzz... all quiet",
       emptyText: "No alerts right now. Time for a little break.",
@@ -862,7 +887,7 @@ const SUPERVISION_COPY = {
         resolved: "Resolved",
         dismissed: "Dismissed",
         action: "Undo",
-        hint: "A few seconds to undo"
+        hint: "A few seconds to undo",
       },
       actionsAria: "Alert actions",
       severityInfo: "Info",
@@ -871,7 +896,7 @@ const SUPERVISION_COPY = {
         ticketSupport: "Support ticket linked",
         ticketPresta: "Service ticket linked",
         planning: "Planning event linked",
-        remediation: "Remediation linked"
+        remediation: "Remediation linked",
       },
       actions: {
         support: "Support ticket",
@@ -886,7 +911,7 @@ const SUPERVISION_COPY = {
         resync: "Resync",
         mute: "Mute",
         unmute: "Unmute",
-        diagnose: "Diagnose"
+        diagnose: "Diagnose",
       },
       merge: {
         bulkAria: "Alert merge selection",
@@ -897,7 +922,8 @@ const SUPERVISION_COPY = {
         parentLabel: "Merge onto",
         merge: "Merge",
         merging: "Merging…",
-        mergeHint: "Select at least two main alerts from the same client, then choose which one stays the main alert. Merged alerts cannot be selected.",
+        mergeHint:
+          "Select at least two main alerts from the same client, then choose which one stays the main alert. Merged alerts cannot be selected.",
         mergeHere: "Merge selection here",
         parentBadge: "+{count}",
         parentBadgeHint: "Alerts merged under this one",
@@ -906,7 +932,7 @@ const SUPERVISION_COPY = {
         childNotSelectable: "Merged alert: only the main alert can be selected",
         multipleParents: "Only one alert that already has branches can receive the merge.",
         differentClients: "Merge is limited to alerts from the same client.",
-        unmerge: "Detach from merge"
+        unmerge: "Detach from merge",
       },
       actionHints: {
         ack: "Acknowledge this alert — mark that you are handling it",
@@ -923,13 +949,13 @@ const SUPERVISION_COPY = {
         unmute: "Re-enable alerts for this device",
         diagnose: "Open admin diagnostic for this alert",
         maintenance: "Put this alert into maintenance",
-        unmerge: "Detach this alert from the merge"
+        unmerge: "Detach this alert from the merge",
       },
       freshness: {
         fresh: "Fresh sync",
         stale: "Stale data",
         never: "Never synced",
-        ago: "Synced {time} ago"
+        ago: "Synced {time} ago",
       },
       mute: {
         title: "Device mute",
@@ -946,14 +972,14 @@ const SUPERVISION_COPY = {
         muted: "Muted",
         until: "until {date}",
         disabledBadge: "Alerts off",
-        client: "Client suspended"
+        client: "Client suspended",
       },
       triage: {
         aria: "Triage views",
         todo: "To handle",
         inProgress: "In progress",
         waiting: "Waiting",
-        history: "History"
+        history: "History",
       },
       moreMenu: {
         open: "More",
@@ -965,7 +991,7 @@ const SUPERVISION_COPY = {
         technical: "Technical actions",
         resync: "Re-run CheckMK sync",
         diagnose: "Diagnostic",
-        openDevice: "Open device"
+        openDevice: "Open device",
       },
       ignoreModal: {
         title: "Ignore alert",
@@ -989,7 +1015,7 @@ const SUPERVISION_COPY = {
           threshold: "Irrelevant threshold",
           handled_elsewhere: "Handled elsewhere",
           no_action: "No action needed",
-          other: "Other"
+          other: "Other",
         },
         exclusions: {
           none: "Ignore this alert only",
@@ -997,8 +1023,8 @@ const SUPERVISION_COPY = {
           h4: "4 hours",
           h24: "24 hours",
           custom: "Until a specific date",
-          forever: "Always ignore this service"
-        }
+          forever: "Always ignore this service",
+        },
       },
       maintenanceModal: {
         eyebrow: "Maintenance",
@@ -1028,7 +1054,7 @@ const SUPERVISION_COPY = {
         footerHint: "Fields marked * are required",
         cancel: "Cancel",
         confirm: "Put in maintenance",
-        working: "Working…"
+        working: "Working…",
       },
       waitingPanel: {
         emptyTitle: "No active maintenances",
@@ -1040,7 +1066,7 @@ const SUPERVISION_COPY = {
         colActions: "Actions",
         allServices: "All",
         indefinite: "Indefinite",
-        end: "End"
+        end: "End",
       },
       maintenanceSidebar: {
         title: "Devices in maintenance",
@@ -1055,7 +1081,7 @@ const SUPERVISION_COPY = {
         openDevice: "Open device",
         end: "End",
         deviceScope: "All services",
-        serviceScope: "Service · {service}"
+        serviceScope: "Service · {service}",
       },
       emptyTodoTitle: "Nothing to handle",
       emptyTodoText: "No open alerts. Morning triage goal reached.",
@@ -1079,14 +1105,14 @@ const SUPERVISION_COPY = {
         output: "Plugin output",
         events: "History",
         loading: "Loading diagnostic…",
-        error: "Unable to load diagnostic."
+        error: "Unable to load diagnostic.",
       },
       createModal: {
         title: "Create a remediation",
         subtitle: "Choose the action to link to this alert.",
         supportDesc: "Open a Support ticket linked to the alert",
         prestaDesc: "Open a Service ticket linked to the alert",
-        planDesc: "Schedule an event linked to the alert"
+        planDesc: "Schedule an event linked to the alert",
       },
       columns: {
         alert: "Alert",
@@ -1096,18 +1122,18 @@ const SUPERVISION_COPY = {
         severity: "Severity",
         status: "Status",
         when: "Date",
-        actions: "Actions"
+        actions: "Actions",
       },
       severityLabels: {
         critical: "Critical",
         warning: "Warning",
-        info: "Info"
+        info: "Info",
       },
       statusLabels: {
         open: "To handle",
         acked: "In progress",
         linked: "Linked ticket",
-        closed: "Closed"
+        closed: "Closed",
       },
       toasts: {
         acked: "Alert acknowledged",
@@ -1137,12 +1163,12 @@ const SUPERVISION_COPY = {
         merged: "{count} alert(s) merged",
         mergeFailed: "Unable to merge alerts",
         unmerged: "Alert detached from merge",
-        unmergeFailed: "Unable to detach alert"
+        unmergeFailed: "Unable to detach alert",
       },
       detailBackups: "Backup details",
       detailContracts: "Contracts & licenses details",
       detailRmm: "RMM agents details",
-      offline: "Offline"
+      offline: "Offline",
     },
     history: {
       searchPlaceholder: "History: title, company, IP, host…",
@@ -1188,14 +1214,14 @@ const SUPERVISION_COPY = {
         devices: "Devices",
         backups: "Backups",
         contracts: "Contracts",
-        rmm: "RMM"
+        rmm: "RMM",
       },
       status: {
         all: "All statuses",
         closed: "Closed",
         acked: "Acknowledged",
         linked: "With ticket",
-        open: "Open"
+        open: "Open",
       },
       actions: {
         opened: "Opened",
@@ -1207,7 +1233,7 @@ const SUPERVISION_COPY = {
         reopen: "Reopened",
         note: "Note",
         trashed: "Moved to trash",
-        restored: "Restored"
+        restored: "Restored",
       },
       columns: {
         alert: "Alert",
@@ -1215,7 +1241,7 @@ const SUPERVISION_COPY = {
         domain: "Domain",
         status: "Status",
         when: "Date",
-        actions: "Actions"
+        actions: "Actions",
       },
       actionHints: {
         reopen: "Reopen this alert and send it back to the active table",
@@ -1223,18 +1249,18 @@ const SUPERVISION_COPY = {
         collapse: "Collapse the timeline",
         trash: "Move this alert to trash",
         restore: "Restore this alert to history",
-        purge: "Delete permanently"
-      }
+        purge: "Delete permanently",
+      },
     },
     fleet: {
       remediationSupport: "Support ticket",
       remediationPresta: "Service ticket",
-      remediationPlan: "Schedule"
+      remediationPlan: "Schedule",
     },
     contractStatus: {
       expired: "Expired",
       expiring: "Expiring soon",
-      suspended: "Suspended"
+      suspended: "Suspended",
     },
     licenseModules: {
       antivirus: "Antivirus",
@@ -1245,12 +1271,12 @@ const SUPERVISION_COPY = {
       o365: "Microsoft 365",
       backup: "Backup",
       firewall: "Firewall",
-      toip: "VoIP"
+      toip: "VoIP",
     },
     contractType: {
       msp: "MSP contract",
       enterprise: "Company contract",
-      license: "License"
+      license: "License",
     },
     table: {
       name: "Name",
@@ -1258,18 +1284,19 @@ const SUPERVISION_COPY = {
       status: "Status",
       expiration: "Expiration",
       actions: "Actions",
-      sortBy: "Sort by {label}"
+      sortBy: "Sort by {label}",
     },
     contracts: {
       okTitle: "Contracts and licenses OK",
-      okText: "No expired or upcoming renewals within the next 60 days (contracts, antivirus, antispam, domains, SSL, licenses).",
+      okText:
+        "No expired or upcoming renewals within the next 60 days (contracts, antivirus, antispam, domains, SSL, licenses).",
       alertCount: "{count} alert",
       alertCountPlural: "{count} alerts",
       expiredCount: "{count} expired",
       expiredCountPlural: "{count} expired",
       expiringCount: "{count} to renew",
       viewEnterprise: "View company",
-      panelTitle: "Contracts & licenses to review"
+      panelTitle: "Contracts & licenses to review",
     },
     priority: {
       emptyTitle: "No device alerts",
@@ -1294,7 +1321,7 @@ const SUPERVISION_COPY = {
         updates_pending: "Schedule Windows update installation.",
         disk_critical: "Free or extend disk space urgently.",
         disk_warn: "Monitor disk space and plan cleanup.",
-        missing_ip: "Complete the IP address in the hardware record."
+        missing_ip: "Complete the IP address in the hardware record.",
       },
       statusHints: {
         critical: "Critical supervision alert · immediate action required.",
@@ -1302,8 +1329,8 @@ const SUPERVISION_COPY = {
         warning: "Monitoring warning · analyze before degradation.",
         unmapped: "Device not linked to supervision · enable mapping.",
         no_data: "No supervision data · verify mapping.",
-        default: "Item to handle from the hardware record."
-      }
+        default: "Item to handle from the hardware record.",
+      },
     },
     familyStats: {
       emptyTitle: "No equipment found",
@@ -1312,7 +1339,7 @@ const SUPERVISION_COPY = {
       uncovered: "Not covered",
       supervisedLabel: "monitored",
       tooltip: "{label} · {monitored}/{total} monitored",
-      openFamily: "View {label} devices"
+      openFamily: "View {label} devices",
     },
     overview: {
       hexTitle: "Overview",
@@ -1323,11 +1350,11 @@ const SUPERVISION_COPY = {
         critical: "Critical",
         offline: "Offline",
         backups: "Backups",
-        supervised: "Monitored"
+        supervised: "Monitored",
       },
       priorityTitle: "Priority items",
       viewAll: "View all",
-      familyTitle: "Monitoring by device type"
+      familyTitle: "Monitoring by device type",
     },
     search: {
       devices: "Search device, client, IP...",
@@ -1335,7 +1362,7 @@ const SUPERVISION_COPY = {
       clients: "Clients",
       clearFilters: "Clear ({count})",
       agentCount: "{count} agent",
-      agentCountPlural: "{count} agents"
+      agentCountPlural: "{count} agents",
     },
     rmm: {
       online: "Online",
@@ -1354,7 +1381,7 @@ const SUPERVISION_COPY = {
         offline: "offline",
         pendingUpdates: "pending updates",
         diskAlert: "disk > 85%",
-        diskAlertPlural: "disks > 85%"
+        diskAlertPlural: "disks > 85%",
       },
       table: {
         hostname: "Workstation",
@@ -1365,7 +1392,7 @@ const SUPERVISION_COPY = {
         updates: "Windows updates",
         agent: "Agent",
         lastSeen: "Last activity",
-        actions: "Actions"
+        actions: "Actions",
       },
       empty: {
         noMatchTitle: "No matching agents",
@@ -1373,7 +1400,7 @@ const SUPERVISION_COPY = {
         noAgentsTitle: "No RMM agents",
         noMatchText: "Adjust your search (workstation, client, IP, OS, domain...).",
         allOnlineText: "No workstations are currently offline.",
-        noAgentsText: "Deploy the Veritas agent on client workstations for RMM supervision."
+        noAgentsText: "Deploy the Veritas agent on client workstations for RMM supervision.",
       },
       menu: {
         viewEnterprise: "View company",
@@ -1382,29 +1409,30 @@ const SUPERVISION_COPY = {
         metricsHistory: "Metrics history",
         copyHost: "Copy workstation name",
         copyIp: "Copy IP address",
-        revoke: "Revoke agent"
+        revoke: "Revoke agent",
       },
       clipboard: {
         hostName: "Workstation name",
         ipAddress: "IP address",
         copied: "{label} copied",
-        copyFailed: "Unable to copy"
+        copyFailed: "Unable to copy",
       },
       toasts: {
-        syncRequested: "Full sync requested for {hostname}. Inventory will update on the agent's next run.",
+        syncRequested:
+          "Full sync requested for {hostname}. Inventory will update on the agent's next run.",
         syncRequestFailed: "Unable to request synchronization",
         syncCancelled: "Full sync request cancelled for {hostname}.",
         syncCancelFailed: "Unable to cancel synchronization",
         revokeFailed: "Workstation not found to revoke this agent",
-        metricsNoEquipment: "No equipment linked to this agent to show metrics"
-      }
+        metricsNoEquipment: "No equipment linked to this agent to show metrics",
+      },
     },
     time: {
-      never: "Never"
+      never: "Never",
     },
     error: {
-      title: "Loading error"
-    }
+      title: "Loading error",
+    },
   },
   de: {
     eyebrow: "Managed Services",
@@ -1415,7 +1443,7 @@ const SUPERVISION_COPY = {
     tabs: {
       operations: "Alarme",
       history: "Verlauf",
-      settings: "Regeln"
+      settings: "Regeln",
     },
     guide: {
       fabLabel: "Leitfaden Überwachungszentrum",
@@ -1423,33 +1451,38 @@ const SUPERVISION_COPY = {
       steps: {
         hero: {
           title: "Benachrichtigungszentrum",
-          content: "Diese Seite zeigt nur Alarme von Geräten, die einer Monitoring-Integration zugeordnet sind. Prüfen und handeln Sie in einer gemeinsamen Warteschlange."
+          content:
+            "Diese Seite zeigt nur Alarme von Geräten, die einer Monitoring-Integration zugeordnet sind. Prüfen und handeln Sie in einer gemeinsamen Warteschlange.",
         },
         tabs: {
           title: "Hauptansichten",
-          content: "Alarme = aktive Alarmtabelle. Verlauf = bestätigte oder geschlossene Alarme mit Timeline. Regeln (Admin) = Überwachungskriterien."
+          content:
+            "Alarme = aktive Alarmtabelle. Verlauf = bestätigte oder geschlossene Alarme mit Timeline. Regeln (Admin) = Überwachungskriterien.",
         },
         kpis: {
           title: "Kennzahlen",
-          content: "Kritisch / Warnung filtern nach Schweregrad. Statusfilter (Offen, Bestätigt, Verknüpft) gelten für dieselbe Warteschlange."
+          content:
+            "Kritisch / Warnung filtern nach Schweregrad. Statusfilter (Offen, Bestätigt, Verknüpft) gelten für dieselbe Warteschlange.",
         },
         filters: {
           title: "Suche und Bereiche",
-          content: "Suchen Sie einen Alarm oder Kunden, dann nach Bereich eingrenzen. Filter ändern nur die angezeigte Liste."
+          content:
+            "Suchen Sie einen Alarm oder Kunden, dann nach Bereich eingrenzen. Filter ändern nur die angezeigte Liste.",
         },
         queue: {
           title: "Alarmwarteschlange",
-          content: "Jede Karte hat dasselbe Format: Titel, Bereich, Status. Bestätigen, Support-/Service-Ticket, planen, lösen oder ignorieren."
+          content:
+            "Jede Karte hat dasselbe Format: Titel, Bereich, Status. Bestätigen, Support-/Service-Ticket, planen, lösen oder ignorieren.",
         },
         fleet: {
           title: "Park",
-          content: "Geräteliste der Kunden für Maßnahmen außerhalb der Alarmwarteschlange."
+          content: "Geräteliste der Kunden für Maßnahmen außerhalb der Alarmwarteschlange.",
         },
         history: {
           title: "Verlauf",
-          content: "Geschlossene oder mit einer Maßnahme verknüpfte Alarme inkl. Timeline."
-        }
-      }
+          content: "Geschlossene oder mit einer Maßnahme verknüpfte Alarme inkl. Timeline.",
+        },
+      },
     },
     ops: {
       kpi: {
@@ -1459,7 +1492,7 @@ const SUPERVISION_COPY = {
         devices: "Geräte",
         backups: "Backups",
         contracts: "Verträge",
-        rmm: "RMM offline"
+        rmm: "RMM offline",
       },
       coverage: {
         aria: "Überwachungsabdeckung nach Familie",
@@ -1477,8 +1510,8 @@ const SUPERVISION_COPY = {
           Stockage: "Speicher",
           Alimentation: "Strom",
           TOIP: "TOIP",
-          Videosurveillance: "Videoüberwachung"
-        }
+          Videosurveillance: "Videoüberwachung",
+        },
       },
       domainAria: "Nach Bereich filtern",
       domains: {
@@ -1486,7 +1519,7 @@ const SUPERVISION_COPY = {
         devices: "Geräte",
         backups: "Backups",
         contracts: "Verträge",
-        rmm: "RMM"
+        rmm: "RMM",
       },
       workflow: {
         aria: "Nach Status filtern",
@@ -1494,13 +1527,13 @@ const SUPERVISION_COPY = {
         open: "Offen",
         acked: "Bestätigt",
         linked: "Mit Ticket",
-        closed: "Geschlossen"
+        closed: "Geschlossen",
       },
       searchPlaceholder: "Titel, Firma, IP, Host suchen…",
       sortBy: "Nach {label} sortieren",
       backupReasons: {
         critical: "Letztes Backup vor mehr als 48 h",
-        warning: "Letztes Backup vor mehr als 24 h"
+        warning: "Letztes Backup vor mehr als 24 h",
       },
       emptyTitle: "Zzz... alles ruhig",
       emptyText: "Keine Alarme im Moment. Zeit für eine kleine Pause.",
@@ -1512,7 +1545,7 @@ const SUPERVISION_COPY = {
         resolved: "Gelöst",
         dismissed: "Ignoriert",
         action: "Rückgängig",
-        hint: "Ein paar Sekunden zum Rückgängigmachen"
+        hint: "Ein paar Sekunden zum Rückgängigmachen",
       },
       actionsAria: "Alarmaktionen",
       severityInfo: "Info",
@@ -1521,7 +1554,7 @@ const SUPERVISION_COPY = {
         ticketSupport: "Support-Ticket verknüpft",
         ticketPresta: "Service-Ticket verknüpft",
         planning: "Termin verknüpft",
-        remediation: "Maßnahme verknüpft"
+        remediation: "Maßnahme verknüpft",
       },
       actions: {
         support: "Support-Ticket",
@@ -1532,7 +1565,7 @@ const SUPERVISION_COPY = {
         ack: "Bestätigen",
         unack: "Freigeben",
         resolve: "Lösen",
-        dismiss: "Ignorieren"
+        dismiss: "Ignorieren",
       },
       merge: {
         bulkAria: "Auswahl zum Zusammenführen",
@@ -1543,15 +1576,17 @@ const SUPERVISION_COPY = {
         parentLabel: "Zusammenführen auf",
         merge: "Zusammenführen",
         merging: "Zusammenführen…",
-        mergeHint: "Ausgewählte Alarme an den Eltern-Alarm anhängen (gemeinsames Ticket falls vorhanden).",
+        mergeHint:
+          "Ausgewählte Alarme an den Eltern-Alarm anhängen (gemeinsames Ticket falls vorhanden).",
         parentBadge: "+{count}",
         parentBadgeHint: "Zusammengeführte Alarme unter diesem",
         childBadge: "Zusammengeführt",
         childOf: "Zusammengeführt in „{title}“",
         childNotSelectable: "Zusammengeführter Alarm: nur der Hauptalarm ist auswählbar",
-        multipleParents: "Nur ein Alarm mit bestehenden Zweigen kann die Zusammenführung aufnehmen.",
+        multipleParents:
+          "Nur ein Alarm mit bestehenden Zweigen kann die Zusammenführung aufnehmen.",
         differentClients: "Die Zusammenführung ist auf Alarme desselben Kunden beschränkt.",
-        unmerge: "Vom Merge lösen"
+        unmerge: "Vom Merge lösen",
       },
       actionHints: {
         ack: "Diesen Alarm bestätigen (übernehmen)",
@@ -1564,14 +1599,14 @@ const SUPERVISION_COPY = {
         dismiss: "Alarm ignorieren und in den Verlauf verschieben",
         open: "Zugehörigen Datensatz oder Details öffnen",
         maintenance: "Diesen Alarm in Wartung setzen",
-        unmerge: "Diesen Alarm aus der Zusammenführung lösen"
+        unmerge: "Diesen Alarm aus der Zusammenführung lösen",
       },
       createModal: {
         title: "Maßnahme erstellen",
         subtitle: "Wählen Sie die Aktion, die mit diesem Alarm verknüpft wird.",
         supportDesc: "Support-Ticket zu diesem Alarm öffnen",
         prestaDesc: "Service-Ticket zu diesem Alarm öffnen",
-        planDesc: "Termin zu diesem Alarm planen"
+        planDesc: "Termin zu diesem Alarm planen",
       },
       columns: {
         alert: "Alarm",
@@ -1581,18 +1616,18 @@ const SUPERVISION_COPY = {
         severity: "Schweregrad",
         status: "Status",
         when: "Datum",
-        actions: "Aktionen"
+        actions: "Aktionen",
       },
       severityLabels: {
         critical: "Kritisch",
         warning: "Warning",
-        info: "Info"
+        info: "Info",
       },
       statusLabels: {
         open: "Offen",
         acked: "Übernommen",
         linked: "Mit Ticket",
-        closed: "Geschlossen"
+        closed: "Geschlossen",
       },
       toasts: {
         acked: "Alarm bestätigt",
@@ -1602,19 +1637,20 @@ const SUPERVISION_COPY = {
         reopened: "Alarm wieder in der Warteschlange",
         linked: "Maßnahme mit Alarm verknüpft",
         actionFailed: "Alarm konnte nicht aktualisiert werden",
-        supportFormRequired: "Konfigurieren Sie ein Support-Formular in der Alarmregel, bevor Sie ein Ticket erstellen.",
+        supportFormRequired:
+          "Konfigurieren Sie ein Support-Formular in der Alarmregel, bevor Sie ein Ticket erstellen.",
         ticketCreated: "Ticket #{number} erstellt",
         openTicket: "Öffnen",
         ticketNeedsForm: "Formular ausfüllen, um das Ticket zu erstellen.",
         merged: "{count} Alarm(e) zusammengeführt",
         mergeFailed: "Zusammenführen nicht möglich",
         unmerged: "Alarm vom Merge gelöst",
-        unmergeFailed: "Lösen vom Merge nicht möglich"
+        unmergeFailed: "Lösen vom Merge nicht möglich",
       },
       detailBackups: "Backup-Details",
       detailContracts: "Verträge & Lizenzen",
       detailRmm: "RMM-Agenten",
-      offline: "Offline"
+      offline: "Offline",
     },
     history: {
       searchPlaceholder: "Verlauf: Titel, Firma, IP, Host…",
@@ -1634,14 +1670,14 @@ const SUPERVISION_COPY = {
         devices: "Geräte",
         backups: "Backups",
         contracts: "Verträge",
-        rmm: "RMM"
+        rmm: "RMM",
       },
       status: {
         all: "Alle Status",
         closed: "Geschlossen",
         acked: "Bestätigt",
         linked: "Mit Ticket",
-        open: "Offen"
+        open: "Offen",
       },
       actions: {
         opened: "Geöffnet",
@@ -1651,7 +1687,7 @@ const SUPERVISION_COPY = {
         resolved: "Gelöst",
         dismissed: "Ignoriert",
         reopen: "Erneut geöffnet",
-        note: "Notiz"
+        note: "Notiz",
       },
       columns: {
         alert: "Alarm",
@@ -1659,23 +1695,23 @@ const SUPERVISION_COPY = {
         domain: "Bereich",
         status: "Status",
         when: "Datum",
-        actions: "Aktionen"
+        actions: "Aktionen",
       },
       actionHints: {
         reopen: "Diesen Alarm wieder öffnen und in die aktive Tabelle zurücksetzen",
         expand: "Timeline des Alarms anzeigen",
-        collapse: "Timeline einklappen"
-      }
+        collapse: "Timeline einklappen",
+      },
     },
     fleet: {
       remediationSupport: "Support-Ticket",
       remediationPresta: "Service-Ticket",
-      remediationPlan: "Planen"
+      remediationPlan: "Planen",
     },
     contractStatus: {
       expired: "Abgelaufen",
       expiring: "Läuft bald ab",
-      suspended: "Ausgesetzt"
+      suspended: "Ausgesetzt",
     },
     licenseModules: {
       antivirus: "Antivirus",
@@ -1686,12 +1722,12 @@ const SUPERVISION_COPY = {
       o365: "Microsoft 365",
       backup: "Backup",
       firewall: "Firewall",
-      toip: "VoIP"
+      toip: "VoIP",
     },
     contractType: {
       msp: "MSP-Vertrag",
       enterprise: "Unternehmensvertrag",
-      license: "Lizenz"
+      license: "Lizenz",
     },
     table: {
       name: "Name",
@@ -1699,7 +1735,7 @@ const SUPERVISION_COPY = {
       status: "Status",
       expiration: "Ablauf",
       actions: "Aktionen",
-      sortBy: "Sortieren nach {label}"
+      sortBy: "Sortieren nach {label}",
     },
     contracts: {
       okTitle: "Verträge und Lizenzen OK",
@@ -1710,7 +1746,7 @@ const SUPERVISION_COPY = {
       expiredCountPlural: "{count} abgelaufen",
       expiringCount: "{count} zu erneuern",
       viewEnterprise: "Unternehmen anzeigen",
-      panelTitle: "Verträge & Lizenzen zu bearbeiten"
+      panelTitle: "Verträge & Lizenzen zu bearbeiten",
     },
     priority: {
       emptyTitle: "Keine Gerätealarme",
@@ -1735,7 +1771,7 @@ const SUPERVISION_COPY = {
         updates_pending: "Windows-Updates einplanen.",
         disk_critical: "Speicherplatz dringend freigeben oder erweitern.",
         disk_warn: "Speicherplatz überwachen und Bereinigung planen.",
-        missing_ip: "IP-Adresse in der Hardware-Akte ergänzen."
+        missing_ip: "IP-Adresse in der Hardware-Akte ergänzen.",
       },
       statusHints: {
         critical: "Kritischer Überwachungsalarm · sofort handeln.",
@@ -1743,8 +1779,8 @@ const SUPERVISION_COPY = {
         warning: "Überwachungswarnung · vor Verschlechterung analysieren.",
         unmapped: "Gerät nicht mit einer Supervision verknüpft · Mapping aktivieren.",
         no_data: "Keine Überwachungsdaten · Mapping prüfen.",
-        default: "Punkt aus der Hardware-Akte bearbeiten."
-      }
+        default: "Punkt aus der Hardware-Akte bearbeiten.",
+      },
     },
     familyStats: {
       emptyTitle: "Keine inventarisierten Geräte",
@@ -1753,7 +1789,7 @@ const SUPERVISION_COPY = {
       uncovered: "Nicht abgedeckt",
       supervisedLabel: "überwacht",
       tooltip: "{label} · {monitored}/{total} überwacht",
-      openFamily: "Geräte {label} anzeigen"
+      openFamily: "Geräte {label} anzeigen",
     },
     overview: {
       hexTitle: "Übersicht",
@@ -1764,11 +1800,11 @@ const SUPERVISION_COPY = {
         critical: "Kritisch",
         offline: "Offline",
         backups: "Backups",
-        supervised: "Überwacht"
+        supervised: "Überwacht",
       },
       priorityTitle: "Priorität",
       viewAll: "Alle anzeigen",
-      familyTitle: "Überwachung nach Gerätetyp"
+      familyTitle: "Überwachung nach Gerätetyp",
     },
     search: {
       devices: "Gerät, Kunde, IP suchen...",
@@ -1776,7 +1812,7 @@ const SUPERVISION_COPY = {
       clients: "Kunden",
       clearFilters: "Löschen ({count})",
       agentCount: "{count} Agent",
-      agentCountPlural: "{count} Agenten"
+      agentCountPlural: "{count} Agenten",
     },
     rmm: {
       online: "Online",
@@ -1795,7 +1831,7 @@ const SUPERVISION_COPY = {
         offline: "offline",
         pendingUpdates: "Updates ausstehend",
         diskAlert: "Festplatte > 85%",
-        diskAlertPlural: "Festplatten > 85%"
+        diskAlertPlural: "Festplatten > 85%",
       },
       table: {
         hostname: "Arbeitsplatz",
@@ -1806,7 +1842,7 @@ const SUPERVISION_COPY = {
         updates: "Windows-Updates",
         agent: "Agent",
         lastSeen: "Letzte Aktivität",
-        actions: "Aktionen"
+        actions: "Aktionen",
       },
       empty: {
         noMatchTitle: "Kein passender Agent",
@@ -1814,7 +1850,7 @@ const SUPERVISION_COPY = {
         noAgentsTitle: "Keine RMM-Agenten",
         noMatchText: "Suche anpassen (Arbeitsplatz, Kunde, IP, OS, Domäne...).",
         allOnlineText: "Derzeit sind keine Arbeitsplätze offline.",
-        noAgentsText: "Veritas-Agent auf Kunden-Arbeitsplätzen für RMM-Überwachung bereitstellen."
+        noAgentsText: "Veritas-Agent auf Kunden-Arbeitsplätzen für RMM-Überwachung bereitstellen.",
       },
       menu: {
         viewEnterprise: "Unternehmen anzeigen",
@@ -1823,29 +1859,30 @@ const SUPERVISION_COPY = {
         metricsHistory: "Metrik-Verlauf",
         copyHost: "Arbeitsplatzname kopieren",
         copyIp: "IP-Adresse kopieren",
-        revoke: "Agent widerrufen"
+        revoke: "Agent widerrufen",
       },
       clipboard: {
         hostName: "Arbeitsplatzname",
         ipAddress: "IP-Adresse",
         copied: "{label} kopiert",
-        copyFailed: "Kopieren nicht möglich"
+        copyFailed: "Kopieren nicht möglich",
       },
       toasts: {
-        syncRequested: "Vollsync für {hostname} angefordert. Inventar wird beim nächsten Agentenlauf aktualisiert.",
+        syncRequested:
+          "Vollsync für {hostname} angefordert. Inventar wird beim nächsten Agentenlauf aktualisiert.",
         syncRequestFailed: "Synchronisation konnte nicht angefordert werden",
         syncCancelled: "Vollsync-Anfrage für {hostname} abgebrochen.",
         syncCancelFailed: "Synchronisation konnte nicht abgebrochen werden",
         revokeFailed: "Arbeitsplatz zum Widerruf dieses Agenten nicht gefunden",
-        metricsNoEquipment: "Kein mit diesem Agenten verknüpftes Gerät für Metriken"
-      }
+        metricsNoEquipment: "Kein mit diesem Agenten verknüpftes Gerät für Metriken",
+      },
     },
     time: {
-      never: "Nie"
+      never: "Nie",
     },
     error: {
-      title: "Ladefehler"
-    }
+      title: "Ladefehler",
+    },
   },
   it: {
     eyebrow: "Servizi gestiti",
@@ -1856,7 +1893,7 @@ const SUPERVISION_COPY = {
     tabs: {
       operations: "Allarmi",
       history: "Cronologia",
-      settings: "Regole"
+      settings: "Regole",
     },
     guide: {
       fabLabel: "Guida al centro di supervisione",
@@ -1864,33 +1901,38 @@ const SUPERVISION_COPY = {
       steps: {
         hero: {
           title: "Centro notifiche",
-          content: "Questa pagina mostra solo gli allarmi dei dispositivi mappati a un'integrazione di monitoraggio. Consultali e agisci da una coda unica."
+          content:
+            "Questa pagina mostra solo gli allarmi dei dispositivi mappati a un'integrazione di monitoraggio. Consultali e agisci da una coda unica.",
         },
         tabs: {
           title: "Viste principali",
-          content: "Allarmi = tabella allarmi attivi. Cronologia = allarmi presi in carico o chiusi, con timeline. Regole (admin) = criteri di monitoraggio."
+          content:
+            "Allarmi = tabella allarmi attivi. Cronologia = allarmi presi in carico o chiusi, con timeline. Regole (admin) = criteri di monitoraggio.",
         },
         kpis: {
           title: "Indicatori",
-          content: "Critici / Warning filtrano per severità. I filtri di stato (Aperte, Prese in carico, Collegate) agiscono sulla stessa coda."
+          content:
+            "Critici / Warning filtrano per severità. I filtri di stato (Aperte, Prese in carico, Collegate) agiscono sulla stessa coda.",
         },
         filters: {
           title: "Ricerca e domini",
-          content: "Cerca un allarme o un cliente, poi restringi per dominio. I filtri cambiano solo l'elenco mostrato."
+          content:
+            "Cerca un allarme o un cliente, poi restringi per dominio. I filtri cambiano solo l'elenco mostrato.",
         },
         queue: {
           title: "Coda allarmi",
-          content: "Ogni scheda ha lo stesso formato: titolo, dominio, stato. Prendi in carico, ticket Support o Presta, pianifica, risolvi o ignora."
+          content:
+            "Ogni scheda ha lo stesso formato: titolo, dominio, stato. Prendi in carico, ticket Support o Presta, pianifica, risolvi o ignora.",
         },
         fleet: {
           title: "Parco",
-          content: "Elenco dispositivi clienti per azioni fuori dalla coda allarmi."
+          content: "Elenco dispositivi clienti per azioni fuori dalla coda allarmi.",
         },
         history: {
           title: "Cronologia",
-          content: "Trova allarmi chiusi o collegati a un rimedio, con timeline degli eventi."
-        }
-      }
+          content: "Trova allarmi chiusi o collegati a un rimedio, con timeline degli eventi.",
+        },
+      },
     },
     ops: {
       kpi: {
@@ -1900,7 +1942,7 @@ const SUPERVISION_COPY = {
         devices: "Dispositivi",
         backups: "Backup",
         contracts: "Contratti",
-        rmm: "RMM offline"
+        rmm: "RMM offline",
       },
       coverage: {
         aria: "Copertura supervisione per famiglia",
@@ -1918,8 +1960,8 @@ const SUPERVISION_COPY = {
           Stockage: "Storage",
           Alimentation: "Alimentazione",
           TOIP: "TOIP",
-          Videosurveillance: "Videosorveglianza"
-        }
+          Videosurveillance: "Videosorveglianza",
+        },
       },
       domainAria: "Filtra per dominio",
       domains: {
@@ -1927,7 +1969,7 @@ const SUPERVISION_COPY = {
         devices: "Dispositivi",
         backups: "Backup",
         contracts: "Contratti",
-        rmm: "RMM"
+        rmm: "RMM",
       },
       workflow: {
         aria: "Filtra per stato",
@@ -1935,13 +1977,13 @@ const SUPERVISION_COPY = {
         open: "Aperte",
         acked: "Prese in carico",
         linked: "Con ticket",
-        closed: "Chiuse"
+        closed: "Chiuse",
       },
       searchPlaceholder: "Cerca titolo, azienda, IP, host…",
       sortBy: "Ordina per {label}",
       backupReasons: {
         critical: "Ultimo backup da più di 48 h",
-        warning: "Ultimo backup da più di 24 h"
+        warning: "Ultimo backup da più di 24 h",
       },
       emptyTitle: "Zzz... tutto calmo",
       emptyText: "Nessun allarme al momento. Si può tirare il fiato.",
@@ -1953,7 +1995,7 @@ const SUPERVISION_COPY = {
         resolved: "Risolta",
         dismissed: "Ignorata",
         action: "Annulla",
-        hint: "Qualche secondo per annullare"
+        hint: "Qualche secondo per annullare",
       },
       actionsAria: "Azioni sull'allarme",
       severityInfo: "Info",
@@ -1962,7 +2004,7 @@ const SUPERVISION_COPY = {
         ticketSupport: "Ticket Support collegato",
         ticketPresta: "Ticket Presta collegato",
         planning: "Evento pianificato",
-        remediation: "Rimedio collegato"
+        remediation: "Rimedio collegato",
       },
       actions: {
         support: "Ticket Support",
@@ -1973,7 +2015,7 @@ const SUPERVISION_COPY = {
         ack: "Prendi in carico",
         unack: "Rilascia",
         resolve: "Risolvi",
-        dismiss: "Ignora"
+        dismiss: "Ignora",
       },
       merge: {
         bulkAria: "Selezione per unione allarmi",
@@ -1992,7 +2034,7 @@ const SUPERVISION_COPY = {
         childNotSelectable: "Allarme unito: è selezionabile solo l’allarme principale",
         multipleParents: "Solo un allarme che ha già dei rami può ricevere l’unione.",
         differentClients: "L’unione è limitata agli allarmi dello stesso cliente.",
-        unmerge: "Scollega dal merge"
+        unmerge: "Scollega dal merge",
       },
       actionHints: {
         ack: "Prendi in carico questo allarme (ack)",
@@ -2005,14 +2047,14 @@ const SUPERVISION_COPY = {
         dismiss: "Ignora l'allarme e spostalo in cronologia",
         open: "Apri la scheda o il dettaglio collegato",
         maintenance: "Metti questo allarme in manutenzione",
-        unmerge: "Scollega questo allarme dall’unione"
+        unmerge: "Scollega questo allarme dall’unione",
       },
       createModal: {
         title: "Crea un rimedio",
         subtitle: "Scegli l'azione da collegare a questo allarme.",
         supportDesc: "Apri un ticket Support collegato all'allarme",
         prestaDesc: "Apri un ticket Presta collegato all'allarme",
-        planDesc: "Pianifica un evento collegato all'allarme"
+        planDesc: "Pianifica un evento collegato all'allarme",
       },
       columns: {
         alert: "Allarme",
@@ -2022,18 +2064,18 @@ const SUPERVISION_COPY = {
         severity: "Severità",
         status: "Stato",
         when: "Data",
-        actions: "Azioni"
+        actions: "Azioni",
       },
       severityLabels: {
         critical: "Critico",
         warning: "Warning",
-        info: "Info"
+        info: "Info",
       },
       statusLabels: {
         open: "Aperto",
         acked: "Preso in carico",
         linked: "Con ticket",
-        closed: "Chiuso"
+        closed: "Chiuso",
       },
       toasts: {
         acked: "Allarme preso in carico",
@@ -2043,19 +2085,20 @@ const SUPERVISION_COPY = {
         reopened: "Allarme ripristinato in coda",
         linked: "Rimedio collegato all'allarme",
         actionFailed: "Impossibile aggiornare l'allarme",
-        supportFormRequired: "Configura un modulo support nella regola di allarme prima di creare un ticket.",
+        supportFormRequired:
+          "Configura un modulo support nella regola di allarme prima di creare un ticket.",
         ticketCreated: "Ticket #{number} creato",
         openTicket: "Apri",
         ticketNeedsForm: "Completa il modulo per creare il ticket.",
         merged: "{count} allarme/i uniti",
         mergeFailed: "Impossibile unire gli allarmi",
         unmerged: "Allarme scollegato dal merge",
-        unmergeFailed: "Impossibile scollegare l'allarme"
+        unmergeFailed: "Impossibile scollegare l'allarme",
       },
       detailBackups: "Dettaglio backup",
       detailContracts: "Dettaglio contratti e licenze",
       detailRmm: "Dettaglio agenti RMM",
-      offline: "Offline"
+      offline: "Offline",
     },
     history: {
       searchPlaceholder: "Cronologia: titolo, azienda, IP, host…",
@@ -2075,14 +2118,14 @@ const SUPERVISION_COPY = {
         devices: "Dispositivi",
         backups: "Backup",
         contracts: "Contratti",
-        rmm: "RMM"
+        rmm: "RMM",
       },
       status: {
         all: "Tutti gli stati",
         closed: "Chiuse",
         acked: "Prese in carico",
         linked: "Con ticket",
-        open: "Aperte"
+        open: "Aperte",
       },
       actions: {
         opened: "Aperto",
@@ -2092,7 +2135,7 @@ const SUPERVISION_COPY = {
         resolved: "Risolto",
         dismissed: "Ignorato",
         reopen: "Riaperto",
-        note: "Nota"
+        note: "Nota",
       },
       columns: {
         alert: "Allarme",
@@ -2100,22 +2143,22 @@ const SUPERVISION_COPY = {
         domain: "Dominio",
         status: "Stato",
         when: "Data",
-        actions: "Azioni"
+        actions: "Azioni",
       },
       actionHints: {
         reopen: "Riapri questo allarme e riportalo nella tabella attiva",
         expand: "Mostra la timeline dell'allarme",
-        collapse: "Chiudi la timeline"
-      }
+        collapse: "Chiudi la timeline",
+      },
     },
     fleet: {
       remediationPresta: "Ticket Presta",
-      remediationPlan: "Pianifica"
+      remediationPlan: "Pianifica",
     },
     contractStatus: {
       expired: "Scaduto",
       expiring: "In scadenza",
-      suspended: "Sospeso"
+      suspended: "Sospeso",
     },
     licenseModules: {
       antivirus: "Antivirus",
@@ -2126,12 +2169,12 @@ const SUPERVISION_COPY = {
       o365: "Microsoft 365",
       backup: "Backup",
       firewall: "Firewall",
-      toip: "VoIP"
+      toip: "VoIP",
     },
     contractType: {
       msp: "Contratto MSP",
       enterprise: "Contratto azienda",
-      license: "Licenza"
+      license: "Licenza",
     },
     table: {
       name: "Nome",
@@ -2139,7 +2182,7 @@ const SUPERVISION_COPY = {
       status: "Stato",
       expiration: "Scadenza",
       actions: "Azioni",
-      sortBy: "Ordina per {label}"
+      sortBy: "Ordina per {label}",
     },
     contracts: {
       okTitle: "Contratti e licenze OK",
@@ -2150,7 +2193,7 @@ const SUPERVISION_COPY = {
       expiredCountPlural: "{count} scaduti",
       expiringCount: "{count} da rinnovare",
       viewEnterprise: "Vedi azienda",
-      panelTitle: "Contratti e licenze da trattare"
+      panelTitle: "Contratti e licenze da trattare",
     },
     priority: {
       emptyTitle: "Nessun alert dispositivo",
@@ -2164,7 +2207,8 @@ const SUPERVISION_COPY = {
         monitor_critical: "Intervenire sull'alert CheckMK e ripristinare il servizio.",
         monitor_warning: "Analizzare il warning CheckMK prima del degrado.",
         agent_offline: "Controllare alimentazione, rete e agente RMM (offline da oltre 48 h).",
-        unmapped: "Collegare l'apparecchiatura a un'integrazione di supervisione dalla scheda hardware.",
+        unmapped:
+          "Collegare l'apparecchiatura a un'integrazione di supervisione dalla scheda hardware.",
         no_data: "Verificare mapping CheckMK e metriche.",
         warranty_expired: "Rinnovare o aggiornare la garanzia costruttore.",
         warranty_soon: "Pianificare il rinnovo garanzia.",
@@ -2175,7 +2219,7 @@ const SUPERVISION_COPY = {
         updates_pending: "Pianificare installazione aggiornamenti Windows.",
         disk_critical: "Liberare o estendere spazio disco urgentemente.",
         disk_warn: "Monitorare spazio disco e pianificare pulizia.",
-        missing_ip: "Completare l'indirizzo IP nella scheda hardware."
+        missing_ip: "Completare l'indirizzo IP nella scheda hardware.",
       },
       statusHints: {
         critical: "Alert supervisione critico · intervento immediato.",
@@ -2183,8 +2227,8 @@ const SUPERVISION_COPY = {
         warning: "Warning supervisione · analizzare prima del degrado.",
         unmapped: "Apparecchiatura non collegata a una supervisione · attivare il mapping.",
         no_data: "Nessun dato supervisione · verificare mapping.",
-        default: "Punto da trattare dalla scheda hardware."
-      }
+        default: "Punto da trattare dalla scheda hardware.",
+      },
     },
     familyStats: {
       emptyTitle: "Nessun dispositivo inventariato",
@@ -2193,7 +2237,7 @@ const SUPERVISION_COPY = {
       uncovered: "Non coperto",
       supervisedLabel: "supervisionato",
       tooltip: "{label} · {monitored}/{total} supervisionati",
-      openFamily: "Vedi dispositivi {label}"
+      openFamily: "Vedi dispositivi {label}",
     },
     overview: {
       hexTitle: "Panoramica",
@@ -2204,11 +2248,11 @@ const SUPERVISION_COPY = {
         critical: "Critici",
         offline: "Offline",
         backups: "Backup",
-        supervised: "Supervisionato"
+        supervised: "Supervisionato",
       },
       priorityTitle: "Da trattare in priorità",
       viewAll: "Vedi tutto",
-      familyTitle: "Supervisione per tipo di dispositivo"
+      familyTitle: "Supervisione per tipo di dispositivo",
     },
     search: {
       devices: "Cerca dispositivo, cliente, IP...",
@@ -2216,7 +2260,7 @@ const SUPERVISION_COPY = {
       clients: "Clienti",
       clearFilters: "Cancella ({count})",
       agentCount: "{count} agente",
-      agentCountPlural: "{count} agenti"
+      agentCountPlural: "{count} agenti",
     },
     rmm: {
       online: "Online",
@@ -2235,7 +2279,7 @@ const SUPERVISION_COPY = {
         offline: "offline",
         pendingUpdates: "aggiornamenti in attesa",
         diskAlert: "disco > 85%",
-        diskAlertPlural: "dischi > 85%"
+        diskAlertPlural: "dischi > 85%",
       },
       table: {
         hostname: "Postazione",
@@ -2246,7 +2290,7 @@ const SUPERVISION_COPY = {
         updates: "Aggiornamenti Windows",
         agent: "Agente",
         lastSeen: "Ultima attività",
-        actions: "Azioni"
+        actions: "Azioni",
       },
       empty: {
         noMatchTitle: "Nessun agente corrispondente",
@@ -2254,7 +2298,8 @@ const SUPERVISION_COPY = {
         noAgentsTitle: "Nessun agente RMM",
         noMatchText: "Modifica la ricerca (postazione, cliente, IP, OS, dominio...).",
         allOnlineText: "Nessuna postazione è attualmente offline.",
-        noAgentsText: "Distribuisci l'agente Veritas sulle postazioni clienti per la supervisione RMM."
+        noAgentsText:
+          "Distribuisci l'agente Veritas sulle postazioni clienti per la supervisione RMM.",
       },
       menu: {
         viewEnterprise: "Vedi azienda",
@@ -2263,29 +2308,30 @@ const SUPERVISION_COPY = {
         metricsHistory: "Storico metriche",
         copyHost: "Copia nome postazione",
         copyIp: "Copia indirizzo IP",
-        revoke: "Revoca agente"
+        revoke: "Revoca agente",
       },
       clipboard: {
         hostName: "Nome postazione",
         ipAddress: "Indirizzo IP",
         copied: "{label} copiato",
-        copyFailed: "Impossibile copiare"
+        copyFailed: "Impossibile copiare",
       },
       toasts: {
-        syncRequested: "Sync completo richiesto per {hostname}. L'inventario sarà aggiornato al prossimo passaggio dell'agente.",
+        syncRequested:
+          "Sync completo richiesto per {hostname}. L'inventario sarà aggiornato al prossimo passaggio dell'agente.",
         syncRequestFailed: "Impossibile richiedere la sincronizzazione",
         syncCancelled: "Richiesta sync completo annullata per {hostname}.",
         syncCancelFailed: "Impossibile annullare la sincronizzazione",
         revokeFailed: "Postazione non trovata per revocare questo agente",
-        metricsNoEquipment: "Nessuna apparecchiatura collegata a questo agente per le metriche"
-      }
+        metricsNoEquipment: "Nessuna apparecchiatura collegata a questo agente per le metriche",
+      },
     },
     time: {
-      never: "Mai"
+      never: "Mai",
     },
     error: {
-      title: "Errore di caricamento"
-    }
+      title: "Errore di caricamento",
+    },
   },
   es: {
     eyebrow: "Servicios gestionados",
@@ -2296,7 +2342,7 @@ const SUPERVISION_COPY = {
     tabs: {
       operations: "Alertas",
       history: "Historial",
-      settings: "Reglas"
+      settings: "Reglas",
     },
     guide: {
       fabLabel: "Guía del centro de supervisión",
@@ -2304,33 +2350,39 @@ const SUPERVISION_COPY = {
       steps: {
         hero: {
           title: "Centro de notificaciones",
-          content: "Esta página muestra solo las alertas de dispositivos mapeados a una integración de monitorización. Consúltelas y actúe desde una cola única."
+          content:
+            "Esta página muestra solo las alertas de dispositivos mapeados a una integración de monitorización. Consúltelas y actúe desde una cola única.",
         },
         tabs: {
           title: "Vistas principales",
-          content: "Alertas = tabla de alertas activas. Historial = alertas acusadas o cerradas, con cronología. Reglas (admin) = criterios de monitorización."
+          content:
+            "Alertas = tabla de alertas activas. Historial = alertas acusadas o cerradas, con cronología. Reglas (admin) = criterios de monitorización.",
         },
         kpis: {
           title: "Indicadores",
-          content: "Críticas / Warnings filtran por severidad. Los filtros de estado (Abiertas, Acusadas, Vinculadas) actúan sobre la misma cola."
+          content:
+            "Críticas / Warnings filtran por severidad. Los filtros de estado (Abiertas, Acusadas, Vinculadas) actúan sobre la misma cola.",
         },
         filters: {
           title: "Búsqueda y dominios",
-          content: "Busque una alerta o un cliente, luego acote por dominio. Los filtros solo cambian la lista mostrada."
+          content:
+            "Busque una alerta o un cliente, luego acote por dominio. Los filtros solo cambian la lista mostrada.",
         },
         queue: {
           title: "Cola de alertas",
-          content: "Cada tarjeta tiene el mismo formato: título, dominio, estado. Acuse, ticket Soporte o Presta, planifique, resuelva o ignore."
+          content:
+            "Cada tarjeta tiene el mismo formato: título, dominio, estado. Acuse, ticket Soporte o Presta, planifique, resuelva o ignore.",
         },
         fleet: {
           title: "Parque",
-          content: "Listado de dispositivos de clientes para actuar fuera de la cola de alertas."
+          content: "Listado de dispositivos de clientes para actuar fuera de la cola de alertas.",
         },
         history: {
           title: "Historial",
-          content: "Encuentre alertas cerradas o vinculadas a una remediación, con su timeline de eventos."
-        }
-      }
+          content:
+            "Encuentre alertas cerradas o vinculadas a una remediación, con su timeline de eventos.",
+        },
+      },
     },
     ops: {
       kpi: {
@@ -2340,7 +2392,7 @@ const SUPERVISION_COPY = {
         devices: "Dispositivos",
         backups: "Backups",
         contracts: "Contratos",
-        rmm: "RMM offline"
+        rmm: "RMM offline",
       },
       coverage: {
         aria: "Cobertura de supervisión por familia",
@@ -2358,8 +2410,8 @@ const SUPERVISION_COPY = {
           Stockage: "Almacenamiento",
           Alimentation: "Alimentación",
           TOIP: "TOIP",
-          Videosurveillance: "Videovigilancia"
-        }
+          Videosurveillance: "Videovigilancia",
+        },
       },
       domainAria: "Filtrar por dominio",
       domains: {
@@ -2367,7 +2419,7 @@ const SUPERVISION_COPY = {
         devices: "Dispositivos",
         backups: "Backups",
         contracts: "Contratos",
-        rmm: "RMM"
+        rmm: "RMM",
       },
       workflow: {
         aria: "Filtrar por estado",
@@ -2375,13 +2427,13 @@ const SUPERVISION_COPY = {
         open: "Abiertas",
         acked: "Acusadas",
         linked: "Con ticket",
-        closed: "Cerradas"
+        closed: "Cerradas",
       },
       searchPlaceholder: "Buscar título, empresa, IP, host…",
       sortBy: "Ordenar por {label}",
       backupReasons: {
         critical: "Última copia hace más de 48 h",
-        warning: "Última copia hace más de 24 h"
+        warning: "Última copia hace más de 24 h",
       },
       emptyTitle: "Zzz... todo en calma",
       emptyText: "Ninguna alerta por ahora. Se puede descansar un poco.",
@@ -2393,7 +2445,7 @@ const SUPERVISION_COPY = {
         resolved: "Resuelta",
         dismissed: "Ignorada",
         action: "Deshacer",
-        hint: "Unos segundos para deshacer"
+        hint: "Unos segundos para deshacer",
       },
       actionsAria: "Acciones sobre la alerta",
       severityInfo: "Info",
@@ -2402,7 +2454,7 @@ const SUPERVISION_COPY = {
         ticketSupport: "Ticket Soporte vinculado",
         ticketPresta: "Ticket Presta vinculado",
         planning: "Evento planificado",
-        remediation: "Remediación vinculada"
+        remediation: "Remediación vinculada",
       },
       actions: {
         support: "Ticket Soporte",
@@ -2413,7 +2465,7 @@ const SUPERVISION_COPY = {
         ack: "Acusar recibo",
         unack: "Liberar",
         resolve: "Resolver",
-        dismiss: "Ignorar"
+        dismiss: "Ignorar",
       },
       merge: {
         bulkAria: "Selección para fusionar alertas",
@@ -2424,7 +2476,8 @@ const SUPERVISION_COPY = {
         parentLabel: "Fusionar en",
         merge: "Fusionar",
         merging: "Fusionando…",
-        mergeHint: "Adjunta las alertas seleccionadas a la alerta padre (ticket compartido si existe).",
+        mergeHint:
+          "Adjunta las alertas seleccionadas a la alerta padre (ticket compartido si existe).",
         parentBadge: "+{count}",
         parentBadgeHint: "Alertas fusionadas bajo esta",
         childBadge: "Fusionada",
@@ -2432,7 +2485,7 @@ const SUPERVISION_COPY = {
         childNotSelectable: "Alerta fusionada: solo se puede seleccionar la alerta principal",
         multipleParents: "Solo una alerta que ya tiene ramas puede recibir la fusión.",
         differentClients: "La fusión se limita a las alertas de un mismo cliente.",
-        unmerge: "Separar del merge"
+        unmerge: "Separar del merge",
       },
       actionHints: {
         ack: "Acusar recibo de esta alerta (tomar cargo)",
@@ -2445,14 +2498,14 @@ const SUPERVISION_COPY = {
         dismiss: "Ignorar la alerta y enviarla al historial",
         open: "Abrir la ficha o el detalle vinculado",
         maintenance: "Poner esta alerta en mantenimiento",
-        unmerge: "Separar esta alerta de la fusión"
+        unmerge: "Separar esta alerta de la fusión",
       },
       createModal: {
         title: "Crear una remediación",
         subtitle: "Elija la acción a vincular a esta alerta.",
         supportDesc: "Abrir un ticket Soporte vinculado a la alerta",
         prestaDesc: "Abrir un ticket Presta vinculado a la alerta",
-        planDesc: "Planificar un evento vinculado a la alerta"
+        planDesc: "Planificar un evento vinculado a la alerta",
       },
       columns: {
         alert: "Alerta",
@@ -2462,18 +2515,18 @@ const SUPERVISION_COPY = {
         severity: "Severidad",
         status: "Estado",
         when: "Fecha",
-        actions: "Acciones"
+        actions: "Acciones",
       },
       severityLabels: {
         critical: "Crítica",
         warning: "Warning",
-        info: "Info"
+        info: "Info",
       },
       statusLabels: {
         open: "Abierta",
         acked: "En curso",
         linked: "Con ticket",
-        closed: "Cerrada"
+        closed: "Cerrada",
       },
       toasts: {
         acked: "Alerta acusada",
@@ -2483,19 +2536,20 @@ const SUPERVISION_COPY = {
         reopened: "Alerta devuelta a la cola",
         linked: "Remediación vinculada a la alerta",
         actionFailed: "No se pudo actualizar la alerta",
-        supportFormRequired: "Configure un formulario de soporte en la regla de alerta antes de crear un ticket.",
+        supportFormRequired:
+          "Configure un formulario de soporte en la regla de alerta antes de crear un ticket.",
         ticketCreated: "Ticket #{number} creado",
         openTicket: "Abrir",
         ticketNeedsForm: "Complete el formulario para crear el ticket.",
         merged: "{count} alerta(s) fusionada(s)",
         mergeFailed: "No se pudieron fusionar las alertas",
         unmerged: "Alerta separada del merge",
-        unmergeFailed: "No se pudo separar la alerta"
+        unmergeFailed: "No se pudo separar la alerta",
       },
       detailBackups: "Detalle backups",
       detailContracts: "Detalle contratos y licencias",
       detailRmm: "Detalle agentes RMM",
-      offline: "Fuera de línea"
+      offline: "Fuera de línea",
     },
     history: {
       searchPlaceholder: "Historial: título, empresa, IP, host…",
@@ -2515,14 +2569,14 @@ const SUPERVISION_COPY = {
         devices: "Dispositivos",
         backups: "Backups",
         contracts: "Contratos",
-        rmm: "RMM"
+        rmm: "RMM",
       },
       status: {
         all: "Todos los estados",
         closed: "Cerradas",
         acked: "Acusadas",
         linked: "Con ticket",
-        open: "Abiertas"
+        open: "Abiertas",
       },
       actions: {
         opened: "Abierta",
@@ -2532,7 +2586,7 @@ const SUPERVISION_COPY = {
         resolved: "Resuelta",
         dismissed: "Ignorada",
         reopen: "Reabierta",
-        note: "Nota"
+        note: "Nota",
       },
       columns: {
         alert: "Alerta",
@@ -2540,23 +2594,23 @@ const SUPERVISION_COPY = {
         domain: "Dominio",
         status: "Estado",
         when: "Fecha",
-        actions: "Acciones"
+        actions: "Acciones",
       },
       actionHints: {
         reopen: "Reabrir esta alerta y devolverla a la tabla activa",
         expand: "Mostrar la cronología de la alerta",
-        collapse: "Ocultar la cronología"
-      }
+        collapse: "Ocultar la cronología",
+      },
     },
     fleet: {
       remediationSupport: "Ticket Soporte",
       remediationPresta: "Ticket Presta",
-      remediationPlan: "Planificar"
+      remediationPlan: "Planificar",
     },
     contractStatus: {
       expired: "Expirado",
       expiring: "Expira pronto",
-      suspended: "Suspendido"
+      suspended: "Suspendido",
     },
     licenseModules: {
       antivirus: "Antivirus",
@@ -2567,12 +2621,12 @@ const SUPERVISION_COPY = {
       o365: "Microsoft 365",
       backup: "Copia de seguridad",
       firewall: "Firewall",
-      toip: "VoIP"
+      toip: "VoIP",
     },
     contractType: {
       msp: "Contrato MSP",
       enterprise: "Contrato empresa",
-      license: "Licencia"
+      license: "Licencia",
     },
     table: {
       name: "Nombre",
@@ -2580,7 +2634,7 @@ const SUPERVISION_COPY = {
       status: "Estado",
       expiration: "Expiración",
       actions: "Acciones",
-      sortBy: "Ordenar por {label}"
+      sortBy: "Ordenar por {label}",
     },
     contracts: {
       okTitle: "Contratos y licencias OK",
@@ -2591,7 +2645,7 @@ const SUPERVISION_COPY = {
       expiredCountPlural: "{count} expirados",
       expiringCount: "{count} por renovar",
       viewEnterprise: "Ver empresa",
-      panelTitle: "Contratos y licencias por tratar"
+      panelTitle: "Contratos y licencias por tratar",
     },
     priority: {
       emptyTitle: "Ninguna alerta de dispositivo",
@@ -2616,7 +2670,7 @@ const SUPERVISION_COPY = {
         updates_pending: "Planificar instalación de actualizaciones Windows.",
         disk_critical: "Liberar o ampliar espacio en disco urgentemente.",
         disk_warn: "Supervisar espacio en disco y planificar limpieza.",
-        missing_ip: "Completar la dirección IP en la ficha hardware."
+        missing_ip: "Completar la dirección IP en la ficha hardware.",
       },
       statusHints: {
         critical: "Alerta crítica de supervisión · intervención inmediata.",
@@ -2624,8 +2678,8 @@ const SUPERVISION_COPY = {
         warning: "Warning de supervisión · analizar antes de degradación.",
         unmapped: "Equipo no vinculado a una supervisión · activar el mapeo.",
         no_data: "Sin datos de supervisión · verificar mapping.",
-        default: "Punto a tratar desde la ficha hardware."
-      }
+        default: "Punto a tratar desde la ficha hardware.",
+      },
     },
     familyStats: {
       emptyTitle: "Ningún dispositivo inventariado",
@@ -2634,7 +2688,7 @@ const SUPERVISION_COPY = {
       uncovered: "No cubierto",
       supervisedLabel: "supervisado",
       tooltip: "{label} · {monitored}/{total} supervisados",
-      openFamily: "Ver dispositivos {label}"
+      openFamily: "Ver dispositivos {label}",
     },
     overview: {
       hexTitle: "Resumen",
@@ -2645,11 +2699,11 @@ const SUPERVISION_COPY = {
         critical: "Críticos",
         offline: "Desconectados",
         backups: "Copias",
-        supervised: "Supervisado"
+        supervised: "Supervisado",
       },
       priorityTitle: "Prioridad",
       viewAll: "Ver todo",
-      familyTitle: "Supervisión por tipo de dispositivo"
+      familyTitle: "Supervisión por tipo de dispositivo",
     },
     search: {
       devices: "Buscar dispositivo, cliente, IP...",
@@ -2657,7 +2711,7 @@ const SUPERVISION_COPY = {
       clients: "Clientes",
       clearFilters: "Borrar ({count})",
       agentCount: "{count} agente",
-      agentCountPlural: "{count} agentes"
+      agentCountPlural: "{count} agentes",
     },
     rmm: {
       online: "En línea",
@@ -2676,7 +2730,7 @@ const SUPERVISION_COPY = {
         offline: "desconectados",
         pendingUpdates: "actualizaciones pendientes",
         diskAlert: "disco > 85%",
-        diskAlertPlural: "discos > 85%"
+        diskAlertPlural: "discos > 85%",
       },
       table: {
         hostname: "Equipo",
@@ -2687,7 +2741,7 @@ const SUPERVISION_COPY = {
         updates: "Actualizaciones Windows",
         agent: "Agente",
         lastSeen: "Última actividad",
-        actions: "Acciones"
+        actions: "Acciones",
       },
       empty: {
         noMatchTitle: "Ningún agente coincide",
@@ -2695,7 +2749,8 @@ const SUPERVISION_COPY = {
         noAgentsTitle: "Ningún agente RMM",
         noMatchText: "Ajusta la búsqueda (equipo, cliente, IP, SO, dominio...).",
         allOnlineText: "Ningún equipo está desconectado actualmente.",
-        noAgentsText: "Despliega el agente Veritas en los equipos clientes para la supervisión RMM."
+        noAgentsText:
+          "Despliega el agente Veritas en los equipos clientes para la supervisión RMM.",
       },
       menu: {
         viewEnterprise: "Ver empresa",
@@ -2704,35 +2759,36 @@ const SUPERVISION_COPY = {
         metricsHistory: "Historial de métricas",
         copyHost: "Copiar nombre del equipo",
         copyIp: "Copiar dirección IP",
-        revoke: "Revocar agente"
+        revoke: "Revocar agente",
       },
       clipboard: {
         hostName: "Nombre del equipo",
         ipAddress: "Dirección IP",
         copied: "{label} copiado",
-        copyFailed: "No se puede copiar"
+        copyFailed: "No se puede copiar",
       },
       toasts: {
-        syncRequested: "Sync completo solicitado para {hostname}. El inventario se actualizará en el próximo paso del agente.",
+        syncRequested:
+          "Sync completo solicitado para {hostname}. El inventario se actualizará en el próximo paso del agente.",
         syncRequestFailed: "No se puede solicitar la sincronización",
         syncCancelled: "Solicitud de sync completo cancelada para {hostname}.",
         syncCancelFailed: "No se puede cancelar la sincronización",
         revokeFailed: "Equipo no encontrado para revocar este agente",
-        metricsNoEquipment: "Ningún equipo vinculado a este agente para mostrar métricas"
-      }
+        metricsNoEquipment: "Ningún equipo vinculado a este agente para mostrar métricas",
+      },
     },
     time: {
-      never: "Nunca"
+      never: "Nunca",
     },
     error: {
-      title: "Error de carga"
-    }
-  }
+      title: "Error de carga",
+    },
+  },
 };
 const TAB_ICONS = {
   operations: "mdi:lightning-bolt",
   history: "mdi:history",
-  settings: "mdi:bell-cog-outline"
+  settings: "mdi:bell-cog-outline",
 };
 const LICENSE_MODULE_ICONS = {
   antivirus: "mdi:shield-search",
@@ -2743,124 +2799,151 @@ const LICENSE_MODULE_ICONS = {
   o365: "mdi:microsoft",
   backup: "mdi:backup-restore",
   firewall: "mdi:shield-outline",
-  toip: "mdi:phone-voip"
+  toip: "mdi:phone-voip",
 };
 export function getSupervisionCenterCopy(locale) {
   const t = pickLocaleMessages(SUPERVISION_COPY, locale);
   return {
     ...t,
-    tabs: TAB_IDS.map(id => ({
+    tabs: TAB_IDS.map((id) => ({
       id,
       label: t.tabs[id],
-      icon: TAB_ICONS[id]
+      icon: TAB_ICONS[id],
     })),
-    licenseModuleSections: LICENSE_MODULE_KEYS.map(module => ({
+    licenseModuleSections: LICENSE_MODULE_KEYS.map((module) => ({
       module,
       label: t.licenseModules[module],
-      icon: LICENSE_MODULE_ICONS[module]
+      icon: LICENSE_MODULE_ICONS[module],
     })),
     contractStatusMeta: {
       expired: {
         label: t.contractStatus.expired,
-        classKey: "expired"
+        classKey: "expired",
       },
       expiring: {
         label: t.contractStatus.expiring,
-        classKey: "expiring"
+        classKey: "expiring",
       },
       suspended: {
         label: t.contractStatus.suspended,
-        classKey: "suspended"
-      }
+        classKey: "suspended",
+      },
     },
-    tableColumns: [{
-      key: "name",
-      label: t.table.name,
-      sortable: true
-    }, {
-      key: "type",
-      label: t.table.type,
-      sortable: true
-    }, {
-      key: "status",
-      label: t.table.status,
-      sortable: true
-    }, {
-      key: "expiration",
-      label: t.table.expiration,
-      sortable: true
-    }],
-    formatAlertCount: count => interpolate(count === 1 ? t.contracts.alertCount : t.contracts.alertCountPlural, {
-      count: String(count)
-    }),
-    formatExpiredCount: count => interpolate(count === 1 ? t.contracts.expiredCount : t.contracts.expiredCountPlural, {
-      count: String(count)
-    }),
-    formatExpiringCount: count => interpolate(t.contracts.expiringCount, {
-      count: String(count)
-    }),
-    formatAgentCount: count => interpolate(count === 1 ? t.search.agentCount : t.search.agentCountPlural, {
-      count: String(count)
-    }),
-    formatSortBy: label => interpolate(t.table.sortBy, {
-      label
-    }),
-    formatRmmSortBy: label => interpolate(t.rmm.sortBy, {
-      label
-    }),
-    formatRmmOfflineCount: count => interpolate(t.rmm.offlineCount, {
-      count: String(count)
-    }),
-    formatRmmWorkstationCount: count => interpolate(count === 1 ? t.rmm.summary.workstation : t.rmm.summary.workstationPlural, {
-      count: String(count)
-    }),
-    formatRmmDiskAlerts: count => interpolate(count === 1 ? t.rmm.summary.diskAlert : t.rmm.summary.diskAlertPlural, {
-      count: String(count)
-    }),
-    formatRmmSyncToast: hostname => interpolate(t.rmm.toasts.syncRequested, {
-      hostname: hostname || t.rmm.workstation
-    }),
-    formatRmmSyncCancelledToast: hostname => interpolate(t.rmm.toasts.syncCancelled, {
-      hostname: hostname || t.rmm.workstation
-    }),
-    formatClipboardCopied: label => interpolate(t.rmm.clipboard.copied, {
-      label
-    }),
-    rmmTableColumns: [{
-      key: "hostname",
-      label: t.rmm.table.hostname,
-      sortable: true
-    }, {
-      key: "client_name",
-      label: t.rmm.table.client,
-      sortable: true
-    }, {
-      key: "os",
-      label: t.rmm.table.os,
-      sortable: true
-    }, {
-      key: "os_build",
-      label: t.rmm.table.build,
-      sortable: true
-    }, {
-      key: "ip",
-      label: t.rmm.table.ip,
-      sortable: true
-    }, {
-      key: "updates_pending",
-      label: t.rmm.table.updates,
-      sortable: true
-    }, {
-      key: "agent_version",
-      label: t.rmm.table.agent,
-      sortable: true
-    }, {
-      key: "last_seen_at",
-      label: t.rmm.table.lastSeen,
-      sortable: true
-    }],
-    getPriorityHint: key => t.priority.hints[key] || null,
-    getPriorityStatusHint: status => t.priority.statusHints[status] || t.priority.statusHints.default,
-    getLicenseModuleLabel: module => t.licenseModules[module] || module
+    tableColumns: [
+      {
+        key: "name",
+        label: t.table.name,
+        sortable: true,
+      },
+      {
+        key: "type",
+        label: t.table.type,
+        sortable: true,
+      },
+      {
+        key: "status",
+        label: t.table.status,
+        sortable: true,
+      },
+      {
+        key: "expiration",
+        label: t.table.expiration,
+        sortable: true,
+      },
+    ],
+    formatAlertCount: (count) =>
+      interpolate(count === 1 ? t.contracts.alertCount : t.contracts.alertCountPlural, {
+        count: String(count),
+      }),
+    formatExpiredCount: (count) =>
+      interpolate(count === 1 ? t.contracts.expiredCount : t.contracts.expiredCountPlural, {
+        count: String(count),
+      }),
+    formatExpiringCount: (count) =>
+      interpolate(t.contracts.expiringCount, {
+        count: String(count),
+      }),
+    formatAgentCount: (count) =>
+      interpolate(count === 1 ? t.search.agentCount : t.search.agentCountPlural, {
+        count: String(count),
+      }),
+    formatSortBy: (label) =>
+      interpolate(t.table.sortBy, {
+        label,
+      }),
+    formatRmmSortBy: (label) =>
+      interpolate(t.rmm.sortBy, {
+        label,
+      }),
+    formatRmmOfflineCount: (count) =>
+      interpolate(t.rmm.offlineCount, {
+        count: String(count),
+      }),
+    formatRmmWorkstationCount: (count) =>
+      interpolate(count === 1 ? t.rmm.summary.workstation : t.rmm.summary.workstationPlural, {
+        count: String(count),
+      }),
+    formatRmmDiskAlerts: (count) =>
+      interpolate(count === 1 ? t.rmm.summary.diskAlert : t.rmm.summary.diskAlertPlural, {
+        count: String(count),
+      }),
+    formatRmmSyncToast: (hostname) =>
+      interpolate(t.rmm.toasts.syncRequested, {
+        hostname: hostname || t.rmm.workstation,
+      }),
+    formatRmmSyncCancelledToast: (hostname) =>
+      interpolate(t.rmm.toasts.syncCancelled, {
+        hostname: hostname || t.rmm.workstation,
+      }),
+    formatClipboardCopied: (label) =>
+      interpolate(t.rmm.clipboard.copied, {
+        label,
+      }),
+    rmmTableColumns: [
+      {
+        key: "hostname",
+        label: t.rmm.table.hostname,
+        sortable: true,
+      },
+      {
+        key: "client_name",
+        label: t.rmm.table.client,
+        sortable: true,
+      },
+      {
+        key: "os",
+        label: t.rmm.table.os,
+        sortable: true,
+      },
+      {
+        key: "os_build",
+        label: t.rmm.table.build,
+        sortable: true,
+      },
+      {
+        key: "ip",
+        label: t.rmm.table.ip,
+        sortable: true,
+      },
+      {
+        key: "updates_pending",
+        label: t.rmm.table.updates,
+        sortable: true,
+      },
+      {
+        key: "agent_version",
+        label: t.rmm.table.agent,
+        sortable: true,
+      },
+      {
+        key: "last_seen_at",
+        label: t.rmm.table.lastSeen,
+        sortable: true,
+      },
+    ],
+    getPriorityHint: (key) => t.priority.hints[key] || null,
+    getPriorityStatusHint: (status) =>
+      t.priority.statusHints[status] || t.priority.statusHints.default,
+    getLicenseModuleLabel: (module) => t.licenseModules[module] || module,
   };
 }

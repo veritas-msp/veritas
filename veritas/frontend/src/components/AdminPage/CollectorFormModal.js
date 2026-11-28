@@ -3,10 +3,7 @@ import { createPortal } from "react-dom";
 import { Icon } from "@iconify/react";
 import { FaTimes } from "react-icons/fa";
 import { Switch } from "./AdminUi";
-import {
-  getLocalizedCollectorProviders,
-  interpolate
-} from "./adminMailCollectI18n";
+import { getLocalizedCollectorProviders, interpolate } from "./adminMailCollectI18n";
 import layout from "../EnterprisesPage/EnterpriseFormModal.module.css";
 import styles from "./CollectorFormModal.module.css";
 
@@ -31,7 +28,7 @@ export default function CollectorFormModal({
   onSave,
   onTestConnection,
   onPeekMailbox,
-  onBrowseFolders
+  onBrowseFolders,
 }) {
   const cf = copy.collectorForm;
   const isCreate = mode === "create";
@@ -40,25 +37,34 @@ export default function CollectorFormModal({
 
   const providerPresets = useMemo(() => getLocalizedCollectorProviders(copy), [copy]);
   const selectedProvider = useMemo(
-    () => providerPresets.find(item => item.key === providerKey) || null,
-    [providerKey, providerPresets]
+    () => providerPresets.find((item) => item.key === providerKey) || null,
+    [providerKey, providerPresets],
   );
 
   const featuredProviders = useMemo(
-    () => QUICK_PROVIDER_KEYS.map(key => providerPresets.find(item => item.key === key)).filter(Boolean),
-    [providerPresets]
+    () =>
+      QUICK_PROVIDER_KEYS.map((key) => providerPresets.find((item) => item.key === key)).filter(
+        Boolean,
+      ),
+    [providerPresets],
   );
   const extraProviders = useMemo(
-    () => providerPresets.filter(item => !QUICK_PROVIDER_KEYS.includes(item.key)),
-    [providerPresets]
+    () => providerPresets.filter((item) => !QUICK_PROVIDER_KEYS.includes(item.key)),
+    [providerPresets],
   );
 
   const isCustomImap = !providerKey || providerKey === "imap-pop3";
-  const presetServer = String(selectedProvider?.defaults?.server || "").trim().toLowerCase();
-  const draftServer = String(draft?.server || "").trim().toLowerCase();
+  const presetServer = String(selectedProvider?.defaults?.server || "")
+    .trim()
+    .toLowerCase();
+  const draftServer = String(draft?.server || "")
+    .trim()
+    .toLowerCase();
   // Ne verrouille le serveur que s’il correspond vraiment au preset (évite un faux Gmail sur un IMAP custom).
   const serverLocked =
-    Boolean(presetServer) && !isCustomImap && (isCreate || !draftServer || draftServer === presetServer);
+    Boolean(presetServer) &&
+    !isCustomImap &&
+    (isCreate || !draftServer || draftServer === presetServer);
 
   useEffect(() => {
     if (!open) return;
@@ -74,17 +80,20 @@ export default function CollectorFormModal({
 
   if (!open || !draft) return null;
 
-  const patchDraft = patch => setDraft(prev => ({ ...prev, ...patch }));
+  const patchDraft = (patch) => setDraft((prev) => ({ ...prev, ...patch }));
 
-  const handleProviderSelect = key => {
-    const provider = providerPresets.find(item => item.key === key);
+  const handleProviderSelect = (key) => {
+    const provider = providerPresets.find((item) => item.key === key);
     if (!provider || provider.comingSoon) return;
     onProviderChange?.(key);
   };
 
-  const handleEmailChange = value => {
+  const handleEmailChange = (value) => {
     const next = { username: value };
-    if (!String(draft.name || "").trim() || String(draft.name).trim() === String(draft.username || "").trim()) {
+    if (
+      !String(draft.name || "").trim() ||
+      String(draft.name).trim() === String(draft.username || "").trim()
+    ) {
       next.name = looksLikeEmail(value) ? value.trim() : draft.name;
     }
     patchDraft(next);
@@ -103,7 +112,7 @@ export default function CollectorFormModal({
       : cf.editTitleFallback;
   const modalSubtitle = isCreate ? cf.createSubtitle : cf.editSubtitle;
 
-  const renderProviderChip = provider => {
+  const renderProviderChip = (provider) => {
     const selected = providerKey === provider.key;
     const disabled = Boolean(provider.comingSoon);
     return (
@@ -126,7 +135,7 @@ export default function CollectorFormModal({
     <div className={layout.overlay} onClick={onClose} role="presentation">
       <div
         className={`${layout.shell} ${styles.shell} ${styles.shellSimple}`}
-        onClick={e => e.stopPropagation()}
+        onClick={(e) => e.stopPropagation()}
         role="dialog"
         aria-modal="true"
         aria-labelledby="collector-form-modal-title"
@@ -171,25 +180,35 @@ export default function CollectorFormModal({
                     <button
                       type="button"
                       className={styles.moreProvidersBtn}
-                      onClick={() => setShowMoreProviders(prev => !prev)}
+                      onClick={() => setShowMoreProviders((prev) => !prev)}
                       aria-expanded={showMoreProviders}
                     >
-                      <Icon icon={showMoreProviders ? "mdi:chevron-up" : "mdi:chevron-down"} aria-hidden />
+                      <Icon
+                        icon={showMoreProviders ? "mdi:chevron-up" : "mdi:chevron-down"}
+                        aria-hidden
+                      />
                       {showMoreProviders ? cf.hideProviders : cf.moreProviders}
                     </button>
                   ) : null}
                   {selectedProvider ? (
-                    <p className={styles.providerHelp}>{selectedProvider.connectionDescription || selectedProvider.hint}</p>
+                    <p className={styles.providerHelp}>
+                      {selectedProvider.connectionDescription || selectedProvider.hint}
+                    </p>
                   ) : (
                     <p className={styles.providerHelp}>{cf.providerDesc}</p>
                   )}
                 </section>
 
                 <section className={styles.simpleSection}>
-                  <h3 className={styles.simpleSectionTitle}>{cf.accountTitle || cf.connectionDefaultTitle}</h3>
+                  <h3 className={styles.simpleSectionTitle}>
+                    {cf.accountTitle || cf.connectionDefaultTitle}
+                  </h3>
                   <div className={layout.fieldGrid2}>
                     <div className={`${layout.field} ${layout.fieldFull}`}>
-                      <label className={`${layout.label} ${layout.labelRequired}`} htmlFor="collector-email">
+                      <label
+                        className={`${layout.label} ${layout.labelRequired}`}
+                        htmlFor="collector-email"
+                      >
                         {cf.emailLabel}
                       </label>
                       <input
@@ -197,7 +216,7 @@ export default function CollectorFormModal({
                         type="text"
                         className={layout.input}
                         value={draft.username || ""}
-                        onChange={e => handleEmailChange(e.target.value)}
+                        onChange={(e) => handleEmailChange(e.target.value)}
                         placeholder={cf.emailPlaceholder}
                         autoComplete="username"
                         spellCheck={false}
@@ -218,16 +237,21 @@ export default function CollectorFormModal({
                         type="password"
                         className={layout.input}
                         value={draft.password || ""}
-                        onChange={e => patchDraft({ password: e.target.value })}
+                        onChange={(e) => patchDraft({ password: e.target.value })}
                         placeholder={isCreate ? cf.passwordPlaceholder : cf.passwordKeepPlaceholder}
                         autoComplete="new-password"
                       />
-                      <p className={styles.fieldHint}>{isCreate ? cf.passwordHint : cf.passwordKeepHint}</p>
+                      <p className={styles.fieldHint}>
+                        {isCreate ? cf.passwordHint : cf.passwordKeepHint}
+                      </p>
                     </div>
 
                     {isCustomImap || !serverLocked ? (
                       <div className={`${layout.field} ${layout.fieldFull}`}>
-                        <label className={`${layout.label} ${layout.labelRequired}`} htmlFor="collector-server">
+                        <label
+                          className={`${layout.label} ${layout.labelRequired}`}
+                          htmlFor="collector-server"
+                        >
                           {cf.serverLabel}
                         </label>
                         <input
@@ -235,7 +259,7 @@ export default function CollectorFormModal({
                           type="text"
                           className={layout.input}
                           value={draft.server || ""}
-                          onChange={e => patchDraft({ server: e.target.value })}
+                          onChange={(e) => patchDraft({ server: e.target.value })}
                           placeholder={cf.serverPlaceholder}
                         />
                       </div>
@@ -252,7 +276,9 @@ export default function CollectorFormModal({
                           readOnly
                           disabled
                         />
-                        <p className={styles.fieldHint}>{cf.serverPresetHint || cf.connectionDefaultDesc}</p>
+                        <p className={styles.fieldHint}>
+                          {cf.serverPresetHint || cf.connectionDefaultDesc}
+                        </p>
                       </div>
                     )}
                   </div>
@@ -300,7 +326,7 @@ export default function CollectorFormModal({
                 <button
                   type="button"
                   className={styles.advancedToggle}
-                  onClick={() => setShowAdvanced(prev => !prev)}
+                  onClick={() => setShowAdvanced((prev) => !prev)}
                   aria-expanded={showAdvanced}
                 >
                   <Icon icon={showAdvanced ? "mdi:chevron-up" : "mdi:chevron-down"} aria-hidden />
@@ -316,7 +342,7 @@ export default function CollectorFormModal({
                       </div>
                       <Switch
                         checked={Boolean(draft.enabled)}
-                        onChange={on => patchDraft({ enabled: on })}
+                        onChange={(on) => patchDraft({ enabled: on })}
                         label={draft.enabled ? copy.common.active : copy.common.inactive}
                       />
                     </div>
@@ -331,7 +357,7 @@ export default function CollectorFormModal({
                           type="text"
                           className={layout.input}
                           value={draft.name || ""}
-                          onChange={e => patchDraft({ name: e.target.value })}
+                          onChange={(e) => patchDraft({ name: e.target.value })}
                           placeholder={cf.namePlaceholder}
                         />
                       </div>
@@ -346,7 +372,7 @@ export default function CollectorFormModal({
                             type="text"
                             className={layout.input}
                             value={draft.inboxFolder || ""}
-                            onChange={e => patchDraft({ inboxFolder: e.target.value })}
+                            onChange={(e) => patchDraft({ inboxFolder: e.target.value })}
                             placeholder={cf.inboxPlaceholder}
                           />
                           <button
@@ -370,7 +396,7 @@ export default function CollectorFormModal({
                             type="text"
                             className={layout.input}
                             value={draft.acceptedFolder || ""}
-                            onChange={e => patchDraft({ acceptedFolder: e.target.value })}
+                            onChange={(e) => patchDraft({ acceptedFolder: e.target.value })}
                             placeholder={cf.acceptedPlaceholder}
                           />
                           <button
@@ -394,7 +420,7 @@ export default function CollectorFormModal({
                             type="text"
                             className={layout.input}
                             value={draft.refusedFolder || ""}
-                            onChange={e => patchDraft({ refusedFolder: e.target.value })}
+                            onChange={(e) => patchDraft({ refusedFolder: e.target.value })}
                             placeholder={cf.refusedPlaceholder}
                           />
                           <button
@@ -416,7 +442,7 @@ export default function CollectorFormModal({
                           id="collector-security"
                           className={layout.input}
                           value={draft.security || "tls"}
-                          onChange={e => patchDraft({ security: e.target.value })}
+                          onChange={(e) => patchDraft({ security: e.target.value })}
                         >
                           <option value="tls">{copy.securityOptions?.tls || "TLS"}</option>
                           <option value="ssl">{copy.securityOptions?.ssl || "SSL"}</option>
@@ -433,7 +459,7 @@ export default function CollectorFormModal({
                           type="text"
                           className={layout.input}
                           value={draft.port || ""}
-                          onChange={e => patchDraft({ port: e.target.value })}
+                          onChange={(e) => patchDraft({ port: e.target.value })}
                           placeholder={cf.portPlaceholder}
                         />
                       </div>
@@ -446,7 +472,7 @@ export default function CollectorFormModal({
                           id="collector-cert"
                           className={layout.input}
                           value={draft.validateCertMode || "no-validate-cert"}
-                          onChange={e => patchDraft({ validateCertMode: e.target.value })}
+                          onChange={(e) => patchDraft({ validateCertMode: e.target.value })}
                         >
                           <option value="no-validate-cert">{copy.certOptions.noValidate}</option>
                           <option value="validate-cert">{copy.certOptions.validate}</option>
@@ -459,7 +485,7 @@ export default function CollectorFormModal({
                         <span className={styles.toggleCardLabel}>{cf.autoIngestLabel}</span>
                         <Switch
                           checked={Boolean(draft.ingestEnabled)}
-                          onChange={on => patchDraft({ ingestEnabled: on })}
+                          onChange={(on) => patchDraft({ ingestEnabled: on })}
                         />
                       </div>
                       <div className={styles.toggleCard}>
@@ -469,7 +495,7 @@ export default function CollectorFormModal({
                         </div>
                         <Switch
                           checked={draft.unreadOnly !== false}
-                          onChange={on => patchDraft({ unreadOnly: on })}
+                          onChange={(on) => patchDraft({ unreadOnly: on })}
                         />
                       </div>
                     </div>
@@ -486,7 +512,9 @@ export default function CollectorFormModal({
                         max="120"
                         step="1"
                         value={intervalMinutes}
-                        onChange={e => patchDraft({ checkIntervalMinutes: Number(e.target.value || 5) })}
+                        onChange={(e) =>
+                          patchDraft({ checkIntervalMinutes: Number(e.target.value || 5) })
+                        }
                       />
                       <div className={styles.rangeHint}>{intervalHint}</div>
                     </div>
@@ -537,6 +565,6 @@ export default function CollectorFormModal({
         </footer>
       </div>
     </div>,
-    document.getElementById("modal-root") || document.body
+    document.getElementById("modal-root") || document.body,
   );
 }

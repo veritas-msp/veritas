@@ -19,19 +19,22 @@ export function usePortalDashboard() {
     }
     let cancelled = false;
     setLoading(true);
-    fetchPortalDashboard().then(data => {
-      if (!cancelled) {
-        setLocalDashboard(data);
-        setError(null);
-      }
-    }).catch(err => {
-      if (!cancelled) {
-        setLocalDashboard(null);
-        setError(err);
-      }
-    }).finally(() => {
-      if (!cancelled) setLoading(false);
-    });
+    fetchPortalDashboard()
+      .then((data) => {
+        if (!cancelled) {
+          setLocalDashboard(data);
+          setError(null);
+        }
+      })
+      .catch((err) => {
+        if (!cancelled) {
+          setLocalDashboard(null);
+          setError(err);
+        }
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      });
     return () => {
       cancelled = true;
     };
@@ -40,7 +43,7 @@ export function usePortalDashboard() {
   const siteFilter = outletContext.siteFilter || null;
   const scopedDashboard = useMemo(
     () => outletContext.scopedDashboard || filterPortalDashboardBySite(dashboard, siteFilter),
-    [outletContext.scopedDashboard, dashboard, siteFilter]
+    [outletContext.scopedDashboard, dashboard, siteFilter],
   );
   return {
     dashboard,
@@ -50,7 +53,7 @@ export function usePortalDashboard() {
     setSiteFilter: outletContext.setSiteFilter,
     activeClientId: outletContext.activeClientId ?? dashboard?.client?.id ?? null,
     loading: outletDashboard ? false : loading,
-    error
+    error,
   };
 }
 export function mapPortalComputers(dashboard) {
@@ -59,9 +62,9 @@ export function mapPortalComputers(dashboard) {
     id: dashboard.client.id,
     name: dashboard.client.name,
     equipements: {
-      Ordinateurs: dashboard.computers
-    }
-  }).filter(eq => eq.type === "Ordinateurs");
+      Ordinateurs: dashboard.computers,
+    },
+  }).filter((eq) => eq.type === "Ordinateurs");
 }
 export function mapPortalComputersForSite(dashboard, siteFilter) {
   return filterBySite(mapPortalComputers(dashboard), siteFilter);

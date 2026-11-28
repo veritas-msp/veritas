@@ -12,7 +12,7 @@ import {
   stopPortalImpersonation,
   getPortalStatusFromContact,
   fetchClientPortalUsage,
-  fetchContactPortalLogins
+  fetchContactPortalLogins,
 } from "../../api/contactPortal";
 import { useAppFormatters, useAppLocale } from "../../hooks/useAppGeneralSettings";
 import { useVeritasEdition } from "../../hooks/useVeritasEdition";
@@ -37,7 +37,7 @@ function PortalQuickActionTile({
   disabled = false,
   primary = false,
   danger = false,
-  index = 0
+  index = 0,
 }) {
   const animRef = useRef(null);
   const Animated = QUICK_ACTION_ANIMATED[actionId] || null;
@@ -49,7 +49,7 @@ function PortalQuickActionTile({
       className={[
         s.quickActionTile,
         primary ? s.quickActionTilePrimary : "",
-        danger ? s.quickActionTileDanger : ""
+        danger ? s.quickActionTileDanger : "",
       ]
         .filter(Boolean)
         .join(" ")}
@@ -86,7 +86,7 @@ const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 function listContactEmails(contact) {
   const seen = new Set();
   const out = [];
-  const push = value => {
+  const push = (value) => {
     const email = String(value || "").trim();
     if (!email || !EMAIL_RE.test(email)) return;
     const key = email.toLowerCase();
@@ -95,8 +95,8 @@ function listContactEmails(contact) {
     out.push(email);
   };
   normalizeContactCommunications(contact || {})
-    .filter(entry => entry.type === "email")
-    .forEach(entry => push(entry.value));
+    .filter((entry) => entry.type === "email")
+    .forEach((entry) => push(entry.value));
   push(contact?.email);
   push(contact?.portal_email);
   return out;
@@ -109,7 +109,7 @@ function PortalEmailPicker({
   onChange,
   disabled,
   copy,
-  readOnly = false
+  readOnly = false,
 }) {
   if (!options.length) return null;
   const showSelect = options.length > 1 && !readOnly;
@@ -122,9 +122,9 @@ function PortalEmailPicker({
           value={value || options[0]}
           disabled={disabled}
           aria-label={copy.loginEmailAria || copy.loginEmailLabel}
-          onChange={e => onChange(e.target.value)}
+          onChange={(e) => onChange(e.target.value)}
         >
-          {options.map(email => {
+          {options.map((email) => {
             const isPrimary = primaryEmail && email.toLowerCase() === primaryEmail.toLowerCase();
             return (
               <option key={email} value={email}>
@@ -145,7 +145,7 @@ export default function ContactPortalSection({
   contact,
   onUpdated,
   canManage = true,
-  active = true
+  active = true,
 }) {
   const locale = useAppLocale();
   const { formatDateTime } = useAppFormatters();
@@ -159,7 +159,7 @@ export default function ContactPortalSection({
   const [selectedPortalEmail, setSelectedPortalEmail] = useState("");
   const [portalUsage, setPortalUsage] = useState({
     active: 0,
-    max: maxPortalUsers
+    max: maxPortalUsers,
   });
   const [impersonationOverlay, setImpersonationOverlay] = useState(null);
   const impersonationAbortRef = useRef(null);
@@ -167,7 +167,7 @@ export default function ContactPortalSection({
   const contactEmails = useMemo(() => listContactEmails(contact), [contact]);
   const primaryEmail = useMemo(() => {
     const fromComms = normalizeContactCommunications(contact || {}).find(
-      entry => entry.type === "email" && entry.isPrimary
+      (entry) => entry.type === "email" && entry.isPrimary,
     );
     return String(fromComms?.value || contact?.email || "").trim();
   }, [contact]);
@@ -178,13 +178,13 @@ export default function ContactPortalSection({
       if (data?.limited) {
         setPortalUsage({
           active: Number(data.active) || 0,
-          max: Number(data.max) || maxPortalUsers
+          max: Number(data.max) || maxPortalUsers,
         });
       }
     } catch {
       setPortalUsage({
         active: 0,
-        max: maxPortalUsers
+        max: maxPortalUsers,
       });
     }
   }, [isCommunity, maxPortalUsers]);
@@ -194,13 +194,12 @@ export default function ContactPortalSection({
   }, [active, loadPortalUsage]);
   useEffect(() => {
     const preferred =
-      String(contact?.portal_email || "").trim() ||
-      primaryEmail ||
-      contactEmails[0] ||
-      "";
-    setSelectedPortalEmail(prev => {
-      if (prev && contactEmails.some(email => email.toLowerCase() === prev.toLowerCase())) {
-        return contactEmails.find(email => email.toLowerCase() === prev.toLowerCase()) || preferred;
+      String(contact?.portal_email || "").trim() || primaryEmail || contactEmails[0] || "";
+    setSelectedPortalEmail((prev) => {
+      if (prev && contactEmails.some((email) => email.toLowerCase() === prev.toLowerCase())) {
+        return (
+          contactEmails.find((email) => email.toLowerCase() === prev.toLowerCase()) || preferred
+        );
       }
       return preferred;
     });
@@ -209,24 +208,27 @@ export default function ContactPortalSection({
   const [loginEvents, setLoginEvents] = useState([]);
   const [loginEventsLoading, setLoginEventsLoading] = useState(false);
   const loginHistoryCopy = portalCopy.loginHistory || {};
-  const loadLoginEvents = useCallback(async signal => {
-    if (!contact?.id || !contact?.portal_user_id) {
-      setLoginEvents([]);
-      setLoginEventsLoading(false);
-      return;
-    }
-    setLoginEventsLoading(true);
-    try {
-      const data = await fetchContactPortalLogins(contact.id, { limit: 50, signal });
-      if (signal?.aborted) return;
-      setLoginEvents(Array.isArray(data?.events) ? data.events : []);
-    } catch (err) {
-      if (signal?.aborted || err?.name === "AbortError") return;
-      setLoginEvents([]);
-    } finally {
-      if (!signal?.aborted) setLoginEventsLoading(false);
-    }
-  }, [contact?.id, contact?.portal_user_id]);
+  const loadLoginEvents = useCallback(
+    async (signal) => {
+      if (!contact?.id || !contact?.portal_user_id) {
+        setLoginEvents([]);
+        setLoginEventsLoading(false);
+        return;
+      }
+      setLoginEventsLoading(true);
+      try {
+        const data = await fetchContactPortalLogins(contact.id, { limit: 50, signal });
+        if (signal?.aborted) return;
+        setLoginEvents(Array.isArray(data?.events) ? data.events : []);
+      } catch (err) {
+        if (signal?.aborted || err?.name === "AbortError") return;
+        setLoginEvents([]);
+      } finally {
+        if (!signal?.aborted) setLoginEventsLoading(false);
+      }
+    },
+    [contact?.id, contact?.portal_user_id],
+  );
   useEffect(() => {
     if (!active) return undefined;
     const controller = new AbortController();
@@ -240,14 +242,16 @@ export default function ContactPortalSection({
   const warnPortalLimit = () => {
     toast.warn(
       interpolate(portalCopy.limitWarn, {
-        max: String(maxPortalUsers)
-      })
+        max: String(maxPortalUsers),
+      }),
     );
   };
   const status = getPortalStatusFromContact(contact);
   const hasPortal = status !== "none";
   const canCreate = Boolean(contactEmails.length && contact.client_id);
-  const contactInactive = String(contact.statut || "").toLowerCase().includes("inact");
+  const contactInactive = String(contact.statut || "")
+    .toLowerCase()
+    .includes("inact");
   const loginEmail = (contact.portal_email || selectedPortalEmail || primaryEmail || "").trim();
   const lastLogin = contact.portal_last_login ? formatDateTime(contact.portal_last_login) : null;
   const refresh = () => {
@@ -256,13 +260,13 @@ export default function ContactPortalSection({
     loadLoginEvents();
   };
 
-  const statusLabelForLogin = statusKey =>
+  const statusLabelForLogin = (statusKey) =>
     loginHistoryCopy.status?.[statusKey] || statusKey || "—";
-  const reasonLabelForLogin = reasonKey => {
+  const reasonLabelForLogin = (reasonKey) => {
     if (!reasonKey) return null;
     return loginHistoryCopy.reasons?.[reasonKey] || null;
   };
-  const handleToggle = async next => {
+  const handleToggle = async (next) => {
     if (next && portalAtLimit && !contact.portal_active) {
       warnPortalLimit();
       return;
@@ -290,7 +294,7 @@ export default function ContactPortalSection({
       setBusy(false);
     }
   };
-  const handlePortalEmailChange = async nextEmail => {
+  const handlePortalEmailChange = async (nextEmail) => {
     const email = String(nextEmail || "").trim();
     if (!email) return;
     setSelectedPortalEmail(email);
@@ -320,7 +324,7 @@ export default function ContactPortalSection({
       setBusy(false);
     }
   };
-  const handleReset = async password => {
+  const handleReset = async (password) => {
     setBusy(true);
     try {
       await resetContactPortalPassword(contact.id, password);
@@ -374,7 +378,7 @@ export default function ContactPortalSection({
     setBusy(true);
     try {
       await impersonateContactPortal(contact.id, {
-        signal: controller.signal
+        signal: controller.signal,
       });
       if (controller.signal.aborted) {
         try {
@@ -387,8 +391,8 @@ export default function ContactPortalSection({
         sessionStorage.setItem(
           "veritas_impersonation_return",
           JSON.stringify({
-            contactId: contact.id
-          })
+            contactId: contact.id,
+          }),
         );
       } catch {}
       window.location.href = "/client";
@@ -440,7 +444,7 @@ export default function ContactPortalSection({
           type="checkbox"
           checked={Boolean(contact.portal_active)}
           disabled={busy || contactInactive || (!contact.portal_active && portalAtLimit)}
-          onChange={e => handleToggle(e.target.checked)}
+          onChange={(e) => handleToggle(e.target.checked)}
           aria-label={portalCopy.toggleAria}
         />
         <span className={s.switchTrack} />
@@ -452,12 +456,13 @@ export default function ContactPortalSection({
       <p className={s.usageHint}>
         {interpolate(portalCopy.usageHint, {
           active: String(activePortalCount),
-          max: String(maxPortalUsers)
+          max: String(maxPortalUsers),
         })}
         {portalAtLimit ? (
           <>
             {" "}
-            {portalCopy.limitReached} <ProFeatureBadge variant="inline" className={s.proBadgeInline} />
+            {portalCopy.limitReached}{" "}
+            <ProFeatureBadge variant="inline" className={s.proBadgeInline} />
           </>
         ) : null}
       </p>
@@ -478,7 +483,7 @@ export default function ContactPortalSection({
       label: portalCopy.sendInvite,
       title: portalCopy.resendInvite || portalCopy.sendInvite,
       onClick: handleSendInvite,
-      primary: true
+      primary: true,
     });
   }
   if (canManage) {
@@ -486,7 +491,7 @@ export default function ContactPortalSection({
       actionId: "portalReset",
       iconify: "mdi:key-outline",
       label: portalCopy.resetPassword,
-      onClick: () => setPasswordModal("reset")
+      onClick: () => setPasswordModal("reset"),
     });
   }
   if (contact.portal_active && !contactInactive) {
@@ -495,7 +500,7 @@ export default function ContactPortalSection({
       iconify: "mdi:incognito",
       label: portalCopy.impersonate,
       title: portalCopy.impersonateTitle || portalCopy.impersonate,
-      onClick: handleImpersonate
+      onClick: handleImpersonate,
     });
   }
   if (canManage) {
@@ -504,7 +509,7 @@ export default function ContactPortalSection({
       iconify: "mdi:link-off",
       label: portalCopy.revoke,
       onClick: () => setShowRevoke(true),
-      danger: true
+      danger: true,
     });
   }
 
@@ -517,12 +522,7 @@ export default function ContactPortalSection({
           aria-label={portalCopy.quickActionsAria || "Actions rapides"}
         >
           {quickActionItems.map((item, index) => (
-            <PortalQuickActionTile
-              key={item.actionId}
-              {...item}
-              index={index}
-              disabled={busy}
-            />
+            <PortalQuickActionTile key={item.actionId} {...item} index={index} disabled={busy} />
           ))}
         </div>
       ) : (
@@ -571,13 +571,15 @@ export default function ContactPortalSection({
                 </tr>
               </thead>
               <tbody>
-                {loginEvents.map(event => {
+                {loginEvents.map((event) => {
                   const reason = reasonLabelForLogin(event.failure_reason);
                   return (
                     <tr key={event.id}>
                       <td>{event.created_at ? formatDateTime(event.created_at) : "—"}</td>
                       <td>
-                        <span className={`${s.loginStatusBadge} ${portalLoginStatusClass(event.status)}`.trim()}>
+                        <span
+                          className={`${s.loginStatusBadge} ${portalLoginStatusClass(event.status)}`.trim()}
+                        >
                           {statusLabelForLogin(event.status)}
                         </span>
                         {reason ? <span className={s.loginStatusReason}>{reason}</span> : null}
@@ -628,7 +630,9 @@ export default function ContactPortalSection({
             </div>
 
             <div className={s.quickActionsBlock}>
-              <span className={s.metaLabel}>{portalCopy.quickActionsLabel || "Actions rapides"}</span>
+              <span className={s.metaLabel}>
+                {portalCopy.quickActionsLabel || "Actions rapides"}
+              </span>
               {quickActions}
             </div>
           </aside>
@@ -675,7 +679,7 @@ export default function ContactPortalSection({
                   title={
                     portalAtLimit
                       ? interpolate(portalCopy.limitTooltip, {
-                          max: String(maxPortalUsers)
+                          max: String(maxPortalUsers),
                         })
                       : undefined
                   }

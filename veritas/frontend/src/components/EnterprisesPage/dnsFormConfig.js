@@ -1,4 +1,8 @@
-import { getDnsIntegrations, getIntegrationById, isIntegrationConfigured } from "../AdminPage/integrationsCatalog";
+import {
+  getDnsIntegrations,
+  getIntegrationById,
+  isIntegrationConfigured,
+} from "../AdminPage/integrationsCatalog";
 export const DNS_MANUAL_PROVIDER = {
   id: "manual",
   integrationId: null,
@@ -7,7 +11,7 @@ export const DNS_MANUAL_PROVIDER = {
   description: "Saisie manuelle sans synchronisation API (nom de domaine, expiration).",
   status: "available",
   isManual: true,
-  supportsGlobal: false
+  supportsGlobal: false,
 };
 export function catalogIntegrationToDnsProvider(integration) {
   return {
@@ -21,16 +25,20 @@ export function catalogIntegrationToDnsProvider(integration) {
     status: integration.status === "comingSoon" ? "comingSoon" : "available",
     proOnly: Boolean(integration.proOnly),
     supportsGlobal: integration.status === "available",
-    catalogIntegration: integration
+    catalogIntegration: integration,
   };
 }
 export function getDnsProviderOptions() {
   return [...getDnsIntegrations().map(catalogIntegrationToDnsProvider), DNS_MANUAL_PROVIDER];
 }
 export function getDnsProvider(providerId) {
-  return getDnsProviderOptions().find(provider => provider.id === providerId) || null;
+  return getDnsProviderOptions().find((provider) => provider.id === providerId) || null;
 }
-export function resolveProviderGlobalConfigured(providerId, settingsMap = {}, apiGlobalStatus = {}) {
+export function resolveProviderGlobalConfigured(
+  providerId,
+  settingsMap = {},
+  apiGlobalStatus = {},
+) {
   if (!providerId) return false;
   if (providerId === "ovh") {
     return Boolean(apiGlobalStatus.ovh);
@@ -45,32 +53,38 @@ export function inferProviderIdFromDomain(domain) {
   const registrar = (domain.registrar || "").toLowerCase();
   if (registrar.includes("ovh")) return "ovh";
   if (registrar.includes("autre")) return "manual";
-  const match = getDnsIntegrations().find(integration => registrar.includes(integration.id) || registrar.includes(integration.name.toLowerCase()));
+  const match = getDnsIntegrations().find(
+    (integration) =>
+      registrar.includes(integration.id) || registrar.includes(integration.name.toLowerCase()),
+  );
   return match?.id || null;
 }
 export function buildDnsNavSections({
   selectedProviderId,
   globalConfigured = false,
-  showProviderGuide = false
+  showProviderGuide = false,
 }) {
-  const sections = [{
-    id: "overview",
-    label: "Solution saved",
-    description: "Pour ce client",
-    icon: "mdi:view-list-outline"
-  }, {
-    id: "provider",
-    label: "Configurable solution",
-    description: "Fournisseurs",
-    icon: "mdi:web"
-  }];
+  const sections = [
+    {
+      id: "overview",
+      label: "Solution saved",
+      description: "Pour ce client",
+      icon: "mdi:view-list-outline",
+    },
+    {
+      id: "provider",
+      label: "Configurable solution",
+      description: "Fournisseurs",
+      icon: "mdi:web",
+    },
+  ];
   const provider = getDnsProvider(selectedProviderId);
   if (selectedProviderId === "ovh" && provider?.supportsGlobal && globalConfigured) {
     sections.push({
       id: "import",
       label: "Import from OVH",
       description: "Select the domains to attach",
-      icon: "mdi:cloud-download-outline"
+      icon: "mdi:cloud-download-outline",
     });
   }
   if (showProviderGuide && selectedProviderId === "ovh") {
@@ -78,7 +92,7 @@ export function buildDnsNavSections({
       id: "guide",
       label: "Guide",
       description: "Get API keys",
-      icon: "mdi:book-open-outline"
+      icon: "mdi:book-open-outline",
     });
   }
   if (selectedProviderId === "manual") {
@@ -86,7 +100,7 @@ export function buildDnsNavSections({
       id: "manual",
       label: "Saisie manuelle",
       description: "Domain name and expiration",
-      icon: "mdi:form-textbox"
+      icon: "mdi:form-textbox",
     });
   }
   return sections;

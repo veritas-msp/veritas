@@ -10,7 +10,9 @@ import { buildActivityFeedItems, getLocaleDateTimeFormat } from "./equipmentActi
 function ActivityKindBadge({ kind, copy }) {
   const isTicket = kind === "ticket";
   return (
-    <span className={`${styles.activityKindBadge} ${isTicket ? styles.activityKindTicket : styles.activityKindPlanning}`}>
+    <span
+      className={`${styles.activityKindBadge} ${isTicket ? styles.activityKindTicket : styles.activityKindPlanning}`}
+    >
       <Icon icon={isTicket ? "mdi:ticket-outline" : "mdi:calendar-clock"} aria-hidden />
       {isTicket ? copy?.activity?.kindTicket : copy?.activity?.kindPlanning}
     </span>
@@ -18,9 +20,14 @@ function ActivityKindBadge({ kind, copy }) {
 }
 
 function TicketStatusBadge({ status, copy }) {
-  const key = String(status || "").toLowerCase() === "open" ? "new" : String(status || "").toLowerCase();
+  const key =
+    String(status || "").toLowerCase() === "open" ? "new" : String(status || "").toLowerCase();
   const label = copy?.activity?.status?.[key] || status || "-";
-  return <span className={`${styles.activityStatusBadge} ${styles[`activityStatus_${key}`] || ""}`}>{label}</span>;
+  return (
+    <span className={`${styles.activityStatusBadge} ${styles[`activityStatus_${key}`] || ""}`}>
+      {label}
+    </span>
+  );
 }
 
 export default function EquipmentEventsPanel({
@@ -37,7 +44,7 @@ export default function EquipmentEventsPanel({
   onOpenPlanningEvent,
   onOpenTicket,
   hideDateFilter = false,
-  embedded = false
+  embedded = false,
 }) {
   const localeCode = getLocaleDateTimeFormat(locale);
   const [searchQuery, setSearchQuery] = useState("");
@@ -46,15 +53,15 @@ export default function EquipmentEventsPanel({
       buildActivityFeedItems({
         events: activity?.events,
         tickets: activity?.tickets,
-        copy
+        copy,
       }),
-    [activity?.events, activity?.tickets, copy]
+    [activity?.events, activity?.tickets, copy],
   );
 
   const filteredItems = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
     if (!q) return feedItems;
-    return feedItems.filter(item => {
+    return feedItems.filter((item) => {
       const haystack = [item.title, item.subtitle, item.status, item.kind]
         .filter(Boolean)
         .join(" ")
@@ -63,7 +70,7 @@ export default function EquipmentEventsPanel({
     });
   }, [feedItems, searchQuery]);
 
-  const formatDate = value => {
+  const formatDate = (value) => {
     if (!value) return "-";
     const d = new Date(value);
     if (Number.isNaN(d.getTime())) return "-";
@@ -72,18 +79,17 @@ export default function EquipmentEventsPanel({
       month: "2-digit",
       year: "numeric",
       hour: "2-digit",
-      minute: "2-digit"
+      minute: "2-digit",
     });
   };
 
   const isEmpty = !loading && feedItems.length === 0;
   const noMatch = !loading && feedItems.length > 0 && filteredItems.length === 0;
-  const searchPlaceholder =
-    copy?.events?.searchPlaceholder || "Rechercher un événement ou ticket…";
+  const searchPlaceholder = copy?.events?.searchPlaceholder || "Rechercher un événement ou ticket…";
   const searchAria = copy?.events?.searchAria || searchPlaceholder;
   const noMatchLabel = (copy?.events?.noMatch || "Aucun résultat pour « {query} »").replace(
     "{query}",
-    searchQuery.trim()
+    searchQuery.trim(),
   );
 
   const rootClass = embedded
@@ -92,15 +98,21 @@ export default function EquipmentEventsPanel({
 
   return (
     <section className={rootClass}>
-      <header className={embedded ? styles.activityEmbeddedHeader : enterpriseDetailStyles.panelHeader}>
+      <header
+        className={embedded ? styles.activityEmbeddedHeader : enterpriseDetailStyles.panelHeader}
+      >
         <div className={enterpriseDetailStyles.panelHeaderMain}>
-          <h2 className={embedded ? styles.activityEmbeddedTitle : enterpriseDetailStyles.panelTitle}>
+          <h2
+            className={embedded ? styles.activityEmbeddedTitle : enterpriseDetailStyles.panelTitle}
+          >
             {copy.events.title}
           </h2>
         </div>
       </header>
 
-      <div className={`${embedded ? styles.activityEmbeddedBody : enterpriseDetailStyles.panelBody} ${styles.eventsPanelBody}`.trim()}>
+      <div
+        className={`${embedded ? styles.activityEmbeddedBody : enterpriseDetailStyles.panelBody} ${styles.eventsPanelBody}`.trim()}
+      >
         {!hideDateFilter ? (
           <EquipmentDateRangeFilter
             copy={copy}
@@ -121,7 +133,7 @@ export default function EquipmentEventsPanel({
                 type="search"
                 className={equipStyles.embeddedSearchInput}
                 value={searchQuery}
-                onChange={e => setSearchQuery(e.target.value)}
+                onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder={searchPlaceholder}
                 aria-label={searchAria}
                 disabled={loading}
@@ -159,7 +171,9 @@ export default function EquipmentEventsPanel({
             title={noMatchLabel}
           />
         ) : (
-          <div className={`${enterpriseDetailStyles.dataTableWrapper} ${styles.eventsTableWrap}`.trim()}>
+          <div
+            className={`${enterpriseDetailStyles.dataTableWrapper} ${styles.eventsTableWrap}`.trim()}
+          >
             <table className={enterpriseDetailStyles.dataTable}>
               <thead>
                 <tr>
@@ -170,7 +184,7 @@ export default function EquipmentEventsPanel({
                 </tr>
               </thead>
               <tbody>
-                {filteredItems.map(item => (
+                {filteredItems.map((item) => (
                   <tr
                     key={item.id}
                     className={styles.activityRowClickable}
@@ -178,7 +192,7 @@ export default function EquipmentEventsPanel({
                       if (item.kind === "ticket") onOpenTicket?.(item.raw);
                       else onOpenPlanningEvent?.(item.raw);
                     }}
-                    onKeyDown={e => {
+                    onKeyDown={(e) => {
                       if (e.key !== "Enter" && e.key !== " ") return;
                       e.preventDefault();
                       if (item.kind === "ticket") onOpenTicket?.(item.raw);
@@ -193,7 +207,9 @@ export default function EquipmentEventsPanel({
                     <td>
                       <div className={styles.activityTitleCell}>
                         <span>{item.title}</span>
-                        {item.subtitle ? <span className={styles.activitySubtitle}>{item.subtitle}</span> : null}
+                        {item.subtitle ? (
+                          <span className={styles.activitySubtitle}>{item.subtitle}</span>
+                        ) : null}
                       </div>
                     </td>
                     <td>

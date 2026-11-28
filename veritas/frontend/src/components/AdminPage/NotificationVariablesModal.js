@@ -14,9 +14,12 @@ export default function NotificationVariablesModal({
   intro = "",
   closeLabel = "Close",
   onClose,
-  onInsert
+  onInsert,
 }) {
-  const groups = useMemo(() => getVisibleNotificationVariableGroups(source, element), [source, element]);
+  const groups = useMemo(
+    () => getVisibleNotificationVariableGroups(source, element),
+    [source, element],
+  );
   const [activeLabel, setActiveLabel] = useState(groups[0]?.label || "");
   const sectionRefs = useRef({});
   useEffect(() => {
@@ -24,18 +27,26 @@ export default function NotificationVariablesModal({
     setActiveLabel(groups[0]?.label || "");
   }, [open, groups]);
   if (!open) return null;
-  const jumpTo = label => {
+  const jumpTo = (label) => {
     setActiveLabel(label);
     const node = sectionRefs.current[label];
-    if (node?.scrollIntoView) node.scrollIntoView({
-      behavior: "smooth",
-      block: "start"
-    });
+    if (node?.scrollIntoView)
+      node.scrollIntoView({
+        behavior: "smooth",
+        block: "start",
+      });
   };
-  return createPortal(<div className={layout.overlay} onClick={onClose} role="presentation">
-      <div className={layout.shell} style={{
-      maxWidth: "min(860px, 100%)"
-    }} onClick={event => event.stopPropagation()} role="dialog" aria-modal="true">
+  return createPortal(
+    <div className={layout.overlay} onClick={onClose} role="presentation">
+      <div
+        className={layout.shell}
+        style={{
+          maxWidth: "min(860px, 100%)",
+        }}
+        onClick={(event) => event.stopPropagation()}
+        role="dialog"
+        aria-modal="true"
+      >
         <div className={layout.accentBar} aria-hidden />
         <header className={layout.header}>
           <div className={layout.headerMain}>
@@ -48,28 +59,54 @@ export default function NotificationVariablesModal({
               <p className={layout.subtitle}>{intro}</p>
             </div>
           </div>
-          <button type="button" className={layout.closeBtn} onClick={onClose} aria-label={closeLabel}>
+          <button
+            type="button"
+            className={layout.closeBtn}
+            onClick={onClose}
+            aria-label={closeLabel}
+          >
             <FaTimes />
           </button>
         </header>
         <div className={styles.body}>
           <nav className={styles.nav}>
-            {groups.map(group => <button key={group.label} type="button" className={`${styles.navBtn} ${activeLabel === group.label ? styles.navBtnActive : ""}`} onClick={() => jumpTo(group.label)}>
+            {groups.map((group) => (
+              <button
+                key={group.label}
+                type="button"
+                className={`${styles.navBtn} ${activeLabel === group.label ? styles.navBtnActive : ""}`}
+                onClick={() => jumpTo(group.label)}
+              >
                 {group.label}
-              </button>)}
+              </button>
+            ))}
           </nav>
           <div className={styles.groups}>
-            {groups.map(group => <section key={group.label} className={styles.group} ref={node => {
-            sectionRefs.current[group.label] = node;
-          }}>
+            {groups.map((group) => (
+              <section
+                key={group.label}
+                className={styles.group}
+                ref={(node) => {
+                  sectionRefs.current[group.label] = node;
+                }}
+              >
                 <h3 className={styles.groupTitle}>{group.label}</h3>
                 <div className={styles.list}>
-                  {group.variables.map(variable => <button key={variable.key} type="button" className={styles.varBtn} title={variable.description} onClick={() => onInsert?.(variable.key)}>
+                  {group.variables.map((variable) => (
+                    <button
+                      key={variable.key}
+                      type="button"
+                      className={styles.varBtn}
+                      title={variable.description}
+                      onClick={() => onInsert?.(variable.key)}
+                    >
                       <span className={styles.varKey}>{variable.key}</span>
                       <span className={styles.varDesc}>{variable.description}</span>
-                    </button>)}
+                    </button>
+                  ))}
                 </div>
-              </section>)}
+              </section>
+            ))}
           </div>
         </div>
         <footer className={layout.footer}>
@@ -81,5 +118,7 @@ export default function NotificationVariablesModal({
           </div>
         </footer>
       </div>
-    </div>, document.getElementById("modal-root") || document.body);
+    </div>,
+    document.getElementById("modal-root") || document.body,
+  );
 }

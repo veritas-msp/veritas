@@ -23,11 +23,13 @@ export function normalizeMessageId(value = "") {
 }
 export function extractMessageIdsFromHeaderValue(value = "") {
   const matches = String(value || "").match(/<[^>]+>/g) || [];
-  const normalized = matches.map(item => normalizeMessageId(item)).filter(Boolean);
+  const normalized = matches.map((item) => normalizeMessageId(item)).filter(Boolean);
   return [...new Set(normalized)];
 }
 export function parseEmailHeadersFromRfc822(sourceValue) {
-  const raw = Buffer.isBuffer(sourceValue) ? sourceValue.toString("utf8") : String(sourceValue || "");
+  const raw = Buffer.isBuffer(sourceValue)
+    ? sourceValue.toString("utf8")
+    : String(sourceValue || "");
   const headerEnd = raw.search(/\r?\n\r?\n/);
   const headerBlock = headerEnd >= 0 ? raw.slice(0, headerEnd) : raw;
   const unfolded = headerBlock.replace(/\r?\n[ \t]+/g, " ");
@@ -43,12 +45,12 @@ export function parseEmailHeadersFromRfc822(sourceValue) {
   return {
     messageId: headers["message-id"] || "",
     inReplyTo: headers["in-reply-to"] || "",
-    references: headers.references || ""
+    references: headers.references || "",
   };
 }
 export function collectReferenceMessageIds(mailContext = {}) {
   const ids = [];
-  const pushIds = value => {
+  const pushIds = (value) => {
     for (const id of extractMessageIdsFromHeaderValue(value)) {
       if (!ids.includes(id)) ids.push(id);
     }
@@ -65,31 +67,38 @@ export function collectReferenceMessageIds(mailContext = {}) {
 }
 export function enrichMailContextWithThreadHeaders(mailContext = {}, sourceValue, envelope = {}) {
   const parsed = parseEmailHeadersFromRfc822(sourceValue);
-  const messageId = normalizeMessageId(parsed.messageId) || normalizeMessageId(envelope?.messageId) || normalizeMessageId(mailContext?.messageId);
+  const messageId =
+    normalizeMessageId(parsed.messageId) ||
+    normalizeMessageId(envelope?.messageId) ||
+    normalizeMessageId(mailContext?.messageId);
   const inReplyTo = String(parsed.inReplyTo || mailContext?.inReplyTo || "").trim();
   const references = String(parsed.references || mailContext?.references || "").trim();
   const referenceMessageIds = collectReferenceMessageIds({
     inReplyTo,
-    references
+    references,
   });
   const isReplyHeader = referenceMessageIds.length > 0 || Boolean(inReplyTo);
-  const isReplySubject = mailContext?.isReply === "yes" || /^(re|fw|fwd)\s*:/i.test(mailContext?.subject || "");
+  const isReplySubject =
+    mailContext?.isReply === "yes" || /^(re|fw|fwd)\s*:/i.test(mailContext?.subject || "");
   return {
     ...mailContext,
     messageId,
     inReplyTo,
     references,
     referenceMessageIds,
-    isReply: isReplyHeader || isReplySubject ? "yes" : "no"
+    isReply: isReplyHeader || isReplySubject ? "yes" : "no",
   };
 }
 export async function isInboundEmailAlreadyProcessed(messageId) {
   const normalized = normalizeMessageId(messageId);
   if (!normalized) return false;
-  const result = await pool.query(`SELECT 1
+  const result = await pool.query(
+    `SELECT 1
      FROM v_b_ticket_email_messages
      WHERE message_id = $1
-     LIMIT 1`, [normalized]);
+     LIMIT 1`,
+    [normalized],
+  );
   return result.rows.length > 0;
 }
 export async function recordTicketEmailMessage({
@@ -98,7 +107,7 @@ export async function recordTicketEmailMessage({
   mailContext = {},
   direction = "inbound",
   allowMissingTicket = false,
-  sideConversationId = null
+  sideConversationId = null,
 } = {}) {
   const messageId = normalizeMessageId(mailContext?.messageId);
   const hasTicket = Boolean(ticketId);
@@ -111,10 +120,14 @@ export async function recordTicketEmailMessage({
     messageId,
     String(mailContext?.inReplyTo || "").trim() || null,
     String(mailContext?.references || "").trim() || null,
-    String(mailContext?.subject || "").trim().slice(0, 500) || null,
-    String(mailContext?.fromAddress || "").trim().toLowerCase() || null,
+    String(mailContext?.subject || "")
+      .trim()
+      .slice(0, 500) || null,
+    String(mailContext?.fromAddress || "")
+      .trim()
+      .toLowerCase() || null,
     String(direction || "inbound").trim() || "inbound",
-    sideId
+    sideId,
   ];
   const insertSql = `INSERT INTO v_b_ticket_email_messages
       (ticket_id, collector_id, message_id, in_reply_to, references_header, subject, from_address, direction, side_conversation_id, created_at)
@@ -134,20 +147,26 @@ export async function recordTicketEmailMessage({
           (ticket_id, collector_id, message_id, in_reply_to, references_header, subject, from_address, direction, created_at)
          VALUES ($1, $2, $3, $4, $5, $6, $7, $8, NOW())
          ON CONFLICT (message_id) DO NOTHING`,
-        legacyParams
+        legacyParams,
       );
       return true;
     }
-    if (err?.code === "42P10" || /no unique or exclusion constraint matching the ON CONFLICT/i.test(msg)) {
+    if (
+      err?.code === "42P10" ||
+      /no unique or exclusion constraint matching the ON CONFLICT/i.test(msg)
+    ) {
       await ensureTicketEmailThreadSchema();
       try {
         await pool.query(insertSql, params);
       } catch (retryErr) {
         // Last resort without ON CONFLICT after ensuring uniqueness failed.
         if (await isInboundEmailAlreadyProcessed(messageId)) return true;
-        await pool.query(`INSERT INTO v_b_ticket_email_messages
+        await pool.query(
+          `INSERT INTO v_b_ticket_email_messages
             (ticket_id, collector_id, message_id, in_reply_to, references_header, subject, from_address, direction, side_conversation_id, created_at)
-           VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, NOW())`, params);
+           VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, NOW())`,
+          params,
+        );
       }
       return true;
     }
@@ -155,51 +174,69 @@ export async function recordTicketEmailMessage({
   }
   return true;
 }
-export async function resolveTicketFromEmailContext(mailContext = {}, {
-  extractTicketNumberFromSubject,
-  threadLookupEnabled = true
-} = {}) {
-  const ticketNumber = typeof extractTicketNumberFromSubject === "function" ? extractTicketNumberFromSubject(mailContext?.subject || "") : null;
+export async function resolveTicketFromEmailContext(
+  mailContext = {},
+  { extractTicketNumberFromSubject, threadLookupEnabled = true } = {},
+) {
+  const ticketNumber =
+    typeof extractTicketNumberFromSubject === "function"
+      ? extractTicketNumberFromSubject(mailContext?.subject || "")
+      : null;
   if (ticketNumber) {
-    const byNumber = await pool.query(`SELECT id, ticket_number
+    const byNumber = await pool.query(
+      `SELECT id, ticket_number
        FROM v_b_tickets
        WHERE ticket_number = $1
          AND COALESCE(is_deleted, FALSE) = FALSE
        ORDER BY created_at DESC
-       LIMIT 1`, [ticketNumber]);
+       LIMIT 1`,
+      [ticketNumber],
+    );
     if (byNumber.rows?.[0]?.id) return byNumber.rows[0];
   }
   const referenceIds = collectReferenceMessageIds(mailContext);
   if (threadLookupEnabled === false || referenceIds.length === 0) return null;
-  const byThread = await pool.query(`SELECT t.id, t.ticket_number
+  const byThread = await pool.query(
+    `SELECT t.id, t.ticket_number
      FROM v_b_ticket_email_messages m
      JOIN v_b_tickets t ON t.id = m.ticket_id
      WHERE m.message_id = ANY($1::text[])
        AND COALESCE(t.is_deleted, FALSE) = FALSE
      ORDER BY m.created_at DESC
-     LIMIT 1`, [referenceIds]);
+     LIMIT 1`,
+    [referenceIds],
+  );
   return byThread.rows?.[0] || null;
 }
 
 function normalizeEmailAddress(value) {
-  const raw = String(value || "").trim().toLowerCase();
+  const raw = String(value || "")
+    .trim()
+    .toLowerCase();
   if (!raw) return "";
   const angle = raw.match(/<([^>]+)>/);
-  const candidate = String(angle ? angle[1] : raw).trim().toLowerCase();
+  const candidate = String(angle ? angle[1] : raw)
+    .trim()
+    .toLowerCase();
   return candidate.includes("@") ? candidate : "";
 }
 
 /** Collect unique emails from a contact (legacy column + communications). */
 export function collectContactEmails(contact) {
   const emails = new Set();
-  const push = value => {
+  const push = (value) => {
     const email = normalizeEmailAddress(value);
     if (email) emails.add(email);
   };
   push(contact?.email);
   const communications = Array.isArray(contact?.communications) ? contact.communications : [];
   for (const entry of communications) {
-    if (String(entry?.type || "").trim().toLowerCase() !== "email") continue;
+    if (
+      String(entry?.type || "")
+        .trim()
+        .toLowerCase() !== "email"
+    )
+      continue;
     push(entry?.value);
   }
   return [...emails];
@@ -224,26 +261,29 @@ export async function attachOrphanTicketsToContactByEmails(contactId, emails) {
   if (!Number.isInteger(id) || id <= 0) {
     return {
       updated: 0,
-      ticketIds: []
+      ticketIds: [],
     };
   }
-  const normalizedEmails = [...new Set((Array.isArray(emails) ? emails : []).map(normalizeEmailAddress).filter(Boolean))];
+  const normalizedEmails = [
+    ...new Set((Array.isArray(emails) ? emails : []).map(normalizeEmailAddress).filter(Boolean)),
+  ];
   if (normalizedEmails.length === 0) {
     return {
       updated: 0,
-      ticketIds: []
+      ticketIds: [],
     };
   }
   if (!(await hasTicketRequesterContactColumn())) {
     return {
       updated: 0,
-      ticketIds: []
+      ticketIds: [],
     };
   }
   try {
     await ensureTicketEmailThreadSchema();
   } catch {}
-  const result = await pool.query(`UPDATE v_b_tickets t
+  const result = await pool.query(
+    `UPDATE v_b_tickets t
       SET requester_contact_id = $1,
           updated_at = NOW()
     WHERE t.requester_contact_id IS NULL
@@ -257,10 +297,12 @@ export async function attachOrphanTicketsToContactByEmails(contactId, emails) {
              ORDER BY m.created_at ASC NULLS LAST
              LIMIT 1
           ), ''))) = ANY($2::text[])
-    RETURNING t.id`, [id, normalizedEmails]);
+    RETURNING t.id`,
+    [id, normalizedEmails],
+  );
   return {
     updated: result.rowCount || 0,
-    ticketIds: result.rows.map(row => row.id)
+    ticketIds: result.rows.map((row) => row.id),
   };
 }
 
@@ -268,7 +310,7 @@ export async function attachOrphanTicketsToContact(contact) {
   if (!contact?.id) {
     return {
       updated: 0,
-      ticketIds: []
+      ticketIds: [],
     };
   }
   return attachOrphanTicketsToContactByEmails(contact.id, collectContactEmails(contact));

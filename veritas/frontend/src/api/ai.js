@@ -13,8 +13,8 @@ export async function fetchAiStatus() {
   const response = await fetch(`${API_BASE_URL}/ai/status`, {
     credentials: "include",
     headers: {
-      "Content-Type": "application/json"
-    }
+      "Content-Type": "application/json",
+    },
   });
   return handleResponse(response);
 }
@@ -24,13 +24,13 @@ export async function suggestTicketPriorityAi({
   description = "",
   type = null,
   category = null,
-  locale = "fr"
+  locale = "fr",
 }) {
   const response = await fetch(`${API_BASE_URL}/ai/suggest-priority`, {
     method: "POST",
     credentials: "include",
     headers: {
-      "Content-Type": "application/json"
+      "Content-Type": "application/json",
     },
     body: JSON.stringify({
       ticketId,
@@ -38,27 +38,23 @@ export async function suggestTicketPriorityAi({
       description,
       type,
       category,
-      locale
-    })
+      locale,
+    }),
   });
   return handleResponse(response);
 }
-export async function suggestTicketReplyAi({
-  ticketId,
-  internal = false,
-  locale = "fr"
-}) {
+export async function suggestTicketReplyAi({ ticketId, internal = false, locale = "fr" }) {
   const response = await fetch(`${API_BASE_URL}/ai/suggest-reply`, {
     method: "POST",
     credentials: "include",
     headers: {
-      "Content-Type": "application/json"
+      "Content-Type": "application/json",
     },
     body: JSON.stringify({
       ticketId,
       internal,
-      locale
-    })
+      locale,
+    }),
   });
   return handleResponse(response);
 }
@@ -67,21 +63,21 @@ export async function correctTicketTextAi({
   ticketId = null,
   internal = false,
   locale = "fr",
-  mode = "enrich"
+  mode = "enrich",
 }) {
   const response = await fetch(`${API_BASE_URL}/ai/correct-text`, {
     method: "POST",
     credentials: "include",
     headers: {
-      "Content-Type": "application/json"
+      "Content-Type": "application/json",
     },
     body: JSON.stringify({
       text,
       ticketId,
       internal,
       locale,
-      mode
-    })
+      mode,
+    }),
   });
   return handleResponse(response);
 }
@@ -89,20 +85,20 @@ export async function suggestTicketResolveAi({
   ticketId,
   interventionType = null,
   actionType = null,
-  locale = "fr"
+  locale = "fr",
 }) {
   const response = await fetch(`${API_BASE_URL}/ai/suggest-resolve`, {
     method: "POST",
     credentials: "include",
     headers: {
-      "Content-Type": "application/json"
+      "Content-Type": "application/json",
     },
     body: JSON.stringify({
       ticketId,
       interventionType,
       actionType,
-      locale
-    })
+      locale,
+    }),
   });
   return handleResponse(response);
 }
@@ -110,36 +106,33 @@ export async function generateRunbookAi({
   criterionKey,
   title = null,
   checklist = [],
-  locale = "fr"
+  locale = "fr",
 }) {
   const response = await fetch(`${API_BASE_URL}/ai/generate-runbook`, {
     method: "POST",
     credentials: "include",
     headers: {
-      "Content-Type": "application/json"
+      "Content-Type": "application/json",
     },
     body: JSON.stringify({
       criterionKey,
       title,
       checklist,
-      locale
-    })
+      locale,
+    }),
   });
   return handleResponse(response);
 }
-export async function fetchAiUsage({
-  limit = 50,
-  offset = 0
-} = {}) {
+export async function fetchAiUsage({ limit = 50, offset = 0 } = {}) {
   const params = new URLSearchParams({
     limit: String(limit),
-    offset: String(offset)
+    offset: String(offset),
   });
   const response = await fetch(`${API_BASE_URL}/ai/usage?${params}`, {
     credentials: "include",
     headers: {
-      "Content-Type": "application/json"
-    }
+      "Content-Type": "application/json",
+    },
   });
   return handleResponse(response);
 }
@@ -148,62 +141,52 @@ export async function updateAiPolicy(payload) {
     method: "PUT",
     credentials: "include",
     headers: {
-      "Content-Type": "application/json"
+      "Content-Type": "application/json",
     },
-    body: JSON.stringify(payload || {})
+    body: JSON.stringify(payload || {}),
   });
   return handleResponse(response);
 }
-export async function testAiConnection({
-  provider,
-  apiKey,
-  model
-} = {}) {
+export async function testAiConnection({ provider, apiKey, model } = {}) {
   const response = await fetch(`${API_BASE_URL}/ai/test`, {
     method: "POST",
     credentials: "include",
     headers: {
-      "Content-Type": "application/json"
+      "Content-Type": "application/json",
     },
     body: JSON.stringify({
       provider,
       apiKey,
-      model
-    })
+      model,
+    }),
   });
   return handleResponse(response);
 }
-export async function helpMeDiagnoseAi({
-  ticketId,
-  locale = "fr"
-}) {
+export async function helpMeDiagnoseAi({ ticketId, locale = "fr" }) {
   const response = await fetch(`${API_BASE_URL}/ai/help-me`, {
     method: "POST",
     credentials: "include",
     headers: {
-      "Content-Type": "application/json"
+      "Content-Type": "application/json",
     },
     body: JSON.stringify({
       ticketId,
-      locale
-    })
+      locale,
+    }),
   });
   return handleResponse(response);
 }
-export async function generateTicketRunbookAi({
-  ticketId,
-  locale = "fr"
-}) {
+export async function generateTicketRunbookAi({ ticketId, locale = "fr" }) {
   const response = await fetch(`${API_BASE_URL}/ai/generate-ticket-runbook`, {
     method: "POST",
     credentials: "include",
     headers: {
-      "Content-Type": "application/json"
+      "Content-Type": "application/json",
     },
     body: JSON.stringify({
       ticketId,
-      locale
-    })
+      locale,
+    }),
   });
   return handleResponse(response);
 }
@@ -211,72 +194,62 @@ export async function generateDashboardBriefingAi({
   stats,
   source = "home",
   locale = "fr",
-  scopeKey = ""
+  scopeKey = "",
 }) {
   const response = await fetch(`${API_BASE_URL}/ai/dashboard-briefing`, {
     method: "POST",
     credentials: "include",
     headers: {
-      "Content-Type": "application/json"
+      "Content-Type": "application/json",
     },
     body: JSON.stringify({
       stats,
       source,
       locale,
-      scopeKey
-    })
+      scopeKey,
+    }),
   });
   return handleResponse(response);
 }
-export async function fetchAiBriefings({
-  featureKey,
-  scopeKey = "",
-  limit = 50
-} = {}) {
+export async function fetchAiBriefings({ featureKey, scopeKey = "", limit = 50 } = {}) {
   const params = new URLSearchParams({
     featureKey: String(featureKey || ""),
     scopeKey: String(scopeKey || ""),
-    limit: String(limit)
+    limit: String(limit),
   });
   const response = await fetch(`${API_BASE_URL}/ai/briefings?${params}`, {
     credentials: "include",
     headers: {
-      "Content-Type": "application/json"
-    }
+      "Content-Type": "application/json",
+    },
   });
   return handleResponse(response);
 }
-export async function generateSupervisionBriefingAi({
-  stats,
-  locale = "fr"
-}) {
+export async function generateSupervisionBriefingAi({ stats, locale = "fr" }) {
   const response = await fetch(`${API_BASE_URL}/ai/supervision-briefing`, {
     method: "POST",
     credentials: "include",
     headers: {
-      "Content-Type": "application/json"
+      "Content-Type": "application/json",
     },
     body: JSON.stringify({
       stats,
-      locale
-    })
+      locale,
+    }),
   });
   return handleResponse(response);
 }
-export async function generateEnterpriseSummaryAi({
-  profile,
-  locale = "fr"
-}) {
+export async function generateEnterpriseSummaryAi({ profile, locale = "fr" }) {
   const response = await fetch(`${API_BASE_URL}/ai/enterprise-summary`, {
     method: "POST",
     credentials: "include",
     headers: {
-      "Content-Type": "application/json"
+      "Content-Type": "application/json",
     },
     body: JSON.stringify({
       profile,
-      locale
-    })
+      locale,
+    }),
   });
   return handleResponse(response);
 }

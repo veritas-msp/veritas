@@ -14,7 +14,14 @@ import { interpolate } from "../../i18n/translate";
 import { getAuthCopy } from "./authI18n";
 import API_BASE_URL from "../../config";
 import { fetchLoginBranding } from "../../api/loginBranding";
-import { buildLoginBrandingStyleVars, buildLoginRightPanelStyle, buildLoginAsideClassNames, mergeBrandingWithAuthCopy, canvasElementStyle, normalizeCanvasPositions } from "../../utils/loginBrandingUtils";
+import {
+  buildLoginBrandingStyleVars,
+  buildLoginRightPanelStyle,
+  buildLoginAsideClassNames,
+  mergeBrandingWithAuthCopy,
+  canvasElementStyle,
+  normalizeCanvasPositions,
+} from "../../utils/loginBrandingUtils";
 import { sanitizeLoginBrandingHtml } from "../../utils/sanitizeHtml";
 import AppVersion from "../Misc/AppVersion";
 import EditionBadge from "../Misc/EditionBadge";
@@ -41,7 +48,7 @@ export default function AuthPage() {
     handleMfaLogin,
     cancelMfaLogin,
     user,
-    userRole
+    userRole,
   } = useAuthContext();
   const [view, setView] = useState("login");
   const [accountType, setAccountType] = useState("agent");
@@ -67,14 +74,31 @@ export default function AuthPage() {
   const authPanel = isForgotView ? copy.panel.forgot : copy.panel[accountType];
   const brandingSide = isForgotView ? null : loginBranding?.[accountType];
   const brandingAccountType = isForgotView ? "agent" : accountType;
-  const activeBranding = useMemo(() => mergeBrandingWithAuthCopy(brandingSide, authPanel, brandingAccountType), [brandingSide, authPanel, brandingAccountType]);
-  const panelHeadline = <>
+  const activeBranding = useMemo(
+    () => mergeBrandingWithAuthCopy(brandingSide, authPanel, brandingAccountType),
+    [brandingSide, authPanel, brandingAccountType],
+  );
+  const panelHeadline = (
+    <>
       {activeBranding.headlineLine1}
       <br />
       {activeBranding.headlineLine2}
-    </>;
-  const brandingStyleVars = useMemo(() => activeBranding.custom && !isForgotView ? buildLoginBrandingStyleVars(activeBranding, accountType) : null, [activeBranding, accountType, isForgotView]);
-  const rightPanelStyle = useMemo(() => activeBranding.custom && !isForgotView ? buildLoginRightPanelStyle(activeBranding, accountType) : undefined, [activeBranding, accountType, isForgotView]);
+    </>
+  );
+  const brandingStyleVars = useMemo(
+    () =>
+      activeBranding.custom && !isForgotView
+        ? buildLoginBrandingStyleVars(activeBranding, accountType)
+        : null,
+    [activeBranding, accountType, isForgotView],
+  );
+  const rightPanelStyle = useMemo(
+    () =>
+      activeBranding.custom && !isForgotView
+        ? buildLoginRightPanelStyle(activeBranding, accountType)
+        : undefined,
+    [activeBranding, accountType, isForgotView],
+  );
   const leftHtml = useMemo(() => {
     if (!activeBranding.custom || isForgotView || !activeBranding.htmlBlock) return "";
     return sanitizeLoginBrandingHtml(activeBranding.htmlBlock);
@@ -84,21 +108,24 @@ export default function AuthPage() {
     return sanitizeLoginBrandingHtml(activeBranding.formHtml);
   }, [activeBranding.custom, activeBranding.formHtml, isForgotView]);
   const htmlPosition = activeBranding.layout?.htmlPosition || "after_features";
-  const isCanvasLayout = Boolean(activeBranding.custom && !isForgotView && activeBranding.layout?.layoutMode === "canvas");
+  const isCanvasLayout = Boolean(
+    activeBranding.custom && !isForgotView && activeBranding.layout?.layoutMode === "canvas",
+  );
   const canvasPos = useMemo(
     () => normalizeCanvasPositions(activeBranding.canvasPositions),
-    [activeBranding.canvasPositions]
+    [activeBranding.canvasPositions],
   );
-  const renderLeftHtml = position => {
+  const renderLeftHtml = (position) => {
     if (!leftHtml || isCanvasLayout || htmlPosition !== position) return null;
     return <div className={styles.loginHtmlBlock} dangerouslySetInnerHTML={{ __html: leftHtml }} />;
   };
-  const leftLayoutClass = activeBranding.custom && !isForgotView
-    ? [buildLoginAsideClassNames(styles, activeBranding), isCanvasLayout ? styles.leftCanvas : ""].filter(Boolean).join(" ")
-    : "";
-  const runSystemChecks = useCallback(async ({
-    showRetrying = false
-  } = {}) => {
+  const leftLayoutClass =
+    activeBranding.custom && !isForgotView
+      ? [buildLoginAsideClassNames(styles, activeBranding), isCanvasLayout ? styles.leftCanvas : ""]
+          .filter(Boolean)
+          .join(" ")
+      : "";
+  const runSystemChecks = useCallback(async ({ showRetrying = false } = {}) => {
     if (showRetrying) setStatusRetrying(true);
     const checkEndpoint = async (endpoint, setter) => {
       try {
@@ -112,17 +139,22 @@ export default function AuthPage() {
         setter("error");
       }
     };
-    await Promise.all([checkEndpoint("/status", setServerStatus), checkEndpoint("/db-status", setDbStatus)]);
-    setLastCheck(new Date().toLocaleTimeString("en-GB", {
-      hour: "2-digit",
-      minute: "2-digit"
-    }));
+    await Promise.all([
+      checkEndpoint("/status", setServerStatus),
+      checkEndpoint("/db-status", setDbStatus),
+    ]);
+    setLastCheck(
+      new Date().toLocaleTimeString("en-GB", {
+        hour: "2-digit",
+        minute: "2-digit",
+      }),
+    );
     setStatusChecked(true);
     if (showRetrying) setStatusRetrying(false);
   }, []);
   useEffect(() => {
     getSetupStatus()
-      .then(status => {
+      .then((status) => {
         if (
           status?.unavailableReason === "database" ||
           (status?.databaseReachable === false && !status?.needsSetup)
@@ -135,16 +167,20 @@ export default function AuthPage() {
       .catch(() => setSetupPending(false));
   }, []);
   useEffect(() => {
-    fetchLoginBranding().then(data => setLoginBranding(data)).catch(() => setLoginBranding({
-      pro: false,
-      agent: null,
-      client: null
-    }));
+    fetchLoginBranding()
+      .then((data) => setLoginBranding(data))
+      .catch(() =>
+        setLoginBranding({
+          pro: false,
+          agent: null,
+          client: null,
+        }),
+      );
   }, []);
   useEffect(() => {
     if (setupPending) {
       navigate("/setup", {
-        replace: true
+        replace: true,
       });
     }
   }, [setupPending, navigate]);
@@ -154,16 +190,20 @@ export default function AuthPage() {
     const rawFrom = typeof location.state?.from === "string" ? location.state.from : "/";
     const target = userRole === "client" ? "/client" : getSafeReturnPath(rawFrom);
     navigate(target, {
-      replace: true
+      replace: true,
     });
   }, [user, userRole, location.pathname, location.state, navigate]);
   useEffect(() => {
     if (setupPending) return undefined;
     runSystemChecks();
     const timer = setInterval(() => runSystemChecks(), 30000);
-    getMaintenanceStatus().then(setMaintenanceStatus).catch(() => setMaintenanceStatus({
-      enabled: false
-    }));
+    getMaintenanceStatus()
+      .then(setMaintenanceStatus)
+      .catch(() =>
+        setMaintenanceStatus({
+          enabled: false,
+        }),
+      );
     return () => clearInterval(timer);
   }, [runSystemChecks, setupPending]);
   useEffect(() => {
@@ -183,79 +223,91 @@ export default function AuthPage() {
     mfaAutoSubmittedRef.current = mfaCode;
     handleMfaLogin(mfaCode);
   }, [mfaCode, mfaPending, busy, handleMfaLogin]);
-  const focusMfaInput = useCallback(index => {
+  const focusMfaInput = useCallback((index) => {
     const el = mfaInputsRef.current[Math.max(0, Math.min(5, index))];
     if (!el) return;
     el.focus();
     el.select?.();
   }, []);
-  const handleMfaDigitChange = useCallback((index, raw) => {
-    const cleaned = String(raw ?? "").replace(/\D/g, "");
-    if (cleaned.length > 1) {
-      const chars = cleaned.slice(0, 6).split("");
-      const next = Array.from({
-        length: 6
-      }, (_, i) => chars[i] || "");
-      setMfaDigits(next);
-      focusMfaInput(Math.min(chars.length, 5));
-      return;
-    }
-    setMfaDigits(prev => {
-      const next = [...prev];
-      next[index] = cleaned.slice(-1);
-      return next;
-    });
-    if (cleaned) focusMfaInput(index + 1);
-  }, [focusMfaInput]);
-  const handleMfaDigitKeyDown = useCallback((index, e) => {
-    if (e.key === "Backspace") {
-      if (mfaDigits[index]) {
-        setMfaDigits(prev => {
-          const next = [...prev];
-          next[index] = "";
-          return next;
-        });
-      } else if (index > 0) {
-        e.preventDefault();
-        setMfaDigits(prev => {
-          const next = [...prev];
-          next[index - 1] = "";
-          return next;
-        });
-        focusMfaInput(index - 1);
+  const handleMfaDigitChange = useCallback(
+    (index, raw) => {
+      const cleaned = String(raw ?? "").replace(/\D/g, "");
+      if (cleaned.length > 1) {
+        const chars = cleaned.slice(0, 6).split("");
+        const next = Array.from(
+          {
+            length: 6,
+          },
+          (_, i) => chars[i] || "",
+        );
+        setMfaDigits(next);
+        focusMfaInput(Math.min(chars.length, 5));
+        return;
       }
-      return;
-    }
-    if (e.key === "ArrowLeft" && index > 0) {
-      e.preventDefault();
-      focusMfaInput(index - 1);
-    } else if (e.key === "ArrowRight" && index < 5) {
-      e.preventDefault();
-      focusMfaInput(index + 1);
-    } else if (e.key === "Home") {
-      e.preventDefault();
-      focusMfaInput(0);
-    } else if (e.key === "End") {
-      e.preventDefault();
-      focusMfaInput(5);
-    }
-  }, [focusMfaInput, mfaDigits]);
-  const handleMfaDigitPaste = useCallback((index, e) => {
-    const text = e.clipboardData?.getData("text") || "";
-    const cleaned = text.replace(/\D/g, "");
-    if (!cleaned) return;
-    e.preventDefault();
-    const chars = cleaned.slice(0, 6 - index).split("");
-    setMfaDigits(prev => {
-      const next = [...prev];
-      chars.forEach((d, i) => {
-        next[index + i] = d;
+      setMfaDigits((prev) => {
+        const next = [...prev];
+        next[index] = cleaned.slice(-1);
+        return next;
       });
-      return next;
-    });
-    focusMfaInput(Math.min(index + chars.length, 5));
-  }, [focusMfaInput]);
-  const goTo = next => {
+      if (cleaned) focusMfaInput(index + 1);
+    },
+    [focusMfaInput],
+  );
+  const handleMfaDigitKeyDown = useCallback(
+    (index, e) => {
+      if (e.key === "Backspace") {
+        if (mfaDigits[index]) {
+          setMfaDigits((prev) => {
+            const next = [...prev];
+            next[index] = "";
+            return next;
+          });
+        } else if (index > 0) {
+          e.preventDefault();
+          setMfaDigits((prev) => {
+            const next = [...prev];
+            next[index - 1] = "";
+            return next;
+          });
+          focusMfaInput(index - 1);
+        }
+        return;
+      }
+      if (e.key === "ArrowLeft" && index > 0) {
+        e.preventDefault();
+        focusMfaInput(index - 1);
+      } else if (e.key === "ArrowRight" && index < 5) {
+        e.preventDefault();
+        focusMfaInput(index + 1);
+      } else if (e.key === "Home") {
+        e.preventDefault();
+        focusMfaInput(0);
+      } else if (e.key === "End") {
+        e.preventDefault();
+        focusMfaInput(5);
+      }
+    },
+    [focusMfaInput, mfaDigits],
+  );
+  const handleMfaDigitPaste = useCallback(
+    (index, e) => {
+      const text = e.clipboardData?.getData("text") || "";
+      const cleaned = text.replace(/\D/g, "");
+      if (!cleaned) return;
+      e.preventDefault();
+      const chars = cleaned.slice(0, 6 - index).split("");
+      setMfaDigits((prev) => {
+        const next = [...prev];
+        chars.forEach((d, i) => {
+          next[index + i] = d;
+        });
+        return next;
+      });
+      focusMfaInput(Math.min(index + chars.length, 5));
+    },
+    [focusMfaInput],
+  );
+  const goTo = (next) => {
     setPassword("");
     setShowPassword(false);
     if (next === "login") {
@@ -267,7 +319,7 @@ export default function AuthPage() {
     }
     setView(next);
   };
-  const handleLoginSubmit = e => {
+  const handleLoginSubmit = (e) => {
     e.preventDefault();
     if (!formRef.current?.checkValidity()) {
       formRef.current?.reportValidity();
@@ -275,7 +327,7 @@ export default function AuthPage() {
     }
     handleLogin(accountType);
   };
-  const handleForgot = async e => {
+  const handleForgot = async (e) => {
     e.preventDefault();
     if (!email) {
       showError("Please enter your email address.");
@@ -286,12 +338,12 @@ export default function AuthPage() {
       const res = await fetch(`${API_BASE_URL}/auth/forgot-password`, {
         method: "POST",
         headers: {
-          "Content-Type": "application/json"
+          "Content-Type": "application/json",
         },
         body: JSON.stringify({
           email,
-          appOrigin: window.location.origin
-        })
+          appOrigin: window.location.origin,
+        }),
       });
       if (res.ok) {
         showSuccess(copy.toasts.forgotSuccess);
@@ -306,53 +358,120 @@ export default function AuthPage() {
   const systemHealthy = serverStatus === "ok" && dbStatus === "ok";
   const allOk = systemHealthy;
   if (setupPending === null || setupPending) {
-    return <div className={styles.statusBootScreen}>
+    return (
+      <div className={styles.statusBootScreen}>
         <span className={styles.spinner} aria-hidden="true" />
         <p>{setupPending ? copy.boot.redirectSetup : copy.boot.checkingSetup}</p>
-      </div>;
+      </div>
+    );
   }
   if (!statusChecked) {
-    return <div className={styles.statusBootScreen}>
+    return (
+      <div className={styles.statusBootScreen}>
         <span className={styles.spinner} aria-hidden="true" />
         <p>{copy.boot.checkingService}</p>
-      </div>;
+      </div>
+    );
   }
   if (!systemHealthy) {
-    return <SystemOutagePage serverStatus={serverStatus} dbStatus={dbStatus} lastCheck={lastCheck} onRetry={() => runSystemChecks({
-      showRetrying: true
-    })} retrying={statusRetrying} locale={locale} />;
+    return (
+      <SystemOutagePage
+        serverStatus={serverStatus}
+        dbStatus={dbStatus}
+        lastCheck={lastCheck}
+        onRetry={() =>
+          runSystemChecks({
+            showRetrying: true,
+          })
+        }
+        retrying={statusRetrying}
+        locale={locale}
+      />
+    );
   }
-  return <div className={styles.wrapper} style={brandingStyleVars ? {
-    "--login-accent": activeBranding.colors.accentColor
-  } : undefined}>
+  return (
+    <div
+      className={styles.wrapper}
+      style={
+        brandingStyleVars
+          ? {
+              "--login-accent": activeBranding.colors.accentColor,
+            }
+          : undefined
+      }
+    >
       {maintenanceStatus?.enabled && <MaintenanceBanner message={maintenanceStatus.message} />}
 
       {}
-      <aside className={`${styles.left} ${!activeBranding.custom && !isForgotView && accountType === "client" ? styles.leftClient : ""} ${activeBranding.custom && !isForgotView ? styles.leftBranded : ""} ${leftLayoutClass}`.trim()} style={brandingStyleVars || undefined}>
-        {isCanvasLayout ? <>
+      <aside
+        className={`${styles.left} ${!activeBranding.custom && !isForgotView && accountType === "client" ? styles.leftClient : ""} ${activeBranding.custom && !isForgotView ? styles.leftBranded : ""} ${leftLayoutClass}`.trim()}
+        style={brandingStyleVars || undefined}
+      >
+        {isCanvasLayout ? (
+          <>
             <div className={styles.brand} style={canvasElementStyle(canvasPos.brand)}>
-              {activeBranding.logoUrl ? <img src={activeBranding.logoUrl} alt="" className={`${styles.brandLogo}${activeBranding.logoTransparent ? ` ${styles.brandLogoFramed}` : ""}`} style={activeBranding.logoTransparent ? {
-            background: activeBranding.logoBgColor
-          } : undefined} /> : <div className={styles.brandIcon}>V</div>}
+              {activeBranding.logoUrl ? (
+                <img
+                  src={activeBranding.logoUrl}
+                  alt=""
+                  className={`${styles.brandLogo}${activeBranding.logoTransparent ? ` ${styles.brandLogoFramed}` : ""}`}
+                  style={
+                    activeBranding.logoTransparent
+                      ? {
+                          background: activeBranding.logoBgColor,
+                        }
+                      : undefined
+                  }
+                />
+              ) : (
+                <div className={styles.brandIcon}>V</div>
+              )}
               <span className={styles.brandName}>{activeBranding.brandName ?? "Veritas"}</span>
               <AppVersion variant="dark" />
             </div>
-            <h2 className={styles.leftHeadline} style={canvasElementStyle(canvasPos.headline)}>{panelHeadline}</h2>
-            <p className={styles.leftSub} style={canvasElementStyle(canvasPos.sub)}>{activeBranding.sub}</p>
+            <h2 className={styles.leftHeadline} style={canvasElementStyle(canvasPos.headline)}>
+              {panelHeadline}
+            </h2>
+            <p className={styles.leftSub} style={canvasElementStyle(canvasPos.sub)}>
+              {activeBranding.sub}
+            </p>
             <ul className={styles.leftFeatures} style={canvasElementStyle(canvasPos.features)}>
-              {activeBranding.features.map(f => <li key={f} className={styles.leftFeature}>
+              {activeBranding.features.map((f) => (
+                <li key={f} className={styles.leftFeature}>
                   <span className={styles.leftFeatureDot} />
                   {f}
-                </li>)}
+                </li>
+              ))}
             </ul>
-            {leftHtml ? <div className={styles.loginHtmlBlock} style={canvasElementStyle(canvasPos.html)} dangerouslySetInnerHTML={{ __html: leftHtml }} /> : null}
-          </> : <>
+            {leftHtml ? (
+              <div
+                className={styles.loginHtmlBlock}
+                style={canvasElementStyle(canvasPos.html)}
+                dangerouslySetInnerHTML={{ __html: leftHtml }}
+              />
+            ) : null}
+          </>
+        ) : (
+          <>
             <div className={styles.leftTop}>
               {renderLeftHtml("before_headline")}
               <div className={styles.brand}>
-                {activeBranding.logoUrl ? <img src={activeBranding.logoUrl} alt="" className={`${styles.brandLogo}${activeBranding.logoTransparent ? ` ${styles.brandLogoFramed}` : ""}`} style={activeBranding.logoTransparent ? {
-              background: activeBranding.logoBgColor
-            } : undefined} /> : <div className={styles.brandIcon}>V</div>}
+                {activeBranding.logoUrl ? (
+                  <img
+                    src={activeBranding.logoUrl}
+                    alt=""
+                    className={`${styles.brandLogo}${activeBranding.logoTransparent ? ` ${styles.brandLogoFramed}` : ""}`}
+                    style={
+                      activeBranding.logoTransparent
+                        ? {
+                            background: activeBranding.logoBgColor,
+                          }
+                        : undefined
+                    }
+                  />
+                ) : (
+                  <div className={styles.brandIcon}>V</div>
+                )}
                 <span className={styles.brandName}>{activeBranding.brandName ?? "Veritas"}</span>
                 <AppVersion variant="dark" />
               </div>
@@ -361,12 +480,16 @@ export default function AuthPage() {
               {renderLeftHtml("after_sub")}
             </div>
             <div className={styles.leftBottom}>
-              {activeBranding.features?.length > 0 ? <ul className={styles.leftFeatures}>
-                  {activeBranding.features.map(f => <li key={f} className={styles.leftFeature}>
+              {activeBranding.features?.length > 0 ? (
+                <ul className={styles.leftFeatures}>
+                  {activeBranding.features.map((f) => (
+                    <li key={f} className={styles.leftFeature}>
                       <span className={styles.leftFeatureDot} />
                       {f}
-                    </li>)}
-                </ul> : null}
+                    </li>
+                  ))}
+                </ul>
+              ) : null}
               {renderLeftHtml("after_features")}
               {renderLeftHtml("bottom")}
               <div className={styles.leftFooterMeta}>
@@ -374,44 +497,86 @@ export default function AuthPage() {
                 <EditionBadge variant="dark" />
               </div>
             </div>
-          </>}
-        {isCanvasLayout ? <div className={styles.leftFooterMeta}>
-          {apiVersion && <span className={styles.leftVersionMeta}>API v{apiVersion}</span>}
-          <EditionBadge variant="dark" />
-        </div> : null}
+          </>
+        )}
+        {isCanvasLayout ? (
+          <div className={styles.leftFooterMeta}>
+            {apiVersion && <span className={styles.leftVersionMeta}>API v{apiVersion}</span>}
+            <EditionBadge variant="dark" />
+          </div>
+        ) : null}
       </aside>
 
       {}
-      <main className={`${styles.right}${activeBranding.custom && !isForgotView ? ` ${styles.rightBranded}` : ""}${activeBranding.custom && !isForgotView && activeBranding.rightBgImageUrl ? ` ${styles.rightBrandedImage}` : ""}${isCanvasLayout ? ` ${styles.rightCanvas}` : ""}`} style={rightPanelStyle}>
-        <div className={styles.card} style={isCanvasLayout ? canvasElementStyle(canvasPos.formCard) : undefined}>
-          {busy && <div className={styles.loadingOverlay} aria-hidden="true">
+      <main
+        className={`${styles.right}${activeBranding.custom && !isForgotView ? ` ${styles.rightBranded}` : ""}${activeBranding.custom && !isForgotView && activeBranding.rightBgImageUrl ? ` ${styles.rightBrandedImage}` : ""}${isCanvasLayout ? ` ${styles.rightCanvas}` : ""}`}
+        style={rightPanelStyle}
+      >
+        <div
+          className={styles.card}
+          style={isCanvasLayout ? canvasElementStyle(canvasPos.formCard) : undefined}
+        >
+          {busy && (
+            <div className={styles.loadingOverlay} aria-hidden="true">
               <span className={styles.spinner} />
-            </div>}
+            </div>
+          )}
 
           {}
-          {showAccountToggle && <div className={styles.accountToggle}>
-            <button type="button" className={`${styles.toggleBtn} ${accountType === "agent" ? styles.toggleActive : ""}`} onClick={() => {
-            setAccountType("agent");
-            goTo("login");
-          }} disabled={busy}>
-              {copy.accountToggle.agent}
-            </button>
-            <button type="button" className={`${styles.toggleBtn} ${accountType === "client" ? styles.toggleActive : ""}`} onClick={() => {
-            setAccountType("client");
-            goTo("login");
-          }} disabled={busy}>
-              {copy.accountToggle.client}
-            </button>
-          </div>}
+          {showAccountToggle && (
+            <div className={styles.accountToggle}>
+              <button
+                type="button"
+                className={`${styles.toggleBtn} ${accountType === "agent" ? styles.toggleActive : ""}`}
+                onClick={() => {
+                  setAccountType("agent");
+                  goTo("login");
+                }}
+                disabled={busy}
+              >
+                {copy.accountToggle.agent}
+              </button>
+              <button
+                type="button"
+                className={`${styles.toggleBtn} ${accountType === "client" ? styles.toggleActive : ""}`}
+                onClick={() => {
+                  setAccountType("client");
+                  goTo("login");
+                }}
+                disabled={busy}
+              >
+                {copy.accountToggle.client}
+              </button>
+            </div>
+          )}
 
           <header className={`${styles.cardHeader} ${mfaPending ? styles.cardHeaderMfa : ""}`}>
-            {!mfaPending && view !== "login" && <button type="button" className={styles.backBtn} onClick={() => goTo("login")} disabled={busy} aria-label={copy.back} title={copy.back}>
+            {!mfaPending && view !== "login" && (
+              <button
+                type="button"
+                className={styles.backBtn}
+                onClick={() => goTo("login")}
+                disabled={busy}
+                aria-label={copy.back}
+                title={copy.back}
+              >
                 <Icon icon="mdi:arrow-left" aria-hidden />
-              </button>}
-            {mfaPending && <button type="button" className={styles.backBtn} onClick={cancelMfaLogin} disabled={busy} aria-label={copy.back} title={copy.back}>
+              </button>
+            )}
+            {mfaPending && (
+              <button
+                type="button"
+                className={styles.backBtn}
+                onClick={cancelMfaLogin}
+                disabled={busy}
+                aria-label={copy.back}
+                title={copy.back}
+              >
                 <Icon icon="mdi:arrow-left" aria-hidden />
-              </button>}
-            {mfaPending && <div className={styles.mfaPhoneAnim} aria-hidden="true">
+              </button>
+            )}
+            {mfaPending && (
+              <div className={styles.mfaPhoneAnim} aria-hidden="true">
                 <div className={styles.mfaPhone}>
                   <div className={styles.mfaPhoneBezel}>
                     <div className={styles.mfaPhoneNotch} />
@@ -421,11 +586,17 @@ export default function AuthPage() {
                         <span className={styles.mfaAppLabel}>Authenticator</span>
                       </div>
                       <div className={styles.mfaDigits}>
-                        {["4", "8", "2", "9", "1", "6"].map((d, i) => <span key={i} className={styles.mfaDigit} style={{
-                      animationDelay: `${0.12 + i * 0.1}s`
-                    }}>
+                        {["4", "8", "2", "9", "1", "6"].map((d, i) => (
+                          <span
+                            key={i}
+                            className={styles.mfaDigit}
+                            style={{
+                              animationDelay: `${0.12 + i * 0.1}s`,
+                            }}
+                          >
                             {d}
-                          </span>)}
+                          </span>
+                        ))}
                       </div>
                       <div className={styles.mfaTimerTrack}>
                         <div className={styles.mfaTimerFill} />
@@ -435,7 +606,8 @@ export default function AuthPage() {
                   <div className={styles.mfaPhoneHome} />
                   <span className={styles.mfaGlow} />
                 </div>
-              </div>}
+              </div>
+            )}
             <h1 className={`${styles.cardTitle} ${mfaPending ? styles.cardTitleCentered : ""}`}>
               {mfaPending ? copy.mfa.title : copy.views[view].title}
             </h1>
@@ -445,45 +617,129 @@ export default function AuthPage() {
           </header>
 
           <div className={styles.viewBody} key={mfaPending ? "mfa" : `${view}-${accountType}`}>
-            {mfaPending ? <form className={`${styles.form} ${styles.mfaForm}`} onSubmit={e => {
-            e.preventDefault();
-            if (mfaCode.length === 6) handleMfaLogin(mfaCode);
-          }}>
+            {mfaPending ? (
+              <form
+                className={`${styles.form} ${styles.mfaForm}`}
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  if (mfaCode.length === 6) handleMfaLogin(mfaCode);
+                }}
+              >
                 <div className={`${styles.field} ${styles.mfaField}`}>
-                  <label id="mfa-code-label" htmlFor="mfa-code-0">{copy.mfa.codeLabel}</label>
+                  <label id="mfa-code-label" htmlFor="mfa-code-0">
+                    {copy.mfa.codeLabel}
+                  </label>
                   <div className={styles.mfaOtp} role="group" aria-labelledby="mfa-code-label">
-                    {mfaDigits.map((digit, index) => <input key={index} id={index === 0 ? "mfa-code-0" : undefined} ref={el => {
-                  mfaInputsRef.current[index] = el;
-                }} type="text" inputMode="numeric" autoComplete={index === 0 ? "one-time-code" : "off"} name={index === 0 ? "one-time-code" : undefined} maxLength={index === 0 ? 6 : 1} value={digit} disabled={busy} aria-label={`${copy.mfa.codeLabel} ${index + 1}`} className={styles.mfaOtpCell} onChange={e => handleMfaDigitChange(index, e.target.value)} onKeyDown={e => handleMfaDigitKeyDown(index, e)} onPaste={e => handleMfaDigitPaste(index, e)} onFocus={e => e.target.select()} />)}
+                    {mfaDigits.map((digit, index) => (
+                      <input
+                        key={index}
+                        id={index === 0 ? "mfa-code-0" : undefined}
+                        ref={(el) => {
+                          mfaInputsRef.current[index] = el;
+                        }}
+                        type="text"
+                        inputMode="numeric"
+                        autoComplete={index === 0 ? "one-time-code" : "off"}
+                        name={index === 0 ? "one-time-code" : undefined}
+                        maxLength={index === 0 ? 6 : 1}
+                        value={digit}
+                        disabled={busy}
+                        aria-label={`${copy.mfa.codeLabel} ${index + 1}`}
+                        className={styles.mfaOtpCell}
+                        onChange={(e) => handleMfaDigitChange(index, e.target.value)}
+                        onKeyDown={(e) => handleMfaDigitKeyDown(index, e)}
+                        onPaste={(e) => handleMfaDigitPaste(index, e)}
+                        onFocus={(e) => e.target.select()}
+                      />
+                    ))}
                   </div>
                 </div>
-                <button type="submit" className={styles.btnPrimary} disabled={busy || mfaCode.length < 6}>
+                <button
+                  type="submit"
+                  className={styles.btnPrimary}
+                  disabled={busy || mfaCode.length < 6}
+                >
                   {copy.mfa.submit}
                 </button>
-              </form> : view === "login" && <form ref={formRef} className={styles.form} onSubmit={handleLoginSubmit}>
-                <Field label={copy.fields.email} id="auth-email" type="email" autoComplete="email" value={email} onChange={setEmail} disabled={busy} required placeholder={accountType === "client" ? copy.placeholders.emailClient : copy.placeholders.emailAgent} />
-                <PasswordField id="auth-password" label={copy.fields.password} showLabel={copy.fields.showPassword} value={password} onChange={setPassword} show={showPassword} onToggle={() => setShowPassword(p => !p)} disabled={busy} />
-                <label className={styles.checkbox}>
-                  <input type="checkbox" checked={rememberMe} onChange={e => setRememberMe(e.target.checked)} disabled={busy} />
-                  {copy.fields.rememberMe}
-                </label>
-                <button type="submit" className={styles.btnPrimary} disabled={busy}>
-                  {copy.fields.login}
-                </button>
-                <div className={styles.formLinks}>
-                  <button type="button" className={styles.link} onClick={() => goTo("forgot")} disabled={busy}>
-                    {copy.fields.forgotPassword}
+              </form>
+            ) : (
+              view === "login" && (
+                <form ref={formRef} className={styles.form} onSubmit={handleLoginSubmit}>
+                  <Field
+                    label={copy.fields.email}
+                    id="auth-email"
+                    type="email"
+                    autoComplete="email"
+                    value={email}
+                    onChange={setEmail}
+                    disabled={busy}
+                    required
+                    placeholder={
+                      accountType === "client"
+                        ? copy.placeholders.emailClient
+                        : copy.placeholders.emailAgent
+                    }
+                  />
+                  <PasswordField
+                    id="auth-password"
+                    label={copy.fields.password}
+                    showLabel={copy.fields.showPassword}
+                    value={password}
+                    onChange={setPassword}
+                    show={showPassword}
+                    onToggle={() => setShowPassword((p) => !p)}
+                    disabled={busy}
+                  />
+                  <label className={styles.checkbox}>
+                    <input
+                      type="checkbox"
+                      checked={rememberMe}
+                      onChange={(e) => setRememberMe(e.target.checked)}
+                      disabled={busy}
+                    />
+                    {copy.fields.rememberMe}
+                  </label>
+                  <button type="submit" className={styles.btnPrimary} disabled={busy}>
+                    {copy.fields.login}
                   </button>
-                </div>
-                {formHtml ? <div className={styles.loginFormHtml} dangerouslySetInnerHTML={{ __html: formHtml }} /> : null}
-              </form>}
+                  <div className={styles.formLinks}>
+                    <button
+                      type="button"
+                      className={styles.link}
+                      onClick={() => goTo("forgot")}
+                      disabled={busy}
+                    >
+                      {copy.fields.forgotPassword}
+                    </button>
+                  </div>
+                  {formHtml ? (
+                    <div
+                      className={styles.loginFormHtml}
+                      dangerouslySetInnerHTML={{ __html: formHtml }}
+                    />
+                  ) : null}
+                </form>
+              )
+            )}
 
-            {!mfaPending && view === "forgot" && <form className={styles.form} onSubmit={handleForgot}>
-                <Field label={copy.fields.email} id="forgot-email" type="email" autoComplete="email" value={email} onChange={setEmail} disabled={busy} required placeholder={copy.placeholders.email} />
+            {!mfaPending && view === "forgot" && (
+              <form className={styles.form} onSubmit={handleForgot}>
+                <Field
+                  label={copy.fields.email}
+                  id="forgot-email"
+                  type="email"
+                  autoComplete="email"
+                  value={email}
+                  onChange={setEmail}
+                  disabled={busy}
+                  required
+                  placeholder={copy.placeholders.email}
+                />
                 <button type="submit" className={styles.btnPrimary} disabled={busy}>
                   {copy.fields.sendLink}
                 </button>
-              </form>}
+              </form>
+            )}
           </div>
 
           <footer className={styles.footer}>
@@ -494,20 +750,30 @@ export default function AuthPage() {
 
       {}
       <div className={styles.statusDock}>
-        {statusOpen && <div className={styles.statusPanel}>
+        {statusOpen && (
+          <div className={styles.statusPanel}>
             <StatusRow label={copy.status.api} status={serverStatus} />
             <StatusRow label={copy.status.database} status={dbStatus} />
             {apiVersion && <p className={styles.statusMeta}>Veritas API v{apiVersion}</p>}
-            <p className={styles.statusMeta}>{interpolate(copy.status.checkedAt, {
-            time: lastCheck || "--:--"
-          })}</p>
-          </div>}
-        <button type="button" className={`${styles.statusFab} ${allOk ? styles.statusFabOk : styles.statusFabError}`} onClick={() => setStatusOpen(p => !p)} aria-expanded={statusOpen}>
+            <p className={styles.statusMeta}>
+              {interpolate(copy.status.checkedAt, {
+                time: lastCheck || "--:--",
+              })}
+            </p>
+          </div>
+        )}
+        <button
+          type="button"
+          className={`${styles.statusFab} ${allOk ? styles.statusFabOk : styles.statusFabError}`}
+          onClick={() => setStatusOpen((p) => !p)}
+          aria-expanded={statusOpen}
+        >
           <span className={styles.statusFabDot} />
           {copy.status.title}
         </button>
       </div>
-    </div>;
+    </div>
+  );
 }
 function Field({
   label,
@@ -518,39 +784,56 @@ function Field({
   disabled,
   required,
   autoComplete,
-  placeholder
+  placeholder,
 }) {
-  return <div className={styles.field}>
+  return (
+    <div className={styles.field}>
       <label htmlFor={id}>{label}</label>
-      <input id={id} type={type} value={value} onChange={e => onChange(e.target.value)} disabled={disabled} required={required} autoComplete={autoComplete} placeholder={placeholder} />
-    </div>;
+      <input
+        id={id}
+        type={type}
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        disabled={disabled}
+        required={required}
+        autoComplete={autoComplete}
+        placeholder={placeholder}
+      />
+    </div>
+  );
 }
-function PasswordField({
-  id,
-  label,
-  showLabel,
-  value,
-  onChange,
-  show,
-  onToggle,
-  disabled
-}) {
-  return <div className={styles.field}>
+function PasswordField({ id, label, showLabel, value, onChange, show, onToggle, disabled }) {
+  return (
+    <div className={styles.field}>
       <label htmlFor={id}>{label}</label>
       <div className={styles.passwordWrap}>
-        <input id={id} type={show ? "text" : "password"} autoComplete="current-password" value={value} onChange={e => onChange(e.target.value)} disabled={disabled} required />
-        <button type="button" className={styles.eyeBtn} onClick={onToggle} tabIndex={-1} aria-label={showLabel}>
+        <input
+          id={id}
+          type={show ? "text" : "password"}
+          autoComplete="current-password"
+          value={value}
+          onChange={(e) => onChange(e.target.value)}
+          disabled={disabled}
+          required
+        />
+        <button
+          type="button"
+          className={styles.eyeBtn}
+          onClick={onToggle}
+          tabIndex={-1}
+          aria-label={showLabel}
+        >
           {show ? <FaEyeSlash /> : <FaEye />}
         </button>
       </div>
-    </div>;
+    </div>
+  );
 }
-function StatusRow({
-  label,
-  status
-}) {
-  return <div className={styles.statusRow}>
+function StatusRow({ label, status }) {
+  return (
+    <div className={styles.statusRow}>
       <span>{label}</span>
       <span className={status === "ok" ? styles.dotOk : styles.dotError} />
-    </div>;
+    </div>
+  );
 }

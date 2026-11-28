@@ -16,7 +16,9 @@ export function ensureKnowledgeEmojisDir() {
 }
 
 export function normalizeEmojiName(raw) {
-  let name = String(raw || "").trim().toLowerCase();
+  let name = String(raw || "")
+    .trim()
+    .toLowerCase();
   if (name.startsWith(":") && name.endsWith(":") && name.length > 2) {
     name = name.slice(1, -1);
   }
@@ -58,7 +60,7 @@ function mapEmojiRow(row) {
     url: `/api/knowledge-emojis/${row.id}/image`,
     createdBy: row.created_by || null,
     createdAt: row.created_at,
-    updatedAt: row.updated_at
+    updatedAt: row.updated_at,
   };
 }
 
@@ -67,7 +69,7 @@ export async function listKnowledgeEmojis() {
   const { rows } = await pool.query(
     `SELECT id, name, file_name, stored_name, mime_type, created_by, created_at, updated_at
        FROM v_b_knowledge_emojis
-      ORDER BY lower(name) ASC`
+      ORDER BY lower(name) ASC`,
   );
   return rows.map(mapEmojiRow);
 }
@@ -78,7 +80,7 @@ export async function getKnowledgeEmoji(id) {
     `SELECT id, name, file_name, stored_name, mime_type, created_by, created_at, updated_at
        FROM v_b_knowledge_emojis
       WHERE id = $1`,
-    [id]
+    [id],
   );
   return mapEmojiRow(rows[0]);
 }
@@ -91,7 +93,7 @@ export async function getKnowledgeEmojiByName(name) {
     `SELECT id, name, file_name, stored_name, mime_type, created_by, created_at, updated_at
        FROM v_b_knowledge_emojis
       WHERE lower(name) = lower($1)`,
-    [normalized]
+    [normalized],
   );
   return mapEmojiRow(rows[0]);
 }
@@ -102,18 +104,24 @@ export async function getKnowledgeEmojiFile(id) {
     `SELECT id, name, file_name, stored_name, mime_type
        FROM v_b_knowledge_emojis
       WHERE id = $1`,
-    [id]
+    [id],
   );
   const row = rows[0];
   if (!row) return null;
   return {
     ...mapEmojiRow(row),
     storedName: row.stored_name,
-    filePath: path.join(KNOWLEDGE_EMOJIS_DIR, row.stored_name)
+    filePath: path.join(KNOWLEDGE_EMOJIS_DIR, row.stored_name),
   };
 }
 
-export async function createKnowledgeEmoji({ name, fileName, storedName, mimeType, createdBy } = {}) {
+export async function createKnowledgeEmoji({
+  name,
+  fileName,
+  storedName,
+  mimeType,
+  createdBy,
+} = {}) {
   await ensureKnowledgeArticlesSchema();
   ensureKnowledgeEmojisDir();
   const normalized = normalizeEmojiName(name);
@@ -132,7 +140,7 @@ export async function createKnowledgeEmoji({ name, fileName, storedName, mimeTyp
       `INSERT INTO v_b_knowledge_emojis (name, file_name, stored_name, mime_type, created_by)
        VALUES ($1, $2, $3, $4, $5)
        RETURNING id, name, file_name, stored_name, mime_type, created_by, created_at, updated_at`,
-      [normalized, fileName || storedName, storedName, mimeType || "image/png", createdBy || null]
+      [normalized, fileName || storedName, storedName, mimeType || "image/png", createdBy || null],
     );
     return mapEmojiRow(rows[0]);
   } catch (err) {
@@ -159,7 +167,7 @@ export async function renameKnowledgeEmoji(id, name) {
           SET name = $2, updated_at = NOW()
         WHERE id = $1
       RETURNING id, name, file_name, stored_name, mime_type, created_by, created_at, updated_at`,
-      [id, normalized]
+      [id, normalized],
     );
     return mapEmojiRow(rows[0]);
   } catch (err) {

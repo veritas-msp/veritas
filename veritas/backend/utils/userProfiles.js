@@ -30,9 +30,9 @@ export async function listUserProfileNames(userId, client = pool) {
      FROM v_b_user_profiles
      WHERE user_id = $1
      ORDER BY profile_name ASC`,
-    [userId]
+    [userId],
   );
-  return rows.map(r => String(r.profile_name));
+  return rows.map((r) => String(r.profile_name));
 }
 
 export async function listUserProfilesMap(userIds, client = pool) {
@@ -44,7 +44,7 @@ export async function listUserProfilesMap(userIds, client = pool) {
      FROM v_b_user_profiles
      WHERE user_id = ANY($1::uuid[])
      ORDER BY profile_name ASC`,
-    [ids]
+    [ids],
   );
   const map = new Map();
   for (const row of rows) {
@@ -64,10 +64,10 @@ export async function assertProfilesExist(profileNames, client = pool) {
   }
   const { rows } = await client.query(
     `SELECT name FROM v_b_users_profiles WHERE name = ANY($1::varchar[])`,
-    [names]
+    [names],
   );
-  const found = new Set(rows.map(r => String(r.name)));
-  const missing = names.filter(n => !found.has(n));
+  const found = new Set(rows.map((r) => String(r.name)));
+  const missing = names.filter((n) => !found.has(n));
   if (missing.length) {
     const err = new Error(`Unknown profile(s): ${missing.join(", ")}`);
     err.status = 400;
@@ -80,7 +80,12 @@ export async function assertProfilesExist(profileNames, client = pool) {
  * Replace assigned profiles for a user and ensure active profile stays consistent.
  * @returns {{ profiles: string[], activeProfile: string }}
  */
-export async function replaceUserProfiles(userId, profileNames, preferredActive = null, client = pool) {
+export async function replaceUserProfiles(
+  userId,
+  profileNames,
+  preferredActive = null,
+  client = pool,
+) {
   await ensureUserProfilesSchema();
   const names = await assertProfilesExist(profileNames, client);
   const preferred = normalizeProfileName(preferredActive);
@@ -91,7 +96,7 @@ export async function replaceUserProfiles(userId, profileNames, preferredActive 
     await client.query(
       `INSERT INTO v_b_user_profiles (user_id, profile_name) VALUES ($1, $2)
        ON CONFLICT DO NOTHING`,
-      [userId, name]
+      [userId, name],
     );
   }
   await client.query(`UPDATE v_b_users SET profile = $1 WHERE id = $2`, [activeProfile, userId]);
@@ -109,7 +114,7 @@ export async function ensureUserHasProfile(userId, profileName, client = pool) {
   await client.query(
     `INSERT INTO v_b_user_profiles (user_id, profile_name) VALUES ($1, $2)
      ON CONFLICT DO NOTHING`,
-    [userId, name]
+    [userId, name],
   );
 }
 
@@ -119,7 +124,7 @@ export async function userHasAssignedProfile(userId, profileName, client = pool)
   await ensureUserProfilesSchema();
   const { rows } = await client.query(
     `SELECT 1 FROM v_b_user_profiles WHERE user_id = $1 AND profile_name = $2 LIMIT 1`,
-    [userId, name]
+    [userId, name],
   );
   if (rows.length) return true;
   // Fallback for installs not yet backfilled
@@ -131,10 +136,6 @@ export function attachProfilesToUser(user, profilesMap) {
   if (!user) return user;
   const fromMap = profilesMap?.get?.(String(user.id));
   const profiles =
-    Array.isArray(fromMap) && fromMap.length
-      ? fromMap
-      : user.profile
-        ? [String(user.profile)]
-        : [];
+    Array.isArray(fromMap) && fromMap.length ? fromMap : user.profile ? [String(user.profile)] : [];
   return { ...user, profiles };
 }

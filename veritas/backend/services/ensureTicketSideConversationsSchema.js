@@ -14,7 +14,7 @@ async function tableExists(client, tableName) {
   const result = await client.query(
     `SELECT 1 FROM information_schema.tables
      WHERE table_schema = 'public' AND table_name = $1 LIMIT 1`,
-    [tableName]
+    [tableName],
   );
   return result.rows.length > 0;
 }
@@ -23,7 +23,7 @@ async function columnExists(client, tableName, columnName) {
   const result = await client.query(
     `SELECT 1 FROM information_schema.columns
      WHERE table_schema = 'public' AND table_name = $1 AND column_name = $2 LIMIT 1`,
-    [tableName, columnName]
+    [tableName, columnName],
   );
   return result.rows.length > 0;
 }

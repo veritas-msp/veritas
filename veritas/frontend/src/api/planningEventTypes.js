@@ -7,7 +7,7 @@ export async function fetchPlanningEventTypes(options = {}) {
   const path = options.admin ? `${BASE_URL}/admin` : `${BASE_URL}${includeDisabled}`;
   const res = await fetch(path, {
     credentials: "include",
-    signal: options.signal
+    signal: options.signal,
   });
   if (!res.ok) {
     const errText = await res.text().catch(() => "");
@@ -22,9 +22,9 @@ export async function createPlanningEventType(payload) {
     method: "POST",
     credentials: "include",
     headers: {
-      "Content-Type": "application/json"
+      "Content-Type": "application/json",
     },
-    body: JSON.stringify(payload)
+    body: JSON.stringify(payload),
   });
   if (!res.ok) {
     const data = await res.json().catch(() => ({}));
@@ -38,9 +38,9 @@ export async function updatePlanningEventType(id, payload) {
     method: "PATCH",
     credentials: "include",
     headers: {
-      "Content-Type": "application/json"
+      "Content-Type": "application/json",
     },
-    body: JSON.stringify(payload)
+    body: JSON.stringify(payload),
   });
   if (!res.ok) {
     const data = await res.json().catch(() => ({}));
@@ -52,7 +52,7 @@ export async function updatePlanningEventType(id, payload) {
 export async function deletePlanningEventType(id) {
   const res = await fetch(`${BASE_URL}/${id}`, {
     method: "DELETE",
-    credentials: "include"
+    credentials: "include",
   });
   if (!res.ok) {
     const data = await res.json().catch(() => ({}));
@@ -64,7 +64,7 @@ export async function deletePlanningEventType(id) {
 export async function resetPlanningEventTypes() {
   const res = await fetch(`${BASE_URL}/reset`, {
     method: "POST",
-    credentials: "include"
+    credentials: "include",
   });
   if (!res.ok) {
     const data = await res.json().catch(() => ({}));

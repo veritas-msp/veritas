@@ -1,9 +1,11 @@
 /** Collect files from a FileList / input (files or webkitdirectory). */
 export function filesFromFileList(fileList) {
-  return Array.from(fileList || []).filter(Boolean).map(file => {
-    const relativePath = file.webkitRelativePath || file.relativePath || file.name;
-    return attachRelativePath(file, relativePath);
-  });
+  return Array.from(fileList || [])
+    .filter(Boolean)
+    .map((file) => {
+      const relativePath = file.webkitRelativePath || file.relativePath || file.name;
+      return attachRelativePath(file, relativePath);
+    });
 }
 
 function attachRelativePath(file, relativePath) {
@@ -11,7 +13,7 @@ function attachRelativePath(file, relativePath) {
   try {
     Object.defineProperty(file, "relativePath", {
       value: relativePath,
-      configurable: true
+      configurable: true,
     });
   } catch {
     /* ignore */
@@ -53,7 +55,7 @@ async function walkEntry(entry, out, prefix = "") {
 /** Collect files from a drag-and-drop DataTransfer, including folders. */
 export async function filesFromDataTransfer(dataTransfer) {
   const items = Array.from(dataTransfer?.items || []);
-  if (items.some(item => typeof item.webkitGetAsEntry === "function")) {
+  if (items.some((item) => typeof item.webkitGetAsEntry === "function")) {
     const out = [];
     const jobs = [];
     for (const item of items) {
@@ -82,7 +84,7 @@ export function createDocumentDraft(file, id) {
     clientId: "",
     category: "Autre",
     description: "",
-    visibleToClient: false
+    visibleToClient: false,
   };
 }
 
@@ -91,14 +93,21 @@ export function guessClientIdFromPath(relativePath, clients) {
   const segment = String(relativePath || "")
     .replace(/\\/g, "/")
     .split("/")
-    .map(s => s.trim())
+    .map((s) => s.trim())
     .filter(Boolean)[0];
   if (!segment || !clients?.length) return "";
   const needle = segment.toLowerCase();
-  const exact = clients.find(c => String(c.name || "").trim().toLowerCase() === needle);
+  const exact = clients.find(
+    (c) =>
+      String(c.name || "")
+        .trim()
+        .toLowerCase() === needle,
+  );
   if (exact) return String(exact.id);
-  const partial = clients.find(c => {
-    const name = String(c.name || "").trim().toLowerCase();
+  const partial = clients.find((c) => {
+    const name = String(c.name || "")
+      .trim()
+      .toLowerCase();
     return name && (name.includes(needle) || needle.includes(name));
   });
   return partial ? String(partial.id) : "";
@@ -107,7 +116,16 @@ export function guessClientIdFromPath(relativePath, clients) {
 export function formatFileSize(bytes, locale = "fr") {
   const value = Number(bytes);
   if (!Number.isFinite(value) || value < 0) return "-";
-  const tag = locale === "en" ? "en-GB" : locale === "de" ? "de-DE" : locale === "it" ? "it-IT" : locale === "es" ? "es-ES" : "fr-FR";
+  const tag =
+    locale === "en"
+      ? "en-GB"
+      : locale === "de"
+        ? "de-DE"
+        : locale === "it"
+          ? "it-IT"
+          : locale === "es"
+            ? "es-ES"
+            : "fr-FR";
   if (value < 1024) return `${value} B`;
   if (value < 1024 * 1024) {
     return `${(value / 1024).toLocaleString(tag, { maximumFractionDigits: 1 })} KB`;

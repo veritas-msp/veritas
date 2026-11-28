@@ -1,12 +1,21 @@
 import { pool } from "../database/db.js";
-import { ALL_PERMISSION_KEYS, PERMISSION_CATALOG_NORMALIZED, MODULE_FLAG_TO_GROUPS, defaultPermissionsForProfile, permissionKey, enforcePermissionDependencies, resolvePermissionCheckKeys } from "../config/permissionCatalog.js";
+import {
+  ALL_PERMISSION_KEYS,
+  PERMISSION_CATALOG_NORMALIZED,
+  MODULE_FLAG_TO_GROUPS,
+  defaultPermissionsForProfile,
+  permissionKey,
+  enforcePermissionDependencies,
+  resolvePermissionCheckKeys,
+} from "../config/permissionCatalog.js";
 import { getPresetForProfile, isAdminLevelProfile } from "../config/permissionPresets.js";
 import { resolveEffectiveProfile } from "./profilePermissions.js";
 const ALL_PERMISSIONS_SET = new Set(ALL_PERMISSION_KEYS);
 const CACHE_TTL_MS = 60 * 1000;
 const cache = new Map();
 export function invalidateProfilePermissions(name) {
-  if (name) cache.delete(String(name));else cache.clear();
+  if (name) cache.delete(String(name));
+  else cache.clear();
 }
 export function invalidateAllPermissions() {
   cache.clear();
@@ -39,8 +48,11 @@ async function persistProfileMatrix(name, grantedSet) {
       params.push(name, key, normalized.has(key));
     }
     await client.query(`DELETE FROM v_b_profile_permissions WHERE profile_name = $1`, [name]);
-    await client.query(`INSERT INTO v_b_profile_permissions (profile_name, permission_key, allowed)
-       VALUES ${values.join(", ")}`, params);
+    await client.query(
+      `INSERT INTO v_b_profile_permissions (profile_name, permission_key, allowed)
+       VALUES ${values.join(", ")}`,
+      params,
+    );
   } finally {
     client.release();
   }
@@ -52,27 +64,36 @@ export async function getProfilePermissions(profileName) {
   if (cached && cached.expires > Date.now()) return cached.perms;
   let perms;
   try {
-    const {
-      rows
-    } = await pool.query(`SELECT permission_key, allowed FROM v_b_profile_permissions WHERE profile_name = $1`, [name]);
+    const { rows } = await pool.query(
+      `SELECT permission_key, allowed FROM v_b_profile_permissions WHERE profile_name = $1`,
+      [name],
+    );
     const preset = getPresetForProfile(name);
     if (rows.length === 0) {
       if (preset) {
         perms = normalizeGrantedSet(preset);
-        persistProfileMatrix(name, perms).catch(err => console.warn("[permissions] Persist preset failed:", err.message));
+        persistProfileMatrix(name, perms).catch((err) =>
+          console.warn("[permissions] Persist preset failed:", err.message),
+        );
       } else {
         const effective = await resolveEffectiveProfile(name);
-        perms = effective ? normalizeGrantedSet(defaultPermissionsForProfile(effective)) : new Set();
+        perms = effective
+          ? normalizeGrantedSet(defaultPermissionsForProfile(effective))
+          : new Set();
       }
     } else {
-      perms = normalizeGrantedSet(new Set(rows.filter(r => r.allowed).map(r => r.permission_key)));
+      perms = normalizeGrantedSet(
+        new Set(rows.filter((r) => r.allowed).map((r) => r.permission_key)),
+      );
       if (preset && !hasAnyViewPermission(perms)) {
         perms = normalizeGrantedSet(preset);
-        persistProfileMatrix(name, perms).catch(err => console.warn("[permissions] Heal preset failed:", err.message));
+        persistProfileMatrix(name, perms).catch((err) =>
+          console.warn("[permissions] Heal preset failed:", err.message),
+        );
       } else if (preset) {
         // New catalog keys absent from an older matrix → inherit from preset (do not override explicit denies).
         let changed = false;
-        const knownKeys = new Set(rows.map(r => r.permission_key));
+        const knownKeys = new Set(rows.map((r) => r.permission_key));
         for (const key of preset) {
           if (!knownKeys.has(key) && !perms.has(key)) {
             perms.add(key);
@@ -81,7 +102,9 @@ export async function getProfilePermissions(profileName) {
         }
         if (changed) {
           perms = normalizeGrantedSet(perms);
-          persistProfileMatrix(name, perms).catch(err => console.warn("[permissions] Heal new keys failed:", err.message));
+          persistProfileMatrix(name, perms).catch((err) =>
+            console.warn("[permissions] Heal new keys failed:", err.message),
+          );
         }
       }
     }
@@ -91,16 +114,14 @@ export async function getProfilePermissions(profileName) {
   }
   cache.set(name, {
     perms,
-    expires: Date.now() + CACHE_TTL_MS
+    expires: Date.now() + CACHE_TTL_MS,
   });
   return perms;
 }
 async function resolveUserProfileName(user) {
   if (user?.id) {
     try {
-      const {
-        rows
-      } = await pool.query(`SELECT profile FROM v_b_users WHERE id = $1`, [user.id]);
+      const { rows } = await pool.query(`SELECT profile FROM v_b_users WHERE id = $1`, [user.id]);
       if (rows[0]?.profile) return String(rows[0].profile);
     } catch {}
   }
@@ -119,22 +140,30 @@ export async function getUserPermissions(user) {
   return getProfilePermissions(profileName);
 }
 function setHasPermission(perms, key) {
-  return resolvePermissionCheckKeys(key).some(k => perms.has(k));
+  return resolvePermissionCheckKeys(key).some((k) => perms.has(k));
 }
 export async function userHasAllPermissions(user, keys) {
   if (String(user?.role || "").toLowerCase() === "admin") return true;
-  if (isAdminLevelProfile(user?.profile) || isAdminLevelProfile(await resolveUserProfileName(user))) return true;
+  if (isAdminLevelProfile(user?.profile) || isAdminLevelProfile(await resolveUserProfileName(user)))
+    return true;
   const perms = await getUserPermissions(user);
-  return keys.every(k => setHasPermission(perms, k));
+  return keys.every((k) => setHasPermission(perms, k));
 }
 export async function userHasAnyPermission(user, keys) {
   if (String(user?.role || "").toLowerCase() === "admin") return true;
-  if (isAdminLevelProfile(user?.profile) || isAdminLevelProfile(await resolveUserProfileName(user))) return true;
+  if (isAdminLevelProfile(user?.profile) || isAdminLevelProfile(await resolveUserProfileName(user)))
+    return true;
   const perms = await getUserPermissions(user);
-  return keys.some(k => setHasPermission(perms, k));
+  return keys.some((k) => setHasPermission(perms, k));
 }
 export function sanitizeGrantedPermissions(input) {
-  const grantedSet = Array.isArray(input) ? new Set(input.filter(k => ALL_PERMISSION_KEYS.includes(k))) : new Set(Object.entries(input || {}).filter(([k, v]) => ALL_PERMISSION_KEYS.includes(k) && Boolean(v)).map(([k]) => k));
+  const grantedSet = Array.isArray(input)
+    ? new Set(input.filter((k) => ALL_PERMISSION_KEYS.includes(k)))
+    : new Set(
+        Object.entries(input || {})
+          .filter(([k, v]) => ALL_PERMISSION_KEYS.includes(k) && Boolean(v))
+          .map(([k]) => k),
+      );
   return normalizeGrantedSet(grantedSet);
 }
 export async function syncPermissionsFromModuleFlag(profileName, flagKey, enabled) {
@@ -144,7 +173,7 @@ export async function syncPermissionsFromModuleFlag(profileName, flagKey, enable
   const allKeys = [];
   const viewKeys = [];
   for (const groupName of groups) {
-    const group = PERMISSION_CATALOG_NORMALIZED.find(g => g.group === groupName);
+    const group = PERMISSION_CATALOG_NORMALIZED.find((g) => g.group === groupName);
     if (!group || group.adminOnly) continue;
     for (const action of group.actions) {
       const key = permissionKey(group.group, action.action);
@@ -157,13 +186,18 @@ export async function syncPermissionsFromModuleFlag(profileName, flagKey, enable
   if (keysToUpsert.length === 0) return;
   const client = await pool.connect();
   try {
-    const {
-      rows
-    } = await client.query(`SELECT 1 FROM v_b_profile_permissions WHERE profile_name = $1 LIMIT 1`, [name]);
+    const { rows } = await client.query(
+      `SELECT 1 FROM v_b_profile_permissions WHERE profile_name = $1 LIMIT 1`,
+      [name],
+    );
     if (rows.length === 0) {
       const preset = getPresetForProfile(name);
       const effective = await resolveEffectiveProfile(name);
-      const granted = preset ? new Set(preset) : effective ? defaultPermissionsForProfile(effective) : new Set();
+      const granted = preset
+        ? new Set(preset)
+        : effective
+          ? defaultPermissionsForProfile(effective)
+          : new Set();
       if (enabled) {
         for (const key of viewKeys) granted.add(key);
       } else {
@@ -176,14 +210,20 @@ export async function syncPermissionsFromModuleFlag(profileName, flagKey, enable
         values.push(`($${i++}, $${i++}, $${i++})`);
         params.push(name, key, granted.has(key));
       }
-      await client.query(`INSERT INTO v_b_profile_permissions (profile_name, permission_key, allowed)
-         VALUES ${values.join(", ")}`, params);
+      await client.query(
+        `INSERT INTO v_b_profile_permissions (profile_name, permission_key, allowed)
+         VALUES ${values.join(", ")}`,
+        params,
+      );
     } else {
       for (const key of keysToUpsert) {
-        await client.query(`INSERT INTO v_b_profile_permissions (profile_name, permission_key, allowed)
+        await client.query(
+          `INSERT INTO v_b_profile_permissions (profile_name, permission_key, allowed)
            VALUES ($1, $2, $3)
            ON CONFLICT (profile_name, permission_key)
-           DO UPDATE SET allowed = EXCLUDED.allowed, updated_at = NOW()`, [name, key, Boolean(enabled)]);
+           DO UPDATE SET allowed = EXCLUDED.allowed, updated_at = NOW()`,
+          [name, key, Boolean(enabled)],
+        );
       }
     }
     invalidateProfilePermissions(name);

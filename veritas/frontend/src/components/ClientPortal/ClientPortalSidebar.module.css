@@ -160,7 +160,11 @@
   background: var(--sb-btn-bg, var(--msp-surface-2, #f7f9fc));
   color: var(--sb-muted, var(--msp-muted, #5c6b82));
   cursor: pointer;
-  transition: background 0.15s, border-color 0.15s, color 0.15s, box-shadow 0.15s;
+  transition:
+    background 0.15s,
+    border-color 0.15s,
+    color 0.15s,
+    box-shadow 0.15s;
   flex-shrink: 0;
   overflow: hidden;
   box-sizing: border-box;
@@ -269,7 +273,9 @@
   font-weight: 500;
   color: var(--msp-text, #1f2937);
   text-align: left;
-  transition: background 0.15s ease, color 0.15s ease;
+  transition:
+    background 0.15s ease,
+    color 0.15s ease;
 }
 
 .langMenuItem:hover {

@@ -5,11 +5,13 @@ export function useBreakpoint() {
   const [flags, setFlags] = useState(readBreakpointFlags);
 
   useEffect(() => {
-    const queries = [MEDIA.phone, MEDIA.compact, MEDIA.wide].map(query => window.matchMedia(query));
+    const queries = [MEDIA.phone, MEDIA.compact, MEDIA.wide].map((query) =>
+      window.matchMedia(query),
+    );
     const update = () => setFlags(readBreakpointFlags(window));
-    queries.forEach(media => media.addEventListener("change", update));
+    queries.forEach((media) => media.addEventListener("change", update));
     update();
-    return () => queries.forEach(media => media.removeEventListener("change", update));
+    return () => queries.forEach((media) => media.removeEventListener("change", update));
   }, []);
 
   const isPhone = flags.isPhone;
@@ -22,6 +24,6 @@ export function useBreakpoint() {
     isMobile: isCompact,
     isCompactShell: isCompact,
     isDesktop: !isCompact && !isWide,
-    isWide
+    isWide,
   };
 }

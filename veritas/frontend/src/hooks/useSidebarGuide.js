@@ -1,5 +1,8 @@
 import { useCallback, useEffect, useState } from "react";
-import { readSidebarGuideState, writeSidebarGuideState } from "../components/Misc/Sidebar/sidebarGuideStorage";
+import {
+  readSidebarGuideState,
+  writeSidebarGuideState,
+} from "../components/Misc/Sidebar/sidebarGuideStorage";
 
 /**
  * @param {string|null|undefined} userId
@@ -8,10 +11,7 @@ import { readSidebarGuideState, writeSidebarGuideState } from "../components/Mis
  *   (or when onboarding does not apply). Manual start via ? still works anytime.
  *   scope — "agent" (default) or "portal" for separate completion state.
  */
-export function useSidebarGuide(userId, {
-  autoStartAllowed = true,
-  scope = "agent"
-} = {}) {
+export function useSidebarGuide(userId, { autoStartAllowed = true, scope = "agent" } = {}) {
   const [open, setOpen] = useState(false);
   useEffect(() => {
     if (!userId) {
@@ -31,9 +31,13 @@ export function useSidebarGuide(userId, {
   }, [userId, autoStartAllowed, scope]);
   const close = useCallback(() => {
     if (userId) {
-      writeSidebarGuideState(userId, {
-        completed: true
-      }, scope);
+      writeSidebarGuideState(
+        userId,
+        {
+          completed: true,
+        },
+        scope,
+      );
     }
     setOpen(false);
   }, [userId, scope]);
@@ -43,6 +47,6 @@ export function useSidebarGuide(userId, {
   return {
     open,
     close,
-    start
+    start,
   };
 }

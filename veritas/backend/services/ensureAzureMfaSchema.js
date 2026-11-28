@@ -14,7 +14,7 @@ async function tableExists(client, tableName) {
   const result = await client.query(
     `SELECT 1 FROM information_schema.tables
      WHERE table_schema = 'public' AND table_name = $1 LIMIT 1`,
-    [tableName]
+    [tableName],
   );
   return result.rows.length > 0;
 }
@@ -26,7 +26,7 @@ async function hasClientUserUnique(client) {
      WHERE conrelid = 'public.v_b_clients_c_azure_mfa'::regclass
        AND contype = 'u'
        AND pg_get_constraintdef(oid) ILIKE '%(client_id, user_id)%'
-     LIMIT 1`
+     LIMIT 1`,
   );
   if (result.rows.length > 0) return true;
   const idx = await client.query(
@@ -37,7 +37,7 @@ async function hasClientUserUnique(client) {
        AND indexdef ILIKE '%UNIQUE%'
        AND indexdef ILIKE '%client_id%'
        AND indexdef ILIKE '%user_id%'
-     LIMIT 1`
+     LIMIT 1`,
   );
   return idx.rows.length > 0;
 }

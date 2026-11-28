@@ -5,14 +5,14 @@ const TONE_CLASS = {
   info: styles.alertInfo,
   success: styles.alertSuccess,
   warn: styles.alertWarn,
-  danger: styles.alertDanger
+  danger: styles.alertDanger,
 };
 
 const TONE_ICON = {
   info: "mdi:information-outline",
   success: "mdi:check-circle-outline",
   warn: "mdi:alert-outline",
-  danger: "mdi:alert-circle-outline"
+  danger: "mdi:alert-circle-outline",
 };
 
 export default function UiKitAlert({
@@ -21,7 +21,7 @@ export default function UiKitAlert({
   children,
   action = null,
   className = "",
-  role = "alert"
+  role = "alert",
 }) {
   const toneClass = TONE_CLASS[tone] || TONE_CLASS.info;
   const iconName = icon || TONE_ICON[tone] || TONE_ICON.info;

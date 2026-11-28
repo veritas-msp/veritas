@@ -36,10 +36,16 @@ export const DOC_TYPE_ACCESS_KEY = {
   KnowledgeBase: "KnowledgeBase",
   KnowledgeBaseEditor: "KnowledgeBase",
   KnowledgeBaseArticle: "KnowledgeBase",
-  Admin: "Admin"
+  Admin: "Admin",
 };
 const QUERY_KEYS = {
-  AntivirusDetail: ["companyId", "mappingMode", "bitdefenderTenantId", "productName", "antivirusId"],
+  AntivirusDetail: [
+    "companyId",
+    "mappingMode",
+    "bitdefenderTenantId",
+    "productName",
+    "antivirusId",
+  ],
   AntispamDetail: ["customerId", "mailinblackTenantId", "productName", "logiciel", "solution"],
   EquipmentDetail: ["id", "clientId", "type", "name"],
   JobDetail: ["id", "clientId", "nom", "name"],
@@ -52,7 +58,7 @@ const QUERY_KEYS = {
   Contact: ["openContactId", "highlight"],
   Prestataire: ["openPrestataireId", "highlight"],
   TicketCreate: ["clientId", "contactId"],
-  TicketSalesCreate: ["kind", "category"]
+  TicketSalesCreate: ["kind", "category"],
 };
 function appendQuery(path, data, docType) {
   const keys = QUERY_KEYS[docType];
@@ -93,11 +99,11 @@ function parseTicketPathSegment(raw) {
   if (/^\d{1,18}$/.test(bare)) {
     return {
       ticketId: bare,
-      ticketNumber: bare
+      ticketNumber: bare,
     };
   }
   return {
-    ticketId: decoded
+    ticketId: decoded,
   };
 }
 export function buildAgentPath(docType, data = null, options = {}) {
@@ -113,48 +119,42 @@ export function buildAgentPath(docType, data = null, options = {}) {
       return "/supervision";
     case "Campaigns":
       return appendQuery("/campaigns", d, docType);
-    case "CampaignDetail":
-      {
-        const campaignId = d.campaignId || d.id;
-        return campaignId ? `/campaigns/${encodeSeg(campaignId)}` : "/campaigns";
-      }
+    case "CampaignDetail": {
+      const campaignId = d.campaignId || d.id;
+      return campaignId ? `/campaigns/${encodeSeg(campaignId)}` : "/campaigns";
+    }
     case "EquipmentDetail":
       return appendQuery("/supervision/items", d, docType);
     case "JobDetail":
       return appendQuery("/supervision/backup-jobs", d, docType);
-    case "InstanceDetail":
-      {
-        const clientId = d.clientId;
-        if (!clientId) return "/cybersecurity";
-        return appendQuery(`/cybersecurity/backup-instances/${encodeSeg(clientId)}`, d, docType);
-      }
-    case "ComputerFleetStats":
-      {
-        const clientId = d.clientId;
-        if (!clientId) return "/supervision";
-        return appendQuery(`/supervision/clients/${encodeSeg(clientId)}/fleet`, d, docType);
-      }
+    case "InstanceDetail": {
+      const clientId = d.clientId;
+      if (!clientId) return "/cybersecurity";
+      return appendQuery(`/cybersecurity/backup-instances/${encodeSeg(clientId)}`, d, docType);
+    }
+    case "ComputerFleetStats": {
+      const clientId = d.clientId;
+      if (!clientId) return "/supervision";
+      return appendQuery(`/supervision/clients/${encodeSeg(clientId)}/fleet`, d, docType);
+    }
     case "Cybersecurite":
       return appendQuery("/cybersecurity", d, docType);
-    case "AntivirusDetail":
-      {
-        const clientId = d.clientId;
-        if (!clientId) return "/cybersecurity";
-        return appendQuery(`/cybersecurity/antivirus/${encodeSeg(clientId)}`, d, docType);
-      }
-    case "AntispamDetail":
-      {
-        const clientId = d.clientId;
-        if (!clientId) return "/cybersecurity";
-        return appendQuery(`/cybersecurity/antispam/${encodeSeg(clientId)}`, d, docType);
-      }
+    case "AntivirusDetail": {
+      const clientId = d.clientId;
+      if (!clientId) return "/cybersecurity";
+      return appendQuery(`/cybersecurity/antivirus/${encodeSeg(clientId)}`, d, docType);
+    }
+    case "AntispamDetail": {
+      const clientId = d.clientId;
+      if (!clientId) return "/cybersecurity";
+      return appendQuery(`/cybersecurity/antispam/${encodeSeg(clientId)}`, d, docType);
+    }
     case "Service":
       return appendQuery("/services", d, docType);
-    case "TenantDetail":
-      {
-        const clientId = d.clientId || d.tenantId;
-        return clientId ? `/services/tenants/${encodeSeg(clientId)}` : "/services";
-      }
+    case "TenantDetail": {
+      const clientId = d.clientId || d.tenantId;
+      return clientId ? `/services/tenants/${encodeSeg(clientId)}` : "/services";
+    }
     case "Planning":
       return "/planning";
     case "Dashboard":
@@ -163,41 +163,36 @@ export function buildAgentPath(docType, data = null, options = {}) {
       return "/tickets";
     case "TicketCreate":
       return appendQuery("/tickets/new", d, docType);
-    case "TicketDetail":
-      {
-        const seg = ticketPathSegment(d);
-        return seg ? `/tickets/${encodeSeg(seg)}` : "/tickets";
-      }
+    case "TicketDetail": {
+      const seg = ticketPathSegment(d);
+      return seg ? `/tickets/${encodeSeg(seg)}` : "/tickets";
+    }
     case "TicketSales":
       return "/sales";
     case "TicketSalesCreate":
       return appendQuery("/sales/new", d, docType);
-    case "TicketSalesDetail":
-      {
-        const seg = ticketPathSegment(d);
-        return seg ? `/sales/${encodeSeg(seg)}` : "/sales";
-      }
+    case "TicketSalesDetail": {
+      const seg = ticketPathSegment(d);
+      return seg ? `/sales/${encodeSeg(seg)}` : "/sales";
+    }
     case "Contrat":
       return appendQuery("/enterprises", d, docType);
-    case "ContratDetail":
-      {
-        const clientId = d.clientId || d.id;
-        return clientId ? `/enterprises/${encodeSeg(clientId)}` : "/enterprises";
-      }
+    case "ContratDetail": {
+      const clientId = d.clientId || d.id;
+      return clientId ? `/enterprises/${encodeSeg(clientId)}` : "/enterprises";
+    }
     case "Contact":
       return appendQuery("/contacts", d, docType);
-    case "ContactDetail":
-      {
-        const contactId = d.contactId || d.id;
-        return contactId ? `/contacts/${encodeSeg(contactId)}` : "/contacts";
-      }
+    case "ContactDetail": {
+      const contactId = d.contactId || d.id;
+      return contactId ? `/contacts/${encodeSeg(contactId)}` : "/contacts";
+    }
     case "Prestataire":
       return appendQuery("/prestataires", d, docType);
-    case "PrestataireDetail":
-      {
-        const prestataireId = d.prestataireId || d.id;
-        return prestataireId ? `/prestataires/${encodeSeg(prestataireId)}` : "/prestataires";
-      }
+    case "PrestataireDetail": {
+      const prestataireId = d.prestataireId || d.id;
+      return prestataireId ? `/prestataires/${encodeSeg(prestataireId)}` : "/prestataires";
+    }
     case "Rapport":
     case "Report":
     case "Mon":
@@ -207,25 +202,22 @@ export function buildAgentPath(docType, data = null, options = {}) {
     case "KnowledgeBase":
       return "/knowledge-base";
     case "KnowledgeBaseArticle":
-    case "KnowledgeBaseEditor":
-      {
-        const articleId = d.articleId;
-        if (!articleId) return "/knowledge-base";
-        const base = `/knowledge-base/${encodeSeg(articleId)}`;
-        return d.mode === "edit" ? `${base}/edit` : base;
-      }
+    case "KnowledgeBaseEditor": {
+      const articleId = d.articleId;
+      if (!articleId) return "/knowledge-base";
+      const base = `/knowledge-base/${encodeSeg(articleId)}`;
+      return d.mode === "edit" ? `${base}/edit` : base;
+    }
     case "EquipmentInventory":
       return "/inventory";
-    case "MonitoringDetail":
-      {
-        const clientId = d.client?.id || d.clientId;
-        return clientId ? `/monitoring/report/${encodeSeg(clientId)}` : "/monitoring";
-      }
-    case "Admin":
-      {
-        const tab = options.adminTab || d.adminTab || d.tab;
-        return tab ? `/admin/${encodeSeg(tab)}` : "/admin";
-      }
+    case "MonitoringDetail": {
+      const clientId = d.client?.id || d.clientId;
+      return clientId ? `/monitoring/report/${encodeSeg(clientId)}` : "/monitoring";
+    }
+    case "Admin": {
+      const tab = options.adminTab || d.adminTab || d.tab;
+      return tab ? `/admin/${encodeSeg(tab)}` : "/admin";
+    }
     case "ReportBug":
       return "/support";
     case "User":
@@ -243,397 +235,445 @@ export function buildAgentPath(docType, data = null, options = {}) {
 export function parseAgentPath(pathname, search = "") {
   const path = (pathname || "/").replace(/\/+$/, "") || "/";
   const query = readQuery(search);
-  const matchers = [{
-    re: /^\/admin\/([^/]+)$/,
-    run: ([, tab]) => ({
-      docType: "Admin",
-      data: null,
-      adminTab: decodeURIComponent(tab)
-    })
-  }, {
-    re: /^\/admin$/,
-    run: () => ({
-      docType: "Admin",
-      data: null,
-      adminTab: null
-    })
-  }, {
-    re: /^\/monitoring\/report\/([^/]+)$/,
-    run: ([, clientId]) => ({
-      docType: "MonitoringDetail",
-      data: {
-        clientId: decodeURIComponent(clientId)
-      },
-      adminTab: null
-    })
-  }, {
-    re: /^\/monitoring$/,
-    run: () => ({
-      docType: "Report",
-      data: null,
-      adminTab: null
-    })
-  }, {
-    re: /^\/supervision\/clients\/([^/]+)\/equipment\/([^/]+)$/,
-    run: ([, clientId, equipmentType]) => ({
-      docType: "Equipment",
-      data: {
-        clientId: decodeURIComponent(clientId),
-        equipmentType: decodeURIComponent(equipmentType)
-      },
-      adminTab: null
-    })
-  }, {
-    re: /^\/supervision\/clients\/([^/]+)\/fleet$/,
-    run: ([, clientId]) => ({
-      docType: "ComputerFleetStats",
-      data: {
-        clientId: decodeURIComponent(clientId),
-        ...query
-      },
-      adminTab: null
-    })
-  }, {
-    re: /^\/supervision\/items$/,
-    run: () => ({
-      docType: "EquipmentDetail",
-      data: query,
-      adminTab: null
-    })
-  }, {
-    re: /^\/supervision\/backup-jobs$/,
-    run: () => ({
-      docType: "JobDetail",
-      data: query,
-      adminTab: null
-    })
-  }, {
-    re: /^\/supervision$/,
-    run: () => ({
-      docType: "Hardware",
-      data: null,
-      adminTab: null
-    })
-  }, {
-    re: /^\/campaigns\/([^/]+)$/,
-    run: ([, campaignId]) => ({
-      docType: "CampaignDetail",
-      data: {
-        campaignId: decodeURIComponent(campaignId),
-        id: decodeURIComponent(campaignId)
-      },
-      adminTab: null
-    })
-  }, {
-    re: /^\/campaigns$/,
-    run: () => ({
-      docType: "Campaigns",
-      data: Object.keys(query).length ? query : null,
-      adminTab: null
-    })
-  }, {
-    re: /^\/cybersecurity\/campaigns\/([^/]+)$/,
-    run: ([, campaignId]) => ({
-      docType: "CampaignDetail",
-      data: {
-        campaignId: decodeURIComponent(campaignId),
-        id: decodeURIComponent(campaignId)
-      },
-      adminTab: null
-    })
-  }, {
-    re: /^\/cybersecurity\/antivirus\/([^/]+)$/,
-    run: ([, clientId]) => ({
-      docType: "AntivirusDetail",
-      data: {
-        clientId: decodeURIComponent(clientId),
-        ...query
-      },
-      adminTab: null
-    })
-  }, {
-    re: /^\/cybersecurity\/backup-instances\/([^/]+)$/,
-    run: ([, clientId]) => ({
-      docType: "InstanceDetail",
-      data: {
-        clientId: decodeURIComponent(clientId),
-        ...query
-      },
-      adminTab: null
-    })
-  }, {
-    re: /^\/cybersecurity\/antispam\/([^/]+)$/,
-    run: ([, clientId]) => ({
-      docType: "AntispamDetail",
-      data: {
-        clientId: decodeURIComponent(clientId),
-        ...query
-      },
-      adminTab: null
-    })
-  }, {
-    re: /^\/cybersecurity$/,
-    run: () => {
-      if (query.tab === "campaigns" || query.activeTab === "campaigns") {
-        const data = {};
-        if (query.clientId) data.clientId = query.clientId;
-        return {
-          docType: "Campaigns",
-          data: Object.keys(data).length ? data : null,
-          adminTab: null
-        };
-      }
-      return {
-        docType: "Cybersecurite",
+  const matchers = [
+    {
+      re: /^\/admin\/([^/]+)$/,
+      run: ([, tab]) => ({
+        docType: "Admin",
+        data: null,
+        adminTab: decodeURIComponent(tab),
+      }),
+    },
+    {
+      re: /^\/admin$/,
+      run: () => ({
+        docType: "Admin",
+        data: null,
+        adminTab: null,
+      }),
+    },
+    {
+      re: /^\/monitoring\/report\/([^/]+)$/,
+      run: ([, clientId]) => ({
+        docType: "MonitoringDetail",
+        data: {
+          clientId: decodeURIComponent(clientId),
+        },
+        adminTab: null,
+      }),
+    },
+    {
+      re: /^\/monitoring$/,
+      run: () => ({
+        docType: "Report",
+        data: null,
+        adminTab: null,
+      }),
+    },
+    {
+      re: /^\/supervision\/clients\/([^/]+)\/equipment\/([^/]+)$/,
+      run: ([, clientId, equipmentType]) => ({
+        docType: "Equipment",
+        data: {
+          clientId: decodeURIComponent(clientId),
+          equipmentType: decodeURIComponent(equipmentType),
+        },
+        adminTab: null,
+      }),
+    },
+    {
+      re: /^\/supervision\/clients\/([^/]+)\/fleet$/,
+      run: ([, clientId]) => ({
+        docType: "ComputerFleetStats",
+        data: {
+          clientId: decodeURIComponent(clientId),
+          ...query,
+        },
+        adminTab: null,
+      }),
+    },
+    {
+      re: /^\/supervision\/items$/,
+      run: () => ({
+        docType: "EquipmentDetail",
+        data: query,
+        adminTab: null,
+      }),
+    },
+    {
+      re: /^\/supervision\/backup-jobs$/,
+      run: () => ({
+        docType: "JobDetail",
+        data: query,
+        adminTab: null,
+      }),
+    },
+    {
+      re: /^\/supervision$/,
+      run: () => ({
+        docType: "Hardware",
+        data: null,
+        adminTab: null,
+      }),
+    },
+    {
+      re: /^\/campaigns\/([^/]+)$/,
+      run: ([, campaignId]) => ({
+        docType: "CampaignDetail",
+        data: {
+          campaignId: decodeURIComponent(campaignId),
+          id: decodeURIComponent(campaignId),
+        },
+        adminTab: null,
+      }),
+    },
+    {
+      re: /^\/campaigns$/,
+      run: () => ({
+        docType: "Campaigns",
         data: Object.keys(query).length ? query : null,
-        adminTab: null
-      };
-    }
-  }, {
-    re: /^\/services\/tenants\/([^/]+)$/,
-    run: ([, clientId]) => ({
-      docType: "TenantDetail",
-      data: {
-        clientId: decodeURIComponent(clientId)
+        adminTab: null,
+      }),
+    },
+    {
+      re: /^\/cybersecurity\/campaigns\/([^/]+)$/,
+      run: ([, campaignId]) => ({
+        docType: "CampaignDetail",
+        data: {
+          campaignId: decodeURIComponent(campaignId),
+          id: decodeURIComponent(campaignId),
+        },
+        adminTab: null,
+      }),
+    },
+    {
+      re: /^\/cybersecurity\/antivirus\/([^/]+)$/,
+      run: ([, clientId]) => ({
+        docType: "AntivirusDetail",
+        data: {
+          clientId: decodeURIComponent(clientId),
+          ...query,
+        },
+        adminTab: null,
+      }),
+    },
+    {
+      re: /^\/cybersecurity\/backup-instances\/([^/]+)$/,
+      run: ([, clientId]) => ({
+        docType: "InstanceDetail",
+        data: {
+          clientId: decodeURIComponent(clientId),
+          ...query,
+        },
+        adminTab: null,
+      }),
+    },
+    {
+      re: /^\/cybersecurity\/antispam\/([^/]+)$/,
+      run: ([, clientId]) => ({
+        docType: "AntispamDetail",
+        data: {
+          clientId: decodeURIComponent(clientId),
+          ...query,
+        },
+        adminTab: null,
+      }),
+    },
+    {
+      re: /^\/cybersecurity$/,
+      run: () => {
+        if (query.tab === "campaigns" || query.activeTab === "campaigns") {
+          const data = {};
+          if (query.clientId) data.clientId = query.clientId;
+          return {
+            docType: "Campaigns",
+            data: Object.keys(data).length ? data : null,
+            adminTab: null,
+          };
+        }
+        return {
+          docType: "Cybersecurite",
+          data: Object.keys(query).length ? query : null,
+          adminTab: null,
+        };
       },
-      adminTab: null
-    })
-  }, {
-    re: /^\/services$/,
-    run: () => ({
-      docType: "Service",
-      data: Object.keys(query).length ? query : null,
-      adminTab: null
-    })
-  }, {
-    re: /^\/enterprises\/([^/]+)$/,
-    run: ([, clientId]) => ({
-      docType: "ContratDetail",
-      data: {
-        clientId: decodeURIComponent(clientId)
-      },
-      adminTab: null
-    })
-  }, {
-    re: /^\/enterprises$/,
-    run: () => ({
-      docType: "Contrat",
-      data: Object.keys(query).length ? query : null,
-      adminTab: null
-    })
-  }, {
-    re: /^\/contacts\/([^/]+)$/,
-    run: ([, contactId]) => ({
-      docType: "ContactDetail",
-      data: {
-        contactId: decodeURIComponent(contactId)
-      },
-      adminTab: null
-    })
-  }, {
-    re: /^\/contacts$/,
-    run: () => ({
-      docType: "Contact",
-      data: Object.keys(query).length ? query : null,
-      adminTab: null
-    })
-  }, {
-    re: /^\/prestataires\/([^/]+)$/,
-    run: ([, prestataireId]) => ({
-      docType: "PrestataireDetail",
-      data: {
-        prestataireId: decodeURIComponent(prestataireId)
-      },
-      adminTab: null
-    })
-  }, {
-    re: /^\/prestataires$/,
-    run: () => ({
-      docType: "Prestataire",
-      data: Object.keys(query).length ? query : null,
-      adminTab: null
-    })
-  }, {
-    re: /^\/tickets\/new$/,
-    run: () => ({
-      docType: "TicketCreate",
-      data: query,
-      adminTab: null
-    })
-  }, {
-    re: /^\/tickets\/([^/]+)$/,
-    run: ([, ticketRef]) => ({
-      docType: "TicketDetail",
-      data: parseTicketPathSegment(ticketRef),
-      adminTab: null
-    })
-  }, {
-    re: /^\/tickets$/,
-    run: () => ({
-      docType: "Ticket",
-      data: null,
-      adminTab: null
-    })
-  }, {
-    re: /^\/sales\/new$/,
-    run: () => ({
-      docType: "TicketSalesCreate",
-      data: query,
-      adminTab: null
-    })
-  }, {
-    re: /^\/sales\/([^/]+)$/,
-    run: ([, ticketRef]) => ({
-      docType: "TicketSalesDetail",
-      data: {
-        ...parseTicketPathSegment(ticketRef),
-        ticketFamily: "sales",
-        fromPage: "TicketSales"
-      },
-      adminTab: null
-    })
-  }, {
-    re: /^\/sales$/,
-    run: () => ({
-      docType: "TicketSales",
-      data: null,
-      adminTab: null
-    })
-  }, {
-    re: /^\/planning$/,
-    run: () => ({
-      docType: "Planning",
-      data: null,
-      adminTab: null
-    })
-  }, {
-    re: /^\/dashboard$/,
-    run: () => ({
-      docType: "Dashboard",
-      data: null,
-      adminTab: null
-    })
-  }, {
-    re: /^\/reports$/,
-    run: () => ({
-      docType: "Report",
-      data: null,
-      adminTab: null
-    })
-  }, {
-    re: /^\/documents$/,
-    run: () => ({
-      docType: "DocumentsHub",
-      data: null,
-      adminTab: null
-    })
-  }, {
-    re: /^\/knowledge-base\/([^/]+)\/edit$/,
-    run: ([, articleId]) => ({
-      docType: "KnowledgeBaseArticle",
-      data: {
-        articleId: decodeURIComponent(articleId),
-        mode: "edit"
-      },
-      adminTab: null
-    })
-  }, {
-    re: /^\/knowledge-base\/([^/]+)$/,
-    run: ([, articleId]) => ({
-      docType: "KnowledgeBaseArticle",
-      data: {
-        articleId: decodeURIComponent(articleId),
-        mode: "read"
-      },
-      adminTab: null
-    })
-  }, {
-    re: /^\/knowledge-base$/,
-    run: () => ({
-      docType: "KnowledgeBase",
-      data: null,
-      adminTab: null
-    })
-  }, {
-    re: /^\/inventory$/,
-    run: () => ({
-      docType: "EquipmentInventory",
-      data: null,
-      adminTab: null
-    })
-  }, {
-    re: /^\/support$/,
-    run: () => ({
-      docType: "ReportBug",
-      data: null,
-      adminTab: null
-    })
-  }, {
-    re: /^\/account$/,
-    run: () => ({
-      docType: "User",
-      data: null,
-      adminTab: null
-    })
-  }, {
-    re: /^\/patch-notes$/,
-    run: () => ({
-      docType: "PatchNotes",
-      data: null,
-      adminTab: null
-    })
-  }, ...(process.env.NODE_ENV !== "production" ? [{
-    re: /^\/ui-kit$/,
-    run: () => ({
-      docType: "UiKit",
-      data: null,
-      adminTab: null
-    })
-  }] : []), {
-    re: /^\/open$/,
-    run: () => ({
-      docType: "TabLauncher",
-      data: null,
-      adminTab: null
-    })
-  }, {
-    re: /^\/$/,
-    run: () => ({
-      docType: "Home",
-      data: null,
-      adminTab: null
-    })
-  }];
-  for (const {
-    re,
-    run
-  } of matchers) {
+    },
+    {
+      re: /^\/services\/tenants\/([^/]+)$/,
+      run: ([, clientId]) => ({
+        docType: "TenantDetail",
+        data: {
+          clientId: decodeURIComponent(clientId),
+        },
+        adminTab: null,
+      }),
+    },
+    {
+      re: /^\/services$/,
+      run: () => ({
+        docType: "Service",
+        data: Object.keys(query).length ? query : null,
+        adminTab: null,
+      }),
+    },
+    {
+      re: /^\/enterprises\/([^/]+)$/,
+      run: ([, clientId]) => ({
+        docType: "ContratDetail",
+        data: {
+          clientId: decodeURIComponent(clientId),
+        },
+        adminTab: null,
+      }),
+    },
+    {
+      re: /^\/enterprises$/,
+      run: () => ({
+        docType: "Contrat",
+        data: Object.keys(query).length ? query : null,
+        adminTab: null,
+      }),
+    },
+    {
+      re: /^\/contacts\/([^/]+)$/,
+      run: ([, contactId]) => ({
+        docType: "ContactDetail",
+        data: {
+          contactId: decodeURIComponent(contactId),
+        },
+        adminTab: null,
+      }),
+    },
+    {
+      re: /^\/contacts$/,
+      run: () => ({
+        docType: "Contact",
+        data: Object.keys(query).length ? query : null,
+        adminTab: null,
+      }),
+    },
+    {
+      re: /^\/prestataires\/([^/]+)$/,
+      run: ([, prestataireId]) => ({
+        docType: "PrestataireDetail",
+        data: {
+          prestataireId: decodeURIComponent(prestataireId),
+        },
+        adminTab: null,
+      }),
+    },
+    {
+      re: /^\/prestataires$/,
+      run: () => ({
+        docType: "Prestataire",
+        data: Object.keys(query).length ? query : null,
+        adminTab: null,
+      }),
+    },
+    {
+      re: /^\/tickets\/new$/,
+      run: () => ({
+        docType: "TicketCreate",
+        data: query,
+        adminTab: null,
+      }),
+    },
+    {
+      re: /^\/tickets\/([^/]+)$/,
+      run: ([, ticketRef]) => ({
+        docType: "TicketDetail",
+        data: parseTicketPathSegment(ticketRef),
+        adminTab: null,
+      }),
+    },
+    {
+      re: /^\/tickets$/,
+      run: () => ({
+        docType: "Ticket",
+        data: null,
+        adminTab: null,
+      }),
+    },
+    {
+      re: /^\/sales\/new$/,
+      run: () => ({
+        docType: "TicketSalesCreate",
+        data: query,
+        adminTab: null,
+      }),
+    },
+    {
+      re: /^\/sales\/([^/]+)$/,
+      run: ([, ticketRef]) => ({
+        docType: "TicketSalesDetail",
+        data: {
+          ...parseTicketPathSegment(ticketRef),
+          ticketFamily: "sales",
+          fromPage: "TicketSales",
+        },
+        adminTab: null,
+      }),
+    },
+    {
+      re: /^\/sales$/,
+      run: () => ({
+        docType: "TicketSales",
+        data: null,
+        adminTab: null,
+      }),
+    },
+    {
+      re: /^\/planning$/,
+      run: () => ({
+        docType: "Planning",
+        data: null,
+        adminTab: null,
+      }),
+    },
+    {
+      re: /^\/dashboard$/,
+      run: () => ({
+        docType: "Dashboard",
+        data: null,
+        adminTab: null,
+      }),
+    },
+    {
+      re: /^\/reports$/,
+      run: () => ({
+        docType: "Report",
+        data: null,
+        adminTab: null,
+      }),
+    },
+    {
+      re: /^\/documents$/,
+      run: () => ({
+        docType: "DocumentsHub",
+        data: null,
+        adminTab: null,
+      }),
+    },
+    {
+      re: /^\/knowledge-base\/([^/]+)\/edit$/,
+      run: ([, articleId]) => ({
+        docType: "KnowledgeBaseArticle",
+        data: {
+          articleId: decodeURIComponent(articleId),
+          mode: "edit",
+        },
+        adminTab: null,
+      }),
+    },
+    {
+      re: /^\/knowledge-base\/([^/]+)$/,
+      run: ([, articleId]) => ({
+        docType: "KnowledgeBaseArticle",
+        data: {
+          articleId: decodeURIComponent(articleId),
+          mode: "read",
+        },
+        adminTab: null,
+      }),
+    },
+    {
+      re: /^\/knowledge-base$/,
+      run: () => ({
+        docType: "KnowledgeBase",
+        data: null,
+        adminTab: null,
+      }),
+    },
+    {
+      re: /^\/inventory$/,
+      run: () => ({
+        docType: "EquipmentInventory",
+        data: null,
+        adminTab: null,
+      }),
+    },
+    {
+      re: /^\/support$/,
+      run: () => ({
+        docType: "ReportBug",
+        data: null,
+        adminTab: null,
+      }),
+    },
+    {
+      re: /^\/account$/,
+      run: () => ({
+        docType: "User",
+        data: null,
+        adminTab: null,
+      }),
+    },
+    {
+      re: /^\/patch-notes$/,
+      run: () => ({
+        docType: "PatchNotes",
+        data: null,
+        adminTab: null,
+      }),
+    },
+    ...(process.env.NODE_ENV !== "production"
+      ? [
+          {
+            re: /^\/ui-kit$/,
+            run: () => ({
+              docType: "UiKit",
+              data: null,
+              adminTab: null,
+            }),
+          },
+        ]
+      : []),
+    {
+      re: /^\/open$/,
+      run: () => ({
+        docType: "TabLauncher",
+        data: null,
+        adminTab: null,
+      }),
+    },
+    {
+      re: /^\/$/,
+      run: () => ({
+        docType: "Home",
+        data: null,
+        adminTab: null,
+      }),
+    },
+  ];
+  for (const { re, run } of matchers) {
     const match = path.match(re);
     if (match) {
       const parsed = run(match);
       return {
         ...parsed,
-        path
+        path,
       };
     }
   }
   return null;
 }
 export function getSafeReturnPath(pathname, search = "") {
-  const path = search && pathname && !String(pathname).includes("?") ? `${pathname}${search}` : String(pathname || "/") || "/";
+  const path =
+    search && pathname && !String(pathname).includes("?")
+      ? `${pathname}${search}`
+      : String(pathname || "/") || "/";
   if (!path.startsWith("/")) return "/";
-  if (path.startsWith("/login") || path.startsWith("/reset-password") || path.startsWith("/setup")) {
+  if (
+    path.startsWith("/login") ||
+    path.startsWith("/reset-password") ||
+    path.startsWith("/setup")
+  ) {
     return "/";
   }
   if (path.startsWith("/client")) return "/";
   return path;
 }
-export function isAgentPathAllowed(docType, {
-  userRole,
-  access,
-  isCommunity,
-  canAccessAdmin
-}) {
+export function isAgentPathAllowed(docType, { userRole, access, isCommunity, canAccessAdmin }) {
   if (!docType) return false;
   if (docType === "Admin") {
     if (canAccessAdmin === true) return true;
@@ -651,14 +691,10 @@ export function routeToMainAppState(parsed) {
     return {
       docType: "Home",
       adminTab: null,
-      resets: true
+      resets: true,
     };
   }
-  const {
-    docType,
-    data,
-    adminTab
-  } = parsed;
+  const { docType, data, adminTab } = parsed;
   const state = {
     docType,
     adminTab: adminTab || null,
@@ -682,7 +718,7 @@ export function routeToMainAppState(parsed) {
     cybersecuriteParams: null,
     campaignsParams: null,
     serviceParams: null,
-    planningParams: null
+    planningParams: null,
   };
   switch (docType) {
     case "ContratDetail":

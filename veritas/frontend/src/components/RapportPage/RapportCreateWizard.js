@@ -7,7 +7,7 @@ import {
   FileTextIcon,
   LaptopMinimalCheckIcon,
   RadioIcon,
-  SearchIcon
+  SearchIcon,
 } from "../Misc/Sidebar/lucideAnimated";
 import styles from "./RapportCreateWizard.module.css";
 
@@ -17,7 +17,7 @@ const REPORT_TYPE_ANIMATED_ICONS = {
   audit: SearchIcon,
   "cahier-recette": BookTextIcon,
   "activite-mensuelle": CalendarDaysIcon,
-  "inventaire-parc": LaptopMinimalCheckIcon
+  "inventaire-parc": LaptopMinimalCheckIcon,
 };
 
 function getClientName(client, copy) {
@@ -53,14 +53,7 @@ function ReportTypeCard({ type, index, comingSoon, selected, badgeSoon, onPick }
   );
 }
 
-function ClientSuggestField({
-  copy,
-  wizard,
-  clients,
-  loading,
-  selectedClientId,
-  onPickClient
-}) {
+function ClientSuggestField({ copy, wizard, clients, loading, selectedClientId, onPickClient }) {
   const rootRef = useRef(null);
   const [query, setQuery] = useState("");
   const [open, setOpen] = useState(false);
@@ -71,11 +64,11 @@ function ClientSuggestField({
     if (q.length < 1) return [];
     const sorted = [...clients].sort((left, right) =>
       getClientName(left, copy).localeCompare(getClientName(right, copy), undefined, {
-        sensitivity: "base"
-      })
+        sensitivity: "base",
+      }),
     );
     return sorted
-      .filter(client => {
+      .filter((client) => {
         const name = getClientName(client, copy).toLowerCase();
         const number = String(client.client_number || client.clientNumber || "").toLowerCase();
         return name.includes(q) || number.includes(q);
@@ -89,7 +82,7 @@ function ClientSuggestField({
 
   useEffect(() => {
     if (!open) return undefined;
-    const onPointerDown = event => {
+    const onPointerDown = (event) => {
       if (rootRef.current?.contains(event.target)) return;
       setOpen(false);
     };
@@ -97,13 +90,13 @@ function ClientSuggestField({
     return () => document.removeEventListener("pointerdown", onPointerDown);
   }, [open]);
 
-  const pick = client => {
+  const pick = (client) => {
     onPickClient(client);
     setQuery("");
     setOpen(false);
   };
 
-  const handleKeyDown = event => {
+  const handleKeyDown = (event) => {
     if (!open && (event.key === "ArrowDown" || event.key === "ArrowUp") && suggestions.length) {
       setOpen(true);
       return;
@@ -114,10 +107,10 @@ function ClientSuggestField({
     }
     if (event.key === "ArrowDown") {
       event.preventDefault();
-      setHighlight(h => Math.min(h + 1, suggestions.length - 1));
+      setHighlight((h) => Math.min(h + 1, suggestions.length - 1));
     } else if (event.key === "ArrowUp") {
       event.preventDefault();
-      setHighlight(h => Math.max(h - 1, 0));
+      setHighlight((h) => Math.max(h - 1, 0));
     } else if (event.key === "Enter") {
       event.preventDefault();
       const client = suggestions[highlight];
@@ -146,7 +139,7 @@ function ClientSuggestField({
           aria-haspopup="listbox"
           aria-autocomplete="list"
           aria-controls="rapport-enterprise-suggest-list"
-          onChange={event => {
+          onChange={(event) => {
             setQuery(event.target.value);
             setOpen(true);
           }}
@@ -195,7 +188,9 @@ function ClientSuggestField({
                   onClick={() => pick(client)}
                 >
                   <span className={styles.clientSuggestOptionName}>{name}</span>
-                  {clientNumber ? <span className={styles.clientSuggestOptionMeta}>{clientNumber}</span> : null}
+                  {clientNumber ? (
+                    <span className={styles.clientSuggestOptionMeta}>{clientNumber}</span>
+                  ) : null}
                 </button>
               );
             })
@@ -217,9 +212,9 @@ export default function ReportCreateWizard({
   onSelectClient,
   selectedReportTypeId,
   onSelectType,
-  onStartReport
+  onStartReport,
 }) {
-  const selectedType = reportTypes.find(type => type.id === selectedReportTypeId) || null;
+  const selectedType = reportTypes.find((type) => type.id === selectedReportTypeId) || null;
 
   useEffect(() => {
     if (step === "client" && !selectedReportTypeId) onStepChange("type");
@@ -230,13 +225,13 @@ export default function ReportCreateWizard({
     ? REPORT_TYPE_ANIMATED_ICONS[selectedType.id] || FileTextIcon
     : null;
 
-  const handlePickType = type => {
+  const handlePickType = (type) => {
     if (type.comingSoon) return;
     onSelectType?.(type.id);
     onStepChange("client");
   };
 
-  const handlePickClient = client => {
+  const handlePickClient = (client) => {
     const clientId = String(client.id);
     onSelectClient(clientId);
     if (selectedReportTypeId) onStartReport(selectedReportTypeId, clientId);
@@ -247,7 +242,11 @@ export default function ReportCreateWizard({
   return (
     <div className={styles.picker} data-guide="report-wizard">
       {step === "type" ? (
-        <section key="type" className={`${styles.stage} ${styles.typeStage} ${styles.stageFade}`} data-guide="report-types">
+        <section
+          key="type"
+          className={`${styles.stage} ${styles.typeStage} ${styles.stageFade}`}
+          data-guide="report-types"
+        >
           <header className={styles.typeHero}>
             <h2 className={styles.typeHeroTitle}>
               <span className={styles.typeHeroTitleText}>{wizard.typeTitle}</span>
@@ -279,7 +278,11 @@ export default function ReportCreateWizard({
       ) : null}
 
       {step === "client" ? (
-        <section key="client" className={`${styles.stage} ${styles.typeStage} ${styles.clientStage} ${styles.stageFade}`} data-guide="report-client">
+        <section
+          key="client"
+          className={`${styles.stage} ${styles.typeStage} ${styles.clientStage} ${styles.stageFade}`}
+          data-guide="report-client"
+        >
           <header className={styles.typeHero}>
             <h2 className={styles.typeHeroTitle}>
               <span className={styles.typeHeroTitleText}>{wizard.clientTitle}</span>

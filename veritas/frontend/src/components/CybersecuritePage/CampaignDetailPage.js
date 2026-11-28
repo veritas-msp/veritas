@@ -1,11 +1,33 @@
 import { useState, useEffect, useLayoutEffect, useRef, useMemo, useCallback } from "react";
 import React from "react";
 import { Icon } from "@iconify/react";
-import { FaArrowLeft, FaTimes, FaFlagCheckered, FaSpinner, FaUndo, FaPause, FaPlay, FaDownload, FaFolderOpen } from "react-icons/fa";
-import { toast } from 'react-toastify';
-import ReactDOM from 'react-dom';
-import { motion, AnimatePresence } from 'framer-motion';
-import { getAllCampaigns, updateClientCampaign, deleteCampaign, launchCampaign, finishCampaign, resetCampaign, pauseCampaign, resumeCampaign, getCampaignStats, downloadCampaignReport, publishCampaignReport } from "../../api/campaigns";
+import {
+  FaArrowLeft,
+  FaTimes,
+  FaFlagCheckered,
+  FaSpinner,
+  FaUndo,
+  FaPause,
+  FaPlay,
+  FaDownload,
+  FaFolderOpen,
+} from "react-icons/fa";
+import { toast } from "react-toastify";
+import ReactDOM from "react-dom";
+import { motion, AnimatePresence } from "framer-motion";
+import {
+  getAllCampaigns,
+  updateClientCampaign,
+  deleteCampaign,
+  launchCampaign,
+  finishCampaign,
+  resetCampaign,
+  pauseCampaign,
+  resumeCampaign,
+  getCampaignStats,
+  downloadCampaignReport,
+  publishCampaignReport,
+} from "../../api/campaigns";
 import { fetchClientsList } from "../../api/clients";
 import { getClientOffice365Credentials, getClientMfaDetails } from "../../api/clientOffice365";
 import CampaignFormModal from "./CampaignFormModal";
@@ -19,7 +41,11 @@ import EnterpriseVaultPanel from "../EnterprisesPage/EnterpriseVaultPanel";
 import { getEnterpriseVaultCopy } from "../EnterprisesPage/enterpriseVaultI18n";
 import { EnterpriseQuickActionButton } from "../EnterprisesPage/EnterpriseFinderTabIcon";
 import ReportSyncProgressModal from "../RapportPage/monitoring/ReportSyncProgressModal";
-import { runSupervisionSyncJobs, syncOffice365ForClient, fillSyncCopy } from "../RapportPage/monitoring/supervisionReportSync";
+import {
+  runSupervisionSyncJobs,
+  syncOffice365ForClient,
+  fillSyncCopy,
+} from "../RapportPage/monitoring/supervisionReportSync";
 import API_BASE_URL from "../../config.js";
 import styles from "./CampaignDetailPage.module.css";
 import enterpriseStyles from "../EnterprisesPage/EnterpriseDetailPage.module.css";
@@ -31,56 +57,71 @@ import { useAppLocale } from "../../hooks/useAppGeneralSettings";
 import { useRegisterPageGuide } from "../../hooks/useRegisterPageGuide";
 import { getCyberModalsCopy } from "./cyberModalsI18n";
 import { getCybersecuritePageCopy } from "./cybersecuritePageI18n";
-import { getCampaignDetailCopy, formatCampaignDetail, formatMicrosoftSyncError } from "./campaignDetailI18n";
+import {
+  getCampaignDetailCopy,
+  formatCampaignDetail,
+  formatMicrosoftSyncError,
+} from "./campaignDetailI18n";
 import { recordCampaignDailyAdoption } from "./campaignAdoptionDaily";
 import { createTrackedAbortController } from "../../utils/pageLoadAbort";
 import { useFinderNavIndicator } from "../UiKit";
-const CAMPAIGN_TYPES = [{
-  value: 'microsoft_security',
-  label: 'Microsoft Security'
-}, {
-  value: 'cybersecurity_training',
-  label: 'Cybersecurity training'
-}, {
-  value: 'rgpd_audit',
-  label: 'GDPR compliance audit'
-}, {
-  value: 'penetration_test',
-  label: 'Penetration test'
-}, {
-  value: 'phishing_simulation',
-  label: 'Phishing simulation'
-}, {
-  value: 'vulnerability_scan',
-  label: 'Vulnerability scan'
-}, {
-  value: 'incident_response',
-  label: 'Incident response'
-}, {
-  value: 'compliance_audit',
-  label: 'Compliance audit'
-}];
-const CAMPAIGN_STATUSES = [{
-  value: 'en_preparation',
-  label: 'In preparation',
-  color: '#fbbf24'
-}, {
-  value: 'active',
-  label: 'Active',
-  color: '#10b981'
-}, {
-  value: 'suspendue',
-  label: 'Paused',
-  color: '#f59e0b'
-}, {
-  value: 'inactive',
-  label: 'Completed',
-  color: '#6b7280'
-}];
-export default function CampaignDetailPage({
-  onNavigate,
-  campaignData
-}) {
+const CAMPAIGN_TYPES = [
+  {
+    value: "microsoft_security",
+    label: "Microsoft Security",
+  },
+  {
+    value: "cybersecurity_training",
+    label: "Cybersecurity training",
+  },
+  {
+    value: "rgpd_audit",
+    label: "GDPR compliance audit",
+  },
+  {
+    value: "penetration_test",
+    label: "Penetration test",
+  },
+  {
+    value: "phishing_simulation",
+    label: "Phishing simulation",
+  },
+  {
+    value: "vulnerability_scan",
+    label: "Vulnerability scan",
+  },
+  {
+    value: "incident_response",
+    label: "Incident response",
+  },
+  {
+    value: "compliance_audit",
+    label: "Compliance audit",
+  },
+];
+const CAMPAIGN_STATUSES = [
+  {
+    value: "en_preparation",
+    label: "In preparation",
+    color: "#fbbf24",
+  },
+  {
+    value: "active",
+    label: "Active",
+    color: "#10b981",
+  },
+  {
+    value: "suspendue",
+    label: "Paused",
+    color: "#f59e0b",
+  },
+  {
+    value: "inactive",
+    label: "Completed",
+    color: "#6b7280",
+  },
+];
+export default function CampaignDetailPage({ onNavigate, campaignData }) {
   const locale = useAppLocale();
   const cyberCopy = useMemo(() => getCyberModalsCopy(locale), [locale]);
   const pageCopy = useMemo(() => getCybersecuritePageCopy(locale), [locale]);
@@ -93,10 +134,19 @@ export default function CampaignDetailPage({
   const CAMPAIGN_DETAIL_O365_CACHE_TTL_MS = 2 * 60 * 1000;
   const CAMPAIGN_DETAIL_CAMPAIGN_CACHE_TTL_MS = 30 * 1000;
   const initialCampaign = campaignData?.campaign || campaignData || null;
-  const [campaign, setCampaign] = useState(initialCampaign ? {
-    ...initialCampaign,
-    objectif_adoption: initialCampaign.objectif_adoption !== undefined && initialCampaign.objectif_adoption !== null && initialCampaign.objectif_adoption !== '' ? Number(initialCampaign.objectif_adoption) : ''
-  } : null);
+  const [campaign, setCampaign] = useState(
+    initialCampaign
+      ? {
+          ...initialCampaign,
+          objectif_adoption:
+            initialCampaign.objectif_adoption !== undefined &&
+            initialCampaign.objectif_adoption !== null &&
+            initialCampaign.objectif_adoption !== ""
+              ? Number(initialCampaign.objectif_adoption)
+              : "",
+        }
+      : null,
+  );
   const [loading] = useState(false);
   const [error, setError] = useState(null);
   const [campaignModalOpen, setCampaignModalOpen] = useState(false);
@@ -113,7 +163,7 @@ export default function CampaignDetailPage({
     phase: "running",
     items: [],
     currentIndex: 0,
-    etaMs: null
+    etaMs: null,
   });
   const syncAbortControllerRef = useRef(null);
   const syncProgressCancelRef = useRef(false);
@@ -138,7 +188,9 @@ export default function CampaignDetailPage({
   const [downloadingReport, setDownloadingReport] = useState(false);
   const [activeSection, setActiveSection] = useState("overview");
   const [mainContentEnter, setMainContentEnter] = useState(true);
-  const { trackRef: campaignTabTrackRef, indicator: campaignTabIndicator } = useFinderNavIndicator([activeSection]);
+  const { trackRef: campaignTabTrackRef, indicator: campaignTabIndicator } = useFinderNavIndicator([
+    activeSection,
+  ]);
   const [dailyAdoptionTrend, setDailyAdoptionTrend] = useState({
     today: null,
     previousDay: null,
@@ -146,7 +198,7 @@ export default function CampaignDetailPage({
     day7: null,
     delta7: null,
     day30: null,
-    delta30: null
+    delta30: null,
   });
 
   useLayoutEffect(() => {
@@ -170,42 +222,61 @@ export default function CampaignDetailPage({
   }, [activeSection]);
   const initialData = campaignData?.campaign || campaignData || {};
   const [editForm, setEditForm] = useState({
-    client_id: initialData?.client_id || '',
-    name: initialData?.name || '',
-    type: initialData?.type || '',
-    provider: initialData?.provider || 'microsoft',
-    tenant_id: initialData?.tenant_id || '',
-    azure_credential_id: initialData?.azure_credential_id || '',
-    status: initialData?.status || '',
-    start_date: initialData?.start_date ? initialData.start_date.split('T')[0] : '',
-    end_date: initialData?.end_date ? initialData.end_date.split('T')[0] : '',
+    client_id: initialData?.client_id || "",
+    name: initialData?.name || "",
+    type: initialData?.type || "",
+    provider: initialData?.provider || "microsoft",
+    tenant_id: initialData?.tenant_id || "",
+    azure_credential_id: initialData?.azure_credential_id || "",
+    status: initialData?.status || "",
+    start_date: initialData?.start_date ? initialData.start_date.split("T")[0] : "",
+    end_date: initialData?.end_date ? initialData.end_date.split("T")[0] : "",
     global_progress: initialData?.global_progress || 0,
-    description: initialData?.description || '',
-    objectif_adoption: initialData?.objectif_adoption !== undefined && initialData?.objectif_adoption !== null && initialData?.objectif_adoption !== '' ? Number(initialData?.objectif_adoption) : ''
+    description: initialData?.description || "",
+    objectif_adoption:
+      initialData?.objectif_adoption !== undefined &&
+      initialData?.objectif_adoption !== null &&
+      initialData?.objectif_adoption !== ""
+        ? Number(initialData?.objectif_adoption)
+        : "",
   });
   useEffect(() => {
     const dataToUse = campaignData?.campaign || campaignData;
     if (dataToUse) {
-      setCampaign(dataToUse ? {
-        ...dataToUse,
-        objectif_adoption: dataToUse.objectif_adoption !== undefined && dataToUse.objectif_adoption !== null && dataToUse.objectif_adoption !== '' ? Number(dataToUse.objectif_adoption) : ''
-      } : null);
+      setCampaign(
+        dataToUse
+          ? {
+              ...dataToUse,
+              objectif_adoption:
+                dataToUse.objectif_adoption !== undefined &&
+                dataToUse.objectif_adoption !== null &&
+                dataToUse.objectif_adoption !== ""
+                  ? Number(dataToUse.objectif_adoption)
+                  : "",
+            }
+          : null,
+      );
       setEditForm({
-        client_id: dataToUse.client_id || '',
-        name: dataToUse.name || '',
-        type: dataToUse.type || '',
-        provider: dataToUse.provider || 'microsoft',
-        tenant_id: dataToUse.tenant_id || '',
-        azure_credential_id: dataToUse.azure_credential_id || '',
-        status: dataToUse.status || '',
-        start_date: dataToUse.start_date ? dataToUse.start_date.split('T')[0] : '',
-        end_date: dataToUse.end_date ? dataToUse.end_date.split('T')[0] : '',
+        client_id: dataToUse.client_id || "",
+        name: dataToUse.name || "",
+        type: dataToUse.type || "",
+        provider: dataToUse.provider || "microsoft",
+        tenant_id: dataToUse.tenant_id || "",
+        azure_credential_id: dataToUse.azure_credential_id || "",
+        status: dataToUse.status || "",
+        start_date: dataToUse.start_date ? dataToUse.start_date.split("T")[0] : "",
+        end_date: dataToUse.end_date ? dataToUse.end_date.split("T")[0] : "",
         global_progress: dataToUse.global_progress || 0,
-        description: dataToUse.description || '',
-        objectif_adoption: dataToUse.objectif_adoption !== undefined && dataToUse.objectif_adoption !== null && dataToUse.objectif_adoption !== '' ? Number(dataToUse.objectif_adoption) : ''
+        description: dataToUse.description || "",
+        objectif_adoption:
+          dataToUse.objectif_adoption !== undefined &&
+          dataToUse.objectif_adoption !== null &&
+          dataToUse.objectif_adoption !== ""
+            ? Number(dataToUse.objectif_adoption)
+            : "",
       });
       loadClients();
-      if (dataToUse.type === 'microsoft_security' && dataToUse.client_id) {
+      if (dataToUse.type === "microsoft_security" && dataToUse.client_id) {
         setInitialFetchDone(false);
         checkOffice365Credentials();
         Promise.all([loadCampaignStats(), loadO365LastSync(dataToUse.client_id)]).finally(() => {
@@ -240,10 +311,13 @@ export default function CampaignDetailPage({
   };
   const writeCache = (key, data) => {
     try {
-      sessionStorage.setItem(key, JSON.stringify({
-        savedAt: Date.now(),
-        data
-      }));
+      sessionStorage.setItem(
+        key,
+        JSON.stringify({
+          savedAt: Date.now(),
+          data,
+        }),
+      );
     } catch {}
   };
   useEffect(() => {
@@ -263,41 +337,58 @@ export default function CampaignDetailPage({
         campaignControllerRef.current?.abort();
         const controller = createTrackedAbortController();
         campaignControllerRef.current = controller;
-        allCampaigns = await getAllCampaigns({
-          client_id: campaign.client_id
-        }, {
-          signal: controller.signal
-        });
+        allCampaigns = await getAllCampaigns(
+          {
+            client_id: campaign.client_id,
+          },
+          {
+            signal: controller.signal,
+          },
+        );
         if (controller.signal.aborted) return;
         writeCache(campaignCacheKey, Array.isArray(allCampaigns) ? allCampaigns : []);
       }
-      const updatedCampaign = allCampaigns.find(c => c.id === campaign.id);
+      const updatedCampaign = allCampaigns.find((c) => c.id === campaign.id);
       if (updatedCampaign) {
-        setCampaign(updatedCampaign ? {
-          ...updatedCampaign,
-          objectif_adoption: updatedCampaign.objectif_adoption !== undefined && updatedCampaign.objectif_adoption !== null && updatedCampaign.objectif_adoption !== '' ? Number(updatedCampaign.objectif_adoption) : ''
-        } : null);
+        setCampaign(
+          updatedCampaign
+            ? {
+                ...updatedCampaign,
+                objectif_adoption:
+                  updatedCampaign.objectif_adoption !== undefined &&
+                  updatedCampaign.objectif_adoption !== null &&
+                  updatedCampaign.objectif_adoption !== ""
+                    ? Number(updatedCampaign.objectif_adoption)
+                    : "",
+              }
+            : null,
+        );
         setEditForm({
-          client_id: updatedCampaign.client_id || '',
-          name: updatedCampaign.name || '',
-          type: updatedCampaign.type || '',
-          provider: updatedCampaign.provider || 'microsoft',
-          tenant_id: updatedCampaign.tenant_id || '',
-          azure_credential_id: updatedCampaign.azure_credential_id || '',
-          status: updatedCampaign.status || '',
-          start_date: updatedCampaign.start_date ? updatedCampaign.start_date.split('T')[0] : '',
-          end_date: updatedCampaign.end_date ? updatedCampaign.end_date.split('T')[0] : '',
+          client_id: updatedCampaign.client_id || "",
+          name: updatedCampaign.name || "",
+          type: updatedCampaign.type || "",
+          provider: updatedCampaign.provider || "microsoft",
+          tenant_id: updatedCampaign.tenant_id || "",
+          azure_credential_id: updatedCampaign.azure_credential_id || "",
+          status: updatedCampaign.status || "",
+          start_date: updatedCampaign.start_date ? updatedCampaign.start_date.split("T")[0] : "",
+          end_date: updatedCampaign.end_date ? updatedCampaign.end_date.split("T")[0] : "",
           global_progress: updatedCampaign.global_progress || 0,
-          description: updatedCampaign.description || '',
-          objectif_adoption: updatedCampaign.objectif_adoption !== undefined && updatedCampaign.objectif_adoption !== null && updatedCampaign.objectif_adoption !== '' ? Number(updatedCampaign.objectif_adoption) : ''
+          description: updatedCampaign.description || "",
+          objectif_adoption:
+            updatedCampaign.objectif_adoption !== undefined &&
+            updatedCampaign.objectif_adoption !== null &&
+            updatedCampaign.objectif_adoption !== ""
+              ? Number(updatedCampaign.objectif_adoption)
+              : "",
         });
       }
-      if (refreshStats && campaign.type === 'microsoft_security' && campaign.client_id) {
+      if (refreshStats && campaign.type === "microsoft_security" && campaign.client_id) {
         await loadCampaignStats();
         await loadO365LastSync(campaign.client_id);
       }
     } catch (error) {
-      console.error('❌ CampaignDetailPage - Error while loading:', error);
+      console.error("❌ CampaignDetailPage - Error while loading:", error);
       setError(detailCopy.loadError);
     }
   };
@@ -307,7 +398,10 @@ export default function CampaignDetailPage({
         const raw = sessionStorage.getItem(CAMPAIGN_DETAIL_CLIENTS_CACHE_KEY);
         if (raw) {
           const parsed = JSON.parse(raw);
-          const isFresh = parsed?.savedAt && Array.isArray(parsed?.data) && Date.now() - parsed.savedAt < CAMPAIGN_DETAIL_CLIENTS_CACHE_TTL_MS;
+          const isFresh =
+            parsed?.savedAt &&
+            Array.isArray(parsed?.data) &&
+            Date.now() - parsed.savedAt < CAMPAIGN_DETAIL_CLIENTS_CACHE_TTL_MS;
           if (isFresh) {
             setClients(parsed.data);
             return;
@@ -318,20 +412,23 @@ export default function CampaignDetailPage({
       const controller = createTrackedAbortController();
       clientsControllerRef.current = controller;
       const clientsData = await fetchClientsList({
-        signal: controller.signal
+        signal: controller.signal,
       });
       if (controller.signal.aborted) return;
       const normalized = Array.isArray(clientsData) ? clientsData : [];
       setClients(normalized);
       try {
-        sessionStorage.setItem(CAMPAIGN_DETAIL_CLIENTS_CACHE_KEY, JSON.stringify({
-          savedAt: Date.now(),
-          data: normalized
-        }));
+        sessionStorage.setItem(
+          CAMPAIGN_DETAIL_CLIENTS_CACHE_KEY,
+          JSON.stringify({
+            savedAt: Date.now(),
+            data: normalized,
+          }),
+        );
       } catch {}
     } catch (error) {
       if (error?.name === "AbortError") return;
-      console.error('Error loading clients:', error);
+      console.error("Error loading clients:", error);
     }
   };
   const checkOffice365Credentials = async () => {
@@ -342,20 +439,20 @@ export default function CampaignDetailPage({
       const result = await getClientOffice365Credentials(dataToUse.client_id);
       setOffice365Credentials(result.success && result.credentials ? result.credentials : null);
     } catch (error) {
-      console.error('Error verifying credentials Office365:', error);
+      console.error("Error verifying credentials Office365:", error);
       setOffice365Credentials(null);
     } finally {
       setCheckingCredentials(false);
     }
   };
-  const handleStepsCountUpdate = count => {
+  const handleStepsCountUpdate = (count) => {
     setCampaignStepsCount(count);
   };
   const loadCampaignStats = async (options = {}) => {
     const skipCache = options?.skipCache === true;
     try {
       const campaignToUse = campaign || campaignData;
-      if (campaignToUse && campaignToUse.client_id && campaignToUse.type === 'microsoft_security') {
+      if (campaignToUse && campaignToUse.client_id && campaignToUse.type === "microsoft_security") {
         const statsCacheKey = `campaign_detail_stats_cache_v1:${campaignToUse.client_id}:${campaignToUse.id}`;
         if (!skipCache) {
           const cached = readCache(statsCacheKey, CAMPAIGN_DETAIL_STATS_CACHE_TTL_MS);
@@ -368,7 +465,7 @@ export default function CampaignDetailPage({
         const controller = createTrackedAbortController();
         statsControllerRef.current = controller;
         const statsData = await getCampaignStats(campaignToUse.client_id, campaignToUse.id, {
-          signal: controller.signal
+          signal: controller.signal,
         });
         if (controller.signal.aborted) return;
         setCampaignStats(statsData);
@@ -376,7 +473,7 @@ export default function CampaignDetailPage({
       }
     } catch (error) {
       if (error?.name === "AbortError") return;
-      console.error('Error while loading des statistiques:', error);
+      console.error("Error while loading des statistiques:", error);
       setCampaignStats(null);
     }
   };
@@ -396,8 +493,8 @@ export default function CampaignDetailPage({
       const controller = createTrackedAbortController();
       o365ControllerRef.current = controller;
       const response = await fetch(`${API_BASE_URL}/clients/${clientId}/o365`, {
-        credentials: 'include',
-        signal: controller.signal
+        credentials: "include",
+        signal: controller.signal,
       });
       if (controller.signal.aborted) return;
       if (!response.ok) return;
@@ -413,12 +510,12 @@ export default function CampaignDetailPage({
       }
     } catch (error) {
       if (error?.name === "AbortError") return;
-      console.error('Error while loading de la date de synchro O365:', error);
+      console.error("Error while loading de la date de synchro O365:", error);
       setLastSyncO365(null);
     }
   };
   const handleMicrosoftSync = async () => {
-    if (!campaign || !campaign.client_id || campaign.type !== 'microsoft_security') return;
+    if (!campaign || !campaign.client_id || campaign.type !== "microsoft_security") return;
     if (syncInFlightRef.current || syncLoading || syncProgress.open) return;
     if (!office365Credentials) {
       toast.error(detailCopy.actions.needEntra);
@@ -436,187 +533,228 @@ export default function CampaignDetailPage({
     syncInFlightRef.current = true;
     const endDate = new Date();
     const startDate = new Date(endDate.getTime() - 30 * 24 * 60 * 60 * 1000);
-    const jobs = [{
-      id: "office365",
-      group: "office365",
-      label: syncCopy.office365 || "Microsoft 365",
-      estimatedMs: 45000,
-      run: async () => {
-        if (typeof window !== 'undefined' && typeof window.__office365SyncTrigger === 'function') {
-          try {
-            window.__office365SyncTrigger();
-          } catch (e) {
-            console.error('Error syncing via the O365 module:', e);
+    const jobs = [
+      {
+        id: "office365",
+        group: "office365",
+        label: syncCopy.office365 || "Microsoft 365",
+        estimatedMs: 45000,
+        run: async () => {
+          if (
+            typeof window !== "undefined" &&
+            typeof window.__office365SyncTrigger === "function"
+          ) {
+            try {
+              window.__office365SyncTrigger();
+            } catch (e) {
+              console.error("Error syncing via the O365 module:", e);
+            }
           }
-        }
-        const result = await syncOffice365ForClient(targetClientId, startDate, endDate, {
-          signal: abortController.signal
-        }).catch(err => {
-          throw new Error(formatMicrosoftSyncError({
-            error: err?.message
-          }, detailCopy));
-        });
-        if (currentSyncClientIdRef.current !== targetClientId) {
-          return;
-        }
-        let expectedTenantId = null;
-        try {
-          const credResponse = await fetch(`${API_BASE_URL}/client-office365/${targetClientId}`, {
-            headers: {
-              'Content-Type': 'application/json'
-            },
-            credentials: 'include',
-            signal: abortController.signal
+          const result = await syncOffice365ForClient(targetClientId, startDate, endDate, {
+            signal: abortController.signal,
+          }).catch((err) => {
+            throw new Error(
+              formatMicrosoftSyncError(
+                {
+                  error: err?.message,
+                },
+                detailCopy,
+              ),
+            );
           });
-          if (credResponse.ok) {
-            const credResult = await credResponse.json();
-            expectedTenantId = credResult?.credentials?.tenantId || null;
+          if (currentSyncClientIdRef.current !== targetClientId) {
+            return;
           }
-        } catch (credErr) {
-          if (credErr.name === 'AbortError') {
-            throw credErr;
-          }
-        }
-        if (expectedTenantId && result.data?.tenantId && result.data.tenantId !== expectedTenantId) {
-          throw new Error(`Synced data does not match client ${targetClientId}. Expected TenantId: ${expectedTenantId}, received: ${result.data.tenantId}`);
-        }
-        if (result.lastUpdate) {
-          setLastSyncO365(result.lastUpdate);
-        }
-        return result;
-      }
-    }, {
-      id: "refresh-stats",
-      group: "refresh",
-      label: syncCopy.refreshStats || "Actualisation des statistiques",
-      estimatedMs: 8000,
-      run: async () => {
-        if (currentSyncClientIdRef.current !== targetClientId) {
-          return;
-        }
-        await loadO365LastSync(targetClientId, {
-          skipCache: true
-        });
-        await loadCampaignStats({
-          skipCache: true
-        });
-        await loadCampaignDetails({
-          refreshStats: false,
-          skipCache: true
-        });
-        const campaignToUse = campaign || campaignData;
-        if (campaignToUse?.client_id && campaignToUse?.id) {
+          let expectedTenantId = null;
           try {
-            sessionStorage.removeItem(`campaign_detail_stats_cache_v1:${campaignToUse.client_id}:${campaignToUse.id}`);
+            const credResponse = await fetch(`${API_BASE_URL}/client-office365/${targetClientId}`, {
+              headers: {
+                "Content-Type": "application/json",
+              },
+              credentials: "include",
+              signal: abortController.signal,
+            });
+            if (credResponse.ok) {
+              const credResult = await credResponse.json();
+              expectedTenantId = credResult?.credentials?.tenantId || null;
+            }
+          } catch (credErr) {
+            if (credErr.name === "AbortError") {
+              throw credErr;
+            }
+          }
+          if (
+            expectedTenantId &&
+            result.data?.tenantId &&
+            result.data.tenantId !== expectedTenantId
+          ) {
+            throw new Error(
+              `Synced data does not match client ${targetClientId}. Expected TenantId: ${expectedTenantId}, received: ${result.data.tenantId}`,
+            );
+          }
+          if (result.lastUpdate) {
+            setLastSyncO365(result.lastUpdate);
+          }
+          return result;
+        },
+      },
+      {
+        id: "refresh-stats",
+        group: "refresh",
+        label: syncCopy.refreshStats || "Actualisation des statistiques",
+        estimatedMs: 8000,
+        run: async () => {
+          if (currentSyncClientIdRef.current !== targetClientId) {
+            return;
+          }
+          await loadO365LastSync(targetClientId, {
+            skipCache: true,
+          });
+          await loadCampaignStats({
+            skipCache: true,
+          });
+          await loadCampaignDetails({
+            refreshStats: false,
+            skipCache: true,
+          });
+          const campaignToUse = campaign || campaignData;
+          if (campaignToUse?.client_id && campaignToUse?.id) {
+            try {
+              sessionStorage.removeItem(
+                `campaign_detail_stats_cache_v1:${campaignToUse.client_id}:${campaignToUse.id}`,
+              );
+            } catch {
+              // ignore
+            }
+          }
+          try {
+            sessionStorage.removeItem(`campaign_detail_o365_sync_cache_v1:${targetClientId}`);
           } catch {
             // ignore
           }
-        }
-        try {
-          sessionStorage.removeItem(`campaign_detail_o365_sync_cache_v1:${targetClientId}`);
-        } catch {
-          // ignore
-        }
-        try {
-          await getClientMfaDetails(targetClientId);
-        } catch (mfaErr) {
-          console.error('Error while loading MFA details after sync:', mfaErr);
-        }
-        setSyncTrigger(t => t + 1);
-      }
-    }];
+          try {
+            await getClientMfaDetails(targetClientId);
+          } catch (mfaErr) {
+            console.error("Error while loading MFA details after sync:", mfaErr);
+          }
+          setSyncTrigger((t) => t + 1);
+        },
+      },
+    ];
     const initialEta = jobs.reduce((sum, job) => sum + (job.estimatedMs || 5000), 0);
     setSyncLoading(true);
     setSyncProgress({
       open: true,
       phase: "running",
-      items: jobs.map(job => ({
+      items: jobs.map((job) => ({
         id: job.id,
         label: job.label,
         state: "pending",
-        error: null
+        error: null,
       })),
       currentIndex: 0,
-      etaMs: initialEta
+      etaMs: initialEta,
     });
     const patchItem = (index, patch) => {
-      setSyncProgress(prev => {
-        const items = prev.items.map((item, itemIndex) => itemIndex === index ? {
-          ...item,
-          ...patch
-        } : item);
+      setSyncProgress((prev) => {
+        const items = prev.items.map((item, itemIndex) =>
+          itemIndex === index
+            ? {
+                ...item,
+                ...patch,
+              }
+            : item,
+        );
         return {
           ...prev,
           items,
-          currentIndex: index
+          currentIndex: index,
         };
       });
     };
     try {
       const result = await runSupervisionSyncJobs(jobs, {
-        isCancelled: () => syncProgressCancelRef.current || abortController.signal.aborted || currentSyncClientIdRef.current !== targetClientId,
+        isCancelled: () =>
+          syncProgressCancelRef.current ||
+          abortController.signal.aborted ||
+          currentSyncClientIdRef.current !== targetClientId,
         signal: abortController.signal,
-        onProgress: event => {
+        onProgress: (event) => {
           if (syncProgressCancelRef.current || abortController.signal.aborted) return;
           if (event.type === "item") {
             patchItem(event.index, {
               state: event.state,
-              error: event.error || null
+              error: event.error || null,
             });
             return;
           }
           if (event.type === "tick" || event.type === "start") {
-            setSyncProgress(prev => ({
+            setSyncProgress((prev) => ({
               ...prev,
               etaMs: event.etaMs,
-              currentIndex: event.completed != null ? Math.min(event.completed, jobs.length - 1) : prev.currentIndex
+              currentIndex:
+                event.completed != null
+                  ? Math.min(event.completed, jobs.length - 1)
+                  : prev.currentIndex,
             }));
           }
-        }
+        },
       });
       if (currentSyncClientIdRef.current !== targetClientId) {
         return;
       }
       const cancelled = result.cancelled || syncProgressCancelRef.current;
-      setSyncProgress(prev => ({
+      setSyncProgress((prev) => ({
         ...prev,
         phase: cancelled || prev.phase === "cancelled" ? "cancelled" : "done",
         etaMs: 0,
-        items: prev.items.map(item => item.state === "running" ? {
-          ...item,
-          state: "pending"
-        } : item)
+        items: prev.items.map((item) =>
+          item.state === "running"
+            ? {
+                ...item,
+                state: "pending",
+              }
+            : item,
+        ),
       }));
       if (cancelled) {
         return;
       } else if (result.fail === 0) {
-        toast.success(fillSyncCopy(syncCopy.successToast, {
-          ok: result.ok,
-          total: jobs.length
-        }) || detailCopy.toasts.syncOk);
+        toast.success(
+          fillSyncCopy(syncCopy.successToast, {
+            ok: result.ok,
+            total: jobs.length,
+          }) || detailCopy.toasts.syncOk,
+        );
       } else if (result.ok > 0) {
-        toast.warning(fillSyncCopy(syncCopy.partialToast, {
-          ok: result.ok,
-          fail: result.fail
-        }));
+        toast.warning(
+          fillSyncCopy(syncCopy.partialToast, {
+            ok: result.ok,
+            fail: result.fail,
+          }),
+        );
       } else {
         toast.error(syncCopy.failToast || detailCopy.toasts.syncError);
       }
     } catch (error) {
-      if (error.name === 'AbortError') {
+      if (error.name === "AbortError") {
         return;
       }
-      console.error('Error during sync:', error);
+      console.error("Error during sync:", error);
       if (currentSyncClientIdRef.current === targetClientId) {
-        setSyncProgress(prev => ({
+        setSyncProgress((prev) => ({
           ...prev,
           phase: "done",
           etaMs: 0,
-          items: prev.items.map(item => item.state === "running" ? {
-            ...item,
-            state: "error",
-            error: error?.message || null
-          } : item)
+          items: prev.items.map((item) =>
+            item.state === "running"
+              ? {
+                  ...item,
+                  state: "error",
+                  error: error?.message || null,
+                }
+              : item,
+          ),
         }));
         toast.error(error.message || detailCopy.toasts.syncError);
       }
@@ -642,25 +780,29 @@ export default function CampaignDetailPage({
     } catch {
       // ignore
     }
-    setSyncProgress(prev => {
+    setSyncProgress((prev) => {
       if (!prev.open || prev.phase !== "running") return prev;
       return {
         ...prev,
         phase: "cancelled",
         etaMs: 0,
-        items: prev.items.map(item => item.state === "running" ? {
-          ...item,
-          state: "pending"
-        } : item)
+        items: prev.items.map((item) =>
+          item.state === "running"
+            ? {
+                ...item,
+                state: "pending",
+              }
+            : item,
+        ),
       };
     });
     const syncCopy = detailCopy.syncProgress || {};
     toast.info(syncCopy.cancelledToast || syncCopy.cancelled);
   };
   const closeSyncProgressModal = () => {
-    setSyncProgress(prev => ({
+    setSyncProgress((prev) => ({
       ...prev,
-      open: false
+      open: false,
     }));
   };
   const handleLaunchCampaign = async () => {
@@ -670,13 +812,13 @@ export default function CampaignDetailPage({
       await launchCampaign(campaign.client_id, campaign.id);
       toast.success(detailCopy.toasts.launched);
       await loadCampaignDetails();
-      if (campaign.type === 'microsoft_security') {
+      if (campaign.type === "microsoft_security") {
         await loadCampaignStats({
-          skipCache: true
+          skipCache: true,
         });
       }
     } catch (error) {
-      console.error('Error lors du lancement:', error);
+      console.error("Error lors du lancement:", error);
       toast.error(error.message || detailCopy.toasts.launchError);
     } finally {
       setActionLoading(false);
@@ -689,13 +831,13 @@ export default function CampaignDetailPage({
       await pauseCampaign(campaign.client_id, campaign.id);
       toast.success(detailCopy.toasts.paused);
       await loadCampaignDetails();
-      if (campaign.type === 'microsoft_security') {
+      if (campaign.type === "microsoft_security") {
         await loadCampaignStats({
-          skipCache: true
+          skipCache: true,
         });
       }
     } catch (error) {
-      console.error('Error lors de la mise en pause:', error);
+      console.error("Error lors de la mise en pause:", error);
       toast.error(error.message || detailCopy.toasts.pauseError);
     } finally {
       setActionLoading(false);
@@ -708,13 +850,13 @@ export default function CampaignDetailPage({
       await resumeCampaign(campaign.client_id, campaign.id);
       toast.success(detailCopy.toasts.resumed);
       await loadCampaignDetails();
-      if (campaign.type === 'microsoft_security') {
+      if (campaign.type === "microsoft_security") {
         await loadCampaignStats({
-          skipCache: true
+          skipCache: true,
         });
       }
     } catch (error) {
-      console.error('Error lors de la reprise:', error);
+      console.error("Error lors de la reprise:", error);
       toast.error(error.message || detailCopy.toasts.resumeError);
     } finally {
       setActionLoading(false);
@@ -725,7 +867,10 @@ export default function CampaignDetailPage({
     try {
       setActionLoading(true);
       const updated = await updateClientCampaign(campaign.client_id, campaign.id, patch);
-      const next = updated && typeof updated === "object" ? { ...campaign, ...updated, ...patch } : { ...campaign, ...patch };
+      const next =
+        updated && typeof updated === "object"
+          ? { ...campaign, ...updated, ...patch }
+          : { ...campaign, ...patch };
       setCampaign(next);
       if (successMessage) toast.success(successMessage);
     } catch (error) {
@@ -742,10 +887,7 @@ export default function CampaignDetailPage({
     const current = campaign[field] ? String(campaign[field]).slice(0, 10) : "";
     const next = value || "";
     if (current === next) return;
-    await patchCampaignFields(
-      { [field]: next || null },
-      detailCopy.toasts.updated
-    );
+    await patchCampaignFields({ [field]: next || null }, detailCopy.toasts.updated);
   };
 
   const handleFinishCampaign = async () => {
@@ -754,18 +896,18 @@ export default function CampaignDetailPage({
       setActionLoading(true);
       await finishCampaign(campaign.client_id, campaign.id);
       toast.success(detailCopy.toasts.finished);
-      if (campaign.type === 'microsoft_security') {
+      if (campaign.type === "microsoft_security") {
         setPublishVisibleToClient(false);
         setShowPublishReportModal(true);
       }
       await loadCampaignDetails();
-      if (campaign.type === 'microsoft_security') {
+      if (campaign.type === "microsoft_security") {
         await loadCampaignStats({
-          skipCache: true
+          skipCache: true,
         });
       }
     } catch (error) {
-      console.error('Error lors de la fin:', error);
+      console.error("Error lors de la fin:", error);
       toast.error(error.message || detailCopy.toasts.finishError);
     } finally {
       setActionLoading(false);
@@ -775,8 +917,15 @@ export default function CampaignDetailPage({
     if (!campaign?.client_id || !campaign?.id) return;
     try {
       setDownloadingReport(true);
-      const safeName = String(campaign.name || campaign.id).replace(/[<>:"/\\|?*]+/g, " ").trim().replace(/\s+/g, "_");
-      await downloadCampaignReport(campaign.client_id, campaign.id, `Campaign_report_${safeName}.pdf`);
+      const safeName = String(campaign.name || campaign.id)
+        .replace(/[<>:"/\\|?*]+/g, " ")
+        .trim()
+        .replace(/\s+/g, "_");
+      await downloadCampaignReport(
+        campaign.client_id,
+        campaign.id,
+        `Campaign_report_${safeName}.pdf`,
+      );
       toast.success(detailCopy.toasts.reportDownloaded);
     } catch (error) {
       console.error("Error téléchargement rapport:", error);
@@ -795,10 +944,14 @@ export default function CampaignDetailPage({
       setPublishingReport(true);
       const result = await publishCampaignReport(campaign.client_id, campaign.id, {
         visibleToClient: publishVisibleToClient,
-        description: `PDF report for campaign « ${campaign.name || campaign.id} »`
+        description: `PDF report for campaign « ${campaign.name || campaign.id} »`,
       });
       setShowPublishReportModal(false);
-      toast.success(result?.visibleToClient ? detailCopy.toasts.reportPublishedPortal : detailCopy.toasts.reportPublishedInternal);
+      toast.success(
+        result?.visibleToClient
+          ? detailCopy.toasts.reportPublishedPortal
+          : detailCopy.toasts.reportPublishedInternal,
+      );
     } catch (error) {
       console.error("Error publication rapport:", error);
       toast.error(error.message || detailCopy.toasts.reportPublishError);
@@ -814,47 +967,53 @@ export default function CampaignDetailPage({
       await resetCampaign(campaign.client_id, campaign.id);
       toast.success(detailCopy.toasts.resetOk);
       await loadCampaignDetails();
-      if (campaign.type === 'microsoft_security') {
+      if (campaign.type === "microsoft_security") {
         await loadCampaignStats({
-          skipCache: true
+          skipCache: true,
         });
       }
     } catch (error) {
-      console.error('Error lors de la remise à zéro:', error);
+      console.error("Error lors de la remise à zéro:", error);
       toast.error(error.message || detailCopy.toasts.resetError);
     } finally {
       setActionLoading(false);
     }
   };
-  const getTypeInfo = type => {
-    const label = campaignsCopy?.types?.[type] || CAMPAIGN_TYPES.find(t => t.value === type)?.label || type;
+  const getTypeInfo = (type) => {
+    const label =
+      campaignsCopy?.types?.[type] || CAMPAIGN_TYPES.find((t) => t.value === type)?.label || type;
     return {
       value: type,
-      label
+      label,
     };
   };
-  const getStatusInfo = status => {
-    const base = CAMPAIGN_STATUSES.find(s => s.value === status) || CAMPAIGN_STATUSES[0];
+  const getStatusInfo = (status) => {
+    const base = CAMPAIGN_STATUSES.find((s) => s.value === status) || CAMPAIGN_STATUSES[0];
     return {
       ...base,
-      label: campaignsCopy?.statuses?.[status] || base.label
+      label: campaignsCopy?.statuses?.[status] || base.label,
     };
   };
   const openCampaignEditModal = () => {
     if (!campaign) return;
     setEditForm({
-      client_id: campaign.client_id || '',
-      name: campaign.name || '',
-      type: campaign.type || 'microsoft_security',
-      provider: campaign.provider || 'microsoft',
-      tenant_id: campaign.tenant_id || '',
-      azure_credential_id: campaign.azure_credential_id || '',
-      status: campaign.status || '',
-      start_date: campaign.start_date ? campaign.start_date.split('T')[0] : '',
-      end_date: campaign.end_date ? campaign.end_date.split('T')[0] : '',
+      client_id: campaign.client_id || "",
+      name: campaign.name || "",
+      type: campaign.type || "microsoft_security",
+      provider: campaign.provider || "microsoft",
+      tenant_id: campaign.tenant_id || "",
+      azure_credential_id: campaign.azure_credential_id || "",
+      status: campaign.status || "",
+      start_date: campaign.start_date ? campaign.start_date.split("T")[0] : "",
+      end_date: campaign.end_date ? campaign.end_date.split("T")[0] : "",
       global_progress: campaign.global_progress || 0,
-      description: campaign.description || '',
-      objectif_adoption: campaign.objectif_adoption !== undefined && campaign.objectif_adoption !== null && campaign.objectif_adoption !== '' ? Number(campaign.objectif_adoption) : ''
+      description: campaign.description || "",
+      objectif_adoption:
+        campaign.objectif_adoption !== undefined &&
+        campaign.objectif_adoption !== null &&
+        campaign.objectif_adoption !== ""
+          ? Number(campaign.objectif_adoption)
+          : "",
     });
     setCampaignModalOpen(true);
   };
@@ -867,15 +1026,15 @@ export default function CampaignDetailPage({
       toast.success(detailCopy.toasts.updated);
       setCampaign({
         ...campaign,
-        ...editForm
+        ...editForm,
       });
       setCampaignModalOpen(false);
       await loadCampaignDetails({
         refreshStats: false,
-        skipCache: true
+        skipCache: true,
       });
     } catch (error) {
-      console.error('Error lors de la mise à jour:', error);
+      console.error("Error lors de la mise à jour:", error);
       toast.error(detailCopy.toasts.updateError);
     } finally {
       setSaving(false);
@@ -889,13 +1048,17 @@ export default function CampaignDetailPage({
       invalidateCampaignsPageCache();
       toast.success(detailCopy.toasts.deleted);
       setDeleteModalOpen(false);
-      onNavigate('Campaigns', {
-        refresh: Date.now()
-      }, {
-        closeCurrent: true
-      });
+      onNavigate(
+        "Campaigns",
+        {
+          refresh: Date.now(),
+        },
+        {
+          closeCurrent: true,
+        },
+      );
     } catch (error) {
-      console.error('Error during deletion:', error);
+      console.error("Error during deletion:", error);
       toast.error(detailCopy.toasts.deleteError);
     } finally {
       setDeletingCampaign(false);
@@ -919,7 +1082,7 @@ export default function CampaignDetailPage({
         day7: null,
         delta7: null,
         day30: null,
-        delta30: null
+        delta30: null,
       });
       return;
     }
@@ -932,43 +1095,65 @@ export default function CampaignDetailPage({
   }, [activeSection]);
 
   if (loading) {
-    return <div className={`${enterpriseStyles.contratDetailPage} ${enterpriseStyles.enterpriseDetailPage} ${styles.campaignDetailPage} msp-page-grid`}>
+    return (
+      <div
+        className={`${enterpriseStyles.contratDetailPage} ${enterpriseStyles.enterpriseDetailPage} ${styles.campaignDetailPage} msp-page-grid`}
+      >
         <div className={styles.loading}>{detailCopy.loading}</div>
-      </div>;
+      </div>
+    );
   }
   if (error || !campaign) {
-    return <div className={`${enterpriseStyles.contratDetailPage} ${enterpriseStyles.enterpriseDetailPage} ${styles.campaignDetailPage} msp-page-grid`}>
+    return (
+      <div
+        className={`${enterpriseStyles.contratDetailPage} ${enterpriseStyles.enterpriseDetailPage} ${styles.campaignDetailPage} msp-page-grid`}
+      >
         <div className={styles.error}>
           {error || detailCopy.notFound}
-          <button type="button" onClick={() => onNavigate('Campaigns')}>
+          <button type="button" onClick={() => onNavigate("Campaigns")}>
             <FaArrowLeft /> {detailCopy.back}
           </button>
         </div>
-      </div>;
+      </div>
+    );
   }
   const statusInfo = getStatusInfo(campaign.status);
   const typeInfo = getTypeInfo(campaign.type);
-  const client = clients.find(c => c.id === campaign.client_id);
-  const clientLabel = client?.name || campaign.client_name || (campaign.client_id ? formatCampaignDetail(detailCopy.clientFallback, {
-    id: campaign.client_id
-  }) : null);
-  const isActive = campaign.status === 'active';
-  const isPaused = campaign.status === 'suspendue';
-  const isFinished = campaign.status === 'inactive';
-  const isPreparing = campaign.status === 'en_preparation';
+  const client = clients.find((c) => c.id === campaign.client_id);
+  const clientLabel =
+    client?.name ||
+    campaign.client_name ||
+    (campaign.client_id
+      ? formatCampaignDetail(detailCopy.clientFallback, {
+          id: campaign.client_id,
+        })
+      : null);
+  const isActive = campaign.status === "active";
+  const isPaused = campaign.status === "suspendue";
+  const isFinished = campaign.status === "inactive";
+  const isPreparing = campaign.status === "en_preparation";
   const statusIsActive = isActive;
   const showLaunchButton = isPreparing;
   const showResumeButton = isPaused;
   const showPauseButton = isActive;
   const showFinishButton = isActive || isPaused;
-  const showReportActions = campaign.type === 'microsoft_security' && isFinished;
-  const showResetButton = campaign.type === 'microsoft_security' && (isActive || isPaused || isFinished || campaignStats?.hasSnapshots);
+  const showReportActions = campaign.type === "microsoft_security" && isFinished;
+  const showResetButton =
+    campaign.type === "microsoft_security" &&
+    (isActive || isPaused || isFinished || campaignStats?.hasSnapshots);
   const displayLastSync = campaignStats?.lastSync || lastSyncO365;
   const launchTooltipMessage = detailCopy.actions.launchTooltip;
   const isMicrosoftSecurity = campaign.type === "microsoft_security";
-  const campaignTitle = campaign.name || typeInfo?.label || campaignsCopy?.types?.microsoft_security || detailCopy.fallbackName;
+  const campaignTitle =
+    campaign.name ||
+    typeInfo?.label ||
+    campaignsCopy?.types?.microsoft_security ||
+    detailCopy.fallbackName;
 
-  return <div className={`${enterpriseStyles.contratDetailPage} ${enterpriseStyles.enterpriseDetailPage} ${styles.campaignDetailPage} ${styles.campaignShell} msp-page-grid`}>
+  return (
+    <div
+      className={`${enterpriseStyles.contratDetailPage} ${enterpriseStyles.enterpriseDetailPage} ${styles.campaignDetailPage} ${styles.campaignShell} msp-page-grid`}
+    >
       <header className={enterpriseStyles.pageHero} data-guide="campaign-hero">
         <div className={enterpriseStyles.heroTop}>
           <div className={enterpriseStyles.heroIdentityBlock}>
@@ -981,14 +1166,23 @@ export default function CampaignDetailPage({
                 <div className={enterpriseStyles.heroText}>
                   <h1 className={enterpriseStyles.heroTitle}>
                     <span className={enterpriseStyles.heroTitleName}>{campaignTitle}</span>
-                    <span className={`${enterpriseStyles.heroStatusBadge} ${statusIsActive ? "" : enterpriseStyles.heroStatusBadgeInactive}`.trim()}>
-                      <StatusDot active={statusIsActive} label="" className={enterpriseStyles.heroTitleStatus} />
+                    <span
+                      className={`${enterpriseStyles.heroStatusBadge} ${statusIsActive ? "" : enterpriseStyles.heroStatusBadgeInactive}`.trim()}
+                    >
+                      <StatusDot
+                        active={statusIsActive}
+                        label=""
+                        className={enterpriseStyles.heroTitleStatus}
+                      />
                       {statusInfo.label}
                     </span>
                   </h1>
                 </div>
               </div>
-              <div className={enterpriseStyles.heroMeta} aria-label={detailCopy.sidebar?.general || detailCopy.microsoftSecurity}>
+              <div
+                className={enterpriseStyles.heroMeta}
+                aria-label={detailCopy.sidebar?.general || detailCopy.microsoftSecurity}
+              >
                 {typeInfo?.label ? (
                   <span className={enterpriseStyles.heroMetaItem}>
                     <Icon icon="mdi:shield-check-outline" aria-hidden />
@@ -1000,10 +1194,12 @@ export default function CampaignDetailPage({
                     <button
                       type="button"
                       className={`${enterpriseStyles.heroMetaItem} ${enterpriseStyles.heroMetaLink}`}
-                      onClick={() => onNavigate("ContratDetail", {
-                        clientId: campaign.client_id,
-                        name: clientLabel
-                      })}
+                      onClick={() =>
+                        onNavigate("ContratDetail", {
+                          clientId: campaign.client_id,
+                          name: clientLabel,
+                        })
+                      }
                     >
                       <Icon icon="mdi:domain" aria-hidden />
                       {clientLabel}
@@ -1030,7 +1226,7 @@ export default function CampaignDetailPage({
                     {new Date(campaign.created_at).toLocaleDateString(locale, {
                       day: "2-digit",
                       month: "long",
-                      year: "numeric"
+                      year: "numeric",
                     })}
                   </span>
                 ) : null}
@@ -1040,7 +1236,9 @@ export default function CampaignDetailPage({
         </div>
       </header>
 
-      <div className={`${enterpriseStyles.pageBody} ${enterpriseStyles.pageBodyFill} ${styles.pageBodyFill}`.trim()}>
+      <div
+        className={`${enterpriseStyles.pageBody} ${enterpriseStyles.pageBodyFill} ${styles.pageBodyFill}`.trim()}
+      >
         {(() => {
           const sectionCopy = detailCopy.sections || {};
           const overviewCopy = detailCopy.overviewKpis || {};
@@ -1049,54 +1247,79 @@ export default function CampaignDetailPage({
                 {
                   href: "https://entra.microsoft.com/#view/Microsoft_AAD_IAM/ActiveDirectoryMenuBlade/~/Overview",
                   icon: "mdi:shield-account",
-                  title: detailCopy.portals.entraTitle
+                  title: detailCopy.portals.entraTitle,
                 },
                 {
                   href: "https://security.microsoft.com/",
                   icon: "mdi:shield-lock",
-                  title: detailCopy.portals.defenderTitle
+                  title: detailCopy.portals.defenderTitle,
                 },
                 {
                   href: "https://admin.microsoft.com/",
                   icon: "mdi:microsoft",
-                  title: detailCopy.portals.m365Title
+                  title: detailCopy.portals.m365Title,
                 },
                 {
                   href: "https://portal.azure.com/#view/Microsoft_AAD_IAM/ActiveDirectoryMenuBlade/~/Overview",
                   icon: "mdi:microsoft-azure",
-                  title: detailCopy.portals.azureTitle
-                }
+                  title: detailCopy.portals.azureTitle,
+                },
               ]
             : [];
           const sectionItems = [
-            { id: "overview", icon: "mdi:view-dashboard-outline", label: sectionCopy.overview || "Vue d'ensemble" },
+            {
+              id: "overview",
+              icon: "mdi:view-dashboard-outline",
+              label: sectionCopy.overview || "Vue d'ensemble",
+            },
             ...(isMicrosoftSecurity
               ? [
-                  { id: "users", icon: "mdi:account-group-outline", label: sectionCopy.users || "Utilisateurs" },
-                  { id: "adoption", icon: "mdi:camera-timer", label: sectionCopy.adoption || detailCopy.adoptionPanel || "Snapshots" }
+                  {
+                    id: "users",
+                    icon: "mdi:account-group-outline",
+                    label: sectionCopy.users || "Utilisateurs",
+                  },
+                  {
+                    id: "adoption",
+                    icon: "mdi:camera-timer",
+                    label: sectionCopy.adoption || detailCopy.adoptionPanel || "Snapshots",
+                  },
                 ]
               : []),
-            { id: "management", icon: "mdi:clipboard-text-clock-outline", label: sectionCopy.management || detailCopy.tabs?.management || "Gestion" },
-            { id: "documents", icon: "mdi:folder-eye-outline", label: sectionCopy.documents || detailCopy.management?.docsTitle || "Documents" }
+            {
+              id: "management",
+              icon: "mdi:clipboard-text-clock-outline",
+              label: sectionCopy.management || detailCopy.tabs?.management || "Gestion",
+            },
+            {
+              id: "documents",
+              icon: "mdi:folder-eye-outline",
+              label: sectionCopy.documents || detailCopy.management?.docsTitle || "Documents",
+            },
           ];
-          const safeSection = sectionItems.some(item => item.id === activeSection) ? activeSection : "overview";
+          const safeSection = sectionItems.some((item) => item.id === activeSection)
+            ? activeSection
+            : "overview";
           const progressPct = Math.min(100, Math.max(0, Number(campaign.global_progress) || 0));
           const progressCurrent =
             campaignStepsCount > 0
               ? Math.min(
                   campaignStepsCount,
-                  Math.round((progressPct / 100) * campaignStepsCount) || 0
+                  Math.round((progressPct / 100) * campaignStepsCount) || 0,
                 )
               : 0;
           const adoptionGoal =
-            typeof campaign.objectif_adoption === "number" && !Number.isNaN(campaign.objectif_adoption)
+            typeof campaign.objectif_adoption === "number" &&
+            !Number.isNaN(campaign.objectif_adoption)
               ? campaign.objectif_adoption
               : Number(campaign.objectif_adoption) === 0
                 ? 0
                 : null;
           const currentRateRaw = currentMfaRate;
           const startRate =
-            campaignStats?.start?.mfaPercentage != null ? Number(campaignStats.start.mfaPercentage) : null;
+            campaignStats?.start?.mfaPercentage != null
+              ? Number(campaignStats.start.mfaPercentage)
+              : null;
           const dailyTrend = dailyAdoptionTrend;
           const vsStart =
             currentRateRaw != null && startRate != null
@@ -1111,21 +1334,30 @@ export default function CampaignDetailPage({
                 date: new Date(displayLastSync).toLocaleDateString(locale),
                 time: new Date(displayLastSync).toLocaleTimeString(locale, {
                   hour: "2-digit",
-                  minute: "2-digit"
-                })
+                  minute: "2-digit",
+                }),
               })
             : detailCopy.updatedNever;
 
-          const formatPct = value => (value == null || Number.isNaN(Number(value)) ? "—" : `${Number(value).toFixed(Number(value) % 1 === 0 ? 0 : 1)} %`);
-          const formatDelta = value => {
+          const formatPct = (value) =>
+            value == null || Number.isNaN(Number(value))
+              ? "—"
+              : `${Number(value).toFixed(Number(value) % 1 === 0 ? 0 : 1)} %`;
+          const formatDelta = (value) => {
             if (value == null || Number.isNaN(Number(value))) return null;
             const n = Number(value);
             const sign = n > 0 ? "+" : "";
             return `${sign}${n.toFixed(n % 1 === 0 ? 0 : 1)} pt`;
           };
 
-          const trendIcon = delta =>
-            delta == null ? "mdi:minus" : delta > 0 ? "mdi:trending-up" : delta < 0 ? "mdi:trending-down" : "mdi:minus";
+          const trendIcon = (delta) =>
+            delta == null
+              ? "mdi:minus"
+              : delta > 0
+                ? "mdi:trending-up"
+                : delta < 0
+                  ? "mdi:trending-down"
+                  : "mdi:minus";
 
           const overviewKpis = [
             {
@@ -1135,8 +1367,8 @@ export default function CampaignDetailPage({
               value: formatPct(progressPct),
               sub: formatCampaignDetail(detailCopy.sidebar.stepProgress, {
                 current: progressCurrent,
-                total: campaignStepsCount
-              })
+                total: campaignStepsCount,
+              }),
             },
             {
               key: "goal",
@@ -1148,7 +1380,9 @@ export default function CampaignDetailPage({
                   ? overviewCopy.goalHint || "Définir un objectif"
                   : gapToGoal <= 0
                     ? overviewCopy.goalReached || "Objectif atteint"
-                    : formatCampaignDetail(overviewCopy.goalRemaining || "Reste {n}", { n: formatPct(gapToGoal) })
+                    : formatCampaignDetail(overviewCopy.goalRemaining || "Reste {n}", {
+                        n: formatPct(gapToGoal),
+                      }),
             },
             ...(isMicrosoftSecurity
               ? [
@@ -1160,9 +1394,9 @@ export default function CampaignDetailPage({
                     sub:
                       campaignStats?.current?.mfaEnabledCount != null
                         ? formatCampaignDetail(overviewCopy.enrolled || "{count} enrôlés", {
-                            count: campaignStats.current.mfaEnabledCount
+                            count: campaignStats.current.mfaEnabledCount,
                           })
-                        : lastSyncLabel
+                        : lastSyncLabel,
                   },
                   {
                     key: "trend1",
@@ -1172,9 +1406,9 @@ export default function CampaignDetailPage({
                     sub:
                       dailyTrend.previousDay != null
                         ? formatCampaignDetail(overviewCopy.yesterday || "Hier : {rate}", {
-                            rate: formatPct(dailyTrend.previousDay)
+                            rate: formatPct(dailyTrend.previousDay),
                           })
-                        : overviewCopy.trendPending || "Pas encore de donnée j-1"
+                        : overviewCopy.trendPending || "Pas encore de donnée j-1",
                   },
                   {
                     key: "trend7",
@@ -1184,9 +1418,9 @@ export default function CampaignDetailPage({
                     sub:
                       dailyTrend.day7 != null
                         ? formatCampaignDetail(overviewCopy.weekAgo || "J-7 : {rate}", {
-                            rate: formatPct(dailyTrend.day7)
+                            rate: formatPct(dailyTrend.day7),
                           })
-                        : overviewCopy.trendWeekPending || "Pas encore de donnée j-7"
+                        : overviewCopy.trendWeekPending || "Pas encore de donnée j-7",
                   },
                   {
                     key: "trend30",
@@ -1196,9 +1430,9 @@ export default function CampaignDetailPage({
                     sub:
                       dailyTrend.day30 != null
                         ? formatCampaignDetail(overviewCopy.monthAgo || "J-30 : {rate}", {
-                            rate: formatPct(dailyTrend.day30)
+                            rate: formatPct(dailyTrend.day30),
                           })
-                        : overviewCopy.trendMonthPending || "Pas encore de donnée j-30"
+                        : overviewCopy.trendMonthPending || "Pas encore de donnée j-30",
                   },
                   {
                     key: "vsStart",
@@ -1208,16 +1442,18 @@ export default function CampaignDetailPage({
                     sub:
                       startRate != null
                         ? formatCampaignDetail(overviewCopy.startRate || "Début : {rate}", {
-                            rate: formatPct(startRate)
+                            rate: formatPct(startRate),
                           })
-                        : overviewCopy.noStart || "Snapshot de début requis"
-                  }
+                        : overviewCopy.noStart || "Snapshot de début requis",
+                  },
                 ]
-              : [])
+              : []),
           ];
 
           const leftPaneCopy = detailCopy.leftPane || {};
-          const startDateValue = campaign.start_date ? String(campaign.start_date).slice(0, 10) : "";
+          const startDateValue = campaign.start_date
+            ? String(campaign.start_date).slice(0, 10)
+            : "";
           const endDateValue = campaign.end_date ? String(campaign.end_date).slice(0, 10) : "";
 
           return (
@@ -1226,9 +1462,14 @@ export default function CampaignDetailPage({
                 className={`${ticketStyles.leftPane} ${enterpriseStyles.rightSidebarContent} ${styles.leftPane}`.trim()}
                 aria-label={leftPaneCopy.properties || "Propriétés"}
               >
-                <section className={`${enterpriseStyles.sidebarSection} ${ticketStyles.paneSectionOverflow}`.trim()}>
+                <section
+                  className={`${enterpriseStyles.sidebarSection} ${ticketStyles.paneSectionOverflow}`.trim()}
+                >
                   <div className={enterpriseStyles.sidebarInfoHeader}>
-                    <span className={enterpriseStyles.sidebarInfoTitle} id="campaign-detail-properties-label">
+                    <span
+                      className={enterpriseStyles.sidebarInfoTitle}
+                      id="campaign-detail-properties-label"
+                    >
                       {leftPaneCopy.properties || "Propriétés"}
                     </span>
                   </div>
@@ -1236,7 +1477,10 @@ export default function CampaignDetailPage({
                     className={`${enterpriseStyles.sidebarBody} ${ticketStyles.rightPaneSectionBody} ${ticketStyles.leftPanePropertiesBody} ${ticketFs.settingsPanel}`.trim()}
                   >
                     <div className={ticketFs.equipmentField}>
-                      <label className={ticketFs.equipmentFieldLabel} htmlFor="campaign-left-status">
+                      <label
+                        className={ticketFs.equipmentFieldLabel}
+                        htmlFor="campaign-left-status"
+                      >
                         {leftPaneCopy.status || detailCopy.sidebar.status}
                       </label>
                       <input
@@ -1247,7 +1491,10 @@ export default function CampaignDetailPage({
                         disabled
                         readOnly
                         aria-readonly="true"
-                        title={detailCopy.sidebar?.statusReadOnlyHint || "Le statut évolue via les actions (lancer, pause, arrêter)."}
+                        title={
+                          detailCopy.sidebar?.statusReadOnlyHint ||
+                          "Le statut évolue via les actions (lancer, pause, arrêter)."
+                        }
                       />
                     </div>
 
@@ -1261,12 +1508,15 @@ export default function CampaignDetailPage({
                           <span>
                             {formatCampaignDetail(detailCopy.sidebar.stepProgress, {
                               current: progressCurrent,
-                              total: campaignStepsCount
+                              total: campaignStepsCount,
                             })}
                           </span>
                         </div>
                         <div className={styles.progressBar}>
-                          <div className={styles.progressFill} style={{ width: `${progressPct}%` }} />
+                          <div
+                            className={styles.progressFill}
+                            style={{ width: `${progressPct}%` }}
+                          />
                         </div>
                       </div>
                     </div>
@@ -1281,7 +1531,7 @@ export default function CampaignDetailPage({
                         className={ticketFs.input}
                         value={startDateValue}
                         disabled={actionLoading}
-                        onChange={e => {
+                        onChange={(e) => {
                           void handleDateFieldChange("start_date", e.target.value);
                         }}
                       />
@@ -1298,7 +1548,7 @@ export default function CampaignDetailPage({
                         value={endDateValue}
                         disabled={actionLoading}
                         min={startDateValue || undefined}
-                        onChange={e => {
+                        onChange={(e) => {
                           void handleDateFieldChange("end_date", e.target.value);
                         }}
                       />
@@ -1332,11 +1582,17 @@ export default function CampaignDetailPage({
                       />
                     </div>
 
-                    {showResumeButton || showPauseButton || showFinishButton || showReportActions || showResetButton ? (
+                    {showResumeButton ||
+                    showPauseButton ||
+                    showFinishButton ||
+                    showReportActions ||
+                    showResetButton ? (
                       <>
                         <hr className={ticketStyles.paneSectionDivider} aria-hidden />
                         <div className={styles.leftActions}>
-                          <span className={ticketFs.equipmentFieldLabel}>{leftPaneCopy.actions || "Actions"}</span>
+                          <span className={ticketFs.equipmentFieldLabel}>
+                            {leftPaneCopy.actions || "Actions"}
+                          </span>
                           {showResumeButton ? (
                             <SmartTooltip content={detailCopy.actions.resumeTooltip}>
                               <button
@@ -1345,7 +1601,11 @@ export default function CampaignDetailPage({
                                 onClick={handleResumeCampaign}
                                 disabled={actionLoading}
                               >
-                                {actionLoading ? <FaSpinner className={styles.spinner} /> : <FaPlay />}
+                                {actionLoading ? (
+                                  <FaSpinner className={styles.spinner} />
+                                ) : (
+                                  <FaPlay />
+                                )}
                                 <span>{detailCopy.actions.resume}</span>
                               </button>
                             </SmartTooltip>
@@ -1358,20 +1618,32 @@ export default function CampaignDetailPage({
                                 onClick={handlePauseCampaign}
                                 disabled={actionLoading}
                               >
-                                {actionLoading ? <FaSpinner className={styles.spinner} /> : <FaPause />}
+                                {actionLoading ? (
+                                  <FaSpinner className={styles.spinner} />
+                                ) : (
+                                  <FaPause />
+                                )}
                                 <span>{detailCopy.actions.pause}</span>
                               </button>
                             </SmartTooltip>
                           ) : null}
                           {showFinishButton ? (
-                            <SmartTooltip content={detailCopy.actions.stopTooltip || detailCopy.actions.finishTooltip}>
+                            <SmartTooltip
+                              content={
+                                detailCopy.actions.stopTooltip || detailCopy.actions.finishTooltip
+                              }
+                            >
                               <button
                                 type="button"
                                 className={styles.leftActionPrimary}
                                 onClick={handleFinishCampaign}
                                 disabled={actionLoading}
                               >
-                                {actionLoading ? <FaSpinner className={styles.spinner} /> : <FaFlagCheckered />}
+                                {actionLoading ? (
+                                  <FaSpinner className={styles.spinner} />
+                                ) : (
+                                  <FaFlagCheckered />
+                                )}
                                 <span>{detailCopy.actions.stop || detailCopy.actions.finish}</span>
                               </button>
                             </SmartTooltip>
@@ -1384,7 +1656,11 @@ export default function CampaignDetailPage({
                                 onClick={handleDownloadReport}
                                 disabled={downloadingReport || publishingReport}
                               >
-                                {downloadingReport ? <FaSpinner className={styles.spinner} /> : <FaDownload />}
+                                {downloadingReport ? (
+                                  <FaSpinner className={styles.spinner} />
+                                ) : (
+                                  <FaDownload />
+                                )}
                                 <span>{detailCopy.report.download}</span>
                               </button>
                               <button
@@ -1407,8 +1683,14 @@ export default function CampaignDetailPage({
                                 disabled={actionLoading}
                                 aria-label={detailCopy.actions.resetAria}
                               >
-                                {actionLoading ? <FaSpinner className={styles.spinner} /> : <FaUndo />}
-                                <span>{detailCopy.actions.resetShort || detailCopy.actions.resetAria}</span>
+                                {actionLoading ? (
+                                  <FaSpinner className={styles.spinner} />
+                                ) : (
+                                  <FaUndo />
+                                )}
+                                <span>
+                                  {detailCopy.actions.resetShort || detailCopy.actions.resetAria}
+                                </span>
                               </button>
                             </SmartTooltip>
                           ) : null}
@@ -1432,12 +1714,12 @@ export default function CampaignDetailPage({
                       style={{
                         transform: `translate3d(${campaignTabIndicator.left}px, ${campaignTabIndicator.top}px, 0)`,
                         width: campaignTabIndicator.width,
-                        height: campaignTabIndicator.height
+                        height: campaignTabIndicator.height,
                       }}
                       aria-hidden
                     />
                   ) : null}
-                  {sectionItems.map(item => (
+                  {sectionItems.map((item) => (
                     <button
                       key={item.id}
                       type="button"
@@ -1447,7 +1729,11 @@ export default function CampaignDetailPage({
                       className={`${enterpriseStyles.heroTab} ${styles.campaignTab} ${safeSection === item.id ? `${enterpriseStyles.heroTabActive}${campaignTabIndicator.ready ? ` ${styles.campaignTabActive}` : ""}` : ""}`.trim()}
                       onClick={() => setActiveSection(item.id)}
                     >
-                      <Icon icon={item.icon} className={`${enterpriseStyles.heroTabIcon} ${styles.campaignTabIcon}`.trim()} aria-hidden />
+                      <Icon
+                        icon={item.icon}
+                        className={`${enterpriseStyles.heroTabIcon} ${styles.campaignTabIcon}`.trim()}
+                        aria-hidden
+                      />
                       <span className={enterpriseStyles.heroTabLabel}>{item.label}</span>
                     </button>
                   ))}
@@ -1459,10 +1745,14 @@ export default function CampaignDetailPage({
                 >
                   {safeSection === "overview" ? (
                     <div className={`${styles.overviewStack} ${styles.sectionFill}`.trim()}>
-                      <section className={`${enterpriseStyles.panel} ${styles.sectionPanel} ${styles.overviewTopPanel}`.trim()}>
+                      <section
+                        className={`${enterpriseStyles.panel} ${styles.sectionPanel} ${styles.overviewTopPanel}`.trim()}
+                      >
                         <div className={enterpriseStyles.panelHeader}>
                           <div className={enterpriseStyles.panelHeaderMain}>
-                            <h2 className={enterpriseStyles.panelTitle}>{sectionCopy.overview || "Vue d'ensemble"}</h2>
+                            <h2 className={enterpriseStyles.panelTitle}>
+                              {sectionCopy.overview || "Vue d'ensemble"}
+                            </h2>
                             <p className={styles.sectionHint}>
                               {statusInfo.label}
                               {clientLabel ? ` · ${clientLabel}` : ""}
@@ -1470,14 +1760,12 @@ export default function CampaignDetailPage({
                             </p>
                           </div>
                         </div>
-                        <div className={`${enterpriseStyles.panelBody} ${styles.overviewPanelBody}`.trim()}>
+                        <div
+                          className={`${enterpriseStyles.panelBody} ${styles.overviewPanelBody}`.trim()}
+                        >
                           <div className={styles.overviewKpiGrid} role="list">
-                            {overviewKpis.map(kpi => (
-                              <div
-                                key={kpi.key}
-                                role="listitem"
-                                className={styles.overviewKpiCard}
-                              >
+                            {overviewKpis.map((kpi) => (
+                              <div key={kpi.key} role="listitem" className={styles.overviewKpiCard}>
                                 <div className={styles.overviewKpiTop}>
                                   <span className={styles.overviewKpiIcon} aria-hidden>
                                     <Icon icon={kpi.icon} />
@@ -1485,38 +1773,55 @@ export default function CampaignDetailPage({
                                 </div>
                                 <span className={styles.overviewKpiValue}>{kpi.value}</span>
                                 <span className={styles.overviewKpiLabel}>{kpi.label}</span>
-                                {kpi.sub ? <span className={styles.overviewKpiSub}>{kpi.sub}</span> : null}
+                                {kpi.sub ? (
+                                  <span className={styles.overviewKpiSub}>{kpi.sub}</span>
+                                ) : null}
                               </div>
                             ))}
                           </div>
                           <div className={styles.progressBlock}>
                             <div className={styles.progressBlockHead}>
-                              <span className={styles.denseBlockTitle}>{detailCopy.sidebar.progress}</span>
+                              <span className={styles.denseBlockTitle}>
+                                {detailCopy.sidebar.progress}
+                              </span>
                               <span className={styles.progressText}>
                                 {formatCampaignDetail(detailCopy.sidebar.stepProgress, {
                                   current: progressCurrent,
-                                  total: campaignStepsCount
+                                  total: campaignStepsCount,
                                 })}
                               </span>
                             </div>
                             <div className={styles.progressBar}>
-                              <div className={styles.progressFill} style={{ width: `${progressPct}%` }} />
+                              <div
+                                className={styles.progressFill}
+                                style={{ width: `${progressPct}%` }}
+                              />
                             </div>
                           </div>
                         </div>
                       </section>
 
                       {isMicrosoftSecurity ? (
-                        <section className={`${enterpriseStyles.panel} ${styles.sectionPanel} ${styles.sectionPanelFill}`.trim()}>
+                        <section
+                          className={`${enterpriseStyles.panel} ${styles.sectionPanel} ${styles.sectionPanelFill}`.trim()}
+                        >
                           <div className={enterpriseStyles.panelHeader}>
                             <div className={enterpriseStyles.panelHeaderMain}>
-                              <h2 className={enterpriseStyles.panelTitle}>{detailCopy.microsoftSecurity}</h2>
+                              <h2 className={enterpriseStyles.panelTitle}>
+                                {detailCopy.microsoftSecurity}
+                              </h2>
                             </div>
-                            <button type="button" className={styles.textLinkBtn} onClick={() => setActiveSection("users")}>
+                            <button
+                              type="button"
+                              className={styles.textLinkBtn}
+                              onClick={() => setActiveSection("users")}
+                            >
                               {sectionCopy.openUsers || "Voir le détail"}
                             </button>
                           </div>
-                          <div className={`${enterpriseStyles.panelBody} ${styles.sectionPanelBodyFill}`.trim()}>
+                          <div
+                            className={`${enterpriseStyles.panelBody} ${styles.sectionPanelBodyFill}`.trim()}
+                          >
                             <MicrosoftSecurityStats
                               campaign={campaign}
                               clientId={campaign.client_id}
@@ -1524,7 +1829,9 @@ export default function CampaignDetailPage({
                               compact
                               kpisOnly
                               onOpenUsers={() => setActiveSection("users")}
-                              onCampaignUpdate={() => loadCampaignDetails({ refreshStats: false, skipCache: true })}
+                              onCampaignUpdate={() =>
+                                loadCampaignDetails({ refreshStats: false, skipCache: true })
+                              }
                               onStatsUpdate={() => loadCampaignStats({ skipCache: true })}
                               refreshTrigger={syncTrigger}
                               isSyncing={syncLoading}
@@ -1537,21 +1844,29 @@ export default function CampaignDetailPage({
                   ) : null}
 
                   {safeSection === "users" && isMicrosoftSecurity ? (
-                    <section className={`${enterpriseStyles.panel} ${styles.sectionPanel} ${styles.sectionPanelFill}`.trim()}>
+                    <section
+                      className={`${enterpriseStyles.panel} ${styles.sectionPanel} ${styles.sectionPanelFill}`.trim()}
+                    >
                       <div className={enterpriseStyles.panelHeader}>
                         <div className={enterpriseStyles.panelHeaderMain}>
-                          <h2 className={enterpriseStyles.panelTitle}>{detailCopy.microsoftSecurity}</h2>
+                          <h2 className={enterpriseStyles.panelTitle}>
+                            {detailCopy.microsoftSecurity}
+                          </h2>
                           <p className={styles.sectionHint}>{lastSyncLabel}</p>
                         </div>
                       </div>
-                      <div className={`${enterpriseStyles.panelBody} ${styles.sectionPanelBodyFill}`.trim()}>
+                      <div
+                        className={`${enterpriseStyles.panelBody} ${styles.sectionPanelBodyFill}`.trim()}
+                      >
                         <MicrosoftSecurityStats
                           campaign={campaign}
                           clientId={campaign.client_id}
                           stats={campaignStats}
                           compact
                           fill
-                          onCampaignUpdate={() => loadCampaignDetails({ refreshStats: false, skipCache: true })}
+                          onCampaignUpdate={() =>
+                            loadCampaignDetails({ refreshStats: false, skipCache: true })
+                          }
                           onStatsUpdate={() => loadCampaignStats({ skipCache: true })}
                           refreshTrigger={syncTrigger}
                           isSyncing={syncLoading}
@@ -1562,21 +1877,29 @@ export default function CampaignDetailPage({
                   ) : null}
 
                   {safeSection === "adoption" && isMicrosoftSecurity ? (
-                    <section className={`${enterpriseStyles.panel} ${styles.sectionPanel} ${styles.sectionPanelFill}`.trim()}>
+                    <section
+                      className={`${enterpriseStyles.panel} ${styles.sectionPanel} ${styles.sectionPanelFill}`.trim()}
+                    >
                       <div className={enterpriseStyles.panelHeader}>
                         <div className={enterpriseStyles.panelHeaderMain}>
-                          <h2 className={enterpriseStyles.panelTitle}>{detailCopy.adoptionPanel}</h2>
+                          <h2 className={enterpriseStyles.panelTitle}>
+                            {detailCopy.adoptionPanel}
+                          </h2>
                           <p className={styles.sectionHint}>
                             {detailCopy.adoption?.snapshotsSection || "Captures début / fin"}
                           </p>
                         </div>
                       </div>
-                      <div className={`${enterpriseStyles.panelBody} ${styles.sectionPanelBodyFill}`.trim()}>
+                      <div
+                        className={`${enterpriseStyles.panelBody} ${styles.sectionPanelBodyFill}`.trim()}
+                      >
                         <CampaignAdoptionStats
                           campaign={campaign}
                           clientId={campaign.client_id}
                           stats={campaignStats}
-                          onCampaignUpdate={() => loadCampaignDetails({ refreshStats: false, skipCache: true })}
+                          onCampaignUpdate={() =>
+                            loadCampaignDetails({ refreshStats: false, skipCache: true })
+                          }
                           onStatsUpdate={() => loadCampaignStats({ skipCache: true })}
                           hideTitle
                           compact
@@ -1587,13 +1910,19 @@ export default function CampaignDetailPage({
                   ) : null}
 
                   {safeSection === "management" ? (
-                    <section className={`${enterpriseStyles.panel} ${styles.sectionPanel} ${styles.sectionPanelFill} ${styles.managementSection}`.trim()}>
-                      <div className={`${enterpriseStyles.panelBody} ${styles.sectionPanelBodyFill}`.trim()}>
+                    <section
+                      className={`${enterpriseStyles.panel} ${styles.sectionPanel} ${styles.sectionPanelFill} ${styles.managementSection}`.trim()}
+                    >
+                      <div
+                        className={`${enterpriseStyles.panelBody} ${styles.sectionPanelBodyFill}`.trim()}
+                      >
                         <CampaignManagementPanel
                           campaign={campaign}
                           clientId={campaign.client_id}
                           copy={detailCopy}
-                          onCampaignUpdate={() => loadCampaignDetails({ refreshStats: false, skipCache: true })}
+                          onCampaignUpdate={() =>
+                            loadCampaignDetails({ refreshStats: false, skipCache: true })
+                          }
                           onStepsCountUpdate={handleStepsCountUpdate}
                         />
                       </div>
@@ -1601,18 +1930,24 @@ export default function CampaignDetailPage({
                   ) : null}
 
                   {safeSection === "documents" ? (
-                    <section className={`${enterpriseStyles.panel} ${styles.sectionPanel} ${styles.sectionPanelFill}`.trim()}>
+                    <section
+                      className={`${enterpriseStyles.panel} ${styles.sectionPanel} ${styles.sectionPanelFill}`.trim()}
+                    >
                       <div className={enterpriseStyles.panelHeader}>
                         <div className={enterpriseStyles.panelHeaderMain}>
                           <h2 className={enterpriseStyles.panelTitle}>
-                            {detailCopy.management?.docsTitle || sectionCopy.documents || "Documents"}
+                            {detailCopy.management?.docsTitle ||
+                              sectionCopy.documents ||
+                              "Documents"}
                           </h2>
                           <p className={styles.sectionHint}>
                             {detailCopy.management?.docsHint || ""}
                           </p>
                         </div>
                       </div>
-                      <div className={`${enterpriseStyles.panelBody} ${styles.sectionPanelBodyFill}`.trim()}>
+                      <div
+                        className={`${enterpriseStyles.panelBody} ${styles.sectionPanelBodyFill}`.trim()}
+                      >
                         {campaign.client_id ? (
                           <EnterpriseVaultPanel
                             copy={vaultCopy}
@@ -1621,7 +1956,8 @@ export default function CampaignDetailPage({
                           />
                         ) : (
                           <p className={styles.sectionHint}>
-                            {detailCopy.management?.docsNoClient || "Aucun client lié à cette campagne."}
+                            {detailCopy.management?.docsNoClient ||
+                              "Aucun client lié à cette campagne."}
                           </p>
                         )}
                       </div>
@@ -1645,14 +1981,18 @@ export default function CampaignDetailPage({
                           actionId="rmm"
                           iconify="mdi:sync"
                           className={enterpriseStyles.sidebarActionIconBtn}
-                          onClick={() => { void handleMicrosoftSync(); }}
+                          onClick={() => {
+                            void handleMicrosoftSync();
+                          }}
                           disabled={syncLoading || syncProgress.open}
                           loading={syncLoading || syncProgress.open}
                           loadingClassName={styles.spinner}
                           aria-label={
                             syncLoading || syncProgress.open
-                              ? (detailCopy.actions.syncing || "Synchronisation…")
-                              : (detailCopy.actions.syncShort || detailCopy.actions.sync || "Synchroniser")
+                              ? detailCopy.actions.syncing || "Synchronisation…"
+                              : detailCopy.actions.syncShort ||
+                                detailCopy.actions.sync ||
+                                "Synchroniser"
                           }
                         />
                       ) : null}
@@ -1705,7 +2045,11 @@ export default function CampaignDetailPage({
                         </SmartTooltip>
                       ) : null}
                       {showFinishButton ? (
-                        <SmartTooltip content={detailCopy.actions.stopTooltip || detailCopy.actions.finishTooltip}>
+                        <SmartTooltip
+                          content={
+                            detailCopy.actions.stopTooltip || detailCopy.actions.finishTooltip
+                          }
+                        >
                           <span className={styles.quickActionTooltipWrap}>
                             <EnterpriseQuickActionButton
                               actionId="stop"
@@ -1725,7 +2069,9 @@ export default function CampaignDetailPage({
                         iconify="mdi:pencil-outline"
                         className={enterpriseStyles.sidebarActionIconBtn}
                         onClick={openCampaignEditModal}
-                        aria-label={detailCopy.actions.editShort || detailCopy.actions.edit || "Éditer"}
+                        aria-label={
+                          detailCopy.actions.editShort || detailCopy.actions.edit || "Éditer"
+                        }
                       />
                     </div>
                   </section>
@@ -1737,9 +2083,11 @@ export default function CampaignDetailPage({
                           {detailCopy.sidebar.shortcuts || "Raccourcis"}
                         </span>
                       </div>
-                      <div className={`${enterpriseStyles.sidebarBody} ${styles.resourceLinksBody}`.trim()}>
+                      <div
+                        className={`${enterpriseStyles.sidebarBody} ${styles.resourceLinksBody}`.trim()}
+                      >
                         <ul className={styles.resourceLinksList}>
-                          {portalLinks.map(item => (
+                          {portalLinks.map((item) => (
                             <li key={item.href}>
                               <a
                                 href={item.href}
@@ -1751,7 +2099,11 @@ export default function CampaignDetailPage({
                                   <Icon icon={item.icon} />
                                 </span>
                                 <span className={styles.resourceLinkLabel}>{item.title}</span>
-                                <Icon icon="mdi:chevron-right" className={styles.resourceLinkChevron} aria-hidden />
+                                <Icon
+                                  icon="mdi:chevron-right"
+                                  className={styles.resourceLinkChevron}
+                                  aria-hidden
+                                />
                               </a>
                             </li>
                           ))}
@@ -1767,16 +2119,30 @@ export default function CampaignDetailPage({
       </div>
 
       {}
-      <CampaignFormModal open={campaignModalOpen} onClose={() => setCampaignModalOpen(false)} clients={clients} formData={editForm} onFormDataChange={setEditForm} editingCampaign={campaign} onSubmit={async e => {
-      e?.preventDefault?.();
-      await handleSave();
-    }} saving={saving} copy={campaignsCopy} getCampaignTypeLabel={type => campaignsCopy?.types?.[type] || type} lockClient onDeleteCampaign={() => {
-      setCampaignModalOpen(false);
-      setDeleteModalOpen(true);
-    }} statusOptions={CAMPAIGN_STATUSES.map(s => ({
-      value: s.value,
-      label: campaignsCopy?.statuses?.[s.value] || s.label
-    }))} />
+      <CampaignFormModal
+        open={campaignModalOpen}
+        onClose={() => setCampaignModalOpen(false)}
+        clients={clients}
+        formData={editForm}
+        onFormDataChange={setEditForm}
+        editingCampaign={campaign}
+        onSubmit={async (e) => {
+          e?.preventDefault?.();
+          await handleSave();
+        }}
+        saving={saving}
+        copy={campaignsCopy}
+        getCampaignTypeLabel={(type) => campaignsCopy?.types?.[type] || type}
+        lockClient
+        onDeleteCampaign={() => {
+          setCampaignModalOpen(false);
+          setDeleteModalOpen(true);
+        }}
+        statusOptions={CAMPAIGN_STATUSES.map((s) => ({
+          value: s.value,
+          label: campaignsCopy?.statuses?.[s.value] || s.label,
+        }))}
+      />
 
       <CampaignDeleteModal
         open={deleteModalOpen}
@@ -1789,201 +2155,250 @@ export default function CampaignDetailPage({
       />
 
       {}
-      {ReactDOM.createPortal(<AnimatePresence>
-          {showHelpModal && <motion.div className={styles.fullScreenModalOverlay} initial={{
-        opacity: 0
-      }} animate={{
-        opacity: 1
-      }} exit={{
-        opacity: 0
-      }} transition={{
-        duration: 0.3
-      }} onClick={() => setShowHelpModal(false)}>
-              <motion.div className={styles.helpModalContent} initial={{
-          scale: 0.9,
-          opacity: 0
-        }} animate={{
-          scale: 1,
-          opacity: 1
-        }} exit={{
-          scale: 0.9,
-          opacity: 0
-        }} transition={{
-          duration: 0.3,
-          ease: 'easeOut'
-        }} onClick={e => e.stopPropagation()}>
+      {ReactDOM.createPortal(
+        <AnimatePresence>
+          {showHelpModal && (
+            <motion.div
+              className={styles.fullScreenModalOverlay}
+              initial={{
+                opacity: 0,
+              }}
+              animate={{
+                opacity: 1,
+              }}
+              exit={{
+                opacity: 0,
+              }}
+              transition={{
+                duration: 0.3,
+              }}
+              onClick={() => setShowHelpModal(false)}
+            >
+              <motion.div
+                className={styles.helpModalContent}
+                initial={{
+                  scale: 0.9,
+                  opacity: 0,
+                }}
+                animate={{
+                  scale: 1,
+                  opacity: 1,
+                }}
+                exit={{
+                  scale: 0.9,
+                  opacity: 0,
+                }}
+                transition={{
+                  duration: 0.3,
+                  ease: "easeOut",
+                }}
+                onClick={(e) => e.stopPropagation()}
+              >
                 <div className={styles.helpModalHeader}>
                   <div className={styles.helpModalTitle}>
                     <Icon icon="mdi:school" className={styles.helpIcon} />
                     {detailCopy.help.title}
                   </div>
-                  <button className={styles.helpModalClose} onClick={() => setShowHelpModal(false)} title={detailCopy.help.closeTitle}>
+                  <button
+                    className={styles.helpModalClose}
+                    onClick={() => setShowHelpModal(false)}
+                    title={detailCopy.help.closeTitle}
+                  >
                     <FaTimes />
                   </button>
                 </div>
-
                 <div className={styles.helpModalBody}>
-          <div className={styles.helpContent}>
-            {}
-            <div className={styles.mainSection}>
-              <div className={styles.sectionHeader}>
-                <div className={styles.sectionIcon}>
-                  <Icon icon="mdi:shield-lock" />
-                </div>
-                <h2>{detailCopy.help.whatTitle}</h2>
-              </div>
-              <div className={styles.sectionContent}>
-                <p className={styles.mainText}>
-                  {detailCopy.help.whatText}
-                </p>
-                <div className={styles.benefits}>
-                  <div className={styles.benefit}>
-                    <Icon icon="mdi:security" />
-                    <span>{detailCopy.help.benefitSecurity}</span>
-                  </div>
-                  <div className={styles.benefit}>
-                    <Icon icon="mdi:account-group" />
-                    <span>{detailCopy.help.benefitAdoption}</span>
-                  </div>
-                  <div className={styles.benefit}>
-                    <Icon icon="mdi:chart-line" />
-                    <span>{detailCopy.help.benefitTracking}</span>
-                  </div>
-                </div>
-              </div>
-            </div>
+                  <div className={styles.helpContent}>
+                    {}
+                    <div className={styles.mainSection}>
+                      <div className={styles.sectionHeader}>
+                        <div className={styles.sectionIcon}>
+                          <Icon icon="mdi:shield-lock" />
+                        </div>
+                        <h2>{detailCopy.help.whatTitle}</h2>
+                      </div>
+                      <div className={styles.sectionContent}>
+                        <p className={styles.mainText}>{detailCopy.help.whatText}</p>
+                        <div className={styles.benefits}>
+                          <div className={styles.benefit}>
+                            <Icon icon="mdi:security" />
+                            <span>{detailCopy.help.benefitSecurity}</span>
+                          </div>
+                          <div className={styles.benefit}>
+                            <Icon icon="mdi:account-group" />
+                            <span>{detailCopy.help.benefitAdoption}</span>
+                          </div>
+                          <div className={styles.benefit}>
+                            <Icon icon="mdi:chart-line" />
+                            <span>{detailCopy.help.benefitTracking}</span>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
 
-            {}
-            <div className={styles.horizontalSections}>
-              {}
-              <div className={styles.mainSection}>
-                <div className={styles.sectionHeader}>
-                  <div className={styles.sectionIcon}>
-                    <Icon icon="mdi:cog" />
-                  </div>
-                  <h2>{detailCopy.help.howTitle}</h2>
-                </div>
-                <div className={styles.stepsGrid}>
-                  <div className={styles.step}>
-                    <div className={styles.stepNumber}>1</div>
-                    <div className={styles.stepContent}>
-                      <h4>{detailCopy.help.step1Title}</h4>
-                      <p>{detailCopy.help.step1Text}</p>
-                    </div>
-                  </div>
+                    {}
+                    <div className={styles.horizontalSections}>
+                      {}
+                      <div className={styles.mainSection}>
+                        <div className={styles.sectionHeader}>
+                          <div className={styles.sectionIcon}>
+                            <Icon icon="mdi:cog" />
+                          </div>
+                          <h2>{detailCopy.help.howTitle}</h2>
+                        </div>
+                        <div className={styles.stepsGrid}>
+                          <div className={styles.step}>
+                            <div className={styles.stepNumber}>1</div>
+                            <div className={styles.stepContent}>
+                              <h4>{detailCopy.help.step1Title}</h4>
+                              <p>{detailCopy.help.step1Text}</p>
+                            </div>
+                          </div>
 
-                  <div className={styles.step}>
-                    <div className={styles.stepNumber}>2</div>
-                    <div className={styles.stepContent}>
-                      <h4>{detailCopy.help.step2Title}</h4>
-                      <p>{detailCopy.help.step2Text}</p>
-                    </div>
-                  </div>
+                          <div className={styles.step}>
+                            <div className={styles.stepNumber}>2</div>
+                            <div className={styles.stepContent}>
+                              <h4>{detailCopy.help.step2Title}</h4>
+                              <p>{detailCopy.help.step2Text}</p>
+                            </div>
+                          </div>
 
-                  <div className={styles.step}>
-                    <div className={styles.stepNumber}>3</div>
-                    <div className={styles.stepContent}>
-                      <h4>{detailCopy.help.step3Title}</h4>
-                      <p>{detailCopy.help.step3Text}</p>
-                    </div>
-                  </div>
+                          <div className={styles.step}>
+                            <div className={styles.stepNumber}>3</div>
+                            <div className={styles.stepContent}>
+                              <h4>{detailCopy.help.step3Title}</h4>
+                              <p>{detailCopy.help.step3Text}</p>
+                            </div>
+                          </div>
 
-                  <div className={styles.step}>
-                    <div className={styles.stepNumber}>4</div>
-                    <div className={styles.stepContent}>
-                      <h4>{detailCopy.help.step4Title}</h4>
-                      <p>{detailCopy.help.step4Text}</p>
-                    </div>
-                  </div>
-                </div>
-              </div>
+                          <div className={styles.step}>
+                            <div className={styles.stepNumber}>4</div>
+                            <div className={styles.stepContent}>
+                              <h4>{detailCopy.help.step4Title}</h4>
+                              <p>{detailCopy.help.step4Text}</p>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
 
-              {}
-              <div className={styles.mainSection}>
-                <div className={styles.sectionHeader}>
-                  <div className={styles.sectionIcon}>
-                    <Icon icon="mdi:star" />
-                  </div>
-                  <h2>{detailCopy.help.whyTitle}</h2>
-                </div>
-                <div className={styles.advantages}>
-                  <div className={styles.advantage}>
-                    <div className={styles.advIcon}>
-                      <Icon icon="mdi:account-supervisor" />
-                    </div>
-                    <div className={styles.advContent}>
-                      <h4>{detailCopy.help.adv1Title}</h4>
-                      <p>{detailCopy.help.adv1Text}</p>
-                    </div>
-                  </div>
+                      {}
+                      <div className={styles.mainSection}>
+                        <div className={styles.sectionHeader}>
+                          <div className={styles.sectionIcon}>
+                            <Icon icon="mdi:star" />
+                          </div>
+                          <h2>{detailCopy.help.whyTitle}</h2>
+                        </div>
+                        <div className={styles.advantages}>
+                          <div className={styles.advantage}>
+                            <div className={styles.advIcon}>
+                              <Icon icon="mdi:account-supervisor" />
+                            </div>
+                            <div className={styles.advContent}>
+                              <h4>{detailCopy.help.adv1Title}</h4>
+                              <p>{detailCopy.help.adv1Text}</p>
+                            </div>
+                          </div>
 
-                  <div className={styles.advantage}>
-                    <div className={styles.advIcon}>
-                      <Icon icon="mdi:email" />
-                    </div>
-                    <div className={styles.advContent}>
-                      <h4>{detailCopy.help.adv2Title}</h4>
-                      <p>{detailCopy.help.adv2Text}</p>
-                    </div>
-                  </div>
+                          <div className={styles.advantage}>
+                            <div className={styles.advIcon}>
+                              <Icon icon="mdi:email" />
+                            </div>
+                            <div className={styles.advContent}>
+                              <h4>{detailCopy.help.adv2Title}</h4>
+                              <p>{detailCopy.help.adv2Text}</p>
+                            </div>
+                          </div>
 
-                  <div className={styles.advantage}>
-                    <div className={styles.advIcon}>
-                      <Icon icon="mdi:chart-bar" />
-                    </div>
-                    <div className={styles.advContent}>
-                      <h4>{detailCopy.help.adv3Title}</h4>
-                      <p>{detailCopy.help.adv3Text}</p>
-                    </div>
-                  </div>
+                          <div className={styles.advantage}>
+                            <div className={styles.advIcon}>
+                              <Icon icon="mdi:chart-bar" />
+                            </div>
+                            <div className={styles.advContent}>
+                              <h4>{detailCopy.help.adv3Title}</h4>
+                              <p>{detailCopy.help.adv3Text}</p>
+                            </div>
+                          </div>
 
-                  <div className={styles.advantage}>
-                    <div className={styles.advIcon}>
-                      <Icon icon="mdi:shield-check" />
+                          <div className={styles.advantage}>
+                            <div className={styles.advIcon}>
+                              <Icon icon="mdi:shield-check" />
+                            </div>
+                            <div className={styles.advContent}>
+                              <h4>{detailCopy.help.adv4Title}</h4>
+                              <p>{detailCopy.help.adv4Text}</p>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
                     </div>
-                    <div className={styles.advContent}>
-                      <h4>{detailCopy.help.adv4Title}</h4>
-                      <p>{detailCopy.help.adv4Text}</p>
+
+                    {}
+                    <div className={styles.statsSection}>
+                      <h3>{detailCopy.help.resultsTitle}</h3>
+                      <div className={styles.statsContainer}>
+                        <div className={styles.statItem}>
+                          <div className={styles.statValue}>95%</div>
+                          <div className={styles.statLabel}>{detailCopy.help.resultAdoption}</div>
+                        </div>
+                        <div className={styles.statItem}>
+                          <div className={styles.statValue}>30j</div>
+                          <div className={styles.statLabel}>{detailCopy.help.resultDuration}</div>
+                        </div>
+                        <div className={styles.statItem}>
+                          <div className={styles.statValue}>0</div>
+                          <div className={styles.statLabel}>
+                            {detailCopy.help.resultInterruptions}
+                          </div>
+                        </div>
+                      </div>
                     </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            {}
-            <div className={styles.statsSection}>
-              <h3>{detailCopy.help.resultsTitle}</h3>
-              <div className={styles.statsContainer}>
-                <div className={styles.statItem}>
-                  <div className={styles.statValue}>95%</div>
-                  <div className={styles.statLabel}>{detailCopy.help.resultAdoption}</div>
-                </div>
-                <div className={styles.statItem}>
-                  <div className={styles.statValue}>30j</div>
-                  <div className={styles.statLabel}>{detailCopy.help.resultDuration}</div>
-                </div>
-                <div className={styles.statItem}>
-                  <div className={styles.statValue}>0</div>
-                  <div className={styles.statLabel}>{detailCopy.help.resultInterruptions}</div>
-                </div>
-              </div>
-            </div>
-          </div> {}
-        </div>   {}
-
-        <div className={styles.helpModalFooter}>
-                  <button className={styles.helpModalCloseBtn} onClick={() => setShowHelpModal(false)}>
+                  </div>{" "}
+                  {}
+                </div>{" "}
+                {}
+                <div className={styles.helpModalFooter}>
+                  <button
+                    className={styles.helpModalCloseBtn}
+                    onClick={() => setShowHelpModal(false)}
+                  >
                     {detailCopy.help.close}
                   </button>
-        </div>
-      </motion.div>
-    </motion.div>}
-</AnimatePresence>, document.getElementById('modal-root') || document.body)}
-      <CampaignReportPublishModal open={showPublishReportModal} copy={detailCopy.report} clientLabel={campaign?.client_name || formatCampaignDetail(detailCopy.clientFallback, {
-      id: campaign?.client_id || "—"
-    })} documentName={`Campaign_report_${String(campaign?.name || campaign?.id || "report").replace(/\s+/g, "_")}.pdf`} visibleToClient={publishVisibleToClient} onVisibleToClientChange={setPublishVisibleToClient} publishing={publishingReport} onClose={() => {
-      if (!publishingReport) setShowPublishReportModal(false);
-    }} onConfirm={handlePublishReport} />
-      <ReportSyncProgressModal open={syncProgress.open} copy={detailCopy.syncProgress || {}} items={syncProgress.items} currentIndex={syncProgress.currentIndex} etaMs={syncProgress.etaMs} phase={syncProgress.phase} onCancel={cancelSyncProgress} onClose={closeSyncProgressModal} />
-    </div>;
+                </div>
+              </motion.div>
+            </motion.div>
+          )}
+        </AnimatePresence>,
+        document.getElementById("modal-root") || document.body,
+      )}
+      <CampaignReportPublishModal
+        open={showPublishReportModal}
+        copy={detailCopy.report}
+        clientLabel={
+          campaign?.client_name ||
+          formatCampaignDetail(detailCopy.clientFallback, {
+            id: campaign?.client_id || "—",
+          })
+        }
+        documentName={`Campaign_report_${String(campaign?.name || campaign?.id || "report").replace(/\s+/g, "_")}.pdf`}
+        visibleToClient={publishVisibleToClient}
+        onVisibleToClientChange={setPublishVisibleToClient}
+        publishing={publishingReport}
+        onClose={() => {
+          if (!publishingReport) setShowPublishReportModal(false);
+        }}
+        onConfirm={handlePublishReport}
+      />
+      <ReportSyncProgressModal
+        open={syncProgress.open}
+        copy={detailCopy.syncProgress || {}}
+        items={syncProgress.items}
+        currentIndex={syncProgress.currentIndex}
+        etaMs={syncProgress.etaMs}
+        phase={syncProgress.phase}
+        onCancel={cancelSyncProgress}
+        onClose={closeSyncProgressModal}
+      />
+    </div>
+  );
 }

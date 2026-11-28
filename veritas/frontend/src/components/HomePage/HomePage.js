@@ -16,9 +16,12 @@ import { createTrackedAbortController } from "../../utils/pageLoadAbort";
 
 function formatDisplayNameFromEmailLocal(local) {
   if (!local) return "";
-  const parts = local.split(/[._+-]+/).map(p => p.trim()).filter(Boolean);
+  const parts = local
+    .split(/[._+-]+/)
+    .map((p) => p.trim())
+    .filter(Boolean);
   if (parts.length === 0) return "";
-  return parts.map(word => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase()).join(" ");
+  return parts.map((word) => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase()).join(" ");
 }
 
 export default function HomePage({ onNavigate, isCommunity = false }) {
@@ -52,10 +55,10 @@ export default function HomePage({ onNavigate, isCommunity = false }) {
       if (!soft) setLoading(true);
       setLoadError("");
       fetchHomeDashboard({ signal: controller.signal })
-        .then(dashboardData => {
+        .then((dashboardData) => {
           setDashboard(dashboardData);
         })
-        .catch(err => {
+        .catch((err) => {
           if (err.name === "AbortError") return;
           setLoadError(err.message || copy.errorLoad);
           if (!soft) setDashboard(null);
@@ -65,7 +68,7 @@ export default function HomePage({ onNavigate, isCommunity = false }) {
           setLoading(false);
         });
     },
-    [copy.errorLoad]
+    [copy.errorLoad],
   );
 
   useEffect(() => {
@@ -79,12 +82,12 @@ export default function HomePage({ onNavigate, isCommunity = false }) {
     (type, data) => {
       if (typeof onNavigate === "function") onNavigate(type, data);
     },
-    [onNavigate]
+    [onNavigate],
   );
 
   const homeGuideSteps = useMemo(
     () => getHomePageGuideSteps({ isCommunity, locale }),
-    [isCommunity, locale]
+    [isCommunity, locale],
   );
 
   const canAccessSupport = access.Ticket !== false;

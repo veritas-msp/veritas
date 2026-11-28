@@ -10,8 +10,8 @@ export const PATCH_NOTES = [
     highlights: [
       "La licence Pro est vérifiée auprès du serveur Veritas. L'adresse n'est plus modifiable.",
       "La page Licence affiche le client, le statut, les agents et l'expiration.",
-      "Si le serveur ne répond pas, le bail déjà importé reste utilisé."
-    ]
+      "Si le serveur ne répond pas, le bail déjà importé reste utilisé.",
+    ],
   },
   {
     version: "2.0.42",
@@ -19,8 +19,8 @@ export const PATCH_NOTES = [
     highlights: [
       "Export PDF des tâches : la première page ne montre que les indicateurs.",
       "Les cartes ne sont plus coupées en bas de page, et le pied de page reste en bas.",
-      "Documents et création sont sur la même ligne. Les icônes des réseaux s’affichent, et le PDF est plus net."
-    ]
+      "Documents et création sont sur la même ligne. Les icônes des réseaux s’affichent, et le PDF est plus net.",
+    ],
   },
   {
     version: "2.0.41",
@@ -29,8 +29,8 @@ export const PATCH_NOTES = [
       "Olive, Miami et Windows XP : cartes d’accueil, pastilles et bascule Support suivent le thème.",
       "La recherche, les fondus de tableau et l’en-tête figé ne restent plus blancs.",
       "La colonne de gauche des fiches contact, prestataire et entreprise prend le gris du thème.",
-      "Le thème classique ne change pas."
-    ]
+      "Le thème classique ne change pas.",
+    ],
   },
   {
     version: "2.0.40",
@@ -38,8 +38,8 @@ export const PATCH_NOTES = [
     highlights: [
       "Olive, Miami et Windows XP : les traits en trop sur les cartes et dans la barre latérale disparaissent.",
       "Le logo, l’avatar et le menu du compte suivent la couleur du thème choisi.",
-      "Le thème classique ne change pas."
-    ]
+      "Le thème classique ne change pas.",
+    ],
   },
   {
     version: "2.0.39",
@@ -47,8 +47,8 @@ export const PATCH_NOTES = [
     highlights: [
       "Thèmes : Steam devient Olive. Miami et Windows XP s’ajoutent, en clair et en sombre.",
       "Olive, Miami et Windows XP habillent les pages, tableaux, sections et fenêtres. Le classique ne change pas.",
-      "Prestataires : la note est dans un bloc de la fiche, et peut s’afficher en colonne de la liste."
-    ]
+      "Prestataires : la note est dans un bloc de la fiche, et peut s’afficher en colonne de la liste.",
+    ],
   },
   {
     version: "2.0.38",
@@ -56,16 +56,16 @@ export const PATCH_NOTES = [
     highlights: [
       "Thème Steam : palette olive et or, inspirée de l’interface classique.",
       "Steam clair : fenêtre kaki, champs sombres et accents or.",
-      "Steam sombre : fond olive très sombre, listes grisées et texte or."
-    ]
+      "Steam sombre : fond olive très sombre, listes grisées et texte or.",
+    ],
   },
   {
     version: "2.0.37",
     date: "2026-11-26",
     highlights: [
       "Prestataires : une note peut être saisie à la création et à la modification.",
-      "La note s’affiche sur la fiche, sous l’en-tête."
-    ]
+      "La note s’affiche sur la fiche, sous l’en-tête.",
+    ],
   },
   {
     version: "2.0.36",
@@ -73,8 +73,8 @@ export const PATCH_NOTES = [
     highlights: [
       "Mon compte et Mon profil : choix entre le thème classique et le thème Steam, en clair ou en sombre.",
       "Le thème Steam habille toute l’interface : pages, menus, fenêtres et notifications.",
-      "Le choix est enregistré sur le compte. Le bouton clair/sombre du menu reste disponible."
-    ]
+      "Le choix est enregistré sur le compte. Le bouton clair/sombre du menu reste disponible.",
+    ],
   },
   {
     version: "2.0.35",
@@ -84,8 +84,8 @@ export const PATCH_NOTES = [
       "Antivirus et antispam : Statistiques et Historique sont sur la même ligne que les actions, et le contenu apparaît en fondu.",
       "Tenant Microsoft : Licences et Utilisateurs se consultent un par un, en pleine largeur.",
       "Cartographie : une sélection multiple peut être retirée en une fois.",
-      "Rapports : la synthèse à rédiger est plus lisible, et n’apparaît plus comme une carte à l’export."
-    ]
+      "Rapports : la synthèse à rédiger est plus lisible, et n’apparaît plus comme une carte à l’export.",
+    ],
   },
   {
     version: "2.0.34",
@@ -94,8 +94,8 @@ export const PATCH_NOTES = [
       "Rapports de supervision : sections plus lisibles, services inutilisés masqués, et plus d’espace après chaque synthèse.",
       "Infrastructure : la colonne Actions reste affichée, tout à droite. Les tableaux défilent horizontalement si besoin.",
       "Stockage : l’adresse QuickConnect s’ouvre d’un clic.",
-      "Tenant Microsoft : la liste des utilisateurs défile dans le tableau."
-    ]
+      "Tenant Microsoft : la liste des utilisateurs défile dans le tableau.",
+    ],
   },
   {
     version: "2.0.33",
@@ -105,8 +105,8 @@ export const PATCH_NOTES = [
       "Tenant Microsoft : les utilisateurs s’affichent à côté des licences, chacun avec sa recherche.",
       "Sauvegarde : Instances et Sauvegardes se consultent par onglet.",
       "Infrastructure : les filtres Checkmk quittent la barre. Recherche à gauche, actions à droite. Même disposition sur Sauvegarde, Tickets, Événements, Coffre-fort et Logs.",
-      "Analyse : le clic droit sur une sélection multiple ouvre le menu. Un bouton de connexion rapide apparaît lorsqu’elle est configurée."
-    ]
+      "Analyse : le clic droit sur une sélection multiple ouvre le menu. Un bouton de connexion rapide apparaît lorsqu’elle est configurée.",
+    ],
   },
   {
     version: "2.0.32",
@@ -114,8 +114,8 @@ export const PATCH_NOTES = [
     highlights: [
       "Cartographie : seules les liaisons tracées dans l’analyse apparaissent.",
       "En redondance, le secours se place à côté du primaire, avec un trait dédié. Un équipement rattaché à la paire pointe vers le primaire.",
-      "Clic gauche pour sélectionner, ou glisser pour une sélection multiple. Ctrl + clic gauche pour se déplacer dans le schéma."
-    ]
+      "Clic gauche pour sélectionner, ou glisser pour une sélection multiple. Ctrl + clic gauche pour se déplacer dans le schéma.",
+    ],
   },
   {
     version: "2.0.31",
@@ -124,8 +124,8 @@ export const PATCH_NOTES = [
       "Centre de supervision : une seule file d’alertes, filtrée par À traiter ou En cours, sans perdre la sélection.",
       "Les critiques non prises en charge passent en premier. Critiques et Warnings filtrent toute la file.",
       "Prendre en charge, ticket, résoudre, ignorer et maintenance restent sur la ligne. Résoudre ou ignorer laisse quelques secondes pour annuler.",
-      "L’historique s’ouvre en tiroir depuis la file. L’onglet Historique sert à la recherche et à la corbeille."
-    ]
+      "L’historique s’ouvre en tiroir depuis la file. L’onglet Historique sert à la recherche et à la corbeille.",
+    ],
   },
   {
     version: "2.0.30",
@@ -134,16 +134,16 @@ export const PATCH_NOTES = [
       "Analyse et cartographie : export PNG et PDF paysage du schéma complet.",
       "Clic droit pour aligner la sélection, ou la disposer en grille, cercle ou ovale. Serveur physique et virtuel ont une icône différente.",
       "Une liaison se retire au clic droit, ou toutes celles de la sélection. Ctrl+clic retire un élément de la sélection multiple.",
-      "Plein écran de l’analyse, avec le bandeau Ajouter un élément à droite."
-    ]
+      "Plein écran de l’analyse, avec le bandeau Ajouter un élément à droite.",
+    ],
   },
   {
     version: "2.0.29",
     date: "2026-11-24",
     highlights: [
       "Cartographie : graphe réseau, nœuds regroupés par VLAN et liaisons tracées en trait plein.",
-      "Le bandeau Ajouter un élément se replie pour laisser la place à la carte."
-    ]
+      "Le bandeau Ajouter un élément se replie pour laisser la place à la carte.",
+    ],
   },
   {
     version: "2.0.28",
@@ -152,8 +152,8 @@ export const PATCH_NOTES = [
       "Analyse d’impact : tracez un groupe (nom et couleur). Ctrl+glisser sélectionne plusieurs éléments pour les déplacer ensemble.",
       "Le lieu se choisit parmi les sites de l’entreprise. L’applicatif a une description, la baie peut porter une photo.",
       "La cartographie se crée sur une installation déjà en service. L’inventaire ne s’interrompt plus si une famille d’équipements est incomplète.",
-      "Infrastructure : filtres de supervision à droite de la recherche, avec un espace sous la barre."
-    ]
+      "Infrastructure : filtres de supervision à droite de la recherche, avec un espace sous la barre.",
+    ],
   },
   {
     version: "2.0.27",
@@ -162,8 +162,8 @@ export const PATCH_NOTES = [
       "Analyse d’impact : point de statut Checkmk (ok, avertissement, critique) et résumé du voisinage. Un clic ouvre l’alerte.",
       "Voyant d’agent en ligne ou hors ligne sur les serveurs et les postes.",
       "Liaisons proposées (hôte, paire HA, passerelle internet) à confirmer avant de les tracer.",
-      "Cartographie séparée par site, et sauvegardes portées par un serveur visibles sur la carte."
-    ]
+      "Cartographie séparée par site, et sauvegardes portées par un serveur visibles sur la carte.",
+    ],
   },
   {
     version: "2.0.26",
@@ -172,8 +172,8 @@ export const PATCH_NOTES = [
       "Fiche entreprise : analyse d’impact pour placer les équipements et tracer leurs liaisons.",
       "Les VLAN mettent en évidence le même réseau ; une liaison entre réseaux séparés est signalée et ne propage pas l’impact.",
       "Vue Cartographie, sans liaisons, classée par réseau, avec export PDF en paysage.",
-      "Repère de haute disponibilité (lien principal / secours, paires pare-feu, serveur et stockage)."
-    ]
+      "Repère de haute disponibilité (lien principal / secours, paires pare-feu, serveur et stockage).",
+    ],
   },
   {
     version: "2.0.25",
@@ -181,56 +181,56 @@ export const PATCH_NOTES = [
     highlights: [
       "Centre de supervision : fusion limitée à un même client, affichée comme un bloc, avec le périphérique dans « Fusionner vers ».",
       "Les alertes fusionnées ne se cochent plus en masse et se détachent depuis la colonne Actions.",
-      "Maintenance en icône de plot ; diagnostic et ouverture du périphérique retirés du menu Plus. Titres d’alerte avec un tiret simple."
-    ]
+      "Maintenance en icône de plot ; diagnostic et ouverture du périphérique retirés du menu Plus. Titres d’alerte avec un tiret simple.",
+    ],
   },
   {
     version: "2.0.24",
     date: "2026-11-23",
     highlights: [
       "Rapport PDF des tâches prestation : inclusion des KPI (heures, avancement, retard, répartition par assigné).",
-      "Panneau droit : section Planification retirée de la vue classique."
-    ]
+      "Panneau droit : section Planification retirée de la vue classique.",
+    ],
   },
   {
     version: "2.0.23",
     date: "2026-11-23",
     highlights: [
       "Ticket prestation : barre d’actions en haut du panneau droit (vue classique / historique / supprimer), KPI des tâches intégrés à la vue classique, boutons PDF et CSV simplifiés.",
-      "Export PDF des tâches : découpe simple rétablie pour éviter une tâche par page."
-    ]
+      "Export PDF des tâches : découpe simple rétablie pour éviter une tâche par page.",
+    ],
   },
   {
     version: "2.0.22",
     date: "2026-11-23",
     highlights: [
       "Rapport PDF tâches prestation : les cartes ne sont plus coupées en bas de page, et le pied de page est collé en bas de la dernière page.",
-      "Supervision : fusion vers une alerte déjà listée, barre d’actions groupées sous le tableau, et correction SQL sur le lien ticket."
-    ]
+      "Supervision : fusion vers une alerte déjà listée, barre d’actions groupées sous le tableau, et correction SQL sur le lien ticket.",
+    ],
   },
   {
     version: "2.0.21",
     date: "2026-11-23",
     highlights: [
       "Centre de supervision : fusion d’alertes (plusieurs enfants sur un parent / ticket) avec indicateurs de branche dans À traiter et En cours.",
-      "Export PDF des tâches prestation compressé (JPEG découpé par page) pour éviter les fichiers trop volumineux."
-    ]
+      "Export PDF des tâches prestation compressé (JPEG découpé par page) pour éviter les fichiers trop volumineux.",
+    ],
   },
   {
     version: "2.0.20",
     date: "2026-11-23",
     highlights: [
       "Tickets prestation : export des tâches en PDF brandé (thème Administration → Rapports) ou en CSV brut, depuis le panneau de droite.",
-      "Le bouton « Créer un rapport » ne redirige plus vers le module Rapports."
-    ]
+      "Le bouton « Créer un rapport » ne redirige plus vers le module Rapports.",
+    ],
   },
   {
     version: "2.0.19",
     date: "2026-11-19",
     highlights: [
       "Rapport d’intervention : interface épurée (sans cartes imbriquées), tables opérations / matériel en lignes éditables, aperçu à droite en validation.",
-      "Audit d’infrastructure : constats techniques décomposés en sous-sections (état, photos, constats ciblés) avec scroll corrigé."
-    ]
+      "Audit d’infrastructure : constats techniques décomposés en sous-sections (état, photos, constats ciblés) avec scroll corrigé.",
+    ],
   },
   {
     version: "2.0.18",
@@ -238,8 +238,8 @@ export const PATCH_NOTES = [
     highlights: [
       "Fiche entreprise : scroll vertical dans les tables de périphériques (barre d’outils et pagination restent visibles).",
       "Sync RMM : message clair si l’agent est hors ligne ; inventaire agent plus résilient (collecteurs isolés, timeout WMI).",
-      "Backend RMM : détection du mode d’inventaire normalisée et last_seen mis à jour au poll des commandes."
-    ]
+      "Backend RMM : détection du mode d’inventaire normalisée et last_seen mis à jour au poll des commandes.",
+    ],
   },
   {
     version: "2.0.17",
@@ -248,8 +248,8 @@ export const PATCH_NOTES = [
       "Infrastructure : colonnes des tables de périphériques personnalisables (visibilité et ordre) pour chaque utilisateur, familles natives et champs personnalisés.",
       "Fiche matériel : ouverture sur Informations matériel ; la demande de sync complet n’occupe plus le contenu (indicateur dans l’en-tête et notification flottante).",
       "Portail client : le menu latéral peut se replier.",
-      "Rapport d’intervention : opérations et mouvements de matériel saisis en tableaux compacts."
-    ]
+      "Rapport d’intervention : opérations et mouvements de matériel saisis en tableaux compacts.",
+    ],
   },
   {
     version: "2.0.16",
@@ -257,8 +257,8 @@ export const PATCH_NOTES = [
     highlights: [
       "Intégration IA : activation par fonctionnalité tickets (priorité auto, suggestion de réponse, runbook technicien).",
       "Modal IA revue (providers, section tickets, i18n) et catalogue recentré sur le support tickets.",
-      "Polissage CSS des modales d’intégration et des réglages admin / formulaire entreprise."
-    ]
+      "Polissage CSS des modales d’intégration et des réglages admin / formulaire entreprise.",
+    ],
   },
   {
     version: "2.0.15",
@@ -266,8 +266,8 @@ export const PATCH_NOTES = [
     highlights: [
       "Portail client : sidebar revue (boutons bas alignés) et navigation mobile avec libellés.",
       "Mise en page responsive sur tous les menus (paddings, onglets, KPI).",
-      "Tables portail (équipements, tickets, coffre, services) alignées sur le style UI kit / CRM agent."
-    ]
+      "Tables portail (équipements, tickets, coffre, services) alignées sur le style UI kit / CRM agent.",
+    ],
   },
   {
     version: "2.0.14",
@@ -276,8 +276,8 @@ export const PATCH_NOTES = [
       "Campagnes MFA : KPIs uniformisés, tendances j-1 / j-7 / j-30, onglet Snapshots remis au propre, et pilotage Lancer / Pause / Arrêter sans restriction inutile.",
       "Modal création / édition de campagne : correctifs de crop (scroll, nav, textarea).",
       "Rapport d’intervention : builder et export PDF peaufinés (détails, opérations, signatures).",
-      "Historique Agent RMM : zone de scroll dédiée pour une meilleure lecture."
-    ]
+      "Historique Agent RMM : zone de scroll dédiée pour une meilleure lecture.",
+    ],
   },
   {
     version: "2.0.13",
@@ -285,8 +285,8 @@ export const PATCH_NOTES = [
     highlights: [
       "Agent RMM : historique des communications agent↔Veritas, score appareil en bannière haute, et détection online/offline corrigée.",
       "Fiche matériel RMM : Cybersécurité, Software & peripherals et Métriques occupent toute la hauteur de la carte.",
-      "Bannière sync complet : padding et actions peaufinés ; modal collecteur mail agrandie (IMAP en premier, moins de crop)."
-    ]
+      "Bannière sync complet : padding et actions peaufinés ; modal collecteur mail agrandie (IMAP en premier, moins de crop).",
+    ],
   },
   {
     version: "2.0.12",
@@ -295,16 +295,16 @@ export const PATCH_NOTES = [
       "Campagnes MFA : snapshots enrichis (méthodes, phishing-resistant), stats d’adoption avant/après et rapport PDF brandé.",
       "Fiche campagne : statut en lecture seule, pilotage via actions Lancer / Pause / Arrêter.",
       "Collecte mail : modal simplifiée (messagerie + adresse + mot de passe, options avancées).",
-      "Accueil : tickets ouverts attribués à l’agent (individuel ou équipe) ; panneau satisfaction tickets peaufiné."
-    ]
+      "Accueil : tickets ouverts attribués à l’agent (individuel ou équipe) ; panneau satisfaction tickets peaufiné.",
+    ],
   },
   {
     version: "2.0.11",
     date: "2026-11-17",
     highlights: [
       "Modal résolution de ticket : correctifs d’espacement / crop, navigation Finder et fermeture circulaire alignées UiKit.",
-      "Coffre-fort documents : téléchargement et prévisualisation fiabilisés (nom de fichier, Content-Disposition, contournement service worker)."
-    ]
+      "Coffre-fort documents : téléchargement et prévisualisation fiabilisés (nom de fichier, Content-Disposition, contournement service worker).",
+    ],
   },
   {
     version: "2.0.10",
@@ -313,8 +313,8 @@ export const PATCH_NOTES = [
       "Listes tickets Support / Prestations : double-clic sur la poignée de colonne pour ajuster la largeur au contenu (type Excel).",
       "Vues tickets : panneau replié en rail d’icônes (sélection toujours possible).",
       "Vues support par défaut : retrait de « Tickets en retard » et « Interventions à planifier » (conservé : Tickets prioritaires).",
-      "Centre de supervision : création de ticket via formulaire lié — titre, description et propriétés suivent les templates / cibles du formulaire (plus le sujet brut d’alerte)."
-    ]
+      "Centre de supervision : création de ticket via formulaire lié — titre, description et propriétés suivent les templates / cibles du formulaire (plus le sujet brut d’alerte).",
+    ],
   },
   {
     version: "2.0.9",
@@ -323,8 +323,8 @@ export const PATCH_NOTES = [
       "Tickets Support / Prestations : colonnes de liste redimensionnables, largeurs mémorisées.",
       "Vues tickets : filtre par section de catégorie, sections de vues repliables.",
       "Administration catégories ITIL : modales de création/édition alignées UiKit (animation, fermeture circulaire).",
-      "Fiche campagne : header, onglets, fade et actions rapides alignés sur la fiche entreprise."
-    ]
+      "Fiche campagne : header, onglets, fade et actions rapides alignés sur la fiche entreprise.",
+    ],
   },
   {
     version: "2.0.8",
@@ -333,8 +333,8 @@ export const PATCH_NOTES = [
       "Création de ticket unifiée (agents et portail) : type de ticket → formulaires disponibles → saisie.",
       "Formulaires support : visibilité paramétrable côté agents et/ou portail (tout le monde, entreprises, contacts) et accès public.",
       "Builder formulaires : identité en 2 colonnes, cibles ticket en liste + onglets, animations palette/canvas, switches style coffre-fort.",
-      "Administration : polish des écrans (utilisateurs, notifications, login, settings, rapports) et modales alignées UiKit."
-    ]
+      "Administration : polish des écrans (utilisateurs, notifications, login, settings, rapports) et modales alignées UiKit.",
+    ],
   },
   {
     version: "2.0.7",
@@ -343,8 +343,8 @@ export const PATCH_NOTES = [
       "Fiche matériel : maintenance visible dans le header, heartbeat RMM en sous-titre, associations sans débordement.",
       "Agent RMM & Supervision : boards alignés sur Métriques (cartes arrondies, dark mode, scroll), sans cartes imbriquées.",
       "Informations matériel allégées : note et score RMM déplacés vers la Synthèse RMM ; menu réordonné.",
-      "Supervision : sous-onglets style Agent RMM, « Synthèse » à la place de Main, événements uniquement dans Historique."
-    ]
+      "Supervision : sous-onglets style Agent RMM, « Synthèse » à la place de Main, événements uniquement dans Historique.",
+    ],
   },
   {
     version: "2.0.6",
@@ -353,24 +353,24 @@ export const PATCH_NOTES = [
       "Performance : navigation et fiches nettement plus fluides (chargement différé des onglets, sync URL, persist onglets/scroll sans figer l’UI).",
       "Barre d’onglets : regroupement automatique avant tout débordement, plus jamais de scrollbar.",
       "Coffre entreprise, vues antivirus/antispam et fiches job / instance enrichis ; documents enregistrés côté rapports.",
-      "Inventaire, planning, services MSP et listes CRM : polish UI et chargements allégés."
-    ]
+      "Inventaire, planning, services MSP et listes CRM : polish UI et chargements allégés.",
+    ],
   },
   {
     version: "2.0.5",
     date: "2026-10-28",
     highlights: [
       "Export HTML : alignement des icônes (familles / Sain / chips) et titres de section à gauche.",
-      "Rapports Supervision / Sauvegardes / Services : compatibilité dark mode (tables, badges, chips, KPI)."
-    ]
+      "Rapports Supervision / Sauvegardes / Services : compatibilité dark mode (tables, badges, chips, KPI).",
+    ],
   },
   {
     version: "2.0.4",
     date: "2026-10-28",
     highlights: [
       "Exports HTML reconstruits : 3 rapports distincts (Supervision, Sauvegardes, Services) alignés sur les onglets, header/footer conservés.",
-      "Export : icônes des familles et statut « Sain » corrigés (visibilité et alignement)."
-    ]
+      "Export : icônes des familles et statut « Sain » corrigés (visibilité et alignement).",
+    ],
   },
   {
     version: "2.0.3",
@@ -379,8 +379,8 @@ export const PATCH_NOTES = [
       "Rapports de supervision : synthèses éditables (mise en forme + IA) pour Supervision et Sauvegardes, espacements unifiés.",
       "Onglet Services : structure KPI → synthèse → détail par service (Microsoft 365, antispam, antivirus), tables arrondies.",
       "Header builder : actions Synchroniser / Exporter / Enregistrer en boutons circulaires à icônes animées.",
-      "Modal d’enregistrement allégé (une seule vue, nom + visibilité), refus des noms déjà utilisés, bouton fermer circulaire."
-    ]
+      "Modal d’enregistrement allégé (une seule vue, nom + visibilité), refus des noms déjà utilisés, bouton fermer circulaire.",
+    ],
   },
   {
     version: "2.0.2",
@@ -390,8 +390,8 @@ export const PATCH_NOTES = [
       "Tenant Microsoft (Office 365) dans le builder : une carte, onglets animés, KPI plats, recherche et tables unifiées.",
       "Modal CheckMK et panneau commentaires du builder modernisés ; tickets équipement cliquables avec modal dédié.",
       "Sauvegarde / jobs : libellés de statut clarifiés ; cartographie et aperçu sauvegarde entreprise peaufinés.",
-      "Fiches contact, matériel et planning : polish UI (modals, documents, préselection matériel)."
-    ]
+      "Fiches contact, matériel et planning : polish UI (modals, documents, préselection matériel).",
+    ],
   },
   {
     version: "2.0.1",
@@ -401,8 +401,8 @@ export const PATCH_NOTES = [
       "Fiche matériel : menu « plus » en portal (plus de découpe), section Maintenance aérée, typo IP/VLAN unifiée.",
       "Modals maintenance et ajout de document alignés sur le style Enterprise (animations, icônes animées, hauteur adaptée).",
       "Planning : préselection automatique du matériel lié quand on planifie depuis une fiche.",
-      "Documents et activité : placeholder recherche « Rechercher » ; plage personnalisée sans décalage de layout."
-    ]
+      "Documents et activité : placeholder recherche « Rechercher » ; plage personnalisée sans décalage de layout.",
+    ],
   },
   {
     version: "2.0.0",
@@ -414,8 +414,8 @@ export const PATCH_NOTES = [
       "Modals confirmation et sync rapport : style plat thématisé, en-tête compact et animations progressives.",
       "Écrans de disponibilité : greyscale + melting face ; écrans indisponibles plus clairs.",
       "Tickets Support / Prestations : vues personnalisées enrichies (overrides builtin, règles SQL), listes et modals de vues modernisés.",
-      "Fiches contact et prestataire alignées ; boot gate pages et polish sidebar / UiKit."
-    ]
+      "Fiches contact et prestataire alignées ; boot gate pages et polish sidebar / UiKit.",
+    ],
   },
   {
     version: "1.0.101",
@@ -423,16 +423,16 @@ export const PATCH_NOTES = [
     highlights: [
       "Tickets support : correction de l’écran blanc (variable isReadOnly lue trop tôt au montage).",
       "Tickets support et prestation : glisser-déposer depuis l’Explorateur (docs, e-mails .eml/.msg, ZIP, etc.).",
-      "Zone de dépôt élargie à toute la discussion ; documents de tâches prestation aussi."
-    ]
+      "Zone de dépôt élargie à toute la discussion ; documents de tâches prestation aussi.",
+    ],
   },
   {
     version: "1.0.100",
     date: "2026-10-15",
     highlights: [
       "Notifications : les tickets prestation s’ouvrent sur la bonne page (/sales) au lieu du détail support.",
-      "Correction de l’écran blanc au clic notif (dépendance circulaire prise en main distante / journal matériel)."
-    ]
+      "Correction de l’écran blanc au clic notif (dépendance circulaire prise en main distante / journal matériel).",
+    ],
   },
   {
     version: "1.0.99",
@@ -441,8 +441,8 @@ export const PATCH_NOTES = [
       "Administration SLA : horaires toujours éditables, heures travaillées / semaine, décompte SLA en temps ouvré.",
       "Prestations : stats tâches exprimées en jours selon la journée standard (heures / semaine).",
       "Inventaire matériel et fiche entreprise : colonnes RMM (pastille) et Version agent.",
-      "Notifications tickets : ouverture via le numéro de ticket (URL correcte)."
-    ]
+      "Notifications tickets : ouverture via le numéro de ticket (URL correcte).",
+    ],
   },
   {
     version: "1.0.98",
@@ -451,32 +451,32 @@ export const PATCH_NOTES = [
       "Campagnes : suppression via un vrai modal de confirmation ; liste rafraîchie après création / édition / suppression.",
       "Fiche périphérique : notes remises dans la colonne droite, avec espacement sous le titre de section.",
       "Liste matériel (ordinateurs) : colonne RMM avec pastille verte (agent installé) ou grise (absent).",
-      "Administration RMM · Agents : mise à jour par sélection, par entreprise ou par vague."
-    ]
+      "Administration RMM · Agents : mise à jour par sélection, par entreprise ou par vague.",
+    ],
   },
   {
     version: "1.0.97",
     date: "2026-10-14",
     highlights: [
       "Tickets : correction de l’écran blanc dû à une dépendance circulaire des formulaires équipement.",
-      "Prise en main à distance serveur : journalisation chargée à la demande pour éviter les cycles d’import."
-    ]
+      "Prise en main à distance serveur : journalisation chargée à la demande pour éviter les cycles d’import.",
+    ],
   },
   {
     version: "1.0.96",
     date: "2026-10-14",
     highlights: [
       "Tickets : mention @agent ou @équipe dans une réponse, avec notification in-app aux personnes concernées.",
-      "Campagnes : correction de la liste globale vide (campagnes clients à nouveau visibles)."
-    ]
+      "Campagnes : correction de la liste globale vide (campagnes clients à nouveau visibles).",
+    ],
   },
   {
     version: "1.0.95",
     date: "2026-10-14",
     highlights: [
       "Instance sauvegarde / jobs : les jobs non synchronisés s’affichent en « En attente » au lieu d’« Error ».",
-      "Tickets prestation : à l’upload d’un document de tâche, option coffre-fort client et visibilité portail."
-    ]
+      "Tickets prestation : à l’upload d’un document de tâche, option coffre-fort client et visibilité portail.",
+    ],
   },
   {
     version: "1.0.94",
@@ -487,8 +487,8 @@ export const PATCH_NOTES = [
       "Tickets : suppression du cadenas en double / superposé sur les réponses internes.",
       "Fiche périphérique : onglets regroupés (Informations, Activité–Documents–Logs, RMM, Supervision) et Synthèse RMM enrichie (CPU, mémoire, stockage, réseau).",
       "Fiche périphérique : mise en page densifiée, note appareil dans le hero, états vides unifiés.",
-      "Journal d’activité : bouton Purge déplacé dans la barre d’outils (à droite de la recherche)."
-    ]
+      "Journal d’activité : bouton Purge déplacé dans la barre d’outils (à droite de la recherche).",
+    ],
   },
   {
     version: "1.0.93",
@@ -498,8 +498,8 @@ export const PATCH_NOTES = [
       "Gestion unifiée : création des phases, planning/assignations et suivi du temps passé.",
       "Nouvel onglet Documents pour la documentation portail client ; checklist et notes retirées de Gestion.",
       "KPIs Microsoft Security sur une ligne, adoption j-1, et dropdown d’assignation des phases corrigé.",
-      "Fiche périphérique : états vides unifiés sur les panneaux (notes, docs, supervision, etc.)."
-    ]
+      "Fiche périphérique : états vides unifiés sur les panneaux (notes, docs, supervision, etc.).",
+    ],
   },
   {
     version: "1.0.92",
@@ -508,15 +508,15 @@ export const PATCH_NOTES = [
       "Fiche périphérique : Synthèse et Informations matériel en onglets dédiés (Dashboard retiré).",
       "Activité : statistiques à gauche, événements liés à droite ; Documents : glisser-déposer ; Logs en table pleine hauteur.",
       "Supervision Main : header CheckMK clarifié (identité hôte + KPIs Santé / Disponibilité / Événements).",
-      "Journal d’activité ajouté aux fiches entreprise, contact et prestataire, avec plus d’actions tracées."
-    ]
+      "Journal d’activité ajouté aux fiches entreprise, contact et prestataire, avec plus d’actions tracées.",
+    ],
   },
   {
     version: "1.0.91",
     date: "2026-10-13",
     highlights: [
-      "Fiche entreprise : client en onboarding avec badge et header teinté, comme un périphérique en maintenance."
-    ]
+      "Fiche entreprise : client en onboarding avec badge et header teinté, comme un périphérique en maintenance.",
+    ],
   },
   {
     version: "1.0.90",
@@ -525,15 +525,15 @@ export const PATCH_NOTES = [
       "Fiche périphérique : onglets réordonnés (Dashboard, Supervision, Activité, Documents, Logs).",
       "Supervision : sous-onglets Main / Historique ; Historique retiré de la barre principale.",
       "Vue d’ensemble : Synthèse et Informations matériel en pleine hauteur ; libellés clarifiés.",
-      "Actions rapides : prise en main à distance et QuickConnect en tête ; bouton événement retiré de la carte événements liés."
-    ]
+      "Actions rapides : prise en main à distance et QuickConnect en tête ; bouton événement retiré de la carte événements liés.",
+    ],
   },
   {
     version: "1.0.89",
     date: "2026-10-13",
     highlights: [
-      "Fiche périphérique : toutes les cartes des onglets alignées sur le style du Journal d’activité (typo, en-têtes, ombres)."
-    ]
+      "Fiche périphérique : toutes les cartes des onglets alignées sur le style du Journal d’activité (typo, en-têtes, ombres).",
+    ],
   },
   {
     version: "1.0.88",
@@ -541,8 +541,8 @@ export const PATCH_NOTES = [
     highlights: [
       "Fiche périphérique : vue d’ensemble densifiée (cartes seules, sans cadre Fiche matériel) pour tenir sans scroll.",
       "Nouvel onglet Historique : alertes récentes et périodes de maintenance côte à côte.",
-      "Colonne droite périphérique : styles strictement alignés sur les fiches entreprise / contact."
-    ]
+      "Colonne droite périphérique : styles strictement alignés sur les fiches entreprise / contact.",
+    ],
   },
   {
     version: "1.0.87",
@@ -552,15 +552,13 @@ export const PATCH_NOTES = [
       "Vue d’ensemble périphérique : sous-onglets Fiche / RMM / Supervision selon le suivi.",
       "Activité périphérique : Interventions, Maintenance et Métriques séparés pour mieux tenir en hauteur.",
       "Fiches entreprise / contact : cache et onglets plus stables à la navigation.",
-      "Documents périphérique : état vide aligné sur celui des tickets de l’accueil."
-    ]
+      "Documents périphérique : état vide aligné sur celui des tickets de l’accueil.",
+    ],
   },
   {
     version: "1.0.86",
     date: "2026-10-12",
-    highlights: [
-      "Fiche entreprise : espacement sous l’en-tête de la section Notes."
-    ]
+    highlights: ["Fiche entreprise : espacement sous l’en-tête de la section Notes."],
   },
   {
     version: "1.0.85",
@@ -568,8 +566,8 @@ export const PATCH_NOTES = [
     highlights: [
       "Supervision : panneau maintenance enrichi (entreprise, icônes, recherche, tri par date).",
       "Fiche / sites équipement : cône de maintenance, motif visible, tooltip clarifié.",
-      "Coffre-fort entreprise : renommage à l’ajout/édition et colonne Description."
-    ]
+      "Coffre-fort entreprise : renommage à l’ajout/édition et colonne Description.",
+    ],
   },
   {
     version: "1.0.84",
@@ -577,8 +575,8 @@ export const PATCH_NOTES = [
     highlights: [
       "Fiche périphérique : historique de maintenance dans la colonne RMM, KPIs CheckMK condensés.",
       "Matériel : colonne OS au filtre Serveurs / Ordinateurs ; filtres, page et scroll mémorisés à la navigation.",
-      "Correction du saut de colonnes des tableaux (scrollbar) et de l’historique de maintenance."
-    ]
+      "Correction du saut de colonnes des tableaux (scrollbar) et de l’historique de maintenance.",
+    ],
   },
   {
     version: "1.0.83",
@@ -587,8 +585,8 @@ export const PATCH_NOTES = [
       "Fiche périphérique : historique des périodes de maintenance.",
       "Tickets support / prestations : URLs avec le numéro (#1042) au lieu de l’UUID.",
       "Vue d’ensemble : cartes RMM d’un côté, supervision CheckMK de l’autre.",
-      "Correction du mapping CheckMK pour les serveurs (enregistrement et suppression)."
-    ]
+      "Correction du mapping CheckMK pour les serveurs (enregistrement et suppression).",
+    ],
   },
   {
     version: "1.0.82",
@@ -596,15 +594,15 @@ export const PATCH_NOTES = [
     highlights: [
       "Centre de supervision : lien Ticket #… depuis le statut d’une alerte liée.",
       "Centre de supervision : clic sur le périphérique (à traiter / en cours / en attente) ouvre la fiche ; le reste de la ligne ne navigue plus.",
-      "Historique : timeline avec lien vers le ticket associé et son numéro."
-    ]
+      "Historique : timeline avec lien vers le ticket associé et son numéro.",
+    ],
   },
   {
     version: "1.0.81",
     date: "2026-10-12",
     highlights: [
-      "Fiche entreprise : signal fort pour les clients inactifs (bandeau, header teinté, badge renforcé)."
-    ]
+      "Fiche entreprise : signal fort pour les clients inactifs (bandeau, header teinté, badge renforcé).",
+    ],
   },
   {
     version: "1.0.80",
@@ -612,15 +610,15 @@ export const PATCH_NOTES = [
     highlights: [
       "Centre de supervision : panneau maintenance affiche aussi les maintenances par service.",
       "Centre de supervision : clic molette sur une alerte ouvre la fiche périphérique en nouvel onglet.",
-      "Centre de supervision : correction du bouton Terminer (onglet En attente)."
-    ]
+      "Centre de supervision : correction du bouton Terminer (onglet En attente).",
+    ],
   },
   {
     version: "1.0.79",
     date: "2026-10-12",
     highlights: [
-      "Instance de sauvegarde : layout type antivirus (sections à gauche, contenu scrollable), sync si mapping, sans boutons Retour / Entreprise."
-    ]
+      "Instance de sauvegarde : layout type antivirus (sections à gauche, contenu scrollable), sync si mapping, sans boutons Retour / Entreprise.",
+    ],
   },
   {
     version: "1.0.78",
@@ -629,22 +627,20 @@ export const PATCH_NOTES = [
       "Fiche équipement : indicateur maintenance visible (bandeau + badge), header sans crop.",
       "Supervision : vue allégée, events Centre vs CheckMK, boutons mapping/refresh retirés du bandeau.",
       "Vue d’ensemble : dates des derniers événements et type capitalisé (sans colonne statut redondante).",
-      "Activité RMM : KPI CPU / RAM / Disque en 3 colonnes ; température et Windows Update retirés."
-    ]
+      "Activité RMM : KPI CPU / RAM / Disque en 3 colonnes ; température et Windows Update retirés.",
+    ],
   },
   {
     version: "1.0.77",
     date: "2026-10-12",
     highlights: [
-      "Centre de supervision : correction du crash page blanche (FAMILY_COVERAGE_KEY manquant)."
-    ]
+      "Centre de supervision : correction du crash page blanche (FAMILY_COVERAGE_KEY manquant).",
+    ],
   },
   {
     version: "1.0.76",
     date: "2026-10-12",
-    highlights: [
-      "Centre de supervision : correction page blanche (hauteur flex / layout ops)."
-    ]
+    highlights: ["Centre de supervision : correction page blanche (hauteur flex / layout ops)."],
   },
   {
     version: "1.0.75",
@@ -654,29 +650,29 @@ export const PATCH_NOTES = [
       "Centre de supervision : triage (ignorer, maintenance, historiser) et snapshots d’état du parc.",
       "Tickets : conversations latérales (side conversations) pour les échanges parallèles.",
       "Fiches entreprise / équipement : vue d’ensemble enrichie, skeletons et icônes client.",
-      "Admin : branding login & rapports, campagnes, et nombreux raffinements UI / i18n."
-    ]
+      "Admin : branding login & rapports, campagnes, et nombreux raffinements UI / i18n.",
+    ],
   },
   {
     version: "1.0.74",
     date: "2026-10-08",
     highlights: [
-      "Accueil — Mes événements : frise horizontale 7 jours (compteurs) et carte plus compacte."
-    ]
+      "Accueil — Mes événements : frise horizontale 7 jours (compteurs) et carte plus compacte.",
+    ],
   },
   {
     version: "1.0.73",
     date: "2026-10-08",
     highlights: [
-      "Sidebar : libellés des pages visibles par défaut, avec bouton pour plier/déplier le mode icônes."
-    ]
+      "Sidebar : libellés des pages visibles par défaut, avec bouton pour plier/déplier le mode icônes.",
+    ],
   },
   {
     version: "1.0.72",
     date: "2026-10-08",
     highlights: [
-      "Accueil : bloc Centre de supervision sous Mes événements (KPI alertes + état du parc + évolution 7 jours)."
-    ]
+      "Accueil : bloc Centre de supervision sous Mes événements (KPI alertes + état du parc + évolution 7 jours).",
+    ],
   },
   {
     version: "1.0.71",
@@ -687,8 +683,8 @@ export const PATCH_NOTES = [
       "Vue d'ensemble : évolution 7 jours alimentée uniquement par l'historique des alertes en base.",
       "Fiche entreprise : Contrats & Services en section latérale pliable (icône, libellé, Actif/Inactif).",
       "Fiche périphérique : onglet Supervision affiché dès qu'un mapping CheckMK existe (aliases FR / types mappables).",
-      "Vue d'ensemble : évolution 7 jours basée sur les events/notifications CheckMK (Critique / Warning)."
-    ]
+      "Vue d'ensemble : évolution 7 jours basée sur les events/notifications CheckMK (Critique / Warning).",
+    ],
   },
   {
     version: "1.0.70",
@@ -696,8 +692,8 @@ export const PATCH_NOTES = [
     highlights: [
       "Règles d’alertes : garantie, licence de maintenance et batterie réglables par famille de périphérique.",
       "File du centre : ces alertes n’apparaissent plus si la règle est désactivée.",
-      "Recherche alertes / historique : titre, entreprise, IP, hôte et autres champs du matériel."
-    ]
+      "Recherche alertes / historique : titre, entreprise, IP, hôte et autres champs du matériel.",
+    ],
   },
   {
     version: "1.0.69",
@@ -705,8 +701,8 @@ export const PATCH_NOTES = [
     highlights: [
       "Centre de supervision : suppression du critère « IP non renseignée » (aligné sur les règles critique / warning / sans données).",
       "Titres d’alertes corrigés (libellés FR propres, plus de textes mélangés type expirede / Since le).",
-      "Cartes de statut sync / poller du centre : hauteur et style uniformisés."
-    ]
+      "Cartes de statut sync / poller du centre : hauteur et style uniformisés.",
+    ],
   },
   {
     version: "1.0.68",
@@ -714,8 +710,8 @@ export const PATCH_NOTES = [
     highlights: [
       "Centre de supervision : titres d’alertes condensés (badge sur la même ligne).",
       "Règles d’alertes : section Contrats (MSP expiré / bientôt / suspendu et licences) avec reconcile automatique.",
-      "Historique : sélection multiple et actions de masse (corbeille, restauration, suppression, réouverture)."
-    ]
+      "Historique : sélection multiple et actions de masse (corbeille, restauration, suppression, réouverture).",
+    ],
   },
   {
     version: "1.0.67",
@@ -723,8 +719,8 @@ export const PATCH_NOTES = [
     highlights: [
       "Tickets et formulaires : association entreprise + lieu (site), avec champ Lieu dans les formulaires support/vente.",
       "Tableau de bord KPI : activité par famille de matériel (tickets, résolutions, catégories, alertes) filtrable par entreprise et lieu.",
-      "Centre de supervision : correction du rognage des actions et du menu Suspendre masqué."
-    ]
+      "Centre de supervision : correction du rognage des actions et du menu Suspendre masqué.",
+    ],
   },
   {
     version: "1.0.66",
@@ -732,8 +728,8 @@ export const PATCH_NOTES = [
     highlights: [
       "Centre de supervision : indicateur de fraîcheur des données CheckMK et resync d’un hôte depuis une alerte.",
       "Mute temporaire / désactivation des alertes depuis le centre (même réglage que la fiche périphérique).",
-      "Diagnostic admin d’une alerte : service, sync, règle, fingerprint et motif d’ouverture/fermeture."
-    ]
+      "Diagnostic admin d’une alerte : service, sync, règle, fingerprint et motif d’ouverture/fermeture.",
+    ],
   },
   {
     version: "1.0.65",
@@ -741,8 +737,8 @@ export const PATCH_NOTES = [
     highlights: [
       "Centre de supervision : une alerte par service CheckMK en warning ou critique, créée à chaque sync (poller ou manuelle).",
       "Retour à OK : l’alerte disparaît automatiquement et passe en historique (résolue).",
-      "Règles du centre limitées au monitoring : critique, warning et absence de données."
-    ]
+      "Règles du centre limitées au monitoring : critique, warning et absence de données.",
+    ],
   },
   {
     version: "1.0.64",
@@ -750,16 +746,16 @@ export const PATCH_NOTES = [
     highlights: [
       "Supervision : sync auto CheckMK réactivée selon le réglage Administration → Intégrations → CheckMK.",
       "Centre de supervision : statut du poller (actif/suspendu), dernière sync auto et dernière sync manuelle.",
-      "Périphériques : correction du mapping CheckMK (démappage) et du statut actif/inactif synchronisés entre les vues."
-    ]
+      "Périphériques : correction du mapping CheckMK (démappage) et du statut actif/inactif synchronisés entre les vues.",
+    ],
   },
   {
     version: "1.0.63",
     date: "2026-10-05",
     highlights: [
       "Supervision : la date des alertes reprend le last_state_change CheckMK du service (alignée sur Events & notifications).",
-      "Coffre-fort documentaire : type « Facture » à la place de « Facture matériel »."
-    ]
+      "Coffre-fort documentaire : type « Facture » à la place de « Facture matériel ».",
+    ],
   },
   {
     version: "1.0.62",
@@ -768,8 +764,8 @@ export const PATCH_NOTES = [
       "Supervision : sync flotte CheckMK plus rapide (état live), anti-doublons et apparition en fondu des alertes.",
       "Fiche entreprise : filtres périphériques sans scroll (types présents uniquement) et tableau qui s’adapte à la largeur.",
       "Fiche entreprise : espacement corrigé au-dessus des carnets de crédits.",
-      "Satisfaction tickets : libellés traduits ; mode aléatoire limité aux tickets support."
-    ]
+      "Satisfaction tickets : libellés traduits ; mode aléatoire limité aux tickets support.",
+    ],
   },
   {
     version: "1.0.61",
@@ -778,23 +774,23 @@ export const PATCH_NOTES = [
       "Portail client : choix du type de déclaration (incident, demande, problème, changement) avec formulaires adaptés.",
       "Portail client : description initiale affichée avec les initiales du demandeur et le nom de l’entreprise.",
       "Tickets agent : désactivation simple du mode aléatoire (clic sur le bandeau ou le dé).",
-      "Satisfaction portail : avis débloqué lorsque le ticket est clos avec une validation obsolète."
-    ]
+      "Satisfaction portail : avis débloqué lorsque le ticket est clos avec une validation obsolète.",
+    ],
   },
   {
     version: "1.0.60",
     date: "2026-10-02",
     highlights: [
-      "Liste des tickets : colonnes Demandeur et Client sur une seule ligne avec ellipsis."
-    ]
+      "Liste des tickets : colonnes Demandeur et Client sur une seule ligne avec ellipsis.",
+    ],
   },
   {
     version: "1.0.59",
     date: "2026-10-02",
     highlights: [
       "Portail client : détail ticket remplit correctement l’écran ; cibles formulaire (assignés, catégorie) appliquées à la création.",
-      "Tickets agent : panneau Formulaire retiré ; suggestions base de connaissances alignées sur le style des autres sections."
-    ]
+      "Tickets agent : panneau Formulaire retiré ; suggestions base de connaissances alignées sur le style des autres sections.",
+    ],
   },
   {
     version: "1.0.58",
@@ -803,8 +799,8 @@ export const PATCH_NOTES = [
       "Tickets : titre issu du formulaire corrigé ; champs redondants masqués dans le panneau Formulaire.",
       "Assignation d’équipes conservée comme équipes (sans éclater tous les membres).",
       "Matériel lié affiché en cartes pleine largeur ; menu Compte : profils repliables.",
-      "Supervision : sync CheckMK manuelle uniquement ; bouton Réduire retiré du bas de la modal."
-    ]
+      "Supervision : sync CheckMK manuelle uniquement ; bouton Réduire retiré du bas de la modal.",
+    ],
   },
   {
     version: "1.0.57",
@@ -814,8 +810,8 @@ export const PATCH_NOTES = [
       "Harmonisation des barres de filtres, pagination dans les tableaux et squelettes de chargement plus cohérents.",
       "Création de tickets support : panneaux affichés progressivement selon le formulaire choisi.",
       "Supervision : recherche/filtres type entreprises, libellés d’expiration corrigés et polish de l’historique.",
-      "Polish général des fiches entreprises, contacts, prestataires et accueil."
-    ]
+      "Polish général des fiches entreprises, contacts, prestataires et accueil.",
+    ],
   },
   {
     version: "1.0.56",
@@ -823,22 +819,22 @@ export const PATCH_NOTES = [
     highlights: [
       "Centre de supervision : la colonne Entreprise affiche bien le client rattaché au périphérique.",
       "Sync globale : modal réductible, barre de progression dans l’en-tête, alertes qui apparaissent en direct avec animation.",
-      "Historique : réouverture des alertes « Ticket associé », chevron pour déplier la timeline, corbeille (restaurer / supprimer définitivement)."
-    ]
+      "Historique : réouverture des alertes « Ticket associé », chevron pour déplier la timeline, corbeille (restaurer / supprimer définitivement).",
+    ],
   },
   {
     version: "1.0.55",
     date: "2026-10-01",
     highlights: [
-      "Fiche RMM · Général : les cartes d’infos (facturation, identité, champs perso) s’affichent sur une même ligne (3 par rangée)."
-    ]
+      "Fiche RMM · Général : les cartes d’infos (facturation, identité, champs perso) s’affichent sur une même ligne (3 par rangée).",
+    ],
   },
   {
     version: "1.0.54",
     date: "2026-09-30",
     highlights: [
-      "Supervision → ticket support : le préremplissage formulaire n’est plus effacé par la synchronisation d’URL."
-    ]
+      "Supervision → ticket support : le préremplissage formulaire n’est plus effacé par la synchronisation d’URL.",
+    ],
   },
   {
     version: "1.0.53",
@@ -846,16 +842,16 @@ export const PATCH_NOTES = [
     highlights: [
       "Supervision : préremplissage objet / description du formulaire support depuis une alerte (plus d’écrasement au chargement).",
       "Fiche RMM · Général : infos regroupées en cartes (facturation, identité, champs perso) + CPU / RAM / stockage avec jauges.",
-      "Icônes CPU / RAM / stockage plus lisibles, dans le style habituels des fiches RMM."
-    ]
+      "Icônes CPU / RAM / stockage plus lisibles, dans le style habituels des fiches RMM.",
+    ],
   },
   {
     version: "1.0.52",
     date: "2026-09-30",
     highlights: [
       "Notifications admin : le contenu email (sujet / corps) se sauvegarde correctement à nouveau.",
-      "Aperçu email : envoi avec l’adresse expéditeur des paramètres généraux SMTP."
-    ]
+      "Aperçu email : envoi avec l’adresse expéditeur des paramètres généraux SMTP.",
+    ],
   },
   {
     version: "1.0.51",
@@ -864,15 +860,15 @@ export const PATCH_NOTES = [
       "Coffre-fort documentaire : arborescence, déplacement de dossiers/documents, renommage, et visibilité portail (dossier ou document).",
       "Fiche entreprise : un seul squelette de chargement sur la carte ; coffre-fort en explorateur plus clair.",
       "Équipements : défilement horizontal des périphériques, pagination par 50, en-tête de fiche aligné contacts / entreprises.",
-      "RMM : marque, modèle, numéro de série et type d’ordinateur mieux remontés (agent + inventaire)."
-    ]
+      "RMM : marque, modèle, numéro de série et type d’ordinateur mieux remontés (agent + inventaire).",
+    ],
   },
   {
     version: "1.0.50",
     date: "2026-09-30",
     highlights: [
-      "Création presta / installation : plus de champs génériques (sujet, matériel hors formulaire) ; détails uniquement via le formulaire sélectionné."
-    ]
+      "Création presta / installation : plus de champs génériques (sujet, matériel hors formulaire) ; détails uniquement via le formulaire sélectionné.",
+    ],
   },
   {
     version: "1.0.49",
@@ -881,8 +877,8 @@ export const PATCH_NOTES = [
       "Formulaires : champ Oui / Non traduit avec preview ; pièces jointes en zone glisser-déposer.",
       "Champ Contact configurable : filtrer par entreprise, agents ou profils d’agents.",
       "Création ticket support : formulaires obligatoires (plus de champs génériques) ; prefill supervision sans saut d’écran.",
-      "Centre de supervision : action directe Ticket Support sur une alerte (plus de choix événement / presta)."
-    ]
+      "Centre de supervision : action directe Ticket Support sur une alerte (plus de choix événement / presta).",
+    ],
   },
   {
     version: "1.0.48",
@@ -891,46 +887,46 @@ export const PATCH_NOTES = [
       "Fiche poste RMM : onglets Général, Cybersécurité et Software refaits en bandes denses ; applications en table scrollable.",
       "Formulaires support : champ Matériel / périphérique ; côté portail, entreprises et équipements limités au client.",
       "Création de ticket : avec formulaires, seuls les champs du formulaire (plus de sujet / description / documents hors form).",
-      "Règles de supervision : choix du formulaire support et mapping objet / description pour les tickets créés depuis le centre."
-    ]
+      "Règles de supervision : choix du formulaire support et mapping objet / description pour les tickets créés depuis le centre.",
+    ],
   },
   {
     version: "1.0.47",
     date: "2026-09-30",
     highlights: [
       "Fiche poste RMM : onglets Général / Cybersécurité / Software reconstruits (contenu réaffiché, grille plus dense).",
-      "Centre de supervision : synchronisation CheckMK globale à la demande, avec modal de progression."
-    ]
+      "Centre de supervision : synchronisation CheckMK globale à la demande, avec modal de progression.",
+    ],
   },
   {
     version: "1.0.46",
     date: "2026-09-30",
     highlights: [
       "Fiche poste RMM : onglets Général, Cybersécurité et Software plus condensés, typo allégée, hauteur d’écran mieux utilisée.",
-      "Métriques Activité : mesure CPU plus fiable (agent 1.0.14) — fin des historiques à 0 % dus à WMI."
-    ]
+      "Métriques Activité : mesure CPU plus fiable (agent 1.0.14) — fin des historiques à 0 % dus à WMI.",
+    ],
   },
   {
     version: "1.0.45",
     date: "2026-09-30",
     highlights: [
-      "CheckMK : option pour accepter les certificats TLS auto-signés (connexion lab / monitoring interne)."
-    ]
+      "CheckMK : option pour accepter les certificats TLS auto-signés (connexion lab / monitoring interne).",
+    ],
   },
   {
     version: "1.0.44",
     date: "2026-09-29",
     highlights: [
       "Navigation plus fluide : la vérif licence ne bloque plus chaque appel API.",
-      "Message de maintenance : espace jusqu’à 100, défilement corrigé sur toute la largeur, aperçu synchronisé (couleur, vitesse, espace, direction)."
-    ]
+      "Message de maintenance : espace jusqu’à 100, défilement corrigé sur toute la largeur, aperçu synchronisé (couleur, vitesse, espace, direction).",
+    ],
   },
   {
     version: "1.0.43",
     date: "2026-09-29",
     highlights: [
-      "Message de maintenance : réglage de l’espace entre deux passages du texte défilant."
-    ]
+      "Message de maintenance : réglage de l’espace entre deux passages du texte défilant.",
+    ],
   },
   {
     version: "1.0.42",
@@ -939,8 +935,8 @@ export const PATCH_NOTES = [
       "Administration > Notifications : liste aérée et modal de configuration en sections (activation, email, centre).",
       "Éditeur d’email : images (URL ou upload), aperçu du rendu Veritas, envoi d’un aperçu de test par mail.",
       "Fiche contact — Portail client : mise en page plus claire sur deux colonnes.",
-      "Tickets clôturés : le SLA affiche le retard réel au lieu de « Exp. »."
-    ]
+      "Tickets clôturés : le SLA affiche le retard réel au lieu de « Exp. ».",
+    ],
   },
   {
     version: "1.0.41",
@@ -948,15 +944,15 @@ export const PATCH_NOTES = [
     highlights: [
       "Centre de supervision : alertes Filesystem explicites (plus de Critical - /).",
       "Antivirus / Antispam : pagination et recherche sur les tableaux détail ; sync globale alignée sur la page détail.",
-      "Mapping CheckMK : fenêtre plus grande et aérée, filtres famille sur une seule ligne."
-    ]
+      "Mapping CheckMK : fenêtre plus grande et aérée, filtres famille sur une seule ligne.",
+    ],
   },
   {
     version: "1.0.40",
     date: "2026-09-28",
     highlights: [
-      "Inventaire périphériques : recherche et filtre par famille (stockage, serveurs, etc.) dans le panneau latéral."
-    ]
+      "Inventaire périphériques : recherche et filtre par famille (stockage, serveurs, etc.) dans le panneau latéral.",
+    ],
   },
   {
     version: "1.0.39",
@@ -964,8 +960,8 @@ export const PATCH_NOTES = [
     highlights: [
       "Antispam Mail in Black : licences plus plafonnées à 20 ; statut et date d’expiration mieux récupérés (resync recommandée).",
       "KPI : filtre 12 mois / Tout corrigé (plus de zéros) ; volume des tickets redessiné ; cockpit Périphériques stable sur « Tout ».",
-      "Fiches entreprise et contact : onglets centrés, cartographie / périphériques et portail contact condensé."
-    ]
+      "Fiches entreprise et contact : onglets centrés, cartographie / périphériques et portail contact condensé.",
+    ],
   },
   {
     version: "1.0.38",
@@ -975,15 +971,15 @@ export const PATCH_NOTES = [
       "Certificats SSL : le port des URL (ex. :7002) est respecté — plus de jours de renouvellement erronés.",
       "Coffre-fort documentaire : accents correctement affichés dans les noms de fichiers.",
       "Planning : le calendrier ne passe plus au-dessus de la barre de recherche au scroll.",
-      "Cybersécurité / Cloud IT & Services : 50 lignes par page par défaut ; multi-profils agents et améliorations tickets / cartographie."
-    ]
+      "Cybersécurité / Cloud IT & Services : 50 lignes par page par défaut ; multi-profils agents et améliorations tickets / cartographie.",
+    ],
   },
   {
     version: "1.0.37",
     date: "2026-09-24",
     highlights: [
-      "Mail in Black : choix de l’URL (portail partenaire ou instance dédiée) avec région et n° d’instance (mibc-fr, mibc-en, autre) — Admin Intégrations et antispam entreprise."
-    ]
+      "Mail in Black : choix de l’URL (portail partenaire ou instance dédiée) avec région et n° d’instance (mibc-fr, mibc-en, autre) — Admin Intégrations et antispam entreprise.",
+    ],
   },
   {
     version: "1.0.36",
@@ -992,32 +988,32 @@ export const PATCH_NOTES = [
       "Centre de supervision : alertes CheckMK avec le détail du service (ex. Warning - Memory), lignes de règles cliquables et barre d’enregistrement simplifiée.",
       "Tickets support : résolution possible sans validation client (clôture immédiate).",
       "Prestations : la vue Mes tickets n’affiche plus que les tickets ouverts.",
-      "Admin : catalogue Solutions en deux colonnes ; aperçu page de connexion en pleine hauteur."
-    ]
+      "Admin : catalogue Solutions en deux colonnes ; aperçu page de connexion en pleine hauteur.",
+    ],
   },
   {
     version: "1.0.35",
     date: "2026-09-22",
     highlights: [
       "Page de connexion : en mode Flux, logo/titre en haut et points forts + HTML collés en bas du panneau gauche.",
-      "Admin → Page de connexion : aperçu et libellés mis à jour pour ce layout « footer en bas »."
-    ]
+      "Admin → Page de connexion : aperçu et libellés mis à jour pour ce layout « footer en bas ».",
+    ],
   },
   {
     version: "1.0.34",
     date: "2026-09-22",
     highlights: [
       "Centre de supervision : les règles d’alerte se sauvegardent correctement et sont communes à tous les utilisateurs.",
-      "Correctif d’affichage du toggle TLS dans le modal de lien UniFi (entreprise)."
-    ]
+      "Correctif d’affichage du toggle TLS dans le modal de lien UniFi (entreprise).",
+    ],
   },
   {
     version: "1.0.33",
     date: "2026-09-21",
     highlights: [
       "Admin → Page de connexion : mode Canvas pour placer titre, sous-titre, points forts, HTML et formulaire au pixel près (agent & client), avec glisser-déposer dans l’aperçu.",
-      "Admin → Intégrations → Checkmk : section Surveillance soignée (titre en capitales, sous-titre, stepper d’intervalle), texte « minimum 5 minutes » retiré."
-    ]
+      "Admin → Intégrations → Checkmk : section Surveillance soignée (titre en capitales, sous-titre, stepper d’intervalle), texte « minimum 5 minutes » retiré.",
+    ],
   },
   {
     version: "1.0.32",
@@ -1025,16 +1021,16 @@ export const PATCH_NOTES = [
     highlights: [
       "Super Admin / Administrateur : reconnaissance correcte (onglet Règles supervision, suppression en masse des tickets Support).",
       "Supervision : plus de création automatique de tickets Support — uniquement via l’action manuelle.",
-      "Admin → Page de connexion : layout 2 colonnes avec aperçu live (typo), sections pliables et champs mieux espacés."
-    ]
+      "Admin → Page de connexion : layout 2 colonnes avec aperçu live (typo), sections pliables et champs mieux espacés.",
+    ],
   },
   {
     version: "1.0.31",
     date: "2026-09-21",
     highlights: [
       "Centre de supervision : KPI couverture en pleine largeur, ordre Firewall → Routeur → Serveur → Stockage → Switch → Borne Wi‑Fi.",
-      "Internet et TOIP retirés des KPI et des alertes du centre de supervision."
-    ]
+      "Internet et TOIP retirés des KPI et des alertes du centre de supervision.",
+    ],
   },
   {
     version: "1.0.30",
@@ -1042,22 +1038,22 @@ export const PATCH_NOTES = [
     highlights: [
       "Centre de supervision : icône de sévérité / domaine à gauche de chaque alerte (file et historique).",
       "KPI de couverture et filtres de sévérité : teintes grises plus discrètes.",
-      "CheckMK : correctif sync (import evaluateMonitoringAlert manquant → erreur 500)."
-    ]
+      "CheckMK : correctif sync (import evaluateMonitoringAlert manquant → erreur 500).",
+    ],
   },
   {
     version: "1.0.29",
     date: "2026-09-21",
     highlights: [
-      "Page de connexion (agent & client) : blocs HTML (ex. boutons de téléchargement), typographie avancée et options de positionnement."
-    ]
+      "Page de connexion (agent & client) : blocs HTML (ex. boutons de téléchargement), typographie avancée et options de positionnement.",
+    ],
   },
   {
     version: "1.0.28",
     date: "2026-09-21",
     highlights: [
-      "Centre de supervision : KPI de couverture en cartes pleine largeur, limitées aux familles surveillables CheckMK (sans ENI, projecteurs, etc.)."
-    ]
+      "Centre de supervision : KPI de couverture en cartes pleine largeur, limitées aux familles surveillables CheckMK (sans ENI, projecteurs, etc.).",
+    ],
   },
   {
     version: "1.0.27",
@@ -1065,8 +1061,8 @@ export const PATCH_NOTES = [
     highlights: [
       "CheckMK : les hôtes DOWN / UNREACHABLE remontent correctement en critique dans le centre de supervision.",
       "Actualiser CheckMK : sync forcée complète (fenêtre 90 j), historique events plafonné, toast succès/échec.",
-      "Inventaire : statut « pas de données » distinct du faux « ok » pour les équipements mappés sans sync."
-    ]
+      "Inventaire : statut « pas de données » distinct du faux « ok » pour les équipements mappés sans sync.",
+    ],
   },
   {
     version: "1.0.26",
@@ -1075,8 +1071,8 @@ export const PATCH_NOTES = [
       "CheckMK (Admin → Intégrations) : intervalle de rafraîchissement configurable dès 5 min, suspension de la sync auto et de la surveillance.",
       "Supervision : poller d’alertes cadencé sur cet intervalle ; sync obsolète remonte en « pas de données » ; critère no_data réactivé.",
       "Fiche équipement : lien cliquable vers l’entreprise (clic molette pour ouvrir en arrière-plan).",
-      "Inventaire périphériques : clic molette ouvre la fiche en arrière-plan."
-    ]
+      "Inventaire périphériques : clic molette ouvre la fiche en arrière-plan.",
+    ],
   },
   {
     version: "1.0.25",
@@ -1084,15 +1080,15 @@ export const PATCH_NOTES = [
     highlights: [
       "Tags périphériques : catalogue dédié (séparé des tags clients/contacts), édition sur la fiche et filtre inventaire.",
       "Alertes supervision : activées par défaut sur tous les périphériques ; icône distincte de la cloche d’abonnement.",
-      "Centre de supervision : KPI de couverture par famille (supervisés / total) au-dessus de la table d’alertes."
-    ]
+      "Centre de supervision : KPI de couverture par famille (supervisés / total) au-dessus de la table d’alertes.",
+    ],
   },
   {
     version: "1.0.24",
     date: "2026-09-18",
     highlights: [
-      "Cloud IT · Tenant Microsoft : pagination et tri de l’onglet Utilisateurs nettement plus rapides sur les gros volumes."
-    ]
+      "Cloud IT · Tenant Microsoft : pagination et tri de l’onglet Utilisateurs nettement plus rapides sur les gros volumes.",
+    ],
   },
   {
     version: "1.0.23",
@@ -1100,8 +1096,8 @@ export const PATCH_NOTES = [
     highlights: [
       "Correctif critique : le backend redémarre (export UniFi listCarrierSubscribers manquant → 502).",
       "Plus de faux assistant d’installation : écran dédié si API ou base de données injoignable.",
-      "La configuration initiale ne s’affiche que lorsque l’installation est réellement incomplète."
-    ]
+      "La configuration initiale ne s’affiche que lorsque l’installation est réellement incomplète.",
+    ],
   },
   {
     version: "1.0.22",
@@ -1109,8 +1105,8 @@ export const PATCH_NOTES = [
     highlights: [
       "UniFi : choix tenant global (Site Manager) ou dédié (Network API / UDM) par entreprise.",
       "Import matériel UniFi depuis le tenant choisi (fiche entreprise et ajout d’équipement).",
-      "Schéma et API client UniFi étendus pour les credentials Network dédiés (chiffrement)."
-    ]
+      "Schéma et API client UniFi étendus pour les credentials Network dédiés (chiffrement).",
+    ],
   },
   {
     version: "1.0.21",
@@ -1119,8 +1115,8 @@ export const PATCH_NOTES = [
       "Admin → Rapports : personnalisation avancée de l’identité et de l’apparence (polices, couleurs header/footer, tailles) avec aperçu en direct.",
       "Exports HTML : mise en forme renforcée (titres, cartes KPI Vue d’ensemble, sections, synthèse, points à surveiller).",
       "UniFi : correctif de l’import matériel vide après liaison d’un site (fallback Site Manager, classification Network, filtre site).",
-      "NDD OVH : correctif du refresh « Unable to save NDD » (UUID / item_key)."
-    ]
+      "NDD OVH : correctif du refresh « Unable to save NDD » (UUID / item_key).",
+    ],
   },
   {
     version: "1.0.20",
@@ -1129,8 +1125,8 @@ export const PATCH_NOTES = [
       "Intégration UniFi (Site Manager, Network, Carrier Fabric) : tenant global en Admin, lien host/site par entreprise, import switches / gateways / bornes Wi‑Fi.",
       "Rapports : assistant de création simplifié (listes client/type) ; section « Derniers rapports » retirée des pages.",
       "Supervision CheckMK : remontée correcte des hôtes critical/warning (unwrap d’état + host_details) et réouverture d’alertes résolues.",
-      "Admin & auth : onglets sticky, branding login (fond panneau droit), fiches profil/permissions allégées, crédits tickets prestation."
-    ]
+      "Admin & auth : onglets sticky, branding login (fond panneau droit), fiches profil/permissions allégées, crédits tickets prestation.",
+    ],
   },
   {
     version: "1.0.19",
@@ -1138,8 +1134,8 @@ export const PATCH_NOTES = [
     highlights: [
       "Coffre documentaire client : création et navigation de dossiers sur la fiche entreprise.",
       "Rapports de supervision : modal d’enregistrement revue ; archivage en dossier avec les 3 HTML (plus de ZIP) ; correction du 413 à l’enregistrement.",
-      "Inventaire périphériques : correction du chargement (mappings CheckMK sur tables sans colonnes dédiées)."
-    ]
+      "Inventaire périphériques : correction du chargement (mappings CheckMK sur tables sans colonnes dédiées).",
+    ],
   },
   {
     version: "1.0.18",
@@ -1147,8 +1143,8 @@ export const PATCH_NOTES = [
     highlights: [
       "Base de connaissances : modal dossier en panneau latéral avec sélecteur d’icône, drag & drop des collections et articles (réordonner / déplacer).",
       "Base de connaissances : bouton emoji retiré à côté du « + » dans COLLECTIONS.",
-      "Rapports de supervision : archivage du ZIP dans le coffre client corrigé après génération."
-    ]
+      "Rapports de supervision : archivage du ZIP dans le coffre client corrigé après génération.",
+    ],
   },
   {
     version: "1.0.17",
@@ -1157,8 +1153,8 @@ export const PATCH_NOTES = [
       "Rapports de supervision : parcours latéral et typographie allégés, synthèses pleine largeur, natures d’alertes, cartes cyber/cloud, licences M365 nommées et libellé Mailinblack corrigé.",
       "Tickets prestation : onglets Formulaire/Tâches/Discussion, panneau droit repliable, to-dos avec périphérique, documents et crédits.",
       "Supervision : voyants inventaire alignés CheckMK et centre de supervision qui remonte bien les alertes mappées.",
-      "Base de connaissances : création de dossier depuis le « + », passage lecture → édition, modal emojis revue."
-    ]
+      "Base de connaissances : création de dossier depuis le « + », passage lecture → édition, modal emojis revue.",
+    ],
   },
   {
     version: "1.0.16",
@@ -1167,8 +1163,8 @@ export const PATCH_NOTES = [
       "Base de connaissances : menu latéral type Outline, emojis personnalisés (:nom:) pour articles, titres et icônes de page.",
       "Tickets : suivis en bulles cadrées (style GLPI) côté agent et portail client.",
       "Rapports : fiche entreprise plus fine à la création (contrat, lieux, périphériques, antivirus, antispam, NDD, tenant Microsoft, SSL, abonnements, campagnes).",
-      "Documents : filtre entreprise en champ de suggestion (plus de liste complète d’un coup)."
-    ]
+      "Documents : filtre entreprise en champ de suggestion (plus de liste complète d’un coup).",
+    ],
   },
   {
     version: "1.0.15",
@@ -1177,51 +1173,51 @@ export const PATCH_NOTES = [
       "Abonnements : cloche sur fiches entreprise/contact/périphérique, gestion dans Mon profil, notifications in-app/email via le pipeline existant.",
       "Statut actif/inactif unifié (pastille verte/grise) sur les listes et fiches entreprise, contact et prestataire.",
       "Lieux entreprise : renommer un lieu met à jour les périphériques rattachés (plus d'ancien nom orphelin).",
-      "Injection : un agent avec le droit Injection peut charger les familles custom sans le droit Familles matériel."
-    ]
+      "Injection : un agent avec le droit Injection peut charger les familles custom sans le droit Familles matériel.",
+    ],
   },
   {
     version: "1.0.14",
     date: "2026-09-09",
     highlights: [
-      "Bitdefender GravityZone : pagination complète de getAccountsList (au-delà des 30 premiers comptes) pour lister toutes les sociétés."
-    ]
+      "Bitdefender GravityZone : pagination complète de getAccountsList (au-delà des 30 premiers comptes) pour lister toutes les sociétés.",
+    ],
   },
   {
     version: "1.0.13",
     date: "2026-09-09",
     highlights: [
-      "Tables périphériques : les sections de familles custom ne s'affichent plus comme colonnes (titres de regroupement uniquement)."
-    ]
+      "Tables périphériques : les sections de familles custom ne s'affichent plus comme colonnes (titres de regroupement uniquement).",
+    ],
   },
   {
     version: "1.0.12",
     date: "2026-09-09",
     highlights: [
       "Fiche équipement : champs Oui/Non affichés en libellé traduit (plus true/false).",
-      "Édition équipement custom : correctif du reset intempestif du formulaire pendant la saisie."
-    ]
+      "Édition équipement custom : correctif du reset intempestif du formulaire pendant la saisie.",
+    ],
   },
   {
     version: "1.0.11",
     date: "2026-09-09",
     highlights: [
-      "Injection CSV : détection d'encodage (UTF-8 / Windows-1252) pour afficher correctement les accents dans l'aperçu et à l'import."
-    ]
+      "Injection CSV : détection d'encodage (UTF-8 / Windows-1252) pour afficher correctement les accents dans l'aperçu et à l'import.",
+    ],
   },
   {
     version: "1.0.10",
     date: "2026-09-09",
     highlights: [
-      "Familles matériel (admin) : regroupement des champs du formulaire par sections, repris sur la fiche équipement et à l'édition."
-    ]
+      "Familles matériel (admin) : regroupement des champs du formulaire par sections, repris sur la fiche équipement et à l'édition.",
+    ],
   },
   {
     version: "1.0.9",
     date: "2026-09-09",
     highlights: [
-      "Correctif : résolution avec validation client (erreur 500) — contrainte d'unicité ticket manquante sur certaines bases."
-    ]
+      "Correctif : résolution avec validation client (erreur 500) — contrainte d'unicité ticket manquante sur certaines bases.",
+    ],
   },
   {
     version: "1.0.8",
@@ -1229,8 +1225,8 @@ export const PATCH_NOTES = [
     highlights: [
       "Réponse ticket : collage d'image en miniature dans l'éditeur, envoi corrigé (sans trombone), aperçu agrandi au clic.",
       "Listes tickets : la colonne Étiquettes se sauvegarde correctement dans le sélecteur de colonnes.",
-      "Tickets prestation : journal d'activité lors de l'édition des champs du formulaire."
-    ]
+      "Tickets prestation : journal d'activité lors de l'édition des champs du formulaire.",
+    ],
   },
   {
     version: "1.0.7",
@@ -1238,8 +1234,8 @@ export const PATCH_NOTES = [
     highlights: [
       "Tickets prestation : champs liés du formulaire (entreprise, contact) cliquables ; téléphone et e-mail du contact pour appeler ou écrire depuis le ticket.",
       "Onglet Formulaire : édition des champs renseignés avec enregistrement (fichiers joints en lecture seule).",
-      "Listes tickets (services et support) : nouvelle colonne Étiquettes avec pastilles colorées, export CSV et sélecteur de colonnes."
-    ]
+      "Listes tickets (services et support) : nouvelle colonne Étiquettes avec pastilles colorées, export CSV et sélecteur de colonnes.",
+    ],
   },
   {
     version: "1.0.6",
@@ -1249,8 +1245,8 @@ export const PATCH_NOTES = [
       "Side conversation ticket : cible « Prestataire externe » avec sélection du prestataire/contact et préremplissage destinataire/copie.",
       "Menu : disposition horizontale (barre du haut) configurable dans Mon compte, avec tooltips, séparateurs et avatar corrigés.",
       "IA : suggestion de priorité automatique à la création/édition de ticket, et libellés admin des fonctions IA clarifiés.",
-      "Administration générale : carte Support/Knowledge Base retirée ; guide Premiers pas en pleine largeur."
-    ]
+      "Administration générale : carte Support/Knowledge Base retirée ; guide Premiers pas en pleine largeur.",
+    ],
   },
   {
     version: "1.0.5",
@@ -1259,8 +1255,8 @@ export const PATCH_NOTES = [
       "Formulaires support : création/édition en admin, utilisation à la création de ticket et page publique avec captcha.",
       "Création presta : ordre des champs respecté (dont texte long), listes agents/entreprises/contacts en mode recherche, infos commerciales retirées du formulaire fixe.",
       "Administration : onglets Catégories (support et services) en deux colonnes pour voir sections et catégories ensemble.",
-      "Correctif build frontend : import du panneau de satisfaction clients aligné sur l'API."
-    ]
+      "Correctif build frontend : import du panneau de satisfaction clients aligné sur l'API.",
+    ],
   },
   {
     version: "1.0.4",
@@ -1268,8 +1264,8 @@ export const PATCH_NOTES = [
     highlights: [
       "Tickets prestation/installation : décompte des crédits entreprise au niveau du ticket ou à la clôture d'une tâche.",
       "Fiche entreprise / Administration : correction du modal de création de carnets qui se réinitialisait, et affichage fiable des carnets après création.",
-      "Statut des carnets (dates) corrigé pour le listing et le décompte depuis les tickets support et prestation."
-    ]
+      "Statut des carnets (dates) corrigé pour le listing et le décompte depuis les tickets support et prestation.",
+    ],
   },
   {
     version: "1.0.3",
@@ -1279,16 +1275,16 @@ export const PATCH_NOTES = [
       "Tickets prestation : les assignés et suiveurs affichent désormais les noms pour tous les profils ; les agents peuvent assigner des collaborateurs sur les todos.",
       "Todos prestation : assignation multi-agents, date de planning optionnelle, liaison périphérique synchronisée avec le planning.",
       "Portail client : bouton « Prendre le contrôle » (impersonation) rétabli et accessible à tous les agents.",
-      "Planning : défilement de la colonne principale et vues multi-mois corrigés."
-    ]
+      "Planning : défilement de la colonne principale et vues multi-mois corrigés.",
+    ],
   },
   {
     version: "1.0.2",
     date: "2026-09-03",
     highlights: [
       "Administration > Agents : les profils Administrateur et Super Admin peuvent désormais modifier un agent et lui attribuer un profil Administrateur ou Super Admin.",
-      "L'attribution d'un accès administrateur reste réservée aux profils administrateurs, pour éviter toute élévation de privilèges."
-    ]
+      "L'attribution d'un accès administrateur reste réservée aux profils administrateurs, pour éviter toute élévation de privilèges.",
+    ],
   },
   {
     version: "1.0.1",
@@ -1297,14 +1293,12 @@ export const PATCH_NOTES = [
       "Fiche périphérique RMM condensée : cartes système, processeur, mémoire et stockage plus compactes.",
       "Création d'un ticket support depuis le centre de supervision : contact principal, périphérique, description détaillée et catégorie « monitoring » préremplis.",
       "Onglet Supervision désormais visible par tous les profils, sans droits d'administration.",
-      "Pages Mon compte et Patch notes alignées sur le header standard de l'application."
-    ]
+      "Pages Mon compte et Patch notes alignées sur le header standard de l'application.",
+    ],
   },
   {
     version: "1.0.0",
     date: "2026-09-02",
-    highlights: [
-      "Version initiale de référence pour le suivi des patch notes Veritas."
-    ]
-  }
+    highlights: ["Version initiale de référence pour le suivi des patch notes Veritas."],
+  },
 ];

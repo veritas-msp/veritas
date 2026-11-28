@@ -4,7 +4,7 @@ export const SATISFACTION_SENTIMENT_META = {
   "": { icon: "mdi:filter-variant" },
   positive: { icon: "mdi:emoticon-happy-outline", tone: "green" },
   neutral: { icon: "mdi:emoticon-neutral-outline", tone: "amber" },
-  negative: { icon: "mdi:emoticon-sad-outline", tone: "red" }
+  negative: { icon: "mdi:emoticon-sad-outline", tone: "red" },
 };
 
 export function getSatisfactionSentimentKey(averageRating) {
@@ -20,16 +20,16 @@ export function getSatisfactionSentiment(averageRating, sentimentLabels = {}) {
   return {
     key,
     label: sentimentLabels[key] || key,
-    tone: meta.tone
+    tone: meta.tone,
   };
 }
 
 export function getSatisfactionSentimentFilters(sentimentLabels = {}) {
-  return SATISFACTION_SENTIMENT_KEYS.map(key => ({
+  return SATISFACTION_SENTIMENT_KEYS.map((key) => ({
     key,
     label: key === "" ? sentimentLabels.all || "All" : sentimentLabels[key] || key,
     icon: SATISFACTION_SENTIMENT_META[key]?.icon,
-    tone: SATISFACTION_SENTIMENT_META[key]?.tone
+    tone: SATISFACTION_SENTIMENT_META[key]?.tone,
   }));
 }
 
@@ -42,6 +42,6 @@ export function formatSatisfactionDate(value, locale = "fr-FR") {
     month: "2-digit",
     year: "numeric",
     hour: "2-digit",
-    minute: "2-digit"
+    minute: "2-digit",
   });
 }

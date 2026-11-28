@@ -259,7 +259,11 @@ html[data-skin="miami"].dark [data-portal-guide="sidebar-root"] {
   --sb-glow-1: transparent !important;
   --sb-glow-2: transparent !important;
   --sb-shadow: none !important;
-  --sb-upgrade-bg: linear-gradient(180deg, rgba(255, 60, 175, 0.16), rgba(92, 225, 230, 0.08)) !important;
+  --sb-upgrade-bg: linear-gradient(
+    180deg,
+    rgba(255, 60, 175, 0.16),
+    rgba(92, 225, 230, 0.08)
+  ) !important;
   --sb-upgrade-border: rgba(92, 225, 230, 0.45) !important;
   --sb-upgrade-color: #5ce1e6 !important;
   --sb-active-btn-bg: rgba(255, 60, 175, 0.16) !important;
@@ -290,7 +294,11 @@ html[data-skin="miami"] [role="dialog"] {
   border-radius: 18px;
 }
 
-html[data-skin="miami"].light :is(#root, #modal-root) input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):not([type="file"]),
+html[data-skin="miami"].light
+  :is(#root, #modal-root)
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):not(
+    [type="file"]
+  ),
 html[data-skin="miami"].light :is(#root, #modal-root) textarea,
 html[data-skin="miami"].light :is(#root, #modal-root) select {
   background-color: #ffffff !important;
@@ -300,7 +308,11 @@ html[data-skin="miami"].light :is(#root, #modal-root) select {
   box-shadow: 0 0 0 1px rgba(255, 47, 146, 0.08) !important;
 }
 
-html[data-skin="miami"].dark :is(#root, #modal-root) input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):not([type="file"]),
+html[data-skin="miami"].dark
+  :is(#root, #modal-root)
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):not(
+    [type="file"]
+  ),
 html[data-skin="miami"].dark :is(#root, #modal-root) textarea,
 html[data-skin="miami"].dark :is(#root, #modal-root) select {
   background-color: #140814 !important;

@@ -11,7 +11,7 @@ export const PURGE_HARDWARE_FAMILIES = [
   { family: "alimentation", type: "Alimentation", table: "v_b_clients_m_alimentation" },
   { family: "routeur", type: "Routeur", table: "v_b_clients_m_routeur" },
   { family: "toip", type: "TOIP", table: "v_b_clients_m_toip" },
-  { family: "ordinateurs", type: "Ordinateurs", table: "v_b_clients_m_ordinateurs" }
+  { family: "ordinateurs", type: "Ordinateurs", table: "v_b_clients_m_ordinateurs" },
 ];
 
 const MODULE_FLAG_LABELS = [
@@ -26,10 +26,12 @@ const MODULE_FLAG_LABELS = [
   "Routeur",
   "TOIP",
   "Sauvegarde",
-  "Ordinateurs"
+  "Ordinateurs",
 ];
 
-const MODULE_FLAG_SQL_LIST = MODULE_FLAG_LABELS.map(label => `'${label.replace(/'/g, "''")}'`).join(", ");
+const MODULE_FLAG_SQL_LIST = MODULE_FLAG_LABELS.map(
+  (label) => `'${label.replace(/'/g, "''")}'`,
+).join(", ");
 
 const EXCLUDE_MODULE_FLAG_ROWS = `
   AND NOT (
@@ -136,8 +138,7 @@ function mapLeanRow(row, familyMeta) {
   const rmmSource = String(row.rmm_source || "").trim();
   const rmmAgentId = String(row.rmm_agent_id || "").trim() || null;
   const agentVersion = String(row.rmm_agent_version || "").trim() || null;
-  const isRmm =
-    rmmSource.toLowerCase() === "rmm" || Boolean(rmmAgentId);
+  const isRmm = rmmSource.toLowerCase() === "rmm" || Boolean(rmmAgentId);
   const supportsRmm =
     familyMeta.family === "ordinateurs" ||
     familyMeta.family === "servers" ||
@@ -194,12 +195,12 @@ function mapLeanRow(row, familyMeta) {
       agentId: rmmAgentId || undefined,
       agent_id: rmmAgentId || undefined,
       agentVersion: agentVersion || undefined,
-      agent_version: agentVersion || undefined
+      agent_version: agentVersion || undefined,
     },
     is_active: row.is_active !== false,
     familyKey: familyMeta.familyKey || null,
     familyLabel: familyMeta.familyLabel || familyMeta.type,
-    isCustom: Boolean(familyMeta.isCustom)
+    isCustom: Boolean(familyMeta.isCustom),
   };
 }
 
@@ -259,7 +260,7 @@ async function fetchCustomEquipmentPurgeRows() {
       LEFT JOIN v_b_equipment_family_definitions fd ON fd.family_key = ce.family_key
       WHERE ce.client_id IS NOT NULL
     `);
-    return result.rows.map(row => {
+    return result.rows.map((row) => {
       const familyKey = String(row.family_key || "custom");
       const familyLabel = row.family_label || familyKey;
       return mapLeanRow(row, {
@@ -267,7 +268,7 @@ async function fetchCustomEquipmentPurgeRows() {
         family: `custom:${familyKey}`,
         familyKey,
         familyLabel,
-        isCustom: true
+        isCustom: true,
       });
     });
   } catch (err) {
@@ -284,15 +285,19 @@ async function fetchCustomEquipmentPurgeRows() {
  */
 export async function fetchStandardHardwarePurgeList() {
   const batches = await Promise.all(
-    PURGE_HARDWARE_FAMILIES.map(async familyMeta => {
+    PURGE_HARDWARE_FAMILIES.map(async (familyMeta) => {
       try {
         const result = await pool.query(buildLeanSelect(familyMeta.table));
-        return result.rows.map(row => mapLeanRow(row, familyMeta));
+        return result.rows.map((row) => mapLeanRow(row, familyMeta));
       } catch (err) {
-        console.warn(`[equipment-purge] ${familyMeta.table}:`, err?.code || "", err?.message || err);
+        console.warn(
+          `[equipment-purge] ${familyMeta.table}:`,
+          err?.code || "",
+          err?.message || err,
+        );
         return [];
       }
-    })
+    }),
   );
   return batches.flat();
 }
@@ -300,17 +305,17 @@ export async function fetchStandardHardwarePurgeList() {
 function sortPurgeItems(items) {
   items.sort((a, b) => {
     const byClient = String(a.clientName || "").localeCompare(String(b.clientName || ""), "fr", {
-      sensitivity: "base"
+      sensitivity: "base",
     });
     if (byClient !== 0) return byClient;
     const typeA = a.familyLabel || a.type || "";
     const typeB = b.familyLabel || b.type || "";
     const byType = String(typeA).localeCompare(String(typeB), "fr", {
-      sensitivity: "base"
+      sensitivity: "base",
     });
     if (byType !== 0) return byType;
     return String(a.name || "").localeCompare(String(b.name || ""), "fr", {
-      sensitivity: "base"
+      sensitivity: "base",
     });
   });
   return items;
@@ -322,7 +327,7 @@ function sortPurgeItems(items) {
 export async function fetchEquipmentPurgeList() {
   const [standard, custom] = await Promise.all([
     fetchStandardHardwarePurgeList(),
-    fetchCustomEquipmentPurgeRows()
+    fetchCustomEquipmentPurgeRows(),
   ]);
   return sortPurgeItems([...standard, ...custom]);
 }

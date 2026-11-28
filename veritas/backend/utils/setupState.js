@@ -9,9 +9,17 @@ export function isSetupMarkedComplete() {
   return fs.existsSync(SETUP_COMPLETE_PATH);
 }
 export function markSetupComplete() {
-  fs.writeFileSync(SETUP_COMPLETE_PATH, JSON.stringify({
-    completedAt: new Date().toISOString()
-  }, null, 2), "utf8");
+  fs.writeFileSync(
+    SETUP_COMPLETE_PATH,
+    JSON.stringify(
+      {
+        completedAt: new Date().toISOString(),
+      },
+      null,
+      2,
+    ),
+    "utf8",
+  );
 }
 export function clearSetupCompleteMarker() {
   try {
@@ -58,7 +66,10 @@ export async function hasCoreSchema() {
 }
 export async function hasReferenceSchemaInstalled() {
   try {
-    const result = await pool.query("SELECT 1 FROM v_b_schema_migrations WHERE filename = $1 LIMIT 1", [REFERENCE_SCHEMA_MARKER]);
+    const result = await pool.query(
+      "SELECT 1 FROM v_b_schema_migrations WHERE filename = $1 LIMIT 1",
+      [REFERENCE_SCHEMA_MARKER],
+    );
     return result.rows.length > 0;
   } catch {
     return false;
@@ -66,7 +77,9 @@ export async function hasReferenceSchemaInstalled() {
 }
 async function hasAdminUser() {
   try {
-    const result = await pool.query(`SELECT 1 FROM v_b_users WHERE role = 'admin' AND is_active = TRUE LIMIT 1`);
+    const result = await pool.query(
+      `SELECT 1 FROM v_b_users WHERE role = 'admin' AND is_active = TRUE LIMIT 1`,
+    );
     return result.rows.length > 0;
   } catch {
     return false;
@@ -86,7 +99,7 @@ function emptySteps(env = false) {
     database: false,
     schema: false,
     admin: false,
-    mfa: false
+    mfa: false,
   };
 }
 export async function getSetupStatus() {
@@ -104,7 +117,7 @@ export async function getSetupStatus() {
         databaseReachable: false,
         unavailableReason: "database",
         steps: emptySteps(envOk),
-        migrationsApplied: null
+        migrationsApplied: null,
       };
     }
     return {
@@ -112,7 +125,7 @@ export async function getSetupStatus() {
       databaseReachable: false,
       unavailableReason: null,
       steps: emptySteps(false),
-      migrationsApplied: 0
+      migrationsApplied: 0,
     };
   }
 
@@ -135,9 +148,9 @@ export async function getSetupStatus() {
         database: true,
         schema: true,
         admin: true,
-        mfa: true
+        mfa: true,
       },
-      migrationsApplied: null
+      migrationsApplied: null,
     };
   }
   const steps = {
@@ -145,7 +158,7 @@ export async function getSetupStatus() {
     database: false,
     schema: false,
     admin: false,
-    mfa: false
+    mfa: false,
   };
   let migrationsApplied = 0;
   if (steps.env) {
@@ -165,13 +178,11 @@ export async function getSetupStatus() {
     databaseReachable: true,
     unavailableReason: null,
     steps,
-    migrationsApplied
+    migrationsApplied,
   };
 }
 export async function isInstallationInProgress() {
-  const {
-    needsSetup
-  } = await getSetupStatus();
+  const { needsSetup } = await getSetupStatus();
   return needsSetup;
 }
 export async function canRunAutoSchemaMigrations() {

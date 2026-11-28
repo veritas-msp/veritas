@@ -31,14 +31,14 @@ export function listClientEquipmentsFlat(client) {
   const out = [];
   const pushList = (moduleKey, list) => {
     if (!Array.isArray(list)) return;
-    list.forEach(item => {
+    list.forEach((item) => {
       const key = resolveReportEquipmentKey(item, moduleKey);
       const dbId = getEquipmentDbId(item) || (item?.id != null ? String(item.id) : null);
       out.push({
         item,
         moduleKey,
         equipmentKey: key,
-        equipmentId: dbId
+        equipmentId: dbId,
       });
     });
   };
@@ -67,18 +67,25 @@ function ticketCreatedAt(ticket) {
 function ticketSubjectPreview(ticket, title) {
   const preview = getTicketDescriptionPreview(ticket?.description, {
     maxChars: 140,
-    maxLines: 2
+    maxLines: 2,
   });
-  const raw = String(preview.subject || preview.body || "").replace(/\s+/g, " ").trim();
+  const raw = String(preview.subject || preview.body || "")
+    .replace(/\s+/g, " ")
+    .trim();
   if (!raw) return "";
-  const normalizedTitle = String(title || "").trim().toLowerCase();
+  const normalizedTitle = String(title || "")
+    .trim()
+    .toLowerCase();
   if (normalizedTitle && raw.toLowerCase() === normalizedTitle) return "";
   return raw;
 }
 
 function ticketCategoryLabel(ticket) {
   const raw = ticket?.category || ticket?.type || ticket?.prestation || "";
-  const text = String(raw).replace(/^prestation-/, "").replace(/-/g, " ").trim();
+  const text = String(raw)
+    .replace(/^prestation-/, "")
+    .replace(/-/g, " ")
+    .trim();
   return text || "Support";
 }
 
@@ -98,16 +105,10 @@ function isNativeVeritasAlert(alert) {
   return true;
 }
 
-export function buildPeriodInsights({
-  client,
-  tickets = [],
-  alerts = [],
-  startDate,
-  endDate
-}) {
+export function buildPeriodInsights({ client, tickets = [], alerts = [], startDate, endDate }) {
   const flat = listClientEquipmentsFlat(client);
   const idToKeys = new Map();
-  flat.forEach(entry => {
+  flat.forEach((entry) => {
     if (!entry.equipmentId) return;
     const list = idToKeys.get(entry.equipmentId) || [];
     list.push(entry.equipmentKey);
@@ -118,12 +119,12 @@ export function buildPeriodInsights({
   const alertsByEquipmentKey = {};
   const seededCommentsByEquipmentKey = {};
 
-  const periodTickets = (Array.isArray(tickets) ? tickets : []).filter(t =>
-    isDateWithinPeriod(ticketCreatedAt(t), startDate, endDate)
+  const periodTickets = (Array.isArray(tickets) ? tickets : []).filter((t) =>
+    isDateWithinPeriod(ticketCreatedAt(t), startDate, endDate),
   );
   const periodAlerts = (Array.isArray(alerts) ? alerts : [])
     .filter(isNativeVeritasAlert)
-    .filter(a => isDateWithinPeriod(alertAt(a), startDate, endDate));
+    .filter((a) => isDateWithinPeriod(alertAt(a), startDate, endDate));
 
   const bump = (map, key, payload) => {
     if (!key) return;
@@ -131,19 +132,27 @@ export function buildPeriodInsights({
     map[key].push(payload);
   };
 
-  periodTickets.forEach(ticket => {
+  periodTickets.forEach((ticket) => {
     const eqId = ticketEquipmentId(ticket);
     if (!eqId) return;
     const keys = idToKeys.get(eqId) || [eqId];
-    keys.forEach(equipmentKey => {
+    keys.forEach((equipmentKey) => {
       bump(ticketsByEquipmentKey, equipmentKey, ticket);
       const number = ticket.ticket_number || ticket.ticketNumber || "";
       const title = ticket.title || ticket.subject || "Ticket";
       const createdAt = ticketCreatedAt(ticket);
       const subjectPreview = ticketSubjectPreview(ticket, title);
       const categoryLabel = ticketCategoryLabel(ticket);
-      const moduleKey = flat.find(f => f.equipmentKey === equipmentKey)?.moduleKey || null;
-      const infraModules = ["Internet", "Firewall", "Servers", "Storage", "Switch", "BorneWifi", "TOIP"];
+      const moduleKey = flat.find((f) => f.equipmentKey === equipmentKey)?.moduleKey || null;
+      const infraModules = [
+        "Internet",
+        "Firewall",
+        "Servers",
+        "Storage",
+        "Switch",
+        "BorneWifi",
+        "TOIP",
+      ];
       const cyberModules = ["Backup", "Antivirus", "Antispam"];
       const servicesModules = ["Office365", "NDD"];
       let category = null;
@@ -164,18 +173,19 @@ export function buildPeriodInsights({
         author: categoryLabel,
         moduleKey,
         category,
-        referenceLabel: title
+        referenceLabel: title,
       };
-      if (!seededCommentsByEquipmentKey[equipmentKey]) seededCommentsByEquipmentKey[equipmentKey] = [];
+      if (!seededCommentsByEquipmentKey[equipmentKey])
+        seededCommentsByEquipmentKey[equipmentKey] = [];
       seededCommentsByEquipmentKey[equipmentKey].push(comment);
     });
   });
 
-  periodAlerts.forEach(alert => {
+  periodAlerts.forEach((alert) => {
     const eqId = alertEquipmentId(alert);
     if (!eqId) return;
     const keys = idToKeys.get(eqId) || [eqId];
-    keys.forEach(equipmentKey => bump(alertsByEquipmentKey, equipmentKey, alert));
+    keys.forEach((equipmentKey) => bump(alertsByEquipmentKey, equipmentKey, alert));
   });
 
   const ticketCounts = {};
@@ -192,20 +202,20 @@ export function buildPeriodInsights({
     alertCounts,
     ticketsByEquipmentKey,
     alertsByEquipmentKey,
-    seededCommentsByEquipmentKey
+    seededCommentsByEquipmentKey,
   };
 }
 
 export function stripAutoTicketComments(existingComments) {
   const next = {};
-  Object.entries(existingComments && typeof existingComments === "object" ? existingComments : {}).forEach(
-    ([equipmentKey, list]) => {
-      const kept = (Array.isArray(list) ? list : []).filter(
-        c => !(c?.isTicketComment === true || String(c?.id || "").startsWith("auto-ticket-"))
-      );
-      if (kept.length > 0) next[equipmentKey] = kept;
-    }
-  );
+  Object.entries(
+    existingComments && typeof existingComments === "object" ? existingComments : {},
+  ).forEach(([equipmentKey, list]) => {
+    const kept = (Array.isArray(list) ? list : []).filter(
+      (c) => !(c?.isTicketComment === true || String(c?.id || "").startsWith("auto-ticket-")),
+    );
+    if (kept.length > 0) next[equipmentKey] = kept;
+  });
   return next;
 }
 
@@ -213,11 +223,11 @@ export function mergeSeededTicketComments(existingComments, seededByKey) {
   const next = stripAutoTicketComments(existingComments);
   Object.entries(seededByKey || {}).forEach(([equipmentKey, seededList]) => {
     const current = Array.isArray(next[equipmentKey]) ? [...next[equipmentKey]] : [];
-    (seededList || []).forEach(comment => {
+    (seededList || []).forEach((comment) => {
       const already = current.some(
-        c =>
+        (c) =>
           (comment.ticketId && c.ticketId === comment.ticketId) ||
-          (comment.id && c.id === comment.id)
+          (comment.id && c.id === comment.id),
       );
       if (!already) current.push(comment);
     });
@@ -226,7 +236,11 @@ export function mergeSeededTicketComments(existingComments, seededByKey) {
   return next;
 }
 
-export function getSupervisionColumnMeta(item, monitoringSyncStatus = {}, equipmentCheckMKData = {}) {
+export function getSupervisionColumnMeta(
+  item,
+  monitoringSyncStatus = {},
+  equipmentCheckMKData = {},
+) {
   const mapped = isEquipmentMappedForCheckMK(item);
   if (!mapped) {
     return {
@@ -234,26 +248,26 @@ export function getSupervisionColumnMeta(item, monitoringSyncStatus = {}, equipm
       status: "unmapped",
       label: "—",
       tone: "muted",
-      events: 0
+      events: 0,
     };
   }
   const key = item?.id != null ? String(item.id) : null;
   const status = (key && monitoringSyncStatus[key]) || "unsynced";
   const cached = key && equipmentCheckMKData[key] ? equipmentCheckMKData[key] : null;
   const events = Array.isArray(cached?.events)
-    ? cached.events.filter(e => Number(e?.state) === 2).length
+    ? cached.events.filter((e) => Number(e?.state) === 2).length
     : 0;
   const labels = {
     ok: "OK",
     warn: "Attention",
     critical: "Critique",
-    unsynced: "À sync."
+    unsynced: "À sync.",
   };
   const tones = {
     ok: "ok",
     warn: "warn",
     critical: "critical",
-    unsynced: "muted"
+    unsynced: "muted",
   };
   return {
     mapped: true,
@@ -261,6 +275,6 @@ export function getSupervisionColumnMeta(item, monitoringSyncStatus = {}, equipm
     label: labels[status] || status,
     tone: tones[status] || "muted",
     events,
-    hostName: getCheckmkHostName(item)
+    hostName: getCheckmkHostName(item),
   };
 }

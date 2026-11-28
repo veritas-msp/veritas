@@ -7,12 +7,7 @@ import { useAppLocale } from "../../hooks/useAppGeneralSettings";
 import { getContactPageCopy } from "./contactPageI18n";
 import styles from "../EnterprisesPage/EnterpriseDeleteModal.module.css";
 
-export default function ContactBulkDeleteModal({
-  open,
-  contactIds = [],
-  onClose,
-  onSuccess
-}) {
+export default function ContactBulkDeleteModal({ open, contactIds = [], onClose, onSuccess }) {
   const locale = useAppLocale();
   const pageCopy = useMemo(() => getContactPageCopy(locale), [locale]);
   const copy = pageCopy.bulkDeleteModal;
@@ -24,7 +19,7 @@ export default function ContactBulkDeleteModal({
     try {
       const result = await bulkUpdateContacts({
         contactIds,
-        action: "delete"
+        action: "delete",
       });
       onSuccess?.(result);
       onClose?.();
@@ -35,8 +30,16 @@ export default function ContactBulkDeleteModal({
     }
   };
   if (!open) return null;
-  return createPortal(<div className={styles.overlay} onClick={onClose} role="presentation">
-      <div className={styles.shell} onClick={e => e.stopPropagation()} role="alertdialog" aria-modal="true" aria-labelledby="contact-bulk-delete-title" aria-describedby="contact-bulk-delete-desc">
+  return createPortal(
+    <div className={styles.overlay} onClick={onClose} role="presentation">
+      <div
+        className={styles.shell}
+        onClick={(e) => e.stopPropagation()}
+        role="alertdialog"
+        aria-modal="true"
+        aria-labelledby="contact-bulk-delete-title"
+        aria-describedby="contact-bulk-delete-desc"
+      >
         <div className={styles.accentBar} aria-hidden />
         <header className={styles.header}>
           <div className={styles.headerMain}>
@@ -52,40 +55,67 @@ export default function ContactBulkDeleteModal({
               </p>
             </div>
           </div>
-          <button type="button" className={styles.closeBtn} onClick={onClose} disabled={saving} aria-label={copy.close}>
+          <button
+            type="button"
+            className={styles.closeBtn}
+            onClick={onClose}
+            disabled={saving}
+            aria-label={copy.close}
+          >
             <FaTimes />
           </button>
         </header>
 
         <div className={styles.body}>
-          <div className={styles.clientName}>{pageCopy.formatBulkDeleteCount(contactIds.length)}</div>
+          <div className={styles.clientName}>
+            {pageCopy.formatBulkDeleteCount(contactIds.length)}
+          </div>
           <div className={styles.warningBox}>
             <p className={styles.warningTitle}>{copy.consequences}</p>
             <ul className={styles.warningList}>
-              {copy.bullets.map(bullet => <li key={bullet}>{bullet}</li>)}
+              {copy.bullets.map((bullet) => (
+                <li key={bullet}>{bullet}</li>
+              ))}
             </ul>
           </div>
-          {error ? <p style={{
-          margin: "0.75rem 0 0",
-          color: "#b42318",
-          fontSize: "0.84rem"
-        }}>{error}</p> : null}
+          {error ? (
+            <p
+              style={{
+                margin: "0.75rem 0 0",
+                color: "#b42318",
+                fontSize: "0.84rem",
+              }}
+            >
+              {error}
+            </p>
+          ) : null}
         </div>
 
         <footer className={styles.footer}>
           <button type="button" className={styles.ghostBtn} onClick={onClose} disabled={saving}>
             {copy.cancel}
           </button>
-          <button type="button" className={styles.dangerBtn} onClick={handleConfirm} disabled={saving || contactIds.length === 0}>
-            {saving ? <>
+          <button
+            type="button"
+            className={styles.dangerBtn}
+            onClick={handleConfirm}
+            disabled={saving || contactIds.length === 0}
+          >
+            {saving ? (
+              <>
                 <Icon icon="mdi:loading" className={styles.spinning} aria-hidden />
                 {copy.deleting}
-              </> : <>
+              </>
+            ) : (
+              <>
                 <Icon icon="mdi:delete-alert-outline" aria-hidden />
                 {copy.confirm}
-              </>}
+              </>
+            )}
           </button>
         </footer>
       </div>
-    </div>, document.getElementById("modal-root") || document.body);
+    </div>,
+    document.getElementById("modal-root") || document.body,
+  );
 }

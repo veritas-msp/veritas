@@ -1,4 +1,12 @@
-export const LIST_TAB_DOC_TYPES = ["Contrat", "Contact", "Prestataire", "Ticket", "Hardware", "EquipmentInventory", "DocumentsHub"];
+export const LIST_TAB_DOC_TYPES = [
+  "Contrat",
+  "Contact",
+  "Prestataire",
+  "Ticket",
+  "Hardware",
+  "EquipmentInventory",
+  "DocumentsHub",
+];
 export function isListTabDocType(docType) {
   return LIST_TAB_DOC_TYPES.includes(docType);
 }
@@ -21,14 +29,18 @@ export function generateTenantDetailTabId(data) {
 export function findTenantDetailTab(tabs, data) {
   if (!Array.isArray(tabs) || !data?.clientId) return null;
   const preferredId = generateTenantDetailTabId(data);
-  const exact = tabs.find(tab => tab.id === preferredId);
+  const exact = tabs.find((tab) => tab.id === preferredId);
   if (exact) return exact;
-  return tabs.find(tab => tab.type === "TenantDetail" && String(tab.data?.clientId) === String(data.clientId)) || null;
+  return (
+    tabs.find(
+      (tab) => tab.type === "TenantDetail" && String(tab.data?.clientId) === String(data.clientId),
+    ) || null
+  );
 }
 export function createListTabData(docType) {
   const prefix = String(docType || "page").toLowerCase();
   return {
     _listTab: true,
-    tabInstanceId: `${prefix}-list-${Date.now()}`
+    tabInstanceId: `${prefix}-list-${Date.now()}`,
   };
 }

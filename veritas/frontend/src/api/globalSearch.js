@@ -8,7 +8,7 @@ export async function fetchGlobalSearch(query, options = {}) {
     method: "GET",
     credentials: "include",
     headers: { "Content-Type": "application/json" },
-    signal: options.signal
+    signal: options.signal,
   });
   const payload = await response.json().catch(() => null);
   if (!response.ok) {
@@ -16,6 +16,6 @@ export async function fetchGlobalSearch(query, options = {}) {
   }
   return {
     query: payload?.query || q,
-    results: Array.isArray(payload?.results) ? payload.results : []
+    results: Array.isArray(payload?.results) ? payload.results : [],
   };
 }

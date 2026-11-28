@@ -32,35 +32,44 @@ function releaseActiveTooltip(owner) {
 
 function resolvePlacement(explicit) {
   if (explicit === "right" || explicit === "bottom" || explicit === "top") return explicit;
-  if (typeof document !== "undefined" && document.documentElement?.dataset?.sidebarLayout === "horizontal") {
+  if (
+    typeof document !== "undefined" &&
+    document.documentElement?.dataset?.sidebarLayout === "horizontal"
+  ) {
     return "bottom";
   }
   return "right";
 }
 
-const SidebarTooltip = React.forwardRef(function SidebarTooltip({
-  as: Component = "span",
-  content,
-  className = "",
-  showDelayMs = DEFAULT_SHOW_DELAY_MS,
-  placement: placementProp,
-  children,
-  ...rest
-}, forwardedRef) {
+const SidebarTooltip = React.forwardRef(function SidebarTooltip(
+  {
+    as: Component = "span",
+    content,
+    className = "",
+    showDelayMs = DEFAULT_SHOW_DELAY_MS,
+    placement: placementProp,
+    children,
+    ...rest
+  },
+  forwardedRef,
+) {
   const triggerRef = useRef(null);
   const showTimerRef = useRef(null);
   const ownerRef = useRef(null);
   if (ownerRef.current == null) ownerRef.current = {};
-  const setTriggerRef = useCallback(node => {
-    triggerRef.current = node;
-    if (typeof forwardedRef === "function") forwardedRef(node);
-    else if (forwardedRef) forwardedRef.current = node;
-  }, [forwardedRef]);
+  const setTriggerRef = useCallback(
+    (node) => {
+      triggerRef.current = node;
+      if (typeof forwardedRef === "function") forwardedRef(node);
+      else if (forwardedRef) forwardedRef.current = node;
+    },
+    [forwardedRef],
+  );
   const [visible, setVisible] = useState(false);
   const [placement, setPlacement] = useState(() => resolvePlacement(placementProp));
   const [pos, setPos] = useState({
     top: 0,
-    left: 0
+    left: 0,
   });
 
   const updatePosition = useCallback(() => {
@@ -73,11 +82,11 @@ const SidebarTooltip = React.forwardRef(function SidebarTooltip({
     if (nextPlacement === "bottom") {
       const left = Math.min(
         Math.max(12 + EST_WIDTH / 2, rect.left + rect.width / 2),
-        window.innerWidth - 12 - EST_WIDTH / 2
+        window.innerWidth - 12 - EST_WIDTH / 2,
       );
       setPos({
         top: rect.bottom + GAP,
-        left
+        left,
       });
       return;
     }
@@ -85,11 +94,11 @@ const SidebarTooltip = React.forwardRef(function SidebarTooltip({
     if (nextPlacement === "top") {
       const left = Math.min(
         Math.max(12 + EST_WIDTH / 2, rect.left + rect.width / 2),
-        window.innerWidth - 12 - EST_WIDTH / 2
+        window.innerWidth - 12 - EST_WIDTH / 2,
       );
       setPos({
         top: rect.top - GAP,
-        left
+        left,
       });
       return;
     }
@@ -98,7 +107,7 @@ const SidebarTooltip = React.forwardRef(function SidebarTooltip({
     left = Math.min(left, window.innerWidth - EST_WIDTH - 12);
     setPos({
       top: rect.top + rect.height / 2,
-      left: Math.max(12, left)
+      left: Math.max(12, left),
     });
   }, [placementProp]);
 
@@ -131,14 +140,14 @@ const SidebarTooltip = React.forwardRef(function SidebarTooltip({
       clearShowTimer();
       releaseActiveTooltip(ownerRef.current);
     },
-    [clearShowTimer]
+    [clearShowTimer],
   );
 
   useLayoutEffect(() => {
     if (!visible) return undefined;
     updatePosition();
     const dismiss = () => onHide();
-    const onKeyDown = event => {
+    const onKeyDown = (event) => {
       if (event.key === "Escape") dismiss();
     };
     const onPointerDown = () => {
@@ -206,7 +215,7 @@ const SidebarTooltip = React.forwardRef(function SidebarTooltip({
           top: pos.top,
           left: pos.left,
           transform: "translateX(-50%)",
-          zIndex: 200000
+          zIndex: 200000,
         }
       : placement === "top"
         ? {
@@ -214,14 +223,14 @@ const SidebarTooltip = React.forwardRef(function SidebarTooltip({
             top: pos.top,
             left: pos.left,
             transform: "translate(-50%, -100%)",
-            zIndex: 200000
+            zIndex: 200000,
           }
         : {
             position: "fixed",
             top: pos.top,
             left: pos.left,
             transform: "translateY(-50%)",
-            zIndex: 200000
+            zIndex: 200000,
           };
 
   return (
@@ -230,29 +239,32 @@ const SidebarTooltip = React.forwardRef(function SidebarTooltip({
         ref={setTriggerRef}
         className={className}
         {...domRest}
-        onMouseEnter={e => {
+        onMouseEnter={(e) => {
           userMouseEnter?.(e);
           onShow();
         }}
-        onMouseLeave={e => {
+        onMouseLeave={(e) => {
           userMouseLeave?.(e);
           onHide();
         }}
-        onFocus={e => {
+        onFocus={(e) => {
           userFocus?.(e);
-          if (typeof e.currentTarget?.matches === "function" && e.currentTarget.matches(":focus-visible")) {
+          if (
+            typeof e.currentTarget?.matches === "function" &&
+            e.currentTarget.matches(":focus-visible")
+          ) {
             onShow();
           }
         }}
-        onBlur={e => {
+        onBlur={(e) => {
           userBlur?.(e);
           onHide();
         }}
-        onPointerDown={e => {
+        onPointerDown={(e) => {
           userPointerDown?.(e);
           onHide();
         }}
-        onClick={e => {
+        onClick={(e) => {
           userClick?.(e);
           onHide();
         }}
@@ -274,7 +286,7 @@ const SidebarTooltip = React.forwardRef(function SidebarTooltip({
           >
             <div className={styles.bubble}>{content}</div>
           </div>,
-          document.body
+          document.body,
         )}
     </>
   );

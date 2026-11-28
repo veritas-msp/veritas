@@ -4,38 +4,42 @@ const ENTERPRISE_CONFIG_MODALS = {
     confirm: {
       deleteConfiguration: {
         title: "Supprimer la configuration",
-        message: "La configuration « {label} » sera définitivement supprimée pour ce client."
+        message: "La configuration « {label} » sera définitivement supprimée pour ce client.",
       },
       removeMonitoring: {
         title: "Retirer de la surveillance",
-        message: "Le domaine « {label} » ne sera plus surveillé pour ce client."
+        message: "Le domaine « {label} » ne sera plus surveillé pour ce client.",
       },
       removeMonitoringReversible: {
-        message: "Le domaine « {label} » ne sera plus surveillé pour ce client. Cette action est réversible en le réimportant."
+        message:
+          "Le domaine « {label} » ne sera plus surveillé pour ce client. Cette action est réversible en le réimportant.",
       },
       removeSslMonitoring: {
         title: "Retirer de la surveillance ?",
-        message: "Voulez-vous vraiment retirer « {host} » de la surveillance SSL ? Cette action est irréversible."
+        message:
+          "Voulez-vous vraiment retirer « {host} » de la surveillance SSL ? Cette action est irréversible.",
       },
       deleteEntry: {
         title: "Supprimer cette entrée ?",
-        message: "Voulez-vous vraiment supprimer « {label} » ? Cette action est irréversible."
+        message: "Voulez-vous vraiment supprimer « {label} » ? Cette action est irréversible.",
       },
       deleteMicrosoftTenant: {
         title: "Supprimer le tenant Microsoft",
-        message: "Le tenant « {label} » sera définitivement supprimé pour ce client. Les statistiques associées ne seront plus accessibles."
+        message:
+          "Le tenant « {label} » sera définitivement supprimé pour ce client. Les statistiques associées ne seront plus accessibles.",
       },
       deleteSolutionFallback: {
-        message: "Supprimer « {label} » ?"
+        message: "Supprimer « {label} » ?",
       },
       deleteCustomEquipment: {
         message: "Supprimer « {name} » ?",
-        fallbackName: "cet équipement"
+        fallbackName: "cet équipement",
       },
       deleteMicrosoftTenantFromList: {
-        message: "Supprimer le tenant Microsoft de {client} ? Les identifiants Azure seront supprimés et le client n'apparaîtra plus dans la liste des tenants.",
-        fallbackClient: "ce client"
-      }
+        message:
+          "Supprimer le tenant Microsoft de {client} ? Les identifiants Azure seront supprimés et le client n'apparaîtra plus dans la liste des tenants.",
+        fallbackClient: "ce client",
+      },
     },
     enterpriseDelete: {
       title: "Supprimer l'entreprise",
@@ -45,45 +49,49 @@ const ENTERPRISE_CONFIG_MODALS = {
       bullet2: "Les données associées pourront être perdues selon la politique de rétention.",
       bullet3: "Cette opération ne pourra pas être restaurée depuis Veritas.",
       defaultClientName: "cette entreprise",
-      closeAria: "Fermer"
-    }
+      closeAria: "Fermer",
+    },
   },
   en: {
     confirm: {
       deleteConfiguration: {
         title: "Delete configuration",
-        message: "Configuration « {label} » will be permanently removed for this client."
+        message: "Configuration « {label} » will be permanently removed for this client.",
       },
       removeMonitoring: {
         title: "Remove from monitoring",
-        message: "Domain « {label} » will no longer be monitored for this client."
+        message: "Domain « {label} » will no longer be monitored for this client.",
       },
       removeMonitoringReversible: {
-        message: "Domain « {label} » will no longer be monitored for this client. You can add it again later."
+        message:
+          "Domain « {label} » will no longer be monitored for this client. You can add it again later.",
       },
       removeSslMonitoring: {
         title: "Remove from monitoring?",
-        message: "Do you really want to remove « {host} » from SSL monitoring? This action is irreversible."
+        message:
+          "Do you really want to remove « {host} » from SSL monitoring? This action is irreversible.",
       },
       deleteEntry: {
         title: "Delete this entry?",
-        message: "Do you really want to delete « {label} »? This action is irreversible."
+        message: "Do you really want to delete « {label} »? This action is irreversible.",
       },
       deleteMicrosoftTenant: {
         title: "Delete Microsoft tenant",
-        message: "Tenant « {label} » will be permanently removed for this client. Associated statistics will no longer be available."
+        message:
+          "Tenant « {label} » will be permanently removed for this client. Associated statistics will no longer be available.",
       },
       deleteSolutionFallback: {
-        message: "Delete « {label} »?"
+        message: "Delete « {label} »?",
       },
       deleteCustomEquipment: {
         message: "Delete « {name} »?",
-        fallbackName: "this equipment"
+        fallbackName: "this equipment",
       },
       deleteMicrosoftTenantFromList: {
-        message: "Delete the Microsoft tenant for {client}? Azure credentials will be removed and the client will no longer appear in the tenant list.",
-        fallbackClient: "this client"
-      }
+        message:
+          "Delete the Microsoft tenant for {client}? Azure credentials will be removed and the client will no longer appear in the tenant list.",
+        fallbackClient: "this client",
+      },
     },
     enterpriseDelete: {
       title: "Delete company",
@@ -93,45 +101,49 @@ const ENTERPRISE_CONFIG_MODALS = {
       bullet2: "Associated data may be lost depending on the retention policy.",
       bullet3: "This operation cannot be restored from Veritas.",
       defaultClientName: "this company",
-      closeAria: "Close"
-    }
+      closeAria: "Close",
+    },
   },
   de: {
     confirm: {
       deleteConfiguration: {
         title: "Konfiguration löschen",
-        message: "Die Konfiguration « {label} » wird für diesen Kunden endgültig entfernt."
+        message: "Die Konfiguration « {label} » wird für diesen Kunden endgültig entfernt.",
       },
       removeMonitoring: {
         title: "Aus Überwachung entfernen",
-        message: "Die Domain « {label} » wird für diesen Kunden nicht mehr überwacht."
+        message: "Die Domain « {label} » wird für diesen Kunden nicht mehr überwacht.",
       },
       removeMonitoringReversible: {
-        message: "Die Domain « {label} » wird nicht mehr überwacht. Sie kann später erneut importiert werden."
+        message:
+          "Die Domain « {label} » wird nicht mehr überwacht. Sie kann später erneut importiert werden.",
       },
       removeSslMonitoring: {
         title: "Aus Überwachung entfernen?",
-        message: "« {host} » wirklich aus der SSL-Überwachung entfernen? Diese Aktion ist endgültig."
+        message:
+          "« {host} » wirklich aus der SSL-Überwachung entfernen? Diese Aktion ist endgültig.",
       },
       deleteEntry: {
         title: "Diesen Eintrag löschen?",
-        message: "« {label} » wirklich löschen? Diese Aktion ist endgültig."
+        message: "« {label} » wirklich löschen? Diese Aktion ist endgültig.",
       },
       deleteMicrosoftTenant: {
         title: "Microsoft-Tenant löschen",
-        message: "Der Tenant « {label} » wird für diesen Kunden endgültig entfernt. Zugehörige Statistiken sind danach nicht mehr verfügbar."
+        message:
+          "Der Tenant « {label} » wird für diesen Kunden endgültig entfernt. Zugehörige Statistiken sind danach nicht mehr verfügbar.",
       },
       deleteSolutionFallback: {
-        message: "« {label} » löschen?"
+        message: "« {label} » löschen?",
       },
       deleteCustomEquipment: {
         message: "« {name} » löschen?",
-        fallbackName: "dieses Gerät"
+        fallbackName: "dieses Gerät",
       },
       deleteMicrosoftTenantFromList: {
-        message: "Microsoft-Tenant von {client} löschen? Azure-Anmeldedaten werden entfernt und der Kunde erscheint nicht mehr in der Tenant-Liste.",
-        fallbackClient: "dieser Kunde"
-      }
+        message:
+          "Microsoft-Tenant von {client} löschen? Azure-Anmeldedaten werden entfernt und der Kunde erscheint nicht mehr in der Tenant-Liste.",
+        fallbackClient: "dieser Kunde",
+      },
     },
     enterpriseDelete: {
       title: "Unternehmen löschen",
@@ -141,45 +153,48 @@ const ENTERPRISE_CONFIG_MODALS = {
       bullet2: "Zugehörige Daten können je nach Aufbewahrungsrichtlinie verloren gehen.",
       bullet3: "Dieser Vorgang kann in Veritas nicht wiederhergestellt werden.",
       defaultClientName: "dieses Unternehmen",
-      closeAria: "Schließen"
-    }
+      closeAria: "Schließen",
+    },
   },
   it: {
     confirm: {
       deleteConfiguration: {
         title: "Elimina configurazione",
-        message: "La configurazione « {label} » sarà rimossa definitivamente per questo cliente."
+        message: "La configurazione « {label} » sarà rimossa definitivamente per questo cliente.",
       },
       removeMonitoring: {
         title: "Rimuovi dal monitoraggio",
-        message: "Il dominio « {label} » non sarà più monitorato per questo cliente."
+        message: "Il dominio « {label} » non sarà più monitorato per questo cliente.",
       },
       removeMonitoringReversible: {
-        message: "Il dominio « {label} » non sarà più monitorato. Potrà essere reimportato in seguito."
+        message:
+          "Il dominio « {label} » non sarà più monitorato. Potrà essere reimportato in seguito.",
       },
       removeSslMonitoring: {
         title: "Rimuovere dal monitoraggio?",
-        message: "Rimuovere « {host} » dal monitoraggio SSL? Azione irreversibile."
+        message: "Rimuovere « {host} » dal monitoraggio SSL? Azione irreversibile.",
       },
       deleteEntry: {
         title: "Eliminare questa voce?",
-        message: "Eliminare « {label} »? Azione irreversibile."
+        message: "Eliminare « {label} »? Azione irreversibile.",
       },
       deleteMicrosoftTenant: {
         title: "Elimina tenant Microsoft",
-        message: "Il tenant « {label} » sarà rimosso definitivamente. Le statistiche associate non saranno più disponibili."
+        message:
+          "Il tenant « {label} » sarà rimosso definitivamente. Le statistiche associate non saranno più disponibili.",
       },
       deleteSolutionFallback: {
-        message: "Eliminare « {label} »?"
+        message: "Eliminare « {label} »?",
       },
       deleteCustomEquipment: {
         message: "Eliminare « {name} »?",
-        fallbackName: "questa attrezzatura"
+        fallbackName: "questa attrezzatura",
       },
       deleteMicrosoftTenantFromList: {
-        message: "Eliminare il tenant Microsoft di {client}? Le credenziali Azure saranno rimosse e il cliente non comparirà più nell'elenco tenant.",
-        fallbackClient: "questo cliente"
-      }
+        message:
+          "Eliminare il tenant Microsoft di {client}? Le credenziali Azure saranno rimosse e il cliente non comparirà più nell'elenco tenant.",
+        fallbackClient: "questo cliente",
+      },
     },
     enterpriseDelete: {
       title: "Elimina azienda",
@@ -189,45 +204,48 @@ const ENTERPRISE_CONFIG_MODALS = {
       bullet2: "I dati associati potrebbero andare persi in base alla policy di conservazione.",
       bullet3: "Questa operazione non potrà essere ripristinata da Veritas.",
       defaultClientName: "questa azienda",
-      closeAria: "Chiudi"
-    }
+      closeAria: "Chiudi",
+    },
   },
   es: {
     confirm: {
       deleteConfiguration: {
         title: "Eliminar configuración",
-        message: "La configuración « {label} » se eliminará permanentemente para este cliente."
+        message: "La configuración « {label} » se eliminará permanentemente para este cliente.",
       },
       removeMonitoring: {
         title: "Quitar de la supervisión",
-        message: "El dominio « {label} » dejará de supervisarse para este cliente."
+        message: "El dominio « {label} » dejará de supervisarse para este cliente.",
       },
       removeMonitoringReversible: {
-        message: "El dominio « {label} » dejará de supervisarse. Podrá volver a importarse más tarde."
+        message:
+          "El dominio « {label} » dejará de supervisarse. Podrá volver a importarse más tarde.",
       },
       removeSslMonitoring: {
         title: "¿Quitar de la supervisión?",
-        message: "¿Quitar « {host} » de la supervisión SSL? Acción irreversible."
+        message: "¿Quitar « {host} » de la supervisión SSL? Acción irreversible.",
       },
       deleteEntry: {
         title: "¿Eliminar esta entrada?",
-        message: "¿Eliminar « {label} »? Acción irreversible."
+        message: "¿Eliminar « {label} »? Acción irreversible.",
       },
       deleteMicrosoftTenant: {
         title: "Eliminar tenant Microsoft",
-        message: "El tenant « {label} » se eliminará permanentemente. Las estadísticas asociadas dejarán de estar disponibles."
+        message:
+          "El tenant « {label} » se eliminará permanentemente. Las estadísticas asociadas dejarán de estar disponibles.",
       },
       deleteSolutionFallback: {
-        message: "¿Eliminar « {label} »?"
+        message: "¿Eliminar « {label} »?",
       },
       deleteCustomEquipment: {
         message: "¿Eliminar « {name} »?",
-        fallbackName: "este equipo"
+        fallbackName: "este equipo",
       },
       deleteMicrosoftTenantFromList: {
-        message: "¿Eliminar el tenant Microsoft de {client}? Se eliminarán las credenciales de Azure y el cliente ya no aparecerá en la lista de tenants.",
-        fallbackClient: "este cliente"
-      }
+        message:
+          "¿Eliminar el tenant Microsoft de {client}? Se eliminarán las credenciales de Azure y el cliente ya no aparecerá en la lista de tenants.",
+        fallbackClient: "este cliente",
+      },
     },
     enterpriseDelete: {
       title: "Eliminar empresa",
@@ -237,8 +255,8 @@ const ENTERPRISE_CONFIG_MODALS = {
       bullet2: "Los datos asociados pueden perderse según la política de retención.",
       bullet3: "Esta operación no podrá restaurarse desde Veritas.",
       defaultClientName: "esta empresa",
-      closeAria: "Cerrar"
-    }
-  }
+      closeAria: "Cerrar",
+    },
+  },
 };
 export const getEnterpriseConfigModalsCopy = createLocaleGetter(ENTERPRISE_CONFIG_MODALS);

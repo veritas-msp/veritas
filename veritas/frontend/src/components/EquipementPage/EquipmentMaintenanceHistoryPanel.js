@@ -17,7 +17,7 @@ function formatDateTime(value, localeCode) {
     month: "2-digit",
     year: "numeric",
     hour: "2-digit",
-    minute: "2-digit"
+    minute: "2-digit",
   });
 }
 
@@ -49,7 +49,13 @@ function StatusBadge({ status, copy }) {
   return (
     <span className={`${maintStyles.statusBadge} ${maintStyles[`status_${key}`] || ""}`}>
       <Icon
-        icon={key === "active" ? "mdi:traffic-cone" : key === "expired" ? "mdi:timer-off-outline" : "mdi:check-circle-outline"}
+        icon={
+          key === "active"
+            ? "mdi:traffic-cone"
+            : key === "expired"
+              ? "mdi:timer-off-outline"
+              : "mdi:check-circle-outline"
+        }
         aria-hidden
       />
       {label}
@@ -57,17 +63,13 @@ function StatusBadge({ status, copy }) {
   );
 }
 
-function HistoryBody({
-  copy,
-  t,
-  localeCode,
-  loading,
-  error,
-  items,
-  compact = false
-}) {
+function HistoryBody({ copy, t, localeCode, loading, error, items, compact = false }) {
   if (loading) {
-    return <div className={compact ? overviewStyles.empty : styles.loadingState}>{copy?.loading || "Chargement…"}</div>;
+    return (
+      <div className={compact ? overviewStyles.empty : styles.loadingState}>
+        {copy?.loading || "Chargement…"}
+      </div>
+    );
   }
   if (error) {
     return (
@@ -103,14 +105,15 @@ function HistoryBody({
           </tr>
         </thead>
         <tbody>
-          {items.map(row => {
-            const endedAt = row.endedAt || (!row.active && row.excludedUntil ? row.excludedUntil : null);
+          {items.map((row) => {
+            const endedAt =
+              row.endedAt || (!row.active && row.excludedUntil ? row.excludedUntil : null);
             const periodStart = formatDateTime(row.createdAt, localeCode);
             const periodEnd = row.active
               ? row.excludedUntil
                 ? (t.until || "jusqu’au {date}").replace(
                     "{date}",
-                    formatDateTime(row.excludedUntil, localeCode)
+                    formatDateTime(row.excludedUntil, localeCode),
                   )
                 : t.inProgress || "en cours"
               : formatDateTime(endedAt, localeCode);
@@ -139,7 +142,7 @@ function HistoryBody({
                       <span className={styles.activitySubtitle}>
                         {(t.plannedUntil || "Fin prévue : {date}").replace(
                           "{date}",
-                          formatDateTime(row.excludedUntil, localeCode)
+                          formatDateTime(row.excludedUntil, localeCode),
                         )}
                       </span>
                     ) : null}
@@ -180,7 +183,7 @@ export default function EquipmentMaintenanceHistoryPanel({
   refreshKey = 0,
   limit = 50,
   embedded = false,
-  active = true
+  active = true,
 }) {
   const t = copy?.maintenanceHistory || {};
   const localeCode = getLocaleDateTimeFormat(locale);
@@ -208,7 +211,7 @@ export default function EquipmentMaintenanceHistoryPanel({
         equipmentId,
         clientId: clientId || undefined,
         kind: "maintenance",
-        limit
+        limit,
       });
       lastLoadKeyRef.current = key;
       setRows(Array.isArray(data) ? data : []);
@@ -228,9 +231,9 @@ export default function EquipmentMaintenanceHistoryPanel({
   const items = useMemo(
     () =>
       (Array.isArray(rows) ? rows : []).filter(
-        row => (row.kind || "maintenance") === "maintenance" && row.scope === "device"
+        (row) => (row.kind || "maintenance") === "maintenance" && row.scope === "device",
       ),
-    [rows]
+    [rows],
   );
 
   if (!canLoad) return null;
@@ -302,7 +305,9 @@ export default function EquipmentMaintenanceHistoryPanel({
         ) : null}
       </header>
 
-      <div className={`${enterpriseDetailStyles.panelBody} ${maintStyles.panelBodyFill}`.trim()}>{body}</div>
+      <div className={`${enterpriseDetailStyles.panelBody} ${maintStyles.panelBodyFill}`.trim()}>
+        {body}
+      </div>
     </section>
   );
 }

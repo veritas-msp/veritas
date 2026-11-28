@@ -22,7 +22,7 @@ export function resolveEquipmentFamilyKey(type) {
     Alimentation: "alimentation",
     Routeur: "routeur",
     TOIP: "toip",
-    Internet: "internet"
+    Internet: "internet",
   };
   return map[raw] || raw.toLowerCase();
 }
@@ -51,11 +51,14 @@ function mapAlertRow(row) {
     suspensionReason: row.suspension_reason,
     alertsEnabled: Boolean(row.alerts_enabled),
     lastKnownStatus: row.last_known_status,
-    lastKnownCriteria: row.last_known_criteria && typeof row.last_known_criteria === "object" ? row.last_known_criteria : {},
+    lastKnownCriteria:
+      row.last_known_criteria && typeof row.last_known_criteria === "object"
+        ? row.last_known_criteria
+        : {},
     lastTicketId: row.last_ticket_id,
     lastAlertAt: row.last_alert_at,
     createdAt: row.created_at,
-    updatedAt: row.updated_at
+    updatedAt: row.updated_at,
   };
 }
 export function isAlertSuspensionActive(settings) {
@@ -70,9 +73,12 @@ export function isAlertSuspensionActive(settings) {
   return false;
 }
 export async function getEquipmentAlertSettings(clientId, equipmentId, equipmentFamily) {
-  const result = await pool.query(`SELECT * FROM v_b_equipment_monitoring_alerts
+  const result = await pool.query(
+    `SELECT * FROM v_b_equipment_monitoring_alerts
      WHERE client_id = $1 AND equipment_id = $2::uuid AND equipment_family = $3
-     LIMIT 1`, [clientId, equipmentId, equipmentFamily]);
+     LIMIT 1`,
+    [clientId, equipmentId, equipmentFamily],
+  );
   const row = mapAlertRow(result.rows[0]);
   if (!row) return null;
   if (row.suspensionType === "temporary" && row.suspendedUntil) {
@@ -83,7 +89,7 @@ export async function getEquipmentAlertSettings(clientId, equipmentId, equipment
         ...row,
         suspensionType: null,
         suspendedUntil: null,
-        suspendedAt: null
+        suspendedAt: null,
       };
     }
   }
@@ -94,16 +100,19 @@ export async function setEquipmentAlertsEnabled({
   equipmentId,
   equipmentFamily,
   equipmentName,
-  alertsEnabled
+  alertsEnabled,
 }) {
-  const result = await pool.query(`INSERT INTO v_b_equipment_monitoring_alerts
+  const result = await pool.query(
+    `INSERT INTO v_b_equipment_monitoring_alerts
        (client_id, equipment_id, equipment_family, equipment_name, alerts_enabled, updated_at)
      VALUES ($1, $2::uuid, $3, $4, $5, NOW())
      ON CONFLICT (client_id, equipment_id, equipment_family) DO UPDATE SET
        equipment_name = COALESCE(EXCLUDED.equipment_name, v_b_equipment_monitoring_alerts.equipment_name),
        alerts_enabled = EXCLUDED.alerts_enabled,
        updated_at = NOW()
-     RETURNING *`, [clientId, equipmentId, equipmentFamily, equipmentName || null, Boolean(alertsEnabled)]);
+     RETURNING *`,
+    [clientId, equipmentId, equipmentFamily, equipmentName || null, Boolean(alertsEnabled)],
+  );
   return mapAlertRow(result.rows[0]);
 }
 export async function upsertEquipmentAlertSuspension({
@@ -114,10 +123,12 @@ export async function upsertEquipmentAlertSuspension({
   suspensionType,
   suspendedUntil = null,
   suspendedBy = null,
-  suspensionReason = null
+  suspensionReason = null,
 }) {
-  const normalizedType = suspensionType === "permanent" || suspensionType === "temporary" ? suspensionType : null;
-  const result = await pool.query(`INSERT INTO v_b_equipment_monitoring_alerts
+  const normalizedType =
+    suspensionType === "permanent" || suspensionType === "temporary" ? suspensionType : null;
+  const result = await pool.query(
+    `INSERT INTO v_b_equipment_monitoring_alerts
        (client_id, equipment_id, equipment_family, equipment_name, alerts_enabled,
         suspension_type, suspended_until, suspended_at, suspended_by, suspension_reason, updated_at)
      VALUES ($1, $2::uuid, $3, $4, true, $5, $6, $7, $8, $9, NOW())
@@ -130,11 +141,24 @@ export async function upsertEquipmentAlertSuspension({
        suspended_by = EXCLUDED.suspended_by,
        suspension_reason = EXCLUDED.suspension_reason,
        updated_at = NOW()
-     RETURNING *`, [clientId, equipmentId, equipmentFamily, equipmentName || null, normalizedType, normalizedType === "temporary" ? suspendedUntil : null, normalizedType ? new Date().toISOString() : null, suspendedBy, suspensionReason || null]);
+     RETURNING *`,
+    [
+      clientId,
+      equipmentId,
+      equipmentFamily,
+      equipmentName || null,
+      normalizedType,
+      normalizedType === "temporary" ? suspendedUntil : null,
+      normalizedType ? new Date().toISOString() : null,
+      suspendedBy,
+      suspensionReason || null,
+    ],
+  );
   return mapAlertRow(result.rows[0]);
 }
 export async function clearEquipmentAlertSuspension(clientId, equipmentId, equipmentFamily) {
-  const result = await pool.query(`UPDATE v_b_equipment_monitoring_alerts
+  const result = await pool.query(
+    `UPDATE v_b_equipment_monitoring_alerts
      SET suspension_type = NULL,
          suspended_until = NULL,
          suspended_at = NULL,
@@ -142,7 +166,9 @@ export async function clearEquipmentAlertSuspension(clientId, equipmentId, equip
          suspension_reason = NULL,
          updated_at = NOW()
      WHERE client_id = $1 AND equipment_id = $2::uuid AND equipment_family = $3
-     RETURNING *`, [clientId, equipmentId, equipmentFamily]);
+     RETURNING *`,
+    [clientId, equipmentId, equipmentFamily],
+  );
   return mapAlertRow(result.rows[0]);
 }
 function parseDurationMinutes(value) {
@@ -171,7 +197,7 @@ export async function applyEquipmentAlertSettings({
   durationMinutes,
   suspendedUntil = null,
   reason = null,
-  suspendedBy = null
+  suspendedBy = null,
 }) {
   const family = resolveEquipmentFamilyKey(equipmentFamily) || String(equipmentFamily || "").trim();
   if (!clientId || !equipmentId || !family) {
@@ -179,11 +205,14 @@ export async function applyEquipmentAlertSettings({
     err.status = 400;
     throw err;
   }
-  const wantsEnable = alertsEnabled === true || suspensionType === "temporary" || suspensionType === "permanent";
+  const wantsEnable =
+    alertsEnabled === true || suspensionType === "temporary" || suspensionType === "permanent";
   if (wantsEnable) {
     const monitored = await isEquipmentMonitoredInDb(clientId, equipmentId, family);
     if (!monitored) {
-      const err = new Error("This equipment is not monitored (RMM agent or CheckMK mapping required to configure alerts).");
+      const err = new Error(
+        "This equipment is not monitored (RMM agent or CheckMK mapping required to configure alerts).",
+      );
       err.status = 400;
       err.code = "NOT_MONITORED";
       throw err;
@@ -201,12 +230,12 @@ export async function applyEquipmentAlertSettings({
       equipmentId,
       equipmentFamily: family,
       equipmentName,
-      alertsEnabled: alertsEnabled === true
+      alertsEnabled: alertsEnabled === true,
     });
     return {
       settings,
       suspended: false,
-      alertsEnabled: Boolean(settings?.alertsEnabled)
+      alertsEnabled: Boolean(settings?.alertsEnabled),
     };
   }
   if (suspensionType !== "temporary" && suspensionType !== "permanent") {
@@ -222,12 +251,12 @@ export async function applyEquipmentAlertSettings({
     suspensionType,
     suspendedUntil: suspensionType === "temporary" ? untilIso : null,
     suspendedBy,
-    suspensionReason: reason || null
+    suspensionReason: reason || null,
   });
   return {
     settings,
     suspended: isAlertSuspensionActive(settings),
-    alertsEnabled: Boolean(settings?.alertsEnabled)
+    alertsEnabled: Boolean(settings?.alertsEnabled),
   };
 }
 
@@ -239,10 +268,15 @@ export async function touchEquipmentAlertState({
   monitorStatus,
   lastKnownCriteria = null,
   ticketId = null,
-  alertAt = null
+  alertAt = null,
 }) {
-  const criteriaJson = lastKnownCriteria && typeof lastKnownCriteria === "object" ? JSON.stringify(lastKnownCriteria) : null;
-  const result = criteriaJson ? await pool.query(`INSERT INTO v_b_equipment_monitoring_alerts
+  const criteriaJson =
+    lastKnownCriteria && typeof lastKnownCriteria === "object"
+      ? JSON.stringify(lastKnownCriteria)
+      : null;
+  const result = criteriaJson
+    ? await pool.query(
+        `INSERT INTO v_b_equipment_monitoring_alerts
            (client_id, equipment_id, equipment_family, equipment_name, last_known_status,
             last_known_criteria, last_ticket_id, last_alert_at, updated_at)
          VALUES ($1, $2::uuid, $3, $4, $5, $6::jsonb, $7::uuid, $8, NOW())
@@ -253,7 +287,20 @@ export async function touchEquipmentAlertState({
            last_ticket_id = COALESCE(EXCLUDED.last_ticket_id, v_b_equipment_monitoring_alerts.last_ticket_id),
            last_alert_at = COALESCE(EXCLUDED.last_alert_at, v_b_equipment_monitoring_alerts.last_alert_at),
            updated_at = NOW()
-         RETURNING *`, [clientId, equipmentId, equipmentFamily, equipmentName || null, monitorStatus || "ok", criteriaJson, ticketId, alertAt]) : await pool.query(`INSERT INTO v_b_equipment_monitoring_alerts
+         RETURNING *`,
+        [
+          clientId,
+          equipmentId,
+          equipmentFamily,
+          equipmentName || null,
+          monitorStatus || "ok",
+          criteriaJson,
+          ticketId,
+          alertAt,
+        ],
+      )
+    : await pool.query(
+        `INSERT INTO v_b_equipment_monitoring_alerts
            (client_id, equipment_id, equipment_family, equipment_name, last_known_status, last_ticket_id, last_alert_at, updated_at)
          VALUES ($1, $2::uuid, $3, $4, $5, $6::uuid, $7, NOW())
          ON CONFLICT (client_id, equipment_id, equipment_family) DO UPDATE SET
@@ -262,6 +309,16 @@ export async function touchEquipmentAlertState({
            last_ticket_id = COALESCE(EXCLUDED.last_ticket_id, v_b_equipment_monitoring_alerts.last_ticket_id),
            last_alert_at = COALESCE(EXCLUDED.last_alert_at, v_b_equipment_monitoring_alerts.last_alert_at),
            updated_at = NOW()
-         RETURNING *`, [clientId, equipmentId, equipmentFamily, equipmentName || null, monitorStatus || "ok", ticketId, alertAt]);
+         RETURNING *`,
+        [
+          clientId,
+          equipmentId,
+          equipmentFamily,
+          equipmentName || null,
+          monitorStatus || "ok",
+          ticketId,
+          alertAt,
+        ],
+      );
   return mapAlertRow(result.rows[0]);
 }

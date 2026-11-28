@@ -4,64 +4,61 @@ import { FIREWALL_BRAND_ICON_MAP, getFirewallBrandIconDef } from "./firewallBran
 const TOIP_SPECIFIC_ICON_MAP = {
   "3CX": {
     type: "iconify",
-    icon: "mdi:phone-in-talk"
+    icon: "mdi:phone-in-talk",
   },
   Yeastar: {
     type: "iconify",
-    icon: "mdi:phone-voip"
+    icon: "mdi:phone-voip",
   },
   Avaya: {
     type: "iconify",
-    icon: "mdi:phone-classic"
+    icon: "mdi:phone-classic",
   },
   Grandstream: {
     type: "iconify",
-    icon: "mdi:phone-voip"
+    icon: "mdi:phone-voip",
   },
   Mitel: {
     type: "iconify",
-    icon: "mdi:phone"
+    icon: "mdi:phone",
   },
   AudioCodes: {
     type: "iconify",
-    icon: "mdi:phone-forward"
+    icon: "mdi:phone-forward",
   },
   Patton: {
     type: "iconify",
-    icon: "mdi:gate"
+    icon: "mdi:gate",
   },
   Ribbon: {
     type: "iconify",
-    icon: "mdi:shield-key"
+    icon: "mdi:shield-key",
   },
   Yealink: {
     type: "iconify",
-    icon: "mdi:deskphone"
+    icon: "mdi:deskphone",
   },
   Poly: {
     type: "iconify",
-    icon: "mdi:deskphone"
+    icon: "mdi:deskphone",
   },
   Fanvil: {
     type: "iconify",
-    icon: "mdi:deskphone"
+    icon: "mdi:deskphone",
   },
   Oracle: {
     type: "iconify",
-    icon: "mdi:database"
-  }
+    icon: "mdi:database",
+  },
 };
 export const TOIP_BRAND_ICON_MAP = {
   ...FIREWALL_BRAND_ICON_MAP,
-  ...TOIP_SPECIFIC_ICON_MAP
+  ...TOIP_SPECIFIC_ICON_MAP,
 };
 export function getToipBrandIconDef(brandId) {
   return TOIP_BRAND_ICON_MAP[brandId] || getFirewallBrandIconDef(brandId) || null;
 }
-export default function ToipBrandIcon({
-  brand,
-  className
-}) {
+export default function ToipBrandIcon({ brand, className }) {
   const def = getToipBrandIconDef(brand);
   if (!def) {
     return <Icon icon="mdi:phone-voip" className={className} aria-hidden />;

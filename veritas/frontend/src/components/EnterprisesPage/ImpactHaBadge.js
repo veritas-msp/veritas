@@ -7,8 +7,12 @@ export function haTitle(ha, copy) {
   if (!ha) return "";
   const secondary = ha.role === "Secondary";
   const role = secondary
-    ? (ha.internet ? copy.haInternetSecondary : copy.haSecondary)
-    : (ha.internet ? copy.haInternetPrimary : copy.haPrimary);
+    ? ha.internet
+      ? copy.haInternetSecondary
+      : copy.haSecondary
+    : ha.internet
+      ? copy.haInternetPrimary
+      : copy.haPrimary;
   if (ha.partnerName) return interpolate(copy.haWithPeer, { role, peer: ha.partnerName });
   return role;
 }

@@ -20,7 +20,7 @@ export default function CrmDetailPageSkeleton({
   body = "map",
   showAside = true,
   asideSections = 7,
-  asideActionCount = 5
+  asideActionCount = 5,
 }) {
   const tabs = Math.max(0, Number(tabCount) || 0);
   const secondary = Math.max(0, Number(secondaryCount) || 0);
@@ -30,7 +30,7 @@ export default function CrmDetailPageSkeleton({
     layout.contratDetailPage,
     layout.enterpriseDetailPage,
     className,
-    "msp-page-grid"
+    "msp-page-grid",
   ]
     .filter(Boolean)
     .join(" ");
@@ -55,7 +55,7 @@ export default function CrmDetailPageSkeleton({
             <div className={sk.portalQuickBlock}>
               <span className={`${sk.bone} ${sk.portalQuickTitle}`} />
               <div className={sk.portalQuickGrid}>
-                {[0, 1, 2, 3].map(i => (
+                {[0, 1, 2, 3].map((i) => (
                   <div key={i} className={sk.portalQuickTile}>
                     <span className={`${sk.bone} ${sk.portalQuickIcon}`} />
                     <span className={`${sk.bone} ${sk.portalQuickLabel}`} />
@@ -71,7 +71,7 @@ export default function CrmDetailPageSkeleton({
             </div>
             <div className={sk.tableShell}>
               <div className={sk.tableHeadRow}>
-                {[0, 1, 2, 3].map(i => (
+                {[0, 1, 2, 3].map((i) => (
                   <span key={i} className={`${sk.bone} ${sk.tableHeadCell}`} />
                 ))}
               </div>
@@ -106,7 +106,7 @@ export default function CrmDetailPageSkeleton({
               </div>
               <div className={sk.tableShell}>
                 <div className={sk.tableHeadRow}>
-                  {[0, 1, 2, 3, 4].map(i => (
+                  {[0, 1, 2, 3, 4].map((i) => (
                     <span key={i} className={`${sk.bone} ${sk.tableHeadCell}`} />
                   ))}
                 </div>
@@ -131,7 +131,7 @@ export default function CrmDetailPageSkeleton({
           <section className={sk.panel}>
             <div className={sk.panelHead} />
             <div className={sk.coordGrid}>
-              {[0, 1, 2].map(i => (
+              {[0, 1, 2].map((i) => (
                 <div key={i} className={`${sk.bone} ${sk.coordCard}`} />
               ))}
             </div>
@@ -146,7 +146,7 @@ export default function CrmDetailPageSkeleton({
     if (body === "overview") {
       return (
         <div className={sk.overviewGrid} aria-hidden>
-          {[0, 1, 2, 3, 4, 5].map(i => (
+          {[0, 1, 2, 3, 4, 5].map((i) => (
             <article key={i} className={sk.overviewCard}>
               <div className={sk.overviewCardHead} />
               <div className={`${sk.bone} ${sk.overviewCardBody}`} />
@@ -167,7 +167,7 @@ export default function CrmDetailPageSkeleton({
         </div>
         <div className={sk.tableShell}>
           <div className={sk.tableHeadRow}>
-            {[0, 1, 2, 3, 4, 5, 6].map(i => (
+            {[0, 1, 2, 3, 4, 5, 6].map((i) => (
               <span key={i} className={`${sk.bone} ${sk.tableHeadCell}`} />
             ))}
           </div>
@@ -229,10 +229,15 @@ export default function CrmDetailPageSkeleton({
       <div className={`${layout.pageBody} ${layout.pageBodyFill}`.trim()}>
         {showAside ? (
           <div className={layout.pageGrid}>
-            <main className={`${layout.mainColumn} ${layout.mainColumnFinder} ${mainColumnExtra}`.trim()}>
+            <main
+              className={`${layout.mainColumn} ${layout.mainColumnFinder} ${mainColumnExtra}`.trim()}
+            >
               {tabs > 0 ? (
                 <div className={`${finderKit.finderLayout} ${layout.enterpriseFinderLayout}`}>
-                  <aside className={`${finderKit.finderSidebar} ${layout.enterpriseFinderSidebar}`} aria-hidden>
+                  <aside
+                    className={`${finderKit.finderSidebar} ${layout.enterpriseFinderSidebar}`}
+                    aria-hidden
+                  >
                     <nav className={`${finderKit.finderPrimary} ${layout.finderPrimaryNav}`}>
                       {Array.from({ length: tabs }, (_, i) => (
                         <span key={i} className={`${sk.bone} ${sk.finderItem}`} />

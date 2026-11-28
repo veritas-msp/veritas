@@ -11,9 +11,17 @@
     "dev:ui": "npm start --prefix frontend",
     "build": "npm run build --prefix frontend",
     "start": "npm start --prefix backend",
-    "build:start": "npm run build && npm start"
+    "build:start": "npm run build && npm start",
+    "lint": "npm run lint:api && npm run lint:ui",
+    "lint:api": "eslint backend",
+    "lint:ui": "npm run lint --prefix frontend",
+    "format": "prettier --write backend frontend/src scripts",
+    "format:check": "prettier --check backend frontend/src scripts"
   },
   "devDependencies": {
-    "concurrently": "^9.2.0"
+    "concurrently": "^9.2.0",
+    "eslint": "8.57.1",
+    "eslint-config-prettier": "9.1.0",
+    "prettier": "3.3.3"
   }
 }

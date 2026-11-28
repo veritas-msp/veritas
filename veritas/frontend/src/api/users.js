@@ -2,13 +2,13 @@ import API_BASE_URL from "../config";
 import { readApiErrorPayload, createApiError } from "../utils/apiErrors";
 const BASE_URL = `${API_BASE_URL}/users`;
 const jsonHeaders = {
-  "Content-Type": "application/json"
+  "Content-Type": "application/json",
 };
 export const fetchUsers = async (options = {}) => {
   const res = await fetch(BASE_URL, {
     headers: jsonHeaders,
     credentials: "include",
-    signal: options.signal
+    signal: options.signal,
   });
   if (!res.ok) throw new Error("Error loading users");
   return await res.json();
@@ -17,15 +17,15 @@ export const fetchActiveUsers = async (options = {}) => {
   const res = await fetch(`${BASE_URL}/active`, {
     headers: jsonHeaders,
     credentials: "include",
-    signal: options.signal
+    signal: options.signal,
   });
   if (!res.ok) throw new Error("Error loading active users");
   return await res.json();
 };
-export const fetchUser = async id => {
+export const fetchUser = async (id) => {
   const res = await fetch(`${BASE_URL}/${id}`, {
     headers: jsonHeaders,
-    credentials: "include"
+    credentials: "include",
   });
   if (!res.ok) throw new Error("Error loading user");
   return await res.json();
@@ -33,7 +33,7 @@ export const fetchUser = async id => {
 export const fetchCurrentUser = async () => {
   const res = await fetch(`${BASE_URL}/me`, {
     headers: jsonHeaders,
-    credentials: "include"
+    credentials: "include",
   });
   if (!res.ok) throw new Error("Error loading profile");
   return await res.json();
@@ -41,14 +41,14 @@ export const fetchCurrentUser = async () => {
 const DEFAULT_USER_PROFILE = "Agent";
 function buildUserUpdatePayload(user) {
   const payload = {
-    is_active: !!user?.is_active
+    is_active: !!user?.is_active,
   };
   const username = String(user?.username ?? "").trim();
   const email = String(user?.email ?? "").trim();
   const profile = String(user?.profile ?? "").trim();
   const role = String(user?.role ?? "").trim();
   const profiles = Array.isArray(user?.profiles)
-    ? [...new Set(user.profiles.map(p => String(p || "").trim()).filter(Boolean))]
+    ? [...new Set(user.profiles.map((p) => String(p || "").trim()).filter(Boolean))]
     : null;
   if (username) payload.username = username;
   if (email) payload.email = email;
@@ -64,44 +64,47 @@ function buildUserUpdatePayload(user) {
 async function readApiError(res, fallbackMessage) {
   try {
     const data = await res.json();
-    const validationMsg = Array.isArray(data?.errors) ? data.errors.map(e => e.msg).filter(Boolean).join(" · ") : "";
+    const validationMsg = Array.isArray(data?.errors)
+      ? data.errors
+          .map((e) => e.msg)
+          .filter(Boolean)
+          .join(" · ")
+      : "";
     return validationMsg || data?.error || fallbackMessage;
   } catch {
     return fallbackMessage;
   }
 }
-export const createUser = async ({
-  email,
-  username,
-  password,
-  profile,
-  profiles,
-  is_active
-}) => {
+export const createUser = async ({ email, username, password, profile, profiles, is_active }) => {
   const payload = {
     email,
     password,
     profile: profile || DEFAULT_USER_PROFILE,
-    is_active
+    is_active,
   };
   const trimmedUsername = String(username ?? "").trim();
   if (trimmedUsername) payload.username = trimmedUsername;
   const profileList = Array.isArray(profiles)
-    ? [...new Set(profiles.map(p => String(p || "").trim()).filter(Boolean))]
+    ? [...new Set(profiles.map((p) => String(p || "").trim()).filter(Boolean))]
     : [];
   if (profileList.length) payload.profiles = profileList;
   const res = await fetch(BASE_URL, {
     method: "POST",
     headers: jsonHeaders,
     body: JSON.stringify(payload),
-    credentials: "include"
+    credentials: "include",
   });
   if (!res.ok) {
     const data = await readApiErrorPayload(res);
-    const validationMsg = Array.isArray(data?.errors) ? data.errors.map(e => e.msg).filter(Boolean).join(" · ") : "";
+    const validationMsg = Array.isArray(data?.errors)
+      ? data.errors
+          .map((e) => e.msg)
+          .filter(Boolean)
+          .join(" · ")
+      : "";
     throw createApiError(validationMsg || data.error || "Error creating user", {
       code: data.code,
-      status: res.status
+      status: res.status,
     });
   }
   return await res.json();
@@ -111,9 +114,9 @@ export const updateUserRole = async (id, role) => {
     method: "PUT",
     headers: jsonHeaders,
     body: JSON.stringify({
-      role
+      role,
     }),
-    credentials: "include"
+    credentials: "include",
   });
   if (!res.ok) throw new Error("Error updating role");
   return await res.json();
@@ -123,9 +126,9 @@ export const resetPassword = async (id, newPassword) => {
     method: "PATCH",
     headers: jsonHeaders,
     body: JSON.stringify({
-      newPassword
+      newPassword,
     }),
-    credentials: "include"
+    credentials: "include",
   });
   if (!res.ok) throw new Error(await readApiError(res, "Error resetting password"));
   return await res.json();
@@ -135,7 +138,7 @@ export const updateUser = async (id, data) => {
     method: "PATCH",
     headers: jsonHeaders,
     body: JSON.stringify(data),
-    credentials: "include"
+    credentials: "include",
   });
   if (!res.ok) {
     throw new Error(await readApiError(res, "Error updating user"));
@@ -148,9 +151,9 @@ export const updateEmail = async (id, email) => {
     method: "PATCH",
     headers: jsonHeaders,
     body: JSON.stringify({
-      email
+      email,
     }),
-    credentials: "include"
+    credentials: "include",
   });
   if (!res.ok) throw new Error(await readApiError(res, "Error updating email"));
   return await res.json();
@@ -160,56 +163,56 @@ export const updateUsername = async (id, username) => {
     method: "PATCH",
     headers: jsonHeaders,
     body: JSON.stringify({
-      username
+      username,
     }),
-    credentials: "include"
+    credentials: "include",
   });
   if (!res.ok) throw new Error(await readApiError(res, "Error updating username"));
   return await res.json();
 };
-export const deleteUser = async id => {
+export const deleteUser = async (id) => {
   const res = await fetch(`${BASE_URL}/${id}`, {
     method: "DELETE",
     headers: jsonHeaders,
-    credentials: "include"
+    credentials: "include",
   });
   if (!res.ok) {
     throw new Error(await readApiError(res, "Error deleting user"));
   }
   return await res.json();
 };
-export const releaseUserMfa = async id => {
+export const releaseUserMfa = async (id) => {
   const res = await fetch(`${BASE_URL}/${id}/mfa`, {
     method: "DELETE",
     headers: jsonHeaders,
-    credentials: "include"
+    credentials: "include",
   });
   if (!res.ok) {
     throw new Error(await readApiError(res, "Error resetting MFA"));
   }
   return await res.json();
 };
-export const uploadUserAvatar = async file => {
+export const uploadUserAvatar = async (file) => {
   const formData = new FormData();
   formData.append("avatar", file);
   const res = await fetch(`${BASE_URL}/me/avatar`, {
     method: "POST",
     credentials: "include",
-    body: formData
+    body: formData,
   });
   if (!res.ok) {
     throw new Error(await readApiError(res, "Error uploading avatar"));
   }
   return await res.json();
 };
-export const saveUserAvatarPreset = async presetId => {
+export const saveUserAvatarPreset = async (presetId) => {
   const res = await fetch(`${BASE_URL}/me/avatar/preset`, {
     method: "POST",
     headers: jsonHeaders,
     credentials: "include",
     body: JSON.stringify({
-      presetId
-    })
+      presetId,
+    }),
   });
   if (!res.ok) {
     throw new Error(await readApiError(res, "Error saving avatar"));
@@ -220,7 +223,7 @@ export const clearUserAvatar = async () => {
   const res = await fetch(`${BASE_URL}/me/avatar`, {
     method: "DELETE",
     headers: jsonHeaders,
-    credentials: "include"
+    credentials: "include",
   });
   if (!res.ok) {
     throw new Error(await readApiError(res, "Error deleting avatar"));
@@ -228,14 +231,14 @@ export const clearUserAvatar = async () => {
   return await res.json();
 };
 
-export const switchActiveProfile = async profile => {
+export const switchActiveProfile = async (profile) => {
   const res = await fetch(`${BASE_URL}/me/active-profile`, {
     method: "POST",
     headers: jsonHeaders,
     credentials: "include",
     body: JSON.stringify({
-      profile
-    })
+      profile,
+    }),
   });
   if (!res.ok) {
     throw new Error(await readApiError(res, "Unable to switch profile"));
@@ -243,11 +246,11 @@ export const switchActiveProfile = async profile => {
   return await res.json();
 };
 
-export const impersonateUser = async userId => {
+export const impersonateUser = async (userId) => {
   const res = await fetch(`${API_BASE_URL}/auth/impersonate/users/${userId}`, {
     method: "POST",
     headers: jsonHeaders,
-    credentials: "include"
+    credentials: "include",
   });
   if (!res.ok) {
     throw new Error(await readApiError(res, "Unable to start impersonation"));
@@ -259,7 +262,7 @@ export const stopUserImpersonation = async () => {
   const res = await fetch(`${API_BASE_URL}/auth/impersonate/stop`, {
     method: "POST",
     headers: jsonHeaders,
-    credentials: "include"
+    credentials: "include",
   });
   if (!res.ok) {
     throw new Error(await readApiError(res, "Unable to exit impersonation"));

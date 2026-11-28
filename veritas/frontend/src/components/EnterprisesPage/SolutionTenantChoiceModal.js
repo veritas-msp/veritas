@@ -17,7 +17,7 @@ export default function SolutionTenantChoiceModal({
   modeDedicated,
   onChooseGlobal,
   onChooseDedicated,
-  onClose
+  onClose,
 }) {
   const common = useCommonCopy();
   if (!open) return null;
@@ -35,7 +35,7 @@ export default function SolutionTenantChoiceModal({
     >
       <div
         className={`${layout.shell} ${styles.choiceShell}`}
-        onClick={e => e.stopPropagation()}
+        onClick={(e) => e.stopPropagation()}
         role="dialog"
         aria-modal="true"
         aria-labelledby="solution-tenant-choice-title"
@@ -82,11 +82,7 @@ export default function SolutionTenantChoiceModal({
               }}
               disabled={!globalConfigured}
               aria-disabled={!globalConfigured}
-              title={
-                globalConfigured
-                  ? globalCopy.descConfigured
-                  : globalCopy.descNotConfigured
-              }
+              title={globalConfigured ? globalCopy.descConfigured : globalCopy.descNotConfigured}
             >
               <span className={pickerStyles.categoryIconWrap} aria-hidden>
                 <Icon icon="mdi:store-cog-outline" className={pickerStyles.categoryIcon} />
@@ -116,14 +112,12 @@ export default function SolutionTenantChoiceModal({
               <span className={pickerStyles.categoryLabel}>
                 {dedicatedCopy.title || "Tenant dédié"}
               </span>
-              <span className={styles.choiceTileDesc}>
-                {dedicatedCopy.description}
-              </span>
+              <span className={styles.choiceTileDesc}>{dedicatedCopy.description}</span>
             </button>
           </div>
         </div>
       </div>
     </div>,
-    document.getElementById("modal-root") || document.body
+    document.getElementById("modal-root") || document.body,
   );
 }

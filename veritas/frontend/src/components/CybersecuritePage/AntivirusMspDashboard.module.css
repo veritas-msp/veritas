@@ -62,10 +62,18 @@
   stroke-linecap: round;
 }
 
-.healthGauge_good .healthRingFill { stroke: #2b5fab; }
-.healthGauge_warn .healthRingFill { stroke: #d97706; }
-.healthGauge_bad .healthRingFill { stroke: #dc2626; }
-.healthGauge_neutral .healthRingFill { stroke: #94a3b8; }
+.healthGauge_good .healthRingFill {
+  stroke: #2b5fab;
+}
+.healthGauge_warn .healthRingFill {
+  stroke: #d97706;
+}
+.healthGauge_bad .healthRingFill {
+  stroke: #dc2626;
+}
+.healthGauge_neutral .healthRingFill {
+  stroke: #94a3b8;
+}
 
 .healthCore {
   position: absolute;
@@ -177,10 +185,22 @@
   font-size: 1.05rem;
 }
 
-.kpiIcon_good { background: rgba(43, 95, 171, 0.12); color: #2b5fab; }
-.kpiIcon_warn { background: rgba(217, 119, 6, 0.12); color: #d97706; }
-.kpiIcon_bad { background: rgba(220, 38, 38, 0.1); color: #dc2626; }
-.kpiIcon_neutral { background: var(--msp-surface-3, #f4f7fb); color: var(--msp-muted, #5c6b82); }
+.kpiIcon_good {
+  background: rgba(43, 95, 171, 0.12);
+  color: #2b5fab;
+}
+.kpiIcon_warn {
+  background: rgba(217, 119, 6, 0.12);
+  color: #d97706;
+}
+.kpiIcon_bad {
+  background: rgba(220, 38, 38, 0.1);
+  color: #dc2626;
+}
+.kpiIcon_neutral {
+  background: var(--msp-surface-3, #f4f7fb);
+  color: var(--msp-muted, #5c6b82);
+}
 
 .kpiBody {
   min-width: 0;
@@ -336,7 +356,9 @@
   justify-content: center;
   color: var(--msp-muted-light, #8b9bb5);
   font-size: 1.15rem;
-  transition: color 0.15s ease, transform 0.15s ease;
+  transition:
+    color 0.15s ease,
+    transform 0.15s ease;
 }
 
 .tableRow:hover .rowOpenChevron,
@@ -359,7 +381,9 @@
 }
 
 @keyframes spin {
-  to { transform: rotate(360deg); }
+  to {
+    transform: rotate(360deg);
+  }
 }
 
 .panel {
@@ -503,7 +527,6 @@
   outline: none;
 }
 
-
 .segmentRow td {
   padding: 0 !important;
   background: var(--msp-surface-2, #f7f9fc);
@@ -632,10 +655,22 @@
   white-space: nowrap;
 }
 
-.chip_good { background: rgba(43, 95, 171, 0.12); color: #2b5fab; }
-.chip_warn { background: rgba(217, 119, 6, 0.12); color: #d97706; }
-.chip_bad { background: rgba(220, 38, 38, 0.1); color: #dc2626; }
-.chip_neutral { background: var(--msp-surface-3, #f4f7fb); color: var(--msp-muted, #5c6b82); }
+.chip_good {
+  background: rgba(43, 95, 171, 0.12);
+  color: #2b5fab;
+}
+.chip_warn {
+  background: rgba(217, 119, 6, 0.12);
+  color: #d97706;
+}
+.chip_bad {
+  background: rgba(220, 38, 38, 0.1);
+  color: #dc2626;
+}
+.chip_neutral {
+  background: var(--msp-surface-3, #f4f7fb);
+  color: var(--msp-muted, #5c6b82);
+}
 
 .usageBar {
   display: flex;
@@ -658,8 +693,12 @@
   background: var(--msp-accent, #2b5fab);
 }
 
-.usageFill_warn { background: #d97706; }
-.usageFill_bad { background: #dc2626; }
+.usageFill_warn {
+  background: #d97706;
+}
+.usageFill_bad {
+  background: #dc2626;
+}
 
 .clientLink {
   border: none;
@@ -830,8 +869,12 @@
   background: var(--msp-accent, #2b5fab);
 }
 
-.progressFill_warn { background: #d97706; }
-.progressFill_good { background: #2b5fab; }
+.progressFill_warn {
+  background: #d97706;
+}
+.progressFill_good {
+  background: #2b5fab;
+}
 
 .progressValue {
   font-size: 0.68rem;
@@ -900,7 +943,6 @@
   font-weight: 600;
   color: var(--msp-muted, #5c6b82);
 }
-
 
 :global(html.dark) .kpiCardActive,
 :global(body.dark) .kpiCardActive {
@@ -1014,14 +1056,22 @@
 :global(html.dark) .tableRow.selectedRow:nth-child(even) td,
 :global(body.dark) .tableRow.selectedRow td,
 :global(body.dark) .tableRow.selectedRow:nth-child(even) td {
-  background: color-mix(in srgb, var(--msp-accent, #5a9de0) 18%, var(--msp-surface-2, #162338)) !important;
+  background: color-mix(
+    in srgb,
+    var(--msp-accent, #5a9de0) 18%,
+    var(--msp-surface-2, #162338)
+  ) !important;
 }
 
 :global(html.dark) .tableRow.selectedRow:hover td,
 :global(html.dark) .tableRow.selectedRow:nth-child(even):hover td,
 :global(body.dark) .tableRow.selectedRow:hover td,
 :global(body.dark) .tableRow.selectedRow:nth-child(even):hover td {
-  background: color-mix(in srgb, var(--msp-accent, #5a9de0) 28%, var(--msp-surface-2, #162338)) !important;
+  background: color-mix(
+    in srgb,
+    var(--msp-accent, #5a9de0) 28%,
+    var(--msp-surface-2, #162338)
+  ) !important;
 }
 
 :global(html.dark) .cellMuted,

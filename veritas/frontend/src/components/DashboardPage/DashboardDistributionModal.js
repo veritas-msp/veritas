@@ -13,13 +13,13 @@ export default function DashboardDistributionModal({
   items = [],
   emptyLabel,
   closeLabel,
-  onClose
+  onClose,
 }) {
   useEffect(() => {
     if (!open) return undefined;
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
-    const onKeyDown = event => {
+    const onKeyDown = (event) => {
       if (event.key === "Escape") onClose?.();
     };
     window.addEventListener("keydown", onKeyDown);
@@ -29,8 +29,15 @@ export default function DashboardDistributionModal({
     };
   }, [open, onClose]);
   if (!open) return null;
-  return createPortal(<div className={modalLayout.overlay} onClick={onClose} role="presentation">
-      <div className={`${modalLayout.shell} ${modalLayout.shellMedium} ${styles.shell}`} onClick={event => event.stopPropagation()} role="dialog" aria-modal="true" aria-labelledby="dashboard-distribution-modal-title">
+  return createPortal(
+    <div className={modalLayout.overlay} onClick={onClose} role="presentation">
+      <div
+        className={`${modalLayout.shell} ${modalLayout.shellMedium} ${styles.shell}`}
+        onClick={(event) => event.stopPropagation()}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="dashboard-distribution-modal-title"
+      >
         <div className={modalLayout.accentBar} aria-hidden />
         <header className={modalLayout.header}>
           <div className={modalLayout.headerMain}>
@@ -44,7 +51,12 @@ export default function DashboardDistributionModal({
               {subtitle ? <p className={modalLayout.subtitle}>{subtitle}</p> : null}
             </div>
           </div>
-          <button type="button" className={modalLayout.closeBtn} onClick={onClose} aria-label={closeLabel}>
+          <button
+            type="button"
+            className={modalLayout.closeBtn}
+            onClick={onClose}
+            aria-label={closeLabel}
+          >
             <FaTimes />
           </button>
         </header>
@@ -53,5 +65,7 @@ export default function DashboardDistributionModal({
           <DashboardDistributionBars items={items} emptyLabel={emptyLabel} />
         </div>
       </div>
-    </div>, document.body);
+    </div>,
+    document.body,
+  );
 }

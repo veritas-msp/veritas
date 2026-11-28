@@ -5,24 +5,20 @@ export async function fetchOffice365Licences(clientId = null) {
   const res = await fetch(url, {
     method: "GET",
     headers: {
-      "Content-Type": "application/json"
+      "Content-Type": "application/json",
     },
-    credentials: "include"
+    credentials: "include",
   });
   if (!res.ok) {
     const error = await res.json().catch(() => ({
-      error: "Error fetching licenses"
+      error: "Error fetching licenses",
     }));
     throw new Error(error.error || `HTTP error: ${res.status}`);
   }
   return await res.json();
 }
 export async function fetchOffice365Users(clientId = null, options = {}) {
-  const {
-    page = 1,
-    pageSize = 100,
-    filter = null
-  } = options;
+  const { page = 1, pageSize = 100, filter = null } = options;
   const params = new URLSearchParams();
   if (clientId) params.append("clientId", clientId);
   if (page) params.append("page", page);
@@ -32,13 +28,13 @@ export async function fetchOffice365Users(clientId = null, options = {}) {
   const res = await fetch(url, {
     method: "GET",
     headers: {
-      "Content-Type": "application/json"
+      "Content-Type": "application/json",
     },
-    credentials: "include"
+    credentials: "include",
   });
   if (!res.ok) {
     const error = await res.json().catch(() => ({
-      error: "Error fetching users"
+      error: "Error fetching users",
     }));
     throw new Error(error.error || `HTTP error: ${res.status}`);
   }
@@ -49,9 +45,9 @@ export async function fetchOffice365Data(clientId = null) {
   const res = await fetch(url, {
     method: "GET",
     headers: {
-      "Content-Type": "application/json"
+      "Content-Type": "application/json",
     },
-    credentials: "include"
+    credentials: "include",
   });
   const raw = await res.json().catch(() => ({}));
   if (!res.ok || !raw.success) {
@@ -64,7 +60,7 @@ export async function fetchOffice365Data(clientId = null) {
     licences: snapshot.licences || [],
     users: snapshot.users || [],
     adoptionScore: snapshot.adoptionScore || null,
-    lastUpdate: raw.lastUpdate || snapshot.lastUpdate || null
+    lastUpdate: raw.lastUpdate || snapshot.lastUpdate || null,
   };
 }
 export async function testOffice365Connection(clientId = null) {
@@ -72,13 +68,13 @@ export async function testOffice365Connection(clientId = null) {
   const res = await fetch(url, {
     method: "GET",
     headers: {
-      "Content-Type": "application/json"
+      "Content-Type": "application/json",
     },
-    credentials: "include"
+    credentials: "include",
   });
   if (!res.ok) {
     const error = await res.json().catch(() => ({
-      error: "Error testing connection"
+      error: "Error testing connection",
     }));
     throw new Error(error.error || `HTTP error: ${res.status}`);
   }
@@ -89,41 +85,51 @@ export async function fetchOffice365Stats(clientId = null) {
   const res = await fetch(url, {
     method: "GET",
     headers: {
-      "Content-Type": "application/json"
+      "Content-Type": "application/json",
     },
-    credentials: "include"
+    credentials: "include",
   });
   if (!res.ok) {
     const error = await res.json().catch(() => ({
-      error: "Error fetching statistics"
+      error: "Error fetching statistics",
     }));
     throw new Error(error.error || `HTTP error: ${res.status}`);
   }
   return await res.json();
 }
-export async function fetchOffice365Exchange(clientId = null, period = 'D90', startDate = null, endDate = null) {
+export async function fetchOffice365Exchange(
+  clientId = null,
+  period = "D90",
+  startDate = null,
+  endDate = null,
+) {
   const params = new URLSearchParams();
-  if (clientId) params.append('clientId', clientId);
-  params.append('period', period);
-  if (startDate) params.append('startDate', startDate);
-  if (endDate) params.append('endDate', endDate);
+  if (clientId) params.append("clientId", clientId);
+  params.append("period", period);
+  if (startDate) params.append("startDate", startDate);
+  if (endDate) params.append("endDate", endDate);
   const url = `${BASE_URL}/exchange?${params.toString()}`;
   const res = await fetch(url, {
     method: "GET",
     headers: {
-      "Content-Type": "application/json"
+      "Content-Type": "application/json",
     },
-    credentials: "include"
+    credentials: "include",
   });
   if (!res.ok) {
     const error = await res.json().catch(() => ({
-      error: "Error fetching Exchange data"
+      error: "Error fetching Exchange data",
     }));
     throw new Error(error.error || `HTTP error: ${res.status}`);
   }
   return await res.json();
 }
-export async function fetchOffice365Teams(clientId = null, period = 'D90', startDate = null, endDate = null) {
+export async function fetchOffice365Teams(
+  clientId = null,
+  period = "D90",
+  startDate = null,
+  endDate = null,
+) {
   const params = new URLSearchParams();
   if (clientId) params.append("clientId", clientId);
   params.append("period", period);
@@ -133,19 +139,24 @@ export async function fetchOffice365Teams(clientId = null, period = 'D90', start
   const res = await fetch(url, {
     method: "GET",
     headers: {
-      "Content-Type": "application/json"
+      "Content-Type": "application/json",
     },
-    credentials: "include"
+    credentials: "include",
   });
   if (!res.ok) {
     const error = await res.json().catch(() => ({
-      error: "Error fetching Teams data"
+      error: "Error fetching Teams data",
     }));
     throw new Error(error.error || `HTTP error: ${res.status}`);
   }
   return await res.json();
 }
-export async function fetchOffice365OneDrive(clientId = null, period = 'D90', startDate = null, endDate = null) {
+export async function fetchOffice365OneDrive(
+  clientId = null,
+  period = "D90",
+  startDate = null,
+  endDate = null,
+) {
   const params = new URLSearchParams();
   if (clientId) params.append("clientId", clientId);
   params.append("period", period);
@@ -155,19 +166,24 @@ export async function fetchOffice365OneDrive(clientId = null, period = 'D90', st
   const res = await fetch(url, {
     method: "GET",
     headers: {
-      "Content-Type": "application/json"
+      "Content-Type": "application/json",
     },
-    credentials: "include"
+    credentials: "include",
   });
   if (!res.ok) {
     const error = await res.json().catch(() => ({
-      error: "Error fetching OneDrive data"
+      error: "Error fetching OneDrive data",
     }));
     throw new Error(error.error || `HTTP error: ${res.status}`);
   }
   return await res.json();
 }
-export async function fetchOffice365SharePoint(clientId = null, period = 'D90', startDate = null, endDate = null) {
+export async function fetchOffice365SharePoint(
+  clientId = null,
+  period = "D90",
+  startDate = null,
+  endDate = null,
+) {
   const params = new URLSearchParams();
   if (clientId) params.append("clientId", clientId);
   params.append("period", period);
@@ -177,13 +193,13 @@ export async function fetchOffice365SharePoint(clientId = null, period = 'D90', 
   const res = await fetch(url, {
     method: "GET",
     headers: {
-      "Content-Type": "application/json"
+      "Content-Type": "application/json",
     },
-    credentials: "include"
+    credentials: "include",
   });
   if (!res.ok) {
     const error = await res.json().catch(() => ({
-      error: "Error fetching SharePoint data"
+      error: "Error fetching SharePoint data",
     }));
     throw new Error(error.error || `HTTP error: ${res.status}`);
   }
@@ -194,19 +210,24 @@ export async function fetchOffice365Security(clientId = null) {
   const res = await fetch(url, {
     method: "GET",
     headers: {
-      "Content-Type": "application/json"
+      "Content-Type": "application/json",
     },
-    credentials: "include"
+    credentials: "include",
   });
   if (!res.ok) {
     const error = await res.json().catch(() => ({
-      error: "Error fetching security data"
+      error: "Error fetching security data",
     }));
     throw new Error(error.error || `HTTP error: ${res.status}`);
   }
   return await res.json();
 }
-export async function fetchOffice365Applications(clientId = null, period = 'D90', startDate = null, endDate = null) {
+export async function fetchOffice365Applications(
+  clientId = null,
+  period = "D90",
+  startDate = null,
+  endDate = null,
+) {
   const params = new URLSearchParams();
   if (clientId) params.append("clientId", clientId);
   params.append("period", period);
@@ -216,13 +237,13 @@ export async function fetchOffice365Applications(clientId = null, period = 'D90'
   const res = await fetch(url, {
     method: "GET",
     headers: {
-      "Content-Type": "application/json"
+      "Content-Type": "application/json",
     },
-    credentials: "include"
+    credentials: "include",
   });
   if (!res.ok) {
     const error = await res.json().catch(() => ({
-      error: "Error fetching application data"
+      error: "Error fetching application data",
     }));
     throw new Error(error.error || `HTTP error: ${res.status}`);
   }
@@ -233,13 +254,13 @@ export async function fetchOffice365Alerts(clientId = null) {
   const res = await fetch(url, {
     method: "GET",
     headers: {
-      "Content-Type": "application/json"
+      "Content-Type": "application/json",
     },
-    credentials: "include"
+    credentials: "include",
   });
   if (!res.ok) {
     const error = await res.json().catch(() => ({
-      error: "Error fetching alerts"
+      error: "Error fetching alerts",
     }));
     throw new Error(error.error || `HTTP error: ${res.status}`);
   }

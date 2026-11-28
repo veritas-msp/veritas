@@ -7,7 +7,7 @@ import {
   getRmmInventoryFromEquipment,
   getSecuritySummary,
   getUpdatesDetail,
-  formatPendingKb
+  formatPendingKb,
 } from "./rmmMonitoringUtils";
 import styles from "./RmmHardwareOverview.module.css";
 
@@ -28,7 +28,11 @@ function CyberTile({ icon, title, headline, hint, tone = "ok" }) {
       <div className={styles.cyberBody}>
         <p className={styles.cyberLabel}>{title}</p>
         <p className={styles.cyberHeadline}>{headline}</p>
-        {hint ? <p className={styles.cyberHint} title={hint}>{hint}</p> : null}
+        {hint ? (
+          <p className={styles.cyberHint} title={hint}>
+            {hint}
+          </p>
+        ) : null}
       </div>
     </div>
   );
@@ -37,7 +41,7 @@ function CyberTile({ icon, title, headline, hint, tone = "ok" }) {
 export default function RmmCyberOverview({
   equipment,
   syncPending = false,
-  expectedCollectionLabel = null
+  expectedCollectionLabel = null,
 }) {
   const locale = useAppLocale();
   const copy = useMemo(() => getEquipmentDetailCopy(locale), [locale]);
@@ -49,15 +53,15 @@ export default function RmmCyberOverview({
   const serviceItems = Array.isArray(services.items) ? services.items : [];
   const stoppedCount =
     Number(services.stoppedCount) ||
-    serviceItems.filter(s => String(s.status || "").toLowerCase() !== "running").length;
+    serviceItems.filter((s) => String(s.status || "").toLowerCase() !== "running").length;
   const runningCount = Math.max(0, serviceItems.length - stoppedCount);
   const pending = Number(updates.pendingCount) || updates.pendingItems?.length || 0;
   const firewallOn = (security.firewall || []).length
-    ? (security.firewall || []).every(p => p.enabled)
+    ? (security.firewall || []).every((p) => p.enabled)
     : null;
   const bitLocker = security.bitLocker || [];
-  const bitProtected = bitLocker.filter(v =>
-    /on|enabled|encrypt|chiff/i.test(String(v.protection || ""))
+  const bitProtected = bitLocker.filter((v) =>
+    /on|enabled|encrypt|chiff/i.test(String(v.protection || "")),
   ).length;
   const defenderOk = security.defender?.enabled && security.defender?.realTimeProtection;
   const updatesOk = updates.hasPendingScan && pending === 0 && !updates.rebootRequired;
@@ -79,7 +83,7 @@ export default function RmmCyberOverview({
           : null,
         inventory.lastFullInventoryAt
           ? `${cy.lastSync}: ${formatRmmDateTime(inventory.lastFullInventoryAt)}`
-          : null
+          : null,
       ]
         .filter(Boolean)
         .join(" · ") || null;
@@ -88,36 +92,42 @@ export default function RmmCyberOverview({
     security.defender?.realTimeProtection == null
       ? null
       : `${cy.realtime}: ${security.defender.realTimeProtection ? cy.yes : cy.no}`,
-    security.defender?.productVersion ? `${cy.signatures}: ${security.defender.productVersion}` : null
+    security.defender?.productVersion
+      ? `${cy.signatures}: ${security.defender.productVersion}`
+      : null,
   ]
     .filter(Boolean)
     .join(" · ");
 
   const firewallHint = (security.firewall || [])
     .slice(0, 3)
-    .map(p => `${p.profile || "?"}: ${p.enabled ? cy.on : cy.off}`)
+    .map((p) => `${p.profile || "?"}: ${p.enabled ? cy.on : cy.off}`)
     .join(" · ");
 
   const bitlockerHeadline = !bitLocker.length
     ? cy.bitlockerUnknown
     : bitProtected === bitLocker.length
       ? cy.bitlockerOn
-      : cy.bitlockerPartial.replace("{ok}", String(bitProtected)).replace("{total}", String(bitLocker.length));
+      : cy.bitlockerPartial
+          .replace("{ok}", String(bitProtected))
+          .replace("{total}", String(bitLocker.length));
 
   const bitlockerHint = bitLocker
     .slice(0, 3)
-    .map(vol => `${vol.mountPoint || "Vol"}: ${vol.protection || vol.encryption || "—"}`)
+    .map((vol) => `${vol.mountPoint || "Vol"}: ${vol.protection || vol.encryption || "—"}`)
     .join(" · ");
 
   const servicesHeadline = serviceItems.length
-    ? cy.servicesHeadline.replace("{running}", String(runningCount)).replace("{total}", String(serviceItems.length))
+    ? cy.servicesHeadline
+        .replace("{running}", String(runningCount))
+        .replace("{total}", String(serviceItems.length))
     : cy.servicesUnknown;
   const servicesHint =
     stoppedCount > 0
       ? cy.servicesBad.replace("{count}", String(stoppedCount))
       : serviceItems
           .slice(0, 3)
-          .map(svc => svc.display || svc.displayName || svc.name)
+          .map((svc) => svc.display || svc.displayName || svc.name)
           .filter(Boolean)
           .join(" · ");
 
@@ -125,7 +135,7 @@ export default function RmmCyberOverview({
     pending > 0 ? cy.pendingListHeadline.replace("{count}", String(pending)) : cy.pendingListEmpty;
   const pendingHint = (updates.pendingItems || [])
     .slice(0, 3)
-    .map(item => formatPendingKb(item.kb) || item.title)
+    .map((item) => formatPendingKb(item.kb) || item.title)
     .filter(Boolean)
     .join(" · ");
 
@@ -137,15 +147,27 @@ export default function RmmCyberOverview({
             icon="mdi:shield-check"
             title={cy.defender}
             headline={
-              defenderOk ? cy.defenderOn : security.defender?.enabled === false ? cy.defenderOff : cy.unknown
+              defenderOk
+                ? cy.defenderOn
+                : security.defender?.enabled === false
+                  ? cy.defenderOff
+                  : cy.unknown
             }
             hint={defenderHint}
-            tone={cyberTone(defenderOk === true ? true : security.defender?.enabled === false ? false : null)}
+            tone={cyberTone(
+              defenderOk === true ? true : security.defender?.enabled === false ? false : null,
+            )}
           />
           <CyberTile
             icon="mdi:wall-fire"
             title={cy.firewall}
-            headline={firewallOn === true ? cy.firewallOn : firewallOn === false ? cy.firewallOff : cy.unknown}
+            headline={
+              firewallOn === true
+                ? cy.firewallOn
+                : firewallOn === false
+                  ? cy.firewallOff
+                  : cy.unknown
+            }
             hint={firewallHint}
             tone={cyberTone(firewallOn)}
           />
@@ -155,7 +177,13 @@ export default function RmmCyberOverview({
             headline={bitlockerHeadline}
             hint={bitlockerHint}
             tone={cyberTone(
-              !bitLocker.length ? null : bitProtected === bitLocker.length ? true : bitProtected > 0 ? null : false
+              !bitLocker.length
+                ? null
+                : bitProtected === bitLocker.length
+                  ? true
+                  : bitProtected > 0
+                    ? null
+                    : false,
             )}
           />
           <CyberTile

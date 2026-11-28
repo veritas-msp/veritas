@@ -1,115 +1,124 @@
 import { createLocaleGetter, interpolate } from "../../../i18n/translate";
 import { getLocaleTag } from "../../../i18n/locales";
-import { IN_APP_EVENT_GROUPS, IN_APP_EVENT_OPTIONS } from "../../../utils/inAppNotificationSettings";
+import {
+  IN_APP_EVENT_GROUPS,
+  IN_APP_EVENT_OPTIONS,
+} from "../../../utils/inAppNotificationSettings";
 const USER_PROFILE_COPY = {
   fr: {
     loading: "Chargement de votre compte…",
     loadError: "Impossible de charger votre profil",
     loadProfileError: "Impossible de charger votre profil.",
-    accountDisabled: "Votre compte est désactivé. Contactez un administrateur pour rétablir l'accès.",
+    accountDisabled:
+      "Votre compte est désactivé. Contactez un administrateur pour rétablir l'accès.",
     eyebrow: "Compte utilisateur",
     pageTitle: "Mon compte",
     nav: {
       account: {
         label: "Compte",
-        desc: "Identité, photo et sécurité"
+        desc: "Identité, photo et sécurité",
       },
       preferences: {
         label: "Préférences",
-        desc: "Langue, thème, navigation et planning"
+        desc: "Langue, thème, navigation et planning",
       },
       tickets: {
         label: "Tickets",
-        desc: "Pseudo helpdesk et chat"
+        desc: "Pseudo helpdesk et chat",
       },
       notifications: {
         label: "Alertes",
-        desc: "Préférences in-app"
+        desc: "Préférences in-app",
       },
       subscriptions: {
         label: "Abonnements",
-        desc: "Entreprises et équipements"
-      }
+        desc: "Entreprises et équipements",
+      },
     },
     kpi: {
       role: "Rôle",
       mfa: "Authentification MFA",
-      mspProfile: "Profil MSP"
+      mspProfile: "Profil MSP",
     },
     roles: {
       admin: "Administrateur",
       superviseur: "Superviseur",
       utilisateur: "Utilisateur",
-      client: "Client portail"
+      client: "Client portail",
     },
     mfa: {
       enabled: "Activé",
       pending: "Configuration en cours",
       off: "Désactivé",
-      enabledDesc: "Votre compte est protégé par un code à usage unique généré par une application d'authentification.",
-      pendingDesc: "La configuration MFA a été démarrée mais n'est pas terminée. Scannez le QR code et validez un code pour finaliser.",
-      offDesc: "Ajoutez une couche de sécurité avec Microsoft Authenticator, Google Authenticator ou une application compatible TOTP.",
+      enabledDesc:
+        "Votre compte est protégé par un code à usage unique généré par une application d'authentification.",
+      pendingDesc:
+        "La configuration MFA a été démarrée mais n'est pas terminée. Scannez le QR code et validez un code pour finaliser.",
+      offDesc:
+        "Ajoutez une couche de sécurité avec Microsoft Authenticator, Google Authenticator ou une application compatible TOTP.",
       continueSetup: "Continuer la configuration",
       enable: "Activer le MFA",
       disable: "Désactiver",
-      change: "Changer"
+      change: "Changer",
     },
     sections: {
       identity: {
         title: "Identité",
-        description: "Pseudo de connexion, e-mail et mot de passe"
+        description: "Pseudo de connexion, e-mail et mot de passe",
       },
       photo: {
         title: "Photo de profil",
-        description: "Avatar affiché dans le chat support et votre menu compte"
+        description: "Avatar affiché dans le chat support et votre menu compte",
       },
       security: {
         title: "Sécurité",
-        description: "Authentification à deux facteurs (MFA)"
+        description: "Authentification à deux facteurs (MFA)",
       },
       locale: {
         title: "Langue",
-        description: "Langue personnelle de l'interface (prioritaire sur le défaut organisation)"
+        description: "Langue personnelle de l'interface (prioritaire sur le défaut organisation)",
       },
       interface: {
         title: "Navigation",
-        description: "Choisissez la disposition du menu principal. Les onglets restent disponibles dans les deux modes."
+        description:
+          "Choisissez la disposition du menu principal. Les onglets restent disponibles dans les deux modes.",
       },
       helpdesk: {
         title: "Helpdesk · pseudo tickets",
-        description: "Nom affiché aux clients dans les échanges de tickets"
+        description: "Nom affiché aux clients dans les échanges de tickets",
       },
       accessibility: {
         title: "Accessibilité · chat tickets",
-        description: "Taille du texte et espacement des messages dans le fil de discussion (personnel)"
+        description:
+          "Taille du texte et espacement des messages dans le fil de discussion (personnel)",
       },
       notifications: {
         title: "Notifications in-app",
         globallyDisabled: "Désactivées globalement par votre administrateur.",
         activeCount: "{count}/{total} types d'alertes actifs pour vous.",
-        allDisabled: "Vous avez désactivé toutes les alertes in-app."
+        allDisabled: "Vous avez désactivé toutes les alertes in-app.",
       },
       subscriptions: {
         title: "Abonnements",
-        description: "Entreprises, contacts et périphériques que vous suivez"
+        description: "Entreprises, contacts et périphériques que vous suivez",
       },
       planning: {
         title: "Visibilité du planning",
-        description: "Contrôlez ce que les autres agents voient de vos événements"
+        description: "Contrôlez ce que les autres agents voient de vos événements",
       },
       mspProfile: {
         title: "Profil MSP",
-        description: "Droits et modules attribués par votre administrateur (lecture seule)"
+        description: "Droits et modules attribués par votre administrateur (lecture seule)",
       },
       activity: {
         title: "Activité du compte",
-        description: "Informations de connexion"
-      }
+        description: "Informations de connexion",
+      },
     },
     locale: {
       label: "Langue de l'interface",
       hint: "Ce choix est enregistré sur votre compte et s'applique sur tous vos appareils.",
-      saving: "Enregistrement…"
+      saving: "Enregistrement…",
     },
     sidebarLayout: {
       label: "Position du menu",
@@ -118,15 +127,16 @@ const USER_PROFILE_COPY = {
       verticalDesc: "Rail d’icônes à gauche (disposition classique).",
       horizontalLabel: "Barre horizontale",
       horizontalDesc: "Navigation en haut de l’écran, onglets juste en dessous.",
-      saving: "Enregistrement…"
+      saving: "Enregistrement…",
     },
     planning: {
       label: "Visibilité de vos événements",
       public: "Public",
       private: "Privé",
-      publicHint: "Les autres agents voient le titre, le client et la description de vos événements.",
+      publicHint:
+        "Les autres agents voient le titre, le client et la description de vos événements.",
       privateHint: "Les autres agents voient uniquement que vous êtes occupé (date et durée).",
-      saving: "Enregistrement…"
+      saving: "Enregistrement…",
     },
     identity: {
       username: "Pseudo",
@@ -137,7 +147,7 @@ const USER_PROFILE_COPY = {
       passwordHint: "Modifiez régulièrement pour sécuriser votre compte",
       editUsername: "Modifier le pseudo",
       editEmail: "Modifier l'e-mail",
-      changePassword: "Changer le mot de passe"
+      changePassword: "Changer le mot de passe",
     },
     helpdesk: {
       label: "Pseudo helpdesk",
@@ -145,20 +155,23 @@ const USER_PROFILE_COPY = {
       placeholder: "Ex. Jean D.",
       preview: "Aperçu côté client :",
       save: "Enregistrer",
-      saving: "Enregistrement…"
+      saving: "Enregistrement…",
     },
     chat: {
       previewLabel: "Aperçu du chat",
-      agentMessage: "Bonjour, nous avons bien pris en charge votre ticket et nous revenons vers vous rapidement.",
+      agentMessage:
+        "Bonjour, nous avons bien pris en charge votre ticket et nous revenons vers vous rapidement.",
       clientLabel: "Client",
-      clientMessage: "Merci, je reste disponible si vous avez besoin d'informations complémentaires.",
+      clientMessage:
+        "Merci, je reste disponible si vous avez besoin d'informations complémentaires.",
       textSize: "Taille du texte",
       messageSpacing: "Espacement entre les messages",
       savePrefs: "Enregistrer les préférences",
-      saving: "Enregistrement…"
+      saving: "Enregistrement…",
     },
     notifications: {
-      adminBanner: "Les notifications in-app sont coupées au niveau de l'organisation. Contactez un administrateur pour les réactiver.",
+      adminBanner:
+        "Les notifications in-app sont coupées au niveau de l'organisation. Contactez un administrateur pour les réactiver.",
       masterLabel: "Recevoir les notifications in-app",
       masterHint: "Cloche dans la sidebar et badges sur les tickets assignés",
       adminDisabledHint: "Non proposé par la configuration globale de votre organisation",
@@ -169,58 +182,59 @@ const USER_PROFILE_COPY = {
       groups: {
         activity: {
           title: "Activité",
-          description: "Échanges et messages sur les tickets."
+          description: "Échanges et messages sur les tickets.",
         },
         assignment: {
           title: "Assignation",
-          description: "Prise en charge et réassignation."
+          description: "Prise en charge et réassignation.",
         },
         lifecycle: {
           title: "Cycle de vie",
-          description: "Création, évolution et clôture des tickets."
-        }
+          description: "Création, évolution et clôture des tickets.",
+        },
       },
       events: {
         ticket_commented: {
           label: "Commentaire ajouté",
-          description: "Alerte lors d'un nouveau message sur un ticket suivi."
+          description: "Alerte lors d'un nouveau message sur un ticket suivi.",
         },
         ticket_mentioned: {
           label: "Mention (@agent / @équipe)",
-          description: "Alerte quand on vous mentionne (ou votre équipe) dans un message."
+          description: "Alerte quand on vous mentionne (ou votre équipe) dans un message.",
         },
         ticket_assigned: {
           label: "Assignation",
-          description: "Alerte quand un agent est ajouté comme assigné."
+          description: "Alerte quand un agent est ajouté comme assigné.",
         },
         ticket_created: {
           label: "Création de ticket",
-          description: "Alerte à la création du ticket."
+          description: "Alerte à la création du ticket.",
         },
         ticket_updated: {
           label: "Modification de ticket",
-          description: "Alerte lors d'une mise à jour (statut, priorité, etc.)."
+          description: "Alerte lors d'une mise à jour (statut, priorité, etc.).",
         },
         ticket_resolved: {
           label: "Résolution de ticket",
-          description: "Alerte quand un ticket passe en résolu."
+          description: "Alerte quand un ticket passe en résolu.",
         },
         ticket_satisfaction: {
           label: "Retour satisfaction client",
-          description: "Alerte quand un client laisse une note sur un ticket terminé."
+          description: "Alerte quand un client laisse une note sur un ticket terminé.",
         },
         ticket_validation_requested: {
           label: "Demande de validation",
-          description: "Alerte quand on vous demande de valider un ticket."
+          description: "Alerte quand on vous demande de valider un ticket.",
         },
         ticket_validation_responded: {
           label: "Réponse de validation",
-          description: "Alerte quand votre demande de validation est acceptée ou refusée."
-        }
-      }
+          description: "Alerte quand votre demande de validation est acceptée ou refusée.",
+        },
+      },
     },
     subscriptions: {
-      empty: "Aucun abonnement pour le moment. Utilisez la cloche sur une fiche entreprise, contact ou périphérique.",
+      empty:
+        "Aucun abonnement pour le moment. Utilisez la cloche sur une fiche entreprise, contact ou périphérique.",
       loading: "Chargement des abonnements…",
       typeEnterprise: "Entreprise",
       typeContact: "Contact",
@@ -230,7 +244,7 @@ const USER_PROFILE_COPY = {
       open: "Ouvrir",
       unsubscribe: "Se désabonner",
       unsubscribedToast: "Abonnement retiré",
-      error: "Impossible de mettre à jour l'abonnement"
+      error: "Impossible de mettre à jour l'abonnement",
     },
     mspModules: {
       contrat_enabled: "Entreprise",
@@ -246,29 +260,29 @@ const USER_PROFILE_COPY = {
       configurateur_enabled: "Configurateur",
       dashboard_enabled: "Tableau de bord",
       accessGranted: "Accès autorisé",
-      accessDenied: "Accès non autorisé"
+      accessDenied: "Accès non autorisé",
     },
     activity: {
       created: "Compte créé",
-      lastLogin: "Dernière connexion"
+      lastLogin: "Dernière connexion",
     },
     modals: {
       username: {
         title: "Modifier le pseudo",
         label: "Nouveau pseudo",
         hint: "2 à 50 caractères",
-        placeholder: "Votre pseudo"
+        placeholder: "Votre pseudo",
       },
       email: {
         title: "Modifier l'adresse e-mail",
-        label: "Nouvelle adresse e-mail"
+        label: "Nouvelle adresse e-mail",
       },
       password: {
         title: "Changer le mot de passe",
         label: "Nouveau mot de passe",
         hint: "Minimum 6 caractères",
         confirm: "Confirmer le mot de passe",
-        confirmAction: "Mettre à jour"
+        confirmAction: "Mettre à jour",
       },
       mfa: {
         title: "Configurer l'authentification à deux facteurs",
@@ -276,18 +290,19 @@ const USER_PROFILE_COPY = {
         desc: "Scannez ce QR code avec votre application d'authentification, puis saisissez le code à 6 chiffres.",
         qrAlt: "QR code MFA",
         manualKey: "Clé manuelle :",
-        enable: "Activer le MFA"
+        enable: "Activer le MFA",
       },
       mfaDisable: {
         title: "Désactiver le MFA",
         changeTitle: "Changer le MFA",
         desc: "Saisissez un code de votre application d'authentification pour désactiver le MFA.",
-        changeDesc: "Saisissez un code actuel pour confirmer, puis configurez une nouvelle application.",
+        changeDesc:
+          "Saisissez un code actuel pour confirmer, puis configurez une nouvelle application.",
         codeLabel: "Code à 6 chiffres",
         confirm: "Désactiver",
-        changeConfirm: "Continuer"
+        changeConfirm: "Continuer",
       },
-      save: "Enregistrer"
+      save: "Enregistrer",
     },
     toast: {
       loadError: "Impossible de charger votre profil",
@@ -318,9 +333,9 @@ const USER_PROFILE_COPY = {
       mfaDisabled: "Authentification à deux facteurs désactivée",
       mfaChanged: "Authentification à deux facteurs mise à jour",
       mfaDisableError: "Impossible de désactiver le MFA",
-      mfaInvalidCode: "Code invalide"
+      mfaInvalidCode: "Code invalide",
     },
-    defaultAgent: "Agent"
+    defaultAgent: "Agent",
   },
   en: {
     loading: "Loading your account…",
@@ -332,104 +347,107 @@ const USER_PROFILE_COPY = {
     nav: {
       account: {
         label: "Account",
-        desc: "Identity, photo and security"
+        desc: "Identity, photo and security",
       },
       preferences: {
         label: "Preferences",
-        desc: "Language, theme, navigation and planning"
+        desc: "Language, theme, navigation and planning",
       },
       tickets: {
         label: "Tickets",
-        desc: "Helpdesk nickname and chat"
+        desc: "Helpdesk nickname and chat",
       },
       notifications: {
         label: "Alerts",
-        desc: "In-app preferences"
+        desc: "In-app preferences",
       },
       subscriptions: {
         label: "Subscriptions",
-        desc: "Enterprises and devices"
-      }
+        desc: "Enterprises and devices",
+      },
     },
     kpi: {
       role: "Role",
       mfa: "MFA authentication",
-      mspProfile: "MSP profile"
+      mspProfile: "MSP profile",
     },
     roles: {
       admin: "Administrator",
       superviseur: "Supervisor",
       utilisateur: "User",
-      client: "Portal client"
+      client: "Portal client",
     },
     mfa: {
       enabled: "Enabled",
       pending: "Setup in progress",
       off: "Disabled",
-      enabledDesc: "Your account is protected by a one-time code generated by an authentication app.",
-      pendingDesc: "MFA setup was started but not completed. Scan the QR code and validate a code to finish.",
-      offDesc: "Add a security layer with Microsoft Authenticator, Google Authenticator or a TOTP-compatible app.",
+      enabledDesc:
+        "Your account is protected by a one-time code generated by an authentication app.",
+      pendingDesc:
+        "MFA setup was started but not completed. Scan the QR code and validate a code to finish.",
+      offDesc:
+        "Add a security layer with Microsoft Authenticator, Google Authenticator or a TOTP-compatible app.",
       continueSetup: "Continue setup",
       enable: "Enable MFA",
       disable: "Disable",
-      change: "Change"
+      change: "Change",
     },
     sections: {
       identity: {
         title: "Identity",
-        description: "Login nickname, email and password"
+        description: "Login nickname, email and password",
       },
       photo: {
         title: "Profile picture",
-        description: "Avatar shown in support chat and your account menu"
+        description: "Avatar shown in support chat and your account menu",
       },
       security: {
         title: "Security",
-        description: "Two-factor authentication (MFA)"
+        description: "Two-factor authentication (MFA)",
       },
       locale: {
         title: "Language",
-        description: "Personal interface language (overrides the organisation default)"
+        description: "Personal interface language (overrides the organisation default)",
       },
       interface: {
         title: "Navigation",
-        description: "Choose the main menu layout. Tabs remain available in both modes."
+        description: "Choose the main menu layout. Tabs remain available in both modes.",
       },
       helpdesk: {
         title: "Helpdesk · ticket nickname",
-        description: "Name shown to customers in ticket exchanges"
+        description: "Name shown to customers in ticket exchanges",
       },
       accessibility: {
         title: "Accessibility · ticket chat",
-        description: "Text size and message spacing in the discussion thread (personal)"
+        description: "Text size and message spacing in the discussion thread (personal)",
       },
       notifications: {
         title: "In-app notifications",
         globallyDisabled: "Disabled globally by your administrator.",
         activeCount: "{count}/{total} alert types active for you.",
-        allDisabled: "You have disabled all in-app alerts."
+        allDisabled: "You have disabled all in-app alerts.",
       },
       subscriptions: {
         title: "Subscriptions",
-        description: "Enterprises, contacts and devices you follow"
+        description: "Enterprises, contacts and devices you follow",
       },
       planning: {
         title: "Planning visibility",
-        description: "Control what other agents see of your events"
+        description: "Control what other agents see of your events",
       },
       mspProfile: {
         title: "MSP profile",
-        description: "Rights and modules assigned by your administrator (read-only)"
+        description: "Rights and modules assigned by your administrator (read-only)",
       },
       activity: {
         title: "Account activity",
-        description: "Login information"
-      }
+        description: "Login information",
+      },
     },
     locale: {
       label: "Interface language",
       hint: "This choice is saved on your account and applies across your devices.",
-      saving: "Saving…"
+      saving: "Saving…",
     },
     sidebarLayout: {
       label: "Menu position",
@@ -438,7 +456,7 @@ const USER_PROFILE_COPY = {
       verticalDesc: "Icon rail on the left (classic layout).",
       horizontalLabel: "Horizontal bar",
       horizontalDesc: "Top navigation with tabs just underneath.",
-      saving: "Saving…"
+      saving: "Saving…",
     },
     planning: {
       label: "Visibility of your events",
@@ -446,7 +464,7 @@ const USER_PROFILE_COPY = {
       private: "Private",
       publicHint: "Other agents can see the title, client and description of your events.",
       privateHint: "Other agents only see that you are busy (date and duration).",
-      saving: "Saving…"
+      saving: "Saving…",
     },
     identity: {
       username: "Nickname",
@@ -457,7 +475,7 @@ const USER_PROFILE_COPY = {
       passwordHint: "Change regularly to secure your account",
       editUsername: "Edit nickname",
       editEmail: "Edit email",
-      changePassword: "Change password"
+      changePassword: "Change password",
     },
     helpdesk: {
       label: "Helpdesk nickname",
@@ -465,7 +483,7 @@ const USER_PROFILE_COPY = {
       placeholder: "e.g. John D.",
       preview: "Customer-side preview:",
       save: "Save",
-      saving: "Saving…"
+      saving: "Saving…",
     },
     chat: {
       previewLabel: "Chat preview",
@@ -475,10 +493,11 @@ const USER_PROFILE_COPY = {
       textSize: "Text size",
       messageSpacing: "Spacing between messages",
       savePrefs: "Save preferences",
-      saving: "Saving…"
+      saving: "Saving…",
     },
     notifications: {
-      adminBanner: "In-app notifications are disabled at the organisation level. Contact an administrator to re-enable them.",
+      adminBanner:
+        "In-app notifications are disabled at the organisation level. Contact an administrator to re-enable them.",
       masterLabel: "Receive in-app notifications",
       masterHint: "Bell in the sidebar and badges on assigned tickets",
       adminDisabledHint: "Not offered by your organisation's global configuration",
@@ -489,55 +508,55 @@ const USER_PROFILE_COPY = {
       groups: {
         activity: {
           title: "Activity",
-          description: "Exchanges and messages on tickets."
+          description: "Exchanges and messages on tickets.",
         },
         assignment: {
           title: "Assignment",
-          description: "Ownership and reassignment."
+          description: "Ownership and reassignment.",
         },
         lifecycle: {
           title: "Lifecycle",
-          description: "Ticket creation, updates and closure."
-        }
+          description: "Ticket creation, updates and closure.",
+        },
       },
       events: {
         ticket_commented: {
           label: "Comment added",
-          description: "Alert when a new message is posted on a followed ticket."
+          description: "Alert when a new message is posted on a followed ticket.",
         },
         ticket_mentioned: {
           label: "Mention (@agent / @team)",
-          description: "Alert when someone mentions you or your team in a ticket message."
+          description: "Alert when someone mentions you or your team in a ticket message.",
         },
         ticket_assigned: {
           label: "Assignment",
-          description: "Alert when an agent is added as assignee."
+          description: "Alert when an agent is added as assignee.",
         },
         ticket_created: {
           label: "Ticket created",
-          description: "Alert when a ticket is created."
+          description: "Alert when a ticket is created.",
         },
         ticket_updated: {
           label: "Ticket updated",
-          description: "Alert on an update (status, priority, etc.)."
+          description: "Alert on an update (status, priority, etc.).",
         },
         ticket_resolved: {
           label: "Ticket resolved",
-          description: "Alert when a ticket is marked resolved."
+          description: "Alert when a ticket is marked resolved.",
         },
         ticket_satisfaction: {
           label: "Customer satisfaction feedback",
-          description: "Alert when a customer rates a completed ticket."
+          description: "Alert when a customer rates a completed ticket.",
         },
         ticket_validation_requested: {
           label: "Validation requested",
-          description: "Alert when someone asks you to validate a ticket."
+          description: "Alert when someone asks you to validate a ticket.",
         },
         ticket_validation_responded: {
           label: "Validation answered",
-          description: "Alert when your validation request is approved or rejected."
-        }
-      }
+          description: "Alert when your validation request is approved or rejected.",
+        },
+      },
     },
     subscriptions: {
       empty: "No subscriptions yet. Use the bell on an enterprise, contact or device page.",
@@ -550,7 +569,7 @@ const USER_PROFILE_COPY = {
       open: "Open",
       unsubscribe: "Unsubscribe",
       unsubscribedToast: "Subscription removed",
-      error: "Unable to update subscription"
+      error: "Unable to update subscription",
     },
     mspModules: {
       contrat_enabled: "Company",
@@ -566,29 +585,29 @@ const USER_PROFILE_COPY = {
       configurateur_enabled: "Configurator",
       dashboard_enabled: "Dashboard",
       accessGranted: "Access granted",
-      accessDenied: "Access denied"
+      accessDenied: "Access denied",
     },
     activity: {
       created: "Account created",
-      lastLogin: "Last login"
+      lastLogin: "Last login",
     },
     modals: {
       username: {
         title: "Edit nickname",
         label: "New nickname",
         hint: "2 to 50 characters",
-        placeholder: "Your nickname"
+        placeholder: "Your nickname",
       },
       email: {
         title: "Edit email address",
-        label: "New email address"
+        label: "New email address",
       },
       password: {
         title: "Change password",
         label: "New password",
         hint: "Minimum 6 characters",
         confirm: "Confirm password",
-        confirmAction: "Update"
+        confirmAction: "Update",
       },
       mfa: {
         title: "Set up two-factor authentication",
@@ -596,7 +615,7 @@ const USER_PROFILE_COPY = {
         desc: "Scan this QR code with your authentication app, then enter the 6-digit code.",
         qrAlt: "MFA QR code",
         manualKey: "Manual key:",
-        enable: "Enable MFA"
+        enable: "Enable MFA",
       },
       mfaDisable: {
         title: "Disable MFA",
@@ -605,9 +624,9 @@ const USER_PROFILE_COPY = {
         changeDesc: "Enter a current code to confirm, then set up a new authenticator app.",
         codeLabel: "6-digit code",
         confirm: "Disable",
-        changeConfirm: "Continue"
+        changeConfirm: "Continue",
       },
-      save: "Save"
+      save: "Save",
     },
     toast: {
       loadError: "Unable to load your profile",
@@ -638,118 +657,122 @@ const USER_PROFILE_COPY = {
       mfaDisabled: "Two-factor authentication disabled",
       mfaChanged: "Two-factor authentication updated",
       mfaDisableError: "Unable to disable MFA",
-      mfaInvalidCode: "Invalid code"
+      mfaInvalidCode: "Invalid code",
     },
-    defaultAgent: "Agent"
+    defaultAgent: "Agent",
   },
   de: {
     loading: "Konto wird geladen…",
     loadError: "Profil konnte nicht geladen werden",
     loadProfileError: "Profil konnte nicht geladen werden.",
-    accountDisabled: "Ihr Konto ist deaktiviert. Wenden Sie sich an einen Administrator, um den Zugang wiederherzustellen.",
+    accountDisabled:
+      "Ihr Konto ist deaktiviert. Wenden Sie sich an einen Administrator, um den Zugang wiederherzustellen.",
     eyebrow: "Benutzerkonto",
     pageTitle: "Mein Konto",
     nav: {
       account: {
         label: "Konto",
-        desc: "Identität, Foto und Sicherheit"
+        desc: "Identität, Foto und Sicherheit",
       },
       preferences: {
         label: "Einstellungen",
-        desc: "Sprache, Design, Navigation und Planung"
+        desc: "Sprache, Design, Navigation und Planung",
       },
       tickets: {
         label: "Tickets",
-        desc: "Helpdesk-Name und Chat"
+        desc: "Helpdesk-Name und Chat",
       },
       notifications: {
         label: "Meldungen",
-        desc: "In-App-Einstellungen"
+        desc: "In-App-Einstellungen",
       },
       subscriptions: {
         label: "Abonnements",
-        desc: "Unternehmen und Geräte"
-      }
+        desc: "Unternehmen und Geräte",
+      },
     },
     kpi: {
       role: "Rolle",
       mfa: "MFA-Authentifizierung",
-      mspProfile: "MSP-Profil"
+      mspProfile: "MSP-Profil",
     },
     roles: {
       admin: "Administrator",
       superviseur: "Supervisor",
       utilisateur: "Benutzer",
-      client: "Portal-Kunde"
+      client: "Portal-Kunde",
     },
     mfa: {
       enabled: "Aktiviert",
       pending: "Einrichtung läuft",
       off: "Deaktiviert",
-      enabledDesc: "Ihr Konto ist durch einen Einmalcode aus einer Authentifizierungs-App geschützt.",
-      pendingDesc: "Die MFA-Einrichtung wurde gestartet, aber nicht abgeschlossen. Scannen Sie den QR-Code und bestätigen Sie einen Code.",
-      offDesc: "Fügen Sie eine Sicherheitsebene mit Microsoft Authenticator, Google Authenticator oder einer TOTP-kompatiblen App hinzu.",
+      enabledDesc:
+        "Ihr Konto ist durch einen Einmalcode aus einer Authentifizierungs-App geschützt.",
+      pendingDesc:
+        "Die MFA-Einrichtung wurde gestartet, aber nicht abgeschlossen. Scannen Sie den QR-Code und bestätigen Sie einen Code.",
+      offDesc:
+        "Fügen Sie eine Sicherheitsebene mit Microsoft Authenticator, Google Authenticator oder einer TOTP-kompatiblen App hinzu.",
       continueSetup: "Einrichtung fortsetzen",
       enable: "MFA aktivieren",
       disable: "Deaktivieren",
-      change: "Ändern"
+      change: "Ändern",
     },
     sections: {
       identity: {
         title: "Identität",
-        description: "Anmeldename, E-Mail und Passwort"
+        description: "Anmeldename, E-Mail und Passwort",
       },
       photo: {
         title: "Profilbild",
-        description: "Avatar im Support-Chat und im Kontomenü"
+        description: "Avatar im Support-Chat und im Kontomenü",
       },
       security: {
         title: "Sicherheit",
-        description: "Zwei-Faktor-Authentifizierung (MFA)"
+        description: "Zwei-Faktor-Authentifizierung (MFA)",
       },
       locale: {
         title: "Sprache",
-        description: "Persönliche Oberflächensprache (hat Vorrang vor dem Organisationsstandard)"
+        description: "Persönliche Oberflächensprache (hat Vorrang vor dem Organisationsstandard)",
       },
       interface: {
         title: "Navigation",
-        description: "Wählen Sie das Layout des Hauptmenüs. Tabs bleiben in beiden Modi verfügbar."
+        description: "Wählen Sie das Layout des Hauptmenüs. Tabs bleiben in beiden Modi verfügbar.",
       },
       helpdesk: {
         title: "Helpdesk · Ticket-Pseudonym",
-        description: "Name, der Kunden in Ticket-Austauschen angezeigt wird"
+        description: "Name, der Kunden in Ticket-Austauschen angezeigt wird",
       },
       accessibility: {
         title: "Barrierefreiheit · Ticket-Chat",
-        description: "Textgröße und Nachrichtenabstand im Verlauf (persönlich)"
+        description: "Textgröße und Nachrichtenabstand im Verlauf (persönlich)",
       },
       notifications: {
         title: "In-App-Benachrichtigungen",
         globallyDisabled: "Global durch Ihren Administrator deaktiviert.",
         activeCount: "{count}/{total} aktive Alert-Typen für Sie.",
-        allDisabled: "Sie haben alle In-App-Alerts deaktiviert."
+        allDisabled: "Sie haben alle In-App-Alerts deaktiviert.",
       },
       subscriptions: {
         title: "Abonnements",
-        description: "Unternehmen, Kontakte und Geräte, denen Sie folgen"
+        description: "Unternehmen, Kontakte und Geräte, denen Sie folgen",
       },
       planning: {
         title: "Planungssichtbarkeit",
-        description: "Steuern Sie, was andere Agenten von Ihren Terminen sehen"
+        description: "Steuern Sie, was andere Agenten von Ihren Terminen sehen",
       },
       mspProfile: {
         title: "MSP-Profil",
-        description: "Vom Administrator zugewiesene Rechte und Module (nur Lesen)"
+        description: "Vom Administrator zugewiesene Rechte und Module (nur Lesen)",
       },
       activity: {
         title: "Kontoaktivität",
-        description: "Anmeldeinformationen"
-      }
+        description: "Anmeldeinformationen",
+      },
     },
     locale: {
       label: "Oberflächensprache",
       hint: "Diese Wahl wird in Ihrem Konto gespeichert und gilt auf allen Geräten.",
-      saving: "Speichern…"
+      saving: "Speichern…",
     },
     sidebarLayout: {
       label: "Menüposition",
@@ -758,7 +781,7 @@ const USER_PROFILE_COPY = {
       verticalDesc: "Icon-Leiste links (klassisches Layout).",
       horizontalLabel: "Horizontale Leiste",
       horizontalDesc: "Navigation oben, Tabs direkt darunter.",
-      saving: "Speichern…"
+      saving: "Speichern…",
     },
     planning: {
       label: "Sichtbarkeit Ihrer Termine",
@@ -766,7 +789,7 @@ const USER_PROFILE_COPY = {
       private: "Privat",
       publicHint: "Andere Agenten sehen Titel, Kunde und Beschreibung Ihrer Termine.",
       privateHint: "Andere Agenten sehen nur, dass Sie beschäftigt sind (Datum und Dauer).",
-      saving: "Speichern…"
+      saving: "Speichern…",
     },
     identity: {
       username: "Pseudonym",
@@ -777,7 +800,7 @@ const USER_PROFILE_COPY = {
       passwordHint: "Ändern Sie es regelmäßig, um Ihr Konto zu sichern",
       editUsername: "Pseudonym bearbeiten",
       editEmail: "E-Mail bearbeiten",
-      changePassword: "Passwort ändern"
+      changePassword: "Passwort ändern",
     },
     helpdesk: {
       label: "Helpdesk-Pseudonym",
@@ -785,7 +808,7 @@ const USER_PROFILE_COPY = {
       placeholder: "z. B. Max M.",
       preview: "Vorschau für Kunden:",
       save: "Speichern",
-      saving: "Speichern…"
+      saving: "Speichern…",
     },
     chat: {
       previewLabel: "Chat-Vorschau",
@@ -795,10 +818,11 @@ const USER_PROFILE_COPY = {
       textSize: "Textgröße",
       messageSpacing: "Abstand zwischen Nachrichten",
       savePrefs: "Einstellungen speichern",
-      saving: "Speichern…"
+      saving: "Speichern…",
     },
     notifications: {
-      adminBanner: "In-App-Benachrichtigungen sind auf Organisationsebene deaktiviert. Wenden Sie sich an einen Administrator.",
+      adminBanner:
+        "In-App-Benachrichtigungen sind auf Organisationsebene deaktiviert. Wenden Sie sich an einen Administrator.",
       masterLabel: "In-App-Benachrichtigungen erhalten",
       masterHint: "Glocke in der Sidebar und Badges bei zugewiesenen Tickets",
       adminDisabledHint: "Nicht in der globalen Konfiguration Ihrer Organisation verfügbar",
@@ -809,58 +833,59 @@ const USER_PROFILE_COPY = {
       groups: {
         activity: {
           title: "Aktivität",
-          description: "Austausch und Nachrichten zu Tickets."
+          description: "Austausch und Nachrichten zu Tickets.",
         },
         assignment: {
           title: "Zuweisung",
-          description: "Übernahme und Neuzuweisung."
+          description: "Übernahme und Neuzuweisung.",
         },
         lifecycle: {
           title: "Lebenszyklus",
-          description: "Erstellung, Änderung und Abschluss von Tickets."
-        }
+          description: "Erstellung, Änderung und Abschluss von Tickets.",
+        },
       },
       events: {
         ticket_commented: {
           label: "Kommentar hinzugefügt",
-          description: "Alert bei einer neuen Nachricht auf einem verfolgten Ticket."
+          description: "Alert bei einer neuen Nachricht auf einem verfolgten Ticket.",
         },
         ticket_mentioned: {
           label: "Erwähnung (@Agent / @Team)",
-          description: "Alert, wenn Sie oder Ihr Team in einer Ticket-Nachricht erwähnt werden."
+          description: "Alert, wenn Sie oder Ihr Team in einer Ticket-Nachricht erwähnt werden.",
         },
         ticket_assigned: {
           label: "Zuweisung",
-          description: "Alert, wenn ein Agent als Zuständiger hinzugefügt wird."
+          description: "Alert, wenn ein Agent als Zuständiger hinzugefügt wird.",
         },
         ticket_created: {
           label: "Ticket erstellt",
-          description: "Alert bei Erstellung eines Tickets."
+          description: "Alert bei Erstellung eines Tickets.",
         },
         ticket_updated: {
           label: "Ticket aktualisiert",
-          description: "Alert bei einer Aktualisierung (Status, Priorität usw.)."
+          description: "Alert bei einer Aktualisierung (Status, Priorität usw.).",
         },
         ticket_resolved: {
           label: "Ticket gelöst",
-          description: "Alert, wenn ein Ticket als gelöst markiert wird."
+          description: "Alert, wenn ein Ticket als gelöst markiert wird.",
         },
         ticket_satisfaction: {
           label: "Kundenzufriedenheit",
-          description: "Alert, wenn ein Kunde ein abgeschlossenes Ticket bewertet."
+          description: "Alert, wenn ein Kunde ein abgeschlossenes Ticket bewertet.",
         },
         ticket_validation_requested: {
           label: "Validierung angefordert",
-          description: "Alert, wenn Sie gebeten werden, ein Ticket zu validieren."
+          description: "Alert, wenn Sie gebeten werden, ein Ticket zu validieren.",
         },
         ticket_validation_responded: {
           label: "Validierungsantwort",
-          description: "Alert, wenn Ihre Validierungsanfrage genehmigt oder abgelehnt wird."
-        }
-      }
+          description: "Alert, wenn Ihre Validierungsanfrage genehmigt oder abgelehnt wird.",
+        },
+      },
     },
     subscriptions: {
-      empty: "Noch keine Abonnements. Nutzen Sie die Glocke auf einer Unternehmens-, Kontakt- oder Geräteseite.",
+      empty:
+        "Noch keine Abonnements. Nutzen Sie die Glocke auf einer Unternehmens-, Kontakt- oder Geräteseite.",
       loading: "Abonnements werden geladen…",
       typeEnterprise: "Unternehmen",
       typeContact: "Kontakt",
@@ -870,7 +895,7 @@ const USER_PROFILE_COPY = {
       open: "Öffnen",
       unsubscribe: "Abo beenden",
       unsubscribedToast: "Abo entfernt",
-      error: "Abo konnte nicht aktualisiert werden"
+      error: "Abo konnte nicht aktualisiert werden",
     },
     mspModules: {
       contrat_enabled: "Unternehmen",
@@ -886,29 +911,29 @@ const USER_PROFILE_COPY = {
       configurateur_enabled: "Konfigurator",
       dashboard_enabled: "Dashboard",
       accessGranted: "Zugang erlaubt",
-      accessDenied: "Zugang verweigert"
+      accessDenied: "Zugang verweigert",
     },
     activity: {
       created: "Konto erstellt",
-      lastLogin: "Letzte Anmeldung"
+      lastLogin: "Letzte Anmeldung",
     },
     modals: {
       username: {
         title: "Pseudonym bearbeiten",
         label: "Neues Pseudonym",
         hint: "2 bis 50 Zeichen",
-        placeholder: "Ihr Pseudonym"
+        placeholder: "Ihr Pseudonym",
       },
       email: {
         title: "E-Mail-Adresse bearbeiten",
-        label: "Neue E-Mail-Adresse"
+        label: "Neue E-Mail-Adresse",
       },
       password: {
         title: "Passwort ändern",
         label: "Neues Passwort",
         hint: "Mindestens 6 Zeichen",
         confirm: "Passwort bestätigen",
-        confirmAction: "Aktualisieren"
+        confirmAction: "Aktualisieren",
       },
       mfa: {
         title: "Zwei-Faktor-Authentifizierung einrichten",
@@ -916,18 +941,19 @@ const USER_PROFILE_COPY = {
         desc: "Scannen Sie diesen QR-Code mit Ihrer Authentifizierungs-App und geben Sie den 6-stelligen Code ein.",
         qrAlt: "MFA-QR-Code",
         manualKey: "Manueller Schlüssel:",
-        enable: "MFA aktivieren"
+        enable: "MFA aktivieren",
       },
       mfaDisable: {
         title: "MFA deaktivieren",
         changeTitle: "MFA ändern",
         desc: "Geben Sie einen Code aus Ihrer Authentifizierungs-App ein, um MFA zu deaktivieren.",
-        changeDesc: "Geben Sie einen aktuellen Code zur Bestätigung ein und richten Sie dann eine neue App ein.",
+        changeDesc:
+          "Geben Sie einen aktuellen Code zur Bestätigung ein und richten Sie dann eine neue App ein.",
         codeLabel: "6-stelliger Code",
         confirm: "Deaktivieren",
-        changeConfirm: "Weiter"
+        changeConfirm: "Weiter",
       },
-      save: "Speichern"
+      save: "Speichern",
     },
     toast: {
       loadError: "Profil konnte nicht geladen werden",
@@ -958,118 +984,123 @@ const USER_PROFILE_COPY = {
       mfaDisabled: "Zwei-Faktor-Authentifizierung deaktiviert",
       mfaChanged: "Zwei-Faktor-Authentifizierung aktualisiert",
       mfaDisableError: "MFA konnte nicht deaktiviert werden",
-      mfaInvalidCode: "Ungültiger Code"
+      mfaInvalidCode: "Ungültiger Code",
     },
-    defaultAgent: "Agent"
+    defaultAgent: "Agent",
   },
   it: {
     loading: "Caricamento del tuo account…",
     loadError: "Impossibile caricare il profilo",
     loadProfileError: "Impossibile caricare il profilo.",
-    accountDisabled: "Il tuo account è disattivato. Contatta un amministratore per ripristinare l'accesso.",
+    accountDisabled:
+      "Il tuo account è disattivato. Contatta un amministratore per ripristinare l'accesso.",
     eyebrow: "Account utente",
     pageTitle: "Il mio account",
     nav: {
       account: {
         label: "Account",
-        desc: "Identità, foto e sicurezza"
+        desc: "Identità, foto e sicurezza",
       },
       preferences: {
         label: "Preferenze",
-        desc: "Lingua, tema, navigazione e planning"
+        desc: "Lingua, tema, navigazione e planning",
       },
       tickets: {
         label: "Ticket",
-        desc: "Nickname helpdesk e chat"
+        desc: "Nickname helpdesk e chat",
       },
       notifications: {
         label: "Avvisi",
-        desc: "Preferenze in-app"
+        desc: "Preferenze in-app",
       },
       subscriptions: {
         label: "Abbonamenti",
-        desc: "Aziende e dispositivi"
-      }
+        desc: "Aziende e dispositivi",
+      },
     },
     kpi: {
       role: "Ruolo",
       mfa: "Autenticazione MFA",
-      mspProfile: "Profilo MSP"
+      mspProfile: "Profilo MSP",
     },
     roles: {
       admin: "Amministratore",
       superviseur: "Supervisore",
       utilisateur: "Utente",
-      client: "Cliente portale"
+      client: "Cliente portale",
     },
     mfa: {
       enabled: "Attivato",
       pending: "Configurazione in corso",
       off: "Disattivato",
-      enabledDesc: "Il tuo account è protetto da un codice monouso generato da un'app di autenticazione.",
-      pendingDesc: "La configurazione MFA è stata avviata ma non completata. Scansiona il QR code e convalida un codice.",
-      offDesc: "Aggiungi un livello di sicurezza con Microsoft Authenticator, Google Authenticator o un'app compatibile TOTP.",
+      enabledDesc:
+        "Il tuo account è protetto da un codice monouso generato da un'app di autenticazione.",
+      pendingDesc:
+        "La configurazione MFA è stata avviata ma non completata. Scansiona il QR code e convalida un codice.",
+      offDesc:
+        "Aggiungi un livello di sicurezza con Microsoft Authenticator, Google Authenticator o un'app compatibile TOTP.",
       continueSetup: "Continua la configurazione",
       enable: "Attiva MFA",
       disable: "Disattiva",
-      change: "Cambia"
+      change: "Cambia",
     },
     sections: {
       identity: {
         title: "Identità",
-        description: "Nickname di accesso, e-mail e password"
+        description: "Nickname di accesso, e-mail e password",
       },
       photo: {
         title: "Foto del profilo",
-        description: "Avatar mostrato nella chat di supporto e nel menu account"
+        description: "Avatar mostrato nella chat di supporto e nel menu account",
       },
       security: {
         title: "Sicurezza",
-        description: "Autenticazione a due fattori (MFA)"
+        description: "Autenticazione a due fattori (MFA)",
       },
       locale: {
         title: "Lingua",
-        description: "Lingua personale dell'interfaccia (prioritaria sul default organizzazione)"
+        description: "Lingua personale dell'interfaccia (prioritaria sul default organizzazione)",
       },
       interface: {
         title: "Navigazione",
-        description: "Scegliete la disposizione del menu principale. Le schede restano disponibili in entrambi i modi."
+        description:
+          "Scegliete la disposizione del menu principale. Le schede restano disponibili in entrambi i modi.",
       },
       helpdesk: {
         title: "Helpdesk · nickname ticket",
-        description: "Nome mostrato ai clienti negli scambi dei ticket"
+        description: "Nome mostrato ai clienti negli scambi dei ticket",
       },
       accessibility: {
         title: "Accessibilità · chat ticket",
-        description: "Dimensione testo e spaziatura messaggi nel filo discussione (personale)"
+        description: "Dimensione testo e spaziatura messaggi nel filo discussione (personale)",
       },
       notifications: {
         title: "Notifiche in-app",
         globallyDisabled: "Disattivate globalmente dal tuo amministratore.",
         activeCount: "{count}/{total} tipi di alert attivi per te.",
-        allDisabled: "Hai disattivato tutti gli alert in-app."
+        allDisabled: "Hai disattivato tutti gli alert in-app.",
       },
       subscriptions: {
         title: "Iscrizioni",
-        description: "Aziende, contatti e dispositivi che segui"
+        description: "Aziende, contatti e dispositivi che segui",
       },
       planning: {
         title: "Visibilità planning",
-        description: "Controlla cosa gli altri agenti vedono dei tuoi eventi"
+        description: "Controlla cosa gli altri agenti vedono dei tuoi eventi",
       },
       mspProfile: {
         title: "Profilo MSP",
-        description: "Diritti e moduli assegnati dal tuo amministratore (sola lettura)"
+        description: "Diritti e moduli assegnati dal tuo amministratore (sola lettura)",
       },
       activity: {
         title: "Attività account",
-        description: "Informazioni di accesso"
-      }
+        description: "Informazioni di accesso",
+      },
     },
     locale: {
       label: "Lingua dell'interfaccia",
       hint: "Questa scelta è salvata sul tuo account e si applica su tutti i dispositivi.",
-      saving: "Salvataggio…"
+      saving: "Salvataggio…",
     },
     sidebarLayout: {
       label: "Posizione menu",
@@ -1078,7 +1109,7 @@ const USER_PROFILE_COPY = {
       verticalDesc: "Rail di icone a sinistra (layout classico).",
       horizontalLabel: "Barra orizzontale",
       horizontalDesc: "Navigazione in alto con schede subito sotto.",
-      saving: "Salvataggio…"
+      saving: "Salvataggio…",
     },
     planning: {
       label: "Visibilità dei tuoi eventi",
@@ -1086,7 +1117,7 @@ const USER_PROFILE_COPY = {
       private: "Privato",
       publicHint: "Gli altri agenti vedono titolo, cliente e descrizione dei tuoi eventi.",
       privateHint: "Gli altri agenti vedono solo che sei occupato (data e durata).",
-      saving: "Salvataggio…"
+      saving: "Salvataggio…",
     },
     identity: {
       username: "Nickname",
@@ -1097,7 +1128,7 @@ const USER_PROFILE_COPY = {
       passwordHint: "Modificala regolarmente per proteggere il tuo account",
       editUsername: "Modifica nickname",
       editEmail: "Modifica e-mail",
-      changePassword: "Cambia password"
+      changePassword: "Cambia password",
     },
     helpdesk: {
       label: "Nickname helpdesk",
@@ -1105,7 +1136,7 @@ const USER_PROFILE_COPY = {
       placeholder: "Es. Mario R.",
       preview: "Anteprima lato cliente:",
       save: "Salva",
-      saving: "Salvataggio…"
+      saving: "Salvataggio…",
     },
     chat: {
       previewLabel: "Anteprima chat",
@@ -1115,10 +1146,11 @@ const USER_PROFILE_COPY = {
       textSize: "Dimensione testo",
       messageSpacing: "Spaziatura tra i messaggi",
       savePrefs: "Salva preferenze",
-      saving: "Salvataggio…"
+      saving: "Salvataggio…",
     },
     notifications: {
-      adminBanner: "Le notifiche in-app sono disattivate a livello organizzativo. Contatta un amministratore per riattivarle.",
+      adminBanner:
+        "Le notifiche in-app sono disattivate a livello organizzativo. Contatta un amministratore per riattivarle.",
       masterLabel: "Ricevi notifiche in-app",
       masterHint: "Campanella nella sidebar e badge sui ticket assegnati",
       adminDisabledHint: "Non previsto dalla configurazione globale della tua organizzazione",
@@ -1129,55 +1161,55 @@ const USER_PROFILE_COPY = {
       groups: {
         activity: {
           title: "Attività",
-          description: "Scambi e messaggi sui ticket."
+          description: "Scambi e messaggi sui ticket.",
         },
         assignment: {
           title: "Assegnazione",
-          description: "Presa in carico e riassegnazione."
+          description: "Presa in carico e riassegnazione.",
         },
         lifecycle: {
           title: "Ciclo di vita",
-          description: "Creazione, evoluzione e chiusura dei ticket."
-        }
+          description: "Creazione, evoluzione e chiusura dei ticket.",
+        },
       },
       events: {
         ticket_commented: {
           label: "Commento aggiunto",
-          description: "Alert per un nuovo messaggio su un ticket seguito."
+          description: "Alert per un nuovo messaggio su un ticket seguito.",
         },
         ticket_mentioned: {
           label: "Menzione (@agente / @team)",
-          description: "Alert quando vieni menzionato (o il tuo team) in un messaggio ticket."
+          description: "Alert quando vieni menzionato (o il tuo team) in un messaggio ticket.",
         },
         ticket_assigned: {
           label: "Assegnazione",
-          description: "Alert quando un agente viene aggiunto come assegnatario."
+          description: "Alert quando un agente viene aggiunto come assegnatario.",
         },
         ticket_created: {
           label: "Ticket creato",
-          description: "Alert alla creazione del ticket."
+          description: "Alert alla creazione del ticket.",
         },
         ticket_updated: {
           label: "Ticket modificato",
-          description: "Alert in caso di aggiornamento (stato, priorità, ecc.)."
+          description: "Alert in caso di aggiornamento (stato, priorità, ecc.).",
         },
         ticket_resolved: {
           label: "Ticket risolto",
-          description: "Alert quando un ticket viene contrassegnato come risolto."
+          description: "Alert quando un ticket viene contrassegnato come risolto.",
         },
         ticket_satisfaction: {
           label: "Feedback soddisfazione cliente",
-          description: "Alert quando un cliente valuta un ticket completato."
+          description: "Alert quando un cliente valuta un ticket completato.",
         },
         ticket_validation_requested: {
           label: "Validazione richiesta",
-          description: "Alert quando ti viene chiesto di validare un ticket."
+          description: "Alert quando ti viene chiesto di validare un ticket.",
         },
         ticket_validation_responded: {
           label: "Risposta di validazione",
-          description: "Alert quando la tua richiesta di validazione è approvata o rifiutata."
-        }
-      }
+          description: "Alert quando la tua richiesta di validazione è approvata o rifiutata.",
+        },
+      },
     },
     subscriptions: {
       empty: "Nessuna iscrizione. Usa la campana su una scheda azienda, contatto o dispositivo.",
@@ -1190,7 +1222,7 @@ const USER_PROFILE_COPY = {
       open: "Apri",
       unsubscribe: "Annulla iscrizione",
       unsubscribedToast: "Iscrizione rimossa",
-      error: "Impossibile aggiornare l'iscrizione"
+      error: "Impossibile aggiornare l'iscrizione",
     },
     mspModules: {
       contrat_enabled: "Azienda",
@@ -1206,29 +1238,29 @@ const USER_PROFILE_COPY = {
       configurateur_enabled: "Configuratore",
       dashboard_enabled: "Dashboard",
       accessGranted: "Accesso consentito",
-      accessDenied: "Accesso non consentito"
+      accessDenied: "Accesso non consentito",
     },
     activity: {
       created: "Account creato",
-      lastLogin: "Ultimo accesso"
+      lastLogin: "Ultimo accesso",
     },
     modals: {
       username: {
         title: "Modifica nickname",
         label: "Nuovo nickname",
         hint: "Da 2 a 50 caratteri",
-        placeholder: "Il tuo nickname"
+        placeholder: "Il tuo nickname",
       },
       email: {
         title: "Modifica indirizzo e-mail",
-        label: "Nuovo indirizzo e-mail"
+        label: "Nuovo indirizzo e-mail",
       },
       password: {
         title: "Cambia password",
         label: "Nuova password",
         hint: "Minimo 6 caratteri",
         confirm: "Conferma password",
-        confirmAction: "Aggiorna"
+        confirmAction: "Aggiorna",
       },
       mfa: {
         title: "Configura autenticazione a due fattori",
@@ -1236,7 +1268,7 @@ const USER_PROFILE_COPY = {
         desc: "Scansiona questo QR code con la tua app di autenticazione, poi inserisci il codice a 6 cifre.",
         qrAlt: "QR code MFA",
         manualKey: "Chiave manuale:",
-        enable: "Attiva MFA"
+        enable: "Attiva MFA",
       },
       mfaDisable: {
         title: "Disattiva MFA",
@@ -1245,9 +1277,9 @@ const USER_PROFILE_COPY = {
         changeDesc: "Inserisci un codice attuale per confermare, poi configura una nuova app.",
         codeLabel: "Codice a 6 cifre",
         confirm: "Disattiva",
-        changeConfirm: "Continua"
+        changeConfirm: "Continua",
       },
-      save: "Salva"
+      save: "Salva",
     },
     toast: {
       loadError: "Impossibile caricare il profilo",
@@ -1278,118 +1310,124 @@ const USER_PROFILE_COPY = {
       mfaDisabled: "Autenticazione a due fattori disattivata",
       mfaChanged: "Autenticazione a due fattori aggiornata",
       mfaDisableError: "Impossibile disattivare l'MFA",
-      mfaInvalidCode: "Codice non valido"
+      mfaInvalidCode: "Codice non valido",
     },
-    defaultAgent: "Agente"
+    defaultAgent: "Agente",
   },
   es: {
     loading: "Cargando su cuenta…",
     loadError: "No se pudo cargar el perfil",
     loadProfileError: "No se pudo cargar el perfil.",
-    accountDisabled: "Su cuenta está desactivada. Contacte a un administrador para restablecer el acceso.",
+    accountDisabled:
+      "Su cuenta está desactivada. Contacte a un administrador para restablecer el acceso.",
     eyebrow: "Cuenta de usuario",
     pageTitle: "Mi cuenta",
     nav: {
       account: {
         label: "Cuenta",
-        desc: "Identidad, foto y seguridad"
+        desc: "Identidad, foto y seguridad",
       },
       preferences: {
         label: "Preferencias",
-        desc: "Idioma, tema, navegación y planificación"
+        desc: "Idioma, tema, navegación y planificación",
       },
       tickets: {
         label: "Tickets",
-        desc: "Apodo helpdesk y chat"
+        desc: "Apodo helpdesk y chat",
       },
       notifications: {
         label: "Alertas",
-        desc: "Preferencias in-app"
+        desc: "Preferencias in-app",
       },
       subscriptions: {
         label: "Suscripciones",
-        desc: "Empresas y dispositivos"
-      }
+        desc: "Empresas y dispositivos",
+      },
     },
     kpi: {
       role: "Rol",
       mfa: "Autenticación MFA",
-      mspProfile: "Perfil MSP"
+      mspProfile: "Perfil MSP",
     },
     roles: {
       admin: "Administrador",
       superviseur: "Supervisor",
       utilisateur: "Usuario",
-      client: "Cliente del portal"
+      client: "Cliente del portal",
     },
     mfa: {
       enabled: "Activado",
       pending: "Configuración en curso",
       off: "Desactivado",
-      enabledDesc: "Su cuenta está protegida por un código de un solo uso generado por una aplicación de autenticación.",
-      pendingDesc: "La configuración MFA se inició pero no se completó. Escanee el código QR y valide un código.",
-      offDesc: "Añada una capa de seguridad con Microsoft Authenticator, Google Authenticator o una app compatible TOTP.",
+      enabledDesc:
+        "Su cuenta está protegida por un código de un solo uso generado por una aplicación de autenticación.",
+      pendingDesc:
+        "La configuración MFA se inició pero no se completó. Escanee el código QR y valide un código.",
+      offDesc:
+        "Añada una capa de seguridad con Microsoft Authenticator, Google Authenticator o una app compatible TOTP.",
       continueSetup: "Continuar configuración",
       enable: "Activar MFA",
       disable: "Desactivar",
-      change: "Cambiar"
+      change: "Cambiar",
     },
     sections: {
       identity: {
         title: "Identidad",
-        description: "Apodo de acceso, correo y contraseña"
+        description: "Apodo de acceso, correo y contraseña",
       },
       photo: {
         title: "Foto de perfil",
-        description: "Avatar mostrado en el chat de soporte y en su menú de cuenta"
+        description: "Avatar mostrado en el chat de soporte y en su menú de cuenta",
       },
       security: {
         title: "Seguridad",
-        description: "Autenticación de dos factores (MFA)"
+        description: "Autenticación de dos factores (MFA)",
       },
       locale: {
         title: "Idioma",
-        description: "Idioma personal de la interfaz (prioridad sobre el valor por defecto de la organización)"
+        description:
+          "Idioma personal de la interfaz (prioridad sobre el valor por defecto de la organización)",
       },
       interface: {
         title: "Navegación",
-        description: "Elija la disposición del menú principal. Las pestañas siguen disponibles en ambos modos."
+        description:
+          "Elija la disposición del menú principal. Las pestañas siguen disponibles en ambos modos.",
       },
       helpdesk: {
         title: "Helpdesk · apodo de tickets",
-        description: "Nombre mostrado a los clientes en los intercambios de tickets"
+        description: "Nombre mostrado a los clientes en los intercambios de tickets",
       },
       accessibility: {
         title: "Accesibilidad · chat de tickets",
-        description: "Tamaño del texto y espaciado de mensajes en el hilo (personal)"
+        description: "Tamaño del texto y espaciado de mensajes en el hilo (personal)",
       },
       notifications: {
         title: "Notificaciones in-app",
         globallyDisabled: "Desactivadas globalmente por su administrador.",
         activeCount: "{count}/{total} tipos de alerta activos para usted.",
-        allDisabled: "Ha desactivado todas las alertas in-app."
+        allDisabled: "Ha desactivado todas las alertas in-app.",
       },
       subscriptions: {
         title: "Suscripciones",
-        description: "Empresas, contactos y dispositivos que sigue"
+        description: "Empresas, contactos y dispositivos que sigue",
       },
       planning: {
         title: "Visibilidad de la planificación",
-        description: "Controle lo que otros agentes ven de sus eventos"
+        description: "Controle lo que otros agentes ven de sus eventos",
       },
       mspProfile: {
         title: "Perfil MSP",
-        description: "Derechos y módulos asignados por su administrador (solo lectura)"
+        description: "Derechos y módulos asignados por su administrador (solo lectura)",
       },
       activity: {
         title: "Actividad de la cuenta",
-        description: "Información de inicio de sesión"
-      }
+        description: "Información de inicio de sesión",
+      },
     },
     locale: {
       label: "Idioma de la interfaz",
       hint: "Esta elección se guarda en su cuenta y se aplica en todos sus dispositivos.",
-      saving: "Guardando…"
+      saving: "Guardando…",
     },
     sidebarLayout: {
       label: "Posición del menú",
@@ -1398,7 +1436,7 @@ const USER_PROFILE_COPY = {
       verticalDesc: "Rail de iconos a la izquierda (diseño clásico).",
       horizontalLabel: "Barra horizontal",
       horizontalDesc: "Navegación superior con pestañas justo debajo.",
-      saving: "Guardando…"
+      saving: "Guardando…",
     },
     planning: {
       label: "Visibilidad de sus eventos",
@@ -1406,7 +1444,7 @@ const USER_PROFILE_COPY = {
       private: "Privado",
       publicHint: "Los demás agentes ven el título, el cliente y la descripción de sus eventos.",
       privateHint: "Los demás agentes solo ven que está ocupado (fecha y duración).",
-      saving: "Guardando…"
+      saving: "Guardando…",
     },
     identity: {
       username: "Apodo",
@@ -1417,7 +1455,7 @@ const USER_PROFILE_COPY = {
       passwordHint: "Cámbiela regularmente para proteger su cuenta",
       editUsername: "Editar apodo",
       editEmail: "Editar correo",
-      changePassword: "Cambiar contraseña"
+      changePassword: "Cambiar contraseña",
     },
     helpdesk: {
       label: "Apodo helpdesk",
@@ -1425,7 +1463,7 @@ const USER_PROFILE_COPY = {
       placeholder: "Ej. Juan P.",
       preview: "Vista previa del cliente:",
       save: "Guardar",
-      saving: "Guardando…"
+      saving: "Guardando…",
     },
     chat: {
       previewLabel: "Vista previa del chat",
@@ -1435,10 +1473,11 @@ const USER_PROFILE_COPY = {
       textSize: "Tamaño del texto",
       messageSpacing: "Espaciado entre mensajes",
       savePrefs: "Guardar preferencias",
-      saving: "Guardando…"
+      saving: "Guardando…",
     },
     notifications: {
-      adminBanner: "Las notificaciones in-app están desactivadas a nivel de organización. Contacte a un administrador.",
+      adminBanner:
+        "Las notificaciones in-app están desactivadas a nivel de organización. Contacte a un administrador.",
       masterLabel: "Recibir notificaciones in-app",
       masterHint: "Campana en la barra lateral y badges en tickets asignados",
       adminDisabledHint: "No ofrecido por la configuración global de su organización",
@@ -1449,55 +1488,55 @@ const USER_PROFILE_COPY = {
       groups: {
         activity: {
           title: "Actividad",
-          description: "Intercambios y mensajes en los tickets."
+          description: "Intercambios y mensajes en los tickets.",
         },
         assignment: {
           title: "Asignación",
-          description: "Toma a cargo y reasignación."
+          description: "Toma a cargo y reasignación.",
         },
         lifecycle: {
           title: "Ciclo de vida",
-          description: "Creación, evolución y cierre de tickets."
-        }
+          description: "Creación, evolución y cierre de tickets.",
+        },
       },
       events: {
         ticket_commented: {
           label: "Comentario añadido",
-          description: "Alerta cuando hay un nuevo mensaje en un ticket seguido."
+          description: "Alerta cuando hay un nuevo mensaje en un ticket seguido.",
         },
         ticket_mentioned: {
           label: "Mención (@agente / @equipo)",
-          description: "Alerta cuando te mencionan (o a tu equipo) en un mensaje de ticket."
+          description: "Alerta cuando te mencionan (o a tu equipo) en un mensaje de ticket.",
         },
         ticket_assigned: {
           label: "Asignación",
-          description: "Alerta cuando se añade un agente como asignado."
+          description: "Alerta cuando se añade un agente como asignado.",
         },
         ticket_created: {
           label: "Ticket creado",
-          description: "Alerta al crear un ticket."
+          description: "Alerta al crear un ticket.",
         },
         ticket_updated: {
           label: "Ticket actualizado",
-          description: "Alerta en una actualización (estado, prioridad, etc.)."
+          description: "Alerta en una actualización (estado, prioridad, etc.).",
         },
         ticket_resolved: {
           label: "Ticket resuelto",
-          description: "Alerta cuando un ticket se marca como resuelto."
+          description: "Alerta cuando un ticket se marca como resuelto.",
         },
         ticket_satisfaction: {
           label: "Valoración de satisfacción",
-          description: "Alerta cuando un cliente valora un ticket completado."
+          description: "Alerta cuando un cliente valora un ticket completado.",
         },
         ticket_validation_requested: {
           label: "Validación solicitada",
-          description: "Alerta cuando te piden validar un ticket."
+          description: "Alerta cuando te piden validar un ticket.",
         },
         ticket_validation_responded: {
           label: "Respuesta de validación",
-          description: "Alerta cuando tu solicitud de validación es aprobada o rechazada."
-        }
-      }
+          description: "Alerta cuando tu solicitud de validación es aprobada o rechazada.",
+        },
+      },
     },
     subscriptions: {
       empty: "Sin suscripciones. Use la campana en una ficha de empresa, contacto o dispositivo.",
@@ -1510,7 +1549,7 @@ const USER_PROFILE_COPY = {
       open: "Abrir",
       unsubscribe: "Cancelar suscripción",
       unsubscribedToast: "Suscripción eliminada",
-      error: "No se pudo actualizar la suscripción"
+      error: "No se pudo actualizar la suscripción",
     },
     mspModules: {
       contrat_enabled: "Empresa",
@@ -1526,29 +1565,29 @@ const USER_PROFILE_COPY = {
       configurateur_enabled: "Configurador",
       dashboard_enabled: "Panel",
       accessGranted: "Acceso autorizado",
-      accessDenied: "Acceso no autorizado"
+      accessDenied: "Acceso no autorizado",
     },
     activity: {
       created: "Cuenta creada",
-      lastLogin: "Último acceso"
+      lastLogin: "Último acceso",
     },
     modals: {
       username: {
         title: "Editar apodo",
         label: "Nuevo apodo",
         hint: "De 2 a 50 caracteres",
-        placeholder: "Su apodo"
+        placeholder: "Su apodo",
       },
       email: {
         title: "Editar dirección de correo",
-        label: "Nueva dirección de correo"
+        label: "Nueva dirección de correo",
       },
       password: {
         title: "Cambiar contraseña",
         label: "Nueva contraseña",
         hint: "Mínimo 6 caracteres",
         confirm: "Confirmar contraseña",
-        confirmAction: "Actualizar"
+        confirmAction: "Actualizar",
       },
       mfa: {
         title: "Configurar autenticación de dos factores",
@@ -1556,7 +1595,7 @@ const USER_PROFILE_COPY = {
         desc: "Escanee este código QR con su app de autenticación y escriba el código de 6 dígitos.",
         qrAlt: "Código QR MFA",
         manualKey: "Clave manual:",
-        enable: "Activar MFA"
+        enable: "Activar MFA",
       },
       mfaDisable: {
         title: "Desactivar MFA",
@@ -1565,9 +1604,9 @@ const USER_PROFILE_COPY = {
         changeDesc: "Introduzca un código actual para confirmar y configure luego una nueva app.",
         codeLabel: "Código de 6 dígitos",
         confirm: "Desactivar",
-        changeConfirm: "Continuar"
+        changeConfirm: "Continuar",
       },
-      save: "Guardar"
+      save: "Guardar",
     },
     toast: {
       loadError: "No se pudo cargar el perfil",
@@ -1598,48 +1637,61 @@ const USER_PROFILE_COPY = {
       mfaDisabled: "Autenticación de dos factores desactivada",
       mfaChanged: "Autenticación de dos factores actualizada",
       mfaDisableError: "No se pudo desactivar el MFA",
-      mfaInvalidCode: "Código no válido"
+      mfaInvalidCode: "Código no válido",
     },
-    defaultAgent: "Agente"
-  }
+    defaultAgent: "Agente",
+  },
 };
-const MSP_MODULE_KEYS = [{
-  key: "contrat_enabled",
-  icon: "mdi:office-building-outline"
-}, {
-  key: "contact_enabled",
-  icon: "mdi:account-group-outline"
-}, {
-  key: "prestataire_enabled",
-  icon: "mdi:handshake-outline"
-}, {
-  key: "infrastructure_enabled",
-  icon: "mdi:server-network"
-}, {
-  key: "cybersecurite_enabled",
-  icon: "mdi:shield-lock-outline"
-}, {
-  key: "campaigns_enabled",
-  icon: "mdi:bullhorn-outline"
-}, {
-  key: "service_enabled",
-  icon: "mdi:cog-outline"
-}, {
-  key: "monitoring_enabled",
-  icon: "mdi:chart-line"
-}, {
-  key: "tickets_enabled",
-  icon: "mdi:ticket-outline"
-}, {
-  key: "planning_enabled",
-  icon: "mdi:calendar-month-outline"
-}, {
-  key: "configurateur_enabled",
-  icon: "mdi:tune-variant"
-}, {
-  key: "dashboard_enabled",
-  icon: "mdi:view-dashboard-outline"
-}];
+const MSP_MODULE_KEYS = [
+  {
+    key: "contrat_enabled",
+    icon: "mdi:office-building-outline",
+  },
+  {
+    key: "contact_enabled",
+    icon: "mdi:account-group-outline",
+  },
+  {
+    key: "prestataire_enabled",
+    icon: "mdi:handshake-outline",
+  },
+  {
+    key: "infrastructure_enabled",
+    icon: "mdi:server-network",
+  },
+  {
+    key: "cybersecurite_enabled",
+    icon: "mdi:shield-lock-outline",
+  },
+  {
+    key: "campaigns_enabled",
+    icon: "mdi:bullhorn-outline",
+  },
+  {
+    key: "service_enabled",
+    icon: "mdi:cog-outline",
+  },
+  {
+    key: "monitoring_enabled",
+    icon: "mdi:chart-line",
+  },
+  {
+    key: "tickets_enabled",
+    icon: "mdi:ticket-outline",
+  },
+  {
+    key: "planning_enabled",
+    icon: "mdi:calendar-month-outline",
+  },
+  {
+    key: "configurateur_enabled",
+    icon: "mdi:tune-variant",
+  },
+  {
+    key: "dashboard_enabled",
+    icon: "mdi:view-dashboard-outline",
+  },
+];
 export const getUserProfileCopy = createLocaleGetter(USER_PROFILE_COPY);
 export function formatProfileDate(value, locale) {
   if (!value) return "-";
@@ -1650,7 +1702,7 @@ export function formatProfileDate(value, locale) {
     month: "long",
     year: "numeric",
     hour: "2-digit",
-    minute: "2-digit"
+    minute: "2-digit",
   });
 }
 export function getMfaStatus(user, locale) {
@@ -1660,7 +1712,7 @@ export function getMfaStatus(user, locale) {
       key: "enabled",
       label: t.enabled,
       icon: "mdi:shield-check",
-      className: "mfaBanner_enabled"
+      className: "mfaBanner_enabled",
     };
   }
   if (user?.mfa_pending_setup) {
@@ -1668,52 +1720,50 @@ export function getMfaStatus(user, locale) {
       key: "pending",
       label: t.pending,
       icon: "mdi:shield-sync",
-      className: "mfaBanner_pending"
+      className: "mfaBanner_pending",
     };
   }
   return {
     key: "off",
     label: t.off,
     icon: "mdi:shield-off-outline",
-    className: "mfaBanner_off"
+    className: "mfaBanner_off",
   };
 }
 export function getLocalizedNotifEventOptions(locale) {
   const events = getUserProfileCopy(locale).notifications.events;
-  return IN_APP_EVENT_OPTIONS.map(option => ({
+  return IN_APP_EVENT_OPTIONS.map((option) => ({
     ...option,
     label: events[option.key]?.label || option.label,
-    description: events[option.key]?.description || option.description
+    description: events[option.key]?.description || option.description,
   }));
 }
 export function getLocalizedNotifEventGroups(locale) {
   const groups = getUserProfileCopy(locale).notifications.groups || {};
-  return IN_APP_EVENT_GROUPS.map(group => ({
+  return IN_APP_EVENT_GROUPS.map((group) => ({
     ...group,
     title: groups[group.id]?.title || group.title,
-    description: groups[group.id]?.description || group.description
+    description: groups[group.id]?.description || group.description,
   }));
 }
 export function getMspModules(locale) {
   const labels = getUserProfileCopy(locale).mspModules;
-  return MSP_MODULE_KEYS.map(mod => ({
+  return MSP_MODULE_KEYS.map((mod) => ({
     ...mod,
     label: labels[mod.key] || mod.key,
     accessGranted: labels.accessGranted,
-    accessDenied: labels.accessDenied
+    accessDenied: labels.accessDenied,
   }));
 }
-export function getNotificationsSectionDescription(t, {
-  notifGloballyDisabled,
-  notifUserEnabled,
-  activeCount,
-  total
-}) {
+export function getNotificationsSectionDescription(
+  t,
+  { notifGloballyDisabled, notifUserEnabled, activeCount, total },
+) {
   if (notifGloballyDisabled) return t.sections.notifications.globallyDisabled;
   if (notifUserEnabled) {
     return interpolate(t.sections.notifications.activeCount, {
       count: String(activeCount),
-      total: String(total)
+      total: String(total),
     });
   }
   return t.sections.notifications.allDisabled;

@@ -5,7 +5,7 @@ import {
   cancelCheckmkFleetSync,
   fetchActiveCheckmkSyncRun,
   pollCheckmkSyncRun,
-  triggerCheckmkFleetSync
+  triggerCheckmkFleetSync,
 } from "../../api/checkmkSyncLogs";
 import formStyles from "../EnterprisesPage/EnterpriseFormModal.module.css";
 import styles from "./SupervisionFleetSyncModal.module.css";
@@ -27,13 +27,14 @@ function statusTone(status) {
 export function getFleetSyncProgress(run, starting = false) {
   const doneCount = (run?.synced || 0) + (run?.skipped || 0) + (run?.failed || 0);
   const total = run?.targetsTotal || 0;
-  const pct = run?.status === "running"
-    ? clampPct(doneCount, total)
-    : run && run.status !== "running"
-      ? 100
-      : starting
-        ? 2
-        : 0;
+  const pct =
+    run?.status === "running"
+      ? clampPct(doneCount, total)
+      : run && run.status !== "running"
+        ? 100
+        : starting
+          ? 2
+          : 0;
   return { doneCount, total, pct, tone: statusTone(run?.status || (starting ? "running" : null)) };
 }
 
@@ -47,7 +48,7 @@ export default function SupervisionFleetSyncModal({
   onDismiss,
   onRunChange,
   onFinished,
-  copy = {}
+  copy = {},
 }) {
   const [run, setRun] = useState(null);
   const [starting, setStarting] = useState(false);
@@ -93,7 +94,7 @@ export default function SupervisionFleetSyncModal({
       ...getFleetSyncProgress(run, starting),
       currentHost,
       startedBy: startedByLabel,
-      isTerminal: Boolean(run && run.status !== "running") || Boolean(error)
+      isTerminal: Boolean(run && run.status !== "running") || Boolean(error),
     });
   }, [run, starting, cancelling, error, statusLabel, currentHost, startedByLabel, onRunChange]);
 
@@ -114,17 +115,17 @@ export default function SupervisionFleetSyncModal({
     const labels = () => copyRef.current || {};
     const wantsManualStart = startKey > 0 && startKey > handledStartKeyRef.current;
 
-    const trackRun = async runId => {
+    const trackRun = async (runId) => {
       if (!runId) return;
       try {
         await pollCheckmkSyncRun(runId, {
           intervalMs: 1000,
           shouldStop: () => cancelled || pollAbortRef.current !== token,
-          onUpdate: next => {
+          onUpdate: (next) => {
             if (cancelled || pollAbortRef.current !== token) return;
             setRun(next);
             if (next?.details?.cancelRequested) setCancelling(true);
-          }
+          },
         });
       } catch (err) {
         if (!cancelled && pollAbortRef.current === token) {
@@ -156,7 +157,7 @@ export default function SupervisionFleetSyncModal({
 
         const started = await triggerCheckmkFleetSync({
           force: true,
-          startedBy: startedByRef.current || undefined
+          startedBy: startedByRef.current || undefined,
         });
         if (cancelled || pollAbortRef.current !== token) return;
         handledStartKeyRef.current = startKey;
@@ -210,7 +211,7 @@ export default function SupervisionFleetSyncModal({
     setCancelling(true);
     try {
       await cancelCheckmkFleetSync(run.id, {
-        cancelledBy: startedBy || undefined
+        cancelledBy: startedBy || undefined,
       });
     } catch (err) {
       setCancelling(false);
@@ -221,10 +222,14 @@ export default function SupervisionFleetSyncModal({
   if (!active || !expanded) return null;
 
   return createPortal(
-    <div className={`${formStyles.overlay} ${formStyles.overlayStacked}`} onClick={canDismiss ? onDismiss : undefined} role="presentation">
+    <div
+      className={`${formStyles.overlay} ${formStyles.overlayStacked}`}
+      onClick={canDismiss ? onDismiss : undefined}
+      role="presentation"
+    >
       <div
         className={`${formStyles.shell} ${styles.shell}`}
-        onClick={e => e.stopPropagation()}
+        onClick={(e) => e.stopPropagation()}
         role="dialog"
         aria-modal="true"
         aria-labelledby="supervision-fleet-sync-title"
@@ -233,7 +238,18 @@ export default function SupervisionFleetSyncModal({
         <header className={formStyles.header}>
           <div className={formStyles.headerMain}>
             <div className={`${formStyles.headerIconWrap} ${styles.headerIcon}`} aria-hidden>
-              <Icon icon={isTerminal ? (tone === "err" || error ? "mdi:alert-circle-outline" : tone === "muted" ? "mdi:cancel" : "mdi:check-circle-outline") : "mdi:sync"} className={!isTerminal && !error ? styles.spin : ""} />
+              <Icon
+                icon={
+                  isTerminal
+                    ? tone === "err" || error
+                      ? "mdi:alert-circle-outline"
+                      : tone === "muted"
+                        ? "mdi:cancel"
+                        : "mdi:check-circle-outline"
+                    : "mdi:sync"
+                }
+                className={!isTerminal && !error ? styles.spin : ""}
+              />
             </div>
             <div className={formStyles.headerText}>
               <p className={formStyles.eyebrow}>{copy.eyebrow || "Surveillance"}</p>
@@ -279,7 +295,9 @@ export default function SupervisionFleetSyncModal({
                   <p className={styles.progressHint}>
                     {currentHost && run?.status === "running"
                       ? (copy.currentHost || "En cours - {host}").replace("{host}", currentHost)
-                      : run?.message || copy.hint || "Synchronisation des peripheriques mappes CheckMK..."}
+                      : run?.message ||
+                        copy.hint ||
+                        "Synchronisation des peripheriques mappes CheckMK..."}
                   </p>
                   {startedByLabel ? (
                     <p className={styles.startedBy}>
@@ -315,7 +333,9 @@ export default function SupervisionFleetSyncModal({
                   <div className={`${styles.notice} ${styles.noticeError}`}>
                     <Icon icon="mdi:alert-circle-outline" aria-hidden />
                     <div className={styles.failureList}>
-                      <p className={styles.failureTitle}>{copy.failuresTitle || "Echecs CheckMK"}</p>
+                      <p className={styles.failureTitle}>
+                        {copy.failuresTitle || "Echecs CheckMK"}
+                      </p>
                       <ul>
                         {failures.slice(0, 8).map((item, index) => (
                           <li key={`${item?.hostName || "fail"}-${index}`}>
@@ -336,7 +356,8 @@ export default function SupervisionFleetSyncModal({
           <span className={formStyles.footerHint}>
             {canDismiss
               ? copy.footerDone || "Vous pouvez fermer cette fenetre."
-              : copy.footerRunning || "Vous pouvez reduire la fenetre (en-tete) et suivre la progression."}
+              : copy.footerRunning ||
+                "Vous pouvez reduire la fenetre (en-tete) et suivre la progression."}
           </span>
           <div className={formStyles.footerActions}>
             {canCancel ? (
@@ -347,15 +368,11 @@ export default function SupervisionFleetSyncModal({
                 disabled={cancelling}
               >
                 <Icon icon="mdi:stop-circle-outline" aria-hidden />
-                {cancelling ? (copy.cancelling || "Arret...") : (copy.cancel || "Arreter")}
+                {cancelling ? copy.cancelling || "Arret..." : copy.cancel || "Arreter"}
               </button>
             ) : null}
             {canDismiss ? (
-              <button
-                type="button"
-                className={formStyles.primaryBtn}
-                onClick={onDismiss}
-              >
+              <button type="button" className={formStyles.primaryBtn} onClick={onDismiss}>
                 {copy.close || "Fermer"}
               </button>
             ) : null}
@@ -363,6 +380,6 @@ export default function SupervisionFleetSyncModal({
         </footer>
       </div>
     </div>,
-    document.getElementById("modal-root") || document.body
+    document.getElementById("modal-root") || document.body,
   );
 }

@@ -14,10 +14,12 @@ const MODULE_FLAG_LABELS = [
   "Routeur",
   "TOIP",
   "Sauvegarde",
-  "Ordinateurs"
+  "Ordinateurs",
 ];
 
-const MODULE_FLAG_SQL_LIST = MODULE_FLAG_LABELS.map(label => `'${label.replace(/'/g, "''")}'`).join(", ");
+const MODULE_FLAG_SQL_LIST = MODULE_FLAG_LABELS.map(
+  (label) => `'${label.replace(/'/g, "''")}'`,
+).join(", ");
 
 const EXCLUDE_MODULE_FLAG_ROWS = `
   AND NOT (
@@ -184,24 +186,26 @@ function mapFleetRow(row, familyMeta) {
   const clientId = row.client_id;
   const type = toFrontendType(familyMeta.type);
   const name = row.display_name || row.row_name || row.item_key || "—";
-  const checkmkHost = row.checkmk_host_name && String(row.checkmk_host_name).trim()
-    ? String(row.checkmk_host_name).trim()
-    : null;
+  const checkmkHost =
+    row.checkmk_host_name && String(row.checkmk_host_name).trim()
+      ? String(row.checkmk_host_name).trim()
+      : null;
   const checkmkMapping = checkmkHost
     ? {
         checkmk_host_name: checkmkHost,
         checkmk_site: row.checkmk_site || null,
         checkmk_service_name: row.checkmk_service_name || null,
-        is_active: true
+        is_active: true,
       }
     : null;
 
   const rmmSource = String(row.rmm_source || "").trim();
   const rmmAgentId = String(row.rmm_agent_id || "").trim() || null;
   const isRmm = rmmSource === "rmm" || Boolean(rmmAgentId);
-  const agentOnline = row.rmm_agent_online === true || row.rmm_agent_online === false
-    ? row.rmm_agent_online
-    : undefined;
+  const agentOnline =
+    row.rmm_agent_online === true || row.rmm_agent_online === false
+      ? row.rmm_agent_online
+      : undefined;
   const updates = parseJsonField(row.rmm_updates);
   const disks = parseJsonField(row.rmm_disks);
   const licences = parseJsonField(row.licences);
@@ -241,11 +245,11 @@ function mapFleetRow(row, familyMeta) {
     ipNonFixe: row.ip_non_fixe === true || row.ip_non_fixe === "true" || undefined,
     checkmk_host_name: checkmkHost || undefined,
     checkmk_site: row.checkmk_site || undefined,
-    checkmk_service_name: row.checkmk_service_name || undefined
+    checkmk_service_name: row.checkmk_service_name || undefined,
   };
 
   // Drop undefined keys to keep payload small.
-  Object.keys(rawData).forEach(key => {
+  Object.keys(rawData).forEach((key) => {
     if (rawData[key] === undefined) delete rawData[key];
   });
 
@@ -253,11 +257,12 @@ function mapFleetRow(row, familyMeta) {
     id: dbId,
     dbId,
     clientId,
-    clientName: row.client_name && String(row.client_name).trim()
-      ? String(row.client_name).trim()
-      : clientId != null
-        ? String(clientId)
-        : "",
+    clientName:
+      row.client_name && String(row.client_name).trim()
+        ? String(row.client_name).trim()
+        : clientId != null
+          ? String(clientId)
+          : "",
     type,
     family: familyMeta.family,
     name,
@@ -279,19 +284,21 @@ function mapFleetRow(row, familyMeta) {
     agentOnline: type === "Ordinateurs" || type === "Servers" ? agentOnline : undefined,
     agentManaged: type === "Ordinateurs" || type === "Servers" ? isRmm : undefined,
     rmmAgentId: type === "Ordinateurs" || type === "Servers" ? rmmAgentId : undefined,
-    agentVersion: type === "Ordinateurs" || type === "Servers" ? row.rmm_agent_version || null : undefined,
+    agentVersion:
+      type === "Ordinateurs" || type === "Servers" ? row.rmm_agent_version || null : undefined,
     checkmkMapping,
     rawData,
-    is_active: parseEquipmentActiveFlag(
-      row.data_actif,
-      row.data_active,
-      row.data_is_active_camel,
-      row.data_is_active_flag,
-      row.is_active
-    ) !== false,
+    is_active:
+      parseEquipmentActiveFlag(
+        row.data_actif,
+        row.data_active,
+        row.data_is_active_camel,
+        row.data_is_active_flag,
+        row.is_active,
+      ) !== false,
     createdAt: row.created_at || null,
     created_at: row.created_at || null,
-    status: "unknown"
+    status: "unknown",
   };
 }
 
@@ -319,30 +326,30 @@ async function queryFamilyFleet(familyMeta) {
  */
 export async function fetchEquipmentFleetList() {
   const batches = await Promise.all(
-    PURGE_HARDWARE_FAMILIES.map(async familyMeta => {
+    PURGE_HARDWARE_FAMILIES.map(async (familyMeta) => {
       const rows = await queryFamilyFleet(familyMeta);
       return rows
-        .filter(row => {
+        .filter((row) => {
           // Match mapClientHardwareEquipment: hide inactive ordinateurs.
           if (familyMeta.type === "Ordinateurs" && row.is_active === false) return false;
           return true;
         })
-        .map(row => mapFleetRow(row, familyMeta));
-    })
+        .map((row) => mapFleetRow(row, familyMeta));
+    }),
   );
 
   const items = batches.flat();
   items.sort((a, b) => {
     const byClient = String(a.clientName || "").localeCompare(String(b.clientName || ""), "fr", {
-      sensitivity: "base"
+      sensitivity: "base",
     });
     if (byClient !== 0) return byClient;
     const byType = String(a.type || "").localeCompare(String(b.type || ""), "fr", {
-      sensitivity: "base"
+      sensitivity: "base",
     });
     if (byType !== 0) return byType;
     return String(a.name || "").localeCompare(String(b.name || ""), "fr", {
-      sensitivity: "base"
+      sensitivity: "base",
     });
   });
   return items;

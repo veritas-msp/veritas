@@ -6,13 +6,13 @@ import {
   SUPERVISION_ALERT_CRITERIA,
   getSupervisionAlertRules,
   isRetiredSupervisionCriterion,
-  isSupervisionCriterionEnabled
+  isSupervisionCriterionEnabled,
 } from "./supervisionAlertRules.js";
 import { getCheckmkMonitoringSettings, isCheckmkSyncStale } from "./checkmkMonitoringSettings.js";
 import {
   areMonitoringAlertsEnabled,
   isAlertSuspensionActive,
-  resolveAlertStatusFromSettings
+  resolveAlertStatusFromSettings,
 } from "./equipmentMonitoringAlerts.js";
 import { isClientMonitoringAlertsSuspended } from "./clientMonitoringAlerts.js";
 
@@ -20,7 +20,7 @@ const ACTIVE_STATUSES = new Set(["open", "acked", "linked"]);
 const CLOSE_REASONS = new Set(["resolved", "dismissed"]);
 /** Avoid reopening the same resolved alert when a sync runs again too soon. */
 const ALERT_REOPEN_COOLDOWN_MS = 5 * 60 * 1000;
-const CRITERION_LABEL_BY_KEY = new Map(SUPERVISION_ALERT_CRITERIA.map(c => [c.key, c.label]));
+const CRITERION_LABEL_BY_KEY = new Map(SUPERVISION_ALERT_CRITERIA.map((c) => [c.key, c.label]));
 
 function msSince(value) {
   if (!value) return Number.POSITIVE_INFINITY;
@@ -37,7 +37,9 @@ function sameAlertFingerprint(existingMeta, nextMeta) {
 }
 
 function isBareAlertText(value) {
-  return /^(warning|critical|crit|warn|info|monitor_warning|monitor_critical)$/i.test(String(value || "").trim());
+  return /^(warning|critical|crit|warn|info|monitor_warning|monitor_critical)$/i.test(
+    String(value || "").trim(),
+  );
 }
 
 function isCrypticMonitorTitle(value) {
@@ -56,7 +58,8 @@ function isRicherAlertText(next, prev) {
   if (/\bsince\s+le\b/i.test(b) && !/\bsince\s+le\b/i.test(a)) return true;
   if (isBareAlertText(b) && !isBareAlertText(a)) return true;
   if (isCrypticMonitorTitle(b) && !isCrypticMonitorTitle(a)) return true;
-  if ((a.includes(" - ") || a.includes(" — ")) && !(b.includes(" - ") || b.includes(" — "))) return true;
+  if ((a.includes(" - ") || a.includes(" — ")) && !(b.includes(" - ") || b.includes(" — ")))
+    return true;
   if (a.length >= b.length + 4) return true;
   return false;
 }
@@ -114,12 +117,7 @@ const ALERT_ACTOR_JOINS = `
 
 function resolveAlertClientName(row) {
   const meta = row?.meta && typeof row.meta === "object" ? row.meta : {};
-  return String(
-    row?.client_name ||
-      meta.clientName ||
-      meta.client_name ||
-      ""
-  ).trim() || null;
+  return String(row?.client_name || meta.clientName || meta.client_name || "").trim() || null;
 }
 
 function mapAlert(row) {
@@ -165,7 +163,7 @@ function mapAlert(row) {
     deletedBy: row.deleted_by || null,
     lastSeenAt: row.last_seen_at,
     createdAt: row.created_at,
-    updatedAt: row.updated_at
+    updatedAt: row.updated_at,
   };
 }
 
@@ -173,14 +171,14 @@ function mapAlert(row) {
 function attachMergeRelations(alerts = []) {
   const list = Array.isArray(alerts) ? alerts.filter(Boolean) : [];
   if (!list.length) return list;
-  const byId = new Map(list.map(alert => [String(alert.id), alert]));
+  const byId = new Map(list.map((alert) => [String(alert.id), alert]));
   const childCountByParent = new Map();
   for (const alert of list) {
     const parentId = String(alert.parentAlertId || "").trim();
     if (!parentId) continue;
     childCountByParent.set(parentId, (childCountByParent.get(parentId) || 0) + 1);
   }
-  return list.map(alert => {
+  return list.map((alert) => {
     const id = String(alert.id);
     const parentId = String(alert.parentAlertId || "").trim() || null;
     const parent = parentId ? byId.get(parentId) : null;
@@ -189,7 +187,7 @@ function attachMergeRelations(alerts = []) {
       parentAlertId: parentId,
       parentQueueItemId: parent?.queueItemId || alert.parentQueueItemId || null,
       parentTitle: parent?.title || alert.parentTitle || null,
-      childCount: childCountByParent.get(id) || Number(alert.childCount) || 0
+      childCount: childCountByParent.get(id) || Number(alert.childCount) || 0,
     };
   });
 }
@@ -213,19 +211,14 @@ function mapEvent(row) {
     newStatus: row.new_status,
     note: row.note,
     meta: row.meta || {},
-    createdAt: row.created_at
+    createdAt: row.created_at,
   };
 }
 
-async function insertEvent(client, {
-  alertId,
-  action,
-  actorUserId,
-  oldStatus,
-  newStatus,
-  note,
-  meta
-}) {
+async function insertEvent(
+  client,
+  { alertId, action, actorUserId, oldStatus, newStatus, note, meta },
+) {
   const result = await client.query(
     `INSERT INTO v_b_supervision_alert_events
       (alert_id, action, actor_user_id, old_status, new_status, note, meta)
@@ -238,8 +231,8 @@ async function insertEvent(client, {
       oldStatus || null,
       newStatus || null,
       note || null,
-      JSON.stringify(meta || {})
-    ]
+      JSON.stringify(meta || {}),
+    ],
   );
   return mapEvent(result.rows[0]);
 }
@@ -247,13 +240,15 @@ async function insertEvent(client, {
 async function getAlertByQueueItemId(client, queueItemId) {
   const result = await client.query(
     `SELECT * FROM v_b_supervision_alerts WHERE queue_item_id = $1 LIMIT 1`,
-    [queueItemId]
+    [queueItemId],
   );
   return result.rows[0] || null;
 }
 
 function isRetiredIpAlertTitle(title) {
-  const t = String(title || "").trim().toLowerCase();
+  const t = String(title || "")
+    .trim()
+    .toLowerCase();
   if (!t) return false;
   return (
     t === "ip not set" ||
@@ -276,12 +271,12 @@ function isRetiredCentreAlert(alert) {
 export async function autoResolveRetiredSupervisionAlerts(alerts = []) {
   const ids = (Array.isArray(alerts) ? alerts : [])
     .filter(isRetiredCentreAlert)
-    .map(a => a.queueItemId)
+    .map((a) => a.queueItemId)
     .filter(Boolean);
   if (!ids.length) return 0;
   return autoResolveSupervisionAlertsByQueueItemIds(ids, {
     reason: "criterion_retired",
-    meta: { source: "criterion_retired", retiredCriterion: "missing_ip" }
+    meta: { source: "criterion_retired", retiredCriterion: "missing_ip" },
   });
 }
 
@@ -300,14 +295,14 @@ export async function listActiveSupervisionAlerts() {
          ELSE 2
        END,
        COALESCE(a.created_at, a.last_seen_at) ASC`,
-    [["open", "acked", "linked"]]
+    [["open", "acked", "linked"]],
   );
   const mapped = result.rows.map(mapAlert).filter(Boolean);
   const retired = mapped.filter(isRetiredCentreAlert);
   if (retired.length) {
     await autoResolveRetiredSupervisionAlerts(retired).catch(() => 0);
   }
-  const active = mapped.filter(a => !isRetiredCentreAlert(a));
+  const active = mapped.filter((a) => !isRetiredCentreAlert(a));
   const enriched = await enrichSupervisionAlertsLiveContext(active);
   return attachMergeRelations(enriched);
 }
@@ -316,14 +311,22 @@ function inferLifecycleCriterionKey(alert) {
   const existing = String(alert?.meta?.criterionKey || "").trim();
   if (existing) return existing;
   const t = `${alert?.title || ""} ${alert?.label || ""}`.toLowerCase();
-  if (/\bgarantie\b/.test(t) && (/\bbientôt\b/.test(t) || /\bsoon\b/.test(t) || /\bexpire le\b/.test(t))) return "warranty_soon";
+  if (
+    /\bgarantie\b/.test(t) &&
+    (/\bbientôt\b/.test(t) || /\bsoon\b/.test(t) || /\bexpire le\b/.test(t))
+  )
+    return "warranty_soon";
   if (/\bgarantie\b/.test(t) && /\bexpir/.test(t)) return "warranty_expired";
-  if ((/licence de maintenance|maintenance license/).test(t) && (/\bbientôt\b/.test(t) || /\bsoon\b/.test(t) || /\bexpire le\b/.test(t))) {
+  if (
+    /licence de maintenance|maintenance license/.test(t) &&
+    (/\bbientôt\b/.test(t) || /\bsoon\b/.test(t) || /\bexpire le\b/.test(t))
+  ) {
     return "maintenance_soon";
   }
   if (/licence de maintenance|maintenance license/.test(t)) return "maintenance_expired";
   if (/\bbatterie\b/.test(t) && /\bsurveiller\b/.test(t)) return "battery_soon";
-  if (/\bbatterie\b/.test(t) && (/\bremplacer\b/.test(t) || /\bexpir/.test(t))) return "battery_expired";
+  if (/\bbatterie\b/.test(t) && (/\bremplacer\b/.test(t) || /\bexpir/.test(t)))
+    return "battery_expired";
   return null;
 }
 
@@ -333,7 +336,7 @@ function emaSettingsFromRow(row) {
     alertsEnabled: row.alerts_enabled !== false,
     suspensionType: row.suspension_type || null,
     suspendedUntil: row.suspended_until || null,
-    suspensionReason: row.suspension_reason || null
+    suspensionReason: row.suspension_reason || null,
   };
 }
 
@@ -341,12 +344,14 @@ export async function enrichSupervisionAlertsLiveContext(alerts = []) {
   const list = Array.isArray(alerts) ? alerts.filter(Boolean) : [];
   if (!list.length) return list;
 
-  const equipmentIds = [...new Set(list.map(a => String(a.equipmentId || "").trim()).filter(isUuid))];
+  const equipmentIds = [
+    ...new Set(list.map((a) => String(a.equipmentId || "").trim()).filter(isUuid)),
+  ];
   const clientIds = [
-    ...new Set(list.map(a => Number(a.clientId)).filter(id => Number.isFinite(id) && id > 0))
+    ...new Set(list.map((a) => Number(a.clientId)).filter((id) => Number.isFinite(id) && id > 0)),
   ];
   const linkedTicketIds = [
-    ...new Set(list.map(a => String(a.linkedTicketId || "").trim()).filter(isUuid))
+    ...new Set(list.map((a) => String(a.linkedTicketId || "").trim()).filter(isUuid)),
   ];
 
   const [mkSettings, rules, mkRes, emaRes, clientRes, eqRes, ticketNumberById] = await Promise.all([
@@ -357,7 +362,7 @@ export async function enrichSupervisionAlertsLiveContext(alerts = []) {
           `SELECT equipment_id, last_synced_at, checkmk_host_name, checkmk_site
              FROM v_b_equipment_checkmk_monitoring
             WHERE equipment_id = ANY($1::uuid[])`,
-          [equipmentIds]
+          [equipmentIds],
         )
       : { rows: [] },
     equipmentIds.length
@@ -366,7 +371,7 @@ export async function enrichSupervisionAlertsLiveContext(alerts = []) {
                   suspension_type, suspended_until, suspension_reason
              FROM v_b_equipment_monitoring_alerts
             WHERE equipment_id = ANY($1::uuid[])`,
-          [equipmentIds]
+          [equipmentIds],
         )
       : { rows: [] },
     clientIds.length
@@ -377,7 +382,7 @@ export async function enrichSupervisionAlertsLiveContext(alerts = []) {
                   monitoring_alerts_suspension_reason
              FROM v_b_clients
             WHERE id = ANY($1::bigint[])`,
-          [clientIds]
+          [clientIds],
         )
       : { rows: [] },
     equipmentIds.length
@@ -409,23 +414,21 @@ export async function enrichSupervisionAlertsLiveContext(alerts = []) {
                   ) AS model
              FROM v_b_clients_m_custom_equipment
             WHERE id = ANY($1::uuid[])`,
-          [equipmentIds]
+          [equipmentIds],
         )
       : { rows: [] },
-    lookupTicketNumbersByIds(linkedTicketIds)
+    lookupTicketNumbersByIds(linkedTicketIds),
   ]);
 
-  const mkByEq = new Map(
-    (mkRes.rows || []).map(row => [String(row.equipment_id), row])
-  );
+  const mkByEq = new Map((mkRes.rows || []).map((row) => [String(row.equipment_id), row]));
   const emaByEqClient = new Map();
   for (const row of emaRes.rows || []) {
     emaByEqClient.set(`${row.client_id}:${row.equipment_id}`, row);
   }
-  const clientById = new Map((clientRes.rows || []).map(row => [Number(row.id), row]));
-  const eqById = new Map((eqRes.rows || []).map(row => [String(row.id), row]));
+  const clientById = new Map((clientRes.rows || []).map((row) => [Number(row.id), row]));
+  const eqById = new Map((eqRes.rows || []).map((row) => [String(row.id), row]));
 
-  return list.map(alert => {
+  return list.map((alert) => {
     const eqId = String(alert.equipmentId || "").trim();
     const mk = mkByEq.get(eqId);
     const eq = eqById.get(eqId);
@@ -434,7 +437,7 @@ export async function enrichSupervisionAlertsLiveContext(alerts = []) {
     const eqSettings = emaSettingsFromRow(ema);
     const clientSuspended = isClientMonitoringAlertsSuspended({
       suspensionType: clientRow?.monitoring_alerts_suspension_type || null,
-      suspendedUntil: clientRow?.monitoring_alerts_suspended_until || null
+      suspendedUntil: clientRow?.monitoring_alerts_suspended_until || null,
     });
     const eqMuted = eqSettings ? !areMonitoringAlertsEnabled(eqSettings) : false;
     const muted = Boolean(clientSuspended || eqMuted);
@@ -442,9 +445,7 @@ export async function enrichSupervisionAlertsLiveContext(alerts = []) {
     if (clientSuspended) muteStatus = "client_suspended";
     else if (eqSettings) muteStatus = resolveAlertStatusFromSettings(eqSettings);
     const lastSyncedAt = mk?.last_synced_at || alert.meta?.lastSyncedAt || null;
-    const stale = lastSyncedAt
-      ? isCheckmkSyncStale(lastSyncedAt, mkSettings?.staleAfterMs)
-      : true;
+    const stale = lastSyncedAt ? isCheckmkSyncStale(lastSyncedAt, mkSettings?.staleAfterMs) : true;
     const family = String(alert.meta?.family || ema?.equipment_family || "").trim() || null;
     const criterionKey = inferLifecycleCriterionKey(alert);
     const ruleEnabled =
@@ -455,10 +456,7 @@ export async function enrichSupervisionAlertsLiveContext(alerts = []) {
     const serial = eq?.serial || alert.meta?.serial || null;
     const mac = eq?.mac || alert.meta?.mac || null;
     const model = eq?.model || alert.meta?.model || null;
-    const equipmentName =
-      alert.meta?.equipmentName ||
-      eq?.display_name ||
-      null;
+    const equipmentName = alert.meta?.equipmentName || eq?.display_name || null;
     const linkedTicketId = String(alert.linkedTicketId || "").trim() || null;
     const linkedTicketNumber =
       (linkedTicketId && ticketNumberById.get(linkedTicketId)) ||
@@ -480,11 +478,10 @@ export async function enrichSupervisionAlertsLiveContext(alerts = []) {
       model: model || null,
       muted,
       muteStatus,
-      mutedUntil: eqSettings?.suspendedUntil || clientRow?.monitoring_alerts_suspended_until || null,
+      mutedUntil:
+        eqSettings?.suspendedUntil || clientRow?.monitoring_alerts_suspended_until || null,
       muteReason:
-        eqSettings?.suspensionReason ||
-        clientRow?.monitoring_alerts_suspension_reason ||
-        null,
+        eqSettings?.suspensionReason || clientRow?.monitoring_alerts_suspension_reason || null,
       family,
       ruleEnabled,
       eqAlertsEnabled: eqSettings == null ? true : eqSettings.alertsEnabled !== false,
@@ -496,8 +493,8 @@ export async function enrichSupervisionAlertsLiveContext(alerts = []) {
         ...(ip && !alert.meta?.ip ? { ip } : {}),
         ...(linkedTicketNumber && !alert.meta?.linkedTicketNumber
           ? { linkedTicketNumber: String(linkedTicketNumber) }
-          : {})
-      }
+          : {}),
+      },
     };
   });
 }
@@ -512,7 +509,7 @@ export async function getSupervisionAlertById(alertId) {
      ${ALERT_ACTOR_JOINS}
      WHERE a.id = $1::uuid
      LIMIT 1`,
-    [id]
+    [id],
   );
   const mapped = mapAlert(result.rows[0]);
   if (!mapped) return null;
@@ -534,7 +531,7 @@ export async function getSupervisionAlertDiagnostic(alertId) {
     criterionKey ? `règle ${criterionKey}` : null,
     alert.ruleEnabled === false ? "règle actuellement désactivée" : null,
     alert.stale ? "snapshot CheckMK périmé" : null,
-    alert.muted ? `alertes fiche : ${alert.muteStatus}` : null
+    alert.muted ? `alertes fiche : ${alert.muteStatus}` : null,
   ]
     .filter(Boolean)
     .join(" · ");
@@ -543,7 +540,7 @@ export async function getSupervisionAlertDiagnostic(alertId) {
       ? [
           lastAction?.action || alert.closedReason || "closed",
           lastAction?.note || null,
-          alert.meta?.autoResolved ? "auto-resolve (retour OK)" : null
+          alert.meta?.autoResolved ? "auto-resolve (retour OK)" : null,
         ]
           .filter(Boolean)
           .join(" · ")
@@ -573,10 +570,10 @@ export async function getSupervisionAlertDiagnostic(alertId) {
             action: lastAction.action,
             at: lastAction.createdAt,
             actor: lastAction.actorName || null,
-            note: lastAction.note || null
+            note: lastAction.note || null,
           }
-        : null
-    }
+        : null,
+    },
   };
 }
 
@@ -592,7 +589,7 @@ export async function listOpenSupervisionAlertsForEquipment(equipmentId) {
        AND a.status = ANY($2)
        AND a.deleted_at IS NULL
      ORDER BY a.updated_at DESC`,
-    [id, ["open", "acked", "linked"]]
+    [id, ["open", "acked", "linked"]],
   );
   return result.rows.map(mapAlert);
 }
@@ -601,16 +598,18 @@ export async function listOpenSupervisionAlertsForEquipment(equipmentId) {
  * Ferme automatiquement des alertes encore actives (retour OK côté monitoring).
  * Ne touche pas aux alertes dismiss manuellement déjà closed.
  */
-export async function autoResolveSupervisionAlertsByQueueItemIds(queueItemIds = [], {
-  reason = "monitoring_ok",
-  meta = {}
-} = {}) {
+export async function autoResolveSupervisionAlertsByQueueItemIds(
+  queueItemIds = [],
+  { reason = "monitoring_ok", meta = {} } = {},
+) {
   await ensureSupervisionAlertsSchema();
-  const ids = [...new Set(
-    (Array.isArray(queueItemIds) ? queueItemIds : [])
-      .map(id => String(id || "").trim())
-      .filter(Boolean)
-  )];
+  const ids = [
+    ...new Set(
+      (Array.isArray(queueItemIds) ? queueItemIds : [])
+        .map((id) => String(id || "").trim())
+        .filter(Boolean),
+    ),
+  ];
   if (!ids.length) return 0;
 
   const client = await pool.connect();
@@ -622,7 +621,7 @@ export async function autoResolveSupervisionAlertsByQueueItemIds(queueItemIds = 
         WHERE queue_item_id = ANY($1::text[])
           AND status = ANY($2::text[])
           AND deleted_at IS NULL`,
-      [ids, ["open", "acked", "linked"]]
+      [ids, ["open", "acked", "linked"]],
     );
     for (const row of open.rows) {
       const updated = await client.query(
@@ -642,9 +641,9 @@ export async function autoResolveSupervisionAlertsByQueueItemIds(queueItemIds = 
           JSON.stringify({
             ...(meta && typeof meta === "object" ? meta : {}),
             autoResolved: true,
-            autoResolveReason: reason
-          })
-        ]
+            autoResolveReason: reason,
+          }),
+        ],
       );
       const next = updated.rows[0];
       if (!next) continue;
@@ -655,7 +654,7 @@ export async function autoResolveSupervisionAlertsByQueueItemIds(queueItemIds = 
         oldStatus: row.status,
         newStatus: "closed",
         note: `Auto-resolved (${reason})`,
-        meta: { source: "auto_resolve", reason }
+        meta: { source: "auto_resolve", reason },
       });
       resolved += 1;
       broadcastSupervisionAlertUpdate({
@@ -663,7 +662,7 @@ export async function autoResolveSupervisionAlertsByQueueItemIds(queueItemIds = 
         action: "resolved",
         alert: mapAlert(next),
         event: null,
-        actorUserId: null
+        actorUserId: null,
       });
     }
     await client.query("COMMIT");
@@ -702,21 +701,20 @@ export async function ensureSupervisionAlertsSeen(items = []) {
         raw?.client_name ||
         raw?.equipment?.clientName ||
         raw?.meta?.clientName ||
-        ""
+        "",
     ).trim();
     const baseMeta = raw?.meta && typeof raw.meta === "object" ? { ...raw.meta } : {};
     if (clientName && !baseMeta.clientName) baseMeta.clientName = clientName;
     const raisedAtRaw =
-      raw?.raisedAt ||
-      raw?.raised_at ||
-      baseMeta.checkmkAlertAt ||
-      baseMeta.raisedAt ||
-      null;
+      raw?.raisedAt || raw?.raised_at || baseMeta.checkmkAlertAt || baseMeta.raisedAt || null;
     let raisedAt = null;
     if (raisedAtRaw) {
-      const ms = typeof raisedAtRaw === "number"
-        ? (raisedAtRaw < 1e12 ? raisedAtRaw * 1000 : raisedAtRaw)
-        : new Date(raisedAtRaw).getTime();
+      const ms =
+        typeof raisedAtRaw === "number"
+          ? raisedAtRaw < 1e12
+            ? raisedAtRaw * 1000
+            : raisedAtRaw
+          : new Date(raisedAtRaw).getTime();
       if (Number.isFinite(ms) && ms > 0) {
         raisedAt = new Date(ms).toISOString();
         if (!baseMeta.checkmkAlertAt) baseMeta.checkmkAlertAt = raisedAt;
@@ -733,17 +731,17 @@ export async function ensureSupervisionAlertsSeen(items = []) {
       subtitle: raw?.subtitle || null,
       label: clip(raw?.label, 255),
       raisedAt,
-      meta: baseMeta
+      meta: baseMeta,
     });
     if (normalized.length >= 500) break;
   }
   if (!normalized.length) return [];
 
-  const ids = normalized.map(item => item.queueItemId);
+  const ids = normalized.map((item) => item.queueItemId);
   const existing = await listSupervisionAlertsByQueueItemIds(ids, { includeDeleted: true });
-  const existingById = new Map(existing.map(alert => [alert.queueItemId, alert]));
-  const missing = normalized.filter(item => !existingById.has(item.queueItemId));
-  const reopenable = normalized.filter(item => {
+  const existingById = new Map(existing.map((alert) => [alert.queueItemId, alert]));
+  const missing = normalized.filter((item) => !existingById.has(item.queueItemId));
+  const reopenable = normalized.filter((item) => {
     const alert = existingById.get(item.queueItemId);
     if (!alert) return false;
     if (alert.deletedAt) {
@@ -751,21 +749,28 @@ export async function ensureSupervisionAlertsSeen(items = []) {
     }
     if (alert?.status === "closed" && alert?.closedReason === "resolved") {
       // Same issue coming back immediately after resolve/sync → keep it closed.
-      if (sameAlertFingerprint(alert.meta, item.meta) && msSince(alert.closedAt || alert.lastSeenAt) < ALERT_REOPEN_COOLDOWN_MS) {
+      if (
+        sameAlertFingerprint(alert.meta, item.meta) &&
+        msSince(alert.closedAt || alert.lastSeenAt) < ALERT_REOPEN_COOLDOWN_MS
+      ) {
         return false;
       }
       return msSince(alert.closedAt) >= ALERT_REOPEN_COOLDOWN_MS;
     }
     return false;
   });
-  const enrichable = normalized.filter(item => {
+  const enrichable = normalized.filter((item) => {
     const alert = existingById.get(item.queueItemId);
     if (!alert || alert.deletedAt || !ACTIVE_STATUSES.has(alert.status)) return false;
     const incomingAlertAt = String(item.raisedAt || item.meta?.checkmkAlertAt || "").trim();
     const existingAlertAt = String(alert.meta?.checkmkAlertAt || "").trim();
     const alertAtChanged = Boolean(incomingAlertAt && incomingAlertAt !== existingAlertAt);
     // Touch last_seen even when text is identical so the row stays warm.
-    if (sameAlertFingerprint(alert.meta, item.meta) && !alertAtChanged && msSince(alert.lastSeenAt) < 30 * 1000) {
+    if (
+      sameAlertFingerprint(alert.meta, item.meta) &&
+      !alertAtChanged &&
+      msSince(alert.lastSeenAt) < 30 * 1000
+    ) {
       return false;
     }
     return (
@@ -780,7 +785,7 @@ export async function ensureSupervisionAlertsSeen(items = []) {
   });
 
   if (!missing.length && !reopenable.length && !enrichable.length) {
-    return existing.filter(alert => !alert.deletedAt);
+    return existing.filter((alert) => !alert.deletedAt);
   }
 
   const client = await pool.connect();
@@ -804,8 +809,8 @@ export async function ensureSupervisionAlertsSeen(items = []) {
           item.subtitle,
           item.label,
           JSON.stringify(item.meta || {}),
-          item.raisedAt || null
-        ]
+          item.raisedAt || null,
+        ],
       );
       const row = insert.rows[0];
       if (!row) continue;
@@ -816,7 +821,7 @@ export async function ensureSupervisionAlertsSeen(items = []) {
         oldStatus: null,
         newStatus: "open",
         note: null,
-        meta: { source: "seen" }
+        meta: { source: "seen" },
       });
     }
     for (const item of reopenable) {
@@ -842,7 +847,15 @@ export async function ensureSupervisionAlertsSeen(items = []) {
              updated_at = NOW()
          WHERE id = $1::uuid
          RETURNING *`,
-        [current.id, item.severity, item.title, item.subtitle, item.label, JSON.stringify(item.meta || {}), item.raisedAt || null]
+        [
+          current.id,
+          item.severity,
+          item.title,
+          item.subtitle,
+          item.label,
+          JSON.stringify(item.meta || {}),
+          item.raisedAt || null,
+        ],
       );
       const row = updated.rows[0];
       if (!row) continue;
@@ -853,7 +866,10 @@ export async function ensureSupervisionAlertsSeen(items = []) {
         oldStatus: current.status,
         newStatus: "open",
         note: null,
-        meta: { source: "seen", reason: current.deletedAt ? "restored_from_trash" : "issue_recurring" }
+        meta: {
+          source: "seen",
+          reason: current.deletedAt ? "restored_from_trash" : "issue_recurring",
+        },
       });
     }
     for (const item of enrichable) {
@@ -861,7 +877,9 @@ export async function ensureSupervisionAlertsSeen(items = []) {
       if (!current?.id) continue;
       const nextTitle = isRicherAlertText(item.title, current.title) ? item.title : current.title;
       const nextLabel = isRicherAlertText(item.label, current.label) ? item.label : current.label;
-      const nextSubtitle = isRicherAlertText(item.subtitle, current.subtitle) ? item.subtitle : current.subtitle;
+      const nextSubtitle = isRicherAlertText(item.subtitle, current.subtitle)
+        ? item.subtitle
+        : current.subtitle;
       await client.query(
         `UPDATE v_b_supervision_alerts
          SET title = COALESCE($2, title),
@@ -882,8 +900,8 @@ export async function ensureSupervisionAlertsSeen(items = []) {
           item.severity,
           JSON.stringify(item.meta || {}),
           [...ACTIVE_STATUSES],
-          item.raisedAt || null
-        ]
+          item.raisedAt || null,
+        ],
       );
     }
     await client.query("COMMIT");
@@ -898,9 +916,18 @@ export async function ensureSupervisionAlertsSeen(items = []) {
 }
 
 /** All persisted states (incl. closed) for the given queue item ids — used to hide dismissed/resolved alerts. */
-export async function listSupervisionAlertsByQueueItemIds(queueItemIds = [], { includeDeleted = false } = {}) {
+export async function listSupervisionAlertsByQueueItemIds(
+  queueItemIds = [],
+  { includeDeleted = false } = {},
+) {
   await ensureSupervisionAlertsSchema();
-  const ids = [...new Set((Array.isArray(queueItemIds) ? queueItemIds : []).map(id => String(id || "").trim()).filter(Boolean))];
+  const ids = [
+    ...new Set(
+      (Array.isArray(queueItemIds) ? queueItemIds : [])
+        .map((id) => String(id || "").trim())
+        .filter(Boolean),
+    ),
+  ];
   if (!ids.length) return [];
   const result = await pool.query(
     `SELECT ${ALERT_SELECT_WITH_ACTORS}
@@ -909,7 +936,7 @@ export async function listSupervisionAlertsByQueueItemIds(queueItemIds = [], { i
      WHERE a.queue_item_id = ANY($1::text[])
        ${includeDeleted ? "" : "AND a.deleted_at IS NULL"}
      ORDER BY a.updated_at DESC`,
-    [ids]
+    [ids],
   );
   return result.rows.map(mapAlert);
 }
@@ -922,7 +949,7 @@ export async function listSupervisionAlertHistory({
   query = null,
   equipmentId = null,
   clientId = null,
-  trash = false
+  trash = false,
 } = {}) {
   await ensureSupervisionAlertsSchema();
   const params = [];
@@ -1008,7 +1035,7 @@ export async function listSupervisionAlertHistory({
         OR LOWER(COALESCE(ce.data->>'modele', '')) LIKE ${p}
         OR LOWER(COALESCE(ce.data->>'model', '')) LIKE ${p}
         OR LOWER(COALESCE(mk.checkmk_host_name, '')) LIKE ${p}
-        OR LOWER(COALESCE(mk.checkmk_site, '')) LIKE ${p})`
+        OR LOWER(COALESCE(mk.checkmk_site, '')) LIKE ${p})`,
     );
   }
 
@@ -1030,49 +1057,79 @@ export async function listSupervisionAlertHistory({
      WHERE ${where.length ? where.join(" AND ") : "TRUE"}
      ORDER BY COALESCE(a.deleted_at, a.closed_at, a.updated_at, a.created_at) DESC
      LIMIT $${params.length - 1} OFFSET $${params.length}`,
-    params
+    params,
   );
   return attachLinkedTicketNumbers(result.rows.map(mapAlert));
 }
 
 function inferCriterionSeverity(criterionKey) {
-  const key = String(criterionKey || "").trim().toLowerCase();
-  if (["monitor_critical", "agent_offline", "disk_critical", "maintenance_expired", "battery_expired", "warranty_expired"].includes(key)) {
+  const key = String(criterionKey || "")
+    .trim()
+    .toLowerCase();
+  if (
+    [
+      "monitor_critical",
+      "agent_offline",
+      "disk_critical",
+      "maintenance_expired",
+      "battery_expired",
+      "warranty_expired",
+    ].includes(key)
+  ) {
     return "critical";
   }
-  if (["monitor_warning", "disk_warn", "updates_pending", "warranty_soon", "maintenance_soon", "battery_soon", "unmapped", "no_data"].includes(key)) {
+  if (
+    [
+      "monitor_warning",
+      "disk_warn",
+      "updates_pending",
+      "warranty_soon",
+      "maintenance_soon",
+      "battery_soon",
+      "unmapped",
+      "no_data",
+    ].includes(key)
+  ) {
     return "warning";
   }
   return "info";
 }
 
 function isUuid(value) {
-  return /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(String(value || "").trim());
+  return /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(
+    String(value || "").trim(),
+  );
 }
 
 async function lookupTicketNumbersByIds(ticketIds = []) {
-  const ids = [...new Set((Array.isArray(ticketIds) ? ticketIds : []).map(id => String(id || "").trim()).filter(isUuid))];
+  const ids = [
+    ...new Set(
+      (Array.isArray(ticketIds) ? ticketIds : [])
+        .map((id) => String(id || "").trim())
+        .filter(isUuid),
+    ),
+  ];
   if (!ids.length) return new Map();
   const result = await queryOrEmpty(
     `SELECT id::text AS id, ticket_number
        FROM v_b_tickets
       WHERE id = ANY($1::uuid[])`,
-    [ids]
+    [ids],
   );
   return new Map(
-    (result.rows || []).map(row => [
+    (result.rows || []).map((row) => [
       String(row.id),
-      row.ticket_number != null ? String(row.ticket_number) : null
-    ])
+      row.ticket_number != null ? String(row.ticket_number) : null,
+    ]),
   );
 }
 
 async function attachLinkedTicketNumbers(alerts = []) {
   const list = Array.isArray(alerts) ? alerts.filter(Boolean) : [];
   if (!list.length) return list;
-  const ticketIds = list.map(a => String(a.linkedTicketId || "").trim()).filter(isUuid);
+  const ticketIds = list.map((a) => String(a.linkedTicketId || "").trim()).filter(isUuid);
   const byId = await lookupTicketNumbersByIds(ticketIds);
-  return list.map(alert => {
+  return list.map((alert) => {
     const linkedTicketId = String(alert.linkedTicketId || "").trim() || null;
     const linkedTicketNumber =
       (linkedTicketId && byId.get(linkedTicketId)) ||
@@ -1085,8 +1142,10 @@ async function attachLinkedTicketNumbers(alerts = []) {
       linkedTicketNumber: String(linkedTicketNumber),
       meta: {
         ...(alert.meta && typeof alert.meta === "object" ? alert.meta : {}),
-        ...(alert.meta?.linkedTicketNumber ? {} : { linkedTicketNumber: String(linkedTicketNumber) })
-      }
+        ...(alert.meta?.linkedTicketNumber
+          ? {}
+          : { linkedTicketNumber: String(linkedTicketNumber) }),
+      },
     };
   });
 }
@@ -1103,11 +1162,7 @@ async function queryOrEmpty(sql, params) {
 /**
  * Unified recent alerts for an equipment detail history (same sources as inventory 30-day count).
  */
-export async function listRecentEquipmentAlerts({
-  equipmentId,
-  limit = 50,
-  days = 30
-} = {}) {
+export async function listRecentEquipmentAlerts({ equipmentId, limit = 50, days = 30 } = {}) {
   const id = String(equipmentId || "").trim();
   if (!id) return [];
 
@@ -1130,7 +1185,7 @@ export async function listRecentEquipmentAlerts({
        )
      ORDER BY a.created_at DESC
      LIMIT $3`,
-    [token, sinceDays, lim]
+    [token, sinceDays, lim],
   );
 
   let monitoringRows = [];
@@ -1143,7 +1198,7 @@ export async function listRecentEquipmentAlerts({
          AND LOWER(equipment_id::text) = $1
        ORDER BY created_at DESC
        LIMIT $3`,
-      [token, sinceDays, lim]
+      [token, sinceDays, lim],
     );
     monitoringRows = monitoring.rows || [];
   }
@@ -1165,7 +1220,7 @@ export async function listRecentEquipmentAlerts({
       severity: alert.severity || "warning",
       status: alert.status || "open",
       at: alert.createdAt || alert.updatedAt || alert.closedAt || null,
-      ticketId: alert.linkedTicketId || null
+      ticketId: alert.linkedTicketId || null,
     });
   }
 
@@ -1187,7 +1242,7 @@ export async function listRecentEquipmentAlerts({
       severity: inferCriterionSeverity(criterionKey),
       status: resolved ? "closed" : event.status === "pending" ? "open" : event.status || "open",
       at: event.created_at || null,
-      ticketId: event.ticket_id || null
+      ticketId: event.ticket_id || null,
     });
   }
 
@@ -1197,7 +1252,7 @@ export async function listRecentEquipmentAlerts({
        FROM v_b_equipment_checkmk_monitoring
        WHERE equipment_id = $1::uuid
        LIMIT 1`,
-      [token]
+      [token],
     );
     const monitoringData = mk.rows?.[0]?.monitoring_data || null;
     for (const row of listCheckmkHistoryItems(monitoringData, { days: sinceDays, limit: lim })) {
@@ -1223,14 +1278,12 @@ export async function getSupervisionAlertEvents(alertId) {
      LEFT JOIN v_b_users u ON u.id = e.actor_user_id
      WHERE e.alert_id = $1
      ORDER BY e.created_at DESC`,
-    [alertId]
+    [alertId],
   );
   const events = result.rows.map(mapEvent).filter(Boolean);
-  const ticketIds = events
-    .map(ev => String(ev.meta?.linkedTicketId || "").trim())
-    .filter(isUuid);
+  const ticketIds = events.map((ev) => String(ev.meta?.linkedTicketId || "").trim()).filter(isUuid);
   const byId = await lookupTicketNumbersByIds(ticketIds);
-  return events.map(ev => {
+  return events.map((ev) => {
     const linkedTicketId = String(ev.meta?.linkedTicketId || "").trim() || null;
     const linkedTicketNumber =
       (linkedTicketId && byId.get(linkedTicketId)) ||
@@ -1245,8 +1298,8 @@ export async function getSupervisionAlertEvents(alertId) {
       linkedEventId: ev.meta?.linkedEventId || null,
       meta: {
         ...(ev.meta && typeof ev.meta === "object" ? ev.meta : {}),
-        ...(linkedTicketNumber ? { linkedTicketNumber } : {})
-      }
+        ...(linkedTicketNumber ? { linkedTicketNumber } : {}),
+      },
     };
   });
 }
@@ -1268,7 +1321,7 @@ export async function upsertAndActOnSupervisionAlert({
   linkedTicketId,
   linkedTicketKind,
   linkedEventId,
-  closedReason
+  closedReason,
 }) {
   await ensureSupervisionAlertsSchema();
   if (!queueItemId) throw new Error("queueItemId required");
@@ -1283,7 +1336,9 @@ export async function upsertAndActOnSupervisionAlert({
     if (!resolvedDomain) throw new Error("domain required");
 
     const incomingMeta = meta && typeof meta === "object" ? { ...meta } : {};
-    const clientNameFromMeta = String(incomingMeta.clientName || incomingMeta.client_name || "").trim();
+    const clientNameFromMeta = String(
+      incomingMeta.clientName || incomingMeta.client_name || "",
+    ).trim();
     if (clientNameFromMeta) incomingMeta.clientName = clientNameFromMeta;
     const metaJson = Object.keys(incomingMeta).length ? JSON.stringify(incomingMeta) : null;
 
@@ -1303,8 +1358,8 @@ export async function upsertAndActOnSupervisionAlert({
           title || null,
           subtitle || null,
           label || null,
-          JSON.stringify(incomingMeta)
-        ]
+          JSON.stringify(incomingMeta),
+        ],
       );
       row = insert.rows[0];
       await insertEvent(client, {
@@ -1314,16 +1369,17 @@ export async function upsertAndActOnSupervisionAlert({
         oldStatus: null,
         newStatus: "open",
         note: null,
-        meta: { source: "upsert" }
+        meta: { source: "upsert" },
       });
     } else {
       const existingMeta = row.meta && typeof row.meta === "object" ? row.meta : {};
       const mergedMeta = {
         ...existingMeta,
-        ...incomingMeta
+        ...incomingMeta,
       };
       if (clientNameFromMeta) mergedMeta.clientName = clientNameFromMeta;
-      else if (existingMeta.clientName && !mergedMeta.clientName) mergedMeta.clientName = existingMeta.clientName;
+      else if (existingMeta.clientName && !mergedMeta.clientName)
+        mergedMeta.clientName = existingMeta.clientName;
       await client.query(
         `UPDATE v_b_supervision_alerts SET
           severity = COALESCE($2, severity),
@@ -1346,10 +1402,12 @@ export async function upsertAndActOnSupervisionAlert({
           title || null,
           subtitle || null,
           label || null,
-          metaJson ? JSON.stringify(mergedMeta) : null
-        ]
+          metaJson ? JSON.stringify(mergedMeta) : null,
+        ],
       );
-      const refreshed = await client.query(`SELECT * FROM v_b_supervision_alerts WHERE id = $1`, [row.id]);
+      const refreshed = await client.query(`SELECT * FROM v_b_supervision_alerts WHERE id = $1`, [
+        row.id,
+      ]);
       row = refreshed.rows[0];
     }
 
@@ -1357,7 +1415,7 @@ export async function upsertAndActOnSupervisionAlert({
     let newStatus = oldStatus;
     let eventAction = action;
     const patch = {
-      updated_at: now
+      updated_at: now,
     };
 
     if (action === "ack") {
@@ -1428,7 +1486,7 @@ export async function upsertAndActOnSupervisionAlert({
 
     const updated = await client.query(
       `UPDATE v_b_supervision_alerts SET ${sets.join(", ")} WHERE id = $1 RETURNING *`,
-      values
+      values,
     );
     row = updated.rows[0];
 
@@ -1438,7 +1496,7 @@ export async function upsertAndActOnSupervisionAlert({
       try {
         const tn = await client.query(
           `SELECT ticket_number FROM v_b_tickets WHERE id = $1::uuid LIMIT 1`,
-          [String(eventTicketId).trim()]
+          [String(eventTicketId).trim()],
         );
         if (tn.rows[0]?.ticket_number != null && String(tn.rows[0].ticket_number).trim()) {
           resolvedLinkedTicketNumber = String(tn.rows[0].ticket_number).trim();
@@ -1460,8 +1518,8 @@ export async function upsertAndActOnSupervisionAlert({
         linkedTicketKind: linkedTicketKind || null,
         linkedTicketNumber: resolvedLinkedTicketNumber,
         linkedEventId: linkedEventId || null,
-        closedReason: patch.closed_reason || null
-      }
+        closedReason: patch.closed_reason || null,
+      },
     });
 
     if (action === "link" && resolvedLinkedTicketNumber) {
@@ -1474,9 +1532,9 @@ export async function upsertAndActOnSupervisionAlert({
           row.id,
           JSON.stringify({
             ...existingMeta,
-            linkedTicketNumber: resolvedLinkedTicketNumber
-          })
-        ]
+            linkedTicketNumber: resolvedLinkedTicketNumber,
+          }),
+        ],
       );
     }
 
@@ -1485,32 +1543,37 @@ export async function upsertAndActOnSupervisionAlert({
        FROM v_b_supervision_alerts a
        ${ALERT_ACTOR_JOINS}
        WHERE a.id = $1`,
-      [row.id]
+      [row.id],
     );
     row = enriched.rows[0] || row;
 
     await client.query("COMMIT");
     let mappedAlert = mapAlert(row);
-    if (action === "link" && mappedAlert?.linkedTicketId && !mappedAlert.linkedTicketNumber && resolvedLinkedTicketNumber) {
+    if (
+      action === "link" &&
+      mappedAlert?.linkedTicketId &&
+      !mappedAlert.linkedTicketNumber &&
+      resolvedLinkedTicketNumber
+    ) {
       mappedAlert = {
         ...mappedAlert,
         linkedTicketNumber: resolvedLinkedTicketNumber,
         meta: {
           ...(mappedAlert.meta && typeof mappedAlert.meta === "object" ? mappedAlert.meta : {}),
-          linkedTicketNumber: resolvedLinkedTicketNumber
-        }
+          linkedTicketNumber: resolvedLinkedTicketNumber,
+        },
       };
     }
     const result = {
       alert: mappedAlert,
-      event
+      event,
     };
     broadcastSupervisionAlertUpdate({
       type: "alert",
       action: eventAction,
       alert: result.alert,
       event: result.event,
-      actorUserId: actorUserId || null
+      actorUserId: actorUserId || null,
     });
 
     // Cascade link / resolve / dismiss to merged children (outside the parent transaction).
@@ -1522,7 +1585,7 @@ export async function upsertAndActOnSupervisionAlert({
             WHERE parent_alert_id = $1
               AND deleted_at IS NULL
               AND status = ANY($2)`,
-          [mappedAlert.id, ["open", "acked", "linked"]]
+          [mappedAlert.id, ["open", "acked", "linked"]],
         );
         for (const child of children.rows) {
           try {
@@ -1533,13 +1596,15 @@ export async function upsertAndActOnSupervisionAlert({
               actorUserId,
               note: note || null,
               closedReason: patch.closed_reason || closedReason || null,
-              linkedTicketId: action === "link" ? linkedTicketId || mappedAlert.linkedTicketId : null,
-              linkedTicketKind: action === "link" ? linkedTicketKind || mappedAlert.linkedTicketKind : null,
+              linkedTicketId:
+                action === "link" ? linkedTicketId || mappedAlert.linkedTicketId : null,
+              linkedTicketKind:
+                action === "link" ? linkedTicketKind || mappedAlert.linkedTicketKind : null,
               linkedEventId: action === "link" ? linkedEventId || mappedAlert.linkedEventId : null,
               meta:
                 action === "link" && resolvedLinkedTicketNumber
                   ? { linkedTicketNumber: resolvedLinkedTicketNumber }
-                  : undefined
+                  : undefined,
             });
           } catch {
             /* keep going for remaining children */
@@ -1583,7 +1648,7 @@ export function broadcastSupervisionAlertUpdate(payload) {
 export function broadcastSupervisionAlertHeartbeat() {
   broadcastSupervisionAlertUpdate({
     type: "heartbeat",
-    at: new Date().toISOString()
+    at: new Date().toISOString(),
   });
 }
 
@@ -1594,7 +1659,7 @@ async function getAlertRowById(alertId) {
      ${ALERT_ACTOR_JOINS}
      WHERE a.id = $1::uuid
      LIMIT 1`,
-    [alertId]
+    [alertId],
   );
   return result.rows[0] || null;
 }
@@ -1611,7 +1676,7 @@ export async function trashSupervisionAlert({ alertId, queueItemId, actorUserId 
        ${ALERT_ACTOR_JOINS}
        WHERE a.queue_item_id = $1
        LIMIT 1`,
-      [queueItemId]
+      [queueItemId],
     );
     row = result.rows[0] || null;
   }
@@ -1626,14 +1691,14 @@ export async function trashSupervisionAlert({ alertId, queueItemId, actorUserId 
          updated_at = NOW()
      WHERE id = $1::uuid
      RETURNING id`,
-    [row.id, actorUserId || null]
+    [row.id, actorUserId || null],
   );
   if (!updated.rows[0]) throw new Error("Alert not found");
   await pool.query(
     `INSERT INTO v_b_supervision_alert_events
       (alert_id, action, actor_user_id, old_status, new_status, note, meta)
      VALUES ($1, 'trashed', $2, $3, $3, NULL, '{}'::jsonb)`,
-    [row.id, actorUserId || null, row.status]
+    [row.id, actorUserId || null, row.status],
   );
   const fresh = await getAlertRowById(row.id);
   const alert = mapAlert(fresh);
@@ -1641,7 +1706,7 @@ export async function trashSupervisionAlert({ alertId, queueItemId, actorUserId 
     type: "alert",
     action: "trashed",
     alert,
-    actorUserId: actorUserId || null
+    actorUserId: actorUserId || null,
   });
   return { alert };
 }
@@ -1658,7 +1723,7 @@ export async function restoreSupervisionAlert({ alertId, queueItemId, actorUserI
        ${ALERT_ACTOR_JOINS}
        WHERE a.queue_item_id = $1
        LIMIT 1`,
-      [queueItemId]
+      [queueItemId],
     );
     row = result.rows[0] || null;
   }
@@ -1672,13 +1737,13 @@ export async function restoreSupervisionAlert({ alertId, queueItemId, actorUserI
          deleted_by = NULL,
          updated_at = NOW()
      WHERE id = $1::uuid`,
-    [row.id]
+    [row.id],
   );
   await pool.query(
     `INSERT INTO v_b_supervision_alert_events
       (alert_id, action, actor_user_id, old_status, new_status, note, meta)
      VALUES ($1, 'restored', $2, $3, $3, NULL, '{}'::jsonb)`,
-    [row.id, actorUserId || null, row.status]
+    [row.id, actorUserId || null, row.status],
   );
   const fresh = await getAlertRowById(row.id);
   const alert = mapAlert(fresh);
@@ -1686,7 +1751,7 @@ export async function restoreSupervisionAlert({ alertId, queueItemId, actorUserI
     type: "alert",
     action: "restored",
     alert,
-    actorUserId: actorUserId || null
+    actorUserId: actorUserId || null,
   });
   return { alert };
 }
@@ -1703,7 +1768,7 @@ export async function purgeSupervisionAlert({ alertId, queueItemId, actorUserId 
        ${ALERT_ACTOR_JOINS}
        WHERE a.queue_item_id = $1
        LIMIT 1`,
-      [queueItemId]
+      [queueItemId],
     );
     row = result.rows[0] || null;
   }
@@ -1717,7 +1782,7 @@ export async function purgeSupervisionAlert({ alertId, queueItemId, actorUserId 
     type: "alert",
     action: "purged",
     alert: { ...alert, purged: true },
-    actorUserId: actorUserId || null
+    actorUserId: actorUserId || null,
   });
   return { alert: { ...alert, purged: true } };
 }
@@ -1726,11 +1791,13 @@ const BULK_ACTIONS = new Set(["trash", "restore", "purge", "reopen"]);
 const BULK_MAX_IDS = 200;
 
 function normalizeBulkAlertIds(alertIds = []) {
-  return [...new Set(
-    (Array.isArray(alertIds) ? alertIds : [])
-      .map(id => String(id || "").trim())
-      .filter(Boolean)
-  )].slice(0, BULK_MAX_IDS);
+  return [
+    ...new Set(
+      (Array.isArray(alertIds) ? alertIds : [])
+        .map((id) => String(id || "").trim())
+        .filter(Boolean),
+    ),
+  ].slice(0, BULK_MAX_IDS);
 }
 
 async function loadAlertRowWithActors(client, alertId) {
@@ -1740,7 +1807,7 @@ async function loadAlertRowWithActors(client, alertId) {
      ${ALERT_ACTOR_JOINS}
      WHERE a.id = $1
      LIMIT 1`,
-    [alertId]
+    [alertId],
   );
   return result.rows[0] || null;
 }
@@ -1754,7 +1821,7 @@ export async function mergeSupervisionAlerts({
   parentQueueItemId = null,
   childAlertIds = [],
   childQueueItemIds = [],
-  actorUserId = null
+  actorUserId = null,
 } = {}) {
   await ensureSupervisionAlertsSchema();
   const client = await pool.connect();
@@ -1771,7 +1838,7 @@ export async function mergeSupervisionAlerts({
          ${ALERT_ACTOR_JOINS}
          WHERE a.queue_item_id = $1 AND a.deleted_at IS NULL
          LIMIT 1`,
-        [String(parentQueueItemId).trim()]
+        [String(parentQueueItemId).trim()],
       );
       parentRow = byQueue.rows[0] || null;
     }
@@ -1793,23 +1860,23 @@ export async function mergeSupervisionAlerts({
 
     const childIdSet = new Set(
       (Array.isArray(childAlertIds) ? childAlertIds : [])
-        .map(id => String(id || "").trim())
-        .filter(id => isUuid(id) && id !== String(parentRow.id))
+        .map((id) => String(id || "").trim())
+        .filter((id) => isUuid(id) && id !== String(parentRow.id)),
     );
     const childQueueIds = [
       ...new Set(
         (Array.isArray(childQueueItemIds) ? childQueueItemIds : [])
-          .map(id => String(id || "").trim())
-          .filter(Boolean)
-      )
+          .map((id) => String(id || "").trim())
+          .filter(Boolean),
+      ),
     ];
     if (childQueueIds.length) {
       const byQueue = await client.query(
         `SELECT id FROM v_b_supervision_alerts
           WHERE queue_item_id = ANY($1) AND deleted_at IS NULL`,
-        [childQueueIds]
+        [childQueueIds],
       );
-      byQueue.rows.forEach(row => {
+      byQueue.rows.forEach((row) => {
         if (String(row.id) !== String(parentRow.id)) childIdSet.add(String(row.id));
       });
     }
@@ -1825,7 +1892,7 @@ export async function mergeSupervisionAlerts({
        ${ALERT_ACTOR_JOINS}
        WHERE a.id = ANY($1::uuid[])
          AND a.deleted_at IS NULL`,
-      [[...childIdSet]]
+      [[...childIdSet]],
     );
     if (!childRowsResult.rows.length) {
       const err = new Error("Child alerts not found");
@@ -1838,7 +1905,7 @@ export async function mergeSupervisionAlerts({
         WHERE parent_alert_id = ANY($1::uuid[])
           AND deleted_at IS NULL
           AND status = ANY($2)`,
-      [[...childIdSet], ["open", "acked", "linked"]]
+      [[...childIdSet], ["open", "acked", "linked"]],
     );
     if (existingChildren.rows.length) {
       const err = new Error("Cannot merge an alert that already has children — unmerge them first");
@@ -1849,7 +1916,9 @@ export async function mergeSupervisionAlerts({
     const parentTicketId = parentRow.linked_ticket_id ? String(parentRow.linked_ticket_id) : null;
     const parentTicketKind = parentRow.linked_ticket_kind || null;
     const parentTicketNumber =
-      parentRow.meta && typeof parentRow.meta === "object" && parentRow.meta.linkedTicketNumber != null
+      parentRow.meta &&
+      typeof parentRow.meta === "object" &&
+      parentRow.meta.linkedTicketNumber != null
         ? String(parentRow.meta.linkedTicketNumber).trim() || null
         : null;
     const now = new Date();
@@ -1887,7 +1956,11 @@ export async function mergeSupervisionAlerts({
       }
 
       // Sans ticket parent, une alerte ouverte passe « en cours ». Avec ticket, elle devient liée.
-      const nextStatus = parentTicketId ? "linked" : child.status === "open" ? "acked" : child.status;
+      const nextStatus = parentTicketId
+        ? "linked"
+        : child.status === "open"
+          ? "acked"
+          : child.status;
       // linked_ticket_id / linked_event_id sont VARCHAR en base — ne pas caster en uuid (COALESCE uuid/varchar).
       const patchValues = [
         parentRow.id,
@@ -1896,7 +1969,7 @@ export async function mergeSupervisionAlerts({
         parentTicketId,
         parentTicketKind,
         JSON.stringify(childMeta),
-        child.id
+        child.id,
       ];
       const updated = await client.query(
         `UPDATE v_b_supervision_alerts SET
@@ -1912,7 +1985,7 @@ export async function mergeSupervisionAlerts({
            updated_at = NOW()
          WHERE id = $7
          RETURNING *`,
-        patchValues
+        patchValues,
       );
       const updatedRow = updated.rows[0];
       await insertEvent(client, {
@@ -1927,8 +2000,8 @@ export async function mergeSupervisionAlerts({
           parentQueueItemId: parentRow.queue_item_id,
           linkedTicketId: parentTicketId,
           linkedTicketKind: parentTicketKind,
-          linkedTicketNumber: parentTicketNumber
-        }
+          linkedTicketNumber: parentTicketNumber,
+        },
       });
       const enrichedChild = await loadAlertRowWithActors(client, updatedRow.id);
       mergedChildren.push(mapAlert(enrichedChild || updatedRow));
@@ -1942,9 +2015,9 @@ export async function mergeSupervisionAlerts({
       newStatus: parentRow.status,
       note: null,
       meta: {
-        childAlertIds: mergedChildren.map(c => c.id),
-        childCount: mergedChildren.length
-      }
+        childAlertIds: mergedChildren.map((c) => c.id),
+        childCount: mergedChildren.length,
+      },
     });
 
     await client.query("COMMIT");
@@ -1952,35 +2025,41 @@ export async function mergeSupervisionAlerts({
     const parentAlert = attachMergeRelations([
       {
         ...mapAlert(parentRow),
-        childCount: mergedChildren.length
+        childCount: mergedChildren.length,
       },
-      ...mergedChildren
-    ]).find(a => String(a.id) === String(parentRow.id));
+      ...mergedChildren,
+    ]).find((a) => String(a.id) === String(parentRow.id));
 
     for (const child of mergedChildren) {
       broadcastSupervisionAlertUpdate({
         type: "alert",
         action: "merged",
-        alert: { ...child, parentAlertId: parentRow.id, parentQueueItemId: parentRow.queue_item_id },
-        actorUserId: actorUserId || null
+        alert: {
+          ...child,
+          parentAlertId: parentRow.id,
+          parentQueueItemId: parentRow.queue_item_id,
+        },
+        actorUserId: actorUserId || null,
       });
     }
     broadcastSupervisionAlertUpdate({
       type: "alert",
       action: "merge_parent",
       alert: parentAlert || mapAlert(parentRow),
-      actorUserId: actorUserId || null
+      actorUserId: actorUserId || null,
     });
 
     return {
       parent: parentAlert || mapAlert(parentRow),
-      children: attachMergeRelations(mergedChildren.map(c => ({
-        ...c,
-        parentAlertId: parentRow.id,
-        parentQueueItemId: parentRow.queue_item_id,
-        parentTitle: sanitizeSupervisionAlertTitle(parentRow.title)
-      }))),
-      mergedAt: now.toISOString()
+      children: attachMergeRelations(
+        mergedChildren.map((c) => ({
+          ...c,
+          parentAlertId: parentRow.id,
+          parentQueueItemId: parentRow.queue_item_id,
+          parentTitle: sanitizeSupervisionAlertTitle(parentRow.title),
+        })),
+      ),
+      mergedAt: now.toISOString(),
     };
   } catch (err) {
     await client.query("ROLLBACK");
@@ -1994,7 +2073,7 @@ export async function mergeSupervisionAlerts({
 export async function unmergeSupervisionAlert({
   alertId = null,
   queueItemId = null,
-  actorUserId = null
+  actorUserId = null,
 } = {}) {
   await ensureSupervisionAlertsSchema();
   const client = await pool.connect();
@@ -2010,7 +2089,7 @@ export async function unmergeSupervisionAlert({
          ${ALERT_ACTOR_JOINS}
          WHERE a.queue_item_id = $1 AND a.deleted_at IS NULL
          LIMIT 1`,
-        [String(queueItemId).trim()]
+        [String(queueItemId).trim()],
       );
       row = byQueue.rows[0] || null;
     }
@@ -2035,7 +2114,7 @@ export async function unmergeSupervisionAlert({
          updated_at = NOW()
        WHERE id = $1
        RETURNING *`,
-      [row.id]
+      [row.id],
     );
     await insertEvent(client, {
       alertId: row.id,
@@ -2044,7 +2123,7 @@ export async function unmergeSupervisionAlert({
       oldStatus,
       newStatus: updated.rows[0]?.status || oldStatus,
       note: null,
-      meta: { previousParentAlertId: parentId }
+      meta: { previousParentAlertId: parentId },
     });
     const enriched = await loadAlertRowWithActors(client, row.id);
     await client.query("COMMIT");
@@ -2053,7 +2132,7 @@ export async function unmergeSupervisionAlert({
       type: "alert",
       action: "unmerged",
       alert,
-      actorUserId: actorUserId || null
+      actorUserId: actorUserId || null,
     });
     return { alert };
   } catch (err) {
@@ -2071,9 +2150,11 @@ export async function unmergeSupervisionAlert({
 export async function bulkActOnSupervisionAlerts({
   action,
   alertIds = [],
-  actorUserId = null
+  actorUserId = null,
 } = {}) {
-  const act = String(action || "").trim().toLowerCase();
+  const act = String(action || "")
+    .trim()
+    .toLowerCase();
   if (!BULK_ACTIONS.has(act)) {
     const err = new Error(`Unknown bulk action: ${action}`);
     err.status = 400;
@@ -2105,7 +2186,7 @@ export async function bulkActOnSupervisionAlerts({
           queueItemId: row.queue_item_id,
           domain: row.domain,
           action: "reopen",
-          actorUserId
+          actorUserId,
         });
       }
       ok += 1;
@@ -2122,7 +2203,7 @@ export async function bulkActOnSupervisionAlerts({
       type: "bulk",
       action: act,
       count: ok,
-      actorUserId: actorUserId || null
+      actorUserId: actorUserId || null,
     });
   }
 

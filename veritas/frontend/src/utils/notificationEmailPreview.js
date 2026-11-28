@@ -10,75 +10,84 @@ export const NOTIFICATION_EMAIL_SAMPLE_CONTEXT = {
   changedFields: "statut, priorité",
   user: {
     username: "j.dupont",
-    email: "j.dupont@example.com"
+    email: "j.dupont@example.com",
   },
   contact: {
     prenom: "Marie",
     nom: "Martin",
-    email: "marie.martin@client.example"
+    email: "marie.martin@client.example",
   },
   requester: {
     prenom: "Marie",
     nom: "Martin",
-    email: "marie.martin@client.example"
+    email: "marie.martin@client.example",
   },
   agent: {
-    username: "a.tech"
+    username: "a.tech",
   },
   ticket: {
     ticket_number: "1042",
     title: "Impossible de se connecter au VPN",
     status: "Ouvert",
-    priority: "Haute"
+    priority: "Haute",
   },
   entreprise: {
-    nom: "Acme SAS"
+    nom: "Acme SAS",
   },
   comment: {
     author: "a.tech",
-    preview: "Nous avons redémarré le tunnel VPN, pouvez-vous retester ?"
+    preview: "Nous avons redémarré le tunnel VPN, pouvez-vous retester ?",
   },
   satisfaction: {
     author: "Marie Martin",
     rating: "5",
-    message: "Intervention rapide, merci !"
+    message: "Intervention rapide, merci !",
   },
   validation: {
     message: "Merci de valider la résolution proposée.",
     validator: "j.dupont",
-    decision: "approuvé"
+    decision: "approuvé",
   },
   event: {
     title: "Intervention sur site",
     type: "Intervention",
     start: "15/04/2026 09:00",
     end: "15/04/2026 12:00",
-    description: "Remplacement du switch cœur."
+    description: "Remplacement du switch cœur.",
   },
   document: {
     file_name: "Contrat_maintenance.pdf",
     category: "Contrats",
-    description: "Contrat 2026"
+    description: "Contrat 2026",
   },
   secret: {
     title: "Accès firewall",
     description: "Identifiants admin firewall site principal",
     expires_at: "30/04/2026",
-    max_views: "3"
-  }
+    max_views: "3",
+  },
 };
 
 function getByPath(source, path) {
-  return String(path || "").split(".").reduce((acc, part) => (acc == null ? undefined : acc[part]), source);
+  return String(path || "")
+    .split(".")
+    .reduce((acc, part) => (acc == null ? undefined : acc[part]), source);
 }
 
-export function renderNotificationTemplate(content = "", context = NOTIFICATION_EMAIL_SAMPLE_CONTEXT) {
+export function renderNotificationTemplate(
+  content = "",
+  context = NOTIFICATION_EMAIL_SAMPLE_CONTEXT,
+) {
   const src = String(content || "");
-  const withConditionals = src.replace(/\{\{#([\w.]+)\}\}([\s\S]*?)\{\{\/\1\}\}/g, (_m, token, inner) => {
-    const value = getByPath(context, token);
-    if (value === null || value === undefined || value === false || String(value).trim() === "") return "";
-    return inner;
-  });
+  const withConditionals = src.replace(
+    /\{\{#([\w.]+)\}\}([\s\S]*?)\{\{\/\1\}\}/g,
+    (_m, token, inner) => {
+      const value = getByPath(context, token);
+      if (value === null || value === undefined || value === false || String(value).trim() === "")
+        return "";
+      return inner;
+    },
+  );
   return withConditionals.replace(/\{\{\s*([^}#/][^}]*)\s*\}\}/g, (_m, tokenRaw) => {
     const token = String(tokenRaw || "").trim();
     const value = getByPath(context, token);

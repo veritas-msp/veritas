@@ -25,7 +25,7 @@ function getMenuPosition(triggerEl, menuEl) {
     position: "fixed",
     top: Math.max(VIEWPORT_PADDING, top),
     left: Math.max(VIEWPORT_PADDING, left),
-    zIndex: 10050
+    zIndex: 10050,
   };
 }
 export default function EmbeddedEquipmentActionsMenu({
@@ -33,7 +33,7 @@ export default function EmbeddedEquipmentActionsMenu({
   openMenuKey,
   onOpenChange,
   items = [],
-  isPro = false
+  isPro = false,
 }) {
   const rootRef = useRef(null);
   const triggerRef = useRef(null);
@@ -66,14 +66,14 @@ export default function EmbeddedEquipmentActionsMenu({
   }, [isOpen, onOpenChange]);
   useEffect(() => {
     if (!isOpen) return undefined;
-    const handleClickOutside = event => {
+    const handleClickOutside = (event) => {
       const target = event.target;
       if (rootRef.current?.contains(target) || menuRef.current?.contains(target)) {
         return;
       }
       onOpenChange(null);
     };
-    const handleEscape = event => {
+    const handleEscape = (event) => {
       if (event.key === "Escape") onOpenChange(null);
     };
     document.addEventListener("mousedown", handleClickOutside);
@@ -84,33 +84,64 @@ export default function EmbeddedEquipmentActionsMenu({
     };
   }, [isOpen, onOpenChange]);
   if (!items.length) return null;
-  const menuContent = isOpen ? <div ref={menuRef} className={styles.menu} style={menuStyle || undefined} role="menu">
+  const menuContent = isOpen ? (
+    <div ref={menuRef} className={styles.menu} style={menuStyle || undefined} role="menu">
       {items.map((item, index) => {
-      if (item.type === "divider") {
-        return <div key={`divider-${index}`} className={styles.divider} role="separator" />;
-      }
-      return <button key={item.id} type="button" role="menuitem" className={[styles.menuItem, item.active ? styles.menuItemActive : undefined, item.danger ? styles.menuItemDanger : undefined].filter(Boolean).join(" ")} disabled={item.disabled} onClick={event => {
-        event.stopPropagation();
-        onOpenChange(null);
-        if (item.proOnly && !isPro) {
-          item.onClick?.();
-          return;
+        if (item.type === "divider") {
+          return <div key={`divider-${index}`} className={styles.divider} role="separator" />;
         }
-        item.onClick?.();
-      }}>
+        return (
+          <button
+            key={item.id}
+            type="button"
+            role="menuitem"
+            className={[
+              styles.menuItem,
+              item.active ? styles.menuItemActive : undefined,
+              item.danger ? styles.menuItemDanger : undefined,
+            ]
+              .filter(Boolean)
+              .join(" ")}
+            disabled={item.disabled}
+            onClick={(event) => {
+              event.stopPropagation();
+              onOpenChange(null);
+              if (item.proOnly && !isPro) {
+                item.onClick?.();
+                return;
+              }
+              item.onClick?.();
+            }}
+          >
             {item.icon ? <Icon icon={item.icon} width={18} height={18} aria-hidden /> : null}
             <span className={styles.menuItemLabel}>{item.label}</span>
-            {item.proOnly && !isPro ? <ProFeatureBadge variant="inline" className={styles.menuProBadge} /> : null}
-          </button>;
-    })}
-    </div> : null;
-  return <div className={styles.root} ref={rootRef} onClick={event => event.stopPropagation()}>
-      <button ref={triggerRef} type="button" className={styles.trigger} aria-label="Actions" aria-haspopup="menu" aria-expanded={isOpen} onClick={event => {
-      event.stopPropagation();
-      onOpenChange(isOpen ? null : menuKey);
-    }}>
+            {item.proOnly && !isPro ? (
+              <ProFeatureBadge variant="inline" className={styles.menuProBadge} />
+            ) : null}
+          </button>
+        );
+      })}
+    </div>
+  ) : null;
+  return (
+    <div className={styles.root} ref={rootRef} onClick={(event) => event.stopPropagation()}>
+      <button
+        ref={triggerRef}
+        type="button"
+        className={styles.trigger}
+        aria-label="Actions"
+        aria-haspopup="menu"
+        aria-expanded={isOpen}
+        onClick={(event) => {
+          event.stopPropagation();
+          onOpenChange(isOpen ? null : menuKey);
+        }}
+      >
         <Icon icon="mdi:dots-horizontal" width={16} height={16} aria-hidden />
       </button>
-      {menuContent && typeof document !== "undefined" ? createPortal(menuContent, document.body) : null}
-    </div>;
+      {menuContent && typeof document !== "undefined"
+        ? createPortal(menuContent, document.body)
+        : null}
+    </div>
+  );
 }

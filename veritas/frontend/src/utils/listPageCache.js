@@ -31,7 +31,7 @@ export function setListCache(key, data) {
   if (!ns || data == null) return;
   entries.set(ns, {
     data,
-    updatedAt: Date.now()
+    updatedAt: Date.now(),
   });
 }
 
@@ -51,5 +51,5 @@ export function patchListCache(key, patcher) {
 export const LIST_CACHE_NS = {
   enterprises: "enterprises",
   contacts: "contacts",
-  prestataires: "prestataires"
+  prestataires: "prestataires",
 };

@@ -2,7 +2,7 @@ import { useEffect, useState, useCallback } from "react";
 const API_URL = process.env.REACT_APP_API_BASE_URL;
 export function useDrafts() {
   const [drafts, setDrafts] = useState({
-    Mon: false
+    Mon: false,
   });
   const loadDrafts = useCallback(async () => {
     const userId = localStorage.getItem("id");
@@ -11,12 +11,12 @@ export function useDrafts() {
       const res = await fetch(`${API_URL}/api/drafts/status?user_id=${userId}`);
       const data = await res.json();
       setDrafts({
-        Mon: !!data.monitoring
+        Mon: !!data.monitoring,
       });
     } catch (err) {
       console.warn("Error loadDrafts:", err);
       setDrafts({
-        Mon: false
+        Mon: false,
       });
     }
   }, []);
@@ -32,6 +32,6 @@ export function useDrafts() {
   }, [loadDrafts]);
   return {
     drafts,
-    refreshDraftStatus: loadDrafts
+    refreshDraftStatus: loadDrafts,
   };
 }

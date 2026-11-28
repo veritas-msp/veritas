@@ -48,19 +48,25 @@ function compressRackPhoto(file) {
   });
 }
 
-export default function ImpactElementDialog({ draft, copy, sites = [], onChange, onCancel, onConfirm }) {
+export default function ImpactElementDialog({
+  draft,
+  copy,
+  sites = [],
+  onChange,
+  onCancel,
+  onConfirm,
+}) {
   const fileRef = useRef(null);
   if (!draft) return null;
   const type = draft.nodeType;
   const title = copy.dialogTitles?.[type] || copy.manualTypes?.[type] || type;
   const needsName = type !== "site";
-  const canSave = type === "site"
-    ? Boolean(draft.siteId)
-    : Boolean(String(draft.name || "").trim());
+  const canSave =
+    type === "site" ? Boolean(draft.siteId) : Boolean(String(draft.name || "").trim());
 
-  const patch = fields => onChange({ ...draft, ...fields });
+  const patch = (fields) => onChange({ ...draft, ...fields });
 
-  const onPhoto = async event => {
+  const onPhoto = async (event) => {
     const file = event.target.files?.[0];
     event.target.value = "";
     if (!file) return;
@@ -78,15 +84,20 @@ export default function ImpactElementDialog({ draft, copy, sites = [], onChange,
         role="dialog"
         aria-modal="true"
         aria-label={title}
-        onMouseDown={event => event.stopPropagation()}
-        onSubmit={event => {
+        onMouseDown={(event) => event.stopPropagation()}
+        onSubmit={(event) => {
           event.preventDefault();
           if (canSave) onConfirm();
         }}
       >
         <header className={styles.head}>
           <h2>{title}</h2>
-          <button type="button" className={styles.close} onClick={onCancel} aria-label={copy.dialogCancel}>
+          <button
+            type="button"
+            className={styles.close}
+            onClick={onCancel}
+            aria-label={copy.dialogCancel}
+          >
             <Icon icon="mdi:close" />
           </button>
         </header>
@@ -97,7 +108,7 @@ export default function ImpactElementDialog({ draft, copy, sites = [], onChange,
               autoFocus
               value={draft.name || ""}
               maxLength={240}
-              onChange={event => patch({ name: event.target.value })}
+              onChange={(event) => patch({ name: event.target.value })}
             />
           </label>
         ) : null}
@@ -105,7 +116,7 @@ export default function ImpactElementDialog({ draft, copy, sites = [], onChange,
           <div className={styles.field}>
             <span>{copy.dialogColor}</span>
             <div className={styles.swatches}>
-              {GROUP_COLORS.map(color => (
+              {GROUP_COLORS.map((color) => (
                 <button
                   key={color}
                   type="button"
@@ -121,7 +132,7 @@ export default function ImpactElementDialog({ draft, copy, sites = [], onChange,
                 type="color"
                 value={draft.color || "#5b7cfa"}
                 aria-label={copy.dialogColor}
-                onChange={event => patch({ color: event.target.value })}
+                onChange={(event) => patch({ color: event.target.value })}
               />
             </div>
           </div>
@@ -133,14 +144,14 @@ export default function ImpactElementDialog({ draft, copy, sites = [], onChange,
               rows={3}
               maxLength={800}
               value={draft.description || ""}
-              onChange={event => patch({ description: event.target.value })}
+              onChange={(event) => patch({ description: event.target.value })}
             />
           </label>
         ) : null}
         {type === "site" ? (
           sites.length ? (
             <div className={styles.siteList} role="listbox" aria-label={title}>
-              {sites.map(site => (
+              {sites.map((site) => (
                 <button
                   key={site.id}
                   type="button"
@@ -154,23 +165,41 @@ export default function ImpactElementDialog({ draft, copy, sites = [], onChange,
                 </button>
               ))}
             </div>
-          ) : <p className={styles.empty}>{copy.dialogSiteEmpty}</p>
+          ) : (
+            <p className={styles.empty}>{copy.dialogSiteEmpty}</p>
+          )
         ) : null}
         {type === "rack" ? (
           <div className={styles.field}>
             <span>{copy.dialogPhoto}</span>
             {draft.photo ? <img className={styles.preview} src={draft.photo} alt="" /> : null}
-            <button type="button" className={styles.fileBtn} onClick={() => fileRef.current?.click()}>
+            <button
+              type="button"
+              className={styles.fileBtn}
+              onClick={() => fileRef.current?.click()}
+            >
               <Icon icon="mdi:image-plus-outline" />
               {draft.photo ? copy.dialogPhotoChange : copy.dialogPhoto}
             </button>
-            <input ref={fileRef} className={styles.file} type="file" accept="image/*" onChange={onPhoto} />
-            <p className={styles.hint}>{draft.photoError ? copy.dialogPhotoError : copy.dialogPhotoHint}</p>
+            <input
+              ref={fileRef}
+              className={styles.file}
+              type="file"
+              accept="image/*"
+              onChange={onPhoto}
+            />
+            <p className={styles.hint}>
+              {draft.photoError ? copy.dialogPhotoError : copy.dialogPhotoHint}
+            </p>
           </div>
         ) : null}
         <footer className={styles.foot}>
-          <button type="button" className={styles.cancel} onClick={onCancel}>{copy.dialogCancel}</button>
-          <button type="submit" className={styles.save} disabled={!canSave}>{copy.dialogSave}</button>
+          <button type="button" className={styles.cancel} onClick={onCancel}>
+            {copy.dialogCancel}
+          </button>
+          <button type="submit" className={styles.save} disabled={!canSave}>
+            {copy.dialogSave}
+          </button>
         </footer>
       </form>
     </div>

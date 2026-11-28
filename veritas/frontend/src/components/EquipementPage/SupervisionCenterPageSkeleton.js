@@ -9,10 +9,7 @@ function QueueRow({ cols = 6 }) {
   return (
     <div className={sk.row} style={{ gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))` }}>
       {Array.from({ length: cols }, (_, index) => (
-        <SkeletonBone
-          key={index}
-          className={index === 0 ? sk.cellPrimary : sk.cell}
-        />
+        <SkeletonBone key={index} className={index === 0 ? sk.cellPrimary : sk.cell} />
       ))}
     </div>
   );
@@ -31,8 +28,12 @@ export default function SupervisionCenterPageSkeleton({ label }) {
     >
       <div className={cyberStyles.mspLayout}>
         <div className={`${cyberStyles.mspMain} ${styles.pageColumn}`}>
-          <main className={`${cyberStyles.mspContent} ${cyberStyles.mspContentList} ${layout.contentNoHero}`}>
-            <div className={`${layout.shell} ${layout.shellWide} ${layout.shellFull} ${styles.contentShell}`}>
+          <main
+            className={`${cyberStyles.mspContent} ${cyberStyles.mspContentList} ${layout.contentNoHero}`}
+          >
+            <div
+              className={`${layout.shell} ${layout.shellWide} ${layout.shellFull} ${styles.contentShell}`}
+            >
               <div className={`${dashStyles.dashboard} ${styles.dashboard}`}>
                 <div className={`${cyberStyles.tabContent} ${styles.content}`}>
                   <div className={styles.opsSplit}>

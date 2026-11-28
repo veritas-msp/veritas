@@ -43,42 +43,59 @@ export function getModuleIcon(moduleName) {
   }
 }
 export function formatModuleLabel(m) {
-  if (!m) return '';
+  if (!m) return "";
   const map = {
-    internet: 'Internet',
-    serveurs: 'Servers',
-    stockage: 'Storage',
-    firewalls: 'Firewalls',
-    firewall: 'Firewalls',
-    switch: 'Switches',
-    wifi: 'WiFi Access Points',
-    sauvegarde: 'Backup',
-    antivirus: 'Antivirus',
-    antispam: 'Antispam',
-    office365: 'Office 365',
-    ndd: 'Domain Names',
-    firewallregles: 'Filtering rules',
-    summary: 'Summary'
+    internet: "Internet",
+    serveurs: "Servers",
+    stockage: "Storage",
+    firewalls: "Firewalls",
+    firewall: "Firewalls",
+    switch: "Switches",
+    wifi: "WiFi Access Points",
+    sauvegarde: "Backup",
+    antivirus: "Antivirus",
+    antispam: "Antispam",
+    office365: "Office 365",
+    ndd: "Domain Names",
+    firewallregles: "Filtering rules",
+    summary: "Summary",
   };
   return map[String(m).toLowerCase()] || m;
 }
 export function getModuleCategory(moduleName) {
-  if (!moduleName) return 'infrastructure';
+  if (!moduleName) return "infrastructure";
   const key = String(moduleName).toLowerCase();
-  const infrastructureModules = ['internet', 'serveurs', 'stockage', 'firewalls', 'firewall', 'switch', 'wifi'];
-  const cybersecuriteModules = ['sauvegarde', 'antivirus', 'antispam', 'coffre fort numérique', 'coffrefort', 'firewall regle de filtrage', 'firewallregle', 'firewallregles'];
-  const servicesModules = ['ndd', 'office365', 'office 365'];
-  if (key === 'summary' || key === 'résumé' || key === 'resume') {
-    return 'summary';
+  const infrastructureModules = [
+    "internet",
+    "serveurs",
+    "stockage",
+    "firewalls",
+    "firewall",
+    "switch",
+    "wifi",
+  ];
+  const cybersecuriteModules = [
+    "sauvegarde",
+    "antivirus",
+    "antispam",
+    "coffre fort numérique",
+    "coffrefort",
+    "firewall regle de filtrage",
+    "firewallregle",
+    "firewallregles",
+  ];
+  const servicesModules = ["ndd", "office365", "office 365"];
+  if (key === "summary" || key === "résumé" || key === "resume") {
+    return "summary";
   }
   if (infrastructureModules.includes(key)) {
-    return 'infrastructure';
+    return "infrastructure";
   } else if (cybersecuriteModules.includes(key)) {
-    return 'cybersecurite';
+    return "cybersecurite";
   } else if (servicesModules.includes(key)) {
-    return 'services';
+    return "services";
   }
-  return 'infrastructure';
+  return "infrastructure";
 }
 export function normalizeModuleName(key) {
   if (!key) return "";
@@ -92,8 +109,10 @@ export function normalizeModuleName(key) {
   if (normalizedKey === "sauvegarde" || normalizedKey === "backup") return "sauvegarde";
   if (normalizedKey === "antivirus") return "antivirus";
   if (normalizedKey === "antispam") return "antispam";
-  if (normalizedKey === "firewallregles" || normalizedKey.includes("regle")) return "firewallregles";
+  if (normalizedKey === "firewallregles" || normalizedKey.includes("regle"))
+    return "firewallregles";
   if (normalizedKey === "ndd") return "ndd";
-  if (normalizedKey === "office365" || normalizedKey === "office 365" || normalizedKey === "o365") return "office365";
+  if (normalizedKey === "office365" || normalizedKey === "office 365" || normalizedKey === "o365")
+    return "office365";
   return normalizedKey;
 }

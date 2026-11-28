@@ -25,7 +25,7 @@ export default function MicrosoftTenantSolutionPickerModal({
   onSelectTenant,
   onAddTenant,
   onEditTenant,
-  onDeleteTenant
+  onDeleteTenant,
 }) {
   const locale = useAppLocale();
   const configCopy = useMemo(() => getEnterpriseConfigModalsCopy(locale), [locale]);
@@ -42,7 +42,7 @@ export default function MicrosoftTenantSolutionPickerModal({
       headerIcon="hugeicons:office-365"
       headerIconClassName={msStyles.headerIconMicrosoft}
       formatCountLabel={formatLinkedTenantsLabel}
-      getViewIntro={count =>
+      getViewIntro={(count) =>
         count === 1
           ? "Un tenant Microsoft est configuré pour ce client. Sélectionnez-le pour l’ouvrir, ou ajoutez-en un autre."
           : `${count} tenants Microsoft sont configurés. Sélectionnez-en un pour le consulter.`
@@ -51,27 +51,27 @@ export default function MicrosoftTenantSolutionPickerModal({
         "Modifiez ou supprimez les tenants Microsoft enregistrés pour ce client."
       }
       getItemKey={buildTenantKey}
-      getItemPresentation={tenant => {
+      getItemPresentation={(tenant) => {
         const { label, mode, providerName, shortTenantId } = formatMicrosoftTenantSummary(
           tenant,
-          client
+          client,
         );
         return {
           icon: "hugeicons:office-365",
           label,
           meta: [providerName, mode, shortTenantId].filter(Boolean).join(" · "),
-          trailingIcon: "mdi:chart-box-outline"
+          trailingIcon: "mdi:chart-box-outline",
         };
       }}
       deleteConfirmTitle={
         configCopy.confirm.deleteMicrosoftTenant?.title ||
         configCopy.confirm.deleteConfiguration.title
       }
-      getDeleteConfirmMessage={label =>
+      getDeleteConfirmMessage={(label) =>
         interpolate(
           configCopy.confirm.deleteMicrosoftTenant?.message ||
             configCopy.confirm.deleteConfiguration.message,
-          { label }
+          { label },
         )
       }
       onSelectItem={onSelectTenant}

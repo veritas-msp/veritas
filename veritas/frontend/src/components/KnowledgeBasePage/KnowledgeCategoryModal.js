@@ -7,7 +7,7 @@ import {
   createKnowledgeCategory,
   deleteKnowledgeCategory,
   fetchKnowledgeCategories,
-  updateKnowledgeCategory
+  updateKnowledgeCategory,
 } from "../../api/knowledgeBase";
 import ConfirmModal from "../Misc/ConfirmModal/ConfirmModal";
 import styles from "./knowledgeBase.module.css";
@@ -19,7 +19,7 @@ export default function KnowledgeCategoryModal({
   canManage = false,
   assign = false,
   onClose,
-  onSelect
+  onSelect,
 }) {
   const [categories, setCategories] = useState([]);
   const [loading, setLoading] = useState(false);
@@ -51,18 +51,24 @@ export default function KnowledgeCategoryModal({
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
-    return categories.filter(row => !q || String(row.name || "").toLowerCase().includes(q));
+    return categories.filter(
+      (row) =>
+        !q ||
+        String(row.name || "")
+          .toLowerCase()
+          .includes(q),
+    );
   }, [categories, query]);
 
   const exactMatch = useMemo(() => {
     const q = query.trim().toLowerCase();
     if (!q) return null;
-    return categories.find(row => String(row.name || "").toLowerCase() === q) || null;
+    return categories.find((row) => String(row.name || "").toLowerCase() === q) || null;
   }, [categories, query]);
 
   if (!open) return null;
 
-  const pick = name => {
+  const pick = (name) => {
     onSelect?.(name || "");
     onClose?.();
   };
@@ -77,7 +83,7 @@ export default function KnowledgeCategoryModal({
     setBusy(true);
     try {
       const created = await createKnowledgeCategory(name);
-      const existed = categories.some(row => row.id === created.id);
+      const existed = categories.some((row) => row.id === created.id);
       await load();
       if (existed) toast.info(copy.categoryDuplicate);
       else toast.success(copy.categoryCreated);
@@ -90,7 +96,7 @@ export default function KnowledgeCategoryModal({
     }
   };
 
-  const saveRename = async row => {
+  const saveRename = async (row) => {
     const name = renameValue.trim();
     if (!name || busy) return;
     setBusy(true);
@@ -99,7 +105,11 @@ export default function KnowledgeCategoryModal({
       toast.success(copy.categoryRenamed);
       setRenamingId(null);
       await load();
-      if (assign && selectedName && selectedName.toLowerCase() === String(row.name || "").toLowerCase()) {
+      if (
+        assign &&
+        selectedName &&
+        selectedName.toLowerCase() === String(row.name || "").toLowerCase()
+      ) {
         onSelect?.(updated.name);
       }
     } catch (err) {
@@ -115,7 +125,9 @@ export default function KnowledgeCategoryModal({
     try {
       await deleteKnowledgeCategory(confirmDelete.id);
       toast.success(copy.categoryDeleted);
-      const wasSelected = selectedName && selectedName.toLowerCase() === String(confirmDelete.name || "").toLowerCase();
+      const wasSelected =
+        selectedName &&
+        selectedName.toLowerCase() === String(confirmDelete.name || "").toLowerCase();
       setConfirmDelete(null);
       await load();
       if (assign && wasSelected) onSelect?.("");
@@ -128,20 +140,27 @@ export default function KnowledgeCategoryModal({
 
   return createPortal(
     <>
-      <div className={styles.modalOverlay} onClick={() => { if (!busy) onClose?.(); }}>
-        <div className={styles.modalShell} onClick={event => event.stopPropagation()}>
+      <div
+        className={styles.modalOverlay}
+        onClick={() => {
+          if (!busy) onClose?.();
+        }}
+      >
+        <div className={styles.modalShell} onClick={(event) => event.stopPropagation()}>
           <div className={styles.modalHead}>
             <h2>{assign ? copy.categoryAssign : copy.categoryManage}</h2>
-            <button type="button" className={styles.folderTool} onClick={onClose}><Icon icon="mdi:close" /></button>
+            <button type="button" className={styles.folderTool} onClick={onClose}>
+              <Icon icon="mdi:close" />
+            </button>
           </div>
           <div className={styles.modalBody}>
             <input
               className={styles.search}
               value={query}
-              onChange={event => setQuery(event.target.value)}
+              onChange={(event) => setQuery(event.target.value)}
               placeholder={copy.categorySearch}
               autoFocus
-              onKeyDown={event => {
+              onKeyDown={(event) => {
                 if (event.key === "Enter") {
                   event.preventDefault();
                   create();
@@ -151,21 +170,28 @@ export default function KnowledgeCategoryModal({
             {loading ? (
               <p className={styles.hint}>{copy.loading}</p>
             ) : filtered.length === 0 ? (
-              <p className={styles.hint}>{query.trim() ? copy.categoryEmptyHint : copy.categoryEmpty}</p>
+              <p className={styles.hint}>
+                {query.trim() ? copy.categoryEmptyHint : copy.categoryEmpty}
+              </p>
             ) : (
               <div className={styles.categoryList}>
-                {filtered.map(row => {
-                  const active = selectedName && selectedName.toLowerCase() === String(row.name || "").toLowerCase();
+                {filtered.map((row) => {
+                  const active =
+                    selectedName &&
+                    selectedName.toLowerCase() === String(row.name || "").toLowerCase();
                   const renaming = renamingId === row.id;
                   return (
-                    <div key={row.id} className={`${styles.categoryRow} ${active ? styles.categoryRowActive : ""}`}>
+                    <div
+                      key={row.id}
+                      className={`${styles.categoryRow} ${active ? styles.categoryRowActive : ""}`}
+                    >
                       {renaming ? (
                         <input
                           className={styles.search}
                           value={renameValue}
-                          onChange={event => setRenameValue(event.target.value)}
+                          onChange={(event) => setRenameValue(event.target.value)}
                           autoFocus
-                          onKeyDown={event => {
+                          onKeyDown={(event) => {
                             if (event.key === "Enter") {
                               event.preventDefault();
                               saveRename(row);
@@ -184,17 +210,32 @@ export default function KnowledgeCategoryModal({
                         >
                           <Icon icon={active ? "mdi:check-circle" : "mdi:tag-outline"} />
                           <span className={styles.categoryPickName}>{row.name}</span>
-                          <span className={styles.categoryCount}>{interpolate(copy.categoryArticleCount, { count: String(row.articleCount || 0) })}</span>
+                          <span className={styles.categoryCount}>
+                            {interpolate(copy.categoryArticleCount, {
+                              count: String(row.articleCount || 0),
+                            })}
+                          </span>
                         </button>
                       )}
                       {canManage ? (
                         <div className={styles.categoryRowTools}>
                           {renaming ? (
                             <>
-                              <button type="button" className={styles.folderTool} title={copy.save} onClick={() => saveRename(row)} disabled={busy}>
+                              <button
+                                type="button"
+                                className={styles.folderTool}
+                                title={copy.save}
+                                onClick={() => saveRename(row)}
+                                disabled={busy}
+                              >
                                 <Icon icon="mdi:check" />
                               </button>
-                              <button type="button" className={styles.folderTool} title={copy.modalCancel} onClick={() => setRenamingId(null)}>
+                              <button
+                                type="button"
+                                className={styles.folderTool}
+                                title={copy.modalCancel}
+                                onClick={() => setRenamingId(null)}
+                              >
                                 <Icon icon="mdi:close" />
                               </button>
                             </>
@@ -211,7 +252,12 @@ export default function KnowledgeCategoryModal({
                               >
                                 <Icon icon="mdi:pencil-outline" />
                               </button>
-                              <button type="button" className={styles.folderTool} title={copy.delete} onClick={() => setConfirmDelete(row)}>
+                              <button
+                                type="button"
+                                className={styles.folderTool}
+                                title={copy.delete}
+                                onClick={() => setConfirmDelete(row)}
+                              >
                                 <Icon icon="mdi:trash-can-outline" />
                               </button>
                             </>
@@ -226,17 +272,34 @@ export default function KnowledgeCategoryModal({
           </div>
           <div className={styles.modalFooter}>
             {assign && selectedName ? (
-              <button type="button" className={styles.secondaryBtn} onClick={() => pick("")} disabled={busy}>
+              <button
+                type="button"
+                className={styles.secondaryBtn}
+                onClick={() => pick("")}
+                disabled={busy}
+              >
                 {copy.categoryClear}
               </button>
             ) : null}
-            <button type="button" className={styles.secondaryBtn} onClick={onClose}>{copy.modalCancel}</button>
+            <button type="button" className={styles.secondaryBtn} onClick={onClose}>
+              {copy.modalCancel}
+            </button>
             {canManage && query.trim() && !exactMatch ? (
-              <button type="button" className={styles.secondaryBtn} onClick={create} disabled={busy}>
+              <button
+                type="button"
+                className={styles.secondaryBtn}
+                onClick={create}
+                disabled={busy}
+              >
                 {busy ? copy.saving : interpolate(copy.categoryCreate, { name: query.trim() })}
               </button>
             ) : canManage && exactMatch && assign ? (
-              <button type="button" className={styles.secondaryBtn} onClick={() => pick(exactMatch.name)} disabled={busy}>
+              <button
+                type="button"
+                className={styles.secondaryBtn}
+                onClick={() => pick(exactMatch.name)}
+                disabled={busy}
+              >
                 {interpolate(copy.categoryUse, { name: exactMatch.name })}
               </button>
             ) : null}
@@ -251,10 +314,12 @@ export default function KnowledgeCategoryModal({
         cancelLabel={copy.modalCancel}
         variant="danger"
         loading={busy}
-        onClose={() => { if (!busy) setConfirmDelete(null); }}
+        onClose={() => {
+          if (!busy) setConfirmDelete(null);
+        }}
         onConfirm={remove}
       />
     </>,
-    document.body
+    document.body,
   );
 }

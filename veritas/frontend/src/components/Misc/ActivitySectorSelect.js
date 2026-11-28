@@ -1,6 +1,11 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { getActivitySectorLabel, getActivitySectorOptions, getActivitySectorUiCopy, normalizeActivitySectorDisplay } from "../../constants/activitySectors";
+import {
+  getActivitySectorLabel,
+  getActivitySectorOptions,
+  getActivitySectorUiCopy,
+  normalizeActivitySectorDisplay,
+} from "../../constants/activitySectors";
 import { useAppLocale } from "../../hooks/useAppGeneralSettings";
 import styles from "./ActivitySectorSelect.module.css";
 const DROPDOWN_MAX_HEIGHT = 220;
@@ -10,7 +15,10 @@ function computeDropdownStyle(inputEl) {
   const spaceBelow = window.innerHeight - rect.bottom - 8;
   const spaceAbove = rect.top - 8;
   const openUpward = spaceBelow < 160 && spaceAbove > spaceBelow;
-  const maxHeight = Math.min(DROPDOWN_MAX_HEIGHT, Math.max(120, openUpward ? spaceAbove : spaceBelow));
+  const maxHeight = Math.min(
+    DROPDOWN_MAX_HEIGHT,
+    Math.max(120, openUpward ? spaceAbove : spaceBelow),
+  );
   return {
     position: "fixed",
     left: rect.left,
@@ -18,7 +26,7 @@ function computeDropdownStyle(inputEl) {
     top: openUpward ? undefined : rect.bottom + 4,
     bottom: openUpward ? window.innerHeight - rect.top + 4 : undefined,
     maxHeight,
-    zIndex: "var(--floating-menu-z-index, 13000)"
+    zIndex: "var(--floating-menu-z-index, 13000)",
   };
 }
 export default function ActivitySectorSelect({
@@ -28,7 +36,7 @@ export default function ActivitySectorSelect({
   className,
   placeholder,
   required = false,
-  disabled = false
+  disabled = false,
 }) {
   const locale = useAppLocale();
   const ui = useMemo(() => getActivitySectorUiCopy(locale), [locale]);
@@ -48,8 +56,11 @@ export default function ActivitySectorSelect({
   useEffect(() => {
     if (!open) return undefined;
     updateDropdownPosition();
-    const onDocMouseDown = event => {
-      if (!wrapRef.current?.contains(event.target) && !dropdownRef.current?.contains(event.target)) {
+    const onDocMouseDown = (event) => {
+      if (
+        !wrapRef.current?.contains(event.target) &&
+        !dropdownRef.current?.contains(event.target)
+      ) {
         setOpen(false);
       }
     };
@@ -66,24 +77,24 @@ export default function ActivitySectorSelect({
     const base = getActivitySectorOptions(locale, value);
     const q = query.trim().toLowerCase();
     if (!q) return base;
-    return base.filter(sector => sector.toLowerCase().includes(q));
+    return base.filter((sector) => sector.toLowerCase().includes(q));
   }, [query, value, locale]);
   useEffect(() => {
     setHighlight(0);
   }, [options.length, query]);
-  const emitChange = nextValue => {
+  const emitChange = (nextValue) => {
     onChange?.({
       target: {
-        value: nextValue
-      }
+        value: nextValue,
+      },
     });
   };
-  const pickOption = sector => {
+  const pickOption = (sector) => {
     setQuery(sector);
     emitChange(sector);
     setOpen(false);
   };
-  const handleKeyDown = event => {
+  const handleKeyDown = (event) => {
     if (!open && (event.key === "ArrowDown" || event.key === "ArrowUp")) {
       setOpen(true);
       return;
@@ -95,10 +106,10 @@ export default function ActivitySectorSelect({
     if (!open || options.length === 0) return;
     if (event.key === "ArrowDown") {
       event.preventDefault();
-      setHighlight(index => (index + 1) % options.length);
+      setHighlight((index) => (index + 1) % options.length);
     } else if (event.key === "ArrowUp") {
       event.preventDefault();
-      setHighlight(index => (index - 1 + options.length) % options.length);
+      setHighlight((index) => (index - 1 + options.length) % options.length);
     } else if (event.key === "Enter") {
       event.preventDefault();
       pickOption(options[highlight]);
@@ -118,18 +129,65 @@ export default function ActivitySectorSelect({
       emitChange(normalized);
     }
   };
-  const dropdown = open && dropdownStyle ? createPortal(<div id={`${id}-sector-listbox`} ref={dropdownRef} className={styles.dropdown} style={dropdownStyle} role="listbox">
-            {options.length === 0 ? <div className={styles.empty}>{ui.empty}</div> : options.map((sector, index) => <button key={sector} type="button" role="option" aria-selected={index === highlight} className={`${styles.option} ${index === highlight ? styles.optionSelected : ""}`} onMouseDown={event => event.preventDefault()} onMouseEnter={() => setHighlight(index)} onClick={() => pickOption(sector)}>
+  const dropdown =
+    open && dropdownStyle
+      ? createPortal(
+          <div
+            id={`${id}-sector-listbox`}
+            ref={dropdownRef}
+            className={styles.dropdown}
+            style={dropdownStyle}
+            role="listbox"
+          >
+            {options.length === 0 ? (
+              <div className={styles.empty}>{ui.empty}</div>
+            ) : (
+              options.map((sector, index) => (
+                <button
+                  key={sector}
+                  type="button"
+                  role="option"
+                  aria-selected={index === highlight}
+                  className={`${styles.option} ${index === highlight ? styles.optionSelected : ""}`}
+                  onMouseDown={(event) => event.preventDefault()}
+                  onMouseEnter={() => setHighlight(index)}
+                  onClick={() => pickOption(sector)}
+                >
                   {sector}
-                </button>)}
-          </div>, document.body) : null;
-  return <div className={styles.wrap} ref={wrapRef}>
-      <input ref={inputRef} id={id} type="text" className={className} value={query} placeholder={placeholder ?? ui.placeholder} required={required} disabled={disabled} autoComplete="off" role="combobox" aria-expanded={open} aria-autocomplete="list" aria-controls={open ? `${id}-sector-listbox` : undefined} onFocus={() => setOpen(true)} onBlur={handleBlur} onChange={event => {
-      const next = event.target.value;
-      setQuery(next);
-      emitChange(next);
-      setOpen(true);
-    }} onKeyDown={handleKeyDown} />
+                </button>
+              ))
+            )}
+          </div>,
+          document.body,
+        )
+      : null;
+  return (
+    <div className={styles.wrap} ref={wrapRef}>
+      <input
+        ref={inputRef}
+        id={id}
+        type="text"
+        className={className}
+        value={query}
+        placeholder={placeholder ?? ui.placeholder}
+        required={required}
+        disabled={disabled}
+        autoComplete="off"
+        role="combobox"
+        aria-expanded={open}
+        aria-autocomplete="list"
+        aria-controls={open ? `${id}-sector-listbox` : undefined}
+        onFocus={() => setOpen(true)}
+        onBlur={handleBlur}
+        onChange={(event) => {
+          const next = event.target.value;
+          setQuery(next);
+          emitChange(next);
+          setOpen(true);
+        }}
+        onKeyDown={handleKeyDown}
+      />
       {dropdown}
-    </div>;
+    </div>
+  );
 }

@@ -2,7 +2,7 @@ let currentOpener = null;
 const listeners = new Set();
 
 function notify() {
-  listeners.forEach(listener => {
+  listeners.forEach((listener) => {
     try {
       listener();
     } catch {

@@ -1,19 +1,56 @@
 import { formatDateFr, getMaintenanceLicenseExpiration } from "./constants/firewallLicenceUtils";
-import { buildInitialFormData, getEquipmentFormSections, getFirewallTypeLabel, normalizeFirewallType, getServerFormProfile, getServerTypeLabel, getComputerTypeLabel, getStorageFormProfile, inferComputerTypeFromInventory, isToipVoipSectionVisible, normalizeServerType, canonicalizeComputerType } from "./equipmentFormConfig";
+import {
+  buildInitialFormData,
+  getEquipmentFormSections,
+  getFirewallTypeLabel,
+  normalizeFirewallType,
+  getServerFormProfile,
+  getServerTypeLabel,
+  getComputerTypeLabel,
+  getStorageFormProfile,
+  inferComputerTypeFromInventory,
+  isToipVoipSectionVisible,
+  normalizeServerType,
+  canonicalizeComputerType,
+} from "./equipmentFormConfig";
 import { getFormFields } from "./equipmentFormFieldsI18n";
 import { getServerRemoteAccessSolutionDef } from "./constants/serverRemoteAccessUtils";
 import { formatInternetDebitDisplay } from "./internetConnectionUtils";
-import { formatRmmRam, getRmmChassisInfo, getRmmInventoryFromEquipment, getRmmNetbiosName, getRmmOsEditionInfo, isRmmManagedEquipment } from "./rmmMonitoringUtils";
+import {
+  formatRmmRam,
+  getRmmChassisInfo,
+  getRmmInventoryFromEquipment,
+  getRmmNetbiosName,
+  getRmmOsEditionInfo,
+  isRmmManagedEquipment,
+} from "./rmmMonitoringUtils";
 import { repairOsLabel } from "./osIconUtils";
 import { isSynologyBrand } from "./synologyEquipmentUtils";
-import { getEquipmentDetailFieldLabel, getEquipmentDetailCopy, localizeEquipmentDetailSection } from "./equipmentDetailPageI18n";
-import { formatAssignedSsidsDisplay, buildBorneWifiSsidFormState, collectEquipmentAssignedSsids, normalizeWifiSsidCatalog, resolveClientWifiSsidCatalog } from "./wifiApSsidUtils";
+import {
+  getEquipmentDetailFieldLabel,
+  getEquipmentDetailCopy,
+  localizeEquipmentDetailSection,
+} from "./equipmentDetailPageI18n";
+import {
+  formatAssignedSsidsDisplay,
+  buildBorneWifiSsidFormState,
+  collectEquipmentAssignedSsids,
+  normalizeWifiSsidCatalog,
+  resolveClientWifiSsidCatalog,
+} from "./wifiApSsidUtils";
 import { shouldShowStorageDiskBays } from "./storageDiskUtils";
 import { normalizeStorageRoles } from "./constants/storageRoleOptions";
 import { getSharedEquipmentFieldLabel } from "./sharedEquipmentFields";
 import { parseCustomFamilyType } from "../../api/equipmentFamilies";
-import { buildExtensionFormValues, formatExtensionFieldValue, readExtensionFieldValue } from "../../utils/systemFamilyExtensions";
-import { groupEquipmentFieldsBySection, isEquipmentLayoutField } from "../../utils/equipmentFamilyFieldUtils";
+import {
+  buildExtensionFormValues,
+  formatExtensionFieldValue,
+  readExtensionFieldValue,
+} from "../../utils/systemFamilyExtensions";
+import {
+  groupEquipmentFieldsBySection,
+  isEquipmentLayoutField,
+} from "../../utils/equipmentFamilyFieldUtils";
 const EMPTY = "-";
 function resolveModuleKey(equipment) {
   if (!equipment) return "Servers";
@@ -30,10 +67,7 @@ function isTruthy(value) {
   if (Array.isArray(value)) return value.length > 0;
   return true;
 }
-function formatBool(value, {
-  yes = "Yes",
-  no = "No"
-} = {}) {
+function formatBool(value, { yes = "Yes", no = "No" } = {}) {
   if (value === null || value === undefined || value === "") return null;
   return value ? yes : no;
 }
@@ -43,25 +77,27 @@ const BOOL_FIELD_KEYS = new Set([
   "manageable",
   "poeSupport",
   "empilage",
-  "alimentationPoE"
+  "alimentationPoE",
 ]);
 
 function getLocalizedBoolLabels(locale) {
   const fv = locale ? getEquipmentDetailCopy(locale)?.formatValues : null;
   return {
     yes: fv?.yes || "Yes",
-    no: fv?.no || "No"
+    no: fv?.no || "No",
   };
 }
 function formatList(value, separator = ", ") {
   if (!value) return null;
   if (Array.isArray(value)) {
-    const items = value.map(item => {
-      if (typeof item === "string") return item;
-      if (item?.nom) return item.nom;
-      if (item?.name) return item.name;
-      return null;
-    }).filter(Boolean);
+    const items = value
+      .map((item) => {
+        if (typeof item === "string") return item;
+        if (item?.nom) return item.nom;
+        if (item?.name) return item.name;
+        return null;
+      })
+      .filter(Boolean);
     return items.length ? items.join(separator) : null;
   }
   if (typeof value === "string") return value.trim() || null;
@@ -69,106 +105,110 @@ function formatList(value, separator = ", ") {
 }
 function formatLuns(luns) {
   if (!Array.isArray(luns) || !luns.length) return null;
-  return luns.map((lun, index) => {
-    const name = lun?.nom || lun?.iqn || `LUN ${index + 1}`;
-    const cap = lun?.capacite ? ` (${lun.capacite} Go)` : "";
-    return `${name}${cap}`;
-  }).join(", ");
+  return luns
+    .map((lun, index) => {
+      const name = lun?.nom || lun?.iqn || `LUN ${index + 1}`;
+      const cap = lun?.capacite ? ` (${lun.capacite} Go)` : "";
+      return `${name}${cap}`;
+    })
+    .join(", ");
 }
 function formatOtherLicenses(licences) {
   if (!Array.isArray(licences) || !licences.length) return null;
-  const filtered = licences.filter(lic => {
+  const filtered = licences.filter((lic) => {
     const nom = String(lic?.nom || "").toLowerCase();
     const type = String(lic?.type || "").toLowerCase();
     return !nom.includes("maintenance") && !type.includes("maintenance");
   });
-  return formatList(filtered.map(lic => lic.nom || lic.name));
+  return formatList(filtered.map((lic) => lic.nom || lic.name));
 }
 const FIELD_FORMATTERS = {
-  name: f => f.name,
+  name: (f) => f.name,
   clientName: (_f, equipment) => equipment?.clientName || null,
   netbios: (f, equipment) => f.netbios || getRmmNetbiosName(equipment) || null,
-  location: f => f.location,
+  location: (f) => f.location,
   ip: (f, eq) => {
     if (eq?.type === "Internet" && f.ipNonFixe) return "Non-fixed IP";
     return f.ip;
   },
-  vlan: f => f.vlan,
-  internetType: f => f.internetType,
-  fournisseur: f => f.fournisseur,
-  purchaseDate: f => formatDateFr(f.purchaseDate) || f.purchaseDate,
-  invoiceNumber: f => f.invoiceNumber,
-  installDate: f => formatDateFr(f.installDate) || f.installDate,
-  debit: f => f.debit || formatInternetDebitDisplay(f),
-  debitDownload: f => f.debitDownload,
-  debitUpload: f => f.debitUpload,
-  categorie: f => f.categorie || "Primary",
-  numeroLigne: f => f.numeroLigne,
-  referenceContrat: f => f.referenceContrat,
-  supportTelephone: f => f.supportTelephone,
-  dateMiseEnService: f => formatDateFr(f.dateMiseEnService) || f.dateMiseEnService,
-  boxModele: f => f.boxModele,
-  gateway: f => f.gateway,
-  firewallType: f => getFirewallTypeLabel(f.firewallType) || null,
-  routeurType: f => f.routeurType,
-  toipType: f => f.toipType,
-  alimentationType: f => f.alimentationType,
-  typeServer: f => getServerTypeLabel(f.typeServer) || null,
-  computerType: f => getComputerTypeLabel(f.computerType) || null,
-  storageType: f => f.type || f.storageType,
-  manufacturer: f => f.manufacturer,
-  model: f => f.model,
-  serial: f => f.serial,
-  expirationGarantie: f => formatDateFr(f.expirationGarantie) || f.expirationGarantie,
-  firmware: f => f.firmware || f.version,
-  adresseMac: f => f.adresseMac || f.mac,
-  mac: f => f.mac || f.adresseMac,
-  systeme: f => repairOsLabel(f.systeme) || f.systeme,
-  editionWindows: f => repairOsLabel(f.editionWindows) || f.editionWindows,
-  windowsFeatureVersion: f => f.windowsFeatureVersion,
-  windowsBuild: f => f.windowsBuild,
-  windowsLicenseStatus: f => f.windowsLicenseStatus,
+  vlan: (f) => f.vlan,
+  internetType: (f) => f.internetType,
+  fournisseur: (f) => f.fournisseur,
+  purchaseDate: (f) => formatDateFr(f.purchaseDate) || f.purchaseDate,
+  invoiceNumber: (f) => f.invoiceNumber,
+  installDate: (f) => formatDateFr(f.installDate) || f.installDate,
+  debit: (f) => f.debit || formatInternetDebitDisplay(f),
+  debitDownload: (f) => f.debitDownload,
+  debitUpload: (f) => f.debitUpload,
+  categorie: (f) => f.categorie || "Primary",
+  numeroLigne: (f) => f.numeroLigne,
+  referenceContrat: (f) => f.referenceContrat,
+  supportTelephone: (f) => f.supportTelephone,
+  dateMiseEnService: (f) => formatDateFr(f.dateMiseEnService) || f.dateMiseEnService,
+  boxModele: (f) => f.boxModele,
+  gateway: (f) => f.gateway,
+  firewallType: (f) => getFirewallTypeLabel(f.firewallType) || null,
+  routeurType: (f) => f.routeurType,
+  toipType: (f) => f.toipType,
+  alimentationType: (f) => f.alimentationType,
+  typeServer: (f) => getServerTypeLabel(f.typeServer) || null,
+  computerType: (f) => getComputerTypeLabel(f.computerType) || null,
+  storageType: (f) => f.type || f.storageType,
+  manufacturer: (f) => f.manufacturer,
+  model: (f) => f.model,
+  serial: (f) => f.serial,
+  expirationGarantie: (f) => formatDateFr(f.expirationGarantie) || f.expirationGarantie,
+  firmware: (f) => f.firmware || f.version,
+  adresseMac: (f) => f.adresseMac || f.mac,
+  mac: (f) => f.mac || f.adresseMac,
+  systeme: (f) => repairOsLabel(f.systeme) || f.systeme,
+  editionWindows: (f) => repairOsLabel(f.editionWindows) || f.editionWindows,
+  windowsFeatureVersion: (f) => f.windowsFeatureVersion,
+  windowsBuild: (f) => f.windowsBuild,
+  windowsLicenseStatus: (f) => f.windowsLicenseStatus,
   domaine: (f, eq) => f.domaine || eq?.domaine,
-  processeur: f => f.processeur,
-  memoire: f => f.memoire,
-  stockage: f => f.stockage,
-  hypervisor: f => f.hypervisor,
-  hostServerName: f => f.hostServerName,
-  role: f => formatList(f.role),
-  remoteAccessSolution: f => {
+  processeur: (f) => f.processeur,
+  memoire: (f) => f.memoire,
+  stockage: (f) => f.stockage,
+  hypervisor: (f) => f.hypervisor,
+  hostServerName: (f) => f.hostServerName,
+  role: (f) => formatList(f.role),
+  remoteAccessSolution: (f) => {
     if (!f.remoteAccessSolution) return null;
     const def = getServerRemoteAccessSolutionDef(f.remoteAccessSolution);
     const label = def?.label || f.remoteAccessSolution;
     return f.remoteAccessId ? `${label} · ${f.remoteAccessId}` : label;
   },
-  quickConnect: f => f.quickConnect,
-  raid: f => f.raid,
-  capacite: f => f.capacite ? `${f.capacite} Go` : null,
-  nbDisquesActuels: f => f.nbDisquesActuels != null && f.nbDisquesActuels !== "" ? String(f.nbDisquesActuels) : null,
-  nbDisquesMax: f => f.nbDisquesMax != null && f.nbDisquesMax !== "" ? String(f.nbDisquesMax) : null,
-  luns: f => formatLuns(f.luns),
-  numeroDisque: f => f.numeroDisque,
-  modeHA: f => formatBool(f.modeHA),
-  roleHA: f => f.roleHA,
-  firewallHAName: f => f.firewallHAName,
-  serverHAName: f => f.serverHAName,
-  storageHAName: f => f.storageHAName,
-  stormshieldWanUrl: f => f.stormshieldWanUrl,
-  licenceMaintenance: f => formatDateFr(getMaintenanceLicenseExpiration(f.licences)),
-  autresLicenses: f => formatOtherLicenses(f.licences),
-  manageable: f => formatBool(f.manageable),
-  adminUrl: f => f.adminUrl,
-  poeSupport: f => formatBool(f.poeSupport),
-  empilage: f => formatBool(f.empilage),
-  alimentationPoE: f => formatBool(f.alimentationPoE),
-  nombreExtensions: f => f.nombreExtensions,
-  domaineSip: f => f.domaineSip,
-  capaciteVA: f => f.capaciteVA ? `${f.capaciteVA} VA` : null,
-  capaciteW: f => f.capaciteW ? `${f.capaciteW} W` : null,
-  nbPrises: f => f.nbPrises,
-  dateBatterie: f => formatDateFr(f.dateBatterie) || f.dateBatterie,
-  commentaire: f => f.commentaire,
-  assignedSsids: f => formatAssignedSsidsDisplay(f)
+  quickConnect: (f) => f.quickConnect,
+  raid: (f) => f.raid,
+  capacite: (f) => (f.capacite ? `${f.capacite} Go` : null),
+  nbDisquesActuels: (f) =>
+    f.nbDisquesActuels != null && f.nbDisquesActuels !== "" ? String(f.nbDisquesActuels) : null,
+  nbDisquesMax: (f) =>
+    f.nbDisquesMax != null && f.nbDisquesMax !== "" ? String(f.nbDisquesMax) : null,
+  luns: (f) => formatLuns(f.luns),
+  numeroDisque: (f) => f.numeroDisque,
+  modeHA: (f) => formatBool(f.modeHA),
+  roleHA: (f) => f.roleHA,
+  firewallHAName: (f) => f.firewallHAName,
+  serverHAName: (f) => f.serverHAName,
+  storageHAName: (f) => f.storageHAName,
+  stormshieldWanUrl: (f) => f.stormshieldWanUrl,
+  licenceMaintenance: (f) => formatDateFr(getMaintenanceLicenseExpiration(f.licences)),
+  autresLicenses: (f) => formatOtherLicenses(f.licences),
+  manageable: (f) => formatBool(f.manageable),
+  adminUrl: (f) => f.adminUrl,
+  poeSupport: (f) => formatBool(f.poeSupport),
+  empilage: (f) => formatBool(f.empilage),
+  alimentationPoE: (f) => formatBool(f.alimentationPoE),
+  nombreExtensions: (f) => f.nombreExtensions,
+  domaineSip: (f) => f.domaineSip,
+  capaciteVA: (f) => (f.capaciteVA ? `${f.capaciteVA} VA` : null),
+  capaciteW: (f) => (f.capaciteW ? `${f.capaciteW} W` : null),
+  nbPrises: (f) => f.nbPrises,
+  dateBatterie: (f) => formatDateFr(f.dateBatterie) || f.dateBatterie,
+  commentaire: (f) => f.commentaire,
+  assignedSsids: (f) => formatAssignedSsidsDisplay(f),
 };
 const FIELD_LABELS = {
   clientName: "Company",
@@ -246,10 +286,17 @@ const FIELD_LABELS = {
   nbPrises: "Number of outlets",
   dateBatterie: "Date batterie",
   commentaire: "Notes",
-  assignedSsids: "SSID"
+  assignedSsids: "SSID",
 };
 const SECTION_FIELDS = {
-  billingInstallation: ["clientName", "location", "purchaseDate", "invoiceNumber", "installDate", "expirationGarantie"],
+  billingInstallation: [
+    "clientName",
+    "location",
+    "purchaseDate",
+    "invoiceNumber",
+    "installDate",
+    "expirationGarantie",
+  ],
   administrative: [
     "name",
     "netbios",
@@ -268,7 +315,7 @@ const SECTION_FIELDS = {
     "autresLicenses",
     "role",
     "manageable",
-    "quickConnect"
+    "quickConnect",
   ],
   technique: [
     "firmware",
@@ -321,11 +368,16 @@ const SECTION_FIELDS = {
     "referenceContrat",
     "supportTelephone",
     "dateMiseEnService",
-    "boxModele"
+    "boxModele",
   ],
-  notes: ["commentaire"]
+  notes: ["commentaire"],
 };
-const BILLING_ALWAYS_VISIBLE_FIELDS = new Set(["purchaseDate", "invoiceNumber", "installDate", "expirationGarantie"]);
+const BILLING_ALWAYS_VISIBLE_FIELDS = new Set([
+  "purchaseDate",
+  "invoiceNumber",
+  "installDate",
+  "expirationGarantie",
+]);
 const CUSTOM_SPECIFIC_EXCLUDED_KEYS = new Set([
   "site",
   "purchaseDate",
@@ -336,7 +388,7 @@ const CUSTOM_SPECIFIC_EXCLUDED_KEYS = new Set([
   "supportContract",
   "commentaire",
   "clientName",
-  "location"
+  "location",
 ]);
 const CUSTOM_UNIFIED_KEEP_KEYS = new Set([
   "clientName",
@@ -348,7 +400,7 @@ const CUSTOM_UNIFIED_KEEP_KEYS = new Set([
   "remoteAccessSolution",
   "licenceMaintenance",
   "autresLicenses",
-  "commentaire"
+  "commentaire",
 ]);
 const CUSTOM_FIELD_IDENTITY_ALIASES = {
   marque: "manufacturer",
@@ -376,7 +428,7 @@ const CUSTOM_FIELD_IDENTITY_ALIASES = {
   gateway: "gateway",
   vlan: "vlan",
   fournisseur: "fournisseur",
-  vendor: "fournisseur"
+  vendor: "fournisseur",
 };
 
 function compactFieldKey(key) {
@@ -391,9 +443,19 @@ function customFieldIdentity(key) {
   const compact = compactFieldKey(key);
   if (!compact) return "";
   if (CUSTOM_FIELD_IDENTITY_ALIASES[compact]) return CUSTOM_FIELD_IDENTITY_ALIASES[compact];
-  if (compact.includes("numeroserie") || compact.includes("serialnumber") || compact.endsWith("serial")) return "serial";
+  if (
+    compact.includes("numeroserie") ||
+    compact.includes("serialnumber") ||
+    compact.endsWith("serial")
+  )
+    return "serial";
   if (compact.includes("modele") || compact === "model") return "model";
-  if (compact.includes("marque") || compact.includes("fabricant") || compact.includes("manufacturer")) return "manufacturer";
+  if (
+    compact.includes("marque") ||
+    compact.includes("fabricant") ||
+    compact.includes("manufacturer")
+  )
+    return "manufacturer";
   return compact;
 }
 
@@ -402,7 +464,7 @@ function customFamilyCoversUnifiedKey(customFamily, unifiedKey) {
   const fields = Array.isArray(customFamily?.fields) ? customFamily.fields : [];
   if (!fields.length) return false;
   const unifiedId = customFieldIdentity(unifiedKey);
-  return fields.some(field => {
+  return fields.some((field) => {
     if (String(field?.fieldType || "") === "section") return false;
     const key = String(field?.fieldKey || "").trim();
     if (!key) return false;
@@ -416,28 +478,42 @@ const UNIFIED_DETAIL_SECTIONS = [
     id: "billingInstallation",
     label: "Facturation et installation",
     icon: "mdi:file-document-outline",
-    description: "Client, site, achat et installation"
+    description: "Client, site, achat et installation",
   },
   {
     id: "administrative",
     label: "Info administrative",
     icon: "mdi:badge-account-horizontal-outline",
-    description: "Identité, type, fabricant et licences"
+    description: "Identité, type, fabricant et licences",
   },
   {
     id: "technique",
     label: "Information technique",
     icon: "mdi:cog-outline",
-    description: "Système, réseau et caractéristiques techniques"
+    description: "Système, réseau et caractéristiques techniques",
   },
   {
     id: "notes",
     label: "Notes",
     icon: "mdi:note-text-outline",
-    description: "Commentaires et informations utiles"
-  }
+    description: "Commentaires et informations utiles",
+  },
 ];
-const RMM_FIELD_KEYS = new Set(["manufacturer", "model", "serial", "systeme", "editionWindows", "windowsFeatureVersion", "windowsBuild", "windowsLicenseStatus", "domaine", "mac", "ip", "processeur", "memoire"]);
+const RMM_FIELD_KEYS = new Set([
+  "manufacturer",
+  "model",
+  "serial",
+  "systeme",
+  "editionWindows",
+  "windowsFeatureVersion",
+  "windowsBuild",
+  "windowsLicenseStatus",
+  "domaine",
+  "mac",
+  "ip",
+  "processeur",
+  "memoire",
+]);
 function mergeRmmIntoFormData(equipment, formData) {
   if (equipment?.type !== "Ordinateurs" || !isRmmManagedEquipment(equipment)) {
     return formData;
@@ -451,8 +527,14 @@ function mergeRmmIntoFormData(equipment, formData) {
     editionWindows: repairOsLabel(formData.editionWindows || editionInfo.edition || "") || "",
     windowsFeatureVersion: formData.windowsFeatureVersion || editionInfo.displayVersion || "",
     windowsBuild: formData.windowsBuild || editionInfo.build || "",
-    windowsLicenseStatus: formData.windowsLicenseStatus || editionInfo.licenseLabel || (editionInfo.licenseName ? editionInfo.licenseName : ""),
-    systeme: repairOsLabel(formData.systeme || editionInfo.osCaption || inventory.systeme || inventory.os?.name || "") || "",
+    windowsLicenseStatus:
+      formData.windowsLicenseStatus ||
+      editionInfo.licenseLabel ||
+      (editionInfo.licenseName ? editionInfo.licenseName : ""),
+    systeme:
+      repairOsLabel(
+        formData.systeme || editionInfo.osCaption || inventory.systeme || inventory.os?.name || "",
+      ) || "",
     domaine: formData.domaine || inventory.domaine || inventory.domain?.name || "",
     mac: formData.mac || inventory.mac || inventory.network?.mac || "",
     ip: formData.ip || inventory.ip || inventory.network?.ip || "",
@@ -462,7 +544,10 @@ function mergeRmmIntoFormData(equipment, formData) {
     processeur: formData.processeur || inventory.hardware?.cpu || inventory.processeur || "",
     memoire: formData.memoire || ram || inventory.memoire || "",
     netbios: formData.netbios || getRmmNetbiosName(equipment) || "",
-    computerType: canonicalizeComputerType(formData.computerType) || inferComputerTypeFromInventory(inventory) || ""
+    computerType:
+      canonicalizeComputerType(formData.computerType) ||
+      inferComputerTypeFromInventory(inventory) ||
+      "",
   };
 }
 const FIELD_ALLOWED_MODULES = {
@@ -502,7 +587,7 @@ const FIELD_ALLOWED_MODULES = {
   autresLicenses: ["Firewalls"],
   remoteAccessSolution: ["Servers"],
   assignedSsids: ["BorneWifi"],
-  quickConnect: ["Storage"]
+  quickConnect: ["Storage"],
 };
 function shouldShowField(fieldKey, formData, equipment) {
   const moduleKey = resolveModuleKey(equipment);
@@ -515,16 +600,20 @@ function shouldShowField(fieldKey, formData, equipment) {
       routeurType: formData.routeurType,
       serverType: formData.typeServer,
       storageType: formData.storageType || formData.type,
-      toipType: formData.toipType
+      toipType: formData.toipType,
     });
-    const showsMacInNetwork = sections.some(section => section.id === "network") && (SECTION_FIELDS.network || []).includes("mac");
+    const showsMacInNetwork =
+      sections.some((section) => section.id === "network") &&
+      (SECTION_FIELDS.network || []).includes("mac");
     if (showsMacInNetwork) return false;
   }
   if (fieldKey === "hypervisor" && moduleKey === "Servers") {
     return getServerFormProfile(formData.typeServer).showHypervisor;
   }
   if (fieldKey === "hostServerName" && moduleKey === "Servers") {
-    return getServerFormProfile(formData.typeServer).showHypervisor && Boolean(formData.hostServerName);
+    return (
+      getServerFormProfile(formData.typeServer).showHypervisor && Boolean(formData.hostServerName)
+    );
   }
   if (["processeur", "memoire", "stockage"].includes(fieldKey) && moduleKey === "Servers") {
     return true;
@@ -568,7 +657,7 @@ function shouldShowField(fieldKey, formData, equipment) {
   if ((fieldKey === "nbDisquesActuels" || fieldKey === "nbDisquesMax") && moduleKey === "Storage") {
     const profile = getStorageFormProfile(formData.storageType || formData.type);
     return !shouldShowStorageDiskBays(formData, {
-      showDisques: profile.showDisques
+      showDisques: profile.showDisques,
     });
   }
   if (fieldKey === "raid" && moduleKey === "Storage") {
@@ -585,14 +674,48 @@ function shouldShowField(fieldKey, formData, equipment) {
 }
 function resolveFieldSource(fieldKey, formData, equipment) {
   if (fieldKey === "netbios") return "rmm";
-  if (equipment?.type === "Ordinateurs" && RMM_FIELD_KEYS.has(fieldKey) && isRmmManagedEquipment(equipment)) {
+  if (
+    equipment?.type === "Ordinateurs" &&
+    RMM_FIELD_KEYS.has(fieldKey) &&
+    isRmmManagedEquipment(equipment)
+  ) {
     const inventory = getRmmInventoryFromEquipment(equipment);
     const chassis = getRmmChassisInfo(inventory);
     const editionInfo = getRmmOsEditionInfo(inventory, equipment);
     const manual = buildInitialFormData(equipment, "Ordinateurs");
-    const rmmValue = fieldKey === "manufacturer" ? chassis.manufacturer : fieldKey === "model" ? chassis.model : fieldKey === "serial" ? chassis.serial : fieldKey === "editionWindows" ? editionInfo.edition : fieldKey === "windowsFeatureVersion" ? editionInfo.displayVersion : fieldKey === "windowsBuild" ? editionInfo.build : fieldKey === "windowsLicenseStatus" ? editionInfo.licenseLabel || editionInfo.licenseName : fieldKey === "systeme" ? editionInfo.osCaption || inventory.systeme || inventory.os?.name : fieldKey === "domaine" ? inventory.domaine : fieldKey === "mac" ? inventory.mac || inventory.network?.mac : fieldKey === "ip" ? inventory.ip || inventory.network?.ip : fieldKey === "processeur" ? inventory.hardware?.cpu : fieldKey === "memoire" ? formatRmmRam(inventory) : null;
+    const rmmValue =
+      fieldKey === "manufacturer"
+        ? chassis.manufacturer
+        : fieldKey === "model"
+          ? chassis.model
+          : fieldKey === "serial"
+            ? chassis.serial
+            : fieldKey === "editionWindows"
+              ? editionInfo.edition
+              : fieldKey === "windowsFeatureVersion"
+                ? editionInfo.displayVersion
+                : fieldKey === "windowsBuild"
+                  ? editionInfo.build
+                  : fieldKey === "windowsLicenseStatus"
+                    ? editionInfo.licenseLabel || editionInfo.licenseName
+                    : fieldKey === "systeme"
+                      ? editionInfo.osCaption || inventory.systeme || inventory.os?.name
+                      : fieldKey === "domaine"
+                        ? inventory.domaine
+                        : fieldKey === "mac"
+                          ? inventory.mac || inventory.network?.mac
+                          : fieldKey === "ip"
+                            ? inventory.ip || inventory.network?.ip
+                            : fieldKey === "processeur"
+                              ? inventory.hardware?.cpu
+                              : fieldKey === "memoire"
+                                ? formatRmmRam(inventory)
+                                : null;
     const manualValue = manual[fieldKey];
-    if (isTruthy(rmmValue) && (!isTruthy(manualValue) || String(manualValue) === String(formData[fieldKey]))) {
+    if (
+      isTruthy(rmmValue) &&
+      (!isTruthy(manualValue) || String(manualValue) === String(formData[fieldKey]))
+    ) {
       return "rmm";
     }
   }
@@ -633,20 +756,23 @@ function formatComputerType(value, locale) {
   return getComputerTypeLabel(value) || value;
 }
 function formatField(fieldKey, formData, equipment, locale) {
-  const customField = equipment?.customFamily?.fields?.find?.(field => field?.fieldKey === fieldKey);
+  const customField = equipment?.customFamily?.fields?.find?.(
+    (field) => field?.fieldKey === fieldKey,
+  );
   if (customField?.fieldType === "boolean" || customField?.fieldType === "section") {
     if (customField.fieldType === "section") return null;
     const raw = formData[fieldKey];
     if (raw == null || raw === "") return null;
-    const labels = locale === "fr"
-      ? { yes: "Oui", no: "Non" }
-      : locale === "de"
-        ? { yes: "Ja", no: "Nein" }
-        : locale === "it"
-          ? { yes: "Sì", no: "No" }
-          : locale === "es"
-            ? { yes: "Sí", no: "No" }
-            : { yes: "Yes", no: "No" };
+    const labels =
+      locale === "fr"
+        ? { yes: "Oui", no: "Non" }
+        : locale === "de"
+          ? { yes: "Ja", no: "Nein" }
+          : locale === "it"
+            ? { yes: "Sì", no: "No" }
+            : locale === "es"
+              ? { yes: "Sí", no: "No" }
+              : { yes: "Yes", no: "No" };
     return formatExtensionFieldValue(customField, raw, labels);
   }
   const formatter = FIELD_FORMATTERS[fieldKey];
@@ -681,7 +807,9 @@ function formatField(fieldKey, formData, equipment, locale) {
   return String(raw);
 }
 function getFieldLabel(fieldKey, equipment, locale) {
-  const customField = equipment?.customFamily?.fields?.find?.(field => field?.fieldKey === fieldKey);
+  const customField = equipment?.customFamily?.fields?.find?.(
+    (field) => field?.fieldKey === fieldKey,
+  );
   if (customField?.label) return customField.label;
   if (locale) {
     const localized = getEquipmentDetailFieldLabel(fieldKey, locale, equipment);
@@ -697,10 +825,14 @@ function buildSectionFields(sectionId, formData, equipment, fieldKeys, locale) {
   const keys = fieldKeys || SECTION_FIELDS[sectionId] || [];
   const fields = [];
   const seenValues = new Set();
-  keys.forEach(fieldKey => {
+  keys.forEach((fieldKey) => {
     if (!shouldShowField(fieldKey, formData, equipment)) return;
-    const alwaysShowEmpty = sectionId === "customSpecific" || sectionId === "systemExtra" || sectionId === "billingInstallation" && BILLING_ALWAYS_VISIBLE_FIELDS.has(fieldKey);
-    const value = formatField(fieldKey, formData, equipment, locale) || (alwaysShowEmpty ? EMPTY : null);
+    const alwaysShowEmpty =
+      sectionId === "customSpecific" ||
+      sectionId === "systemExtra" ||
+      (sectionId === "billingInstallation" && BILLING_ALWAYS_VISIBLE_FIELDS.has(fieldKey));
+    const value =
+      formatField(fieldKey, formData, equipment, locale) || (alwaysShowEmpty ? EMPTY : null);
     if (!value) return;
     const label = getFieldLabel(fieldKey, equipment, locale);
     const dedupeKey = `${label}::${value}`;
@@ -710,8 +842,18 @@ function buildSectionFields(sectionId, formData, equipment, fieldKeys, locale) {
       key: fieldKey,
       label,
       value,
-      mono: ["mac", "adresseMac", "serial", "gateway", "adminUrl", "stormshieldWanUrl", "quickConnect", "windowsBuild", "netbios"].includes(fieldKey),
-      source: resolveFieldSource(fieldKey, formData, equipment)
+      mono: [
+        "mac",
+        "adresseMac",
+        "serial",
+        "gateway",
+        "adminUrl",
+        "stormshieldWanUrl",
+        "quickConnect",
+        "windowsBuild",
+        "netbios",
+      ].includes(fieldKey),
+      source: resolveFieldSource(fieldKey, formData, equipment),
     });
   });
   return fields;
@@ -720,16 +862,21 @@ export function buildDetailFormData(equipment, options = {}) {
   const moduleKey = resolveModuleKey(equipment);
   const customFamily = options.customFamily ?? equipment?.customFamily ?? null;
   const clientSites = options.clientSites ?? equipment?.clientSites;
-  const clientSsids = (Array.isArray(options.clientSsids) && options.clientSsids.length
-    ? options.clientSsids
-    : null) ?? (Array.isArray(equipment?.clientSsids) && equipment.clientSsids.length
-    ? equipment.clientSsids
-    : null) ?? resolveClientWifiSsidCatalog(equipment?.client);
+  const clientSsids =
+    (Array.isArray(options.clientSsids) && options.clientSsids.length
+      ? options.clientSsids
+      : null) ??
+    (Array.isArray(equipment?.clientSsids) && equipment.clientSsids.length
+      ? equipment.clientSsids
+      : null) ??
+    resolveClientWifiSsidCatalog(equipment?.client);
   const base = buildInitialFormData(equipment, moduleKey, {
-    client: equipment?.clientId ? {
-      sites: clientSites,
-      ssids: Array.isArray(clientSsids) ? clientSsids : []
-    } : null
+    client: equipment?.clientId
+      ? {
+          sites: clientSites,
+          ssids: Array.isArray(clientSsids) ? clientSsids : [],
+        }
+      : null,
   });
   const merged = {
     ...base,
@@ -737,31 +884,62 @@ export function buildDetailFormData(equipment, options = {}) {
     mac: base.mac || equipment?.mac || equipment?.adresseMac || base.adresseMac || "",
     serial: base.serial || equipment?.serial || equipment?.numeroSerie || "",
     model: base.model || equipment?.model || equipment?.modele || "",
-    manufacturer: base.manufacturer || equipment?.manufacturer || equipment?.marque || equipment?.fabricant || "",
+    manufacturer:
+      base.manufacturer ||
+      equipment?.manufacturer ||
+      equipment?.marque ||
+      equipment?.fabricant ||
+      "",
     ip: base.ip || equipment?.ip || "",
     location: base.location || equipment?.location || equipment?.site || "",
     luns: base.luns || equipment?.luns || equipment?.rawData?.luns || [],
     disques: base.disques || equipment?.disques || equipment?.rawData?.disques || [],
     licences: base.licences || equipment?.licences || equipment?.rawData?.licences || [],
-    role: moduleKey === "Storage" ? normalizeStorageRoles(base.role ?? equipment?.role) : base.role || equipment?.role || [],
-    purchaseDate: base.purchaseDate || equipment?.purchaseDate || equipment?.rawData?.purchaseDate || "",
-    invoiceNumber: base.invoiceNumber || equipment?.invoiceNumber || equipment?.rawData?.invoiceNumber || "",
-    installDate: base.installDate || equipment?.installDate || equipment?.dateInstallation || equipment?.rawData?.installDate || equipment?.rawData?.dateInstallation || "",
+    role:
+      moduleKey === "Storage"
+        ? normalizeStorageRoles(base.role ?? equipment?.role)
+        : base.role || equipment?.role || [],
+    purchaseDate:
+      base.purchaseDate || equipment?.purchaseDate || equipment?.rawData?.purchaseDate || "",
+    invoiceNumber:
+      base.invoiceNumber || equipment?.invoiceNumber || equipment?.rawData?.invoiceNumber || "",
+    installDate:
+      base.installDate ||
+      equipment?.installDate ||
+      equipment?.dateInstallation ||
+      equipment?.rawData?.installDate ||
+      equipment?.rawData?.dateInstallation ||
+      "",
   };
   if (moduleKey === "Custom") {
-    const fieldDefs = Array.isArray(customFamily?.fields) ? customFamily.fields : Array.isArray(equipment?.customFields) ? equipment.customFields : [];
-    const customData = equipment?.fields && typeof equipment.fields === "object" ? equipment.fields : equipment?.data && typeof equipment.data === "object" ? equipment.data : equipment?.rawData?.data && typeof equipment.rawData.data === "object" ? equipment.rawData.data : equipment?.rawData && typeof equipment.rawData === "object" ? equipment.rawData : {};
+    const fieldDefs = Array.isArray(customFamily?.fields)
+      ? customFamily.fields
+      : Array.isArray(equipment?.customFields)
+        ? equipment.customFields
+        : [];
+    const customData =
+      equipment?.fields && typeof equipment.fields === "object"
+        ? equipment.fields
+        : equipment?.data && typeof equipment.data === "object"
+          ? equipment.data
+          : equipment?.rawData?.data && typeof equipment.rawData.data === "object"
+            ? equipment.rawData.data
+            : equipment?.rawData && typeof equipment.rawData === "object"
+              ? equipment.rawData
+              : {};
     const detail = {
       ...merged,
       clientName: equipment?.clientName || equipment?.client?.name || equipment?.companyName || "",
-      name: equipment?.name || equipment?.nom || merged.name || ""
+      name: equipment?.name || equipment?.nom || merged.name || "",
     };
-    fieldDefs.forEach(field => {
+    fieldDefs.forEach((field) => {
       if (!field?.fieldKey || field.fieldType === "section") return;
       const value = customData[field.fieldKey];
       if (value == null) return;
       if (field.fieldType === "boolean") {
-        detail[field.fieldKey] = value === true || ["true", "1", "yes", "oui", "on"].includes(String(value).trim().toLowerCase());
+        detail[field.fieldKey] =
+          value === true ||
+          ["true", "1", "yes", "oui", "on"].includes(String(value).trim().toLowerCase());
         return;
       }
       if (field.fieldType === "number") {
@@ -779,85 +957,113 @@ export function buildDetailFormData(equipment, options = {}) {
       manufacturer: merged.manufacturer || equipment?.manufacturer || "",
       model: merged.model || equipment?.model || "",
       serial: merged.serial || equipment?.serial || "",
-      ...buildExtensionFormValues(equipment, options.extensionFields || equipment?.systemExtensionFields || [])
+      ...buildExtensionFormValues(
+        equipment,
+        options.extensionFields || equipment?.systemExtensionFields || [],
+      ),
     });
   }
   if (equipment?.type === "BorneWifi") {
-    const catalog = normalizeWifiSsidCatalog(Array.isArray(clientSsids) && clientSsids.length ? clientSsids : merged.clientSsids || []);
+    const catalog = normalizeWifiSsidCatalog(
+      Array.isArray(clientSsids) && clientSsids.length ? clientSsids : merged.clientSsids || [],
+    );
     const rawSsids = collectEquipmentAssignedSsids({
       ...equipment,
-      ssids: equipment?.ssids ?? merged.ssids
+      ssids: equipment?.ssids ?? merged.ssids,
     });
-    const {
-      clientSsids: mergedCatalog,
-      assignedSsidIds
-    } = buildBorneWifiSsidFormState({
-      ...equipment,
-      ssids: rawSsids
-    }, {
-      ssids: catalog
-    });
+    const { clientSsids: mergedCatalog, assignedSsidIds } = buildBorneWifiSsidFormState(
+      {
+        ...equipment,
+        ssids: rawSsids,
+      },
+      {
+        ssids: catalog,
+      },
+    );
     return {
       ...merged,
       ssids: Array.isArray(rawSsids) ? rawSsids : [],
       clientSsids: mergedCatalog,
       assignedSsidIds,
-      ...buildExtensionFormValues(equipment, options.extensionFields || equipment?.systemExtensionFields || [])
+      ...buildExtensionFormValues(
+        equipment,
+        options.extensionFields || equipment?.systemExtensionFields || [],
+      ),
     };
   }
   return {
     ...merged,
-    ...buildExtensionFormValues(equipment, options.extensionFields || equipment?.systemExtensionFields || [])
+    ...buildExtensionFormValues(
+      equipment,
+      options.extensionFields || equipment?.systemExtensionFields || [],
+    ),
   };
 }
 export function buildEquipmentDetailSections(equipment, formData, locale, options = {}) {
   const moduleKey = resolveModuleKey(equipment);
   const customFamily = equipment?.customFamily || null;
-  const customFieldDefs = Array.isArray(customFamily?.fields) && customFamily.fields.length
-    ? customFamily.fields
-    : Array.isArray(equipment?.customFields) ? equipment.customFields : [];
+  const customFieldDefs =
+    Array.isArray(customFamily?.fields) && customFamily.fields.length
+      ? customFamily.fields
+      : Array.isArray(equipment?.customFields)
+        ? equipment.customFields
+        : [];
   const customFamilyForFields = customFieldDefs.length
     ? { ...customFamily, fields: customFieldDefs }
     : customFamily;
-  const displayData = equipment?.type === "Ordinateurs" ? mergeRmmIntoFormData(equipment, formData) : formData;
-  const sections = UNIFIED_DETAIL_SECTIONS.map(section => {
+  const displayData =
+    equipment?.type === "Ordinateurs" ? mergeRmmIntoFormData(equipment, formData) : formData;
+  const sections = UNIFIED_DETAIL_SECTIONS.map((section) => {
     const localized = locale
       ? localizeEquipmentDetailSection(
           section.id === "billingInstallation" ? { ...section, id: "common" } : section,
           moduleKey,
           {},
-          locale
+          locale,
         )
       : section;
     const fieldKeys = SECTION_FIELDS[section.id] || [];
     const visibleKeys =
       moduleKey === "Custom"
-        ? fieldKeys.filter(fieldKey => !customFamilyCoversUnifiedKey(customFamilyForFields, fieldKey))
+        ? fieldKeys.filter(
+            (fieldKey) => !customFamilyCoversUnifiedKey(customFamilyForFields, fieldKey),
+          )
         : fieldKeys;
     return {
       ...localized,
       id: section.id,
-      fields: buildSectionFields(section.id, displayData, equipment, visibleKeys, locale)
+      fields: buildSectionFields(section.id, displayData, equipment, visibleKeys, locale),
     };
   });
   if (moduleKey === "Custom") {
-    const orderedDefs = customFieldDefs.filter(field => !CUSTOM_SPECIFIC_EXCLUDED_KEYS.has(String(field?.fieldKey || "").trim()));
+    const orderedDefs = customFieldDefs.filter(
+      (field) => !CUSTOM_SPECIFIC_EXCLUDED_KEYS.has(String(field?.fieldKey || "").trim()),
+    );
     const groups = groupEquipmentFieldsBySection(orderedDefs);
     const fallbackLabel = locale === "fr" ? "Champs spécifiques" : "Specific fields";
-    const fallbackDescription = locale === "fr" ? "Champs propres à cette famille" : "Fields specific to this family";
+    const fallbackDescription =
+      locale === "fr" ? "Champs propres à cette famille" : "Fields specific to this family";
     groups.forEach((group, groupIndex) => {
       const specificFieldKeys = (group.fields || [])
-        .map(field => String(field?.fieldKey || "").trim())
+        .map((field) => String(field?.fieldKey || "").trim())
         .filter(Boolean)
-        .filter(fieldKey => !CUSTOM_SPECIFIC_EXCLUDED_KEYS.has(fieldKey));
+        .filter((fieldKey) => !CUSTOM_SPECIFIC_EXCLUDED_KEYS.has(fieldKey));
       if (!specificFieldKeys.length) return;
-      const sectionLabel = String(group.section?.label || "").trim() || (groups.length === 1 ? fallbackLabel : `${fallbackLabel} ${groupIndex + 1}`);
+      const sectionLabel =
+        String(group.section?.label || "").trim() ||
+        (groups.length === 1 ? fallbackLabel : `${fallbackLabel} ${groupIndex + 1}`);
       sections.push({
         id: `customSpecific-${group.section?.fieldKey || groupIndex}`,
         label: sectionLabel,
         icon: group.section ? "mdi:folder-outline" : customFamily?.icon || "mdi:shape-outline",
         description: group.section ? "" : fallbackDescription,
-        fields: buildSectionFields("customSpecific", displayData, equipment, specificFieldKeys, locale)
+        fields: buildSectionFields(
+          "customSpecific",
+          displayData,
+          equipment,
+          specificFieldKeys,
+          locale,
+        ),
       });
     });
   }
@@ -865,37 +1071,48 @@ export function buildEquipmentDetailSections(equipment, formData, locale, option
   if (moduleKey !== "Custom" && extensionFields.length) {
     const labels = locale === "fr" ? { yes: "Oui", no: "Non" } : { yes: "Yes", no: "No" };
     const fallbackLabel = locale === "fr" ? "Champs perso" : "Custom fields";
-    const fallbackDescription = locale === "fr" ? "Champs ajoutés à cette famille" : "Fields added to this family";
+    const fallbackDescription =
+      locale === "fr" ? "Champs ajoutés à cette famille" : "Fields added to this family";
     const groups = groupEquipmentFieldsBySection(extensionFields);
     groups.forEach((group, groupIndex) => {
-      const extraFields = (group.fields || []).map(field => {
-        if (isEquipmentLayoutField(field)) return null;
-        const raw = displayData?.[field.fieldKey] ?? readExtensionFieldValue(equipment, field.fieldKey);
-        const value = formatExtensionFieldValue(field, raw, labels);
-        return {
-          key: field.fieldKey,
-          label: field.label || field.fieldKey,
-          value: value || EMPTY,
-          mono: false,
-          source: "manual"
-        };
-      }).filter(Boolean);
+      const extraFields = (group.fields || [])
+        .map((field) => {
+          if (isEquipmentLayoutField(field)) return null;
+          const raw =
+            displayData?.[field.fieldKey] ?? readExtensionFieldValue(equipment, field.fieldKey);
+          const value = formatExtensionFieldValue(field, raw, labels);
+          return {
+            key: field.fieldKey,
+            label: field.label || field.fieldKey,
+            value: value || EMPTY,
+            mono: false,
+            source: "manual",
+          };
+        })
+        .filter(Boolean);
       if (!extraFields.length) return;
       sections.push({
         id: `systemExtra-${group.section?.fieldKey || groupIndex}`,
-        label: String(group.section?.label || "").trim() || (groups.length === 1 ? fallbackLabel : `${fallbackLabel} ${groupIndex + 1}`),
+        label:
+          String(group.section?.label || "").trim() ||
+          (groups.length === 1 ? fallbackLabel : `${fallbackLabel} ${groupIndex + 1}`),
         icon: group.section ? "mdi:folder-outline" : "mdi:form-textbox",
         description: group.section ? "" : fallbackDescription,
-        fields: extraFields
+        fields: extraFields,
       });
     });
   }
-  return sections.filter(section => section.fields.length > 0);
+  return sections.filter((section) => section.fields.length > 0);
 }
 export function getEquipmentTypeLabel(equipment) {
   const moduleKey = resolveModuleKey(equipment);
   if (moduleKey === "Custom") {
-    return equipment?.customFamily?.label || parseCustomFamilyType(equipment?.type) || equipment?.type || "Custom";
+    return (
+      equipment?.customFamily?.label ||
+      parseCustomFamilyType(equipment?.type) ||
+      equipment?.type ||
+      "Custom"
+    );
   }
   if (equipment?.type === "Internet" && equipment?.rawData?.type) {
     return `Internet · ${equipment.rawData.type}`;

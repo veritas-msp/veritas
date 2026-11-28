@@ -6,7 +6,7 @@ export default function ClientOnboardingBadge({
   contratDebut = null,
   label = "Onboarding",
   title = "",
-  className = ""
+  className = "",
 }) {
   const info = getClientOnboardingInfo(client, contratDebut);
   if (!info) return null;

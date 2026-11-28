@@ -5,7 +5,7 @@ import {
   captureParkSnapshots,
   getParkAvailabilityTrend,
   listParkSnapshots,
-  upsertParkSnapshot
+  upsertParkSnapshot,
 } from "../../utils/supervisionParkSnapshots.js";
 
 const router = express.Router();
@@ -24,7 +24,7 @@ router.get(
       console.error("[park-snapshots] GET /:", err.message);
       res.status(500).json({ error: err.message || "Server error" });
     }
-  }
+  },
 );
 
 router.get(
@@ -40,7 +40,7 @@ router.get(
       console.error("[park-snapshots] GET /trend:", err.message);
       res.status(500).json({ error: err.message || "Server error" });
     }
-  }
+  },
 );
 
 router.post(
@@ -54,20 +54,20 @@ router.post(
       if (clientId != null && clientId !== "") {
         const snapshot = await upsertParkSnapshot({
           clientId,
-          source: "manual"
+          source: "manual",
         });
         return res.json({ snapshot });
       }
       const result = await captureParkSnapshots({
         includeClients,
-        source: "manual"
+        source: "manual",
       });
       res.json(result);
     } catch (err) {
       console.error("[park-snapshots] POST /capture:", err.message);
       res.status(500).json({ error: err.message || "Server error" });
     }
-  }
+  },
 );
 
 export default router;

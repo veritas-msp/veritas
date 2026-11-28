@@ -26,14 +26,19 @@ export function normalizeAppearance(value) {
     const [skinPart, modePart] = value.split(/[-:]/);
     const skin = normalizeSkin(skinPart);
     const mode = modePart === "dark" || modePart === "light" ? modePart : null;
-    if (skinPart && !["classic", "olive", "miami", "xp", "steam", "military"].includes(skinPart)) return null;
+    if (skinPart && !["classic", "olive", "miami", "xp", "steam", "military"].includes(skinPart))
+      return null;
     if (!skin || !mode) return null;
     return { skin, mode };
   }
   if (typeof value === "object") {
     const skin = normalizeSkin(value.skin);
     const mode = value.mode === "dark" || value.mode === "light" ? value.mode : null;
-    if (value.skin && !["classic", "olive", "miami", "xp", "steam", "military"].includes(value.skin)) return null;
+    if (
+      value.skin &&
+      !["classic", "olive", "miami", "xp", "steam", "military"].includes(value.skin)
+    )
+      return null;
     if (!skin || !mode) return null;
     return { skin, mode };
   }
@@ -59,12 +64,14 @@ export function applyThemePreference(theme, skin) {
     localStorage.setItem(THEME_SKIN_KEY, resolvedSkin);
   } catch {}
   applyThemeToRoot(effective, resolvedSkin);
-  window.dispatchEvent(new CustomEvent("appThemeApplied", {
-    detail: {
-      theme: effective,
-      skin: resolvedSkin
-    }
-  }));
+  window.dispatchEvent(
+    new CustomEvent("appThemeApplied", {
+      detail: {
+        theme: effective,
+        skin: resolvedSkin,
+      },
+    }),
+  );
   return effective;
 }
 export function applyAdminDefaultThemeIfAllowed(adminThemeSetting = "light") {

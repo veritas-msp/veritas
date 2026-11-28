@@ -4,40 +4,37 @@ import { FIREWALL_BRAND_ICON_MAP, getFirewallBrandIconDef } from "./firewallBran
 const ALIMENTATION_SPECIFIC_ICON_MAP = {
   APC: {
     type: "iconify",
-    icon: "mdi:power-plug"
+    icon: "mdi:power-plug",
   },
   CyberPower: {
     type: "iconify",
-    icon: "mdi:power-plug"
+    icon: "mdi:power-plug",
   },
   Schneider: {
     type: "iconify",
-    icon: "mdi:flash"
+    icon: "mdi:flash",
   },
   Legrand: {
     type: "iconify",
-    icon: "mdi:power-socket-eu"
+    icon: "mdi:power-socket-eu",
   },
   Vertiv: {
     type: "iconify",
-    icon: "mdi:server-security"
+    icon: "mdi:server-security",
   },
   Raritan: {
     type: "iconify",
-    icon: "mdi:power-socket"
-  }
+    icon: "mdi:power-socket",
+  },
 };
 export const ALIMENTATION_BRAND_ICON_MAP = {
   ...FIREWALL_BRAND_ICON_MAP,
-  ...ALIMENTATION_SPECIFIC_ICON_MAP
+  ...ALIMENTATION_SPECIFIC_ICON_MAP,
 };
 export function getAlimentationBrandIconDef(brandId) {
   return ALIMENTATION_BRAND_ICON_MAP[brandId] || getFirewallBrandIconDef(brandId) || null;
 }
-export default function AlimentationBrandIcon({
-  brand,
-  className
-}) {
+export default function AlimentationBrandIcon({ brand, className }) {
   const def = getAlimentationBrandIconDef(brand);
   if (!def) {
     return <Icon icon="mdi:power-plug" className={className} aria-hidden />;

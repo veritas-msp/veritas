@@ -10,27 +10,33 @@ export function isTicketPlayModeEnabled() {
 }
 export function setTicketPlayModeEnabled(enabled) {
   try {
-    if (enabled) sessionStorage.setItem(PLAY_MODE_STORAGE_KEY, "1");else sessionStorage.removeItem(PLAY_MODE_STORAGE_KEY);
+    if (enabled) sessionStorage.setItem(PLAY_MODE_STORAGE_KEY, "1");
+    else sessionStorage.removeItem(PLAY_MODE_STORAGE_KEY);
   } catch {}
 }
-export async function navigateToRandomTicket(onNavigate, {
-  excludeTicketId,
-  enablePlayMode = false,
-  showToast = true
-} = {}) {
+export async function navigateToRandomTicket(
+  onNavigate,
+  { excludeTicketId, enablePlayMode = false, showToast = true } = {},
+) {
   if (enablePlayMode) setTicketPlayModeEnabled(true);
   try {
-    const filters = excludeTicketId ? {
-      excludeId: excludeTicketId
-    } : {};
+    const filters = excludeTicketId
+      ? {
+          excludeId: excludeTicketId,
+        }
+      : {};
     const ticket = await fetchRandomTicket(filters);
     onNavigate?.("TicketDetail", {
       ticketId: ticket.id,
       ticketNumber: ticket.ticket_number,
-      title: ticket.title
+      title: ticket.title,
     });
     if (showToast) {
-      toast.success(enablePlayMode ? `Random mode · ticket #${ticket.ticket_number || ticket.id}` : `Ticket #${ticket.ticket_number || ticket.id}`);
+      toast.success(
+        enablePlayMode
+          ? `Random mode · ticket #${ticket.ticket_number || ticket.id}`
+          : `Ticket #${ticket.ticket_number || ticket.id}`,
+      );
     }
     return ticket;
   } catch (error) {
@@ -46,7 +52,7 @@ export async function advanceToNextRandomTicket(onNavigate, excludeTicketId) {
   try {
     return await navigateToRandomTicket(onNavigate, {
       excludeTicketId,
-      showToast: true
+      showToast: true,
     });
   } catch {
     setTicketPlayModeEnabled(false);

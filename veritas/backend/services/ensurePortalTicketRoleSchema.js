@@ -13,7 +13,7 @@ async function columnExists(client) {
   const { rows } = await client.query(
     `SELECT 1 FROM information_schema.columns
      WHERE table_schema = 'public' AND table_name = 'v_b_users' AND column_name = 'portal_role'
-     LIMIT 1`
+     LIMIT 1`,
   );
   return rows.length > 0;
 }
@@ -25,7 +25,7 @@ export async function ensurePortalTicketRoleSchema() {
       const { rows } = await pool.query(
         `SELECT 1 FROM information_schema.columns
          WHERE table_schema = 'public' AND table_name = 'v_b_users' AND column_name = 'portal_role'
-         LIMIT 1`
+         LIMIT 1`,
       );
       ensured = rows.length > 0;
       return ensured;

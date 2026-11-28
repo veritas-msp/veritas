@@ -16,7 +16,7 @@ import {
   ShieldCheckIcon,
   SunIcon,
   TicketIcon,
-  VaultIcon
+  VaultIcon,
 } from "../Misc/Sidebar/lucideAnimated";
 import UserAvatar from "../shared/UserAvatar/UserAvatar";
 import PageGuideTour from "../PageGuide/PageGuideTour";
@@ -48,8 +48,8 @@ function applyPortalRailCollapsed(collapsed) {
   } catch {}
   window.dispatchEvent(
     new CustomEvent(PORTAL_RAIL_COLLAPSED_EVENT, {
-      detail: { collapsed: next }
-    })
+      detail: { collapsed: next },
+    }),
   );
   return next;
 }
@@ -59,44 +59,44 @@ const NAV_ITEMS = [
     to: "/client",
     end: true,
     Icon: ChartColumnIncreasingIcon,
-    labelKey: "navDashboard"
+    labelKey: "navDashboard",
   },
   {
     to: "/client/tickets",
     Icon: TicketIcon,
     labelKey: "navSupport",
-    badgeKey: "actionRequired"
+    badgeKey: "actionRequired",
   },
   {
     to: "/client/devices",
     Icon: LaptopMinimalCheckIcon,
-    labelKey: "navDevices"
+    labelKey: "navDevices",
   },
   {
     to: "/client/services",
     Icon: CloudIcon,
-    labelKey: "navServices"
+    labelKey: "navServices",
   },
   {
     to: "/client/cybersecurity",
     Icon: ShieldCheckIcon,
-    labelKey: "navCybersecurity"
+    labelKey: "navCybersecurity",
   },
   {
     to: "/client/contract",
     Icon: FileTextIcon,
-    labelKey: "navContract"
+    labelKey: "navContract",
   },
   {
     to: "/client/knowledge-base",
     Icon: BookTextIcon,
-    labelKey: "navKnowledgeBase"
+    labelKey: "navKnowledgeBase",
   },
   {
     to: "/client/documents",
     Icon: VaultIcon,
-    labelKey: "navVault"
-  }
+    labelKey: "navVault",
+  },
 ];
 
 function PortalNavItem({ item, t, showTooltip, isCollapsed, isMobile, badge, onNavigate }) {
@@ -113,7 +113,9 @@ function PortalNavItem({ item, t, showTooltip, isCollapsed, isMobile, badge, onN
         <AnimatedIcon ref={iconRef} className={sidebarStyles.itemIcon} size={22} />
       </span>
       {(!isCollapsed || isMobile) && <span className={portalStyles.navLabel}>{label}</span>}
-      {badge > 0 ? <span className={portalStyles.navBadge}>{badge > 99 ? "99+" : badge}</span> : null}
+      {badge > 0 ? (
+        <span className={portalStyles.navBadge}>{badge > 99 ? "99+" : badge}</span>
+      ) : null}
     </>
   );
   const closeMobile = () => {
@@ -121,7 +123,7 @@ function PortalNavItem({ item, t, showTooltip, isCollapsed, isMobile, badge, onN
   };
   const hoverProps = {
     onMouseEnter: () => iconRef.current?.startAnimation?.(),
-    onMouseLeave: () => iconRef.current?.stopAnimation?.()
+    onMouseLeave: () => iconRef.current?.stopAnimation?.(),
   };
   if (showTooltip) {
     return (
@@ -142,7 +144,13 @@ function PortalNavItem({ item, t, showTooltip, isCollapsed, isMobile, badge, onN
   }
   return (
     <li style={{ listStyle: "none" }}>
-      <NavLink to={item.to} end={item.end} className={linkClass} onClick={closeMobile} {...hoverProps}>
+      <NavLink
+        to={item.to}
+        end={item.end}
+        className={linkClass}
+        onClick={closeMobile}
+        {...hoverProps}
+      >
         {content}
       </NavLink>
     </li>
@@ -162,31 +170,29 @@ export default function ClientPortalSidebar({
   onSwitchCompany,
   actionRequiredCount,
   onLogout,
-  onCollapseChange
+  onCollapseChange,
 }) {
   const t = copy.layout;
   const location = useLocation();
   const navigate = useNavigate();
   const locale = useAppLocale();
-  const {
-    theme,
-    toggleTheme
-  } = useTheme();
+  const { theme, toggleTheme } = useTheme();
   const { isMobile } = useBreakpoint();
   const {
     open: portalGuideOpen,
     close: closePortalGuide,
-    start: startPortalGuide
+    start: startPortalGuide,
   } = useSidebarGuide(user?.id, {
-    scope: "portal"
+    scope: "portal",
   });
   const showContextGuide = companies.length > 0 || Boolean(clientName) || sites.length > 0;
   const portalGuide = useMemo(
-    () => buildClientPortalGuideSteps({
-      locale,
-      showContext: showContextGuide
-    }),
-    [locale, showContextGuide]
+    () =>
+      buildClientPortalGuideSteps({
+        locale,
+        showContext: showContextGuide,
+      }),
+    [locale, showContextGuide],
   );
   const [showMenu, setShowMenu] = useState(false);
   const [userMenuOpen, setUserMenuOpen] = useState(false);
@@ -209,14 +215,17 @@ export default function ClientPortalSidebar({
   const isDarkTheme = theme === "dark";
   const themeTooltip = isDarkTheme ? t.themeSwitchLight : t.themeSwitchDark;
   const ThemeMenuIcon = isDarkTheme ? SunIcon : MoonIcon;
-  const currentLocale = useMemo(() => APP_LOCALES.find(entry => entry.code === locale) ?? APP_LOCALES[0], [locale]);
+  const currentLocale = useMemo(
+    () => APP_LOCALES.find((entry) => entry.code === locale) ?? APP_LOCALES[0],
+    [locale],
+  );
   const isProfileActive = location.pathname.startsWith("/client/profile");
   const collapseToggleLabel = isCollapsed
     ? t.expandSidebar || "Afficher les noms"
     : t.collapseSidebar || "Réduire le menu";
 
   useEffect(() => {
-    const onPrefChange = event => {
+    const onPrefChange = (event) => {
       if (typeof event?.detail?.collapsed === "boolean") {
         setRailCollapsed(event.detail.collapsed);
       } else {
@@ -229,7 +238,7 @@ export default function ClientPortalSidebar({
 
   const toggleRailCollapsed = useCallback(() => {
     setFooterIconsReady(false);
-    setRailCollapsed(prev => applyPortalRailCollapsed(!prev));
+    setRailCollapsed((prev) => applyPortalRailCollapsed(!prev));
   }, []);
 
   useEffect(() => {
@@ -254,7 +263,7 @@ export default function ClientPortalSidebar({
   }, [isMobile]);
   useEffect(() => {
     if (!isMobile || !showMenu) return;
-    const onKeyDown = e => {
+    const onKeyDown = (e) => {
       if (e.key === "Escape") setShowMenu(false);
     };
     document.addEventListener("keydown", onKeyDown);
@@ -269,11 +278,15 @@ export default function ClientPortalSidebar({
   const closeLangMenu = useCallback(() => setLangMenuOpen(false), []);
   useEffect(() => {
     if (!userMenuOpen) return;
-    const onDocMouseDown = e => {
-      if (userMenuRef.current?.contains(e.target) || userMenuDropdownRef.current?.contains(e.target)) return;
+    const onDocMouseDown = (e) => {
+      if (
+        userMenuRef.current?.contains(e.target) ||
+        userMenuDropdownRef.current?.contains(e.target)
+      )
+        return;
       setUserMenuOpen(false);
     };
-    const onKeyDown = e => {
+    const onKeyDown = (e) => {
       if (e.key === "Escape") setUserMenuOpen(false);
     };
     document.addEventListener("mousedown", onDocMouseDown);
@@ -285,11 +298,15 @@ export default function ClientPortalSidebar({
   }, [userMenuOpen]);
   useEffect(() => {
     if (!langMenuOpen) return;
-    const onDocMouseDown = e => {
-      if (langMenuRef.current?.contains(e.target) || langMenuDropdownRef.current?.contains(e.target)) return;
+    const onDocMouseDown = (e) => {
+      if (
+        langMenuRef.current?.contains(e.target) ||
+        langMenuDropdownRef.current?.contains(e.target)
+      )
+        return;
       setLangMenuOpen(false);
     };
-    const onKeyDown = e => {
+    const onKeyDown = (e) => {
       if (e.key === "Escape") setLangMenuOpen(false);
     };
     document.addEventListener("mousedown", onDocMouseDown);
@@ -299,42 +316,54 @@ export default function ClientPortalSidebar({
       document.removeEventListener("keydown", onKeyDown);
     };
   }, [langMenuOpen]);
-  const updateFloatingMenuPosition = useCallback((open, rootRef, dropdownRef, setStyle) => {
-    const root = rootRef.current;
-    if (!root || !open) return;
-    const rect = root.getBoundingClientRect();
-    const gap = 10;
-    if (openMenuToRight) {
-      const menuEl = dropdownRef.current;
-      const menuH = menuEl?.offsetHeight || 300;
-      const pad = 8;
-      const centerY = rect.top + rect.height / 2;
-      const minCenter = pad + menuH / 2;
-      const maxCenter = window.innerHeight - pad - menuH / 2;
-      const clampedCenter = maxCenter >= minCenter ? Math.max(minCenter, Math.min(maxCenter, centerY)) : window.innerHeight / 2;
-      setStyle({
-        position: "fixed",
-        top: clampedCenter,
-        left: rect.right + gap,
-        transform: "translateY(-50%)"
-      });
-    } else {
-      const estH = dropdownRef.current?.offsetHeight ?? 280;
-      const top = Math.min(rect.top - gap - estH, window.innerHeight - estH - 8);
-      setStyle({
-        position: "fixed",
-        top: Math.max(8, top),
-        left: Math.min(rect.left, window.innerWidth - 228),
-        transform: "none"
-      });
-    }
-  }, [openMenuToRight]);
+  const updateFloatingMenuPosition = useCallback(
+    (open, rootRef, dropdownRef, setStyle) => {
+      const root = rootRef.current;
+      if (!root || !open) return;
+      const rect = root.getBoundingClientRect();
+      const gap = 10;
+      if (openMenuToRight) {
+        const menuEl = dropdownRef.current;
+        const menuH = menuEl?.offsetHeight || 300;
+        const pad = 8;
+        const centerY = rect.top + rect.height / 2;
+        const minCenter = pad + menuH / 2;
+        const maxCenter = window.innerHeight - pad - menuH / 2;
+        const clampedCenter =
+          maxCenter >= minCenter
+            ? Math.max(minCenter, Math.min(maxCenter, centerY))
+            : window.innerHeight / 2;
+        setStyle({
+          position: "fixed",
+          top: clampedCenter,
+          left: rect.right + gap,
+          transform: "translateY(-50%)",
+        });
+      } else {
+        const estH = dropdownRef.current?.offsetHeight ?? 280;
+        const top = Math.min(rect.top - gap - estH, window.innerHeight - estH - 8);
+        setStyle({
+          position: "fixed",
+          top: Math.max(8, top),
+          left: Math.min(rect.left, window.innerWidth - 228),
+          transform: "none",
+        });
+      }
+    },
+    [openMenuToRight],
+  );
   useLayoutEffect(() => {
     if (!userMenuOpen) {
       setUserMenuFixedStyle(null);
       return;
     }
-    const update = () => updateFloatingMenuPosition(userMenuOpen, userMenuRef, userMenuDropdownRef, setUserMenuFixedStyle);
+    const update = () =>
+      updateFloatingMenuPosition(
+        userMenuOpen,
+        userMenuRef,
+        userMenuDropdownRef,
+        setUserMenuFixedStyle,
+      );
     update();
     const id = requestAnimationFrame(update);
     const onResize = () => update();
@@ -351,7 +380,13 @@ export default function ClientPortalSidebar({
       setLangMenuFixedStyle(null);
       return;
     }
-    const update = () => updateFloatingMenuPosition(langMenuOpen, langMenuRef, langMenuDropdownRef, setLangMenuFixedStyle);
+    const update = () =>
+      updateFloatingMenuPosition(
+        langMenuOpen,
+        langMenuRef,
+        langMenuDropdownRef,
+        setLangMenuFixedStyle,
+      );
     update();
     const id = requestAnimationFrame(update);
     const onResize = () => update();
@@ -366,12 +401,12 @@ export default function ClientPortalSidebar({
   const closeMobileMenu = () => {
     if (isMobile) setShowMenu(false);
   };
-  const runUserMenuAction = fn => {
+  const runUserMenuAction = (fn) => {
     fn();
     closeUserMenu();
     closeMobileMenu();
   };
-  const selectLocale = code => {
+  const selectLocale = (code) => {
     if (code !== locale) setUserLocaleOverride(code);
     closeLangMenu();
     closeMobileMenu();
@@ -386,7 +421,11 @@ export default function ClientPortalSidebar({
         onMouseEnter={() => themeIconRef.current?.startAnimation?.()}
         onMouseLeave={() => themeIconRef.current?.stopAnimation?.()}
       >
-        <ThemeMenuIcon ref={themeIconRef} className={portalStyles.settingsSquareBtnIcon} size={20} />
+        <ThemeMenuIcon
+          ref={themeIconRef}
+          className={portalStyles.settingsSquareBtnIcon}
+          size={20}
+        />
       </button>
     );
     if (showIconTooltip) {
@@ -405,7 +444,7 @@ export default function ClientPortalSidebar({
         type="button"
         className={`${portalStyles.settingsSquareBtn} ${langMenuOpen ? portalStyles.settingsSquareBtnActive : ""}`.trim()}
         onClick={() => {
-          setLangMenuOpen(open => !open);
+          setLangMenuOpen((open) => !open);
           closeUserMenu();
         }}
         aria-expanded={langMenuOpen}
@@ -438,7 +477,11 @@ export default function ClientPortalSidebar({
         onMouseEnter={() => helpIconRef.current?.startAnimation?.()}
         onMouseLeave={() => helpIconRef.current?.stopAnimation?.()}
       >
-        <CircleHelpIcon ref={helpIconRef} className={portalStyles.settingsSquareBtnIcon} size={20} />
+        <CircleHelpIcon
+          ref={helpIconRef}
+          className={portalStyles.settingsSquareBtnIcon}
+          size={20}
+        />
       </button>
     );
     if (showIconTooltip) {
@@ -458,7 +501,7 @@ export default function ClientPortalSidebar({
         className={`${portalStyles.settingsSquareBtn} ${portalStyles.accountBtn} ${userMenuOpen ? portalStyles.settingsSquareBtnActive : ""} ${isProfileActive ? portalStyles.accountBtnActive : ""}`.trim()}
         onClick={() => {
           closeLangMenu();
-          setUserMenuOpen(o => !o);
+          setUserMenuOpen((o) => !o);
         }}
         aria-expanded={userMenuOpen}
         aria-haspopup="menu"
@@ -476,73 +519,118 @@ export default function ClientPortalSidebar({
     }
     return btn;
   };
-  return <>
-      {isMobile && !showMenu ? <button type="button" className={sidebarStyles.burgerButton} onClick={() => setShowMenu(true)} aria-expanded={false} aria-label={t.openMenu || "Ouvrir le menu"}>
+  return (
+    <>
+      {isMobile && !showMenu ? (
+        <button
+          type="button"
+          className={sidebarStyles.burgerButton}
+          onClick={() => setShowMenu(true)}
+          aria-expanded={false}
+          aria-label={t.openMenu || "Ouvrir le menu"}
+        >
           ☰
-        </button> : null}
+        </button>
+      ) : null}
 
-      {(showMenu || !isMobile) && <motion.nav
-        className={[
-          sidebarStyles.sidebar,
-          portalStyles.portalSidebar,
-          isMobile ? sidebarStyles.mobileSidebar : "",
-          !isMobile && isCollapsed ? `${sidebarStyles.sidebarCollapsed} ${portalStyles.portalSidebarCollapsed}` : ""
-        ].filter(Boolean).join(" ")}
-        data-portal-guide="sidebar-root"
-        data-sidebar-rail="1"
-        initial={{
-          x: isMobile ? "-100%" : 0,
-          opacity: 1
-        }}
-        animate={{
-          x: 0,
-          opacity: 1
-        }}
-        exit={{
-          x: isMobile ? "-100%" : -50,
-          opacity: isMobile ? 1 : 0
-        }}
-        transition={{
-          duration: 0.35,
-          ease: "easeOut"
-        }}
-        aria-label={t.navAria}
-      >
+      {(showMenu || !isMobile) && (
+        <motion.nav
+          className={[
+            sidebarStyles.sidebar,
+            portalStyles.portalSidebar,
+            isMobile ? sidebarStyles.mobileSidebar : "",
+            !isMobile && isCollapsed
+              ? `${sidebarStyles.sidebarCollapsed} ${portalStyles.portalSidebarCollapsed}`
+              : "",
+          ]
+            .filter(Boolean)
+            .join(" ")}
+          data-portal-guide="sidebar-root"
+          data-sidebar-rail="1"
+          initial={{
+            x: isMobile ? "-100%" : 0,
+            opacity: 1,
+          }}
+          animate={{
+            x: 0,
+            opacity: 1,
+          }}
+          exit={{
+            x: isMobile ? "-100%" : -50,
+            opacity: isMobile ? 1 : 0,
+          }}
+          transition={{
+            duration: 0.35,
+            ease: "easeOut",
+          }}
+          aria-label={t.navAria}
+        >
           <div className={sidebarStyles.sidebarContent}>
             <div className={sidebarStyles.logoHeader} data-portal-guide="brand">
-              <div className={`${sidebarStyles.logoHeaderRow} ${isCollapsed ? sidebarStyles.logoHeaderRowCollapsed : ""}`.trim()}>
+              <div
+                className={`${sidebarStyles.logoHeaderRow} ${isCollapsed ? sidebarStyles.logoHeaderRowCollapsed : ""}`.trim()}
+              >
                 {showIconTooltip ? (
-                  <SidebarTooltip as="span" content={t.brandSub} className={sidebarStyles.sidebarTooltipHost}>
-                    <NavLink to="/client" end className={sidebarStyles.logoWrapper} onClick={closeMobileMenu}>
+                  <SidebarTooltip
+                    as="span"
+                    content={t.brandSub}
+                    className={sidebarStyles.sidebarTooltipHost}
+                  >
+                    <NavLink
+                      to="/client"
+                      end
+                      className={sidebarStyles.logoWrapper}
+                      onClick={closeMobileMenu}
+                    >
                       <div className={sidebarStyles.brandMark}>V</div>
-                      {!isCollapsed ? <span className={sidebarStyles.logoText}>Veritas</span> : null}
+                      {!isCollapsed ? (
+                        <span className={sidebarStyles.logoText}>Veritas</span>
+                      ) : null}
                     </NavLink>
                   </SidebarTooltip>
                 ) : (
-                  <NavLink to="/client" end className={sidebarStyles.logoWrapper} onClick={closeMobileMenu}>
+                  <NavLink
+                    to="/client"
+                    end
+                    className={sidebarStyles.logoWrapper}
+                    onClick={closeMobileMenu}
+                  >
                     <div className={sidebarStyles.brandMark}>V</div>
                     {!isCollapsed ? <span className={sidebarStyles.logoText}>Veritas</span> : null}
                   </NavLink>
                 )}
               </div>
-              {(!isCollapsed || isMobile) && (companies.length > 0 || clientName || sites.length > 0) ? (
+              {(!isCollapsed || isMobile) &&
+              (companies.length > 0 || clientName || sites.length > 0) ? (
                 <div className={portalStyles.contextFilters} data-portal-guide="context">
-                  {(companies.length > 0 || clientName) ? (
+                  {companies.length > 0 || clientName ? (
                     <div className={portalStyles.companySwitch}>
-                      <label className={portalStyles.companySwitchLabel} htmlFor="portal-company-switch">
+                      <label
+                        className={portalStyles.companySwitchLabel}
+                        htmlFor="portal-company-switch"
+                      >
                         {t.switchCompanyLabel || "Entreprise"}
                       </label>
                       <div className={portalStyles.companySwitchSelectWrap}>
-                        <Icon icon="mdi:office-building-outline" className={portalStyles.companySwitchIcon} aria-hidden />
+                        <Icon
+                          icon="mdi:office-building-outline"
+                          className={portalStyles.companySwitchIcon}
+                          aria-hidden
+                        />
                         <select
                           id="portal-company-switch"
                           className={portalStyles.companySwitchSelect}
-                          value={String(activeClientId || companies[0]?.client_id || companies[0]?.id || "")}
+                          value={String(
+                            activeClientId || companies[0]?.client_id || companies[0]?.id || "",
+                          )}
                           disabled={switching || !onSwitchCompany}
                           aria-label={t.switchCompanyAria || t.switchCompanyLabel || "Entreprise"}
-                          onChange={e => onSwitchCompany?.(e.target.value)}
+                          onChange={(e) => onSwitchCompany?.(e.target.value)}
                         >
-                          {(companies.length > 0 ? companies : [{ id: activeClientId, name: clientName }]).map(company => {
+                          {(companies.length > 0
+                            ? companies
+                            : [{ id: activeClientId, name: clientName }]
+                          ).map((company) => {
                             const id = company.client_id ?? company.id;
                             return (
                               <option key={id} value={String(id)}>
@@ -556,21 +644,28 @@ export default function ClientPortalSidebar({
                   ) : null}
                   {sites.length > 0 ? (
                     <div className={portalStyles.companySwitch}>
-                      <label className={portalStyles.companySwitchLabel} htmlFor="portal-site-switch">
+                      <label
+                        className={portalStyles.companySwitchLabel}
+                        htmlFor="portal-site-switch"
+                      >
                         {t.switchSiteLabel || "Site"}
                       </label>
                       <div className={portalStyles.companySwitchSelectWrap}>
-                        <Icon icon="mdi:map-marker-outline" className={portalStyles.companySwitchIcon} aria-hidden />
+                        <Icon
+                          icon="mdi:map-marker-outline"
+                          className={portalStyles.companySwitchIcon}
+                          aria-hidden
+                        />
                         <select
                           id="portal-site-switch"
                           className={portalStyles.companySwitchSelect}
                           value={siteFilter || ""}
                           disabled={switching || !onSwitchSite}
                           aria-label={t.switchSiteAria || t.switchSiteLabel || "Site"}
-                          onChange={e => onSwitchSite?.(e.target.value || null)}
+                          onChange={(e) => onSwitchSite?.(e.target.value || null)}
                         >
                           <option value="">{t.allSites || "Tous les sites"}</option>
-                          {sites.map(site => {
+                          {sites.map((site) => {
                             const name = site.name || site.label;
                             const city = site.addressCity || site.city;
                             const label = city && city !== name ? `${name} · ${city}` : name;
@@ -588,10 +683,14 @@ export default function ClientPortalSidebar({
               ) : null}
             </div>
 
-            <hr className={isCollapsed ? sidebarStyles.sectionDividerCollapsed : sidebarStyles.separator} />
+            <hr
+              className={
+                isCollapsed ? sidebarStyles.sectionDividerCollapsed : sidebarStyles.separator
+              }
+            />
 
             <ul className={sidebarStyles.navList} data-portal-guide="nav">
-              {NAV_ITEMS.map(item => (
+              {NAV_ITEMS.map((item) => (
                 <PortalNavItem
                   key={item.to}
                   item={item}
@@ -646,7 +745,9 @@ export default function ClientPortalSidebar({
 
             <div
               className={`${sidebarStyles.sidebarFooter} ${portalStyles.portalFooter} ${
-                footerIconsReady ? sidebarStyles.sidebarFooterReady : sidebarStyles.sidebarFooterHidden
+                footerIconsReady
+                  ? sidebarStyles.sidebarFooterReady
+                  : sidebarStyles.sidebarFooterHidden
               }`.trim()}
             >
               <div className={portalStyles.settingsSection} data-portal-guide="utilities">
@@ -656,62 +757,102 @@ export default function ClientPortalSidebar({
                     {renderLangBtn()}
                   </span>
                   {renderHelpBtn()}
-                  <span ref={userMenuRef} className={portalStyles.settingsBtnSlot} data-portal-guide="account">
+                  <span
+                    ref={userMenuRef}
+                    className={portalStyles.settingsBtnSlot}
+                    data-portal-guide="account"
+                  >
                     {renderAccountBtn()}
                   </span>
                 </div>
               </div>
 
-              {userMenuOpen && userMenuFixedStyle && createPortal(
-                <div ref={userMenuDropdownRef} className={sidebarStyles.userMenuDropdown} style={userMenuFixedStyle} role="menu">
-                  <div className={sidebarStyles.userMenuDropdownTitle}>{t.accountMenu}</div>
-                  <button
-                    type="button"
-                    role="menuitem"
-                    className={`${sidebarStyles.userMenuItem} ${isProfileActive ? sidebarStyles.userMenuItemActive : ""}`}
-                    onClick={() => runUserMenuAction(() => navigate("/client/profile"))}
+              {userMenuOpen &&
+                userMenuFixedStyle &&
+                createPortal(
+                  <div
+                    ref={userMenuDropdownRef}
+                    className={sidebarStyles.userMenuDropdown}
+                    style={userMenuFixedStyle}
+                    role="menu"
                   >
-                    <Icon icon="mdi:account-circle-outline" className={sidebarStyles.userMenuItemIcon} />
-                    {t.navProfile}
-                  </button>
-                  {user?.email ? (
-                    <div className={portalStyles.userMenuEmail} title={user.email}>
-                      {user.email}
-                    </div>
-                  ) : null}
-                  <div className={sidebarStyles.userMenuDivider} role="separator" />
-                  <button
-                    type="button"
-                    role="menuitem"
-                    className={`${sidebarStyles.userMenuItem} ${sidebarStyles.userMenuItemDanger}`}
-                    onClick={() => runUserMenuAction(onLogout)}
-                  >
-                    <Icon icon="mingcute:exit-fill" className={sidebarStyles.userMenuItemIcon} />
-                    {t.logout}
-                  </button>
-                </div>,
-                document.body
-              )}
+                    <div className={sidebarStyles.userMenuDropdownTitle}>{t.accountMenu}</div>
+                    <button
+                      type="button"
+                      role="menuitem"
+                      className={`${sidebarStyles.userMenuItem} ${isProfileActive ? sidebarStyles.userMenuItemActive : ""}`}
+                      onClick={() => runUserMenuAction(() => navigate("/client/profile"))}
+                    >
+                      <Icon
+                        icon="mdi:account-circle-outline"
+                        className={sidebarStyles.userMenuItemIcon}
+                      />
+                      {t.navProfile}
+                    </button>
+                    {user?.email ? (
+                      <div className={portalStyles.userMenuEmail} title={user.email}>
+                        {user.email}
+                      </div>
+                    ) : null}
+                    <div className={sidebarStyles.userMenuDivider} role="separator" />
+                    <button
+                      type="button"
+                      role="menuitem"
+                      className={`${sidebarStyles.userMenuItem} ${sidebarStyles.userMenuItemDanger}`}
+                      onClick={() => runUserMenuAction(onLogout)}
+                    >
+                      <Icon icon="mingcute:exit-fill" className={sidebarStyles.userMenuItemIcon} />
+                      {t.logout}
+                    </button>
+                  </div>,
+                  document.body,
+                )}
             </div>
           </div>
-        </motion.nav>}
+        </motion.nav>
+      )}
 
-      {langMenuOpen && langMenuFixedStyle && createPortal(<div ref={langMenuDropdownRef} className={portalStyles.langMenuDropdown} style={langMenuFixedStyle} role="listbox" aria-label={t.languageAria}>
+      {langMenuOpen &&
+        langMenuFixedStyle &&
+        createPortal(
+          <div
+            ref={langMenuDropdownRef}
+            className={portalStyles.langMenuDropdown}
+            style={langMenuFixedStyle}
+            role="listbox"
+            aria-label={t.languageAria}
+          >
             <div className={portalStyles.langMenuDropdownTitle}>{t.languageTitle}</div>
-            {APP_LOCALES.map(({
-        code,
-        flag,
-        label
-      }) => <button key={code} type="button" role="option" aria-selected={locale === code} className={`${portalStyles.langMenuItem} ${locale === code ? portalStyles.langMenuItemActive : ""}`.trim()} onClick={() => selectLocale(code)}>
+            {APP_LOCALES.map(({ code, flag, label }) => (
+              <button
+                key={code}
+                type="button"
+                role="option"
+                aria-selected={locale === code}
+                className={`${portalStyles.langMenuItem} ${locale === code ? portalStyles.langMenuItemActive : ""}`.trim()}
+                onClick={() => selectLocale(code)}
+              >
                 <span className={portalStyles.langFlag} aria-hidden>
                   {flag}
                 </span>
                 <span>{label}</span>
-              </button>)}
-          </div>, document.body)}
+              </button>
+            ))}
+          </div>,
+          document.body,
+        )}
 
-      {isMobile && showMenu ? <div className={sidebarStyles.overlay} onClick={() => setShowMenu(false)} aria-hidden /> : null}
+      {isMobile && showMenu ? (
+        <div className={sidebarStyles.overlay} onClick={() => setShowMenu(false)} aria-hidden />
+      ) : null}
 
-      <PageGuideTour open={portalGuideOpen} steps={portalGuide.steps} title={portalGuide.tourTitle} locale={locale} onClose={closePortalGuide} />
-    </>;
+      <PageGuideTour
+        open={portalGuideOpen}
+        steps={portalGuide.steps}
+        title={portalGuide.tourTitle}
+        locale={locale}
+        onClose={closePortalGuide}
+      />
+    </>
+  );
 }

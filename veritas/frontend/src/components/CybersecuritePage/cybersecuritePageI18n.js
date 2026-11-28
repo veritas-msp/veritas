@@ -3,66 +3,75 @@ const TAB_KEYS = ["antivirus", "antispam", "backup"];
 const TAB_ICONS = {
   antivirus: "mdi:shield-check-outline",
   antispam: "mdi:email-secure-outline",
-  backup: "mdi:backup-restore"
+  backup: "mdi:backup-restore",
 };
 const STATUS_FILTER_IDS = ["all", "actif", "expire_bientot", "inactif"];
 const STATUS_FILTER_META = {
   actif: {
     icon: "mdi:check-circle",
-    kpiTone: "green"
+    kpiTone: "green",
   },
   expire_bientot: {
     icon: "mdi:clock-alert",
-    kpiTone: "amber"
+    kpiTone: "amber",
   },
   inactif: {
     icon: "mdi:close-circle",
-    kpiTone: "gray"
-  }
+    kpiTone: "gray",
+  },
 };
 const STATUS_META_KEYS = ["actif", "expire_bientot", "inactif", "inconnu"];
-const CAMPAIGN_TYPE_KEYS = ["microsoft_security", "cybersecurity_training", "rgpd_audit", "penetration_test", "phishing_simulation", "vulnerability_scan", "incident_response", "compliance_audit"];
+const CAMPAIGN_TYPE_KEYS = [
+  "microsoft_security",
+  "cybersecurity_training",
+  "rgpd_audit",
+  "penetration_test",
+  "phishing_simulation",
+  "vulnerability_scan",
+  "incident_response",
+  "compliance_audit",
+];
 const CAMPAIGN_STATUS_KEYS = ["en_preparation", "active", "suspendue", "inactive"];
 const CAMPAIGN_STATUS_COLORS = {
   en_preparation: "#fbbf24",
   active: "#10b981",
   suspendue: "#ef4444",
-  inactive: "#6b7280"
+  inactive: "#6b7280",
 };
 const CAMPAIGN_STATUS_TONES = {
   en_preparation: "warn",
   active: "good",
   suspendue: "bad",
-  inactive: "neutral"
+  inactive: "neutral",
 };
 const CAMPAIGN_STATUS_FILTER_IDS = ["all", "en_preparation", "active", "suspendue", "inactive"];
 const CAMPAIGN_STATUS_FILTER_META = {
   en_preparation: {
     icon: "mdi:calendar-clock",
-    kpiTone: "amber"
+    kpiTone: "amber",
   },
   active: {
     icon: "mdi:check-circle",
-    kpiTone: "green"
+    kpiTone: "green",
   },
   suspendue: {
     icon: "mdi:alert-circle",
-    kpiTone: "red"
+    kpiTone: "red",
   },
   inactive: {
     icon: "mdi:close-circle",
-    kpiTone: "gray"
-  }
+    kpiTone: "gray",
+  },
 };
 const BACKUP_STATUS_FILTER_META = {
   ok: {
     icon: "mdi:check-circle",
-    kpiTone: "green"
+    kpiTone: "green",
   },
   issues: {
     icon: "mdi:alert-circle",
-    kpiTone: "amber"
-  }
+    kpiTone: "amber",
+  },
 };
 const CYBERSECURITE_PAGE_COPY = {
   fr: {
@@ -78,7 +87,7 @@ const CYBERSECURITE_PAGE_COPY = {
       antivirus: "Antivirus",
       antispam: "Antispam",
       backup: "Sauvegarde",
-      campaigns: "Campagnes"
+      campaigns: "Campagnes",
     },
     hub: {
       hint: "Cliquez un module pour ouvrir la liste.",
@@ -88,7 +97,7 @@ const CYBERSECURITE_PAGE_COPY = {
       issues: "{count} à traiter",
       issuesPlural: "{count} à traiter",
       campaigns: "{count} campagne",
-      campaignsPlural: "{count} campagnes"
+      campaignsPlural: "{count} campagnes",
     },
     heroActions: {
       refresh: "Actualiser",
@@ -99,10 +108,11 @@ const CYBERSECURITE_PAGE_COPY = {
       syncAntispamAria: "Synchroniser tous les tenants antispam (intégration globale et dédiés)",
       syncBackup: "Synchroniser les jobs de sauvegarde",
       syncBackupAria: "Relancer la synchronisation globale des jobs de sauvegarde",
-      addCampaign: "Nouvelle campagne"
+      addCampaign: "Nouvelle campagne",
     },
     heroPortfolio: "{av} antivirus · {as} antispam · {campaigns} campagnes",
-    heroPortfolioIssues: "{av} antivirus · {as} antispam · {campaigns} campagnes · {issues} à traiter",
+    heroPortfolioIssues:
+      "{av} antivirus · {as} antispam · {campaigns} campagnes · {issues} à traiter",
     heroRefreshing: "Actualisation du parc…",
     overview: {
       priorityTitle: "À traiter en priorité",
@@ -119,7 +129,7 @@ const CYBERSECURITE_PAGE_COPY = {
         asExpired: "Antispam expiré ou inactif",
         asSoon: "Antispam bientôt expiré",
         campaignSuspended: "Campagne suspendue",
-        campaignFallback: "Campagne"
+        campaignFallback: "Campagne",
       },
       hexTitle: "Vue d'ensemble",
       hexKpi: {
@@ -129,7 +139,7 @@ const CYBERSECURITE_PAGE_COPY = {
         campaigns: "Campagnes",
         avSolutions: "Sol. AV",
         asSolutions: "Sol. AS",
-        health: "Santé (%)"
+        health: "Santé (%)",
       },
       kpi: {
         solutions: "Solutions",
@@ -139,7 +149,7 @@ const CYBERSECURITE_PAGE_COPY = {
         users: "Utilisateurs",
         domains: "Domaines",
         todo: "À traiter",
-        health: "Santé (%)"
+        health: "Santé (%)",
       },
       av: {
         eyebrow: "Antivirus",
@@ -150,15 +160,15 @@ const CYBERSECURITE_PAGE_COPY = {
         descStatsClients: "{clients} entreprise couverte",
         descStatsClientsPlural: "{clients} entreprises couvertes",
         descStatsProviders: "{providers} fournisseur",
-        descStatsProvidersPlural: "{providers} fournisseurs"
+        descStatsProvidersPlural: "{providers} fournisseurs",
       },
       as: {
         eyebrow: "Antispam",
         title: "Solutions antispam",
         descEmpty: "Aucune solution antispam enregistrée",
         descStats: "{clients} entreprise couverte · {providers} fournisseur",
-        descStatsPlural: "{clients} entreprises couvertes · {providers} fournisseurs"
-      }
+        descStatsPlural: "{clients} entreprises couvertes · {providers} fournisseurs",
+      },
     },
     msp: {
       heroTitle: "Parc multi-entreprises",
@@ -185,13 +195,13 @@ const CYBERSECURITE_PAGE_COPY = {
         all: "Tous",
         actif: "Actifs",
         expire_bientot: "Expire bientôt",
-        inactif: "Inactifs"
+        inactif: "Inactifs",
       },
       statusMeta: {
         actif: "Actif",
         expire_bientot: "Expire bientôt",
         inactif: "Inactif",
-        inconnu: "Non renseigné"
+        inconnu: "Non renseigné",
       },
       table: {
         enterprise: "Entreprise",
@@ -211,13 +221,13 @@ const CYBERSECURITE_PAGE_COPY = {
         jobsIssues: "Alertes",
         lastBackup: "Dernière sauvegarde",
         server: "Serveur",
-        version: "Version"
+        version: "Version",
       },
       kpi: {
         solutions: "Solutions",
         enterprises: "Entreprises",
         active: "Actives",
-        todo: "À traiter"
+        todo: "À traiter",
       },
       rowsPerPage: "Lignes par page",
       prevPage: "Page précédente",
@@ -235,8 +245,9 @@ const CYBERSECURITE_PAGE_COPY = {
         loading: "Chargement du parc antivirus…",
         emptyTitle: "Aucune solution antivirus",
         noResultsTitle: "Aucun résultat",
-        emptyText: "Configurez les solutions dans les fiches entreprises ou ajoutez-en une depuis ce tableau de bord.",
-        noResultsText: "Ajustez les filtres ou la recherche pour afficher des solutions."
+        emptyText:
+          "Configurez les solutions dans les fiches entreprises ou ajoutez-en une depuis ce tableau de bord.",
+        noResultsText: "Ajustez les filtres ou la recherche pour afficher des solutions.",
       },
       antispam: {
         eyebrow: "Antispam",
@@ -250,8 +261,9 @@ const CYBERSECURITE_PAGE_COPY = {
         loading: "Chargement du parc antispam…",
         emptyTitle: "Aucune solution antispam",
         noResultsTitle: "Aucun résultat",
-        emptyText: "Configurez les solutions dans les fiches entreprises ou ajoutez-en une depuis ce tableau de bord.",
-        noResultsText: "Ajustez les filtres ou la recherche pour afficher des solutions."
+        emptyText:
+          "Configurez les solutions dans les fiches entreprises ou ajoutez-en une depuis ce tableau de bord.",
+        noResultsText: "Ajustez les filtres ou la recherche pour afficher des solutions.",
       },
       backup: {
         eyebrow: "Sauvegarde",
@@ -286,7 +298,7 @@ const CYBERSECURITE_PAGE_COPY = {
           jobs: "Jobs",
           instances: "Instances",
           ok: "OK",
-          toReview: "À traiter"
+          toReview: "À traiter",
         },
         statusMeta: {
           ok: "OK",
@@ -295,9 +307,9 @@ const CYBERSECURITE_PAGE_COPY = {
           pending: "En attente",
           unmapped: "Non mappé",
           hycu: "HYCU",
-          inactive: "Inactif"
-        }
-      }
+          inactive: "Inactif",
+        },
+      },
     },
     campaigns: {
       eyebrow: "Campagnes",
@@ -314,7 +326,7 @@ const CYBERSECURITE_PAGE_COPY = {
         en_preparation: "En préparation",
         active: "Actives",
         suspendue: "En pause",
-        inactive: "Terminées"
+        inactive: "Terminées",
       },
       totalTitle: "Cliquez pour afficher toutes les campagnes",
       filterTitle: "Cliquez pour filtrer : {label}",
@@ -337,7 +349,7 @@ const CYBERSECURITE_PAGE_COPY = {
         startDate: "Date début",
         endDate: "Date fin",
         progress: "Progression",
-        createdAt: "Créé le"
+        createdAt: "Créé le",
       },
       types: {
         microsoft_security: "Sécurité Microsoft (MFA)",
@@ -347,13 +359,13 @@ const CYBERSECURITE_PAGE_COPY = {
         phishing_simulation: "Simulation de phishing",
         vulnerability_scan: "Scan de vulnérabilités",
         incident_response: "Réponse aux incidents",
-        compliance_audit: "Audit de conformité"
+        compliance_audit: "Audit de conformité",
       },
       statuses: {
         en_preparation: "En préparation",
         active: "Active",
         suspendue: "En pause",
-        inactive: "Terminée"
+        inactive: "Terminée",
       },
       modal: {
         editTitle: "Modifier la campagne",
@@ -362,7 +374,8 @@ const CYBERSECURITE_PAGE_COPY = {
         createSubtitle: "Campagne d'adoption MFA basée sur les données du tenant Microsoft.",
         editSubtitle: "Modifiez les informations de la campagne MFA.",
         sectionTitle: "Informations générales",
-        sectionDesc: "Client, nom et type. Les étapes MFA et les snapshots seront générés automatiquement.",
+        sectionDesc:
+          "Client, nom et type. Les étapes MFA et les snapshots seront générés automatiquement.",
         sectionsNavAria: "Sections du formulaire campagne",
         footerHint: "Les champs marqués * sont obligatoires",
         sections: {
@@ -370,14 +383,14 @@ const CYBERSECURITE_PAGE_COPY = {
             navLabel: "Général",
             navHint: "Entreprise, type et nom",
             title: "Informations générales",
-            desc: "Entreprise, type de campagne, nom et description."
+            desc: "Entreprise, type de campagne, nom et description.",
           },
           dates: {
             navLabel: "Dates",
             navHint: "Période de campagne",
             title: "Période",
-            desc: "Définissez la fenêtre de démarrage et de fin de la campagne."
-          }
+            desc: "Définissez la fenêtre de démarrage et de fin de la campagne.",
+          },
         },
         close: "Fermer",
         namePlaceholder: "Ex. Campagne MFA T2 2026",
@@ -395,7 +408,8 @@ const CYBERSECURITE_PAGE_COPY = {
         tenant: "Tenant *",
         tenantLoading: "Chargement du tenant Microsoft…",
         tenantFallbackLabel: "Tenant Microsoft",
-        needMicrosoftTenant: "Configurez d’abord un tenant Microsoft Entra pour cette entreprise avant de créer une campagne MFA.",
+        needMicrosoftTenant:
+          "Configurez d’abord un tenant Microsoft Entra pour cette entreprise avant de créer une campagne MFA.",
         startDate: "Date de début",
         endDate: "Date de fin",
         specificity: "Description",
@@ -406,26 +420,28 @@ const CYBERSECURITE_PAGE_COPY = {
         adoptionGoal: "Objectif d'adoption (%)",
         adoptionGoalPlaceholder: "Ex. : 90",
         delete: "Supprimer",
-        deleting: "Suppression…"
+        deleting: "Suppression…",
       },
       delete: {
         title: "Supprimer la campagne",
-        message: "Êtes-vous sûr de vouloir supprimer cette campagne ? Cette action est irréversible.",
+        message:
+          "Êtes-vous sûr de vouloir supprimer cette campagne ? Cette action est irréversible.",
         confirmLabel: 'Tapez "JE CONFIRME" pour valider :',
         confirmPlaceholder: "JE CONFIRME",
-        confirmWord: "JE CONFIRME"
+        confirmWord: "JE CONFIRME",
       },
       toasts: {
         requiredFields: "Le client, le nom et le type de campagne sont requis",
-        needMicrosoftTenant: "Un tenant Microsoft Entra doit être configuré pour créer une campagne MFA",
+        needMicrosoftTenant:
+          "Un tenant Microsoft Entra doit être configuré pour créer une campagne MFA",
         updated: "Campagne mise à jour avec succès",
         created: "Campagne créée avec succès",
         saveError: "Erreur lors de la sauvegarde de la campagne",
         loadError: "Impossible de charger les campagnes",
         confirmDelete: 'Veuillez écrire "JE CONFIRME" pour valider la suppression',
         deleted: "Campagne supprimée avec succès",
-        deleteError: "Erreur lors de la suppression de la campagne"
-      }
+        deleteError: "Erreur lors de la suppression de la campagne",
+      },
     },
     bulk: {
       selected: "sélectionné",
@@ -462,7 +478,8 @@ const CYBERSECURITE_PAGE_COPY = {
         apply: "Appliquer",
         saving: "Enregistrement…",
         submitError: "Impossible d'appliquer les modifications",
-        apiHint: "Les valeurs d'une solution synchronisée via API peuvent être écrasées au prochain rafraîchissement."
+        apiHint:
+          "Les valeurs d'une solution synchronisée via API peuvent être écrasées au prochain rafraîchissement.",
       },
       toasts: {
         editSuccess: "{count} élément mis à jour",
@@ -478,8 +495,8 @@ const CYBERSECURITE_PAGE_COPY = {
         refreshPartial: "{updated} rafraîchis, {failed} en échec",
         refreshSkipped: "{count} sans synchronisation API ignoré(s)",
         refreshNone: "Aucun élément sélectionné ne peut être rafraîchi",
-        refreshError: "Échec du rafraîchissement"
-      }
+        refreshError: "Échec du rafraîchissement",
+      },
     },
     sync: {
       preparing: "Préparation…",
@@ -492,8 +509,8 @@ const CYBERSECURITE_PAGE_COPY = {
       failed: "Synchronisation échouée : {count} erreur(s)",
       errorAntivirus: "Erreur lors de la synchronisation des tenants antivirus",
       errorAntispam: "Erreur lors de la synchronisation des tenants antispam",
-      errorBackup: "Erreur lors de la synchronisation des jobs de sauvegarde"
-    }
+      errorBackup: "Erreur lors de la synchronisation des jobs de sauvegarde",
+    },
   },
   en: {
     eyebrow: "Managed services",
@@ -508,7 +525,7 @@ const CYBERSECURITE_PAGE_COPY = {
       antivirus: "Antivirus",
       antispam: "Antispam",
       backup: "Backup",
-      campaigns: "Campaigns"
+      campaigns: "Campaigns",
     },
     hub: {
       hint: "Click a module to open the list.",
@@ -518,7 +535,7 @@ const CYBERSECURITE_PAGE_COPY = {
       issues: "{count} to handle",
       issuesPlural: "{count} to handle",
       campaigns: "{count} campaign",
-      campaignsPlural: "{count} campaigns"
+      campaignsPlural: "{count} campaigns",
     },
     heroActions: {
       refresh: "Refresh",
@@ -529,10 +546,11 @@ const CYBERSECURITE_PAGE_COPY = {
       syncAntispamAria: "Sync all antispam tenants (global integration and dedicated)",
       syncBackup: "Sync backup jobs",
       syncBackupAria: "Rerun the global backup jobs synchronization",
-      addCampaign: "New campaign"
+      addCampaign: "New campaign",
     },
     heroPortfolio: "{av} antivirus · {as} antispam · {campaigns} campaigns",
-    heroPortfolioIssues: "{av} antivirus · {as} antispam · {campaigns} campaigns · {issues} to handle",
+    heroPortfolioIssues:
+      "{av} antivirus · {as} antispam · {campaigns} campaigns · {issues} to handle",
     heroRefreshing: "Refreshing fleet…",
     overview: {
       priorityTitle: "Priority items",
@@ -549,7 +567,7 @@ const CYBERSECURITE_PAGE_COPY = {
         asExpired: "Antispam expired or inactive",
         asSoon: "Antispam expiring soon",
         campaignSuspended: "Campaign suspended",
-        campaignFallback: "Campaign"
+        campaignFallback: "Campaign",
       },
       hexTitle: "Overview",
       hexKpi: {
@@ -559,7 +577,7 @@ const CYBERSECURITE_PAGE_COPY = {
         campaigns: "Campaigns",
         avSolutions: "AV sol.",
         asSolutions: "AS sol.",
-        health: "Health (%)"
+        health: "Health (%)",
       },
       kpi: {
         solutions: "Solutions",
@@ -569,7 +587,7 @@ const CYBERSECURITE_PAGE_COPY = {
         users: "Users",
         domains: "Domains",
         todo: "To do",
-        health: "Health (%)"
+        health: "Health (%)",
       },
       av: {
         eyebrow: "Antivirus",
@@ -580,15 +598,15 @@ const CYBERSECURITE_PAGE_COPY = {
         descStatsClients: "{clients} company covered",
         descStatsClientsPlural: "{clients} companies covered",
         descStatsProviders: "{providers} provider",
-        descStatsProvidersPlural: "{providers} providers"
+        descStatsProvidersPlural: "{providers} providers",
       },
       as: {
         eyebrow: "Antispam",
         title: "Antispam solutions",
         descEmpty: "No antispam solution registered",
         descStats: "{clients} company covered · {providers} provider",
-        descStatsPlural: "{clients} companies covered · {providers} providers"
-      }
+        descStatsPlural: "{clients} companies covered · {providers} providers",
+      },
     },
     msp: {
       heroTitle: "Multi-company fleet",
@@ -615,13 +633,13 @@ const CYBERSECURITE_PAGE_COPY = {
         all: "All",
         actif: "Active",
         expire_bientot: "Expiring soon",
-        inactif: "Inactive"
+        inactif: "Inactive",
       },
       statusMeta: {
         actif: "Active",
         expire_bientot: "Expiring soon",
         inactif: "Inactive",
-        unknown: "Not specified"
+        unknown: "Not specified",
       },
       table: {
         enterprise: "Company",
@@ -641,13 +659,13 @@ const CYBERSECURITE_PAGE_COPY = {
         jobsIssues: "Alerts",
         lastBackup: "Last backup",
         server: "Server",
-        version: "Version"
+        version: "Version",
       },
       kpi: {
         solutions: "Solutions",
         enterprises: "Companies",
         active: "Active",
-        todo: "To do"
+        todo: "To do",
       },
       rowsPerPage: "Rows per page",
       prevPage: "Previous page",
@@ -666,7 +684,7 @@ const CYBERSECURITE_PAGE_COPY = {
         emptyTitle: "No antivirus solution",
         noResultsTitle: "No results",
         emptyText: "Configure solutions in company records or add one from this dashboard.",
-        noResultsText: "Adjust filters or search to display solutions."
+        noResultsText: "Adjust filters or search to display solutions.",
       },
       antispam: {
         eyebrow: "Antispam",
@@ -681,7 +699,7 @@ const CYBERSECURITE_PAGE_COPY = {
         emptyTitle: "No antispam solution",
         noResultsTitle: "No results",
         emptyText: "Configure solutions in company records or add one from this dashboard.",
-        noResultsText: "Adjust filters or search to display solutions."
+        noResultsText: "Adjust filters or search to display solutions.",
       },
       backup: {
         eyebrow: "Backup",
@@ -716,7 +734,7 @@ const CYBERSECURITE_PAGE_COPY = {
           jobs: "Jobs",
           instances: "Instances",
           ok: "OK",
-          toReview: "To review"
+          toReview: "To review",
         },
         statusMeta: {
           ok: "OK",
@@ -725,9 +743,9 @@ const CYBERSECURITE_PAGE_COPY = {
           pending: "Pending",
           unmapped: "Unmapped",
           hycu: "HYCU",
-          inactive: "Inactive"
-        }
-      }
+          inactive: "Inactive",
+        },
+      },
     },
     campaigns: {
       eyebrow: "Campaigns",
@@ -744,7 +762,7 @@ const CYBERSECURITE_PAGE_COPY = {
         en_preparation: "In preparation",
         active: "Active",
         suspendue: "Paused",
-        inactive: "Completed"
+        inactive: "Completed",
       },
       totalTitle: "Click to show all campaigns",
       filterTitle: "Click to filter: {label}",
@@ -767,7 +785,7 @@ const CYBERSECURITE_PAGE_COPY = {
         startDate: "Start date",
         endDate: "End date",
         progress: "Progress",
-        createdAt: "Created on"
+        createdAt: "Created on",
       },
       types: {
         microsoft_security: "Microsoft security (MFA)",
@@ -777,13 +795,13 @@ const CYBERSECURITE_PAGE_COPY = {
         phishing_simulation: "Phishing simulation",
         vulnerability_scan: "Vulnerability scan",
         incident_response: "Incident response",
-        compliance_audit: "Compliance audit"
+        compliance_audit: "Compliance audit",
       },
       statuses: {
         en_preparation: "In preparation",
         active: "Active",
         suspendue: "Paused",
-        inactive: "Completed"
+        inactive: "Completed",
       },
       modal: {
         editTitle: "Edit campaign",
@@ -800,14 +818,14 @@ const CYBERSECURITE_PAGE_COPY = {
             navLabel: "General",
             navHint: "Company, type and name",
             title: "General information",
-            desc: "Company, campaign type, name and description."
+            desc: "Company, campaign type, name and description.",
           },
           dates: {
             navLabel: "Dates",
             navHint: "Campaign period",
             title: "Period",
-            desc: "Set the campaign start and end window."
-          }
+            desc: "Set the campaign start and end window.",
+          },
         },
         close: "Close",
         namePlaceholder: "E.g. MFA campaign Q2 2026",
@@ -825,7 +843,8 @@ const CYBERSECURITE_PAGE_COPY = {
         tenant: "Tenant *",
         tenantLoading: "Loading Microsoft tenant…",
         tenantFallbackLabel: "Microsoft tenant",
-        needMicrosoftTenant: "Configure a Microsoft Entra tenant for this company before creating an MFA campaign.",
+        needMicrosoftTenant:
+          "Configure a Microsoft Entra tenant for this company before creating an MFA campaign.",
         startDate: "Start date",
         endDate: "End date",
         specificity: "Specifics",
@@ -836,26 +855,27 @@ const CYBERSECURITE_PAGE_COPY = {
         adoptionGoal: "Adoption goal (%)",
         adoptionGoalPlaceholder: "E.g. 90",
         delete: "Delete",
-        deleting: "Deleting…"
+        deleting: "Deleting…",
       },
       delete: {
         title: "Delete campaign",
         message: "Are you sure you want to delete this campaign? This action cannot be undone.",
         confirmLabel: 'Type "I CONFIRM" to validate:',
         confirmPlaceholder: "I CONFIRM",
-        confirmWord: "I CONFIRM"
+        confirmWord: "I CONFIRM",
       },
       toasts: {
         requiredFields: "Client, name, and campaign type are required",
-        needMicrosoftTenant: "A Microsoft Entra tenant must be configured to create an MFA campaign",
+        needMicrosoftTenant:
+          "A Microsoft Entra tenant must be configured to create an MFA campaign",
         updated: "Campaign updated successfully",
         created: "Campaign created successfully",
         saveError: "Error saving campaign",
         loadError: "Unable to load campaigns",
         confirmDelete: 'Please type "I CONFIRM" to validate deletion',
         deleted: "Campaign deleted successfully",
-        deleteError: "Error deleting campaign"
-      }
+        deleteError: "Error deleting campaign",
+      },
     },
     bulk: {
       selected: "selected",
@@ -892,7 +912,7 @@ const CYBERSECURITE_PAGE_COPY = {
         apply: "Apply",
         saving: "Saving…",
         submitError: "Unable to apply changes",
-        apiHint: "Values on API-synced solutions may be overwritten on the next refresh."
+        apiHint: "Values on API-synced solutions may be overwritten on the next refresh.",
       },
       toasts: {
         editSuccess: "{count} item updated",
@@ -908,8 +928,8 @@ const CYBERSECURITE_PAGE_COPY = {
         refreshPartial: "{updated} refreshed, {failed} failed",
         refreshSkipped: "{count} without API sync skipped",
         refreshNone: "None of the selected items can be refreshed",
-        refreshError: "Refresh failed"
-      }
+        refreshError: "Refresh failed",
+      },
     },
     sync: {
       preparing: "Preparing…",
@@ -922,8 +942,8 @@ const CYBERSECURITE_PAGE_COPY = {
       failed: "Sync failed: {count} error(s)",
       errorAntivirus: "Error syncing antivirus tenants",
       errorAntispam: "Error syncing antispam tenants",
-      errorBackup: "Error syncing backup jobs"
-    }
+      errorBackup: "Error syncing backup jobs",
+    },
   },
   de: {
     eyebrow: "Managed Services",
@@ -938,7 +958,7 @@ const CYBERSECURITE_PAGE_COPY = {
       antivirus: "Antivirus",
       antispam: "Antispam",
       backup: "Backup",
-      campaigns: "Kampagnen"
+      campaigns: "Kampagnen",
     },
     hub: {
       hint: "Klicken Sie ein Modul, um die Liste zu öffnen.",
@@ -948,21 +968,24 @@ const CYBERSECURITE_PAGE_COPY = {
       issues: "{count} zu prüfen",
       issuesPlural: "{count} zu prüfen",
       campaigns: "{count} Kampagne",
-      campaignsPlural: "{count} Kampagnen"
+      campaignsPlural: "{count} Kampagnen",
     },
     heroActions: {
       refresh: "Aktualisieren",
       refreshAria: "Bestandsdaten aktualisieren",
       syncAntivirus: "Antivirus-Tenants synchronisieren",
-      syncAntivirusAria: "Alle Antivirus-Tenants synchronisieren (globale Integration und dedizierte)",
+      syncAntivirusAria:
+        "Alle Antivirus-Tenants synchronisieren (globale Integration und dedizierte)",
       syncAntispam: "Antispam-Tenants synchronisieren",
-      syncAntispamAria: "Alle Antispam-Tenants synchronisieren (globale Integration und dedizierte)",
+      syncAntispamAria:
+        "Alle Antispam-Tenants synchronisieren (globale Integration und dedizierte)",
       syncBackup: "Backup-Jobs synchronisieren",
       syncBackupAria: "Globale Synchronisation der Backup-Jobs erneut starten",
-      addCampaign: "Neue Kampagne"
+      addCampaign: "Neue Kampagne",
     },
     heroPortfolio: "{av} Antivirus · {as} Antispam · {campaigns} Kampagnen",
-    heroPortfolioIssues: "{av} Antivirus · {as} Antispam · {campaigns} Kampagnen · {issues} zu prüfen",
+    heroPortfolioIssues:
+      "{av} Antivirus · {as} Antispam · {campaigns} Kampagnen · {issues} zu prüfen",
     heroRefreshing: "Bestand wird aktualisiert…",
     overview: {
       priorityTitle: "Priorität",
@@ -979,7 +1002,7 @@ const CYBERSECURITE_PAGE_COPY = {
         asExpired: "Antispam abgelaufen oder inaktiv",
         asSoon: "Antispam läuft bald ab",
         campaignSuspended: "Kampagne ausgesetzt",
-        campaignFallback: "Kampagne"
+        campaignFallback: "Kampagne",
       },
       hexTitle: "Übersicht",
       hexKpi: {
@@ -989,7 +1012,7 @@ const CYBERSECURITE_PAGE_COPY = {
         campaigns: "Kampagnen",
         avSolutions: "AV-Lös.",
         asSolutions: "AS-Lös.",
-        health: "Gesundheit (%)"
+        health: "Gesundheit (%)",
       },
       kpi: {
         solutions: "Lösungen",
@@ -999,7 +1022,7 @@ const CYBERSECURITE_PAGE_COPY = {
         users: "Benutzer",
         domains: "Domains",
         todo: "Zu erledigen",
-        health: "Gesundheit (%)"
+        health: "Gesundheit (%)",
       },
       av: {
         eyebrow: "Antivirus",
@@ -1010,15 +1033,15 @@ const CYBERSECURITE_PAGE_COPY = {
         descStatsClients: "{clients} Unternehmen abgedeckt",
         descStatsClientsPlural: "{clients} Unternehmen abgedeckt",
         descStatsProviders: "{providers} Anbieter",
-        descStatsProvidersPlural: "{providers} Anbieter"
+        descStatsProvidersPlural: "{providers} Anbieter",
       },
       as: {
         eyebrow: "Antispam",
         title: "Antispam-Lösungen",
         descEmpty: "Keine Antispam-Lösung erfasst",
         descStats: "{clients} Unternehmen abgedeckt · {providers} Anbieter",
-        descStatsPlural: "{clients} Unternehmen abgedeckt · {providers} Anbieter"
-      }
+        descStatsPlural: "{clients} Unternehmen abgedeckt · {providers} Anbieter",
+      },
     },
     msp: {
       heroTitle: "Multi-Unternehmens-Bestand",
@@ -1045,13 +1068,13 @@ const CYBERSECURITE_PAGE_COPY = {
         all: "Alle",
         actif: "Aktiv",
         expire_bientot: "Läuft bald ab",
-        inactif: "Inaktiv"
+        inactif: "Inaktiv",
       },
       statusMeta: {
         actif: "Aktiv",
         expire_bientot: "Läuft bald ab",
         inactif: "Inaktiv",
-        inconnu: "Nicht angegeben"
+        inconnu: "Nicht angegeben",
       },
       table: {
         enterprise: "Unternehmen",
@@ -1071,13 +1094,13 @@ const CYBERSECURITE_PAGE_COPY = {
         jobsIssues: "Alarme",
         lastBackup: "Letztes Backup",
         server: "Server",
-        version: "Version"
+        version: "Version",
       },
       kpi: {
         solutions: "Lösungen",
         enterprises: "Unternehmen",
         active: "Aktiv",
-        todo: "Zu erledigen"
+        todo: "Zu erledigen",
       },
       rowsPerPage: "Zeilen pro Seite",
       prevPage: "Vorherige Seite",
@@ -1095,8 +1118,9 @@ const CYBERSECURITE_PAGE_COPY = {
         loading: "Antivirus-Bestand wird geladen…",
         emptyTitle: "Keine Antivirus-Lösung",
         noResultsTitle: "Keine Ergebnisse",
-        emptyText: "Konfigurieren Sie Lösungen in den Unternehmensakten oder fügen Sie eine über dieses Dashboard hinzu.",
-        noResultsText: "Passen Sie Filter oder Suche an, um Lösungen anzuzeigen."
+        emptyText:
+          "Konfigurieren Sie Lösungen in den Unternehmensakten oder fügen Sie eine über dieses Dashboard hinzu.",
+        noResultsText: "Passen Sie Filter oder Suche an, um Lösungen anzuzeigen.",
       },
       antispam: {
         eyebrow: "Antispam",
@@ -1110,8 +1134,9 @@ const CYBERSECURITE_PAGE_COPY = {
         loading: "Antispam-Bestand wird geladen…",
         emptyTitle: "Keine Antispam-Lösung",
         noResultsTitle: "Keine Ergebnisse",
-        emptyText: "Konfigurieren Sie Lösungen in den Unternehmensakten oder fügen Sie eine über dieses Dashboard hinzu.",
-        noResultsText: "Passen Sie Filter oder Suche an, um Lösungen anzuzeigen."
+        emptyText:
+          "Konfigurieren Sie Lösungen in den Unternehmensakten oder fügen Sie eine über dieses Dashboard hinzu.",
+        noResultsText: "Passen Sie Filter oder Suche an, um Lösungen anzuzeigen.",
       },
       backup: {
         eyebrow: "Backup",
@@ -1146,7 +1171,7 @@ const CYBERSECURITE_PAGE_COPY = {
           jobs: "Jobs",
           instances: "Instanzen",
           ok: "OK",
-          toReview: "Zu prüfen"
+          toReview: "Zu prüfen",
         },
         statusMeta: {
           ok: "OK",
@@ -1155,9 +1180,9 @@ const CYBERSECURITE_PAGE_COPY = {
           pending: "Ausstehend",
           unmapped: "Nicht zugeordnet",
           hycu: "HYCU",
-          inactive: "Inaktiv"
-        }
-      }
+          inactive: "Inaktiv",
+        },
+      },
     },
     campaigns: {
       eyebrow: "Kampagnen",
@@ -1174,7 +1199,7 @@ const CYBERSECURITE_PAGE_COPY = {
         en_preparation: "In Vorbereitung",
         active: "Aktiv",
         suspendue: "Pausiert",
-        inactive: "Abgeschlossen"
+        inactive: "Abgeschlossen",
       },
       totalTitle: "Klicken, um alle Kampagnen anzuzeigen",
       filterTitle: "Klicken zum Filtern: {label}",
@@ -1197,7 +1222,7 @@ const CYBERSECURITE_PAGE_COPY = {
         startDate: "Startdatum",
         endDate: "Enddatum",
         progress: "Fortschritt",
-        createdAt: "Erstellt am"
+        createdAt: "Erstellt am",
       },
       types: {
         microsoft_security: "Microsoft-Sicherheit (MFA)",
@@ -1207,13 +1232,13 @@ const CYBERSECURITE_PAGE_COPY = {
         phishing_simulation: "Phishing-Simulation",
         vulnerability_scan: "Schwachstellen-Scan",
         incident_response: "Incident Response",
-        compliance_audit: "Compliance-Audit"
+        compliance_audit: "Compliance-Audit",
       },
       statuses: {
         en_preparation: "In Vorbereitung",
         active: "Aktiv",
         suspendue: "Pausiert",
-        inactive: "Abgeschlossen"
+        inactive: "Abgeschlossen",
       },
       modal: {
         editTitle: "Kampagne bearbeiten",
@@ -1230,14 +1255,14 @@ const CYBERSECURITE_PAGE_COPY = {
             navLabel: "Allgemein",
             navHint: "Unternehmen, Typ und Name",
             title: "Allgemeine Informationen",
-            desc: "Unternehmen, Kampagnentyp, Name und Beschreibung."
+            desc: "Unternehmen, Kampagnentyp, Name und Beschreibung.",
           },
           dates: {
             navLabel: "Daten",
             navHint: "Kampagnenzeitraum",
             title: "Zeitraum",
-            desc: "Legen Sie Start- und Endfenster der Kampagne fest."
-          }
+            desc: "Legen Sie Start- und Endfenster der Kampagne fest.",
+          },
         },
         close: "Schließen",
         namePlaceholder: "z. B. MFA-Kampagne Q2 2026",
@@ -1255,36 +1280,40 @@ const CYBERSECURITE_PAGE_COPY = {
         tenant: "Tenant *",
         tenantLoading: "Microsoft-Tenant wird geladen…",
         tenantFallbackLabel: "Microsoft-Tenant",
-        needMicrosoftTenant: "Konfigurieren Sie zuerst einen Microsoft Entra-Tenant für dieses Unternehmen, bevor Sie eine MFA-Kampagne erstellen.",
+        needMicrosoftTenant:
+          "Konfigurieren Sie zuerst einen Microsoft Entra-Tenant für dieses Unternehmen, bevor Sie eine MFA-Kampagne erstellen.",
         startDate: "Startdatum",
         endDate: "Enddatum",
         specificity: "Besonderheiten",
-        specificityPlaceholder: "Besonderheiten der Kampagne (Kontext, Erwartungen, Einschränkungen…)",
+        specificityPlaceholder:
+          "Besonderheiten der Kampagne (Kontext, Erwartungen, Einschränkungen…)",
         saveEdit: "Kampagne aktualisieren",
         saveCreate: "Kampagne erstellen",
         status: "Status",
         adoptionGoal: "Adoptionsziel (%)",
         adoptionGoalPlaceholder: "z. B. 90",
         delete: "Löschen",
-        deleting: "Wird gelöscht…"
+        deleting: "Wird gelöscht…",
       },
       delete: {
         title: "Kampagne löschen",
-        message: "Möchten Sie diese Kampagne wirklich löschen? Diese Aktion kann nicht rückgängig gemacht werden.",
+        message:
+          "Möchten Sie diese Kampagne wirklich löschen? Diese Aktion kann nicht rückgängig gemacht werden.",
         confirmLabel: 'Geben Sie "ICH BESTÄTIGE" ein:',
         confirmPlaceholder: "ICH BESTÄTIGE",
-        confirmWord: "ICH BESTÄTIGE"
+        confirmWord: "ICH BESTÄTIGE",
       },
       toasts: {
         requiredFields: "Kunde, Name und Kampagnentyp sind erforderlich",
-        needMicrosoftTenant: "Ein Microsoft Entra-Tenant muss konfiguriert sein, um eine MFA-Kampagne zu erstellen",
+        needMicrosoftTenant:
+          "Ein Microsoft Entra-Tenant muss konfiguriert sein, um eine MFA-Kampagne zu erstellen",
         updated: "Kampagne erfolgreich aktualisiert",
         created: "Kampagne erfolgreich erstellt",
         saveError: "Fehler beim Speichern der Kampagne",
         confirmDelete: 'Bitte geben Sie "ICH BESTÄTIGE" ein, um die Löschung zu bestätigen',
         deleted: "Kampagne erfolgreich gelöscht",
-        deleteError: "Fehler beim Löschen der Kampagne"
-      }
+        deleteError: "Fehler beim Löschen der Kampagne",
+      },
     },
     bulk: {
       selected: "ausgewählt",
@@ -1299,7 +1328,8 @@ const CYBERSECURITE_PAGE_COPY = {
       refreshing: "Aktualisierung…",
       deleteTitle: "Auswahl löschen",
       deleteMessage: "{count} Element löschen? Diese Aktion kann nicht rückgängig gemacht werden.",
-      deleteMessagePlural: "{count} Elemente löschen? Diese Aktion kann nicht rückgängig gemacht werden.",
+      deleteMessagePlural:
+        "{count} Elemente löschen? Diese Aktion kann nicht rückgängig gemacht werden.",
       deleteConfirm: "Löschen",
       modal: {
         titleAntivirus: "Antivirus-Lösungen bearbeiten",
@@ -1321,7 +1351,8 @@ const CYBERSECURITE_PAGE_COPY = {
         apply: "Übernehmen",
         saving: "Speichern…",
         submitError: "Änderungen konnten nicht übernommen werden",
-        apiHint: "Werte von API-synchronisierten Lösungen können beim nächsten Refresh überschrieben werden."
+        apiHint:
+          "Werte von API-synchronisierten Lösungen können beim nächsten Refresh überschrieben werden.",
       },
       toasts: {
         editSuccess: "{count} Element aktualisiert",
@@ -1337,8 +1368,8 @@ const CYBERSECURITE_PAGE_COPY = {
         refreshPartial: "{updated} aktualisiert, {failed} fehlgeschlagen",
         refreshSkipped: "{count} ohne API-Sync übersprungen",
         refreshNone: "Keine der ausgewählten Elemente kann aktualisiert werden",
-        refreshError: "Aktualisierung fehlgeschlagen"
-      }
+        refreshError: "Aktualisierung fehlgeschlagen",
+      },
     },
     sync: {
       preparing: "Vorbereitung…",
@@ -1351,8 +1382,8 @@ const CYBERSECURITE_PAGE_COPY = {
       failed: "Synchronisation fehlgeschlagen: {count} Fehler",
       errorAntivirus: "Fehler bei der Synchronisation der Antivirus-Tenants",
       errorAntispam: "Fehler bei der Synchronisation der Antispam-Tenants",
-      errorBackup: "Fehler bei der Synchronisation der Backup-Jobs"
-    }
+      errorBackup: "Fehler bei der Synchronisation der Backup-Jobs",
+    },
   },
   it: {
     eyebrow: "Servizi gestiti",
@@ -1367,7 +1398,7 @@ const CYBERSECURITE_PAGE_COPY = {
       antivirus: "Antivirus",
       antispam: "Antispam",
       backup: "Backup",
-      campaigns: "Campagne"
+      campaigns: "Campagne",
     },
     hub: {
       hint: "Cliccate un modulo per aprire l'elenco.",
@@ -1377,7 +1408,7 @@ const CYBERSECURITE_PAGE_COPY = {
       issues: "{count} da trattare",
       issuesPlural: "{count} da trattare",
       campaigns: "{count} campagna",
-      campaignsPlural: "{count} campagne"
+      campaignsPlural: "{count} campagne",
     },
     heroActions: {
       refresh: "Aggiorna",
@@ -1388,10 +1419,11 @@ const CYBERSECURITE_PAGE_COPY = {
       syncAntispamAria: "Sincronizza tutti i tenant antispam (integrazione globale e dedicati)",
       syncBackup: "Sincronizza i job di backup",
       syncBackupAria: "Rilancia la sincronizzazione globale dei job di backup",
-      addCampaign: "Nuova campagna"
+      addCampaign: "Nuova campagna",
     },
     heroPortfolio: "{av} antivirus · {as} antispam · {campaigns} campagne",
-    heroPortfolioIssues: "{av} antivirus · {as} antispam · {campaigns} campagne · {issues} da trattare",
+    heroPortfolioIssues:
+      "{av} antivirus · {as} antispam · {campaigns} campagne · {issues} da trattare",
     heroRefreshing: "Aggiornamento del parco…",
     overview: {
       priorityTitle: "Priorità",
@@ -1408,7 +1440,7 @@ const CYBERSECURITE_PAGE_COPY = {
         asExpired: "Antispam scaduto o inattivo",
         asSoon: "Antispam in scadenza",
         campaignSuspended: "Campagna sospesa",
-        campaignFallback: "Campagna"
+        campaignFallback: "Campagna",
       },
       hexTitle: "Panoramica",
       hexKpi: {
@@ -1418,7 +1450,7 @@ const CYBERSECURITE_PAGE_COPY = {
         campaigns: "Campagne",
         avSolutions: "Sol. AV",
         asSolutions: "Sol. AS",
-        health: "Salute (%)"
+        health: "Salute (%)",
       },
       kpi: {
         solutions: "Soluzioni",
@@ -1428,7 +1460,7 @@ const CYBERSECURITE_PAGE_COPY = {
         users: "Utenti",
         domains: "Domini",
         todo: "Da trattare",
-        health: "Salute (%)"
+        health: "Salute (%)",
       },
       av: {
         eyebrow: "Antivirus",
@@ -1439,15 +1471,15 @@ const CYBERSECURITE_PAGE_COPY = {
         descStatsClients: "{clients} azienda coperta",
         descStatsClientsPlural: "{clients} aziende coperte",
         descStatsProviders: "{providers} fornitore",
-        descStatsProvidersPlural: "{providers} fornitori"
+        descStatsProvidersPlural: "{providers} fornitori",
       },
       as: {
         eyebrow: "Antispam",
         title: "Soluzioni antispam",
         descEmpty: "Nessuna soluzione antispam registrata",
         descStats: "{clients} azienda coperta · {providers} fornitore",
-        descStatsPlural: "{clients} aziende coperte · {providers} fornitori"
-      }
+        descStatsPlural: "{clients} aziende coperte · {providers} fornitori",
+      },
     },
     msp: {
       heroTitle: "Parco multi-azienda",
@@ -1474,13 +1506,13 @@ const CYBERSECURITE_PAGE_COPY = {
         all: "Tutti",
         actif: "Attivi",
         expire_bientot: "In scadenza",
-        inactif: "Inattivi"
+        inactif: "Inattivi",
       },
       statusMeta: {
         actif: "Attivo",
         expire_bientot: "In scadenza",
         inactif: "Inattivo",
-        inconnu: "Non indicato"
+        inconnu: "Non indicato",
       },
       table: {
         enterprise: "Azienda",
@@ -1500,13 +1532,13 @@ const CYBERSECURITE_PAGE_COPY = {
         jobsIssues: "Avvisi",
         lastBackup: "Ultimo backup",
         server: "Server",
-        version: "Versione"
+        version: "Versione",
       },
       kpi: {
         solutions: "Soluzioni",
         enterprises: "Aziende",
         active: "Attive",
-        todo: "Da trattare"
+        todo: "Da trattare",
       },
       rowsPerPage: "Righe per pagina",
       prevPage: "Pagina precedente",
@@ -1524,8 +1556,9 @@ const CYBERSECURITE_PAGE_COPY = {
         loading: "Caricamento parco antivirus…",
         emptyTitle: "Nessuna soluzione antivirus",
         noResultsTitle: "Nessun risultato",
-        emptyText: "Configurate le soluzioni nelle schede azienda o aggiungetene una da questa dashboard.",
-        noResultsText: "Modificate filtri o ricerca per visualizzare le soluzioni."
+        emptyText:
+          "Configurate le soluzioni nelle schede azienda o aggiungetene una da questa dashboard.",
+        noResultsText: "Modificate filtri o ricerca per visualizzare le soluzioni.",
       },
       antispam: {
         eyebrow: "Antispam",
@@ -1539,8 +1572,9 @@ const CYBERSECURITE_PAGE_COPY = {
         loading: "Caricamento parco antispam…",
         emptyTitle: "Nessuna soluzione antispam",
         noResultsTitle: "Nessun risultato",
-        emptyText: "Configurate le soluzioni nelle schede azienda o aggiungetene una da questa dashboard.",
-        noResultsText: "Modificate filtri o ricerca per visualizzare le soluzioni."
+        emptyText:
+          "Configurate le soluzioni nelle schede azienda o aggiungetene una da questa dashboard.",
+        noResultsText: "Modificate filtri o ricerca per visualizzare le soluzioni.",
       },
       backup: {
         eyebrow: "Backup",
@@ -1575,7 +1609,7 @@ const CYBERSECURITE_PAGE_COPY = {
           jobs: "Job",
           instances: "Istanze",
           ok: "OK",
-          toReview: "Da trattare"
+          toReview: "Da trattare",
         },
         statusMeta: {
           ok: "OK",
@@ -1584,9 +1618,9 @@ const CYBERSECURITE_PAGE_COPY = {
           pending: "In attesa",
           unmapped: "Non mappato",
           hycu: "HYCU",
-          inactive: "Inattivo"
-        }
-      }
+          inactive: "Inattivo",
+        },
+      },
     },
     campaigns: {
       eyebrow: "Campagne",
@@ -1603,7 +1637,7 @@ const CYBERSECURITE_PAGE_COPY = {
         en_preparation: "In preparazione",
         active: "Attive",
         suspendue: "In pausa",
-        inactive: "Completate"
+        inactive: "Completate",
       },
       totalTitle: "Clicca per mostrare tutte le campagne",
       filterTitle: "Clicca per filtrare: {label}",
@@ -1626,7 +1660,7 @@ const CYBERSECURITE_PAGE_COPY = {
         startDate: "Data inizio",
         endDate: "Data fine",
         progress: "Avanzamento",
-        createdAt: "Creato il"
+        createdAt: "Creato il",
       },
       types: {
         microsoft_security: "Sicurezza Microsoft (MFA)",
@@ -1636,13 +1670,13 @@ const CYBERSECURITE_PAGE_COPY = {
         phishing_simulation: "Simulazione phishing",
         vulnerability_scan: "Scansione vulnerabilità",
         incident_response: "Risposta agli incidenti",
-        compliance_audit: "Audit di conformità"
+        compliance_audit: "Audit di conformità",
       },
       statuses: {
         en_preparation: "In preparazione",
         active: "Attiva",
         suspendue: "In pausa",
-        inactive: "Completata"
+        inactive: "Completata",
       },
       modal: {
         editTitle: "Modifica campagna",
@@ -1659,14 +1693,14 @@ const CYBERSECURITE_PAGE_COPY = {
             navLabel: "Generale",
             navHint: "Azienda, tipo e nome",
             title: "Informazioni generali",
-            desc: "Azienda, tipo di campagna, nome e descrizione."
+            desc: "Azienda, tipo di campagna, nome e descrizione.",
           },
           dates: {
             navLabel: "Date",
             navHint: "Periodo campagna",
             title: "Periodo",
-            desc: "Definisci la finestra di inizio e fine della campagna."
-          }
+            desc: "Definisci la finestra di inizio e fine della campagna.",
+          },
         },
         close: "Chiudi",
         namePlaceholder: "Es. Campagna MFA T2 2026",
@@ -1684,7 +1718,8 @@ const CYBERSECURITE_PAGE_COPY = {
         tenant: "Tenant *",
         tenantLoading: "Caricamento del tenant Microsoft…",
         tenantFallbackLabel: "Tenant Microsoft",
-        needMicrosoftTenant: "Configura prima un tenant Microsoft Entra per questa azienda prima di creare una campagna MFA.",
+        needMicrosoftTenant:
+          "Configura prima un tenant Microsoft Entra per questa azienda prima di creare una campagna MFA.",
         startDate: "Data di inizio",
         endDate: "Data di fine",
         specificity: "Specificità",
@@ -1695,25 +1730,26 @@ const CYBERSECURITE_PAGE_COPY = {
         adoptionGoal: "Obiettivo di adozione (%)",
         adoptionGoalPlaceholder: "Es. 90",
         delete: "Elimina",
-        deleting: "Eliminazione…"
+        deleting: "Eliminazione…",
       },
       delete: {
         title: "Elimina campagna",
         message: "Eliminare questa campagna? Questa azione è irreversibile.",
         confirmLabel: 'Digitare "CONFERMO" per validare:',
         confirmPlaceholder: "CONFERMO",
-        confirmWord: "CONFERMO"
+        confirmWord: "CONFERMO",
       },
       toasts: {
         requiredFields: "Cliente, nome e tipo di campagna sono obbligatori",
-        needMicrosoftTenant: "Un tenant Microsoft Entra deve essere configurato per creare una campagna MFA",
+        needMicrosoftTenant:
+          "Un tenant Microsoft Entra deve essere configurato per creare una campagna MFA",
         updated: "Campagna aggiornata con successo",
         created: "Campagna creata con successo",
         saveError: "Errore durante il salvataggio della campagna",
         confirmDelete: 'Digitare "CONFERMO" per validare l\'eliminazione',
         deleted: "Campagna eliminata con successo",
-        deleteError: "Errore durante l'eliminazione della campagna"
-      }
+        deleteError: "Errore durante l'eliminazione della campagna",
+      },
     },
     bulk: {
       selected: "selezionato",
@@ -1750,7 +1786,8 @@ const CYBERSECURITE_PAGE_COPY = {
         apply: "Applica",
         saving: "Salvataggio…",
         submitError: "Impossibile applicare le modifiche",
-        apiHint: "I valori delle soluzioni sincronizzate via API possono essere sovrascritti al prossimo aggiornamento."
+        apiHint:
+          "I valori delle soluzioni sincronizzate via API possono essere sovrascritti al prossimo aggiornamento.",
       },
       toasts: {
         editSuccess: "{count} elemento aggiornato",
@@ -1766,8 +1803,8 @@ const CYBERSECURITE_PAGE_COPY = {
         refreshPartial: "{updated} aggiornati, {failed} in errore",
         refreshSkipped: "{count} senza sync API ignorati",
         refreshNone: "Nessun elemento selezionato può essere aggiornato",
-        refreshError: "Aggiornamento non riuscito"
-      }
+        refreshError: "Aggiornamento non riuscito",
+      },
     },
     sync: {
       preparing: "Preparazione…",
@@ -1780,8 +1817,8 @@ const CYBERSECURITE_PAGE_COPY = {
       failed: "Sincronizzazione fallita: {count} errore/i",
       errorAntivirus: "Errore durante la sincronizzazione dei tenant antivirus",
       errorAntispam: "Errore durante la sincronizzazione dei tenant antispam",
-      errorBackup: "Errore durante la sincronizzazione dei job di backup"
-    }
+      errorBackup: "Errore durante la sincronizzazione dei job di backup",
+    },
   },
   es: {
     eyebrow: "Servicios gestionados",
@@ -1796,7 +1833,7 @@ const CYBERSECURITE_PAGE_COPY = {
       antivirus: "Antivirus",
       antispam: "Antispam",
       backup: "Copia de seguridad",
-      campaigns: "Campañas"
+      campaigns: "Campañas",
     },
     hub: {
       hint: "Haga clic en un módulo para abrir la lista.",
@@ -1806,7 +1843,7 @@ const CYBERSECURITE_PAGE_COPY = {
       issues: "{count} por tratar",
       issuesPlural: "{count} por tratar",
       campaigns: "{count} campaña",
-      campaignsPlural: "{count} campañas"
+      campaignsPlural: "{count} campañas",
     },
     heroActions: {
       refresh: "Actualizar",
@@ -1817,10 +1854,11 @@ const CYBERSECURITE_PAGE_COPY = {
       syncAntispamAria: "Sincronizar todos los tenants antispam (integración global y dedicados)",
       syncBackup: "Sincronizar jobs de backup",
       syncBackupAria: "Relanzar la sincronización global de los jobs de backup",
-      addCampaign: "Nueva campaña"
+      addCampaign: "Nueva campaña",
     },
     heroPortfolio: "{av} antivirus · {as} antispam · {campaigns} campañas",
-    heroPortfolioIssues: "{av} antivirus · {as} antispam · {campaigns} campañas · {issues} por tratar",
+    heroPortfolioIssues:
+      "{av} antivirus · {as} antispam · {campaigns} campañas · {issues} por tratar",
     heroRefreshing: "Actualizando el parque…",
     overview: {
       priorityTitle: "Prioridad",
@@ -1837,7 +1875,7 @@ const CYBERSECURITE_PAGE_COPY = {
         asExpired: "Antispam caducado o inactivo",
         asSoon: "Antispam próximo a caducar",
         campaignSuspended: "Campaña suspendida",
-        campaignFallback: "Campaña"
+        campaignFallback: "Campaña",
       },
       hexTitle: "Resumen",
       hexKpi: {
@@ -1847,7 +1885,7 @@ const CYBERSECURITE_PAGE_COPY = {
         campaigns: "Campañas",
         avSolutions: "Sol. AV",
         asSolutions: "Sol. AS",
-        health: "Salud (%)"
+        health: "Salud (%)",
       },
       kpi: {
         solutions: "Soluciones",
@@ -1857,7 +1895,7 @@ const CYBERSECURITE_PAGE_COPY = {
         users: "Usuarios",
         domains: "Dominios",
         todo: "Por tratar",
-        health: "Salud (%)"
+        health: "Salud (%)",
       },
       av: {
         eyebrow: "Antivirus",
@@ -1868,15 +1906,15 @@ const CYBERSECURITE_PAGE_COPY = {
         descStatsClients: "{clients} empresa cubierta",
         descStatsClientsPlural: "{clients} empresas cubiertas",
         descStatsProviders: "{providers} proveedor",
-        descStatsProvidersPlural: "{providers} proveedores"
+        descStatsProvidersPlural: "{providers} proveedores",
       },
       as: {
         eyebrow: "Antispam",
         title: "Soluciones antispam",
         descEmpty: "Ninguna solución antispam registrada",
         descStats: "{clients} empresa cubierta · {providers} proveedor",
-        descStatsPlural: "{clients} empresas cubiertas · {providers} proveedores"
-      }
+        descStatsPlural: "{clients} empresas cubiertas · {providers} proveedores",
+      },
     },
     msp: {
       heroTitle: "Parque multiempresa",
@@ -1903,13 +1941,13 @@ const CYBERSECURITE_PAGE_COPY = {
         all: "Todos",
         actif: "Activos",
         expire_bientot: "Caduca pronto",
-        inactif: "Inactivos"
+        inactif: "Inactivos",
       },
       statusMeta: {
         actif: "Activo",
         expire_bientot: "Caduca pronto",
         inactif: "Inactivo",
-        inconnu: "No indicado"
+        inconnu: "No indicado",
       },
       table: {
         enterprise: "Empresa",
@@ -1929,13 +1967,13 @@ const CYBERSECURITE_PAGE_COPY = {
         jobsIssues: "Alertas",
         lastBackup: "Última copia",
         server: "Servidor",
-        version: "Versión"
+        version: "Versión",
       },
       kpi: {
         solutions: "Soluciones",
         enterprises: "Empresas",
         active: "Activas",
-        todo: "Por tratar"
+        todo: "Por tratar",
       },
       rowsPerPage: "Filas por página",
       prevPage: "Página anterior",
@@ -1953,8 +1991,9 @@ const CYBERSECURITE_PAGE_COPY = {
         loading: "Cargando parque antivirus…",
         emptyTitle: "Ninguna solución antivirus",
         noResultsTitle: "Sin resultados",
-        emptyText: "Configure las soluciones en las fichas de empresa o añada una desde este panel.",
-        noResultsText: "Ajuste los filtros o la búsqueda para mostrar soluciones."
+        emptyText:
+          "Configure las soluciones en las fichas de empresa o añada una desde este panel.",
+        noResultsText: "Ajuste los filtros o la búsqueda para mostrar soluciones.",
       },
       antispam: {
         eyebrow: "Antispam",
@@ -1968,8 +2007,9 @@ const CYBERSECURITE_PAGE_COPY = {
         loading: "Cargando parque antispam…",
         emptyTitle: "Ninguna solución antispam",
         noResultsTitle: "Sin resultados",
-        emptyText: "Configure las soluciones en las fichas de empresa o añada una desde este panel.",
-        noResultsText: "Ajuste los filtros o la búsqueda para mostrar soluciones."
+        emptyText:
+          "Configure las soluciones en las fichas de empresa o añada una desde este panel.",
+        noResultsText: "Ajuste los filtros o la búsqueda para mostrar soluciones.",
       },
       backup: {
         eyebrow: "Copia de seguridad",
@@ -1988,7 +2028,8 @@ const CYBERSECURITE_PAGE_COPY = {
         emptyInstancesTitle: "Ninguna instancia de copia de seguridad",
         noResultsTitle: "Sin resultados",
         emptyText: "Configure los jobs de copia de seguridad en las fichas de empresa.",
-        emptyInstancesText: "Configure las instancias de copia de seguridad en las fichas de empresa.",
+        emptyInstancesText:
+          "Configure las instancias de copia de seguridad en las fichas de empresa.",
         noResultsText: "Ajuste los filtros o la búsqueda para mostrar resultados.",
         clearInstanceFilter: "Mostrar todos los jobs",
         syncJobs: "Relanzar la sincronización de jobs",
@@ -2004,7 +2045,7 @@ const CYBERSECURITE_PAGE_COPY = {
           jobs: "Jobs",
           instances: "Instancias",
           ok: "OK",
-          toReview: "Por tratar"
+          toReview: "Por tratar",
         },
         statusMeta: {
           ok: "OK",
@@ -2013,9 +2054,9 @@ const CYBERSECURITE_PAGE_COPY = {
           pending: "En espera",
           unmapped: "Sin mapear",
           hycu: "HYCU",
-          inactive: "Inactivo"
-        }
-      }
+          inactive: "Inactivo",
+        },
+      },
     },
     campaigns: {
       eyebrow: "Campañas",
@@ -2032,7 +2073,7 @@ const CYBERSECURITE_PAGE_COPY = {
         en_preparation: "En preparación",
         active: "Activas",
         suspendue: "En pausa",
-        inactive: "Finalizadas"
+        inactive: "Finalizadas",
       },
       totalTitle: "Clic para mostrar todas las campañas",
       filterTitle: "Clic para filtrar: {label}",
@@ -2055,7 +2096,7 @@ const CYBERSECURITE_PAGE_COPY = {
         startDate: "Fecha inicio",
         endDate: "Fecha fin",
         progress: "Progreso",
-        createdAt: "Creado el"
+        createdAt: "Creado el",
       },
       types: {
         microsoft_security: "Seguridad Microsoft (MFA)",
@@ -2065,13 +2106,13 @@ const CYBERSECURITE_PAGE_COPY = {
         phishing_simulation: "Simulación de phishing",
         vulnerability_scan: "Escaneo de vulnerabilidades",
         incident_response: "Respuesta a incidentes",
-        compliance_audit: "Auditoría de conformidad"
+        compliance_audit: "Auditoría de conformidad",
       },
       statuses: {
         en_preparation: "En preparación",
         active: "Activa",
         suspendue: "En pausa",
-        inactive: "Finalizada"
+        inactive: "Finalizada",
       },
       modal: {
         editTitle: "Modificar campaña",
@@ -2080,7 +2121,8 @@ const CYBERSECURITE_PAGE_COPY = {
         createSubtitle: "Campaña de adopción MFA basada en los datos del tenant Microsoft.",
         editSubtitle: "Modifique la información de la campaña MFA.",
         sectionTitle: "Información general",
-        sectionDesc: "Cliente, nombre y tipo. Los pasos MFA y los snapshots se crean automáticamente.",
+        sectionDesc:
+          "Cliente, nombre y tipo. Los pasos MFA y los snapshots se crean automáticamente.",
         sectionsNavAria: "Secciones del formulario de campaña",
         footerHint: "Los campos marcados con * son obligatorios",
         sections: {
@@ -2088,14 +2130,14 @@ const CYBERSECURITE_PAGE_COPY = {
             navLabel: "General",
             navHint: "Empresa, tipo y nombre",
             title: "Información general",
-            desc: "Empresa, tipo de campaña, nombre y descripción."
+            desc: "Empresa, tipo de campaña, nombre y descripción.",
           },
           dates: {
             navLabel: "Fechas",
             navHint: "Periodo de campaña",
             title: "Periodo",
-            desc: "Defina la ventana de inicio y fin de la campaña."
-          }
+            desc: "Defina la ventana de inicio y fin de la campaña.",
+          },
         },
         close: "Cerrar",
         namePlaceholder: "Ej. Campaña MFA T2 2026",
@@ -2113,36 +2155,39 @@ const CYBERSECURITE_PAGE_COPY = {
         tenant: "Tenant *",
         tenantLoading: "Cargando el tenant Microsoft…",
         tenantFallbackLabel: "Tenant Microsoft",
-        needMicrosoftTenant: "Configure primero un tenant Microsoft Entra para esta empresa antes de crear una campaña MFA.",
+        needMicrosoftTenant:
+          "Configure primero un tenant Microsoft Entra para esta empresa antes de crear una campaña MFA.",
         startDate: "Fecha de inicio",
         endDate: "Fecha de fin",
         specificity: "Especificidad",
-        specificityPlaceholder: "Especificidades de la campaña (contexto, expectativas, restricciones…)",
+        specificityPlaceholder:
+          "Especificidades de la campaña (contexto, expectativas, restricciones…)",
         saveEdit: "Modificar campaña",
         saveCreate: "Crear campaña",
         status: "Estado",
         adoptionGoal: "Objetivo de adopción (%)",
         adoptionGoalPlaceholder: "Ej.: 90",
         delete: "Eliminar",
-        deleting: "Eliminando…"
+        deleting: "Eliminando…",
       },
       delete: {
         title: "Eliminar campaña",
         message: "¿Eliminar esta campaña? Esta acción es irreversible.",
         confirmLabel: 'Escriba "CONFIRMO" para validar:',
         confirmPlaceholder: "CONFIRMO",
-        confirmWord: "CONFIRMO"
+        confirmWord: "CONFIRMO",
       },
       toasts: {
         requiredFields: "El cliente, el nombre y el tipo de campaña son obligatorios",
-        needMicrosoftTenant: "Debe configurarse un tenant Microsoft Entra para crear una campaña MFA",
+        needMicrosoftTenant:
+          "Debe configurarse un tenant Microsoft Entra para crear una campaña MFA",
         updated: "Campaña actualizada correctamente",
         created: "Campaña creada correctamente",
         saveError: "Error al guardar la campaña",
         confirmDelete: 'Escriba "CONFIRMO" para validar la eliminación',
         deleted: "Campaña eliminada correctamente",
-        deleteError: "Error al eliminar la campaña"
-      }
+        deleteError: "Error al eliminar la campaña",
+      },
     },
     bulk: {
       selected: "seleccionado",
@@ -2179,7 +2224,8 @@ const CYBERSECURITE_PAGE_COPY = {
         apply: "Aplicar",
         saving: "Guardando…",
         submitError: "No se pudieron aplicar los cambios",
-        apiHint: "Los valores de una solución sincronizada por API pueden sobrescribirse en la próxima actualización."
+        apiHint:
+          "Los valores de una solución sincronizada por API pueden sobrescribirse en la próxima actualización.",
       },
       toasts: {
         editSuccess: "{count} elemento actualizado",
@@ -2195,8 +2241,8 @@ const CYBERSECURITE_PAGE_COPY = {
         refreshPartial: "{updated} actualizados, {failed} con error",
         refreshSkipped: "{count} sin sync API omitidos",
         refreshNone: "Ningún elemento seleccionado se puede actualizar",
-        refreshError: "Error al actualizar"
-      }
+        refreshError: "Error al actualizar",
+      },
     },
     sync: {
       preparing: "Preparación…",
@@ -2209,9 +2255,9 @@ const CYBERSECURITE_PAGE_COPY = {
       failed: "Sincronización fallida: {count} error(es)",
       errorAntivirus: "Error al sincronizar los tenants antivirus",
       errorAntispam: "Error al sincronizar los tenants antispam",
-      errorBackup: "Error al sincronizar los jobs de backup"
-    }
-  }
+      errorBackup: "Error al sincronizar los jobs de backup",
+    },
+  },
 };
 function buildFleetDescription(stats, section, locale) {
   const t = pickLocaleMessages(CYBERSECURITE_PAGE_COPY, locale);
@@ -2223,7 +2269,7 @@ function buildFleetDescription(stats, section, locale) {
     const template = clients > 1 || providers > 1 ? s.descStatsPlural : s.descStats;
     return interpolate(template, {
       clients: String(clients),
-      providers: String(providers)
+      providers: String(providers),
     });
   }
   return s.descEmpty;
@@ -2232,178 +2278,222 @@ export function getCybersecuritePageCopy(locale) {
   const t = pickLocaleMessages(CYBERSECURITE_PAGE_COPY, locale);
   const statusMeta = STATUS_META_KEYS.reduce((acc, key) => {
     const label = t.msp.statusMeta[key];
-    const tone = key === "actif" ? "good" : key === "expire_bientot" ? "warn" : key === "inactif" ? "bad" : "neutral";
+    const tone =
+      key === "actif"
+        ? "good"
+        : key === "expire_bientot"
+          ? "warn"
+          : key === "inactif"
+            ? "bad"
+            : "neutral";
     acc[key] = {
       label,
-      tone
+      tone,
     };
     return acc;
   }, {});
   return {
     ...t,
     locale,
-    tabs: TAB_KEYS.map(key => ({
+    tabs: TAB_KEYS.map((key) => ({
       key,
       label: t.tabs[key],
       icon: TAB_ICONS[key],
-      proOnly: false
+      proOnly: false,
     })),
-    statusFilters: STATUS_FILTER_IDS.filter(id => id !== "all").map(id => ({
+    statusFilters: STATUS_FILTER_IDS.filter((id) => id !== "all").map((id) => ({
       id,
       key: id,
       label: t.msp.statusFilters[id],
       icon: STATUS_FILTER_META[id].icon,
-      kpiTone: STATUS_FILTER_META[id].kpiTone
+      kpiTone: STATUS_FILTER_META[id].kpiTone,
     })),
     statusMeta,
-    campaignTypes: CAMPAIGN_TYPE_KEYS.map(value => ({
+    campaignTypes: CAMPAIGN_TYPE_KEYS.map((value) => ({
       value,
-      label: t.campaigns.types[value]
+      label: t.campaigns.types[value],
     })),
-    campaignStatuses: CAMPAIGN_STATUS_KEYS.map(value => ({
+    campaignStatuses: CAMPAIGN_STATUS_KEYS.map((value) => ({
       value,
       label: t.campaigns.statuses[value],
-      color: CAMPAIGN_STATUS_COLORS[value]
+      color: CAMPAIGN_STATUS_COLORS[value],
     })),
-    campaignStatusFilters: CAMPAIGN_STATUS_FILTER_IDS.filter(id => id !== "all").map(id => ({
+    campaignStatusFilters: CAMPAIGN_STATUS_FILTER_IDS.filter((id) => id !== "all").map((id) => ({
       id,
       key: id,
       label: t.campaigns.statusFilters[id],
       icon: CAMPAIGN_STATUS_FILTER_META[id].icon,
-      kpiTone: CAMPAIGN_STATUS_FILTER_META[id].kpiTone
+      kpiTone: CAMPAIGN_STATUS_FILTER_META[id].kpiTone,
     })),
-    backupStatusFilters: Object.keys(BACKUP_STATUS_FILTER_META).map(id => ({
+    backupStatusFilters: Object.keys(BACKUP_STATUS_FILTER_META).map((id) => ({
       id,
       key: id,
-      label: id === "ok" ? t.msp.backup?.kpi?.ok || t.msp.statusFilters.actif : t.msp.backup?.kpi?.toReview || t.msp.kpi.todo,
+      label:
+        id === "ok"
+          ? t.msp.backup?.kpi?.ok || t.msp.statusFilters.actif
+          : t.msp.backup?.kpi?.toReview || t.msp.kpi.todo,
       icon: BACKUP_STATUS_FILTER_META[id].icon,
-      kpiTone: BACKUP_STATUS_FILTER_META[id].kpiTone
+      kpiTone: BACKUP_STATUS_FILTER_META[id].kpiTone,
     })),
-    getCampaignStatusMeta: status => ({
+    getCampaignStatusMeta: (status) => ({
       label: t.campaigns.statuses[status] || status,
-      tone: CAMPAIGN_STATUS_TONES[status] || "neutral"
+      tone: CAMPAIGN_STATUS_TONES[status] || "neutral",
     }),
-    formatPortfolioAlerts: count => interpolate(count === 1 ? t.overview.portfolioAlerts : t.overview.portfolioAlertsPlural, {
-      count: String(count)
-    }),
-    formatAlertCount: count => interpolate(count === 1 ? t.msp.alertCount : t.msp.alertCountPlural, {
-      count: String(count)
-    }),
-    formatSolutionCount: count => interpolate(count === 1 ? t.msp.solutionCount : t.msp.solutionCountPlural, {
-      count: String(count)
-    }),
-    formatEndpointCount: count => interpolate(t.msp.endpointCount, {
-      count: String(count)
-    }),
-    formatUserCount: count => interpolate(t.msp.userCount, {
-      count: String(count)
-    }),
-    formatCoverageUsers: count => interpolate(Number(count) === 1 ? t.msp.coverageUsers : t.msp.coverageUsersPlural, {
-      count: String(count)
-    }),
-    formatCoverageDomains: count => interpolate(Number(count) === 1 ? t.msp.coverageDomains : t.msp.coverageDomainsPlural, {
-      count: String(count)
-    }),
-    formatLicensesTitle: (used, total) => interpolate(t.msp.licensesTitle, {
-      used: String(used ?? 0),
-      total: String(total)
-    }),
+    formatPortfolioAlerts: (count) =>
+      interpolate(count === 1 ? t.overview.portfolioAlerts : t.overview.portfolioAlertsPlural, {
+        count: String(count),
+      }),
+    formatAlertCount: (count) =>
+      interpolate(count === 1 ? t.msp.alertCount : t.msp.alertCountPlural, {
+        count: String(count),
+      }),
+    formatSolutionCount: (count) =>
+      interpolate(count === 1 ? t.msp.solutionCount : t.msp.solutionCountPlural, {
+        count: String(count),
+      }),
+    formatEndpointCount: (count) =>
+      interpolate(t.msp.endpointCount, {
+        count: String(count),
+      }),
+    formatUserCount: (count) =>
+      interpolate(t.msp.userCount, {
+        count: String(count),
+      }),
+    formatCoverageUsers: (count) =>
+      interpolate(Number(count) === 1 ? t.msp.coverageUsers : t.msp.coverageUsersPlural, {
+        count: String(count),
+      }),
+    formatCoverageDomains: (count) =>
+      interpolate(Number(count) === 1 ? t.msp.coverageDomains : t.msp.coverageDomainsPlural, {
+        count: String(count),
+      }),
+    formatLicensesTitle: (used, total) =>
+      interpolate(t.msp.licensesTitle, {
+        used: String(used ?? 0),
+        total: String(total),
+      }),
     formatHeroIssues: (kind, count) => {
       const section = t.msp[kind];
       const template = count === 1 ? section.heroDescIssues : section.heroDescIssuesPlural;
       return interpolate(template, {
-        count: String(count)
+        count: String(count),
       });
     },
-    formatHubIssues: count => interpolate(count === 1 ? t.hub.issues : t.hub.issuesPlural, {
-      count: String(count)
-    }),
-    formatHubCampaigns: count => interpolate(count === 1 ? t.hub.campaigns : t.hub.campaignsPlural, {
-      count: String(count)
-    }),
-    formatHeroPortfolio: ({
-      av,
-      as,
-      campaigns,
-      issues
-    }) => interpolate(issues > 0 ? t.heroPortfolioIssues : t.heroPortfolio, {
-      av: String(av),
-      as: String(as),
-      campaigns: String(campaigns),
-      issues: String(issues)
-    }),
-    formatAvFleetDescription: stats => buildFleetDescription(stats, "av", locale),
-    formatAsFleetDescription: stats => buildFleetDescription(stats, "as", locale),
-    getCampaignTypeLabel: type => t.campaigns.types[type] || type,
-    getCampaignStatusLabel: status => t.campaigns.statuses[status] || status,
-    getStatusMeta: status => statusMeta[status] || statusMeta.inconnu,
-    getBackupStatusMeta: status => ({
+    formatHubIssues: (count) =>
+      interpolate(count === 1 ? t.hub.issues : t.hub.issuesPlural, {
+        count: String(count),
+      }),
+    formatHubCampaigns: (count) =>
+      interpolate(count === 1 ? t.hub.campaigns : t.hub.campaignsPlural, {
+        count: String(count),
+      }),
+    formatHeroPortfolio: ({ av, as, campaigns, issues }) =>
+      interpolate(issues > 0 ? t.heroPortfolioIssues : t.heroPortfolio, {
+        av: String(av),
+        as: String(as),
+        campaigns: String(campaigns),
+        issues: String(issues),
+      }),
+    formatAvFleetDescription: (stats) => buildFleetDescription(stats, "av", locale),
+    formatAsFleetDescription: (stats) => buildFleetDescription(stats, "as", locale),
+    getCampaignTypeLabel: (type) => t.campaigns.types[type] || type,
+    getCampaignStatusLabel: (status) => t.campaigns.statuses[status] || status,
+    getStatusMeta: (status) => statusMeta[status] || statusMeta.inconnu,
+    getBackupStatusMeta: (status) => ({
       label: t.msp.backup?.statusMeta?.[status] || status || "-",
-      tone: status === "critical" ? "bad" : status === "warning" ? "warn" : status === "ok" ? "good" : "neutral"
+      tone:
+        status === "critical"
+          ? "bad"
+          : status === "warning"
+            ? "warn"
+            : status === "ok"
+              ? "good"
+              : "neutral",
     }),
-    formatCampaignCount: count => interpolate(count === 1 ? t.campaigns.campaignCount : t.campaigns.campaignCountPlural, {
-      count: String(count)
-    }),
-    formatCampaignHeroIssues: count => interpolate(count === 1 ? t.campaigns.heroDescIssues : t.campaigns.heroDescIssuesPlural, {
-      count: String(count)
-    }),
-    formatSyncProgress: (current, total, name) => interpolate(t.sync.progress, {
-      current: String(current),
-      total: String(total),
-      name: name || ""
-    }),
-    formatSyncSuccess: (success, errorCount) => interpolate(t.sync.success, {
-      success: String(success),
-      errors: errorCount > 0 ? interpolate(t.sync.successErrors, {
-        count: String(errorCount)
-      }) : ""
-    }),
-    formatSyncFailed: count => interpolate(t.sync.failed, {
-      count: String(count)
-    }),
-    formatCampaignPageInfo: (page, total) => interpolate(t.campaigns.pageInfo, {
-      page: String(page),
-      total: String(total)
-    }),
-    formatMspPageInfo: (page, total) => interpolate(t.msp.pageInfo, {
-      page: String(page),
-      total: String(total)
-    }),
-    formatBulkSelectAllFiltered: count => interpolate(t.bulk.selectAllFiltered, {
-      count: String(count)
-    }),
-    formatBulkSelectRow: name => interpolate(t.bulk.selectRow, {
-      name: name || ""
-    }),
-    formatBulkModalSelected: count => interpolate(count === 1 ? t.bulk.modal.selectedOne : t.bulk.modal.selectedMany, {
-      count: String(count)
-    }),
-    formatBulkDeleteMessage: count => interpolate(count === 1 ? t.bulk.deleteMessage : t.bulk.deleteMessagePlural, {
-      count: String(count)
-    }),
-    formatBulkEditSuccess: count => interpolate(count > 1 ? t.bulk.toasts.editSuccessPlural : t.bulk.toasts.editSuccess, {
-      count: String(count)
-    }),
-    formatBulkEditPartial: (updated, failed) => interpolate(t.bulk.toasts.editPartial, {
-      updated: String(updated),
-      failed: String(failed)
-    }),
-    formatBulkDeleteSuccess: count => interpolate(count > 1 ? t.bulk.toasts.deleteSuccessPlural : t.bulk.toasts.deleteSuccess, {
-      count: String(count)
-    }),
-    formatBulkDeletePartial: (deleted, failed) => interpolate(t.bulk.toasts.deletePartial, {
-      deleted: String(deleted),
-      failed: String(failed)
-    }),
-    formatBulkRefreshSuccess: count => interpolate(count > 1 ? t.bulk.toasts.refreshSuccessPlural : t.bulk.toasts.refreshSuccess, {
-      count: String(count)
-    }),
-    formatBulkRefreshPartial: (updated, failed) => interpolate(t.bulk.toasts.refreshPartial, {
-      updated: String(updated),
-      failed: String(failed)
-    }),
-    formatBulkRefreshSkipped: count => interpolate(t.bulk.toasts.refreshSkipped, {
-      count: String(count)
-    })
+    formatCampaignCount: (count) =>
+      interpolate(count === 1 ? t.campaigns.campaignCount : t.campaigns.campaignCountPlural, {
+        count: String(count),
+      }),
+    formatCampaignHeroIssues: (count) =>
+      interpolate(count === 1 ? t.campaigns.heroDescIssues : t.campaigns.heroDescIssuesPlural, {
+        count: String(count),
+      }),
+    formatSyncProgress: (current, total, name) =>
+      interpolate(t.sync.progress, {
+        current: String(current),
+        total: String(total),
+        name: name || "",
+      }),
+    formatSyncSuccess: (success, errorCount) =>
+      interpolate(t.sync.success, {
+        success: String(success),
+        errors:
+          errorCount > 0
+            ? interpolate(t.sync.successErrors, {
+                count: String(errorCount),
+              })
+            : "",
+      }),
+    formatSyncFailed: (count) =>
+      interpolate(t.sync.failed, {
+        count: String(count),
+      }),
+    formatCampaignPageInfo: (page, total) =>
+      interpolate(t.campaigns.pageInfo, {
+        page: String(page),
+        total: String(total),
+      }),
+    formatMspPageInfo: (page, total) =>
+      interpolate(t.msp.pageInfo, {
+        page: String(page),
+        total: String(total),
+      }),
+    formatBulkSelectAllFiltered: (count) =>
+      interpolate(t.bulk.selectAllFiltered, {
+        count: String(count),
+      }),
+    formatBulkSelectRow: (name) =>
+      interpolate(t.bulk.selectRow, {
+        name: name || "",
+      }),
+    formatBulkModalSelected: (count) =>
+      interpolate(count === 1 ? t.bulk.modal.selectedOne : t.bulk.modal.selectedMany, {
+        count: String(count),
+      }),
+    formatBulkDeleteMessage: (count) =>
+      interpolate(count === 1 ? t.bulk.deleteMessage : t.bulk.deleteMessagePlural, {
+        count: String(count),
+      }),
+    formatBulkEditSuccess: (count) =>
+      interpolate(count > 1 ? t.bulk.toasts.editSuccessPlural : t.bulk.toasts.editSuccess, {
+        count: String(count),
+      }),
+    formatBulkEditPartial: (updated, failed) =>
+      interpolate(t.bulk.toasts.editPartial, {
+        updated: String(updated),
+        failed: String(failed),
+      }),
+    formatBulkDeleteSuccess: (count) =>
+      interpolate(count > 1 ? t.bulk.toasts.deleteSuccessPlural : t.bulk.toasts.deleteSuccess, {
+        count: String(count),
+      }),
+    formatBulkDeletePartial: (deleted, failed) =>
+      interpolate(t.bulk.toasts.deletePartial, {
+        deleted: String(deleted),
+        failed: String(failed),
+      }),
+    formatBulkRefreshSuccess: (count) =>
+      interpolate(count > 1 ? t.bulk.toasts.refreshSuccessPlural : t.bulk.toasts.refreshSuccess, {
+        count: String(count),
+      }),
+    formatBulkRefreshPartial: (updated, failed) =>
+      interpolate(t.bulk.toasts.refreshPartial, {
+        updated: String(updated),
+        failed: String(failed),
+      }),
+    formatBulkRefreshSkipped: (count) =>
+      interpolate(t.bulk.toasts.refreshSkipped, {
+        count: String(count),
+      }),
   };
 }

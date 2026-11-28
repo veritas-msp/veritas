@@ -26,8 +26,7 @@ function isApiLikePath(path) {
   );
 }
 
-const API_CSP =
-  "default-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'";
+const API_CSP = "default-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'";
 
 /** Same-origin SPA: allow app assets + Iconify CDN fetches used by @iconify/react. */
 const SPA_CSP = [
@@ -42,7 +41,7 @@ const SPA_CSP = [
   "frame-ancestors 'none'",
   "base-uri 'self'",
   "form-action 'self'",
-  "object-src 'none'"
+  "object-src 'none'",
 ].join("; ");
 
 export function securityHeaders(req, res, next) {
@@ -66,9 +65,11 @@ export function securityHeaders(req, res, next) {
 function embedAncestorOrigins() {
   const fromEnv = String(process.env.ALLOWED_ORIGINS || "")
     .split(",")
-    .map(origin => origin.trim().replace(/\/+$/, ""))
+    .map((origin) => origin.trim().replace(/\/+$/, ""))
     .filter(Boolean);
-  const frontendBase = String(process.env.FRONTEND_BASE_URL || "").trim().replace(/\/+$/, "");
+  const frontendBase = String(process.env.FRONTEND_BASE_URL || "")
+    .trim()
+    .replace(/\/+$/, "");
   const list = ["'self'", "http://localhost:3000", "http://127.0.0.1:3000", ...fromEnv];
   if (frontendBase) list.push(frontendBase);
   return [...new Set(list)].join(" ");

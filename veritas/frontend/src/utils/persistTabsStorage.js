@@ -32,8 +32,11 @@ function flush() {
 }
 
 function tabsHaveHeavyPayload(tabs) {
-  return Array.isArray(tabs) && tabs.some(tab =>
-    tab?.type === "MonitoringDetail" && tab?.data && typeof tab.data === "object"
+  return (
+    Array.isArray(tabs) &&
+    tabs.some(
+      (tab) => tab?.type === "MonitoringDetail" && tab?.data && typeof tab.data === "object",
+    )
   );
 }
 

@@ -119,7 +119,10 @@
   font-size: 0.875rem;
   font-family: inherit;
   box-sizing: border-box;
-  transition: border-color 0.15s, box-shadow 0.15s, background-color 0.15s;
+  transition:
+    border-color 0.15s,
+    box-shadow 0.15s,
+    background-color 0.15s;
   color-scheme: light;
 }
 
@@ -169,7 +172,10 @@
   border: 1px solid var(--msp-border, #dde3ed);
   border-radius: 10px;
   background: var(--msp-surface, #fff);
-  transition: border-color 0.15s, box-shadow 0.15s, background 0.15s;
+  transition:
+    border-color 0.15s,
+    box-shadow 0.15s,
+    background 0.15s;
 }
 
 .ticketSearchWrapOpen {
@@ -327,7 +333,9 @@
   font-weight: 650;
   font-family: inherit;
   cursor: pointer;
-  transition: border-color 0.15s, background 0.15s;
+  transition:
+    border-color 0.15s,
+    background 0.15s;
 }
 
 .addBtn:hover {
@@ -441,7 +449,9 @@
   background: transparent;
   color: var(--msp-muted, #5c6b82);
   cursor: pointer;
-  transition: background 0.15s, color 0.15s;
+  transition:
+    background 0.15s,
+    color 0.15s;
 }
 
 .iconBtn:hover {

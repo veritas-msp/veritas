@@ -8,14 +8,14 @@ import {
   PointerSensor,
   closestCenter,
   useSensor,
-  useSensors
+  useSensors,
 } from "@dnd-kit/core";
 import {
   SortableContext,
   arrayMove,
   sortableKeyboardCoordinates,
   useSortable,
-  verticalListSortingStrategy
+  verticalListSortingStrategy,
 } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { useAppLocale } from "../../hooks/useAppGeneralSettings";
@@ -30,7 +30,7 @@ import {
   getPortalColumnLabel,
   getPortalEquipmentField,
   getPortalExportType,
-  getPortalTableColumns
+  getPortalTableColumns,
 } from "./portalEquipmentTables";
 import portalStyles from "./ClientDashboard.module.css";
 import tableStyles from "./ClientPortalTable.module.css";
@@ -45,7 +45,7 @@ function readStoredColumns(familyKey, allowedKeys, fallbackKeys) {
     const parsed = JSON.parse(raw);
     if (!Array.isArray(parsed) || !parsed.length) return fallbackKeys;
     const allowed = new Set(allowedKeys);
-    const filtered = parsed.filter(key => allowed.has(key));
+    const filtered = parsed.filter((key) => allowed.has(key));
     return filtered.length ? filtered : fallbackKeys;
   } catch {
     return fallbackKeys;
@@ -79,17 +79,12 @@ function buildColumnEditorOrder(visibleColumns, availableColumns) {
 }
 
 function SortableColumnRow({ columnId, label, checked, locked, dragAria, onToggle }) {
-  const {
-    attributes,
-    listeners,
-    setNodeRef,
-    transform,
-    transition,
-    isDragging
-  } = useSortable({ id: columnId });
+  const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
+    id: columnId,
+  });
   const style = {
     transform: CSS.Transform.toString(transform),
-    transition
+    transition,
   };
   return (
     <div
@@ -140,8 +135,8 @@ function toBrandEquipment(item, familyKey) {
       type: subtype || item.type || "",
       fabricant: item.fabricant || item.manufacturer || item.marque || "",
       marque: item.marque || item.manufacturer || item.fabricant || "",
-      fournisseur: item.fournisseur || ""
-    }
+      fournisseur: item.fournisseur || "",
+    },
   };
 }
 
@@ -157,11 +152,7 @@ function StateDot({ active, onLabel, offLabel, warn = false, warnLabel = null })
 
 function StatusDot({ active, copy }) {
   return (
-    <StateDot
-      active={Boolean(active)}
-      onLabel={copy.statusActive}
-      offLabel={copy.statusInactive}
-    />
+    <StateDot active={Boolean(active)} onLabel={copy.statusActive} offLabel={copy.statusInactive} />
   );
 }
 
@@ -188,22 +179,10 @@ function SupervisionDot({ item, copy, columnKey }) {
         />
       );
     }
-    return (
-      <StateDot
-        active={false}
-        onLabel={copy.supervised}
-        offLabel={copy.notSupervised}
-      />
-    );
+    return <StateDot active={false} onLabel={copy.supervised} offLabel={copy.notSupervised} />;
   }
   const monitored = Boolean(getPortalEquipmentField(item, "monitoring"));
-  return (
-    <StateDot
-      active={monitored}
-      onLabel={copy.supervised}
-      offLabel={copy.notSupervised}
-    />
-  );
+  return <StateDot active={monitored} onLabel={copy.supervised} offLabel={copy.notSupervised} />;
 }
 
 function NameCell({ item, familyKey }) {
@@ -228,7 +207,9 @@ function OsCell({ item }) {
   const iconName = osLabel ? getOsIconName(osLabel, { withFallback: true }) : null;
   return (
     <div className={styles.osCell}>
-      {iconName ? <Icon icon={iconName} className={styles.osIcon} width={18} height={18} aria-hidden /> : null}
+      {iconName ? (
+        <Icon icon={iconName} className={styles.osIcon} width={18} height={18} aria-hidden />
+      ) : null}
       <span>{display}</span>
     </div>
   );
@@ -245,12 +226,14 @@ function ColumnsModal({
   copy,
   locale,
   devicesCopy,
-  customFields = []
+  customFields = [],
 }) {
-  const [columnOrder, setColumnOrder] = useState(() => buildColumnEditorOrder(visibleColumns, availableColumns));
+  const [columnOrder, setColumnOrder] = useState(() =>
+    buildColumnEditorOrder(visibleColumns, availableColumns),
+  );
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 6 } }),
-    useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates })
+    useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
   );
 
   useEffect(() => {
@@ -261,21 +244,21 @@ function ColumnsModal({
   if (!open) return null;
 
   const visibleSet = new Set(visibleColumns);
-  const emitVisible = order => {
-    onChange(order.filter(key => visibleSet.has(key)));
+  const emitVisible = (order) => {
+    onChange(order.filter((key) => visibleSet.has(key)));
   };
 
-  const handleToggle = columnId => {
+  const handleToggle = (columnId) => {
     const nextVisible = new Set(visibleSet);
     if (nextVisible.has(columnId)) nextVisible.delete(columnId);
     else nextVisible.add(columnId);
     if (!nextVisible.size) return;
     const nextOrder = columnOrder.includes(columnId) ? columnOrder : [...columnOrder, columnId];
     if (nextOrder !== columnOrder) setColumnOrder(nextOrder);
-    onChange(nextOrder.filter(key => nextVisible.has(key)));
+    onChange(nextOrder.filter((key) => nextVisible.has(key)));
   };
 
-  const handleDragEnd = event => {
+  const handleDragEnd = (event) => {
     const { active, over } = event;
     if (!over || active.id === over.id) return;
     const oldIndex = columnOrder.indexOf(active.id);
@@ -300,7 +283,7 @@ function ColumnsModal({
     <div className={styles.modalOverlay} onClick={onClose} role="presentation">
       <div
         className={styles.modalContent}
-        onClick={e => e.stopPropagation()}
+        onClick={(e) => e.stopPropagation()}
         role="dialog"
         aria-modal="true"
         aria-labelledby="portal-device-columns-title"
@@ -310,7 +293,12 @@ function ColumnsModal({
             <FaColumns aria-hidden />
             {copy.columnsTitle}
           </h2>
-          <button type="button" className={styles.modalClose} onClick={onClose} aria-label={copy.columnsClose}>
+          <button
+            type="button"
+            className={styles.modalClose}
+            onClick={onClose}
+            aria-label={copy.columnsClose}
+          >
             <FaTimes />
           </button>
         </div>
@@ -333,8 +321,14 @@ function ColumnsModal({
           >
             <SortableContext items={columnOrder} strategy={verticalListSortingStrategy}>
               <div className={styles.columnsList}>
-                {columnOrder.map(colKey => {
-                  const label = getPortalColumnLabel(locale, familyKey, colKey, devicesCopy, customFields);
+                {columnOrder.map((colKey) => {
+                  const label = getPortalColumnLabel(
+                    locale,
+                    familyKey,
+                    colKey,
+                    devicesCopy,
+                    customFields,
+                  );
                   const checked = visibleSet.has(colKey);
                   const locked = colKey === "name" && checked && visibleSet.size === 1;
                   return (
@@ -360,7 +354,7 @@ function ColumnsModal({
         </div>
       </div>
     </div>,
-    document.body
+    document.body,
   );
 }
 
@@ -374,15 +368,17 @@ function EquipmentTable({ familyKey, items, columns, copy, locale, customFields 
         <table className={`${tableStyles.table} ${styles.deviceTable}`}>
           <thead>
             <tr>
-              {columns.map(colKey => (
-                <th key={colKey}>{getPortalColumnLabel(locale, familyKey, colKey, copy, customFields)}</th>
+              {columns.map((colKey) => (
+                <th key={colKey}>
+                  {getPortalColumnLabel(locale, familyKey, colKey, copy, customFields)}
+                </th>
               ))}
             </tr>
           </thead>
           <tbody>
-            {items.map(item => (
+            {items.map((item) => (
               <tr key={item.id}>
-                {columns.map(colKey => {
+                {columns.map((colKey) => {
                   if (colKey === "name") {
                     return (
                       <td key={colKey}>
@@ -400,7 +396,10 @@ function EquipmentTable({ familyKey, items, columns, copy, locale, customFields 
                   if (colKey === "activeStatus") {
                     return (
                       <td key={colKey} className={styles.stateCell}>
-                        <StatusDot active={getPortalEquipmentField(item, "activeStatus")} copy={copy} />
+                        <StatusDot
+                          active={getPortalEquipmentField(item, "activeStatus")}
+                          copy={copy}
+                        />
                       </td>
                     );
                   }
@@ -417,7 +416,7 @@ function EquipmentTable({ familyKey, items, columns, copy, locale, customFields 
                         item,
                         colKey,
                         copy,
-                        customFields.find(field => (field?.fieldKey || field?.key) === colKey)
+                        customFields.find((field) => (field?.fieldKey || field?.key) === colKey),
                       )}
                     </td>
                   );
@@ -431,26 +430,23 @@ function EquipmentTable({ familyKey, items, columns, copy, locale, customFields 
   );
 }
 
-export default function ClientDevicesListTab({
-  categories,
-  activeFamilyKey,
-  onExport
-}) {
+export default function ClientDevicesListTab({ categories, activeFamilyKey, onExport }) {
   const locale = useAppLocale();
   const copy = useMemo(() => getClientPortalCopy(locale), [locale]);
   const t = copy.devices;
   const activeCategory = useMemo(
-    () => categories.find(cat => cat.key === activeFamilyKey) || categories[0] || null,
-    [categories, activeFamilyKey]
+    () => categories.find((cat) => cat.key === activeFamilyKey) || categories[0] || null,
+    [categories, activeFamilyKey],
   );
   const customFields = Array.isArray(activeCategory?.fields) ? activeCategory.fields : null;
   const defaultColumns = useMemo(
     () => (activeCategory ? getPortalTableColumns(activeCategory.key, customFields || []) : []),
-    [activeCategory, customFields]
+    [activeCategory, customFields],
   );
   const availableColumns = useMemo(
-    () => (activeCategory ? getPortalAvailableTableColumns(activeCategory.key, customFields || []) : []),
-    [activeCategory, customFields]
+    () =>
+      activeCategory ? getPortalAvailableTableColumns(activeCategory.key, customFields || []) : [],
+    [activeCategory, customFields],
   );
   const [visibleColumns, setVisibleColumns] = useState(defaultColumns);
   const [columnsModalOpen, setColumnsModalOpen] = useState(false);
@@ -461,15 +457,17 @@ export default function ClientDevicesListTab({
       return;
     }
     const allowed = getPortalAvailableTableColumns(activeCategory.key, activeCategory.fields || []);
-    setVisibleColumns(readStoredColumns(
-      activeCategory.key,
-      allowed,
-      getPortalTableColumns(activeCategory.key, activeCategory.fields || [])
-    ));
+    setVisibleColumns(
+      readStoredColumns(
+        activeCategory.key,
+        allowed,
+        getPortalTableColumns(activeCategory.key, activeCategory.fields || []),
+      ),
+    );
     setColumnsModalOpen(false);
   }, [activeCategory?.key]);
 
-  const applyColumns = nextKeys => {
+  const applyColumns = (nextKeys) => {
     if (!activeCategory) return;
     const allowed = new Set(availableColumns);
     const ordered = [];
@@ -481,7 +479,9 @@ export default function ClientDevicesListTab({
     }
     const safe = ordered.length
       ? ordered
-      : allowed.has("name") ? ["name"] : availableColumns.slice(0, 1);
+      : allowed.has("name")
+        ? ["name"]
+        : availableColumns.slice(0, 1);
     writeStoredColumns(activeCategory.key, safe);
     setVisibleColumns(safe);
   };
@@ -498,7 +498,7 @@ export default function ClientDevicesListTab({
 
   if (!activeCategory) return null;
 
-  const displayedColumns = visibleColumns.filter(key => availableColumns.includes(key));
+  const displayedColumns = visibleColumns.filter((key) => availableColumns.includes(key));
 
   return (
     <div className={styles.root}>

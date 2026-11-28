@@ -3,7 +3,15 @@ import { decryptSetting } from "./settingsHelper.js";
 
 export const TICKET_TABLE_COLUMNS_SECTION = "tickets";
 export const DIRECTORY_TABLE_COLUMNS_SECTION = "clients";
-export const TICKET_TABLE_COLUMNS_PAGE_SCOPES = Object.freeze(["ticket", "ticket_sales", "enterprises", "contacts", "prestataires", "enterprise_vault", "enterprise_logs"]);
+export const TICKET_TABLE_COLUMNS_PAGE_SCOPES = Object.freeze([
+  "ticket",
+  "ticket_sales",
+  "enterprises",
+  "contacts",
+  "prestataires",
+  "enterprise_vault",
+  "enterprise_logs",
+]);
 
 export const TICKET_TABLE_COLUMN_IDS_BY_SCOPE = Object.freeze({
   ticket: Object.freeze([
@@ -20,7 +28,7 @@ export const TICKET_TABLE_COLUMN_IDS_BY_SCOPE = Object.freeze({
     "priority",
     "sla",
     "created_at",
-    "updated_at"
+    "updated_at",
   ]),
   ticket_sales: Object.freeze([
     "ticket_number",
@@ -35,7 +43,7 @@ export const TICKET_TABLE_COLUMN_IDS_BY_SCOPE = Object.freeze({
     "tasks",
     "progress",
     "created_at",
-    "updated_at"
+    "updated_at",
   ]),
   enterprises: Object.freeze([
     "client_number",
@@ -45,7 +53,7 @@ export const TICKET_TABLE_COLUMN_IDS_BY_SCOPE = Object.freeze({
     "commercial",
     "modules",
     "expiration",
-    "tags"
+    "tags",
   ]),
   contacts: Object.freeze([
     "contact",
@@ -57,7 +65,7 @@ export const TICKET_TABLE_COLUMN_IDS_BY_SCOPE = Object.freeze({
     "phone",
     "portal",
     "support_tickets_total",
-    "support_tickets_in_progress"
+    "support_tickets_in_progress",
   ]),
   prestataires: Object.freeze([
     "name",
@@ -67,20 +75,10 @@ export const TICKET_TABLE_COLUMN_IDS_BY_SCOPE = Object.freeze({
     "email",
     "phone",
     "enterprises",
-    "notes"
+    "notes",
   ]),
-  enterprise_vault: Object.freeze([
-    "name",
-    "description",
-    "visibility",
-    "size",
-    "date"
-  ]),
-  enterprise_logs: Object.freeze([
-    "action",
-    "user",
-    "date"
-  ])
+  enterprise_vault: Object.freeze(["name", "description", "visibility", "size", "date"]),
+  enterprise_logs: Object.freeze(["action", "user", "date"]),
 });
 
 export const DEFAULT_TICKET_TABLE_COLUMNS_BY_SCOPE = Object.freeze({
@@ -95,7 +93,7 @@ export const DEFAULT_TICKET_TABLE_COLUMNS_BY_SCOPE = Object.freeze({
     "role",
     "email",
     "phone",
-    "portal"
+    "portal",
   ]),
   prestataires: Object.freeze([
     "name",
@@ -104,10 +102,10 @@ export const DEFAULT_TICKET_TABLE_COLUMNS_BY_SCOPE = Object.freeze({
     "contact",
     "email",
     "phone",
-    "enterprises"
+    "enterprises",
   ]),
   enterprise_vault: Object.freeze([...TICKET_TABLE_COLUMN_IDS_BY_SCOPE.enterprise_vault]),
-  enterprise_logs: Object.freeze([...TICKET_TABLE_COLUMN_IDS_BY_SCOPE.enterprise_logs])
+  enterprise_logs: Object.freeze([...TICKET_TABLE_COLUMN_IDS_BY_SCOPE.enterprise_logs]),
 });
 
 export const TICKET_TABLE_COLUMNS_PUBLIC_KEYS = Object.freeze({
@@ -117,7 +115,7 @@ export const TICKET_TABLE_COLUMNS_PUBLIC_KEYS = Object.freeze({
   contacts: "contacts_table_columns_public",
   prestataires: "prestataires_table_columns_public",
   enterprise_vault: "enterprise_vault_table_columns_public",
-  enterprise_logs: "enterprise_logs_table_columns_public"
+  enterprise_logs: "enterprise_logs_table_columns_public",
 });
 
 export const TICKET_TABLE_COLUMNS_PRIVATE_KEYS = Object.freeze({
@@ -127,7 +125,7 @@ export const TICKET_TABLE_COLUMNS_PRIVATE_KEYS = Object.freeze({
   contacts: "contacts_table_columns_private",
   prestataires: "prestataires_table_columns_private",
   enterprise_vault: "enterprise_vault_table_columns_private",
-  enterprise_logs: "enterprise_logs_table_columns_private"
+  enterprise_logs: "enterprise_logs_table_columns_private",
 });
 
 const TABLE_COLUMNS_SECTION_BY_SCOPE = Object.freeze({
@@ -137,7 +135,7 @@ const TABLE_COLUMNS_SECTION_BY_SCOPE = Object.freeze({
   contacts: DIRECTORY_TABLE_COLUMNS_SECTION,
   prestataires: DIRECTORY_TABLE_COLUMNS_SECTION,
   enterprise_vault: DIRECTORY_TABLE_COLUMNS_SECTION,
-  enterprise_logs: DIRECTORY_TABLE_COLUMNS_SECTION
+  enterprise_logs: DIRECTORY_TABLE_COLUMNS_SECTION,
 });
 
 const TABLE_COLUMNS_PUBLIC_LABEL_BY_SCOPE = Object.freeze({
@@ -147,7 +145,7 @@ const TABLE_COLUMNS_PUBLIC_LABEL_BY_SCOPE = Object.freeze({
   contacts: "Contacts table public columns",
   prestataires: "Providers table public columns",
   enterprise_vault: "Enterprise vault table public columns",
-  enterprise_logs: "Enterprise logs table public columns"
+  enterprise_logs: "Enterprise logs table public columns",
 });
 
 /** @deprecated Prefer scope-aware helpers. */
@@ -160,24 +158,44 @@ export const TICKET_TABLE_COLUMN_IDS = TICKET_TABLE_COLUMN_IDS_BY_SCOPE.ticket;
 export const DEFAULT_TICKET_TABLE_COLUMNS = DEFAULT_TICKET_TABLE_COLUMNS_BY_SCOPE.ticket;
 
 export function normalizeTicketTableColumnsPageScope(raw) {
-  const value = String(raw || "ticket").trim().toLowerCase();
+  const value = String(raw || "ticket")
+    .trim()
+    .toLowerCase();
   if (value === "ticket_sales") return "ticket_sales";
   if (value === "enterprises" || value === "companies" || value === "clients") return "enterprises";
   if (value === "contacts" || value === "contact") return "contacts";
-  if (value === "prestataires" || value === "prestataire" || value === "providers" || value === "provider") return "prestataires";
-  if (value === "enterprise_vault" || value === "vault" || value === "coffre" || value === "files") return "enterprise_vault";
-  if (value === "enterprise_logs" || value === "logs" || value === "activity_journal" || value === "journal") return "enterprise_logs";
+  if (
+    value === "prestataires" ||
+    value === "prestataire" ||
+    value === "providers" ||
+    value === "provider"
+  )
+    return "prestataires";
+  if (value === "enterprise_vault" || value === "vault" || value === "coffre" || value === "files")
+    return "enterprise_vault";
+  if (
+    value === "enterprise_logs" ||
+    value === "logs" ||
+    value === "activity_journal" ||
+    value === "journal"
+  )
+    return "enterprise_logs";
   return "ticket";
 }
 
 function allowedSetForScope(pageScope) {
   const scope = normalizeTicketTableColumnsPageScope(pageScope);
-  return new Set(TICKET_TABLE_COLUMN_IDS_BY_SCOPE[scope] || TICKET_TABLE_COLUMN_IDS_BY_SCOPE.ticket);
+  return new Set(
+    TICKET_TABLE_COLUMN_IDS_BY_SCOPE[scope] || TICKET_TABLE_COLUMN_IDS_BY_SCOPE.ticket,
+  );
 }
 
 function defaultsForScope(pageScope) {
   const scope = normalizeTicketTableColumnsPageScope(pageScope);
-  return [...(DEFAULT_TICKET_TABLE_COLUMNS_BY_SCOPE[scope] || DEFAULT_TICKET_TABLE_COLUMNS_BY_SCOPE.ticket)];
+  return [
+    ...(DEFAULT_TICKET_TABLE_COLUMNS_BY_SCOPE[scope] ||
+      DEFAULT_TICKET_TABLE_COLUMNS_BY_SCOPE.ticket),
+  ];
 }
 
 function withCompanyStatusColumn(columns, pageScope = "ticket") {
@@ -202,11 +220,10 @@ function sectionForScope(pageScope) {
  * @param {{ allowEmpty?: boolean, fallback?: string[] | null, pageScope?: string }} [options]
  * @returns {string[] | null}
  */
-export function normalizeTicketTableColumns(raw, {
-  allowEmpty = false,
-  fallback,
-  pageScope = "ticket"
-} = {}) {
+export function normalizeTicketTableColumns(
+  raw,
+  { allowEmpty = false, fallback, pageScope = "ticket" } = {},
+) {
   const scopeDefaults = defaultsForScope(pageScope);
   const resolvedFallback = fallback === undefined ? scopeDefaults : fallback;
   const allowed = allowedSetForScope(pageScope);
@@ -233,15 +250,18 @@ export function normalizeTicketTableColumns(raw, {
     out.push(id);
   }
   if (out.length === 0) {
-    return allowEmpty ? [] : (resolvedFallback ? [...resolvedFallback] : null);
+    return allowEmpty ? [] : resolvedFallback ? [...resolvedFallback] : null;
   }
   return withCompanyStatusColumn(out, pageScope);
 }
 
-export function filterColumnsForEdition(columns, { isCommunityEdition = false, pageScope = "ticket" } = {}) {
+export function filterColumnsForEdition(
+  columns,
+  { isCommunityEdition = false, pageScope = "ticket" } = {},
+) {
   const list = Array.isArray(columns) ? columns : defaultsForScope(pageScope);
   if (!isCommunityEdition) return [...list];
-  return list.filter(id => id !== "sla");
+  return list.filter((id) => id !== "sla");
 }
 
 export async function loadPublicTicketTableColumns(pageScope = "ticket") {
@@ -250,7 +270,9 @@ export async function loadPublicTicketTableColumns(pageScope = "ticket") {
   const publicKey = TICKET_TABLE_COLUMNS_PUBLIC_KEYS[scope];
   const section = sectionForScope(scope);
   try {
-    const tableCheck = await pool.query("SELECT to_regclass('public.v_b_settings') AS settings_table");
+    const tableCheck = await pool.query(
+      "SELECT to_regclass('public.v_b_settings') AS settings_table",
+    );
     if (!tableCheck.rows[0]?.settings_table) {
       return [...defaults];
     }
@@ -258,14 +280,15 @@ export async function loadPublicTicketTableColumns(pageScope = "ticket") {
       `SELECT key, value, value_encrypted, value_iv, value_auth_tag
        FROM v_b_settings
        WHERE section = $1 AND key = $2`,
-      [section, publicKey]
+      [section, publicKey],
     );
     if (!result.rows.length) {
       return [...defaults];
     }
     const raw = decryptSetting(result.rows[0]) ?? "";
-    return normalizeTicketTableColumns(raw, { fallback: defaults, pageScope: scope })
-      || [...defaults];
+    return (
+      normalizeTicketTableColumns(raw, { fallback: defaults, pageScope: scope }) || [...defaults]
+    );
   } catch (err) {
     if (err?.code === "DATABASE_NOT_CONFIGURED" || err?.code === "42P01") {
       return [...defaults];
@@ -279,8 +302,10 @@ export async function savePublicTicketTableColumns(columns, pageScope = "ticket"
   const defaults = defaultsForScope(scope);
   const publicKey = TICKET_TABLE_COLUMNS_PUBLIC_KEYS[scope];
   const section = sectionForScope(scope);
-  const normalized = normalizeTicketTableColumns(columns, { fallback: defaults, pageScope: scope })
-    || [...defaults];
+  const normalized = normalizeTicketTableColumns(columns, {
+    fallback: defaults,
+    pageScope: scope,
+  }) || [...defaults];
   await pool.query(
     `INSERT INTO v_b_settings (key, value, label, section)
      VALUES ($1, $2, $3, $4)
@@ -292,8 +317,8 @@ export async function savePublicTicketTableColumns(columns, pageScope = "ticket"
       publicKey,
       JSON.stringify(normalized),
       TABLE_COLUMNS_PUBLIC_LABEL_BY_SCOPE[scope] || "Table public columns",
-      section
-    ]
+      section,
+    ],
   );
   return normalized;
 }
@@ -306,26 +331,31 @@ export async function loadPrivateTicketTableColumns(userId, pageScope = "ticket"
     `SELECT setting_value
      FROM v_b_users_settings
      WHERE user_id = $1 AND setting_key = $2`,
-    [userId, privateKey]
+    [userId, privateKey],
   );
   if (!result.rows.length) return null;
   const value = result.rows[0].setting_value;
   if (value == null || value === "null") return null;
-  return normalizeTicketTableColumns(value, { allowEmpty: false, fallback: null, pageScope: scope });
+  return normalizeTicketTableColumns(value, {
+    allowEmpty: false,
+    fallback: null,
+    pageScope: scope,
+  });
 }
 
 export function resolveEffectiveTicketTableColumns({
   publicColumns,
   privateColumns,
   isCommunityEdition = false,
-  pageScope = "ticket"
+  pageScope = "ticket",
 } = {}) {
   const scope = normalizeTicketTableColumnsPageScope(pageScope);
   const defaults = defaultsForScope(scope);
   const publicNormalized = filterColumnsForEdition(
-    normalizeTicketTableColumns(publicColumns, { fallback: defaults, pageScope: scope })
-      || [...defaults],
-    { isCommunityEdition, pageScope: scope }
+    normalizeTicketTableColumns(publicColumns, { fallback: defaults, pageScope: scope }) || [
+      ...defaults,
+    ],
+    { isCommunityEdition, pageScope: scope },
   );
   const hasPrivate = Array.isArray(privateColumns) && privateColumns.length > 0;
   if (!hasPrivate) {
@@ -334,16 +364,19 @@ export function resolveEffectiveTicketTableColumns({
       private: null,
       effective: publicNormalized,
       source: "public",
-      pageScope: scope
+      pageScope: scope,
     };
   }
-  const privateNormalized = filterColumnsForEdition(privateColumns, { isCommunityEdition, pageScope: scope });
+  const privateNormalized = filterColumnsForEdition(privateColumns, {
+    isCommunityEdition,
+    pageScope: scope,
+  });
   return {
     public: publicNormalized,
     private: privateNormalized,
     effective: privateNormalized,
     source: "private",
-    pageScope: scope
+    pageScope: scope,
   };
 }
 

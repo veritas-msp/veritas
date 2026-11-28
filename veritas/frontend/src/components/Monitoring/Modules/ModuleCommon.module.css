@@ -1,14 +1,11 @@
-
-
 [class*="TableContainer"],
 [class*="tableContainer"],
 [class*="TableWrapper"],
 [class*="tableWrapper"],
 [class*="table-container"],
 [class*="table-wrapper"] {
-  
-  scrollbar-width: none; 
-  -ms-overflow-style: none; 
+  scrollbar-width: none;
+  -ms-overflow-style: none;
 }
 
 [class*="TableContainer"]::-webkit-scrollbar,
@@ -17,10 +14,9 @@
 [class*="tableWrapper"]::-webkit-scrollbar,
 [class*="table-container"]::-webkit-scrollbar,
 [class*="table-wrapper"]::-webkit-scrollbar {
-  height: 0; 
+  height: 0;
   display: none;
 }
-
 
 .container {
   max-width: 1400px;
@@ -32,7 +28,6 @@
   gap: 2rem;
   transition: all 0.3s ease;
 }
-
 
 .siteGroup {
   display: flex;
@@ -75,7 +70,6 @@
   opacity: 0.6;
 }
 
-
 .moduleGrid {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
@@ -84,7 +78,6 @@
   max-width: 1400px;
   margin: 0 auto;
 }
-
 
 .moduleCard {
   background-color: #ffffff;
@@ -146,7 +139,6 @@
   margin-top: auto;
 }
 
-
 .cardHeader {
   display: flex;
   justify-content: space-between;
@@ -169,7 +161,6 @@
   align-items: center;
   flex-shrink: 0;
 }
-
 
 .statusDot {
   flex-shrink: 0;
@@ -217,7 +208,6 @@
 .dark .statusDot {
   box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.3);
 }
-
 
 .moduleMeta {
   font-size: 0.7rem;
@@ -273,7 +263,6 @@
   color: #6b7280;
 }
 
-
 .commentToggleButton {
   background: var(--bg-primary);
   border: 2px solid var(--border-secondary);
@@ -293,7 +282,6 @@
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
 }
 
-
 .editButton {
   display: inline-flex;
   align-items: center;
@@ -310,8 +298,8 @@
 }
 
 .editButton:hover {
-  background-color: #15D1A0;
-  border-color: #15D1A0;
+  background-color: #15d1a0;
+  border-color: #15d1a0;
   color: #0f172a;
 }
 
@@ -346,14 +334,20 @@
 }
 
 @keyframes syncPulse {
-  0% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.35); }
-  70% { box-shadow: 0 0 0 10px rgba(245, 158, 11, 0); }
-  100% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0); }
+  0% {
+    box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.35);
+  }
+  70% {
+    box-shadow: 0 0 0 10px rgba(245, 158, 11, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(245, 158, 11, 0);
+  }
 }
 
 .syncButton:hover:not(:disabled) {
-  background-color: #15D1A0;
-  border-color: #15D1A0;
+  background-color: #15d1a0;
+  border-color: #15d1a0;
   color: #0f172a;
 }
 
@@ -361,7 +355,6 @@
   opacity: 0.5;
   cursor: not-allowed;
 }
-
 
 .commentSection {
   display: flex;
@@ -422,7 +415,6 @@
 .dark .commentInput::placeholder {
   color: #6b7280;
 }
-
 
 .serviceTable {
   width: 100%;
@@ -492,7 +484,6 @@
   color: #f9fafb;
 }
 
-
 .metricInput {
   width: 65px;
   padding: 8px 8px;
@@ -501,7 +492,9 @@
   font-size: 14px;
   font-weight: 600;
   text-align: center;
-  transition: border-color 0.15s ease, background-color 0.15s ease;
+  transition:
+    border-color 0.15s ease,
+    background-color 0.15s ease;
   background-color: #ffffff;
 }
 
@@ -572,7 +565,6 @@
   background-color: #1e1e3f;
 }
 
-
 .errorIndicator {
   background-color: #fef2f2;
   border: 1px solid #fecaca;
@@ -594,7 +586,6 @@
   border-color: #f87171;
   color: #fca5a5;
 }
-
 
 .scoreTooltipContainer {
   position: relative;
@@ -631,12 +622,14 @@
   width: 700px;
   z-index: 1000;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
-  transition: opacity 0.2s ease, visibility 0.2s ease;
+  transition:
+    opacity 0.2s ease,
+    visibility 0.2s ease;
   pointer-events: none;
 }
 
 .scoreTooltip::before {
-  content: '';
+  content: "";
   position: absolute;
   bottom: 100%;
   left: 20px;
@@ -770,7 +763,6 @@
   color: #ef4444;
 }
 
-
 .naCard {
   width: 100%;
   padding: 1rem;
@@ -790,7 +782,6 @@
   opacity: 0.8;
 }
 
-
 .emptyState {
   text-align: center;
   padding: 3rem 1rem;
@@ -807,7 +798,6 @@
   color: #9ca3af;
   border-color: #4a4a6a;
 }
-
 
 @keyframes fadeIn {
   from {
@@ -859,7 +849,6 @@
   animation: fadeInScale 0.3s ease-out;
 }
 
-
 @media (max-width: 1200px) {
   .moduleGrid {
     grid-template-columns: repeat(2, 1fr);
@@ -871,40 +860,39 @@
   .container {
     padding: 1rem;
   }
-  
+
   .moduleGrid {
     grid-template-columns: 1fr;
     gap: 1rem;
   }
-  
+
   .moduleCard {
     padding: 1rem;
   }
-  
+
   .cardHeader {
     flex-direction: column;
     align-items: flex-start;
     gap: 0.75rem;
   }
-  
+
   .headerLeft {
     width: 100%;
   }
-  
+
   .headerRight {
     align-self: flex-start;
   }
-  
+
   .serviceTable th,
   .serviceTable td {
     padding: 8px 10px;
     font-size: 12px;
   }
-  
+
   .metricInput {
     width: 45px;
     padding: 5px 6px;
     font-size: 12px;
   }
 }
-

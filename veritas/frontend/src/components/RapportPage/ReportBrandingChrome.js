@@ -8,7 +8,8 @@ import styles from "./ReportBrandingChrome.module.css";
 function buildChromeCssVars(branding) {
   const style = branding?.style || {};
   return {
-    "--vex-font-sans": style.fontSans || '"Source Sans 3", "Segoe UI", Roboto, Helvetica, Arial, sans-serif',
+    "--vex-font-sans":
+      style.fontSans || '"Source Sans 3", "Segoe UI", Roboto, Helvetica, Arial, sans-serif',
     "--vex-font-serif": style.fontSerif || '"Source Serif 4", Georgia, "Times New Roman", serif',
     "--vex-header-bg": style.headerBg || "#0b3d4a",
     "--vex-header-text": style.headerText || "#f8fafc",
@@ -24,7 +25,7 @@ function buildChromeCssVars(branding) {
     "--vex-footer-brand-size": style.footerBrandSize || "0.95rem",
     "--vex-footer-note-size": style.footerNoteSize || "0.78rem",
     "--vex-accent": style.accent || "#0f766e",
-    "--vex-navy": style.navy || "#1e3a5f"
+    "--vex-navy": style.navy || "#1e3a5f",
   };
 }
 
@@ -36,9 +37,9 @@ const ReportBrandingChrome = forwardRef(function ReportBrandingChrome(
     reportType = "intervention",
     reportLabel = "",
     children,
-    className = ""
+    className = "",
   },
-  ref
+  ref,
 ) {
   const [branding, setBranding] = useState(brandingProp);
   const [loading, setLoading] = useState(!brandingProp);
@@ -52,7 +53,7 @@ const ReportBrandingChrome = forwardRef(function ReportBrandingChrome(
     let cancelled = false;
     setLoading(true);
     fetchReportBranding()
-      .then(data => {
+      .then((data) => {
         if (!cancelled) setBranding(data || null);
       })
       .catch(() => {
@@ -102,10 +103,7 @@ const ReportBrandingChrome = forwardRef(function ReportBrandingChrome(
   const showFooterSocials = branding?.showFooterSocials !== false;
   const showFooterNote = branding?.showFooterNote !== false;
   const generatedAt = useMemo(() => new Date().toLocaleString("fr-FR"), []);
-  const pillLabel =
-    reportLabel ||
-    REPORT_META[reportType]?.label ||
-    "Rapport";
+  const pillLabel = reportLabel || REPORT_META[reportType]?.label || "Rapport";
   const footerMain =
     showFooterCompany && companyName
       ? companyName
@@ -146,17 +144,25 @@ const ReportBrandingChrome = forwardRef(function ReportBrandingChrome(
         <div className={styles.headerInner}>
           <div className={styles.brandRow}>
             <div className={styles.brandIdentity}>
-              {showHeaderLogo && logoUrl ? <img src={logoUrl} alt="" className={styles.logo} /> : null}
+              {showHeaderLogo && logoUrl ? (
+                <img src={logoUrl} alt="" className={styles.logo} />
+              ) : null}
               <div>
-                {showHeaderBrand && brandLabel ? <p className={styles.brand}>{brandLabel}</p> : null}
+                {showHeaderBrand && brandLabel ? (
+                  <p className={styles.brand}>{brandLabel}</p>
+                ) : null}
                 {showHeaderCompany &&
                 companyName &&
-                (!showHeaderBrand || !brandLabel || companyName.toLowerCase() !== brandLabel.toLowerCase()) ? (
+                (!showHeaderBrand ||
+                  !brandLabel ||
+                  companyName.toLowerCase() !== brandLabel.toLowerCase()) ? (
                   <p className={styles.company}>{companyName}</p>
                 ) : null}
               </div>
             </div>
-            {showHeaderGeneratedAt ? <p className={styles.generated}>Généré le {generatedAt}</p> : null}
+            {showHeaderGeneratedAt ? (
+              <p className={styles.generated}>Généré le {generatedAt}</p>
+            ) : null}
           </div>
           {showHeaderClient ? <h1 className={styles.client}>{clientName || "—"}</h1> : null}
           {showHeaderPeriod && periodLabel ? <p className={styles.period}>{periodLabel}</p> : null}
@@ -201,10 +207,10 @@ const ReportBrandingChrome = forwardRef(function ReportBrandingChrome(
                   ? styles.footerSocialLinks
                   : socialDisplay === "both"
                     ? styles.footerSocialBoth
-                    : styles.footerSocialIcons
+                    : styles.footerSocialIcons,
               ].join(" ")}
             >
-              {socials.map(item => (
+              {socials.map((item) => (
                 <a
                   key={`${item.url}-${item.icon}-${item.id || item.title}`}
                   href={item.url}

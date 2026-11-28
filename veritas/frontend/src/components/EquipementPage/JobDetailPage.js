@@ -3,7 +3,12 @@ import { Icon } from "@iconify/react";
 import { fetchCyberPageData } from "../../api/clients";
 import API_BASE_URL, { withApiQuery } from "../../config";
 import { useAppFormatters, useAppLocale } from "../../hooks/useAppGeneralSettings";
-import { getBackupJobStatus, getBackupJobStatusLabel, getBackupJobStatusTitle, isBackupJobMapped } from "../CybersecuritePage/backupJobStatusUtils";
+import {
+  getBackupJobStatus,
+  getBackupJobStatusLabel,
+  getBackupJobStatusTitle,
+  isBackupJobMapped,
+} from "../CybersecuritePage/backupJobStatusUtils";
 import EquipmentMappingModal from "./EquipmentMappingModal";
 import HycuJobMappingModal from "../EnterprisesPage/HycuJobMappingModal";
 import BackupConfigModal from "../EnterprisesPage/BackupConfigModal";
@@ -11,7 +16,12 @@ import SolutionDetailPageLayout from "../EnterprisesPage/SolutionDetailPageLayou
 import { getClientHardwareEquipment } from "../../api/equipment";
 import { buildBackupFleetRow, buildBackupInstanceDetailPayload } from "./backupMspUtils";
 import { getJobDetailCopy } from "./jobDetailPageI18n";
-import { isBackupJobActive, normalizeServeurLieList, pickBackupJobType, pickBackupJobDestination } from "../EnterprisesPage/backupJobUtils";
+import {
+  isBackupJobActive,
+  normalizeServeurLieList,
+  pickBackupJobType,
+  pickBackupJobDestination,
+} from "../EnterprisesPage/backupJobUtils";
 import SmartTooltip from "../SmartTooltip";
 import { uiKitLayoutsStyles as finderKit } from "../UiKit";
 import styles from "./JobDetailPage.module.css";
@@ -30,7 +40,7 @@ function findHardwareByName(hardwareList, name) {
   const target = normalizeEquipLookupName(raw);
   const rawLower = raw.toLowerCase();
   return (
-    list.find(eq => {
+    list.find((eq) => {
       const eqName = String(eq?.name || eq?.nom || "").trim();
       if (!eqName) return false;
       if (eqName.toLowerCase() === rawLower) return true;
@@ -50,36 +60,39 @@ function cleanHwValue(value) {
   return text;
 }
 
-function HardwareInfoTooltip({
-  title,
-  equipment,
-  rows = [],
-  copy,
-  headerType
-}) {
+function HardwareInfoTooltip({ title, equipment, rows = [], copy, headerType }) {
   const typeValue = cleanHwValue(
     headerType ||
       (equipment
         ? equipment.typeServer ||
           equipment.storageType ||
-          (equipment.type === "Servers" || equipment.type === "Serveurs" ? equipment.typeServer : "") ||
+          (equipment.type === "Servers" || equipment.type === "Serveurs"
+            ? equipment.typeServer
+            : "") ||
           equipment.type ||
           ""
-        : "")
+        : ""),
   );
   const cpu = cleanHwValue(equipment?.processeur);
   const ram = cleanHwValue(equipment?.memoire);
   const storage = cleanHwValue(equipment?.capacite || equipment?.stockage);
   const resources = [
-    cpu ? { key: "cpu", icon: "mdi:cpu-64-bit", label: copy.hw.cpuShort || "vCPU", value: cpu } : null,
+    cpu
+      ? { key: "cpu", icon: "mdi:cpu-64-bit", label: copy.hw.cpuShort || "vCPU", value: cpu }
+      : null,
     ram ? { key: "ram", icon: "mdi:memory", label: copy.hw.ramShort || "RAM", value: ram } : null,
-    storage ? { key: "disk", icon: "mdi:harddisk", label: copy.hw.storageShort || "Stockage", value: storage } : null
+    storage
+      ? {
+          key: "disk",
+          icon: "mdi:harddisk",
+          label: copy.hw.storageShort || "Stockage",
+          value: storage,
+        }
+      : null,
   ].filter(Boolean);
 
   const shownValues = new Set(
-    [typeValue, cpu, ram, storage, cleanHwValue(title)]
-      .filter(Boolean)
-      .map(v => v.toLowerCase())
+    [typeValue, cpu, ram, storage, cleanHwValue(title)].filter(Boolean).map((v) => v.toLowerCase()),
   );
   const shownLabels = new Set(
     [
@@ -97,10 +110,10 @@ function HardwareInfoTooltip({
       "CPU",
       "RAM",
       "Stockage",
-      "Capacité"
+      "Capacité",
     ]
       .filter(Boolean)
-      .map(v => String(v).toLowerCase())
+      .map((v) => String(v).toLowerCase()),
   );
 
   const pushUniqueRow = (target, label, value) => {
@@ -109,7 +122,13 @@ function HardwareInfoTooltip({
     const labelKey = String(label).toLowerCase();
     const valueKey = text.toLowerCase();
     if (shownLabels.has(labelKey) || shownValues.has(valueKey)) return;
-    if (target.some(row => String(row.label).toLowerCase() === labelKey || String(row.value).toLowerCase() === valueKey)) {
+    if (
+      target.some(
+        (row) =>
+          String(row.label).toLowerCase() === labelKey ||
+          String(row.value).toLowerCase() === valueKey,
+      )
+    ) {
       return;
     }
     target.push({ label, value: text });
@@ -125,12 +144,12 @@ function HardwareInfoTooltip({
       [copy.hw.manufacturer, equipment.manufacturer],
       [copy.hw.vlan, equipment.vlan],
       [copy.hw.serial, equipment.serial],
-      [copy.hw.location, equipment.location]
+      [copy.hw.location, equipment.location],
     ].forEach(([label, value]) => pushUniqueRow(hwRows, label, value));
   }
 
   const extraRows = [];
-  (Array.isArray(rows) ? rows : []).forEach(row => {
+  (Array.isArray(rows) ? rows : []).forEach((row) => {
     if (!row?.label) return;
     pushUniqueRow(extraRows, row.label, row.value);
   });
@@ -152,7 +171,7 @@ function HardwareInfoTooltip({
 
       {resources.length ? (
         <div className={styles.hwResourceRow} aria-label={copy.hw.resources || "Ressources"}>
-          {resources.map(item => (
+          {resources.map((item) => (
             <div key={item.key} className={styles.hwResourceChip}>
               <span className={styles.hwResourceIcon} aria-hidden>
                 <Icon icon={item.icon} />
@@ -169,7 +188,7 @@ function HardwareInfoTooltip({
       {hasContent ? (
         allRows.length ? (
           <ul className={styles.hwTooltipList}>
-            {allRows.map(row => (
+            {allRows.map((row) => (
               <li key={`${row.label}-${row.value}`}>
                 <span>{row.label}</span>
                 <strong>{row.value}</strong>
@@ -196,7 +215,10 @@ function formatBytesLabel(bytes) {
     unit += 1;
   }
   const digits = value >= 100 ? 0 : value >= 10 ? 1 : 2;
-  return `${value.toFixed(digits).replace(/\.0+$/, "").replace(/(\.\d*[1-9])0+$/, "$1")} ${units[unit]}`;
+  return `${value
+    .toFixed(digits)
+    .replace(/\.0+$/, "")
+    .replace(/(\.\d*[1-9])0+$/, "$1")} ${units[unit]}`;
 }
 
 function parseBackupVolume(payload) {
@@ -213,7 +235,7 @@ function parseBackupVolume(payload) {
     payload.details?.size,
     payload.service_info?.size,
     payload.rawData?.volume,
-    payload.rawData?.last_backup_volume
+    payload.rawData?.last_backup_volume,
   ];
   for (const raw of candidates) {
     if (raw == null || raw === "") continue;
@@ -226,13 +248,17 @@ function parseBackupVolume(payload) {
     if (text) return text;
   }
   const output = String(
-    payload.output || payload.plugin_output || payload.service_output || payload.details?.plugin_output || ""
+    payload.output ||
+      payload.plugin_output ||
+      payload.service_output ||
+      payload.details?.plugin_output ||
+      "",
   );
   if (output) {
     const patterns = [
       /(?:total|processed|backup|data|transferred|read|write)\s*size\s*[:=]\s*([^\n,;]+)/i,
       /(?:taille|volume)\s*(?:total(?:e)?|sauvegard[ée]|transf[ée]r[ée])?\s*[:=]\s*([^\n,;]+)/i,
-      /\bsize\s*[:=]\s*([0-9]+(?:[.,][0-9]+)?\s*(?:b|kb|mb|gb|tb|ko|mo|go|to|kib|mib|gib|tib)?)/i
+      /\bsize\s*[:=]\s*([0-9]+(?:[.,][0-9]+)?\s*(?:b|kb|mb|gb|tb|ko|mo|go|to|kib|mib|gib|tib)?)/i,
     ];
     for (const re of patterns) {
       const match = output.match(re);
@@ -241,7 +267,15 @@ function parseBackupVolume(payload) {
   }
   const perf = String(payload.perf_data || payload.perfdata || "");
   if (perf) {
-    const keys = ["size", "backup_size", "total_size", "processed_size", "read_size", "write_size", "transferred"];
+    const keys = [
+      "size",
+      "backup_size",
+      "total_size",
+      "processed_size",
+      "read_size",
+      "write_size",
+      "transferred",
+    ];
     for (const key of keys) {
       const match = perf.match(new RegExp(`\\b${key}=([\\d.]+)`, "i"));
       if (match) {
@@ -270,12 +304,12 @@ function parseBackupVolume(payload) {
 function expandLinkedNames(raw) {
   const values = [];
   const seen = new Set();
-  normalizeServeurLieList(raw).forEach(entry => {
+  normalizeServeurLieList(raw).forEach((entry) => {
     String(entry)
       .split(/[,;|]/)
-      .map(part => part.trim())
+      .map((part) => part.trim())
       .filter(Boolean)
-      .forEach(value => {
+      .forEach((value) => {
         const key = value.toLowerCase();
         if (seen.has(key)) return;
         seen.add(key);
@@ -331,20 +365,16 @@ function normalizeIncomingJob(data) {
       isMapped: Boolean(data.isMapped),
       checkmkMapping: data.checkmkMapping || null,
       last_backup_date: data.last_backup_date ?? data.rawData?.last_backup_date ?? null,
-      last_backup_start: data.last_backup_start ?? data.lastBackup ?? data.rawData?.last_backup_start ?? null,
+      last_backup_start:
+        data.last_backup_start ?? data.lastBackup ?? data.rawData?.last_backup_start ?? null,
       last_backup_duration: data.last_backup_duration ?? data.rawData?.last_backup_duration ?? null,
-      rawData: data.rawData || data
+      rawData: data.rawData || data,
     };
   }
   return null;
 }
 
-function findJobInCyberData(clients, {
-  jobId,
-  clientId,
-  instanceId,
-  nom
-}) {
+function findJobInCyberData(clients, { jobId, clientId, instanceId, nom }) {
   const list = Array.isArray(clients) ? clients : [];
   for (const client of list) {
     if (clientId != null && String(client.id) !== String(clientId)) continue;
@@ -354,13 +384,16 @@ function findJobInCyberData(clients, {
       for (const job of instance.jobs || []) {
         const id = job.id || `job-${client.id}-${instance.id}-${job.nom}`;
         const nameMatch = nom && String(job.nom || "").toLowerCase() === String(nom).toLowerCase();
-        if (jobId && String(id) === String(jobId) || !jobId && nameMatch) {
-          const checkmkMapping = job.checkmk_host_name || job.checkmk_service_name ? {
-            checkmk_host_name: job.checkmk_host_name || null,
-            checkmk_site: job.checkmk_site || null,
-            checkmk_service_name: job.checkmk_service_name || null,
-            is_active: true
-          } : null;
+        if ((jobId && String(id) === String(jobId)) || (!jobId && nameMatch)) {
+          const checkmkMapping =
+            job.checkmk_host_name || job.checkmk_service_name
+              ? {
+                  checkmk_host_name: job.checkmk_host_name || null,
+                  checkmk_site: job.checkmk_site || null,
+                  checkmk_service_name: job.checkmk_service_name || null,
+                  is_active: true,
+                }
+              : null;
           return {
             id,
             clientId: client.id,
@@ -383,7 +416,7 @@ function findJobInCyberData(clients, {
             last_backup_date: job.last_backup_date ?? null,
             last_backup_start: job.last_backup_start ?? null,
             last_backup_duration: job.last_backup_duration ?? null,
-            rawData: job
+            rawData: job,
           };
         }
       }
@@ -406,26 +439,18 @@ function displayStorageName(name) {
   return String(name || "").replace(/^(NAS|SAN|DISQUE)-/i, "") || name;
 }
 
-function InfoRow({
-  label,
-  value
-}) {
-  return <div className={styles.infoRow}>
+function InfoRow({ label, value }) {
+  return (
+    <div className={styles.infoRow}>
       <span className={styles.infoLabel}>{label}</span>
       <span className={styles.infoValue}>{value ?? "-"}</span>
-    </div>;
+    </div>
+  );
 }
 
 const TopologyNode = React.forwardRef(function TopologyNode(
-  {
-    icon,
-    title,
-    subtitle,
-    variant = "server",
-    pulse = false,
-    tooltipContent = null
-  },
-  ref
+  { icon, title, subtitle, variant = "server", pulse = false, tooltipContent = null },
+  ref,
 ) {
   const node = (
     <div
@@ -461,7 +486,7 @@ function JobTopologyVisual({
   jobActive,
   mapped = false,
   status = null,
-  lastBackupLabel = "-"
+  lastBackupLabel = "-",
 }) {
   const stageRef = useRef(null);
   const jobRef = useRef(null);
@@ -476,8 +501,8 @@ function JobTopologyVisual({
   const storages = useMemo(() => {
     const values = [];
     const seen = new Set();
-    const pushAll = raw => {
-      expandLinkedNames(raw).forEach(value => {
+    const pushAll = (raw) => {
+      expandLinkedNames(raw).forEach((value) => {
         const key = value.toLowerCase();
         if (seen.has(key)) return;
         seen.add(key);
@@ -486,7 +511,7 @@ function JobTopologyVisual({
     };
     pushAll(job?.stockageLie);
     pushAll(job?.destination);
-    expandLinkedNames(job?.replicationVers).forEach(value => {
+    expandLinkedNames(job?.replicationVers).forEach((value) => {
       const key = value.toLowerCase();
       if (seen.has(key)) return;
       seen.add(key);
@@ -518,11 +543,11 @@ function JobTopologyVisual({
     const jobBox = jobNode.getBoundingClientRect();
     const jobLeft = {
       x: jobBox.left - stageBox.left,
-      y: jobBox.top - stageBox.top + jobBox.height / 2
+      y: jobBox.top - stageBox.top + jobBox.height / 2,
     };
     const jobRight = {
       x: jobBox.right - stageBox.left,
-      y: jobBox.top - stageBox.top + jobBox.height / 2
+      y: jobBox.top - stageBox.top + jobBox.height / 2,
     };
 
     const next = [];
@@ -536,10 +561,10 @@ function JobTopologyVisual({
           box.right - stageBox.left,
           box.top - stageBox.top + box.height / 2,
           jobLeft.x,
-          jobLeft.y
+          jobLeft.y,
         ),
         delay: index * 0.18,
-        kind: "backup"
+        kind: "backup",
       });
     });
     storages.forEach((item, index) => {
@@ -552,10 +577,10 @@ function JobTopologyVisual({
           jobRight.x,
           jobRight.y,
           box.left - stageBox.left,
-          box.top - stageBox.top + box.height / 2
+          box.top - stageBox.top + box.height / 2,
         ),
         delay: index * 0.18,
-        kind: item.kind === "replica" ? "replica" : "storage"
+        kind: item.kind === "replica" ? "replica" : "storage",
       });
     });
     setPaths(next);
@@ -584,7 +609,7 @@ function JobTopologyVisual({
       return undefined;
     }
     getClientHardwareEquipment(job.clientId)
-      .then(list => {
+      .then((list) => {
         if (!cancelled) setHardwareList(Array.isArray(list) ? list : []);
       })
       .catch(() => {
@@ -604,25 +629,16 @@ function JobTopologyVisual({
       setVolumeLabel("-");
     }
     if (!mapped) return undefined;
-    const host =
-      job?.checkmkMapping?.checkmk_host_name ||
-      job?.checkmk_host_name ||
-      null;
-    const service =
-      job?.checkmkMapping?.checkmk_service_name ||
-      job?.checkmk_service_name ||
-      null;
-    const site =
-      job?.checkmkMapping?.checkmk_site ||
-      job?.checkmk_site ||
-      null;
+    const host = job?.checkmkMapping?.checkmk_host_name || job?.checkmk_host_name || null;
+    const service = job?.checkmkMapping?.checkmk_service_name || job?.checkmk_service_name || null;
+    const site = job?.checkmkMapping?.checkmk_site || job?.checkmk_site || null;
     if (!host || !service) return undefined;
 
     (async () => {
       try {
         const url = withApiQuery(
           `${API_BASE_URL}/checkmk/service-data/${encodeURIComponent(host)}/${encodeURIComponent(service)}`,
-          { site: site || undefined }
+          { site: site || undefined },
         );
         const res = await fetch(url, { credentials: "include" });
         if (!res.ok) return;
@@ -650,7 +666,10 @@ function JobTopologyVisual({
         <div className={styles.flowStats} aria-label={copy.visual.statsTitle}>
           <div className={styles.flowStat}>
             <span className={styles.flowStatLabel}>{copy.fields.status}</span>
-            <span className={`${styles.statusBadge} ${styles[`status_${status}`] || ""}`} title={getBackupJobStatusTitle(status)}>
+            <span
+              className={`${styles.statusBadge} ${styles[`status_${status}`] || ""}`}
+              title={getBackupJobStatusTitle(status)}
+            >
               {getBackupJobStatusLabel(status)}
             </span>
           </div>
@@ -673,7 +692,7 @@ function JobTopologyVisual({
       ) : (
         <div className={styles.topologyStage} ref={stageRef}>
           <svg className={styles.topologySvg} aria-hidden>
-            {paths.map(path => (
+            {paths.map((path) => (
               <g key={path.key}>
                 <path
                   className={`${styles.topoPath} ${styles[`topoPath_${path.kind}`] || ""} ${
@@ -683,8 +702,16 @@ function JobTopologyVisual({
                   style={{ animationDelay: `${path.delay}s` }}
                 />
                 {jobActive ? (
-                  <circle className={`${styles.topoPacket} ${styles[`topoPacket_${path.kind}`] || ""}`} r="3.5">
-                    <animateMotion dur="2.2s" begin={`${path.delay}s`} repeatCount="indefinite" path={path.d} />
+                  <circle
+                    className={`${styles.topoPacket} ${styles[`topoPacket_${path.kind}`] || ""}`}
+                    r="3.5"
+                  >
+                    <animateMotion
+                      dur="2.2s"
+                      begin={`${path.delay}s`}
+                      repeatCount="indefinite"
+                      path={path.d}
+                    />
                   </circle>
                 ) : null}
               </g>
@@ -696,12 +723,12 @@ function JobTopologyVisual({
               <span className={styles.topoColumnLabel}>{copy.visual.servers}</span>
               <div className={styles.topoColumnStack}>
                 {servers.length ? (
-                  servers.map(name => {
+                  servers.map((name) => {
                     const equipment = findHardwareByName(hardwareList, name);
                     return (
                       <TopologyNode
                         key={name}
-                        ref={node => setServerRef(name, node)}
+                        ref={(node) => setServerRef(name, node)}
                         variant="server"
                         icon="mdi:server"
                         title={name}
@@ -713,7 +740,12 @@ function JobTopologyVisual({
                     );
                   })
                 ) : (
-                  <TopologyNode variant="server" icon="mdi:server-off" title={copy.visual.noServer} subtitle="—" />
+                  <TopologyNode
+                    variant="server"
+                    icon="mdi:server-off"
+                    title={copy.visual.noServer}
+                    subtitle="—"
+                  />
                 )}
               </div>
             </div>
@@ -738,7 +770,7 @@ function JobTopologyVisual({
                         { label: copy.fields.lastBackup, value: lastBackupLabel || "" },
                         { label: copy.fields.regularity, value: job?.regularite || "" },
                         { label: copy.fields.schedule, value: job?.horaire || "" },
-                        { label: copy.fields.retention, value: job?.retention || "" }
+                        { label: copy.fields.retention, value: job?.retention || "" },
                       ]}
                     />
                   }
@@ -750,12 +782,12 @@ function JobTopologyVisual({
               <span className={styles.topoColumnLabel}>{copy.visual.storage}</span>
               <div className={styles.topoColumnStack}>
                 {storages.length ? (
-                  storages.map(item => {
+                  storages.map((item) => {
                     const equipment = findHardwareByName(hardwareList, item.name);
                     return (
                       <TopologyNode
                         key={item.name}
-                        ref={node => setStorageRef(item.name, node)}
+                        ref={(node) => setStorageRef(item.name, node)}
                         variant={item.kind === "replica" ? "replica" : "storage"}
                         icon={storageIconFor(item.name)}
                         title={displayStorageName(item.name)}
@@ -776,7 +808,12 @@ function JobTopologyVisual({
                     );
                   })
                 ) : (
-                  <TopologyNode variant="storage" icon="mdi:database-off-outline" title={copy.visual.noStorage} subtitle="—" />
+                  <TopologyNode
+                    variant="storage"
+                    icon="mdi:database-off-outline"
+                    title={copy.visual.noStorage}
+                    subtitle="—"
+                  />
                 )}
               </div>
             </div>
@@ -787,16 +824,10 @@ function JobTopologyVisual({
   );
 }
 
-export default function JobDetailPage({
-  jobData,
-  onNavigate,
-  onUpdate
-}) {
+export default function JobDetailPage({ jobData, onNavigate, onUpdate }) {
   const locale = useAppLocale();
   const copy = useMemo(() => getJobDetailCopy(locale), [locale]);
-  const {
-    formatDateTime
-  } = useAppFormatters();
+  const { formatDateTime } = useAppFormatters();
   const [job, setJob] = useState(() => normalizeIncomingJob(jobData));
   const [loading, setLoading] = useState(!normalizeIncomingJob(jobData)?.nom);
   const [mappingOpen, setMappingOpen] = useState(false);
@@ -815,7 +846,7 @@ export default function JobDetailPage({
         jobId: seed.id,
         clientId: seed.clientId,
         instanceId: seed.instanceId,
-        nom: seed.nom
+        nom: seed.nom,
       });
       if (found) {
         setJob(found);
@@ -847,10 +878,10 @@ export default function JobDetailPage({
       clientId: job.clientId,
       clientName: job.clientName,
       name: job.nom,
-      nom: job.nom
+      nom: job.nom,
     });
   }, [job]);
-  const fleetRow = useMemo(() => job ? buildBackupFleetRow(job) : null, [job]);
+  const fleetRow = useMemo(() => (job ? buildBackupFleetRow(job) : null), [job]);
   const status = job ? getBackupJobStatus(job) : null;
   const jobActive = job ? isBackupJobActive(job) : true;
   const mapped = job ? isBackupJobMapped(job) : false;
@@ -860,7 +891,7 @@ export default function JobDetailPage({
     if (!job?.clientId || !onNavigate) return;
     onNavigate("ContratDetail", {
       clientId: job.clientId,
-      name: job.clientName
+      name: job.clientName,
     });
   };
   const handleBack = () => {
@@ -871,8 +902,8 @@ export default function JobDetailPage({
     }
     onNavigate("Hardware");
   };
-  const handleMappingSaved = mapping => {
-    setJob(prev => {
+  const handleMappingSaved = (mapping) => {
+    setJob((prev) => {
       if (!prev) return prev;
       const isHycuSave = Boolean(mapping && ("hycu_job_uuid" in mapping || mapping.hycuMapping));
       const next = isHycuSave
@@ -884,12 +915,16 @@ export default function JobDetailPage({
             checkmk_service_name: null,
             hycu_job_uuid: mapping?.hycu_job_uuid || null,
             hycu_job_name: mapping?.hycu_job_name || null,
-            hycuMapping: mapping?.hycuMapping || (mapping?.hycu_job_uuid ? {
-              is_active: true,
-              hycu_job_uuid: mapping.hycu_job_uuid,
-              hycu_job_name: mapping.hycu_job_name || null
-            } : null),
-            isMapped: !!(mapping && mapping.hycu_job_uuid)
+            hycuMapping:
+              mapping?.hycuMapping ||
+              (mapping?.hycu_job_uuid
+                ? {
+                    is_active: true,
+                    hycu_job_uuid: mapping.hycu_job_uuid,
+                    hycu_job_name: mapping.hycu_job_name || null,
+                  }
+                : null),
+            isMapped: !!(mapping && mapping.hycu_job_uuid),
           }
         : {
             ...prev,
@@ -900,7 +935,7 @@ export default function JobDetailPage({
             hycu_job_uuid: null,
             hycu_job_name: null,
             hycuMapping: null,
-            isMapped: !!(mapping && mapping.checkmk_host_name && mapping.is_active !== false)
+            isMapped: !!(mapping && mapping.checkmk_host_name && mapping.is_active !== false),
           };
       onUpdate?.(next);
       return next;
@@ -942,13 +977,14 @@ export default function JobDetailPage({
     null;
   const duration = formatDuration(job?.last_backup_duration ?? job?.rawData?.last_backup_duration);
   const lastBackupLabel = lastBackup ? formatDateTime(lastBackup) : "-";
-  const subtitle = job?.clientId && onNavigate ? (
-    <button type="button" className={styles.subtitleLink} onClick={handleOpenClient}>
-      {[job.clientName, fleetRow?.providerName].filter(Boolean).join(" · ") || copy.openClient}
-    </button>
-  ) : (
-    [job?.clientName, fleetRow?.providerName].filter(Boolean).join(" · ") || null
-  );
+  const subtitle =
+    job?.clientId && onNavigate ? (
+      <button type="button" className={styles.subtitleLink} onClick={handleOpenClient}>
+        {[job.clientName, fleetRow?.providerName].filter(Boolean).join(" · ") || copy.openClient}
+      </button>
+    ) : (
+      [job?.clientName, fleetRow?.providerName].filter(Boolean).join(" · ") || null
+    );
   const extraActions = job?.clientId ? (
     <button
       type="button"
@@ -964,7 +1000,7 @@ export default function JobDetailPage({
     ? {
         id: job.clientId,
         name: job.clientName || "",
-        nom: job.clientName || ""
+        nom: job.clientName || "",
       }
     : null;
 
@@ -988,7 +1024,10 @@ export default function JobDetailPage({
             <InfoRow
               label={copy.fields.status}
               value={
-                <span className={`${styles.statusBadge} ${styles[`status_${status}`] || ""}`} title={getBackupJobStatusTitle(status)}>
+                <span
+                  className={`${styles.statusBadge} ${styles[`status_${status}`] || ""}`}
+                  title={getBackupJobStatusTitle(status)}
+                >
                   {getBackupJobStatusLabel(status)}
                 </span>
               }
@@ -996,7 +1035,9 @@ export default function JobDetailPage({
             <InfoRow
               label={copy.fields.activity}
               value={
-                <span className={`${styles.statusBadge} ${jobActive ? styles.status_ok : styles.status_inactive}`}>
+                <span
+                  className={`${styles.statusBadge} ${jobActive ? styles.status_ok : styles.status_inactive}`}
+                >
                   {jobActive ? copy.fields.active : copy.fields.inactive}
                 </span>
               }
@@ -1017,10 +1058,14 @@ export default function JobDetailPage({
 
           <h2 className={styles.infoCardTitle}>{copy.sections.mapping}</h2>
           <div className={styles.mappingBlock}>
-            <p className={styles.mappingTitle}>{mapped ? copy.mapping.mapped : copy.mapping.unmapped}</p>
+            <p className={styles.mappingTitle}>
+              {mapped ? copy.mapping.mapped : copy.mapping.unmapped}
+            </p>
             {!mapped ? (
               <p className={styles.mappingHint}>
-                {isHycuInstance ? copy.mapping.hycuHint || copy.mapping.unmappedHint : copy.mapping.unmappedHint}
+                {isHycuInstance
+                  ? copy.mapping.hycuHint || copy.mapping.unmappedHint
+                  : copy.mapping.unmappedHint}
               </p>
             ) : null}
             {mapped && !isHycuInstance ? (
@@ -1034,7 +1079,13 @@ export default function JobDetailPage({
               <div className={styles.infoList}>
                 <InfoRow
                   label="HYCU"
-                  value={job.hycu_job_name || hycuMapping.hycu_job_name || job.hycu_job_uuid || hycuMapping.hycu_job_uuid || "-"}
+                  value={
+                    job.hycu_job_name ||
+                    hycuMapping.hycu_job_name ||
+                    job.hycu_job_uuid ||
+                    hycuMapping.hycu_job_uuid ||
+                    "-"
+                  }
                 />
               </div>
             ) : null}
@@ -1074,7 +1125,7 @@ export default function JobDetailPage({
             type: "Backup",
             clientId: job.clientId,
             clientName: job.clientName,
-            checkmkMapping: job.checkmkMapping || null
+            checkmkMapping: job.checkmkMapping || null,
           }}
           requireService={true}
           onMappingSaved={handleMappingSaved}
@@ -1086,7 +1137,9 @@ export default function JobDetailPage({
           onClose={() => setMappingOpen(false)}
           clientId={job.clientId}
           job={job}
-          hasCheckmkMapping={Boolean(job.checkmkMapping?.checkmk_host_name || job.checkmk_host_name)}
+          hasCheckmkMapping={Boolean(
+            job.checkmkMapping?.checkmk_host_name || job.checkmk_host_name,
+          )}
           onMappingSaved={handleMappingSaved}
         />
       ) : null}

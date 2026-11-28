@@ -14,7 +14,12 @@ import TeamsTab from "./TenantDetailTabs/TeamsTab";
 import OneDriveTab from "./TenantDetailTabs/OneDriveTab";
 import SharePointTab from "./TenantDetailTabs/SharePointTab";
 import SecuriteTab from "./TenantDetailTabs/SecuriteTab";
-import { getClientMfaDetails, deleteClientOffice365Credentials, listClientOffice365Credentials, unwrapOffice365CredentialsList } from "../../api/clientOffice365";
+import {
+  getClientMfaDetails,
+  deleteClientOffice365Credentials,
+  listClientOffice365Credentials,
+  unwrapOffice365CredentialsList,
+} from "../../api/clientOffice365";
 import { fetchClientModules, updateClient } from "../../api/clients";
 import { useAppLocale } from "../../hooks/useAppGeneralSettings";
 import { getEnterpriseConfigModalsCopy } from "../EnterprisesPage/enterpriseConfigModalsI18n";
@@ -24,13 +29,13 @@ import { getTenantDetailCopy } from "./tenantDetailPageI18n";
 import { getConnectionOrganization, isConnectionOk } from "./tenantReportUtils";
 import { createTrackedAbortController } from "../../utils/pageLoadAbort";
 import { normalizeMfaList, pickMfaDetailsFromSnapshot } from "./mfaDetailsUtils";
-import { filterExchangeDataByPeriod, filterTeamsDataByPeriod } from "./TenantDetailTabs/office365Period";
+import {
+  filterExchangeDataByPeriod,
+  filterTeamsDataByPeriod,
+} from "./TenantDetailTabs/office365Period";
 import { useFinderNavIndicator } from "../UiKit";
 
-const TENANT_GROUPS = [
-  { id: "identity" },
-  { id: "workloads" }
-];
+const TENANT_GROUPS = [{ id: "identity" }, { id: "workloads" }];
 
 const TENANT_SECTIONS = [
   { id: "licences", group: "identity", icon: "mdi:license" },
@@ -39,7 +44,7 @@ const TENANT_SECTIONS = [
   { id: "exchange", group: "workloads", icon: "simple-icons:microsoftexchange" },
   { id: "sharepoint", group: "workloads", icon: "mdi:microsoft-sharepoint" },
   { id: "onedrive", group: "workloads", icon: "entypo-social:onedrive" },
-  { id: "teams", group: "workloads", icon: "simple-icons:microsoftteams" }
+  { id: "teams", group: "workloads", icon: "simple-icons:microsoftteams" },
 ];
 
 function resolveTenantSection(_embedded, section) {
@@ -55,11 +60,11 @@ function tenantTargetKey(data) {
 function pickCredentialFromList(list, detailData) {
   if (!Array.isArray(list) || list.length === 0) return null;
   if (detailData?.azureCredentialId) {
-    const byId = list.find(item => String(item.id) === String(detailData.azureCredentialId));
+    const byId = list.find((item) => String(item.id) === String(detailData.azureCredentialId));
     if (byId) return byId;
   }
   if (detailData?.tenantId) {
-    const byTenant = list.find(item => item.tenantId === detailData.tenantId);
+    const byTenant = list.find((item) => item.tenantId === detailData.tenantId);
     if (byTenant) return byTenant;
   }
   return list[0] || null;
@@ -70,12 +75,12 @@ export default function TenantDetailPage({
   tenantData,
   embedded = false,
   reportPeriod = null,
-  initialSection = null
+  initialSection = null,
 }) {
   const locale = useAppLocale();
   const copy = useMemo(() => getTenantDetailCopy(locale), [locale]);
   const configCopy = useMemo(() => getEnterpriseConfigModalsCopy(locale), [locale]);
-  const [detailData, setDetailData] = useState(() => tenantData ? { ...tenantData } : null);
+  const [detailData, setDetailData] = useState(() => (tenantData ? { ...tenantData } : null));
   const [loading, setLoading] = useState(() => Boolean(tenantData?.clientId));
   const [syncing, setSyncing] = useState(false);
   const [, setSyncProgress] = useState(0);
@@ -99,12 +104,13 @@ export default function TenantDetailPage({
   const currentTenantKeyRef = useRef(tenantTargetKey(tenantData));
   const abortControllerRef = useRef(null);
   const heroActionsMenuRef = useRef(null);
-  const { trackRef: embeddedTabsTrackRef, indicator: embeddedTabsIndicator } = useFinderNavIndicator([
-    viewMode,
-    embedded,
-    // Recalcule quand le shell/contenu est prêt (largeur onglets stable)
-    loading
-  ]);
+  const { trackRef: embeddedTabsTrackRef, indicator: embeddedTabsIndicator } =
+    useFinderNavIndicator([
+      viewMode,
+      embedded,
+      // Recalcule quand le shell/contenu est prêt (largeur onglets stable)
+      loading,
+    ]);
 
   // Indicateur « fiable » : largeur plausible pour un onglet (évite le pill coupé au mount)
   const embeddedIndicatorReliable =
@@ -186,15 +192,26 @@ export default function TenantDetailPage({
     if (targetKey && targetKey === tenantTargetKey(tenantData)) {
       loadStoredTenantData();
     }
-  }, [detailData?.clientId, detailData?.azureCredentialId, detailData?.tenantId, tenantData?.clientId, tenantData?.azureCredentialId, tenantData?.tenantId]);
+  }, [
+    detailData?.clientId,
+    detailData?.azureCredentialId,
+    detailData?.tenantId,
+    tenantData?.clientId,
+    tenantData?.azureCredentialId,
+    tenantData?.tenantId,
+  ]);
 
   useEffect(() => {
     if (embedded || !window.updateTabTitle || !detailData?.clientName) return;
-    window.updateTabTitle("TenantDetail", {
-      clientId: detailData.clientId,
-      azureCredentialId: detailData.azureCredentialId,
-      tenantId: detailData.tenantId
-    }, interpolate(copy.tabTitle, { client: detailData.clientName }));
+    window.updateTabTitle(
+      "TenantDetail",
+      {
+        clientId: detailData.clientId,
+        azureCredentialId: detailData.azureCredentialId,
+        tenantId: detailData.tenantId,
+      },
+      interpolate(copy.tabTitle, { client: detailData.clientName }),
+    );
   }, [detailData, copy.tabTitle, embedded]);
 
   const loadMfaDetails = async (clientId, refresh = false) => {
@@ -206,7 +223,7 @@ export default function TenantDetailPage({
       const result = await getClientMfaDetails(clientId, {
         refresh,
         azureCredentialId: detailData?.azureCredentialId || null,
-        tenantId: detailData?.tenantId || null
+        tenantId: detailData?.tenantId || null,
       });
       setMfaDetails(normalizeMfaList(result?.userMfaDetails));
     } catch {
@@ -219,13 +236,15 @@ export default function TenantDetailPage({
     let cancelled = false;
     getClientMfaDetails(detailData.clientId, {
       azureCredentialId: detailData.azureCredentialId || null,
-      tenantId: detailData.tenantId || null
-    }).then((result) => {
-      if (cancelled) return;
-      setMfaDetails(normalizeMfaList(result?.userMfaDetails));
-    }).catch(() => {
-      if (!cancelled) setMfaDetails([]);
-    });
+      tenantId: detailData.tenantId || null,
+    })
+      .then((result) => {
+        if (cancelled) return;
+        setMfaDetails(normalizeMfaList(result?.userMfaDetails));
+      })
+      .catch(() => {
+        if (!cancelled) setMfaDetails([]);
+      });
     return () => {
       cancelled = true;
     };
@@ -260,7 +279,7 @@ export default function TenantDetailPage({
     try {
       const response = await fetch(`${API_BASE_URL}/clients/${targetClientId}/o365`, {
         credentials: "include",
-        signal: abortController.signal
+        signal: abortController.signal,
       });
       if (response.ok) {
         const result = await response.json();
@@ -272,14 +291,17 @@ export default function TenantDetailPage({
           try {
             const credResponse = await fetch(`${API_BASE_URL}/client-office365/${targetClientId}`, {
               credentials: "include",
-              signal: abortController.signal
+              signal: abortController.signal,
             });
             if (currentTenantKeyRef.current !== requestKey) {
               return;
             }
             if (credResponse.ok) {
               const credResult = await credResponse.json();
-              const matched = pickCredentialFromList(unwrapOffice365CredentialsList(credResult), detailData);
+              const matched = pickCredentialFromList(
+                unwrapOffice365CredentialsList(credResult),
+                detailData,
+              );
               if (matched?.tenantId) {
                 targetTenantId = matched.tenantId;
               }
@@ -291,7 +313,7 @@ export default function TenantDetailPage({
                   return {
                     ...(prev || {}),
                     azureCredentialId: matched.id || prev?.azureCredentialId || null,
-                    tenantId: matched.tenantId || prev?.tenantId || null
+                    tenantId: matched.tenantId || prev?.tenantId || null,
                   };
                 });
               }
@@ -303,7 +325,9 @@ export default function TenantDetailPage({
           }
           let tenantRecord = null;
           if (targetTenantId) {
-            tenantRecord = result.data.find((item) => item.data?.tenantId === targetTenantId || item.item_key === targetTenantId);
+            tenantRecord = result.data.find(
+              (item) => item.data?.tenantId === targetTenantId || item.item_key === targetTenantId,
+            );
           }
           if (!tenantRecord && result.data.length > 0) {
             tenantRecord = result.data[0];
@@ -312,7 +336,11 @@ export default function TenantDetailPage({
             if (currentTenantKeyRef.current !== requestKey) {
               return;
             }
-            if (targetTenantId && tenantRecord.data?.tenantId && tenantRecord.data.tenantId !== targetTenantId) {
+            if (
+              targetTenantId &&
+              tenantRecord.data?.tenantId &&
+              tenantRecord.data.tenantId !== targetTenantId
+            ) {
               return;
             }
             const snapshotLastUpdate = tenantRecord.data?.lastUpdate || null;
@@ -343,7 +371,10 @@ export default function TenantDetailPage({
               } else {
                 setOnedriveData(null);
               }
-              if (snapshotData.sharepointData !== null && snapshotData.sharepointData !== undefined) {
+              if (
+                snapshotData.sharepointData !== null &&
+                snapshotData.sharepointData !== undefined
+              ) {
                 setSharepointData(snapshotData.sharepointData);
               } else if (snapshotData.sharepoint) {
                 setSharepointData(snapshotData.sharepoint);
@@ -358,14 +389,18 @@ export default function TenantDetailPage({
                 setSecurityData(null);
               }
               setConnectionStatus(tenantRecord.data.connectionStatus || null);
-              if (!detailData.tenantId && tenantRecord.data.tenantId && currentTenantKeyRef.current === requestKey) {
+              if (
+                !detailData.tenantId &&
+                tenantRecord.data.tenantId &&
+                currentTenantKeyRef.current === requestKey
+              ) {
                 setDetailData((prev) => {
                   if (prev?.clientId !== targetClientId) {
                     return prev;
                   }
                   return {
                     ...(prev || {}),
-                    tenantId: tenantRecord.data.tenantId
+                    tenantId: tenantRecord.data.tenantId,
                   };
                 });
               }
@@ -411,7 +446,7 @@ export default function TenantDetailPage({
       const lastLogin = user.lastLoginDate ? new Date(user.lastLoginDate) : null;
       return lastLogin && lastLogin >= period90Days;
     }).length;
-    const adoptionRate = users.length > 0 ? Math.round(activeUsers30 / users.length * 100) : 0;
+    const adoptionRate = users.length > 0 ? Math.round((activeUsers30 / users.length) * 100) : 0;
     const validLicenses = licences.filter((lic) => {
       const total = lic.total || 0;
       return total < 10000 && total > 0;
@@ -424,17 +459,17 @@ export default function TenantDetailPage({
       activeUsers90,
       adoptionRate,
       totalLicenses,
-      usedLicenses
+      usedLicenses,
     };
   }, [users, licences]);
 
   const periodExchangeData = useMemo(
     () => filterExchangeDataByPeriod(exchangeData, reportPeriod),
-    [exchangeData, reportPeriod]
+    [exchangeData, reportPeriod],
   );
   const periodTeamsData = useMemo(
     () => filterTeamsDataByPeriod(teamsData, reportPeriod),
-    [teamsData, reportPeriod]
+    [teamsData, reportPeriod],
   );
 
   const navEntries = useMemo(() => {
@@ -445,7 +480,7 @@ export default function TenantDetailPage({
       entries.push({
         type: "group",
         key: `group-${group.id}`,
-        label: copy.groups?.[group.id] || group.id
+        label: copy.groups?.[group.id] || group.id,
       });
       groupSections.forEach((section) => {
         entries.push({
@@ -455,8 +490,8 @@ export default function TenantDetailPage({
             id: section.id,
             icon: section.icon,
             label: copy.tabs[section.id],
-            description: copy.tabHints?.[section.id] || copy.tabs[section.id]
-          }
+            description: copy.tabHints?.[section.id] || copy.tabs[section.id],
+          },
         });
       });
     });
@@ -499,7 +534,7 @@ export default function TenantDetailPage({
       setSyncStatus(copy.sync.running);
       setSyncProgress(50);
       const headers = {
-        "Content-Type": "application/json"
+        "Content-Type": "application/json",
       };
       const periodStart = reportPeriod?.start || reportPeriod?.startDate || null;
       const periodEnd = reportPeriod?.end || reportPeriod?.endDate || null;
@@ -536,16 +571,20 @@ export default function TenantDetailPage({
         clientId: String(targetClientId),
         period: periodKey,
         startDate: startDate.toISOString(),
-        endDate: endDate.toISOString()
+        endDate: endDate.toISOString(),
       });
-      if (detailData.azureCredentialId) syncParams.set("azureCredentialId", String(detailData.azureCredentialId));
+      if (detailData.azureCredentialId)
+        syncParams.set("azureCredentialId", String(detailData.azureCredentialId));
       if (detailData.tenantId) syncParams.set("tenantId", String(detailData.tenantId));
-      const syncResponse = await fetch(`${API_BASE_URL}/office365/sync-all?${syncParams.toString()}`, {
-        method: "GET",
-        headers,
-        credentials: "include",
-        signal: abortController.signal
-      });
+      const syncResponse = await fetch(
+        `${API_BASE_URL}/office365/sync-all?${syncParams.toString()}`,
+        {
+          method: "GET",
+          headers,
+          credentials: "include",
+          signal: abortController.signal,
+        },
+      );
       if (currentTenantKeyRef.current !== requestKey) {
         throw new Error(copy.sync.error);
       }
@@ -561,14 +600,17 @@ export default function TenantDetailPage({
         const credResponse = await fetch(`${API_BASE_URL}/client-office365/${targetClientId}`, {
           headers,
           credentials: "include",
-          signal: abortController.signal
+          signal: abortController.signal,
         });
         if (currentTenantKeyRef.current !== requestKey) {
           throw new Error(copy.sync.error);
         }
         if (credResponse.ok) {
           const credResult = await credResponse.json();
-          const matched = pickCredentialFromList(unwrapOffice365CredentialsList(credResult), detailData);
+          const matched = pickCredentialFromList(
+            unwrapOffice365CredentialsList(credResult),
+            detailData,
+          );
           expectedTenantId = matched?.tenantId || detailData.tenantId || null;
         }
       } catch (credErr) {
@@ -576,8 +618,14 @@ export default function TenantDetailPage({
           return;
         }
       }
-      if (expectedTenantId && syncResult.data?.tenantId && syncResult.data.tenantId !== expectedTenantId) {
-        throw new Error(`Synced data does not match client ${targetClientId}. Expected TenantId: ${expectedTenantId}, received: ${syncResult.data.tenantId}`);
+      if (
+        expectedTenantId &&
+        syncResult.data?.tenantId &&
+        syncResult.data.tenantId !== expectedTenantId
+      ) {
+        throw new Error(
+          `Synced data does not match client ${targetClientId}. Expected TenantId: ${expectedTenantId}, received: ${syncResult.data.tenantId}`,
+        );
       }
       setSyncStatus(copy.sync.done);
       setSyncProgress(100);
@@ -615,9 +663,12 @@ export default function TenantDetailPage({
 
   const handleDeleteTenant = async () => {
     if (!detailData?.clientId || !onNavigate) return;
-    const clientName = detailData.clientName || detailData.name || configCopy.confirm.deleteMicrosoftTenantFromList.fallbackClient;
+    const clientName =
+      detailData.clientName ||
+      detailData.name ||
+      configCopy.confirm.deleteMicrosoftTenantFromList.fallbackClient;
     const confirmMessage = interpolate(configCopy.confirm.deleteMicrosoftTenantFromList.message, {
-      client: clientName
+      client: clientName,
     });
     if (!window.confirm(confirmMessage)) {
       return;
@@ -637,18 +688,22 @@ export default function TenantDetailPage({
         await updateClient(detailData.clientId, {
           modules_monitoring: {
             ...modules_monitoring,
-            Office365: false
+            Office365: false,
           },
-          office365_data: null
+          office365_data: null,
         });
       }
       toast.success(copy.delete.success);
-      onNavigate("Service", {
-        activeTab: "microsoft",
-        refresh: Date.now()
-      }, {
-        closeCurrent: true
-      });
+      onNavigate(
+        "Service",
+        {
+          activeTab: "microsoft",
+          refresh: Date.now(),
+        },
+        {
+          closeCurrent: true,
+        },
+      );
     } catch (error) {
       console.error("Error deleting tenant:", error);
       toast.error(error.message || copy.delete.error);
@@ -662,7 +717,7 @@ export default function TenantDetailPage({
     if (!clientId || !onNavigate) return;
     onNavigate("ContratDetail", {
       clientId,
-      name: detailData?.clientName || tenantData?.clientName
+      name: detailData?.clientName || tenantData?.clientName,
     });
   };
 
@@ -673,75 +728,159 @@ export default function TenantDetailPage({
     : copy.hero.neverSynced;
   const connectionOk = isConnectionOk(connectionStatus);
   const organizationName = getConnectionOrganization(connectionStatus);
-  const connectionLabel = connectionOk == null
-    ? copy.hero.connectionUnknown
-    : connectionOk
-      ? (organizationName || copy.hero.connectionOk)
-      : copy.hero.connectionError;
-  const clientName = detailData?.clientName || detailData?.nom || detailData?.name || tenantData?.clientName || "";
+  const connectionLabel =
+    connectionOk == null
+      ? copy.hero.connectionUnknown
+      : connectionOk
+        ? organizationName || copy.hero.connectionOk
+        : copy.hero.connectionError;
+  const clientName =
+    detailData?.clientName || detailData?.nom || detailData?.name || tenantData?.clientName || "";
   const pageTitle = organizationName
     ? interpolate(copy.hero.pageTitle, { name: organizationName })
     : copy.hero.pageTitleFallback;
   const footerHint = [
     connectionLabel,
     `${copy.hero.lastSync}: ${lastSyncLabel}`,
-    tenantId ? `${copy.hero.tenantId}: ${tenantId}` : null
-  ].filter(Boolean).join(" · ");
-  const subtitle = clientName && detailData?.clientId
-    ? <button type="button" className={styles.subtitleLink} onClick={openEnterprise}>{clientName}</button>
-    : clientName || null;
+    tenantId ? `${copy.hero.tenantId}: ${tenantId}` : null,
+  ]
+    .filter(Boolean)
+    .join(" · ");
+  const subtitle =
+    clientName && detailData?.clientId ? (
+      <button type="button" className={styles.subtitleLink} onClick={openEnterprise}>
+        {clientName}
+      </button>
+    ) : (
+      clientName || null
+    );
 
   if (!detailData) {
     if (embedded) {
-      return <div className={styles.emptyState}>
-          <Icon icon="mdi:alert-circle" className={styles.emptyIcon} />
-          <h2>{copy.empty.title}</h2>
-          <p>{copy.empty.text}</p>
-        </div>;
-    }
-    return <SolutionDetailPageLayout accent="microsoft" eyebrow={copy.hero.eyebrow} title={copy.empty.title} titleIcon="mdi:microsoft" subtitle={copy.empty.text} navEntries={[]} navAriaLabel={copy.tabs.aria}>
+      return (
         <div className={styles.emptyState}>
           <Icon icon="mdi:alert-circle" className={styles.emptyIcon} />
           <h2>{copy.empty.title}</h2>
           <p>{copy.empty.text}</p>
-          <button type="button" className={pageLayout.iconBtn} onClick={() => onNavigate("Service", { activeTab: "microsoft" })} aria-label={copy.empty.back} title={copy.empty.back}>
+        </div>
+      );
+    }
+    return (
+      <SolutionDetailPageLayout
+        accent="microsoft"
+        eyebrow={copy.hero.eyebrow}
+        title={copy.empty.title}
+        titleIcon="mdi:microsoft"
+        subtitle={copy.empty.text}
+        navEntries={[]}
+        navAriaLabel={copy.tabs.aria}
+      >
+        <div className={styles.emptyState}>
+          <Icon icon="mdi:alert-circle" className={styles.emptyIcon} />
+          <h2>{copy.empty.title}</h2>
+          <p>{copy.empty.text}</p>
+          <button
+            type="button"
+            className={pageLayout.iconBtn}
+            onClick={() => onNavigate("Service", { activeTab: "microsoft" })}
+            aria-label={copy.empty.back}
+            title={copy.empty.back}
+          >
             <Icon icon="mdi:arrow-left" />
           </button>
         </div>
-      </SolutionDetailPageLayout>;
+      </SolutionDetailPageLayout>
+    );
   }
 
-  const extraActions = embedded ? null : <div className={styles.headerMenuWrap} ref={heroActionsMenuRef}>
+  const extraActions = embedded ? null : (
+    <div className={styles.headerMenuWrap} ref={heroActionsMenuRef}>
       <SmartTooltip content={copy.hero.actions}>
-        <button type="button" className={pageLayout.iconBtn} onClick={() => setHeroMenuOpen((open) => !open)} aria-expanded={heroMenuOpen} aria-haspopup="menu" aria-label={copy.hero.actions}>
+        <button
+          type="button"
+          className={pageLayout.iconBtn}
+          onClick={() => setHeroMenuOpen((open) => !open)}
+          aria-expanded={heroMenuOpen}
+          aria-haspopup="menu"
+          aria-label={copy.hero.actions}
+        >
           <Icon icon="mdi:dots-horizontal" />
         </button>
       </SmartTooltip>
-      {heroMenuOpen ? <div className={enterpriseDetailStyles.heroClientMenu} role="menu">
-          <button type="button" className={`${enterpriseDetailStyles.heroMenuItem} ${enterpriseDetailStyles.heroMenuItemDanger}`} role="menuitem" onClick={handleDeleteTenant} disabled={deletingTenant || loading}>
-            <Icon icon={deletingTenant ? "mdi:loading" : "mdi:delete-outline"} className={deletingTenant ? styles.spinning : undefined} />
+      {heroMenuOpen ? (
+        <div className={enterpriseDetailStyles.heroClientMenu} role="menu">
+          <button
+            type="button"
+            className={`${enterpriseDetailStyles.heroMenuItem} ${enterpriseDetailStyles.heroMenuItemDanger}`}
+            role="menuitem"
+            onClick={handleDeleteTenant}
+            disabled={deletingTenant || loading}
+          >
+            <Icon
+              icon={deletingTenant ? "mdi:loading" : "mdi:delete-outline"}
+              className={deletingTenant ? styles.spinning : undefined}
+            />
             <span>{copy.hero.delete}</span>
           </button>
-        </div> : null}
-    </div>;
+        </div>
+      ) : null}
+    </div>
+  );
 
-  const renderSectionContent = () => <>
-      {viewMode === "licences" ? <LicensesTab licences={licences} dashboardMetrics={dashboardMetrics} theme="light" getLicenseDisplayName={getLicenseDisplayName} embedded={embedded} /> : null}
-      {viewMode === "utilisateurs" ? <UsersTab users={users} dashboardMetrics={dashboardMetrics} detailData={detailData} mfaDetails={mfaDetails} theme="light" embedded={embedded} /> : null}
-      {viewMode === "exchange" ? <ExchangeTab exchangeData={periodExchangeData} theme="light" embedded={embedded} /> : null}
-      {viewMode === "teams" ? <TeamsTab teamsData={periodTeamsData} theme="light" embedded={embedded} /> : null}
-      {viewMode === "onedrive" ? <OneDriveTab onedriveData={onedriveData} theme="light" embedded={embedded} /> : null}
-      {viewMode === "sharepoint" ? <SharePointTab sharepointData={sharepointData} theme="light" embedded={embedded} /> : null}
-      {viewMode === "securite" ? <SecuriteTab securityData={securityData} users={users} mfaDetails={mfaDetails} clientId={detailData?.clientId} theme="light" embedded={embedded} /> : null}
-    </>;
+  const renderSectionContent = () => (
+    <>
+      {viewMode === "licences" ? (
+        <LicensesTab
+          licences={licences}
+          dashboardMetrics={dashboardMetrics}
+          theme="light"
+          getLicenseDisplayName={getLicenseDisplayName}
+          embedded={embedded}
+        />
+      ) : null}
+      {viewMode === "utilisateurs" ? (
+        <UsersTab
+          users={users}
+          dashboardMetrics={dashboardMetrics}
+          detailData={detailData}
+          mfaDetails={mfaDetails}
+          theme="light"
+          embedded={embedded}
+        />
+      ) : null}
+      {viewMode === "exchange" ? (
+        <ExchangeTab exchangeData={periodExchangeData} theme="light" embedded={embedded} />
+      ) : null}
+      {viewMode === "teams" ? (
+        <TeamsTab teamsData={periodTeamsData} theme="light" embedded={embedded} />
+      ) : null}
+      {viewMode === "onedrive" ? (
+        <OneDriveTab onedriveData={onedriveData} theme="light" embedded={embedded} />
+      ) : null}
+      {viewMode === "sharepoint" ? (
+        <SharePointTab sharepointData={sharepointData} theme="light" embedded={embedded} />
+      ) : null}
+      {viewMode === "securite" ? (
+        <SecuriteTab
+          securityData={securityData}
+          users={users}
+          mfaDetails={mfaDetails}
+          clientId={detailData?.clientId}
+          theme="light"
+          embedded={embedded}
+        />
+      ) : null}
+    </>
+  );
 
   if (embedded) {
     const tabSections = TENANT_SECTIONS.map((section) => ({
       id: section.id,
       icon: section.icon,
-      label: copy.tabs[section.id]
+      label: copy.tabs[section.id],
     }));
-    return <div className={`${styles.tenantVars} ${styles.tenantVarsFill} ${styles.embeddedShell}`}>
+    return (
+      <div className={`${styles.tenantVars} ${styles.tenantVarsFill} ${styles.embeddedShell}`}>
         <nav
           ref={embeddedTabsTrackRef}
           className={styles.embeddedTabs}
@@ -754,33 +893,68 @@ export default function TenantDetailPage({
               transform: `translate3d(${embeddedTabsIndicator.left}px, ${embeddedTabsIndicator.top}px, 0)`,
               width: embeddedTabsIndicator.width || undefined,
               height: embeddedTabsIndicator.height || undefined,
-              opacity: embeddedIndicatorReliable ? 1 : 0
+              opacity: embeddedIndicatorReliable ? 1 : 0,
             }}
             aria-hidden
           />
           {tabSections.map((section) => {
-          const active = viewMode === section.id;
-          return <button key={section.id} type="button" className={`${styles.embeddedTab} ${active ? styles.embeddedTabActive : ""}`} aria-current={active ? "page" : undefined} onClick={() => setViewMode(section.id)}>
+            const active = viewMode === section.id;
+            return (
+              <button
+                key={section.id}
+                type="button"
+                className={`${styles.embeddedTab} ${active ? styles.embeddedTabActive : ""}`}
+                aria-current={active ? "page" : undefined}
+                onClick={() => setViewMode(section.id)}
+              >
                 <Icon icon={section.icon} className={styles.embeddedTabIcon} aria-hidden />
                 <span className={styles.embeddedTabLabel}>{section.label}</span>
-              </button>;
-        })}
+              </button>
+            );
+          })}
         </nav>
         <div className={styles.embeddedBody}>
-          {loading && !syncing ? <div className={styles.embeddedLoading}>
+          {loading && !syncing ? (
+            <div className={styles.embeddedLoading}>
               <Icon icon="mdi:loading" className={styles.spinning} aria-hidden />
               <span>{syncStatus || copy.loading}</span>
-            </div> : <div key={viewMode} className={`${styles.embeddedBodyInner} ${sectionContentEnter ? styles.embeddedFadeIn : styles.embeddedFadePending}`}>
+            </div>
+          ) : (
+            <div
+              key={viewMode}
+              className={`${styles.embeddedBodyInner} ${sectionContentEnter ? styles.embeddedFadeIn : styles.embeddedFadePending}`}
+            >
               {renderSectionContent()}
-            </div>}
+            </div>
+          )}
         </div>
         {footerHint ? <p className={styles.embeddedFooter}>{footerHint}</p> : null}
-      </div>;
+      </div>
+    );
   }
 
-  return <SolutionDetailPageLayout accent="microsoft" eyebrow={copy.hero.eyebrow} title={pageTitle} titleIcon="mdi:microsoft" subtitle={subtitle} loading={loading && !syncing} refreshing={syncing} loadingMessage={syncStatus || (syncing ? copy.hero.syncing : copy.loading)} onRefresh={handleSync} refreshLabel={copy.hero.sync} extraActions={extraActions} footerHint={footerHint} navEntries={navEntries} activeSection={viewMode} onSectionChange={setViewMode} navAriaLabel={copy.tabs.aria}>
+  return (
+    <SolutionDetailPageLayout
+      accent="microsoft"
+      eyebrow={copy.hero.eyebrow}
+      title={pageTitle}
+      titleIcon="mdi:microsoft"
+      subtitle={subtitle}
+      loading={loading && !syncing}
+      refreshing={syncing}
+      loadingMessage={syncStatus || (syncing ? copy.hero.syncing : copy.loading)}
+      onRefresh={handleSync}
+      refreshLabel={copy.hero.sync}
+      extraActions={extraActions}
+      footerHint={footerHint}
+      navEntries={navEntries}
+      activeSection={viewMode}
+      onSectionChange={setViewMode}
+      navAriaLabel={copy.tabs.aria}
+    >
       <div className={`${styles.tenantVars} ${styles.tenantPane}`} key={viewMode}>
         {renderSectionContent()}
       </div>
-    </SolutionDetailPageLayout>;
+    </SolutionDetailPageLayout>
+  );
 }

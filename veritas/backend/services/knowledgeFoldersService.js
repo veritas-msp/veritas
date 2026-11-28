@@ -45,7 +45,7 @@ function mapFolderRow(row, extras = {}) {
     clients: extras.clients || [],
     contacts: extras.contacts || [],
     clientTags: extras.clientTags || [],
-    contactTags: extras.contactTags || []
+    contactTags: extras.contactTags || [],
   };
 }
 
@@ -56,20 +56,24 @@ export function buildFolderTree(folders) {
     if (!byParent.has(key)) byParent.set(key, []);
     byParent.get(key).push(folder);
   }
-  const nest = parentId => (byParent.get(parentId || "root") || []).map(folder => {
-    const children = nest(folder.id);
-    const nestedCount = children.reduce((sum, child) => sum + (Number(child.articleCount) || 0), 0);
-    return {
-      ...folder,
-      articleCount: (Number(folder.articleCount) || 0) + nestedCount,
-      children
-    };
-  });
+  const nest = (parentId) =>
+    (byParent.get(parentId || "root") || []).map((folder) => {
+      const children = nest(folder.id);
+      const nestedCount = children.reduce(
+        (sum, child) => sum + (Number(child.articleCount) || 0),
+        0,
+      );
+      return {
+        ...folder,
+        articleCount: (Number(folder.articleCount) || 0) + nestedCount,
+        children,
+      };
+    });
   return nest(null);
 }
 
 function mapTagRows(rows) {
-  return rows.map(row => ({ id: row.id, label: row.label || "", color: row.color || null }));
+  return rows.map((row) => ({ id: row.id, label: row.label || "", color: row.color || null }));
 }
 
 export async function listFolderAudience(folderId) {
@@ -80,7 +84,7 @@ export async function listFolderAudience(folderId) {
          JOIN v_b_clients c ON c.id = k.client_id
         WHERE k.folder_id = $1
         ORDER BY c.name NULLS LAST`,
-      [folderId]
+      [folderId],
     ),
     pool.query(
       `SELECT ct.id,
@@ -90,42 +94,52 @@ export async function listFolderAudience(folderId) {
          JOIN v_b_contacts ct ON ct.id = k.contact_id
         WHERE k.folder_id = $1
         ORDER BY ct.nom NULLS LAST, ct.prenom NULLS LAST`,
-      [folderId]
+      [folderId],
     ),
-    pool.query(
-      `SELECT t.id, t.label, t.color
+    pool
+      .query(
+        `SELECT t.id, t.label, t.color
          FROM v_b_knowledge_folder_client_tags k
          JOIN v_b_client_tags t ON t.id = k.tag_id
         WHERE k.folder_id = $1
         ORDER BY t.label`,
-      [folderId]
-    ).catch(err => (err.code === "42P01" ? { rows: [] } : Promise.reject(err))),
-    pool.query(
-      `SELECT t.id, t.label, t.color
+        [folderId],
+      )
+      .catch((err) => (err.code === "42P01" ? { rows: [] } : Promise.reject(err))),
+    pool
+      .query(
+        `SELECT t.id, t.label, t.color
          FROM v_b_knowledge_folder_contact_tags k
          JOIN v_b_client_tags t ON t.id = k.tag_id
         WHERE k.folder_id = $1
         ORDER BY t.label`,
-      [folderId]
-    ).catch(err => (err.code === "42P01" ? { rows: [] } : Promise.reject(err)))
+        [folderId],
+      )
+      .catch((err) => (err.code === "42P01" ? { rows: [] } : Promise.reject(err))),
   ]);
   return {
-    clients: clients.rows.map(row => ({ id: row.id, name: row.name || `#${row.id}` })),
-    contacts: contacts.rows.map(row => ({
+    clients: clients.rows.map((row) => ({ id: row.id, name: row.name || `#${row.id}` })),
+    contacts: contacts.rows.map((row) => ({
       id: row.id,
       name: String(row.name || "").trim() || `#${row.id}`,
-      email: row.email || null
+      email: row.email || null,
     })),
     clientTags: mapTagRows(clientTags.rows),
     contactTags: mapTagRows(contactTags.rows),
-    clientIds: clients.rows.map(row => row.id),
-    contactIds: contacts.rows.map(row => row.id),
-    clientTagIds: clientTags.rows.map(row => row.id),
-    contactTagIds: contactTags.rows.map(row => row.id)
+    clientIds: clients.rows.map((row) => row.id),
+    contactIds: contacts.rows.map((row) => row.id),
+    clientTagIds: clientTags.rows.map((row) => row.id),
+    contactTagIds: contactTags.rows.map((row) => row.id),
   };
 }
 
-export async function replaceFolderAudience(folderId, clientIds, contactIds, clientTagIds, contactTagIds) {
+export async function replaceFolderAudience(
+  folderId,
+  clientIds,
+  contactIds,
+  clientTagIds,
+  contactTagIds,
+) {
   const clients = uniqueIds(clientIds, true);
   const contacts = uniqueIds(contactIds, true);
   const clientTags = uniqueIds(clientTagIds, false).filter(isUuid);
@@ -133,13 +147,15 @@ export async function replaceFolderAudience(folderId, clientIds, contactIds, cli
   await pool.query(`DELETE FROM v_b_knowledge_folder_clients WHERE folder_id = $1`, [folderId]);
   await pool.query(`DELETE FROM v_b_knowledge_folder_contacts WHERE folder_id = $1`, [folderId]);
   await pool.query(`DELETE FROM v_b_knowledge_folder_client_tags WHERE folder_id = $1`, [folderId]);
-  await pool.query(`DELETE FROM v_b_knowledge_folder_contact_tags WHERE folder_id = $1`, [folderId]);
+  await pool.query(`DELETE FROM v_b_knowledge_folder_contact_tags WHERE folder_id = $1`, [
+    folderId,
+  ]);
   for (const clientId of clients) {
     await pool.query(
       `INSERT INTO v_b_knowledge_folder_clients (folder_id, client_id)
        VALUES ($1, $2)
        ON CONFLICT DO NOTHING`,
-      [folderId, clientId]
+      [folderId, clientId],
     );
   }
   for (const contactId of contacts) {
@@ -147,7 +163,7 @@ export async function replaceFolderAudience(folderId, clientIds, contactIds, cli
       `INSERT INTO v_b_knowledge_folder_contacts (folder_id, contact_id)
        VALUES ($1, $2)
        ON CONFLICT DO NOTHING`,
-      [folderId, contactId]
+      [folderId, contactId],
     );
   }
   for (const tagId of clientTags) {
@@ -155,7 +171,7 @@ export async function replaceFolderAudience(folderId, clientIds, contactIds, cli
       `INSERT INTO v_b_knowledge_folder_client_tags (folder_id, tag_id)
        VALUES ($1, $2)
        ON CONFLICT DO NOTHING`,
-      [folderId, tagId]
+      [folderId, tagId],
     );
   }
   for (const tagId of contactTags) {
@@ -163,10 +179,15 @@ export async function replaceFolderAudience(folderId, clientIds, contactIds, cli
       `INSERT INTO v_b_knowledge_folder_contact_tags (folder_id, tag_id)
        VALUES ($1, $2)
        ON CONFLICT DO NOTHING`,
-      [folderId, tagId]
+      [folderId, tagId],
     );
   }
-  return { clientIds: clients, contactIds: contacts, clientTagIds: clientTags, contactTagIds: contactTags };
+  return {
+    clientIds: clients,
+    contactIds: contacts,
+    clientTagIds: clientTags,
+    contactTagIds: contactTags,
+  };
 }
 
 export async function listKnowledgeFolders() {
@@ -175,15 +196,17 @@ export async function listKnowledgeFolders() {
     `SELECT f.*,
             (SELECT COUNT(*)::int FROM v_b_knowledge_articles a WHERE a.folder_id = f.id) AS article_count
        FROM v_b_knowledge_folders f
-      ORDER BY f.sort_order ASC, lower(f.name) ASC`
+      ORDER BY f.sort_order ASC, lower(f.name) ASC`,
   );
-  const folders = rows.map(row => mapFolderRow(row));
+  const folders = rows.map((row) => mapFolderRow(row));
   return { folders, tree: buildFolderTree(folders) };
 }
 
 export async function getKnowledgeFolder(folderId) {
   await ensureKnowledgeArticlesSchema();
-  const { rows } = await pool.query(`SELECT * FROM v_b_knowledge_folders WHERE id = $1`, [folderId]);
+  const { rows } = await pool.query(`SELECT * FROM v_b_knowledge_folders WHERE id = $1`, [
+    folderId,
+  ]);
   const row = rows[0];
   if (!row) return null;
   const audience = await listFolderAudience(folderId);
@@ -204,9 +227,9 @@ export async function getFolderBreadcrumb(folderId) {
         WHERE c.depth < $2
      )
      SELECT id, name FROM chain ORDER BY depth DESC`,
-    [folderId, MAX_DEPTH]
+    [folderId, MAX_DEPTH],
   );
-  return rows.map(row => ({ id: row.id, name: row.name || "" }));
+  return rows.map((row) => ({ id: row.id, name: row.name || "" }));
 }
 
 export async function getFolderChain(folderId) {
@@ -223,9 +246,9 @@ export async function getFolderChain(folderId) {
         WHERE c.inherit_sharing = TRUE AND c.depth < $2
      )
      SELECT * FROM chain ORDER BY depth ASC`,
-    [folderId, MAX_DEPTH]
+    [folderId, MAX_DEPTH],
   );
-  return rows.map(row => mapFolderRow(row));
+  return rows.map((row) => mapFolderRow(row));
 }
 
 export async function getInheritedFolderAudience(folderId) {
@@ -242,13 +265,17 @@ export async function getInheritedFolderAudience(folderId) {
     visibleToAgents = visibleToAgents || folder.visibleToAgents;
     visibleToAllClients = visibleToAllClients || folder.visibleToAllClients;
     visibleToAllContacts = visibleToAllContacts || folder.visibleToAllContacts;
-    audience.clientIds.forEach(id => clientIds.add(id));
-    audience.contactIds.forEach(id => contactIds.add(id));
-    (audience.clientTags || []).forEach(tag => clientTags.set(String(tag.id), tag));
-    (audience.contactTags || []).forEach(tag => contactTags.set(String(tag.id), tag));
+    audience.clientIds.forEach((id) => clientIds.add(id));
+    audience.contactIds.forEach((id) => contactIds.add(id));
+    (audience.clientTags || []).forEach((tag) => clientTags.set(String(tag.id), tag));
+    (audience.contactTags || []).forEach((tag) => contactTags.set(String(tag.id), tag));
   }
   return {
-    folders: chain.map(folder => ({ id: folder.id, name: folder.name, inheritSharing: folder.inheritSharing })),
+    folders: chain.map((folder) => ({
+      id: folder.id,
+      name: folder.name,
+      inheritSharing: folder.inheritSharing,
+    })),
     visibleToAgents,
     visibleToAllClients,
     visibleToAllContacts,
@@ -257,13 +284,15 @@ export async function getInheritedFolderAudience(folderId) {
     clientTags: [...clientTags.values()],
     contactTags: [...contactTags.values()],
     clientTagIds: [...clientTags.keys()],
-    contactTagIds: [...contactTags.keys()]
+    contactTagIds: [...contactTags.keys()],
   };
 }
 
 async function folderExists(folderId) {
   if (!isUuid(folderId)) return false;
-  const { rows } = await pool.query(`SELECT 1 FROM v_b_knowledge_folders WHERE id = $1`, [folderId]);
+  const { rows } = await pool.query(`SELECT 1 FROM v_b_knowledge_folders WHERE id = $1`, [
+    folderId,
+  ]);
   return rows.length > 0;
 }
 
@@ -282,7 +311,7 @@ async function wouldCreateCycle(folderId, parentId) {
         WHERE c.depth < $3
      )
      SELECT 1 FROM chain WHERE id = $2`,
-    [parentId, folderId, MAX_DEPTH]
+    [parentId, folderId, MAX_DEPTH],
   );
   return rows.length > 0;
 }
@@ -292,7 +321,7 @@ async function nextSortOrder(parentId) {
     `SELECT COALESCE(MAX(sort_order), -1) + 1 AS next
        FROM v_b_knowledge_folders
       WHERE parent_id IS NOT DISTINCT FROM $1`,
-    [parentId]
+    [parentId],
   );
   return Number(rows[0]?.next) || 0;
 }
@@ -317,7 +346,7 @@ export async function createKnowledgeFolder({ name, parentId, icon } = {}) {
     `INSERT INTO v_b_knowledge_folders (name, parent_id, sort_order, icon)
      VALUES ($1, $2, $3, $4)
      RETURNING *`,
-    [title.slice(0, 120), parent, sortOrder, iconName]
+    [title.slice(0, 120), parent, sortOrder, iconName],
   );
   return mapFolderRow(rows[0], { clientIds: [], contactIds: [], clients: [], contacts: [] });
 }
@@ -346,13 +375,19 @@ export async function updateKnowledgeFolder(folderId, patch = {}) {
       throw err;
     }
   }
-  const inheritSharing = patch.inheritSharing != null ? Boolean(patch.inheritSharing) : existing.inheritSharing;
-  const visibleToAgents = patch.visibleToAgents != null ? Boolean(patch.visibleToAgents) : existing.visibleToAgents;
-  const visibleToAllClients = patch.visibleToAllClients != null ? Boolean(patch.visibleToAllClients) : existing.visibleToAllClients;
-  const visibleToAllContacts = patch.visibleToAllContacts != null ? Boolean(patch.visibleToAllContacts) : existing.visibleToAllContacts;
-  const icon = patch.icon !== undefined
-    ? normalizeKnowledgeIcon(patch.icon)
-    : existing.icon;
+  const inheritSharing =
+    patch.inheritSharing != null ? Boolean(patch.inheritSharing) : existing.inheritSharing;
+  const visibleToAgents =
+    patch.visibleToAgents != null ? Boolean(patch.visibleToAgents) : existing.visibleToAgents;
+  const visibleToAllClients =
+    patch.visibleToAllClients != null
+      ? Boolean(patch.visibleToAllClients)
+      : existing.visibleToAllClients;
+  const visibleToAllContacts =
+    patch.visibleToAllContacts != null
+      ? Boolean(patch.visibleToAllContacts)
+      : existing.visibleToAllContacts;
+  const icon = patch.icon !== undefined ? normalizeKnowledgeIcon(patch.icon) : existing.icon;
   let sortOrder = existing.sortOrder;
   if (patch.sortOrder != null && Number.isFinite(Number(patch.sortOrder))) {
     sortOrder = Number(patch.sortOrder);
@@ -372,15 +407,30 @@ export async function updateKnowledgeFolder(folderId, patch = {}) {
             updated_at = NOW()
       WHERE id = $1
       RETURNING *`,
-    [folderId, name, parentId, inheritSharing, visibleToAgents, visibleToAllClients, visibleToAllContacts, icon, sortOrder]
+    [
+      folderId,
+      name,
+      parentId,
+      inheritSharing,
+      visibleToAgents,
+      visibleToAllClients,
+      visibleToAllContacts,
+      icon,
+      sortOrder,
+    ],
   );
-  if (patch.clientIds != null || patch.contactIds != null || patch.clientTagIds != null || patch.contactTagIds != null) {
+  if (
+    patch.clientIds != null ||
+    patch.contactIds != null ||
+    patch.clientTagIds != null ||
+    patch.contactTagIds != null
+  ) {
     await replaceFolderAudience(
       folderId,
       patch.clientIds != null ? patch.clientIds : existing.clientIds,
       patch.contactIds != null ? patch.contactIds : existing.contactIds,
       patch.clientTagIds != null ? patch.clientTagIds : existing.clientTagIds,
-      patch.contactTagIds != null ? patch.contactTagIds : existing.contactTagIds
+      patch.contactTagIds != null ? patch.contactTagIds : existing.contactTagIds,
     );
   }
   const audience = await listFolderAudience(folderId);
@@ -392,7 +442,10 @@ export async function deleteKnowledgeFolder(folderId) {
   const client = await pool.connect();
   try {
     await client.query("BEGIN");
-    const { rows } = await client.query(`SELECT id, parent_id FROM v_b_knowledge_folders WHERE id = $1`, [folderId]);
+    const { rows } = await client.query(
+      `SELECT id, parent_id FROM v_b_knowledge_folders WHERE id = $1`,
+      [folderId],
+    );
     if (!rows[0]) {
       await client.query("ROLLBACK");
       return false;
@@ -400,11 +453,11 @@ export async function deleteKnowledgeFolder(folderId) {
     const parentId = rows[0].parent_id || null;
     await client.query(
       `UPDATE v_b_knowledge_articles SET folder_id = $2, updated_at = NOW() WHERE folder_id = $1`,
-      [folderId, parentId]
+      [folderId, parentId],
     );
     await client.query(
       `UPDATE v_b_knowledge_folders SET parent_id = $2, updated_at = NOW() WHERE parent_id = $1`,
-      [folderId, parentId]
+      [folderId, parentId],
     );
     await client.query(`DELETE FROM v_b_knowledge_folders WHERE id = $1`, [folderId]);
     await client.query("COMMIT");
@@ -441,7 +494,7 @@ export async function reorderKnowledgeFolders(parentId, orderedIds) {
         `UPDATE v_b_knowledge_folders
             SET parent_id = $2, sort_order = $3, updated_at = NOW()
           WHERE id = $1`,
-        [ids[i], parent, i]
+        [ids[i], parent, i],
       );
     }
     await client.query("COMMIT");

@@ -7,7 +7,12 @@ import { deleteCampaign, updateClientCampaign } from "../../api/campaigns";
 import API_BASE_URL from "../../config";
 import MspDashboardSkeleton from "../Misc/Skeleton/MspDashboardSkeleton";
 import ConfirmModal from "../Misc/ConfirmModal/ConfirmModal";
-import { UiKitCrmListToolbar, UiKitEmptyState, UiKitTable, uiKitTableStyles as tableKit } from "../UiKit";
+import {
+  UiKitCrmListToolbar,
+  UiKitEmptyState,
+  UiKitTable,
+  uiKitTableStyles as tableKit,
+} from "../UiKit";
 import layout from "../EnterprisesPage/EnterprisesPage.module.css";
 import styles from "./AntivirusMspDashboard.module.css";
 import CyberBulkBar from "./CyberBulkBar";
@@ -18,7 +23,11 @@ import SortableHeader from "../Misc/SortableHeader/SortableHeader";
 import { cycleSortState } from "../Misc/SortableHeader/cycleSortState";
 
 function getClientNameForSort(value) {
-  return (value || "").toString().trim().replace(/^\d+\s*[-\s]*\s*/, "").toLowerCase();
+  return (value || "")
+    .toString()
+    .trim()
+    .replace(/^\d+\s*[-\s]*\s*/, "")
+    .toLowerCase();
 }
 function buildCampaignStats(campaigns = []) {
   const list = Array.isArray(campaigns) ? campaigns : [];
@@ -26,16 +35,16 @@ function buildCampaignStats(campaigns = []) {
     en_preparation: 0,
     active: 0,
     suspendue: 0,
-    inactive: 0
+    inactive: 0,
   };
-  list.forEach(campaign => {
+  list.forEach((campaign) => {
     if (statusCounts[campaign.status] != null) statusCounts[campaign.status] += 1;
   });
   const issues = statusCounts.suspendue;
   return {
     total: list.length,
     statusCounts,
-    issues
+    issues,
   };
 }
 function formatClientDisplay(value) {
@@ -48,11 +57,9 @@ export default function CampaignsMspDashboard({
   loading = false,
   onViewCampaign,
   onAddCampaign,
-  onCampaignsChanged
+  onCampaignsChanged,
 }) {
-  const {
-    formatDate
-  } = useAppFormatters();
+  const { formatDate } = useAppFormatters();
   const campaignsCopy = copy?.campaigns;
   const msp = copy?.msp;
   const [search, setSearch] = useState("");
@@ -70,10 +77,15 @@ export default function CampaignsMspDashboard({
     let rows = [...campaigns];
     if (search.trim()) {
       const query = search.toLowerCase();
-      rows = rows.filter(campaign => campaign.client_name && campaign.client_name.toLowerCase().includes(query) || campaign.name && campaign.name.toLowerCase().includes(query) || campaign.type && copy.getCampaignTypeLabel(campaign.type).toLowerCase().includes(query));
+      rows = rows.filter(
+        (campaign) =>
+          (campaign.client_name && campaign.client_name.toLowerCase().includes(query)) ||
+          (campaign.name && campaign.name.toLowerCase().includes(query)) ||
+          (campaign.type && copy.getCampaignTypeLabel(campaign.type).toLowerCase().includes(query)),
+      );
     }
     if (statusFilter !== "all") {
-      rows = rows.filter(campaign => campaign.status === statusFilter);
+      rows = rows.filter((campaign) => campaign.status === statusFilter);
     }
     return rows;
   }, [campaigns, search, statusFilter, copy]);
@@ -117,10 +129,10 @@ export default function CampaignsMspDashboard({
     clearSelection,
     toggleItem,
     toggleMany,
-    selectAll
+    selectAll,
   } = useCyberBulkSelection(sortedRows);
-  const pageIds = useMemo(() => paginatedRows.map(campaign => campaign.id), [paginatedRows]);
-  const allOnPageSelected = pageIds.length > 0 && pageIds.every(id => selectedIds.has(id));
+  const pageIds = useMemo(() => paginatedRows.map((campaign) => campaign.id), [paginatedRows]);
+  const allOnPageSelected = pageIds.length > 0 && pageIds.every((id) => selectedIds.has(id));
   const toggleSelectAllOnPage = () => {
     toggleMany(pageIds, !allOnPageSelected);
   };
@@ -131,32 +143,32 @@ export default function CampaignsMspDashboard({
   useEffect(() => {
     if (currentPage > totalPages) setCurrentPage(totalPages);
   }, [currentPage, totalPages]);
-  const handleSort = column => {
+  const handleSort = (column) => {
     const next = cycleSortState({
       column,
       sortBy,
       sortDirection,
       defaultSortBy: "start_date",
-      defaultSortDirection: "asc"
+      defaultSortDirection: "asc",
     });
     setSortBy(next.sortBy);
     setSortDirection(next.sortDirection);
   };
-  const formatDisplayDate = value => {
+  const formatDisplayDate = (value) => {
     if (!value) return "-";
     return formatDate(value) || "-";
   };
   const reload = useCallback(async () => {
     await onCampaignsChanged?.();
   }, [onCampaignsChanged]);
-  const handleBulkEdit = async fields => {
+  const handleBulkEdit = async (fields) => {
     let updated = 0;
     let failed = 0;
     for (const campaign of selectedItems) {
       try {
         await updateClientCampaign(campaign.client_id, campaign.id, {
           ...campaign,
-          ...fields
+          ...fields,
         });
         updated += 1;
       } catch {
@@ -193,8 +205,10 @@ export default function CampaignsMspDashboard({
     }
   };
   const handleBulkRefresh = async () => {
-    const msCampaigns = selectedItems.filter(campaign => campaign.type === "microsoft_security" && campaign.client_id);
-    const clientIds = [...new Set(msCampaigns.map(campaign => campaign.client_id))];
+    const msCampaigns = selectedItems.filter(
+      (campaign) => campaign.type === "microsoft_security" && campaign.client_id,
+    );
+    const clientIds = [...new Set(msCampaigns.map((campaign) => campaign.client_id))];
     if (clientIds.length === 0) {
       toast.info(copy.bulk.toasts.refreshNone);
       return;
@@ -211,16 +225,19 @@ export default function CampaignsMspDashboard({
         try {
           const endDate = new Date();
           const startDate = new Date(endDate.getTime() - 30 * 24 * 60 * 60 * 1000);
-          const response = await fetch(`${API_BASE_URL}/office365/sync-all?clientId=${clientId}&period=D30&startDate=${startDate.toISOString()}&endDate=${endDate.toISOString()}`, {
-            method: "GET",
-            credentials: "include",
-            signal: controller.signal
-          });
+          const response = await fetch(
+            `${API_BASE_URL}/office365/sync-all?clientId=${clientId}&period=D30&startDate=${startDate.toISOString()}&endDate=${endDate.toISOString()}`,
+            {
+              method: "GET",
+              credentials: "include",
+              signal: controller.signal,
+            },
+          );
           if (!response.ok) throw new Error(`HTTP ${response.status}`);
-          success += msCampaigns.filter(campaign => campaign.client_id === clientId).length;
+          success += msCampaigns.filter((campaign) => campaign.client_id === clientId).length;
         } catch (error) {
           if (error?.name === "AbortError") break;
-          failed += msCampaigns.filter(campaign => campaign.client_id === clientId).length;
+          failed += msCampaigns.filter((campaign) => campaign.client_id === clientId).length;
         }
       }
       if (controller.signal.aborted) return;
@@ -238,9 +255,15 @@ export default function CampaignsMspDashboard({
   };
   if (!campaignsCopy || !msp) return null;
   const statusFilterItems = copy.campaignStatusFilters || [];
-  return <div className={styles.dashboard}>
+  return (
+    <div className={styles.dashboard}>
       {loading ? (
-        <MspDashboardSkeleton rows={8} chipCount={0} columnCount={8} label={campaignsCopy.loading} />
+        <MspDashboardSkeleton
+          rows={8}
+          chipCount={0}
+          columnCount={8}
+          label={campaignsCopy.loading}
+        />
       ) : (
         <div className={layout.listBody}>
           <div className={layout.listArea}>
@@ -252,16 +275,26 @@ export default function CampaignsMspDashboard({
                 searchPlaceholder={campaignsCopy.searchPlaceholder}
                 searchAriaLabel={campaignsCopy.searchPlaceholder}
                 clearSearchLabel={msp.clearSearch || "Effacer"}
-                filters={statusFilterItems.map(item => {
+                filters={statusFilterItems.map((item) => {
                   const count = stats.statusCounts[item.id] || 0;
                   const active = statusFilter === item.id;
-                  return <button key={item.id} type="button" className={`${layout.statusChip} ${active ? layout.statusChipActive : ""} ${count === 0 ? layout.statusChipDisabled : ""}`} onClick={() => setStatusFilter(item.id === statusFilter ? "all" : item.id)} disabled={count === 0}>
-                      <span className={`${layout.statusChipIcon} ${layout[`kpiIcon_${item.kpiTone}`]}`}>
+                  return (
+                    <button
+                      key={item.id}
+                      type="button"
+                      className={`${layout.statusChip} ${active ? layout.statusChipActive : ""} ${count === 0 ? layout.statusChipDisabled : ""}`}
+                      onClick={() => setStatusFilter(item.id === statusFilter ? "all" : item.id)}
+                      disabled={count === 0}
+                    >
+                      <span
+                        className={`${layout.statusChipIcon} ${layout[`kpiIcon_${item.kpiTone}`]}`}
+                      >
                         <Icon icon={item.icon} />
                       </span>
                       <span className={layout.statusChipLabel}>{item.label}</span>
                       <span className={layout.statusChipCount}>{count}</span>
-                    </button>;
+                    </button>
+                  );
                 })}
                 createAction={
                   onAddCampaign
@@ -269,7 +302,7 @@ export default function CampaignsMspDashboard({
                         label: copy.heroActions?.addCampaign || campaignsCopy.emptyCta,
                         ariaLabel: copy.heroActions?.addCampaign || campaignsCopy.emptyCta,
                         onClick: onAddCampaign,
-                        icon: "mdi:plus"
+                        icon: "mdi:plus",
                       }
                     : null
                 }
@@ -280,8 +313,14 @@ export default function CampaignsMspDashboard({
                   <UiKitEmptyState
                     bare
                     icon="mdi:bullhorn-outline"
-                    title={campaigns.length === 0 ? campaignsCopy.emptyTitle : msp.antivirus.noResultsTitle}
-                    text={campaigns.length === 0 ? campaignsCopy.emptyText : msp.antivirus.noResultsText}
+                    title={
+                      campaigns.length === 0
+                        ? campaignsCopy.emptyTitle
+                        : msp.antivirus.noResultsTitle
+                    }
+                    text={
+                      campaigns.length === 0 ? campaignsCopy.emptyText : msp.antivirus.noResultsText
+                    }
                   />
                   {campaigns.length === 0 && onAddCampaign ? (
                     <button type="button" className={layout.primaryBtn} onClick={onAddCampaign}>
@@ -295,66 +334,179 @@ export default function CampaignsMspDashboard({
                   <UiKitTable
                     fill
                     className={tableKit.tableListFill}
-                    deps={[paginatedRows.length, pageSize, search, statusFilter, sortBy, sortDirection]}
+                    deps={[
+                      paginatedRows.length,
+                      pageSize,
+                      search,
+                      statusFilter,
+                      sortBy,
+                      sortDirection,
+                    ]}
                   >
-                      <table className={`${tableKit.table} ${tableKit.tableList} ${styles.table}`}>
-                        <thead>
-                          <tr>
-                            <th className={styles.checkboxCell}>
-                              <input type="checkbox" className={styles.rowCheckbox} checked={allOnPageSelected} onChange={toggleSelectAllOnPage} aria-label={copy.bulk.selectAll} />
-                            </th>
-                            <SortableHeader buttonClassName={styles.thBtn} column="client_name" label={campaignsCopy.table.enterprise} sortBy={sortBy} sortDirection={sortDirection} onSort={handleSort} />
-                            <SortableHeader buttonClassName={styles.thBtn} column="name" label={campaignsCopy.table.name} sortBy={sortBy} sortDirection={sortDirection} onSort={handleSort} />
-                            <SortableHeader buttonClassName={styles.thBtn} column="type" label={campaignsCopy.table.type} sortBy={sortBy} sortDirection={sortDirection} onSort={handleSort} />
-                            <SortableHeader buttonClassName={styles.thBtn} column="status" label={campaignsCopy.table.status} sortBy={sortBy} sortDirection={sortDirection} onSort={handleSort} />
-                            <SortableHeader buttonClassName={styles.thBtn} column="start_date" label={campaignsCopy.table.startDate} sortBy={sortBy} sortDirection={sortDirection} onSort={handleSort} />
-                            <SortableHeader buttonClassName={styles.thBtn} column="end_date" label={campaignsCopy.table.endDate} sortBy={sortBy} sortDirection={sortDirection} onSort={handleSort} />
-                            <SortableHeader buttonClassName={styles.thBtn} column="global_progress" label={campaignsCopy.table.progress} sortBy={sortBy} sortDirection={sortDirection} onSort={handleSort} />
-                            <SortableHeader buttonClassName={styles.thBtn} column="created_at" label={campaignsCopy.table.createdAt} sortBy={sortBy} sortDirection={sortDirection} onSort={handleSort} />
-                            <th className={styles.rowOpenCell} aria-label={campaignsCopy.openDetail || "Détail"} />
-                          </tr>
-                        </thead>
-                        <tbody>
-                          {paginatedRows.map(campaign => {
-                        const statusMeta = copy.getCampaignStatusMeta(campaign.status);
-                        const openRow = () => onViewCampaign?.(campaign);
-                        const isSelected = selectedIds.has(campaign.id);
-                        return <tr key={campaign.id} className={`${styles.tableRow} ${isSelected ? styles.selectedRow : ""}`} onClick={openRow} onMouseDown={e => {
-                          if (e.button === 1) {
-                            e.preventDefault();
-                            onViewCampaign?.(campaign, {
-                              background: true
-                            });
-                          }
-                        }} onKeyDown={e => {
-                          if (e.key === "Enter" || e.key === " ") {
-                            e.preventDefault();
-                            openRow();
-                          }
-                        }} role="button" tabIndex={0}>
-                                <td className={styles.checkboxCell} onClick={e => e.stopPropagation()} onMouseDown={e => e.stopPropagation()}>
-                                  <input type="checkbox" className={styles.rowCheckbox} checked={isSelected} onChange={e => toggleItem(campaign.id, e.target.checked)} onClick={e => e.stopPropagation()} aria-label={copy.formatBulkSelectRow(campaign.name || campaign.client_name)} />
-                                </td>
-                                <td className={styles.cellName}>{formatClientDisplay(campaign.client_name || `Client ${campaign.client_id}`)}</td>
-                                <td>{campaign.name || "-"}</td>
-                                <td className={styles.cellMuted}>{copy.getCampaignTypeLabel(campaign.type) || campaign.type || "-"}</td>
-                                <td>{statusMeta.label}</td>
-                                <td className={styles.cellMuted}>{formatDisplayDate(campaign.start_date)}</td>
-                                <td className={styles.cellMuted}>{formatDisplayDate(campaign.end_date)}</td>
-                                <td className={styles.cellMuted}>{Math.max(0, Math.min(100, Number(campaign.global_progress) || 0))}%</td>
-                                <td className={styles.cellMuted}>{formatDisplayDate(campaign.created_at)}</td>
-                                <td className={styles.rowOpenCell} aria-hidden>
-                                  <Icon icon="mdi:chevron-right" className={styles.rowOpenChevron} />
-                                </td>
-                              </tr>;
-                      })}
-                        </tbody>
-                      </table>
+                    <table className={`${tableKit.table} ${tableKit.tableList} ${styles.table}`}>
+                      <thead>
+                        <tr>
+                          <th className={styles.checkboxCell}>
+                            <input
+                              type="checkbox"
+                              className={styles.rowCheckbox}
+                              checked={allOnPageSelected}
+                              onChange={toggleSelectAllOnPage}
+                              aria-label={copy.bulk.selectAll}
+                            />
+                          </th>
+                          <SortableHeader
+                            buttonClassName={styles.thBtn}
+                            column="client_name"
+                            label={campaignsCopy.table.enterprise}
+                            sortBy={sortBy}
+                            sortDirection={sortDirection}
+                            onSort={handleSort}
+                          />
+                          <SortableHeader
+                            buttonClassName={styles.thBtn}
+                            column="name"
+                            label={campaignsCopy.table.name}
+                            sortBy={sortBy}
+                            sortDirection={sortDirection}
+                            onSort={handleSort}
+                          />
+                          <SortableHeader
+                            buttonClassName={styles.thBtn}
+                            column="type"
+                            label={campaignsCopy.table.type}
+                            sortBy={sortBy}
+                            sortDirection={sortDirection}
+                            onSort={handleSort}
+                          />
+                          <SortableHeader
+                            buttonClassName={styles.thBtn}
+                            column="status"
+                            label={campaignsCopy.table.status}
+                            sortBy={sortBy}
+                            sortDirection={sortDirection}
+                            onSort={handleSort}
+                          />
+                          <SortableHeader
+                            buttonClassName={styles.thBtn}
+                            column="start_date"
+                            label={campaignsCopy.table.startDate}
+                            sortBy={sortBy}
+                            sortDirection={sortDirection}
+                            onSort={handleSort}
+                          />
+                          <SortableHeader
+                            buttonClassName={styles.thBtn}
+                            column="end_date"
+                            label={campaignsCopy.table.endDate}
+                            sortBy={sortBy}
+                            sortDirection={sortDirection}
+                            onSort={handleSort}
+                          />
+                          <SortableHeader
+                            buttonClassName={styles.thBtn}
+                            column="global_progress"
+                            label={campaignsCopy.table.progress}
+                            sortBy={sortBy}
+                            sortDirection={sortDirection}
+                            onSort={handleSort}
+                          />
+                          <SortableHeader
+                            buttonClassName={styles.thBtn}
+                            column="created_at"
+                            label={campaignsCopy.table.createdAt}
+                            sortBy={sortBy}
+                            sortDirection={sortDirection}
+                            onSort={handleSort}
+                          />
+                          <th
+                            className={styles.rowOpenCell}
+                            aria-label={campaignsCopy.openDetail || "Détail"}
+                          />
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {paginatedRows.map((campaign) => {
+                          const statusMeta = copy.getCampaignStatusMeta(campaign.status);
+                          const openRow = () => onViewCampaign?.(campaign);
+                          const isSelected = selectedIds.has(campaign.id);
+                          return (
+                            <tr
+                              key={campaign.id}
+                              className={`${styles.tableRow} ${isSelected ? styles.selectedRow : ""}`}
+                              onClick={openRow}
+                              onMouseDown={(e) => {
+                                if (e.button === 1) {
+                                  e.preventDefault();
+                                  onViewCampaign?.(campaign, {
+                                    background: true,
+                                  });
+                                }
+                              }}
+                              onKeyDown={(e) => {
+                                if (e.key === "Enter" || e.key === " ") {
+                                  e.preventDefault();
+                                  openRow();
+                                }
+                              }}
+                              role="button"
+                              tabIndex={0}
+                            >
+                              <td
+                                className={styles.checkboxCell}
+                                onClick={(e) => e.stopPropagation()}
+                                onMouseDown={(e) => e.stopPropagation()}
+                              >
+                                <input
+                                  type="checkbox"
+                                  className={styles.rowCheckbox}
+                                  checked={isSelected}
+                                  onChange={(e) => toggleItem(campaign.id, e.target.checked)}
+                                  onClick={(e) => e.stopPropagation()}
+                                  aria-label={copy.formatBulkSelectRow(
+                                    campaign.name || campaign.client_name,
+                                  )}
+                                />
+                              </td>
+                              <td className={styles.cellName}>
+                                {formatClientDisplay(
+                                  campaign.client_name || `Client ${campaign.client_id}`,
+                                )}
+                              </td>
+                              <td>{campaign.name || "-"}</td>
+                              <td className={styles.cellMuted}>
+                                {copy.getCampaignTypeLabel(campaign.type) || campaign.type || "-"}
+                              </td>
+                              <td>{statusMeta.label}</td>
+                              <td className={styles.cellMuted}>
+                                {formatDisplayDate(campaign.start_date)}
+                              </td>
+                              <td className={styles.cellMuted}>
+                                {formatDisplayDate(campaign.end_date)}
+                              </td>
+                              <td className={styles.cellMuted}>
+                                {Math.max(0, Math.min(100, Number(campaign.global_progress) || 0))}%
+                              </td>
+                              <td className={styles.cellMuted}>
+                                {formatDisplayDate(campaign.created_at)}
+                              </td>
+                              <td className={styles.rowOpenCell} aria-hidden>
+                                <Icon icon="mdi:chevron-right" className={styles.rowOpenChevron} />
+                              </td>
+                            </tr>
+                          );
+                        })}
+                      </tbody>
+                    </table>
                   </UiKitTable>
                   <div className={`${layout.pagination} ${layout.paginationEmbedded}`}>
                     <div className={layout.paginationLeft}>
                       <span className={layout.paginationLabel}>{campaignsCopy.rowsPerPage}</span>
-                      <select className={layout.paginationSelect} value={pageSize} onChange={e => setPageSize(Number(e.target.value))}>
+                      <select
+                        className={layout.paginationSelect}
+                        value={pageSize}
+                        onChange={(e) => setPageSize(Number(e.target.value))}
+                      >
                         <option value={10}>10</option>
                         <option value={25}>25</option>
                         <option value={50}>50</option>
@@ -362,13 +514,25 @@ export default function CampaignsMspDashboard({
                       </select>
                     </div>
                     <div className={layout.paginationRight}>
-                      <button type="button" className={layout.pageBtn} onClick={() => setCurrentPage(page => Math.max(1, page - 1))} disabled={currentPage <= 1} aria-label={campaignsCopy.prevPage}>
+                      <button
+                        type="button"
+                        className={layout.pageBtn}
+                        onClick={() => setCurrentPage((page) => Math.max(1, page - 1))}
+                        disabled={currentPage <= 1}
+                        aria-label={campaignsCopy.prevPage}
+                      >
                         <FaChevronLeft />
                       </button>
                       <span className={layout.paginationInfo}>
                         {copy.formatCampaignPageInfo(currentPage, totalPages)}
                       </span>
-                      <button type="button" className={layout.pageBtn} onClick={() => setCurrentPage(page => Math.min(totalPages, page + 1))} disabled={currentPage >= totalPages} aria-label={campaignsCopy.nextPage}>
+                      <button
+                        type="button"
+                        className={layout.pageBtn}
+                        onClick={() => setCurrentPage((page) => Math.min(totalPages, page + 1))}
+                        disabled={currentPage >= totalPages}
+                        aria-label={campaignsCopy.nextPage}
+                      >
                         <FaChevronRight />
                       </button>
                     </div>
@@ -378,11 +542,40 @@ export default function CampaignsMspDashboard({
             </div>
           </div>
           {selectedCount > 0 ? (
-            <CyberBulkBar copy={copy} selectedCount={selectedCount} allSelected={allSelected} filteredCount={sortedRows.length} busy={busy} onSelectAll={selectAll} onEdit={() => setEditOpen(true)} onRefresh={handleBulkRefresh} onDelete={() => setDeleteOpen(true)} onClear={clearSelection} />
+            <CyberBulkBar
+              copy={copy}
+              selectedCount={selectedCount}
+              allSelected={allSelected}
+              filteredCount={sortedRows.length}
+              busy={busy}
+              onSelectAll={selectAll}
+              onEdit={() => setEditOpen(true)}
+              onRefresh={handleBulkRefresh}
+              onDelete={() => setDeleteOpen(true)}
+              onClear={clearSelection}
+            />
           ) : null}
         </div>
       )}
-      <CyberBulkEditModal open={editOpen} kind="campaigns" items={selectedItems} copy={copy} campaignStatuses={copy.campaignStatuses || []} onClose={() => setEditOpen(false)} onSubmit={handleBulkEdit} />
-      <ConfirmModal open={deleteOpen} variant="danger" title={copy.bulk.deleteTitle} message={copy.formatBulkDeleteMessage(selectedCount)} confirmLabel={copy.bulk.deleteConfirm} loading={busy} onClose={() => setDeleteOpen(false)} onConfirm={handleBulkDelete} />
-    </div>;
+      <CyberBulkEditModal
+        open={editOpen}
+        kind="campaigns"
+        items={selectedItems}
+        copy={copy}
+        campaignStatuses={copy.campaignStatuses || []}
+        onClose={() => setEditOpen(false)}
+        onSubmit={handleBulkEdit}
+      />
+      <ConfirmModal
+        open={deleteOpen}
+        variant="danger"
+        title={copy.bulk.deleteTitle}
+        message={copy.formatBulkDeleteMessage(selectedCount)}
+        confirmLabel={copy.bulk.deleteConfirm}
+        loading={busy}
+        onClose={() => setDeleteOpen(false)}
+        onConfirm={handleBulkDelete}
+      />
+    </div>
+  );
 }

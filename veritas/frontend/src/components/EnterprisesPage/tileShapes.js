@@ -10,11 +10,13 @@ export const TILE_SVG_STROKE_SHAPES = new Set(["hexagon", "pentagon", "octagon"]
 const TILE_SVG_POLYGONS = {
   hexagon: "50,1.5 98.5,25.75 98.5,74.25 50,98.5 1.5,74.25 1.5,25.75",
   pentagon: "50,2 97,37.5 80,97 20,97 3,37.5",
-  octagon: "30,1.5 70,1.5 98.5,30 98.5,70 70,98.5 30,98.5 1.5,70 1.5,30"
+  octagon: "30,1.5 70,1.5 98.5,30 98.5,70 70,98.5 30,98.5 1.5,70 1.5,30",
 };
 
 export function normalizeTileShape(value) {
-  const raw = String(value || "").trim().toLowerCase();
+  const raw = String(value || "")
+    .trim()
+    .toLowerCase();
   return TILE_SHAPE_SET.has(raw) ? raw : DEFAULT_TILE_SHAPE;
 }
 

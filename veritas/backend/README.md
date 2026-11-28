@@ -35,12 +35,12 @@ Initial setup (with the frontend running): http://localhost:3000/setup
 
 ## Environment
 
-| Variable | Description |
-|----------|-------------|
-| `DATABASE_URL` | PostgreSQL connection string |
-| `JWT_SECRET` | JWT signing secret |
-| `ENCRYPTION_KEY` | Encryption key for sensitive fields |
-| `VERITAS_EDITION` | `community` (default) or `pro` |
+| Variable          | Description                         |
+| ----------------- | ----------------------------------- |
+| `DATABASE_URL`    | PostgreSQL connection string        |
+| `JWT_SECRET`      | JWT signing secret                  |
+| `ENCRYPTION_KEY`  | Encryption key for sensitive fields |
+| `VERITAS_EDITION` | `community` (default) or `pro`      |
 
 See [.env.example](./.env.example) for all variables.
 
@@ -52,12 +52,12 @@ Existing instances receive incremental patches from `schema/patches/` automatica
 
 ## Scripts (`scripts/`)
 
-| File | npm | Role |
-|------|-----|------|
-| `apply-missing-migrations.mjs` | `npm run schema:incremental` | Applies missing DB patches on an existing instance |
-| `build-rmm-windows-cmd.mjs` | `npm run build:rmm-agent:cmd` | Generates the Windows RMM agent `.cmd` launcher |
-| `build-rmm-windows-msi.ps1` | *(called by the script below)* | Builds the `.msi` installer (Windows + WiX Toolset) |
-| `build-rmm-windows-agent.mjs` | `npm run build:rmm-agent` | Full RMM agent build: `.cmd` then `.msi` on Windows |
+| File                           | npm                            | Role                                                |
+| ------------------------------ | ------------------------------ | --------------------------------------------------- |
+| `apply-missing-migrations.mjs` | `npm run schema:incremental`   | Applies missing DB patches on an existing instance  |
+| `build-rmm-windows-cmd.mjs`    | `npm run build:rmm-agent:cmd`  | Generates the Windows RMM agent `.cmd` launcher     |
+| `build-rmm-windows-msi.ps1`    | _(called by the script below)_ | Builds the `.msi` installer (Windows + WiX Toolset) |
+| `build-rmm-windows-agent.mjs`  | `npm run build:rmm-agent`      | Full RMM agent build: `.cmd` then `.msi` on Windows |
 
 ```bash
 npm run schema:incremental   # missing DB patches

@@ -27,7 +27,7 @@ const LogoutIcon = forwardRef(
         if (isControlledRef.current) onMouseEnter?.(e);
         else controls.start("animate");
       },
-      [controls, onMouseEnter]
+      [controls, onMouseEnter],
     );
 
     const handleMouseLeave = useCallback(
@@ -35,11 +35,16 @@ const LogoutIcon = forwardRef(
         if (isControlledRef.current) onMouseLeave?.(e);
         else controls.start("normal");
       },
-      [controls, onMouseLeave]
+      [controls, onMouseLeave],
     );
 
     return (
-      <div className={className} onMouseEnter={handleMouseEnter} onMouseLeave={handleMouseLeave} {...props}>
+      <div
+        className={className}
+        onMouseEnter={handleMouseEnter}
+        onMouseLeave={handleMouseLeave}
+        {...props}
+      >
         <svg
           fill="none"
           height={size}
@@ -57,7 +62,7 @@ const LogoutIcon = forwardRef(
         </svg>
       </div>
     );
-  }
+  },
 );
 
 LogoutIcon.displayName = "LogoutIcon";

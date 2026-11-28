@@ -19,11 +19,14 @@ function isMissingTableError(err) {
 }
 export async function fetchTagsForContactId(contactId) {
   try {
-    const result = await pool.query(`SELECT t.id, t.label, t.color, l.created_at AS linked_at
+    const result = await pool.query(
+      `SELECT t.id, t.label, t.color, l.created_at AS linked_at
        FROM v_b_contact_tag_links l
        JOIN v_b_client_tags t ON t.id = l.tag_id
        WHERE l.contact_id = $1
-       ORDER BY t.label ASC`, [contactId]);
+       ORDER BY t.label ASC`,
+      [contactId],
+    );
     return result.rows;
   } catch (err) {
     if (isMissingTableError(err)) return [];
@@ -50,7 +53,7 @@ export async function fetchTagsByContactIdMap() {
       byContactId[contactId].push({
         id: row.id,
         label: row.label,
-        color: row.color
+        color: row.color,
       });
     }
   } catch (err) {
@@ -63,24 +66,25 @@ export async function fetchTagsByContactIdMap() {
   return byContactId;
 }
 export function attachContactTags(contacts, tagsByContactId = {}) {
-  return contacts.map(contact => ({
+  return contacts.map((contact) => ({
     ...contact,
-    tags: tagsByContactId[String(contact.id)] || []
+    tags: tagsByContactId[String(contact.id)] || [],
   }));
 }
-export function registerContactMetaRoutes(router, {
-  invalidateContactsListCache
-} = {}) {
+export function registerContactMetaRoutes(router, { invalidateContactsListCache } = {}) {
   router.get("/:id/tags", verifyJWT, async (req, res) => {
     try {
       const contactId = parseContactId(req.params.id);
-      if (!contactId) return res.status(400).json({
-        error: "Invalid ID contact"
-      });
-      const existing = await pool.query("SELECT id FROM v_b_contacts WHERE id = $1 LIMIT 1", [contactId]);
+      if (!contactId)
+        return res.status(400).json({
+          error: "Invalid ID contact",
+        });
+      const existing = await pool.query("SELECT id FROM v_b_contacts WHERE id = $1 LIMIT 1", [
+        contactId,
+      ]);
       if (existing.rows.length === 0) {
         return res.status(404).json({
-          error: "Contact not found"
+          error: "Contact not found",
         });
       }
       const tags = await fetchTagsForContactId(contactId);
@@ -91,40 +95,51 @@ export function registerContactMetaRoutes(router, {
       }
       console.error("[GET /contacts/:id/tags]", err);
       res.status(500).json({
-        error: "Error loading contact tags"
+        error: "Error loading contact tags",
       });
     }
   });
   router.post("/:id/tags", verifyJWT, async (req, res) => {
     try {
       const contactId = parseContactId(req.params.id);
-      if (!contactId) return res.status(400).json({
-        error: "Invalid ID contact"
-      });
-      const existing = await pool.query("SELECT id, client_id FROM v_b_contacts WHERE id = $1 LIMIT 1", [contactId]);
+      if (!contactId)
+        return res.status(400).json({
+          error: "Invalid ID contact",
+        });
+      const existing = await pool.query(
+        "SELECT id, client_id FROM v_b_contacts WHERE id = $1 LIMIT 1",
+        [contactId],
+      );
       if (existing.rows.length === 0) {
         return res.status(404).json({
-          error: "Contact not found"
+          error: "Contact not found",
         });
       }
       const label = String(req.body?.label || "").trim();
-      if (!label) return res.status(400).json({
-        error: "Tag label is required"
-      });
+      if (!label)
+        return res.status(400).json({
+          error: "Tag label is required",
+        });
       if (label.length > 64) {
         return res.status(400).json({
-          error: "Label cannot exceed 64 characters"
+          error: "Label cannot exceed 64 characters",
         });
       }
       const color = req.body?.color || pickTagColor(label);
-      const tagResult = await pool.query(`INSERT INTO v_b_client_tags (label, color, created_at)
+      const tagResult = await pool.query(
+        `INSERT INTO v_b_client_tags (label, color, created_at)
          VALUES ($1, $2, NOW())
          ON CONFLICT (label)
          DO UPDATE SET color = COALESCE(EXCLUDED.color, v_b_client_tags.color)
-         RETURNING *`, [label, color]);
-      await pool.query(`INSERT INTO v_b_contact_tag_links (contact_id, tag_id, created_at)
+         RETURNING *`,
+        [label, color],
+      );
+      await pool.query(
+        `INSERT INTO v_b_contact_tag_links (contact_id, tag_id, created_at)
          VALUES ($1, $2, NOW())
-         ON CONFLICT (contact_id, tag_id) DO NOTHING`, [contactId, tagResult.rows[0].id]);
+         ON CONFLICT (contact_id, tag_id) DO NOTHING`,
+        [contactId, tagResult.rows[0].id],
+      );
       invalidateContactsListCache?.(existing.rows[0].client_id);
       const memberships = await listMembershipsForContact(contactId).catch(() => []);
       for (const m of memberships) invalidateContactsListCache?.(m.client_id);
@@ -133,44 +148,51 @@ export function registerContactMetaRoutes(router, {
     } catch (err) {
       if (isMissingTableError(err)) {
         return res.status(503).json({
-          error: "Contact tags are not installed yet (migration required)"
+          error: "Contact tags are not installed yet (migration required)",
         });
       }
       console.error("[POST /contacts/:id/tags]", err);
       res.status(500).json({
-        error: "Error adding tag"
+        error: "Error adding tag",
       });
     }
   });
   router.delete("/:id/tags/:tagId", verifyJWT, async (req, res) => {
     try {
       const contactId = parseContactId(req.params.id);
-      if (!contactId) return res.status(400).json({
-        error: "Invalid ID contact"
-      });
-      const existing = await pool.query("SELECT id, client_id FROM v_b_contacts WHERE id = $1 LIMIT 1", [contactId]);
+      if (!contactId)
+        return res.status(400).json({
+          error: "Invalid ID contact",
+        });
+      const existing = await pool.query(
+        "SELECT id, client_id FROM v_b_contacts WHERE id = $1 LIMIT 1",
+        [contactId],
+      );
       if (existing.rows.length === 0) {
         return res.status(404).json({
-          error: "Contact not found"
+          error: "Contact not found",
         });
       }
-      await pool.query("DELETE FROM v_b_contact_tag_links WHERE contact_id = $1 AND tag_id = $2", [contactId, req.params.tagId]);
+      await pool.query("DELETE FROM v_b_contact_tag_links WHERE contact_id = $1 AND tag_id = $2", [
+        contactId,
+        req.params.tagId,
+      ]);
       invalidateContactsListCache?.(existing.rows[0].client_id);
       const memberships = await listMembershipsForContact(contactId).catch(() => []);
       for (const m of memberships) invalidateContactsListCache?.(m.client_id);
       invalidateContactsListCache?.(null);
       res.json({
-        success: true
+        success: true,
       });
     } catch (err) {
       if (isMissingTableError(err)) {
         return res.status(503).json({
-          error: "Contact tags are not installed yet (migration required)"
+          error: "Contact tags are not installed yet (migration required)",
         });
       }
       console.error("[DELETE /contacts/:id/tags/:tagId]", err);
       res.status(500).json({
-        error: "Error deleting tag"
+        error: "Error deleting tag",
       });
     }
   });

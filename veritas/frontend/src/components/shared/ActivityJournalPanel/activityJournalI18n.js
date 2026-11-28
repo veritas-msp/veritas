@@ -22,7 +22,7 @@ const FR = {
     action: "Action",
     field: "Champ",
     user: "Utilisateur",
-    date: "Date"
+    date: "Date",
   },
   columnsModal: {
     title: "Colonnes du journal",
@@ -31,15 +31,17 @@ const FR = {
     publicTab: "Vue publique",
     privateTabMeta: "Pour moi",
     publicTabMeta: "Pour l'équipe",
-    privateExplain: "La vue privée est personnelle : tout agent peut l'utiliser, elle ne change les colonnes que pour lui.",
+    privateExplain:
+      "La vue privée est personnelle : tout agent peut l'utiliser, elle ne change les colonnes que pour lui.",
     publicExplain: "La vue publique définit les colonnes par défaut pour toute l'équipe.",
     privateStatusActive: "Active — elle remplace la vue publique pour vous.",
     privateStatusInactive: "Pas encore définie — vous voyez actuellement la vue publique.",
     listHeading: "Colonnes",
     tabsAria: "Type de vue",
-    adminOnly: "Vous n'avez pas la permission de modifier la vue publique (Administration → Permissions).",
-      publicReadOnlyStatus: "Lecture seule — modification réservée via Administration → Permissions.",
-      readOnlyHint: "Lecture seule",
+    adminOnly:
+      "Vous n'avez pas la permission de modifier la vue publique (Administration → Permissions).",
+    publicReadOnlyStatus: "Lecture seule — modification réservée via Administration → Permissions.",
+    readOnlyHint: "Lecture seule",
     resetPrivate: "Revenir à la vue publique",
     resetSuccess: "Vue privée réinitialisée",
     savePrivateSuccess: "Vue privée enregistrée",
@@ -48,10 +50,10 @@ const FR = {
     atLeastOne: "Sélectionnez au moins une colonne.",
     reorderHint: "Glissez pour réordonner",
     dragColumn: "Glisser la colonne {name}",
-    save: "Enregistrer"
+    save: "Enregistrer",
   },
   toasts: {
-    loadColumns: "Erreur lors du chargement des colonnes"
+    loadColumns: "Erreur lors du chargement des colonnes",
   },
   systemUser: "Système",
   detailTitle: "Voir le détail du log",
@@ -64,18 +66,18 @@ const FR = {
       summary: {
         navLabel: "Résumé",
         title: "Résumé",
-        desc: "Action, auteur et date de l'entrée."
+        desc: "Action, auteur et date de l'entrée.",
       },
       description: {
         navLabel: "Description",
         title: "Description",
-        desc: "Message associé à cette action."
+        desc: "Message associé à cette action.",
       },
       details: {
         navLabel: "Détails",
         title: "Détails",
-        desc: "Valeurs et métadonnées de l'action."
-      }
+        desc: "Valeurs et métadonnées de l'action.",
+      },
     },
     actionLabel: "Action",
     userLabel: "Utilisateur",
@@ -85,7 +87,7 @@ const FR = {
     emptyDetails: "Aucun détail supplémentaire.",
     footerHint: "",
     close: "Fermer",
-    closeAria: "Fermer"
+    closeAria: "Fermer",
   },
   perPage: "Par page",
   rangeInfo: "{start}–{end} sur {total}",
@@ -99,7 +101,7 @@ const FR = {
   purgeSuccess: "{count} log(s) supprimé(s)",
   purgeError: "Erreur lors de la purge",
   purgeConfirmTitle: "Purger le journal ?",
-  purgeConfirmMessage: "Supprimer définitivement {count} entrée(s) du journal ?"
+  purgeConfirmMessage: "Supprimer définitivement {count} entrée(s) du journal ?",
 };
 
 const EN = {
@@ -124,7 +126,7 @@ const EN = {
     action: "Action",
     field: "Field",
     user: "User",
-    date: "Date"
+    date: "Date",
   },
   columnsModal: {
     title: "Journal columns",
@@ -133,15 +135,16 @@ const EN = {
     publicTab: "Public view",
     privateTabMeta: "Just me",
     publicTabMeta: "Whole team",
-    privateExplain: "The private view is personal: any agent can use it, and it only changes columns for them.",
+    privateExplain:
+      "The private view is personal: any agent can use it, and it only changes columns for them.",
     publicExplain: "The public view sets the default columns for the whole team.",
     privateStatusActive: "Active — it overrides the public view for you.",
     privateStatusInactive: "Not set yet — you currently see the public view.",
     listHeading: "Columns",
     tabsAria: "View type",
     adminOnly: "You do not have permission to edit the public view (Administration → Permissions).",
-      publicReadOnlyStatus: "Read-only — editing requires Administration → Permissions.",
-      readOnlyHint: "Read-only",
+    publicReadOnlyStatus: "Read-only — editing requires Administration → Permissions.",
+    readOnlyHint: "Read-only",
     resetPrivate: "Use public view",
     resetSuccess: "Private view reset",
     savePrivateSuccess: "Private view saved",
@@ -150,10 +153,10 @@ const EN = {
     atLeastOne: "Select at least one column.",
     reorderHint: "Drag to reorder",
     dragColumn: "Drag column {name}",
-    save: "Save"
+    save: "Save",
   },
   toasts: {
-    loadColumns: "Error loading columns"
+    loadColumns: "Error loading columns",
   },
   systemUser: "System",
   detailTitle: "View log details",
@@ -166,18 +169,18 @@ const EN = {
       summary: {
         navLabel: "Summary",
         title: "Summary",
-        desc: "Action, author and entry date."
+        desc: "Action, author and entry date.",
       },
       description: {
         navLabel: "Description",
         title: "Description",
-        desc: "Message linked to this action."
+        desc: "Message linked to this action.",
       },
       details: {
         navLabel: "Details",
         title: "Details",
-        desc: "Values and metadata for this action."
-      }
+        desc: "Values and metadata for this action.",
+      },
     },
     actionLabel: "Action",
     userLabel: "User",
@@ -187,7 +190,7 @@ const EN = {
     emptyDetails: "No additional details.",
     footerHint: "",
     close: "Close",
-    closeAria: "Close"
+    closeAria: "Close",
   },
   perPage: "Per page",
   rangeInfo: "{start}–{end} of {total}",
@@ -201,7 +204,7 @@ const EN = {
   purgeSuccess: "{count} log(s) deleted",
   purgeError: "Failed to purge logs",
   purgeConfirmTitle: "Purge journal?",
-  purgeConfirmMessage: "Permanently delete {count} journal entr(y/ies)?"
+  purgeConfirmMessage: "Permanently delete {count} journal entr(y/ies)?",
 };
 
 const DE = {
@@ -219,8 +222,8 @@ const DE = {
     action: "Aktion",
     field: "Feld",
     user: "Benutzer",
-    date: "Datum"
-  }
+    date: "Datum",
+  },
 };
 
 const IT = {
@@ -238,8 +241,8 @@ const IT = {
     action: "Azione",
     field: "Campo",
     user: "Utente",
-    date: "Data"
-  }
+    date: "Data",
+  },
 };
 
 const ES = {
@@ -257,14 +260,20 @@ const ES = {
     action: "Acción",
     field: "Campo",
     user: "Usuario",
-    date: "Fecha"
-  }
+    date: "Fecha",
+  },
 };
 
-export const getActivityJournalCopy = createLocaleGetter({ fr: FR, en: EN, de: DE, it: IT, es: ES });
+export const getActivityJournalCopy = createLocaleGetter({
+  fr: FR,
+  en: EN,
+  de: DE,
+  it: IT,
+  es: ES,
+});
 
 export function interpolate(template, values = {}) {
   return String(template || "").replace(/\{(\w+)\}/g, (_, key) =>
-    values[key] == null ? `{${key}}` : String(values[key])
+    values[key] == null ? `{${key}}` : String(values[key]),
   );
 }

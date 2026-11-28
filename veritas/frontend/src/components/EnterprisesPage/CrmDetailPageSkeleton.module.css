@@ -166,7 +166,10 @@
 .tableHeadRow,
 .tableRow {
   display: grid;
-  grid-template-columns: 0.7rem minmax(0, 1.6fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 0.8fr) auto;
+  grid-template-columns: 0.7rem minmax(0, 1.6fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr) minmax(
+      0,
+      0.8fr
+    ) auto;
   align-items: center;
   gap: 0.65rem;
   min-width: 0;

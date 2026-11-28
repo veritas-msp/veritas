@@ -16,7 +16,7 @@ export function normalizeServeurLieList(raw) {
   const values = Array.isArray(raw) ? raw : [raw];
   const seen = new Set();
   const list = [];
-  values.forEach(entry => {
+  values.forEach((entry) => {
     const value = coerceStoredOption(entry);
     if (!value || seen.has(value)) return;
     seen.add(value);
@@ -33,7 +33,7 @@ export function formatServeurLieLabel(raw, empty = "—") {
 /** Backup kind (full / incremental / …), ignoring the `type: "job"` discriminator. */
 export function pickBackupJobType(job) {
   if (!job || typeof job !== "object") return "";
-  const sources = [job, job.rawData].filter(src => src && typeof src === "object");
+  const sources = [job, job.rawData].filter((src) => src && typeof src === "object");
   for (const src of sources) {
     const candidates = [src.typeBackup, src.jobType, src.type];
     for (const raw of candidates) {
@@ -54,15 +54,26 @@ function isHycuBackupLogiciel(value) {
 /** Storage destination (NAS / Datacenter), never the backup target (cible). */
 export function pickBackupJobDestination(job, instance = {}, empty = "") {
   if (!job || typeof job !== "object") return empty;
-  const logiciel = instance.logiciel || job.instanceLogiciel || job._instanceLogiciel || job._instance?.logiciel || "";
+  const logiciel =
+    instance.logiciel ||
+    job.instanceLogiciel ||
+    job._instanceLogiciel ||
+    job._instance?.logiciel ||
+    "";
   if (isHycuBackupLogiciel(logiciel)) return HYCU_DESTINATION;
-  const sources = [job, job.rawData, instance].filter(src => src && typeof src === "object");
+  const sources = [job, job.rawData, instance].filter((src) => src && typeof src === "object");
   const targets = new Set(
-    normalizeServeurLieList(job.serveurLie || job.source || job.rawData?.serveurLie)
-      .map(value => value.toLowerCase())
+    normalizeServeurLieList(job.serveurLie || job.source || job.rawData?.serveurLie).map((value) =>
+      value.toLowerCase(),
+    ),
   );
   for (const src of sources) {
-    const candidates = [src.stockageLie, src.destination, src.activeBackupStorage, src.hyperbackupDestination];
+    const candidates = [
+      src.stockageLie,
+      src.destination,
+      src.activeBackupStorage,
+      src.hyperbackupDestination,
+    ];
     for (const raw of candidates) {
       const value = coerceStoredOption(raw);
       if (!value) continue;
@@ -80,10 +91,12 @@ export function jobHasServeurLie(raw) {
 /** Existing jobs without the field stay active. */
 export function isBackupJobActive(job) {
   if (!job || typeof job !== "object") return true;
-  const sources = [job, job.rawData].filter(src => src && typeof src === "object");
+  const sources = [job, job.rawData].filter((src) => src && typeof src === "object");
   for (const src of sources) {
     if (src.actif === false || src.active === false || src.enabled === false) return false;
-    const statut = String(src.statut ?? "").trim().toLowerCase();
+    const statut = String(src.statut ?? "")
+      .trim()
+      .toLowerCase();
     if (statut === "inactif" || statut === "inactive" || statut === "disabled") return false;
   }
   return true;

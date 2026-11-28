@@ -42,23 +42,30 @@ export function MonitoringTablePagination({
 }) {
   const total = Number(totalItems) || 0;
   const safePageSize = Math.max(1, Number(pageSize) || 25);
-  const pages = Math.max(1, Number(totalPages) || Math.ceil(Math.max(total, 1) / safePageSize) || 1);
+  const pages = Math.max(
+    1,
+    Number(totalPages) || Math.ceil(Math.max(total, 1) / safePageSize) || 1,
+  );
   const current = Math.min(Math.max(1, Number(page) || 1), pages);
   const rangeStart = total === 0 ? 0 : (current - 1) * safePageSize + 1;
   const rangeEnd = total === 0 ? 0 : Math.min(current * safePageSize, total);
 
   return (
-    <div className={`${equipmentStyles.pagination} ${equipmentStyles.paginationEmbedded} ${className}`.trim()}>
+    <div
+      className={`${equipmentStyles.pagination} ${equipmentStyles.paginationEmbedded} ${className}`.trim()}
+    >
       <div className={equipmentStyles.paginationLeft}>
         <span className={equipmentStyles.paginationLabel}>Par page</span>
         <select
           className={equipmentStyles.paginationSelect}
           value={safePageSize}
-          onChange={event => onPageSizeChange?.(Number(event.target.value))}
+          onChange={(event) => onPageSizeChange?.(Number(event.target.value))}
           aria-label="Par page"
         >
-          {pageSizeOptions.map(size => (
-            <option key={size} value={size}>{size}</option>
+          {pageSizeOptions.map((size) => (
+            <option key={size} value={size}>
+              {size}
+            </option>
           ))}
         </select>
         <span className={equipmentStyles.paginationInfo}>
@@ -95,12 +102,7 @@ export function MonitoringTablePagination({
 }
 
 /** Enveloppe table + pagination (render prop). */
-export function MonitoringPagedBlock({
-  items,
-  resetDeps = [],
-  initialPageSize = 25,
-  children,
-}) {
+export function MonitoringPagedBlock({ items, resetDeps = [], initialPageSize = 25, children }) {
   const pagination = useTablePagination(items, {
     initialPageSize,
     resetDeps,
@@ -120,10 +122,7 @@ export function MonitoringPagedBlock({
     </div>
   );
 }
-export function MonitoringStepShell({
-  children,
-  className = ""
-}) {
+export function MonitoringStepShell({ children, className = "" }) {
   return <div className={`${styles.stepShell} ${className}`.trim()}>{children}</div>;
 }
 export function MonitoringStepHeader({
@@ -136,27 +135,44 @@ export function MonitoringStepHeader({
   searchPlaceholder = "Search by name, site, IP...",
   onSearchClear,
   headerActions = null,
-  footer = null
+  footer = null,
 }) {
   const secondaryText = subtitle || countLabel;
-  return <div className={styles.stepHeaderBlock}>
+  return (
+    <div className={styles.stepHeaderBlock}>
       <div className={styles.stepHeaderRow}>
         <div className={styles.stepHeaderInfo}>
           <div className={styles.stepTitle}>{title}</div>
           {secondaryText ? <div className={styles.stepSubtitle}>{secondaryText}</div> : null}
         </div>
         <div className={styles.stepHeaderToolbar}>
-          {showSearch ? <div className={styles.infraTableSearchBox}>
-              <input type="text" value={searchValue} onChange={e => onSearchChange?.(e.target.value)} placeholder={searchPlaceholder} className={styles.infraTableSearchInput} />
-              {searchValue ? <button type="button" onClick={() => onSearchClear ? onSearchClear() : onSearchChange?.("")} className={styles.infraTableSearchClear} title="Effacer">
+          {showSearch ? (
+            <div className={styles.infraTableSearchBox}>
+              <input
+                type="text"
+                value={searchValue}
+                onChange={(e) => onSearchChange?.(e.target.value)}
+                placeholder={searchPlaceholder}
+                className={styles.infraTableSearchInput}
+              />
+              {searchValue ? (
+                <button
+                  type="button"
+                  onClick={() => (onSearchClear ? onSearchClear() : onSearchChange?.(""))}
+                  className={styles.infraTableSearchClear}
+                  title="Effacer"
+                >
                   <Icon icon="mdi:close" fontSize={16} />
-                </button> : null}
-            </div> : null}
+                </button>
+              ) : null}
+            </div>
+          ) : null}
           {headerActions ? <div className={styles.stepHeaderActions}>{headerActions}</div> : null}
         </div>
       </div>
       {footer}
-    </div>;
+    </div>
+  );
 }
 export function MonitoringStepSyncButton({
   onClick,
@@ -165,12 +181,20 @@ export function MonitoringStepSyncButton({
   label = "Synchronize",
   loadingLabel = "Synchronizing...",
   title,
-  icon = "mdi:sync"
+  icon = "mdi:sync",
 }) {
-  return <button type="button" className={styles.stepSyncButton} onClick={onClick} disabled={disabled || loading} title={title || label}>
+  return (
+    <button
+      type="button"
+      className={styles.stepSyncButton}
+      onClick={onClick}
+      disabled={disabled || loading}
+      title={title || label}
+    >
       <Icon icon={icon} width={16} height={16} className={loading ? styles.spinIcon : undefined} />
       <span>{loading ? loadingLabel : label}</span>
-    </button>;
+    </button>
+  );
 }
 export function MonitoringStepToolbarButton({
   onClick,
@@ -178,12 +202,20 @@ export function MonitoringStepToolbarButton({
   icon,
   label,
   title,
-  children
+  children,
 }) {
-  return <button type="button" className={styles.stepToolbarButton} onClick={onClick} disabled={disabled} title={title || label}>
+  return (
+    <button
+      type="button"
+      className={styles.stepToolbarButton}
+      onClick={onClick}
+      disabled={disabled}
+      title={title || label}
+    >
       {icon ? <Icon icon={icon} width={16} height={16} /> : null}
       <span>{children ?? label}</span>
-    </button>;
+    </button>
+  );
 }
 export function MonitoringStepSection({
   title,
@@ -192,18 +224,30 @@ export function MonitoringStepSection({
   children,
   emptyMessage = null,
   isEmpty = false,
-  className = ""
+  className = "",
 }) {
-  return <section className={`${styles.stepSection} ${className}`.trim()}>
-      {(title || headerActions) && <div className={styles.stepSectionHeader}>
-          {title ? <h4 className={styles.stepSectionTitle}>
+  return (
+    <section className={`${styles.stepSection} ${className}`.trim()}>
+      {(title || headerActions) && (
+        <div className={styles.stepSectionHeader}>
+          {title ? (
+            <h4 className={styles.stepSectionTitle}>
               {title}
               {count != null ? <span className={styles.stepSectionCount}>({count})</span> : null}
-            </h4> : <span />}
+            </h4>
+          ) : (
+            <span />
+          )}
           {headerActions ? <div className={styles.stepSectionActions}>{headerActions}</div> : null}
-        </div>}
-      {isEmpty && emptyMessage ? <div className={styles.infraTableEmpty}>{emptyMessage}</div> : children}
-    </section>;
+        </div>
+      )}
+      {isEmpty && emptyMessage ? (
+        <div className={styles.infraTableEmpty}>{emptyMessage}</div>
+      ) : (
+        children
+      )}
+    </section>
+  );
 }
 export function MonitoringStepSubsectionHeader({
   title,
@@ -211,21 +255,38 @@ export function MonitoringStepSubsectionHeader({
   onSearchChange,
   onSearchClear,
   searchPlaceholder = "Search...",
-  headerActions = null
+  headerActions = null,
 }) {
-  return <div className={styles.stepSubsectionHeader}>
+  return (
+    <div className={styles.stepSubsectionHeader}>
       {title ? <h5 className={styles.stepSubsectionTitle}>{title}</h5> : <span />}
       <div className={styles.stepSubsectionToolbar}>
-        {onSearchChange ? <div className={styles.stepSubsectionSearch}>
+        {onSearchChange ? (
+          <div className={styles.stepSubsectionSearch}>
             <Icon icon="mdi:magnify" className={styles.stepSubsectionSearchIcon} />
-            <input type="text" value={searchValue} onChange={e => onSearchChange(e.target.value)} placeholder={searchPlaceholder} className={styles.stepSubsectionSearchInput} />
-            {searchValue ? <button type="button" onClick={() => onSearchClear ? onSearchClear() : onSearchChange("")} className={styles.stepSubsectionSearchClear} title="Effacer">
+            <input
+              type="text"
+              value={searchValue}
+              onChange={(e) => onSearchChange(e.target.value)}
+              placeholder={searchPlaceholder}
+              className={styles.stepSubsectionSearchInput}
+            />
+            {searchValue ? (
+              <button
+                type="button"
+                onClick={() => (onSearchClear ? onSearchClear() : onSearchChange(""))}
+                className={styles.stepSubsectionSearchClear}
+                title="Effacer"
+              >
                 <Icon icon="mdi:close" fontSize={14} />
-              </button> : null}
-          </div> : null}
+              </button>
+            ) : null}
+          </div>
+        ) : null}
         {headerActions ? <div className={styles.stepSectionActions}>{headerActions}</div> : null}
       </div>
-    </div>;
+    </div>
+  );
 }
 /**
  * Shell table arrondi + fondu haut/bas au scroll (même rendu que périphériques EnterpriseDetailPage).
@@ -236,7 +297,7 @@ export function MonitoringTableScrollShell({
   fill = false,
   className = "",
   scrollClassName = "",
-  deps = []
+  deps = [],
 }) {
   const scrollRef = useRef(null);
   const [fadeVisible, setFadeVisible] = useState(false);
@@ -252,12 +313,15 @@ export function MonitoringTableScrollShell({
     const syncFadeTopOffset = () => {
       const head = el.querySelector("thead");
       if (!head) {
-        setFadeTopOffset(prev => (prev === 0 ? prev : 0));
+        setFadeTopOffset((prev) => (prev === 0 ? prev : 0));
         return;
       }
       // offsetHeight plus fiable que getBoundingClientRect (sous-pixels / sticky)
-      const next = Math.max(0, Math.ceil(head.offsetHeight || head.getBoundingClientRect().height || 0));
-      setFadeTopOffset(prev => (prev === next ? prev : next));
+      const next = Math.max(
+        0,
+        Math.ceil(head.offsetHeight || head.getBoundingClientRect().height || 0),
+      );
+      setFadeTopOffset((prev) => (prev === next ? prev : next));
     };
 
     const updateFade = () => {
@@ -304,7 +368,9 @@ export function MonitoringTableScrollShell({
         className={`${equipmentStyles.tableScrollFadeTop} ${
           fadeTopVisible && fadeTopOffset > 0 ? equipmentStyles.tableScrollFadeVisible : ""
         }`}
-        style={fadeTopOffset > 0 ? { top: fadeTopOffset } : { top: 0, opacity: 0, pointerEvents: "none" }}
+        style={
+          fadeTopOffset > 0 ? { top: fadeTopOffset } : { top: 0, opacity: 0, pointerEvents: "none" }
+        }
         aria-hidden
       />
       <div
@@ -323,7 +389,7 @@ export function MonitoringStepTableWrap({
   fill = false,
   className = "",
   hostClassName = "",
-  deps = []
+  deps = [],
 }) {
   return (
     <div
@@ -354,7 +420,9 @@ export function MonitoringStepSearchBar({
   actions = null,
 }) {
   return (
-    <div className={`${equipmentStyles.embeddedFilterBar} ${equipmentStyles.embeddedFilterBarToolbar}`}>
+    <div
+      className={`${equipmentStyles.embeddedFilterBar} ${equipmentStyles.embeddedFilterBarToolbar}`}
+    >
       <div className={equipmentStyles.embeddedSearchWrap}>
         <div className={equipmentStyles.embeddedSearchBox}>
           <Icon icon="mdi:magnify" className={equipmentStyles.embeddedSearchIcon} aria-hidden />
@@ -362,7 +430,7 @@ export function MonitoringStepSearchBar({
             type="search"
             className={equipmentStyles.embeddedSearchInput}
             value={value}
-            onChange={event => onChange?.(event.target.value)}
+            onChange={(event) => onChange?.(event.target.value)}
             placeholder={placeholder}
             aria-label={placeholder}
           />

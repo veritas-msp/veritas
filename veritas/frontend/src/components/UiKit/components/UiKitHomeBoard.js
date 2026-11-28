@@ -14,11 +14,11 @@ export default function UiKitHomeBoard({
   guideId = "home-hero",
   events = null,
   tickets = null,
-  className = ""
+  className = "",
 }) {
   const boardClass = [
     styles.homeBoard,
-    events ? styles.homeBoardWithEvents : styles.homeBoardTicketsOnly
+    events ? styles.homeBoardWithEvents : styles.homeBoardTicketsOnly,
   ]
     .filter(Boolean)
     .join(" ");

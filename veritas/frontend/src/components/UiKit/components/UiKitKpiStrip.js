@@ -79,7 +79,7 @@ export default function UiKitKpiStrip({
   onSalesClick,
   onNavigate,
   variant = "segments",
-  className = ""
+  className = "",
 }) {
   if (variant === "pills") {
     const list = Array.isArray(cards) ? cards : [];
@@ -92,7 +92,7 @@ export default function UiKitKpiStrip({
         aria-label={ariaLabel || supportAria || salesAria}
         data-guide="home-tickets"
       >
-        {list.map(card => (
+        {list.map((card) => (
           <KpiPillButton
             key={card.key}
             card={card}
@@ -107,17 +107,22 @@ export default function UiKitKpiStrip({
     const list = Array.isArray(cards) ? cards : [];
     if (!list.length && (showSupport || showSales)) {
       return (
-        <div className={`${styles.kpiSegRow}${className ? ` ${className}` : ""}`} data-guide="home-tickets">
+        <div
+          className={`${styles.kpiSegRow}${className ? ` ${className}` : ""}`}
+          data-guide="home-tickets"
+        >
           {showSupport && supportCards.length ? (
             <div style={{ flex: "1 1 0", minWidth: 0 }}>
-              {supportGroupLabel ? <span className={styles.kpiSegGroupLabel}>{supportGroupLabel}</span> : null}
+              {supportGroupLabel ? (
+                <span className={styles.kpiSegGroupLabel}>{supportGroupLabel}</span>
+              ) : null}
               <div
                 className={styles.kpiWidgetRow}
                 style={{ "--kpi-count": supportCards.length }}
                 role="list"
                 aria-label={supportAria || supportGroupLabel}
               >
-                {supportCards.map(card => (
+                {supportCards.map((card) => (
                   <KpiWidgetButton key={card.key} card={card} onNavigate={onSupportClick} />
                 ))}
               </div>
@@ -125,14 +130,16 @@ export default function UiKitKpiStrip({
           ) : null}
           {showSales && salesCards.length ? (
             <div style={{ flex: "1 1 0", minWidth: 0 }}>
-              {salesGroupLabel ? <span className={styles.kpiSegGroupLabel}>{salesGroupLabel}</span> : null}
+              {salesGroupLabel ? (
+                <span className={styles.kpiSegGroupLabel}>{salesGroupLabel}</span>
+              ) : null}
               <div
                 className={styles.kpiWidgetRow}
                 style={{ "--kpi-count": salesCards.length }}
                 role="list"
                 aria-label={salesAria || salesGroupLabel}
               >
-                {salesCards.map(card => (
+                {salesCards.map((card) => (
                   <KpiWidgetButton key={card.key} card={card} onNavigate={onSalesClick} />
                 ))}
               </div>
@@ -150,8 +157,12 @@ export default function UiKitKpiStrip({
         aria-label={ariaLabel}
         data-guide="home-tickets"
       >
-        {list.map(card => (
-          <KpiWidgetButton key={card.key} card={card} onNavigate={onNavigate || onSupportClick || onSalesClick} />
+        {list.map((card) => (
+          <KpiWidgetButton
+            key={card.key}
+            card={card}
+            onNavigate={onNavigate || onSupportClick || onSalesClick}
+          />
         ))}
       </div>
     );
@@ -166,7 +177,7 @@ export default function UiKitKpiStrip({
         aria-label={ariaLabel || supportAria || salesAria}
         data-guide="home-tickets"
       >
-        {cards.map(card => (
+        {cards.map((card) => (
           <KpiSegButton
             key={card.key}
             card={card}
@@ -180,12 +191,21 @@ export default function UiKitKpiStrip({
   if (!showSupport && !showSales) return null;
 
   return (
-    <div className={`${styles.kpiSegRow}${className ? ` ${className}` : ""}`} data-guide="home-tickets">
+    <div
+      className={`${styles.kpiSegRow}${className ? ` ${className}` : ""}`}
+      data-guide="home-tickets"
+    >
       {showSupport && supportCards.length ? (
         <div style={{ flex: "1 1 0", minWidth: 0 }}>
-          {supportGroupLabel ? <span className={styles.kpiSegGroupLabel}>{supportGroupLabel}</span> : null}
-          <div className={styles.kpiSegTrack} role="list" aria-label={supportAria || supportGroupLabel}>
-            {supportCards.map(card => (
+          {supportGroupLabel ? (
+            <span className={styles.kpiSegGroupLabel}>{supportGroupLabel}</span>
+          ) : null}
+          <div
+            className={styles.kpiSegTrack}
+            role="list"
+            aria-label={supportAria || supportGroupLabel}
+          >
+            {supportCards.map((card) => (
               <KpiSegButton key={card.key} card={card} onNavigate={onSupportClick} />
             ))}
           </div>
@@ -193,9 +213,11 @@ export default function UiKitKpiStrip({
       ) : null}
       {showSales && salesCards.length ? (
         <div style={{ flex: "1 1 0", minWidth: 0 }}>
-          {salesGroupLabel ? <span className={styles.kpiSegGroupLabel}>{salesGroupLabel}</span> : null}
+          {salesGroupLabel ? (
+            <span className={styles.kpiSegGroupLabel}>{salesGroupLabel}</span>
+          ) : null}
           <div className={styles.kpiSegTrack} role="list" aria-label={salesAria || salesGroupLabel}>
-            {salesCards.map(card => (
+            {salesCards.map((card) => (
               <KpiSegButton key={card.key} card={card} onNavigate={onSalesClick} />
             ))}
           </div>

@@ -102,14 +102,15 @@ const FR = {
     router: "Routeurs",
     power: "Alimentation",
     toip: "TOIP",
-    generic: "Équipements"
+    generic: "Équipements",
   },
   win11Title: "Préparation Windows 11",
   win11On: "Déjà sous Windows 11",
   win11Ready: "Windows 10 compatible (est.)",
   win11Blocked: "Windows 10 à renouveler",
   win11Unknown: "Données insuffisantes",
-  win11Disclaimer: "Compatibilité probable d'après CPU + RAM (≥ 4 Go) + disque (≥ 64 Go). TPM 2.0 / Secure Boot non collectés.",
+  win11Disclaimer:
+    "Compatibilité probable d'après CPU + RAM (≥ 4 Go) + disque (≥ 64 Go). TPM 2.0 / Secure Boot non collectés.",
   win11TightRam: "{count} poste(s) avec RAM juste (4–8 Go) — upgrade recommandé.",
   win11Kpi: "Win11 ready (est.)",
   securityTitle: "Posture de sécurité",
@@ -117,7 +118,7 @@ const FR = {
   bitlockerPartial: "BitLocker partiel",
   bitlockerOff: "BitLocker inactif",
   defenderOn: "Defender temps réel",
-  defenderOff: "Defender désactivé"
+  defenderOff: "Defender désactivé",
 };
 
 const EN = {
@@ -222,14 +223,15 @@ const EN = {
     router: "Routers",
     power: "Power",
     toip: "TOIP",
-    generic: "Equipment"
+    generic: "Equipment",
   },
   win11Title: "Windows 11 readiness",
   win11On: "Already on Windows 11",
   win11Ready: "Windows 10 ready (est.)",
   win11Blocked: "Windows 10 to renew",
   win11Unknown: "Unknown / insufficient data",
-  win11Disclaimer: "Probable compatibility from CPU + RAM (≥ 4 GB) + disk (≥ 64 GB). TPM 2.0 / Secure Boot not collected.",
+  win11Disclaimer:
+    "Probable compatibility from CPU + RAM (≥ 4 GB) + disk (≥ 64 GB). TPM 2.0 / Secure Boot not collected.",
   win11TightRam: "{count} workstation(s) with tight RAM (4–8 GB) — upgrade recommended.",
   win11Kpi: "Win11 ready (est.)",
   securityTitle: "Security posture",
@@ -237,7 +239,7 @@ const EN = {
   bitlockerPartial: "BitLocker partial",
   bitlockerOff: "BitLocker off",
   defenderOn: "Defender realtime on",
-  defenderOff: "Defender realtime off"
+  defenderOff: "Defender realtime off",
 };
 
 const DE = {
@@ -315,8 +317,8 @@ const DE = {
     router: "Router",
     power: "Stromversorgung",
     toip: "TOIP",
-    generic: "Geräte"
-  }
+    generic: "Geräte",
+  },
 };
 
 const ES = {
@@ -393,8 +395,8 @@ const ES = {
     router: "Routers",
     power: "Alimentación",
     toip: "TOIP",
-    generic: "Equipos"
-  }
+    generic: "Equipos",
+  },
 };
 
 const IT = {
@@ -471,8 +473,8 @@ const IT = {
     router: "Router",
     power: "Alimentazione",
     toip: "TOIP",
-    generic: "Apparecchiature"
-  }
+    generic: "Apparecchiature",
+  },
 };
 
 const BY_LOCALE = { fr: FR, en: EN, de: DE, es: ES, it: IT };

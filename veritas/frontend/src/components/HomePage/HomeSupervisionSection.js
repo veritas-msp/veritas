@@ -10,14 +10,16 @@ import {
   UiKitKpiStrip,
   UiKitStackBlock,
   uiKitDataTableStyles as tableStyles,
-  uiKitHomeStyles as homeStyles
+  uiKitHomeStyles as homeStyles,
 } from "../UiKit";
 /* Accueil = composition UI Kit uniquement */
 
 const TICKET_TABLE_LIMIT = 12;
 
 function isOpenAssignedHomeTicket(ticket) {
-  const status = String(ticket?.status || "").trim().toLowerCase();
+  const status = String(ticket?.status || "")
+    .trim()
+    .toLowerCase();
   return status !== "resolved" && status !== "closed";
 }
 
@@ -33,7 +35,7 @@ function getAssignedTicketKpis(stats) {
     pending,
     inProgress,
     toValidate,
-    total: Number.isFinite(total) ? total : neu + pending + inProgress
+    total: Number.isFinite(total) ? total : neu + pending + inProgress,
   };
 }
 
@@ -45,29 +47,29 @@ function buildTicketKpiCards(stats, labels) {
       value: kpis.total,
       label: labels.kpiTotal,
       icon: "mdi:ticket-account",
-      viewId: "__builtin_mine__"
+      viewId: "__builtin_mine__",
     },
     {
       key: "inProgress",
       value: kpis.inProgress,
       label: labels.kpiInProgress,
       icon: "mdi:progress-clock",
-      viewId: "__builtin_in_progress__"
+      viewId: "__builtin_in_progress__",
     },
     {
       key: "pending",
       value: kpis.pending,
       label: labels.kpiPending,
       icon: "mdi:timer-sand",
-      viewId: "__builtin_pending__"
+      viewId: "__builtin_pending__",
     },
     {
       key: "toValidate",
       value: kpis.toValidate,
       label: labels.kpiToValidate,
       icon: "mdi:clipboard-check-outline",
-      viewId: "__builtin_to_validate__"
-    }
+      viewId: "__builtin_to_validate__",
+    },
   ];
 }
 
@@ -87,7 +89,7 @@ function formatTicketDate(value, localeTag) {
       day: "2-digit",
       month: "2-digit",
       hour: "2-digit",
-      minute: "2-digit"
+      minute: "2-digit",
     });
   } catch {
     return "—";
@@ -95,7 +97,10 @@ function formatTicketDate(value, localeTag) {
 }
 
 function ticketStatusText(ticket, cols) {
-  const key = String(ticket?.status || "").trim().toLowerCase().replace(/[\s-]+/g, "_");
+  const key = String(ticket?.status || "")
+    .trim()
+    .toLowerCase()
+    .replace(/[\s-]+/g, "_");
   const labels = {
     open: cols.statusOpen,
     new: cols.statusNew,
@@ -105,15 +110,21 @@ function ticketStatusText(ticket, cols) {
     to_validate: cols.statusToValidate,
     tovalidate: cols.statusToValidate,
     resolved: cols.statusResolved,
-    closed: cols.statusClosed
+    closed: cols.statusClosed,
   };
   return labels[key] || ticket?.statusLabel || "—";
 }
 
 function ticketPriorityMark(ticket, priorities) {
-  const key = String(ticket?.priority || "normal").trim().toLowerCase();
+  const key = String(ticket?.priority || "normal")
+    .trim()
+    .toLowerCase();
   if (key === "urgent" || key === "critical") {
-    return { icon: "mdi:chevron-double-up", label: priorities?.urgent || "Urgente", tone: "urgent" };
+    return {
+      icon: "mdi:chevron-double-up",
+      label: priorities?.urgent || "Urgente",
+      tone: "urgent",
+    };
   }
   if (key === "high") {
     return { icon: "mdi:arrow-up", label: priorities?.high || "Haute", tone: "high" };
@@ -136,17 +147,29 @@ function ticketSortValue(ticket, key) {
     case "number":
       return Number(ticket?.ticketNumber) || Number(ticket?.id) || 0;
     case "title":
-      return String(ticket?.title || "").trim().toLowerCase();
+      return String(ticket?.title || "")
+        .trim()
+        .toLowerCase();
     case "company":
-      return String(ticket?.clientName || "").trim().toLowerCase();
+      return String(ticket?.clientName || "")
+        .trim()
+        .toLowerCase();
     case "status":
-      return String(ticket?.status || "").trim().toLowerCase();
+      return String(ticket?.status || "")
+        .trim()
+        .toLowerCase();
     case "priority":
-      return String(ticket?.priority || "").trim().toLowerCase();
+      return String(ticket?.priority || "")
+        .trim()
+        .toLowerCase();
     case "sla":
-      return String(ticket?.slaLabel || "").trim().toLowerCase();
+      return String(ticket?.slaLabel || "")
+        .trim()
+        .toLowerCase();
     case "category":
-      return String(ticket?.category || "").trim().toLowerCase();
+      return String(ticket?.category || "")
+        .trim()
+        .toLowerCase();
     case "created": {
       const ms = ticket?.createdAt ? new Date(ticket.createdAt).getTime() : 0;
       return Number.isFinite(ms) ? ms : 0;
@@ -163,25 +186,60 @@ function ticketSortValue(ticket, key) {
 function HomeTicketsTable({ tickets, localeTag, copy, onOpenTicket, family }) {
   const cols = copy?.ticketsTable || {};
   const pinMajor = useCallback(
-    ticket => family === "support" && Boolean(ticket?.isMajorIncident),
-    [family]
+    (ticket) => family === "support" && Boolean(ticket?.isMajorIncident),
+    [family],
   );
   const columns = useMemo(() => {
-    const number = { key: "number", label: cols.number || "N°", defaultDirection: "desc", className: `${tableStyles.tableColNum} ${homeStyles.colNum}` };
-    const title = { key: "title", label: cols.title || cols.description || "Titre", defaultDirection: "asc", className: homeStyles.colTitle };
-    const company = { key: "company", label: cols.company || "Entreprise", defaultDirection: "asc", className: homeStyles.colCompany };
-    const status = { key: "status", label: cols.status || "Statut", defaultDirection: "asc", className: homeStyles.colStatus };
-    const created = { key: "created", label: cols.created || "Créé", defaultDirection: "desc", className: `${homeStyles.colDate} ${homeStyles.colCreated}` };
-    const modified = { key: "modified", label: cols.modified || "Modifié", defaultDirection: "desc", className: homeStyles.colDate };
+    const number = {
+      key: "number",
+      label: cols.number || "N°",
+      defaultDirection: "desc",
+      className: `${tableStyles.tableColNum} ${homeStyles.colNum}`,
+    };
+    const title = {
+      key: "title",
+      label: cols.title || cols.description || "Titre",
+      defaultDirection: "asc",
+      className: homeStyles.colTitle,
+    };
+    const company = {
+      key: "company",
+      label: cols.company || "Entreprise",
+      defaultDirection: "asc",
+      className: homeStyles.colCompany,
+    };
+    const status = {
+      key: "status",
+      label: cols.status || "Statut",
+      defaultDirection: "asc",
+      className: homeStyles.colStatus,
+    };
+    const created = {
+      key: "created",
+      label: cols.created || "Créé",
+      defaultDirection: "desc",
+      className: `${homeStyles.colDate} ${homeStyles.colCreated}`,
+    };
+    const modified = {
+      key: "modified",
+      label: cols.modified || "Modifié",
+      defaultDirection: "desc",
+      className: homeStyles.colDate,
+    };
     if (family === "sales") {
       return [
         number,
         title,
         company,
         status,
-        { key: "category", label: cols.category || "Catégorie", defaultDirection: "asc", className: homeStyles.colCategory },
+        {
+          key: "category",
+          label: cols.category || "Catégorie",
+          defaultDirection: "asc",
+          className: homeStyles.colCategory,
+        },
         created,
-        modified
+        modified,
       ];
     }
     return [
@@ -189,10 +247,20 @@ function HomeTicketsTable({ tickets, localeTag, copy, onOpenTicket, family }) {
       title,
       company,
       status,
-      { key: "priority", label: cols.priority || "Priorité", defaultDirection: "asc", className: homeStyles.colPriority },
-      { key: "sla", label: cols.sla || "SLA", defaultDirection: "asc", className: homeStyles.colSla },
+      {
+        key: "priority",
+        label: cols.priority || "Priorité",
+        defaultDirection: "asc",
+        className: homeStyles.colPriority,
+      },
+      {
+        key: "sla",
+        label: cols.sla || "SLA",
+        defaultDirection: "asc",
+        className: homeStyles.colSla,
+      },
       created,
-      modified
+      modified,
     ];
   }, [cols, family]);
 
@@ -206,7 +274,7 @@ function HomeTicketsTable({ tickets, localeTag, copy, onOpenTicket, family }) {
       sortByLabel={copy?.tableSort?.sortBy || "Trier par {column}"}
       emptyIcon="mdi:ticket-outline"
       emptyLabel={copy?.empty?.tickets || "Aucun ticket ne vous est assigné"}
-      renderRow={ticket => {
+      renderRow={(ticket) => {
         const title = truncateText(ticket.title || copy?.noTitle || "Sans titre", 72);
         const client = ticket.clientName || copy?.noClient || "—";
         const major = family === "support" && Boolean(ticket.isMajorIncident);
@@ -226,12 +294,20 @@ function HomeTicketsTable({ tickets, localeTag, copy, onOpenTicket, family }) {
             </span>
           </td>
         );
-        const titleCell = <td key="title" className={homeStyles.colTitle}>{title}</td>;
+        const titleCell = (
+          <td key="title" className={homeStyles.colTitle}>
+            {title}
+          </td>
+        );
         const companyCell = (
-          <td key="company" className={homeStyles.colCompany}>{client}</td>
+          <td key="company" className={homeStyles.colCompany}>
+            {client}
+          </td>
         );
         const statusCell = (
-          <td key="status" className={homeStyles.colStatus}>{ticketStatusText(ticket, cols)}</td>
+          <td key="status" className={homeStyles.colStatus}>
+            {ticketStatusText(ticket, cols)}
+          </td>
         );
         const createdCell = (
           <td key="created" className={`${homeStyles.colDate} ${homeStyles.colCreated}`}>
@@ -243,47 +319,53 @@ function HomeTicketsTable({ tickets, localeTag, copy, onOpenTicket, family }) {
             {formatTicketDate(ticket.updatedAt, localeTag)}
           </td>
         );
-        const cells = family === "sales"
-          ? [
-            numberCell,
-            titleCell,
-            companyCell,
-            statusCell,
-            <td key="category" className={homeStyles.colCategory}>{formatCategory(ticket.category)}</td>,
-            createdCell,
-            dateCell
-          ]
-          : [
-            numberCell,
-            titleCell,
-            companyCell,
-            statusCell,
-            <td key="priority" className={homeStyles.colPriority}>
-              <span
-                className={`${homeStyles.priorityMark} ${homeStyles[`priority_${priority.tone}`] || ""}`}
-                title={priority.label}
-                aria-label={priority.label}
-              >
-                <Icon icon={priority.icon} aria-hidden />
-              </span>
-            </td>,
-            <td key="sla" className={`${homeStyles.colSla} ${ticket.slaTone ? homeStyles[`sla_${ticket.slaTone}`] || "" : ""}`}>
-              {ticket.slaLabel || "—"}
-            </td>,
-            createdCell,
-            dateCell
-          ];
+        const cells =
+          family === "sales"
+            ? [
+                numberCell,
+                titleCell,
+                companyCell,
+                statusCell,
+                <td key="category" className={homeStyles.colCategory}>
+                  {formatCategory(ticket.category)}
+                </td>,
+                createdCell,
+                dateCell,
+              ]
+            : [
+                numberCell,
+                titleCell,
+                companyCell,
+                statusCell,
+                <td key="priority" className={homeStyles.colPriority}>
+                  <span
+                    className={`${homeStyles.priorityMark} ${homeStyles[`priority_${priority.tone}`] || ""}`}
+                    title={priority.label}
+                    aria-label={priority.label}
+                  >
+                    <Icon icon={priority.icon} aria-hidden />
+                  </span>
+                </td>,
+                <td
+                  key="sla"
+                  className={`${homeStyles.colSla} ${ticket.slaTone ? homeStyles[`sla_${ticket.slaTone}`] || "" : ""}`}
+                >
+                  {ticket.slaLabel || "—"}
+                </td>,
+                createdCell,
+                dateCell,
+              ];
         return {
           key: ticket.id,
           alert: major,
           onClick: open,
-          onKeyDown: e => {
+          onKeyDown: (e) => {
             if (e.key === "Enter" || e.key === " ") {
               e.preventDefault();
               open();
             }
           },
-          cells
+          cells,
         };
       }}
     />
@@ -303,7 +385,7 @@ function TicketBlock({
   onOpenTicket,
   sectionKey,
   actions = null,
-  motionClass = ""
+  motionClass = "",
 }) {
   return (
     <UiKitStackBlock
@@ -317,7 +399,7 @@ function TicketBlock({
           variant="pills"
           cards={cards}
           ariaLabel={ariaLabel}
-          onNavigate={params => navigateDoc?.(params)}
+          onNavigate={(params) => navigateDoc?.(params)}
         />
       }
     >
@@ -342,7 +424,7 @@ export default function HomeSupervisionSection({
   showSupportTickets = true,
   showSalesTickets = true,
   showEvents = true,
-  userName = ""
+  userName = "",
 }) {
   const localeTag = getLocaleTag(locale);
   const labels = copy?.panels?.supervision || {};
@@ -351,16 +433,16 @@ export default function HomeSupervisionSection({
 
   const supportTicketKpiCards = useMemo(
     () => buildTicketKpiCards(assignedTicketStats?.support, ticketLabels),
-    [assignedTicketStats?.support, ticketLabels]
+    [assignedTicketStats?.support, ticketLabels],
   );
   const salesTicketKpiCards = useMemo(
     () => buildTicketKpiCards(assignedTicketStats?.sales, ticketLabels),
-    [assignedTicketStats?.sales, ticketLabels]
+    [assignedTicketStats?.sales, ticketLabels],
   );
 
   const supportTickets = useMemo(() => {
     const list = (Array.isArray(recentTickets) ? recentTickets : []).filter(
-      ticket => !isSalesTicket(ticket) && isOpenAssignedHomeTicket(ticket)
+      (ticket) => !isSalesTicket(ticket) && isOpenAssignedHomeTicket(ticket),
     );
     list.sort((a, b) => Number(Boolean(b.isMajorIncident)) - Number(Boolean(a.isMajorIncident)));
     return list.slice(0, TICKET_TABLE_LIMIT);
@@ -368,9 +450,9 @@ export default function HomeSupervisionSection({
   const salesTickets = useMemo(
     () =>
       (Array.isArray(recentTickets) ? recentTickets : [])
-        .filter(ticket => isSalesTicket(ticket) && isOpenAssignedHomeTicket(ticket))
+        .filter((ticket) => isSalesTicket(ticket) && isOpenAssignedHomeTicket(ticket))
         .slice(0, TICKET_TABLE_LIMIT),
-    [recentTickets]
+    [recentTickets],
   );
 
   const openTicket = (ticket, family = "support") => {
@@ -380,7 +462,7 @@ export default function HomeSupervisionSection({
         ticketNumber: ticket.ticketNumber,
         title: ticket.title,
         ticketFamily: family === "sales" ? "sales" : "support",
-        fromPage: family === "sales" ? "TicketSales" : "Ticket"
+        fromPage: family === "sales" ? "TicketSales" : "Ticket",
       });
       return;
     }
@@ -397,18 +479,17 @@ export default function HomeSupervisionSection({
   const canToggleFamilies = showSupportTickets && showSalesTickets;
   const [ticketFamily, setTicketFamily] = useState(showSupportTickets ? "support" : "sales");
   const [ticketMotion, setTicketMotion] = useState(null);
-  const activeFamily = canToggleFamilies
-    ? ticketFamily
-    : showSupportTickets
-      ? "support"
-      : "sales";
+  const activeFamily = canToggleFamilies ? ticketFamily : showSupportTickets ? "support" : "sales";
   const activeCards = activeFamily === "sales" ? salesTicketKpiCards : supportTicketKpiCards;
   const activeTickets = activeFamily === "sales" ? salesTickets : supportTickets;
-  const activeTitle = activeFamily === "sales"
-    ? ticketLabels.salesTitle || "Mes tickets services"
-    : ticketLabels.supportTitle || "Mes tickets support";
-  const activeIcon = activeFamily === "sales" ? "mdi:hexagon-multiple-outline" : "mdi:ticket-outline";
-  const activeAria = activeFamily === "sales" ? ticketLabels.salesKpiAriaLabel : ticketLabels.supportKpiAriaLabel;
+  const activeTitle =
+    activeFamily === "sales"
+      ? ticketLabels.salesTitle || "Mes tickets services"
+      : ticketLabels.supportTitle || "Mes tickets support";
+  const activeIcon =
+    activeFamily === "sales" ? "mdi:hexagon-multiple-outline" : "mdi:ticket-outline";
+  const activeAria =
+    activeFamily === "sales" ? ticketLabels.salesKpiAriaLabel : ticketLabels.supportKpiAriaLabel;
   const activePage = activeFamily === "sales" ? "TicketSales" : "Ticket";
 
   return (
@@ -416,9 +497,7 @@ export default function HomeSupervisionSection({
       title={greeting}
       titleMark={userName ? true : null}
       subtitle={
-        labels.heroSubtitle ||
-        copy?.heroSubtitle ||
-        "Tout ce qu'il vous faut, au même endroit."
+        labels.heroSubtitle || copy?.heroSubtitle || "Tout ce qu'il vous faut, au même endroit."
       }
       events={
         showEvents ? (
@@ -452,7 +531,7 @@ export default function HomeSupervisionSection({
                 ? `${homeStyles.ticketSwap}${ticketMotion === "prev" ? ` ${homeStyles.ticketSwapPrev}` : ""}`
                 : ""
             }
-            navigateDoc={params => onNavigate?.(activePage, params)}
+            navigateDoc={(params) => onNavigate?.(activePage, params)}
             onOpenTicket={openTicket}
             actions={
               canToggleFamilies ? (
@@ -461,7 +540,11 @@ export default function HomeSupervisionSection({
                   className={homeStyles.familyToggle}
                   data-family={activeFamily}
                   aria-pressed={activeFamily === "sales"}
-                  aria-label={activeFamily === "sales" ? "Services. Afficher le support" : "Support. Afficher les services"}
+                  aria-label={
+                    activeFamily === "sales"
+                      ? "Services. Afficher le support"
+                      : "Support. Afficher les services"
+                  }
                   onClick={() => {
                     const next = activeFamily === "support" ? "sales" : "support";
                     setTicketMotion(next === "sales" ? "next" : "prev");
@@ -469,10 +552,14 @@ export default function HomeSupervisionSection({
                   }}
                 >
                   <span className={homeStyles.familyToggleThumb} aria-hidden />
-                  <span className={`${homeStyles.familyToggleOption}${activeFamily === "support" ? ` ${homeStyles.familyToggleOptionOn}` : ""}`}>
+                  <span
+                    className={`${homeStyles.familyToggleOption}${activeFamily === "support" ? ` ${homeStyles.familyToggleOptionOn}` : ""}`}
+                  >
                     Support
                   </span>
-                  <span className={`${homeStyles.familyToggleOption}${activeFamily === "sales" ? ` ${homeStyles.familyToggleOptionOn}` : ""}`}>
+                  <span
+                    className={`${homeStyles.familyToggleOption}${activeFamily === "sales" ? ` ${homeStyles.familyToggleOptionOn}` : ""}`}
+                  >
                     Services
                   </span>
                 </button>

@@ -24,7 +24,10 @@ export function getExpirationStatus(value, soonDays = EXPIRATION_SOON_DAYS) {
   today.setHours(0, 0, 0, 0);
   expirationDate.setHours(0, 0, 0, 0);
   const daysUntil = Math.ceil((expirationDate.getTime() - today.getTime()) / (1000 * 60 * 60 * 24));
-  const soonThreshold = Number.isFinite(Number(soonDays)) && Number(soonDays) > 0 ? Number(soonDays) : EXPIRATION_SOON_DAYS;
+  const soonThreshold =
+    Number.isFinite(Number(soonDays)) && Number(soonDays) > 0
+      ? Number(soonDays)
+      : EXPIRATION_SOON_DAYS;
   if (daysUntil < 0) return "expired";
   if (daysUntil <= soonThreshold) return "soon";
   return "ok";

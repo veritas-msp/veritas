@@ -9,7 +9,9 @@ export function isInternetIpNonFixe(source) {
     if (["true", "1", "oui", "yes"].includes(lower)) return true;
     if (["false", "0", "non", "no", ""].includes(lower)) return false;
   }
-  const ip = String(source.ip ?? source.data?.ip ?? source.rawData?.ip ?? "").trim().toLowerCase();
+  const ip = String(source.ip ?? source.data?.ip ?? source.rawData?.ip ?? "")
+    .trim()
+    .toLowerCase();
   return NON_FIXED_IP_LABELS.has(ip);
 }
 export function normalizeInternetFormData(formData) {
@@ -17,13 +19,13 @@ export function normalizeInternetFormData(formData) {
   if (!formData.ipNonFixe) {
     return {
       ...formData,
-      ipNonFixe: false
+      ipNonFixe: false,
     };
   }
   return {
     ...formData,
     ipNonFixe: true,
-    ip: "IP non fixe"
+    ip: "IP non fixe",
   };
 }
 export function formatInternetIpDisplay(item) {
@@ -60,7 +62,7 @@ export function patchInternetEquipmentItem(item, formData) {
     dateMiseEnService: normalized.dateMiseEnService ?? item.dateMiseEnService,
     boxModele: normalized.boxModele ?? item.boxModele,
     gateway: normalized.gateway ?? item.gateway,
-    commentaire: normalized.commentaire ?? item.commentaire
+    commentaire: normalized.commentaire ?? item.commentaire,
   };
 }
 export function isSameInternetEquipmentItem(item, reference) {
@@ -77,7 +79,17 @@ export function isSameInternetEquipmentItem(item, reference) {
   const itemFournisseur = (item.fournisseur || item.operateur || "").trim().toLowerCase();
   const refType = (reference.type || reference.internetType || "").trim().toLowerCase();
   const itemType = (item.type || item.internetType || "").trim().toLowerCase();
-  if (refSite && itemSite && refSite === itemSite && refFournisseur && itemFournisseur && refFournisseur === itemFournisseur && refType && itemType && refType === itemType) {
+  if (
+    refSite &&
+    itemSite &&
+    refSite === itemSite &&
+    refFournisseur &&
+    itemFournisseur &&
+    refFournisseur === itemFournisseur &&
+    refType &&
+    itemType &&
+    refType === itemType
+  ) {
     return true;
   }
   return false;
@@ -85,16 +97,27 @@ export function isSameInternetEquipmentItem(item, reference) {
 export function patchInternetEquipmentList(list, formData, reference, equipmentIndex = -1) {
   if (!Array.isArray(list) || !formData) return list;
   if (equipmentIndex >= 0 && equipmentIndex < list.length) {
-    return list.map((item, index) => index === equipmentIndex ? patchInternetEquipmentItem(item, formData) : item);
+    return list.map((item, index) =>
+      index === equipmentIndex ? patchInternetEquipmentItem(item, formData) : item,
+    );
   }
   if (!reference) return list;
-  return list.map(item => isSameInternetEquipmentItem(item, reference) ? patchInternetEquipmentItem(item, formData) : item);
+  return list.map((item) =>
+    isSameInternetEquipmentItem(item, reference)
+      ? patchInternetEquipmentItem(item, formData)
+      : item,
+  );
 }
-export function applyInternetPatchToEquipements(equipements, formData, reference, equipmentIndex = -1) {
+export function applyInternetPatchToEquipements(
+  equipements,
+  formData,
+  reference,
+  equipmentIndex = -1,
+) {
   if (!equipements?.Internet) return equipements;
   return {
     ...equipements,
-    Internet: patchInternetEquipmentList(equipements.Internet, formData, reference, equipmentIndex)
+    Internet: patchInternetEquipmentList(equipements.Internet, formData, reference, equipmentIndex),
   };
 }
 export const readInternetIpNonFixe = isInternetIpNonFixe;

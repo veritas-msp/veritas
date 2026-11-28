@@ -11,7 +11,7 @@ export const PRO_FEATURE_PROMO_KEYS = {
   "Ticket de Prestations / Services": "prestations",
   "Tickets Prestations / Services": "prestations",
   "Services / delivery tickets": "prestations",
-  "Prestations": "prestations",
+  Prestations: "prestations",
   Campagne: "cyberCampaigns",
   "Campagnes cybersécurité": "cyberCampaigns",
   "Cybersecurity campaigns": "cyberCampaigns",
@@ -30,7 +30,7 @@ export const PRO_FEATURE_PROMO_KEYS = {
   "Tenant Microsoft": "Tenant Microsoft",
   TenantMicrosoft: "Tenant Microsoft",
   "Google Workspace": "Google Workspace",
-  GoogleWorkspace: "Google Workspace"
+  GoogleWorkspace: "Google Workspace",
 };
 let proFeaturePromoHandler = null;
 export function setProFeaturePromoHandler(handler) {

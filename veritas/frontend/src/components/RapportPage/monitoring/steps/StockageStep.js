@@ -3,7 +3,10 @@ import { Icon } from "@iconify/react";
 import InfrastructureEquipmentTable from "../InfrastructureEquipmentTable";
 import equipmentStyles from "../../../EquipementPage/EquipmentPage.module.css";
 import styles from "../RapportMonitoringBuilder.module.css";
-import { getExpirationStatus, getExpirationStatusColor } from "../../../EquipementPage/constants/firewallLicenceUtils";
+import {
+  getExpirationStatus,
+  getExpirationStatusColor,
+} from "../../../EquipementPage/constants/firewallLicenceUtils";
 import { formatCapacityHint, sanitizeDiskCapacity } from "../../../EquipementPage/storageDiskUtils";
 import { buildHaColumn } from "../reportHaColumn";
 function parseCapacityGb(raw) {
@@ -34,19 +37,22 @@ function formatDateFr(value) {
     return String(value);
   }
 }
-function ExpirationDateCell({
-  value,
-  formatFn = formatDateFr
-}) {
+function ExpirationDateCell({ value, formatFn = formatDateFr }) {
   const label = formatFn(value);
   if (!label || label === "-") return "-";
   const status = getExpirationStatus(value);
   const color = getExpirationStatusColor(status);
   if (!color) return label;
-  return <span style={{
-    color,
-    fontWeight: 500
-  }}>{label}</span>;
+  return (
+    <span
+      style={{
+        color,
+        fontWeight: 500,
+      }}
+    >
+      {label}
+    </span>
+  );
 }
 
 export default function StorageStep({
@@ -66,70 +72,112 @@ export default function StorageStep({
   equipmentCheckMKData,
   syncingEquipmentKey,
   persistedState,
-  onPersistState
+  onPersistState,
 }) {
   const nas = Array.isArray(client?.equipements?.NAS) ? client.equipements.NAS : [];
   const san = Array.isArray(client?.equipements?.SAN) ? client.equipements.SAN : [];
   const stockages = [...nas, ...san];
-  const [localUsage, setLocalUsage] = useState(() => persistedState && persistedState.usage || {});
+  const [localUsage, setLocalUsage] = useState(
+    () => (persistedState && persistedState.usage) || {},
+  );
   useEffect(() => {
     if (typeof onPersistState === "function") {
       onPersistState({
-        usage: localUsage
+        usage: localUsage,
       });
     }
   }, [localUsage, onPersistState]);
-  const getKey = st => String(st.id ?? st.uuid ?? st.nom ?? st.name ?? st.numeroSerie ?? "");
-  const columns = [{
-    id: "name",
-    label: "Nom",
-    render: st => <div className={equipmentStyles.nameCell}>
-          <Icon icon="mdi:harddisk" className={equipmentStyles.typeIconSmall} width={16} height={16} />
+  const getKey = (st) => String(st.id ?? st.uuid ?? st.nom ?? st.name ?? st.numeroSerie ?? "");
+  const columns = [
+    {
+      id: "name",
+      label: "Nom",
+      render: (st) => (
+        <div className={equipmentStyles.nameCell}>
+          <Icon
+            icon="mdi:harddisk"
+            className={equipmentStyles.typeIconSmall}
+            width={16}
+            height={16}
+          />
           <span className={equipmentStyles.internetCellBold}>
             {st.nom || st.name || "Unnamed storage"}
           </span>
         </div>
-  }, {
-    id: "location",
-    label: "Site",
-    render: st => st.site || st.location || "-"
-  }, {
-    id: "ip",
-    label: "IP",
-    render: st => st.ip || st.fqdn || "-"
-  }, {
-    id: "raid",
-    label: "RAID",
-    render: st => <span className={equipmentStyles.internetCellBold}>{st.raid || "-"}</span>
-  }, buildHaColumn(stockages, "Storage"), {
-    id: "capacite",
-    label: "Capacité",
-    render: st => st.capacite ?? st.capacity ?? "-"
-  }, {
-    id: "slots",
-    label: "Slots (utilisés / max)",
-    render: st => {
-      const used = st.nbDisquesActuels ?? (Array.isArray(st.disques) ? st.disques.length : null);
-      const max = st.nbDisquesMax ?? st.disquesMax ?? null;
-      if (used == null && max == null) return "-";
-      return <span className={equipmentStyles.internetCellBold}>{used ?? "—"} / {max ?? "—"}</span>;
-    }
-  }, {
-    id: "espace",
-    label: "Espace utilisé / restant",
-    render: st => {
-      const key = getKey(st);
-      const totalRaw = st.capacite ?? st.capacity ?? "";
-      const totalNumeric = parseCapacityGb(totalRaw);
-      const rawUsed = st.capaciteUtilisee ?? st.espaceUtilise ?? st.capacityUsed ?? "";
-      const value = localUsage[key] ?? sanitizeDiskCapacity(rawUsed);
-      const usedNumeric = parseCapacityGb(value);
-      if (!totalRaw && (value === "" || value == null)) return "-";
-      const remaining = totalNumeric != null && usedNumeric != null ? Math.max(0, totalNumeric - usedNumeric) : null;
-      const usagePercent = totalNumeric > 0 && usedNumeric != null ? Math.max(0, Math.min(100, usedNumeric / totalNumeric * 100)) : null;
-      const remainTone = usagePercent == null ? "" : usagePercent >= 90 ? styles.storageUsageRemainCrit : usagePercent >= 75 ? styles.storageUsageRemainWarn : "";
-      const fillColor = usagePercent == null ? "#16a34a" : usagePercent >= 90 ? "#dc2626" : usagePercent >= 75 ? "#d97706" : "#16a34a";
-      return <div className={styles.storageUsageCell} onClick={event => event.stopPropagation()}>
+      ),
+    },
+    {
+      id: "location",
+      label: "Site",
+      render: (st) => st.site || st.location || "-",
+    },
+    {
+      id: "ip",
+      label: "IP",
+      render: (st) => st.ip || st.fqdn || "-",
+    },
+    {
+      id: "raid",
+      label: "RAID",
+      render: (st) => <span className={equipmentStyles.internetCellBold}>{st.raid || "-"}</span>,
+    },
+    buildHaColumn(stockages, "Storage"),
+    {
+      id: "capacite",
+      label: "Capacité",
+      render: (st) => st.capacite ?? st.capacity ?? "-",
+    },
+    {
+      id: "slots",
+      label: "Slots (utilisés / max)",
+      render: (st) => {
+        const used = st.nbDisquesActuels ?? (Array.isArray(st.disques) ? st.disques.length : null);
+        const max = st.nbDisquesMax ?? st.disquesMax ?? null;
+        if (used == null && max == null) return "-";
+        return (
+          <span className={equipmentStyles.internetCellBold}>
+            {used ?? "—"} / {max ?? "—"}
+          </span>
+        );
+      },
+    },
+    {
+      id: "espace",
+      label: "Espace utilisé / restant",
+      render: (st) => {
+        const key = getKey(st);
+        const totalRaw = st.capacite ?? st.capacity ?? "";
+        const totalNumeric = parseCapacityGb(totalRaw);
+        const rawUsed = st.capaciteUtilisee ?? st.espaceUtilise ?? st.capacityUsed ?? "";
+        const value = localUsage[key] ?? sanitizeDiskCapacity(rawUsed);
+        const usedNumeric = parseCapacityGb(value);
+        if (!totalRaw && (value === "" || value == null)) return "-";
+        const remaining =
+          totalNumeric != null && usedNumeric != null
+            ? Math.max(0, totalNumeric - usedNumeric)
+            : null;
+        const usagePercent =
+          totalNumeric > 0 && usedNumeric != null
+            ? Math.max(0, Math.min(100, (usedNumeric / totalNumeric) * 100))
+            : null;
+        const remainTone =
+          usagePercent == null
+            ? ""
+            : usagePercent >= 90
+              ? styles.storageUsageRemainCrit
+              : usagePercent >= 75
+                ? styles.storageUsageRemainWarn
+                : "";
+        const fillColor =
+          usagePercent == null
+            ? "#16a34a"
+            : usagePercent >= 90
+              ? "#dc2626"
+              : usagePercent >= 75
+                ? "#d97706"
+                : "#16a34a";
+        return (
+          <div className={styles.storageUsageCell} onClick={(event) => event.stopPropagation()}>
             <div className={styles.storageUsageShell}>
               <input
                 type="text"
@@ -139,15 +187,15 @@ export default function StorageStep({
                 value={value}
                 placeholder="0"
                 aria-label="Espace utilisé"
-                onChange={e => {
+                onChange={(e) => {
                   let next = sanitizeDiskCapacity(e.target.value);
                   if (totalNumeric != null && next) {
                     const n = Number(next);
                     if (!Number.isNaN(n) && n > totalNumeric) next = String(totalNumeric);
                   }
-                  setLocalUsage(prev => ({
+                  setLocalUsage((prev) => ({
                     ...prev,
-                    [key]: next
+                    [key]: next,
                   }));
                 }}
               />
@@ -156,22 +204,57 @@ export default function StorageStep({
             <div className={styles.storageUsageMeta}>
               <div className={styles.storageUsageTotal}>
                 {totalRaw ? `/ ${formatGbLabel(totalRaw)}` : ""}
-                {remaining != null ? <div className={`${styles.storageUsageRemain} ${remainTone}`}>reste {formatGbLabel(remaining)}</div> : null}
+                {remaining != null ? (
+                  <div className={`${styles.storageUsageRemain} ${remainTone}`}>
+                    reste {formatGbLabel(remaining)}
+                  </div>
+                ) : null}
               </div>
-              {usagePercent != null ? <div className={styles.storageUsageBar} aria-hidden>
-                  <div className={styles.storageUsageFill} style={{ width: `${usagePercent}%`, background: fillColor }} />
-                </div> : null}
+              {usagePercent != null ? (
+                <div className={styles.storageUsageBar} aria-hidden>
+                  <div
+                    className={styles.storageUsageFill}
+                    style={{ width: `${usagePercent}%`, background: fillColor }}
+                  />
+                </div>
+              ) : null}
             </div>
-          </div>;
-    }
-  }, {
-    id: "expirationGarantie",
-    label: "Garantie",
-    render: st => <ExpirationDateCell value={st.expirationGarantie || st.garantie} />
-  }, {
-    id: "role",
-    label: "Rôle",
-    render: st => st.role || "-"
-  }];
-  return <InfrastructureEquipmentTable title="Storage (NAS / SAN)" moduleKey="Storage" equipments={stockages} columns={columns} onOpenComments={onOpenComments} onCreateTicket={onTicketCreatedForEquipment} onOpenCheckMKDetail={onOpenCheckMKDetail} onOpenEquipmentTickets={onOpenEquipmentTickets} clientId={client?.id ?? client?.uuid} onSyncCheckMK={onSyncCheckMK} syncingEquipmentKey={syncingEquipmentKey} commentCounts={commentCounts} ticketCounts={ticketCounts} alertCounts={alertCounts} highlightedEquipmentKey={highlightedEquipmentKey} reportPeriod={reportPeriod} monitoringSyncStatus={monitoringSyncStatus} equipmentCheckMKData={equipmentCheckMKData} onEditEquipment={onEditEquipment} />;
+          </div>
+        );
+      },
+    },
+    {
+      id: "expirationGarantie",
+      label: "Garantie",
+      render: (st) => <ExpirationDateCell value={st.expirationGarantie || st.garantie} />,
+    },
+    {
+      id: "role",
+      label: "Rôle",
+      render: (st) => st.role || "-",
+    },
+  ];
+  return (
+    <InfrastructureEquipmentTable
+      title="Storage (NAS / SAN)"
+      moduleKey="Storage"
+      equipments={stockages}
+      columns={columns}
+      onOpenComments={onOpenComments}
+      onCreateTicket={onTicketCreatedForEquipment}
+      onOpenCheckMKDetail={onOpenCheckMKDetail}
+      onOpenEquipmentTickets={onOpenEquipmentTickets}
+      clientId={client?.id ?? client?.uuid}
+      onSyncCheckMK={onSyncCheckMK}
+      syncingEquipmentKey={syncingEquipmentKey}
+      commentCounts={commentCounts}
+      ticketCounts={ticketCounts}
+      alertCounts={alertCounts}
+      highlightedEquipmentKey={highlightedEquipmentKey}
+      reportPeriod={reportPeriod}
+      monitoringSyncStatus={monitoringSyncStatus}
+      equipmentCheckMKData={equipmentCheckMKData}
+      onEditEquipment={onEditEquipment}
+    />
+  );
 }

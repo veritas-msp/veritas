@@ -1,11 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 
-export function useModalCloseGuard({
-  open = true,
-  onClose,
-  hasUnsavedChanges,
-  blocked = false
-}) {
+export function useModalCloseGuard({ open = true, onClose, hasUnsavedChanges, blocked = false }) {
   const [discardConfirmOpen, setDiscardConfirmOpen] = useState(false);
   useEffect(() => {
     if (!open) setDiscardConfirmOpen(false);
@@ -29,6 +24,6 @@ export function useModalCloseGuard({
     requestClose,
     discardConfirmOpen,
     cancelDiscard,
-    confirmDiscard
+    confirmDiscard,
   };
 }

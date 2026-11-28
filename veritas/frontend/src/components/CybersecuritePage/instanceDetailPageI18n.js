@@ -19,7 +19,7 @@ const COPY = {
     mappingNone: "Aucun job mappé",
     empty: {
       title: "Instance introuvable",
-      text: "Cette instance de sauvegarde n’est plus disponible ou a été supprimée."
+      text: "Cette instance de sauvegarde n’est plus disponible ou a été supprimée.",
     },
     sections: {
       overview: "Instance",
@@ -28,7 +28,7 @@ const COPY = {
       jobs: "Jobs",
       jobsHint: "Jobs de l’instance",
       history: "Historique",
-      historyHint: "Historique des sauvegardes"
+      historyHint: "Historique des sauvegardes",
     },
     fields: {
       solution: "Solution",
@@ -41,14 +41,14 @@ const COPY = {
       lastDuration: "Durée",
       jobType: "Type",
       schedule: "Planification",
-      destination: "Destination"
+      destination: "Destination",
     },
     jobs: {
       empty: "Aucun job sur cette instance.",
       selectHint: "Sélectionnez un job pour filtrer l’historique.",
       allJobs: "Tous les jobs",
       active: "Actif",
-      inactive: "Inactif"
+      inactive: "Inactif",
     },
     history: {
       empty: "Aucun historique de sauvegarde disponible pour ce filtre.",
@@ -56,8 +56,8 @@ const COPY = {
       job: "Job",
       when: "Date",
       duration: "Durée",
-      status: "Statut"
-    }
+      status: "Statut",
+    },
   },
   en: {
     loading: "Loading instance…",
@@ -77,7 +77,7 @@ const COPY = {
     mappingNone: "No mapped jobs",
     empty: {
       title: "Instance not found",
-      text: "This backup instance is no longer available or was deleted."
+      text: "This backup instance is no longer available or was deleted.",
     },
     sections: {
       overview: "Instance",
@@ -86,7 +86,7 @@ const COPY = {
       jobs: "Jobs",
       jobsHint: "Instance jobs",
       history: "History",
-      historyHint: "Backup history"
+      historyHint: "Backup history",
     },
     fields: {
       solution: "Solution",
@@ -99,14 +99,14 @@ const COPY = {
       lastDuration: "Duration",
       jobType: "Type",
       schedule: "Schedule",
-      destination: "Destination"
+      destination: "Destination",
     },
     jobs: {
       empty: "No jobs on this instance.",
       selectHint: "Select a job to filter history.",
       allJobs: "All jobs",
       active: "Active",
-      inactive: "Inactive"
+      inactive: "Inactive",
     },
     history: {
       empty: "No backup history available for this filter.",
@@ -114,9 +114,9 @@ const COPY = {
       job: "Job",
       when: "Date",
       duration: "Duration",
-      status: "Status"
-    }
-  }
+      status: "Status",
+    },
+  },
 };
 
 const getCopy = createLocaleGetter(COPY);

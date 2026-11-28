@@ -7,7 +7,7 @@ const PAGE_COPY = {
     maintenance: {
       badge: "En maintenance",
       until: "Jusqu’au {date}",
-      indefinite: "Durée indéterminée"
+      indefinite: "Durée indéterminée",
     },
     embedded: {
       typeBarAria: "Types de périphériques",
@@ -32,7 +32,7 @@ const PAGE_COPY = {
       prevPage: "Page précédente",
       nextPage: "Page suivante",
       pageInfo: "Page {current} / {total}",
-      rangeInfo: "{start}–{end} sur {total}"
+      rangeInfo: "{start}–{end} sur {total}",
     },
     mspHeader: {
       deviceCountOne: "{count} périphérique",
@@ -40,7 +40,7 @@ const PAGE_COPY = {
       exportCsvTitle: "Exporter CSV",
       exportCurrentView: "Vue actuelle",
       exportAllTypes: "Tous les types",
-      addEquipmentTitle: "Ajouter un équipement"
+      addEquipmentTitle: "Ajouter un équipement",
     },
     actions: {
       remoteAccess: "Connexion distante",
@@ -73,13 +73,14 @@ const PAGE_COPY = {
       copySheetToast: "Fiche équipement",
       revokeRmmAgent: "Révoquer l'agent RMM",
       editEquipment: "Éditer l'équipement",
-      openSheet: "Ouvrir la fiche"
+      openSheet: "Ouvrir la fiche",
     },
     monitoring: "Supervision",
     actionsColumn: "Actions",
     columnsModal: {
       title: "Colonnes — {family}",
-      subtitle: "Cochez les colonnes à afficher et glissez-les pour changer l’ordre. Ce réglage est enregistré sur votre compte.",
+      subtitle:
+        "Cochez les colonnes à afficher et glissez-les pour changer l’ordre. Ce réglage est enregistré sur votre compte.",
       listTitle: "Colonnes",
       reorderHint: "Glisser pour réordonner",
       customize: "Personnaliser les colonnes",
@@ -91,7 +92,7 @@ const PAGE_COPY = {
       saveError: "Impossible d’enregistrer vos colonnes.",
       saveSuccess: "Colonnes enregistrées",
       resetSuccess: "Colonnes réinitialisées",
-      dragAria: "Déplacer {label}"
+      dragAria: "Déplacer {label}",
     },
     yes: "Oui",
     no: "Non",
@@ -140,23 +141,23 @@ const PAGE_COPY = {
       brandIcon: "Icône",
       ssidCount: "SSID",
       disksUsage: "Disques",
-      powerRating: "Puissance VA / W"
+      powerRating: "Puissance VA / W",
     },
     rmmAgentInstalled: "Agent RMM installé",
     rmmAgentMissing: "Pas d'agent RMM",
     ha: {
       primary: "Primaire",
-      secondary: "Secondaire"
+      secondary: "Secondaire",
     },
     typeOverrides: {
       Firewalls: {
         manufacturer: "Marque",
         serial: "SN",
-        ha: "HA"
+        ha: "HA",
       },
       Internet: {
         internetType: "Type de connexion",
-        ha: "HA"
+        ha: "HA",
       },
       Serveurs: {
         vlan: "VLAN",
@@ -164,37 +165,37 @@ const PAGE_COPY = {
         memoire: "RAM",
         stockage: "Stockage",
         role: "Rôles",
-        serial: "SN"
+        serial: "SN",
       },
       Servers: {
         processeur: "vCPU",
         memoire: "RAM",
         stockage: "Stockage",
-        serial: "SN"
+        serial: "SN",
       },
       Stockage: {
         raid: "RAID",
-        serial: "SN"
+        serial: "SN",
       },
       Storage: {
-        serial: "SN"
+        serial: "SN",
       },
       Switch: {
         manufacturer: "Marque",
-        serial: "SN"
+        serial: "SN",
       },
       BorneWifi: {
         manufacturer: "Marque",
-        serial: "SN"
+        serial: "SN",
       },
       Alimentation: {
-        serial: "SN"
+        serial: "SN",
       },
       Routeur: {
-        serial: "SN"
+        serial: "SN",
       },
       TOIP: {
-        serial: "SN"
+        serial: "SN",
       },
       Ordinateurs: {
         systeme: "OS",
@@ -202,68 +203,68 @@ const PAGE_COPY = {
         domaine: "Domaine",
         agentStatus: "RMM",
         agentVersion: "Version",
-        serial: "SN"
+        serial: "SN",
       },
       Sauvegarde: {
         name: "Logiciel",
         jobsCount: "Jobs",
-        mappedJobsCount: "Jobs mappés"
-      }
+        mappedJobsCount: "Jobs mappés",
+      },
     },
     empty: {
       Internet: {
         embedded: "Aucun périphérique Internet pour ce client.",
-        default: "Aucun périphérique Internet trouvé."
+        default: "Aucun périphérique Internet trouvé.",
       },
       Firewalls: {
         embedded: "Aucun pare-feu pour ce client.",
-        default: "Aucun pare-feu trouvé."
+        default: "Aucun pare-feu trouvé.",
       },
       Serveurs: {
         embedded: "Aucun serveur pour ce client.",
-        default: "Aucun serveur trouvé."
+        default: "Aucun serveur trouvé.",
       },
       Ordinateurs: {
         embedded: "Aucun ordinateur pour ce client.",
-        default: "Aucun ordinateur trouvé."
+        default: "Aucun ordinateur trouvé.",
       },
       Stockage: {
         embedded: "Aucun périphérique de stockage pour ce client.",
-        default: "Aucun périphérique de stockage trouvé."
+        default: "Aucun périphérique de stockage trouvé.",
       },
       Switch: {
         embedded: "Aucun switch pour ce client.",
-        default: "Aucun switch trouvé."
+        default: "Aucun switch trouvé.",
       },
       BorneWifi: {
         embedded: "Aucune borne WiFi pour ce client.",
-        default: "Aucune borne WiFi trouvée."
+        default: "Aucune borne WiFi trouvée.",
       },
       Alimentation: {
         embedded: "Aucun équipement d'alimentation pour ce client.",
-        default: "Aucun équipement d'alimentation trouvé."
+        default: "Aucun équipement d'alimentation trouvé.",
       },
       Routeur: {
         embedded: "Aucun routeur pour ce client.",
-        default: "Aucun routeur trouvé."
+        default: "Aucun routeur trouvé.",
       },
       TOIP: {
         embedded: "Aucun équipement TOIP pour ce client.",
-        default: "Aucun équipement TOIP trouvé."
+        default: "Aucun équipement TOIP trouvé.",
       },
       Sauvegarde: {
         embedded: "Aucune instance de sauvegarde pour ce client.",
-        default: "Aucune instance de sauvegarde trouvée."
+        default: "Aucune instance de sauvegarde trouvée.",
       },
       "Caméra de sécurité": {
         embedded: "Aucune caméra de sécurité pour ce client.",
-        default: "Aucune caméra de sécurité trouvée."
+        default: "Aucune caméra de sécurité trouvée.",
       },
       default: {
         embedded: "Aucun équipement pour ce client.",
-        default: "Aucun équipement trouvé."
-      }
-    }
+        default: "Aucun équipement trouvé.",
+      },
+    },
   },
   en: {
     searchPlaceholder: "Search",
@@ -272,7 +273,7 @@ const PAGE_COPY = {
     maintenance: {
       badge: "In maintenance",
       until: "Until {date}",
-      indefinite: "Indefinite duration"
+      indefinite: "Indefinite duration",
     },
     embedded: {
       typeBarAria: "Peripheral types",
@@ -297,7 +298,7 @@ const PAGE_COPY = {
       prevPage: "Previous page",
       nextPage: "Next page",
       pageInfo: "Page {current} / {total}",
-      rangeInfo: "{start}–{end} of {total}"
+      rangeInfo: "{start}–{end} of {total}",
     },
     mspHeader: {
       deviceCountOne: "{count} device",
@@ -305,7 +306,7 @@ const PAGE_COPY = {
       exportCsvTitle: "Export CSV",
       exportCurrentView: "Current view",
       exportAllTypes: "All types",
-      addEquipmentTitle: "Add equipment"
+      addEquipmentTitle: "Add equipment",
     },
     actions: {
       remoteAccess: "Remote connection",
@@ -338,13 +339,14 @@ const PAGE_COPY = {
       copySheetToast: "Equipment record",
       revokeRmmAgent: "Revoke RMM agent",
       editEquipment: "Edit equipment",
-      openSheet: "Open record"
+      openSheet: "Open record",
     },
     monitoring: "Supervision",
     actionsColumn: "Actions",
     columnsModal: {
       title: "Columns — {family}",
-      subtitle: "Check the columns to show and drag them to change the order. This setting is saved on your account.",
+      subtitle:
+        "Check the columns to show and drag them to change the order. This setting is saved on your account.",
       listTitle: "Columns",
       reorderHint: "Drag to reorder",
       customize: "Customize columns",
@@ -356,7 +358,7 @@ const PAGE_COPY = {
       saveError: "Could not save your columns.",
       saveSuccess: "Columns saved",
       resetSuccess: "Columns reset",
-      dragAria: "Move {label}"
+      dragAria: "Move {label}",
     },
     yes: "Yes",
     no: "No",
@@ -405,23 +407,23 @@ const PAGE_COPY = {
       brandIcon: "Icon",
       ssidCount: "SSID",
       disksUsage: "Disks",
-      powerRating: "Power VA / W"
+      powerRating: "Power VA / W",
     },
     rmmAgentInstalled: "RMM agent installed",
     rmmAgentMissing: "No RMM agent",
     ha: {
       primary: "Primary",
-      secondary: "Secondary"
+      secondary: "Secondary",
     },
     typeOverrides: {
       Firewalls: {
         manufacturer: "Brand",
         serial: "SN",
-        ha: "HA"
+        ha: "HA",
       },
       Internet: {
         internetType: "Connection type",
-        ha: "HA"
+        ha: "HA",
       },
       Servers: {
         vlan: "VLAN",
@@ -429,28 +431,28 @@ const PAGE_COPY = {
         memoire: "RAM",
         stockage: "Storage",
         role: "Roles",
-        serial: "SN"
+        serial: "SN",
       },
       Storage: {
         raid: "RAID",
-        serial: "SN"
+        serial: "SN",
       },
       Switch: {
         manufacturer: "Brand",
-        serial: "SN"
+        serial: "SN",
       },
       BorneWifi: {
         manufacturer: "Brand",
-        serial: "SN"
+        serial: "SN",
       },
       Alimentation: {
-        serial: "SN"
+        serial: "SN",
       },
       Routeur: {
-        serial: "SN"
+        serial: "SN",
       },
       TOIP: {
-        serial: "SN"
+        serial: "SN",
       },
       Ordinateurs: {
         systeme: "OS",
@@ -458,68 +460,68 @@ const PAGE_COPY = {
         domaine: "Domain",
         agentStatus: "RMM",
         agentVersion: "Version",
-        serial: "SN"
+        serial: "SN",
       },
       Backup: {
         name: "Software",
         jobsCount: "Jobs",
-        mappedJobsCount: "Mapped jobs"
-      }
+        mappedJobsCount: "Mapped jobs",
+      },
     },
     empty: {
       Internet: {
         embedded: "No internet link for this client.",
-        default: "No internet link found."
+        default: "No internet link found.",
       },
       Firewalls: {
         embedded: "No firewall for this client.",
-        default: "No firewall found."
+        default: "No firewall found.",
       },
       Servers: {
         embedded: "No server for this client.",
-        default: "No server found."
+        default: "No server found.",
       },
       Ordinateurs: {
         embedded: "No computer for this client.",
-        default: "No computer found."
+        default: "No computer found.",
       },
       Storage: {
         embedded: "No storage device for this client.",
-        default: "No storage device found."
+        default: "No storage device found.",
       },
       Switch: {
         embedded: "No switch for this client.",
-        default: "No switch found."
+        default: "No switch found.",
       },
       BorneWifi: {
         embedded: "No WiFi AP for this client.",
-        default: "No WiFi AP found."
+        default: "No WiFi AP found.",
       },
       Alimentation: {
         embedded: "No power device for this client.",
-        default: "No power device found."
+        default: "No power device found.",
       },
       Routeur: {
         embedded: "No router for this client.",
-        default: "No router found."
+        default: "No router found.",
       },
       TOIP: {
         embedded: "No VoIP device for this client.",
-        default: "No VoIP device found."
+        default: "No VoIP device found.",
       },
       Backup: {
         embedded: "No backup instance for this client.",
-        default: "No backup instance found."
+        default: "No backup instance found.",
       },
       "Caméra de sécurité": {
         embedded: "No security camera for this client.",
-        default: "No security camera found."
+        default: "No security camera found.",
       },
       default: {
         embedded: "No equipment for this client.",
-        default: "No equipment found."
-      }
-    }
+        default: "No equipment found.",
+      },
+    },
   },
   de: {
     searchPlaceholder: "Suchen",
@@ -528,7 +530,7 @@ const PAGE_COPY = {
     maintenance: {
       badge: "In Wartung",
       until: "Bis {date}",
-      indefinite: "Unbestimmte Dauer"
+      indefinite: "Unbestimmte Dauer",
     },
     embedded: {
       typeBarAria: "Gerätetypen",
@@ -553,7 +555,7 @@ const PAGE_COPY = {
       prevPage: "Vorherige Seite",
       nextPage: "Nächste Seite",
       pageInfo: "Seite {current} / {total}",
-      rangeInfo: "{start}–{end} von {total}"
+      rangeInfo: "{start}–{end} von {total}",
     },
     mspHeader: {
       deviceCountOne: "{count} Gerät",
@@ -561,7 +563,7 @@ const PAGE_COPY = {
       exportCsvTitle: "CSV exportieren",
       exportCurrentView: "Aktuelle Ansicht",
       exportAllTypes: "Alle Typen",
-      addEquipmentTitle: "Gerät hinzufügen"
+      addEquipmentTitle: "Gerät hinzufügen",
     },
     actions: {
       remoteAccess: "Fernverbindung",
@@ -594,13 +596,14 @@ const PAGE_COPY = {
       copySheetToast: "Gerätedatensatz",
       revokeRmmAgent: "RMM-Agent widerrufen",
       editEquipment: "Gerät bearbeiten",
-      openSheet: "Datensatz öffnen"
+      openSheet: "Datensatz öffnen",
     },
     monitoring: "Supervision",
     actionsColumn: "Aktionen",
     columnsModal: {
       title: "Spalten — {family}",
-      subtitle: "Aktivieren Sie die sichtbaren Spalten und ziehen Sie sie, um die Reihenfolge zu ändern. Die Einstellung wird in Ihrem Konto gespeichert.",
+      subtitle:
+        "Aktivieren Sie die sichtbaren Spalten und ziehen Sie sie, um die Reihenfolge zu ändern. Die Einstellung wird in Ihrem Konto gespeichert.",
       listTitle: "Spalten",
       reorderHint: "Ziehen zum Sortieren",
       customize: "Spalten anpassen",
@@ -612,7 +615,7 @@ const PAGE_COPY = {
       saveError: "Spalten konnten nicht gespeichert werden.",
       saveSuccess: "Spalten gespeichert",
       resetSuccess: "Spalten zurückgesetzt",
-      dragAria: "{label} verschieben"
+      dragAria: "{label} verschieben",
     },
     yes: "Ja",
     no: "Nein",
@@ -661,50 +664,50 @@ const PAGE_COPY = {
       brandIcon: "Symbol",
       ssidCount: "SSID",
       disksUsage: "Festplatten",
-      powerRating: "Leistung VA / W"
+      powerRating: "Leistung VA / W",
     },
     rmmAgentInstalled: "RMM-Agent installiert",
     rmmAgentMissing: "Kein RMM-Agent",
     ha: {
       primary: "Primary",
-      secondary: "Secondary"
+      secondary: "Secondary",
     },
     typeOverrides: {
       Firewalls: {
         manufacturer: "Marke",
         serial: "SN",
-        ha: "HA"
+        ha: "HA",
       },
       Internet: {
         internetType: "Verbindungstyp",
-        ha: "HA"
+        ha: "HA",
       },
       Serveurs: {
         vlan: "VLAN",
         processeur: "CPU",
         role: "Rollen",
-        serial: "SN"
+        serial: "SN",
       },
       Servers: {
-        serial: "SN"
+        serial: "SN",
       },
       Storage: {
-        serial: "SN"
+        serial: "SN",
       },
       Switch: {
-        serial: "SN"
+        serial: "SN",
       },
       BorneWifi: {
-        serial: "SN"
+        serial: "SN",
       },
       Alimentation: {
-        serial: "SN"
+        serial: "SN",
       },
       Routeur: {
-        serial: "SN"
+        serial: "SN",
       },
       TOIP: {
-        serial: "SN"
+        serial: "SN",
       },
       Ordinateurs: {
         systeme: "OS",
@@ -712,64 +715,64 @@ const PAGE_COPY = {
         domaine: "Domäne",
         agentStatus: "RMM",
         agentVersion: "Version",
-        serial: "SN"
+        serial: "SN",
       },
       Sauvegarde: {
         name: "Software",
         jobsCount: "Jobs",
-        mappedJobsCount: "Zugeordnete Jobs"
-      }
+        mappedJobsCount: "Zugeordnete Jobs",
+      },
     },
     empty: {
       Internet: {
         embedded: "Keine Internetverbindung für diesen Kunden.",
-        default: "Keine Internetverbindung gefunden."
+        default: "Keine Internetverbindung gefunden.",
       },
       Firewalls: {
         embedded: "Keine Firewall für diesen Kunden.",
-        default: "Keine Firewall gefunden."
+        default: "Keine Firewall gefunden.",
       },
       Serveurs: {
         embedded: "Kein Server für diesen Kunden.",
-        default: "Kein Server gefunden."
+        default: "Kein Server gefunden.",
       },
       Ordinateurs: {
         embedded: "Kein Computer für diesen Kunden.",
-        default: "Kein Computer gefunden."
+        default: "Kein Computer gefunden.",
       },
       Stockage: {
         embedded: "Kein Speichergerät für diesen Kunden.",
-        default: "Kein Speichergerät gefunden."
+        default: "Kein Speichergerät gefunden.",
       },
       Switch: {
         embedded: "Kein Switch für diesen Kunden.",
-        default: "Kein Switch gefunden."
+        default: "Kein Switch gefunden.",
       },
       BorneWifi: {
         embedded: "Kein WLAN-AP für diesen Kunden.",
-        default: "Kein WLAN-AP gefunden."
+        default: "Kein WLAN-AP gefunden.",
       },
       Alimentation: {
         embedded: "Kein Stromgerät für diesen Kunden.",
-        default: "Kein Stromgerät gefunden."
+        default: "Kein Stromgerät gefunden.",
       },
       Routeur: {
         embedded: "Kein Router für diesen Kunden.",
-        default: "Kein Router gefunden."
+        default: "Kein Router gefunden.",
       },
       TOIP: {
         embedded: "Kein VoIP-Gerät für diesen Kunden.",
-        default: "Kein VoIP-Gerät gefunden."
+        default: "Kein VoIP-Gerät gefunden.",
       },
       Sauvegarde: {
         embedded: "Keine Backup-Instanz für diesen Kunden.",
-        default: "Keine Backup-Instanz gefunden."
+        default: "Keine Backup-Instanz gefunden.",
       },
       default: {
         embedded: "Kein Gerät für diesen Kunden.",
-        default: "Kein Gerät gefunden."
-      }
-    }
+        default: "Kein Gerät gefunden.",
+      },
+    },
   },
   it: {
     searchPlaceholder: "Cerca",
@@ -778,7 +781,7 @@ const PAGE_COPY = {
     maintenance: {
       badge: "In manutenzione",
       until: "Fino al {date}",
-      indefinite: "Durata indeterminata"
+      indefinite: "Durata indeterminata",
     },
     embedded: {
       typeBarAria: "Tipi di periferica",
@@ -803,7 +806,7 @@ const PAGE_COPY = {
       prevPage: "Pagina precedente",
       nextPage: "Pagina successiva",
       pageInfo: "Pagina {current} / {total}",
-      rangeInfo: "{start}–{end} di {total}"
+      rangeInfo: "{start}–{end} di {total}",
     },
     mspHeader: {
       deviceCountOne: "{count} dispositivo",
@@ -811,7 +814,7 @@ const PAGE_COPY = {
       exportCsvTitle: "Esporta CSV",
       exportCurrentView: "Vista attuale",
       exportAllTypes: "Tutti i tipi",
-      addEquipmentTitle: "Aggiungi dispositivo"
+      addEquipmentTitle: "Aggiungi dispositivo",
     },
     actions: {
       remoteAccess: "Connessione remota",
@@ -844,13 +847,14 @@ const PAGE_COPY = {
       copySheetToast: "Scheda dispositivo",
       revokeRmmAgent: "Revoca agente RMM",
       editEquipment: "Modifica dispositivo",
-      openSheet: "Apri scheda"
+      openSheet: "Apri scheda",
     },
     monitoring: "Supervision",
     actionsColumn: "Azioni",
     columnsModal: {
       title: "Colonne — {family}",
-      subtitle: "Seleziona le colonne da mostrare e trascinale per cambiarne l’ordine. L’impostazione è salvata sul tuo account.",
+      subtitle:
+        "Seleziona le colonne da mostrare e trascinale per cambiarne l’ordine. L’impostazione è salvata sul tuo account.",
       listTitle: "Colonne",
       reorderHint: "Trascina per riordinare",
       customize: "Personalizza colonne",
@@ -862,7 +866,7 @@ const PAGE_COPY = {
       saveError: "Impossibile salvare le colonne.",
       saveSuccess: "Colonne salvate",
       resetSuccess: "Colonne reimpostate",
-      dragAria: "Sposta {label}"
+      dragAria: "Sposta {label}",
     },
     yes: "Sì",
     no: "No",
@@ -911,50 +915,50 @@ const PAGE_COPY = {
       brandIcon: "Icona",
       ssidCount: "SSID",
       disksUsage: "Dischi",
-      powerRating: "Potenza VA / W"
+      powerRating: "Potenza VA / W",
     },
     rmmAgentInstalled: "Agente RMM installato",
     rmmAgentMissing: "Nessun agente RMM",
     ha: {
       primary: "Primario",
-      secondary: "Secondario"
+      secondary: "Secondario",
     },
     typeOverrides: {
       Firewalls: {
         manufacturer: "Marca",
         serial: "SN",
-        ha: "HA"
+        ha: "HA",
       },
       Internet: {
         internetType: "Tipo connessione",
-        ha: "HA"
+        ha: "HA",
       },
       Serveurs: {
         vlan: "VLAN",
         processeur: "CPU",
         role: "Ruoli",
-        serial: "SN"
+        serial: "SN",
       },
       Servers: {
-        serial: "SN"
+        serial: "SN",
       },
       Storage: {
-        serial: "SN"
+        serial: "SN",
       },
       Switch: {
-        serial: "SN"
+        serial: "SN",
       },
       BorneWifi: {
-        serial: "SN"
+        serial: "SN",
       },
       Alimentation: {
-        serial: "SN"
+        serial: "SN",
       },
       Routeur: {
-        serial: "SN"
+        serial: "SN",
       },
       TOIP: {
-        serial: "SN"
+        serial: "SN",
       },
       Ordinateurs: {
         systeme: "OS",
@@ -962,64 +966,64 @@ const PAGE_COPY = {
         domaine: "Dominio",
         agentStatus: "RMM",
         agentVersion: "Versione",
-        serial: "SN"
+        serial: "SN",
       },
       Sauvegarde: {
         name: "Software",
         jobsCount: "Job",
-        mappedJobsCount: "Job mappati"
-      }
+        mappedJobsCount: "Job mappati",
+      },
     },
     empty: {
       Internet: {
         embedded: "Nessun collegamento internet per questo cliente.",
-        default: "Nessun collegamento internet trovato."
+        default: "Nessun collegamento internet trovato.",
       },
       Firewalls: {
         embedded: "Nessun firewall per questo cliente.",
-        default: "Nessun firewall trovato."
+        default: "Nessun firewall trovato.",
       },
       Serveurs: {
         embedded: "Nessun server per questo cliente.",
-        default: "Nessun server trovato."
+        default: "Nessun server trovato.",
       },
       Ordinateurs: {
         embedded: "Nessun computer per questo cliente.",
-        default: "Nessun computer trovato."
+        default: "Nessun computer trovato.",
       },
       Stockage: {
         embedded: "Nessun dispositivo storage per questo cliente.",
-        default: "Nessun dispositivo storage trovato."
+        default: "Nessun dispositivo storage trovato.",
       },
       Switch: {
         embedded: "Nessuno switch per questo cliente.",
-        default: "Nessuno switch trovato."
+        default: "Nessuno switch trovato.",
       },
       BorneWifi: {
         embedded: "Nessun AP WiFi per questo cliente.",
-        default: "Nessun AP WiFi trovato."
+        default: "Nessun AP WiFi trovato.",
       },
       Alimentation: {
         embedded: "Nessun dispositivo di alimentazione per questo cliente.",
-        default: "Nessun dispositivo di alimentazione trovato."
+        default: "Nessun dispositivo di alimentazione trovato.",
       },
       Routeur: {
         embedded: "Nessun router per questo cliente.",
-        default: "Nessun router trovato."
+        default: "Nessun router trovato.",
       },
       TOIP: {
         embedded: "Nessun dispositivo VoIP per questo cliente.",
-        default: "Nessun dispositivo VoIP trovato."
+        default: "Nessun dispositivo VoIP trovato.",
       },
       Sauvegarde: {
         embedded: "Nessuna istanza backup per questo cliente.",
-        default: "Nessuna istanza backup trovata."
+        default: "Nessuna istanza backup trovata.",
       },
       default: {
         embedded: "Nessun dispositivo per questo cliente.",
-        default: "Nessun dispositivo trovato."
-      }
-    }
+        default: "Nessun dispositivo trovato.",
+      },
+    },
   },
   es: {
     searchPlaceholder: "Buscar",
@@ -1028,7 +1032,7 @@ const PAGE_COPY = {
     maintenance: {
       badge: "En mantenimiento",
       until: "Hasta el {date}",
-      indefinite: "Duración indeterminada"
+      indefinite: "Duración indeterminada",
     },
     embedded: {
       typeBarAria: "Tipos de periférico",
@@ -1053,7 +1057,7 @@ const PAGE_COPY = {
       prevPage: "Página anterior",
       nextPage: "Página siguiente",
       pageInfo: "Página {current} / {total}",
-      rangeInfo: "{start}–{end} de {total}"
+      rangeInfo: "{start}–{end} de {total}",
     },
     mspHeader: {
       deviceCountOne: "{count} dispositivo",
@@ -1061,7 +1065,7 @@ const PAGE_COPY = {
       exportCsvTitle: "Exportar CSV",
       exportCurrentView: "Vista actual",
       exportAllTypes: "Todos los tipos",
-      addEquipmentTitle: "Añadir equipo"
+      addEquipmentTitle: "Añadir equipo",
     },
     actions: {
       remoteAccess: "Conexión remota",
@@ -1094,13 +1098,14 @@ const PAGE_COPY = {
       copySheetToast: "Ficha de equipo",
       revokeRmmAgent: "Revocar agente RMM",
       editEquipment: "Editar equipo",
-      openSheet: "Abrir ficha"
+      openSheet: "Abrir ficha",
     },
     monitoring: "Supervision",
     actionsColumn: "Acciones",
     columnsModal: {
       title: "Columnas — {family}",
-      subtitle: "Marca las columnas visibles y arrástralas para cambiar el orden. El ajuste se guarda en tu cuenta.",
+      subtitle:
+        "Marca las columnas visibles y arrástralas para cambiar el orden. El ajuste se guarda en tu cuenta.",
       listTitle: "Columnas",
       reorderHint: "Arrastrar para reordenar",
       customize: "Personalizar columnas",
@@ -1112,7 +1117,7 @@ const PAGE_COPY = {
       saveError: "No se han podido guardar las columnas.",
       saveSuccess: "Columnas guardadas",
       resetSuccess: "Columnas restablecidas",
-      dragAria: "Mover {label}"
+      dragAria: "Mover {label}",
     },
     yes: "Sí",
     no: "No",
@@ -1161,50 +1166,50 @@ const PAGE_COPY = {
       brandIcon: "Icono",
       ssidCount: "SSID",
       disksUsage: "Discos",
-      powerRating: "Potencia VA / W"
+      powerRating: "Potencia VA / W",
     },
     rmmAgentInstalled: "Agente RMM instalado",
     rmmAgentMissing: "Sin agente RMM",
     ha: {
       primary: "Primario",
-      secondary: "Secundario"
+      secondary: "Secundario",
     },
     typeOverrides: {
       Firewalls: {
         manufacturer: "Marca",
         serial: "SN",
-        ha: "HA"
+        ha: "HA",
       },
       Internet: {
         internetType: "Tipo de conexión",
-        ha: "HA"
+        ha: "HA",
       },
       Serveurs: {
         vlan: "VLAN",
         processeur: "CPU",
         role: "Roles",
-        serial: "SN"
+        serial: "SN",
       },
       Servers: {
-        serial: "SN"
+        serial: "SN",
       },
       Storage: {
-        serial: "SN"
+        serial: "SN",
       },
       Switch: {
-        serial: "SN"
+        serial: "SN",
       },
       BorneWifi: {
-        serial: "SN"
+        serial: "SN",
       },
       Alimentation: {
-        serial: "SN"
+        serial: "SN",
       },
       Routeur: {
-        serial: "SN"
+        serial: "SN",
       },
       TOIP: {
-        serial: "SN"
+        serial: "SN",
       },
       Ordinateurs: {
         systeme: "SO",
@@ -1212,65 +1217,65 @@ const PAGE_COPY = {
         domaine: "Dominio",
         agentStatus: "RMM",
         agentVersion: "Versión",
-        serial: "SN"
+        serial: "SN",
       },
       Sauvegarde: {
         name: "Software",
         jobsCount: "Jobs",
-        mappedJobsCount: "Jobs mapeados"
-      }
+        mappedJobsCount: "Jobs mapeados",
+      },
     },
     empty: {
       Internet: {
         embedded: "Ninguna conexión internet para este cliente.",
-        default: "Ninguna conexión internet encontrada."
+        default: "Ninguna conexión internet encontrada.",
       },
       Firewalls: {
         embedded: "Ningún firewall para este cliente.",
-        default: "Ningún firewall encontrado."
+        default: "Ningún firewall encontrado.",
       },
       Serveurs: {
         embedded: "Ningún servidor para este cliente.",
-        default: "Ningún servidor encontrado."
+        default: "Ningún servidor encontrado.",
       },
       Ordinateurs: {
         embedded: "Ningún ordenador para este cliente.",
-        default: "Ningún ordenador encontrado."
+        default: "Ningún ordenador encontrado.",
       },
       Stockage: {
         embedded: "Ningún dispositivo de almacenamiento para este cliente.",
-        default: "Ningún dispositivo de almacenamiento encontrado."
+        default: "Ningún dispositivo de almacenamiento encontrado.",
       },
       Switch: {
         embedded: "Ningún switch para este cliente.",
-        default: "Ningún switch encontrado."
+        default: "Ningún switch encontrado.",
       },
       BorneWifi: {
         embedded: "Ningún AP WiFi para este cliente.",
-        default: "Ningún AP WiFi encontrado."
+        default: "Ningún AP WiFi encontrado.",
       },
       Alimentation: {
         embedded: "Ningún equipo de alimentación para este cliente.",
-        default: "Ningún equipo de alimentación encontrado."
+        default: "Ningún equipo de alimentación encontrado.",
       },
       Routeur: {
         embedded: "Ningún router para este cliente.",
-        default: "Ningún router encontrado."
+        default: "Ningún router encontrado.",
       },
       TOIP: {
         embedded: "Ningún equipo VoIP para este cliente.",
-        default: "Ningún equipo VoIP encontrado."
+        default: "Ningún equipo VoIP encontrado.",
       },
       Sauvegarde: {
         embedded: "Ninguna instancia de backup para este cliente.",
-        default: "Ninguna instancia de backup encontrada."
+        default: "Ninguna instancia de backup encontrada.",
       },
       default: {
         embedded: "Ningún equipo para este cliente.",
-        default: "Ningún equipo encontrado."
-      }
-    }
-  }
+        default: "Ningún equipo encontrado.",
+      },
+    },
+  },
 };
 export const getEquipmentPageCopy = createLocaleGetter(PAGE_COPY);
 export function formatEquipmentDeviceCount(locale, count) {
@@ -1278,40 +1283,35 @@ export function formatEquipmentDeviceCount(locale, count) {
   const n = Number(count) || 0;
   const template = n === 1 ? copy.mspHeader.deviceCountOne : copy.mspHeader.deviceCountMany;
   return interpolate(template, {
-    count: String(n)
+    count: String(n),
   });
 }
 export function getEquipmentRemoteAccessLabel(locale, configured) {
   const actions = getEquipmentPageCopy(locale).actions;
   return configured ? actions.remoteAccess : actions.remoteAccessNotConfigured;
 }
-export function formatEquipmentRemoteAccessTooltip(locale, {
-  configured,
-  url,
-  equipmentType
-}) {
+export function formatEquipmentRemoteAccessTooltip(locale, { configured, url, equipmentType }) {
   const actions = getEquipmentPageCopy(locale).actions;
   if (!configured) {
-    return equipmentType === "Switch" ? actions.remoteAccessSwitchUrlMissing : actions.remoteAccessUrlMissing;
+    return equipmentType === "Switch"
+      ? actions.remoteAccessSwitchUrlMissing
+      : actions.remoteAccessUrlMissing;
   }
   return interpolate(actions.remoteAccessWithUrl, {
     label: actions.remoteAccess,
-    url: url || ""
+    url: url || "",
   });
 }
 export function getEquipmentServerRemoteLabel(locale) {
   return getEquipmentPageCopy(locale).actions.serverRemote;
 }
-export function formatEquipmentServerRemoteTooltip(locale, {
-  solutionLabel,
-  id
-} = {}) {
+export function formatEquipmentServerRemoteTooltip(locale, { solutionLabel, id } = {}) {
   const actions = getEquipmentPageCopy(locale).actions;
   if (!id) return actions.serverRemoteNotConfigured;
   const label = solutionLabel || actions.serverRemote;
   return interpolate(actions.serverRemoteTooltip, {
     label,
-    id
+    id,
   });
 }
 export function getEquipmentColumnLabel(locale, type, colKey) {

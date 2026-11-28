@@ -10,7 +10,7 @@ export const CENTRE_CONTRACT_CRITERION_KEYS = [
   "contract_expiring",
   "contract_suspended",
   "license_expired",
-  "license_expiring"
+  "license_expiring",
 ];
 /** Garantie, licence de maintenance et batterie (par famille). */
 export const CENTRE_LIFECYCLE_CRITERION_KEYS = [
@@ -19,13 +19,13 @@ export const CENTRE_LIFECYCLE_CRITERION_KEYS = [
   "maintenance_expired",
   "maintenance_soon",
   "battery_expired",
-  "battery_soon"
+  "battery_soon",
 ];
 /** Tous les critères du panneau « règles du centre ». */
 export const CENTRE_CRITERION_KEYS = [
   ...CENTRE_MONITORING_CRITERION_KEYS,
   ...CENTRE_LIFECYCLE_CRITERION_KEYS,
-  ...CENTRE_CONTRACT_CRITERION_KEYS
+  ...CENTRE_CONTRACT_CRITERION_KEYS,
 ];
 
 export const SUPERVISION_ALERT_CRITERIA = [
@@ -33,19 +33,39 @@ export const SUPERVISION_ALERT_CRITERIA = [
     key: "monitor_critical",
     label: "Critical",
     description: "Critical state reported by CheckMK or monitoring.",
-    families: ["servers", "stockage", "firewall", "switch", "wifi", "routeur", "internet", "toip", "alimentation"],
+    families: [
+      "servers",
+      "stockage",
+      "firewall",
+      "switch",
+      "wifi",
+      "routeur",
+      "internet",
+      "toip",
+      "alimentation",
+    ],
     defaultEnabled: true,
     defaultSeverity: "high",
-    parameters: []
+    parameters: [],
   },
   {
     key: "monitor_warning",
     label: "Warning",
     description: "Warning reported by CheckMK or monitoring (e.g. Memory, Filesystem).",
-    families: ["servers", "stockage", "firewall", "switch", "wifi", "routeur", "internet", "toip", "alimentation"],
+    families: [
+      "servers",
+      "stockage",
+      "firewall",
+      "switch",
+      "wifi",
+      "routeur",
+      "internet",
+      "toip",
+      "alimentation",
+    ],
     defaultEnabled: true,
     defaultSeverity: "normal",
-    parameters: []
+    parameters: [],
   },
   {
     key: "agent_offline",
@@ -55,8 +75,16 @@ export const SUPERVISION_ALERT_CRITERIA = [
     defaultEnabled: true,
     defaultSeverity: "high",
     parameters: [
-      { key: "minutes", type: "number", label: "Offline alert threshold (minutes)", min: 15, max: 43200, default: 2880, unit: "min" }
-    ]
+      {
+        key: "minutes",
+        type: "number",
+        label: "Offline alert threshold (minutes)",
+        min: 15,
+        max: 43200,
+        default: 2880,
+        unit: "min",
+      },
+    ],
   },
   {
     key: "updates_pending",
@@ -66,8 +94,15 @@ export const SUPERVISION_ALERT_CRITERIA = [
     defaultEnabled: true,
     defaultSeverity: "normal",
     parameters: [
-      { key: "minPending", type: "number", label: "Minimum pending updates", min: 1, max: 500, default: 1 }
-    ]
+      {
+        key: "minPending",
+        type: "number",
+        label: "Minimum pending updates",
+        min: 1,
+        max: 500,
+        default: 1,
+      },
+    ],
   },
   {
     key: "disk_critical",
@@ -77,8 +112,16 @@ export const SUPERVISION_ALERT_CRITERIA = [
     defaultEnabled: true,
     defaultSeverity: "urgent",
     parameters: [
-      { key: "percent", type: "number", label: "Critical threshold (%)", min: 1, max: 100, default: 90, unit: "%" }
-    ]
+      {
+        key: "percent",
+        type: "number",
+        label: "Critical threshold (%)",
+        min: 1,
+        max: 100,
+        default: 90,
+        unit: "%",
+      },
+    ],
   },
   {
     key: "disk_warn",
@@ -88,8 +131,16 @@ export const SUPERVISION_ALERT_CRITERIA = [
     defaultEnabled: true,
     defaultSeverity: "normal",
     parameters: [
-      { key: "percent", type: "number", label: "Warning threshold (%)", min: 1, max: 100, default: 80, unit: "%" }
-    ]
+      {
+        key: "percent",
+        type: "number",
+        label: "Warning threshold (%)",
+        min: 1,
+        max: 100,
+        default: 80,
+        unit: "%",
+      },
+    ],
   },
   {
     key: "unmapped",
@@ -98,16 +149,26 @@ export const SUPERVISION_ALERT_CRITERIA = [
     families: ["servers", "stockage", "firewall", "switch", "wifi", "routeur", "internet", "toip"],
     defaultEnabled: true,
     defaultSeverity: "normal",
-    parameters: []
+    parameters: [],
   },
   {
     key: "no_data",
     label: "No monitoring data",
     description: "Device linked to a supervision integration but without recent data.",
-    families: ["servers", "stockage", "firewall", "switch", "wifi", "routeur", "internet", "toip", "alimentation"],
+    families: [
+      "servers",
+      "stockage",
+      "firewall",
+      "switch",
+      "wifi",
+      "routeur",
+      "internet",
+      "toip",
+      "alimentation",
+    ],
     defaultEnabled: false,
     defaultSeverity: "normal",
-    parameters: []
+    parameters: [],
   },
   {
     key: "warranty_expired",
@@ -116,7 +177,7 @@ export const SUPERVISION_ALERT_CRITERIA = [
     families: ["servers", "stockage", "firewall", "switch", "wifi", "routeur", "alimentation"],
     defaultEnabled: true,
     defaultSeverity: "normal",
-    parameters: []
+    parameters: [],
   },
   {
     key: "warranty_soon",
@@ -126,8 +187,16 @@ export const SUPERVISION_ALERT_CRITERIA = [
     defaultEnabled: true,
     defaultSeverity: "low",
     parameters: [
-      { key: "days", type: "number", label: "Days before expiration", min: 1, max: 365, default: 30, unit: "d" }
-    ]
+      {
+        key: "days",
+        type: "number",
+        label: "Days before expiration",
+        min: 1,
+        max: 365,
+        default: 30,
+        unit: "d",
+      },
+    ],
   },
   {
     key: "maintenance_expired",
@@ -136,7 +205,7 @@ export const SUPERVISION_ALERT_CRITERIA = [
     families: ["firewall", "servers", "stockage"],
     defaultEnabled: true,
     defaultSeverity: "high",
-    parameters: []
+    parameters: [],
   },
   {
     key: "maintenance_soon",
@@ -146,8 +215,16 @@ export const SUPERVISION_ALERT_CRITERIA = [
     defaultEnabled: true,
     defaultSeverity: "normal",
     parameters: [
-      { key: "days", type: "number", label: "Days before expiration", min: 1, max: 365, default: 30, unit: "d" }
-    ]
+      {
+        key: "days",
+        type: "number",
+        label: "Days before expiration",
+        min: 1,
+        max: 365,
+        default: 30,
+        unit: "d",
+      },
+    ],
   },
   {
     key: "battery_expired",
@@ -156,7 +233,7 @@ export const SUPERVISION_ALERT_CRITERIA = [
     families: ["alimentation"],
     defaultEnabled: true,
     defaultSeverity: "high",
-    parameters: []
+    parameters: [],
   },
   {
     key: "battery_soon",
@@ -166,8 +243,16 @@ export const SUPERVISION_ALERT_CRITERIA = [
     defaultEnabled: true,
     defaultSeverity: "normal",
     parameters: [
-      { key: "days", type: "number", label: "Days before expiration", min: 1, max: 365, default: 30, unit: "d" }
-    ]
+      {
+        key: "days",
+        type: "number",
+        label: "Days before expiration",
+        min: 1,
+        max: 365,
+        default: 30,
+        unit: "d",
+      },
+    ],
   },
   {
     key: "contract_expired",
@@ -176,7 +261,7 @@ export const SUPERVISION_ALERT_CRITERIA = [
     families: ["contrats"],
     defaultEnabled: true,
     defaultSeverity: "high",
-    parameters: []
+    parameters: [],
   },
   {
     key: "contract_expiring",
@@ -186,8 +271,16 @@ export const SUPERVISION_ALERT_CRITERIA = [
     defaultEnabled: true,
     defaultSeverity: "normal",
     parameters: [
-      { key: "days", type: "number", label: "Days before expiration", min: 1, max: 365, default: 60, unit: "d" }
-    ]
+      {
+        key: "days",
+        type: "number",
+        label: "Days before expiration",
+        min: 1,
+        max: 365,
+        default: 60,
+        unit: "d",
+      },
+    ],
   },
   {
     key: "contract_suspended",
@@ -196,7 +289,7 @@ export const SUPERVISION_ALERT_CRITERIA = [
     families: ["contrats"],
     defaultEnabled: true,
     defaultSeverity: "high",
-    parameters: []
+    parameters: [],
   },
   {
     key: "license_expired",
@@ -205,7 +298,7 @@ export const SUPERVISION_ALERT_CRITERIA = [
     families: ["contrats"],
     defaultEnabled: true,
     defaultSeverity: "high",
-    parameters: []
+    parameters: [],
   },
   {
     key: "license_expiring",
@@ -215,9 +308,17 @@ export const SUPERVISION_ALERT_CRITERIA = [
     defaultEnabled: true,
     defaultSeverity: "normal",
     parameters: [
-      { key: "days", type: "number", label: "Days before expiration", min: 1, max: 365, default: 60, unit: "d" }
-    ]
-  }
+      {
+        key: "days",
+        type: "number",
+        label: "Days before expiration",
+        min: 1,
+        max: 365,
+        default: 60,
+        unit: "d",
+      },
+    ],
+  },
 ];
 
 export const SUPERVISION_FAMILIES = [
@@ -231,15 +332,15 @@ export const SUPERVISION_FAMILIES = [
   { key: "internet", label: "Internet", icon: "mdi:web" },
   { key: "toip", label: "TOIP", icon: "mdi:phone-voip" },
   { key: "alimentation", label: "Power", icon: "mdi:battery-charging" },
-  { key: "contrats", label: "Contracts", icon: "mdi:file-document-alert-outline" }
+  { key: "contrats", label: "Contracts", icon: "mdi:file-document-alert-outline" },
 ];
 
-const criteriaByKey = new Map(SUPERVISION_ALERT_CRITERIA.map(c => [c.key, c]));
+const criteriaByKey = new Map(SUPERVISION_ALERT_CRITERIA.map((c) => [c.key, c]));
 
 export function getCriteriaForFamily(familyKey, { centreOnly = false } = {}) {
   const key = String(familyKey || "").toLowerCase();
   const centreSet = new Set(CENTRE_CRITERION_KEYS);
-  return SUPERVISION_ALERT_CRITERIA.filter(c => {
+  return SUPERVISION_ALERT_CRITERIA.filter((c) => {
     if (!c.families.includes(key)) return false;
     if (centreOnly && !centreSet.has(c.key)) return false;
     return true;
@@ -250,7 +351,7 @@ export function filterCriteriaForScope(criteria = [], scope = "all") {
   const list = Array.isArray(criteria) ? criteria : [];
   if (scope !== "centre") return list;
   const centreSet = new Set(CENTRE_CRITERION_KEYS);
-  return list.filter(c => centreSet.has(c.key));
+  return list.filter((c) => centreSet.has(c.key));
 }
 
 function defaultParametersForCriterion(meta) {
@@ -262,9 +363,19 @@ function defaultParametersForCriterion(meta) {
 }
 
 export function buildDefaultRuleValue(criterionKeyOrMeta) {
-  const meta = typeof criterionKeyOrMeta === "string" ? criteriaByKey.get(criterionKeyOrMeta) : criterionKeyOrMeta;
+  const meta =
+    typeof criterionKeyOrMeta === "string"
+      ? criteriaByKey.get(criterionKeyOrMeta)
+      : criterionKeyOrMeta;
   if (!meta) {
-    return { enabled: true, parameters: {}, severity: "normal", supportFormId: null, subjectFieldKey: null, descriptionFieldKey: null };
+    return {
+      enabled: true,
+      parameters: {},
+      severity: "normal",
+      supportFormId: null,
+      subjectFieldKey: null,
+      descriptionFieldKey: null,
+    };
   }
   return {
     enabled: Boolean(meta.defaultEnabled),
@@ -272,7 +383,7 @@ export function buildDefaultRuleValue(criterionKeyOrMeta) {
     severity: SEVERITIES.has(meta.defaultSeverity) ? meta.defaultSeverity : "normal",
     supportFormId: null,
     subjectFieldKey: null,
-    descriptionFieldKey: null
+    descriptionFieldKey: null,
   };
 }
 
@@ -302,9 +413,18 @@ export function normalizeRuleValue(raw, criterionKey) {
     enabled: raw.enabled !== undefined ? Boolean(raw.enabled) : defaults.enabled,
     parameters,
     severity,
-    supportFormId: raw.supportFormId != null && String(raw.supportFormId).trim() !== "" ? String(raw.supportFormId).trim() : null,
-    subjectFieldKey: raw.subjectFieldKey != null && String(raw.subjectFieldKey).trim() !== "" ? String(raw.subjectFieldKey).trim() : null,
-    descriptionFieldKey: raw.descriptionFieldKey != null && String(raw.descriptionFieldKey).trim() !== "" ? String(raw.descriptionFieldKey).trim() : null
+    supportFormId:
+      raw.supportFormId != null && String(raw.supportFormId).trim() !== ""
+        ? String(raw.supportFormId).trim()
+        : null,
+    subjectFieldKey:
+      raw.subjectFieldKey != null && String(raw.subjectFieldKey).trim() !== ""
+        ? String(raw.subjectFieldKey).trim()
+        : null,
+    descriptionFieldKey:
+      raw.descriptionFieldKey != null && String(raw.descriptionFieldKey).trim() !== ""
+        ? String(raw.descriptionFieldKey).trim()
+        : null,
   };
 }
 
@@ -313,18 +433,31 @@ export function isRuleEnabled(raw) {
   return Boolean(raw);
 }
 
-export function normalizeRulesTree(rules, catalogCriteria = SUPERVISION_ALERT_CRITERIA, families = SUPERVISION_FAMILIES) {
-  const criteriaList = Array.isArray(catalogCriteria) && catalogCriteria.length ? catalogCriteria : SUPERVISION_ALERT_CRITERIA;
+export function normalizeRulesTree(
+  rules,
+  catalogCriteria = SUPERVISION_ALERT_CRITERIA,
+  families = SUPERVISION_FAMILIES,
+) {
+  const criteriaList =
+    Array.isArray(catalogCriteria) && catalogCriteria.length
+      ? catalogCriteria
+      : SUPERVISION_ALERT_CRITERIA;
   const familyList = Array.isArray(families) && families.length ? families : SUPERVISION_FAMILIES;
   const input = rules && typeof rules === "object" ? rules : {};
   const merged = {};
   for (const family of familyList) {
     const familyKey = family.key;
     merged[familyKey] = {};
-    const inputFamily = input[familyKey] && typeof input[familyKey] === "object" ? input[familyKey] : {};
-    const familyCriteria = criteriaList.filter(c => Array.isArray(c.families) && c.families.includes(familyKey));
+    const inputFamily =
+      input[familyKey] && typeof input[familyKey] === "object" ? input[familyKey] : {};
+    const familyCriteria = criteriaList.filter(
+      (c) => Array.isArray(c.families) && c.families.includes(familyKey),
+    );
     for (const criterion of familyCriteria) {
-      merged[familyKey][criterion.key] = normalizeRuleValue(inputFamily[criterion.key], criterion.key);
+      merged[familyKey][criterion.key] = normalizeRuleValue(
+        inputFamily[criterion.key],
+        criterion.key,
+      );
     }
   }
   return merged;
@@ -337,7 +470,7 @@ export function buildDefaultMonitoringAlertRules() {
 export function countEnabledRulesForFamily(familyKey, rules, { centreOnly = false } = {}) {
   const criteria = getCriteriaForFamily(familyKey, { centreOnly });
   const familyRules = rules?.[familyKey] || {};
-  return criteria.filter(c => isRuleEnabled(familyRules[c.key])).length;
+  return criteria.filter((c) => isRuleEnabled(familyRules[c.key])).length;
 }
 
 export function isMonitoringCriterionEnabled(familyKey, criterionKey, rules) {
@@ -370,7 +503,8 @@ export function isMonitorStatusAlertEnabled(equipment, monitorStatus, rules) {
   const family = resolveEquipmentFamilyKey(equipment?.type === "NAS" ? "Storage" : equipment?.type);
   if (!family) return true;
   const source =
-    equipment?.type === "Ordinateurs" && (equipment?.agentManaged || equipment?.rawData?.source === "rmm")
+    equipment?.type === "Ordinateurs" &&
+    (equipment?.agentManaged || equipment?.rawData?.source === "rmm")
       ? "rmm"
       : "checkmk";
   const criterionKey = resolveCriterionFromMonitorStatus(monitorStatus, source);
@@ -381,5 +515,5 @@ export function isMonitorStatusAlertEnabled(equipment, monitorStatus, rules) {
 export function filterMonitoringIssues(issues, equipmentType, rules) {
   const family = resolveEquipmentFamilyKey(equipmentType === "NAS" ? "Storage" : equipmentType);
   if (!family || !Array.isArray(issues)) return issues || [];
-  return issues.filter(issue => isMonitoringCriterionEnabled(family, issue.key, rules));
+  return issues.filter((issue) => isMonitoringCriterionEnabled(family, issue.key, rules));
 }

@@ -1,6 +1,6 @@
-import { useRef, useEffect, useState, useCallback } from 'react';
+import { useRef, useEffect, useState, useCallback } from "react";
 function computeTooltipPosition(element) {
-  if (!element) return 'bottom';
+  if (!element) return "bottom";
   const rect = element.getBoundingClientRect();
   const tooltipHeight = 40;
   const tooltipWidth = 170;
@@ -13,30 +13,30 @@ function computeTooltipPosition(element) {
   const halfTooltip = tooltipWidth / 2;
   const overflowsLeft = centerX < halfTooltip + padding;
   const overflowsRight = window.innerWidth - centerX < halfTooltip + padding;
-  let position = 'bottom';
+  let position = "bottom";
   if (spaceBottom < tooltipHeight + padding && spaceTop >= tooltipHeight + padding) {
-    position = 'top';
+    position = "top";
   }
-  if (position === 'bottom' || position === 'top') {
+  if (position === "bottom" || position === "top") {
     if (overflowsLeft && spaceRight >= tooltipWidth + padding) {
-      position = 'right';
+      position = "right";
     } else if (overflowsRight && spaceLeft >= tooltipWidth + padding) {
-      position = 'left';
+      position = "left";
     }
   } else if (spaceRight < tooltipWidth + padding && spaceLeft >= tooltipWidth + padding) {
-    position = 'left';
+    position = "left";
   }
   if (spaceBottom < tooltipHeight + padding && spaceTop < tooltipHeight + padding) {
     if (spaceRight >= tooltipWidth + padding) {
-      position = 'right';
+      position = "right";
     } else if (spaceLeft >= tooltipWidth + padding) {
-      position = 'left';
+      position = "left";
     }
   }
   return position;
 }
 export const useSmartTooltip = () => {
-  const [tooltipPosition, setTooltipPosition] = useState('bottom');
+  const [tooltipPosition, setTooltipPosition] = useState("bottom");
   const elementRef = useRef(null);
   const recheckPosition = useCallback(() => {
     const position = computeTooltipPosition(elementRef.current);
@@ -47,21 +47,21 @@ export const useSmartTooltip = () => {
     const element = elementRef.current;
     if (!element) return undefined;
     recheckPosition();
-    window.addEventListener('resize', recheckPosition);
+    window.addEventListener("resize", recheckPosition);
     const observer = new MutationObserver(recheckPosition);
     observer.observe(element, {
       attributes: true,
-      subtree: true
+      subtree: true,
     });
     return () => {
-      window.removeEventListener('resize', recheckPosition);
+      window.removeEventListener("resize", recheckPosition);
       observer.disconnect();
     };
   }, [recheckPosition]);
   return {
     ref: elementRef,
     tooltipPosition,
-    recheckPosition
+    recheckPosition,
   };
 };
 export default useSmartTooltip;

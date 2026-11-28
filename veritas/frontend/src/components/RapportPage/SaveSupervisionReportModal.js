@@ -15,7 +15,7 @@ export default function SaveSupervisionReportModal({
   onClose,
   onSubmit,
   clientName = "",
-  nameError = ""
+  nameError = "",
 }) {
   if (!open) return null;
 
@@ -23,10 +23,16 @@ export default function SaveSupervisionReportModal({
   const canSubmit = Boolean(trimmed) && !saving && !nameError;
 
   return createPortal(
-    <div className={formStyles.overlay} onClick={() => { if (!saving) onClose?.(); }} role="presentation">
+    <div
+      className={formStyles.overlay}
+      onClick={() => {
+        if (!saving) onClose?.();
+      }}
+      role="presentation"
+    >
       <div
         className={`${formStyles.shell} ${styles.saveShell}`}
-        onClick={event => event.stopPropagation()}
+        onClick={(event) => event.stopPropagation()}
         role="dialog"
         aria-modal="true"
         aria-labelledby="save-supervision-report-title"
@@ -71,7 +77,7 @@ export default function SaveSupervisionReportModal({
                 id="save-report-name"
                 className={`${styles.nameInput}${nameError ? ` ${styles.nameInputError}` : ""}`.trim()}
                 value={saveName}
-                onChange={event => onSaveNameChange?.(event.target.value)}
+                onChange={(event) => onSaveNameChange?.(event.target.value)}
                 placeholder="Ex. Rapport supervision — août 2026"
                 autoFocus
                 disabled={saving}
@@ -99,7 +105,12 @@ export default function SaveSupervisionReportModal({
         <footer className={formStyles.footer}>
           <span className={formStyles.footerHint}>Dossier + 3 HTML dans le coffre</span>
           <div className={formStyles.footerActions}>
-            <button type="button" className={formStyles.ghostBtn} onClick={onClose} disabled={saving}>
+            <button
+              type="button"
+              className={formStyles.ghostBtn}
+              onClick={onClose}
+              disabled={saving}
+            >
               Annuler
             </button>
             <button
@@ -124,6 +135,6 @@ export default function SaveSupervisionReportModal({
         </footer>
       </div>
     </div>,
-    document.body
+    document.body,
   );
 }

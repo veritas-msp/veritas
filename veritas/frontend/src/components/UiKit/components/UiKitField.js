@@ -1,13 +1,15 @@
 import { Icon } from "@iconify/react";
 import styles from "../uiKitForms.module.css";
 
-export function UiKitInput({
-  className = "",
-  size = "l",
-  ...rest
-}) {
+export function UiKitInput({ className = "", size = "l", ...rest }) {
   const sizeClass =
-    size === "s" ? styles.inputS : size === "m" ? styles.inputM : size === "xl" ? styles.inputXl : "";
+    size === "s"
+      ? styles.inputS
+      : size === "m"
+        ? styles.inputM
+        : size === "xl"
+          ? styles.inputXl
+          : "";
   return (
     <input
       className={`${styles.input}${sizeClass ? ` ${sizeClass}` : ""}${className ? ` ${className}` : ""}`}
@@ -29,7 +31,7 @@ export default function UiKitField({
   htmlFor,
   children,
   className = "",
-  full = false
+  full = false,
 }) {
   return (
     <div
@@ -62,5 +64,7 @@ export default function UiKitField({
 }
 
 export function UiKitPreviewBox({ children, className = "" }) {
-  return <div className={`${styles.previewBox}${className ? ` ${className}` : ""}`}>{children}</div>;
+  return (
+    <div className={`${styles.previewBox}${className ? ` ${className}` : ""}`}>{children}</div>
+  );
 }

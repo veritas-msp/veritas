@@ -8,7 +8,7 @@ export const LOGIN_FONT_FAMILIES = {
   geometric: '"Avenir Next", "Segoe UI", "Trebuchet MS", sans-serif',
   humanist: 'Georgia, "Iowan Old Style", "Palatino Linotype", Palatino, serif',
   slab: '"Rockwell", "Roboto Slab", "Courier New", Georgia, serif',
-  mono: 'ui-monospace, "SF Mono", "Cascadia Code", "Segoe UI Mono", Consolas, monospace'
+  mono: 'ui-monospace, "SF Mono", "Cascadia Code", "Segoe UI Mono", Consolas, monospace',
 };
 
 export const LOGIN_TYPO_OPTIONS = {
@@ -25,7 +25,7 @@ export const LOGIN_TYPO_OPTIONS = {
   subWeight: ["400", "500", "600"],
   subLineHeight: ["tight", "normal", "relaxed"],
   featuresSize: ["sm", "md", "lg"],
-  brandNameSize: ["sm", "md", "lg"]
+  brandNameSize: ["sm", "md", "lg"],
 };
 
 export const LOGIN_CANVAS_ELEMENTS = ["brand", "headline", "sub", "features", "html", "formCard"];
@@ -36,7 +36,7 @@ export const DEFAULT_CANVAS_POSITIONS = {
   sub: { x: 8, y: 28 },
   features: { x: 8, y: 48 },
   html: { x: 8, y: 68 },
-  formCard: { x: 18, y: 16 }
+  formCard: { x: 18, y: 16 },
 };
 
 export const LOGIN_TYPO_DEFAULTS = {
@@ -53,7 +53,7 @@ export const LOGIN_TYPO_DEFAULTS = {
   subWeight: "400",
   subLineHeight: "normal",
   featuresSize: "md",
-  brandNameSize: "md"
+  brandNameSize: "md",
 };
 
 const HEADLINE_SIZE_MAP = { sm: "1.55rem", md: "1.9rem", lg: "2.25rem", xl: "2.65rem" };
@@ -69,15 +69,15 @@ export const DEFAULT_SIDE_COLORS = {
     bgColorEnd: "#1a3060",
     accentColor: "#2b5fab",
     rightBgColor: "#f4f6fa",
-    logoBgColor: "#ffffff"
+    logoBgColor: "#ffffff",
   },
   client: {
     bgColorStart: "#0f2014",
     bgColorEnd: "#1a4030",
     accentColor: "#15ab5a",
     rightBgColor: "#f4f6fa",
-    logoBgColor: "#ffffff"
-  }
+    logoBgColor: "#ffffff",
+  },
 };
 
 /** Empty = use hints/defaults. Whitespace-only = intentional blank (kept as a single space). */
@@ -97,7 +97,9 @@ export function resolveOptionalBrandingText(value) {
   return String(value).trim();
 }
 function pickEnum(value, allowed, fallback) {
-  const raw = String(value ?? "").trim().toLowerCase();
+  const raw = String(value ?? "")
+    .trim()
+    .toLowerCase();
   return allowed.includes(raw) ? raw : fallback;
 }
 
@@ -122,7 +124,7 @@ export function normalizeCanvasPositions(raw) {
     const item = parsed && typeof parsed === "object" ? parsed[key] : null;
     out[key] = {
       x: clampCanvasPos(item?.x, fallback.x),
-      y: clampCanvasPos(item?.y, fallback.y)
+      y: clampCanvasPos(item?.y, fallback.y),
     };
   }
   return out;
@@ -136,7 +138,7 @@ export function canvasElementStyle(pos) {
     left: `${pos.x}%`,
     top: `${pos.y}%`,
     margin: 0,
-    maxWidth: `min(92%, calc(100% - ${pos.x}% - 3%))`
+    maxWidth: `min(92%, calc(100% - ${pos.x}% - 3%))`,
   };
 }
 export function resolveLoginAssetUrl(relativePath) {
@@ -147,7 +149,10 @@ export function resolveLoginAssetUrl(relativePath) {
   const uploadsIndex = normalized.toLowerCase().indexOf("/uploads/");
   const relative = uploadsIndex >= 0 ? normalized.slice(uploadsIndex) : normalized;
   if (!relative.startsWith("/")) return null;
-  const encodedPath = relative.split("/").map((part, index) => index === 0 ? part : encodeURIComponent(part)).join("/");
+  const encodedPath = relative
+    .split("/")
+    .map((part, index) => (index === 0 ? part : encodeURIComponent(part)))
+    .join("/");
   return `${BACKEND_BASE_URL}${encodedPath}`;
 }
 export function flatToSideForm(settings = {}, side) {
@@ -176,28 +181,88 @@ export function flatToSideForm(settings = {}, side) {
     rightBgColor: settings[`${prefix}right_bg_color`] || "",
     rightBgImagePath: settings[`${prefix}right_bg_image_path`] || "",
     footerText: settings[`${prefix}footer_text`] ?? "",
-    contentAlign: pickEnum(settings[`${prefix}content_align`], LOGIN_TYPO_OPTIONS.contentAlign, LOGIN_TYPO_DEFAULTS.contentAlign),
-    contentValign: pickEnum(settings[`${prefix}content_valign`], LOGIN_TYPO_OPTIONS.contentValign, LOGIN_TYPO_DEFAULTS.contentValign),
-    logoAlign: pickEnum(settings[`${prefix}logo_align`], LOGIN_TYPO_OPTIONS.logoAlign, LOGIN_TYPO_DEFAULTS.logoAlign),
-    htmlPosition: pickEnum(settings[`${prefix}html_position`], LOGIN_TYPO_OPTIONS.htmlPosition, LOGIN_TYPO_DEFAULTS.htmlPosition),
-    layoutMode: pickEnum(settings[`${prefix}layout_mode`], LOGIN_TYPO_OPTIONS.layoutMode, LOGIN_TYPO_DEFAULTS.layoutMode),
+    contentAlign: pickEnum(
+      settings[`${prefix}content_align`],
+      LOGIN_TYPO_OPTIONS.contentAlign,
+      LOGIN_TYPO_DEFAULTS.contentAlign,
+    ),
+    contentValign: pickEnum(
+      settings[`${prefix}content_valign`],
+      LOGIN_TYPO_OPTIONS.contentValign,
+      LOGIN_TYPO_DEFAULTS.contentValign,
+    ),
+    logoAlign: pickEnum(
+      settings[`${prefix}logo_align`],
+      LOGIN_TYPO_OPTIONS.logoAlign,
+      LOGIN_TYPO_DEFAULTS.logoAlign,
+    ),
+    htmlPosition: pickEnum(
+      settings[`${prefix}html_position`],
+      LOGIN_TYPO_OPTIONS.htmlPosition,
+      LOGIN_TYPO_DEFAULTS.htmlPosition,
+    ),
+    layoutMode: pickEnum(
+      settings[`${prefix}layout_mode`],
+      LOGIN_TYPO_OPTIONS.layoutMode,
+      LOGIN_TYPO_DEFAULTS.layoutMode,
+    ),
     canvasPositions: normalizeCanvasPositions(settings[`${prefix}canvas_positions`]),
-    fontFamily: pickEnum(settings[`${prefix}font_family`], LOGIN_TYPO_OPTIONS.fontFamily, LOGIN_TYPO_DEFAULTS.fontFamily),
-    headlineSize: pickEnum(settings[`${prefix}headline_size`], LOGIN_TYPO_OPTIONS.headlineSize, LOGIN_TYPO_DEFAULTS.headlineSize),
-    headlineWeight: pickEnum(settings[`${prefix}headline_weight`], LOGIN_TYPO_OPTIONS.headlineWeight, LOGIN_TYPO_DEFAULTS.headlineWeight),
-    headlineTracking: pickEnum(settings[`${prefix}headline_tracking`], LOGIN_TYPO_OPTIONS.headlineTracking, LOGIN_TYPO_DEFAULTS.headlineTracking),
-    subSize: pickEnum(settings[`${prefix}sub_size`], LOGIN_TYPO_OPTIONS.subSize, LOGIN_TYPO_DEFAULTS.subSize),
-    subWeight: pickEnum(settings[`${prefix}sub_weight`], LOGIN_TYPO_OPTIONS.subWeight, LOGIN_TYPO_DEFAULTS.subWeight),
-    subLineHeight: pickEnum(settings[`${prefix}sub_line_height`], LOGIN_TYPO_OPTIONS.subLineHeight, LOGIN_TYPO_DEFAULTS.subLineHeight),
-    featuresSize: pickEnum(settings[`${prefix}features_size`], LOGIN_TYPO_OPTIONS.featuresSize, LOGIN_TYPO_DEFAULTS.featuresSize),
-    brandNameSize: pickEnum(settings[`${prefix}brand_name_size`], LOGIN_TYPO_OPTIONS.brandNameSize, LOGIN_TYPO_DEFAULTS.brandNameSize),
+    fontFamily: pickEnum(
+      settings[`${prefix}font_family`],
+      LOGIN_TYPO_OPTIONS.fontFamily,
+      LOGIN_TYPO_DEFAULTS.fontFamily,
+    ),
+    headlineSize: pickEnum(
+      settings[`${prefix}headline_size`],
+      LOGIN_TYPO_OPTIONS.headlineSize,
+      LOGIN_TYPO_DEFAULTS.headlineSize,
+    ),
+    headlineWeight: pickEnum(
+      settings[`${prefix}headline_weight`],
+      LOGIN_TYPO_OPTIONS.headlineWeight,
+      LOGIN_TYPO_DEFAULTS.headlineWeight,
+    ),
+    headlineTracking: pickEnum(
+      settings[`${prefix}headline_tracking`],
+      LOGIN_TYPO_OPTIONS.headlineTracking,
+      LOGIN_TYPO_DEFAULTS.headlineTracking,
+    ),
+    subSize: pickEnum(
+      settings[`${prefix}sub_size`],
+      LOGIN_TYPO_OPTIONS.subSize,
+      LOGIN_TYPO_DEFAULTS.subSize,
+    ),
+    subWeight: pickEnum(
+      settings[`${prefix}sub_weight`],
+      LOGIN_TYPO_OPTIONS.subWeight,
+      LOGIN_TYPO_DEFAULTS.subWeight,
+    ),
+    subLineHeight: pickEnum(
+      settings[`${prefix}sub_line_height`],
+      LOGIN_TYPO_OPTIONS.subLineHeight,
+      LOGIN_TYPO_DEFAULTS.subLineHeight,
+    ),
+    featuresSize: pickEnum(
+      settings[`${prefix}features_size`],
+      LOGIN_TYPO_OPTIONS.featuresSize,
+      LOGIN_TYPO_DEFAULTS.featuresSize,
+    ),
+    brandNameSize: pickEnum(
+      settings[`${prefix}brand_name_size`],
+      LOGIN_TYPO_OPTIONS.brandNameSize,
+      LOGIN_TYPO_DEFAULTS.brandNameSize,
+    ),
     htmlBlock: settings[`${prefix}html_block`] ?? "",
-    formHtml: settings[`${prefix}form_html`] ?? ""
+    formHtml: settings[`${prefix}form_html`] ?? "",
   };
 }
 export function sideFormToFlat(side, form = {}) {
   const prefix = `app_login_${side}_`;
-  const features = String(form.features || "").split("\n").map(line => line.trim()).filter(Boolean).slice(0, 6);
+  const features = String(form.features || "")
+    .split("\n")
+    .map((line) => line.trim())
+    .filter(Boolean)
+    .slice(0, 6);
   return {
     [`${prefix}enabled`]: form.enabled ? "true" : "false",
     [`${prefix}headline_line1`]: serializeTextField(form.headlineLine1),
@@ -215,23 +280,79 @@ export function sideFormToFlat(side, form = {}) {
     [`${prefix}right_bg_color`]: String(form.rightBgColor || "").trim(),
     [`${prefix}right_bg_image_path`]: String(form.rightBgImagePath || "").trim(),
     [`${prefix}footer_text`]: serializeTextField(form.footerText),
-    [`${prefix}content_align`]: pickEnum(form.contentAlign, LOGIN_TYPO_OPTIONS.contentAlign, LOGIN_TYPO_DEFAULTS.contentAlign),
-    [`${prefix}content_valign`]: pickEnum(form.contentValign, LOGIN_TYPO_OPTIONS.contentValign, LOGIN_TYPO_DEFAULTS.contentValign),
-    [`${prefix}logo_align`]: pickEnum(form.logoAlign, LOGIN_TYPO_OPTIONS.logoAlign, LOGIN_TYPO_DEFAULTS.logoAlign),
-    [`${prefix}html_position`]: pickEnum(form.htmlPosition, LOGIN_TYPO_OPTIONS.htmlPosition, LOGIN_TYPO_DEFAULTS.htmlPosition),
-    [`${prefix}layout_mode`]: pickEnum(form.layoutMode, LOGIN_TYPO_OPTIONS.layoutMode, LOGIN_TYPO_DEFAULTS.layoutMode),
+    [`${prefix}content_align`]: pickEnum(
+      form.contentAlign,
+      LOGIN_TYPO_OPTIONS.contentAlign,
+      LOGIN_TYPO_DEFAULTS.contentAlign,
+    ),
+    [`${prefix}content_valign`]: pickEnum(
+      form.contentValign,
+      LOGIN_TYPO_OPTIONS.contentValign,
+      LOGIN_TYPO_DEFAULTS.contentValign,
+    ),
+    [`${prefix}logo_align`]: pickEnum(
+      form.logoAlign,
+      LOGIN_TYPO_OPTIONS.logoAlign,
+      LOGIN_TYPO_DEFAULTS.logoAlign,
+    ),
+    [`${prefix}html_position`]: pickEnum(
+      form.htmlPosition,
+      LOGIN_TYPO_OPTIONS.htmlPosition,
+      LOGIN_TYPO_DEFAULTS.htmlPosition,
+    ),
+    [`${prefix}layout_mode`]: pickEnum(
+      form.layoutMode,
+      LOGIN_TYPO_OPTIONS.layoutMode,
+      LOGIN_TYPO_DEFAULTS.layoutMode,
+    ),
     [`${prefix}canvas_positions`]: JSON.stringify(normalizeCanvasPositions(form.canvasPositions)),
-    [`${prefix}font_family`]: pickEnum(form.fontFamily, LOGIN_TYPO_OPTIONS.fontFamily, LOGIN_TYPO_DEFAULTS.fontFamily),
-    [`${prefix}headline_size`]: pickEnum(form.headlineSize, LOGIN_TYPO_OPTIONS.headlineSize, LOGIN_TYPO_DEFAULTS.headlineSize),
-    [`${prefix}headline_weight`]: pickEnum(form.headlineWeight, LOGIN_TYPO_OPTIONS.headlineWeight, LOGIN_TYPO_DEFAULTS.headlineWeight),
-    [`${prefix}headline_tracking`]: pickEnum(form.headlineTracking, LOGIN_TYPO_OPTIONS.headlineTracking, LOGIN_TYPO_DEFAULTS.headlineTracking),
-    [`${prefix}sub_size`]: pickEnum(form.subSize, LOGIN_TYPO_OPTIONS.subSize, LOGIN_TYPO_DEFAULTS.subSize),
-    [`${prefix}sub_weight`]: pickEnum(form.subWeight, LOGIN_TYPO_OPTIONS.subWeight, LOGIN_TYPO_DEFAULTS.subWeight),
-    [`${prefix}sub_line_height`]: pickEnum(form.subLineHeight, LOGIN_TYPO_OPTIONS.subLineHeight, LOGIN_TYPO_DEFAULTS.subLineHeight),
-    [`${prefix}features_size`]: pickEnum(form.featuresSize, LOGIN_TYPO_OPTIONS.featuresSize, LOGIN_TYPO_DEFAULTS.featuresSize),
-    [`${prefix}brand_name_size`]: pickEnum(form.brandNameSize, LOGIN_TYPO_OPTIONS.brandNameSize, LOGIN_TYPO_DEFAULTS.brandNameSize),
+    [`${prefix}font_family`]: pickEnum(
+      form.fontFamily,
+      LOGIN_TYPO_OPTIONS.fontFamily,
+      LOGIN_TYPO_DEFAULTS.fontFamily,
+    ),
+    [`${prefix}headline_size`]: pickEnum(
+      form.headlineSize,
+      LOGIN_TYPO_OPTIONS.headlineSize,
+      LOGIN_TYPO_DEFAULTS.headlineSize,
+    ),
+    [`${prefix}headline_weight`]: pickEnum(
+      form.headlineWeight,
+      LOGIN_TYPO_OPTIONS.headlineWeight,
+      LOGIN_TYPO_DEFAULTS.headlineWeight,
+    ),
+    [`${prefix}headline_tracking`]: pickEnum(
+      form.headlineTracking,
+      LOGIN_TYPO_OPTIONS.headlineTracking,
+      LOGIN_TYPO_DEFAULTS.headlineTracking,
+    ),
+    [`${prefix}sub_size`]: pickEnum(
+      form.subSize,
+      LOGIN_TYPO_OPTIONS.subSize,
+      LOGIN_TYPO_DEFAULTS.subSize,
+    ),
+    [`${prefix}sub_weight`]: pickEnum(
+      form.subWeight,
+      LOGIN_TYPO_OPTIONS.subWeight,
+      LOGIN_TYPO_DEFAULTS.subWeight,
+    ),
+    [`${prefix}sub_line_height`]: pickEnum(
+      form.subLineHeight,
+      LOGIN_TYPO_OPTIONS.subLineHeight,
+      LOGIN_TYPO_DEFAULTS.subLineHeight,
+    ),
+    [`${prefix}features_size`]: pickEnum(
+      form.featuresSize,
+      LOGIN_TYPO_OPTIONS.featuresSize,
+      LOGIN_TYPO_DEFAULTS.featuresSize,
+    ),
+    [`${prefix}brand_name_size`]: pickEnum(
+      form.brandNameSize,
+      LOGIN_TYPO_OPTIONS.brandNameSize,
+      LOGIN_TYPO_DEFAULTS.brandNameSize,
+    ),
     [`${prefix}html_block`]: String(form.htmlBlock || "").slice(0, 12000),
-    [`${prefix}form_html`]: String(form.formHtml || "").slice(0, 12000)
+    [`${prefix}form_html`]: String(form.formHtml || "").slice(0, 12000),
   };
 }
 export function mergeBrandingWithAuthCopy(brandingSide, authPanel, side) {
@@ -253,7 +374,7 @@ export function mergeBrandingWithAuthCopy(brandingSide, authPanel, side) {
       layout: { ...LOGIN_TYPO_DEFAULTS },
       canvasPositions: { ...DEFAULT_CANVAS_POSITIONS },
       colors: DEFAULT_SIDE_COLORS[side],
-      custom: false
+      custom: false,
     };
   }
   const defaults = DEFAULT_SIDE_COLORS[side];
@@ -272,29 +393,85 @@ export function mergeBrandingWithAuthCopy(brandingSide, authPanel, side) {
     htmlBlock: String(brandingSide.htmlBlock || "").trim(),
     formHtml: String(brandingSide.formHtml || "").trim(),
     layout: {
-      contentAlign: pickEnum(brandingSide.contentAlign, LOGIN_TYPO_OPTIONS.contentAlign, LOGIN_TYPO_DEFAULTS.contentAlign),
-      contentValign: pickEnum(brandingSide.contentValign, LOGIN_TYPO_OPTIONS.contentValign, LOGIN_TYPO_DEFAULTS.contentValign),
-      logoAlign: pickEnum(brandingSide.logoAlign, LOGIN_TYPO_OPTIONS.logoAlign, LOGIN_TYPO_DEFAULTS.logoAlign),
-      htmlPosition: pickEnum(brandingSide.htmlPosition, LOGIN_TYPO_OPTIONS.htmlPosition, LOGIN_TYPO_DEFAULTS.htmlPosition),
-      layoutMode: pickEnum(brandingSide.layoutMode, LOGIN_TYPO_OPTIONS.layoutMode, LOGIN_TYPO_DEFAULTS.layoutMode),
-      fontFamily: pickEnum(brandingSide.fontFamily, LOGIN_TYPO_OPTIONS.fontFamily, LOGIN_TYPO_DEFAULTS.fontFamily),
-      headlineSize: pickEnum(brandingSide.headlineSize, LOGIN_TYPO_OPTIONS.headlineSize, LOGIN_TYPO_DEFAULTS.headlineSize),
-      headlineWeight: pickEnum(brandingSide.headlineWeight, LOGIN_TYPO_OPTIONS.headlineWeight, LOGIN_TYPO_DEFAULTS.headlineWeight),
-      headlineTracking: pickEnum(brandingSide.headlineTracking, LOGIN_TYPO_OPTIONS.headlineTracking, LOGIN_TYPO_DEFAULTS.headlineTracking),
-      subSize: pickEnum(brandingSide.subSize, LOGIN_TYPO_OPTIONS.subSize, LOGIN_TYPO_DEFAULTS.subSize),
-      subWeight: pickEnum(brandingSide.subWeight, LOGIN_TYPO_OPTIONS.subWeight, LOGIN_TYPO_DEFAULTS.subWeight),
-      subLineHeight: pickEnum(brandingSide.subLineHeight, LOGIN_TYPO_OPTIONS.subLineHeight, LOGIN_TYPO_DEFAULTS.subLineHeight),
-      featuresSize: pickEnum(brandingSide.featuresSize, LOGIN_TYPO_OPTIONS.featuresSize, LOGIN_TYPO_DEFAULTS.featuresSize),
-      brandNameSize: pickEnum(brandingSide.brandNameSize, LOGIN_TYPO_OPTIONS.brandNameSize, LOGIN_TYPO_DEFAULTS.brandNameSize)
+      contentAlign: pickEnum(
+        brandingSide.contentAlign,
+        LOGIN_TYPO_OPTIONS.contentAlign,
+        LOGIN_TYPO_DEFAULTS.contentAlign,
+      ),
+      contentValign: pickEnum(
+        brandingSide.contentValign,
+        LOGIN_TYPO_OPTIONS.contentValign,
+        LOGIN_TYPO_DEFAULTS.contentValign,
+      ),
+      logoAlign: pickEnum(
+        brandingSide.logoAlign,
+        LOGIN_TYPO_OPTIONS.logoAlign,
+        LOGIN_TYPO_DEFAULTS.logoAlign,
+      ),
+      htmlPosition: pickEnum(
+        brandingSide.htmlPosition,
+        LOGIN_TYPO_OPTIONS.htmlPosition,
+        LOGIN_TYPO_DEFAULTS.htmlPosition,
+      ),
+      layoutMode: pickEnum(
+        brandingSide.layoutMode,
+        LOGIN_TYPO_OPTIONS.layoutMode,
+        LOGIN_TYPO_DEFAULTS.layoutMode,
+      ),
+      fontFamily: pickEnum(
+        brandingSide.fontFamily,
+        LOGIN_TYPO_OPTIONS.fontFamily,
+        LOGIN_TYPO_DEFAULTS.fontFamily,
+      ),
+      headlineSize: pickEnum(
+        brandingSide.headlineSize,
+        LOGIN_TYPO_OPTIONS.headlineSize,
+        LOGIN_TYPO_DEFAULTS.headlineSize,
+      ),
+      headlineWeight: pickEnum(
+        brandingSide.headlineWeight,
+        LOGIN_TYPO_OPTIONS.headlineWeight,
+        LOGIN_TYPO_DEFAULTS.headlineWeight,
+      ),
+      headlineTracking: pickEnum(
+        brandingSide.headlineTracking,
+        LOGIN_TYPO_OPTIONS.headlineTracking,
+        LOGIN_TYPO_DEFAULTS.headlineTracking,
+      ),
+      subSize: pickEnum(
+        brandingSide.subSize,
+        LOGIN_TYPO_OPTIONS.subSize,
+        LOGIN_TYPO_DEFAULTS.subSize,
+      ),
+      subWeight: pickEnum(
+        brandingSide.subWeight,
+        LOGIN_TYPO_OPTIONS.subWeight,
+        LOGIN_TYPO_DEFAULTS.subWeight,
+      ),
+      subLineHeight: pickEnum(
+        brandingSide.subLineHeight,
+        LOGIN_TYPO_OPTIONS.subLineHeight,
+        LOGIN_TYPO_DEFAULTS.subLineHeight,
+      ),
+      featuresSize: pickEnum(
+        brandingSide.featuresSize,
+        LOGIN_TYPO_OPTIONS.featuresSize,
+        LOGIN_TYPO_DEFAULTS.featuresSize,
+      ),
+      brandNameSize: pickEnum(
+        brandingSide.brandNameSize,
+        LOGIN_TYPO_OPTIONS.brandNameSize,
+        LOGIN_TYPO_DEFAULTS.brandNameSize,
+      ),
     },
     canvasPositions: normalizeCanvasPositions(brandingSide.canvasPositions),
     colors: {
       bgColorStart: brandingSide.bgColorStart || defaults.bgColorStart,
       bgColorEnd: brandingSide.bgColorEnd || defaults.bgColorEnd,
       accentColor: brandingSide.accentColor || defaults.accentColor,
-      rightBgColor: brandingSide.rightBgColor || defaults.rightBgColor
+      rightBgColor: brandingSide.rightBgColor || defaults.rightBgColor,
     },
-    custom: true
+    custom: true,
   };
 }
 export function buildLoginBrandingStyleVars(panel, accountType) {
@@ -316,7 +493,7 @@ export function buildLoginBrandingStyleVars(panel, accountType) {
     "--login-features-size": FEATURES_SIZE_MAP[layout.featuresSize] || FEATURES_SIZE_MAP.md,
     "--login-brand-size": BRAND_SIZE_MAP[layout.brandNameSize] || BRAND_SIZE_MAP.md,
     "--login-content-align": layout.contentAlign === "center" ? "center" : "flex-start",
-    "--login-text-align": layout.contentAlign === "center" ? "center" : "left"
+    "--login-text-align": layout.contentAlign === "center" ? "center" : "left",
   };
   const gradient = `linear-gradient(160deg, ${colors.bgColorStart} 0%, ${colors.bgColorEnd} 60%, ${colors.bgColorEnd} 100%)`;
   if (panel.bgImageUrl) {
@@ -332,7 +509,7 @@ export function buildLoginRightPanelStyle(panel, accountType) {
   if (!panel?.custom) return undefined;
   const colors = panel.colors || DEFAULT_SIDE_COLORS[accountType];
   const style = {
-    backgroundColor: colors.rightBgColor
+    backgroundColor: colors.rightBgColor,
   };
   if (panel.rightBgImageUrl) {
     style.backgroundImage = `url("${panel.rightBgImageUrl}")`;
@@ -356,15 +533,47 @@ export function buildLoginAsideClassNames(styles, panel) {
 /** CSS vars for the admin login branding mini-preview (scaled down from live page). */
 export function buildLoginAdminPreviewStyleVars(form = {}) {
   const layout = {
-    fontFamily: pickEnum(form.fontFamily, LOGIN_TYPO_OPTIONS.fontFamily, LOGIN_TYPO_DEFAULTS.fontFamily),
-    headlineSize: pickEnum(form.headlineSize, LOGIN_TYPO_OPTIONS.headlineSize, LOGIN_TYPO_DEFAULTS.headlineSize),
-    headlineWeight: pickEnum(form.headlineWeight, LOGIN_TYPO_OPTIONS.headlineWeight, LOGIN_TYPO_DEFAULTS.headlineWeight),
-    headlineTracking: pickEnum(form.headlineTracking, LOGIN_TYPO_OPTIONS.headlineTracking, LOGIN_TYPO_DEFAULTS.headlineTracking),
+    fontFamily: pickEnum(
+      form.fontFamily,
+      LOGIN_TYPO_OPTIONS.fontFamily,
+      LOGIN_TYPO_DEFAULTS.fontFamily,
+    ),
+    headlineSize: pickEnum(
+      form.headlineSize,
+      LOGIN_TYPO_OPTIONS.headlineSize,
+      LOGIN_TYPO_DEFAULTS.headlineSize,
+    ),
+    headlineWeight: pickEnum(
+      form.headlineWeight,
+      LOGIN_TYPO_OPTIONS.headlineWeight,
+      LOGIN_TYPO_DEFAULTS.headlineWeight,
+    ),
+    headlineTracking: pickEnum(
+      form.headlineTracking,
+      LOGIN_TYPO_OPTIONS.headlineTracking,
+      LOGIN_TYPO_DEFAULTS.headlineTracking,
+    ),
     subSize: pickEnum(form.subSize, LOGIN_TYPO_OPTIONS.subSize, LOGIN_TYPO_DEFAULTS.subSize),
-    subWeight: pickEnum(form.subWeight, LOGIN_TYPO_OPTIONS.subWeight, LOGIN_TYPO_DEFAULTS.subWeight),
-    subLineHeight: pickEnum(form.subLineHeight, LOGIN_TYPO_OPTIONS.subLineHeight, LOGIN_TYPO_DEFAULTS.subLineHeight),
-    featuresSize: pickEnum(form.featuresSize, LOGIN_TYPO_OPTIONS.featuresSize, LOGIN_TYPO_DEFAULTS.featuresSize),
-    brandNameSize: pickEnum(form.brandNameSize, LOGIN_TYPO_OPTIONS.brandNameSize, LOGIN_TYPO_DEFAULTS.brandNameSize)
+    subWeight: pickEnum(
+      form.subWeight,
+      LOGIN_TYPO_OPTIONS.subWeight,
+      LOGIN_TYPO_DEFAULTS.subWeight,
+    ),
+    subLineHeight: pickEnum(
+      form.subLineHeight,
+      LOGIN_TYPO_OPTIONS.subLineHeight,
+      LOGIN_TYPO_DEFAULTS.subLineHeight,
+    ),
+    featuresSize: pickEnum(
+      form.featuresSize,
+      LOGIN_TYPO_OPTIONS.featuresSize,
+      LOGIN_TYPO_DEFAULTS.featuresSize,
+    ),
+    brandNameSize: pickEnum(
+      form.brandNameSize,
+      LOGIN_TYPO_OPTIONS.brandNameSize,
+      LOGIN_TYPO_DEFAULTS.brandNameSize,
+    ),
   };
   const PREVIEW_HEADLINE = { sm: "0.85rem", md: "1rem", lg: "1.18rem", xl: "1.36rem" };
   const PREVIEW_SUB = { sm: "0.62rem", md: "0.72rem", lg: "0.82rem" };
@@ -379,6 +588,6 @@ export function buildLoginAdminPreviewStyleVars(form = {}) {
     "--pv-sub-weight": layout.subWeight || "400",
     "--pv-sub-line-height": LINE_HEIGHT_MAP[layout.subLineHeight] || LINE_HEIGHT_MAP.normal,
     "--pv-features-size": PREVIEW_FEATURES[layout.featuresSize] || PREVIEW_FEATURES.md,
-    "--pv-brand-size": PREVIEW_BRAND[layout.brandNameSize] || PREVIEW_BRAND.md
+    "--pv-brand-size": PREVIEW_BRAND[layout.brandNameSize] || PREVIEW_BRAND.md,
   };
 }

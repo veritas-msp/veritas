@@ -14,7 +14,7 @@ export function normalizeBriefingPayload(payload = {}) {
     critical: asList(source.critical),
     strengths: asList(source.strengths),
     risks: asList(source.risks),
-    nextActions: asList(source.nextActions)
+    nextActions: asList(source.nextActions),
   };
 }
 
@@ -28,7 +28,7 @@ function mapBriefingRow(row) {
     generatedBy: row.generated_by,
     requesterName: row.requester_name || "",
     locale: row.locale || null,
-    ...payload
+    ...payload,
   };
 }
 
@@ -42,7 +42,7 @@ export async function insertAiBriefing({
   scopeKey = "",
   userId = null,
   locale = null,
-  payload = {}
+  payload = {},
 }) {
   const normalized = normalizeBriefingPayload(payload);
   const inserted = await pool.query(
@@ -54,27 +54,30 @@ export async function insertAiBriefing({
       String(scopeKey || "").trim(),
       userId || null,
       locale ? String(locale).slice(0, 8) : null,
-      JSON.stringify(normalized)
-    ]
+      JSON.stringify(normalized),
+    ],
   );
   const id = inserted.rows[0]?.id;
-  if (!id) return { ...normalized, id: null, generatedAt: new Date().toISOString(), generatedBy: userId, requesterName: "" };
+  if (!id)
+    return {
+      ...normalized,
+      id: null,
+      generatedAt: new Date().toISOString(),
+      generatedBy: userId,
+      requesterName: "",
+    };
   const { rows } = await pool.query(`${SELECT_SQL} WHERE b.id = $1`, [id]);
   return mapBriefingRow(rows[0]);
 }
 
-export async function listAiBriefings({
-  featureKey,
-  scopeKey = "",
-  limit = 50
-} = {}) {
+export async function listAiBriefings({ featureKey, scopeKey = "", limit = 50 } = {}) {
   const safeLimit = Math.min(Math.max(Number(limit) || 50, 1), 100);
   const { rows } = await pool.query(
     `${SELECT_SQL}
      WHERE b.feature_key = $1 AND b.scope_key = $2
      ORDER BY b.generated_at DESC
      LIMIT $3`,
-    [String(featureKey || "").trim(), String(scopeKey || "").trim(), safeLimit]
+    [String(featureKey || "").trim(), String(scopeKey || "").trim(), safeLimit],
   );
   return rows.map(mapBriefingRow);
 }

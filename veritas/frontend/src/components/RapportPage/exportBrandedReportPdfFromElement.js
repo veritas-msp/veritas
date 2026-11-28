@@ -13,8 +13,8 @@ function waitForImages(root) {
   const images = Array.from(root.querySelectorAll("img"));
   return Promise.all(
     images.map(
-      img =>
-        new Promise(resolve => {
+      (img) =>
+        new Promise((resolve) => {
           if (img.complete) {
             resolve();
             return;
@@ -22,8 +22,8 @@ function waitForImages(root) {
           const done = () => resolve();
           img.addEventListener("load", done, { once: true });
           img.addEventListener("error", done, { once: true });
-        })
-    )
+        }),
+    ),
   );
 }
 
@@ -39,7 +39,7 @@ async function blobToDataUrl(blob) {
 async function inlineImagesAsDataUrls(root) {
   const images = Array.from(root.querySelectorAll("img"));
   await Promise.all(
-    images.map(async img => {
+    images.map(async (img) => {
       const src = String(img.getAttribute("src") || img.currentSrc || "").trim();
       if (!src || src.startsWith("data:")) return;
       try {
@@ -57,7 +57,7 @@ async function inlineImagesAsDataUrls(root) {
           // ignore
         }
       }
-    })
+    }),
   );
   await waitForImages(root);
 }
@@ -73,17 +73,21 @@ function prepareCloneForPdf(clone, width = PDF_CAPTURE_WIDTH_PORTRAIT) {
   clone.style.color = "#0f172a";
 
   // Évite les fonds imbriqués moche (gris puis blanc) sur les lignes de champs.
-  clone.querySelectorAll('[class*="previewBox"] > *, [class*="previewSignatureBox"] > *').forEach(el => {
-    el.style.background = "transparent";
-    el.style.backgroundColor = "transparent";
-    el.style.boxShadow = "none";
-  });
+  clone
+    .querySelectorAll('[class*="previewBox"] > *, [class*="previewSignatureBox"] > *')
+    .forEach((el) => {
+      el.style.background = "transparent";
+      el.style.backgroundColor = "transparent";
+      el.style.boxShadow = "none";
+    });
 
   // Les images de signature gardent un fond blanc propre.
-  clone.querySelectorAll('[class*="previewSignatureImage"], [class*="previewSignatureEmpty"]').forEach(el => {
-    el.style.background = "#ffffff";
-    el.style.backgroundColor = "#ffffff";
-  });
+  clone
+    .querySelectorAll('[class*="previewSignatureImage"], [class*="previewSignatureEmpty"]')
+    .forEach((el) => {
+      el.style.background = "#ffffff";
+      el.style.backgroundColor = "#ffffff";
+    });
 
   const body = clone.querySelector('[class*="body"]');
   if (body) {
@@ -154,19 +158,14 @@ function canvasSliceToJpeg(source, sx, sy, sw, sh, quality) {
  */
 function canvasToPdf(
   sourceCanvas,
-  {
-    asBlob,
-    fileName,
-    orientation = "portrait",
-    jpegQuality = DEFAULT_JPEG_QUALITY
-  } = {}
+  { asBlob, fileName, orientation = "portrait", jpegQuality = DEFAULT_JPEG_QUALITY } = {},
 ) {
   const canvas = trimCanvasBottom(sourceCanvas);
   const pdf = new jsPDF({
     orientation: orientation === "landscape" ? "landscape" : "portrait",
     unit: "mm",
     format: "a4",
-    compress: true
+    compress: true,
   });
   const pageWidth = pdf.internal.pageSize.getWidth();
   const pageHeight = pdf.internal.pageSize.getHeight();
@@ -192,7 +191,7 @@ function canvasToPdf(
       throw new Error(
         err?.message
           ? `Export PDF bloqué (image): ${err.message}`
-          : "Export PDF bloqué (canvas sécurisé)"
+          : "Export PDF bloqué (canvas sécurisé)",
       );
     }
 
@@ -226,10 +225,10 @@ function parsedPx(value, fallback) {
 }
 
 function svgMarkupToPng(markup, width, height, ratio) {
-  return new Promise(resolve => {
+  return new Promise((resolve) => {
     const img = new Image();
     let settled = false;
-    const finish = value => {
+    const finish = (value) => {
       if (settled) return;
       settled = true;
       resolve(value);
@@ -263,7 +262,7 @@ async function materializeSocialIcons(root) {
   const hosts = Array.from(root.querySelectorAll("[data-social-icon]"));
   const rows = Array.from(root.querySelectorAll("[data-social-row]"));
   if (!hosts.length) {
-    rows.forEach(row => row.remove());
+    rows.forEach((row) => row.remove());
     return;
   }
   let iconify = null;
@@ -272,62 +271,66 @@ async function materializeSocialIcons(root) {
   } catch {
     iconify = null;
   }
-  const names = [...new Set(hosts.map(el => el.getAttribute("data-social-icon")).filter(Boolean))];
+  const names = [
+    ...new Set(hosts.map((el) => el.getAttribute("data-social-icon")).filter(Boolean)),
+  ];
   if (iconify && names.length) {
     await Promise.race([
-      new Promise(resolve => {
+      new Promise((resolve) => {
         try {
           iconify.loadIcons(names, () => resolve());
         } catch {
           resolve();
         }
       }),
-      new Promise(resolve => setTimeout(resolve, 2500))
+      new Promise((resolve) => setTimeout(resolve, 2500)),
     ]);
   }
 
-  await Promise.all(hosts.map(async host => {
-    const display = host.getAttribute("data-social-display") || "icons";
-    if (display === "links") return;
-    const iconNode = [...host.children].find(el => {
-      if (el.tagName === "SVG") return true;
-      return el.tagName === "SPAN" && !(el.textContent || "").trim();
-    });
-    const dropHost = () => {
-      iconNode?.remove();
-      if (display !== "both" || !(host.textContent || "").trim()) host.remove();
-    };
-    try {
-      const name = host.getAttribute("data-social-icon");
-      const data = name && iconify?.getIcon ? iconify.getIcon(name) : null;
-      if (!data || !iconify?.buildIcon) {
+  await Promise.all(
+    hosts.map(async (host) => {
+      const display = host.getAttribute("data-social-display") || "icons";
+      if (display === "links") return;
+      const iconNode = [...host.children].find((el) => {
+        if (el.tagName === "SVG") return true;
+        return el.tagName === "SPAN" && !(el.textContent || "").trim();
+      });
+      const dropHost = () => {
+        iconNode?.remove();
+        if (display !== "both" || !(host.textContent || "").trim()) host.remove();
+      };
+      try {
+        const name = host.getAttribute("data-social-icon");
+        const data = name && iconify?.getIcon ? iconify.getIcon(name) : null;
+        if (!data || !iconify?.buildIcon) {
+          dropHost();
+          return;
+        }
+        const built = iconify.buildIcon(data, { width: 18, height: 18 });
+        const color = getComputedStyle(host).color || "#115e59";
+        const viewBox = built?.attributes?.viewBox || "0 0 24 24";
+        const body = String(built?.body || "").replace(/currentColor/gi, color);
+        const markup = `<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="${viewBox}" fill="${color}">${body}</svg>`;
+        const png = await svgMarkupToPng(markup, 18, 18, 4);
+        if (!png) {
+          dropHost();
+          return;
+        }
+        const img = document.createElement("img");
+        img.src = png;
+        img.alt = "";
+        img.width = 18;
+        img.height = 18;
+        img.style.cssText = "width:18px;height:18px;display:block;";
+        if (iconNode) iconNode.replaceWith(img);
+        else host.prepend(img);
+      } catch {
         dropHost();
-        return;
       }
-      const built = iconify.buildIcon(data, { width: 18, height: 18 });
-      const color = getComputedStyle(host).color || "#115e59";
-      const viewBox = built?.attributes?.viewBox || "0 0 24 24";
-      const body = String(built?.body || "").replace(/currentColor/gi, color);
-      const markup = `<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="${viewBox}" fill="${color}">${body}</svg>`;
-      const png = await svgMarkupToPng(markup, 18, 18, 4);
-      if (!png) {
-        dropHost();
-        return;
-      }
-      const img = document.createElement("img");
-      img.src = png;
-      img.alt = "";
-      img.width = 18;
-      img.height = 18;
-      img.style.cssText = "width:18px;height:18px;display:block;";
-      if (iconNode) iconNode.replaceWith(img);
-      else host.prepend(img);
-    } catch {
-      dropHost();
-    }
-  }));
+    }),
+  );
 
-  rows.forEach(row => {
+  rows.forEach((row) => {
     if (!row.querySelector("[data-social-icon]")) row.remove();
   });
 }
@@ -377,8 +380,8 @@ export async function exportTaskReportPdfFromElement(
     asBlob = false,
     fileName = "rapport-taches.pdf",
     scale = TASK_PDF_SCALE,
-    jpegQuality = TASK_PDF_JPEG_QUALITY
-  } = {}
+    jpegQuality = TASK_PDF_JPEG_QUALITY,
+  } = {},
 ) {
   if (!sourceEl || typeof document === "undefined") {
     throw new Error("Preview element missing");
@@ -389,7 +392,7 @@ export async function exportTaskReportPdfFromElement(
   const quality = Math.min(0.95, Math.max(0.5, Number(jpegQuality) || TASK_PDF_JPEG_QUALITY));
 
   if (sourceEl.getAttribute("data-loading") === "true") {
-    await new Promise(resolve => {
+    await new Promise((resolve) => {
       const started = Date.now();
       const tick = () => {
         if (sourceEl.getAttribute("data-loading") !== "true" || Date.now() - started > 4000) {
@@ -417,7 +420,7 @@ export async function exportTaskReportPdfFromElement(
     "opacity:0",
     "pointer-events:none",
     "z-index:-1",
-    "overflow:visible"
+    "overflow:visible",
   ].join(";");
 
   const clone = sourceEl.cloneNode(true);
@@ -429,7 +432,9 @@ export async function exportTaskReportPdfFromElement(
   try {
     await materializeSocialIcons(clone);
     await waitForImages(wrap);
-    await new Promise(resolve => window.requestAnimationFrame(() => window.requestAnimationFrame(resolve)));
+    await new Promise((resolve) =>
+      window.requestAnimationFrame(() => window.requestAnimationFrame(resolve)),
+    );
 
     const makePage = () => {
       const page = document.createElement("div");
@@ -475,7 +480,7 @@ export async function exportTaskReportPdfFromElement(
     const bodyClassName = body ? body.className : "";
 
     const coverPages = [];
-    const openCoverPage = withHeader => {
+    const openCoverPage = (withHeader) => {
       const page = makePage();
       const inner = document.createElement("div");
       inner.className = bodyClassName;
@@ -497,9 +502,9 @@ export async function exportTaskReportPdfFromElement(
       if (!assigneeList) return entry;
       const items = [...assigneeList.children];
       if (items.length < 2) return entry;
-      items.forEach(item => item.remove());
+      items.forEach((item) => item.remove());
       if (flowedHeight(entry.page) > pageH) {
-        items.forEach(item => assigneeList.appendChild(item));
+        items.forEach((item) => assigneeList.appendChild(item));
         return entry;
       }
       let current = entry;
@@ -508,14 +513,17 @@ export async function exportTaskReportPdfFromElement(
         currentList.appendChild(item);
         if (flowedHeight(current.page) <= pageH) continue;
         currentList.removeChild(item);
-        const pageKeepsContent = currentList.childElementCount > 0 || current.page.contains(header) || current.inner.childElementCount > 1;
+        const pageKeepsContent =
+          currentList.childElementCount > 0 ||
+          current.page.contains(header) ||
+          current.inner.childElementCount > 1;
         if (!pageKeepsContent) {
           currentList.appendChild(item);
           continue;
         }
         if (!currentList.childElementCount) {
           currentList.remove();
-          const heading = [...section.children].find(el => el.tagName === "H3");
+          const heading = [...section.children].find((el) => el.tagName === "H3");
           heading?.remove();
         }
         current = openCoverPage(false);
@@ -529,13 +537,13 @@ export async function exportTaskReportPdfFromElement(
       }
       if (assigneeList.isConnected && !assigneeList.children.length) {
         assigneeList.remove();
-        const heading = [...section.children].find(el => el.tagName === "H3");
+        const heading = [...section.children].find((el) => el.tagName === "H3");
         heading?.remove();
       }
       return current;
     };
 
-    coverBlocks.forEach(block => {
+    coverBlocks.forEach((block) => {
       cover.inner.appendChild(block);
       const pieces = (cover.page.contains(header) ? 1 : 0) + cover.inner.childElementCount;
       if (flowedHeight(cover.page) > pageH && pieces > 1) {
@@ -567,7 +575,7 @@ export async function exportTaskReportPdfFromElement(
     };
 
     let task = null;
-    cards.forEach(card => {
+    cards.forEach((card) => {
       if (!task) task = openTaskPage();
       placeCard(task.content, card);
       if (task.content.offsetHeight > pageH && task.content.childElementCount > 1) {
@@ -621,7 +629,7 @@ export async function exportTaskReportPdfFromElement(
       orientation: "portrait",
       unit: "mm",
       format: "a4",
-      compress: true
+      compress: true,
     });
     const pdfWidth = pdf.internal.pageSize.getWidth();
     const pdfHeight = pdf.internal.pageSize.getHeight();
@@ -655,7 +663,7 @@ export async function exportTaskReportPdfFromElement(
           el.style.overflow = "hidden";
           el.style.background = "#ffffff";
           prepareCloneForPdf(el, pageW);
-        }
+        },
       });
       let imgData;
       try {
@@ -664,7 +672,7 @@ export async function exportTaskReportPdfFromElement(
         throw new Error(
           err?.message
             ? `Export PDF bloqué (image): ${err.message}`
-            : "Export PDF bloqué (canvas sécurisé)"
+            : "Export PDF bloqué (canvas sécurisé)",
         );
       }
       canvas.width = 0;
@@ -698,8 +706,8 @@ export async function exportBrandedReportPdfFromElement(
     fileName = "rapport.pdf",
     orientation = "portrait",
     scale = DEFAULT_CAPTURE_SCALE,
-    jpegQuality = DEFAULT_JPEG_QUALITY
-  } = {}
+    jpegQuality = DEFAULT_JPEG_QUALITY,
+  } = {},
 ) {
   if (!sourceEl || typeof document === "undefined") {
     throw new Error("Preview element missing");
@@ -708,7 +716,7 @@ export async function exportBrandedReportPdfFromElement(
     orientation === "landscape" ? PDF_CAPTURE_WIDTH_LANDSCAPE : PDF_CAPTURE_WIDTH_PORTRAIT;
   const captureScale = Math.min(2, Math.max(1, Number(scale) || DEFAULT_CAPTURE_SCALE));
   if (sourceEl.getAttribute("data-loading") === "true") {
-    await new Promise(resolve => {
+    await new Promise((resolve) => {
       const started = Date.now();
       const tick = () => {
         if (sourceEl.getAttribute("data-loading") !== "true" || Date.now() - started > 4000) {
@@ -723,7 +731,9 @@ export async function exportBrandedReportPdfFromElement(
 
   await waitForImages(sourceEl);
   const { default: html2canvas } = await import("html2canvas");
-  await new Promise(resolve => window.requestAnimationFrame(() => window.requestAnimationFrame(resolve)));
+  await new Promise((resolve) =>
+    window.requestAnimationFrame(() => window.requestAnimationFrame(resolve)),
+  );
 
   const wrap = document.createElement("div");
   wrap.setAttribute("data-report-pdf-capture", "true");
@@ -737,7 +747,7 @@ export async function exportBrandedReportPdfFromElement(
     "opacity:0",
     "pointer-events:none",
     "z-index:-1",
-    "overflow:visible"
+    "overflow:visible",
   ].join(";");
 
   const clone = sourceEl.cloneNode(true);
@@ -751,7 +761,9 @@ export async function exportBrandedReportPdfFromElement(
   try {
     await waitForImages(wrap);
     // Laisser le layout se stabiliser à largeur A4.
-    await new Promise(resolve => window.requestAnimationFrame(() => window.requestAnimationFrame(resolve)));
+    await new Promise((resolve) =>
+      window.requestAnimationFrame(() => window.requestAnimationFrame(resolve)),
+    );
 
     const canvas = await html2canvas(clone, {
       scale: captureScale,
@@ -766,7 +778,7 @@ export async function exportBrandedReportPdfFromElement(
         el.style.maxWidth = `${captureWidth}px`;
         el.style.opacity = "1";
         prepareCloneForPdf(el, captureWidth);
-      }
+      },
     });
     return canvasToPdf(canvas, { asBlob, fileName, orientation, jpegQuality });
   } finally {

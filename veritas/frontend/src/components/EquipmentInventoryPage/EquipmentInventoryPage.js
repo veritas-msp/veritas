@@ -28,18 +28,18 @@ import {
   UiKitEmptyState,
   UiKitScrollFadeShell,
   uiKitLayoutsStyles as kit,
-  useFinderNavIndicator
+  useFinderNavIndicator,
 } from "../UiKit";
 import { createTrackedAbortController } from "../../utils/pageLoadAbort";
 import {
   getEquipmentInventoryUiDefaults,
   readEquipmentInventoryUi,
-  writeEquipmentInventoryUi
+  writeEquipmentInventoryUi,
 } from "../../utils/equipmentInventoryUiState";
 import {
   invalidateEquipmentInventoryCache,
   readEquipmentInventoryCache,
-  writeEquipmentInventoryCache
+  writeEquipmentInventoryCache,
 } from "../../utils/equipmentInventoryDataCache";
 import useSystemFamilyExtensions from "../../hooks/useSystemFamilyExtensions";
 
@@ -51,7 +51,9 @@ function InventoryDeviceIcon({ item, className }) {
 }
 
 function compactSerial(value) {
-  return String(value || "").toLowerCase().replace(/[\s\-_.]/g, "");
+  return String(value || "")
+    .toLowerCase()
+    .replace(/[\s\-_.]/g, "");
 }
 
 function inventoryItemOs(item) {
@@ -66,9 +68,9 @@ function inventoryItemOs(item) {
       item?.data?.systeme,
       dataOs?.name,
       typeof item?.data?.os === "string" ? item.data.os : "",
-      item?.rawData?.systeme
+      item?.rawData?.systeme,
     ]
-      .map(value => (value == null ? "" : String(value).trim()))
+      .map((value) => (value == null ? "" : String(value).trim()))
       .find(Boolean) || ""
   );
 }
@@ -78,7 +80,7 @@ function searchBlob(item, locale) {
     item?.data && typeof item.data === "object" && !Array.isArray(item.data)
       ? Object.values(item.data)
       : [];
-  const tagLabels = Array.isArray(item?.tags) ? item.tags.map(tag => tag.label) : [];
+  const tagLabels = Array.isArray(item?.tags) ? item.tags.map((tag) => tag.label) : [];
   return [
     item?.name,
     item?.clientName,
@@ -93,15 +95,17 @@ function searchBlob(item, locale) {
     item?.location,
     item?.model,
     ...tagLabels,
-    ...dataValues
+    ...dataValues,
   ]
-    .filter(value => value != null && String(value).trim() !== "")
+    .filter((value) => value != null && String(value).trim() !== "")
     .join(" ")
     .toLowerCase();
 }
 
 function matchesInventorySearch(item, query, locale) {
-  const q = String(query || "").trim().toLowerCase();
+  const q = String(query || "")
+    .trim()
+    .toLowerCase();
   if (!q) return true;
   if (searchBlob(item, locale).includes(q)) return true;
   const serial = compactSerial(item?.serial);
@@ -109,13 +113,20 @@ function matchesInventorySearch(item, query, locale) {
   return Boolean(qSerial && serial.includes(qSerial));
 }
 
-function itemMatchesInventoryFilters(item, { search, selectedClients, selectedTypes, selectedTags, statusFilter, locale }, omit = null) {
+function itemMatchesInventoryFilters(
+  item,
+  { search, selectedClients, selectedTypes, selectedTags, statusFilter, locale },
+  omit = null,
+) {
   if (omit !== "search" && search && !matchesInventorySearch(item, search, locale)) return false;
-  if (omit !== "clients" && selectedClients.size > 0 && !selectedClients.has(String(item.clientId))) return false;
+  if (omit !== "clients" && selectedClients.size > 0 && !selectedClients.has(String(item.clientId)))
+    return false;
   if (omit !== "types" && selectedTypes.size > 0 && !selectedTypes.has(item.type)) return false;
   if (omit !== "tags" && selectedTags.size > 0) {
-    const labels = new Set((item.tags || []).map(tag => String(tag.label || "").toLowerCase()).filter(Boolean));
-    const hasAny = [...selectedTags].some(tag => labels.has(String(tag).toLowerCase()));
+    const labels = new Set(
+      (item.tags || []).map((tag) => String(tag.label || "").toLowerCase()).filter(Boolean),
+    );
+    const hasAny = [...selectedTags].some((tag) => labels.has(String(tag).toLowerCase()));
     if (!hasAny) return false;
   }
   if (omit !== "status") {
@@ -130,31 +141,32 @@ function typeLabel(item, locale) {
   return getLocalizedEquipmentTypeLabel(
     item?.familyLabel || item?.type,
     locale,
-    item?.familyLabel || item?.type || "—"
+    item?.familyLabel || item?.type || "—",
   );
 }
 
 function alertStatusMeta(item, copy) {
   const status =
-    item?.alertStatus || (item?.alertSuspended ? "suspended" : item?.alertsEnabled ? "active" : "disabled");
+    item?.alertStatus ||
+    (item?.alertSuspended ? "suspended" : item?.alertsEnabled ? "active" : "disabled");
   if (status === "active") {
     return {
       status,
       label: copy.alertStatus?.active || "Active",
-      tone: "ok"
+      tone: "ok",
     };
   }
   if (status === "suspended") {
     return {
       status,
       label: copy.alertStatus?.suspended || "Suspended",
-      tone: "warn"
+      tone: "warn",
     };
   }
   return {
     status: "disabled",
     label: copy.alertStatus?.disabled || "Disabled",
-    tone: "off"
+    tone: "off",
   };
 }
 
@@ -164,34 +176,34 @@ function supervisionStatusMeta(item, copy) {
     return {
       status,
       label: copy.supervisionStatus?.critical || "Critical",
-      tone: "warn"
+      tone: "warn",
     };
   }
   if (status === "warning") {
     return {
       status,
       label: copy.supervisionStatus?.warning || "Warning",
-      tone: "warn"
+      tone: "warn",
     };
   }
   if (status === "no_data") {
     return {
       status,
       label: copy.supervisionStatus?.noData || "No supervision data",
-      tone: "warn"
+      tone: "warn",
     };
   }
   if (status === "ok") {
     return {
       status,
       label: copy.supervisionStatus?.ok || "Active",
-      tone: "ok"
+      tone: "ok",
     };
   }
   return {
     status: "inactive",
     label: copy.supervisionStatus?.inactive || "Inactive",
-    tone: "off"
+    tone: "off",
   };
 }
 
@@ -204,7 +216,7 @@ function isInventoryRmmManaged(item) {
       item?.rawData?.agentId ||
       item?.rawData?.agent_id ||
       item?.data?.agentId ||
-      item?.data?.agent_id
+      item?.data?.agent_id,
   );
 }
 
@@ -228,7 +240,7 @@ function rmmStatusMeta(item, copy) {
     label: installed
       ? copy.rmmAgentInstalled || "Agent RMM installé"
       : copy.rmmAgentMissing || "Pas d'agent RMM",
-    tone: installed ? "ok" : "off"
+    tone: installed ? "ok" : "off",
   };
 }
 
@@ -237,7 +249,11 @@ function StatusDot({ tone, label }) {
     <SmartTooltip content={label}>
       <span
         className={`${styles.statusDot} ${
-          tone === "ok" ? styles.statusDotOk : tone === "warn" ? styles.statusDotWarn : styles.statusDotOff
+          tone === "ok"
+            ? styles.statusDotOk
+            : tone === "warn"
+              ? styles.statusDotWarn
+              : styles.statusDotOff
         }`}
         aria-label={label}
         role="img"
@@ -263,7 +279,7 @@ function toEquipmentDetailPayload(item) {
     type: uiType,
     clientId: item.clientId,
     clientName: item.clientName,
-    name: item.name
+    name: item.name,
   };
 }
 
@@ -277,7 +293,13 @@ function compareValues(a, b, locale) {
 
 const NAME_FIELD_KEYS = new Set(["name", "nom"]);
 const OS_INVENTORY_TYPES = new Set(["Servers", "Serveurs", "Ordinateurs"]);
-const OS_EXTENSION_FIELD_KEYS = new Set(["systeme", "os", "osname", "operating_system", "operatingsystem"]);
+const OS_EXTENSION_FIELD_KEYS = new Set([
+  "systeme",
+  "os",
+  "osname",
+  "operating_system",
+  "operatingsystem",
+]);
 const STANDARD_INVENTORY_COLUMNS = [
   "company",
   "name",
@@ -291,7 +313,7 @@ const STANDARD_INVENTORY_COLUMNS = [
   "agentVersion",
   "alerts",
   "supervision",
-  "alertsMonth"
+  "alertsMonth",
 ];
 
 function withRmmInventoryColumns(columns) {
@@ -300,8 +322,7 @@ function withRmmInventoryColumns(columns) {
   if (!next.includes("rmm")) {
     const statusIdx = next.indexOf("status");
     const alertsIdx = next.indexOf("alerts");
-    const insertAt =
-      statusIdx >= 0 ? statusIdx + 1 : alertsIdx >= 0 ? alertsIdx : next.length;
+    const insertAt = statusIdx >= 0 ? statusIdx + 1 : alertsIdx >= 0 ? alertsIdx : next.length;
     next = [...next.slice(0, insertAt), "rmm", ...next.slice(insertAt)];
   }
   if (!next.includes("agentVersion")) {
@@ -314,7 +335,7 @@ function withRmmInventoryColumns(columns) {
 
 function shouldShowInventoryOsColumn(selectedTypes) {
   if (!selectedTypes || selectedTypes.size === 0) return false;
-  return [...selectedTypes].every(type => OS_INVENTORY_TYPES.has(type));
+  return [...selectedTypes].every((type) => OS_INVENTORY_TYPES.has(type));
 }
 
 function withOsInventoryColumn(columns, showOs) {
@@ -327,18 +348,26 @@ function withOsInventoryColumn(columns, showOs) {
 
 function getCustomFieldRaw(item, fieldKey) {
   if (!fieldKey) return "";
-  return item?.fields?.[fieldKey]
-    ?? item?.data?.[fieldKey]
-    ?? item?.rawData?.[fieldKey]
-    ?? item?.rawData?.data?.[fieldKey]
-    ?? "";
+  return (
+    item?.fields?.[fieldKey] ??
+    item?.data?.[fieldKey] ??
+    item?.rawData?.[fieldKey] ??
+    item?.rawData?.data?.[fieldKey] ??
+    ""
+  );
 }
 
 function formatInventoryFieldValue(field, value, locale) {
-  const lang = String(locale || "fr").toLowerCase().startsWith("fr") ? "fr" : "en";
+  const lang = String(locale || "fr")
+    .toLowerCase()
+    .startsWith("fr")
+    ? "fr"
+    : "en";
   if (field?.fieldType === "boolean") {
-    if (value === true || value === "true" || value === 1 || value === "1") return lang === "fr" ? "Oui" : "Yes";
-    if (value === false || value === "false" || value === 0 || value === "0") return lang === "fr" ? "Non" : "No";
+    if (value === true || value === "true" || value === 1 || value === "1")
+      return lang === "fr" ? "Oui" : "Yes";
+    if (value === false || value === "false" || value === 0 || value === "0")
+      return lang === "fr" ? "Non" : "No";
     return "—";
   }
   if (value == null || String(value).trim() === "") return "—";
@@ -350,7 +379,8 @@ function formatInventoryFieldValue(field, value, locale) {
     }
     return String(value);
   }
-  if (field?.fieldType === "number" && (value === false || value === true)) return value ? "1" : "0";
+  if (field?.fieldType === "number" && (value === false || value === true))
+    return value ? "1" : "0";
   return String(value);
 }
 
@@ -387,7 +417,9 @@ function downloadCsvFile(csvContent, filename) {
 function getInventoryColumnValue(item, columnId, { locale, copy, customFields }) {
   if (isCustomColumnKey(columnId)) {
     const fieldKey = fieldKeyFromColumn(columnId);
-    const field = (customFields || []).find(entry => (entry.fieldKey || entry.key) === fieldKey) || { fieldKey };
+    const field = (customFields || []).find(
+      (entry) => (entry.fieldKey || entry.key) === fieldKey,
+    ) || { fieldKey };
     const display = formatInventoryFieldValue(field, getCustomFieldRaw(item, fieldKey), locale);
     return display === "—" ? "" : display;
   }
@@ -407,7 +439,12 @@ function getInventoryColumnValue(item, columnId, { locale, copy, customFields })
     case "site":
       return item.location || "";
     case "tags":
-      return Array.isArray(item.tags) ? item.tags.map(tag => tag.label).filter(Boolean).join(", ") : "";
+      return Array.isArray(item.tags)
+        ? item.tags
+            .map((tag) => tag.label)
+            .filter(Boolean)
+            .join(", ")
+        : "";
     case "status":
       return item.is_active === false ? copy.status.inactive : copy.status.active;
     case "rmm":
@@ -443,7 +480,12 @@ function getSortValue(item, key, locale) {
     case "site":
       return item.location || "";
     case "tags":
-      return Array.isArray(item.tags) ? item.tags.map(tag => tag.label).filter(Boolean).join(", ") : "";
+      return Array.isArray(item.tags)
+        ? item.tags
+            .map((tag) => tag.label)
+            .filter(Boolean)
+            .join(", ")
+        : "";
     case "status":
       return item.is_active === false ? 1 : 0;
     case "rmm":
@@ -451,7 +493,10 @@ function getSortValue(item, key, locale) {
     case "agentVersion":
       return inventoryAgentVersion(item);
     case "alerts":
-      return item?.alertStatus || (item?.alertSuspended ? "suspended" : item?.alertsEnabled ? "active" : "disabled");
+      return (
+        item?.alertStatus ||
+        (item?.alertSuspended ? "suspended" : item?.alertsEnabled ? "active" : "disabled")
+      );
     case "supervision":
       return item?.supervisionStatus || "inactive";
     case "alertsMonth":
@@ -476,7 +521,8 @@ export default function EquipmentInventoryPage({ onNavigate }) {
   useRegisterPageGuide(openPageGuide);
   const inventoryGuide = useMemo(() => getEquipmentInventoryGuide(locale), [locale]);
   const { can } = usePermissions();
-  const canBulkEdit = can("clients_detail.devices") || can("infrastructure.edit") || can("supervision.manage");
+  const canBulkEdit =
+    can("clients_detail.devices") || can("infrastructure.edit") || can("supervision.manage");
   const [items, setItems] = useState([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState(() => savedUi.search);
@@ -500,10 +546,10 @@ export default function EquipmentInventoryPage({ onNavigate }) {
 
   const { trackRef: statusTrackRef, indicator: statusIndicator } = useFinderNavIndicator([
     statusFilter,
-    copy.statusFilterItems?.length
+    copy.statusFilterItems?.length,
   ]);
   const { trackRef: facetTrackRef, indicator: facetIndicator } = useFinderNavIndicator([
-    openFilterSection
+    openFilterSection,
   ]);
 
   const statusIndicatorReady =
@@ -549,59 +595,64 @@ export default function EquipmentInventoryPage({ onNavigate }) {
     };
   }, [openFilterSection]);
 
-  const load = useCallback(async ({ force = false } = {}) => {
-    if (!force) {
-      const cached = readEquipmentInventoryCache();
-      if (cached) {
-        setItems(cached);
-        setLoading(false);
-        return;
-      }
-    }
-    loadAbortRef.current?.abort();
-    const ac = createTrackedAbortController();
-    loadAbortRef.current = ac;
-    setLoading(true);
-    try {
-      const rows = await getEquipmentInventoryList({
-        signal: ac.signal
-      });
-      if (ac.signal.aborted) return;
-      const clientIds = [...new Set((rows || []).map(row => String(row.clientId || "").trim()).filter(Boolean))];
-      let tagRows = [];
-      if (clientIds.length) {
-        try {
-          tagRows = await fetchEquipmentTagsBatch(clientIds, { signal: ac.signal });
-        } catch {
-          tagRows = [];
+  const load = useCallback(
+    async ({ force = false } = {}) => {
+      if (!force) {
+        const cached = readEquipmentInventoryCache();
+        if (cached) {
+          setItems(cached);
+          setLoading(false);
+          return;
         }
       }
-      if (ac.signal.aborted) return;
-      const tagsByEquipment = new Map();
-      (Array.isArray(tagRows) ? tagRows : []).forEach(row => {
-        const key = `${row.client_id}:${row.equipment_id}`;
-        const list = tagsByEquipment.get(key) || [];
-        list.push({
-          id: row.id,
-          label: row.label,
-          color: row.color
+      loadAbortRef.current?.abort();
+      const ac = createTrackedAbortController();
+      loadAbortRef.current = ac;
+      setLoading(true);
+      try {
+        const rows = await getEquipmentInventoryList({
+          signal: ac.signal,
         });
-        tagsByEquipment.set(key, list);
-      });
-      const merged = (rows || []).map(row => ({
-        ...row,
-        tags: tagsByEquipment.get(`${row.clientId}:${row.dbId}`) || []
-      }));
-      setItems(merged);
-      writeEquipmentInventoryCache(merged);
-    } catch (err) {
-      if (err?.name !== "AbortError") {
-        toast.error(err.message || copy.toastLoadError);
+        if (ac.signal.aborted) return;
+        const clientIds = [
+          ...new Set((rows || []).map((row) => String(row.clientId || "").trim()).filter(Boolean)),
+        ];
+        let tagRows = [];
+        if (clientIds.length) {
+          try {
+            tagRows = await fetchEquipmentTagsBatch(clientIds, { signal: ac.signal });
+          } catch {
+            tagRows = [];
+          }
+        }
+        if (ac.signal.aborted) return;
+        const tagsByEquipment = new Map();
+        (Array.isArray(tagRows) ? tagRows : []).forEach((row) => {
+          const key = `${row.client_id}:${row.equipment_id}`;
+          const list = tagsByEquipment.get(key) || [];
+          list.push({
+            id: row.id,
+            label: row.label,
+            color: row.color,
+          });
+          tagsByEquipment.set(key, list);
+        });
+        const merged = (rows || []).map((row) => ({
+          ...row,
+          tags: tagsByEquipment.get(`${row.clientId}:${row.dbId}`) || [],
+        }));
+        setItems(merged);
+        writeEquipmentInventoryCache(merged);
+      } catch (err) {
+        if (err?.name !== "AbortError") {
+          toast.error(err.message || copy.toastLoadError);
+        }
+      } finally {
+        if (!ac.signal.aborted) setLoading(false);
       }
-    } finally {
-      if (!ac.signal.aborted) setLoading(false);
-    }
-  }, [copy.toastLoadError]);
+    },
+    [copy.toastLoadError],
+  );
 
   useEffect(() => {
     load();
@@ -615,16 +666,16 @@ export default function EquipmentInventoryPage({ onNavigate }) {
       selectedTypes,
       selectedTags,
       statusFilter,
-      locale
+      locale,
     }),
-    [search, selectedClients, selectedTypes, selectedTags, statusFilter, locale]
+    [search, selectedClients, selectedTypes, selectedTags, statusFilter, locale],
   );
 
   const statusCounts = useMemo(() => {
     let all = 0;
     let active = 0;
     let inactive = 0;
-    items.forEach(item => {
+    items.forEach((item) => {
       if (!itemMatchesInventoryFilters(item, filterState, "status")) return;
       all += 1;
       if (item.is_active === false) inactive += 1;
@@ -635,7 +686,7 @@ export default function EquipmentInventoryPage({ onNavigate }) {
 
   const clientOptions = useMemo(() => {
     const map = new Map();
-    items.forEach(item => {
+    items.forEach((item) => {
       if (item?.clientId == null) return;
       if (!itemMatchesInventoryFilters(item, filterState, "clients")) return;
       const id = String(item.clientId);
@@ -647,22 +698,22 @@ export default function EquipmentInventoryPage({ onNavigate }) {
       map.set(id, {
         id,
         name: item.clientName || id,
-        count: 1
+        count: 1,
       });
     });
-    selectedClients.forEach(id => {
+    selectedClients.forEach((id) => {
       if (map.has(id)) return;
-      const sample = items.find(item => String(item.clientId) === id);
+      const sample = items.find((item) => String(item.clientId) === id);
       map.set(id, {
         id,
         name: sample?.clientName || id,
-        count: 0
+        count: 0,
       });
     });
     return [...map.values()].sort((a, b) =>
       a.name.localeCompare(b.name, locale, {
-        sensitivity: "base"
-      })
+        sensitivity: "base",
+      }),
     );
   }, [items, filterState, selectedClients, locale]);
 
@@ -670,12 +721,12 @@ export default function EquipmentInventoryPage({ onNavigate }) {
     if (openFilterSection !== "clients") return clientOptions;
     const q = facetQuery.trim().toLowerCase();
     if (!q) return clientOptions;
-    return clientOptions.filter(opt => opt.name.toLowerCase().includes(q));
+    return clientOptions.filter((opt) => opt.name.toLowerCase().includes(q));
   }, [clientOptions, facetQuery, openFilterSection]);
 
   const typeOptions = useMemo(() => {
     const map = new Map();
-    items.forEach(item => {
+    items.forEach((item) => {
       const key = item?.type;
       if (!key) return;
       if (!itemMatchesInventoryFilters(item, filterState, "types")) return;
@@ -688,23 +739,23 @@ export default function EquipmentInventoryPage({ onNavigate }) {
         id: key,
         name: typeLabel(item, locale),
         count: 1,
-        familyIcon: item.isCustom ? item.familyIcon : null
+        familyIcon: item.isCustom ? item.familyIcon : null,
       });
     });
-    selectedTypes.forEach(key => {
+    selectedTypes.forEach((key) => {
       if (map.has(key)) return;
-      const sample = items.find(item => item.type === key);
+      const sample = items.find((item) => item.type === key);
       map.set(key, {
         id: key,
         name: sample ? typeLabel(sample, locale) : key,
         count: 0,
-        familyIcon: sample?.isCustom ? sample.familyIcon : null
+        familyIcon: sample?.isCustom ? sample.familyIcon : null,
       });
     });
     return [...map.values()].sort((a, b) =>
       a.name.localeCompare(b.name, locale, {
-        sensitivity: "base"
-      })
+        sensitivity: "base",
+      }),
     );
   }, [items, filterState, selectedTypes, locale]);
 
@@ -712,7 +763,7 @@ export default function EquipmentInventoryPage({ onNavigate }) {
     if (openFilterSection !== "types") return typeOptions;
     const q = facetQuery.trim().toLowerCase();
     if (!q) return typeOptions;
-    return typeOptions.filter(opt => {
+    return typeOptions.filter((opt) => {
       const name = String(opt.name || "").toLowerCase();
       const id = String(opt.id || "").toLowerCase();
       return name.includes(q) || id.includes(q);
@@ -721,9 +772,9 @@ export default function EquipmentInventoryPage({ onNavigate }) {
 
   const tagOptions = useMemo(() => {
     const map = new Map();
-    items.forEach(item => {
+    items.forEach((item) => {
       if (!itemMatchesInventoryFilters(item, filterState, "tags")) return;
-      (item.tags || []).forEach(tag => {
+      (item.tags || []).forEach((tag) => {
         const key = String(tag.label || "").trim();
         if (!key) return;
         const id = key.toLowerCase();
@@ -736,26 +787,26 @@ export default function EquipmentInventoryPage({ onNavigate }) {
           id,
           label: key,
           color: tag.color || "#2b5fab",
-          count: 1
+          count: 1,
         });
       });
     });
-    selectedTags.forEach(id => {
+    selectedTags.forEach((id) => {
       if (map.has(id)) return;
       const sample = items
-        .flatMap(item => item.tags || [])
-        .find(tag => String(tag.label || "").toLowerCase() === id);
+        .flatMap((item) => item.tags || [])
+        .find((tag) => String(tag.label || "").toLowerCase() === id);
       map.set(id, {
         id,
         label: sample?.label || id,
         color: sample?.color || "#2b5fab",
-        count: 0
+        count: 0,
       });
     });
     return [...map.values()].sort((a, b) =>
       a.label.localeCompare(b.label, locale, {
-        sensitivity: "base"
-      })
+        sensitivity: "base",
+      }),
     );
   }, [items, filterState, selectedTags, locale]);
 
@@ -763,14 +814,18 @@ export default function EquipmentInventoryPage({ onNavigate }) {
     if (openFilterSection !== "tags") return tagOptions;
     const q = facetQuery.trim().toLowerCase();
     if (!q) return tagOptions;
-    return tagOptions.filter(opt => opt.label.toLowerCase().includes(q));
+    return tagOptions.filter((opt) => opt.label.toLowerCase().includes(q));
   }, [tagOptions, facetQuery, openFilterSection]);
 
   const filtered = useMemo(() => {
-    let list = items.filter(item => itemMatchesInventoryFilters(item, filterState));
+    let list = items.filter((item) => itemMatchesInventoryFilters(item, filterState));
     const dir = sort.dir === "asc" ? 1 : -1;
     list = [...list].sort((a, b) => {
-      const cmp = compareValues(getSortValue(a, sort.key, locale), getSortValue(b, sort.key, locale), locale);
+      const cmp = compareValues(
+        getSortValue(a, sort.key, locale),
+        getSortValue(b, sort.key, locale),
+        locale,
+      );
       return cmp * dir;
     });
     return list;
@@ -781,20 +836,31 @@ export default function EquipmentInventoryPage({ onNavigate }) {
     if (selectedTypes.size === 1) {
       type = [...selectedTypes][0];
     } else if (selectedTypes.size === 0) {
-      const unique = [...new Set(filtered.map(item => item.type))];
+      const unique = [...new Set(filtered.map((item) => item.type))];
       if (unique.length === 1) type = unique[0];
     }
     if (!type) return null;
     const sample =
-      items.find(item => item.type === type && (Array.isArray(item.customFields) && item.customFields.length || Array.isArray(item.systemExtensionFields) && item.systemExtensionFields.length)) ||
-      items.find(item => item.type === type) ||
-      filtered.find(item => item.type === type);
+      items.find(
+        (item) =>
+          item.type === type &&
+          ((Array.isArray(item.customFields) && item.customFields.length) ||
+            (Array.isArray(item.systemExtensionFields) && item.systemExtensionFields.length)),
+      ) ||
+      items.find((item) => item.type === type) ||
+      filtered.find((item) => item.type === type);
     const fromHook = fieldsFor(type);
     const sourceFields = String(type).startsWith("Custom:")
-      ? (Array.isArray(sample?.customFields) ? sample.customFields : [])
-      : (fromHook.length ? fromHook : Array.isArray(sample?.systemExtensionFields) ? sample.systemExtensionFields : []);
+      ? Array.isArray(sample?.customFields)
+        ? sample.customFields
+        : []
+      : fromHook.length
+        ? fromHook
+        : Array.isArray(sample?.systemExtensionFields)
+          ? sample.systemExtensionFields
+          : [];
     const fields = sourceFields
-      .filter(field => {
+      .filter((field) => {
         const key = String(field?.fieldKey || field?.key || "").trim();
         return key && !NAME_FIELD_KEYS.has(key.toLowerCase());
       })
@@ -802,7 +868,7 @@ export default function EquipmentInventoryPage({ onNavigate }) {
     if (!fields.length) return null;
     return {
       type,
-      fields
+      fields,
     };
   }, [selectedTypes, filtered, items, fieldsFor]);
 
@@ -811,14 +877,16 @@ export default function EquipmentInventoryPage({ onNavigate }) {
   const tableColumns = useMemo(() => {
     const extraKeys = customFamilyView
       ? customFamilyView.fields
-          .map(field => field.fieldKey || field.key)
-          .filter(key => {
-            const normalized = String(key || "").trim().toLowerCase();
+          .map((field) => field.fieldKey || field.key)
+          .filter((key) => {
+            const normalized = String(key || "")
+              .trim()
+              .toLowerCase();
             if (!normalized) return false;
             if (showOsColumn && OS_EXTENSION_FIELD_KEYS.has(normalized)) return false;
             return true;
           })
-          .map(key => customColumnKey(key))
+          .map((key) => customColumnKey(key))
       : [];
     if (customFamilyView && String(customFamilyView.type).startsWith("Custom:")) {
       return withRmmInventoryColumns(
@@ -831,10 +899,10 @@ export default function EquipmentInventoryPage({ onNavigate }) {
             "status",
             "alerts",
             "supervision",
-            "alertsMonth"
+            "alertsMonth",
           ],
-          showOsColumn
-        )
+          showOsColumn,
+        ),
       );
     }
     if (extraKeys.length) {
@@ -852,22 +920,32 @@ export default function EquipmentInventoryPage({ onNavigate }) {
             "status",
             "alerts",
             "supervision",
-            "alertsMonth"
+            "alertsMonth",
           ],
-          showOsColumn
-        )
+          showOsColumn,
+        ),
       );
     }
     const source = filtered.length ? filtered : items;
     const allCustom =
       source.length > 0 &&
-      source.every(item => item.isCustom || String(item.type || "").startsWith("Custom:"));
+      source.every((item) => item.isCustom || String(item.type || "").startsWith("Custom:"));
     if (allCustom) {
       return withRmmInventoryColumns(
         withOsInventoryColumn(
-          ["company", "name", "type", "site", "tags", "status", "alerts", "supervision", "alertsMonth"],
-          showOsColumn
-        )
+          [
+            "company",
+            "name",
+            "type",
+            "site",
+            "tags",
+            "status",
+            "alerts",
+            "supervision",
+            "alertsMonth",
+          ],
+          showOsColumn,
+        ),
       );
     }
     return withRmmInventoryColumns(withOsInventoryColumn(STANDARD_INVENTORY_COLUMNS, showOsColumn));
@@ -877,22 +955,26 @@ export default function EquipmentInventoryPage({ onNavigate }) {
     if (tableColumns.includes(sort.key)) return;
     setSort({
       key: "company",
-      dir: "asc"
+      dir: "asc",
     });
   }, [tableColumns, sort.key]);
 
-  const {
-    page,
-    setPage,
-    pageSize,
-    setPageSize,
-    totalPages,
-    paginatedItems
-  } = useTablePagination(filtered, {
-    initialPageSize: savedUi.pageSize,
-    initialPage: savedUi.page,
-    resetDeps: [search, selectedClients, selectedTypes, selectedTags, statusFilter, sort.key, sort.dir]
-  });
+  const { page, setPage, pageSize, setPageSize, totalPages, paginatedItems } = useTablePagination(
+    filtered,
+    {
+      initialPageSize: savedUi.pageSize,
+      initialPage: savedUi.page,
+      resetDeps: [
+        search,
+        selectedClients,
+        selectedTypes,
+        selectedTags,
+        statusFilter,
+        sort.key,
+        sort.dir,
+      ],
+    },
+  );
 
   useEffect(() => {
     writeEquipmentInventoryUi({
@@ -906,7 +988,7 @@ export default function EquipmentInventoryPage({ onNavigate }) {
       sortKey: sort.key,
       sortDir: sort.dir,
       page,
-      pageSize
+      pageSize,
     });
   }, [
     search,
@@ -919,7 +1001,7 @@ export default function EquipmentInventoryPage({ onNavigate }) {
     sort.key,
     sort.dir,
     page,
-    pageSize
+    pageSize,
   ]);
 
   useEffect(() => {
@@ -989,22 +1071,26 @@ export default function EquipmentInventoryPage({ onNavigate }) {
   }, [search, selectedClients, selectedTypes, selectedTags, statusFilter, page, sort]);
 
   useEffect(() => {
-    setSelectedIds(prev => {
+    setSelectedIds((prev) => {
       if (!prev.size) return prev;
-      const valid = new Set(items.map(item => item.id));
-      const next = [...prev].filter(id => valid.has(id));
+      const valid = new Set(items.map((item) => item.id));
+      const next = [...prev].filter((id) => valid.has(id));
       return next.length === prev.size ? prev : new Set(next);
     });
   }, [items]);
 
-  const pageIds = useMemo(() => paginatedItems.map(item => item.id), [paginatedItems]);
+  const pageIds = useMemo(() => paginatedItems.map((item) => item.id), [paginatedItems]);
   const selectedCount = selectedIds.size;
-  const allOnPageSelected = pageIds.length > 0 && pageIds.every(id => selectedIds.has(id));
-  const allFilteredSelected = filtered.length > 0 && filtered.every(item => selectedIds.has(item.id));
-  const selectedItems = useMemo(() => items.filter(item => selectedIds.has(item.id)), [items, selectedIds]);
+  const allOnPageSelected = pageIds.length > 0 && pageIds.every((id) => selectedIds.has(id));
+  const allFilteredSelected =
+    filtered.length > 0 && filtered.every((item) => selectedIds.has(item.id));
+  const selectedItems = useMemo(
+    () => items.filter((item) => selectedIds.has(item.id)),
+    [items, selectedIds],
+  );
   const clearSelection = () => setSelectedIds(new Set());
   const toggleItemSelection = (itemId, checked) => {
-    setSelectedIds(prev => {
+    setSelectedIds((prev) => {
       const next = new Set(prev);
       if (checked) next.add(itemId);
       else next.delete(itemId);
@@ -1012,17 +1098,17 @@ export default function EquipmentInventoryPage({ onNavigate }) {
     });
   };
   const toggleSelectAllOnPage = () => {
-    setSelectedIds(prev => {
+    setSelectedIds((prev) => {
       const next = new Set(prev);
-      if (allOnPageSelected) pageIds.forEach(id => next.delete(id));
-      else pageIds.forEach(id => next.add(id));
+      if (allOnPageSelected) pageIds.forEach((id) => next.delete(id));
+      else pageIds.forEach((id) => next.add(id));
       return next;
     });
   };
   const selectAllFiltered = () => {
-    setSelectedIds(new Set(filtered.map(item => item.id)));
+    setSelectedIds(new Set(filtered.map((item) => item.id)));
   };
-  const handleBulkSuccess = result => {
+  const handleBulkSuccess = (result) => {
     const updated = Number(result?.updated) || 0;
     const failed = Array.isArray(result?.failed) ? result.failed.length : 0;
     if (updated > 0 && failed === 0) toast.success(copy.formatBulkSuccess(updated));
@@ -1033,9 +1119,9 @@ export default function EquipmentInventoryPage({ onNavigate }) {
     load({ force: true });
   };
 
-  const toggleClient = clientId => {
+  const toggleClient = (clientId) => {
     const id = String(clientId);
-    setSelectedClients(prev => {
+    setSelectedClients((prev) => {
       const next = new Set(prev);
       if (next.has(id)) next.delete(id);
       else next.add(id);
@@ -1043,8 +1129,8 @@ export default function EquipmentInventoryPage({ onNavigate }) {
     });
   };
 
-  const toggleType = typeId => {
-    setSelectedTypes(prev => {
+  const toggleType = (typeId) => {
+    setSelectedTypes((prev) => {
       const next = new Set(prev);
       if (next.has(typeId)) next.delete(typeId);
       else next.add(typeId);
@@ -1052,8 +1138,8 @@ export default function EquipmentInventoryPage({ onNavigate }) {
     });
   };
 
-  const toggleTag = tagId => {
-    setSelectedTags(prev => {
+  const toggleTag = (tagId) => {
+    setSelectedTags((prev) => {
       const next = new Set(prev);
       if (next.has(tagId)) next.delete(tagId);
       else next.add(tagId);
@@ -1070,33 +1156,33 @@ export default function EquipmentInventoryPage({ onNavigate }) {
     setStatusFilter("all");
   };
 
-  const openFacetSection = sectionKey => {
+  const openFacetSection = (sectionKey) => {
     if (sectionKey === openFilterSection) return;
     setFacetQuery("");
     setOpenFilterSection(sectionKey);
   };
 
-  const clearFacetSection = sectionKey => {
+  const clearFacetSection = (sectionKey) => {
     if (sectionKey === "clients") setSelectedClients(new Set());
     else if (sectionKey === "types") setSelectedTypes(new Set());
     else if (sectionKey === "tags") setSelectedTags(new Set());
     setFacetQuery("");
   };
 
-  const toggleSort = key => {
-    setSort(prev => {
+  const toggleSort = (key) => {
+    setSort((prev) => {
       const next = cycleSortState({
         column: key,
         sortBy: prev.key,
         sortDirection: prev.dir,
         defaultSortBy: "company",
-        defaultSortDirection: "asc"
+        defaultSortDirection: "asc",
       });
       return { key: next.sortBy, dir: next.sortDirection };
     });
   };
 
-  const openItem = item => {
+  const openItem = (item) => {
     if (!onNavigate || !item) return;
     onNavigate("EquipmentDetail", toEquipmentDetailPayload(item));
   };
@@ -1106,18 +1192,24 @@ export default function EquipmentInventoryPage({ onNavigate }) {
     e.preventDefault();
     e.stopPropagation();
     onNavigate("EquipmentDetail", toEquipmentDetailPayload(item), {
-      background: true
+      background: true,
     });
   };
 
   const hasFilters = Boolean(
-    search.trim() || selectedClients.size > 0 || selectedTypes.size > 0 || selectedTags.size > 0 || statusFilter !== "all"
+    search.trim() ||
+      selectedClients.size > 0 ||
+      selectedTypes.size > 0 ||
+      selectedTags.size > 0 ||
+      statusFilter !== "all",
   );
 
-  const getColumnLabel = key => {
+  const getColumnLabel = (key) => {
     if (isCustomColumnKey(key)) {
       const fieldKey = fieldKeyFromColumn(key);
-      const field = customFamilyView?.fields?.find(entry => (entry.fieldKey || entry.key) === fieldKey);
+      const field = customFamilyView?.fields?.find(
+        (entry) => (entry.fieldKey || entry.key) === fieldKey,
+      );
       return field?.label || fieldKey;
     }
     return copy.columns[key] || key;
@@ -1131,18 +1223,20 @@ export default function EquipmentInventoryPage({ onNavigate }) {
     try {
       const customFields = customFamilyView?.fields || [];
       const headers = tableColumns.map(getColumnLabel);
-      const rows = filtered.map(item =>
-        tableColumns.map(columnId =>
+      const rows = filtered.map((item) =>
+        tableColumns.map((columnId) =>
           csvCell(
             getInventoryColumnValue(item, columnId, {
               locale,
               copy,
-              customFields
-            })
-          )
-        )
+              customFields,
+            }),
+          ),
+        ),
       );
-      const csvContent = [headers.map(csvCell).join(";"), ...rows.map(row => row.join(";"))].join("\n");
+      const csvContent = [headers.map(csvCell).join(";"), ...rows.map((row) => row.join(";"))].join(
+        "\n",
+      );
       const timestamp = new Date().toISOString().slice(0, 19).replace(/[:T]/g, "-");
       const prefix = copy.exportFilenamePrefix || "inventaire-peripheriques";
       downloadCsvFile(csvContent, `${prefix}-${timestamp}.csv`);
@@ -1155,11 +1249,16 @@ export default function EquipmentInventoryPage({ onNavigate }) {
   const renderColumnCell = (item, columnId, extras) => {
     if (isCustomColumnKey(columnId)) {
       const fieldKey = fieldKeyFromColumn(columnId);
-      const field =
-        customFamilyView?.fields?.find(entry => (entry.fieldKey || entry.key) === fieldKey) || { fieldKey };
+      const field = customFamilyView?.fields?.find(
+        (entry) => (entry.fieldKey || entry.key) === fieldKey,
+      ) || { fieldKey };
       const display = formatInventoryFieldValue(field, getCustomFieldRaw(item, fieldKey), locale);
       return (
-        <td key={columnId} className={styles.customFieldCell} title={display === "—" ? undefined : display}>
+        <td
+          key={columnId}
+          className={styles.customFieldCell}
+          title={display === "—" ? undefined : display}
+        >
           {display}
         </td>
       );
@@ -1168,7 +1267,11 @@ export default function EquipmentInventoryPage({ onNavigate }) {
       case "company": {
         const company = item.clientName || "—";
         return (
-          <td key={columnId} className={styles.companyCell} title={company === "—" ? undefined : company}>
+          <td
+            key={columnId}
+            className={styles.companyCell}
+            title={company === "—" ? undefined : company}
+          >
             {company}
           </td>
         );
@@ -1181,12 +1284,26 @@ export default function EquipmentInventoryPage({ onNavigate }) {
               item.maintenanceUntil
                 ? interpolate(copy.maintenance?.until || "Jusqu’au {date}", {
                     date: new Date(item.maintenanceUntil).toLocaleString(
-                      locale === "en" ? "en-GB" : locale === "de" ? "de-DE" : locale === "it" ? "it-IT" : locale === "es" ? "es-ES" : "fr-FR",
-                      { day: "2-digit", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" }
-                    )
+                      locale === "en"
+                        ? "en-GB"
+                        : locale === "de"
+                          ? "de-DE"
+                          : locale === "it"
+                            ? "it-IT"
+                            : locale === "es"
+                              ? "es-ES"
+                              : "fr-FR",
+                      {
+                        day: "2-digit",
+                        month: "short",
+                        year: "numeric",
+                        hour: "2-digit",
+                        minute: "2-digit",
+                      },
+                    ),
                   })
                 : copy.maintenance?.indefinite || "Durée indéterminée",
-              item.maintenanceReason || null
+              item.maintenanceReason || null,
             ]
               .filter(Boolean)
               .join(" · ")
@@ -1196,7 +1313,10 @@ export default function EquipmentInventoryPage({ onNavigate }) {
             <span className={styles.nameCell}>
               {item.inMaintenance ? (
                 <SmartTooltip content={maintenanceTitle}>
-                  <span className={styles.maintenanceIcon} aria-label={copy.maintenance?.badge || "En maintenance"}>
+                  <span
+                    className={styles.maintenanceIcon}
+                    aria-label={copy.maintenance?.badge || "En maintenance"}
+                  >
                     <Icon icon="mdi:traffic-cone" aria-hidden />
                   </span>
                 </SmartTooltip>
@@ -1226,15 +1346,21 @@ export default function EquipmentInventoryPage({ onNavigate }) {
         return <td key={columnId}>{item.location || "—"}</td>;
       case "tags":
         return (
-          <td key={columnId} className={styles.tagsCell} onClick={e => e.stopPropagation()}>
+          <td key={columnId} className={styles.tagsCell} onClick={(e) => e.stopPropagation()}>
             {Array.isArray(item.tags) && item.tags.length ? (
               <div className={styles.tagsList}>
-                {item.tags.slice(0, 3).map(tag => (
-                  <span key={tag.id || tag.label} className={styles.tagChip} style={getTagChipStyle(tag.color)}>
+                {item.tags.slice(0, 3).map((tag) => (
+                  <span
+                    key={tag.id || tag.label}
+                    className={styles.tagChip}
+                    style={getTagChipStyle(tag.color)}
+                  >
                     {tag.label}
                   </span>
                 ))}
-                {item.tags.length > 3 ? <span className={styles.tagMore}>+{item.tags.length - 3}</span> : null}
+                {item.tags.length > 3 ? (
+                  <span className={styles.tagMore}>+{item.tags.length - 3}</span>
+                ) : null}
               </div>
             ) : (
               "—"
@@ -1242,7 +1368,11 @@ export default function EquipmentInventoryPage({ onNavigate }) {
           </td>
         );
       case "status":
-        return <td key={columnId}>{item.is_active === false ? copy.status.inactive : copy.status.active}</td>;
+        return (
+          <td key={columnId}>
+            {item.is_active === false ? copy.status.inactive : copy.status.active}
+          </td>
+        );
       case "rmm":
         return (
           <td key={columnId} className={styles.dotCol}>
@@ -1252,7 +1382,11 @@ export default function EquipmentInventoryPage({ onNavigate }) {
       case "agentVersion": {
         const version = inventoryAgentVersion(item) || "—";
         return (
-          <td key={columnId} className={styles.versionCol} title={version === "—" ? undefined : version}>
+          <td
+            key={columnId}
+            className={styles.versionCol}
+            title={version === "—" ? undefined : version}
+          >
             {version}
           </td>
         );
@@ -1272,7 +1406,9 @@ export default function EquipmentInventoryPage({ onNavigate }) {
       case "alertsMonth":
         return (
           <td key={columnId} className={styles.countCol} title={extras.monthTitle}>
-            <span className={`${styles.countPill} ${extras.monthCount > 0 ? styles.countPillHot : ""}`}>
+            <span
+              className={`${styles.countPill} ${extras.monthCount > 0 ? styles.countPillHot : ""}`}
+            >
               {extras.monthCount}
             </span>
           </td>
@@ -1294,7 +1430,13 @@ export default function EquipmentInventoryPage({ onNavigate }) {
         <span className={styles.sortableThInner}>
           {label}
           <Icon
-            icon={active ? (sort.dir === "asc" ? "mdi:arrow-up" : "mdi:arrow-down") : "mdi:unfold-more-horizontal"}
+            icon={
+              active
+                ? sort.dir === "asc"
+                  ? "mdi:arrow-up"
+                  : "mdi:arrow-down"
+                : "mdi:unfold-more-horizontal"
+            }
             className={styles.sortIcon}
             aria-hidden
           />
@@ -1311,14 +1453,14 @@ export default function EquipmentInventoryPage({ onNavigate }) {
       searchPlaceholder: copy.filters?.searchCompany || copy.filterClientAll,
       emptyLabel: copy.filters?.noCompanyFound || "—",
       options: filteredClientsForPane,
-      renderOption: opt => ({
+      renderOption: (opt) => ({
         id: opt.id,
         label: opt.name,
         count: opt.count,
         active: selectedClients.has(opt.id),
         onToggle: () => toggleClient(opt.id),
-        leading: null
-      })
+        leading: null,
+      }),
     },
     {
       key: "types",
@@ -1327,7 +1469,7 @@ export default function EquipmentInventoryPage({ onNavigate }) {
       searchPlaceholder: copy.filters?.searchType || copy.filterTypeAll,
       emptyLabel: copy.filters?.noTypeFound || "—",
       options: filteredTypesForPane,
-      renderOption: opt => ({
+      renderOption: (opt) => ({
         id: opt.id,
         label: opt.name,
         count: opt.count,
@@ -1336,12 +1478,14 @@ export default function EquipmentInventoryPage({ onNavigate }) {
         leading: (
           <span className={styles.facetOptionIcon} aria-hidden>
             <InventoryDeviceIcon
-              item={opt.familyIcon ? { isCustom: true, familyIcon: opt.familyIcon } : { type: opt.id }}
+              item={
+                opt.familyIcon ? { isCustom: true, familyIcon: opt.familyIcon } : { type: opt.id }
+              }
               className={styles.chipIcon}
             />
           </span>
-        )
-      })
+        ),
+      }),
     },
     {
       key: "tags",
@@ -1350,32 +1494,45 @@ export default function EquipmentInventoryPage({ onNavigate }) {
       searchPlaceholder: copy.filters?.searchTag || "Tag…",
       emptyLabel: copy.filters?.noTagFound || "—",
       options: filteredTagsForPane,
-      renderOption: opt => ({
+      renderOption: (opt) => ({
         id: opt.id,
         label: opt.label,
         count: opt.count,
         active: selectedTags.has(opt.id),
         onToggle: () => toggleTag(opt.id),
-        leading: <span className={styles.facetTagDot} style={getTagChipStyle(opt.color)} aria-hidden />
-      })
-    }
+        leading: (
+          <span className={styles.facetTagDot} style={getTagChipStyle(opt.color)} aria-hidden />
+        ),
+      }),
+    },
   ];
 
-  const openFacet = facetSections.find(section => section.key === openFilterSection) || facetSections[0];
+  const openFacet =
+    facetSections.find((section) => section.key === openFilterSection) || facetSections[0];
 
   return (
     <div className={`${cyberStyles.mspPage} ${layout.page} msp-page-grid`}>
       <div className={cyberStyles.mspLayout}>
         <div className={cyberStyles.mspMain}>
-          <main className={`${cyberStyles.mspContent} ${cyberStyles.mspContentList} ${layout.contentNoHero}`}>
+          <main
+            className={`${cyberStyles.mspContent} ${cyberStyles.mspContentList} ${layout.contentNoHero}`}
+          >
             <h1 className={layout.srOnly}>{copy.pageTitle}</h1>
-            <div className={`${layout.shell} ${layout.shellWide} ${layout.shellFull} ${styles.inventoryShell}`}>
+            <div
+              className={`${layout.shell} ${layout.shellWide} ${layout.shellFull} ${styles.inventoryShell}`}
+            >
               <div className={styles.viewsLayout}>
-                <aside className={styles.filtersPane} aria-label={copy.filters?.aria || "Filters"} data-guide="inventory-filters">
+                <aside
+                  className={styles.filtersPane}
+                  aria-label={copy.filters?.aria || "Filters"}
+                  data-guide="inventory-filters"
+                >
                   <div className={styles.filtersTop}>
                     <div className={styles.filtersTopRow}>
                       <div className={styles.filtersTitleBlock}>
-                        <span className={styles.filtersTitle}>{copy.filters?.title || copy.filters?.aria || "Filters"}</span>
+                        <span className={styles.filtersTitle}>
+                          {copy.filters?.title || copy.filters?.aria || "Filters"}
+                        </span>
                       </div>
                       <button
                         type="button"
@@ -1401,12 +1558,12 @@ export default function EquipmentInventoryPage({ onNavigate }) {
                           style={{
                             transform: `translate3d(${statusIndicator.left}px, ${statusIndicator.top}px, 0)`,
                             width: statusIndicator.width || undefined,
-                            height: statusIndicator.height || undefined
+                            height: statusIndicator.height || undefined,
                           }}
                           aria-hidden
                         />
                       ) : null}
-                      {copy.statusFilterItems.map(item => {
+                      {copy.statusFilterItems.map((item) => {
                         const active = statusFilter === item.key;
                         const count = statusCounts[item.key] || 0;
                         return (
@@ -1438,12 +1595,12 @@ export default function EquipmentInventoryPage({ onNavigate }) {
                         style={{
                           transform: `translate3d(${facetIndicator.left}px, ${facetIndicator.top}px, 0)`,
                           width: facetIndicator.width || undefined,
-                          height: facetIndicator.height || undefined
+                          height: facetIndicator.height || undefined,
                         }}
                         aria-hidden
                       />
                     ) : null}
-                    {facetSections.map(section => {
+                    {facetSections.map((section) => {
                       const isOpen = openFilterSection === section.key;
                       return (
                         <button
@@ -1486,7 +1643,9 @@ export default function EquipmentInventoryPage({ onNavigate }) {
                       </button>
                     </div>
 
-                    <div className={`${kit.searchBox} ${kit.searchBoxFluid} ${styles.facetToolbarSearch}`}>
+                    <div
+                      className={`${kit.searchBox} ${kit.searchBoxFluid} ${styles.facetToolbarSearch}`}
+                    >
                       <Icon icon="mdi:magnify" className={kit.searchIcon} aria-hidden />
                       <input
                         type="text"
@@ -1494,7 +1653,7 @@ export default function EquipmentInventoryPage({ onNavigate }) {
                         enterKeyHint="search"
                         className={kit.searchInput}
                         value={facetQuery}
-                        onChange={e => setFacetQuery(e.target.value)}
+                        onChange={(e) => setFacetQuery(e.target.value)}
                         placeholder={copy.searchPlaceholder}
                         autoComplete="off"
                         aria-label={copy.searchPlaceholder}
@@ -1515,7 +1674,7 @@ export default function EquipmentInventoryPage({ onNavigate }) {
                       {openFacet.options.length === 0 ? (
                         <p className={styles.facetEmpty}>{openFacet.emptyLabel}</p>
                       ) : (
-                        openFacet.options.map(opt => {
+                        openFacet.options.map((opt) => {
                           const row = openFacet.renderOption(opt);
                           return (
                             <button
@@ -1528,8 +1687,13 @@ export default function EquipmentInventoryPage({ onNavigate }) {
                               disabled={row.count === 0 && !row.active}
                               aria-pressed={row.active}
                             >
-                              <span className={`${styles.facetCheck} ${row.active ? styles.facetCheckOn : ""}`} aria-hidden>
-                                {row.active ? <Icon icon="mdi:check" width={12} height={12} /> : null}
+                              <span
+                                className={`${styles.facetCheck} ${row.active ? styles.facetCheckOn : ""}`}
+                                aria-hidden
+                              >
+                                {row.active ? (
+                                  <Icon icon="mdi:check" width={12} height={12} />
+                                ) : null}
                               </span>
                               {row.leading}
                               <span className={styles.facetOptionLabel}>{row.label}</span>
@@ -1550,39 +1714,39 @@ export default function EquipmentInventoryPage({ onNavigate }) {
                       <div className={layout.listArea}>
                         <div className={layout.panelCard}>
                           <div data-guide="inventory-search">
-                          <UiKitCrmListToolbar
-                            searchValue={search}
-                            onSearchChange={setSearch}
-                            onSearchClear={() => setSearch("")}
-                            searchPlaceholder={copy.searchPlaceholder}
-                            searchAriaLabel={copy.searchAria}
-                            clearSearchLabel={copy.clearSearch}
-                            extraActions={
-                              <>
-                                <SmartTooltip content={copy.exportCsv}>
-                                  <button
-                                    type="button"
-                                    className={`${kit.btnSquare} ${kit.btnSquareSecondary}`}
-                                    aria-label={copy.exportCsvAria || copy.exportCsv}
-                                    onClick={handleExportCsv}
-                                    disabled={filtered.length === 0}
-                                  >
-                                    <Icon icon="mdi:download-outline" aria-hidden />
-                                  </button>
-                                </SmartTooltip>
-                                <SmartTooltip content={copy.refresh}>
-                                  <button
-                                    type="button"
-                                    className={`${kit.btnSquare} ${kit.btnSquareSecondary}`}
-                                    aria-label={copy.refresh}
-                                    onClick={load}
-                                  >
-                                    <Icon icon="mdi:refresh" aria-hidden />
-                                  </button>
-                                </SmartTooltip>
-                              </>
-                            }
-                          />
+                            <UiKitCrmListToolbar
+                              searchValue={search}
+                              onSearchChange={setSearch}
+                              onSearchClear={() => setSearch("")}
+                              searchPlaceholder={copy.searchPlaceholder}
+                              searchAriaLabel={copy.searchAria}
+                              clearSearchLabel={copy.clearSearch}
+                              extraActions={
+                                <>
+                                  <SmartTooltip content={copy.exportCsv}>
+                                    <button
+                                      type="button"
+                                      className={`${kit.btnSquare} ${kit.btnSquareSecondary}`}
+                                      aria-label={copy.exportCsvAria || copy.exportCsv}
+                                      onClick={handleExportCsv}
+                                      disabled={filtered.length === 0}
+                                    >
+                                      <Icon icon="mdi:download-outline" aria-hidden />
+                                    </button>
+                                  </SmartTooltip>
+                                  <SmartTooltip content={copy.refresh}>
+                                    <button
+                                      type="button"
+                                      className={`${kit.btnSquare} ${kit.btnSquareSecondary}`}
+                                      aria-label={copy.refresh}
+                                      onClick={load}
+                                    >
+                                      <Icon icon="mdi:refresh" aria-hidden />
+                                    </button>
+                                  </SmartTooltip>
+                                </>
+                              }
+                            />
                           </div>
 
                           {filtered.length === 0 ? (
@@ -1600,99 +1764,117 @@ export default function EquipmentInventoryPage({ onNavigate }) {
                                 className={`${layout.dataTableWrap} ${styles.tableScroll}`}
                                 scrollViewportRef={tableScrollRef}
                                 stableScrollbar
-                                deps={[paginatedItems.length, pageSize, page, tableColumns.join("|")]}
+                                deps={[
+                                  paginatedItems.length,
+                                  pageSize,
+                                  page,
+                                  tableColumns.join("|"),
+                                ]}
                               >
-                                  <table className={styles.table} data-guide="inventory-table">
-                                    <thead>
-                                      <tr>
-                                        {canBulkEdit ? (
-                                          <th className={styles.checkboxCell}>
-                                            <input
-                                              type="checkbox"
-                                              className={styles.rowCheckbox}
-                                              checked={allOnPageSelected}
-                                              onChange={toggleSelectAllOnPage}
-                                              onClick={e => e.stopPropagation()}
-                                              aria-label={copy.bulk.selectAll}
-                                            />
-                                          </th>
-                                        ) : null}
-                                        <th className={styles.brandCol} aria-hidden />
-                                        {tableColumns.map(columnId => renderSortHeader(columnId, getColumnLabel(columnId)))}
-                                        <th className={styles.actionsCol}>{copy.columns.actions}</th>
-                                      </tr>
-                                    </thead>
-                                    <tbody>
-                                      {paginatedItems.map(item => {
-                                        const isSelected = selectedIds.has(item.id);
-                                        const alertMeta = alertStatusMeta(item, copy);
-                                        const supervisionMeta = supervisionStatusMeta(item, copy);
-                                        const rmmMeta = rmmStatusMeta(item, copy);
-                                        const monthCount = Number(item.alertsLastMonth) || 0;
-                                        const monthTitle = copy.formatAlertsMonthBreakdown
-                                          ? copy.formatAlertsMonthBreakdown(
-                                              item.alertsNativeLastMonth,
-                                              item.alertsSupervisionLastMonth
-                                            )
-                                          : copy.alertsMonthHint;
-                                        return (
-                                          <tr
-                                            key={item.id}
-                                            className={isSelected ? styles.selectedRow : undefined}
-                                            onClick={() => openItem(item)}
-                                            onMouseDown={e => {
-                                              if (e.button === 1) openItemInBackground(e, item);
-                                            }}
-                                            onAuxClick={e => {
-                                              if (e.button === 1) openItemInBackground(e, item);
-                                            }}
-                                            onKeyDown={e => {
-                                              if (e.key === "Enter" || e.key === " ") {
-                                                e.preventDefault();
-                                                openItem(item);
-                                              }
-                                            }}
-                                            role="button"
-                                            tabIndex={0}
-                                          >
-                                            {canBulkEdit ? (
-                                              <td className={styles.checkboxCell} onClick={e => e.stopPropagation()}>
-                                                <input
-                                                  type="checkbox"
-                                                  className={styles.rowCheckbox}
-                                                  checked={isSelected}
-                                                  onChange={e => toggleItemSelection(item.id, e.target.checked)}
-                                                  aria-label={copy.formatBulkSelectRow(item.name)}
-                                                />
-                                              </td>
-                                            ) : null}
-                                            <td className={styles.brandCol}>
-                                              <InventoryDeviceIcon item={item} className={styles.brandIcon} />
-                                            </td>
-                                            {tableColumns.map(columnId =>
-                                              renderColumnCell(item, columnId, {
-                                                alertMeta,
-                                                supervisionMeta,
-                                                rmmMeta,
-                                                monthTitle,
-                                                monthCount
-                                              })
-                                            )}
-                                            <td className={styles.actionsCol} onClick={e => e.stopPropagation()}>
-                                              <InventoryEquipmentActions
-                                                equipment={item}
-                                                locale={locale}
-                                                menuKey={item.id}
-                                                openMenuKey={openMenuKey}
-                                                onOpenChange={setOpenMenuKey}
-                                                onOpen={openItem}
+                                <table className={styles.table} data-guide="inventory-table">
+                                  <thead>
+                                    <tr>
+                                      {canBulkEdit ? (
+                                        <th className={styles.checkboxCell}>
+                                          <input
+                                            type="checkbox"
+                                            className={styles.rowCheckbox}
+                                            checked={allOnPageSelected}
+                                            onChange={toggleSelectAllOnPage}
+                                            onClick={(e) => e.stopPropagation()}
+                                            aria-label={copy.bulk.selectAll}
+                                          />
+                                        </th>
+                                      ) : null}
+                                      <th className={styles.brandCol} aria-hidden />
+                                      {tableColumns.map((columnId) =>
+                                        renderSortHeader(columnId, getColumnLabel(columnId)),
+                                      )}
+                                      <th className={styles.actionsCol}>{copy.columns.actions}</th>
+                                    </tr>
+                                  </thead>
+                                  <tbody>
+                                    {paginatedItems.map((item) => {
+                                      const isSelected = selectedIds.has(item.id);
+                                      const alertMeta = alertStatusMeta(item, copy);
+                                      const supervisionMeta = supervisionStatusMeta(item, copy);
+                                      const rmmMeta = rmmStatusMeta(item, copy);
+                                      const monthCount = Number(item.alertsLastMonth) || 0;
+                                      const monthTitle = copy.formatAlertsMonthBreakdown
+                                        ? copy.formatAlertsMonthBreakdown(
+                                            item.alertsNativeLastMonth,
+                                            item.alertsSupervisionLastMonth,
+                                          )
+                                        : copy.alertsMonthHint;
+                                      return (
+                                        <tr
+                                          key={item.id}
+                                          className={isSelected ? styles.selectedRow : undefined}
+                                          onClick={() => openItem(item)}
+                                          onMouseDown={(e) => {
+                                            if (e.button === 1) openItemInBackground(e, item);
+                                          }}
+                                          onAuxClick={(e) => {
+                                            if (e.button === 1) openItemInBackground(e, item);
+                                          }}
+                                          onKeyDown={(e) => {
+                                            if (e.key === "Enter" || e.key === " ") {
+                                              e.preventDefault();
+                                              openItem(item);
+                                            }
+                                          }}
+                                          role="button"
+                                          tabIndex={0}
+                                        >
+                                          {canBulkEdit ? (
+                                            <td
+                                              className={styles.checkboxCell}
+                                              onClick={(e) => e.stopPropagation()}
+                                            >
+                                              <input
+                                                type="checkbox"
+                                                className={styles.rowCheckbox}
+                                                checked={isSelected}
+                                                onChange={(e) =>
+                                                  toggleItemSelection(item.id, e.target.checked)
+                                                }
+                                                aria-label={copy.formatBulkSelectRow(item.name)}
                                               />
                                             </td>
-                                          </tr>
-                                        );
-                                      })}
-                                    </tbody>
-                                  </table>
+                                          ) : null}
+                                          <td className={styles.brandCol}>
+                                            <InventoryDeviceIcon
+                                              item={item}
+                                              className={styles.brandIcon}
+                                            />
+                                          </td>
+                                          {tableColumns.map((columnId) =>
+                                            renderColumnCell(item, columnId, {
+                                              alertMeta,
+                                              supervisionMeta,
+                                              rmmMeta,
+                                              monthTitle,
+                                              monthCount,
+                                            }),
+                                          )}
+                                          <td
+                                            className={styles.actionsCol}
+                                            onClick={(e) => e.stopPropagation()}
+                                          >
+                                            <InventoryEquipmentActions
+                                              equipment={item}
+                                              locale={locale}
+                                              menuKey={item.id}
+                                              openMenuKey={openMenuKey}
+                                              onOpenChange={setOpenMenuKey}
+                                              onOpen={openItem}
+                                            />
+                                          </td>
+                                        </tr>
+                                      );
+                                    })}
+                                  </tbody>
+                                </table>
                               </UiKitScrollFadeShell>
 
                               <div className={`${layout.pagination} ${layout.paginationEmbedded}`}>
@@ -1701,7 +1883,7 @@ export default function EquipmentInventoryPage({ onNavigate }) {
                                   <select
                                     className={layout.paginationSelect}
                                     value={pageSize}
-                                    onChange={e => setPageSize(Number(e.target.value))}
+                                    onChange={(e) => setPageSize(Number(e.target.value))}
                                   >
                                     <option value={10}>10</option>
                                     <option value={25}>25</option>
@@ -1712,7 +1894,7 @@ export default function EquipmentInventoryPage({ onNavigate }) {
                                     {interpolate(common.rangeInfo || "{start}–{end} / {total}", {
                                       start: String((page - 1) * pageSize + 1),
                                       end: String(Math.min(page * pageSize, filtered.length)),
-                                      total: String(filtered.length)
+                                      total: String(filtered.length),
                                     })}
                                   </span>
                                 </div>
@@ -1728,7 +1910,9 @@ export default function EquipmentInventoryPage({ onNavigate }) {
                                       <Icon icon="mdi:chevron-left" width={16} aria-hidden />
                                     </button>
                                   </SmartTooltip>
-                                  <span className={layout.paginationInfo}>{copy.formatPageInfo(page, totalPages)}</span>
+                                  <span className={layout.paginationInfo}>
+                                    {copy.formatPageInfo(page, totalPages)}
+                                  </span>
                                   <SmartTooltip content={copy.nextPage}>
                                     <button
                                       type="button"
@@ -1750,19 +1934,33 @@ export default function EquipmentInventoryPage({ onNavigate }) {
                         <div className={layout.bulkBar}>
                           <div className={layout.bulkInfo}>
                             <strong>{selectedCount}</strong>
-                            <span>{selectedCount > 1 ? copy.bulk.selectedPlural : copy.bulk.selected}</span>
+                            <span>
+                              {selectedCount > 1 ? copy.bulk.selectedPlural : copy.bulk.selected}
+                            </span>
                           </div>
                           <div className={layout.bulkActions}>
                             {!allFilteredSelected ? (
-                              <button type="button" className={layout.bulkBtnGhost} onClick={selectAllFiltered}>
+                              <button
+                                type="button"
+                                className={layout.bulkBtnGhost}
+                                onClick={selectAllFiltered}
+                              >
                                 {copy.formatSelectAllFiltered(filtered.length)}
                               </button>
                             ) : null}
-                            <button type="button" className={layout.bulkBtn} onClick={() => setBulkModalOpen(true)}>
+                            <button
+                              type="button"
+                              className={layout.bulkBtn}
+                              onClick={() => setBulkModalOpen(true)}
+                            >
                               <Icon icon="mdi:pencil-outline" />
                               {copy.bulk.edit}
                             </button>
-                            <button type="button" className={layout.bulkBtnGhost} onClick={clearSelection}>
+                            <button
+                              type="button"
+                              className={layout.bulkBtnGhost}
+                              onClick={clearSelection}
+                            >
                               {copy.bulk.clearSelection}
                             </button>
                           </div>
@@ -1782,7 +1980,13 @@ export default function EquipmentInventoryPage({ onNavigate }) {
         items={selectedItems}
         onSuccess={handleBulkSuccess}
       />
-      <PageGuideTour open={pageGuideOpen} steps={inventoryGuide.steps} title={inventoryGuide.tourTitle} locale={locale} onClose={() => setPageGuideOpen(false)} />
+      <PageGuideTour
+        open={pageGuideOpen}
+        steps={inventoryGuide.steps}
+        title={inventoryGuide.tourTitle}
+        locale={locale}
+        onClose={() => setPageGuideOpen(false)}
+      />
     </div>
   );
 }

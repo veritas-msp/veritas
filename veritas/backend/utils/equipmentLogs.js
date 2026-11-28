@@ -114,7 +114,7 @@ const FIELD_LABELS = {
   checkmk_host_name: "Hôte CheckMK",
   checkmk_site: "Site CheckMK",
   checkmk_service_name: "Service CheckMK",
-  checkmkMapping: "Mapping CheckMK"
+  checkmkMapping: "Mapping CheckMK",
 };
 
 /** Canonicalize alias keys so site/location/emplacement only log once. */
@@ -144,7 +144,7 @@ const FIELD_ALIASES = {
   extensions: "nombreExtensions",
   puissanceW: "capaciteW",
   nombrePrises: "nbPrises",
-  anydeskId: "remoteAccessId"
+  anydeskId: "remoteAccessId",
 };
 
 const IGNORE_DATA_KEYS = new Set([
@@ -169,11 +169,13 @@ const IGNORE_DATA_KEYS = new Set([
   "osData",
   "domainData",
   "rawData",
-  "data"
+  "data",
 ]);
 
 export function normalizeEquipmentLogCategory(value) {
-  const category = String(value || "all").trim().toLowerCase();
+  const category = String(value || "all")
+    .trim()
+    .toLowerCase();
   return LOG_CATEGORIES.has(category) ? category : "all";
 }
 
@@ -197,13 +199,17 @@ export function buildEquipmentLogQuery({
   equipmentName,
   equipmentDbId = null,
   search = "",
-  category = "all"
+  category = "all",
 }) {
   const decodedEquipmentName = decodeURIComponent(String(equipmentName || ""));
   const normalizedCategory = normalizeEquipmentLogCategory(category);
   const trimmedSearch = String(search || "").trim();
-  const params = equipmentDbId ? [clientId, family, String(equipmentDbId).trim()] : [clientId, family, decodedEquipmentName];
-  let where = equipmentDbId ? "client_id = $1 AND equipment_family = $2 AND equipment_id = $3" : "client_id = $1 AND equipment_family = $2 AND equipment_name = $3";
+  const params = equipmentDbId
+    ? [clientId, family, String(equipmentDbId).trim()]
+    : [clientId, family, decodedEquipmentName];
+  let where = equipmentDbId
+    ? "client_id = $1 AND equipment_family = $2 AND equipment_id = $3"
+    : "client_id = $1 AND equipment_family = $2 AND equipment_name = $3";
   if (trimmedSearch) {
     params.push(`%${trimmedSearch}%`);
     const searchIdx = params.length;
@@ -249,14 +255,18 @@ export function buildEquipmentLogQuery({
     where,
     params,
     category: normalizedCategory,
-    search: trimmedSearch
+    search: trimmedSearch,
   };
 }
 
 export function getEquipmentFieldLabel(field) {
   if (!field) return "";
   if (FIELD_LABELS[field]) return FIELD_LABELS[field];
-  return String(field).replace(/_/g, " ").replace(/([A-Z])/g, " $1").replace(/^./, c => c.toUpperCase()).trim();
+  return String(field)
+    .replace(/_/g, " ")
+    .replace(/([A-Z])/g, " $1")
+    .replace(/^./, (c) => c.toUpperCase())
+    .trim();
 }
 
 function canonicalizeField(field) {
@@ -341,7 +351,7 @@ export function buildEquipmentFieldModifications({
   oldIsActive = undefined,
   newIsActive = undefined,
   oldData = {},
-  newData = {}
+  newData = {},
 } = {}) {
   const prevData = parseMaybeJson(oldData);
   const nextData = parseMaybeJson(newData);
@@ -352,7 +362,7 @@ export function buildEquipmentFieldModifications({
       field: "nom",
       fieldLabel: getEquipmentFieldLabel("nom"),
       oldValue: oldName ?? null,
-      newValue: newName ?? null
+      newValue: newName ?? null,
     });
   }
 
@@ -364,13 +374,13 @@ export function buildEquipmentFieldModifications({
         field: "is_active",
         fieldLabel: getEquipmentFieldLabel("is_active"),
         oldValue: prevActive,
-        newValue: nextActive
+        newValue: nextActive,
       });
     }
   }
 
   const canonicalKeys = new Set();
-  [...Object.keys(prevData), ...Object.keys(nextData)].forEach(key => {
+  [...Object.keys(prevData), ...Object.keys(nextData)].forEach((key) => {
     if (IGNORE_DATA_KEYS.has(key)) return;
     canonicalKeys.add(canonicalizeField(key));
   });
@@ -386,23 +396,26 @@ export function buildEquipmentFieldModifications({
       field: canonical,
       fieldLabel: getEquipmentFieldLabel(canonical),
       oldValue: oldValue ?? null,
-      newValue: newValue ?? null
+      newValue: newValue ?? null,
     });
   }
 
   return modifications;
 }
 
-export async function insertEquipmentLog(pool, {
-  clientId,
-  family,
-  equipmentName,
-  equipmentId = null,
-  userId = null,
-  userName = "Unknown user",
-  action,
-  details = null
-}) {
+export async function insertEquipmentLog(
+  pool,
+  {
+    clientId,
+    family,
+    equipmentName,
+    equipmentId = null,
+    userId = null,
+    userName = "Unknown user",
+    action,
+    details = null,
+  },
+) {
   await pool.query(
     `INSERT INTO v_b_clients_m_logs
       (client_id, equipment_family, equipment_name, equipment_id, user_id, user_name, action, details)
@@ -415,21 +428,24 @@ export async function insertEquipmentLog(pool, {
       userId,
       userName,
       action,
-      details == null ? null : typeof details === "string" ? details : JSON.stringify(details)
-    ]
+      details == null ? null : typeof details === "string" ? details : JSON.stringify(details),
+    ],
   );
 }
 
-export async function insertEquipmentFieldUpdateLogs(pool, {
-  clientId,
-  family,
-  equipmentName,
-  equipmentId = null,
-  userId = null,
-  userName = "Unknown user",
-  modifications = [],
-  kind = "field_update"
-}) {
+export async function insertEquipmentFieldUpdateLogs(
+  pool,
+  {
+    clientId,
+    family,
+    equipmentName,
+    equipmentId = null,
+    userId = null,
+    userName = "Unknown user",
+    modifications = [],
+    kind = "field_update",
+  },
+) {
   for (const mod of modifications) {
     const isCreate = kind === "field_set" || kind === "equipment_created";
     const actionPrefix = isCreate ? "Field set" : "Field update";
@@ -446,31 +462,34 @@ export async function insertEquipmentFieldUpdateLogs(pool, {
         field: mod.field,
         fieldLabel: mod.fieldLabel,
         oldValue: mod.oldValue,
-        newValue: mod.newValue
-      }
+        newValue: mod.newValue,
+      },
     });
   }
 }
 
-export async function logEquipmentCreated(pool, {
-  clientId,
-  family,
-  equipmentName,
-  equipmentId = null,
-  userId = null,
-  userName = "Unknown user",
-  data = {},
-  name = null,
-  isActive = true
-}) {
+export async function logEquipmentCreated(
+  pool,
+  {
+    clientId,
+    family,
+    equipmentName,
+    equipmentId = null,
+    userId = null,
+    userName = "Unknown user",
+    data = {},
+    name = null,
+    isActive = true,
+  },
+) {
   const fields = buildEquipmentFieldModifications({
     oldName: null,
     newName: name || equipmentName,
     oldIsActive: undefined,
     newIsActive: isActive,
     oldData: {},
-    newData: data
-  }).filter(mod => normalizeEquipmentLogValue(mod.newValue) !== null);
+    newData: data,
+  }).filter((mod) => normalizeEquipmentLogValue(mod.newValue) !== null);
 
   await insertEquipmentLog(pool, {
     clientId,
@@ -485,8 +504,8 @@ export async function logEquipmentCreated(pool, {
       fields: fields.reduce((acc, mod) => {
         acc[mod.field] = mod.newValue;
         return acc;
-      }, {})
-    }
+      }, {}),
+    },
   });
 
   await insertEquipmentFieldUpdateLogs(pool, {
@@ -497,31 +516,34 @@ export async function logEquipmentCreated(pool, {
     userId,
     userName,
     modifications: fields,
-    kind: "field_set"
+    kind: "field_set",
   });
 }
 
-export async function logEquipmentUpdated(pool, {
-  clientId,
-  family,
-  equipmentName,
-  equipmentId = null,
-  userId = null,
-  userName = "Unknown user",
-  oldName = null,
-  newName = null,
-  oldIsActive = undefined,
-  newIsActive = undefined,
-  oldData = {},
-  newData = {}
-}) {
+export async function logEquipmentUpdated(
+  pool,
+  {
+    clientId,
+    family,
+    equipmentName,
+    equipmentId = null,
+    userId = null,
+    userName = "Unknown user",
+    oldName = null,
+    newName = null,
+    oldIsActive = undefined,
+    newIsActive = undefined,
+    oldData = {},
+    newData = {},
+  },
+) {
   const modifications = buildEquipmentFieldModifications({
     oldName,
     newName,
     oldIsActive,
     newIsActive,
     oldData,
-    newData
+    newData,
   });
   if (!modifications.length) return [];
   await insertEquipmentFieldUpdateLogs(pool, {
@@ -532,20 +554,23 @@ export async function logEquipmentUpdated(pool, {
     userId,
     userName,
     modifications,
-    kind: "field_update"
+    kind: "field_update",
   });
   return modifications;
 }
 
-export async function logEquipmentDeleted(pool, {
-  clientId,
-  family,
-  equipmentName,
-  equipmentId = null,
-  userId = null,
-  userName = "Unknown user",
-  data = {}
-}) {
+export async function logEquipmentDeleted(
+  pool,
+  {
+    clientId,
+    family,
+    equipmentName,
+    equipmentId = null,
+    userId = null,
+    userName = "Unknown user",
+    data = {},
+  },
+) {
   await insertEquipmentLog(pool, {
     clientId,
     family,
@@ -556,7 +581,7 @@ export async function logEquipmentDeleted(pool, {
     action: "Equipment deleted",
     details: {
       kind: "equipment_deleted",
-      snapshot: parseMaybeJson(data)
-    }
+      snapshot: parseMaybeJson(data),
+    },
   });
 }

@@ -2,25 +2,32 @@ import { getEquipmentDbId } from "../../utils/equipmentIdentity";
 import { fetchContacts } from "../../api/clients";
 import { createTicket, fetchSupportForm } from "../../api/tickets";
 import { linkSupervisionAlert } from "../../api/supervisionAlerts";
-import { resolveTicketContentFromSupportForm, stringifyFormValue } from "../../utils/supportFormTicketContent";
+import {
+  resolveTicketContentFromSupportForm,
+  stringifyFormValue,
+} from "../../utils/supportFormTicketContent";
 import { resolveMatchingRules } from "../../utils/salesFormTargetRules";
 import { serializeEquipmentInfo } from "../TicketPage/ticketEquipmentUtils";
 import { SUPERVISION_FAMILIES, resolveEquipmentFamilyKey } from "./supervisionAlertRulesConfig";
 
 function matchingTargetHasTemplate(matchingRules, key) {
-  return (Array.isArray(matchingRules) ? matchingRules : []).some(rule =>
-    String(rule?.targets?.[key] || "").trim()
+  return (Array.isArray(matchingRules) ? matchingRules : []).some((rule) =>
+    String(rule?.targets?.[key] || "").trim(),
   );
 }
 
-const SUPERVISION_FAMILY_KEYS = new Set(SUPERVISION_FAMILIES.map(f => f.key));
+const SUPERVISION_FAMILY_KEYS = new Set(SUPERVISION_FAMILIES.map((f) => f.key));
 
 function resolveSupervisionFamilyKey(item, equipment) {
-  const familyFromMeta = String(item?.family || item?.meta?.family || "").trim().toLowerCase();
+  const familyFromMeta = String(item?.family || item?.meta?.family || "")
+    .trim()
+    .toLowerCase();
   if (familyFromMeta === "contrats" || String(item?.domain || "").toLowerCase() === "contracts") {
     return "contrats";
   }
-  const fromType = resolveEquipmentFamilyKey(equipment?.type === "NAS" ? "Storage" : equipment?.type);
+  const fromType = resolveEquipmentFamilyKey(
+    equipment?.type === "NAS" ? "Storage" : equipment?.type,
+  );
   if (fromType) return fromType;
   if (familyFromMeta && SUPERVISION_FAMILY_KEYS.has(familyFromMeta)) return familyFromMeta;
   return null;
@@ -29,28 +36,36 @@ function resolveSupervisionFamilyKey(item, equipment) {
 function findPrimaryContactForClient(contacts = [], clientId) {
   if (clientId == null || clientId === "") return null;
   const cid = String(clientId);
-  const forClient = (Array.isArray(contacts) ? contacts : []).filter(contact => {
+  const forClient = (Array.isArray(contacts) ? contacts : []).filter((contact) => {
     if (!contact) return false;
     if (String(contact.client_id) === cid) return true;
     const memberships = Array.isArray(contact.clients) ? contact.clients : [];
-    return memberships.some(m => String(m.client_id ?? m.id) === cid);
+    return memberships.some((m) => String(m.client_id ?? m.id) === cid);
   });
   if (!forClient.length) return null;
-  const byMembershipPrimary = forClient.find(c =>
-    (Array.isArray(c.clients) ? c.clients : []).some(m => String(m.client_id ?? m.id) === cid && m.is_primary === true)
+  const byMembershipPrimary = forClient.find((c) =>
+    (Array.isArray(c.clients) ? c.clients : []).some(
+      (m) => String(m.client_id ?? m.id) === cid && m.is_primary === true,
+    ),
   );
   if (byMembershipPrimary) return byMembershipPrimary;
-  const byPoste = forClient.find(c => String(c.poste || "").toLowerCase().includes("principal"));
+  const byPoste = forClient.find((c) =>
+    String(c.poste || "")
+      .toLowerCase()
+      .includes("principal"),
+  );
   if (byPoste) return byPoste;
   return forClient[0];
 }
 
 function joinMeta(parts, clientName = "") {
-  const client = String(clientName || "").trim().toLowerCase();
+  const client = String(clientName || "")
+    .trim()
+    .toLowerCase();
   return (Array.isArray(parts) ? parts : [])
-    .map(part => String(part || "").trim())
+    .map((part) => String(part || "").trim())
     .filter(Boolean)
-    .filter(part => !client || part.toLowerCase() !== client)
+    .filter((part) => !client || part.toLowerCase() !== client)
     .join(" · ");
 }
 
@@ -72,7 +87,7 @@ export function resolveQueueClientName(...sources) {
         source.client?.nom ||
         source.meta?.clientName ||
         source.meta?.client_name ||
-        ""
+        "",
     ).trim();
     if (name) return name;
   }
@@ -82,7 +97,7 @@ export function resolveQueueClientName(...sources) {
 const SEVERITY_RANK = {
   critical: 0,
   warning: 1,
-  info: 2
+  info: 2,
 };
 
 /**
@@ -116,11 +131,11 @@ export function sanitizeSupervisionAlertTitle(raw) {
 export function buildQueueItemsFromSupervisionAlerts(alerts = [], labels = {}) {
   const fallbackName = labels.noName || "—";
   const items = (Array.isArray(alerts) ? alerts : [])
-    .filter(alert => {
+    .filter((alert) => {
       const status = String(alert?.status || "open");
       return status === "open" || status === "acked" || status === "linked";
     })
-    .map(alert => {
+    .map((alert) => {
       const severity = String(alert.severity || "warning").toLowerCase();
       const tone = severity === "critical" ? "bad" : severity === "warning" ? "warn" : "info";
       const clientName = resolveQueueClientName(alert, alert?.meta);
@@ -132,11 +147,7 @@ export function buildQueueItemsFromSupervisionAlerts(alerts = [], labels = {}) {
       const hostName = alert?.meta?.hostName || null;
       const equipmentId = alert.equipmentId || null;
       const clientId = alert.clientId ?? null;
-      const raisedAt =
-        alert?.meta?.checkmkAlertAt ||
-        alert?.createdAt ||
-        alert?.lastSeenAt ||
-        null;
+      const raisedAt = alert?.meta?.checkmkAlertAt || alert?.createdAt || alert?.lastSeenAt || null;
       const raisedMs = raisedAt ? new Date(raisedAt).getTime() : NaN;
       const title = sanitizeSupervisionAlertTitle(alert.title || alert.label || "Alerte");
       const equipment = equipmentId
@@ -146,9 +157,7 @@ export function buildQueueItemsFromSupervisionAlerts(alerts = [], labels = {}) {
             clientId,
             clientName,
             name: equipmentName,
-            checkmkMapping: hostName
-              ? { checkmk_host_name: hostName, is_active: true }
-              : null
+            checkmkMapping: hostName ? { checkmk_host_name: hostName, is_active: true } : null,
           }
         : null;
       const ip = alert.ip || alert.meta?.ip || null;
@@ -183,10 +192,7 @@ export function buildQueueItemsFromSupervisionAlerts(alerts = [], labels = {}) {
         handledByName: alert.ackedByName || null,
         linkedTicketKind: alert.linkedTicketKind || null,
         linkedTicketId: alert.linkedTicketId || null,
-        linkedTicketNumber:
-          alert.linkedTicketNumber ||
-          alert.meta?.linkedTicketNumber ||
-          null,
+        linkedTicketNumber: alert.linkedTicketNumber || alert.meta?.linkedTicketNumber || null,
         linkedEventId: alert.linkedEventId || null,
         lastSyncedAt: alert.lastSyncedAt || null,
         stale: Boolean(alert.stale),
@@ -206,12 +212,12 @@ export function buildQueueItemsFromSupervisionAlerts(alerts = [], labels = {}) {
         childCount: Number(alert.childCount) || 0,
         mergedAt: alert.mergedAt || null,
         isMergeChild: Boolean(alert.parentAlertId),
-        isMergeParent: Number(alert.childCount) > 0 && !alert.parentAlertId
+        isMergeParent: Number(alert.childCount) > 0 && !alert.parentAlertId,
       };
     });
 
-  const byAlertId = new Map(items.map(item => [String(item.alertId || ""), item]));
-  const mergeRootKey = item => {
+  const byAlertId = new Map(items.map((item) => [String(item.alertId || ""), item]));
+  const mergeRootKey = (item) => {
     if (item.parentAlertId && byAlertId.has(String(item.parentAlertId))) {
       return `p:${item.parentAlertId}`;
     }
@@ -235,7 +241,7 @@ export function buildQueueItemsFromSupervisionAlerts(alerts = [], labels = {}) {
     rootSortMeta.set(key, {
       sev: SEVERITY_RANK[item.severity] ?? 9,
       time: item.sortTime ?? Number.POSITIVE_INFINITY,
-      priority: item.priority ?? 9
+      priority: item.priority ?? 9,
     });
   }
 
@@ -303,7 +309,7 @@ export function buildSupervisionAlertSearchHaystack(item = {}) {
     meta.ip,
     meta.serial,
     meta.mac,
-    meta.model
+    meta.model,
   ]
     .filter(Boolean)
     .join(" ")
@@ -311,22 +317,23 @@ export function buildSupervisionAlertSearchHaystack(item = {}) {
 }
 
 export function matchesSupervisionAlertSearch(item, query) {
-  const q = String(query || "").trim().toLowerCase();
+  const q = String(query || "")
+    .trim()
+    .toLowerCase();
   if (!q) return true;
   const hay = buildSupervisionAlertSearchHaystack(item);
   const tokens = q.split(/\s+/).filter(Boolean);
-  return tokens.every(token => hay.includes(token));
+  return tokens.every((token) => hay.includes(token));
 }
 
-export function filterSupervisionQueue(items = [], {
-  severity = "all",
-  domain = "all",
-  client = "",
-  query = "",
-  workflowStatus = "all"
-} = {}) {
-  const clientFilter = String(client || "").trim().toLowerCase();
-  return items.filter(item => {
+export function filterSupervisionQueue(
+  items = [],
+  { severity = "all", domain = "all", client = "", query = "", workflowStatus = "all" } = {},
+) {
+  const clientFilter = String(client || "")
+    .trim()
+    .toLowerCase();
+  return items.filter((item) => {
     if (severity !== "all" && item.severity !== severity) return false;
     if (domain !== "all" && item.domain !== domain) return false;
     if (workflowStatus !== "all") {
@@ -341,7 +348,8 @@ export function filterSupervisionQueue(items = [], {
     }
     if (clientFilter) {
       const name = String(item.clientName || "").toLowerCase();
-      if (!name.includes(clientFilter) && String(item.clientId || "") !== clientFilter) return false;
+      if (!name.includes(clientFilter) && String(item.clientId || "") !== clientFilter)
+        return false;
     }
     if (item.ruleEnabled === false) return false;
     return matchesSupervisionAlertSearch(item, query);
@@ -353,21 +361,24 @@ export function filterSupervisionQueue(items = [], {
  * Les enfants ne forment pas une ligne autonome dans l’autre onglet.
  * Une recherche qui touche un enfant ramène toute la branche.
  */
-export function expandMergeBranches(pool = [], universe = [], triageView = "todo", {
-  includeFamilyFromChild = false
-} = {}) {
+export function expandMergeBranches(
+  pool = [],
+  universe = [],
+  triageView = "todo",
+  { includeFamilyFromChild = false } = {},
+) {
   const byAlertId = new Map();
   for (const item of universe) {
     if (item?.alertId) byAlertId.set(String(item.alertId), item);
   }
-  const rootInView = root => {
+  const rootInView = (root) => {
     const wf = root?.workflowStatus || "open";
     if (triageView === "todo") return wf === "open";
     if (triageView === "in_progress") return wf === "acked" || wf === "linked";
     return true;
   };
   const rootIds = new Set();
-  const mark = root => {
+  const mark = (root) => {
     if (!root || !rootInView(root)) return;
     if (root.alertId) rootIds.add(String(root.alertId));
     else rootIds.add(`row:${root.id}`);
@@ -384,7 +395,7 @@ export function expandMergeBranches(pool = [], universe = [], triageView = "todo
   }
   const out = [];
   const seen = new Set();
-  const push = item => {
+  const push = (item) => {
     const id = String(item?.id || "");
     if (!id || seen.has(id)) return;
     seen.add(id);
@@ -404,31 +415,37 @@ export function expandMergeBranches(pool = [], universe = [], triageView = "todo
 }
 
 export function countQueueByWorkflow(items = []) {
-  return items.reduce((acc, item) => {
-    const status = item.workflowStatus || "open";
-    acc[status] = (acc[status] || 0) + 1;
-    acc.total += 1;
-    return acc;
-  }, {
-    open: 0,
-    acked: 0,
-    linked: 0,
-    closed: 0,
-    total: 0
-  });
+  return items.reduce(
+    (acc, item) => {
+      const status = item.workflowStatus || "open";
+      acc[status] = (acc[status] || 0) + 1;
+      acc.total += 1;
+      return acc;
+    },
+    {
+      open: 0,
+      acked: 0,
+      linked: 0,
+      closed: 0,
+      total: 0,
+    },
+  );
 }
 
 export function countQueueBySeverity(items = []) {
-  return items.reduce((acc, item) => {
-    acc[item.severity] = (acc[item.severity] || 0) + 1;
-    acc.total += 1;
-    return acc;
-  }, {
-    critical: 0,
-    warning: 0,
-    info: 0,
-    total: 0
-  });
+  return items.reduce(
+    (acc, item) => {
+      acc[item.severity] = (acc[item.severity] || 0) + 1;
+      acc.total += 1;
+      return acc;
+    },
+    {
+      critical: 0,
+      warning: 0,
+      info: 0,
+      total: 0,
+    },
+  );
 }
 
 /**
@@ -438,17 +455,15 @@ export function buildSupervisionSupportTicketPrefill(item, rules = null) {
   const equipment = item?.equipment || null;
   const clientId = item?.clientId || equipment?.clientId || null;
   const equipmentId = getEquipmentDbId(equipment) || equipment?.id || item?.equipmentId || null;
-  const checkmkHost = equipment?.checkmkMapping?.checkmk_host_name
-    || equipment?.checkmkMapping?.checkmkHostName
-    || equipment?.checkmk_host_name
-    || item?.hostName
-    || item?.meta?.hostName
-    || null;
-  const deviceName =
-    equipment?.name ||
-    item?.alertState?.meta?.equipmentName ||
-    item?.meta?.equipmentName ||
+  const checkmkHost =
+    equipment?.checkmkMapping?.checkmk_host_name ||
+    equipment?.checkmkMapping?.checkmkHostName ||
+    equipment?.checkmk_host_name ||
+    item?.hostName ||
+    item?.meta?.hostName ||
     null;
+  const deviceName =
+    equipment?.name || item?.alertState?.meta?.equipmentName || item?.meta?.equipmentName || null;
   const familyKey = resolveSupervisionFamilyKey(item, equipment);
 
   const lines = [];
@@ -457,17 +472,24 @@ export function buildSupervisionSupportTicketPrefill(item, rules = null) {
   if (item?.clientName) lines.push(`Entreprise : ${item.clientName}`);
   if (deviceName) lines.push(`Périphérique : ${deviceName}`);
   if (equipment?.type) lines.push(`Type : ${equipment.type}`);
-  if (item?.family || familyKey) lines.push(`Famille : ${equipment?.type || item?.family || familyKey}`);
+  if (item?.family || familyKey)
+    lines.push(`Famille : ${equipment?.type || item?.family || familyKey}`);
   if (item?.ip || equipment?.ip) lines.push(`IP : ${item?.ip || equipment?.ip}`);
   if (checkmkHost) lines.push(`Hôte CheckMK : ${checkmkHost}`);
   if (item?.subtitle) lines.push(`Contexte : ${item.subtitle}`);
   if (item?.label && item.label !== item.title) lines.push(`Détail : ${item.label}`);
   lines.push("", "Ticket créé depuis le centre de supervision.");
 
-  const alertSubject = item?.ticketSubject || [deviceName, item?.title].filter(Boolean).join(" — ") || "";
-  const description = lines.filter((line, index, arr) => line !== "" || (index > 0 && arr[index - 1] !== "")).join("\n").slice(0, 5000);
+  const alertSubject =
+    item?.ticketSubject || [deviceName, item?.title].filter(Boolean).join(" — ") || "";
+  const description = lines
+    .filter((line, index, arr) => line !== "" || (index > 0 && arr[index - 1] !== ""))
+    .join("\n")
+    .slice(0, 5000);
 
-  const criterionKey = String(item?.criterionKey || item?.meta?.criterionKey || item?.alertState?.meta?.criterionKey || "").trim();
+  const criterionKey = String(
+    item?.criterionKey || item?.meta?.criterionKey || item?.alertState?.meta?.criterionKey || "",
+  ).trim();
   const rule = familyKey && criterionKey && rules ? rules?.[familyKey]?.[criterionKey] : null;
   const supportFormId = rule?.supportFormId ? String(rule.supportFormId) : null;
   const subjectFieldKey = rule?.subjectFieldKey ? String(rule.subjectFieldKey) : null;
@@ -505,9 +527,9 @@ export function buildSupervisionSupportTicketPrefill(item, rules = null) {
           subjectFieldKey,
           descriptionFieldKey,
           supportFormValues,
-          prefillSource: "supervision"
+          prefillSource: "supervision",
         }
-      : {})
+      : {}),
   };
 }
 
@@ -526,16 +548,15 @@ export async function createSupervisionSupportTicket(item, rules = null) {
     return { needsManual: true, prefill, reason: "support_form_unavailable" };
   }
 
-  const fields = Array.isArray(form.fields) ? form.fields.filter(field => field?.enabled !== false) : [];
+  const fields = Array.isArray(form.fields)
+    ? form.fields.filter((field) => field?.enabled !== false)
+    : [];
   const values = { ...(prefill.supportFormValues || {}) };
   const clientId = prefill.clientId;
   const equipmentId = prefill.equipmentId;
   const equipment = item?.equipment || null;
   const deviceName =
-    equipment?.name ||
-    item?.alertState?.meta?.equipmentName ||
-    item?.meta?.equipmentName ||
-    null;
+    equipment?.name || item?.alertState?.meta?.equipmentName || item?.meta?.equipmentName || null;
 
   for (const field of fields) {
     const key = field?.fieldKey;
@@ -570,7 +591,7 @@ export async function createSupervisionSupportTicket(item, rules = null) {
     fallbackTitle,
     fallbackDescription,
     subjectFieldKey: prefill.subjectFieldKey,
-    descriptionFieldKey: prefill.descriptionFieldKey
+    descriptionFieldKey: prefill.descriptionFieldKey,
   });
   // Remplir description d’alerte seulement si le champ est vide ET aucun template description.
   if (
@@ -582,13 +603,14 @@ export async function createSupervisionSupportTicket(item, rules = null) {
     values[resolvedPreview.descriptionFieldKey] = fallbackDescription;
   }
 
-  const missingRequired = fields.filter(field => {
+  const missingRequired = fields.filter((field) => {
     if (!field?.required || !field.fieldKey) return false;
     const type = String(field.fieldType || "").toLowerCase();
     if (type === "section" || type === "file") return false;
     // Objet / description couverts par les templates du formulaire : pas bloquants.
     if (hasTitleTemplate && subjectKey && String(field.fieldKey) === subjectKey) return false;
-    if (hasDescriptionTemplate && descriptionKey && String(field.fieldKey) === descriptionKey) return false;
+    if (hasDescriptionTemplate && descriptionKey && String(field.fieldKey) === descriptionKey)
+      return false;
     return !stringifyFormValue(values[field.fieldKey]);
   });
   if (missingRequired.length) {
@@ -599,10 +621,10 @@ export async function createSupervisionSupportTicket(item, rules = null) {
         title: fallbackTitle,
         supportFormValues: values,
         subjectFieldKey: resolvedPreview.subjectFieldKey || prefill.subjectFieldKey,
-        descriptionFieldKey: resolvedPreview.descriptionFieldKey || prefill.descriptionFieldKey
+        descriptionFieldKey: resolvedPreview.descriptionFieldKey || prefill.descriptionFieldKey,
       },
       reason: "required_fields",
-      missingFields: missingRequired.map(f => f.label || f.fieldKey)
+      missingFields: missingRequired.map((f) => f.label || f.fieldKey),
     };
   }
 
@@ -618,10 +640,12 @@ export async function createSupervisionSupportTicket(item, rules = null) {
   }
 
   const fieldLabels = Object.fromEntries(
-    fields.filter(field => field?.fieldKey).map(field => [field.fieldKey, String(field.label || "").trim() || field.fieldKey])
+    fields
+      .filter((field) => field?.fieldKey)
+      .map((field) => [field.fieldKey, String(field.label || "").trim() || field.fieldKey]),
   );
   const displayValues = Object.fromEntries(
-    Object.entries(values).map(([key, raw]) => [key, stringifyFormValue(raw)])
+    Object.entries(values).map(([key, raw]) => [key, stringifyFormValue(raw)]),
   );
   const resolved = resolveTicketContentFromSupportForm({
     fields,
@@ -631,7 +655,7 @@ export async function createSupervisionSupportTicket(item, rules = null) {
     fallbackTitle,
     fallbackDescription,
     subjectFieldKey: prefill.subjectFieldKey,
-    descriptionFieldKey: prefill.descriptionFieldKey
+    descriptionFieldKey: prefill.descriptionFieldKey,
   });
 
   const supportFormData = {
@@ -642,7 +666,7 @@ export async function createSupervisionSupportTicket(item, rules = null) {
     categorySlug: form.categorySlug,
     values,
     displayValues,
-    fieldLabels
+    fieldLabels,
   };
 
   const equipmentInfo = serializeEquipmentInfo({
@@ -651,13 +675,15 @@ export async function createSupervisionSupportTicket(item, rules = null) {
     equipmentId,
     name: deviceName,
     type: equipment?.type || item?.family || "",
-    clientId
+    clientId,
   });
 
   const primaryTargets = matchingRules[0]?.targets || {};
   const created = await createTicket({
     // Titre volontairement minimal : buildTicketTitle côté API applique titleTemplate.
-    title: hasTitleTemplate ? fallbackTitle || String(form.label || "").trim() || "Ticket" : resolved.title,
+    title: hasTitleTemplate
+      ? fallbackTitle || String(form.label || "").trim() || "Ticket"
+      : resolved.title,
     description: hasDescriptionTemplate ? "" : resolved.description,
     priority: primaryTargets.priority || (item?.severity === "critical" ? "high" : "normal"),
     status: primaryTargets.status || "new",
@@ -668,19 +694,18 @@ export async function createSupervisionSupportTicket(item, rules = null) {
     requesterUserId: null,
     requesterContactId,
     equipmentInfo,
-    supportFormData
+    supportFormData,
   });
 
   const ticketId = created?.id || created?.ticketId || null;
-  const ticketNumber =
-    created?.ticket_number || created?.ticketNumber || created?.number || null;
+  const ticketNumber = created?.ticket_number || created?.ticketNumber || created?.number || null;
   const linkResult = await linkSupervisionAlert(item, {
     linkedTicketKind: "support",
     linkedTicketId: ticketId,
     meta: {
       ...(item.alertState?.meta || item.meta || {}),
-      ...(ticketNumber != null ? { linkedTicketNumber: String(ticketNumber) } : {})
-    }
+      ...(ticketNumber != null ? { linkedTicketNumber: String(ticketNumber) } : {}),
+    },
   });
   const linkedAlert = linkResult?.alert || linkResult || null;
   const alertWithNumber =
@@ -690,8 +715,8 @@ export async function createSupervisionSupportTicket(item, rules = null) {
           linkedTicketNumber: String(ticketNumber),
           meta: {
             ...(linkedAlert.meta && typeof linkedAlert.meta === "object" ? linkedAlert.meta : {}),
-            linkedTicketNumber: String(ticketNumber)
-          }
+            linkedTicketNumber: String(ticketNumber),
+          },
         }
       : linkedAlert;
 

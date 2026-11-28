@@ -17,7 +17,7 @@ import {
   getPortalCsvDefaultKeys,
   getPortalExportType,
   getPortalTableColumns,
-  slugifyPortalCsvName
+  slugifyPortalCsvName,
 } from "./portalEquipmentTables";
 
 function mapWorkstationItem(item) {
@@ -28,7 +28,13 @@ function mapWorkstationItem(item) {
     type: item.type || "Ordinateurs",
     active: item.is_active !== false && item.active !== false,
     is_active: item.is_active !== false && item.active !== false,
-    monitored: Boolean(item.monitored || item.agentManaged || item.checkmk_host_name || item.agent_id || item.agentId)
+    monitored: Boolean(
+      item.monitored ||
+        item.agentManaged ||
+        item.checkmk_host_name ||
+        item.agent_id ||
+        item.agentId,
+    ),
   };
 }
 
@@ -41,7 +47,7 @@ function mapInfraItem(item) {
     manufacturer: item.manufacturer || item.fabricant || item.marque || "",
     active: item.active !== false,
     is_active: item.active !== false,
-    monitored: Boolean(item.monitored)
+    monitored: Boolean(item.monitored),
   };
 }
 
@@ -66,10 +72,10 @@ export default function ClientDevicesPage() {
         label: t.typeWorkstations,
         icon: "mdi:laptop",
         items: workstationSource.map(mapWorkstationItem),
-        count: workstationSource.length
+        count: workstationSource.length,
       });
     }
-    (data.infrastructure || []).forEach(group => {
+    (data.infrastructure || []).forEach((group) => {
       if (!group?.custom && !group?.items?.length) return;
       list.push({
         key: group.type,
@@ -78,56 +84,72 @@ export default function ClientDevicesPage() {
         items: (group.items || []).map(mapInfraItem),
         count: (group.items || []).length,
         custom: Boolean(group.custom),
-        fields: Array.isArray(group.fields) ? group.fields : []
+        fields: Array.isArray(group.fields) ? group.fields : [],
       });
     });
     return list;
   }, [data, mappedComputers, t.typeWorkstations]);
 
-  const resolvedFamilyKey = activeFamilyKey && categories.some(cat => cat.key === activeFamilyKey)
-    ? activeFamilyKey
-    : categories[0]?.key || null;
+  const resolvedFamilyKey =
+    activeFamilyKey && categories.some((cat) => cat.key === activeFamilyKey)
+      ? activeFamilyKey
+      : categories[0]?.key || null;
 
   const familyTabs = useMemo(
-    () => categories.map(cat => ({
-      key: cat.key,
-      label: cat.label,
-      icon: cat.icon,
-      count: cat.count
-    })),
-    [categories]
+    () =>
+      categories.map((cat) => ({
+        key: cat.key,
+        label: cat.label,
+        icon: cat.icon,
+        count: cat.count,
+      })),
+    [categories],
   );
 
-  const viewTabs = useMemo(() => [{
-    key: "tables",
-    label: t.tabTables,
-    icon: "mdi:table"
-  }, {
-    key: "fleet",
-    label: t.tabFleet,
-    icon: "mdi:chart-box-outline"
-  }], [t.tabTables, t.tabFleet]);
+  const viewTabs = useMemo(
+    () => [
+      {
+        key: "tables",
+        label: t.tabTables,
+        icon: "mdi:table",
+      },
+      {
+        key: "fleet",
+        label: t.tabFleet,
+        icon: "mdi:chart-box-outline",
+      },
+    ],
+    [t.tabTables, t.tabFleet],
+  );
 
   const handleExport = (category, visibleKeys) => {
     if (!category?.items?.length) {
       toast.error(t.exportEmpty);
       return;
     }
-    const keys = Array.isArray(visibleKeys) && visibleKeys.length
-      ? visibleKeys
-      : getPortalTableColumns(category.key, category.fields || []);
+    const keys =
+      Array.isArray(visibleKeys) && visibleKeys.length
+        ? visibleKeys
+        : getPortalTableColumns(category.key, category.fields || []);
     setCsvExport({
       familyKey: category.key,
       typeLabel: category.label,
       items: category.items,
       customFields: category.fields || [],
-      defaultKeys: getPortalCsvDefaultKeys(category.key, keys, category.fields || [])
+      defaultKeys: getPortalCsvDefaultKeys(category.key, keys, category.fields || []),
     });
   };
 
-  const handleCsvExport = keys => {
+  const handleCsvExport = (keys) => {
     if (!csvExport) return;
-    const csv = buildPortalCsvContent(csvExport.items, keys, locale, csvExport.familyKey, t, csvExport.customFields);
+    const csv = buildPortalCsvContent(
+      csvExport.items,
+      keys,
+      locale,
+      csvExport.familyKey,
+      t,
+      csvExport.customFields,
+    );
     const date = new Date().toISOString().split("T")[0];
     downloadPortalCsv(csv, `${slugifyPortalCsvName(csvExport.typeLabel)}_${date}.csv`);
     setCsvExport(null);
@@ -196,10 +218,11 @@ export default function ClientDevicesPage() {
 
             {activeTab === "fleet" ? (
               (() => {
-                const activeCategory = categories.find(cat => cat.key === resolvedFamilyKey);
-                const fleetItems = resolvedFamilyKey === "workstations"
-                  ? mappedComputers
-                  : activeCategory?.items || [];
+                const activeCategory = categories.find((cat) => cat.key === resolvedFamilyKey);
+                const fleetItems =
+                  resolvedFamilyKey === "workstations"
+                    ? mappedComputers
+                    : activeCategory?.items || [];
                 return fleetItems.length > 0 ? (
                   <ClientPortalFleetStats
                     items={fleetItems}
@@ -210,7 +233,11 @@ export default function ClientDevicesPage() {
                 ) : (
                   <section className={styles.panel}>
                     <div className={styles.emptyState}>
-                      <Icon icon="mdi:chart-box-outline" className={styles.emptyStateIcon} aria-hidden />
+                      <Icon
+                        icon="mdi:chart-box-outline"
+                        className={styles.emptyStateIcon}
+                        aria-hidden
+                      />
                       <p className={styles.empty}>{t.noFleetData || t.noWorkstationsData}</p>
                     </div>
                   </section>

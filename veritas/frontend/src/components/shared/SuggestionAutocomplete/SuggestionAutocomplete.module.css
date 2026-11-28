@@ -28,7 +28,10 @@
   border: 1px solid var(--msp-border, #dde3ed);
   border-radius: 10px;
   background: var(--msp-surface, #fff);
-  transition: border-color 0.15s, box-shadow 0.15s, background 0.15s;
+  transition:
+    border-color 0.15s,
+    box-shadow 0.15s,
+    background 0.15s;
 }
 
 .inputWrapToolbar {

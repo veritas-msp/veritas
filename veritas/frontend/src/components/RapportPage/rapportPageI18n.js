@@ -6,7 +6,7 @@ const WIZARD_STEPS = {
   cahierRecette: ["Périmètre projet", "Solutions & matériel", "Fonctionnement", "Recette"],
   activiteMensuelle: ["Période", "Tickets", "SLA", "Synthèse"],
   inventaireParc: ["Sites", "Équipements", "Licences", "Export"],
-  audit: ["Couverture", "Client & mission", "Constats", "Synthèse", "Plan d'action"]
+  audit: ["Couverture", "Client & mission", "Constats", "Synthèse", "Plan d'action"],
 };
 const WIZARD_STEPS_EN = {
   supervisionEtat: ["Solutions", "Recap", "Summary"],
@@ -14,7 +14,7 @@ const WIZARD_STEPS_EN = {
   cahierRecette: ["Project scope", "Solutions & hardware", "Operation", "Acceptance"],
   activiteMensuelle: ["Period", "Tickets", "SLA", "Summary"],
   inventaireParc: ["Sites", "Assets", "Licences", "Export"],
-  audit: ["Cover", "Client & mission", "Findings", "Summary", "Action plan"]
+  audit: ["Cover", "Client & mission", "Findings", "Summary", "Action plan"],
 };
 const WIZARD_STEPS_DE = {
   supervisionEtat: ["Lösungen", "Zusammenfassung", "Synthese"],
@@ -22,7 +22,7 @@ const WIZARD_STEPS_DE = {
   cahierRecette: ["Projektumfang", "Lösungen & Hardware", "Betrieb", "Abnahme"],
   activiteMensuelle: ["Zeitraum", "Tickets", "SLA", "Zusammenfassung"],
   inventaireParc: ["Standorte", "Geräte", "Lizenzen", "Export"],
-  audit: ["Deckblatt", "Kunde & Mission", "Feststellungen", "Synthese", "Maßnahmenplan"]
+  audit: ["Deckblatt", "Kunde & Mission", "Feststellungen", "Synthese", "Maßnahmenplan"],
 };
 const WIZARD_STEPS_IT = {
   supervisionEtat: ["Soluzioni", "Riepilogo", "Sintesi"],
@@ -30,7 +30,7 @@ const WIZARD_STEPS_IT = {
   cahierRecette: ["Perimetro progetto", "Soluzioni & hardware", "Funzionamento", "Collaudo"],
   activiteMensuelle: ["Periodo", "Ticket", "SLA", "Sintesi"],
   inventaireParc: ["Sedi", "Dispositivi", "Licenze", "Export"],
-  audit: ["Copertina", "Cliente & missione", "Constatazioni", "Sintesi", "Piano d'azione"]
+  audit: ["Copertina", "Cliente & missione", "Constatazioni", "Sintesi", "Piano d'azione"],
 };
 const WIZARD_STEPS_ES = {
   supervisionEtat: ["Soluciones", "Resumen", "Síntesis"],
@@ -38,7 +38,7 @@ const WIZARD_STEPS_ES = {
   cahierRecette: ["Alcance del proyecto", "Soluciones y hardware", "Funcionamiento", "Recette"],
   activiteMensuelle: ["Periodo", "Tickets", "SLA", "Síntesis"],
   inventaireParc: ["Sitios", "Equipos", "Licencias", "Exportar"],
-  audit: ["Portada", "Cliente y misión", "Hallazgos", "Síntesis", "Plan de acción"]
+  audit: ["Portada", "Cliente y misión", "Hallazgos", "Síntesis", "Plan de acción"],
 };
 function buildWizard(localeCopy) {
   return {
@@ -63,10 +63,11 @@ function buildWizard(localeCopy) {
     placeholderHint: localeCopy.wizardPlaceholderHint,
     placeholderBadge: localeCopy.wizardPlaceholderBadge,
     finishSoon: localeCopy.wizardFinishSoon,
-    formatStepOf: (current, total) => interpolate(localeCopy.wizardStepOf, {
-      current: String(current),
-      total: String(total)
-    }),
+    formatStepOf: (current, total) =>
+      interpolate(localeCopy.wizardStepOf, {
+        current: String(current),
+        total: String(total),
+      }),
     clearSearch: localeCopy.wizardClearSearch,
     clearSearchAria: localeCopy.wizardClearSearchAria,
     loadingClients: localeCopy.wizardLoadingClients,
@@ -76,33 +77,34 @@ function buildWizard(localeCopy) {
     formatResultsCount: (filtered, total) => {
       if (filtered === total) {
         return interpolate(localeCopy.wizardResultsAll, {
-          total: String(total)
+          total: String(total),
         });
       }
       return interpolate(localeCopy.wizardResultsFiltered, {
         filtered: String(filtered),
-        total: String(total)
+        total: String(total),
       });
     },
-    formatDevices: count => {
+    formatDevices: (count) => {
       const safe = Number(count) || 0;
       if (safe <= 0) return localeCopy.wizardDevicesNone;
       if (safe === 1) return localeCopy.wizardDevicesOne;
       return interpolate(localeCopy.wizardDevicesMany, {
-        count: String(safe)
+        count: String(safe),
       });
     },
-    formatServices: count => {
+    formatServices: (count) => {
       const safe = Number(count) || 0;
       if (safe <= 0) return localeCopy.wizardServicesNone;
       if (safe === 1) return localeCopy.wizardServicesOne;
       return interpolate(localeCopy.wizardServicesMany, {
-        count: String(safe)
+        count: String(safe),
       });
     },
-    formatContinueWith: name => interpolate(localeCopy.wizardContinueWith, {
-      name: String(name || "")
-    })
+    formatContinueWith: (name) =>
+      interpolate(localeCopy.wizardContinueWith, {
+        name: String(name || ""),
+      }),
   };
 }
 const RAPPORT_PAGE = {
@@ -116,33 +118,39 @@ const RAPPORT_PAGE = {
       enterpriseSearch: "Rechercher une entreprise…",
       noEnterprise: "Aucune entreprise trouvée",
       badgeSoon: "Bientôt disponible",
-      getClientLabel: id => `Client #${id}`
+      getClientLabel: (id) => `Client #${id}`,
     },
     reportTypes: {
       supervisionEtat: {
         title: "État de supervision",
-        description: "Rapport client sur une période : cartographie, disponibilité, sauvegarde, cyber, Office 365, tickets et alertes."
+        description:
+          "Rapport client sur une période : cartographie, disponibilité, sauvegarde, cyber, Office 365, tickets et alertes.",
       },
       intervention: {
         title: "Rapport d'intervention",
-        description: "Fiche terrain mobile : client, opérations, matériel, photos et signatures — PDF paysage."
+        description:
+          "Fiche terrain mobile : client, opérations, matériel, photos et signatures — PDF paysage.",
       },
       cahierRecette: {
         title: "Cahier de recette",
-        description: "Solutions, produits et matériels installés : rôle, fonctionnement et validation client."
+        description:
+          "Solutions, produits et matériels installés : rôle, fonctionnement et validation client.",
       },
       activiteMensuelle: {
         title: "Rapport d'activité",
-        description: "Revue périodique : tickets, SLA, interventions et points d'attention pour le client."
+        description:
+          "Revue périodique : tickets, SLA, interventions et points d'attention pour le client.",
       },
       inventaireParc: {
         title: "Inventaire du parc",
-        description: "Photographie complète des équipements, sites et licences rattachés à l'entreprise."
+        description:
+          "Photographie complète des équipements, sites et licences rattachés à l'entreprise.",
       },
       audit: {
         title: "Audit",
-        description: "Rapport d'audit client : infrastructure, cybersécurité, solutions antivirus / antispam, sauvegarde ou audit global, avec constats et plan d'action."
-      }
+        description:
+          "Rapport d'audit client : infrastructure, cybersécurité, solutions antivirus / antispam, sauvegarde ou audit global, avec constats et plan d'action.",
+      },
     },
     wizardProgressAria: "Progression de création",
     wizardStepClient: "Entreprise",
@@ -151,7 +159,8 @@ const RAPPORT_PAGE = {
     wizardStepBuild: "Étapes du rapport",
     wizardStepNavAria: "Étapes du rapport",
     wizardClientTitle: "Pour quel client ?",
-    wizardClientHint: "Saisissez un nom ou un numéro : les suggestions apparaissent au fur et à mesure.",
+    wizardClientHint:
+      "Saisissez un nom ou un numéro : les suggestions apparaissent au fur et à mesure.",
     wizardRecapTitle: "Récapitulatif entreprise",
     wizardRecapHint: "Vérifiez le contrat, les options et le parc avant de continuer.",
     wizardRecapEmpty: "Cliquez sur une carte entreprise pour afficher son récapitulatif.",
@@ -177,22 +186,26 @@ const RAPPORT_PAGE = {
     wizardStartReport: "Commencer le rapport",
     wizardBackToSelection: "Retour à la sélection",
     wizardPlaceholderTitle: "Contenu à venir",
-    wizardPlaceholderHint: "Les formulaires et données de cette étape seront disponibles dans une prochaine version.",
+    wizardPlaceholderHint:
+      "Les formulaires et données de cette étape seront disponibles dans une prochaine version.",
     wizardPlaceholderBadge: "En développement",
     wizardFinishSoon: "Finaliser · bientôt disponible",
     wizardStepOf: "Étape {current} sur {total}",
     supervisionBuilder: {
       periodTitle: "Période du rapport",
       periodGateSubtitle: "Paramétrez la période et les sujets traités avant d’ouvrir le builder.",
-      periodHint: "Tickets, alertes de supervision et disponibilité seront calculés sur cette période.",
+      periodHint:
+        "Tickets, alertes de supervision et disponibilité seront calculés sur cette période.",
       startLabel: "Date de début",
       endLabel: "Date de fin",
       startBuilder: "Ouvrir le builder",
       loading: "Chargement…",
       initTitle: "Initialisation du rapport",
-      initHint: "Choisissez la fenêtre d’analyse et les sujets à inclure. Seuls les modules cochés apparaîtront dans le builder.",
+      initHint:
+        "Choisissez la fenêtre d’analyse et les sujets à inclure. Seuls les modules cochés apparaîtront dans le builder.",
       topicsTitle: "Sujets du rapport",
-      topicsHint: "Cochez les domaines à traiter. Les modules sans données sur ce client sont indisponibles.",
+      topicsHint:
+        "Cochez les domaines à traiter. Les modules sans données sur ce client sont indisponibles.",
       topicsLoading: "Chargement du parc client…",
       topicsEmpty: "Aucun module n’est encore configuré pour cette entreprise.",
       selectAll: "Tout sélectionner",
@@ -210,7 +223,8 @@ const RAPPORT_PAGE = {
       periodSummary: "Du {start} au {end} · {days} j",
       needTopic: "Sélectionnez au moins un sujet disponible.",
       unsavedTitle: "Progression non enregistrée",
-      unsavedMessage: "Important : tant que vous n’enregistrez pas le rapport, quitter cette page, changer d’onglet ou fermer le navigateur fera perdre toute la progression. Pensez à enregistrer dès que possible.",
+      unsavedMessage:
+        "Important : tant que vous n’enregistrez pas le rapport, quitter cette page, changer d’onglet ou fermer le navigateur fera perdre toute la progression. Pensez à enregistrer dès que possible.",
       unsavedConfirm: "J’ai compris, ouvrir le builder",
       unsavedCancel: "Retour",
       leaveConfirm: "Quitter quand même",
@@ -219,9 +233,11 @@ const RAPPORT_PAGE = {
       builderSync: "Synchroniser",
       builderSave: "Enregistrer",
       builderDownload: "Exporter",
-      builderHint: "Commentez les écarts, créez un ticket support et référencez-le pour montrer l’action prévue au client.",
+      builderHint:
+        "Commentez les écarts, créez un ticket support et référencez-le pour montrer l’action prévue au client.",
       editFrozenHint: "Données figées au {date} — synchroniser pour actualiser.",
-      editLegacyNoCache: "État Checkmk non retrouvé : mode dégradé. Lancez une synchronisation manuelle si besoin.",
+      editLegacyNoCache:
+        "État Checkmk non retrouvé : mode dégradé. Lancez une synchronisation manuelle si besoin.",
       syncProgress: {
         title: "On récupère les données du client",
         kicker: "Mise à jour",
@@ -259,13 +275,13 @@ const RAPPORT_PAGE = {
           wifi: "Bornes Wi-Fi",
           power: "Alimentation",
           router: "Routeurs",
-          toip: "TOIP"
+          toip: "TOIP",
         },
         successToast: "Synchronisation terminée ({ok}/{total}).",
         partialToast: "Synchronisation partielle : {ok} réussie(s), {fail} échec(s).",
         failToast: "La synchronisation a échoué.",
-        noClient: "Impossible d’identifier le client pour la synchronisation."
-      }
+        noClient: "Impossible d’identifier le client pour la synchronisation.",
+      },
     },
     recap: {
       contract: "Contrat",
@@ -299,7 +315,7 @@ const RAPPORT_PAGE = {
       serviceCampaigns: "Campagnes",
       serviceNotConfigured: "Non configuré",
       serviceConfigured: "Configuré",
-      servicesLoading: "Chargement des services…"
+      servicesLoading: "Chargement des services…",
     },
     recent: {
       title: "Rapports enregistrés",
@@ -322,8 +338,8 @@ const RAPPORT_PAGE = {
       colActions: "Actions",
       loading: "Chargement…",
       loadError: "Impossible de charger les rapports enregistrés.",
-      openAria: "Rouvrir ce rapport dans le builder"
-    }
+      openAria: "Rouvrir ce rapport dans le builder",
+    },
   },
   en: {
     bcp47: "en-GB",
@@ -335,33 +351,37 @@ const RAPPORT_PAGE = {
       enterpriseSearch: "Search for a company…",
       noEnterprise: "No company found",
       badgeSoon: "Coming soon",
-      getClientLabel: id => `Client #${id}`
+      getClientLabel: (id) => `Client #${id}`,
     },
     reportTypes: {
       supervisionEtat: {
         title: "Monitoring snapshot",
-        description: "Real-time view of supervised assets: alerts, availability and key indicators."
+        description:
+          "Real-time view of supervised assets: alerts, availability and key indicators.",
       },
       intervention: {
         title: "Intervention report",
-        description: "On-site intervention sheet: context, OK/PB operations, photo and signatures."
+        description: "On-site intervention sheet: context, OK/PB operations, photo and signatures.",
       },
       cahierRecette: {
         title: "Acceptance workbook",
-        description: "Installed solutions, products and hardware: role, operation and client sign-off."
+        description:
+          "Installed solutions, products and hardware: role, operation and client sign-off.",
       },
       activiteMensuelle: {
         title: "Activity report",
-        description: "Periodic review: tickets, SLA, interventions and follow-up items for the client."
+        description:
+          "Periodic review: tickets, SLA, interventions and follow-up items for the client.",
       },
       inventaireParc: {
         title: "Fleet inventory",
-        description: "Complete snapshot of equipment, sites and licences attached to the company."
+        description: "Complete snapshot of equipment, sites and licences attached to the company.",
       },
       audit: {
         title: "Audit",
-        description: "Client audit report: infrastructure, cybersecurity, antivirus / antispam, backup or global scope, with findings and action plan."
-      }
+        description:
+          "Client audit report: infrastructure, cybersecurity, antivirus / antispam, backup or global scope, with findings and action plan.",
+      },
     },
     wizardProgressAria: "Creation progress",
     wizardStepClient: "Company",
@@ -409,7 +429,8 @@ const RAPPORT_PAGE = {
       startBuilder: "Open builder",
       loading: "Loading…",
       initTitle: "Report setup",
-      initHint: "Choose the analysis window and the topics to include. Only checked modules will appear in the builder.",
+      initHint:
+        "Choose the analysis window and the topics to include. Only checked modules will appear in the builder.",
       topicsTitle: "Report topics",
       topicsHint: "Select the areas to cover. Modules with no data on this client are unavailable.",
       topicsLoading: "Loading client estate…",
@@ -429,7 +450,8 @@ const RAPPORT_PAGE = {
       periodSummary: "{start} to {end} · {days} d",
       needTopic: "Select at least one available topic.",
       unsavedTitle: "Progress is not saved",
-      unsavedMessage: "Important: until you save the report, leaving this page, switching tabs or closing the browser will lose all progress. Save as soon as you can.",
+      unsavedMessage:
+        "Important: until you save the report, leaving this page, switching tabs or closing the browser will lose all progress. Save as soon as you can.",
       unsavedConfirm: "I understand, open the builder",
       unsavedCancel: "Back",
       leaveConfirm: "Leave anyway",
@@ -438,7 +460,8 @@ const RAPPORT_PAGE = {
       builderSync: "Sync",
       builderSave: "Save",
       builderDownload: "Export",
-      builderHint: "Comment on gaps, create a support ticket and reference it to show the planned action to the client.",
+      builderHint:
+        "Comment on gaps, create a support ticket and reference it to show the planned action to the client.",
       editFrozenHint: "Data frozen at {date} — sync to refresh.",
       editLegacyNoCache: "Checkmk state not found: degraded mode. Run a manual sync if needed.",
       syncProgress: {
@@ -478,13 +501,13 @@ const RAPPORT_PAGE = {
           wifi: "Wi-Fi APs",
           power: "Power",
           router: "Routers",
-          toip: "TOIP"
+          toip: "TOIP",
         },
         successToast: "Synchronization complete ({ok}/{total}).",
         partialToast: "Partial sync: {ok} succeeded, {fail} failed.",
         failToast: "Synchronization failed.",
-        noClient: "Unable to identify the client for synchronization."
-      }
+        noClient: "Unable to identify the client for synchronization.",
+      },
     },
     recap: {
       contract: "Contract",
@@ -518,7 +541,7 @@ const RAPPORT_PAGE = {
       serviceCampaigns: "Campaigns",
       serviceNotConfigured: "Not configured",
       serviceConfigured: "Configured",
-      servicesLoading: "Loading services…"
+      servicesLoading: "Loading services…",
     },
     recent: {
       title: "Saved reports",
@@ -541,8 +564,8 @@ const RAPPORT_PAGE = {
       colActions: "Actions",
       loading: "Loading…",
       loadError: "Unable to load saved reports.",
-      openAria: "Reopen this report in the builder"
-    }
+      openAria: "Reopen this report in the builder",
+    },
   },
   de: {
     bcp47: "de-DE",
@@ -554,33 +577,37 @@ const RAPPORT_PAGE = {
       enterpriseSearch: "Unternehmen suchen…",
       noEnterprise: "Kein Unternehmen gefunden",
       badgeSoon: "Demnächst",
-      getClientLabel: id => `Kunde #${id}`
+      getClientLabel: (id) => `Kunde #${id}`,
     },
     reportTypes: {
       supervisionEtat: {
         title: "Supervisionsstatus",
-        description: "Echtzeit-Snapshot der überwachten Assets: Alarme, Verfügbarkeit und Kennzahlen."
+        description:
+          "Echtzeit-Snapshot der überwachten Assets: Alarme, Verfügbarkeit und Kennzahlen.",
       },
       intervention: {
         title: "Interventionsbericht",
-        description: "Technischer Einsatzbericht: Kontext, Maßnahmen und Ergebnis."
+        description: "Technischer Einsatzbericht: Kontext, Maßnahmen und Ergebnis.",
       },
       cahierRecette: {
         title: "Abnahmebuch",
-        description: "Installierte Lösungen, Produkte und Hardware: Rolle, Betrieb und Kundenfreigabe."
+        description:
+          "Installierte Lösungen, Produkte und Hardware: Rolle, Betrieb und Kundenfreigabe.",
       },
       activiteMensuelle: {
         title: "Tätigkeitsbericht",
-        description: "Periodische Übersicht: Tickets, SLA, Einsätze und offene Punkte für den Kunden."
+        description:
+          "Periodische Übersicht: Tickets, SLA, Einsätze und offene Punkte für den Kunden.",
       },
       inventaireParc: {
         title: "Bestandsinventar",
-        description: "Vollständige Aufnahme der Geräte, Standorte und Lizenzen des Unternehmens."
+        description: "Vollständige Aufnahme der Geräte, Standorte und Lizenzen des Unternehmens.",
       },
       audit: {
         title: "Audit",
-        description: "Kunden-Auditbericht: Infrastruktur, Cybersicherheit, Antivirus / Antispam, Backup oder globaler Umfang, mit Feststellungen und Maßnahmenplan."
-      }
+        description:
+          "Kunden-Auditbericht: Infrastruktur, Cybersicherheit, Antivirus / Antispam, Backup oder globaler Umfang, mit Feststellungen und Maßnahmenplan.",
+      },
     },
     wizardProgressAria: "Erstellungsfortschritt",
     wizardStepClient: "Unternehmen",
@@ -589,7 +616,8 @@ const RAPPORT_PAGE = {
     wizardStepBuild: "Berichtsschritte",
     wizardStepNavAria: "Berichtsschritte",
     wizardClientTitle: "Für welchen Kunden?",
-    wizardClientHint: "Geben Sie einen Namen oder eine Nummer ein — Vorschläge erscheinen während der Eingabe.",
+    wizardClientHint:
+      "Geben Sie einen Namen oder eine Nummer ein — Vorschläge erscheinen während der Eingabe.",
     wizardRecapTitle: "Unternehmensübersicht",
     wizardRecapHint: "Vertrag, Optionen und Assets prüfen, bevor Sie den Berichtstyp wählen.",
     wizardRecapEmpty: "Klicken Sie auf eine Unternehmenskarte, um die Übersicht anzuzeigen.",
@@ -615,22 +643,26 @@ const RAPPORT_PAGE = {
     wizardStartReport: "Bericht starten",
     wizardBackToSelection: "Zurück zur Auswahl",
     wizardPlaceholderTitle: "Inhalt folgt",
-    wizardPlaceholderHint: "Formulare und Daten für diesen Schritt kommen in einer späteren Version.",
+    wizardPlaceholderHint:
+      "Formulare und Daten für diesen Schritt kommen in einer späteren Version.",
     wizardPlaceholderBadge: "In Entwicklung",
     wizardFinishSoon: "Abschließen · demnächst",
     wizardStepOf: "Schritt {current} von {total}",
     supervisionBuilder: {
       periodTitle: "Berichtszeitraum",
       periodGateSubtitle: "Legen Sie Zeitraum und Themen fest, bevor Sie den Builder öffnen.",
-      periodHint: "Tickets, Überwachungsalarme und Verfügbarkeit werden für diesen Zeitraum berechnet.",
+      periodHint:
+        "Tickets, Überwachungsalarme und Verfügbarkeit werden für diesen Zeitraum berechnet.",
       startLabel: "Startdatum",
       endLabel: "Enddatum",
       startBuilder: "Builder öffnen",
       loading: "Laden…",
       initTitle: "Berichtseinrichtung",
-      initHint: "Wählen Sie den Analysezeitraum und die Themen. Nur aktivierte Module erscheinen im Builder.",
+      initHint:
+        "Wählen Sie den Analysezeitraum und die Themen. Nur aktivierte Module erscheinen im Builder.",
       topicsTitle: "Berichtsthemen",
-      topicsHint: "Wählen Sie die Bereiche. Module ohne Daten für diesen Kunden sind nicht verfügbar.",
+      topicsHint:
+        "Wählen Sie die Bereiche. Module ohne Daten für diesen Kunden sind nicht verfügbar.",
       topicsLoading: "Kundenbestand wird geladen…",
       topicsEmpty: "Für dieses Unternehmen ist noch kein Modul konfiguriert.",
       selectAll: "Alle auswählen",
@@ -648,7 +680,8 @@ const RAPPORT_PAGE = {
       periodSummary: "{start} bis {end} · {days} T",
       needTopic: "Wählen Sie mindestens ein verfügbares Thema.",
       unsavedTitle: "Fortschritt wird nicht gespeichert",
-      unsavedMessage: "Wichtig: Solange der Bericht nicht gespeichert ist, gehen beim Verlassen der Seite, Wechseln des Tabs oder Schließen des Browsers alle Fortschritte verloren. Speichern Sie so bald wie möglich.",
+      unsavedMessage:
+        "Wichtig: Solange der Bericht nicht gespeichert ist, gehen beim Verlassen der Seite, Wechseln des Tabs oder Schließen des Browsers alle Fortschritte verloren. Speichern Sie so bald wie möglich.",
       unsavedConfirm: "Verstanden, Builder öffnen",
       unsavedCancel: "Zurück",
       leaveConfirm: "Trotzdem verlassen",
@@ -657,9 +690,11 @@ const RAPPORT_PAGE = {
       builderSync: "Synchronisieren",
       builderSave: "Speichern",
       builderDownload: "Exportieren",
-      builderHint: "Kommentieren Sie Abweichungen, erstellen Sie ein Support-Ticket und referenzieren Sie es als geplante Maßnahme.",
+      builderHint:
+        "Kommentieren Sie Abweichungen, erstellen Sie ein Support-Ticket und referenzieren Sie es als geplante Maßnahme.",
       editFrozenHint: "Daten eingefroren am {date} — zum Aktualisieren synchronisieren.",
-      editLegacyNoCache: "Checkmk-Status nicht gefunden: eingeschränkter Modus. Bei Bedarf manuell synchronisieren.",
+      editLegacyNoCache:
+        "Checkmk-Status nicht gefunden: eingeschränkter Modus. Bei Bedarf manuell synchronisieren.",
       syncProgress: {
         title: "Wir holen die Kundendaten",
         kicker: "Aktualisierung",
@@ -697,13 +732,13 @@ const RAPPORT_PAGE = {
           wifi: "WLAN-APs",
           power: "Stromversorgung",
           router: "Router",
-          toip: "TOIP"
+          toip: "TOIP",
         },
         successToast: "Synchronisation abgeschlossen ({ok}/{total}).",
         partialToast: "Teilweise synchronisiert: {ok} erfolgreich, {fail} fehlgeschlagen.",
         failToast: "Synchronisation fehlgeschlagen.",
-        noClient: "Der Kunde für die Synchronisation konnte nicht ermittelt werden."
-      }
+        noClient: "Der Kunde für die Synchronisation konnte nicht ermittelt werden.",
+      },
     },
     recap: {
       contract: "Vertrag",
@@ -737,7 +772,7 @@ const RAPPORT_PAGE = {
       serviceCampaigns: "Kampagnen",
       serviceNotConfigured: "Nicht konfiguriert",
       serviceConfigured: "Konfiguriert",
-      servicesLoading: "Dienste werden geladen…"
+      servicesLoading: "Dienste werden geladen…",
     },
     recent: {
       title: "Gespeicherte Berichte",
@@ -760,8 +795,8 @@ const RAPPORT_PAGE = {
       colActions: "Aktionen",
       loading: "Laden…",
       loadError: "Gespeicherte Berichte konnten nicht geladen werden.",
-      openAria: "Diesen Bericht im Builder erneut öffnen"
-    }
+      openAria: "Diesen Bericht im Builder erneut öffnen",
+    },
   },
   it: {
     bcp47: "it-IT",
@@ -773,33 +808,37 @@ const RAPPORT_PAGE = {
       enterpriseSearch: "Cerca un'azienda…",
       noEnterprise: "Nessuna azienda trovata",
       badgeSoon: "Prossimamente",
-      getClientLabel: id => `Cliente #${id}`
+      getClientLabel: (id) => `Cliente #${id}`,
     },
     reportTypes: {
       supervisionEtat: {
         title: "Stato di supervisione",
-        description: "Istantanea in tempo reale del parco supervisionato: alert, disponibilità e KPI."
+        description:
+          "Istantanea in tempo reale del parco supervisionato: alert, disponibilità e KPI.",
       },
       intervention: {
         title: "Report di intervento",
-        description: "Resoconto di intervento tecnico: contesto, azioni svolte e esito."
+        description: "Resoconto di intervento tecnico: contesto, azioni svolte e esito.",
       },
       cahierRecette: {
         title: "Cahier de recette",
-        description: "Soluzioni, prodotti e hardware installati: ruolo, funzionamento e validazione cliente."
+        description:
+          "Soluzioni, prodotti e hardware installati: ruolo, funzionamento e validazione cliente.",
       },
       activiteMensuelle: {
         title: "Report di attività",
-        description: "Revisione periodica: ticket, SLA, interventi e punti di attenzione per il cliente."
+        description:
+          "Revisione periodica: ticket, SLA, interventi e punti di attenzione per il cliente.",
       },
       inventaireParc: {
         title: "Inventario del parco",
-        description: "Fotografia completa di dispositivi, sedi e licenze dell'azienda."
+        description: "Fotografia completa di dispositivi, sedi e licenze dell'azienda.",
       },
       audit: {
         title: "Audit",
-        description: "Report di audit cliente: infrastruttura, cybersecurity, antivirus / antispam, backup o perimetro globale, con constatazioni e piano d'azione."
-      }
+        description:
+          "Report di audit cliente: infrastruttura, cybersecurity, antivirus / antispam, backup o perimetro globale, con constatazioni e piano d'azione.",
+      },
     },
     wizardProgressAria: "Avanzamento creazione",
     wizardStepClient: "Azienda",
@@ -847,9 +886,11 @@ const RAPPORT_PAGE = {
       startBuilder: "Apri il builder",
       loading: "Caricamento…",
       initTitle: "Inizializzazione del report",
-      initHint: "Scegli la finestra di analisi e gli argomenti da includere. Solo i moduli selezionati compariranno nel builder.",
+      initHint:
+        "Scegli la finestra di analisi e gli argomenti da includere. Solo i moduli selezionati compariranno nel builder.",
       topicsTitle: "Argomenti del report",
-      topicsHint: "Seleziona le aree da trattare. I moduli senza dati su questo cliente non sono disponibili.",
+      topicsHint:
+        "Seleziona le aree da trattare. I moduli senza dati su questo cliente non sono disponibili.",
       topicsLoading: "Caricamento del parco cliente…",
       topicsEmpty: "Nessun modulo è ancora configurato per questa azienda.",
       selectAll: "Seleziona tutto",
@@ -867,7 +908,8 @@ const RAPPORT_PAGE = {
       periodSummary: "Dal {start} al {end} · {days} g",
       needTopic: "Seleziona almeno un argomento disponibile.",
       unsavedTitle: "Avanzamento non salvato",
-      unsavedMessage: "Importante: finché il report non viene salvato, uscire da questa pagina, cambiare scheda o chiudere il browser farà perdere tutti i progressi. Salva il prima possibile.",
+      unsavedMessage:
+        "Importante: finché il report non viene salvato, uscire da questa pagina, cambiare scheda o chiudere il browser farà perdere tutti i progressi. Salva il prima possibile.",
       unsavedConfirm: "Ho capito, apri il builder",
       unsavedCancel: "Indietro",
       leaveConfirm: "Esci comunque",
@@ -876,9 +918,11 @@ const RAPPORT_PAGE = {
       builderSync: "Sincronizza",
       builderSave: "Salva",
       builderDownload: "Esporta",
-      builderHint: "Commenta gli scostamenti, crea un ticket di supporto e referenzialo per mostrare l’azione prevista al cliente.",
+      builderHint:
+        "Commenta gli scostamenti, crea un ticket di supporto e referenzialo per mostrare l’azione prevista al cliente.",
       editFrozenHint: "Dati congelati al {date} — sincronizza per aggiornare.",
-      editLegacyNoCache: "Stato Checkmk non trovato: modalità ridotta. Avvia una sincronizzazione manuale se serve.",
+      editLegacyNoCache:
+        "Stato Checkmk non trovato: modalità ridotta. Avvia una sincronizzazione manuale se serve.",
       syncProgress: {
         title: "Stiamo aggiornando i dati del cliente",
         kicker: "Aggiornamento",
@@ -916,13 +960,13 @@ const RAPPORT_PAGE = {
           wifi: "Access point Wi-Fi",
           power: "Alimentazione",
           router: "Router",
-          toip: "TOIP"
+          toip: "TOIP",
         },
         successToast: "Sincronizzazione completata ({ok}/{total}).",
         partialToast: "Sincronizzazione parziale: {ok} riuscita/e, {fail} errore/i.",
         failToast: "Sincronizzazione non riuscita.",
-        noClient: "Impossibile identificare il cliente per la sincronizzazione."
-      }
+        noClient: "Impossibile identificare il cliente per la sincronizzazione.",
+      },
     },
     recap: {
       contract: "Contratto",
@@ -956,7 +1000,7 @@ const RAPPORT_PAGE = {
       serviceCampaigns: "Campagne",
       serviceNotConfigured: "Non configurato",
       serviceConfigured: "Configurato",
-      servicesLoading: "Caricamento servizi…"
+      servicesLoading: "Caricamento servizi…",
     },
     recent: {
       title: "Report salvati",
@@ -979,8 +1023,8 @@ const RAPPORT_PAGE = {
       colActions: "Azioni",
       loading: "Caricamento…",
       loadError: "Impossibile caricare i report salvati.",
-      openAria: "Riapri questo report nel builder"
-    }
+      openAria: "Riapri questo report nel builder",
+    },
   },
   es: {
     bcp47: "es-ES",
@@ -992,33 +1036,37 @@ const RAPPORT_PAGE = {
       enterpriseSearch: "Buscar una empresa…",
       noEnterprise: "Ninguna empresa encontrada",
       badgeSoon: "Próximamente",
-      getClientLabel: id => `Cliente #${id}`
+      getClientLabel: (id) => `Cliente #${id}`,
     },
     reportTypes: {
       supervisionEtat: {
         title: "Estado de supervisión",
-        description: "Instantánea en tiempo real del parque supervisado: alertas, disponibilidad e indicadores."
+        description:
+          "Instantánea en tiempo real del parque supervisado: alertas, disponibilidad e indicadores.",
       },
       intervention: {
         title: "Informe de intervención",
-        description: "Informe de intervención técnica: contexto, acciones realizadas y resultado."
+        description: "Informe de intervención técnica: contexto, acciones realizadas y resultado.",
       },
       cahierRecette: {
         title: "Cuaderno de recette",
-        description: "Soluciones, productos y hardware instalados: rol, funcionamiento y validación del cliente."
+        description:
+          "Soluciones, productos y hardware instalados: rol, funcionamiento y validación del cliente.",
       },
       activiteMensuelle: {
         title: "Informe de actividad",
-        description: "Revisión periódica: tickets, SLA, intervenciones y puntos de atención para el cliente."
+        description:
+          "Revisión periódica: tickets, SLA, intervenciones y puntos de atención para el cliente.",
       },
       inventaireParc: {
         title: "Inventario del parque",
-        description: "Instantánea completa de equipos, sitios y licencias de la empresa."
+        description: "Instantánea completa de equipos, sitios y licencias de la empresa.",
       },
       audit: {
         title: "Audit",
-        description: "Informe de auditoría cliente: infraestructura, ciberseguridad, antivirus / antispam, backup o alcance global, con hallazgos y plan de acción."
-      }
+        description:
+          "Informe de auditoría cliente: infraestructura, ciberseguridad, antivirus / antispam, backup o alcance global, con hallazgos y plan de acción.",
+      },
     },
     wizardProgressAria: "Progreso de creación",
     wizardStepClient: "Empresa",
@@ -1066,9 +1114,11 @@ const RAPPORT_PAGE = {
       startBuilder: "Abrir el builder",
       loading: "Cargando…",
       initTitle: "Inicialización del informe",
-      initHint: "Elija la ventana de análisis y los temas a incluir. Solo los módulos marcados aparecerán en el builder.",
+      initHint:
+        "Elija la ventana de análisis y los temas a incluir. Solo los módulos marcados aparecerán en el builder.",
       topicsTitle: "Temas del informe",
-      topicsHint: "Seleccione las áreas a tratar. Los módulos sin datos de este cliente no están disponibles.",
+      topicsHint:
+        "Seleccione las áreas a tratar. Los módulos sin datos de este cliente no están disponibles.",
       topicsLoading: "Cargando el parque del cliente…",
       topicsEmpty: "Aún no hay ningún módulo configurado para esta empresa.",
       selectAll: "Seleccionar todo",
@@ -1086,7 +1136,8 @@ const RAPPORT_PAGE = {
       periodSummary: "Del {start} al {end} · {days} d",
       needTopic: "Seleccione al menos un tema disponible.",
       unsavedTitle: "Progreso no guardado",
-      unsavedMessage: "Importante: mientras no guarde el informe, salir de esta página, cambiar de pestaña o cerrar el navegador hará perder todo el progreso. Guarde lo antes posible.",
+      unsavedMessage:
+        "Importante: mientras no guarde el informe, salir de esta página, cambiar de pestaña o cerrar el navegador hará perder todo el progreso. Guarde lo antes posible.",
       unsavedConfirm: "Entendido, abrir el builder",
       unsavedCancel: "Volver",
       leaveConfirm: "Salir de todos modos",
@@ -1095,9 +1146,11 @@ const RAPPORT_PAGE = {
       builderSync: "Sincronizar",
       builderSave: "Guardar",
       builderDownload: "Exportar",
-      builderHint: "Comente las desviaciones, cree un ticket de soporte y refiéralo para mostrar la acción prevista al cliente.",
+      builderHint:
+        "Comente las desviaciones, cree un ticket de soporte y refiéralo para mostrar la acción prevista al cliente.",
       editFrozenHint: "Datos fijados el {date} — sincronice para actualizar.",
-      editLegacyNoCache: "Estado Checkmk no encontrado: modo degradado. Lance una sincronización manual si hace falta.",
+      editLegacyNoCache:
+        "Estado Checkmk no encontrado: modo degradado. Lance una sincronización manual si hace falta.",
       syncProgress: {
         title: "Estamos trayendo los datos del cliente",
         kicker: "Actualización",
@@ -1135,13 +1188,13 @@ const RAPPORT_PAGE = {
           wifi: "Puntos Wi-Fi",
           power: "Alimentación",
           router: "Routers",
-          toip: "TOIP"
+          toip: "TOIP",
         },
         successToast: "Sincronización terminada ({ok}/{total}).",
         partialToast: "Sincronización parcial: {ok} correcta(s), {fail} error(es).",
         failToast: "La sincronización ha fallado.",
-        noClient: "No se puede identificar el cliente para la sincronización."
-      }
+        noClient: "No se puede identificar el cliente para la sincronización.",
+      },
     },
     recap: {
       contract: "Contrato",
@@ -1175,7 +1228,7 @@ const RAPPORT_PAGE = {
       serviceCampaigns: "Campañas",
       serviceNotConfigured: "No configurado",
       serviceConfigured: "Configurado",
-      servicesLoading: "Cargando servicios…"
+      servicesLoading: "Cargando servicios…",
     },
     recent: {
       title: "Informes guardados",
@@ -1198,16 +1251,16 @@ const RAPPORT_PAGE = {
       colActions: "Acciones",
       loading: "Cargando…",
       loadError: "No se pueden cargar los informes guardados.",
-      openAria: "Reabrir este informe en el builder"
-    }
-  }
+      openAria: "Reabrir este informe en el builder",
+    },
+  },
 };
 const WIZARD_STEP_MAP_BY_LOCALE = {
   fr: WIZARD_STEPS,
   en: WIZARD_STEPS_EN,
   de: WIZARD_STEPS_DE,
   it: WIZARD_STEPS_IT,
-  es: WIZARD_STEPS_ES
+  es: WIZARD_STEPS_ES,
 };
 export function getRapportPageCopy(locale) {
   const code = normalizeLocale(locale);
@@ -1218,12 +1271,12 @@ export function getRapportPageCopy(locale) {
     supervisionBuilder: copy.supervisionBuilder || {},
     recap: copy.recap,
     recent: copy.recent || {},
-    localeCode: code
+    localeCode: code,
   };
 }
 export function getReportTypes(pageCopy, locale = "fr") {
   const stepMap = WIZARD_STEP_MAP_BY_LOCALE[locale] || WIZARD_STEPS;
-  return REPORT_TYPE_DEFS.map(def => {
+  return REPORT_TYPE_DEFS.map((def) => {
     const labels = pageCopy.reportTypes[def.key] || {};
     return {
       id: def.id,
@@ -1232,15 +1285,21 @@ export function getReportTypes(pageCopy, locale = "fr") {
       comingSoon: Boolean(def.comingSoon),
       title: labels.title || def.key,
       description: labels.description || "",
-      steps: stepMap[def.key] || []
+      steps: stepMap[def.key] || [],
     };
   });
 }
 export function getReportTypeLabel(pageCopy, rawType) {
-  const normalized = String(rawType || "").trim().toLowerCase();
+  const normalized = String(rawType || "")
+    .trim()
+    .toLowerCase();
   if (normalized.includes("intervention")) return pageCopy.reportTypes.intervention.title;
   if (normalized.includes("recette")) return pageCopy.reportTypes.cahierRecette.title;
-  if (normalized.includes("inventaire") || normalized.includes("inventory") || normalized.includes("fleet")) {
+  if (
+    normalized.includes("inventaire") ||
+    normalized.includes("inventory") ||
+    normalized.includes("fleet")
+  ) {
     return pageCopy.reportTypes.inventaireParc?.title || rawType;
   }
   if (normalized.includes("audit")) return pageCopy.reportTypes.audit?.title || rawType;

@@ -13,22 +13,16 @@ export const NEWS_CATEGORY_ICON = {
   cve: "mdi:bug-outline",
   security: "mdi:shield-alert-outline",
   tech: "mdi:chip",
-  news: "mdi:newspaper-variant-outline"
+  news: "mdi:newspaper-variant-outline",
 };
 
-export function UiKitNewsItem({
-  item,
-  categoryLabel,
-  relativeTime,
-  onOpen,
-  openLabel
-}) {
+export function UiKitNewsItem({ item, categoryLabel, relativeTime, onOpen, openLabel }) {
   const cat = item?.category || "news";
   return (
     <button
       type="button"
       className={styles.newsItem}
-      onPointerDown={event => {
+      onPointerDown={(event) => {
         if (event.button !== 0) return;
         try {
           event.currentTarget.setPointerCapture(event.pointerId);
@@ -36,7 +30,7 @@ export function UiKitNewsItem({
           /* le clic reste géré même si la capture est refusée */
         }
       }}
-      onClick={event => onOpen?.(event.currentTarget)}
+      onClick={(event) => onOpen?.(event.currentTarget)}
       aria-label={openLabel}
     >
       <span className={styles.newsBadge} data-category={cat} aria-label={categoryLabel}>
@@ -76,7 +70,7 @@ export default function UiKitNewsPanel({
   layout = "list",
   children,
   className = "",
-  "aria-label": ariaLabel
+  "aria-label": ariaLabel,
 }) {
   const refreshIconRef = useRef(null);
   const wasRefreshingRef = useRef(false);
@@ -84,7 +78,8 @@ export default function UiKitNewsPanel({
   const revealTimerRef = useRef(null);
   const [phase, setPhase] = useState("idle");
   const [revealId, setRevealId] = useState(0);
-  const listClass = layout === "grid" ? `${styles.newsList} ${styles.newsListGrid}` : styles.newsList;
+  const listClass =
+    layout === "grid" ? `${styles.newsList} ${styles.newsListGrid}` : styles.newsList;
   const animBusy = phase === "fadingOut" || phase === "syncing" || phase === "revealing";
   const busy = loading || refreshing || animBusy;
   const childCount = Children.count(children);
@@ -99,7 +94,7 @@ export default function UiKitNewsPanel({
   useEffect(() => {
     if (refreshing) {
       wasRefreshingRef.current = true;
-      setPhase(current => (current === "fadingOut" || current === "idle" ? "syncing" : current));
+      setPhase((current) => (current === "fadingOut" || current === "idle" ? "syncing" : current));
       return;
     }
     if (!wasRefreshingRef.current) return;
@@ -109,7 +104,7 @@ export default function UiKitNewsPanel({
       setPhase("idle");
       return;
     }
-    setRevealId(id => id + 1);
+    setRevealId((id) => id + 1);
     setPhase("revealing");
     revealTimerRef.current = setTimeout(() => {
       setPhase("idle");

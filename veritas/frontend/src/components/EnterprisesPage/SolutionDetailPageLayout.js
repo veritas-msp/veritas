@@ -10,7 +10,7 @@ import styles from "./SolutionDetailPageLayout.module.css";
 const BRAND_MARK = {
   gravityzone: styles.brandMarkGravityZone,
   mailinblack: styles.brandMarkMailinblack,
-  microsoft: styles.brandMarkMicrosoft
+  microsoft: styles.brandMarkMicrosoft,
 };
 
 export default function SolutionDetailPageLayout({
@@ -39,15 +39,17 @@ export default function SolutionDetailPageLayout({
   navAriaLabel = "Sections",
   hideNav = false,
   embedded = false,
-  children
+  children,
 }) {
-  const accentKey = ["gravityzone", "mailinblack", "microsoft"].includes(accent) ? accent : "default";
+  const accentKey = ["gravityzone", "mailinblack", "microsoft"].includes(accent)
+    ? accent
+    : "default";
   const busy = loading || refreshing;
   const showNav = !hideNav && Array.isArray(navEntries) && navEntries.length > 0;
   const [contentEnter, setContentEnter] = useState(true);
   const { trackRef: navTrackRef, indicator: navIndicator } = useFinderNavIndicator([
     activeSection,
-    navEntries.length
+    navEntries.length,
   ]);
 
   useLayoutEffect(() => {
@@ -94,13 +96,13 @@ export default function SolutionDetailPageLayout({
                 className={finderKit.finderNavIndicator}
                 style={{
                   transform: `translate3d(0, ${navIndicator.top}px, 0)`,
-                  height: navIndicator.height
+                  height: navIndicator.height,
                 }}
                 aria-hidden
               />
             ) : null}
             <div className={finderKit.finderNavGroup}>
-              {navEntries.map(entry =>
+              {navEntries.map((entry) =>
                 entry.type === "group" ? (
                   <div key={entry.key} className={finderKit.finderNavGroupTitle}>
                     {entry.label}
@@ -123,7 +125,7 @@ export default function SolutionDetailPageLayout({
                     </span>
                     <span className={finderKit.finderItemLabel}>{entry.section.label}</span>
                   </button>
-                )
+                ),
               )}
             </div>
           </nav>
@@ -167,11 +169,20 @@ export default function SolutionDetailPageLayout({
                 aria-label={refreshLabel}
                 title={refreshLabel}
               >
-                <Icon icon={busy ? "mdi:loading" : "mdi:refresh"} className={busy ? styles.spin : ""} aria-hidden />
+                <Icon
+                  icon={busy ? "mdi:loading" : "mdi:refresh"}
+                  className={busy ? styles.spin : ""}
+                  aria-hidden
+                />
               </button>
             ) : null}
             {onRefreshSave ? (
-              <button type="button" className={layout.primaryBtn} onClick={onRefreshSave} disabled={busy}>
+              <button
+                type="button"
+                className={layout.primaryBtn}
+                onClick={onRefreshSave}
+                disabled={busy}
+              >
                 <Icon icon="mdi:cloud-sync-outline" aria-hidden />
                 {refreshSaveLabel}
               </button>
@@ -196,7 +207,13 @@ export default function SolutionDetailPageLayout({
             <div className={`${enterpriseStyles.heroIdentityRow} ${styles.solutionHeroRow}`}>
               <div className={`${enterpriseStyles.heroMain} ${styles.solutionHeroMain}`}>
                 {onBack ? (
-                  <button type="button" className={styles.backIconBtn} onClick={onBack} aria-label={backLabel} title={backLabel}>
+                  <button
+                    type="button"
+                    className={styles.backIconBtn}
+                    onClick={onBack}
+                    aria-label={backLabel}
+                    title={backLabel}
+                  >
                     <FaArrowLeft aria-hidden />
                   </button>
                 ) : null}
@@ -246,11 +263,20 @@ export default function SolutionDetailPageLayout({
                     aria-label={refreshLabel}
                     title={refreshLabel}
                   >
-                    <Icon icon={busy ? "mdi:loading" : "mdi:refresh"} className={busy ? styles.spin : ""} aria-hidden />
+                    <Icon
+                      icon={busy ? "mdi:loading" : "mdi:refresh"}
+                      className={busy ? styles.spin : ""}
+                      aria-hidden
+                    />
                   </button>
                 ) : null}
                 {onRefreshSave ? (
-                  <button type="button" className={layout.primaryBtn} onClick={onRefreshSave} disabled={busy}>
+                  <button
+                    type="button"
+                    className={layout.primaryBtn}
+                    onClick={onRefreshSave}
+                    disabled={busy}
+                  >
                     <Icon icon="mdi:cloud-sync-outline" aria-hidden />
                     {refreshSaveLabel}
                   </button>
@@ -262,9 +288,13 @@ export default function SolutionDetailPageLayout({
         </div>
       </header>
 
-      <div className={`${enterpriseStyles.pageBody} ${enterpriseStyles.pageBodyFill} ${styles.solutionBody}`}>
+      <div
+        className={`${enterpriseStyles.pageBody} ${enterpriseStyles.pageBodyFill} ${styles.solutionBody}`}
+      >
         <div className={`${enterpriseStyles.pageGrid} ${styles.solutionGrid}`}>
-          <div className={`${enterpriseStyles.mainColumn} ${enterpriseStyles.mainColumnFinder} ${styles.solutionMainColumn}`}>
+          <div
+            className={`${enterpriseStyles.mainColumn} ${enterpriseStyles.mainColumnFinder} ${styles.solutionMainColumn}`}
+          >
             {views}
           </div>
         </div>

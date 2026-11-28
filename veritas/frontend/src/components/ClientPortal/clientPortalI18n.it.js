@@ -34,7 +34,8 @@ export default {
     average: "Media",
     edited: "modificato",
     confidentialUse: "Uso riservato",
-    attachmentFormats: "PDF, JPG, PNG, DOC, DOCX, CSV, XLS, XLSX, MP4, 3GP, MP3, OGG, AAC, AMR, M4A"
+    attachmentFormats:
+      "PDF, JPG, PNG, DOC, DOCX, CSV, XLS, XLSX, MP4, 3GP, MP3, OGG, AAC, AMR, M4A",
   },
   layout: {
     brandSub: "Portale clienti",
@@ -95,7 +96,7 @@ export default {
     switchingCompany: "Cambio azienda…",
     switchSiteLabel: "Sede",
     switchSiteAria: "Filtra per sede",
-    allSites: "Tutte le sedi"
+    allSites: "Tutte le sedi",
   },
   dashboard: {
     eyebrow: "Portale",
@@ -103,7 +104,8 @@ export default {
     healthBadge: "Salute IT {pct}%",
     actionRequiredTitleOne: "{count} ticket richiede la tua attenzione",
     actionRequiredTitleMany: "{count} ticket richiedono la tua attenzione",
-    actionRequiredDesc: "È necessaria la convalida della risoluzione o una tua risposta per procedere.",
+    actionRequiredDesc:
+      "È necessaria la convalida della risoluzione o una tua risposta per procedere.",
     autoCloseAt: "Chiusura automatica il {date}",
     pendingYourResponse: "In attesa della tua risposta",
     seeInSupport: "Vedi in Supporto",
@@ -165,7 +167,7 @@ export default {
     cloudSummaryUsersMany: "{count} utenti",
     cloudSummaryServicesOne: "{count} servizio",
     cloudSummaryServicesMany: "{count} servizi",
-    cloudSummaryBackup: "{instances} istanza/e · {jobs} job"
+    cloudSummaryBackup: "{instances} istanza/e · {jobs} job",
   },
   overviewCatalog: {
     workstations: "Postazioni",
@@ -182,13 +184,14 @@ export default {
     save: "Backup",
     antivirus: "Antivirus",
     antispam: "Antispam",
-    ndd: "Domini"
+    ndd: "Domini",
   },
   devices: {
     eyebrow: "Infrastruttura",
     pageTitle: "I miei dispositivi",
     emptyTitle: "Nessun dispositivo registrato",
-    emptyDesc: "Il parco e l'infrastruttura appariranno qui una volta configurati dal team Veritas.",
+    emptyDesc:
+      "Il parco e l'infrastruttura appariranno qui una volta configurati dal team Veritas.",
     tabOverview: "Riepilogo",
     tabDevices: "Dispositivi",
     tabTables: "Periferiche",
@@ -197,7 +200,8 @@ export default {
     exportEmpty: "Nessun dato da esportare.",
     columnsBtn: "Colonne",
     columnsTitle: "Colonne visibili",
-    columnsHint: "Scegli le colonne da mostrare per questo tipo di dispositivo. Tutti i campi sono disponibili.",
+    columnsHint:
+      "Scegli le colonne da mostrare per questo tipo di dispositivo. Tutti i campi sono disponibili.",
     columnsReorderHint: "Trascina le righe per cambiare l'ordine delle colonne nella tabella.",
     columnsDrag: "Sposta {name}",
     columnsClose: "Chiudi",
@@ -220,7 +224,7 @@ export default {
     agentUnknown: "Stato sconosciuto",
     noItemsInCategory: "Nessun dispositivo in questa categoria.",
     noWorkstationsData: "Dati dettagliati postazioni non disponibili.",
-    noFleetData: "Nessun dato statistico per questa famiglia."
+    noFleetData: "Nessun dato statistico per questa famiglia.",
   },
   contract: {
     eyebrow: "Contratto",
@@ -232,13 +236,14 @@ export default {
     infraGroupTitle: "Infrastruttura",
     cloudGroupTitle: "Cloud e cybersicurezza",
     optionActive: "Sottoscritto",
-    optionInactive: "Non sottoscritto"
+    optionInactive: "Non sottoscritto",
   },
   services: {
     eyebrow: "Servizi",
     pageTitle: "I miei servizi",
     emptyTitle: "Nessun servizio cloud configurato",
-    emptyDesc: "Microsoft 365, backup, antivirus e altri servizi appariranno qui una volta attivati.",
+    emptyDesc:
+      "Microsoft 365, backup, antivirus e altri servizi appariranno qui una volta attivati.",
     filterAll: "Tutti",
     filterByType: "Filtra per tipo",
     tableService: "Servizio",
@@ -286,12 +291,13 @@ export default {
     licensesTitle: "Licenze",
     licenseAvailable: "Disponibili",
     tenantTabsAria: "Sezioni Microsoft 365",
-    tenantSyncHint: "I dati dettagliati appariranno dopo la sincronizzazione del tenant da parte del fornitore.",
+    tenantSyncHint:
+      "I dati dettagliati appariranno dopo la sincronizzazione del tenant da parte del fornitore.",
     tenantTabs: {
       utilisateurs: "Utenti",
       licences: "Licenze",
       securite: "Sicurezza",
-      applications: "App"
+      applications: "App",
     },
     tenantMfa: "Copertura MFA",
     tenantSecureScore: "Secure Score",
@@ -366,7 +372,7 @@ export default {
     nextExpiration: "Prossima scadenza",
     noItems: "Nessun elemento in questa categoria.",
     tableRole: "Ruolo",
-    tableRenewal: "Rinnovo"
+    tableRenewal: "Rinnovo",
   },
   cybersecurity: {
     eyebrow: "Cybersicurezza",
@@ -388,9 +394,12 @@ export default {
     status: "Stato",
     statusActive: "Attivo",
     statusInactive: "Inattivo",
-    manualHint: "Soluzione salvata manualmente. Il dettaglio sincronizzato non è disponibile per questo provider.",
-    syncHintAntivirus: "Le sezioni dettagliate (endpoint, policy, ecc.) appariranno dopo la sincronizzazione GravityZone da parte del fornitore.",
-    syncHintAntispam: "Le sezioni dettagliate (domini, utenti, ecc.) appariranno dopo la sincronizzazione Mailinblack da parte del fornitore.",
+    manualHint:
+      "Soluzione salvata manualmente. Il dettaglio sincronizzato non è disponibile per questo provider.",
+    syncHintAntivirus:
+      "Le sezioni dettagliate (endpoint, policy, ecc.) appariranno dopo la sincronizzazione GravityZone da parte del fornitore.",
+    syncHintAntispam:
+      "Le sezioni dettagliate (domini, utenti, ecc.) appariranno dopo la sincronizzazione Mailinblack da parte del fornitore.",
     antivirusSectionsAria: "Sezioni antivirus",
     antispamSectionsAria: "Sezioni antispam",
     antivirusSections: {
@@ -408,7 +417,7 @@ export default {
       packages: "Package",
       integrations: "Integrazioni",
       maintenance: "Manutenzione",
-      blocklist: "Blocklist"
+      blocklist: "Blocklist",
     },
     antispamSections: {
       overview: "Sintesi",
@@ -418,8 +427,8 @@ export default {
       servers: "Server",
       senders: "Mittenti",
       spools: "Spool",
-      detectSpools: "Spool avanzati"
-    }
+      detectSpools: "Spool avanzati",
+    },
   },
   fleet: {
     workstations: "Postazioni di lavoro",
@@ -458,7 +467,8 @@ export default {
     periodMonthly: "Mensile",
     periodAnnual: "Annuale",
     powerPeriodAria: "Periodo di consumo",
-    powerDisclaimer: "Stima basata su profilo fisso/portatile, {hours} h/giorno, {days} g/mese, tariffa {price}/kWh.",
+    powerDisclaimer:
+      "Stima basata su profilo fisso/portatile, {hours} h/giorno, {days} g/mese, tariffa {price}/kWh.",
     powerPerMonth: "al mese",
     powerPerYear: "all'anno",
     powerEstimatedCost: "costo stimato",
@@ -492,7 +502,7 @@ export default {
     health: {
       controlled: "Parco sotto controllo",
       vigilance: "Punti da monitorare",
-      watch: "Parco da tenere sotto osservazione"
+      watch: "Parco da tenere sotto osservazione",
     },
     chartLabels: {
       notSpecified: "Non specificato",
@@ -526,8 +536,8 @@ export default {
       disk512to1tb: "512 GB – 1 TB",
       disk1tbPlus: "1 TB e oltre",
       powerDesktop: "PC fisso",
-      powerGeneric: "Postazione generica"
-    }
+      powerGeneric: "Postazione generica",
+    },
   },
   profile: {
     eyebrow: "Account",
@@ -538,7 +548,8 @@ export default {
     identityTitle: "Identità",
     identityDesc: "Aggiorna le informazioni di accesso e di visualizzazione.",
     coordinatesTitle: "Recapiti",
-    coordinatesDesc: "Email e numeri di telefono condivisi con il team Veritas. L'email preferita viene usata anche per l'accesso.",
+    coordinatesDesc:
+      "Email e numeri di telefono condivisi con il team Veritas. L'email preferita viene usata anche per l'accesso.",
     coordinatesEmpty: "Nessun recapito inserito. Clicca Modifica per aggiungerne.",
     editCoordinates: "Modifica",
     saveCoordinates: "Salva",
@@ -561,11 +572,14 @@ export default {
       enabled: "Attivato",
       pending: "Configurazione in corso",
       off: "Disattivato",
-      enabledDesc: "Il tuo account è protetto da un codice monouso generato da un'app di autenticazione.",
-      pendingDesc: "La configurazione MFA è stata avviata ma non completata. Scansiona il QR code e convalida un codice.",
-      offDesc: "Aggiungi un livello di sicurezza con Microsoft Authenticator, Google Authenticator o un'app compatibile TOTP.",
+      enabledDesc:
+        "Il tuo account è protetto da un codice monouso generato da un'app di autenticazione.",
+      pendingDesc:
+        "La configurazione MFA è stata avviata ma non completata. Scansiona il QR code e convalida un codice.",
+      offDesc:
+        "Aggiungi un livello di sicurezza con Microsoft Authenticator, Google Authenticator o un'app compatibile TOTP.",
       continueSetup: "Continua la configurazione",
-      enable: "Attiva MFA"
+      enable: "Attiva MFA",
     },
     loadError: "Impossibile caricare il profilo",
     modals: {
@@ -574,27 +588,27 @@ export default {
         title: "Modifica nome visualizzato",
         label: "Nome visualizzato",
         hint: "Da 2 a 50 caratteri.",
-        placeholder: "Il tuo nome"
+        placeholder: "Il tuo nome",
       },
       email: {
         title: "Modifica email",
         label: "Indirizzo email",
         hint: "Deve essere univoco sulla piattaforma.",
-        placeholder: "nome@azienda.com"
+        placeholder: "nome@azienda.com",
       },
       password: {
         title: "Cambia password",
         label: "Nuova password",
         hint: "Almeno 6 caratteri.",
         confirmLabel: "Conferma password",
-        confirmAction: "Aggiorna"
+        confirmAction: "Aggiorna",
       },
       portalEmail: {
         title: "Modifica email di accesso",
         desc: "L'email preferita diventerà il tuo identificativo di accesso al portale dopo il salvataggio.",
         previous: "Email precedente",
         next: "Nuova email preferita",
-        confirmAction: "Conferma e salva"
+        confirmAction: "Conferma e salva",
       },
       mfa: {
         title: "Configura autenticazione a due fattori",
@@ -602,8 +616,8 @@ export default {
         qrAlt: "QR code MFA",
         manualKey: "Chiave manuale:",
         codePlaceholder: "000000",
-        enable: "Attiva MFA"
-      }
+        enable: "Attiva MFA",
+      },
     },
     toast: {
       usernameTooShort: "Il nome visualizzato deve contenere almeno 2 caratteri.",
@@ -621,8 +635,8 @@ export default {
       contactIncomplete: "Completa o rimuovi i recapiti vuoti prima di salvare.",
       mfaSetupError: "Errore durante la configurazione MFA.",
       mfaEnabled: "Autenticazione a due fattori attivata.",
-      mfaInvalidCode: "Codice non valido."
-    }
+      mfaInvalidCode: "Codice non valido.",
+    },
   },
   ticket: {
     status: {
@@ -631,35 +645,35 @@ export default {
       pending: "In attesa",
       in_progress: "In corso",
       resolved: "Risolto",
-      closed: "Chiuso"
+      closed: "Chiuso",
     },
     priority: {
       low: "Bassa",
       normal: "Normale",
       high: "Alta",
-      urgent: "Urgente"
+      urgent: "Urgente",
     },
     types: {
       incident: {
         label: "Incidente",
-        hint: "Guasto o interruzione del servizio"
+        hint: "Guasto o interruzione del servizio",
       },
       demande: {
         label: "Richiesta",
-        hint: "Esigenza o domanda"
+        hint: "Esigenza o domanda",
       },
       probleme: {
         label: "Problema",
-        hint: "Causa radice ricorrente"
+        hint: "Causa radice ricorrente",
       },
       changement: {
         label: "Modifica",
-        hint: "Modifica pianificata"
-      }
+        hint: "Modifica pianificata",
+      },
     },
     typeLabels: {
       probleme: "Problema",
-      changement: "Modifica"
+      changement: "Modifica",
     },
     channels: {
       web: "Portale clienti",
@@ -667,18 +681,18 @@ export default {
       email: "Email",
       chat: "Chat",
       api: "API",
-      whatsapp: "WhatsApp"
+      whatsapp: "WhatsApp",
     },
     statusFilters: {
       action_required: "Azione richiesta",
       open: "Aperti",
       all: "Tutti",
       resolved: "Risolti",
-      closed: "Chiusi"
+      closed: "Chiusi",
     },
     badges: {
       validationRequired: "Convalida richiesta",
-      actionRequired: "Azione richiesta"
+      actionRequired: "Azione richiesta",
     },
     list: {
       eyebrow: "Supporto",
@@ -705,7 +719,7 @@ export default {
       rated: "Valutazione inviata",
       notRated: "Non valutato",
       openTicketAria: "Apri ticket {id}",
-      loadError: "Impossibile caricare i ticket."
+      loadError: "Impossibile caricare i ticket.",
     },
     detail: {
       loading: "Caricamento ticket…",
@@ -721,7 +735,8 @@ export default {
       editMessageAria: "Modifica messaggio",
       editMessageTitle: "Modifica messaggio",
       validationQuestion: "La soluzione proposta ti soddisfa?",
-      validationMeta: "Conferma se il problema è risolto oppure rifiuta per un ulteriore intervento.",
+      validationMeta:
+        "Conferma se il problema è risolto oppure rifiuta per un ulteriore intervento.",
       validationCommentPlaceholder: "Commento facoltativo…",
       rejectResolution: "No, il problema persiste",
       acceptResolution: "Sì, è risolto",
@@ -736,7 +751,8 @@ export default {
       ticketFinishedTitle: "Ticket {status}",
       ticketFinishedText: "Puoi consultare la cronologia ma non puoi più inviare nuovi messaggi.",
       satisfactionInviteTitle: "La tua opinione conta",
-      satisfactionInviteText: "Condividi la tua esperienza in pochi secondi · il tuo feedback ci aiuta a migliorare il supporto.",
+      satisfactionInviteText:
+        "Condividi la tua esperienza in pochi secondi · il tuo feedback ci aiuta a migliorare il supporto.",
       giveFeedback: "Lascia un feedback",
       thanksTitle: "Grazie per il tuo feedback!",
       thanksText: "La tua valutazione è stata registrata",
@@ -761,7 +777,8 @@ export default {
       starNoteLabel: "Valutazione",
       starNoteFor: "Valutazione · {label}",
       validationAccepted: "Grazie! Il ticket è stato chiuso.",
-      validationRejected: "Il tuo feedback è stato inviato al supporto. Il ticket è di nuovo aperto.",
+      validationRejected:
+        "Il tuo feedback è stato inviato al supporto. Il ticket è di nuovo aperto.",
       validationError: "Impossibile salvare la tua risposta.",
       satisfactionIncomplete: "Valuta ogni criterio da 1 a 5 stelle.",
       satisfactionThanks: "Grazie per il tuo feedback!",
@@ -774,7 +791,7 @@ export default {
       messageEmpty: "Il messaggio non può essere vuoto.",
       messageEdited: "Messaggio aggiornato.",
       messageEditError: "Impossibile modificare il messaggio.",
-      loadError: "Impossibile caricare il ticket."
+      loadError: "Impossibile caricare il ticket.",
     },
     infoPanel: {
       aria: "Informazioni ticket",
@@ -800,19 +817,25 @@ export default {
       respondedAt: "Risposta:",
       activity: "Attività",
       messages: "Messaggi:",
-      feedbackRecorded: "Feedback registrato"
+      feedbackRecorded: "Feedback registrato",
     },
     create: {
       eyebrow: "Helpdesk",
       pageTitle: "Nuovo ticket di supporto",
-      pageSubtitle: "Descrivi la tua richiesta affinché il team di supporto possa aiutarti rapidamente.",
+      pageSubtitle:
+        "Descrivi la tua richiesta affinché il team di supporto possa aiutarti rapidamente.",
       createBtn: "Crea ticket",
       creating: "Creazione…",
       dropTitle: "Trascina qui i file per allegarli al ticket",
       dropHint: "{formats} · 15 MB max per file, {max} max",
       tipsTitle: "Suggerimenti",
       tipsAria: "Mostra suggerimenti di compilazione",
-      tips: ["Descrivi con precisione il problema o l'esigenza, includendo il contesto aziendale.", "Indica l'impatto sulla tua attività (persone coinvolte, servizi interessati).", "Elenca le azioni già tentate per accelerare la diagnosi.", "Allega screenshot o documenti utili al supporto."],
+      tips: [
+        "Descrivi con precisione il problema o l'esigenza, includendo il contesto aziendale.",
+        "Indica l'impatto sulla tua attività (persone coinvolte, servizi interessati).",
+        "Elenca le azioni già tentate per accelerare la diagnosi.",
+        "Allega screenshot o documenti utili al supporto.",
+      ],
       detailsTitle: "Dettagli del ticket",
       formSectionTitle: "Modulo",
       noForms: "Nessun modulo di dichiarazione disponibile al momento.",
@@ -826,7 +849,7 @@ export default {
         changeType: "Cambia tipo",
         changeForm: "Cambia modulo",
         loadingForms: "Caricamento moduli…",
-        noForms: "Nessun modulo disponibile per questo tipo."
+        noForms: "Nessun modulo disponibile per questo tipo.",
       },
       subject: "Oggetto",
       description: "Descrizione dettagliata",
@@ -836,12 +859,12 @@ export default {
       issueNatureOptions: {
         hardware: "Hardware",
         software: "Software",
-        unsure: "Non lo so"
+        unsure: "Non lo so",
       },
       issueNatureLabels: {
         hardware: "Hardware",
         software: "Software",
-        unsure: "Non specificato"
+        unsure: "Non specificato",
       },
       documents: "Documenti",
       dropFilesTitle: "Trascina i file qui o sfoglia",
@@ -902,11 +925,12 @@ export default {
       confirmCreate: "Conferma creazione",
       titlePlaceholders: {
         incident: "Postazione irraggiungibile · errore di rete all'avvio",
-        demande: "Creazione account per nuovo collaboratore"
+        demande: "Creazione account per nuovo collaboratore",
       },
       descriptionPlaceholders: {
         incident: "Descrivi il problema e il suo impatto sulla tua attività.",
-        demande: "Specifica la tua esigenza, il contesto aziendale e la data desiderata, se applicabile."
+        demande:
+          "Specifica la tua esigenza, il contesto aziendale e la data desiderata, se applicabile.",
       },
       loadDashboardError: "Impossibile caricare i dati aziendali.",
       invalidAttachment: "Allegato non valido",
@@ -918,30 +942,30 @@ export default {
       attachmentsFailed: "Ticket creato, ma gli allegati non sono stati inviati.",
       createError: "Impossibile creare il ticket.",
       contactSlotFrom: "Dal {date} alle {time}{note}",
-      contactSlotRange: "{date} · {start} – {end}{note}"
+      contactSlotRange: "{date} · {start} – {end}{note}",
     },
     satisfactionCriteria: {
       responsiveness: {
         label: "Reattività",
-        hint: "Rapidità di gestione e follow-up della richiesta"
+        hint: "Rapidità di gestione e follow-up della richiesta",
       },
       solution_quality: {
         label: "Qualità della soluzione",
-        hint: "Pertinenza ed efficacia della risoluzione fornita"
+        hint: "Pertinenza ed efficacia della risoluzione fornita",
       },
       communication: {
         label: "Comunicazione",
-        hint: "Chiarezza, ascolto e cortesia negli scambi"
+        hint: "Chiarezza, ascolto e cortesia negli scambi",
       },
       professionalism: {
         label: "Professionalità",
-        hint: "Competenza e atteggiamento del team di supporto"
+        hint: "Competenza e atteggiamento del team di supporto",
       },
       overall: {
         label: "Impressione generale",
-        hint: "La tua soddisfazione complessiva su questa richiesta"
-      }
-    }
+        hint: "La tua soddisfazione complessiva su questa richiesta",
+      },
+    },
   },
   vault: {
     eyebrow: "Cassaforte",
@@ -957,7 +981,8 @@ export default {
     emptyDocumentsTitle: "Nessun documento",
     emptyDocumentsHint: "Il team di supporto può caricare qui fatture, contratti, guide e report.",
     emptySecretsTitle: "Nessun accesso condiviso",
-    emptySecretsHint: "Il supporto può condividere qui una password o un accesso temporaneo, con scadenza e limiti di visualizzazione.",
+    emptySecretsHint:
+      "Il supporto può condividere qui una password o un accesso temporaneo, con scadenza e limiti di visualizzazione.",
     expiresAt: "Scade il {date}",
     viewsRemainingOne: "{remaining} visualizzazione rimanente su {max}",
     viewsRemainingMany: "{remaining} visualizzazioni rimanenti su {max}",
@@ -971,7 +996,8 @@ export default {
     loginLabel: "Nome utente",
     secretLabel: "Password / segreto",
     revealMeta: "Scade il {date} · {views}",
-    revealWarning: "Non condividere questo segreto via email non crittografata. Puoi richiederne l'eliminazione immediata una volta utilizzato.",
+    revealWarning:
+      "Non condividere questo segreto via email non crittografata. Puoi richiederne l'eliminazione immediata una volta utilizzato.",
     deleteAccess: "Elimina questo accesso",
     deleting: "Eliminazione…",
     deleteSuccess: "Accesso eliminato.",
@@ -993,8 +1019,8 @@ export default {
       Rapport: "Report",
       Contrat: "Contratto",
       Procédure: "Procedura",
-      Autre: "Altro"
-    }
+      Autre: "Altro",
+    },
   },
   knowledgeBase: {
     eyebrow: "Risorse",
@@ -1050,6 +1076,6 @@ export default {
     helpfulThanks: "Grazie per il feedback.",
     helpfulError: "Impossibile salvare il feedback.",
     allCategories: "Tutte le categorie",
-    commentsSharedHint: "I commenti sono visibili ai contatti della vostra azienda."
-  }
+    commentsSharedHint: "I commenti sono visibili ai contatti della vostra azienda.",
+  },
 };

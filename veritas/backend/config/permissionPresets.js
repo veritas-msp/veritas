@@ -1,4 +1,8 @@
-import { PERMISSION_CATALOG_NORMALIZED, permissionKey, enforcePermissionDependencies } from "./permissionCatalog.js";
+import {
+  PERMISSION_CATALOG_NORMALIZED,
+  permissionKey,
+  enforcePermissionDependencies,
+} from "./permissionCatalog.js";
 
 function keysWhere(predicate) {
   const set = new Set();
@@ -14,14 +18,28 @@ function allKeys() {
   return keysWhere(() => true);
 }
 
-const DETAIL_WORK_GROUPS = new Set(["clients_detail", "contacts_detail", "prestataires_detail", "tickets_detail", "sales_detail"]);
+const DETAIL_WORK_GROUPS = new Set([
+  "clients_detail",
+  "contacts_detail",
+  "prestataires_detail",
+  "tickets_detail",
+  "sales_detail",
+]);
 
 function isViewAction(action) {
   return action.action === "view";
 }
 
 function readerKeys() {
-  return keysWhere((g, a) => !g.adminOnly && g.group !== "admin_panel" && isViewAction(a) && g.group !== "vault" && g.group !== "tabs" && g.group !== "knowledge_base");
+  return keysWhere(
+    (g, a) =>
+      !g.adminOnly &&
+      g.group !== "admin_panel" &&
+      isViewAction(a) &&
+      g.group !== "vault" &&
+      g.group !== "tabs" &&
+      g.group !== "knowledge_base",
+  );
 }
 
 function collaboratorKeys() {
@@ -29,12 +47,37 @@ function collaboratorKeys() {
     if (g.adminOnly || g.group === "admin_panel") return false;
     if (g.group === "vault" || g.group === "tabs" || g.group === "knowledge_base") return false;
     if (["view", "create", "edit", "export"].includes(a.action)) return true;
-    if (DETAIL_WORK_GROUPS.has(g.group) && !["delete", "credits", "all_customer_feedback"].includes(a.action)) {
+    if (
+      DETAIL_WORK_GROUPS.has(g.group) &&
+      !["delete", "credits", "all_customer_feedback"].includes(a.action)
+    ) {
       return !["ai_runbook", "ai_suggest", "exclude", "split"].includes(a.action);
     }
     if (g.group === "home") return true;
     if (g.group === "planning" && a.action !== "open_ticket") return true;
-    if (["public_views", "manage_views", "customer_feedback", "notes", "tags", "sites", "solutions", "devices", "add_contact", "add_prestataire", "schedule_event", "portal", "tasks", "report", "public_reply", "edit_messages", "request_validation", "macro", "resolve"].includes(a.action)) {
+    if (
+      [
+        "public_views",
+        "manage_views",
+        "customer_feedback",
+        "notes",
+        "tags",
+        "sites",
+        "solutions",
+        "devices",
+        "add_contact",
+        "add_prestataire",
+        "schedule_event",
+        "portal",
+        "tasks",
+        "report",
+        "public_reply",
+        "edit_messages",
+        "request_validation",
+        "macro",
+        "resolve",
+      ].includes(a.action)
+    ) {
       return true;
     }
     return false;
@@ -96,11 +139,17 @@ const PRESET_BUILDERS = {
   lecteur: readerKeys,
   reader: readerKeys,
   "read only": readerKeys,
-  readonly: readerKeys
+  readonly: readerKeys,
 };
 
 export function normalizeProfileName(name) {
-  return String(name || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[_-]+/g, " ").replace(/\s+/g, " ").trim();
+  return String(name || "")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/[_-]+/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
 }
 
 export function getPresetForProfile(profileName) {
@@ -117,7 +166,12 @@ export function isSuperAdminPresetProfile(profileName) {
 /** Admin-level profiles (Super Admin / Administrator): the only ones allowed to grant admin-level access. */
 export function isAdminLevelProfile(profileName) {
   const key = normalizeProfileName(profileName);
-  return isSuperAdminPresetProfile(profileName) || key === "admin" || key === "administrateur" || key === "administrator";
+  return (
+    isSuperAdminPresetProfile(profileName) ||
+    key === "admin" ||
+    key === "administrateur" ||
+    key === "administrator"
+  );
 }
 
 /** @deprecated Use isSuperAdminPresetProfile — kept for call sites that locked "admin" before. */

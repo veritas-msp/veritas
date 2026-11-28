@@ -26,7 +26,9 @@ export default function EquipmentCategoryTile({
       aria-pressed={selected}
       aria-selected={selected}
     >
-      {selected ? <Icon icon="mdi:check-circle" className={styles.categoryCheck} aria-hidden /> : null}
+      {selected ? (
+        <Icon icon="mdi:check-circle" className={styles.categoryCheck} aria-hidden />
+      ) : null}
       <span className={styles.categoryIconWrap} aria-hidden>
         <EquipmentHoverIcon
           Animated={Animated}

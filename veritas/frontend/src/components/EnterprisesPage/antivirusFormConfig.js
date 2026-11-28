@@ -1,4 +1,8 @@
-import { getEndpointSecurityIntegrations, getIntegrationById, isIntegrationConfigured } from "../AdminPage/integrationsCatalog";
+import {
+  getEndpointSecurityIntegrations,
+  getIntegrationById,
+  isIntegrationConfigured,
+} from "../AdminPage/integrationsCatalog";
 export const ANTIVIRUS_MANUAL_PROVIDER = {
   id: "manual",
   integrationId: null,
@@ -9,7 +13,7 @@ export const ANTIVIRUS_MANUAL_PROVIDER = {
   status: "available",
   isManual: true,
   supportsGlobal: false,
-  supportsDedicated: false
+  supportsDedicated: false,
 };
 export function catalogIntegrationToAntivirusProvider(integration) {
   return {
@@ -25,7 +29,7 @@ export function catalogIntegrationToAntivirusProvider(integration) {
     proOnly: Boolean(integration.proOnly),
     supportsGlobal: integration.status === "available",
     supportsDedicated: integration.status === "available",
-    catalogIntegration: integration
+    catalogIntegration: integration,
   };
 }
 export function getAntivirusProviderOptions() {
@@ -34,9 +38,13 @@ export function getAntivirusProviderOptions() {
 export const ANTIVIRUS_PROVIDERS = getAntivirusProviderOptions();
 export function getAntivirusProvider(providerId) {
   if (providerId === "manual") return ANTIVIRUS_MANUAL_PROVIDER;
-  return getAntivirusProviderOptions().find(provider => provider.id === providerId) || null;
+  return getAntivirusProviderOptions().find((provider) => provider.id === providerId) || null;
 }
-export function resolveProviderGlobalConfigured(providerId, settingsMap = {}, apiGlobalStatus = {}) {
+export function resolveProviderGlobalConfigured(
+  providerId,
+  settingsMap = {},
+  apiGlobalStatus = {},
+) {
   if (!providerId || providerId === "manual") return false;
   if (providerId === "bitdefender") {
     return Boolean(apiGlobalStatus.bitdefender);
@@ -52,26 +60,31 @@ export function inferProviderIdFromSolution(solution) {
     return "bitdefender";
   }
   const name = (solution.solution || solution.nom || solution.name || "").toLowerCase();
-  const match = getEndpointSecurityIntegrations().find(integration => name.includes(integration.id) || name.includes(integration.name.toLowerCase()));
+  const match = getEndpointSecurityIntegrations().find(
+    (integration) => name.includes(integration.id) || name.includes(integration.name.toLowerCase()),
+  );
   if (match) return match.id;
   return "manual";
 }
 export function buildAntivirusNavSections({
   selectedProviderId,
   globalConfigured = false,
-  visibleTenantMode = null
+  visibleTenantMode = null,
 }) {
-  const sections = [{
-    id: "overview",
-    label: "Solution enregistrée",
-    description: "Pour ce client",
-    icon: "mdi:view-list-outline"
-  }, {
-    id: "solution",
-    label: "Solution paramétrable",
-    description: "Fournisseurs",
-    icon: "mdi:shield-check-outline"
-  }];
+  const sections = [
+    {
+      id: "overview",
+      label: "Solution enregistrée",
+      description: "Pour ce client",
+      icon: "mdi:view-list-outline",
+    },
+    {
+      id: "solution",
+      label: "Solution paramétrable",
+      description: "Fournisseurs",
+      icon: "mdi:shield-check-outline",
+    },
+  ];
   const provider = getAntivirusProvider(selectedProviderId);
   if (selectedProviderId && selectedProviderId !== "manual" && provider?.supportsDedicated) {
     if (visibleTenantMode === "reseller") {
@@ -82,21 +95,21 @@ export function buildAntivirusNavSections({
           ? "Intégration configurée en administration"
           : "Non configuré en administration",
         icon: "mdi:store-cog-outline",
-        disabled: !globalConfigured
+        disabled: !globalConfigured,
       });
     } else if (visibleTenantMode === "dedicated") {
       sections.push({
         id: "dedicated",
         label: "Tenant dédié",
         description: "Identifiants API propres au client",
-        icon: "mdi:shield-key-outline"
+        icon: "mdi:shield-key-outline",
       });
       if (selectedProviderId === "bitdefender") {
         sections.push({
           id: "guide",
           label: "Guide",
           description: "Obtenir une clé API",
-          icon: "mdi:book-open-outline"
+          icon: "mdi:book-open-outline",
         });
       }
     }
@@ -105,12 +118,12 @@ export function buildAntivirusNavSections({
       id: "manual",
       label: "Saisie manuelle",
       description: "Licences et expiration",
-      icon: "mdi:form-textbox"
+      icon: "mdi:form-textbox",
     });
   }
   return sections;
 }
 export const ANTIVIRUS_FORM_SECTIONS = buildAntivirusNavSections({
   selectedProviderId: "bitdefender",
-  globalConfigured: true
+  globalConfigured: true,
 });

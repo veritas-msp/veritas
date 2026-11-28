@@ -8,7 +8,7 @@ import hubStyles from "./AdminNotificationsHub.module.css";
 
 const HUB_VIEW_DEFS = [
   { key: "contract-modules", icon: "mdi:puzzle-outline" },
-  { key: "equipment-families", icon: "mdi:devices" }
+  { key: "equipment-families", icon: "mdi:devices" },
 ];
 
 function normalizeView(view) {
@@ -25,12 +25,12 @@ export default function AdminFicheConfigPage({ initialView = "contract-modules" 
 
   const tabs = useMemo(
     () =>
-      HUB_VIEW_DEFS.map(def => ({
+      HUB_VIEW_DEFS.map((def) => ({
         key: def.key,
         label: panelCopy.items[def.key]?.label || def.key,
-        icon: def.icon
+        icon: def.icon,
       })),
-    [panelCopy]
+    [panelCopy],
   );
 
   useEffect(() => {
@@ -53,7 +53,9 @@ export default function AdminFicheConfigPage({ initialView = "contract-modules" 
       tabs={tabs}
       activeTab={activeView}
       onTabChange={setActiveView}
-      tabsAriaLabel={panelCopy.items["fiche-config"]?.label || panelCopy.items["nav-client-config"]?.label}
+      tabsAriaLabel={
+        panelCopy.items["fiche-config"]?.label || panelCopy.items["nav-client-config"]?.label
+      }
       fill
     >
       <div className={hubStyles.panel} data-page-fill>

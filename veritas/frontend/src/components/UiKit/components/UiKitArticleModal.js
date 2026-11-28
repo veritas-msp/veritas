@@ -16,7 +16,7 @@ function collapsedTransform(metrics, origin) {
   const dy = origin.top + origin.height / 2 - (metrics.top + metrics.height / 2);
   const scale = Math.min(
     origin.width / Math.max(metrics.width, 1),
-    origin.height / Math.max(metrics.height, 1)
+    origin.height / Math.max(metrics.height, 1),
   );
   const safe = Math.max(0.12, Math.min(scale, 1));
   return `translate(${dx}px, ${dy}px) scale(${safe})`;
@@ -32,7 +32,7 @@ export default function UiKitArticleModal({
   absoluteDate = "",
   closeLabel = "Fermer",
   openSourceLabel = "Ouvrir sur le site",
-  emptySnippet = "Aucun résumé disponible."
+  emptySnippet = "Aucun résumé disponible.",
 }) {
   const kept = useRef(article);
   const keptOrigin = useRef(origin);
@@ -60,8 +60,14 @@ export default function UiKitArticleModal({
     const height = Math.max(node.offsetHeight, node.scrollHeight, 1);
     const left = Math.max(20, (window.innerWidth - width) / 2);
     const top = Math.max(20, (window.innerHeight - height) / 2);
-    setMetrics(prev => {
-      if (prev && prev.top === top && prev.left === left && prev.width === width && prev.height === height) {
+    setMetrics((prev) => {
+      if (
+        prev &&
+        prev.top === top &&
+        prev.left === left &&
+        prev.width === width &&
+        prev.height === height
+      ) {
         return prev;
       }
       return { top, left, width, height };
@@ -92,7 +98,7 @@ export default function UiKitArticleModal({
 
   useEffect(() => {
     if (!present) return undefined;
-    const onKey = e => {
+    const onKey = (e) => {
       if (e.key === "Escape") onClose?.();
     };
     const prev = document.body.style.overflow;
@@ -116,10 +122,10 @@ export default function UiKitArticleModal({
     <div
       className={`${homeStyles.modalOverlay}${expanded ? ` ${homeStyles.modalOverlayOn}` : ""}`}
       role="presentation"
-      onMouseDown={event => {
+      onMouseDown={(event) => {
         backdropArmedRef.current = event.target === event.currentTarget;
       }}
-      onClick={event => {
+      onClick={(event) => {
         if (event.target !== event.currentTarget || !backdropArmedRef.current) return;
         if (performance.now() - openedAtRef.current < 450) return;
         onClose?.();
@@ -131,13 +137,13 @@ export default function UiKitArticleModal({
         role="dialog"
         aria-modal="true"
         aria-labelledby="uikit-article-title"
-        onClick={e => e.stopPropagation()}
+        onClick={(e) => e.stopPropagation()}
         style={{
           top: placed.top,
           left: placed.left,
           width: placed.width,
           visibility: metrics ? "visible" : "hidden",
-          transform: expanded || !from ? "none" : collapsedTransform(metrics, from)
+          transform: expanded || !from ? "none" : collapsedTransform(metrics, from),
         }}
       >
         <header className={homeStyles.modalHeader}>
@@ -152,7 +158,12 @@ export default function UiKitArticleModal({
               </time>
             ) : null}
           </div>
-          <button type="button" className={homeStyles.modalClose} onClick={onClose} aria-label={closeLabel}>
+          <button
+            type="button"
+            className={homeStyles.modalClose}
+            onClick={onClose}
+            aria-label={closeLabel}
+          >
             <Icon icon="mdi:close" aria-hidden />
           </button>
         </header>
@@ -191,6 +202,6 @@ export default function UiKitArticleModal({
         </footer>
       </div>
     </div>,
-    document.body
+    document.body,
   );
 }

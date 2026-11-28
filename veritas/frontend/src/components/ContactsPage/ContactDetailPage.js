@@ -2,7 +2,16 @@ import React, { useState, useEffect, useLayoutEffect, useRef, useMemo, useCallba
 import { useParams } from "react-router-dom";
 import { Icon } from "@iconify/react";
 import { toast } from "react-toastify";
-import { fetchClientsList, addContactTag, removeContactTag, deleteContact, addContactMembership, removeContactMembership, fetchContactLogs, purgeContactLogs } from "../../api/clients";
+import {
+  fetchClientsList,
+  addContactTag,
+  removeContactTag,
+  deleteContact,
+  addContactMembership,
+  removeContactMembership,
+  fetchContactLogs,
+  purgeContactLogs,
+} from "../../api/clients";
 import ActivityJournalPanel from "../shared/ActivityJournalPanel/ActivityJournalPanel";
 import { fetchTickets } from "../../api/tickets";
 import styles from "../EnterprisesPage/EnterpriseDetailPage.module.css";
@@ -19,14 +28,17 @@ import ContactFormModal from "./ContactFormModal";
 import ContactCompanyModal from "./ContactCompanyModal";
 import ContactDeleteModal from "./ContactDeleteModal";
 import ClientTagModal from "../EnterprisesPage/ClientTagModal";
-import { EnterpriseOverviewTabButton, EnterpriseQuickActionButton } from "../EnterprisesPage/EnterpriseFinderTabIcon";
+import {
+  EnterpriseOverviewTabButton,
+  EnterpriseQuickActionButton,
+} from "../EnterprisesPage/EnterpriseFinderTabIcon";
 import {
   UiKitEmptyState,
   UiKitScrollFadeShell,
   UiKitTable,
   uiKitLayoutsStyles as finderKit,
   uiKitTableStyles as tableKit,
-  useFinderNavIndicator
+  useFinderNavIndicator,
 } from "../UiKit";
 import { formatTableDate } from "../../utils/tableDateFormat";
 import { getTicketSlaDisplay } from "../../utils/ticketSlaUtils";
@@ -34,7 +46,12 @@ import { formatRelativeFrench } from "../EquipementPage/checkmkMonitoringUtils";
 import { useVeritasEdition } from "../../hooks/useVeritasEdition";
 import { usePermissions } from "../../contexts/PermissionsContext";
 import { useAppLocale } from "../../hooks/useAppGeneralSettings";
-import { getContactDetailCopy, getContactStatusLocalized, getPrestationCategoryLabel as getPrestationCategoryLabelI18n, interpolate } from "./contactDetailI18n";
+import {
+  getContactDetailCopy,
+  getContactStatusLocalized,
+  getPrestationCategoryLabel as getPrestationCategoryLabelI18n,
+  interpolate,
+} from "./contactDetailI18n";
 import { getTicketStatusLabel } from "../EnterprisesPage/enterpriseDetailI18n";
 import { getContactSexeLabelLocalized } from "./contactFormModalI18n";
 import ProFeatureLock from "../Misc/ProFeature/ProFeatureLock";
@@ -42,7 +59,10 @@ import ProFeatureBadge from "../Misc/ProFeature/ProFeatureBadge";
 import { isSalesTicket } from "../../utils/salesTicketUtils";
 import ProFeaturePromoModal from "../Misc/ProFeature/ProFeaturePromoModal";
 import { setProFeaturePromoHandler } from "../Misc/ProFeature/proFeatureUtils";
-import { normalizeContactCommunications, sortCommunicationsByType } from "../../utils/contactCommunications";
+import {
+  normalizeContactCommunications,
+  sortCommunicationsByType,
+} from "../../utils/contactCommunications";
 import PageGuideTour from "../PageGuide/PageGuideTour";
 import { getContactDetailGuideSteps } from "../PageGuide/contactDetailGuideSteps";
 import { useRegisterPageGuide } from "../../hooks/useRegisterPageGuide";
@@ -51,7 +71,7 @@ import {
   DETAIL_CACHE_NS,
   getDetailCache,
   invalidateDetailCache,
-  setDetailCache
+  setDetailCache,
 } from "../../utils/detailPageCache";
 import { getListCache, LIST_CACHE_NS } from "../../utils/listPageCache";
 import {
@@ -60,7 +80,7 @@ import {
   readContactDetailUi,
   writeContactDetailUi,
   writeContactDetailUiScroll,
-  flushContactDetailUiScroll
+  flushContactDetailUiScroll,
 } from "../../utils/contactDetailUiState";
 import CrmDetailPageSkeleton from "../EnterprisesPage/CrmDetailPageSkeleton";
 import { getSiteDisplayName, normalizeClientSites } from "../../utils/clientSites";
@@ -70,15 +90,20 @@ function resolveInitialContactCache(contactId, contactData) {
   const cached = getDetailCache(DETAIL_CACHE_NS.contact, contactId);
   if (cached?.contact && String(cached.contact.id) === String(contactId)) return cached;
   // Navigation from list often passes the full contact row as contactData.
-  if (contactData?.id && String(contactData.id) === String(contactId) && (contactData.nom != null || contactData.prenom != null)) {
+  if (
+    contactData?.id &&
+    String(contactData.id) === String(contactId) &&
+    (contactData.nom != null || contactData.prenom != null)
+  ) {
     return {
       contact: contactData,
-      client: contactData.client_name || contactData.client_id
-        ? {
-            id: contactData.client_id || null,
-            name: contactData.client_name || `Client #${contactData.client_id}`
-          }
-        : null,
+      client:
+        contactData.client_name || contactData.client_id
+          ? {
+              id: contactData.client_id || null,
+              name: contactData.client_name || `Client #${contactData.client_id}`,
+            }
+          : null,
       formData: {
         nom: contactData.nom || "",
         prenom: contactData.prenom || "",
@@ -87,23 +112,24 @@ function resolveInitialContactCache(contactId, contactData) {
         telephone: contactData.telephone || "",
         poste: contactData.poste || "",
         statut: contactData.statut || "actif",
-        client_id: contactData.client_id || null
+        client_id: contactData.client_id || null,
       },
-      tags: Array.isArray(contactData.tags) ? contactData.tags : []
+      tags: Array.isArray(contactData.tags) ? contactData.tags : [],
     };
   }
   const list = getListCache(LIST_CACHE_NS.contacts);
   if (Array.isArray(list)) {
-    const row = list.find(item => String(item?.id) === String(contactId));
+    const row = list.find((item) => String(item?.id) === String(contactId));
     if (row) {
       return {
         contact: row,
-        client: row.client_name || row.client_id
-          ? {
-              id: row.client_id || null,
-              name: row.client_name || `Client #${row.client_id}`
-            }
-          : null,
+        client:
+          row.client_name || row.client_id
+            ? {
+                id: row.client_id || null,
+                name: row.client_name || `Client #${row.client_id}`,
+              }
+            : null,
         formData: {
           nom: row.nom || "",
           prenom: row.prenom || "",
@@ -112,9 +138,9 @@ function resolveInitialContactCache(contactId, contactData) {
           telephone: row.telephone || "",
           poste: row.poste || "",
           statut: row.statut || "actif",
-          client_id: row.client_id || null
+          client_id: row.client_id || null,
         },
-        tags: Array.isArray(row.tags) ? row.tags : []
+        tags: Array.isArray(row.tags) ? row.tags : [],
       };
     }
   }
@@ -130,13 +156,22 @@ function SidebarSectionHeader({
   locked = false,
   controlsId,
   actions = null,
-  panelStyles
+  panelStyles,
 }) {
   const handleToggle = () => {
     onToggle?.();
   };
-  return <div className={`${panelStyles.sidebarCollapseHeader} ${locked ? panelStyles.sidebarCollapseHeaderLocked : ""}`.trim()}>
-      <button type="button" className={panelStyles.sidebarCollapseMain} onClick={handleToggle} aria-expanded={locked ? false : expanded} aria-controls={controlsId || undefined}>
+  return (
+    <div
+      className={`${panelStyles.sidebarCollapseHeader} ${locked ? panelStyles.sidebarCollapseHeaderLocked : ""}`.trim()}
+    >
+      <button
+        type="button"
+        className={panelStyles.sidebarCollapseMain}
+        onClick={handleToggle}
+        aria-expanded={locked ? false : expanded}
+        aria-controls={controlsId || undefined}
+      >
         <span className={panelStyles.sidebarInfoTitle}>
           {title}
           {count != null ? <span className={panelStyles.sidebarSectionCount}>{count}</span> : null}
@@ -144,23 +179,33 @@ function SidebarSectionHeader({
         </span>
       </button>
       {actions ? <div className={panelStyles.sidebarHeaderActions}>{actions}</div> : null}
-      <button type="button" className={panelStyles.sidebarCollapseChevronBtn} onClick={handleToggle} tabIndex={-1} aria-hidden="true">
-        <Icon icon={!locked && expanded ? "mdi:chevron-up" : "mdi:chevron-down"} className={panelStyles.sidebarCollapseChevron} />
+      <button
+        type="button"
+        className={panelStyles.sidebarCollapseChevronBtn}
+        onClick={handleToggle}
+        tabIndex={-1}
+        aria-hidden="true"
+      >
+        <Icon
+          icon={!locked && expanded ? "mdi:chevron-up" : "mdi:chevron-down"}
+          className={panelStyles.sidebarCollapseChevron}
+        />
       </button>
-    </div>;
+    </div>
+  );
 }
-const normalizePhone = value => {
+const normalizePhone = (value) => {
   let normalized = (value || "").toString().trim();
   if (normalized.startsWith("'")) {
     normalized = normalized.slice(1);
   }
   return normalized.replace(/[^\d+]/g, "");
 };
-const toTelHref = value => {
+const toTelHref = (value) => {
   const normalized = normalizePhone(value);
   return normalized ? `tel:${normalized}` : "";
 };
-const toMailtoHref = value => {
+const toMailtoHref = (value) => {
   const email = (value || "").toString().trim();
   return email ? `mailto:${encodeURIComponent(email)}` : "";
 };
@@ -170,26 +215,30 @@ function formatContactName(contact, fallback = "Contact") {
   if (prenom && nom) return `${prenom} ${nom}`;
   return nom || prenom || fallback;
 }
-const DEMO_PRESTATION_TICKETS = [{
-  id: "demo-prestation-1",
-  ticket_number: "1284",
-  category: "prestation-intervention-site",
-  status: "new",
-  created_at: new Date(Date.now() - 86400000 * 3).toISOString()
-}, {
-  id: "demo-prestation-2",
-  ticket_number: "1271",
-  category: "prestation-formation",
-  status: "in_progress",
-  created_at: new Date(Date.now() - 86400000 * 8).toISOString()
-}];
-const isPrestationTicket = ticket => isSalesTicket(ticket);
-const normalizeTicketStatus = status => status === "open" ? "new" : status;
-const isOpenTicket = ticket => {
+const DEMO_PRESTATION_TICKETS = [
+  {
+    id: "demo-prestation-1",
+    ticket_number: "1284",
+    category: "prestation-intervention-site",
+    status: "new",
+    created_at: new Date(Date.now() - 86400000 * 3).toISOString(),
+  },
+  {
+    id: "demo-prestation-2",
+    ticket_number: "1271",
+    category: "prestation-formation",
+    status: "in_progress",
+    created_at: new Date(Date.now() - 86400000 * 8).toISOString(),
+  },
+];
+const isPrestationTicket = (ticket) => isSalesTicket(ticket);
+const normalizeTicketStatus = (status) => (status === "open" ? "new" : status);
+const isOpenTicket = (ticket) => {
   const status = normalizeTicketStatus(ticket?.status);
   return !["resolved", "closed"].includes(status);
 };
-const getPrestationCategoryLabel = (category, locale) => getPrestationCategoryLabelI18n(category, locale);
+const getPrestationCategoryLabel = (category, locale) =>
+  getPrestationCategoryLabelI18n(category, locale);
 
 /** Segmented Tous / Ouverts / Clos — pastille glissante comme fiche entreprise */
 function ActivityStatusSegmented({ value, onChange, options, ariaLabel }) {
@@ -202,16 +251,16 @@ function ActivityStatusSegmented({ value, onChange, options, ariaLabel }) {
     const update = () => {
       const active = root.querySelector('[aria-pressed="true"]');
       if (!active) {
-        setIndicator(prev => (prev.ready ? { ...prev, ready: false } : prev));
+        setIndicator((prev) => (prev.ready ? { ...prev, ready: false } : prev));
         return;
       }
       const next = {
         left: active.offsetLeft,
         width: active.offsetWidth,
-        ready: true
+        ready: true,
       };
-      setIndicator(prev =>
-        prev.left === next.left && prev.width === next.width && prev.ready ? prev : next
+      setIndicator((prev) =>
+        prev.left === next.left && prev.width === next.width && prev.ready ? prev : next,
       );
     };
     update();
@@ -236,12 +285,12 @@ function ActivityStatusSegmented({ value, onChange, options, ariaLabel }) {
           className={styles.macosSegmentIndicator}
           style={{
             transform: `translateX(${indicator.left}px)`,
-            width: indicator.width
+            width: indicator.width,
           }}
           aria-hidden
         />
       ) : null}
-      {options.map(option => (
+      {options.map((option) => (
         <button
           key={option.id}
           type="button"
@@ -256,21 +305,12 @@ function ActivityStatusSegmented({ value, onChange, options, ariaLabel }) {
   );
 }
 
-export default function ContactDetailPage({
-  onNavigate,
-  contactData
-}) {
-  const {
-    contactId: urlContactId
-  } = useParams();
+export default function ContactDetailPage({ onNavigate, contactData }) {
+  const { contactId: urlContactId } = useParams();
   const locale = useAppLocale();
   const copy = useMemo(() => getContactDetailCopy(locale), [locale]);
-  const {
-    isCommunity
-  } = useVeritasEdition();
-  const {
-    can
-  } = usePermissions();
+  const { isCommunity } = useVeritasEdition();
+  const { can } = usePermissions();
   const canEditContact = can("contacts_detail.edit");
   const canDeleteContact = can("contacts_detail.delete");
   const canManagePortal = can("contacts_detail.portal");
@@ -280,13 +320,13 @@ export default function ContactDetailPage({
   const resolvedContactId = contactData?.contactId || contactData?.id || urlContactId || null;
   const initialContactUi = useMemo(
     () => readContactDetailUi(resolvedContactId),
-    [resolvedContactId]
+    [resolvedContactId],
   );
   const initialCachedContact = useMemo(
     () => resolveInitialContactCache(resolvedContactId, contactData),
     // Snapshot once per mount for this contact id
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [resolvedContactId]
+    [resolvedContactId],
   );
   const [contact, setContact] = useState(() => initialCachedContact?.contact || null);
   const [loading, setLoading] = useState(() => !initialCachedContact?.contact);
@@ -296,7 +336,7 @@ export default function ContactDetailPage({
   const [contactModalOpen, setContactModalOpen] = useState(false);
   const [contactModalOptions, setContactModalOptions] = useState({
     initialSection: null,
-    seedCommunicationType: null
+    seedCommunicationType: null,
   });
   const [emailSectionExpanded, setEmailSectionExpanded] = useState(false);
   const [phoneSectionExpanded, setPhoneSectionExpanded] = useState(false);
@@ -317,27 +357,30 @@ export default function ContactDetailPage({
     subscribed: contactSubscribed,
     loading: contactSubscribeLoading,
     saving: contactSubscribeSaving,
-    toggleSubscribe: toggleContactSubscribe
+    toggleSubscribe: toggleContactSubscribe,
   } = useEntitySubscription("contact", contact?.id || resolveContactId(), {
     labels: {
       subscribed: copy.subscribe?.subscribedToast || "Abonnement activé",
-      unsubscribed: copy.subscribe?.unsubscribedToast || "Abonnement retiré"
-    }
+      unsubscribed: copy.subscribe?.unsubscribedToast || "Abonnement retiré",
+    },
   });
   const isMountedRef = useRef(true);
   const loadRequestIdRef = useRef(0);
-  const [formData, setFormData] = useState(() => initialCachedContact?.formData || {
-    nom: "",
-    prenom: "",
-    sexe: "",
-    email: "",
-    telephone: "",
-    poste: "",
-    statut: "actif",
-    client_id: null
-  });
+  const [formData, setFormData] = useState(
+    () =>
+      initialCachedContact?.formData || {
+        nom: "",
+        prenom: "",
+        sexe: "",
+        email: "",
+        telephone: "",
+        poste: "",
+        statut: "actif",
+        client_id: null,
+      },
+  );
   const [contactTags, setContactTags] = useState(() =>
-    Array.isArray(initialCachedContact?.tags) ? initialCachedContact.tags : []
+    Array.isArray(initialCachedContact?.tags) ? initialCachedContact.tags : [],
   );
   const [loadingTags, setLoadingTags] = useState(() => !Array.isArray(initialCachedContact?.tags));
   const [tagModalOpen, setTagModalOpen] = useState(false);
@@ -345,22 +388,22 @@ export default function ContactDetailPage({
   const [shareSearchQuery, setShareSearchQuery] = useState("");
   const [shareListFilter, setShareListFilter] = useState("ongoing");
   const [overviewTab, setOverviewTab] = useState(() =>
-    normalizeContactOverviewTab(initialContactUi?.overviewTab)
+    normalizeContactOverviewTab(initialContactUi?.overviewTab),
   );
   const [activitySection, setActivitySection] = useState(() =>
-    normalizeContactActivitySection(initialContactUi?.activitySection)
+    normalizeContactActivitySection(initialContactUi?.activitySection),
   );
   const [activityTabMounted, setActivityTabMounted] = useState(
-    () => normalizeContactOverviewTab(initialContactUi?.overviewTab) === "activity"
+    () => normalizeContactOverviewTab(initialContactUi?.overviewTab) === "activity",
   );
   const [portalTabMounted, setPortalTabMounted] = useState(
-    () => normalizeContactOverviewTab(initialContactUi?.overviewTab) === "portal"
+    () => normalizeContactOverviewTab(initialContactUi?.overviewTab) === "portal",
   );
   const [shareTabMounted, setShareTabMounted] = useState(
-    () => normalizeContactOverviewTab(initialContactUi?.overviewTab) === "share"
+    () => normalizeContactOverviewTab(initialContactUi?.overviewTab) === "share",
   );
   const [logsTabMounted, setLogsTabMounted] = useState(
-    () => normalizeContactOverviewTab(initialContactUi?.overviewTab) === "logs"
+    () => normalizeContactOverviewTab(initialContactUi?.overviewTab) === "logs",
   );
   const [vaultClientId, setVaultClientId] = useState(() => initialContactUi?.vaultClientId || null);
   const [companyModalOpen, setCompanyModalOpen] = useState(false);
@@ -368,10 +411,12 @@ export default function ContactDetailPage({
   const [clientsLoading, setClientsLoading] = useState(false);
   const [addingTag, setAddingTag] = useState(false);
   const [supportTickets, setSupportTickets] = useState(() =>
-    Array.isArray(initialCachedContact?.supportTickets) ? initialCachedContact.supportTickets : []
+    Array.isArray(initialCachedContact?.supportTickets) ? initialCachedContact.supportTickets : [],
   );
   const [prestationTickets, setPrestationTickets] = useState(() =>
-    Array.isArray(initialCachedContact?.prestationTickets) ? initialCachedContact.prestationTickets : []
+    Array.isArray(initialCachedContact?.prestationTickets)
+      ? initialCachedContact.prestationTickets
+      : [],
   );
   const [supportSearchQuery, setSupportSearchQuery] = useState("");
   const [prestationSearchQuery, setPrestationSearchQuery] = useState("");
@@ -380,39 +425,56 @@ export default function ContactDetailPage({
   const [activityPageSize, setActivityPageSize] = useState(50);
   const [activityTablePage, setActivityTablePage] = useState({
     support: 1,
-    prestations: 1
+    prestations: 1,
   });
   const activityControllerRef = useRef(null);
-  const displayCommunications = useMemo(() => sortCommunicationsByType(normalizeContactCommunications(contact || {})), [contact]);
-  const emailCommunications = useMemo(() => displayCommunications.filter(entry => entry.type === "email"), [displayCommunications]);
-  const phoneCommunications = useMemo(() => displayCommunications.filter(entry => entry.type === "telephone"), [displayCommunications]);
+  const displayCommunications = useMemo(
+    () => sortCommunicationsByType(normalizeContactCommunications(contact || {})),
+    [contact],
+  );
+  const emailCommunications = useMemo(
+    () => displayCommunications.filter((entry) => entry.type === "email"),
+    [displayCommunications],
+  );
+  const phoneCommunications = useMemo(
+    () => displayCommunications.filter((entry) => entry.type === "telephone"),
+    [displayCommunications],
+  );
   const contactCompanies = useMemo(() => {
     const linked = Array.isArray(contact?.clients) ? contact.clients : [];
     if (linked.length > 0) {
-      return linked.map(row => ({
-        id: row.id ?? row.client_id,
-        name: row.name || row.client_name || `Client #${row.id ?? row.client_id}`,
-        poste: row.poste || "",
-        is_primary: Boolean(row.is_primary),
-        sites: Array.isArray(row.sites) ? row.sites : [],
-        site_ids: Array.isArray(row.site_ids)
-          ? row.site_ids
-          : Array.isArray(row.sites)
-            ? row.sites.map(site => site.site_id || site.id)
-            : []
-      })).filter(row => row.id != null);
+      return linked
+        .map((row) => ({
+          id: row.id ?? row.client_id,
+          name: row.name || row.client_name || `Client #${row.id ?? row.client_id}`,
+          poste: row.poste || "",
+          is_primary: Boolean(row.is_primary),
+          sites: Array.isArray(row.sites) ? row.sites : [],
+          site_ids: Array.isArray(row.site_ids)
+            ? row.site_ids
+            : Array.isArray(row.sites)
+              ? row.sites.map((site) => site.site_id || site.id)
+              : [],
+        }))
+        .filter((row) => row.id != null);
     }
     if (contact?.client_id || client?.id) {
-      return [{
-        id: contact?.client_id || client?.id,
-        name: contact?.client_name || client?.name || `Client #${contact?.client_id || client?.id}`,
-        poste: contact?.poste || "",
-        is_primary: true
-      }];
+      return [
+        {
+          id: contact?.client_id || client?.id,
+          name:
+            contact?.client_name || client?.name || `Client #${contact?.client_id || client?.id}`,
+          poste: contact?.poste || "",
+          is_primary: true,
+        },
+      ];
     }
     return [];
   }, [contact, client]);
-  const openSupportCount = useMemo(() => supportTickets.filter(isOpenTicket).length, [supportTickets]);
+  const openSupportCount = useMemo(
+    () => supportTickets.filter(isOpenTicket).length,
+    [supportTickets],
+  );
   const openPrestationCount = useMemo(() => {
     const source = isCommunity ? DEMO_PRESTATION_TICKETS : prestationTickets;
     return source.filter(isOpenTicket).length;
@@ -424,7 +486,7 @@ export default function ContactDetailPage({
   }, []);
   const prestationTicketsSource = useMemo(
     () => (isCommunity ? DEMO_PRESTATION_TICKETS : prestationTickets),
-    [isCommunity, prestationTickets]
+    [isCommunity, prestationTickets],
   );
   const matchesActivityStatusFilter = useCallback((ticket, statusFilter) => {
     if (statusFilter === "open") return isOpenTicket(ticket);
@@ -435,9 +497,9 @@ export default function ContactDetailPage({
     const query = supportSearchQuery.trim().toLowerCase();
     const slaOptions = {
       clients: allClients.length ? allClients : client ? [client] : [],
-      now: slaNow
+      now: slaNow,
     };
-    return supportTickets.filter(ticket => {
+    return supportTickets.filter((ticket) => {
       if (!matchesActivityStatusFilter(ticket, supportStatusFilter)) return false;
       if (!query) return true;
       const status = getTicketStatusLabel(normalizeTicketStatus(ticket.status), locale);
@@ -457,16 +519,19 @@ export default function ContactDetailPage({
     slaNow,
     supportSearchQuery,
     supportStatusFilter,
-    supportTickets
+    supportTickets,
   ]);
   const filteredPrestationTickets = useMemo(() => {
     const query = prestationSearchQuery.trim().toLowerCase();
-    return prestationTicketsSource.filter(ticket => {
+    return prestationTicketsSource.filter((ticket) => {
       if (!matchesActivityStatusFilter(ticket, prestationStatusFilter)) return false;
       if (!query) return true;
       const status = getTicketStatusLabel(normalizeTicketStatus(ticket.status), locale);
       const typeLabel = getPrestationCategoryLabel(ticket.category, locale);
-      const haystack = [ticket.ticket_number, typeLabel, status].filter(Boolean).join(" ").toLowerCase();
+      const haystack = [ticket.ticket_number, typeLabel, status]
+        .filter(Boolean)
+        .join(" ")
+        .toLowerCase();
       return haystack.includes(query);
     });
   }, [
@@ -474,119 +539,132 @@ export default function ContactDetailPage({
     matchesActivityStatusFilter,
     prestationSearchQuery,
     prestationStatusFilter,
-    prestationTicketsSource
+    prestationTicketsSource,
   ]);
-  const getActivityTablePage = useCallback(section => {
-    const page = Number(activityTablePage[section]) || 1;
-    return page < 1 ? 1 : page;
-  }, [activityTablePage]);
+  const getActivityTablePage = useCallback(
+    (section) => {
+      const page = Number(activityTablePage[section]) || 1;
+      return page < 1 ? 1 : page;
+    },
+    [activityTablePage],
+  );
   const setActivitySectionPage = useCallback((section, nextPage) => {
-    setActivityTablePage(prev => ({
+    setActivityTablePage((prev) => ({
       ...prev,
-      [section]: Math.max(1, Number(nextPage) || 1)
+      [section]: Math.max(1, Number(nextPage) || 1),
     }));
   }, []);
-  const paginateActivityList = useCallback((section, list) => {
-    const total = Array.isArray(list) ? list.length : 0;
-    const safePageSize = Math.max(1, Number(activityPageSize) || 50);
-    const totalPages = Math.max(1, Math.ceil(Math.max(total, 1) / safePageSize));
-    const page = Math.min(getActivityTablePage(section), totalPages);
-    const start = (page - 1) * safePageSize;
-    return {
-      page,
-      totalPages,
-      total,
-      safePageSize,
-      pagedList: total === 0 ? [] : list.slice(start, start + safePageSize)
-    };
-  }, [activityPageSize, getActivityTablePage]);
+  const paginateActivityList = useCallback(
+    (section, list) => {
+      const total = Array.isArray(list) ? list.length : 0;
+      const safePageSize = Math.max(1, Number(activityPageSize) || 50);
+      const totalPages = Math.max(1, Math.ceil(Math.max(total, 1) / safePageSize));
+      const page = Math.min(getActivityTablePage(section), totalPages);
+      const start = (page - 1) * safePageSize;
+      return {
+        page,
+        totalPages,
+        total,
+        safePageSize,
+        pagedList: total === 0 ? [] : list.slice(start, start + safePageSize),
+      };
+    },
+    [activityPageSize, getActivityTablePage],
+  );
   const pagedSupportTickets = useMemo(
     () => paginateActivityList("support", filteredSupportTickets),
-    [paginateActivityList, filteredSupportTickets]
+    [paginateActivityList, filteredSupportTickets],
   );
   const pagedPrestationTickets = useMemo(
     () => paginateActivityList("prestations", filteredPrestationTickets),
-    [paginateActivityList, filteredPrestationTickets]
+    [paginateActivityList, filteredPrestationTickets],
   );
   useEffect(() => {
-    setActivityTablePage(prev => ({ ...prev, support: 1 }));
+    setActivityTablePage((prev) => ({ ...prev, support: 1 }));
   }, [supportSearchQuery, supportStatusFilter]);
   useEffect(() => {
-    setActivityTablePage(prev => ({ ...prev, prestations: 1 }));
+    setActivityTablePage((prev) => ({ ...prev, prestations: 1 }));
   }, [prestationSearchQuery, prestationStatusFilter]);
-  const renderActivityPagination = useCallback(sectionMeta => {
-    const { section, total, page, totalPages, safePageSize } = sectionMeta;
-    const rangeStart = total === 0 ? 0 : (page - 1) * safePageSize + 1;
-    const rangeEnd = total === 0 ? 0 : Math.min(page * safePageSize, total);
-    return (
-      <div className={`${equipStyles.pagination} ${equipStyles.paginationEmbedded} ${styles.activityPagination}`}>
-        <div className={equipStyles.paginationLeft}>
-          <span className={equipStyles.paginationLabel}>{copy.activityPerPage || "Par page"}</span>
-          <select
-            className={equipStyles.paginationSelect}
-            value={safePageSize}
-            onChange={e => {
-              setActivityPageSize(Number(e.target.value));
-              setActivitySectionPage(section, 1);
-            }}
-            aria-label={copy.activityPerPage || "Par page"}
-          >
-            <option value={10}>10</option>
-            <option value={25}>25</option>
-            <option value={50}>50</option>
-            <option value={100}>100</option>
-          </select>
-          <span className={equipStyles.paginationInfo}>
-            {interpolate(copy.activityRangeInfo || "{start}–{end} sur {total}", {
-              start: String(rangeStart),
-              end: String(rangeEnd),
-              total: String(total)
-            })}
-          </span>
+  const renderActivityPagination = useCallback(
+    (sectionMeta) => {
+      const { section, total, page, totalPages, safePageSize } = sectionMeta;
+      const rangeStart = total === 0 ? 0 : (page - 1) * safePageSize + 1;
+      const rangeEnd = total === 0 ? 0 : Math.min(page * safePageSize, total);
+      return (
+        <div
+          className={`${equipStyles.pagination} ${equipStyles.paginationEmbedded} ${styles.activityPagination}`}
+        >
+          <div className={equipStyles.paginationLeft}>
+            <span className={equipStyles.paginationLabel}>
+              {copy.activityPerPage || "Par page"}
+            </span>
+            <select
+              className={equipStyles.paginationSelect}
+              value={safePageSize}
+              onChange={(e) => {
+                setActivityPageSize(Number(e.target.value));
+                setActivitySectionPage(section, 1);
+              }}
+              aria-label={copy.activityPerPage || "Par page"}
+            >
+              <option value={10}>10</option>
+              <option value={25}>25</option>
+              <option value={50}>50</option>
+              <option value={100}>100</option>
+            </select>
+            <span className={equipStyles.paginationInfo}>
+              {interpolate(copy.activityRangeInfo || "{start}–{end} sur {total}", {
+                start: String(rangeStart),
+                end: String(rangeEnd),
+                total: String(total),
+              })}
+            </span>
+          </div>
+          <div className={equipStyles.paginationRight}>
+            <button
+              type="button"
+              className={equipStyles.pageBtn}
+              onClick={() => setActivitySectionPage(section, page - 1)}
+              disabled={page <= 1 || total === 0}
+              aria-label={copy.activityPrevPage || "Page précédente"}
+            >
+              <FaChevronLeft />
+            </button>
+            <span className={equipStyles.paginationInfo}>
+              {interpolate(copy.activityPageInfo || "Page {current} / {total}", {
+                current: String(total === 0 ? 0 : page),
+                total: String(total === 0 ? 0 : totalPages),
+              })}
+            </span>
+            <button
+              type="button"
+              className={equipStyles.pageBtn}
+              onClick={() => setActivitySectionPage(section, page + 1)}
+              disabled={page >= totalPages || total === 0}
+              aria-label={copy.activityNextPage || "Page suivante"}
+            >
+              <FaChevronRight />
+            </button>
+          </div>
         </div>
-        <div className={equipStyles.paginationRight}>
-          <button
-            type="button"
-            className={equipStyles.pageBtn}
-            onClick={() => setActivitySectionPage(section, page - 1)}
-            disabled={page <= 1 || total === 0}
-            aria-label={copy.activityPrevPage || "Page précédente"}
-          >
-            <FaChevronLeft />
-          </button>
-          <span className={equipStyles.paginationInfo}>
-            {interpolate(copy.activityPageInfo || "Page {current} / {total}", {
-              current: String(total === 0 ? 0 : page),
-              total: String(total === 0 ? 0 : totalPages)
-            })}
-          </span>
-          <button
-            type="button"
-            className={equipStyles.pageBtn}
-            onClick={() => setActivitySectionPage(section, page + 1)}
-            disabled={page >= totalPages || total === 0}
-            aria-label={copy.activityNextPage || "Page suivante"}
-          >
-            <FaChevronRight />
-          </button>
-        </div>
-      </div>
-    );
-  }, [
-    copy.activityNextPage,
-    copy.activityPageInfo,
-    copy.activityPerPage,
-    copy.activityPrevPage,
-    copy.activityRangeInfo,
-    setActivitySectionPage
-  ]);
+      );
+    },
+    [
+      copy.activityNextPage,
+      copy.activityPageInfo,
+      copy.activityPerPage,
+      copy.activityPrevPage,
+      copy.activityRangeInfo,
+      setActivitySectionPage,
+    ],
+  );
   const renderActivityToolbar = useCallback(
     (searchValue, onSearchChange, statusFilter, onStatusFilterChange) => {
       const placeholder = copy.activitySearchPlaceholder || "Rechercher";
       const statusOptions = [
         { id: "all", label: copy.activityFilterAll || "Tous" },
         { id: "open", label: copy.activityFilterOpen || "Ouverts" },
-        { id: "closed", label: copy.activityFilterClosed || "Clos" }
+        { id: "closed", label: copy.activityFilterClosed || "Clos" },
       ];
       return (
         <div
@@ -599,7 +677,7 @@ export default function ContactDetailPage({
                 type="text"
                 className={equipStyles.embeddedSearchInput}
                 value={searchValue}
-                onChange={event => onSearchChange(event.target.value)}
+                onChange={(event) => onSearchChange(event.target.value)}
                 placeholder={placeholder}
                 aria-label={placeholder}
               />
@@ -614,7 +692,9 @@ export default function ContactDetailPage({
                 </button>
               ) : null}
             </div>
-            <div className={`${equipStyles.embeddedSearchActions} ${styles.activityToolbarActions}`}>
+            <div
+              className={`${equipStyles.embeddedSearchActions} ${styles.activityToolbarActions}`}
+            >
               <ActivityStatusSegmented
                 value={statusFilter}
                 onChange={onStatusFilterChange}
@@ -632,42 +712,55 @@ export default function ContactDetailPage({
       copy.activityFilterClosed,
       copy.activityFilterOpen,
       copy.activityFilterStatusAria,
-      copy.activitySearchPlaceholder
-    ]
+      copy.activitySearchPlaceholder,
+    ],
   );
   const contactGuideSteps = useMemo(() => {
-    const steps = getContactDetailGuideSteps({
-      showActivity: () => setOverviewTab("activity"),
-      showPortal: () => setOverviewTab("portal"),
-      showShare: () => setOverviewTab("share")
-    }, locale);
+    const steps = getContactDetailGuideSteps(
+      {
+        showActivity: () => setOverviewTab("activity"),
+        showPortal: () => setOverviewTab("portal"),
+        showShare: () => setOverviewTab("share"),
+      },
+      locale,
+    );
     if (contact?.id && (contact?.client_id || contactCompanies.length > 0)) return steps;
-    return steps.filter(step => step.target !== '[data-guide="contact-shared-access"]');
+    return steps.filter((step) => step.target !== '[data-guide="contact-shared-access"]');
   }, [locale, contact?.id, contact?.client_id, contactCompanies.length]);
   useEffect(() => {
     const preferred = contact?.client_id || contactCompanies[0]?.id || null;
-    setVaultClientId(prev => {
-      if (prev && contactCompanies.some(c => String(c.id) === String(prev))) return prev;
+    setVaultClientId((prev) => {
+      if (prev && contactCompanies.some((c) => String(c.id) === String(prev))) return prev;
       return preferred;
     });
   }, [contact?.client_id, contactCompanies]);
   const availableCompaniesToAdd = useMemo(() => {
-    const linkedIds = new Set(contactCompanies.map(c => String(c.id)));
-    return allClients.filter(c => !linkedIds.has(String(c.id)));
+    const linkedIds = new Set(contactCompanies.map((c) => String(c.id)));
+    return allClients.filter((c) => !linkedIds.has(String(c.id)));
   }, [allClients, contactCompanies]);
   const buildContactSharePayload = () => {
     const fullName = formatContactName(contact, copy.defaultName);
-    const entreprise = contactCompanies.map(c => c.name).filter(Boolean).join(", ") || (client?.name || contact?.client_name || "").toString().trim();
+    const entreprise =
+      contactCompanies
+        .map((c) => c.name)
+        .filter(Boolean)
+        .join(", ") || (client?.name || contact?.client_name || "").toString().trim();
     const telephone = (contact?.telephone || "").toString().trim();
     const email = (contact?.email || "").toString().trim();
     const poste = (contact?.poste || "").toString().trim();
     const lines = copy.share.lines;
-    const payloadLines = [`${lines.contact}: ${fullName}`, entreprise ? `${lines.enterprise}: ${entreprise}` : null, poste ? `${lines.role}: ${poste}` : null, telephone ? `${lines.phone}: ${telephone}` : null, email ? `${lines.email}: ${email}` : null].filter(Boolean);
+    const payloadLines = [
+      `${lines.contact}: ${fullName}`,
+      entreprise ? `${lines.enterprise}: ${entreprise}` : null,
+      poste ? `${lines.role}: ${poste}` : null,
+      telephone ? `${lines.phone}: ${telephone}` : null,
+      email ? `${lines.email}: ${email}` : null,
+    ].filter(Boolean);
     return {
       title: interpolate(copy.share.title, {
-        name: fullName
+        name: fullName,
       }),
-      text: payloadLines.join("\n")
+      text: payloadLines.join("\n"),
     };
   };
   const handleShareContact = async () => {
@@ -676,7 +769,7 @@ export default function ContactDetailPage({
       if (navigator?.share) {
         await navigator.share({
           title: payload.title,
-          text: payload.text
+          text: payload.text,
         });
         return;
       }
@@ -708,9 +801,11 @@ export default function ContactDetailPage({
   const copyCoordValue = async (value, label) => {
     const raw = (value || "").toString().trim();
     if (!raw) {
-      toast.info(interpolate(copy.clipboard.unavailable, {
-        label
-      }));
+      toast.info(
+        interpolate(copy.clipboard.unavailable, {
+          label,
+        }),
+      );
       return;
     }
     try {
@@ -726,13 +821,17 @@ export default function ContactDetailPage({
         document.execCommand("copy");
         document.body.removeChild(textarea);
       }
-      toast.success(interpolate(copy.clipboard.copied, {
-        label
-      }));
+      toast.success(
+        interpolate(copy.clipboard.copied, {
+          label,
+        }),
+      );
     } catch {
-      toast.error(interpolate(copy.clipboard.copyFailed, {
-        label: label.toLowerCase()
-      }));
+      toast.error(
+        interpolate(copy.clipboard.copyFailed, {
+          label: label.toLowerCase(),
+        }),
+      );
     }
   };
   useEffect(() => {
@@ -752,7 +851,7 @@ export default function ContactDetailPage({
     };
   }, [urlContactId, contactData?.contactId, contactData?.id]);
   useEffect(() => {
-    setProFeaturePromoHandler(featureKey => setProPromoFeature(featureKey));
+    setProFeaturePromoHandler((featureKey) => setProPromoFeature(featureKey));
     return () => setProFeaturePromoHandler(null);
   }, []);
   useEffect(() => {
@@ -782,7 +881,7 @@ export default function ContactDetailPage({
     writeContactDetailUi(contact.id, {
       overviewTab,
       activitySection,
-      vaultClientId: vaultClientId || null
+      vaultClientId: vaultClientId || null,
     });
   }, [contact?.id, overviewTab, activitySection, vaultClientId]);
   // Keep-alive after first visit only — eager mount of all panels freezes the UI.
@@ -792,13 +891,10 @@ export default function ContactDetailPage({
     if (overviewTab === "share") setShareTabMounted(true);
     if (overviewTab === "logs") setLogsTabMounted(true);
   }, [overviewTab]);
-  const { trackRef: finderPrimaryTrackRef, indicator: finderPrimaryIndicator } = useFinderNavIndicator([
-    overviewTab
-  ]);
-  const { trackRef: finderActivityTrackRef, indicator: finderActivityIndicator } = useFinderNavIndicator([
-    overviewTab,
-    activitySection
-  ]);
+  const { trackRef: finderPrimaryTrackRef, indicator: finderPrimaryIndicator } =
+    useFinderNavIndicator([overviewTab]);
+  const { trackRef: finderActivityTrackRef, indicator: finderActivityIndicator } =
+    useFinderNavIndicator([overviewTab, activitySection]);
   const [finderSecEnter, setFinderSecEnter] = useState(true);
   const [mainContentEnter, setMainContentEnter] = useState(true);
   useLayoutEffect(() => {
@@ -822,7 +918,7 @@ export default function ContactDetailPage({
       cancelAnimationFrame(innerId);
     };
   }, [overviewTab, activitySection]);
-  const overviewTabPanelClass = tab => {
+  const overviewTabPanelClass = (tab) => {
     if (overviewTab !== tab) return styles.overviewTabPanel;
     return `${styles.overviewTabPanel} ${mainContentEnter ? styles.overviewTabPanelFadeIn : styles.overviewTabPanelFadePending}`.trim();
   };
@@ -838,14 +934,14 @@ export default function ContactDetailPage({
       });
     };
     el.addEventListener("scroll", onScroll, {
-      passive: true
+      passive: true,
     });
     return () => {
       cancelAnimationFrame(frame);
       el.removeEventListener("scroll", onScroll);
       flushContactDetailUiScroll(contactId);
       writeContactDetailUi(contactId, {
-        scrollY: el.scrollTop
+        scrollY: el.scrollTop,
       });
     };
   }, [contact?.id]);
@@ -870,31 +966,28 @@ export default function ContactDetailPage({
   }, [loading, contact?.id]);
   useEffect(() => {
     if (!contact?.client_id || allClients.length === 0) return;
-    const fullClient = allClients.find(item => item.id === contact.client_id);
+    const fullClient = allClients.find((item) => item.id === contact.client_id);
     if (fullClient) setClient(fullClient);
   }, [contact?.client_id, allClients]);
   useEffect(() => {
     if (!contact?.client_id) return;
     ensureClientsLoaded();
   }, [contact?.client_id]);
-  const handleAddContactTag = async ({
-    label,
-    color
-  }) => {
+  const handleAddContactTag = async ({ label, color }) => {
     const trimmed = String(label || "").trim();
     if (!trimmed || !contact?.id || addingTag) return;
     setAddingTag(true);
     try {
       const tag = await addContactTag(contact.id, {
         label: trimmed,
-        color
+        color,
       });
-      setContactTags(prev => {
-        const next = prev.some(t => t.id === tag.id)
+      setContactTags((prev) => {
+        const next = prev.some((t) => t.id === tag.id)
           ? prev
           : [...prev, tag].sort((a, b) => a.label.localeCompare(b.label));
         patchContactExtras(contact.id, {
-          tags: next
+          tags: next,
         });
         return next;
       });
@@ -908,14 +1001,14 @@ export default function ContactDetailPage({
       setAddingTag(false);
     }
   };
-  const handleRemoveContactTag = async tagId => {
+  const handleRemoveContactTag = async (tagId) => {
     if (!contact?.id) return;
     try {
       await removeContactTag(contact.id, tagId);
-      setContactTags(prev => {
-        const next = prev.filter(t => t.id !== tagId);
+      setContactTags((prev) => {
+        const next = prev.filter((t) => t.id !== tagId);
         patchContactExtras(contact.id, {
-          tags: next
+          tags: next,
         });
         return next;
       });
@@ -934,7 +1027,7 @@ export default function ContactDetailPage({
     setClientsLoading(true);
     try {
       const clientsData = await fetchClientsList({
-        signal: controller.signal
+        signal: controller.signal,
       });
       if (controller.signal.aborted || !isMountedRef.current) return false;
       setAllClients(Array.isArray(clientsData) ? clientsData : []);
@@ -968,7 +1061,7 @@ export default function ContactDetailPage({
       telephone: fetchedContact.telephone || "",
       poste: fetchedContact.poste || "",
       statut: fetchedContact.statut || "actif",
-      client_id: fetchedContact.client_id || null
+      client_id: fetchedContact.client_id || null,
     };
     const associatedClient =
       extras.client !== undefined
@@ -976,7 +1069,7 @@ export default function ContactDetailPage({
         : fetchedContact.client_name || fetchedContact.client_id
           ? {
               id: fetchedContact.client_id || null,
-              name: fetchedContact.client_name || `Client #${fetchedContact.client_id}`
+              name: fetchedContact.client_name || `Client #${fetchedContact.client_id}`,
             }
           : null;
     const tags = Array.isArray(extras.tags)
@@ -990,42 +1083,46 @@ export default function ContactDetailPage({
     setClient(associatedClient);
     if (Array.isArray(extras.supportTickets)) setSupportTickets(extras.supportTickets);
     if (Array.isArray(extras.prestationTickets)) setPrestationTickets(extras.prestationTickets);
-    if (window.updateTabTitle && (fetchedContact.nom || fetchedContact.prenom || fetchedContact.name)) {
+    if (
+      window.updateTabTitle &&
+      (fetchedContact.nom || fetchedContact.prenom || fetchedContact.name)
+    ) {
       window.updateTabTitle("ContactDetail", {
         contactId: fetchedContact.id,
         id: fetchedContact.id,
         nom: fetchedContact.nom,
         prenom: fetchedContact.prenom,
-        name: fetchedContact.name || undefined
+        name: fetchedContact.name || undefined,
       });
     }
   }, []);
 
   const writeContactCache = useCallback((contactId, snapshot = {}) => {
     if (!contactId || !snapshot?.contact) return;
-    const prev = getDetailCache(DETAIL_CACHE_NS.contact, contactId, {
-      ttlMs: 0
-    }) || {};
+    const prev =
+      getDetailCache(DETAIL_CACHE_NS.contact, contactId, {
+        ttlMs: 0,
+      }) || {};
     const pickArray = (next, fallback) =>
       Array.isArray(next) ? next : Array.isArray(fallback) ? fallback : undefined;
     setDetailCache(DETAIL_CACHE_NS.contact, contactId, {
       contact: snapshot.contact,
-      client: snapshot.client !== undefined ? snapshot.client : prev.client ?? null,
+      client: snapshot.client !== undefined ? snapshot.client : (prev.client ?? null),
       formData: snapshot.formData !== undefined ? snapshot.formData : prev.formData || null,
       tags: pickArray(snapshot.tags, prev.tags) || [],
       supportTickets: pickArray(snapshot.supportTickets, prev.supportTickets) || [],
-      prestationTickets: pickArray(snapshot.prestationTickets, prev.prestationTickets) || []
+      prestationTickets: pickArray(snapshot.prestationTickets, prev.prestationTickets) || [],
     });
   }, []);
   const patchContactExtras = useCallback((contactId, patch) => {
     if (!contactId || !patch || typeof patch !== "object") return;
     const current = getDetailCache(DETAIL_CACHE_NS.contact, contactId, {
-      ttlMs: 0
+      ttlMs: 0,
     });
     if (current?.contact) {
       setDetailCache(DETAIL_CACHE_NS.contact, contactId, {
         ...current,
-        ...patch
+        ...patch,
       });
       return;
     }
@@ -1035,20 +1132,24 @@ export default function ContactDetailPage({
         ...(pendingContactExtrasRef.current?.contactId === String(contactId)
           ? pendingContactExtrasRef.current.patch
           : {}),
-        ...patch
-      }
+        ...patch,
+      },
     };
   }, []);
-  const flushPendingContactExtras = useCallback(contactId => {
-    const pending = pendingContactExtrasRef.current;
-    if (!pending || String(pending.contactId) !== String(contactId)) return;
-    pendingContactExtrasRef.current = null;
-    patchContactExtras(contactId, pending.patch);
-  }, [patchContactExtras]);
+  const flushPendingContactExtras = useCallback(
+    (contactId) => {
+      const pending = pendingContactExtrasRef.current;
+      if (!pending || String(pending.contactId) !== String(contactId)) return;
+      pendingContactExtrasRef.current = null;
+      patchContactExtras(contactId, pending.patch);
+    },
+    [patchContactExtras],
+  );
 
-  const loadContactData = async signal => {
+  const loadContactData = async (signal) => {
     const requestId = ++loadRequestIdRef.current;
-    const isCurrentRequest = () => loadRequestIdRef.current === requestId && loadControllerRef.current?.signal === signal;
+    const isCurrentRequest = () =>
+      loadRequestIdRef.current === requestId && loadControllerRef.current?.signal === signal;
     const contactIdToUse = resolveContactId();
     setError(null);
     if (!contactIdToUse) {
@@ -1057,7 +1158,9 @@ export default function ContactDetailPage({
     }
 
     const cached = getDetailCache(DETAIL_CACHE_NS.contact, contactIdToUse);
-    const cacheHit = Boolean(cached?.contact && String(cached.contact.id) === String(contactIdToUse));
+    const cacheHit = Boolean(
+      cached?.contact && String(cached.contact.id) === String(contactIdToUse),
+    );
     if (cacheHit) {
       applyContactSnapshot(cached.contact, cached);
       setLoading(false);
@@ -1075,7 +1178,7 @@ export default function ContactDetailPage({
       const response = await fetch(`${API_BASE_URL}/contacts/${contactIdToUse}`, {
         credentials: "include",
         signal,
-        cache: "no-store"
+        cache: "no-store",
       });
       if (!response.ok) {
         throw new Error(response.statusText || "Error loading contact");
@@ -1090,19 +1193,24 @@ export default function ContactDetailPage({
         telephone: fetchedContact.telephone || "",
         poste: fetchedContact.poste || "",
         statut: fetchedContact.statut || "actif",
-        client_id: fetchedContact.client_id || null
+        client_id: fetchedContact.client_id || null,
       };
-      const associatedClient = fetchedContact.client_name || fetchedContact.client_id ? {
-        id: fetchedContact.client_id || null,
-        name: fetchedContact.client_name || `Client #${fetchedContact.client_id}`
-      } : null;
+      const associatedClient =
+        fetchedContact.client_name || fetchedContact.client_id
+          ? {
+              id: fetchedContact.client_id || null,
+              name: fetchedContact.client_name || `Client #${fetchedContact.client_id}`,
+            }
+          : null;
       const tags = Array.isArray(fetchedContact.tags) ? fetchedContact.tags : [];
       applyContactSnapshot(fetchedContact, {
         formData: newFormData,
         client: associatedClient,
         tags,
         supportTickets: Array.isArray(cached?.supportTickets) ? cached.supportTickets : undefined,
-        prestationTickets: Array.isArray(cached?.prestationTickets) ? cached.prestationTickets : undefined
+        prestationTickets: Array.isArray(cached?.prestationTickets)
+          ? cached.prestationTickets
+          : undefined,
       });
       writeContactCache(contactIdToUse, {
         contact: fetchedContact,
@@ -1110,14 +1218,14 @@ export default function ContactDetailPage({
         formData: newFormData,
         tags,
         supportTickets: Array.isArray(cached?.supportTickets) ? cached.supportTickets : [],
-        prestationTickets: Array.isArray(cached?.prestationTickets) ? cached.prestationTickets : []
+        prestationTickets: Array.isArray(cached?.prestationTickets) ? cached.prestationTickets : [],
       });
       flushPendingContactExtras(contactIdToUse);
       activityControllerRef.current?.abort();
       const activityController = createTrackedAbortController();
       activityControllerRef.current = activityController;
       loadContactActivity(fetchedContact.id, fetchedContact.client_id, activityController.signal, {
-        keepVisible: Array.isArray(cached?.supportTickets)
+        keepVisible: Array.isArray(cached?.supportTickets),
       });
     } catch (err) {
       if (err?.name === "AbortError") return;
@@ -1132,25 +1240,26 @@ export default function ContactDetailPage({
       }
     }
   };
-  const loadContactActivity = async (contactId, clientId, signal, {
-    keepVisible = false
-  } = {}) => {
+  const loadContactActivity = async (contactId, clientId, signal, { keepVisible = false } = {}) => {
     try {
-      const contactTicketRows = await fetchTickets({
-        requesterContactId: contactId,
-        limit: 100
-      }, {
-        signal
-      }).catch(() => []);
+      const contactTicketRows = await fetchTickets(
+        {
+          requesterContactId: contactId,
+          limit: 100,
+        },
+        {
+          signal,
+        },
+      ).catch(() => []);
       if (signal?.aborted || !isMountedRef.current) return;
       const tickets = Array.isArray(contactTicketRows) ? contactTicketRows : [];
-      const supportOnly = tickets.filter(t => !isPrestationTicket(t));
+      const supportOnly = tickets.filter((t) => !isPrestationTicket(t));
       const prestationsOnly = isCommunity ? [] : tickets.filter(isPrestationTicket);
       setPrestationTickets(prestationsOnly);
       setSupportTickets(supportOnly);
       patchContactExtras(contactId, {
         supportTickets: supportOnly,
-        prestationTickets: prestationsOnly
+        prestationTickets: prestationsOnly,
       });
     } catch (err) {
       if (err?.name === "AbortError") return;
@@ -1164,72 +1273,78 @@ export default function ContactDetailPage({
   const handleOpenTicket = (ticket, background = false) => {
     if (!ticket?.id || !onNavigate) return;
     const isSales = isSalesTicket(ticket);
-    onNavigate(isSales ? "TicketSalesDetail" : "TicketDetail", {
-      ticketId: ticket.id,
-      ticketNumber: ticket.ticket_number,
-      title: ticket.title,
-      ...(isSales ? {
-        ticketFamily: "sales",
-        fromPage: "TicketSales"
-      } : {
-        ticketFamily: "support",
-        fromPage: "Ticket"
-      })
-    }, background ? {
-      background: true
-    } : undefined);
+    onNavigate(
+      isSales ? "TicketSalesDetail" : "TicketDetail",
+      {
+        ticketId: ticket.id,
+        ticketNumber: ticket.ticket_number,
+        title: ticket.title,
+        ...(isSales
+          ? {
+              ticketFamily: "sales",
+              fromPage: "TicketSales",
+            }
+          : {
+              ticketFamily: "support",
+              fromPage: "Ticket",
+            }),
+      },
+      background
+        ? {
+            background: true,
+          }
+        : undefined,
+    );
   };
   const handleOpenEditModal = async (options = {}) => {
     const ok = await ensureClientsLoaded();
     if (!ok) return;
     setContactModalOptions({
       initialSection: options.initialSection || null,
-      seedCommunicationType: options.seedCommunicationType || null
+      seedCommunicationType: options.seedCommunicationType || null,
     });
     setContactModalOpen(true);
   };
   const handleQuickCreateTicket = () => {
     if (!canCreateTicket || !onNavigate || !contact?.id) return;
     const clientId =
-      vaultClientId ||
-      contact.client_id ||
-      contactCompanies[0]?.id ||
-      client?.id ||
-      null;
+      vaultClientId || contact.client_id || contactCompanies[0]?.id || client?.id || null;
     if (!clientId) {
       toast.warn(
         copy.toast?.createTicketNeedEnterprise ||
           copy.quickActions?.createTicketNeedEnterprise ||
-          "Rattachez le contact à une entreprise pour créer un ticket."
+          "Rattachez le contact à une entreprise pour créer un ticket.",
       );
       return;
     }
     onNavigate("TicketCreate", {
       clientId,
-      contactId: contact.id
+      contactId: contact.id,
     });
   };
-  const handleOpenAddCommunication = type => {
+  const handleOpenAddCommunication = (type) => {
     handleOpenEditModal({
       initialSection: "coordinates",
-      seedCommunicationType: type
+      seedCommunicationType: type,
     });
   };
   const handleContactModalClose = () => {
     setContactModalOpen(false);
     setContactModalOptions({
       initialSection: null,
-      seedCommunicationType: null
+      seedCommunicationType: null,
     });
   };
-  const handleContactModalSuccess = updated => {
+  const handleContactModalSuccess = (updated) => {
     if (updated?.id) {
-      setContact(prev => {
+      setContact((prev) => {
         const next = {
           ...(prev || {}),
           ...updated,
           tags: Array.isArray(updated.tags) ? updated.tags : prev?.tags || [],
-          portal_email: prev?.portal_user_id ? updated.email || prev.portal_email : prev?.portal_email
+          portal_email: prev?.portal_user_id
+            ? updated.email || prev.portal_email
+            : prev?.portal_email,
         };
         const form = {
           nom: updated.nom || "",
@@ -1239,15 +1354,24 @@ export default function ContactDetailPage({
           telephone: updated.telephone || "",
           poste: updated.poste || "",
           statut: updated.statut || "actif",
-          client_id: updated.client_id ?? null
+          client_id: updated.client_id ?? null,
         };
         setFormData(form);
         let nextClient = null;
-        if (updated.client_name || updated.client_id || Array.isArray(updated.clients) && updated.clients.length > 0) {
-          const primary = Array.isArray(updated.clients) ? updated.clients.find(c => c.is_primary) || updated.clients[0] : null;
+        if (
+          updated.client_name ||
+          updated.client_id ||
+          (Array.isArray(updated.clients) && updated.clients.length > 0)
+        ) {
+          const primary = Array.isArray(updated.clients)
+            ? updated.clients.find((c) => c.is_primary) || updated.clients[0]
+            : null;
           nextClient = {
             id: updated.client_id ?? primary?.id ?? primary?.client_id ?? null,
-            name: updated.client_name || primary?.name || (updated.client_id ? `Client #${updated.client_id}` : "")
+            name:
+              updated.client_name ||
+              primary?.name ||
+              (updated.client_id ? `Client #${updated.client_id}` : ""),
           };
           setClient(nextClient);
         }
@@ -1258,7 +1382,7 @@ export default function ContactDetailPage({
           formData: form,
           tags: next.tags,
           supportTickets: previousCache.supportTickets || [],
-          prestationTickets: previousCache.prestationTickets || []
+          prestationTickets: previousCache.prestationTickets || [],
         });
         return next;
       });
@@ -1270,29 +1394,34 @@ export default function ContactDetailPage({
     if (!onNavigate || !target?.id) return;
     onNavigate("ContratDetail", {
       clientId: target.id,
-      name: target.name
+      name: target.name,
     });
   };
-  const applyMembershipResult = updatedContact => {
+  const applyMembershipResult = (updatedContact) => {
     if (!updatedContact?.id) return;
     let nextClient = null;
     if (updatedContact.client_id || Array.isArray(updatedContact.clients)) {
-      const primary = Array.isArray(updatedContact.clients) ? updatedContact.clients.find(c => c.is_primary) || updatedContact.clients[0] : null;
+      const primary = Array.isArray(updatedContact.clients)
+        ? updatedContact.clients.find((c) => c.is_primary) || updatedContact.clients[0]
+        : null;
       nextClient = {
         id: updatedContact.client_id ?? primary?.id ?? primary?.client_id ?? null,
-        name: updatedContact.client_name || primary?.name || (updatedContact.client_id ? `Client #${updatedContact.client_id}` : "")
+        name:
+          updatedContact.client_name ||
+          primary?.name ||
+          (updatedContact.client_id ? `Client #${updatedContact.client_id}` : ""),
       };
       setClient(nextClient);
-      setFormData(prev => ({
+      setFormData((prev) => ({
         ...prev,
-        client_id: updatedContact.client_id ?? prev.client_id
+        client_id: updatedContact.client_id ?? prev.client_id,
       }));
     }
-    setContact(prev => {
+    setContact((prev) => {
       const next = {
         ...(prev || {}),
         ...updatedContact,
-        tags: Array.isArray(updatedContact.tags) ? updatedContact.tags : prev?.tags || []
+        tags: Array.isArray(updatedContact.tags) ? updatedContact.tags : prev?.tags || [],
       };
       const previousCache = getDetailCache(DETAIL_CACHE_NS.contact, updatedContact.id) || {};
       writeContactCache(updatedContact.id, {
@@ -1301,18 +1430,18 @@ export default function ContactDetailPage({
         formData: previousCache.formData || null,
         tags: next.tags,
         supportTickets: previousCache.supportTickets || [],
-        prestationTickets: previousCache.prestationTickets || []
+        prestationTickets: previousCache.prestationTickets || [],
       });
       return next;
     });
     window.dispatchEvent(new Event("refreshContacts"));
   };
-  const handleAddCompanyMembership = async clientRow => {
+  const handleAddCompanyMembership = async (clientRow) => {
     if (!contact?.id || !clientRow?.id || membershipBusy) return;
     setMembershipBusy(true);
     try {
       const updated = await addContactMembership(contact.id, {
-        client_id: clientRow.id
+        client_id: clientRow.id,
       });
       applyMembershipResult(updated);
       setCompanyModalOpen(false);
@@ -1323,7 +1452,7 @@ export default function ContactDetailPage({
       setMembershipBusy(false);
     }
   };
-  const handleRemoveCompanyMembership = async clientId => {
+  const handleRemoveCompanyMembership = async (clientId) => {
     if (!contact?.id || !clientId || membershipBusy) return;
     setMembershipBusy(true);
     try {
@@ -1367,9 +1496,9 @@ export default function ContactDetailPage({
     const titleHint = formatContactName(
       {
         prenom: contactData?.prenom,
-        nom: contactData?.nom
+        nom: contactData?.nom,
       },
-      ""
+      "",
     );
     return (
       <CrmDetailPageSkeleton
@@ -1387,18 +1516,25 @@ export default function ContactDetailPage({
     );
   }
   if (error || !contact) {
-    return <div className={`${styles.contratDetailPage} ${styles.enterpriseDetailPage} ${contactStyles.contactDetailPage} msp-page-grid`}>
+    return (
+      <div
+        className={`${styles.contratDetailPage} ${styles.enterpriseDetailPage} ${contactStyles.contactDetailPage} msp-page-grid`}
+      >
         <div className={styles.error}>
           <Icon icon="mdi:alert-circle-outline" />
           <span>{error || copy.notFound}</span>
         </div>
-      </div>;
+      </div>
+    );
   }
   const contactStatus = getContactStatusLocalized(formData.statut, locale);
-  const displayName = formatContactName({
-    prenom: formData.prenom,
-    nom: formData.nom
-  }, copy.defaultName);
+  const displayName = formatContactName(
+    {
+      prenom: formData.prenom,
+      nom: formData.nom,
+    },
+    copy.defaultName,
+  );
   const finderSecondaryVisible = overviewTab === "activity";
   const renderActivityEmpty = (icon, text) => (
     <div className={styles.activityEmptyState}>
@@ -1406,7 +1542,11 @@ export default function ContactDetailPage({
     </div>
   );
 
-  return <div ref={pageRootRef} className={`${styles.contratDetailPage} ${styles.enterpriseDetailPage} ${contactStyles.contactDetailPage} msp-page-grid`}>
+  return (
+    <div
+      ref={pageRootRef}
+      className={`${styles.contratDetailPage} ${styles.enterpriseDetailPage} ${contactStyles.contactDetailPage} msp-page-grid`}
+    >
       <header className={styles.pageHero} data-guide="contact-hero">
         <div className={styles.heroTop}>
           <div className={styles.heroIdentityBlock}>
@@ -1414,7 +1554,11 @@ export default function ContactDetailPage({
             <div className={styles.heroIdentityRow}>
               <div className={styles.heroMain}>
                 <span className={styles.heroBrandIcon} aria-hidden>
-                  <Icon icon={formData.sexe ? getContactSexeIcon(formData.sexe) : "mdi:account"} width={16} height={16} />
+                  <Icon
+                    icon={formData.sexe ? getContactSexeIcon(formData.sexe) : "mdi:account"}
+                    width={16}
+                    height={16}
+                  />
                 </span>
                 <div className={styles.heroText}>
                   <h1 className={styles.heroTitle}>
@@ -1428,14 +1572,14 @@ export default function ContactDetailPage({
                       <span className={styles.heroTagsLoading}>{copy.loadingTags}</span>
                     ) : contactTags.length > 0 || canEditContact ? (
                       <span className={styles.heroTitleTags} aria-label={copy.heroMetaAria}>
-                        {contactTags.map(tag => (
+                        {contactTags.map((tag) => (
                           <span
                             key={tag.id}
                             className={styles.heroTagChip}
                             style={{
                               backgroundColor: `${tag.color || "#2b5fab"}18`,
                               borderColor: `${tag.color || "#2b5fab"}55`,
-                              color: tag.color || "#2b5fab"
+                              color: tag.color || "#2b5fab",
                             }}
                           >
                             {tag.label}
@@ -1489,9 +1633,14 @@ export default function ContactDetailPage({
 
       <div className={`${styles.pageBody} ${styles.pageBodyFill}`.trim()}>
         <div className={styles.pageGrid}>
-          <main className={`${styles.mainColumn} ${styles.mainColumnFinder} ${overviewTab === "activity" || overviewTab === "portal" || overviewTab === "share" || overviewTab === "logs" ? styles.mainColumnActivity : ""} ${overviewTab === "logs" ? styles.mainColumnLogs : ""}`.trim()}>
+          <main
+            className={`${styles.mainColumn} ${styles.mainColumnFinder} ${overviewTab === "activity" || overviewTab === "portal" || overviewTab === "share" || overviewTab === "logs" ? styles.mainColumnActivity : ""} ${overviewTab === "logs" ? styles.mainColumnLogs : ""}`.trim()}
+          >
             <div className={`${finderKit.finderLayout} ${styles.enterpriseFinderLayout}`}>
-              <aside className={`${finderKit.finderSidebar} ${styles.enterpriseFinderSidebar}`} aria-label={copy.overviewTabsAria || copy.activityTitle}>
+              <aside
+                className={`${finderKit.finderSidebar} ${styles.enterpriseFinderSidebar}`}
+                aria-label={copy.overviewTabsAria || copy.activityTitle}
+              >
                 <nav
                   ref={finderPrimaryTrackRef}
                   className={`${finderKit.finderPrimary} ${finderKit.finderPrimaryAnimated}`}
@@ -1503,7 +1652,7 @@ export default function ContactDetailPage({
                       className={finderKit.finderNavIndicator}
                       style={{
                         transform: `translate3d(0, ${finderPrimaryIndicator.top}px, 0)`,
-                        height: finderPrimaryIndicator.height
+                        height: finderPrimaryIndicator.height,
                       }}
                       aria-hidden
                     />
@@ -1540,7 +1689,11 @@ export default function ContactDetailPage({
                     iconClassName={finderKit.finderItemIcon}
                     labelClassName={finderKit.finderItemLabel}
                     data-guide="contact-shared-access"
-                    badge={isCommunity ? <ProFeatureBadge variant="inline" className={styles.proBadgeInline} /> : null}
+                    badge={
+                      isCommunity ? (
+                        <ProFeatureBadge variant="inline" className={styles.proBadgeInline} />
+                      ) : null
+                    }
                   />
                   <EnterpriseOverviewTabButton
                     tabId="logs"
@@ -1567,8 +1720,14 @@ export default function ContactDetailPage({
                     <div
                       className={`${finderKit.finderSecReveal} ${finderSecondaryVisible && finderSecEnter ? finderKit.finderSecRevealActive : ""}`.trim()}
                     >
-                      <div className={finderKit.finderSecPanel} hidden={overviewTab !== "activity"} aria-hidden={overviewTab !== "activity"}>
-                        <p className={finderKit.finderSecTitle}>{copy.navSectionActivity || "Sections"}</p>
+                      <div
+                        className={finderKit.finderSecPanel}
+                        hidden={overviewTab !== "activity"}
+                        aria-hidden={overviewTab !== "activity"}
+                      >
+                        <p className={finderKit.finderSecTitle}>
+                          {copy.navSectionActivity || "Sections"}
+                        </p>
                         <nav
                           ref={finderActivityTrackRef}
                           className={`${finderKit.finderSecNav} ${finderKit.finderSecNavAnimated}`}
@@ -1579,7 +1738,7 @@ export default function ContactDetailPage({
                               className={finderKit.finderNavIndicator}
                               style={{
                                 transform: `translate3d(0, ${finderActivityIndicator.top}px, 0)`,
-                                height: finderActivityIndicator.height
+                                height: finderActivityIndicator.height,
                               }}
                               aria-hidden
                             />
@@ -1591,8 +1750,14 @@ export default function ContactDetailPage({
                             tabIndex={overviewTab === "activity" ? undefined : -1}
                             onClick={() => setActivitySection("support")}
                           >
-                            <Icon icon="mdi:ticket-outline" className={finderKit.finderSecItemIcon} aria-hidden />
-                            <span className={finderKit.finderSecItemLabel}>{copy.supportTicketsTitle}</span>
+                            <Icon
+                              icon="mdi:ticket-outline"
+                              className={finderKit.finderSecItemIcon}
+                              aria-hidden
+                            />
+                            <span className={finderKit.finderSecItemLabel}>
+                              {copy.supportTicketsTitle}
+                            </span>
                             <span className={finderKit.finderSecCount}>{openSupportCount}</span>
                           </button>
                           <button
@@ -1602,10 +1767,20 @@ export default function ContactDetailPage({
                             tabIndex={overviewTab === "activity" ? undefined : -1}
                             onClick={() => setActivitySection("prestations")}
                           >
-                            <Icon icon="mdi:briefcase-outline" className={finderKit.finderSecItemIcon} aria-hidden />
-                            <span className={finderKit.finderSecItemLabel}>{copy.prestationsTitle}</span>
-                            {isCommunity ? <ProFeatureBadge variant="inline" className={styles.proBadgeInline} /> : (
-                              <span className={finderKit.finderSecCount}>{openPrestationCount}</span>
+                            <Icon
+                              icon="mdi:briefcase-outline"
+                              className={finderKit.finderSecItemIcon}
+                              aria-hidden
+                            />
+                            <span className={finderKit.finderSecItemLabel}>
+                              {copy.prestationsTitle}
+                            </span>
+                            {isCommunity ? (
+                              <ProFeatureBadge variant="inline" className={styles.proBadgeInline} />
+                            ) : (
+                              <span className={finderKit.finderSecCount}>
+                                {openPrestationCount}
+                              </span>
                             )}
                           </button>
                         </nav>
@@ -1616,408 +1791,531 @@ export default function ContactDetailPage({
               </aside>
 
               <div className={`${finderKit.finderContent} ${styles.enterpriseFinderContent}`}>
-            <div className={styles.mainCommunityPanels}>
-            {activityTabMounted ? (
-            <div
-              className={overviewTabPanelClass("activity")}
-              hidden={overviewTab !== "activity"}
-              style={overviewTab === "activity" ? undefined : { display: "none" }}
-            >
-            <div className={styles.activityLayout} data-guide="contact-activity-panel">
-              <div className={styles.activityUnifiedCard} data-guide="contact-activity-sections" data-activity-section={activitySection}>
-                {activitySection === "support" ? (
-                  <section className={`${styles.activityUnifiedSection} ${styles.activityUnifiedSectionSolo}`} data-activity-section="support">
-                    <div className={`${styles.activityUnifiedBody} ${contactStyles.contactTabBody}`.trim()}>
-                      {renderActivityToolbar(
-                        supportSearchQuery,
-                        setSupportSearchQuery,
-                        supportStatusFilter,
-                        setSupportStatusFilter
-                      )}
-                      <div className={styles.activityTableStack}>
-                        {pagedSupportTickets.total === 0 ? renderActivityEmpty(
-                          "mdi:ticket-outline",
-                          supportTickets.length > 0 && (supportSearchQuery.trim() || supportStatusFilter !== "all")
-                            ? (copy.emptyActivitySearch || copy.emptySupportTickets)
-                            : copy.emptySupportTickets
-                        ) : (
-                          <UiKitTable
-                            fill
-                            className={styles.activityUiKitTable}
-                            fadeTop
-                            fadeTopInset="2.85rem"
-                            deps={[
-                              pagedSupportTickets.total,
-                              pagedSupportTickets.page,
-                              supportSearchQuery,
-                              supportStatusFilter,
-                              activityPageSize
-                            ]}
-                          >
-                            <table className={`${tableKit.table} ${tableKit.tableList} ${styles.dataTable}`.trim()}>
-                              <thead>
-                                <tr>
-                                  <th>
-                                    <span className={`${tableKit.tableThContent} ${styles.activityThContent}`.trim()}>
-                                      {copy.table.number}
-                                    </span>
-                                  </th>
-                                  <th>
-                                    <span className={`${tableKit.tableThContent} ${styles.activityThContent}`.trim()}>
-                                      {copy.table.title}
-                                    </span>
-                                  </th>
-                                  <th>
-                                    <span className={`${tableKit.tableThContent} ${styles.activityThContent}`.trim()}>
-                                      {copy.table.status}
-                                    </span>
-                                  </th>
-                                  {!isCommunity && (
-                                    <th>
-                                      <span className={`${tableKit.tableThContent} ${styles.activityThContent}`.trim()}>
-                                        {copy.table.sla}
-                                      </span>
-                                    </th>
-                                  )}
-                                  <th>
-                                    <span className={`${tableKit.tableThContent} ${styles.activityThContent}`.trim()}>
-                                      {copy.table.updated}
-                                    </span>
-                                  </th>
-                                </tr>
-                              </thead>
-                              <tbody>
-                                {pagedSupportTickets.pagedList.map(ticket => {
-                                  const status = normalizeTicketStatus(ticket.status);
-                                  const sla = getTicketSlaDisplay(ticket, {
-                                    clients: allClients.length ? allClients : client ? [client] : [],
-                                    now: slaNow
-                                  });
-                                  return (
-                                    <tr
-                                      key={ticket.id}
-                                      className={`${tableKit.tableRowClickable} ${styles.dataTableRowClickable}`.trim()}
-                                      onClick={() => handleOpenTicket(ticket)}
-                                      onAuxClick={e => {
-                                        if (e.button === 1) {
-                                          e.preventDefault();
-                                          handleOpenTicket(ticket, true);
-                                        }
-                                      }}
-                                    >
-                                      <td>#{ticket.ticket_number || "-"}</td>
-                                      <td className={styles.activityTitleCell}>{ticket.title || "-"}</td>
-                                      <td>
-                                        <span className={styles.ticketStatusBadge}>
-                                          {getTicketStatusLabel(status, locale)}
-                                        </span>
-                                      </td>
-                                      {!isCommunity && <td>{sla.label}</td>}
-                                      <td className={styles.activityMutedCell}>
-                                        {formatRelativeFrench(ticket.updated_at || ticket.created_at)}
-                                      </td>
-                                    </tr>
-                                  );
-                                })}
-                              </tbody>
-                            </table>
-                          </UiKitTable>
-                        )}
-                        {renderActivityPagination({
-                          section: "support",
-                          total: pagedSupportTickets.total,
-                          page: pagedSupportTickets.page,
-                          totalPages: pagedSupportTickets.totalPages,
-                          safePageSize: pagedSupportTickets.safePageSize
-                        })}
-                      </div>
-                    </div>
-                  </section>
-                ) : null}
-
-                {activitySection === "prestations" ? (
-                  <ProFeatureLock locked={isCommunity} featureLabel={copy.proFeatures.prestations} featureKey="prestations" className={styles.activityUnifiedProLock} badgePosition="none">
-                    <section className={`${styles.activityUnifiedSection} ${styles.activityUnifiedSectionSolo}`} data-activity-section="prestations">
-                      <div className={`${styles.activityUnifiedBody} ${contactStyles.contactTabBody}`.trim()}>
-                        {renderActivityToolbar(
-                          prestationSearchQuery,
-                          setPrestationSearchQuery,
-                          prestationStatusFilter,
-                          setPrestationStatusFilter
-                        )}
-                        <div className={styles.activityTableStack}>
-                          {pagedPrestationTickets.total === 0 ? renderActivityEmpty(
-                            "mdi:briefcase-outline",
-                            prestationTicketsSource.length > 0 && (prestationSearchQuery.trim() || prestationStatusFilter !== "all")
-                              ? (copy.emptyActivitySearch || copy.emptyPrestationTickets)
-                              : copy.emptyPrestationTickets
-                          ) : (
-                            <UiKitTable
-                              fill
-                              className={styles.activityUiKitTable}
-                              fadeTop
-                              fadeTopInset="2.85rem"
-                              deps={[
-                                pagedPrestationTickets.total,
-                                pagedPrestationTickets.page,
-                                prestationSearchQuery,
-                                prestationStatusFilter,
-                                activityPageSize
-                              ]}
-                            >
-                              <table className={`${tableKit.table} ${tableKit.tableList} ${styles.dataTable}`.trim()}>
-                                <thead>
-                                  <tr>
-                                    <th>
-                                      <span className={`${tableKit.tableThContent} ${styles.activityThContent}`.trim()}>
-                                        {copy.table.number}
-                                      </span>
-                                    </th>
-                                    <th>
-                                      <span className={`${tableKit.tableThContent} ${styles.activityThContent}`.trim()}>
-                                        {copy.table.type}
-                                      </span>
-                                    </th>
-                                    <th>
-                                      <span className={`${tableKit.tableThContent} ${styles.activityThContent}`.trim()}>
-                                        {copy.table.status}
-                                      </span>
-                                    </th>
-                                    <th>
-                                      <span className={`${tableKit.tableThContent} ${styles.activityThContent}`.trim()}>
-                                        {copy.table.created}
-                                      </span>
-                                    </th>
-                                  </tr>
-                                </thead>
-                                <tbody>
-                                  {pagedPrestationTickets.pagedList.map(ticket => {
-                                    const status = normalizeTicketStatus(ticket.status);
-                                    return (
-                                      <tr
-                                        key={ticket.id}
-                                        className={
-                                          isCommunity
-                                            ? undefined
-                                            : `${tableKit.tableRowClickable} ${styles.dataTableRowClickable}`.trim()
-                                        }
-                                        onClick={isCommunity ? undefined : () => handleOpenTicket(ticket)}
-                                        onAuxClick={isCommunity ? undefined : e => {
-                                          if (e.button === 1) {
-                                            e.preventDefault();
-                                            handleOpenTicket(ticket, true);
-                                          }
-                                        }}
-                                      >
-                                        <td>#{ticket.ticket_number || "-"}</td>
-                                        <td className={styles.activityTitleCell}>
-                                          {getPrestationCategoryLabel(ticket.category, locale)}
-                                        </td>
-                                        <td>
-                                          <span className={styles.ticketStatusBadge}>
-                                            {getTicketStatusLabel(status, locale)}
-                                          </span>
-                                        </td>
-                                        <td className={styles.activityMutedCell}>
-                                          {formatTableDate(ticket.created_at)}
-                                        </td>
-                                      </tr>
-                                    );
-                                  })}
-                                </tbody>
-                              </table>
-                            </UiKitTable>
-                          )}
-                          {renderActivityPagination({
-                            section: "prestations",
-                            total: pagedPrestationTickets.total,
-                            page: pagedPrestationTickets.page,
-                            totalPages: pagedPrestationTickets.totalPages,
-                            safePageSize: pagedPrestationTickets.safePageSize
-                          })}
-                        </div>
-                      </div>
-                    </section>
-                  </ProFeatureLock>
-                ) : null}
-              </div>
-            </div>
-            </div>
-            ) : null}
-
-            {portalTabMounted ? (
-            <div
-              className={overviewTabPanelClass("portal")}
-              hidden={overviewTab !== "portal"}
-              style={overviewTab === "portal" ? undefined : { display: "none" }}
-            >
-            <div className={styles.activityLayout} data-guide="contact-portal-panel">
-              <div className={styles.activityUnifiedCard}>
-                <section className={`${styles.activityUnifiedSection} ${styles.activityUnifiedSectionSolo}`}>
-                  <div className={`${styles.activityUnifiedBody} ${contactStyles.contactTabBody} ${contactStyles.portalTabContent}`.trim()}>
-                    <ContactPortalSection
-                      contact={contact}
-                      canManage={canManagePortal}
-                      active={overviewTab === "portal"}
-                      onUpdated={() => {
-                      const controller = createTrackedAbortController();
-                      loadControllerRef.current?.abort();
-                      loadControllerRef.current = controller;
-                      loadContactData(controller.signal);
-                    }} />
-                  </div>
-                </section>
-              </div>
-            </div>
-            </div>
-            ) : null}
-
-            {shareTabMounted ? (
-            <div
-              className={overviewTabPanelClass("share")}
-              hidden={overviewTab !== "share"}
-              style={overviewTab === "share" ? undefined : { display: "none" }}
-            >
-            <div className={styles.activityLayout} data-guide="contact-share-panel">
-              <div className={styles.activityUnifiedCard}>
-                <section className={`${styles.activityUnifiedSection} ${styles.activityUnifiedSectionSolo}`}>
-                  <div className={`${styles.activityUnifiedBody} ${contactStyles.contactTabBody}`.trim()}>
-                    {contact?.id && canAccessSharing && (vaultClientId || contact?.client_id || contactCompanies.length > 0) ? (
-                      <div
-                        className={`${equipStyles.hardwarePageEmbedded} ${equipStyles.embeddedFilterBar} ${equipStyles.embeddedFilterBarToolbar} ${styles.activityToolbar} ${contactStyles.contactToolbar}`.trim()}
-                      >
-                        <div className={equipStyles.embeddedSearchWrap}>
-                          <div className={equipStyles.embeddedSearchBox}>
-                            <Icon icon="mdi:magnify" className={equipStyles.embeddedSearchIcon} aria-hidden />
-                            <input
-                              type="text"
-                              className={equipStyles.embeddedSearchInput}
-                              value={shareSearchQuery}
-                              onChange={event => setShareSearchQuery(event.target.value)}
-                              placeholder={copy.activitySearchPlaceholder || "Rechercher"}
-                              aria-label={copy.shareSearchAria || copy.activitySearchPlaceholder || "Rechercher"}
-                            />
-                            {shareSearchQuery ? (
-                              <button
-                                type="button"
-                                className={equipStyles.embeddedSearchClear}
-                                onClick={() => setShareSearchQuery("")}
-                                aria-label={copy.activityClearSearchAria || "Effacer la recherche"}
-                              >
-                                <FaTimes aria-hidden />
-                              </button>
-                            ) : null}
-                          </div>
-                          <div className={`${equipStyles.embeddedSearchActions} ${styles.activityToolbarActions}`}>
-                            <ActivityStatusSegmented
-                              value={shareListFilter}
-                              onChange={setShareListFilter}
-                              options={[
-                                { id: "ongoing", label: copy.shareFilterOngoing || "En cours" },
-                                { id: "archived", label: copy.shareFilterArchived || "Archivé" }
-                              ]}
-                              ariaLabel={copy.shareFilterStatusAria || "Filtrer les partages"}
-                            />
-                            {contactCompanies.length > 1 ? (
-                              <label className={contactStyles.vaultClientFieldCompact}>
-                                <span className={contactStyles.srOnly}>{copy.vaultClientLabel || copy.selectCompany}</span>
-                                <select
-                                  className={contactStyles.vaultClientSelect}
-                                  value={vaultClientId || ""}
-                                  onChange={e => setVaultClientId(e.target.value || null)}
-                                  aria-label={copy.vaultClientLabel || copy.selectCompany}
-                                >
-                                  {contactCompanies.map(company => (
-                                    <option key={company.id} value={company.id}>
-                                      {company.name}
-                                    </option>
-                                  ))}
-                                </select>
-                              </label>
-                            ) : null}
-                            <button
-                              type="button"
-                              className={`${finderKit.btnSquare} ${finderKit.btnSquarePrimary} ${styles.addEquipmentButton}`}
-                              onClick={() => setShareAccessCreateOpen(true)}
-                              aria-label={copy.shareAccess}
-                              disabled={isCommunity || shareListFilter === "archived"}
-                            >
-                              <FaPlus />
-                            </button>
-                          </div>
-                        </div>
-                      </div>
-                    ) : null}
-                    <div className={styles.activityTableStack}>
-                      {contact?.id && (vaultClientId || contact?.client_id || contactCompanies.length > 0) ? (
-                        <ProFeatureLock
-                          locked={isCommunity}
-                          featureLabel={copy.sharedAccessTitle}
-                          featureKey="sharedAccess"
-                          className={styles.activityUnifiedProLock}
-                          badgePosition="none"
+                <div className={styles.mainCommunityPanels}>
+                  {activityTabMounted ? (
+                    <div
+                      className={overviewTabPanelClass("activity")}
+                      hidden={overviewTab !== "activity"}
+                      style={overviewTab === "activity" ? undefined : { display: "none" }}
+                    >
+                      <div className={styles.activityLayout} data-guide="contact-activity-panel">
+                        <div
+                          className={styles.activityUnifiedCard}
+                          data-guide="contact-activity-sections"
+                          data-activity-section={activitySection}
                         >
-                          <VaultSecretsPanel
-                            contactId={contact.id}
-                            clientId={vaultClientId || contact.client_id || contactCompanies[0]?.id}
-                            contactName={formatContactName(contact, copy.defaultName)}
-                            createModalOpen={shareAccessCreateOpen}
-                            onCreateModalChange={setShareAccessCreateOpen}
-                            searchQuery={shareSearchQuery}
-                            listFilter={shareListFilter}
-                          />
-                        </ProFeatureLock>
-                      ) : (
-                        <p className={contactStyles.coordEmpty}>{copy.shareNeedsCompany || copy.coordEmpty}</p>
-                      )}
-                    </div>
-                  </div>
-                </section>
-              </div>
-            </div>
-            </div>
-            ) : null}
+                          {activitySection === "support" ? (
+                            <section
+                              className={`${styles.activityUnifiedSection} ${styles.activityUnifiedSectionSolo}`}
+                              data-activity-section="support"
+                            >
+                              <div
+                                className={`${styles.activityUnifiedBody} ${contactStyles.contactTabBody}`.trim()}
+                              >
+                                {renderActivityToolbar(
+                                  supportSearchQuery,
+                                  setSupportSearchQuery,
+                                  supportStatusFilter,
+                                  setSupportStatusFilter,
+                                )}
+                                <div className={styles.activityTableStack}>
+                                  {pagedSupportTickets.total === 0 ? (
+                                    renderActivityEmpty(
+                                      "mdi:ticket-outline",
+                                      supportTickets.length > 0 &&
+                                        (supportSearchQuery.trim() || supportStatusFilter !== "all")
+                                        ? copy.emptyActivitySearch || copy.emptySupportTickets
+                                        : copy.emptySupportTickets,
+                                    )
+                                  ) : (
+                                    <UiKitTable
+                                      fill
+                                      className={styles.activityUiKitTable}
+                                      fadeTop
+                                      fadeTopInset="2.85rem"
+                                      deps={[
+                                        pagedSupportTickets.total,
+                                        pagedSupportTickets.page,
+                                        supportSearchQuery,
+                                        supportStatusFilter,
+                                        activityPageSize,
+                                      ]}
+                                    >
+                                      <table
+                                        className={`${tableKit.table} ${tableKit.tableList} ${styles.dataTable}`.trim()}
+                                      >
+                                        <thead>
+                                          <tr>
+                                            <th>
+                                              <span
+                                                className={`${tableKit.tableThContent} ${styles.activityThContent}`.trim()}
+                                              >
+                                                {copy.table.number}
+                                              </span>
+                                            </th>
+                                            <th>
+                                              <span
+                                                className={`${tableKit.tableThContent} ${styles.activityThContent}`.trim()}
+                                              >
+                                                {copy.table.title}
+                                              </span>
+                                            </th>
+                                            <th>
+                                              <span
+                                                className={`${tableKit.tableThContent} ${styles.activityThContent}`.trim()}
+                                              >
+                                                {copy.table.status}
+                                              </span>
+                                            </th>
+                                            {!isCommunity && (
+                                              <th>
+                                                <span
+                                                  className={`${tableKit.tableThContent} ${styles.activityThContent}`.trim()}
+                                                >
+                                                  {copy.table.sla}
+                                                </span>
+                                              </th>
+                                            )}
+                                            <th>
+                                              <span
+                                                className={`${tableKit.tableThContent} ${styles.activityThContent}`.trim()}
+                                              >
+                                                {copy.table.updated}
+                                              </span>
+                                            </th>
+                                          </tr>
+                                        </thead>
+                                        <tbody>
+                                          {pagedSupportTickets.pagedList.map((ticket) => {
+                                            const status = normalizeTicketStatus(ticket.status);
+                                            const sla = getTicketSlaDisplay(ticket, {
+                                              clients: allClients.length
+                                                ? allClients
+                                                : client
+                                                  ? [client]
+                                                  : [],
+                                              now: slaNow,
+                                            });
+                                            return (
+                                              <tr
+                                                key={ticket.id}
+                                                className={`${tableKit.tableRowClickable} ${styles.dataTableRowClickable}`.trim()}
+                                                onClick={() => handleOpenTicket(ticket)}
+                                                onAuxClick={(e) => {
+                                                  if (e.button === 1) {
+                                                    e.preventDefault();
+                                                    handleOpenTicket(ticket, true);
+                                                  }
+                                                }}
+                                              >
+                                                <td>#{ticket.ticket_number || "-"}</td>
+                                                <td className={styles.activityTitleCell}>
+                                                  {ticket.title || "-"}
+                                                </td>
+                                                <td>
+                                                  <span className={styles.ticketStatusBadge}>
+                                                    {getTicketStatusLabel(status, locale)}
+                                                  </span>
+                                                </td>
+                                                {!isCommunity && <td>{sla.label}</td>}
+                                                <td className={styles.activityMutedCell}>
+                                                  {formatRelativeFrench(
+                                                    ticket.updated_at || ticket.created_at,
+                                                  )}
+                                                </td>
+                                              </tr>
+                                            );
+                                          })}
+                                        </tbody>
+                                      </table>
+                                    </UiKitTable>
+                                  )}
+                                  {renderActivityPagination({
+                                    section: "support",
+                                    total: pagedSupportTickets.total,
+                                    page: pagedSupportTickets.page,
+                                    totalPages: pagedSupportTickets.totalPages,
+                                    safePageSize: pagedSupportTickets.safePageSize,
+                                  })}
+                                </div>
+                              </div>
+                            </section>
+                          ) : null}
 
-            {logsTabMounted ? (
-            <div
-              className={overviewTabPanelClass("logs")}
-              hidden={overviewTab !== "logs"}
-              style={overviewTab === "logs" ? undefined : { display: "none" }}
-              data-guide="contact-logs-panel"
-            >
-              <div className={styles.activityLayout}>
-                <div className={styles.activityUnifiedCard}>
-                  <section className={`${styles.activityUnifiedSection} ${styles.activityUnifiedSectionSolo}`}>
-                    <div className={`${styles.activityUnifiedBody} ${contactStyles.contactTabBody}`.trim()}>
-                      {contact?.id ? (
-                        <ActivityJournalPanel
-                          entityId={contact.id}
-                          embedded
-                          active={overviewTab === "logs"}
-                          fetchLogs={(page, options) =>
-                            fetchContactLogs(contact.id, {
-                              page,
-                              limit: options?.limit || 25,
-                              signal: options?.signal,
-                              sortBy: options?.sortBy,
-                              sortDir: options?.sortDir
-                            })
-                          }
-                          purgeLogs={() => purgeContactLogs(contact.id)}
-                        />
-                      ) : null}
+                          {activitySection === "prestations" ? (
+                            <ProFeatureLock
+                              locked={isCommunity}
+                              featureLabel={copy.proFeatures.prestations}
+                              featureKey="prestations"
+                              className={styles.activityUnifiedProLock}
+                              badgePosition="none"
+                            >
+                              <section
+                                className={`${styles.activityUnifiedSection} ${styles.activityUnifiedSectionSolo}`}
+                                data-activity-section="prestations"
+                              >
+                                <div
+                                  className={`${styles.activityUnifiedBody} ${contactStyles.contactTabBody}`.trim()}
+                                >
+                                  {renderActivityToolbar(
+                                    prestationSearchQuery,
+                                    setPrestationSearchQuery,
+                                    prestationStatusFilter,
+                                    setPrestationStatusFilter,
+                                  )}
+                                  <div className={styles.activityTableStack}>
+                                    {pagedPrestationTickets.total === 0 ? (
+                                      renderActivityEmpty(
+                                        "mdi:briefcase-outline",
+                                        prestationTicketsSource.length > 0 &&
+                                          (prestationSearchQuery.trim() ||
+                                            prestationStatusFilter !== "all")
+                                          ? copy.emptyActivitySearch || copy.emptyPrestationTickets
+                                          : copy.emptyPrestationTickets,
+                                      )
+                                    ) : (
+                                      <UiKitTable
+                                        fill
+                                        className={styles.activityUiKitTable}
+                                        fadeTop
+                                        fadeTopInset="2.85rem"
+                                        deps={[
+                                          pagedPrestationTickets.total,
+                                          pagedPrestationTickets.page,
+                                          prestationSearchQuery,
+                                          prestationStatusFilter,
+                                          activityPageSize,
+                                        ]}
+                                      >
+                                        <table
+                                          className={`${tableKit.table} ${tableKit.tableList} ${styles.dataTable}`.trim()}
+                                        >
+                                          <thead>
+                                            <tr>
+                                              <th>
+                                                <span
+                                                  className={`${tableKit.tableThContent} ${styles.activityThContent}`.trim()}
+                                                >
+                                                  {copy.table.number}
+                                                </span>
+                                              </th>
+                                              <th>
+                                                <span
+                                                  className={`${tableKit.tableThContent} ${styles.activityThContent}`.trim()}
+                                                >
+                                                  {copy.table.type}
+                                                </span>
+                                              </th>
+                                              <th>
+                                                <span
+                                                  className={`${tableKit.tableThContent} ${styles.activityThContent}`.trim()}
+                                                >
+                                                  {copy.table.status}
+                                                </span>
+                                              </th>
+                                              <th>
+                                                <span
+                                                  className={`${tableKit.tableThContent} ${styles.activityThContent}`.trim()}
+                                                >
+                                                  {copy.table.created}
+                                                </span>
+                                              </th>
+                                            </tr>
+                                          </thead>
+                                          <tbody>
+                                            {pagedPrestationTickets.pagedList.map((ticket) => {
+                                              const status = normalizeTicketStatus(ticket.status);
+                                              return (
+                                                <tr
+                                                  key={ticket.id}
+                                                  className={
+                                                    isCommunity
+                                                      ? undefined
+                                                      : `${tableKit.tableRowClickable} ${styles.dataTableRowClickable}`.trim()
+                                                  }
+                                                  onClick={
+                                                    isCommunity
+                                                      ? undefined
+                                                      : () => handleOpenTicket(ticket)
+                                                  }
+                                                  onAuxClick={
+                                                    isCommunity
+                                                      ? undefined
+                                                      : (e) => {
+                                                          if (e.button === 1) {
+                                                            e.preventDefault();
+                                                            handleOpenTicket(ticket, true);
+                                                          }
+                                                        }
+                                                  }
+                                                >
+                                                  <td>#{ticket.ticket_number || "-"}</td>
+                                                  <td className={styles.activityTitleCell}>
+                                                    {getPrestationCategoryLabel(
+                                                      ticket.category,
+                                                      locale,
+                                                    )}
+                                                  </td>
+                                                  <td>
+                                                    <span className={styles.ticketStatusBadge}>
+                                                      {getTicketStatusLabel(status, locale)}
+                                                    </span>
+                                                  </td>
+                                                  <td className={styles.activityMutedCell}>
+                                                    {formatTableDate(ticket.created_at)}
+                                                  </td>
+                                                </tr>
+                                              );
+                                            })}
+                                          </tbody>
+                                        </table>
+                                      </UiKitTable>
+                                    )}
+                                    {renderActivityPagination({
+                                      section: "prestations",
+                                      total: pagedPrestationTickets.total,
+                                      page: pagedPrestationTickets.page,
+                                      totalPages: pagedPrestationTickets.totalPages,
+                                      safePageSize: pagedPrestationTickets.safePageSize,
+                                    })}
+                                  </div>
+                                </div>
+                              </section>
+                            </ProFeatureLock>
+                          ) : null}
+                        </div>
+                      </div>
                     </div>
-                  </section>
+                  ) : null}
+
+                  {portalTabMounted ? (
+                    <div
+                      className={overviewTabPanelClass("portal")}
+                      hidden={overviewTab !== "portal"}
+                      style={overviewTab === "portal" ? undefined : { display: "none" }}
+                    >
+                      <div className={styles.activityLayout} data-guide="contact-portal-panel">
+                        <div className={styles.activityUnifiedCard}>
+                          <section
+                            className={`${styles.activityUnifiedSection} ${styles.activityUnifiedSectionSolo}`}
+                          >
+                            <div
+                              className={`${styles.activityUnifiedBody} ${contactStyles.contactTabBody} ${contactStyles.portalTabContent}`.trim()}
+                            >
+                              <ContactPortalSection
+                                contact={contact}
+                                canManage={canManagePortal}
+                                active={overviewTab === "portal"}
+                                onUpdated={() => {
+                                  const controller = createTrackedAbortController();
+                                  loadControllerRef.current?.abort();
+                                  loadControllerRef.current = controller;
+                                  loadContactData(controller.signal);
+                                }}
+                              />
+                            </div>
+                          </section>
+                        </div>
+                      </div>
+                    </div>
+                  ) : null}
+
+                  {shareTabMounted ? (
+                    <div
+                      className={overviewTabPanelClass("share")}
+                      hidden={overviewTab !== "share"}
+                      style={overviewTab === "share" ? undefined : { display: "none" }}
+                    >
+                      <div className={styles.activityLayout} data-guide="contact-share-panel">
+                        <div className={styles.activityUnifiedCard}>
+                          <section
+                            className={`${styles.activityUnifiedSection} ${styles.activityUnifiedSectionSolo}`}
+                          >
+                            <div
+                              className={`${styles.activityUnifiedBody} ${contactStyles.contactTabBody}`.trim()}
+                            >
+                              {contact?.id &&
+                              canAccessSharing &&
+                              (vaultClientId ||
+                                contact?.client_id ||
+                                contactCompanies.length > 0) ? (
+                                <div
+                                  className={`${equipStyles.hardwarePageEmbedded} ${equipStyles.embeddedFilterBar} ${equipStyles.embeddedFilterBarToolbar} ${styles.activityToolbar} ${contactStyles.contactToolbar}`.trim()}
+                                >
+                                  <div className={equipStyles.embeddedSearchWrap}>
+                                    <div className={equipStyles.embeddedSearchBox}>
+                                      <Icon
+                                        icon="mdi:magnify"
+                                        className={equipStyles.embeddedSearchIcon}
+                                        aria-hidden
+                                      />
+                                      <input
+                                        type="text"
+                                        className={equipStyles.embeddedSearchInput}
+                                        value={shareSearchQuery}
+                                        onChange={(event) =>
+                                          setShareSearchQuery(event.target.value)
+                                        }
+                                        placeholder={copy.activitySearchPlaceholder || "Rechercher"}
+                                        aria-label={
+                                          copy.shareSearchAria ||
+                                          copy.activitySearchPlaceholder ||
+                                          "Rechercher"
+                                        }
+                                      />
+                                      {shareSearchQuery ? (
+                                        <button
+                                          type="button"
+                                          className={equipStyles.embeddedSearchClear}
+                                          onClick={() => setShareSearchQuery("")}
+                                          aria-label={
+                                            copy.activityClearSearchAria || "Effacer la recherche"
+                                          }
+                                        >
+                                          <FaTimes aria-hidden />
+                                        </button>
+                                      ) : null}
+                                    </div>
+                                    <div
+                                      className={`${equipStyles.embeddedSearchActions} ${styles.activityToolbarActions}`}
+                                    >
+                                      <ActivityStatusSegmented
+                                        value={shareListFilter}
+                                        onChange={setShareListFilter}
+                                        options={[
+                                          {
+                                            id: "ongoing",
+                                            label: copy.shareFilterOngoing || "En cours",
+                                          },
+                                          {
+                                            id: "archived",
+                                            label: copy.shareFilterArchived || "Archivé",
+                                          },
+                                        ]}
+                                        ariaLabel={
+                                          copy.shareFilterStatusAria || "Filtrer les partages"
+                                        }
+                                      />
+                                      {contactCompanies.length > 1 ? (
+                                        <label className={contactStyles.vaultClientFieldCompact}>
+                                          <span className={contactStyles.srOnly}>
+                                            {copy.vaultClientLabel || copy.selectCompany}
+                                          </span>
+                                          <select
+                                            className={contactStyles.vaultClientSelect}
+                                            value={vaultClientId || ""}
+                                            onChange={(e) =>
+                                              setVaultClientId(e.target.value || null)
+                                            }
+                                            aria-label={copy.vaultClientLabel || copy.selectCompany}
+                                          >
+                                            {contactCompanies.map((company) => (
+                                              <option key={company.id} value={company.id}>
+                                                {company.name}
+                                              </option>
+                                            ))}
+                                          </select>
+                                        </label>
+                                      ) : null}
+                                      <button
+                                        type="button"
+                                        className={`${finderKit.btnSquare} ${finderKit.btnSquarePrimary} ${styles.addEquipmentButton}`}
+                                        onClick={() => setShareAccessCreateOpen(true)}
+                                        aria-label={copy.shareAccess}
+                                        disabled={isCommunity || shareListFilter === "archived"}
+                                      >
+                                        <FaPlus />
+                                      </button>
+                                    </div>
+                                  </div>
+                                </div>
+                              ) : null}
+                              <div className={styles.activityTableStack}>
+                                {contact?.id &&
+                                (vaultClientId ||
+                                  contact?.client_id ||
+                                  contactCompanies.length > 0) ? (
+                                  <ProFeatureLock
+                                    locked={isCommunity}
+                                    featureLabel={copy.sharedAccessTitle}
+                                    featureKey="sharedAccess"
+                                    className={styles.activityUnifiedProLock}
+                                    badgePosition="none"
+                                  >
+                                    <VaultSecretsPanel
+                                      contactId={contact.id}
+                                      clientId={
+                                        vaultClientId ||
+                                        contact.client_id ||
+                                        contactCompanies[0]?.id
+                                      }
+                                      contactName={formatContactName(contact, copy.defaultName)}
+                                      createModalOpen={shareAccessCreateOpen}
+                                      onCreateModalChange={setShareAccessCreateOpen}
+                                      searchQuery={shareSearchQuery}
+                                      listFilter={shareListFilter}
+                                    />
+                                  </ProFeatureLock>
+                                ) : (
+                                  <p className={contactStyles.coordEmpty}>
+                                    {copy.shareNeedsCompany || copy.coordEmpty}
+                                  </p>
+                                )}
+                              </div>
+                            </div>
+                          </section>
+                        </div>
+                      </div>
+                    </div>
+                  ) : null}
+
+                  {logsTabMounted ? (
+                    <div
+                      className={overviewTabPanelClass("logs")}
+                      hidden={overviewTab !== "logs"}
+                      style={overviewTab === "logs" ? undefined : { display: "none" }}
+                      data-guide="contact-logs-panel"
+                    >
+                      <div className={styles.activityLayout}>
+                        <div className={styles.activityUnifiedCard}>
+                          <section
+                            className={`${styles.activityUnifiedSection} ${styles.activityUnifiedSectionSolo}`}
+                          >
+                            <div
+                              className={`${styles.activityUnifiedBody} ${contactStyles.contactTabBody}`.trim()}
+                            >
+                              {contact?.id ? (
+                                <ActivityJournalPanel
+                                  entityId={contact.id}
+                                  embedded
+                                  active={overviewTab === "logs"}
+                                  fetchLogs={(page, options) =>
+                                    fetchContactLogs(contact.id, {
+                                      page,
+                                      limit: options?.limit || 25,
+                                      signal: options?.signal,
+                                      sortBy: options?.sortBy,
+                                      sortDir: options?.sortDir,
+                                    })
+                                  }
+                                  purgeLogs={() => purgeContactLogs(contact.id)}
+                                />
+                              ) : null}
+                            </div>
+                          </section>
+                        </div>
+                      </div>
+                    </div>
+                  ) : null}
                 </div>
-              </div>
-            </div>
-            ) : null}
-            </div>
               </div>
             </div>
           </main>
 
-          <aside className={`${styles.asideStack} ${styles.asidePanel}`} aria-label={copy.sidebarInfo || "Informations"}>
+          <aside
+            className={`${styles.asideStack} ${styles.asidePanel}`}
+            aria-label={copy.sidebarInfo || "Informations"}
+          >
             <div className={styles.rightSidebarContent}>
               <section
                 className={`${styles.sidebarSection} ${styles.sidebarActionToolbarSection}`}
@@ -2077,191 +2375,372 @@ export default function ContactDetailPage({
                       className={styles.sidebarActionIconBtn}
                       onClick={openDeleteContactModal}
                       disabled={deletingContact}
-                      aria-label={deletingContact ? copy.deleting : copy.quickActions?.deleteContact || copy.deleteContact}
+                      aria-label={
+                        deletingContact
+                          ? copy.deleting
+                          : copy.quickActions?.deleteContact || copy.deleteContact
+                      }
                     />
                   ) : null}
                 </div>
               </section>
 
-              <section className={`${styles.sidebarSection} ${contactStyles.sidebarCommSection}`} data-guide="contact-sidebar-companies">
+              <section
+                className={`${styles.sidebarSection} ${contactStyles.sidebarCommSection}`}
+                data-guide="contact-sidebar-companies"
+              >
                 <SidebarSectionHeader
                   title={copy.companies || copy.share.lines.enterprise}
                   count={contactCompanies.length > 0 ? contactCompanies.length : null}
                   expanded={companiesSectionExpanded}
-                  onToggle={() => setCompaniesSectionExpanded(prev => !prev)}
+                  onToggle={() => setCompaniesSectionExpanded((prev) => !prev)}
                   controlsId="contact-sidebar-companies"
                   panelStyles={styles}
-                  actions={canEditContact ? 
-                      <button type="button" className={styles.editInfoButton} onClick={e => {
-                  e.stopPropagation();
-                  openCompanyModal();
-                }} disabled={membershipBusy} aria-label={copy.addCompany}>
+                  actions={
+                    canEditContact ? (
+                      <button
+                        type="button"
+                        className={styles.editInfoButton}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          openCompanyModal();
+                        }}
+                        disabled={membershipBusy}
+                        aria-label={copy.addCompany}
+                      >
                         <FaPlus />
                       </button>
-                     : null}
+                    ) : null
+                  }
                 />
-                {companiesSectionExpanded ? <div className={`${styles.sidebarBody} ${contactStyles.sidebarCommBodyWrap}`} id="contact-sidebar-companies">
-                  {contactCompanies.length === 0 ? <span className={styles.sidebarSummaryValueEmpty}>-</span> : <ul className={styles.sidebarContactsList}>
-                      {contactCompanies.map(company => (
-                        <li
-                          key={company.id}
-                          className={styles.sidebarContactItem}
-                          onClick={() => openEnterprise({
-                            id: company.id,
-                            name: company.name
-                          })}
-                        >
-                          <div className={styles.sidebarContactAvatar} aria-hidden>
-                            <Icon icon="mdi:domain" />
-                          </div>
-                          <div className={styles.sidebarContactBody}>
-                            <div className={styles.sidebarContactTop}>
-                              <div className={styles.sidebarContactIdentity}>
-                                <span className={styles.sidebarContactName}>{company.name}</span>
-                                {company.is_primary ? <span className={styles.sitePreviewPrimary}>{copy.primaryBadge}</span> : null}
-                              </div>
-                              {canEditContact ? <div className={styles.sidebarContactActions}>
-                                  <button type="button" className={styles.sidebarCopyButton} disabled={membershipBusy} aria-label={interpolate(copy.removeCompanyAria || "{name}", {
-                            name: company.name
-                          })} onClick={e => {
-                            e.stopPropagation();
-                            handleRemoveCompanyMembership(company.id);
-                          }}>
-                                    <FaTimes />
-                                  </button>
-                                </div> : null}
+                {companiesSectionExpanded ? (
+                  <div
+                    className={`${styles.sidebarBody} ${contactStyles.sidebarCommBodyWrap}`}
+                    id="contact-sidebar-companies"
+                  >
+                    {contactCompanies.length === 0 ? (
+                      <span className={styles.sidebarSummaryValueEmpty}>-</span>
+                    ) : (
+                      <ul className={styles.sidebarContactsList}>
+                        {contactCompanies.map((company) => (
+                          <li
+                            key={company.id}
+                            className={styles.sidebarContactItem}
+                            onClick={() =>
+                              openEnterprise({
+                                id: company.id,
+                                name: company.name,
+                              })
+                            }
+                          >
+                            <div className={styles.sidebarContactAvatar} aria-hidden>
+                              <Icon icon="mdi:domain" />
                             </div>
-                            {(() => {
-                              const listed = allClients.find(c => String(c.id) === String(company.id));
-                              const availableSites = normalizeClientSites(listed?.sites);
-                              const siteById = new Map(availableSites.map(site => [String(site.id), site]));
-                              const linkedIds = [...new Set((company.site_ids || []).map(id => String(id || "").trim()).filter(Boolean))];
-                              if (linkedIds.length === 0) return null;
-                              const primaryIds = new Set((company.sites || []).filter(site => site?.is_primary).map(site => String(site.site_id || site.id || "").trim()).filter(Boolean));
-                              return <div className={styles.sidebarContactSites}>
-                                  {linkedIds.map(siteId => {
-                                const site = siteById.get(siteId);
-                                const label = site ? getSiteDisplayName(site) : siteId;
-                                return <span key={siteId} className={styles.sidebarContactSiteChip}>
-                                      <Icon icon="mdi:map-marker-outline" aria-hidden />
-                                      <span>{label}</span>
-                                      {primaryIds.has(siteId) ? <span className={styles.sitePreviewPrimary}>{copy.sitePrimaryBadge}</span> : null}
-                                    </span>;
-                              })}
-                                </div>;
-                            })()}
-                          </div>
-                        </li>
-                      ))}
-                    </ul>}
-                </div> : null}
+                            <div className={styles.sidebarContactBody}>
+                              <div className={styles.sidebarContactTop}>
+                                <div className={styles.sidebarContactIdentity}>
+                                  <span className={styles.sidebarContactName}>{company.name}</span>
+                                  {company.is_primary ? (
+                                    <span className={styles.sitePreviewPrimary}>
+                                      {copy.primaryBadge}
+                                    </span>
+                                  ) : null}
+                                </div>
+                                {canEditContact ? (
+                                  <div className={styles.sidebarContactActions}>
+                                    <button
+                                      type="button"
+                                      className={styles.sidebarCopyButton}
+                                      disabled={membershipBusy}
+                                      aria-label={interpolate(copy.removeCompanyAria || "{name}", {
+                                        name: company.name,
+                                      })}
+                                      onClick={(e) => {
+                                        e.stopPropagation();
+                                        handleRemoveCompanyMembership(company.id);
+                                      }}
+                                    >
+                                      <FaTimes />
+                                    </button>
+                                  </div>
+                                ) : null}
+                              </div>
+                              {(() => {
+                                const listed = allClients.find(
+                                  (c) => String(c.id) === String(company.id),
+                                );
+                                const availableSites = normalizeClientSites(listed?.sites);
+                                const siteById = new Map(
+                                  availableSites.map((site) => [String(site.id), site]),
+                                );
+                                const linkedIds = [
+                                  ...new Set(
+                                    (company.site_ids || [])
+                                      .map((id) => String(id || "").trim())
+                                      .filter(Boolean),
+                                  ),
+                                ];
+                                if (linkedIds.length === 0) return null;
+                                const primaryIds = new Set(
+                                  (company.sites || [])
+                                    .filter((site) => site?.is_primary)
+                                    .map((site) => String(site.site_id || site.id || "").trim())
+                                    .filter(Boolean),
+                                );
+                                return (
+                                  <div className={styles.sidebarContactSites}>
+                                    {linkedIds.map((siteId) => {
+                                      const site = siteById.get(siteId);
+                                      const label = site ? getSiteDisplayName(site) : siteId;
+                                      return (
+                                        <span
+                                          key={siteId}
+                                          className={styles.sidebarContactSiteChip}
+                                        >
+                                          <Icon icon="mdi:map-marker-outline" aria-hidden />
+                                          <span>{label}</span>
+                                          {primaryIds.has(siteId) ? (
+                                            <span className={styles.sitePreviewPrimary}>
+                                              {copy.sitePrimaryBadge}
+                                            </span>
+                                          ) : null}
+                                        </span>
+                                      );
+                                    })}
+                                  </div>
+                                );
+                              })()}
+                            </div>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                  </div>
+                ) : null}
               </section>
 
-              <section className={`${styles.sidebarSection} ${contactStyles.sidebarCommSection}`} data-guide="contact-sidebar-emails">
+              <section
+                className={`${styles.sidebarSection} ${contactStyles.sidebarCommSection}`}
+                data-guide="contact-sidebar-emails"
+              >
                 <SidebarSectionHeader
                   title={copy.sectionEmails}
                   count={emailCommunications.length > 0 ? emailCommunications.length : null}
                   expanded={emailSectionExpanded}
-                  onToggle={() => setEmailSectionExpanded(prev => !prev)}
+                  onToggle={() => setEmailSectionExpanded((prev) => !prev)}
                   controlsId="contact-sidebar-emails"
                   panelStyles={styles}
-                  actions={canEditContact ? 
-                      <button type="button" className={styles.editInfoButton} onClick={e => {
-                  e.stopPropagation();
-                  handleOpenAddCommunication("email");
-                }} aria-label={copy.addEmail}>
+                  actions={
+                    canEditContact ? (
+                      <button
+                        type="button"
+                        className={styles.editInfoButton}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          handleOpenAddCommunication("email");
+                        }}
+                        aria-label={copy.addEmail}
+                      >
                         <FaPlus />
                       </button>
-                     : null}
+                    ) : null
+                  }
                 />
-                {emailSectionExpanded ? <div className={`${styles.sidebarBody} ${contactStyles.sidebarCommBodyWrap}`} id="contact-sidebar-emails">
-                    {emailCommunications.length === 0 ? <span className={styles.sidebarSummaryValueEmpty}>{copy.noEmails}</span> : <ul className={contactStyles.sidebarCommList}>
-                        {emailCommunications.map(entry => {
-                    const href = toMailtoHref(entry.value);
-                    return <li key={entry.id} className={contactStyles.sidebarCommItem}>
-                            <span className={contactStyles.sidebarCommBody}>
-                              {href ? <a href={href} className={contactStyles.coordValueLink} onClick={e => e.stopPropagation()}>
-                                  {entry.value}
-                                </a> : <span className={contactStyles.coordValue}>{entry.value}</span>}
-                              {entry.isPrimary ? <Icon icon="mdi:star" className={contactStyles.coordFavoriteStar} aria-label={copy.coordFavorite} /> : null}
-                            </span>
-                            
-                              <button type="button" className={styles.sidebarCopyButton} onClick={e => {
-                          e.stopPropagation();
-                          copyCoordValue(entry.value, copy.sectionEmails);
-                        }} aria-label={interpolate(copy.copyCoord, {
-                          label: copy.sectionEmails.toLowerCase()
-                        })}>
+                {emailSectionExpanded ? (
+                  <div
+                    className={`${styles.sidebarBody} ${contactStyles.sidebarCommBodyWrap}`}
+                    id="contact-sidebar-emails"
+                  >
+                    {emailCommunications.length === 0 ? (
+                      <span className={styles.sidebarSummaryValueEmpty}>{copy.noEmails}</span>
+                    ) : (
+                      <ul className={contactStyles.sidebarCommList}>
+                        {emailCommunications.map((entry) => {
+                          const href = toMailtoHref(entry.value);
+                          return (
+                            <li key={entry.id} className={contactStyles.sidebarCommItem}>
+                              <span className={contactStyles.sidebarCommBody}>
+                                {href ? (
+                                  <a
+                                    href={href}
+                                    className={contactStyles.coordValueLink}
+                                    onClick={(e) => e.stopPropagation()}
+                                  >
+                                    {entry.value}
+                                  </a>
+                                ) : (
+                                  <span className={contactStyles.coordValue}>{entry.value}</span>
+                                )}
+                                {entry.isPrimary ? (
+                                  <Icon
+                                    icon="mdi:star"
+                                    className={contactStyles.coordFavoriteStar}
+                                    aria-label={copy.coordFavorite}
+                                  />
+                                ) : null}
+                              </span>
+
+                              <button
+                                type="button"
+                                className={styles.sidebarCopyButton}
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  copyCoordValue(entry.value, copy.sectionEmails);
+                                }}
+                                aria-label={interpolate(copy.copyCoord, {
+                                  label: copy.sectionEmails.toLowerCase(),
+                                })}
+                              >
                                 <Icon icon="mdi:content-copy" aria-hidden />
                               </button>
-                            
-                          </li>;
-                  })}
-                      </ul>}
-                  </div> : null}
+                            </li>
+                          );
+                        })}
+                      </ul>
+                    )}
+                  </div>
+                ) : null}
               </section>
 
-              <section className={`${styles.sidebarSection} ${contactStyles.sidebarCommSection}`} data-guide="contact-sidebar-phones">
+              <section
+                className={`${styles.sidebarSection} ${contactStyles.sidebarCommSection}`}
+                data-guide="contact-sidebar-phones"
+              >
                 <SidebarSectionHeader
                   title={copy.sectionPhones}
                   count={phoneCommunications.length > 0 ? phoneCommunications.length : null}
                   expanded={phoneSectionExpanded}
-                  onToggle={() => setPhoneSectionExpanded(prev => !prev)}
+                  onToggle={() => setPhoneSectionExpanded((prev) => !prev)}
                   controlsId="contact-sidebar-phones"
                   panelStyles={styles}
-                  actions={canEditContact ? 
-                      <button type="button" className={styles.editInfoButton} onClick={e => {
-                  e.stopPropagation();
-                  handleOpenAddCommunication("telephone");
-                }} aria-label={copy.addPhone}>
+                  actions={
+                    canEditContact ? (
+                      <button
+                        type="button"
+                        className={styles.editInfoButton}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          handleOpenAddCommunication("telephone");
+                        }}
+                        aria-label={copy.addPhone}
+                      >
                         <FaPlus />
                       </button>
-                     : null}
+                    ) : null
+                  }
                 />
-                {phoneSectionExpanded ? <div className={`${styles.sidebarBody} ${contactStyles.sidebarCommBodyWrap}`} id="contact-sidebar-phones">
-                    {phoneCommunications.length === 0 ? <span className={styles.sidebarSummaryValueEmpty}>{copy.noPhones}</span> : <ul className={contactStyles.sidebarCommList}>
-                        {phoneCommunications.map(entry => {
-                    const href = toTelHref(entry.value);
-                    return <li key={entry.id} className={contactStyles.sidebarCommItem}>
-                            <span className={contactStyles.sidebarCommBody}>
-                              {href ? <a href={href} className={contactStyles.coordValueLink} onClick={e => e.stopPropagation()}>
-                                  {entry.value}
-                                </a> : <span className={contactStyles.coordValue}>{entry.value}</span>}
-                              {entry.isPrimary ? <Icon icon="mdi:star" className={contactStyles.coordFavoriteStar} aria-label={copy.coordFavorite} /> : null}
-                            </span>
-                            
-                              <button type="button" className={styles.sidebarCopyButton} onClick={e => {
-                          e.stopPropagation();
-                          copyCoordValue(entry.value, copy.sectionPhones);
-                        }} aria-label={interpolate(copy.copyCoord, {
-                          label: copy.sectionPhones.toLowerCase()
-                        })}>
+                {phoneSectionExpanded ? (
+                  <div
+                    className={`${styles.sidebarBody} ${contactStyles.sidebarCommBodyWrap}`}
+                    id="contact-sidebar-phones"
+                  >
+                    {phoneCommunications.length === 0 ? (
+                      <span className={styles.sidebarSummaryValueEmpty}>{copy.noPhones}</span>
+                    ) : (
+                      <ul className={contactStyles.sidebarCommList}>
+                        {phoneCommunications.map((entry) => {
+                          const href = toTelHref(entry.value);
+                          return (
+                            <li key={entry.id} className={contactStyles.sidebarCommItem}>
+                              <span className={contactStyles.sidebarCommBody}>
+                                {href ? (
+                                  <a
+                                    href={href}
+                                    className={contactStyles.coordValueLink}
+                                    onClick={(e) => e.stopPropagation()}
+                                  >
+                                    {entry.value}
+                                  </a>
+                                ) : (
+                                  <span className={contactStyles.coordValue}>{entry.value}</span>
+                                )}
+                                {entry.isPrimary ? (
+                                  <Icon
+                                    icon="mdi:star"
+                                    className={contactStyles.coordFavoriteStar}
+                                    aria-label={copy.coordFavorite}
+                                  />
+                                ) : null}
+                              </span>
+
+                              <button
+                                type="button"
+                                className={styles.sidebarCopyButton}
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  copyCoordValue(entry.value, copy.sectionPhones);
+                                }}
+                                aria-label={interpolate(copy.copyCoord, {
+                                  label: copy.sectionPhones.toLowerCase(),
+                                })}
+                              >
                                 <Icon icon="mdi:content-copy" aria-hidden />
                               </button>
-                            
-                          </li>;
-                  })}
-                      </ul>}
-                  </div> : null}
+                            </li>
+                          );
+                        })}
+                      </ul>
+                    )}
+                  </div>
+                ) : null}
               </section>
             </div>
           </aside>
         </div>
       </div>
 
-      <ContactFormModal open={contactModalOpen} initialContact={contact} clients={allClients} initialSection={contactModalOptions.initialSection} seedCommunicationType={contactModalOptions.seedCommunicationType} onClose={handleContactModalClose} onSuccess={handleContactModalSuccess} />
+      <ContactFormModal
+        open={contactModalOpen}
+        initialContact={contact}
+        clients={allClients}
+        initialSection={contactModalOptions.initialSection}
+        seedCommunicationType={contactModalOptions.seedCommunicationType}
+        onClose={handleContactModalClose}
+        onSuccess={handleContactModalSuccess}
+      />
 
-      <ContactCompanyModal open={companyModalOpen} contactName={displayName} companies={availableCompaniesToAdd} loading={clientsLoading} saving={membershipBusy} onClose={closeCompanyModal} onSelect={handleAddCompanyMembership} />
+      <ContactCompanyModal
+        open={companyModalOpen}
+        contactName={displayName}
+        companies={availableCompaniesToAdd}
+        loading={clientsLoading}
+        saving={membershipBusy}
+        onClose={closeCompanyModal}
+        onSelect={handleAddCompanyMembership}
+      />
 
-      <ContactDeleteModal open={deleteContactModalOpen} contactName={displayName} saving={deletingContact} onClose={closeDeleteContactModal} onConfirm={confirmDeleteContact} />
+      <ContactDeleteModal
+        open={deleteContactModalOpen}
+        contactName={displayName}
+        saving={deletingContact}
+        onClose={closeDeleteContactModal}
+        onConfirm={confirmDeleteContact}
+      />
 
-      <ClientTagModal open={tagModalOpen} entityName={displayName} assignedTags={contactTags} saving={addingTag} onClose={() => {
-      if (addingTag) return;
-      setTagModalOpen(false);
-    }} onSubmit={handleAddContactTag} />
+      <ClientTagModal
+        open={tagModalOpen}
+        entityName={displayName}
+        assignedTags={contactTags}
+        saving={addingTag}
+        onClose={() => {
+          if (addingTag) return;
+          setTagModalOpen(false);
+        }}
+        onSubmit={handleAddContactTag}
+      />
 
-      <ProFeaturePromoModal open={Boolean(proPromoFeature)} featureKey={proPromoFeature} onClose={() => setProPromoFeature(null)} />
+      <ProFeaturePromoModal
+        open={Boolean(proPromoFeature)}
+        featureKey={proPromoFeature}
+        onClose={() => setProPromoFeature(null)}
+      />
 
-      <PageGuideTour open={pageGuideOpen} steps={contactGuideSteps} title={copy.guideTitle} onClose={() => setPageGuideOpen(false)} />
-    </div>;
+      <PageGuideTour
+        open={pageGuideOpen}
+        steps={contactGuideSteps}
+        title={copy.guideTitle}
+        onClose={() => setPageGuideOpen(false)}
+      />
+    </div>
+  );
 }

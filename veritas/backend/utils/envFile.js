@@ -7,7 +7,7 @@ const FRONTEND_ENV_PATH = path.join(__dirname, "..", "..", "frontend", ".env");
 const BOOT_SECRETS_PATH = path.join(__dirname, "..", "uploads", ".boot-secrets");
 const FILE_HEADERS = {
   backend: "# Veritas Backend — configuration generated / updated by the setup wizard",
-  frontend: "# Veritas Frontend — configuration generated / updated by the setup wizard"
+  frontend: "# Veritas Frontend — configuration generated / updated by the setup wizard",
 };
 function readEnvFileAt(filePath) {
   if (!fs.existsSync(filePath) || !fs.statSync(filePath).isFile()) return {};
@@ -20,7 +20,10 @@ function readEnvFileAt(filePath) {
     if (eq === -1) continue;
     const key = trimmed.slice(0, eq).trim();
     let value = trimmed.slice(eq + 1).trim();
-    if (value.startsWith('"') && value.endsWith('"') || value.startsWith("'") && value.endsWith("'")) {
+    if (
+      (value.startsWith('"') && value.endsWith('"')) ||
+      (value.startsWith("'") && value.endsWith("'"))
+    ) {
       value = value.slice(1, -1);
     }
     result[key] = value;
@@ -31,7 +34,7 @@ function writeEnvFileAt(filePath, updates, headerKey = "backend") {
   const current = readEnvFileAt(filePath);
   const merged = {
     ...current,
-    ...updates
+    ...updates,
   };
   const lines = [FILE_HEADERS[headerKey] || FILE_HEADERS.backend];
   for (const [key, value] of Object.entries(merged)) {
@@ -40,7 +43,7 @@ function writeEnvFileAt(filePath, updates, headerKey = "backend") {
     lines.push(`${key}=${safe}`);
   }
   fs.mkdirSync(path.dirname(filePath), {
-    recursive: true
+    recursive: true,
   });
   fs.writeFileSync(filePath, `${lines.join("\n")}\n`, "utf8");
   return merged;
@@ -90,21 +93,21 @@ export function persistBootSecrets(overrides = {}) {
   const licenseKey = String(
     overrides.VERITAS_LICENSE_KEY !== undefined
       ? overrides.VERITAS_LICENSE_KEY
-      : process.env.VERITAS_LICENSE_KEY || previousLicense || ""
+      : process.env.VERITAS_LICENSE_KEY || previousLicense || "",
   ).trim();
   const edition = String(
     overrides.VERITAS_EDITION !== undefined
       ? overrides.VERITAS_EDITION
-      : process.env.VERITAS_EDITION || previousEdition || ""
+      : process.env.VERITAS_EDITION || previousEdition || "",
   ).trim();
   try {
     fs.mkdirSync(path.dirname(BOOT_SECRETS_PATH), {
-      recursive: true
+      recursive: true,
     });
-    const escape = value => String(value).replace(/'/g, `'\"'\"'`);
+    const escape = (value) => String(value).replace(/'/g, `'\"'\"'`);
     const lines = [
       `export JWT_SECRET='${escape(jwtSecret)}'`,
-      `export ENCRYPTION_KEY='${escape(encryptionKey)}'`
+      `export ENCRYPTION_KEY='${escape(encryptionKey)}'`,
     ];
     if (licenseKey) {
       lines.push(`export VERITAS_LICENSE_KEY='${escape(licenseKey)}'`);
@@ -114,7 +117,7 @@ export function persistBootSecrets(overrides = {}) {
     }
     fs.writeFileSync(BOOT_SECRETS_PATH, `${lines.join("\n")}\n`, {
       encoding: "utf8",
-      mode: 0o600
+      mode: 0o600,
     });
     return true;
   } catch (err) {
@@ -124,47 +127,56 @@ export function persistBootSecrets(overrides = {}) {
 }
 export function writeEnvFile(updates) {
   applyProcessEnv(updates);
-  if (updates.JWT_SECRET || updates.ENCRYPTION_KEY || updates.VERITAS_LICENSE_KEY || updates.VERITAS_EDITION) {
+  if (
+    updates.JWT_SECRET ||
+    updates.ENCRYPTION_KEY ||
+    updates.VERITAS_LICENSE_KEY ||
+    updates.VERITAS_EDITION
+  ) {
     persistBootSecrets(updates);
   }
   if (!canWriteEnvFile(BACKEND_ENV_PATH)) {
-    console.warn("[env] Backend .env is not writable (Docker mount or missing). Using process.env only.");
+    console.warn(
+      "[env] Backend .env is not writable (Docker mount or missing). Using process.env only.",
+    );
     return {
       ...updates,
-      written: false
+      written: false,
     };
   }
   try {
     const merged = writeEnvFileAt(BACKEND_ENV_PATH, updates, "backend");
     return {
       ...merged,
-      written: true
+      written: true,
     };
   } catch (err) {
     console.warn("[env] Could not write backend .env:", err.message);
     return {
       ...updates,
-      written: false
+      written: false,
     };
   }
 }
 export function writeFrontendEnvFile(updates) {
   if (!canWriteEnvFile(FRONTEND_ENV_PATH)) {
-    console.warn("[env] Frontend .env not available in this runtime (expected in Docker). Skipping.");
+    console.warn(
+      "[env] Frontend .env not available in this runtime (expected in Docker). Skipping.",
+    );
     return {
-      written: false
+      written: false,
     };
   }
   try {
     const merged = writeEnvFileAt(FRONTEND_ENV_PATH, updates, "frontend");
     return {
       ...merged,
-      written: true
+      written: true,
     };
   } catch (err) {
     console.warn("[env] Could not write frontend .env:", err.message);
     return {
-      written: false
+      written: false,
     };
   }
 }
@@ -172,10 +184,10 @@ export function getPrimaryFrontendBaseUrl(req = null) {
   const configured = getConfiguredFrontendBaseUrls();
   const allowed = getAllowedFrontendOrigins();
 
-  const configuredPublic = configured.find(url => !isLocalDevFrontendOrigin(url));
+  const configuredPublic = configured.find((url) => !isLocalDevFrontendOrigin(url));
   if (configuredPublic) return configuredPublic;
 
-  const allowedPublic = allowed.find(url => !isLocalDevFrontendOrigin(url));
+  const allowedPublic = allowed.find((url) => !isLocalDevFrontendOrigin(url));
   if (allowedPublic) return allowedPublic;
 
   const fromRequest = resolveFrontendBaseFromRequest(req);
@@ -203,13 +215,16 @@ function isLocalDevFrontendOrigin(origin) {
 
 function getConfiguredFrontendBaseUrls() {
   const raw = process.env.FRONTEND_BASE_URL || "";
-  return raw.split(",").map(part => normalizeFrontendOrigin(part)).filter(Boolean);
+  return raw
+    .split(",")
+    .map((part) => normalizeFrontendOrigin(part))
+    .filter(Boolean);
 }
 
 function getAllowedFrontendOrigins() {
   const fromEnv = (process.env.ALLOWED_ORIGINS || "")
     .split(",")
-    .map(part => normalizeFrontendOrigin(part))
+    .map((part) => normalizeFrontendOrigin(part))
     .filter(Boolean);
   return [...new Set([...getConfiguredFrontendBaseUrls(), ...fromEnv])];
 }
@@ -251,13 +266,21 @@ function resolveFrontendBaseFromRequest(req) {
     }
   }
 
-  const forwardedHost = String(req.headers?.["x-forwarded-host"] || "").split(",")[0].trim();
-  const host = forwardedHost || String(req.headers?.host || "").split(",")[0].trim();
+  const forwardedHost = String(req.headers?.["x-forwarded-host"] || "")
+    .split(",")[0]
+    .trim();
+  const host =
+    forwardedHost ||
+    String(req.headers?.host || "")
+      .split(",")[0]
+      .trim();
   if (!host || host.startsWith("localhost:") || host.startsWith("127.0.0.1:")) {
     return "";
   }
 
-  const forwardedProto = String(req.headers?.["x-forwarded-proto"] || "").split(",")[0].trim();
+  const forwardedProto = String(req.headers?.["x-forwarded-proto"] || "")
+    .split(",")[0]
+    .trim();
   const protocol = forwardedProto || req.protocol || "https";
   try {
     return normalizeFrontendOrigin(`${protocol}://${host}`);

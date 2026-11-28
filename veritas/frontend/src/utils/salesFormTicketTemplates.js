@@ -23,24 +23,29 @@ function getFieldTemplateTokenName(field, labelCounts = {}) {
 export function getSalesFormTemplateVariables(formFields = []) {
   // Same order/labels as condition pickers: "Section · Field" + fieldKey on duplicates.
   const options = buildConditionFieldOptions(formFields, {
-    excludeFiles: false
+    excludeFiles: false,
   });
   const labelCounts = {};
-  options.forEach(option => {
-    const baseLabel = String(option.field?.label || option.field?.fieldKey || option.id || "").trim();
+  options.forEach((option) => {
+    const baseLabel = String(
+      option.field?.label || option.field?.fieldKey || option.id || "",
+    ).trim();
     if (!baseLabel) return;
     labelCounts[baseLabel] = (labelCounts[baseLabel] || 0) + 1;
   });
 
-  const fieldVars = options.map(option => {
+  const fieldVars = options.map((option) => {
     const fieldKey = String(option.id || option.field?.fieldKey || "").trim();
-    const tokenName = getFieldTemplateTokenName(option.field || { fieldKey, label: fieldKey }, labelCounts);
+    const tokenName = getFieldTemplateTokenName(
+      option.field || { fieldKey, label: fieldKey },
+      labelCounts,
+    );
     return {
       key: `{{field.${tokenName}}}`,
       fieldKey,
       label: option.label,
       group: "fields",
-      sectionLabel: option.sectionLabel || ""
+      sectionLabel: option.sectionLabel || "",
     };
   });
 
@@ -51,7 +56,7 @@ export function getSalesFormTemplateVariables(formFields = []) {
     { key: "{{client.name}}", label: "Company", group: "context" },
     { key: "{{client.number}}", label: "Company number", group: "context" },
     { key: "{{requester.name}}", label: "Requester", group: "context" },
-    { key: "{{requester.email}}", label: "Requester email", group: "context" }
+    { key: "{{requester.email}}", label: "Requester email", group: "context" },
   ];
 
   return [...fieldVars, ...contextVars];
@@ -62,7 +67,7 @@ export function prettifySalesFormTemplate(template, variables = []) {
   let out = String(template || "");
   if (!out) return out;
   const fieldVars = (Array.isArray(variables) ? variables : [])
-    .filter(item => item?.group === "fields" && item.fieldKey && item.key)
+    .filter((item) => item?.group === "fields" && item.fieldKey && item.key)
     .slice()
     .sort((a, b) => String(b.fieldKey).length - String(a.fieldKey).length);
   for (const item of fieldVars) {
@@ -83,6 +88,6 @@ export function insertTemplateToken(text, token, start, end) {
   const value = `${source.slice(0, from)}${safeToken}${source.slice(to)}`;
   return {
     value,
-    caret: from + safeToken.length
+    caret: from + safeToken.length,
   };
 }

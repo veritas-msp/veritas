@@ -3,7 +3,9 @@ import { resolveKnowledgeAssetUrl, resolveKnowledgeEmojiUrl } from "../../api/kn
 const SHORTCODE_RE = /:([a-z0-9][a-z0-9_-]{1,31}):/gi;
 
 export function normalizeEmojiName(raw) {
-  let name = String(raw || "").trim().toLowerCase();
+  let name = String(raw || "")
+    .trim()
+    .toLowerCase();
   if (name.startsWith(":") && name.endsWith(":") && name.length > 2) name = name.slice(1, -1);
   return name.replace(/\s+/g, "_").replace(/[^a-z0-9_-]/g, "");
 }
@@ -16,7 +18,7 @@ export function buildEmojiMap(emojis = []) {
     map.set(name, {
       ...emoji,
       name,
-      src: resolveKnowledgeEmojiUrl(emoji)
+      src: resolveKnowledgeEmojiUrl(emoji),
     });
   }
   return map;
@@ -62,7 +64,10 @@ export function expandEmojiShortcodesInHtml(html, emojiMap) {
   if (!source || !emojiMap?.size || typeof DOMParser === "undefined") {
     return resolveEmojiUrlsInHtml(source);
   }
-  const doc = new DOMParser().parseFromString(`<div id="kb-emoji-root">${source}</div>`, "text/html");
+  const doc = new DOMParser().parseFromString(
+    `<div id="kb-emoji-root">${source}</div>`,
+    "text/html",
+  );
   const root = doc.getElementById("kb-emoji-root");
   if (!root) return resolveEmojiUrlsInHtml(source);
   const walker = doc.createTreeWalker(root, NodeFilter.SHOW_TEXT);
@@ -85,6 +90,6 @@ export function expandEmojiShortcodesInHtml(html, emojiMap) {
 export function resolveEmojiUrlsInHtml(html) {
   return String(html || "").replace(
     /(<img[^>]*data-emoji=["'][^"']+["'][^>]*src=["'])(\/api\/[^"']+)(["'])/gi,
-    (_m, a, path, b) => `${a}${resolveKnowledgeAssetUrl(path)}${b}`
+    (_m, a, path, b) => `${a}${resolveKnowledgeAssetUrl(path)}${b}`,
   );
 }

@@ -18,11 +18,11 @@ export default function UiKitScrollFadeShell({
   stableScrollbar = false,
   style,
   shellRef,
-  scrollViewportRef
+  scrollViewportRef,
 }) {
   const scrollRef = useRef(null);
   const headerRef = useRef(null);
-  const setScrollEl = el => {
+  const setScrollEl = (el) => {
     scrollRef.current = el;
     if (!scrollViewportRef) return;
     if (typeof scrollViewportRef === "function") scrollViewportRef(el);
@@ -68,10 +68,13 @@ export default function UiKitScrollFadeShell({
       });
     });
     el.addEventListener("scroll", onScroll, { passive: true });
-    const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(() => {
-      updateFade();
-      syncHeader();
-    }) : null;
+    const ro =
+      typeof ResizeObserver !== "undefined"
+        ? new ResizeObserver(() => {
+            updateFade();
+            syncHeader();
+          })
+        : null;
     ro?.observe(el);
     return () => {
       cancelAnimationFrame(raf);
@@ -101,7 +104,7 @@ export default function UiKitScrollFadeShell({
     styles.scrollViewport,
     styles.uikitScroll,
     stableScrollbar ? styles.scrollViewportStable : "",
-    hasFrozenHeader ? styles.scrollViewportWithFrozenHeader : ""
+    hasFrozenHeader ? styles.scrollViewportWithFrozenHeader : "",
   ]
     .filter(Boolean)
     .join(" ");

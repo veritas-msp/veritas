@@ -1,5 +1,3 @@
-
-
 .ticketShell {
   padding: 0;
   gap: 1rem;
@@ -765,7 +763,10 @@
   font-size: 0.95rem;
   line-height: 0;
   flex-shrink: 0;
-  transition: border-color 0.12s, color 0.12s, background 0.12s;
+  transition:
+    border-color 0.12s,
+    color 0.12s,
+    background 0.12s;
 }
 
 .rowActionBtn:hover {
@@ -796,7 +797,9 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  transition: border-color 0.12s, color 0.12s;
+  transition:
+    border-color 0.12s,
+    color 0.12s;
 }
 
 .rowBtn:hover {
@@ -1000,7 +1003,8 @@
   min-height: 0;
   display: flex;
   flex-direction: column;
-  animation: ticketViewsContentFade var(--msp-duration, 240ms) var(--msp-ease, cubic-bezier(0.22, 1, 0.36, 1)) both;
+  animation: ticketViewsContentFade var(--msp-duration, 240ms)
+    var(--msp-ease, cubic-bezier(0.22, 1, 0.36, 1)) both;
 }
 
 .viewsFinderPanel {
@@ -1292,7 +1296,10 @@
   justify-content: center;
   cursor: pointer;
   opacity: 0;
-  transition: opacity 0.12s, background 0.12s, color 0.12s;
+  transition:
+    opacity 0.12s,
+    background 0.12s,
+    color 0.12s;
 }
 
 .viewItemRow:hover .viewItemEditBtn,
@@ -1473,7 +1480,6 @@
     min-width: 7.5rem;
   }
 }
-
 
 :global(html.dark) .table th {
   color: var(--msp-muted, #8fa8c4);

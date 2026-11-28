@@ -10,21 +10,21 @@ const METHOD_KEYS = [
   "softwareoathauthenticationmethod",
   "windowshelloforbusinessauthenticationmethod",
   "temporaryaccesspassauthenticationmethod",
-  "passwordlessmicrosoftauthenticatorauthenticationmethod"
+  "passwordlessmicrosoftauthenticatorauthenticationmethod",
 ];
 
 const PHISHING_RESISTANT_METHODS = new Set([
   "fido2authenticationmethod",
   "windowshelloforbusinessauthenticationmethod",
-  "passwordlessmicrosoftauthenticatorauthenticationmethod"
+  "passwordlessmicrosoftauthenticatorauthenticationmethod",
 ]);
 
 function parseMethods(raw) {
-  if (Array.isArray(raw)) return raw.map(v => String(v || "").toLowerCase());
+  if (Array.isArray(raw)) return raw.map((v) => String(v || "").toLowerCase());
   if (typeof raw === "string") {
     try {
       const parsed = JSON.parse(raw);
-      if (Array.isArray(parsed)) return parsed.map(v => String(v || "").toLowerCase());
+      if (Array.isArray(parsed)) return parsed.map((v) => String(v || "").toLowerCase());
     } catch {
       return raw ? [raw.toLowerCase()] : [];
     }
@@ -46,7 +46,7 @@ function emptyMethods() {
     softwareOath: 0,
     windowsHello: 0,
     temporaryAccessPass: 0,
-    other: 0
+    other: 0,
   };
 }
 
@@ -59,7 +59,7 @@ function userMethodFlags(methods) {
     softwareOath: false,
     windowsHello: false,
     temporaryAccessPass: false,
-    other: false
+    other: false,
   };
   for (const method of methods) {
     if (method.includes("microsoftauthenticator")) flags.authenticator = true;
@@ -81,7 +81,7 @@ function mapUserSample(row) {
     userPrincipalName: row.user_principal_name || null,
     isAdmin: Boolean(row.is_admin),
     adminRole: row.admin_role || null,
-    accountEnabled: row.account_enabled !== false
+    accountEnabled: row.account_enabled !== false,
   };
 }
 
@@ -105,7 +105,7 @@ export async function collectClientMfaSnapshot(clientId) {
       MAX(last_sync) AS last_sync
      FROM v_b_clients_c_azure_mfa
      WHERE client_id = $1 AND account_enabled = true`,
-    [clientId]
+    [clientId],
   );
 
   const row = aggResult.rows[0];
@@ -126,7 +126,7 @@ export async function collectClientMfaSnapshot(clientId) {
        FROM v_b_clients_c_azure_mfa
       WHERE client_id = $1 AND account_enabled = true
       ORDER BY is_admin DESC, display_name ASC NULLS LAST, user_principal_name ASC`,
-    [clientId]
+    [clientId],
   );
 
   const methods = emptyMethods();
@@ -141,7 +141,12 @@ export async function collectClientMfaSnapshot(clientId) {
       for (const key of Object.keys(methods)) {
         if (flags[key]) methods[key] += 1;
       }
-      if (userMethods.some(m => PHISHING_RESISTANT_METHODS.has(m) || m.includes("fido2") || m.includes("windowshello"))) {
+      if (
+        userMethods.some(
+          (m) =>
+            PHISHING_RESISTANT_METHODS.has(m) || m.includes("fido2") || m.includes("windowshello"),
+        )
+      ) {
         phishingResistantCount += 1;
       }
     } else {
@@ -186,9 +191,9 @@ export async function collectClientMfaSnapshot(clientId) {
       users: withoutMfaUsers,
       truncated:
         Math.max(0, adminCount - adminsWithMfa) > withoutMfaAdmins.length ||
-        Math.max(0, nonAdminCount - nonAdminsWithMfa) > withoutMfaUsers.length
+        Math.max(0, nonAdminCount - nonAdminsWithMfa) > withoutMfaUsers.length,
     },
-    methodKeys: METHOD_KEYS
+    methodKeys: METHOD_KEYS,
   };
 }
 
@@ -201,14 +206,15 @@ export function buildCampaignSnapshotInsertPayload(stats) {
     userMfaPercentage: stats.userMfaPercentage,
     mfaEnabledCount: stats.mfaEnabledCount,
     mfaDisabledCount: stats.mfaDisabledCount,
-    snapshotData: stats
+    snapshotData: stats,
   };
 }
 
 export function parseSnapshotData(snap) {
   if (!snap) return null;
   try {
-    const data = typeof snap.snapshot_data === "string" ? JSON.parse(snap.snapshot_data) : snap.snapshot_data;
+    const data =
+      typeof snap.snapshot_data === "string" ? JSON.parse(snap.snapshot_data) : snap.snapshot_data;
     return data && typeof data === "object" ? data : null;
   } catch {
     return null;
@@ -223,9 +229,7 @@ export function formatStoredSnapshot(snap) {
       ? data.nonAdminCount
       : Math.max(0, (snap.user_count || 0) - (snap.admin_count || 0));
   const nonAdminMfaPercentage =
-    data.nonAdminMfaPercentage != null
-      ? Number(data.nonAdminMfaPercentage)
-      : null;
+    data.nonAdminMfaPercentage != null ? Number(data.nonAdminMfaPercentage) : null;
   return {
     adminCount: snap.admin_count,
     nonAdminCount,
@@ -246,7 +250,7 @@ export function formatStoredSnapshot(snap) {
     lastSync: data.lastSync || null,
     capturedAt: data.capturedAt || snap.created_at,
     createdAt: snap.created_at,
-    version: data.version || 1
+    version: data.version || 1,
   };
 }
 
@@ -259,7 +263,7 @@ export function buildRichSnapshotComparison(startSnap, endSnap) {
   const pair = (a, b) => ({
     start: Number(a ?? 0),
     end: Number(b ?? 0),
-    change: delta(a, b)
+    change: delta(a, b),
   });
 
   return {
@@ -273,7 +277,10 @@ export function buildRichSnapshotComparison(startSnap, endSnap) {
     nonAdminMfaPercentage: pair(start.nonAdminMfaPercentage, end.nonAdminMfaPercentage),
     userMfaPercentage: pair(start.userMfaPercentage, end.userMfaPercentage),
     phishingResistantCount: pair(start.phishingResistantCount, end.phishingResistantCount),
-    phishingResistantPercentage: pair(start.phishingResistantPercentage, end.phishingResistantPercentage),
+    phishingResistantPercentage: pair(
+      start.phishingResistantPercentage,
+      end.phishingResistantPercentage,
+    ),
     recentlyRegisteredMfa: pair(start.recentlyRegisteredMfa, end.recentlyRegisteredMfa),
     methods: {
       authenticator: pair(start.methods?.authenticator, end.methods?.authenticator),
@@ -281,7 +288,7 @@ export function buildRichSnapshotComparison(startSnap, endSnap) {
       email: pair(start.methods?.email, end.methods?.email),
       fido2: pair(start.methods?.fido2, end.methods?.fido2),
       softwareOath: pair(start.methods?.softwareOath, end.methods?.softwareOath),
-      windowsHello: pair(start.methods?.windowsHello, end.methods?.windowsHello)
-    }
+      windowsHello: pair(start.methods?.windowsHello, end.methods?.windowsHello),
+    },
   };
 }

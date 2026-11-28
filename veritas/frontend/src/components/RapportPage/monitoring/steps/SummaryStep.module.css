@@ -102,7 +102,8 @@
 }
 
 .reportFadeIn {
-  animation: summaryReportFadeIn var(--msp-duration, 240ms) var(--msp-ease, cubic-bezier(0.22, 1, 0.36, 1)) both;
+  animation: summaryReportFadeIn var(--msp-duration, 240ms)
+    var(--msp-ease, cubic-bezier(0.22, 1, 0.36, 1)) both;
 }
 
 @keyframes summaryReportFadeIn {

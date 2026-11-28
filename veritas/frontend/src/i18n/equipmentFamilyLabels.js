@@ -1,5 +1,18 @@
 import { pickLocaleMessages } from "./translate";
-export const SYSTEM_EQUIPMENT_FAMILY_KEYS = new Set(["Ordinateurs", "Internet", "Switch", "Firewalls", "Routeur", "Serveurs", "BorneWifi", "Stockage", "Sauvegarde", "Alimentation", "TOIP", "Videosurveillance"]);
+export const SYSTEM_EQUIPMENT_FAMILY_KEYS = new Set([
+  "Ordinateurs",
+  "Internet",
+  "Switch",
+  "Firewalls",
+  "Routeur",
+  "Serveurs",
+  "BorneWifi",
+  "Stockage",
+  "Sauvegarde",
+  "Alimentation",
+  "TOIP",
+  "Videosurveillance",
+]);
 const EQUIPMENT_TYPE_ALIASES = {
   Servers: "Serveurs",
   Server: "Serveurs",
@@ -13,7 +26,7 @@ const EQUIPMENT_TYPE_ALIASES = {
   Wifi: "BorneWifi",
   WiFi: "BorneWifi",
   "Security camera": "Videosurveillance",
-  Videosurveillance: "Videosurveillance"
+  Videosurveillance: "Videosurveillance",
 };
 const FAMILY_LABELS = {
   fr: {
@@ -28,7 +41,7 @@ const FAMILY_LABELS = {
     Sauvegarde: "Sauvegarde",
     Alimentation: "Alimentation",
     TOIP: "TOIP / VoIP",
-    Videosurveillance: "Vidéosurveillance"
+    Videosurveillance: "Vidéosurveillance",
   },
   en: {
     Ordinateurs: "Workstations",
@@ -42,7 +55,7 @@ const FAMILY_LABELS = {
     Sauvegarde: "Backup",
     Alimentation: "Power",
     TOIP: "VoIP / TOIP",
-    Videosurveillance: "Video surveillance"
+    Videosurveillance: "Video surveillance",
   },
   de: {
     Ordinateurs: "Arbeitsplätze",
@@ -56,7 +69,7 @@ const FAMILY_LABELS = {
     Sauvegarde: "Backup",
     Alimentation: "Stromversorgung",
     TOIP: "VoIP / TOIP",
-    Videosurveillance: "Videoüberwachung"
+    Videosurveillance: "Videoüberwachung",
   },
   it: {
     Ordinateurs: "Postazioni",
@@ -70,7 +83,7 @@ const FAMILY_LABELS = {
     Sauvegarde: "Backup",
     Alimentation: "Alimentazione",
     TOIP: "VoIP / TOIP",
-    Videosurveillance: "Videosorveglianza"
+    Videosurveillance: "Videosorveglianza",
   },
   es: {
     Ordinateurs: "Equipos",
@@ -84,8 +97,8 @@ const FAMILY_LABELS = {
     Sauvegarde: "Copias de seguridad",
     Alimentation: "Alimentación",
     TOIP: "VoIP / TOIP",
-    Videosurveillance: "Videovigilancia"
-  }
+    Videosurveillance: "Videovigilancia",
+  },
 };
 function resolveFamilyKey(familyOrKey) {
   if (typeof familyOrKey === "string") return familyOrKey.trim();
@@ -99,7 +112,9 @@ export function canonicalEquipmentTypeKey(type) {
   for (const key of SYSTEM_EQUIPMENT_FAMILY_KEYS) {
     if (key.toLowerCase() === raw.toLowerCase()) return key;
   }
-  const aliasHit = Object.entries(EQUIPMENT_TYPE_ALIASES).find(([alias]) => alias.toLowerCase() === raw.toLowerCase());
+  const aliasHit = Object.entries(EQUIPMENT_TYPE_ALIASES).find(
+    ([alias]) => alias.toLowerCase() === raw.toLowerCase(),
+  );
   if (aliasHit) return aliasHit[1];
   return raw;
 }
@@ -138,11 +153,13 @@ export function localizeEquipmentFamily(family, locale) {
   const key = resolveFamilyKey(family);
   return {
     ...family,
-    label: getEquipmentFamilyLabel(key, locale, family.label)
+    label: getEquipmentFamilyLabel(key, locale, family.label),
   };
 }
 export function localizeEquipmentFamilies(families, locale) {
-  return (Array.isArray(families) ? families : []).map(family => localizeEquipmentFamily(family, locale));
+  return (Array.isArray(families) ? families : []).map((family) =>
+    localizeEquipmentFamily(family, locale),
+  );
 }
 export function splitFamilyLabelLines(label) {
   const text = String(label || "").trim();
@@ -159,8 +176,8 @@ export function splitFamilyLabelLines(label) {
   return [text, ""];
 }
 export function localizeEquipmentCountColumns(columns, locale) {
-  return (Array.isArray(columns) ? columns : []).map(column => ({
+  return (Array.isArray(columns) ? columns : []).map((column) => ({
     ...column,
-    label: getEquipmentFamilyLabel(column.key, locale, column.label)
+    label: getEquipmentFamilyLabel(column.key, locale, column.label),
   }));
 }

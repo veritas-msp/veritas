@@ -14,7 +14,7 @@ export default function EnterpriseBlockersModal({
   client,
   onClose,
   onForceDelete,
-  forceDeleting = false
+  forceDeleting = false,
 }) {
   const locale = useAppLocale();
   const copy = useAdminClientsCopy();
@@ -27,15 +27,20 @@ export default function EnterpriseBlockersModal({
 
   if (!open || !client) return null;
   const rows = getModalBlockerRows(client, locale);
-  const {
-    total
-  } = getLinkedElementsSummary(client);
+  const { total } = getLinkedElementsSummary(client);
   const deletable = isClientDeletable(client);
   const modalCopy = copy.blockersModal;
   const canForce = typeof onForceDelete === "function" && !deletable && total > 0;
 
-  return createPortal(<div className={styles.overlay} onClick={() => !forceDeleting && onClose()} role="presentation">
-      <div className={styles.shell} onClick={e => e.stopPropagation()} role="dialog" aria-modal="true" aria-labelledby="enterprise-blockers-title">
+  return createPortal(
+    <div className={styles.overlay} onClick={() => !forceDeleting && onClose()} role="presentation">
+      <div
+        className={styles.shell}
+        onClick={(e) => e.stopPropagation()}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="enterprise-blockers-title"
+      >
         <div className={styles.accentBar} aria-hidden />
         <header className={styles.header}>
           <div className={styles.headerMain}>
@@ -51,7 +56,13 @@ export default function EnterpriseBlockersModal({
               </p>
             </div>
           </div>
-          <button type="button" className={styles.closeBtn} onClick={onClose} disabled={forceDeleting} aria-label={modalCopy.closeAria}>
+          <button
+            type="button"
+            className={styles.closeBtn}
+            onClick={onClose}
+            disabled={forceDeleting}
+            aria-label={modalCopy.closeAria}
+          >
             <FaTimes />
           </button>
         </header>
@@ -65,41 +76,63 @@ export default function EnterpriseBlockersModal({
           </div>
           {!deletable && <p className={styles.intro}>{modalCopy.intro}</p>}
           <ul className={styles.blockerList}>
-            {rows.map(row => <li key={row.key} className={styles.blockerItem}>
+            {rows.map((row) => (
+              <li key={row.key} className={styles.blockerItem}>
                 <span className={styles.blockerLabel}>{row.label}</span>
                 <span className={styles.blockerCount}>{row.value}</span>
-              </li>)}
+              </li>
+            ))}
           </ul>
 
-          {canForce ? <div className={styles.forceBox}>
+          {canForce ? (
+            <div className={styles.forceBox}>
               <p className={styles.forceTitle}>{modalCopy.forceTitle}</p>
               <p className={styles.forceDesc}>{modalCopy.forceDesc}</p>
               <label className={styles.forceAck}>
-                <input type="checkbox" checked={forceAck} disabled={forceDeleting} onChange={e => setForceAck(e.target.checked)} />
+                <input
+                  type="checkbox"
+                  checked={forceAck}
+                  disabled={forceDeleting}
+                  onChange={(e) => setForceAck(e.target.checked)}
+                />
                 <span>{modalCopy.forceAck}</span>
               </label>
-            </div> : null}
+            </div>
+          ) : null}
         </div>
 
         <footer className={styles.footer}>
-          <button type="button" className={styles.ghostBtn} onClick={onClose} disabled={forceDeleting}>
+          <button
+            type="button"
+            className={styles.ghostBtn}
+            onClick={onClose}
+            disabled={forceDeleting}
+          >
             {common.close}
           </button>
-          {canForce ? <button
-            type="button"
-            className={styles.dangerBtn}
-            disabled={!forceAck || forceDeleting}
-            onClick={() => onForceDelete(client)}
-          >
-            {forceDeleting ? <>
-                <Icon icon="mdi:loading" className={styles.spinning} aria-hidden />
-                {modalCopy.forceDeleting}
-              </> : <>
-                <Icon icon="mdi:delete-forever-outline" aria-hidden />
-                {modalCopy.forceDelete}
-              </>}
-          </button> : null}
+          {canForce ? (
+            <button
+              type="button"
+              className={styles.dangerBtn}
+              disabled={!forceAck || forceDeleting}
+              onClick={() => onForceDelete(client)}
+            >
+              {forceDeleting ? (
+                <>
+                  <Icon icon="mdi:loading" className={styles.spinning} aria-hidden />
+                  {modalCopy.forceDeleting}
+                </>
+              ) : (
+                <>
+                  <Icon icon="mdi:delete-forever-outline" aria-hidden />
+                  {modalCopy.forceDelete}
+                </>
+              )}
+            </button>
+          ) : null}
         </footer>
       </div>
-    </div>, document.getElementById("modal-root") || document.body);
+    </div>,
+    document.getElementById("modal-root") || document.body,
+  );
 }

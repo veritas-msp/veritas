@@ -4,10 +4,23 @@ import { Icon } from "@iconify/react";
 import { toast } from "react-toastify";
 import { useAppLocale } from "../../hooks/useAppGeneralSettings";
 import { interpolate } from "../../i18n/translate";
-import { commentPortalKnowledgeArticle, deletePortalKnowledgeComment, fetchPortalKnowledgeArticle, markPortalKnowledgeHelpful, ratePortalKnowledgeArticle, resolveKnowledgeHtml, togglePortalKnowledgeFavorite, updatePortalKnowledgeComment } from "../../api/knowledgeBase";
+import {
+  commentPortalKnowledgeArticle,
+  deletePortalKnowledgeComment,
+  fetchPortalKnowledgeArticle,
+  markPortalKnowledgeHelpful,
+  ratePortalKnowledgeArticle,
+  resolveKnowledgeHtml,
+  togglePortalKnowledgeFavorite,
+  updatePortalKnowledgeComment,
+} from "../../api/knowledgeBase";
 import { getClientPortalCopy } from "./clientPortalI18n";
 import { sanitizeHtml } from "../../utils/sanitizeHtml";
-import { extractHeadings, highlightHtml, withHeadingIds } from "../KnowledgeBasePage/knowledgeArticleHelpers";
+import {
+  extractHeadings,
+  highlightHtml,
+  withHeadingIds,
+} from "../KnowledgeBasePage/knowledgeArticleHelpers";
 import { KNOWLEDGE_ARTICLE_HTML_CONFIG } from "../KnowledgeBasePage/knowledgeEditorNodes";
 import kbStyles from "../KnowledgeBasePage/knowledgeBase.module.css";
 import MspPageHero from "../Misc/MspPageHero/MspPageHero";
@@ -18,7 +31,17 @@ function formatDate(value, locale) {
   if (!value) return "";
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return "";
-  return date.toLocaleDateString(locale === "en" ? "en-GB" : locale === "de" ? "de-DE" : locale === "it" ? "it-IT" : locale === "es" ? "es-ES" : "fr-FR");
+  return date.toLocaleDateString(
+    locale === "en"
+      ? "en-GB"
+      : locale === "de"
+        ? "de-DE"
+        : locale === "it"
+          ? "it-IT"
+          : locale === "es"
+            ? "es-ES"
+            : "fr-FR",
+  );
 }
 
 function articleFileName(title) {
@@ -34,7 +57,7 @@ function articleFileName(title) {
 function StarRatingInput({ value, onChange, disabled, formatAria }) {
   return (
     <div className={pageStyles.starRating} role="radiogroup">
-      {[1, 2, 3, 4, 5].map(star => (
+      {[1, 2, 3, 4, 5].map((star) => (
         <button
           key={star}
           type="button"
@@ -55,12 +78,13 @@ function StarRatingInput({ value, onChange, disabled, formatAria }) {
 async function downloadArticlePdf(sourceEl, filename) {
   const [{ default: html2canvas }, { jsPDF }] = await Promise.all([
     import("html2canvas"),
-    import("jspdf")
+    import("jspdf"),
   ]);
   const wrap = document.createElement("div");
-  wrap.style.cssText = "position:fixed;left:-12000px;top:0;width:800px;background:#fff;color:#111;padding:28px;z-index:-1;";
+  wrap.style.cssText =
+    "position:fixed;left:-12000px;top:0;width:800px;background:#fff;color:#111;padding:28px;z-index:-1;";
   wrap.appendChild(sourceEl.cloneNode(true));
-  wrap.querySelectorAll("[data-print-title]").forEach(el => {
+  wrap.querySelectorAll("[data-print-title]").forEach((el) => {
     el.style.display = "block";
   });
   document.body.appendChild(wrap);
@@ -68,13 +92,13 @@ async function downloadArticlePdf(sourceEl, filename) {
     const canvas = await html2canvas(wrap, {
       scale: 2,
       useCORS: true,
-      backgroundColor: "#ffffff"
+      backgroundColor: "#ffffff",
     });
     const pdf = new jsPDF({ orientation: "portrait", unit: "mm", format: "a4" });
     const pageWidth = pdf.internal.pageSize.getWidth();
     const pageHeight = pdf.internal.pageSize.getHeight();
     const imgWidth = pageWidth;
-    const imgHeight = canvas.height * imgWidth / canvas.width;
+    const imgHeight = (canvas.height * imgWidth) / canvas.width;
     const imgData = canvas.toDataURL("image/png");
     let heightLeft = imgHeight;
     let position = 0;
@@ -124,7 +148,9 @@ export default function ClientKnowledgeArticlePage() {
         if (!cancelled) setLoading(false);
       }
     })();
-    return () => { cancelled = true; };
+    return () => {
+      cancelled = true;
+    };
   }, [articleId, t.notFound]);
 
   const printArticle = useCallback(() => {
@@ -154,63 +180,85 @@ export default function ClientKnowledgeArticlePage() {
     }
   }, [article?.title, pdfBusy, t.pdfError, t.pdfGenerating]);
 
-  const starAria = useCallback(star => interpolate(star === 1 ? t.starOne : t.starMany, { count: String(star) }), [t.starMany, t.starOne]);
+  const starAria = useCallback(
+    (star) => interpolate(star === 1 ? t.starOne : t.starMany, { count: String(star) }),
+    [t.starMany, t.starOne],
+  );
 
-  const submitRating = useCallback(async rating => {
-    if (feedbackBusy) return;
-    setFeedbackBusy(true);
-    try {
-      const next = await ratePortalKnowledgeArticle(articleId, rating);
-      setArticle(next);
-      toast.success(t.ratingSaved);
-    } catch (err) {
-      toast.error(err.message || t.ratingError);
-    } finally {
-      setFeedbackBusy(false);
-    }
-  }, [articleId, feedbackBusy, t.ratingError, t.ratingSaved]);
-
-  const submitComment = useCallback(async event => {
-    event.preventDefault();
-    const body = commentDraft.trim();
-    if (!body || feedbackBusy) return;
-    setFeedbackBusy(true);
-    try {
-      const next = await commentPortalKnowledgeArticle(articleId, body);
-      setArticle(next);
-      setCommentDraft("");
-      toast.success(t.commentSent);
-    } catch (err) {
-      toast.error(err.message || t.commentError);
-    } finally {
-      setFeedbackBusy(false);
-    }
-  }, [articleId, commentDraft, feedbackBusy, t.commentError, t.commentSent]);
-
-  const removeComment = useCallback(async commentId => {
-    if (feedbackBusy) return;
-    if (!window.confirm(t.commentDeleteConfirm)) return;
-    setFeedbackBusy(true);
-    try {
-      const next = await deletePortalKnowledgeComment(articleId, commentId);
-      setArticle(next);
-      if (editingCommentId === commentId) {
-        setEditingCommentId(null);
-        setEditingCommentDraft("");
+  const submitRating = useCallback(
+    async (rating) => {
+      if (feedbackBusy) return;
+      setFeedbackBusy(true);
+      try {
+        const next = await ratePortalKnowledgeArticle(articleId, rating);
+        setArticle(next);
+        toast.success(t.ratingSaved);
+      } catch (err) {
+        toast.error(err.message || t.ratingError);
+      } finally {
+        setFeedbackBusy(false);
       }
-      toast.success(t.commentDeleted);
-    } catch (err) {
-      toast.error(err.message || t.commentError);
-    } finally {
-      setFeedbackBusy(false);
-    }
-  }, [articleId, editingCommentId, feedbackBusy, t.commentDeleteConfirm, t.commentDeleted, t.commentError]);
+    },
+    [articleId, feedbackBusy, t.ratingError, t.ratingSaved],
+  );
 
-  const startEditComment = useCallback(comment => {
-    if (feedbackBusy || !comment?.isMine) return;
-    setEditingCommentId(comment.id);
-    setEditingCommentDraft(String(comment.body || ""));
-  }, [feedbackBusy]);
+  const submitComment = useCallback(
+    async (event) => {
+      event.preventDefault();
+      const body = commentDraft.trim();
+      if (!body || feedbackBusy) return;
+      setFeedbackBusy(true);
+      try {
+        const next = await commentPortalKnowledgeArticle(articleId, body);
+        setArticle(next);
+        setCommentDraft("");
+        toast.success(t.commentSent);
+      } catch (err) {
+        toast.error(err.message || t.commentError);
+      } finally {
+        setFeedbackBusy(false);
+      }
+    },
+    [articleId, commentDraft, feedbackBusy, t.commentError, t.commentSent],
+  );
+
+  const removeComment = useCallback(
+    async (commentId) => {
+      if (feedbackBusy) return;
+      if (!window.confirm(t.commentDeleteConfirm)) return;
+      setFeedbackBusy(true);
+      try {
+        const next = await deletePortalKnowledgeComment(articleId, commentId);
+        setArticle(next);
+        if (editingCommentId === commentId) {
+          setEditingCommentId(null);
+          setEditingCommentDraft("");
+        }
+        toast.success(t.commentDeleted);
+      } catch (err) {
+        toast.error(err.message || t.commentError);
+      } finally {
+        setFeedbackBusy(false);
+      }
+    },
+    [
+      articleId,
+      editingCommentId,
+      feedbackBusy,
+      t.commentDeleteConfirm,
+      t.commentDeleted,
+      t.commentError,
+    ],
+  );
+
+  const startEditComment = useCallback(
+    (comment) => {
+      if (feedbackBusy || !comment?.isMine) return;
+      setEditingCommentId(comment.id);
+      setEditingCommentDraft(String(comment.body || ""));
+    },
+    [feedbackBusy],
+  );
 
   const cancelEditComment = useCallback(() => {
     setEditingCommentId(null);
@@ -232,17 +280,27 @@ export default function ClientKnowledgeArticlePage() {
     } finally {
       setFeedbackBusy(false);
     }
-  }, [articleId, editingCommentDraft, editingCommentId, feedbackBusy, t.commentUpdateError, t.commentUpdated]);
+  }, [
+    articleId,
+    editingCommentDraft,
+    editingCommentId,
+    feedbackBusy,
+    t.commentUpdateError,
+    t.commentUpdated,
+  ]);
 
   const headings = useMemo(
     () => extractHeadings(withHeadingIds(article?.contentHtml)),
-    [article?.contentHtml]
+    [article?.contentHtml],
   );
   const articleHtml = useMemo(() => {
     if (!article) return "";
     return highlightHtml(
-      sanitizeHtml(resolveKnowledgeHtml(withHeadingIds(article.contentHtml)), KNOWLEDGE_ARTICLE_HTML_CONFIG),
-      searchQuery
+      sanitizeHtml(
+        resolveKnowledgeHtml(withHeadingIds(article.contentHtml)),
+        KNOWLEDGE_ARTICLE_HTML_CONFIG,
+      ),
+      searchQuery,
     );
   }, [article, searchQuery]);
 
@@ -255,7 +313,7 @@ export default function ClientKnowledgeArticlePage() {
           title={article?.title || t.pageTitle}
           subtitle={article?.category || t.subtitle}
           icon="mdi:book-open-page-variant-outline"
-          actions={(
+          actions={
             <div className={pageStyles.articleActions}>
               <Link to="/client/knowledge-base" className={pageStyles.articleBack}>
                 <Icon icon="mdi:arrow-left" aria-hidden />
@@ -278,21 +336,43 @@ export default function ClientKnowledgeArticlePage() {
                       }
                     }}
                   >
-                    <Icon icon={article.isFavorite ? "mdi:bookmark" : "mdi:bookmark-outline"} aria-hidden />
+                    <Icon
+                      icon={article.isFavorite ? "mdi:bookmark" : "mdi:bookmark-outline"}
+                      aria-hidden
+                    />
                   </button>
-                  <button type="button" className={pageStyles.articleIconBtn} onClick={printArticle} title={t.print} aria-label={t.print}>
+                  <button
+                    type="button"
+                    className={pageStyles.articleIconBtn}
+                    onClick={printArticle}
+                    title={t.print}
+                    aria-label={t.print}
+                  >
                     <Icon icon="mdi:printer-outline" aria-hidden />
                   </button>
-                  <button type="button" className={pageStyles.articleIconBtn} onClick={downloadPdf} disabled={pdfBusy} title={t.downloadPdf} aria-label={t.downloadPdf}>
+                  <button
+                    type="button"
+                    className={pageStyles.articleIconBtn}
+                    onClick={downloadPdf}
+                    disabled={pdfBusy}
+                    title={t.downloadPdf}
+                    aria-label={t.downloadPdf}
+                  >
                     <Icon icon="mdi:file-pdf-box" aria-hidden />
                   </button>
-                  <button type="button" className={pageStyles.articleIconBtn} onClick={copyLink} title={t.copyLink} aria-label={t.copyLink}>
+                  <button
+                    type="button"
+                    className={pageStyles.articleIconBtn}
+                    onClick={copyLink}
+                    title={t.copyLink}
+                    aria-label={t.copyLink}
+                  >
                     <Icon icon="mdi:link-variant" aria-hidden />
                   </button>
                 </div>
               ) : null}
             </div>
-          )}
+          }
         />
         <section className={portalStyles.panel}>
           {loading ? (
@@ -307,7 +387,9 @@ export default function ClientKnowledgeArticlePage() {
                   <span key={folder.id}>
                     <span className={pageStyles.breadcrumbSep}>/</span>
                     {index === all.length - 1 ? (
-                      <Link to={`/client/knowledge-base?folderId=${encodeURIComponent(folder.id)}`}>{folder.name}</Link>
+                      <Link to={`/client/knowledge-base?folderId=${encodeURIComponent(folder.id)}`}>
+                        {folder.name}
+                      </Link>
                     ) : (
                       <span>{folder.name}</span>
                     )}
@@ -318,56 +400,81 @@ export default function ClientKnowledgeArticlePage() {
               </nav>
               <div className={pageStyles.articleLayout}>
                 <div className={pageStyles.articleMain}>
-              <div className={pageStyles.printHeader} data-print-title>
-                <h1>{article.title}</h1>
-                {article.category ? <p className={pageStyles.meta}>{article.category}</p> : null}
-              </div>
-              <article className={`${pageStyles.articleBody} ${kbStyles.readerBody}`}>
-                {article.updatedAt ? <p className={pageStyles.meta}>{t.updated} {formatDate(article.updatedAt, locale)}</p> : null}
-                <div dangerouslySetInnerHTML={{ __html: articleHtml }} />
-              </article>
-              {article.canGiveFeedback ? (
-                <div className={pageStyles.helpfulBox}>
-                  <p>{t.helpfulAsk}</p>
-                  <div className={pageStyles.helpfulBtns}>
-                    <button type="button" className={`${pageStyles.articleAction} ${article.myHelpful === true ? pageStyles.filterChipOn : ""}`} disabled={feedbackBusy} onClick={async () => {
-                      try {
-                        const next = await markPortalKnowledgeHelpful(articleId, true);
-                        setArticle(next);
-                        toast.success(t.helpfulThanks);
-                      } catch (err) {
-                        toast.error(err.message || t.helpfulError);
-                      }
-                    }}>{t.helpfulYes}</button>
-                    <button type="button" className={`${pageStyles.articleAction} ${article.myHelpful === false ? pageStyles.filterChipOn : ""}`} disabled={feedbackBusy} onClick={async () => {
-                      try {
-                        const next = await markPortalKnowledgeHelpful(articleId, false);
-                        setArticle(next);
-                        toast.success(t.helpfulThanks);
-                      } catch (err) {
-                        toast.error(err.message || t.helpfulError);
-                      }
-                    }}>{t.helpfulNo}</button>
+                  <div className={pageStyles.printHeader} data-print-title>
+                    <h1>{article.title}</h1>
+                    {article.category ? (
+                      <p className={pageStyles.meta}>{article.category}</p>
+                    ) : null}
                   </div>
-                </div>
-              ) : null}
-              {(article.related || []).length ? (
-                <div className={pageStyles.seeAlso}>
-                  <h2>{t.seeAlso}</h2>
-                  <ul>
-                    {article.related.map(row => (
-                      <li key={row.id}><Link to={`/client/knowledge-base/${row.id}`}>{row.title}</Link></li>
-                    ))}
-                  </ul>
-                </div>
-              ) : null}
+                  <article className={`${pageStyles.articleBody} ${kbStyles.readerBody}`}>
+                    {article.updatedAt ? (
+                      <p className={pageStyles.meta}>
+                        {t.updated} {formatDate(article.updatedAt, locale)}
+                      </p>
+                    ) : null}
+                    <div dangerouslySetInnerHTML={{ __html: articleHtml }} />
+                  </article>
+                  {article.canGiveFeedback ? (
+                    <div className={pageStyles.helpfulBox}>
+                      <p>{t.helpfulAsk}</p>
+                      <div className={pageStyles.helpfulBtns}>
+                        <button
+                          type="button"
+                          className={`${pageStyles.articleAction} ${article.myHelpful === true ? pageStyles.filterChipOn : ""}`}
+                          disabled={feedbackBusy}
+                          onClick={async () => {
+                            try {
+                              const next = await markPortalKnowledgeHelpful(articleId, true);
+                              setArticle(next);
+                              toast.success(t.helpfulThanks);
+                            } catch (err) {
+                              toast.error(err.message || t.helpfulError);
+                            }
+                          }}
+                        >
+                          {t.helpfulYes}
+                        </button>
+                        <button
+                          type="button"
+                          className={`${pageStyles.articleAction} ${article.myHelpful === false ? pageStyles.filterChipOn : ""}`}
+                          disabled={feedbackBusy}
+                          onClick={async () => {
+                            try {
+                              const next = await markPortalKnowledgeHelpful(articleId, false);
+                              setArticle(next);
+                              toast.success(t.helpfulThanks);
+                            } catch (err) {
+                              toast.error(err.message || t.helpfulError);
+                            }
+                          }}
+                        >
+                          {t.helpfulNo}
+                        </button>
+                      </div>
+                    </div>
+                  ) : null}
+                  {(article.related || []).length ? (
+                    <div className={pageStyles.seeAlso}>
+                      <h2>{t.seeAlso}</h2>
+                      <ul>
+                        {article.related.map((row) => (
+                          <li key={row.id}>
+                            <Link to={`/client/knowledge-base/${row.id}`}>{row.title}</Link>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  ) : null}
                 </div>
                 {headings.length > 1 ? (
                   <aside className={pageStyles.articleToc}>
                     <div className={pageStyles.articleTocTitle}>{t.tocTitle}</div>
                     <ol>
-                      {headings.map(heading => (
-                        <li key={heading.id} style={{ paddingLeft: `${(heading.level - 1) * 0.55}rem` }}>
+                      {headings.map((heading) => (
+                        <li
+                          key={heading.id}
+                          style={{ paddingLeft: `${(heading.level - 1) * 0.55}rem` }}
+                        >
                           <a href={`#${heading.id}`}>{heading.text}</a>
                         </li>
                       ))}
@@ -385,7 +492,10 @@ export default function ClientKnowledgeArticlePage() {
                 <h2 className={pageStyles.feedbackTitle}>{t.rateThis}</h2>
                 {article.ratingCount ? (
                   <p className={pageStyles.meta}>
-                    {interpolate(t.averageRating, { avg: String(article.ratingAverage || 0), count: String(article.ratingCount || 0) })}
+                    {interpolate(t.averageRating, {
+                      avg: String(article.ratingAverage || 0),
+                      count: String(article.ratingCount || 0),
+                    })}
                   </p>
                 ) : null}
                 {article.canGiveFeedback ? (
@@ -406,19 +516,25 @@ export default function ClientKnowledgeArticlePage() {
             {article.commentsEnabled ? (
               <div className={`${pageStyles.feedbackBlock} ${pageStyles.feedbackComments}`}>
                 <h2 className={pageStyles.feedbackTitle}>{t.commentsTitle}</h2>
-                {article.commentsCompany ? <p className={pageStyles.meta}>{t.commentsSharedHint}</p> : null}
+                {article.commentsCompany ? (
+                  <p className={pageStyles.meta}>{t.commentsSharedHint}</p>
+                ) : null}
                 {article.canGiveFeedback ? (
                   <form className={pageStyles.commentForm} onSubmit={submitComment}>
                     <textarea
                       className={pageStyles.commentInput}
                       value={commentDraft}
-                      onChange={event => setCommentDraft(event.target.value)}
+                      onChange={(event) => setCommentDraft(event.target.value)}
                       placeholder={t.commentPlaceholder}
                       maxLength={2000}
                       rows={4}
                       disabled={feedbackBusy}
                     />
-                    <button type="submit" className={pageStyles.articleAction} disabled={feedbackBusy || !commentDraft.trim()}>
+                    <button
+                      type="submit"
+                      className={pageStyles.articleAction}
+                      disabled={feedbackBusy || !commentDraft.trim()}
+                    >
                       {t.commentSend}
                     </button>
                   </form>
@@ -429,59 +545,74 @@ export default function ClientKnowledgeArticlePage() {
                   <p className={pageStyles.meta}>{t.commentEmpty}</p>
                 ) : (
                   <ul className={pageStyles.commentList}>
-                    {(article.comments || []).map(comment => {
+                    {(article.comments || []).map((comment) => {
                       const isEditing = String(editingCommentId) === String(comment.id);
                       return (
-                      <li key={comment.id} className={pageStyles.commentItem}>
-                        <div className={pageStyles.commentHead}>
-                          <strong>{comment.authorName}</strong>
-                          {comment.companyName ? <span> · {comment.companyName}</span> : null}
-                          <span className={pageStyles.meta}> · {formatDate(comment.createdAt, locale)}</span>
-                          {comment.edited ? <span className={pageStyles.meta}> · {copy.common.edited}</span> : null}
-                        </div>
-                        {isEditing ? (
-                          <div className={pageStyles.commentEditBox}>
-                            <textarea
-                              className={pageStyles.commentInput}
-                              value={editingCommentDraft}
-                              onChange={event => setEditingCommentDraft(event.target.value)}
-                              maxLength={2000}
-                              rows={4}
-                              disabled={feedbackBusy}
-                            />
+                        <li key={comment.id} className={pageStyles.commentItem}>
+                          <div className={pageStyles.commentHead}>
+                            <strong>{comment.authorName}</strong>
+                            {comment.companyName ? <span> · {comment.companyName}</span> : null}
+                            <span className={pageStyles.meta}>
+                              {" "}
+                              · {formatDate(comment.createdAt, locale)}
+                            </span>
+                            {comment.edited ? (
+                              <span className={pageStyles.meta}> · {copy.common.edited}</span>
+                            ) : null}
+                          </div>
+                          {isEditing ? (
+                            <div className={pageStyles.commentEditBox}>
+                              <textarea
+                                className={pageStyles.commentInput}
+                                value={editingCommentDraft}
+                                onChange={(event) => setEditingCommentDraft(event.target.value)}
+                                maxLength={2000}
+                                rows={4}
+                                disabled={feedbackBusy}
+                              />
+                              <div className={pageStyles.commentActions}>
+                                <button
+                                  type="button"
+                                  className={pageStyles.articleAction}
+                                  disabled={feedbackBusy}
+                                  onClick={cancelEditComment}
+                                >
+                                  {copy.common.cancel}
+                                </button>
+                                <button
+                                  type="button"
+                                  className={pageStyles.articleAction}
+                                  disabled={feedbackBusy || !editingCommentDraft.trim()}
+                                  onClick={saveEditComment}
+                                >
+                                  {copy.common.save}
+                                </button>
+                              </div>
+                            </div>
+                          ) : (
+                            <p className={pageStyles.commentBody}>{comment.body}</p>
+                          )}
+                          {comment.isMine && !isEditing ? (
                             <div className={pageStyles.commentActions}>
-                              <button type="button" className={pageStyles.articleAction} disabled={feedbackBusy} onClick={cancelEditComment}>
-                                {copy.common.cancel}
+                              <button
+                                type="button"
+                                className={pageStyles.commentAction}
+                                disabled={feedbackBusy}
+                                onClick={() => startEditComment(comment)}
+                              >
+                                {t.commentEdit}
                               </button>
-                              <button type="button" className={pageStyles.articleAction} disabled={feedbackBusy || !editingCommentDraft.trim()} onClick={saveEditComment}>
-                                {copy.common.save}
+                              <button
+                                type="button"
+                                className={`${pageStyles.commentAction} ${pageStyles.commentActionDanger}`}
+                                disabled={feedbackBusy}
+                                onClick={() => removeComment(comment.id)}
+                              >
+                                {t.commentDelete}
                               </button>
                             </div>
-                          </div>
-                        ) : (
-                          <p className={pageStyles.commentBody}>{comment.body}</p>
-                        )}
-                        {comment.isMine && !isEditing ? (
-                          <div className={pageStyles.commentActions}>
-                            <button
-                              type="button"
-                              className={pageStyles.commentAction}
-                              disabled={feedbackBusy}
-                              onClick={() => startEditComment(comment)}
-                            >
-                              {t.commentEdit}
-                            </button>
-                            <button
-                              type="button"
-                              className={`${pageStyles.commentAction} ${pageStyles.commentActionDanger}`}
-                              disabled={feedbackBusy}
-                              onClick={() => removeComment(comment.id)}
-                            >
-                              {t.commentDelete}
-                            </button>
-                          </div>
-                        ) : null}
-                      </li>
+                          ) : null}
+                        </li>
                       );
                     })}
                   </ul>

@@ -1,12 +1,12 @@
-import express from 'express';
-import fetch from 'node-fetch';
-import jwt from 'jsonwebtoken';
-import { pool } from '../../../database/db.js';
-import verifyJWT, { getJwtSecret } from '../../../middleware/auth.js';
-import { evaluateMonitoringAlert } from '../../../services/equipmentMonitoringAlertDispatcher.js';
-import { getCheckmkMonitoringSettings } from '../../../utils/checkmkMonitoringSettings.js';
+import express from "express";
+import fetch from "node-fetch";
+import jwt from "jsonwebtoken";
+import { pool } from "../../../database/db.js";
+import verifyJWT, { getJwtSecret } from "../../../middleware/auth.js";
+import { evaluateMonitoringAlert } from "../../../services/equipmentMonitoringAlertDispatcher.js";
+import { getCheckmkMonitoringSettings } from "../../../utils/checkmkMonitoringSettings.js";
 const router = express.Router();
-const TABLE = 'v_b_equipment_checkmk_monitoring';
+const TABLE = "v_b_equipment_checkmk_monitoring";
 const DEFAULT_SYNC_MIN_INTERVAL_MS = 30 * 60 * 1000;
 const RECENT_ALERT_DAYS = 7;
 /** Keep CheckMK event/notification history bounded (force refresh rebuilds this window). */
@@ -20,7 +20,13 @@ function normalizeCheckmkTimestampMs(raw) {
 }
 
 function getEventTimeMs(event) {
-  const raw = event?.time ?? event?.log_time ?? event?.timestamp ?? event?.event_time ?? event?.created ?? null;
+  const raw =
+    event?.time ??
+    event?.log_time ??
+    event?.timestamp ??
+    event?.event_time ??
+    event?.created ??
+    null;
   return normalizeCheckmkTimestampMs(raw);
 }
 
@@ -63,16 +69,23 @@ function unwrapCheckmkValue(raw) {
 
 function parseEventStateRaw(rawState) {
   const unwrapped = unwrapCheckmkValue(rawState);
-  if (typeof unwrapped === 'number') return unwrapped;
-  if (typeof unwrapped === 'string') {
+  if (typeof unwrapped === "number") return unwrapped;
+  if (typeof unwrapped === "string") {
     const match =
       unwrapped.match(/\((OK|WARN(?:ING)?|CRIT(?:ICAL)?|UNKNOWN|UP|DOWN|UNREACH(?:ABLE)?)\)/i) ||
       unwrapped.match(/\b(OK|WARN(?:ING)?|CRIT(?:ICAL)?|UNKNOWN|UP|DOWN|UNREACH(?:ABLE)?)\b/i);
     if (match) {
       const s = match[1].toUpperCase();
-      if (s === 'OK' || s === 'UP') return 0;
-      if (s === 'WARN' || s === 'WARNING') return 1;
-      if (s === 'CRIT' || s === 'CRITICAL' || s === 'DOWN' || s === 'UNREACH' || s === 'UNREACHABLE') return 2;
+      if (s === "OK" || s === "UP") return 0;
+      if (s === "WARN" || s === "WARNING") return 1;
+      if (
+        s === "CRIT" ||
+        s === "CRITICAL" ||
+        s === "DOWN" ||
+        s === "UNREACH" ||
+        s === "UNREACHABLE"
+      )
+        return 2;
       return 3;
     }
     const n = parseInt(unwrapped, 10);
@@ -81,9 +94,10 @@ function parseEventStateRaw(rawState) {
   return 0;
 }
 function getEventStateNum(event) {
-  if (typeof event?.state === 'number') return event.state;
-  if (event?.state != null && typeof event.state !== 'number') return parseEventStateRaw(event.state);
-  if (typeof event?.state_info === 'number') return event.state_info;
+  if (typeof event?.state === "number") return event.state;
+  if (event?.state != null && typeof event.state !== "number")
+    return parseEventStateRaw(event.state);
+  if (typeof event?.state_info === "number") return event.state_info;
   if (event?.state_info != null) return parseEventStateRaw(event.state_info);
   if (Array.isArray(event)) return parseEventStateRaw(event[5]);
   if (event?.raw && Array.isArray(event.raw)) return parseEventStateRaw(event.raw[5]);
@@ -133,7 +147,7 @@ function serviceDisplayName(service) {
       service?.raw?.extensions?.description ||
       service?.id ||
       service?.name ||
-      ""
+      "",
   ).trim();
   return enrichServiceDisplayName(stripHostPrefixFromServiceName(raw));
 }
@@ -146,7 +160,7 @@ function eventServiceName(event) {
       event?.serviceDescription ||
       event?.service_display_name ||
       event?.display_name ||
-      ""
+      "",
   ).trim();
   return enrichServiceDisplayName(stripHostPrefixFromServiceName(raw));
 }
@@ -176,7 +190,12 @@ function normalizeServiceStateNum(rawState) {
   const asString = String(unwrapped).trim();
   if (!asString) return null;
   const asInt = Number(asString);
-  if (Number.isFinite(asInt) && asInt >= 0 && asInt <= 3 && String(Math.trunc(asInt)) === asString) {
+  if (
+    Number.isFinite(asInt) &&
+    asInt >= 0 &&
+    asInt <= 3 &&
+    String(Math.trunc(asInt)) === asString
+  ) {
     return Math.trunc(asInt);
   }
   const match =
@@ -186,7 +205,13 @@ function normalizeServiceStateNum(rawState) {
     const token = match[1].toUpperCase();
     if (token === "OK" || token === "UP") return 0;
     if (token === "WARN" || token === "WARNING") return 1;
-    if (token === "CRIT" || token === "CRITICAL" || token === "DOWN" || token === "UNREACH" || token === "UNREACHABLE") {
+    if (
+      token === "CRIT" ||
+      token === "CRITICAL" ||
+      token === "DOWN" ||
+      token === "UNREACH" ||
+      token === "UNREACHABLE"
+    ) {
       return 2;
     }
     return 3;
@@ -236,7 +261,10 @@ function normalizeHostStateToSeverity(rawState) {
 }
 
 function getServiceStateNum(service) {
-  const raw = service?.raw && typeof service.raw === "object" && !Array.isArray(service.raw) ? service.raw : null;
+  const raw =
+    service?.raw && typeof service.raw === "object" && !Array.isArray(service.raw)
+      ? service.raw
+      : null;
   const candidates = [
     service?.state,
     service?.state_num,
@@ -250,7 +278,7 @@ function getServiceStateNum(service) {
     raw?.extensions?.hard_state,
     raw?.extensions?.attributes?.state,
     raw?.extensions?.attributes?.hard_state,
-    Array.isArray(service?.raw) ? service.raw[1] : null
+    Array.isArray(service?.raw) ? service.raw[1] : null,
   ];
   let worst = null;
   for (const candidate of candidates) {
@@ -268,11 +296,13 @@ function toFiniteCount(raw) {
 }
 
 function resolveHostDetails(monitoringData, hostDetails = null) {
-  return hostDetails
-    || monitoringData?.hostDetails
-    || monitoringData?.host_details
-    || monitoringData?.host
-    || null;
+  return (
+    hostDetails ||
+    monitoringData?.hostDetails ||
+    monitoringData?.host_details ||
+    monitoringData?.host ||
+    null
+  );
 }
 
 /** Accept plain arrays or CheckMK `{ value: [...] }` / `{ services: [...] }` wrappers. */
@@ -288,11 +318,16 @@ function asCheckmkList(raw) {
   return [];
 }
 
-export function computeMonitoringSummary(monitoringData, lastSyncedAt, hostDetails = null, options = {}) {
+export function computeMonitoringSummary(
+  monitoringData,
+  lastSyncedAt,
+  hostDetails = null,
+  options = {},
+) {
   const liveOnly = Boolean(options?.liveOnly);
-  if (!monitoringData || typeof monitoringData !== 'object') {
+  if (!monitoringData || typeof monitoringData !== "object") {
     return {
-      status: 'no_data',
+      status: "no_data",
       critServices: 0,
       warnServices: 0,
       recentAlerts: 0,
@@ -301,25 +336,25 @@ export function computeMonitoringSummary(monitoringData, lastSyncedAt, hostDetai
       primaryService: null,
       failingServices: [],
       hostName: null,
-      lastSyncedAt: lastSyncedAt || null
+      lastSyncedAt: lastSyncedAt || null,
     };
   }
   const servicesRaw = monitoringData?.services?.services ?? monitoringData?.services;
   const services = asCheckmkList(servicesRaw);
   const eventsRaw = monitoringData?.events?.events ?? monitoringData?.events;
   const events = liveOnly ? [] : asCheckmkList(eventsRaw);
-  const critServiceRows = services.filter(s => getServiceStateNum(s) === 2);
-  const warnServiceRows = services.filter(s => getServiceStateNum(s) === 1);
+  const critServiceRows = services.filter((s) => getServiceStateNum(s) === 2);
+  const warnServiceRows = services.filter((s) => getServiceStateNum(s) === 1);
   let critServices = critServiceRows.length;
   let warnServices = warnServiceRows.length;
   const cutoff = Date.now() - RECENT_ALERT_DAYS * 24 * 60 * 60 * 1000;
-  const recentAlertEvents = events.filter(e => {
+  const recentAlertEvents = events.filter((e) => {
     if (!isAlertEvent(e)) return false;
     const t = getEventTimeMs(e);
     return t != null && t >= cutoff;
   });
-  const recentCritAlerts = recentAlertEvents.filter(e => getEventStateNum(e) === 2).length;
-  const recentWarnAlerts = recentAlertEvents.filter(e => getEventStateNum(e) === 1).length;
+  const recentCritAlerts = recentAlertEvents.filter((e) => getEventStateNum(e) === 2).length;
+  const recentWarnAlerts = recentAlertEvents.filter((e) => getEventStateNum(e) === 1).length;
   const host = resolveHostDetails(monitoringData, hostDetails);
   const serviceStats = host?.serviceStats || host?.service_stats || null;
   const hostCritCount = toFiniteCount(serviceStats?.crit ?? serviceStats?.num_services_crit);
@@ -336,42 +371,46 @@ export function computeMonitoringSummary(monitoringData, lastSyncedAt, hostDetai
   const hostWorstService = normalizeServiceStateNum(hostWorstRaw);
   // hosts.js stores host.state as "UP"|"DOWN"|"UNREACHABLE" — must not be confused with service worst_state.
   const hostStateSeverity = normalizeHostStateToSeverity(
-    host?.state ?? host?.host_state ?? host?.extensions?.state ?? host?.attributes?.state ?? null
+    host?.state ?? host?.host_state ?? host?.extensions?.state ?? host?.attributes?.state ?? null,
   );
   const hostIsDown = hostStateSeverity === 2;
-  let status = 'ok';
+  let status = "ok";
   // Live / supervision: status comes from current services + host state only.
   // Historical events must not keep a resolved host in warning/critical.
-  if (critServices > 0 || hostWorstService === 2 || hostIsDown) status = 'critical';
-  else if (warnServices > 0 || hostWorstService === 1) status = 'warning';
-  else if (!liveOnly && (recentCritAlerts > 0)) status = 'critical';
-  else if (!liveOnly && (recentWarnAlerts > 0)) status = 'warning';
+  if (critServices > 0 || hostWorstService === 2 || hostIsDown) status = "critical";
+  else if (warnServices > 0 || hostWorstService === 1) status = "warning";
+  else if (!liveOnly && recentCritAlerts > 0) status = "critical";
+  else if (!liveOnly && recentWarnAlerts > 0) status = "warning";
   let failingServices = uniqueNonEmpty(
-    (critServiceRows.length ? critServiceRows : warnServiceRows).map(serviceDisplayName)
+    (critServiceRows.length ? critServiceRows : warnServiceRows).map(serviceDisplayName),
   );
   // Host stats can flag warn/crit while service rows are empty or states unparsed → still try non-OK services.
-  if (!failingServices.length && (status === 'critical' || status === 'warning')) {
-    const nonOkRows = services.filter(s => {
+  if (!failingServices.length && (status === "critical" || status === "warning")) {
+    const nonOkRows = services.filter((s) => {
       const n = getServiceStateNum(s);
       return n === 1 || n === 2;
     });
-    const preferredRows = status === 'critical'
-      ? nonOkRows.filter(s => getServiceStateNum(s) === 2)
-      : nonOkRows.filter(s => getServiceStateNum(s) === 1);
-    failingServices = uniqueNonEmpty((preferredRows.length ? preferredRows : nonOkRows).map(serviceDisplayName));
+    const preferredRows =
+      status === "critical"
+        ? nonOkRows.filter((s) => getServiceStateNum(s) === 2)
+        : nonOkRows.filter((s) => getServiceStateNum(s) === 1);
+    failingServices = uniqueNonEmpty(
+      (preferredRows.length ? preferredRows : nonOkRows).map(serviceDisplayName),
+    );
   }
   if (!failingServices.length && hostIsDown) {
     failingServices = ["Host DOWN"];
   }
   const collectServiceNamesFromEvents = (eventList) => {
-    const preferred = status === 'critical'
-      ? eventList.filter(e => getEventStateNum(e) === 2)
-      : eventList.filter(e => getEventStateNum(e) === 1);
+    const preferred =
+      status === "critical"
+        ? eventList.filter((e) => getEventStateNum(e) === 2)
+        : eventList.filter((e) => getEventStateNum(e) === 1);
     const sourceEvents = preferred.length ? preferred : eventList;
     return uniqueNonEmpty(
       [...sourceEvents]
         .sort((a, b) => (getEventTimeMs(b) || 0) - (getEventTimeMs(a) || 0))
-        .map(eventServiceName)
+        .map(eventServiceName),
     );
   };
   if (!liveOnly && !failingServices.length && recentAlertEvents.length) {
@@ -404,24 +443,26 @@ export function computeMonitoringSummary(monitoringData, lastSyncedAt, hostDetai
     const failingRows = critServiceRows.length ? critServiceRows : warnServiceRows;
     const primaryName = failingServices[0] || null;
     const primaryRow =
-      (primaryName
-        ? failingRows.find(row => serviceDisplayName(row) === primaryName)
-        : null) ||
+      (primaryName ? failingRows.find((row) => serviceDisplayName(row) === primaryName) : null) ||
       failingRows[0] ||
       null;
     const primaryMs = getServiceAlertAtMs(primaryRow);
-    const rowTimes = failingRows.map(getServiceAlertAtMs).filter(t => t != null);
+    const rowTimes = failingRows.map(getServiceAlertAtMs).filter((t) => t != null);
     const bestServiceMs = primaryMs ?? (rowTimes.length ? Math.max(...rowTimes) : null);
     if (bestServiceMs != null) {
       alertAt = toIsoFromMs(bestServiceMs);
     } else if (!liveOnly && recentAlertEvents.length) {
-      const eventTimes = recentAlertEvents.map(e => getEventTimeMs(e)).filter(t => t != null);
+      const eventTimes = recentAlertEvents.map((e) => getEventTimeMs(e)).filter((t) => t != null);
       if (eventTimes.length) alertAt = toIsoFromMs(Math.max(...eventTimes));
     } else if (hostIsDown) {
       alertAt = toIsoFromMs(
         normalizeCheckmkTimestampMs(
-          host?.lastStateChange ?? host?.last_state_change ?? host?.lastCheck ?? host?.last_check ?? null
-        )
+          host?.lastStateChange ??
+            host?.last_state_change ??
+            host?.lastCheck ??
+            host?.last_check ??
+            null,
+        ),
       );
     }
   }
@@ -436,9 +477,10 @@ export function computeMonitoringSummary(monitoringData, lastSyncedAt, hostDetai
     primaryService: failingServices[0] || null,
     failingServices,
     alertAt,
-    hostName: String(host?.name || host?.host_name || host?.hostname || host?.title || "").trim() || null,
+    hostName:
+      String(host?.name || host?.host_name || host?.hostname || host?.title || "").trim() || null,
     hostState: host?.state ?? null,
-    lastSyncedAt: lastSyncedAt || null
+    lastSyncedAt: lastSyncedAt || null,
   };
 }
 
@@ -451,13 +493,17 @@ export function listLiveFailingServices(monitoringData, hostDetails = null) {
   const services = asCheckmkList(servicesRaw);
   const host = resolveHostDetails(monitoringData, hostDetails);
   const hostStateSeverity = normalizeHostStateToSeverity(
-    host?.state ?? host?.host_state ?? host?.extensions?.state ?? host?.attributes?.state ?? null
+    host?.state ?? host?.host_state ?? host?.extensions?.state ?? host?.attributes?.state ?? null,
   );
   const hostIsDown = hostStateSeverity === 2;
   const hostAlertAt = toIsoFromMs(
     normalizeCheckmkTimestampMs(
-      host?.lastStateChange ?? host?.last_state_change ?? host?.lastCheck ?? host?.last_check ?? null
-    )
+      host?.lastStateChange ??
+        host?.last_state_change ??
+        host?.lastCheck ??
+        host?.last_check ??
+        null,
+    ),
   );
   const failing = [];
   const seen = new Set();
@@ -474,21 +520,23 @@ export function listLiveFailingServices(monitoringData, hostDetails = null) {
       severity: stateNum === 2 ? "critical" : "warning",
       stateNum,
       alertAt: toIsoFromMs(getServiceAlertAtMs(row)),
-      pluginOutput: String(
-        row?.plugin_output ||
-          row?.extensions?.plugin_output ||
-          row?.attributes?.plugin_output ||
-          row?.summary ||
-          ""
-      ).trim() || null
+      pluginOutput:
+        String(
+          row?.plugin_output ||
+            row?.extensions?.plugin_output ||
+            row?.attributes?.plugin_output ||
+            row?.summary ||
+            "",
+        ).trim() || null,
     });
   }
   return {
     services: failing,
     hostIsDown,
     hostAlertAt,
-    hostName: String(host?.name || host?.host_name || host?.hostname || host?.title || "").trim() || null,
-    hostState: host?.state ?? null
+    hostName:
+      String(host?.name || host?.host_name || host?.hostname || host?.title || "").trim() || null,
+    hostState: host?.state ?? null,
   };
 }
 
@@ -496,11 +544,11 @@ export function listLiveFailingServices(monitoringData, hostDetails = null) {
  * Count CheckMK events + notifications within the last N days (integration supervision history).
  */
 export function countCheckmkHistoryLastDays(monitoringData, days = 30) {
-  if (!monitoringData || typeof monitoringData !== 'object') {
+  if (!monitoringData || typeof monitoringData !== "object") {
     return {
       events: 0,
       notifications: 0,
-      total: 0
+      total: 0,
     };
   }
   const sinceDays = Math.min(Math.max(Number(days) || 30, 1), 365);
@@ -511,7 +559,7 @@ export function countCheckmkHistoryLastDays(monitoringData, days = 30) {
     : Array.isArray(monitoringData?.notifications?.events)
       ? monitoringData.notifications.events
       : [];
-  const inWindow = item => {
+  const inWindow = (item) => {
     const t = getEventTimeMs(item);
     return t != null && t >= cutoff;
   };
@@ -520,18 +568,15 @@ export function countCheckmkHistoryLastDays(monitoringData, days = 30) {
   return {
     events: eventsCount,
     notifications: notificationsCount,
-    total: eventsCount + notificationsCount
+    total: eventsCount + notificationsCount,
   };
 }
 
 /**
  * Flatten recent CheckMK events/notifications for equipment alert history.
  */
-export function listCheckmkHistoryItems(monitoringData, {
-  days = 30,
-  limit = 50
-} = {}) {
-  if (!monitoringData || typeof monitoringData !== 'object') return [];
+export function listCheckmkHistoryItems(monitoringData, { days = 30, limit = 50 } = {}) {
+  if (!monitoringData || typeof monitoringData !== "object") return [];
   const sinceDays = Math.min(Math.max(Number(days) || 30, 1), 365);
   const lim = Math.min(Math.max(Number(limit) || 50, 1), 200);
   const cutoff = Date.now() - sinceDays * 24 * 60 * 60 * 1000;
@@ -543,19 +588,20 @@ export function listCheckmkHistoryItems(monitoringData, {
       : [];
 
   const formatHistoryTitle = (entry, severity) => {
-    const severityLabel = severity === 'critical' ? 'Critical' : severity === 'warning' ? 'Warning' : 'Info';
+    const severityLabel =
+      severity === "critical" ? "Critical" : severity === "warning" ? "Warning" : "Info";
     const service = eventServiceName(entry);
     if (service && !/^(warning|critical|ok|unknown)$/i.test(service)) {
       return `${severityLabel} - ${service}`;
     }
     const raw = String(
-      entry?.description || entry?.plugin_output || entry?.text || entry?.message || ''
+      entry?.description || entry?.plugin_output || entry?.text || entry?.message || "",
     ).trim();
     if (raw) {
       if (/^(warning|critical)\s*[-–—]/i.test(raw)) return raw;
       if (!/^(warning|critical|ok|unknown)$/i.test(raw)) return `${severityLabel} - ${raw}`;
     }
-    const host = String(entry?.host_name || entry?.host || entry?.hostname || '').trim();
+    const host = String(entry?.host_name || entry?.host || entry?.hostname || "").trim();
     if (host) return `${severityLabel} - ${host}`;
     return severityLabel;
   };
@@ -565,46 +611,46 @@ export function listCheckmkHistoryItems(monitoringData, {
     const t = getEventTimeMs(event);
     if (t == null || t < cutoff) continue;
     const state = getEventStateNum(event);
-    const severity = state === 2 ? 'critical' : state === 1 ? 'warning' : 'info';
+    const severity = state === 2 ? "critical" : state === 1 ? "warning" : "info";
     const title = formatHistoryTitle(event, severity);
     items.push({
       id: `ckmk-evt-${t}-${String(title).slice(0, 40)}`,
-      source: 'checkmk',
-      kind: 'event',
+      source: "checkmk",
+      kind: "event",
       title: String(title),
       subtitle: eventServiceName(event) || event?.host_name || null,
-      typeKey: 'checkmk_event',
-      typeKind: 'label',
-      domain: 'devices',
+      typeKey: "checkmk_event",
+      typeKind: "label",
+      domain: "devices",
       criterionKey: null,
-      eventType: 'checkmk_event',
+      eventType: "checkmk_event",
       severity,
-      status: 'open',
+      status: "open",
       at: new Date(t).toISOString(),
-      ticketId: null
+      ticketId: null,
     });
   }
   for (const notif of notifications) {
     const t = getEventTimeMs(notif);
     if (t == null || t < cutoff) continue;
     const state = getEventStateNum(notif);
-    const severity = state === 2 ? 'critical' : state === 1 ? 'warning' : 'info';
+    const severity = state === 2 ? "critical" : state === 1 ? "warning" : "info";
     const title = formatHistoryTitle(notif, severity);
     items.push({
       id: `ckmk-notif-${t}-${String(title).slice(0, 40)}`,
-      source: 'checkmk',
-      kind: 'notification',
+      source: "checkmk",
+      kind: "notification",
       title: String(title),
       subtitle: eventServiceName(notif) || notif?.host_name || null,
-      typeKey: 'checkmk_notification',
-      typeKind: 'label',
-      domain: 'devices',
+      typeKey: "checkmk_notification",
+      typeKind: "label",
+      domain: "devices",
       criterionKey: null,
-      eventType: 'checkmk_notification',
+      eventType: "checkmk_notification",
       severity,
-      status: 'open',
+      status: "open",
       at: new Date(t).toISOString(),
-      ticketId: null
+      ticketId: null,
     });
   }
   items.sort((a, b) => {
@@ -642,7 +688,7 @@ export function buildCheckmkEvolutionSeries(monitoringRows, { days = 7 } = {}) {
       date: d.toISOString(),
       critical: 0,
       warning: 0,
-      total: 0
+      total: 0,
     };
     buckets.push(entry);
     map.set(key, entry);
@@ -675,40 +721,44 @@ export function buildCheckmkEvolutionSeries(monitoringRows, { days = 7 } = {}) {
 
 const INTERNAL_BASE = `http://127.0.0.1:${process.env.PORT || 3001}`;
 const EQUIPMENT_FAMILY_TABLES = {
-  servers: 'v_b_clients_m_servers',
-  stockage: 'v_b_clients_m_stockage',
-  nas: 'v_b_clients_m_stockage',
-  firewall: 'v_b_clients_m_firewall',
-  switch: 'v_b_clients_m_switch',
-  wifi: 'v_b_clients_m_wifi',
-  alimentation: 'v_b_clients_m_alimentation',
-  routeur: 'v_b_clients_m_routeur',
-  toip: 'v_b_clients_m_toip',
-  internet: 'v_b_clients_m_internet'
+  servers: "v_b_clients_m_servers",
+  stockage: "v_b_clients_m_stockage",
+  nas: "v_b_clients_m_stockage",
+  firewall: "v_b_clients_m_firewall",
+  switch: "v_b_clients_m_switch",
+  wifi: "v_b_clients_m_wifi",
+  alimentation: "v_b_clients_m_alimentation",
+  routeur: "v_b_clients_m_routeur",
+  toip: "v_b_clients_m_toip",
+  internet: "v_b_clients_m_internet",
 };
 
 /** Synthetic request for background fleet sync (no user session). */
 export function buildSystemCheckmkReq() {
   return {
     headers: {},
-    __systemCheckmk: true
+    __systemCheckmk: true,
   };
 }
 
 function resolveInternalAuthHeaders(req) {
   const headers = {
-    Accept: 'application/json'
+    Accept: "application/json",
   };
   if (req?.__systemCheckmk || (!req?.headers?.cookie && !req?.headers?.authorization)) {
-    const token = jwt.sign({
-      id: 0,
-      username: 'system-checkmk',
-      role: 'system',
-      purpose: null
-    }, getJwtSecret(), {
-      algorithm: 'HS256',
-      expiresIn: '10m'
-    });
+    const token = jwt.sign(
+      {
+        id: 0,
+        username: "system-checkmk",
+        role: "system",
+        purpose: null,
+      },
+      getJwtSecret(),
+      {
+        algorithm: "HS256",
+        expiresIn: "10m",
+      },
+    );
     headers.Authorization = `Bearer ${token}`;
     return headers;
   }
@@ -720,17 +770,17 @@ function resolveInternalAuthHeaders(req) {
 async function internalCheckMKGet(req, path, query = {}, { timeoutMs = 25000 } = {}) {
   const url = new URL(`${INTERNAL_BASE}/api/checkmk${path}`);
   for (const [k, v] of Object.entries(query)) {
-    if (v != null && v !== '') url.searchParams.set(k, String(v));
+    if (v != null && v !== "") url.searchParams.set(k, String(v));
   }
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), Math.max(Number(timeoutMs) || 25000, 5000));
   try {
     const res = await fetch(url.toString(), {
       headers: resolveInternalAuthHeaders(req),
-      signal: controller.signal
+      signal: controller.signal,
     });
     if (!res.ok) {
-      const text = await res.text().catch(() => '');
+      const text = await res.text().catch(() => "");
       console.warn(`[checkmk equipment-sync] ${path} → ${res.status}: ${text.slice(0, 150)}`);
       return null;
     }
@@ -750,19 +800,21 @@ function getAvailabilityPeriodRange(periodKey) {
   const endTime = new Date();
   endTime.setHours(23, 59, 59, 999);
   const startTime = new Date(endTime);
-  if (periodKey === '1m') startTime.setMonth(startTime.getMonth() - 1);else if (periodKey === '3m') startTime.setMonth(startTime.getMonth() - 3);else if (periodKey === '1y') startTime.setFullYear(startTime.getFullYear() - 1);
+  if (periodKey === "1m") startTime.setMonth(startTime.getMonth() - 1);
+  else if (periodKey === "3m") startTime.setMonth(startTime.getMonth() - 3);
+  else if (periodKey === "1y") startTime.setFullYear(startTime.getFullYear() - 1);
   startTime.setHours(0, 0, 0, 0);
   return {
     startTime,
-    endTime
+    endTime,
   };
 }
 function eventDedupeKey(event) {
-  if (event?.id != null && event.id !== '') return `id:${event.id}`;
+  if (event?.id != null && event.id !== "") return `id:${event.id}`;
   if (event?.event_id != null) return `eid:${event.event_id}`;
-  const t = event?.time ?? event?.timestamp ?? event?.log_time ?? '';
-  const svc = event?.service ?? event?.log_service_description ?? '';
-  const msg = event?.message ?? event?.event_text ?? event?.plugin_output ?? '';
+  const t = event?.time ?? event?.timestamp ?? event?.log_time ?? "";
+  const svc = event?.service ?? event?.log_service_description ?? "";
+  const msg = event?.message ?? event?.event_text ?? event?.plugin_output ?? "";
   return `t:${t}|s:${svc}|m:${String(msg).slice(0, 80)}`;
 }
 function mergeEventLists(existing = [], incoming = []) {
@@ -776,7 +828,7 @@ function pruneEventsByRetention(events = [], retentionDays = EVENT_RETENTION_DAY
   const list = Array.isArray(events) ? events : [];
   const days = Math.min(Math.max(Number(retentionDays) || EVENT_RETENTION_DAYS, 7), 365);
   const cutoff = Date.now() - days * 24 * 60 * 60 * 1000;
-  return list.filter(event => {
+  return list.filter((event) => {
     const t = getEventTimeMs(event);
     // Keep undated rows so we don't wipe poorly-shaped payloads.
     if (t == null) return true;
@@ -786,10 +838,10 @@ function pruneEventsByRetention(events = [], retentionDays = EVENT_RETENTION_DAY
 
 function sortEventsNewestFirst(events = []) {
   return [...(Array.isArray(events) ? events : [])].sort(
-    (a, b) => (getEventTimeMs(b) || 0) - (getEventTimeMs(a) || 0)
+    (a, b) => (getEventTimeMs(b) || 0) - (getEventTimeMs(a) || 0),
   );
 }
-function rowToResponse(row, availabilityPeriod = '1m') {
+function rowToResponse(row, availabilityPeriod = "1m") {
   if (!row) return null;
   const monitoringData = row.monitoring_data || {};
   const availabilityByPeriod = monitoringData.availabilityByPeriod || {};
@@ -807,9 +859,9 @@ function rowToResponse(row, availabilityPeriod = '1m') {
       availability: availabilityByPeriod[availabilityPeriod] ?? monitoringData.availability ?? null,
       hostEventsDetailed: monitoringData.hostEventsDetailed || null,
       notifications: monitoringData.notifications || null,
-      availabilityByPeriod
+      availabilityByPeriod,
     },
-    availabilityByPeriod
+    availabilityByPeriod,
   };
 }
 async function getStoredMonitoring(equipmentId) {
@@ -830,11 +882,11 @@ async function verifyEquipmentMapping(equipmentId, clientId, family, hostName) {
             ''
           )), '') = $3
         LIMIT 1`,
-      [equipmentId, clientId, hostName]
+      [equipmentId, clientId, hostName],
     );
     return r.rows.length > 0;
   } catch (err) {
-    if (err?.code !== '42703') throw err;
+    if (err?.code !== "42703") throw err;
     const fallback = await pool.query(
       `SELECT id FROM ${table}
         WHERE id = $1::uuid AND client_id = $2
@@ -844,19 +896,15 @@ async function verifyEquipmentMapping(equipmentId, clientId, family, hostName) {
             ''
           )), '') = $3
         LIMIT 1`,
-      [equipmentId, clientId, hostName]
+      [equipmentId, clientId, hostName],
     );
     return fallback.rows.length > 0;
   }
 }
-async function fetchAndMergeCheckMKData(req, {
-  hostName,
-  site,
-  existingMonitoringData,
-  incrementalFrom,
-  fullRefresh = false,
-  mode = "full"
-}) {
+async function fetchAndMergeCheckMKData(
+  req,
+  { hostName, site, existingMonitoringData, incrementalFrom, fullRefresh = false, mode = "full" },
+) {
   const fleetMode = String(mode || "full").toLowerCase() === "fleet";
   const now = new Date();
   const eventsEndTime = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 23, 59, 59);
@@ -870,21 +918,25 @@ async function fetchAndMergeCheckMKData(req, {
   }
   const siteParam = site || null;
   const queryBase = {
-    site: siteParam
+    site: siteParam,
   };
 
   // Fleet / supervision center: live status only (services + host). Keep historical
   // events/availability from previous syncs — those are for reports, not alert queue.
   if (fleetMode) {
     const [services, hostDetails] = await Promise.all([
-      internalCheckMKGet(req, `/services/${encodeURIComponent(hostName)}`, queryBase, { timeoutMs: 20000 }),
-      internalCheckMKGet(req, `/host/${encodeURIComponent(hostName)}`, queryBase, { timeoutMs: 20000 })
+      internalCheckMKGet(req, `/services/${encodeURIComponent(hostName)}`, queryBase, {
+        timeoutMs: 20000,
+      }),
+      internalCheckMKGet(req, `/host/${encodeURIComponent(hostName)}`, queryBase, {
+        timeoutMs: 20000,
+      }),
     ]);
     if (!services) {
-      throw new Error('CheckMK services refresh failed. Verify API connectivity and host mapping.');
+      throw new Error("CheckMK services refresh failed. Verify API connectivity and host mapping.");
     }
     if (!hostDetails) {
-      throw new Error('CheckMK host refresh failed. Verify API connectivity and host mapping.');
+      throw new Error("CheckMK host refresh failed. Verify API connectivity and host mapping.");
     }
     const prev = existingMonitoringData || {};
     return {
@@ -894,123 +946,166 @@ async function fetchAndMergeCheckMKData(req, {
         hostEventsDetailed: prev.hostEventsDetailed || null,
         notifications: prev.notifications || null,
         availabilityByPeriod: prev.availabilityByPeriod || {},
-        availability: prev.availability ?? prev.availabilityByPeriod?.['1m'] ?? null
+        availability: prev.availability ?? prev.availabilityByPeriod?.["1m"] ?? null,
       },
-      hostDetails
+      hostDetails,
     };
   }
 
-  const [services, events, hostDetails, hostEventsDetailed, notifications, avail1m, avail3m, avail1y] = await Promise.all([internalCheckMKGet(req, `/services/${encodeURIComponent(hostName)}`, {
-    ...queryBase,
-    start_time: eventsStartTime.toISOString(),
-    end_time: eventsEndTime.toISOString()
-  }), internalCheckMKGet(req, `/events-period/${encodeURIComponent(hostName)}`, {
-    ...queryBase,
-    start_time: eventsStartTime.toISOString(),
-    end_time: eventsEndTime.toISOString()
-  }), internalCheckMKGet(req, `/host/${encodeURIComponent(hostName)}`, queryBase), internalCheckMKGet(req, `/host-events/${encodeURIComponent(hostName)}`, {
-    ...queryBase,
-    start_time: eventsStartTime.toISOString(),
-    end_time: eventsEndTime.toISOString()
-  }), internalCheckMKGet(req, `/notifications/${encodeURIComponent(hostName)}`, {
-    ...queryBase,
-    start_time: eventsStartTime.toISOString(),
-    end_time: eventsEndTime.toISOString()
-  }), (async () => {
-    const {
-      startTime,
-      endTime
-    } = getAvailabilityPeriodRange('1m');
-    const data = await internalCheckMKGet(req, `/availability-table/${encodeURIComponent(hostName)}`, {
+  const [
+    services,
+    events,
+    hostDetails,
+    hostEventsDetailed,
+    notifications,
+    avail1m,
+    avail3m,
+    avail1y,
+  ] = await Promise.all([
+    internalCheckMKGet(req, `/services/${encodeURIComponent(hostName)}`, {
       ...queryBase,
-      start_time: startTime.toISOString(),
-      end_time: endTime.toISOString()
-    });
-    return data?.availability ?? null;
-  })(), (async () => {
-    const {
-      startTime,
-      endTime
-    } = getAvailabilityPeriodRange('3m');
-    const data = await internalCheckMKGet(req, `/availability-table/${encodeURIComponent(hostName)}`, {
+      start_time: eventsStartTime.toISOString(),
+      end_time: eventsEndTime.toISOString(),
+    }),
+    internalCheckMKGet(req, `/events-period/${encodeURIComponent(hostName)}`, {
       ...queryBase,
-      start_time: startTime.toISOString(),
-      end_time: endTime.toISOString()
-    });
-    return data?.availability ?? null;
-  })(), (async () => {
-    const {
-      startTime,
-      endTime
-    } = getAvailabilityPeriodRange('1y');
-    const data = await internalCheckMKGet(req, `/availability-table/${encodeURIComponent(hostName)}`, {
+      start_time: eventsStartTime.toISOString(),
+      end_time: eventsEndTime.toISOString(),
+    }),
+    internalCheckMKGet(req, `/host/${encodeURIComponent(hostName)}`, queryBase),
+    internalCheckMKGet(req, `/host-events/${encodeURIComponent(hostName)}`, {
       ...queryBase,
-      start_time: startTime.toISOString(),
-      end_time: endTime.toISOString()
-    });
-    return data?.availability ?? null;
-  })()]);
+      start_time: eventsStartTime.toISOString(),
+      end_time: eventsEndTime.toISOString(),
+    }),
+    internalCheckMKGet(req, `/notifications/${encodeURIComponent(hostName)}`, {
+      ...queryBase,
+      start_time: eventsStartTime.toISOString(),
+      end_time: eventsEndTime.toISOString(),
+    }),
+    (async () => {
+      const { startTime, endTime } = getAvailabilityPeriodRange("1m");
+      const data = await internalCheckMKGet(
+        req,
+        `/availability-table/${encodeURIComponent(hostName)}`,
+        {
+          ...queryBase,
+          start_time: startTime.toISOString(),
+          end_time: endTime.toISOString(),
+        },
+      );
+      return data?.availability ?? null;
+    })(),
+    (async () => {
+      const { startTime, endTime } = getAvailabilityPeriodRange("3m");
+      const data = await internalCheckMKGet(
+        req,
+        `/availability-table/${encodeURIComponent(hostName)}`,
+        {
+          ...queryBase,
+          start_time: startTime.toISOString(),
+          end_time: endTime.toISOString(),
+        },
+      );
+      return data?.availability ?? null;
+    })(),
+    (async () => {
+      const { startTime, endTime } = getAvailabilityPeriodRange("1y");
+      const data = await internalCheckMKGet(
+        req,
+        `/availability-table/${encodeURIComponent(hostName)}`,
+        {
+          ...queryBase,
+          start_time: startTime.toISOString(),
+          end_time: endTime.toISOString(),
+        },
+      );
+      return data?.availability ?? null;
+    })(),
+  ]);
 
   if (fullRefresh && !services) {
-    throw new Error('CheckMK services refresh failed. Verify API connectivity and host mapping.');
+    throw new Error("CheckMK services refresh failed. Verify API connectivity and host mapping.");
   }
   if (fullRefresh && !hostDetails) {
-    throw new Error('CheckMK host refresh failed. Verify API connectivity and host mapping.');
+    throw new Error("CheckMK host refresh failed. Verify API connectivity and host mapping.");
   }
 
   const prev = existingMonitoringData || {};
   const incomingEvents = Array.isArray(events?.events) ? events.events : [];
   const mergedEventsList = sortEventsNewestFirst(
     pruneEventsByRetention(
-      fullRefresh ? incomingEvents : mergeEventLists(prev.events?.events || [], incomingEvents)
-    )
+      fullRefresh ? incomingEvents : mergeEventLists(prev.events?.events || [], incomingEvents),
+    ),
   );
-  const mergedEvents = events || fullRefresh ? {
-    ...(events || prev.events || {}),
-    events: mergedEventsList,
-    events_count: mergedEventsList.length
-  } : prev.events || null;
+  const mergedEvents =
+    events || fullRefresh
+      ? {
+          ...(events || prev.events || {}),
+          events: mergedEventsList,
+          events_count: mergedEventsList.length,
+        }
+      : prev.events || null;
 
-  const incomingHostEvents = Array.isArray(hostEventsDetailed?.events) ? hostEventsDetailed.events : [];
+  const incomingHostEvents = Array.isArray(hostEventsDetailed?.events)
+    ? hostEventsDetailed.events
+    : [];
   const mergedHostEventsList = sortEventsNewestFirst(
     pruneEventsByRetention(
-      fullRefresh ? incomingHostEvents : mergeEventLists(prev.hostEventsDetailed?.events || [], incomingHostEvents)
-    )
+      fullRefresh
+        ? incomingHostEvents
+        : mergeEventLists(prev.hostEventsDetailed?.events || [], incomingHostEvents),
+    ),
   );
-  const mergedHostEvents = hostEventsDetailed || fullRefresh ? {
-    ...(hostEventsDetailed || prev.hostEventsDetailed || {}),
-    events: mergedHostEventsList,
-    events_count: mergedHostEventsList.length
-  } : prev.hostEventsDetailed || null;
+  const mergedHostEvents =
+    hostEventsDetailed || fullRefresh
+      ? {
+          ...(hostEventsDetailed || prev.hostEventsDetailed || {}),
+          events: mergedHostEventsList,
+          events_count: mergedHostEventsList.length,
+        }
+      : prev.hostEventsDetailed || null;
 
   const incomingNotifications = notifications?.notifications || notifications?.events || [];
   const mergedNotificationsList = sortEventsNewestFirst(
     pruneEventsByRetention(
       fullRefresh
         ? incomingNotifications
-        : mergeEventLists(prev.notifications?.notifications || prev.notifications?.events || [], incomingNotifications)
-    )
+        : mergeEventLists(
+            prev.notifications?.notifications || prev.notifications?.events || [],
+            incomingNotifications,
+          ),
+    ),
   );
-  const mergedNotifications = notifications || prev.notifications || fullRefresh ? {
-    ...(notifications || prev.notifications || {}),
-    notifications: mergedNotificationsList,
-    events: mergedNotificationsList,
-    notifications_count: mergedNotificationsList.length,
-    events_count: mergedNotificationsList.length,
-    last_notification: mergedNotificationsList[0] || null,
-    last_notification_timestamp: mergedNotificationsList[0]?.timestamp || null
-  } : prev.notifications || null;
+  const mergedNotifications =
+    notifications || prev.notifications || fullRefresh
+      ? {
+          ...(notifications || prev.notifications || {}),
+          notifications: mergedNotificationsList,
+          events: mergedNotificationsList,
+          notifications_count: mergedNotificationsList.length,
+          events_count: mergedNotificationsList.length,
+          last_notification: mergedNotificationsList[0] || null,
+          last_notification_timestamp: mergedNotificationsList[0]?.timestamp || null,
+        }
+      : prev.notifications || null;
   const availabilityByPeriod = {
     ...(prev.availabilityByPeriod || {}),
-    ...(avail1m != null ? {
-      '1m': avail1m
-    } : {}),
-    ...(avail3m != null ? {
-      '3m': avail3m
-    } : {}),
-    ...(avail1y != null ? {
-      '1y': avail1y
-    } : {})
+    ...(avail1m != null
+      ? {
+          "1m": avail1m,
+        }
+      : {}),
+    ...(avail3m != null
+      ? {
+          "3m": avail3m,
+        }
+      : {}),
+    ...(avail1y != null
+      ? {
+          "1y": avail1y,
+        }
+      : {}),
   };
   return {
     monitoringData: {
@@ -1019,38 +1114,41 @@ async function fetchAndMergeCheckMKData(req, {
       hostEventsDetailed: mergedHostEvents,
       notifications: mergedNotifications,
       availabilityByPeriod,
-      availability: availabilityByPeriod['1m'] ?? prev.availability ?? null
+      availability: availabilityByPeriod["1m"] ?? prev.availability ?? null,
     },
-    hostDetails: hostDetails || (fullRefresh ? null : prev.hostDetails) || null
+    hostDetails: hostDetails || (fullRefresh ? null : prev.hostDetails) || null,
   };
 }
-export async function runEquipmentMonitoringSync(req, {
-  equipmentId,
-  clientId,
-  family,
-  hostName,
-  site,
-  force = false,
-  syncMode = "full",
-  mkSettings: mkSettingsArg = null,
-  availabilityPeriod = '1m'
-}) {
+export async function runEquipmentMonitoringSync(
+  req,
+  {
+    equipmentId,
+    clientId,
+    family,
+    hostName,
+    site,
+    force = false,
+    syncMode = "full",
+    mkSettings: mkSettingsArg = null,
+    availabilityPeriod = "1m",
+  },
+) {
   if (!equipmentId || !clientId || !family || !hostName) {
-    throw new Error('Missing parameters: equipmentId, clientId, family, hostName are required.');
+    throw new Error("Missing parameters: equipmentId, clientId, family, hostName are required.");
   }
   const isMapped = await verifyEquipmentMapping(equipmentId, clientId, family, hostName);
   if (!isMapped) {
-    throw new Error('Equipment not found or not mapped to this CheckMK host.');
+    throw new Error("Equipment not found or not mapped to this CheckMK host.");
   }
   const existing = await getStoredMonitoring(equipmentId);
-  const mkSettings = mkSettingsArg || await getCheckmkMonitoringSettings();
+  const mkSettings = mkSettingsArg || (await getCheckmkMonitoringSettings());
   const fleetMode = String(syncMode || "full").toLowerCase() === "fleet";
   if (!force && mkSettings.syncSuspended) {
     if (existing) {
       return {
         ...rowToResponse(existing, availabilityPeriod),
         skipped: true,
-        message: 'CheckMK automatic sync is suspended in Admin → Integrations.'
+        message: "CheckMK automatic sync is suspended in Admin → Integrations.",
       };
     }
     return {
@@ -1059,7 +1157,7 @@ export async function runEquipmentMonitoringSync(req, {
       hostDetails: null,
       lastSyncedAt: null,
       skipped: true,
-      message: 'CheckMK automatic sync is suspended in Admin → Integrations.'
+      message: "CheckMK automatic sync is suspended in Admin → Integrations.",
     };
   }
   const syncMinIntervalMs = mkSettings.syncIntervalMs || DEFAULT_SYNC_MIN_INTERVAL_MS;
@@ -1082,7 +1180,7 @@ export async function runEquipmentMonitoringSync(req, {
             monitoringData: existing.monitoring_data || null,
             hostDetails: existing.host_details || null,
             lastSyncedAt: existing.last_synced_at,
-            mkSettings
+            mkSettings,
           });
         } catch (err) {
           console.error("[checkmk] reconcile supervision alerts (cached):", err?.message || err);
@@ -1092,43 +1190,62 @@ export async function runEquipmentMonitoringSync(req, {
         ...rowToResponse(existing, availabilityPeriod),
         skipped: true,
         alertReconcile,
-        message: `Recent synchronization (< ${mkSettings.syncIntervalMinutes} min), using database data.`
+        message: `Recent synchronization (< ${mkSettings.syncIntervalMinutes} min), using database data.`,
       };
     }
   }
-  const {
-    monitoringData,
-    hostDetails
-  } = await fetchAndMergeCheckMKData(req, {
+  const { monitoringData, hostDetails } = await fetchAndMergeCheckMKData(req, {
     hostName,
     site,
     existingMonitoringData: existing?.monitoring_data || {},
     incrementalFrom: force && !fleetMode ? null : existing?.last_synced_at || null,
     fullRefresh: Boolean(force) && !fleetMode,
-    mode: fleetMode ? "fleet" : "full"
+    mode: fleetMode ? "fleet" : "full",
   });
   const nowIso = new Date().toISOString();
   if (existing) {
-    await pool.query(`UPDATE ${TABLE}
+    await pool.query(
+      `UPDATE ${TABLE}
        SET monitoring_data = $1::jsonb,
            host_details = $2::jsonb,
            checkmk_host_name = $3,
            checkmk_site = $4,
            last_synced_at = $5::timestamptz,
            updated_at = NOW()
-       WHERE equipment_id = $6::uuid`, [JSON.stringify(monitoringData), hostDetails ? JSON.stringify(hostDetails) : null, hostName, site || null, nowIso, equipmentId]);
+       WHERE equipment_id = $6::uuid`,
+      [
+        JSON.stringify(monitoringData),
+        hostDetails ? JSON.stringify(hostDetails) : null,
+        hostName,
+        site || null,
+        nowIso,
+        equipmentId,
+      ],
+    );
   } else {
-    await pool.query(`INSERT INTO ${TABLE}
+    await pool.query(
+      `INSERT INTO ${TABLE}
          (equipment_id, client_id, equipment_family, checkmk_host_name, checkmk_site,
           monitoring_data, host_details, last_synced_at)
-       VALUES ($1::uuid, $2, $3, $4, $5, $6::jsonb, $7::jsonb, $8::timestamptz)`, [equipmentId, clientId, family, hostName, site || null, JSON.stringify(monitoringData), hostDetails ? JSON.stringify(hostDetails) : null, nowIso]);
+       VALUES ($1::uuid, $2, $3, $4, $5, $6::jsonb, $7::jsonb, $8::timestamptz)`,
+      [
+        equipmentId,
+        clientId,
+        family,
+        hostName,
+        site || null,
+        JSON.stringify(monitoringData),
+        hostDetails ? JSON.stringify(hostDetails) : null,
+        nowIso,
+      ],
+    );
   }
   const updated = await getStoredMonitoring(equipmentId);
   const summary = computeMonitoringSummary(
     monitoringData,
     nowIso,
     hostDetails || updated?.host_details || null,
-    { liveOnly: fleetMode }
+    { liveOnly: fleetMode },
   );
   // Ticket automation stays on the dedicated alert scan / poller — fleet sync only refreshes live status.
   if (!fleetMode && !mkSettings.surveillanceSuspended) {
@@ -1139,8 +1256,8 @@ export async function runEquipmentMonitoringSync(req, {
       equipmentName: hostName,
       monitorStatus: summary.status,
       source: "checkmk",
-      details: summary
-    }).catch(err => {
+      details: summary,
+    }).catch((err) => {
       console.error("[checkmk] evaluateMonitoringAlert:", err.message);
     });
   }
@@ -1161,7 +1278,7 @@ export async function runEquipmentMonitoringSync(req, {
         monitoringData,
         hostDetails: hostDetails || updated?.host_details || null,
         lastSyncedAt: nowIso,
-        mkSettings
+        mkSettings,
       });
     } catch (err) {
       console.error("[checkmk] reconcile supervision alerts:", err?.message || err);
@@ -1173,81 +1290,81 @@ export async function runEquipmentMonitoringSync(req, {
     skipped: false,
     summary,
     alertReconcile,
-    message: 'Synchronization completed.'
+    message: "Synchronization completed.",
   };
 }
-router.post('/equipment-monitoring/summaries', verifyJWT, async (req, res) => {
+router.post("/equipment-monitoring/summaries", verifyJWT, async (req, res) => {
   try {
-    const {
-      clientId,
-      equipmentIds
-    } = req.body || {};
+    const { clientId, equipmentIds } = req.body || {};
     let rows = [];
     if (clientId != null) {
-      const r = await pool.query(`SELECT equipment_id, monitoring_data, host_details, last_synced_at FROM ${TABLE} WHERE client_id = $1`, [clientId]);
+      const r = await pool.query(
+        `SELECT equipment_id, monitoring_data, host_details, last_synced_at FROM ${TABLE} WHERE client_id = $1`,
+        [clientId],
+      );
       rows = r.rows;
     } else if (Array.isArray(equipmentIds) && equipmentIds.length > 0) {
-      const r = await pool.query(`SELECT equipment_id, monitoring_data, host_details, last_synced_at FROM ${TABLE} WHERE equipment_id = ANY($1::uuid[])`, [equipmentIds]);
+      const r = await pool.query(
+        `SELECT equipment_id, monitoring_data, host_details, last_synced_at FROM ${TABLE} WHERE equipment_id = ANY($1::uuid[])`,
+        [equipmentIds],
+      );
       rows = r.rows;
     } else {
       return res.json({
-        summaries: {}
+        summaries: {},
       });
     }
     const summaries = {};
     for (const row of rows) {
-      summaries[row.equipment_id] = computeMonitoringSummary(row.monitoring_data, row.last_synced_at, row.host_details || null);
+      summaries[row.equipment_id] = computeMonitoringSummary(
+        row.monitoring_data,
+        row.last_synced_at,
+        row.host_details || null,
+      );
     }
     res.json({
-      summaries
+      summaries,
     });
   } catch (err) {
-    console.error('POST /checkmk/equipment-monitoring/summaries:', err);
+    console.error("POST /checkmk/equipment-monitoring/summaries:", err);
     res.status(500).json({
-      error: err.message || 'Error reading monitoring summaries'
+      error: err.message || "Error reading monitoring summaries",
     });
   }
 });
 
 /** Evolution N jours : events + notifications CheckMK (warning / critical). clientId optionnel = parc global. */
-router.post('/equipment-monitoring/evolution', verifyJWT, async (req, res) => {
+router.post("/equipment-monitoring/evolution", verifyJWT, async (req, res) => {
   try {
-    const {
-      clientId,
-      days = 7
-    } = req.body || {};
+    const { clientId, days = 7 } = req.body || {};
     const sinceDays = Math.min(Math.max(Number(days) || 7, 1), 365);
     let result;
-    if (clientId != null && clientId !== '') {
+    if (clientId != null && clientId !== "") {
       result = await pool.query(
         `SELECT equipment_id, monitoring_data FROM ${TABLE} WHERE client_id = $1`,
-        [clientId]
+        [clientId],
       );
     } else {
-      result = await pool.query(
-        `SELECT equipment_id, monitoring_data FROM ${TABLE}`
-      );
+      result = await pool.query(`SELECT equipment_id, monitoring_data FROM ${TABLE}`);
     }
     const series = buildCheckmkEvolutionSeries(result.rows || [], {
-      days: sinceDays
+      days: sinceDays,
     });
     res.json({
       days: sinceDays,
-      series
+      series,
     });
   } catch (err) {
-    console.error('POST /checkmk/equipment-monitoring/evolution:', err);
+    console.error("POST /checkmk/equipment-monitoring/evolution:", err);
     res.status(500).json({
-      error: err.message || 'Error reading monitoring evolution'
+      error: err.message || "Error reading monitoring evolution",
     });
   }
 });
-router.get('/equipment-monitoring/:equipmentId', verifyJWT, async (req, res) => {
+router.get("/equipment-monitoring/:equipmentId", verifyJWT, async (req, res) => {
   try {
-    const {
-      equipmentId
-    } = req.params;
-    const availabilityPeriod = req.query.availability_period || '1m';
+    const { equipmentId } = req.params;
+    const availabilityPeriod = req.query.availability_period || "1m";
     const row = await getStoredMonitoring(equipmentId);
     if (!row) {
       return res.json({
@@ -1255,18 +1372,18 @@ router.get('/equipment-monitoring/:equipmentId', verifyJWT, async (req, res) => 
         lastSyncedAt: null,
         checkmkData: null,
         hostDetails: null,
-        availabilityByPeriod: {}
+        availabilityByPeriod: {},
       });
     }
     res.json(rowToResponse(row, availabilityPeriod));
   } catch (err) {
-    console.error('GET /checkmk/equipment-monitoring:', err);
+    console.error("GET /checkmk/equipment-monitoring:", err);
     res.status(500).json({
-      error: err.message || 'Error reading monitoring data'
+      error: err.message || "Error reading monitoring data",
     });
   }
 });
-router.post('/equipment-monitoring/sync', verifyJWT, async (req, res) => {
+router.post("/equipment-monitoring/sync", verifyJWT, async (req, res) => {
   try {
     const {
       equipmentId,
@@ -1275,7 +1392,7 @@ router.post('/equipment-monitoring/sync', verifyJWT, async (req, res) => {
       hostName,
       site,
       force = false,
-      availabilityPeriod = '1m'
+      availabilityPeriod = "1m",
     } = req.body || {};
     const result = await runEquipmentMonitoringSync(req, {
       equipmentId,
@@ -1283,25 +1400,25 @@ router.post('/equipment-monitoring/sync', verifyJWT, async (req, res) => {
       family,
       hostName,
       site,
-      force: force === true || force === 'true' || force === 1,
-      availabilityPeriod
+      force: force === true || force === "true" || force === 1,
+      availabilityPeriod,
     });
     res.json(result);
   } catch (err) {
-    console.error('POST /checkmk/equipment-monitoring/sync:', err);
-    const msg = err.message || 'Error during synchronization';
-    if (msg.includes('not found') || msg.includes('not mapped')) {
+    console.error("POST /checkmk/equipment-monitoring/sync:", err);
+    const msg = err.message || "Error during synchronization";
+    if (msg.includes("not found") || msg.includes("not mapped")) {
       return res.status(404).json({
-        error: msg
+        error: msg,
       });
     }
-    if (msg.includes('Missing parameters')) {
+    if (msg.includes("Missing parameters")) {
       return res.status(400).json({
-        error: msg
+        error: msg,
       });
     }
     res.status(500).json({
-      error: msg
+      error: msg,
     });
   }
 });

@@ -25,7 +25,10 @@
   font-family: inherit;
   color: var(--msp-accent, #2b5fab);
   cursor: pointer;
-  transition: background 0.15s, border-color 0.15s, box-shadow 0.15s;
+  transition:
+    background 0.15s,
+    border-color 0.15s,
+    box-shadow 0.15s;
 }
 
 .playModeBanner:hover {

@@ -3,15 +3,24 @@ export function formatClientAddress(client) {
   if (client.address && String(client.address).trim()) return String(client.address).trim();
   const parts = [
     client.addressStreet || client.adresse_rue,
-    [client.addressPostalCode || client.code_postal, client.addressCity || client.ville].filter(Boolean).join(" ")
+    [client.addressPostalCode || client.code_postal, client.addressCity || client.ville]
+      .filter(Boolean)
+      .join(" "),
   ].filter(Boolean);
   return parts.join(", ");
 }
 
 export function normalizeOperationStatus(status) {
-  const value = String(status || "").trim().toLowerCase();
+  const value = String(status || "")
+    .trim()
+    .toLowerCase();
   if (value === "ok" || value === "done" || value === "effectue") return "ok";
-  if (value === "pending" || value === "attente" || value === "en_attente" || value === "en attente") {
+  if (
+    value === "pending" ||
+    value === "attente" ||
+    value === "en_attente" ||
+    value === "en attente"
+  ) {
     return "pending";
   }
   if (value === "ko" || value === "pb" || value === "nok" || value === "fail") return "ko";
@@ -25,14 +34,14 @@ export function createOperationItem(description = "", status = "", observations 
     description: label,
     label,
     status: normalizeOperationStatus(status),
-    observations: String(observations || "")
+    observations: String(observations || ""),
   };
 }
 
 export function createTaskItem(label = "") {
   return {
     id: `task-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
-    label: String(label || "").trim() ? String(label) : ""
+    label: String(label || "").trim() ? String(label) : "",
   };
 }
 
@@ -40,14 +49,19 @@ export function createMovementItem({
   qte = "1",
   reference = "",
   serial = "",
-  operation = ""
+  operation = "",
 } = {}) {
   return {
     id: `mov-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
     qte: String(qte ?? "1"),
     reference: String(reference || ""),
     serial: String(serial || ""),
-    operation: String(operation || "") === "recuperation" ? "recuperation" : String(operation || "") === "depot" ? "depot" : ""
+    operation:
+      String(operation || "") === "recuperation"
+        ? "recuperation"
+        : String(operation || "") === "depot"
+          ? "depot"
+          : "",
   };
 }
 
@@ -55,14 +69,14 @@ export function createPhotoItem(dataUrl = "", name = "") {
   return {
     id: `photo-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
     dataUrl: String(dataUrl || ""),
-    name: String(name || "")
+    name: String(name || ""),
   };
 }
 
 function normalizeTaskList(list) {
   if (!Array.isArray(list)) return [];
   return list
-    .map(item => {
+    .map((item) => {
       if (typeof item === "string") {
         const label = item.trim();
         return label ? createTaskItem(label) : null;
@@ -71,7 +85,7 @@ function normalizeTaskList(list) {
       const label = String(item.label || item.text || "").trim();
       return {
         id: item.id || createTaskItem().id,
-        label
+        label,
       };
     })
     .filter(Boolean);
@@ -80,7 +94,7 @@ function normalizeTaskList(list) {
 function normalizeOperationList(list) {
   if (!Array.isArray(list)) return [];
   return list
-    .map(item => {
+    .map((item) => {
       if (typeof item === "string") {
         const description = item.trim();
         return description ? createOperationItem(description) : null;
@@ -92,7 +106,7 @@ function normalizeOperationList(list) {
         description,
         label: description,
         status: normalizeOperationStatus(item.status),
-        observations: String(item.observations || item.comment || "").trim()
+        observations: String(item.observations || item.comment || "").trim(),
       };
     })
     .filter(Boolean);
@@ -101,13 +115,21 @@ function normalizeOperationList(list) {
 function normalizeMovementList(list) {
   if (!Array.isArray(list)) return [];
   return list
-    .map(item => {
+    .map((item) => {
       if (!item || typeof item !== "object") return null;
       const operationRaw = String(item.operation || item.type || "").toLowerCase();
       let operation = "";
-      if (operationRaw.includes("recup") || operationRaw.includes("remove") || operationRaw === "retrait") {
+      if (
+        operationRaw.includes("recup") ||
+        operationRaw.includes("remove") ||
+        operationRaw === "retrait"
+      ) {
         operation = "recuperation";
-      } else if (operationRaw.includes("depot") || operationRaw.includes("deposit") || operationRaw === "ajout") {
+      } else if (
+        operationRaw.includes("depot") ||
+        operationRaw.includes("deposit") ||
+        operationRaw === "ajout"
+      ) {
         operation = "depot";
       }
       return {
@@ -115,7 +137,7 @@ function normalizeMovementList(list) {
         qte: String(item.qte ?? item.quantity ?? item.qty ?? "1"),
         reference: String(item.reference || item.ref || item.name || "").trim(),
         serial: String(item.serial || item.numerosSerie || item.sn || "").trim(),
-        operation
+        operation,
       };
     })
     .filter(Boolean);
@@ -124,7 +146,7 @@ function normalizeMovementList(list) {
 function normalizePhotoList(list, legacySingle = "") {
   const fromList = Array.isArray(list)
     ? list
-        .map(item => {
+        .map((item) => {
           if (typeof item === "string" && item.trim()) {
             return createPhotoItem(item.trim());
           }
@@ -134,7 +156,7 @@ function normalizePhotoList(list, legacySingle = "") {
           return {
             id: item.id || createPhotoItem().id,
             dataUrl,
-            name: String(item.name || item.fileName || "").trim()
+            name: String(item.name || item.fileName || "").trim(),
           };
         })
         .filter(Boolean)
@@ -146,7 +168,7 @@ function normalizePhotoList(list, legacySingle = "") {
 
 function migrateLegacyOperations(initial = {}) {
   const existing = normalizeOperationList(initial.operations);
-  if (existing.some(op => op.description || op.status || op.observations)) {
+  if (existing.some((op) => op.description || op.status || op.observations)) {
     return existing.length ? existing : [createOperationItem()];
   }
 
@@ -154,17 +176,17 @@ function migrateLegacyOperations(initial = {}) {
   const todo = normalizeTaskList(initial.tasksTodo ?? initial.tasksRemaining);
   const migrated = [];
 
-  done.forEach(task => {
+  done.forEach((task) => {
     if (!task.label) return;
     migrated.push(createOperationItem(task.label, "ok"));
   });
-  todo.forEach(task => {
+  todo.forEach((task) => {
     if (!task.label) return;
     migrated.push(createOperationItem(task.label, "pending"));
   });
 
   const legacyTodos = Array.isArray(initial.todos) ? initial.todos : [];
-  legacyTodos.forEach(item => {
+  legacyTodos.forEach((item) => {
     const label = typeof item === "string" ? item : item?.text || item?.label || "";
     if (!String(label).trim()) return;
     migrated.push(createOperationItem(label, item?.done === true ? "ok" : "pending"));
@@ -177,23 +199,28 @@ function operationsToLegacyTasks(operations) {
   const rows = normalizeOperationList(operations);
   const tasksDone = [];
   const tasksTodo = [];
-  rows.forEach(op => {
+  rows.forEach((op) => {
     if (!op.description) return;
     if (op.status === "ok") tasksDone.push(createTaskItem(op.description));
     else tasksTodo.push(createTaskItem(op.description));
   });
   return {
     tasksDone: tasksDone.length ? tasksDone : [createTaskItem("")],
-    tasksTodo: tasksTodo.length ? tasksTodo : [createTaskItem("")]
+    tasksTodo: tasksTodo.length ? tasksTodo : [createTaskItem("")],
   };
 }
 
 export function normalizeLinkedEquipments(list) {
   if (!Array.isArray(list)) return [];
   return list
-    .map(item => {
+    .map((item) => {
       if (!item || typeof item !== "object") return null;
-      const id = item.id != null ? String(item.id) : item.equipment_id != null ? String(item.equipment_id) : "";
+      const id =
+        item.id != null
+          ? String(item.id)
+          : item.equipment_id != null
+            ? String(item.equipment_id)
+            : "";
       if (!id) return null;
       return {
         id,
@@ -202,7 +229,7 @@ export function normalizeLinkedEquipments(list) {
         serial: String(item.serial || item.numerosSerie || "").trim(),
         manufacturer: String(item.manufacturer || "").trim(),
         model: String(item.model || "").trim(),
-        label: String(item.label || "").trim()
+        label: String(item.label || "").trim(),
       };
     })
     .filter(Boolean);
@@ -211,15 +238,21 @@ export function normalizeLinkedEquipments(list) {
 export function deriveMaterielFieldsFromEquipments(equipments) {
   const rows = normalizeLinkedEquipments(equipments);
   return {
-    materiels: rows.map(row => row.label || [row.type, row.name].filter(Boolean).join(" · ") || row.id).join(", "),
-    numerosSerie: rows.map(row => row.serial).filter(Boolean).join(", ")
+    materiels: rows
+      .map((row) => row.label || [row.type, row.name].filter(Boolean).join(" · ") || row.id)
+      .join(", "),
+    numerosSerie: rows
+      .map((row) => row.serial)
+      .filter(Boolean)
+      .join(", "),
   };
 }
 
 export function deriveSousContratFromClient(client) {
   if (!client || typeof client !== "object") return null;
   if (client.contrat?.suspendu === true || client.contract_suspended === true) return false;
-  const expiration = client.contrat?.expiration || client.contract_expiration || client.contractExpiration;
+  const expiration =
+    client.contrat?.expiration || client.contract_expiration || client.contractExpiration;
   if (expiration) {
     const exp = new Date(expiration);
     if (!Number.isNaN(exp.getTime())) return exp >= new Date();
@@ -248,7 +281,7 @@ export function buildDefaultInterventionData({
   organizationName = "",
   organizationAddress = "",
   technicianName = "",
-  copy = null
+  copy = null,
 } = {}) {
   const clientName = client?.name || client?.nom || "";
   const today = new Date().toISOString().split("T")[0];
@@ -299,21 +332,24 @@ export function buildDefaultInterventionData({
     signatureNom: "",
     signatureReserve: "",
     signatureAccord: false,
-    documentSigne: false
+    documentSigne: false,
   };
 }
 
 export function mergeInterventionData(defaults, initial) {
   if (!initial || typeof initial !== "object") return defaults;
   const linkedEquipments = normalizeLinkedEquipments(
-    initial.linkedEquipments ?? initial.equipments ?? defaults.linkedEquipments
+    initial.linkedEquipments ?? initial.equipments ?? defaults.linkedEquipments,
   );
   const derivedMateriel = linkedEquipments.length
     ? deriveMaterielFieldsFromEquipments(linkedEquipments)
     : null;
   const operations = migrateLegacyOperations(initial);
   const legacyTasks = operationsToLegacyTasks(operations);
-  const photos = normalizePhotoList(initial.photos, initial.photoInstallation || defaults.photoInstallation);
+  const photos = normalizePhotoList(
+    initial.photos,
+    initial.photoInstallation || defaults.photoInstallation,
+  );
   const mouvements = normalizeMovementList(initial.mouvements);
   const sousContrat =
     typeof initial.sousContrat === "boolean"
@@ -327,7 +363,9 @@ export function mergeInterventionData(defaults, initial) {
   const merged = {
     ...defaults,
     ...initial,
-    numeroClient: String(initial.numeroClient ?? initial.clientNumber ?? defaults.numeroClient ?? ""),
+    numeroClient: String(
+      initial.numeroClient ?? initial.clientNumber ?? defaults.numeroClient ?? "",
+    ),
     technicien: String(initial.technicien ?? initial.technician ?? defaults.technicien ?? ""),
     dateDebut: String(initial.dateDebut ?? initial.dateIntervention ?? defaults.dateDebut ?? ""),
     dateFin: String(initial.dateFin ?? initial.dateIntervention ?? defaults.dateFin ?? ""),
@@ -341,14 +379,19 @@ export function mergeInterventionData(defaults, initial) {
     photoInstallation: photos[0]?.dataUrl || "",
     tasksDone: legacyTasks.tasksDone,
     tasksTodo: legacyTasks.tasksTodo,
-    operationsComment: String(initial.operationsComment ?? initial.compteRendu ?? defaults.operationsComment ?? ""),
-    todos: Array.isArray(initial.todos) ? initial.todos : defaults.todos
+    operationsComment: String(
+      initial.operationsComment ?? initial.compteRendu ?? defaults.operationsComment ?? "",
+    ),
+    todos: Array.isArray(initial.todos) ? initial.todos : defaults.todos,
   };
 
   if (!merged.signataireNom && merged.signatureNom) merged.signataireNom = merged.signatureNom;
-  if (!merged.reservesClient && merged.signatureReserve) merged.reservesClient = merged.signatureReserve;
-  if (!merged.numeroTicket && merged.numeroIntervention) merged.numeroTicket = merged.numeroIntervention;
-  if (!merged.typeIntervention && merged.descriptionDemande) merged.typeIntervention = merged.descriptionDemande;
+  if (!merged.reservesClient && merged.signatureReserve)
+    merged.reservesClient = merged.signatureReserve;
+  if (!merged.numeroTicket && merged.numeroIntervention)
+    merged.numeroTicket = merged.numeroIntervention;
+  if (!merged.typeIntervention && merged.descriptionDemande)
+    merged.typeIntervention = merged.descriptionDemande;
   return merged;
 }
 
@@ -357,12 +400,14 @@ export function createTodoItem(text = "") {
     id: `todo-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
     text,
     done: false,
-    plannedFor: ""
+    plannedFor: "",
   };
 }
 
 export function hasInterventionSignatureDrawn(data) {
-  return Boolean(String(data?.signaturePrestataire || "").trim() || String(data?.signatureClient || "").trim());
+  return Boolean(
+    String(data?.signaturePrestataire || "").trim() || String(data?.signatureClient || "").trim(),
+  );
 }
 
 export function validateInterventionStep(stepIndex, data) {
@@ -378,12 +423,11 @@ export function validateInterventionStep(stepIndex, data) {
       );
     case 1: {
       const operations = Array.isArray(data.operations) ? data.operations : [];
-      return operations.some(op => String(op?.description || op?.label || "").trim());
+      return operations.some((op) => String(op?.description || op?.label || "").trim());
     }
     case 2:
       return (
-        String(data.signatureClient || "").trim() &&
-        String(data.signaturePrestataire || "").trim()
+        String(data.signatureClient || "").trim() && String(data.signaturePrestataire || "").trim()
       );
     case 3:
       return true;
@@ -436,14 +480,14 @@ export function serializeInterventionClient(client) {
     client_number: client.client_number ?? client.clientNumber ?? null,
     clientNumber: client.clientNumber ?? client.client_number ?? null,
     sites: Array.isArray(client.sites)
-      ? client.sites.map(site => ({
+      ? client.sites.map((site) => ({
           id: site?.id ?? site?.uuid ?? null,
           name: site?.name ?? site?.nom ?? null,
           address: site?.address ?? null,
           contact: site?.contact ?? site?.contact_name ?? null,
-          contact_name: site?.contact_name ?? site?.contact ?? null
+          contact_name: site?.contact_name ?? site?.contact ?? null,
         }))
-      : []
+      : [],
   };
 }
 
@@ -486,7 +530,7 @@ function serializeInterventionFormPayload(payload) {
     signaturePrestataire: payload.signaturePrestataire ?? "",
     signatureClient: payload.signatureClient ?? "",
     requireSignature: true,
-    documentSigne: Boolean(payload.signatureClient || payload.signaturePrestataire)
+    documentSigne: Boolean(payload.signatureClient || payload.signaturePrestataire),
   };
 }
 
@@ -494,11 +538,11 @@ export function serializeInterventionSavePayload(client, payload, reportType = "
   return {
     config: {
       reportType,
-      client: serializeInterventionClient(client)
+      client: serializeInterventionClient(client),
     },
     data: {
-      intervention: serializeInterventionFormPayload(payload)
-    }
+      intervention: serializeInterventionFormPayload(payload),
+    },
   };
 }
 

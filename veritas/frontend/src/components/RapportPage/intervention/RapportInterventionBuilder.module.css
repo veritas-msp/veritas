@@ -585,7 +585,9 @@
   color: var(--msp-accent, #2b5fab);
   cursor: pointer;
   font-size: 0.85rem;
-  transition: background 0.15s, color 0.15s;
+  transition:
+    background 0.15s,
+    color 0.15s;
 }
 
 .numberStepperCompact .numberStepperBtn {
@@ -626,7 +628,10 @@
   font-family: inherit;
   color: var(--msp-muted, #5c6b82);
   cursor: pointer;
-  transition: border-color 0.15s, background 0.15s, color 0.15s;
+  transition:
+    border-color 0.15s,
+    background 0.15s,
+    color 0.15s;
 }
 
 .movementPillCompact {
@@ -721,7 +726,9 @@
   font-weight: 600;
   font-family: inherit;
   cursor: pointer;
-  transition: border-color 0.15s, background 0.15s;
+  transition:
+    border-color 0.15s,
+    background 0.15s;
 }
 
 .addMovementBtn:hover {
@@ -817,7 +824,9 @@
   background: transparent;
   color: var(--msp-muted, #5c6b82);
   cursor: pointer;
-  transition: background 0.15s, color 0.15s;
+  transition:
+    background 0.15s,
+    color 0.15s;
 }
 
 .movementRowRemove:hover {
@@ -875,7 +884,9 @@
   border-radius: 4px;
   border: 2px solid var(--msp-border, #c5d0df);
   background: var(--msp-surface, #fff);
-  transition: border-color 0.15s, background 0.15s;
+  transition:
+    border-color 0.15s,
+    background 0.15s;
 }
 
 .todoCheck input:checked + .todoCheckBox {

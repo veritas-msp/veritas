@@ -3,49 +3,53 @@ import { resolveClientIdForTicket as resolveTicketClientId } from "./resolveCont
 let packsTableExistsCache = null;
 const SALES_TYPES = new Set(["prestation", "installation"]);
 export function isSalesTicket(type, category) {
-  const normalizedType = String(type || "").trim().toLowerCase();
+  const normalizedType = String(type || "")
+    .trim()
+    .toLowerCase();
   if (SALES_TYPES.has(normalizedType)) return true;
   const normalizedCategory = String(category || "");
-  return (normalizedType === "demande" || normalizedType === "request") && (normalizedCategory.startsWith("prestation-") || normalizedCategory.startsWith("installation-"));
+  return (
+    (normalizedType === "demande" || normalizedType === "request") &&
+    (normalizedCategory.startsWith("prestation-") || normalizedCategory.startsWith("installation-"))
+  );
 }
 export function resolveSalesTicketType(type, category, salesKind = null) {
-  const kind = String(salesKind || "").trim().toLowerCase();
+  const kind = String(salesKind || "")
+    .trim()
+    .toLowerCase();
   if (kind === "prestation" || kind === "installation") return kind;
-  const normalizedType = String(type || "").trim().toLowerCase();
+  const normalizedType = String(type || "")
+    .trim()
+    .toLowerCase();
   if (SALES_TYPES.has(normalizedType)) return normalizedType;
   const normalizedCategory = String(category || "");
   if (normalizedCategory.startsWith("installation-")) return "installation";
   if (normalizedCategory.startsWith("prestation-")) return "prestation";
   return null;
 }
-export function shouldConsumeSupportCredit({
-  type,
-  category,
-  clientId
-}) {
+export function shouldConsumeSupportCredit({ type, category, clientId }) {
   if (!clientId) return false;
   // Support et sales (prestation / installation) peuvent décompter les crédits entreprise.
   return true;
 }
-export async function resolveClientIdForTicket({
-  clientId,
-  requesterContactId
-}) {
+export async function resolveClientIdForTicket({ clientId, requesterContactId }) {
   return resolveTicketClientId({
     clientId,
-    requesterContactId
+    requesterContactId,
   });
 }
 async function hasPacksTable() {
   if (packsTableExistsCache !== null) return packsTableExistsCache;
-  const result = await pool.query(`SELECT to_regclass('public.v_b_client_support_credit_packs') AS reg`);
+  const result = await pool.query(
+    `SELECT to_regclass('public.v_b_client_support_credit_packs') AS reg`,
+  );
   packsTableExistsCache = Boolean(result.rows[0]?.reg);
   return packsTableExistsCache;
 }
 function packStatus(row) {
   const today = new Date();
   today.setHours(0, 0, 0, 0);
-  const parseDateOnly = value => {
+  const parseDateOnly = (value) => {
     if (!value) return null;
     const raw = String(value).slice(0, 10);
     const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(raw);
@@ -71,22 +75,31 @@ async function syncClientBalance(dbClient, clientId) {
   const hasPacks = await hasPacksTable();
   let balance = 0;
   if (hasPacks) {
-    const packsResult = await dbClient.query(`SELECT COALESCE(SUM(remaining_amount), 0)::int AS balance
+    const packsResult = await dbClient.query(
+      `SELECT COALESCE(SUM(remaining_amount), 0)::int AS balance
        FROM v_b_client_support_credit_packs
        WHERE client_id = $1
          AND archived_at IS NULL
          AND remaining_amount > 0
          AND (valid_from IS NULL OR valid_from <= CURRENT_DATE)
-         AND (valid_until IS NULL OR valid_until >= CURRENT_DATE)`, [clientId]);
+         AND (valid_until IS NULL OR valid_until >= CURRENT_DATE)`,
+      [clientId],
+    );
     balance = Number(packsResult.rows[0]?.balance ?? 0);
   } else {
-    const legacy = await dbClient.query("SELECT balance FROM v_b_client_support_credits WHERE client_id = $1", [clientId]);
+    const legacy = await dbClient.query(
+      "SELECT balance FROM v_b_client_support_credits WHERE client_id = $1",
+      [clientId],
+    );
     balance = Number(legacy.rows[0]?.balance ?? 0);
   }
-  await dbClient.query(`INSERT INTO v_b_client_support_credits (client_id, balance, updated_at)
+  await dbClient.query(
+    `INSERT INTO v_b_client_support_credits (client_id, balance, updated_at)
      VALUES ($1, $2, NOW())
      ON CONFLICT (client_id) DO UPDATE
-       SET balance = EXCLUDED.balance, updated_at = NOW()`, [clientId, balance]);
+       SET balance = EXCLUDED.balance, updated_at = NOW()`,
+    [clientId, balance],
+  );
   return balance;
 }
 function createInsufficientCreditsError(balance) {
@@ -99,7 +112,8 @@ function createInsufficientCreditsError(balance) {
 async function pickPackForDebit(dbClient, clientId) {
   const hasPacks = await hasPacksTable();
   if (!hasPacks) return null;
-  const result = await dbClient.query(`SELECT id, remaining_amount, valid_from, valid_until
+  const result = await dbClient.query(
+    `SELECT id, remaining_amount, valid_from, valid_until
      FROM v_b_client_support_credit_packs
      WHERE client_id = $1
        AND archived_at IS NULL
@@ -107,61 +121,78 @@ async function pickPackForDebit(dbClient, clientId) {
        AND (valid_from IS NULL OR valid_from <= CURRENT_DATE)
        AND (valid_until IS NULL OR valid_until >= CURRENT_DATE)
      ORDER BY valid_until ASC NULLS LAST, created_at ASC
-     FOR UPDATE`, [clientId]);
+     FOR UPDATE`,
+    [clientId],
+  );
   return result.rows[0] || null;
 }
-async function applyCreditDelta(dbClient, clientId, delta, {
-  ticketId,
-  note,
-  userId,
-  kind,
-  packId = null
-}) {
+async function applyCreditDelta(
+  dbClient,
+  clientId,
+  delta,
+  { ticketId, note, userId, kind, packId = null },
+) {
   const balance = await syncClientBalance(dbClient, clientId);
   const newBalance = balance + delta;
   if (newBalance < 0) {
     throw createInsufficientCreditsError(balance);
   }
-  const ledgerResult = await dbClient.query(`INSERT INTO v_b_client_support_credit_ledger
+  const ledgerResult = await dbClient.query(
+    `INSERT INTO v_b_client_support_credit_ledger
        (client_id, delta, balance_after, kind, ticket_id, pack_id, note, created_by, created_at)
      VALUES ($1, $2, $3, $4, $5, $6, $7, $8, NOW())
-     RETURNING *`, [clientId, delta, newBalance, kind, ticketId || null, packId, note || null, userId || null]);
+     RETURNING *`,
+    [clientId, delta, newBalance, kind, ticketId || null, packId, note || null, userId || null],
+  );
   await syncClientBalance(dbClient, clientId);
   return {
     balance: newBalance,
-    entry: ledgerResult.rows[0]
+    entry: ledgerResult.rows[0],
   };
 }
 export async function listCreditPacks(clientId) {
   const hasPacks = await hasPacksTable();
   if (!hasPacks) return [];
-  const result = await pool.query(`SELECT p.*, u.username, u.email
+  const result = await pool.query(
+    `SELECT p.*, u.username, u.email
      FROM v_b_client_support_credit_packs p
      LEFT JOIN v_b_users u ON u.id = p.created_by
      WHERE p.client_id = $1 AND p.archived_at IS NULL
-     ORDER BY p.valid_until ASC NULLS LAST, p.created_at DESC`, [clientId]);
-  return result.rows.map(row => ({
+     ORDER BY p.valid_until ASC NULLS LAST, p.created_at DESC`,
+    [clientId],
+  );
+  return result.rows.map((row) => ({
     ...row,
-    status: packStatus(row)
+    status: packStatus(row),
   }));
 }
 export async function getSupportCreditBalance(clientId) {
   const hasPacks = await hasPacksTable();
   if (!hasPacks) {
-    const result = await pool.query("SELECT balance FROM v_b_client_support_credits WHERE client_id = $1", [clientId]);
+    const result = await pool.query(
+      "SELECT balance FROM v_b_client_support_credits WHERE client_id = $1",
+      [clientId],
+    );
     return Number(result.rows[0]?.balance ?? 0);
   }
-  const result = await pool.query(`SELECT COALESCE(SUM(remaining_amount), 0)::int AS balance
+  const result = await pool.query(
+    `SELECT COALESCE(SUM(remaining_amount), 0)::int AS balance
      FROM v_b_client_support_credit_packs
      WHERE client_id = $1
        AND archived_at IS NULL
        AND remaining_amount > 0
        AND (valid_from IS NULL OR valid_from <= CURRENT_DATE)
-       AND (valid_until IS NULL OR valid_until >= CURRENT_DATE)`, [clientId]);
+       AND (valid_until IS NULL OR valid_until >= CURRENT_DATE)`,
+    [clientId],
+  );
   return Number(result.rows[0]?.balance ?? 0);
 }
 export async function getSupportCreditSummary(clientId) {
-  const [balance, packs, ledgerResult] = await Promise.all([getSupportCreditBalance(clientId), listCreditPacks(clientId), pool.query(`SELECT l.id, l.client_id, l.delta, l.balance_after, l.kind, l.ticket_id, l.pack_id, l.note,
+  const [balance, packs, ledgerResult] = await Promise.all([
+    getSupportCreditBalance(clientId),
+    listCreditPacks(clientId),
+    pool.query(
+      `SELECT l.id, l.client_id, l.delta, l.balance_after, l.kind, l.ticket_id, l.pack_id, l.note,
               l.created_by, l.created_at,
               u.username, u.email,
               t.ticket_number,
@@ -172,21 +203,20 @@ export async function getSupportCreditSummary(clientId) {
        LEFT JOIN v_b_client_support_credit_packs p ON p.id = l.pack_id
        WHERE l.client_id = $1
        ORDER BY l.created_at DESC
-       LIMIT 50`, [clientId])]);
+       LIMIT 50`,
+      [clientId],
+    ),
+  ]);
   return {
     balance,
     packs,
-    ledger: ledgerResult.rows
+    ledger: ledgerResult.rows,
   };
 }
-export async function createCreditPack(clientId, {
-  amount,
-  validFrom = null,
-  validUntil = null,
-  label = null,
-  note,
-  userId
-} = {}) {
+export async function createCreditPack(
+  clientId,
+  { amount, validFrom = null, validUntil = null, label = null, note, userId } = {},
+) {
   const parsedAmount = Number(amount);
   if (!Number.isInteger(parsedAmount) || parsedAmount <= 0) {
     const err = new Error("The number of tickets must be a positive integer");
@@ -202,24 +232,45 @@ export async function createCreditPack(clientId, {
   const dbClient = await pool.connect();
   try {
     await dbClient.query("BEGIN");
-    const packResult = await dbClient.query(`INSERT INTO v_b_client_support_credit_packs
+    const packResult = await dbClient.query(
+      `INSERT INTO v_b_client_support_credit_packs
          (client_id, label, initial_amount, remaining_amount, valid_from, valid_until, note, created_by, created_at)
        VALUES ($1, $2, $3, $3, $4, $5, $6, $7, NOW())
-       RETURNING *`, [clientId, label || `Pack of ${parsedAmount} ticket(s)`, parsedAmount, validFrom || null, validUntil || null, note || null, userId || null]);
+       RETURNING *`,
+      [
+        clientId,
+        label || `Pack of ${parsedAmount} ticket(s)`,
+        parsedAmount,
+        validFrom || null,
+        validUntil || null,
+        note || null,
+        userId || null,
+      ],
+    );
     const pack = packResult.rows[0];
     const balance = await syncClientBalance(dbClient, clientId);
-    const ledgerResult = await dbClient.query(`INSERT INTO v_b_client_support_credit_ledger
+    const ledgerResult = await dbClient.query(
+      `INSERT INTO v_b_client_support_credit_ledger
          (client_id, delta, balance_after, kind, ticket_id, pack_id, note, created_by, created_at)
        VALUES ($1, $2, $3, 'credit', NULL, $4, $5, $6, NOW())
-       RETURNING *`, [clientId, parsedAmount, balance, pack.id, note || `Pack credit: ${pack.label}`, userId || null]);
+       RETURNING *`,
+      [
+        clientId,
+        parsedAmount,
+        balance,
+        pack.id,
+        note || `Pack credit: ${pack.label}`,
+        userId || null,
+      ],
+    );
     await dbClient.query("COMMIT");
     return {
       pack: {
         ...pack,
-        status: packStatus(pack)
+        status: packStatus(pack),
       },
       balance,
-      entry: ledgerResult.rows[0]
+      entry: ledgerResult.rows[0],
     };
   } catch (err) {
     await dbClient.query("ROLLBACK");
@@ -234,7 +285,8 @@ export async function creditClientSupportTickets(clientId, options = {}) {
 export async function listAllSupportCreditPacks() {
   const hasPacks = await hasPacksTable();
   if (!hasPacks) return [];
-  const result = await pool.query(`SELECT p.id, p.client_id, p.label, p.initial_amount, p.remaining_amount,
+  const result =
+    await pool.query(`SELECT p.id, p.client_id, p.label, p.initial_amount, p.remaining_amount,
             p.valid_from, p.valid_until, p.note, p.created_by, p.created_at, p.archived_at,
             c.name AS client_name,
             c.client_number,
@@ -244,9 +296,9 @@ export async function listAllSupportCreditPacks() {
      LEFT JOIN v_b_users u ON u.id = p.created_by
      WHERE p.archived_at IS NULL
      ORDER BY c.name ASC, p.valid_until ASC NULLS LAST, p.created_at DESC`);
-  return result.rows.map(row => ({
+  return result.rows.map((row) => ({
     ...row,
-    status: packStatus(row)
+    status: packStatus(row),
   }));
 }
 export async function updateCreditPack(clientId, packId, updates = {}, userId = null) {
@@ -259,10 +311,13 @@ export async function updateCreditPack(clientId, packId, updates = {}, userId = 
   const dbClient = await pool.connect();
   try {
     await dbClient.query("BEGIN");
-    const existingResult = await dbClient.query(`SELECT *
+    const existingResult = await dbClient.query(
+      `SELECT *
        FROM v_b_client_support_credit_packs
        WHERE id = $1 AND client_id = $2 AND archived_at IS NULL
-       FOR UPDATE`, [packId, clientId]);
+       FOR UPDATE`,
+      [packId, clientId],
+    );
     const existing = existingResult.rows[0];
     if (!existing) {
       const err = new Error("Pack not found");
@@ -270,12 +325,32 @@ export async function updateCreditPack(clientId, packId, updates = {}, userId = 
       throw err;
     }
     const consumed = Number(existing.initial_amount) - Number(existing.remaining_amount);
-    const nextLabel = updates.label !== undefined ? String(updates.label || "").trim() || existing.label : existing.label;
-    const nextNote = updates.note !== undefined ? String(updates.note || "").trim() || null : existing.note;
-    const nextValidFrom = updates.validFrom !== undefined ? updates.validFrom || null : updates.valid_from !== undefined ? updates.valid_from || null : existing.valid_from;
-    const nextValidUntil = updates.validUntil !== undefined ? updates.validUntil || null : updates.valid_until !== undefined ? updates.valid_until || null : existing.valid_until;
-    let nextInitial = updates.initial_amount !== undefined ? Number(updates.initial_amount) : Number(existing.initial_amount);
-    let nextRemaining = updates.remaining_amount !== undefined ? Number(updates.remaining_amount) : Number(existing.remaining_amount);
+    const nextLabel =
+      updates.label !== undefined
+        ? String(updates.label || "").trim() || existing.label
+        : existing.label;
+    const nextNote =
+      updates.note !== undefined ? String(updates.note || "").trim() || null : existing.note;
+    const nextValidFrom =
+      updates.validFrom !== undefined
+        ? updates.validFrom || null
+        : updates.valid_from !== undefined
+          ? updates.valid_from || null
+          : existing.valid_from;
+    const nextValidUntil =
+      updates.validUntil !== undefined
+        ? updates.validUntil || null
+        : updates.valid_until !== undefined
+          ? updates.valid_until || null
+          : existing.valid_until;
+    let nextInitial =
+      updates.initial_amount !== undefined
+        ? Number(updates.initial_amount)
+        : Number(existing.initial_amount);
+    let nextRemaining =
+      updates.remaining_amount !== undefined
+        ? Number(updates.remaining_amount)
+        : Number(existing.remaining_amount);
     if (!Number.isInteger(nextInitial) || nextInitial <= 0) {
       const err = new Error("The initial number of tickets must be a positive integer");
       err.status = 400;
@@ -292,11 +367,14 @@ export async function updateCreditPack(clientId, packId, updates = {}, userId = 
       throw err;
     }
     if (nextInitial < consumed) {
-      const err = new Error(`The initial amount cannot be lower than the number of tickets already used (${consumed})`);
+      const err = new Error(
+        `The initial amount cannot be lower than the number of tickets already used (${consumed})`,
+      );
       err.status = 400;
       throw err;
     }
-    const updateResult = await dbClient.query(`UPDATE v_b_client_support_credit_packs
+    const updateResult = await dbClient.query(
+      `UPDATE v_b_client_support_credit_packs
        SET label = $1,
            initial_amount = $2,
            remaining_amount = $3,
@@ -304,16 +382,18 @@ export async function updateCreditPack(clientId, packId, updates = {}, userId = 
            valid_until = $5,
            note = $6
        WHERE id = $7
-       RETURNING *`, [nextLabel, nextInitial, nextRemaining, nextValidFrom, nextValidUntil, nextNote, packId]);
+       RETURNING *`,
+      [nextLabel, nextInitial, nextRemaining, nextValidFrom, nextValidUntil, nextNote, packId],
+    );
     const balance = await syncClientBalance(dbClient, clientId);
     await dbClient.query("COMMIT");
     const pack = updateResult.rows[0];
     return {
       pack: {
         ...pack,
-        status: packStatus(pack)
+        status: packStatus(pack),
       },
-      balance
+      balance,
     };
   } catch (err) {
     await dbClient.query("ROLLBACK");
@@ -332,29 +412,45 @@ export async function archiveCreditPack(clientId, packId, userId = null) {
   const dbClient = await pool.connect();
   try {
     await dbClient.query("BEGIN");
-    const existingResult = await dbClient.query(`SELECT *
+    const existingResult = await dbClient.query(
+      `SELECT *
        FROM v_b_client_support_credit_packs
        WHERE id = $1 AND client_id = $2 AND archived_at IS NULL
-       FOR UPDATE`, [packId, clientId]);
+       FOR UPDATE`,
+      [packId, clientId],
+    );
     const existing = existingResult.rows[0];
     if (!existing) {
       const err = new Error("Pack not found");
       err.status = 404;
       throw err;
     }
-    await dbClient.query(`UPDATE v_b_client_support_credit_packs
+    await dbClient.query(
+      `UPDATE v_b_client_support_credit_packs
        SET archived_at = NOW()
-       WHERE id = $1`, [packId]);
+       WHERE id = $1`,
+      [packId],
+    );
     const balance = await syncClientBalance(dbClient, clientId);
     if (Number(existing.remaining_amount) > 0) {
-      await dbClient.query(`INSERT INTO v_b_client_support_credit_ledger
+      await dbClient.query(
+        `INSERT INTO v_b_client_support_credit_ledger
            (client_id, delta, balance_after, kind, ticket_id, pack_id, note, created_by, created_at)
-         VALUES ($1, $2, $3, 'adjustment', NULL, $4, $5, $6, NOW())`, [clientId, -Number(existing.remaining_amount), balance, packId, `Pack archived: ${existing.label || "Pack"}`, userId]);
+         VALUES ($1, $2, $3, 'adjustment', NULL, $4, $5, $6, NOW())`,
+        [
+          clientId,
+          -Number(existing.remaining_amount),
+          balance,
+          packId,
+          `Pack archived: ${existing.label || "Pack"}`,
+          userId,
+        ],
+      );
     }
     await dbClient.query("COMMIT");
     return {
       success: true,
-      balance
+      balance,
     };
   } catch (err) {
     await dbClient.query("ROLLBACK");
@@ -363,44 +459,55 @@ export async function archiveCreditPack(clientId, packId, userId = null) {
     dbClient.release();
   }
 }
-export function normalizeSupportCreditDebits(input, {
-  consumeSupportCredit = false
-} = {}) {
+export function normalizeSupportCreditDebits(input, { consumeSupportCredit = false } = {}) {
   if (Array.isArray(input) && input.length > 0) {
-    return input.map(row => ({
-      packId: row?.packId || row?.pack_id || null,
-      amount: Math.max(0, Math.floor(Number(row?.amount) || 0))
-    })).filter(row => row.amount > 0);
+    return input
+      .map((row) => ({
+        packId: row?.packId || row?.pack_id || null,
+        amount: Math.max(0, Math.floor(Number(row?.amount) || 0)),
+      }))
+      .filter((row) => row.amount > 0);
   }
   if (consumeSupportCredit) {
-    return [{
-      packId: null,
-      amount: 1
-    }];
+    return [
+      {
+        packId: null,
+        amount: 1,
+      },
+    ];
   }
   return [];
 }
 async function listTicketDebitEntries(ticketId, dbClient = pool) {
-  const result = await dbClient.query(`SELECT l.*, p.label AS pack_label, t.ticket_number
+  const result = await dbClient.query(
+    `SELECT l.*, p.label AS pack_label, t.ticket_number
      FROM v_b_client_support_credit_ledger l
      LEFT JOIN v_b_client_support_credit_packs p ON p.id = l.pack_id
      LEFT JOIN v_b_tickets t ON t.id = l.ticket_id
      WHERE l.ticket_id = $1 AND l.kind = 'debit'
-     ORDER BY l.created_at ASC`, [ticketId]);
+     ORDER BY l.created_at ASC`,
+    [ticketId],
+  );
   return result.rows || [];
 }
 export async function isTicketCreditDebited(ticketId) {
-  const result = await pool.query(`SELECT id
+  const result = await pool.query(
+    `SELECT id
      FROM v_b_client_support_credit_ledger
      WHERE ticket_id = $1 AND kind = 'debit'
-     LIMIT 1`, [ticketId]);
+     LIMIT 1`,
+    [ticketId],
+  );
   return result.rows.length > 0;
 }
 export async function isTicketCreditRefunded(ticketId) {
-  const result = await pool.query(`SELECT id
+  const result = await pool.query(
+    `SELECT id
      FROM v_b_client_support_credit_ledger
      WHERE ticket_id = $1 AND kind = 'refund'
-     LIMIT 1`, [ticketId]);
+     LIMIT 1`,
+    [ticketId],
+  );
   return result.rows.length > 0;
 }
 function parseLedgerSourceKey(note) {
@@ -416,12 +523,15 @@ export function groupLedgerSourceKey(sourceKey) {
   return key;
 }
 async function listTicketCreditMovements(ticketId, dbClient = pool) {
-  const result = await dbClient.query(`SELECT l.*, p.label AS pack_label, t.ticket_number
+  const result = await dbClient.query(
+    `SELECT l.*, p.label AS pack_label, t.ticket_number
      FROM v_b_client_support_credit_ledger l
      LEFT JOIN v_b_client_support_credit_packs p ON p.id = l.pack_id
      LEFT JOIN v_b_tickets t ON t.id = l.ticket_id
      WHERE l.ticket_id = $1 AND l.kind IN ('debit', 'refund')
-     ORDER BY l.created_at ASC`, [ticketId]);
+     ORDER BY l.created_at ASC`,
+    [ticketId],
+  );
   return result.rows || [];
 }
 function buildSourceBalances(entries = []) {
@@ -436,14 +546,14 @@ function buildSourceBalances(entries = []) {
     const rec = map.get(grouped) || {
       sourceKey: grouped,
       total: 0,
-      packs: new Map()
+      packs: new Map(),
     };
     rec.total += sign * amount;
     const packKey = packId || "__legacy";
     const packRec = rec.packs.get(packKey) || {
       packId,
       label: row.pack_label || null,
-      amount: 0
+      amount: 0,
     };
     packRec.amount += sign * amount;
     rec.packs.set(packKey, packRec);
@@ -451,17 +561,19 @@ function buildSourceBalances(entries = []) {
   }
   const result = {};
   for (const [key, rec] of map.entries()) {
-    const packs = [...rec.packs.values()].filter(pack => pack.amount > 0).map(pack => ({
-      packId: pack.packId,
-      label: pack.label,
-      amount: pack.amount
-    }));
+    const packs = [...rec.packs.values()]
+      .filter((pack) => pack.amount > 0)
+      .map((pack) => ({
+        packId: pack.packId,
+        label: pack.label,
+        amount: pack.amount,
+      }));
     const total = packs.reduce((sum, pack) => sum + pack.amount, 0);
     if (total <= 0) continue;
     result[key] = {
       sourceKey: key,
       total,
-      packs
+      packs,
     };
   }
   return result;
@@ -473,7 +585,7 @@ export async function getTicketCreditStatus(ticket) {
   const eligible = shouldConsumeSupportCredit({
     type: ticket.type,
     category: ticket.category,
-    clientId
+    clientId,
   });
   if (!eligible || !clientId) {
     return {
@@ -487,12 +599,16 @@ export async function getTicketCreditStatus(ticket) {
       debitEntries: [],
       totalDebited: 0,
       sourceBalances: {},
-      debitedSources: []
+      debitedSources: [],
     };
   }
-  const [balance, packs, movements] = await Promise.all([getSupportCreditBalance(clientId), listCreditPacks(clientId), listTicketCreditMovements(ticket.id)]);
-  const debitEntries = movements.filter(row => row.kind === "debit");
-  const refunded = movements.some(row => row.kind === "refund");
+  const [balance, packs, movements] = await Promise.all([
+    getSupportCreditBalance(clientId),
+    listCreditPacks(clientId),
+    listTicketCreditMovements(ticket.id),
+  ]);
+  const debitEntries = movements.filter((row) => row.kind === "debit");
+  const refunded = movements.some((row) => row.kind === "refund");
   const consumed = debitEntries.length > 0;
   const netDebited = movements.reduce((sum, row) => {
     const amount = Math.abs(Number(row?.delta) || 0);
@@ -509,41 +625,47 @@ export async function getTicketCreditStatus(ticket) {
     consumed: hasActiveDebit,
     refunded,
     balance,
-    packs: packs.filter(pack => isPackUsable(pack) || pack.status === "upcoming"),
+    packs: packs.filter((pack) => isPackUsable(pack) || pack.status === "upcoming"),
     debitEntries,
     debitEntry: debitEntries[debitEntries.length - 1] || null,
     totalDebited,
     sourceBalances,
-    debitedSources: Object.keys(sourceBalances)
+    debitedSources: Object.keys(sourceBalances),
   };
 }
 async function hasDebitForSource(ticketId, sourceKey, dbClient = pool) {
   const key = String(sourceKey || "").trim();
   if (!key) return false;
   const marker = `[source:${key}]`;
-  const result = await dbClient.query(`SELECT id
+  const result = await dbClient.query(
+    `SELECT id
      FROM v_b_client_support_credit_ledger
      WHERE ticket_id = $1 AND kind = 'debit' AND COALESCE(note, '') LIKE $2
-     LIMIT 1`, [ticketId, `%${marker}%`]);
+     LIMIT 1`,
+    [ticketId, `%${marker}%`],
+  );
   return result.rows.length > 0;
 }
 /**
  * Débite des crédits sur un ticket (support ou sales), avec débits multiples autorisés.
  * sourceKey (ex: "ticket", "task:<id>") permet l'idempotence par source.
  */
-export async function consumeCreditsOnTicket(ticketId, userId, {
-  debits = [],
-  note = null,
-  sourceKey = null
-} = {}) {
+export async function consumeCreditsOnTicket(
+  ticketId,
+  userId,
+  { debits = [], note = null, sourceKey = null } = {},
+) {
   const normalizedDebits = normalizeSupportCreditDebits(debits);
   if (normalizedDebits.length === 0) {
     return {
       skipped: true,
-      reason: "no_debits"
+      reason: "no_debits",
     };
   }
-  const ticketResult = await pool.query("SELECT id, client_id, type, category, ticket_number FROM v_b_tickets WHERE id = $1", [ticketId]);
+  const ticketResult = await pool.query(
+    "SELECT id, client_id, type, category, ticket_number FROM v_b_tickets WHERE id = $1",
+    [ticketId],
+  );
   const ticket = ticketResult.rows[0];
   if (!ticket) {
     const err = new Error("Ticket not found");
@@ -551,14 +673,16 @@ export async function consumeCreditsOnTicket(ticketId, userId, {
     throw err;
   }
   const clientId = ticket.client_id ? Number(ticket.client_id) : null;
-  if (!shouldConsumeSupportCredit({
-    type: ticket.type,
-    category: ticket.category,
-    clientId
-  })) {
+  if (
+    !shouldConsumeSupportCredit({
+      type: ticket.type,
+      category: ticket.category,
+      clientId,
+    })
+  ) {
     return {
       skipped: true,
-      reason: "not_eligible"
+      reason: "not_eligible",
     };
   }
   const normalizedSource = String(sourceKey || "").trim() || null;
@@ -566,12 +690,14 @@ export async function consumeCreditsOnTicket(ticketId, userId, {
     return {
       skipped: true,
       reason: "already_debited_source",
-      sourceKey: normalizedSource
+      sourceKey: normalizedSource,
     };
   }
   const hasPacks = await hasPacksTable();
   const sourceMarker = normalizedSource ? `[source:${normalizedSource}] ` : "";
-  const defaultNote = ticket.ticket_number ? `Ticket #${ticket.ticket_number}` : "Ticket credit debit";
+  const defaultNote = ticket.ticket_number
+    ? `Ticket #${ticket.ticket_number}`
+    : "Ticket credit debit";
   const noteBase = `${sourceMarker}${String(note || "").trim() || defaultNote}`.trim();
   const dbClient = await pool.connect();
   try {
@@ -581,7 +707,8 @@ export async function consumeCreditsOnTicket(ticketId, userId, {
       const amount = Number(debit.amount) || 0;
       if (amount <= 0) continue;
       if (hasPacks && debit.packId) {
-        const packResult = await dbClient.query(`UPDATE v_b_client_support_credit_packs
+        const packResult = await dbClient.query(
+          `UPDATE v_b_client_support_credit_packs
            SET remaining_amount = remaining_amount - $2
            WHERE id = $1
              AND client_id = $3
@@ -589,7 +716,9 @@ export async function consumeCreditsOnTicket(ticketId, userId, {
              AND remaining_amount >= $2
              AND (valid_from IS NULL OR valid_from <= CURRENT_DATE)
              AND (valid_until IS NULL OR valid_until >= CURRENT_DATE)
-           RETURNING id, label`, [debit.packId, amount, clientId]);
+           RETURNING id, label`,
+          [debit.packId, amount, clientId],
+        );
         if (!packResult.rows[0]) {
           const balance = await syncClientBalance(dbClient, clientId);
           throw createInsufficientCreditsError(balance);
@@ -600,13 +729,13 @@ export async function consumeCreditsOnTicket(ticketId, userId, {
           note: packLabel ? `${noteBase} · ${packLabel}` : noteBase,
           userId,
           kind: "debit",
-          packId: debit.packId
+          packId: debit.packId,
         });
         applied.push({
           packId: debit.packId,
           amount,
           balance: result.balance,
-          entry: result.entry
+          entry: result.entry,
         });
         continue;
       }
@@ -620,21 +749,24 @@ export async function consumeCreditsOnTicket(ticketId, userId, {
           }
           const packDebit = Math.min(remainingToDebit, Number(pack.remaining_amount) || 0);
           if (packDebit <= 0) break;
-          await dbClient.query(`UPDATE v_b_client_support_credit_packs
+          await dbClient.query(
+            `UPDATE v_b_client_support_credit_packs
              SET remaining_amount = remaining_amount - $2
-             WHERE id = $1`, [pack.id, packDebit]);
+             WHERE id = $1`,
+            [pack.id, packDebit],
+          );
           const result = await applyCreditDelta(dbClient, clientId, -packDebit, {
             ticketId,
             note: noteBase,
             userId,
             kind: "debit",
-            packId: pack.id
+            packId: pack.id,
           });
           applied.push({
             packId: pack.id,
             amount: packDebit,
             balance: result.balance,
-            entry: result.entry
+            entry: result.entry,
           });
           remainingToDebit -= packDebit;
         }
@@ -649,13 +781,13 @@ export async function consumeCreditsOnTicket(ticketId, userId, {
         note: noteBase,
         userId,
         kind: "debit",
-        packId: null
+        packId: null,
       });
       applied.push({
         packId: null,
         amount,
         balance: result.balance,
-        entry: result.entry
+        entry: result.entry,
       });
     }
     await dbClient.query("COMMIT");
@@ -663,9 +795,9 @@ export async function consumeCreditsOnTicket(ticketId, userId, {
     return {
       skipped: false,
       balance: last?.balance ?? (await getSupportCreditBalance(clientId)),
-      entries: applied.map(row => row.entry).filter(Boolean),
+      entries: applied.map((row) => row.entry).filter(Boolean),
       debits: applied,
-      sourceKey: normalizedSource
+      sourceKey: normalizedSource,
     };
   } catch (err) {
     await dbClient.query("ROLLBACK");
@@ -674,19 +806,21 @@ export async function consumeCreditsOnTicket(ticketId, userId, {
     dbClient.release();
   }
 }
-export async function refundCreditsOnTicket(ticketId, userId, {
-  refunds = [],
-  note = null,
-  sourceKey = null,
-  refundAll = false
-} = {}) {
+export async function refundCreditsOnTicket(
+  ticketId,
+  userId,
+  { refunds = [], note = null, sourceKey = null, refundAll = false } = {},
+) {
   const groupedSource = groupLedgerSourceKey(sourceKey);
   if (!groupedSource) {
     const err = new Error("sourceKey is required");
     err.status = 400;
     throw err;
   }
-  const ticketResult = await pool.query("SELECT id, client_id, type, category, ticket_number FROM v_b_tickets WHERE id = $1", [ticketId]);
+  const ticketResult = await pool.query(
+    "SELECT id, client_id, type, category, ticket_number FROM v_b_tickets WHERE id = $1",
+    [ticketId],
+  );
   const ticket = ticketResult.rows[0];
   if (!ticket) {
     const err = new Error("Ticket not found");
@@ -697,7 +831,7 @@ export async function refundCreditsOnTicket(ticketId, userId, {
   if (!clientId) {
     return {
       skipped: true,
-      reason: "not_eligible"
+      reason: "not_eligible",
     };
   }
   const movements = await listTicketCreditMovements(ticketId);
@@ -706,14 +840,16 @@ export async function refundCreditsOnTicket(ticketId, userId, {
     return {
       skipped: true,
       reason: "no_debit",
-      sourceKey: groupedSource
+      sourceKey: groupedSource,
     };
   }
-  const requested = refundAll ? current.packs.map(pack => ({
-    packId: pack.packId,
-    amount: pack.amount
-  })) : normalizeSupportCreditDebits(refunds);
-  const remainingByPack = new Map(current.packs.map(pack => [pack.packId || "__legacy", pack]));
+  const requested = refundAll
+    ? current.packs.map((pack) => ({
+        packId: pack.packId,
+        amount: pack.amount,
+      }))
+    : normalizeSupportCreditDebits(refunds);
+  const remainingByPack = new Map(current.packs.map((pack) => [pack.packId || "__legacy", pack]));
   const toApply = [];
   for (const row of requested) {
     const packKey = row.packId || "__legacy";
@@ -724,22 +860,24 @@ export async function refundCreditsOnTicket(ticketId, userId, {
     toApply.push({
       packId: pack.packId,
       amount,
-      label: pack.label
+      label: pack.label,
     });
     remainingByPack.set(packKey, {
       ...pack,
-      amount: pack.amount - amount
+      amount: pack.amount - amount,
     });
   }
   if (toApply.length === 0) {
     return {
       skipped: true,
       reason: "no_refunds",
-      sourceKey: groupedSource
+      sourceKey: groupedSource,
     };
   }
   const sourceMarker = `[source:${groupedSource}] `;
-  const defaultNote = ticket.ticket_number ? `Refund for ticket #${ticket.ticket_number}` : "Ticket credit refund";
+  const defaultNote = ticket.ticket_number
+    ? `Refund for ticket #${ticket.ticket_number}`
+    : "Ticket credit refund";
   const noteBase = `${sourceMarker}${String(note || "").trim() || defaultNote}`.trim();
   const dbClient = await pool.connect();
   try {
@@ -747,22 +885,25 @@ export async function refundCreditsOnTicket(ticketId, userId, {
     const applied = [];
     for (const row of toApply) {
       if (row.packId) {
-        await dbClient.query(`UPDATE v_b_client_support_credit_packs
+        await dbClient.query(
+          `UPDATE v_b_client_support_credit_packs
            SET remaining_amount = LEAST(initial_amount, remaining_amount + $2)
-           WHERE id = $1`, [row.packId, row.amount]);
+           WHERE id = $1`,
+          [row.packId, row.amount],
+        );
       }
       const result = await applyCreditDelta(dbClient, clientId, row.amount, {
         ticketId,
         note: row.label ? `${noteBase} · ${row.label}` : noteBase,
         userId,
         kind: "refund",
-        packId: row.packId
+        packId: row.packId,
       });
       applied.push({
         packId: row.packId,
         amount: row.amount,
         balance: result.balance,
-        entry: result.entry
+        entry: result.entry,
       });
     }
     await dbClient.query("COMMIT");
@@ -770,9 +911,9 @@ export async function refundCreditsOnTicket(ticketId, userId, {
     return {
       skipped: false,
       balance: last?.balance ?? (await getSupportCreditBalance(clientId)),
-      entries: applied.map(row => row.entry).filter(Boolean),
+      entries: applied.map((row) => row.entry).filter(Boolean),
       refunds: applied,
-      sourceKey: groupedSource
+      sourceKey: groupedSource,
     };
   } catch (err) {
     await dbClient.query("ROLLBACK");
@@ -786,10 +927,13 @@ export async function consumeCreditsForTicket(ticketId, userId, debits = []) {
   if (normalizedDebits.length === 0) {
     return {
       skipped: true,
-      reason: "no_debits"
+      reason: "no_debits",
     };
   }
-  const ticketResult = await pool.query("SELECT id, client_id, type, category, ticket_number FROM v_b_tickets WHERE id = $1", [ticketId]);
+  const ticketResult = await pool.query(
+    "SELECT id, client_id, type, category, ticket_number FROM v_b_tickets WHERE id = $1",
+    [ticketId],
+  );
   const ticket = ticketResult.rows[0];
   if (!ticket) {
     const err = new Error("Ticket not found");
@@ -797,14 +941,16 @@ export async function consumeCreditsForTicket(ticketId, userId, debits = []) {
     throw err;
   }
   const clientId = ticket.client_id ? Number(ticket.client_id) : null;
-  if (!shouldConsumeSupportCredit({
-    type: ticket.type,
-    category: ticket.category,
-    clientId
-  })) {
+  if (
+    !shouldConsumeSupportCredit({
+      type: ticket.type,
+      category: ticket.category,
+      clientId,
+    })
+  ) {
     return {
       skipped: true,
-      reason: "not_eligible"
+      reason: "not_eligible",
     };
   }
   if (await isTicketCreditDebited(ticketId)) {
@@ -812,13 +958,15 @@ export async function consumeCreditsForTicket(ticketId, userId, debits = []) {
     if (!refunded) {
       return {
         skipped: true,
-        reason: "already_debited"
+        reason: "already_debited",
       };
     }
   }
   const hasPacks = await hasPacksTable();
   const dbClient = await pool.connect();
-  const noteBase = ticket.ticket_number ? `Ticket #${ticket.ticket_number} resolution` : "Support ticket resolution";
+  const noteBase = ticket.ticket_number
+    ? `Ticket #${ticket.ticket_number} resolution`
+    : "Support ticket resolution";
   try {
     await dbClient.query("BEGIN");
     const applied = [];
@@ -826,7 +974,8 @@ export async function consumeCreditsForTicket(ticketId, userId, debits = []) {
       const amount = Number(debit.amount) || 0;
       if (amount <= 0) continue;
       if (hasPacks && debit.packId) {
-        const packResult = await dbClient.query(`UPDATE v_b_client_support_credit_packs
+        const packResult = await dbClient.query(
+          `UPDATE v_b_client_support_credit_packs
            SET remaining_amount = remaining_amount - $2
            WHERE id = $1
              AND client_id = $3
@@ -834,7 +983,9 @@ export async function consumeCreditsForTicket(ticketId, userId, debits = []) {
              AND remaining_amount >= $2
              AND (valid_from IS NULL OR valid_from <= CURRENT_DATE)
              AND (valid_until IS NULL OR valid_until >= CURRENT_DATE)
-           RETURNING id, label`, [debit.packId, amount, clientId]);
+           RETURNING id, label`,
+          [debit.packId, amount, clientId],
+        );
         if (!packResult.rows[0]) {
           const balance = await syncClientBalance(dbClient, clientId);
           throw createInsufficientCreditsError(balance);
@@ -845,13 +996,13 @@ export async function consumeCreditsForTicket(ticketId, userId, debits = []) {
           note: packLabel ? `${noteBase} · ${packLabel}` : noteBase,
           userId,
           kind: "debit",
-          packId: debit.packId
+          packId: debit.packId,
         });
         applied.push({
           packId: debit.packId,
           amount,
           balance: result.balance,
-          entry: result.entry
+          entry: result.entry,
         });
         continue;
       }
@@ -865,21 +1016,24 @@ export async function consumeCreditsForTicket(ticketId, userId, debits = []) {
           }
           const packDebit = Math.min(remainingToDebit, Number(pack.remaining_amount) || 0);
           if (packDebit <= 0) break;
-          await dbClient.query(`UPDATE v_b_client_support_credit_packs
+          await dbClient.query(
+            `UPDATE v_b_client_support_credit_packs
              SET remaining_amount = remaining_amount - $2
-             WHERE id = $1`, [pack.id, packDebit]);
+             WHERE id = $1`,
+            [pack.id, packDebit],
+          );
           const result = await applyCreditDelta(dbClient, clientId, -packDebit, {
             ticketId,
             note: noteBase,
             userId,
             kind: "debit",
-            packId: pack.id
+            packId: pack.id,
           });
           applied.push({
             packId: pack.id,
             amount: packDebit,
             balance: result.balance,
-            entry: result.entry
+            entry: result.entry,
           });
           remainingToDebit -= packDebit;
         }
@@ -894,13 +1048,13 @@ export async function consumeCreditsForTicket(ticketId, userId, debits = []) {
         note: noteBase,
         userId,
         kind: "debit",
-        packId: null
+        packId: null,
       });
       applied.push({
         packId: null,
         amount,
         balance: result.balance,
-        entry: result.entry
+        entry: result.entry,
       });
     }
     await dbClient.query("COMMIT");
@@ -908,8 +1062,8 @@ export async function consumeCreditsForTicket(ticketId, userId, debits = []) {
     return {
       skipped: false,
       balance: last?.balance ?? (await getSupportCreditBalance(clientId)),
-      entries: applied.map(row => row.entry).filter(Boolean),
-      debits: applied
+      entries: applied.map((row) => row.entry).filter(Boolean),
+      debits: applied,
     };
   } catch (err) {
     await dbClient.query("ROLLBACK");
@@ -919,23 +1073,25 @@ export async function consumeCreditsForTicket(ticketId, userId, debits = []) {
   }
 }
 export async function consumeCreditForTicketResolution(ticketId, userId) {
-  return consumeCreditsForTicket(ticketId, userId, [{
-    packId: null,
-    amount: 1
-  }]);
+  return consumeCreditsForTicket(ticketId, userId, [
+    {
+      packId: null,
+      amount: 1,
+    },
+  ]);
 }
 export async function refundCreditForTicket(ticketId, userId) {
   const debitEntries = await listTicketDebitEntries(ticketId);
   if (debitEntries.length === 0) {
     return {
       skipped: true,
-      reason: "no_debit"
+      reason: "no_debit",
     };
   }
   if (await isTicketCreditRefunded(ticketId)) {
     return {
       skipped: true,
-      reason: "already_refunded"
+      reason: "already_refunded",
     };
   }
   const dbClient = await pool.connect();
@@ -946,16 +1102,23 @@ export async function refundCreditForTicket(ticketId, userId) {
       const amount = Math.abs(Number(debitEntry.delta) || 0);
       if (amount <= 0) continue;
       if (debitEntry.pack_id) {
-        await dbClient.query(`UPDATE v_b_client_support_credit_packs
+        await dbClient.query(
+          `UPDATE v_b_client_support_credit_packs
            SET remaining_amount = LEAST(initial_amount, remaining_amount + $2)
-           WHERE id = $1`, [debitEntry.pack_id, amount]);
+           WHERE id = $1`,
+          [debitEntry.pack_id, amount],
+        );
       }
       const result = await applyCreditDelta(dbClient, debitEntry.client_id, amount, {
         ticketId,
-        note: debitEntry.ticket_number ? `Refund for ticket #${debitEntry.ticket_number}` : debitEntry.pack_label ? `Pack refund: ${debitEntry.pack_label}` : "Ticket credit refund",
+        note: debitEntry.ticket_number
+          ? `Refund for ticket #${debitEntry.ticket_number}`
+          : debitEntry.pack_label
+            ? `Pack refund: ${debitEntry.pack_label}`
+            : "Ticket credit refund",
         userId,
         kind: "refund",
-        packId: debitEntry.pack_id
+        packId: debitEntry.pack_id,
       });
       results.push(result);
     }
@@ -964,7 +1127,7 @@ export async function refundCreditForTicket(ticketId, userId) {
     return {
       skipped: false,
       balance: last?.balance,
-      entries: results.map(row => row.entry).filter(Boolean)
+      entries: results.map((row) => row.entry).filter(Boolean),
     };
   } catch (err) {
     await dbClient.query("ROLLBACK");
@@ -980,18 +1143,28 @@ export async function handleTicketStatusCreditChange({
   userId,
   consumeSupportCredit = false,
   supportCreditDebits = null,
-  refundSupportCredit = false
+  refundSupportCredit = false,
 }) {
   const normalizedOld = oldStatus === "open" ? "new" : oldStatus;
   const normalizedNew = newStatus === "open" ? "new" : newStatus;
   const results = {};
   const debits = normalizeSupportCreditDebits(supportCreditDebits, {
-    consumeSupportCredit
+    consumeSupportCredit,
   });
-  if (debits.length > 0 && (normalizedNew === "resolved" || normalizedNew === "closed") && normalizedOld !== "resolved" && normalizedOld !== "closed") {
+  if (
+    debits.length > 0 &&
+    (normalizedNew === "resolved" || normalizedNew === "closed") &&
+    normalizedOld !== "resolved" &&
+    normalizedOld !== "closed"
+  ) {
     results.consume = await consumeCreditsForTicket(ticketId, userId, debits);
   }
-  if (refundSupportCredit && (normalizedOld === "resolved" || normalizedOld === "closed") && normalizedNew !== "resolved" && normalizedNew !== "closed") {
+  if (
+    refundSupportCredit &&
+    (normalizedOld === "resolved" || normalizedOld === "closed") &&
+    normalizedNew !== "resolved" &&
+    normalizedNew !== "closed"
+  ) {
     results.refund = await refundCreditForTicket(ticketId, userId);
   }
   return results;

@@ -5,19 +5,23 @@ import { pool } from "../database/db.js";
 import { canRunAutoSchemaMigrations } from "../utils/setupState.js";
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const root = path.join(__dirname, "..");
-const MIGRATION_FILES = ["schema/patches/20260728_client_vault_secrets.sql", "schema/patches/20260728_client_vault_secrets_grants.sql"];
+const MIGRATION_FILES = [
+  "schema/patches/20260728_client_vault_secrets.sql",
+  "schema/patches/20260728_client_vault_secrets_grants.sql",
+];
 const CONTACT_ID_MIGRATION = "schema/patches/20260729_client_vault_secrets_contact_id.sql";
 const ARCHIVED_MIGRATION = "schema/patches/20261026_client_vault_secrets_archived.sql";
 let ensured = false;
 async function columnExists(client, tableName, columnName) {
-  const {
-    rows
-  } = await client.query(`SELECT 1
+  const { rows } = await client.query(
+    `SELECT 1
      FROM information_schema.columns
      WHERE table_schema = 'public'
        AND table_name = $1
        AND column_name = $2
-     LIMIT 1`, [tableName, columnName]);
+     LIMIT 1`,
+    [tableName, columnName],
+  );
   return rows.length > 0;
 }
 async function applyMigrationFile(client, relPath) {
@@ -58,9 +62,7 @@ export async function ensureClientVaultSecretsSchema() {
 export async function hasClientVaultSecretsTable() {
   await ensureClientVaultSecretsSchema();
   try {
-    const {
-      rows
-    } = await pool.query(`SELECT 1 FROM information_schema.tables
+    const { rows } = await pool.query(`SELECT 1 FROM information_schema.tables
        WHERE table_schema = 'public' AND table_name = 'v_b_client_vault_secrets'
        LIMIT 1`);
     return rows.length > 0;

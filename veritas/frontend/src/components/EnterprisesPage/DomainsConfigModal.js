@@ -12,7 +12,11 @@ import { useCommonCopy } from "../../hooks/useCommonCopy";
 import { getEnterpriseConfigModalsCopy } from "./enterpriseConfigModalsI18n";
 import { getDomainsModalCopy } from "./domainsConfigModalI18n";
 import { interpolate } from "../../i18n/translate";
-import { getDnsProvider, getDnsProviderOptions, resolveProviderGlobalConfigured } from "./dnsFormConfig";
+import {
+  getDnsProvider,
+  getDnsProviderOptions,
+  resolveProviderGlobalConfigured,
+} from "./dnsFormConfig";
 import {
   extractDomainsFromModules,
   formatDomainSummary,
@@ -20,7 +24,7 @@ import {
   normalizeDomainItem,
   refreshMonitoredDomainsFromOvh,
   removeMonitoredDomain,
-  saveMonitoredDomains
+  saveMonitoredDomains,
 } from "./domainSolutionUtils";
 import layout from "./EnterpriseFormModal.module.css";
 import styles from "./DomainsConfigModal.module.css";
@@ -34,7 +38,7 @@ import EquipmentHoverIcon, { SECTION_ANIMATED } from "../EquipementPage/Equipmen
 const EMPTY_MANUAL_FORM = {
   nom: "",
   registrar: "",
-  expiration: ""
+  expiration: "",
 };
 
 function DomainRow({ domain, copy, onEdit, onDelete, deleting }) {
@@ -53,11 +57,16 @@ function DomainRow({ domain, copy, onEdit, onDelete, deleting }) {
       >
         <div className={styles.cardHead}>
           <div className={styles.cardTitleWrap}>
-            <SolutionProviderIcon provider={getDnsProvider(summary.providerId)} fallbackIcon="stash:domain" />
+            <SolutionProviderIcon
+              provider={getDnsProvider(summary.providerId)}
+              fallbackIcon="stash:domain"
+            />
             <strong className={styles.cardTitle}>{summary.label}</strong>
           </div>
           {manual ? (
-            <span className={`${styles.statusBadge} ${styles.statusNeutral}`}>{copy.badges.manual || "Manuel"}</span>
+            <span className={`${styles.statusBadge} ${styles.statusNeutral}`}>
+              {copy.badges.manual || "Manuel"}
+            </span>
           ) : (
             <span className={`${styles.statusBadge} ${styles.statusActive}`}>
               {summary.providerId?.toUpperCase?.() || "API"}
@@ -66,7 +75,9 @@ function DomainRow({ domain, copy, onEdit, onDelete, deleting }) {
         </div>
         <div className={styles.cardMeta}>
           <div>
-            <span className={styles.metaLabel}>{copy.meta?.registrar || copy.manual.registrar}</span>
+            <span className={styles.metaLabel}>
+              {copy.meta?.registrar || copy.manual.registrar}
+            </span>
             <span className={styles.metaValue}>{normalized.registrar || "—"}</span>
           </div>
           <div>
@@ -129,7 +140,7 @@ export default function DomainsConfigModal({
   initialProviderId = null,
   initialOpenAddChoice = false,
   initialEditDomain = null,
-  isCommunity = false
+  isCommunity = false,
 }) {
   const locale = useAppLocale();
   const configCopy = useMemo(() => getEnterpriseConfigModalsCopy(locale), [locale]);
@@ -157,16 +168,16 @@ export default function DomainsConfigModal({
   const integrationAvailable = useMemo(() => {
     if (globalOvhConfigured) return true;
     return getDnsProviderOptions()
-      .filter(provider => !provider.isManual)
-      .some(provider =>
+      .filter((provider) => !provider.isManual)
+      .some((provider) =>
         resolveProviderGlobalConfigured(provider.id, integrationSettings, {
-          ovh: globalOvhConfigured
-        })
+          ovh: globalOvhConfigured,
+        }),
       );
   }, [globalOvhConfigured, integrationSettings]);
   const hasOvhDomains = useMemo(
-    () => domains.some(domain => normalizeDomainItem(domain)?.providerId === "ovh"),
-    [domains]
+    () => domains.some((domain) => normalizeDomainItem(domain)?.providerId === "ovh"),
+    [domains],
   );
 
   const loadData = useCallback(async () => {
@@ -176,7 +187,7 @@ export default function DomainsConfigModal({
       const [modules, globalStatus, settingsList] = await Promise.all([
         fetchClientModules(client.id),
         getGlobalOvhStatus().catch(() => ({ configured: false })),
-        fetchSettings().catch(() => [])
+        fetchSettings().catch(() => []),
       ]);
       setModulesData(modules);
       setIntegrationSettings(settingsToMap(settingsList));
@@ -239,7 +250,7 @@ export default function DomainsConfigModal({
     initialSection,
     initialProviderId,
     openAddChoice,
-    openManualCreate
+    openManualCreate,
   ]);
 
   const handleSyncDomains = async () => {
@@ -257,32 +268,42 @@ export default function DomainsConfigModal({
     }
   };
 
-  const startEditingDomain = useCallback(domain => {
-    const normalized = normalizeDomainItem(domain);
-    if (!normalized || !isManualDomain(domain)) return false;
-    setEditingDomain(normalized);
-    setManualForm({
-      nom: normalized.nom || "",
-      registrar:
-        normalized.registrar && normalized.registrar !== copy.manualProvider.label
-          ? normalized.registrar
-          : "",
-      expiration: normalized.expiration ? String(normalized.expiration).slice(0, 10) : ""
-    });
-    setManualOpen(true);
-    return true;
-  }, [copy.manualProvider.label]);
+  const startEditingDomain = useCallback(
+    (domain) => {
+      const normalized = normalizeDomainItem(domain);
+      if (!normalized || !isManualDomain(domain)) return false;
+      setEditingDomain(normalized);
+      setManualForm({
+        nom: normalized.nom || "",
+        registrar:
+          normalized.registrar && normalized.registrar !== copy.manualProvider.label
+            ? normalized.registrar
+            : "",
+        expiration: normalized.expiration ? String(normalized.expiration).slice(0, 10) : "",
+      });
+      setManualOpen(true);
+      return true;
+    },
+    [copy.manualProvider.label],
+  );
 
   useEffect(() => {
     if (!client?.id || loading || !initialEditDomain || initialEditHandledRef.current) return;
     initialEditHandledRef.current = true;
     const match =
-      domains.find(entry => {
+      domains.find((entry) => {
         const a = normalizeDomainItem(entry);
         const b = normalizeDomainItem(initialEditDomain);
         if (!a || !b) return false;
         if (a.id != null && b.id != null && String(a.id) === String(b.id)) return true;
-        return String(a.nom || "").trim().toLowerCase() === String(b.nom || "").trim().toLowerCase();
+        return (
+          String(a.nom || "")
+            .trim()
+            .toLowerCase() ===
+          String(b.nom || "")
+            .trim()
+            .toLowerCase()
+        );
       }) || initialEditDomain;
     if (isManualDomain(match)) {
       startEditingDomain(match);
@@ -298,10 +319,11 @@ export default function DomainsConfigModal({
       return;
     }
     const duplicate = domains.some(
-      entry =>
+      (entry) =>
         (entry.nom || "").trim().toLowerCase() === nom.toLowerCase() &&
         (!editingDomain ||
-          (entry.nom || "").trim().toLowerCase() !== (editingDomain.nom || "").trim().toLowerCase())
+          (entry.nom || "").trim().toLowerCase() !==
+            (editingDomain.nom || "").trim().toLowerCase()),
     );
     if (duplicate) {
       showError(copy.toasts.domainDuplicate || copy.toasts.importError);
@@ -315,13 +337,14 @@ export default function DomainsConfigModal({
         isManual: true,
         nom,
         registrar: manualForm.registrar.trim() || copy.manualProvider.label,
-        expiration: manualForm.expiration || ""
+        expiration: manualForm.expiration || "",
       });
       const nextDomains = editingDomain
-        ? domains.map(entry =>
-            (entry.nom || "").trim().toLowerCase() === (editingDomain.nom || "").trim().toLowerCase()
+        ? domains.map((entry) =>
+            (entry.nom || "").trim().toLowerCase() ===
+            (editingDomain.nom || "").trim().toLowerCase()
               ? { ...entry, ...newDomain, nom: newDomain.nom }
-              : entry
+              : entry,
           )
         : [...domains, newDomain];
       await saveMonitoredDomains(client.id, nextDomains);
@@ -339,7 +362,7 @@ export default function DomainsConfigModal({
     }
   };
 
-  const requestRemoveDomain = domain => setDeleteTarget(domain);
+  const requestRemoveDomain = (domain) => setDeleteTarget(domain);
 
   const confirmRemoveDomain = async () => {
     if (!deleteTarget || !client?.id) return;
@@ -390,10 +413,14 @@ export default function DomainsConfigModal({
     <>
       {!addFlowOnly
         ? createPortal(
-            <div className={layout.overlay} onClick={saving ? undefined : onClose} role="presentation">
+            <div
+              className={layout.overlay}
+              onClick={saving ? undefined : onClose}
+              role="presentation"
+            >
               <div
                 className={layout.shell}
-                onClick={e => e.stopPropagation()}
+                onClick={(e) => e.stopPropagation()}
                 role="dialog"
                 aria-modal="true"
                 aria-labelledby="domains-config-title"
@@ -403,7 +430,11 @@ export default function DomainsConfigModal({
                 <header className={layout.header}>
                   <div className={layout.headerMain}>
                     <div className={`${layout.headerIconWrap} ${styles.headerIconDns}`} aria-hidden>
-                      <EquipmentHoverIcon Animated={HeaderAnimated} iconify="stash:domain" size={22} />
+                      <EquipmentHoverIcon
+                        Animated={HeaderAnimated}
+                        iconify="stash:domain"
+                        size={22}
+                      />
                     </div>
                     <div className={layout.headerText}>
                       <p className={layout.eyebrow}>{copy.eyebrow}</p>
@@ -446,14 +477,16 @@ export default function DomainsConfigModal({
                                     ? copy.overview?.syncBusy || "Synchronisation…"
                                     : hasOvhDomains
                                       ? copy.overview?.syncBtn || "Synchroniser les domaines OVH"
-                                      : copy.overview?.syncEmpty || "Aucun domaine OVH à synchroniser"
+                                      : copy.overview?.syncEmpty ||
+                                        "Aucun domaine OVH à synchroniser"
                                 }
                                 title={
                                   syncing
                                     ? copy.overview?.syncBusy || "Synchronisation…"
                                     : hasOvhDomains
                                       ? copy.overview?.syncBtn || "Synchroniser les domaines OVH"
-                                      : copy.overview?.syncEmpty || "Aucun domaine OVH à synchroniser"
+                                      : copy.overview?.syncEmpty ||
+                                        "Aucun domaine OVH à synchroniser"
                                 }
                               />
                               <UiKitButton
@@ -464,10 +497,14 @@ export default function DomainsConfigModal({
                                 onClick={openAddChoice}
                                 disabled={loading || saving || syncing}
                                 aria-label={
-                                  copy.overview?.addHostBtn || copy.empty?.addBtn || copy.addChoice?.title
+                                  copy.overview?.addHostBtn ||
+                                  copy.empty?.addBtn ||
+                                  copy.addChoice?.title
                                 }
                                 title={
-                                  copy.overview?.addHostBtn || copy.empty?.addBtn || copy.addChoice?.title
+                                  copy.overview?.addHostBtn ||
+                                  copy.empty?.addBtn ||
+                                  copy.addChoice?.title
                                 }
                               />
                             </div>
@@ -488,7 +525,9 @@ export default function DomainsConfigModal({
                         ) : domains.length > 0 ? (
                           <>
                             <div className={styles.listToolbar}>
-                              <p className={styles.listCount}>{copy.formatMonitoredCount(domains.length)}</p>
+                              <p className={styles.listCount}>
+                                {copy.formatMonitoredCount(domains.length)}
+                              </p>
                             </div>
                             <div className={styles.list}>
                               {domains.map((domain, index) => {
@@ -541,7 +580,7 @@ export default function DomainsConfigModal({
                 </footer>
               </div>
             </div>,
-            document.getElementById("modal-root") || document.body
+            document.getElementById("modal-root") || document.body,
           )
         : null}
 
@@ -591,7 +630,7 @@ export default function DomainsConfigModal({
         message={
           deleteTarget
             ? interpolate(configCopy.confirm.removeMonitoring.message, {
-                label: formatDomainSummary(deleteTarget).label
+                label: formatDomainSummary(deleteTarget).label,
               })
             : ""
         }

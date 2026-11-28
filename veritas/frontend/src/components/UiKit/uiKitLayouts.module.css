@@ -301,7 +301,8 @@
 
 .finderSecRevealActive {
   /* Opacity seule : un translate GPU laissait le texte flou (Windows / sous-pixels) */
-  animation: uikitFinderSecReveal var(--msp-duration-slow, 320ms) var(--msp-ease, cubic-bezier(0.22, 1, 0.36, 1)) both;
+  animation: uikitFinderSecReveal var(--msp-duration-slow, 320ms)
+    var(--msp-ease, cubic-bezier(0.22, 1, 0.36, 1)) both;
 }
 
 .finderSecPanel {
@@ -864,15 +865,28 @@
   border-radius: 0;
   box-shadow: none;
   overflow: visible;
-  animation: settingsBlockIn var(--msp-duration, 240ms) var(--msp-ease, cubic-bezier(0.22, 1, 0.36, 1)) both;
+  animation: settingsBlockIn var(--msp-duration, 240ms)
+    var(--msp-ease, cubic-bezier(0.22, 1, 0.36, 1)) both;
 }
 
-.settingsGrid > section:nth-child(1) { animation-delay: 0ms; }
-.settingsGrid > section:nth-child(2) { animation-delay: 45ms; }
-.settingsGrid > section:nth-child(3) { animation-delay: 90ms; }
-.settingsGrid > section:nth-child(4) { animation-delay: 135ms; }
-.settingsGrid > section:nth-child(5) { animation-delay: 180ms; }
-.settingsGrid > section:nth-child(n + 6) { animation-delay: 210ms; }
+.settingsGrid > section:nth-child(1) {
+  animation-delay: 0ms;
+}
+.settingsGrid > section:nth-child(2) {
+  animation-delay: 45ms;
+}
+.settingsGrid > section:nth-child(3) {
+  animation-delay: 90ms;
+}
+.settingsGrid > section:nth-child(4) {
+  animation-delay: 135ms;
+}
+.settingsGrid > section:nth-child(5) {
+  animation-delay: 180ms;
+}
+.settingsGrid > section:nth-child(n + 6) {
+  animation-delay: 210ms;
+}
 
 @keyframes settingsBlockIn {
   from {

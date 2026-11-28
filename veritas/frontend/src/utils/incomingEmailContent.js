@@ -9,24 +9,31 @@ export function contentLooksLikeHtml(content) {
   const raw = String(content || "");
   if (!raw.trim()) return false;
   const withoutEmails = raw.replace(/<[^>\s<>]+@[^>\s<>]+>/g, "");
-  return /<\/?(?:p|div|br|span|table|tr|td|th|ul|ol|li|a|b|i|em|strong|u|s|h[1-6]|blockquote|pre|code|img|html|body|head|style|font|center|hr)\b[^>]*>/i.test(withoutEmails);
+  return /<\/?(?:p|div|br|span|table|tr|td|th|ul|ol|li|a|b|i|em|strong|u|s|h[1-6]|blockquote|pre|code|img|html|body|head|style|font|center|hr)\b[^>]*>/i.test(
+    withoutEmails,
+  );
 }
 
 export function parseIncomingEmailContent(content) {
   const raw = String(content || "");
   const markerIdx = raw.indexOf(INCOMING_EMAIL_HTML_MARKER);
   const plainPart = markerIdx >= 0 ? raw.slice(0, markerIdx).trimEnd() : raw;
-  const htmlPart = markerIdx >= 0 ? raw.slice(markerIdx + INCOMING_EMAIL_HTML_MARKER.length).trim() : "";
+  const htmlPart =
+    markerIdx >= 0 ? raw.slice(markerIdx + INCOMING_EMAIL_HTML_MARKER.length).trim() : "";
   const lines = plainPart.split(/\r?\n/);
   let sender = "";
   let subject = "";
   let bodyStart = 0;
   if (/^\s*\[Incoming email\]/i.test(lines[0] || "")) {
-    sender = String(lines[0]).replace(/^\s*\[Incoming email\]\s*/i, "").trim();
+    sender = String(lines[0])
+      .replace(/^\s*\[Incoming email\]\s*/i, "")
+      .trim();
     bodyStart = 1;
     const subjectLine = lines[1] || "";
     if (/^\s*Subject\s*:\s*/i.test(subjectLine)) {
-      subject = String(subjectLine).replace(/^\s*Subject\s*:\s*/i, "").trim();
+      subject = String(subjectLine)
+        .replace(/^\s*Subject\s*:\s*/i, "")
+        .trim();
       bodyStart = 2;
       if (lines[2] === "") bodyStart = 3;
     } else {
@@ -45,14 +52,11 @@ export function parseIncomingEmailContent(content) {
     bodyText,
     plainText: plainPart,
     html: htmlPart,
-    hasHtml: Boolean(htmlPart)
+    hasHtml: Boolean(htmlPart),
   };
 }
 
-export function buildIncomingEmailPreview(content, {
-  maxChars = 420,
-  maxLines = 8
-} = {}) {
+export function buildIncomingEmailPreview(content, { maxChars = 420, maxLines = 8 } = {}) {
   const parsed = parseIncomingEmailContent(content);
   const source = parsed.bodyText || parsed.plainText || String(content || "");
   const lines = source.split(/\r?\n/).slice(0, maxLines);
@@ -65,7 +69,7 @@ export function buildIncomingEmailPreview(content, {
   return {
     ...parsed,
     preview,
-    truncated: truncated || parsed.hasHtml
+    truncated: truncated || parsed.hasHtml,
   };
 }
 
@@ -76,7 +80,7 @@ export function splitIncomingEmailSender(sender) {
   if (angled) {
     return {
       name: angled[1].trim(),
-      email: angled[2].trim()
+      email: angled[2].trim(),
     };
   }
   const emailMatch = raw.match(/([^\s<>]+@[^\s<>]+)/);
@@ -87,7 +91,16 @@ export function splitIncomingEmailSender(sender) {
 }
 
 function stripMarkup(value) {
-  return String(value || "").replace(/<!--veritas-email-html-->[\s\S]*$/i, "").replace(/<[^>]+>/g, " ").replace(/&nbsp;/gi, " ").replace(/&amp;/gi, "&").replace(/&lt;/gi, "<").replace(/&gt;/gi, ">").replace(/&quot;/gi, '"').replace(/\s+/g, " ").trim();
+  return String(value || "")
+    .replace(/<!--veritas-email-html-->[\s\S]*$/i, "")
+    .replace(/<[^>]+>/g, " ")
+    .replace(/&nbsp;/gi, " ")
+    .replace(/&amp;/gi, "&")
+    .replace(/&lt;/gi, "<")
+    .replace(/&gt;/gi, ">")
+    .replace(/&quot;/gi, '"')
+    .replace(/\s+/g, " ")
+    .trim();
 }
 
 export function excerptCollapsedText(text, maxLength = 180) {
@@ -97,14 +110,11 @@ export function excerptCollapsedText(text, maxLength = 180) {
   return `${clean.slice(0, maxLength).trimEnd()}…`;
 }
 
-export function getTicketDescriptionPreview(description, {
-  maxChars = 180,
-  maxLines = 4
-} = {}) {
+export function getTicketDescriptionPreview(description, { maxChars = 180, maxLines = 4 } = {}) {
   if (isIncomingEmailContent(description)) {
     const parsed = buildIncomingEmailPreview(description, {
       maxChars,
-      maxLines
+      maxLines,
     });
     const sender = splitIncomingEmailSender(parsed.sender);
     return {
@@ -112,11 +122,11 @@ export function getTicketDescriptionPreview(description, {
       senderName: sender.name,
       senderEmail: sender.email,
       subject: parsed.subject || "",
-      body: parsed.preview && parsed.preview !== "(empty message)" ? parsed.preview : ""
+      body: parsed.preview && parsed.preview !== "(empty message)" ? parsed.preview : "",
     };
   }
   return {
     kind: "text",
-    body: excerptCollapsedText(description, maxChars)
+    body: excerptCollapsedText(description, maxChars),
   };
 }

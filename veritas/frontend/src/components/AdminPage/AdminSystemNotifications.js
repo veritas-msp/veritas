@@ -9,26 +9,43 @@ import catalogStyles from "./AdminNotificationCatalog.module.css";
 import formStyles from "./NotificationEventFormModal.module.css";
 import layout from "../EnterprisesPage/EnterpriseFormModal.module.css";
 import { useAppLocale } from "../../hooks/useAppGeneralSettings";
-import { sendNotificationEmailPreview, uploadNotificationEmailAsset } from "../../api/notificationEmailPreview";
-import { DEFAULT_IN_APP_SETTINGS, normalizeInAppSettings } from "../../utils/inAppNotificationSettings";
-import { SYSTEM_NOTIFICATION_DEFS, SYSTEM_NOTIFICATION_GROUPS, normalizeSystemNotifications } from "../../utils/systemNotificationCatalog";
-import { fetchTicketAutomationConfig, getTicketAutomationConfig, saveTicketAutomationConfig } from "../../utils/ticketAutomationStorage";
+import {
+  sendNotificationEmailPreview,
+  uploadNotificationEmailAsset,
+} from "../../api/notificationEmailPreview";
+import {
+  DEFAULT_IN_APP_SETTINGS,
+  normalizeInAppSettings,
+} from "../../utils/inAppNotificationSettings";
+import {
+  SYSTEM_NOTIFICATION_DEFS,
+  SYSTEM_NOTIFICATION_GROUPS,
+  normalizeSystemNotifications,
+} from "../../utils/systemNotificationCatalog";
+import {
+  fetchTicketAutomationConfig,
+  getTicketAutomationConfig,
+  saveTicketAutomationConfig,
+} from "../../utils/ticketAutomationStorage";
 import { toRichPreviewHtml } from "../../utils/sanitizeHtml";
-import { renderNotificationTemplate, wrapVeritasEmailPreview } from "../../utils/notificationEmailPreview";
+import {
+  renderNotificationTemplate,
+  wrapVeritasEmailPreview,
+} from "../../utils/notificationEmailPreview";
 import { getAdminNotificationCenterCopy, interpolate } from "./adminNotificationCenterI18n";
 
 function persist(nextSettings) {
   const current = getTicketAutomationConfig();
   return saveTicketAutomationConfig({
     ...current,
-    notificationSettings: nextSettings
+    notificationSettings: nextSettings,
   });
 }
 
 function syncEditorBody(editorRef, setDraft) {
-  setDraft(prev => ({
+  setDraft((prev) => ({
     ...prev,
-    body: String(editorRef.current?.innerHTML || prev?.body || "")
+    body: String(editorRef.current?.innerHTML || prev?.body || ""),
   }));
 }
 
@@ -39,9 +56,9 @@ function insertVariable(variable, editorRef, setDraft) {
     const start = input.selectionStart || 0;
     const end = input.selectionEnd || start;
     const next = `${input.value.slice(0, start)}${token}${input.value.slice(end)}`;
-    setDraft(prev => ({
+    setDraft((prev) => ({
       ...prev,
-      subject: next
+      subject: next,
     }));
     return;
   }
@@ -63,10 +80,13 @@ export default function AdminSystemNotifications() {
   const [saving, setSaving] = useState(false);
   const editorRef = useRef(null);
   const imageInputRef = useRef(null);
-  const system = useMemo(() => normalizeSystemNotifications(settings?.systemNotifications), [settings]);
+  const system = useMemo(
+    () => normalizeSystemNotifications(settings?.systemNotifications),
+    [settings],
+  );
 
   useEffect(() => {
-    fetchTicketAutomationConfig().then(config => setSettings(config?.notificationSettings));
+    fetchTicketAutomationConfig().then((config) => setSettings(config?.notificationSettings));
   }, []);
 
   // L'éditeur n'est monté que sur l'onglet Email : synchroniser le HTML à l'entrée
@@ -79,9 +99,10 @@ export default function AdminSystemNotifications() {
       editorRef.current.innerHTML = String(draft?.body || "");
       return true;
     };
-    if (fill()) return () => {
-      cancelled = true;
-    };
+    if (fill())
+      return () => {
+        cancelled = true;
+      };
     const frame = window.requestAnimationFrame(() => {
       fill();
     });
@@ -93,22 +114,24 @@ export default function AdminSystemNotifications() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [draftKey, activeSection]);
 
-  const def = SYSTEM_NOTIFICATION_DEFS.find(item => item.key === draftKey);
+  const def = SYSTEM_NOTIFICATION_DEFS.find((item) => item.key === draftKey);
 
   const sections = useMemo(() => {
     if (!def) return [];
-    const list = [{
-      id: "channels",
-      label: copy.system.sections?.channels?.label || "Activation",
-      description: copy.system.sections?.channels?.description || "",
-      icon: "mdi:toggle-switch-outline"
-    }];
+    const list = [
+      {
+        id: "channels",
+        label: copy.system.sections?.channels?.label || "Activation",
+        description: copy.system.sections?.channels?.description || "",
+        icon: "mdi:toggle-switch-outline",
+      },
+    ];
     if (def.channels.includes("email")) {
       list.push({
         id: "email",
         label: copy.system.sections?.email?.label || "Email",
         description: copy.system.sections?.email?.description || "",
-        icon: "mdi:email-outline"
+        icon: "mdi:email-outline",
       });
     }
     if (def.channels.includes("inapp")) {
@@ -116,7 +139,7 @@ export default function AdminSystemNotifications() {
         id: "inapp",
         label: copy.system.sections?.inapp?.label || "Centre de notifications",
         description: copy.system.sections?.inapp?.description || "",
-        icon: "mdi:bell-outline"
+        icon: "mdi:bell-outline",
       });
     }
     return list;
@@ -124,15 +147,17 @@ export default function AdminSystemNotifications() {
 
   useEffect(() => {
     if (!sections.length) return;
-    if (!sections.some(section => section.id === activeSection)) {
+    if (!sections.some((section) => section.id === activeSection)) {
       setActiveSection(sections[0].id);
     }
   }, [sections, activeSection]);
 
-  const openEdit = key => {
-    const itemDef = SYSTEM_NOTIFICATION_DEFS.find(item => item.key === key);
+  const openEdit = (key) => {
+    const itemDef = SYSTEM_NOTIFICATION_DEFS.find((item) => item.key === key);
     const inApp = normalizeInAppSettings(settings?.inAppSettings);
-    const event = itemDef?.inAppKey ? inApp.events[itemDef.inAppKey] || DEFAULT_IN_APP_SETTINGS.events[itemDef.inAppKey] || {} : {};
+    const event = itemDef?.inAppKey
+      ? inApp.events[itemDef.inAppKey] || DEFAULT_IN_APP_SETTINGS.events[itemDef.inAppKey] || {}
+      : {};
     setDraftKey(key);
     setActiveSection("channels");
     setShowEmailPreview(false);
@@ -140,7 +165,7 @@ export default function AdminSystemNotifications() {
       ...system[key],
       notifyAssignees: event.notifyAssignees !== false,
       notifyWatchers: event.notifyWatchers === true,
-      excludeInternalComments: event.excludeInternalComments === true
+      excludeInternalComments: event.excludeInternalComments === true,
     });
   };
 
@@ -166,7 +191,7 @@ export default function AdminSystemNotifications() {
 
   const saveDraft = async () => {
     if (!draft || !draftKey) return;
-    const itemDef = SYSTEM_NOTIFICATION_DEFS.find(item => item.key === draftKey);
+    const itemDef = SYSTEM_NOTIFICATION_DEFS.find((item) => item.key === draftKey);
     const body = readEditorBody();
     const nextItem = {
       enabled: draft.enabled !== false,
@@ -176,15 +201,18 @@ export default function AdminSystemNotifications() {
       title: String(draft.title || draft.subject || ""),
       body,
       inAppTitle: String(draft.inAppTitle || ""),
-      inAppBody: String(draft.inAppBody || "")
+      inAppBody: String(draft.inAppBody || ""),
     };
     const nextSystem = {
       ...system,
-      [draftKey]: nextItem
+      [draftKey]: nextItem,
     };
     let nextInApp = normalizeInAppSettings(settings?.inAppSettings);
     if (itemDef?.inAppKey) {
-      const currentEvent = nextInApp.events[itemDef.inAppKey] || DEFAULT_IN_APP_SETTINGS.events[itemDef.inAppKey] || {};
+      const currentEvent =
+        nextInApp.events[itemDef.inAppKey] ||
+        DEFAULT_IN_APP_SETTINGS.events[itemDef.inAppKey] ||
+        {};
       const fields = itemDef.inAppFields || [];
       nextInApp = {
         ...nextInApp,
@@ -194,23 +222,29 @@ export default function AdminSystemNotifications() {
           [itemDef.inAppKey]: {
             ...currentEvent,
             enabled: nextItem.enabled && nextItem.inAppEnabled,
-            ...(fields.includes("notifyAssignees") ? {
-              notifyAssignees: draft.notifyAssignees !== false
-            } : {}),
-            ...(fields.includes("notifyWatchers") ? {
-              notifyWatchers: draft.notifyWatchers === true
-            } : {}),
-            ...(fields.includes("excludeInternalComments") ? {
-              excludeInternalComments: draft.excludeInternalComments === true
-            } : {})
-          }
-        }
+            ...(fields.includes("notifyAssignees")
+              ? {
+                  notifyAssignees: draft.notifyAssignees !== false,
+                }
+              : {}),
+            ...(fields.includes("notifyWatchers")
+              ? {
+                  notifyWatchers: draft.notifyWatchers === true,
+                }
+              : {}),
+            ...(fields.includes("excludeInternalComments")
+              ? {
+                  excludeInternalComments: draft.excludeInternalComments === true,
+                }
+              : {}),
+          },
+        },
       };
     }
     const nextSettings = {
       ...settings,
       systemNotifications: nextSystem,
-      inAppSettings: nextInApp
+      inAppSettings: nextInApp,
     };
     setSaving(true);
     try {
@@ -226,13 +260,13 @@ export default function AdminSystemNotifications() {
   };
 
   const toggleEnabled = async (key, enabled) => {
-    const itemDef = SYSTEM_NOTIFICATION_DEFS.find(item => item.key === key);
+    const itemDef = SYSTEM_NOTIFICATION_DEFS.find((item) => item.key === key);
     const nextSystem = {
       ...system,
       [key]: {
         ...system[key],
-        enabled
-      }
+        enabled,
+      },
     };
     let nextInApp = normalizeInAppSettings(settings?.inAppSettings);
     if (itemDef?.inAppKey) {
@@ -244,15 +278,15 @@ export default function AdminSystemNotifications() {
           ...nextInApp.events,
           [itemDef.inAppKey]: {
             ...(nextInApp.events[itemDef.inAppKey] || {}),
-            enabled: inAppOn
-          }
-        }
+            enabled: inAppOn,
+          },
+        },
       };
     }
     const nextSettings = {
       ...settings,
       systemNotifications: nextSystem,
-      inAppSettings: nextInApp
+      inAppSettings: nextInApp,
     };
     const previous = settings;
     setSettings(nextSettings);
@@ -284,7 +318,7 @@ export default function AdminSystemNotifications() {
     execEditorCommand("insertImage", url);
   };
 
-  const onPickImageFile = async event => {
+  const onPickImageFile = async (event) => {
     const file = event.target.files?.[0];
     event.target.value = "";
     if (!file) return;
@@ -303,7 +337,7 @@ export default function AdminSystemNotifications() {
 
   const currentBodyHtml = () => readEditorBody();
 
-  const selectSection = sectionId => {
+  const selectSection = (sectionId) => {
     if (sectionId === activeSection) return;
     if (activeSection === "email" && editorRef.current) {
       syncEditorBody(editorRef, setDraft);
@@ -314,16 +348,18 @@ export default function AdminSystemNotifications() {
   const previewHtmlDoc = useMemo(() => {
     if (!draft || !showEmailPreview) return "";
     const renderedBody = renderNotificationTemplate(String(draft.body || ""));
-    const renderedTitle = renderNotificationTemplate(String(draft.title || draft.subject || "Notification"));
+    const renderedTitle = renderNotificationTemplate(
+      String(draft.title || draft.subject || "Notification"),
+    );
     return wrapVeritasEmailPreview({
       title: renderedTitle,
-      content: toRichPreviewHtml(renderedBody)
+      content: toRichPreviewHtml(renderedBody),
     });
   }, [draft, showEmailPreview]);
 
   const toggleEmailPreview = () => {
     syncEditorBody(editorRef, setDraft);
-    setShowEmailPreview(prev => !prev);
+    setShowEmailPreview((prev) => !prev);
   };
 
   const sendPreviewEmail = async () => {
@@ -335,17 +371,21 @@ export default function AdminSystemNotifications() {
       const result = await sendNotificationEmailPreview({
         subject: draft.subject || "",
         title: draft.title || draft.subject || "",
-        htmlContent
+        htmlContent,
       });
       const email = result?.to || "";
       if (result?.skipped) {
-        toast.info(interpolate(copy.system.fields.previewSkipped, {
-          email
-        }));
+        toast.info(
+          interpolate(copy.system.fields.previewSkipped, {
+            email,
+          }),
+        );
       } else {
-        toast.success(interpolate(copy.system.fields.previewSent, {
-          email
-        }));
+        toast.success(
+          interpolate(copy.system.fields.previewSent, {
+            email,
+          }),
+        );
       }
     } catch (error) {
       toast.error(error?.message || copy.system.fields.previewError);
@@ -358,9 +398,12 @@ export default function AdminSystemNotifications() {
     if (!draft || !def) return null;
     switch (activeSection) {
       case "channels":
-        return <>
+        return (
+          <>
             <div className={layout.sectionHead}>
-              <h3 className={layout.sectionTitle}>{copy.system.sections?.channels?.title || "Activation"}</h3>
+              <h3 className={layout.sectionTitle}>
+                {copy.system.sections?.channels?.title || "Activation"}
+              </h3>
               <p className={layout.sectionDesc}>{copy.system.sections?.channels?.desc || ""}</p>
             </div>
             <div className={layout.fieldGroupBlock}>
@@ -369,97 +412,194 @@ export default function AdminSystemNotifications() {
                   <div className={formStyles.statusLabel}>{copy.system.fields.enabled}</div>
                   <p className={formStyles.statusHint}>{copy.system.fields.enabledHint}</p>
                 </div>
-                <Switch checked={draft.enabled !== false} onChange={on => setDraft(prev => ({
-                ...prev,
-                enabled: on
-              }))} />
+                <Switch
+                  checked={draft.enabled !== false}
+                  onChange={(on) =>
+                    setDraft((prev) => ({
+                      ...prev,
+                      enabled: on,
+                    }))
+                  }
+                />
               </div>
-              {def.channels.includes("email") ? <div className={formStyles.statusRow}>
+              {def.channels.includes("email") ? (
+                <div className={formStyles.statusRow}>
                   <div>
                     <div className={formStyles.statusLabel}>{copy.catalog.channels.mail}</div>
                     <p className={formStyles.statusHint}>{copy.system.fields.emailHint}</p>
                   </div>
-                  <Switch checked={draft.emailEnabled === true} onChange={on => setDraft(prev => ({
-                ...prev,
-                emailEnabled: on
-              }))} />
-                </div> : null}
-              {def.channels.includes("inapp") ? <div className={formStyles.statusRow}>
+                  <Switch
+                    checked={draft.emailEnabled === true}
+                    onChange={(on) =>
+                      setDraft((prev) => ({
+                        ...prev,
+                        emailEnabled: on,
+                      }))
+                    }
+                  />
+                </div>
+              ) : null}
+              {def.channels.includes("inapp") ? (
+                <div className={formStyles.statusRow}>
                   <div>
-                    <div className={formStyles.statusLabel}>{copy.system.fields.center || copy.catalog.channels.inapp}</div>
+                    <div className={formStyles.statusLabel}>
+                      {copy.system.fields.center || copy.catalog.channels.inapp}
+                    </div>
                     <p className={formStyles.statusHint}>{copy.system.fields.inAppHint}</p>
                   </div>
-                  <Switch checked={draft.inAppEnabled === true} onChange={on => setDraft(prev => ({
-                ...prev,
-                inAppEnabled: on
-              }))} />
-                </div> : null}
+                  <Switch
+                    checked={draft.inAppEnabled === true}
+                    onChange={(on) =>
+                      setDraft((prev) => ({
+                        ...prev,
+                        inAppEnabled: on,
+                      }))
+                    }
+                  />
+                </div>
+              ) : null}
             </div>
-            {inAppFields.length ? <div className={layout.fieldGroupBlock}>
-                <h4 className={layout.fieldGroupTitle}>{copy.system.sections?.channels?.recipientsTitle || "Destinataires"}</h4>
-                {inAppFields.includes("notifyAssignees") ? <div className={formStyles.statusRow}>
+            {inAppFields.length ? (
+              <div className={layout.fieldGroupBlock}>
+                <h4 className={layout.fieldGroupTitle}>
+                  {copy.system.sections?.channels?.recipientsTitle || "Destinataires"}
+                </h4>
+                {inAppFields.includes("notifyAssignees") ? (
+                  <div className={formStyles.statusRow}>
                     <div>
-                      <div className={formStyles.statusLabel}>{copy.system.fields.notifyAssignees}</div>
-                      <p className={formStyles.statusHint}>{copy.system.fields.notifyAssigneesHint}</p>
+                      <div className={formStyles.statusLabel}>
+                        {copy.system.fields.notifyAssignees}
+                      </div>
+                      <p className={formStyles.statusHint}>
+                        {copy.system.fields.notifyAssigneesHint}
+                      </p>
                     </div>
-                    <Switch checked={draft.notifyAssignees !== false} onChange={on => setDraft(prev => ({
-                ...prev,
-                notifyAssignees: on
-              }))} />
-                  </div> : null}
-                {inAppFields.includes("notifyWatchers") ? <div className={formStyles.statusRow}>
+                    <Switch
+                      checked={draft.notifyAssignees !== false}
+                      onChange={(on) =>
+                        setDraft((prev) => ({
+                          ...prev,
+                          notifyAssignees: on,
+                        }))
+                      }
+                    />
+                  </div>
+                ) : null}
+                {inAppFields.includes("notifyWatchers") ? (
+                  <div className={formStyles.statusRow}>
                     <div>
-                      <div className={formStyles.statusLabel}>{copy.system.fields.notifyWatchers}</div>
-                      <p className={formStyles.statusHint}>{copy.system.fields.notifyWatchersHint}</p>
+                      <div className={formStyles.statusLabel}>
+                        {copy.system.fields.notifyWatchers}
+                      </div>
+                      <p className={formStyles.statusHint}>
+                        {copy.system.fields.notifyWatchersHint}
+                      </p>
                     </div>
-                    <Switch checked={draft.notifyWatchers === true} onChange={on => setDraft(prev => ({
-                ...prev,
-                notifyWatchers: on
-              }))} />
-                  </div> : null}
-                {inAppFields.includes("excludeInternalComments") ? <div className={formStyles.statusRow}>
+                    <Switch
+                      checked={draft.notifyWatchers === true}
+                      onChange={(on) =>
+                        setDraft((prev) => ({
+                          ...prev,
+                          notifyWatchers: on,
+                        }))
+                      }
+                    />
+                  </div>
+                ) : null}
+                {inAppFields.includes("excludeInternalComments") ? (
+                  <div className={formStyles.statusRow}>
                     <div>
-                      <div className={formStyles.statusLabel}>{copy.system.fields.excludeInternal}</div>
-                      <p className={formStyles.statusHint}>{copy.system.fields.excludeInternalHint}</p>
+                      <div className={formStyles.statusLabel}>
+                        {copy.system.fields.excludeInternal}
+                      </div>
+                      <p className={formStyles.statusHint}>
+                        {copy.system.fields.excludeInternalHint}
+                      </p>
                     </div>
-                    <Switch checked={draft.excludeInternalComments === true} onChange={on => setDraft(prev => ({
-                ...prev,
-                excludeInternalComments: on
-              }))} />
-                  </div> : null}
-              </div> : null}
-          </>;
+                    <Switch
+                      checked={draft.excludeInternalComments === true}
+                      onChange={(on) =>
+                        setDraft((prev) => ({
+                          ...prev,
+                          excludeInternalComments: on,
+                        }))
+                      }
+                    />
+                  </div>
+                ) : null}
+              </div>
+            ) : null}
+          </>
+        );
       case "email":
-        return <>
+        return (
+          <>
             <div className={layout.sectionHead}>
-              <h3 className={layout.sectionTitle}>{copy.system.sections?.email?.title || "Email"}</h3>
+              <h3 className={layout.sectionTitle}>
+                {copy.system.sections?.email?.title || "Email"}
+              </h3>
               <p className={layout.sectionDesc}>{copy.system.sections?.email?.desc || ""}</p>
             </div>
             <div className={layout.fieldGroupBlock}>
               <div className={layout.field}>
                 <label className={layout.label}>{copy.system.fields.subject}</label>
-                <input className={layout.input} value={draft.subject || ""} onChange={event => setDraft(prev => ({
-                ...prev,
-                subject: event.target.value
-              }))} />
+                <input
+                  className={layout.input}
+                  value={draft.subject || ""}
+                  onChange={(event) =>
+                    setDraft((prev) => ({
+                      ...prev,
+                      subject: event.target.value,
+                    }))
+                  }
+                />
               </div>
             </div>
             <div className={layout.fieldGroupBlock}>
               <div className={layout.field}>
                 <label className={layout.label}>{copy.system.fields.body}</label>
                 <div className={formStyles.toolbar}>
-                  <button type="button" className={formStyles.toolBtn} title="Bold" onClick={() => execEditorCommand("bold")}><strong>B</strong></button>
-                  <button type="button" className={formStyles.toolBtn} title="Italic" onClick={() => execEditorCommand("italic")}><em>I</em></button>
-                  <button type="button" className={formStyles.toolBtn} title="Underline" onClick={() => execEditorCommand("underline")}><u>U</u></button>
+                  <button
+                    type="button"
+                    className={formStyles.toolBtn}
+                    title="Bold"
+                    onClick={() => execEditorCommand("bold")}
+                  >
+                    <strong>B</strong>
+                  </button>
+                  <button
+                    type="button"
+                    className={formStyles.toolBtn}
+                    title="Italic"
+                    onClick={() => execEditorCommand("italic")}
+                  >
+                    <em>I</em>
+                  </button>
+                  <button
+                    type="button"
+                    className={formStyles.toolBtn}
+                    title="Underline"
+                    onClick={() => execEditorCommand("underline")}
+                  >
+                    <u>U</u>
+                  </button>
                   <span className={formStyles.toolbarDivider} aria-hidden />
-                  <button type="button" className={formStyles.toolBtn} onClick={() => execEditorCommand("insertUnorderedList")}>
+                  <button
+                    type="button"
+                    className={formStyles.toolBtn}
+                    onClick={() => execEditorCommand("insertUnorderedList")}
+                  >
                     <Icon icon="mdi:format-list-bulleted" aria-hidden />
                     {copy.system.fields.toolbarList}
                   </button>
-                  <button type="button" className={formStyles.toolBtn} onClick={() => {
-                  const url = window.prompt(copy.system.fields.toolbarLink, "https://");
-                  if (url) execEditorCommand("createLink", url);
-                }}>
+                  <button
+                    type="button"
+                    className={formStyles.toolBtn}
+                    onClick={() => {
+                      const url = window.prompt(copy.system.fields.toolbarLink, "https://");
+                      if (url) execEditorCommand("createLink", url);
+                    }}
+                  >
                     <Icon icon="mdi:link-variant" aria-hidden />
                     {copy.system.fields.toolbarLink}
                   </button>
@@ -468,152 +608,318 @@ export default function AdminSystemNotifications() {
                     <Icon icon="mdi:link-box-outline" aria-hidden />
                     {copy.system.fields.toolbarImageUrl}
                   </button>
-                  <button type="button" className={formStyles.toolBtn} disabled={uploadingImage} onClick={() => imageInputRef.current?.click()}>
-                    <Icon icon={uploadingImage ? "mdi:loading" : "mdi:image-outline"} className={uploadingImage ? layout.spinning : undefined} aria-hidden />
+                  <button
+                    type="button"
+                    className={formStyles.toolBtn}
+                    disabled={uploadingImage}
+                    onClick={() => imageInputRef.current?.click()}
+                  >
+                    <Icon
+                      icon={uploadingImage ? "mdi:loading" : "mdi:image-outline"}
+                      className={uploadingImage ? layout.spinning : undefined}
+                      aria-hidden
+                    />
                     {copy.system.fields.toolbarImageUpload}
                   </button>
-                  <input ref={imageInputRef} type="file" accept="image/png,image/jpeg,image/webp,image/gif" hidden onChange={onPickImageFile} />
-                  <input type="color" className={formStyles.colorInput} onChange={e => execEditorCommand("foreColor", e.target.value)} title="Text color" />
+                  <input
+                    ref={imageInputRef}
+                    type="file"
+                    accept="image/png,image/jpeg,image/webp,image/gif"
+                    hidden
+                    onChange={onPickImageFile}
+                  />
+                  <input
+                    type="color"
+                    className={formStyles.colorInput}
+                    onChange={(e) => execEditorCommand("foreColor", e.target.value)}
+                    title="Text color"
+                  />
                   <span className={formStyles.toolbarDivider} aria-hidden />
                   <button type="button" className={formStyles.toolBtn} onClick={toggleEmailPreview}>
-                    <Icon icon={showEmailPreview ? "mdi:eye-off-outline" : "mdi:eye-outline"} aria-hidden />
-                    {showEmailPreview ? copy.system.fields.toolbarHidePreview : copy.system.fields.toolbarPreview}
+                    <Icon
+                      icon={showEmailPreview ? "mdi:eye-off-outline" : "mdi:eye-outline"}
+                      aria-hidden
+                    />
+                    {showEmailPreview
+                      ? copy.system.fields.toolbarHidePreview
+                      : copy.system.fields.toolbarPreview}
                   </button>
                 </div>
-                <div ref={editorRef} className={formStyles.editor} contentEditable suppressContentEditableWarning onInput={event => setDraft(prev => ({
-                ...prev,
-                body: String(event.currentTarget?.innerHTML || "")
-              }))} />
+                <div
+                  ref={editorRef}
+                  className={formStyles.editor}
+                  contentEditable
+                  suppressContentEditableWarning
+                  onInput={(event) =>
+                    setDraft((prev) => ({
+                      ...prev,
+                      body: String(event.currentTarget?.innerHTML || ""),
+                    }))
+                  }
+                />
                 <p className={formStyles.hintText}>{copy.system.fields.variablesHint}</p>
                 <div className={formStyles.variableChips}>
-                  {def.variables.map(variable => <button key={variable} type="button" className={formStyles.toolBtn} onClick={() => insertVariable(variable, editorRef, setDraft)}>
+                  {def.variables.map((variable) => (
+                    <button
+                      key={variable}
+                      type="button"
+                      className={formStyles.toolBtn}
+                      onClick={() => insertVariable(variable, editorRef, setDraft)}
+                    >
                       {`{{${variable}}}`}
-                    </button>)}
+                    </button>
+                  ))}
                 </div>
                 <div className={formStyles.emailPreviewActions}>
-                  <button type="button" className={layout.ghostBtn} onClick={sendPreviewEmail} disabled={sendingPreview || saving}>
-                    {sendingPreview ? <Icon icon="mdi:loading" className={layout.spinning} /> : <Icon icon="mdi:email-fast-outline" />}
-                    {sendingPreview ? copy.system.fields.sendingPreview : copy.system.fields.sendPreview}
+                  <button
+                    type="button"
+                    className={layout.ghostBtn}
+                    onClick={sendPreviewEmail}
+                    disabled={sendingPreview || saving}
+                  >
+                    {sendingPreview ? (
+                      <Icon icon="mdi:loading" className={layout.spinning} />
+                    ) : (
+                      <Icon icon="mdi:email-fast-outline" />
+                    )}
+                    {sendingPreview
+                      ? copy.system.fields.sendingPreview
+                      : copy.system.fields.sendPreview}
                   </button>
                 </div>
-                {showEmailPreview ? <div className={formStyles.emailPreviewWrap}>
+                {showEmailPreview ? (
+                  <div className={formStyles.emailPreviewWrap}>
                     <div className={formStyles.emailPreviewHeader}>
-                      <span className={formStyles.emailPreviewLabel}>{copy.system.fields.previewLabel}</span>
                       <span className={formStyles.emailPreviewLabel}>
-                        {copy.system.fields.previewSubject} : {renderNotificationTemplate(String(draft.subject || ""))}
+                        {copy.system.fields.previewLabel}
+                      </span>
+                      <span className={formStyles.emailPreviewLabel}>
+                        {copy.system.fields.previewSubject} :{" "}
+                        {renderNotificationTemplate(String(draft.subject || ""))}
                       </span>
                     </div>
-                    <iframe className={formStyles.emailPreviewFrame} title="email-preview" sandbox="" srcDoc={previewHtmlDoc} />
-                  </div> : null}
+                    <iframe
+                      className={formStyles.emailPreviewFrame}
+                      title="email-preview"
+                      sandbox=""
+                      srcDoc={previewHtmlDoc}
+                    />
+                  </div>
+                ) : null}
               </div>
             </div>
-          </>;
+          </>
+        );
       case "inapp":
-        return <>
+        return (
+          <>
             <div className={layout.sectionHead}>
-              <h3 className={layout.sectionTitle}>{copy.system.sections?.inapp?.title || "Centre de notifications"}</h3>
+              <h3 className={layout.sectionTitle}>
+                {copy.system.sections?.inapp?.title || "Centre de notifications"}
+              </h3>
               <p className={layout.sectionDesc}>{copy.system.sections?.inapp?.desc || ""}</p>
             </div>
             <div className={layout.fieldGroupBlock}>
               <div className={layout.field}>
                 <label className={layout.label}>{copy.system.fields.inAppTitle}</label>
-                <input className={layout.input} value={draft.inAppTitle || ""} onChange={event => setDraft(prev => ({
-                ...prev,
-                inAppTitle: event.target.value
-              }))} />
+                <input
+                  className={layout.input}
+                  value={draft.inAppTitle || ""}
+                  onChange={(event) =>
+                    setDraft((prev) => ({
+                      ...prev,
+                      inAppTitle: event.target.value,
+                    }))
+                  }
+                />
               </div>
             </div>
             <div className={layout.fieldGroupBlock}>
               <div className={layout.field}>
                 <label className={layout.label}>{copy.system.fields.inAppBody}</label>
-                <textarea className={layout.input} rows={4} value={draft.inAppBody || ""} onChange={event => setDraft(prev => ({
-                ...prev,
-                inAppBody: event.target.value
-              }))} />
+                <textarea
+                  className={layout.input}
+                  rows={4}
+                  value={draft.inAppBody || ""}
+                  onChange={(event) =>
+                    setDraft((prev) => ({
+                      ...prev,
+                      inAppBody: event.target.value,
+                    }))
+                  }
+                />
               </div>
             </div>
-          </>;
+          </>
+        );
       default:
         return null;
     }
   };
 
-  return <div className={catalogStyles.layout}>
-      <SettingsSection title={copy.system.title} description={copy.system.description} icon="mdi:email-edit-outline">
+  return (
+    <div className={catalogStyles.layout}>
+      <SettingsSection
+        title={copy.system.title}
+        description={copy.system.description}
+        icon="mdi:email-edit-outline"
+      >
         <div className={catalogStyles.groups}>
-          {SYSTEM_NOTIFICATION_GROUPS.map(group => <section key={group.id} className={catalogStyles.group}>
+          {SYSTEM_NOTIFICATION_GROUPS.map((group) => (
+            <section key={group.id} className={catalogStyles.group}>
               <header className={catalogStyles.groupHeader}>
-                <h3 className={catalogStyles.groupTitle}>{copy.system.groups[group.id] || group.title}</h3>
+                <h3 className={catalogStyles.groupTitle}>
+                  {copy.system.groups[group.id] || group.title}
+                </h3>
               </header>
               <div className={catalogStyles.rows}>
-                {SYSTEM_NOTIFICATION_DEFS.filter(item => item.group === group.id).map(item => {
-            const state = system[item.key];
-            const active = state.enabled !== false;
-            return <article key={item.key} className={`${catalogStyles.row} ${active ? "" : catalogStyles.rowOff}`}>
-                    <div className={catalogStyles.rowMain}>
-                      <p className={catalogStyles.rowTitle}>{copy.system.items[item.key]?.label || item.key}</p>
-                      <div className={catalogStyles.rowMeta}>
-                        {item.channels.includes("email") ? <span className={`${catalogStyles.chip} ${state.emailEnabled && active ? catalogStyles.chipOn : ""}`}>{copy.catalog.channels.mail}</span> : null}
-                        {item.channels.includes("inapp") ? <span className={`${catalogStyles.chip} ${state.inAppEnabled && active ? catalogStyles.chipOn : ""}`}>{copy.system.fields.center || copy.catalog.channels.inapp}</span> : null}
-                        <span className={catalogStyles.badge}>{copy.system.items[item.key]?.recipients || item.recipients}</span>
+                {SYSTEM_NOTIFICATION_DEFS.filter((item) => item.group === group.id).map((item) => {
+                  const state = system[item.key];
+                  const active = state.enabled !== false;
+                  return (
+                    <article
+                      key={item.key}
+                      className={`${catalogStyles.row} ${active ? "" : catalogStyles.rowOff}`}
+                    >
+                      <div className={catalogStyles.rowMain}>
+                        <p className={catalogStyles.rowTitle}>
+                          {copy.system.items[item.key]?.label || item.key}
+                        </p>
+                        <div className={catalogStyles.rowMeta}>
+                          {item.channels.includes("email") ? (
+                            <span
+                              className={`${catalogStyles.chip} ${state.emailEnabled && active ? catalogStyles.chipOn : ""}`}
+                            >
+                              {copy.catalog.channels.mail}
+                            </span>
+                          ) : null}
+                          {item.channels.includes("inapp") ? (
+                            <span
+                              className={`${catalogStyles.chip} ${state.inAppEnabled && active ? catalogStyles.chipOn : ""}`}
+                            >
+                              {copy.system.fields.center || copy.catalog.channels.inapp}
+                            </span>
+                          ) : null}
+                          <span className={catalogStyles.badge}>
+                            {copy.system.items[item.key]?.recipients || item.recipients}
+                          </span>
+                        </div>
                       </div>
-                    </div>
-                    <Switch checked={active} onChange={value => toggleEnabled(item.key, value)} label={active ? copy.catalog.masterOn : copy.catalog.masterOff} />
-                    <div className={catalogStyles.rowActions}>
-                      <BtnIcon icon="mdi:pencil-outline" title={copy.catalog.edit} onClick={() => openEdit(item.key)} />
-                    </div>
-                  </article>;
-          })}
+                      <Switch
+                        checked={active}
+                        onChange={(value) => toggleEnabled(item.key, value)}
+                        label={active ? copy.catalog.masterOn : copy.catalog.masterOff}
+                      />
+                      <div className={catalogStyles.rowActions}>
+                        <BtnIcon
+                          icon="mdi:pencil-outline"
+                          title={copy.catalog.edit}
+                          onClick={() => openEdit(item.key)}
+                        />
+                      </div>
+                    </article>
+                  );
+                })}
               </div>
-            </section>)}
+            </section>
+          ))}
         </div>
       </SettingsSection>
 
-      {draft && def ? createPortal(<div className={layout.overlay} onClick={close} role="presentation">
-          <div className={layout.shell} style={{
-        maxWidth: "min(920px, 100%)"
-      }} onClick={event => event.stopPropagation()} role="dialog" aria-modal="true" aria-labelledby="system-notification-form-title">
-            <div className={layout.accentBar} aria-hidden />
-            <header className={layout.header}>
-              <div className={layout.headerMain}>
-                <div className={layout.headerIconWrap} aria-hidden>
-                  <Icon icon="mdi:email-edit-outline" />
-                </div>
-                <div className={layout.headerText}>
-                  <p className={layout.eyebrow}>Notifications</p>
-                  <h2 className={layout.title} id="system-notification-form-title">{copy.system.items[def.key]?.label || def.key}</h2>
-                  <p className={layout.subtitle}>{copy.system.items[def.key]?.hint || def.recipients}</p>
-                </div>
-              </div>
-              <button type="button" className={layout.closeBtn} onClick={close} aria-label={copy.variables.close} disabled={saving}>
-                <FaTimes />
-              </button>
-            </header>
+      {draft && def
+        ? createPortal(
+            <div className={layout.overlay} onClick={close} role="presentation">
+              <div
+                className={layout.shell}
+                style={{
+                  maxWidth: "min(920px, 100%)",
+                }}
+                onClick={(event) => event.stopPropagation()}
+                role="dialog"
+                aria-modal="true"
+                aria-labelledby="system-notification-form-title"
+              >
+                <div className={layout.accentBar} aria-hidden />
+                <header className={layout.header}>
+                  <div className={layout.headerMain}>
+                    <div className={layout.headerIconWrap} aria-hidden>
+                      <Icon icon="mdi:email-edit-outline" />
+                    </div>
+                    <div className={layout.headerText}>
+                      <p className={layout.eyebrow}>Notifications</p>
+                      <h2 className={layout.title} id="system-notification-form-title">
+                        {copy.system.items[def.key]?.label || def.key}
+                      </h2>
+                      <p className={layout.subtitle}>
+                        {copy.system.items[def.key]?.hint || def.recipients}
+                      </p>
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    className={layout.closeBtn}
+                    onClick={close}
+                    aria-label={copy.variables.close}
+                    disabled={saving}
+                  >
+                    <FaTimes />
+                  </button>
+                </header>
 
-            <div className={layout.body}>
-              <nav className={layout.nav} aria-label="Notification sections">
-                {sections.map(section => <button key={section.id} type="button" className={`${layout.navItem} ${activeSection === section.id ? layout.navItemActive : ""}`} onClick={() => selectSection(section.id)} aria-current={activeSection === section.id ? "step" : undefined}>
-                    <Icon icon={section.icon} className={layout.navItemIcon} aria-hidden />
-                    <span className={layout.navItemText}>
-                      <span className={layout.navItemLabel}>{section.label}</span>
-                      <span className={layout.navItemHint}>{section.description}</span>
-                    </span>
-                  </button>)}
-              </nav>
-              <div className={layout.content}>{renderSectionContent()}</div>
-            </div>
+                <div className={layout.body}>
+                  <nav className={layout.nav} aria-label="Notification sections">
+                    {sections.map((section) => (
+                      <button
+                        key={section.id}
+                        type="button"
+                        className={`${layout.navItem} ${activeSection === section.id ? layout.navItemActive : ""}`}
+                        onClick={() => selectSection(section.id)}
+                        aria-current={activeSection === section.id ? "step" : undefined}
+                      >
+                        <Icon icon={section.icon} className={layout.navItemIcon} aria-hidden />
+                        <span className={layout.navItemText}>
+                          <span className={layout.navItemLabel}>{section.label}</span>
+                          <span className={layout.navItemHint}>{section.description}</span>
+                        </span>
+                      </button>
+                    ))}
+                  </nav>
+                  <div className={layout.content}>{renderSectionContent()}</div>
+                </div>
 
-            <footer className={layout.footer}>
-              <span className={layout.footerHint}>{copy.system.items[def.key]?.recipients || def.recipients}</span>
-              <div className={layout.footerActions}>
-                <button type="button" className={layout.ghostBtn} onClick={close} disabled={saving}>{copy.templates.cancel}</button>
-                <button type="button" className={layout.primaryBtn} onClick={saveDraft} disabled={saving}>
-                  {saving ? <Icon icon="mdi:loading" className={layout.spinning} /> : <Icon icon="mdi:content-save-outline" />}
-                  {copy.templates.save}
-                </button>
+                <footer className={layout.footer}>
+                  <span className={layout.footerHint}>
+                    {copy.system.items[def.key]?.recipients || def.recipients}
+                  </span>
+                  <div className={layout.footerActions}>
+                    <button
+                      type="button"
+                      className={layout.ghostBtn}
+                      onClick={close}
+                      disabled={saving}
+                    >
+                      {copy.templates.cancel}
+                    </button>
+                    <button
+                      type="button"
+                      className={layout.primaryBtn}
+                      onClick={saveDraft}
+                      disabled={saving}
+                    >
+                      {saving ? (
+                        <Icon icon="mdi:loading" className={layout.spinning} />
+                      ) : (
+                        <Icon icon="mdi:content-save-outline" />
+                      )}
+                      {copy.templates.save}
+                    </button>
+                  </div>
+                </footer>
               </div>
-            </footer>
-          </div>
-        </div>, document.getElementById("modal-root") || document.body) : null}
-    </div>;
+            </div>,
+            document.getElementById("modal-root") || document.body,
+          )
+        : null}
+    </div>
+  );
 }

@@ -8,8 +8,20 @@ export default function ModalDiscardConfirm({
   loading = false,
   title,
   message,
-  confirmLabel
+  confirmLabel,
 }) {
   const copy = useCommonCopy();
-  return <ConfirmModal open={open} title={title ?? copy.discardCloseTitle} icon="mdi:alert-outline" message={message ?? copy.discardCloseMessage} confirmLabel={confirmLabel ?? copy.discardCloseConfirm} confirmVariant="dangerSolid" confirmLoading={loading} onConfirm={onConfirm} onClose={onClose} />;
+  return (
+    <ConfirmModal
+      open={open}
+      title={title ?? copy.discardCloseTitle}
+      icon="mdi:alert-outline"
+      message={message ?? copy.discardCloseMessage}
+      confirmLabel={confirmLabel ?? copy.discardCloseConfirm}
+      confirmVariant="dangerSolid"
+      confirmLoading={loading}
+      onConfirm={onConfirm}
+      onClose={onClose}
+    />
+  );
 }

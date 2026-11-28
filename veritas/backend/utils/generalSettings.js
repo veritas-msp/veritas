@@ -12,7 +12,7 @@ export const GENERAL_SETTING_KEYS = {
   organizationWebsite: "app_organization_website",
   organizationEmployeeRange: "app_organization_employee_range",
   knowledgeBaseUrl: "app_knowledge_base_url",
-  onboardingCompleted: "app_onboarding_completed"
+  onboardingCompleted: "app_onboarding_completed",
 };
 export const ALLOWED_LOCALES = ["fr", "en", "de", "it", "es"];
 export const ALLOWED_DATE_FORMATS = ["dd/mm/yyyy", "mm/dd/yyyy", "yyyy-mm-dd"];
@@ -32,7 +32,7 @@ export const DEFAULT_GENERAL_SETTINGS = {
   [GENERAL_SETTING_KEYS.organizationWebsite]: "",
   [GENERAL_SETTING_KEYS.organizationEmployeeRange]: "",
   [GENERAL_SETTING_KEYS.knowledgeBaseUrl]: "",
-  [GENERAL_SETTING_KEYS.onboardingCompleted]: "false"
+  [GENERAL_SETTING_KEYS.onboardingCompleted]: "false",
 };
 export const GENERAL_SETTINGS_LABELS = {
   [GENERAL_SETTING_KEYS.defaultLocale]: "Default language",
@@ -47,30 +47,36 @@ export const GENERAL_SETTINGS_LABELS = {
   [GENERAL_SETTING_KEYS.organizationWebsite]: "Organization website",
   [GENERAL_SETTING_KEYS.organizationEmployeeRange]: "Organization headcount",
   [GENERAL_SETTING_KEYS.knowledgeBaseUrl]: "URL Knowledge Base",
-  [GENERAL_SETTING_KEYS.onboardingCompleted]: "Initial onboarding completed"
+  [GENERAL_SETTING_KEYS.onboardingCompleted]: "Initial onboarding completed",
 };
 function normalizeBoolFlag(value, fallback = false) {
   if (value === true || value === false) return value ? "true" : "false";
-  const raw = String(value ?? "").trim().toLowerCase();
+  const raw = String(value ?? "")
+    .trim()
+    .toLowerCase();
   if (raw === "true" || raw === "1" || raw === "yes") return "true";
   if (raw === "false" || raw === "0" || raw === "no" || raw === "") return "false";
   return fallback ? "true" : "false";
 }
 export function normalizeGeneralSettings(input = {}) {
   const out = {
-    ...DEFAULT_GENERAL_SETTINGS
+    ...DEFAULT_GENERAL_SETTINGS,
   };
   if (ALLOWED_LOCALES.includes(input[GENERAL_SETTING_KEYS.defaultLocale])) {
     out[GENERAL_SETTING_KEYS.defaultLocale] = input[GENERAL_SETTING_KEYS.defaultLocale];
   }
-  if (typeof input[GENERAL_SETTING_KEYS.timezone] === "string" && input[GENERAL_SETTING_KEYS.timezone].trim()) {
+  if (
+    typeof input[GENERAL_SETTING_KEYS.timezone] === "string" &&
+    input[GENERAL_SETTING_KEYS.timezone].trim()
+  ) {
     out[GENERAL_SETTING_KEYS.timezone] = input[GENERAL_SETTING_KEYS.timezone].trim();
   }
   if (ALLOWED_DATE_FORMATS.includes(input[GENERAL_SETTING_KEYS.dateFormat])) {
     out[GENERAL_SETTING_KEYS.dateFormat] = input[GENERAL_SETTING_KEYS.dateFormat];
   }
   if (typeof input[GENERAL_SETTING_KEYS.organizationName] === "string") {
-    out[GENERAL_SETTING_KEYS.organizationName] = input[GENERAL_SETTING_KEYS.organizationName].trim().slice(0, 120) || "Veritas";
+    out[GENERAL_SETTING_KEYS.organizationName] =
+      input[GENERAL_SETTING_KEYS.organizationName].trim().slice(0, 120) || "Veritas";
   }
   if (ALLOWED_THEMES.includes(input[GENERAL_SETTING_KEYS.defaultTheme])) {
     out[GENERAL_SETTING_KEYS.defaultTheme] = input[GENERAL_SETTING_KEYS.defaultTheme];
@@ -79,16 +85,24 @@ export function normalizeGeneralSettings(input = {}) {
     out[GENERAL_SETTING_KEYS.defaultPageSize] = String(input[GENERAL_SETTING_KEYS.defaultPageSize]);
   }
   if (typeof input[GENERAL_SETTING_KEYS.supportEmail] === "string") {
-    out[GENERAL_SETTING_KEYS.supportEmail] = input[GENERAL_SETTING_KEYS.supportEmail].trim().slice(0, 200);
+    out[GENERAL_SETTING_KEYS.supportEmail] = input[GENERAL_SETTING_KEYS.supportEmail]
+      .trim()
+      .slice(0, 200);
   }
   if (typeof input[GENERAL_SETTING_KEYS.supportPhone] === "string") {
-    out[GENERAL_SETTING_KEYS.supportPhone] = input[GENERAL_SETTING_KEYS.supportPhone].trim().slice(0, 40);
+    out[GENERAL_SETTING_KEYS.supportPhone] = input[GENERAL_SETTING_KEYS.supportPhone]
+      .trim()
+      .slice(0, 40);
   }
   if (typeof input[GENERAL_SETTING_KEYS.organizationAddress] === "string") {
-    out[GENERAL_SETTING_KEYS.organizationAddress] = input[GENERAL_SETTING_KEYS.organizationAddress].trim().slice(0, 300);
+    out[GENERAL_SETTING_KEYS.organizationAddress] = input[GENERAL_SETTING_KEYS.organizationAddress]
+      .trim()
+      .slice(0, 300);
   }
   if (typeof input[GENERAL_SETTING_KEYS.organizationWebsite] === "string") {
-    out[GENERAL_SETTING_KEYS.organizationWebsite] = input[GENERAL_SETTING_KEYS.organizationWebsite].trim().slice(0, 200);
+    out[GENERAL_SETTING_KEYS.organizationWebsite] = input[GENERAL_SETTING_KEYS.organizationWebsite]
+      .trim()
+      .slice(0, 200);
   }
   if (typeof input[GENERAL_SETTING_KEYS.knowledgeBaseUrl] === "string") {
     const url = input[GENERAL_SETTING_KEYS.knowledgeBaseUrl].trim().slice(0, 500);
@@ -100,6 +114,9 @@ export function normalizeGeneralSettings(input = {}) {
   } else if (ALLOWED_EMPLOYEE_RANGES.includes(String(employeeRange))) {
     out[GENERAL_SETTING_KEYS.organizationEmployeeRange] = String(employeeRange);
   }
-  out[GENERAL_SETTING_KEYS.onboardingCompleted] = normalizeBoolFlag(input[GENERAL_SETTING_KEYS.onboardingCompleted], false);
+  out[GENERAL_SETTING_KEYS.onboardingCompleted] = normalizeBoolFlag(
+    input[GENERAL_SETTING_KEYS.onboardingCompleted],
+    false,
+  );
   return out;
 }

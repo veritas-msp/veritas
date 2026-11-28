@@ -4,42 +4,68 @@ import { Icon } from "@iconify/react";
 import { FaTimes } from "react-icons/fa";
 import { toast } from "react-toastify";
 import { Switch } from "./AdminUi";
-import { NOTIFICATION_CHANNEL_OPTIONS, NOTIFICATION_EVENT_FORM_SECTIONS, NOTIFICATION_SOURCE_OPTIONS, TEAMS_THEME_COLOR_PRESETS, WEBHOOK_CHANNEL_ICON_BY_KEY, describeNotificationEventChannels, getSourceOption, isSoonElementKey, normalizeNotificationEventChannels, parseEmailTags } from "./notificationEventConstants";
+import {
+  NOTIFICATION_CHANNEL_OPTIONS,
+  NOTIFICATION_EVENT_FORM_SECTIONS,
+  NOTIFICATION_SOURCE_OPTIONS,
+  TEAMS_THEME_COLOR_PRESETS,
+  WEBHOOK_CHANNEL_ICON_BY_KEY,
+  describeNotificationEventChannels,
+  getSourceOption,
+  isSoonElementKey,
+  normalizeNotificationEventChannels,
+  parseEmailTags,
+} from "./notificationEventConstants";
 import layout from "../EnterprisesPage/EnterpriseFormModal.module.css";
 import formStyles from "./IngestionRuleFormModal.module.css";
 import styles from "./NotificationEventFormModal.module.css";
-import { sendNotificationEmailPreview, uploadNotificationEmailAsset } from "../../api/notificationEmailPreview";
+import {
+  sendNotificationEmailPreview,
+  uploadNotificationEmailAsset,
+} from "../../api/notificationEmailPreview";
 import { sanitizeHtml, toRichPreviewHtml } from "../../utils/sanitizeHtml";
-import { renderNotificationTemplate, wrapVeritasEmailPreview } from "../../utils/notificationEmailPreview";
-function EmailChipField({
-  emails,
-  inputValue,
-  onInputChange,
-  onAdd,
-  onRemove,
-  placeholder
-}) {
-  return <div className={styles.emailChipField}>
-      {emails.map(email => <span key={email} className={styles.emailChip}>
+import {
+  renderNotificationTemplate,
+  wrapVeritasEmailPreview,
+} from "../../utils/notificationEmailPreview";
+function EmailChipField({ emails, inputValue, onInputChange, onAdd, onRemove, placeholder }) {
+  return (
+    <div className={styles.emailChipField}>
+      {emails.map((email) => (
+        <span key={email} className={styles.emailChip}>
           {email}
-          <button type="button" className={styles.emailChipRemove} onClick={() => onRemove(email)} title="Remove">
+          <button
+            type="button"
+            className={styles.emailChipRemove}
+            onClick={() => onRemove(email)}
+            title="Remove"
+          >
             <Icon icon="mdi:close" />
           </button>
-        </span>)}
-      <input className={styles.emailChipInput} value={inputValue} onChange={e => onInputChange(e.target.value)} onKeyDown={e => {
-      if (e.key === "Enter" || e.key === "," || e.key === "Tab") {
-        e.preventDefault();
-        onAdd(inputValue);
-        onInputChange("");
-      }
-      if (e.key === "Backspace" && !inputValue.trim() && emails.length > 0) {
-        onRemove(emails[emails.length - 1]);
-      }
-    }} onBlur={() => {
-      onAdd(inputValue);
-      onInputChange("");
-    }} placeholder={emails.length ? "" : placeholder} />
-    </div>;
+        </span>
+      ))}
+      <input
+        className={styles.emailChipInput}
+        value={inputValue}
+        onChange={(e) => onInputChange(e.target.value)}
+        onKeyDown={(e) => {
+          if (e.key === "Enter" || e.key === "," || e.key === "Tab") {
+            e.preventDefault();
+            onAdd(inputValue);
+            onInputChange("");
+          }
+          if (e.key === "Backspace" && !inputValue.trim() && emails.length > 0) {
+            onRemove(emails[emails.length - 1]);
+          }
+        }}
+        onBlur={() => {
+          onAdd(inputValue);
+          onInputChange("");
+        }}
+        placeholder={emails.length ? "" : placeholder}
+      />
+    </div>
+  );
 }
 export default function NotificationEventFormModal({
   open,
@@ -59,10 +85,16 @@ export default function NotificationEventFormModal({
   editorRef,
   onClose,
   onSave,
-  onOpenVariables
+  onOpenVariables,
 }) {
   const templates = Array.isArray(notificationTemplates) ? notificationTemplates : commentTemplates;
-  const channelOptions = availableChannels ? NOTIFICATION_CHANNEL_OPTIONS.filter(item => availableChannels.includes(item.key) || item.key === "sms" && availableChannels.includes("sms")) : NOTIFICATION_CHANNEL_OPTIONS;
+  const channelOptions = availableChannels
+    ? NOTIFICATION_CHANNEL_OPTIONS.filter(
+        (item) =>
+          availableChannels.includes(item.key) ||
+          (item.key === "sms" && availableChannels.includes("sms")),
+      )
+    : NOTIFICATION_CHANNEL_OPTIONS;
   const isCreate = mode === "create";
   const [activeSection, setActiveSection] = useState("trigger");
   const [emailToInput, setEmailToInput] = useState("");
@@ -94,9 +126,10 @@ export default function NotificationEventFormModal({
       resolvedEditorRef.current.innerHTML = String(draft?.customMessage || "");
       return true;
     };
-    if (fill()) return () => {
-      cancelled = true;
-    };
+    if (fill())
+      return () => {
+        cancelled = true;
+      };
     const frame = window.requestAnimationFrame(() => {
       fill();
     });
@@ -108,7 +141,7 @@ export default function NotificationEventFormModal({
   }, [open, activeSection, draft?.useTemplate, draft?.id, resolvedEditorRef]);
   useEffect(() => {
     if (!open) return;
-    const handleDocumentClick = event => {
+    const handleDocumentClick = (event) => {
       if (!webhookSelectRef.current) return;
       if (!webhookSelectRef.current.contains(event.target)) {
         setWebhookSelectOpen(false);
@@ -117,23 +150,34 @@ export default function NotificationEventFormModal({
     document.addEventListener("mousedown", handleDocumentClick);
     return () => document.removeEventListener("mousedown", handleDocumentClick);
   }, [open]);
-  const selectedWebhook = useMemo(() => webhooks.find(webhook => String(webhook?.id || "") === String(draft?.webhookId || "")), [webhooks, draft?.webhookId]);
+  const selectedWebhook = useMemo(
+    () => webhooks.find((webhook) => String(webhook?.id || "") === String(draft?.webhookId || "")),
+    [webhooks, draft?.webhookId],
+  );
   const selectedChannels = useMemo(() => normalizeNotificationEventChannels(draft), [draft]);
   const usesMail = selectedChannels.includes("mail");
   const usesWebhook = selectedChannels.includes("webhook");
   const usesInApp = selectedChannels.includes("inapp") || selectedChannels.includes("browser");
-  const runtimeChannels = selectedChannels.filter(key => key !== "inapp" && key !== "browser" && key !== "sms");
-  const isTeamsWebhook = usesWebhook && String(selectedWebhook?.channel || "").toLowerCase() === "teams";
+  const runtimeChannels = selectedChannels.filter(
+    (key) => key !== "inapp" && key !== "browser" && key !== "sms",
+  );
+  const isTeamsWebhook =
+    usesWebhook && String(selectedWebhook?.channel || "").toLowerCase() === "teams";
   const sectionMeta = useMemo(() => {
     const mailOk = !usesMail || parseEmailTags(draft?.emailTo).length > 0;
     const webhookOk = !usesWebhook || Boolean(String(draft?.webhookId || "").trim());
     const channelOk = (usesInApp || runtimeChannels.length > 0) && mailOk && webhookOk;
-    const contentOk = runtimeChannels.length === 0 || (draft?.useTemplate ? Boolean(String(draft?.templateId || "").trim()) : Boolean(String(draft?.customMessage || "").trim()));
+    const contentOk =
+      runtimeChannels.length === 0 ||
+      (draft?.useTemplate
+        ? Boolean(String(draft?.templateId || "").trim())
+        : Boolean(String(draft?.customMessage || "").trim()));
     return {
       trigger: Boolean(draft?.source && draft?.element),
-      target: draft?.scopeType !== "enterprise" || Boolean(String(draft?.enterpriseId || "").trim()),
+      target:
+        draft?.scopeType !== "enterprise" || Boolean(String(draft?.enterpriseId || "").trim()),
       channel: channelOk,
-      content: contentOk
+      content: contentOk,
     };
   }, [draft, selectedChannels, usesMail, usesWebhook, usesInApp, runtimeChannels]);
   const emailPreviewDoc = useMemo(() => {
@@ -141,45 +185,52 @@ export default function NotificationEventFormModal({
     const body = String(draft.customMessage || "");
     return wrapVeritasEmailPreview({
       title: renderNotificationTemplate(String(draft.emailSubject || "Notification")),
-      content: toRichPreviewHtml(renderNotificationTemplate(body))
+      content: toRichPreviewHtml(renderNotificationTemplate(body)),
     });
   }, [showEmailPreview, draft]);
   if (!open || !draft) return null;
-  const patchDraft = patch => setDraft(prev => ({
-    ...prev,
-    ...patch
-  }));
+  const patchDraft = (patch) =>
+    setDraft((prev) => ({
+      ...prev,
+      ...patch,
+    }));
   const toggleChannel = (channelKey, enabled) => {
-    setDraft(prev => {
+    setDraft((prev) => {
       const current = normalizeNotificationEventChannels(prev);
-      const next = enabled ? Array.from(new Set([...current, channelKey])) : current.filter(item => item !== channelKey);
+      const next = enabled
+        ? Array.from(new Set([...current, channelKey]))
+        : current.filter((item) => item !== channelKey);
       return {
         ...prev,
         channels: next,
         channel: next[0] || "",
-        webhookId: next.includes("webhook") ? prev.webhookId : ""
+        webhookId: next.includes("webhook") ? prev.webhookId : "",
       };
     });
   };
   const addEmailChip = (field, rawValue) => {
-    const candidate = String(rawValue || "").trim().replace(/,$/, "");
+    const candidate = String(rawValue || "")
+      .trim()
+      .replace(/,$/, "");
     if (!candidate) return;
-    setDraft(prev => {
+    setDraft((prev) => {
       const current = parseEmailTags(prev?.[field] || "");
-      const exists = current.some(email => email.toLowerCase() === candidate.toLowerCase());
+      const exists = current.some((email) => email.toLowerCase() === candidate.toLowerCase());
       if (exists) return prev;
       return {
         ...prev,
-        [field]: [...current, candidate].join(", ")
+        [field]: [...current, candidate].join(", "),
       };
     });
   };
   const removeEmailChip = (field, valueToRemove) => {
-    setDraft(prev => {
-      const nextList = parseEmailTags(prev?.[field] || "").filter(email => email.toLowerCase() !== String(valueToRemove || "").toLowerCase());
+    setDraft((prev) => {
+      const nextList = parseEmailTags(prev?.[field] || "").filter(
+        (email) => email.toLowerCase() !== String(valueToRemove || "").toLowerCase(),
+      );
       return {
         ...prev,
-        [field]: nextList.join(", ")
+        [field]: nextList.join(", "),
       };
     });
   };
@@ -188,7 +239,10 @@ export default function NotificationEventFormModal({
     resolvedEditorRef.current.focus();
     document.execCommand(command, false, value);
     patchDraft({
-      customMessage: String(resolvedEditorRef.current?.innerHTML || "").replace(/\soutline:\s*[^;"']+;?/gi, "")
+      customMessage: String(resolvedEditorRef.current?.innerHTML || "").replace(
+        /\soutline:\s*[^;"']+;?/gi,
+        "",
+      ),
     });
   };
   const insertImageUrl = () => {
@@ -201,7 +255,7 @@ export default function NotificationEventFormModal({
     }
     execEditorCommand("insertImage", url);
   };
-  const onPickImageFile = async event => {
+  const onPickImageFile = async (event) => {
     const file = event.target.files?.[0];
     event.target.value = "";
     if (!file) return;
@@ -220,14 +274,14 @@ export default function NotificationEventFormModal({
   const sendPreviewEmail = async () => {
     const htmlContent = String(resolvedEditorRef.current?.innerHTML || draft?.customMessage || "");
     patchDraft({
-      customMessage: htmlContent
+      customMessage: htmlContent,
     });
     setSendingPreview(true);
     try {
       const result = await sendNotificationEmailPreview({
         subject: draft?.emailSubject || "Notification Veritas",
         title: draft?.emailSubject || "Notification Veritas",
-        htmlContent
+        htmlContent,
       });
       if (result?.skipped) {
         toast.info(`Aperçu journalisé (SMTP non configuré) — ${result.to || ""}`);
@@ -240,22 +294,35 @@ export default function NotificationEventFormModal({
       setSendingPreview(false);
     }
   };
-  const selectSection = sectionId => {
+  const selectSection = (sectionId) => {
     if (sectionId === activeSection) return;
     if (activeSection === "content" && !draft?.useTemplate && resolvedEditorRef?.current) {
       patchDraft({
-        customMessage: String(resolvedEditorRef.current.innerHTML || "").replace(/\soutline:\s*[^;"']+;?/gi, "")
+        customMessage: String(resolvedEditorRef.current.innerHTML || "").replace(
+          /\soutline:\s*[^;"']+;?/gi,
+          "",
+        ),
       });
     }
     setActiveSection(sectionId);
   };
   const modalTitle = isCreate ? "New notification event" : "Edit event";
-  const modalSubtitle = isCreate ? "Trigger an automatic notification on a business event." : "Adjust the trigger, target and delivered content.";
+  const modalSubtitle = isCreate
+    ? "Trigger an automatic notification on a business event."
+    : "Adjust the trigger, target and delivered content.";
   const renderWebhookSelect = () => {
     const disabled = !usesWebhook;
-    const selectedIcon = WEBHOOK_CHANNEL_ICON_BY_KEY[String(selectedWebhook?.channel || "").toLowerCase()] || "mingcute:link-2-fill";
-    return <div className={styles.webhookSelectWrap} ref={webhookSelectRef}>
-        <button type="button" className={`${layout.input} ${styles.webhookSelectBtn}`} disabled={disabled} onClick={() => setWebhookSelectOpen(prev => !prev)}>
+    const selectedIcon =
+      WEBHOOK_CHANNEL_ICON_BY_KEY[String(selectedWebhook?.channel || "").toLowerCase()] ||
+      "mingcute:link-2-fill";
+    return (
+      <div className={styles.webhookSelectWrap} ref={webhookSelectRef}>
+        <button
+          type="button"
+          className={`${layout.input} ${styles.webhookSelectBtn}`}
+          disabled={disabled}
+          onClick={() => setWebhookSelectOpen((prev) => !prev)}
+        >
           <span className={styles.webhookSelectLabel}>
             <Icon icon={selectedWebhook ? selectedIcon : "mingcute:link-2-fill"} aria-hidden />
             <span className={styles.webhookSelectText}>
@@ -264,28 +331,43 @@ export default function NotificationEventFormModal({
           </span>
           <Icon icon={webhookSelectOpen ? "mdi:chevron-up" : "mdi:chevron-down"} aria-hidden />
         </button>
-        {webhookSelectOpen && !disabled && <div className={styles.webhookDropdown}>
-            {webhooks.length === 0 && <div className={styles.webhookEmpty}>No webhooks available.</div>}
-            {webhooks.map(webhook => {
-          const iconName = WEBHOOK_CHANNEL_ICON_BY_KEY[String(webhook?.channel || "").toLowerCase()] || "mingcute:link-2-fill";
-          const selected = String(draft.webhookId || "") === String(webhook.id || "");
-          return <button key={webhook.id} type="button" className={`${styles.webhookOption} ${selected ? styles.webhookOptionSelected : ""}`} onClick={() => {
-            patchDraft({
-              webhookId: String(webhook.id || "")
-            });
-            setWebhookSelectOpen(false);
-          }}>
+        {webhookSelectOpen && !disabled && (
+          <div className={styles.webhookDropdown}>
+            {webhooks.length === 0 && (
+              <div className={styles.webhookEmpty}>No webhooks available.</div>
+            )}
+            {webhooks.map((webhook) => {
+              const iconName =
+                WEBHOOK_CHANNEL_ICON_BY_KEY[String(webhook?.channel || "").toLowerCase()] ||
+                "mingcute:link-2-fill";
+              const selected = String(draft.webhookId || "") === String(webhook.id || "");
+              return (
+                <button
+                  key={webhook.id}
+                  type="button"
+                  className={`${styles.webhookOption} ${selected ? styles.webhookOptionSelected : ""}`}
+                  onClick={() => {
+                    patchDraft({
+                      webhookId: String(webhook.id || ""),
+                    });
+                    setWebhookSelectOpen(false);
+                  }}
+                >
                   <Icon icon={iconName} aria-hidden />
                   <span className={styles.webhookSelectText}>{webhook.name || webhook.url}</span>
-                </button>;
-        })}
-          </div>}
-      </div>;
+                </button>
+              );
+            })}
+          </div>
+        )}
+      </div>
+    );
   };
   const renderSectionContent = () => {
     switch (activeSection) {
       case "trigger":
-        return <>
+        return (
+          <>
             <div className={layout.sectionHead}>
               <h3 className={layout.sectionTitle}>Trigger</h3>
             </div>
@@ -297,143 +379,279 @@ export default function NotificationEventFormModal({
                   Inactive events do not trigger any notification.
                 </p>
               </div>
-              <Switch checked={Boolean(draft.enabled)} onChange={on => patchDraft({
-              enabled: on
-            })} label={draft.enabled ? "Active" : "Inactive"} />
+              <Switch
+                checked={Boolean(draft.enabled)}
+                onChange={(on) =>
+                  patchDraft({
+                    enabled: on,
+                  })
+                }
+                label={draft.enabled ? "Active" : "Inactive"}
+              />
             </div>
 
             <div className={layout.fieldGrid2}>
               <div className={layout.field}>
-                <label className={layout.label} htmlFor="notif-source">Source</label>
-                <select id="notif-source" className={layout.input} value={draft.source || "tickets"} onChange={e => {
-                const nextSource = e.target.value;
-                const firstElement = getSourceOption(nextSource).elements[0];
-                patchDraft({
-                  source: nextSource,
-                  element: firstElement?.key || ""
-                });
-              }}>
-                  {NOTIFICATION_SOURCE_OPTIONS.map(sourceItem => <option key={sourceItem.key} value={sourceItem.key}>
+                <label className={layout.label} htmlFor="notif-source">
+                  Source
+                </label>
+                <select
+                  id="notif-source"
+                  className={layout.input}
+                  value={draft.source || "tickets"}
+                  onChange={(e) => {
+                    const nextSource = e.target.value;
+                    const firstElement = getSourceOption(nextSource).elements[0];
+                    patchDraft({
+                      source: nextSource,
+                      element: firstElement?.key || "",
+                    });
+                  }}
+                >
+                  {NOTIFICATION_SOURCE_OPTIONS.map((sourceItem) => (
+                    <option key={sourceItem.key} value={sourceItem.key}>
                       {sourceItem.label}
-                    </option>)}
+                    </option>
+                  ))}
                 </select>
               </div>
               <div className={layout.field}>
-                <label className={layout.label} htmlFor="notif-element">Element</label>
-                <select id="notif-element" className={layout.input} value={draft.element || getSourceOption(draft.source || "tickets").elements[0]?.key} onChange={e => patchDraft({
-                element: e.target.value
-              })}>
-                  {getSourceOption(draft.source || "tickets").elements.map(elementItem => <option key={elementItem.key} value={elementItem.key}>
+                <label className={layout.label} htmlFor="notif-element">
+                  Element
+                </label>
+                <select
+                  id="notif-element"
+                  className={layout.input}
+                  value={
+                    draft.element || getSourceOption(draft.source || "tickets").elements[0]?.key
+                  }
+                  onChange={(e) =>
+                    patchDraft({
+                      element: e.target.value,
+                    })
+                  }
+                >
+                  {getSourceOption(draft.source || "tickets").elements.map((elementItem) => (
+                    <option key={elementItem.key} value={elementItem.key}>
                       {elementItem.label}
-                    </option>)}
+                    </option>
+                  ))}
                 </select>
               </div>
-              {isSoonElementKey(draft.element) && <div className={layout.field}>
+              {isSoonElementKey(draft.element) && (
+                <div className={layout.field}>
                   <label className={layout.label} htmlFor="notif-days-before">
                     Notify how many days before?
                   </label>
-                  <input id="notif-days-before" type="number" min="1" className={layout.input} value={Number(draft.daysBefore ?? 30)} onChange={e => patchDraft({
-                daysBefore: Number(e.target.value || 1)
-              })} />
-                </div>}
+                  <input
+                    id="notif-days-before"
+                    type="number"
+                    min="1"
+                    className={layout.input}
+                    value={Number(draft.daysBefore ?? 30)}
+                    onChange={(e) =>
+                      patchDraft({
+                        daysBefore: Number(e.target.value || 1),
+                      })
+                    }
+                  />
+                </div>
+              )}
             </div>
-          </>;
+          </>
+        );
       case "target":
-        return <>
+        return (
+          <>
             <div className={layout.sectionHead}>
               <h3 className={layout.sectionTitle}>Cible</h3>
             </div>
             <div className={layout.fieldGrid2}>
               <div className={layout.field}>
-                <label className={layout.label} htmlFor="notif-scope">Scope</label>
-                <select id="notif-scope" className={layout.input} value={draft.scopeType || "all"} onChange={e => patchDraft({
-                scopeType: e.target.value,
-                enterpriseId: e.target.value === "enterprise" ? draft.enterpriseId : ""
-              })}>
+                <label className={layout.label} htmlFor="notif-scope">
+                  Scope
+                </label>
+                <select
+                  id="notif-scope"
+                  className={layout.input}
+                  value={draft.scopeType || "all"}
+                  onChange={(e) =>
+                    patchDraft({
+                      scopeType: e.target.value,
+                      enterpriseId: e.target.value === "enterprise" ? draft.enterpriseId : "",
+                    })
+                  }
+                >
                   <option value="all">All companies</option>
                   <option value="enterprise">Specific company</option>
                 </select>
               </div>
               <div className={layout.field}>
-                <label className={layout.label} htmlFor="notif-enterprise">Company</label>
-                <select id="notif-enterprise" className={layout.input} value={draft.enterpriseId || ""} onChange={e => patchDraft({
-                enterpriseId: e.target.value
-              })} disabled={(draft.scopeType || "all") !== "enterprise"}>
+                <label className={layout.label} htmlFor="notif-enterprise">
+                  Company
+                </label>
+                <select
+                  id="notif-enterprise"
+                  className={layout.input}
+                  value={draft.enterpriseId || ""}
+                  onChange={(e) =>
+                    patchDraft({
+                      enterpriseId: e.target.value,
+                    })
+                  }
+                  disabled={(draft.scopeType || "all") !== "enterprise"}
+                >
                   <option value="">Select a company</option>
-                  {availableClients.map(client => <option key={String(client?.id)} value={String(client?.id)}>
+                  {availableClients.map((client) => (
+                    <option key={String(client?.id)} value={String(client?.id)}>
                       {client?.name || client?.nom || `Company ${client?.id}`}
-                    </option>)}
+                    </option>
+                  ))}
                 </select>
               </div>
             </div>
-          </>;
+          </>
+        );
       case "channel":
-        return <>
+        return (
+          <>
             <div className={layout.sectionHead}>
               <h3 className={layout.sectionTitle}>Canal</h3>
             </div>
 
-            {channelOptions.map(channelItem => {
-          const checked = selectedChannels.includes(channelItem.key);
-          const comingSoon = Boolean(channelItem.comingSoon);
-          const hint = comingSoon ? "Coming soon — not delivered at runtime yet." : channelItem.key === "inapp" ? formCopy.inAppHint || "Cloche sidebar et badges tickets." : channelItem.key === "mail" ? formCopy.mailHint || "Send to the configured email recipients." : formCopy.webhookHint || "Deliver through the selected webhook (Teams, Slack, or generic).";
-          return <div key={channelItem.key} className={formStyles.statusRow}>
+            {channelOptions.map((channelItem) => {
+              const checked = selectedChannels.includes(channelItem.key);
+              const comingSoon = Boolean(channelItem.comingSoon);
+              const hint = comingSoon
+                ? "Coming soon — not delivered at runtime yet."
+                : channelItem.key === "inapp"
+                  ? formCopy.inAppHint || "Cloche sidebar et badges tickets."
+                  : channelItem.key === "mail"
+                    ? formCopy.mailHint || "Send to the configured email recipients."
+                    : formCopy.webhookHint ||
+                      "Deliver through the selected webhook (Teams, Slack, or generic).";
+              return (
+                <div key={channelItem.key} className={formStyles.statusRow}>
                   <div>
                     <div className={formStyles.statusLabel}>{channelItem.label}</div>
                     <p className={formStyles.statusHint}>{hint}</p>
                   </div>
-                  <Switch checked={checked} disabled={comingSoon} onChange={on => toggleChannel(channelItem.key, on)} label={checked ? "Enabled" : "Disabled"} />
-                </div>;
-        })}
+                  <Switch
+                    checked={checked}
+                    disabled={comingSoon}
+                    onChange={(on) => toggleChannel(channelItem.key, on)}
+                    label={checked ? "Enabled" : "Disabled"}
+                  />
+                </div>
+              );
+            })}
 
-            {usesInApp && inAppEventOption && Array.isArray(inAppEventOption.fields) && inAppEventOption.fields.length > 0 && inAppEventSettings ? <div style={{
-          marginTop: "0.75rem"
-        }}>
-                <div className={formStyles.statusLabel}>{formCopy.inAppOptions || "Destinataires in-app"}</div>
-                {inAppEventOption.fields.map(field => <div key={field.key} className={formStyles.statusRow}>
+            {usesInApp &&
+            inAppEventOption &&
+            Array.isArray(inAppEventOption.fields) &&
+            inAppEventOption.fields.length > 0 &&
+            inAppEventSettings ? (
+              <div
+                style={{
+                  marginTop: "0.75rem",
+                }}
+              >
+                <div className={formStyles.statusLabel}>
+                  {formCopy.inAppOptions || "Destinataires in-app"}
+                </div>
+                {inAppEventOption.fields.map((field) => (
+                  <div key={field.key} className={formStyles.statusRow}>
                     <div>
                       <div className={formStyles.statusLabel}>{field.label}</div>
                       <p className={formStyles.statusHint}>{field.hint}</p>
                     </div>
-                    <Switch checked={inAppEventSettings[field.key] === true} onChange={on => onInAppEventSettingsChange?.(prev => ({
-              ...(prev || {}),
-              [field.key]: on
-            }))} />
-                  </div>)}
-              </div> : null}
+                    <Switch
+                      checked={inAppEventSettings[field.key] === true}
+                      onChange={(on) =>
+                        onInAppEventSettingsChange?.((prev) => ({
+                          ...(prev || {}),
+                          [field.key]: on,
+                        }))
+                      }
+                    />
+                  </div>
+                ))}
+              </div>
+            ) : null}
 
-            {usesMail && <>
-                <div className={`${layout.field} ${layout.fieldFull}`} style={{
-            marginTop: "0.75rem"
-          }}>
-                  <label className={layout.label}>{formCopy.subjectLabel || "Sujet de l'email"}</label>
-                  <input className={layout.input} value={draft.emailSubject || ""} onChange={e => patchDraft({
-              emailSubject: e.target.value
-            })} placeholder={formCopy.subjectPlaceholder || ""} />
+            {usesMail && (
+              <>
+                <div
+                  className={`${layout.field} ${layout.fieldFull}`}
+                  style={{
+                    marginTop: "0.75rem",
+                  }}
+                >
+                  <label className={layout.label}>
+                    {formCopy.subjectLabel || "Sujet de l'email"}
+                  </label>
+                  <input
+                    className={layout.input}
+                    value={draft.emailSubject || ""}
+                    onChange={(e) =>
+                      patchDraft({
+                        emailSubject: e.target.value,
+                      })
+                    }
+                    placeholder={formCopy.subjectPlaceholder || ""}
+                  />
                 </div>
-                <div className={`${layout.field} ${layout.fieldFull}`} style={{
-            marginTop: "0.75rem"
-          }}>
+                <div
+                  className={`${layout.field} ${layout.fieldFull}`}
+                  style={{
+                    marginTop: "0.75rem",
+                  }}
+                >
                   <label className={layout.label}>Recipients</label>
-                  <EmailChipField emails={parseEmailTags(draft.emailTo)} inputValue={emailToInput} onInputChange={setEmailToInput} onAdd={value => addEmailChip("emailTo", value)} onRemove={email => removeEmailChip("emailTo", email)} placeholder="Add a recipient" />
+                  <EmailChipField
+                    emails={parseEmailTags(draft.emailTo)}
+                    inputValue={emailToInput}
+                    onInputChange={setEmailToInput}
+                    onAdd={(value) => addEmailChip("emailTo", value)}
+                    onRemove={(email) => removeEmailChip("emailTo", email)}
+                    placeholder="Add a recipient"
+                  />
                 </div>
-                <div className={`${layout.field} ${layout.fieldFull}`} style={{
-            marginTop: "0.75rem"
-          }}>
+                <div
+                  className={`${layout.field} ${layout.fieldFull}`}
+                  style={{
+                    marginTop: "0.75rem",
+                  }}
+                >
                   <label className={layout.label}>Copy (CC)</label>
-                  <EmailChipField emails={parseEmailTags(draft.emailCc)} inputValue={emailCcInput} onInputChange={setEmailCcInput} onAdd={value => addEmailChip("emailCc", value)} onRemove={email => removeEmailChip("emailCc", email)} placeholder="Add a CC recipient" />
+                  <EmailChipField
+                    emails={parseEmailTags(draft.emailCc)}
+                    inputValue={emailCcInput}
+                    onInputChange={setEmailCcInput}
+                    onAdd={(value) => addEmailChip("emailCc", value)}
+                    onRemove={(email) => removeEmailChip("emailCc", email)}
+                    placeholder="Add a CC recipient"
+                  />
                 </div>
-              </>}
+              </>
+            )}
 
-            {usesWebhook && <div className={`${layout.field} ${layout.fieldFull}`} style={{
-          marginTop: "0.75rem"
-        }}>
+            {usesWebhook && (
+              <div
+                className={`${layout.field} ${layout.fieldFull}`}
+                style={{
+                  marginTop: "0.75rem",
+                }}
+              >
                 <label className={layout.label}>Webhook</label>
                 {renderWebhookSelect()}
-              </div>}
-          </>;
+              </div>
+            )}
+          </>
+        );
       case "content":
-        return <>
+        return (
+          <>
             <div className={layout.sectionHead}>
               <h3 className={layout.sectionTitle}>Contenu</h3>
             </div>
@@ -445,40 +663,80 @@ export default function NotificationEventFormModal({
                   {formCopy.useTemplateHint || "Réutilise un template du catalogue Notifications."}
                 </p>
               </div>
-              <Switch checked={Boolean(draft.useTemplate)} onChange={on => patchDraft({
-              useTemplate: on,
-              templateId: on ? draft.templateId : ""
-            })} label={draft.useTemplate ? "Enabled" : "Disabled"} />
+              <Switch
+                checked={Boolean(draft.useTemplate)}
+                onChange={(on) =>
+                  patchDraft({
+                    useTemplate: on,
+                    templateId: on ? draft.templateId : "",
+                  })
+                }
+                label={draft.useTemplate ? "Enabled" : "Disabled"}
+              />
             </div>
 
-            {draft.useTemplate ? <div className={`${layout.field} ${layout.fieldFull}`}>
-                <label className={layout.label} htmlFor="notif-template">Selected template</label>
-                <select id="notif-template" className={layout.input} value={draft.templateId || ""} onChange={e => patchDraft({
-              templateId: e.target.value
-            })}>
+            {draft.useTemplate ? (
+              <div className={`${layout.field} ${layout.fieldFull}`}>
+                <label className={layout.label} htmlFor="notif-template">
+                  Selected template
+                </label>
+                <select
+                  id="notif-template"
+                  className={layout.input}
+                  value={draft.templateId || ""}
+                  onChange={(e) =>
+                    patchDraft({
+                      templateId: e.target.value,
+                    })
+                  }
+                >
                   <option value="">Select a template</option>
-                  {templates.map(template => <option key={template.id} value={template.id}>
+                  {templates.map((template) => (
+                    <option key={template.id} value={template.id}>
                       {template.name || "Unnamed template"}
-                    </option>)}
+                    </option>
+                  ))}
                 </select>
-              </div> : <>
+              </div>
+            ) : (
+              <>
                 <div className={styles.toolbar}>
-                  <button type="button" className={styles.toolBtn} onClick={() => execEditorCommand("bold")}>
+                  <button
+                    type="button"
+                    className={styles.toolBtn}
+                    onClick={() => execEditorCommand("bold")}
+                  >
                     <strong>B</strong>
                   </button>
-                  <button type="button" className={styles.toolBtn} onClick={() => execEditorCommand("italic")}>
+                  <button
+                    type="button"
+                    className={styles.toolBtn}
+                    onClick={() => execEditorCommand("italic")}
+                  >
                     <em>I</em>
                   </button>
-                  <button type="button" className={styles.toolBtn} onClick={() => execEditorCommand("underline")}>
+                  <button
+                    type="button"
+                    className={styles.toolBtn}
+                    onClick={() => execEditorCommand("underline")}
+                  >
                     <u>U</u>
                   </button>
-                  <button type="button" className={styles.toolBtn} onClick={() => execEditorCommand("insertUnorderedList")}>
+                  <button
+                    type="button"
+                    className={styles.toolBtn}
+                    onClick={() => execEditorCommand("insertUnorderedList")}
+                  >
                     • List
                   </button>
-                  <button type="button" className={styles.toolBtn} onClick={() => {
-                const url = window.prompt("Link URL", "https://");
-                if (url) execEditorCommand("createLink", url);
-              }}>
+                  <button
+                    type="button"
+                    className={styles.toolBtn}
+                    onClick={() => {
+                      const url = window.prompt("Link URL", "https://");
+                      if (url) execEditorCommand("createLink", url);
+                    }}
+                  >
                     Link
                   </button>
                   <button type="button" className={styles.toolBtn} onClick={onOpenVariables}>
@@ -488,92 +746,205 @@ export default function NotificationEventFormModal({
                     <Icon icon="mdi:link-box-outline" aria-hidden />
                     Image URL
                   </button>
-                  <button type="button" className={styles.toolBtn} disabled={uploadingImage} onClick={() => imageInputRef.current?.click()}>
-                    <Icon icon={uploadingImage ? "mdi:loading" : "mdi:image-outline"} className={uploadingImage ? layout.spinning : undefined} aria-hidden />
+                  <button
+                    type="button"
+                    className={styles.toolBtn}
+                    disabled={uploadingImage}
+                    onClick={() => imageInputRef.current?.click()}
+                  >
+                    <Icon
+                      icon={uploadingImage ? "mdi:loading" : "mdi:image-outline"}
+                      className={uploadingImage ? layout.spinning : undefined}
+                      aria-hidden
+                    />
                     Image
                   </button>
-                  <input ref={imageInputRef} type="file" accept="image/png,image/jpeg,image/webp,image/gif" hidden onChange={onPickImageFile} />
-                  <input type="color" className={styles.colorInput} onChange={e => execEditorCommand("foreColor", e.target.value)} title="Text color" />
-                  <button type="button" className={styles.toolBtn} onClick={() => {
-                patchDraft({
-                  customMessage: String(resolvedEditorRef.current?.innerHTML || draft.customMessage || "")
-                });
-                setShowEmailPreview(prev => !prev);
-              }}>
-                    <Icon icon={showEmailPreview ? "mdi:eye-off-outline" : "mdi:eye-outline"} aria-hidden />
+                  <input
+                    ref={imageInputRef}
+                    type="file"
+                    accept="image/png,image/jpeg,image/webp,image/gif"
+                    hidden
+                    onChange={onPickImageFile}
+                  />
+                  <input
+                    type="color"
+                    className={styles.colorInput}
+                    onChange={(e) => execEditorCommand("foreColor", e.target.value)}
+                    title="Text color"
+                  />
+                  <button
+                    type="button"
+                    className={styles.toolBtn}
+                    onClick={() => {
+                      patchDraft({
+                        customMessage: String(
+                          resolvedEditorRef.current?.innerHTML || draft.customMessage || "",
+                        ),
+                      });
+                      setShowEmailPreview((prev) => !prev);
+                    }}
+                  >
+                    <Icon
+                      icon={showEmailPreview ? "mdi:eye-off-outline" : "mdi:eye-outline"}
+                      aria-hidden
+                    />
                     {showEmailPreview ? "Masquer aperçu" : "Aperçu email"}
                   </button>
-                  <button type="button" className={styles.toolBtn} onClick={() => setShowPreview(prev => !prev)} disabled={!isTeamsWebhook}>
+                  <button
+                    type="button"
+                    className={styles.toolBtn}
+                    onClick={() => setShowPreview((prev) => !prev)}
+                    disabled={!isTeamsWebhook}
+                  >
                     <Icon icon={showPreview ? "mdi:chevron-up" : "mdi:chevron-down"} aria-hidden />
                     Teams preview
                   </button>
                 </div>
 
-                {isTeamsWebhook && <div style={{
-              marginBottom: "0.75rem"
-            }}>
+                {isTeamsWebhook && (
+                  <div
+                    style={{
+                      marginBottom: "0.75rem",
+                    }}
+                  >
                     <label className={layout.label}>Teams accent color</label>
                     <div className={styles.colorSwatches}>
-                      {TEAMS_THEME_COLOR_PRESETS.map(color => {
-                  const selected = String(draft.teamsThemeColor || "").toLowerCase() === String(color).toLowerCase();
-                  return <button key={color} type="button" title={color} className={`${styles.colorSwatch} ${selected ? styles.colorSwatchSelected : ""}`} style={{
-                    background: color
-                  }} onClick={() => patchDraft({
-                    teamsThemeColor: color
-                  })} />;
-                })}
+                      {TEAMS_THEME_COLOR_PRESETS.map((color) => {
+                        const selected =
+                          String(draft.teamsThemeColor || "").toLowerCase() ===
+                          String(color).toLowerCase();
+                        return (
+                          <button
+                            key={color}
+                            type="button"
+                            title={color}
+                            className={`${styles.colorSwatch} ${selected ? styles.colorSwatchSelected : ""}`}
+                            style={{
+                              background: color,
+                            }}
+                            onClick={() =>
+                              patchDraft({
+                                teamsThemeColor: color,
+                              })
+                            }
+                          />
+                        );
+                      })}
                       <div className={styles.customColorRow}>
                         <span className={styles.customColorLabel}>Custom</span>
-                        <input type="color" className={styles.colorInput} value={String(draft.teamsThemeColor || "#13BA8E")} onChange={e => patchDraft({
-                    teamsThemeColor: e.target.value
-                  })} title="Custom color" />
+                        <input
+                          type="color"
+                          className={styles.colorInput}
+                          value={String(draft.teamsThemeColor || "#13BA8E")}
+                          onChange={(e) =>
+                            patchDraft({
+                              teamsThemeColor: e.target.value,
+                            })
+                          }
+                          title="Custom color"
+                        />
                       </div>
                     </div>
-                  </div>}
+                  </div>
+                )}
 
-                <div ref={resolvedEditorRef} className={styles.editor} contentEditable suppressContentEditableWarning onInput={e => patchDraft({
-              customMessage: String(e.currentTarget?.innerHTML || "").replace(/\soutline:\s*[^;"']+;?/gi, "")
-            })} />
+                <div
+                  ref={resolvedEditorRef}
+                  className={styles.editor}
+                  contentEditable
+                  suppressContentEditableWarning
+                  onInput={(e) =>
+                    patchDraft({
+                      customMessage: String(e.currentTarget?.innerHTML || "").replace(
+                        /\soutline:\s*[^;"']+;?/gi,
+                        "",
+                      ),
+                    })
+                  }
+                />
 
                 <div className={styles.emailPreviewActions}>
-                  <button type="button" className={layout.ghostBtn} onClick={sendPreviewEmail} disabled={sendingPreview || saving}>
-                    {sendingPreview ? <Icon icon="mdi:loading" className={layout.spinning} /> : <Icon icon="mdi:email-fast-outline" />}
+                  <button
+                    type="button"
+                    className={layout.ghostBtn}
+                    onClick={sendPreviewEmail}
+                    disabled={sendingPreview || saving}
+                  >
+                    {sendingPreview ? (
+                      <Icon icon="mdi:loading" className={layout.spinning} />
+                    ) : (
+                      <Icon icon="mdi:email-fast-outline" />
+                    )}
                     {sendingPreview ? "Envoi…" : "Envoyer un aperçu"}
                   </button>
                 </div>
 
-                {showEmailPreview && <div className={styles.emailPreviewWrap}>
+                {showEmailPreview && (
+                  <div className={styles.emailPreviewWrap}>
                     <div className={styles.emailPreviewHeader}>
-                      <span className={styles.emailPreviewLabel}>Aperçu e-mail (données d'exemple)</span>
+                      <span className={styles.emailPreviewLabel}>
+                        Aperçu e-mail (données d'exemple)
+                      </span>
                     </div>
-                    <iframe className={styles.emailPreviewFrame} title="email-preview" sandbox="" srcDoc={emailPreviewDoc} />
-                  </div>}
+                    <iframe
+                      className={styles.emailPreviewFrame}
+                      title="email-preview"
+                      sandbox=""
+                      srcDoc={emailPreviewDoc}
+                    />
+                  </div>
+                )}
 
-                {showPreview && isTeamsWebhook && <div className={styles.previewWrap}>
+                {showPreview && isTeamsWebhook && (
+                  <div className={styles.previewWrap}>
                     <div className={styles.previewLabel}>Teams preview</div>
-                    <div className={styles.previewCard} style={{
-                borderTop: `4px solid ${String(draft.teamsThemeColor || "#13BA8E")}`
-              }}>
+                    <div
+                      className={styles.previewCard}
+                      style={{
+                        borderTop: `4px solid ${String(draft.teamsThemeColor || "#13BA8E")}`,
+                      }}
+                    >
                       <div className={styles.previewTitle}>Veritas - Notification</div>
-                      <div className={styles.previewBody} dangerouslySetInnerHTML={{
-                  __html: sanitizeHtml(String(resolvedEditorRef.current?.innerHTML || draft.customMessage || "").trim() || "<em>No custom message entered</em>")
-                }} />
+                      <div
+                        className={styles.previewBody}
+                        dangerouslySetInnerHTML={{
+                          __html: sanitizeHtml(
+                            String(
+                              resolvedEditorRef.current?.innerHTML || draft.customMessage || "",
+                            ).trim() || "<em>No custom message entered</em>",
+                          ),
+                        }}
+                      />
                     </div>
-                  </div>}
+                  </div>
+                )}
 
-                {!isTeamsWebhook && !showEmailPreview && <p className={styles.hintText}>
-                    Utilisez « Aperçu email » pour visualiser le rendu, ou activez un webhook Teams pour la preview Teams.
-                  </p>}
-              </>}
-          </>;
+                {!isTeamsWebhook && !showEmailPreview && (
+                  <p className={styles.hintText}>
+                    Utilisez « Aperçu email » pour visualiser le rendu, ou activez un webhook Teams
+                    pour la preview Teams.
+                  </p>
+                )}
+              </>
+            )}
+          </>
+        );
       default:
         return null;
     }
   };
-  return createPortal(<div className={layout.overlay} onClick={onClose} role="presentation">
-      <div className={layout.shell} style={{
-      maxWidth: "min(920px, 100%)"
-    }} onClick={e => e.stopPropagation()} role="dialog" aria-modal="true" aria-labelledby="notification-event-form-title">
+  return createPortal(
+    <div className={layout.overlay} onClick={onClose} role="presentation">
+      <div
+        className={layout.shell}
+        style={{
+          maxWidth: "min(920px, 100%)",
+        }}
+        onClick={(e) => e.stopPropagation()}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="notification-event-form-title"
+      >
         <div className={layout.accentBar} aria-hidden />
         <header className={layout.header}>
           <div className={layout.headerMain}>
@@ -588,21 +959,35 @@ export default function NotificationEventFormModal({
               <p className={layout.subtitle}>{modalSubtitle}</p>
             </div>
           </div>
-          <button type="button" className={layout.closeBtn} onClick={onClose} disabled={saving} aria-label="Close">
+          <button
+            type="button"
+            className={layout.closeBtn}
+            onClick={onClose}
+            disabled={saving}
+            aria-label="Close"
+          >
             <FaTimes />
           </button>
         </header>
 
         <div className={layout.body}>
           <nav className={layout.nav} aria-label="Notification sections">
-            {NOTIFICATION_EVENT_FORM_SECTIONS.map(section => <button key={section.id} type="button" className={`${layout.navItem} ${activeSection === section.id ? layout.navItemActive : ""}`} onClick={() => selectSection(section.id)} aria-current={activeSection === section.id ? "step" : undefined}>
+            {NOTIFICATION_EVENT_FORM_SECTIONS.map((section) => (
+              <button
+                key={section.id}
+                type="button"
+                className={`${layout.navItem} ${activeSection === section.id ? layout.navItemActive : ""}`}
+                onClick={() => selectSection(section.id)}
+                aria-current={activeSection === section.id ? "step" : undefined}
+              >
                 <Icon icon={section.icon} className={layout.navItemIcon} aria-hidden />
                 <span className={layout.navItemText}>
                   <span className={layout.navItemLabel}>{section.label}</span>
                   <span className={layout.navItemHint}>{section.description}</span>
                 </span>
                 {sectionMeta[section.id] && <span className={layout.navBadge}>✓</span>}
-              </button>)}
+              </button>
+            ))}
           </nav>
 
           <div className={layout.content}>{renderSectionContent()}</div>
@@ -616,27 +1001,47 @@ export default function NotificationEventFormModal({
             <button type="button" className={layout.ghostBtn} onClick={onClose} disabled={saving}>
               Cancel
             </button>
-            <button type="button" className={layout.primaryBtn} onClick={() => {
-              if (activeSection === "content" && !draft?.useTemplate && resolvedEditorRef?.current) {
-                patchDraft({
-                  customMessage: String(resolvedEditorRef.current.innerHTML || "").replace(/\soutline:\s*[^;"']+;?/gi, "")
-                });
-              }
-              onSave?.();
-            }} disabled={saving}>
-              {saving ? <>
+            <button
+              type="button"
+              className={layout.primaryBtn}
+              onClick={() => {
+                if (
+                  activeSection === "content" &&
+                  !draft?.useTemplate &&
+                  resolvedEditorRef?.current
+                ) {
+                  patchDraft({
+                    customMessage: String(resolvedEditorRef.current.innerHTML || "").replace(
+                      /\soutline:\s*[^;"']+;?/gi,
+                      "",
+                    ),
+                  });
+                }
+                onSave?.();
+              }}
+              disabled={saving}
+            >
+              {saving ? (
+                <>
                   <Icon icon="mdi:loading" className={layout.spinning} aria-hidden />
                   Saving…
-                </> : isCreate ? <>
+                </>
+              ) : isCreate ? (
+                <>
                   <Icon icon="mdi:check" aria-hidden />
                   Create event
-                </> : <>
+                </>
+              ) : (
+                <>
                   <Icon icon="mdi:content-save-outline" aria-hidden />
                   Save
-                </>}
+                </>
+              )}
             </button>
           </div>
         </footer>
       </div>
-    </div>, document.getElementById("modal-root") || document.body);
+    </div>,
+    document.getElementById("modal-root") || document.body,
+  );
 }

@@ -1,18 +1,15 @@
 import API_BASE_URL from "../config";
-export async function testGlobalBitdefenderIntegration({
-  apiUrl,
-  apiKey
-}) {
+export async function testGlobalBitdefenderIntegration({ apiUrl, apiKey }) {
   const res = await fetch(`${API_BASE_URL}/bitdefender/test`, {
     method: "POST",
     headers: {
-      "Content-Type": "application/json"
+      "Content-Type": "application/json",
     },
     credentials: "include",
     body: JSON.stringify({
       BITDEFENDER_API_URL: apiUrl,
-      BITDEFENDER_API_KEY: apiKey
-    })
+      BITDEFENDER_API_KEY: apiKey,
+    }),
   });
   const data = await res.json().catch(() => ({}));
   if (!res.ok || data.success === false) {

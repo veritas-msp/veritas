@@ -30,7 +30,6 @@
   background: rgba(220, 38, 38, 0.06);
 }
 
-
 /* Types d’événement : grille égale (comme types d’ordinateur / catégories périphérique) */
 .eventTypeGrid {
   margin-top: 0.35rem;
@@ -73,7 +72,6 @@
   right: 0.3rem;
   font-size: 0.85rem;
 }
-
 
 .autocompleteWrapper {
   position: relative;
@@ -130,7 +128,6 @@
   color: var(--msp-muted, #5c6b82);
 }
 
-
 .richEditorWrapper {
   border: 1px solid var(--msp-border, #dde3ed);
   border-radius: 10px;
@@ -160,7 +157,6 @@
   color: var(--msp-muted-light, #94a3b8);
   font-style: normal;
 }
-
 
 .switchRow {
   display: flex;
@@ -222,7 +218,6 @@
   transform: translateX(20px);
 }
 
-
 .assigneePicker {
   position: relative;
 }
@@ -239,7 +234,9 @@
   min-height: 2.5rem;
   display: flex;
   align-items: center;
-  transition: border-color 0.15s, box-shadow 0.15s;
+  transition:
+    border-color 0.15s,
+    box-shadow 0.15s;
 }
 
 .assigneePickerButton:hover {
@@ -342,7 +339,6 @@
   line-height: 1.4;
 }
 
-
 .objectsToolbar {
   display: flex;
   flex-direction: column;
@@ -366,7 +362,10 @@
   align-items: center;
   gap: 0.35rem;
   cursor: pointer;
-  transition: border-color 0.15s, background 0.15s, color 0.15s;
+  transition:
+    border-color 0.15s,
+    background 0.15s,
+    color 0.15s;
 }
 
 .objectTypeButton:hover {
@@ -472,7 +471,6 @@
   white-space: nowrap;
 }
 
-
 .contentStack {
   display: flex;
   flex-direction: column;
@@ -559,7 +557,9 @@
   color: var(--msp-text, #0f1c2e);
   font-size: 0.875rem;
   font-family: inherit;
-  transition: border-color 0.15s, box-shadow 0.15s;
+  transition:
+    border-color 0.15s,
+    box-shadow 0.15s;
 }
 
 .todoComposerInput:focus {
@@ -592,7 +592,9 @@
   cursor: pointer;
   padding: 0;
   flex-shrink: 0;
-  transition: transform 0.12s, box-shadow 0.12s;
+  transition:
+    transform 0.12s,
+    box-shadow 0.12s;
 }
 
 .todoColorSwatch:hover {
@@ -600,7 +602,9 @@
 }
 
 .todoColorSwatchActive {
-  box-shadow: 0 0 0 2px var(--msp-surface, #fff), 0 0 0 4px var(--swatch-color, #15d1a0);
+  box-shadow:
+    0 0 0 2px var(--msp-surface, #fff),
+    0 0 0 4px var(--swatch-color, #15d1a0);
 }
 
 .todoColorCustom {
@@ -639,7 +643,9 @@
   font-size: 0.8125rem;
   font-weight: 600;
   cursor: pointer;
-  transition: background 0.15s, border-color 0.15s;
+  transition:
+    background 0.15s,
+    border-color 0.15s;
 }
 
 .todoAddButton:hover {
@@ -676,7 +682,9 @@
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  transition: background 0.15s, color 0.15s;
+  transition:
+    background 0.15s,
+    color 0.15s;
 }
 
 .inlineAddButton:hover {
@@ -806,7 +814,9 @@
   display: inline-flex;
   align-items: center;
   border-radius: 6px;
-  transition: background 0.12s, color 0.12s;
+  transition:
+    background 0.12s,
+    color 0.12s;
 }
 
 .todoEditBtn:hover {
@@ -866,7 +876,6 @@
   font-size: 0.72rem;
   color: var(--msp-muted, #5c6b82);
 }
-
 
 :global(.dark) .typeBtn,
 :global(.dark) .assigneePickerButton,

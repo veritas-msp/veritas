@@ -110,7 +110,8 @@
   background: var(--msp-surface);
   box-sizing: border-box;
   min-height: 0;
-  transition: background var(--msp-duration-fast, 160ms) var(--msp-ease, cubic-bezier(0.22, 1, 0.36, 1));
+  transition: background var(--msp-duration-fast, 160ms)
+    var(--msp-ease, cubic-bezier(0.22, 1, 0.36, 1));
 }
 
 .row:last-child,

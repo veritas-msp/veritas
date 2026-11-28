@@ -6,7 +6,7 @@ import {
   deleteSubscription,
   getSubscription,
   listSubscriptions,
-  upsertSubscription
+  upsertSubscription,
 } from "../../services/entitySubscriptionService.js";
 
 const router = express.Router();
@@ -16,7 +16,7 @@ function validationErrorOrNull(req, res) {
   if (errors.isEmpty()) return null;
   return res.status(400).json({
     error: "Validation error",
-    errors: errors.array()
+    errors: errors.array(),
   });
 }
 
@@ -42,7 +42,7 @@ router.get("/:type/:id", [typeParam, idParam], async (req, res) => {
     const item = await getSubscription(req.user.id, req.params.type, req.params.id);
     res.json({
       subscribed: Boolean(item),
-      item: item || null
+      item: item || null,
     });
   } catch (err) {
     console.error("GET /subscriptions/:type/:id:", err);
@@ -56,7 +56,7 @@ router.put(
     typeParam,
     idParam,
     body("notifyInapp").optional().isBoolean(),
-    body("notifyEmail").optional().isBoolean()
+    body("notifyEmail").optional().isBoolean(),
   ],
   async (req, res) => {
     const validationResponse = validationErrorOrNull(req, res);
@@ -77,14 +77,14 @@ router.put(
             : false;
       const item = await upsertSubscription(req.user.id, req.params.type, req.params.id, {
         notifyInapp,
-        notifyEmail
+        notifyEmail,
       });
       res.json({ success: true, subscribed: true, item });
     } catch (err) {
       console.error("PUT /subscriptions/:type/:id:", err);
       res.status(500).json({ error: "Error saving subscription" });
     }
-  }
+  },
 );
 
 router.delete("/:type/:id", [typeParam, idParam], async (req, res) => {

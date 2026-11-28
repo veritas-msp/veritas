@@ -26,8 +26,11 @@ function equipmentSearchBlob(item) {
     item?.serial,
     item?.mac,
     item?.location,
-    item?.model
-  ].filter(Boolean).join(" ").toLowerCase();
+    item?.model,
+  ]
+    .filter(Boolean)
+    .join(" ")
+    .toLowerCase();
 }
 
 function getPurgeTypeKey(item) {
@@ -49,7 +52,7 @@ function SearchableFilterSelect({
   searchPlaceholder,
   emptyLabel,
   ariaLabel,
-  disabled = false
+  disabled = false,
 }) {
   const rootRef = useRef(null);
   const buttonRef = useRef(null);
@@ -61,13 +64,17 @@ function SearchableFilterSelect({
 
   const selectedLabel = useMemo(() => {
     if (!value) return allLabel;
-    return options.find(opt => String(opt.id) === String(value))?.name || allLabel;
+    return options.find((opt) => String(opt.id) === String(value))?.name || allLabel;
   }, [value, options, allLabel]);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
     if (!q) return options;
-    return options.filter(opt => String(opt.name || "").toLowerCase().includes(q));
+    return options.filter((opt) =>
+      String(opt.name || "")
+        .toLowerCase()
+        .includes(q),
+    );
   }, [options, query]);
 
   const updatePosition = useCallback(() => {
@@ -77,19 +84,24 @@ function SearchableFilterSelect({
     const spaceBelow = window.innerHeight - rect.bottom - 8;
     const spaceAbove = rect.top - 8;
     const openUp = spaceBelow < 180 && spaceAbove > spaceBelow;
-    const maxHeight = Math.max(140, Math.min(DROPDOWN_MAX_HEIGHT, openUp ? spaceAbove : spaceBelow));
+    const maxHeight = Math.max(
+      140,
+      Math.min(DROPDOWN_MAX_HEIGHT, openUp ? spaceAbove : spaceBelow),
+    );
     setMenuStyle({
       position: "fixed",
       left: rect.left,
       width: Math.max(rect.width, 240),
       zIndex: 1200,
       maxHeight,
-      ...(openUp ? {
-        top: rect.top - 4,
-        transform: "translateY(-100%)"
-      } : {
-        top: rect.bottom + 4
-      })
+      ...(openUp
+        ? {
+            top: rect.top - 4,
+            transform: "translateY(-100%)",
+          }
+        : {
+            top: rect.bottom + 4,
+          }),
     });
   }, []);
 
@@ -97,7 +109,7 @@ function SearchableFilterSelect({
     if (!open) return undefined;
     updatePosition();
     const t = window.setTimeout(() => searchRef.current?.focus(), 0);
-    const onPointer = event => {
+    const onPointer = (event) => {
       const target = event.target;
       if (rootRef.current?.contains(target) || menuRef.current?.contains(target)) return;
       setOpen(false);
@@ -115,65 +127,85 @@ function SearchableFilterSelect({
     };
   }, [open, updatePosition]);
 
-  const pick = nextValue => {
+  const pick = (nextValue) => {
     onChange(nextValue);
     setOpen(false);
     setQuery("");
   };
 
-  const menu = open ? createPortal(<div ref={menuRef} className={s.filterMenu} style={menuStyle || {
-    position: "fixed",
-    visibility: "hidden"
-  }} role="listbox" aria-label={ariaLabel}>
-      <div className={s.filterMenuSearch}>
-        <Icon icon="mdi:magnify" className={s.filterMenuSearchIcon} aria-hidden />
-        <input
-          ref={searchRef}
-          type="search"
-          className={s.filterMenuSearchInput}
-          value={query}
-          onChange={e => setQuery(e.target.value)}
-          placeholder={searchPlaceholder}
-          aria-label={searchPlaceholder}
-          onKeyDown={e => {
-            if (e.key === "Escape") {
-              setOpen(false);
-              setQuery("");
+  const menu = open
+    ? createPortal(
+        <div
+          ref={menuRef}
+          className={s.filterMenu}
+          style={
+            menuStyle || {
+              position: "fixed",
+              visibility: "hidden",
             }
-          }}
-        />
-      </div>
-      <div className={s.filterMenuList}>
-        <button
-          type="button"
-          role="option"
-          aria-selected={!value}
-          className={`${s.filterMenuOption} ${!value ? s.filterMenuOptionActive : ""}`}
-          onClick={() => pick("")}
+          }
+          role="listbox"
+          aria-label={ariaLabel}
         >
-          {allLabel}
-        </button>
-        {filtered.length === 0 ? <div className={s.filterMenuEmpty}>{emptyLabel}</div> : filtered.map(opt => <button
-          key={opt.id}
-          type="button"
-          role="option"
-          aria-selected={String(value) === String(opt.id)}
-          className={`${s.filterMenuOption} ${String(value) === String(opt.id) ? s.filterMenuOptionActive : ""}`}
-          onClick={() => pick(String(opt.id))}
-        >
-          {opt.name}
-        </button>)}
-      </div>
-    </div>, document.body) : null;
+          <div className={s.filterMenuSearch}>
+            <Icon icon="mdi:magnify" className={s.filterMenuSearchIcon} aria-hidden />
+            <input
+              ref={searchRef}
+              type="search"
+              className={s.filterMenuSearchInput}
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder={searchPlaceholder}
+              aria-label={searchPlaceholder}
+              onKeyDown={(e) => {
+                if (e.key === "Escape") {
+                  setOpen(false);
+                  setQuery("");
+                }
+              }}
+            />
+          </div>
+          <div className={s.filterMenuList}>
+            <button
+              type="button"
+              role="option"
+              aria-selected={!value}
+              className={`${s.filterMenuOption} ${!value ? s.filterMenuOptionActive : ""}`}
+              onClick={() => pick("")}
+            >
+              {allLabel}
+            </button>
+            {filtered.length === 0 ? (
+              <div className={s.filterMenuEmpty}>{emptyLabel}</div>
+            ) : (
+              filtered.map((opt) => (
+                <button
+                  key={opt.id}
+                  type="button"
+                  role="option"
+                  aria-selected={String(value) === String(opt.id)}
+                  className={`${s.filterMenuOption} ${String(value) === String(opt.id) ? s.filterMenuOptionActive : ""}`}
+                  onClick={() => pick(String(opt.id))}
+                >
+                  {opt.name}
+                </button>
+              ))
+            )}
+          </div>
+        </div>,
+        document.body,
+      )
+    : null;
 
-  return <div className={s.filterSelectWrap} ref={rootRef}>
+  return (
+    <div className={s.filterSelectWrap} ref={rootRef}>
       <button
         ref={buttonRef}
         type="button"
         className={`${s.filterSelectBtn} ${open ? s.filterSelectBtnOpen : ""}`}
         onClick={() => {
           if (disabled) return;
-          setOpen(prev => !prev);
+          setOpen((prev) => !prev);
           if (open) setQuery("");
         }}
         disabled={disabled}
@@ -185,7 +217,8 @@ function SearchableFilterSelect({
         <Icon icon={open ? "mdi:chevron-up" : "mdi:chevron-down"} aria-hidden />
       </button>
       {menu}
-    </div>;
+    </div>
+  );
 }
 
 export default function AdminEquipmentPurge() {
@@ -228,7 +261,7 @@ export default function AdminEquipmentPurge() {
 
   const clientOptions = useMemo(() => {
     const map = new Map();
-    items.forEach(item => {
+    items.forEach((item) => {
       const id = item?.clientId;
       if (id == null) return;
       if (!map.has(String(id))) {
@@ -242,7 +275,7 @@ export default function AdminEquipmentPurge() {
 
   const typeOptions = useMemo(() => {
     const map = new Map();
-    items.forEach(item => {
+    items.forEach((item) => {
       const id = getPurgeTypeKey(item);
       if (!id) return;
       if (!map.has(id)) map.set(id, getPurgeTypeLabel(item) || id);
@@ -254,7 +287,7 @@ export default function AdminEquipmentPurge() {
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
-    return items.filter(item => {
+    return items.filter((item) => {
       if (clientFilter && String(item.clientId) !== clientFilter) return false;
       if (typeFilter && getPurgeTypeKey(item) !== typeFilter) return false;
       if (q && !equipmentSearchBlob(item).includes(q)) return false;
@@ -262,50 +295,48 @@ export default function AdminEquipmentPurge() {
     });
   }, [items, search, clientFilter, typeFilter]);
 
-  const {
-    page,
-    setPage,
-    pageSize,
-    setPageSize,
-    totalPages,
-    paginatedItems,
-    rangeLabel
-  } = useTablePagination(filtered, {
-    initialPageSize: 100,
-    resetDeps: [search, clientFilter, typeFilter],
-    rangeFormatter: (start, end, total) => `${start}-${end} / ${total}`
-  });
+  const { page, setPage, pageSize, setPageSize, totalPages, paginatedItems, rangeLabel } =
+    useTablePagination(filtered, {
+      initialPageSize: 100,
+      resetDeps: [search, clientFilter, typeFilter],
+      rangeFormatter: (start, end, total) => `${start}-${end} / ${total}`,
+    });
 
   useEffect(() => {
     const valid = new Set(items.map(getEquipmentListKey));
-    setSelectedIds(prev => {
+    setSelectedIds((prev) => {
       const next = new Set();
-      prev.forEach(id => {
+      prev.forEach((id) => {
         if (valid.has(id)) next.add(id);
       });
       return next.size === prev.size ? prev : next;
     });
   }, [items]);
 
-  const allPageSelected = paginatedItems.length > 0 && paginatedItems.every(item => selectedIds.has(getEquipmentListKey(item)));
-  const allFilteredSelected = filtered.length > 0 && filtered.every(item => selectedIds.has(getEquipmentListKey(item)));
-  const showSelectAllFilteredHint = allPageSelected && !allFilteredSelected && filtered.length > paginatedItems.length;
+  const allPageSelected =
+    paginatedItems.length > 0 &&
+    paginatedItems.every((item) => selectedIds.has(getEquipmentListKey(item)));
+  const allFilteredSelected =
+    filtered.length > 0 && filtered.every((item) => selectedIds.has(getEquipmentListKey(item)));
+  const showSelectAllFilteredHint =
+    allPageSelected && !allFilteredSelected && filtered.length > paginatedItems.length;
 
-  const toggleSelect = key => {
-    setSelectedIds(prev => {
+  const toggleSelect = (key) => {
+    setSelectedIds((prev) => {
       const next = new Set(prev);
-      if (next.has(key)) next.delete(key);else next.add(key);
+      if (next.has(key)) next.delete(key);
+      else next.add(key);
       return next;
     });
   };
 
   const toggleSelectPage = () => {
-    setSelectedIds(prev => {
+    setSelectedIds((prev) => {
       const next = new Set(prev);
       if (allPageSelected) {
-        paginatedItems.forEach(item => next.delete(getEquipmentListKey(item)));
+        paginatedItems.forEach((item) => next.delete(getEquipmentListKey(item)));
       } else {
-        paginatedItems.forEach(item => next.add(getEquipmentListKey(item)));
+        paginatedItems.forEach((item) => next.add(getEquipmentListKey(item)));
       }
       return next;
     });
@@ -317,10 +348,10 @@ export default function AdminEquipmentPurge() {
 
   const selectedItems = useMemo(() => {
     if (selectedIds.size === 0) return [];
-    return items.filter(item => selectedIds.has(getEquipmentListKey(item)));
+    return items.filter((item) => selectedIds.has(getEquipmentListKey(item)));
   }, [items, selectedIds]);
 
-  const openDelete = targets => {
+  const openDelete = (targets) => {
     if (!targets.length) return;
     setDeleteTargets(targets);
   };
@@ -336,14 +367,19 @@ export default function AdminEquipmentPurge() {
     try {
       for (let i = 0; i < deleteTargets.length; i += BATCH) {
         const chunk = deleteTargets.slice(i, i + BATCH);
-        const results = await Promise.allSettled(chunk.map(equipment => deleteEquipment(equipment)));
-        results.forEach(result => {
-          if (result.status === "fulfilled") ok += 1;else failed += 1;
+        const results = await Promise.allSettled(
+          chunk.map((equipment) => deleteEquipment(equipment)),
+        );
+        results.forEach((result) => {
+          if (result.status === "fulfilled") ok += 1;
+          else failed += 1;
         });
         setDeleteProgress({ done: Math.min(i + chunk.length, total), total });
       }
       if (failed === 0) {
-        toast.success(ok === 1 ? copy.toastDeletedOne : interpolate(copy.toastDeletedMany, { count: ok }));
+        toast.success(
+          ok === 1 ? copy.toastDeletedOne : interpolate(copy.toastDeletedMany, { count: ok }),
+        );
       } else if (ok > 0) {
         toast.warn(interpolate(copy.toastPartial, { ok, failed }));
       } else {
@@ -363,147 +399,195 @@ export default function AdminEquipmentPurge() {
   const selectedCount = selectedIds.size;
   const hasFilters = Boolean(search.trim() || clientFilter || typeFilter);
 
-  return <>
+  return (
+    <>
       <AdminPlatformShell>
-        <SettingsSection title={copy.title} description={copy.subtitle} icon="mdi:delete-sweep-outline">
-        <div className={s.wrap}>
-          <div className={s.panelInner}>
-            <div className={ui.toolRow}>
-              <div className={`${ui.toolLeft} ${s.filters}`}>
-                <input
-                  type="search"
-                  className={ui.fieldSearch}
-                  placeholder={copy.searchPlaceholder}
-                  value={search}
-                  onChange={e => setSearch(e.target.value)}
-                  aria-label={copy.searchAria}
-                />
-                <SearchableFilterSelect
-                  value={clientFilter}
-                  onChange={setClientFilter}
-                  options={clientOptions}
-                  allLabel={copy.filterClientAll}
-                  searchPlaceholder={copy.filterClientSearch}
-                  emptyLabel={copy.filterClientEmpty}
-                  ariaLabel={copy.filterClientAria}
+        <SettingsSection
+          title={copy.title}
+          description={copy.subtitle}
+          icon="mdi:delete-sweep-outline"
+        >
+          <div className={s.wrap}>
+            <div className={s.panelInner}>
+              <div className={ui.toolRow}>
+                <div className={`${ui.toolLeft} ${s.filters}`}>
+                  <input
+                    type="search"
+                    className={ui.fieldSearch}
+                    placeholder={copy.searchPlaceholder}
+                    value={search}
+                    onChange={(e) => setSearch(e.target.value)}
+                    aria-label={copy.searchAria}
+                  />
+                  <SearchableFilterSelect
+                    value={clientFilter}
+                    onChange={setClientFilter}
+                    options={clientOptions}
+                    allLabel={copy.filterClientAll}
+                    searchPlaceholder={copy.filterClientSearch}
+                    emptyLabel={copy.filterClientEmpty}
+                    ariaLabel={copy.filterClientAria}
+                    disabled={loading || deleting}
+                  />
+                  <SearchableFilterSelect
+                    value={typeFilter}
+                    onChange={setTypeFilter}
+                    options={typeOptions}
+                    allLabel={copy.filterTypeAll}
+                    searchPlaceholder={copy.filterTypeSearch}
+                    emptyLabel={copy.filterTypeEmpty}
+                    ariaLabel={copy.filterTypeAria}
+                    disabled={loading || deleting}
+                  />
+                  <span className={ui.count}>
+                    {interpolate(copy.count, { count: filtered.length })}
+                  </span>
+                </div>
+                <Btn
+                  variant="secondary"
+                  icon="mdi:refresh"
+                  onClick={load}
                   disabled={loading || deleting}
-                />
-                <SearchableFilterSelect
-                  value={typeFilter}
-                  onChange={setTypeFilter}
-                  options={typeOptions}
-                  allLabel={copy.filterTypeAll}
-                  searchPlaceholder={copy.filterTypeSearch}
-                  emptyLabel={copy.filterTypeEmpty}
-                  ariaLabel={copy.filterTypeAria}
-                  disabled={loading || deleting}
-                />
-                <span className={ui.count}>{interpolate(copy.count, { count: filtered.length })}</span>
-              </div>
-              <Btn variant="secondary" icon="mdi:refresh" onClick={load} disabled={loading || deleting}>
-                {copy.refresh}
-              </Btn>
-            </div>
-
-            {showSelectAllFilteredHint ? <div className={s.selectAllHint}>
-                <span>{interpolate(copy.selectAllFilteredHint, { count: filtered.length })}</span>
-                <Btn variant="secondary" onClick={selectAllFiltered} disabled={deleting}>
-                  {interpolate(copy.selectAllFiltered, { count: filtered.length })}
+                >
+                  {copy.refresh}
                 </Btn>
-              </div> : null}
-
-            <div className={s.tableSection}>
-              <div className={s.tableWrap}>
-                <table className={s.table}>
-                  <thead>
-                    <tr>
-                      <th className={s.checkboxCell}>
-                        <input
-                          type="checkbox"
-                          className={s.checkbox}
-                          checked={allPageSelected}
-                          disabled={paginatedItems.length === 0 || deleting}
-                          onChange={toggleSelectPage}
-                          aria-label={copy.selectPageAria}
-                        />
-                      </th>
-                      <th>{copy.columns.company}</th>
-                      <th>{copy.columns.name}</th>
-                      <th>{copy.columns.type}</th>
-                      <th>{copy.columns.ip}</th>
-                      <th>{copy.columns.serial}</th>
-                      <th>{copy.columns.site}</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {loading ? <tr>
-                        <td colSpan={7} className={s.empty}>{copy.loading}</td>
-                      </tr> : paginatedItems.length === 0 ? <tr>
-                        <td colSpan={7} className={s.empty}>{hasFilters ? copy.emptyFiltered : copy.empty}</td>
-                      </tr> : paginatedItems.map(item => {
-                    const key = getEquipmentListKey(item);
-                    const name = item.name || "—";
-                    return <tr key={key}>
-                            <td className={s.checkboxCell}>
-                              <input
-                                type="checkbox"
-                                className={s.checkbox}
-                                checked={selectedIds.has(key)}
-                                disabled={deleting}
-                                onChange={() => toggleSelect(key)}
-                                aria-label={interpolate(copy.selectRowAria, { name })}
-                              />
-                            </td>
-                            <td>
-                              <div className={s.nameMain}>{item.clientName || "—"}</div>
-                            </td>
-                            <td className={s.nameCell}>
-                              <div className={s.nameMain}>{name}</div>
-                              {item.model ? <div className={s.nameSub}>{item.model}</div> : null}
-                            </td>
-                            <td>{getPurgeTypeLabel(item) || "—"}</td>
-                            <td className={item.ip ? undefined : s.muted}>{item.ip || "—"}</td>
-                            <td className={item.serial ? undefined : s.muted}>{item.serial || "—"}</td>
-                            <td className={item.location ? undefined : s.muted}>{item.location || "—"}</td>
-                          </tr>;
-                  })}
-                  </tbody>
-                </table>
               </div>
-            </div>
 
-            {filtered.length > 0 ? <Pagination
-              page={page}
-              totalPages={totalPages}
-              pageSize={pageSize}
-              onPageChange={setPage}
-              onPageSizeChange={setPageSize}
-              rangeLabel={rangeLabel}
-              pageSizeOptions={[25, 50, 100, 200]}
-            /> : null}
-
-            {selectedCount > 0 ? <div className={s.bulkBar}>
-                <span className={s.bulkInfo}>
-                  {deleting && deleteProgress.total > 0
-                    ? interpolate(copy.deletingProgress, { done: deleteProgress.done, total: deleteProgress.total })
-                    : interpolate(copy.selected, { count: selectedCount })}
-                </span>
-                <div className={s.bulkActions}>
-                  {!allFilteredSelected && filtered.length > selectedCount ? <Btn variant="ghost" onClick={selectAllFiltered} disabled={deleting}>
-                      {interpolate(copy.selectAllFiltered, { count: filtered.length })}
-                    </Btn> : null}
-                  <Btn variant="ghost" onClick={() => setSelectedIds(new Set())} disabled={deleting}>
-                    {copy.deselectAll}
-                  </Btn>
-                  <Btn variant="danger" icon="mdi:trash-can-outline" onClick={() => openDelete(selectedItems)} disabled={deleting}>
-                    {copy.deleteSelection}
+              {showSelectAllFilteredHint ? (
+                <div className={s.selectAllHint}>
+                  <span>{interpolate(copy.selectAllFilteredHint, { count: filtered.length })}</span>
+                  <Btn variant="secondary" onClick={selectAllFiltered} disabled={deleting}>
+                    {interpolate(copy.selectAllFiltered, { count: filtered.length })}
                   </Btn>
                 </div>
-              </div> : null}
+              ) : null}
 
-            <p className={s.hint}>{copy.hint}</p>
+              <div className={s.tableSection}>
+                <div className={s.tableWrap}>
+                  <table className={s.table}>
+                    <thead>
+                      <tr>
+                        <th className={s.checkboxCell}>
+                          <input
+                            type="checkbox"
+                            className={s.checkbox}
+                            checked={allPageSelected}
+                            disabled={paginatedItems.length === 0 || deleting}
+                            onChange={toggleSelectPage}
+                            aria-label={copy.selectPageAria}
+                          />
+                        </th>
+                        <th>{copy.columns.company}</th>
+                        <th>{copy.columns.name}</th>
+                        <th>{copy.columns.type}</th>
+                        <th>{copy.columns.ip}</th>
+                        <th>{copy.columns.serial}</th>
+                        <th>{copy.columns.site}</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {loading ? (
+                        <tr>
+                          <td colSpan={7} className={s.empty}>
+                            {copy.loading}
+                          </td>
+                        </tr>
+                      ) : paginatedItems.length === 0 ? (
+                        <tr>
+                          <td colSpan={7} className={s.empty}>
+                            {hasFilters ? copy.emptyFiltered : copy.empty}
+                          </td>
+                        </tr>
+                      ) : (
+                        paginatedItems.map((item) => {
+                          const key = getEquipmentListKey(item);
+                          const name = item.name || "—";
+                          return (
+                            <tr key={key}>
+                              <td className={s.checkboxCell}>
+                                <input
+                                  type="checkbox"
+                                  className={s.checkbox}
+                                  checked={selectedIds.has(key)}
+                                  disabled={deleting}
+                                  onChange={() => toggleSelect(key)}
+                                  aria-label={interpolate(copy.selectRowAria, { name })}
+                                />
+                              </td>
+                              <td>
+                                <div className={s.nameMain}>{item.clientName || "—"}</div>
+                              </td>
+                              <td className={s.nameCell}>
+                                <div className={s.nameMain}>{name}</div>
+                                {item.model ? <div className={s.nameSub}>{item.model}</div> : null}
+                              </td>
+                              <td>{getPurgeTypeLabel(item) || "—"}</td>
+                              <td className={item.ip ? undefined : s.muted}>{item.ip || "—"}</td>
+                              <td className={item.serial ? undefined : s.muted}>
+                                {item.serial || "—"}
+                              </td>
+                              <td className={item.location ? undefined : s.muted}>
+                                {item.location || "—"}
+                              </td>
+                            </tr>
+                          );
+                        })
+                      )}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+
+              {filtered.length > 0 ? (
+                <Pagination
+                  page={page}
+                  totalPages={totalPages}
+                  pageSize={pageSize}
+                  onPageChange={setPage}
+                  onPageSizeChange={setPageSize}
+                  rangeLabel={rangeLabel}
+                  pageSizeOptions={[25, 50, 100, 200]}
+                />
+              ) : null}
+
+              {selectedCount > 0 ? (
+                <div className={s.bulkBar}>
+                  <span className={s.bulkInfo}>
+                    {deleting && deleteProgress.total > 0
+                      ? interpolate(copy.deletingProgress, {
+                          done: deleteProgress.done,
+                          total: deleteProgress.total,
+                        })
+                      : interpolate(copy.selected, { count: selectedCount })}
+                  </span>
+                  <div className={s.bulkActions}>
+                    {!allFilteredSelected && filtered.length > selectedCount ? (
+                      <Btn variant="ghost" onClick={selectAllFiltered} disabled={deleting}>
+                        {interpolate(copy.selectAllFiltered, { count: filtered.length })}
+                      </Btn>
+                    ) : null}
+                    <Btn
+                      variant="ghost"
+                      onClick={() => setSelectedIds(new Set())}
+                      disabled={deleting}
+                    >
+                      {copy.deselectAll}
+                    </Btn>
+                    <Btn
+                      variant="danger"
+                      icon="mdi:trash-can-outline"
+                      onClick={() => openDelete(selectedItems)}
+                      disabled={deleting}
+                    >
+                      {copy.deleteSelection}
+                    </Btn>
+                  </div>
+                </div>
+              ) : null}
+
+              <p className={s.hint}>{copy.hint}</p>
+            </div>
           </div>
-        </div>
         </SettingsSection>
       </AdminPlatformShell>
 
@@ -516,20 +600,25 @@ export default function AdminEquipmentPurge() {
         confirmLabel={copy.confirmLabel}
         confirmLoading={deleting}
         width="560px"
-        message={<div>
+        message={
+          <div>
             <p style={{ margin: 0, lineHeight: 1.5 }}>{copy.confirmIntro}</p>
             <ul className={s.bulkDeleteModalList}>
-              {deleteTargets.slice(0, 10).map(item => <li key={getEquipmentListKey(item)}>
+              {deleteTargets.slice(0, 10).map((item) => (
+                <li key={getEquipmentListKey(item)}>
                   <strong>{item.clientName || "—"}</strong>
                   {" · "}
                   {item.name || "—"}
                   {getPurgeTypeLabel(item) ? ` (${getPurgeTypeLabel(item)})` : ""}
-                </li>)}
-              {deleteTargets.length > 10 ? <li>
-                  {interpolate(copy.confirmOthers, { count: deleteTargets.length - 10 })}
-                </li> : null}
+                </li>
+              ))}
+              {deleteTargets.length > 10 ? (
+                <li>{interpolate(copy.confirmOthers, { count: deleteTargets.length - 10 })}</li>
+              ) : null}
             </ul>
-          </div>}
+          </div>
+        }
       />
-    </>;
+    </>
+  );
 }

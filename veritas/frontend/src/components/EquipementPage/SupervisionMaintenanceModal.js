@@ -4,7 +4,7 @@ import { Icon } from "@iconify/react";
 import {
   extractAlertServiceMeta,
   resolveExclusionUntil,
-  toDatetimeLocalValue
+  toDatetimeLocalValue,
 } from "./supervisionTriageUtils";
 import formStyles from "../EnterprisesPage/EnterpriseFormModal.module.css";
 import { UiKitButton, uiKitLayoutsStyles as kit } from "../UiKit";
@@ -26,7 +26,7 @@ export default function SupervisionMaintenanceModal({
   busy = false,
   deviceOnly = false,
   onConfirm,
-  onClose
+  onClose,
 }) {
   const t = copy?.maintenanceModal || {};
   const [scope, setScope] = useState(deviceOnly ? "device" : "service");
@@ -53,9 +53,9 @@ export default function SupervisionMaintenanceModal({
       ["1m", t.m1 || "1 mois"],
       ["3m", t.m3 || "3 mois"],
       ["custom", t.custom || "Jusqu’à une date/heure"],
-      ["forever", t.forever || "Indéterminée"]
+      ["forever", t.forever || "Indéterminée"],
     ],
-    [t]
+    [t],
   );
 
   if (!open || !item) return null;
@@ -66,7 +66,7 @@ export default function SupervisionMaintenanceModal({
   const untilInfo = resolveExclusionUntil(durationId, customUntilLocal);
   const canSubmit = Boolean(String(reason || "").trim()) && !untilInfo.invalid && !busy;
 
-  const handleSubmit = event => {
+  const handleSubmit = (event) => {
     event?.preventDefault?.();
     if (!canSubmit) return;
     onConfirm?.({
@@ -79,9 +79,9 @@ export default function SupervisionMaintenanceModal({
         family: serviceMeta.family || item.family || null,
         equipmentId: serviceMeta.equipmentId || item.equipmentId || null,
         clientId: serviceMeta.clientId || item.clientId || null,
-        equipmentName: serviceMeta.equipmentName || item.equipmentName || item.subtitle || null
+        equipmentName: serviceMeta.equipmentName || item.equipmentName || item.subtitle || null,
       },
-      dismissAlert: !deviceOnly
+      dismissAlert: !deviceOnly,
     });
   };
 
@@ -89,7 +89,7 @@ export default function SupervisionMaintenanceModal({
     <div className={formStyles.overlay} onClick={busy ? undefined : onClose} role="presentation">
       <div
         className={`${formStyles.shell} ${styles.shell}`}
-        onClick={e => e.stopPropagation()}
+        onClick={(e) => e.stopPropagation()}
         role="dialog"
         aria-modal="true"
         aria-labelledby="supervision-maintenance-title"
@@ -99,7 +99,11 @@ export default function SupervisionMaintenanceModal({
         <header className={formStyles.header}>
           <div className={formStyles.headerMain}>
             <div className={formStyles.headerIconWrap} aria-hidden>
-              <EquipmentHoverIcon Animated={CalendarDaysIcon} iconify="mdi:wrench-clock" size={22} />
+              <EquipmentHoverIcon
+                Animated={CalendarDaysIcon}
+                iconify="mdi:wrench-clock"
+                size={22}
+              />
             </div>
             <div className={formStyles.headerText}>
               <p className={formStyles.eyebrow}>{t.eyebrow || "Maintenance"}</p>
@@ -107,7 +111,8 @@ export default function SupervisionMaintenanceModal({
                 {t.title || "Mettre en maintenance"}
               </h2>
               <p className={formStyles.subtitle}>
-                {t.subtitle || "Suspend les alertes et masque le périphérique du centre de supervision."}
+                {t.subtitle ||
+                  "Suspend les alertes et masque le périphérique du centre de supervision."}
               </p>
             </div>
           </div>
@@ -125,7 +130,10 @@ export default function SupervisionMaintenanceModal({
 
         <form className={formStyles.bodySingle} onSubmit={handleSubmit}>
           <div className={`${formStyles.content} ${styles.content}`}>
-            <div className={`${kit.contentFadeUp} ${styles.fade}`} key={`maint-${item?.id || "new"}-${open}`}>
+            <div
+              className={`${kit.contentFadeUp} ${styles.fade}`}
+              key={`maint-${item?.id || "new"}-${open}`}
+            >
               <p className={styles.hint}>
                 {t.hint ||
                   t.subtitle ||
@@ -168,7 +176,11 @@ export default function SupervisionMaintenanceModal({
 
               <div className={styles.section}>
                 <p className={formStyles.label}>{t.duration || "Durée"}</p>
-                <div className={styles.chipGrid} role="radiogroup" aria-label={t.duration || "Durée"}>
+                <div
+                  className={styles.chipGrid}
+                  role="radiogroup"
+                  aria-label={t.duration || "Durée"}
+                >
                   {durationOptions.map(([id, label]) => (
                     <button
                       key={id}
@@ -197,16 +209,21 @@ export default function SupervisionMaintenanceModal({
                     value={customUntilLocal}
                     min={toDatetimeLocalValue(new Date())}
                     disabled={busy}
-                    onChange={e => setCustomUntilLocal(e.target.value)}
+                    onChange={(e) => setCustomUntilLocal(e.target.value)}
                   />
                   {untilInfo.invalid ? (
-                    <p className={styles.fieldError}>{t.untilInvalid || "Choisissez une date/heure dans le futur"}</p>
+                    <p className={styles.fieldError}>
+                      {t.untilInvalid || "Choisissez une date/heure dans le futur"}
+                    </p>
                   ) : null}
                 </div>
               ) : null}
 
               <div className={formStyles.field}>
-                <label className={`${formStyles.label} ${formStyles.labelRequired}`} htmlFor="maint-reason">
+                <label
+                  className={`${formStyles.label} ${formStyles.labelRequired}`}
+                  htmlFor="maint-reason"
+                >
                   {t.reason || "Motif (obligatoire)"}
                 </label>
                 <textarea
@@ -214,15 +231,19 @@ export default function SupervisionMaintenanceModal({
                   className={`${formStyles.input} ${styles.textarea}`.trim()}
                   value={reason}
                   disabled={busy}
-                  onChange={e => setReason(e.target.value)}
-                  placeholder={t.reasonPlaceholder || "Maintenance serveur planifiée par le client…"}
+                  onChange={(e) => setReason(e.target.value)}
+                  placeholder={
+                    t.reasonPlaceholder || "Maintenance serveur planifiée par le client…"
+                  }
                 />
               </div>
             </div>
           </div>
 
           <footer className={formStyles.footer}>
-            <span className={formStyles.footerHint}>{t.footerHint || "Les champs marqués * sont obligatoires"}</span>
+            <span className={formStyles.footerHint}>
+              {t.footerHint || "Les champs marqués * sont obligatoires"}
+            </span>
             <div className={formStyles.footerActions}>
               <UiKitButton type="button" variant="secondary" disabled={busy} onClick={onClose}>
                 {t.cancel || "Annuler"}
@@ -245,6 +266,6 @@ export default function SupervisionMaintenanceModal({
         </form>
       </div>
     </div>,
-    document.getElementById("modal-root") || document.body
+    document.getElementById("modal-root") || document.body,
   );
 }

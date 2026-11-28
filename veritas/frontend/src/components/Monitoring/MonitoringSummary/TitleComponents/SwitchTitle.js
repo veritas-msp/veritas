@@ -2,7 +2,8 @@ import React from "react";
 import styles from "../MonitoringSummary.module.css";
 import { FaEthernet } from "react-icons/fa";
 export default function SwitchTitle() {
-  return <div id="switch-section" className={styles.switchTitleWrapper}>
+  return (
+    <div id="switch-section" className={styles.switchTitleWrapper}>
       <div>
         <h2 className={styles.switchSubTitle}>
           <FaEthernet size="2.5rem" />
@@ -12,5 +13,6 @@ export default function SwitchTitle() {
           Topology and status of your switches by site
         </p>
       </div>
-    </div>;
+    </div>
+  );
 }

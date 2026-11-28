@@ -24,7 +24,7 @@ const FAMILY_COLOR = {
   directory: "#2dd4bf",
   vendor: "#fb923c",
   rack: "#94a3b8",
-  link: "#38bdf8"
+  link: "#38bdf8",
 };
 
 function familyColor(nodeType) {
@@ -50,7 +50,9 @@ function clusterTitle(key, copy) {
 }
 
 function isHub(node) {
-  return isRoutingNodeType(node.data?.nodeType) || /switch/i.test(String(node.data?.nodeType || ""));
+  return (
+    isRoutingNodeType(node.data?.nodeType) || /switch/i.test(String(node.data?.nodeType || ""))
+  );
 }
 
 function pairKey(left, right) {
@@ -59,7 +61,7 @@ function pairKey(left, right) {
 
 function haLayout(list) {
   const groups = new Map();
-  list.forEach(node => {
+  list.forEach((node) => {
     const key = node.data?.ha?.pairKey;
     if (!key) return;
     const bucket = groups.get(key) || [];
@@ -67,10 +69,10 @@ function haLayout(list) {
     groups.set(key, bucket);
   });
   const anchors = new Map();
-  groups.forEach(peers => {
+  groups.forEach((peers) => {
     if (peers.length < 2) return;
-    const primary = peers.find(peer => peer.data?.ha?.role !== "Secondary") || peers[0];
-    peers.forEach(peer => {
+    const primary = peers.find((peer) => peer.data?.ha?.role !== "Secondary") || peers[0];
+    peers.forEach((peer) => {
       if (peer.id !== primary.id) anchors.set(peer.id, primary.id);
     });
   });
@@ -78,14 +80,14 @@ function haLayout(list) {
 }
 
 function buildModel(nodes, edges) {
-  const list = nodes.filter(node => node.data?.nodeType !== "group");
-  const ids = new Set(list.map(node => node.id));
-  const byId = new Map(list.map(node => [node.id, node]));
+  const list = nodes.filter((node) => node.data?.nodeType !== "group");
+  const ids = new Set(list.map((node) => node.id));
+  const byId = new Map(list.map((node) => [node.id, node]));
   const anchors = haLayout(list);
-  const primaryOf = id => anchors.get(id) || id;
+  const primaryOf = (id) => anchors.get(id) || id;
   const links = [];
   const seen = new Set();
-  (Array.isArray(edges) ? edges : []).forEach(edge => {
+  (Array.isArray(edges) ? edges : []).forEach((edge) => {
     if (!ids.has(edge.source) || !ids.has(edge.target) || edge.hidden) return;
     const sourceId = primaryOf(edge.source);
     const targetId = primaryOf(edge.target);
@@ -99,7 +101,7 @@ function buildModel(nodes, edges) {
       target: targetId,
       soft: false,
       ha: false,
-      separated: classifyNetworkLink(byId.get(edge.source), byId.get(edge.target)) === "separated"
+      separated: classifyNetworkLink(byId.get(edge.source), byId.get(edge.target)) === "separated",
     });
   });
   anchors.forEach((primaryId, secondaryId) => {
@@ -114,11 +116,11 @@ function buildModel(nodes, edges) {
       soft: false,
       ha: true,
       separated: false,
-      color: primary?.data?.ha?.color || byId.get(secondaryId)?.data?.ha?.color || "#2dd4bf"
+      color: primary?.data?.ha?.color || byId.get(secondaryId)?.data?.ha?.color || "#2dd4bf",
     });
   });
   const grouped = new Map();
-  list.forEach(node => {
+  list.forEach((node) => {
     const key = clusterKey(node);
     const bucket = grouped.get(key) || [];
     bucket.push(node);
@@ -150,7 +152,7 @@ function pinHaPairs(bodies, byId, anchors) {
   };
   place();
   const pinned = new Set([...anchors.keys(), ...anchors.values()]);
-  const rootOf = id => anchors.get(id) || id;
+  const rootOf = (id) => anchors.get(id) || id;
   const shiftGroup = (rootId, dx, dy) => {
     const primary = byId.get(rootId);
     if (primary) {
@@ -208,7 +210,7 @@ function simulate(list, links, anchors = new Map()) {
     const radius = keys.length <= 1 ? 0 : 230;
     centers.set(key, {
       x: width / 2 + Math.cos(angle) * radius,
-      y: height / 2 + Math.sin(angle) * radius * 0.68
+      y: height / 2 + Math.sin(angle) * radius * 0.68,
     });
   });
   const bodies = list.map((node, index) => {
@@ -221,13 +223,13 @@ function simulate(list, links, anchors = new Map()) {
       x: center.x + Math.cos(angle) * 28,
       y: center.y + Math.sin(angle) * 28,
       vx: 0,
-      vy: 0
+      vy: 0,
     };
   });
-  const byId = new Map(bodies.map(body => [body.id, body]));
+  const byId = new Map(bodies.map((body) => [body.id, body]));
   const springs = links
-    .map(link => ({ ...link, a: byId.get(link.source), b: byId.get(link.target) }))
-    .filter(link => link.a && link.b);
+    .map((link) => ({ ...link, a: byId.get(link.source), b: byId.get(link.target) }))
+    .filter((link) => link.a && link.b);
   const ticks = Math.min(180, 70 + list.length * 4);
   for (let tick = 0; tick < ticks; tick += 1) {
     for (let i = 0; i < bodies.length; i += 1) {
@@ -244,7 +246,7 @@ function simulate(list, links, anchors = new Map()) {
         bodies[j].vy += uy * push;
       }
     }
-    springs.forEach(link => {
+    springs.forEach((link) => {
       if (link.ha) return;
       const dx = link.b.x - link.a.x;
       const dy = link.b.y - link.a.y;
@@ -256,7 +258,7 @@ function simulate(list, links, anchors = new Map()) {
       link.b.vx -= dx * pull;
       link.b.vy -= dy * pull;
     });
-    bodies.forEach(body => {
+    bodies.forEach((body) => {
       const center = centers.get(body.cluster);
       body.vx += (center.x - body.x) * 0.035;
       body.vy += (center.y - body.y) * 0.035;
@@ -286,7 +288,7 @@ function simulate(list, links, anchors = new Map()) {
     pinHaPairs(bodies, byId, anchors);
   }
   pinHaPairs(bodies, byId, anchors);
-  return new Map(bodies.map(body => [body.id, body]));
+  return new Map(bodies.map((body) => [body.id, body]));
 }
 
 function hull(points) {
@@ -294,13 +296,15 @@ function hull(points) {
   if (sorted.length < 3) return sorted;
   const cross = (o, a, b) => (a.x - o.x) * (b.y - o.y) - (a.y - o.y) * (b.x - o.x);
   const lower = [];
-  sorted.forEach(point => {
-    while (lower.length >= 2 && cross(lower[lower.length - 2], lower[lower.length - 1], point) <= 0) lower.pop();
+  sorted.forEach((point) => {
+    while (lower.length >= 2 && cross(lower[lower.length - 2], lower[lower.length - 1], point) <= 0)
+      lower.pop();
     lower.push(point);
   });
   const upper = [];
-  [...sorted].reverse().forEach(point => {
-    while (upper.length >= 2 && cross(upper[upper.length - 2], upper[upper.length - 1], point) <= 0) upper.pop();
+  [...sorted].reverse().forEach((point) => {
+    while (upper.length >= 2 && cross(upper[upper.length - 2], upper[upper.length - 1], point) <= 0)
+      upper.pop();
     upper.push(point);
   });
   lower.pop();
@@ -312,7 +316,7 @@ function inflate(points) {
   if (!points.length) return points;
   const cx = points.reduce((sum, point) => sum + point.x, 0) / points.length;
   const cy = points.reduce((sum, point) => sum + point.y, 0) / points.length;
-  return points.map(point => {
+  return points.map((point) => {
     const dx = point.x - cx;
     const dy = point.y - cy;
     const dist = Math.hypot(dx, dy) || 1;
@@ -335,7 +339,7 @@ function fitViewBox(bodies, width, height) {
   let minY = Infinity;
   let maxX = -Infinity;
   let maxY = -Infinity;
-  bodies.forEach(body => {
+  bodies.forEach((body) => {
     minX = Math.min(minX, body.x - 80);
     maxX = Math.max(maxX, body.x + 80);
     minY = Math.min(minY, body.y - 48);
@@ -347,7 +351,7 @@ function fitViewBox(bodies, width, height) {
   return {
     zoom,
     x: (width - boundsW * zoom) / 2 - minX * zoom,
-    y: (height - boundsH * zoom) / 2 - minY * zoom
+    y: (height - boundsH * zoom) / 2 - minY * zoom,
   };
 }
 
@@ -359,7 +363,7 @@ export default function ImpactVisualMap({
   locale,
   typeLabelFor,
   onOpenAlert,
-  sheetRef
+  sheetRef,
 }) {
   const viewportRef = useRef(null);
   const dragRef = useRef(null);
@@ -373,12 +377,12 @@ export default function ImpactVisualMap({
   const [view, setView] = useState({ x: 40, y: 40, zoom: 1 });
   selectedRef.current = selectedIds;
   const model = useMemo(() => buildModel(nodes, edges), [edges, nodes]);
-  const signature = `${model.list.map(node => node.id).join("|")}::${model.links.map(link => link.id).join("|")}`;
+  const signature = `${model.list.map((node) => node.id).join("|")}::${model.links.map((link) => link.id).join("|")}`;
   const laidOut = useMemo(
     () => simulate(model.list, model.links, model.anchors),
     // Relancer la simulation seulement quand le graphe change, pas à chaque rendu.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [signature]
+    [signature],
   );
   const [positions, setPositions] = useState(laidOut);
 
@@ -389,7 +393,7 @@ export default function ImpactVisualMap({
   }, [laidOut]);
 
   useEffect(() => {
-    const sync = event => {
+    const sync = (event) => {
       if (event.key !== "Control") return;
       setPanKey(event.type === "keydown");
     };
@@ -408,18 +412,21 @@ export default function ImpactVisualMap({
     const element = viewportRef.current;
     if (!element) return undefined;
     const measure = () => setBox({ w: element.clientWidth, h: element.clientHeight });
-    const onWheelNative = event => {
+    const onWheelNative = (event) => {
       event.preventDefault();
       const rect = element.getBoundingClientRect();
       const px = event.clientX - rect.left;
       const py = event.clientY - rect.top;
-      setView(current => {
-        const nextZoom = Math.max(0.35, Math.min(2.2, current.zoom * (event.deltaY > 0 ? 0.92 : 1.08)));
+      setView((current) => {
+        const nextZoom = Math.max(
+          0.35,
+          Math.min(2.2, current.zoom * (event.deltaY > 0 ? 0.92 : 1.08)),
+        );
         const scale = nextZoom / current.zoom;
         return {
           zoom: nextZoom,
           x: px - (px - current.x) * scale,
-          y: py - (py - current.y) * scale
+          y: py - (py - current.y) * scale,
         };
       });
     };
@@ -439,37 +446,47 @@ export default function ImpactVisualMap({
 
   const byId = positions;
   const focusLinks = focusId
-    ? new Set(model.links.filter(link => link.source === focusId || link.target === focusId).map(link => link.id))
+    ? new Set(
+        model.links
+          .filter((link) => link.source === focusId || link.target === focusId)
+          .map((link) => link.id),
+      )
     : null;
   const focusNodes = focusId
-    ? new Set(model.links.flatMap(link => (
-      link.source === focusId || link.target === focusId ? [link.source, link.target] : []
-    )).concat(focusId))
+    ? new Set(
+        model.links
+          .flatMap((link) =>
+            link.source === focusId || link.target === focusId ? [link.source, link.target] : [],
+          )
+          .concat(focusId),
+      )
     : null;
 
-  const clusters = [...model.grouped.entries()].map(([key, items]) => {
-    const points = inflate(items.map(node => byId.get(node.id)).filter(Boolean));
-    const ring = hull(points);
-    if (ring.length < 3) return null;
-    const label = ring.reduce((best, point) => (point.y < best.y ? point : best), ring[0]);
-    return {
-      key,
-      title: clusterTitle(key, copy),
-      d: `M ${ring.map(point => `${point.x} ${point.y}`).join(" L ")} Z`,
-      label
-    };
-  }).filter(Boolean);
+  const clusters = [...model.grouped.entries()]
+    .map(([key, items]) => {
+      const points = inflate(items.map((node) => byId.get(node.id)).filter(Boolean));
+      const ring = hull(points);
+      if (ring.length < 3) return null;
+      const label = ring.reduce((best, point) => (point.y < best.y ? point : best), ring[0]);
+      return {
+        key,
+        title: clusterTitle(key, copy),
+        d: `M ${ring.map((point) => `${point.x} ${point.y}`).join(" L ")} Z`,
+        label,
+      };
+    })
+    .filter(Boolean);
 
   const families = [];
   const seenFamilies = new Set();
-  model.list.forEach(node => {
+  model.list.forEach((node) => {
     const label = typeLabelFor(node);
     if (!label || seenFamilies.has(label)) return;
     seenFamilies.add(label);
     families.push({ label, color: familyColor(node.data?.nodeType) });
   });
 
-  const onPointerDown = event => {
+  const onPointerDown = (event) => {
     if (event.button !== 0) return;
     if (event.ctrlKey) {
       dragRef.current = { kind: "pan", x: event.clientX, y: event.clientY, view };
@@ -480,19 +497,26 @@ export default function ImpactVisualMap({
     const bounds = event.currentTarget.getBoundingClientRect();
     const left = event.clientX - bounds.left;
     const top = event.clientY - bounds.top;
-    dragRef.current = { kind: "select", x: event.clientX, y: event.clientY, left, top, rect: { x: left, y: top, w: 0, h: 0 } };
+    dragRef.current = {
+      kind: "select",
+      x: event.clientX,
+      y: event.clientY,
+      left,
+      top,
+      rect: { x: left, y: top, w: 0, h: 0 },
+    };
     setMarquee({ x: left, y: top, w: 0, h: 0 });
     event.currentTarget.setPointerCapture(event.pointerId);
   };
 
-  const onPointerMove = event => {
+  const onPointerMove = (event) => {
     const drag = dragRef.current;
     if (!drag) return;
     if (drag.kind === "pan") {
       setView({
         ...drag.view,
         x: drag.view.x + event.clientX - drag.x,
-        y: drag.view.y + event.clientY - drag.y
+        y: drag.view.y + event.clientY - drag.y,
       });
       return;
     }
@@ -504,7 +528,7 @@ export default function ImpactVisualMap({
       x: Math.min(drag.left, x2),
       y: Math.min(drag.top, y2),
       w: Math.abs(x2 - drag.left),
-      h: Math.abs(y2 - drag.top)
+      h: Math.abs(y2 - drag.top),
     };
     drag.rect = rect;
     setMarquee(rect);
@@ -525,13 +549,14 @@ export default function ImpactVisualMap({
     if (!viewport) return;
     const bounds = viewport.getBoundingClientRect();
     const ids = [];
-    viewport.querySelectorAll(`.${styles.node}`).forEach(element => {
+    viewport.querySelectorAll(`.${styles.node}`).forEach((element) => {
       const box = element.getBoundingClientRect();
       const left = box.left - bounds.left;
       const top = box.top - bounds.top;
       const right = left + box.width;
       const bottom = top + box.height;
-      const hit = right >= rect.x && left <= rect.x + rect.w && bottom >= rect.y && top <= rect.y + rect.h;
+      const hit =
+        right >= rect.x && left <= rect.x + rect.w && bottom >= rect.y && top <= rect.y + rect.h;
       if (hit) ids.push(element.getAttribute("data-id"));
     });
     setSelectedIds(new Set(ids.filter(Boolean)));
@@ -549,7 +574,7 @@ export default function ImpactVisualMap({
       setFocusId(node.id);
     }
     const origins = new Map();
-    ids.forEach(id => {
+    ids.forEach((id) => {
       const point = byId.get(id);
       if (point) origins.set(id, { x: point.x, y: point.y });
     });
@@ -560,7 +585,7 @@ export default function ImpactVisualMap({
       x: event.clientX,
       y: event.clientY,
       origins,
-      moved: false
+      moved: false,
     };
     event.currentTarget.setPointerCapture(event.pointerId);
   };
@@ -571,7 +596,7 @@ export default function ImpactVisualMap({
     if (Math.hypot(event.clientX - drag.x, event.clientY - drag.y) > 3) drag.moved = true;
     const dx = (event.clientX - drag.x) / view.zoom;
     const dy = (event.clientY - drag.y) / view.zoom;
-    setPositions(current => {
+    setPositions((current) => {
       const next = new Map(current);
       drag.origins.forEach((origin, id) => {
         const body = next.get(id);
@@ -582,14 +607,18 @@ export default function ImpactVisualMap({
     });
   };
 
-  const onNodePointerUp = node => {
+  const onNodePointerUp = (node) => {
     const drag = dragRef.current;
     if (!drag || drag.kind !== "nodes" || drag.id !== node.id) return;
     skipClickRef.current = drag.moved;
     dragRef.current = null;
   };
 
-  const printedAt = new Date().toLocaleDateString(locale, { year: "numeric", month: "long", day: "numeric" });
+  const printedAt = new Date().toLocaleDateString(locale, {
+    year: "numeric",
+    month: "long",
+    day: "numeric",
+  });
 
   return (
     <div className={styles.stage} ref={sheetRef}>
@@ -619,7 +648,7 @@ export default function ImpactVisualMap({
             style={{ transform: `translate(${view.x}px, ${view.y}px) scale(${view.zoom})` }}
           >
             <svg className={styles.canvas} viewBox="0 0 1100 700" overflow="visible">
-              {clusters.map(cluster => (
+              {clusters.map((cluster) => (
                 <g key={cluster.key}>
                   <path
                     className={styles.hull}
@@ -641,7 +670,7 @@ export default function ImpactVisualMap({
                   </text>
                 </g>
               ))}
-              {model.links.map(link => {
+              {model.links.map((link) => {
                 const a = byId.get(link.source);
                 const b = byId.get(link.target);
                 if (!a || !b) return null;
@@ -664,7 +693,7 @@ export default function ImpactVisualMap({
                 );
               })}
             </svg>
-            {model.list.map(node => {
+            {model.list.map((node) => {
               const body = byId.get(node.id);
               if (!body) return null;
               const color = familyColor(node.data?.nodeType);
@@ -679,10 +708,16 @@ export default function ImpactVisualMap({
                   style={{ left: body.x, top: body.y, "--node": color }}
                   title={[
                     node.data?.label,
-                    node.data?.serverForm === "virtuel" ? copy.serverVirtual : node.data?.serverForm === "physique" ? copy.serverPhysical : ""
-                  ].filter(Boolean).join(" · ")}
-                  onPointerDown={event => onNodePointerDown(event, node)}
-                  onPointerMove={event => onNodePointerMove(event, node)}
+                    node.data?.serverForm === "virtuel"
+                      ? copy.serverVirtual
+                      : node.data?.serverForm === "physique"
+                        ? copy.serverPhysical
+                        : "",
+                  ]
+                    .filter(Boolean)
+                    .join(" · ")}
+                  onPointerDown={(event) => onNodePointerDown(event, node)}
+                  onPointerMove={(event) => onNodePointerMove(event, node)}
                   onPointerUp={() => onNodePointerUp(node)}
                   onClick={() => {
                     if (skipClickRef.current) {
@@ -694,11 +729,15 @@ export default function ImpactVisualMap({
                   }}
                 >
                   <span className={styles.orb}>
-                    {node.data?.photo ? <img src={node.data.photo} alt="" /> : <Icon icon={node.data?.icon || resolveImpactIcon(node.data?.nodeType)} />}
+                    {node.data?.photo ? (
+                      <img src={node.data.photo} alt="" />
+                    ) : (
+                      <Icon icon={node.data?.icon || resolveImpactIcon(node.data?.nodeType)} />
+                    )}
                     {level && level !== "ok" ? (
                       <span
                         className={`${styles.alert} ${level === "critical" ? styles.alertCritical : styles.alertWarning}`.trim()}
-                        onClick={event => {
+                        onClick={(event) => {
                           event.stopPropagation();
                           onOpenAlert?.(node.data.supervision);
                         }}
@@ -706,7 +745,9 @@ export default function ImpactVisualMap({
                     ) : null}
                   </span>
                   <span className={styles.label}>{node.data?.label || "—"}</span>
-                  <span className={styles.meta}>{[typeLabelFor(node), node.data?.subtitle].filter(Boolean).join(" · ")}</span>
+                  <span className={styles.meta}>
+                    {[typeLabelFor(node), node.data?.subtitle].filter(Boolean).join(" · ")}
+                  </span>
                 </button>
               );
             })}
@@ -718,18 +759,30 @@ export default function ImpactVisualMap({
             />
           ) : null}
         </div>
-      ) : <p className={styles.empty}>{copy.visualEmpty}</p>}
-      <p className={styles.gestureHint} data-impact-no-export>{copy.panHint}</p>
+      ) : (
+        <p className={styles.empty}>{copy.visualEmpty}</p>
+      )}
+      <p className={styles.gestureHint} data-impact-no-export>
+        {copy.panHint}
+      </p>
       {families.length ? (
         <ul className={styles.legend} data-impact-export="legend">
-          {families.slice(0, 8).map(item => (
+          {families.slice(0, 8).map((item) => (
             <li key={item.label}>
               <i style={{ background: item.color }} />
               {item.label}
             </li>
           ))}
-          <li><i className={styles.legendLink} />{copy.visualLink}</li>
-          {model.links.some(link => link.ha) ? <li><i className={styles.legendHa} />{copy.visualHaLink}</li> : null}
+          <li>
+            <i className={styles.legendLink} />
+            {copy.visualLink}
+          </li>
+          {model.links.some((link) => link.ha) ? (
+            <li>
+              <i className={styles.legendHa} />
+              {copy.visualHaLink}
+            </li>
+          ) : null}
         </ul>
       ) : null}
     </div>

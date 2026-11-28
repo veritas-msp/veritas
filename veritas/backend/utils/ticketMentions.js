@@ -32,6 +32,6 @@ export function extractTicketMentionsFromHtml(html) {
   }
   return {
     userIds: [...userIds],
-    teamIds: [...teamIds]
+    teamIds: [...teamIds],
   };
 }

@@ -5,7 +5,7 @@ import {
   IGNORE_REASON_IDS,
   extractAlertServiceMeta,
   resolveExclusionUntil,
-  toDatetimeLocalValue
+  toDatetimeLocalValue,
 } from "./supervisionTriageUtils";
 import styles from "./SupervisionTriageModals.module.css";
 
@@ -22,7 +22,7 @@ export default function SupervisionIgnoreModal({
   copy,
   busy = false,
   onConfirm,
-  onClose
+  onClose,
 }) {
   const t = copy?.ignoreModal || {};
   const [reasonId, setReasonId] = useState("false_positive");
@@ -68,8 +68,8 @@ export default function SupervisionIgnoreModal({
             kind: "ignore",
             excludedUntil: untilInfo.excludedUntil,
             reason: reasonLabels[reasonId] || reasonId,
-            ...serviceMeta
-          }
+            ...serviceMeta,
+          },
     });
   };
 
@@ -77,16 +77,29 @@ export default function SupervisionIgnoreModal({
 
   return (
     <div className={styles.overlay} onClick={busy ? undefined : onClose} role="presentation">
-      <div className={styles.modal} onClick={e => e.stopPropagation()} role="dialog" aria-modal="true">
+      <div
+        className={styles.modal}
+        onClick={(e) => e.stopPropagation()}
+        role="dialog"
+        aria-modal="true"
+      >
         <header className={styles.header}>
           <div>
             <h2 className={styles.title}>
               <Icon icon="mdi:close-circle-outline" aria-hidden />
               {t.title || "Ignore alert"}
             </h2>
-            <p className={styles.subtitle}>{t.subtitle || "Explain why this alert does not need action."}</p>
+            <p className={styles.subtitle}>
+              {t.subtitle || "Explain why this alert does not need action."}
+            </p>
           </div>
-          <button type="button" className={styles.closeBtn} onClick={onClose} disabled={busy} aria-label={t.cancel || "Cancel"}>
+          <button
+            type="button"
+            className={styles.closeBtn}
+            onClick={onClose}
+            disabled={busy}
+            aria-label={t.cancel || "Cancel"}
+          >
             <FaTimes />
           </button>
         </header>
@@ -94,7 +107,7 @@ export default function SupervisionIgnoreModal({
         <div className={styles.body}>
           <p className={styles.sectionLabel}>{t.why || "Why?"}</p>
           <div className={styles.radioList}>
-            {IGNORE_REASON_IDS.map(id => (
+            {IGNORE_REASON_IDS.map((id) => (
               <label key={id} className={styles.radioRow}>
                 <input
                   type="radio"
@@ -118,7 +131,7 @@ export default function SupervisionIgnoreModal({
                 className={styles.textarea}
                 value={comment}
                 disabled={busy}
-                onChange={e => setComment(e.target.value)}
+                onChange={(e) => setComment(e.target.value)}
                 placeholder={t.commentPlaceholder || ""}
               />
             </div>
@@ -128,7 +141,9 @@ export default function SupervisionIgnoreModal({
             </button>
           )}
 
-          <p className={styles.sectionLabel}>{t.nextAlerts || "What about identical future alerts?"}</p>
+          <p className={styles.sectionLabel}>
+            {t.nextAlerts || "What about identical future alerts?"}
+          </p>
           <div className={styles.radioList}>
             {[
               ["none", exclusionLabels.none || "Ignore this alert only"],
@@ -136,7 +151,7 @@ export default function SupervisionIgnoreModal({
               ["4h", exclusionLabels.h4 || "4 hours"],
               ["24h", exclusionLabels.h24 || "24 hours"],
               ["custom", exclusionLabels.custom || "Until a specific date"],
-              ["forever", exclusionLabels.forever || "Always ignore this service"]
+              ["forever", exclusionLabels.forever || "Always ignore this service"],
             ].map(([id, label]) => (
               <label key={id} className={styles.radioRow}>
                 <input
@@ -156,11 +171,23 @@ export default function SupervisionIgnoreModal({
               <p className={styles.sectionLabel}>{t.scope || "Scope"}</p>
               <div className={styles.radioList}>
                 <label className={styles.radioRow}>
-                  <input type="radio" name="ignore-scope" checked={scope === "service"} disabled={busy} onChange={() => setScope("service")} />
+                  <input
+                    type="radio"
+                    name="ignore-scope"
+                    checked={scope === "service"}
+                    disabled={busy}
+                    onChange={() => setScope("service")}
+                  />
                   <span>{t.scopeService || "This service only"}</span>
                 </label>
                 <label className={styles.radioRow}>
-                  <input type="radio" name="ignore-scope" checked={scope === "device"} disabled={busy} onChange={() => setScope("device")} />
+                  <input
+                    type="radio"
+                    name="ignore-scope"
+                    checked={scope === "device"}
+                    disabled={busy}
+                    onChange={() => setScope("device")}
+                  />
                   <span>{t.scopeDevice || "Entire device"}</span>
                 </label>
               </div>
@@ -179,9 +206,11 @@ export default function SupervisionIgnoreModal({
                 value={customUntilLocal}
                 min={toDatetimeLocalValue(new Date())}
                 disabled={busy}
-                onChange={e => setCustomUntilLocal(e.target.value)}
+                onChange={(e) => setCustomUntilLocal(e.target.value)}
               />
-              {untilInfo.invalid ? <p className={styles.hint}>{t.untilInvalid || "Pick a future date/time"}</p> : null}
+              {untilInfo.invalid ? (
+                <p className={styles.hint}>{t.untilInvalid || "Pick a future date/time"}</p>
+              ) : null}
             </div>
           ) : null}
         </div>
@@ -190,7 +219,12 @@ export default function SupervisionIgnoreModal({
           <button type="button" className={styles.btnGhost} disabled={busy} onClick={onClose}>
             {t.cancel || "Cancel"}
           </button>
-          <button type="button" className={styles.btnPrimary} disabled={!canSubmit} onClick={handleSubmit}>
+          <button
+            type="button"
+            className={styles.btnPrimary}
+            disabled={!canSubmit}
+            onClick={handleSubmit}
+          >
             {busy ? t.working || "Working…" : t.confirm || "Ignore"}
           </button>
         </footer>

@@ -13,7 +13,9 @@ import styles from "./ClientCybersecurityPage.module.css";
 
 function StatusBadge({ active, copy }) {
   return (
-    <span className={`${listStyles.statusBadge} ${active ? listStyles.statusActive : listStyles.statusInactive}`}>
+    <span
+      className={`${listStyles.statusBadge} ${active ? listStyles.statusActive : listStyles.statusInactive}`}
+    >
       {active ? copy.statusActive : copy.statusInactive}
     </span>
   );
@@ -26,7 +28,7 @@ function ManualSolutionCard({ title, facts, hint }) {
         <span className={portalStyles.panelTitle}>{title}</span>
       </div>
       <dl className={`${portalStyles.infoCardFacts} ${serviceStyles.tenantFacts}`}>
-        {facts.map(fact => (
+        {facts.map((fact) => (
           <div key={fact.key}>
             <dt>{fact.label}</dt>
             <dd>{fact.value}</dd>
@@ -54,7 +56,7 @@ function buildAntivirusItem(service) {
     expiration: details.expiration || service.expiration,
     endpoints: details.endpoints || [],
     syncData: details.syncData || null,
-    isManual: details.isManual
+    isManual: details.isManual,
   };
 }
 
@@ -69,11 +71,13 @@ function buildAntispamItem(service) {
     customerId: details.customerId || null,
     customerName: details.customerName || details.product || service.name,
     mappingMode: details.mappingMode || (details.customerId ? "reseller" : "manual"),
-    utilisateursProteges: details.utilisateursProteges ?? details.licensesUsed ?? service.licensesUsed,
-    domainesSurveilles: details.domainesSurveilles ?? details.licensesTotal ?? service.licensesTotal,
+    utilisateursProteges:
+      details.utilisateursProteges ?? details.licensesUsed ?? service.licensesUsed,
+    domainesSurveilles:
+      details.domainesSurveilles ?? details.licensesTotal ?? service.licensesTotal,
     expiration: details.expiration || service.expiration,
     syncData: details.syncData || null,
-    isManual: details.isManual
+    isManual: details.isManual,
   };
 }
 
@@ -85,34 +89,49 @@ function PortalAntivirusView({ items, copy, formatDate }) {
   const hasApi = Boolean(item.companyId);
   const hasDashboard = Boolean(item.syncData?.dashboard);
   const sectionTabs = useMemo(
-    () => ANTIVIRUS_OVERVIEW_SECTIONS.map(entry => ({
-      key: entry.id,
-      label: copy.antivirusSections?.[entry.id] || entry.label,
-      icon: entry.icon
-    })),
-    [copy.antivirusSections]
+    () =>
+      ANTIVIRUS_OVERVIEW_SECTIONS.map((entry) => ({
+        key: entry.id,
+        label: copy.antivirusSections?.[entry.id] || entry.label,
+        icon: entry.icon,
+      })),
+    [copy.antivirusSections],
   );
 
   if (!service) return null;
 
   const facts = [
-    { key: "product", label: copy.product, value: details.companyName || details.product || service.name || "—" },
-    { key: "licenses", label: copy.licenses, value: details.licensesUsed != null && details.licensesTotal != null
-      ? interpolate(copy.licensesSummary, { used: String(details.licensesUsed), total: String(details.licensesTotal) })
-      : "—" },
+    {
+      key: "product",
+      label: copy.product,
+      value: details.companyName || details.product || service.name || "—",
+    },
+    {
+      key: "licenses",
+      label: copy.licenses,
+      value:
+        details.licensesUsed != null && details.licensesTotal != null
+          ? interpolate(copy.licensesSummary, {
+              used: String(details.licensesUsed),
+              total: String(details.licensesTotal),
+            })
+          : "—",
+    },
     { key: "endpoints", label: copy.endpoints, value: details.endpointCount ?? "—" },
-    { key: "expiration", label: copy.expiration, value: details.expiration ? formatDate(details.expiration) : "—" },
-    { key: "status", label: copy.status, value: <StatusBadge active={service.active} copy={copy} /> }
+    {
+      key: "expiration",
+      label: copy.expiration,
+      value: details.expiration ? formatDate(details.expiration) : "—",
+    },
+    {
+      key: "status",
+      label: copy.status,
+      value: <StatusBadge active={service.active} copy={copy} />,
+    },
   ];
 
   if (!hasApi) {
-    return (
-      <ManualSolutionCard
-        title={copy.antivirusTitle}
-        facts={facts}
-        hint={copy.manualHint}
-      />
-    );
+    return <ManualSolutionCard title={copy.antivirusTitle} facts={facts} hint={copy.manualHint} />;
   }
 
   return (
@@ -122,7 +141,7 @@ function PortalAntivirusView({ items, copy, formatDate }) {
           <span className={portalStyles.panelTitle}>{copy.antivirusTitle}</span>
         </div>
         <dl className={`${portalStyles.infoCardFacts} ${serviceStyles.tenantFacts}`}>
-          {facts.map(fact => (
+          {facts.map((fact) => (
             <div key={fact.key}>
               <dt>{fact.label}</dt>
               <dd>{fact.value}</dd>
@@ -171,32 +190,47 @@ function PortalAntispamView({ items, copy, formatDate }) {
   const hasApi = Boolean(item.customerId);
   const hasDashboard = Boolean(item.syncData?.dashboard);
   const sectionTabs = useMemo(
-    () => ANTISPAM_OVERVIEW_SECTIONS.map(entry => ({
-      key: entry.id,
-      label: copy.antispamSections?.[entry.id] || entry.label,
-      icon: entry.icon
-    })),
-    [copy.antispamSections]
+    () =>
+      ANTISPAM_OVERVIEW_SECTIONS.map((entry) => ({
+        key: entry.id,
+        label: copy.antispamSections?.[entry.id] || entry.label,
+        icon: entry.icon,
+      })),
+    [copy.antispamSections],
   );
 
   if (!service) return null;
 
   const facts = [
-    { key: "product", label: copy.product, value: details.customerName || details.product || service.name || "—" },
-    { key: "users", label: copy.protectedUsers, value: details.utilisateursProteges ?? details.licensesUsed ?? "—" },
-    { key: "domains", label: copy.watchedDomains, value: details.domainesSurveilles ?? details.licensesTotal ?? "—" },
-    { key: "expiration", label: copy.expiration, value: details.expiration ? formatDate(details.expiration) : "—" },
-    { key: "status", label: copy.status, value: <StatusBadge active={service.active} copy={copy} /> }
+    {
+      key: "product",
+      label: copy.product,
+      value: details.customerName || details.product || service.name || "—",
+    },
+    {
+      key: "users",
+      label: copy.protectedUsers,
+      value: details.utilisateursProteges ?? details.licensesUsed ?? "—",
+    },
+    {
+      key: "domains",
+      label: copy.watchedDomains,
+      value: details.domainesSurveilles ?? details.licensesTotal ?? "—",
+    },
+    {
+      key: "expiration",
+      label: copy.expiration,
+      value: details.expiration ? formatDate(details.expiration) : "—",
+    },
+    {
+      key: "status",
+      label: copy.status,
+      value: <StatusBadge active={service.active} copy={copy} />,
+    },
   ];
 
   if (!hasApi) {
-    return (
-      <ManualSolutionCard
-        title={copy.antispamTitle}
-        facts={facts}
-        hint={copy.manualHint}
-      />
-    );
+    return <ManualSolutionCard title={copy.antispamTitle} facts={facts} hint={copy.manualHint} />;
   }
 
   return (
@@ -206,7 +240,7 @@ function PortalAntispamView({ items, copy, formatDate }) {
           <span className={portalStyles.panelTitle}>{copy.antispamTitle}</span>
         </div>
         <dl className={`${portalStyles.infoCardFacts} ${serviceStyles.tenantFacts}`}>
-          {facts.map(fact => (
+          {facts.map((fact) => (
             <div key={fact.key}>
               <dt>{fact.label}</dt>
               <dd>{fact.value}</dd>
@@ -247,7 +281,12 @@ function PortalAntispamView({ items, copy, formatDate }) {
   );
 }
 
-export default function ClientCybersecurityDetailView({ antivirusItems = [], antispamItems = [], copy, formatDate }) {
+export default function ClientCybersecurityDetailView({
+  antivirusItems = [],
+  antispamItems = [],
+  copy,
+  formatDate,
+}) {
   const productTabs = useMemo(() => {
     const tabs = [];
     if (antivirusItems.length) {
@@ -255,7 +294,7 @@ export default function ClientCybersecurityDetailView({ antivirusItems = [], ant
         key: "antivirus",
         label: copy.tabAntivirus,
         icon: "mdi:shield-check",
-        count: antivirusItems.length
+        count: antivirusItems.length,
       });
     }
     if (antispamItems.length) {
@@ -263,16 +302,17 @@ export default function ClientCybersecurityDetailView({ antivirusItems = [], ant
         key: "antispam",
         label: copy.tabAntispam,
         icon: "mdi:email-lock",
-        count: antispamItems.length
+        count: antispamItems.length,
       });
     }
     return tabs;
   }, [antivirusItems, antispamItems, copy.tabAntivirus, copy.tabAntispam]);
 
   const [activeProduct, setActiveProduct] = useState(null);
-  const resolvedProduct = activeProduct && productTabs.some(tab => tab.key === activeProduct)
-    ? activeProduct
-    : productTabs[0]?.key || null;
+  const resolvedProduct =
+    activeProduct && productTabs.some((tab) => tab.key === activeProduct)
+      ? activeProduct
+      : productTabs[0]?.key || null;
 
   if (!productTabs.length) {
     return (

@@ -9,12 +9,15 @@ const MIGRATION_FILES = [
   "schema/patches/20260617_ticket_views_core.sql",
   "schema/patches/20260618_profiles_inheritance_ticket_view_profiles.sql",
   "schema/patches/20260619_ticket_view_assignments.sql",
-  "schema/patches/20261027_ticket_view_builtin_overrides.sql"
+  "schema/patches/20261027_ticket_view_builtin_overrides.sql",
 ];
 let ensured = false;
 async function tableExists(client, tableName) {
-  const result = await client.query(`SELECT 1 FROM information_schema.tables
-     WHERE table_schema = 'public' AND table_name = $1 LIMIT 1`, [tableName]);
+  const result = await client.query(
+    `SELECT 1 FROM information_schema.tables
+     WHERE table_schema = 'public' AND table_name = $1 LIMIT 1`,
+    [tableName],
+  );
   return result.rows.length > 0;
 }
 async function runSqlFile(client, rel) {

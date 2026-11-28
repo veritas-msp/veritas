@@ -551,7 +551,9 @@
 .pieSlice {
   cursor: pointer;
   transform-origin: 50px 50px;
-  transition: opacity 0.16s ease, filter 0.16s ease;
+  transition:
+    opacity 0.16s ease,
+    filter 0.16s ease;
 }
 
 .pieSliceDim {

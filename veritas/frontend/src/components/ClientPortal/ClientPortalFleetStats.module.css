@@ -23,7 +23,12 @@
   order: 10;
 }
 
-.root :global([class*="kpiCard"]:not([class*="kpiIcon"]):not([class*="kpiBody"]):not([class*="kpiLabel"]):not([class*="kpiValue"]):not([class*="kpiSub"]):not([class*="kpi_"])) {
+.root
+  :global(
+    [class*="kpiCard"]:not([class*="kpiIcon"]):not([class*="kpiBody"]):not([class*="kpiLabel"]):not(
+        [class*="kpiValue"]
+      ):not([class*="kpiSub"]):not([class*="kpi_"])
+  ) {
   border-radius: var(--msp-radius-sm, 10px);
   border-color: var(--msp-border);
 }

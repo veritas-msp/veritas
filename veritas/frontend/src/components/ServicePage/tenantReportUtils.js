@@ -4,7 +4,7 @@ export const REPORT_STATUS = {
   ok: "ok",
   warning: "warning",
   critical: "critical",
-  unsynced: "unsynced"
+  unsynced: "unsynced",
 };
 
 const SERVICE_ACCOUNT_PATTERNS = [
@@ -24,11 +24,12 @@ const SERVICE_ACCOUNT_PATTERNS = [
   /automation/,
   /azure ad sync|ad sync|dirsync|aadconnect|dir sync/,
   /directory synchronization|synchronization service|on-premises/,
-  /healthmailbox|systemmailbox|federatedemail/
+  /healthmailbox|systemmailbox|federatedemail/,
 ];
 
 function isLikelyServiceAccount(user) {
-  const combined = `${user?.name || user?.displayName || ""} ${user?.userPrincipalName || user?.email || ""} ${user?.email || ""}`.toLowerCase();
+  const combined =
+    `${user?.name || user?.displayName || ""} ${user?.userPrincipalName || user?.email || ""} ${user?.email || ""}`.toLowerCase();
   return SERVICE_ACCOUNT_PATTERNS.some((pattern) => pattern.test(combined));
 }
 
@@ -44,11 +45,15 @@ function getMfaUserForUser(user, mfaDetails) {
   const upn = (user.userPrincipalName || user.email || "").toLowerCase();
   const email = (user.email || "").toLowerCase();
   const id = (user.id || user.userId || "").toString();
-  return mfaDetails.find((entry) => {
-    const entryUpn = (entry.userPrincipalName || entry.upn || entry.email || "").toLowerCase();
-    const entryId = (entry.id || entry.userId || "").toString();
-    return (entryUpn && (entryUpn === upn || entryUpn === email)) || (Boolean(id) && entryId === id);
-  }) || null;
+  return (
+    mfaDetails.find((entry) => {
+      const entryUpn = (entry.userPrincipalName || entry.upn || entry.email || "").toLowerCase();
+      const entryId = (entry.id || entry.userId || "").toString();
+      return (
+        (entryUpn && (entryUpn === upn || entryUpn === email)) || (Boolean(id) && entryId === id)
+      );
+    }) || null
+  );
 }
 
 function userHasMfa(mfaUser) {
@@ -91,9 +96,9 @@ function buildIdentityCategory(users) {
         metric("total", "—"),
         metric("active30", "—"),
         metric("inactive90", "—"),
-        metric("blocked", "—")
+        metric("blocked", "—"),
       ],
-      findings: [finding("identity.unsynced")]
+      findings: [finding("identity.unsynced")],
     };
   }
 
@@ -123,10 +128,14 @@ function buildIdentityCategory(users) {
   }
 
   if (inactiveRatio >= 0.2 && total >= 5) {
-    findings.push(finding("identity.inactiveHigh", { count: inactive90, pct: Math.round(inactiveRatio * 100) }));
+    findings.push(
+      finding("identity.inactiveHigh", { count: inactive90, pct: Math.round(inactiveRatio * 100) }),
+    );
   }
   if (blockedRatio >= 0.05 && total >= 5) {
-    findings.push(finding("identity.blockedHigh", { count: blocked, pct: Math.round(blockedRatio * 100) }));
+    findings.push(
+      finding("identity.blockedHigh", { count: blocked, pct: Math.round(blockedRatio * 100) }),
+    );
   }
   if (findings.length === 0) findings.push(finding("identity.ok"));
 
@@ -139,9 +148,9 @@ function buildIdentityCategory(users) {
       metric("active30", active30),
       metric("inactive90", inactive90),
       metric("blocked", blocked),
-      metric("domains", domains)
+      metric("domains", domains),
     ],
-    findings
+    findings,
   };
 }
 
@@ -152,19 +161,15 @@ function buildLicensesCategory(licences) {
       id: "licenses",
       tab: "licences",
       status: REPORT_STATUS.unsynced,
-      metrics: [
-        metric("usedTotal", "—"),
-        metric("available", "—"),
-        metric("usageRate", "—")
-      ],
-      findings: [finding("licenses.unsynced")]
+      metrics: [metric("usedTotal", "—"), metric("available", "—"), metric("usageRate", "—")],
+      findings: [finding("licenses.unsynced")],
     };
   }
 
   const total = paid.reduce((sum, lic) => sum + (lic.total || 0), 0);
   const used = paid.reduce((sum, lic) => sum + (lic.utilisees || lic.used || 0), 0);
   const available = Math.max(0, total - used);
-  const usageRate = total > 0 ? Math.round(used / total * 100) : 0;
+  const usageRate = total > 0 ? Math.round((used / total) * 100) : 0;
   const wastedSkus = paid.filter((lic) => {
     const skuTotal = lic.total || 0;
     const skuUsed = lic.utilisees || lic.used || 0;
@@ -173,14 +178,14 @@ function buildLicensesCategory(licences) {
 
   let status = REPORT_STATUS.ok;
   const findings = [];
-  if (usageRate >= 95 || wastedSkus > 0 && usageRate < 30 && total >= 5) {
+  if (usageRate >= 95 || (wastedSkus > 0 && usageRate < 30 && total >= 5)) {
     status = REPORT_STATUS.critical;
-  } else if (usageRate >= 90 || wastedSkus > 0 || usageRate < 50 && total >= 5) {
+  } else if (usageRate >= 90 || wastedSkus > 0 || (usageRate < 50 && total >= 5)) {
     status = REPORT_STATUS.warning;
   }
 
   if (usageRate >= 90) findings.push(finding("licenses.saturated", { pct: usageRate }));
-  if (wastedSkus > 0 || usageRate < 50 && total >= 5) {
+  if (wastedSkus > 0 || (usageRate < 50 && total >= 5)) {
     findings.push(finding("licenses.waste", { pct: usageRate, count: wastedSkus }));
   }
   if (findings.length === 0) findings.push(finding("licenses.ok", { pct: usageRate }));
@@ -192,28 +197,32 @@ function buildLicensesCategory(licences) {
     metrics: [
       metric("usedTotal", `${used} / ${total}`),
       metric("available", available),
-      metric("usageRate", `${usageRate} %`)
+      metric("usageRate", `${usageRate} %`),
     ],
     findings,
     used,
     total,
-    usageRate
+    usageRate,
   };
 }
 
 function buildSecurityCategory({ securityData, users, mfaDetails }) {
   const humans = (users || []).filter((user) => !isLikelyServiceAccount(user));
   const humansWithMfaInfo = humans.filter((user) => getMfaUserForUser(user, mfaDetails));
-  const humansWithMfa = humansWithMfaInfo.filter((user) => userHasMfa(getMfaUserForUser(user, mfaDetails)));
-  const mfaCoverage = humansWithMfaInfo.length > 0
-    ? Math.round(humansWithMfa.length / humansWithMfaInfo.length * 100)
-    : null;
+  const humansWithMfa = humansWithMfaInfo.filter((user) =>
+    userHasMfa(getMfaUserForUser(user, mfaDetails)),
+  );
+  const mfaCoverage =
+    humansWithMfaInfo.length > 0
+      ? Math.round((humansWithMfa.length / humansWithMfaInfo.length) * 100)
+      : null;
   const hasMfaSnapshot = Array.isArray(mfaDetails) && mfaDetails.length > 0;
   const hasSecuritySnapshot = hasSnapshot(securityData);
   const scoreCurrent = securityData?.secureScore?.currentScore ?? null;
   const scoreMax = securityData?.secureScore?.maxScore ?? 100;
-  const scorePct = securityData?.secureScore?.percentage
-    ?? (scoreCurrent != null && scoreMax ? Math.round(scoreCurrent / scoreMax * 100) : null);
+  const scorePct =
+    securityData?.secureScore?.percentage ??
+    (scoreCurrent != null && scoreMax ? Math.round((scoreCurrent / scoreMax) * 100) : null);
   const recommendations = Array.isArray(securityData?.secureScoreRecommendations)
     ? securityData.secureScoreRecommendations
     : [];
@@ -224,29 +233,39 @@ function buildSecurityCategory({ securityData, users, mfaDetails }) {
       id: "security",
       tab: "securite",
       status: REPORT_STATUS.unsynced,
-      metrics: [
-        metric("secureScore", "—"),
-        metric("mfa", "—"),
-        metric("highRecos", "—")
-      ],
+      metrics: [metric("secureScore", "—"), metric("mfa", "—"), metric("highRecos", "—")],
       findings: [finding("security.unsynced")],
       scorePct: null,
-      mfaCoverage: null
+      mfaCoverage: null,
     };
   }
 
   let status = REPORT_STATUS.ok;
   const findings = [];
-  if ((mfaCoverage != null && mfaCoverage < 50) || (scorePct != null && scorePct < 40) || highRecos >= 5) {
+  if (
+    (mfaCoverage != null && mfaCoverage < 50) ||
+    (scorePct != null && scorePct < 40) ||
+    highRecos >= 5
+  ) {
     status = REPORT_STATUS.critical;
-  } else if ((mfaCoverage != null && mfaCoverage < 80) || (scorePct != null && scorePct < 60) || highRecos >= 1) {
+  } else if (
+    (mfaCoverage != null && mfaCoverage < 80) ||
+    (scorePct != null && scorePct < 60) ||
+    highRecos >= 1
+  ) {
     status = REPORT_STATUS.warning;
   } else if (!hasSecuritySnapshot || !hasMfaSnapshot) {
     status = REPORT_STATUS.warning;
   }
 
   if (mfaCoverage != null && mfaCoverage < 80) {
-    findings.push(finding("security.mfaLow", { pct: mfaCoverage, withMfa: humansWithMfa.length, total: humansWithMfaInfo.length }));
+    findings.push(
+      finding("security.mfaLow", {
+        pct: mfaCoverage,
+        withMfa: humansWithMfa.length,
+        total: humansWithMfaInfo.length,
+      }),
+    );
   }
   if (scorePct != null && scorePct < 60) {
     findings.push(finding("security.scoreLow", { pct: Math.round(scorePct) }));
@@ -265,11 +284,11 @@ function buildSecurityCategory({ securityData, users, mfaDetails }) {
     metrics: [
       metric("secureScore", scorePct != null ? `${Math.round(scorePct)} %` : "—"),
       metric("mfa", mfaCoverage != null ? `${mfaCoverage} %` : "—"),
-      metric("highRecos", hasSecuritySnapshot ? highRecos : "—")
+      metric("highRecos", hasSecuritySnapshot ? highRecos : "—"),
     ],
     findings,
     scorePct,
-    mfaCoverage
+    mfaCoverage,
   };
 }
 
@@ -293,17 +312,13 @@ function buildMailCategory(exchangeData) {
   const hasActivity = Boolean(activity) && (activity.sent || activity.received || activity.read);
   const mailboxCount = exchangeData?.mailboxes?.total;
   const hasMailboxes = mailboxCount != null;
-  if (!hasSnapshot(exchangeData) || !hasActivity && !hasMailboxes) {
+  if (!hasSnapshot(exchangeData) || (!hasActivity && !hasMailboxes)) {
     return {
       id: "mail",
       tab: "exchange",
       status: REPORT_STATUS.unsynced,
-      metrics: [
-        metric("mailboxes", "—"),
-        metric("volume", "—"),
-        metric("quotasFull", "—")
-      ],
-      findings: [finding("mail.unsynced")]
+      metrics: [metric("mailboxes", "—"), metric("volume", "—"), metric("quotasFull", "—")],
+      findings: [finding("mail.unsynced")],
     };
   }
 
@@ -328,9 +343,9 @@ function buildMailCategory(exchangeData) {
       metric("mailboxes", mailboxCount != null ? mailboxCount : "—"),
       metric("volume", volume.toLocaleString()),
       metric("storage", totalSize || "—"),
-      metric("quotasFull", quotas.length > 0 ? quotasFull : "—")
+      metric("quotasFull", quotas.length > 0 ? quotasFull : "—"),
     ],
-    findings
+    findings,
   };
 }
 
@@ -357,19 +372,15 @@ function buildCollabCategory({ sharepointData, onedriveData, teamsData }) {
       id: "collab",
       tab: "sharepoint",
       status: REPORT_STATUS.unsynced,
-      metrics: [
-        metric("sites", "—"),
-        metric("onedrive", "—"),
-        metric("teams", "—")
-      ],
-      findings: [finding("collab.unsynced")]
+      metrics: [metric("sites", "—"), metric("onedrive", "—"), metric("teams", "—")],
+      findings: [finding("collab.unsynced")],
     };
   }
 
   const sites = hasSp
     ? (sharepointData.stats?.totalSites ?? sharepointData.sites?.length ?? 0)
     : null;
-  const odStorage = hasOd ? (onedriveData.storage?.totalUsed || "0 B") : null;
+  const odStorage = hasOd ? onedriveData.storage?.totalUsed || "0 B" : null;
   const teamsCount = hasTeams ? (teamsData.teams?.teamsList?.length ?? 0) : null;
   const odBytes = parseStorageToBytes(odStorage);
 
@@ -379,7 +390,10 @@ function buildCollabCategory({ sharepointData, onedriveData, teamsData }) {
     status = REPORT_STATUS.warning;
     findings.push(finding("collab.partial"));
   }
-  const unused = (sites === 0 || sites == null && hasSp) && odBytes === 0 && (teamsCount === 0 || teamsCount == null && hasTeams);
+  const unused =
+    (sites === 0 || (sites == null && hasSp)) &&
+    odBytes === 0 &&
+    (teamsCount === 0 || (teamsCount == null && hasTeams));
   if (unused && syncedCount === 3) {
     status = REPORT_STATUS.warning;
     findings.push(finding("collab.unused"));
@@ -393,9 +407,9 @@ function buildCollabCategory({ sharepointData, onedriveData, teamsData }) {
     metrics: [
       metric("sites", sites != null ? sites : "—"),
       metric("onedrive", odStorage || "—"),
-      metric("teams", teamsCount != null ? teamsCount : "—")
+      metric("teams", teamsCount != null ? teamsCount : "—"),
     ],
-    findings
+    findings,
   };
 }
 
@@ -405,7 +419,7 @@ function adoptionPct(adoptionScore) {
   const total = adoptionScore.totalScore;
   const max = adoptionScore.maxScore;
   if (typeof total === "number" && typeof max === "number" && max > 0) {
-    return Math.round(total / max * 100);
+    return Math.round((total / max) * 100);
   }
   if (typeof total === "number") return Math.round(total);
   return null;
@@ -419,7 +433,7 @@ function buildAdoptionCategory(adoptionScore) {
       tab: "rapport",
       status: REPORT_STATUS.unsynced,
       metrics: [metric("score", "—")],
-      findings: [finding("adoption.unsynced")]
+      findings: [finding("adoption.unsynced")],
     };
   }
 
@@ -442,9 +456,9 @@ function buildAdoptionCategory(adoptionScore) {
     metrics: [
       metric("score", `${pct} %`),
       metric("people", adoptionScore.peopleExperiences ?? "—"),
-      metric("technology", adoptionScore.technologyExperiences ?? "—")
+      metric("technology", adoptionScore.technologyExperiences ?? "—"),
     ],
-    findings
+    findings,
   };
 }
 
@@ -457,7 +471,7 @@ export function buildTenantReport({
   sharepointData = null,
   onedriveData = null,
   teamsData = null,
-  adoptionScore = null
+  adoptionScore = null,
 } = {}) {
   const identity = buildIdentityCategory(users);
   const licenses = buildLicensesCategory(licences);
@@ -469,20 +483,23 @@ export function buildTenantReport({
   const statuses = categories.map((category) => category.status);
   const globalStatus = statuses.includes(REPORT_STATUS.critical)
     ? REPORT_STATUS.critical
-    : (statuses.includes(REPORT_STATUS.warning) || statuses.includes(REPORT_STATUS.unsynced))
+    : statuses.includes(REPORT_STATUS.warning) || statuses.includes(REPORT_STATUS.unsynced)
       ? REPORT_STATUS.warning
       : REPORT_STATUS.ok;
 
   return {
     globalStatus,
     kpis: {
-      users: identity.status === REPORT_STATUS.unsynced ? null : identity.metrics.find((item) => item.key === "total")?.value ?? null,
+      users:
+        identity.status === REPORT_STATUS.unsynced
+          ? null
+          : (identity.metrics.find((item) => item.key === "total")?.value ?? null),
       licensesUsed: licenses.used ?? null,
       licensesTotal: licenses.total ?? null,
       secureScore: security.scorePct,
-      mfaCoverage: security.mfaCoverage
+      mfaCoverage: security.mfaCoverage,
     },
-    categories
+    categories,
   };
 }
 
@@ -494,7 +511,11 @@ export function isConnectionOk(connectionStatus) {
     if (["success", "ok", "connected"].includes(value)) return true;
     return true;
   }
-  if (connectionStatus.ok === false || connectionStatus.success === false || connectionStatus.connected === false) {
+  if (
+    connectionStatus.ok === false ||
+    connectionStatus.success === false ||
+    connectionStatus.connected === false
+  ) {
     return false;
   }
   return true;

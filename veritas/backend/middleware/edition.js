@@ -7,7 +7,7 @@ export async function requirePro(req, res, next) {
     if (isCommunity()) {
       return res.status(403).json({
         error: "Feature reserved for Veritas Pro",
-        code: "PRO_FEATURE_REQUIRED"
+        code: "PRO_FEATURE_REQUIRED",
       });
     }
     return next();
@@ -15,7 +15,7 @@ export async function requirePro(req, res, next) {
     console.error("[edition] requirePro:", error.message);
     return res.status(503).json({
       error: "License validation unavailable",
-      code: "LICENSE_CHECK_FAILED"
+      code: "LICENSE_CHECK_FAILED",
     });
   }
 }

@@ -1,15 +1,13 @@
-
-
 .fullscreenWrapper {
   position: fixed;
   top: 0;
   left: 0;
   right: 0;
   bottom: 0;
-  z-index: 2000; 
+  z-index: 2000;
   background-color: var(--bg-primary);
   transition: background-color 0.3s ease;
-  overflow: auto; 
+  overflow: auto;
 }
 
 .burgerButton {
@@ -17,7 +15,7 @@
   top: 1rem;
   left: 1rem;
   z-index: 2001;
-  background: linear-gradient(135deg, #1A529A 0%, #0f3a6b 100%);
+  background: linear-gradient(135deg, #1a529a 0%, #0f3a6b 100%);
   color: white;
   border: none;
   width: 48px;
@@ -58,19 +56,18 @@
 
 @media (min-width: 1025px) {
   .overlay {
-    display: none; 
+    display: none;
   }
 }
 
 .content {
   width: 100%;
   height: auto;
-  overflow: visible; 
+  overflow: visible;
   margin-left: 0;
   display: flex;
   flex-direction: column;
 }
-
 
 .scrollArea {
   flex: 1;
@@ -80,15 +77,12 @@
   padding: 0;
 }
 
-
-
 @media (max-width: 1024px) {
   .scrollArea {
     width: 100%;
     margin-right: 0;
   }
 }
-
 
 @media (max-width: 1024px) {
   .burgerButton {
@@ -99,4 +93,3 @@
     font-size: 1.3rem;
   }
 }
-

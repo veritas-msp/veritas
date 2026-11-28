@@ -14,7 +14,7 @@ import {
   getCriteriaForFamily,
   isRuleEnabled,
   normalizeRulesTree,
-  SUPERVISION_FAMILIES
+  SUPERVISION_FAMILIES,
 } from "./supervisionAlertRulesConfig";
 import { getSupervisionAlertRulesCopy } from "./supervisionAlertRulesPanelI18n";
 import layout from "../EnterprisesPage/EnterprisesPage.module.css";
@@ -26,9 +26,19 @@ const FAMILY_NAV_SECTIONS = [
   {
     id: "infra",
     titleKey: "navSectionInfra",
-    keys: ["servers", "stockage", "firewall", "switch", "wifi", "routeur", "internet", "toip", "alimentation"]
+    keys: [
+      "servers",
+      "stockage",
+      "firewall",
+      "switch",
+      "wifi",
+      "routeur",
+      "internet",
+      "toip",
+      "alimentation",
+    ],
   },
-  { id: "contracts", titleKey: "navSectionContracts", keys: ["contrats"] }
+  { id: "contracts", titleKey: "navSectionContracts", keys: ["contrats"] },
 ];
 
 function normalizeNavSearch(value) {
@@ -46,7 +56,7 @@ function Toggle({ checked, onChange, disabled, label, onClick }) {
         type="checkbox"
         className={styles.toggleInput}
         checked={checked}
-        onChange={e => onChange(e.target.checked)}
+        onChange={(e) => onChange(e.target.checked)}
         disabled={disabled}
         aria-label={label}
       />
@@ -62,7 +72,9 @@ function familyIcon(family) {
 
 function familyCriteriaCount(familyKey, criteriaCatalog, centreOnly) {
   if (criteriaCatalog.length) {
-    return criteriaCatalog.filter(c => Array.isArray(c.families) && c.families.includes(familyKey)).length;
+    return criteriaCatalog.filter(
+      (c) => Array.isArray(c.families) && c.families.includes(familyKey),
+    ).length;
   }
   return getCriteriaForFamily(familyKey, { centreOnly }).length;
 }
@@ -79,27 +91,29 @@ export default function MonitoringAlertRulesPanel({
   flat = false,
   pageTitle = "",
   pageDescription = "",
-  pageIcon = ""
+  pageIcon = "",
 }) {
   const locale = useAppLocale();
   const copy = useMemo(() => getSupervisionAlertRulesCopy(locale), [locale]);
   const centreOnly = scope === "centre";
   const criteriaCatalog = useMemo(
     () => filterCriteriaForScope(catalog?.criteria || [], scope),
-    [catalog?.criteria, scope]
+    [catalog?.criteria, scope],
   );
   const families = useMemo(() => {
     const source = catalog?.families?.length ? catalog.families : SUPERVISION_FAMILIES;
-    const mapped = source.map(family => {
-      const local = SUPERVISION_FAMILIES.find(f => f.key === family.key);
+    const mapped = source.map((family) => {
+      const local = SUPERVISION_FAMILIES.find((f) => f.key === family.key);
       return {
         ...family,
         icon: family.icon || local?.icon || "mdi:devices",
-        label: copy.getFamilyLabel(family.key, family.label)
+        label: copy.getFamilyLabel(family.key, family.label),
       };
     });
     if (!centreOnly) return mapped;
-    return mapped.filter(family => getCriteriaForFamily(family.key, { centreOnly: true }).length > 0);
+    return mapped.filter(
+      (family) => getCriteriaForFamily(family.key, { centreOnly: true }).length > 0,
+    );
   }, [catalog?.families, copy, centreOnly]);
 
   const criteriaByKey = useMemo(() => {
@@ -107,7 +121,7 @@ export default function MonitoringAlertRulesPanel({
     const full = Array.isArray(catalog?.criteria) ? catalog.criteria : [];
     const list = full.length ? full : null;
     if (list) {
-      list.forEach(c => map.set(c.key, c));
+      list.forEach((c) => map.set(c.key, c));
     }
     return map;
   }, [catalog?.criteria]);
@@ -117,9 +131,9 @@ export default function MonitoringAlertRulesPanel({
       normalizeRulesTree(
         rulesProp,
         Array.isArray(catalog?.criteria) && catalog.criteria.length ? catalog.criteria : undefined,
-        catalog?.families?.length ? catalog.families : SUPERVISION_FAMILIES
+        catalog?.families?.length ? catalog.families : SUPERVISION_FAMILIES,
       ),
-    [rulesProp, catalog?.criteria, catalog?.families]
+    [rulesProp, catalog?.criteria, catalog?.families],
   );
 
   const [draft, setDraft] = useState(baseline);
@@ -135,8 +149,11 @@ export default function MonitoringAlertRulesPanel({
   useEffect(() => {
     let cancelled = false;
     fetchSupportForms({ includeDisabled: false })
-      .then(rows => {
-        if (!cancelled) setSupportForms(Array.isArray(rows) ? rows.filter(form => form?.enabled !== false) : []);
+      .then((rows) => {
+        if (!cancelled)
+          setSupportForms(
+            Array.isArray(rows) ? rows.filter((form) => form?.enabled !== false) : [],
+          );
       })
       .catch(() => {
         if (!cancelled) setSupportForms([]);
@@ -148,29 +165,32 @@ export default function MonitoringAlertRulesPanel({
 
   const supportFormsById = useMemo(() => {
     const map = new Map();
-    supportForms.forEach(form => map.set(String(form.id), form));
+    supportForms.forEach((form) => map.set(String(form.id), form));
     return map;
   }, [supportForms]);
 
   useEffect(() => {
-    if (!families.some(f => f.key === selectedFamily) && families[0]) {
+    if (!families.some((f) => f.key === selectedFamily) && families[0]) {
       setSelectedFamily(families[0].key);
     }
   }, [families, selectedFamily]);
 
-  const isDirty = useMemo(() => JSON.stringify(draft) !== JSON.stringify(baseline), [draft, baseline]);
+  const isDirty = useMemo(
+    () => JSON.stringify(draft) !== JSON.stringify(baseline),
+    [draft, baseline],
+  );
 
   const familiesWithCounts = useMemo(
     () =>
       families
-        .map(family => {
+        .map((family) => {
           const total = familyCriteriaCount(family.key, criteriaCatalog, centreOnly);
           if (!total) return null;
           const enabled = countEnabledRulesForFamily(family.key, draft, { centreOnly });
           return { ...family, total, enabled };
         })
         .filter(Boolean),
-    [families, criteriaCatalog, centreOnly, draft]
+    [families, criteriaCatalog, centreOnly, draft],
   );
 
   const navSearchTokens = useMemo(() => {
@@ -179,36 +199,41 @@ export default function MonitoringAlertRulesPanel({
   }, [navSearch]);
 
   const filteredNavSections = useMemo(() => {
-    const byKey = new Map(familiesWithCounts.map(family => [family.key, family]));
-    return FAMILY_NAV_SECTIONS.map(section => {
+    const byKey = new Map(familiesWithCounts.map((family) => [family.key, family]));
+    return FAMILY_NAV_SECTIONS.map((section) => {
       const items = section.keys
-        .map(key => byKey.get(key))
+        .map((key) => byKey.get(key))
         .filter(Boolean)
-        .filter(family => {
+        .filter((family) => {
           if (!navSearchTokens.length) return true;
-          const haystack = normalizeNavSearch([family.label, family.key, copy[section.titleKey]].join(" "));
-          return navSearchTokens.every(token => haystack.includes(token));
+          const haystack = normalizeNavSearch(
+            [family.label, family.key, copy[section.titleKey]].join(" "),
+          );
+          return navSearchTokens.every((token) => haystack.includes(token));
         });
       if (!items.length) return null;
       return {
         id: section.id,
         title: copy[section.titleKey] || section.id,
-        items
+        items,
       };
     }).filter(Boolean);
   }, [familiesWithCounts, navSearchTokens, copy]);
 
-  const activeFamily = familiesWithCounts.find(f => f.key === selectedFamily) || familiesWithCounts[0];
+  const activeFamily =
+    familiesWithCounts.find((f) => f.key === selectedFamily) || familiesWithCounts[0];
   const familyCriteria = useMemo(() => {
     if (!activeFamily) return [];
     if (criteriaCatalog.length) {
-      return criteriaCatalog.filter(c => Array.isArray(c.families) && c.families.includes(activeFamily.key));
+      return criteriaCatalog.filter(
+        (c) => Array.isArray(c.families) && c.families.includes(activeFamily.key),
+      );
     }
     return getCriteriaForFamily(activeFamily.key, { centreOnly });
   }, [activeFamily, criteriaCatalog, centreOnly]);
 
   const handleToggle = useCallback((familyKey, criterionKey, enabled) => {
-    setDraft(prev => {
+    setDraft((prev) => {
       const current = prev?.[familyKey]?.[criterionKey];
       const nextValue =
         current && typeof current === "object"
@@ -218,38 +243,52 @@ export default function MonitoringAlertRulesPanel({
         ...prev,
         [familyKey]: {
           ...(prev[familyKey] || {}),
-          [criterionKey]: nextValue
-        }
+          [criterionKey]: nextValue,
+        },
       };
     });
   }, []);
 
   const handleParameterChange = useCallback((familyKey, criterionKey, paramKey, value) => {
-    setDraft(prev => {
+    setDraft((prev) => {
       const current = prev?.[familyKey]?.[criterionKey];
       const base =
         current && typeof current === "object"
           ? { ...current, parameters: { ...(current.parameters || {}) } }
-          : { enabled: true, parameters: {}, severity: "normal", supportFormId: null, subjectFieldKey: null, descriptionFieldKey: null };
+          : {
+              enabled: true,
+              parameters: {},
+              severity: "normal",
+              supportFormId: null,
+              subjectFieldKey: null,
+              descriptionFieldKey: null,
+            };
       const n = Number(value);
       base.parameters[paramKey] = Number.isFinite(n) ? n : value;
       return {
         ...prev,
         [familyKey]: {
           ...(prev[familyKey] || {}),
-          [criterionKey]: base
-        }
+          [criterionKey]: base,
+        },
       };
     });
   }, []);
 
   const handleTicketMappingChange = useCallback((familyKey, criterionKey, patch) => {
-    setDraft(prev => {
+    setDraft((prev) => {
       const current = prev?.[familyKey]?.[criterionKey];
       const base =
         current && typeof current === "object"
           ? { ...current }
-          : { enabled: true, parameters: {}, severity: "normal", supportFormId: null, subjectFieldKey: null, descriptionFieldKey: null };
+          : {
+              enabled: true,
+              parameters: {},
+              severity: "normal",
+              supportFormId: null,
+              subjectFieldKey: null,
+              descriptionFieldKey: null,
+            };
       const next = { ...base, ...patch };
       if (Object.prototype.hasOwnProperty.call(patch, "supportFormId")) {
         const formId = patch.supportFormId ? String(patch.supportFormId) : null;
@@ -263,17 +302,17 @@ export default function MonitoringAlertRulesPanel({
         ...prev,
         [familyKey]: {
           ...(prev[familyKey] || {}),
-          [criterionKey]: next
-        }
+          [criterionKey]: next,
+        },
       };
     });
   }, []);
 
-  const handleResetFamily = useCallback(familyKey => {
+  const handleResetFamily = useCallback((familyKey) => {
     const defaults = buildDefaultMonitoringAlertRules();
-    setDraft(prev => ({
+    setDraft((prev) => ({
       ...prev,
-      [familyKey]: { ...(defaults[familyKey] || {}) }
+      [familyKey]: { ...(defaults[familyKey] || {}) },
     }));
   }, []);
 
@@ -344,15 +383,17 @@ export default function MonitoringAlertRulesPanel({
         <aside className={styles.sidebar} aria-label={copy.familyNavAria}>
           {filteredNavSections.length === 0 && navSearchTokens.length > 0 ? (
             <p className={styles.navSearchEmpty}>
-              {interpolate(copy.noResults || "No results for “{query}”", { query: navSearch.trim() })}
+              {interpolate(copy.noResults || "No results for “{query}”", {
+                query: navSearch.trim(),
+              })}
             </p>
           ) : null}
 
-          {filteredNavSections.map(section => (
+          {filteredNavSections.map((section) => (
             <div key={section.id} className={styles.navSection}>
               <div className={styles.navSectionTitle}>{section.title}</div>
               <ul className={styles.navList}>
-                {section.items.map(family => {
+                {section.items.map((family) => {
                   const isActive = family.key === activeFamily.key;
                   return (
                     <li key={family.key}>
@@ -364,7 +405,9 @@ export default function MonitoringAlertRulesPanel({
                       >
                         <Icon icon={familyIcon(family)} className={styles.navIcon} aria-hidden />
                         <span className={styles.navItemLabel}>{family.label}</span>
-                        <span className={styles.navItemCount}>{family.enabled}/{family.total}</span>
+                        <span className={styles.navItemCount}>
+                          {family.enabled}/{family.total}
+                        </span>
                       </button>
                     </li>
                   );
@@ -378,10 +421,16 @@ export default function MonitoringAlertRulesPanel({
           <header className={styles.mainHeader}>
             <div className={styles.mainHeaderText}>
               <h2 id="alert-rules-family-title" className={styles.mainTitle}>
-                <Icon icon={familyIcon(activeFamily)} className={styles.mainTitleIcon} aria-hidden />
+                <Icon
+                  icon={familyIcon(activeFamily)}
+                  className={styles.mainTitleIcon}
+                  aria-hidden
+                />
                 {activeFamily.label}
               </h2>
-              <p className={styles.mainHint}>{copy.formatFamilyHint(enabledOnFamily, familyCriteria.length)}</p>
+              <p className={styles.mainHint}>
+                {copy.formatFamilyHint(enabledOnFamily, familyCriteria.length)}
+              </p>
             </div>
             {isAdmin ? (
               <button
@@ -396,7 +445,7 @@ export default function MonitoringAlertRulesPanel({
           </header>
 
           <div className={styles.criteriaList}>
-            {familyCriteria.map(criterion => {
+            {familyCriteria.map((criterion) => {
               const meta = criteriaByKey.get(criterion.key) || criterion;
               const rule = familyRules[criterion.key] || { enabled: false, parameters: {} };
               const enabled = isRuleEnabled(rule);
@@ -417,7 +466,7 @@ export default function MonitoringAlertRulesPanel({
                   onClick={canToggle ? toggleCriterion : undefined}
                   onKeyDown={
                     canToggle
-                      ? event => {
+                      ? (event) => {
                           if (event.key === "Enter" || event.key === " ") {
                             event.preventDefault();
                             toggleCriterion();
@@ -437,19 +486,19 @@ export default function MonitoringAlertRulesPanel({
                     </div>
                     <Toggle
                       checked={enabled}
-                      onChange={value => handleToggle(activeFamily.key, criterion.key, value)}
+                      onChange={(value) => handleToggle(activeFamily.key, criterion.key, value)}
                       disabled={!canToggle}
                       label={enabled ? copy.toggleOn : copy.toggleOff}
-                      onClick={event => event.stopPropagation()}
+                      onClick={(event) => event.stopPropagation()}
                     />
                   </div>
                   {enabled && paramFields.length > 0 ? (
                     <div
                       className={styles.paramGrid}
-                      onClick={event => event.stopPropagation()}
-                      onKeyDown={event => event.stopPropagation()}
+                      onClick={(event) => event.stopPropagation()}
+                      onKeyDown={(event) => event.stopPropagation()}
                     >
-                      {paramFields.map(field => (
+                      {paramFields.map((field) => (
                         <label key={field.key} className={styles.paramField}>
                           <span className={styles.paramLabel}>
                             {copy.getParameterLabel(criterion.key, field.key, field.label)}
@@ -462,8 +511,13 @@ export default function MonitoringAlertRulesPanel({
                             max={field.max}
                             value={parameters[field.key] ?? field.default ?? ""}
                             disabled={!isAdmin || saving}
-                            onChange={e =>
-                              handleParameterChange(activeFamily.key, criterion.key, field.key, e.target.value)
+                            onChange={(e) =>
+                              handleParameterChange(
+                                activeFamily.key,
+                                criterion.key,
+                                field.key,
+                                e.target.value,
+                              )
                             }
                           />
                         </label>
@@ -473,8 +527,8 @@ export default function MonitoringAlertRulesPanel({
                   {enabled ? (
                     <div
                       className={styles.ticketMapping}
-                      onClick={event => event.stopPropagation()}
-                      onKeyDown={event => event.stopPropagation()}
+                      onClick={(event) => event.stopPropagation()}
+                      onKeyDown={(event) => event.stopPropagation()}
                     >
                       <label className={styles.paramField}>
                         <span className={styles.paramLabel}>{copy.supportFormLabel}</span>
@@ -482,16 +536,16 @@ export default function MonitoringAlertRulesPanel({
                           className={styles.paramInput}
                           value={rule.supportFormId || ""}
                           disabled={!isAdmin || saving}
-                          onChange={e =>
+                          onChange={(e) =>
                             handleTicketMappingChange(activeFamily.key, criterion.key, {
                               supportFormId: e.target.value || null,
                               subjectFieldKey: null,
-                              descriptionFieldKey: null
+                              descriptionFieldKey: null,
                             })
                           }
                         >
                           <option value="">{copy.supportFormNone}</option>
-                          {supportForms.map(form => (
+                          {supportForms.map((form) => (
                             <option key={form.id} value={form.id}>
                               {form.label || form.key}
                             </option>
@@ -505,19 +559,21 @@ export default function MonitoringAlertRulesPanel({
                             return (
                               <>
                                 <label className={styles.paramField}>
-                                  <span className={styles.paramLabel}>{copy.subjectFieldLabel}</span>
+                                  <span className={styles.paramLabel}>
+                                    {copy.subjectFieldLabel}
+                                  </span>
                                   <select
                                     className={styles.paramInput}
                                     value={rule.subjectFieldKey || ""}
                                     disabled={!isAdmin || saving || mappable.length === 0}
-                                    onChange={e =>
+                                    onChange={(e) =>
                                       handleTicketMappingChange(activeFamily.key, criterion.key, {
-                                        subjectFieldKey: e.target.value || null
+                                        subjectFieldKey: e.target.value || null,
                                       })
                                     }
                                   >
                                     <option value="">{copy.fieldAuto}</option>
-                                    {mappable.map(field => (
+                                    {mappable.map((field) => (
                                       <option key={field.fieldKey} value={field.fieldKey}>
                                         {field.label || field.fieldKey}
                                       </option>
@@ -525,19 +581,21 @@ export default function MonitoringAlertRulesPanel({
                                   </select>
                                 </label>
                                 <label className={styles.paramField}>
-                                  <span className={styles.paramLabel}>{copy.descriptionFieldLabel}</span>
+                                  <span className={styles.paramLabel}>
+                                    {copy.descriptionFieldLabel}
+                                  </span>
                                   <select
                                     className={styles.paramInput}
                                     value={rule.descriptionFieldKey || ""}
                                     disabled={!isAdmin || saving || mappable.length === 0}
-                                    onChange={e =>
+                                    onChange={(e) =>
                                       handleTicketMappingChange(activeFamily.key, criterion.key, {
-                                        descriptionFieldKey: e.target.value || null
+                                        descriptionFieldKey: e.target.value || null,
                                       })
                                     }
                                   >
                                     <option value="">{copy.fieldAuto}</option>
-                                    {mappable.map(field => (
+                                    {mappable.map((field) => (
                                       <option key={field.fieldKey} value={field.fieldKey}>
                                         {field.label || field.fieldKey}
                                       </option>
@@ -559,7 +617,12 @@ export default function MonitoringAlertRulesPanel({
           {isAdmin && isDirty ? (
             <footer className={styles.stickyBar}>
               <span className={styles.stickyHint}>{copy.unsavedChanges}</span>
-              <button type="button" className={styles.btnPrimary} onClick={handleSave} disabled={saving}>
+              <button
+                type="button"
+                className={styles.btnPrimary}
+                onClick={handleSave}
+                disabled={saving}
+              >
                 {saving ? copy.saving : copy.save}
               </button>
             </footer>

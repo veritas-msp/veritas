@@ -23,7 +23,7 @@ const BookTextIcon = forwardRef(
           controls.start("animate");
         }
       },
-      [controls, onMouseEnter]
+      [controls, onMouseEnter],
     );
 
     const handleMouseLeave = useCallback(
@@ -34,7 +34,7 @@ const BookTextIcon = forwardRef(
           controls.start("normal");
         }
       },
-      [controls, onMouseLeave]
+      [controls, onMouseLeave],
     );
 
     return (
@@ -79,7 +79,7 @@ const BookTextIcon = forwardRef(
         </motion.svg>
       </div>
     );
-  }
+  },
 );
 
 BookTextIcon.displayName = "BookTextIcon";

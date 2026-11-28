@@ -635,7 +635,7 @@ export const ENTERPRISE_ICON_CHOICES = [
   "mdi:asterisk",
   "mdi:at",
   "mdi:pound",
-  "mdi:hashtag"
+  "mdi:hashtag",
 ];
 
 export const DEFAULT_ENTERPRISE_ICON = "mdi:office-building-outline";
@@ -650,7 +650,7 @@ export const ENTERPRISE_ICON_COLOR_PRESETS = [
   "#0f766e",
   "#64748b",
   "#b45309",
-  "#dc2626"
+  "#dc2626",
 ];
 
 export function resolveEnterpriseIcon(icon) {

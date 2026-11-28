@@ -5,19 +5,19 @@
  */
 import {
   computeMonitoringSummary,
-  listLiveFailingServices
+  listLiveFailingServices,
 } from "../routes/integrations/checkmk/equipmentMonitoringSync.js";
 import { getCheckmkMonitoringSettings, isCheckmkSyncStale } from "./checkmkMonitoringSettings.js";
 import { formatMonitorIssueLabel } from "./monitorIssueLabel.js";
 import {
   autoResolveSupervisionAlertsByQueueItemIds,
   ensureSupervisionAlertsSeen,
-  listOpenSupervisionAlertsForEquipment
+  listOpenSupervisionAlertsForEquipment,
 } from "./supervisionAlerts.js";
 import {
   getSupervisionAlertRules,
   isRetiredSupervisionCriterion,
-  isSupervisionCriterionEnabled
+  isSupervisionCriterionEnabled,
 } from "./supervisionAlertRules.js";
 
 function slugPart(value, max = 80) {
@@ -46,16 +46,17 @@ function buildDesiredAlertItem({
   serviceName,
   serviceKey,
   raisedAt,
-  pluginOutput
+  pluginOutput,
 }) {
-  const severityLabel = severity === "critical" ? "Critical" : severity === "warning" ? "Warning" : "Info";
+  const severityLabel =
+    severity === "critical" ? "Critical" : severity === "warning" ? "Warning" : "Info";
   const detail = {
     primaryService: serviceName,
     serviceName,
     failingServices: serviceName ? [serviceName] : [],
     hostName,
     pluginOutput,
-    alertAt: raisedAt || null
+    alertAt: raisedAt || null,
   };
   const title =
     criterionKey === "no_data"
@@ -72,7 +73,10 @@ function buildDesiredAlertItem({
     equipmentId: String(equipmentId),
     title,
     label: title,
-    subtitle: [assetName, hostName && hostName !== assetName ? hostName : null].filter(Boolean).join(" · ") || null,
+    subtitle:
+      [assetName, hostName && hostName !== assetName ? hostName : null]
+        .filter(Boolean)
+        .join(" · ") || null,
     raisedAt: raisedAt || null,
     meta: {
       criterionKey,
@@ -85,8 +89,8 @@ function buildDesiredAlertItem({
       pluginOutput: pluginOutput || null,
       clientName: clientName || null,
       equipmentName: assetName || null,
-      source: "monitoring_reconcile"
-    }
+      source: "monitoring_reconcile",
+    },
   };
 }
 
@@ -104,7 +108,7 @@ export function buildDesiredMonitoringAlerts({
   hostDetails = null,
   lastSyncedAt = null,
   mkSettings,
-  rules
+  rules,
 }) {
   const familyKey = String(family || "").toLowerCase();
   if (!clientId || !equipmentId || !familyKey) return [];
@@ -114,7 +118,7 @@ export function buildDesiredMonitoringAlerts({
   const allowNoData = isSupervisionCriterionEnabled(familyKey, "no_data", rules);
 
   const summary = computeMonitoringSummary(monitoringData, lastSyncedAt, hostDetails, {
-    liveOnly: true
+    liveOnly: true,
   });
   const stale = isCheckmkSyncStale(lastSyncedAt, mkSettings?.staleAfterMs);
   const live = listLiveFailingServices(monitoringData, hostDetails);
@@ -137,8 +141,8 @@ export function buildDesiredMonitoringAlerts({
           serviceName: null,
           serviceKey: "__no_data__",
           raisedAt: lastSyncedAt || null,
-          pluginOutput: stale ? "Sync stale" : "No monitoring data"
-        })
+          pluginOutput: stale ? "Sync stale" : "No monitoring data",
+        }),
       );
     }
     return desired;
@@ -160,8 +164,8 @@ export function buildDesiredMonitoringAlerts({
         serviceName: svc.serviceName,
         serviceKey: svc.serviceName,
         raisedAt: svc.alertAt || summary.alertAt || null,
-        pluginOutput: svc.pluginOutput
-      })
+        pluginOutput: svc.pluginOutput,
+      }),
     );
   }
 
@@ -179,8 +183,8 @@ export function buildDesiredMonitoringAlerts({
         serviceName: "Host DOWN",
         serviceKey: "__host_down__",
         raisedAt: live.hostAlertAt || summary.alertAt || null,
-        pluginOutput: String(live.hostState || "DOWN")
-      })
+        pluginOutput: String(live.hostState || "DOWN"),
+      }),
     );
   }
 
@@ -201,15 +205,29 @@ export async function reconcileEquipmentSupervisionAlerts({
   hostDetails = null,
   lastSyncedAt = null,
   mkSettings: mkSettingsArg = null,
-  rules: rulesArg = null
+  rules: rulesArg = null,
 } = {}) {
   if (!clientId || !equipmentId) {
-    return { created: 0, refreshed: 0, resolved: 0, desired: 0, skipped: true, reason: "missing_ids" };
+    return {
+      created: 0,
+      refreshed: 0,
+      resolved: 0,
+      desired: 0,
+      skipped: true,
+      reason: "missing_ids",
+    };
   }
 
   const mkSettings = mkSettingsArg || (await getCheckmkMonitoringSettings());
   if (mkSettings.surveillanceSuspended) {
-    return { created: 0, refreshed: 0, resolved: 0, desired: 0, skipped: true, reason: "surveillance_suspended" };
+    return {
+      created: 0,
+      refreshed: 0,
+      resolved: 0,
+      desired: 0,
+      skipped: true,
+      reason: "surveillance_suspended",
+    };
   }
 
   const familyKey = String(family || "").toLowerCase();
@@ -222,16 +240,19 @@ export async function reconcileEquipmentSupervisionAlerts({
     );
     const [eqSettings, clientPolicy] = await Promise.all([
       getEquipmentAlertSettings(clientId, equipmentId, familyKey),
-      getClientMonitoringAlertPolicy(clientId)
+      getClientMonitoringAlertPolicy(clientId),
     ]);
-    if (isClientMonitoringAlertsSuspended(clientPolicy) || !areMonitoringAlertsEnabled(eqSettings)) {
+    if (
+      isClientMonitoringAlertsSuspended(clientPolicy) ||
+      !areMonitoringAlertsEnabled(eqSettings)
+    ) {
       return {
         created: 0,
         refreshed: 0,
         resolved: 0,
         desired: 0,
         skipped: true,
-        reason: "alerts_muted"
+        reason: "alerts_muted",
       };
     }
   } catch (err) {
@@ -244,7 +265,7 @@ export async function reconcileEquipmentSupervisionAlerts({
       clearExpiredMonitoringExclusions,
       isDeviceExcluded,
       isServiceExcluded,
-      listActiveExclusionsForEquipment
+      listActiveExclusionsForEquipment,
     } = await import("./equipmentMonitoringExclusions.js");
     await clearExpiredMonitoringExclusions().catch(() => {});
     const exclusions = await listActiveExclusionsForEquipment(clientId, equipmentId, familyKey);
@@ -255,10 +276,10 @@ export async function reconcileEquipmentSupervisionAlerts({
         resolved: 0,
         desired: 0,
         skipped: true,
-        reason: "device_exclusion"
+        reason: "device_exclusion",
       };
     }
-    serviceExcluded = serviceKey => isServiceExcluded(exclusions, serviceKey);
+    serviceExcluded = (serviceKey) => isServiceExcluded(exclusions, serviceKey);
   } catch (err) {
     console.warn("[supervision-reconcile] exclusions check:", err?.message || err);
   }
@@ -275,15 +296,15 @@ export async function reconcileEquipmentSupervisionAlerts({
     hostDetails,
     lastSyncedAt,
     mkSettings,
-    rules
-  }).filter(item => !serviceExcluded(item?.meta?.serviceKey));
-  const desiredIds = new Set(desired.map(item => item.queueItemId));
+    rules,
+  }).filter((item) => !serviceExcluded(item?.meta?.serviceKey));
+  const desiredIds = new Set(desired.map((item) => item.queueItemId));
 
   let created = 0;
   let refreshed = 0;
   if (desired.length) {
     const before = await listOpenSupervisionAlertsForEquipment(equipmentId);
-    const beforeIds = new Set(before.map(a => a.queueItemId));
+    const beforeIds = new Set(before.map((a) => a.queueItemId));
     await ensureSupervisionAlertsSeen(desired);
     const after = await listOpenSupervisionAlertsForEquipment(equipmentId);
     for (const alert of after) {
@@ -295,7 +316,7 @@ export async function reconcileEquipmentSupervisionAlerts({
 
   const openAlerts = await listOpenSupervisionAlertsForEquipment(equipmentId);
   const toResolve = openAlerts
-    .filter(alert => {
+    .filter((alert) => {
       if (isRetiredSupervisionCriterion(alert.meta?.criterionKey)) return true;
       if (desiredIds.has(alert.queueItemId)) return false;
       const qid = String(alert.queueItemId || "");
@@ -303,16 +324,17 @@ export async function reconcileEquipmentSupervisionAlerts({
       // Nouvelle génération mk:… + anciennes alertes device-… du centre
       if (qid.startsWith("mk:")) return true;
       if (qid.startsWith("device-")) return true;
-      if (source === "monitoring_reconcile" || source === "fleet_sync" || source === "seen") return true;
+      if (source === "monitoring_reconcile" || source === "fleet_sync" || source === "seen")
+        return true;
       return false;
     })
-    .map(alert => alert.queueItemId);
+    .map((alert) => alert.queueItemId);
 
   let resolved = 0;
   if (toResolve.length) {
     resolved = await autoResolveSupervisionAlertsByQueueItemIds(toResolve, {
       reason: "monitoring_ok",
-      meta: { source: "monitoring_reconcile" }
+      meta: { source: "monitoring_reconcile" },
     });
   }
 
@@ -321,6 +343,6 @@ export async function reconcileEquipmentSupervisionAlerts({
     refreshed,
     resolved,
     desired: desired.length,
-    skipped: false
+    skipped: false,
   };
 }

@@ -11,7 +11,7 @@ export default function PrestataireBulkDeleteModal({
   open,
   prestataireIds = [],
   onClose,
-  onSuccess
+  onSuccess,
 }) {
   const locale = useAppLocale();
   const pageCopy = useMemo(() => getPrestatairePageCopy(locale), [locale]);
@@ -25,7 +25,7 @@ export default function PrestataireBulkDeleteModal({
     try {
       const result = await bulkUpdatePrestataires({
         prestataireIds,
-        action: "delete"
+        action: "delete",
       });
       onSuccess?.(result);
       onClose?.();
@@ -42,7 +42,7 @@ export default function PrestataireBulkDeleteModal({
     <div className={styles.overlay} onClick={onClose} role="presentation">
       <div
         className={styles.shell}
-        onClick={e => e.stopPropagation()}
+        onClick={(e) => e.stopPropagation()}
         role="alertdialog"
         aria-modal="true"
         aria-labelledby="prestataire-bulk-delete-title"
@@ -63,17 +63,25 @@ export default function PrestataireBulkDeleteModal({
               </p>
             </div>
           </div>
-          <button type="button" className={styles.closeBtn} onClick={onClose} disabled={saving} aria-label={copy.close}>
+          <button
+            type="button"
+            className={styles.closeBtn}
+            onClick={onClose}
+            disabled={saving}
+            aria-label={copy.close}
+          >
             <FaTimes />
           </button>
         </header>
 
         <div className={styles.body}>
-          <div className={styles.clientName}>{pageCopy.formatBulkDeleteCount(prestataireIds.length)}</div>
+          <div className={styles.clientName}>
+            {pageCopy.formatBulkDeleteCount(prestataireIds.length)}
+          </div>
           <div className={styles.warningBox}>
             <p className={styles.warningTitle}>{copy.consequences}</p>
             <ul className={styles.warningList}>
-              {copy.bullets.map(bullet => (
+              {copy.bullets.map((bullet) => (
                 <li key={bullet}>{bullet}</li>
               ))}
             </ul>
@@ -108,6 +116,6 @@ export default function PrestataireBulkDeleteModal({
         </footer>
       </div>
     </div>,
-    document.getElementById("modal-root") || document.body
+    document.getElementById("modal-root") || document.body,
   );
 }

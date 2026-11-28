@@ -10,7 +10,7 @@ async function handleJson(res) {
 
 export async function fetchReportBranding() {
   const res = await fetch(`${API_BASE_URL}/report-branding`, {
-    credentials: "include"
+    credentials: "include",
   });
   const data = await handleJson(res);
   return data.branding || null;
@@ -18,7 +18,7 @@ export async function fetchReportBranding() {
 
 export async function fetchReportBrandingAdmin() {
   const res = await fetch(`${API_BASE_URL}/report-branding/admin`, {
-    credentials: "include"
+    credentials: "include",
   });
   return handleJson(res);
 }
@@ -28,7 +28,7 @@ export async function updateReportBranding(payload) {
     method: "PATCH",
     credentials: "include",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(payload || {})
+    body: JSON.stringify(payload || {}),
   });
   return handleJson(res);
 }
@@ -40,7 +40,7 @@ export async function uploadReportBrandingAsset(kind, file) {
   const res = await fetch(`${API_BASE_URL}/report-branding/assets/${kind}`, {
     method: "POST",
     credentials: "include",
-    body: formData
+    body: formData,
   });
   return handleJson(res);
 }
@@ -48,7 +48,7 @@ export async function uploadReportBrandingAsset(kind, file) {
 export async function deleteReportBrandingAsset(kind) {
   const res = await fetch(`${API_BASE_URL}/report-branding/assets/${kind}`, {
     method: "DELETE",
-    credentials: "include"
+    credentials: "include",
   });
   return handleJson(res);
 }

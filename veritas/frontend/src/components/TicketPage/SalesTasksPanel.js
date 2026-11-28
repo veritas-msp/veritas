@@ -9,14 +9,14 @@ import {
   PointerSensor,
   closestCenter,
   useSensor,
-  useSensors
+  useSensors,
 } from "@dnd-kit/core";
 import {
   SortableContext,
   arrayMove,
   sortableKeyboardCoordinates,
   useSortable,
-  verticalListSortingStrategy
+  verticalListSortingStrategy,
 } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import TicketConfirmModal from "./TicketConfirmModal";
@@ -28,7 +28,7 @@ import {
   buildSalesCreditDefaultAmounts,
   getSalesCreditDebitsFromState,
   getSalesCreditRefundsFromState,
-  getTaskCreditBalance
+  getTaskCreditBalance,
 } from "./SalesCreditDebitFields";
 import { useAppLocale } from "../../hooks/useAppGeneralSettings";
 import { usePlanningEventTypes } from "../PlanningPage/usePlanningEventTypes";
@@ -41,14 +41,14 @@ import { archiveTicketFilesToVault } from "../../utils/archiveTicketFilesToVault
 import TicketVaultArchiveOptions, {
   collectVaultArchiveEntries,
   createDefaultVaultFileOptions,
-  getAttachmentFileKey
+  getAttachmentFileKey,
 } from "./TicketVaultArchiveOptions";
 import { getTicketVaultArchiveCopy } from "./ticketVaultArchiveI18n";
 import {
   ATTACHMENT_ACCEPT,
   ATTACHMENT_FORMATS_LABEL,
   MAX_TICKET_ATTACHMENT_BYTES,
-  isAllowedTicketAttachmentExtension
+  isAllowedTicketAttachmentExtension,
 } from "./ticketAttachmentAccept";
 
 const MAX_ATTACHMENT_BYTES = MAX_TICKET_ATTACHMENT_BYTES;
@@ -76,7 +76,8 @@ function formatRelativeLabel(value, copy) {
   const diffMs = Date.now() - date.getTime();
   if (diffMs < 60_000) return copy.relativeJustNow || "just now";
   const minutes = Math.floor(diffMs / 60_000);
-  if (minutes < 60) return interpolate(copy.relativeMinutes || "{count} min", { count: String(minutes) });
+  if (minutes < 60)
+    return interpolate(copy.relativeMinutes || "{count} min", { count: String(minutes) });
   const hours = Math.floor(minutes / 60);
   if (hours < 48) return interpolate(copy.relativeHours || "{count} h", { count: String(hours) });
   const days = Math.floor(hours / 24);
@@ -87,7 +88,7 @@ function toDatetimeLocalValue(value) {
   if (!value) return "";
   const d = new Date(value);
   if (Number.isNaN(d.getTime())) return "";
-  const pad = n => String(n).padStart(2, "0");
+  const pad = (n) => String(n).padStart(2, "0");
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
 }
 
@@ -109,8 +110,8 @@ function formatTaskSchedule(task, formatDateTime, rangeJoiner) {
 
 function resolveDefaultEventType(types, preferred) {
   const list = Array.isArray(types) ? types : [];
-  if (preferred && list.some(type => type.value === preferred)) return preferred;
-  if (list.some(type => type.value === "intervention")) return "intervention";
+  if (preferred && list.some((type) => type.value === preferred)) return preferred;
+  if (list.some((type) => type.value === "intervention")) return "intervention";
   return list[0]?.value || "";
 }
 
@@ -120,17 +121,17 @@ const TASK_FORM_SECTIONS_BASE = [
   { id: "assignee", icon: "mdi:account-outline" },
   { id: "equipment", icon: "mdi:desktop-classic" },
   { id: "documents", icon: "mdi:paperclip" },
-  { id: "credits", icon: "mdi:ticket-percent-outline" }
+  { id: "credits", icon: "mdi:ticket-percent-outline" },
 ];
 
 function SortableTaskRow({ id, canDrag, disabled, done, justAdded, reorderAria, children }) {
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
     id,
-    disabled: !canDrag || disabled
+    disabled: !canDrag || disabled,
   });
   const style = {
     transform: CSS.Transform.toString(transform),
-    transition
+    transition,
   };
   return (
     <li
@@ -141,7 +142,7 @@ function SortableTaskRow({ id, canDrag, disabled, done, justAdded, reorderAria, 
         canDrag ? styles.taskGlpiRowSortable : "",
         done ? styles.taskGlpiRowDone : "",
         isDragging ? styles.taskGlpiRowDragging : "",
-        justAdded ? styles.taskGlpiRowJustAdded : ""
+        justAdded ? styles.taskGlpiRowJustAdded : "",
       ]
         .filter(Boolean)
         .join(" ")}
@@ -189,21 +190,25 @@ export default function SalesTasksPanel({
   onDeleteDocument,
   clientId = null,
   clientName = "",
-  isPro = false
+  isPro = false,
 }) {
   const locale = useAppLocale();
   const vaultArchiveCopy = useMemo(() => getTicketVaultArchiveCopy(locale), [locale]);
   const catalogTypes = usePlanningEventTypes();
-  const planningFormCopy = useMemo(() => getPlanningEventFormCopy(locale, catalogTypes), [locale, catalogTypes]);
+  const planningFormCopy = useMemo(
+    () => getPlanningEventFormCopy(locale, catalogTypes),
+    [locale, catalogTypes],
+  );
   const selectableTypes = useMemo(() => {
-    const list = Array.isArray(planningFormCopy.planningTypes) && planningFormCopy.planningTypes.length > 0
-      ? planningFormCopy.planningTypes
-      : PLANNING_EVENT_TYPES;
-    return list.filter(type => type.formSelectable !== false && type.value !== "campagne");
+    const list =
+      Array.isArray(planningFormCopy.planningTypes) && planningFormCopy.planningTypes.length > 0
+        ? planningFormCopy.planningTypes
+        : PLANNING_EVENT_TYPES;
+    return list.filter((type) => type.formSelectable !== false && type.value !== "campagne");
   }, [planningFormCopy.planningTypes]);
   const typeLabels = useMemo(() => {
     const map = {};
-    selectableTypes.forEach(type => {
+    selectableTypes.forEach((type) => {
       map[type.value] = type.label;
     });
     return map;
@@ -239,14 +244,14 @@ export default function SalesTasksPanel({
   const justAddedTimersRef = useRef(new Map());
   const [justAddedTaskIds, setJustAddedTaskIds] = useState([]);
 
-  const markTaskJustAdded = useCallback(taskId => {
+  const markTaskJustAdded = useCallback((taskId) => {
     const key = String(taskId || "");
     if (!key) return;
-    setJustAddedTaskIds(prev => (prev.includes(key) ? prev : [...prev, key]));
+    setJustAddedTaskIds((prev) => (prev.includes(key) ? prev : [...prev, key]));
     const existingTimer = justAddedTimersRef.current.get(key);
     if (existingTimer) window.clearTimeout(existingTimer);
     const timerId = window.setTimeout(() => {
-      setJustAddedTaskIds(prev => prev.filter(id => id !== key));
+      setJustAddedTaskIds((prev) => prev.filter((id) => id !== key));
       justAddedTimersRef.current.delete(key);
     }, 420);
     justAddedTimersRef.current.set(key, timerId);
@@ -254,35 +259,35 @@ export default function SalesTasksPanel({
 
   useEffect(
     () => () => {
-      justAddedTimersRef.current.forEach(timerId => window.clearTimeout(timerId));
+      justAddedTimersRef.current.forEach((timerId) => window.clearTimeout(timerId));
       justAddedTimersRef.current.clear();
     },
-    []
+    [],
   );
 
   const sensors = useSensors(
     useSensor(PointerSensor, {
       activationConstraint: {
-        distance: 6
-      }
+        distance: 6,
+      },
     }),
     useSensor(KeyboardSensor, {
-      coordinateGetter: sortableKeyboardCoordinates
-    })
+      coordinateGetter: sortableKeyboardCoordinates,
+    }),
   );
 
   const taskIds = useMemo(
-    () => (Array.isArray(tasks) ? tasks.map(task => String(task.id)).filter(Boolean) : []),
-    [tasks]
+    () => (Array.isArray(tasks) ? tasks.map((task) => String(task.id)).filter(Boolean) : []),
+    [tasks],
   );
 
   const canReorder = Boolean(canManageTasks && onReorderTasks && tasks.length > 1);
 
-  const handleDragEnd = event => {
+  const handleDragEnd = (event) => {
     const { active, over } = event;
     if (!canReorder || !over || active.id === over.id) return;
-    const oldIndex = tasks.findIndex(task => String(task.id) === String(active.id));
-    const newIndex = tasks.findIndex(task => String(task.id) === String(over.id));
+    const oldIndex = tasks.findIndex((task) => String(task.id) === String(active.id));
+    const newIndex = tasks.findIndex((task) => String(task.id) === String(over.id));
     if (oldIndex < 0 || newIndex < 0) return;
     onReorderTasks?.(arrayMove(tasks, oldIndex, newIndex));
   };
@@ -294,24 +299,24 @@ export default function SalesTasksPanel({
   const userOptions = useMemo(
     () =>
       (Array.isArray(users) ? users : [])
-        .filter(u => u?.id)
-        .map(u => ({
+        .filter((u) => u?.id)
+        .map((u) => ({
           id: String(u.id),
-          label: u.ticket_helpdesk_display_name || u.username || u.name || u.nom || u.email || ""
+          label: u.ticket_helpdesk_display_name || u.username || u.name || u.nom || u.email || "",
         }))
-        .filter(u => u.id && u.label),
-    [users]
+        .filter((u) => u.id && u.label),
+    [users],
   );
 
   const equipmentOptions = useMemo(
     () =>
       (Array.isArray(equipments) ? equipments : [])
-        .filter(eq => eq?.id)
-        .map(eq => ({
+        .filter((eq) => eq?.id)
+        .map((eq) => ({
           id: String(eq.id),
-          label: getEquipmentPickerLabel(eq, { locale }) || String(eq.name || eq.id)
+          label: getEquipmentPickerLabel(eq, { locale }) || String(eq.name || eq.id),
         })),
-    [equipments, locale]
+    [equipments, locale],
   );
 
   const isEditing = Boolean(editingTask?.id);
@@ -320,7 +325,9 @@ export default function SalesTasksPanel({
   const resetCreditForm = (alreadyDebited = false) => {
     setCreditEnabled(false);
     setCreditAmounts(
-      alreadyDebited ? {} : buildSalesCreditDefaultAmounts(supportCredit?.packs || [], supportCredit?.balance ?? 0)
+      alreadyDebited
+        ? {}
+        : buildSalesCreditDefaultAmounts(supportCredit?.packs || [], supportCredit?.balance ?? 0),
     );
     setRefundEnabled(false);
     setRefundAmounts({});
@@ -360,7 +367,7 @@ export default function SalesTasksPanel({
     setOpen(true);
   };
 
-  const openEditModal = task => {
+  const openEditModal = (task) => {
     if (!task?.id || saving) return;
     setEditingTask(task);
     setActiveSection("general");
@@ -368,7 +375,7 @@ export default function SalesTasksPanel({
     setDescription(String(task.description || ""));
     setEventType(resolveDefaultEventType(selectableTypes, task.eventType || task.type));
     const fromAssignees = Array.isArray(task.assignees)
-      ? task.assignees.map(entry => String(entry?.id || "")).filter(Boolean)
+      ? task.assignees.map((entry) => String(entry?.id || "")).filter(Boolean)
       : [];
     const legacyId = task.assigneeId ? String(task.assigneeId) : "";
     setAssigneeIds(fromAssignees.length > 0 ? fromAssignees : legacyId ? [legacyId] : []);
@@ -380,7 +387,7 @@ export default function SalesTasksPanel({
         ? String(task.equipmentId)
         : defaultEquipmentId
           ? String(defaultEquipmentId)
-          : ""
+          : "",
     );
     setStartLocal(toDatetimeLocalValue(task.startAt));
     setEndLocal(toDatetimeLocalValue(task.endAt));
@@ -390,7 +397,8 @@ export default function SalesTasksPanel({
     setDocsToRemove([]);
     setVaultOptionsByKey({});
     const alreadyDebited = Boolean(
-      getTaskCreditBalance(sourceBalances, task.id) || creditDebitedSources?.has?.(`task:${task.id}`)
+      getTaskCreditBalance(sourceBalances, task.id) ||
+        creditDebitedSources?.has?.(`task:${task.id}`),
     );
     resetCreditForm(alreadyDebited);
     setOpen(true);
@@ -398,7 +406,7 @@ export default function SalesTasksPanel({
 
   useEffect(() => {
     if (!open) return undefined;
-    const onKeyDown = event => {
+    const onKeyDown = (event) => {
       if (event.key === "Escape" && !saving) {
         setOpen(false);
         resetForm();
@@ -420,7 +428,7 @@ export default function SalesTasksPanel({
 
   useEffect(() => {
     if (!showAssigneeDropdown) return undefined;
-    const onPointerDown = event => {
+    const onPointerDown = (event) => {
       if (!assigneePickerRef.current?.contains(event.target)) {
         setShowAssigneeDropdown(false);
       }
@@ -430,74 +438,73 @@ export default function SalesTasksPanel({
   }, [showAssigneeDropdown]);
 
   const taskSections = useMemo(() => {
-    const list = TASK_FORM_SECTIONS_BASE.filter(section => section.id !== "credits" || canManageCredits);
+    const list = TASK_FORM_SECTIONS_BASE.filter(
+      (section) => section.id !== "credits" || canManageCredits,
+    );
     return list;
   }, [canManageCredits]);
 
-  const sectionMeta = useMemo(
-    () => {
-      const addOk =
-        !creditEnabled ||
-        getSalesCreditDebitsFromState(true, creditAmounts, supportCredit?.packs).length > 0 ||
-        Number(supportCredit?.balance || 0) <= 0;
-      const refundOk =
-        !refundEnabled ||
-        getSalesCreditRefundsFromState(
-          true,
-          refundAmounts,
-          getTaskCreditBalance(sourceBalances, editingTask?.id)?.packs
-        ).length > 0;
-      return {
-        general: Boolean(label.trim() && eventType),
-        schedule: true,
-        assignee: true,
-        equipment: true,
-        documents: true,
-        credits: !canManageCredits || (addOk && refundOk)
-      };
-    },
-    [
-      label,
-      eventType,
-      canManageCredits,
-      editingTask?.id,
-      creditEnabled,
-      creditAmounts,
-      refundEnabled,
-      refundAmounts,
-      sourceBalances,
-      supportCredit?.packs,
-      supportCredit?.balance
-    ]
-  );
+  const sectionMeta = useMemo(() => {
+    const addOk =
+      !creditEnabled ||
+      getSalesCreditDebitsFromState(true, creditAmounts, supportCredit?.packs).length > 0 ||
+      Number(supportCredit?.balance || 0) <= 0;
+    const refundOk =
+      !refundEnabled ||
+      getSalesCreditRefundsFromState(
+        true,
+        refundAmounts,
+        getTaskCreditBalance(sourceBalances, editingTask?.id)?.packs,
+      ).length > 0;
+    return {
+      general: Boolean(label.trim() && eventType),
+      schedule: true,
+      assignee: true,
+      equipment: true,
+      documents: true,
+      credits: !canManageCredits || (addOk && refundOk),
+    };
+  }, [
+    label,
+    eventType,
+    canManageCredits,
+    editingTask?.id,
+    creditEnabled,
+    creditAmounts,
+    refundEnabled,
+    refundAmounts,
+    sourceBalances,
+    supportCredit?.packs,
+    supportCredit?.balance,
+  ]);
 
   const formSections = useMemo(
     () =>
-      taskSections.map(section => ({
+      taskSections.map((section) => ({
         ...section,
         label: modalCopy.sections?.[section.id]?.label || section.id,
-        description: modalCopy.sections?.[section.id]?.description || ""
+        description: modalCopy.sections?.[section.id]?.description || "",
       })),
-    [modalCopy, taskSections]
+    [modalCopy, taskSections],
   );
 
   const selectedAssignees = useMemo(
     () =>
-      assigneeIds
-        .map(id => userOptions.find(user => user.id === String(id)))
-        .filter(Boolean),
-    [assigneeIds, userOptions]
+      assigneeIds.map((id) => userOptions.find((user) => user.id === String(id))).filter(Boolean),
+    [assigneeIds, userOptions],
   );
 
   const availableAssigneeOptions = useMemo(
-    () => userOptions.filter(user => !assigneeIds.includes(String(user.id))),
-    [userOptions, assigneeIds]
+    () => userOptions.filter((user) => !assigneeIds.includes(String(user.id))),
+    [userOptions, assigneeIds],
   );
 
   const filteredAssigneeOptions = useMemo(() => {
     const q = assigneeSearch.trim().toLowerCase();
     if (!q) return [];
-    return availableAssigneeOptions.filter(user => user.label.toLowerCase().includes(q)).slice(0, 12);
+    return availableAssigneeOptions
+      .filter((user) => user.label.toLowerCase().includes(q))
+      .slice(0, 12);
   }, [availableAssigneeOptions, assigneeSearch]);
 
   const editingTaskCredits = getTaskCreditBalance(sourceBalances, editingTask?.id);
@@ -507,26 +514,45 @@ export default function SalesTasksPanel({
     const typePart = typeLabels[eventType] || eventType || copy.eventTypeRequiredShort || "—";
     const assigneePart =
       selectedAssignees.length > 0
-        ? selectedAssignees.map(user => user.label).join(", ")
+        ? selectedAssignees.map((user) => user.label).join(", ")
         : copy.assigneeNone;
-    const equipment = equipmentOptions.find(eq => eq.id === String(equipmentId));
+    const equipment = equipmentOptions.find((eq) => eq.id === String(equipmentId));
     const equipmentPart = equipment?.label || copy.equipmentNone || "—";
-    const schedulePart = startLocal ? copy.scheduled || "Planifié" : copy.unscheduled || "Sans date";
+    const schedulePart = startLocal
+      ? copy.scheduled || "Planifié"
+      : copy.unscheduled || "Sans date";
     return `${titlePart} · ${typePart} · ${assigneePart} · ${equipmentPart} · ${schedulePart}`;
-  }, [label, eventType, typeLabels, selectedAssignees, equipmentId, equipmentOptions, startLocal, copy.assigneeNone, copy.equipmentNone, copy.eventTypeRequiredShort, copy.scheduled, copy.unscheduled, modalCopy.footerUntitled]);
+  }, [
+    label,
+    eventType,
+    typeLabels,
+    selectedAssignees,
+    equipmentId,
+    equipmentOptions,
+    startLocal,
+    copy.assigneeNone,
+    copy.equipmentNone,
+    copy.eventTypeRequiredShort,
+    copy.scheduled,
+    copy.unscheduled,
+    modalCopy.footerUntitled,
+  ]);
 
   const canSubmit = Boolean(label.trim() && eventType && !saving && !docsBusy);
 
-  const addPendingFiles = fileList => {
+  const addPendingFiles = (fileList) => {
     const next = Array.from(fileList || []);
     if (next.length === 0) return;
     const accepted = [];
     for (const file of next) {
       if (!isAllowedTicketAttachmentExtension(file?.name)) {
         toast.error(
-          interpolate(copy.documentsTypeError || "Type de fichier non autorisé. Formats : {formats}.", {
-            formats: ATTACHMENT_FORMATS_LABEL
-          })
+          interpolate(
+            copy.documentsTypeError || "Type de fichier non autorisé. Formats : {formats}.",
+            {
+              formats: ATTACHMENT_FORMATS_LABEL,
+            },
+          ),
         );
         continue;
       }
@@ -537,11 +563,11 @@ export default function SalesTasksPanel({
       accepted.push(file);
     }
     if (accepted.length > 0) {
-      setPendingFiles(prev => {
+      setPendingFiles((prev) => {
         const merged = [...prev, ...accepted];
-        setVaultOptionsByKey(opts => {
+        setVaultOptionsByKey((opts) => {
           const nextOpts = { ...opts };
-          accepted.forEach(file => {
+          accepted.forEach((file) => {
             const key = getAttachmentFileKey(file);
             if (!nextOpts[key]) nextOpts[key] = createDefaultVaultFileOptions();
           });
@@ -552,13 +578,13 @@ export default function SalesTasksPanel({
     }
   };
 
-  const removePendingFile = index => {
-    setPendingFiles(prev => {
+  const removePendingFile = (index) => {
+    setPendingFiles((prev) => {
       const removed = prev[index];
       const next = prev.filter((_, i) => i !== index);
       if (removed) {
         const key = getAttachmentFileKey(removed);
-        setVaultOptionsByKey(opts => {
+        setVaultOptionsByKey((opts) => {
           if (!opts?.[key]) return opts;
           const nextOpts = { ...opts };
           delete nextOpts[key];
@@ -569,9 +595,9 @@ export default function SalesTasksPanel({
     });
   };
 
-  const removePendingFileByKey = fileKey => {
-    setPendingFiles(prev => prev.filter(file => getAttachmentFileKey(file) !== fileKey));
-    setVaultOptionsByKey(prev => {
+  const removePendingFileByKey = (fileKey) => {
+    setPendingFiles((prev) => prev.filter((file) => getAttachmentFileKey(file) !== fileKey));
+    setVaultOptionsByKey((prev) => {
       if (!prev?.[fileKey]) return prev;
       const next = { ...prev };
       delete next[fileKey];
@@ -580,13 +606,13 @@ export default function SalesTasksPanel({
   };
 
   const patchVaultFileOptions = (fileKey, patch) => {
-    setVaultOptionsByKey(prev => ({
+    setVaultOptionsByKey((prev) => ({
       ...prev,
       [fileKey]: {
         ...createDefaultVaultFileOptions(),
         ...(prev?.[fileKey] || {}),
-        ...patch
-      }
+        ...patch,
+      },
     }));
   };
 
@@ -602,12 +628,12 @@ export default function SalesTasksPanel({
       const result = await archiveTicketFilesToVault({
         entries,
         clientId,
-        clientName
+        clientName,
       });
       if (result.skipped > 0) toast.info(vaultArchiveCopy.formatSkipped(result.skipped));
       if (result.ok > 0 && result.failed === 0) {
-        const anyVisible = entries.some(entry => entry.visibleToClient);
-        const anyInternal = entries.some(entry => !entry.visibleToClient);
+        const anyVisible = entries.some((entry) => entry.visibleToClient);
+        const anyInternal = entries.some((entry) => !entry.visibleToClient);
         if (anyVisible && !anyInternal) toast.success(vaultArchiveCopy.toast.archivedVisible);
         else if (!anyVisible && anyInternal) toast.success(vaultArchiveCopy.toast.archivedInternal);
         else toast.success(vaultArchiveCopy.toast.archived);
@@ -621,14 +647,14 @@ export default function SalesTasksPanel({
     }
   };
 
-  const markExistingDocForRemoval = docId => {
+  const markExistingDocForRemoval = (docId) => {
     const id = String(docId || "");
     if (!id) return;
-    setDocsToRemove(prev => (prev.includes(id) ? prev : [...prev, id]));
-    setExistingDocuments(prev => prev.filter(doc => String(doc.id) !== id));
+    setDocsToRemove((prev) => (prev.includes(id) ? prev : [...prev, id]));
+    setExistingDocuments((prev) => prev.filter((doc) => String(doc.id) !== id));
   };
 
-  const syncTaskDocuments = async taskId => {
+  const syncTaskDocuments = async (taskId) => {
     if (!taskId) return true;
     setDocsBusy(true);
     try {
@@ -655,21 +681,21 @@ export default function SalesTasksPanel({
     }
   };
 
-  const addAssignee = userId => {
+  const addAssignee = (userId) => {
     const id = String(userId || "").trim();
     if (!id || assigneeIds.includes(id)) return;
-    setAssigneeIds(prev => [...prev, id]);
+    setAssigneeIds((prev) => [...prev, id]);
     setAssigneeSearch("");
     setShowAssigneeDropdown(false);
     setAssigneeHighlight(0);
   };
 
-  const removeAssignee = userId => {
+  const removeAssignee = (userId) => {
     const id = String(userId || "").trim();
-    setAssigneeIds(prev => prev.filter(entry => entry !== id));
+    setAssigneeIds((prev) => prev.filter((entry) => entry !== id));
   };
 
-  const handleSubmit = async event => {
+  const handleSubmit = async (event) => {
     event.preventDefault();
     const trimmed = label.trim();
     const selectedType = String(eventType || "").trim();
@@ -678,12 +704,12 @@ export default function SalesTasksPanel({
       setActiveSection("general");
       return;
     }
-    const assignees = selectedAssignees.map(user => ({
+    const assignees = selectedAssignees.map((user) => ({
       id: user.id,
-      label: user.label
+      label: user.label,
     }));
     const primary = assignees[0] || null;
-    const equipment = equipmentOptions.find(eq => eq.id === String(equipmentId));
+    const equipment = equipmentOptions.find((eq) => eq.id === String(equipmentId));
     const startAt = startLocal ? fromDatetimeLocalValue(startLocal) : null;
     if (startLocal && !startAt) {
       setActiveSection("schedule");
@@ -703,14 +729,14 @@ export default function SalesTasksPanel({
       equipmentId: equipment?.id || null,
       equipmentLabel: equipment?.label || null,
       startAt,
-      endAt: scheduleEnd
+      endAt: scheduleEnd,
     };
 
     if (isEditing) {
       const ok = await onUpdateTask?.({
         ...editingTask,
         ...payload,
-        updatedAt: new Date().toISOString()
+        updatedAt: new Date().toISOString(),
       });
       if (ok === false) return;
     } else {
@@ -720,10 +746,10 @@ export default function SalesTasksPanel({
         ...payload,
         done: false,
         createdAt: new Date().toISOString(),
-        updatedAt: new Date().toISOString()
+        updatedAt: new Date().toISOString(),
       });
       if (ok === false) {
-        setJustAddedTaskIds(prev => prev.filter(id => id !== String(taskId)));
+        setJustAddedTaskIds((prev) => prev.filter((id) => id !== String(taskId)));
         return;
       }
     }
@@ -735,22 +761,26 @@ export default function SalesTasksPanel({
       const refunds = getSalesCreditRefundsFromState(
         refundEnabled,
         refundAmounts,
-        getTaskCreditBalance(sourceBalances, taskId)?.packs || editingTaskCredits?.packs
+        getTaskCreditBalance(sourceBalances, taskId)?.packs || editingTaskCredits?.packs,
       );
       if (refunds.length > 0) {
         const refundOk = await onRefundTaskCredits?.({
           taskId,
           taskLabel: trimmed,
-          refunds
+          refunds,
         });
         if (refundOk === false) return;
       }
-      const debits = getSalesCreditDebitsFromState(creditEnabled, creditAmounts, supportCredit?.packs);
+      const debits = getSalesCreditDebitsFromState(
+        creditEnabled,
+        creditAmounts,
+        supportCredit?.packs,
+      );
       if (debits.length > 0) {
         const consumeOk = await onConsumeTaskCredits?.({
           taskId,
           taskLabel: trimmed,
-          debits
+          debits,
         });
         if (consumeOk === false) return;
       }
@@ -781,9 +811,15 @@ export default function SalesTasksPanel({
             </div>
             <div className={layout.fieldStack}>
               <div className={layout.field}>
-                <span className={`${layout.label} ${layout.labelRequired}`}>{copy.eventType || planningFormCopy.fields?.eventType}</span>
-                <div className={eventStyles.typeGrid} role="group" aria-label={copy.eventType || planningFormCopy.fields?.eventType}>
-                  {selectableTypes.map(type => (
+                <span className={`${layout.label} ${layout.labelRequired}`}>
+                  {copy.eventType || planningFormCopy.fields?.eventType}
+                </span>
+                <div
+                  className={eventStyles.typeGrid}
+                  role="group"
+                  aria-label={copy.eventType || planningFormCopy.fields?.eventType}
+                >
+                  {selectableTypes.map((type) => (
                     <button
                       key={type.value}
                       type="button"
@@ -797,10 +833,15 @@ export default function SalesTasksPanel({
                     </button>
                   ))}
                 </div>
-                {!eventType ? <p className={styles.taskPlanningHint}>{copy.eventTypeRequired}</p> : null}
+                {!eventType ? (
+                  <p className={styles.taskPlanningHint}>{copy.eventTypeRequired}</p>
+                ) : null}
               </div>
               <div className={layout.field}>
-                <label className={`${layout.label} ${layout.labelRequired}`} htmlFor="sales-task-title">
+                <label
+                  className={`${layout.label} ${layout.labelRequired}`}
+                  htmlFor="sales-task-title"
+                >
                   {copy.label}
                 </label>
                 <input
@@ -808,7 +849,7 @@ export default function SalesTasksPanel({
                   type="text"
                   className={layout.input}
                   value={label}
-                  onChange={e => setLabel(e.target.value)}
+                  onChange={(e) => setLabel(e.target.value)}
                   placeholder={copy.placeholder}
                   disabled={saving || docsBusy}
                   autoFocus
@@ -823,7 +864,7 @@ export default function SalesTasksPanel({
                   className={layout.input}
                   rows={4}
                   value={description}
-                  onChange={e => setDescription(e.target.value)}
+                  onChange={(e) => setDescription(e.target.value)}
                   placeholder={copy.descriptionPlaceholder || ""}
                   disabled={saving || docsBusy}
                 />
@@ -836,7 +877,9 @@ export default function SalesTasksPanel({
           <>
             <div className={layout.sectionHead}>
               <h3 className={layout.sectionTitle}>{modalCopy.scheduleTitle || copy.start}</h3>
-              <p className={layout.sectionDesc}>{modalCopy.scheduleDesc || copy.planningLinkedHint || ""}</p>
+              <p className={layout.sectionDesc}>
+                {modalCopy.scheduleDesc || copy.planningLinkedHint || ""}
+              </p>
             </div>
             <div className={layout.fieldGrid2}>
               <div className={layout.field}>
@@ -848,7 +891,7 @@ export default function SalesTasksPanel({
                   type="datetime-local"
                   className={layout.input}
                   value={startLocal}
-                  onChange={e => {
+                  onChange={(e) => {
                     const next = e.target.value;
                     setStartLocal(next);
                     if (!next) {
@@ -865,7 +908,7 @@ export default function SalesTasksPanel({
                     <input
                       type="checkbox"
                       checked={rangeMode}
-                      onChange={e => setRangeMode(e.target.checked)}
+                      onChange={(e) => setRangeMode(e.target.checked)}
                       disabled={saving || !startLocal}
                     />
                     {copy.range}
@@ -876,13 +919,15 @@ export default function SalesTasksPanel({
                   type="datetime-local"
                   className={layout.input}
                   value={endLocal}
-                  onChange={e => setEndLocal(e.target.value)}
+                  onChange={(e) => setEndLocal(e.target.value)}
                   disabled={saving || !rangeMode || !startLocal}
                   min={startLocal || undefined}
                 />
               </div>
             </div>
-            {copy.planningOptionalHint ? <p className={styles.taskPlanningHint}>{copy.planningOptionalHint}</p> : null}
+            {copy.planningOptionalHint ? (
+              <p className={styles.taskPlanningHint}>{copy.planningOptionalHint}</p>
+            ) : null}
           </>
         );
       case "assignee":
@@ -898,7 +943,9 @@ export default function SalesTasksPanel({
                   {copy.assignee}
                 </label>
                 <div className={styles.taskAssigneePicker} ref={assigneePickerRef}>
-                  <div className={`${styles.taskAssigneeInputWrap} ${showAssigneeDropdown ? styles.taskAssigneeInputWrapOpen : ""}`}>
+                  <div
+                    className={`${styles.taskAssigneeInputWrap} ${showAssigneeDropdown ? styles.taskAssigneeInputWrapOpen : ""}`}
+                  >
                     <Icon icon="mdi:magnify" className={styles.taskAssigneeInputIcon} aria-hidden />
                     <input
                       id="sales-task-assignee-search"
@@ -906,27 +953,31 @@ export default function SalesTasksPanel({
                       className={styles.taskAssigneeInput}
                       value={assigneeSearch}
                       autoComplete="off"
-                      placeholder={copy.searchAssignee || copy.addAssignee || "Rechercher un agent…"}
+                      placeholder={
+                        copy.searchAssignee || copy.addAssignee || "Rechercher un agent…"
+                      }
                       disabled={saving || availableAssigneeOptions.length === 0}
                       aria-expanded={showAssigneeDropdown}
                       aria-haspopup="listbox"
-                      onChange={e => {
+                      onChange={(e) => {
                         setAssigneeSearch(e.target.value);
                         setShowAssigneeDropdown(true);
                         setAssigneeHighlight(0);
                       }}
                       onFocus={() => setShowAssigneeDropdown(true)}
-                      onKeyDown={e => {
+                      onKeyDown={(e) => {
                         if (!showAssigneeDropdown || filteredAssigneeOptions.length === 0) {
                           if (e.key === "Escape") setShowAssigneeDropdown(false);
                           return;
                         }
                         if (e.key === "ArrowDown") {
                           e.preventDefault();
-                          setAssigneeHighlight(h => Math.min(h + 1, filteredAssigneeOptions.length - 1));
+                          setAssigneeHighlight((h) =>
+                            Math.min(h + 1, filteredAssigneeOptions.length - 1),
+                          );
                         } else if (e.key === "ArrowUp") {
                           e.preventDefault();
-                          setAssigneeHighlight(h => Math.max(h - 1, 0));
+                          setAssigneeHighlight((h) => Math.max(h - 1, 0));
                         } else if (e.key === "Enter") {
                           e.preventDefault();
                           const picked = filteredAssigneeOptions[assigneeHighlight];
@@ -965,7 +1016,7 @@ export default function SalesTasksPanel({
               </div>
               {selectedAssignees.length > 0 ? (
                 <div className={styles.chipList}>
-                  {selectedAssignees.map(user => (
+                  {selectedAssignees.map((user) => (
                     <span key={user.id} className={styles.chip}>
                       {user.label}
                       <button
@@ -992,7 +1043,9 @@ export default function SalesTasksPanel({
           <>
             <div className={layout.sectionHead}>
               <h3 className={layout.sectionTitle}>{modalCopy.equipmentTitle || copy.equipment}</h3>
-              <p className={layout.sectionDesc}>{modalCopy.equipmentDesc || copy.equipmentHint || ""}</p>
+              <p className={layout.sectionDesc}>
+                {modalCopy.equipmentDesc || copy.equipmentHint || ""}
+              </p>
             </div>
             <div className={layout.fieldGrid2}>
               <div className={`${layout.field} ${layout.fieldFull}`}>
@@ -1003,18 +1056,20 @@ export default function SalesTasksPanel({
                   id="sales-task-equipment"
                   className={layout.input}
                   value={equipmentId}
-                  onChange={e => setEquipmentId(e.target.value)}
+                  onChange={(e) => setEquipmentId(e.target.value)}
                   disabled={saving || equipmentOptions.length === 0}
                 >
                   <option value="">{copy.equipmentNone}</option>
-                  {equipmentOptions.map(eq => (
+                  {equipmentOptions.map((eq) => (
                     <option key={eq.id} value={eq.id}>
                       {eq.label}
                     </option>
                   ))}
                 </select>
                 {equipmentOptions.length === 0 ? (
-                  <p className={styles.taskPlanningHint}>{copy.equipmentEmpty || copy.equipmentHint}</p>
+                  <p className={styles.taskPlanningHint}>
+                    {copy.equipmentEmpty || copy.equipmentHint}
+                  </p>
                 ) : null}
               </div>
             </div>
@@ -1025,25 +1080,27 @@ export default function SalesTasksPanel({
           <>
             <div className={layout.sectionHead}>
               <h3 className={layout.sectionTitle}>{modalCopy.documentsTitle || copy.documents}</h3>
-              <p className={layout.sectionDesc}>{modalCopy.documentsDesc || copy.documentsHint || ""}</p>
+              <p className={layout.sectionDesc}>
+                {modalCopy.documentsDesc || copy.documentsHint || ""}
+              </p>
             </div>
             <div
               className={`${layout.fieldStack} ${styles.taskDocDropZone} ${docsDragOver ? styles.taskDocDropZoneActive : ""}`.trim()}
-              onDragOver={event => {
+              onDragOver={(event) => {
                 event.preventDefault();
                 if (saving || docsBusy) return;
                 if (!docsDragOver) setDocsDragOver(true);
               }}
-              onDragEnter={event => {
+              onDragEnter={(event) => {
                 event.preventDefault();
                 if (saving || docsBusy) return;
                 setDocsDragOver(true);
               }}
-              onDragLeave={event => {
+              onDragLeave={(event) => {
                 event.preventDefault();
                 if (!event.currentTarget.contains(event.relatedTarget)) setDocsDragOver(false);
               }}
-              onDrop={event => {
+              onDrop={(event) => {
                 event.preventDefault();
                 setDocsDragOver(false);
                 if (saving || docsBusy) return;
@@ -1062,7 +1119,7 @@ export default function SalesTasksPanel({
                   multiple
                   accept={ATTACHMENT_ACCEPT}
                   className={styles.taskDocInput}
-                  onChange={e => {
+                  onChange={(e) => {
                     addPendingFiles(e.target.files);
                     e.target.value = "";
                   }}
@@ -1084,7 +1141,7 @@ export default function SalesTasksPanel({
                 <>
                   {existingDocuments.length > 0 ? (
                     <ul className={styles.taskDocList}>
-                      {existingDocuments.map(doc => (
+                      {existingDocuments.map((doc) => (
                         <li key={doc.id || doc.filePath} className={styles.taskDocItem}>
                           <a
                             href={toAbsoluteUrl(doc.filePath)}
@@ -1115,7 +1172,7 @@ export default function SalesTasksPanel({
                       optionsByKey={vaultOptionsByKey}
                       onOptionsChange={patchVaultFileOptions}
                       onRemoveFile={removePendingFileByKey}
-                      getRemoveAria={name => copy.documentsRemove || `Remove ${name}`}
+                      getRemoveAria={(name) => copy.documentsRemove || `Remove ${name}`}
                       hasClient={Boolean(clientId)}
                       disabled={saving || docsBusy}
                       copy={vaultArchiveCopy}
@@ -1151,13 +1208,15 @@ export default function SalesTasksPanel({
           <>
             <div className={layout.sectionHead}>
               <h3 className={layout.sectionTitle}>{modalCopy.creditsTitle || fieldsCopy.title}</h3>
-              <p className={layout.sectionDesc}>{modalCopy.creditsDesc || fieldsCopy.subtitle || ""}</p>
+              <p className={layout.sectionDesc}>
+                {modalCopy.creditsDesc || fieldsCopy.subtitle || ""}
+              </p>
             </div>
             <SalesCreditDebitFields
               copy={{
                 ...fieldsCopy,
                 alreadyDebited: creditAlreadyLabel || fieldsCopy.alreadyDebited,
-                alreadyTask: creditAlreadyLabel || fieldsCopy.alreadyTask
+                alreadyTask: creditAlreadyLabel || fieldsCopy.alreadyTask,
               }}
               supportCredit={supportCredit}
               enabled={creditEnabled}
@@ -1185,7 +1244,7 @@ export default function SalesTasksPanel({
         <div className={layout.overlay} onClick={closeModal} role="presentation">
           <div
             className={`${layout.shell} ${layout.shellMedium}`}
-            onClick={e => e.stopPropagation()}
+            onClick={(e) => e.stopPropagation()}
             role="dialog"
             aria-modal="true"
             aria-labelledby="sales-task-form-title"
@@ -1194,28 +1253,39 @@ export default function SalesTasksPanel({
             <header className={layout.header}>
               <div className={layout.headerMain}>
                 <div className={layout.headerIconWrap} aria-hidden>
-                  <Icon icon={isEditing ? "mdi:checkbox-marked-outline" : "mdi:checkbox-marked-circle-plus-outline"} />
+                  <Icon
+                    icon={
+                      isEditing
+                        ? "mdi:checkbox-marked-outline"
+                        : "mdi:checkbox-marked-circle-plus-outline"
+                    }
+                  />
                 </div>
                 <div className={layout.headerText}>
                   <p className={layout.eyebrow}>{modalCopy.eyebrow || copy.title}</p>
                   <h2 className={layout.title} id="sales-task-form-title">
                     {isEditing ? copy.edit : copy.add}
                   </h2>
-                  <p className={layout.subtitle}>{isEditing ? modalCopy.editSubtitle : modalCopy.createSubtitle}</p>
+                  <p className={layout.subtitle}>
+                    {isEditing ? modalCopy.editSubtitle : modalCopy.createSubtitle}
+                  </p>
                 </div>
               </div>
-              <button type="button" className={layout.closeBtn} onClick={closeModal} disabled={saving} aria-label={copy.cancel}>
+              <button
+                type="button"
+                className={layout.closeBtn}
+                onClick={closeModal}
+                disabled={saving}
+                aria-label={copy.cancel}
+              >
                 <FaTimes />
               </button>
             </header>
 
-            <form
-              className={styles.taskModalForm}
-              onSubmit={handleSubmit}
-            >
+            <form className={styles.taskModalForm} onSubmit={handleSubmit}>
               <div className={layout.body}>
                 <nav className={layout.nav} aria-label={modalCopy.sectionsAria || copy.title}>
-                  {formSections.map(section => (
+                  {formSections.map((section) => (
                     <button
                       key={section.id}
                       type="button"
@@ -1238,7 +1308,12 @@ export default function SalesTasksPanel({
               <footer className={layout.footer}>
                 <span className={layout.footerHint}>{footerSummary}</span>
                 <div className={layout.footerActions}>
-                  <button type="button" className={layout.ghostBtn} onClick={closeModal} disabled={saving}>
+                  <button
+                    type="button"
+                    className={layout.ghostBtn}
+                    onClick={closeModal}
+                    disabled={saving}
+                  >
                     {copy.cancel}
                   </button>
                   <button type="submit" className={layout.primaryBtn} disabled={!canSubmit}>
@@ -1264,7 +1339,7 @@ export default function SalesTasksPanel({
             </form>
           </div>
         </div>,
-        document.getElementById("modal-root") || document.body
+        document.getElementById("modal-root") || document.body,
       )
     : null;
 
@@ -1275,12 +1350,17 @@ export default function SalesTasksPanel({
           <Icon icon="mdi:checkbox-marked-outline" aria-hidden />
           <span>{copy.title}</span>
           <span className={styles.sectionMeta}>
-            {tasks.filter(t => t.done).length}/{tasks.length}
+            {tasks.filter((t) => t.done).length}/{tasks.length}
             {saving ? ` · ${copy.saving}` : ""}
           </span>
         </div>
         {canManageTasks ? (
-          <button type="button" className={styles.tasksAddTrigger} onClick={openCreateModal} disabled={saving}>
+          <button
+            type="button"
+            className={styles.tasksAddTrigger}
+            onClick={openCreateModal}
+            disabled={saving}
+          >
             <Icon icon="mdi:plus" aria-hidden />
             {copy.add}
           </button>
@@ -1291,11 +1371,12 @@ export default function SalesTasksPanel({
         <SortableContext items={taskIds} strategy={verticalListSortingStrategy}>
           <ul className={styles.taskChatList}>
             {tasks.length === 0 ? <li className={styles.taskChatEmpty}>{copy.empty}</li> : null}
-            {tasks.map(task => {
+            {tasks.map((task) => {
               const schedule = formatTaskSchedule(task, formatDateTime, copy.rangeJoiner);
               const typeLabel = typeLabels[task.eventType] || typeLabels[task.type] || null;
               const creditBalance = getTaskCreditBalance(sourceBalances, task.id);
-              const creditDebited = Boolean(creditBalance) || creditDebitedSources?.has?.(`task:${task.id}`);
+              const creditDebited =
+                Boolean(creditBalance) || creditDebitedSources?.has?.(`task:${task.id}`);
               const creditedCount = Number(creditBalance?.total) || (creditDebited ? 1 : 0);
               const assigneeList =
                 Array.isArray(task.assignees) && task.assignees.length > 0
@@ -1305,18 +1386,20 @@ export default function SalesTasksPanel({
                     : [];
               const assigneeLabels = assigneeList
                 .map(
-                  entry =>
-                    (entry.id && userOptions.find(u => u.id === String(entry.id))?.label) ||
+                  (entry) =>
+                    (entry.id && userOptions.find((u) => u.id === String(entry.id))?.label) ||
                     entry.label ||
-                    entry.id
+                    entry.id,
                 )
                 .filter(Boolean);
-              const avatarLabel = assigneeLabels[0] || task.createdByLabel || copy.unknownAuthor || "?";
+              const avatarLabel =
+                assigneeLabels[0] || task.createdByLabel || copy.unknownAuthor || "?";
               const createdRelative = formatRelativeLabel(task.createdAt, copy);
               const updatedRelative = formatRelativeLabel(task.updatedAt || task.createdAt, copy);
               const docs = Array.isArray(task.documents) ? task.documents : [];
               const equipmentLabel =
-                (task.equipmentId && equipmentOptions.find(eq => eq.id === String(task.equipmentId))?.label) ||
+                (task.equipmentId &&
+                  equipmentOptions.find((eq) => eq.id === String(task.equipmentId))?.label) ||
                 task.equipmentLabel ||
                 null;
               const taskId = String(task.id);
@@ -1337,22 +1420,26 @@ export default function SalesTasksPanel({
                     <div className={styles.taskGlpiMetaRow}>
                       {createdRelative ? (
                         <span className={styles.taskGlpiMetaPill}>
-                          {copy.createdBy} : <Icon icon="mdi:clock-outline" aria-hidden /> {createdRelative}
+                          {copy.createdBy} : <Icon icon="mdi:clock-outline" aria-hidden />{" "}
+                          {createdRelative}
                           {task.createdByLabel ? (
                             <>
                               {" "}
-                              {copy.byAuthor} <Icon icon="mdi:account-outline" aria-hidden /> {task.createdByLabel}
+                              {copy.byAuthor} <Icon icon="mdi:account-outline" aria-hidden />{" "}
+                              {task.createdByLabel}
                             </>
                           ) : null}
                         </span>
                       ) : null}
                       {updatedRelative ? (
                         <span className={styles.taskGlpiMetaPill}>
-                          {copy.updatedBy} : <Icon icon="mdi:clock-outline" aria-hidden /> {updatedRelative}
+                          {copy.updatedBy} : <Icon icon="mdi:clock-outline" aria-hidden />{" "}
+                          {updatedRelative}
                           {task.updatedByLabel ? (
                             <>
                               {" "}
-                              {copy.byAuthor} <Icon icon="mdi:account-outline" aria-hidden /> {task.updatedByLabel}
+                              {copy.byAuthor} <Icon icon="mdi:account-outline" aria-hidden />{" "}
+                              {task.updatedByLabel}
                             </>
                           ) : null}
                         </span>
@@ -1360,7 +1447,11 @@ export default function SalesTasksPanel({
                     </div>
 
                     <div className={styles.taskGlpiBody}>
-                      <Icon icon="mdi:wrench-outline" className={styles.taskGlpiWatermark} aria-hidden />
+                      <Icon
+                        icon="mdi:wrench-outline"
+                        className={styles.taskGlpiWatermark}
+                        aria-hidden
+                      />
                       {canManageTasks ? (
                         <button
                           type="button"
@@ -1374,7 +1465,9 @@ export default function SalesTasksPanel({
                       ) : (
                         <span className={styles.taskGlpiTitle}>{task.label}</span>
                       )}
-                      {task.description ? <p className={styles.taskGlpiDescription}>{task.description}</p> : null}
+                      {task.description ? (
+                        <p className={styles.taskGlpiDescription}>{task.description}</p>
+                      ) : null}
                     </div>
 
                     <div className={styles.taskGlpiFooter}>
@@ -1396,7 +1489,7 @@ export default function SalesTasksPanel({
                         {equipmentLabel || copy.equipmentNone}
                       </span>
                       {docs.length > 0 ? (
-                        docs.map(doc => (
+                        docs.map((doc) => (
                           <a
                             key={doc.id || doc.filePath}
                             href={toAbsoluteUrl(doc.filePath)}
@@ -1410,7 +1503,10 @@ export default function SalesTasksPanel({
                           </a>
                         ))
                       ) : (
-                        <span className={`${styles.taskGlpiTag} ${styles.taskGlpiTagMuted}`} title={copy.documents}>
+                        <span
+                          className={`${styles.taskGlpiTag} ${styles.taskGlpiTagMuted}`}
+                          title={copy.documents}
+                        >
                           <Icon icon="mdi:paperclip" aria-hidden />
                           {copy.documentsEmpty}
                         </span>
@@ -1420,17 +1516,29 @@ export default function SalesTasksPanel({
                           className={`${styles.taskGlpiTag} ${creditDebited ? styles.taskGlpiTagCredit : styles.taskGlpiTagMuted}`.trim()}
                           title={
                             creditDebited
-                              ? interpolate(copy.creditsDebitedCount || creditAlreadyLabel || copy.creditsDebited || "{count}", {
-                                  count: String(creditedCount)
-                                })
+                              ? interpolate(
+                                  copy.creditsDebitedCount ||
+                                    creditAlreadyLabel ||
+                                    copy.creditsDebited ||
+                                    "{count}",
+                                  {
+                                    count: String(creditedCount),
+                                  },
+                                )
                               : copy.creditsNotDebited
                           }
                         >
                           <Icon icon="mdi:ticket-percent-outline" aria-hidden />
                           {creditDebited
-                            ? interpolate(copy.creditsDebitedCount || creditAlreadyLabel || copy.creditsDebited || "{count}", {
-                                count: String(creditedCount)
-                              })
+                            ? interpolate(
+                                copy.creditsDebitedCount ||
+                                  creditAlreadyLabel ||
+                                  copy.creditsDebited ||
+                                  "{count}",
+                                {
+                                  count: String(creditedCount),
+                                },
+                              )
                             : copy.creditsNotDebited}
                         </span>
                       ) : null}

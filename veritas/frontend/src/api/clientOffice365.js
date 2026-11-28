@@ -2,11 +2,11 @@ import API_BASE_URL from "../config";
 const BASE_URL = `${API_BASE_URL}/client-office365`;
 export async function getClientOffice365Credentials(clientId) {
   const res = await fetch(`${BASE_URL}/${clientId}`, {
-    credentials: "include"
+    credentials: "include",
   });
   if (!res.ok) {
     const errorData = await res.json().catch(() => ({
-      error: "Unknown error"
+      error: "Unknown error",
     }));
     throw new Error(errorData.error || "Error fetching credentials");
   }
@@ -26,14 +26,14 @@ export async function saveClientOffice365Credentials(clientId, credentials) {
   const res = await fetch(`${BASE_URL}/${clientId}`, {
     method: "POST",
     headers: {
-      "Content-Type": "application/json"
+      "Content-Type": "application/json",
     },
     credentials: "include",
-    body: JSON.stringify(credentials)
+    body: JSON.stringify(credentials),
   });
   if (!res.ok) {
     const errorData = await res.json().catch(() => ({
-      error: "Unknown error"
+      error: "Unknown error",
     }));
     throw new Error(errorData.error || "Error saving credentials");
   }
@@ -43,11 +43,11 @@ export async function deleteClientOffice365Credentials(clientId, credentialId = 
   const url = credentialId ? `${BASE_URL}/${clientId}/${credentialId}` : `${BASE_URL}/${clientId}`;
   const res = await fetch(url, {
     method: "DELETE",
-    credentials: "include"
+    credentials: "include",
   });
   if (!res.ok) {
     const errorData = await res.json().catch(() => ({
-      error: "Unknown error"
+      error: "Unknown error",
     }));
     throw new Error(errorData.error || "Error deleting credentials");
   }
@@ -58,11 +58,11 @@ export async function testClientOffice365Connection(clientId, credentialId = nul
   if (credentialId) params.set("credentialId", String(credentialId));
   const query = params.toString();
   const res = await fetch(`${BASE_URL}/${clientId}/test${query ? `?${query}` : ""}`, {
-    credentials: "include"
+    credentials: "include",
   });
   if (!res.ok) {
     const errorData = await res.json().catch(() => ({
-      error: "Unknown error"
+      error: "Unknown error",
     }));
     throw new Error(errorData.error || "Error testing connection");
   }
@@ -72,14 +72,14 @@ export async function testOffice365ConnectionWithCredentials(credentials) {
   const res = await fetch(`${BASE_URL}/test-credentials`, {
     method: "POST",
     headers: {
-      "Content-Type": "application/json"
+      "Content-Type": "application/json",
     },
     credentials: "include",
-    body: JSON.stringify(credentials)
+    body: JSON.stringify(credentials),
   });
   if (!res.ok) {
     const errorData = await res.json().catch(() => ({
-      error: "Unknown error"
+      error: "Unknown error",
     }));
     throw new Error(errorData.error || "Error testing connection");
   }
@@ -90,11 +90,11 @@ export async function getClientSecretExpiration(clientId, credentialId = null) {
   if (credentialId) params.set("credentialId", String(credentialId));
   const query = params.toString();
   const res = await fetch(`${BASE_URL}/${clientId}/secret-expiration${query ? `?${query}` : ""}`, {
-    credentials: "include"
+    credentials: "include",
   });
   if (!res.ok) {
     const errorData = await res.json().catch(() => ({
-      error: "Unknown error"
+      error: "Unknown error",
     }));
     throw new Error(errorData.error || "Error fetching expiration date");
   }
@@ -102,11 +102,11 @@ export async function getClientSecretExpiration(clientId, credentialId = null) {
 }
 export async function getClientAzureStats(clientId) {
   const res = await fetch(`${API_BASE_URL}/office365/stats/saved/${clientId}`, {
-    credentials: "include"
+    credentials: "include",
   });
   if (!res.ok) {
     const errorData = await res.json().catch(() => ({
-      error: "Unknown error"
+      error: "Unknown error",
     }));
     throw new Error(errorData.error || "Error fetching statistics");
   }
@@ -118,12 +118,15 @@ export async function getClientMfaDetails(clientId, options = {}) {
   if (options.azureCredentialId) params.set("azureCredentialId", String(options.azureCredentialId));
   if (options.tenantId) params.set("tenantId", String(options.tenantId));
   const query = params.toString();
-  const res = await fetch(`${API_BASE_URL}/office365/mfa-details/${clientId}${query ? `?${query}` : ""}`, {
-    credentials: "include"
-  });
+  const res = await fetch(
+    `${API_BASE_URL}/office365/mfa-details/${clientId}${query ? `?${query}` : ""}`,
+    {
+      credentials: "include",
+    },
+  );
   if (!res.ok) {
     const errorData = await res.json().catch(() => ({
-      error: "Unknown error"
+      error: "Unknown error",
     }));
     throw new Error(errorData.error || "Error fetching MFA details");
   }

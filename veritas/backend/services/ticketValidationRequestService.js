@@ -1,8 +1,14 @@
 import { pool } from "../database/db.js";
 import { ensureTicketValidationRequestsSchema } from "./ensureTicketValidationRequestsSchema.js";
 import { logTicketActivity } from "./ticketActivityService.js";
-import { notifyTicketValidationRequested, notifyTicketValidationResponded } from "./systemNotificationService.js";
-import { notifyInAppTicketValidationRequested, notifyInAppTicketValidationResponded } from "./userNotificationService.js";
+import {
+  notifyTicketValidationRequested,
+  notifyTicketValidationResponded,
+} from "./systemNotificationService.js";
+import {
+  notifyInAppTicketValidationRequested,
+  notifyInAppTicketValidationResponded,
+} from "./userNotificationService.js";
 import { isSalesTicket } from "./supportCredits.js";
 
 function mapValidationRow(row) {
@@ -20,7 +26,7 @@ function mapValidationRow(row) {
     respondedAt: row.responded_at || null,
     createdAt: row.created_at,
     updatedAt: row.updated_at,
-    isPending: String(row.status || "") === "pending"
+    isPending: String(row.status || "") === "pending",
   };
 }
 
@@ -31,7 +37,7 @@ async function resolveUserDisplayName(userId) {
      FROM v_b_users
      WHERE id = $1
      LIMIT 1`,
-    [userId]
+    [userId],
   );
   return result.rows[0]?.display_name || null;
 }
@@ -61,7 +67,7 @@ export async function createTicketValidationRequest({
   ticket = null,
   requestedByUserId,
   validatorUserId,
-  message = ""
+  message = "",
 } = {}) {
   const ready = await ensureTicketValidationRequestsSchema();
   if (!ready) {
@@ -86,20 +92,24 @@ export async function createTicketValidationRequest({
     err.status = 400;
     throw err;
   }
-  const userCheck = await pool.query(`SELECT id FROM v_b_users WHERE id = $1 LIMIT 1`, [validatorId]);
+  const userCheck = await pool.query(`SELECT id FROM v_b_users WHERE id = $1 LIMIT 1`, [
+    validatorId,
+  ]);
   if (!userCheck.rows.length) {
     const err = new Error("Validator not found");
     err.status = 404;
     throw err;
   }
 
-  const note = String(message || "").trim().slice(0, 2000);
+  const note = String(message || "")
+    .trim()
+    .slice(0, 2000);
   const insert = await pool.query(
     `INSERT INTO v_b_ticket_validation_requests
        (ticket_id, requested_by_user_id, validator_user_id, message, status, created_at, updated_at)
      VALUES ($1, $2, $3, $4, 'pending', NOW(), NOW())
      RETURNING *`,
-    [ticketId, requestedByUserId || null, validatorId, note || null]
+    [ticketId, requestedByUserId || null, validatorId, note || null],
   );
   const row = insert.rows[0];
   const validatorName = await resolveUserDisplayName(validatorId);
@@ -116,8 +126,8 @@ export async function createTicketValidationRequest({
       validationRequestId: row.id,
       validatorUserId: validatorId,
       validatorName,
-      message: note || null
-    }
+      message: note || null,
+    },
   });
 
   const ticketFamily = isSalesTicket(ticket?.type, ticket?.category) ? "sales" : "support";
@@ -127,25 +137,25 @@ export async function createTicketValidationRequest({
     validatorUserId: validatorId,
     requestedByUserId,
     message: note,
-    ticketFamily
+    ticketFamily,
   });
   await notifyTicketValidationRequested({
     ticketId,
     validatorUserId: validatorId,
     extraContext: {
       agent: {
-        username: requesterName || ""
+        username: requesterName || "",
       },
       validation: {
-        message: note || ""
-      }
-    }
+        message: note || "",
+      },
+    },
   }).catch(() => {});
 
   return mapValidationRow({
     ...row,
     requested_by_name: requesterName,
-    validator_name: validatorName
+    validator_name: validatorName,
   });
 }
 
@@ -155,7 +165,7 @@ export async function updateTicketValidationRequest({
   actorUserId,
   validatorUserId,
   message = "",
-  ticket = null
+  ticket = null,
 } = {}) {
   const ready = await ensureTicketValidationRequestsSchema();
   if (!ready) {
@@ -165,7 +175,7 @@ export async function updateTicketValidationRequest({
   }
   const existing = await pool.query(
     `SELECT * FROM v_b_ticket_validation_requests WHERE id = $1 AND ticket_id = $2 LIMIT 1`,
-    [validationRequestId, ticketId]
+    [validationRequestId, ticketId],
   );
   if (!existing.rows.length) {
     const err = new Error("Validation request not found");
@@ -190,14 +200,18 @@ export async function updateTicketValidationRequest({
     err.status = 400;
     throw err;
   }
-  const userCheck = await pool.query(`SELECT id FROM v_b_users WHERE id = $1 LIMIT 1`, [validatorId]);
+  const userCheck = await pool.query(`SELECT id FROM v_b_users WHERE id = $1 LIMIT 1`, [
+    validatorId,
+  ]);
   if (!userCheck.rows.length) {
     const err = new Error("Validator not found");
     err.status = 404;
     throw err;
   }
 
-  const note = String(message || "").trim().slice(0, 2000);
+  const note = String(message || "")
+    .trim()
+    .slice(0, 2000);
   const previousValidatorId = String(current.validator_user_id || "");
   const validatorChanged = previousValidatorId !== validatorId;
   const messageChanged = String(current.message || "") !== note;
@@ -208,7 +222,7 @@ export async function updateTicketValidationRequest({
     return mapValidationRow({
       ...current,
       requested_by_name: requesterName,
-      validator_name: validatorName
+      validator_name: validatorName,
     });
   }
 
@@ -219,7 +233,7 @@ export async function updateTicketValidationRequest({
          updated_at = NOW()
      WHERE id = $3
      RETURNING *`,
-    [validatorId, note || null, validationRequestId]
+    [validatorId, note || null, validationRequestId],
   );
   const row = updated.rows[0];
   const validatorName = await resolveUserDisplayName(validatorId);
@@ -237,8 +251,8 @@ export async function updateTicketValidationRequest({
       previousValidatorUserId: previousValidatorId,
       validatorUserId: validatorId,
       validatorName,
-      message: note || null
-    }
+      message: note || null,
+    },
   });
 
   const ticketFamily = isSalesTicket(ticket?.type, ticket?.category) ? "sales" : "support";
@@ -249,26 +263,26 @@ export async function updateTicketValidationRequest({
       validatorUserId: validatorId,
       requestedByUserId: actorUserId || row.requested_by_user_id,
       message: note,
-      ticketFamily
+      ticketFamily,
     });
     await notifyTicketValidationRequested({
       ticketId,
       validatorUserId: validatorId,
       extraContext: {
         agent: {
-          username: requesterName || ""
+          username: requesterName || "",
         },
         validation: {
-          message: note || ""
-        }
-      }
+          message: note || "",
+        },
+      },
     }).catch(() => {});
   }
 
   return mapValidationRow({
     ...row,
     requested_by_name: requesterName,
-    validator_name: validatorName
+    validator_name: validatorName,
   });
 }
 
@@ -278,7 +292,7 @@ export async function respondTicketValidationRequest({
   actorUserId,
   decision,
   responseMessage = "",
-  ticket = null
+  ticket = null,
 } = {}) {
   const ready = await ensureTicketValidationRequestsSchema();
   if (!ready) {
@@ -294,7 +308,7 @@ export async function respondTicketValidationRequest({
   }
   const existing = await pool.query(
     `SELECT * FROM v_b_ticket_validation_requests WHERE id = $1 AND ticket_id = $2 LIMIT 1`,
-    [validationRequestId, ticketId]
+    [validationRequestId, ticketId],
   );
   if (!existing.rows.length) {
     const err = new Error("Validation request not found");
@@ -313,7 +327,9 @@ export async function respondTicketValidationRequest({
     throw err;
   }
 
-  const note = String(responseMessage || "").trim().slice(0, 2000);
+  const note = String(responseMessage || "")
+    .trim()
+    .slice(0, 2000);
   const updated = await pool.query(
     `UPDATE v_b_ticket_validation_requests
      SET status = $1,
@@ -322,7 +338,7 @@ export async function respondTicketValidationRequest({
          updated_at = NOW()
      WHERE id = $3
      RETURNING *`,
-    [status, note || null, validationRequestId]
+    [status, note || null, validationRequestId],
   );
   const row = updated.rows[0];
   const validatorName = await resolveUserDisplayName(actorUserId);
@@ -339,8 +355,8 @@ export async function respondTicketValidationRequest({
       validationRequestId: row.id,
       validatorUserId: row.validator_user_id,
       validatorName,
-      responseMessage: note || null
-    }
+      responseMessage: note || null,
+    },
   });
 
   const ticketFamily = isSalesTicket(ticket?.type, ticket?.category) ? "sales" : "support";
@@ -352,7 +368,7 @@ export async function respondTicketValidationRequest({
       validatorUserId: actorUserId,
       decision: status,
       responseMessage: note,
-      ticketFamily
+      ticketFamily,
     });
     await notifyTicketValidationResponded({
       ticketId,
@@ -361,15 +377,15 @@ export async function respondTicketValidationRequest({
         validation: {
           validator: validatorName || "",
           decision: status === "approved" ? "approuvé" : "refusé",
-          message: note || ""
-        }
-      }
+          message: note || "",
+        },
+      },
     }).catch(() => {});
   }
 
   return mapValidationRow({
     ...row,
     requested_by_name: requesterName,
-    validator_name: validatorName
+    validator_name: validatorName,
   });
 }

@@ -30,13 +30,13 @@ const FORM_MODALS = {
       sections: {
         source: {
           label: "Source",
-          description: "Nom et URL"
+          description: "Nom et URL",
         },
         display: {
           label: "Affichage",
-          description: "Langue, catégorie et ordre"
-        }
-      }
+          description: "Langue, catégorie et ordre",
+        },
+      },
     },
     contractModuleOptionForm: {
       eyebrow: "Options contrat",
@@ -47,17 +47,20 @@ const FORM_MODALS = {
       editSubtitle: "Mettez à jour le libellé, l'icône ou la visibilité de cette option.",
       sectionsAria: "Sections de l'option de contrat",
       identityTitle: "Identité",
-      identityDesc: "Le libellé est visible dans l'application. La clé technique reste stable pour les données existantes.",
+      identityDesc:
+        "Le libellé est visible dans l'application. La clé technique reste stable pour les données existantes.",
       moduleKeyLabel: "Clé technique",
       moduleKeyPlaceholder: "Ex. Support",
-      moduleKeyHintCreate: "Optionnel. Laissez vide pour génération automatique (ex. Support, Curatif).",
+      moduleKeyHintCreate:
+        "Optionnel. Laissez vide pour génération automatique (ex. Support, Curatif).",
       moduleKeyHintEdit: "Non modifiable après création.",
       displayLabel: "Libellé affiché",
       displayLabelPlaceholder: "Ex. Support 24/7",
       presentationTitle: "Présentation",
       presentationDesc: "Personnalisez l'icône et l'ordre d'affichage sur les fiches entreprise.",
       optionActiveLabel: "Option active",
-      optionActiveHint: "Une option masquée conserve ses données mais n'apparaît plus dans l'application.",
+      optionActiveHint:
+        "Une option masquée conserve ses données mais n'apparaît plus dans l'application.",
       iconChangeLabel: "Changer l'icône",
       iconSearchPlaceholder: "Rechercher une icône…",
       iconSearchAria: "Rechercher une icône",
@@ -67,21 +70,23 @@ const FORM_MODALS = {
       sections: {
         identity: {
           label: "Identité",
-          description: "Clé et libellé"
+          description: "Clé et libellé",
         },
         presentation: {
           label: "Présentation",
-          description: "Icône et ordre"
-        }
-      }
+          description: "Icône et ordre",
+        },
+      },
     },
     equipmentFamilyForm: {
       createTitle: "Nouvelle famille de matériel",
       editTitle: "Modifier {name}",
       editFallback: "la famille",
       subtitle: "Configurez le type de matériel, ses champs et son affichage sur la cartographie.",
-      systemSubtitle: "Ajoutez des champs personnalisés à cette famille intégrée. Les champs d'origine restent inchangés.",
-      systemFieldsDesc: "Ajoutez des champs personnalisés. Les champs intégrés restent visibles ci-dessous, en lecture seule.",
+      systemSubtitle:
+        "Ajoutez des champs personnalisés à cette famille intégrée. Les champs d'origine restent inchangés.",
+      systemFieldsDesc:
+        "Ajoutez des champs personnalisés. Les champs intégrés restent visibles ci-dessous, en lecture seule.",
       builtinFieldsTitle: "Champs intégrés",
       builtinFieldsDesc: "Ces champs sont fournis par Veritas. Ils ne sont pas modifiables ici.",
       builtinFieldBadge: "Intégré",
@@ -94,9 +99,11 @@ const FORM_MODALS = {
       sortOrderLabel: "Ordre d'affichage",
       enabledLabel: "Activée",
       fieldsTitle: "Champs du formulaire",
-      fieldsDesc: "Définissez les informations à renseigner pour chaque matériel de cette famille. Ajoutez des sections pour regrouper les champs.",
+      fieldsDesc:
+        "Définissez les informations à renseigner pour chaque matériel de cette famille. Ajoutez des sections pour regrouper les champs.",
       noFields: "Aucun champ défini.",
-      fieldOrderHint: "Glissez les champs et sections pour définir l'ordre d'affichage dans le formulaire.",
+      fieldOrderHint:
+        "Glissez les champs et sections pour définir l'ordre d'affichage dans le formulaire.",
       addSection: "Ajouter une section",
       sectionLabelPlaceholder: "Titre de la section",
       sectionBadge: "Section",
@@ -107,8 +114,10 @@ const FORM_MODALS = {
       fieldTypeCol: "Type",
       mapTitle: "Cartographie",
       mapDesc: "Choisissez l’icône de cette famille sur la fiche entreprise.",
-      mapManagedElsewhere: "La forme des tuiles se configure dans Administration → Configuration fiche → Familles matériel.",
-      mapPreviewHint: "Glissez un hexagone sur un autre pour les échanger, ou sur une case vide pour le déplacer.",
+      mapManagedElsewhere:
+        "La forme des tuiles se configure dans Administration → Configuration fiche → Familles matériel.",
+      mapPreviewHint:
+        "Glissez un hexagone sur un autre pour les échanger, ou sur une case vide pour le déplacer.",
       mapMoveHint: "Cliquez un hexagone pour le sélectionner, puis utilisez les flèches.",
       mapBrickHint: "Cette famille s'affiche en brique latérale, pas sur le nid d'abeille.",
       selectedHexLabel: "Sélectionné",
@@ -123,7 +132,7 @@ const FORM_MODALS = {
         rounded: "Carré arrondi",
         circle: "Cercle",
         pentagon: "Pentagone",
-        octagon: "Octogone"
+        octagon: "Octogone",
       },
       displayModeLabel: "Mode d'affichage",
       positionQLabel: "Position Q (optionnel)",
@@ -135,26 +144,26 @@ const FORM_MODALS = {
         number: "Nombre",
         boolean: "Oui / Non",
         select: "Liste déroulante",
-        section: "Section"
+        section: "Section",
       },
       displayModes: {
         hexagon: "Hexagone (cartographie)",
-        brick: "Brique latérale"
+        brick: "Brique latérale",
       },
       sections: {
         identity: {
           label: "Identité",
-          description: "Nom et affichage"
+          description: "Nom et affichage",
         },
         fields: {
           label: "Champs",
-          description: "Formulaire de saisie"
+          description: "Formulaire de saisie",
         },
         map: {
           label: "Cartographie",
-          description: "Hexagone et position"
-        }
-      }
+          description: "Hexagone et position",
+        },
+      },
     },
     profileForm: {
       eyebrow: "Profils d'accès",
@@ -162,7 +171,8 @@ const FORM_MODALS = {
       subtitle: "Créez un profil dérivé avec droits et héritage configurable.",
       sectionsAria: "Sections du profil",
       generalTitle: "Informations",
-      generalDesc: "L'identifiant technique est permanent ; le libellé sert à l'affichage dans l'administration.",
+      generalDesc:
+        "L'identifiant technique est permanent ; le libellé sert à l'affichage dans l'administration.",
       nameLabel: "Identifiant",
       namePlaceholder: "agent",
       labelField: "Description",
@@ -172,18 +182,19 @@ const FORM_MODALS = {
       parentLabel: "Profil parent",
       noParent: "Aucun · profil autonome",
       defaultRightsLabel: "Droits par défaut",
-      defaultRightsHint: "Les nouveaux profils activent contrats et contacts par défaut. Ajustez les droits dans la matrice d'accès.",
+      defaultRightsHint:
+        "Les nouveaux profils activent contrats et contacts par défaut. Ajustez les droits dans la matrice d'accès.",
       createBtn: "Créer le profil",
       sections: {
         general: {
           label: "Général",
-          description: "Identifiant et libellé"
+          description: "Identifiant et libellé",
         },
         inheritance: {
           label: "Héritage",
-          description: "Profil parent"
-        }
-      }
+          description: "Profil parent",
+        },
+      },
     },
     webhookForm: {
       eyebrow: "Webhooks notifications",
@@ -208,13 +219,13 @@ const FORM_MODALS = {
       sections: {
         type: {
           label: "Type",
-          description: "Canal de destination"
+          description: "Canal de destination",
         },
         config: {
           label: "Configuration",
-          description: "Nom, URL et test"
-        }
-      }
+          description: "Nom, URL et test",
+        },
+      },
     },
     agentForm: {
       eyebrow: "Gestion des agents",
@@ -224,7 +235,8 @@ const FORM_MODALS = {
       editSubtitle: "Mettez à jour les coordonnées, le profil, la sécurité et la MFA.",
       sectionsAria: "Sections de l'agent",
       identityTitle: "Identité",
-      identityDescCreate: "Renseignez l'adresse email de connexion et un nom d'utilisateur optionnel.",
+      identityDescCreate:
+        "Renseignez l'adresse email de connexion et un nom d'utilisateur optionnel.",
       identityDescEdit: "Mettez à jour l'adresse email et le nom d'utilisateur de l'agent.",
       emailLabel: "Adresse email",
       emailPlaceholder: "exemple@domaine.com",
@@ -233,21 +245,24 @@ const FORM_MODALS = {
       accountActiveLabel: "Compte actif",
       securityTitle: "Sécurité",
       securityDescCreate: "Définissez un mot de passe initial (minimum 6 caractères).",
-      securityDescEdit: "Laissez vide pour conserver le mot de passe actuel, ou saisissez-en un nouveau (minimum 6 caractères).",
+      securityDescEdit:
+        "Laissez vide pour conserver le mot de passe actuel, ou saisissez-en un nouveau (minimum 6 caractères).",
       passwordLabel: "Mot de passe",
       passwordPlaceholderCreate: "Minimum 6 caractères",
       passwordPlaceholderEdit: "Laisser vide pour ne pas changer",
       passwordConfirmLabel: "Confirmation",
       passwordConfirmPlaceholder: "Répéter le mot de passe",
       accessTitle: "Profil d'accès",
-      accessDesc: "Assignez un ou plusieurs profils. Le profil actif détermine les droits et modules visibles.",
+      accessDesc:
+        "Assignez un ou plusieurs profils. Le profil actif détermine les droits et modules visibles.",
       profileLabel: "Profil assigné",
       profilesLabel: "Profils assignés",
       profilesPlaceholder: "Rechercher un profil…",
       profilesEmpty: "Aucun profil sélectionné",
       profilesNoResults: "Aucun profil trouvé",
       activeProfileLabel: "Profil actif",
-      activeProfileHint: "Profil utilisé à la connexion. L’agent peut en changer depuis le menu Compte.",
+      activeProfileHint:
+        "Profil utilisé à la connexion. L’agent peut en changer depuis le menu Compte.",
       mfaTitle: "Authentification MFA",
       mfaDesc: "État de l'authentification à deux facteurs pour cet agent.",
       mfaHintEnabled: "Cet agent doit saisir un code TOTP à chaque connexion.",
@@ -264,22 +279,22 @@ const FORM_MODALS = {
       sections: {
         identity: {
           label: "Identité",
-          description: "Email et nom"
+          description: "Email et nom",
         },
         security: {
           label: "Sécurité",
-          description: "Mot de passe"
+          description: "Mot de passe",
         },
         access: {
           label: "Accès",
-          description: "Profil assigné"
+          description: "Profil assigné",
         },
         mfa: {
           label: "MFA",
-          description: "Authentification"
-        }
-      }
-    }
+          description: "Authentification",
+        },
+      },
+    },
   },
   en: {
     techNewsFeedForm: {
@@ -311,13 +326,13 @@ const FORM_MODALS = {
       sections: {
         source: {
           label: "Source",
-          description: "Name and URL"
+          description: "Name and URL",
         },
         display: {
           label: "Display",
-          description: "Language, category and order"
-        }
-      }
+          description: "Language, category and order",
+        },
+      },
     },
     contractModuleOptionForm: {
       eyebrow: "Contract options",
@@ -328,7 +343,8 @@ const FORM_MODALS = {
       editSubtitle: "Update the label, icon or visibility of this option.",
       sectionsAria: "Contract option sections",
       identityTitle: "Identity",
-      identityDesc: "The label is visible in the app. The technical key stays stable for existing data.",
+      identityDesc:
+        "The label is visible in the app. The technical key stays stable for existing data.",
       moduleKeyLabel: "Technical key",
       moduleKeyPlaceholder: "e.g. Support",
       moduleKeyHintCreate: "Optional. Leave empty for auto-generation (e.g. Support, Curative).",
@@ -348,13 +364,13 @@ const FORM_MODALS = {
       sections: {
         identity: {
           label: "Identity",
-          description: "Key and label"
+          description: "Key and label",
         },
         presentation: {
           label: "Presentation",
-          description: "Icon and order"
-        }
-      }
+          description: "Icon and order",
+        },
+      },
     },
     equipmentFamilyForm: {
       createTitle: "New equipment family",
@@ -362,7 +378,8 @@ const FORM_MODALS = {
       editFallback: "the family",
       subtitle: "Configure equipment type, fields and map display.",
       systemSubtitle: "Add custom fields to this built-in family. Original fields stay unchanged.",
-      systemFieldsDesc: "Add custom fields. Built-in fields stay visible below and cannot be edited here.",
+      systemFieldsDesc:
+        "Add custom fields. Built-in fields stay visible below and cannot be edited here.",
       builtinFieldsTitle: "Built-in fields",
       builtinFieldsDesc: "These fields are provided by Veritas. They cannot be edited here.",
       builtinFieldBadge: "Built-in",
@@ -375,7 +392,8 @@ const FORM_MODALS = {
       sortOrderLabel: "Display order",
       enabledLabel: "Enabled",
       fieldsTitle: "Form fields",
-      fieldsDesc: "Define information to capture for each device in this family. Add sections to group related fields.",
+      fieldsDesc:
+        "Define information to capture for each device in this family. Add sections to group related fields.",
       noFields: "No fields defined.",
       fieldOrderHint: "Drag fields and sections to set the order shown in the equipment form.",
       addSection: "Add a section",
@@ -388,7 +406,8 @@ const FORM_MODALS = {
       fieldTypeCol: "Type",
       mapTitle: "Map",
       mapDesc: "Choose the icon for this family on the company record.",
-      mapManagedElsewhere: "Tile shape is configured in Administration → Record configuration → Equipment families.",
+      mapManagedElsewhere:
+        "Tile shape is configured in Administration → Record configuration → Equipment families.",
       mapPreviewHint: "Drag a hexagon onto another to swap, or onto an empty cell to move it.",
       mapMoveHint: "Click a hexagon to select it, then use the arrows.",
       mapBrickHint: "This family appears as a side brick, not on the honeycomb.",
@@ -404,7 +423,7 @@ const FORM_MODALS = {
         rounded: "Rounded square",
         circle: "Circle",
         pentagon: "Pentagon",
-        octagon: "Octagon"
+        octagon: "Octagon",
       },
       displayModeLabel: "Display mode",
       positionQLabel: "Position Q (optional)",
@@ -416,26 +435,26 @@ const FORM_MODALS = {
         number: "Number",
         boolean: "Yes / No",
         select: "Dropdown list",
-        section: "Section"
+        section: "Section",
       },
       displayModes: {
         hexagon: "Hexagon (map)",
-        brick: "Side brick"
+        brick: "Side brick",
       },
       sections: {
         identity: {
           label: "Identity",
-          description: "Name and display"
+          description: "Name and display",
         },
         fields: {
           label: "Fields",
-          description: "Input form"
+          description: "Input form",
         },
         map: {
           label: "Map",
-          description: "Hexagon and position"
-        }
-      }
+          description: "Hexagon and position",
+        },
+      },
     },
     profileForm: {
       eyebrow: "Access profiles",
@@ -449,22 +468,24 @@ const FORM_MODALS = {
       labelField: "Description",
       labelPlaceholder: "e.g. Standard technician access",
       inheritanceTitle: "Rights inheritance",
-      inheritanceDesc: "A child profile inherits rights from the parent profile (e.g. Agent, Admin).",
+      inheritanceDesc:
+        "A child profile inherits rights from the parent profile (e.g. Agent, Admin).",
       parentLabel: "Parent profile",
       noParent: "None · standalone profile",
       defaultRightsLabel: "Default rights",
-      defaultRightsHint: "New profiles enable contracts and contacts by default. Adjust rights in the access matrix.",
+      defaultRightsHint:
+        "New profiles enable contracts and contacts by default. Adjust rights in the access matrix.",
       createBtn: "Create profile",
       sections: {
         general: {
           label: "General",
-          description: "Identifier and label"
+          description: "Identifier and label",
         },
         inheritance: {
           label: "Inheritance",
-          description: "Parent profile"
-        }
-      }
+          description: "Parent profile",
+        },
+      },
     },
     webhookForm: {
       eyebrow: "Notification webhooks",
@@ -489,13 +510,13 @@ const FORM_MODALS = {
       sections: {
         type: {
           label: "Type",
-          description: "Destination channel"
+          description: "Destination channel",
         },
         config: {
           label: "Configuration",
-          description: "Name, URL and test"
-        }
-      }
+          description: "Name, URL and test",
+        },
+      },
     },
     agentForm: {
       eyebrow: "Agent management",
@@ -514,14 +535,16 @@ const FORM_MODALS = {
       accountActiveLabel: "Active account",
       securityTitle: "Security",
       securityDescCreate: "Set an initial password (minimum 6 characters).",
-      securityDescEdit: "Leave blank to keep the current password, or enter a new one (minimum 6 characters).",
+      securityDescEdit:
+        "Leave blank to keep the current password, or enter a new one (minimum 6 characters).",
       passwordLabel: "Password",
       passwordPlaceholderCreate: "Minimum 6 characters",
       passwordPlaceholderEdit: "Leave blank to keep unchanged",
       passwordConfirmLabel: "Confirmation",
       passwordConfirmPlaceholder: "Repeat password",
       accessTitle: "Access profile",
-      accessDesc: "Assign one or more profiles. The active profile controls rights and visible modules.",
+      accessDesc:
+        "Assign one or more profiles. The active profile controls rights and visible modules.",
       profileLabel: "Assigned profile",
       profilesLabel: "Assigned profiles",
       profilesPlaceholder: "Search a profile…",
@@ -545,22 +568,22 @@ const FORM_MODALS = {
       sections: {
         identity: {
           label: "Identity",
-          description: "Email and name"
+          description: "Email and name",
         },
         security: {
           label: "Security",
-          description: "Password"
+          description: "Password",
         },
         access: {
           label: "Access",
-          description: "Assigned profile"
+          description: "Assigned profile",
         },
         mfa: {
           label: "MFA",
-          description: "Authentication"
-        }
-      }
-    }
+          description: "Authentication",
+        },
+      },
+    },
   },
   de: {
     techNewsFeedForm: {
@@ -592,13 +615,13 @@ const FORM_MODALS = {
       sections: {
         source: {
           label: "Quelle",
-          description: "Name und URL"
+          description: "Name und URL",
         },
         display: {
           label: "Darstellung",
-          description: "Sprache, Kategorie und Reihenfolge"
-        }
-      }
+          description: "Sprache, Kategorie und Reihenfolge",
+        },
+      },
     },
     contractModuleOptionForm: {
       eyebrow: "Vertragsoptionen",
@@ -629,23 +652,26 @@ const FORM_MODALS = {
       sections: {
         identity: {
           label: "Identität",
-          description: "Schlüssel und Bezeichnung"
+          description: "Schlüssel und Bezeichnung",
         },
         presentation: {
           label: "Darstellung",
-          description: "Symbol und Reihenfolge"
-        }
-      }
+          description: "Symbol und Reihenfolge",
+        },
+      },
     },
     equipmentFamilyForm: {
       createTitle: "Neue Gerätefamilie",
       editTitle: "{name} bearbeiten",
       editFallback: "die Familie",
       subtitle: "Gerätetyp, Felder und Kartenanzeige konfigurieren.",
-      systemSubtitle: "Fügen Sie dieser integrierten Familie eigene Felder hinzu. Die Originalfelder bleiben unverändert.",
-      systemFieldsDesc: "Fügen Sie eigene Felder hinzu. Die integrierten Felder bleiben unten sichtbar und sind schreibgeschützt.",
+      systemSubtitle:
+        "Fügen Sie dieser integrierten Familie eigene Felder hinzu. Die Originalfelder bleiben unverändert.",
+      systemFieldsDesc:
+        "Fügen Sie eigene Felder hinzu. Die integrierten Felder bleiben unten sichtbar und sind schreibgeschützt.",
       builtinFieldsTitle: "Integrierte Felder",
-      builtinFieldsDesc: "Diese Felder stammen von Veritas und können hier nicht bearbeitet werden.",
+      builtinFieldsDesc:
+        "Diese Felder stammen von Veritas und können hier nicht bearbeitet werden.",
       builtinFieldBadge: "Integriert",
       extraFieldsTitle: "Eigene Felder",
       identityTitle: "Familienidentität",
@@ -655,7 +681,8 @@ const FORM_MODALS = {
       sortOrderLabel: "Anzeigereihenfolge",
       enabledLabel: "Aktiviert",
       fieldsTitle: "Formularfelder",
-      fieldsDesc: "Informationen für jedes Gerät dieser Familie. Abschnitte zum Gruppieren der Felder hinzufügen.",
+      fieldsDesc:
+        "Informationen für jedes Gerät dieser Familie. Abschnitte zum Gruppieren der Felder hinzufügen.",
       noFields: "Keine Felder definiert.",
       fieldOrderHint: "Felder und Abschnitte per Drag-and-drop sortieren.",
       addSection: "Abschnitt hinzufügen",
@@ -668,8 +695,10 @@ const FORM_MODALS = {
       fieldTypeCol: "Typ",
       mapTitle: "Karte",
       mapDesc: "Wählen Sie das Symbol dieser Familie auf der Unternehmensakte.",
-      mapManagedElsewhere: "Die Kachelfom wird unter Administration → Datensatz-Konfiguration → Gerätefamilien konfiguriert.",
-      mapPreviewHint: "Ziehen Sie ein Sechseck auf ein anderes zum Tauschen oder auf eine leere Zelle.",
+      mapManagedElsewhere:
+        "Die Kachelfom wird unter Administration → Datensatz-Konfiguration → Gerätefamilien konfiguriert.",
+      mapPreviewHint:
+        "Ziehen Sie ein Sechseck auf ein anderes zum Tauschen oder auf eine leere Zelle.",
       mapMoveHint: "Klicken Sie ein Sechseck an, dann die Pfeile nutzen.",
       mapBrickHint: "Diese Familie erscheint als seitlicher Stein, nicht auf der Wabe.",
       selectedHexLabel: "Ausgewählt",
@@ -684,7 +713,7 @@ const FORM_MODALS = {
         rounded: "Abgerundetes Quadrat",
         circle: "Kreis",
         pentagon: "Pentagon",
-        octagon: "Achteck"
+        octagon: "Achteck",
       },
       displayModeLabel: "Anzeigemodus",
       positionQLabel: "Position Q (optional)",
@@ -696,26 +725,26 @@ const FORM_MODALS = {
         number: "Zahl",
         boolean: "Ja / Nein",
         select: "Dropdown-Liste",
-        section: "Abschnitt"
+        section: "Abschnitt",
       },
       displayModes: {
         hexagon: "Sechseck (Karte)",
-        brick: "Seitenkachel"
+        brick: "Seitenkachel",
       },
       sections: {
         identity: {
           label: "Identität",
-          description: "Name und Anzeige"
+          description: "Name und Anzeige",
         },
         fields: {
           label: "Felder",
-          description: "Eingabeformular"
+          description: "Eingabeformular",
         },
         map: {
           label: "Karte",
-          description: "Sechseck und Position"
-        }
-      }
+          description: "Sechseck und Position",
+        },
+      },
     },
     profileForm: {
       eyebrow: "Zugriffsprofile",
@@ -738,13 +767,13 @@ const FORM_MODALS = {
       sections: {
         general: {
           label: "Allgemein",
-          description: "Kennung und Bezeichnung"
+          description: "Kennung und Bezeichnung",
         },
         inheritance: {
           label: "Vererbung",
-          description: "Elternprofil"
-        }
-      }
+          description: "Elternprofil",
+        },
+      },
     },
     webhookForm: {
       eyebrow: "Benachrichtigungs-Webhooks",
@@ -769,13 +798,13 @@ const FORM_MODALS = {
       sections: {
         type: {
           label: "Typ",
-          description: "Zielkanal"
+          description: "Zielkanal",
         },
         config: {
           label: "Konfiguration",
-          description: "Name, URL und Test"
-        }
-      }
+          description: "Name, URL und Test",
+        },
+      },
     },
     agentForm: {
       eyebrow: "Agentenverwaltung",
@@ -794,14 +823,16 @@ const FORM_MODALS = {
       accountActiveLabel: "Aktives Konto",
       securityTitle: "Sicherheit",
       securityDescCreate: "Initiales Passwort festlegen (mindestens 6 Zeichen).",
-      securityDescEdit: "Leer lassen um aktuelles Passwort zu behalten, oder neues eingeben (min. 6 Zeichen).",
+      securityDescEdit:
+        "Leer lassen um aktuelles Passwort zu behalten, oder neues eingeben (min. 6 Zeichen).",
       passwordLabel: "Passwort",
       passwordPlaceholderCreate: "Mindestens 6 Zeichen",
       passwordPlaceholderEdit: "Leer lassen um nicht zu ändern",
       passwordConfirmLabel: "Bestätigung",
       passwordConfirmPlaceholder: "Passwort wiederholen",
       accessTitle: "Zugriffsprofil",
-      accessDesc: "Weisen Sie ein oder mehrere Profile zu. Das aktive Profil steuert Rechte und Module.",
+      accessDesc:
+        "Weisen Sie ein oder mehrere Profile zu. Das aktive Profil steuert Rechte und Module.",
       profileLabel: "Zugewiesenes Profil",
       profilesLabel: "Zugewiesene Profile",
       profilesPlaceholder: "Profil suchen…",
@@ -825,22 +856,22 @@ const FORM_MODALS = {
       sections: {
         identity: {
           label: "Identität",
-          description: "E-Mail und Name"
+          description: "E-Mail und Name",
         },
         security: {
           label: "Sicherheit",
-          description: "Passwort"
+          description: "Passwort",
         },
         access: {
           label: "Zugriff",
-          description: "Zugewiesenes Profil"
+          description: "Zugewiesenes Profil",
         },
         mfa: {
           label: "MFA",
-          description: "Authentifizierung"
-        }
-      }
-    }
+          description: "Authentifizierung",
+        },
+      },
+    },
   },
   it: {
     techNewsFeedForm: {
@@ -872,13 +903,13 @@ const FORM_MODALS = {
       sections: {
         source: {
           label: "Fonte",
-          description: "Nome e URL"
+          description: "Nome e URL",
         },
         display: {
           label: "Visualizzazione",
-          description: "Lingua, categoria e ordine"
-        }
-      }
+          description: "Lingua, categoria e ordine",
+        },
+      },
     },
     contractModuleOptionForm: {
       eyebrow: "Opzioni contratto",
@@ -909,21 +940,23 @@ const FORM_MODALS = {
       sections: {
         identity: {
           label: "Identità",
-          description: "Chiave ed etichetta"
+          description: "Chiave ed etichetta",
         },
         presentation: {
           label: "Presentazione",
-          description: "Icona e ordine"
-        }
-      }
+          description: "Icona e ordine",
+        },
+      },
     },
     equipmentFamilyForm: {
       createTitle: "Nuova famiglia dispositivi",
       editTitle: "Modifica {name}",
       editFallback: "la famiglia",
       subtitle: "Configura tipo, campi e visualizzazione sulla mappa.",
-      systemSubtitle: "Aggiungi campi personalizzati a questa famiglia integrata. I campi originali restano invariati.",
-      systemFieldsDesc: "Aggiungi campi personalizzati. I campi integrati restano visibili sotto e non sono modificabili.",
+      systemSubtitle:
+        "Aggiungi campi personalizzati a questa famiglia integrata. I campi originali restano invariati.",
+      systemFieldsDesc:
+        "Aggiungi campi personalizzati. I campi integrati restano visibili sotto e non sono modificabili.",
       builtinFieldsTitle: "Campi integrati",
       builtinFieldsDesc: "Questi campi sono forniti da Veritas e non sono modificabili qui.",
       builtinFieldBadge: "Integrato",
@@ -935,7 +968,8 @@ const FORM_MODALS = {
       sortOrderLabel: "Ordine di visualizzazione",
       enabledLabel: "Attiva",
       fieldsTitle: "Campi del modulo",
-      fieldsDesc: "Informazioni per ogni dispositivo di questa famiglia. Aggiungi sezioni per raggruppare i campi.",
+      fieldsDesc:
+        "Informazioni per ogni dispositivo di questa famiglia. Aggiungi sezioni per raggruppare i campi.",
       noFields: "Nessun campo definito.",
       fieldOrderHint: "Trascina campi e sezioni per definirne l'ordine nel modulo.",
       addSection: "Aggiungi sezione",
@@ -948,7 +982,8 @@ const FORM_MODALS = {
       fieldTypeCol: "Tipo",
       mapTitle: "Mappa",
       mapDesc: "Scegli l’icona di questa famiglia sulla scheda azienda.",
-      mapManagedElsewhere: "La forma delle tessere si configura in Amministrazione → Configurazione scheda → Famiglie attrezzature.",
+      mapManagedElsewhere:
+        "La forma delle tessere si configura in Amministrazione → Configurazione scheda → Famiglie attrezzature.",
       mapPreviewHint: "Trascina un esagono su un altro per scambiarli, o su una cella vuota.",
       mapMoveHint: "Clicca un esagono per selezionarlo, poi usa le frecce.",
       mapBrickHint: "Questa famiglia appare come mattone laterale, non sul nido d'ape.",
@@ -964,7 +999,7 @@ const FORM_MODALS = {
         rounded: "Quadrato arrotondato",
         circle: "Cerchio",
         pentagon: "Pentagono",
-        octagon: "Ottagono"
+        octagon: "Ottagono",
       },
       displayModeLabel: "Modalità visualizzazione",
       positionQLabel: "Posizione Q (opzionale)",
@@ -976,26 +1011,26 @@ const FORM_MODALS = {
         number: "Numero",
         boolean: "Sì / No",
         select: "Elenco a discesa",
-        section: "Sezione"
+        section: "Sezione",
       },
       displayModes: {
         hexagon: "Esagono (mappa)",
-        brick: "Mattone laterale"
+        brick: "Mattone laterale",
       },
       sections: {
         identity: {
           label: "Identità",
-          description: "Nome e visualizzazione"
+          description: "Nome e visualizzazione",
         },
         fields: {
           label: "Campi",
-          description: "Modulo di inserimento"
+          description: "Modulo di inserimento",
         },
         map: {
           label: "Mappa",
-          description: "Esagono e posizione"
-        }
-      }
+          description: "Esagono e posizione",
+        },
+      },
     },
     profileForm: {
       eyebrow: "Profili di accesso",
@@ -1013,18 +1048,19 @@ const FORM_MODALS = {
       parentLabel: "Profilo padre",
       noParent: "Nessuno · profilo autonomo",
       defaultRightsLabel: "Diritti predefiniti",
-      defaultRightsHint: "I nuovi profili attivano contratti e contatti per impostazione predefinita.",
+      defaultRightsHint:
+        "I nuovi profili attivano contratti e contatti per impostazione predefinita.",
       createBtn: "Crea profilo",
       sections: {
         general: {
           label: "Generale",
-          description: "Identificativo ed etichetta"
+          description: "Identificativo ed etichetta",
         },
         inheritance: {
           label: "Ereditarietà",
-          description: "Profilo padre"
-        }
-      }
+          description: "Profilo padre",
+        },
+      },
     },
     webhookForm: {
       eyebrow: "Webhook notifiche",
@@ -1049,13 +1085,13 @@ const FORM_MODALS = {
       sections: {
         type: {
           label: "Tipo",
-          description: "Canale di destinazione"
+          description: "Canale di destinazione",
         },
         config: {
           label: "Configurazione",
-          description: "Nome, URL e test"
-        }
-      }
+          description: "Nome, URL e test",
+        },
+      },
     },
     agentForm: {
       eyebrow: "Gestione agenti",
@@ -1074,14 +1110,16 @@ const FORM_MODALS = {
       accountActiveLabel: "Account attivo",
       securityTitle: "Sicurezza",
       securityDescCreate: "Imposta una password iniziale (minimo 6 caratteri).",
-      securityDescEdit: "Lascia vuoto per mantenere la password attuale, o inseriscine una nuova (min. 6 caratteri).",
+      securityDescEdit:
+        "Lascia vuoto per mantenere la password attuale, o inseriscine una nuova (min. 6 caratteri).",
       passwordLabel: "Password",
       passwordPlaceholderCreate: "Minimo 6 caratteri",
       passwordPlaceholderEdit: "Lascia vuoto per non cambiare",
       passwordConfirmLabel: "Conferma",
       passwordConfirmPlaceholder: "Ripeti la password",
       accessTitle: "Profilo di accesso",
-      accessDesc: "Assegna uno o più profili. Il profilo attivo determina diritti e moduli visibili.",
+      accessDesc:
+        "Assegna uno o più profili. Il profilo attivo determina diritti e moduli visibili.",
       profileLabel: "Profilo assegnato",
       profilesLabel: "Profili assegnati",
       profilesPlaceholder: "Cerca un profilo…",
@@ -1105,22 +1143,22 @@ const FORM_MODALS = {
       sections: {
         identity: {
           label: "Identità",
-          description: "Email e nome"
+          description: "Email e nome",
         },
         security: {
           label: "Sicurezza",
-          description: "Password"
+          description: "Password",
         },
         access: {
           label: "Accesso",
-          description: "Profilo assegnato"
+          description: "Profilo assegnato",
         },
         mfa: {
           label: "MFA",
-          description: "Autenticazione"
-        }
-      }
-    }
+          description: "Autenticazione",
+        },
+      },
+    },
   },
   es: {
     techNewsFeedForm: {
@@ -1152,13 +1190,13 @@ const FORM_MODALS = {
       sections: {
         source: {
           label: "Fuente",
-          description: "Nombre y URL"
+          description: "Nombre y URL",
         },
         display: {
           label: "Visualización",
-          description: "Idioma, categoría y orden"
-        }
-      }
+          description: "Idioma, categoría y orden",
+        },
+      },
     },
     contractModuleOptionForm: {
       eyebrow: "Opciones de contrato",
@@ -1189,21 +1227,23 @@ const FORM_MODALS = {
       sections: {
         identity: {
           label: "Identidad",
-          description: "Clave y etiqueta"
+          description: "Clave y etiqueta",
         },
         presentation: {
           label: "Presentación",
-          description: "Icono y orden"
-        }
-      }
+          description: "Icono y orden",
+        },
+      },
     },
     equipmentFamilyForm: {
       createTitle: "Nueva familia de equipos",
       editTitle: "Modificar {name}",
       editFallback: "la familia",
       subtitle: "Configure tipo, campos y visualización en el mapa.",
-      systemSubtitle: "Añada campos personalizados a esta familia integrada. Los campos originales no cambian.",
-      systemFieldsDesc: "Añada campos personalizados. Los campos integrados siguen visibles abajo y no se pueden editar.",
+      systemSubtitle:
+        "Añada campos personalizados a esta familia integrada. Los campos originales no cambian.",
+      systemFieldsDesc:
+        "Añada campos personalizados. Los campos integrados siguen visibles abajo y no se pueden editar.",
       builtinFieldsTitle: "Campos integrados",
       builtinFieldsDesc: "Estos campos los proporciona Veritas y no se pueden editar aquí.",
       builtinFieldBadge: "Integrado",
@@ -1215,7 +1255,8 @@ const FORM_MODALS = {
       sortOrderLabel: "Orden de visualización",
       enabledLabel: "Activada",
       fieldsTitle: "Campos del formulario",
-      fieldsDesc: "Información para cada equipo de esta familia. Añada secciones para agrupar los campos.",
+      fieldsDesc:
+        "Información para cada equipo de esta familia. Añada secciones para agrupar los campos.",
       noFields: "Ningún campo definido.",
       fieldOrderHint: "Arrastre campos y secciones para definir el orden del formulario.",
       addSection: "Añadir sección",
@@ -1228,7 +1269,8 @@ const FORM_MODALS = {
       fieldTypeCol: "Tipo",
       mapTitle: "Mapa",
       mapDesc: "Elija el icono de esta familia en la ficha de empresa.",
-      mapManagedElsewhere: "La forma de las fichas se configura en Administración → Configuración de ficha → Familias de material.",
+      mapManagedElsewhere:
+        "La forma de las fichas se configura en Administración → Configuración de ficha → Familias de material.",
       mapPreviewHint: "Arrastre un hexágono sobre otro para intercambiarlo, o a una celda vacía.",
       mapMoveHint: "Haga clic en un hexágono para seleccionarlo y use las flechas.",
       mapBrickHint: "Esta familia aparece como ladrillo lateral, no en el panal.",
@@ -1244,7 +1286,7 @@ const FORM_MODALS = {
         rounded: "Cuadrado redondeado",
         circle: "Círculo",
         pentagon: "Pentágono",
-        octagon: "Octágono"
+        octagon: "Octágono",
       },
       displayModeLabel: "Modo de visualización",
       positionQLabel: "Posición Q (opcional)",
@@ -1256,26 +1298,26 @@ const FORM_MODALS = {
         number: "Número",
         boolean: "Sí / No",
         select: "Lista desplegable",
-        section: "Sección"
+        section: "Sección",
       },
       displayModes: {
         hexagon: "Hexágono (mapa)",
-        brick: "Ladrillo lateral"
+        brick: "Ladrillo lateral",
       },
       sections: {
         identity: {
           label: "Identidad",
-          description: "Nombre y visualización"
+          description: "Nombre y visualización",
         },
         fields: {
           label: "Campos",
-          description: "Formulario"
+          description: "Formulario",
         },
         map: {
           label: "Mapa",
-          description: "Hexágono y posición"
-        }
-      }
+          description: "Hexágono y posición",
+        },
+      },
     },
     profileForm: {
       eyebrow: "Perfiles de acceso",
@@ -1298,13 +1340,13 @@ const FORM_MODALS = {
       sections: {
         general: {
           label: "General",
-          description: "Identificador y etiqueta"
+          description: "Identificador y etiqueta",
         },
         inheritance: {
           label: "Herencia",
-          description: "Perfil padre"
-        }
-      }
+          description: "Perfil padre",
+        },
+      },
     },
     webhookForm: {
       eyebrow: "Webhooks de notificaciones",
@@ -1329,13 +1371,13 @@ const FORM_MODALS = {
       sections: {
         type: {
           label: "Tipo",
-          description: "Canal destino"
+          description: "Canal destino",
         },
         config: {
           label: "Configuración",
-          description: "Nombre, URL y prueba"
-        }
-      }
+          description: "Nombre, URL y prueba",
+        },
+      },
     },
     agentForm: {
       eyebrow: "Gestión de agentes",
@@ -1354,21 +1396,24 @@ const FORM_MODALS = {
       accountActiveLabel: "Cuenta activa",
       securityTitle: "Seguridad",
       securityDescCreate: "Defina una contraseña inicial (mínimo 6 caracteres).",
-      securityDescEdit: "Deje vacío para conservar la contraseña actual, o introduzca una nueva (mín. 6 caracteres).",
+      securityDescEdit:
+        "Deje vacío para conservar la contraseña actual, o introduzca una nueva (mín. 6 caracteres).",
       passwordLabel: "Contraseña",
       passwordPlaceholderCreate: "Mínimo 6 caracteres",
       passwordPlaceholderEdit: "Dejar vacío para no cambiar",
       passwordConfirmLabel: "Confirmación",
       passwordConfirmPlaceholder: "Repita la contraseña",
       accessTitle: "Perfil de acceso",
-      accessDesc: "Asigne uno o varios perfiles. El perfil activo controla derechos y módulos visibles.",
+      accessDesc:
+        "Asigne uno o varios perfiles. El perfil activo controla derechos y módulos visibles.",
       profileLabel: "Perfil asignado",
       profilesLabel: "Perfiles asignados",
       profilesPlaceholder: "Buscar un perfil…",
       profilesEmpty: "Ningún perfil seleccionado",
       profilesNoResults: "Ningún perfil encontrado",
       activeProfileLabel: "Perfil activo",
-      activeProfileHint: "Perfil usado al iniciar sesión. El agente puede cambiarlo desde el menú Cuenta.",
+      activeProfileHint:
+        "Perfil usado al iniciar sesión. El agente puede cambiarlo desde el menú Cuenta.",
       mfaTitle: "Autenticación MFA",
       mfaDesc: "Estado de autenticación en dos pasos para este agente.",
       mfaHintEnabled: "El agente debe introducir un código TOTP en cada conexión.",
@@ -1385,23 +1430,23 @@ const FORM_MODALS = {
       sections: {
         identity: {
           label: "Identidad",
-          description: "Email y nombre"
+          description: "Email y nombre",
         },
         security: {
           label: "Seguridad",
-          description: "Contraseña"
+          description: "Contraseña",
         },
         access: {
           label: "Acceso",
-          description: "Perfil asignado"
+          description: "Perfil asignado",
         },
         mfa: {
           label: "MFA",
-          description: "Autenticación"
-        }
-      }
-    }
-  }
+          description: "Autenticación",
+        },
+      },
+    },
+  },
 };
 const getFormModalsRoot = createLocaleGetter(FORM_MODALS);
 export function getAdminFormModalCopy(locale, modalKey) {
@@ -1409,25 +1454,25 @@ export function getAdminFormModalCopy(locale, modalKey) {
   return root[modalKey] || {};
 }
 function buildFormSections(copy, sectionIds, icons) {
-  return sectionIds.map(id => ({
+  return sectionIds.map((id) => ({
     id,
     label: copy.sections?.[id]?.label || id,
     description: copy.sections?.[id]?.description || "",
-    icon: icons[id] || "mdi:information-outline"
+    icon: icons[id] || "mdi:information-outline",
   }));
 }
 export function getTechNewsFeedFormSections(locale) {
   const copy = getAdminFormModalCopy(locale, "techNewsFeedForm");
   return buildFormSections(copy, ["source", "display"], {
     source: "mdi:rss",
-    display: "mdi:tune-variant"
+    display: "mdi:tune-variant",
   });
 }
 export function getContractModuleOptionFormSections(locale) {
   const copy = getAdminFormModalCopy(locale, "contractModuleOptionForm");
   return buildFormSections(copy, ["identity", "presentation"], {
     identity: "mdi:identifier",
-    presentation: "mdi:palette-outline"
+    presentation: "mdi:palette-outline",
   });
 }
 export function getEquipmentFamilyFormSections(locale) {
@@ -1435,46 +1480,48 @@ export function getEquipmentFamilyFormSections(locale) {
   return buildFormSections(copy, ["identity", "fields", "map"], {
     identity: "mdi:identifier",
     fields: "mdi:form-select",
-    map: "mdi:hexagon-outline"
+    map: "mdi:hexagon-outline",
   });
 }
 export function getProfileFormSections(locale) {
   const copy = getAdminFormModalCopy(locale, "profileForm");
   return buildFormSections(copy, ["general", "inheritance"], {
     general: "mdi:information-outline",
-    inheritance: "mdi:source-branch"
+    inheritance: "mdi:source-branch",
   });
 }
 export function getWebhookFormSections(locale) {
   const copy = getAdminFormModalCopy(locale, "webhookForm");
   return buildFormSections(copy, ["type", "config"], {
     type: "mdi:lan-connect",
-    config: "mdi:cog-outline"
+    config: "mdi:cog-outline",
   });
 }
 export function getAgentFormSections(locale, isEdit = false) {
   const copy = getAdminFormModalCopy(locale, "agentForm");
-  const sectionIds = isEdit ? ["identity", "security", "access", "mfa"] : ["identity", "security", "access"];
+  const sectionIds = isEdit
+    ? ["identity", "security", "access", "mfa"]
+    : ["identity", "security", "access"];
   const icons = {
     identity: "mdi:card-account-details-outline",
     security: "mdi:lock-outline",
     access: "mdi:shield-account-outline",
-    mfa: "mdi:shield-key-outline"
+    mfa: "mdi:shield-key-outline",
   };
   return buildFormSections(copy, sectionIds, icons);
 }
 export function getEquipmentFieldTypes(locale) {
   const types = getAdminFormModalCopy(locale, "equipmentFamilyForm").fieldTypes || {};
-  return ["text", "textarea", "date", "number", "boolean", "select", "section"].map(value => ({
+  return ["text", "textarea", "date", "number", "boolean", "select", "section"].map((value) => ({
     value,
-    label: types[value] || value
+    label: types[value] || value,
   }));
 }
 export function getEquipmentDisplayModes(locale) {
   const modes = getAdminFormModalCopy(locale, "equipmentFamilyForm").displayModes || {};
-  return ["hexagon", "brick"].map(value => ({
+  return ["hexagon", "brick"].map((value) => ({
     value,
-    label: modes[value] || value
+    label: modes[value] || value,
   }));
 }
 export { interpolate, getFormModalsRoot };

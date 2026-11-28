@@ -2,7 +2,10 @@ import React from "react";
 import { Icon } from "@iconify/react";
 import InfrastructureEquipmentTable from "../InfrastructureEquipmentTable";
 import equipmentStyles from "../../../EquipementPage/EquipmentPage.module.css";
-import { getExpirationStatus, getExpirationStatusColor } from "../../../EquipementPage/constants/firewallLicenceUtils";
+import {
+  getExpirationStatus,
+  getExpirationStatusColor,
+} from "../../../EquipementPage/constants/firewallLicenceUtils";
 import { buildHaColumn } from "../reportHaColumn";
 import { formatServerVcpuLabel } from "../../../EquipementPage/serverSpecUtils";
 
@@ -28,11 +31,7 @@ function ExpirationDateCell({ value }) {
   const status = getExpirationStatus(value);
   const color = getExpirationStatusColor(status);
   if (!color) return label;
-  return (
-    <span style={{ color, fontWeight: 500 }}>
-      {label}
-    </span>
-  );
+  return <span style={{ color, fontWeight: 500 }}>{label}</span>;
 }
 
 function isVirtualServer(srv) {
@@ -90,7 +89,7 @@ export default function ServersStep({
   reportPeriod,
   monitoringSyncStatus,
   equipmentCheckMKData = {},
-  syncingEquipmentKey
+  syncingEquipmentKey,
 }) {
   const serveurs = Array.isArray(client?.equipements?.Serveurs)
     ? client.equipements.Serveurs
@@ -102,7 +101,7 @@ export default function ServersStep({
     {
       id: "name",
       label: "Nom",
-      render: srv => {
+      render: (srv) => {
         const isVirtual = isVirtualServer(srv);
         const name = srv.nom || srv.name || "Serveur sans nom";
         return (
@@ -116,22 +115,22 @@ export default function ServersStep({
             <span className={equipmentStyles.internetCellBold}>{name}</span>
           </div>
         );
-      }
+      },
     },
     {
       id: "location",
       label: "Site",
-      render: srv => srv.site || srv.location || "-"
+      render: (srv) => srv.site || srv.location || "-",
     },
     {
       id: "ip",
       label: "IP",
-      render: srv => srv.ip || srv.fqdn || "-"
+      render: (srv) => srv.ip || srv.fqdn || "-",
     },
     {
       id: "systeme",
       label: "OS",
-      render: srv => {
+      render: (srv) => {
         const osLabel = srv.systeme || srv.os || "-";
         const icon = getOsIconName(osLabel);
         if (!icon || osLabel === "-") return osLabel;
@@ -141,36 +140,36 @@ export default function ServersStep({
             <span>{osLabel}</span>
           </div>
         );
-      }
+      },
     },
     buildHaColumn(serveurs, "Servers"),
     {
       id: "processeur",
       label: "vCPU",
-      render: srv => formatServerVcpuLabel(srv.processeur || srv.vcpu || srv.vCpu),
-      getTitle: srv => {
+      render: (srv) => formatServerVcpuLabel(srv.processeur || srv.vcpu || srv.vCpu),
+      getTitle: (srv) => {
         const label = formatServerVcpuLabel(srv.processeur || srv.vcpu || srv.vCpu);
         return label === "-" ? undefined : label;
-      }
+      },
     },
     {
       id: "memoire",
       label: "RAM",
-      render: srv => srv.memoire || srv.ram || "-"
+      render: (srv) => srv.memoire || srv.ram || "-",
     },
     {
       id: "expirationGarantie",
       label: "Garantie",
-      render: srv => {
+      render: (srv) => {
         if (!isPhysicalServer(srv)) return "-";
         return <ExpirationDateCell value={srv.expirationGarantie || srv.garantie} />;
-      }
+      },
     },
     {
       id: "role",
       label: "Rôles",
-      render: srv => formatRoles(srv.role)
-    }
+      render: (srv) => formatRoles(srv.role),
+    },
   ];
 
   return (

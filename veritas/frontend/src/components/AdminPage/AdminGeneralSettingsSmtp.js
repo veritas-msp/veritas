@@ -17,7 +17,7 @@ const EMPTY = {
   SMTP_PORT: "587",
   SMTP_USER: "",
   SMTP_PASS: "",
-  BUG_REPORT_EMAIL: ""
+  BUG_REPORT_EMAIL: "",
 };
 
 export default function AdminGeneralSettingsSmtp() {
@@ -33,7 +33,7 @@ export default function AdminGeneralSettingsSmtp() {
 
   useEffect(() => {
     fetchSettings()
-      .then(rows => {
+      .then((rows) => {
         const map = rows.reduce((acc, row) => ({ ...acc, [row.key]: row.value }), {});
         setForm({ ...EMPTY, ...map });
       })
@@ -41,12 +41,12 @@ export default function AdminGeneralSettingsSmtp() {
       .finally(() => setLoading(false));
   }, [smtpCopy.loadError]);
 
-  const setField = (key, value) => setForm(prev => ({ ...prev, [key]: value }));
+  const setField = (key, value) => setForm((prev) => ({ ...prev, [key]: value }));
 
   const save = async () => {
     setSaving(true);
     try {
-      await Promise.all(EMAIL_KEYS.map(key => updateSetting(key, form[key] ?? "")));
+      await Promise.all(EMAIL_KEYS.map((key) => updateSetting(key, form[key] ?? "")));
       toast.success(smtpCopy.saveSuccess);
     } catch (err) {
       toast.error(err.message || smtpCopy.saveError);
@@ -62,7 +62,7 @@ export default function AdminGeneralSettingsSmtp() {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         credentials: "include",
-        body: JSON.stringify(form)
+        body: JSON.stringify(form),
       });
       const data = await res.json();
       setTestResult(data);
@@ -70,7 +70,7 @@ export default function AdminGeneralSettingsSmtp() {
       setTestResult({
         success: false,
         error: smtpCopy.testError,
-        details: err.message
+        details: err.message,
       });
     } finally {
       setTesting(false);
@@ -84,12 +84,16 @@ export default function AdminGeneralSettingsSmtp() {
   return (
     <>
       <div className={s.sectionRow}>
-        <SettingsSection title={smtpCopy.serverTitle} description={smtpCopy.serverDescription} icon="mdi:server-network">
+        <SettingsSection
+          title={smtpCopy.serverTitle}
+          description={smtpCopy.serverDescription}
+          icon="mdi:server-network"
+        >
           <FormGrid cols={1}>
             <Field label={smtpCopy.hostLabel} hint={smtpCopy.hostHint}>
               <Input
                 value={form.SMTP_HOST}
-                onChange={e => setField("SMTP_HOST", e.target.value)}
+                onChange={(e) => setField("SMTP_HOST", e.target.value)}
                 placeholder="smtp.example.com"
               />
             </Field>
@@ -97,7 +101,7 @@ export default function AdminGeneralSettingsSmtp() {
               <NumberStepper
                 block
                 value={form.SMTP_PORT || 587}
-                onChange={value => setField("SMTP_PORT", String(value))}
+                onChange={(value) => setField("SMTP_PORT", String(value))}
                 min={1}
                 max={65535}
                 ariaLabel={smtpCopy.portLabel}
@@ -106,12 +110,16 @@ export default function AdminGeneralSettingsSmtp() {
           </FormGrid>
         </SettingsSection>
 
-        <SettingsSection title={smtpCopy.authTitle} description={smtpCopy.authDescription} icon="mdi:shield-key-outline">
+        <SettingsSection
+          title={smtpCopy.authTitle}
+          description={smtpCopy.authDescription}
+          icon="mdi:shield-key-outline"
+        >
           <FormGrid cols={1}>
             <Field label={smtpCopy.userLabel} hint={smtpCopy.userHint}>
               <Input
                 value={form.SMTP_USER}
-                onChange={e => setField("SMTP_USER", e.target.value)}
+                onChange={(e) => setField("SMTP_USER", e.target.value)}
                 placeholder="notifications@example.com"
               />
             </Field>
@@ -119,7 +127,7 @@ export default function AdminGeneralSettingsSmtp() {
               <Input
                 type="password"
                 value={form.SMTP_PASS}
-                onChange={e => setField("SMTP_PASS", e.target.value)}
+                onChange={(e) => setField("SMTP_PASS", e.target.value)}
                 autoComplete="new-password"
               />
             </Field>
@@ -127,7 +135,7 @@ export default function AdminGeneralSettingsSmtp() {
               <Input
                 type="email"
                 value={form.BUG_REPORT_EMAIL}
-                onChange={e => setField("BUG_REPORT_EMAIL", e.target.value)}
+                onChange={(e) => setField("BUG_REPORT_EMAIL", e.target.value)}
                 placeholder="noreply@example.com"
               />
             </Field>
@@ -136,7 +144,12 @@ export default function AdminGeneralSettingsSmtp() {
       </div>
 
       <div className={s.footerBar}>
-        <Btn variant="secondary" icon="mdi:email-send-outline" onClick={testEmail} disabled={saving || testing}>
+        <Btn
+          variant="secondary"
+          icon="mdi:email-send-outline"
+          onClick={testEmail}
+          disabled={saving || testing}
+        >
           {testing ? smtpCopy.testing : smtpCopy.testBtn}
         </Btn>
         <Btn icon="mdi:content-save-outline" onClick={save} disabled={saving || testing}>

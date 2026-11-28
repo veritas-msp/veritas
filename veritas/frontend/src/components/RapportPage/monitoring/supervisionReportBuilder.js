@@ -1,9 +1,6 @@
 import { REPORT_TYPE_IDS } from "../reportTypeConstants";
 
-export const SUPERVISION_BUILDER_TYPES = new Set([
-  "monitoring",
-  REPORT_TYPE_IDS.SUPERVISION_ETAT
-]);
+export const SUPERVISION_BUILDER_TYPES = new Set(["monitoring", REPORT_TYPE_IDS.SUPERVISION_ETAT]);
 
 export function isSupervisionReportBuilderType(builderType) {
   return SUPERVISION_BUILDER_TYPES.has(builderType);
@@ -26,7 +23,7 @@ export function getDefaultSupervisionPeriod(now = new Date()) {
   start.setDate(start.getDate() - 29);
   return {
     startDate: toIsoDateInput(start),
-    endDate: toIsoDateInput(end)
+    endDate: toIsoDateInput(end),
   };
 }
 

@@ -1,6 +1,12 @@
 export const EQUIPMENT_INFRA_COLUMNS_SETTING_KEY = "equipment_infra_table_columns";
 
-const SHARED_OPTIONAL_KEYS = ["purchaseDate", "invoiceNumber", "installDate", "expirationGarantie", "commentaire"];
+const SHARED_OPTIONAL_KEYS = [
+  "purchaseDate",
+  "invoiceNumber",
+  "installDate",
+  "expirationGarantie",
+  "commentaire",
+];
 const CUSTOM_FIELD_SKIP = new Set(["actif", "active", "is_active", "isActive", "name", "nom"]);
 
 export function uniqueColumnKeys(list) {
@@ -44,14 +50,20 @@ export function buildDefaultColumnLayout({
   typeKeys = [],
   extensionKeys = [],
   customFieldKeys = [],
-  isCustom = false
+  isCustom = false,
 } = {}) {
   if (isCustom) {
-    const visible = uniqueColumnKeys(["activeStatus", "brandIcon", "name", ...customFieldKeys, "mapping"]);
+    const visible = uniqueColumnKeys([
+      "activeStatus",
+      "brandIcon",
+      "name",
+      ...customFieldKeys,
+      "mapping",
+    ]);
     return { available: visible, visible };
   }
 
-  let visible = uniqueColumnKeys((embeddedDefaults || []).filter(key => key !== "client"));
+  let visible = uniqueColumnKeys((embeddedDefaults || []).filter((key) => key !== "client"));
   if (type !== "Backup" && !visible.includes("mapping")) visible = [...visible, "mapping"];
   if (type !== "Backup" && type !== "Servers" && !visible.includes("location")) {
     const ipIndex = visible.indexOf("ip");
@@ -61,25 +73,27 @@ export function buildDefaultColumnLayout({
   const ext = uniqueColumnKeys(extensionKeys);
   if (ext.length) {
     const mappingIndex = visible.indexOf("mapping");
-    const toInsert = ext.filter(key => !visible.includes(key));
-    visible = mappingIndex >= 0
-      ? [...visible.slice(0, mappingIndex), ...toInsert, ...visible.slice(mappingIndex)]
-      : [...visible, ...toInsert];
+    const toInsert = ext.filter((key) => !visible.includes(key));
+    visible =
+      mappingIndex >= 0
+        ? [...visible.slice(0, mappingIndex), ...toInsert, ...visible.slice(mappingIndex)]
+        : [...visible, ...toInsert];
   }
   if (type !== "Servers" && !visible.includes("brandIcon")) {
     const statusIdx = visible.indexOf("activeStatus");
-    visible = statusIdx >= 0
-      ? [...visible.slice(0, statusIdx + 1), "brandIcon", ...visible.slice(statusIdx + 1)]
-      : ["brandIcon", ...visible];
+    visible =
+      statusIdx >= 0
+        ? [...visible.slice(0, statusIdx + 1), "brandIcon", ...visible.slice(statusIdx + 1)]
+        : ["brandIcon", ...visible];
   }
 
   const catalogExtras = type === "Backup" ? [] : SHARED_OPTIONAL_KEYS;
   const available = uniqueColumnKeys([
     ...visible,
     "brandIcon",
-    ...(typeKeys || []).filter(key => key !== "client"),
+    ...(typeKeys || []).filter((key) => key !== "client"),
     ...catalogExtras,
-    ...ext
+    ...ext,
   ]);
   return { available, visible: uniqueColumnKeys(visible) };
 }
@@ -92,7 +106,7 @@ function insertBeforeActions(order, key) {
 
 /** La colonne Actions reste toujours visible, en dernière position. */
 export function pinActionsColumnLast(order, availableSet = null) {
-  const keys = uniqueColumnKeys(order).filter(key => key !== "mapping");
+  const keys = uniqueColumnKeys(order).filter((key) => key !== "mapping");
   const canPin = !availableSet || availableSet.has("mapping");
   if (!canPin) return keys;
   return [...keys, "mapping"];
@@ -101,11 +115,11 @@ export function pinActionsColumnLast(order, availableSet = null) {
 /** Colonnes affichées : ordre sauvegardé, masquées retirées, nouvelles colonnes insérées avant Actions. */
 export function resolveVisibleColumnKeys(available, defaultVisible, saved) {
   const availableSet = new Set(uniqueColumnKeys(available));
-  const defaults = uniqueColumnKeys(defaultVisible).filter(key => availableSet.has(key));
+  const defaults = uniqueColumnKeys(defaultVisible).filter((key) => availableSet.has(key));
   if (!saved || typeof saved !== "object") return defaults;
 
   const hidden = new Set(
-    uniqueColumnKeys(saved.hidden).filter(key => availableSet.has(key) && key !== "mapping")
+    uniqueColumnKeys(saved.hidden).filter((key) => availableSet.has(key) && key !== "mapping"),
   );
   const known = new Set([...uniqueColumnKeys(saved.order), ...uniqueColumnKeys(saved.hidden)]);
   const order = [];
@@ -120,7 +134,10 @@ export function resolveVisibleColumnKeys(available, defaultVisible, saved) {
     insertBeforeActions(order, key);
     seen.add(key);
   }
-  const visible = pinActionsColumnLast(order.filter(key => !hidden.has(key)), availableSet);
+  const visible = pinActionsColumnLast(
+    order.filter((key) => !hidden.has(key)),
+    availableSet,
+  );
   if (visible.length) return visible;
   if (defaults.length) return [defaults[0]];
   const first = uniqueColumnKeys(available)[0];
@@ -135,7 +152,7 @@ export function editorStateFromPrefs(available, defaultVisible, saved) {
   if (!saved?.order?.length) {
     return {
       order: pinActionsColumnLast([...visible, ...catalog], availableSet),
-      enabled: pinActionsColumnLast(visible, availableSet)
+      enabled: pinActionsColumnLast(visible, availableSet),
     };
   }
   const known = new Set([...uniqueColumnKeys(saved.order), ...uniqueColumnKeys(saved.hidden)]);
@@ -157,13 +174,16 @@ export function editorStateFromPrefs(available, defaultVisible, saved) {
   }
   return {
     order: pinActionsColumnLast(order, availableSet),
-    enabled: pinActionsColumnLast(visible, availableSet)
+    enabled: pinActionsColumnLast(visible, availableSet),
   };
 }
 
 export function normalizeEquipmentColumnPrefs(raw) {
   if (!raw || typeof raw !== "object" || Array.isArray(raw)) return {};
-  const source = raw.families && typeof raw.families === "object" && !Array.isArray(raw.families) ? raw.families : raw;
+  const source =
+    raw.families && typeof raw.families === "object" && !Array.isArray(raw.families)
+      ? raw.families
+      : raw;
   const out = {};
   for (const [familyId, entry] of Object.entries(source)) {
     if (!familyId || familyId === "families") continue;
@@ -182,12 +202,12 @@ export function columnFromLogicalKey(logicalKey, baseColumns, extensionFields, a
   }
   if (String(logicalKey).startsWith("ext:")) {
     const fieldKey = String(logicalKey).slice(4);
-    const field = (extensionFields || []).find(entry => entry?.fieldKey === fieldKey);
+    const field = (extensionFields || []).find((entry) => entry?.fieldKey === fieldKey);
     return {
       key: logicalKey,
       logicalKey,
       label: field?.label || fieldKey,
-      field
+      field,
     };
   }
   const col = baseColumns?.[logicalKey];

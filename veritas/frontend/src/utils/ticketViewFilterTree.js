@@ -1,35 +1,32 @@
-export const FILTER_CONNECTORS = [{
-  value: "and",
-  label: "ET"
-}, {
-  value: "or",
-  label: "OU"
-}];
+export const FILTER_CONNECTORS = [
+  {
+    value: "and",
+    label: "ET",
+  },
+  {
+    value: "or",
+    label: "OU",
+  },
+];
 export function createFilterId(prefix = "node") {
   return `${prefix}-${Date.now()}-${Math.random().toString(16).slice(2, 8)}`;
 }
-export function buildDefaultRule({
-  connector = "and",
-  includeConnector = false
-} = {}) {
+export function buildDefaultRule({ connector = "and", includeConnector = false } = {}) {
   const rule = {
     type: "rule",
     id: createFilterId("rule"),
     field: "title",
     operator: "contains",
-    value: ""
+    value: "",
   };
   if (includeConnector) rule.connector = connector === "or" ? "or" : "and";
   return rule;
 }
-export function buildDefaultGroup({
-  connector = "and",
-  includeConnector = false
-} = {}) {
+export function buildDefaultGroup({ connector = "and", includeConnector = false } = {}) {
   const group = {
     type: "group",
     id: createFilterId("group"),
-    children: [buildDefaultRule()]
+    children: [buildDefaultRule()],
   };
   if (includeConnector) group.connector = connector === "or" ? "or" : "and";
   return group;
@@ -38,7 +35,7 @@ export function buildEmptyFilterRoot() {
   return {
     type: "group",
     id: createFilterId("root"),
-    children: []
+    children: [],
   };
 }
 function normalizeConnector(value) {
@@ -51,28 +48,28 @@ function normalizeRuleNode(raw, index) {
     id: String(raw.id || createFilterId("rule")),
     field: String(raw.field || "title").trim(),
     operator: String(raw.operator || "contains").trim(),
-    value: raw.value ?? ""
+    value: raw.value ?? "",
   };
   if (index > 0) rule.connector = normalizeConnector(raw.connector);
   return rule;
 }
-function normalizeGroupNode(raw, {
-  isRoot = false
-} = {}) {
+function normalizeGroupNode(raw, { isRoot = false } = {}) {
   if (!raw || typeof raw !== "object") return buildEmptyFilterRoot();
   const children = Array.isArray(raw.children) ? raw.children : [];
-  const normalizedChildren = children.map((child, index) => {
-    if (child?.type === "group") {
-      const group = normalizeGroupNode(child);
-      if (index > 0) group.connector = normalizeConnector(child.connector);
-      return group;
-    }
-    return normalizeRuleNode(child, index);
-  }).filter(Boolean);
+  const normalizedChildren = children
+    .map((child, index) => {
+      if (child?.type === "group") {
+        const group = normalizeGroupNode(child);
+        if (index > 0) group.connector = normalizeConnector(child.connector);
+        return group;
+      }
+      return normalizeRuleNode(child, index);
+    })
+    .filter(Boolean);
   const group = {
     type: "group",
     id: String(raw.id || createFilterId(isRoot ? "root" : "group")),
-    children: normalizedChildren
+    children: normalizedChildren,
   };
   if (!isRoot && raw.connector) group.connector = normalizeConnector(raw.connector);
   return group;
@@ -84,26 +81,29 @@ export function legacyRulesToFilterRoot(rules = {}) {
     type: "group",
     id: createFilterId("root"),
     children: criteria.map((criterion, index) => {
-      const rule = normalizeRuleNode({
-        ...criterion,
-        id: criterion.id || createFilterId("rule")
-      }, index);
+      const rule = normalizeRuleNode(
+        {
+          ...criterion,
+          id: criterion.id || createFilterId("rule"),
+        },
+        index,
+      );
       if (index > 0) rule.connector = connector;
       return rule;
-    })
+    }),
   };
 }
 export function normalizeFilterRoot(rawRoot, legacyRules = {}) {
   if (rawRoot?.type === "group") {
     return normalizeGroupNode(rawRoot, {
-      isRoot: true
+      isRoot: true,
     });
   }
   return legacyRulesToFilterRoot(legacyRules);
 }
 export function countRulesInTree(filterRoot) {
   let count = 0;
-  walkFilterTree(filterRoot, node => {
+  walkFilterTree(filterRoot, (node) => {
     if (node.type === "rule") count += 1;
   });
   return count;
@@ -111,7 +111,7 @@ export function countRulesInTree(filterRoot) {
 export function walkFilterTree(filterRoot, visitor, parent = null) {
   if (!filterRoot) return;
   if (filterRoot.type === "group") {
-    (filterRoot.children || []).forEach(child => {
+    (filterRoot.children || []).forEach((child) => {
       visitor(child, filterRoot);
       if (child.type === "group") walkFilterTree(child, visitor, filterRoot);
     });
@@ -125,7 +125,7 @@ export function findNodeWithParent(filterRoot, nodeId) {
     return {
       node: filterRoot,
       parent: null,
-      index: -1
+      index: -1,
     };
   }
   function search(group, parentGroup) {
@@ -136,7 +136,7 @@ export function findNodeWithParent(filterRoot, nodeId) {
         return {
           node: child,
           parent: group,
-          index
+          index,
         };
       }
       if (child.type === "group") {
@@ -157,7 +157,7 @@ export function findParentIdOfNode(filterRoot, nodeId) {
 }
 export function findFirstRuleId(filterRoot) {
   let firstId = null;
-  walkFilterTree(filterRoot, node => {
+  walkFilterTree(filterRoot, (node) => {
     if (!firstId && node.type === "rule") firstId = node.id;
   });
   return firstId;
@@ -174,7 +174,7 @@ export function updateNodeInTree(filterRoot, nodeId, patch) {
 }
 export function setNodeConnector(filterRoot, nodeId, connector) {
   return updateNodeInTree(filterRoot, nodeId, {
-    connector: normalizeConnector(connector)
+    connector: normalizeConnector(connector),
   });
 }
 export function removeNodeFromTree(filterRoot, nodeId) {
@@ -193,7 +193,7 @@ export function removeNodeFromTree(filterRoot, nodeId) {
 function normalizeGroupFirstConnectors(children = []) {
   return children.map((child, index) => {
     const copy = {
-      ...child
+      ...child,
     };
     if (index === 0) {
       delete copy.connector;
@@ -206,15 +206,19 @@ function normalizeGroupFirstConnectors(children = []) {
     return copy;
   });
 }
-export function addRuleToGroup(filterRoot, groupId, rule = buildDefaultRule({
-  includeConnector: true
-})) {
+export function addRuleToGroup(
+  filterRoot,
+  groupId,
+  rule = buildDefaultRule({
+    includeConnector: true,
+  }),
+) {
   const next = cloneTree(filterRoot);
   const located = findNodeWithParent(next, groupId);
   if (!located || located.node.type !== "group") return next;
   const children = located.node.children || [];
   const nextRule = {
-    ...rule
+    ...rule,
   };
   if (children.length > 0) {
     nextRule.connector = normalizeConnector(nextRule.connector || "and");
@@ -225,15 +229,19 @@ export function addRuleToGroup(filterRoot, groupId, rule = buildDefaultRule({
   located.node.children = children;
   return next;
 }
-export function addGroupToGroup(filterRoot, groupId, group = buildDefaultGroup({
-  includeConnector: true
-})) {
+export function addGroupToGroup(
+  filterRoot,
+  groupId,
+  group = buildDefaultGroup({
+    includeConnector: true,
+  }),
+) {
   const next = cloneTree(filterRoot);
   const located = findNodeWithParent(next, groupId);
   if (!located || located.node.type !== "group") return next;
   const children = located.node.children || [];
   const nextGroup = {
-    ...group
+    ...group,
   };
   if (children.length > 0) {
     nextGroup.connector = normalizeConnector(nextGroup.connector || "and");
@@ -252,8 +260,8 @@ export function moveNodeInGroup(filterRoot, parentId, activeId, overId) {
   const parentLocated = findNodeWithParent(next, parentId);
   if (!parentLocated || parentLocated.node.type !== "group") return next;
   const children = parentLocated.node.children || [];
-  const oldIndex = children.findIndex(item => item.id === activeId);
-  const newIndex = children.findIndex(item => item.id === overId);
+  const oldIndex = children.findIndex((item) => item.id === activeId);
+  const newIndex = children.findIndex((item) => item.id === overId);
   if (oldIndex < 0 || newIndex < 0 || oldIndex === newIndex) return next;
   const [moved] = children.splice(oldIndex, 1);
   children.splice(newIndex, 0, moved);
@@ -263,7 +271,7 @@ export function moveNodeInGroup(filterRoot, parentId, activeId, overId) {
 export function evaluateFilterChain(children, ticket, context, evaluateCriterion) {
   const nodes = (children || []).filter(Boolean);
   if (nodes.length === 0) return true;
-  const evalNode = node => {
+  const evalNode = (node) => {
     if (node.type === "group") {
       return evaluateFilterChain(node.children, ticket, context, evaluateCriterion);
     }
@@ -301,7 +309,10 @@ export function validateFilterNode(node) {
     if (!String(node.value ?? "").trim()) return "Value required for this criterion";
   }
   if (["in", "not_in"].includes(operator)) {
-    const list = String(node.value || "").split(",").map(v => v.trim()).filter(Boolean);
+    const list = String(node.value || "")
+      .split(",")
+      .map((v) => v.trim())
+      .filter(Boolean);
     if (list.length === 0) return "Liste de valeurs requise";
   }
   return null;
@@ -312,7 +323,7 @@ export function validateFilterRoot(filterRoot) {
 }
 export function collectRuleNodes(filterRoot) {
   const rules = [];
-  walkFilterTree(filterRoot, node => {
+  walkFilterTree(filterRoot, (node) => {
     if (node.type === "rule") rules.push(node);
   });
   return rules;
@@ -326,20 +337,16 @@ export function syncLegacyRulesFromFilterRoot(filterRoot) {
       connectors.push(node.connector);
     }
   });
-  const hasOr = connectors.some(c => c === "or");
-  const hasAnd = connectors.some(c => c === "and");
+  const hasOr = connectors.some((c) => c === "or");
+  const hasAnd = connectors.some((c) => c === "and");
   let matchMode = "all";
   if (hasOr && !hasAnd) matchMode = "any";
   return {
     matchMode,
-    criteria: rules.map(({
+    criteria: rules.map(({ field, operator, value }) => ({
       field,
       operator,
-      value
-    }) => ({
-      field,
-      operator,
-      value
-    }))
+      value,
+    })),
   };
 }

@@ -5,31 +5,38 @@ const STATUS_FILTER_META = {
   active: {
     icon: "mdi:file-check-outline",
     color: "#2563eb",
-    kpiTone: "blue"
+    kpiTone: "blue",
   },
   expiring: {
     icon: "mdi:clock-alert",
     color: "#d97706",
-    kpiTone: "amber"
+    kpiTone: "amber",
   },
   expired: {
     icon: "mdi:alert-circle",
     color: "#dc2626",
-    kpiTone: "red"
-  }
+    kpiTone: "red",
+  },
 };
 const COMPANY_STATUS_FILTER_KEYS = ["active", "inactive"];
 const COMPANY_STATUS_FILTER_META = {
   active: {
     icon: "mdi:check-circle",
-    kpiTone: "green"
+    kpiTone: "green",
   },
   inactive: {
     icon: "mdi:close-circle",
-    kpiTone: "gray"
-  }
+    kpiTone: "gray",
+  },
 };
-const SORT_OPTION_VALUES = ["name:asc", "name:desc", "expiration:asc", "expiration:desc", "commercial:asc", "status:asc"];
+const SORT_OPTION_VALUES = [
+  "name:asc",
+  "name:desc",
+  "expiration:asc",
+  "expiration:desc",
+  "commercial:asc",
+  "status:asc",
+];
 const ENTERPRISES_COPY = {
   fr: {
     eyebrow: "Portefeuille clients",
@@ -79,28 +86,28 @@ const ENTERPRISES_COPY = {
       expiration: "Expiration",
       equipment: "Équipements",
       tags: "Étiquettes",
-      companyStatus: "Statut"
+      companyStatus: "Statut",
     },
     statusFilters: {
       active: "Actifs",
       expiring: "Expire bientôt",
       expired: "Expirées",
-      suspended: "Suspendus"
+      suspended: "Suspendus",
     },
     companyStatusFilters: {
       active: "Actifs",
-      inactive: "Inactifs"
+      inactive: "Inactifs",
     },
     companyStatus: {
       active: "Actif",
-      inactive: "Inactif"
+      inactive: "Inactif",
     },
     contractStatus: {
       suspended: "Suspendu",
       unknown: "Non renseigné",
       expired: "Expiré",
       expiring: "Expire bientôt",
-      active: "Actif"
+      active: "Actif",
     },
     sortOptions: {
       "name:asc": "Ordre alphabétique croissant",
@@ -108,7 +115,7 @@ const ENTERPRISES_COPY = {
       "expiration:asc": "Expiration · plus proche",
       "expiration:desc": "Expiration · plus lointaine",
       "commercial:asc": "Commercial · ordre croissant",
-      "status:asc": "Statut du contrat"
+      "status:asc": "Statut du contrat",
     },
     export: {
       filename: "entreprises.csv",
@@ -116,8 +123,8 @@ const ENTERPRISES_COPY = {
         name: "Nom",
         contractOptions: "Options du contrat",
         expiration: "Date d'expiration",
-        commercial: "Commercial"
-      }
+        commercial: "Commercial",
+      },
     },
     columnsModal: {
       title: "Colonnes du tableau",
@@ -126,14 +133,17 @@ const ENTERPRISES_COPY = {
       publicTab: "Vue publique",
       privateTabMeta: "Pour moi",
       publicTabMeta: "Pour l'équipe",
-      privateExplain: "La vue privée est personnelle : tout agent peut l'utiliser, elle ne change les colonnes que pour lui.",
+      privateExplain:
+        "La vue privée est personnelle : tout agent peut l'utiliser, elle ne change les colonnes que pour lui.",
       publicExplain: "La vue publique définit les colonnes par défaut pour toute l'équipe.",
       privateStatusActive: "Active — elle remplace la vue publique pour vous.",
       privateStatusInactive: "Pas encore définie — vous voyez actuellement la vue publique.",
       listHeading: "Colonnes",
       tabsAria: "Type de vue",
-      adminOnly: "Vous n'avez pas la permission de modifier la vue publique (Administration → Permissions).",
-      publicReadOnlyStatus: "Lecture seule — modification réservée via Administration → Permissions.",
+      adminOnly:
+        "Vous n'avez pas la permission de modifier la vue publique (Administration → Permissions).",
+      publicReadOnlyStatus:
+        "Lecture seule — modification réservée via Administration → Permissions.",
       readOnlyHint: "Lecture seule",
       resetPrivate: "Revenir à la vue publique",
       resetSuccess: "Vue privée réinitialisée",
@@ -143,14 +153,14 @@ const ENTERPRISES_COPY = {
       atLeastOne: "Sélectionnez au moins une colonne.",
       reorderHint: "Glissez pour réordonner",
       dragColumn: "Glisser la colonne {name}",
-      save: "Enregistrer"
+      save: "Enregistrer",
     },
     toasts: {
       loadColumns: "Erreur lors du chargement des colonnes",
       bulkSuccess: "{count} entreprise mise à jour",
       bulkSuccessPlural: "{count} entreprises mises à jour",
       bulkPartial: "{updated} mises à jour · {failed} échec(s)",
-      bulkError: "Erreur lors de la mise à jour en masse"
+      bulkError: "Erreur lors de la mise à jour en masse",
     },
     bulk: {
       selected: "entreprise sélectionnée",
@@ -158,13 +168,13 @@ const ENTERPRISES_COPY = {
       edit: "Modifier",
       clearSelection: "Effacer la sélection",
       selectAll: "Tout sélectionner sur la page",
-      selectRow: "Sélectionner {name}"
+      selectRow: "Sélectionner {name}",
     },
     favorites: {
       add: "Ajouter aux favoris",
       remove: "Retirer des favoris",
       columnLabel: "Favoris",
-      columnAria: "Favoris"
+      columnAria: "Favoris",
     },
     bulkModal: {
       eyebrow: "Édition en masse",
@@ -203,9 +213,9 @@ const ENTERPRISES_COPY = {
       validation: {
         noField: "Activez au moins un champ à modifier.",
         noCommercial: "Sélectionnez un référent commercial.",
-        noIcon: "Choisissez une icône."
-      }
-    }
+        noIcon: "Choisissez une icône.",
+      },
+    },
   },
   en: {
     eyebrow: "Client portfolio",
@@ -255,28 +265,28 @@ const ENTERPRISES_COPY = {
       expiration: "Expiration",
       equipment: "Equipment",
       tags: "Tags",
-      companyStatus: "Status"
+      companyStatus: "Status",
     },
     statusFilters: {
       active: "Active",
       expiring: "Expiring soon",
       expired: "Expired",
-      suspended: "Suspended"
+      suspended: "Suspended",
     },
     companyStatusFilters: {
       active: "Active",
-      inactive: "Inactive"
+      inactive: "Inactive",
     },
     companyStatus: {
       active: "Active",
-      inactive: "Inactive"
+      inactive: "Inactive",
     },
     contractStatus: {
       suspended: "Suspended",
       unknown: "Not specified",
       expired: "Expired",
       expiring: "Expiring soon",
-      active: "Active"
+      active: "Active",
     },
     sortOptions: {
       "name:asc": "Alphabetical A → Z",
@@ -284,7 +294,7 @@ const ENTERPRISES_COPY = {
       "expiration:asc": "Expiration · soonest",
       "expiration:desc": "Expiration · latest",
       "commercial:asc": "Account manager · A → Z",
-      "status:asc": "Contract status"
+      "status:asc": "Contract status",
     },
     export: {
       filename: "companies.csv",
@@ -292,8 +302,8 @@ const ENTERPRISES_COPY = {
         name: "Name",
         contractOptions: "Contract options",
         expiration: "Expiration date",
-        commercial: "Account manager"
-      }
+        commercial: "Account manager",
+      },
     },
     columnsModal: {
       title: "Table columns",
@@ -302,13 +312,15 @@ const ENTERPRISES_COPY = {
       publicTab: "Public view",
       privateTabMeta: "Just me",
       publicTabMeta: "Whole team",
-      privateExplain: "The private view is personal: any agent can use it, and it only changes columns for them.",
+      privateExplain:
+        "The private view is personal: any agent can use it, and it only changes columns for them.",
       publicExplain: "The public view sets the default columns for the whole team.",
       privateStatusActive: "Active — it overrides the public view for you.",
       privateStatusInactive: "Not set yet — you currently see the public view.",
       listHeading: "Columns",
       tabsAria: "View type",
-      adminOnly: "You do not have permission to edit the public view (Administration → Permissions).",
+      adminOnly:
+        "You do not have permission to edit the public view (Administration → Permissions).",
       publicReadOnlyStatus: "Read-only — editing requires Administration → Permissions.",
       readOnlyHint: "Read-only",
       resetPrivate: "Use public view",
@@ -319,14 +331,14 @@ const ENTERPRISES_COPY = {
       atLeastOne: "Select at least one column.",
       reorderHint: "Drag to reorder",
       dragColumn: "Drag column {name}",
-      save: "Save"
+      save: "Save",
     },
     toasts: {
       loadColumns: "Error loading columns",
       bulkSuccess: "{count} company updated",
       bulkSuccessPlural: "{count} companies updated",
       bulkPartial: "{updated} updated · {failed} failed",
-      bulkError: "Error while bulk updating companies"
+      bulkError: "Error while bulk updating companies",
     },
     bulk: {
       selected: "company selected",
@@ -334,13 +346,13 @@ const ENTERPRISES_COPY = {
       edit: "Edit",
       clearSelection: "Clear selection",
       selectAll: "Select all on page",
-      selectRow: "Select {name}"
+      selectRow: "Select {name}",
     },
     favorites: {
       add: "Add to favorites",
       remove: "Remove from favorites",
       columnLabel: "Favorites",
-      columnAria: "Favorites"
+      columnAria: "Favorites",
     },
     bulkModal: {
       eyebrow: "Bulk edit",
@@ -379,9 +391,9 @@ const ENTERPRISES_COPY = {
       validation: {
         noField: "Enable at least one field to update.",
         noCommercial: "Select an account manager.",
-        noIcon: "Choose an icon."
-      }
-    }
+        noIcon: "Choose an icon.",
+      },
+    },
   },
   de: {
     eyebrow: "Kundenportfolio",
@@ -431,28 +443,28 @@ const ENTERPRISES_COPY = {
       expiration: "Ablauf",
       equipment: "Geräte",
       tags: "Tags",
-      companyStatus: "Status"
+      companyStatus: "Status",
     },
     statusFilters: {
       active: "Aktiv",
       expiring: "Läuft bald ab",
       expired: "Abgelaufen",
-      suspended: "Ausgesetzt"
+      suspended: "Ausgesetzt",
     },
     companyStatusFilters: {
       active: "Aktiv",
-      inactive: "Inaktiv"
+      inactive: "Inaktiv",
     },
     companyStatus: {
       active: "Aktiv",
-      inactive: "Inaktiv"
+      inactive: "Inaktiv",
     },
     contractStatus: {
       suspended: "Ausgesetzt",
       unknown: "Nicht angegeben",
       expired: "Abgelaufen",
       expiring: "Läuft bald ab",
-      active: "Aktiv"
+      active: "Aktiv",
     },
     sortOptions: {
       "name:asc": "Alphabetisch A → Z",
@@ -460,7 +472,7 @@ const ENTERPRISES_COPY = {
       "expiration:asc": "Ablauf · nächster",
       "expiration:desc": "Ablauf · spätester",
       "commercial:asc": "Vertrieb · A → Z",
-      "status:asc": "Vertragsstatus"
+      "status:asc": "Vertragsstatus",
     },
     export: {
       filename: "unternehmen.csv",
@@ -468,8 +480,8 @@ const ENTERPRISES_COPY = {
         name: "Name",
         contractOptions: "Vertragsoptionen",
         expiration: "Ablaufdatum",
-        commercial: "Vertrieb"
-      }
+        commercial: "Vertrieb",
+      },
     },
     columnsModal: {
       title: "Tabellenspalten",
@@ -478,13 +490,15 @@ const ENTERPRISES_COPY = {
       publicTab: "Öffentliche Ansicht",
       privateTabMeta: "Nur ich",
       publicTabMeta: "Ganzes Team",
-      privateExplain: "The private view is personal: any agent can use it, and it only changes columns for them.",
+      privateExplain:
+        "The private view is personal: any agent can use it, and it only changes columns for them.",
       publicExplain: "Die öffentliche Ansicht legt die Standardspalten für das gesamte Team fest.",
       privateStatusActive: "Aktiv — sie ersetzt die öffentliche Ansicht für Sie.",
       privateStatusInactive: "Noch nicht festgelegt — Sie sehen derzeit die öffentliche Ansicht.",
       listHeading: "Spalten",
       tabsAria: "Ansichtstyp",
-      adminOnly: "You do not have permission to edit the public view (Administration → Permissions).",
+      adminOnly:
+        "You do not have permission to edit the public view (Administration → Permissions).",
       publicReadOnlyStatus: "Read-only — editing requires Administration → Permissions.",
       readOnlyHint: "Read-only",
       resetPrivate: "Öffentliche Ansicht verwenden",
@@ -495,14 +509,14 @@ const ENTERPRISES_COPY = {
       atLeastOne: "Wählen Sie mindestens eine Spalte.",
       reorderHint: "Ziehen zum Sortieren",
       dragColumn: "Spalte {name} ziehen",
-      save: "Speichern"
+      save: "Speichern",
     },
     toasts: {
       loadColumns: "Fehler beim Laden der Spalten",
       bulkSuccess: "{count} Unternehmen aktualisiert",
       bulkSuccessPlural: "{count} Unternehmen aktualisiert",
       bulkPartial: "{updated} aktualisiert · {failed} fehlgeschlagen",
-      bulkError: "Fehler bei der Massenaktualisierung"
+      bulkError: "Fehler bei der Massenaktualisierung",
     },
     bulk: {
       selected: "Unternehmen ausgewählt",
@@ -510,18 +524,19 @@ const ENTERPRISES_COPY = {
       edit: "Bearbeiten",
       clearSelection: "Auswahl löschen",
       selectAll: "Alle auf der Seite auswählen",
-      selectRow: "{name} auswählen"
+      selectRow: "{name} auswählen",
     },
     favorites: {
       add: "Zu Favoriten hinzufügen",
       remove: "Aus Favoriten entfernen",
       columnLabel: "Favoriten",
-      columnAria: "Favoriten"
+      columnAria: "Favoriten",
     },
     bulkModal: {
       eyebrow: "Massenbearbeitung",
       title: "Unternehmen bearbeiten",
-      intro: "Aktivieren Sie nur die Felder, die auf alle ausgewählten Unternehmen angewendet werden sollen.",
+      intro:
+        "Aktivieren Sie nur die Felder, die auf alle ausgewählten Unternehmen angewendet werden sollen.",
       footerHint: "Deaktivierte Felder werden nicht geändert.",
       selectedOne: "1 Unternehmen ausgewählt",
       selectedMany: "{count} Unternehmen ausgewählt",
@@ -532,7 +547,8 @@ const ENTERPRISES_COPY = {
       editModules: "Vertragsmodule",
       editStatut: "Status",
       editIcon: "Symbol & Farbe",
-      editIconHint: "Wendet dasselbe Symbol und dieselbe Farbe auf alle ausgewählten Unternehmen an.",
+      editIconHint:
+        "Wendet dasselbe Symbol und dieselbe Farbe auf alle ausgewählten Unternehmen an.",
       iconLabel: "Symbol",
       iconColor: "Farbe",
       iconColorAria: "Symbolfarbe",
@@ -555,9 +571,9 @@ const ENTERPRISES_COPY = {
       validation: {
         noField: "Aktivieren Sie mindestens ein Feld.",
         noCommercial: "Wählen Sie einen Vertriebsreferenten.",
-        noIcon: "Wählen Sie ein Symbol."
-      }
-    }
+        noIcon: "Wählen Sie ein Symbol.",
+      },
+    },
   },
   it: {
     eyebrow: "Portafoglio clienti",
@@ -607,28 +623,28 @@ const ENTERPRISES_COPY = {
       expiration: "Scadenza",
       equipment: "Attrezzature",
       tags: "Etichette",
-      companyStatus: "Stato"
+      companyStatus: "Stato",
     },
     statusFilters: {
       active: "Attivi",
       expiring: "In scadenza",
       expired: "Scadute",
-      suspended: "Sospese"
+      suspended: "Sospese",
     },
     companyStatusFilters: {
       active: "Attive",
-      inactive: "Inattive"
+      inactive: "Inattive",
     },
     companyStatus: {
       active: "Attiva",
-      inactive: "Inattiva"
+      inactive: "Inattiva",
     },
     contractStatus: {
       suspended: "Sospeso",
       unknown: "Non indicato",
       expired: "Scaduto",
       expiring: "In scadenza",
-      active: "Attivo"
+      active: "Attivo",
     },
     sortOptions: {
       "name:asc": "Ordine alfabetico crescente",
@@ -636,7 +652,7 @@ const ENTERPRISES_COPY = {
       "expiration:asc": "Scadenza · più vicina",
       "expiration:desc": "Scadenza · più lontana",
       "commercial:asc": "Commerciale · ordine crescente",
-      "status:asc": "Stato contratto"
+      "status:asc": "Stato contratto",
     },
     export: {
       filename: "aziende.csv",
@@ -644,8 +660,8 @@ const ENTERPRISES_COPY = {
         name: "Nome",
         contractOptions: "Opzioni contratto",
         expiration: "Data scadenza",
-        commercial: "Commerciale"
-      }
+        commercial: "Commerciale",
+      },
     },
     columnsModal: {
       title: "Colonne della tabella",
@@ -654,13 +670,15 @@ const ENTERPRISES_COPY = {
       publicTab: "Vista pubblica",
       privateTabMeta: "Solo io",
       publicTabMeta: "Tutto il team",
-      privateExplain: "The private view is personal: any agent can use it, and it only changes columns for them.",
+      privateExplain:
+        "The private view is personal: any agent can use it, and it only changes columns for them.",
       publicExplain: "La vista pubblica definisce le colonne predefinite per tutto il team.",
       privateStatusActive: "Attiva — sostituisce la vista pubblica per te.",
       privateStatusInactive: "Non ancora definita — stai vedendo la vista pubblica.",
       listHeading: "Colonne",
       tabsAria: "Tipo di vista",
-      adminOnly: "You do not have permission to edit the public view (Administration → Permissions).",
+      adminOnly:
+        "You do not have permission to edit the public view (Administration → Permissions).",
       publicReadOnlyStatus: "Read-only — editing requires Administration → Permissions.",
       readOnlyHint: "Read-only",
       resetPrivate: "Usa la vista pubblica",
@@ -671,14 +689,14 @@ const ENTERPRISES_COPY = {
       atLeastOne: "Seleziona almeno una colonna.",
       reorderHint: "Trascina per riordinare",
       dragColumn: "Trascina la colonna {name}",
-      save: "Salva"
+      save: "Salva",
     },
     toasts: {
       loadColumns: "Errore durante il caricamento delle colonne",
       bulkSuccess: "{count} azienda aggiornata",
       bulkSuccessPlural: "{count} aziende aggiornate",
       bulkPartial: "{updated} aggiornate · {failed} non riuscite",
-      bulkError: "Errore durante l'aggiornamento in blocco"
+      bulkError: "Errore durante l'aggiornamento in blocco",
     },
     bulk: {
       selected: "azienda selezionata",
@@ -686,13 +704,13 @@ const ENTERPRISES_COPY = {
       edit: "Modifica",
       clearSelection: "Cancella selezione",
       selectAll: "Seleziona tutto nella pagina",
-      selectRow: "Seleziona {name}"
+      selectRow: "Seleziona {name}",
     },
     favorites: {
       add: "Aggiungi ai preferiti",
       remove: "Rimuovi dai preferiti",
       columnLabel: "Preferiti",
-      columnAria: "Preferiti"
+      columnAria: "Preferiti",
     },
     bulkModal: {
       eyebrow: "Modifica di massa",
@@ -731,9 +749,9 @@ const ENTERPRISES_COPY = {
       validation: {
         noField: "Attiva almeno un campo da modificare.",
         noCommercial: "Seleziona un referente commerciale.",
-        noIcon: "Scegli un'icona."
-      }
-    }
+        noIcon: "Scegli un'icona.",
+      },
+    },
   },
   es: {
     eyebrow: "Cartera de clientes",
@@ -783,28 +801,28 @@ const ENTERPRISES_COPY = {
       expiration: "Vencimiento",
       equipment: "Equipos",
       tags: "Etiquetas",
-      companyStatus: "Estado"
+      companyStatus: "Estado",
     },
     statusFilters: {
       active: "Activos",
       expiring: "Por vencer",
       expired: "Vencidas",
-      suspended: "Suspendidas"
+      suspended: "Suspendidas",
     },
     companyStatusFilters: {
       active: "Activas",
-      inactive: "Inactivas"
+      inactive: "Inactivas",
     },
     companyStatus: {
       active: "Activa",
-      inactive: "Inactiva"
+      inactive: "Inactiva",
     },
     contractStatus: {
       suspended: "Suspendido",
       unknown: "No indicado",
       expired: "Vencido",
       expiring: "Por vencer",
-      active: "Activo"
+      active: "Activo",
     },
     sortOptions: {
       "name:asc": "Orden alfabético ascendente",
@@ -812,7 +830,7 @@ const ENTERPRISES_COPY = {
       "expiration:asc": "Vencimiento · más próximo",
       "expiration:desc": "Vencimiento · más lejano",
       "commercial:asc": "Comercial · orden ascendente",
-      "status:asc": "Estado del contrato"
+      "status:asc": "Estado del contrato",
     },
     export: {
       filename: "empresas.csv",
@@ -820,8 +838,8 @@ const ENTERPRISES_COPY = {
         name: "Nombre",
         contractOptions: "Opciones de contrato",
         expiration: "Fecha de vencimiento",
-        commercial: "Comercial"
-      }
+        commercial: "Comercial",
+      },
     },
     columnsModal: {
       title: "Columnas de la tabla",
@@ -830,13 +848,15 @@ const ENTERPRISES_COPY = {
       publicTab: "Vista pública",
       privateTabMeta: "Solo yo",
       publicTabMeta: "Todo el equipo",
-      privateExplain: "The private view is personal: any agent can use it, and it only changes columns for them.",
+      privateExplain:
+        "The private view is personal: any agent can use it, and it only changes columns for them.",
       publicExplain: "La vista pública define las columnas por defecto para todo el equipo.",
       privateStatusActive: "Activa — sustituye la vista pública para usted.",
       privateStatusInactive: "Aún no definida — está viendo la vista pública.",
       listHeading: "Columnas",
       tabsAria: "Tipo de vista",
-      adminOnly: "You do not have permission to edit the public view (Administration → Permissions).",
+      adminOnly:
+        "You do not have permission to edit the public view (Administration → Permissions).",
       publicReadOnlyStatus: "Read-only — editing requires Administration → Permissions.",
       readOnlyHint: "Read-only",
       resetPrivate: "Usar la vista pública",
@@ -847,14 +867,14 @@ const ENTERPRISES_COPY = {
       atLeastOne: "Seleccione al menos una columna.",
       reorderHint: "Arrastre para reordenar",
       dragColumn: "Arrastrar la columna {name}",
-      save: "Guardar"
+      save: "Guardar",
     },
     toasts: {
       loadColumns: "Error al cargar las columnas",
       bulkSuccess: "{count} empresa actualizada",
       bulkSuccessPlural: "{count} empresas actualizadas",
       bulkPartial: "{updated} actualizadas · {failed} fallidas",
-      bulkError: "Error al actualizar empresas en masa"
+      bulkError: "Error al actualizar empresas en masa",
     },
     bulk: {
       selected: "empresa seleccionada",
@@ -862,13 +882,13 @@ const ENTERPRISES_COPY = {
       edit: "Editar",
       clearSelection: "Borrar selección",
       selectAll: "Seleccionar todo en la página",
-      selectRow: "Seleccionar {name}"
+      selectRow: "Seleccionar {name}",
     },
     favorites: {
       add: "Añadir a favoritos",
       remove: "Quitar de favoritos",
       columnLabel: "Favoritos",
-      columnAria: "Favoritos"
+      columnAria: "Favoritos",
     },
     bulkModal: {
       eyebrow: "Edición masiva",
@@ -907,42 +927,42 @@ const ENTERPRISES_COPY = {
       validation: {
         noField: "Active al menos un campo para modificar.",
         noCommercial: "Seleccione un referente comercial.",
-        noIcon: "Elija un icono."
-      }
-    }
-  }
+        noIcon: "Elija un icono.",
+      },
+    },
+  },
 };
 const CONTRACT_STATUS_COLORS = {
   suspended: "#d97706",
   unknown: "#6b7280",
   expired: "#dc2626",
   expiring: "#ea580c",
-  active: "#2563eb"
+  active: "#2563eb",
 };
 export function getEnterprisesPageCopy(locale) {
   const t = pickLocaleMessages(ENTERPRISES_COPY, locale);
   return {
     ...t,
-    statusFilterItems: STATUS_FILTER_KEYS.map(key => ({
+    statusFilterItems: STATUS_FILTER_KEYS.map((key) => ({
       key,
       label: t.statusFilters[key],
-      ...STATUS_FILTER_META[key]
+      ...STATUS_FILTER_META[key],
     })),
-    companyStatusFilterItems: COMPANY_STATUS_FILTER_KEYS.map(key => ({
+    companyStatusFilterItems: COMPANY_STATUS_FILTER_KEYS.map((key) => ({
       key,
       label: t.companyStatusFilters[key],
-      ...COMPANY_STATUS_FILTER_META[key]
+      ...COMPANY_STATUS_FILTER_META[key],
     })),
-    getCompanyStatus: statut => {
+    getCompanyStatus: (statut) => {
       const key = normalizeCompanyStatusKey(statut);
       return {
         key,
-        label: t.companyStatus[key] || t.companyStatus.active
+        label: t.companyStatus[key] || t.companyStatus.active,
       };
     },
-    sortOptions: SORT_OPTION_VALUES.map(value => ({
+    sortOptions: SORT_OPTION_VALUES.map((value) => ({
       value,
-      label: t.sortOptions[value]
+      label: t.sortOptions[value],
     })),
     formatSubtitle: (filteredCount, total) => {
       const filtered = String(filteredCount);
@@ -950,50 +970,56 @@ export function getEnterprisesPageCopy(locale) {
       const template = filteredCount > 1 ? t.subtitlePlural : t.subtitle;
       return interpolate(template, {
         filtered,
-        total: totalStr
+        total: totalStr,
       });
     },
-    formatPageInfo: (current, total) => interpolate(t.pageInfo, {
-      current: String(current),
-      total: String(total)
-    }),
-    formatRangeInfo: (start, end, total) => interpolate(t.rangeInfo || "{start}–{end} / {total}", {
-      start: String(start),
-      end: String(end),
-      total: String(total)
-    }),
-    formatLoadErrorStatus: status => interpolate(t.loadErrorStatus, {
-      status: String(status)
-    }),
-    formatBulkModalSelected: count => {
+    formatPageInfo: (current, total) =>
+      interpolate(t.pageInfo, {
+        current: String(current),
+        total: String(total),
+      }),
+    formatRangeInfo: (start, end, total) =>
+      interpolate(t.rangeInfo || "{start}–{end} / {total}", {
+        start: String(start),
+        end: String(end),
+        total: String(total),
+      }),
+    formatLoadErrorStatus: (status) =>
+      interpolate(t.loadErrorStatus, {
+        status: String(status),
+      }),
+    formatBulkModalSelected: (count) => {
       if (count === 1) return t.bulkModal.selectedOne;
       return interpolate(t.bulkModal.selectedMany, {
-        count: String(count)
+        count: String(count),
       });
     },
-    formatBulkSelectRow: name => interpolate(t.bulk.selectRow, {
-      name: String(name || "")
-    }),
-    formatBulkSuccess: count => interpolate(count > 1 ? t.toasts.bulkSuccessPlural : t.toasts.bulkSuccess, {
-      count: String(count)
-    }),
-    formatBulkPartial: (updated, failed) => interpolate(t.toasts.bulkPartial, {
-      updated: String(updated),
-      failed: String(failed)
-    }),
+    formatBulkSelectRow: (name) =>
+      interpolate(t.bulk.selectRow, {
+        name: String(name || ""),
+      }),
+    formatBulkSuccess: (count) =>
+      interpolate(count > 1 ? t.toasts.bulkSuccessPlural : t.toasts.bulkSuccess, {
+        count: String(count),
+      }),
+    formatBulkPartial: (updated, failed) =>
+      interpolate(t.toasts.bulkPartial, {
+        updated: String(updated),
+        failed: String(failed),
+      }),
     getContractStatus: (expirationDate, isSuspended = false) => {
       if (isSuspended) {
         return {
           status: "suspended",
           label: t.contractStatus.suspended,
-          color: CONTRACT_STATUS_COLORS.suspended
+          color: CONTRACT_STATUS_COLORS.suspended,
         };
       }
       if (!expirationDate) {
         return {
           status: "unknown",
           label: t.contractStatus.unknown,
-          color: CONTRACT_STATUS_COLORS.unknown
+          color: CONTRACT_STATUS_COLORS.unknown,
         };
       }
       const expiration = new Date(expirationDate);
@@ -1005,22 +1031,28 @@ export function getEnterprisesPageCopy(locale) {
         return {
           status: "expired",
           label: t.contractStatus.expired,
-          color: CONTRACT_STATUS_COLORS.expired
+          color: CONTRACT_STATUS_COLORS.expired,
         };
       }
       if (diffDays <= 30) {
         return {
           status: "expiring",
           label: t.contractStatus.expiring,
-          color: CONTRACT_STATUS_COLORS.expiring
+          color: CONTRACT_STATUS_COLORS.expiring,
         };
       }
       return {
         status: "active",
         label: t.contractStatus.active,
-        color: CONTRACT_STATUS_COLORS.active
+        color: CONTRACT_STATUS_COLORS.active,
       };
     },
-    getCsvHeaders: equipmentColumns => [t.export.headers.name, t.export.headers.contractOptions, t.export.headers.expiration, t.export.headers.commercial, ...equipmentColumns.map(col => col.label)]
+    getCsvHeaders: (equipmentColumns) => [
+      t.export.headers.name,
+      t.export.headers.contractOptions,
+      t.export.headers.expiration,
+      t.export.headers.commercial,
+      ...equipmentColumns.map((col) => col.label),
+    ],
   };
 }

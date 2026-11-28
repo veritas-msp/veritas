@@ -3,16 +3,20 @@ import { createLocaleGetter, interpolate } from "../../i18n/translate";
 const DOCS_COMMON = {
   fr: {
     docsHintTitle: "Injection documents",
-    docsHint: "Glissez-déposez des fichiers ou un dossier, puis gérez le rattachement entreprise, le type, la description et la visibilité portail dans la fenêtre de préparation.",
+    docsHint:
+      "Glissez-déposez des fichiers ou un dossier, puis gérez le rattachement entreprise, le type, la description et la visibilité portail dans la fenêtre de préparation.",
     docsDropTitle: "Déposer des documents ici",
-    docsDropHint: "Fichiers ou dossiers · PDF, images, Word, Excel · max 20 Mo par fichier. Si le dossier porte le nom d’une entreprise, le rattachement est prérempli.",
+    docsDropHint:
+      "Fichiers ou dossiers · PDF, images, Word, Excel · max 20 Mo par fichier. Si le dossier porte le nom d’une entreprise, le rattachement est prérempli.",
     docsPickFiles: "Choisir des fichiers",
     docsPickFolder: "Choisir un dossier",
     docsManage: "Gérer {count} document(s)",
-    docsReadyHint: "Ouvrez la fenêtre de gestion pour rattacher les entreprises et lancer l’injection.",
+    docsReadyHint:
+      "Ouvrez la fenêtre de gestion pour rattacher les entreprises et lancer l’injection.",
     docsModalTitle: "Préparer l’injection documents",
     docsModalSubtitle: "{count} fichier(s) · {ready} prêt(s)",
-    docsModalHint: "Cochez des lignes pour appliquer une entreprise, un type ou la visibilité en masse. Chaque document doit être rattaché à une entreprise avant l’injection.",
+    docsModalHint:
+      "Cochez des lignes pour appliquer une entreprise, un type ou la visibilité en masse. Chaque document doit être rattaché à une entreprise avant l’injection.",
     docsColFile: "Fichier",
     docsColCompany: "Entreprise",
     docsColCategory: "Type",
@@ -33,20 +37,23 @@ const DOCS_COMMON = {
     docsInject: "Injecter les documents",
     docsEmpty: "Aucun document à préparer.",
     docsNeedManage: "Importez d’abord des fichiers, puis gérez-les dans la fenêtre.",
-    docsNeedCompany: "Rattachez chaque document à une entreprise."
+    docsNeedCompany: "Rattachez chaque document à une entreprise.",
   },
   en: {
     docsHintTitle: "Document injection",
-    docsHint: "Drag and drop files or a folder, then set company, type, description and portal visibility in the preparation window.",
+    docsHint:
+      "Drag and drop files or a folder, then set company, type, description and portal visibility in the preparation window.",
     docsDropTitle: "Drop documents here",
-    docsDropHint: "Files or folders · PDF, images, Word, Excel · max 20 MB per file. If a folder matches a company name, the link is prefilled.",
+    docsDropHint:
+      "Files or folders · PDF, images, Word, Excel · max 20 MB per file. If a folder matches a company name, the link is prefilled.",
     docsPickFiles: "Choose files",
     docsPickFolder: "Choose a folder",
     docsManage: "Manage {count} document(s)",
     docsReadyHint: "Open the management window to attach companies and run the injection.",
     docsModalTitle: "Prepare document injection",
     docsModalSubtitle: "{count} file(s) · {ready} ready",
-    docsModalHint: "Select rows to bulk-apply a company, type or visibility. Every document must be linked to a company before injection.",
+    docsModalHint:
+      "Select rows to bulk-apply a company, type or visibility. Every document must be linked to a company before injection.",
     docsColFile: "File",
     docsColCompany: "Company",
     docsColCategory: "Type",
@@ -67,20 +74,24 @@ const DOCS_COMMON = {
     docsInject: "Inject documents",
     docsEmpty: "No documents to prepare.",
     docsNeedManage: "Import files first, then manage them in the window.",
-    docsNeedCompany: "Link every document to a company."
+    docsNeedCompany: "Link every document to a company.",
   },
   de: {
     docsHintTitle: "Dokumentenimport",
-    docsHint: "Dateien oder einen Ordner per Drag & Drop hinzufügen, dann Unternehmen, Typ, Beschreibung und Portal-Sichtbarkeit im Vorbereitungsfenster festlegen.",
+    docsHint:
+      "Dateien oder einen Ordner per Drag & Drop hinzufügen, dann Unternehmen, Typ, Beschreibung und Portal-Sichtbarkeit im Vorbereitungsfenster festlegen.",
     docsDropTitle: "Dokumente hier ablegen",
-    docsDropHint: "Dateien oder Ordner · PDF, Bilder, Word, Excel · max. 20 MB je Datei. Entspricht der Ordnername einem Unternehmen, wird die Zuordnung vorausgefüllt.",
+    docsDropHint:
+      "Dateien oder Ordner · PDF, Bilder, Word, Excel · max. 20 MB je Datei. Entspricht der Ordnername einem Unternehmen, wird die Zuordnung vorausgefüllt.",
     docsPickFiles: "Dateien wählen",
     docsPickFolder: "Ordner wählen",
     docsManage: "{count} Dokument(e) verwalten",
-    docsReadyHint: "Öffnen Sie das Verwaltungsfenster, um Unternehmen zuzuordnen und den Import zu starten.",
+    docsReadyHint:
+      "Öffnen Sie das Verwaltungsfenster, um Unternehmen zuzuordnen und den Import zu starten.",
     docsModalTitle: "Dokumentenimport vorbereiten",
     docsModalSubtitle: "{count} Datei(en) · {ready} bereit",
-    docsModalHint: "Zeilen auswählen, um Unternehmen, Typ oder Sichtbarkeit massenhaft zu setzen. Jedes Dokument braucht ein Unternehmen vor dem Import.",
+    docsModalHint:
+      "Zeilen auswählen, um Unternehmen, Typ oder Sichtbarkeit massenhaft zu setzen. Jedes Dokument braucht ein Unternehmen vor dem Import.",
     docsColFile: "Datei",
     docsColCompany: "Unternehmen",
     docsColCategory: "Typ",
@@ -101,20 +112,23 @@ const DOCS_COMMON = {
     docsInject: "Dokumente importieren",
     docsEmpty: "Keine Dokumente vorzubereiten.",
     docsNeedManage: "Zuerst Dateien importieren, dann im Fenster verwalten.",
-    docsNeedCompany: "Jedes Dokument einem Unternehmen zuordnen."
+    docsNeedCompany: "Jedes Dokument einem Unternehmen zuordnen.",
   },
   it: {
     docsHintTitle: "Iniezione documenti",
-    docsHint: "Trascina file o una cartella, poi imposta azienda, tipo, descrizione e visibilità portale nella finestra di preparazione.",
+    docsHint:
+      "Trascina file o una cartella, poi imposta azienda, tipo, descrizione e visibilità portale nella finestra di preparazione.",
     docsDropTitle: "Trascina i documenti qui",
-    docsDropHint: "File o cartelle · PDF, immagini, Word, Excel · max 20 MB per file. Se la cartella coincide con un’azienda, il collegamento è precompilato.",
+    docsDropHint:
+      "File o cartelle · PDF, immagini, Word, Excel · max 20 MB per file. Se la cartella coincide con un’azienda, il collegamento è precompilato.",
     docsPickFiles: "Scegli file",
     docsPickFolder: "Scegli una cartella",
     docsManage: "Gestisci {count} documento/i",
     docsReadyHint: "Apri la finestra di gestione per collegare le aziende e avviare l’iniezione.",
     docsModalTitle: "Prepara iniezione documenti",
     docsModalSubtitle: "{count} file · {ready} pronti",
-    docsModalHint: "Seleziona le righe per applicare in massa azienda, tipo o visibilità. Ogni documento deve essere collegato a un’azienda prima dell’iniezione.",
+    docsModalHint:
+      "Seleziona le righe per applicare in massa azienda, tipo o visibilità. Ogni documento deve essere collegato a un’azienda prima dell’iniezione.",
     docsColFile: "File",
     docsColCompany: "Azienda",
     docsColCategory: "Tipo",
@@ -135,20 +149,23 @@ const DOCS_COMMON = {
     docsInject: "Inietta documenti",
     docsEmpty: "Nessun documento da preparare.",
     docsNeedManage: "Importa prima i file, poi gestiscili nella finestra.",
-    docsNeedCompany: "Collega ogni documento a un’azienda."
+    docsNeedCompany: "Collega ogni documento a un’azienda.",
   },
   es: {
     docsHintTitle: "Inyección de documentos",
-    docsHint: "Arrastre archivos o una carpeta; luego asigne empresa, tipo, descripción y visibilidad del portal en la ventana de preparación.",
+    docsHint:
+      "Arrastre archivos o una carpeta; luego asigne empresa, tipo, descripción y visibilidad del portal en la ventana de preparación.",
     docsDropTitle: "Suelte documentos aquí",
-    docsDropHint: "Archivos o carpetas · PDF, imágenes, Word, Excel · máx. 20 MB por archivo. Si la carpeta coincide con una empresa, el vínculo se rellena solo.",
+    docsDropHint:
+      "Archivos o carpetas · PDF, imágenes, Word, Excel · máx. 20 MB por archivo. Si la carpeta coincide con una empresa, el vínculo se rellena solo.",
     docsPickFiles: "Elegir archivos",
     docsPickFolder: "Elegir una carpeta",
     docsManage: "Gestionar {count} documento(s)",
     docsReadyHint: "Abra la ventana de gestión para vincular empresas y lanzar la inyección.",
     docsModalTitle: "Preparar inyección de documentos",
     docsModalSubtitle: "{count} archivo(s) · {ready} listos",
-    docsModalHint: "Seleccione filas para aplicar en masa empresa, tipo o visibilidad. Cada documento debe estar vinculado a una empresa antes de inyectar.",
+    docsModalHint:
+      "Seleccione filas para aplicar en masa empresa, tipo o visibilidad. Cada documento debe estar vinculado a una empresa antes de inyectar.",
     docsColFile: "Archivo",
     docsColCompany: "Empresa",
     docsColCategory: "Tipo",
@@ -169,8 +186,8 @@ const DOCS_COMMON = {
     docsInject: "Inyectar documentos",
     docsEmpty: "No hay documentos que preparar.",
     docsNeedManage: "Importe primero archivos y gestionelos en la ventana.",
-    docsNeedCompany: "Vincule cada documento a una empresa."
-  }
+    docsNeedCompany: "Vincule cada documento a una empresa.",
+  },
 };
 
 const COPY = {
@@ -191,7 +208,7 @@ const COPY = {
       documents: "Déposer des fichiers et les rattacher aux entreprises.",
       equipment: "Importer des périphériques (familles système et personnalisées).",
       tickets_support: "Créer des tickets Support (incident, demande, problème, changement).",
-      tickets_sales: "Créer des tickets Prestation / Installation."
+      tickets_sales: "Créer des tickets Prestation / Installation.",
     },
     tabs: {
       companies: "Entreprises",
@@ -199,7 +216,7 @@ const COPY = {
       documents: "Documents",
       equipment: "Équipements",
       tickets_support: "Tickets Support",
-      tickets_sales: "Tickets Prestation"
+      tickets_sales: "Tickets Prestation",
     },
     columnsTitle: "Colonnes attendues",
     fieldsGuideToggle: "Afficher / masquer le détail des champs",
@@ -209,12 +226,17 @@ const COPY = {
     fieldsGuideRequired: "obligatoire",
     fieldsGuideAliases: "aussi",
     columns: {
-      companies: "Identity: client_number, name (required), legal_identifier, industry_sector, account_manager_id (Veritas agent ID). Contract: contract_start, contract_end. Services (true/false): options_Support, options_Break_Fix, options_Preventive, options_Monitoring, options_Hosting — plus any options_<Key> column for custom admin options. Primary contact: contact_firstname, contact_name, contact_mail, contact_number, contact_job. Site: site_name, site_address_street, site_address_postal_code, site_address_city, site_address_country (or sites as JSON).",
-      contacts: "contact_name (required), client_name or client_id, contact_firstname, contact_mail, contact_number, contact_job, gender, status.",
+      companies:
+        "Identity: client_number, name (required), legal_identifier, industry_sector, account_manager_id (Veritas agent ID). Contract: contract_start, contract_end. Services (true/false): options_Support, options_Break_Fix, options_Preventive, options_Monitoring, options_Hosting — plus any options_<Key> column for custom admin options. Primary contact: contact_firstname, contact_name, contact_mail, contact_number, contact_job. Site: site_name, site_address_street, site_address_postal_code, site_address_city, site_address_country (or sites as JSON).",
+      contacts:
+        "contact_name (required), client_name or client_id, contact_firstname, contact_mail, contact_number, contact_job, gender, status.",
       documents: "Glisser-déposer / dossier — voir l’aide ci-dessus.",
-      equipment: "Base columns: client_name or client_id, family (required), name (required), item_key, ip, os, notes, is_active. Business fields: data_* columns. System families: servers, internet, switch, firewall, wifi, stockage, alimentation, routeur, toip, ordinateurs. Custom families: use the family_key from Administration → Equipment families.",
-      tickets_support: "title (required), client_name or client_id, description, priority (low/normal/high/urgent), status (new/open/in_progress/pending/resolved/closed), type (incident/demande/probleme/changement), category, channel (web/phone/email/chat/api/whatsapp), is_major_incident, assigned_user_id, requester_contact_id.",
-      tickets_sales: "title (required), client_name or client_id, description, priority, status, type (prestation/installation, required), category, channel, assigned_user_id, requester_contact_id."
+      equipment:
+        "Base columns: client_name or client_id, family (required), name (required), item_key, ip, os, notes, is_active. Business fields: data_* columns. System families: servers, internet, switch, firewall, wifi, stockage, alimentation, routeur, toip, ordinateurs. Custom families: use the family_key from Administration → Equipment families.",
+      tickets_support:
+        "title (required), client_name or client_id, description, priority (low/normal/high/urgent), status (new/open/in_progress/pending/resolved/closed), type (incident/demande/probleme/changement), category, channel (web/phone/email/chat/api/whatsapp), is_major_incident, assigned_user_id, requester_contact_id.",
+      tickets_sales:
+        "title (required), client_name or client_id, description, priority, status, type (prestation/installation, required), category, channel, assigned_user_id, requester_contact_id.",
     },
     equipmentGuideTitle: "Champs métier par famille",
     equipmentGuidePickFamily: "Choisir un type d’équipement",
@@ -240,7 +262,8 @@ const COPY = {
       invalidTicketSupportType: "Type support invalide « {value} ». Valeurs : {allowed}",
       invalidTicketSalesType: "Type prestation invalide « {value} ». Valeurs : {allowed}",
       invalidTicketDate: "Date invalide « {value} » pour {field}",
-      incompleteTicketResolution: "Pour importer une résolution, renseignez resolution_reason, intervention_type et action_type ensemble",
+      incompleteTicketResolution:
+        "Pour importer une résolution, renseignez resolution_reason, intervention_type et action_type ensemble",
       assigneeNotFound: "Assigné introuvable : {value}",
       missingFamilyOrName: "Famille ou nom manquant",
       unknownFamily: "Famille inconnue : {family}. Clés valides : {keys}.",
@@ -250,16 +273,21 @@ const COPY = {
       fileNotSelected: "Fichier non sélectionné : {filename}",
       missingFile: "Fichier manquant : {filename}",
       unknownEntity: "Entité inconnue : {entity}",
-      validationAborted: "Injection annulée : corrigez les erreurs de validation — rien n'a été injecté.",
-      rollbackAborted: "Injection annulée après erreur — {count} élément(s) créé(s) ont été annulés. Rien n'a été conservé.",
-      userCancelled: "Injection annulée par l'utilisateur — {count} élément(s) créé(s) ont été annulés. Rien n'a été conservé.",
-      ambiguousEquipment: "Plusieurs équipements correspondent à « {value} » ({field}) dans la famille {family}.",
+      validationAborted:
+        "Injection annulée : corrigez les erreurs de validation — rien n'a été injecté.",
+      rollbackAborted:
+        "Injection annulée après erreur — {count} élément(s) créé(s) ont été annulés. Rien n'a été conservé.",
+      userCancelled:
+        "Injection annulée par l'utilisateur — {count} élément(s) créé(s) ont été annulés. Rien n'a été conservé.",
+      ambiguousEquipment:
+        "Plusieurs équipements correspondent à « {value} » ({field}) dans la famille {family}.",
       duplicateInFile: "Ligne en double dans le CSV pour « {value} » ({field}, famille {family}).",
-      missingMatchKey: "Champ clé « {field} » vide pour {name} (famille {family}). Impossible de faire correspondre la ligne.",
+      missingMatchKey:
+        "Champ clé « {field} » vide pour {name} (famille {family}). Impossible de faire correspondre la ligne.",
       created: "Créé",
       updated: "Mis à jour",
       ok: "OK",
-      linePrefix: "Ligne {line}"
+      linePrefix: "Ligne {line}",
     },
     downloadTemplate: "Télécharger le modèle CSV",
     pickCsv: "Choisir un fichier CSV",
@@ -289,13 +317,16 @@ const COPY = {
     injectAborted: "Injection annulée : une erreur a été détectée, rien n'a été injecté.",
     injectCancelled: "Injection annulée. Les éléments déjà créés ont été annulés.",
     injectError: "Échec de l'injection.",
-    tabSwitchBlocked: "Impossible de changer d'onglet pendant une injection. Mettez-la en pause ou annulez-la d'abord.",
-    navBlocked: "Injection en cours : navigation bloquée. Mettez-la en pause ou annulez-la pour quitter.",
+    tabSwitchBlocked:
+      "Impossible de changer d'onglet pendant une injection. Mettez-la en pause ou annulez-la d'abord.",
+    navBlocked:
+      "Injection en cours : navigation bloquée. Mettez-la en pause ou annulez-la pour quitter.",
     needCsv: "Choisissez d'abord un CSV.",
     documentsProOnly: "L'upload de documents client nécessite l'édition Pro.",
-    ticketsSalesProOnly: "L'injection de tickets Prestation / Installation nécessite l'édition Pro.",
+    ticketsSalesProOnly:
+      "L'injection de tickets Prestation / Installation nécessite l'édition Pro.",
     noRows: "Le CSV ne contient aucune ligne de données.",
-    ...DOCS_COMMON.fr
+    ...DOCS_COMMON.fr,
   },
   en: {
     title: "Data injection",
@@ -314,7 +345,7 @@ const COPY = {
       documents: "Drop files and link them to companies.",
       equipment: "Import devices (system and custom hardware families).",
       tickets_support: "Bulk-create Support tickets (incident, request, problem, change).",
-      tickets_sales: "Bulk-create Service / Installation tickets."
+      tickets_sales: "Bulk-create Service / Installation tickets.",
     },
     tabs: {
       companies: "Companies",
@@ -322,7 +353,7 @@ const COPY = {
       documents: "Documents",
       equipment: "Equipment",
       tickets_support: "Support tickets",
-      tickets_sales: "Service tickets"
+      tickets_sales: "Service tickets",
     },
     columnsTitle: "Expected columns",
     fieldsGuideToggle: "Show / hide field details",
@@ -332,12 +363,17 @@ const COPY = {
     fieldsGuideRequired: "required",
     fieldsGuideAliases: "also",
     columns: {
-      companies: "Identity: client_number, name (required), legal_identifier, industry_sector, account_manager_id (Veritas agent ID). Contract: contract_start, contract_end. Services (true/false): options_Support, options_Break_Fix, options_Preventive, options_Monitoring, options_Hosting — plus any options_<Key> column for custom options created in admin. Primary contact: contact_firstname, contact_name, contact_mail, contact_number, contact_job. Site: site_name, site_address_street, site_address_postal_code, site_address_city, site_address_country (or sites as JSON for multiple locations).",
-      contacts: "contact_name (required), client_name or client_id, contact_firstname, contact_mail, contact_number, contact_job, gender, status.",
+      companies:
+        "Identity: client_number, name (required), legal_identifier, industry_sector, account_manager_id (Veritas agent ID). Contract: contract_start, contract_end. Services (true/false): options_Support, options_Break_Fix, options_Preventive, options_Monitoring, options_Hosting — plus any options_<Key> column for custom options created in admin. Primary contact: contact_firstname, contact_name, contact_mail, contact_number, contact_job. Site: site_name, site_address_street, site_address_postal_code, site_address_city, site_address_country (or sites as JSON for multiple locations).",
+      contacts:
+        "contact_name (required), client_name or client_id, contact_firstname, contact_mail, contact_number, contact_job, gender, status.",
       documents: "Drag and drop / folder — see help above.",
-      equipment: "Base columns: client_name or client_id, family (required), name (required), item_key, ip, os, notes, is_active. Business fields: data_* columns. System families: servers, internet, switch, firewall, wifi, stockage, alimentation, routeur, toip, ordinateurs. Custom families: use the family_key from Administration → Equipment families.",
-      tickets_support: "title (required), client_name or client_id, description, priority (low/normal/high/urgent), status (new/open/in_progress/pending/resolved/closed), type (incident/demande/probleme/changement), category, channel (web/phone/email/chat/api/whatsapp), is_major_incident, assigned_user_id, requester_contact_id.",
-      tickets_sales: "title (required), client_name or client_id, description, priority, status, type (prestation/installation, required), category, channel, assigned_user_id, requester_contact_id."
+      equipment:
+        "Base columns: client_name or client_id, family (required), name (required), item_key, ip, os, notes, is_active. Business fields: data_* columns. System families: servers, internet, switch, firewall, wifi, stockage, alimentation, routeur, toip, ordinateurs. Custom families: use the family_key from Administration → Equipment families.",
+      tickets_support:
+        "title (required), client_name or client_id, description, priority (low/normal/high/urgent), status (new/open/in_progress/pending/resolved/closed), type (incident/demande/probleme/changement), category, channel (web/phone/email/chat/api/whatsapp), is_major_incident, assigned_user_id, requester_contact_id.",
+      tickets_sales:
+        "title (required), client_name or client_id, description, priority, status, type (prestation/installation, required), category, channel, assigned_user_id, requester_contact_id.",
     },
     equipmentGuideTitle: "Business fields by family",
     equipmentGuidePickFamily: "Choose an equipment type",
@@ -363,7 +399,8 @@ const COPY = {
       invalidTicketSupportType: "Invalid support type « {value} ». Allowed: {allowed}",
       invalidTicketSalesType: "Invalid service type « {value} ». Allowed: {allowed}",
       invalidTicketDate: "Invalid date « {value} » for {field}",
-      incompleteTicketResolution: "Resolution import requires resolution_reason, intervention_type and action_type together",
+      incompleteTicketResolution:
+        "Resolution import requires resolution_reason, intervention_type and action_type together",
       assigneeNotFound: "Assignee not found: {value}",
       missingFamilyOrName: "Missing family or name",
       unknownFamily: "Unknown family: {family}. Valid keys: {keys}.",
@@ -374,15 +411,18 @@ const COPY = {
       missingFile: "Missing file: {filename}",
       unknownEntity: "Unknown entity: {entity}",
       validationAborted: "Injection cancelled: fix validation errors — nothing was injected.",
-      rollbackAborted: "Injection cancelled after error — {count} created item(s) rolled back. Nothing was kept.",
-      userCancelled: "Injection cancelled by user — {count} created item(s) rolled back. Nothing was kept.",
+      rollbackAborted:
+        "Injection cancelled after error — {count} created item(s) rolled back. Nothing was kept.",
+      userCancelled:
+        "Injection cancelled by user — {count} created item(s) rolled back. Nothing was kept.",
       ambiguousEquipment: "Several matching devices for “{value}” ({field}) in family {family}.",
       duplicateInFile: "Duplicate row in the CSV for “{value}” ({field}, family {family}).",
-      missingMatchKey: "Match key “{field}” is empty for {name} (family {family}). Cannot match the row.",
+      missingMatchKey:
+        "Match key “{field}” is empty for {name} (family {family}). Cannot match the row.",
       created: "Created",
       updated: "Updated",
       ok: "OK",
-      linePrefix: "Line {line}"
+      linePrefix: "Line {line}",
     },
     downloadTemplate: "Download CSV template",
     pickCsv: "Choose a CSV file",
@@ -412,13 +452,14 @@ const COPY = {
     injectAborted: "Injection cancelled: an error was found, nothing was injected.",
     injectCancelled: "Injection cancelled. Created items were rolled back.",
     injectError: "Injection failed.",
-    tabSwitchBlocked: "You can't switch tabs while an injection is running. Pause or cancel it first.",
+    tabSwitchBlocked:
+      "You can't switch tabs while an injection is running. Pause or cancel it first.",
     navBlocked: "Injection in progress: navigation is locked. Pause or cancel it to leave.",
     needCsv: "Choose a CSV first.",
     documentsProOnly: "Client document upload requires the Pro edition.",
     ticketsSalesProOnly: "Service / Installation ticket injection requires the Pro edition.",
     noRows: "The CSV has no data rows.",
-    ...DOCS_COMMON.en
+    ...DOCS_COMMON.en,
   },
   de: {
     title: "Datenimport",
@@ -436,8 +477,9 @@ const COPY = {
       contacts: "Kontakte bestehenden Unternehmen zuordnen.",
       documents: "Dateien ablegen und Unternehmen zuordnen.",
       equipment: "Geräte importieren (System- und benutzerdefinierte Familien).",
-      tickets_support: "Support-Tickets massenhaft anlegen (incident, demande, probleme, changement).",
-      tickets_sales: "Leistungs- / Installations-Tickets massenhaft anlegen."
+      tickets_support:
+        "Support-Tickets massenhaft anlegen (incident, demande, probleme, changement).",
+      tickets_sales: "Leistungs- / Installations-Tickets massenhaft anlegen.",
     },
     tabs: {
       companies: "Unternehmen",
@@ -445,7 +487,7 @@ const COPY = {
       documents: "Dokumente",
       equipment: "Geräte",
       tickets_support: "Support-Tickets",
-      tickets_sales: "Leistungs-Tickets"
+      tickets_sales: "Leistungs-Tickets",
     },
     columnsTitle: "Erwartete Spalten",
     fieldsGuideToggle: "Felddetails ein-/ausblenden",
@@ -455,12 +497,17 @@ const COPY = {
     fieldsGuideRequired: "pflicht",
     fieldsGuideAliases: "auch",
     columns: {
-      companies: "Identity: client_number, name (required), legal_identifier, industry_sector, account_manager_id (Veritas agent ID). Contract: contract_start, contract_end. Services (true/false): options_Support, options_Break_Fix, options_Preventive, options_Monitoring, options_Hosting — plus any options_<Key> column for custom admin options. Primary contact: contact_firstname, contact_name, contact_mail, contact_number, contact_job. Site: site_name, site_address_street, site_address_postal_code, site_address_city, site_address_country (or sites as JSON).",
-      contacts: "contact_name (required), client_name or client_id, contact_firstname, contact_mail, contact_number, contact_job, gender, status.",
+      companies:
+        "Identity: client_number, name (required), legal_identifier, industry_sector, account_manager_id (Veritas agent ID). Contract: contract_start, contract_end. Services (true/false): options_Support, options_Break_Fix, options_Preventive, options_Monitoring, options_Hosting — plus any options_<Key> column for custom admin options. Primary contact: contact_firstname, contact_name, contact_mail, contact_number, contact_job. Site: site_name, site_address_street, site_address_postal_code, site_address_city, site_address_country (or sites as JSON).",
+      contacts:
+        "contact_name (required), client_name or client_id, contact_firstname, contact_mail, contact_number, contact_job, gender, status.",
       documents: "Drag & Drop / Ordner — siehe Hilfe oben.",
-      equipment: "Base columns: client_name or client_id, family (required), name (required), item_key, ip, os, notes, is_active. Business fields: data_* columns. System families: servers, internet, switch, firewall, wifi, stockage, alimentation, routeur, toip, ordinateurs. Custom families: family_key from Administration → Equipment families.",
-      tickets_support: "title (required), client_name or client_id, description, priority, status, type (incident/demande/probleme/changement), category, channel, is_major_incident, assigned_user_id, requester_contact_id.",
-      tickets_sales: "title (required), client_name or client_id, description, priority, status, type (prestation/installation), category, channel, assigned_user_id, requester_contact_id."
+      equipment:
+        "Base columns: client_name or client_id, family (required), name (required), item_key, ip, os, notes, is_active. Business fields: data_* columns. System families: servers, internet, switch, firewall, wifi, stockage, alimentation, routeur, toip, ordinateurs. Custom families: family_key from Administration → Equipment families.",
+      tickets_support:
+        "title (required), client_name or client_id, description, priority, status, type (incident/demande/probleme/changement), category, channel, is_major_incident, assigned_user_id, requester_contact_id.",
+      tickets_sales:
+        "title (required), client_name or client_id, description, priority, status, type (prestation/installation), category, channel, assigned_user_id, requester_contact_id.",
     },
     equipmentGuideTitle: "Fachfelder nach Familie",
     equipmentGuidePickFamily: "Gerätetyp wählen",
@@ -486,7 +533,8 @@ const COPY = {
       invalidTicketSupportType: "Ungültiger Support-Typ « {value} ». Erlaubt: {allowed}",
       invalidTicketSalesType: "Ungültiger Leistungs-Typ « {value} ». Erlaubt: {allowed}",
       invalidTicketDate: "Ungültiges Datum « {value} » für {field}",
-      incompleteTicketResolution: "Für den Import einer Lösung sind resolution_reason, intervention_type und action_type erforderlich",
+      incompleteTicketResolution:
+        "Für den Import einer Lösung sind resolution_reason, intervention_type und action_type erforderlich",
       assigneeNotFound: "Zugewiesener Benutzer nicht gefunden: {value}",
       missingFamilyOrName: "Familie oder Name fehlt",
       unknownFamily: "Unbekannte Familie: {family}. Gültige Schlüssel: {keys}.",
@@ -496,16 +544,20 @@ const COPY = {
       fileNotSelected: "Datei nicht ausgewählt: {filename}",
       missingFile: "Datei fehlt: {filename}",
       unknownEntity: "Unbekannte Entität: {entity}",
-      validationAborted: "Import abgebrochen: Validierungsfehler beheben — nichts wurde importiert.",
-      rollbackAborted: "Import nach Fehler abgebrochen — {count} erstellte Element(e) zurückgerollt. Nichts wurde behalten.",
-      userCancelled: "Import vom Benutzer abgebrochen — {count} erstellte Element(e) zurückgerollt. Nichts wurde behalten.",
+      validationAborted:
+        "Import abgebrochen: Validierungsfehler beheben — nichts wurde importiert.",
+      rollbackAborted:
+        "Import nach Fehler abgebrochen — {count} erstellte Element(e) zurückgerollt. Nichts wurde behalten.",
+      userCancelled:
+        "Import vom Benutzer abgebrochen — {count} erstellte Element(e) zurückgerollt. Nichts wurde behalten.",
       ambiguousEquipment: "Mehrere passende Geräte für „{value}“ ({field}) in Familie {family}.",
       duplicateInFile: "Doppelte Zeile in der CSV für „{value}“ ({field}, Familie {family}).",
-      missingMatchKey: "Schlüsselfeld „{field}“ ist leer für {name} (Familie {family}). Zeile kann nicht zugeordnet werden.",
+      missingMatchKey:
+        "Schlüsselfeld „{field}“ ist leer für {name} (Familie {family}). Zeile kann nicht zugeordnet werden.",
       created: "Erstellt",
       updated: "Aktualisiert",
       ok: "OK",
-      linePrefix: "Zeile {line}"
+      linePrefix: "Zeile {line}",
     },
     downloadTemplate: "CSV-Vorlage herunterladen",
     pickCsv: "CSV-Datei wählen",
@@ -535,13 +587,15 @@ const COPY = {
     injectAborted: "Import abgebrochen: ein Fehler wurde gefunden, nichts wurde importiert.",
     injectCancelled: "Import abgebrochen. Erstellte Elemente wurden zurückgerollt.",
     injectError: "Import fehlgeschlagen.",
-    tabSwitchBlocked: "Während eines Imports kann der Tab nicht gewechselt werden. Bitte zuerst pausieren oder abbrechen.",
+    tabSwitchBlocked:
+      "Während eines Imports kann der Tab nicht gewechselt werden. Bitte zuerst pausieren oder abbrechen.",
     navBlocked: "Import läuft: Navigation gesperrt. Pausieren oder abbrechen zum Verlassen.",
     needCsv: "Bitte zuerst eine CSV wählen.",
     documentsProOnly: "Das Hochladen von Client-Dokumenten erfordert die Pro-Edition.",
-    ticketsSalesProOnly: "Die Injektion von Leistungs- / Installations-Tickets erfordert die Pro-Edition.",
+    ticketsSalesProOnly:
+      "Die Injektion von Leistungs- / Installations-Tickets erfordert die Pro-Edition.",
     noRows: "Die CSV enthält keine Datenzeilen.",
-    ...DOCS_COMMON.de
+    ...DOCS_COMMON.de,
   },
   it: {
     title: "Iniezione dati",
@@ -560,7 +614,7 @@ const COPY = {
       documents: "Carica file e collegali alle aziende.",
       equipment: "Importa dispositivi (famiglie di sistema e personalizzate).",
       tickets_support: "Crea ticket Support in massa (incident, demande, probleme, changement).",
-      tickets_sales: "Crea ticket Prestazione / Installazione in massa."
+      tickets_sales: "Crea ticket Prestazione / Installazione in massa.",
     },
     tabs: {
       companies: "Aziende",
@@ -568,7 +622,7 @@ const COPY = {
       documents: "Documenti",
       equipment: "Dispositivi",
       tickets_support: "Ticket Support",
-      tickets_sales: "Ticket Prestazione"
+      tickets_sales: "Ticket Prestazione",
     },
     columnsTitle: "Colonne attese",
     fieldsGuideToggle: "Mostra / nascondi dettaglio campi",
@@ -578,12 +632,17 @@ const COPY = {
     fieldsGuideRequired: "obbligatorio",
     fieldsGuideAliases: "anche",
     columns: {
-      companies: "Identity: client_number, name (required), legal_identifier, industry_sector, account_manager_id (Veritas agent ID). Contract: contract_start, contract_end. Services (true/false): options_Support, options_Break_Fix, options_Preventive, options_Monitoring, options_Hosting — plus any options_<Key> column for custom admin options. Primary contact: contact_firstname, contact_name, contact_mail, contact_number, contact_job. Site: site_name, site_address_street, site_address_postal_code, site_address_city, site_address_country (or sites as JSON).",
-      contacts: "contact_name (required), client_name or client_id, contact_firstname, contact_mail, contact_number, contact_job, gender, status.",
+      companies:
+        "Identity: client_number, name (required), legal_identifier, industry_sector, account_manager_id (Veritas agent ID). Contract: contract_start, contract_end. Services (true/false): options_Support, options_Break_Fix, options_Preventive, options_Monitoring, options_Hosting — plus any options_<Key> column for custom admin options. Primary contact: contact_firstname, contact_name, contact_mail, contact_number, contact_job. Site: site_name, site_address_street, site_address_postal_code, site_address_city, site_address_country (or sites as JSON).",
+      contacts:
+        "contact_name (required), client_name or client_id, contact_firstname, contact_mail, contact_number, contact_job, gender, status.",
       documents: "Trascina / cartella — vedi aiuto sopra.",
-      equipment: "Base columns: client_name or client_id, family (required), name (required), item_key, ip, os, notes, is_active. Business fields: data_* columns. System families: servers, internet, switch, firewall, wifi, stockage, alimentation, routeur, toip, ordinateurs. Custom families: family_key from Administration → Equipment families.",
-      tickets_support: "title (required), client_name or client_id, description, priority, status, type (incident/demande/probleme/changement), category, channel, is_major_incident, assigned_user_id, requester_contact_id.",
-      tickets_sales: "title (required), client_name or client_id, description, priority, status, type (prestation/installation), category, channel, assigned_user_id, requester_contact_id."
+      equipment:
+        "Base columns: client_name or client_id, family (required), name (required), item_key, ip, os, notes, is_active. Business fields: data_* columns. System families: servers, internet, switch, firewall, wifi, stockage, alimentation, routeur, toip, ordinateurs. Custom families: family_key from Administration → Equipment families.",
+      tickets_support:
+        "title (required), client_name or client_id, description, priority, status, type (incident/demande/probleme/changement), category, channel, is_major_incident, assigned_user_id, requester_contact_id.",
+      tickets_sales:
+        "title (required), client_name or client_id, description, priority, status, type (prestation/installation), category, channel, assigned_user_id, requester_contact_id.",
     },
     equipmentGuideTitle: "Campi business per famiglia",
     equipmentGuidePickFamily: "Scegli un tipo di dispositivo",
@@ -609,7 +668,8 @@ const COPY = {
       invalidTicketSupportType: "Tipo support non valido « {value} ». Valori: {allowed}",
       invalidTicketSalesType: "Tipo prestazione non valido « {value} ». Valori: {allowed}",
       invalidTicketDate: "Data non valida « {value} » per {field}",
-      incompleteTicketResolution: "Per importare una risoluzione servono resolution_reason, intervention_type e action_type insieme",
+      incompleteTicketResolution:
+        "Per importare una risoluzione servono resolution_reason, intervention_type e action_type insieme",
       assigneeNotFound: "Assegnatario non trovato: {value}",
       missingFamilyOrName: "Famiglia o nome mancante",
       unknownFamily: "Famiglia sconosciuta: {family}. Chiavi valide: {keys}.",
@@ -619,16 +679,21 @@ const COPY = {
       fileNotSelected: "File non selezionato: {filename}",
       missingFile: "File mancante: {filename}",
       unknownEntity: "Entità sconosciuta: {entity}",
-      validationAborted: "Iniezione annullata: correggi gli errori di validazione — non è stato iniettato nulla.",
-      rollbackAborted: "Iniezione annullata dopo un errore — {count} elemento/i creati annullati. Non è stato conservato nulla.",
-      userCancelled: "Iniezione annullata dall'utente — {count} elemento/i creati annullati. Non è stato conservato nulla.",
-      ambiguousEquipment: "Più dispositivi corrispondono a « {value} » ({field}) nella famiglia {family}.",
+      validationAborted:
+        "Iniezione annullata: correggi gli errori di validazione — non è stato iniettato nulla.",
+      rollbackAborted:
+        "Iniezione annullata dopo un errore — {count} elemento/i creati annullati. Non è stato conservato nulla.",
+      userCancelled:
+        "Iniezione annullata dall'utente — {count} elemento/i creati annullati. Non è stato conservato nulla.",
+      ambiguousEquipment:
+        "Più dispositivi corrispondono a « {value} » ({field}) nella famiglia {family}.",
       duplicateInFile: "Riga duplicata nel CSV per « {value} » ({field}, famiglia {family}).",
-      missingMatchKey: "Campo chiave « {field} » vuoto per {name} (famiglia {family}). Impossibile far corrispondere la riga.",
+      missingMatchKey:
+        "Campo chiave « {field} » vuoto per {name} (famiglia {family}). Impossibile far corrispondere la riga.",
       created: "Creato",
       updated: "Aggiornato",
       ok: "OK",
-      linePrefix: "Riga {line}"
+      linePrefix: "Riga {line}",
     },
     downloadTemplate: "Scarica modello CSV",
     pickCsv: "Scegli un file CSV",
@@ -658,13 +723,16 @@ const COPY = {
     injectAborted: "Iniezione annullata: è stato rilevato un errore, non è stato iniettato nulla.",
     injectCancelled: "Iniezione annullata. Gli elementi creati sono stati annullati.",
     injectError: "Iniezione non riuscita.",
-    tabSwitchBlocked: "Impossibile cambiare scheda durante un'iniezione. Mettila in pausa o annullala prima.",
-    navBlocked: "Iniezione in corso: navigazione bloccata. Mettila in pausa o annullala per uscire.",
+    tabSwitchBlocked:
+      "Impossibile cambiare scheda durante un'iniezione. Mettila in pausa o annullala prima.",
+    navBlocked:
+      "Iniezione in corso: navigazione bloccata. Mettila in pausa o annullala per uscire.",
     needCsv: "Scegli prima un CSV.",
     documentsProOnly: "Il caricamento documenti client richiede l'edizione Pro.",
-    ticketsSalesProOnly: "L'iniezione di ticket Prestazione / Installazione richiede l'edizione Pro.",
+    ticketsSalesProOnly:
+      "L'iniezione di ticket Prestazione / Installazione richiede l'edizione Pro.",
     noRows: "Il CSV non contiene righe di dati.",
-    ...DOCS_COMMON.it
+    ...DOCS_COMMON.it,
   },
   es: {
     title: "Inyección de datos",
@@ -683,7 +751,7 @@ const COPY = {
       documents: "Soltar archivos y vincularlos a empresas.",
       equipment: "Importar dispositivos (familias de sistema y personalizadas).",
       tickets_support: "Crear tickets Support en masa (incident, demande, probleme, changement).",
-      tickets_sales: "Crear tickets Prestación / Instalación en masa."
+      tickets_sales: "Crear tickets Prestación / Instalación en masa.",
     },
     tabs: {
       companies: "Empresas",
@@ -691,7 +759,7 @@ const COPY = {
       documents: "Documentos",
       equipment: "Equipos",
       tickets_support: "Tickets Support",
-      tickets_sales: "Tickets Prestación"
+      tickets_sales: "Tickets Prestación",
     },
     columnsTitle: "Columnas esperadas",
     fieldsGuideToggle: "Mostrar / ocultar detalle de campos",
@@ -701,12 +769,17 @@ const COPY = {
     fieldsGuideRequired: "obligatorio",
     fieldsGuideAliases: "también",
     columns: {
-      companies: "Identity: client_number, name (required), legal_identifier, industry_sector, account_manager_id (Veritas agent ID). Contract: contract_start, contract_end. Services (true/false): options_Support, options_Break_Fix, options_Preventive, options_Monitoring, options_Hosting — plus any options_<Key> column for custom admin options. Primary contact: contact_firstname, contact_name, contact_mail, contact_number, contact_job. Site: site_name, site_address_street, site_address_postal_code, site_address_city, site_address_country (or sites as JSON).",
-      contacts: "contact_name (required), client_name or client_id, contact_firstname, contact_mail, contact_number, contact_job, gender, status.",
+      companies:
+        "Identity: client_number, name (required), legal_identifier, industry_sector, account_manager_id (Veritas agent ID). Contract: contract_start, contract_end. Services (true/false): options_Support, options_Break_Fix, options_Preventive, options_Monitoring, options_Hosting — plus any options_<Key> column for custom admin options. Primary contact: contact_firstname, contact_name, contact_mail, contact_number, contact_job. Site: site_name, site_address_street, site_address_postal_code, site_address_city, site_address_country (or sites as JSON).",
+      contacts:
+        "contact_name (required), client_name or client_id, contact_firstname, contact_mail, contact_number, contact_job, gender, status.",
       documents: "Arrastrar / carpeta — ver ayuda arriba.",
-      equipment: "Base columns: client_name or client_id, family (required), name (required), item_key, ip, os, notes, is_active. Business fields: data_* columns. System families: servers, internet, switch, firewall, wifi, stockage, alimentation, routeur, toip, ordinateurs. Custom families: family_key from Administration → Equipment families.",
-      tickets_support: "title (required), client_name or client_id, description, priority, status, type (incident/demande/probleme/changement), category, channel, is_major_incident, assigned_user_id, requester_contact_id.",
-      tickets_sales: "title (required), client_name or client_id, description, priority, status, type (prestation/installation), category, channel, assigned_user_id, requester_contact_id."
+      equipment:
+        "Base columns: client_name or client_id, family (required), name (required), item_key, ip, os, notes, is_active. Business fields: data_* columns. System families: servers, internet, switch, firewall, wifi, stockage, alimentation, routeur, toip, ordinateurs. Custom families: family_key from Administration → Equipment families.",
+      tickets_support:
+        "title (required), client_name or client_id, description, priority, status, type (incident/demande/probleme/changement), category, channel, is_major_incident, assigned_user_id, requester_contact_id.",
+      tickets_sales:
+        "title (required), client_name or client_id, description, priority, status, type (prestation/installation), category, channel, assigned_user_id, requester_contact_id.",
     },
     equipmentGuideTitle: "Campos de negocio por familia",
     equipmentGuidePickFamily: "Elegir un tipo de equipo",
@@ -732,7 +805,8 @@ const COPY = {
       invalidTicketSupportType: "Tipo support inválido « {value} ». Valores: {allowed}",
       invalidTicketSalesType: "Tipo prestación inválido « {value} ». Valores: {allowed}",
       invalidTicketDate: "Fecha inválida « {value} » para {field}",
-      incompleteTicketResolution: "Para importar una resolución, indique resolution_reason, intervention_type y action_type juntos",
+      incompleteTicketResolution:
+        "Para importar una resolución, indique resolution_reason, intervention_type y action_type juntos",
       assigneeNotFound: "Asignado no encontrado: {value}",
       missingFamilyOrName: "Familia o nombre faltante",
       unknownFamily: "Familia desconocida: {family}. Claves válidas: {keys}.",
@@ -742,16 +816,21 @@ const COPY = {
       fileNotSelected: "Archivo no seleccionado: {filename}",
       missingFile: "Archivo faltante: {filename}",
       unknownEntity: "Entidad desconocida: {entity}",
-      validationAborted: "Inyección cancelada: corrija los errores de validación — no se inyectó nada.",
-      rollbackAborted: "Inyección cancelada tras un error — {count} elemento(s) creado(s) revertidos. No se conservó nada.",
-      userCancelled: "Inyección cancelada por el usuario — {count} elemento(s) creado(s) revertidos. No se conservó nada.",
-      ambiguousEquipment: "Varios equipos coinciden con « {value} » ({field}) en la familia {family}.",
+      validationAborted:
+        "Inyección cancelada: corrija los errores de validación — no se inyectó nada.",
+      rollbackAborted:
+        "Inyección cancelada tras un error — {count} elemento(s) creado(s) revertidos. No se conservó nada.",
+      userCancelled:
+        "Inyección cancelada por el usuario — {count} elemento(s) creado(s) revertidos. No se conservó nada.",
+      ambiguousEquipment:
+        "Varios equipos coinciden con « {value} » ({field}) en la familia {family}.",
       duplicateInFile: "Fila duplicada en el CSV para « {value} » ({field}, familia {family}).",
-      missingMatchKey: "Campo clave « {field} » vacío para {name} (familia {family}). No se puede hacer coincidir la fila.",
+      missingMatchKey:
+        "Campo clave « {field} » vacío para {name} (familia {family}). No se puede hacer coincidir la fila.",
       created: "Creado",
       updated: "Actualizado",
       ok: "OK",
-      linePrefix: "Línea {line}"
+      linePrefix: "Línea {line}",
     },
     downloadTemplate: "Descargar plantilla CSV",
     pickCsv: "Elegir un archivo CSV",
@@ -781,14 +860,16 @@ const COPY = {
     injectAborted: "Inyección cancelada: se detectó un error, no se inyectó nada.",
     injectCancelled: "Inyección cancelada. Los elementos creados se revirtieron.",
     injectError: "Falló la inyección.",
-    tabSwitchBlocked: "No se puede cambiar de pestaña durante una inyección. Páusala o cancélala primero.",
+    tabSwitchBlocked:
+      "No se puede cambiar de pestaña durante una inyección. Páusala o cancélala primero.",
     navBlocked: "Inyección en curso: navegación bloqueada. Páusala o cancélala para salir.",
     needCsv: "Elija primero un CSV.",
     documentsProOnly: "La subida de documentos de cliente requiere la edición Pro.",
-    ticketsSalesProOnly: "La inyección de tickets Prestación / Instalación requiere la edición Pro.",
+    ticketsSalesProOnly:
+      "La inyección de tickets Prestación / Instalación requiere la edición Pro.",
     noRows: "El CSV no contiene filas de datos.",
-    ...DOCS_COMMON.es
-  }
+    ...DOCS_COMMON.es,
+  },
 };
 
 const getCopy = createLocaleGetter(COPY);
@@ -797,42 +878,53 @@ export function getAdminInjectionCopy(locale) {
   const t = getCopy(locale);
   return {
     ...t,
-    filesSelectedLabel: count => interpolate(t.filesSelected, {
-      count
-    }),
-    previewTitleLabel: count => interpolate(t.previewTitle, {
-      count
-    }),
-    previewTitleFilteredLabel: (filtered, total) => interpolate(t.previewTitleFiltered, {
-      filtered,
-      total
-    }),
-    progressLabel: (current, total) => interpolate(t.progress, {
-      current,
-      total
-    }),
-    resultOkLabel: count => interpolate(t.resultOk, {
-      count
-    }),
-    resultUpdatedLabel: count => interpolate(t.resultUpdated, {
-      count
-    }),
-    resultFailedLabel: count => interpolate(t.resultFailed, {
-      count
-    }),
-    resultSkippedLabel: count => interpolate(t.resultSkipped, {
-      count
-    }),
-    docsManageLabel: count => interpolate(t.docsManage, {
-      count
-    }),
-    docsModalSubtitleLabel: (count, ready) => interpolate(t.docsModalSubtitle, {
-      count,
-      ready
-    }),
+    filesSelectedLabel: (count) =>
+      interpolate(t.filesSelected, {
+        count,
+      }),
+    previewTitleLabel: (count) =>
+      interpolate(t.previewTitle, {
+        count,
+      }),
+    previewTitleFilteredLabel: (filtered, total) =>
+      interpolate(t.previewTitleFiltered, {
+        filtered,
+        total,
+      }),
+    progressLabel: (current, total) =>
+      interpolate(t.progress, {
+        current,
+        total,
+      }),
+    resultOkLabel: (count) =>
+      interpolate(t.resultOk, {
+        count,
+      }),
+    resultUpdatedLabel: (count) =>
+      interpolate(t.resultUpdated, {
+        count,
+      }),
+    resultFailedLabel: (count) =>
+      interpolate(t.resultFailed, {
+        count,
+      }),
+    resultSkippedLabel: (count) =>
+      interpolate(t.resultSkipped, {
+        count,
+      }),
+    docsManageLabel: (count) =>
+      interpolate(t.docsManage, {
+        count,
+      }),
+    docsModalSubtitleLabel: (count, ready) =>
+      interpolate(t.docsModalSubtitle, {
+        count,
+        ready,
+      }),
     errorMessage: (key, params = {}) => interpolate(t.errors?.[key] || key, params),
-    lineLabel: line => interpolate(t.errors?.linePrefix || "L{line}", {
-      line
-    })
+    lineLabel: (line) =>
+      interpolate(t.errors?.linePrefix || "L{line}", {
+        line,
+      }),
   };
 }

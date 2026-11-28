@@ -77,7 +77,7 @@
   padding: 0 1rem;
   border-radius: 10px;
   border: 1px solid rgba(21, 209, 160, 0.45);
-  background: #15D1A0;
+  background: #15d1a0;
   color: #0f172a;
   font: inherit;
   font-size: 0.84rem;
@@ -164,7 +164,10 @@
   font-size: 0.85rem;
   color: var(--text-primary, #111827);
   cursor: pointer;
-  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+  transition:
+    background 0.15s ease,
+    border-color 0.15s ease,
+    color 0.15s ease;
 }
 
 .stepChipActive {
@@ -384,20 +387,16 @@
   justify-content: center;
 }
 
-
 .timelineIcon svg {
   width: 18px !important;
   height: 18px !important;
   display: block;
 }
 
-
 .timelineSectionInfra .timelineIcon svg {
-  color: #3b82f6 !important; 
+  color: #3b82f6 !important;
   fill: #3b82f6 !important;
 }
-
-
 
 .summaryDocument {
   display: flex;
@@ -581,7 +580,9 @@
   letter-spacing: 0.08em;
   text-transform: uppercase;
   cursor: pointer;
-  transition: color 0.15s ease, border-color 0.15s ease;
+  transition:
+    color 0.15s ease,
+    border-color 0.15s ease;
   border: none;
   background: transparent;
   color: #6b7280;
@@ -630,7 +631,6 @@
 }
 
 .summaryTabActive {
-  
 }
 
 .summaryReportTitle {
@@ -639,7 +639,7 @@
   font-weight: 800;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-   margin-top: 0.5rem;
+  margin-top: 0.5rem;
   margin-bottom: 0;
 }
 
@@ -674,12 +674,12 @@
 }
 
 .timelineSectionCyber .timelineIcon svg {
-  color: #ef4444 !important; 
+  color: #ef4444 !important;
   fill: #ef4444 !important;
 }
 
 .timelineSectionServices .timelineIcon svg {
-  color: #8b5cf6 !important; 
+  color: #8b5cf6 !important;
   fill: #8b5cf6 !important;
 }
 
@@ -733,8 +733,6 @@
   color: var(--text-muted, #9ca3af);
 }
 
-
-
 .commentsDrawerOverlay {
   position: fixed;
   top: 88px;
@@ -748,7 +746,6 @@
   z-index: 40;
   pointer-events: auto;
 }
-
 
 .commentsDrawerOverlayWithTabs {
   top: 136px;
@@ -834,7 +831,7 @@
   position: relative;
   margin-left: 0;
   border-radius: 0.75rem;
-  
+
   background: #ecfdf5;
   padding: 0.9rem 0.9rem 0.6rem 0.9rem;
   display: flex;
@@ -863,9 +860,8 @@
   font-size: 0.8rem;
   font-weight: 600;
   position: absolute;
-  
-  left: -28px;
 
+  left: -28px;
 }
 
 .commentComposerTitle {
@@ -885,7 +881,7 @@
   font-size: 0.85rem;
   padding: 0.4rem 0.45rem;
   border-radius: 0.5rem;
-  
+
   border: none;
   outline: none;
   box-shadow: none;
@@ -903,8 +899,8 @@
   padding: 0.25rem 0.9rem;
   border-radius: 999px;
   border: none;
-  
-  background-color: #15D1A0;
+
+  background-color: #15d1a0;
   color: #0f172a;
   font-size: 0.8rem;
   cursor: pointer;
@@ -1043,7 +1039,6 @@
   background: #059669;
 }
 
-
 .stepShell,
 .antivirusStepContainer {
   display: flex;
@@ -1128,7 +1123,10 @@
   color: var(--text-primary, #374151);
   cursor: pointer;
   white-space: nowrap;
-  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+  transition:
+    background 0.15s ease,
+    border-color 0.15s ease,
+    color 0.15s ease;
 }
 
 .stepSyncButton:hover:not(:disabled),
@@ -1338,7 +1336,6 @@
   gap: 0.75rem;
 }
 
-
 .infraPagedBlock {
   display: flex;
   flex-direction: column;
@@ -1478,7 +1475,6 @@
   gap: 0.75rem;
 }
 
-
 .infraTableSearchBox {
   position: relative;
   display: flex;
@@ -1528,26 +1524,45 @@
   color: var(--msp-text, #0f1c2e);
 }
 
-
 .infraTableRowHighlight td {
   background: var(--msp-accent-soft, rgba(43, 95, 171, 0.14)) !important;
 }
 
 /* Jobs sauvegarde — tons adaptés clair / sombre (évite fonds #fee2e2 etc. en dark) */
 .backupJobRowCritical td {
-  background: color-mix(in srgb, #ef4444 14%, var(--eq-surface, var(--msp-surface, #fff))) !important;
+  background: color-mix(
+    in srgb,
+    #ef4444 14%,
+    var(--eq-surface, var(--msp-surface, #fff))
+  ) !important;
 }
 .backupJobRowWarning td {
-  background: color-mix(in srgb, #f97316 14%, var(--eq-surface, var(--msp-surface, #fff))) !important;
+  background: color-mix(
+    in srgb,
+    #f97316 14%,
+    var(--eq-surface, var(--msp-surface, #fff))
+  ) !important;
 }
 .backupJobRowOk td {
-  background: color-mix(in srgb, #22c55e 12%, var(--eq-surface, var(--msp-surface, #fff))) !important;
+  background: color-mix(
+    in srgb,
+    #22c55e 12%,
+    var(--eq-surface, var(--msp-surface, #fff))
+  ) !important;
 }
 .backupJobRowPending td {
-  background: color-mix(in srgb, #94a3b8 10%, var(--eq-surface, var(--msp-surface, #fff))) !important;
+  background: color-mix(
+    in srgb,
+    #94a3b8 10%,
+    var(--eq-surface, var(--msp-surface, #fff))
+  ) !important;
 }
 .backupJobRowInactive td {
-  background: color-mix(in srgb, #94a3b8 8%, var(--eq-surface, var(--msp-surface, #fff))) !important;
+  background: color-mix(
+    in srgb,
+    #94a3b8 8%,
+    var(--eq-surface, var(--msp-surface, #fff))
+  ) !important;
   opacity: 0.85;
 }
 
@@ -1911,7 +1926,10 @@
   border: 1px solid transparent;
   cursor: pointer;
   font: inherit;
-  transition: border-color 0.15s ease, transform 0.12s ease, box-shadow 0.15s ease;
+  transition:
+    border-color 0.15s ease,
+    transform 0.12s ease,
+    box-shadow 0.15s ease;
 }
 
 .insightCountButton:hover {
@@ -1989,7 +2007,6 @@
   font-size: 0.85rem;
   color: var(--text-muted, #9ca3af);
 }
-
 
 .backupInstancesGrid {
   display: grid;
@@ -2089,12 +2106,7 @@
 .syncSkeletonBarShort {
   height: 6px;
   border-radius: 999px;
-  background: linear-gradient(
-    90deg,
-    #e5e7eb 0%,
-    #f3f4f6 40%,
-    #e5e7eb 80%
-  );
+  background: linear-gradient(90deg, #e5e7eb 0%, #f3f4f6 40%, #e5e7eb 80%);
   background-size: 200% 100%;
   animation: syncSkeletonShimmer 1.2s ease-in-out infinite;
 }
@@ -2106,7 +2118,6 @@
 .syncSkeletonBarShort {
   width: 80px;
 }
-
 
 .o365SyncSkeleton {
   display: flex;
@@ -2134,12 +2145,7 @@
 .o365SyncSkeletonValue,
 .o365SyncSkeletonLabel,
 .o365SyncSkeletonTableCell {
-  background: linear-gradient(
-    90deg,
-    #e5e7eb 0%,
-    #f3f4f6 40%,
-    #e5e7eb 80%
-  );
+  background: linear-gradient(90deg, #e5e7eb 0%, #f3f4f6 40%, #e5e7eb 80%);
   background-size: 200% 100%;
   animation: syncSkeletonShimmer 1.2s ease-in-out infinite;
 }
@@ -2207,11 +2213,10 @@
   }
 }
 
-
 @media (min-width: 1024px) {
   .timelineCard {
     position: sticky;
-    top: 88px; 
+    top: 88px;
     align-self: flex-start;
     max-height: calc(100vh - 96px);
     overflow-y: auto;
@@ -2233,7 +2238,6 @@
   }
 }
 
-
 .antivirusCards {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
@@ -2249,7 +2253,9 @@
   display: flex;
   flex-direction: column;
   gap: 0.875rem;
-  transition: box-shadow 0.2s ease, border-color 0.2s ease;
+  transition:
+    box-shadow 0.2s ease,
+    border-color 0.2s ease;
 }
 
 .antivirusCard:hover {
@@ -2325,7 +2331,6 @@
   color: var(--text-primary, #111827);
 }
 
-
 .exchangeKpiRow {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -2399,7 +2404,9 @@
   font-size: 0.8rem;
   color: var(--text-primary, #374151);
   cursor: pointer;
-  transition: background 0.15s ease, border-color 0.15s ease;
+  transition:
+    background 0.15s ease,
+    border-color 0.15s ease;
 }
 
 .antivirusCardButton:hover {
@@ -2429,7 +2436,6 @@
   justify-content: center;
 }
 
-
 .antivirusInfoButton {
   display: inline-flex;
   align-items: center;
@@ -2441,14 +2447,15 @@
   font-size: 0.8rem;
   color: var(--text-primary, #374151);
   cursor: pointer;
-  transition: background 0.15s ease, border-color 0.15s ease;
+  transition:
+    background 0.15s ease,
+    border-color 0.15s ease;
 }
 
 .antivirusInfoButton:hover {
   background: #f3f4f6;
   border-color: #d1d5db;
 }
-
 
 .antivirusModalOverlay {
   position: fixed;
@@ -2552,8 +2559,12 @@
 }
 
 @keyframes spin {
-  from { transform: rotate(0deg); }
-  to { transform: rotate(360deg); }
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
 }
 
 .antivirusModalPoliciesBlock {
@@ -2686,8 +2697,12 @@
 }
 
 @keyframes backupSpin {
-  from { transform: rotate(0deg); }
-  to { transform: rotate(360deg); }
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
 }
 
 .antivirusModalNoData {
@@ -2696,7 +2711,6 @@
   color: var(--text-muted, #6b7280);
   font-size: 0.9rem;
 }
-
 
 .firewallTopRow {
   display: flex;
@@ -2709,7 +2723,6 @@
   flex: 1 1 0;
   min-width: 260px;
 }
-
 
 .o365TabsContainer {
   display: flex;
@@ -2740,7 +2753,7 @@
 }
 
 .o365TabButtonActive {
-  color: #15D1A0;
+  color: #15d1a0;
   background-color: rgba(21, 209, 160, 0.08);
   border: 1px solid rgba(21, 209, 160, 0.3);
 }

@@ -30,7 +30,7 @@ const EXPORT_KEYS_BY_TYPE = {
     ...COMMON_NETWORK,
     ...BILLING_KEYS,
     "monitoring",
-    ...COMMON_NOTES
+    ...COMMON_NOTES,
   ],
   Firewalls: [
     ...COMMON_IDENTITY,
@@ -45,7 +45,7 @@ const EXPORT_KEYS_BY_TYPE = {
     ...COMMON_NETWORK,
     ...BILLING_KEYS,
     "monitoring",
-    ...COMMON_NOTES
+    ...COMMON_NOTES,
   ],
   Storage: [
     ...COMMON_IDENTITY,
@@ -61,7 +61,7 @@ const EXPORT_KEYS_BY_TYPE = {
     ...COMMON_NETWORK,
     ...BILLING_KEYS,
     "monitoring",
-    ...COMMON_NOTES
+    ...COMMON_NOTES,
   ],
   Ordinateurs: [
     "name",
@@ -78,7 +78,7 @@ const EXPORT_KEYS_BY_TYPE = {
     "agentVersion",
     ...COMMON_NETWORK,
     ...BILLING_KEYS,
-    ...COMMON_NOTES
+    ...COMMON_NOTES,
   ],
   Switch: [
     ...COMMON_IDENTITY,
@@ -90,7 +90,7 @@ const EXPORT_KEYS_BY_TYPE = {
     ...COMMON_NETWORK,
     ...BILLING_KEYS,
     "monitoring",
-    ...COMMON_NOTES
+    ...COMMON_NOTES,
   ],
   BorneWifi: [
     ...COMMON_IDENTITY,
@@ -103,7 +103,7 @@ const EXPORT_KEYS_BY_TYPE = {
     "invoiceNumber",
     "installDate",
     "monitoring",
-    ...COMMON_NOTES
+    ...COMMON_NOTES,
   ],
   Routeur: [
     ...COMMON_IDENTITY,
@@ -113,7 +113,7 @@ const EXPORT_KEYS_BY_TYPE = {
     ...COMMON_NETWORK,
     ...BILLING_KEYS,
     "monitoring",
-    ...COMMON_NOTES
+    ...COMMON_NOTES,
   ],
   Alimentation: [
     ...COMMON_IDENTITY,
@@ -128,7 +128,7 @@ const EXPORT_KEYS_BY_TYPE = {
     ...COMMON_NETWORK,
     ...BILLING_KEYS,
     "monitoring",
-    ...COMMON_NOTES
+    ...COMMON_NOTES,
   ],
   TOIP: [
     ...COMMON_IDENTITY,
@@ -141,7 +141,7 @@ const EXPORT_KEYS_BY_TYPE = {
     ...COMMON_NETWORK,
     ...BILLING_KEYS,
     "monitoring",
-    ...COMMON_NOTES
+    ...COMMON_NOTES,
   ],
   Internet: [
     "name",
@@ -160,17 +160,25 @@ const EXPORT_KEYS_BY_TYPE = {
     "ip",
     "ha",
     ...BILLING_KEYS,
-    ...COMMON_NOTES
+    ...COMMON_NOTES,
   ],
-  Backup: ["name", "server", "version", "logiciel", "jobsCount", "mappedJobsCount", ...COMMON_NOTES],
+  Backup: [
+    "name",
+    "server",
+    "version",
+    "logiciel",
+    "jobsCount",
+    "mappedJobsCount",
+    ...COMMON_NOTES,
+  ],
   "Security camera": [
     ...COMMON_IDENTITY,
     "firmware",
     ...COMMON_NETWORK,
     ...BILLING_KEYS,
     "monitoring",
-    ...COMMON_NOTES
-  ]
+    ...COMMON_NOTES,
+  ],
 };
 
 const FIELD_LABEL_FALLBACKS = {
@@ -220,7 +228,7 @@ const FIELD_LABEL_FALLBACKS = {
     agentStatus: "Agent RMM",
     agentVersion: "Version agent",
     activeStatus: "Statut",
-    maintenanceLicense: "Date licence maintenance"
+    maintenanceLicense: "Date licence maintenance",
   },
   en: {
     purchaseDate: "Purchase date",
@@ -268,8 +276,8 @@ const FIELD_LABEL_FALLBACKS = {
     agentStatus: "RMM agent",
     agentVersion: "Agent version",
     activeStatus: "Status",
-    maintenanceLicense: "Maintenance license date"
-  }
+    maintenanceLicense: "Maintenance license date",
+  },
 };
 
 const FIELD_GROUPS = [
@@ -289,12 +297,12 @@ const FIELD_GROUPS = [
       "manufacturer",
       "model",
       "serial",
-      "role"
-    ])
+      "role",
+    ]),
   },
   {
     id: "billing",
-    keys: new Set(BILLING_KEYS)
+    keys: new Set(BILLING_KEYS),
   },
   {
     id: "technical",
@@ -352,26 +360,26 @@ const FIELD_GROUPS = [
       "logiciel",
       "jobsCount",
       "mappedJobsCount",
-      "ha"
-    ])
+      "ha",
+    ]),
   },
   {
     id: "network",
-    keys: new Set(["ip", "vlan", "mac", "adresseMac", "gateway", "adminUrl", "stormshieldWanUrl"])
+    keys: new Set(["ip", "vlan", "mac", "adresseMac", "gateway", "adminUrl", "stormshieldWanUrl"]),
   },
   {
     id: "status",
-    keys: new Set(["monitoring", "agentStatus", "activeStatus"])
+    keys: new Set(["monitoring", "agentStatus", "activeStatus"]),
   },
   {
     id: "notes",
-    keys: new Set(["commentaire"])
-  }
+    keys: new Set(["commentaire"]),
+  },
 ];
 
 function uniqueKeys(keys) {
   const seen = new Set();
-  return keys.filter(key => {
+  return keys.filter((key) => {
     if (!key || CSV_EXPORT_EXCLUDED_KEYS.has(key) || seen.has(key)) return false;
     seen.add(key);
     return true;
@@ -380,14 +388,18 @@ function uniqueKeys(keys) {
 
 function getCustomFieldKeys(customFields = []) {
   return (Array.isArray(customFields) ? customFields : [])
-    .map(field => field?.fieldKey || field?.key)
+    .map((field) => field?.fieldKey || field?.key)
     .filter(Boolean);
 }
 
 function getCustomFieldLabel(customFields, key, locale) {
-  const lang = String(locale || "fr").toLowerCase().startsWith("en") ? "en" : "fr";
+  const lang = String(locale || "fr")
+    .toLowerCase()
+    .startsWith("en")
+    ? "en"
+    : "fr";
   const field = (Array.isArray(customFields) ? customFields : []).find(
-    entry => (entry?.fieldKey || entry?.key) === key
+    (entry) => (entry?.fieldKey || entry?.key) === key,
   );
   if (!field) return null;
   if (typeof field.label === "string" && field.label.trim()) return field.label;
@@ -400,16 +412,26 @@ function getCustomFieldLabel(customFields, key, locale) {
 export function getCsvExportKeysForType(type, customFields = []) {
   const normalized = String(type || "");
   if (normalized.startsWith("Custom:")) {
-    return uniqueKeys(["name", "location", ...getCustomFieldKeys(customFields), ...BILLING_KEYS, ...COMMON_NOTES]);
+    return uniqueKeys([
+      "name",
+      "location",
+      ...getCustomFieldKeys(customFields),
+      ...BILLING_KEYS,
+      ...COMMON_NOTES,
+    ]);
   }
   return uniqueKeys([
     ...(EXPORT_KEYS_BY_TYPE[normalized] || EXPORT_KEYS_BY_TYPE.Servers),
-    ...getCustomFieldKeys(customFields)
+    ...getCustomFieldKeys(customFields),
   ]);
 }
 
 export function getCsvExportFieldLabel(locale, type, key, customFields = []) {
-  const lang = String(locale || "fr").toLowerCase().startsWith("en") ? "en" : "fr";
+  const lang = String(locale || "fr")
+    .toLowerCase()
+    .startsWith("en")
+    ? "en"
+    : "fr";
   const customLabel = getCustomFieldLabel(customFields, key, locale);
   if (customLabel) return customLabel;
   const shared = getSharedEquipmentFieldLabel(key, lang);
@@ -420,20 +442,22 @@ export function getCsvExportFieldLabel(locale, type, key, customFields = []) {
 }
 
 export function buildCsvExportFieldOptions(locale, type, customFields = []) {
-  return getCsvExportKeysForType(type, customFields).map(key => ({
+  return getCsvExportKeysForType(type, customFields).map((key) => ({
     key,
     label: getCsvExportFieldLabel(locale, type, key, customFields),
-    group: FIELD_GROUPS.find(group => group.keys.has(key))?.id || (getCustomFieldKeys(customFields).includes(key) ? "technical" : "technical")
+    group:
+      FIELD_GROUPS.find((group) => group.keys.has(key))?.id ||
+      (getCustomFieldKeys(customFields).includes(key) ? "technical" : "technical"),
   }));
 }
 
 export function getDefaultCsvExportKeys(type, visibleColumnKeys = [], customFields = []) {
   const available = new Set(getCsvExportKeysForType(type, customFields));
-  const fromVisible = uniqueKeys(visibleColumnKeys).filter(key => available.has(key));
+  const fromVisible = uniqueKeys(visibleColumnKeys).filter((key) => available.has(key));
   if (fromVisible.length > 0) return fromVisible;
   return getCsvExportKeysForType(type, customFields).slice(0, 8);
 }
 
 export function getCsvExportGroupOrder() {
-  return FIELD_GROUPS.map(group => group.id);
+  return FIELD_GROUPS.map((group) => group.id);
 }

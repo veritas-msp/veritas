@@ -5,12 +5,7 @@ import heroStyles from "../EnterprisesPage/EnterpriseDetailPage.module.css";
 import fs from "./TicketCreatePage.module.css";
 import styles from "./TicketDetailPage.module.css";
 
-export default function TicketKnowledgeSuggestions({
-  query,
-  onOpen,
-  copy,
-  variant = "sidebar"
-}) {
+export default function TicketKnowledgeSuggestions({ query, onOpen, copy, variant = "sidebar" }) {
   const [articles, setArticles] = useState([]);
   const q = String(query || "").trim();
 
@@ -39,7 +34,7 @@ export default function TicketKnowledgeSuggestions({
   const title = copy?.kbSuggestTitle || "Suggestions";
   const list = (
     <ul className={variant === "sidebar" ? styles.kbSuggestList : fs.kbSuggestList}>
-      {articles.map(article => (
+      {articles.map((article) => (
         <li key={article.id}>
           <button
             type="button"

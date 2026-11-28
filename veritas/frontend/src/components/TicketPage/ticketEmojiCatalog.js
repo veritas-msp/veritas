@@ -118,8 +118,8 @@ export const EMOJI_CATEGORIES = [
       { e: "😽", k: "chat bisou cat kiss" },
       { e: "🙀", k: "chat scream" },
       { e: "😿", k: "chat pleure cat cry" },
-      { e: "😾", k: "chat fache cat angry" }
-    ]
+      { e: "😾", k: "chat fache cat angry" },
+    ],
   },
   {
     id: "gestures",
@@ -172,8 +172,8 @@ export const EMOJI_CATEGORIES = [
       { e: "👅", k: "langue tongue" },
       { e: "👄", k: "bouche lips" },
       { e: "💋", k: "bisou kiss lips" },
-      { e: "🩸", k: "sang blood" }
-    ]
+      { e: "🩸", k: "sang blood" },
+    ],
   },
   {
     id: "people",
@@ -263,8 +263,8 @@ export const EMOJI_CATEGORIES = [
       { e: "👬", k: "deux hommes" },
       { e: "👭", k: "deux femmes" },
       { e: "💏", k: "bisou couple kiss" },
-      { e: "💑", k: "couple coeur love" }
-    ]
+      { e: "💑", k: "couple coeur love" },
+    ],
   },
   {
     id: "animals",
@@ -462,8 +462,8 @@ export const EMOJI_CATEGORIES = [
       { e: "☔", k: "parapluie umbrella rain" },
       { e: "☂️", k: "parapluie umbrella" },
       { e: "🌊", k: "vague wave ocean" },
-      { e: "🌫️", k: "brouillard fog" }
-    ]
+      { e: "🌫️", k: "brouillard fog" },
+    ],
   },
   {
     id: "food",
@@ -593,8 +593,8 @@ export const EMOJI_CATEGORIES = [
       { e: "🍴", k: "fourchette couteau fork" },
       { e: "🥄", k: "cuillere spoon" },
       { e: "🔪", k: "couteau knife" },
-      { e: "🫙", k: "bocal jar" }
-    ]
+      { e: "🫙", k: "bocal jar" },
+    ],
   },
   {
     id: "travel",
@@ -722,8 +722,8 @@ export const EMOJI_CATEGORIES = [
       { e: "🌃", k: "nuit etoiles night" },
       { e: "🌌", k: "voie lactee milky way" },
       { e: "🌉", k: "pont night bridge" },
-      { e: "🌁", k: "brouillard foggy" }
-    ]
+      { e: "🌁", k: "brouillard foggy" },
+    ],
   },
   {
     id: "objects",
@@ -938,8 +938,8 @@ export const EMOJI_CATEGORIES = [
       { e: "🔏", k: "cadenas encre lock" },
       { e: "🔐", k: "cadenas cle locked key" },
       { e: "🔒", k: "cadenas lock locked" },
-      { e: "🔓", k: "cadenas ouvert unlock" }
-    ]
+      { e: "🔓", k: "cadenas ouvert unlock" },
+    ],
   },
   {
     id: "symbols",
@@ -1234,9 +1234,9 @@ export const EMOJI_CATEGORIES = [
       { e: "🇸🇳", k: "senegal sn" },
       { e: "🇨🇮", k: "cote ivoire ci" },
       { e: "🇧🇷", k: "bresil brazil br" },
-      { e: "🇦🇺", k: "australie australia au" }
-    ]
-  }
+      { e: "🇦🇺", k: "australie australia au" },
+    ],
+  },
 ];
 
 export const ALL_EMOJIS = (() => {
@@ -1267,7 +1267,7 @@ export function searchEmojis(query, limit = 180) {
   const contains = [];
   for (const item of ALL_EMOJIS) {
     const normalized = normalizeEmojiQuery(`${item.e} ${item.k}`);
-    if (normalized.split(/[\s,]+/).some(token => token.startsWith(needle))) {
+    if (normalized.split(/[\s,]+/).some((token) => token.startsWith(needle))) {
       starts.push(item);
     } else if (normalized.includes(needle)) {
       contains.push(item);
@@ -1281,14 +1281,20 @@ export function loadRecentEmojis() {
     const raw = localStorage.getItem(EMOJI_RECENT_STORAGE_KEY);
     const parsed = JSON.parse(raw || "[]");
     if (!Array.isArray(parsed)) return [];
-    return parsed.map(item => String(item || "")).filter(Boolean).slice(0, EMOJI_RECENT_LIMIT);
+    return parsed
+      .map((item) => String(item || ""))
+      .filter(Boolean)
+      .slice(0, EMOJI_RECENT_LIMIT);
   } catch {
     return [];
   }
 }
 
 export function rememberRecentEmoji(emoji) {
-  const next = [emoji, ...loadRecentEmojis().filter(item => item !== emoji)].slice(0, EMOJI_RECENT_LIMIT);
+  const next = [emoji, ...loadRecentEmojis().filter((item) => item !== emoji)].slice(
+    0,
+    EMOJI_RECENT_LIMIT,
+  );
   try {
     localStorage.setItem(EMOJI_RECENT_STORAGE_KEY, JSON.stringify(next));
   } catch {

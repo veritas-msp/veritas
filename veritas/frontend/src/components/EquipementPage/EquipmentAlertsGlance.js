@@ -11,7 +11,7 @@ import EquipmentEmptyState from "./EquipmentEmptyState";
 const SEVERITY_ICONS = {
   critical: "mdi:alert-octagon",
   warning: "mdi:alert",
-  info: "mdi:information-outline"
+  info: "mdi:information-outline",
 };
 
 function resolveAlertTitle(alert, glance, criteriaCopy) {
@@ -22,7 +22,10 @@ function resolveAlertTitle(alert, glance, criteriaCopy) {
     if (stored && stored !== alert.criterionKey) {
       const storedLower = stored.toLowerCase();
       const criterionLower = String(criterionLabel || "").toLowerCase();
-      if (storedLower !== criterionLower && !/^(warning|critical|info|monitor_warning|monitor_critical)$/i.test(stored)) {
+      if (
+        storedLower !== criterionLower &&
+        !/^(warning|critical|info|monitor_warning|monitor_critical)$/i.test(stored)
+      ) {
         return stored;
       }
       if (stored.includes(" - ") || stored.includes(" — ")) return stored;
@@ -31,7 +34,10 @@ function resolveAlertTitle(alert, glance, criteriaCopy) {
   }
   if (alert.eventType && glance.eventTypes?.[alert.eventType]) {
     const eventLabel = glance.eventTypes[alert.eventType];
-    if (stored && (stored.includes(" - ") || stored.includes(" — ") || stored.length > eventLabel.length + 2)) {
+    if (
+      stored &&
+      (stored.includes(" - ") || stored.includes(" — ") || stored.length > eventLabel.length + 2)
+    ) {
       return stored;
     }
     if (alert.criterionKey) {
@@ -44,7 +50,11 @@ function resolveAlertTitle(alert, glance, criteriaCopy) {
 }
 
 function resolveTypeLabel(alert, glance, criteriaCopy) {
-  if (alert.source === "checkmk" || alert.typeKey === "checkmk_event" || alert.typeKey === "checkmk_notification") {
+  if (
+    alert.source === "checkmk" ||
+    alert.typeKey === "checkmk_event" ||
+    alert.typeKey === "checkmk_notification"
+  ) {
     if (alert.kind === "notification" || alert.eventType === "checkmk_notification") {
       return glance.eventTypes?.checkmk_notification || "CheckMK · notification";
     }
@@ -59,12 +69,7 @@ function resolveTypeLabel(alert, glance, criteriaCopy) {
   return alert.typeKey || alert.domain || "—";
 }
 
-export default function EquipmentAlertsGlance({
-  equipment,
-  days = 30,
-  limit = 50,
-  active = true
-}) {
+export default function EquipmentAlertsGlance({ equipment, days = 30, limit = 50, active = true }) {
   const locale = useAppLocale();
   const copy = useMemo(() => getEquipmentDetailCopy(locale), [locale]);
   const glance = copy.alertsGlance;
@@ -74,7 +79,8 @@ export default function EquipmentAlertsGlance({
   const [error, setError] = useState(null);
   const loadedKeyRef = useRef("");
 
-  const equipmentId = getEquipmentDbId(equipment) || equipment?.dbId || equipment?.rawData?.id || equipment?.id;
+  const equipmentId =
+    getEquipmentDbId(equipment) || equipment?.dbId || equipment?.rawData?.id || equipment?.id;
 
   useEffect(() => {
     if (!equipmentId) {
@@ -93,7 +99,7 @@ export default function EquipmentAlertsGlance({
       try {
         const rows = await fetchEquipmentRecentAlerts(equipmentId, {
           days,
-          limit
+          limit,
         });
         if (!cancelled) {
           loadedKeyRef.current = fetchKey;
@@ -164,7 +170,7 @@ export default function EquipmentAlertsGlance({
               </tr>
             </thead>
             <tbody>
-              {alerts.map(alert => {
+              {alerts.map((alert) => {
                 const severity = String(alert.severity || "info").toLowerCase();
                 const statusKey = String(alert.status || "").toLowerCase();
                 const title = resolveAlertTitle(alert, glance, criteriaCopy);
@@ -174,7 +180,10 @@ export default function EquipmentAlertsGlance({
                 return (
                   <tr key={alert.id} className={styles[`sev_${severity}`] || ""}>
                     <td className={styles.whenCell}>
-                      <time dateTime={alert.at || undefined} title={alert.at ? new Date(alert.at).toLocaleString() : undefined}>
+                      <time
+                        dateTime={alert.at || undefined}
+                        title={alert.at ? new Date(alert.at).toLocaleString() : undefined}
+                      >
                         {formatEquipmentDetailRelative(alert.at, locale)}
                       </time>
                     </td>
@@ -189,7 +198,9 @@ export default function EquipmentAlertsGlance({
                       </span>
                     </td>
                     <td>
-                      <span className={`${styles.chip} ${styles[`status_${statusKey}`] || ""}`}>{statusLabel}</span>
+                      <span className={`${styles.chip} ${styles[`status_${statusKey}`] || ""}`}>
+                        {statusLabel}
+                      </span>
                     </td>
                   </tr>
                 );

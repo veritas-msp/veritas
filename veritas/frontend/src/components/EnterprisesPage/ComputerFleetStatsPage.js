@@ -3,7 +3,11 @@ import { Icon } from "@iconify/react";
 import { toast } from "react-toastify";
 import { useAppLocale } from "../../hooks/useAppGeneralSettings";
 import { loadClientEquipmentForFleetStats } from "../../utils/computerFleetStats";
-import { canonicalizeFleetFamily, getFleetFamilyIcon, isComputerFleetFamily } from "../../utils/equipmentFamilyStats";
+import {
+  canonicalizeFleetFamily,
+  getFleetFamilyIcon,
+  isComputerFleetFamily,
+} from "../../utils/equipmentFamilyStats";
 import { getEquipmentFamilyStatsCopy } from "../../utils/equipmentFamilyStatsI18n";
 import MspPageHero from "../Misc/MspPageHero/MspPageHero";
 import SmartTooltip from "../SmartTooltip";
@@ -14,10 +18,7 @@ import layout from "./EnterprisesPage.module.css";
 import solutionStyles from "./SolutionDetailPageLayout.module.css";
 import pageStyles from "./ComputerFleetStatsPage.module.css";
 
-export default function ComputerFleetStatsPage({
-  onNavigate,
-  statsData
-}) {
+export default function ComputerFleetStatsPage({ onNavigate, statsData }) {
   const locale = useAppLocale();
   const copy = useMemo(() => getEquipmentFamilyStatsCopy(locale), [locale]);
   const clientId = statsData?.clientId;
@@ -26,10 +27,11 @@ export default function ComputerFleetStatsPage({
   const equipmentType = statsData?.equipmentType || "Ordinateurs";
   const siteFilter = statsData?.siteFilter || null;
   const familyKey = canonicalizeFleetFamily(equipmentType);
-  const familyLabel = statsData?.familyLabel
-    || (String(equipmentType || "").startsWith("Custom:")
+  const familyLabel =
+    statsData?.familyLabel ||
+    (String(equipmentType || "").startsWith("Custom:")
       ? String(equipmentType).slice("Custom:".length)
-      : (copy.familyTitle[familyKey] || equipmentType));
+      : copy.familyTitle[familyKey] || equipmentType);
   const [items, setItems] = useState([]);
   const [clientSsids, setClientSsids] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -47,7 +49,11 @@ export default function ComputerFleetStatsPage({
     setError(null);
     try {
       const payload = await loadClientEquipmentForFleetStats(clientId, equipmentType, siteFilter);
-      const nextItems = Array.isArray(payload?.items) ? payload.items : Array.isArray(payload) ? payload : [];
+      const nextItems = Array.isArray(payload?.items)
+        ? payload.items
+        : Array.isArray(payload)
+          ? payload
+          : [];
       setItems(nextItems);
       setClientSsids(Array.isArray(payload?.clientSsids) ? payload.clientSsids : []);
       if (nextItems.length === 0) {
@@ -76,7 +82,7 @@ export default function ComputerFleetStatsPage({
     onNavigate("ContratDetail", {
       clientId,
       name: clientName,
-      client_number: clientNumber
+      client_number: clientNumber,
     });
   };
 
@@ -88,8 +94,10 @@ export default function ComputerFleetStatsPage({
   const subtitle = [
     clientName || copy.companyFallback,
     siteFilter,
-    !loading && !error ? String(items.length) : null
-  ].filter(Boolean).join(" · ");
+    !loading && !error ? String(items.length) : null,
+  ]
+    .filter(Boolean)
+    .join(" · ");
 
   return (
     <div className={`${cyberStyles.mspPage} ${layout.page} msp-page-grid`}>
@@ -116,7 +124,11 @@ export default function ComputerFleetStatsPage({
                     disabled={loading}
                     aria-label={copy.refresh}
                   >
-                    <Icon icon={loading ? "mdi:loading" : "mdi:refresh"} className={loading ? pageStyles.spin : undefined} aria-hidden />
+                    <Icon
+                      icon={loading ? "mdi:loading" : "mdi:refresh"}
+                      className={loading ? pageStyles.spin : undefined}
+                      aria-hidden
+                    />
                   </button>
                 </SmartTooltip>
               </>
@@ -143,7 +155,11 @@ export default function ComputerFleetStatsPage({
               ) : isComputerFleetFamily(equipmentType) ? (
                 <ComputerFleetStatsView computers={items} />
               ) : (
-                <EquipmentFamilyStatsView items={items} familyType={equipmentType} clientSsids={clientSsids} />
+                <EquipmentFamilyStatsView
+                  items={items}
+                  familyType={equipmentType}
+                  clientSsids={clientSsids}
+                />
               )}
             </div>
           </main>

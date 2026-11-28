@@ -4,7 +4,7 @@ export function formatContractDate(dateString) {
     return new Intl.DateTimeFormat("en-GB", {
       day: "2-digit",
       month: "short",
-      year: "numeric"
+      year: "numeric",
     }).format(new Date(dateString));
   } catch {
     return String(dateString);
@@ -16,7 +16,7 @@ export function formatContractDateShort(dateString) {
     return new Intl.DateTimeFormat("en-GB", {
       day: "2-digit",
       month: "2-digit",
-      year: "numeric"
+      year: "numeric",
     }).format(new Date(dateString));
   } catch {
     return null;
@@ -27,21 +27,24 @@ export function capitalizeFirstChar(text) {
   const value = String(text);
   return value.charAt(0).toUpperCase() + value.slice(1);
 }
-export function getContractFactLabel(validity, {
-  startDate,
-  expirationDate
-} = {}) {
+export function getContractFactLabel(validity, { startDate, expirationDate } = {}) {
   const expiration = formatContractDateShort(expirationDate);
   const start = formatContractDateShort(startDate);
   const status = validity?.status || "unknown";
   if (status === "expired") {
-    return expiration ? capitalizeFirstChar(`expired on ${expiration}`) : capitalizeFirstChar("expired");
+    return expiration
+      ? capitalizeFirstChar(`expired on ${expiration}`)
+      : capitalizeFirstChar("expired");
   }
   if (status === "pending") {
-    return start ? capitalizeFirstChar(`starts on ${start}`) : capitalizeFirstChar("not started yet");
+    return start
+      ? capitalizeFirstChar(`starts on ${start}`)
+      : capitalizeFirstChar("not started yet");
   }
   if (status === "expiring" || status === "active") {
-    return expiration ? capitalizeFirstChar(`valid until ${expiration}`) : capitalizeFirstChar("active");
+    return expiration
+      ? capitalizeFirstChar(`valid until ${expiration}`)
+      : capitalizeFirstChar("active");
   }
   return capitalizeFirstChar("no contract");
 }
@@ -54,18 +57,26 @@ export function getContractValidityAlert(validity, contractFactLabel = "") {
     return {
       status: "expired",
       title: "Contract expired",
-      detail: daysAgo != null && daysAgo > 0 ? `Expired ${daysAgo} day${daysAgo > 1 ? "s" : ""} ago` : contractFactLabel || "The client contract is no longer active",
+      detail:
+        daysAgo != null && daysAgo > 0
+          ? `Expired ${daysAgo} day${daysAgo > 1 ? "s" : ""} ago`
+          : contractFactLabel || "The client contract is no longer active",
       shortLabel: "Expired",
-      icon: "mdi:alert-circle-outline"
+      icon: "mdi:alert-circle-outline",
     };
   }
   const daysLeft = Number.isFinite(days) ? days : null;
   return {
     status: "expiring",
     title: "Contract expiring soon",
-    detail: daysLeft != null ? daysLeft <= 0 ? "Expires today" : `Expires in ${daysLeft} day${daysLeft > 1 ? "s" : ""}` : contractFactLabel || "Renewal required",
+    detail:
+      daysLeft != null
+        ? daysLeft <= 0
+          ? "Expires today"
+          : `Expires in ${daysLeft} day${daysLeft > 1 ? "s" : ""}`
+        : contractFactLabel || "Renewal required",
     shortLabel: "Expiring soon",
-    icon: "mdi:clock-alert-outline"
+    icon: "mdi:clock-alert-outline",
   };
 }
 export function computeSupportCreditTotals(balance, packs = []) {
@@ -75,19 +86,21 @@ export function computeSupportCreditTotals(balance, packs = []) {
   const total = totalFromPacks > 0 ? totalFromPacks : remaining;
   return {
     remaining,
-    total
+    total,
   };
 }
 export function getUsableSupportCreditPacks(packs = []) {
-  return (Array.isArray(packs) ? packs : []).filter(pack => String(pack?.status || "") === "active" && Number(pack?.remaining_amount ?? 0) > 0);
+  return (Array.isArray(packs) ? packs : []).filter(
+    (pack) => String(pack?.status || "") === "active" && Number(pack?.remaining_amount ?? 0) > 0,
+  );
 }
-export function buildDefaultResolveCreditAmounts(packs = [], {
-  defaultAmount = 0,
-  legacyBalance = 0
-} = {}) {
+export function buildDefaultResolveCreditAmounts(
+  packs = [],
+  { defaultAmount = 0, legacyBalance = 0 } = {},
+) {
   const amounts = {};
   const usablePacks = getUsableSupportCreditPacks(packs);
-  usablePacks.forEach(pack => {
+  usablePacks.forEach((pack) => {
     amounts[pack.id] = defaultAmount;
   });
   if (usablePacks.length === 0 && Number(legacyBalance || 0) > 0) {
@@ -98,19 +111,28 @@ export function buildDefaultResolveCreditAmounts(packs = [], {
 export function buildSupportCreditDebitsPayload(creditAmountsByPackId = {}, packs = []) {
   const usablePacks = getUsableSupportCreditPacks(packs);
   if (usablePacks.length > 0) {
-    return usablePacks.map(pack => ({
-      packId: pack.id,
-      amount: Math.max(0, Math.floor(Number(creditAmountsByPackId[pack.id]) || 0))
-    })).filter(row => row.amount > 0);
+    return usablePacks
+      .map((pack) => ({
+        packId: pack.id,
+        amount: Math.max(0, Math.floor(Number(creditAmountsByPackId[pack.id]) || 0)),
+      }))
+      .filter((row) => row.amount > 0);
   }
   const legacyAmount = Math.max(0, Math.floor(Number(creditAmountsByPackId.__legacy) || 0));
-  return legacyAmount > 0 ? [{
-    packId: null,
-    amount: legacyAmount
-  }] : [];
+  return legacyAmount > 0
+    ? [
+        {
+          packId: null,
+          amount: legacyAmount,
+        },
+      ]
+    : [];
 }
 export function getTotalResolveCreditDebit(creditAmountsByPackId = {}, packs = []) {
-  return buildSupportCreditDebitsPayload(creditAmountsByPackId, packs).reduce((sum, row) => sum + row.amount, 0);
+  return buildSupportCreditDebitsPayload(creditAmountsByPackId, packs).reduce(
+    (sum, row) => sum + row.amount,
+    0,
+  );
 }
 function parseDateOnly(value) {
   if (!value) return null;
@@ -128,7 +150,7 @@ export function getContractValidity(contrat = {}) {
     return {
       status: "unknown",
       label: "Not specified",
-      daysUntilExpiration: null
+      daysUntilExpiration: null,
     };
   }
   if (end && today > end) {
@@ -136,7 +158,7 @@ export function getContractValidity(contrat = {}) {
     return {
       status: "expired",
       label: "Expired",
-      daysUntilExpiration: -days
+      daysUntilExpiration: -days,
     };
   }
   if (start && today < start) {
@@ -145,7 +167,7 @@ export function getContractValidity(contrat = {}) {
       status: "pending",
       label: "Not started yet",
       daysUntilExpiration: null,
-      daysUntilStart: days
+      daysUntilStart: days,
     };
   }
   if (end) {
@@ -153,20 +175,21 @@ export function getContractValidity(contrat = {}) {
     if (daysUntilExpiration <= 30) {
       return {
         status: "expiring",
-        label: daysUntilExpiration <= 0 ? "Expires today" : `Expires in ${daysUntilExpiration} days`,
-        daysUntilExpiration
+        label:
+          daysUntilExpiration <= 0 ? "Expires today" : `Expires in ${daysUntilExpiration} days`,
+        daysUntilExpiration,
       };
     }
     return {
       status: "active",
       label: "Active",
-      daysUntilExpiration
+      daysUntilExpiration,
     };
   }
   return {
     status: "active",
     label: "Active",
-    daysUntilExpiration: null
+    daysUntilExpiration: null,
   };
 }
 export function buildClientContractSummary(client) {
@@ -188,13 +211,15 @@ export function buildClientContractSummary(client) {
     }
   }
   const validity = getContractValidity(contrat);
-  const activeOptionKeys = Object.entries(options).filter(([, enabled]) => Boolean(enabled)).map(([key]) => key);
+  const activeOptionKeys = Object.entries(options)
+    .filter(([, enabled]) => Boolean(enabled))
+    .map(([key]) => key);
   return {
     contrat,
     validity,
     startDate: contrat.debut || "",
     expirationDate: contrat.expiration || "",
     activeOptionKeys,
-    clientNumber: client.client_number || null
+    clientNumber: client.client_number || null,
   };
 }

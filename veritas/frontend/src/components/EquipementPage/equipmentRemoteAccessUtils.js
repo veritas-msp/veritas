@@ -30,10 +30,18 @@ export function getRemoteAccessUrl(equipment) {
   if (!equipment) return "";
   const data = getRawLayer(equipment);
   if (equipment.type === "Firewalls") {
-    return String(equipment.stormshieldWanUrl || data.stormshieldWanUrl || data.adminUrl || data.urlAdministration || "").trim();
+    return String(
+      equipment.stormshieldWanUrl ||
+        data.stormshieldWanUrl ||
+        data.adminUrl ||
+        data.urlAdministration ||
+        "",
+    ).trim();
   }
   if (equipment.type === "Routeur") {
-    return String(equipment.adminUrl || data.adminUrl || data.urlAdministration || data.stormshieldWanUrl || "").trim();
+    return String(
+      equipment.adminUrl || data.adminUrl || data.urlAdministration || data.stormshieldWanUrl || "",
+    ).trim();
   }
   if (equipment.type === "Switch") {
     return String(equipment.adminUrl || data.adminUrl || data.urlAdministration || "").trim();
@@ -50,7 +58,11 @@ export function getRemoteAccessMenuLabel(equipment, configured) {
   return configured ? REMOTE_ACCESS_LABEL : REMOTE_ACCESS_NOT_CONFIGURED;
 }
 export function getRemoteAccessMenuIcon(equipment) {
-  if (equipment?.type === "Switch" || equipment?.type === "Alimentation" || equipment?.type === "TOIP") {
+  if (
+    equipment?.type === "Switch" ||
+    equipment?.type === "Alimentation" ||
+    equipment?.type === "TOIP"
+  ) {
     return "mdi:lan-connect";
   }
   return "mdi:remote-desktop";

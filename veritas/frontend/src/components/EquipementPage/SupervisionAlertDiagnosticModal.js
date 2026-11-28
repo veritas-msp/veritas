@@ -15,13 +15,7 @@ function Row({ label, children }) {
   );
 }
 
-export default function SupervisionAlertDiagnosticModal({
-  open,
-  alertId,
-  locale,
-  copy,
-  onClose
-}) {
+export default function SupervisionAlertDiagnosticModal({ open, alertId, locale, copy, onClose }) {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
   const [payload, setPayload] = useState(null);
@@ -36,10 +30,10 @@ export default function SupervisionAlertDiagnosticModal({
     setLoading(true);
     setError(null);
     fetchSupervisionAlertDiagnostic(alertId)
-      .then(data => {
+      .then((data) => {
         if (!cancelled) setPayload(data);
       })
-      .catch(err => {
+      .catch((err) => {
         if (!cancelled) setError(err?.message || copy?.error || "Error");
       })
       .finally(() => {
@@ -56,13 +50,24 @@ export default function SupervisionAlertDiagnosticModal({
 
   return (
     <div className={styles.overlay} onClick={onClose} role="presentation">
-      <div className={styles.modal} onClick={e => e.stopPropagation()} role="dialog" aria-modal="true" aria-labelledby="supervision-diag-title">
+      <div
+        className={styles.modal}
+        onClick={(e) => e.stopPropagation()}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="supervision-diag-title"
+      >
         <header className={styles.header}>
           <h2 id="supervision-diag-title" className={styles.title}>
             <Icon icon="mdi:stethoscope" aria-hidden />
             {copy?.title || "Diagnostic"}
           </h2>
-          <button type="button" className={styles.closeBtn} onClick={onClose} aria-label={copy?.close || "Close"}>
+          <button
+            type="button"
+            className={styles.closeBtn}
+            onClick={onClose}
+            aria-label={copy?.close || "Close"}
+          >
             <FaTimes />
           </button>
         </header>
@@ -72,7 +77,9 @@ export default function SupervisionAlertDiagnosticModal({
           {!loading && !error && payload ? (
             <>
               <Row label={copy?.service}>{d.serviceName || "—"}</Row>
-              <Row label={copy?.host}>{[d.hostName, d.checkmkSite].filter(Boolean).join(" · ") || "—"}</Row>
+              <Row label={copy?.host}>
+                {[d.hostName, d.checkmkSite].filter(Boolean).join(" · ") || "—"}
+              </Row>
               <Row label={copy?.lastSync}>
                 {d.lastSyncedAt
                   ? `${formatEquipmentDetailRelative(d.lastSyncedAt, locale)}${d.stale ? ` · ${copy?.stale || "stale"}` : ""}`
@@ -92,10 +99,12 @@ export default function SupervisionAlertDiagnosticModal({
                 <span className={styles.label}>{copy?.events}</span>
                 {events.length ? (
                   <ul>
-                    {events.slice(0, 8).map(ev => (
+                    {events.slice(0, 8).map((ev) => (
                       <li key={ev.id}>
                         <strong>{ev.action}</strong>
-                        {ev.createdAt ? ` · ${formatEquipmentDetailRelative(ev.createdAt, locale)}` : ""}
+                        {ev.createdAt
+                          ? ` · ${formatEquipmentDetailRelative(ev.createdAt, locale)}`
+                          : ""}
                         {ev.actorName ? ` · ${ev.actorName}` : ""}
                         {ev.note ? ` — ${ev.note}` : ""}
                       </li>

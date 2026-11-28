@@ -1,16 +1,25 @@
 import { pool } from "../database/db.js";
 import {
   computeMonitoringSummary,
-  countCheckmkHistoryLastDays
+  countCheckmkHistoryLastDays,
 } from "../routes/integrations/checkmk/equipmentMonitoringSync.js";
 import { fetchStandardHardwarePurgeList, PURGE_HARDWARE_FAMILIES } from "./equipmentPurgeList.js";
-import { applyEquipmentAlertSettings, isAlertSuspensionActive, resolveAlertStatusFromSettings, resolveEquipmentFamilyKey } from "./equipmentMonitoringAlerts.js";
-import { canonicalizeSystemFamilyKey, listSystemFamilyExtensionsByKey, parseEquipmentActiveFlag } from "./equipmentFamilies.js";
+import {
+  applyEquipmentAlertSettings,
+  isAlertSuspensionActive,
+  resolveAlertStatusFromSettings,
+  resolveEquipmentFamilyKey,
+} from "./equipmentMonitoringAlerts.js";
+import {
+  canonicalizeSystemFamilyKey,
+  listSystemFamilyExtensionsByKey,
+  parseEquipmentActiveFlag,
+} from "./equipmentFamilies.js";
 
 const VIDEO_SURVEILLANCE_TABLES = [
   "v_b_clients_m_videosurveillance",
   "v_b_clients_m_camera",
-  "v_b_clients_m_cameras"
+  "v_b_clients_m_cameras",
 ];
 const SKIP_CUSTOM_COLUMN_KEYS = new Set(["name", "nom"]);
 const SERIAL_KEY_RE = /^(numero[_]?serie|serial|sn|num[_]?serie|n[_]?serie)$/i;
@@ -66,23 +75,24 @@ function normalizeCustomFields(raw, data) {
       fieldKey: String(field?.fieldKey || field?.field_key || "").trim(),
       label: String(field?.label || field?.fieldKey || field?.field_key || "").trim(),
       fieldType: String(field?.fieldType || field?.field_type || "text"),
-      displayOrder: Number(field?.displayOrder ?? field?.display_order) || (index + 1) * 10
+      displayOrder: Number(field?.displayOrder ?? field?.display_order) || (index + 1) * 10,
     }))
-    .filter(field => field.fieldKey);
+    .filter((field) => field.fieldKey);
   if (fromDef.length) return fromDef;
   return Object.keys(data || {})
-    .filter(key => !SKIP_CUSTOM_COLUMN_KEYS.has(String(key).toLowerCase()))
+    .filter((key) => !SKIP_CUSTOM_COLUMN_KEYS.has(String(key).toLowerCase()))
     .map((fieldKey, index) => ({
       fieldKey,
       label: fieldKey,
       fieldType: "text",
-      displayOrder: (index + 1) * 10
+      displayOrder: (index + 1) * 10,
     }));
 }
 
 function pickByFieldMeta(data, fields, keyRe, labelRe) {
   for (const field of fields) {
-    if (!keyRe.test(field.fieldKey || "") && !(labelRe && labelRe.test(field.label || ""))) continue;
+    if (!keyRe.test(field.fieldKey || "") && !(labelRe && labelRe.test(field.label || "")))
+      continue;
     const text = firstNonEmpty(data?.[field.fieldKey]);
     if (text) return text;
   }
@@ -90,17 +100,27 @@ function pickByFieldMeta(data, fields, keyRe, labelRe) {
 }
 
 function pickCustomSerial(data, fields) {
-  return pickFromObject(data, ["numeroSerie", "serial", "sn", "numero_serie", "num_serie"])
-    || pickByFieldMeta(data, fields, SERIAL_KEY_RE, SERIAL_LABEL_RE);
+  return (
+    pickFromObject(data, ["numeroSerie", "serial", "sn", "numero_serie", "num_serie"]) ||
+    pickByFieldMeta(data, fields, SERIAL_KEY_RE, SERIAL_LABEL_RE)
+  );
 }
 
 function pickCustomIp(data, fields) {
-  return pickFromObject(data, ["ip", "adresseIp", "adresse_ip"])
-    || pickByFieldMeta(data, fields, IP_KEY_RE, /^ip$/i);
+  return (
+    pickFromObject(data, ["ip", "adresseIp", "adresse_ip"]) ||
+    pickByFieldMeta(data, fields, IP_KEY_RE, /^ip$/i)
+  );
 }
 
 async function loadCustomFieldsByFamilyKeys(familyKeys) {
-  const keys = [...new Set((Array.isArray(familyKeys) ? familyKeys : []).map(key => String(key || "").trim()).filter(Boolean))];
+  const keys = [
+    ...new Set(
+      (Array.isArray(familyKeys) ? familyKeys : [])
+        .map((key) => String(key || "").trim())
+        .filter(Boolean),
+    ),
+  ];
   if (!keys.length) return new Map();
   try {
     const result = await pool.query(
@@ -109,7 +129,7 @@ async function loadCustomFieldsByFamilyKeys(familyKeys) {
        INNER JOIN v_b_equipment_family_fields f ON f.family_id = d.id
        WHERE d.family_key = ANY($1::text[])
        ORDER BY f.display_order ASC, f.id ASC`,
-      [keys]
+      [keys],
     );
     const map = new Map();
     for (const row of result.rows || []) {
@@ -120,7 +140,7 @@ async function loadCustomFieldsByFamilyKeys(familyKeys) {
         fieldKey: row.field_key,
         label: row.label,
         fieldType: row.field_type,
-        displayOrder: row.display_order
+        displayOrder: row.display_order,
       });
       map.set(familyKey, list);
     }
@@ -137,8 +157,12 @@ function mapInventoryRow(row, extras = {}) {
   const name = row.display_name || row.row_name || row.item_key || "—";
   const data = extras.data && typeof extras.data === "object" ? extras.data : null;
   const customFields = Array.isArray(extras.customFields) ? extras.customFields : [];
-  const serial = extras.isCustom ? pickCustomSerial(data || {}, customFields) || row.serial || "" : row.serial || "";
-  const ip = extras.isCustom ? pickCustomIp(data || {}, customFields) || row.ip || "" : row.ip || "";
+  const serial = extras.isCustom
+    ? pickCustomSerial(data || {}, customFields) || row.serial || ""
+    : row.serial || "";
+  const ip = extras.isCustom
+    ? pickCustomIp(data || {}, customFields) || row.ip || ""
+    : row.ip || "";
   const stubRaw = {
     type: row.device_type || "",
     typeServer: row.device_type || "",
@@ -155,7 +179,7 @@ function mapInventoryRow(row, extras = {}) {
     location: row.location || "",
     adresseMac: row.mac || "",
     mac: row.mac || "",
-    ...(data || {})
+    ...(data || {}),
   };
   return {
     id: `${extras.family || "device"}:${clientId}:${dbId}`,
@@ -186,22 +210,23 @@ function mapInventoryRow(row, extras = {}) {
           familyKey: extras.familyKey || null,
           label: extras.familyLabel || extras.type,
           icon: extras.familyIcon || row.family_icon || "mdi:devices",
-          fields: customFields
+          fields: customFields,
         }
       : undefined,
     rawData: extras.rawData || {
       ...stubRaw,
-      ...(data ? { data } : {})
+      ...(data ? { data } : {}),
     },
-    is_active: parseEquipmentActiveFlag(
-      data?.actif,
-      data?.active,
-      data?.isActive,
-      data?.is_active,
-      row.is_active
-    ) !== false,
+    is_active:
+      parseEquipmentActiveFlag(
+        data?.actif,
+        data?.active,
+        data?.isActive,
+        data?.is_active,
+        row.is_active,
+      ) !== false,
     createdAt: row.created_at || row.createdAt || null,
-    created_at: row.created_at || row.createdAt || null
+    created_at: row.created_at || row.createdAt || null,
   };
 }
 
@@ -261,9 +286,11 @@ async function fetchCustomEquipmentRows() {
       LEFT JOIN v_b_equipment_family_definitions fd ON fd.family_key = ce.family_key
       WHERE ce.client_id IS NOT NULL
     `);
-    const familyKeys = [...new Set(result.rows.map(row => String(row.family_key || "").trim()).filter(Boolean))];
+    const familyKeys = [
+      ...new Set(result.rows.map((row) => String(row.family_key || "").trim()).filter(Boolean)),
+    ];
     const fieldsByFamily = await loadCustomFieldsByFamilyKeys(familyKeys);
-    return result.rows.map(row => {
+    return result.rows.map((row) => {
       const familyKey = String(row.family_key || "custom");
       const familyLabel = row.family_label || familyKey;
       const data = parseJsonObject(row.data_json);
@@ -276,7 +303,7 @@ async function fetchCustomEquipmentRows() {
         familyIcon: row.family_icon || "mdi:devices",
         isCustom: true,
         data,
-        customFields
+        customFields,
       });
     });
   } catch (err) {
@@ -340,11 +367,13 @@ async function fetchVideoSurveillanceRows() {
         INNER JOIN v_b_clients c ON c.id = e.client_id
         WHERE e.client_id IS NOT NULL
       `);
-      return result.rows.map(row => mapInventoryRow(row, {
-        type: "Videosurveillance",
-        family: "videosurveillance",
-        familyLabel: "Videosurveillance"
-      }));
+      return result.rows.map((row) =>
+        mapInventoryRow(row, {
+          type: "Videosurveillance",
+          family: "videosurveillance",
+          familyLabel: "Videosurveillance",
+        }),
+      );
     } catch (err) {
       if (err?.code === "42P01") continue;
       throw err;
@@ -356,22 +385,28 @@ async function fetchVideoSurveillanceRows() {
 function sortInventory(items) {
   items.sort((a, b) => {
     const byClient = String(a.clientName || "").localeCompare(String(b.clientName || ""), "fr", {
-      sensitivity: "base"
+      sensitivity: "base",
     });
     if (byClient !== 0) return byClient;
-    const byType = String(a.familyLabel || a.type || "").localeCompare(String(b.familyLabel || b.type || ""), "fr", {
-      sensitivity: "base"
-    });
+    const byType = String(a.familyLabel || a.type || "").localeCompare(
+      String(b.familyLabel || b.type || ""),
+      "fr",
+      {
+        sensitivity: "base",
+      },
+    );
     if (byType !== 0) return byType;
     return String(a.name || "").localeCompare(String(b.name || ""), "fr", {
-      sensitivity: "base"
+      sensitivity: "base",
     });
   });
   return items;
 }
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-const STANDARD_TABLES = Object.fromEntries(PURGE_HARDWARE_FAMILIES.map(row => [row.family, row.table]));
+const STANDARD_TABLES = Object.fromEntries(
+  PURGE_HARDWARE_FAMILIES.map((row) => [row.family, row.table]),
+);
 STANDARD_TABLES.stockage = "v_b_clients_m_stockage";
 
 function isUuid(value) {
@@ -384,9 +419,17 @@ function alertFamilyForItem(item) {
 
 function settingsLookupKeys(item) {
   const clientId = String(item?.clientId ?? "");
-  const dbId = String(item?.dbId || "").trim().toLowerCase();
+  const dbId = String(item?.dbId || "")
+    .trim()
+    .toLowerCase();
   const keys = [];
-  const families = [alertFamilyForItem(item), item?.family].map(v => String(v || "").trim().toLowerCase()).filter(Boolean);
+  const families = [alertFamilyForItem(item), item?.family]
+    .map((v) =>
+      String(v || "")
+        .trim()
+        .toLowerCase(),
+    )
+    .filter(Boolean);
   for (const family of [...new Set(families)]) {
     keys.push(`${clientId}|${dbId}|${family}`);
   }
@@ -410,14 +453,14 @@ async function loadAlertSettingsByKey(ids) {
     `SELECT client_id, equipment_id, equipment_family, alerts_enabled, suspension_type, suspended_until
      FROM v_b_equipment_monitoring_alerts
      WHERE equipment_id = ANY($1::uuid[])`,
-    [uuids]
+    [uuids],
   );
   const map = new Map();
   for (const row of result.rows) {
     const settings = {
       alertsEnabled: Boolean(row.alerts_enabled),
       suspensionType: row.suspension_type,
-      suspendedUntil: row.suspended_until
+      suspendedUntil: row.suspended_until,
     };
     const key = `${row.client_id}|${String(row.equipment_id).toLowerCase()}|${String(row.equipment_family || "").toLowerCase()}`;
     map.set(key, settings);
@@ -426,10 +469,20 @@ async function loadAlertSettingsByKey(ids) {
 }
 
 async function loadAlertCountsLastMonth(ids) {
-  const tokens = [...new Set((Array.isArray(ids) ? ids : []).map(id => String(id || "").trim().toLowerCase()).filter(Boolean))];
+  const tokens = [
+    ...new Set(
+      (Array.isArray(ids) ? ids : [])
+        .map((id) =>
+          String(id || "")
+            .trim()
+            .toLowerCase(),
+        )
+        .filter(Boolean),
+    ),
+  ];
   if (!tokens.length) return new Map();
   const map = new Map();
-  const addRows = rows => {
+  const addRows = (rows) => {
     for (const row of rows || []) {
       const key = String(row.equipment_id || "").toLowerCase();
       if (!key) continue;
@@ -443,7 +496,7 @@ async function loadAlertCountsLastMonth(ids) {
        AND NULLIF(TRIM(equipment_id), '') IS NOT NULL
        AND LOWER(TRIM(equipment_id)) = ANY($1::text[])
      GROUP BY TRIM(equipment_id)`,
-    [tokens]
+    [tokens],
   );
   addRows(supervision.rows);
   const monitoring = await queryOrEmpty(
@@ -453,7 +506,7 @@ async function loadAlertCountsLastMonth(ids) {
        AND equipment_id IS NOT NULL
        AND LOWER(equipment_id::text) = ANY($1::text[])
      GROUP BY equipment_id`,
-    [tokens]
+    [tokens],
   );
   addRows(monitoring.rows);
   return map;
@@ -466,7 +519,7 @@ async function loadCheckmkMonitoringByIds(ids) {
     `SELECT equipment_id::text AS equipment_id, checkmk_host_name, monitoring_data, host_details, last_synced_at
      FROM v_b_equipment_checkmk_monitoring
      WHERE equipment_id = ANY($1::uuid[])`,
-    [uuids]
+    [uuids],
   );
   const map = new Map();
   for (const row of result.rows || []) {
@@ -485,9 +538,9 @@ async function loadCheckmkMappingsByIds(ids) {
   const uuids = [...new Set((Array.isArray(ids) ? ids : []).filter(isUuid))];
   if (!uuids.length) return new Map();
   const map = new Map();
-  const tables = [...new Set(PURGE_HARDWARE_FAMILIES.map(row => row.table).filter(Boolean))];
+  const tables = [...new Set(PURGE_HARDWARE_FAMILIES.map((row) => row.table).filter(Boolean))];
 
-  const ingestRows = rows => {
+  const ingestRows = (rows) => {
     for (const row of rows || []) {
       const key = String(row.equipment_id || "").toLowerCase();
       const host = String(row.checkmk_host_name || "").trim();
@@ -495,13 +548,13 @@ async function loadCheckmkMappingsByIds(ids) {
       map.set(key, {
         checkmk_host_name: host,
         checkmk_site: row.checkmk_site || null,
-        checkmk_service_name: row.checkmk_service_name || null
+        checkmk_service_name: row.checkmk_service_name || null,
       });
     }
   };
 
   await Promise.all(
-    tables.map(async table => {
+    tables.map(async (table) => {
       // Prefer dedicated CheckMK columns when present; fall back to data JSON.
       let withCols;
       try {
@@ -533,7 +586,7 @@ async function loadCheckmkMappingsByIds(ids) {
                 data->'checkmkMapping'->>'checkmk_host_name',
                 ''
               )), '') IS NOT NULL`,
-          [uuids]
+          [uuids],
         );
       } catch (err) {
         if (err?.code !== "42P01" && err?.code !== "42703") throw err;
@@ -551,10 +604,10 @@ async function loadCheckmkMappingsByIds(ids) {
            FROM ${table}
           WHERE id = ANY($1::uuid[])
             AND NULLIF(TRIM(COALESCE(data->>'checkmk_host_name', data->'checkmkMapping'->>'checkmk_host_name', '')), '') IS NOT NULL`,
-        [uuids]
+        [uuids],
       );
       ingestRows(fromData?.rows);
-    })
+    }),
   );
   return map;
 }
@@ -568,9 +621,14 @@ async function loadCheckmkMappingsByIds(ids) {
 function resolveSupervisionStatus(mkRow, isMapped) {
   if (!isMapped) return "inactive";
   if (!mkRow) return "no_data";
-  const summary = computeMonitoringSummary(mkRow.monitoring_data, mkRow.last_synced_at, mkRow.host_details || null, {
-    liveOnly: true
-  });
+  const summary = computeMonitoringSummary(
+    mkRow.monitoring_data,
+    mkRow.last_synced_at,
+    mkRow.host_details || null,
+    {
+      liveOnly: true,
+    },
+  );
   const status = String(summary?.status || "").toLowerCase();
   if (status === "critical") return "critical";
   if (status === "warning") return "warning";
@@ -588,22 +646,31 @@ async function loadActiveDeviceMaintenancesById(ids) {
        AND scope = 'device'
        AND kind = 'maintenance'
        AND (excluded_until IS NULL OR excluded_until > NOW())`,
-    [uuids]
+    [uuids],
   );
   const map = new Map();
   for (const row of result.rows || []) {
-    const key = String(row.equipment_id || "").trim().toLowerCase();
+    const key = String(row.equipment_id || "")
+      .trim()
+      .toLowerCase();
     if (!key || map.has(key)) continue;
     map.set(key, {
       inMaintenance: true,
       maintenanceUntil: row.excluded_until || null,
-      maintenanceReason: row.reason || null
+      maintenanceReason: row.reason || null,
     });
   }
   return map;
 }
 
-function attachAlertFields(item, settingsMap, nativeCountMap, checkmkMap, mappingMap, maintenanceMap) {
+function attachAlertFields(
+  item,
+  settingsMap,
+  nativeCountMap,
+  checkmkMap,
+  mappingMap,
+  maintenanceMap,
+) {
   let settings = null;
   for (const key of settingsLookupKeys(item)) {
     if (settingsMap.has(key)) {
@@ -612,13 +679,13 @@ function attachAlertFields(item, settingsMap, nativeCountMap, checkmkMap, mappin
     }
   }
   const alertStatus = resolveAlertStatusFromSettings(settings);
-  const dbId = String(item?.dbId || "").trim().toLowerCase();
+  const dbId = String(item?.dbId || "")
+    .trim()
+    .toLowerCase();
   const mkRow = dbId ? checkmkMap.get(dbId) : null;
   const mapping = dbId ? mappingMap.get(dbId) : null;
   const maintenance = dbId ? maintenanceMap?.get(dbId) : null;
-  const mappedHost = String(
-    mapping?.checkmk_host_name || mkRow?.checkmk_host_name || ""
-  ).trim();
+  const mappedHost = String(mapping?.checkmk_host_name || mkRow?.checkmk_host_name || "").trim();
   const isMapped = Boolean(mappedHost);
   const supervisionStatus = resolveSupervisionStatus(mkRow, isMapped);
   const supervisionMapped = supervisionStatus !== "inactive";
@@ -638,28 +705,29 @@ function attachAlertFields(item, settingsMap, nativeCountMap, checkmkMap, mappin
       ? {
           checkmk_host_name: mappedHost,
           checkmk_site: mapping?.checkmk_site || mkRow?.checkmk_site || null,
-          checkmk_service_name: mapping?.checkmk_service_name || mkRow?.checkmk_service_name || null,
-          is_active: true
+          checkmk_service_name:
+            mapping?.checkmk_service_name || mkRow?.checkmk_service_name || null,
+          is_active: true,
         }
       : null,
     alertsNativeLastMonth: nativeLastMonth,
     alertsSupervisionLastMonth: checkmkLastMonth,
-    alertsLastMonth: nativeLastMonth + checkmkLastMonth
+    alertsLastMonth: nativeLastMonth + checkmkLastMonth,
   };
 }
 
 async function enrichInventoryWithAlerts(items) {
   const list = Array.isArray(items) ? items : [];
-  const ids = list.map(item => item.dbId).filter(Boolean);
+  const ids = list.map((item) => item.dbId).filter(Boolean);
   const [settingsMap, nativeCountMap, checkmkMap, mappingMap, maintenanceMap] = await Promise.all([
     loadAlertSettingsByKey(ids),
     loadAlertCountsLastMonth(ids),
     loadCheckmkMonitoringByIds(ids),
     loadCheckmkMappingsByIds(ids),
-    loadActiveDeviceMaintenancesById(ids)
+    loadActiveDeviceMaintenancesById(ids),
   ]);
-  return list.map(item =>
-    attachAlertFields(item, settingsMap, nativeCountMap, checkmkMap, mappingMap, maintenanceMap)
+  return list.map((item) =>
+    attachAlertFields(item, settingsMap, nativeCountMap, checkmkMap, mappingMap, maintenanceMap),
   );
 }
 
@@ -683,13 +751,15 @@ async function patchStandardEquipment(item, { isActive, location }) {
   }
   if (location !== undefined) {
     values.push(String(location || ""));
-    sets.push(`data = jsonb_set(jsonb_set(jsonb_set(COALESCE(data, '{}'::jsonb), '{site}', to_jsonb($${values.length}::text), true), '{location}', to_jsonb($${values.length}::text), true), '{emplacement}', to_jsonb($${values.length}::text), true)`);
+    sets.push(
+      `data = jsonb_set(jsonb_set(jsonb_set(COALESCE(data, '{}'::jsonb), '{site}', to_jsonb($${values.length}::text), true), '{location}', to_jsonb($${values.length}::text), true), '{emplacement}', to_jsonb($${values.length}::text), true)`,
+    );
   }
   if (values.length === 0) return true;
   values.push(item.dbId, item.clientId);
   const result = await pool.query(
     `UPDATE ${table} SET ${sets.join(", ")} WHERE id = $${values.length - 1}::uuid AND client_id = $${values.length} RETURNING id`,
-    values
+    values,
   );
   return result.rows.length > 0;
 }
@@ -700,7 +770,7 @@ async function patchCustomEquipment(item, { isActive, location }) {
   const existing = await pool.query(
     `SELECT data, is_active FROM v_b_clients_m_custom_equipment
      WHERE id = $1::uuid AND client_id = $2 AND family_key = $3 LIMIT 1`,
-    [item.dbId, item.clientId, familyKey]
+    [item.dbId, item.clientId, familyKey],
   );
   if (!existing.rows.length) return false;
   const current = existing.rows[0];
@@ -728,7 +798,7 @@ async function patchCustomEquipment(item, { isActive, location }) {
      SET data = $4::jsonb, is_active = $5, updated_at = NOW()
      WHERE id = $1::uuid AND client_id = $2 AND family_key = $3
      RETURNING id`,
-    [item.dbId, item.clientId, familyKey, JSON.stringify(data), nextActive]
+    [item.dbId, item.clientId, familyKey, JSON.stringify(data), nextActive],
   );
   return result.rows.length > 0;
 }
@@ -745,13 +815,15 @@ async function patchVideoEquipment(item, { isActive, location }) {
       }
       if (location !== undefined) {
         values.push(String(location || ""));
-        sets.push(`data = jsonb_set(jsonb_set(jsonb_set(COALESCE(data, '{}'::jsonb), '{site}', to_jsonb($${values.length}::text), true), '{location}', to_jsonb($${values.length}::text), true), '{emplacement}', to_jsonb($${values.length}::text), true)`);
+        sets.push(
+          `data = jsonb_set(jsonb_set(jsonb_set(COALESCE(data, '{}'::jsonb), '{site}', to_jsonb($${values.length}::text), true), '{location}', to_jsonb($${values.length}::text), true), '{emplacement}', to_jsonb($${values.length}::text), true)`,
+        );
       }
       if (values.length === 0) return true;
       values.push(item.dbId, item.clientId);
       const result = await pool.query(
         `UPDATE ${table} SET ${sets.join(", ")} WHERE id = $${values.length - 1}::uuid AND client_id = $${values.length} RETURNING id`,
-        values
+        values,
       );
       if (result.rows.length) return true;
     } catch (err) {
@@ -784,13 +856,15 @@ function normalizeBulkItem(raw) {
     family: raw?.family || null,
     familyKey: raw?.familyKey || null,
     isCustom: Boolean(raw?.isCustom || String(raw?.type || "").startsWith("Custom:")),
-    name: raw?.name || null
+    name: raw?.name || null,
   };
 }
 
 function alertsPayloadFromMode(alerts) {
   if (!alerts || typeof alerts !== "object") return null;
-  const mode = String(alerts.mode || "").trim().toLowerCase();
+  const mode = String(alerts.mode || "")
+    .trim()
+    .toLowerCase();
   if (mode === "active") {
     return { suspensionType: "none", alertsEnabled: true };
   }
@@ -802,7 +876,7 @@ function alertsPayloadFromMode(alerts) {
       suspensionType: mode,
       alertsEnabled: true,
       durationMinutes: alerts.durationMinutes,
-      reason: alerts.reason || null
+      reason: alerts.reason || null,
     };
   }
   return null;
@@ -811,7 +885,7 @@ function alertsPayloadFromMode(alerts) {
 export async function bulkUpdateEquipmentInventory({
   items = [],
   updates = {},
-  actorUserId = null
+  actorUserId = null,
 } = {}) {
   const normalized = [];
   const seen = new Set();
@@ -835,7 +909,7 @@ export async function bulkUpdateEquipmentInventory({
   }
   const fieldPatch = {
     isActive: wantsActive ? Boolean(updates.isActive) : undefined,
-    location: wantsLocation ? String(updates.location ?? "") : undefined
+    location: wantsLocation ? String(updates.location ?? "") : undefined,
   };
   let updated = 0;
   const failed = [];
@@ -860,7 +934,7 @@ export async function bulkUpdateEquipmentInventory({
           equipmentFamily: family,
           equipmentName: item.name,
           ...alertPatch,
-          suspendedBy: actorUserId
+          suspendedBy: actorUserId,
         });
       }
       updated += 1;
@@ -877,18 +951,18 @@ export async function bulkUpdateEquipmentInventory({
 export async function fetchEquipmentInventoryList() {
   const [standard, custom, video, extensionsByKey] = await Promise.all([
     fetchStandardHardwarePurgeList(),
-    fetchCustomEquipmentRows().catch(err => {
+    fetchCustomEquipmentRows().catch((err) => {
       console.warn("[equipment-inventory] custom rows:", err?.message || err);
       return [];
     }),
-    fetchVideoSurveillanceRows().catch(err => {
+    fetchVideoSurveillanceRows().catch((err) => {
       console.warn("[equipment-inventory] cameras:", err?.message || err);
       return [];
     }),
-    listSystemFamilyExtensionsByKey().catch(() => ({}))
+    listSystemFamilyExtensionsByKey().catch(() => ({})),
   ]);
   const items = [
-    ...standard.map(row => {
+    ...standard.map((row) => {
       const familyKey = canonicalizeSystemFamilyKey(row.type);
       const systemExtensionFields = familyKey ? extensionsByKey[familyKey] || [] : [];
       return {
@@ -896,11 +970,11 @@ export async function fetchEquipmentInventoryList() {
         familyLabel: row.type,
         familyKey: familyKey || null,
         isCustom: false,
-        systemExtensionFields
+        systemExtensionFields,
       };
     }),
     ...custom,
-    ...video
+    ...video,
   ];
   const sorted = sortInventory(items);
   try {

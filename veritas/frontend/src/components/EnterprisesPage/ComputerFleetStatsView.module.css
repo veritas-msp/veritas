@@ -137,7 +137,11 @@
 }
 
 .pill_good {
-  border-color: color-mix(in srgb, var(--fleet-metric-good, #1d6f42) 28%, var(--msp-border-light, #dde5ef));
+  border-color: color-mix(
+    in srgb,
+    var(--fleet-metric-good, #1d6f42) 28%,
+    var(--msp-border-light, #dde5ef)
+  );
 }
 
 .pill_good strong {
@@ -145,7 +149,11 @@
 }
 
 .pill_info {
-  border-color: color-mix(in srgb, var(--msp-accent, #2b5fab) 28%, var(--msp-border-light, #dde5ef));
+  border-color: color-mix(
+    in srgb,
+    var(--msp-accent, #2b5fab) 28%,
+    var(--msp-border-light, #dde5ef)
+  );
 }
 
 .pill_info strong {
@@ -153,7 +161,11 @@
 }
 
 .pill_warn {
-  border-color: color-mix(in srgb, var(--fleet-metric-warn, #b45309) 28%, var(--msp-border-light, #dde5ef));
+  border-color: color-mix(
+    in srgb,
+    var(--fleet-metric-warn, #b45309) 28%,
+    var(--msp-border-light, #dde5ef)
+  );
 }
 
 .pill_warn strong {
@@ -161,7 +173,11 @@
 }
 
 .pill_bad {
-  border-color: color-mix(in srgb, var(--fleet-metric-bad, #b91c1c) 28%, var(--msp-border-light, #dde5ef));
+  border-color: color-mix(
+    in srgb,
+    var(--fleet-metric-bad, #b91c1c) 28%,
+    var(--msp-border-light, #dde5ef)
+  );
 }
 
 .pill_bad strong {

@@ -17,16 +17,19 @@ export const PROFILE_PERMISSION_FLAGS = [
   "documents_enabled",
   "equipment_inventory_enabled",
   "knowledge_base_enabled",
-  "administration_enabled"
+  "administration_enabled",
 ];
 
 const PROFILE_SELECT_FLAGS = PROFILE_PERMISSION_FLAGS.join(", ");
 
 export async function getProfileRow(name) {
-  const result = await pool.query(`SELECT name, label, parent_profile,
+  const result = await pool.query(
+    `SELECT name, label, parent_profile,
             ${PROFILE_SELECT_FLAGS}, display_order
      FROM v_b_users_profiles
-     WHERE name = $1`, [name]);
+     WHERE name = $1`,
+    [name],
+  );
   return result.rows[0] || null;
 }
 
@@ -43,7 +46,7 @@ export async function resolveEffectiveProfile(name, visited = new Set()) {
     return {
       ...row,
       contrat_enabled: true,
-      contact_enabled: true
+      contact_enabled: true,
     };
   }
   const parent = await resolveEffectiveProfile(row.parent_profile, visited);
@@ -51,7 +54,7 @@ export async function resolveEffectiveProfile(name, visited = new Set()) {
     return {
       ...row,
       contrat_enabled: true,
-      contact_enabled: true
+      contact_enabled: true,
     };
   }
   const merged = {
@@ -59,7 +62,7 @@ export async function resolveEffectiveProfile(name, visited = new Set()) {
     ...row,
     name: row.name,
     label: row.label,
-    parent_profile: row.parent_profile
+    parent_profile: row.parent_profile,
   };
   for (const flag of PROFILE_PERMISSION_FLAGS) {
     merged[flag] = Boolean(row[flag] ?? parent[flag]);
@@ -70,6 +73,9 @@ export async function resolveEffectiveProfile(name, visited = new Set()) {
 }
 
 export async function profileHasChildren(name) {
-  const result = await pool.query(`SELECT COUNT(*)::int AS total FROM v_b_users_profiles WHERE parent_profile = $1`, [name]);
+  const result = await pool.query(
+    `SELECT COUNT(*)::int AS total FROM v_b_users_profiles WHERE parent_profile = $1`,
+    [name],
+  );
   return (result.rows[0]?.total || 0) > 0;
 }

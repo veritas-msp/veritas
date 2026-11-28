@@ -8,7 +8,7 @@ import TicketAiEnrichMenu from "../../../TicketPage/TicketAiEnrichMenu";
 import TicketInsertLinkModal, {
   captureEditorSelection,
   insertLinkHtml,
-  restoreEditorSelection
+  restoreEditorSelection,
 } from "../../../TicketPage/TicketInsertLinkModal";
 import { getTicketDetailCopy } from "../../../TicketPage/ticketDetailPageI18n";
 import ticketStyles from "../../../TicketPage/TicketDetailPage.module.css";
@@ -42,7 +42,7 @@ export default function ReportSynthesisEditor({
   value = "",
   onChange,
   locale = "fr",
-  placeholder = "Rédigez la synthèse du rapport…"
+  placeholder = "Rédigez la synthèse du rapport…",
 }) {
   const editorRef = useRef(null);
   const linkSelectionRef = useRef({ range: null, text: "" });
@@ -61,7 +61,7 @@ export default function ReportSynthesisEditor({
   useEffect(() => {
     let cancelled = false;
     fetchAiStatus()
-      .then(status => {
+      .then((status) => {
         if (cancelled) return;
         const configured = Boolean(status?.configured);
         setAiEnabled(configured && status?.features?.suggestReply !== false);
@@ -100,7 +100,7 @@ export default function ReportSynthesisEditor({
       document.execCommand(command, false, commandValue);
       emitChange();
     },
-    [emitChange]
+    [emitChange],
   );
 
   const handleCorrectTextAi = useCallback(
@@ -118,7 +118,7 @@ export default function ReportSynthesisEditor({
           ticketId: null,
           internal: false,
           locale,
-          mode
+          mode,
         });
         const corrected = String(data?.text || "").trim();
         if (!corrected) {
@@ -146,7 +146,7 @@ export default function ReportSynthesisEditor({
         setAiLoading(false);
       }
     },
-    [aiLoading, aiEnabled, canAiSuggest, value, locale, toasts, onChange]
+    [aiLoading, aiEnabled, canAiSuggest, value, locale, toasts, onChange],
   );
 
   return (
@@ -175,7 +175,7 @@ export default function ReportSynthesisEditor({
         <button
           type="button"
           className={ticketStyles.toolBtn}
-          onMouseDown={event => event.preventDefault()}
+          onMouseDown={(event) => event.preventDefault()}
           onClick={() => {
             const captured = captureEditorSelection(editorRef.current);
             linkSelectionRef.current = captured;
@@ -208,7 +208,7 @@ export default function ReportSynthesisEditor({
         data-placeholder={placeholder}
         onInput={emitChange}
         onBlur={emitChange}
-        onPaste={event => {
+        onPaste={(event) => {
           event.preventDefault();
           const text = event.clipboardData?.getData("text/plain") || "";
           document.execCommand("insertText", false, text);
@@ -223,11 +223,7 @@ export default function ReportSynthesisEditor({
         onClose={() => setLinkModalOpen(false)}
         onInsert={({ url, text }) => {
           restoreEditorSelection(editorRef.current, linkSelectionRef.current?.range);
-          insertLinkHtml(
-            editorRef.current,
-            url,
-            text || linkSelectionRef.current?.text
-          );
+          insertLinkHtml(editorRef.current, url, text || linkSelectionRef.current?.text);
           emitChange();
           setLinkModalOpen(false);
         }}

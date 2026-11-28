@@ -16,7 +16,7 @@ const COPY = {
     sections: {
       host: { label: "Hôte", description: "Choisir l'hôte CheckMK" },
       service: { label: "Service", description: "Choisir le service" },
-      help: { label: "Aide", description: "Comment ça marche" }
+      help: { label: "Aide", description: "Comment ça marche" },
     },
     searchHost: "Rechercher un hôte…",
     searchService: "Rechercher un service…",
@@ -52,13 +52,26 @@ const COPY = {
     loadHostsError: "Impossible de charger les hôtes CheckMK.",
     loadServicesError: "Impossible de charger les services CheckMK.",
     helpTitle: "Associer un périphérique à CheckMK",
-    helpDesc: "Le mapping relie cet équipement Veritas à un hôte CheckMK. Une fois enregistré, la supervision (état, services, alertes) apparaît sur la fiche.",
+    helpDesc:
+      "Le mapping relie cet équipement Veritas à un hôte CheckMK. Une fois enregistré, la supervision (état, services, alertes) apparaît sur la fiche.",
     helpSteps: [
-      { title: "Choisissez l'hôte", desc: "Recherchez ou filtrez la liste, puis sélectionnez l'hôte CheckMK qui correspond à ce périphérique." },
-      { title: "Vérifiez les suggestions", desc: "Les suggestions s'appuient sur le nom de l'équipement, du client et son identifiant." },
-      { title: "Enregistrez", desc: "Le test n'est pas nécessaire ici : l'enregistrement crée le lien de supervision." }
+      {
+        title: "Choisissez l'hôte",
+        desc: "Recherchez ou filtrez la liste, puis sélectionnez l'hôte CheckMK qui correspond à ce périphérique.",
+      },
+      {
+        title: "Vérifiez les suggestions",
+        desc: "Les suggestions s'appuient sur le nom de l'équipement, du client et son identifiant.",
+      },
+      {
+        title: "Enregistrez",
+        desc: "Le test n'est pas nécessaire ici : l'enregistrement crée le lien de supervision.",
+      },
     ],
-    helpServiceStep: { title: "Choisissez le service", desc: "Pour une sauvegarde, associez aussi le service CheckMK du job." },
+    helpServiceStep: {
+      title: "Choisissez le service",
+      desc: "Pour une sauvegarde, associez aussi le service CheckMK du job.",
+    },
     categories: {
       Serveurs: "Serveurs",
       Firewalls: "Firewalls",
@@ -68,7 +81,7 @@ const COPY = {
       Routeur: "Routeurs",
       TOIP: "TOIP",
       Stockage: "Stockage",
-      Others: "Autres"
+      Others: "Autres",
     },
     typeLabels: {
       Servers: "Serveur",
@@ -84,8 +97,8 @@ const COPY = {
       TOIP: "TOIP",
       Backup: "Sauvegarde",
       Sauvegarde: "Sauvegarde",
-      Internet: "Internet"
-    }
+      Internet: "Internet",
+    },
   },
   en: {
     title: "CheckMK mapping",
@@ -102,7 +115,7 @@ const COPY = {
     sections: {
       host: { label: "Host", description: "Choose the CheckMK host" },
       service: { label: "Service", description: "Choose the service" },
-      help: { label: "Help", description: "How it works" }
+      help: { label: "Help", description: "How it works" },
     },
     searchHost: "Search for a host…",
     searchService: "Search for a service…",
@@ -138,13 +151,26 @@ const COPY = {
     loadHostsError: "Unable to load CheckMK hosts.",
     loadServicesError: "Unable to load CheckMK services.",
     helpTitle: "Link a device to CheckMK",
-    helpDesc: "Mapping ties this Veritas device to a CheckMK host. Once saved, monitoring (status, services, alerts) appears on the record.",
+    helpDesc:
+      "Mapping ties this Veritas device to a CheckMK host. Once saved, monitoring (status, services, alerts) appears on the record.",
     helpSteps: [
-      { title: "Choose the host", desc: "Search or filter the list, then select the CheckMK host that matches this device." },
-      { title: "Review suggestions", desc: "Suggestions use the device name, client name and client ID." },
-      { title: "Save", desc: "No connection test is needed here: saving creates the monitoring link." }
+      {
+        title: "Choose the host",
+        desc: "Search or filter the list, then select the CheckMK host that matches this device.",
+      },
+      {
+        title: "Review suggestions",
+        desc: "Suggestions use the device name, client name and client ID.",
+      },
+      {
+        title: "Save",
+        desc: "No connection test is needed here: saving creates the monitoring link.",
+      },
     ],
-    helpServiceStep: { title: "Choose the service", desc: "For a backup job, also map the CheckMK service for that job." },
+    helpServiceStep: {
+      title: "Choose the service",
+      desc: "For a backup job, also map the CheckMK service for that job.",
+    },
     categories: {
       Serveurs: "Servers",
       Firewalls: "Firewalls",
@@ -154,7 +180,7 @@ const COPY = {
       Routeur: "Routers",
       TOIP: "TOIP",
       Stockage: "Storage",
-      Others: "Other"
+      Others: "Other",
     },
     typeLabels: {
       Servers: "Server",
@@ -170,8 +196,8 @@ const COPY = {
       TOIP: "TOIP",
       Backup: "Backup",
       Sauvegarde: "Backup",
-      Internet: "Internet"
-    }
+      Internet: "Internet",
+    },
   },
   de: {
     title: "CheckMK-Zuordnung",
@@ -188,7 +214,7 @@ const COPY = {
     sections: {
       host: { label: "Host", description: "CheckMK-Host wählen" },
       service: { label: "Service", description: "Service wählen" },
-      help: { label: "Hilfe", description: "So funktioniert es" }
+      help: { label: "Hilfe", description: "So funktioniert es" },
     },
     searchHost: "Host suchen…",
     searchService: "Service suchen…",
@@ -224,13 +250,26 @@ const COPY = {
     loadHostsError: "CheckMK-Hosts konnten nicht geladen werden.",
     loadServicesError: "CheckMK-Services konnten nicht geladen werden.",
     helpTitle: "Gerät mit CheckMK verknüpfen",
-    helpDesc: "Die Zuordnung verbindet dieses Veritas-Gerät mit einem CheckMK-Host. Nach dem Speichern erscheint das Monitoring auf der Karte.",
+    helpDesc:
+      "Die Zuordnung verbindet dieses Veritas-Gerät mit einem CheckMK-Host. Nach dem Speichern erscheint das Monitoring auf der Karte.",
     helpSteps: [
-      { title: "Host wählen", desc: "Suchen oder filtern Sie die Liste und wählen Sie den passenden CheckMK-Host." },
-      { title: "Vorschläge prüfen", desc: "Vorschläge nutzen Gerätename, Kundenname und Kunden-ID." },
-      { title: "Speichern", desc: "Kein Verbindungstest nötig: Speichern erstellt die Monitoring-Verknüpfung." }
+      {
+        title: "Host wählen",
+        desc: "Suchen oder filtern Sie die Liste und wählen Sie den passenden CheckMK-Host.",
+      },
+      {
+        title: "Vorschläge prüfen",
+        desc: "Vorschläge nutzen Gerätename, Kundenname und Kunden-ID.",
+      },
+      {
+        title: "Speichern",
+        desc: "Kein Verbindungstest nötig: Speichern erstellt die Monitoring-Verknüpfung.",
+      },
     ],
-    helpServiceStep: { title: "Service wählen", desc: "Bei einem Backup-Job zusätzlich den CheckMK-Service zuordnen." },
+    helpServiceStep: {
+      title: "Service wählen",
+      desc: "Bei einem Backup-Job zusätzlich den CheckMK-Service zuordnen.",
+    },
     categories: {
       Serveurs: "Server",
       Firewalls: "Firewalls",
@@ -240,7 +279,7 @@ const COPY = {
       Routeur: "Router",
       TOIP: "TOIP",
       Stockage: "Storage",
-      Others: "Sonstiges"
+      Others: "Sonstiges",
     },
     typeLabels: {
       Servers: "Server",
@@ -256,8 +295,8 @@ const COPY = {
       TOIP: "TOIP",
       Backup: "Backup",
       Sauvegarde: "Backup",
-      Internet: "Internet"
-    }
+      Internet: "Internet",
+    },
   },
   it: {
     title: "Mapping CheckMK",
@@ -274,7 +313,7 @@ const COPY = {
     sections: {
       host: { label: "Host", description: "Scegliere l'host CheckMK" },
       service: { label: "Servizio", description: "Scegliere il servizio" },
-      help: { label: "Aiuto", description: "Come funziona" }
+      help: { label: "Aiuto", description: "Come funziona" },
     },
     searchHost: "Cerca un host…",
     searchService: "Cerca un servizio…",
@@ -310,13 +349,26 @@ const COPY = {
     loadHostsError: "Impossibile caricare gli host CheckMK.",
     loadServicesError: "Impossibile caricare i servizi CheckMK.",
     helpTitle: "Collegare un dispositivo a CheckMK",
-    helpDesc: "Il mapping collega questo dispositivo Veritas a un host CheckMK. Dopo il salvataggio, il monitoraggio compare sulla scheda.",
+    helpDesc:
+      "Il mapping collega questo dispositivo Veritas a un host CheckMK. Dopo il salvataggio, il monitoraggio compare sulla scheda.",
     helpSteps: [
-      { title: "Scegliete l'host", desc: "Cercate o filtrate l'elenco, poi selezionate l'host CheckMK corrispondente." },
-      { title: "Controllate i suggerimenti", desc: "I suggerimenti usano nome dispositivo, cliente e ID cliente." },
-      { title: "Salvate", desc: "Non serve un test di connessione: il salvataggio crea il collegamento di monitoraggio." }
+      {
+        title: "Scegliete l'host",
+        desc: "Cercate o filtrate l'elenco, poi selezionate l'host CheckMK corrispondente.",
+      },
+      {
+        title: "Controllate i suggerimenti",
+        desc: "I suggerimenti usano nome dispositivo, cliente e ID cliente.",
+      },
+      {
+        title: "Salvate",
+        desc: "Non serve un test di connessione: il salvataggio crea il collegamento di monitoraggio.",
+      },
     ],
-    helpServiceStep: { title: "Scegliete il servizio", desc: "Per un job di backup, mappate anche il servizio CheckMK." },
+    helpServiceStep: {
+      title: "Scegliete il servizio",
+      desc: "Per un job di backup, mappate anche il servizio CheckMK.",
+    },
     categories: {
       Serveurs: "Server",
       Firewalls: "Firewall",
@@ -326,7 +378,7 @@ const COPY = {
       Routeur: "Router",
       TOIP: "TOIP",
       Stockage: "Storage",
-      Others: "Altri"
+      Others: "Altri",
     },
     typeLabels: {
       Servers: "Server",
@@ -342,8 +394,8 @@ const COPY = {
       TOIP: "TOIP",
       Backup: "Backup",
       Sauvegarde: "Backup",
-      Internet: "Internet"
-    }
+      Internet: "Internet",
+    },
   },
   es: {
     title: "Mapeo CheckMK",
@@ -360,7 +412,7 @@ const COPY = {
     sections: {
       host: { label: "Host", description: "Elegir el host CheckMK" },
       service: { label: "Servicio", description: "Elegir el servicio" },
-      help: { label: "Ayuda", description: "Cómo funciona" }
+      help: { label: "Ayuda", description: "Cómo funciona" },
     },
     searchHost: "Buscar un host…",
     searchService: "Buscar un servicio…",
@@ -396,13 +448,26 @@ const COPY = {
     loadHostsError: "No se pueden cargar los hosts CheckMK.",
     loadServicesError: "No se pueden cargar los servicios CheckMK.",
     helpTitle: "Vincular un dispositivo a CheckMK",
-    helpDesc: "El mapeo relaciona este dispositivo Veritas con un host CheckMK. Tras guardar, la supervisión aparece en la ficha.",
+    helpDesc:
+      "El mapeo relaciona este dispositivo Veritas con un host CheckMK. Tras guardar, la supervisión aparece en la ficha.",
     helpSteps: [
-      { title: "Elija el host", desc: "Busque o filtre la lista y seleccione el host CheckMK correspondiente." },
-      { title: "Revise las sugerencias", desc: "Las sugerencias usan el nombre del dispositivo, del cliente y su ID." },
-      { title: "Guarde", desc: "No hace falta probar la conexión: guardar crea el vínculo de supervisión." }
+      {
+        title: "Elija el host",
+        desc: "Busque o filtre la lista y seleccione el host CheckMK correspondiente.",
+      },
+      {
+        title: "Revise las sugerencias",
+        desc: "Las sugerencias usan el nombre del dispositivo, del cliente y su ID.",
+      },
+      {
+        title: "Guarde",
+        desc: "No hace falta probar la conexión: guardar crea el vínculo de supervisión.",
+      },
     ],
-    helpServiceStep: { title: "Elija el servicio", desc: "En una copia de seguridad, asocie también el servicio CheckMK del job." },
+    helpServiceStep: {
+      title: "Elija el servicio",
+      desc: "En una copia de seguridad, asocie también el servicio CheckMK del job.",
+    },
     categories: {
       Serveurs: "Servidores",
       Firewalls: "Firewalls",
@@ -412,7 +477,7 @@ const COPY = {
       Routeur: "Routers",
       TOIP: "TOIP",
       Stockage: "Almacenamiento",
-      Others: "Otros"
+      Others: "Otros",
     },
     typeLabels: {
       Servers: "Servidor",
@@ -428,9 +493,9 @@ const COPY = {
       TOIP: "TOIP",
       Backup: "Copia de seguridad",
       Sauvegarde: "Copia de seguridad",
-      Internet: "Internet"
-    }
-  }
+      Internet: "Internet",
+    },
+  },
 };
 
 export const getEquipmentMappingModalCopy = createLocaleGetter(COPY);

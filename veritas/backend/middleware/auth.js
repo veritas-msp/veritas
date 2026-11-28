@@ -10,7 +10,7 @@ export function getJwtSecret() {
 }
 export function verifyToken(token) {
   return jwt.verify(token, getJwtSecret(), {
-    algorithms: ["HS256"]
+    algorithms: ["HS256"],
   });
 }
 const NON_SESSION_PURPOSES = new Set(["mfa", "password_reset"]);
@@ -29,21 +29,21 @@ export default function verifyJWT(req, res, next) {
   }
   if (!token) {
     return res.status(401).json({
-      error: "Not authenticated"
+      error: "Not authenticated",
     });
   }
   try {
     const decoded = verifyToken(token);
     if (NON_SESSION_PURPOSES.has(decoded?.purpose) || !isSessionPurpose(decoded?.purpose)) {
       return res.status(401).json({
-        error: "Token not authorized for this resource"
+        error: "Token not authorized for this resource",
       });
     }
     req.user = decoded;
     next();
   } catch {
     return res.status(401).json({
-      error: "Session expired, please sign in again"
+      error: "Session expired, please sign in again",
     });
   }
 }

@@ -2,7 +2,7 @@ import API_BASE_URL from "../config";
 export async function setupMfa() {
   const res = await fetch(`${API_BASE_URL}/auth/mfa/setup`, {
     method: "POST",
-    credentials: "include"
+    credentials: "include",
   });
   const data = await res.json();
   if (!res.ok) throw new Error(data.error || "MFA configuration error");
@@ -12,12 +12,12 @@ export async function verifyMfa(code) {
   const res = await fetch(`${API_BASE_URL}/auth/mfa/verify`, {
     method: "POST",
     headers: {
-      "Content-Type": "application/json"
+      "Content-Type": "application/json",
     },
     credentials: "include",
     body: JSON.stringify({
-      code
-    })
+      code,
+    }),
   });
   const data = await res.json();
   if (!res.ok) throw new Error(data.error || "Invalid code");
@@ -27,12 +27,12 @@ export async function disableMfa(code) {
   const res = await fetch(`${API_BASE_URL}/auth/mfa/disable`, {
     method: "POST",
     headers: {
-      "Content-Type": "application/json"
+      "Content-Type": "application/json",
     },
     credentials: "include",
     body: JSON.stringify({
-      code
-    })
+      code,
+    }),
   });
   const data = await res.json();
   if (!res.ok) throw new Error(data.error || "Unable to disable MFA");
@@ -42,13 +42,13 @@ export async function validateMfaLogin(mfaToken, code) {
   const res = await fetch(`${API_BASE_URL}/auth/mfa/login`, {
     method: "POST",
     headers: {
-      "Content-Type": "application/json"
+      "Content-Type": "application/json",
     },
     credentials: "include",
     body: JSON.stringify({
       mfaToken,
-      code
-    })
+      code,
+    }),
   });
   const data = await res.json();
   if (!res.ok) throw new Error(data.error || "Invalid code");

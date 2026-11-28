@@ -10,11 +10,11 @@ import {
   getBackupJobStatus,
   getBackupJobStatusLabel,
   getBackupJobStatusTitle,
-  isBackupJobMapped
+  isBackupJobMapped,
 } from "./backupJobStatusUtils";
 import {
   buildBackupInstanceDetailPayload,
-  findBackupInstanceInClients
+  findBackupInstanceInClients,
 } from "../EquipementPage/backupMspUtils";
 import { isBackupJobActive } from "../EnterprisesPage/backupJobUtils";
 import { bulkSyncBackupJobs, isBackupJobSyncable } from "./backupBulkUtils";
@@ -24,7 +24,7 @@ import styles from "./InstanceDetailPage.module.css";
 async function fetchBackupJobsLastSync() {
   try {
     const res = await fetch(`${API_BASE_URL}/checkmk/save-jobs/last-sync`, {
-      credentials: "include"
+      credentials: "include",
     });
     if (!res.ok) return null;
     const data = await res.json().catch(() => ({}));
@@ -66,7 +66,7 @@ function normalizeIncomingInstance(data) {
   if (!payload.instanceId && !payload.clientId) return null;
   return {
     ...payload,
-    jobs: Array.isArray(data.jobs) ? data.jobs : []
+    jobs: Array.isArray(data.jobs) ? data.jobs : [],
   };
 }
 
@@ -84,13 +84,13 @@ async function resolveInstanceFromApi(seed) {
     const client = {
       id: seed.clientId,
       name: seed.clientName || "",
-      equipements: modulesData?.equipements || {}
+      equipements: modulesData?.equipements || {},
     };
     const found = findBackupInstanceInClients([client], {
       instanceId: seed.instanceId || seed.id,
       clientId: seed.clientId,
       instanceName: seed.instanceName,
-      logiciel: seed.logiciel
+      logiciel: seed.logiciel,
     });
     if (found) return found;
   }
@@ -101,7 +101,7 @@ async function resolveInstanceFromApi(seed) {
     instanceId: seed.instanceId || seed.id,
     clientId: seed.clientId,
     instanceName: seed.instanceName,
-    logiciel: seed.logiciel
+    logiciel: seed.logiciel,
   });
 }
 
@@ -110,13 +110,16 @@ export default function InstanceDetailPage({ instanceData, onNavigate, onUpdate 
   const copy = useMemo(() => getInstanceDetailCopy(locale), [locale]);
   const { formatDateTime } = useAppFormatters();
   const seed = useMemo(() => normalizeIncomingInstance(instanceData), [instanceData]);
-  const identityKey = useMemo(() => instanceIdentityKey(seed || instanceData), [seed, instanceData]);
+  const identityKey = useMemo(
+    () => instanceIdentityKey(seed || instanceData),
+    [seed, instanceData],
+  );
   const [instance, setInstance] = useState(() => seed);
   const [loading, setLoading] = useState(() => !seed?.instanceName && !seed?.logiciel);
   const [syncing, setSyncing] = useState(false);
   const [lastSyncAt, setLastSyncAt] = useState(null);
   const [activeSection, setActiveSection] = useState(
-    instanceData?.focusJobId ? "jobs" : "overview"
+    instanceData?.focusJobId ? "jobs" : "overview",
   );
   const [selectedJobId, setSelectedJobId] = useState(instanceData?.focusJobId || null);
   const loadedKeyRef = useRef("");
@@ -125,7 +128,7 @@ export default function InstanceDetailPage({ instanceData, onNavigate, onUpdate 
 
   useEffect(() => {
     let cancelled = false;
-    fetchBackupJobsLastSync().then(lastSync => {
+    fetchBackupJobsLastSync().then((lastSync) => {
       if (!cancelled && lastSync) setLastSyncAt(lastSync);
     });
     return () => {
@@ -133,33 +136,38 @@ export default function InstanceDetailPage({ instanceData, onNavigate, onUpdate 
     };
   }, [identityKey]);
 
-  const refreshFromApi = useCallback(async (seedPayload) => {
-    const current = seedPayload || normalizeIncomingInstance(instanceData);
-    if (!current?.clientId && !current?.instanceId) {
-      setLoading(false);
-      return;
-    }
-    const hasDisplayableSeed = Boolean(current.instanceName || current.logiciel || current.jobs?.length);
-    if (!hasDisplayableSeed) setLoading(true);
-    try {
-      const found = await resolveInstanceFromApi(current);
-      if (found) {
-        const next = { ...found, focusJobId: current.focusJobId || null };
-        setInstance(next);
-        onUpdateRef.current?.(next);
-        if (current.focusJobId) setSelectedJobId(current.focusJobId);
-      } else if (hasDisplayableSeed) {
-        setInstance(current);
-      } else {
-        setInstance(null);
+  const refreshFromApi = useCallback(
+    async (seedPayload) => {
+      const current = seedPayload || normalizeIncomingInstance(instanceData);
+      if (!current?.clientId && !current?.instanceId) {
+        setLoading(false);
+        return;
       }
-    } catch {
-      if (hasDisplayableSeed) setInstance(current);
-      else setInstance(null);
-    } finally {
-      setLoading(false);
-    }
-  }, [instanceData]);
+      const hasDisplayableSeed = Boolean(
+        current.instanceName || current.logiciel || current.jobs?.length,
+      );
+      if (!hasDisplayableSeed) setLoading(true);
+      try {
+        const found = await resolveInstanceFromApi(current);
+        if (found) {
+          const next = { ...found, focusJobId: current.focusJobId || null };
+          setInstance(next);
+          onUpdateRef.current?.(next);
+          if (current.focusJobId) setSelectedJobId(current.focusJobId);
+        } else if (hasDisplayableSeed) {
+          setInstance(current);
+        } else {
+          setInstance(null);
+        }
+      } catch {
+        if (hasDisplayableSeed) setInstance(current);
+        else setInstance(null);
+      } finally {
+        setLoading(false);
+      }
+    },
+    [instanceData],
+  );
 
   useEffect(() => {
     if (!seed) {
@@ -168,7 +176,7 @@ export default function InstanceDetailPage({ instanceData, onNavigate, onUpdate 
       loadedKeyRef.current = "";
       return;
     }
-    setInstance(prev => {
+    setInstance((prev) => {
       if (
         prev &&
         instanceIdentityKey(prev) === identityKey &&
@@ -179,7 +187,7 @@ export default function InstanceDetailPage({ instanceData, onNavigate, onUpdate 
         return {
           ...prev,
           ...seed,
-          jobs: prev.jobs
+          jobs: prev.jobs,
         };
       }
       return seed;
@@ -199,24 +207,24 @@ export default function InstanceDetailPage({ instanceData, onNavigate, onUpdate 
       clientName: instance.clientName,
       instanceName: instance.instanceName,
       name: instance.instanceName,
-      logiciel: instance.logiciel
+      logiciel: instance.logiciel,
     });
   }, [instance]);
 
   const jobs = useMemo(() => (Array.isArray(instance?.jobs) ? instance.jobs : []), [instance]);
 
   const syncableJobs = useMemo(
-    () => jobs.filter(job => isBackupJobSyncable(job) || isBackupJobMapped(job)),
-    [jobs]
+    () => jobs.filter((job) => isBackupJobSyncable(job) || isBackupJobMapped(job)),
+    [jobs],
   );
-  const canSync = syncableJobs.some(job => isBackupJobSyncable(job));
+  const canSync = syncableJobs.some((job) => isBackupJobSyncable(job));
 
   const historyRows = useMemo(() => {
     const list = selectedJobId
-      ? jobs.filter(job => String(job.id) === String(selectedJobId))
+      ? jobs.filter((job) => String(job.id) === String(selectedJobId))
       : jobs;
     return list
-      .map(job => {
+      .map((job) => {
         const when = job.last_backup_start || job.last_backup_date || null;
         return {
           id: job.id,
@@ -224,10 +232,10 @@ export default function InstanceDetailPage({ instanceData, onNavigate, onUpdate 
           when,
           duration: formatDuration(job.last_backup_duration),
           status: getBackupJobStatus(job),
-          sortKey: when ? new Date(when).getTime() : 0
+          sortKey: when ? new Date(when).getTime() : 0,
         };
       })
-      .filter(row => row.when)
+      .filter((row) => row.when)
       .sort((a, b) => b.sortKey - a.sortKey);
   }, [jobs, selectedJobId]);
 
@@ -235,15 +243,15 @@ export default function InstanceDetailPage({ instanceData, onNavigate, onUpdate 
     if (!instance?.clientId || !onNavigate) return;
     onNavigate("ContratDetail", {
       clientId: instance.clientId,
-      name: instance.clientName
+      name: instance.clientName,
     });
   };
   const handleOpenJob = (job, options = {}) => {
     if (!job || !onNavigate) return;
     onNavigate("JobDetail", job, options);
   };
-  const handleSelectJob = job => {
-    setSelectedJobId(prev => (String(prev) === String(job.id) ? null : job.id));
+  const handleSelectJob = (job) => {
+    setSelectedJobId((prev) => (String(prev) === String(job.id) ? null : job.id));
   };
 
   const handleSync = useCallback(async () => {
@@ -260,8 +268,8 @@ export default function InstanceDetailPage({ instanceData, onNavigate, onUpdate 
         toast.success(
           (copy.syncSuccess || "Synchronisation terminée ({count})").replace(
             "{count}",
-            String(result.updated)
-          )
+            String(result.updated),
+          ),
         );
       } else {
         toast.info(copy.syncNone || "Aucun job mappé à synchroniser.");
@@ -284,8 +292,8 @@ export default function InstanceDetailPage({ instanceData, onNavigate, onUpdate 
           id: "overview",
           label: copy.sections.overview,
           icon: "mdi:information-outline",
-          description: copy.sections.overviewSplitHint || copy.sections.overviewHint || ""
-        }
+          description: copy.sections.overviewSplitHint || copy.sections.overviewHint || "",
+        },
       },
       {
         key: "history",
@@ -293,11 +301,11 @@ export default function InstanceDetailPage({ instanceData, onNavigate, onUpdate 
           id: "history",
           label: copy.sections.history,
           icon: "mdi:history",
-          description: copy.sections.historyHint || ""
-        }
-      }
+          description: copy.sections.historyHint || "",
+        },
+      },
     ],
-    [copy]
+    [copy],
   );
 
   if (!instance && !loading) {
@@ -320,13 +328,14 @@ export default function InstanceDetailPage({ instanceData, onNavigate, onUpdate 
 
   const solutionTitle = copy.solutionTitle || "Sauvegarde";
   const clientName = instance?.clientName || null;
-  const subtitle = instance?.clientId && onNavigate ? (
-    <button type="button" className={styles.subtitleLink} onClick={handleOpenClient}>
-      {clientName || copy.openClient}
-    </button>
-  ) : (
-    clientName
-  );
+  const subtitle =
+    instance?.clientId && onNavigate ? (
+      <button type="button" className={styles.subtitleLink} onClick={handleOpenClient}>
+        {clientName || copy.openClient}
+      </button>
+    ) : (
+      clientName
+    );
 
   const mappedCount = jobs.filter(isBackupJobMapped).length;
   const instanceLabel = instance?.instanceName || instance?.logiciel || null;
@@ -346,24 +355,28 @@ export default function InstanceDetailPage({ instanceData, onNavigate, onUpdate 
         server: instance.server || "-",
         version: instance.version || "-",
         expiration: instance.expiration || "-",
-        jobsCount: jobs.length
-      }
+        jobsCount: jobs.length,
+      },
     ];
   }, [instance, jobs.length]);
 
   const instanceColumns = useMemo(
     () => [
-      { key: "solution", label: copy.fields.solution, sortValue: row => row.solution || "" },
-      { key: "server", label: copy.fields.server, sortValue: row => row.server || "" },
-      { key: "version", label: copy.fields.version, sortValue: row => row.version || "" },
-      { key: "expiration", label: copy.fields.expiration, sortValue: row => row.expiration || "" },
+      { key: "solution", label: copy.fields.solution, sortValue: (row) => row.solution || "" },
+      { key: "server", label: copy.fields.server, sortValue: (row) => row.server || "" },
+      { key: "version", label: copy.fields.version, sortValue: (row) => row.version || "" },
+      {
+        key: "expiration",
+        label: copy.fields.expiration,
+        sortValue: (row) => row.expiration || "",
+      },
       {
         key: "jobsCount",
         label: copy.fields.jobsCount,
-        sortValue: row => Number(row.jobsCount) || 0
-      }
+        sortValue: (row) => Number(row.jobsCount) || 0,
+      },
     ],
-    [copy]
+    [copy],
   );
 
   const jobColumns = useMemo(
@@ -371,18 +384,18 @@ export default function InstanceDetailPage({ instanceData, onNavigate, onUpdate 
       {
         key: "name",
         label: copy.history.job,
-        sortValue: row => row.nom || row.jobName || "",
-        render: row => (
+        sortValue: (row) => row.nom || row.jobName || "",
+        render: (row) => (
           <span className={styles.jobNameCell} title={row.nom || row.jobName}>
             {row.nom || row.jobName || "-"}
           </span>
-        )
+        ),
       },
       {
         key: "status",
         label: copy.fields.status,
-        sortValue: row => getBackupJobStatus(row),
-        render: row => {
+        sortValue: (row) => getBackupJobStatus(row),
+        render: (row) => {
           const status = getBackupJobStatus(row);
           const active = isBackupJobActive(row);
           return (
@@ -398,63 +411,63 @@ export default function InstanceDetailPage({ instanceData, onNavigate, onUpdate 
               </span>
             </>
           );
-        }
+        },
       },
       {
         key: "typeBackup",
         label: copy.fields.jobType,
-        sortValue: row => row.typeBackup || "",
-        render: row => <span className={styles.cellMuted}>{row.typeBackup || "-"}</span>
+        sortValue: (row) => row.typeBackup || "",
+        render: (row) => <span className={styles.cellMuted}>{row.typeBackup || "-"}</span>,
       },
       {
         key: "schedule",
         label: copy.fields.schedule,
-        sortValue: row => [row.regularite, row.horaire].filter(Boolean).join(" "),
-        render: row => (
+        sortValue: (row) => [row.regularite, row.horaire].filter(Boolean).join(" "),
+        render: (row) => (
           <span className={styles.cellMuted}>
             {[row.regularite, row.horaire].filter(Boolean).join(" · ") || "-"}
           </span>
-        )
+        ),
       },
       {
         key: "lastBackup",
         label: copy.fields.lastBackup,
-        sortValue: row => {
+        sortValue: (row) => {
           const when = row.last_backup_start || row.last_backup_date;
           const ms = when ? new Date(when).getTime() : NaN;
           return Number.isFinite(ms) ? ms : 0;
         },
-        render: row => {
+        render: (row) => {
           const lastBackup = row.last_backup_start || row.last_backup_date;
           return (
             <span className={styles.cellMuted}>
               {lastBackup ? formatDateTime(lastBackup) : "-"}
             </span>
           );
-        }
+        },
       },
       {
         key: "duration",
         label: copy.fields.lastDuration,
-        sortValue: row => Number(row.last_backup_duration) || 0,
-        render: row => (
+        sortValue: (row) => Number(row.last_backup_duration) || 0,
+        render: (row) => (
           <span className={styles.cellMuted}>
             {formatDuration(row.last_backup_duration) || "-"}
           </span>
-        )
+        ),
       },
       {
         key: "actions",
         label: "",
         sortable: false,
-        render: row => (
+        render: (row) => (
           <div className={styles.jobActions}>
             <button
               type="button"
               className={styles.jobActionBtn}
               title={copy.openJob}
               aria-label={copy.openJob}
-              onClick={e => {
+              onClick={(e) => {
                 e.stopPropagation();
                 handleOpenJob(row);
               }}
@@ -462,10 +475,10 @@ export default function InstanceDetailPage({ instanceData, onNavigate, onUpdate 
               <Icon icon="mdi:open-in-new" aria-hidden />
             </button>
           </div>
-        )
-      }
+        ),
+      },
     ],
-    [copy, formatDateTime]
+    [copy, formatDateTime],
   );
 
   const renderInstanceJobsSplit = () => (
@@ -502,7 +515,7 @@ export default function InstanceDetailPage({ instanceData, onNavigate, onUpdate 
             searchPlaceholder="Rechercher"
             onRowClick={handleSelectJob}
             onRowDoubleClick={handleOpenJob}
-            getRowClassName={row =>
+            getRowClassName={(row) =>
               String(selectedJobId) === String(row.id) ? styles.jobRowActive : ""
             }
           />
@@ -516,42 +529,45 @@ export default function InstanceDetailPage({ instanceData, onNavigate, onUpdate 
       {
         key: "jobName",
         label: copy.history.job,
-        sortValue: row => row.jobName || "",
-        render: row => <span className={styles.jobNameCell}>{row.jobName}</span>
+        sortValue: (row) => row.jobName || "",
+        render: (row) => <span className={styles.jobNameCell}>{row.jobName}</span>,
       },
       {
         key: "when",
         label: copy.history.when,
-        sortValue: row => Number(row.sortKey) || 0,
-        render: row => (
+        sortValue: (row) => Number(row.sortKey) || 0,
+        render: (row) => (
           <span className={styles.cellMuted}>{row.when ? formatDateTime(row.when) : "-"}</span>
-        )
+        ),
       },
       {
         key: "duration",
         label: copy.history.duration,
-        sortValue: row => row.duration || "",
-        render: row => <span className={styles.cellMuted}>{row.duration || "-"}</span>
+        sortValue: (row) => row.duration || "",
+        render: (row) => <span className={styles.cellMuted}>{row.duration || "-"}</span>,
       },
       {
         key: "status",
         label: copy.history.status,
-        sortValue: row => row.status || "",
-        render: row => (
+        sortValue: (row) => row.status || "",
+        render: (row) => (
           <span
             className={`${styles.statusBadge} ${styles[`status_${row.status}`] || ""}`}
             title={getBackupJobStatusTitle(row.status)}
           >
             {getBackupJobStatusLabel(row.status)}
           </span>
-        )
-      }
+        ),
+      },
     ],
-    [copy, formatDateTime]
+    [copy, formatDateTime],
   );
 
   const renderHistory = () => (
-    <section className={`${styles.tableBlock} ${styles.historyFill}`} aria-label={copy.sections.history}>
+    <section
+      className={`${styles.tableBlock} ${styles.historyFill}`}
+      aria-label={copy.sections.history}
+    >
       <div className={styles.tableBlockHead}>
         <h2 className={styles.sectionTitle}>{copy.sections.history}</h2>
         <div className={styles.filterChips}>
@@ -562,7 +578,7 @@ export default function InstanceDetailPage({ instanceData, onNavigate, onUpdate 
           >
             {copy.jobs.allJobs}
           </button>
-          {jobs.map(job => (
+          {jobs.map((job) => (
             <button
               key={`chip-${job.id}`}
               type="button"
@@ -585,8 +601,8 @@ export default function InstanceDetailPage({ instanceData, onNavigate, onUpdate 
           fillHeight
           searchable
           searchPlaceholder="Rechercher"
-          onRowClick={row => {
-            const job = jobs.find(j => String(j.id) === String(row.id));
+          onRowClick={(row) => {
+            const job = jobs.find((j) => String(j.id) === String(row.id));
             if (job) handleOpenJob(job);
           }}
         />
@@ -631,9 +647,7 @@ export default function InstanceDetailPage({ instanceData, onNavigate, onUpdate 
       onSectionChange={setActiveSection}
       navAriaLabel={copy.navAria || "Sections"}
     >
-      <div className={`${styles.contentStack} ${styles.contentStackFill}`}>
-        {renderSection()}
-      </div>
+      <div className={`${styles.contentStack} ${styles.contentStackFill}`}>{renderSection()}</div>
     </SolutionDetailPageLayout>
   );
 }

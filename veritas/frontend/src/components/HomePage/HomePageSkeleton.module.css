@@ -366,7 +366,9 @@
   padding: 0.9rem 0.95rem;
   border-radius: 12px;
   background: #ffffff;
-  box-shadow: 0 1px 2px rgba(15, 28, 46, 0.04), 0 6px 16px rgba(15, 28, 46, 0.05);
+  box-shadow:
+    0 1px 2px rgba(15, 28, 46, 0.04),
+    0 6px 16px rgba(15, 28, 46, 0.05);
 }
 
 .newsBadge {

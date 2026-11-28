@@ -381,7 +381,11 @@
   gap: 0.5rem;
   padding: 0.7rem 1rem;
   border-bottom: 1px solid var(--msp-border-light, #e2e8f0);
-  background: color-mix(in srgb, var(--msp-accent-soft, rgba(43, 95, 171, 0.12)) 55%, var(--msp-surface-2, #f4f7fb));
+  background: color-mix(
+    in srgb,
+    var(--msp-accent-soft, rgba(43, 95, 171, 0.12)) 55%,
+    var(--msp-surface-2, #f4f7fb)
+  );
   flex-shrink: 0;
   min-height: 2.55rem;
   box-sizing: border-box;
@@ -593,7 +597,10 @@
   font-weight: 600;
   line-height: 1.25;
   cursor: pointer;
-  transition: background 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
+  transition:
+    background 0.15s ease,
+    border-color 0.15s ease,
+    transform 0.15s ease;
 }
 
 .haPeerLink:hover {

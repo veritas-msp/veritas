@@ -5,14 +5,10 @@ import verifyJWT from "../../middleware/auth.js";
 const router = express.Router();
 router.use(verifyJWT);
 router.post("/send-monitoring-report", async (req, res) => {
-  const {
-    emails,
-    html,
-    infos
-  } = req.body;
+  const { emails, html, infos } = req.body;
   if (!emails || !Array.isArray(emails) || !html) {
     return res.status(400).json({
-      error: "Required fields missing."
+      error: "Required fields missing.",
     });
   }
   try {
@@ -45,37 +41,35 @@ router.post("/send-monitoring-report", async (req, res) => {
         <p>
           The Veritas team
         </p>
-      `
+      `,
     });
     await sendMail({
       to: emails,
       subject,
       title: "Monitoring report",
       htmlContent: bodyHTML,
-      attachments: [{
-        filename: `monitoring-report.html`,
-        content: html,
-        contentType: "text/html"
-      }]
+      attachments: [
+        {
+          filename: `monitoring-report.html`,
+          content: html,
+          contentType: "text/html",
+        },
+      ],
     });
     res.status(200).json({
-      success: true
+      success: true,
     });
   } catch (err) {
     res.status(500).json({
-      error: "Error sending"
+      error: "Error sending",
     });
   }
 });
 router.post("/send-crav-report", async (req, res) => {
-  const {
-    emails,
-    html,
-    infos
-  } = req.body;
+  const { emails, html, infos } = req.body;
   if (!emails || !Array.isArray(emails) || !html) {
     return res.status(400).json({
-      error: "Required fields missing."
+      error: "Required fields missing.",
     });
   }
   try {
@@ -98,40 +92,35 @@ router.post("/send-crav-report", async (req, res) => {
           Best regards,<br />
           The Veritas team
         </p>
-      `
+      `,
     });
     await sendMail({
       to: emails,
       subject,
       title: "Site visit report",
       htmlContent: bodyHTML,
-      attachments: [{
-        filename: `site-visit-report.html`,
-        content: html,
-        contentType: "text/html"
-      }]
+      attachments: [
+        {
+          filename: `site-visit-report.html`,
+          content: html,
+          contentType: "text/html",
+        },
+      ],
     });
     res.status(200).json({
-      success: true
+      success: true,
     });
   } catch (err) {
     res.status(500).json({
-      error: "Error sending CRAV report"
+      error: "Error sending CRAV report",
     });
   }
 });
 router.post("/send-campaign-email", async (req, res) => {
-  const {
-    to,
-    subject,
-    content,
-    stepId,
-    campaignId,
-    clientId
-  } = req.body;
+  const { to, subject, content, stepId, campaignId, clientId } = req.body;
   if (!to || !subject || !content || !stepId || !campaignId || !clientId) {
     return res.status(400).json({
-      error: "Required fields missing."
+      error: "Required fields missing.",
     });
   }
   try {
@@ -139,17 +128,17 @@ router.post("/send-campaign-email", async (req, res) => {
       to: to,
       subject: subject,
       title: subject,
-      htmlContent: content.replace(/\n/g, '<br>')
+      htmlContent: content.replace(/\n/g, "<br>"),
     });
     res.status(200).json({
       success: true,
-      message: "Email sent successfully"
+      message: "Email sent successfully",
     });
   } catch (err) {
-    console.error('Error sending campaign email:', err);
+    console.error("Error sending campaign email:", err);
     res.status(500).json({
       error: "Error sending email",
-      details: err.message
+      details: err.message,
     });
   }
 });

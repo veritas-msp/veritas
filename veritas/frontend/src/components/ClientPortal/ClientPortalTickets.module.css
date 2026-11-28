@@ -210,7 +210,6 @@
   flex-wrap: wrap;
 }
 
-
 .portalValidationPanel {
   margin-top: 0;
   padding: 0.65rem 0.75rem;
@@ -280,7 +279,10 @@
 }
 
 .portalValidationSolution .portalValidationSolutionText:first-child::before,
-.portalValidationSolution .portalValidationTag + .portalValidationTag + .portalValidationSolutionText::before {
+.portalValidationSolution
+  .portalValidationTag
+  + .portalValidationTag
+  + .portalValidationSolutionText::before {
   content: none;
   margin: 0;
 }
@@ -357,7 +359,6 @@
   box-shadow: var(--msp-shadow-panel, 0 8px 22px -12px rgba(15, 28, 46, 0.2));
 }
 
-
 .satisfactionInviteBanner {
   display: flex;
   align-items: center;
@@ -431,7 +432,10 @@
   font-weight: 600;
   font-family: inherit;
   cursor: pointer;
-  transition: transform 0.15s, box-shadow 0.15s, background 0.15s;
+  transition:
+    transform 0.15s,
+    box-shadow 0.15s,
+    background 0.15s;
   box-shadow: 0 4px 14px rgba(43, 95, 171, 0.28);
 }
 
@@ -568,7 +572,6 @@
   color: #fbbf24;
 }
 
-
 .satisfactionModalOverlay {
   position: fixed;
   inset: 0;
@@ -645,7 +648,9 @@
   color: var(--msp-muted, #5c6b82);
   font-size: 1.15rem;
   cursor: pointer;
-  transition: background 0.15s, color 0.15s;
+  transition:
+    background 0.15s,
+    color 0.15s;
 }
 
 .satisfactionModalClose:hover:not(:disabled) {
@@ -732,7 +737,6 @@
   color: #b45309;
 }
 
-
 .starRating {
   display: flex;
   gap: 6px;
@@ -746,7 +750,9 @@
   line-height: 1;
   cursor: pointer;
   padding: 2px;
-  transition: color 0.15s, transform 0.15s;
+  transition:
+    color 0.15s,
+    transform 0.15s;
 }
 
 .starBtn:hover:not(:disabled),
@@ -930,7 +936,8 @@
   margin: 0 0 0.55em;
 }
 
-.richHtml :where(p:last-child, ul:last-child, ol:last-child, blockquote:last-child, pre:last-child) {
+.richHtml
+  :where(p:last-child, ul:last-child, ol:last-child, blockquote:last-child, pre:last-child) {
   margin-bottom: 0;
 }
 

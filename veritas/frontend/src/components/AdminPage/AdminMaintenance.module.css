@@ -24,7 +24,9 @@
   cursor: pointer;
   padding: 0;
   flex-shrink: 0;
-  transition: border-color 0.12s, transform 0.12s;
+  transition:
+    border-color 0.12s,
+    transform 0.12s;
 }
 
 .colorPresetBtn:hover {
@@ -33,7 +35,9 @@
 
 .colorPresetBtnSelected {
   border-color: var(--msp-text);
-  box-shadow: 0 0 0 2px var(--msp-surface), 0 0 0 4px color-mix(in srgb, var(--msp-text) 35%, transparent);
+  box-shadow:
+    0 0 0 2px var(--msp-surface),
+    0 0 0 4px color-mix(in srgb, var(--msp-text) 35%, transparent);
 }
 
 .colorCustom {

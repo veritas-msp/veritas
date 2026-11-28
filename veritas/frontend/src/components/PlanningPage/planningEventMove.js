@@ -31,7 +31,9 @@ export function parseEventDescription(rawDescription) {
     }
   }
   if (/VERITAS_TICKET:/i.test(raw)) {
-    const match = raw.match(/VERITAS_TICKET:([0-9a-fA-F-]{36})(?:\|([^|\s\n]*))?(?:\|([^|\s\n]*))?(?:\|([^|\s\n]*))?/);
+    const match = raw.match(
+      /VERITAS_TICKET:([0-9a-fA-F-]{36})(?:\|([^|\s\n]*))?(?:\|([^|\s\n]*))?(?:\|([^|\s\n]*))?/,
+    );
     if (match) {
       meta = {
         ...(meta || {}),
@@ -39,7 +41,7 @@ export function parseEventDescription(rawDescription) {
         ticketId: match[1] || meta?.ticketId || null,
         ticketNumber: match[2] || meta?.ticketNumber || null,
         kind: match[3] || meta?.kind || null,
-        pmTaskId: match[4] || meta?.pmTaskId || null
+        pmTaskId: match[4] || meta?.pmTaskId || null,
       };
     }
   }
@@ -49,7 +51,7 @@ export function parseEventDescription(rawDescription) {
     .trim();
   return {
     text,
-    meta
+    meta,
   };
 }
 function serializeEventDescription(text, meta) {
@@ -80,17 +82,16 @@ export function isPlanningEventDraggable(event) {
 export function getPlanningEventId(event) {
   return event?.id ?? event?._rawData?.id ?? null;
 }
-export function buildEventMovePayload(calendarEvent, newStart, newEnd, {
-  assignedUserId
-} = {}) {
+export function buildEventMovePayload(calendarEvent, newStart, newEnd, { assignedUserId } = {}) {
   const raw = calendarEvent._rawData || {};
-  const resolvedAssignee = assignedUserId ?? calendarEvent.assignedUserId ?? raw.assigned_user_id ?? null;
+  const resolvedAssignee =
+    assignedUserId ?? calendarEvent.assignedUserId ?? raw.assigned_user_id ?? null;
   let description = raw.description ?? null;
   if (resolvedAssignee) {
     const parsed = parseEventDescription(description || "");
     const meta = {
       ...(parsed.meta || {}),
-      assignedUserIds: [String(resolvedAssignee)]
+      assignedUserIds: [String(resolvedAssignee)],
     };
     description = serializeEventDescription(parsed.text, meta);
   }
@@ -102,19 +103,16 @@ export function buildEventMovePayload(calendarEvent, newStart, newEnd, {
     description,
     clientId: calendarEvent.clientId ?? raw.client_id ?? null,
     equipmentId: calendarEvent.equipmentId ?? raw.equipment_id ?? null,
-    assignedUserId: resolvedAssignee
+    assignedUserId: resolvedAssignee,
   };
 }
-export function applyLocalEventMove(events, eventId, {
-  start,
-  end,
-  assignedUserId,
-  users = []
-}) {
+export function applyLocalEventMove(events, eventId, { start, end, assignedUserId, users = [] }) {
   const idStr = String(eventId);
-  const assignee = assignedUserId ? users.find(u => String(u.id) === String(assignedUserId)) : null;
+  const assignee = assignedUserId
+    ? users.find((u) => String(u.id) === String(assignedUserId))
+    : null;
   const assigneeName = assignee?.name || assignee?.nom || assignee?.username || null;
-  return events.map(ev => {
+  return events.map((ev) => {
     if (String(ev.id) !== idStr) return ev;
     const nextAssignedIds = assignedUserId ? [String(assignedUserId)] : ev.assignedUserIds;
     return {
@@ -124,15 +122,17 @@ export function applyLocalEventMove(events, eventId, {
       assignedUserId: assignedUserId ?? ev.assignedUserId,
       assignedUserIds: nextAssignedIds,
       assignedUserName: assigneeName ?? ev.assignedUserName,
-      _rawData: ev._rawData ? {
-        ...ev._rawData,
-        start: formatPlanningDateTime(start),
-        end: formatPlanningDateTime(end),
-        assigned_user_id: assignedUserId ?? ev._rawData.assigned_user_id,
-        description: buildEventMovePayload(ev, start, end, {
-          assignedUserId
-        }).description
-      } : ev._rawData
+      _rawData: ev._rawData
+        ? {
+            ...ev._rawData,
+            start: formatPlanningDateTime(start),
+            end: formatPlanningDateTime(end),
+            assigned_user_id: assignedUserId ?? ev._rawData.assigned_user_id,
+            description: buildEventMovePayload(ev, start, end, {
+              assignedUserId,
+            }).description,
+          }
+        : ev._rawData,
     };
   });
 }
@@ -150,7 +150,7 @@ export function computeMovedAllDayRange(event, targetDay) {
   }
   return {
     start: newStart.toDate(),
-    end: newEnd.toDate()
+    end: newEnd.toDate(),
   };
 }
 export function computeMovedTimedRange(event, targetStart) {
@@ -161,7 +161,7 @@ export function computeMovedTimedRange(event, targetStart) {
   const nextEnd = new Date(nextStart.getTime() + durationMs);
   return {
     start: nextStart,
-    end: nextEnd
+    end: nextEnd,
   };
 }
 export function computeMonthResizeRange(event, edge, deltaDays) {
@@ -173,14 +173,14 @@ export function computeMonthResizeRange(event, edge, deltaDays) {
     if (nextStart.isAfter(endM)) return null;
     return {
       start: nextStart.toDate(),
-      end: endM.toDate()
+      end: endM.toDate(),
     };
   }
   const nextEnd = endM.clone().add(deltaDays, "days");
   if (nextEnd.isBefore(startM)) return null;
   return {
     start: startM.toDate(),
-    end: nextEnd.toDate()
+    end: nextEnd.toDate(),
   };
 }
 export function computeMonthDropRange(event, targetDate) {
@@ -194,6 +194,6 @@ export function computeMonthDropRange(event, targetDate) {
   const dayOffset = targetDay.diff(startM.clone().startOf("day"), "days");
   return {
     start: startM.clone().add(dayOffset, "days").toDate(),
-    end: endM.clone().add(dayOffset, "days").toDate()
+    end: endM.clone().add(dayOffset, "days").toDate(),
   };
 }

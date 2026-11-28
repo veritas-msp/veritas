@@ -10,13 +10,13 @@ import {
   fetchTechNewsFeeds,
   fetchTechNewsFeedsMeta,
   resetTechNewsFeeds,
-  updateTechNewsFeed
+  updateTechNewsFeed,
 } from "../../api/techNewsFeeds";
 import TechNewsFeedFormModal from "./TechNewsFeedFormModal";
 import {
   buildDefaultTechNewsFeedDraft,
   buildTechNewsFeedDraftFromFeed,
-  DEFAULT_TECH_NEWS_FEED_CATEGORIES
+  DEFAULT_TECH_NEWS_FEED_CATEGORIES,
 } from "./techNewsFeedConstants";
 import { Badge, Btn, BtnIcon, ConfirmModal, Page, Switch, Table } from "./AdminUi";
 import adminUi from "./AdminUi.module.css";
@@ -35,15 +35,15 @@ const CATEGORY_TAB_ICONS = {
   security: "mdi:shield-lock-outline",
   news: "mdi:newspaper-variant-outline",
   tech: "mdi:chip",
-  settings: "mdi:cog-outline"
+  settings: "mdi:cog-outline",
 };
 
 function localeMeta(code) {
   return (
-    APP_LOCALES.find(loc => loc.code === code) || {
+    APP_LOCALES.find((loc) => loc.code === code) || {
       code,
       flag: "",
-      label: code
+      label: code,
     }
   );
 }
@@ -56,7 +56,7 @@ export default function AdminTechNewsFeeds() {
   const [meta, setMeta] = useState({
     categories: [],
     categoryLabels: {},
-    locales: APP_LOCALES.map(loc => loc.code)
+    locales: APP_LOCALES.map((loc) => loc.code),
   });
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -68,8 +68,8 @@ export default function AdminTechNewsFeeds() {
   const [activeTab, setActiveTab] = useState("all");
 
   const categoryLabel = useCallback(
-    key => meta.categoryLabels?.[key] || copy.categoryLabels?.[key] || key,
-    [meta.categoryLabels, copy.categoryLabels]
+    (key) => meta.categoryLabels?.[key] || copy.categoryLabels?.[key] || key,
+    [meta.categoryLabels, copy.categoryLabels],
   );
 
   const categoryKeys = useMemo(() => {
@@ -81,24 +81,24 @@ export default function AdminTechNewsFeeds() {
   const subTabs = useMemo(
     () => [
       { key: "all", label: copy.tabs?.all || "Tous", icon: CATEGORY_TAB_ICONS.all },
-      ...categoryKeys.map(key => ({
+      ...categoryKeys.map((key) => ({
         key,
         label: categoryLabel(key),
-        icon: CATEGORY_TAB_ICONS[key] || "mdi:tag-outline"
+        icon: CATEGORY_TAB_ICONS[key] || "mdi:tag-outline",
       })),
       {
         key: "settings",
         label: copy.tabs?.settings || "Paramètres",
-        icon: CATEGORY_TAB_ICONS.settings
-      }
+        icon: CATEGORY_TAB_ICONS.settings,
+      },
     ],
-    [categoryKeys, categoryLabel, copy.tabs]
+    [categoryKeys, categoryLabel, copy.tabs],
   );
 
   const { trackRef: tabsRef, indicator: tabIndicator } = useFinderNavIndicator([
     activeTab,
     locale,
-    subTabs.map(tab => tab.key).join("|")
+    subTabs.map((tab) => tab.key).join("|"),
   ]);
 
   const loadFeeds = useCallback(async () => {
@@ -115,7 +115,9 @@ export default function AdminTechNewsFeeds() {
   }, [copy.loadError]);
 
   useEffect(() => {
-    fetchTechNewsFeedsMeta().then(setMeta).catch(() => {});
+    fetchTechNewsFeedsMeta()
+      .then(setMeta)
+      .catch(() => {});
   }, []);
 
   useEffect(() => {
@@ -134,12 +136,12 @@ export default function AdminTechNewsFeeds() {
       category:
         preferredCategory && preferredCategory !== "all" && preferredCategory !== "settings"
           ? preferredCategory
-          : EMPTY_FORM.category
+          : EMPTY_FORM.category,
     });
     setModalOpen(true);
   };
 
-  const openEdit = feed => {
+  const openEdit = (feed) => {
     setEditing(feed);
     setForm(buildTechNewsFeedDraftFromFeed(feed));
     setModalOpen(true);
@@ -160,25 +162,28 @@ export default function AdminTechNewsFeeds() {
         source: form.source.trim(),
         url: form.url.trim(),
         category: form.category,
-        enabled: form.enabled
+        enabled: form.enabled,
       };
       if (form.sortOrder !== "") {
         payload.sortOrder = Number(form.sortOrder);
       }
       if (editing) {
         const { feed } = await updateTechNewsFeed(editing.id, payload);
-        setFeeds(prev =>
+        setFeeds((prev) =>
           prev
-            .map(f => (f.id === feed.id ? feed : f))
-            .sort((a, b) => a.sortOrder - b.sortOrder || String(a.locale).localeCompare(String(b.locale)))
+            .map((f) => (f.id === feed.id ? feed : f))
+            .sort(
+              (a, b) =>
+                a.sortOrder - b.sortOrder || String(a.locale).localeCompare(String(b.locale)),
+            ),
         );
         toast.success(copy.updated);
       } else {
         const { feed } = await createTechNewsFeed(payload);
-        setFeeds(prev =>
+        setFeeds((prev) =>
           [...prev, feed].sort(
-            (a, b) => a.sortOrder - b.sortOrder || String(a.locale).localeCompare(String(b.locale))
-          )
+            (a, b) => a.sortOrder - b.sortOrder || String(a.locale).localeCompare(String(b.locale)),
+          ),
         );
         toast.success(copy.added);
       }
@@ -193,7 +198,7 @@ export default function AdminTechNewsFeeds() {
   const toggleEnabled = async (feed, enabled) => {
     try {
       const { feed: updated } = await updateTechNewsFeed(feed.id, { enabled });
-      setFeeds(prev => prev.map(f => (f.id === updated.id ? updated : f)));
+      setFeeds((prev) => prev.map((f) => (f.id === updated.id ? updated : f)));
     } catch (err) {
       toast.error(err.message || copy.toggleError);
     }
@@ -204,7 +209,7 @@ export default function AdminTechNewsFeeds() {
     setSaving(true);
     try {
       await deleteTechNewsFeed(confirmDelete.id);
-      setFeeds(prev => prev.filter(f => f.id !== confirmDelete.id));
+      setFeeds((prev) => prev.filter((f) => f.id !== confirmDelete.id));
       toast.success(copy.deleted);
       setConfirmDelete(null);
     } catch (err) {
@@ -230,7 +235,7 @@ export default function AdminTechNewsFeeds() {
 
   const visibleFeeds = useMemo(() => {
     if (activeTab === "all" || activeTab === "settings") return feeds;
-    return feeds.filter(feed => String(feed.category || "") === activeTab);
+    return feeds.filter((feed) => String(feed.category || "") === activeTab);
   }, [activeTab, feeds]);
 
   const columns = useMemo(
@@ -239,26 +244,26 @@ export default function AdminTechNewsFeeds() {
         key: "enabled",
         label: adminCopy.activeColumn,
         width: "72px",
-        render: row => <Switch checked={row.enabled} onChange={on => toggleEnabled(row, on)} />
+        render: (row) => <Switch checked={row.enabled} onChange={(on) => toggleEnabled(row, on)} />,
       },
       {
         key: "source",
         label: adminCopy.source,
-        render: row => (
+        render: (row) => (
           <div className={s.sourceCell}>
             <div className={s.sourceName}>{row.source}</div>
             <div className={adminUi.tableSubtext}>{row.url}</div>
           </div>
-        )
+        ),
       },
       {
         key: "locale",
         label: copy.localeColumn,
         width: "120px",
-        render: row => {
+        render: (row) => {
           const loc = localeMeta(row.locale);
           return <Badge variant="muted">{loc.flag ? `${loc.flag} ${loc.label}` : loc.label}</Badge>;
-        }
+        },
       },
       ...(activeTab === "all"
         ? [
@@ -266,23 +271,27 @@ export default function AdminTechNewsFeeds() {
               key: "category",
               label: adminCopy.category,
               width: "120px",
-              render: row => <Badge variant="muted">{categoryLabel(row.category)}</Badge>
-            }
+              render: (row) => <Badge variant="muted">{categoryLabel(row.category)}</Badge>,
+            },
           ]
         : []),
       {
         key: "sortOrder",
         label: adminCopy.order,
         width: "72px",
-        render: row => row.sortOrder
+        render: (row) => row.sortOrder,
       },
       {
         key: "actions",
         label: "",
         width: "88px",
-        render: row => (
+        render: (row) => (
           <div className={s.actionsCell}>
-            <BtnIcon icon="mdi:pencil-outline" title={adminCopy.edit} onClick={() => openEdit(row)} />
+            <BtnIcon
+              icon="mdi:pencil-outline"
+              title={adminCopy.edit}
+              onClick={() => openEdit(row)}
+            />
             <BtnIcon
               icon="mdi:trash-can-outline"
               title={adminCopy.delete}
@@ -290,10 +299,10 @@ export default function AdminTechNewsFeeds() {
               onClick={() => setConfirmDelete(row)}
             />
           </div>
-        )
-      }
+        ),
+      },
     ],
-    [activeTab, adminCopy, categoryLabel, copy.localeColumn]
+    [activeTab, adminCopy, categoryLabel, copy.localeColumn],
   );
 
   const paneTitle =
@@ -309,7 +318,7 @@ export default function AdminTechNewsFeeds() {
       : activeTab === "settings"
         ? copy.settingsDescription
         : interpolate(copy.categoryDescription || "{category}", {
-            category: categoryLabel(activeTab)
+            category: categoryLabel(activeTab),
           });
 
   return (
@@ -319,7 +328,7 @@ export default function AdminTechNewsFeeds() {
           className={platform.tabs}
           ref={tabsRef}
           role="tablist"
-          aria-label={subTabs.map(tab => tab.label).join(" / ")}
+          aria-label={subTabs.map((tab) => tab.label).join(" / ")}
         >
           {tabIndicator.ready ? (
             <span
@@ -327,12 +336,12 @@ export default function AdminTechNewsFeeds() {
               style={{
                 transform: `translate3d(${tabIndicator.left}px, 0, 0)`,
                 width: tabIndicator.width,
-                height: tabIndicator.height
+                height: tabIndicator.height,
               }}
               aria-hidden
             />
           ) : null}
-          {subTabs.map(item => (
+          {subTabs.map((item) => (
             <AdminShellTab
               key={item.key}
               item={item}
@@ -346,11 +355,20 @@ export default function AdminTechNewsFeeds() {
         <div className={platform.shellBody}>
           {activeTab === "settings" ? (
             <div className={platform.shellPane} key="pane-settings">
-              <SettingsSection title={copy.settingsTitle || copy.tabs?.settings} description={copy.settingsDescription} icon="mdi:cog-outline">
+              <SettingsSection
+                title={copy.settingsTitle || copy.tabs?.settings}
+                description={copy.settingsDescription}
+                icon="mdi:cog-outline"
+              >
                 <p className={adminUi.adminMutedText} style={{ margin: "0 0 1rem" }}>
                   {copy.resetMessage}
                 </p>
-                <Btn variant="secondary" icon="mdi:restore" onClick={() => setConfirmReset(true)} disabled={saving}>
+                <Btn
+                  variant="secondary"
+                  icon="mdi:restore"
+                  onClick={() => setConfirmReset(true)}
+                  disabled={saving}
+                >
                   {adminCopy.reset}
                 </Btn>
               </SettingsSection>
@@ -358,7 +376,11 @@ export default function AdminTechNewsFeeds() {
           ) : (
             <div className={platform.shellPane} key={`pane-${activeTab}`}>
               <div className={s.paneInner}>
-                <SettingsSection title={paneTitle} description={paneDescription} icon={CATEGORY_TAB_ICONS[activeTab] || "mdi:rss"} />
+                <SettingsSection
+                  title={paneTitle}
+                  description={paneDescription}
+                  icon={CATEGORY_TAB_ICONS[activeTab] || "mdi:rss"}
+                />
 
                 <div className={s.tableWrap}>
                   {loading ? (
@@ -369,7 +391,12 @@ export default function AdminTechNewsFeeds() {
                 </div>
 
                 <div className={platform.footerBar}>
-                  <Btn variant="secondary" icon="mdi:restore" onClick={() => setConfirmReset(true)} disabled={saving}>
+                  <Btn
+                    variant="secondary"
+                    icon="mdi:restore"
+                    onClick={() => setConfirmReset(true)}
+                    disabled={saving}
+                  >
                     {adminCopy.reset}
                   </Btn>
                   <Btn icon="mdi:plus" onClick={() => openCreate(activeTab)} disabled={saving}>
@@ -390,7 +417,7 @@ export default function AdminTechNewsFeeds() {
         saving={saving}
         categoryOptions={meta.categories}
         categoryLabel={categoryLabel}
-        localeOptions={meta.locales?.length ? meta.locales : APP_LOCALES.map(loc => loc.code)}
+        localeOptions={meta.locales?.length ? meta.locales : APP_LOCALES.map((loc) => loc.code)}
         onClose={closeModal}
         onSave={saveFeed}
       />
@@ -412,7 +439,7 @@ export default function AdminTechNewsFeeds() {
         onConfirm={handleDelete}
         title={copy.deleteTitle}
         message={interpolate(copy.deleteMessage, {
-          source: confirmDelete?.source || ""
+          source: confirmDelete?.source || "",
         })}
         confirmLabel={adminCopy.delete}
       />

@@ -7,7 +7,7 @@ export function buildOtpAuthUrl(email, secret) {
   return generateURI({
     issuer: "Veritas",
     label: email,
-    secret
+    secret,
   });
 }
 export async function generateQrDataUrl(otpauthUrl) {
@@ -19,7 +19,7 @@ export function verifyTotp(code, secret) {
   const result = verifySync({
     token,
     secret,
-    epochTolerance: 1
+    epochTolerance: 1,
   });
   return Boolean(result?.valid);
 }

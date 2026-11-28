@@ -12,7 +12,7 @@ export default function SetupAvailabilityScreen({
   onThemeChange,
   copy,
   onRetry,
-  retrying = false
+  retrying = false,
 }) {
   const isDatabase = reason === "database";
   const title = isDatabase ? copy.databaseTitle : copy.serverTitle;
@@ -33,7 +33,9 @@ export default function SetupAvailabilityScreen({
           {onThemeChange ? (
             <SetupThemeSwitcher theme={theme} onChange={onThemeChange} ariaLabel={themeAria} />
           ) : null}
-          {onLocaleChange ? <SetupLanguageSwitcher locale={locale} onChange={onLocaleChange} /> : null}
+          {onLocaleChange ? (
+            <SetupLanguageSwitcher locale={locale} onChange={onLocaleChange} />
+          ) : null}
         </div>
       </div>
 
@@ -52,7 +54,11 @@ export default function SetupAvailabilityScreen({
           <p className={styles.body}>{body}</p>
           <p className={styles.hint}>{copy.hint}</p>
           <button type="button" className={styles.retryBtn} onClick={onRetry} disabled={retrying}>
-            <Icon icon={retrying ? "mdi:loading" : "mdi:refresh"} className={retrying ? styles.spin : undefined} aria-hidden />
+            <Icon
+              icon={retrying ? "mdi:loading" : "mdi:refresh"}
+              className={retrying ? styles.spin : undefined}
+              aria-hidden
+            />
             {retrying ? copy.retrying : copy.retry}
           </button>
         </div>

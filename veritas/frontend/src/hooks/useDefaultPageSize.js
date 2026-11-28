@@ -1,10 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useAppGeneralSettings } from "./useAppGeneralSettings";
 export function useDefaultPageSize() {
-  const {
-    defaultPageSize,
-    loaded
-  } = useAppGeneralSettings();
+  const { defaultPageSize, loaded } = useAppGeneralSettings();
   const [pageSize, setPageSize] = useState(defaultPageSize);
   const initializedRef = useRef(false);
   useEffect(() => {

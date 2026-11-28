@@ -23,7 +23,7 @@ const CLASSIC_LIGHT = {
   "--msp-muted": "#4a5a70",
   "--msp-muted-light": "#6e8098",
   "--msp-accent": "#2b5fab",
-  "--msp-accent-soft": "rgba(43, 95, 171, 0.12)"
+  "--msp-accent-soft": "rgba(43, 95, 171, 0.12)",
 };
 
 const CLASSIC_DARK = {
@@ -51,7 +51,7 @@ const CLASSIC_DARK = {
   "--msp-muted": "#9bb0c9",
   "--msp-muted-light": "#7a93b0",
   "--msp-accent": "#5a9de0",
-  "--msp-accent-soft": "rgba(90, 157, 224, 0.18)"
+  "--msp-accent-soft": "rgba(90, 157, 224, 0.18)",
 };
 
 const OLIVE_FONT = 'Tahoma, "Trebuchet MS", Verdana, "Segoe UI", sans-serif';
@@ -125,7 +125,7 @@ const OLIVE_LIGHT = {
   "--portal-accent-text": "#f3dc86",
   "--portal-hover": "rgba(230, 204, 98, 0.1)",
   "--portal-hover-strong": "rgba(230, 204, 98, 0.18)",
-  "--portal-badge-bg": "#3e4636"
+  "--portal-badge-bg": "#3e4636",
 };
 
 const OLIVE_DARK = {
@@ -197,7 +197,7 @@ const OLIVE_DARK = {
   "--portal-accent-text": "#e8d48a",
   "--portal-hover": "rgba(212, 193, 90, 0.08)",
   "--portal-hover-strong": "rgba(212, 193, 90, 0.14)",
-  "--portal-badge-bg": "#3a4234"
+  "--portal-badge-bg": "#3a4234",
 };
 
 const MIAMI_FONT = '"Century Gothic", "Trebuchet MS", "Segoe UI", sans-serif';
@@ -271,7 +271,7 @@ const MIAMI_LIGHT = {
   "--portal-accent-text": "#d41274",
   "--portal-hover": "rgba(0, 183, 199, 0.12)",
   "--portal-hover-strong": "rgba(255, 47, 146, 0.16)",
-  "--portal-badge-bg": "#ffd6ea"
+  "--portal-badge-bg": "#ffd6ea",
 };
 
 const MIAMI_DARK = {
@@ -343,7 +343,7 @@ const MIAMI_DARK = {
   "--portal-accent-text": "#5ce1e6",
   "--portal-hover": "rgba(92, 225, 230, 0.1)",
   "--portal-hover-strong": "rgba(255, 60, 175, 0.18)",
-  "--portal-badge-bg": "#3d1848"
+  "--portal-badge-bg": "#3d1848",
 };
 
 const XP_FONT = 'Tahoma, "Trebuchet MS", "Segoe UI", sans-serif';
@@ -417,7 +417,7 @@ const XP_LIGHT = {
   "--portal-accent-text": "#003cc8",
   "--portal-hover": "rgba(0, 84, 227, 0.08)",
   "--portal-hover-strong": "rgba(0, 84, 227, 0.16)",
-  "--portal-badge-bg": "#d8e4f8"
+  "--portal-badge-bg": "#d8e4f8",
 };
 
 const XP_DARK = {
@@ -489,29 +489,35 @@ const XP_DARK = {
   "--portal-accent-text": "#6aa6ff",
   "--portal-hover": "rgba(60, 129, 243, 0.12)",
   "--portal-hover-strong": "rgba(60, 129, 243, 0.2)",
-  "--portal-badge-bg": "#3a4a72"
+  "--portal-badge-bg": "#3a4a72",
 };
 
 export const THEME_VARIABLES = {
   classic: {
     light: CLASSIC_LIGHT,
-    dark: CLASSIC_DARK
+    dark: CLASSIC_DARK,
   },
   olive: {
     light: OLIVE_LIGHT,
-    dark: OLIVE_DARK
+    dark: OLIVE_DARK,
   },
   miami: {
     light: MIAMI_LIGHT,
-    dark: MIAMI_DARK
+    dark: MIAMI_DARK,
   },
   xp: {
     light: XP_LIGHT,
-    dark: XP_DARK
-  }
+    dark: XP_DARK,
+  },
 };
 
-const MANAGED_KEYS = [...new Set(Object.values(THEME_VARIABLES).flatMap(skin => Object.values(skin).flatMap(mode => Object.keys(mode))))];
+const MANAGED_KEYS = [
+  ...new Set(
+    Object.values(THEME_VARIABLES).flatMap((skin) =>
+      Object.values(skin).flatMap((mode) => Object.keys(mode)),
+    ),
+  ),
+];
 
 const SKINS = ["classic", "olive", "miami", "xp"];
 
@@ -526,7 +532,7 @@ export function resolveThemePalette(theme, skin = "classic") {
   return {
     mode,
     skin: resolvedSkin,
-    palette: THEME_VARIABLES[resolvedSkin][mode]
+    palette: THEME_VARIABLES[resolvedSkin][mode],
   };
 }
 
@@ -544,15 +550,22 @@ export function applyThemeToRoot(theme, skin) {
   root.classList.remove("light", "dark");
   root.classList.add(mode);
   root.dataset.skin = resolvedSkin;
-  root.style.colorScheme = resolvedSkin === "olive" || ((resolvedSkin === "miami" || resolvedSkin === "xp") && mode === "dark") ? "dark" : mode;
-  MANAGED_KEYS.forEach(property => {
+  root.style.colorScheme =
+    resolvedSkin === "olive" ||
+    ((resolvedSkin === "miami" || resolvedSkin === "xp") && mode === "dark")
+      ? "dark"
+      : mode;
+  MANAGED_KEYS.forEach((property) => {
     const value = palette[property];
     if (value == null) root.style.removeProperty(property);
     else root.style.setProperty(property, value);
   });
   const metaThemeColor = document.querySelector('meta[name="theme-color"]');
   if (metaThemeColor) {
-    const content = palette["--msp-page-bg"] || palette["--bg-primary"] || (mode === "dark" ? "#02050a" : "#e8f1fa");
+    const content =
+      palette["--msp-page-bg"] ||
+      palette["--bg-primary"] ||
+      (mode === "dark" ? "#02050a" : "#e8f1fa");
     metaThemeColor.setAttribute("content", content);
   }
 }

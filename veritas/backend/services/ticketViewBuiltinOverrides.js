@@ -2,7 +2,7 @@ import { pool } from "../database/db.js";
 import { normalizeRules } from "./ticketViewRules.js";
 import {
   BUILTIN_TICKET_VIEWS,
-  listBuiltinTicketViewsForScope
+  listBuiltinTicketViewsForScope,
 } from "../utils/builtinTicketViews.js";
 
 let overridesTableReady = false;
@@ -34,13 +34,13 @@ export async function ensureBuiltinOverridesTable() {
 }
 
 function isKnownBuiltinId(builtinId) {
-  return BUILTIN_TICKET_VIEWS.some(view => String(view.id) === String(builtinId));
+  return BUILTIN_TICKET_VIEWS.some((view) => String(view.id) === String(builtinId));
 }
 
 function overrideRulesAreMeaningful(rules) {
   if (rules == null || typeof rules !== "object") return false;
   const normalized = normalizeRules(rules);
-  if ((normalized.criteria || []).some(c => c && String(c.field || "").trim())) return true;
+  if ((normalized.criteria || []).some((c) => c && String(c.field || "").trim())) return true;
   return (normalized.filterRoot?.children || []).length > 0;
 }
 
@@ -51,7 +51,7 @@ export function mergeBuiltinWithOverride(baseView, overrideRow) {
       ...baseView,
       isBuiltin: true,
       visibility: "public",
-      hasOverride: false
+      hasOverride: false,
     };
   }
   const nextRules = overrideRulesAreMeaningful(overrideRow.rules)
@@ -59,22 +59,23 @@ export function mergeBuiltinWithOverride(baseView, overrideRow) {
     : baseView.rules;
   return {
     ...baseView,
-    name: overrideRow.name != null && String(overrideRow.name).trim()
-      ? String(overrideRow.name).trim()
-      : baseView.name,
-    description: overrideRow.description != null
-      ? String(overrideRow.description)
-      : baseView.description,
-    icon: overrideRow.icon != null && String(overrideRow.icon).trim()
-      ? String(overrideRow.icon).trim()
-      : baseView.icon,
+    name:
+      overrideRow.name != null && String(overrideRow.name).trim()
+        ? String(overrideRow.name).trim()
+        : baseView.name,
+    description:
+      overrideRow.description != null ? String(overrideRow.description) : baseView.description,
+    icon:
+      overrideRow.icon != null && String(overrideRow.icon).trim()
+        ? String(overrideRow.icon).trim()
+        : baseView.icon,
     rules: nextRules,
     sortBy: overrideRow.sort_by || baseView.sortBy || "updated_at",
     sortDirection: overrideRow.sort_direction || baseView.sortDirection || "desc",
     isBuiltin: true,
     visibility: "public",
     hasOverride: true,
-    updatedAt: overrideRow.updated_at || null
+    updatedAt: overrideRow.updated_at || null,
   };
 }
 
@@ -84,7 +85,7 @@ export async function loadBuiltinOverridesMap(pageScope = "ticket") {
   try {
     const result = await pool.query(
       `SELECT * FROM v_b_ticket_view_builtin_overrides WHERE page_scope = $1`,
-      [scope]
+      [scope],
     );
     const map = {};
     for (const row of result.rows || []) {
@@ -100,13 +101,13 @@ export async function loadBuiltinOverridesMap(pageScope = "ticket") {
 export async function listMergedBuiltinViews(pageScope = "ticket") {
   const baseList = listBuiltinTicketViewsForScope(pageScope);
   const overrides = await loadBuiltinOverridesMap(pageScope);
-  return baseList.map(view => mergeBuiltinWithOverride(view, overrides[String(view.id)]));
+  return baseList.map((view) => mergeBuiltinWithOverride(view, overrides[String(view.id)]));
 }
 
 export async function resolveBuiltinViewRulesMerged(viewId, pageScope = "ticket") {
   const normalizedId = String(viewId || "").trim();
   if (!normalizedId) return null;
-  const base = BUILTIN_TICKET_VIEWS.find(view => String(view.id) === normalizedId);
+  const base = BUILTIN_TICKET_VIEWS.find((view) => String(view.id) === normalizedId);
   if (!base) return null;
   const overrides = await loadBuiltinOverridesMap(pageScope);
   const merged = mergeBuiltinWithOverride(base, overrides[normalizedId]);
@@ -122,33 +123,34 @@ export async function upsertBuiltinOverride(builtinId, pageScope, patch, updated
     error.status = 404;
     throw error;
   }
-  const name = patch.name !== undefined
-    ? (patch.name ? String(patch.name).trim() : null)
-    : undefined;
-  const description = patch.description !== undefined
-    ? (patch.description ? String(patch.description).trim() : null)
-    : undefined;
-  const icon = patch.icon !== undefined
-    ? (patch.icon ? String(patch.icon).trim() : null)
-    : undefined;
+  const name =
+    patch.name !== undefined ? (patch.name ? String(patch.name).trim() : null) : undefined;
+  const description =
+    patch.description !== undefined
+      ? patch.description
+        ? String(patch.description).trim()
+        : null
+      : undefined;
+  const icon =
+    patch.icon !== undefined ? (patch.icon ? String(patch.icon).trim() : null) : undefined;
   const rules = patch.rules !== undefined ? normalizeRules(patch.rules) : undefined;
   const sortBy = patch.sortBy !== undefined ? String(patch.sortBy || "updated_at") : undefined;
-  const sortDirection = patch.sortDirection !== undefined
-    ? String(patch.sortDirection || "desc")
-    : undefined;
+  const sortDirection =
+    patch.sortDirection !== undefined ? String(patch.sortDirection || "desc") : undefined;
 
   const existing = await pool.query(
     `SELECT * FROM v_b_ticket_view_builtin_overrides
      WHERE builtin_id = $1 AND page_scope = $2`,
-    [id, scope]
+    [id, scope],
   );
   const prev = existing.rows[0] || null;
-  const nextName = name !== undefined ? name : prev?.name ?? null;
-  const nextDescription = description !== undefined ? description : prev?.description ?? null;
-  const nextIcon = icon !== undefined ? icon : prev?.icon ?? null;
-  const nextRules = rules !== undefined ? rules : prev?.rules ?? null;
-  const nextSortBy = sortBy !== undefined ? sortBy : prev?.sort_by ?? null;
-  const nextSortDirection = sortDirection !== undefined ? sortDirection : prev?.sort_direction ?? null;
+  const nextName = name !== undefined ? name : (prev?.name ?? null);
+  const nextDescription = description !== undefined ? description : (prev?.description ?? null);
+  const nextIcon = icon !== undefined ? icon : (prev?.icon ?? null);
+  const nextRules = rules !== undefined ? rules : (prev?.rules ?? null);
+  const nextSortBy = sortBy !== undefined ? sortBy : (prev?.sort_by ?? null);
+  const nextSortDirection =
+    sortDirection !== undefined ? sortDirection : (prev?.sort_direction ?? null);
 
   const result = await pool.query(
     `INSERT INTO v_b_ticket_view_builtin_overrides
@@ -173,10 +175,10 @@ export async function upsertBuiltinOverride(builtinId, pageScope, patch, updated
       nextRules ? JSON.stringify(nextRules) : null,
       nextSortBy,
       nextSortDirection,
-      updatedBy || null
-    ]
+      updatedBy || null,
+    ],
   );
-  const base = BUILTIN_TICKET_VIEWS.find(view => String(view.id) === id);
+  const base = BUILTIN_TICKET_VIEWS.find((view) => String(view.id) === id);
   return mergeBuiltinWithOverride(base, result.rows[0]);
 }
 
@@ -185,6 +187,6 @@ export async function deleteBuiltinOverride(builtinId, pageScope = "ticket") {
   await pool.query(
     `DELETE FROM v_b_ticket_view_builtin_overrides
      WHERE builtin_id = $1 AND page_scope = $2`,
-    [String(builtinId), String(pageScope || "ticket")]
+    [String(builtinId), String(pageScope || "ticket")],
   );
 }

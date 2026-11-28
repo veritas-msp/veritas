@@ -275,7 +275,9 @@
   font-size: 0.95rem;
   line-height: 1;
   cursor: pointer;
-  transition: background 0.12s ease, color 0.12s ease;
+  transition:
+    background 0.12s ease,
+    color 0.12s ease;
 }
 
 .creditStepperBtn + .creditStepperBtn {

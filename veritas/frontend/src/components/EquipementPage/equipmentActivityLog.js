@@ -8,7 +8,7 @@ const REMOTE_ACCESS_LABELS = {
   rustdesk: "RustDesk",
   splashtop: "Splashtop",
   rdp: "Remote desktop (RDP)",
-  other: "Other"
+  other: "Other",
 };
 
 function getEquipmentLogName(equipment) {
@@ -20,7 +20,9 @@ function getEquipmentLogType(equipment) {
 }
 
 function resolveRemoteAccessSolutionLabel(solution) {
-  const key = String(solution || "").trim().toLowerCase();
+  const key = String(solution || "")
+    .trim()
+    .toLowerCase();
   return REMOTE_ACCESS_LABELS[key] || solution || "Prise en main";
 }
 
@@ -38,7 +40,7 @@ async function writeEquipmentActivityLog(equipment, action, details) {
       name,
       equipmentId,
       action,
-      details
+      details,
     });
   } catch (error) {
     console.warn("Journal hardware:", error);
@@ -54,15 +56,12 @@ function buildRemoteAccessOutcomeLabel(reason, ok) {
   return ok ? "Attempt succeeded" : "Attempt failed";
 }
 
-export async function logEquipmentRemoteAccessAttempt(equipment, {
-  solution,
-  id,
-  ok,
-  reason
-}) {
+export async function logEquipmentRemoteAccessAttempt(equipment, { solution, id, ok, reason }) {
   const solutionLabel = resolveRemoteAccessSolutionLabel(solution);
   const success = Boolean(ok);
-  const action = success ? `Login distante · ${solutionLabel}` : `Tentative connexion distante · ${solutionLabel}`;
+  const action = success
+    ? `Login distante · ${solutionLabel}`
+    : `Tentative connexion distante · ${solutionLabel}`;
   await writeEquipmentActivityLog(equipment, action, {
     kind: "remote_access",
     solution: solution || null,
@@ -70,20 +69,18 @@ export async function logEquipmentRemoteAccessAttempt(equipment, {
     targetId: id || null,
     outcome: reason || null,
     outcomeLabel: buildRemoteAccessOutcomeLabel(reason, success),
-    success
+    success,
   });
 }
 
-export async function logEquipmentQuickConnectAttempt(equipment, {
-  url,
-  ok,
-  reason
-}) {
-  const action = ok ? "Login distante · QuickConnect" : "Tentative connexion distante · QuickConnect";
+export async function logEquipmentQuickConnectAttempt(equipment, { url, ok, reason }) {
+  const action = ok
+    ? "Login distante · QuickConnect"
+    : "Tentative connexion distante · QuickConnect";
   await writeEquipmentActivityLog(equipment, action, {
     kind: "quick_connect",
     url: url || null,
     outcome: reason || null,
-    success: Boolean(ok)
+    success: Boolean(ok),
   });
 }

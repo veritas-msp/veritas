@@ -8,7 +8,7 @@ const DETAIL_COPY = {
     defaultName: "Prestataire",
     status: {
       active: "Actif",
-      inactive: "Inactif"
+      inactive: "Inactif",
     },
     heroMetaAria: "Informations du prestataire",
     actionsMenu: "Actions sur le prestataire",
@@ -18,7 +18,7 @@ const DETAIL_COPY = {
       editPrestataire: "Éditer le prestataire",
       sendEmail: "Envoyer un email",
       openWebsite: "Ouvrir le site web",
-      deletePrestataire: "Supprimer le prestataire"
+      deletePrestataire: "Supprimer le prestataire",
     },
     editPrestataire: "Éditer le prestataire",
     deleting: "Suppression…",
@@ -68,7 +68,7 @@ const DETAIL_COPY = {
       status: "Statut",
       company: "Entreprise",
       sideConv: "Side conv.",
-      updated: "Mis à jour"
+      updated: "Mis à jour",
     },
     fields: {
       type: "Type",
@@ -78,7 +78,7 @@ const DETAIL_COPY = {
       website: "Site web",
       address: "Adresse",
       status: "Statut",
-      notes: "Notes"
+      notes: "Notes",
     },
     attachModal: {
       eyebrow: "Prestataires",
@@ -91,15 +91,15 @@ const DETAIL_COPY = {
       empty: "Aucun prestataire disponible à rattacher.",
       noResults: "Aucun résultat pour cette recherche.",
       close: "Fermer",
-      alreadyLinked: "Déjà rattaché"
+      alreadyLinked: "Déjà rattaché",
     },
     toast: {
       deleted: "Prestataire supprimé",
       deleteError: "Impossible de supprimer le prestataire",
       updated: "Prestataire mis à jour",
       linked: "Prestataire rattaché",
-      linkError: "Impossible de rattacher le prestataire"
-    }
+      linkError: "Impossible de rattacher le prestataire",
+    },
   },
   en: {
     loading: "Loading provider…",
@@ -108,7 +108,7 @@ const DETAIL_COPY = {
     defaultName: "Provider",
     status: {
       active: "Active",
-      inactive: "Inactive"
+      inactive: "Inactive",
     },
     heroMetaAria: "Provider information",
     actionsMenu: "Provider actions",
@@ -118,7 +118,7 @@ const DETAIL_COPY = {
       editPrestataire: "Edit provider",
       sendEmail: "Send an email",
       openWebsite: "Open website",
-      deletePrestataire: "Delete provider"
+      deletePrestataire: "Delete provider",
     },
     editPrestataire: "Edit provider",
     deleting: "Deleting…",
@@ -168,7 +168,7 @@ const DETAIL_COPY = {
       status: "Status",
       company: "Company",
       sideConv: "Side conv.",
-      updated: "Updated"
+      updated: "Updated",
     },
     fields: {
       type: "Type",
@@ -178,7 +178,7 @@ const DETAIL_COPY = {
       website: "Website",
       address: "Address",
       status: "Status",
-      notes: "Notes"
+      notes: "Notes",
     },
     attachModal: {
       eyebrow: "Providers",
@@ -191,16 +191,16 @@ const DETAIL_COPY = {
       empty: "No provider available to link.",
       noResults: "No results for this search.",
       close: "Close",
-      alreadyLinked: "Already linked"
+      alreadyLinked: "Already linked",
     },
     toast: {
       deleted: "Provider deleted",
       deleteError: "Unable to delete provider",
       updated: "Provider updated",
       linked: "Provider linked",
-      linkError: "Unable to link provider"
-    }
-  }
+      linkError: "Unable to link provider",
+    },
+  },
 };
 
 const getCopy = createLocaleGetter(DETAIL_COPY);
@@ -211,11 +211,13 @@ export function getPrestataireDetailCopy(locale) {
 
 export function getPrestataireStatusLocalized(statut, locale) {
   const copy = getCopy(locale);
-  const raw = String(statut || "").trim().toLowerCase();
+  const raw = String(statut || "")
+    .trim()
+    .toLowerCase();
   const active = raw === "actif" || raw === "active";
   return {
     status: active ? "active" : "inactive",
-    label: active ? copy.status.active : copy.status.inactive
+    label: active ? copy.status.active : copy.status.inactive,
   };
 }
 

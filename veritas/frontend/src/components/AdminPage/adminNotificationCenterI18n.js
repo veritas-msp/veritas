@@ -7,93 +7,94 @@ const ADMIN_NOTIFICATION_CENTER_COPY = {
       catalog: "Règles",
       templates: "Templates",
       connectors: "Connecteurs",
-      logs: "Journal"
+      logs: "Journal",
     },
     system: {
       title: "Notifications de l'application",
-      description: "Activez, pour chaque action, l'email et/ou le centre de notifications (cloche), puis éditez le template.",
+      description:
+        "Activez, pour chaque action, l'email et/ou le centre de notifications (cloche), puis éditez le template.",
       groups: {
         auth: "Compte et accès",
         tickets: "Tickets",
         planning: "Planning",
-        documents: "Documents et coffre-fort"
+        documents: "Documents et coffre-fort",
       },
       items: {
         "auth.password_reset": {
           label: "Récupération de mot de passe",
           hint: "Email envoyé à l'utilisateur qui a oublié son mot de passe.",
-          recipients: "L'utilisateur"
+          recipients: "L'utilisateur",
         },
         "auth.password_changed": {
           label: "Mot de passe modifié",
           hint: "Confirmation après un changement de mot de passe.",
-          recipients: "L'utilisateur"
+          recipients: "L'utilisateur",
         },
         "auth.portal_invite": {
           label: "Invitation portail client",
           hint: "Lien d'activation envoyé au contact (création ou renvoi depuis la fiche contact).",
-          recipients: "Le contact invité"
+          recipients: "Le contact invité",
         },
         "tickets.created_ack": {
           label: "Accusé de création de ticket",
           hint: "Confirmation au demandeur dès qu'un ticket est créé.",
-          recipients: "Le demandeur"
+          recipients: "Le demandeur",
         },
         "tickets.assigned": {
           label: "Ticket assigné",
           hint: "Prévenir l'agent lorsqu'un ticket lui est attribué.",
-          recipients: "Les assignés"
+          recipients: "Les assignés",
         },
         "tickets.updated": {
           label: "Ticket mis à jour",
           hint: "Prévenir les assignés et followers quand le ticket change.",
-          recipients: "Assignés / followers"
+          recipients: "Assignés / followers",
         },
         "tickets.created": {
           label: "Nouveau ticket (agents)",
           hint: "Alerte les agents concernés dès qu'un ticket est créé (UI, portail, mail, WhatsApp, monitoring).",
-          recipients: "Assignés / followers"
+          recipients: "Assignés / followers",
         },
         "tickets.commented": {
           label: "Commentaire sur un ticket",
           hint: "Alerte quand un message est posté (y compris portail, mail et WhatsApp).",
-          recipients: "Assignés / followers"
+          recipients: "Assignés / followers",
         },
         "tickets.resolved": {
           label: "Ticket résolu",
           hint: "Alerte quand un ticket passe au statut résolu.",
-          recipients: "Assignés / followers"
+          recipients: "Assignés / followers",
         },
         "tickets.satisfaction": {
           label: "Avis de satisfaction",
           hint: "Alerte quand un client note un ticket.",
-          recipients: "Assignés / followers"
+          recipients: "Assignés / followers",
         },
         "tickets.validation_requested": {
           label: "Validation demandée",
           hint: "Alerte le validateur désigné.",
-          recipients: "Le validateur"
+          recipients: "Le validateur",
         },
         "tickets.validation_responded": {
           label: "Réponse de validation",
           hint: "Alerte l'agent qui a demandé la validation.",
-          recipients: "L'agent demandeur"
+          recipients: "L'agent demandeur",
         },
         "planning.event_created": {
           label: "Événement planning créé",
           hint: "Prévenir l'utilisateur attribué à l'événement.",
-          recipients: "L'utilisateur attribué"
+          recipients: "L'utilisateur attribué",
         },
         "documents.vault_shared": {
           label: "Ajout d'un document au coffre-fort",
           hint: "Prévenir les comptes portail actifs quand un document est rendu visible côté client.",
-          recipients: "Comptes portail de l'entreprise"
+          recipients: "Comptes portail de l'entreprise",
         },
         "vault.access_shared": {
           label: "Partage d'accès via le portail client",
           hint: "Prévenir le contact lorsqu'un secret / accès est partagé depuis sa fiche.",
-          recipients: "Le contact destinataire"
-        }
+          recipients: "Le contact destinataire",
+        },
       },
       sections: {
         channels: {
@@ -101,20 +102,20 @@ const ADMIN_NOTIFICATION_CENTER_COPY = {
           description: "Canaux et destinataires",
           title: "Activation",
           desc: "Activez la notification et choisissez les canaux d'envoi.",
-          recipientsTitle: "Destinataires in-app"
+          recipientsTitle: "Destinataires in-app",
         },
         email: {
           label: "Email",
           description: "Sujet et contenu",
           title: "Contenu de l'email",
-          desc: "Rédigez le sujet et le corps du message SMTP."
+          desc: "Rédigez le sujet et le corps du message SMTP.",
         },
         inapp: {
           label: "Centre de notifications",
           description: "Titre et message",
           title: "Centre de notifications",
-          desc: "Définissez le titre et le message affichés dans la cloche."
-        }
+          desc: "Définissez le titre et le message affichés dans la cloche.",
+        },
       },
       fields: {
         enabled: "Notification active",
@@ -148,16 +149,17 @@ const ADMIN_NOTIFICATION_CENTER_COPY = {
         previewError: "Impossible d'envoyer l'aperçu",
         imageUrlPrompt: "URL publique de l'image (https://…)",
         imageUrlInvalid: "URL invalide. Utilisez une adresse http(s) publique.",
-        imageUploadError: "Échec de l'upload de l'image"
+        imageUploadError: "Échec de l'upload de l'image",
       },
       toast: {
         saved: "Template enregistré",
-        error: "Erreur lors de l'enregistrement"
-      }
+        error: "Erreur lors de l'enregistrement",
+      },
     },
     catalog: {
       title: "Actions de l'application",
-      description: "Pour chaque action, activez les canaux, éditez le template et consultez le journal.",
+      description:
+        "Pour chaque action, activez les canaux, éditez le template et consultez le journal.",
       searchPlaceholder: "Rechercher une action…",
       emptySearch: "Aucune action ne correspond à « {query} ».",
       masterOn: "Active",
@@ -165,12 +167,12 @@ const ADMIN_NOTIFICATION_CENTER_COPY = {
       channels: {
         inapp: "In-app",
         mail: "Email",
-        webhook: "Intégration"
+        webhook: "Intégration",
       },
       channelHints: {
         inapp: "Cloche dans Veritas",
         mail: "Email SMTP",
-        webhook: "Teams, Slack ou webhook"
+        webhook: "Teams, Slack ou webhook",
       },
       edit: "Configurer",
       addOverride: "Règle entreprise",
@@ -182,8 +184,8 @@ const ADMIN_NOTIFICATION_CENTER_COPY = {
         saved: "Notification enregistrée",
         toggled: "Canal mis à jour",
         deleted: "Règle supprimée",
-        error: "Erreur lors de l'enregistrement"
-      }
+        error: "Erreur lors de l'enregistrement",
+      },
     },
     templates: {
       title: "Templates de notification",
@@ -196,7 +198,7 @@ const ADMIN_NOTIFICATION_CENTER_COPY = {
         name: "Nom",
         subject: "Sujet email",
         event: "Action liée",
-        actions: "Actions"
+        actions: "Actions",
       },
       anyEvent: "Toutes les actions",
       edit: "Éditer",
@@ -213,8 +215,8 @@ const ADMIN_NOTIFICATION_CENTER_COPY = {
         saved: "Template enregistré",
         deleted: "Template supprimé",
         nameRequired: "Le nom est obligatoire",
-        error: "Erreur lors de l'enregistrement"
-      }
+        error: "Erreur lors de l'enregistrement",
+      },
     },
     logs: {
       title: "Journal des envois",
@@ -228,14 +230,14 @@ const ADMIN_NOTIFICATION_CENTER_COPY = {
         channel: "Canal",
         status: "Statut",
         message: "Message",
-        actions: "Actions"
+        actions: "Actions",
       },
       allCompanies: "Toutes les entreprises",
       retry: "Renvoyer",
       toast: {
         retryOk: "Notification renvoyée",
-        retryError: "Impossible de renvoyer la notification"
-      }
+        retryError: "Impossible de renvoyer la notification",
+      },
     },
     form: {
       inAppHint: "Cloche sidebar et badges tickets pour les agents concernés.",
@@ -244,13 +246,13 @@ const ADMIN_NOTIFICATION_CENTER_COPY = {
       subjectLabel: "Sujet de l'email",
       subjectPlaceholder: "Laisser vide pour le sujet par défaut",
       useTemplateHint: "Réutilise un template du catalogue Notifications.",
-      inAppOptions: "Destinataires in-app"
+      inAppOptions: "Destinataires in-app",
     },
     variables: {
       title: "Variables disponibles",
       intro: "Cliquez une variable pour l'insérer dans le message.",
-      close: "Fermer"
-    }
+      close: "Fermer",
+    },
   },
   en: {
     tabs: {
@@ -258,93 +260,94 @@ const ADMIN_NOTIFICATION_CENTER_COPY = {
       catalog: "Rules",
       templates: "Templates",
       connectors: "Connectors",
-      logs: "Log"
+      logs: "Log",
     },
     system: {
       title: "Application notifications",
-      description: "For each action, enable email and/or the notification center (bell), then edit the template.",
+      description:
+        "For each action, enable email and/or the notification center (bell), then edit the template.",
       groups: {
         auth: "Account and access",
         tickets: "Tickets",
         planning: "Planning",
-        documents: "Documents and vault"
+        documents: "Documents and vault",
       },
       items: {
         "auth.password_reset": {
           label: "Password recovery",
           hint: "Email sent to the user who forgot their password.",
-          recipients: "The user"
+          recipients: "The user",
         },
         "auth.password_changed": {
           label: "Password changed",
           hint: "Confirmation after a password change.",
-          recipients: "The user"
+          recipients: "The user",
         },
         "auth.portal_invite": {
           label: "Client portal invite",
           hint: "Activation link sent to the contact (create or resend from the contact page).",
-          recipients: "The invited contact"
+          recipients: "The invited contact",
         },
         "tickets.created_ack": {
           label: "Ticket creation acknowledgement",
           hint: "Confirmation to the requester when a ticket is created.",
-          recipients: "The requester"
+          recipients: "The requester",
         },
         "tickets.assigned": {
           label: "Ticket assigned",
           hint: "Notify the agent when a ticket is assigned to them.",
-          recipients: "Assignees"
+          recipients: "Assignees",
         },
         "tickets.updated": {
           label: "Ticket updated",
           hint: "Notify assignees and followers when the ticket changes.",
-          recipients: "Assignees / followers"
+          recipients: "Assignees / followers",
         },
         "tickets.created": {
           label: "New ticket (agents)",
           hint: "Alert concerned agents when a ticket is created (UI, portal, mail, WhatsApp, monitoring).",
-          recipients: "Assignees / followers"
+          recipients: "Assignees / followers",
         },
         "tickets.commented": {
           label: "Ticket comment",
           hint: "Alert when a message is posted (including portal, mail and WhatsApp).",
-          recipients: "Assignees / followers"
+          recipients: "Assignees / followers",
         },
         "tickets.resolved": {
           label: "Ticket resolved",
           hint: "Alert when a ticket is marked as resolved.",
-          recipients: "Assignees / followers"
+          recipients: "Assignees / followers",
         },
         "tickets.satisfaction": {
           label: "Satisfaction rating",
           hint: "Alert when a customer rates a ticket.",
-          recipients: "Assignees / followers"
+          recipients: "Assignees / followers",
         },
         "tickets.validation_requested": {
           label: "Validation requested",
           hint: "Alert the designated validator.",
-          recipients: "The validator"
+          recipients: "The validator",
         },
         "tickets.validation_responded": {
           label: "Validation response",
           hint: "Alert the agent who requested validation.",
-          recipients: "The requesting agent"
+          recipients: "The requesting agent",
         },
         "planning.event_created": {
           label: "Planning event created",
           hint: "Notify the user assigned to the event.",
-          recipients: "The assigned user"
+          recipients: "The assigned user",
         },
         "documents.vault_shared": {
           label: "Document added to vault",
           hint: "Notify active portal accounts when a document is made visible to the client.",
-          recipients: "Company portal accounts"
+          recipients: "Company portal accounts",
         },
         "vault.access_shared": {
           label: "Access shared via client portal",
           hint: "Notify the contact when a secret / access is shared from their contact page.",
-          recipients: "The recipient contact"
-        }
+          recipients: "The recipient contact",
+        },
       },
       sections: {
         channels: {
@@ -352,20 +355,20 @@ const ADMIN_NOTIFICATION_CENTER_COPY = {
           description: "Channels and recipients",
           title: "Activation",
           desc: "Enable the notification and choose delivery channels.",
-          recipientsTitle: "In-app recipients"
+          recipientsTitle: "In-app recipients",
         },
         email: {
           label: "Email",
           description: "Subject and body",
           title: "Email content",
-          desc: "Write the SMTP subject and message body."
+          desc: "Write the SMTP subject and message body.",
         },
         inapp: {
           label: "Notification center",
           description: "Title and message",
           title: "Notification center",
-          desc: "Define the title and message shown in the bell."
-        }
+          desc: "Define the title and message shown in the bell.",
+        },
       },
       fields: {
         enabled: "Notification on",
@@ -399,12 +402,12 @@ const ADMIN_NOTIFICATION_CENTER_COPY = {
         previewError: "Unable to send preview",
         imageUrlPrompt: "Public image URL (https://…)",
         imageUrlInvalid: "Invalid URL. Use a public http(s) address.",
-        imageUploadError: "Image upload failed"
+        imageUploadError: "Image upload failed",
       },
       toast: {
         saved: "Template saved",
-        error: "Error while saving"
-      }
+        error: "Error while saving",
+      },
     },
     catalog: {
       title: "Application actions",
@@ -416,12 +419,12 @@ const ADMIN_NOTIFICATION_CENTER_COPY = {
       channels: {
         inapp: "In-app",
         mail: "Email",
-        webhook: "Integration"
+        webhook: "Integration",
       },
       channelHints: {
         inapp: "Bell inside Veritas",
         mail: "SMTP email",
-        webhook: "Teams, Slack or webhook"
+        webhook: "Teams, Slack or webhook",
       },
       edit: "Configure",
       addOverride: "Company rule",
@@ -433,8 +436,8 @@ const ADMIN_NOTIFICATION_CENTER_COPY = {
         saved: "Notification saved",
         toggled: "Channel updated",
         deleted: "Rule deleted",
-        error: "Error while saving"
-      }
+        error: "Error while saving",
+      },
     },
     templates: {
       title: "Notification templates",
@@ -447,7 +450,7 @@ const ADMIN_NOTIFICATION_CENTER_COPY = {
         name: "Name",
         subject: "Email subject",
         event: "Linked action",
-        actions: "Actions"
+        actions: "Actions",
       },
       anyEvent: "All actions",
       edit: "Edit",
@@ -464,8 +467,8 @@ const ADMIN_NOTIFICATION_CENTER_COPY = {
         saved: "Template saved",
         deleted: "Template deleted",
         nameRequired: "Name is required",
-        error: "Error while saving"
-      }
+        error: "Error while saving",
+      },
     },
     logs: {
       title: "Delivery log",
@@ -479,14 +482,14 @@ const ADMIN_NOTIFICATION_CENTER_COPY = {
         channel: "Channel",
         status: "Status",
         message: "Message",
-        actions: "Actions"
+        actions: "Actions",
       },
       allCompanies: "All companies",
       retry: "Resend",
       toast: {
         retryOk: "Notification resent",
-        retryError: "Unable to resend the notification"
-      }
+        retryError: "Unable to resend the notification",
+      },
     },
     form: {
       inAppHint: "Sidebar bell and ticket badges for the relevant agents.",
@@ -495,14 +498,14 @@ const ADMIN_NOTIFICATION_CENTER_COPY = {
       subjectLabel: "Email subject",
       subjectPlaceholder: "Leave empty for the default subject",
       useTemplateHint: "Reuse a template from the Notifications catalog.",
-      inAppOptions: "In-app recipients"
+      inAppOptions: "In-app recipients",
     },
     variables: {
       title: "Available variables",
       intro: "Click a variable to insert it into the message.",
-      close: "Close"
-    }
-  }
+      close: "Close",
+    },
+  },
 };
 
 export const getAdminNotificationCenterCopy = createLocaleGetter(ADMIN_NOTIFICATION_CENTER_COPY);

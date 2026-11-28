@@ -7,14 +7,29 @@ import { useAppFormatters } from "../../hooks/useAppGeneralSettings";
 import MspDashboardSkeleton from "../Misc/Skeleton/MspDashboardSkeleton";
 import ConfirmModal from "../Misc/ConfirmModal/ConfirmModal";
 import SmartTooltip from "../SmartTooltip";
-import { UiKitCrmListToolbar, UiKitEmptyState, UiKitScrollFadeShell, uiKitLayoutsStyles as kit } from "../UiKit";
+import {
+  UiKitCrmListToolbar,
+  UiKitEmptyState,
+  UiKitScrollFadeShell,
+  uiKitLayoutsStyles as kit,
+} from "../UiKit";
 import { isBackupJobMapped } from "./backupJobStatusUtils";
-import { bulkRemoveBackupInstances, bulkSyncBackupJobs, isBackupJobSyncable } from "./backupBulkUtils";
+import {
+  bulkRemoveBackupInstances,
+  bulkSyncBackupJobs,
+  isBackupJobSyncable,
+} from "./backupBulkUtils";
 import CyberBulkBar from "./CyberBulkBar";
 import { fleetRowKey, useCyberBulkSelection } from "./useCyberBulkSelection";
 import layout from "../EnterprisesPage/EnterprisesPage.module.css";
 import styles from "./AntivirusMspDashboard.module.css";
-import { buildBackupFleetFromClients, buildBackupInstanceDetailPayload, buildBackupInstanceFleetFromClients, filterBackupFleetRows, sortBackupFleetRows } from "../EquipementPage/backupMspUtils";
+import {
+  buildBackupFleetFromClients,
+  buildBackupInstanceDetailPayload,
+  buildBackupInstanceFleetFromClients,
+  filterBackupFleetRows,
+  sortBackupFleetRows,
+} from "../EquipementPage/backupMspUtils";
 import SortableHeader from "../Misc/SortableHeader/SortableHeader";
 import { cycleSortState } from "../Misc/SortableHeader/cycleSortState";
 
@@ -23,9 +38,9 @@ async function syncCheckmkSaveJobs(payload = {}) {
     method: "POST",
     credentials: "include",
     headers: {
-      "Content-Type": "application/json"
+      "Content-Type": "application/json",
     },
-    body: JSON.stringify(payload)
+    body: JSON.stringify(payload),
   });
   const data = await res.json().catch(() => ({}));
   if (!res.ok) throw new Error(data.error || "Sync failed");
@@ -34,70 +49,99 @@ async function syncCheckmkSaveJobs(payload = {}) {
 
 async function fetchCheckmkLastSync() {
   const res = await fetch(`${API_BASE_URL}/checkmk/save-jobs/last-sync`, {
-    credentials: "include"
+    credentials: "include",
   });
   if (!res.ok) return null;
   const data = await res.json().catch(() => ({}));
   return data.lastSync || null;
 }
 
-
-function SolutionCell({
-  label,
-  subtitle,
-  image,
-  icon
-}) {
-  return <div className={styles.solutionCell}>
-      {image ? <img src={image} alt="" className={styles.solutionLogo} /> : icon ? <Icon icon={icon} className={styles.solutionLogoIcon} aria-hidden /> : null}
+function SolutionCell({ label, subtitle, image, icon }) {
+  return (
+    <div className={styles.solutionCell}>
+      {image ? (
+        <img src={image} alt="" className={styles.solutionLogo} />
+      ) : icon ? (
+        <Icon icon={icon} className={styles.solutionLogoIcon} aria-hidden />
+      ) : null}
       <div className={styles.solutionText}>
-        <span className={styles.cellName} title={label}>{label}</span>
-        {subtitle ? <span className={styles.cellSub} title={subtitle}>{subtitle}</span> : null}
+        <span className={styles.cellName} title={label}>
+          {label}
+        </span>
+        {subtitle ? (
+          <span className={styles.cellSub} title={subtitle}>
+            {subtitle}
+          </span>
+        ) : null}
       </div>
-    </div>;
+    </div>
+  );
 }
 
-function InstanceTableRow({
-  row,
-  selected,
-  selectLabel,
-  onToggleSelect,
-  onOpen
-}) {
+function InstanceTableRow({ row, selected, selectLabel, onToggleSelect, onOpen }) {
   const openRow = () => onOpen?.(row);
   const rowKey = fleetRowKey(row);
-  return <tr className={`${styles.tableRow} ${selected ? styles.selectedRow : ""}`} onClick={openRow} onAuxClick={e => {
-    if (e.button === 1) {
-      e.preventDefault();
-      onOpen?.(row, { background: true });
-    }
-  }} onKeyDown={e => {
-    if (e.key === "Enter" || e.key === " ") {
-      e.preventDefault();
-      openRow();
-    }
-  }} role="button" tabIndex={0}>
-      <td className={styles.checkboxCell} onClick={e => e.stopPropagation()} onMouseDown={e => e.stopPropagation()}>
-        <input type="checkbox" className={styles.rowCheckbox} checked={selected} onChange={e => onToggleSelect(rowKey, e.target.checked)} onClick={e => e.stopPropagation()} aria-label={selectLabel} />
+  return (
+    <tr
+      className={`${styles.tableRow} ${selected ? styles.selectedRow : ""}`}
+      onClick={openRow}
+      onAuxClick={(e) => {
+        if (e.button === 1) {
+          e.preventDefault();
+          onOpen?.(row, { background: true });
+        }
+      }}
+      onKeyDown={(e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          openRow();
+        }
+      }}
+      role="button"
+      tabIndex={0}
+    >
+      <td
+        className={styles.checkboxCell}
+        onClick={(e) => e.stopPropagation()}
+        onMouseDown={(e) => e.stopPropagation()}
+      >
+        <input
+          type="checkbox"
+          className={styles.rowCheckbox}
+          checked={selected}
+          onChange={(e) => onToggleSelect(rowKey, e.target.checked)}
+          onClick={(e) => e.stopPropagation()}
+          aria-label={selectLabel}
+        />
       </td>
       <td className={styles.cellName}>{row.clientName || "-"}</td>
       <td>
-        <span className={styles.cellName} title={row.instanceName}>{row.instanceName || "-"}</span>
+        <span className={styles.cellName} title={row.instanceName}>
+          {row.instanceName || "-"}
+        </span>
       </td>
       <td>
-        <SolutionCell label={row.providerName || row.logiciel || "-"} subtitle={row.version || null} image={row.providerImage} icon={row.providerIcon || "mdi:backup-restore"} />
+        <SolutionCell
+          label={row.providerName || row.logiciel || "-"}
+          subtitle={row.version || null}
+          image={row.providerImage}
+          icon={row.providerIcon || "mdi:backup-restore"}
+        />
       </td>
       <td className={styles.cellMuted}>{row.server || "-"}</td>
       <td className={styles.cellMuted}>{row.version || "-"}</td>
       <td className={styles.cellName}>{row.jobsCount ?? 0}</td>
       <td className={styles.cellName}>{row.jobsMonitored ?? 0}</td>
-      <td className={`${styles.cellName} ${row.jobsIssues > 0 ? styles.cellExpiry_bad : ""}`.trim()}>
+      <td
+        className={`${styles.cellName} ${row.jobsIssues > 0 ? styles.cellExpiry_bad : ""}`.trim()}
+      >
         {row.jobsIssues ?? 0}
       </td>
       <td className={styles.rowOpenCell} aria-hidden>
         <Icon icon="mdi:chevron-right" className={styles.rowOpenChevron} />
       </td>
-    </tr>;
+    </tr>
+  );
 }
 
 export default function BackupMspDashboard({
@@ -107,11 +151,9 @@ export default function BackupMspDashboard({
   onOpenInstance,
   onRefresh,
   onSync,
-  syncing = false
+  syncing = false,
 }) {
-  const {
-    formatDateTime
-  } = useAppFormatters();
+  const { formatDateTime } = useAppFormatters();
   const msp = copy?.msp;
   const backup = msp?.backup;
   const [search, setSearch] = useState("");
@@ -127,19 +169,26 @@ export default function BackupMspDashboard({
   const fleetSyncing = Boolean(onSync ? syncing : syncingAll);
   const jobRows = useMemo(() => buildBackupFleetFromClients(clients), [clients]);
   const instanceRows = useMemo(() => buildBackupInstanceFleetFromClients(clients), [clients]);
-  const filteredRows = useMemo(() => filterBackupFleetRows(instanceRows, {
-    search,
-    statusFilter: "all"
-  }), [instanceRows, search]);
-  const sortedRows = useMemo(() => sortBackupFleetRows(filteredRows, sortBy, sortDirection), [filteredRows, sortBy, sortDirection]);
+  const filteredRows = useMemo(
+    () =>
+      filterBackupFleetRows(instanceRows, {
+        search,
+        statusFilter: "all",
+      }),
+    [instanceRows, search],
+  );
+  const sortedRows = useMemo(
+    () => sortBackupFleetRows(filteredRows, sortBy, sortDirection),
+    [filteredRows, sortBy, sortDirection],
+  );
   const totalPages = Math.max(1, Math.ceil(sortedRows.length / pageSize));
   const paginatedRows = useMemo(() => {
     const start = (currentPage - 1) * pageSize;
     return sortedRows.slice(start, start + pageSize);
   }, [sortedRows, currentPage, pageSize]);
   const mappedJobsCount = useMemo(
-    () => jobRows.filter(row => row.isMapped || isBackupJobMapped(row.raw || row)).length,
-    [jobRows]
+    () => jobRows.filter((row) => row.isMapped || isBackupJobMapped(row.raw || row)).length,
+    [jobRows],
   );
   const {
     selectedIds,
@@ -149,10 +198,10 @@ export default function BackupMspDashboard({
     clearSelection,
     toggleItem,
     toggleMany,
-    selectAll
+    selectAll,
   } = useCyberBulkSelection(sortedRows, fleetRowKey);
   const pageIds = useMemo(() => paginatedRows.map(fleetRowKey), [paginatedRows]);
-  const allOnPageSelected = pageIds.length > 0 && pageIds.every(id => selectedIds.has(id));
+  const allOnPageSelected = pageIds.length > 0 && pageIds.every((id) => selectedIds.has(id));
   const toggleSelectAllOnPage = () => {
     toggleMany(pageIds, !allOnPageSelected);
   };
@@ -160,7 +209,7 @@ export default function BackupMspDashboard({
   useEffect(() => {
     let cancelled = false;
     fetchCheckmkLastSync()
-      .then(lastSync => {
+      .then((lastSync) => {
         if (!cancelled && lastSync) setJobsLastSyncDate(lastSync);
       })
       .catch(() => {});
@@ -172,7 +221,7 @@ export default function BackupMspDashboard({
   useEffect(() => {
     if (prevSyncingRef.current && !fleetSyncing) {
       fetchCheckmkLastSync()
-        .then(lastSync => {
+        .then((lastSync) => {
           if (lastSync) setJobsLastSyncDate(lastSync);
         })
         .catch(() => {});
@@ -184,23 +233,23 @@ export default function BackupMspDashboard({
     setCurrentPage(1);
   }, [search, sortBy, sortDirection, pageSize]);
   useEffect(() => {
-    setCurrentPage(page => Math.min(page, totalPages));
+    setCurrentPage((page) => Math.min(page, totalPages));
   }, [totalPages]);
 
-  const handleSort = column => {
+  const handleSort = (column) => {
     const next = cycleSortState({
       column,
       sortBy,
       sortDirection,
       defaultSortBy: "clientName",
       defaultSortDirection: "asc",
-      getFirstDirection: col =>
-        col === "jobsCount" || col === "jobsMonitored" || col === "jobsIssues" ? "desc" : "asc"
+      getFirstDirection: (col) =>
+        col === "jobsCount" || col === "jobsMonitored" || col === "jobsIssues" ? "desc" : "asc",
     });
     setSortBy(next.sortBy);
     setSortDirection(next.sortDirection);
   };
-  const formatDisplayDateTime = value => {
+  const formatDisplayDateTime = (value) => {
     if (!value) return "-";
     return formatDateTime(value) || "-";
   };
@@ -227,7 +276,7 @@ export default function BackupMspDashboard({
       toast.success(
         data.message && data.updated != null
           ? `${data.message} (${data.updated})`
-          : backup?.syncDone || "OK"
+          : backup?.syncDone || "OK",
       );
       await refreshClients();
     } catch (err) {
@@ -242,7 +291,8 @@ export default function BackupMspDashboard({
     try {
       const result = await bulkRemoveBackupInstances(selectedItems);
       const failed = result.failed?.length || 0;
-      if (result.deleted > 0 && failed === 0) toast.success(copy.formatBulkDeleteSuccess(result.deleted));
+      if (result.deleted > 0 && failed === 0)
+        toast.success(copy.formatBulkDeleteSuccess(result.deleted));
       else if (result.deleted > 0) toast.warn(copy.formatBulkDeletePartial(result.deleted, failed));
       else toast.error(copy.bulk.toasts.deleteError);
       clearSelection();
@@ -256,8 +306,8 @@ export default function BackupMspDashboard({
   };
 
   const resolveBulkSyncTargets = useCallback(() => {
-    const instanceKeys = new Set(selectedItems.map(row => `${row.clientId}:${row.id}`));
-    return jobRows.filter(job => {
+    const instanceKeys = new Set(selectedItems.map((row) => `${row.clientId}:${row.id}`));
+    return jobRows.filter((job) => {
       if (!isBackupJobSyncable(job)) return false;
       return instanceKeys.has(`${job.clientId}:${job.instanceId}`);
     });
@@ -290,13 +340,22 @@ export default function BackupMspDashboard({
   const emptyText = instanceRows.length === 0 ? backup.emptyInstancesText : backup.noResultsText;
   const searchPlaceholder = backup.searchInstancesPlaceholder || backup.searchPlaceholder;
   const lastSyncLabel = jobsLastSyncDate
-    ? String(backup.lastSyncLabel || "Dernière sync : {date}").replace("{date}", formatDisplayDateTime(jobsLastSyncDate))
+    ? String(backup.lastSyncLabel || "Dernière sync : {date}").replace(
+        "{date}",
+        formatDisplayDateTime(jobsLastSyncDate),
+      )
     : backup.lastSyncNever || "Dernière sync : jamais";
   const syncAllDisabled = fleetSyncing || mappedJobsCount === 0 || busy;
 
-  return <div className={styles.dashboard}>
+  return (
+    <div className={styles.dashboard}>
       {loading ? (
-        <MspDashboardSkeleton rows={8} chipCount={4} columnCount={9} label={backup.loadingInstances || backup.loading} />
+        <MspDashboardSkeleton
+          rows={8}
+          chipCount={4}
+          columnCount={9}
+          label={backup.loadingInstances || backup.loading}
+        />
       ) : (
         <div className={layout.listBody}>
           <div className={layout.listArea}>
@@ -323,7 +382,11 @@ export default function BackupMspDashboard({
                         onClick={handleSyncAll}
                         disabled={syncAllDisabled}
                       >
-                        <Icon icon={fleetSyncing ? "mdi:loading" : "mdi:sync"} className={fleetSyncing ? styles.spin : undefined} aria-hidden />
+                        <Icon
+                          icon={fleetSyncing ? "mdi:loading" : "mdi:sync"}
+                          className={fleetSyncing ? styles.spin : undefined}
+                          aria-hidden
+                        />
                       </button>
                     </SmartTooltip>
                   </>
@@ -345,42 +408,115 @@ export default function BackupMspDashboard({
                     className={`${layout.dataTableWrap} ${styles.tableScroll}`}
                     deps={[paginatedRows.length, pageSize, search, sortBy, sortDirection]}
                   >
-                      <table className={styles.table}>
-                        <thead>
-                          <tr>
-                            <th className={styles.checkboxCell}>
-                              <input type="checkbox" className={styles.rowCheckbox} checked={allOnPageSelected} onChange={toggleSelectAllOnPage} aria-label={copy.bulk.selectAll} />
-                            </th>
-                            <SortableHeader buttonClassName={styles.thBtn} column="clientName" label={msp.table.enterprise} sortBy={sortBy} sortDirection={sortDirection} onSort={handleSort} />
-                            <SortableHeader buttonClassName={styles.thBtn} column="instanceName" label={msp.table.instance} sortBy={sortBy} sortDirection={sortDirection} onSort={handleSort} />
-                            <SortableHeader buttonClassName={styles.thBtn} column="providerName" label={msp.table.solution} sortBy={sortBy} sortDirection={sortDirection} onSort={handleSort} />
-                            <SortableHeader buttonClassName={styles.thBtn} column="server" label={msp.table.server} sortBy={sortBy} sortDirection={sortDirection} onSort={handleSort} />
-                            <SortableHeader buttonClassName={styles.thBtn} column="version" label={msp.table.version} sortBy={sortBy} sortDirection={sortDirection} onSort={handleSort} />
-                            <SortableHeader buttonClassName={styles.thBtn} column="jobsCount" label={msp.table.jobsCount} sortBy={sortBy} sortDirection={sortDirection} onSort={handleSort} />
-                            <SortableHeader buttonClassName={styles.thBtn} column="jobsMonitored" label={msp.table.jobsMonitored} sortBy={sortBy} sortDirection={sortDirection} onSort={handleSort} />
-                            <SortableHeader buttonClassName={styles.thBtn} column="jobsIssues" label={msp.table.jobsIssues} sortBy={sortBy} sortDirection={sortDirection} onSort={handleSort} />
-                            <th className={styles.rowOpenCell} aria-label={backup.openDetail || msp.openDetail || "Détail"} />
-                          </tr>
-                        </thead>
-                        <tbody>
-                          {paginatedRows.map(row => {
-                            const rowKey = fleetRowKey(row);
-                            return <InstanceTableRow
+                    <table className={styles.table}>
+                      <thead>
+                        <tr>
+                          <th className={styles.checkboxCell}>
+                            <input
+                              type="checkbox"
+                              className={styles.rowCheckbox}
+                              checked={allOnPageSelected}
+                              onChange={toggleSelectAllOnPage}
+                              aria-label={copy.bulk.selectAll}
+                            />
+                          </th>
+                          <SortableHeader
+                            buttonClassName={styles.thBtn}
+                            column="clientName"
+                            label={msp.table.enterprise}
+                            sortBy={sortBy}
+                            sortDirection={sortDirection}
+                            onSort={handleSort}
+                          />
+                          <SortableHeader
+                            buttonClassName={styles.thBtn}
+                            column="instanceName"
+                            label={msp.table.instance}
+                            sortBy={sortBy}
+                            sortDirection={sortDirection}
+                            onSort={handleSort}
+                          />
+                          <SortableHeader
+                            buttonClassName={styles.thBtn}
+                            column="providerName"
+                            label={msp.table.solution}
+                            sortBy={sortBy}
+                            sortDirection={sortDirection}
+                            onSort={handleSort}
+                          />
+                          <SortableHeader
+                            buttonClassName={styles.thBtn}
+                            column="server"
+                            label={msp.table.server}
+                            sortBy={sortBy}
+                            sortDirection={sortDirection}
+                            onSort={handleSort}
+                          />
+                          <SortableHeader
+                            buttonClassName={styles.thBtn}
+                            column="version"
+                            label={msp.table.version}
+                            sortBy={sortBy}
+                            sortDirection={sortDirection}
+                            onSort={handleSort}
+                          />
+                          <SortableHeader
+                            buttonClassName={styles.thBtn}
+                            column="jobsCount"
+                            label={msp.table.jobsCount}
+                            sortBy={sortBy}
+                            sortDirection={sortDirection}
+                            onSort={handleSort}
+                          />
+                          <SortableHeader
+                            buttonClassName={styles.thBtn}
+                            column="jobsMonitored"
+                            label={msp.table.jobsMonitored}
+                            sortBy={sortBy}
+                            sortDirection={sortDirection}
+                            onSort={handleSort}
+                          />
+                          <SortableHeader
+                            buttonClassName={styles.thBtn}
+                            column="jobsIssues"
+                            label={msp.table.jobsIssues}
+                            sortBy={sortBy}
+                            sortDirection={sortDirection}
+                            onSort={handleSort}
+                          />
+                          <th
+                            className={styles.rowOpenCell}
+                            aria-label={backup.openDetail || msp.openDetail || "Détail"}
+                          />
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {paginatedRows.map((row) => {
+                          const rowKey = fleetRowKey(row);
+                          return (
+                            <InstanceTableRow
                               key={rowKey}
                               row={row}
                               selected={selectedIds.has(rowKey)}
-                              selectLabel={copy.formatBulkSelectRow(row.instanceName || row.clientName || "")}
+                              selectLabel={copy.formatBulkSelectRow(
+                                row.instanceName || row.clientName || "",
+                              )}
                               onToggleSelect={toggleItem}
                               onOpen={openInstanceDetail}
-                            />;
-                          })}
-                        </tbody>
-                      </table>
+                            />
+                          );
+                        })}
+                      </tbody>
+                    </table>
                   </UiKitScrollFadeShell>
                   <div className={`${layout.pagination} ${layout.paginationEmbedded}`}>
                     <div className={layout.paginationLeft}>
                       <span className={layout.paginationLabel}>{msp.rowsPerPage}</span>
-                      <select className={layout.paginationSelect} value={pageSize} onChange={e => setPageSize(Number(e.target.value))}>
+                      <select
+                        className={layout.paginationSelect}
+                        value={pageSize}
+                        onChange={(e) => setPageSize(Number(e.target.value))}
+                      >
                         <option value={10}>10</option>
                         <option value={25}>25</option>
                         <option value={50}>50</option>
@@ -388,13 +524,25 @@ export default function BackupMspDashboard({
                       </select>
                     </div>
                     <div className={layout.paginationRight}>
-                      <button type="button" className={layout.pageBtn} onClick={() => setCurrentPage(page => Math.max(1, page - 1))} disabled={currentPage <= 1} aria-label={msp.prevPage}>
+                      <button
+                        type="button"
+                        className={layout.pageBtn}
+                        onClick={() => setCurrentPage((page) => Math.max(1, page - 1))}
+                        disabled={currentPage <= 1}
+                        aria-label={msp.prevPage}
+                      >
                         <FaChevronLeft />
                       </button>
                       <span className={layout.paginationInfo}>
                         {copy.formatMspPageInfo(currentPage, totalPages)}
                       </span>
-                      <button type="button" className={layout.pageBtn} onClick={() => setCurrentPage(page => Math.min(totalPages, page + 1))} disabled={currentPage >= totalPages} aria-label={msp.nextPage}>
+                      <button
+                        type="button"
+                        className={layout.pageBtn}
+                        onClick={() => setCurrentPage((page) => Math.min(totalPages, page + 1))}
+                        disabled={currentPage >= totalPages}
+                        aria-label={msp.nextPage}
+                      >
                         <FaChevronRight />
                       </button>
                     </div>
@@ -418,6 +566,16 @@ export default function BackupMspDashboard({
           ) : null}
         </div>
       )}
-      <ConfirmModal open={deleteOpen} variant="danger" title={copy.bulk.deleteTitle} message={copy.formatBulkDeleteMessage(selectedCount)} confirmLabel={copy.bulk.deleteConfirm} loading={busy} onClose={() => setDeleteOpen(false)} onConfirm={handleBulkDelete} />
-    </div>;
+      <ConfirmModal
+        open={deleteOpen}
+        variant="danger"
+        title={copy.bulk.deleteTitle}
+        message={copy.formatBulkDeleteMessage(selectedCount)}
+        confirmLabel={copy.bulk.deleteConfirm}
+        loading={busy}
+        onClose={() => setDeleteOpen(false)}
+        onConfirm={handleBulkDelete}
+      />
+    </div>
+  );
 }

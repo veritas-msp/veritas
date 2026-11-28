@@ -1,7 +1,7 @@
 import { useState, useEffect, useCallback, useMemo } from "react";
 import React from "react";
 import { Icon } from "@iconify/react";
-import { toast } from 'react-toastify';
+import { toast } from "react-toastify";
 import { getCampaignStats } from "../../api/campaigns";
 import { getClientMfaDetails } from "../../api/clientOffice365";
 import MfaDetailsTable from "./MfaDetailsTable";
@@ -23,7 +23,7 @@ export default function MicrosoftSecurityStats({
   fill = false,
   kpisOnly = false,
   onOpenUsers = null,
-  copy
+  copy,
 }) {
   const locale = useAppLocale();
   const localCopy = useMemo(() => getCampaignDetailCopy(locale), [locale]);
@@ -35,32 +35,54 @@ export default function MicrosoftSecurityStats({
   const [mfaUserData, setMfaUserData] = useState([]);
   const [, setMfaRefreshCallback] = useState(null);
   const [snapshotUsers, setSnapshotUsers] = useState([]);
-  const [userFilter, setUserFilter] = useState('all');
+  const [userFilter, setUserFilter] = useState("all");
   const [methodFilter, setMethodFilter] = useState(null);
   const [hideServiceAccounts, setHideServiceAccounts] = useState(true);
-  const handleFilterChange = filterType => {
+  const handleFilterChange = (filterType) => {
     setUserFilter(filterType);
     setMethodFilter(null);
   };
-  const isLikelyServiceAccountFromMfaUser = user => {
-    const name = (user.displayName || '').toString();
-    const upn = (user.userPrincipalName || '').toString();
+  const isLikelyServiceAccountFromMfaUser = (user) => {
+    const name = (user.displayName || "").toString();
+    const upn = (user.userPrincipalName || "").toString();
     const combined = `${name} ${upn}`.toLowerCase();
-    const patterns = [/aad_/, /msol_/, /sync_/, /svc_/, /service_/, /\$@/, /_srv/, /_service/, /_sync/, /compte de service|service account|compte service/, /bot\./, /bot@/, /connector/, /automation/, /azure ad sync|ad sync|dirsync|aadconnect|dir sync/, /directory synchronization|synchronization service|on-premises/, /healthmailbox|systemmailbox|federatedemail/];
-    return patterns.some(p => p.test(combined));
+    const patterns = [
+      /aad_/,
+      /msol_/,
+      /sync_/,
+      /svc_/,
+      /service_/,
+      /\$@/,
+      /_srv/,
+      /_service/,
+      /_sync/,
+      /compte de service|service account|compte service/,
+      /bot\./,
+      /bot@/,
+      /connector/,
+      /automation/,
+      /azure ad sync|ad sync|dirsync|aadconnect|dir sync/,
+      /directory synchronization|synchronization service|on-premises/,
+      /healthmailbox|systemmailbox|federatedemail/,
+    ];
+    return patterns.some((p) => p.test(combined));
   };
   const effectiveMfaUsers = useMemo(() => {
     if (!Array.isArray(mfaUserData)) return [];
-    const allowedUpns = new Set((Array.isArray(snapshotUsers) ? snapshotUsers : []).map(u => (u.userPrincipalName || u.email || '').toString().trim().toLowerCase()).filter(Boolean));
+    const allowedUpns = new Set(
+      (Array.isArray(snapshotUsers) ? snapshotUsers : [])
+        .map((u) => (u.userPrincipalName || u.email || "").toString().trim().toLowerCase())
+        .filter(Boolean),
+    );
     let scopedUsers = mfaUserData;
     if (allowedUpns.size > 0) {
-      scopedUsers = mfaUserData.filter(u => {
-        const upn = (u.userPrincipalName || '').toString().trim().toLowerCase();
+      scopedUsers = mfaUserData.filter((u) => {
+        const upn = (u.userPrincipalName || "").toString().trim().toLowerCase();
         return upn && allowedUpns.has(upn);
       });
     }
     if (!hideServiceAccounts) return scopedUsers;
-    return scopedUsers.filter(u => !isLikelyServiceAccountFromMfaUser(u));
+    return scopedUsers.filter((u) => !isLikelyServiceAccountFromMfaUser(u));
   }, [mfaUserData, snapshotUsers, hideServiceAccounts]);
   const EMPTY_AGG_STATS = {
     user_count: 0,
@@ -75,17 +97,20 @@ export default function MicrosoftSecurityStats({
     email_mfa_count: 0,
     software_mfa_count: 0,
     phone_mfa_count: 0,
-    authenticator_mfa_count: 0
+    authenticator_mfa_count: 0,
   };
-  const computeAggregatedStatsFromMfaUsers = users => {
+  const computeAggregatedStatsFromMfaUsers = (users) => {
     if (!Array.isArray(users) || users.length === 0) {
       return EMPTY_AGG_STATS;
     }
-    const IGNORED_METHODS = new Set(['passwordauthenticationmethod', 'windowshelloforbusinessauthenticationmethod']);
-    const hasRealMfa = user => {
+    const IGNORED_METHODS = new Set([
+      "passwordauthenticationmethod",
+      "windowshelloforbusinessauthenticationmethod",
+    ]);
+    const hasRealMfa = (user) => {
       const methods = user.mfaMethods || user.mfa_methods || [];
       if (!Array.isArray(methods)) return false;
-      return methods.some(m => !IGNORED_METHODS.has(m));
+      return methods.some((m) => !IGNORED_METHODS.has(m));
     };
     let userCount = 0;
     let adminCount = 0;
@@ -95,9 +120,9 @@ export default function MicrosoftSecurityStats({
       emailauthenticationmethod: 0,
       softwareoathauthenticationmethod: 0,
       phoneauthenticationmethod: 0,
-      microsoftauthenticatorauthenticationmethod: 0
+      microsoftauthenticatorauthenticationmethod: 0,
     };
-    users.forEach(user => {
+    users.forEach((user) => {
       userCount += 1;
       const isAdmin = user.is_admin === true;
       if (isAdmin) adminCount += 1;
@@ -110,7 +135,7 @@ export default function MicrosoftSecurityStats({
       }
       const methods = user.mfaMethods || user.mfa_methods || [];
       if (Array.isArray(methods)) {
-        methods.forEach(m => {
+        methods.forEach((m) => {
           if (IGNORED_METHODS.has(m)) return;
           if (methodCounts.hasOwnProperty(m)) {
             methodCounts[m] += 1;
@@ -125,23 +150,24 @@ export default function MicrosoftSecurityStats({
       admin_count: adminCount,
       user_mfa_count: userMfaCount,
       admin_mfa_count: adminMfaCount,
-      user_mfa_percentage: userCount > 0 ? Math.round(userMfaCount / userCount * 100) : 0,
-      admin_mfa_percentage: adminCount > 0 ? Math.round(adminMfaCount / adminCount * 100) : 0,
+      user_mfa_percentage: userCount > 0 ? Math.round((userMfaCount / userCount) * 100) : 0,
+      admin_mfa_percentage: adminCount > 0 ? Math.round((adminMfaCount / adminCount) * 100) : 0,
       regular_user_count: regularUserCount,
       regular_user_mfa_count: regularUserMfaCount,
-      regular_user_mfa_percentage: regularUserCount > 0 ? Math.round(regularUserMfaCount / regularUserCount * 100) : 0,
+      regular_user_mfa_percentage:
+        regularUserCount > 0 ? Math.round((regularUserMfaCount / regularUserCount) * 100) : 0,
       email_mfa_count: methodCounts.emailauthenticationmethod,
       software_mfa_count: methodCounts.softwareoathauthenticationmethod,
       phone_mfa_count: methodCounts.phoneauthenticationmethod,
-      authenticator_mfa_count: methodCounts.microsoftauthenticatorauthenticationmethod
+      authenticator_mfa_count: methodCounts.microsoftauthenticatorauthenticationmethod,
     };
   };
   const currentStats = computeAggregatedStatsFromMfaUsers(effectiveMfaUsers);
   const segmentFilteredUsers = useMemo(() => {
     if (!Array.isArray(effectiveMfaUsers)) return [];
-    if (userFilter === 'all') return effectiveMfaUsers;
-    if (userFilter === 'admins') return effectiveMfaUsers.filter(u => u.is_admin === true);
-    if (userFilter === 'users') return effectiveMfaUsers.filter(u => u.is_admin !== true);
+    if (userFilter === "all") return effectiveMfaUsers;
+    if (userFilter === "admins") return effectiveMfaUsers.filter((u) => u.is_admin === true);
+    if (userFilter === "users") return effectiveMfaUsers.filter((u) => u.is_admin !== true);
     return effectiveMfaUsers;
   }, [effectiveMfaUsers, userFilter]);
   const segmentStats = computeAggregatedStatsFromMfaUsers(segmentFilteredUsers);
@@ -149,48 +175,51 @@ export default function MicrosoftSecurityStats({
     emailauthenticationmethod: segmentStats.email_mfa_count || 0,
     softwareoathauthenticationmethod: segmentStats.software_mfa_count || 0,
     phoneauthenticationmethod: segmentStats.phone_mfa_count || 0,
-    microsoftauthenticatorauthenticationmethod: segmentStats.authenticator_mfa_count || 0
+    microsoftauthenticatorauthenticationmethod: segmentStats.authenticator_mfa_count || 0,
   };
-  const getMethodDisplayInfo = methodType => {
+  const getMethodDisplayInfo = (methodType) => {
     switch (methodType) {
-      case 'microsoftauthenticatorauthenticationmethod':
+      case "microsoftauthenticatorauthenticationmethod":
         return {
           name: mfaCopy.methodAuthenticator,
-          icon: 'mdi:cellphone'
+          icon: "mdi:cellphone",
         };
-      case 'phoneauthenticationmethod':
+      case "phoneauthenticationmethod":
         return {
           name: mfaCopy.methodCalls,
-          icon: 'mdi:phone'
+          icon: "mdi:phone",
         };
-      case 'fido2authenticationmethod':
+      case "fido2authenticationmethod":
         return {
-          name: 'FIDO2',
-          icon: 'mdi:usb'
+          name: "FIDO2",
+          icon: "mdi:usb",
         };
-      case 'softwareoathauthenticationmethod':
+      case "softwareoathauthenticationmethod":
         return {
           name: mfaCopy.methodSoftware,
-          icon: 'mdi:shield-key'
+          icon: "mdi:shield-key",
         };
-      case 'temporaryaccesspassauthenticationmethod':
+      case "temporaryaccesspassauthenticationmethod":
         return {
-          name: 'TAP',
-          icon: 'mdi:timer-sand'
+          name: "TAP",
+          icon: "mdi:timer-sand",
         };
-      case 'emailauthenticationmethod':
+      case "emailauthenticationmethod":
         return {
           name: mfaCopy.methodEmail,
-          icon: 'mdi:email-outline'
+          icon: "mdi:email-outline",
         };
       default:
         return {
-          name: methodType.replace('authenticationmethod', '').replace(/([A-Z])/g, ' $1').trim(),
-          icon: 'mdi:help-circle'
+          name: methodType
+            .replace("authenticationmethod", "")
+            .replace(/([A-Z])/g, " $1")
+            .trim(),
+          icon: "mdi:help-circle",
         };
     }
   };
-  const handleSyncComplete = useCallback(refreshFn => {
+  const handleSyncComplete = useCallback((refreshFn) => {
     setMfaRefreshCallback(() => refreshFn);
   }, []);
   const handleMfaUpdate = useCallback(() => {
@@ -226,11 +255,14 @@ export default function MicrosoftSecurityStats({
       return;
     }
     try {
-      const [o365Resp, credResp] = await Promise.all([fetch(`${API_BASE_URL}/clients/${clientId}/o365`, {
-        credentials: 'include'
-      }), fetch(`${API_BASE_URL}/client-office365/${clientId}`, {
-        credentials: 'include'
-      }).catch(() => null)]);
+      const [o365Resp, credResp] = await Promise.all([
+        fetch(`${API_BASE_URL}/clients/${clientId}/o365`, {
+          credentials: "include",
+        }),
+        fetch(`${API_BASE_URL}/client-office365/${clientId}`, {
+          credentials: "include",
+        }).catch(() => null),
+      ]);
       if (!o365Resp.ok) {
         setSnapshotUsers([]);
         return;
@@ -247,7 +279,9 @@ export default function MicrosoftSecurityStats({
       }
       let tenantRecord = null;
       if (targetTenantId) {
-        tenantRecord = o365Result.data.find(t => t?.data?.tenantId === targetTenantId || t?.item_key === targetTenantId);
+        tenantRecord = o365Result.data.find(
+          (t) => t?.data?.tenantId === targetTenantId || t?.item_key === targetTenantId,
+        );
       }
       if (!tenantRecord) {
         tenantRecord = o365Result.data[0];
@@ -255,7 +289,7 @@ export default function MicrosoftSecurityStats({
       const users = tenantRecord?.data?.users;
       setSnapshotUsers(Array.isArray(users) ? users : []);
     } catch (error) {
-      console.error('Error while loading des utilisateurs snapshot O365:', error);
+      console.error("Error while loading des utilisateurs snapshot O365:", error);
       setSnapshotUsers([]);
     }
   };
@@ -266,8 +300,9 @@ export default function MicrosoftSecurityStats({
         setMfaUserData(normalizeMfaList(result.userMfaDetails));
       }
     } catch (error) {
-      console.error('Error while loading des data MFA utilisateurs:', error);
-    } finally {}
+      console.error("Error while loading des data MFA utilisateurs:", error);
+    } finally {
+    }
   };
   const loadStats = async () => {
     try {
@@ -278,17 +313,19 @@ export default function MicrosoftSecurityStats({
         onStatsUpdate(statsData);
       }
     } catch (error) {
-      console.error('Error while loading des statistiques:', error);
+      console.error("Error while loading des statistiques:", error);
       toast.error(mfaCopy.toastStatsError);
     } finally {
       setLoading(false);
     }
   };
   if (loading) {
-    return <div className={`${styles.loadingState} ${fill ? styles.fillRoot : ""}`.trim()}>
+    return (
+      <div className={`${styles.loadingState} ${fill ? styles.fillRoot : ""}`.trim()}>
         <Icon icon="mdi:loading" className={styles.loadingIcon} />
         <p>{mfaCopy.loading}</p>
-      </div>;
+      </div>
+    );
   }
 
   const segmentKpis = [
@@ -300,9 +337,9 @@ export default function MicrosoftSecurityStats({
       value: currentStats.user_count || 0,
       sub: formatCampaignDetail(mfaCopy.mfaLine, {
         count: currentStats.user_mfa_count || 0,
-        rate: currentStats.user_mfa_percentage || 0
+        rate: currentStats.user_mfa_percentage || 0,
       }),
-      tooltip: mfaCopy.filterAll
+      tooltip: mfaCopy.filterAll,
     },
     {
       key: "admins",
@@ -312,9 +349,9 @@ export default function MicrosoftSecurityStats({
       value: currentStats.admin_count || 0,
       sub: formatCampaignDetail(mfaCopy.mfaLine, {
         count: currentStats.admin_mfa_count || 0,
-        rate: currentStats.admin_mfa_percentage || 0
+        rate: currentStats.admin_mfa_percentage || 0,
       }),
-      tooltip: mfaCopy.filterAdmins
+      tooltip: mfaCopy.filterAdmins,
     },
     {
       key: "users",
@@ -324,27 +361,37 @@ export default function MicrosoftSecurityStats({
       value: currentStats.regular_user_count || 0,
       sub: formatCampaignDetail(mfaCopy.mfaLine, {
         count: currentStats.regular_user_mfa_count || 0,
-        rate: currentStats.regular_user_mfa_percentage || 0
+        rate: currentStats.regular_user_mfa_percentage || 0,
       }),
-      tooltip: mfaCopy.filterUsers
-    }
+      tooltip: mfaCopy.filterUsers,
+    },
   ];
 
   const methodKpis = [
     ["phoneauthenticationmethod", mfaMethodStats.phoneauthenticationmethod, mfaCopy.methodCalls],
     ["emailauthenticationmethod", mfaMethodStats.emailauthenticationmethod, mfaCopy.methodEmail],
-    ["microsoftauthenticatorauthenticationmethod", mfaMethodStats.microsoftauthenticatorauthenticationmethod, mfaCopy.methodAuthenticator],
-    ["softwareoathauthenticationmethod", mfaMethodStats.softwareoathauthenticationmethod, mfaCopy.methodSoftware]
+    [
+      "microsoftauthenticatorauthenticationmethod",
+      mfaMethodStats.microsoftauthenticatorauthenticationmethod,
+      mfaCopy.methodAuthenticator,
+    ],
+    [
+      "softwareoathauthenticationmethod",
+      mfaMethodStats.softwareoathauthenticationmethod,
+      mfaCopy.methodSoftware,
+    ],
   ].filter(([, count]) => count !== undefined);
 
   return (
     <div
       className={`${styles.statsRoot} ${compact ? styles.statsRootCompact : ""} ${fill && !kpisOnly ? styles.fillRoot : ""} ${kpisOnly ? styles.statsRootKpisOnly : ""}`.trim()}
     >
-      <div className={`${styles.currentStatsSection} ${compact ? styles.currentStatsSectionCompact : ""} ${kpisOnly ? styles.currentStatsSectionFill : ""}`.trim()}>
+      <div
+        className={`${styles.currentStatsSection} ${compact ? styles.currentStatsSectionCompact : ""} ${kpisOnly ? styles.currentStatsSectionFill : ""}`.trim()}
+      >
         <div className={styles.kpiBoard} role="list" aria-label={mfaCopy.totalUsers}>
           <div className={styles.kpiGroup} role="presentation">
-            {segmentKpis.map(card => (
+            {segmentKpis.map((card) => (
               <div key={card.key} className={styles.kpiCell} role="listitem">
                 <SmartTooltip as="div" className={styles.kpiTooltipWrap} content={card.tooltip}>
                   <button
@@ -377,7 +424,11 @@ export default function MicrosoftSecurityStats({
               const methodInfo = getMethodDisplayInfo(methodType);
               const isActive = methodFilter === methodType;
               return (
-                <div key={methodType} className={`${styles.kpiCell} ${styles.kpiCellMethod}`.trim()} role="listitem">
+                <div
+                  key={methodType}
+                  className={`${styles.kpiCell} ${styles.kpiCellMethod}`.trim()}
+                  role="listitem"
+                >
                   <SmartTooltip as="div" className={styles.kpiTooltipWrap} content={label}>
                     <button
                       type="button"
@@ -387,7 +438,7 @@ export default function MicrosoftSecurityStats({
                           onOpenUsers();
                           return;
                         }
-                        setMethodFilter(prev => (prev === methodType ? null : methodType));
+                        setMethodFilter((prev) => (prev === methodType ? null : methodType));
                       }}
                     >
                       <span className={styles.kpiIconWrap} aria-hidden>

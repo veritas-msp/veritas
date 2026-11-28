@@ -1,13 +1,30 @@
-import { getRemoteAccessMenuIcon, getRemoteAccessUrl, hasRemoteAccessConfigured, openRemoteAccess, supportsRemoteAccess } from "./equipmentRemoteAccessUtils";
-import { getServerRemoteAccessIcon, getServerRemoteAccessSolutionDef, hasServerRemoteAccessConfigured, openServerRemoteAccess, readServerRemoteAccess } from "./constants/serverRemoteAccessUtils";
-import { formatEquipmentRemoteAccessTooltip, formatEquipmentServerRemoteTooltip, getEquipmentRemoteAccessLabel, getEquipmentServerRemoteLabel } from "./equipmentPageI18n";
+import {
+  getRemoteAccessMenuIcon,
+  getRemoteAccessUrl,
+  hasRemoteAccessConfigured,
+  openRemoteAccess,
+  supportsRemoteAccess,
+} from "./equipmentRemoteAccessUtils";
+import {
+  getServerRemoteAccessIcon,
+  getServerRemoteAccessSolutionDef,
+  hasServerRemoteAccessConfigured,
+  openServerRemoteAccess,
+  readServerRemoteAccess,
+} from "./constants/serverRemoteAccessUtils";
+import {
+  formatEquipmentRemoteAccessTooltip,
+  formatEquipmentServerRemoteTooltip,
+  getEquipmentRemoteAccessLabel,
+  getEquipmentServerRemoteLabel,
+} from "./equipmentPageI18n";
 
 const REMOTE_FIELD_KEYS = ["remoteAccessSolution"];
 const URL_FIELD_KEYS = ["adminUrl", "stormshieldWanUrl"];
 
 function firstConfiguredFieldKey(keys, source = {}) {
   if (!Array.isArray(keys) || keys.length === 0) return null;
-  const configured = keys.find(key => {
+  const configured = keys.find((key) => {
     const value = source?.[key];
     return value != null && String(value).trim() !== "";
   });
@@ -17,25 +34,22 @@ function firstConfiguredFieldKey(keys, source = {}) {
 export function resolveEquipmentRemoteAccessAction(equipment, formData = {}, locale = "fr") {
   const merged = {
     ...equipment,
-    ...formData
+    ...formData,
   };
   if (hasServerRemoteAccessConfigured(merged)) {
-    const {
-      solution,
-      id
-    } = readServerRemoteAccess(merged);
+    const { solution, id } = readServerRemoteAccess(merged);
     const def = getServerRemoteAccessSolutionDef(solution);
     return {
       kind: "server",
       label: getEquipmentServerRemoteLabel(locale),
       tooltip: formatEquipmentServerRemoteTooltip(locale, {
         solutionLabel: def?.label,
-        id
+        id,
       }),
       icon: getServerRemoteAccessIcon(merged),
       fieldKeys: new Set(REMOTE_FIELD_KEYS),
       primaryFieldKey: firstConfiguredFieldKey(REMOTE_FIELD_KEYS, merged),
-      launch: () => openServerRemoteAccess(merged)
+      launch: () => openServerRemoteAccess(merged),
     };
   }
   if (supportsRemoteAccess(merged) && hasRemoteAccessConfigured(merged)) {
@@ -46,12 +60,12 @@ export function resolveEquipmentRemoteAccessAction(equipment, formData = {}, loc
       tooltip: formatEquipmentRemoteAccessTooltip(locale, {
         configured: true,
         url,
-        equipmentType: merged?.type
+        equipmentType: merged?.type,
       }),
       icon: getRemoteAccessMenuIcon(merged),
       fieldKeys: new Set(URL_FIELD_KEYS),
       primaryFieldKey: firstConfiguredFieldKey(URL_FIELD_KEYS, merged),
-      launch: () => openRemoteAccess(merged)
+      launch: () => openRemoteAccess(merged),
     };
   }
   return null;

@@ -6,7 +6,7 @@ const SERVER_PERSIST_DEBOUNCE_MS = 450;
 
 export const LAST_TICKET_VIEW_SETTING_KEYS = {
   ticket: "ticket_last_view_id",
-  ticket_sales: "ticket_sales_last_view_id"
+  ticket_sales: "ticket_sales_last_view_id",
 };
 
 function scopeKey(pageScope) {
@@ -49,7 +49,7 @@ export function writeLastTicketViewId(pageScope, viewId, userId) {
   try {
     const value = String(viewId || "").trim();
     if (!value) return;
-    storageKeys(pageScope, userId).forEach(key => {
+    storageKeys(pageScope, userId).forEach((key) => {
       localStorage.setItem(key, value);
     });
   } catch {}
@@ -57,7 +57,7 @@ export function writeLastTicketViewId(pageScope, viewId, userId) {
 
 export function usePersistedTicketViewId(pageScope, userId, fallbackId) {
   const [activeViewId, setActiveViewIdState] = useState(
-    () => readLastTicketViewId(pageScope, userId) || fallbackId
+    () => readLastTicketViewId(pageScope, userId) || fallbackId,
   );
   const [prefsReady, setPrefsReady] = useState(false);
   const userPickedRef = useRef(false);
@@ -114,26 +114,32 @@ export function usePersistedTicketViewId(pageScope, userId, fallbackId) {
   }, [prefsReady, activeViewId, pageScope, userId]);
 
   // Flush uniquement au démontage réel (pas à chaque clic de vue).
-  useEffect(() => () => {
-    if (persistTimerRef.current != null) {
-      window.clearTimeout(persistTimerRef.current);
-      persistTimerRef.current = null;
-    }
-    const value = String(activeViewIdRef.current || "").trim();
-    if (!value || value === lastPersistedRef.current) return;
-    lastPersistedRef.current = value;
-    saveUserSetting(settingKeyFor(pageScopeRef.current), value).catch(() => {});
-  }, []);
+  useEffect(
+    () => () => {
+      if (persistTimerRef.current != null) {
+        window.clearTimeout(persistTimerRef.current);
+        persistTimerRef.current = null;
+      }
+      const value = String(activeViewIdRef.current || "").trim();
+      if (!value || value === lastPersistedRef.current) return;
+      lastPersistedRef.current = value;
+      saveUserSetting(settingKeyFor(pageScopeRef.current), value).catch(() => {});
+    },
+    [],
+  );
 
-  const setActiveViewId = useCallback(next => {
-    userPickedRef.current = true;
-    setActiveViewIdState(prev => {
-      const value = typeof next === "function" ? next(prev) : next;
-      const normalized = String(value || "").trim();
-      if (normalized) writeLastTicketViewId(pageScope, normalized, userId);
-      return value;
-    });
-  }, [pageScope, userId]);
+  const setActiveViewId = useCallback(
+    (next) => {
+      userPickedRef.current = true;
+      setActiveViewIdState((prev) => {
+        const value = typeof next === "function" ? next(prev) : next;
+        const normalized = String(value || "").trim();
+        if (normalized) writeLastTicketViewId(pageScope, normalized, userId);
+        return value;
+      });
+    },
+    [pageScope, userId],
+  );
 
   return [activeViewId, setActiveViewId];
 }

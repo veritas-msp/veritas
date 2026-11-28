@@ -17,17 +17,19 @@ export default function UiKitTable({
   /** Sous thead sticky — typiquement hauteur ligne en-tête tableList (2.85rem) */
   fadeTopInset = null,
   header = null,
-  stableScrollbar = false
+  stableScrollbar = false,
 }) {
   const shellClass = [
     styles.tableShell,
     fill ? styles.tableShellFill : "",
-    inset ? styles.tableShellInset : ""
+    inset ? styles.tableShellInset : "",
   ]
     .filter(Boolean)
     .join(" ");
   return (
-    <div className={`${styles.tableBlock}${fill ? ` ${styles.tableBlockFill}` : ""}${className ? ` ${className}` : ""}`}>
+    <div
+      className={`${styles.tableBlock}${fill ? ` ${styles.tableBlockFill}` : ""}${className ? ` ${className}` : ""}`}
+    >
       <UiKitScrollFadeShell
         className={shellClass}
         deps={deps}

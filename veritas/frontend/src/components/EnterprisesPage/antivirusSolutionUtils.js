@@ -1,23 +1,37 @@
 import { fetchClientModules, saveClientModules } from "../../api/clients";
-import { syncBitdefenderCompany, fetchGravityZoneDashboard, fetchBitdefenderStatistics, fetchBitdefenderEnrichedEndpoints } from "../../api/clientBitdefender";
+import {
+  syncBitdefenderCompany,
+  fetchGravityZoneDashboard,
+  fetchBitdefenderStatistics,
+  fetchBitdefenderEnrichedEndpoints,
+} from "../../api/clientBitdefender";
 import { getAntivirusProvider, inferProviderIdFromSolution } from "./antivirusFormConfig";
 import { buildAntivirusEventLogUpdate, normalizeAntivirusEventLog } from "./antivirusEventLogUtils";
 const DEFAULT_SOLUTION_NAME = "GravityZone BitDefender";
 const BITDEFENDER_BRAND_NAME = "BITDEFENDER";
-const GENERIC_BITDEFENDER_LABELS = new Set(["bitdefender", "bitdefender gravityzone", "gravityzone bitdefender", "gravityzone"]);
+const GENERIC_BITDEFENDER_LABELS = new Set([
+  "bitdefender",
+  "bitdefender gravityzone",
+  "gravityzone bitdefender",
+  "gravityzone",
+]);
 
 export function createAntivirusSolutionId() {
   if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") {
     return crypto.randomUUID();
   }
-  return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, c => {
+  return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, (c) => {
     const r = (Math.random() * 16) | 0;
     const v = c === "x" ? r : (r & 0x3) | 0x8;
     return v.toString(16);
   });
 }
 function normalizeLabelKey(value) {
-  return String(value || "").toLowerCase().replace(/[-_]/g, " ").replace(/\s+/g, " ").trim();
+  return String(value || "")
+    .toLowerCase()
+    .replace(/[-_]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
 }
 function isGenericBitdefenderLabel(value) {
   return GENERIC_BITDEFENDER_LABELS.has(normalizeLabelKey(value));
@@ -25,7 +39,13 @@ function isGenericBitdefenderLabel(value) {
 function resolveAntivirusTenantLabel(item) {
   const normalized = normalizeAntivirusItem(item) || item;
   if (!normalized) return null;
-  const candidates = [normalized.companyName, normalized.syncData?.company?.name, normalized.nom, normalized.name, normalized.solution];
+  const candidates = [
+    normalized.companyName,
+    normalized.syncData?.company?.name,
+    normalized.nom,
+    normalized.name,
+    normalized.solution,
+  ];
   for (const value of candidates) {
     const text = (value || "").trim();
     if (!text || isGenericBitdefenderLabel(text)) continue;
@@ -51,8 +71,15 @@ export function getAntivirusSolutionModeLabel(solution) {
   return "Tenant global";
 }
 export function canonicalizeAntivirusMappingMode(solution) {
-  const raw = String(solution?.mappingMode || "").trim().toLowerCase();
-  if (raw === "dedicated" || raw.includes("dedicated") || raw.includes("dédié") || raw.includes("dedie")) {
+  const raw = String(solution?.mappingMode || "")
+    .trim()
+    .toLowerCase();
+  if (
+    raw === "dedicated" ||
+    raw.includes("dedicated") ||
+    raw.includes("dédié") ||
+    raw.includes("dedie")
+  ) {
     return "dedicated";
   }
   if (
@@ -73,21 +100,35 @@ export function formatAntivirusSolutionLabel(solution) {
   if (!normalized) return "Solution antivirus";
   const providerId = normalized.providerId || (normalized.companyId ? "bitdefender" : "manual");
   if (providerId === "bitdefender") return BITDEFENDER_BRAND_NAME;
-  return resolveAntivirusTenantLabel(normalized) || normalized.solution || normalized.nom || normalized.name || "Solution antivirus";
+  return (
+    resolveAntivirusTenantLabel(normalized) ||
+    normalized.solution ||
+    normalized.nom ||
+    normalized.name ||
+    "Solution antivirus"
+  );
 }
 export function formatAntivirusSolutionSummary(solution) {
   const normalized = normalizeAntivirusItem(solution);
   const providerId = normalized?.providerId || (normalized?.companyId ? "bitdefender" : "manual");
-  const providerName = providerId === "bitdefender" ? BITDEFENDER_BRAND_NAME : providerId === "manual" ? "Autre solution" : providerId;
+  const providerName =
+    providerId === "bitdefender"
+      ? BITDEFENDER_BRAND_NAME
+      : providerId === "manual"
+        ? "Autre solution"
+        : providerId;
   const tenantLabel = resolveAntivirusTenantLabel(normalized || solution);
-  const label = providerId === "bitdefender" ? providerName : tenantLabel || formatAntivirusSolutionLabel(normalized || solution);
+  const label =
+    providerId === "bitdefender"
+      ? providerName
+      : tenantLabel || formatAntivirusSolutionLabel(normalized || solution);
   const mode = getAntivirusSolutionModeLabel(normalized || solution);
   return {
     label,
     mode,
     providerName,
     providerId,
-    tenantLabel
+    tenantLabel,
   };
 }
 export function resolveAntivirusProductName(solution) {
@@ -104,28 +145,37 @@ export function resolveAntivirusProductName(solution) {
   return DEFAULT_SOLUTION_NAME;
 }
 export function listOverviewAntivirusSolutions(solutions = []) {
-  return (solutions || []).filter(item => Boolean(normalizeAntivirusItem(item)?.companyId));
+  return (solutions || []).filter((item) => Boolean(normalizeAntivirusItem(item)?.companyId));
 }
 export function normalizeAntivirusItem(item) {
   if (!item) return null;
   const companyId = item.companyId || item.company_id || item.syncData?.company?.id || null;
-  const hasManualHints = item.mappingMode === "manual" || item.isManual === true || item.providerId === "manual";
-  const providerId = item.providerId || (companyId ? "bitdefender" : hasManualHints ? "manual" : inferProviderIdFromSolution(item));
-  const isManualEntry = hasManualHints || !companyId && providerId === "manual";
+  const hasManualHints =
+    item.mappingMode === "manual" || item.isManual === true || item.providerId === "manual";
+  const providerId =
+    item.providerId ||
+    (companyId ? "bitdefender" : hasManualHints ? "manual" : inferProviderIdFromSolution(item));
+  const isManualEntry = hasManualHints || (!companyId && providerId === "manual");
   const mappingMode = canonicalizeAntivirusMappingMode({
     ...item,
     companyId,
     providerId,
-    isManual: item.isManual ?? isManualEntry
+    isManual: item.isManual ?? isManualEntry,
   });
   return {
     ...item,
     companyId,
-    companyName: item.companyName || item.syncData?.company?.name || item.solution || item.nom || item.name || null,
+    companyName:
+      item.companyName ||
+      item.syncData?.company?.name ||
+      item.solution ||
+      item.nom ||
+      item.name ||
+      null,
     providerId: providerId || null,
     mappingMode,
     isManual: item.isManual ?? (mappingMode === "manual" || isManualEntry),
-    bitdefenderTenantId: item.bitdefenderTenantId || null
+    bitdefenderTenantId: item.bitdefenderTenantId || null,
   };
 }
 export function isAntivirusConfigured(item) {
@@ -133,8 +183,15 @@ export function isAntivirusConfigured(item) {
   if (!normalized) return false;
   if (normalized.companyId) return true;
   const label = (normalized.solution || normalized.nom || normalized.name || "").trim();
-  const hasLicenseMeta = String(normalized.licencesTotales ?? "").trim() || String(normalized.licencesUtilisees ?? "").trim() || String(normalized.expiration ?? "").trim();
-  if (normalized.mappingMode === "manual" || normalized.isManual || normalized.providerId === "manual") {
+  const hasLicenseMeta =
+    String(normalized.licencesTotales ?? "").trim() ||
+    String(normalized.licencesUtilisees ?? "").trim() ||
+    String(normalized.expiration ?? "").trim();
+  if (
+    normalized.mappingMode === "manual" ||
+    normalized.isManual ||
+    normalized.providerId === "manual"
+  ) {
     return Boolean(label || hasLicenseMeta);
   }
   if (label || hasLicenseMeta) return true;
@@ -146,9 +203,14 @@ export function isManualAntivirusSolution(item) {
   return isAntivirusConfigured(normalized);
 }
 export function listConfiguredAntivirusSolutions(client, antivirusItems = [], modulesData = null) {
-  const sources = [...extractAntivirusSolutionsFromModules(modulesData || {
-    equipements: client?.equipements
-  }), ...(antivirusItems || []).map(item => normalizeAntivirusItem(item)).filter(Boolean)];
+  const sources = [
+    ...extractAntivirusSolutionsFromModules(
+      modulesData || {
+        equipements: client?.equipements,
+      },
+    ),
+    ...(antivirusItems || []).map((item) => normalizeAntivirusItem(item)).filter(Boolean),
+  ];
   const seen = new Set();
   const configured = [];
   for (const item of sources) {
@@ -166,7 +228,7 @@ export function isClientAntivirusConfigured(client, antivirusItems = [], modules
 export function extractAntivirusSolutionsFromModules(modulesData) {
   const list = modulesData?.equipements?.Antivirus?.solutions;
   if (!Array.isArray(list)) return [];
-  return list.map(solution => normalizeAntivirusItem(solution)).filter(Boolean);
+  return list.map((solution) => normalizeAntivirusItem(solution)).filter(Boolean);
 }
 function buildConfiguredDedupeKey(item) {
   if (item.companyId) {
@@ -190,18 +252,31 @@ export function mergeAntivirusSources(apiItems = [], modulesData) {
     if (!key) continue;
     merged.set(String(key), {
       ...merged.get(String(key)),
-      ...item
+      ...item,
     });
   }
   return [...merged.values()];
 }
-export function resolveAntivirusItemForBrick(brick, antivirusItems = [], client, modulesData = null) {
-  const configured = listConfiguredAntivirusSolutions(client, [...(brick?.items || []), ...(antivirusItems || [])], modulesData);
+export function resolveAntivirusItemForBrick(
+  brick,
+  antivirusItems = [],
+  client,
+  modulesData = null,
+) {
+  const configured = listConfiguredAntivirusSolutions(
+    client,
+    [...(brick?.items || []), ...(antivirusItems || [])],
+    modulesData,
+  );
   return configured[0] || null;
 }
 function solutionMatches(a, b) {
   if (a.companyId && b.companyId) {
-    return String(a.companyId) === String(b.companyId) && (a.mappingMode || "reseller") === (b.mappingMode || "reseller") && (a.bitdefenderTenantId || null) === (b.bitdefenderTenantId || null);
+    return (
+      String(a.companyId) === String(b.companyId) &&
+      (a.mappingMode || "reseller") === (b.mappingMode || "reseller") &&
+      (a.bitdefenderTenantId || null) === (b.bitdefenderTenantId || null)
+    );
   }
   if (a.id != null && b.id != null && String(a.id) === String(b.id)) return true;
   const nameA = (a.solution || a.nom || a.name || "").trim().toLowerCase();
@@ -210,29 +285,31 @@ function solutionMatches(a, b) {
 }
 export async function removeAntivirusSolution(clientId, solution) {
   const normalized = normalizeAntivirusItem(solution);
-  if (!clientId || !normalized?.companyId && !solution?.id && !solution?.solution) {
+  if (!clientId || (!normalized?.companyId && !solution?.id && !solution?.solution)) {
     throw new Error("Antivirus association not found.");
   }
   const modulesData = await fetchClientModules(clientId);
   const existingEquipements = modulesData?.equipements || {};
   const antivirusEquipement = existingEquipements.Antivirus || {};
-  const existingSolutions = Array.isArray(antivirusEquipement.solutions) ? antivirusEquipement.solutions : [];
-  const remaining = existingSolutions.filter(entry => !solutionMatches(entry, normalized));
+  const existingSolutions = Array.isArray(antivirusEquipement.solutions)
+    ? antivirusEquipement.solutions
+    : [];
+  const remaining = existingSolutions.filter((entry) => !solutionMatches(entry, normalized));
   await saveClientModules(clientId, {
     modules: modulesData?.modules || {
-      Monitoring: true
+      Monitoring: true,
     },
     modules_monitoring: {
       ...(modulesData?.modules_monitoring || {}),
-      Antivirus: remaining.length > 0
+      Antivirus: remaining.length > 0,
     },
     equipements: {
       ...existingEquipements,
       Antivirus: {
         ...antivirusEquipement,
-        solutions: remaining
-      }
-    }
+        solutions: remaining,
+      },
+    },
   });
   return remaining;
 }
@@ -246,7 +323,9 @@ export async function reorderAntivirusSolutions(clientId, orderedItems = []) {
   const reordered = [];
   for (const item of orderedItems) {
     const normalized = normalizeAntivirusItem(item);
-    const matchIndex = raw.findIndex((entry, index) => !used.has(index) && solutionMatches(entry, normalized));
+    const matchIndex = raw.findIndex(
+      (entry, index) => !used.has(index) && solutionMatches(entry, normalized),
+    );
     if (matchIndex >= 0) {
       used.add(matchIndex);
       reordered.push(raw[matchIndex]);
@@ -257,21 +336,21 @@ export async function reorderAntivirusSolutions(clientId, orderedItems = []) {
   });
   await saveClientModules(clientId, {
     modules: modulesData?.modules || {
-      Monitoring: true
+      Monitoring: true,
     },
     modules_monitoring: {
       ...(modulesData?.modules_monitoring || {}),
-      Antivirus: reordered.length > 0
+      Antivirus: reordered.length > 0,
     },
     equipements: {
       ...existingEquipements,
       Antivirus: {
         ...antivirusEquipement,
-        solutions: reordered
-      }
-    }
+        solutions: reordered,
+      },
+    },
   });
-  return reordered.map(entry => normalizeAntivirusItem(entry)).filter(Boolean);
+  return reordered.map((entry) => normalizeAntivirusItem(entry)).filter(Boolean);
 }
 function normalizeExpirationDate(rawDate) {
   if (!rawDate) return "";
@@ -288,19 +367,29 @@ export async function fetchFullAntivirusSyncExtra(companyId, credentialContext) 
   const [dashboard, statisticsRes, enrichedRes] = await Promise.all([
     fetchGravityZoneDashboard(companyId, credentialContext),
     fetchBitdefenderStatistics(companyId, credentialContext).catch(ignoreUnlessAbort),
-    fetchBitdefenderEnrichedEndpoints(companyId, credentialContext).catch(ignoreUnlessAbort)
+    fetchBitdefenderEnrichedEndpoints(companyId, credentialContext).catch(ignoreUnlessAbort),
   ]);
   if (!dashboard) {
-    throw new Error("Dashboard GravityZone inaccessible — mêmes données que la page détail indisponibles.");
+    throw new Error(
+      "Dashboard GravityZone inaccessible — mêmes données que la page détail indisponibles.",
+    );
   }
   return {
     dashboard,
     statistics: statisticsRes?.statistics || null,
     enrichedEndpoints: enrichedRes?.endpoints || null,
-    enrichedSummary: enrichedRes?.summary || null
+    enrichedSummary: enrichedRes?.summary || null,
   };
 }
-export function formatAntivirusSyncPayload(syncData, companyId, companyName, mappingMode, bitdefenderTenantId, providerId = "bitdefender", extra = {}) {
+export function formatAntivirusSyncPayload(
+  syncData,
+  companyId,
+  companyName,
+  mappingMode,
+  bitdefenderTenantId,
+  providerId = "bitdefender",
+  extra = {},
+) {
   const provider = getAntivirusProvider(providerId);
   const solutionLabel = provider?.solutionName || DEFAULT_SOLUTION_NAME;
   const dashLicense = extra?.dashboard?.sections?.license?.data;
@@ -320,11 +409,13 @@ export function formatAntivirusSyncPayload(syncData, companyId, companyName, map
   const endpointsList = syncData?.endpoints?.list || [];
   const mergedLicense = {
     ...(license || {}),
-    ...(dashLicense ? {
-      totalLicenses: dashLicense.total ?? license?.totalLicenses,
-      usedLicenses: dashLicense.used ?? license?.usedLicenses,
-      expirationDate: dashLicense.expirationDate ?? license?.expirationDate
-    } : {})
+    ...(dashLicense
+      ? {
+          totalLicenses: dashLicense.total ?? license?.totalLicenses,
+          usedLicenses: dashLicense.used ?? license?.usedLicenses,
+          expirationDate: dashLicense.expirationDate ?? license?.expirationDate,
+        }
+      : {}),
   };
   return {
     solution: solutionLabel,
@@ -336,7 +427,7 @@ export function formatAntivirusSyncPayload(syncData, companyId, companyName, map
     licencesTotales,
     licencesUtilisees,
     expiration,
-    endpoints: endpointsList.map(ep => ({
+    endpoints: endpointsList.map((ep) => ({
       id: ep.id,
       name: ep.name || "Sans nom",
       ip: ep.ip || "",
@@ -344,7 +435,7 @@ export function formatAntivirusSyncPayload(syncData, companyId, companyName, map
       machineType: ep.machineType,
       operatingSystem: ep.operatingSystem || "",
       fqdn: ep.fqdn || "",
-      isManaged: ep.isManaged || false
+      isManaged: ep.isManaged || false,
     })),
     syncData: {
       license: Object.keys(mergedLicense).length ? mergedLicense : null,
@@ -355,13 +446,11 @@ export function formatAntivirusSyncPayload(syncData, companyId, companyName, map
       enrichedEndpoints: extra.enrichedEndpoints || null,
       enrichedSummary: extra.enrichedSummary || null,
       eventLog: normalizeAntivirusEventLog(extra.eventLog),
-      lastSync: new Date().toISOString()
-    }
+      lastSync: new Date().toISOString(),
+    },
   };
 }
-export async function syncAndPersistAntivirusSolution(clientId, solution, {
-  signal
-} = {}) {
+export async function syncAndPersistAntivirusSolution(clientId, solution, { signal } = {}) {
   const normalized = normalizeAntivirusItem(solution);
   if (!clientId || !normalized?.companyId) {
     throw new Error("Solution GravityZone introuvable.");
@@ -371,7 +460,7 @@ export async function syncAndPersistAntivirusSolution(clientId, solution, {
     clientId,
     bitdefenderTenantId: normalized.bitdefenderTenantId,
     mappingMode,
-    signal
+    signal,
   };
   const companyId = normalized.companyId;
   // Align with detail page: GravityZone dashboard/statistics/enriched first (required),
@@ -382,44 +471,68 @@ export async function syncAndPersistAntivirusSolution(clientId, solution, {
     throw new Error(syncResult.error || "Sync failed");
   }
   const providerId = normalized.providerId || "bitdefender";
-  const companyName = syncResult.data?.company?.name || syncExtra.dashboard?.sections?.company?.data?.name || normalized.companyName || normalized.solution || "";
+  const companyName =
+    syncResult.data?.company?.name ||
+    syncExtra.dashboard?.sections?.company?.data?.name ||
+    normalized.companyName ||
+    normalized.solution ||
+    "";
   const { eventLog } = buildAntivirusEventLogUpdate(
     normalized.syncData?.eventLog,
     normalized.syncData?.enrichedEndpoints,
-    syncExtra.enrichedEndpoints
+    syncExtra.enrichedEndpoints,
   );
-  const updatedPayload = formatAntivirusSyncPayload(syncResult.data, companyId, companyName, mappingMode, normalized.bitdefenderTenantId, providerId, {
-    ...syncExtra,
-    eventLog
-  });
+  const updatedPayload = formatAntivirusSyncPayload(
+    syncResult.data,
+    companyId,
+    companyName,
+    mappingMode,
+    normalized.bitdefenderTenantId,
+    providerId,
+    {
+      ...syncExtra,
+      eventLog,
+    },
+  );
   const modulesData = await fetchClientModules(clientId, {
-    signal
+    signal,
   });
   const existingEquipements = modulesData?.equipements || {};
   const antivirusEquipement = existingEquipements.Antivirus || {};
-  const existingSolutions = Array.isArray(antivirusEquipement.solutions) ? antivirusEquipement.solutions : [];
-  const hasMatch = existingSolutions.some(entry => solutionMatches(entry, normalized));
-  const finalSolutions = hasMatch ? existingSolutions.map(entry => solutionMatches(entry, normalized) ? {
-    ...entry,
-    ...updatedPayload,
-    id: entry.id ?? normalized.id
-  } : entry) : [...existingSolutions, {
-    id: normalized.id ?? createAntivirusSolutionId(),
-    ...updatedPayload
-  }];
+  const existingSolutions = Array.isArray(antivirusEquipement.solutions)
+    ? antivirusEquipement.solutions
+    : [];
+  const hasMatch = existingSolutions.some((entry) => solutionMatches(entry, normalized));
+  const finalSolutions = hasMatch
+    ? existingSolutions.map((entry) =>
+        solutionMatches(entry, normalized)
+          ? {
+              ...entry,
+              ...updatedPayload,
+              id: entry.id ?? normalized.id,
+            }
+          : entry,
+      )
+    : [
+        ...existingSolutions,
+        {
+          id: normalized.id ?? createAntivirusSolutionId(),
+          ...updatedPayload,
+        },
+      ];
   await saveClientModules(clientId, {
     modules: modulesData?.modules || {
-      Monitoring: true
+      Monitoring: true,
     },
     modules_monitoring: {
-      Antivirus: finalSolutions.length > 0
+      Antivirus: finalSolutions.length > 0,
     },
     equipements: {
       Antivirus: {
         ...antivirusEquipement,
-        solutions: finalSolutions
-      }
-    }
+        solutions: finalSolutions,
+      },
+    },
   });
   return {
     syncResult,
@@ -428,7 +541,7 @@ export async function syncAndPersistAntivirusSolution(clientId, solution, {
     enrichedSummary: syncExtra.enrichedSummary,
     enrichedEndpoints: syncExtra.enrichedEndpoints,
     eventLog,
-    updatedPayload
+    updatedPayload,
   };
 }
 
@@ -441,43 +554,45 @@ export async function persistAntivirusEventLog(clientId, solution, eventLog, { s
   const modulesData = await fetchClientModules(clientId, { signal });
   const existingEquipements = modulesData?.equipements || {};
   const antivirusEquipement = existingEquipements.Antivirus || {};
-  const existingSolutions = Array.isArray(antivirusEquipement.solutions) ? antivirusEquipement.solutions : [];
+  const existingSolutions = Array.isArray(antivirusEquipement.solutions)
+    ? antivirusEquipement.solutions
+    : [];
   const nextLog = normalizeAntivirusEventLog(eventLog);
-  const hasMatch = existingSolutions.some(entry => solutionMatches(entry, normalized));
+  const hasMatch = existingSolutions.some((entry) => solutionMatches(entry, normalized));
   if (!hasMatch) {
     throw new Error("Solution antivirus introuvable pour enregistrer le journal.");
   }
-  const finalSolutions = existingSolutions.map(entry => {
+  const finalSolutions = existingSolutions.map((entry) => {
     if (!solutionMatches(entry, normalized)) return entry;
     return {
       ...entry,
       syncData: {
         ...(entry.syncData || {}),
-        eventLog: nextLog
-      }
+        eventLog: nextLog,
+      },
     };
   });
   await saveClientModules(clientId, {
     modules: modulesData?.modules || {
-      Monitoring: true
+      Monitoring: true,
     },
     modules_monitoring: {
       ...(modulesData?.modules_monitoring || {}),
-      Antivirus: finalSolutions.length > 0
+      Antivirus: finalSolutions.length > 0,
     },
     equipements: {
       ...existingEquipements,
       Antivirus: {
         ...antivirusEquipement,
-        solutions: finalSolutions
-      }
-    }
+        solutions: finalSolutions,
+      },
+    },
   });
   return nextLog;
 }
 function groupFleetItemsByClient(items = []) {
   const groups = new Map();
-  items.forEach(item => {
+  items.forEach((item) => {
     if (item?.clientId == null) return;
     if (!groups.has(item.clientId)) groups.set(item.clientId, []);
     groups.get(item.clientId).push(item);
@@ -492,7 +607,7 @@ function antivirusItemMatches(entry, item) {
 }
 function applyAntivirusBulkFields(entry, fields = {}) {
   const next = {
-    ...entry
+    ...entry,
   };
   if (Object.prototype.hasOwnProperty.call(fields, "expiration")) {
     next.expiration = fields.expiration || "";
@@ -512,31 +627,35 @@ export async function bulkPatchAntivirusSolutions(items = [], fields = {}) {
       const modulesData = await fetchClientModules(clientId);
       const existingEquipements = modulesData?.equipements || {};
       const antivirusEquipement = existingEquipements.Antivirus || {};
-      const existingSolutions = Array.isArray(antivirusEquipement.solutions) ? antivirusEquipement.solutions : [];
+      const existingSolutions = Array.isArray(antivirusEquipement.solutions)
+        ? antivirusEquipement.solutions
+        : [];
       let matched = 0;
-      const nextSolutions = existingSolutions.map(entry => {
-        if (!group.some(item => antivirusItemMatches(entry, item))) return entry;
+      const nextSolutions = existingSolutions.map((entry) => {
+        if (!group.some((item) => antivirusItemMatches(entry, item))) return entry;
         matched += 1;
         return applyAntivirusBulkFields(entry, fields);
       });
-      const unmatched = group.filter(item => !existingSolutions.some(entry => antivirusItemMatches(entry, item)));
+      const unmatched = group.filter(
+        (item) => !existingSolutions.some((entry) => antivirusItemMatches(entry, item)),
+      );
       failed.push(...unmatched);
       if (matched === 0) continue;
       await saveClientModules(clientId, {
         modules: modulesData?.modules || {
-          Monitoring: true
+          Monitoring: true,
         },
         modules_monitoring: {
           ...(modulesData?.modules_monitoring || {}),
-          Antivirus: nextSolutions.length > 0
+          Antivirus: nextSolutions.length > 0,
         },
         equipements: {
           ...existingEquipements,
           Antivirus: {
             ...antivirusEquipement,
-            solutions: nextSolutions
-          }
-        }
+            solutions: nextSolutions,
+          },
+        },
       });
       updated += matched;
     } catch {
@@ -545,7 +664,7 @@ export async function bulkPatchAntivirusSolutions(items = [], fields = {}) {
   }
   return {
     updated,
-    failed
+    failed,
   };
 }
 export async function bulkRemoveAntivirusSolutions(items = []) {
@@ -557,27 +676,33 @@ export async function bulkRemoveAntivirusSolutions(items = []) {
       const modulesData = await fetchClientModules(clientId);
       const existingEquipements = modulesData?.equipements || {};
       const antivirusEquipement = existingEquipements.Antivirus || {};
-      const existingSolutions = Array.isArray(antivirusEquipement.solutions) ? antivirusEquipement.solutions : [];
-      const remaining = existingSolutions.filter(entry => !group.some(item => antivirusItemMatches(entry, item)));
+      const existingSolutions = Array.isArray(antivirusEquipement.solutions)
+        ? antivirusEquipement.solutions
+        : [];
+      const remaining = existingSolutions.filter(
+        (entry) => !group.some((item) => antivirusItemMatches(entry, item)),
+      );
       const removed = existingSolutions.length - remaining.length;
-      const unmatched = group.filter(item => !existingSolutions.some(entry => antivirusItemMatches(entry, item)));
+      const unmatched = group.filter(
+        (item) => !existingSolutions.some((entry) => antivirusItemMatches(entry, item)),
+      );
       failed.push(...unmatched);
       if (removed === 0) continue;
       await saveClientModules(clientId, {
         modules: modulesData?.modules || {
-          Monitoring: true
+          Monitoring: true,
         },
         modules_monitoring: {
           ...(modulesData?.modules_monitoring || {}),
-          Antivirus: remaining.length > 0
+          Antivirus: remaining.length > 0,
         },
         equipements: {
           ...existingEquipements,
           Antivirus: {
             ...antivirusEquipement,
-            solutions: remaining
-          }
-        }
+            solutions: remaining,
+          },
+        },
       });
       deleted += removed;
     } catch {
@@ -586,7 +711,7 @@ export async function bulkRemoveAntivirusSolutions(items = []) {
   }
   return {
     deleted,
-    failed
+    failed,
   };
 }
 export function buildAntivirusDetailNavigationPayload(client, solution) {
@@ -598,6 +723,6 @@ export function buildAntivirusDetailNavigationPayload(client, solution) {
     clientId: client?.id ?? solution?.clientId ?? null,
     clientName: client?.name ?? solution?.clientName ?? null,
     productName,
-    solution: productName
+    solution: productName,
   };
 }

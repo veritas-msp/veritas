@@ -4,19 +4,27 @@ import { body, param, validationResult } from "express-validator";
 import { pool } from "../database/db.js";
 import { publicKnowledgeRateLimit } from "../middleware/rateLimit.js";
 import { normalizeVisibilityRules } from "../services/salesFormConditions.js";
-import { applyFormTicketTargets, normalizeTicketTargetsConfig, parseTicketTargetsFromRow, resolveMatchingRules } from "../services/salesFormTicketTargets.js";
+import {
+  applyFormTicketTargets,
+  normalizeTicketTargetsConfig,
+  parseTicketTargetsFromRow,
+  resolveMatchingRules,
+} from "../services/salesFormTicketTargets.js";
 
 const router = express.Router();
 router.use(publicKnowledgeRateLimit);
 
-const SLUG = param("slug").isString().isLength({ min: 2, max: 120 }).matches(/^[a-z0-9]+(?:-[a-z0-9]+)*$/i);
+const SLUG = param("slug")
+  .isString()
+  .isLength({ min: 2, max: 120 })
+  .matches(/^[a-z0-9]+(?:-[a-z0-9]+)*$/i);
 
 function validationErrorOrNull(req, res) {
   const errors = validationResult(req);
   if (!errors.isEmpty()) {
     res.status(400).json({
       error: errors.array()[0]?.msg || "Invalid data",
-      details: errors.array()
+      details: errors.array(),
     });
     return true;
   }
@@ -27,7 +35,14 @@ function mapPublicField(row) {
   if (!row || row.enabled === false) return null;
   const fieldType = String(row.field_type || "");
   // Anonymous public forms cannot resolve authenticated entity lookups.
-  if (fieldType === "file" || fieldType === "user" || fieldType === "contact" || fieldType === "client" || fieldType === "equipment" || fieldType === "site") {
+  if (
+    fieldType === "file" ||
+    fieldType === "user" ||
+    fieldType === "contact" ||
+    fieldType === "client" ||
+    fieldType === "equipment" ||
+    fieldType === "site"
+  ) {
     return null;
   }
   let options = row.options;
@@ -55,7 +70,7 @@ function mapPublicField(row) {
     placeholder: row.placeholder || "",
     options: Array.isArray(options) ? options : [],
     visibilityRules: normalizeVisibilityRules(visibilityRules),
-    displayOrder: Number(row.display_order || 0)
+    displayOrder: Number(row.display_order || 0),
   };
 }
 
@@ -67,7 +82,7 @@ async function loadPublicFormBySlug(slug) {
         AND enabled = TRUE
         AND lower(public_slug) = lower($1)
       LIMIT 1`,
-    [String(slug || "").trim()]
+    [String(slug || "").trim()],
   );
   if (!formResult.rows[0]) return null;
   const form = formResult.rows[0];
@@ -77,7 +92,7 @@ async function loadPublicFormBySlug(slug) {
       WHERE form_id = $1
         AND enabled = TRUE
       ORDER BY display_order ASC, id ASC`,
-    [form.id]
+    [form.id],
   );
   return {
     id: form.id,
@@ -90,28 +105,41 @@ async function loadPublicFormBySlug(slug) {
     publicSlug: form.public_slug,
     ticketTargets: parseTicketTargetsFromRow(form),
     fields: (fieldsResult.rows || []).map(mapPublicField).filter(Boolean),
-    allowAttachments: false
+    allowAttachments: false,
   };
 }
 
 function hashAnswer(answer) {
-  return crypto.createHash("sha256").update(String(answer || "").trim().toLowerCase()).digest("hex");
+  return crypto
+    .createHash("sha256")
+    .update(
+      String(answer || "")
+        .trim()
+        .toLowerCase(),
+    )
+    .digest("hex");
 }
 
 async function createTicketFromPublicForm({ form, values, displayValues, fieldLabels, meta }) {
   const title = String(meta.title || "").trim() || form.label;
-  const description = String(meta.description || "").trim() || `Soumission publique · ${form.label}`;
+  const description =
+    String(meta.description || "").trim() || `Soumission publique · ${form.label}`;
   const formFieldValues = values && typeof values === "object" ? values : {};
   const targetsConfig = normalizeTicketTargetsConfig(form.ticketTargets);
   const matchedRules = resolveMatchingRules(targetsConfig, formFieldValues);
-  const rulesToApply = matchedRules.length > 0 ? matchedRules : [{
-    id: "default",
-    label: "Default",
-    targets: {
-      priority: "medium",
-      type: form.kind
-    }
-  }];
+  const rulesToApply =
+    matchedRules.length > 0
+      ? matchedRules
+      : [
+          {
+            id: "default",
+            label: "Default",
+            targets: {
+              priority: "medium",
+              type: form.kind,
+            },
+          },
+        ];
 
   const createdTickets = [];
   for (const rule of rulesToApply) {
@@ -133,10 +161,20 @@ async function createTicketFromPublicForm({ form, values, displayValues, fieldLa
       displayValues: displayValues && typeof displayValues === "object" ? displayValues : {},
       fieldLabels: fieldLabels && typeof fieldLabels === "object" ? fieldLabels : {},
       targetRuleId: rule.id || null,
-      targetRuleLabel: rule.label || null
+      targetRuleLabel: rule.label || null,
     };
 
-    const columns = ["title", "description", "status", "priority", "type", "category", "channel", "created_at", "updated_at"];
+    const columns = [
+      "title",
+      "description",
+      "status",
+      "priority",
+      "type",
+      "category",
+      "channel",
+      "created_at",
+      "updated_at",
+    ];
     const valuesSql = ["$1", "$2", "'open'", "$3", "$4", "$5", "'web'", "NOW()", "NOW()"];
     const params = [title, description, ticketPriority, ticketType, ticketCategory];
     let p = 6;
@@ -145,7 +183,7 @@ async function createTicketFromPublicForm({ form, values, displayValues, fieldLa
       `SELECT 1
          FROM information_schema.columns
         WHERE table_name = 'v_b_tickets' AND column_name = 'support_form_data'
-        LIMIT 1`
+        LIMIT 1`,
     );
     if (hasSupportFormData.rows.length) {
       columns.push("support_form_data");
@@ -157,7 +195,7 @@ async function createTicketFromPublicForm({ form, values, displayValues, fieldLa
       `INSERT INTO v_b_tickets (${columns.join(", ")})
        VALUES (${valuesSql.join(", ")})
        RETURNING id, ticket_number, title, type, category, priority, status, created_at`,
-      params
+      params,
     );
     const ticket = insert.rows[0];
     try {
@@ -198,12 +236,12 @@ router.get("/:slug/captcha", [SLUG], async (req, res) => {
     await pool.query(
       `INSERT INTO v_b_support_form_captcha_challenges (id, form_id, answer_hash, expires_at)
        VALUES ($1, $2, $3, NOW() + INTERVAL '10 minutes')`,
-      [challengeId, form.id, hashAnswer(answer)]
+      [challengeId, form.id, hashAnswer(answer)],
     );
     return res.json({
       challengeId,
       question: `${a} + ${b} = ?`,
-      expiresInSec: 600
+      expiresInSec: 600,
     });
   } catch (err) {
     console.error("[GET /public/support-forms/:slug/captcha]", err);
@@ -224,7 +262,7 @@ router.post(
     body("phone").optional().isString(),
     body("values").optional().isObject(),
     body("displayValues").optional().isObject(),
-    body("fieldLabels").optional().isObject()
+    body("fieldLabels").optional().isObject(),
   ],
   async (req, res) => {
     if (validationErrorOrNull(req, res)) return;
@@ -241,18 +279,28 @@ router.post(
             AND form_id = $2
             AND expires_at >= NOW()
           LIMIT 1`,
-        [challengeId, form.id]
+        [challengeId, form.id],
       );
       if (!challenge.rows[0] || challenge.rows[0].answer_hash !== hashAnswer(captchaAnswer)) {
         return res.status(400).json({ error: "Captcha invalid or expired" });
       }
-      await pool.query(`DELETE FROM v_b_support_form_captcha_challenges WHERE id = $1`, [challengeId]);
+      await pool.query(`DELETE FROM v_b_support_form_captcha_challenges WHERE id = $1`, [
+        challengeId,
+      ]);
 
       const values = req.body.values && typeof req.body.values === "object" ? req.body.values : {};
       // Strip any file-like payloads for safety
-      Object.keys(values).forEach(key => {
-        const field = form.fields.find(f => f.fieldKey === key);
-        if (!field || field.fieldType === "file" || field.fieldType === "user" || field.fieldType === "contact" || field.fieldType === "client" || field.fieldType === "equipment" || field.fieldType === "site") {
+      Object.keys(values).forEach((key) => {
+        const field = form.fields.find((f) => f.fieldKey === key);
+        if (
+          !field ||
+          field.fieldType === "file" ||
+          field.fieldType === "user" ||
+          field.fieldType === "contact" ||
+          field.fieldType === "client" ||
+          field.fieldType === "equipment" ||
+          field.fieldType === "site"
+        ) {
           delete values[key];
         }
       });
@@ -267,24 +315,24 @@ router.post(
           description: req.body.description,
           name: req.body.name,
           email: req.body.email,
-          phone: req.body.phone
-        }
+          phone: req.body.phone,
+        },
       });
 
       return res.status(201).json({
         success: true,
         ticketCount: tickets.length,
-        tickets: tickets.map(t => ({
+        tickets: tickets.map((t) => ({
           id: t.id,
           ticketNumber: t.ticket_number,
-          title: t.title
-        }))
+          title: t.title,
+        })),
       });
     } catch (err) {
       console.error("[POST /public/support-forms/:slug/submit]", err);
       return res.status(500).json({ error: "Error submitting form" });
     }
-  }
+  },
 );
 
 export default router;

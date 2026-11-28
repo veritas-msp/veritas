@@ -10,7 +10,7 @@ function formatCommentDate(value) {
     day: "2-digit",
     month: "short",
     hour: "2-digit",
-    minute: "2-digit"
+    minute: "2-digit",
   });
 }
 
@@ -23,17 +23,19 @@ function formatTicketDateTime(value) {
     month: "2-digit",
     year: "numeric",
     hour: "2-digit",
-    minute: "2-digit"
+    minute: "2-digit",
   });
 }
 
 function ticketCardDetails(comment) {
-  const firstLine = String(comment?.text || "").split("\n")[0].trim();
+  const firstLine = String(comment?.text || "")
+    .split("\n")[0]
+    .trim();
   return {
     title: comment?.ticketTitle || firstLine || "Ticket",
     subject: comment?.ticketSubject || "",
     category: comment?.ticketCategory || comment?.author || "Support",
-    when: formatTicketDateTime(comment?.createdAt)
+    when: formatTicketDateTime(comment?.createdAt),
   };
 }
 
@@ -60,7 +62,7 @@ export default function BuilderCommentsPane({
   onChangeEditingText,
   onSaveEdit,
   onCancelEdit,
-  onDelete
+  onDelete,
 }) {
   const textareaRef = useRef(null);
   const paneRef = useRef(null);
@@ -69,10 +71,10 @@ export default function BuilderCommentsPane({
 
   const itemComments = useMemo(() => {
     return comments.filter(
-      comment =>
+      (comment) =>
         comment.moduleKey === stepKey ||
         comment.equipmentKey === stepKey ||
-        (comment.scope === "general" && !comment.moduleKey)
+        (comment.scope === "general" && !comment.moduleKey),
     );
   }, [comments, stepKey]);
 
@@ -87,7 +89,7 @@ export default function BuilderCommentsPane({
     textareaRef.current.focus({ preventScroll: true });
   }, [target?.equipmentKey, targetingItem]);
 
-  const handleSubmit = event => {
+  const handleSubmit = (event) => {
     event?.preventDefault?.();
     onPublish?.();
   };
@@ -113,7 +115,7 @@ export default function BuilderCommentsPane({
             <p>Aucune note pour le moment.</p>
           </div>
         ) : (
-          itemComments.map(comment => {
+          itemComments.map((comment) => {
             const isEquipment = comment.scope === "equipment";
             const isEditing =
               editingComment &&
@@ -124,7 +126,9 @@ export default function BuilderCommentsPane({
             const isTicket = Boolean(comment.isTicketComment);
             const ticket = isTicket ? ticketCardDetails(comment) : null;
             const linkedToStep =
-              !comment.equipmentKey || comment.equipmentKey === stepKey || comment.scope === "general";
+              !comment.equipmentKey ||
+              comment.equipmentKey === stepKey ||
+              comment.scope === "general";
             const scopeLabel = linkedToStep
               ? `Étape · ${stepLabel}`
               : itemDisplayName(comment.referenceLabel) || "Matériel";
@@ -136,7 +140,9 @@ export default function BuilderCommentsPane({
                 {isTicket ? (
                   <>
                     <div className={styles.commentsPaneCardTop}>
-                      <span className={`${styles.commentsPaneScope} ${styles.commentsPaneScopeTicket}`}>
+                      <span
+                        className={`${styles.commentsPaneScope} ${styles.commentsPaneScopeTicket}`}
+                      >
                         <Icon icon="mdi:ticket-outline" aria-hidden />
                         Ticket
                       </span>
@@ -168,7 +174,9 @@ export default function BuilderCommentsPane({
                         />
                         {scopeLabel}
                       </span>
-                      <time className={styles.commentsPaneWhen}>{formatCommentDate(comment.createdAt)}</time>
+                      <time className={styles.commentsPaneWhen}>
+                        {formatCommentDate(comment.createdAt)}
+                      </time>
                     </div>
                     <p className={styles.commentsPaneAuthor}>{comment.author || "Vous"}</p>
                     {isEditing ? (
@@ -177,7 +185,7 @@ export default function BuilderCommentsPane({
                           rows={3}
                           className={styles.commentsPaneTextarea}
                           value={editingComment.text ?? ""}
-                          onChange={event => onChangeEditingText?.(event.target.value)}
+                          onChange={(event) => onChangeEditingText?.(event.target.value)}
                         />
                         <div className={styles.commentsPaneActions}>
                           <button
@@ -188,7 +196,11 @@ export default function BuilderCommentsPane({
                           >
                             Enregistrer
                           </button>
-                          <button type="button" className={styles.commentsPaneGhost} onClick={onCancelEdit}>
+                          <button
+                            type="button"
+                            className={styles.commentsPaneGhost}
+                            onClick={onCancelEdit}
+                          >
                             Annuler
                           </button>
                         </div>
@@ -260,13 +272,11 @@ export default function BuilderCommentsPane({
                 : "Écrire une note pour le rapport"
             }
             placeholder={
-              targetingItem
-                ? `Note liée à ${targetName}…`
-                : "Écrire une note pour le rapport…"
+              targetingItem ? `Note liée à ${targetName}…` : "Écrire une note pour le rapport…"
             }
             value={pendingText}
-            onChange={event => onPendingChange?.(event.target.value)}
-            onKeyDown={event => {
+            onChange={(event) => onPendingChange?.(event.target.value)}
+            onKeyDown={(event) => {
               if ((event.metaKey || event.ctrlKey) && event.key === "Enter") handleSubmit(event);
             }}
           />

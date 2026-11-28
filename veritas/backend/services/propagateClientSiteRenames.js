@@ -4,7 +4,7 @@ import { PURGE_HARDWARE_FAMILIES } from "../utils/equipmentPurgeList.js";
 const VIDEO_SURVEILLANCE_TABLES = [
   "v_b_clients_m_videosurveillance",
   "v_b_clients_m_camera",
-  "v_b_clients_m_cameras"
+  "v_b_clients_m_cameras",
 ];
 
 const EXTRA_TABLES = ["v_b_clients_m_custom_equipment"];
@@ -31,7 +31,7 @@ function parseSites(raw) {
         return {
           id: `legacy-${index}`,
           name,
-          index
+          index,
         };
       }
       if (typeof site !== "object") return null;
@@ -87,8 +87,8 @@ export function detectClientSiteRenames(previousSites, nextSites) {
     if (matchedPrev.has(i) || matchedNext.has(i)) continue;
     const oldSite = prev[i];
     const newSite = next[i];
-    const oldNameStillExists = next.some(site => site.name === oldSite.name);
-    const newNameAlreadyExisted = prev.some(site => site.name === newSite.name);
+    const oldNameStillExists = next.some((site) => site.name === oldSite.name);
+    const newNameAlreadyExisted = prev.some((site) => site.name === newSite.name);
     if (oldNameStillExists || newNameAlreadyExisted) continue;
     matchedPrev.add(i);
     matchedNext.add(i);
@@ -97,12 +97,12 @@ export function detectClientSiteRenames(previousSites, nextSites) {
 
   const disappeared = prev
     .filter((_, index) => !matchedPrev.has(index))
-    .map(site => site.name)
-    .filter(name => !next.some(site => site.name === name));
+    .map((site) => site.name)
+    .filter((name) => !next.some((site) => site.name === name));
   const appeared = next
     .filter((_, index) => !matchedNext.has(index))
-    .map(site => site.name)
-    .filter(name => !prev.some(site => site.name === name));
+    .map((site) => site.name)
+    .filter((name) => !prev.some((site) => site.name === name));
 
   if (disappeared.length === 1 && appeared.length === 1) {
     pushRename(renames, seenFrom, disappeared[0], appeared[0]);
@@ -112,18 +112,15 @@ export function detectClientSiteRenames(previousSites, nextSites) {
 }
 
 async function tableExists(tableName) {
-  const result = await pool.query(
-    `SELECT to_regclass($1) AS reg`,
-    [`public.${tableName}`]
-  );
+  const result = await pool.query(`SELECT to_regclass($1) AS reg`, [`public.${tableName}`]);
   return Boolean(result.rows[0]?.reg);
 }
 
 function buildEquipmentTables() {
   const tables = [
-    ...PURGE_HARDWARE_FAMILIES.map(item => item.table),
+    ...PURGE_HARDWARE_FAMILIES.map((item) => item.table),
     ...VIDEO_SURVEILLANCE_TABLES,
-    ...EXTRA_TABLES
+    ...EXTRA_TABLES,
   ];
   return [...new Set(tables.filter(Boolean))];
 }
@@ -139,7 +136,7 @@ function buildLocationSetExpression(toParam) {
 
 function buildLocationMatchClause(fromParam) {
   return LOCATION_KEYS.map(
-    key => `NULLIF(BTRIM(COALESCE(data->>'${key}', '')), '') = ${fromParam}`
+    (key) => `NULLIF(BTRIM(COALESCE(data->>'${key}', '')), '') = ${fromParam}`,
   ).join("\n         OR ");
 }
 
@@ -155,7 +152,7 @@ async function renameLocationOnTable(table, clientId, fromName, toName) {
        AND (
          ${buildLocationMatchClause("$2")}
        )`,
-    [clientId, fromName, toName]
+    [clientId, fromName, toName],
   );
   return result.rowCount || 0;
 }
@@ -191,7 +188,7 @@ function levenshtein(a, b) {
       matrix[i][j] = Math.min(
         matrix[i - 1][j] + 1,
         matrix[i][j - 1] + 1,
-        matrix[i - 1][j - 1] + cost
+        matrix[i - 1][j - 1] + cost,
       );
     }
   }
@@ -222,7 +219,7 @@ async function collectEquipmentLocations(clientId, tables) {
          ) locs
          WHERE client_id = $1
            AND loc IS NOT NULL`,
-        [clientId]
+        [clientId],
       );
       for (const row of result.rows) {
         const location = String(row.location || "").trim();
@@ -240,7 +237,7 @@ async function collectEquipmentLocations(clientId, tables) {
  * Fixes leftovers when a rename was saved before cascade worked.
  */
 function detectOrphanLocationRepairs(orphanLocations, siteNames) {
-  const sites = (siteNames || []).map(name => String(name || "").trim()).filter(Boolean);
+  const sites = (siteNames || []).map((name) => String(name || "").trim()).filter(Boolean);
   const siteSet = new Set(sites);
   const repairs = [];
   const seenFrom = new Set();
@@ -248,10 +245,13 @@ function detectOrphanLocationRepairs(orphanLocations, siteNames) {
   for (const orphan of orphanLocations || []) {
     const from = String(orphan || "").trim();
     if (!from || siteSet.has(from) || seenFrom.has(from)) continue;
-    const candidates = sites.filter(site => {
+    const candidates = sites.filter((site) => {
       if (site === from) return false;
       const distance = levenshtein(from.toLowerCase(), site.toLowerCase());
-      const maxDistance = Math.max(1, Math.min(2, Math.floor(Math.max(from.length, site.length) / 8)));
+      const maxDistance = Math.max(
+        1,
+        Math.min(2, Math.floor(Math.max(from.length, site.length) / 8)),
+      );
       return distance > 0 && distance <= maxDistance;
     });
     if (candidates.length === 1) {
@@ -267,7 +267,7 @@ async function applyRenamePairs(clientId, renames, tables) {
   const tempPrefix = `__site_rename_${Date.now()}_`;
   const phase1 = renames.map((item, index) => ({
     ...item,
-    temp: `${tempPrefix}${index}`
+    temp: `${tempPrefix}${index}`,
   }));
 
   for (const item of phase1) {
@@ -311,16 +311,17 @@ export async function propagateClientSiteRenames(clientId, previousSites, nextSi
   let updatedRows = await applyRenamePairs(clientId, renames, tables);
 
   // Repair leftovers from older renames that never cascaded to equipment.
-  const nextNames = parseSites(nextSites).map(site => site.name);
+  const nextNames = parseSites(nextSites).map((site) => site.name);
   const equipmentLocations = await collectEquipmentLocations(clientId, tables);
-  const orphanRepairs = detectOrphanLocationRepairs(equipmentLocations, nextNames)
-    .filter(item => !renames.some(rename => rename.from === item.from));
+  const orphanRepairs = detectOrphanLocationRepairs(equipmentLocations, nextNames).filter(
+    (item) => !renames.some((rename) => rename.from === item.from),
+  );
   if (orphanRepairs.length) {
     updatedRows += await applyRenamePairs(clientId, orphanRepairs, tables);
   }
 
   return {
     renames: renames.length + orphanRepairs.length,
-    updatedRows
+    updatedRows,
   };
 }

@@ -70,12 +70,12 @@ async function runTick() {
     if (!decision.run) return;
 
     console.log(
-      `[monitoring-alert-poller] Starting fleet sync (interval=${decision.settings.syncIntervalMinutes} min)`
+      `[monitoring-alert-poller] Starting fleet sync (interval=${decision.settings.syncIntervalMinutes} min)`,
     );
     await runCheckmkFleetSync({
       trigger: "poller",
       force: false,
-      startedBy: "poller"
+      startedBy: "poller",
     });
   } catch (err) {
     console.error("[monitoring-alert-poller]", err?.message || err);
@@ -86,7 +86,9 @@ async function runTick() {
 
 export function startMonitoringAlertPoller() {
   if (timer) return;
-  console.log("[monitoring-alert-poller] Started (checks every 60s; sync cadence from Admin → CheckMK).");
+  console.log(
+    "[monitoring-alert-poller] Started (checks every 60s; sync cadence from Admin → CheckMK).",
+  );
   firstRunTimer = setTimeout(() => {
     runTick();
   }, FIRST_RUN_DELAY_MS);
@@ -102,7 +104,7 @@ export async function getMonitoringAlertPollerStatus() {
   const [lastPoller, lastManual, running] = await Promise.all([
     getLatestFinishedCheckmkSyncRun({ trigger: "poller" }).catch(() => null),
     getLatestFinishedCheckmkSyncRun({ trigger: "manual" }).catch(() => null),
-    Promise.resolve(isCheckmkFleetSyncRunning())
+    Promise.resolve(isCheckmkFleetSyncRunning()),
   ]);
   return {
     integrationEnabled: enabled,
@@ -115,6 +117,6 @@ export async function getMonitoringAlertPollerStatus() {
     lastPollerStatus: lastPoller?.status || null,
     lastManualAt: lastManual?.finishedAt || lastManual?.startedAt || null,
     lastManualStatus: lastManual?.status || null,
-    lastManualStartedBy: lastManual?.details?.startedBy || null
+    lastManualStartedBy: lastManual?.details?.startedBy || null,
   };
 }

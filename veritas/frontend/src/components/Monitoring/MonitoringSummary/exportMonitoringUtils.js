@@ -2,39 +2,39 @@ import JSZip from "jszip";
 import { saveAs } from "file-saver";
 function getSectionIdFromTitle(title) {
   const sectionMap = {
-    'Internet': 'internet-section',
-    'Servers': 'serveurs-section',
-    'Storage': 'stockage-section',
-    'Firewalls': 'firewalls-section',
-    'Switches': 'switch-section',
-    'WiFi Access Points': 'wifi-section',
-    'Backup': 'sauvegarde-section',
-    'Antivirus': 'antivirus-section',
-    'Antispam': 'antispam-section',
-    'Domain Names': 'ndd-section',
-    'Office 365': 'office365-section'
+    Internet: "internet-section",
+    Servers: "serveurs-section",
+    Storage: "stockage-section",
+    Firewalls: "firewalls-section",
+    Switches: "switch-section",
+    "WiFi Access Points": "wifi-section",
+    Backup: "sauvegarde-section",
+    Antivirus: "antivirus-section",
+    Antispam: "antispam-section",
+    "Domain Names": "ndd-section",
+    "Office 365": "office365-section",
   };
   return sectionMap[title] || null;
 }
 async function convertImageToBase64(img) {
-  return new Promise(resolve => {
-    if (!img.src || img.src.startsWith('data:')) {
+  return new Promise((resolve) => {
+    if (!img.src || img.src.startsWith("data:")) {
       resolve(null);
       return;
     }
-    const canvas = document.createElement('canvas');
-    const ctx = canvas.getContext('2d');
+    const canvas = document.createElement("canvas");
+    const ctx = canvas.getContext("2d");
     const tempImg = new Image();
-    tempImg.crossOrigin = 'anonymous';
+    tempImg.crossOrigin = "anonymous";
     tempImg.onload = () => {
       try {
         canvas.width = tempImg.width;
         canvas.height = tempImg.height;
         ctx.drawImage(tempImg, 0, 0);
-        const dataURL = canvas.toDataURL('image/png');
+        const dataURL = canvas.toDataURL("image/png");
         resolve(dataURL);
       } catch (error) {
-        console.warn('Error converting image to base64:', error);
+        console.warn("Error converting image to base64:", error);
         resolve(null);
       }
     };
@@ -47,29 +47,29 @@ async function convertImageToBase64(img) {
 async function generateReportHTML(ref, config, reportType) {
   const content = ref.current;
   if (!content) return "";
-  await new Promise(resolve => setTimeout(resolve, 300));
+  await new Promise((resolve) => setTimeout(resolve, 300));
   const reportLabels = {
-    'infrastructure': 'INFRASTRUCTURE',
-    'cybersecurite': 'CYBERSECURITY',
-    'services': 'SERVICES'
+    infrastructure: "INFRASTRUCTURE",
+    cybersecurite: "CYBERSECURITY",
+    services: "SERVICES",
   };
   const reportColors = {
-    'infrastructure': '#3b82f6',
-    'cybersecurite': '#ef4444',
-    'services': '#8b5cf6'
+    infrastructure: "#3b82f6",
+    cybersecurite: "#ef4444",
+    services: "#8b5cf6",
   };
   const clone = content.cloneNode(true);
-  clone.classList.remove('dark');
-  clone.querySelectorAll('[class*="dark"]').forEach(el => {
+  clone.classList.remove("dark");
+  clone.querySelectorAll('[class*="dark"]').forEach((el) => {
     const classes = Array.from(el.classList);
-    const darkClasses = classes.filter(c => c.includes('dark'));
-    darkClasses.forEach(dc => el.classList.remove(dc));
+    const darkClasses = classes.filter((c) => c.includes("dark"));
+    darkClasses.forEach((dc) => el.classList.remove(dc));
   });
   const elementsToRemove = clone.querySelectorAll(".export-exclude, .toolbar, [class*='toolbar']");
-  elementsToRemove.forEach(el => el.remove());
-  clone.querySelectorAll('[data-variant]').forEach(btn => btn.remove());
-  const reportLabelForTitle = reportLabels[reportType] || 'MONITORING';
-  const reportColorForTitle = reportColors[reportType] || '#000000';
+  elementsToRemove.forEach((el) => el.remove());
+  clone.querySelectorAll("[data-variant]").forEach((btn) => btn.remove());
+  const reportLabelForTitle = reportLabels[reportType] || "MONITORING";
+  const reportColorForTitle = reportColors[reportType] || "#000000";
   const existingTitle = clone.querySelector('[class*="reportHeroTitle"]');
   if (existingTitle) {
     existingTitle.innerHTML = reportLabelForTitle;
@@ -85,152 +85,166 @@ async function generateReportHTML(ref, config, reportType) {
   }
   const moduleSections = clone.querySelectorAll('[class*="scrollSection"]');
   moduleSections.forEach((section, index) => {
-    const moduleTitle = section.querySelector('[class*="moduleTitle"], [class*="sectionTitle"], h2, h3');
+    const moduleTitle = section.querySelector(
+      '[class*="moduleTitle"], [class*="sectionTitle"], h2, h3',
+    );
     if (moduleTitle) {
       const titleText = moduleTitle.textContent.trim();
-      const sectionId = `module-${titleText.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')}`;
+      const sectionId = `module-${titleText
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, "-")
+        .replace(/^-|-$/g, "")}`;
       section.id = sectionId;
-      section.setAttribute('data-module-section', sectionId);
+      section.setAttribute("data-module-section", sectionId);
     } else {
       section.id = `module-section-${index}`;
     }
   });
-  clone.querySelectorAll('[class*="moduleBtn"], [class*="moduleNav"], [class*="moduleButtonsRow"], [class*="moduleButtonsWrapper"], [class*="moduleNavCluster"]').forEach(button => {
-    button.remove();
-  });
+  clone
+    .querySelectorAll(
+      '[class*="moduleBtn"], [class*="moduleNav"], [class*="moduleButtonsRow"], [class*="moduleButtonsWrapper"], [class*="moduleNavCluster"]',
+    )
+    .forEach((button) => {
+      button.remove();
+    });
   const infrastructureSection = clone.querySelector('[class*="internetPinned"]');
   const cybersecuriteSection = clone.querySelector('[class*="cybersecuritePinned"]');
   const servicesSection = clone.querySelector('[class*="servicesPinned"]');
-  if (reportType === 'infrastructure') {
+  if (reportType === "infrastructure") {
     if (cybersecuriteSection) cybersecuriteSection.remove();
     if (servicesSection) servicesSection.remove();
     if (infrastructureSection) {
-      infrastructureSection.style.display = '';
-      infrastructureSection.style.visibility = 'visible';
+      infrastructureSection.style.display = "";
+      infrastructureSection.style.visibility = "visible";
     }
-  } else if (reportType === 'cybersecurite') {
+  } else if (reportType === "cybersecurite") {
     if (infrastructureSection) infrastructureSection.remove();
     if (servicesSection) servicesSection.remove();
     if (cybersecuriteSection) {
-      cybersecuriteSection.style.display = '';
-      cybersecuriteSection.style.visibility = 'visible';
+      cybersecuriteSection.style.display = "";
+      cybersecuriteSection.style.visibility = "visible";
     }
-  } else if (reportType === 'services') {
+  } else if (reportType === "services") {
     if (infrastructureSection) infrastructureSection.remove();
     if (cybersecuriteSection) cybersecuriteSection.remove();
     if (servicesSection) {
-      servicesSection.style.display = '';
-      servicesSection.style.visibility = 'visible';
+      servicesSection.style.display = "";
+      servicesSection.style.visibility = "visible";
     }
   }
-  clone.querySelectorAll('[class*="materialCard"]').forEach(card => {
+  clone.querySelectorAll('[class*="materialCard"]').forEach((card) => {
     const content = card.querySelector('[class*="materialContent"]');
     if (content) {
-      content.style.cssText = 'display: block !important; opacity: 1 !important; visibility: visible !important;';
+      content.style.cssText =
+        "display: block !important; opacity: 1 !important; visibility: visible !important;";
     }
     const toggleIcons = card.querySelectorAll('[class*="toggleIcon"]');
-    toggleIcons.forEach(icon => icon.remove());
+    toggleIcons.forEach((icon) => icon.remove());
     const headers = card.querySelectorAll('[class*="materialHeader"]');
-    headers.forEach(header => {
-      header.style.cursor = 'default';
+    headers.forEach((header) => {
+      header.style.cursor = "default";
       header.onclick = null;
     });
   });
-  clone.querySelectorAll('[class*="clickableModule"]').forEach(moduleItem => {
+  clone.querySelectorAll('[class*="clickableModule"]').forEach((moduleItem) => {
     const moduleTitle = moduleItem.querySelector('[class*="moduleTitle"]');
     if (moduleTitle) {
       const title = moduleTitle.textContent;
       const sectionId = getSectionIdFromTitle(title);
       if (sectionId) {
-        const link = document.createElement('a');
+        const link = document.createElement("a");
         link.href = `#${sectionId}`;
         link.className = moduleItem.className;
-        link.style.textDecoration = 'none';
-        link.style.color = 'inherit';
-        link.style.display = 'block';
-        link.style.cursor = 'pointer';
+        link.style.textDecoration = "none";
+        link.style.color = "inherit";
+        link.style.display = "block";
+        link.style.cursor = "pointer";
         link.innerHTML = moduleItem.innerHTML;
         moduleItem.parentNode.replaceChild(link, moduleItem);
       }
     }
   });
-  const allImages = clone.querySelectorAll('img');
+  const allImages = clone.querySelectorAll("img");
   for (const img of allImages) {
-    if (img.src && !img.src.startsWith('data:') && (img.src.includes('/assets/') || img.src.includes('assets/') || img.src.includes('icons/'))) {
+    if (
+      img.src &&
+      !img.src.startsWith("data:") &&
+      (img.src.includes("/assets/") || img.src.includes("assets/") || img.src.includes("icons/"))
+    ) {
       try {
         const base64 = await convertImageToBase64(img);
         if (base64) {
           img.src = base64;
         }
       } catch (error) {
-        console.warn('Error converting image:', img.src, error);
+        console.warn("Error converting image:", img.src, error);
       }
     }
   }
-  clone.querySelectorAll('[class*="moduleIcon"]').forEach(icon => {
+  clone.querySelectorAll('[class*="moduleIcon"]').forEach((icon) => {
     if (icon.src) {
       const currentSrc = icon.src;
-      if (currentSrc.includes('/assets/')) {
+      if (currentSrc.includes("/assets/")) {
         icon.src = currentSrc;
-      } else if (currentSrc.includes('assets/')) {
-        icon.src = '/' + currentSrc;
+      } else if (currentSrc.includes("assets/")) {
+        icon.src = "/" + currentSrc;
       }
-      icon.style.display = 'block';
-      icon.style.width = '32px';
-      icon.style.height = '32px';
-      icon.style.objectFit = 'contain';
+      icon.style.display = "block";
+      icon.style.width = "32px";
+      icon.style.height = "32px";
+      icon.style.objectFit = "contain";
     }
   });
   const internetTitleWrapper = clone.querySelector('[class*="internetTitleWrapper"]');
   if (internetTitleWrapper) {
-    internetTitleWrapper.style.marginTop = 'calc(10rem - 5rem)';
+    internetTitleWrapper.style.marginTop = "calc(10rem - 5rem)";
   }
   const firewallTitleWrapper = clone.querySelector('[class*="firewallTitleWrapper"]');
   if (firewallTitleWrapper) {
-    firewallTitleWrapper.style.marginTop = 'calc(10rem - 5rem)';
+    firewallTitleWrapper.style.marginTop = "calc(10rem - 5rem)";
   }
   const serverTitleWrapper = clone.querySelector('[class*="serverTitleWrapper"]');
   if (serverTitleWrapper) {
-    serverTitleWrapper.style.marginTop = 'calc(10rem - 5rem)';
+    serverTitleWrapper.style.marginTop = "calc(10rem - 5rem)";
   }
-  const chartCanvases = clone.querySelectorAll('canvas');
+  const chartCanvases = clone.querySelectorAll("canvas");
   for (const canvas of chartCanvases) {
     try {
-      const ctx = canvas.getContext('2d');
+      const ctx = canvas.getContext("2d");
       const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
-      const hasContent = imageData.data.some(pixel => pixel !== 0);
+      const hasContent = imageData.data.some((pixel) => pixel !== 0);
       if (hasContent) {
-        const dataURL = canvas.toDataURL('image/png');
-        const img = document.createElement('img');
+        const dataURL = canvas.toDataURL("image/png");
+        const img = document.createElement("img");
         img.src = dataURL;
-        img.style.width = '100%';
-        img.style.height = 'auto';
-        img.style.maxWidth = '400px';
-        img.style.display = 'block';
-        img.style.margin = '0 auto';
-        img.alt = 'Exported chart';
+        img.style.width = "100%";
+        img.style.height = "auto";
+        img.style.maxWidth = "400px";
+        img.style.display = "block";
+        img.style.margin = "0 auto";
+        img.alt = "Exported chart";
         if (canvas.parentNode) {
           canvas.parentNode.replaceChild(img, canvas);
         }
       } else {
-        const fallback = document.createElement('div');
-        fallback.textContent = '[Chart loading]';
-        fallback.style.textAlign = 'center';
-        fallback.style.padding = '20px';
-        fallback.style.color = '#6b7280';
-        fallback.style.fontStyle = 'italic';
+        const fallback = document.createElement("div");
+        fallback.textContent = "[Chart loading]";
+        fallback.style.textAlign = "center";
+        fallback.style.padding = "20px";
+        fallback.style.color = "#6b7280";
+        fallback.style.fontStyle = "italic";
         if (canvas.parentNode) {
           canvas.parentNode.replaceChild(fallback, canvas);
         }
       }
     } catch (error) {
-      console.warn('Error converting chart:', error);
-      const fallback = document.createElement('div');
-      fallback.textContent = '[Chart not available in export]';
-      fallback.style.textAlign = 'center';
-      fallback.style.padding = '20px';
-      fallback.style.color = '#6b7280';
-      fallback.style.fontStyle = 'italic';
+      console.warn("Error converting chart:", error);
+      const fallback = document.createElement("div");
+      fallback.textContent = "[Chart not available in export]";
+      fallback.style.textAlign = "center";
+      fallback.style.padding = "20px";
+      fallback.style.color = "#6b7280";
+      fallback.style.fontStyle = "italic";
       if (canvas.parentNode) {
         canvas.parentNode.replaceChild(fallback, canvas);
       }
@@ -245,8 +259,8 @@ async function generateReportHTML(ref, config, reportType) {
       }
     } catch {}
   }
-  const clientName = config?.client?.name || 'CLIENT';
-  const reportLabel = reportLabels[reportType] || 'MONITORING';
+  const clientName = config?.client?.name || "CLIENT";
+  const reportLabel = reportLabels[reportType] || "MONITORING";
   const documentTitle = `${clientName} - ${reportLabel} REPORT`;
   const html = `
   <!DOCTYPE html>
@@ -336,139 +350,148 @@ async function generateReportHTML(ref, config, reportType) {
 export async function exportMonitoringAsHTML(ref, config) {
   const content = ref.current;
   if (!content) return "";
-  await new Promise(resolve => setTimeout(resolve, 300));
+  await new Promise((resolve) => setTimeout(resolve, 300));
   const infrastructureSection = content.querySelector('[class*="internetPinned"]');
   if (infrastructureSection) {
-    infrastructureSection.setAttribute('data-report-section', 'infrastructure');
+    infrastructureSection.setAttribute("data-report-section", "infrastructure");
   }
   const cybersecuriteSection = content.querySelector('[class*="cybersecuritePinned"]');
   if (cybersecuriteSection) {
-    cybersecuriteSection.setAttribute('data-report-section', 'cybersecurite');
+    cybersecuriteSection.setAttribute("data-report-section", "cybersecurite");
   }
   const servicesSection = content.querySelector('[class*="servicesPinned"]');
   if (servicesSection) {
-    servicesSection.setAttribute('data-report-section', 'services');
+    servicesSection.setAttribute("data-report-section", "services");
   }
   const clone = content.cloneNode(true);
-  clone.classList.remove('dark');
-  clone.querySelectorAll('[class*="dark"]').forEach(el => {
+  clone.classList.remove("dark");
+  clone.querySelectorAll('[class*="dark"]').forEach((el) => {
     const classes = Array.from(el.classList);
-    const darkClasses = classes.filter(c => c.includes('dark'));
-    darkClasses.forEach(dc => el.classList.remove(dc));
+    const darkClasses = classes.filter((c) => c.includes("dark"));
+    darkClasses.forEach((dc) => el.classList.remove(dc));
   });
   const elementsToRemove = clone.querySelectorAll(".export-exclude, .toolbar, [class*='toolbar']");
-  elementsToRemove.forEach(el => el.remove());
-  clone.querySelectorAll('[class*="moduleBtn"], [class*="moduleNav"], [class*="moduleButtonsRow"], [class*="moduleButtonsWrapper"], [class*="moduleNavCluster"]').forEach(button => {
-    button.remove();
-  });
-  clone.querySelectorAll('[class*="materialCard"]').forEach(card => {
+  elementsToRemove.forEach((el) => el.remove());
+  clone
+    .querySelectorAll(
+      '[class*="moduleBtn"], [class*="moduleNav"], [class*="moduleButtonsRow"], [class*="moduleButtonsWrapper"], [class*="moduleNavCluster"]',
+    )
+    .forEach((button) => {
+      button.remove();
+    });
+  clone.querySelectorAll('[class*="materialCard"]').forEach((card) => {
     const content = card.querySelector('[class*="materialContent"]');
     if (content) {
-      content.style.cssText = 'display: block !important; opacity: 1 !important; visibility: visible !important;';
+      content.style.cssText =
+        "display: block !important; opacity: 1 !important; visibility: visible !important;";
     }
     const toggleIcons = card.querySelectorAll('[class*="toggleIcon"]');
-    toggleIcons.forEach(icon => icon.remove());
+    toggleIcons.forEach((icon) => icon.remove());
     const headers = card.querySelectorAll('[class*="materialHeader"]');
-    headers.forEach(header => {
-      header.style.cursor = 'default';
+    headers.forEach((header) => {
+      header.style.cursor = "default";
       header.onclick = null;
     });
   });
-  clone.querySelectorAll('[class*="clickableModule"]').forEach(moduleItem => {
+  clone.querySelectorAll('[class*="clickableModule"]').forEach((moduleItem) => {
     const moduleTitle = moduleItem.querySelector('[class*="moduleTitle"]');
     if (moduleTitle) {
       const title = moduleTitle.textContent;
       const sectionId = getSectionIdFromTitle(title);
       if (sectionId) {
-        const link = document.createElement('a');
+        const link = document.createElement("a");
         link.href = `#${sectionId}`;
         link.className = moduleItem.className;
-        link.style.textDecoration = 'none';
-        link.style.color = 'inherit';
-        link.style.display = 'block';
-        link.style.cursor = 'pointer';
+        link.style.textDecoration = "none";
+        link.style.color = "inherit";
+        link.style.display = "block";
+        link.style.cursor = "pointer";
         link.innerHTML = moduleItem.innerHTML;
         moduleItem.parentNode.replaceChild(link, moduleItem);
       }
     }
   });
-  const allImages = clone.querySelectorAll('img');
+  const allImages = clone.querySelectorAll("img");
   for (const img of allImages) {
-    if (img.src && !img.src.startsWith('data:') && (img.src.includes('/assets/') || img.src.includes('assets/') || img.src.includes('icons/'))) {
+    if (
+      img.src &&
+      !img.src.startsWith("data:") &&
+      (img.src.includes("/assets/") || img.src.includes("assets/") || img.src.includes("icons/"))
+    ) {
       try {
         const base64 = await convertImageToBase64(img);
         if (base64) {
           img.src = base64;
         }
       } catch (error) {
-        console.warn('Error converting image:', img.src, error);
+        console.warn("Error converting image:", img.src, error);
       }
     }
   }
-  clone.querySelectorAll('[class*="moduleIcon"]').forEach(icon => {
+  clone.querySelectorAll('[class*="moduleIcon"]').forEach((icon) => {
     if (icon.src) {
       const currentSrc = icon.src;
-      if (currentSrc.includes('/assets/')) {
+      if (currentSrc.includes("/assets/")) {
         icon.src = currentSrc;
-      } else if (currentSrc.includes('assets/')) {
-        icon.src = '/' + currentSrc;
+      } else if (currentSrc.includes("assets/")) {
+        icon.src = "/" + currentSrc;
       }
-      icon.style.display = 'block';
-      icon.style.width = '32px';
-      icon.style.height = '32px';
-      icon.style.objectFit = 'contain';
+      icon.style.display = "block";
+      icon.style.width = "32px";
+      icon.style.height = "32px";
+      icon.style.objectFit = "contain";
     }
   });
   const internetTitleWrapper = clone.querySelector('[class*="internetTitleWrapper"]');
   if (internetTitleWrapper) {
-    internetTitleWrapper.style.marginTop = 'calc(10rem - 5rem)';
+    internetTitleWrapper.style.marginTop = "calc(10rem - 5rem)";
   }
   const firewallTitleWrapper = clone.querySelector('[class*="firewallTitleWrapper"]');
   if (firewallTitleWrapper) {
-    firewallTitleWrapper.style.marginTop = 'calc(10rem - 5rem)';
+    firewallTitleWrapper.style.marginTop = "calc(10rem - 5rem)";
   }
   const serverTitleWrapper = clone.querySelector('[class*="serverTitleWrapper"]');
   if (serverTitleWrapper) {
-    serverTitleWrapper.style.marginTop = 'calc(10rem - 5rem)';
+    serverTitleWrapper.style.marginTop = "calc(10rem - 5rem)";
   }
-  const chartCanvases = clone.querySelectorAll('canvas');
+  const chartCanvases = clone.querySelectorAll("canvas");
   for (const canvas of chartCanvases) {
     try {
-      const ctx = canvas.getContext('2d');
+      const ctx = canvas.getContext("2d");
       const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
-      const hasContent = imageData.data.some(pixel => pixel !== 0);
+      const hasContent = imageData.data.some((pixel) => pixel !== 0);
       if (hasContent) {
-        const dataURL = canvas.toDataURL('image/png');
-        const img = document.createElement('img');
+        const dataURL = canvas.toDataURL("image/png");
+        const img = document.createElement("img");
         img.src = dataURL;
-        img.style.width = '100%';
-        img.style.height = 'auto';
-        img.style.maxWidth = '400px';
-        img.style.display = 'block';
-        img.style.margin = '0 auto';
-        img.alt = 'Exported chart';
+        img.style.width = "100%";
+        img.style.height = "auto";
+        img.style.maxWidth = "400px";
+        img.style.display = "block";
+        img.style.margin = "0 auto";
+        img.alt = "Exported chart";
         if (canvas.parentNode) {
           canvas.parentNode.replaceChild(img, canvas);
         }
       } else {
-        const fallback = document.createElement('div');
-        fallback.textContent = '[Chart loading]';
-        fallback.style.textAlign = 'center';
-        fallback.style.padding = '20px';
-        fallback.style.color = '#6b7280';
-        fallback.style.fontStyle = 'italic';
+        const fallback = document.createElement("div");
+        fallback.textContent = "[Chart loading]";
+        fallback.style.textAlign = "center";
+        fallback.style.padding = "20px";
+        fallback.style.color = "#6b7280";
+        fallback.style.fontStyle = "italic";
         if (canvas.parentNode) {
           canvas.parentNode.replaceChild(fallback, canvas);
         }
       }
     } catch (error) {
-      console.warn('Error converting chart:', error);
-      const fallback = document.createElement('div');
-      fallback.textContent = '[Chart not available in export]';
-      fallback.style.textAlign = 'center';
-      fallback.style.padding = '20px';
-      fallback.style.color = '#6b7280';
-      fallback.style.fontStyle = 'italic';
+      console.warn("Error converting chart:", error);
+      const fallback = document.createElement("div");
+      fallback.textContent = "[Chart not available in export]";
+      fallback.style.textAlign = "center";
+      fallback.style.padding = "20px";
+      fallback.style.color = "#6b7280";
+      fallback.style.fontStyle = "italic";
       if (canvas.parentNode) {
         canvas.parentNode.replaceChild(fallback, canvas);
       }
@@ -483,7 +506,7 @@ export async function exportMonitoringAsHTML(ref, config) {
       }
     } catch {}
   }
-  const documentTitle = `${config?.client?.name || 'CLIENT'} - Monitoring ${config?.client?.reportPeriod || 'XXXX'}`;
+  const documentTitle = `${config?.client?.name || "CLIENT"} - Monitoring ${config?.client?.reportPeriod || "XXXX"}`;
   const html = `
   <!DOCTYPE html>
   <html lang="en">
@@ -560,72 +583,78 @@ export async function exportMonitoringAsHTML(ref, config) {
 export async function generateZIPBlob(ref, config, reportAvailability = {}) {
   try {
     if (!ref || !ref.current) {
-      throw new Error('Summary reference not available');
+      throw new Error("Summary reference not available");
     }
     if (!config) {
-      throw new Error('Configuration not available');
+      throw new Error("Configuration not available");
     }
     const zip = new JSZip();
-    const reports = [{
-      type: 'infrastructure',
-      label: 'INFRASTRUCTURE',
-      hasContent: reportAvailability.hasInfraContent !== false
-    }, {
-      type: 'cybersecurite',
-      label: 'CYBERSECURITY',
-      hasContent: reportAvailability.hasCyberContent !== false
-    }, {
-      type: 'services',
-      label: 'SERVICES',
-      hasContent: reportAvailability.hasServicesContent !== false
-    }];
+    const reports = [
+      {
+        type: "infrastructure",
+        label: "INFRASTRUCTURE",
+        hasContent: reportAvailability.hasInfraContent !== false,
+      },
+      {
+        type: "cybersecurite",
+        label: "CYBERSECURITY",
+        hasContent: reportAvailability.hasCyberContent !== false,
+      },
+      {
+        type: "services",
+        label: "SERVICES",
+        hasContent: reportAvailability.hasServicesContent !== false,
+      },
+    ];
     for (const report of reports) {
       if (!report.hasContent) {
         continue;
       }
       try {
         const html = await generateReportHTML(ref, config, report.type);
-        if (!html || html.trim() === '') {
+        if (!html || html.trim() === "") {
           continue;
         }
-        const clientName = (config?.client?.name || 'CLIENT').toUpperCase().replace(/\s+/g, '');
+        const clientName = (config?.client?.name || "CLIENT").toUpperCase().replace(/\s+/g, "");
         const fileName = `${clientName} - ${report.label} REPORT.html`;
         zip.file(fileName, html);
       } catch (error) {}
     }
     if (Object.keys(zip.files).length === 0) {
-      throw new Error('No report could be generated');
+      throw new Error("No report could be generated");
     }
     const zipBlob = await zip.generateAsync({
-      type: "blob"
+      type: "blob",
     });
     return zipBlob;
   } catch (error) {
-    console.error('❌ Error generating ZIP:', error);
+    console.error("❌ Error generating ZIP:", error);
     throw error;
   }
 }
 export async function exportMonitoringAsZIP(ref, config, reportAvailability = {}) {
   try {
     const zipBlob = await generateZIPBlob(ref, config, reportAvailability);
-    const formatDate = dateStr => {
+    const formatDate = (dateStr) => {
       try {
         const date = new Date(dateStr);
-        const day = String(date.getDate()).padStart(2, '0');
-        const month = String(date.getMonth() + 1).padStart(2, '0');
+        const day = String(date.getDate()).padStart(2, "0");
+        const month = String(date.getMonth() + 1).padStart(2, "0");
         const year = String(date.getFullYear()).slice(-2);
         return `${day}-${month}-${year}`;
       } catch {
         return dateStr;
       }
     };
-    let zipFileName = 'MONITORING REPORTS';
+    let zipFileName = "MONITORING REPORTS";
     if (config?.client?.checkmkPeriod?.start_time && config?.client?.checkmkPeriod?.end_time) {
       zipFileName = `FROM ${formatDate(config.client.checkmkPeriod.start_time)} TO ${formatDate(config.client.checkmkPeriod.end_time)}`;
     } else {
-      const reportPeriod = config?.client?.reportPeriod || '';
+      const reportPeriod = config?.client?.reportPeriod || "";
       if (reportPeriod) {
-        const dateMatch = reportPeriod.match(/(?:DU|FROM)\s+(\d{2}-\d{2}-\d{2,4})\s+(?:AU|TO)\s+(\d{2}-\d{2}-\d{2,4})/i);
+        const dateMatch = reportPeriod.match(
+          /(?:DU|FROM)\s+(\d{2}-\d{2}-\d{2,4})\s+(?:AU|TO)\s+(\d{2}-\d{2}-\d{2,4})/i,
+        );
         if (dateMatch) {
           zipFileName = `FROM ${dateMatch[1]} TO ${dateMatch[2]}`;
         } else {
@@ -634,19 +663,19 @@ export async function exportMonitoringAsZIP(ref, config, reportAvailability = {}
           if (dates && dates.length >= 2) {
             zipFileName = `FROM ${dates[0]} TO ${dates[1]}`;
           } else {
-            zipFileName = reportPeriod.replace(/[^a-zA-Z0-9\s-]/g, '').trim();
+            zipFileName = reportPeriod.replace(/[^a-zA-Z0-9\s-]/g, "").trim();
             if (!zipFileName) {
-              zipFileName = 'MONITORING REPORTS';
+              zipFileName = "MONITORING REPORTS";
             }
           }
         }
       }
     }
-    console.log('💾 Downloading ZIP:', `${zipFileName}.zip`);
+    console.log("💾 Downloading ZIP:", `${zipFileName}.zip`);
     saveAs(zipBlob, `${zipFileName}.zip`);
-    console.log('✅ Download started');
+    console.log("✅ Download started");
   } catch (error) {
-    console.error('❌ Error exporting ZIP:', error);
+    console.error("❌ Error exporting ZIP:", error);
     throw error;
   }
 }

@@ -1,6 +1,3 @@
-
-
-
 .detailPage {
   height: 100%;
   min-height: 0;
@@ -19,7 +16,6 @@
   padding: 1rem 1.5rem;
   padding-bottom: 3rem;
 }
-
 
 .header {
   display: flex;
@@ -71,11 +67,10 @@
 }
 
 .backButton:hover {
-  background-color: #13BA8E;
-  border-color: #13BA8E;
+  background-color: #13ba8e;
+  border-color: #13ba8e;
   color: #ffffff;
 }
-
 
 .headerActionButton {
   display: inline-flex;
@@ -103,8 +98,8 @@
 }
 
 .headerActionButtonInactive:hover {
-  background-color: #15D1A0;
-  border-color: #15D1A0;
+  background-color: #15d1a0;
+  border-color: #15d1a0;
   color: #0f172a;
 }
 
@@ -168,7 +163,6 @@
   text-decoration: underline;
 }
 
-
 .headerSearchBarContainer {
   flex: 0 0 auto;
   display: flex;
@@ -178,7 +172,6 @@
   max-width: 500px;
   min-width: 200px;
 }
-
 
 .searchBox {
   position: relative;
@@ -207,7 +200,7 @@
 
 .searchInput:focus {
   outline: none;
-  border-color: var(--accent-primary, #13BA8E);
+  border-color: var(--accent-primary, #13ba8e);
 }
 
 .clearButton {
@@ -254,8 +247,12 @@
 }
 
 @keyframes spin {
-  from { transform: rotate(0deg); }
-  to { transform: rotate(360deg); }
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
 }
 
 .syncProgress {
@@ -275,7 +272,7 @@
 
 .syncProgressFill {
   height: 100%;
-  background: #15D1A0;
+  background: #15d1a0;
   transition: width 0.3s ease;
 }
 
@@ -284,7 +281,6 @@
   color: var(--text-muted, #9ca3af);
 }
 
-
 .section {
   margin-bottom: 1rem;
 }
@@ -292,7 +288,6 @@
 .section:last-child {
   margin-bottom: 0;
 }
-
 
 .sectionTitle {
   margin: 0 0 0.75rem 0;
@@ -319,7 +314,6 @@
   margin: 0 0 0.75rem 0;
 }
 
-
 .endpointsSectionHeader {
   display: flex;
   align-items: center;
@@ -334,7 +328,6 @@
   flex-shrink: 0;
 }
 
-
 .twoColRow {
   display: grid;
   grid-template-columns: minmax(280px, 1fr) minmax(320px, 1.2fr);
@@ -347,7 +340,6 @@
   margin-bottom: 0;
   min-width: 0;
 }
-
 
 .statsCards {
   display: grid;
@@ -372,13 +364,13 @@
 }
 
 .statCard:hover {
-  border-color: #15D1A0;
+  border-color: #15d1a0;
   transform: translateY(-2px);
   box-shadow: 0 4px 12px rgba(21, 209, 160, 0.15);
 }
 
 .statCardActive {
-  border-color: #15D1A0 !important;
+  border-color: #15d1a0 !important;
   background-color: rgba(21, 209, 160, 0.1) !important;
   box-shadow: 0 2px 8px rgba(21, 209, 160, 0.2);
 }
@@ -416,8 +408,6 @@
   letter-spacing: 0.05em;
   line-height: 1.2;
 }
-
-
 
 .osFiltersSection {
   margin-top: 1.25rem;
@@ -494,13 +484,11 @@
   text-align: right;
 }
 
-
 .licensesGrid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
   gap: 1rem;
 }
-
 
 .tableContainer {
   overflow-x: auto;
@@ -508,7 +496,6 @@
   border: 1px solid var(--border-primary, #2a2a4a);
   border-radius: 0.5rem;
 }
-
 
 .licensesTable {
   width: 100%;
@@ -544,7 +531,6 @@
   background-color: var(--bg-tertiary, #1e1e3f);
 }
 
-
 .statusBadge {
   display: inline-flex;
   align-items: center;
@@ -571,7 +557,8 @@
 }
 
 .monoCell {
-  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono",
+    "Courier New", monospace;
   font-size: 0.72rem;
   color: var(--text-muted, #9ca3af);
   word-break: break-all;
@@ -636,7 +623,6 @@
   color: var(--text-muted, #9ca3af);
 }
 
-
 .endpointsHeader {
   display: flex;
   align-items: center;
@@ -644,7 +630,6 @@
   gap: 0.75rem;
   margin-bottom: 0.5rem;
 }
-
 
 .endpointSearchBarContainer {
   display: flex;
@@ -678,7 +663,7 @@
 
 .endpointSearch:focus {
   outline: none;
-  border-color: #15D1A0;
+  border-color: #15d1a0;
   box-shadow: 0 0 0 2px rgba(21, 209, 160, 0.15);
 }
 
@@ -721,7 +706,7 @@
 }
 
 .sortableHeader:hover {
-  color: #15D1A0;
+  color: #15d1a0;
 }
 
 .sortIndicator {
@@ -730,7 +715,7 @@
 }
 
 .sortActive .sortIndicator {
-  color: #15D1A0;
+  color: #15d1a0;
 }
 
 .endpointsTable td {
@@ -742,7 +727,6 @@
 .endpointsTable tbody tr:hover {
   background-color: var(--bg-tertiary, #1e1e3f);
 }
-
 
 .typeBadge {
   display: inline-flex;
@@ -756,9 +740,6 @@
   background-color: #3b82f6;
   white-space: nowrap;
 }
-
-
-
 
 .pagination {
   display: flex;
@@ -787,8 +768,8 @@
 }
 
 .paginationButton:hover:not(:disabled) {
-  background-color: #15D1A0;
-  border-color: #15D1A0;
+  background-color: #15d1a0;
+  border-color: #15d1a0;
   color: white;
 }
 
@@ -802,7 +783,6 @@
   font-size: 0.875rem;
   padding: 0 0.5rem;
 }
-
 
 .loadingState,
 .noEndpoints,
@@ -823,7 +803,7 @@
 .noEndpointsIcon,
 .emptyIcon {
   font-size: 2.5rem;
-  color: #15D1A0;
+  color: #15d1a0;
   margin-bottom: 1rem;
 }
 
@@ -846,7 +826,6 @@
   font-size: 1.25rem;
 }
 
-
 .syncSkeleton {
   display: flex;
   flex-direction: column;
@@ -854,15 +833,24 @@
 }
 
 .skeletonShimmer {
-  background: linear-gradient(90deg, var(--bg-tertiary, #1e1e3f) 0%, rgba(255, 255, 255, 0.08) 50%, var(--bg-tertiary, #1e1e3f) 100%);
+  background: linear-gradient(
+    90deg,
+    var(--bg-tertiary, #1e1e3f) 0%,
+    rgba(255, 255, 255, 0.08) 50%,
+    var(--bg-tertiary, #1e1e3f) 100%
+  );
   background-size: 200% 100%;
   animation: antivirusShimmer 1.5s ease-in-out infinite;
   border-radius: 0.375rem;
 }
 
 @keyframes antivirusShimmer {
-  0% { background-position: 200% 0; }
-  100% { background-position: -200% 0; }
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
 }
 
 .skeletonTitle {
@@ -881,7 +869,6 @@
   height: 2.25rem;
   border-radius: 0.375rem;
 }
-
 
 .skeletonStatsCards {
   display: grid;
@@ -978,7 +965,6 @@
   border-radius: 0.375rem;
 }
 
-
 @media (max-width: 768px) {
   .content {
     padding: 1rem;
@@ -1033,9 +1019,18 @@
     grid-template-rows: auto auto;
   }
 
-  .osBarIcon { grid-column: 1; grid-row: 1; }
-  .osBarLabel { grid-column: 2; grid-row: 1; }
-  .osBarValue { grid-column: 3; grid-row: 1; }
+  .osBarIcon {
+    grid-column: 1;
+    grid-row: 1;
+  }
+  .osBarLabel {
+    grid-column: 2;
+    grid-row: 1;
+  }
+  .osBarValue {
+    grid-column: 3;
+    grid-row: 1;
+  }
   .osBarTrack {
     grid-column: 1 / -1;
     grid-row: 2;
@@ -1053,7 +1048,6 @@
     width: 100%;
   }
 
-  
   .licensesTable,
   .endpointsTable {
     font-size: 0.75rem;
@@ -1066,7 +1060,6 @@
     padding: 0.5rem 0.75rem;
   }
 }
-
 
 .modalOverlay {
   position: fixed;

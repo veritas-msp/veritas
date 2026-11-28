@@ -3,7 +3,12 @@ import path from "path";
 import { fileURLToPath } from "url";
 import { pool } from "../database/db.js";
 import { canRunAutoSchemaMigrations } from "../utils/setupState.js";
-import { ALL_PERMISSION_KEYS, defaultPermissionsForProfile, expandLegacyGrantedKeys, enforcePermissionDependencies } from "../config/permissionCatalog.js";
+import {
+  ALL_PERMISSION_KEYS,
+  defaultPermissionsForProfile,
+  expandLegacyGrantedKeys,
+  enforcePermissionDependencies,
+} from "../config/permissionCatalog.js";
 import { getPresetForProfile, SUPER_ADMIN_PROFILE_NAME } from "../config/permissionPresets.js";
 import { ensureSuperAdminProfile } from "./ensureProfilesSchema.js";
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -11,9 +16,7 @@ const root = path.join(__dirname, "..");
 const MIGRATION_FILE = "schema/patches/20260707_profile_permissions.sql";
 let ensuredCatalogSize = -1;
 async function tableExists(client, table) {
-  const {
-    rows
-  } = await client.query(`SELECT to_regclass($1) AS reg`, [`public.${table}`]);
+  const { rows } = await client.query(`SELECT to_regclass($1) AS reg`, [`public.${table}`]);
   return Boolean(rows[0]?.reg);
 }
 function setsEqual(a, b) {
@@ -40,15 +43,19 @@ async function writeProfileMatrix(client, name, grantedSet) {
     params.push(name, key, normalized.has(key));
   }
   await client.query(`DELETE FROM v_b_profile_permissions WHERE profile_name = $1`, [name]);
-  await client.query(`INSERT INTO v_b_profile_permissions (profile_name, permission_key, allowed)
-     VALUES ${values.join(", ")}`, params);
+  await client.query(
+    `INSERT INTO v_b_profile_permissions (profile_name, permission_key, allowed)
+     VALUES ${values.join(", ")}`,
+    params,
+  );
 }
 export async function seedProfilePermissions(client, profileRow) {
   const name = profileRow?.name;
   if (!name) return;
-  const {
-    rows
-  } = await client.query(`SELECT permission_key, allowed FROM v_b_profile_permissions WHERE profile_name = $1`, [name]);
+  const { rows } = await client.query(
+    `SELECT permission_key, allowed FROM v_b_profile_permissions WHERE profile_name = $1`,
+    [name],
+  );
   const hasRows = rows.length > 0;
   const preset = getPresetForProfile(name);
   const flagDefault = defaultPermissionsForProfile(profileRow);
@@ -56,9 +63,9 @@ export async function seedProfilePermissions(client, profileRow) {
     await writeProfileMatrix(client, name, preset || flagDefault);
     return;
   }
-  const currentAllowed = new Set(rows.filter(r => r.allowed).map(r => r.permission_key));
-  const knownKeys = new Set(rows.map(r => r.permission_key));
-  const missingKeys = ALL_PERMISSION_KEYS.filter(k => !knownKeys.has(k));
+  const currentAllowed = new Set(rows.filter((r) => r.allowed).map((r) => r.permission_key));
+  const knownKeys = new Set(rows.map((r) => r.permission_key));
+  const missingKeys = ALL_PERMISSION_KEYS.filter((k) => !knownKeys.has(k));
   if (preset) {
     if (!hasAnyViewPermission(currentAllowed) || setsEqual(currentAllowed, flagDefault)) {
       await writeProfileMatrix(client, name, preset);

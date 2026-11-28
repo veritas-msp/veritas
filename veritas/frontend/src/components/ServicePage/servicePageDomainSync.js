@@ -1,18 +1,20 @@
 import { getGlobalOvhStatus, syncOvhDomains } from "../../api/clientOvh";
 
-const DOMAIN_INTEGRATION_SYNCS = [{
-  id: "ovh",
-  label: "OVH",
-  async isConfigured() {
-    try {
-      const status = await getGlobalOvhStatus();
-      return Boolean(status?.configured);
-    } catch {
-      return false;
-    }
+const DOMAIN_INTEGRATION_SYNCS = [
+  {
+    id: "ovh",
+    label: "OVH",
+    async isConfigured() {
+      try {
+        const status = await getGlobalOvhStatus();
+        return Boolean(status?.configured);
+      } catch {
+        return false;
+      }
+    },
+    sync: syncOvhDomains,
   },
-  sync: syncOvhDomains
-}];
+];
 
 export async function listConfiguredDomainIntegrations() {
   const configured = [];

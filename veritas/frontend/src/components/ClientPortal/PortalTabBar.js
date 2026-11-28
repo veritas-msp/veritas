@@ -6,16 +6,12 @@ export default function PortalTabBar({
   activeKey,
   onChange,
   ariaLabel,
-  className = ""
+  className = "",
 }) {
   if (!items.length) return null;
   return (
-    <div
-      className={`${styles.tabBar} ${className}`.trim()}
-      role="tablist"
-      aria-label={ariaLabel}
-    >
-      {items.map(item => {
+    <div className={`${styles.tabBar} ${className}`.trim()} role="tablist" aria-label={ariaLabel}>
+      {items.map((item) => {
         const active = activeKey === item.key;
         return (
           <button

@@ -3,13 +3,13 @@ import verifyJWT from "../../../middleware/auth.js";
 import {
   listCheckmkSyncRuns,
   getCheckmkSyncRun,
-  getLatestRunningCheckmkSyncRun
+  getLatestRunningCheckmkSyncRun,
 } from "../../../utils/checkmkSyncRuns.js";
 import {
   beginCheckmkFleetSync,
   runCheckmkFleetSync,
   cancelCheckmkFleetSync,
-  isCheckmkFleetSyncRunning
+  isCheckmkFleetSyncRunning,
 } from "../../../services/checkmkFleetSync.js";
 import { getMonitoringAlertPollerStatus } from "../../../services/monitoringAlertPoller.js";
 
@@ -29,12 +29,12 @@ router.get("/sync-logs", verifyJWT, async (req, res) => {
     res.json({
       success: true,
       runs,
-      running: isCheckmkFleetSyncRunning()
+      running: isCheckmkFleetSyncRunning(),
     });
   } catch (err) {
     console.error("[checkmk sync-logs] GET:", err.message);
     res.status(500).json({
-      error: err.message || "Server error"
+      error: err.message || "Server error",
     });
   }
 });
@@ -45,12 +45,12 @@ router.get("/sync-logs/active", verifyJWT, async (req, res) => {
     res.json({
       success: true,
       run,
-      running: Boolean(run) || isCheckmkFleetSyncRunning()
+      running: Boolean(run) || isCheckmkFleetSyncRunning(),
     });
   } catch (err) {
     console.error("[checkmk sync-logs] GET active:", err.message);
     res.status(500).json({
-      error: err.message || "Server error"
+      error: err.message || "Server error",
     });
   }
 });
@@ -60,12 +60,12 @@ router.get("/sync-status", verifyJWT, async (req, res) => {
     const status = await getMonitoringAlertPollerStatus();
     res.json({
       success: true,
-      ...status
+      ...status,
     });
   } catch (err) {
     console.error("[checkmk sync-status] GET:", err.message);
     res.status(500).json({
-      error: err.message || "Server error"
+      error: err.message || "Server error",
     });
   }
 });
@@ -75,17 +75,17 @@ router.get("/sync-logs/:id", verifyJWT, async (req, res) => {
     const run = await getCheckmkSyncRun(req.params.id);
     if (!run) {
       return res.status(404).json({
-        error: "Sync run not found"
+        error: "Sync run not found",
       });
     }
     res.json({
       success: true,
-      run
+      run,
     });
   } catch (err) {
     console.error("[checkmk sync-logs] GET id:", err.message);
     res.status(500).json({
-      error: err.message || "Server error"
+      error: err.message || "Server error",
     });
   }
 });
@@ -101,53 +101,58 @@ router.post("/sync-logs/run", verifyJWT, async (req, res) => {
         trigger: "manual",
         force,
         startedBy,
-        startedByUserId
+        startedByUserId,
       });
       return res.json({
         success: true,
-        ...result
+        ...result,
       });
     }
     const result = await beginCheckmkFleetSync({
       trigger: "manual",
       force,
       startedBy,
-      startedByUserId
+      startedByUserId,
     });
     res.json({
       success: true,
-      ...result
+      ...result,
     });
   } catch (err) {
     console.error("[checkmk sync-logs] POST run:", err.message);
     res.status(500).json({
-      error: err.message || "Server error"
+      error: err.message || "Server error",
     });
   }
 });
 
 router.post("/sync-logs/:id/cancel", verifyJWT, async (req, res) => {
   try {
-    const cancelledBy = resolveStarterLabel(req) || String(req.body?.cancelledBy || "").trim().slice(0, 80) || null;
+    const cancelledBy =
+      resolveStarterLabel(req) ||
+      String(req.body?.cancelledBy || "")
+        .trim()
+        .slice(0, 80) ||
+      null;
     const result = await cancelCheckmkFleetSync(req.params.id, { cancelledBy });
     if (result?.reason === "not_found") {
       return res.status(404).json({
-        error: "Sync run not found"
+        error: "Sync run not found",
       });
     }
     if (result?.reason === "missing_id") {
       return res.status(400).json({
-        error: "Missing sync run id"
+        error: "Missing sync run id",
       });
     }
     res.json({
       success: true,
-      ...result
+      ...result,
     });
   } catch (err) {
     console.error("[checkmk sync-logs] POST cancel:", err.message);
     res.status(500).json({
-      error: err.message || "Server error"
+      error: err.message || "Server error",
     });
   }
 });

@@ -42,6 +42,6 @@ export function mapFileRowFilename(row) {
   if (next === row.file_name) return row;
   return {
     ...row,
-    file_name: next
+    file_name: next,
   };
 }

@@ -871,7 +871,10 @@
   background: var(--msp-surface);
   color: var(--msp-muted);
   cursor: pointer;
-  transition: background 0.15s, border-color 0.15s, color 0.15s;
+  transition:
+    background 0.15s,
+    border-color 0.15s,
+    color 0.15s;
   white-space: nowrap;
 }
 
@@ -913,7 +916,10 @@
   color: var(--msp-muted);
   cursor: pointer;
   line-height: 1.2;
-  transition: background 0.15s, border-color 0.15s, color 0.15s;
+  transition:
+    background 0.15s,
+    border-color 0.15s,
+    color 0.15s;
 }
 
 .periodPill:hover {
@@ -1010,7 +1016,10 @@
   background: var(--msp-surface);
   color: var(--msp-muted);
   cursor: pointer;
-  transition: background 0.15s, border-color 0.15s, color 0.15s;
+  transition:
+    background 0.15s,
+    border-color 0.15s,
+    color 0.15s;
 }
 
 .calendarMonthChip:hover {
@@ -1134,7 +1143,9 @@
   background: transparent;
   color: var(--msp-muted);
   cursor: pointer;
-  transition: background 0.15s, color 0.15s;
+  transition:
+    background 0.15s,
+    color 0.15s;
 }
 
 .openBtn:hover {

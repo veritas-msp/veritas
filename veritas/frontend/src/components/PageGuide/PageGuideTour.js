@@ -22,19 +22,22 @@ function computeCardPosition(rect, cardSize) {
   if (!rect) {
     return {
       top: Math.max(16, (viewportHeight - cardHeight) / 2),
-      left: Math.max(16, (viewportWidth - cardWidth) / 2)
+      left: Math.max(16, (viewportWidth - cardWidth) / 2),
     };
   }
   const spotlightBottom = rect.bottom + SPOTLIGHT_PADDING;
   const spotlightTop = rect.top - SPOTLIGHT_PADDING;
   let top = spotlightBottom + TOOLTIP_GAP;
-  let left = Math.min(Math.max(16, rect.left + rect.width / 2 - cardWidth / 2), viewportWidth - cardWidth - 16);
+  let left = Math.min(
+    Math.max(16, rect.left + rect.width / 2 - cardWidth / 2),
+    viewportWidth - cardWidth - 16,
+  );
   if (top + cardHeight > viewportHeight - 16) {
     top = Math.max(16, spotlightTop - cardHeight - TOOLTIP_GAP);
   }
   return {
     top,
-    left
+    left,
   };
 }
 export default function PageGuideTour({
@@ -42,7 +45,7 @@ export default function PageGuideTour({
   steps = [],
   onClose,
   title,
-  locale: localeProp
+  locale: localeProp,
 }) {
   const appLocale = useAppLocale();
   const locale = localeProp ?? appLocale;
@@ -52,7 +55,7 @@ export default function PageGuideTour({
   const [targetRect, setTargetRect] = useState(null);
   const [cardPosition, setCardPosition] = useState({
     top: 0,
-    left: 0
+    left: 0,
   });
   const cardRef = useRef(null);
   const currentStep = steps[stepIndex];
@@ -63,10 +66,12 @@ export default function PageGuideTour({
     const rect = getTargetRect(currentStep?.target);
     setTargetRect(rect);
     const cardRect = cardRef.current?.getBoundingClientRect();
-    setCardPosition(computeCardPosition(rect, {
-      width: cardRect?.width || 360,
-      height: cardRect?.height || 220
-    }));
+    setCardPosition(
+      computeCardPosition(rect, {
+        width: cardRect?.width || 360,
+        height: cardRect?.height || 220,
+      }),
+    );
   }, [currentStep?.target]);
   useEffect(() => {
     if (!open) {
@@ -87,7 +92,7 @@ export default function PageGuideTour({
       element?.scrollIntoView({
         behavior: "smooth",
         block: "center",
-        inline: "nearest"
+        inline: "nearest",
       });
       window.setTimeout(refreshPositions, 280);
     };
@@ -108,35 +113,46 @@ export default function PageGuideTour({
     };
   }, [open, stepIndex, refreshPositions]);
   if (!open || !currentStep || total === 0) return null;
-  const spotlightStyle = targetRect ? {
-    top: targetRect.top - SPOTLIGHT_PADDING,
-    left: targetRect.left - SPOTLIGHT_PADDING,
-    width: targetRect.width + SPOTLIGHT_PADDING * 2,
-    height: targetRect.height + SPOTLIGHT_PADDING * 2
-  } : {
-    top: "50%",
-    left: "50%",
-    width: 0,
-    height: 0,
-    transform: "translate(-50%, -50%)"
-  };
-  const handlePrevious = () => setStepIndex(index => Math.max(0, index - 1));
+  const spotlightStyle = targetRect
+    ? {
+        top: targetRect.top - SPOTLIGHT_PADDING,
+        left: targetRect.left - SPOTLIGHT_PADDING,
+        width: targetRect.width + SPOTLIGHT_PADDING * 2,
+        height: targetRect.height + SPOTLIGHT_PADDING * 2,
+      }
+    : {
+        top: "50%",
+        left: "50%",
+        width: 0,
+        height: 0,
+        transform: "translate(-50%, -50%)",
+      };
+  const handlePrevious = () => setStepIndex((index) => Math.max(0, index - 1));
   const handleNext = () => {
     if (isLast) {
       onClose?.();
       return;
     }
-    setStepIndex(index => Math.min(total - 1, index + 1));
+    setStepIndex((index) => Math.min(total - 1, index + 1));
   };
-  return createPortal(<div className={styles.overlay} role="presentation">
+  return createPortal(
+    <div className={styles.overlay} role="presentation">
       <div className={styles.spotlight} style={spotlightStyle}>
         <span className={styles.spotlightRing} aria-hidden />
       </div>
 
-      <div ref={cardRef} className={styles.card} data-page-guide-card style={{
-      top: cardPosition.top,
-      left: cardPosition.left
-    }} role="dialog" aria-modal="true" aria-labelledby="page-guide-title">
+      <div
+        ref={cardRef}
+        className={styles.card}
+        data-page-guide-card
+        style={{
+          top: cardPosition.top,
+          left: cardPosition.left,
+        }}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="page-guide-title"
+      >
         <div className={styles.cardHeader}>
           <div>
             <p className={styles.kicker}>{resolvedTitle}</p>
@@ -144,14 +160,17 @@ export default function PageGuideTour({
               {currentStep.title}
             </h2>
           </div>
-          <button type="button" className={styles.closeBtn} onClick={onClose} aria-label={copy.closeAria}>
+          <button
+            type="button"
+            className={styles.closeBtn}
+            onClick={onClose}
+            aria-label={copy.closeAria}
+          >
             <Icon icon="mdi:close" />
           </button>
         </div>
 
-        <p className={styles.progress}>
-          {copy.formatStepProgress(stepIndex + 1, total)}
-        </p>
+        <p className={styles.progress}>{copy.formatStepProgress(stepIndex + 1, total)}</p>
         <p className={styles.content}>{currentStep.content}</p>
 
         <div className={styles.footer}>
@@ -159,7 +178,12 @@ export default function PageGuideTour({
             {copy.skip}
           </button>
           <div className={styles.navGroup}>
-            <button type="button" className={styles.ghostBtn} onClick={handlePrevious} disabled={isFirst}>
+            <button
+              type="button"
+              className={styles.ghostBtn}
+              onClick={handlePrevious}
+              disabled={isFirst}
+            >
               <Icon icon="mdi:chevron-left" aria-hidden />
               {copy.previous}
             </button>
@@ -170,5 +194,7 @@ export default function PageGuideTour({
           </div>
         </div>
       </div>
-    </div>, document.body);
+    </div>,
+    document.body,
+  );
 }

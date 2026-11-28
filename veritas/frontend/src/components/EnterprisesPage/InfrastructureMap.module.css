@@ -54,7 +54,8 @@
 }
 
 .contentFadeUp {
-  animation: cyberContentFadeIn var(--msp-duration, 240ms) var(--msp-ease, cubic-bezier(0.22, 1, 0.36, 1)) both;
+  animation: cyberContentFadeIn var(--msp-duration, 240ms)
+    var(--msp-ease, cubic-bezier(0.22, 1, 0.36, 1)) both;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -231,7 +232,9 @@
   border-radius: 12px;
   border: 1px solid var(--msp-border-light, #e2e8f0);
   background: var(--msp-surface, #fff);
-  box-shadow: 0 1px 2px rgba(15, 28, 46, 0.04), 0 8px 20px rgba(15, 28, 46, 0.04);
+  box-shadow:
+    0 1px 2px rgba(15, 28, 46, 0.04),
+    0 8px 20px rgba(15, 28, 46, 0.04);
 }
 
 .metricsToolbarMeta {
@@ -358,10 +361,14 @@
   box-sizing: border-box;
 }
 
-.backupOverviewInfraSearch :global([class*="embeddedSearchInput"]):not([type="checkbox"]):not([type="radio"]),
-.backupOverviewInfraSearch :global([class*="embeddedSearchInput"]):not([type="checkbox"]):not([type="radio"]):hover,
-.backupOverviewInfraSearch :global([class*="embeddedSearchInput"]):not([type="checkbox"]):not([type="radio"]):focus,
-.backupOverviewInfraSearch :global([class*="embeddedSearchInput"]):not([type="checkbox"]):not([type="radio"]):focus-visible {
+.backupOverviewInfraSearch
+  :global([class*="embeddedSearchInput"]):not([type="checkbox"]):not([type="radio"]),
+.backupOverviewInfraSearch
+  :global([class*="embeddedSearchInput"]):not([type="checkbox"]):not([type="radio"]):hover,
+.backupOverviewInfraSearch
+  :global([class*="embeddedSearchInput"]):not([type="checkbox"]):not([type="radio"]):focus,
+.backupOverviewInfraSearch
+  :global([class*="embeddedSearchInput"]):not([type="checkbox"]):not([type="radio"]):focus-visible {
   background: transparent !important;
   background-color: transparent !important;
   border: none !important;
@@ -387,14 +394,30 @@
   box-shadow: 0 0 0 2px rgba(74, 143, 212, 0.15);
 }
 
-:global(html.dark) .backupOverviewInfraSearch :global([class*="embeddedSearchInput"]):not([type="checkbox"]):not([type="radio"]),
-:global(html.dark) .backupOverviewInfraSearch :global([class*="embeddedSearchInput"]):not([type="checkbox"]):not([type="radio"]):hover,
-:global(html.dark) .backupOverviewInfraSearch :global([class*="embeddedSearchInput"]):not([type="checkbox"]):not([type="radio"]):focus,
-:global(html.dark) .backupOverviewInfraSearch :global([class*="embeddedSearchInput"]):not([type="checkbox"]):not([type="radio"]):focus-visible,
-:global(body.dark) .backupOverviewInfraSearch :global([class*="embeddedSearchInput"]):not([type="checkbox"]):not([type="radio"]),
-:global(body.dark) .backupOverviewInfraSearch :global([class*="embeddedSearchInput"]):not([type="checkbox"]):not([type="radio"]):hover,
-:global(body.dark) .backupOverviewInfraSearch :global([class*="embeddedSearchInput"]):not([type="checkbox"]):not([type="radio"]):focus,
-:global(body.dark) .backupOverviewInfraSearch :global([class*="embeddedSearchInput"]):not([type="checkbox"]):not([type="radio"]):focus-visible {
+:global(html.dark)
+  .backupOverviewInfraSearch
+  :global([class*="embeddedSearchInput"]):not([type="checkbox"]):not([type="radio"]),
+:global(html.dark)
+  .backupOverviewInfraSearch
+  :global([class*="embeddedSearchInput"]):not([type="checkbox"]):not([type="radio"]):hover,
+:global(html.dark)
+  .backupOverviewInfraSearch
+  :global([class*="embeddedSearchInput"]):not([type="checkbox"]):not([type="radio"]):focus,
+:global(html.dark)
+  .backupOverviewInfraSearch
+  :global([class*="embeddedSearchInput"]):not([type="checkbox"]):not([type="radio"]):focus-visible,
+:global(body.dark)
+  .backupOverviewInfraSearch
+  :global([class*="embeddedSearchInput"]):not([type="checkbox"]):not([type="radio"]),
+:global(body.dark)
+  .backupOverviewInfraSearch
+  :global([class*="embeddedSearchInput"]):not([type="checkbox"]):not([type="radio"]):hover,
+:global(body.dark)
+  .backupOverviewInfraSearch
+  :global([class*="embeddedSearchInput"]):not([type="checkbox"]):not([type="radio"]):focus,
+:global(body.dark)
+  .backupOverviewInfraSearch
+  :global([class*="embeddedSearchInput"]):not([type="checkbox"]):not([type="radio"]):focus-visible {
   background: transparent !important;
   background-color: transparent !important;
   border: none !important;
@@ -552,7 +575,10 @@
   color: #fff;
   font-size: 0.95rem;
   cursor: pointer;
-  transition: transform 0.12s ease, background 0.15s ease, border-color 0.15s ease;
+  transition:
+    transform 0.12s ease,
+    background 0.15s ease,
+    border-color 0.15s ease;
 }
 
 .backupTableAddBtn:hover:not(:disabled) {
@@ -849,7 +875,6 @@
   color: var(--msp-muted, #5c6b82);
 }
 
-
 :global(html.dark) .metricsBoard :global([class*="kpiCard"]) {
   background: var(--msp-surface, #1a2540);
   box-shadow:
@@ -864,7 +889,9 @@
 .metricsBoard :global([class*="panel"]) {
   border-radius: 12px;
   background: var(--msp-surface, #fff);
-  box-shadow: 0 1px 2px rgba(15, 28, 46, 0.04), 0 8px 20px rgba(15, 28, 46, 0.04);
+  box-shadow:
+    0 1px 2px rgba(15, 28, 46, 0.04),
+    0 8px 20px rgba(15, 28, 46, 0.04);
 }
 
 .metricsBoard :global([class*="chartGrid"]),
@@ -1064,7 +1091,9 @@ button.brickNode {
   background: transparent;
   border: none;
   box-shadow: none;
-  transition: transform 0.16s ease, opacity 0.14s ease;
+  transition:
+    transform 0.16s ease,
+    opacity 0.14s ease;
 }
 
 .brickGlyph {
@@ -1074,15 +1103,27 @@ button.brickNode {
   width: min(3.85rem, 100%);
   aspect-ratio: 1;
   border-radius: 22.5%;
-  background:
-    linear-gradient(180deg, rgba(255, 255, 255, 0.26) 0%, rgba(255, 255, 255, 0.06) 38%, transparent 58%),
-    linear-gradient(165deg, var(--brick-glyph-from) 0%, var(--brick-glyph-mid) 48%, var(--brick-glyph-to) 100%);
+  background: linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0.26) 0%,
+      rgba(255, 255, 255, 0.06) 38%,
+      transparent 58%
+    ),
+    linear-gradient(
+      165deg,
+      var(--brick-glyph-from) 0%,
+      var(--brick-glyph-mid) 48%,
+      var(--brick-glyph-to) 100%
+    );
   box-shadow:
     0 8px 18px -10px rgba(15, 28, 46, 0.38),
     0 2px 4px rgba(15, 28, 46, 0.1),
     inset 0 1.5px 0 rgba(255, 255, 255, 0.42),
     inset 0 -1.5px 0 rgba(0, 0, 0, 0.16);
-  transition: transform 0.16s ease, box-shadow 0.16s ease, filter 0.16s ease;
+  transition:
+    transform 0.16s ease,
+    box-shadow 0.16s ease,
+    filter 0.16s ease;
 }
 
 .brickGlyph::after {
@@ -1239,7 +1280,12 @@ button.brickNode {
   aspect-ratio: 1;
   margin: 0 auto;
   border-radius: 22.5%;
-  background: linear-gradient(90deg, var(--msp-surface-2, #eef3f8) 25%, var(--msp-surface-3, #e6edf5) 50%, var(--msp-surface-2, #eef3f8) 75%);
+  background: linear-gradient(
+    90deg,
+    var(--msp-surface-2, #eef3f8) 25%,
+    var(--msp-surface-3, #e6edf5) 50%,
+    var(--msp-surface-2, #eef3f8) 75%
+  );
   background-size: 200% 100%;
   animation: infraShimmer 1.2s ease-in-out infinite;
 }
@@ -1315,9 +1361,17 @@ button.brickNode {
   height: 3.35rem;
   flex-shrink: 0;
   border-radius: 22.5%;
-  background:
-    linear-gradient(180deg, rgba(255, 255, 255, 0.26) 0%, rgba(255, 255, 255, 0.06) 38%, transparent 58%),
-    linear-gradient(165deg, color-mix(in srgb, var(--msp-accent, #2b5fab) 72%, #fff) 0%, var(--msp-accent, #2b5fab) 100%);
+  background: linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0.26) 0%,
+      rgba(255, 255, 255, 0.06) 38%,
+      transparent 58%
+    ),
+    linear-gradient(
+      165deg,
+      color-mix(in srgb, var(--msp-accent, #2b5fab) 72%, #fff) 0%,
+      var(--msp-accent, #2b5fab) 100%
+    );
   box-shadow:
     0 8px 18px -10px rgba(15, 28, 46, 0.38),
     inset 0 1px 0 rgba(255, 255, 255, 0.4),
@@ -1733,7 +1787,10 @@ button.brickNode:active .brickGlyph {
 
 .hexShapeSvgStroke .hexInner {
   background: transparent;
-  clip-path: var(--tile-content-clip, polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%)) !important;
+  clip-path: var(
+    --tile-content-clip,
+    polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%)
+  ) !important;
 }
 
 .hexNode:hover .hexShape {
@@ -1884,7 +1941,6 @@ button.brickNode:active .brickGlyph {
   background: rgba(239, 68, 68, 0.06);
 }
 
-
 .skeleton {
   display: flex;
   flex-direction: column;
@@ -1935,8 +1991,12 @@ button.brickNode:active .brickGlyph {
 }
 
 @keyframes infraShimmer {
-  0% { background-position: -200% 0; }
-  100% { background-position: 200% 0; }
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
 }
 
 @media (max-width: 1100px) {

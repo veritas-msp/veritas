@@ -29,7 +29,7 @@ export default function AntivirusSolutionPickerModal({
   onAddSolution,
   onEditSolution,
   onDeleteSolution,
-  onReorderSolutions
+  onReorderSolutions,
 }) {
   const locale = useAppLocale();
   const configCopy = useMemo(() => getEnterpriseConfigModalsCopy(locale), [locale]);
@@ -46,7 +46,7 @@ export default function AntivirusSolutionPickerModal({
       headerIcon="mdi:shield-search"
       headerIconClassName={avStyles.headerIconAntivirus}
       formatCountLabel={formatLinkedSolutionsLabel}
-      getViewIntro={count =>
+      getViewIntro={(count) =>
         count === 1
           ? "Une solution antivirus est configurée pour ce client. Sélectionnez-la pour l’ouvrir, ou ajoutez-en une autre."
           : `${count} solutions antivirus sont configurées. Sélectionnez-en une pour la consulter.`
@@ -55,24 +55,23 @@ export default function AntivirusSolutionPickerModal({
         "Réordonnez, modifiez ou supprimez les solutions antivirus enregistrées pour ce client."
       }
       getItemKey={buildSolutionKey}
-      getItemPresentation={solution => {
+      getItemPresentation={(solution) => {
         const { label, mode, providerName, providerId, tenantLabel } =
           formatAntivirusSolutionSummary(solution);
         const isManual = providerId === "manual" || !solution?.companyId;
         const provider = getAntivirusProvider(providerId);
         const visual = getProviderPresentation(provider, "mdi:shield-bug-outline");
-        const metaParts =
-          providerId === "bitdefender" ? [tenantLabel, mode] : [providerName, mode];
+        const metaParts = providerId === "bitdefender" ? [tenantLabel, mode] : [providerName, mode];
         return {
           ...visual,
           image: providerId === "bitdefender" ? "bitdefender.png" : visual.image,
           label,
           meta: metaParts.filter(Boolean).join(" · "),
-          trailingIcon: isManual ? "mdi:cog-outline" : "mdi:chart-box-outline"
+          trailingIcon: isManual ? "mdi:cog-outline" : "mdi:chart-box-outline",
         };
       }}
       deleteConfirmTitle={configCopy.confirm.deleteConfiguration.title}
-      getDeleteConfirmMessage={label =>
+      getDeleteConfirmMessage={(label) =>
         interpolate(configCopy.confirm.deleteConfiguration.message, { label })
       }
       onSelectItem={onSelectSolution}

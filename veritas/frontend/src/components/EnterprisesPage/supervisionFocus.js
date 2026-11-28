@@ -2,10 +2,13 @@ const FOCUS_KEY = "veritas_supervision_focus";
 
 export function rememberSupervisionFocus(focus) {
   try {
-    sessionStorage.setItem(FOCUS_KEY, JSON.stringify({
-      query: String(focus?.query || "").trim(),
-      alertId: String(focus?.alertId || "").trim()
-    }));
+    sessionStorage.setItem(
+      FOCUS_KEY,
+      JSON.stringify({
+        query: String(focus?.query || "").trim(),
+        alertId: String(focus?.alertId || "").trim(),
+      }),
+    );
   } catch {
     /* session storage unavailable */
   }

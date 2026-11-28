@@ -6,13 +6,9 @@ export default function UiKitEmptyState({
   title,
   text,
   bare = false,
-  className = ""
+  className = "",
 }) {
-  const rootClass = [
-    styles.emptyState,
-    bare ? styles.emptyStateBare : "",
-    className
-  ]
+  const rootClass = [styles.emptyState, bare ? styles.emptyStateBare : "", className]
     .filter(Boolean)
     .join(" ");
 

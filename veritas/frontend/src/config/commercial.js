@@ -11,6 +11,6 @@ export function getVeritasCommercialLinks() {
     pricing: `${base}/#pricing`,
     legal: `${base}/legal.html`,
     privacy: `${base}/privacy.html`,
-    supportEmail: "contact@veritas-msp.com"
+    supportEmail: "contact@veritas-msp.com",
   };
 }

@@ -7,12 +7,7 @@ async function handleJsonResponse(response, fallbackMessage) {
   }
   return data;
 }
-export async function fetchPortalVaultFiles({
-  category,
-  search,
-  limit,
-  offset
-} = {}) {
+export async function fetchPortalVaultFiles({ category, search, limit, offset } = {}) {
   const params = new URLSearchParams();
   if (category && category !== "all") params.set("category", category);
   if (search) params.set("search", search);
@@ -20,12 +15,12 @@ export async function fetchPortalVaultFiles({
   if (offset) params.set("offset", String(offset));
   const query = params.toString();
   const response = await fetch(`${BASE}${query ? `?${query}` : ""}`, {
-    credentials: "include"
+    credentials: "include",
   });
   const data = await handleJsonResponse(response, "Error fetching documents.");
   return {
     files: Array.isArray(data?.files) ? data.files : [],
-    total: Number(data?.total) || 0
+    total: Number(data?.total) || 0,
   };
 }
 export function getPortalVaultPreviewUrl(fileId) {
@@ -37,26 +32,33 @@ export function getPortalVaultDownloadUrl(fileId) {
 const SECRETS_BASE = `${API_BASE_URL}/client-portal/vault-secrets`;
 export async function fetchPortalVaultSecrets() {
   const response = await fetch(SECRETS_BASE, {
-    credentials: "include"
+    credentials: "include",
   });
   const data = await handleJsonResponse(response, "Error fetching access entries.");
   return {
     secrets: Array.isArray(data?.secrets) ? data.secrets : [],
-    total: Number(data?.total) || 0
+    total: Number(data?.total) || 0,
   };
 }
 export async function revealPortalVaultSecret(secretId) {
   const response = await fetch(`${SECRETS_BASE}/${secretId}/reveal`, {
     method: "POST",
-    credentials: "include"
+    credentials: "include",
   });
   return handleJsonResponse(response, "Unable to display this access.");
 }
 export async function requestPortalVaultSecretRevocation(secretId) {
   const response = await fetch(`${SECRETS_BASE}/${secretId}/request-revocation`, {
     method: "POST",
-    credentials: "include"
+    credentials: "include",
   });
   return handleJsonResponse(response, "Unable to delete this access.");
 }
-export const VAULT_CATEGORIES = ["Facture", "Notice / Guide", "Rapport", "Contrat", "Procédure", "Autre"];
+export const VAULT_CATEGORIES = [
+  "Facture",
+  "Notice / Guide",
+  "Rapport",
+  "Contrat",
+  "Procédure",
+  "Autre",
+];

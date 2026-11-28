@@ -23,7 +23,7 @@ const SearchIcon = forwardRef(
           controls.start("animate");
         }
       },
-      [controls, onMouseEnter]
+      [controls, onMouseEnter],
     );
 
     const handleMouseLeave = useCallback(
@@ -34,7 +34,7 @@ const SearchIcon = forwardRef(
           controls.start("normal");
         }
       },
-      [controls, onMouseLeave]
+      [controls, onMouseLeave],
     );
 
     return (
@@ -72,7 +72,7 @@ const SearchIcon = forwardRef(
         </motion.svg>
       </div>
     );
-  }
+  },
 );
 
 SearchIcon.displayName = "SearchIcon";

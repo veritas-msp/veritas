@@ -27,7 +27,7 @@ const CloudUploadIcon = forwardRef(
           controls.start("initial");
         }
       },
-      [controls, onMouseEnter]
+      [controls, onMouseEnter],
     );
 
     const handleMouseLeave = useCallback(
@@ -38,7 +38,7 @@ const CloudUploadIcon = forwardRef(
           controls.start("active");
         }
       },
-      [controls, onMouseLeave]
+      [controls, onMouseLeave],
     );
 
     return (
@@ -74,7 +74,7 @@ const CloudUploadIcon = forwardRef(
         </svg>
       </div>
     );
-  }
+  },
 );
 
 CloudUploadIcon.displayName = "CloudUploadIcon";

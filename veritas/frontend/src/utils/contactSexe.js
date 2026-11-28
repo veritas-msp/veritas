@@ -1,33 +1,40 @@
-export const CONTACT_SEXE_OPTIONS = [{
-  value: "",
-  label: "Not specified"
-}, {
-  value: "monsieur",
-  label: "Mr"
-}, {
-  value: "madame",
-  label: "Mrs"
-}];
-export const CONTACT_CIVILITY_CARDS = [{
-  value: "monsieur",
-  label: "Mr",
-  icon: "mdi:account-tie-outline"
-}, {
-  value: "madame",
-  label: "Mrs",
-  icon: "mdi:account-outline"
-}];
+export const CONTACT_SEXE_OPTIONS = [
+  {
+    value: "",
+    label: "Not specified",
+  },
+  {
+    value: "monsieur",
+    label: "Mr",
+  },
+  {
+    value: "madame",
+    label: "Mrs",
+  },
+];
+export const CONTACT_CIVILITY_CARDS = [
+  {
+    value: "monsieur",
+    label: "Mr",
+    icon: "mdi:account-tie-outline",
+  },
+  {
+    value: "madame",
+    label: "Mrs",
+    icon: "mdi:account-outline",
+  },
+];
 const SEXE_LABELS = {
   monsieur: "Mr",
-  madame: "Mrs"
+  madame: "Mrs",
 };
 const SEXE_SHORT_LABELS = {
   monsieur: "Mr",
-  madame: "Mrs"
+  madame: "Mrs",
 };
 const SEXE_ICONS = {
   monsieur: "mdi:account-tie-outline",
-  madame: "mdi:account-outline"
+  madame: "mdi:account-outline",
 };
 export function normalizeContactSexe(value) {
   if (value === null || value === undefined) return "";

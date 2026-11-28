@@ -4,7 +4,7 @@ import {
   MODULE_LABELS,
   MODULE_ICONS,
   MONITORING_MODULE_STEP_ORDER,
-  REPORT_TOPIC_GROUPS
+  REPORT_TOPIC_GROUPS,
 } from "../MonitoringSteps";
 import { resolveReportEquipmentKey, getSupervisionColumnMeta } from "../supervisionReportInsights";
 import { getModuleKeyForEquipment } from "../ReportSummary/reportCategoryCounts";
@@ -87,7 +87,7 @@ function computeCheckMKHealth(raw) {
   const events = Array.isArray(raw.events) ? raw.events : [];
   const availability = raw.availability || raw.availabilityData || {};
   const up = typeof availability.up === "number" ? availability.up : null;
-  const criticalEvents = events.filter(e => Number(e?.state) === 2).length;
+  const criticalEvents = events.filter((e) => Number(e?.state) === 2).length;
   if (up == null && criticalEvents === 0 && services.length === 0) return "unsynced";
   if ((up != null && up < 95) || criticalEvents >= 5) return "critical";
   if ((up != null && up < 99) || criticalEvents > 0) return "warn";
@@ -95,7 +95,8 @@ function computeCheckMKHealth(raw) {
 }
 
 function getServiceStateNum(service) {
-  const raw = service?.state ?? service?.state_num ?? service?.hard_state ?? service?.extensions?.state;
+  const raw =
+    service?.state ?? service?.state_num ?? service?.hard_state ?? service?.extensions?.state;
   if (typeof raw === "number" && Number.isFinite(raw)) return raw;
   const n = Number(raw);
   return Number.isFinite(n) ? n : null;
@@ -108,7 +109,7 @@ function getServiceLabel(service) {
       service?.display_name ||
       service?.id ||
       service?.name ||
-      ""
+      "",
   ).trim();
 }
 
@@ -119,24 +120,39 @@ function getEventServiceLabel(event) {
       event?.service_description ||
       event?.display_name ||
       event?.description ||
-      ""
+      "",
   ).trim();
 }
 
 /** Map CheckMK service/event labels to human-readable issue natures (FR). */
 const ISSUE_NATURE_RULES = [
-  { nature: "Espace disque", re: /\b(fs_|filesystem|file\s*system|disk\s*space|espace\s*disque|mount|mounted|df\b|volume\s*usage|utilisation\s*disque)\b/i },
-  { nature: "Disque HS / RAID", re: /\b(raid|physical\s*disk|hard\s*disk|smart|predicted\s*fail|disk\s*fail|disque\s*hs|failed\s*disk|hdd|ssd\b|multipath)\b/i },
-  { nature: "Charge CPU", re: /\b(cpu|processor|proc\b|load\b|charge\s*cpu|utilisation\s*cpu|cpu\s*util)\b/i },
+  {
+    nature: "Espace disque",
+    re: /\b(fs_|filesystem|file\s*system|disk\s*space|espace\s*disque|mount|mounted|df\b|volume\s*usage|utilisation\s*disque)\b/i,
+  },
+  {
+    nature: "Disque HS / RAID",
+    re: /\b(raid|physical\s*disk|hard\s*disk|smart|predicted\s*fail|disk\s*fail|disque\s*hs|failed\s*disk|hdd|ssd\b|multipath)\b/i,
+  },
+  {
+    nature: "Charge CPU",
+    re: /\b(cpu|processor|proc\b|load\b|charge\s*cpu|utilisation\s*cpu|cpu\s*util)\b/i,
+  },
   { nature: "Mémoire", re: /\b(memory|mémoire|memoire|ram\b|swap|page\s*file|oom)\b/i },
-  { nature: "Interface réseau", re: /\b(interface|if_|nic\b|ethernet|link\b|bandwidth|réseau|reseau|packet|duplex|carrier)\b/i },
-  { nature: "Disponibilité hôte", re: /\b(ping|agent|host\s*check|check[_-]?mk|heartbeat|unreachable|down\b|disponibilit)\b/i },
+  {
+    nature: "Interface réseau",
+    re: /\b(interface|if_|nic\b|ethernet|link\b|bandwidth|réseau|reseau|packet|duplex|carrier)\b/i,
+  },
+  {
+    nature: "Disponibilité hôte",
+    re: /\b(ping|agent|host\s*check|check[_-]?mk|heartbeat|unreachable|down\b|disponibilit)\b/i,
+  },
   { nature: "Température", re: /\b(temp|temperature|therm|thermal|fan\b|ventil)\b/i },
   { nature: "Alimentation", re: /\b(power|psu|ups\b|alimentation|battery|batterie|voltage)\b/i },
   { nature: "Certificat / TLS", re: /\b(certificat|certificate|ssl|tls|x509|https)\b/i },
   { nature: "Sauvegarde", re: /\b(backup|sauvegarde|veeam|nakivo|job\b)\b/i },
   { nature: "Base de données", re: /\b(sql|database|oracle|postgres|mysql|mssql)\b/i },
-  { nature: "Service Windows", re: /\b(windows|service\s*state|wmi|win_)\b/i }
+  { nature: "Service Windows", re: /\b(windows|service\s*state|wmi|win_)\b/i },
 ];
 
 function classifyIssueNature(label) {
@@ -157,14 +173,14 @@ function collectFailingCheckMKIssues(raw) {
   const seenNature = new Set();
   const seenService = new Set();
 
-  const pushNature = nature => {
+  const pushNature = (nature) => {
     if (!nature) return;
     const key = nature.toLowerCase();
     if (seenNature.has(key)) return;
     seenNature.add(key);
     natures.push(nature);
   };
-  const pushService = label => {
+  const pushService = (label) => {
     if (!label) return;
     const key = label.toLowerCase();
     if (seenService.has(key)) return;
@@ -175,7 +191,7 @@ function collectFailingCheckMKIssues(raw) {
 
   const servicesRaw = raw?.services?.services ?? raw?.services;
   const services = Array.isArray(servicesRaw) ? servicesRaw : [];
-  services.forEach(service => {
+  services.forEach((service) => {
     const state = getServiceStateNum(service);
     if (state !== 1 && state !== 2) return;
     pushService(getServiceLabel(service));
@@ -183,7 +199,7 @@ function collectFailingCheckMKIssues(raw) {
 
   const eventsRaw = raw?.events?.events ?? raw?.events;
   const events = Array.isArray(eventsRaw) ? eventsRaw : [];
-  events.forEach(event => {
+  events.forEach((event) => {
     const state = Number(event?.state);
     if (state !== 1 && state !== 2) return;
     const serviceLabel = getEventServiceLabel(event);
@@ -201,7 +217,9 @@ function collectFailingCheckMKIssues(raw) {
 function getEquipmentMetrics(raw, supervision) {
   const availability = raw?.availability || raw?.availabilityData || {};
   const up = typeof availability.up === "number" ? availability.up : null;
-  const events = Array.isArray(raw?.events) ? raw.events.filter(e => Number(e?.state) === 2).length : 0;
+  const events = Array.isArray(raw?.events)
+    ? raw.events.filter((e) => Number(e?.state) === 2).length
+    : 0;
   const services = Array.isArray(raw?.services) ? raw.services.length : 0;
   const failing = collectFailingCheckMKIssues(raw);
   return {
@@ -210,7 +228,7 @@ function getEquipmentMetrics(raw, supervision) {
     services,
     supervisionLabel: supervision.mapped ? supervision.label : null,
     natures: failing.natures,
-    failingServices: failing.serviceLabels
+    failingServices: failing.serviceLabels,
   };
 }
 
@@ -228,7 +246,7 @@ function buildWatchReasons({ health, metrics, tickets, alerts, comments, supervi
     reasons.push(
       metrics.availability != null
         ? `Disponibilité ${formatAvailability(metrics.availability)}`
-        : "État critique"
+        : "État critique",
     );
   } else if (health === "warn") {
     reasons.push(
@@ -236,7 +254,7 @@ function buildWatchReasons({ health, metrics, tickets, alerts, comments, supervi
         ? `${metrics.events} événement${metrics.events > 1 ? "s" : ""} de surveillance`
         : metrics.availability != null
           ? `Disponibilité ${formatAvailability(metrics.availability)}`
-          : "Point à surveiller"
+          : "Point à surveiller",
     );
   }
   if (alerts > 0 && natures.length === 0) {
@@ -244,7 +262,12 @@ function buildWatchReasons({ health, metrics, tickets, alerts, comments, supervi
   }
   if (tickets > 0) reasons.push(`${tickets} ticket${tickets > 1 ? "s" : ""}`);
   if (comments > 0) reasons.push(`${comments} note${comments > 1 ? "s" : ""}`);
-  if (supervision.mapped && metrics.supervisionLabel && (health === "critical" || health === "warn") && natures.length === 0) {
+  if (
+    supervision.mapped &&
+    metrics.supervisionLabel &&
+    (health === "critical" || health === "warn") &&
+    natures.length === 0
+  ) {
     reasons.push(`Supervision : ${metrics.supervisionLabel}`);
   }
   return reasons;
@@ -270,7 +293,7 @@ function formatDateTimeFr(value) {
     month: "2-digit",
     year: "numeric",
     hour: "2-digit",
-    minute: "2-digit"
+    minute: "2-digit",
   });
 }
 
@@ -295,7 +318,7 @@ export function buildSummarySnapshot({
   equipmentCommentCounts = {},
   equipmentTicketCounts = {},
   equipmentAlertCounts = {},
-  allComments = []
+  allComments = [],
 }) {
   if (!client) {
     return {
@@ -308,20 +331,23 @@ export function buildSummarySnapshot({
       comments: [],
       generalComments: [],
       globalComments: [],
-      groups: { infra: [], cyber: [], cloud: [] }
+      groups: { infra: [], cyber: [], cloud: [] },
     };
   }
 
   const startLabel = formatDateFr(client.reportStartDate);
   const endLabel = formatDateFr(client.reportEndDate);
-  const periodLabel = startLabel && endLabel ? `${startLabel} → ${endLabel}` : "Période non définie";
+  const periodLabel =
+    startLabel && endLabel ? `${startLabel} → ${endLabel}` : "Période non définie";
   const rawLabel = client?.name || client?.nom || client?.code || "";
   const match = rawLabel.match(/^(\d{2,})-\s*(.*)$/);
   const clientPrefix = match ? match[1] : "";
   const clientMainLabel = match ? match[2] || rawLabel : rawLabel;
   const clientLabel = clientPrefix ? `${clientPrefix} — ${clientMainLabel}` : clientMainLabel;
 
-  const enabledModules = MONITORING_MODULE_STEP_ORDER.filter(key => isMonitoringStepEnabled(client, key));
+  const enabledModules = MONITORING_MODULE_STEP_ORDER.filter((key) =>
+    isMonitoringStepEnabled(client, key),
+  );
   const alerts = [];
   const watchPoints = [];
   const modules = [];
@@ -335,7 +361,7 @@ export function buildSummarySnapshot({
   let monitoredCount = 0;
   let unsyncedCount = 0;
 
-  enabledModules.forEach(moduleKey => {
+  enabledModules.forEach((moduleKey) => {
     const items = listModuleEquipments(client, moduleKey);
     const count = countMonitoringModuleItems(client, moduleKey) || items.length;
     totalEquipments += count;
@@ -350,7 +376,7 @@ export function buildSummarySnapshot({
     let moduleUnsynced = 0;
     const equipmentRows = [];
 
-    items.forEach(item => {
+    items.forEach((item) => {
       const equipmentKey = resolveReportEquipmentKey(item, moduleKey);
       const dbId = item?.id != null ? String(item.id) : equipmentKey;
       const comments = Number(equipmentCommentCounts[equipmentKey] || 0);
@@ -360,14 +386,21 @@ export function buildSummarySnapshot({
       moduleTickets += tickets;
       moduleAlerts += alertCount;
 
-      const supervision = getSupervisionColumnMeta(item, monitoringSyncStatus, equipmentCheckMKData);
+      const supervision = getSupervisionColumnMeta(
+        item,
+        monitoringSyncStatus,
+        equipmentCheckMKData,
+      );
       const rawCheckMK = equipmentCheckMKData[dbId] || null;
       const metrics = getEquipmentMetrics(rawCheckMK, supervision);
       let health = "ok";
       if (supervision.mapped) {
         moduleMonitored += 1;
         monitoredCount += 1;
-        health = supervision.status === "critical" || supervision.status === "warn" ? supervision.status : computeCheckMKHealth(rawCheckMK);
+        health =
+          supervision.status === "critical" || supervision.status === "warn"
+            ? supervision.status
+            : computeCheckMKHealth(rawCheckMK);
         if (health === "unsynced" || supervision.status === "unsynced") {
           moduleUnsynced += 1;
           unsyncedCount += 1;
@@ -404,8 +437,8 @@ export function buildSummarySnapshot({
           services: metrics.services,
           tickets,
           alerts: alertCount,
-          comments
-        }
+          comments,
+        },
       };
       equipmentRows.push(equipmentRow);
 
@@ -415,15 +448,21 @@ export function buildSummarySnapshot({
         tickets,
         alerts: alertCount,
         comments,
-        supervision
+        supervision,
       });
-      const needsWatch = health === "critical" || health === "warn" || alertCount > 0 || tickets > 0;
+      const needsWatch =
+        health === "critical" || health === "warn" || alertCount > 0 || tickets > 0;
 
       if (needsWatch && watchReasons.length > 0) {
         const watchEntry = {
           id: `watch-${equipmentKey}`,
           equipmentKey,
-          severity: health === "critical" ? "critical" : health === "warn" || alertCount > 0 ? "warn" : "info",
+          severity:
+            health === "critical"
+              ? "critical"
+              : health === "warn" || alertCount > 0
+                ? "warn"
+                : "info",
           moduleKey,
           moduleLabel: MODULE_LABELS[moduleKey] || moduleKey,
           label: equipmentLabel(item, moduleKey),
@@ -431,7 +470,7 @@ export function buildSummarySnapshot({
           reasons: watchReasons,
           natures: Array.isArray(metrics.natures) ? metrics.natures : [],
           failingServices: Array.isArray(metrics.failingServices) ? metrics.failingServices : [],
-          quantified: equipmentRow.quantified
+          quantified: equipmentRow.quantified,
         };
         watchPoints.push(watchEntry);
 
@@ -443,7 +482,7 @@ export function buildSummarySnapshot({
             moduleKey,
             moduleLabel: MODULE_LABELS[moduleKey] || moduleKey,
             label: equipmentLabel(item, moduleKey),
-            detail: watchReasons.join(" · ")
+            detail: watchReasons.join(" · "),
           });
         }
         if (alertCount > 0 && !(Array.isArray(metrics.natures) && metrics.natures.length > 0)) {
@@ -454,7 +493,7 @@ export function buildSummarySnapshot({
             moduleKey,
             moduleLabel: MODULE_LABELS[moduleKey] || moduleKey,
             label: equipmentLabel(item, moduleKey),
-            detail: `${alertCount} alerte${alertCount > 1 ? "s" : ""} sur la période`
+            detail: `${alertCount} alerte${alertCount > 1 ? "s" : ""} sur la période`,
           });
         }
         if (tickets > 0) {
@@ -465,7 +504,7 @@ export function buildSummarySnapshot({
             moduleKey,
             moduleLabel: MODULE_LABELS[moduleKey] || moduleKey,
             label: equipmentLabel(item, moduleKey),
-            detail: `${tickets} ticket${tickets > 1 ? "s" : ""} lié${tickets > 1 ? "s" : ""}`
+            detail: `${tickets} ticket${tickets > 1 ? "s" : ""} lié${tickets > 1 ? "s" : ""}`,
           });
         }
       }
@@ -488,12 +527,12 @@ export function buildSummarySnapshot({
       warn: moduleWarn,
       monitored: moduleMonitored,
       unsynced: moduleUnsynced,
-      equipments: equipmentRows
+      equipments: equipmentRows,
     };
     modules.push(moduleEntry);
   });
 
-  const comments = (Array.isArray(allComments) ? allComments : []).map(comment => {
+  const comments = (Array.isArray(allComments) ? allComments : []).map((comment) => {
     const isEquipment = comment.scope === "equipment";
     const isGeneral = comment.scope === "general" || (!comment.scope && !comment.equipmentKey);
     const equipmentKey = comment.equipmentKey ? String(comment.equipmentKey) : null;
@@ -503,10 +542,13 @@ export function buildSummarySnapshot({
       const moduleLabel = moduleKey ? MODULE_LABELS[moduleKey] || moduleKey : "";
       let ref = String(comment.referenceLabel || comment.ticketTitle || "").trim();
       // Évite le doublon "Serveurs · Servers · nom" quand referenceLabel contient déjà la famille
-      const stripFamilyPrefix = value => {
+      const stripFamilyPrefix = (value) => {
         let next = value;
-        [moduleLabel, moduleKey].filter(Boolean).forEach(prefix => {
-          const re = new RegExp(`^${prefix.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\s*[·•|]\\s*`, "i");
+        [moduleLabel, moduleKey].filter(Boolean).forEach((prefix) => {
+          const re = new RegExp(
+            `^${prefix.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\s*[·•|]\\s*`,
+            "i",
+          );
           next = next.replace(re, "").trim();
         });
         return next;
@@ -524,7 +566,7 @@ export function buildSummarySnapshot({
       moduleKey: comment.moduleKey || null,
       equipmentKey,
       isGeneral,
-      scope: comment.scope || (isGeneral ? "general" : "equipment")
+      scope: comment.scope || (isGeneral ? "general" : "equipment"),
     };
   });
 
@@ -535,32 +577,37 @@ export function buildSummarySnapshot({
     return acc;
   }, {});
 
-  watchPoints.forEach(point => {
+  watchPoints.forEach((point) => {
     point.comments = commentsByEquipment[point.equipmentKey] || [];
   });
 
-  modules.forEach(module => {
-    (module.equipments || []).forEach(eq => {
+  modules.forEach((module) => {
+    (module.equipments || []).forEach((eq) => {
       const items = commentsByEquipment[eq.key] || [];
       eq.commentItems = items;
       eq.commentPreview = items
-        .map(item => String(item.text || "").trim())
+        .map((item) => String(item.text || "").trim())
         .filter(Boolean)
         .join(" · ");
     });
   });
 
-  const watchEquipmentKeys = new Set(watchPoints.map(point => point.equipmentKey).filter(Boolean));
-  const globalComments = comments.filter(comment => comment.isGeneral || comment.scope === "general" || !comment.equipmentKey);
+  const watchEquipmentKeys = new Set(
+    watchPoints.map((point) => point.equipmentKey).filter(Boolean),
+  );
+  const globalComments = comments.filter(
+    (comment) => comment.isGeneral || comment.scope === "general" || !comment.equipmentKey,
+  );
   const equipmentCommentsOutsideWatch = comments.filter(
-    comment => comment.equipmentKey && !watchEquipmentKeys.has(comment.equipmentKey) && !comment.isGeneral
+    (comment) =>
+      comment.equipmentKey && !watchEquipmentKeys.has(comment.equipmentKey) && !comment.isGeneral,
   );
 
   const contrat = parseClientContrat(client?.contrat);
   const groups = {
-    infra: modules.filter(m => INFRA_KEYS.includes(m.key)),
-    cyber: modules.filter(m => CYBER_KEYS.includes(m.key)),
-    cloud: modules.filter(m => CLOUD_KEYS.includes(m.key))
+    infra: modules.filter((m) => INFRA_KEYS.includes(m.key)),
+    cyber: modules.filter((m) => CYBER_KEYS.includes(m.key)),
+    cloud: modules.filter((m) => CLOUD_KEYS.includes(m.key)),
   };
 
   const severityOrder = { critical: 0, warn: 1, info: 2 };
@@ -594,7 +641,7 @@ export function buildSummarySnapshot({
       alerts: alertTotal,
       monitored: monitoredCount,
       unsynced: unsyncedCount,
-      vigilance: watchPoints.length
+      vigilance: watchPoints.length,
     },
     modules,
     groups,
@@ -603,7 +650,7 @@ export function buildSummarySnapshot({
     comments,
     generalComments: globalComments,
     globalComments,
-    equipmentCommentsOutsideWatch
+    equipmentCommentsOutsideWatch,
   };
 }
 
@@ -612,11 +659,11 @@ export const SUMMARY_HEALTH_META = {
   warn: { label: "À surveiller", color: "#b45309", bg: "#fffbeb", icon: "mdi:alert" },
   critical: { label: "Critique", color: "#b91c1c", bg: "#fef2f2", icon: "mdi:alert-octagon" },
   unsynced: { label: "Non sync.", color: "#64748b", bg: "#f1f5f9", icon: "mdi:sync-off" },
-  unmapped: { label: "—", color: "#94a3b8", bg: "#f8fafc", icon: "mdi:minus-circle-outline" }
+  unmapped: { label: "—", color: "#94a3b8", bg: "#f8fafc", icon: "mdi:minus-circle-outline" },
 };
 
 export const SUMMARY_ALERT_META = {
   surveillance: { label: "Surveillance", icon: "mdi:radar" },
   alerte: { label: "Alerte", icon: "mdi:bell-alert-outline" },
-  ticket: { label: "Ticket", icon: "mdi:ticket-outline" }
+  ticket: { label: "Ticket", icon: "mdi:ticket-outline" },
 };

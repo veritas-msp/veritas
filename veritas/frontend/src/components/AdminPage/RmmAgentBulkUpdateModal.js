@@ -25,7 +25,7 @@ export default function RmmAgentBulkUpdateModal({
   latestVersion = null,
   saving = false,
   onClose,
-  onConfirm
+  onConfirm,
 }) {
   const updateCopy = copy?.agents?.update || {};
   const [clientId, setClientId] = useState("");
@@ -47,16 +47,18 @@ export default function RmmAgentBulkUpdateModal({
     }
     return [...map.entries()]
       .map(([id, name]) => ({ id, name }))
-      .sort((a, b) => String(a.name).localeCompare(String(b.name), undefined, { sensitivity: "base" }));
+      .sort((a, b) =>
+        String(a.name).localeCompare(String(b.name), undefined, { sensitivity: "base" }),
+      );
   }, [agents]);
 
   const outdatedPool = useMemo(() => {
-    let pool = agents.filter(agent => agentNeedsManualUpdate(agent, latestVersion));
+    let pool = agents.filter((agent) => agentNeedsManualUpdate(agent, latestVersion));
     if (mode === "company" && clientId) {
-      pool = pool.filter(agent => String(agent.client_id) === String(clientId));
+      pool = pool.filter((agent) => String(agent.client_id) === String(clientId));
     }
     if (mode === "selection") {
-      pool = agents.filter(agent => selectedIds.has(agent.id));
+      pool = agents.filter((agent) => selectedIds.has(agent.id));
     }
     return pool;
   }, [agents, clientId, latestVersion, mode, selectedIds]);
@@ -78,10 +80,7 @@ export default function RmmAgentBulkUpdateModal({
         ? updateCopy.byWaveTitle || "Mettre à jour par vague"
         : updateCopy.bySelectionTitle || "Mettre à jour la sélection";
 
-  const canConfirm =
-    targets.length > 0 &&
-    (mode !== "company" || Boolean(clientId)) &&
-    !saving;
+  const canConfirm = targets.length > 0 && (mode !== "company" || Boolean(clientId)) && !saving;
 
   if (!open) return null;
 
@@ -101,7 +100,7 @@ export default function RmmAgentBulkUpdateModal({
           onCancel={handleClose}
           onConfirm={() => onConfirm(targets)}
           confirmLabel={interpolate(updateCopy.confirmLabel || "Lancer la mise à jour ({count})", {
-            count: String(targets.length)
+            count: String(targets.length),
           })}
           confirmVariant="primary"
           confirmDisabled={!canConfirm}
@@ -113,7 +112,7 @@ export default function RmmAgentBulkUpdateModal({
         {latestVersion ? (
           <p className={styles.bulkUpdateHint}>
             {interpolate(updateCopy.latestVersionHint || "Version cible : {version}", {
-              version: latestVersion
+              version: latestVersion,
             })}
           </p>
         ) : null}
@@ -124,11 +123,13 @@ export default function RmmAgentBulkUpdateModal({
             <select
               className={styles.bulkUpdateSelect}
               value={clientId}
-              onChange={e => setClientId(e.target.value)}
+              onChange={(e) => setClientId(e.target.value)}
               disabled={saving}
             >
-              <option value="">{updateCopy.companyPlaceholder || "Sélectionner une entreprise"}</option>
-              {companyOptions.map(opt => (
+              <option value="">
+                {updateCopy.companyPlaceholder || "Sélectionner une entreprise"}
+              </option>
+              {companyOptions.map((opt) => (
                 <option key={opt.id} value={opt.id}>
                   {opt.name}
                 </option>
@@ -141,7 +142,7 @@ export default function RmmAgentBulkUpdateModal({
           <div className={styles.bulkUpdateField}>
             <span>{updateCopy.waveSizeLabel || "Taille de la vague"}</span>
             <div className={styles.bulkUpdateWavePresets}>
-              {WAVE_PRESETS.map(size => (
+              {WAVE_PRESETS.map((size) => (
                 <Btn
                   key={size}
                   variant={Number(waveSize) === size ? "primary" : "secondary"}
@@ -157,7 +158,7 @@ export default function RmmAgentBulkUpdateModal({
                 max={500}
                 className={styles.bulkUpdateWaveInput}
                 value={waveSize}
-                onChange={e => setWaveSize(Math.max(1, Number(e.target.value) || 1))}
+                onChange={(e) => setWaveSize(Math.max(1, Number(e.target.value) || 1))}
                 disabled={saving}
                 aria-label={updateCopy.waveSizeLabel || "Taille de la vague"}
               />
@@ -166,7 +167,7 @@ export default function RmmAgentBulkUpdateModal({
               {interpolate(
                 updateCopy.wavePoolHint ||
                   "{eligible} agent(s) en retard (hors mises à jour déjà demandées).",
-                { eligible: String(outdatedPool.length) }
+                { eligible: String(outdatedPool.length) },
               )}
             </p>
           </div>
@@ -176,7 +177,7 @@ export default function RmmAgentBulkUpdateModal({
           <p className={styles.bulkUpdateHint}>
             {interpolate(
               updateCopy.selectionHint || "{count} agent(s) sélectionné(s) seront mis à jour.",
-              { count: String(targets.length) }
+              { count: String(targets.length) },
             )}
           </p>
         ) : null}
@@ -186,7 +187,7 @@ export default function RmmAgentBulkUpdateModal({
             {interpolate(
               updateCopy.companyHint ||
                 "{count} agent(s) de cette entreprise seront mis à jour (versions en retard).",
-              { count: String(targets.length) }
+              { count: String(targets.length) },
             )}
           </p>
         ) : null}
@@ -194,9 +195,12 @@ export default function RmmAgentBulkUpdateModal({
         <div className={styles.bulkUpdateSummary}>
           <Icon icon="mdi:information-outline" aria-hidden />
           <span>
-            {interpolate(updateCopy.summary || "{count} demande(s) de mise à jour seront envoyées.", {
-              count: String(targets.length)
-            })}
+            {interpolate(
+              updateCopy.summary || "{count} demande(s) de mise à jour seront envoyées.",
+              {
+                count: String(targets.length),
+              },
+            )}
           </span>
         </div>
 
@@ -208,7 +212,7 @@ export default function RmmAgentBulkUpdateModal({
           </p>
         ) : (
           <ul className={styles.bulkUpdatePreview}>
-            {targets.slice(0, 8).map(agent => (
+            {targets.slice(0, 8).map((agent) => (
               <li key={agent.id}>
                 <strong>{agent.hostname || agent.machine_id || agent.id}</strong>
                 <span>
@@ -222,7 +226,7 @@ export default function RmmAgentBulkUpdateModal({
             {targets.length > 8 ? (
               <li className={styles.bulkUpdateMore}>
                 {interpolate(updateCopy.andMore || "… et {count} autre(s)", {
-                  count: String(targets.length - 8)
+                  count: String(targets.length - 8),
                 })}
               </li>
             ) : null}

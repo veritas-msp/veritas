@@ -12,7 +12,7 @@ import {
   DEFAULT_CLIENT_TAG_COLOR,
   getTagChipStyle,
   isPresetTagColor,
-  normalizeTagColor
+  normalizeTagColor,
 } from "./clientTagColors";
 import { getClientTagColorLabel, getClientTagModalCopy } from "./clientTagModalI18n";
 import formStyles from "./EnterpriseFormModal.module.css";
@@ -25,7 +25,7 @@ export default function ClientTagModal({
   assignedTags = [],
   saving = false,
   onClose,
-  onSubmit
+  onSubmit,
 }) {
   const locale = useAppLocale();
   const copy = useMemo(() => getClientTagModalCopy(locale), [locale]);
@@ -37,14 +37,29 @@ export default function ClientTagModal({
   const [customColorInput, setCustomColorInput] = useState(DEFAULT_CLIENT_TAG_COLOR);
 
   const assignedLabels = useMemo(
-    () => new Set(assignedTags.map(tag => String(tag.label || "").trim().toLowerCase()).filter(Boolean)),
-    [assignedTags]
+    () =>
+      new Set(
+        assignedTags
+          .map((tag) =>
+            String(tag.label || "")
+              .trim()
+              .toLowerCase(),
+          )
+          .filter(Boolean),
+      ),
+    [assignedTags],
   );
 
   const cloudTags = useMemo(() => {
     const query = catalogSearch.trim().toLowerCase();
     return catalogTags
-      .filter(tag => !query || String(tag.label || "").toLowerCase().includes(query))
+      .filter(
+        (tag) =>
+          !query ||
+          String(tag.label || "")
+            .toLowerCase()
+            .includes(query),
+      )
       .sort((a, b) => String(a.label || "").localeCompare(String(b.label || "")));
   }, [catalogTags, catalogSearch]);
 
@@ -58,7 +73,7 @@ export default function ClientTagModal({
     setLoadingCatalog(true);
     const loadCatalog = entityKind === "equipment" ? fetchEquipmentTagCatalog : fetchTagCatalog;
     loadCatalog()
-      .then(data => {
+      .then((data) => {
         if (!cancelled) setCatalogTags(Array.isArray(data) ? data : []);
       })
       .catch(() => {
@@ -80,33 +95,35 @@ export default function ClientTagModal({
 
   if (!open) return null;
 
-  const handleCreate = event => {
+  const handleCreate = (event) => {
     event?.preventDefault();
     const trimmed = label.trim();
     if (!trimmed || saving || customColorInvalid) return;
     onSubmit({
       label: trimmed,
-      color: previewColor
+      color: previewColor,
     });
   };
 
-  const handlePickExisting = tag => {
+  const handlePickExisting = (tag) => {
     if (saving) return;
-    const key = String(tag.label || "").trim().toLowerCase();
+    const key = String(tag.label || "")
+      .trim()
+      .toLowerCase();
     if (assignedLabels.has(key)) return;
     onSubmit({
       label: tag.label,
-      color: tag.color || DEFAULT_CLIENT_TAG_COLOR
+      color: tag.color || DEFAULT_CLIENT_TAG_COLOR,
     });
   };
 
-  const applyColor = nextColor => {
+  const applyColor = (nextColor) => {
     const normalized = normalizeTagColor(nextColor) || DEFAULT_CLIENT_TAG_COLOR;
     setColor(normalized);
     setCustomColorInput(normalized);
   };
 
-  const handleCustomColorInputChange = value => {
+  const handleCustomColorInputChange = (value) => {
     setCustomColorInput(value);
     const normalized = normalizeTagColor(value);
     if (normalized) setColor(normalized);
@@ -123,7 +140,7 @@ export default function ClientTagModal({
     <div className={formStyles.overlay} onClick={saving ? undefined : onClose} role="presentation">
       <div
         className={`${formStyles.shell} ${formStyles.shellMedium} ${styles.shell}`}
-        onClick={event => event.stopPropagation()}
+        onClick={(event) => event.stopPropagation()}
         role="dialog"
         aria-modal="true"
         aria-labelledby="client-tag-modal-title"
@@ -173,7 +190,7 @@ export default function ClientTagModal({
                     className={formStyles.input}
                     placeholder={copy.catalog.searchPlaceholder}
                     value={catalogSearch}
-                    onChange={event => setCatalogSearch(event.target.value)}
+                    onChange={(event) => setCatalogSearch(event.target.value)}
                     disabled={saving || loadingCatalog}
                   />
                 </div>
@@ -185,13 +202,19 @@ export default function ClientTagModal({
                   </div>
                 ) : cloudTags.length === 0 ? (
                   <div className={styles.emptyCatalog}>
-                    <Icon icon="mdi:tag-off-outline" className={styles.emptyCatalogIcon} aria-hidden />
+                    <Icon
+                      icon="mdi:tag-off-outline"
+                      className={styles.emptyCatalogIcon}
+                      aria-hidden
+                    />
                     <p>{copy.catalog.empty}</p>
                   </div>
                 ) : (
                   <div className={styles.tagCloud} role="list" aria-label={copy.catalog.title}>
-                    {cloudTags.map(tag => {
-                      const key = String(tag.label || "").trim().toLowerCase();
+                    {cloudTags.map((tag) => {
+                      const key = String(tag.label || "")
+                        .trim()
+                        .toLowerCase();
                       const alreadyAssigned = assignedLabels.has(key);
                       return (
                         <button
@@ -203,15 +226,16 @@ export default function ClientTagModal({
                           onClick={() => handlePickExisting(tag)}
                           disabled={saving || alreadyAssigned}
                           title={
-                            alreadyAssigned
-                              ? copy.catalog.alreadyAssigned || tag.label
-                              : tag.label
+                            alreadyAssigned ? copy.catalog.alreadyAssigned || tag.label : tag.label
                           }
                           aria-label={
                             alreadyAssigned
-                              ? interpolate(copy.catalog.alreadyAssignedAria || "{label} déjà associée", {
-                                  label: tag.label
-                                })
+                              ? interpolate(
+                                  copy.catalog.alreadyAssignedAria || "{label} déjà associée",
+                                  {
+                                    label: tag.label,
+                                  },
+                                )
                               : tag.label
                           }
                         >
@@ -249,7 +273,7 @@ export default function ClientTagModal({
                       className={formStyles.input}
                       placeholder={copy.create.labelPlaceholder}
                       value={label}
-                      onChange={event => setLabel(event.target.value)}
+                      onChange={(event) => setLabel(event.target.value)}
                       maxLength={64}
                       disabled={saving}
                     />
@@ -257,8 +281,12 @@ export default function ClientTagModal({
 
                   <div className={formStyles.field}>
                     <span className={formStyles.label}>{copy.create.color}</span>
-                    <div className={styles.colorPickerRow} role="radiogroup" aria-label={copy.create.colorAria}>
-                      {CLIENT_TAG_COLORS.map(entry => {
+                    <div
+                      className={styles.colorPickerRow}
+                      role="radiogroup"
+                      aria-label={copy.create.colorAria}
+                    >
+                      {CLIENT_TAG_COLORS.map((entry) => {
                         const selected = previewColor === entry.value;
                         return (
                           <button
@@ -288,7 +316,7 @@ export default function ClientTagModal({
                           type="color"
                           className={styles.nativeColorInputHidden}
                           value={previewColor}
-                          onChange={event => applyColor(event.target.value)}
+                          onChange={(event) => applyColor(event.target.value)}
                           disabled={saving}
                           aria-label={copy.create.pickCustomColorAria}
                         />
@@ -303,7 +331,7 @@ export default function ClientTagModal({
                         type="text"
                         className={`${styles.hexInputInline} ${customColorInvalid ? styles.inputInvalid : ""}`}
                         value={customColorInput}
-                        onChange={event => handleCustomColorInputChange(event.target.value)}
+                        onChange={(event) => handleCustomColorInputChange(event.target.value)}
                         placeholder="#2b5fab"
                         spellCheck={false}
                         maxLength={7}
@@ -332,7 +360,12 @@ export default function ClientTagModal({
         <footer className={formStyles.footer}>
           <span className={formStyles.footerHint}>{footerHint}</span>
           <div className={formStyles.footerActions}>
-            <button type="button" className={formStyles.ghostBtn} onClick={onClose} disabled={saving}>
+            <button
+              type="button"
+              className={formStyles.ghostBtn}
+              onClick={onClose}
+              disabled={saving}
+            >
               {copy.cancel}
             </button>
             <button
@@ -357,6 +390,6 @@ export default function ClientTagModal({
         </footer>
       </div>
     </div>,
-    document.getElementById("modal-root") || document.body
+    document.getElementById("modal-root") || document.body,
   );
 }

@@ -63,13 +63,7 @@ export function insertLinkHtml(editor, url, text) {
   document.execCommand("insertHTML", false, html);
 }
 
-export default function TicketInsertLinkModal({
-  open,
-  copy,
-  initialText = "",
-  onClose,
-  onInsert
-}) {
+export default function TicketInsertLinkModal({ open, copy, initialText = "", onClose, onInsert }) {
   const commonCopy = useCommonCopy();
   const urlRef = useRef(null);
   const [url, setUrl] = useState("");
@@ -84,7 +78,7 @@ export default function TicketInsertLinkModal({
     setError("");
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
-    const handleKeyDown = event => {
+    const handleKeyDown = (event) => {
       if (event.key === "Escape") onClose?.();
     };
     window.addEventListener("keydown", handleKeyDown);
@@ -101,7 +95,7 @@ export default function TicketInsertLinkModal({
 
   if (!open) return null;
 
-  const handleSubmit = event => {
+  const handleSubmit = (event) => {
     event.preventDefault();
     const normalized = normalizeHttpUrl(url);
     if (!normalized) {
@@ -114,7 +108,13 @@ export default function TicketInsertLinkModal({
 
   return createPortal(
     <div className={styles.overlay} onClick={onClose} role="presentation">
-      <div className={styles.shell} onClick={event => event.stopPropagation()} role="dialog" aria-modal="true" aria-labelledby={titleId}>
+      <div
+        className={styles.shell}
+        onClick={(event) => event.stopPropagation()}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={titleId}
+      >
         <div className={styles.accentBar} aria-hidden />
         <div className={styles.header}>
           <div className={styles.headerMain}>
@@ -128,7 +128,12 @@ export default function TicketInsertLinkModal({
               <p className={styles.message}>{copy?.linkModalHint}</p>
             </div>
           </div>
-          <button type="button" className={styles.closeBtn} onClick={onClose} aria-label={commonCopy.close}>
+          <button
+            type="button"
+            className={styles.closeBtn}
+            onClick={onClose}
+            aria-label={commonCopy.close}
+          >
             <FaTimes />
           </button>
         </div>
@@ -141,7 +146,7 @@ export default function TicketInsertLinkModal({
               inputMode="url"
               className={`${styles.input} ${error ? styles.inputError : ""}`.trim()}
               value={url}
-              onChange={event => {
+              onChange={(event) => {
                 setUrl(event.target.value);
                 if (error) setError("");
               }}
@@ -156,7 +161,7 @@ export default function TicketInsertLinkModal({
               type="text"
               className={styles.input}
               value={text}
-              onChange={event => setText(event.target.value)}
+              onChange={(event) => setText(event.target.value)}
               placeholder={copy?.linkModalTextPlaceholder}
             />
           </label>
@@ -173,6 +178,6 @@ export default function TicketInsertLinkModal({
         </form>
       </div>
     </div>,
-    document.body
+    document.body,
   );
 }

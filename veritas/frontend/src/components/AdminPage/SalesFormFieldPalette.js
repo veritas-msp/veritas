@@ -2,7 +2,11 @@ import { useRef } from "react";
 import { useDraggable } from "@dnd-kit/core";
 import { Icon } from "@iconify/react";
 import builderStyles from "./SalesFormBuilder.module.css";
-import { getFieldTypeLabel, PALETTE_FIELD_TYPES, PALETTE_GROUPS } from "../../utils/salesFormFieldTypes";
+import {
+  getFieldTypeLabel,
+  PALETTE_FIELD_TYPES,
+  PALETTE_GROUPS,
+} from "../../utils/salesFormFieldTypes";
 import { useAppLocale } from "../../hooks/useAppGeneralSettings";
 import {
   BriefcaseBusinessIcon,
@@ -15,10 +19,22 @@ import {
   RadioIcon,
   SquarePenIcon,
   UserIcon,
-  UsersIcon
+  UsersIcon,
 } from "../Misc/Sidebar/lucideAnimated";
 
-export { PALETTE_FIELD_TYPES, FIELD_TYPE_OPTIONS, OPTION_BASED_FIELD_TYPES, SHELL_FIELD_TYPES, LAYOUT_FIELD_TYPES, isLayoutField, isFileField, groupFieldsBySection, cloneSalesFormField, getDuplicableFieldBlock, getFileFieldConfig } from "../../utils/salesFormFieldTypes";
+export {
+  PALETTE_FIELD_TYPES,
+  FIELD_TYPE_OPTIONS,
+  OPTION_BASED_FIELD_TYPES,
+  SHELL_FIELD_TYPES,
+  LAYOUT_FIELD_TYPES,
+  isLayoutField,
+  isFileField,
+  groupFieldsBySection,
+  cloneSalesFormField,
+  getDuplicableFieldBlock,
+  getFileFieldConfig,
+} from "../../utils/salesFormFieldTypes";
 
 const PALETTE_ANIMATED_ICONS = {
   section: FileTextIcon,
@@ -32,28 +48,17 @@ const PALETTE_ANIMATED_ICONS = {
   client: BriefcaseBusinessIcon,
   contact: UsersIcon,
   equipment: MonitorIcon,
-  site: HomeIcon
+  site: HomeIcon,
 };
 
-function PaletteItem({
-  type,
-  label,
-  icon,
-  index = 0,
-  onQuickAdd
-}) {
+function PaletteItem({ type, label, icon, index = 0, onQuickAdd }) {
   const iconRef = useRef(null);
-  const {
-    attributes,
-    listeners,
-    setNodeRef,
-    isDragging
-  } = useDraggable({
+  const { attributes, listeners, setNodeRef, isDragging } = useDraggable({
     id: `palette-${type}`,
     data: {
       source: "palette",
-      fieldType: type
-    }
+      fieldType: type,
+    },
   });
   const AnimatedIcon = PALETTE_ANIMATED_ICONS[type] || null;
 
@@ -81,9 +86,7 @@ function PaletteItem({
   );
 }
 
-export default function SalesFormFieldPalette({
-  onQuickAdd
-}) {
+export default function SalesFormFieldPalette({ onQuickAdd }) {
   const locale = useAppLocale();
   let itemIndex = 0;
 
@@ -99,14 +102,14 @@ export default function SalesFormFieldPalette({
         </p>
       </div>
       <div className={builderStyles.paletteList}>
-        {PALETTE_GROUPS.map(group => {
-          const items = PALETTE_FIELD_TYPES.filter(item => item.group === group.id);
+        {PALETTE_GROUPS.map((group) => {
+          const items = PALETTE_FIELD_TYPES.filter((item) => item.group === group.id);
           if (items.length === 0) return null;
           return (
             <div key={group.id} className={builderStyles.paletteGroup}>
               <p className={builderStyles.paletteGroupTitle}>{group.title}</p>
               <div className={builderStyles.paletteGroupList}>
-                {items.map(item => {
+                {items.map((item) => {
                   const index = itemIndex++;
                   return (
                     <PaletteItem

@@ -32,7 +32,12 @@ import AdminNotificationsHub from "./AdminNotificationsHub";
 import AdminMailCollectPage from "./AdminMailCollectPage";
 import AdminInjection from "./AdminInjection";
 import AdminEquipmentPurge from "./AdminEquipmentPurge";
-import { buildAdminNavSections, findParentGroupKey, flattenNavItems, getAdminPanelCopy } from "./adminPanelI18n";
+import {
+  buildAdminNavSections,
+  findParentGroupKey,
+  flattenNavItems,
+  getAdminPanelCopy,
+} from "./adminPanelI18n";
 import { getAdminInjectionCopy } from "./adminInjectionI18n";
 import { interpolate } from "../../i18n/translate";
 import { useAppLocale } from "../../hooks/useAppGeneralSettings";
@@ -61,7 +66,7 @@ const TAB_COMPONENTS = {
   injection: AdminInjection,
   "equipment-purge": AdminEquipmentPurge,
   maintenance: AdminMaintenance,
-  license: AdminLicense
+  license: AdminLicense,
 };
 const ADMIN_PANEL_PRO_PROMO = {
   "login-branding": "adminLoginBranding",
@@ -73,39 +78,49 @@ const ADMIN_PANEL_PRO_PROMO = {
   "support-credits": "credits",
   sla: "sla",
   "service-settings": "prestations",
-  integrations: "adminIntegrations"
+  integrations: "adminIntegrations",
 };
 function normalizeAdminNavSearch(value) {
-  return String(value || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
+  return String(value || "")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .trim();
 }
 function navItemMatchesSearch(item, sectionTitle, tokens) {
-  const haystack = normalizeAdminNavSearch([sectionTitle, item.label, item.description, item.key.replace(/-/g, " ")].join(" "));
-  return tokens.every(token => haystack.includes(token));
+  const haystack = normalizeAdminNavSearch(
+    [sectionTitle, item.label, item.description, item.key.replace(/-/g, " ")].join(" "),
+  );
+  return tokens.every((token) => haystack.includes(token));
 }
 function resolveLegacyNavigation(parsed) {
-  const fromTickets = view => parsed?.tab === "tickets" && parsed?.ticketView === view;
-  if (fromTickets("support-credits")) return {
-    tab: "support-credits"
-  };
-  if (fromTickets("sales-forms")) return {
-    tab: "service-settings",
-    serviceView: "sales-forms"
-  };
-  if (parsed?.tab === "sales-forms") return {
-    tab: "service-settings",
-    serviceView: "sales-forms"
-  };
-  if (parsed?.tab === "sales-ticket-views") return {
-    tab: "service-settings",
-    serviceView: "sales-ticket-views"
-  };
+  const fromTickets = (view) => parsed?.tab === "tickets" && parsed?.ticketView === view;
+  if (fromTickets("support-credits"))
+    return {
+      tab: "support-credits",
+    };
+  if (fromTickets("sales-forms"))
+    return {
+      tab: "service-settings",
+      serviceView: "sales-forms",
+    };
+  if (parsed?.tab === "sales-forms")
+    return {
+      tab: "service-settings",
+      serviceView: "sales-forms",
+    };
+  if (parsed?.tab === "sales-ticket-views")
+    return {
+      tab: "service-settings",
+      serviceView: "sales-ticket-views",
+    };
   if (fromTickets("notifications")) {
     return {
       tab: "notifications",
       hub: {
         hub: "notifications",
-        view: "system"
-      }
+        view: "system",
+      },
     };
   }
   if (fromTickets("webhooks")) {
@@ -113,8 +128,8 @@ function resolveLegacyNavigation(parsed) {
       tab: "notifications",
       hub: {
         hub: "notifications",
-        view: "connectors"
-      }
+        view: "connectors",
+      },
     };
   }
   if (fromTickets("collectors")) {
@@ -122,8 +137,8 @@ function resolveLegacyNavigation(parsed) {
       tab: "mail-collect",
       hub: {
         hub: "mail-collect",
-        view: "collectors"
-      }
+        view: "collectors",
+      },
     };
   }
   if (fromTickets("email-ingestion")) {
@@ -131,8 +146,8 @@ function resolveLegacyNavigation(parsed) {
       tab: "mail-collect",
       hub: {
         hub: "mail-collect",
-        view: "email-ingestion"
-      }
+        view: "email-ingestion",
+      },
     };
   }
   if (fromTickets("mail-collect-options")) {
@@ -140,8 +155,8 @@ function resolveLegacyNavigation(parsed) {
       tab: "mail-collect",
       hub: {
         hub: "mail-collect",
-        view: "mail-collect-options"
-      }
+        view: "mail-collect-options",
+      },
     };
   }
   const tab = parsed?.tab;
@@ -150,8 +165,8 @@ function resolveLegacyNavigation(parsed) {
       tab: "notifications",
       hub: {
         hub: "notifications",
-        view: "connectors"
-      }
+        view: "connectors",
+      },
     };
   }
   if (tab === "collectors") {
@@ -159,8 +174,8 @@ function resolveLegacyNavigation(parsed) {
       tab: "mail-collect",
       hub: {
         hub: "mail-collect",
-        view: "collectors"
-      }
+        view: "collectors",
+      },
     };
   }
   if (tab === "email-ingestion") {
@@ -168,8 +183,8 @@ function resolveLegacyNavigation(parsed) {
       tab: "mail-collect",
       hub: {
         hub: "mail-collect",
-        view: "email-ingestion"
-      }
+        view: "email-ingestion",
+      },
     };
   }
   if (tab === "mail-collect-options") {
@@ -177,8 +192,8 @@ function resolveLegacyNavigation(parsed) {
       tab: "mail-collect",
       hub: {
         hub: "mail-collect",
-        view: "mail-collect-options"
-      }
+        view: "mail-collect-options",
+      },
     };
   }
   if (tab === "notifications-inapp" || tab === "notifications") {
@@ -186,18 +201,18 @@ function resolveLegacyNavigation(parsed) {
       tab: "notifications",
       hub: {
         hub: "notifications",
-        view: "system"
-      }
+        view: "system",
+      },
     };
   }
   if (tab === "teams" || tab === "planning") {
     return {
       tab: "users",
-      agentView: tab
+      agentView: tab,
     };
   }
   return {
-    tab
+    tab,
   };
 }
 export default function AdminPanel({
@@ -205,13 +220,9 @@ export default function AdminPanel({
   routeTab = null,
   onRouteTabChange,
   onInjectionRunningChange,
-  onOpenPage
+  onOpenPage,
 }) {
-  const {
-    can,
-    canAny,
-    isAdmin
-  } = usePermissions();
+  const { can, canAny, isAdmin } = usePermissions();
   const hasAdminAccess = canAccessAdminPanel(canAny, isAdmin);
   const locale = useAppLocale();
   const panelCopy = useMemo(() => getAdminPanelCopy(locale), [locale]);
@@ -223,13 +234,16 @@ export default function AdminPanel({
   const [navSearch, setNavSearch] = useState("");
   const [expandedGroups, setExpandedGroups] = useState(() => new Set());
   const [injectionRunning, setInjectionRunning] = useState(false);
-  const handleInjectionRunningChange = useCallback(running => {
-    const next = Boolean(running);
-    setInjectionRunning(next);
-    onInjectionRunningChange?.(next);
-  }, [onInjectionRunningChange]);
+  const handleInjectionRunningChange = useCallback(
+    (running) => {
+      const next = Boolean(running);
+      setInjectionRunning(next);
+      onInjectionRunningChange?.(next);
+    },
+    [onInjectionRunningChange],
+  );
   useEffect(() => {
-    setProFeaturePromoHandler(featureKey => setProPromoFeature(featureKey));
+    setProFeaturePromoHandler((featureKey) => setProPromoFeature(featureKey));
     return () => setProFeaturePromoHandler(null);
   }, []);
   useEffect(() => {
@@ -238,28 +252,30 @@ export default function AdminPanel({
   }, []);
   useEffect(() => () => onInjectionRunningChange?.(false), [onInjectionRunningChange]);
   const navSections = useMemo(() => {
-    const applyProOnly = item => {
+    const applyProOnly = (item) => {
       if (item.children) {
         return {
           ...item,
-          children: item.children.map(child => ({
+          children: item.children.map((child) => ({
             ...child,
-            proOnly: !COMMUNITY_ADMIN_KEYS.has(child.key)
-          }))
+            proOnly: !COMMUNITY_ADMIN_KEYS.has(child.key),
+          })),
         };
       }
       return {
         ...item,
-        proOnly: !COMMUNITY_ADMIN_KEYS.has(item.key)
+        proOnly: !COMMUNITY_ADMIN_KEYS.has(item.key),
       };
     };
-    const filterByPermission = item => {
+    const filterByPermission = (item) => {
       if (item.children) {
-        const children = item.children.filter(child => canAccessAdminNavKey(can, child.key, isAdmin));
+        const children = item.children.filter((child) =>
+          canAccessAdminNavKey(can, child.key, isAdmin),
+        );
         if (children.length === 0) return null;
         return {
           ...item,
-          children
+          children,
         };
       }
       if (item.key === "users") {
@@ -273,52 +289,77 @@ export default function AdminPanel({
       if (!canAccessAdminNavKey(can, item.key, isAdmin)) return null;
       return item;
     };
-    const base = !isCommunity ? buildAdminNavSections(locale) : buildAdminNavSections(locale).map(section => ({
-      ...section,
-      items: section.items.map(applyProOnly)
-    }));
-    return base.map(section => ({
-      ...section,
-      items: section.items.map(filterByPermission).filter(Boolean)
-    })).filter(section => section.items.length > 0);
+    const base = !isCommunity
+      ? buildAdminNavSections(locale)
+      : buildAdminNavSections(locale).map((section) => ({
+          ...section,
+          items: section.items.map(applyProOnly),
+        }));
+    return base
+      .map((section) => ({
+        ...section,
+        items: section.items.map(filterByPermission).filter(Boolean),
+      }))
+      .filter((section) => section.items.length > 0);
   }, [isCommunity, locale, can, isAdmin]);
-  const visibleItems = useMemo(() => navSections.flatMap(section => flattenNavItems(section.items)), [navSections]);
-  const allowedNavKeys = useMemo(() => visibleItems.filter(item => !item.proOnly).map(item => item.key), [visibleItems]);
+  const visibleItems = useMemo(
+    () => navSections.flatMap((section) => flattenNavItems(section.items)),
+    [navSections],
+  );
+  const allowedNavKeys = useMemo(
+    () => visibleItems.filter((item) => !item.proOnly).map((item) => item.key),
+    [visibleItems],
+  );
   const navSearchTokens = useMemo(() => {
     const query = normalizeAdminNavSearch(navSearch);
     return query ? query.split(/\s+/).filter(Boolean) : [];
   }, [navSearch]);
   const filteredNavSections = useMemo(() => {
     if (navSearchTokens.length === 0) return navSections;
-    return navSections.map(section => ({
-      ...section,
-      items: section.items.flatMap(item => {
-        if (!item.children) {
-          return navItemMatchesSearch(item, section.title, navSearchTokens) ? [item] : [];
-        }
-        const groupMatches = navItemMatchesSearch(item, section.title, navSearchTokens);
-        const matchingChildren = item.children.filter(child => navItemMatchesSearch(child, [section.title, item.label].filter(Boolean).join(" "), navSearchTokens));
-        if (groupMatches) return [{
-          ...item,
-          children: item.children
-        }];
-        if (matchingChildren.length > 0) return [{
-          ...item,
-          children: matchingChildren
-        }];
-        return [];
-      })
-    })).filter(section => section.items.length > 0);
+    return navSections
+      .map((section) => ({
+        ...section,
+        items: section.items.flatMap((item) => {
+          if (!item.children) {
+            return navItemMatchesSearch(item, section.title, navSearchTokens) ? [item] : [];
+          }
+          const groupMatches = navItemMatchesSearch(item, section.title, navSearchTokens);
+          const matchingChildren = item.children.filter((child) =>
+            navItemMatchesSearch(
+              child,
+              [section.title, item.label].filter(Boolean).join(" "),
+              navSearchTokens,
+            ),
+          );
+          if (groupMatches)
+            return [
+              {
+                ...item,
+                children: item.children,
+              },
+            ];
+          if (matchingChildren.length > 0)
+            return [
+              {
+                ...item,
+                children: matchingChildren,
+              },
+            ];
+          return [];
+        }),
+      }))
+      .filter((section) => section.items.length > 0);
   }, [navSections, navSearchTokens]);
-  const isGroupExpanded = groupKey => expandedGroups.has(groupKey) || navSearchTokens.length > 0;
-  const toggleNavGroup = groupKey => {
-    setExpandedGroups(prev => {
+  const isGroupExpanded = (groupKey) => expandedGroups.has(groupKey) || navSearchTokens.length > 0;
+  const toggleNavGroup = (groupKey) => {
+    setExpandedGroups((prev) => {
       const next = new Set(prev);
-      if (next.has(groupKey)) next.delete(groupKey);else next.add(groupKey);
+      if (next.has(groupKey)) next.delete(groupKey);
+      else next.add(groupKey);
       return next;
     });
   };
-  const handleNavClick = item => {
+  const handleNavClick = (item) => {
     if (injectionRunning && item.key !== "injection") {
       toast.warn(injectionCopy.navBlocked);
       return;
@@ -334,7 +375,7 @@ export default function AdminPanel({
   useEffect(() => {
     const parentGroup = findParentGroupKey(activeTab);
     if (!parentGroup) return;
-    setExpandedGroups(prev => {
+    setExpandedGroups((prev) => {
       if (prev.has(parentGroup)) return prev;
       const next = new Set(prev);
       next.add(parentGroup);
@@ -347,12 +388,7 @@ export default function AdminPanel({
       if (!raw) return;
       sessionStorage.removeItem("veritas_admin_nav");
       const parsed = JSON.parse(raw);
-      const {
-        tab: resolvedTab,
-        hub,
-        serviceView,
-        agentView
-      } = resolveLegacyNavigation(parsed);
+      const { tab: resolvedTab, hub, serviceView, agentView } = resolveLegacyNavigation(parsed);
       if (hub) {
         sessionStorage.setItem("veritas_admin_hub_view", JSON.stringify(hub));
       }
@@ -364,7 +400,13 @@ export default function AdminPanel({
       }
       if (resolvedTab && allowedNavKeys.includes(resolvedTab)) {
         setActiveTab(resolvedTab);
-        if (resolvedTab === "service-settings" && (serviceView === "sales-forms" || serviceView === "sales-ticket-views" || parsed?.serviceView === "sales-forms" || parsed?.serviceView === "sales-ticket-views")) {
+        if (
+          resolvedTab === "service-settings" &&
+          (serviceView === "sales-forms" ||
+            serviceView === "sales-ticket-views" ||
+            parsed?.serviceView === "sales-forms" ||
+            parsed?.serviceView === "sales-ticket-views")
+        ) {
           sessionStorage.setItem("veritas_admin_service_view", serviceView || parsed.serviceView);
         }
       } else if (resolvedTab && isCommunity && ADMIN_PANEL_PRO_PROMO[resolvedTab]) {
@@ -372,7 +414,14 @@ export default function AdminPanel({
       }
       if (parsed?.ticketView && parsed?.tab === "tickets") {
         const migrated = resolveLegacyNavigation(parsed);
-        const ticketSubViews = new Set(["templates", "macros", "solution-catalog", "support-forms", "categories", "ticket-views"]);
+        const ticketSubViews = new Set([
+          "templates",
+          "macros",
+          "solution-catalog",
+          "support-forms",
+          "categories",
+          "ticket-views",
+        ]);
         if (ticketSubViews.has(parsed.ticketView)) {
           sessionStorage.setItem("veritas_admin_ticket_view", parsed.ticketView);
         } else if (!migrated.hub && migrated.tab === "tickets") {
@@ -397,8 +446,15 @@ export default function AdminPanel({
       onRouteTabChange?.("users");
       return;
     }
-    if (routeTab === "contract-modules" || routeTab === "equipment-families" || routeTab === "infrastructure-map" || routeTab === "nav-client-config") {
-      setFicheConfigView(routeTab === "equipment-families" ? "equipment-families" : "contract-modules");
+    if (
+      routeTab === "contract-modules" ||
+      routeTab === "equipment-families" ||
+      routeTab === "infrastructure-map" ||
+      routeTab === "nav-client-config"
+    ) {
+      setFicheConfigView(
+        routeTab === "equipment-families" ? "equipment-families" : "contract-modules",
+      );
       if (allowedNavKeys.includes("fiche-config")) {
         setActiveTab("fiche-config");
         onRouteTabChange?.("fiche-config");
@@ -414,7 +470,7 @@ export default function AdminPanel({
       return;
     }
     if (!routeTab || !allowedNavKeys.includes(routeTab)) return;
-    setActiveTab(prev => {
+    setActiveTab((prev) => {
       if (prev === routeTab) return prev;
       if (injectionRunning && routeTab !== "injection" && prev === "injection") return prev;
       return routeTab;
@@ -424,7 +480,7 @@ export default function AdminPanel({
     return <AdminAccessDenied />;
   }
   const ActiveComponent = TAB_COMPONENTS[activeTab];
-  const handleNavigate = tab => {
+  const handleNavigate = (tab) => {
     if (injectionRunning && tab !== "injection") {
       toast.warn(injectionCopy.navBlocked);
       return;
@@ -434,22 +490,63 @@ export default function AdminPanel({
       onRouteTabChange?.(tab);
     }
   };
-  return <UiKitAdminShell sidebarAriaLabel="Navigation administration" sidebar={<UiKitAdminNav sections={filteredNavSections} activeKey={activeTab} searchValue={navSearch} onSearchChange={setNavSearch} onSearchClear={() => setNavSearch("")} searchPlaceholder={panelCopy.searchPlaceholder} clearSearchLabel={panelCopy.clearSearch} noResultsLabel={interpolate(panelCopy.noResults, {
-    query: navSearch.trim()
-  })} onItemClick={handleNavClick} isGroupExpanded={isGroupExpanded} onToggleGroup={toggleNavGroup} renderProBadge={() => <ProFeatureBadge variant="inline" className={uiKitAdminStyles.adminNavItemProBadge} />} />}>
+  return (
+    <UiKitAdminShell
+      sidebarAriaLabel="Navigation administration"
+      sidebar={
+        <UiKitAdminNav
+          sections={filteredNavSections}
+          activeKey={activeTab}
+          searchValue={navSearch}
+          onSearchChange={setNavSearch}
+          onSearchClear={() => setNavSearch("")}
+          searchPlaceholder={panelCopy.searchPlaceholder}
+          clearSearchLabel={panelCopy.clearSearch}
+          noResultsLabel={interpolate(panelCopy.noResults, {
+            query: navSearch.trim(),
+          })}
+          onItemClick={handleNavClick}
+          isGroupExpanded={isGroupExpanded}
+          onToggleGroup={toggleNavGroup}
+          renderProBadge={() => (
+            <ProFeatureBadge variant="inline" className={uiKitAdminStyles.adminNavItemProBadge} />
+          )}
+        />
+      }
+    >
       <div className={layout.content}>
         <div className={layout.contentPane} key={activeTab}>
-          {ActiveComponent ? <ActiveComponent isCommunity={isCommunity} {...activeTab === "injection" ? {
-          onRunningChange: handleInjectionRunningChange
-        } : null} {...activeTab === "users" ? {
-          agentView,
-          onAgentViewConsumed: () => setAgentView(null)
-        } : null} {...(activeTab === "fiche-config" ? {
-          initialView: ficheConfigView
-        } : null)} onOpenPage={onOpenPage} onNavigate={handleNavigate} /> : null}
+          {ActiveComponent ? (
+            <ActiveComponent
+              isCommunity={isCommunity}
+              {...(activeTab === "injection"
+                ? {
+                    onRunningChange: handleInjectionRunningChange,
+                  }
+                : null)}
+              {...(activeTab === "users"
+                ? {
+                    agentView,
+                    onAgentViewConsumed: () => setAgentView(null),
+                  }
+                : null)}
+              {...(activeTab === "fiche-config"
+                ? {
+                    initialView: ficheConfigView,
+                  }
+                : null)}
+              onOpenPage={onOpenPage}
+              onNavigate={handleNavigate}
+            />
+          ) : null}
         </div>
       </div>
 
-      <ProFeaturePromoModal open={Boolean(proPromoFeature)} featureKey={proPromoFeature} onClose={() => setProPromoFeature(null)} />
-    </UiKitAdminShell>;
+      <ProFeaturePromoModal
+        open={Boolean(proPromoFeature)}
+        featureKey={proPromoFeature}
+        onClose={() => setProPromoFeature(null)}
+      />
+    </UiKitAdminShell>
+  );
 }

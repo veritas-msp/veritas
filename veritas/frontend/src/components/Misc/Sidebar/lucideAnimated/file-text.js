@@ -23,7 +23,7 @@ const FILE_TEXT = forwardRef(
           controls.start("animate");
         }
       },
-      [controls, onMouseEnter]
+      [controls, onMouseEnter],
     );
 
     const handleMouseLeave = useCallback(
@@ -34,7 +34,7 @@ const FILE_TEXT = forwardRef(
           controls.start("normal");
         }
       },
-      [controls, onMouseLeave]
+      [controls, onMouseLeave],
     );
 
     return (
@@ -136,7 +136,7 @@ const FILE_TEXT = forwardRef(
         </motion.svg>
       </div>
     );
-  }
+  },
 );
 
 FILE_TEXT.displayName = "FileTextIcon";

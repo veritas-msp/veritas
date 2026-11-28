@@ -1,9 +1,21 @@
 import { logEquipmentQuickConnectAttempt } from "./equipmentActivityLog";
 function normalizeText(value) {
-  return String(value || "").trim().toLowerCase().replace(/[_-]+/g, " ").replace(/\s+/g, " ");
+  return String(value || "")
+    .trim()
+    .toLowerCase()
+    .replace(/[_-]+/g, " ")
+    .replace(/\s+/g, " ");
 }
 function getManufacturer(equipment) {
-  return normalizeText(equipment?.manufacturer || equipment?.fabricant || equipment?.marque || equipment?.rawData?.fabricant || equipment?.rawData?.marque || equipment?.rawData?.data?.fabricant || equipment?.rawData?.data?.marque);
+  return normalizeText(
+    equipment?.manufacturer ||
+      equipment?.fabricant ||
+      equipment?.marque ||
+      equipment?.rawData?.fabricant ||
+      equipment?.rawData?.marque ||
+      equipment?.rawData?.data?.fabricant ||
+      equipment?.rawData?.data?.marque,
+  );
 }
 export function isSynologyBrand(manufacturer) {
   return normalizeText(manufacturer).includes("synology");
@@ -34,11 +46,11 @@ export function openQuickConnectUrl(equipment) {
     void logEquipmentQuickConnectAttempt(equipment, {
       url: null,
       ok: false,
-      reason: "missing"
+      reason: "missing",
     });
     return {
       ok: false,
-      reason: "missing"
+      reason: "missing",
     };
   }
   try {
@@ -46,21 +58,21 @@ export function openQuickConnectUrl(equipment) {
     void logEquipmentQuickConnectAttempt(equipment, {
       url,
       ok: true,
-      reason: "opened"
+      reason: "opened",
     });
     return {
       ok: true,
-      reason: "opened"
+      reason: "opened",
     };
   } catch {
     void logEquipmentQuickConnectAttempt(equipment, {
       url,
       ok: false,
-      reason: "failed"
+      reason: "failed",
     });
     return {
       ok: false,
-      reason: "failed"
+      reason: "failed",
     };
   }
 }

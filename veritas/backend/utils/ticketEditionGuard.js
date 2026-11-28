@@ -33,7 +33,7 @@ export function appendCommunityTicketFilters(where) {
 export function sendProSalesTicketError(res) {
   return res.status(403).json({
     error: "Service and installation ticketing is reserved for Veritas Pro",
-    code: "PRO_FEATURE_REQUIRED"
+    code: "PRO_FEATURE_REQUIRED",
   });
 }
 export function rejectCommunitySalesTicketCreate(req, res) {
@@ -52,9 +52,16 @@ export function rejectCommunitySalesTicketCreate(req, res) {
 }
 export function rejectCommunitySalesTicketUpdate(req, res, existingTicket) {
   if (!isCommunity()) return false;
-  const nextType = Object.prototype.hasOwnProperty.call(req.body, "type") ? req.body.type : existingTicket?.type;
-  const nextCategory = Object.prototype.hasOwnProperty.call(req.body, "category") ? req.body.category : existingTicket?.category;
-  if (isSalesTicket(existingTicket?.type, existingTicket?.category) || isSalesTicket(nextType, nextCategory)) {
+  const nextType = Object.prototype.hasOwnProperty.call(req.body, "type")
+    ? req.body.type
+    : existingTicket?.type;
+  const nextCategory = Object.prototype.hasOwnProperty.call(req.body, "category")
+    ? req.body.category
+    : existingTicket?.category;
+  if (
+    isSalesTicket(existingTicket?.type, existingTicket?.category) ||
+    isSalesTicket(nextType, nextCategory)
+  ) {
     sendProSalesTicketError(res);
     return true;
   }

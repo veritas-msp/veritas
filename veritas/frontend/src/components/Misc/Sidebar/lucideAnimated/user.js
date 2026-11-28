@@ -45,7 +45,7 @@ const UserIcon = forwardRef(
           controls.start("animate");
         }
       },
-      [controls, onMouseEnter]
+      [controls, onMouseEnter],
     );
 
     const handleMouseLeave = useCallback(
@@ -56,7 +56,7 @@ const UserIcon = forwardRef(
           controls.start("normal");
         }
       },
-      [controls, onMouseLeave]
+      [controls, onMouseLeave],
     );
 
     return (
@@ -77,13 +77,7 @@ const UserIcon = forwardRef(
           width={size}
           xmlns="http://www.w3.org/2000/svg"
         >
-          <motion.circle
-            animate={controls}
-            cx="12"
-            cy="8"
-            r="5"
-            variants={CIRCLE_VARIANT}
-          />
+          <motion.circle animate={controls} cx="12" cy="8" r="5" variants={CIRCLE_VARIANT} />
           <motion.path
             animate={controls}
             d="M20 21a8 8 0 0 0-16 0"
@@ -96,7 +90,7 @@ const UserIcon = forwardRef(
         </svg>
       </div>
     );
-  }
+  },
 );
 
 UserIcon.displayName = "UserIcon";

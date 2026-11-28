@@ -16,7 +16,7 @@ function AdminNavItemButton({
   "aria-disabled": ariaDisabled,
   "aria-expanded": ariaExpanded,
   children,
-  iconSize = 18
+  iconSize = 18,
 }) {
   const { animRef, onMouseEnter, onMouseLeave } = useAdminIconHover();
   const showIcon = Boolean(item?.icon || item?.key);
@@ -34,7 +34,12 @@ function AdminNavItemButton({
     >
       {showIcon ? (
         <span className={styles.adminNavIcon} aria-hidden>
-          <AdminAnimatedIcon iconKey={item.key} iconify={item.icon} size={iconSize} animRef={animRef} />
+          <AdminAnimatedIcon
+            iconKey={item.key}
+            iconify={item.icon}
+            size={iconSize}
+            animRef={animRef}
+          />
         </span>
       ) : null}
       {children}
@@ -54,7 +59,12 @@ function AdminNavSectionTitle({ section }) {
     >
       {showIcon ? (
         <span className={styles.adminNavSectionIcon} aria-hidden>
-          <AdminAnimatedIcon iconKey={section.id} iconify={section.icon} size={14} animRef={animRef} />
+          <AdminAnimatedIcon
+            iconKey={section.id}
+            iconify={section.icon}
+            size={14}
+            animRef={animRef}
+          />
         </span>
       ) : null}
       <span>{section.title}</span>
@@ -79,7 +89,7 @@ export default function UiKitAdminNav({
   onItemClick,
   isGroupExpanded = () => false,
   onToggleGroup,
-  renderProBadge
+  renderProBadge,
 }) {
   const navRef = useRef(null);
   const [indicator, setIndicator] = useState({
@@ -87,16 +97,16 @@ export default function UiKitAdminNav({
     left: 0,
     width: 0,
     height: 0,
-    ready: false
+    ready: false,
   });
 
   const expandedKey = sections
-    .flatMap(section => section.items)
-    .filter(item => item.children && isGroupExpanded(item.key))
-    .map(item => item.key)
+    .flatMap((section) => section.items)
+    .filter((item) => item.children && isGroupExpanded(item.key))
+    .map((item) => item.key)
     .join("|");
   const sectionsKey = sections
-    .map(section => `${section.title || ""}:${section.items.map(item => item.key).join(",")}`)
+    .map((section) => `${section.title || ""}:${section.items.map((item) => item.key).join(",")}`)
     .join("|");
 
   useLayoutEffect(() => {
@@ -105,7 +115,9 @@ export default function UiKitAdminNav({
     const update = () => {
       const active = root.querySelector('[aria-current="page"]');
       if (!active) {
-        setIndicator(prev => (prev.ready || prev.height ? { ...prev, ready: false, height: 0 } : prev));
+        setIndicator((prev) =>
+          prev.ready || prev.height ? { ...prev, ready: false, height: 0 } : prev,
+        );
         return;
       }
       const rootRect = root.getBoundingClientRect();
@@ -115,16 +127,16 @@ export default function UiKitAdminNav({
         left: Math.round(r.left - rootRect.left),
         width: Math.round(r.width),
         height: Math.round(r.height),
-        ready: true
+        ready: true,
       };
-      setIndicator(prev =>
+      setIndicator((prev) =>
         prev.top === next.top &&
         prev.left === next.left &&
         prev.width === next.width &&
         prev.height === next.height &&
         prev.ready
           ? prev
-          : next
+          : next,
       );
     };
     update();
@@ -142,7 +154,7 @@ export default function UiKitAdminNav({
     };
   }, [activeKey, expandedKey, sectionsKey, searchValue]);
 
-  const renderLabelRow = item => (
+  const renderLabelRow = (item) => (
     <span className={styles.adminNavItemLabelRow}>
       <span className={styles.adminNavItemLabel}>{item.label}</span>
       {item.proOnly && renderProBadge ? renderProBadge(item) : null}
@@ -154,7 +166,7 @@ export default function UiKitAdminNav({
       styles.adminNavItem,
       extra,
       isItemActive(item, activeKey) ? styles.adminNavItemActive : "",
-      item.proOnly ? styles.adminNavItemProLocked : ""
+      item.proOnly ? styles.adminNavItemProLocked : "",
     ]
       .filter(Boolean)
       .join(" ");
@@ -171,7 +183,7 @@ export default function UiKitAdminNav({
             type="search"
             className={styles.adminMenuSearchInput}
             value={searchValue}
-            onChange={event => onSearchChange?.(event.target.value)}
+            onChange={(event) => onSearchChange?.(event.target.value)}
             placeholder={searchPlaceholder}
             aria-label={searchPlaceholder}
           />
@@ -198,20 +210,22 @@ export default function UiKitAdminNav({
               style={{
                 transform: `translate3d(${indicator.left}px, ${indicator.top}px, 0)`,
                 width: indicator.width,
-                height: indicator.height
+                height: indicator.height,
               }}
               aria-hidden
             />
           ) : null}
           {isEmpty && hasSearch ? <p className={styles.adminNavEmpty}>{noResultsLabel}</p> : null}
-          {sections.map(section => (
+          {sections.map((section) => (
             <div key={section.title || section.items[0]?.key} className={styles.adminNavSection}>
               <AdminNavSectionTitle section={section} />
               <ul className={styles.adminNavList}>
-                {section.items.map(item => {
+                {section.items.map((item) => {
                   if (item.children) {
                     const expanded = isGroupExpanded(item.key);
-                    const hasActiveChild = item.children.some(child => isItemActive(child, activeKey));
+                    const hasActiveChild = item.children.some((child) =>
+                      isItemActive(child, activeKey),
+                    );
                     return (
                       <li key={item.key} className={styles.adminNavGroup}>
                         <AdminNavItemButton
@@ -232,7 +246,7 @@ export default function UiKitAdminNav({
                         </AdminNavItemButton>
                         {expanded ? (
                           <ul className={`${styles.adminNavSubList} ${styles.adminNavSubListOpen}`}>
-                            {item.children.map(child => (
+                            {item.children.map((child) => (
                               <li key={child.key}>
                                 <AdminNavItemButton
                                   item={child}
@@ -244,7 +258,9 @@ export default function UiKitAdminNav({
                                 >
                                   <span className={styles.adminNavItemText}>
                                     {renderLabelRow(child)}
-                                    <span className={styles.adminNavItemDesc}>{child.description}</span>
+                                    <span className={styles.adminNavItemDesc}>
+                                      {child.description}
+                                    </span>
                                   </span>
                                 </AdminNavItemButton>
                               </li>

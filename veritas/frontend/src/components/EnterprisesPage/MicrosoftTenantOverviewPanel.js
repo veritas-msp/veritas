@@ -9,13 +9,13 @@ import {
   getMfaUserForUser,
   pickMfaDetailsFromSnapshot,
   userHasMfa,
-  userIsAdmin
+  userIsAdmin,
 } from "../ServicePage/mfaDetailsUtils";
 import {
   KpiCard,
   StatsDashboardBody,
   StatsSection,
-  statsDashboardStyles as dashStyles
+  statsDashboardStyles as dashStyles,
 } from "./StatsDashboardWidgets";
 import CyberBrickItemsTable from "./CyberBrickItemsTable";
 import formStyles from "./EnterpriseFormModal.module.css";
@@ -39,7 +39,7 @@ function pickTenantRecord(records, tenantItem) {
   const targetTenantId = tenantItem?.tenantId || null;
   if (targetTenantId) {
     const match = list.find(
-      item => item?.data?.tenantId === targetTenantId || item?.item_key === targetTenantId
+      (item) => item?.data?.tenantId === targetTenantId || item?.item_key === targetTenantId,
     );
     if (match) return match;
   }
@@ -58,7 +58,7 @@ export function MicrosoftTenantOverviewPanel({
   embed = false,
   headerSlot = null,
   onSynced,
-  toolbar = null
+  toolbar = null,
 }) {
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState(null);
@@ -82,7 +82,7 @@ export function MicrosoftTenantOverviewPanel({
     try {
       const response = await fetch(`${API_BASE_URL}/clients/${clientId}/o365`, {
         credentials: "include",
-        signal: controller.signal
+        signal: controller.signal,
       });
       if (!response.ok) {
         const errorData = await response.json().catch(() => ({}));
@@ -95,7 +95,12 @@ export function MicrosoftTenantOverviewPanel({
       setSnapshot(data);
       setLastUpdate(data?.lastUpdate || record?.updated_at || null);
     } catch (err) {
-      if (err?.name === "AbortError" || controller.signal.aborted || requestId !== requestIdRef.current) return;
+      if (
+        err?.name === "AbortError" ||
+        controller.signal.aborted ||
+        requestId !== requestIdRef.current
+      )
+        return;
       setLoadError(err.message || "Erreur de chargement");
       setSnapshot(null);
     } finally {
@@ -117,12 +122,12 @@ export function MicrosoftTenantOverviewPanel({
 
   const summary = useMemo(
     () => formatMicrosoftTenantSummary(tenantItem, client),
-    [tenantItem, client]
+    [tenantItem, client],
   );
 
   const mfaDetails = useMemo(
     () => (snapshot ? pickMfaDetailsFromSnapshot(snapshot) : []),
-    [snapshot]
+    [snapshot],
   );
 
   const report = useMemo(() => {
@@ -139,7 +144,7 @@ export function MicrosoftTenantOverviewPanel({
       sharepointData: snapshot.sharepointData || snapshot.sharepoint || null,
       onedriveData: snapshot.onedriveData || snapshot.onedrive || null,
       teamsData: snapshot.teamsData || snapshot.teams || null,
-      adoptionScore: snapshot.adoptionScore || null
+      adoptionScore: snapshot.adoptionScore || null,
     });
   }, [snapshot, mfaDetails]);
 
@@ -154,7 +159,7 @@ export function MicrosoftTenantOverviewPanel({
     let nonAdminWithMfa = 0;
 
     if (Array.isArray(mfaDetails) && mfaDetails.length) {
-      users.forEach(user => {
+      users.forEach((user) => {
         const mfaUser = getMfaUserForUser(user, mfaDetails);
         if (!mfaUser) return;
         const hasMfa = userHasMfa(mfaUser);
@@ -176,26 +181,28 @@ export function MicrosoftTenantOverviewPanel({
       adminsWithMfa,
       adminsTotal,
       nonAdminWithMfa,
-      nonAdminTotal
+      nonAdminTotal,
     };
   }, [snapshot, mfaDetails]);
 
   const userRows = useMemo(() => {
     const users = Array.isArray(snapshot?.users) ? snapshot.users : [];
-    return users
-      .slice()
-      .sort((a, b) =>
-        String(a?.name || a?.displayName || "").localeCompare(String(b?.name || b?.displayName || ""), "fr", {
-          sensitivity: "base"
-        })
-      );
+    return users.slice().sort((a, b) =>
+      String(a?.name || a?.displayName || "").localeCompare(
+        String(b?.name || b?.displayName || ""),
+        "fr",
+        {
+          sensitivity: "base",
+        },
+      ),
+    );
   }, [snapshot]);
 
   const licenseRows = useMemo(() => {
     const licences = snapshot?.licences || snapshot?.licenses || [];
     if (!Array.isArray(licences)) return [];
     return licences
-      .filter(lic => {
+      .filter((lic) => {
         const total = Number(lic?.total) || 0;
         return total > 0 && total < 10000;
       })
@@ -231,22 +238,29 @@ export function MicrosoftTenantOverviewPanel({
   }
 
   const kpis = report.kpis || {};
-  const licenseLabel = kpis.licensesUsed != null && kpis.licensesTotal != null
-    ? `${kpis.licensesUsed}/${kpis.licensesTotal}`
-    : "-";
-  const licensePct = kpis.licensesUsed != null && kpis.licensesTotal
-    ? Math.round((kpis.licensesUsed / kpis.licensesTotal) * 100)
-    : null;
-  const scoreLabel = securityStats.scoreCurrent != null
-    ? `${securityStats.scoreCurrent} / ${securityStats.scoreMax ?? "—"}`
-    : "-";
-  const scorePct = securityStats.scoreCurrent != null && securityStats.scoreMax
-    ? Math.round((securityStats.scoreCurrent / securityStats.scoreMax) * 100)
-    : null;
+  const licenseLabel =
+    kpis.licensesUsed != null && kpis.licensesTotal != null
+      ? `${kpis.licensesUsed}/${kpis.licensesTotal}`
+      : "-";
+  const licensePct =
+    kpis.licensesUsed != null && kpis.licensesTotal
+      ? Math.round((kpis.licensesUsed / kpis.licensesTotal) * 100)
+      : null;
+  const scoreLabel =
+    securityStats.scoreCurrent != null
+      ? `${securityStats.scoreCurrent} / ${securityStats.scoreMax ?? "—"}`
+      : "-";
+  const scorePct =
+    securityStats.scoreCurrent != null && securityStats.scoreMax
+      ? Math.round((securityStats.scoreCurrent / securityStats.scoreMax) * 100)
+      : null;
 
-  const tenantIdLabel = summary.shortTenantId && summary.shortTenantId !== "-"
-    ? summary.shortTenantId
-    : (tenantId ? `${String(tenantId).slice(0, 8)}…${String(tenantId).slice(-4)}` : "—");
+  const tenantIdLabel =
+    summary.shortTenantId && summary.shortTenantId !== "-"
+      ? summary.shortTenantId
+      : tenantId
+        ? `${String(tenantId).slice(0, 8)}…${String(tenantId).slice(-4)}`
+        : "—";
   const tenantName = summary.label || summary.name || "Tenant Microsoft";
 
   const directorySwitch = (
@@ -262,7 +276,7 @@ export function MicrosoftTenantOverviewPanel({
               Licences
               <span className={styles.paneCount}>{licenseRows.length}</span>
             </span>
-          )
+          ),
         },
         {
           id: "users",
@@ -271,8 +285,8 @@ export function MicrosoftTenantOverviewPanel({
               Utilisateurs
               <span className={styles.paneCount}>{userRows.length}</span>
             </span>
-          )
-        }
+          ),
+        },
       ]}
     />
   );
@@ -283,7 +297,11 @@ export function MicrosoftTenantOverviewPanel({
     <StatsDashboardBody>
       <div className={dashStyles.statsStack}>
         {toolbar ? <div className={mapStyles.metricsTopBarActions}>{toolbar}</div> : null}
-        {headerSlot ? createPortal(directorySwitch, headerSlot) : parkedSwitch ? null : directorySwitch}
+        {headerSlot
+          ? createPortal(directorySwitch, headerSlot)
+          : parkedSwitch
+            ? null
+            : directorySwitch}
         <StatsSection
           title="Sécurité du tenant"
           subtitle={`${tenantName} · ${tenantIdLabel} · dernière sync ${formatDate(lastUpdate)}.`}
@@ -300,14 +318,30 @@ export function MicrosoftTenantOverviewPanel({
               label="Licences"
               value={licenseLabel}
               sub={licensePct != null ? `${licensePct} % utilisées` : "Consommation"}
-              tone={licensePct == null ? "neutral" : licensePct >= 95 ? "bad" : licensePct >= 80 ? "warn" : "good"}
+              tone={
+                licensePct == null
+                  ? "neutral"
+                  : licensePct >= 95
+                    ? "bad"
+                    : licensePct >= 80
+                      ? "warn"
+                      : "good"
+              }
             />
             <KpiCard
               icon="mdi:shield-check-outline"
               label="Secure Score"
               value={scoreLabel}
               sub={scorePct != null ? `${scorePct} % obtenus` : "Microsoft Secure Score"}
-              tone={scorePct == null ? "neutral" : scorePct < 40 ? "bad" : scorePct < 60 ? "warn" : "good"}
+              tone={
+                scorePct == null
+                  ? "neutral"
+                  : scorePct < 40
+                    ? "bad"
+                    : scorePct < 60
+                      ? "warn"
+                      : "good"
+              }
             />
             <KpiCard
               icon="mdi:shield-account"
@@ -331,7 +365,9 @@ export function MicrosoftTenantOverviewPanel({
             <KpiCard
               icon="mdi:account-key-outline"
               label="MFA non admin"
-              value={securityStats.mfaNonAdminPct != null ? `${securityStats.mfaNonAdminPct} %` : "—"}
+              value={
+                securityStats.mfaNonAdminPct != null ? `${securityStats.mfaNonAdminPct} %` : "—"
+              }
               sub={
                 securityStats.nonAdminTotal
                   ? `${securityStats.nonAdminWithMfa} / ${securityStats.nonAdminTotal} utilisateurs`
@@ -350,8 +386,14 @@ export function MicrosoftTenantOverviewPanel({
           </div>
         </StatsSection>
 
-        <section className={mapStyles.tenantTablePane} aria-label={directoryView === "licenses" ? "Licences" : "Utilisateurs"}>
-          <div key={directoryView} className={`${mapStyles.metricsTableHost} ${mapStyles.contentFadeUp}`}>
+        <section
+          className={mapStyles.tenantTablePane}
+          aria-label={directoryView === "licenses" ? "Licences" : "Utilisateurs"}
+        >
+          <div
+            key={directoryView}
+            className={`${mapStyles.metricsTableHost} ${mapStyles.contentFadeUp}`}
+          >
             {directoryView === "licenses" ? (
               <CyberBrickItemsTable
                 brickType="Office365Licenses"

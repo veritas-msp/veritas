@@ -10,7 +10,7 @@ export const AI_FEATURE_LIMIT_KEYS = {
   ticketRunbook: "AI_LIMIT_TICKET_RUNBOOK",
   dashboardBriefing: "AI_LIMIT_DASHBOARD_BRIEFING",
   supervisionBriefing: "AI_LIMIT_SUPERVISION_BRIEFING",
-  enterpriseSummary: "AI_LIMIT_ENTERPRISE_SUMMARY"
+  enterpriseSummary: "AI_LIMIT_ENTERPRISE_SUMMARY",
 };
 
 /** Maps recorded usage feature → policy/limit key */
@@ -26,7 +26,7 @@ export const AI_USAGE_FEATURE_TO_LIMIT_KEY = {
   ticket_runbook: "ticketRunbook",
   dashboard_briefing: "dashboardBriefing",
   supervision_briefing: "supervisionBriefing",
-  enterprise_summary: "enterpriseSummary"
+  enterprise_summary: "enterpriseSummary",
 };
 
 /** Usage feature codes that share the same daily limit bucket */
@@ -40,10 +40,26 @@ export const AI_LIMIT_KEY_TO_USAGE_FEATURES = {
   ticketRunbook: ["ticket_runbook"],
   dashboardBriefing: ["dashboard_briefing"],
   supervisionBriefing: ["supervision_briefing"],
-  enterpriseSummary: ["enterprise_summary"]
+  enterpriseSummary: ["enterprise_summary"],
 };
 
-export const AI_SETTING_KEYS = ["INTEGRATION_AI_ENABLED", "AI_PROVIDER", "AI_API_KEY", "AI_MODEL", "AI_ENRICH_MONITORING_ALERTS", "AI_FEATURE_AUTO_PRIORITY", "AI_FEATURE_SUGGEST_REPLY", "AI_FEATURE_SUGGEST_RESOLVE", "AI_FEATURE_GENERATE_RUNBOOK", "AI_FEATURE_HELP_ME", "AI_FEATURE_TICKET_RUNBOOK", "AI_FEATURE_DASHBOARD_BRIEFING", "AI_FEATURE_SUPERVISION_BRIEFING", "AI_FEATURE_ENTERPRISE_SUMMARY", ...Object.values(AI_FEATURE_LIMIT_KEYS)];
+export const AI_SETTING_KEYS = [
+  "INTEGRATION_AI_ENABLED",
+  "AI_PROVIDER",
+  "AI_API_KEY",
+  "AI_MODEL",
+  "AI_ENRICH_MONITORING_ALERTS",
+  "AI_FEATURE_AUTO_PRIORITY",
+  "AI_FEATURE_SUGGEST_REPLY",
+  "AI_FEATURE_SUGGEST_RESOLVE",
+  "AI_FEATURE_GENERATE_RUNBOOK",
+  "AI_FEATURE_HELP_ME",
+  "AI_FEATURE_TICKET_RUNBOOK",
+  "AI_FEATURE_DASHBOARD_BRIEFING",
+  "AI_FEATURE_SUPERVISION_BRIEFING",
+  "AI_FEATURE_ENTERPRISE_SUMMARY",
+  ...Object.values(AI_FEATURE_LIMIT_KEYS),
+];
 
 export const AI_PROVIDERS = ["openai", "anthropic", "mammouth"];
 
@@ -52,7 +68,7 @@ const DEFAULTS = {
   modelByProvider: {
     openai: "gpt-4o-mini",
     anthropic: "claude-3-5-haiku-latest",
-    mammouth: "mammouth-recommended"
+    mammouth: "mammouth-recommended",
   },
   featureLimits: {
     autoPriority: 100,
@@ -64,13 +80,13 @@ const DEFAULTS = {
     ticketRunbook: 50,
     dashboardBriefing: 40,
     supervisionBriefing: 40,
-    enterpriseSummary: 40
-  }
+    enterpriseSummary: 40,
+  },
 };
 
 export const AI_PROVIDER_BASE_URLS = {
   openai: "https://api.openai.com/v1",
-  mammouth: "https://api.mammouth.ai/v1"
+  mammouth: "https://api.mammouth.ai/v1",
 };
 
 function parseBool(value, fallback = true) {
@@ -88,7 +104,9 @@ function parseLimit(value, fallback) {
 }
 
 export function normalizeAiProvider(raw) {
-  const p = String(raw || "").toLowerCase().trim();
+  const p = String(raw || "")
+    .toLowerCase()
+    .trim();
   if (!p || p === "openai") return "openai";
   if (p === "anthropic") return "anthropic";
   if (p === "mammouth" || p === "mamouth") return "mammouth";
@@ -106,7 +124,9 @@ export function resolveAiLimitKey(usageFeature) {
 export async function getAiConfig() {
   const map = await getSettingsMap(AI_SETTING_KEYS);
   const enabled = parseBool(map.INTEGRATION_AI_ENABLED, false);
-  const providerRaw = String(map.AI_PROVIDER || DEFAULTS.provider).toLowerCase().trim();
+  const providerRaw = String(map.AI_PROVIDER || DEFAULTS.provider)
+    .toLowerCase()
+    .trim();
   const provider = normalizeAiProvider(providerRaw) || DEFAULTS.provider;
   const apiKey = String(map.AI_API_KEY || "").trim() || null;
   const model = String(map.AI_MODEL || "").trim() || getDefaultModelForProvider(provider);
@@ -130,10 +150,10 @@ export async function getAiConfig() {
       ticketRunbook: parseBool(map.AI_FEATURE_TICKET_RUNBOOK, true),
       dashboardBriefing: parseBool(map.AI_FEATURE_DASHBOARD_BRIEFING, true),
       supervisionBriefing: parseBool(map.AI_FEATURE_SUPERVISION_BRIEFING, true),
-      enterpriseSummary: parseBool(map.AI_FEATURE_ENTERPRISE_SUMMARY, true)
+      enterpriseSummary: parseBool(map.AI_FEATURE_ENTERPRISE_SUMMARY, true),
     },
     enrichMonitoringAlerts: parseBool(map.AI_ENRICH_MONITORING_ALERTS, true),
-    configured: Boolean(enabled && apiKey)
+    configured: Boolean(enabled && apiKey),
   };
 }
 
@@ -159,7 +179,7 @@ export function assertAiFeatureEnabled(config, featureKey) {
     ticket_runbook: "ticketRunbook",
     dashboard_briefing: "dashboardBriefing",
     supervision_briefing: "supervisionBriefing",
-    enterprise_summary: "enterpriseSummary"
+    enterprise_summary: "enterpriseSummary",
   };
   const flag = map[featureKey];
   if (!flag) return;

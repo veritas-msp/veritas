@@ -32,7 +32,7 @@ export function getClientOnboardingInfo(client, contratDebut) {
   const ageDays = Math.max(0, Math.floor((nowMs - start.getTime()) / 86400000));
   return {
     ageDays,
-    remainingDays: Math.max(1, ONBOARDING_WINDOW_DAYS - ageDays)
+    remainingDays: Math.max(1, ONBOARDING_WINDOW_DAYS - ageDays),
   };
 }
 

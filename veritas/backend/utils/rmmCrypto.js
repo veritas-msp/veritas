@@ -43,6 +43,6 @@ export function mapEnrollmentTokenRow(row) {
   if (!row) return row;
   return {
     ...row,
-    token: decryptRmmToken(row.token_encrypted) || null
+    token: decryptRmmToken(row.token_encrypted) || null,
   };
 }

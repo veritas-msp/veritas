@@ -6,7 +6,7 @@ const STATUS = {
   FAILURE: "failure",
   BLOCKED: "blocked",
   PENDING: "pending_activation",
-  MFA_FAILURE: "mfa_failure"
+  MFA_FAILURE: "mfa_failure",
 };
 
 function firstHeader(req, names) {
@@ -51,13 +51,9 @@ export function resolveRequestLocality(req) {
     "cf-ipcountry",
     "x-vercel-ip-country",
     "cloudfront-viewer-country",
-    "x-country-code"
+    "x-country-code",
   ]);
-  const city = firstHeader(req, [
-    "cf-ipcity",
-    "x-vercel-ip-city",
-    "x-city"
-  ]);
+  const city = firstHeader(req, ["cf-ipcity", "x-vercel-ip-city", "x-city"]);
   const locality = [city, country].filter(Boolean).join(", ") || null;
   return { country_code: country, city, locality };
 }
@@ -69,7 +65,7 @@ export function buildPortalLoginRequestMeta(req) {
     ip: getRequestClientIp(req),
     user_agent: userAgent ? String(userAgent).slice(0, 512) : null,
     device_label: summarizeUserAgent(userAgent),
-    ...locality
+    ...locality,
   };
 }
 
@@ -81,7 +77,7 @@ export async function recordPortalLoginEvent({
   status,
   failureReason = null,
   req = null,
-  meta = null
+  meta = null,
 }) {
   if (!status) return null;
   try {
@@ -104,8 +100,8 @@ export async function recordPortalLoginEvent({
         requestMeta.device_label || null,
         requestMeta.country_code || null,
         requestMeta.city || null,
-        requestMeta.locality || null
-      ]
+        requestMeta.locality || null,
+      ],
     );
     return rows[0] || null;
   } catch (err) {
@@ -117,7 +113,10 @@ export async function recordPortalLoginEvent({
 export async function touchPortalLastLogin(userId) {
   if (!userId) return;
   try {
-    await pool.query(`UPDATE v_b_users SET last_login_at = NOW() WHERE id = $1 AND role = 'client'`, [userId]);
+    await pool.query(
+      `UPDATE v_b_users SET last_login_at = NOW() WHERE id = $1 AND role = 'client'`,
+      [userId],
+    );
   } catch (err) {
     console.warn("[portal-login-events] last_login_at update failed:", err?.message || err);
   }
@@ -133,7 +132,7 @@ export async function listPortalLoginEventsForContact(contactId, { limit = 50 } 
      WHERE contact_id = $1
      ORDER BY created_at DESC
      LIMIT $2`,
-    [contactId, safeLimit]
+    [contactId, safeLimit],
   );
   return rows;
 }

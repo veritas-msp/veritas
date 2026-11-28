@@ -13,13 +13,15 @@ const ADMIN_GENERAL_SETTINGS_COPY = {
       support: "Guide",
       email: "Email",
       smtp: "Envoi",
-      database: "Base de données"
+      database: "Base de données",
     },
     localeRegion: {
       title: "Langue & région",
-      description: "Langue par défaut de l'interface et formats régionaux pour tous les utilisateurs.",
+      description:
+        "Langue par défaut de l'interface et formats régionaux pour tous les utilisateurs.",
       languageTitle: "Langue",
-      languageDescription: "Langue par défaut de l'interface pour les nouveaux utilisateurs et pages publiques.",
+      languageDescription:
+        "Langue par défaut de l'interface pour les nouveaux utilisateurs et pages publiques.",
       formatsTitle: "Région & formats",
       formatsDescription: "Fuseau horaire et format de date utilisés dans l'application.",
       localeLabel: "Langue de l'application",
@@ -29,20 +31,22 @@ const ADMIN_GENERAL_SETTINGS_COPY = {
       timezoneHint: "Référence pour le planning et les horodatages.",
       timezoneAria: "Fuseau horaire",
       dateFormatLabel: "Format de date",
-      dateFormatAria: "Format de date"
+      dateFormatAria: "Format de date",
     },
     email: {
       loadError: "Impossible de charger la collecte d'emails",
       title: "Collecte d'emails",
-      description: "Inscrivez une adresse mail pour collecter les messages entrants et en faire des tickets.",
+      description:
+        "Inscrivez une adresse mail pour collecter les messages entrants et en faire des tickets.",
       addBtn: "Ajouter une adresse mail",
       emptyHint: "Aucune adresse mail configurée",
       countLabel: "{count} adresse(s) mail",
       emptyTitle: "Aucune adresse inscrite",
-      emptyDesc: "Ajoutez une adresse (Gmail, Outlook, Microsoft 365, IMAP…) pour démarrer la collecte.",
+      emptyDesc:
+        "Ajoutez une adresse (Gmail, Outlook, Microsoft 365, IMAP…) pour démarrer la collecte.",
       enabledToast: "Collecte activée",
       disabledToast: "Collecte désactivée",
-      peekError: "Impossible d'apercevoir la boîte mail"
+      peekError: "Impossible d'apercevoir la boîte mail",
     },
     smtp: {
       loadError: "Impossible de charger la configuration d'envoi",
@@ -50,7 +54,8 @@ const ADMIN_GENERAL_SETTINGS_COPY = {
       saveError: "Erreur lors de l'enregistrement de l'envoi",
       saveBtn: "Enregistrer la configuration d'envoi",
       title: "Serveur d'envoi (SMTP)",
-      description: "Paramètres utilisés pour les notifications, la réinitialisation de mot de passe et les autres emails automatiques Veritas.",
+      description:
+        "Paramètres utilisés pour les notifications, la réinitialisation de mot de passe et les autres emails automatiques Veritas.",
       serverTitle: "Serveur SMTP",
       serverDescription: "Hôte et port du relais utilisé pour l'envoi des emails Veritas.",
       authTitle: "Authentification & expéditeur",
@@ -72,7 +77,7 @@ const ADMIN_GENERAL_SETTINGS_COPY = {
       testSuccess: "Email de test envoyé avec succès",
       testFail: "Échec de l'envoi de l'email de test",
       testTo: "Destinataire",
-      testServer: "Serveur SMTP"
+      testServer: "Serveur SMTP",
     },
     database: {
       loadError: "Impossible de charger la configuration base de données",
@@ -94,7 +99,8 @@ const ADMIN_GENERAL_SETTINGS_COPY = {
       versionLabel: "Version PostgreSQL",
       topTablesTitle: "Plus grandes tables",
       connectionTitle: "Connexion PostgreSQL",
-      connectionDescription: "Paramètres de connexion à la base utilisée par Veritas. Un redémarrage du service peut être nécessaire après modification.",
+      connectionDescription:
+        "Paramètres de connexion à la base utilisée par Veritas. Un redémarrage du service peut être nécessaire après modification.",
       hostLabel: "Hôte",
       portLabel: "Port",
       nameLabel: "Base de données",
@@ -102,7 +108,8 @@ const ADMIN_GENERAL_SETTINGS_COPY = {
       passwordLabel: "Mot de passe",
       maintenanceTitle: "Maintenance",
       maintenanceDescription: "Opérations de maintenance sur la base PostgreSQL.",
-      maintenanceHint: "VACUUM ANALYZE met à jour les statistiques du planificateur et peut améliorer les performances. À exécuter en période creuse.",
+      maintenanceHint:
+        "VACUUM ANALYZE met à jour les statistiques du planificateur et peut améliorer les performances. À exécuter en période creuse.",
       maintenanceBtn: "Exécuter VACUUM ANALYZE",
       maintenanceRunning: "Maintenance en cours…",
       maintenanceSuccess: "Maintenance terminée avec succès",
@@ -114,7 +121,8 @@ const ADMIN_GENERAL_SETTINGS_COPY = {
       testSuccess: "Connexion réussie",
       testFail: "Échec de la connexion",
       warningTitle: "Modification sensible",
-      warningText: "Ces paramètres définissent la liaison entre le backend Veritas et PostgreSQL. Une erreur (hôte, port, identifiants ou base incorrecte) rend l'application inutilisable jusqu'à correction. Testez toujours la connexion avant d'enregistrer.",
+      warningText:
+        "Ces paramètres définissent la liaison entre le backend Veritas et PostgreSQL. Une erreur (hôte, port, identifiants ou base incorrecte) rend l'application inutilisable jusqu'à correction. Testez toujours la connexion avant d'enregistrer.",
       passwordHint: "Laisser vide pour conserver le mot de passe actuellement enregistré.",
       testConnectionOk: "Connexion PostgreSQL établie",
       testConnectionFail: "Connexion PostgreSQL impossible",
@@ -127,28 +135,32 @@ const ADMIN_GENERAL_SETTINGS_COPY = {
         settings: "Paramètres",
         clients: "Clients",
         tickets: "Tickets",
-        migrations: "Migrations schéma"
+        migrations: "Migrations schéma",
       },
       referenceSchemaOk: "Migration de référence Veritas présente",
       referenceSchemaMissing: "Migration de référence Veritas absente",
       saveConfirmTitle: "Appliquer la nouvelle configuration ?",
-      saveConfirmText: "Veritas va basculer immédiatement sur ces paramètres PostgreSQL. En cas d'erreur, le backend perdra l'accès à la base jusqu'à restauration des bons identifiants (fichier .env ou accès direct PostgreSQL).",
+      saveConfirmText:
+        "Veritas va basculer immédiatement sur ces paramètres PostgreSQL. En cas d'erreur, le backend perdra l'accès à la base jusqu'à restauration des bons identifiants (fichier .env ou accès direct PostgreSQL).",
       saveConfirmBtn: "Oui, appliquer",
       saveCancelBtn: "Annuler",
-      applyRestartHint: "Configuration appliquée. Redémarrez le service backend si des anomalies persistent."
+      applyRestartHint:
+        "Configuration appliquée. Redémarrez le service backend si des anomalies persistent.",
     },
     appearance: {
       title: "Apparence",
-      description: "Thème appliqué par défaut lorsqu'aucune préférence personnelle n'est enregistrée.",
+      description:
+        "Thème appliqué par défaut lorsqu'aucune préférence personnelle n'est enregistrée.",
       themeTitle: "Thème",
-      themeDescription: "Thème appliqué par défaut lorsqu'aucune préférence personnelle n'est enregistrée.",
+      themeDescription:
+        "Thème appliqué par défaut lorsqu'aucune préférence personnelle n'est enregistrée.",
       pageSizeTitle: "Pagination",
       pageSizeDescription: "Nombre d'éléments affichés par défaut dans les listes et tableaux.",
       themeLabel: "Thème par défaut",
       themeAria: "Thème par défaut",
       pageSizeLabel: "Éléments par page",
       pageSizeHint: "Pagination par défaut des listes et tableaux.",
-      pageSizeAria: "Éléments par page"
+      pageSizeAria: "Éléments par page",
     },
     organization: {
       title: "Organisation",
@@ -167,20 +179,22 @@ const ADMIN_GENERAL_SETTINGS_COPY = {
       supportPhoneHint: "Numéro affiché pour joindre votre équipe support.",
       addressLabel: "Adresse",
       addressHint: "Siège ou adresse principale de votre MSP.",
-      websiteLabel: "Site web"
+      websiteLabel: "Site web",
     },
     support: {
       title: "Support & outils",
       description: "Liens externes utilisés par vos équipes depuis l'interface Veritas.",
       knowledgeBaseLabel: "Knowledge Base",
-      knowledgeBaseHint: "URL ouverte par le bouton Knowledge Base dans le détail d'un ticket. Laissez vide pour désactiver le bouton."
+      knowledgeBaseHint:
+        "URL ouverte par le bouton Knowledge Base dans le détail d'un ticket. Laissez vide pour désactiver le bouton.",
     },
     onboarding: {
       title: "Guide Premiers pas",
-      description: "Parcours de configuration initiale de votre instance MSP (identité, support, horaires, équipe, licence).",
+      description:
+        "Parcours de configuration initiale de votre instance MSP (identité, support, horaires, équipe, licence).",
       body: "Ce guide ne s'affiche qu'une seule fois après le déploiement de l'application. Relancez-le ici pour revoir les étapes ou mettre à jour la configuration de base. Il ne s'ouvre jamais pendant une impersonation.",
-      relaunch: "Relancer le guide Premiers pas"
-    }
+      relaunch: "Relancer le guide Premiers pas",
+    },
   },
   en: {
     loading: "Loading settings…",
@@ -195,7 +209,7 @@ const ADMIN_GENERAL_SETTINGS_COPY = {
       support: "Guide",
       email: "Email",
       smtp: "Sending",
-      database: "Database"
+      database: "Database",
     },
     localeRegion: {
       title: "Language & region",
@@ -211,12 +225,13 @@ const ADMIN_GENERAL_SETTINGS_COPY = {
       timezoneHint: "Reference for scheduling and timestamps.",
       timezoneAria: "Time zone",
       dateFormatLabel: "Date format",
-      dateFormatAria: "Date format"
+      dateFormatAria: "Date format",
     },
     email: {
       loadError: "Unable to load email collection",
       title: "Email collection",
-      description: "Register an email address to collect incoming messages and turn them into tickets.",
+      description:
+        "Register an email address to collect incoming messages and turn them into tickets.",
       addBtn: "Add email address",
       emptyHint: "No email address configured",
       countLabel: "{count} email address(es)",
@@ -224,7 +239,7 @@ const ADMIN_GENERAL_SETTINGS_COPY = {
       emptyDesc: "Add an address (Gmail, Outlook, Microsoft 365, IMAP…) to start collecting.",
       enabledToast: "Collection enabled",
       disabledToast: "Collection disabled",
-      peekError: "Unable to peek mailbox"
+      peekError: "Unable to peek mailbox",
     },
     smtp: {
       loadError: "Unable to load sending configuration",
@@ -232,7 +247,8 @@ const ADMIN_GENERAL_SETTINGS_COPY = {
       saveError: "Error saving sending configuration",
       saveBtn: "Save sending configuration",
       title: "Outgoing server (SMTP)",
-      description: "Settings used for notifications, password reset, and other automated Veritas emails.",
+      description:
+        "Settings used for notifications, password reset, and other automated Veritas emails.",
       serverTitle: "SMTP server",
       serverDescription: "Host and port of the relay used to send Veritas emails.",
       authTitle: "Authentication & sender",
@@ -254,7 +270,7 @@ const ADMIN_GENERAL_SETTINGS_COPY = {
       testSuccess: "Test email sent successfully",
       testFail: "Test email failed",
       testTo: "Recipient",
-      testServer: "SMTP server"
+      testServer: "SMTP server",
     },
     database: {
       loadError: "Unable to load database configuration",
@@ -276,7 +292,8 @@ const ADMIN_GENERAL_SETTINGS_COPY = {
       versionLabel: "PostgreSQL version",
       topTablesTitle: "Largest tables",
       connectionTitle: "PostgreSQL connection",
-      connectionDescription: "Connection settings for the database used by Veritas. A service restart may be required after changes.",
+      connectionDescription:
+        "Connection settings for the database used by Veritas. A service restart may be required after changes.",
       hostLabel: "Host",
       portLabel: "Port",
       nameLabel: "Database",
@@ -284,7 +301,8 @@ const ADMIN_GENERAL_SETTINGS_COPY = {
       passwordLabel: "Password",
       maintenanceTitle: "Maintenance",
       maintenanceDescription: "Maintenance operations on the PostgreSQL database.",
-      maintenanceHint: "VACUUM ANALYZE updates planner statistics and may improve performance. Run during off-peak hours.",
+      maintenanceHint:
+        "VACUUM ANALYZE updates planner statistics and may improve performance. Run during off-peak hours.",
       maintenanceBtn: "Run VACUUM ANALYZE",
       maintenanceRunning: "Maintenance running…",
       maintenanceSuccess: "Maintenance completed successfully",
@@ -296,7 +314,8 @@ const ADMIN_GENERAL_SETTINGS_COPY = {
       testSuccess: "Connection successful",
       testFail: "Connection failed",
       warningTitle: "Sensitive change",
-      warningText: "These settings define the link between the Veritas backend and PostgreSQL. A mistake (wrong host, port, credentials, or database) makes the application unusable until corrected. Always test the connection before saving.",
+      warningText:
+        "These settings define the link between the Veritas backend and PostgreSQL. A mistake (wrong host, port, credentials, or database) makes the application unusable until corrected. Always test the connection before saving.",
       passwordHint: "Leave blank to keep the currently saved password.",
       testConnectionOk: "PostgreSQL connection established",
       testConnectionFail: "Unable to connect to PostgreSQL",
@@ -309,15 +328,16 @@ const ADMIN_GENERAL_SETTINGS_COPY = {
         settings: "Settings",
         clients: "Clients",
         tickets: "Tickets",
-        migrations: "Schema migrations"
+        migrations: "Schema migrations",
       },
       referenceSchemaOk: "Veritas reference migration present",
       referenceSchemaMissing: "Veritas reference migration missing",
       saveConfirmTitle: "Apply the new configuration?",
-      saveConfirmText: "Veritas will immediately switch to these PostgreSQL settings. If they are wrong, the backend will lose database access until the correct credentials are restored (.env file or direct PostgreSQL access).",
+      saveConfirmText:
+        "Veritas will immediately switch to these PostgreSQL settings. If they are wrong, the backend will lose database access until the correct credentials are restored (.env file or direct PostgreSQL access).",
       saveConfirmBtn: "Yes, apply",
       saveCancelBtn: "Cancel",
-      applyRestartHint: "Configuration applied. Restart the backend service if issues persist."
+      applyRestartHint: "Configuration applied. Restart the backend service if issues persist.",
     },
     appearance: {
       title: "Appearance",
@@ -330,7 +350,7 @@ const ADMIN_GENERAL_SETTINGS_COPY = {
       themeAria: "Default theme",
       pageSizeLabel: "Items per page",
       pageSizeHint: "Default pagination for lists and tables.",
-      pageSizeAria: "Items per page"
+      pageSizeAria: "Items per page",
     },
     organization: {
       title: "Organization",
@@ -349,20 +369,22 @@ const ADMIN_GENERAL_SETTINGS_COPY = {
       supportPhoneHint: "Number shown to reach your support team.",
       addressLabel: "Address",
       addressHint: "Head office or main address of your MSP.",
-      websiteLabel: "Website"
+      websiteLabel: "Website",
     },
     support: {
       title: "Support & tools",
       description: "External links used by your teams from the Veritas interface.",
       knowledgeBaseLabel: "Knowledge Base",
-      knowledgeBaseHint: "URL opened by the Knowledge Base button on ticket detail. Leave empty to disable the button."
+      knowledgeBaseHint:
+        "URL opened by the Knowledge Base button on ticket detail. Leave empty to disable the button.",
     },
     onboarding: {
       title: "Getting started guide",
-      description: "Initial setup journey for your MSP instance (identity, support, hours, team, license).",
+      description:
+        "Initial setup journey for your MSP instance (identity, support, hours, team, license).",
       body: "This guide appears only once after the application is deployed. Relaunch it here to review steps or update basic configuration. It never opens during impersonation.",
-      relaunch: "Relaunch getting started guide"
-    }
+      relaunch: "Relaunch getting started guide",
+    },
   },
   de: {
     loading: "Einstellungen werden geladen…",
@@ -377,13 +399,14 @@ const ADMIN_GENERAL_SETTINGS_COPY = {
       support: "Guide",
       email: "E-Mail",
       smtp: "Versand",
-      database: "Datenbank"
+      database: "Datenbank",
     },
     localeRegion: {
       title: "Sprache & Region",
       description: "Standard-Sprache der Oberfläche und regionale Formate für alle Benutzer.",
       languageTitle: "Sprache",
-      languageDescription: "Standardsprache der Oberfläche für neue Benutzer und öffentliche Seiten.",
+      languageDescription:
+        "Standardsprache der Oberfläche für neue Benutzer und öffentliche Seiten.",
       formatsTitle: "Region & Formate",
       formatsDescription: "Zeitzone und Datumsformat in der Anwendung.",
       localeLabel: "Anwendungssprache",
@@ -393,20 +416,22 @@ const ADMIN_GENERAL_SETTINGS_COPY = {
       timezoneHint: "Referenz für Planung und Zeitstempel.",
       timezoneAria: "Zeitzone",
       dateFormatLabel: "Datumsformat",
-      dateFormatAria: "Datumsformat"
+      dateFormatAria: "Datumsformat",
     },
     email: {
       loadError: "E-Mail-Sammlung konnte nicht geladen werden",
       title: "E-Mail-Sammlung",
-      description: "Postfächer hinzufügen, konfigurieren und aktivieren, um eingehende E-Mails automatisch in Tickets umzuwandeln.",
+      description:
+        "Postfächer hinzufügen, konfigurieren und aktivieren, um eingehende E-Mails automatisch in Tickets umzuwandeln.",
       addBtn: "Postfach hinzufügen",
       emptyHint: "Kein Postfach konfiguriert",
       countLabel: "{count} Postfach/Postfächer",
       emptyTitle: "Keine Sammlung konfiguriert",
-      emptyDesc: "Verbinden Sie ein IMAP-Postfach, um eingehende E-Mails zu absorbieren und Tickets zu erstellen.",
+      emptyDesc:
+        "Verbinden Sie ein IMAP-Postfach, um eingehende E-Mails zu absorbieren und Tickets zu erstellen.",
       enabledToast: "Sammlung aktiviert",
       disabledToast: "Sammlung deaktiviert",
-      peekError: "Postfachvorschau nicht möglich"
+      peekError: "Postfachvorschau nicht möglich",
     },
     smtp: {
       loadError: "Versandkonfiguration konnte nicht geladen werden",
@@ -414,7 +439,8 @@ const ADMIN_GENERAL_SETTINGS_COPY = {
       saveError: "Fehler beim Speichern der Versandkonfiguration",
       saveBtn: "Versandkonfiguration speichern",
       title: "Ausgangsserver (SMTP)",
-      description: "Einstellungen für Benachrichtigungen, Passwort-Reset und andere automatische Veritas-E-Mails.",
+      description:
+        "Einstellungen für Benachrichtigungen, Passwort-Reset und andere automatische Veritas-E-Mails.",
       serverTitle: "SMTP-Server",
       serverDescription: "Host und Port des Relays für den Versand von Veritas-E-Mails.",
       authTitle: "Authentifizierung & Absender",
@@ -436,7 +462,7 @@ const ADMIN_GENERAL_SETTINGS_COPY = {
       testSuccess: "Test-E-Mail erfolgreich gesendet",
       testFail: "Test-E-Mail fehlgeschlagen",
       testTo: "Empfänger",
-      testServer: "SMTP-Server"
+      testServer: "SMTP-Server",
     },
     database: {
       loadError: "Datenbankkonfiguration konnte nicht geladen werden",
@@ -466,7 +492,8 @@ const ADMIN_GENERAL_SETTINGS_COPY = {
       passwordLabel: "Passwort",
       maintenanceTitle: "Wartung",
       maintenanceDescription: "Wartungsvorgänge auf der PostgreSQL-Datenbank.",
-      maintenanceHint: "VACUUM ANALYZE aktualisiert Planerstatistiken und kann die Leistung verbessern.",
+      maintenanceHint:
+        "VACUUM ANALYZE aktualisiert Planerstatistiken und kann die Leistung verbessern.",
       maintenanceBtn: "VACUUM ANALYZE ausführen",
       maintenanceRunning: "Wartung läuft…",
       maintenanceSuccess: "Wartung erfolgreich abgeschlossen",
@@ -478,7 +505,8 @@ const ADMIN_GENERAL_SETTINGS_COPY = {
       testSuccess: "Verbindung erfolgreich",
       testFail: "Verbindung fehlgeschlagen",
       warningTitle: "Sensible Änderung",
-      warningText: "Diese Parameter definieren die Verbindung zwischen dem Veritas-Backend und PostgreSQL. Ein Fehler macht die Anwendung unbenutzbar, bis die korrekten Werte wiederhergestellt sind. Testen Sie die Verbindung immer vor dem Speichern.",
+      warningText:
+        "Diese Parameter definieren die Verbindung zwischen dem Veritas-Backend und PostgreSQL. Ein Fehler macht die Anwendung unbenutzbar, bis die korrekten Werte wiederhergestellt sind. Testen Sie die Verbindung immer vor dem Speichern.",
       passwordHint: "Leer lassen, um das gespeicherte Passwort beizubehalten.",
       testConnectionOk: "PostgreSQL-Verbindung hergestellt",
       testConnectionFail: "Keine Verbindung zu PostgreSQL möglich",
@@ -491,15 +519,17 @@ const ADMIN_GENERAL_SETTINGS_COPY = {
         settings: "Einstellungen",
         clients: "Kunden",
         tickets: "Tickets",
-        migrations: "Schema-Migrationen"
+        migrations: "Schema-Migrationen",
       },
       referenceSchemaOk: "Veritas-Referenzmigration vorhanden",
       referenceSchemaMissing: "Veritas-Referenzmigration fehlt",
       saveConfirmTitle: "Neue Konfiguration anwenden?",
-      saveConfirmText: "Veritas wechselt sofort zu diesen PostgreSQL-Einstellungen. Bei Fehlern verliert das Backend den Datenbankzugriff, bis die korrekten Zugangsdaten wiederhergestellt sind.",
+      saveConfirmText:
+        "Veritas wechselt sofort zu diesen PostgreSQL-Einstellungen. Bei Fehlern verliert das Backend den Datenbankzugriff, bis die korrekten Zugangsdaten wiederhergestellt sind.",
       saveConfirmBtn: "Ja, anwenden",
       saveCancelBtn: "Abbrechen",
-      applyRestartHint: "Konfiguration angewendet. Starten Sie den Backend-Dienst neu, falls Probleme bestehen."
+      applyRestartHint:
+        "Konfiguration angewendet. Starten Sie den Backend-Dienst neu, falls Probleme bestehen.",
     },
     appearance: {
       title: "Darstellung",
@@ -512,7 +542,7 @@ const ADMIN_GENERAL_SETTINGS_COPY = {
       themeAria: "Standard-Theme",
       pageSizeLabel: "Einträge pro Seite",
       pageSizeHint: "Standard-Paginierung für Listen und Tabellen.",
-      pageSizeAria: "Einträge pro Seite"
+      pageSizeAria: "Einträge pro Seite",
     },
     organization: {
       title: "Organisation",
@@ -531,20 +561,21 @@ const ADMIN_GENERAL_SETTINGS_COPY = {
       supportPhoneHint: "Nummer Ihres Support-Teams.",
       addressLabel: "Adresse",
       addressHint: "Hauptsitz oder Hauptadresse Ihres MSP.",
-      websiteLabel: "Website"
+      websiteLabel: "Website",
     },
     support: {
       title: "Support & Tools",
       description: "Externe Links, die Ihre Teams in der Veritas-Oberfläche nutzen.",
       knowledgeBaseLabel: "Knowledge Base",
-      knowledgeBaseHint: "URL für die Knowledge-Base-Schaltfläche in der Ticketdetailansicht. Leer lassen, um die Schaltfläche zu deaktivieren."
+      knowledgeBaseHint:
+        "URL für die Knowledge-Base-Schaltfläche in der Ticketdetailansicht. Leer lassen, um die Schaltfläche zu deaktivieren.",
     },
     onboarding: {
       title: "Erste-Schritte-Anleitung",
       description: "Ersteinrichtung Ihrer MSP-Instanz (Identität, Support, Zeiten, Team, Lizenz).",
       body: "Diese Anleitung erscheint nur einmal nach der Bereitstellung der Anwendung. Starten Sie sie hier neu, um Schritte zu prüfen oder die Basiskonfiguration zu aktualisieren. Während einer Impersonation wird sie nie geöffnet.",
-      relaunch: "Erste-Schritte-Anleitung neu starten"
-    }
+      relaunch: "Erste-Schritte-Anleitung neu starten",
+    },
   },
   it: {
     loading: "Caricamento impostazioni…",
@@ -559,13 +590,14 @@ const ADMIN_GENERAL_SETTINGS_COPY = {
       support: "Guida",
       email: "Email",
       smtp: "Invio",
-      database: "Database"
+      database: "Database",
     },
     localeRegion: {
       title: "Lingua e regione",
       description: "Lingua predefinita dell'interfaccia e formati regionali per tutti gli utenti.",
       languageTitle: "Lingua",
-      languageDescription: "Lingua predefinita dell'interfaccia per i nuovi utenti e le pagine pubbliche.",
+      languageDescription:
+        "Lingua predefinita dell'interfaccia per i nuovi utenti e le pagine pubbliche.",
       formatsTitle: "Regione e formati",
       formatsDescription: "Fuso orario e formato data usati nell'applicazione.",
       localeLabel: "Lingua dell'applicazione",
@@ -575,20 +607,22 @@ const ADMIN_GENERAL_SETTINGS_COPY = {
       timezoneHint: "Riferimento per pianificazione e timestamp.",
       timezoneAria: "Fuso orario",
       dateFormatLabel: "Formato data",
-      dateFormatAria: "Formato data"
+      dateFormatAria: "Formato data",
     },
     email: {
       loadError: "Impossibile caricare la raccolta email",
       title: "Raccolta email",
-      description: "Aggiungi, configura e attiva le caselle da raccogliere per creare ticket automaticamente.",
+      description:
+        "Aggiungi, configura e attiva le caselle da raccogliere per creare ticket automaticamente.",
       addBtn: "Aggiungi casella",
       emptyHint: "Nessuna casella configurata",
       countLabel: "{count} casella/e",
       emptyTitle: "Nessuna raccolta configurata",
-      emptyDesc: "Collega una casella IMAP per assorbire le email in arrivo e trasformarle in ticket.",
+      emptyDesc:
+        "Collega una casella IMAP per assorbire le email in arrivo e trasformarle in ticket.",
       enabledToast: "Raccolta attivata",
       disabledToast: "Raccolta disattivata",
-      peekError: "Impossibile visualizzare la casella"
+      peekError: "Impossibile visualizzare la casella",
     },
     smtp: {
       loadError: "Impossibile caricare la configurazione di invio",
@@ -618,7 +652,7 @@ const ADMIN_GENERAL_SETTINGS_COPY = {
       testSuccess: "Email di test inviata con successo",
       testFail: "Invio email di test fallito",
       testTo: "Destinatario",
-      testServer: "Server SMTP"
+      testServer: "Server SMTP",
     },
     database: {
       loadError: "Impossibile caricare la configurazione database",
@@ -648,7 +682,8 @@ const ADMIN_GENERAL_SETTINGS_COPY = {
       passwordLabel: "Password",
       maintenanceTitle: "Manutenzione",
       maintenanceDescription: "Operazioni di manutenzione sul database PostgreSQL.",
-      maintenanceHint: "VACUUM ANALYZE aggiorna le statistiche del planner e può migliorare le prestazioni.",
+      maintenanceHint:
+        "VACUUM ANALYZE aggiorna le statistiche del planner e può migliorare le prestazioni.",
       maintenanceBtn: "Esegui VACUUM ANALYZE",
       maintenanceRunning: "Manutenzione in corso…",
       maintenanceSuccess: "Manutenzione completata con successo",
@@ -660,7 +695,8 @@ const ADMIN_GENERAL_SETTINGS_COPY = {
       testSuccess: "Connessione riuscita",
       testFail: "Connessione fallita",
       warningTitle: "Modifica sensibile",
-      warningText: "Questi parametri definiscono il collegamento tra il backend Veritas e PostgreSQL. Un errore rende l'applicazione inutilizzabile fino alla correzione. Testate sempre la connessione prima di salvare.",
+      warningText:
+        "Questi parametri definiscono il collegamento tra il backend Veritas e PostgreSQL. Un errore rende l'applicazione inutilizzabile fino alla correzione. Testate sempre la connessione prima di salvare.",
       passwordHint: "Lasciare vuoto per mantenere la password attualmente salvata.",
       testConnectionOk: "Connessione PostgreSQL stabilita",
       testConnectionFail: "Impossibile connettersi a PostgreSQL",
@@ -673,15 +709,17 @@ const ADMIN_GENERAL_SETTINGS_COPY = {
         settings: "Impostazioni",
         clients: "Clienti",
         tickets: "Ticket",
-        migrations: "Migrazioni schema"
+        migrations: "Migrazioni schema",
       },
       referenceSchemaOk: "Migrazione di riferimento Veritas presente",
       referenceSchemaMissing: "Migrazione di riferimento Veritas assente",
       saveConfirmTitle: "Applicare la nuova configurazione?",
-      saveConfirmText: "Veritas passerà immediatamente a questi parametri PostgreSQL. In caso di errore, il backend perderà l'accesso al database fino al ripristino delle credenziali corrette.",
+      saveConfirmText:
+        "Veritas passerà immediatamente a questi parametri PostgreSQL. In caso di errore, il backend perderà l'accesso al database fino al ripristino delle credenziali corrette.",
       saveConfirmBtn: "Sì, applica",
       saveCancelBtn: "Annulla",
-      applyRestartHint: "Configurazione applicata. Riavviare il servizio backend se persistono anomalie."
+      applyRestartHint:
+        "Configurazione applicata. Riavviare il servizio backend se persistono anomalie.",
     },
     appearance: {
       title: "Aspetto",
@@ -694,7 +732,7 @@ const ADMIN_GENERAL_SETTINGS_COPY = {
       themeAria: "Tema predefinito",
       pageSizeLabel: "Elementi per pagina",
       pageSizeHint: "Paginazione predefinita per elenchi e tabelle.",
-      pageSizeAria: "Elementi per pagina"
+      pageSizeAria: "Elementi per pagina",
     },
     organization: {
       title: "Organizzazione",
@@ -713,20 +751,22 @@ const ADMIN_GENERAL_SETTINGS_COPY = {
       supportPhoneHint: "Numero per contattare il team supporto.",
       addressLabel: "Indirizzo",
       addressHint: "Sede o indirizzo principale del vostro MSP.",
-      websiteLabel: "Sito web"
+      websiteLabel: "Sito web",
     },
     support: {
       title: "Supporto e strumenti",
       description: "Link esterni usati dai vostri team dall'interfaccia Veritas.",
       knowledgeBaseLabel: "Knowledge Base",
-      knowledgeBaseHint: "URL aperta dal pulsante Knowledge Base nel dettaglio ticket. Lasciare vuoto per disattivare il pulsante."
+      knowledgeBaseHint:
+        "URL aperta dal pulsante Knowledge Base nel dettaglio ticket. Lasciare vuoto per disattivare il pulsante.",
     },
     onboarding: {
       title: "Guida Primi passi",
-      description: "Percorso di configurazione iniziale della vostra istanza MSP (identità, supporto, orari, team, licenza).",
+      description:
+        "Percorso di configurazione iniziale della vostra istanza MSP (identità, supporto, orari, team, licenza).",
       body: "Questa guida viene mostrata una sola volta dopo il deployment dell'applicazione. Rilanciatela qui per rivedere i passaggi o aggiornare la configurazione di base. Non si apre mai durante un'impersonation.",
-      relaunch: "Rilanciare la guida Primi passi"
-    }
+      relaunch: "Rilanciare la guida Primi passi",
+    },
   },
   es: {
     loading: "Cargando ajustes…",
@@ -741,13 +781,15 @@ const ADMIN_GENERAL_SETTINGS_COPY = {
       support: "Guía",
       email: "Email",
       smtp: "Envío",
-      database: "Base de datos"
+      database: "Base de datos",
     },
     localeRegion: {
       title: "Idioma y región",
-      description: "Idioma predeterminado de la interfaz y formatos regionales para todos los usuarios.",
+      description:
+        "Idioma predeterminado de la interfaz y formatos regionales para todos los usuarios.",
       languageTitle: "Idioma",
-      languageDescription: "Idioma predeterminado de la interfaz para nuevos usuarios y páginas públicas.",
+      languageDescription:
+        "Idioma predeterminado de la interfaz para nuevos usuarios y páginas públicas.",
       formatsTitle: "Región y formatos",
       formatsDescription: "Zona horaria y formato de fecha usados en la aplicación.",
       localeLabel: "Idioma de la aplicación",
@@ -757,20 +799,22 @@ const ADMIN_GENERAL_SETTINGS_COPY = {
       timezoneHint: "Referencia para planificación y marcas de tiempo.",
       timezoneAria: "Zona horaria",
       dateFormatLabel: "Formato de fecha",
-      dateFormatAria: "Formato de fecha"
+      dateFormatAria: "Formato de fecha",
     },
     email: {
       loadError: "No se pudo cargar la recogida de emails",
       title: "Recogida de emails",
-      description: "Añada, configure y active buzones para convertir automáticamente los emails entrantes en tickets.",
+      description:
+        "Añada, configure y active buzones para convertir automáticamente los emails entrantes en tickets.",
       addBtn: "Añadir buzón",
       emptyHint: "Ningún buzón configurado",
       countLabel: "{count} buzón(es)",
       emptyTitle: "Ninguna recogida configurada",
-      emptyDesc: "Conecte un buzón IMAP para absorber los emails entrantes y convertirlos en tickets.",
+      emptyDesc:
+        "Conecte un buzón IMAP para absorber los emails entrantes y convertirlos en tickets.",
       enabledToast: "Recogida activada",
       disabledToast: "Recogida desactivada",
-      peekError: "No se puede previsualizar el buzón"
+      peekError: "No se puede previsualizar el buzón",
     },
     smtp: {
       loadError: "No se pudo cargar la configuración de envío",
@@ -778,7 +822,8 @@ const ADMIN_GENERAL_SETTINGS_COPY = {
       saveError: "Error al guardar la configuración de envío",
       saveBtn: "Guardar configuración de envío",
       title: "Servidor de envío (SMTP)",
-      description: "Ajustes para notificaciones, restablecimiento de contraseña y otros emails automáticos de Veritas.",
+      description:
+        "Ajustes para notificaciones, restablecimiento de contraseña y otros emails automáticos de Veritas.",
       serverTitle: "Servidor SMTP",
       serverDescription: "Host y puerto del relé usado para enviar los emails de Veritas.",
       authTitle: "Autenticación y remitente",
@@ -800,7 +845,7 @@ const ADMIN_GENERAL_SETTINGS_COPY = {
       testSuccess: "Email de prueba enviado correctamente",
       testFail: "Fallo al enviar el email de prueba",
       testTo: "Destinatario",
-      testServer: "Servidor SMTP"
+      testServer: "Servidor SMTP",
     },
     database: {
       loadError: "No se pudo cargar la configuración de la base de datos",
@@ -830,7 +875,8 @@ const ADMIN_GENERAL_SETTINGS_COPY = {
       passwordLabel: "Contraseña",
       maintenanceTitle: "Mantenimiento",
       maintenanceDescription: "Operaciones de mantenimiento en la base PostgreSQL.",
-      maintenanceHint: "VACUUM ANALYZE actualiza estadísticas del planificador y puede mejorar el rendimiento.",
+      maintenanceHint:
+        "VACUUM ANALYZE actualiza estadísticas del planificador y puede mejorar el rendimiento.",
       maintenanceBtn: "Ejecutar VACUUM ANALYZE",
       maintenanceRunning: "Mantenimiento en curso…",
       maintenanceSuccess: "Mantenimiento completado con éxito",
@@ -842,7 +888,8 @@ const ADMIN_GENERAL_SETTINGS_COPY = {
       testSuccess: "Conexión correcta",
       testFail: "Conexión fallida",
       warningTitle: "Cambio sensible",
-      warningText: "Estos parámetros definen el enlace entre el backend Veritas y PostgreSQL. Un error deja la aplicación inutilizable hasta corregirlo. Pruebe siempre la conexión antes de guardar.",
+      warningText:
+        "Estos parámetros definen el enlace entre el backend Veritas y PostgreSQL. Un error deja la aplicación inutilizable hasta corregirlo. Pruebe siempre la conexión antes de guardar.",
       passwordHint: "Dejar vacío para conservar la contraseña guardada.",
       testConnectionOk: "Conexión PostgreSQL establecida",
       testConnectionFail: "No se puede conectar a PostgreSQL",
@@ -855,15 +902,17 @@ const ADMIN_GENERAL_SETTINGS_COPY = {
         settings: "Ajustes",
         clients: "Clientes",
         tickets: "Tickets",
-        migrations: "Migraciones de esquema"
+        migrations: "Migraciones de esquema",
       },
       referenceSchemaOk: "Migración de referencia Veritas presente",
       referenceSchemaMissing: "Migración de referencia Veritas ausente",
       saveConfirmTitle: "¿Aplicar la nueva configuración?",
-      saveConfirmText: "Veritas cambiará inmediatamente a estos parámetros PostgreSQL. Si son incorrectos, el backend perderá el acceso a la base hasta restaurar las credenciales correctas.",
+      saveConfirmText:
+        "Veritas cambiará inmediatamente a estos parámetros PostgreSQL. Si son incorrectos, el backend perderá el acceso a la base hasta restaurar las credenciales correctas.",
       saveConfirmBtn: "Sí, aplicar",
       saveCancelBtn: "Cancelar",
-      applyRestartHint: "Configuración aplicada. Reinicie el servicio backend si persisten anomalías."
+      applyRestartHint:
+        "Configuración aplicada. Reinicie el servicio backend si persisten anomalías.",
     },
     appearance: {
       title: "Apariencia",
@@ -876,7 +925,7 @@ const ADMIN_GENERAL_SETTINGS_COPY = {
       themeAria: "Tema predeterminado",
       pageSizeLabel: "Elementos por página",
       pageSizeHint: "Paginación predeterminada de listas y tablas.",
-      pageSizeAria: "Elementos por página"
+      pageSizeAria: "Elementos por página",
     },
     organization: {
       title: "Organización",
@@ -895,20 +944,22 @@ const ADMIN_GENERAL_SETTINGS_COPY = {
       supportPhoneHint: "Número para contactar con su equipo de soporte.",
       addressLabel: "Dirección",
       addressHint: "Sede o dirección principal de su MSP.",
-      websiteLabel: "Sitio web"
+      websiteLabel: "Sitio web",
     },
     support: {
       title: "Soporte y herramientas",
       description: "Enlaces externos usados por sus equipos desde la interfaz Veritas.",
       knowledgeBaseLabel: "Knowledge Base",
-      knowledgeBaseHint: "URL abierta por el botón Knowledge Base en el detalle del ticket. Déjelo vacío para desactivar el botón."
+      knowledgeBaseHint:
+        "URL abierta por el botón Knowledge Base en el detalle del ticket. Déjelo vacío para desactivar el botón.",
     },
     onboarding: {
       title: "Guía Primeros pasos",
-      description: "Recorrido de configuración inicial de su instancia MSP (identidad, soporte, horarios, equipo, licencia).",
+      description:
+        "Recorrido de configuración inicial de su instancia MSP (identidad, soporte, horarios, equipo, licencia).",
       body: "Esta guía solo se muestra una vez tras desplegar la aplicación. Reláncela aquí para revisar los pasos o actualizar la configuración básica. Nunca se abre durante una impersonación.",
-      relaunch: "Relanzar guía Primeros pasos"
-    }
-  }
+      relaunch: "Relanzar guía Primeros pasos",
+    },
+  },
 };
 export const getAdminGeneralSettingsCopy = createLocaleGetter(ADMIN_GENERAL_SETTINGS_COPY);

@@ -186,7 +186,11 @@
   font: inherit;
   text-align: left;
   cursor: pointer;
-  transition: background 0.12s ease, border-color 0.12s ease, color 0.12s ease, opacity 0.12s ease;
+  transition:
+    background 0.12s ease,
+    border-color 0.12s ease,
+    color 0.12s ease,
+    opacity 0.12s ease;
 }
 
 .embeddedTypeSidebarBtn:hover:not(:disabled) {
@@ -521,7 +525,8 @@
   overflow: hidden;
   border-radius: var(--table-radius);
   background: var(--eq-surface, var(--msp-surface, #fff));
-  border: 1px solid color-mix(in srgb, var(--eq-border-light, var(--msp-border-light, #d7e0ec)) 70%, transparent);
+  border: 1px solid
+    color-mix(in srgb, var(--eq-border-light, var(--msp-border-light, #d7e0ec)) 70%, transparent);
   box-shadow:
     0 1px 2px rgba(15, 28, 46, 0.04),
     0 10px 28px -14px rgba(15, 28, 46, 0.14);
@@ -615,7 +620,8 @@
 .tableWrapperEmbeddedScroll.tableWrapperBackupJobs {
   scrollbar-width: thin;
   -ms-overflow-style: auto;
-  scrollbar-color: color-mix(in srgb, var(--eq-muted, var(--msp-muted, #5c6b82)) 45%, transparent) transparent;
+  scrollbar-color: color-mix(in srgb, var(--eq-muted, var(--msp-muted, #5c6b82)) 45%, transparent)
+    transparent;
 }
 
 .tableWrapperEmbeddedScroll.tableWrapperBackupJobs::-webkit-scrollbar {
@@ -633,7 +639,6 @@
 .tableWrapperEmbeddedScroll.tableWrapperBackupJobs::-webkit-scrollbar-track {
   background: transparent;
 }
-
 
 .embeddedFilterBar {
   display: flex;
@@ -673,7 +678,11 @@
   cursor: pointer;
   font-size: 0.95rem;
   flex-shrink: 0;
-  transition: border-color 0.12s, color 0.12s, background 0.12s, opacity 0.12s;
+  transition:
+    border-color 0.12s,
+    color 0.12s,
+    background 0.12s,
+    opacity 0.12s;
   overflow: visible;
 }
 
@@ -824,7 +833,10 @@
   background: var(--eq-surface, var(--msp-surface, #fff));
   box-shadow: 0 1px 2px rgba(15, 28, 46, 0.04);
   color-scheme: normal;
-  transition: border-color 0.12s, box-shadow 0.12s, background-color 0.12s;
+  transition:
+    border-color 0.12s,
+    box-shadow 0.12s,
+    background-color 0.12s;
 }
 
 .embeddedSearchBox:hover {
@@ -862,7 +874,8 @@
 .hardwarePageEmbedded .embeddedSearchInput:not([type="checkbox"]):not([type="radio"]),
 .hardwarePageEmbedded .embeddedSearchInput:not([type="checkbox"]):not([type="radio"]):hover,
 .hardwarePageEmbedded .embeddedSearchInput:not([type="checkbox"]):not([type="radio"]):focus,
-.hardwarePageEmbedded .embeddedSearchInput:not([type="checkbox"]):not([type="radio"]):focus-visible {
+.hardwarePageEmbedded
+  .embeddedSearchInput:not([type="checkbox"]):not([type="radio"]):focus-visible {
   background: transparent !important;
   background-color: transparent !important;
   border: none !important;
@@ -938,7 +951,10 @@
   font-size: 0.68rem;
   font-weight: 500;
   cursor: pointer;
-  transition: background 0.15s, border-color 0.15s, color 0.15s;
+  transition:
+    background 0.15s,
+    border-color 0.15s,
+    color 0.15s;
 }
 
 .embeddedMonitorPill:hover:not(:disabled) {
@@ -1138,7 +1154,8 @@
   letter-spacing: 0.02em;
   text-transform: none;
   color: var(--eq-muted, var(--msp-muted, #5c6b82));
-  border-bottom: 1px solid color-mix(in srgb, var(--eq-border-light, var(--msp-border-light, #e8edf5)) 85%, transparent);
+  border-bottom: 1px solid
+    color-mix(in srgb, var(--eq-border-light, var(--msp-border-light, #e8edf5)) 85%, transparent);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -1157,7 +1174,8 @@
   letter-spacing: normal;
   text-transform: none;
   color: var(--eq-text, var(--msp-text, #0f1c2e));
-  border-bottom: 1px solid color-mix(in srgb, var(--eq-border-light, var(--msp-border-light, #eef2f7)) 70%, transparent);
+  border-bottom: 1px solid
+    color-mix(in srgb, var(--eq-border-light, var(--msp-border-light, #eef2f7)) 70%, transparent);
   vertical-align: middle;
   white-space: nowrap;
   overflow: hidden;
@@ -1261,7 +1279,12 @@
 }
 
 .skeleton {
-  background: linear-gradient(90deg, rgba(255, 255, 255, 0.04), rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0.04));
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0.04),
+    rgba(255, 255, 255, 0.12),
+    rgba(255, 255, 255, 0.04)
+  );
   background-size: 200% 100%;
   animation: equipmentSkeletonShimmer 1.5s infinite;
   border-radius: 0.25rem;
@@ -1326,7 +1349,6 @@
 .embeddedSkeletonTableCell {
   height: 1rem;
 }
-
 
 .sidebar {
   width: 220px;
@@ -1475,7 +1497,7 @@
 }
 
 .filterItem.active {
-  background-color: #15D1A0;
+  background-color: #15d1a0;
   color: #ffffff;
 }
 
@@ -1490,7 +1512,6 @@
   font-size: 0.875rem;
   flex-shrink: 0;
 }
-
 
 .searchBox {
   position: relative;
@@ -1515,7 +1536,7 @@
 
 .searchInput:focus {
   outline: none;
-  border-color: var(--accent-primary, #13BA8E);
+  border-color: var(--accent-primary, #13ba8e);
 }
 
 .clearButton {
@@ -1537,7 +1558,6 @@
 .clearButton:hover {
   color: var(--text-primary, #f9fafb);
 }
-
 
 .actionButton {
   display: flex;
@@ -1561,10 +1581,9 @@
 }
 
 .actionButton:hover {
-  background-color: #15D1A0;
+  background-color: #15d1a0;
   color: #ffffff;
 }
-
 
 .mainContent {
   flex: 1;
@@ -1611,7 +1630,7 @@
 
 .tableHeader .titleIcon {
   font-size: 2rem;
-  color: #15D1A0;
+  color: #15d1a0;
 }
 
 .tableHeader .titleIconInfra {
@@ -1641,9 +1660,8 @@
 
 .rowsPerPage:focus {
   outline: none;
-  border-color: #15D1A0;
+  border-color: #15d1a0;
 }
-
 
 .tablesContainer {
   flex: 1;
@@ -1653,7 +1671,6 @@
   flex-direction: column;
   gap: 1.5rem;
 }
-
 
 .mkAlertBar {
   display: flex;
@@ -1808,7 +1825,9 @@
   font-size: 0.78rem;
   font-weight: 600;
   cursor: pointer;
-  transition: background-color 0.15s, border-color 0.15s;
+  transition:
+    background-color 0.15s,
+    border-color 0.15s;
   white-space: nowrap;
 }
 
@@ -1829,8 +1848,12 @@
 }
 
 @keyframes mkSyncSpin {
-  from { transform: rotate(0deg); }
-  to { transform: rotate(360deg); }
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
 }
 
 .mkAlertHint {
@@ -1866,7 +1889,6 @@
   font-size: 0.7rem;
 }
 
-
 .statsCards {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
@@ -1886,13 +1908,13 @@
 }
 
 .statCard:hover {
-  border-color: #15D1A0;
+  border-color: #15d1a0;
   transform: translateY(-2px);
   box-shadow: 0 4px 12px rgba(21, 209, 160, 0.15);
 }
 
 .statCardActive {
-  border-color: #15D1A0 !important;
+  border-color: #15d1a0 !important;
   background-color: rgba(21, 209, 160, 0.1) !important;
   box-shadow: 0 2px 8px rgba(21, 209, 160, 0.2);
 }
@@ -1931,7 +1953,6 @@
   line-height: 1.2;
 }
 
-
 .equipmentTableSection {
   display: flex;
   flex-direction: column;
@@ -1961,7 +1982,7 @@
 
 .tableSectionIcon {
   font-size: 1.25rem;
-  color: #15D1A0;
+  color: #15d1a0;
 }
 
 .tableSectionTitle h2 {
@@ -2029,8 +2050,8 @@
 
 .exportHeaderButton:hover {
   background-color: var(--bg-tertiary, #1e1e3f);
-  border-color: #15D1A0;
-  color: #15D1A0;
+  border-color: #15d1a0;
+  color: #15d1a0;
 }
 
 .exportMenu {
@@ -2071,13 +2092,13 @@
 .columnsButton:hover,
 .viewModeButton:hover {
   background-color: var(--bg-tertiary, #1e1e3f);
-  border-color: #15D1A0;
-  color: #15D1A0;
+  border-color: #15d1a0;
+  color: #15d1a0;
 }
 
 .addButton {
-  background-color: #15D1A0;
-  border-color: #15D1A0;
+  background-color: #15d1a0;
+  border-color: #15d1a0;
   color: #ffffff;
 }
 
@@ -2088,8 +2109,8 @@
 }
 
 .viewModeButton.active {
-  background-color: #15D1A0;
-  border-color: #15D1A0;
+  background-color: #15d1a0;
+  border-color: #15d1a0;
   color: #ffffff;
 }
 
@@ -2097,7 +2118,6 @@
   background-color: #12b388;
   border-color: #12b388;
 }
-
 
 .tableWrapper {
   overflow: auto;
@@ -2195,7 +2215,6 @@
   background-color: var(--bg-tertiary, #1e1e3f);
 }
 
-
 .hardwarePageEmbedded .tableWrapper,
 .hardwarePageEmbedded .tableWrapperEmbedded {
   width: 100%;
@@ -2264,7 +2283,9 @@
   min-width: 0;
 }
 
-.hardwarePageEmbedded .equipmentUiKitTable :global([class*="scrollFade"]:not([class*="scrollFadeTop"])) {
+.hardwarePageEmbedded
+  .equipmentUiKitTable
+  :global([class*="scrollFade"]:not([class*="scrollFadeTop"])) {
   bottom: 0.7rem;
 }
 
@@ -2330,15 +2351,35 @@
   background: var(--eq-surface, var(--msp-surface, #ffffff));
 }
 
-.hardwarePageEmbedded .equipmentTableEmbedded tbody tr.equipmentRow:nth-child(even) td.embeddedColActions,
-.hardwarePageEmbedded .equipmentTableEmbedded tbody tr.equipmentRowEmbedded:nth-child(even) td.embeddedColActions {
+.hardwarePageEmbedded
+  .equipmentTableEmbedded
+  tbody
+  tr.equipmentRow:nth-child(even)
+  td.embeddedColActions,
+.hardwarePageEmbedded
+  .equipmentTableEmbedded
+  tbody
+  tr.equipmentRowEmbedded:nth-child(even)
+  td.embeddedColActions {
   background: var(--eq-surface-2, var(--msp-surface-2, #f7f9fc));
 }
 
 .hardwarePageEmbedded .equipmentTableEmbedded tbody tr.equipmentRow:hover td.embeddedColActions,
-.hardwarePageEmbedded .equipmentTableEmbedded tbody tr.equipmentRow:nth-child(even):hover td.embeddedColActions,
-.hardwarePageEmbedded .equipmentTableEmbedded tbody tr.equipmentRowEmbedded:hover td.embeddedColActions,
-.hardwarePageEmbedded .equipmentTableEmbedded tbody tr.equipmentRowEmbedded:nth-child(even):hover td.embeddedColActions {
+.hardwarePageEmbedded
+  .equipmentTableEmbedded
+  tbody
+  tr.equipmentRow:nth-child(even):hover
+  td.embeddedColActions,
+.hardwarePageEmbedded
+  .equipmentTableEmbedded
+  tbody
+  tr.equipmentRowEmbedded:hover
+  td.embeddedColActions,
+.hardwarePageEmbedded
+  .equipmentTableEmbedded
+  tbody
+  tr.equipmentRowEmbedded:nth-child(even):hover
+  td.embeddedColActions {
   background: var(--eq-accent-soft, var(--msp-accent-soft, rgba(43, 95, 171, 0.1)));
 }
 
@@ -2367,7 +2408,10 @@
   flex-shrink: 0;
   font-size: 0.85rem;
   line-height: 0;
-  transition: border-color 0.15s, color 0.15s, background 0.15s;
+  transition:
+    border-color 0.15s,
+    color 0.15s,
+    background 0.15s;
 }
 
 .embeddedQuickActionButton:hover:not(:disabled) {
@@ -2439,7 +2483,11 @@
 
 .equipmentRowEmbeddedSelected td,
 .hardwarePageEmbedded .equipmentTableEmbedded tbody tr.equipmentRowEmbeddedSelected td,
-.hardwarePageEmbedded .equipmentTableEmbedded tbody tr.equipmentRowEmbeddedSelected:nth-child(even) td {
+.hardwarePageEmbedded
+  .equipmentTableEmbedded
+  tbody
+  tr.equipmentRowEmbeddedSelected:nth-child(even)
+  td {
   background: rgba(43, 95, 171, 0.1);
 }
 
@@ -2968,7 +3016,8 @@
   width: 16px;
   height: 16px;
   object-fit: contain;
-  filter: brightness(0) saturate(100%) invert(62%) sepia(8%) saturate(800%) hue-rotate(176deg) brightness(93%) contrast(88%);
+  filter: brightness(0) saturate(100%) invert(62%) sepia(8%) saturate(800%) hue-rotate(176deg)
+    brightness(93%) contrast(88%);
 }
 
 .cardIcon.typeBrandIconSmall {
@@ -2983,13 +3032,13 @@
 
 .clickableClientCell {
   cursor: pointer;
-  color: #15D1A0;
+  color: #15d1a0;
   text-decoration: none;
   transition: all 0.2s;
 }
 
 .clickableClientCell:hover {
-  color: #13BA8E;
+  color: #13ba8e;
   text-decoration: underline;
 }
 
@@ -3010,7 +3059,7 @@
 }
 
 .monospace {
-  font-family: 'Courier New', monospace;
+  font-family: "Courier New", monospace;
   font-size: 0.8125rem;
   color: var(--text-muted, #9ca3af);
 }
@@ -3065,7 +3114,10 @@
   flex-shrink: 0;
   font-size: 0.85rem;
   line-height: 0;
-  transition: border-color 0.15s, color 0.15s, background 0.15s;
+  transition:
+    border-color 0.15s,
+    color 0.15s,
+    background 0.15s;
 }
 
 .mappingActionButton:hover {
@@ -3075,15 +3127,15 @@
 }
 
 .mappingActionButtonActive {
-  color: #13BA8E;
-  border-color: #13BA8E;
+  color: #13ba8e;
+  border-color: #13ba8e;
   background-color: rgba(19, 186, 142, 0.1);
 }
 
 .mappingActionButtonActive:hover {
   color: #ffffff;
-  border-color: #13BA8E;
-  background-color: #13BA8E;
+  border-color: #13ba8e;
+  background-color: #13ba8e;
 }
 
 .mappingActionButtonRemoteActive {
@@ -3109,7 +3161,6 @@
   display: flex;
   justify-content: center;
 }
-
 
 .mappingIconSquare {
   width: 1.5rem;
@@ -3143,7 +3194,7 @@
 
 .mappedBadge {
   background-color: rgba(21, 209, 160, 0.15);
-  color: #15D1A0;
+  color: #15d1a0;
 }
 
 .mappedBadge svg {
@@ -3205,7 +3256,6 @@
   color: var(--text-muted, #9ca3af);
 }
 
-
 .pagination {
   display: flex;
   align-items: center;
@@ -3266,7 +3316,9 @@
   background: var(--eq-surface, var(--msp-surface, #ffffff));
   color: var(--eq-text, var(--msp-text, #0f1c2e));
   cursor: pointer;
-  transition: border-color 0.15s, color 0.15s;
+  transition:
+    border-color 0.15s,
+    color 0.15s;
 }
 
 .pageBtn:hover:not(:disabled) {
@@ -3291,8 +3343,8 @@
 }
 
 .pageButton:hover:not(:disabled) {
-  background-color: #15D1A0;
-  border-color: #15D1A0;
+  background-color: #15d1a0;
+  border-color: #15d1a0;
   color: #ffffff;
 }
 
@@ -3306,7 +3358,6 @@
   font-size: 0.875rem;
 }
 
-
 .loading,
 .error {
   padding: 3rem;
@@ -3317,7 +3368,6 @@
 .error {
   color: var(--text-muted, #9ca3af);
 }
-
 
 .columnSettingsModal {
   position: fixed;
@@ -3331,7 +3381,6 @@
   justify-content: center;
   z-index: 1000;
 }
-
 
 .checkboxLabel {
   display: flex;
@@ -3361,10 +3410,9 @@
 }
 
 .closeButton:hover {
-  background-color: #15D1A0;
+  background-color: #15d1a0;
   color: #ffffff;
 }
-
 
 .modalOverlay {
   position: fixed;
@@ -3409,7 +3457,7 @@
 }
 
 .modalIcon {
-  color: #15D1A0;
+  color: #15d1a0;
   font-size: 1.25rem;
 }
 
@@ -3445,7 +3493,7 @@
 
 .modalOkButton {
   padding: 0.5rem 1.25rem;
-  background-color: #15D1A0;
+  background-color: #15d1a0;
   border: none;
   border-radius: 0.375rem;
   color: #ffffff;
@@ -3481,14 +3529,14 @@
 
 .columnCheckbox:hover {
   background-color: var(--bg-tertiary, #1e1e3f);
-  border-color: #15D1A0;
+  border-color: #15d1a0;
 }
 
 .columnCheckbox input[type="checkbox"] {
   width: 18px;
   height: 18px;
   cursor: pointer;
-  accent-color: #15D1A0;
+  accent-color: #15d1a0;
 }
 
 .columnCheckbox span {
@@ -3497,14 +3545,13 @@
   flex: 1;
 }
 
-
 .comingSoonMessage {
   text-align: center;
   padding: 1rem 0;
 }
 
 .comingSoonIcon {
-  color: #15D1A0;
+  color: #15d1a0;
   margin-bottom: 1rem;
 }
 
@@ -3542,7 +3589,7 @@
   content: "✓";
   position: absolute;
   left: 0;
-  color: #15D1A0;
+  color: #15d1a0;
   font-weight: bold;
 }
 
@@ -3552,7 +3599,6 @@
   color: var(--text-secondary, #9ca3af) !important;
   font-size: 0.875rem !important;
 }
-
 
 .anydeskGlobalButton {
   margin-left: 1rem;
@@ -3573,8 +3619,8 @@
 }
 
 .anydeskGlobalButtonActive {
-  background-color: #15D1A0;
-  border-color: #15D1A0;
+  background-color: #15d1a0;
+  border-color: #15d1a0;
   color: #0f172a;
 }
 
@@ -3591,7 +3637,6 @@
   opacity: 0.6;
 }
 
-
 .anydeskActionButton {
   width: 2rem;
   height: 2rem;
@@ -3607,8 +3652,8 @@
 }
 
 .anydeskActionButtonActive {
-  background-color: #15D1A0;
-  border-color: #15D1A0;
+  background-color: #15d1a0;
+  border-color: #15d1a0;
   color: #0f172a;
 }
 
@@ -3624,7 +3669,6 @@
   cursor: not-allowed;
   opacity: 0.5;
 }
-
 
 /* Sidebar uniquement */
 .sidebar::-webkit-scrollbar {
@@ -3642,9 +3686,8 @@
 }
 
 .sidebar::-webkit-scrollbar-thumb:hover {
-  background: #15D1A0;
+  background: #15d1a0;
 }
-
 
 .gridWrapper {
   border: 1px solid var(--border-primary, #2a2a4a);
@@ -3672,7 +3715,7 @@
 }
 
 .equipmentCard:hover {
-  border-color: #15D1A0;
+  border-color: #15d1a0;
   transform: translateY(-2px);
   box-shadow: 0 4px 12px rgba(21, 209, 160, 0.2);
 }
@@ -3687,7 +3730,7 @@
 }
 
 .cardIcon {
-  color: #15D1A0;
+  color: #15d1a0;
   font-size: 1.5rem;
   flex-shrink: 0;
 }
@@ -3745,13 +3788,12 @@
   gap: 0.375rem;
   padding: 0.25rem 0.5rem;
   background-color: rgba(21, 209, 160, 0.1);
-  border: 1px solid #15D1A0;
+  border: 1px solid #15d1a0;
   border-radius: 0.25rem;
-  color: #15D1A0;
+  color: #15d1a0;
   font-size: 0.75rem;
   font-weight: 500;
 }
-
 
 .backToTopButton {
   position: fixed;
@@ -3770,7 +3812,10 @@
   justify-content: center;
   font-size: 1.25rem;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
-  transition: background-color 0.2s, color 0.2s, transform 0.2s;
+  transition:
+    background-color 0.2s,
+    color 0.2s,
+    transform 0.2s;
 }
 
 .backToTopButton:hover {
@@ -3778,7 +3823,6 @@
   color: #1f2937;
   transform: translateY(-2px);
 }
-
 
 :global(html.dark) .hardwarePageEmbedded .embeddedTypeIconBtn {
   background: var(--msp-surface-2, #152035);
@@ -3807,10 +3851,18 @@
   box-shadow: 0 0 0 2px rgba(74, 143, 212, 0.15);
 }
 
-:global(html.dark) .hardwarePageEmbedded .embeddedSearchInput:not([type="checkbox"]):not([type="radio"]),
-:global(html.dark) .hardwarePageEmbedded .embeddedSearchInput:not([type="checkbox"]):not([type="radio"]):hover,
-:global(html.dark) .hardwarePageEmbedded .embeddedSearchInput:not([type="checkbox"]):not([type="radio"]):focus,
-:global(html.dark) .hardwarePageEmbedded .embeddedSearchInput:not([type="checkbox"]):not([type="radio"]):focus-visible {
+:global(html.dark)
+  .hardwarePageEmbedded
+  .embeddedSearchInput:not([type="checkbox"]):not([type="radio"]),
+:global(html.dark)
+  .hardwarePageEmbedded
+  .embeddedSearchInput:not([type="checkbox"]):not([type="radio"]):hover,
+:global(html.dark)
+  .hardwarePageEmbedded
+  .embeddedSearchInput:not([type="checkbox"]):not([type="radio"]):focus,
+:global(html.dark)
+  .hardwarePageEmbedded
+  .embeddedSearchInput:not([type="checkbox"]):not([type="radio"]):focus-visible {
   background: transparent !important;
   background-color: transparent !important;
   border: none !important;
@@ -3883,14 +3935,34 @@
   background: var(--msp-surface, #1a2540);
 }
 
-:global(html.dark) .hardwarePageEmbedded .equipmentTableEmbedded tbody tr.equipmentRow:nth-child(even) td {
+:global(html.dark)
+  .hardwarePageEmbedded
+  .equipmentTableEmbedded
+  tbody
+  tr.equipmentRow:nth-child(even)
+  td {
   background: var(--msp-surface-2, #152035);
 }
 
 :global(html.dark) .hardwarePageEmbedded .equipmentTableEmbedded tbody tr.equipmentRow:hover td,
-:global(html.dark) .hardwarePageEmbedded .equipmentTableEmbedded tbody tr.equipmentRow:nth-child(even):hover td,
-:global(html.dark) .hardwarePageEmbedded .equipmentTableEmbedded tbody tr.equipmentRowEmbedded:hover td,
-:global(html.dark) .hardwarePageEmbedded .equipmentTableEmbedded tbody tr.equipmentRowEmbedded:nth-child(even):hover td {
+:global(html.dark)
+  .hardwarePageEmbedded
+  .equipmentTableEmbedded
+  tbody
+  tr.equipmentRow:nth-child(even):hover
+  td,
+:global(html.dark)
+  .hardwarePageEmbedded
+  .equipmentTableEmbedded
+  tbody
+  tr.equipmentRowEmbedded:hover
+  td,
+:global(html.dark)
+  .hardwarePageEmbedded
+  .equipmentTableEmbedded
+  tbody
+  tr.equipmentRowEmbedded:nth-child(even):hover
+  td {
   /* Opaque : un accent-soft transparent laissait voir d’éventuels fonds clairs de <tr> */
   background: color-mix(in srgb, var(--msp-accent, #5a9de0) 22%, var(--msp-surface, #1a2540));
 }
@@ -3904,15 +3976,45 @@
   background: var(--msp-surface, #1a2540);
 }
 
-:global(html.dark) .hardwarePageEmbedded .equipmentTableEmbedded tbody tr.equipmentRow:nth-child(even) td.embeddedColActions,
-:global(html.dark) .hardwarePageEmbedded .equipmentTableEmbedded tbody tr.equipmentRowEmbedded:nth-child(even) td.embeddedColActions {
+:global(html.dark)
+  .hardwarePageEmbedded
+  .equipmentTableEmbedded
+  tbody
+  tr.equipmentRow:nth-child(even)
+  td.embeddedColActions,
+:global(html.dark)
+  .hardwarePageEmbedded
+  .equipmentTableEmbedded
+  tbody
+  tr.equipmentRowEmbedded:nth-child(even)
+  td.embeddedColActions {
   background: var(--msp-surface-2, #152035);
 }
 
-:global(html.dark) .hardwarePageEmbedded .equipmentTableEmbedded tbody tr.equipmentRow:hover td.embeddedColActions,
-:global(html.dark) .hardwarePageEmbedded .equipmentTableEmbedded tbody tr.equipmentRow:nth-child(even):hover td.embeddedColActions,
-:global(html.dark) .hardwarePageEmbedded .equipmentTableEmbedded tbody tr.equipmentRowEmbedded:hover td.embeddedColActions,
-:global(html.dark) .hardwarePageEmbedded .equipmentTableEmbedded tbody tr.equipmentRowEmbedded:nth-child(even):hover td.embeddedColActions {
+:global(html.dark)
+  .hardwarePageEmbedded
+  .equipmentTableEmbedded
+  tbody
+  tr.equipmentRow:hover
+  td.embeddedColActions,
+:global(html.dark)
+  .hardwarePageEmbedded
+  .equipmentTableEmbedded
+  tbody
+  tr.equipmentRow:nth-child(even):hover
+  td.embeddedColActions,
+:global(html.dark)
+  .hardwarePageEmbedded
+  .equipmentTableEmbedded
+  tbody
+  tr.equipmentRowEmbedded:hover
+  td.embeddedColActions,
+:global(html.dark)
+  .hardwarePageEmbedded
+  .equipmentTableEmbedded
+  tbody
+  tr.equipmentRowEmbedded:nth-child(even):hover
+  td.embeddedColActions {
   background: color-mix(in srgb, var(--msp-accent, #5a9de0) 22%, var(--msp-surface, #1a2540));
 }
 
@@ -3928,7 +4030,6 @@
 :global(html.dark) .hardwarePageEmbedded .emptyTableCell {
   color: var(--msp-muted, #8fa8c4);
 }
-
 
 :global(html.dark) .hardwarePageEmbedded .mkAlertBar {
   background-color: var(--msp-surface-2, var(--bg-secondary));
@@ -3978,7 +4079,11 @@
 }
 
 :global(html.dark) .hardwarePageEmbedded .equipmentTable tbody tr.equipmentRow:hover,
-:global(html.dark) .hardwarePageEmbedded .equipmentTable tbody tr.equipmentRow:nth-child(even):hover {
+:global(html.dark)
+  .hardwarePageEmbedded
+  .equipmentTable
+  tbody
+  tr.equipmentRow:nth-child(even):hover {
   background-color: var(--msp-surface-3, var(--bg-tertiary));
 }
 

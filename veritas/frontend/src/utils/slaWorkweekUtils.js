@@ -10,11 +10,14 @@ export const MAX_WEEKLY_WORKED_HOURS = 80;
 export function normalizeWeeklyWorkedHours(value, fallback = DEFAULT_WEEKLY_WORKED_HOURS) {
   const n = Number(value);
   if (!Number.isFinite(n)) return fallback;
-  return Math.min(MAX_WEEKLY_WORKED_HOURS, Math.max(MIN_WEEKLY_WORKED_HOURS, Math.round(n * 100) / 100));
+  return Math.min(
+    MAX_WEEKLY_WORKED_HOURS,
+    Math.max(MIN_WEEKLY_WORKED_HOURS, Math.round(n * 100) / 100),
+  );
 }
 
 export function countOpenScheduleDays(weekSchedule = []) {
-  return (Array.isArray(weekSchedule) ? weekSchedule : []).filter(row => row?.enabled).length;
+  return (Array.isArray(weekSchedule) ? weekSchedule : []).filter((row) => row?.enabled).length;
 }
 
 /**
@@ -43,7 +46,7 @@ export function getStandardWorkdayHours(settings) {
   const openDays = countOpenScheduleDays(settings?.weekSchedule);
   const weekly = normalizeWeeklyWorkedHours(
     settings?.weeklyWorkedHours,
-    DEFAULT_WEEKLY_WORKED_HOURS
+    DEFAULT_WEEKLY_WORKED_HOURS,
   );
   if (openDays <= 0) return 8;
   return distributeWeeklyHours(weekly, openDays).hoursPerFullDay;
@@ -56,7 +59,7 @@ export function getStandardWorkdayHours(settings) {
  * @param {(day: number) => string} weekdayLabelFn
  */
 export function formatWeeklyHoursDistribution(weekSchedule, weeklyWorkedHours, weekdayLabelFn) {
-  const openRows = (Array.isArray(weekSchedule) ? weekSchedule : []).filter(row => row?.enabled);
+  const openRows = (Array.isArray(weekSchedule) ? weekSchedule : []).filter((row) => row?.enabled);
   const { dayHours } = distributeWeeklyHours(weeklyWorkedHours, openRows.length);
   if (!dayHours.length) return "";
 
@@ -66,7 +69,7 @@ export function formatWeeklyHoursDistribution(weekSchedule, weeklyWorkedHours, w
     const hours = dayHours[i];
     let j = i + 1;
     while (j < dayHours.length && dayHours[j] === hours) j += 1;
-    const labels = openRows.slice(i, j).map(row => weekdayLabelFn?.(row.day) || String(row.day));
+    const labels = openRows.slice(i, j).map((row) => weekdayLabelFn?.(row.day) || String(row.day));
     const dayPart =
       labels.length === 1
         ? labels[0]
@@ -76,5 +79,5 @@ export function formatWeeklyHoursDistribution(weekSchedule, weeklyWorkedHours, w
     groups.push({ dayPart, hours });
     i = j;
   }
-  return groups.map(g => `${g.dayPart} ${g.hours} h`).join(" · ");
+  return groups.map((g) => `${g.dayPart} ${g.hours} h`).join(" · ");
 }

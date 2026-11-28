@@ -3,7 +3,11 @@ import { Icon } from "@iconify/react";
 import { toast } from "react-toastify";
 import { fetchClientsList, fetchClientModules, fetchClientGeneral } from "../../api/clients";
 import { getCheckMKReportPeriodData } from "../../api/checkmkReportPeriod";
-import { saveMonitoringDocument, updateMonitoringDocument, fetchMonitoringDocument } from "../../api/monitoringDocuments";
+import {
+  saveMonitoringDocument,
+  updateMonitoringDocument,
+  fetchMonitoringDocument,
+} from "../../api/monitoringDocuments";
 import styles from "./RapportPage.module.css";
 import cyberStyles from "../CybersecuritePage/CybersecuritePage.module.css";
 import ReportCreateWizard from "./RapportCreateWizard";
@@ -14,23 +18,44 @@ import AuditSubtypeGate from "./audit/AuditSubtypeGate";
 import RapportAuditBuilder from "./audit/RapportAuditBuilder";
 import RapportSavedDocuments from "./RapportSavedDocuments";
 import { REPORT_TYPE_IDS } from "./reportTypeConstants";
-import MonitoringSteps, { getEnabledMonitoringSteps, MODULE_LABELS } from "./monitoring/MonitoringSteps";
+import MonitoringSteps, {
+  getEnabledMonitoringSteps,
+  MODULE_LABELS,
+} from "./monitoring/MonitoringSteps";
 import BuilderCommentsPane from "./monitoring/BuilderCommentsPane";
 import ReportSyncProgressModal from "./monitoring/ReportSyncProgressModal";
-import { buildSupervisionSyncJobs, runSupervisionSyncJobs, fillSyncCopy } from "./monitoring/supervisionReportSync";
+import {
+  buildSupervisionSyncJobs,
+  runSupervisionSyncJobs,
+  fillSyncCopy,
+} from "./monitoring/supervisionReportSync";
 import { applyEquipmentPatchToEquipements } from "./monitoring/equipmentPatchUtils";
-import { buildCheckMKCacheEntry, buildCheckMKReportSnapshot, collectCheckMKMappedEquipment, computeCheckMKEquipmentStatus, deriveServicesFromPeriodEvents, filterCheckMKEventsForReportPeriod, getCheckmkHostName, getCheckmkSite, preserveCheckmkMappingsOnEquipements, resolveCheckMKEquipmentKey } from "./monitoring/checkmkReportCacheUtils";
+import {
+  buildCheckMKCacheEntry,
+  buildCheckMKReportSnapshot,
+  collectCheckMKMappedEquipment,
+  computeCheckMKEquipmentStatus,
+  deriveServicesFromPeriodEvents,
+  filterCheckMKEventsForReportPeriod,
+  getCheckmkHostName,
+  getCheckmkSite,
+  preserveCheckmkMappingsOnEquipements,
+  resolveCheckMKEquipmentKey,
+} from "./monitoring/checkmkReportCacheUtils";
 import { getCheckMKServices } from "../../api/equipment";
 import { fetchTickets } from "../../api/tickets";
 import { fetchSupervisionAlertsHistory } from "../../api/supervisionAlerts";
 import { isSupervisionReportBuilderType } from "./monitoring/supervisionReportBuilder";
-import { buildPeriodInsights, mergeSeededTicketComments } from "./monitoring/supervisionReportInsights";
+import {
+  buildPeriodInsights,
+  mergeSeededTicketComments,
+} from "./monitoring/supervisionReportInsights";
 import {
   buildSupervisionBuilderStatePayload,
   emptyCustomSynthesis,
   getDocumentClientId,
   normalizeCustomSynthesis,
-  resolveReportTypeIdFromDocument
+  resolveReportTypeIdFromDocument,
 } from "./reportDocumentUtils";
 import shellStyles from "./RapportBuilderPlaceholder.module.css";
 import ConfirmModal from "../Misc/ConfirmModal/ConfirmModal";
@@ -39,7 +64,7 @@ import { exportReportAsZIP, buildReportHtmlParts } from "./exportRapportZip";
 import {
   fetchVaultBuilderState,
   replaceReportHtmlFolderInClientVault,
-  uploadReportHtmlFolderToClientVault
+  uploadReportHtmlFolderToClientVault,
 } from "../../utils/uploadReportToClientVault";
 import SaveSupervisionReportModal from "./SaveSupervisionReportModal";
 import { safeJsonClone } from "../../utils/safeJson";
@@ -67,19 +92,19 @@ function normalizeClientListRow(client) {
   }
   return {
     ...client,
-    modules_monitoring: modulesSnapshot
+    modules_monitoring: modulesSnapshot,
   };
 }
-async function loadReportClientsListCached({
-  force = false,
-  signal
-} = {}) {
+async function loadReportClientsListCached({ force = false, signal } = {}) {
   if (!force) {
     try {
       const raw = sessionStorage.getItem(RAPPORT_CLIENTS_CACHE_KEY);
       if (raw) {
         const parsed = JSON.parse(raw);
-        const isFresh = parsed?.savedAt && Array.isArray(parsed?.data) && Date.now() - parsed.savedAt < RAPPORT_CLIENTS_CACHE_TTL_MS;
+        const isFresh =
+          parsed?.savedAt &&
+          Array.isArray(parsed?.data) &&
+          Date.now() - parsed.savedAt < RAPPORT_CLIENTS_CACHE_TTL_MS;
         if (isFresh) {
           return parsed.data.map(normalizeClientListRow);
         }
@@ -87,15 +112,18 @@ async function loadReportClientsListCached({
     } catch {}
   }
   const clientsData = await fetchClientsList({
-    signal
+    signal,
   });
   if (signal?.aborted) return [];
   const normalized = (Array.isArray(clientsData) ? clientsData : []).map(normalizeClientListRow);
   try {
-    sessionStorage.setItem(RAPPORT_CLIENTS_CACHE_KEY, JSON.stringify({
-      savedAt: Date.now(),
-      data: normalized
-    }));
+    sessionStorage.setItem(
+      RAPPORT_CLIENTS_CACHE_KEY,
+      JSON.stringify({
+        savedAt: Date.now(),
+        data: normalized,
+      }),
+    );
   } catch {}
   return normalized;
 }
@@ -104,14 +132,17 @@ export default function ReportPage({
   hasTabsBar = false,
   onMonitoringReportGuardChange,
   pageParams = null,
-  onPageParamsConsumed
+  onPageParamsConsumed,
 }) {
   const locale = useAppLocale();
   const pageCopy = useMemo(() => getRapportPageCopy(locale), [locale]);
   const [pageGuideOpen, setPageGuideOpen] = useState(false);
   const openPageGuide = useCallback(() => setPageGuideOpen(true), []);
   useRegisterPageGuide(openPageGuide);
-  const reportTypes = useMemo(() => getReportTypes(pageCopy, pageCopy.localeCode || locale), [pageCopy, locale]);
+  const reportTypes = useMemo(
+    () => getReportTypes(pageCopy, pageCopy.localeCode || locale),
+    [pageCopy, locale],
+  );
   const [clients, setClients] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -121,12 +152,16 @@ export default function ReportPage({
   const [builderStepIndex, setBuilderStepIndex] = useState(0);
   const [createWizardStep, setCreateWizardStep] = useState("type");
   const [selectedReportTypeId, setSelectedReportTypeId] = useState(null);
-  const rapportGuide = useMemo(() => getRapportGuide(locale, {
-    showTypes: () => setCreateWizardStep("type"),
-    showClient: () => {
-      if (selectedReportTypeId) setCreateWizardStep("client");
-    }
-  }), [locale, selectedReportTypeId]);
+  const rapportGuide = useMemo(
+    () =>
+      getRapportGuide(locale, {
+        showTypes: () => setCreateWizardStep("type"),
+        showClient: () => {
+          if (selectedReportTypeId) setCreateWizardStep("client");
+        },
+      }),
+    [locale, selectedReportTypeId],
+  );
   const [draftReport, setDraftReport] = useState(null);
   const [launchDisclaimerOpen, setLaunchDisclaimerOpen] = useState(false);
   const [pendingLaunchAction, setPendingLaunchAction] = useState(null);
@@ -151,7 +186,7 @@ export default function ReportPage({
     phase: "running",
     items: [],
     currentIndex: 0,
-    etaMs: null
+    etaMs: null,
   });
   const syncProgressCancelRef = useRef(false);
   const syncProgressAbortRef = useRef(null);
@@ -184,7 +219,7 @@ export default function ReportPage({
       setError(null);
       try {
         const data = await loadReportClientsListCached({
-          signal: ac.signal
+          signal: ac.signal,
         });
         if (ac.signal.aborted) return;
         setClients(Array.isArray(data) ? data : []);
@@ -203,12 +238,12 @@ export default function ReportPage({
     if (!isSupervisionReportBuilderType(builderType) || !builderClient?.equipements) return;
     const mappings = collectCheckMKMappedEquipment(builderClient.equipements);
     const initialStatuses = {};
-    mappings.forEach(m => {
+    mappings.forEach((m) => {
       if (m.equipment_id != null) initialStatuses[String(m.equipment_id)] = "unsynced";
     });
-    setEquipmentMonitoringStatus(prev => {
+    setEquipmentMonitoringStatus((prev) => {
       const next = {
-        ...prev
+        ...prev,
       };
       Object.entries(initialStatuses).forEach(([key, status]) => {
         if (next[key] == null) next[key] = status;
@@ -219,7 +254,7 @@ export default function ReportPage({
   const isBuilderActive = isReportBuilderSessionActive({
     builderType,
     builderClient,
-    draftReport
+    draftReport,
   });
   const isOnSummaryStep = useMemo(() => {
     if (!builderClient || !isSupervisionReportBuilderType(builderType)) return false;
@@ -235,7 +270,7 @@ export default function ReportPage({
   }, [isBuilderActive]);
   const [builderLeaveModalOpen, setBuilderLeaveModalOpen] = useState(false);
   const pendingBuilderLeaveRef = useRef(null);
-  const requestLeaveBuilder = action => {
+  const requestLeaveBuilder = (action) => {
     if (typeof action !== "function") return;
     if (!isBuilderActive) {
       action();
@@ -254,27 +289,28 @@ export default function ReportPage({
     setBuilderLeaveModalOpen(false);
     action?.();
   };
-  const handleWizardSelectType = typeId => {
+  const handleWizardSelectType = (typeId) => {
     setSelectedReportTypeId(typeId);
     setSelectedClientId("");
     setDraftReport(null);
   };
-  const handleWizardSelectClient = clientId => {
+  const handleWizardSelectClient = (clientId) => {
     setSelectedClientId(clientId);
     setDraftReport(null);
   };
   const handleStartDraftReport = async (reportTypeId, clientId) => {
     const resolvedTypeId = reportTypeId ?? selectedReportTypeId;
     const resolvedClientId = clientId != null ? String(clientId) : selectedClientId;
-    const client = clients.find(entry => String(entry.id) === resolvedClientId) || null;
+    const client = clients.find((entry) => String(entry.id) === resolvedClientId) || null;
     if (!client || !resolvedTypeId || startingReportRef.current) return;
-    const type = reportTypes.find(entry => entry.id === resolvedTypeId);
+    const type = reportTypes.find((entry) => entry.id === resolvedTypeId);
     if (!type || type.comingSoon) return;
     startingReportRef.current = true;
     setSelectedClientId(resolvedClientId);
     setSelectedReportTypeId(resolvedTypeId);
     try {
-      const needsSites = type.id === REPORT_TYPE_IDS.INTERVENTION || type.id === REPORT_TYPE_IDS.AUDIT;
+      const needsSites =
+        type.id === REPORT_TYPE_IDS.INTERVENTION || type.id === REPORT_TYPE_IDS.AUDIT;
       const clientForDraft = needsSites ? await enrichBuilderClientWithSites(client) : client;
       const nextDraft = {
         type,
@@ -282,7 +318,7 @@ export default function ReportPage({
         documentId: null,
         initialData: null,
         documentName: "",
-        auditSubtypeId: type.id === REPORT_TYPE_IDS.AUDIT ? null : undefined
+        auditSubtypeId: type.id === REPORT_TYPE_IDS.AUDIT ? null : undefined,
       };
       if (type.id === REPORT_TYPE_IDS.INTERVENTION) {
         setPendingLaunchAction({ kind: "draft", draft: nextDraft });
@@ -308,7 +344,7 @@ export default function ReportPage({
       return;
     }
     if (action.kind === "auditSubtype" && action.subtypeId) {
-      setDraftReport(prev => (prev ? { ...prev, auditSubtypeId: action.subtypeId } : prev));
+      setDraftReport((prev) => (prev ? { ...prev, auditSubtypeId: action.subtypeId } : prev));
     }
   };
   const loadPeriodInsights = async (client, startDate, endDate) => {
@@ -331,8 +367,8 @@ export default function ReportPage({
           clientId,
           limit: 200,
           status: "all",
-          signal: controller.signal
-        }).catch(() => [])
+          signal: controller.signal,
+        }).catch(() => []),
       ]);
       if (controller.signal.aborted) return;
       const ticketList = Array.isArray(ticketRows) ? ticketRows : ticketRows?.tickets || [];
@@ -342,12 +378,14 @@ export default function ReportPage({
         tickets: ticketList,
         alerts: alertList,
         startDate,
-        endDate
+        endDate,
       });
       setEquipmentTicketInsightCounts(insights.ticketCounts || {});
       setEquipmentTicketsByKey(insights.ticketsByEquipmentKey || {});
       setEquipmentAlertCounts(insights.alertCounts || {});
-      setEquipmentComments(prev => mergeSeededTicketComments(prev, insights.seededCommentsByEquipmentKey));
+      setEquipmentComments((prev) =>
+        mergeSeededTicketComments(prev, insights.seededCommentsByEquipmentKey),
+      );
     } catch (err) {
       if (err?.name === "AbortError") return;
       console.warn("Unable to load period insights for supervision report:", err);
@@ -365,15 +403,16 @@ export default function ReportPage({
     try {
       const [modulesData, enrichedClient] = await Promise.all([
         fetchClientModules(clientId),
-        enrichBuilderClientWithSites(client)
+        enrichBuilderClientWithSites(client),
       ]);
       const nextClient = {
         ...enrichedClient,
         equipements: modulesData?.equipements || enrichedClient.equipements || {},
-        modules_monitoring: modulesData?.modules_monitoring || enrichedClient.modules_monitoring || {},
+        modules_monitoring:
+          modulesData?.modules_monitoring || enrichedClient.modules_monitoring || {},
         reportStartDate: startDate,
         reportEndDate: endDate,
-        reportSelectedModules: Array.isArray(selectedModules) ? selectedModules : undefined
+        reportSelectedModules: Array.isArray(selectedModules) ? selectedModules : undefined,
       };
       setBuilderClient(nextClient);
       setBuilderType(REPORT_TYPE_IDS.SUPERVISION_ETAT);
@@ -405,7 +444,8 @@ export default function ReportPage({
     }
   };
   const handleBackFromDraftReport = () => {
-    const leavingStartedBuilder = draftReport?.type?.id && draftReport.type.id !== REPORT_TYPE_IDS.SUPERVISION_ETAT;
+    const leavingStartedBuilder =
+      draftReport?.type?.id && draftReport.type.id !== REPORT_TYPE_IDS.SUPERVISION_ETAT;
     const leaveDraft = () => {
       setDraftReport(null);
       setCreateWizardStep(selectedReportTypeId ? "client" : "type");
@@ -437,153 +477,169 @@ export default function ReportPage({
     setSaveName("");
     setSaveVisibleToClient(false);
   };
-  const openSavedReport = useCallback(async (rawDoc) => {
-    if (!rawDoc || openingSavedReport) return;
-    setOpeningSavedReport(true);
-    try {
-      let doc = rawDoc;
-      if (!doc?.config || !doc?.data) {
-        doc = await fetchMonitoringDocument(rawDoc.id);
-      }
-      if (!doc?.config || !doc?.data) {
-        toast.error("Document de rapport introuvable ou incomplet.");
-        return;
-      }
-      const typeId = resolveReportTypeIdFromDocument(doc);
-      const type = reportTypes.find(entry => entry.id === typeId);
-      if (!type || type.comingSoon) {
-        toast.error("Ce type de rapport n’est pas éditable.");
-        return;
-      }
-
-      const clientId = getDocumentClientId(doc);
-      let client =
-        clients.find(entry => String(entry.id) === String(clientId) || String(entry.uuid) === String(clientId))
-        || null;
-      if (!client && clientId) {
-        client = {
-          id: clientId,
-          name: doc.client_name || doc.config?.client?.name || doc.config?.client?.nom || "",
-          nom: doc.client_name || doc.config?.client?.nom || doc.config?.client?.name || ""
-        };
-      }
-      if (!client) {
-        toast.error("Client du rapport introuvable.");
-        return;
-      }
-
-      if (typeId === REPORT_TYPE_IDS.INTERVENTION) {
-        const clientForDraft = await enrichBuilderClientWithSites(client);
-        setDraftReport({
-          type,
-          client: clientForDraft,
-          documentId: doc.id,
-          initialData: doc.data?.intervention || doc.data || null,
-          documentName: doc.name || "",
-          vaultFileId: doc.config?.vaultFileId || null,
-          visibleToClient: Boolean(doc.config?.visibleToClient),
-          auditSubtypeId: undefined
-        });
-        setCreateWizardStep("type");
-        return;
-      }
-
-      if (typeId === REPORT_TYPE_IDS.AUDIT) {
-        const clientForDraft = await enrichBuilderClientWithSites(client);
-        const auditPayload = doc.data?.audit || doc.data || null;
-        const subtypeId = auditPayload?.subtypeId || doc.config?.auditSubtype || null;
-        setDraftReport({
-          type,
-          client: clientForDraft,
-          documentId: doc.id,
-          initialData: auditPayload,
-          documentName: doc.name || "",
-          vaultFileId: doc.config?.vaultFileId || null,
-          visibleToClient: Boolean(doc.config?.visibleToClient),
-          auditSubtypeId: subtypeId
-        });
-        setCreateWizardStep("type");
-        return;
-      }
-
-      // Supervision: hydrate builder, skip PeriodGate + auto sync
-      const clientIdResolved = client.id ?? client.uuid;
-      const [modulesData, enrichedClient] = await Promise.all([
-        fetchClientModules(clientIdResolved),
-        enrichBuilderClientWithSites(client)
-      ]);
-      const periodStart = doc.data?.period?.start || doc.config?.client?.reportStartDate || null;
-      const periodEnd = doc.data?.period?.end || doc.config?.client?.reportEndDate || null;
-      const selectedModules = doc.data?.reportSelectedModules
-        || doc.config?.client?.reportSelectedModules
-        || undefined;
-      const nextClient = {
-        ...enrichedClient,
-        equipements: modulesData?.equipements || enrichedClient.equipements || {},
-        modules_monitoring: modulesData?.modules_monitoring || enrichedClient.modules_monitoring || {},
-        reportStartDate: periodStart,
-        reportEndDate: periodEnd,
-        reportPeriod: doc.report_period || doc.config?.client?.reportPeriod || null,
-        reportSelectedModules: Array.isArray(selectedModules) ? selectedModules : undefined
-      };
-
-      const comments = doc.data?.reportComments || {};
-      setEquipmentComments(comments.equipment && typeof comments.equipment === "object" ? comments.equipment : {});
-      setGeneralComments(Array.isArray(comments.general) ? comments.general : []);
-      setStepStorageState(doc.data?.stepStates?.Storage ?? null);
-      setCustomSynthesis(normalizeCustomSynthesis(doc.data?.customSynthesis));
-      setEquipmentMonitoringStatus(doc.data?.checkMK?.equipmentStatus || {});
-      setEquipmentCheckMKData({});
-      setEquipmentAlertCounts({});
-      setEquipmentTicketInsightCounts({});
-      setEquipmentTicketsByKey({});
-
-      const vaultFolderId = doc.config?.vaultFolderId || null;
-      setEditingDocumentId(doc.id);
-      setEditingVaultFolderId(vaultFolderId);
-      setEditingVaultFileIds(doc.config?.vaultFileIds || null);
-      setSaveName(doc.name || "");
-      setSaveVisibleToClient(Boolean(doc.config?.visibleToClient));
-      setEditFrozenAt(doc.updated_at || doc.created_at || null);
-
-      let sidecarLoaded = false;
-      if (vaultFolderId && clientIdResolved) {
-        try {
-          const sidecar = await fetchVaultBuilderState({
-            clientId: clientIdResolved,
-            folderId: vaultFolderId
-          });
-          if (sidecar) {
-            sidecarLoaded = true;
-            if (sidecar.equipmentCheckMKData) setEquipmentCheckMKData(sidecar.equipmentCheckMKData);
-            if (sidecar.equipmentMonitoringStatus) setEquipmentMonitoringStatus(sidecar.equipmentMonitoringStatus);
-            if (sidecar.equipmentAlertCounts) setEquipmentAlertCounts(sidecar.equipmentAlertCounts);
-            if (sidecar.equipmentTicketInsightCounts) setEquipmentTicketInsightCounts(sidecar.equipmentTicketInsightCounts);
-            if (sidecar.equipmentTicketsByKey) setEquipmentTicketsByKey(sidecar.equipmentTicketsByKey);
-            if (sidecar.customSynthesis) setCustomSynthesis(normalizeCustomSynthesis(sidecar.customSynthesis));
-            if (sidecar.savedAt) setEditFrozenAt(sidecar.savedAt);
-          }
-        } catch (err) {
-          console.warn("Unable to load vault builder sidecar:", err);
+  const openSavedReport = useCallback(
+    async (rawDoc) => {
+      if (!rawDoc || openingSavedReport) return;
+      setOpeningSavedReport(true);
+      try {
+        let doc = rawDoc;
+        if (!doc?.config || !doc?.data) {
+          doc = await fetchMonitoringDocument(rawDoc.id);
         }
-      }
-      if (!sidecarLoaded) {
-        toast.warn(pageCopy.supervisionBuilder.editLegacyNoCache || "État Checkmk non retrouvé : mode dégradé.");
-      }
+        if (!doc?.config || !doc?.data) {
+          toast.error("Document de rapport introuvable ou incomplet.");
+          return;
+        }
+        const typeId = resolveReportTypeIdFromDocument(doc);
+        const type = reportTypes.find((entry) => entry.id === typeId);
+        if (!type || type.comingSoon) {
+          toast.error("Ce type de rapport n’est pas éditable.");
+          return;
+        }
 
-      setBuilderClient(nextClient);
-      setBuilderType(REPORT_TYPE_IDS.SUPERVISION_ETAT);
-      setBuilderStepIndex(0);
-      setDraftReport(null);
-      setCreateWizardStep("type");
-      // Explicitly do NOT call handleSyncAllMonitoring / loadPeriodInsights
-    } catch (err) {
-      console.error("Unable to open saved report:", err);
-      toast.error(err?.message || "Impossible d’ouvrir le rapport.");
-    } finally {
-      setOpeningSavedReport(false);
-    }
-  }, [openingSavedReport, reportTypes, clients, pageCopy.supervisionBuilder.editLegacyNoCache]);
+        const clientId = getDocumentClientId(doc);
+        let client =
+          clients.find(
+            (entry) =>
+              String(entry.id) === String(clientId) || String(entry.uuid) === String(clientId),
+          ) || null;
+        if (!client && clientId) {
+          client = {
+            id: clientId,
+            name: doc.client_name || doc.config?.client?.name || doc.config?.client?.nom || "",
+            nom: doc.client_name || doc.config?.client?.nom || doc.config?.client?.name || "",
+          };
+        }
+        if (!client) {
+          toast.error("Client du rapport introuvable.");
+          return;
+        }
+
+        if (typeId === REPORT_TYPE_IDS.INTERVENTION) {
+          const clientForDraft = await enrichBuilderClientWithSites(client);
+          setDraftReport({
+            type,
+            client: clientForDraft,
+            documentId: doc.id,
+            initialData: doc.data?.intervention || doc.data || null,
+            documentName: doc.name || "",
+            vaultFileId: doc.config?.vaultFileId || null,
+            visibleToClient: Boolean(doc.config?.visibleToClient),
+            auditSubtypeId: undefined,
+          });
+          setCreateWizardStep("type");
+          return;
+        }
+
+        if (typeId === REPORT_TYPE_IDS.AUDIT) {
+          const clientForDraft = await enrichBuilderClientWithSites(client);
+          const auditPayload = doc.data?.audit || doc.data || null;
+          const subtypeId = auditPayload?.subtypeId || doc.config?.auditSubtype || null;
+          setDraftReport({
+            type,
+            client: clientForDraft,
+            documentId: doc.id,
+            initialData: auditPayload,
+            documentName: doc.name || "",
+            vaultFileId: doc.config?.vaultFileId || null,
+            visibleToClient: Boolean(doc.config?.visibleToClient),
+            auditSubtypeId: subtypeId,
+          });
+          setCreateWizardStep("type");
+          return;
+        }
+
+        // Supervision: hydrate builder, skip PeriodGate + auto sync
+        const clientIdResolved = client.id ?? client.uuid;
+        const [modulesData, enrichedClient] = await Promise.all([
+          fetchClientModules(clientIdResolved),
+          enrichBuilderClientWithSites(client),
+        ]);
+        const periodStart = doc.data?.period?.start || doc.config?.client?.reportStartDate || null;
+        const periodEnd = doc.data?.period?.end || doc.config?.client?.reportEndDate || null;
+        const selectedModules =
+          doc.data?.reportSelectedModules || doc.config?.client?.reportSelectedModules || undefined;
+        const nextClient = {
+          ...enrichedClient,
+          equipements: modulesData?.equipements || enrichedClient.equipements || {},
+          modules_monitoring:
+            modulesData?.modules_monitoring || enrichedClient.modules_monitoring || {},
+          reportStartDate: periodStart,
+          reportEndDate: periodEnd,
+          reportPeriod: doc.report_period || doc.config?.client?.reportPeriod || null,
+          reportSelectedModules: Array.isArray(selectedModules) ? selectedModules : undefined,
+        };
+
+        const comments = doc.data?.reportComments || {};
+        setEquipmentComments(
+          comments.equipment && typeof comments.equipment === "object" ? comments.equipment : {},
+        );
+        setGeneralComments(Array.isArray(comments.general) ? comments.general : []);
+        setStepStorageState(doc.data?.stepStates?.Storage ?? null);
+        setCustomSynthesis(normalizeCustomSynthesis(doc.data?.customSynthesis));
+        setEquipmentMonitoringStatus(doc.data?.checkMK?.equipmentStatus || {});
+        setEquipmentCheckMKData({});
+        setEquipmentAlertCounts({});
+        setEquipmentTicketInsightCounts({});
+        setEquipmentTicketsByKey({});
+
+        const vaultFolderId = doc.config?.vaultFolderId || null;
+        setEditingDocumentId(doc.id);
+        setEditingVaultFolderId(vaultFolderId);
+        setEditingVaultFileIds(doc.config?.vaultFileIds || null);
+        setSaveName(doc.name || "");
+        setSaveVisibleToClient(Boolean(doc.config?.visibleToClient));
+        setEditFrozenAt(doc.updated_at || doc.created_at || null);
+
+        let sidecarLoaded = false;
+        if (vaultFolderId && clientIdResolved) {
+          try {
+            const sidecar = await fetchVaultBuilderState({
+              clientId: clientIdResolved,
+              folderId: vaultFolderId,
+            });
+            if (sidecar) {
+              sidecarLoaded = true;
+              if (sidecar.equipmentCheckMKData)
+                setEquipmentCheckMKData(sidecar.equipmentCheckMKData);
+              if (sidecar.equipmentMonitoringStatus)
+                setEquipmentMonitoringStatus(sidecar.equipmentMonitoringStatus);
+              if (sidecar.equipmentAlertCounts)
+                setEquipmentAlertCounts(sidecar.equipmentAlertCounts);
+              if (sidecar.equipmentTicketInsightCounts)
+                setEquipmentTicketInsightCounts(sidecar.equipmentTicketInsightCounts);
+              if (sidecar.equipmentTicketsByKey)
+                setEquipmentTicketsByKey(sidecar.equipmentTicketsByKey);
+              if (sidecar.customSynthesis)
+                setCustomSynthesis(normalizeCustomSynthesis(sidecar.customSynthesis));
+              if (sidecar.savedAt) setEditFrozenAt(sidecar.savedAt);
+            }
+          } catch (err) {
+            console.warn("Unable to load vault builder sidecar:", err);
+          }
+        }
+        if (!sidecarLoaded) {
+          toast.warn(
+            pageCopy.supervisionBuilder.editLegacyNoCache ||
+              "État Checkmk non retrouvé : mode dégradé.",
+          );
+        }
+
+        setBuilderClient(nextClient);
+        setBuilderType(REPORT_TYPE_IDS.SUPERVISION_ETAT);
+        setBuilderStepIndex(0);
+        setDraftReport(null);
+        setCreateWizardStep("type");
+        // Explicitly do NOT call handleSyncAllMonitoring / loadPeriodInsights
+      } catch (err) {
+        console.error("Unable to open saved report:", err);
+        toast.error(err?.message || "Impossible d’ouvrir le rapport.");
+      } finally {
+        setOpeningSavedReport(false);
+      }
+    },
+    [openingSavedReport, reportTypes, clients, pageCopy.supervisionBuilder.editLegacyNoCache],
+  );
 
   useEffect(() => {
     if (pageParams?.goHome) {
@@ -601,7 +657,7 @@ export default function ReportPage({
       setShowSaveModal(false);
       setLaunchDisclaimerOpen(false);
       setPendingLaunchAction(null);
-      setSavedDocsRefreshKey(k => k + 1);
+      setSavedDocsRefreshKey((k) => k + 1);
       return;
     }
     const editId = pageParams?.editDocumentId ?? pageParams?.documentId ?? null;
@@ -617,7 +673,7 @@ export default function ReportPage({
     onPageParamsConsumed?.();
     void openSavedReport(editDoc || { id: editId });
   }, [pageParams, loading, openSavedReport, onPageParamsConsumed]);
-  const enrichBuilderClientWithSites = async client => {
+  const enrichBuilderClientWithSites = async (client) => {
     const clientId = client?.id ?? client?.uuid;
     if (!clientId) return client;
     if (Array.isArray(client.sites) && client.sites.length > 0) return client;
@@ -626,7 +682,7 @@ export default function ReportPage({
       if (Array.isArray(generalData?.sites) && generalData.sites.length > 0) {
         return {
           ...client,
-          sites: generalData.sites
+          sites: generalData.sites,
         };
       }
     } catch (err) {
@@ -643,10 +699,10 @@ export default function ReportPage({
   }, [equipmentComments]);
   const equipmentTicketCounts = useMemo(() => {
     const result = {
-      ...equipmentTicketInsightCounts
+      ...equipmentTicketInsightCounts,
     };
     Object.entries(equipmentComments).forEach(([key, list]) => {
-      const count = (list || []).filter(c => c.isTicketComment === true).length;
+      const count = (list || []).filter((c) => c.isTicketComment === true).length;
       if (count > 0) {
         result[key] = Math.max(result[key] || 0, count);
       }
@@ -654,17 +710,19 @@ export default function ReportPage({
     return result;
   }, [equipmentComments, equipmentTicketInsightCounts]);
   const allCommentsChronological = useMemo(() => {
-    const equipment = Object.entries(equipmentComments).flatMap(([equipmentKey, list]) => (list || []).map(c => ({
+    const equipment = Object.entries(equipmentComments).flatMap(([equipmentKey, list]) =>
+      (list || []).map((c) => ({
+        ...c,
+        equipmentKey,
+        scope: "equipment",
+      })),
+    );
+    const general = (generalComments || []).map((c) => ({
       ...c,
-      equipmentKey,
-      scope: "equipment"
-    })));
-    const general = (generalComments || []).map(c => ({
-      ...c,
-      scope: "general"
+      scope: "general",
     }));
     const all = [...equipment, ...general];
-    const getTime = c => {
+    const getTime = (c) => {
       if (!c.createdAt) return 0;
       const t = new Date(c.createdAt).getTime();
       return Number.isNaN(t) ? 0 : t;
@@ -672,28 +730,38 @@ export default function ReportPage({
     all.sort((a, b) => getTime(a) - getTime(b));
     return all;
   }, [equipmentComments, generalComments]);
-  const builderSteps = useMemo(() => builderClient ? getEnabledMonitoringSteps(builderClient) : [], [builderClient]);
+  const builderSteps = useMemo(
+    () => (builderClient ? getEnabledMonitoringSteps(builderClient) : []),
+    [builderClient],
+  );
   const currentBuilderStepKey = builderSteps[builderStepIndex] || null;
-  const currentBuilderStepLabel = MODULE_LABELS[currentBuilderStepKey] || currentBuilderStepKey || "Étape";
-  const showBuilderCommentsPane = Boolean(currentBuilderStepKey && currentBuilderStepKey !== "support" && currentBuilderStepKey !== "summary");
+  const currentBuilderStepLabel =
+    MODULE_LABELS[currentBuilderStepKey] || currentBuilderStepKey || "Étape";
+  const showBuilderCommentsPane = Boolean(
+    currentBuilderStepKey &&
+      currentBuilderStepKey !== "support" &&
+      currentBuilderStepKey !== "summary",
+  );
   useEffect(() => {
-    setActiveCommentsTarget(prev => {
+    setActiveCommentsTarget((prev) => {
       if (!prev) return prev;
       if (!showBuilderCommentsPane) return null;
       if (prev.moduleKey && prev.moduleKey !== currentBuilderStepKey) return null;
       return prev;
     });
   }, [currentBuilderStepKey, showBuilderCommentsPane]);
-  const handleOpenEquipmentComments = (item, {
-    moduleKey,
-    equipmentKey
-  } = {}) => {
+  const handleOpenEquipmentComments = (item, { moduleKey, equipmentKey } = {}) => {
     if (!item || !moduleKey) return;
-    const key = equipmentKey || item.commentKey || item.id || item.uuid || `${moduleKey}:${item.nom || item.name || "unknown"}`;
+    const key =
+      equipmentKey ||
+      item.commentKey ||
+      item.id ||
+      item.uuid ||
+      `${moduleKey}:${item.nom || item.name || "unknown"}`;
     setActiveCommentsTarget({
       moduleKey,
       equipmentKey: key,
-      equipment: item
+      equipment: item,
     });
     setHighlightedEquipmentKey(key);
     setPendingEquipmentComment("");
@@ -712,70 +780,98 @@ export default function ReportPage({
     try {
       const modulesData = await fetchClientModules(clientId);
       if (modulesData?.equipements && typeof modulesData.equipements === "object") {
-        setBuilderClient(prev => prev ? {
-          ...prev,
-          equipements: preserveCheckmkMappingsOnEquipements(prev.equipements, modulesData.equipements)
-        } : prev);
+        setBuilderClient((prev) =>
+          prev
+            ? {
+                ...prev,
+                equipements: preserveCheckmkMappingsOnEquipements(
+                  prev.equipements,
+                  modulesData.equipements,
+                ),
+              }
+            : prev,
+        );
       }
     } catch (err) {
       console.error("Error reloading report modules:", err);
       toast.error("Unable to reload client data.");
     }
   };
-  const handleReportEquipmentSaved = async (formData, createdRow, sourceEquipment, moduleKey, equipmentIndex = -1, equipmentListKey = null) => {
+  const handleReportEquipmentSaved = async (
+    formData,
+    createdRow,
+    sourceEquipment,
+    moduleKey,
+    equipmentIndex = -1,
+    equipmentListKey = null,
+  ) => {
     if (!formData) return;
     if (createdRow) {
       void handleRefreshBuilderClient();
       return;
     }
-    setBuilderClient(prev => {
+    setBuilderClient((prev) => {
       if (!prev?.equipements) return prev;
       return {
         ...prev,
-        equipements: applyEquipmentPatchToEquipements(prev.equipements, moduleKey, formData, sourceEquipment, equipmentListKey, equipmentIndex)
+        equipements: applyEquipmentPatchToEquipements(
+          prev.equipements,
+          moduleKey,
+          formData,
+          sourceEquipment,
+          equipmentListKey,
+          equipmentIndex,
+        ),
       };
     });
   };
   const fetchCheckMKDataForHost = async (hostName, site, startIso, endIso, { signal } = {}) => {
     const reportPeriod = {
       start: startIso,
-      end: endIso
+      end: endIso,
     };
-    const ignoreUnlessAborted = promise => promise.catch(err => {
-      if (err?.name === "AbortError") throw err;
-      return null;
-    });
+    const ignoreUnlessAborted = (promise) =>
+      promise.catch((err) => {
+        if (err?.name === "AbortError") throw err;
+        return null;
+      });
     const [reportPeriodResp, servicesResp] = await Promise.all([
       ignoreUnlessAborted(getCheckMKReportPeriodData(hostName, startIso, endIso, site, { signal })),
-      ignoreUnlessAborted(getCheckMKServices(hostName, startIso, endIso, site, { signal }))
+      ignoreUnlessAborted(getCheckMKServices(hostName, startIso, endIso, site, { signal })),
     ]);
     const rawEvents = reportPeriodResp?.events?.events ?? reportPeriodResp?.events ?? [];
     const eventsList = Array.isArray(rawEvents) ? rawEvents : [];
     const periodEvents = filterCheckMKEventsForReportPeriod(eventsList, reportPeriod);
-    const criticalEvents = periodEvents.filter(event => Number(event?.state) === 2);
-    const availability = reportPeriodResp?.availability?.availability ?? reportPeriodResp?.availability ?? null;
+    const criticalEvents = periodEvents.filter((event) => Number(event?.state) === 2);
+    const availability =
+      reportPeriodResp?.availability?.availability ?? reportPeriodResp?.availability ?? null;
     const liveServices = Array.isArray(servicesResp?.services) ? servicesResp.services : null;
-    const periodServices = liveServices != null ? liveServices : deriveServicesFromPeriodEvents(periodEvents);
+    const periodServices =
+      liveServices != null ? liveServices : deriveServicesFromPeriodEvents(periodEvents);
     const parsed = {
       services: periodServices,
       events: periodEvents,
       availability,
-      eventsCount: criticalEvents.length
+      eventsCount: criticalEvents.length,
     };
     return {
-      cacheEntry: buildCheckMKCacheEntry(parsed.services, parsed.events, parsed.availability, reportPeriod),
+      cacheEntry: buildCheckMKCacheEntry(
+        parsed.services,
+        parsed.events,
+        parsed.availability,
+        reportPeriod,
+      ),
       status: computeCheckMKEquipmentStatus({
         services: periodServices,
         events: criticalEvents,
         availability,
-        eventsCount: criticalEvents.length
-      })
+        eventsCount: criticalEvents.length,
+      }),
     };
   };
 
-
   const closeSyncProgressModal = () => {
-    setSyncProgress(prev => {
+    setSyncProgress((prev) => {
       if (prev.phase === "running") return prev;
       return { ...prev, open: false };
     });
@@ -788,29 +884,34 @@ export default function ReportPage({
     } catch {
       // ignore
     }
-    setSyncProgress(prev => {
+    setSyncProgress((prev) => {
       if (!prev.open || prev.phase !== "running") return prev;
       return {
         ...prev,
         phase: "cancelled",
         etaMs: 0,
-        items: prev.items.map(item => item.state === "running" ? { ...item, state: "pending" } : item)
+        items: prev.items.map((item) =>
+          item.state === "running" ? { ...item, state: "pending" } : item,
+        ),
       };
     });
     const syncCopy = pageCopy.supervisionBuilder.syncProgress || {};
     toast.info(syncCopy.cancelledToast || syncCopy.cancelled);
   };
   const handleSyncAllMonitoring = async (clientOverride = null) => {
-    const client = clientOverride && typeof clientOverride === "object" && !clientOverride.nativeEvent
-      ? clientOverride
-      : builderClient;
+    const client =
+      clientOverride && typeof clientOverride === "object" && !clientOverride.nativeEvent
+        ? clientOverride
+        : builderClient;
     const autoStarted = Boolean(clientOverride && !clientOverride.nativeEvent);
     if (!client || !(autoStarted || isSupervisionReportBuilderType(builderType))) return;
     if (syncInFlightRef.current || isSyncingMonitoring || isSyncingOffice365Report) return;
     const clientId = client.id || client.uuid;
     const syncCopy = pageCopy.supervisionBuilder.syncProgress || {};
     if (!clientId) {
-      toast.error(syncCopy.noClient || "Impossible d’identifier le client pour la synchronisation.");
+      toast.error(
+        syncCopy.noClient || "Impossible d’identifier le client pour la synchronisation.",
+      );
       return;
     }
     const controller = createTrackedAbortController();
@@ -818,10 +919,10 @@ export default function ReportPage({
       copy: syncCopy,
       fetchCheckMKHost: fetchCheckMKDataForHost,
       onCheckMKHostDone: (key, cacheEntry, status) => {
-        setEquipmentMonitoringStatus(prev => ({ ...prev, [key]: status }));
-        setEquipmentCheckMKData(prev => ({ ...prev, [key]: cacheEntry }));
+        setEquipmentMonitoringStatus((prev) => ({ ...prev, [key]: status }));
+        setEquipmentCheckMKData((prev) => ({ ...prev, [key]: cacheEntry }));
       },
-      signal: controller.signal
+      signal: controller.signal,
     });
     if (jobs.length === 0) {
       try {
@@ -835,20 +936,22 @@ export default function ReportPage({
     syncInFlightRef.current = true;
     syncProgressAbortRef.current = controller;
     syncProgressCancelRef.current = false;
-    const hasOffice365Job = jobs.some(job => job.group === "office365");
+    const hasOffice365Job = jobs.some((job) => job.group === "office365");
     const initialEta = jobs.reduce((sum, job) => sum + (job.estimatedMs || 5000), 0);
     setIsSyncingMonitoring(true);
     if (hasOffice365Job) setIsSyncingOffice365Report(true);
     setSyncProgress({
       open: true,
       phase: "running",
-      items: jobs.map(job => ({ id: job.id, label: job.label, state: "pending", error: null })),
+      items: jobs.map((job) => ({ id: job.id, label: job.label, state: "pending", error: null })),
       currentIndex: 0,
-      etaMs: initialEta
+      etaMs: initialEta,
     });
     const patchItem = (index, patch) => {
-      setSyncProgress(prev => {
-        const items = prev.items.map((item, itemIndex) => itemIndex === index ? { ...item, ...patch } : item);
+      setSyncProgress((prev) => {
+        const items = prev.items.map((item, itemIndex) =>
+          itemIndex === index ? { ...item, ...patch } : item,
+        );
         return { ...prev, items, currentIndex: index };
       });
     };
@@ -856,30 +959,35 @@ export default function ReportPage({
       const result = await runSupervisionSyncJobs(jobs, {
         isCancelled: () => syncProgressCancelRef.current || controller.signal.aborted,
         signal: controller.signal,
-        onProgress: event => {
+        onProgress: (event) => {
           if (syncProgressCancelRef.current || controller.signal.aborted) return;
           if (event.type === "item") {
             patchItem(event.index, { state: event.state, error: event.error || null });
             return;
           }
           if (event.type === "tick" || event.type === "start") {
-            setSyncProgress(prev => ({
+            setSyncProgress((prev) => ({
               ...prev,
               etaMs: event.etaMs,
-              currentIndex: event.completed != null ? Math.min(event.completed, jobs.length - 1) : prev.currentIndex
+              currentIndex:
+                event.completed != null
+                  ? Math.min(event.completed, jobs.length - 1)
+                  : prev.currentIndex,
             }));
           }
-        }
+        },
       });
       const cancelled = result.cancelled || syncProgressCancelRef.current;
       if (!cancelled) {
         await handleRefreshBuilderClient(client);
       }
-      setSyncProgress(prev => ({
+      setSyncProgress((prev) => ({
         ...prev,
         phase: cancelled || prev.phase === "cancelled" ? "cancelled" : "done",
         etaMs: 0,
-        items: prev.items.map(item => item.state === "running" ? { ...item, state: "pending" } : item)
+        items: prev.items.map((item) =>
+          item.state === "running" ? { ...item, state: "pending" } : item,
+        ),
       }));
       if (cancelled) {
         // toast already shown by cancelSyncProgress
@@ -892,20 +1000,26 @@ export default function ReportPage({
       }
     } catch (err) {
       if (err?.name === "AbortError" || syncProgressCancelRef.current) {
-        setSyncProgress(prev => ({
+        setSyncProgress((prev) => ({
           ...prev,
           phase: "cancelled",
           etaMs: 0,
-          items: prev.items.map(item => item.state === "running" ? { ...item, state: "pending" } : item)
+          items: prev.items.map((item) =>
+            item.state === "running" ? { ...item, state: "pending" } : item,
+          ),
         }));
         return;
       }
       console.error("Error during full integration sync:", err);
-      setSyncProgress(prev => ({
+      setSyncProgress((prev) => ({
         ...prev,
         phase: "done",
         etaMs: 0,
-        items: prev.items.map(item => item.state === "running" ? { ...item, state: "error", error: err?.message || null } : item)
+        items: prev.items.map((item) =>
+          item.state === "running"
+            ? { ...item, state: "error", error: err?.message || null }
+            : item,
+        ),
       }));
       toast.error(err?.message || syncCopy.failToast);
     } finally {
@@ -917,10 +1031,7 @@ export default function ReportPage({
       setIsSyncingOffice365Report(false);
     }
   };
-  const handleSyncSingleEquipment = async (item, {
-    moduleKey,
-    equipmentKey
-  }) => {
+  const handleSyncSingleEquipment = async (item, { moduleKey, equipmentKey }) => {
     if (!builderClient || !isSupervisionReportBuilderType(builderType)) return;
     const hostName = getCheckmkHostName(item);
     if (!hostName) {
@@ -940,19 +1051,21 @@ export default function ReportPage({
       const startIso = startDate.toISOString();
       const endIso = endDate.toISOString();
       const site = getCheckmkSite(item);
-      const {
-        cacheEntry,
-        status
-      } = await fetchCheckMKDataForHost(hostName, site, startIso, endIso);
+      const { cacheEntry, status } = await fetchCheckMKDataForHost(
+        hostName,
+        site,
+        startIso,
+        endIso,
+      );
       const key = resolveCheckMKEquipmentKey(item, equipmentKey);
       if (key) {
-        setEquipmentMonitoringStatus(prev => ({
+        setEquipmentMonitoringStatus((prev) => ({
           ...prev,
-          [key]: status
+          [key]: status,
         }));
-        setEquipmentCheckMKData(prev => ({
+        setEquipmentCheckMKData((prev) => ({
           ...prev,
-          [key]: cacheEntry
+          [key]: cacheEntry,
         }));
       }
       return cacheEntry;
@@ -968,15 +1081,19 @@ export default function ReportPage({
   const handlePublishEquipmentComment = () => {
     const trimmed = String(pendingEquipmentComment || "").trim();
     if (!trimmed || !activeCommentsTarget) return;
-    const {
-      equipmentKey,
-      moduleKey,
-      equipment
-    } = activeCommentsTarget;
+    const { equipmentKey, moduleKey, equipment } = activeCommentsTarget;
     const equipmentName = equipment?.nom || equipment?.name || equipment?.logiciel || "Equipment";
     const familyLabel = MODULE_LABELS[moduleKey] || moduleKey || "Équipement";
     const referenceLabel = `${familyLabel} · ${equipmentName}`;
-    const infraModules = ["Internet", "Firewall", "Servers", "Storage", "Switch", "BorneWifi", "TOIP"];
+    const infraModules = [
+      "Internet",
+      "Firewall",
+      "Servers",
+      "Storage",
+      "Switch",
+      "BorneWifi",
+      "TOIP",
+    ];
     const cyberModules = ["Backup", "Antivirus", "Antispam"];
     const servicesModules = ["Office365", "NDD"];
     let category = null;
@@ -987,7 +1104,7 @@ export default function ReportPage({
     } else if (servicesModules.includes(moduleKey)) {
       category = "services";
     }
-    setEquipmentComments(prev => {
+    setEquipmentComments((prev) => {
       const existing = prev[equipmentKey] || [];
       const nextComment = {
         id: Date.now(),
@@ -996,11 +1113,11 @@ export default function ReportPage({
         text: trimmed,
         referenceLabel,
         category,
-        moduleKey
+        moduleKey,
       };
       return {
         ...prev,
-        [equipmentKey]: [...existing, nextComment]
+        [equipmentKey]: [...existing, nextComment],
       };
     });
     setPendingEquipmentComment("");
@@ -1014,35 +1131,49 @@ export default function ReportPage({
     const trimmed = String(pendingEquipmentComment || "").trim();
     if (!trimmed) return;
     if (!showBuilderCommentsPane || !currentBuilderStepKey) {
-      setGeneralComments(prev => [...prev, {
-        id: Date.now(),
-        author: "Vous",
-        createdAt: new Date().toISOString(),
-        text: trimmed
-      }]);
+      setGeneralComments((prev) => [
+        ...prev,
+        {
+          id: Date.now(),
+          author: "Vous",
+          createdAt: new Date().toISOString(),
+          text: trimmed,
+        },
+      ]);
       setPendingEquipmentComment("");
       return;
     }
-    const infraModules = ["Internet", "Firewall", "Servers", "Storage", "Switch", "BorneWifi", "TOIP"];
+    const infraModules = [
+      "Internet",
+      "Firewall",
+      "Servers",
+      "Storage",
+      "Switch",
+      "BorneWifi",
+      "TOIP",
+    ];
     const cyberModules = ["Backup", "Antivirus", "Antispam"];
     const servicesModules = ["Office365", "NDD"];
     let category = null;
     if (infraModules.includes(currentBuilderStepKey)) category = "infra";
     else if (cyberModules.includes(currentBuilderStepKey)) category = "cyber";
     else if (servicesModules.includes(currentBuilderStepKey)) category = "services";
-    setEquipmentComments(prev => {
+    setEquipmentComments((prev) => {
       const existing = prev[currentBuilderStepKey] || [];
       return {
         ...prev,
-        [currentBuilderStepKey]: [...existing, {
-          id: Date.now(),
-          author: "Vous",
-          createdAt: new Date().toISOString(),
-          text: trimmed,
-          referenceLabel: currentBuilderStepLabel,
-          category,
-          moduleKey: currentBuilderStepKey
-        }]
+        [currentBuilderStepKey]: [
+          ...existing,
+          {
+            id: Date.now(),
+            author: "Vous",
+            createdAt: new Date().toISOString(),
+            text: trimmed,
+            referenceLabel: currentBuilderStepLabel,
+            category,
+            moduleKey: currentBuilderStepKey,
+          },
+        ],
       };
     });
     setPendingEquipmentComment("");
@@ -1058,7 +1189,7 @@ export default function ReportPage({
     }
     for (let attempt = 0; attempt < 40; attempt += 1) {
       if (summaryContentRef?.current) return true;
-      await new Promise(resolve => setTimeout(resolve, 50));
+      await new Promise((resolve) => setTimeout(resolve, 50));
     }
     return Boolean(summaryContentRef?.current);
   };
@@ -1067,25 +1198,25 @@ export default function ReportPage({
     documentName,
     reportPeriod,
     folderId = null,
-    builderState = null
+    builderState = null,
   }) => {
     const clientId = builderClient?.id ?? builderClient?.uuid;
     if (!clientId) {
       return {
         success: false,
-        error: "Client introuvable pour l’archivage documentaire."
+        error: "Client introuvable pour l’archivage documentaire.",
       };
     }
     const summaryReady = await ensureSummaryContentReady();
     if (!summaryReady) {
       return {
         success: false,
-        error: "Ouvrez l’étape Synthèse puis réenregistrez pour archiver le rapport."
+        error: "Ouvrez l’étape Synthèse puis réenregistrez pour archiver le rapport.",
       };
     }
     try {
       const { files, folderLabel } = await buildReportHtmlParts(summaryContentRef, {
-        client: builderClient
+        client: builderClient,
       });
       if (!files?.length) {
         throw new Error("Aucun fichier HTML à archiver.");
@@ -1096,28 +1227,28 @@ export default function ReportPage({
         clientName: builderClient.name || builderClient.nom || "",
         description: reportPeriod || "",
         visibleToClient,
-        builderState
+        builderState,
       };
       const vaultResult = folderId
         ? await replaceReportHtmlFolderInClientVault({
             ...payload,
-            folderId
+            folderId,
           })
         : await uploadReportHtmlFolderToClientVault({
             ...payload,
-            folderName: documentName || folderLabel
+            folderName: documentName || folderLabel,
           });
       return {
         success: true,
         fileCount: files.length,
         vaultFolderId: vaultResult.vaultFolderId || vaultResult.folder?.id || folderId || null,
-        vaultFileIds: vaultResult.vaultFileIds || null
+        vaultFileIds: vaultResult.vaultFileIds || null,
       };
     } catch (err) {
       console.error("Archivage vault:", err);
       return {
         success: false,
-        error: err?.message || "Archivage documentaire impossible."
+        error: err?.message || "Archivage documentaire impossible.",
       };
     }
   };
@@ -1127,40 +1258,49 @@ export default function ReportPage({
     setSaving(true);
     try {
       const clientName = builderClient?.name || builderClient?.nom || "CLIENT";
-      const reportPeriod = builderClient?.reportStartDate && builderClient?.reportEndDate ? `Du ${formatReportDate(builderClient.reportStartDate)} au ${formatReportDate(builderClient.reportEndDate)}` : builderClient?.reportPeriod || null;
+      const reportPeriod =
+        builderClient?.reportStartDate && builderClient?.reportEndDate
+          ? `Du ${formatReportDate(builderClient.reportStartDate)} au ${formatReportDate(builderClient.reportEndDate)}`
+          : builderClient?.reportPeriod || null;
       const dataCopy = safeJsonClone({
         reportComments: {
           equipment: equipmentComments,
-          general: generalComments
+          general: generalComments,
         },
         period: {
           start: builderClient?.reportStartDate || null,
-          end: builderClient?.reportEndDate || null
+          end: builderClient?.reportEndDate || null,
         },
         reportSelectedModules: builderClient.reportSelectedModules || null,
         stepStates: {
-          Storage: stepStorageState
+          Storage: stepStorageState,
         },
         customSynthesis,
-        checkMK: buildCheckMKReportSnapshot(equipmentCheckMKData, equipmentMonitoringStatus, builderClient?.reportStartDate, builderClient?.reportEndDate),
+        checkMK: buildCheckMKReportSnapshot(
+          equipmentCheckMKData,
+          equipmentMonitoringStatus,
+          builderClient?.reportStartDate,
+          builderClient?.reportEndDate,
+        ),
         reportType: REPORT_TYPE_IDS.SUPERVISION_ETAT,
-        builderVersion: 1
+        builderVersion: 1,
       });
-      const buildConfig = (vaultFolderId, vaultFileIds) => safeJsonClone({
-        client: {
-          id: builderClient.id ?? builderClient.uuid ?? null,
-          name: builderClient.name || builderClient.nom || "",
-          nom: builderClient.nom || builderClient.name || "",
-          reportStartDate: builderClient.reportStartDate || null,
-          reportEndDate: builderClient.reportEndDate || null,
-          reportPeriod: builderClient.reportPeriod || null,
-          reportSelectedModules: builderClient.reportSelectedModules || null
-        },
-        reportType: REPORT_TYPE_IDS.SUPERVISION_ETAT,
-        vaultFolderId: vaultFolderId || null,
-        vaultFileIds: vaultFileIds || null,
-        visibleToClient: Boolean(saveVisibleToClient)
-      });
+      const buildConfig = (vaultFolderId, vaultFileIds) =>
+        safeJsonClone({
+          client: {
+            id: builderClient.id ?? builderClient.uuid ?? null,
+            name: builderClient.name || builderClient.nom || "",
+            nom: builderClient.nom || builderClient.name || "",
+            reportStartDate: builderClient.reportStartDate || null,
+            reportEndDate: builderClient.reportEndDate || null,
+            reportPeriod: builderClient.reportPeriod || null,
+            reportSelectedModules: builderClient.reportSelectedModules || null,
+          },
+          reportType: REPORT_TYPE_IDS.SUPERVISION_ETAT,
+          vaultFolderId: vaultFolderId || null,
+          vaultFileIds: vaultFileIds || null,
+          visibleToClient: Boolean(saveVisibleToClient),
+        });
 
       const result = editingDocumentId
         ? await updateMonitoringDocument(editingDocumentId, {
@@ -1168,7 +1308,7 @@ export default function ReportPage({
             client_name: clientName,
             report_period: reportPeriod,
             config: buildConfig(editingVaultFolderId, editingVaultFileIds),
-            data: dataCopy
+            data: dataCopy,
           })
         : await saveMonitoringDocument({
             name: saveName.trim(),
@@ -1176,7 +1316,7 @@ export default function ReportPage({
             report_period: reportPeriod,
             config: buildConfig(editingVaultFolderId, editingVaultFileIds),
             data: dataCopy,
-            overwrite: false
+            overwrite: false,
           });
       if (result && result.success) {
         const nextDocId = result.id || editingDocumentId;
@@ -1188,14 +1328,14 @@ export default function ReportPage({
           equipmentAlertCounts,
           equipmentTicketInsightCounts,
           equipmentTicketsByKey,
-          customSynthesis
+          customSynthesis,
         });
         const vaultResult = await archiveReportToClientVault({
           visibleToClient: saveVisibleToClient,
           documentName: saveName.trim(),
           reportPeriod,
           folderId: editingVaultFolderId,
-          builderState
+          builderState,
         });
 
         if (vaultResult.success) {
@@ -1209,7 +1349,7 @@ export default function ReportPage({
               client_name: clientName,
               report_period: reportPeriod,
               config: buildConfig(nextFolderId, nextFileIds),
-              data: dataCopy
+              data: dataCopy,
             });
           }
         }
@@ -1218,22 +1358,33 @@ export default function ReportPage({
         setSaveSuccessVisible(true);
         setSaveNameError("");
         setShowSaveModal(false);
-        setSavedDocsRefreshKey(k => k + 1);
+        setSavedDocsRefreshKey((k) => k + 1);
         setTimeout(() => setSaveSuccessVisible(false), 3000);
         if (vaultResult.success) {
-          toast.success(saveVisibleToClient
-            ? `Rapport enregistré : dossier + ${vaultResult.fileCount || 3} HTML partagés avec l’entreprise.`
-            : `Rapport enregistré : dossier + ${vaultResult.fileCount || 3} HTML (interne agents).`);
+          toast.success(
+            saveVisibleToClient
+              ? `Rapport enregistré : dossier + ${vaultResult.fileCount || 3} HTML partagés avec l’entreprise.`
+              : `Rapport enregistré : dossier + ${vaultResult.fileCount || 3} HTML (interne agents).`,
+          );
         } else if (!vaultResult.skipped) {
-          toast.warn(vaultResult.error ? `Rapport enregistré, mais archivage échoué : ${vaultResult.error}` : "Rapport enregistré, mais l’archivage documentaire a échoué.");
+          toast.warn(
+            vaultResult.error
+              ? `Rapport enregistré, mais archivage échoué : ${vaultResult.error}`
+              : "Rapport enregistré, mais l’archivage documentaire a échoué.",
+          );
         } else {
           toast.success("Rapport enregistré.");
         }
         return result;
       }
-      if (!editingDocumentId && result && result.message && /déjà enregistré|already saved|already exists|existe déjà/i.test(String(result.message))) {
+      if (
+        !editingDocumentId &&
+        result &&
+        result.message &&
+        /déjà enregistré|already saved|already exists|existe déjà/i.test(String(result.message))
+      ) {
         setSaveNameError(
-          `Un document nommé « ${saveName.trim()} » existe déjà. Choisissez un autre nom.`
+          `Un document nommé « ${saveName.trim()} » existe déjà. Choisissez un autre nom.`,
         );
         return null;
       }
@@ -1247,7 +1398,7 @@ export default function ReportPage({
       toast.error(err?.message || "Error while saving.");
       return {
         success: false,
-        error: err?.message
+        error: err?.message,
       };
     } finally {
       setSaving(false);
@@ -1260,7 +1411,7 @@ export default function ReportPage({
     }
     try {
       await exportReportAsZIP(summaryContentRef, {
-        client: builderClient
+        client: builderClient,
       });
       toast.success("Téléchargement du rapport lancé.");
     } catch (err) {
@@ -1272,21 +1423,25 @@ export default function ReportPage({
       scope: "equipment",
       equipmentKey,
       id: comment.id,
-      text: comment.text || ""
+      text: comment.text || "",
     });
   };
-  const handleStartEditGeneralComment = comment => {
+  const handleStartEditGeneralComment = (comment) => {
     setEditingComment({
       scope: "general",
       id: comment.id,
-      text: comment.text || ""
+      text: comment.text || "",
     });
   };
-  const handleChangeEditingText = text => {
-    setEditingComment(prev => prev ? {
-      ...prev,
-      text: text != null ? text : ""
-    } : prev);
+  const handleChangeEditingText = (text) => {
+    setEditingComment((prev) =>
+      prev
+        ? {
+            ...prev,
+            text: text != null ? text : "",
+          }
+        : prev,
+    );
   };
   const handleSaveEditingComment = () => {
     if (!editingComment) return;
@@ -1296,37 +1451,42 @@ export default function ReportPage({
       return;
     }
     if (editingComment.scope === "equipment" && editingComment.equipmentKey) {
-      const {
-        equipmentKey,
-        id
-      } = editingComment;
-      setEquipmentComments(prev => {
+      const { equipmentKey, id } = editingComment;
+      setEquipmentComments((prev) => {
         const list = prev[equipmentKey] || [];
         return {
           ...prev,
-          [equipmentKey]: list.map(c => c.id === id ? {
-            ...c,
-            text: trimmed
-          } : c)
+          [equipmentKey]: list.map((c) =>
+            c.id === id
+              ? {
+                  ...c,
+                  text: trimmed,
+                }
+              : c,
+          ),
         };
       });
     } else if (editingComment.scope === "general") {
-      const {
-        id
-      } = editingComment;
-      setGeneralComments(prev => prev.map(c => c.id === id ? {
-        ...c,
-        text: trimmed
-      } : c));
+      const { id } = editingComment;
+      setGeneralComments((prev) =>
+        prev.map((c) =>
+          c.id === id
+            ? {
+                ...c,
+                text: trimmed,
+              }
+            : c,
+        ),
+      );
     }
     setEditingComment(null);
   };
   const handleDeleteEquipmentComment = (equipmentKey, id) => {
-    setEquipmentComments(prev => {
+    setEquipmentComments((prev) => {
       const list = prev[equipmentKey] || [];
-      const nextList = list.filter(c => c.id !== id);
+      const nextList = list.filter((c) => c.id !== id);
       const next = {
-        ...prev
+        ...prev,
       };
       if (nextList.length === 0) {
         delete next[equipmentKey];
@@ -1335,37 +1495,42 @@ export default function ReportPage({
       }
       return next;
     });
-    if (editingComment && editingComment.scope === "equipment" && editingComment.equipmentKey === equipmentKey && editingComment.id === id) {
+    if (
+      editingComment &&
+      editingComment.scope === "equipment" &&
+      editingComment.equipmentKey === equipmentKey &&
+      editingComment.id === id
+    ) {
       setEditingComment(null);
     }
   };
-  const handleDeleteGeneralComment = id => {
-    setGeneralComments(prev => prev.filter(c => c.id !== id));
+  const handleDeleteGeneralComment = (id) => {
+    setGeneralComments((prev) => prev.filter((c) => c.id !== id));
     if (editingComment && editingComment.scope === "general" && editingComment.id === id) {
       setEditingComment(null);
     }
   };
-  const handleStartEditFromPane = comment => {
+  const handleStartEditFromPane = (comment) => {
     if (comment.scope === "general") {
       handleStartEditGeneralComment(comment);
     } else {
       handleStartEditEquipmentComment(comment.equipmentKey, comment);
     }
   };
-  const handleDeleteFromPane = comment => {
+  const handleDeleteFromPane = (comment) => {
     if (comment.scope === "general") {
       handleDeleteGeneralComment(comment.id);
     } else {
       handleDeleteEquipmentComment(comment.equipmentKey, comment.id);
     }
   };
-  const formatReportDate = isoDate => {
+  const formatReportDate = (isoDate) => {
     if (!isoDate) return "";
     const d = new Date(isoDate);
     if (Number.isNaN(d.getTime())) return isoDate;
     return d.toLocaleDateString(pageCopy.bcp47);
   };
-  const formatDocDateTime = isoDate => {
+  const formatDocDateTime = (isoDate) => {
     if (!isoDate) return "";
     try {
       return new Date(isoDate).toLocaleString(pageCopy.bcp47, {
@@ -1373,7 +1538,7 @@ export default function ReportPage({
         month: "short",
         year: "numeric",
         hour: "2-digit",
-        minute: "2-digit"
+        minute: "2-digit",
       });
     } catch {
       return String(isoDate);
@@ -1381,20 +1546,23 @@ export default function ReportPage({
   };
   const isSupervisionBuilder = isSupervisionReportBuilderType(builderType) && builderClient;
   const isDraftWizard = Boolean(draftReport);
-  const isInterventionDraft = isDraftWizard && draftReport?.type?.id === REPORT_TYPE_IDS.INTERVENTION;
+  const isInterventionDraft =
+    isDraftWizard && draftReport?.type?.id === REPORT_TYPE_IDS.INTERVENTION;
   const isAuditDraft = isDraftWizard && draftReport?.type?.id === REPORT_TYPE_IDS.AUDIT;
   const isAuditGate = isAuditDraft && !draftReport?.auditSubtypeId;
   const isAuditBuilder = isAuditDraft && Boolean(draftReport?.auditSubtypeId);
-  const isSupervisionDraft = isDraftWizard && draftReport?.type?.id === REPORT_TYPE_IDS.SUPERVISION_ETAT;
+  const isSupervisionDraft =
+    isDraftWizard && draftReport?.type?.id === REPORT_TYPE_IDS.SUPERVISION_ETAT;
   const builderCommentsPane = showBuilderCommentsPane ? (
     <BuilderCommentsPane
       stepKey={currentBuilderStepKey}
       stepLabel={currentBuilderStepLabel}
       target={activeCommentsTarget}
-      comments={allCommentsChronological.filter(comment =>
-        !comment.moduleKey
-        || comment.moduleKey === currentBuilderStepKey
-        || comment.equipmentKey === currentBuilderStepKey
+      comments={allCommentsChronological.filter(
+        (comment) =>
+          !comment.moduleKey ||
+          comment.moduleKey === currentBuilderStepKey ||
+          comment.equipmentKey === currentBuilderStepKey,
       )}
       pendingText={pendingEquipmentComment}
       onPendingChange={setPendingEquipmentComment}
@@ -1408,135 +1576,159 @@ export default function ReportPage({
       onDelete={handleDeleteFromPane}
     />
   ) : null;
-  return <>
+  return (
+    <>
       <div className={`${cyberStyles.mspPage} ${layout.page} msp-page-insight`}>
-        {isSupervisionBuilder ? <div className={cyberStyles.mspLayout}>
+        {isSupervisionBuilder ? (
+          <div className={cyberStyles.mspLayout}>
             <div className={cyberStyles.mspMain}>
-            <div className={shellStyles.shell}>
-              <div className={shellStyles.builderToolbar} data-guide="report-hero">
-                <div className={shellStyles.builderToolbarMeta}>
-                  <h1 className={shellStyles.builderToolbarTitle}>{pageCopy.reportTypes.supervisionEtat.title}</h1>
-                  <p className={shellStyles.builderToolbarSubtitle}>
-                    {builderClient?.reportStartDate && builderClient?.reportEndDate
-                      ? `${builderClient?.name || builderClient?.nom || pageCopy.create.getClientLabel(builderClient?.id)} · Du ${formatReportDate(builderClient.reportStartDate)} au ${formatReportDate(builderClient.reportEndDate)}`
-                      : `${builderClient?.name || builderClient?.nom || ""} — ${pageCopy.supervisionBuilder.builderHint || ""}`}
-                  </p>
-                  {editingDocumentId && editFrozenAt ? (
+              <div className={shellStyles.shell}>
+                <div className={shellStyles.builderToolbar} data-guide="report-hero">
+                  <div className={shellStyles.builderToolbarMeta}>
+                    <h1 className={shellStyles.builderToolbarTitle}>
+                      {pageCopy.reportTypes.supervisionEtat.title}
+                    </h1>
                     <p className={shellStyles.builderToolbarSubtitle}>
-                      {interpolate(pageCopy.supervisionBuilder.editFrozenHint || "Données figées au {date} — synchroniser pour actualiser.", {
-                        date: formatDocDateTime(editFrozenAt)
-                      })}
+                      {builderClient?.reportStartDate && builderClient?.reportEndDate
+                        ? `${builderClient?.name || builderClient?.nom || pageCopy.create.getClientLabel(builderClient?.id)} · Du ${formatReportDate(builderClient.reportStartDate)} au ${formatReportDate(builderClient.reportEndDate)}`
+                        : `${builderClient?.name || builderClient?.nom || ""} — ${pageCopy.supervisionBuilder.builderHint || ""}`}
                     </p>
-                  ) : null}
-                </div>
-                <div className={shellStyles.heroActions}>
-                  <button
-                    type="button"
-                    className={shellStyles.heroIconBtn}
-                    onClick={() => { void handleSyncAllMonitoring(); }}
-                    disabled={isSyncingMonitoring || isSyncingOffice365Report || syncProgress.open}
-                    title={pageCopy.supervisionBuilder.builderSync}
-                    aria-label={pageCopy.supervisionBuilder.builderSync}
-                  >
-                    <Icon
-                      icon={
-                        isSyncingMonitoring || isSyncingOffice365Report || syncProgress.open
-                          ? "line-md:loading-loop"
-                          : "line-md:backup-restore"
-                      }
-                      width={20}
-                      height={20}
-                      aria-hidden
-                    />
-                  </button>
-                  {isOnSummaryStep ? (
+                    {editingDocumentId && editFrozenAt ? (
+                      <p className={shellStyles.builderToolbarSubtitle}>
+                        {interpolate(
+                          pageCopy.supervisionBuilder.editFrozenHint ||
+                            "Données figées au {date} — synchroniser pour actualiser.",
+                          {
+                            date: formatDocDateTime(editFrozenAt),
+                          },
+                        )}
+                      </p>
+                    ) : null}
+                  </div>
+                  <div className={shellStyles.heroActions}>
                     <button
                       type="button"
                       className={shellStyles.heroIconBtn}
-                      onClick={handleDownloadZip}
-                      disabled={!builderClient}
-                      title={pageCopy.supervisionBuilder.builderDownload}
-                      aria-label={pageCopy.supervisionBuilder.builderDownload}
-                    >
-                      <Icon icon="line-md:download-loop" width={20} height={20} aria-hidden />
-                    </button>
-                  ) : null}
-                  <button
-                    type="button"
-                    className={`${shellStyles.heroIconBtn} ${shellStyles.heroIconBtnPrimary}`}
-                    onClick={() => {
-                      if (!builderClient) return;
-                      setSaveNameError("");
-                      if (editingDocumentId && !saveName.trim()) {
-                        /* keep existing name when editing */
+                      onClick={() => {
+                        void handleSyncAllMonitoring();
+                      }}
+                      disabled={
+                        isSyncingMonitoring || isSyncingOffice365Report || syncProgress.open
                       }
-                      setShowSaveModal(true);
+                      title={pageCopy.supervisionBuilder.builderSync}
+                      aria-label={pageCopy.supervisionBuilder.builderSync}
+                    >
+                      <Icon
+                        icon={
+                          isSyncingMonitoring || isSyncingOffice365Report || syncProgress.open
+                            ? "line-md:loading-loop"
+                            : "line-md:backup-restore"
+                        }
+                        width={20}
+                        height={20}
+                        aria-hidden
+                      />
+                    </button>
+                    {isOnSummaryStep ? (
+                      <button
+                        type="button"
+                        className={shellStyles.heroIconBtn}
+                        onClick={handleDownloadZip}
+                        disabled={!builderClient}
+                        title={pageCopy.supervisionBuilder.builderDownload}
+                        aria-label={pageCopy.supervisionBuilder.builderDownload}
+                      >
+                        <Icon icon="line-md:download-loop" width={20} height={20} aria-hidden />
+                      </button>
+                    ) : null}
+                    <button
+                      type="button"
+                      className={`${shellStyles.heroIconBtn} ${shellStyles.heroIconBtnPrimary}`}
+                      onClick={() => {
+                        if (!builderClient) return;
+                        setSaveNameError("");
+                        if (editingDocumentId && !saveName.trim()) {
+                          /* keep existing name when editing */
+                        }
+                        setShowSaveModal(true);
+                      }}
+                      disabled={!builderClient}
+                      title={pageCopy.supervisionBuilder.builderSave}
+                      aria-label={pageCopy.supervisionBuilder.builderSave}
+                    >
+                      <Icon icon="line-md:file-plus" width={20} height={20} aria-hidden />
+                    </button>
+                  </div>
+                </div>
+
+                <div ref={builderSectionRef} className={shellStyles.builderBody}>
+                  <SaveSupervisionReportModal
+                    open={showSaveModal}
+                    saving={saving}
+                    saveName={saveName}
+                    onSaveNameChange={(value) => {
+                      setSaveName(value);
+                      if (saveNameError) setSaveNameError("");
                     }}
-                    disabled={!builderClient}
-                    title={pageCopy.supervisionBuilder.builderSave}
-                    aria-label={pageCopy.supervisionBuilder.builderSave}
-                  >
-                    <Icon icon="line-md:file-plus" width={20} height={20} aria-hidden />
-                  </button>
+                    visibleToClient={saveVisibleToClient}
+                    onVisibleToClientChange={setSaveVisibleToClient}
+                    onClose={() => {
+                      if (saving) return;
+                      setShowSaveModal(false);
+                      setSaveNameError("");
+                    }}
+                    onSubmit={() => handleSaveReport()}
+                    clientName={builderClient?.name || builderClient?.nom || ""}
+                    nameError={saveNameError}
+                  />
+
+                  {isSupervisionReportBuilderType(builderType) && builderClient && (
+                    <MonitoringSteps
+                      client={builderClient}
+                      activeStepIndex={builderStepIndex}
+                      onStepChange={setBuilderStepIndex}
+                      onOpenComments={handleOpenEquipmentComments}
+                      onRefreshClient={handleRefreshBuilderClient}
+                      onEquipmentSaved={handleReportEquipmentSaved}
+                      equipmentCommentCounts={equipmentCommentCounts}
+                      equipmentTicketCounts={equipmentTicketCounts}
+                      equipmentTicketsByKey={equipmentTicketsByKey}
+                      equipmentAlertCounts={equipmentAlertCounts}
+                      equipmentComments={equipmentComments}
+                      highlightedEquipmentKey={highlightedEquipmentKey}
+                      monitoringSyncStatus={equipmentMonitoringStatus}
+                      equipmentCheckMKData={equipmentCheckMKData}
+                      isSyncingMonitoring={isSyncingMonitoring}
+                      onSyncCheckMK={handleSyncSingleEquipment}
+                      syncingEquipmentKey={syncingEquipmentKey}
+                      isSyncingOffice365Report={isSyncingOffice365Report}
+                      allCommentsChronological={allCommentsChronological}
+                      summaryContentRef={summaryContentRef}
+                      stockageReportState={stepStorageState}
+                      onSetStorageReportState={setStepStorageState}
+                      commentsPane={builderCommentsPane}
+                      customSynthesis={customSynthesis}
+                      onCustomSynthesisChange={setCustomSynthesis}
+                    />
+                  )}
                 </div>
               </div>
-
-              <div ref={builderSectionRef} className={shellStyles.builderBody}>
-
-                <SaveSupervisionReportModal
-                  open={showSaveModal}
-                  saving={saving}
-                  saveName={saveName}
-                  onSaveNameChange={value => {
-                    setSaveName(value);
-                    if (saveNameError) setSaveNameError("");
-                  }}
-                  visibleToClient={saveVisibleToClient}
-                  onVisibleToClientChange={setSaveVisibleToClient}
-                  onClose={() => {
-                    if (saving) return;
-                    setShowSaveModal(false);
-                    setSaveNameError("");
-                  }}
-                  onSubmit={() => handleSaveReport()}
-                  clientName={builderClient?.name || builderClient?.nom || ""}
-                  nameError={saveNameError}
-                />
-
-                {isSupervisionReportBuilderType(builderType) && builderClient && (
-                  <MonitoringSteps
-                    client={builderClient}
-                    activeStepIndex={builderStepIndex}
-                    onStepChange={setBuilderStepIndex}
-                    onOpenComments={handleOpenEquipmentComments}
-                    onRefreshClient={handleRefreshBuilderClient}
-                    onEquipmentSaved={handleReportEquipmentSaved}
-                    equipmentCommentCounts={equipmentCommentCounts}
-                    equipmentTicketCounts={equipmentTicketCounts}
-                    equipmentTicketsByKey={equipmentTicketsByKey}
-                    equipmentAlertCounts={equipmentAlertCounts}
-                    equipmentComments={equipmentComments}
-                    highlightedEquipmentKey={highlightedEquipmentKey}
-                    monitoringSyncStatus={equipmentMonitoringStatus}
-                    equipmentCheckMKData={equipmentCheckMKData}
-                    isSyncingMonitoring={isSyncingMonitoring}
-                    onSyncCheckMK={handleSyncSingleEquipment}
-                    syncingEquipmentKey={syncingEquipmentKey}
-                    isSyncingOffice365Report={isSyncingOffice365Report}
-                    allCommentsChronological={allCommentsChronological}
-                    summaryContentRef={summaryContentRef}
-                    stockageReportState={stepStorageState}
-                    onSetStorageReportState={setStepStorageState}
-                    commentsPane={builderCommentsPane}
-                    customSynthesis={customSynthesis}
-                    onCustomSynthesisChange={setCustomSynthesis}
-                  />
-                )}
-
-              </div>
             </div>
-            </div>
-          </div> : isInterventionDraft ? <ReportInterventionBuilder copy={pageCopy} reportType={draftReport.type} client={draftReport.client} initialData={draftReport.initialData} documentId={draftReport.documentId} documentName={draftReport.documentName} initialVaultFileId={draftReport.vaultFileId || null} initialVisibleToClient={Boolean(draftReport.visibleToClient)} onBack={handleBackFromDraftReport} /> : isAuditGate ? <div className={cyberStyles.mspLayout}>
+          </div>
+        ) : isInterventionDraft ? (
+          <ReportInterventionBuilder
+            copy={pageCopy}
+            reportType={draftReport.type}
+            client={draftReport.client}
+            initialData={draftReport.initialData}
+            documentId={draftReport.documentId}
+            documentName={draftReport.documentName}
+            initialVaultFileId={draftReport.vaultFileId || null}
+            initialVisibleToClient={Boolean(draftReport.visibleToClient)}
+            onBack={handleBackFromDraftReport}
+          />
+        ) : isAuditGate ? (
+          <div className={cyberStyles.mspLayout}>
             <div className={cyberStyles.mspMain}>
               <AuditSubtypeGate
                 locale={pageCopy.localeCode || locale}
@@ -1550,7 +1742,9 @@ export default function ReportPage({
                 }}
               />
             </div>
-          </div> : isAuditBuilder ? <RapportAuditBuilder
+          </div>
+        ) : isAuditBuilder ? (
+          <RapportAuditBuilder
             copy={pageCopy}
             reportType={draftReport.type}
             client={draftReport.client}
@@ -1562,15 +1756,38 @@ export default function ReportPage({
             initialVisibleToClient={Boolean(draftReport.visibleToClient)}
             onBack={handleBackFromDraftReport}
             onChangeSubtype={() => {
-              setDraftReport(prev => prev ? { ...prev, auditSubtypeId: null, initialData: null } : prev);
+              setDraftReport((prev) =>
+                prev ? { ...prev, auditSubtypeId: null, initialData: null } : prev,
+              );
             }}
-          /> : isSupervisionDraft ? <div className={cyberStyles.mspLayout}>
+          />
+        ) : isSupervisionDraft ? (
+          <div className={cyberStyles.mspLayout}>
             <div className={cyberStyles.mspMain}>
-              <SupervisionPeriodGate copy={pageCopy} reportType={draftReport.type} client={draftReport.client} onBack={handleBackFromDraftReport} onConfirm={handleConfirmSupervisionPeriod} confirming={startingSupervisionBuilder} />
+              <SupervisionPeriodGate
+                copy={pageCopy}
+                reportType={draftReport.type}
+                client={draftReport.client}
+                onBack={handleBackFromDraftReport}
+                onConfirm={handleConfirmSupervisionPeriod}
+                confirming={startingSupervisionBuilder}
+              />
             </div>
-          </div> : isDraftWizard ? <ReportBuilderPlaceholder copy={pageCopy} reportType={draftReport.type} client={draftReport.client} onBack={handleBackFromDraftReport} /> : <div className={cyberStyles.mspLayout}>
+          </div>
+        ) : isDraftWizard ? (
+          <ReportBuilderPlaceholder
+            copy={pageCopy}
+            reportType={draftReport.type}
+            client={draftReport.client}
+            onBack={handleBackFromDraftReport}
+          />
+        ) : (
+          <div className={cyberStyles.mspLayout}>
             <div className={cyberStyles.mspMain}>
-              <main className={`${cyberStyles.mspContent} ${cyberStyles.mspContentList} ${layout.contentNoHero}`} data-guide="report-hero">
+              <main
+                className={`${cyberStyles.mspContent} ${cyberStyles.mspContentList} ${layout.contentNoHero}`}
+                data-guide="report-hero"
+              >
                 <h1 className={layout.srOnly}>{pageCopy.pageTitle}</h1>
                 <div className={`${layout.shell} ${layout.shellWide} ${layout.shellFull}`}>
                   <div className={styles.wizardFill}>
@@ -1595,7 +1812,9 @@ export default function ReportPage({
                         <RapportSavedDocuments
                           copy={pageCopy}
                           refreshKey={savedDocsRefreshKey}
-                          onEditDocument={doc => { void openSavedReport(doc); }}
+                          onEditDocument={(doc) => {
+                            void openSavedReport(doc);
+                          }}
                         />
                       </aside>
                     </div>
@@ -1603,9 +1822,16 @@ export default function ReportPage({
                 </div>
               </main>
             </div>
-          </div>}
+          </div>
+        )}
       </div>
-      <PageGuideTour open={pageGuideOpen} steps={rapportGuide.steps} title={rapportGuide.tourTitle} locale={locale} onClose={() => setPageGuideOpen(false)} />
+      <PageGuideTour
+        open={pageGuideOpen}
+        steps={rapportGuide.steps}
+        title={rapportGuide.tourTitle}
+        locale={locale}
+        onClose={() => setPageGuideOpen(false)}
+      />
       <ReportSyncProgressModal
         open={syncProgress.open}
         copy={pageCopy.supervisionBuilder.syncProgress || {}}
@@ -1636,5 +1862,6 @@ export default function ReportPage({
         onClose={handleLaunchDisclaimerClose}
         onConfirm={handleLaunchDisclaimerConfirm}
       />
-    </>;
+    </>
+  );
 }

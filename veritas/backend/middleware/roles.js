@@ -4,12 +4,12 @@ export function requireRole(allowedRoles) {
     const user = req.user;
     if (!user || !user.role) {
       return res.status(403).json({
-        error: "Access denied. No role detected."
+        error: "Access denied. No role detected.",
       });
     }
     if (!roles.includes(user.role)) {
       return res.status(403).json({
-        error: "Access denied. Insufficient role."
+        error: "Access denied. Insufficient role.",
       });
     }
     next();

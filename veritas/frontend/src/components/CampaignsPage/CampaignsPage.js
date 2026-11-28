@@ -14,7 +14,7 @@ import layout from "../EnterprisesPage/EnterprisesPage.module.css";
 import {
   invalidateCampaignsPageCache,
   readCampaignsPageCache,
-  writeCampaignsPageCache
+  writeCampaignsPageCache,
 } from "./campaignsPageCache";
 
 function getTodayDate() {
@@ -39,7 +39,7 @@ function emptyForm(clientId = "") {
     start_date: getTodayDate(),
     end_date: getOneMonthLater(),
     global_progress: 0,
-    description: ""
+    description: "",
   };
 }
 
@@ -81,12 +81,12 @@ export default function CampaignsPage({ onNavigate, pageParams }) {
     const controller = createTrackedAbortController();
     campaignsControllerRef.current = controller;
     const request = getAllCampaigns({}, { signal: controller.signal })
-      .then(data => {
+      .then((data) => {
         const normalized = Array.isArray(data) ? data : [];
         writeCampaignsPageCache(normalized);
         return normalized;
       })
-      .catch(error => {
+      .catch((error) => {
         if (error?.name !== "AbortError") {
           invalidateCampaignsPageCache();
         }
@@ -101,23 +101,26 @@ export default function CampaignsPage({ onNavigate, pageParams }) {
     return await request;
   }, []);
 
-  const loadCampaigns = useCallback(async (options = {}) => {
-    const { skipCache = false, soft = false } = options;
-    try {
-      if (!soft) setLoadingCampaigns(true);
-      const data = await loadCampaignsDataset({ skipCache });
-      if (mountedRef.current) setCampaigns(data || []);
-    } catch (error) {
-      if (error?.name === "AbortError") return;
-      console.error("Error while loading campaigns:", error);
-      if (mountedRef.current) {
-        if (!soft) setCampaigns([]);
-        toast.error(campaignsCopy?.toasts?.loadError || "Impossible de charger les campagnes");
+  const loadCampaigns = useCallback(
+    async (options = {}) => {
+      const { skipCache = false, soft = false } = options;
+      try {
+        if (!soft) setLoadingCampaigns(true);
+        const data = await loadCampaignsDataset({ skipCache });
+        if (mountedRef.current) setCampaigns(data || []);
+      } catch (error) {
+        if (error?.name === "AbortError") return;
+        console.error("Error while loading campaigns:", error);
+        if (mountedRef.current) {
+          if (!soft) setCampaigns([]);
+          toast.error(campaignsCopy?.toasts?.loadError || "Impossible de charger les campagnes");
+        }
+      } finally {
+        if (mountedRef.current) setLoadingCampaigns(false);
       }
-    } finally {
-      if (mountedRef.current) setLoadingCampaigns(false);
-    }
-  }, [campaignsCopy?.toasts?.loadError, loadCampaignsDataset]);
+    },
+    [campaignsCopy?.toasts?.loadError, loadCampaignsDataset],
+  );
 
   const loadClients = useCallback(async () => {
     try {
@@ -149,7 +152,7 @@ export default function CampaignsPage({ onNavigate, pageParams }) {
     (async () => {
       await Promise.all([
         loadCampaigns({ skipCache: true, soft: Array.isArray(cached) }),
-        loadClients()
+        loadClients(),
       ]);
     })();
     return () => {
@@ -168,23 +171,30 @@ export default function CampaignsPage({ onNavigate, pageParams }) {
     void loadCampaigns({ skipCache: true });
   }, [isCommunity, loadCampaigns, pageParams?.refresh]);
 
-  const openAddCampaign = useCallback((clientId = "") => {
-    if (isCommunity) {
-      setCampaignProPromoOpen(true);
-      return;
-    }
-    setEditingCampaign(null);
-    setFormData(emptyForm(clientId || pageParams?.clientId || ""));
-    setShowModal(true);
-  }, [isCommunity, pageParams?.clientId]);
+  const openAddCampaign = useCallback(
+    (clientId = "") => {
+      if (isCommunity) {
+        setCampaignProPromoOpen(true);
+        return;
+      }
+      setEditingCampaign(null);
+      setFormData(emptyForm(clientId || pageParams?.clientId || ""));
+      setShowModal(true);
+    },
+    [isCommunity, pageParams?.clientId],
+  );
 
-  const handleSubmit = async e => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     if (!formData.client_id || !formData.name || !formData.type) {
       toast.error(campaignsCopy.toasts.requiredFields);
       return;
     }
-    if (!editingCampaign && formData.type === "microsoft_security" && (!formData.tenant_id || !formData.azure_credential_id)) {
+    if (
+      !editingCampaign &&
+      formData.type === "microsoft_security" &&
+      (!formData.tenant_id || !formData.azure_credential_id)
+    ) {
       toast.error(campaignsCopy.toasts.needMicrosoftTenant);
       return;
     }
@@ -200,7 +210,7 @@ export default function CampaignsPage({ onNavigate, pageParams }) {
       } else {
         const newCampaign = await createClientCampaign(formData.client_id, {
           ...formData,
-          locale
+          locale,
         });
         toast.success(campaignsCopy.toasts.created);
         setShowModal(false);
@@ -212,7 +222,9 @@ export default function CampaignsPage({ onNavigate, pageParams }) {
           onNavigate("CampaignDetail", {
             ...newCampaign,
             client_id: formData.client_id,
-            client_name: clients.find(c => c.id === formData.client_id)?.name || `Client ${formData.client_id}`
+            client_name:
+              clients.find((c) => c.id === formData.client_id)?.name ||
+              `Client ${formData.client_id}`,
           });
         }
       }
@@ -222,7 +234,7 @@ export default function CampaignsPage({ onNavigate, pageParams }) {
     }
   };
 
-  const buildCampaignDataForNavigate = campaign => {
+  const buildCampaignDataForNavigate = (campaign) => {
     if (!campaign) return campaign;
     const clientName =
       campaign.client_name ||
@@ -232,7 +244,7 @@ export default function CampaignsPage({ onNavigate, pageParams }) {
       ...campaign,
       clientName,
       client_name: campaign.client_name || clientName,
-      campaignId: campaign.id || campaign.campaignId
+      campaignId: campaign.id || campaign.campaignId,
     };
   };
 
@@ -258,7 +270,9 @@ export default function CampaignsPage({ onNavigate, pageParams }) {
       <div className={styles.mspLayout}>
         <div className={styles.mspMain}>
           <main className={`${styles.mspContent} ${styles.mspContentList} ${layout.contentNoHero}`}>
-            <h1 className={layout.srOnly}>{campaignsCopy?.sectionTitle || pageCopy.tabs?.campaigns || "Campagnes"}</h1>
+            <h1 className={layout.srOnly}>
+              {campaignsCopy?.sectionTitle || pageCopy.tabs?.campaigns || "Campagnes"}
+            </h1>
             <div className={`${layout.shell} ${layout.shellWide} ${layout.shellFull}`}>
               <div className={styles.tabContent} data-guide="campaigns-dashboard">
                 <CampaignsMspDashboard

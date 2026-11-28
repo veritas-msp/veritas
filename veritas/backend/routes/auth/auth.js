@@ -6,31 +6,54 @@ import { sendSystemNotification } from "../../services/systemNotificationService
 import { getPrimaryFrontendBaseUrl } from "../../utils/envFile.js";
 import verifyJWT, { verifyToken } from "../../middleware/auth.js";
 import mfaRoutes from "./mfa.js";
-import { validateStrongPassword, validatePortalPassword, PORTAL_PASSWORD_MIN_LENGTH } from "../../utils/passwordPolicy.js";
+import {
+  validateStrongPassword,
+  validatePortalPassword,
+  PORTAL_PASSWORD_MIN_LENGTH,
+} from "../../utils/passwordPolicy.js";
 import { normalizePortal, getPortalAccessError } from "../../utils/authPortal.js";
 import { attachUserAvatar, USER_AVATAR_SETTING_KEY } from "../../utils/userAvatar.js";
-import { loginRateLimit, forgotPasswordRateLimit, resetPasswordRateLimit } from "../../middleware/rateLimit.js";
-import { buildSessionPayload, clearImpersonatorCookie, clearSessionCookie, isImpersonationPayload, buildImpersonationClientPayload, buildImpersonationAgentPayload, setImpersonatorCookie, setSessionCookie, signSessionToken } from "../../utils/authSession.js";
+import {
+  loginRateLimit,
+  forgotPasswordRateLimit,
+  resetPasswordRateLimit,
+} from "../../middleware/rateLimit.js";
+import {
+  buildSessionPayload,
+  clearImpersonatorCookie,
+  clearSessionCookie,
+  isImpersonationPayload,
+  buildImpersonationClientPayload,
+  buildImpersonationAgentPayload,
+  setImpersonatorCookie,
+  setSessionCookie,
+  signSessionToken,
+} from "../../utils/authSession.js";
 import { isSuperAdminPresetProfile } from "../../config/permissionPresets.js";
 import {
   PORTAL_LOGIN_STATUS,
   recordPortalLoginEvent,
-  touchPortalLastLogin
+  touchPortalLastLogin,
 } from "../../utils/portalLoginEvents.js";
 const router = express.Router();
 const PORTAL_PASSWORD_ERROR = `Password too weak: at least ${PORTAL_PASSWORD_MIN_LENGTH} characters, with at least one letter and one digit.`;
 router.use("/mfa", mfaRoutes);
 function passwordFingerprint(passwordHash) {
-  return crypto.createHash("sha256").update(String(passwordHash || "")).digest("hex").slice(0, 16);
+  return crypto
+    .createHash("sha256")
+    .update(String(passwordHash || ""))
+    .digest("hex")
+    .slice(0, 16);
 }
 async function getUserByEmail(email) {
-  const {
-    rows
-  } = await pool.query(`SELECT id, email, username, password_hash AS password, role, profile, client_id, contact_id,
+  const { rows } = await pool.query(
+    `SELECT id, email, username, password_hash AS password, role, profile, client_id, contact_id,
             COALESCE(is_active, true) AS is_active,
             COALESCE(mfa_enabled, false) AS mfa_enabled, mfa_secret,
             COALESCE(password_pending, false) AS password_pending
-     FROM v_b_users WHERE LOWER(TRIM(email)) = LOWER(TRIM($1))`, [email]);
+     FROM v_b_users WHERE LOWER(TRIM(email)) = LOWER(TRIM($1))`,
+    [email],
+  );
   return rows[0];
 }
 function isClientRole(role) {
@@ -45,32 +68,29 @@ async function logClientPortalAttempt(req, user, status, failureReason = null) {
     email: user.email,
     status,
     failureReason,
-    req
+    req,
   });
 }
 router.post("/login", loginRateLimit, async (req, res) => {
-  const {
-    email,
-    password
-  } = req.body;
+  const { email, password } = req.body;
   const portal = normalizePortal(req.body.portal);
   if (!email || !password) {
     return res.status(400).json({
-      error: "Email and password required."
+      error: "Email and password required.",
     });
   }
   try {
     const user = await getUserByEmail(email);
     if (!user) {
       return res.status(401).json({
-        error: "Invalid credentials."
+        error: "Invalid credentials.",
       });
     }
     if (user.password_pending && isClientRole(user.role)) {
       await logClientPortalAttempt(req, user, PORTAL_LOGIN_STATUS.PENDING, "password_pending");
       return res.status(403).json({
         error: "Account not activated. Use the link received by email to set your password.",
-        passwordPending: true
+        passwordPending: true,
       });
     }
     if (!(await bcrypt.compare(password, user.password))) {
@@ -78,7 +98,7 @@ router.post("/login", loginRateLimit, async (req, res) => {
         await logClientPortalAttempt(req, user, PORTAL_LOGIN_STATUS.FAILURE, "invalid_password");
       }
       return res.status(401).json({
-        error: "Invalid credentials."
+        error: "Invalid credentials.",
       });
     }
     const portalError = getPortalAccessError(portal, user.role);
@@ -87,7 +107,7 @@ router.post("/login", loginRateLimit, async (req, res) => {
         await logClientPortalAttempt(req, user, PORTAL_LOGIN_STATUS.FAILURE, "wrong_portal");
       }
       return res.status(403).json({
-        error: portalError
+        error: portalError,
       });
     }
     if (user.is_active === false) {
@@ -95,15 +115,18 @@ router.post("/login", loginRateLimit, async (req, res) => {
         await logClientPortalAttempt(req, user, PORTAL_LOGIN_STATUS.BLOCKED, "account_disabled");
       }
       return res.status(403).json({
-        error: "This account is disabled. Contact your provider."
+        error: "This account is disabled. Contact your provider.",
       });
     }
     let effectiveRole = user.role;
     const roleMissing = effectiveRole == null || String(effectiveRole).trim() === "";
     if (roleMissing) {
       try {
-        await pool.query(`UPDATE v_b_users SET role = 'utilisateur'
-           WHERE id = $1 AND (role IS NULL OR TRIM(COALESCE(role, '')) = '')`, [user.id]);
+        await pool.query(
+          `UPDATE v_b_users SET role = 'utilisateur'
+           WHERE id = $1 AND (role IS NULL OR TRIM(COALESCE(role, '')) = '')`,
+          [user.id],
+        );
       } catch (healErr) {
         console.warn("[auth] Heal role failed:", healErr.message);
       }
@@ -111,19 +134,22 @@ router.post("/login", loginRateLimit, async (req, res) => {
       user.role = effectiveRole;
     }
     if (user.mfa_enabled && user.mfa_secret) {
-      const mfaToken = signSessionToken({
-        id: user.id,
-        email: user.email,
-        role: user.role,
-        profile: user.profile ?? null,
-        client_id: user.client_id ?? null,
-        contact_id: user.contact_id ?? null,
-        portal,
-        purpose: "mfa"
-      }, "5m");
+      const mfaToken = signSessionToken(
+        {
+          id: user.id,
+          email: user.email,
+          role: user.role,
+          profile: user.profile ?? null,
+          client_id: user.client_id ?? null,
+          contact_id: user.contact_id ?? null,
+          portal,
+          purpose: "mfa",
+        },
+        "5m",
+      );
       return res.json({
         mfaRequired: true,
-        mfaToken
+        mfaToken,
       });
     }
     if (isClientRole(user.role)) {
@@ -139,12 +165,12 @@ router.post("/login", loginRateLimit, async (req, res) => {
       role: user.role,
       profile: user.profile ?? null,
       client_id: user.client_id ?? null,
-      mfa_enabled: false
+      mfa_enabled: false,
     });
   } catch (err) {
     console.error("Login error:", err);
     res.status(500).json({
-      error: "Server error during login."
+      error: "Server error during login.",
     });
   }
 });
@@ -152,31 +178,32 @@ router.post("/logout", (req, res) => {
   clearSessionCookie(req, res);
   clearImpersonatorCookie(req, res);
   res.json({
-    message: "Logged out."
+    message: "Logged out.",
   });
 });
 router.post("/forgot-password", forgotPasswordRateLimit, async (req, res) => {
-  const {
-    email
-  } = req.body;
+  const { email } = req.body;
   if (!email) {
     return res.status(400).json({
-      error: "Email required."
+      error: "Email required.",
     });
   }
   try {
     const user = await getUserByEmail(email);
     if (!user) {
       return res.json({
-        success: true
+        success: true,
       });
     }
-    const token = signSessionToken({
-      id: user.id,
-      email: user.email,
-      purpose: "password_reset",
-      fp: passwordFingerprint(user.password)
-    }, "15m");
+    const token = signSessionToken(
+      {
+        id: user.id,
+        email: user.email,
+        purpose: "password_reset",
+        fp: passwordFingerprint(user.password),
+      },
+      "15m",
+    );
     const resetLink = `${getPrimaryFrontendBaseUrl(req)}/reset-password#token=${token}`;
     const mailResult = await sendSystemNotification("auth.password_reset", {
       emails: [email],
@@ -186,12 +213,12 @@ router.post("/forgot-password", forgotPasswordRateLimit, async (req, res) => {
         user: {
           id: user.id,
           email: user.email,
-          username: user.username || user.email
-        }
-      }
+          username: user.username || user.email,
+        },
+      },
     });
     const payload = {
-      success: true
+      success: true,
     };
     if (process.env.NODE_ENV !== "production") {
       payload.devResetLink = resetLink;
@@ -201,119 +228,121 @@ router.post("/forgot-password", forgotPasswordRateLimit, async (req, res) => {
   } catch (err) {
     console.error("Forgot-password error:", err);
     res.status(500).json({
-      error: "Error sending email"
+      error: "Error sending email",
     });
   }
 });
 router.post("/reset-password", resetPasswordRateLimit, async (req, res) => {
-  const {
-    token,
-    newPassword
-  } = req.body;
+  const { token, newPassword } = req.body;
   if (!token || !newPassword) {
     return res.status(400).json({
-      error: "Token and new password required."
+      error: "Token and new password required.",
     });
   }
   try {
     const decoded = verifyToken(token);
     if (decoded.purpose !== "password_reset") {
       return res.status(400).json({
-        error: "Invalid or expired token."
+        error: "Invalid or expired token.",
       });
     }
-    const {
-      rows: current
-    } = await pool.query("SELECT password_hash, role FROM v_b_users WHERE id = $1", [decoded.id]);
+    const { rows: current } = await pool.query(
+      "SELECT password_hash, role FROM v_b_users WHERE id = $1",
+      [decoded.id],
+    );
     if (!current[0]) {
       return res.status(400).json({
-        error: "Invalid or expired token."
+        error: "Invalid or expired token.",
       });
     }
     const isClient = String(current[0].role || "").toLowerCase() === "client";
-    const {
-      valid
-    } = isClient ? validatePortalPassword(newPassword) : validateStrongPassword(newPassword);
+    const { valid } = isClient
+      ? validatePortalPassword(newPassword)
+      : validateStrongPassword(newPassword);
     if (!valid) {
       return res.status(400).json({
-        error: isClient ? PORTAL_PASSWORD_ERROR : "Password too weak: at least 12 characters, with uppercase, lowercase, digit and special character."
+        error: isClient
+          ? PORTAL_PASSWORD_ERROR
+          : "Password too weak: at least 12 characters, with uppercase, lowercase, digit and special character.",
       });
     }
     if (!decoded.fp || decoded.fp !== passwordFingerprint(current[0].password_hash)) {
       return res.status(400).json({
-        error: "This link has already been used or is no longer valid."
+        error: "This link has already been used or is no longer valid.",
       });
     }
     const hashed = await bcrypt.hash(newPassword, 12);
-    await pool.query("UPDATE v_b_users SET password_hash = $1, password_pending = false WHERE id = $2", [hashed, decoded.id]);
+    await pool.query(
+      "UPDATE v_b_users SET password_hash = $1, password_pending = false WHERE id = $2",
+      [hashed, decoded.id],
+    );
     await sendSystemNotification("auth.password_changed", {
       emails: [decoded.email],
       context: {
         user: {
           id: decoded.id,
           email: decoded.email,
-          username: decoded.email
-        }
-      }
+          username: decoded.email,
+        },
+      },
     }).catch(() => {});
     res.json({
-      success: true
+      success: true,
     });
   } catch {
     res.status(400).json({
-      error: "Invalid or expired token."
+      error: "Invalid or expired token.",
     });
   }
 });
 router.post("/activate-portal", resetPasswordRateLimit, async (req, res) => {
-  const {
-    token,
-    newPassword
-  } = req.body;
+  const { token, newPassword } = req.body;
   if (!token || !newPassword) {
     return res.status(400).json({
-      error: "Token and password required."
+      error: "Token and password required.",
     });
   }
   try {
     const decoded = verifyToken(token);
     if (decoded.purpose !== "portal_invite") {
       return res.status(400).json({
-        error: "Invalid or expired link."
+        error: "Invalid or expired link.",
       });
     }
-    const {
-      valid
-    } = validatePortalPassword(newPassword);
+    const { valid } = validatePortalPassword(newPassword);
     if (!valid) {
       return res.status(400).json({
-        error: PORTAL_PASSWORD_ERROR
+        error: PORTAL_PASSWORD_ERROR,
       });
     }
-    const {
-      rows: current
-    } = await pool.query(`SELECT id, email, username, role, profile, client_id, contact_id, password_hash,
+    const { rows: current } = await pool.query(
+      `SELECT id, email, username, role, profile, client_id, contact_id, password_hash,
               COALESCE(is_active, true) AS is_active,
               COALESCE(password_pending, false) AS password_pending
-       FROM v_b_users WHERE id = $1`, [decoded.id]);
+       FROM v_b_users WHERE id = $1`,
+      [decoded.id],
+    );
     const user = current[0];
     if (!user || String(user.role).toLowerCase() !== "client") {
       return res.status(400).json({
-        error: "Invalid or expired link."
+        error: "Invalid or expired link.",
       });
     }
     if (!user.password_pending) {
       return res.status(400).json({
-        error: "This account is already activated. Sign in normally."
+        error: "This account is already activated. Sign in normally.",
       });
     }
     if (!decoded.fp || decoded.fp !== passwordFingerprint(user.password_hash)) {
       return res.status(400).json({
-        error: "This link has already been used or is no longer valid."
+        error: "This link has already been used or is no longer valid.",
       });
     }
     const hashed = await bcrypt.hash(newPassword, 10);
-    await pool.query("UPDATE v_b_users SET password_hash = $1, password_pending = false WHERE id = $2", [hashed, user.id]);
+    await pool.query(
+      "UPDATE v_b_users SET password_hash = $1, password_pending = false WHERE id = $2",
+      [hashed, user.id],
+    );
     await touchPortalLastLogin(user.id);
     await recordPortalLoginEvent({
       userId: user.id,
@@ -322,12 +351,12 @@ router.post("/activate-portal", resetPasswordRateLimit, async (req, res) => {
       email: user.email,
       status: PORTAL_LOGIN_STATUS.SUCCESS,
       failureReason: "activation",
-      req
+      req,
     });
     const sessionUser = {
       ...user,
       password: hashed,
-      password_pending: false
+      password_pending: false,
     };
     const sessionToken = signSessionToken(buildSessionPayload(sessionUser));
     setSessionCookie(req, res, sessionToken);
@@ -337,35 +366,39 @@ router.post("/activate-portal", resetPasswordRateLimit, async (req, res) => {
       email: user.email,
       username: user.username || null,
       role: user.role,
-      client_id: user.client_id ?? null
+      client_id: user.client_id ?? null,
     });
   } catch {
     res.status(400).json({
-      error: "Invalid or expired link."
+      error: "Invalid or expired link.",
     });
   }
 });
 router.post("/refresh", verifyJWT, async (req, res) => {
   try {
-    const {
-      rows
-    } = await pool.query(`SELECT id, email, role, profile, client_id, COALESCE(is_active, true) AS is_active
-       FROM v_b_users WHERE id = $1`, [req.user.id]);
+    const { rows } = await pool.query(
+      `SELECT id, email, role, profile, client_id, COALESCE(is_active, true) AS is_active
+       FROM v_b_users WHERE id = $1`,
+      [req.user.id],
+    );
     const user = rows[0];
     if (!user || user.is_active === false) {
       clearSessionCookie(req, res);
       clearImpersonatorCookie(req, res);
       return res.status(401).json({
-        error: "Invalid Session."
+        error: "Invalid Session.",
       });
     }
     let token;
     if (isImpersonationPayload(req.user) && req.cookies?.impersonator_token) {
       const impersonator = {
         id: req.user.impersonated_by,
-        email: req.user.impersonated_by_email
+        email: req.user.impersonated_by_email,
       };
-      if (req.user.purpose === "agent_impersonation" || String(user.role || "").toLowerCase() !== "client") {
+      if (
+        req.user.purpose === "agent_impersonation" ||
+        String(user.role || "").toLowerCase() !== "client"
+      ) {
         token = signSessionToken(buildImpersonationAgentPayload(user, impersonator));
       } else {
         token = signSessionToken(buildImpersonationClientPayload(user, impersonator));
@@ -378,7 +411,7 @@ router.post("/refresh", verifyJWT, async (req, res) => {
   } catch (err) {
     console.error("/refresh error:", err);
     return res.status(500).json({
-      error: "Server error."
+      error: "Server error.",
     });
   }
 });
@@ -386,69 +419,75 @@ router.post("/impersonate/users/:id", verifyJWT, async (req, res) => {
   try {
     if (isImpersonationPayload(req.user) || req.cookies?.impersonator_token) {
       return res.status(400).json({
-        error: "An impersonation is already active. Exit it before starting a new one."
+        error: "An impersonation is already active. Exit it before starting a new one.",
       });
     }
     const targetId = String(req.params.id || "").trim();
     if (!targetId) {
       return res.status(400).json({
-        error: "Invalid user id."
+        error: "Invalid user id.",
       });
     }
-    const {
-      rows: actorRows
-    } = await pool.query(`SELECT id, email, username, role, profile, COALESCE(is_active, true) AS is_active
-       FROM v_b_users WHERE id = $1`, [req.user.id]);
+    const { rows: actorRows } = await pool.query(
+      `SELECT id, email, username, role, profile, COALESCE(is_active, true) AS is_active
+       FROM v_b_users WHERE id = $1`,
+      [req.user.id],
+    );
     const actor = actorRows[0];
     if (!actor || actor.is_active === false) {
       return res.status(401).json({
-        error: "Invalid Session."
+        error: "Invalid Session.",
       });
     }
     if (!isSuperAdminPresetProfile(actor.profile)) {
       return res.status(403).json({
         error: "Only Super Admin can impersonate agents.",
-        code: "SUPER_ADMIN_REQUIRED"
+        code: "SUPER_ADMIN_REQUIRED",
       });
     }
     if (String(actor.id) === targetId) {
       return res.status(400).json({
-        error: "You cannot impersonate yourself."
+        error: "You cannot impersonate yourself.",
       });
     }
-    const {
-      rows: targetRows
-    } = await pool.query(`SELECT id, email, username, role, profile, client_id, COALESCE(is_active, true) AS is_active
-       FROM v_b_users WHERE id = $1`, [targetId]);
+    const { rows: targetRows } = await pool.query(
+      `SELECT id, email, username, role, profile, client_id, COALESCE(is_active, true) AS is_active
+       FROM v_b_users WHERE id = $1`,
+      [targetId],
+    );
     const target = targetRows[0];
     if (!target) {
       return res.status(404).json({
-        error: "User not found."
+        error: "User not found.",
       });
     }
     if (String(target.role || "").toLowerCase() === "client") {
       return res.status(400).json({
-        error: "Use portal impersonation for client contacts."
+        error: "Use portal impersonation for client contacts.",
       });
     }
     if (target.is_active === false) {
       return res.status(403).json({
-        error: "This agent account is disabled."
+        error: "This agent account is disabled.",
       });
     }
     const agentToken = req.cookies?.token;
     if (!agentToken) {
       return res.status(401).json({
-        error: "Agent session not found."
+        error: "Agent session not found.",
       });
     }
-    const sessionToken = signSessionToken(buildImpersonationAgentPayload(target, {
-      id: actor.id,
-      email: actor.email
-    }));
+    const sessionToken = signSessionToken(
+      buildImpersonationAgentPayload(target, {
+        id: actor.id,
+        email: actor.email,
+      }),
+    );
     setImpersonatorCookie(req, res, agentToken);
     setSessionCookie(req, res, sessionToken);
-    console.info(`[impersonation][agent][audit] ts=${new Date().toISOString()} ip=${req.ip} actor=${actor.id} actor_email=${actor.email} target=${target.id} target_email=${target.email}`);
+    console.info(
+      `[impersonation][agent][audit] ts=${new Date().toISOString()} ip=${req.ip} actor=${actor.id} actor_email=${actor.email} target=${target.id} target_email=${target.email}`,
+    );
     res.json({
       id: target.id,
       email: target.email,
@@ -456,12 +495,12 @@ router.post("/impersonate/users/:id", verifyJWT, async (req, res) => {
       role: target.role,
       profile: target.profile || null,
       client_id: target.client_id ?? null,
-      impersonating: true
+      impersonating: true,
     });
   } catch (err) {
     console.error("POST /auth/impersonate/users/:id:", err);
     res.status(500).json({
-      error: err.message || "Unable to start impersonation."
+      error: err.message || "Unable to start impersonation.",
     });
   }
 });
@@ -469,7 +508,7 @@ router.post("/impersonate/stop", verifyJWT, async (req, res) => {
   const restoreToken = req.cookies?.impersonator_token;
   if (!restoreToken || !isImpersonationPayload(req.user)) {
     return res.status(400).json({
-      error: "No active impersonation."
+      error: "No active impersonation.",
     });
   }
   try {
@@ -478,19 +517,20 @@ router.post("/impersonate/stop", verifyJWT, async (req, res) => {
       clearSessionCookie(req, res);
       clearImpersonatorCookie(req, res);
       return res.status(400).json({
-        error: "Invalid Session agent."
+        error: "Invalid Session agent.",
       });
     }
-    const {
-      rows
-    } = await pool.query(`SELECT id, email, username, role, profile, client_id, COALESCE(is_active, true) AS is_active
-       FROM v_b_users WHERE id = $1`, [decoded.id]);
+    const { rows } = await pool.query(
+      `SELECT id, email, username, role, profile, client_id, COALESCE(is_active, true) AS is_active
+       FROM v_b_users WHERE id = $1`,
+      [decoded.id],
+    );
     const agent = rows[0];
     if (!agent || agent.is_active === false) {
       clearSessionCookie(req, res);
       clearImpersonatorCookie(req, res);
       return res.status(401).json({
-        error: "Agent session expired. Sign in again."
+        error: "Agent session expired. Sign in again.",
       });
     }
     const token = signSessionToken(buildSessionPayload(agent));
@@ -501,40 +541,42 @@ router.post("/impersonate/stop", verifyJWT, async (req, res) => {
       email: agent.email,
       username: agent.username || null,
       role: agent.role,
-      client_id: agent.client_id ?? null
+      client_id: agent.client_id ?? null,
     });
   } catch {
     clearSessionCookie(req, res);
     clearImpersonatorCookie(req, res);
     return res.status(401).json({
-      error: "Session expired. Sign in again."
+      error: "Session expired. Sign in again.",
     });
   }
 });
 router.get("/me", verifyJWT, async (req, res) => {
   try {
-    const {
-      rows
-    } = await pool.query(`SELECT u.id, u.email, u.username, u.role, u.profile, u.client_id,
+    const { rows } = await pool.query(
+      `SELECT u.id, u.email, u.username, u.role, u.profile, u.client_id,
               COALESCE(u.mfa_enabled, false) AS mfa_enabled,
               av.setting_value AS avatar_setting_raw
        FROM v_b_users u
        LEFT JOIN v_b_users_settings av
          ON av.user_id = u.id AND av.setting_key = $2
-       WHERE u.id = $1`, [req.user.id, USER_AVATAR_SETTING_KEY]);
-    if (!rows[0]) return res.status(404).json({
-      error: "User not found."
-    });
+       WHERE u.id = $1`,
+      [req.user.id, USER_AVATAR_SETTING_KEY],
+    );
+    if (!rows[0])
+      return res.status(404).json({
+        error: "User not found.",
+      });
     res.json({
       ...attachUserAvatar(rows[0]),
       impersonating: isImpersonationPayload(req.user),
       impersonated_by: req.user.impersonated_by ?? null,
-      impersonated_by_email: req.user.impersonated_by_email ?? null
+      impersonated_by_email: req.user.impersonated_by_email ?? null,
     });
   } catch (err) {
     console.error("/me error:", err);
     res.status(500).json({
-      error: "Server error."
+      error: "Server error.",
     });
   }
 });

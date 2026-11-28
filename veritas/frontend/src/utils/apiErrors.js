@@ -5,11 +5,7 @@ export async function readApiErrorPayload(res) {
     return {};
   }
 }
-export function createApiError(message, {
-  code,
-  status,
-  ...rest
-} = {}) {
+export function createApiError(message, { code, status, ...rest } = {}) {
   const err = new Error(message);
   if (code) err.code = code;
   if (status) err.status = status;
@@ -22,7 +18,7 @@ export async function throwIfNotOk(res, fallbackMessage) {
   throw createApiError(data.error || data.details || fallbackMessage, {
     code: data.code,
     status: res.status,
-    blockers: data.blockers
+    blockers: data.blockers,
   });
 }
 export function isCommunityLimitError(error) {

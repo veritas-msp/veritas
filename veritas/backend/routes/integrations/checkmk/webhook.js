@@ -8,7 +8,9 @@ function verifyWebhookSecret(req, secret) {
   if (!secret) return false;
   const header = req.headers["x-veritas-webhook-secret"] || req.headers["authorization"];
   if (!header) return false;
-  const token = String(header).replace(/^Bearer\s+/i, "").trim();
+  const token = String(header)
+    .replace(/^Bearer\s+/i, "")
+    .trim();
   return token === secret;
 }
 router.post("/webhook", async (req, res) => {
@@ -17,12 +19,12 @@ router.post("/webhook", async (req, res) => {
     const webhook = config?.checkmkWebhook || {};
     if (webhook.enabled !== true) {
       return res.status(403).json({
-        error: "Webhook disabled"
+        error: "Webhook disabled",
       });
     }
     if (!verifyWebhookSecret(req, webhook.secret)) {
       return res.status(401).json({
-        error: "Invalid Secret webhook"
+        error: "Invalid Secret webhook",
       });
     }
     const body = req.body || {};
@@ -34,27 +36,33 @@ router.post("/webhook", async (req, res) => {
       eventType: "checkmk_alert",
       clientId: clientId ? Number(clientId) : null,
       payload: body,
-      status: "pending"
+      status: "pending",
     });
     if (hostName && clientId && webhook.triggerSync !== false) {
-      const mkRow = await pool.query(`SELECT equipment_id, equipment_family
+      const mkRow = await pool.query(
+        `SELECT equipment_id, equipment_family
          FROM v_b_equipment_checkmk_monitoring
          WHERE client_id = $1 AND checkmk_host_name = $2
-         LIMIT 1`, [Number(clientId), String(hostName)]);
+         LIMIT 1`,
+        [Number(clientId), String(hostName)],
+      );
       if (mkRow.rows[0]) {
-        await pool.query(`UPDATE v_b_equipment_checkmk_monitoring SET updated_at = NOW() WHERE client_id = $1 AND checkmk_host_name = $2`, [Number(clientId), String(hostName)]);
+        await pool.query(
+          `UPDATE v_b_equipment_checkmk_monitoring SET updated_at = NOW() WHERE client_id = $1 AND checkmk_host_name = $2`,
+          [Number(clientId), String(hostName)],
+        );
       }
     }
     const scanResult = await runEquipmentMonitoringAlertScan();
     res.json({
       ok: true,
       state,
-      scan: scanResult
+      scan: scanResult,
     });
   } catch (err) {
     console.error("[checkmk/webhook]", err.message);
     res.status(500).json({
-      error: "Webhook error"
+      error: "Webhook error",
     });
   }
 });

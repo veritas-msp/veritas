@@ -16,7 +16,7 @@ export default function MonitoringPage({
   onNewDocument,
   onEditDocument,
   onViewSummary,
-  onNavigate
+  onNavigate,
 }) {
   const [recentDocs, setRecentDocs] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -32,39 +32,45 @@ export default function MonitoringPage({
   const [dateDebut, setDateDebut] = useState("");
   const [dateFin, setDateFin] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const monitoringClients = clients.filter(client => {
+  const monitoringClients = clients.filter((client) => {
     const modulesMonitoring = client.modules_monitoring || {};
-    const hasMonitoringModules = Object.values(modulesMonitoring).some(value => value === true);
+    const hasMonitoringModules = Object.values(modulesMonitoring).some((value) => value === true);
     const options = client.options || client.modules || {};
-    const hasMonitoringOption = options.Monitoring === true || options.monitoring === true || options.Monitoring === "true" || options.monitoring === "true";
+    const hasMonitoringOption =
+      options.Monitoring === true ||
+      options.monitoring === true ||
+      options.Monitoring === "true" ||
+      options.monitoring === "true";
     return hasMonitoringModules || hasMonitoringOption;
   });
   const fetchRecentDocs = useCallback(async () => {
     setLoading(true);
     try {
       const docs = await fetchMonitoringDocuments();
-      const adaptedDocs = docs.filter(doc => {
-        if (doc.is_trashed || doc.isTrashed || doc.trashed || doc.deleted) return false;
-        if (!doc.config || !doc.data) {
-          console.warn("⚠️ Document without config or data (ID:", doc.id, "), ignored");
-          return false;
-        }
-        return true;
-      }).map(doc => ({
-        id: doc.id,
-        name: doc.name,
-        client_name: doc.client_name,
-        client: doc.client_name,
-        report_period: doc.report_period,
-        report_frequency: doc.report_frequency || "",
-        created_at: doc.created_at,
-        updated_at: doc.updated_at,
-        user_email: doc.user_email,
-        data: {
-          config: doc.config,
-          data: doc.data
-        }
-      }));
+      const adaptedDocs = docs
+        .filter((doc) => {
+          if (doc.is_trashed || doc.isTrashed || doc.trashed || doc.deleted) return false;
+          if (!doc.config || !doc.data) {
+            console.warn("⚠️ Document without config or data (ID:", doc.id, "), ignored");
+            return false;
+          }
+          return true;
+        })
+        .map((doc) => ({
+          id: doc.id,
+          name: doc.name,
+          client_name: doc.client_name,
+          client: doc.client_name,
+          report_period: doc.report_period,
+          report_frequency: doc.report_frequency || "",
+          created_at: doc.created_at,
+          updated_at: doc.updated_at,
+          user_email: doc.user_email,
+          data: {
+            config: doc.config,
+            data: doc.data,
+          },
+        }));
       setRecentDocs(adaptedDocs);
     } catch (error) {
       console.error("❌ Error fetching documents:", error);
@@ -79,23 +85,23 @@ export default function MonitoringPage({
   useEffect(() => {
     setCurrentPage(1);
   }, [searchTerm]);
-  const mapModuleKey = moduleKey => {
+  const mapModuleKey = (moduleKey) => {
     const map = {
-      'Servers': 'serveurs',
-      'Backup': 'sauvegarde',
-      'Storage': 'stockage',
-      'Firewall': 'firewalls',
-      'Switch': 'switch',
-      'BorneWifi': 'wifi',
-      'Antispam': 'antispam',
-      'Antivirus': 'antivirus',
-      'Office365': 'office365',
-      'NDD': 'ndd',
-      'Internet': 'internet'
+      Servers: "serveurs",
+      Backup: "sauvegarde",
+      Storage: "stockage",
+      Firewall: "firewalls",
+      Switch: "switch",
+      BorneWifi: "wifi",
+      Antispam: "antispam",
+      Antivirus: "antivirus",
+      Office365: "office365",
+      NDD: "ndd",
+      Internet: "internet",
     };
     return map[moduleKey] || moduleKey.toLowerCase();
   };
-  const getModuleIcon = moduleKey => {
+  const getModuleIcon = (moduleKey) => {
     const key = mapModuleKey(moduleKey);
     const size = 22;
     switch (key) {
@@ -118,7 +124,9 @@ export default function MonitoringPage({
       case "antivirus":
         return <Icon path={mdiBug} size={size} />;
       case "antispam":
-        return <IconifyIcon icon="material-symbols:mail-shield-outline" width={size} height={size} />;
+        return (
+          <IconifyIcon icon="material-symbols:mail-shield-outline" width={size} height={size} />
+        );
       case "office365":
         return <IconifyIcon icon="hugeicons:office-365" width={size} height={size} />;
       case "ndd":
@@ -127,35 +135,51 @@ export default function MonitoringPage({
         return null;
     }
   };
-  const getAllModulesForClient = client => {
+  const getAllModulesForClient = (client) => {
     let modules = client?.modules_monitoring || {};
     if (Object.keys(modules).length === 0 && client?.modules) {
       const generalModules = client.modules;
-      const monitoringModuleKeys = ['Servers', 'Backup', 'Storage', 'Firewall', 'Switch', 'BorneWifi', 'Antispam', 'Antivirus', 'Office365', 'NDD', 'Internet'];
-      monitoringModuleKeys.forEach(key => {
+      const monitoringModuleKeys = [
+        "Servers",
+        "Backup",
+        "Storage",
+        "Firewall",
+        "Switch",
+        "BorneWifi",
+        "Antispam",
+        "Antivirus",
+        "Office365",
+        "NDD",
+        "Internet",
+      ];
+      monitoringModuleKeys.forEach((key) => {
         if (generalModules[key] === true) modules[key] = true;
       });
     }
-    return Object.keys(modules).map(moduleKey => ({
-      key: moduleKey,
-      icon: getModuleIcon(moduleKey),
-      enabled: modules[moduleKey] === true
-    })).filter(module => module.icon !== null);
+    return Object.keys(modules)
+      .map((moduleKey) => ({
+        key: moduleKey,
+        icon: getModuleIcon(moduleKey),
+        enabled: modules[moduleKey] === true,
+      }))
+      .filter((module) => module.icon !== null);
   };
-  const formatDateDDMM = dateString => {
+  const formatDateDDMM = (dateString) => {
     if (!dateString) return "";
     const [, month, day] = dateString.split("-");
     return `${day}/${month}`;
   };
-  const formatInputDate = date => {
+  const formatInputDate = (date) => {
     if (!(date instanceof Date) || Number.isNaN(date.getTime())) return "";
     const year = date.getFullYear();
     const month = String(date.getMonth() + 1).padStart(2, "0");
     const day = String(date.getDate()).padStart(2, "0");
     return `${year}-${month}-${day}`;
   };
-  const generatedPeriod = dateDebut && dateFin ? `from ${formatDateDDMM(dateDebut)} to ${formatDateDDMM(dateFin)}` : "";
-  const documentName = selectedClientKey && generatedPeriod ? `${selectedClientKey} - ${generatedPeriod}` : "";
+  const generatedPeriod =
+    dateDebut && dateFin ? `from ${formatDateDDMM(dateDebut)} to ${formatDateDDMM(dateFin)}` : "";
+  const documentName =
+    selectedClientKey && generatedPeriod ? `${selectedClientKey} - ${generatedPeriod}` : "";
   useEffect(() => {
     if (showCreateModal) {
       setSelectedClientKey("");
@@ -170,28 +194,28 @@ export default function MonitoringPage({
   }, [showCreateModal]);
   useEffect(() => {
     if (showCreateModal) {
-      document.body.style.overflow = 'hidden';
+      document.body.style.overflow = "hidden";
     } else {
-      document.body.style.overflow = '';
+      document.body.style.overflow = "";
     }
     return () => {
-      document.body.style.overflow = '';
+      document.body.style.overflow = "";
     };
   }, [showCreateModal]);
   useEffect(() => {
-    const handleEscape = e => {
-      if (e.key === 'Escape' && showCreateModal) {
+    const handleEscape = (e) => {
+      if (e.key === "Escape" && showCreateModal) {
         setShowCreateModal(false);
       }
     };
-    window.addEventListener('keydown', handleEscape);
-    return () => window.removeEventListener('keydown', handleEscape);
+    window.addEventListener("keydown", handleEscape);
+    return () => window.removeEventListener("keydown", handleEscape);
   }, [showCreateModal]);
   const handleCreateDocument = async () => {
     if (!selectedClientKey || !dateDebut || !dateFin || isSubmitting) return;
     setIsSubmitting(true);
     try {
-      const selectedClient = monitoringClients.find(c => c.name === selectedClientKey);
+      const selectedClient = monitoringClients.find((c) => c.name === selectedClientKey);
       const startDate = new Date(dateDebut);
       startDate.setHours(0, 0, 0, 0);
       const endDate = new Date(dateFin);
@@ -202,14 +226,14 @@ export default function MonitoringPage({
         documentName: documentName,
         checkmkPeriod: {
           start_time: startDate.toISOString(),
-          end_time: endDate.toISOString()
-        }
+          end_time: endDate.toISOString(),
+        },
       };
       onNewDocument({
         documentName: documentName,
         client: {
-          ...updatedClient
-        }
+          ...updatedClient,
+        },
       });
       setShowCreateModal(false);
     } catch (error) {
@@ -221,23 +245,24 @@ export default function MonitoringPage({
   const isFormValid = () => selectedClientKey && dateDebut && dateFin;
   const clientCounts = useMemo(() => {
     const counts = {};
-    recentDocs.forEach(doc => {
+    recentDocs.forEach((doc) => {
       const name = doc.client_name || doc.client || "No client";
       counts[name] = (counts[name] || 0) + 1;
     });
     return counts;
   }, [recentDocs]);
-  const toggleClientFilter = clientName => {
-    setClientFilters(prev => {
+  const toggleClientFilter = (clientName) => {
+    setClientFilters((prev) => {
       const next = new Set(prev);
-      if (next.has(clientName)) next.delete(clientName);else next.add(clientName);
+      if (next.has(clientName)) next.delete(clientName);
+      else next.add(clientName);
       return next;
     });
   };
   const handleTotalCardClick = () => {
     setClientFilters(new Set());
   };
-  const handleClientCardClick = clientName => {
+  const handleClientCardClick = (clientName) => {
     setClientFilters(new Set([clientName]));
   };
   const clearFilters = () => {
@@ -250,7 +275,7 @@ export default function MonitoringPage({
   const filteredDocs = useMemo(() => {
     let list = recentDocs;
     if (normalizedSearch) {
-      list = list.filter(doc => {
+      list = list.filter((doc) => {
         const docName = (doc.name || "").toString();
         const clientName = (doc.client_name || doc.client || "").toString();
         const haystack = [docName, clientName].filter(Boolean).join(" ").toLowerCase();
@@ -258,7 +283,7 @@ export default function MonitoringPage({
       });
     }
     if (clientFilters.size > 0) {
-      list = list.filter(doc => {
+      list = list.filter((doc) => {
         const name = doc.client_name || doc.client || "No client";
         return clientFilters.has(name);
       });
@@ -293,14 +318,14 @@ export default function MonitoringPage({
     });
     return list;
   }, [recentDocs, normalizedSearch, clientFilters, sortBy, sortOrder]);
-  const handleSort = column => {
+  const handleSort = (column) => {
     const next = cycleSortState({
       column,
       sortBy,
       sortDirection: sortOrder,
       defaultSortBy: "created_at",
       defaultSortDirection: "desc",
-      firstDirection: "asc"
+      firstDirection: "asc",
     });
     setSortBy(next.sortBy);
     setSortOrder(next.sortDirection);
@@ -315,52 +340,96 @@ export default function MonitoringPage({
   const handleRecentDocClick = (doc, e) => {
     e.stopPropagation();
     if (!doc) return;
-    const hasValidData = doc.data && doc.data.config && doc.data.data || doc.config && doc.data || doc.data && doc.data.data;
+    const hasValidData =
+      (doc.data && doc.data.config && doc.data.data) ||
+      (doc.config && doc.data) ||
+      (doc.data && doc.data.data);
     if (hasValidData) {
       onEditDocument(doc);
     }
   };
-  return <div className={styles.pageWrapper}>
+  return (
+    <div className={styles.pageWrapper}>
       {}
       <div className={`${styles.sidebar} ${sidebarCollapsed ? styles.sidebarCollapsed : ""}`}>
         <div className={styles.sidebarHeader}>
           {!sidebarCollapsed && <h2>Filters</h2>}
-          <button type="button" className={`${styles.collapseButton} ${hasActiveFilters ? styles.collapseButtonHasFilters : ""}`} onClick={() => setSidebarCollapsed(!sidebarCollapsed)} title={sidebarCollapsed ? "Expand filters" : "Collapse filters"}>
+          <button
+            type="button"
+            className={`${styles.collapseButton} ${hasActiveFilters ? styles.collapseButtonHasFilters : ""}`}
+            onClick={() => setSidebarCollapsed(!sidebarCollapsed)}
+            title={sidebarCollapsed ? "Expand filters" : "Collapse filters"}
+          >
             <IconifyIcon icon="mdi:filter" />
-            {activeFiltersCount > 0 && <span className={styles.filterBadge}>{activeFiltersCount}</span>}
+            {activeFiltersCount > 0 && (
+              <span className={styles.filterBadge}>{activeFiltersCount}</span>
+            )}
           </button>
         </div>
 
-        {!sidebarCollapsed && <div className={styles.filterSection}>
+        {!sidebarCollapsed && (
+          <div className={styles.filterSection}>
             <div className={styles.sidebarSearchBox}>
               <FaSearch className={styles.sidebarSearchIcon} />
-              <input type="text" placeholder="Search for a report..." value={searchTerm} onChange={e => {
-            setSearchTerm(e.target.value);
-            setCurrentPage(1);
-          }} className={styles.sidebarSearchInput} />
-              {searchTerm && <button type="button" onClick={() => setSearchTerm("")} className={styles.sidebarClearButton}>
+              <input
+                type="text"
+                placeholder="Search for a report..."
+                value={searchTerm}
+                onChange={(e) => {
+                  setSearchTerm(e.target.value);
+                  setCurrentPage(1);
+                }}
+                className={styles.sidebarSearchInput}
+              />
+              {searchTerm && (
+                <button
+                  type="button"
+                  onClick={() => setSearchTerm("")}
+                  className={styles.sidebarClearButton}
+                >
                   <FaTimes />
-                </button>}
+                </button>
+              )}
             </div>
-          </div>}
+          </div>
+        )}
 
-        {!sidebarCollapsed && <div className={styles.filterSection}>
+        {!sidebarCollapsed && (
+          <div className={styles.filterSection}>
             <h3 className={styles.filterTitle}>Client</h3>
             <div className={styles.filterList}>
-              <button type="button" className={`${styles.filterItem} ${clientFilters.size === 0 ? styles.active : ""}`} onClick={() => setClientFilters(new Set())}>
+              <button
+                type="button"
+                className={`${styles.filterItem} ${clientFilters.size === 0 ? styles.active : ""}`}
+                onClick={() => setClientFilters(new Set())}
+              >
                 <span>All reports ({recentDocs.length})</span>
               </button>
-              {Object.entries(clientCounts).sort((a, b) => b[1] - a[1]).map(([clientName, count]) => <button key={clientName} type="button" className={`${styles.filterItem} ${clientFilters.has(clientName) ? styles.active : ""}`} onClick={() => toggleClientFilter(clientName)}>
-                    <span>{clientName} ({count})</span>
-                  </button>)}
+              {Object.entries(clientCounts)
+                .sort((a, b) => b[1] - a[1])
+                .map(([clientName, count]) => (
+                  <button
+                    key={clientName}
+                    type="button"
+                    className={`${styles.filterItem} ${clientFilters.has(clientName) ? styles.active : ""}`}
+                    onClick={() => toggleClientFilter(clientName)}
+                  >
+                    <span>
+                      {clientName} ({count})
+                    </span>
+                  </button>
+                ))}
             </div>
-          </div>}
+          </div>
+        )}
 
-        {!sidebarCollapsed && <div className={styles.filterSection}>
+        {!sidebarCollapsed && (
+          <div className={styles.filterSection}>
             <button type="button" className={styles.actionButton} onClick={clearFilters}>
               <IconifyIcon icon="mdi:filter-off" /> Clear filters
             </button>
-          </div>}
+          </div>
+        )}
       </div>
 
       <div className={styles.MaynContent}>
@@ -369,7 +438,7 @@ export default function MonitoringPage({
             title="Rapports de supervision"
             titleIcon="mdi:monitor-dashboard"
             searchValue={searchTerm}
-            onSearchChange={value => {
+            onSearchChange={(value) => {
               setSearchTerm(value);
               setCurrentPage(1);
             }}
@@ -389,7 +458,7 @@ export default function MonitoringPage({
                   return;
                 }
                 setShowCreateModal(true);
-              }
+              },
             }}
             extraActions={
               <span className={styles.resultCount}>
@@ -399,15 +468,24 @@ export default function MonitoringPage({
           />
         </div>
 
-        {loading ? <div className={styles.loading}>Loading reports...</div> : recentDocs.length === 0 ? <div className={styles.emptyState}>
+        {loading ? (
+          <div className={styles.loading}>Loading reports...</div>
+        ) : recentDocs.length === 0 ? (
+          <div className={styles.emptyState}>
             <IconifyIcon icon="mdi:file-document-outline" className={styles.emptyIcon} />
             <p>No monitoring report</p>
-          </div> : <div className={styles.tablesContainer}>
+          </div>
+        ) : (
+          <div className={styles.tablesContainer}>
             {}
             <div className={styles.statsCards}>
-              <div className={styles.statCard} onClick={handleTotalCardClick} style={{
-            cursor: "pointer"
-          }}>
+              <div
+                className={styles.statCard}
+                onClick={handleTotalCardClick}
+                style={{
+                  cursor: "pointer",
+                }}
+              >
                 <div className={styles.statCardIcon}>
                   <IconifyIcon icon="mdi:file-document-multiple" />
                 </div>
@@ -416,9 +494,18 @@ export default function MonitoringPage({
                   <div className={styles.statCardLabel}>Reports</div>
                 </div>
               </div>
-              {Object.entries(clientCounts).sort((a, b) => b[1] - a[1]).map(([clientName, count]) => <div key={clientName} className={`${styles.statCard} ${clientFilters.has(clientName) ? styles.statCardActive : ""}`} onClick={() => handleClientCardClick(clientName)} style={{
-            cursor: "pointer"
-          }} title={clientName}>
+              {Object.entries(clientCounts)
+                .sort((a, b) => b[1] - a[1])
+                .map(([clientName, count]) => (
+                  <div
+                    key={clientName}
+                    className={`${styles.statCard} ${clientFilters.has(clientName) ? styles.statCardActive : ""}`}
+                    onClick={() => handleClientCardClick(clientName)}
+                    style={{
+                      cursor: "pointer",
+                    }}
+                    title={clientName}
+                  >
                     <div className={styles.statCardIcon}>
                       <IconifyIcon icon="mdi:office-building" />
                     </div>
@@ -426,7 +513,8 @@ export default function MonitoringPage({
                       <div className={styles.statCardValue}>{count}</div>
                       <div className={styles.statCardLabel}>{clientName}</div>
                     </div>
-                  </div>)}
+                  </div>
+                ))}
             </div>
 
             <div className={styles.equipmentTableSection}>
@@ -434,55 +522,86 @@ export default function MonitoringPage({
                 <table className={styles.docTable}>
                   <thead>
                     <tr>
-                      <th onClick={() => handleSort("name")} className={styles.sortable}>Name <SortIcon column="name" /></th>
-                      <th onClick={() => handleSort("client")} className={styles.sortable}>Client <SortIcon column="client" /></th>
-                      <th onClick={() => handleSort("created_at")} className={styles.sortable}>Created on <SortIcon column="created_at" /></th>
-                      <th onClick={() => handleSort("creator")} className={styles.sortable}>Creator <SortIcon column="creator" /></th>
-                      <th onClick={() => handleSort("period")} className={styles.sortable}>Period <SortIcon column="period" /></th>
+                      <th onClick={() => handleSort("name")} className={styles.sortable}>
+                        Name <SortIcon column="name" />
+                      </th>
+                      <th onClick={() => handleSort("client")} className={styles.sortable}>
+                        Client <SortIcon column="client" />
+                      </th>
+                      <th onClick={() => handleSort("created_at")} className={styles.sortable}>
+                        Created on <SortIcon column="created_at" />
+                      </th>
+                      <th onClick={() => handleSort("creator")} className={styles.sortable}>
+                        Creator <SortIcon column="creator" />
+                      </th>
+                      <th onClick={() => handleSort("period")} className={styles.sortable}>
+                        Period <SortIcon column="period" />
+                      </th>
                       <th className={styles.actionsCol}>Actions</th>
                     </tr>
                   </thead>
                   <tbody>
-                    {paginatedDocs.map(doc => {
-                  const docName = doc.name || "Untitled document";
-                  const clientName = doc.client_name || doc.client || "Client not specified";
-                  const creatorEmail = doc.user_email || "Anonymous";
-                  const createdAtDate = doc.created_at ? new Date(doc.created_at) : null;
-                  const createdAtLabel = createdAtDate && !Number.isNaN(createdAtDate.getTime()) ? createdAtDate.toLocaleString("en-US", {
-                    day: "2-digit",
-                    month: "2-digit",
-                    year: "numeric",
-                    hour: "2-digit",
-                    minute: "2-digit"
-                  }) : "";
-                  const reportPeriod = doc.report_period || "-";
-                  return <motion.tr key={doc.id} className={styles.tableRow} initial={{
-                    opacity: 0,
-                    y: 10
-                  }} animate={{
-                    opacity: 1,
-                    y: 0
-                  }} transition={{
-                    duration: 0.3
-                  }}>
+                    {paginatedDocs.map((doc) => {
+                      const docName = doc.name || "Untitled document";
+                      const clientName = doc.client_name || doc.client || "Client not specified";
+                      const creatorEmail = doc.user_email || "Anonymous";
+                      const createdAtDate = doc.created_at ? new Date(doc.created_at) : null;
+                      const createdAtLabel =
+                        createdAtDate && !Number.isNaN(createdAtDate.getTime())
+                          ? createdAtDate.toLocaleString("en-US", {
+                              day: "2-digit",
+                              month: "2-digit",
+                              year: "numeric",
+                              hour: "2-digit",
+                              minute: "2-digit",
+                            })
+                          : "";
+                      const reportPeriod = doc.report_period || "-";
+                      return (
+                        <motion.tr
+                          key={doc.id}
+                          className={styles.tableRow}
+                          initial={{
+                            opacity: 0,
+                            y: 10,
+                          }}
+                          animate={{
+                            opacity: 1,
+                            y: 0,
+                          }}
+                          transition={{
+                            duration: 0.3,
+                          }}
+                        >
                           <td className={styles.docName}>{docName}</td>
                           <td>{clientName}</td>
                           <td>{createdAtLabel || "Unknown date"}</td>
                           <td>{creatorEmail}</td>
                           <td>{reportPeriod}</td>
                           <td className={styles.rowActions}>
-                            <button type="button" className={styles.actionBtn} onClick={e => handleRecentDocClick(doc, e)} title="Edit document">
+                            <button
+                              type="button"
+                              className={styles.actionBtn}
+                              onClick={(e) => handleRecentDocClick(doc, e)}
+                              title="Edit document"
+                            >
                               <IconifyIcon icon="mdi:pencil" className={styles.actionIcon} />
                             </button>
-                            <button type="button" className={styles.actionBtn} onClick={e => {
-                        e.stopPropagation();
-                        onViewSummary(doc);
-                      }} title="View summary">
+                            <button
+                              type="button"
+                              className={styles.actionBtn}
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                onViewSummary(doc);
+                              }}
+                              title="View summary"
+                            >
                               <IconifyIcon icon="mdi:chart-box" className={styles.actionIcon} />
                             </button>
                           </td>
-                        </motion.tr>;
-                })}
+                        </motion.tr>
+                      );
+                    })}
                   </tbody>
                 </table>
               </div>
@@ -490,74 +609,141 @@ export default function MonitoringPage({
 
             {filteredDocs.length === 0 && <div className={styles.noData}>No report found</div>}
 
-            {filteredDocs.length > docsPerPage && <div className={styles.pagination}>
-                <button type="button" className={styles.pageButton} onClick={() => setCurrentPage(prev => Math.max(1, prev - 1))} disabled={currentPage === 1}>
+            {filteredDocs.length > docsPerPage && (
+              <div className={styles.pagination}>
+                <button
+                  type="button"
+                  className={styles.pageButton}
+                  onClick={() => setCurrentPage((prev) => Math.max(1, prev - 1))}
+                  disabled={currentPage === 1}
+                >
                   <IconifyIcon icon="mdi:chevron-left" className={styles.buttonIcon} />
                   <span>Previous</span>
                 </button>
                 <span className={styles.pageInfo}>
-                  Page {currentPage} of {totalPages} ({filteredDocs.length} document{filteredDocs.length > 1 ? "s" : ""})
+                  Page {currentPage} of {totalPages} ({filteredDocs.length} document
+                  {filteredDocs.length > 1 ? "s" : ""})
                 </span>
-                <button type="button" className={styles.pageButton} onClick={() => setCurrentPage(prev => Math.min(totalPages, prev + 1))} disabled={currentPage === totalPages}>
+                <button
+                  type="button"
+                  className={styles.pageButton}
+                  onClick={() => setCurrentPage((prev) => Math.min(totalPages, prev + 1))}
+                  disabled={currentPage === totalPages}
+                >
                   <span>Next</span>
                   <IconifyIcon icon="mdi:chevron-right" className={styles.buttonIcon} />
                 </button>
-              </div>}
-          </div>}
+              </div>
+            )}
+          </div>
+        )}
       </div>
 
       {}
       <AnimatePresence>
-        {showCreateModal && <motion.div className={styles.modalOverlay} initial={{
-        opacity: 0
-      }} animate={{
-        opacity: 1
-      }} exit={{
-        opacity: 0
-      }} onClick={() => setShowCreateModal(false)}>
-            <motion.div className={styles.modalContent} initial={{
-          opacity: 0,
-          scale: 0.96
-        }} animate={{
-          opacity: 1,
-          scale: 1
-        }} exit={{
-          opacity: 0,
-          scale: 0.96
-        }} onClick={e => e.stopPropagation()}>
+        {showCreateModal && (
+          <motion.div
+            className={styles.modalOverlay}
+            initial={{
+              opacity: 0,
+            }}
+            animate={{
+              opacity: 1,
+            }}
+            exit={{
+              opacity: 0,
+            }}
+            onClick={() => setShowCreateModal(false)}
+          >
+            <motion.div
+              className={styles.modalContent}
+              initial={{
+                opacity: 0,
+                scale: 0.96,
+              }}
+              animate={{
+                opacity: 1,
+                scale: 1,
+              }}
+              exit={{
+                opacity: 0,
+                scale: 0.96,
+              }}
+              onClick={(e) => e.stopPropagation()}
+            >
               <div className={styles.modalHeader}>
                 <h2 className={styles.modalTitle}>New report</h2>
-                <button type="button" className={styles.modalClose} onClick={() => setShowCreateModal(false)} title="Close">
+                <button
+                  type="button"
+                  className={styles.modalClose}
+                  onClick={() => setShowCreateModal(false)}
+                  title="Close"
+                >
                   <FaTimes />
                 </button>
               </div>
               <div className={styles.modalBody}>
                 <div className={styles.modalField}>
                   <label htmlFor="create-client">Client</label>
-                  <select id="create-client" value={selectedClientKey} onChange={e => setSelectedClientKey(e.target.value)} className={styles.modalSelect}>
+                  <select
+                    id="create-client"
+                    value={selectedClientKey}
+                    onChange={(e) => setSelectedClientKey(e.target.value)}
+                    className={styles.modalSelect}
+                  >
                     <option value="">Choose a client</option>
-                    {monitoringClients.filter(c => getAllModulesForClient(c).some(m => m.enabled)).map(c => <option key={c.id || c.name} value={c.name}>{c.name}</option>)}
+                    {monitoringClients
+                      .filter((c) => getAllModulesForClient(c).some((m) => m.enabled))
+                      .map((c) => (
+                        <option key={c.id || c.name} value={c.name}>
+                          {c.name}
+                        </option>
+                      ))}
                   </select>
                 </div>
                 <div className={styles.modalRow}>
                   <div className={styles.modalField}>
                     <label htmlFor="date-debut">Start date</label>
-                    <input id="date-debut" type="date" value={dateDebut} onChange={e => setDateDebut(e.target.value)} className={styles.modalInput} />
+                    <input
+                      id="date-debut"
+                      type="date"
+                      value={dateDebut}
+                      onChange={(e) => setDateDebut(e.target.value)}
+                      className={styles.modalInput}
+                    />
                   </div>
                   <div className={styles.modalField}>
                     <label htmlFor="date-fin">End date</label>
-                    <input id="date-fin" type="date" value={dateFin} onChange={e => setDateFin(e.target.value)} min={dateDebut} className={styles.modalInput} />
+                    <input
+                      id="date-fin"
+                      type="date"
+                      value={dateFin}
+                      onChange={(e) => setDateFin(e.target.value)}
+                      min={dateDebut}
+                      className={styles.modalInput}
+                    />
                   </div>
                 </div>
                 <div className={styles.modalFooter}>
-                  <button type="button" className={`${styles.modalSubmit} ${!isFormValid() || isSubmitting ? styles.modalSubmitDisabled : ""}`} onClick={handleCreateDocument} disabled={!isFormValid() || isSubmitting}>
-                    {isSubmitting ? <IconifyIcon icon="mdi:loading" className={styles.modalSubmitIcon} /> : <IconifyIcon icon="mdi:rocket-launch" className={styles.modalSubmitIcon} />}
+                  <button
+                    type="button"
+                    className={`${styles.modalSubmit} ${!isFormValid() || isSubmitting ? styles.modalSubmitDisabled : ""}`}
+                    onClick={handleCreateDocument}
+                    disabled={!isFormValid() || isSubmitting}
+                  >
+                    {isSubmitting ? (
+                      <IconifyIcon icon="mdi:loading" className={styles.modalSubmitIcon} />
+                    ) : (
+                      <IconifyIcon icon="mdi:rocket-launch" className={styles.modalSubmitIcon} />
+                    )}
                     Start report
                   </button>
                 </div>
               </div>
             </motion.div>
-          </motion.div>}
+          </motion.div>
+        )}
       </AnimatePresence>
-    </div>;
+    </div>
+  );
 }

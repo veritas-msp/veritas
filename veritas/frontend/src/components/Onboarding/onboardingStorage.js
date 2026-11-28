@@ -27,7 +27,7 @@ export function readOnboardingLocalState(userId) {
   const legacy = readJson(getLegacyOnboardingStorageKey(userId)) || {};
   return {
     completed: Boolean(instance.completed || legacy.completed),
-    pausedAtStep: instance.pausedAtStep ?? legacy.pausedAtStep ?? null
+    pausedAtStep: instance.pausedAtStep ?? legacy.pausedAtStep ?? null,
   };
 }
 
@@ -35,10 +35,13 @@ export function writeOnboardingLocalState(patch) {
   const key = getOnboardingStorageKey();
   const prev = readJson(key) || {};
   try {
-    localStorage.setItem(key, JSON.stringify({
-      ...prev,
-      ...patch
-    }));
+    localStorage.setItem(
+      key,
+      JSON.stringify({
+        ...prev,
+        ...patch,
+      }),
+    );
   } catch {}
 }
 
@@ -58,14 +61,14 @@ export const ONBOARDING_RELAUNCH_EVENT = "veritas-relaunch-onboarding";
 
 export async function requestOnboardingRelaunch(userId) {
   try {
-    const {
-      settings
-    } = await updateGeneralSettings({
-      app_onboarding_completed: "false"
+    const { settings } = await updateGeneralSettings({
+      app_onboarding_completed: "false",
     });
-    window.dispatchEvent(new CustomEvent("appGeneralSettingsUpdated", {
-      detail: settings
-    }));
+    window.dispatchEvent(
+      new CustomEvent("appGeneralSettingsUpdated", {
+        detail: settings,
+      }),
+    );
   } catch (err) {
     console.error("Failed to reset instance onboarding flag", err);
   }
@@ -74,17 +77,17 @@ export async function requestOnboardingRelaunch(userId) {
 }
 
 export async function persistOnboardingCompleted() {
-  const {
-    settings
-  } = await updateGeneralSettings({
-    app_onboarding_completed: "true"
+  const { settings } = await updateGeneralSettings({
+    app_onboarding_completed: "true",
   });
   writeOnboardingLocalState({
     completed: true,
-    pausedAtStep: null
+    pausedAtStep: null,
   });
-  window.dispatchEvent(new CustomEvent("appGeneralSettingsUpdated", {
-    detail: settings
-  }));
+  window.dispatchEvent(
+    new CustomEvent("appGeneralSettingsUpdated", {
+      detail: settings,
+    }),
+  );
   return settings;
 }

@@ -1,4 +1,11 @@
-import { getAppRegionalSettings, formatAppDate, formatAppDateTime, formatAppDateRange, formatAppEventRange, formatAppLongDate } from "./appRegionalSettings";
+import {
+  getAppRegionalSettings,
+  formatAppDate,
+  formatAppDateTime,
+  formatAppDateRange,
+  formatAppEventRange,
+  formatAppLongDate,
+} from "./appRegionalSettings";
 export function formatTableDate(value) {
   return formatAppDate(value, getAppRegionalSettings());
 }

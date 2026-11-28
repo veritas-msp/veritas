@@ -34,7 +34,8 @@ export default {
     average: "Average",
     edited: "edited",
     confidentialUse: "Confidential use",
-    attachmentFormats: "PDF, JPG, PNG, DOC, DOCX, CSV, XLS, XLSX, MP4, 3GP, MP3, OGG, AAC, AMR, M4A"
+    attachmentFormats:
+      "PDF, JPG, PNG, DOC, DOCX, CSV, XLS, XLSX, MP4, 3GP, MP3, OGG, AAC, AMR, M4A",
   },
   layout: {
     brandSub: "Client portal",
@@ -95,7 +96,7 @@ export default {
     switchingCompany: "Switching company…",
     switchSiteLabel: "Site",
     switchSiteAria: "Filter by site",
-    allSites: "All sites"
+    allSites: "All sites",
   },
   dashboard: {
     eyebrow: "Portal",
@@ -165,7 +166,7 @@ export default {
     cloudSummaryUsersMany: "{count} users",
     cloudSummaryServicesOne: "{count} service",
     cloudSummaryServicesMany: "{count} services",
-    cloudSummaryBackup: "{instances} instance(s) · {jobs} job(s)"
+    cloudSummaryBackup: "{instances} instance(s) · {jobs} job(s)",
   },
   overviewCatalog: {
     workstations: "Workstations",
@@ -182,13 +183,14 @@ export default {
     save: "Backup",
     antivirus: "Antivirus",
     antispam: "Antispam",
-    ndd: "Domains"
+    ndd: "Domains",
   },
   devices: {
     eyebrow: "Infrastructure",
     pageTitle: "My devices",
     emptyTitle: "No devices registered",
-    emptyDesc: "Your fleet and infrastructure will appear here once configured by your Veritas team.",
+    emptyDesc:
+      "Your fleet and infrastructure will appear here once configured by your Veritas team.",
     tabOverview: "Overview",
     tabDevices: "Devices",
     tabTables: "Peripherals",
@@ -197,7 +199,8 @@ export default {
     exportEmpty: "No data to export.",
     columnsBtn: "Columns",
     columnsTitle: "Visible columns",
-    columnsHint: "Choose which columns to show for this device type. All device fields are available.",
+    columnsHint:
+      "Choose which columns to show for this device type. All device fields are available.",
     columnsReorderHint: "Drag and drop rows to change the column order in the table.",
     columnsDrag: "Move {name}",
     columnsClose: "Close",
@@ -220,7 +223,7 @@ export default {
     agentUnknown: "Unknown status",
     noItemsInCategory: "No devices in this category.",
     noWorkstationsData: "Detailed workstation data is unavailable.",
-    noFleetData: "No statistics available for this family."
+    noFleetData: "No statistics available for this family.",
   },
   contract: {
     eyebrow: "Contract",
@@ -232,13 +235,14 @@ export default {
     infraGroupTitle: "Infrastructure",
     cloudGroupTitle: "Cloud & cybersecurity",
     optionActive: "Subscribed",
-    optionInactive: "Not subscribed"
+    optionInactive: "Not subscribed",
   },
   services: {
     eyebrow: "Services",
     pageTitle: "My services",
     emptyTitle: "No cloud services configured",
-    emptyDesc: "Microsoft 365, backup, domain names and other services will appear here once activated.",
+    emptyDesc:
+      "Microsoft 365, backup, domain names and other services will appear here once activated.",
     filterAll: "All",
     filterByType: "Filter by type",
     tableService: "Service",
@@ -291,7 +295,7 @@ export default {
       utilisateurs: "Users",
       licences: "Licenses",
       securite: "Security",
-      applications: "Apps"
+      applications: "Apps",
     },
     tenantMfa: "MFA coverage",
     tenantSecureScore: "Secure Score",
@@ -366,7 +370,7 @@ export default {
     nextExpiration: "Next expiry",
     noItems: "No items in this category.",
     tableRole: "Role",
-    tableRenewal: "Renewal"
+    tableRenewal: "Renewal",
   },
   cybersecurity: {
     eyebrow: "Cybersecurity",
@@ -389,8 +393,10 @@ export default {
     statusActive: "Active",
     statusInactive: "Inactive",
     manualHint: "Solution saved manually. Synced detail is not available for this provider.",
-    syncHintAntivirus: "Detailed sections (endpoints, policies, etc.) will appear after your provider syncs GravityZone.",
-    syncHintAntispam: "Detailed sections (domains, users, etc.) will appear after your provider syncs Mailinblack.",
+    syncHintAntivirus:
+      "Detailed sections (endpoints, policies, etc.) will appear after your provider syncs GravityZone.",
+    syncHintAntispam:
+      "Detailed sections (domains, users, etc.) will appear after your provider syncs Mailinblack.",
     antivirusSectionsAria: "Antivirus sections",
     antispamSectionsAria: "Antispam sections",
     antivirusSections: {
@@ -408,7 +414,7 @@ export default {
       packages: "Packages",
       integrations: "Integrations",
       maintenance: "Maintenance",
-      blocklist: "Blocklist"
+      blocklist: "Blocklist",
     },
     antispamSections: {
       overview: "Summary",
@@ -418,8 +424,8 @@ export default {
       servers: "Servers",
       senders: "Senders",
       spools: "Spools",
-      detectSpools: "Advanced spools"
-    }
+      detectSpools: "Advanced spools",
+    },
   },
   fleet: {
     workstations: "Workstations",
@@ -458,7 +464,8 @@ export default {
     periodMonthly: "Monthly",
     periodAnnual: "Annual",
     powerPeriodAria: "Consumption period",
-    powerDisclaimer: "Estimate based on desktop/laptop profile, {hours} h/day, {days} d/month, rate {price}/kWh.",
+    powerDisclaimer:
+      "Estimate based on desktop/laptop profile, {hours} h/day, {days} d/month, rate {price}/kWh.",
     powerPerMonth: "per month",
     powerPerYear: "per year",
     powerEstimatedCost: "estimated cost",
@@ -492,7 +499,7 @@ export default {
     health: {
       controlled: "Fleet under control",
       vigilance: "Points to watch",
-      watch: "Fleet needs attention"
+      watch: "Fleet needs attention",
     },
     chartLabels: {
       notSpecified: "Not specified",
@@ -526,8 +533,8 @@ export default {
       disk512to1tb: "512 GB – 1 TB",
       disk1tbPlus: "1 TB and above",
       powerDesktop: "Desktop PC",
-      powerGeneric: "Generic workstation"
-    }
+      powerGeneric: "Generic workstation",
+    },
   },
   profile: {
     eyebrow: "Account",
@@ -538,7 +545,8 @@ export default {
     identityTitle: "Identity",
     identityDesc: "Update your sign-in and display information.",
     coordinatesTitle: "Contact details",
-    coordinatesDesc: "Emails and phone numbers shared with your Veritas team. The favorite email is also used to sign in.",
+    coordinatesDesc:
+      "Emails and phone numbers shared with your Veritas team. The favorite email is also used to sign in.",
     coordinatesEmpty: "No contact details yet. Click Edit to add some.",
     editCoordinates: "Edit",
     saveCoordinates: "Save",
@@ -561,11 +569,14 @@ export default {
       enabled: "Enabled",
       pending: "Setup in progress",
       off: "Disabled",
-      enabledDesc: "Your account is protected by a one-time code generated by an authentication app.",
-      pendingDesc: "MFA setup was started but not completed. Scan the QR code and validate a code to finish.",
-      offDesc: "Add a security layer with Microsoft Authenticator, Google Authenticator or a TOTP-compatible app.",
+      enabledDesc:
+        "Your account is protected by a one-time code generated by an authentication app.",
+      pendingDesc:
+        "MFA setup was started but not completed. Scan the QR code and validate a code to finish.",
+      offDesc:
+        "Add a security layer with Microsoft Authenticator, Google Authenticator or a TOTP-compatible app.",
       continueSetup: "Continue setup",
-      enable: "Enable MFA"
+      enable: "Enable MFA",
     },
     loadError: "Unable to load your profile",
     modals: {
@@ -574,27 +585,27 @@ export default {
         title: "Edit display name",
         label: "Display name",
         hint: "2 to 50 characters.",
-        placeholder: "Your name"
+        placeholder: "Your name",
       },
       email: {
         title: "Edit email",
         label: "Email address",
         hint: "Must be unique on the platform.",
-        placeholder: "name@company.com"
+        placeholder: "name@company.com",
       },
       password: {
         title: "Change password",
         label: "New password",
         hint: "At least 6 characters.",
         confirmLabel: "Confirm password",
-        confirmAction: "Update"
+        confirmAction: "Update",
       },
       portalEmail: {
         title: "Change sign-in email",
         desc: "The favorite email will become your portal sign-in address after saving.",
         previous: "Previous email",
         next: "New favorite email",
-        confirmAction: "Confirm and save"
+        confirmAction: "Confirm and save",
       },
       mfa: {
         title: "Set up two-factor authentication",
@@ -602,8 +613,8 @@ export default {
         qrAlt: "MFA QR code",
         manualKey: "Manual key:",
         codePlaceholder: "000000",
-        enable: "Enable MFA"
-      }
+        enable: "Enable MFA",
+      },
     },
     toast: {
       usernameTooShort: "Display name must be at least 2 characters.",
@@ -621,8 +632,8 @@ export default {
       contactIncomplete: "Complete or remove empty contact entries before saving.",
       mfaSetupError: "MFA setup error.",
       mfaEnabled: "Two-factor authentication enabled.",
-      mfaInvalidCode: "Invalid code."
-    }
+      mfaInvalidCode: "Invalid code.",
+    },
   },
   ticket: {
     status: {
@@ -631,35 +642,35 @@ export default {
       pending: "Pending",
       in_progress: "In progress",
       resolved: "Resolved",
-      closed: "Closed"
+      closed: "Closed",
     },
     priority: {
       low: "Low",
       normal: "Normal",
       high: "High",
-      urgent: "Urgent"
+      urgent: "Urgent",
     },
     types: {
       incident: {
         label: "Incident",
-        hint: "Outage or service interruption"
+        hint: "Outage or service interruption",
       },
       demande: {
         label: "Request",
-        hint: "Need or question"
+        hint: "Need or question",
       },
       probleme: {
         label: "Problem",
-        hint: "Recurring root cause"
+        hint: "Recurring root cause",
       },
       changement: {
         label: "Change",
-        hint: "Planned modification"
-      }
+        hint: "Planned modification",
+      },
     },
     typeLabels: {
       probleme: "Problem",
-      changement: "Change"
+      changement: "Change",
     },
     channels: {
       web: "Client portal",
@@ -667,18 +678,18 @@ export default {
       email: "Email",
       chat: "Chat",
       api: "API",
-      whatsapp: "WhatsApp"
+      whatsapp: "WhatsApp",
     },
     statusFilters: {
       action_required: "Action required",
       open: "Open",
       all: "All",
       resolved: "Resolved",
-      closed: "Closed"
+      closed: "Closed",
     },
     badges: {
       validationRequired: "Validation required",
-      actionRequired: "Action required"
+      actionRequired: "Action required",
     },
     list: {
       eyebrow: "Support",
@@ -705,7 +716,7 @@ export default {
       rated: "Rating submitted",
       notRated: "Not rated",
       openTicketAria: "Open ticket {id}",
-      loadError: "Unable to load tickets."
+      loadError: "Unable to load tickets.",
     },
     detail: {
       loading: "Loading ticket…",
@@ -736,7 +747,8 @@ export default {
       ticketFinishedTitle: "Ticket {status}",
       ticketFinishedText: "You can view the history but can no longer send new messages.",
       satisfactionInviteTitle: "Your feedback matters",
-      satisfactionInviteText: "Share your experience in seconds · your feedback helps us improve support.",
+      satisfactionInviteText:
+        "Share your experience in seconds · your feedback helps us improve support.",
       giveFeedback: "Give feedback",
       thanksTitle: "Thank you for your feedback!",
       thanksText: "Your rating has been recorded",
@@ -774,7 +786,7 @@ export default {
       messageEmpty: "The message cannot be empty.",
       messageEdited: "Message updated.",
       messageEditError: "Unable to edit the message.",
-      loadError: "Unable to load the ticket."
+      loadError: "Unable to load the ticket.",
     },
     infoPanel: {
       aria: "Ticket information",
@@ -800,7 +812,7 @@ export default {
       respondedAt: "Responded:",
       activity: "Activity",
       messages: "Messages:",
-      feedbackRecorded: "Feedback recorded"
+      feedbackRecorded: "Feedback recorded",
     },
     create: {
       eyebrow: "Helpdesk",
@@ -812,7 +824,12 @@ export default {
       dropHint: "{formats} · 15 MB max per file, {max} max",
       tipsTitle: "Tips",
       tipsAria: "Show input tips",
-      tips: ["Describe the issue or need precisely, including business context.", "Indicate the impact on your activity (people affected, services involved).", "List steps already tried to speed up diagnosis.", "Attach screenshots or documents useful for support."],
+      tips: [
+        "Describe the issue or need precisely, including business context.",
+        "Indicate the impact on your activity (people affected, services involved).",
+        "List steps already tried to speed up diagnosis.",
+        "Attach screenshots or documents useful for support.",
+      ],
       detailsTitle: "Ticket details",
       formSectionTitle: "Form",
       noForms: "No declaration form is available at the moment.",
@@ -826,7 +843,7 @@ export default {
         changeType: "Change type",
         changeForm: "Change form",
         loadingForms: "Loading forms…",
-        noForms: "No form available for this type."
+        noForms: "No form available for this type.",
       },
       subject: "Subject",
       description: "Detailed description",
@@ -836,12 +853,12 @@ export default {
       issueNatureOptions: {
         hardware: "Hardware",
         software: "Software",
-        unsure: "I'm not sure"
+        unsure: "I'm not sure",
       },
       issueNatureLabels: {
         hardware: "Hardware",
         software: "Software",
-        unsure: "Not specified"
+        unsure: "Not specified",
       },
       documents: "Documents",
       dropFilesTitle: "Drag files here or browse",
@@ -902,11 +919,11 @@ export default {
       confirmCreate: "Confirm creation",
       titlePlaceholders: {
         incident: "Workstation unreachable · network error on startup",
-        demande: "Create account for new employee"
+        demande: "Create account for new employee",
       },
       descriptionPlaceholders: {
         incident: "Describe the issue and its impact on your activity.",
-        demande: "Specify your need, business context and desired date if applicable."
+        demande: "Specify your need, business context and desired date if applicable.",
       },
       loadDashboardError: "Unable to load company data.",
       invalidAttachment: "Invalid attachment",
@@ -918,30 +935,30 @@ export default {
       attachmentsFailed: "Ticket created, but attachments could not be sent.",
       createError: "Unable to create the ticket.",
       contactSlotFrom: "From {date} at {time}{note}",
-      contactSlotRange: "{date} · {start} – {end}{note}"
+      contactSlotRange: "{date} · {start} – {end}{note}",
     },
     satisfactionCriteria: {
       responsiveness: {
         label: "Responsiveness",
-        hint: "Speed of handling and follow-up on your request"
+        hint: "Speed of handling and follow-up on your request",
       },
       solution_quality: {
         label: "Solution quality",
-        hint: "Relevance and effectiveness of the resolution provided"
+        hint: "Relevance and effectiveness of the resolution provided",
       },
       communication: {
         label: "Communication",
-        hint: "Clarity, listening and courtesy in interactions"
+        hint: "Clarity, listening and courtesy in interactions",
       },
       professionalism: {
         label: "Professionalism",
-        hint: "Expertise and attitude of the support team"
+        hint: "Expertise and attitude of the support team",
       },
       overall: {
         label: "Overall impression",
-        hint: "Your overall satisfaction with this request"
-      }
-    }
+        hint: "Your overall satisfaction with this request",
+      },
+    },
   },
   vault: {
     eyebrow: "Vault",
@@ -955,9 +972,11 @@ export default {
     filterAria: "Filter by type",
     allTypes: "All types",
     emptyDocumentsTitle: "No documents",
-    emptyDocumentsHint: "Your support team can upload invoices, contracts, guides and reports here.",
+    emptyDocumentsHint:
+      "Your support team can upload invoices, contracts, guides and reports here.",
     emptySecretsTitle: "No shared access",
-    emptySecretsHint: "Your support can share a password or temporary access here, with expiry and view limits.",
+    emptySecretsHint:
+      "Your support can share a password or temporary access here, with expiry and view limits.",
     expiresAt: "Expires on {date}",
     viewsRemainingOne: "{remaining} view remaining of {max}",
     viewsRemainingMany: "{remaining} views remaining of {max}",
@@ -971,7 +990,8 @@ export default {
     loginLabel: "Username",
     secretLabel: "Password / secret",
     revealMeta: "Expires on {date} · {views}",
-    revealWarning: "Do not share this secret via unencrypted email. You can request immediate deletion once used.",
+    revealWarning:
+      "Do not share this secret via unencrypted email. You can request immediate deletion once used.",
     deleteAccess: "Delete this access",
     deleting: "Deleting…",
     deleteSuccess: "Access deleted.",
@@ -993,8 +1013,8 @@ export default {
       Rapport: "Report",
       Contrat: "Contract",
       Procédure: "Procedure",
-      Autre: "Other"
-    }
+      Autre: "Other",
+    },
   },
   knowledgeBase: {
     eyebrow: "Resources",
@@ -1050,6 +1070,6 @@ export default {
     helpfulThanks: "Thanks for your feedback.",
     helpfulError: "Unable to save feedback.",
     allCategories: "All categories",
-    commentsSharedHint: "Comments are visible to contacts in your company."
-  }
+    commentsSharedHint: "Comments are visible to contacts in your company.",
+  },
 };

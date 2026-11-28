@@ -23,7 +23,7 @@ function formatUntil(value, localeTag, indefiniteLabel) {
       month: "2-digit",
       year: "numeric",
       hour: "2-digit",
-      minute: "2-digit"
+      minute: "2-digit",
     });
   } catch {
     return new Date(ms).toLocaleString();
@@ -43,17 +43,12 @@ function maintenanceSortKey(row) {
 }
 
 function matchesSearch(row, query) {
-  const q = String(query || "").trim().toLowerCase();
+  const q = String(query || "")
+    .trim()
+    .toLowerCase();
   if (!q) return true;
-  return [
-    row.name,
-    row.clientName,
-    row.reason,
-    row.serviceLabel,
-    row.equipmentFamily,
-    row.scope
-  ]
-    .filter(value => value != null && String(value).trim() !== "")
+  return [row.name, row.clientName, row.reason, row.serviceLabel, row.equipmentFamily, row.scope]
+    .filter((value) => value != null && String(value).trim() !== "")
     .join(" ")
     .toLowerCase()
     .includes(q);
@@ -64,7 +59,7 @@ export default function SupervisionMaintenanceSidebar({
   localeTag,
   copy = {},
   onOpenDevice,
-  onEndExclusion
+  onEndExclusion,
 }) {
   const [search, setSearch] = useState("");
 
@@ -77,7 +72,9 @@ export default function SupervisionMaintenanceSidebar({
       const scope = String(row.scope || "device").toLowerCase();
       const serviceLabel =
         scope === "service"
-          ? String(row.serviceName || row.service_name || row.serviceKey || row.service_key || "").trim()
+          ? String(
+              row.serviceName || row.service_name || row.serviceKey || row.service_key || "",
+            ).trim()
           : "";
       const equipmentFamily = row.equipmentFamily || row.equipment_family || null;
       out.push({
@@ -93,29 +90,39 @@ export default function SupervisionMaintenanceSidebar({
         reason: String(row.reason || "").trim(),
         excludedUntil: row.excludedUntil || row.excluded_until || null,
         createdAt: row.createdAt || row.created_at || null,
-        raw: row
+        raw: row,
       });
     }
     out.sort((a, b) => {
       const aUntil = maintenanceSortKey(a);
       const bUntil = maintenanceSortKey(b);
       if (aUntil !== bUntil) return aUntil - bUntil;
-      const byClient = String(a.clientName || "").localeCompare(String(b.clientName || ""), localeTag || undefined, {
-        sensitivity: "base"
-      });
+      const byClient = String(a.clientName || "").localeCompare(
+        String(b.clientName || ""),
+        localeTag || undefined,
+        {
+          sensitivity: "base",
+        },
+      );
       if (byClient !== 0) return byClient;
-      const byName = String(a.name).localeCompare(String(b.name), localeTag || undefined, { sensitivity: "base" });
-      if (byName !== 0) return byName;
-      return String(a.serviceLabel || "").localeCompare(String(b.serviceLabel || ""), localeTag || undefined, {
-        sensitivity: "base"
+      const byName = String(a.name).localeCompare(String(b.name), localeTag || undefined, {
+        sensitivity: "base",
       });
+      if (byName !== 0) return byName;
+      return String(a.serviceLabel || "").localeCompare(
+        String(b.serviceLabel || ""),
+        localeTag || undefined,
+        {
+          sensitivity: "base",
+        },
+      );
     });
     return out;
   }, [exclusions, localeTag]);
 
   const filteredItems = useMemo(
-    () => items.filter(row => matchesSearch(row, search)),
-    [items, search]
+    () => items.filter((row) => matchesSearch(row, search)),
+    [items, search],
   );
 
   const title = copy.title || "Périphériques en maintenance";
@@ -140,7 +147,7 @@ export default function SupervisionMaintenanceSidebar({
             type="search"
             className={styles.searchInput}
             value={search}
-            onChange={e => setSearch(e.target.value)}
+            onChange={(e) => setSearch(e.target.value)}
             placeholder={searchPlaceholder}
             aria-label={searchPlaceholder}
             autoComplete="off"
@@ -178,7 +185,7 @@ export default function SupervisionMaintenanceSidebar({
         </div>
       ) : (
         <ul className={styles.list}>
-          {filteredItems.map(row => {
+          {filteredItems.map((row) => {
             const untilLabel = formatUntil(row.excludedUntil, localeTag, indefinite);
             const untilText = row.excludedUntil
               ? interpolate(copy.until || "Jusqu’au {date}", { date: untilLabel })
@@ -192,13 +199,13 @@ export default function SupervisionMaintenanceSidebar({
                 clientId: row.clientId,
                 clientName: row.clientName || null,
                 name: row.name,
-                type: row.equipmentFamily || null
+                type: row.equipmentFamily || null,
               });
             };
             const scopeText =
               row.scope === "service"
                 ? interpolate(copy.serviceScope || "Service · {service}", {
-                    service: row.serviceLabel || "—"
+                    service: row.serviceLabel || "—",
                   })
                 : copy.deviceScope || "Tous les services";
             const nameRow = (
@@ -211,7 +218,9 @@ export default function SupervisionMaintenanceSidebar({
             );
             const meta = (
               <>
-                {row.clientName ? <span className={styles.itemCompany}>{row.clientName}</span> : null}
+                {row.clientName ? (
+                  <span className={styles.itemCompany}>{row.clientName}</span>
+                ) : null}
                 <span className={styles.itemScope}>{scopeText}</span>
                 <span className={styles.itemUntil}>{untilText}</span>
                 {row.reason ? <span className={styles.itemReason}>{row.reason}</span> : null}
@@ -220,7 +229,12 @@ export default function SupervisionMaintenanceSidebar({
             return (
               <li key={row.id} className={styles.item}>
                 {canOpen ? (
-                  <button type="button" className={styles.itemMain} onClick={open} title={copy.openDevice || "Ouvrir"}>
+                  <button
+                    type="button"
+                    className={styles.itemMain}
+                    onClick={open}
+                    title={copy.openDevice || "Ouvrir"}
+                  >
                     {nameRow}
                     {meta}
                   </button>

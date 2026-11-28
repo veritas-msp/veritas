@@ -36,7 +36,9 @@
   padding: 2px;
   background: transparent;
   cursor: pointer;
-  transition: border-color 0.15s, transform 0.15s;
+  transition:
+    border-color 0.15s,
+    transform 0.15s;
 }
 
 .presetBtn:hover {

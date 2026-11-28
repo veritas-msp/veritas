@@ -1,11 +1,6 @@
 import API_BASE_URL from "../config";
 const BASE = `${API_BASE_URL}/client-files`;
-export async function fetchClientFiles({
-  clientId,
-  category,
-  folderId,
-  signal
-} = {}) {
+export async function fetchClientFiles({ clientId, category, folderId, signal } = {}) {
   const params = new URLSearchParams();
   if (clientId) params.set("clientId", clientId);
   if (category && category !== "all") params.set("category", category);
@@ -14,7 +9,7 @@ export async function fetchClientFiles({
   }
   const res = await fetch(`${BASE}?${params}`, {
     credentials: "include",
-    signal
+    signal,
   });
   if (!res.ok) {
     const err = await res.json().catch(() => ({}));
@@ -29,7 +24,7 @@ export async function fetchClientFileFolders({
   clientId,
   parentId = null,
   tree = false,
-  signal
+  signal,
 } = {}) {
   const params = new URLSearchParams();
   if (clientId) params.set("clientId", clientId);
@@ -40,7 +35,7 @@ export async function fetchClientFileFolders({
   }
   const res = await fetch(`${BASE}/folders?${params}`, {
     credentials: "include",
-    signal
+    signal,
   });
   if (!res.ok) {
     const err = await res.json().catch(() => ({}));
@@ -54,13 +49,18 @@ export async function createClientFileFolder({
   clientId,
   name,
   parentId = null,
-  visibleToClient = false
+  visibleToClient = false,
 }) {
   const res = await fetch(`${BASE}/folders`, {
     method: "POST",
     credentials: "include",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ clientId, name, parentId: parentId || null, visibleToClient: Boolean(visibleToClient) })
+    body: JSON.stringify({
+      clientId,
+      name,
+      parentId: parentId || null,
+      visibleToClient: Boolean(visibleToClient),
+    }),
   });
   if (!res.ok) {
     const err = await res.json().catch(() => ({}));
@@ -70,11 +70,7 @@ export async function createClientFileFolder({
   return data.folder;
 }
 
-export async function updateClientFileFolder(id, {
-  name,
-  parentId,
-  visibleToClient
-} = {}) {
+export async function updateClientFileFolder(id, { name, parentId, visibleToClient } = {}) {
   const body = {};
   if (name !== undefined) body.name = name;
   if (parentId !== undefined) body.parentId = parentId;
@@ -84,7 +80,7 @@ export async function updateClientFileFolder(id, {
     method: "PATCH",
     credentials: "include",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(body)
+    body: JSON.stringify(body),
   });
   if (!res.ok) {
     const err = await res.json().catch(() => ({}));
@@ -102,7 +98,7 @@ export async function renameClientFileFolder(id, name) {
 export async function deleteClientFileFolder(id) {
   const res = await fetch(`${BASE}/folders/${id}`, {
     method: "DELETE",
-    credentials: "include"
+    credentials: "include",
   });
   if (!res.ok) {
     const err = await res.json().catch(() => ({}));
@@ -119,7 +115,7 @@ export async function uploadClientFile({
   file,
   fileName,
   visibleToClient = false,
-  folderId = null
+  folderId = null,
 }) {
   const form = new FormData();
   form.append("file", file);
@@ -133,7 +129,7 @@ export async function uploadClientFile({
   const res = await fetch(BASE, {
     method: "POST",
     credentials: "include",
-    body: form
+    body: form,
   });
   if (!res.ok) {
     const err = await res.json().catch(() => ({}));
@@ -144,18 +140,15 @@ export async function uploadClientFile({
 export async function deleteClientFile(id) {
   const res = await fetch(`${BASE}/${id}`, {
     method: "DELETE",
-    credentials: "include"
+    credentials: "include",
   });
   if (!res.ok) throw new Error(`Error ${res.status}`);
   return res.json();
 }
-export async function updateClientFile(id, {
-  description,
-  visibleToClient,
-  category,
-  folderId,
-  fileName
-} = {}) {
+export async function updateClientFile(
+  id,
+  { description, visibleToClient, category, folderId, fileName } = {},
+) {
   const body = {};
   if (description !== undefined) body.description = description;
   if (visibleToClient !== undefined) body.visibleToClient = visibleToClient;
@@ -169,9 +162,9 @@ export async function updateClientFile(id, {
     method: "PATCH",
     credentials: "include",
     headers: {
-      "Content-Type": "application/json"
+      "Content-Type": "application/json",
     },
-    body: JSON.stringify(body)
+    body: JSON.stringify(body),
   });
   if (!res.ok) {
     const err = await res.json().catch(() => ({}));
@@ -181,7 +174,7 @@ export async function updateClientFile(id, {
 }
 export async function updateClientFileDescription(id, description) {
   return updateClientFile(id, {
-    description
+    description,
   });
 }
 export async function bulkUpdateClientFiles(files, fields) {
@@ -198,7 +191,7 @@ export async function bulkUpdateClientFiles(files, fields) {
   return {
     updated: rows.length,
     failed,
-    rows
+    rows,
   };
 }
 export async function bulkDeleteClientFiles(files) {
@@ -215,7 +208,7 @@ export async function bulkDeleteClientFiles(files) {
   return {
     deleted: deletedIds.length,
     failed,
-    deletedIds
+    deletedIds,
   };
 }
 export function getPreviewUrl(id) {

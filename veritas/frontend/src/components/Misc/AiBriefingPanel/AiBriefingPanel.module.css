@@ -56,7 +56,11 @@
   padding: 0 0.85rem;
   border: none;
   border-radius: var(--msp-radius-sm, 10px);
-  background: linear-gradient(135deg, var(--msp-accent, #2b5fab) 0%, var(--msp-accent-dark, #1a3d75) 100%);
+  background: linear-gradient(
+    135deg,
+    var(--msp-accent, #2b5fab) 0%,
+    var(--msp-accent-dark, #1a3d75) 100%
+  );
   color: #fff;
   font-size: 0.8rem;
   font-weight: 600;
@@ -153,13 +157,19 @@
   display: grid;
   place-items: center;
   cursor: pointer;
-  box-shadow: 0 8px 22px rgba(43, 95, 171, 0.38), 0 2px 6px rgba(15, 28, 46, 0.16);
-  transition: transform 0.15s ease, box-shadow 0.15s ease;
+  box-shadow:
+    0 8px 22px rgba(43, 95, 171, 0.38),
+    0 2px 6px rgba(15, 28, 46, 0.16);
+  transition:
+    transform 0.15s ease,
+    box-shadow 0.15s ease;
 }
 
 .fab:hover {
   transform: scale(1.06);
-  box-shadow: 0 10px 26px rgba(43, 95, 171, 0.46), 0 2px 8px rgba(15, 28, 46, 0.18);
+  box-shadow:
+    0 10px 26px rgba(43, 95, 171, 0.46),
+    0 2px 8px rgba(15, 28, 46, 0.18);
 }
 
 .fab:focus-visible {
@@ -292,7 +302,10 @@
   text-align: left;
   cursor: pointer;
   font-family: inherit;
-  transition: background 0.15s, border-color 0.15s, box-shadow 0.15s;
+  transition:
+    background 0.15s,
+    border-color 0.15s,
+    box-shadow 0.15s;
 }
 
 .historyItem:hover {

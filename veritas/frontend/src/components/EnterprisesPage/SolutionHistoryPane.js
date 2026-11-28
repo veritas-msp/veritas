@@ -14,7 +14,7 @@ export default function SolutionHistoryPane({
   columns,
   children,
   headerSlot = null,
-  placeSwitchInHeader = false
+  placeSwitchInHeader = false,
 }) {
   const [mode, setMode] = useState("data");
 
@@ -38,8 +38,8 @@ export default function SolutionHistoryPane({
               Historique
               <span className={styles.paneCount}>{count}</span>
             </span>
-          )
-        }
+          ),
+        },
       ]}
     />
   );

@@ -6,7 +6,7 @@ import { repairFilenameEncoding } from "../../../utils/repairFilenameEncoding";
 import {
   downloadVaultFileFromUrl,
   ensureVaultDownloadFileName,
-  fetchVaultMediaObjectUrl
+  fetchVaultMediaObjectUrl,
 } from "../../../utils/vaultFileDownload";
 import styles from "./VaultDocumentPreviewModal.module.css";
 
@@ -21,20 +21,20 @@ const FALLBACK_COPY = {
     noDescription: "No description",
     editDescriptionTitle: "Edit description",
     editDescriptionAria: "Edit description",
-    loadingPreview: "Loading preview…"
+    loadingPreview: "Loading preview…",
   },
-  getCategoryLabel: category => category,
-  formatDate: value => {
+  getCategoryLabel: (category) => category,
+  formatDate: (value) => {
     if (!value) return "-";
     const d = new Date(value);
     return Number.isNaN(d.getTime()) ? "-" : d.toLocaleDateString("en-US");
   },
-  formatSize: bytes => {
+  formatSize: (bytes) => {
     const value = Number(bytes) || 0;
     if (value < 1024) return `${value} B`;
     if (value < 1024 * 1024) return `${(value / 1024).toFixed(1)} KB`;
     return `${(value / (1024 * 1024)).toFixed(1)} MB`;
-  }
+  },
 };
 
 export default function VaultDocumentPreviewModal({
@@ -46,7 +46,7 @@ export default function VaultDocumentPreviewModal({
   footerLeading = null,
   onEditDescription = null,
   showEmptyDescription = false,
-  categoryBadgeClassName = ""
+  categoryBadgeClassName = "",
 }) {
   const labels = copy?.previewModal ?? FALLBACK_COPY.previewModal;
   const getCategoryLabel = copy?.getCategoryLabel ?? FALLBACK_COPY.getCategoryLabel;
@@ -76,11 +76,11 @@ export default function VaultDocumentPreviewModal({
         mediaUrlRef.current = null;
       }
     },
-    []
+    [],
   );
 
   useEffect(() => {
-    const handleKeyDown = event => {
+    const handleKeyDown = (event) => {
       if (event.key === "Escape") requestClose();
     };
     window.addEventListener("keydown", handleKeyDown);
@@ -89,7 +89,7 @@ export default function VaultDocumentPreviewModal({
 
   const fileName = ensureVaultDownloadFileName(
     repairFilenameEncoding(file?.file_name),
-    file?.mime_type
+    file?.mime_type,
   );
   const isImage = IMAGE_MIMES.has(file?.mime_type);
   const isPdf = file?.mime_type === "application/pdf";
@@ -131,33 +131,33 @@ export default function VaultDocumentPreviewModal({
     };
   }, [hasMediaPreview, previewUrl]);
 
-  const handleDownload = useCallback(async event => {
-    event?.preventDefault?.();
-    if (!downloadUrl || downloading) return;
-    setDownloading(true);
-    try {
-      await downloadVaultFileFromUrl(downloadUrl, fileName, { mimeType: file?.mime_type });
-    } catch {
-      // Fallback navigation if blob download fails.
-      const anchor = document.createElement("a");
-      anchor.href = downloadUrl;
-      anchor.download = fileName;
-      anchor.rel = "noopener";
-      document.body.appendChild(anchor);
-      anchor.click();
-      anchor.remove();
-    } finally {
-      setDownloading(false);
-    }
-  }, [downloadUrl, downloading, fileName, file?.mime_type]);
+  const handleDownload = useCallback(
+    async (event) => {
+      event?.preventDefault?.();
+      if (!downloadUrl || downloading) return;
+      setDownloading(true);
+      try {
+        await downloadVaultFileFromUrl(downloadUrl, fileName, { mimeType: file?.mime_type });
+      } catch {
+        // Fallback navigation if blob download fails.
+        const anchor = document.createElement("a");
+        anchor.href = downloadUrl;
+        anchor.download = fileName;
+        anchor.rel = "noopener";
+        document.body.appendChild(anchor);
+        anchor.click();
+        anchor.remove();
+      } finally {
+        setDownloading(false);
+      }
+    },
+    [downloadUrl, downloading, fileName, file?.mime_type],
+  );
 
   if (!file) return null;
 
   const badgeClass = [styles.categoryBadge, categoryBadgeClassName].filter(Boolean).join(" ");
-  const previewBodyClass = [
-    styles.previewBody,
-    hasMediaPreview ? styles.previewBodyMedia : ""
-  ]
+  const previewBodyClass = [styles.previewBody, hasMediaPreview ? styles.previewBodyMedia : ""]
     .filter(Boolean)
     .join(" ");
   const metaDate = file.created_at ? formatDate(file.created_at) : "-";
@@ -172,7 +172,7 @@ export default function VaultDocumentPreviewModal({
     >
       <div
         className={`${styles.shell}${exiting ? ` ${styles.shellOut}` : ""}`}
-        onClick={e => e.stopPropagation()}
+        onClick={(e) => e.stopPropagation()}
         role="dialog"
         aria-modal="true"
         aria-labelledby="vault-preview-title"
@@ -182,10 +182,20 @@ export default function VaultDocumentPreviewModal({
             {fileName}
           </span>
           <div className={styles.headerActions}>
-            <button type="button" className={styles.downloadLink} onClick={handleDownload} disabled={downloading}>
+            <button
+              type="button"
+              className={styles.downloadLink}
+              onClick={handleDownload}
+              disabled={downloading}
+            >
               <Icon icon="mdi:download-outline" aria-hidden /> {labels.download}
             </button>
-            <button type="button" className={styles.closeBtn} onClick={requestClose} aria-label={labels.closeAria}>
+            <button
+              type="button"
+              className={styles.closeBtn}
+              onClick={requestClose}
+              aria-label={labels.closeAria}
+            >
               <FaTimes />
             </button>
           </div>
@@ -200,18 +210,30 @@ export default function VaultDocumentPreviewModal({
           ) : null}
           {hasMediaPreview && !mediaLoading && mediaError ? (
             <div className={styles.previewUnsupported}>
-              <Icon icon="mdi:file-alert-outline" className={styles.previewUnsupportedIcon} aria-hidden />
+              <Icon
+                icon="mdi:file-alert-outline"
+                className={styles.previewUnsupportedIcon}
+                aria-hidden
+              />
               <p>{labels.unsupported}</p>
               <button type="button" className={styles.unsupportedDownload} onClick={handleDownload}>
                 <Icon icon="mdi:download-outline" aria-hidden /> {labels.download}
               </button>
             </div>
           ) : null}
-          {isImage && resolvedMediaUrl ? <img src={resolvedMediaUrl} alt={fileName} className={styles.previewImage} /> : null}
-          {isPdf && resolvedMediaUrl ? <iframe src={resolvedMediaUrl} title={fileName} className={styles.previewPdf} /> : null}
+          {isImage && resolvedMediaUrl ? (
+            <img src={resolvedMediaUrl} alt={fileName} className={styles.previewImage} />
+          ) : null}
+          {isPdf && resolvedMediaUrl ? (
+            <iframe src={resolvedMediaUrl} title={fileName} className={styles.previewPdf} />
+          ) : null}
           {!hasMediaPreview ? (
             <div className={styles.previewUnsupported}>
-              <Icon icon="mdi:file-document-outline" className={styles.previewUnsupportedIcon} aria-hidden />
+              <Icon
+                icon="mdi:file-document-outline"
+                className={styles.previewUnsupportedIcon}
+                aria-hidden
+              />
               <p>{labels.unsupported}</p>
               <button type="button" className={styles.unsupportedDownload} onClick={handleDownload}>
                 <Icon icon="mdi:download-outline" aria-hidden /> {labels.download}
@@ -252,6 +274,6 @@ export default function VaultDocumentPreviewModal({
         </footer>
       </div>
     </div>,
-    document.getElementById("modal-root") || document.body
+    document.getElementById("modal-root") || document.body,
   );
 }

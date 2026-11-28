@@ -8,7 +8,7 @@ let editionPromise = null;
 const editionListeners = new Set();
 
 function notifyEditionListeners(next) {
-  editionListeners.forEach(listener => {
+  editionListeners.forEach((listener) => {
     try {
       listener(next);
     } catch {
@@ -26,27 +26,31 @@ function loadEditionOnce() {
   editionPromise = (async () => {
     try {
       const res = await fetch(`${API_BASE_URL}/edition`, {
-        credentials: "include"
+        credentials: "include",
       });
       if (!res.ok) throw new Error("edition unavailable");
       const data = await res.json();
-      const resolved = String(data?.edition || getEnvEdition()).toLowerCase() === "pro" ? "pro" : "community";
+      const resolved =
+        String(data?.edition || getEnvEdition()).toLowerCase() === "pro" ? "pro" : "community";
       editionCache = {
         edition: resolved,
         limits: data?.limits || null,
-        loaded: true
+        loaded: true,
       };
       if (process.env.NODE_ENV !== "production") {
         const envEd = getEnvEdition();
         if (envEd !== resolved) {
-          console.warn(`[Veritas] Frontend edition (.env=${envEd}) ≠ backend (/api/edition=${resolved}). ` + "The backend is authoritative · align REACT_APP_VERITAS_EDITION.");
+          console.warn(
+            `[Veritas] Frontend edition (.env=${envEd}) ≠ backend (/api/edition=${resolved}). ` +
+              "The backend is authoritative · align REACT_APP_VERITAS_EDITION.",
+          );
         }
       }
     } catch {
       editionCache = {
         edition: getEnvEdition(),
         limits: null,
-        loaded: true
+        loaded: true,
       };
     }
     notifyEditionListeners(editionCache);
@@ -63,7 +67,7 @@ export function useVeritasEdition() {
 
   useEffect(() => {
     let cancelled = false;
-    const apply = next => {
+    const apply = (next) => {
       if (cancelled || !next) return;
       setEdition(next.edition);
       setLimits(next.limits);
@@ -86,6 +90,6 @@ export function useVeritasEdition() {
     limits,
     loaded,
     isCommunity: isCommunityEdition(edition),
-    isPro: edition === "pro"
+    isPro: edition === "pro",
   };
 }

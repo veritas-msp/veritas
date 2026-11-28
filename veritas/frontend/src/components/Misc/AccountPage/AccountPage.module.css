@@ -1,5 +1,3 @@
-
-
 .kpiRow3 {
   grid-template-columns: repeat(3, minmax(0, 1fr));
 }
@@ -9,7 +7,10 @@
   pointer-events: none;
 }
 
-.kpiIcon_green { background: rgba(21, 209, 160, 0.12); color: #0d8a6a; }
+.kpiIcon_green {
+  background: rgba(21, 209, 160, 0.12);
+  color: #0d8a6a;
+}
 
 .contentScroll {
   flex: 1;

@@ -9,7 +9,7 @@ const CHECK_ICONS = {
   updates: "mdi:update",
   services: "mdi:cog-outline",
   online: "mdi:lan-connect",
-  disk: "mdi:harddisk"
+  disk: "mdi:harddisk",
 };
 
 function checkLabel(key, copy) {
@@ -22,22 +22,20 @@ function checkStatusMeta(check, copy) {
     return {
       tone: "good",
       label: copy?.statusOk || "OK",
-      detail: copy?.statusOkHint || ""
+      detail: copy?.statusOkHint || "",
     };
   }
   if (check?.ok === false) {
     return {
       tone: "bad",
       label: copy?.statusBad || "À traiter",
-      detail: check.weight
-        ? (copy?.formatPenalty?.(check.weight) || `−${check.weight}`)
-        : ""
+      detail: check.weight ? copy?.formatPenalty?.(check.weight) || `−${check.weight}` : "",
     };
   }
   return {
     tone: "unknown",
     label: copy?.statusUnknown || "—",
-    detail: copy?.statusUnknownHint || ""
+    detail: copy?.statusUnknownHint || "",
   };
 }
 
@@ -47,7 +45,7 @@ function ScoreChecksList({ checks, copy, className = "", itemClassName = "" }) {
   }
   return (
     <ul className={className || styles.scoreAsideChecks}>
-      {checks.map(check => {
+      {checks.map((check) => {
         const meta = checkStatusMeta(check, copy);
         return (
           <li
@@ -59,7 +57,9 @@ function ScoreChecksList({ checks, copy, className = "", itemClassName = "" }) {
             </span>
             <span className={styles.scoreAsideCheckBody}>
               <span className={styles.scoreAsideCheckLabel}>{checkLabel(check.key, copy)}</span>
-              {meta.detail ? <span className={styles.scoreAsideCheckDetail}>{meta.detail}</span> : null}
+              {meta.detail ? (
+                <span className={styles.scoreAsideCheckDetail}>{meta.detail}</span>
+              ) : null}
             </span>
             <span className={styles.scoreAsideCheckStatus}>{meta.label}</span>
           </li>
@@ -70,20 +70,23 @@ function ScoreChecksList({ checks, copy, className = "", itemClassName = "" }) {
 }
 
 /** Score card + criteria breakdown for the equipment dashboard right rail. */
-export function ScoreAside({
-  health,
-  copy
-}) {
+export function ScoreAside({ health, copy }) {
   if (!health) return null;
   const checks = Array.isArray(health.checks) ? health.checks : [];
   return (
-    <aside className={`${styles.scoreAside} ${styles[`scoreAside_${health.tone}`] || ""}`} aria-label={copy.scoreTitle}>
+    <aside
+      className={`${styles.scoreAside} ${styles[`scoreAside_${health.tone}`] || ""}`}
+      aria-label={copy.scoreTitle}
+    >
       <div className={styles.scoreAsideHero}>
-        <div className={styles.scoreAsideGrade} aria-hidden>{health.grade}</div>
+        <div className={styles.scoreAsideGrade} aria-hidden>
+          {health.grade}
+        </div>
         <div className={styles.scoreAsideBody}>
           <p className={styles.scoreAsideTitle}>{copy.scoreTitle}</p>
           <p className={styles.scoreAsideScore}>
-            {health.score}<span className={styles.scoreAsideOutOf}>/100</span>
+            {health.score}
+            <span className={styles.scoreAsideOutOf}>/100</span>
           </p>
           <div className={styles.scoreAsideMeter} aria-hidden>
             <div
@@ -108,12 +111,7 @@ export function ScoreAside({
 }
 
 /** Full-width horizontal score banner for the RMM synthesis top stack. */
-export function ScoreBanner({
-  health,
-  copy,
-  note = null,
-  noteTitle = null
-}) {
+export function ScoreBanner({ health, copy, note = null, noteTitle = null }) {
   if (!health && !note) return null;
   const checks = Array.isArray(health?.checks) ? health.checks : [];
   return (
@@ -123,11 +121,14 @@ export function ScoreBanner({
     >
       {health ? (
         <div className={styles.scoreBannerScore}>
-          <div className={styles.scoreBannerGrade} aria-hidden>{health.grade}</div>
+          <div className={styles.scoreBannerGrade} aria-hidden>
+            {health.grade}
+          </div>
           <div className={styles.scoreBannerScoreBody}>
             <p className={styles.scoreBannerTitle}>{copy.scoreTitle}</p>
             <p className={styles.scoreBannerValue}>
-              {health.score}<span className={styles.scoreAsideOutOf}>/100</span>
+              {health.score}
+              <span className={styles.scoreAsideOutOf}>/100</span>
             </p>
             <div className={styles.scoreBannerMeter} aria-hidden>
               <div

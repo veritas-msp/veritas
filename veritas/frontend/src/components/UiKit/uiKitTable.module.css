@@ -177,7 +177,16 @@
   width: 100%;
   border-collapse: collapse;
   table-layout: fixed;
-  font-family: var(--msp-font, system-ui, -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Segoe UI", sans-serif);
+  font-family: var(
+    --msp-font,
+    system-ui,
+    -apple-system,
+    BlinkMacSystemFont,
+    "SF Pro Text",
+    "SF Pro Display",
+    "Segoe UI",
+    sans-serif
+  );
   font-size: 14px;
   color: var(--msp-text);
 }

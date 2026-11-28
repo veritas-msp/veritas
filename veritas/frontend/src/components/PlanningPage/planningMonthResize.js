@@ -1,12 +1,7 @@
 import { computeMonthResizeRange } from "./planningEventMove";
 import { suppressPlanningEventClickBriefly } from "./planningDragFeedback";
 const RESIZE_BODY_CLASS = "planning-month-event-resizing";
-export function attachMonthEventResize({
-  event,
-  edge,
-  pointerEvent,
-  onResize
-}) {
+export function attachMonthEventResize({ event, edge, pointerEvent, onResize }) {
   if (!onResize) return;
   pointerEvent.stopPropagation();
   pointerEvent.preventDefault();
@@ -22,7 +17,7 @@ export function attachMonthEventResize({
   const dayWidth = rowBg.getBoundingClientRect().width / 7;
   let deltaDays = 0;
   document.body.classList.add(RESIZE_BODY_CLASS);
-  const onMove = moveEvent => {
+  const onMove = (moveEvent) => {
     deltaDays = Math.round((moveEvent.clientX - startX) / Math.max(dayWidth, 1));
   };
   const finishResize = () => {
@@ -36,7 +31,7 @@ export function attachMonthEventResize({
       onResize({
         event,
         start: range.start,
-        end: range.end
+        end: range.end,
       });
     }
     suppressPlanningEventClickBriefly();

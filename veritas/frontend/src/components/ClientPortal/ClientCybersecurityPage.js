@@ -9,24 +9,19 @@ import { usePortalDashboard } from "./usePortalDashboard";
 import ClientCybersecurityDetailView from "./ClientCybersecurityDetailView";
 
 export default function ClientCybersecurityPage() {
-  const {
-    dashboard: rawData,
-    scopedDashboard,
-    loading,
-    error
-  } = usePortalDashboard();
+  const { dashboard: rawData, scopedDashboard, loading, error } = usePortalDashboard();
   const data = scopedDashboard || rawData;
   const locale = useAppLocale();
   const copy = useMemo(() => getClientPortalCopy(locale), [locale]);
   const t = copy.cybersecurity;
 
   const antivirusItems = useMemo(() => {
-    const group = data?.cloudServices?.find(entry => entry.type === "antivirus");
+    const group = data?.cloudServices?.find((entry) => entry.type === "antivirus");
     return group?.items || [];
   }, [data?.cloudServices]);
 
   const antispamItems = useMemo(() => {
-    const group = data?.cloudServices?.find(entry => entry.type === "antispam");
+    const group = data?.cloudServices?.find((entry) => entry.type === "antispam");
     return group?.items || [];
   }, [data?.cloudServices]);
 

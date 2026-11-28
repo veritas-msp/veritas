@@ -29,7 +29,7 @@ async function fetchClientTickets(clientId, signal) {
   for (let offset = 0; offset < 800; offset += pageSize) {
     const payload = await fetchTickets(
       { clientId, includeClosed: true, limit: pageSize, offset },
-      { signal }
+      { signal },
     );
     const rows = parseTicketList(payload);
     all.push(...rows);
@@ -48,10 +48,10 @@ export async function fetchSupportSummary(client, signal) {
   try {
     const tickets = await fetchClientTickets(clientId, signal);
     const periodTickets = tickets
-      .filter(t => !isSalesTicket(t))
-      .filter(t => isDateWithinPeriod(ticketCreatedAt(t), start, end));
-    const open = periodTickets.filter(t => !isClosedStatus(t.status || t.etat));
-    const highPriority = periodTickets.filter(t => {
+      .filter((t) => !isSalesTicket(t))
+      .filter((t) => isDateWithinPeriod(ticketCreatedAt(t), start, end));
+    const open = periodTickets.filter((t) => !isClosedStatus(t.status || t.etat));
+    const highPriority = periodTickets.filter((t) => {
       const p = String(t.priority || t.priorite || "").toLowerCase();
       return p === "high" || p === "urgent";
     });
@@ -59,7 +59,7 @@ export async function fetchSupportSummary(client, signal) {
       total: periodTickets.length,
       open: open.length,
       closed: periodTickets.length - open.length,
-      highPriority: highPriority.length
+      highPriority: highPriority.length,
     };
   } catch {
     return { total: 0, open: 0, closed: 0, highPriority: 0 };

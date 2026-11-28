@@ -9,7 +9,7 @@ import {
   REPORT_TOPIC_COMING_SOON,
   MODULE_LABELS,
   MODULE_ICONS,
-  isMonitoringModuleAvailable
+  isMonitoringModuleAvailable,
 } from "./monitoring/MonitoringSteps";
 import ConfirmModal from "../Misc/ConfirmModal/ConfirmModal";
 import styles from "./SupervisionPeriodGate.module.css";
@@ -22,7 +22,7 @@ function TopicIconButton({
   label,
   soonLabel,
   onToggle,
-  index = 0
+  index = 0,
 }) {
   const disabled = !available || comingSoon;
 
@@ -69,10 +69,12 @@ function presetRange(key, now = new Date()) {
 }
 
 function detectPreset(startDate, endDate) {
-  return ["7d", "30d", "thisMonth", "lastMonth"].find(key => {
-    const range = presetRange(key);
-    return range.startDate === startDate && range.endDate === endDate;
-  }) || null;
+  return (
+    ["7d", "30d", "thisMonth", "lastMonth"].find((key) => {
+      const range = presetRange(key);
+      return range.startDate === startDate && range.endDate === endDate;
+    }) || null
+  );
 }
 
 export default function SupervisionPeriodGate({
@@ -81,7 +83,7 @@ export default function SupervisionPeriodGate({
   client,
   onBack,
   onConfirm,
-  confirming = false
+  confirming = false,
 }) {
   const defaults = useMemo(() => getDefaultSupervisionPeriod(), []);
   const [startDate, setStartDate] = useState(defaults.startDate);
@@ -92,7 +94,8 @@ export default function SupervisionPeriodGate({
   const [disclaimerOpen, setDisclaimerOpen] = useState(false);
   const initializedSelection = useRef(false);
   const typeIconRef = useRef(null);
-  const clientLabel = client?.name || client?.nom || (client?.id ? copy.create.getClientLabel(client.id) : "—");
+  const clientLabel =
+    client?.name || client?.nom || (client?.id ? copy.create.getClientLabel(client.id) : "—");
   const periodCopy = copy.supervisionBuilder || {};
   const periodValid = Boolean(startDate && endDate && startDate <= endDate);
   const activePreset = detectPreset(startDate, endDate);
@@ -106,24 +109,27 @@ export default function SupervisionPeriodGate({
     const ac = new AbortController();
     setLoadingTopics(true);
     fetchClientModules(clientId, { signal: ac.signal })
-      .then(data => {
+      .then((data) => {
         if (ac.signal.aborted) return;
         const next = {
           ...client,
           equipements: data?.equipements || client?.equipements || {},
-          modules_monitoring: data?.modules_monitoring || client?.modules_monitoring || {}
+          modules_monitoring: data?.modules_monitoring || client?.modules_monitoring || {},
         };
         setPreviewClient(next);
         if (!initializedSelection.current) {
           initializedSelection.current = true;
-          setSelected(new Set(
-            REPORT_TOPIC_KEYS.filter(
-              key => !REPORT_TOPIC_COMING_SOON.has(key) && isMonitoringModuleAvailable(next, key)
-            )
-          ));
+          setSelected(
+            new Set(
+              REPORT_TOPIC_KEYS.filter(
+                (key) =>
+                  !REPORT_TOPIC_COMING_SOON.has(key) && isMonitoringModuleAvailable(next, key),
+              ),
+            ),
+          );
         }
       })
-      .catch(err => {
+      .catch((err) => {
         if (err?.name === "AbortError") return;
         setPreviewClient(client || null);
       })
@@ -134,24 +140,26 @@ export default function SupervisionPeriodGate({
   }, [client]);
 
   const availableKeys = useMemo(
-    () => REPORT_TOPIC_KEYS.filter(
-      key => !REPORT_TOPIC_COMING_SOON.has(key) && isMonitoringModuleAvailable(previewClient, key)
-    ),
-    [previewClient]
+    () =>
+      REPORT_TOPIC_KEYS.filter(
+        (key) =>
+          !REPORT_TOPIC_COMING_SOON.has(key) && isMonitoringModuleAvailable(previewClient, key),
+      ),
+    [previewClient],
   );
   const soonLabel = copy?.create?.badgeSoon || periodCopy.badgeSoon || "Bientôt";
   const selectedAvailable = useMemo(
-    () => [...selected].filter(key => availableKeys.includes(key)),
-    [selected, availableKeys]
+    () => [...selected].filter((key) => availableKeys.includes(key)),
+    [selected, availableKeys],
   );
   const canStart = periodValid && (availableKeys.length === 0 || selectedAvailable.length > 0);
   const groupLabels = {
     infrastructure: periodCopy.groupInfrastructure,
     cyber: periodCopy.groupCyber,
-    cloud: periodCopy.groupCloud
+    cloud: periodCopy.groupCloud,
   };
 
-  const applyPreset = key => {
+  const applyPreset = (key) => {
     const range = presetRange(key);
     setStartDate(range.startDate);
     setEndDate(range.endDate);
@@ -159,7 +167,7 @@ export default function SupervisionPeriodGate({
 
   const toggleTopic = (key, available) => {
     if (!available) return;
-    setSelected(prev => {
+    setSelected((prev) => {
       const next = new Set(prev);
       if (next.has(key)) next.delete(key);
       else next.add(key);
@@ -182,7 +190,7 @@ export default function SupervisionPeriodGate({
     onConfirm?.({
       startDate,
       endDate,
-      selectedModules: selectedAvailable
+      selectedModules: selectedAvailable,
     });
   };
 
@@ -191,7 +199,9 @@ export default function SupervisionPeriodGate({
       <div className={`${styles.shell} ${styles.stageFade}`}>
         <header className={`${styles.hero} ${styles.fadeIn}`} style={{ "--fade-i": 0 }}>
           <h1 className={styles.heroTitle}>
-            <span className={styles.heroTitleText}>{periodCopy.initTitle || reportType?.title}</span>
+            <span className={styles.heroTitleText}>
+              {periodCopy.initTitle || reportType?.title}
+            </span>
             {/* Noto Emoji Animation, CC BY 4.0 — https://googlefonts.github.io/noto-emoji-animation/ */}
             <img
               className={styles.heroEmoji}
@@ -230,7 +240,7 @@ export default function SupervisionPeriodGate({
                     type="date"
                     value={startDate}
                     max={endDate || undefined}
-                    onChange={event => setStartDate(event.target.value)}
+                    onChange={(event) => setStartDate(event.target.value)}
                   />
                 </label>
                 <label className={styles.dateField}>
@@ -240,7 +250,7 @@ export default function SupervisionPeriodGate({
                     type="date"
                     value={endDate}
                     min={startDate || undefined}
-                    onChange={event => setEndDate(event.target.value)}
+                    onChange={(event) => setEndDate(event.target.value)}
                   />
                 </label>
               </div>
@@ -249,7 +259,7 @@ export default function SupervisionPeriodGate({
                   ["7d", periodCopy.preset7d],
                   ["30d", periodCopy.preset30d],
                   ["thisMonth", periodCopy.presetThisMonth],
-                  ["lastMonth", periodCopy.presetLastMonth]
+                  ["lastMonth", periodCopy.presetLastMonth],
                 ].map(([key, label], presetIndex) => (
                   <button
                     key={key}
@@ -327,7 +337,12 @@ export default function SupervisionPeriodGate({
               <Icon icon="mdi:arrow-left" aria-hidden />
               {copy.wizard.back}
             </button>
-            <button type="button" className={styles.primaryBtn} disabled={!canStart || confirming} onClick={handleConfirm}>
+            <button
+              type="button"
+              className={styles.primaryBtn}
+              disabled={!canStart || confirming}
+              onClick={handleConfirm}
+            >
               {confirming ? (
                 <>
                   <Icon icon="mdi:loading" className={styles.spin} aria-hidden />

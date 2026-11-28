@@ -3,7 +3,7 @@ export function isMicrosoftTenantIssue(row) {
   if (row.status === "inactif") return true;
   if (row.mfaAdminPct != null && row.mfaAdminPct < 80) return true;
   if (row.secureScoreCurrent != null && row.secureScoreMax > 0) {
-    const pct = Math.round(row.secureScoreCurrent / row.secureScoreMax * 100);
+    const pct = Math.round((row.secureScoreCurrent / row.secureScoreMax) * 100);
     if (pct < 60) return true;
   }
   return false;
@@ -21,7 +21,7 @@ export function buildMicrosoftTenantFleetStats(rows = []) {
   let userTotal = 0;
   let scoreCurrent = 0;
   let scoreMax = 0;
-  list.forEach(row => {
+  list.forEach((row) => {
     if (row.clientId != null) clientIds.add(row.clientId);
     licenseTotal += toCount(row.totalLicenses);
     userTotal += toCount(row.userCount);
@@ -32,11 +32,15 @@ export function buildMicrosoftTenantFleetStats(rows = []) {
       scoreMax += max;
     }
   });
-  const active = list.filter(row => row.status === "actif").length;
+  const active = list.filter((row) => row.status === "actif").length;
   const inactive = list.length - active;
   const issues = list.filter(isMicrosoftTenantIssue).length;
-  const healthScore = list.length === 0 ? null : Math.max(0, Math.min(100, Math.round((list.length - issues) / list.length * 100)));
-  const globalScore = scoreMax > 0 ? Math.max(0, Math.min(100, Math.round(scoreCurrent / scoreMax * 100))) : null;
+  const healthScore =
+    list.length === 0
+      ? null
+      : Math.max(0, Math.min(100, Math.round(((list.length - issues) / list.length) * 100)));
+  const globalScore =
+    scoreMax > 0 ? Math.max(0, Math.min(100, Math.round((scoreCurrent / scoreMax) * 100))) : null;
   return {
     total: list.length,
     clients: clientIds.size,
@@ -46,7 +50,7 @@ export function buildMicrosoftTenantFleetStats(rows = []) {
     healthScore,
     licenseTotal,
     userTotal,
-    globalScore
+    globalScore,
   };
 }
 

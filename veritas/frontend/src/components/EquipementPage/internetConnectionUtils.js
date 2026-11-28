@@ -1,132 +1,179 @@
-export const INTERNET_DEBIT_PRESETS = ["10 Mbps", "20 Mbps", "25 Mbps", "50 Mbps", "100 Mbps", "200 Mbps", "300 Mbps", "500 Mbps", "1 Gbps", "2 Gbps", "5 Gbps", "10 Gbps"];
-export const INTERNET_CONNECTION_TYPE_CATEGORIES = [{
-  id: "wired",
-  label: "Wired",
-  typeIds: ["Fibre", "Câble", "ADSL", "SDSL", "VDSL"]
-}, {
-  id: "wireless",
-  label: "Wireless",
-  typeIds: ["4G", "5G", "Radio"]
-}, {
-  id: "satellite",
-  label: "Satellite",
-  typeIds: ["Satellite"]
-}, {
-  id: "sdwan",
-  label: "SD-WAN",
-  typeIds: ["SD-WAN"]
-}, {
-  id: "other",
-  label: "Other",
-  typeIds: ["Autre"]
-}];
-export const INTERNET_CONNECTION_TYPES = [{
-  id: "Fibre",
-  label: "Fiber",
-  icon: "streamline-ultimate:fiber-access-1",
-  category: "wired"
-}, {
-  id: "ADSL",
-  label: "ADSL",
-  icon: "mdi:ethernet-cable",
-  category: "wired"
-}, {
-  id: "SDSL",
-  label: "SDSL",
-  icon: "mdi:ethernet",
-  category: "wired"
-}, {
-  id: "VDSL",
-  label: "VDSL",
-  icon: "mdi:ethernet-cable",
-  category: "wired"
-}, {
-  id: "4G",
-  label: "4G",
-  icon: "material-symbols:4g-mobiledata-badge",
-  category: "wireless"
-}, {
-  id: "5G",
-  label: "5G",
-  icon: "material-symbols:5g-mobiledata-badge",
-  category: "wireless"
-}, {
-  id: "Satellite",
-  label: "Satellite",
-  icon: "tabler:satellite",
-  category: "satellite"
-}, {
-  id: "Câble",
-  label: "Cable",
-  icon: "mdi:ethernet-cable",
-  category: "wired"
-}, {
-  id: "Radio",
-  label: "Radio",
-  icon: "mdi:radio-tower",
-  category: "wireless"
-}, {
-  id: "SD-WAN",
-  label: "SD-WAN",
-  icon: "mdi:wan",
-  category: "sdwan"
-}, {
-  id: "Autre",
-  label: "Other",
-  icon: "mdi:router-wireless",
-  category: "other"
-}];
+export const INTERNET_DEBIT_PRESETS = [
+  "10 Mbps",
+  "20 Mbps",
+  "25 Mbps",
+  "50 Mbps",
+  "100 Mbps",
+  "200 Mbps",
+  "300 Mbps",
+  "500 Mbps",
+  "1 Gbps",
+  "2 Gbps",
+  "5 Gbps",
+  "10 Gbps",
+];
+export const INTERNET_CONNECTION_TYPE_CATEGORIES = [
+  {
+    id: "wired",
+    label: "Wired",
+    typeIds: ["Fibre", "Câble", "ADSL", "SDSL", "VDSL"],
+  },
+  {
+    id: "wireless",
+    label: "Wireless",
+    typeIds: ["4G", "5G", "Radio"],
+  },
+  {
+    id: "satellite",
+    label: "Satellite",
+    typeIds: ["Satellite"],
+  },
+  {
+    id: "sdwan",
+    label: "SD-WAN",
+    typeIds: ["SD-WAN"],
+  },
+  {
+    id: "other",
+    label: "Other",
+    typeIds: ["Autre"],
+  },
+];
+export const INTERNET_CONNECTION_TYPES = [
+  {
+    id: "Fibre",
+    label: "Fiber",
+    icon: "streamline-ultimate:fiber-access-1",
+    category: "wired",
+  },
+  {
+    id: "ADSL",
+    label: "ADSL",
+    icon: "mdi:ethernet-cable",
+    category: "wired",
+  },
+  {
+    id: "SDSL",
+    label: "SDSL",
+    icon: "mdi:ethernet",
+    category: "wired",
+  },
+  {
+    id: "VDSL",
+    label: "VDSL",
+    icon: "mdi:ethernet-cable",
+    category: "wired",
+  },
+  {
+    id: "4G",
+    label: "4G",
+    icon: "material-symbols:4g-mobiledata-badge",
+    category: "wireless",
+  },
+  {
+    id: "5G",
+    label: "5G",
+    icon: "material-symbols:5g-mobiledata-badge",
+    category: "wireless",
+  },
+  {
+    id: "Satellite",
+    label: "Satellite",
+    icon: "tabler:satellite",
+    category: "satellite",
+  },
+  {
+    id: "Câble",
+    label: "Cable",
+    icon: "mdi:ethernet-cable",
+    category: "wired",
+  },
+  {
+    id: "Radio",
+    label: "Radio",
+    icon: "mdi:radio-tower",
+    category: "wireless",
+  },
+  {
+    id: "SD-WAN",
+    label: "SD-WAN",
+    icon: "mdi:wan",
+    category: "sdwan",
+  },
+  {
+    id: "Autre",
+    label: "Other",
+    icon: "mdi:router-wireless",
+    category: "other",
+  },
+];
 export function getInternetConnectionTypesByCategory(formCopy = null) {
-  const byId = new Map(INTERNET_CONNECTION_TYPES.map(entry => [entry.id, entry]));
+  const byId = new Map(INTERNET_CONNECTION_TYPES.map((entry) => [entry.id, entry]));
   const categoryLabels = formCopy?.internetConnectionCategories || {};
   const typeLabels = formCopy?.internetConnectionTypes || {};
-  return INTERNET_CONNECTION_TYPE_CATEGORIES.map(category => ({
+  return INTERNET_CONNECTION_TYPE_CATEGORIES.map((category) => ({
     ...category,
     label: categoryLabels[category.id] || category.label,
-    types: category.typeIds.map(typeId => {
-      const entry = byId.get(typeId);
-      if (!entry) return null;
-      return {
-        ...entry,
-        label: typeLabels[entry.id] || entry.label
-      };
-    }).filter(Boolean)
-  })).filter(category => category.types.length > 0);
+    types: category.typeIds
+      .map((typeId) => {
+        const entry = byId.get(typeId);
+        if (!entry) return null;
+        return {
+          ...entry,
+          label: typeLabels[entry.id] || entry.label,
+        };
+      })
+      .filter(Boolean),
+  })).filter((category) => category.types.length > 0);
 }
-export const INTERNET_DEBIT_QUICK = ["20 Mbps", "100 Mbps", "200 Mbps", "500 Mbps", "1 Gbps", "2 Gbps"];
+export const INTERNET_DEBIT_QUICK = [
+  "20 Mbps",
+  "100 Mbps",
+  "200 Mbps",
+  "500 Mbps",
+  "1 Gbps",
+  "2 Gbps",
+];
 export const INTERNET_DEBIT_DOWNLOAD_QUICK = INTERNET_DEBIT_QUICK;
 export const INTERNET_DEBIT_UPLOAD_QUICK = INTERNET_DEBIT_QUICK;
 export function getInternetConnectionTypeDef(typeId, formCopy = null) {
   const normalized = String(typeId || "").trim();
-  const base = INTERNET_CONNECTION_TYPES.find(entry => entry.id === normalized) || INTERNET_CONNECTION_TYPES.find(entry => entry.id === "Autre");
+  const base =
+    INTERNET_CONNECTION_TYPES.find((entry) => entry.id === normalized) ||
+    INTERNET_CONNECTION_TYPES.find((entry) => entry.id === "Autre");
   if (!formCopy?.internetConnectionTypes) return base;
   return {
     ...base,
-    label: formCopy.internetConnectionTypes[base.id] || base.label
+    label: formCopy.internetConnectionTypes[base.id] || base.label,
   };
 }
 function hasInternetFieldValue(value) {
   return Boolean(String(value ?? "").trim());
 }
-export function buildInternetSectionNavMeta(values = {}, {
-  isAddMode = true,
-  includeIdentity = false
-} = {}) {
+export function buildInternetSectionNavMeta(
+  values = {},
+  { isAddMode = true, includeIdentity = false } = {},
+) {
   const type = String(values.type ?? values.internetType ?? "").trim();
   const ipNonFixe = Boolean(values.ipNonFixe);
   const complete = {
     internetType: Boolean(type),
     internetLink: hasInternetFieldValue(values.fournisseur),
     internetNetwork: ipNonFixe || hasInternetFieldValue(values.ip),
-    internetContract: hasInternetFieldValue(values.numeroLigne) && hasInternetFieldValue(values.referenceContrat) && hasInternetFieldValue(values.supportTelephone) && hasInternetFieldValue(values.dateMiseEnService) && hasInternetFieldValue(values.boxModele),
-    internetNotes: hasInternetFieldValue(values.commentaire)
+    internetContract:
+      hasInternetFieldValue(values.numeroLigne) &&
+      hasInternetFieldValue(values.referenceContrat) &&
+      hasInternetFieldValue(values.supportTelephone) &&
+      hasInternetFieldValue(values.dateMiseEnService) &&
+      hasInternetFieldValue(values.boxModele),
+    internetNotes: hasInternetFieldValue(values.commentaire),
   };
   const requiredIncomplete = {
     internetType: !type,
     internetLink: !hasInternetFieldValue(values.fournisseur),
     internetNetwork: !ipNonFixe && !hasInternetFieldValue(values.ip),
     internetContract: false,
-    internetNotes: false
+    internetNotes: false,
   };
   if (includeIdentity) {
     complete.identity = hasInternetFieldValue(values.name);
@@ -134,13 +181,13 @@ export function buildInternetSectionNavMeta(values = {}, {
   }
   return {
     complete,
-    requiredIncomplete
+    requiredIncomplete,
   };
 }
 export function buildInternetDraftSectionMeta(values = {}) {
   return buildInternetSectionNavMeta(values, {
     isAddMode: true,
-    includeIdentity: false
+    includeIdentity: false,
   }).complete;
 }
 export function createEmptyInternetConnection(type = "", site = "") {
@@ -160,7 +207,7 @@ export function createEmptyInternetConnection(type = "", site = "") {
     dateMiseEnService: "",
     boxModele: "",
     gateway: "",
-    commentaire: ""
+    commentaire: "",
   };
 }
 export function formatInternetDebitDisplay(item) {
@@ -191,7 +238,7 @@ export function syncInternetLegacyDebit(values = {}) {
   }
   return {
     ...values,
-    debit
+    debit,
   };
 }
 export function readInternetConnectionFields(source) {
@@ -216,6 +263,6 @@ export function readInternetConnectionFields(source) {
     dateMiseEnService: source.dateMiseEnService ?? "",
     boxModele: source.boxModele ?? "",
     gateway: source.gateway ?? "",
-    commentaire: source.commentaire ?? ""
+    commentaire: source.commentaire ?? "",
   };
 }

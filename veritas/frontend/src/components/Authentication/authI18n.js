@@ -4,43 +4,47 @@ const AUTH_COPY = {
     views: {
       login: {
         title: "Connexion",
-        sub: "Accédez à votre espace de gestion."
+        sub: "Accédez à votre espace de gestion.",
       },
       forgot: {
         title: "Mot de passe oublié",
-        sub: "Saisissez votre email. Un lien de réinitialisation vous sera envoyé, pour un compte agent ou portail client."
-      }
+        sub: "Saisissez votre email. Un lien de réinitialisation vous sera envoyé, pour un compte agent ou portail client.",
+      },
     },
     panel: {
       agent: {
         headlineLine1: "Pilotez votre infrastructure,",
         headlineLine2: "en toute clarté.",
         sub: "Plateforme MSP centralisée pour la supervision, la gestion des clients et le suivi opérationnel.",
-        features: ["Supervision des équipements", "Gestion clients & contrats", "Alertes & rapports en temps réel"]
+        features: [
+          "Supervision des équipements",
+          "Gestion clients & contrats",
+          "Alertes & rapports en temps réel",
+        ],
       },
       client: {
         headlineLine1: "Votre espace entreprise,",
         headlineLine2: "à portée de main.",
         sub: "Accédez à vos équipements, documents et tickets depuis votre portail dédié.",
-        features: ["Vue de vos équipements", "Vos tickets en cours", "Vos documents & rapports"]
+        features: ["Vue de vos équipements", "Vos tickets en cours", "Vos documents & rapports"],
       },
       forgot: {
         headlineLine1: "Récupérez l'accès",
         headlineLine2: "à votre compte.",
         sub: "Réinitialisation disponible pour les agents et les contacts du portail client.",
-        features: ["Lien sécurisé par email", "Valable 15 minutes", "Tous les types de compte"]
-      }
+        features: ["Lien sécurisé par email", "Valable 15 minutes", "Tous les types de compte"],
+      },
     },
     accountToggle: {
       agent: "Agent",
-      client: "Espace client"
+      client: "Espace client",
     },
     back: "Retour",
     mfa: {
       title: "Vérification MFA",
       sub: "Saisissez le code à 6 chiffres de votre application d'authentification.",
       codeLabel: "Code d'authentification",
-      submit: "Valider"
+      submit: "Valider",
     },
     fields: {
       email: "Email",
@@ -49,27 +53,27 @@ const AUTH_COPY = {
       login: "Se connecter",
       forgotPassword: "Mot de passe oublié",
       sendLink: "Envoyer le lien",
-      showPassword: "Afficher le mot de passe"
+      showPassword: "Afficher le mot de passe",
     },
     placeholders: {
       email: "vous@entreprise.com",
       emailAgent: "prenom.nom@entreprise.com",
-      emailClient: "contact@votreentreprise.com"
+      emailClient: "contact@votreentreprise.com",
     },
     boot: {
       redirectSetup: "Redirection vers l'assistant d'installation…",
       checkingSetup: "Vérification de l'installation…",
-      checkingService: "Vérification de la disponibilité du service…"
+      checkingService: "Vérification de la disponibilité du service…",
     },
     toasts: {
       forgotSuccess: "Si ce compte existe, un email a été envoyé.",
-      forgotError: "Erreur lors de l'envoi du mail."
+      forgotError: "Erreur lors de l'envoi du mail.",
     },
     status: {
       title: "État système",
       api: "API",
       database: "Base de données",
-      checkedAt: "Vérifié à {time}"
+      checkedAt: "Vérifié à {time}",
     },
     footer: "Veritas MSP · Conçu par Lucas Goulinet",
     reset: {
@@ -86,7 +90,7 @@ const AUTH_COPY = {
       newPassword: "Nouveau mot de passe",
       confirmPassword: "Confirmer le mot de passe",
       submit: "Réinitialiser",
-      saving: "Enregistrement..."
+      saving: "Enregistrement...",
     },
     outage: {
       title: "Maintenance en cours",
@@ -96,50 +100,54 @@ const AUTH_COPY = {
       dbUnavailable: "Base de données indisponible",
       retry: "Réessayer",
       retrying: "Vérification…",
-      lastCheck: "Dernière vérification à {time}"
-    }
+      lastCheck: "Dernière vérification à {time}",
+    },
   },
   en: {
     views: {
       login: {
         title: "Sign in",
-        sub: "Access your management workspace."
+        sub: "Access your management workspace.",
       },
       forgot: {
         title: "Forgot password",
-        sub: "Enter your email. A reset link will be sent for agent and client portal accounts alike."
-      }
+        sub: "Enter your email. A reset link will be sent for agent and client portal accounts alike.",
+      },
     },
     panel: {
       agent: {
         headlineLine1: "Run your infrastructure,",
         headlineLine2: "with full clarity.",
         sub: "Centralized MSP platform for monitoring, client management, and operational tracking.",
-        features: ["Equipment monitoring", "Client & contract management", "Real-time alerts & reports"]
+        features: [
+          "Equipment monitoring",
+          "Client & contract management",
+          "Real-time alerts & reports",
+        ],
       },
       client: {
         headlineLine1: "Your company portal,",
         headlineLine2: "at your fingertips.",
         sub: "Access your equipment, documents, and tickets from your dedicated portal.",
-        features: ["View your equipment", "Your open tickets", "Your documents & reports"]
+        features: ["View your equipment", "Your open tickets", "Your documents & reports"],
       },
       forgot: {
         headlineLine1: "Recover access",
         headlineLine2: "to your account.",
         sub: "Password reset works for agents and client portal contacts.",
-        features: ["Secure email link", "Valid for 15 minutes", "Any account type"]
-      }
+        features: ["Secure email link", "Valid for 15 minutes", "Any account type"],
+      },
     },
     accountToggle: {
       agent: "Agent",
-      client: "Client portal"
+      client: "Client portal",
     },
     back: "Back",
     mfa: {
       title: "MFA verification",
       sub: "Enter the 6-digit code from your authenticator app.",
       codeLabel: "Authentication code",
-      submit: "Verify"
+      submit: "Verify",
     },
     fields: {
       email: "Email",
@@ -148,27 +156,27 @@ const AUTH_COPY = {
       login: "Sign in",
       forgotPassword: "Forgot password",
       sendLink: "Send reset link",
-      showPassword: "Show password"
+      showPassword: "Show password",
     },
     placeholders: {
       email: "you@company.com",
       emailAgent: "firstname.lastname@company.com",
-      emailClient: "contact@yourcompany.com"
+      emailClient: "contact@yourcompany.com",
     },
     boot: {
       redirectSetup: "Redirecting to setup wizard…",
       checkingSetup: "Checking installation…",
-      checkingService: "Checking service availability…"
+      checkingService: "Checking service availability…",
     },
     toasts: {
       forgotSuccess: "If this account exists, an email has been sent.",
-      forgotError: "Error sending the email."
+      forgotError: "Error sending the email.",
     },
     status: {
       title: "System status",
       api: "API",
       database: "Database",
-      checkedAt: "Checked at {time}"
+      checkedAt: "Checked at {time}",
     },
     footer: "Veritas MSP · Built by Lucas Goulinet",
     reset: {
@@ -185,7 +193,7 @@ const AUTH_COPY = {
       newPassword: "New password",
       confirmPassword: "Confirm password",
       submit: "Reset password",
-      saving: "Saving..."
+      saving: "Saving...",
     },
     outage: {
       title: "Maintenance in progress",
@@ -195,50 +203,54 @@ const AUTH_COPY = {
       dbUnavailable: "Database unavailable",
       retry: "Retry",
       retrying: "Checking…",
-      lastCheck: "Last check at {time}"
-    }
+      lastCheck: "Last check at {time}",
+    },
   },
   de: {
     views: {
       login: {
         title: "Anmeldung",
-        sub: "Greifen Sie auf Ihren Verwaltungsbereich zu."
+        sub: "Greifen Sie auf Ihren Verwaltungsbereich zu.",
       },
       forgot: {
         title: "Passwort vergessen",
-        sub: "Geben Sie Ihre E-Mail ein. Ein Zurücksetzungslink wird gesendet – für Agenten und Kundenportal-Konten."
-      }
+        sub: "Geben Sie Ihre E-Mail ein. Ein Zurücksetzungslink wird gesendet – für Agenten und Kundenportal-Konten.",
+      },
     },
     panel: {
       agent: {
         headlineLine1: "Steuern Sie Ihre Infrastruktur",
         headlineLine2: "mit voller Übersicht.",
         sub: "Zentrale MSP-Plattform für Überwachung, Kundenverwaltung und operatives Tracking.",
-        features: ["Geräteüberwachung", "Kunden- & Vertragsverwaltung", "Echtzeit-Alerts & Berichte"]
+        features: [
+          "Geräteüberwachung",
+          "Kunden- & Vertragsverwaltung",
+          "Echtzeit-Alerts & Berichte",
+        ],
       },
       client: {
         headlineLine1: "Ihr Unternehmensportal,",
         headlineLine2: "immer griffbereit.",
         sub: "Greifen Sie auf Geräte, Dokumente und Tickets in Ihrem Portal zu.",
-        features: ["Ihre Geräte", "Ihre offenen Tickets", "Ihre Dokumente & Berichte"]
+        features: ["Ihre Geräte", "Ihre offenen Tickets", "Ihre Dokumente & Berichte"],
       },
       forgot: {
         headlineLine1: "Zugriff auf Ihr",
         headlineLine2: "Konto wiederherstellen.",
         sub: "Die Zurücksetzung funktioniert für Agenten und Kundenportal-Kontakte.",
-        features: ["Sicherer E-Mail-Link", "15 Minuten gültig", "Alle Kontotypen"]
-      }
+        features: ["Sicherer E-Mail-Link", "15 Minuten gültig", "Alle Kontotypen"],
+      },
     },
     accountToggle: {
       agent: "Agent",
-      client: "Kundenportal"
+      client: "Kundenportal",
     },
     back: "Zurück",
     mfa: {
       title: "MFA-Verifizierung",
       sub: "Geben Sie den 6-stelligen Code aus Ihrer Authenticator-App ein.",
       codeLabel: "Authentifizierungscode",
-      submit: "Bestätigen"
+      submit: "Bestätigen",
     },
     fields: {
       email: "E-Mail",
@@ -247,27 +259,27 @@ const AUTH_COPY = {
       login: "Anmelden",
       forgotPassword: "Passwort vergessen",
       sendLink: "Link senden",
-      showPassword: "Passwort anzeigen"
+      showPassword: "Passwort anzeigen",
     },
     placeholders: {
       email: "sie@unternehmen.de",
       emailAgent: "vorname.nachname@unternehmen.de",
-      emailClient: "kontakt@ihreunternehmen.de"
+      emailClient: "kontakt@ihreunternehmen.de",
     },
     boot: {
       redirectSetup: "Weiterleitung zum Setup-Assistenten…",
       checkingSetup: "Installation wird geprüft…",
-      checkingService: "Verfügbarkeit des Dienstes wird geprüft…"
+      checkingService: "Verfügbarkeit des Dienstes wird geprüft…",
     },
     toasts: {
       forgotSuccess: "Falls dieses Konto existiert, wurde eine E-Mail gesendet.",
-      forgotError: "Fehler beim Senden der E-Mail."
+      forgotError: "Fehler beim Senden der E-Mail.",
     },
     status: {
       title: "Systemstatus",
       api: "API",
       database: "Datenbank",
-      checkedAt: "Geprüft um {time}"
+      checkedAt: "Geprüft um {time}",
     },
     footer: "Veritas MSP · Entwickelt von Lucas Goulinet",
     reset: {
@@ -284,7 +296,7 @@ const AUTH_COPY = {
       newPassword: "Neues Passwort",
       confirmPassword: "Passwort bestätigen",
       submit: "Zurücksetzen",
-      saving: "Speichern..."
+      saving: "Speichern...",
     },
     outage: {
       title: "Wartung läuft",
@@ -294,50 +306,54 @@ const AUTH_COPY = {
       dbUnavailable: "Datenbank nicht verfügbar",
       retry: "Erneut versuchen",
       retrying: "Prüfung…",
-      lastCheck: "Letzte Prüfung um {time}"
-    }
+      lastCheck: "Letzte Prüfung um {time}",
+    },
   },
   it: {
     views: {
       login: {
         title: "Accesso",
-        sub: "Accedi al tuo spazio di gestione."
+        sub: "Accedi al tuo spazio di gestione.",
       },
       forgot: {
         title: "Password dimenticata",
-        sub: "Inserisci la tua email. Ti invieremo un link di reimpostazione, per account agente o portale clienti."
-      }
+        sub: "Inserisci la tua email. Ti invieremo un link di reimpostazione, per account agente o portale clienti.",
+      },
     },
     panel: {
       agent: {
         headlineLine1: "Gestisci la tua infrastruttura",
         headlineLine2: "con piena chiarezza.",
         sub: "Piattaforma MSP centralizzata per monitoraggio, gestione clienti e operatività.",
-        features: ["Monitoraggio equipaggiamenti", "Gestione clienti e contratti", "Avvisi e report in tempo reale"]
+        features: [
+          "Monitoraggio equipaggiamenti",
+          "Gestione clienti e contratti",
+          "Avvisi e report in tempo reale",
+        ],
       },
       client: {
         headlineLine1: "Il tuo portale aziendale,",
         headlineLine2: "a portata di mano.",
         sub: "Accedi a equipaggiamenti, documenti e ticket dal tuo portale dedicato.",
-        features: ["I tuoi equipaggiamenti", "I tuoi ticket aperti", "I tuoi documenti e report"]
+        features: ["I tuoi equipaggiamenti", "I tuoi ticket aperti", "I tuoi documenti e report"],
       },
       forgot: {
         headlineLine1: "Recupera l'accesso",
         headlineLine2: "al tuo account.",
         sub: "La reimpostazione funziona per agenti e contatti del portale clienti.",
-        features: ["Link sicuro via email", "Valido per 15 minuti", "Tutti i tipi di account"]
-      }
+        features: ["Link sicuro via email", "Valido per 15 minuti", "Tutti i tipi di account"],
+      },
     },
     accountToggle: {
       agent: "Agente",
-      client: "Portale clienti"
+      client: "Portale clienti",
     },
     back: "Indietro",
     mfa: {
       title: "Verifica MFA",
       sub: "Inserisci il codice a 6 cifre dalla tua app di autenticazione.",
       codeLabel: "Codice di autenticazione",
-      submit: "Conferma"
+      submit: "Conferma",
     },
     fields: {
       email: "Email",
@@ -346,27 +362,27 @@ const AUTH_COPY = {
       login: "Accedi",
       forgotPassword: "Password dimenticata",
       sendLink: "Invia link",
-      showPassword: "Mostra password"
+      showPassword: "Mostra password",
     },
     placeholders: {
       email: "tu@azienda.it",
       emailAgent: "nome.cognome@azienda.it",
-      emailClient: "contatto@la-tua-azienda.it"
+      emailClient: "contatto@la-tua-azienda.it",
     },
     boot: {
       redirectSetup: "Reindirizzamento alla procedura guidata…",
       checkingSetup: "Verifica dell'installazione…",
-      checkingService: "Verifica della disponibilità del servizio…"
+      checkingService: "Verifica della disponibilità del servizio…",
     },
     toasts: {
       forgotSuccess: "Se l'account esiste, è stata inviata un'email.",
-      forgotError: "Errore durante l'invio dell'email."
+      forgotError: "Errore durante l'invio dell'email.",
     },
     status: {
       title: "Stato del sistema",
       api: "API",
       database: "Database",
-      checkedAt: "Verificato alle {time}"
+      checkedAt: "Verificato alle {time}",
     },
     footer: "Veritas MSP · Creato da Lucas Goulinet",
     reset: {
@@ -383,7 +399,7 @@ const AUTH_COPY = {
       newPassword: "Nuova password",
       confirmPassword: "Conferma password",
       submit: "Reimpostare",
-      saving: "Salvataggio..."
+      saving: "Salvataggio...",
     },
     outage: {
       title: "Manutenzione in corso",
@@ -393,50 +409,54 @@ const AUTH_COPY = {
       dbUnavailable: "Database non disponibile",
       retry: "Riprova",
       retrying: "Verifica…",
-      lastCheck: "Ultima verifica alle {time}"
-    }
+      lastCheck: "Ultima verifica alle {time}",
+    },
   },
   es: {
     views: {
       login: {
         title: "Iniciar sesión",
-        sub: "Acceda a su espacio de gestión."
+        sub: "Acceda a su espacio de gestión.",
       },
       forgot: {
         title: "Contraseña olvidada",
-        sub: "Introduzca su correo. Se enviará un enlace de restablecimiento, para cuentas de agente o portal cliente."
-      }
+        sub: "Introduzca su correo. Se enviará un enlace de restablecimiento, para cuentas de agente o portal cliente.",
+      },
     },
     panel: {
       agent: {
         headlineLine1: "Gestione su infraestructura",
         headlineLine2: "con total claridad.",
         sub: "Plataforma MSP centralizada para supervisión, gestión de clientes y seguimiento operativo.",
-        features: ["Supervisión de equipos", "Gestión de clientes y contratos", "Alertas e informes en tiempo real"]
+        features: [
+          "Supervisión de equipos",
+          "Gestión de clientes y contratos",
+          "Alertas e informes en tiempo real",
+        ],
       },
       client: {
         headlineLine1: "Su portal empresarial,",
         headlineLine2: "al alcance de la mano.",
         sub: "Acceda a equipos, documentos y tickets desde su portal dedicado.",
-        features: ["Sus equipos", "Sus tickets abiertos", "Sus documentos e informes"]
+        features: ["Sus equipos", "Sus tickets abiertos", "Sus documentos e informes"],
       },
       forgot: {
         headlineLine1: "Recupere el acceso",
         headlineLine2: "a su cuenta.",
         sub: "El restablecimiento funciona para agentes y contactos del portal cliente.",
-        features: ["Enlace seguro por correo", "Válido 15 minutos", "Cualquier tipo de cuenta"]
-      }
+        features: ["Enlace seguro por correo", "Válido 15 minutos", "Cualquier tipo de cuenta"],
+      },
     },
     accountToggle: {
       agent: "Agente",
-      client: "Portal cliente"
+      client: "Portal cliente",
     },
     back: "Volver",
     mfa: {
       title: "Verificación MFA",
       sub: "Introduzca el código de 6 dígitos de su aplicación de autenticación.",
       codeLabel: "Código de autenticación",
-      submit: "Validar"
+      submit: "Validar",
     },
     fields: {
       email: "Correo electrónico",
@@ -445,27 +465,27 @@ const AUTH_COPY = {
       login: "Iniciar sesión",
       forgotPassword: "Contraseña olvidada",
       sendLink: "Enviar enlace",
-      showPassword: "Mostrar contraseña"
+      showPassword: "Mostrar contraseña",
     },
     placeholders: {
       email: "usted@empresa.com",
       emailAgent: "nombre.apellido@empresa.com",
-      emailClient: "contacto@suempresa.com"
+      emailClient: "contacto@suempresa.com",
     },
     boot: {
       redirectSetup: "Redirigiendo al asistente de instalación…",
       checkingSetup: "Comprobando la instalación…",
-      checkingService: "Comprobando la disponibilidad del servicio…"
+      checkingService: "Comprobando la disponibilidad del servicio…",
     },
     toasts: {
       forgotSuccess: "Si la cuenta existe, se ha enviado un correo.",
-      forgotError: "Error al enviar el correo."
+      forgotError: "Error al enviar el correo.",
     },
     status: {
       title: "Estado del sistema",
       api: "API",
       database: "Base de datos",
-      checkedAt: "Comprobado a las {time}"
+      checkedAt: "Comprobado a las {time}",
     },
     footer: "Veritas MSP · Creado por Lucas Goulinet",
     reset: {
@@ -482,7 +502,7 @@ const AUTH_COPY = {
       newPassword: "Nueva contraseña",
       confirmPassword: "Confirmar contraseña",
       submit: "Restablecer",
-      saving: "Guardando..."
+      saving: "Guardando...",
     },
     outage: {
       title: "Mantenimiento en curso",
@@ -492,8 +512,8 @@ const AUTH_COPY = {
       dbUnavailable: "Base de datos no disponible",
       retry: "Reintentar",
       retrying: "Comprobando…",
-      lastCheck: "Última comprobación a las {time}"
-    }
-  }
+      lastCheck: "Última comprobación a las {time}",
+    },
+  },
 };
 export const getAuthCopy = createLocaleGetter(AUTH_COPY);

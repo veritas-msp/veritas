@@ -15,7 +15,7 @@ function Text({ width, delay }) {
         className={sk.text}
         style={{
           width: width || undefined,
-          animationDelay: delay
+          animationDelay: delay,
         }}
       />
     </span>
@@ -40,7 +40,7 @@ export default function CrmListTableSkeleton({
   actionsClassName = "",
   showFavorite = true,
   favoriteClassName = "",
-  showChevron = true
+  showChevron = true,
 }) {
   const count = Math.max(1, Math.min(Number(rows) || 12, 60));
 
@@ -166,7 +166,9 @@ export default function CrmListTableSkeleton({
           <td
             key={columnId}
             className={`${pageStyles?.portalCell || ""} ${
-              columnId === "status" ? pageStyles?.colContactStatus || "" : pageStyles?.colContactPortal || ""
+              columnId === "status"
+                ? pageStyles?.colContactStatus || ""
+                : pageStyles?.colContactPortal || ""
             }`.trim()}
           >
             <span className={sk.cell}>
@@ -187,7 +189,10 @@ export default function CrmListTableSkeleton({
       }
       if (columnId === "role") {
         return (
-          <td key={columnId} className={`${layout.colMuted} ${pageStyles?.colContactRole || ""}`.trim()}>
+          <td
+            key={columnId}
+            className={`${layout.colMuted} ${pageStyles?.colContactRole || ""}`.trim()}
+          >
             <Text width={w} delay={delay} />
           </td>
         );
@@ -251,7 +256,10 @@ export default function CrmListTableSkeleton({
       }
       if (columnId === "contact") {
         return (
-          <td key={columnId} className={`${layout.colMuted} ${pageStyles?.colContact || ""}`.trim()}>
+          <td
+            key={columnId}
+            className={`${layout.colMuted} ${pageStyles?.colContact || ""}`.trim()}
+          >
             <Text width={w} delay={delay} />
           </td>
         );
@@ -310,7 +318,7 @@ export default function CrmListTableSkeleton({
             <SkeletonBone className={sk.checkbox} style={{ animationDelay: delay }} />
           </td>
         ) : null}
-        {columns.map(columnId => renderCell(columnId, index))}
+        {columns.map((columnId) => renderCell(columnId, index))}
         {showActions ? (
           <td className={`${pageStyles?.actionsCell || ""} ${actionsClassName}`.trim()}>
             <div className={sk.actionsRow}>

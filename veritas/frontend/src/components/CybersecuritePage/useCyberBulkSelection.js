@@ -7,31 +7,42 @@ export function fleetRowKey(row) {
 
 export function useCyberBulkSelection(items = [], getId) {
   const getIdRef = useRef(getId);
-  getIdRef.current = getId || (item => item?.id);
+  getIdRef.current = getId || ((item) => item?.id);
   const [selectedIds, setSelectedIds] = useState(() => new Set());
-  const ids = useMemo(() => (Array.isArray(items) ? items : []).map(item => getIdRef.current(item)).filter(id => id != null && id !== ""), [items]);
+  const ids = useMemo(
+    () =>
+      (Array.isArray(items) ? items : [])
+        .map((item) => getIdRef.current(item))
+        .filter((id) => id != null && id !== ""),
+    [items],
+  );
   useEffect(() => {
-    setSelectedIds(prev => {
+    setSelectedIds((prev) => {
       if (!prev.size) return prev;
       const valid = new Set(ids);
-      const next = [...prev].filter(id => valid.has(id));
+      const next = [...prev].filter((id) => valid.has(id));
       return next.length === prev.size ? prev : new Set(next);
     });
   }, [ids]);
-  const selectedItems = useMemo(() => (Array.isArray(items) ? items : []).filter(item => selectedIds.has(getIdRef.current(item))), [items, selectedIds]);
+  const selectedItems = useMemo(
+    () =>
+      (Array.isArray(items) ? items : []).filter((item) => selectedIds.has(getIdRef.current(item))),
+    [items, selectedIds],
+  );
   const clearSelection = useCallback(() => setSelectedIds(new Set()), []);
   const toggleItem = useCallback((itemId, checked) => {
-    setSelectedIds(prev => {
+    setSelectedIds((prev) => {
       const next = new Set(prev);
-      if (checked) next.add(itemId);else next.delete(itemId);
+      if (checked) next.add(itemId);
+      else next.delete(itemId);
       return next;
     });
   }, []);
   const toggleAll = useCallback(() => {
-    setSelectedIds(prev => {
+    setSelectedIds((prev) => {
       const next = new Set(prev);
-      if (ids.length > 0 && ids.every(id => next.has(id))) ids.forEach(id => next.delete(id));
-      else ids.forEach(id => next.add(id));
+      if (ids.length > 0 && ids.every((id) => next.has(id))) ids.forEach((id) => next.delete(id));
+      else ids.forEach((id) => next.add(id));
       return next;
     });
   }, [ids]);
@@ -39,10 +50,11 @@ export function useCyberBulkSelection(items = [], getId) {
     setSelectedIds(new Set(ids));
   }, [ids]);
   const toggleMany = useCallback((itemIds, checked) => {
-    setSelectedIds(prev => {
+    setSelectedIds((prev) => {
       const next = new Set(prev);
-      itemIds.forEach(id => {
-        if (checked) next.add(id);else next.delete(id);
+      itemIds.forEach((id) => {
+        if (checked) next.add(id);
+        else next.delete(id);
       });
       return next;
     });
@@ -51,11 +63,11 @@ export function useCyberBulkSelection(items = [], getId) {
     selectedIds,
     selectedItems,
     selectedCount: selectedIds.size,
-    allSelected: ids.length > 0 && ids.every(id => selectedIds.has(id)),
+    allSelected: ids.length > 0 && ids.every((id) => selectedIds.has(id)),
     clearSelection,
     toggleItem,
     toggleAll,
     toggleMany,
-    selectAll
+    selectAll,
   };
 }

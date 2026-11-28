@@ -5,7 +5,7 @@ const DETAIL_STATUS_COLORS = {
   unknown: "#9ca3af",
   expired: "#ef4444",
   expiring: "#f59e0b",
-  active: "#13BA8E"
+  active: "#13BA8E",
 };
 const DETAIL_COPY = {
   fr: {
@@ -34,7 +34,7 @@ const DETAIL_COPY = {
       devices: "Périphériques",
       openTickets: "Tickets ouverts",
       criticalAlerts: "Alerte critique",
-      warnings: "Warnings"
+      warnings: "Warnings",
     },
     heroFacts: {
       aria: "Indicateurs entreprise",
@@ -46,7 +46,7 @@ const DETAIL_COPY = {
       optionsCount: "{count} options",
       creditsBalance: "{remaining}/{total} crédits",
       microsoft: "Microsoft 365",
-      google: "Google Workspace"
+      google: "Google Workspace",
     },
     recentInterventionsTitle: "Interventions récentes",
     recentInterventionsSeeAll: "Voir tout",
@@ -62,7 +62,7 @@ const DETAIL_COPY = {
       addContact: "Ajouter un contact",
       manageSites: "Gérer les sites",
       editEnterprise: "Éditer l'entreprise",
-      noEmail: "Aucun e-mail de contact disponible"
+      noEmail: "Aucun e-mail de contact disponible",
     },
     contractOptionsShort: "Options du contrat",
     equipmentCount: "{count} équipement",
@@ -78,7 +78,7 @@ const DETAIL_COPY = {
       subscribe: "S’abonner aux notifications",
       unsubscribe: "Se désabonner",
       subscribedToast: "Abonnement activé",
-      unsubscribedToast: "Abonnement retiré"
+      unsubscribedToast: "Abonnement retiré",
     },
     aiSummaryTooltip: "Résumé IA de l'entreprise",
     monitoringAlerts: "Alertes de supervision",
@@ -91,7 +91,7 @@ const DETAIL_COPY = {
       aria: "Actions du service",
       openPage: "Ouvrir la page",
       edit: "Éditer",
-      delete: "Supprimer"
+      delete: "Supprimer",
     },
     editEnterprise: "Éditer l'entreprise",
     reversibilityDossier: "Dossier de réversibilité",
@@ -118,7 +118,7 @@ const DETAIL_COPY = {
         "7d": "7 j",
         "1m": "1 mois",
         "3m": "3 mois",
-        "1y": "1 an"
+        "1y": "1 an",
       },
       park: {
         title: "État global du parc",
@@ -134,26 +134,26 @@ const DETAIL_COPY = {
         openDevice: "Ouvrir le périphérique",
         delta: "{sign}{value}%",
         deltaFlat: "0%",
-        trendHint: "Tendance vs semaine précédente"
+        trendHint: "Tendance vs semaine précédente",
       },
       evolution: {
         title: "Évolution des alertes",
-        hint: "Events et notifications de supervision (Critique / Warning)"
+        hint: "Events et notifications de supervision (Critique / Warning)",
       },
       priority: {
         title: "Alertes par priorité",
-        totalLabel: "au total"
+        totalLabel: "au total",
       },
       severity: {
         critical: "Critique",
         warning: "Warning",
         info: "Info",
-        ok: "Info"
+        ok: "Info",
       },
       trend: {
         delta: "{sign}{value}%",
         deltaFlat: "0.00%",
-        hintMom: "Tendance vs mois précédent"
+        hintMom: "Tendance vs mois précédent",
       },
       support: {
         title: "Support et SLA",
@@ -161,7 +161,7 @@ const DETAIL_COPY = {
         slaOk: "SLA OK",
         slaBreached: "SLA dépassé",
         slaNone: "—",
-        trendHint: "Tendance des tickets ouverts sur la période"
+        trendHint: "Tendance des tickets ouverts sur la période",
       },
       ticketPriority: {
         title: "Tickets par priorité",
@@ -170,14 +170,14 @@ const DETAIL_COPY = {
         urgent: "Urgente",
         high: "Haute",
         normal: "Normale",
-        low: "Basse"
+        low: "Basse",
       },
       ticketItil: {
         title: "Top catégories ITIL",
         totalLabel: "tickets sur la période",
         uncategorized: "Non catégorisé",
         other: "Autres",
-        empty: "Aucune catégorie sur la période"
+        empty: "Aucune catégorie sur la période",
       },
       tooltip: {
         slice: "{name} : {count} ({pct}%)",
@@ -187,8 +187,8 @@ const DETAIL_COPY = {
         openTickets: "{count} tickets actuellement ouverts",
         slaOk: "{count} tickets ouverts dans les délais SLA",
         slaBreached: "{count} tickets ouverts hors délais SLA",
-        spark: "Début de période : {start} → aujourd’hui : {end}"
-      }
+        spark: "Début de période : {start} → aujourd’hui : {end}",
+      },
     },
     filterBadge: "Filtre : {value}",
     clearSiteFilter: "Retirer le filtre",
@@ -209,8 +209,10 @@ const DETAIL_COPY = {
     supportTicketsTitle: "Tickets Support",
     onboardingBadge: "Onboarding",
     onboardingBannerTitle: "Client en onboarding",
-    onboardingBannerHint: "Créé il y a {days} j. · encore {remaining} j. dans la fenêtre des 30 jours.",
-    onboardingBannerHintToday: "Créé aujourd'hui · encore {remaining} j. dans la fenêtre des 30 jours.",
+    onboardingBannerHint:
+      "Créé il y a {days} j. · encore {remaining} j. dans la fenêtre des 30 jours.",
+    onboardingBannerHintToday:
+      "Créé aujourd'hui · encore {remaining} j. dans la fenêtre des 30 jours.",
     kpiSupportTotal: "Support total",
     kpiSupportOpen: "Support ouverts",
     kpiPrestationTotal: "Prestations total",
@@ -231,7 +233,7 @@ const DETAIL_COPY = {
       countOne: "1 campagne",
       countMany: "{count} campagnes",
       untitled: "Campagne sans nom",
-      add: "Créer une campagne"
+      add: "Créer une campagne",
     },
     vaultTitle: "Coffre-fort",
     addToVault: "Ajouter au coffre-fort",
@@ -239,7 +241,7 @@ const DETAIL_COPY = {
       showMore: "Voir plus",
       showLess: "Voir moins",
       expandSection: "Développer la section",
-      collapseSection: "Réduire la section"
+      collapseSection: "Réduire la section",
     },
     sidebarInfo: "Informations",
     sectorLabel: "Secteur d'activité",
@@ -319,7 +321,7 @@ const DETAIL_COPY = {
       label: "Note",
       placeholder: "Saisissez votre note sur ce client…",
       addBtn: "Ajouter la note",
-      saveBtn: "Enregistrer"
+      saveBtn: "Enregistrer",
     },
     table: {
       number: "N°",
@@ -333,7 +335,7 @@ const DETAIL_COPY = {
       progress: "Progression",
       start: "Début",
       end: "Fin",
-      agent: "Agent"
+      agent: "Agent",
     },
     activitySearchPlaceholder: "Rechercher",
     activityClearSearchAria: "Effacer la recherche",
@@ -359,49 +361,60 @@ const DETAIL_COPY = {
       steps: {
         hero: {
           title: "Vue d'ensemble de l'entreprise",
-          content: "Ici vous retrouvez le nom, le statut, l'identifiant légal, le secteur, le commercial, le nombre d'équipements et les étiquettes. Le menu ⋮ permet d'exporter le dossier ou de modifier la fiche."
+          content:
+            "Ici vous retrouvez le nom, le statut, l'identifiant légal, le secteur, le commercial, le nombre d'équipements et les étiquettes. Le menu ⋮ permet d'exporter le dossier ou de modifier la fiche.",
         },
         sidebarContracts: {
           title: "Options du contrat",
-          content: "Les options actives du contrat (Support, Monitoring, Hébergement…) apparaissent ici sous forme d'icônes."
+          content:
+            "Les options actives du contrat (Support, Monitoring, Hébergement…) apparaissent ici sous forme d'icônes.",
         },
         sidebarContacts: {
           title: "Contacts de l'entreprise",
-          content: "Consultez les interlocuteurs rattachés, copiez leur carte ou ouvrez leur fiche. Utilisez le bouton + pour ajouter un nouveau contact."
+          content:
+            "Consultez les interlocuteurs rattachés, copiez leur carte ou ouvrez leur fiche. Utilisez le bouton + pour ajouter un nouveau contact.",
         },
         overview: {
           title: "Supervision du parc",
-          content: "L'onglet Vue d'ensemble résume la disponibilité du parc, l'évolution des alertes et la répartition Critique / Warning / Info. Les graphiques tickets et évolution permettent de choisir 7 jours, 1 mois, 3 mois ou 1 an."
+          content:
+            "L'onglet Vue d'ensemble résume la disponibilité du parc, l'évolution des alertes et la répartition Critique / Warning / Info. Les graphiques tickets et évolution permettent de choisir 7 jours, 1 mois, 3 mois ou 1 an.",
         },
         infraMap: {
           title: "Cartographie infrastructure",
-          content: "Visualisez en un coup d'œil les domaines, la cybersécurité, les services cloud et le matériel référencé pour cette entreprise."
+          content:
+            "Visualisez en un coup d'œil les domaines, la cybersécurité, les services cloud et le matériel référencé pour cette entreprise.",
         },
         equipment: {
           title: "Périphériques et matériel",
-          content: "Parcourez l'inventaire détaillé, filtrez les équipements et ajoutez du matériel avec le bouton +. C'est la base pour le support et le monitoring."
+          content:
+            "Parcourez l'inventaire détaillé, filtrez les équipements et ajoutez du matériel avec le bouton +. C'est la base pour le support et le monitoring.",
         },
         equipmentStats: {
           title: "Statistiques du parc",
-          content: "Sur la table Ordinateurs, ouvrez les statistiques dans un nouvel onglet pour analyser le parc : répartition des marques et modèles, OS, RAM, conformité RMM, cycle de vie Windows et estimation de consommation électrique."
+          content:
+            "Sur la table Ordinateurs, ouvrez les statistiques dans un nouvel onglet pour analyser le parc : répartition des marques et modèles, OS, RAM, conformité RMM, cycle de vie Windows et estimation de consommation électrique.",
         },
         activity: {
           title: "Activité récente",
-          content: "Suivez les tickets support, les prestations et les événements planifiés liés à ce client. Cliquez sur une ligne pour ouvrir le détail."
+          content:
+            "Suivez les tickets support, les prestations et les événements planifiés liés à ce client. Cliquez sur une ligne pour ouvrir le détail.",
         },
         vault: {
           title: "Coffre-fort",
-          content: "Factures, notices, guides et rapports partagés avec le contact sur son portail client. Recherchez, filtrez par type et déposez un document avec le bouton +. Indiquez si le fichier est visible côté portail."
+          content:
+            "Factures, notices, guides et rapports partagés avec le contact sur son portail client. Recherchez, filtrez par type et déposez un document avec le bouton +. Indiquez si le fichier est visible côté portail.",
         },
         sidebarNotes: {
           title: "Notes internes",
-          content: "Consignez ici les informations utiles à l'équipe : consignes, historique de contexte, points d'attention. Seuls les agents y ont accès."
+          content:
+            "Consignez ici les informations utiles à l'équipe : consignes, historique de contexte, points d'attention. Seuls les agents y ont accès.",
         },
         heroActions: {
           title: "Actions rapides",
-          content: "Depuis le menu d'actions, exportez le dossier de réversibilité ou ouvrez le formulaire de modification pour mettre à jour l'entreprise."
-        }
-      }
+          content:
+            "Depuis le menu d'actions, exportez le dossier de réversibilité ou ouvrez le formulaire de modification pour mettre à jour l'entreprise.",
+        },
+      },
     },
     close: "Fermer",
     understood: "Compris",
@@ -414,11 +427,12 @@ const DETAIL_COPY = {
       title: "Fiche contact · {name}",
       role: "Poste",
       email: "Email",
-      phone: "Téléphone"
+      phone: "Téléphone",
     },
     deleteBlocked: {
       generic: "Suppression impossible · des éléments sont encore liés à cette entreprise.",
-      withDetails: "Éléments liés ({total}) · {details}. Retirez-les avant de supprimer l'entreprise."
+      withDetails:
+        "Éléments liés ({total}) · {details}. Retirez-les avant de supprimer l'entreprise.",
     },
     toast: {
       noComputersToAnalyze: "Aucun équipement à analyser pour cette famille.",
@@ -455,7 +469,7 @@ const DETAIL_COPY = {
       domainRemoved: "Domaine retiré.",
       antivirusAssociationRemoved: "Association antivirus supprimée.",
       antispamAssociationRemoved: "Association antispam supprimée.",
-      microsoftTenantRemoved: "Tenant Microsoft supprimé."
+      microsoftTenantRemoved: "Tenant Microsoft supprimé.",
     },
     proFeatures: {
       reversibility: "Dossier de réversibilité",
@@ -464,13 +478,13 @@ const DETAIL_COPY = {
       creditPacks: "Carnets de crédits support",
       sla: "SLA support",
       prestations: "Ticket de Prestations / Services",
-      vault: "Coffre-fort"
+      vault: "Coffre-fort",
     },
     contractTypes: {
       EDUCATION: "Éducation / scolaire",
       PROFESSIONNEL: "Professionnel",
       HEBERGEMENT: "Hébergement",
-      unknown: "Non renseigné"
+      unknown: "Non renseigné",
     },
     ticketStatus: {
       open: "Ouvert",
@@ -478,7 +492,7 @@ const DETAIL_COPY = {
       pending: "En attente",
       in_progress: "En cours",
       resolved: "Résolu",
-      closed: "Clos"
+      closed: "Clos",
     },
     prestationCategories: {
       "prestation-audit": "Audit",
@@ -488,11 +502,11 @@ const DETAIL_COPY = {
       "prestation-intervention-distante": "Intervention distante",
       "prestation-intervention-site": "Intervention site",
       "prestation-production": "Production",
-      "prestation-etude-avant-vente": "Étude avant-vente"
+      "prestation-etude-avant-vente": "Étude avant-vente",
     },
     eventActionMenu: {
       editEvent: "Modifier l'événement",
-      goToPlanning: "Aller au planning"
+      goToPlanning: "Aller au planning",
     },
     eventBookmarks: {
       barAria: "Événements récents et à venir",
@@ -526,7 +540,7 @@ const DETAIL_COPY = {
       summaryCounts: "{recent} récent(s) · {upcoming} à venir",
       summaryLoading: "Chargement…",
       summaryEmpty: "Aucun événement",
-      summaryProLocked: "Veritas Pro"
+      summaryProLocked: "Veritas Pro",
     },
     eventTypes: {
       intervention: "Intervention",
@@ -537,7 +551,7 @@ const DETAIL_COPY = {
       integration_monitoring: "Intégration monitoring",
       conge: "Congé",
       campagne: "Campagne",
-      other: "Autre"
+      other: "Autre",
     },
     campaignTypes: {
       microsoft_security: "Sécurité Microsoft",
@@ -547,21 +561,27 @@ const DETAIL_COPY = {
       phishing_simulation: "Simulation de phishing",
       vulnerability_scan: "Scan de vulnérabilités",
       incident_response: "Réponse aux incidents",
-      compliance_audit: "Audit de conformité"
+      compliance_audit: "Audit de conformité",
     },
     campaignStatuses: {
       en_preparation: "En préparation",
       active: "Active",
       en_cours: "En cours",
       suspendue: "Suspendue",
-      inactive: "Terminée"
+      inactive: "Terminée",
     },
     modals: {
       photoTitle: "Ajout de photo",
       comingSoonTitle: "Fonctionnalité à venir",
       comingSoonIntro: "Bientôt, vous pourrez ajouter des photos à vos clients pour :",
-      comingSoonBullets: ["Documenter les informations visuelles", "Enregistrer des photos avant/après intervention", "Créer un historique visuel de vos clients", "Et bien plus encore..."],
-      comingSoonNote: "Cette fonctionnalité permettra de garder une trace visuelle de tous vos clients et de leurs évolutions.",
+      comingSoonBullets: [
+        "Documenter les informations visuelles",
+        "Enregistrer des photos avant/après intervention",
+        "Créer un historique visuel de vos clients",
+        "Et bien plus encore...",
+      ],
+      comingSoonNote:
+        "Cette fonctionnalité permettra de garder une trace visuelle de tous vos clients et de leurs évolutions.",
       domainsTitle: "Noms de domaine ({count})",
       domainName: "Nom de domaine",
       registrar: "Registrar",
@@ -606,8 +626,8 @@ const DETAIL_COPY = {
       no: "Non",
       endpointsPreview: "Affichage des 20 premiers endpoints. Total: {count}",
       noEndpoints: "Aucun endpoint disponible pour cette solution",
-      statusInactive: "Inactif"
-    }
+      statusInactive: "Inactif",
+    },
   },
   en: {
     notFound: "Client not found",
@@ -635,7 +655,7 @@ const DETAIL_COPY = {
       devices: "Devices",
       openTickets: "Open tickets",
       criticalAlerts: "Critical alerts",
-      warnings: "Warnings"
+      warnings: "Warnings",
     },
     heroFacts: {
       aria: "Company information",
@@ -644,7 +664,7 @@ const DETAIL_COPY = {
       optionsCount: "{count} options",
       creditsBalance: "{remaining}/{total} credits",
       microsoft: "Microsoft 365",
-      google: "Google Workspace"
+      google: "Google Workspace",
     },
     recentInterventionsTitle: "Recent interventions",
     recentInterventionsSeeAll: "See all",
@@ -660,7 +680,7 @@ const DETAIL_COPY = {
       addContact: "Add a contact",
       manageSites: "Manage sites",
       editEnterprise: "Edit company",
-      noEmail: "No contact email available"
+      noEmail: "No contact email available",
     },
     contractOptionsShort: "Contract options",
     equipmentCount: "{count} device",
@@ -676,7 +696,7 @@ const DETAIL_COPY = {
       subscribe: "Subscribe to notifications",
       unsubscribe: "Unsubscribe",
       subscribedToast: "Subscription enabled",
-      unsubscribedToast: "Subscription removed"
+      unsubscribedToast: "Subscription removed",
     },
     aiSummaryTooltip: "AI company summary",
     monitoringAlerts: "Monitoring alerts",
@@ -689,7 +709,7 @@ const DETAIL_COPY = {
       aria: "Service actions",
       openPage: "Open page",
       edit: "Edit",
-      delete: "Delete"
+      delete: "Delete",
     },
     editEnterprise: "Edit company",
     reversibilityDossier: "Reversibility dossier",
@@ -718,7 +738,7 @@ const DETAIL_COPY = {
         "7d": "7d",
         "1m": "1 mo",
         "3m": "3 mo",
-        "1y": "1 yr"
+        "1y": "1 yr",
       },
       park: {
         title: "Global fleet status",
@@ -734,26 +754,26 @@ const DETAIL_COPY = {
         openDevice: "Open device",
         delta: "{sign}{value}%",
         deltaFlat: "0%",
-        trendHint: "Trend vs previous week"
+        trendHint: "Trend vs previous week",
       },
       evolution: {
         title: "Alert evolution",
-        hint: "Supervision events and notifications (Critical / Warning)"
+        hint: "Supervision events and notifications (Critical / Warning)",
       },
       priority: {
         title: "Alerts by priority",
-        totalLabel: "in total"
+        totalLabel: "in total",
       },
       severity: {
         critical: "Critical",
         warning: "Warning",
         info: "Info",
-        ok: "Info"
+        ok: "Info",
       },
       trend: {
         delta: "{sign}{value}%",
         deltaFlat: "0.00%",
-        hintMom: "Trend vs previous month"
+        hintMom: "Trend vs previous month",
       },
       support: {
         title: "Support and SLA",
@@ -761,7 +781,7 @@ const DETAIL_COPY = {
         slaOk: "SLA OK",
         slaBreached: "SLA breached",
         slaNone: "—",
-        trendHint: "Open tickets trend over the selected period"
+        trendHint: "Open tickets trend over the selected period",
       },
       ticketPriority: {
         title: "Tickets by priority",
@@ -770,14 +790,14 @@ const DETAIL_COPY = {
         urgent: "Urgent",
         high: "High",
         normal: "Normal",
-        low: "Low"
+        low: "Low",
       },
       ticketItil: {
         title: "Top ITIL categories",
         totalLabel: "tickets in period",
         uncategorized: "Uncategorized",
         other: "Other",
-        empty: "No categories in this period"
+        empty: "No categories in this period",
       },
       tooltip: {
         slice: "{name}: {count} ({pct}%)",
@@ -787,8 +807,8 @@ const DETAIL_COPY = {
         openTickets: "{count} tickets currently open",
         slaOk: "{count} open tickets within SLA",
         slaBreached: "{count} open tickets past SLA",
-        spark: "Period start: {start} → today: {end}"
-      }
+        spark: "Period start: {start} → today: {end}",
+      },
     },
     filterBadge: "Filter: {value}",
     clearSiteFilter: "Clear filter",
@@ -809,7 +829,8 @@ const DETAIL_COPY = {
     supportTicketsTitle: "Support tickets",
     onboardingBadge: "Onboarding",
     onboardingBannerTitle: "Client onboarding",
-    onboardingBannerHint: "Created {days} day(s) ago · {remaining} day(s) left in the 30-day window.",
+    onboardingBannerHint:
+      "Created {days} day(s) ago · {remaining} day(s) left in the 30-day window.",
     onboardingBannerHintToday: "Created today · {remaining} day(s) left in the 30-day window.",
     kpiSupportTotal: "Support total",
     kpiSupportOpen: "Support open",
@@ -831,7 +852,7 @@ const DETAIL_COPY = {
       countOne: "1 campaign",
       countMany: "{count} campaigns",
       untitled: "Untitled campaign",
-      add: "Create a campaign"
+      add: "Create a campaign",
     },
     vaultTitle: "Vault",
     addToVault: "Add to vault",
@@ -839,7 +860,7 @@ const DETAIL_COPY = {
       showMore: "Show more",
       showLess: "Show less",
       expandSection: "Expand section",
-      collapseSection: "Collapse section"
+      collapseSection: "Collapse section",
     },
     sidebarInfo: "Information",
     sectorLabel: "Industry sector",
@@ -919,7 +940,7 @@ const DETAIL_COPY = {
       label: "Note",
       placeholder: "Enter your note about this client…",
       addBtn: "Add note",
-      saveBtn: "Save"
+      saveBtn: "Save",
     },
     table: {
       number: "No.",
@@ -933,7 +954,7 @@ const DETAIL_COPY = {
       progress: "Progress",
       start: "Start",
       end: "End",
-      agent: "Agent"
+      agent: "Agent",
     },
     activitySearchPlaceholder: "Search",
     activityClearSearchAria: "Clear search",
@@ -959,49 +980,59 @@ const DETAIL_COPY = {
       steps: {
         hero: {
           title: "Company overview",
-          content: "Find the name, status, legal ID, sector, account manager, equipment count and tags here. The ⋮ menu lets you export the dossier or edit the record."
+          content:
+            "Find the name, status, legal ID, sector, account manager, equipment count and tags here. The ⋮ menu lets you export the dossier or edit the record.",
         },
         sidebarContracts: {
           title: "Contract options",
-          content: "Active contract options (Support, Monitoring, Hosting…) appear here as icons."
+          content: "Active contract options (Support, Monitoring, Hosting…) appear here as icons.",
         },
         sidebarContacts: {
           title: "Company contacts",
-          content: "View linked contacts, copy their card or open their record. Use + to add a new contact."
+          content:
+            "View linked contacts, copy their card or open their record. Use + to add a new contact.",
         },
         overview: {
           title: "Fleet supervision",
-          content: "The Overview tab summarizes fleet availability, alert trends, and Critical / Warning / Info breakdown. Ticket and evolution charts can switch between 7 days, 1 month, 3 months, or 1 year."
+          content:
+            "The Overview tab summarizes fleet availability, alert trends, and Critical / Warning / Info breakdown. Ticket and evolution charts can switch between 7 days, 1 month, 3 months, or 1 year.",
         },
         infraMap: {
           title: "Infrastructure map",
-          content: "See domains, cybersecurity, cloud services and referenced hardware for this company at a glance."
+          content:
+            "See domains, cybersecurity, cloud services and referenced hardware for this company at a glance.",
         },
         equipment: {
           title: "Peripherals and hardware",
-          content: "Browse the detailed inventory, filter equipment and add hardware with +. This is the basis for support and monitoring."
+          content:
+            "Browse the detailed inventory, filter equipment and add hardware with +. This is the basis for support and monitoring.",
         },
         equipmentStats: {
           title: "Fleet statistics",
-          content: "On the Computers table, open statistics in a new tab to analyze the fleet: brands and models, OS, RAM, RMM compliance, Windows lifecycle and power consumption estimate."
+          content:
+            "On the Computers table, open statistics in a new tab to analyze the fleet: brands and models, OS, RAM, RMM compliance, Windows lifecycle and power consumption estimate.",
         },
         activity: {
           title: "Recent activity",
-          content: "Track support tickets, service requests and scheduled events for this client. Click a row to open details."
+          content:
+            "Track support tickets, service requests and scheduled events for this client. Click a row to open details.",
         },
         vault: {
           title: "Vault",
-          content: "Invoices, manuals, guides and reports shared with contacts on their client portal. Search, filter by type and upload with the + button. Choose whether each file is visible on the portal."
+          content:
+            "Invoices, manuals, guides and reports shared with contacts on their client portal. Search, filter by type and upload with the + button. Choose whether each file is visible on the portal.",
         },
         sidebarNotes: {
           title: "Internal notes",
-          content: "Record information useful to the team: instructions, context history, points of attention. Only agents have access."
+          content:
+            "Record information useful to the team: instructions, context history, points of attention. Only agents have access.",
         },
         heroActions: {
           title: "Quick actions",
-          content: "From the actions menu, export the reversibility dossier or open the edit form to update the company."
-        }
-      }
+          content:
+            "From the actions menu, export the reversibility dossier or open the edit form to update the company.",
+        },
+      },
     },
     close: "Close",
     understood: "Got it",
@@ -1014,11 +1045,11 @@ const DETAIL_COPY = {
       title: "Contact record · {name}",
       role: "Job title",
       email: "Email",
-      phone: "Phone"
+      phone: "Phone",
     },
     deleteBlocked: {
       generic: "Cannot delete · items are still linked to this company.",
-      withDetails: "Linked items ({total}) · {details}. Remove them before deleting the company."
+      withDetails: "Linked items ({total}) · {details}. Remove them before deleting the company.",
     },
     toast: {
       noComputersToAnalyze: "No equipment to analyze for this family.",
@@ -1055,7 +1086,7 @@ const DETAIL_COPY = {
       domainRemoved: "Domain removed.",
       antivirusAssociationRemoved: "Antivirus association removed.",
       antispamAssociationRemoved: "Antispam association removed.",
-      microsoftTenantRemoved: "Microsoft tenant removed."
+      microsoftTenantRemoved: "Microsoft tenant removed.",
     },
     proFeatures: {
       reversibility: "Reversibility dossier",
@@ -1064,13 +1095,13 @@ const DETAIL_COPY = {
       creditPacks: "Support credit packs",
       sla: "Support SLA",
       prestations: "Services / delivery tickets",
-      vault: "Vault"
+      vault: "Vault",
     },
     contractTypes: {
       EDUCATION: "Education / school",
       PROFESSIONNEL: "Professional",
       HEBERGEMENT: "Hosting",
-      unknown: "Not specified"
+      unknown: "Not specified",
     },
     ticketStatus: {
       open: "Open",
@@ -1078,7 +1109,7 @@ const DETAIL_COPY = {
       pending: "Pending",
       in_progress: "In progress",
       resolved: "Resolved",
-      closed: "Closed"
+      closed: "Closed",
     },
     prestationCategories: {
       "prestation-audit": "Audit",
@@ -1088,11 +1119,11 @@ const DETAIL_COPY = {
       "prestation-intervention-distante": "Remote intervention",
       "prestation-intervention-site": "On-site intervention",
       "prestation-production": "Production",
-      "prestation-etude-avant-vente": "Pre-sales study"
+      "prestation-etude-avant-vente": "Pre-sales study",
     },
     eventActionMenu: {
       editEvent: "Edit event",
-      goToPlanning: "Go to schedule"
+      goToPlanning: "Go to schedule",
     },
     eventBookmarks: {
       barAria: "Recent and upcoming events",
@@ -1126,7 +1157,7 @@ const DETAIL_COPY = {
       summaryCounts: "{recent} recent · {upcoming} upcoming",
       summaryLoading: "Loading…",
       summaryEmpty: "No events",
-      summaryProLocked: "Veritas Pro"
+      summaryProLocked: "Veritas Pro",
     },
     eventTypes: {
       intervention: "Intervention",
@@ -1137,7 +1168,7 @@ const DETAIL_COPY = {
       integration_monitoring: "Monitoring integration",
       conge: "Leave",
       campagne: "Campaign",
-      other: "Other"
+      other: "Other",
     },
     campaignTypes: {
       microsoft_security: "Microsoft security",
@@ -1147,21 +1178,27 @@ const DETAIL_COPY = {
       phishing_simulation: "Phishing simulation",
       vulnerability_scan: "Vulnerability scan",
       incident_response: "Incident response",
-      compliance_audit: "Compliance audit"
+      compliance_audit: "Compliance audit",
     },
     campaignStatuses: {
       en_preparation: "In preparation",
       active: "Active",
       en_cours: "In progress",
       suspendue: "Suspended",
-      inactive: "Completed"
+      inactive: "Completed",
     },
     modals: {
       photoTitle: "Add photo",
       comingSoonTitle: "Coming soon",
       comingSoonIntro: "Soon you will be able to add photos to your clients to:",
-      comingSoonBullets: ["Document visual information", "Record before/after intervention photos", "Create a visual history of your clients", "And much more..."],
-      comingSoonNote: "This feature will keep a visual record of all your clients and their evolution.",
+      comingSoonBullets: [
+        "Document visual information",
+        "Record before/after intervention photos",
+        "Create a visual history of your clients",
+        "And much more...",
+      ],
+      comingSoonNote:
+        "This feature will keep a visual record of all your clients and their evolution.",
       domainsTitle: "Domain names ({count})",
       domainName: "Domain name",
       registrar: "Registrar",
@@ -1206,8 +1243,8 @@ const DETAIL_COPY = {
       no: "No",
       endpointsPreview: "Showing first 20 endpoints. Total: {count}",
       noEndpoints: "No endpoints available for this solution",
-      statusInactive: "Inactive"
-    }
+      statusInactive: "Inactive",
+    },
   },
   de: {
     notFound: "Kunde nicht gefunden",
@@ -1235,7 +1272,7 @@ const DETAIL_COPY = {
       devices: "Geräte",
       openTickets: "Offene Tickets",
       criticalAlerts: "Kritische Alarme",
-      warnings: "Warnings"
+      warnings: "Warnings",
     },
     heroFacts: {
       aria: "Unternehmensinformationen",
@@ -1244,7 +1281,7 @@ const DETAIL_COPY = {
       optionsCount: "{count} Optionen",
       creditsBalance: "{remaining}/{total} Guthaben",
       microsoft: "Microsoft 365",
-      google: "Google Workspace"
+      google: "Google Workspace",
     },
     recentInterventionsTitle: "Aktuelle Interventionen",
     recentInterventionsSeeAll: "Alle anzeigen",
@@ -1260,7 +1297,7 @@ const DETAIL_COPY = {
       addContact: "Kontakt hinzufügen",
       manageSites: "Standorte verwalten",
       editEnterprise: "Unternehmen bearbeiten",
-      noEmail: "Keine Kontakt-E-Mail verfügbar"
+      noEmail: "Keine Kontakt-E-Mail verfügbar",
     },
     contractOptionsShort: "Vertragsoptionen",
     equipmentCount: "{count} Gerät",
@@ -1276,7 +1313,7 @@ const DETAIL_COPY = {
       subscribe: "Benachrichtigungen abonnieren",
       unsubscribe: "Abo beenden",
       subscribedToast: "Abo aktiviert",
-      unsubscribedToast: "Abo entfernt"
+      unsubscribedToast: "Abo entfernt",
     },
     aiSummaryTooltip: "KI-Unternehmenszusammenfassung",
     monitoringAlerts: "Überwachungswarnungen",
@@ -1289,7 +1326,7 @@ const DETAIL_COPY = {
       aria: "Service-Aktionen",
       openPage: "Seite öffnen",
       edit: "Bearbeiten",
-      delete: "Löschen"
+      delete: "Löschen",
     },
     editEnterprise: "Unternehmen bearbeiten",
     reversibilityDossier: "Reversibilitätsdossier",
@@ -1316,7 +1353,7 @@ const DETAIL_COPY = {
         "7d": "7 T",
         "1m": "1 Mon.",
         "3m": "3 Mon.",
-        "1y": "1 J"
+        "1y": "1 J",
       },
       park: {
         title: "Globaler Flottenstatus",
@@ -1332,25 +1369,25 @@ const DETAIL_COPY = {
         openDevice: "Gerät öffnen",
         delta: "{sign}{value}%",
         deltaFlat: "0%",
-        trendHint: "Trend zur Vorwoche"
+        trendHint: "Trend zur Vorwoche",
       },
       evolution: {
-        title: "Alarmverlauf"
+        title: "Alarmverlauf",
       },
       priority: {
         title: "Alarme nach Priorität",
-        totalLabel: "insgesamt"
+        totalLabel: "insgesamt",
       },
       severity: {
         critical: "Kritisch",
         warning: "Warning",
         info: "Info",
-        ok: "Info"
+        ok: "Info",
       },
       trend: {
         delta: "{sign}{value}%",
         deltaFlat: "0.00%",
-        hintMom: "Trend zum Vormonat"
+        hintMom: "Trend zum Vormonat",
       },
       support: {
         title: "Support und SLA",
@@ -1358,7 +1395,7 @@ const DETAIL_COPY = {
         slaOk: "SLA OK",
         slaBreached: "SLA überschritten",
         slaNone: "—",
-        trendHint: "Trend offener Tickets im gewählten Zeitraum"
+        trendHint: "Trend offener Tickets im gewählten Zeitraum",
       },
       ticketPriority: {
         title: "Tickets nach Priorität",
@@ -1367,14 +1404,14 @@ const DETAIL_COPY = {
         urgent: "Dringend",
         high: "Hoch",
         normal: "Normal",
-        low: "Niedrig"
+        low: "Niedrig",
       },
       ticketItil: {
         title: "Top ITIL-Kategorien",
         totalLabel: "Tickets im Zeitraum",
         uncategorized: "Nicht kategorisiert",
         other: "Sonstige",
-        empty: "Keine Kategorien in diesem Zeitraum"
+        empty: "Keine Kategorien in diesem Zeitraum",
       },
       tooltip: {
         slice: "{name}: {count} ({pct}%)",
@@ -1384,8 +1421,8 @@ const DETAIL_COPY = {
         openTickets: "{count} aktuell offene Tickets",
         slaOk: "{count} offene Tickets innerhalb der SLA",
         slaBreached: "{count} offene Tickets außerhalb der SLA",
-        spark: "Periodenstart: {start} → heute: {end}"
-      }
+        spark: "Periodenstart: {start} → heute: {end}",
+      },
     },
     filterBadge: "Filter: {value}",
     clearSiteFilter: "Filter entfernen",
@@ -1423,12 +1460,13 @@ const DETAIL_COPY = {
       eyebrow: "Cybersicherheit",
       title: "Kampagnen",
       introEmpty: "Keine Kampagnen für diesen Kunden. Erstellen Sie eine, um zu starten.",
-      introOne: "Eine Kampagne ist mit diesem Kunden verknüpft. Öffnen oder erstellen Sie eine weitere.",
+      introOne:
+        "Eine Kampagne ist mit diesem Kunden verknüpft. Öffnen oder erstellen Sie eine weitere.",
       introMany: "{count} Kampagnen für diesen Kunden. Wählen Sie eine zum Öffnen.",
       countOne: "1 Kampagne",
       countMany: "{count} Kampagnen",
       untitled: "Kampagne ohne Namen",
-      add: "Kampagne erstellen"
+      add: "Kampagne erstellen",
     },
     vaultTitle: "Tresor",
     addToVault: "Zum Tresor hinzufügen",
@@ -1436,7 +1474,7 @@ const DETAIL_COPY = {
       showMore: "Mehr anzeigen",
       showLess: "Weniger anzeigen",
       expandSection: "Abschnitt erweitern",
-      collapseSection: "Abschnitt reduzieren"
+      collapseSection: "Abschnitt reduzieren",
     },
     sidebarInfo: "Informationen",
     sectorLabel: "Branche",
@@ -1513,7 +1551,7 @@ const DETAIL_COPY = {
       label: "Notiz",
       placeholder: "Notiz zu diesem Kunden eingeben…",
       addBtn: "Notiz hinzufügen",
-      saveBtn: "Speichern"
+      saveBtn: "Speichern",
     },
     table: {
       number: "Nr.",
@@ -1525,7 +1563,7 @@ const DETAIL_COPY = {
       created: "Erstellt",
       name: "Name",
       progress: "Fortschritt",
-      start: "Start"
+      start: "Start",
     },
     activitySearchPlaceholder: "Suchen",
     activityClearSearchAria: "Suche löschen",
@@ -1548,49 +1586,58 @@ const DETAIL_COPY = {
       steps: {
         hero: {
           title: "Unternehmensübersicht",
-          content: "Name, Status, Rechts-ID, Branche, Account Manager, Geräteanzahl und Tags. Das ⋮-Menü exportiert das Dossier oder bearbeitet die Fiche."
+          content:
+            "Name, Status, Rechts-ID, Branche, Account Manager, Geräteanzahl und Tags. Das ⋮-Menü exportiert das Dossier oder bearbeitet die Fiche.",
         },
         sidebarContracts: {
           title: "Vertragsoptionen",
-          content: "Aktive Vertragsoptionen (Support, Monitoring, Hosting…) erscheinen hier als Icons."
+          content:
+            "Aktive Vertragsoptionen (Support, Monitoring, Hosting…) erscheinen hier als Icons.",
         },
         sidebarContacts: {
           title: "Unternehmenskontakte",
-          content: "Ansprechpartner ansehen, Karte kopieren oder Fiche öffnen. Mit + neuen Kontakt hinzufügen."
+          content:
+            "Ansprechpartner ansehen, Karte kopieren oder Fiche öffnen. Mit + neuen Kontakt hinzufügen.",
         },
         overview: {
           title: "Park-Überwachung",
-          content: "Der Übersicht-Tab fasst Verfügbarkeit, Alarmtrend über 7 Tage und die Aufteilung Kritisch / Warning / Info zusammen."
+          content:
+            "Der Übersicht-Tab fasst Verfügbarkeit, Alarmtrend über 7 Tage und die Aufteilung Kritisch / Warning / Info zusammen.",
         },
         infraMap: {
           title: "Infrastruktur-Kartographie",
-          content: "Domains, Cybersicherheit, Cloud-Dienste und referenzierte Hardware auf einen Blick."
+          content:
+            "Domains, Cybersicherheit, Cloud-Dienste und referenzierte Hardware auf einen Blick.",
         },
         equipment: {
           title: "Peripherie und Hardware",
-          content: "Inventar durchsuchen, filtern und mit + Geräte hinzufügen. Basis für Support und Monitoring."
+          content:
+            "Inventar durchsuchen, filtern und mit + Geräte hinzufügen. Basis für Support und Monitoring.",
         },
         equipmentStats: {
           title: "Park-Statistiken",
-          content: "In der Tabelle Computer Statistiken in neuem Tab öffnen: Marken, OS, RAM, RMM-Konformität, Windows-Lebenszyklus, Stromverbrauch."
+          content:
+            "In der Tabelle Computer Statistiken in neuem Tab öffnen: Marken, OS, RAM, RMM-Konformität, Windows-Lebenszyklus, Stromverbrauch.",
         },
         activity: {
           title: "Aktuelle Aktivität",
-          content: "Support-Tickets, Leistungen und geplante Ereignisse verfolgen. Zeile anklicken für Details."
+          content:
+            "Support-Tickets, Leistungen und geplante Ereignisse verfolgen. Zeile anklicken für Details.",
         },
         vault: {
           title: "Tresor",
-          content: "Rechnungen, Handbücher, Anleitungen und Berichte, die mit Kontakten im Kundenportal geteilt werden. Suchen, nach Typ filtern und mit + hochladen. Legen Sie fest, ob die Datei im Portal sichtbar ist."
+          content:
+            "Rechnungen, Handbücher, Anleitungen und Berichte, die mit Kontakten im Kundenportal geteilt werden. Suchen, nach Typ filtern und mit + hochladen. Legen Sie fest, ob die Datei im Portal sichtbar ist.",
         },
         sidebarNotes: {
           title: "Interne Notizen",
-          content: "Nützliche Infos für das Team: Anweisungen, Kontext, Hinweise. Nur für Agenten."
+          content: "Nützliche Infos für das Team: Anweisungen, Kontext, Hinweise. Nur für Agenten.",
         },
         heroActions: {
           title: "Schnellaktionen",
-          content: "Reversibilitätsdossier exportieren oder Bearbeitungsformular öffnen."
-        }
-      }
+          content: "Reversibilitätsdossier exportieren oder Bearbeitungsformular öffnen.",
+        },
+      },
     },
     close: "Schließen",
     understood: "Verstanden",
@@ -1603,11 +1650,12 @@ const DETAIL_COPY = {
       title: "Kontaktdatensatz · {name}",
       role: "Funktion",
       email: "E-Mail",
-      phone: "Telefon"
+      phone: "Telefon",
     },
     deleteBlocked: {
       generic: "Löschen nicht möglich · Elemente sind noch mit diesem Unternehmen verknüpft.",
-      withDetails: "Verknüpfte Elemente ({total}) · {details}. Entfernen Sie diese vor dem Löschen des Unternehmens."
+      withDetails:
+        "Verknüpfte Elemente ({total}) · {details}. Entfernen Sie diese vor dem Löschen des Unternehmens.",
     },
     toast: {
       noComputersToAnalyze: "Keine Geräte zur Analyse für diese Familie.",
@@ -1644,7 +1692,7 @@ const DETAIL_COPY = {
       domainRemoved: "Domain entfernt.",
       antivirusAssociationRemoved: "Antivirus-Zuordnung entfernt.",
       antispamAssociationRemoved: "Antispam-Zuordnung entfernt.",
-      microsoftTenantRemoved: "Microsoft-Tenant entfernt."
+      microsoftTenantRemoved: "Microsoft-Tenant entfernt.",
     },
     proFeatures: {
       reversibility: "Reversibilitätsdossier",
@@ -1653,13 +1701,13 @@ const DETAIL_COPY = {
       creditPacks: "Support-Guthabenpakete",
       sla: "Support-SLA",
       prestations: "Leistungs-Tickets",
-      vault: "Tresor"
+      vault: "Tresor",
     },
     contractTypes: {
       EDUCATION: "Bildung / Schule",
       PROFESSIONNEL: "Professionell",
       HEBERGEMENT: "Hosting",
-      unknown: "Nicht angegeben"
+      unknown: "Nicht angegeben",
     },
     ticketStatus: {
       open: "Offen",
@@ -1667,7 +1715,7 @@ const DETAIL_COPY = {
       pending: "Ausstehend",
       in_progress: "In Bearbeitung",
       resolved: "Gelöst",
-      closed: "Geschlossen"
+      closed: "Geschlossen",
     },
     prestationCategories: {
       "prestation-audit": "Audit",
@@ -1677,11 +1725,11 @@ const DETAIL_COPY = {
       "prestation-intervention-distante": "Remote-Einsatz",
       "prestation-intervention-site": "Vor-Ort-Einsatz",
       "prestation-production": "Produktion",
-      "prestation-etude-avant-vente": "Vorverkaufsstudie"
+      "prestation-etude-avant-vente": "Vorverkaufsstudie",
     },
     eventActionMenu: {
       editEvent: "Termin bearbeiten",
-      goToPlanning: "Zum Planer"
+      goToPlanning: "Zum Planer",
     },
     eventBookmarks: {
       barAria: "Kürzliche und bevorstehende Termine",
@@ -1715,7 +1763,7 @@ const DETAIL_COPY = {
       summaryCounts: "{recent} kürzlich · {upcoming} bevorstehend",
       summaryLoading: "Laden…",
       summaryEmpty: "Keine Termine",
-      summaryProLocked: "Veritas Pro"
+      summaryProLocked: "Veritas Pro",
     },
     eventTypes: {
       intervention: "Einsatz",
@@ -1726,7 +1774,7 @@ const DETAIL_COPY = {
       integration_monitoring: "Monitoring-Integration",
       conge: "Urlaub",
       campagne: "Kampagne",
-      other: "Sonstiges"
+      other: "Sonstiges",
     },
     campaignTypes: {
       microsoft_security: "Microsoft-Sicherheit",
@@ -1736,21 +1784,27 @@ const DETAIL_COPY = {
       phishing_simulation: "Phishing-Simulation",
       vulnerability_scan: "Schwachstellen-Scan",
       incident_response: "Incident Response",
-      compliance_audit: "Compliance-Audit"
+      compliance_audit: "Compliance-Audit",
     },
     campaignStatuses: {
       en_preparation: "In Vorbereitung",
       active: "Aktiv",
       en_cours: "Laufend",
       suspendue: "Ausgesetzt",
-      inactive: "Abgeschlossen"
+      inactive: "Abgeschlossen",
     },
     modals: {
       photoTitle: "Foto hinzufügen",
       comingSoonTitle: "Demnächst verfügbar",
       comingSoonIntro: "Bald können Sie Fotos zu Ihren Kunden hinzufügen, um:",
-      comingSoonBullets: ["Visuelle Informationen zu dokumentieren", "Vorher/Nachher-Fotos von Einsätzen zu speichern", "Eine visuelle Historie Ihrer Kunden zu erstellen", "Und vieles mehr..."],
-      comingSoonNote: "Diese Funktion ermöglicht eine visuelle Nachverfolgung aller Kunden und ihrer Entwicklung.",
+      comingSoonBullets: [
+        "Visuelle Informationen zu dokumentieren",
+        "Vorher/Nachher-Fotos von Einsätzen zu speichern",
+        "Eine visuelle Historie Ihrer Kunden zu erstellen",
+        "Und vieles mehr...",
+      ],
+      comingSoonNote:
+        "Diese Funktion ermöglicht eine visuelle Nachverfolgung aller Kunden und ihrer Entwicklung.",
       domainsTitle: "Domainnamen ({count})",
       domainName: "Domainname",
       registrar: "Registrar",
@@ -1795,8 +1849,8 @@ const DETAIL_COPY = {
       no: "Nein",
       endpointsPreview: "Anzeige der ersten 20 Endpoints. Gesamt: {count}",
       noEndpoints: "Keine Endpoints für diese Lösung verfügbar",
-      statusInactive: "Inaktiv"
-    }
+      statusInactive: "Inaktiv",
+    },
   },
   it: {
     notFound: "Cliente non trovato",
@@ -1824,7 +1878,7 @@ const DETAIL_COPY = {
       devices: "Dispositivi",
       openTickets: "Ticket aperti",
       criticalAlerts: "Allarmi critici",
-      warnings: "Warnings"
+      warnings: "Warnings",
     },
     heroFacts: {
       aria: "Informazioni azienda",
@@ -1833,7 +1887,7 @@ const DETAIL_COPY = {
       optionsCount: "{count} opzioni",
       creditsBalance: "{remaining}/{total} crediti",
       microsoft: "Microsoft 365",
-      google: "Google Workspace"
+      google: "Google Workspace",
     },
     recentInterventionsTitle: "Interventi recenti",
     recentInterventionsSeeAll: "Vedi tutto",
@@ -1849,7 +1903,7 @@ const DETAIL_COPY = {
       addContact: "Aggiungi un contatto",
       manageSites: "Gestisci i siti",
       editEnterprise: "Modifica azienda",
-      noEmail: "Nessuna email di contatto disponibile"
+      noEmail: "Nessuna email di contatto disponibile",
     },
     contractOptionsShort: "Opzioni del contratto",
     equipmentCount: "{count} dispositivo",
@@ -1865,7 +1919,7 @@ const DETAIL_COPY = {
       subscribe: "Iscriviti alle notifiche",
       unsubscribe: "Annulla iscrizione",
       subscribedToast: "Iscrizione attivata",
-      unsubscribedToast: "Iscrizione rimossa"
+      unsubscribedToast: "Iscrizione rimossa",
     },
     aiSummaryTooltip: "Riepilogo AI dell'azienda",
     monitoringAlerts: "Avvisi di monitoraggio",
@@ -1878,7 +1932,7 @@ const DETAIL_COPY = {
       aria: "Azioni del servizio",
       openPage: "Apri pagina",
       edit: "Modifica",
-      delete: "Elimina"
+      delete: "Elimina",
     },
     editEnterprise: "Modifica azienda",
     reversibilityDossier: "Dossier di reversibilità",
@@ -1905,7 +1959,7 @@ const DETAIL_COPY = {
         "7d": "7 g",
         "1m": "1 mese",
         "3m": "3 mesi",
-        "1y": "1 anno"
+        "1y": "1 anno",
       },
       park: {
         title: "Stato globale del parco",
@@ -1921,25 +1975,25 @@ const DETAIL_COPY = {
         openDevice: "Apri dispositivo",
         delta: "{sign}{value}%",
         deltaFlat: "0%",
-        trendHint: "Tendenza rispetto alla settimana precedente"
+        trendHint: "Tendenza rispetto alla settimana precedente",
       },
       evolution: {
-        title: "Evoluzione degli avvisi"
+        title: "Evoluzione degli avvisi",
       },
       priority: {
         title: "Avvisi per priorità",
-        totalLabel: "in totale"
+        totalLabel: "in totale",
       },
       severity: {
         critical: "Critico",
         warning: "Warning",
         info: "Info",
-        ok: "Info"
+        ok: "Info",
       },
       trend: {
         delta: "{sign}{value}%",
         deltaFlat: "0.00%",
-        hintMom: "Tendenza rispetto al mese precedente"
+        hintMom: "Tendenza rispetto al mese precedente",
       },
       support: {
         title: "Supporto e SLA",
@@ -1947,7 +2001,7 @@ const DETAIL_COPY = {
         slaOk: "SLA OK",
         slaBreached: "SLA superato",
         slaNone: "—",
-        trendHint: "Tendenza dei ticket aperti nel periodo selezionato"
+        trendHint: "Tendenza dei ticket aperti nel periodo selezionato",
       },
       ticketPriority: {
         title: "Ticket per priorità",
@@ -1956,14 +2010,14 @@ const DETAIL_COPY = {
         urgent: "Urgente",
         high: "Alta",
         normal: "Normale",
-        low: "Bassa"
+        low: "Bassa",
       },
       ticketItil: {
         title: "Top categorie ITIL",
         totalLabel: "ticket nel periodo",
         uncategorized: "Senza categoria",
         other: "Altre",
-        empty: "Nessuna categoria nel periodo"
+        empty: "Nessuna categoria nel periodo",
       },
       tooltip: {
         slice: "{name}: {count} ({pct}%)",
@@ -1973,8 +2027,8 @@ const DETAIL_COPY = {
         openTickets: "{count} ticket attualmente aperti",
         slaOk: "{count} ticket aperti entro lo SLA",
         slaBreached: "{count} ticket aperti fuori SLA",
-        spark: "Inizio periodo: {start} → oggi: {end}"
-      }
+        spark: "Inizio periodo: {start} → oggi: {end}",
+      },
     },
     filterBadge: "Filtro: {value}",
     clearSiteFilter: "Rimuovi filtro",
@@ -1995,7 +2049,8 @@ const DETAIL_COPY = {
     supportTicketsTitle: "Ticket Supporto",
     onboardingBadge: "Onboarding",
     onboardingBannerTitle: "Cliente in onboarding",
-    onboardingBannerHint: "Creato {days} g. fa · ancora {remaining} g. nella finestra di 30 giorni.",
+    onboardingBannerHint:
+      "Creato {days} g. fa · ancora {remaining} g. nella finestra di 30 giorni.",
     onboardingBannerHintToday: "Creato oggi · ancora {remaining} g. nella finestra di 30 giorni.",
     kpiSupportTotal: "Supporto totale",
     kpiSupportOpen: "Supporto aperti",
@@ -2017,7 +2072,7 @@ const DETAIL_COPY = {
       countOne: "1 campagna",
       countMany: "{count} campagne",
       untitled: "Campagna senza nome",
-      add: "Crea campagna"
+      add: "Crea campagna",
     },
     vaultTitle: "Cassaforte",
     addToVault: "Aggiungi alla cassaforte",
@@ -2025,7 +2080,7 @@ const DETAIL_COPY = {
       showMore: "Mostra di più",
       showLess: "Mostra meno",
       expandSection: "Espandi sezione",
-      collapseSection: "Comprimi sezione"
+      collapseSection: "Comprimi sezione",
     },
     sidebarInfo: "Informazioni",
     sectorLabel: "Settore di attività",
@@ -2102,7 +2157,7 @@ const DETAIL_COPY = {
       label: "Nota",
       placeholder: "Inserisci la nota su questo cliente…",
       addBtn: "Aggiungi nota",
-      saveBtn: "Salva"
+      saveBtn: "Salva",
     },
     table: {
       number: "N°",
@@ -2114,7 +2169,7 @@ const DETAIL_COPY = {
       created: "Creata il",
       name: "Nome",
       progress: "Avanzamento",
-      start: "Inizio"
+      start: "Inizio",
     },
     activitySearchPlaceholder: "Cerca",
     activityClearSearchAria: "Cancella ricerca",
@@ -2137,49 +2192,59 @@ const DETAIL_COPY = {
       steps: {
         hero: {
           title: "Panoramica azienda",
-          content: "Nome, stato, ID legale, settore, commerciale, numero dispositivi ed etichette. Il menu ⋮ esporta il dossier o modifica la scheda."
+          content:
+            "Nome, stato, ID legale, settore, commerciale, numero dispositivi ed etichette. Il menu ⋮ esporta il dossier o modifica la scheda.",
         },
         sidebarContracts: {
           title: "Opzioni del contratto",
-          content: "Le opzioni contratto attive (Support, Monitoring, Hosting…) appaiono qui come icone."
+          content:
+            "Le opzioni contratto attive (Support, Monitoring, Hosting…) appaiono qui come icone.",
         },
         sidebarContacts: {
           title: "Contatti azienda",
-          content: "Consulta i referenti, copia la scheda o apri la ficha. Usa + per aggiungere un contatto."
+          content:
+            "Consulta i referenti, copia la scheda o apri la ficha. Usa + per aggiungere un contatto.",
         },
         overview: {
           title: "Supervisione del parco",
-          content: "La scheda Panoramica riassume disponibilità, andamento avvisi su 7 giorni e ripartizione Critico / Warning / Info."
+          content:
+            "La scheda Panoramica riassume disponibilità, andamento avvisi su 7 giorni e ripartizione Critico / Warning / Info.",
         },
         infraMap: {
           title: "Cartografia infrastruttura",
-          content: "Domini, cybersicurezza, servizi cloud e hardware di riferimento a colpo d'occhio."
+          content:
+            "Domini, cybersicurezza, servizi cloud e hardware di riferimento a colpo d'occhio.",
         },
         equipment: {
           title: "Periferiche e hardware",
-          content: "Inventario dettagliato, filtri e aggiunta con +. Base per supporto e monitoring."
+          content:
+            "Inventario dettagliato, filtri e aggiunta con +. Base per supporto e monitoring.",
         },
         equipmentStats: {
           title: "Statistiche parco",
-          content: "Nella tabella Computer, apri statistiche in nuova scheda: marche, OS, RAM, conformità RMM, ciclo Windows, consumo."
+          content:
+            "Nella tabella Computer, apri statistiche in nuova scheda: marche, OS, RAM, conformità RMM, ciclo Windows, consumo.",
         },
         activity: {
           title: "Attività recente",
-          content: "Ticket supporto, prestazioni ed eventi pianificati. Clicca una riga per i dettagli."
+          content:
+            "Ticket supporto, prestazioni ed eventi pianificati. Clicca una riga per i dettagli.",
         },
         vault: {
           title: "Cassaforte",
-          content: "Fatture, manuali, guide e report condivisi con i contatti sul portale cliente. Cerca, filtra per tipo e carica con il pulsante +. Indica se il file è visibile sul portale."
+          content:
+            "Fatture, manuali, guide e report condivisi con i contatti sul portale cliente. Cerca, filtra per tipo e carica con il pulsante +. Indica se il file è visibile sul portale.",
         },
         sidebarNotes: {
           title: "Note interne",
-          content: "Informazioni utili al team: istruzioni, contesto, punti di attenzione. Solo agenti."
+          content:
+            "Informazioni utili al team: istruzioni, contesto, punti di attenzione. Solo agenti.",
         },
         heroActions: {
           title: "Azioni rapide",
-          content: "Esporta dossier reversibilità o apri modifica azienda dal menu azioni."
-        }
-      }
+          content: "Esporta dossier reversibilità o apri modifica azienda dal menu azioni.",
+        },
+      },
     },
     close: "Chiudi",
     understood: "Capito",
@@ -2192,11 +2257,12 @@ const DETAIL_COPY = {
       title: "Scheda contatto · {name}",
       role: "Ruolo",
       email: "Email",
-      phone: "Telefono"
+      phone: "Telefono",
     },
     deleteBlocked: {
       generic: "Eliminazione impossibile · elementi ancora collegati a questa azienda.",
-      withDetails: "Elementi collegati ({total}) · {details}. Rimuoverli prima di eliminare l'azienda."
+      withDetails:
+        "Elementi collegati ({total}) · {details}. Rimuoverli prima di eliminare l'azienda.",
     },
     toast: {
       noComputersToAnalyze: "Nessuna apparecchiatura da analizzare per questa famiglia.",
@@ -2233,7 +2299,7 @@ const DETAIL_COPY = {
       domainRemoved: "Dominio rimosso.",
       antivirusAssociationRemoved: "Associazione antivirus rimossa.",
       antispamAssociationRemoved: "Associazione antispam rimossa.",
-      microsoftTenantRemoved: "Tenant Microsoft rimosso."
+      microsoftTenantRemoved: "Tenant Microsoft rimosso.",
     },
     proFeatures: {
       reversibility: "Dossier di reversibilità",
@@ -2242,13 +2308,13 @@ const DETAIL_COPY = {
       creditPacks: "Carnet crediti supporto",
       sla: "SLA supporto",
       prestations: "Ticket Prestazioni / Servizi",
-      vault: "Cassaforte"
+      vault: "Cassaforte",
     },
     contractTypes: {
       EDUCATION: "Istruzione / scuola",
       PROFESSIONNEL: "Professionale",
       HEBERGEMENT: "Hosting",
-      unknown: "Non indicato"
+      unknown: "Non indicato",
     },
     ticketStatus: {
       open: "Aperto",
@@ -2256,7 +2322,7 @@ const DETAIL_COPY = {
       pending: "In attesa",
       in_progress: "In corso",
       resolved: "Risolto",
-      closed: "Chiuso"
+      closed: "Chiuso",
     },
     prestationCategories: {
       "prestation-audit": "Audit",
@@ -2266,11 +2332,11 @@ const DETAIL_COPY = {
       "prestation-intervention-distante": "Intervento remoto",
       "prestation-intervention-site": "Intervento in sede",
       "prestation-production": "Produzione",
-      "prestation-etude-avant-vente": "Studio pre-vendita"
+      "prestation-etude-avant-vente": "Studio pre-vendita",
     },
     eventActionMenu: {
       editEvent: "Modifica evento",
-      goToPlanning: "Vai al planning"
+      goToPlanning: "Vai al planning",
     },
     eventBookmarks: {
       barAria: "Eventi recenti e in arrivo",
@@ -2304,7 +2370,7 @@ const DETAIL_COPY = {
       summaryCounts: "{recent} recenti · {upcoming} in arrivo",
       summaryLoading: "Caricamento…",
       summaryEmpty: "Nessun evento",
-      summaryProLocked: "Veritas Pro"
+      summaryProLocked: "Veritas Pro",
     },
     eventTypes: {
       intervention: "Intervento",
@@ -2315,7 +2381,7 @@ const DETAIL_COPY = {
       integration_monitoring: "Integrazione monitoring",
       conge: "Ferie",
       campagne: "Campagna",
-      other: "Altro"
+      other: "Altro",
     },
     campaignTypes: {
       microsoft_security: "Sicurezza Microsoft",
@@ -2325,21 +2391,27 @@ const DETAIL_COPY = {
       phishing_simulation: "Simulazione phishing",
       vulnerability_scan: "Scansione vulnerabilità",
       incident_response: "Risposta agli incidenti",
-      compliance_audit: "Audit di conformità"
+      compliance_audit: "Audit di conformità",
     },
     campaignStatuses: {
       en_preparation: "In preparazione",
       active: "Attiva",
       en_cours: "In corso",
       suspendue: "Sospesa",
-      inactive: "Terminata"
+      inactive: "Terminata",
     },
     modals: {
       photoTitle: "Aggiungi foto",
       comingSoonTitle: "Funzionalità in arrivo",
       comingSoonIntro: "Presto potrai aggiungere foto ai tuoi clienti per:",
-      comingSoonBullets: ["Documentare informazioni visive", "Registrare foto prima/dopo intervento", "Creare uno storico visivo dei clienti", "E molto altro..."],
-      comingSoonNote: "Questa funzionalità manterrà una traccia visiva di tutti i clienti e della loro evoluzione.",
+      comingSoonBullets: [
+        "Documentare informazioni visive",
+        "Registrare foto prima/dopo intervento",
+        "Creare uno storico visivo dei clienti",
+        "E molto altro...",
+      ],
+      comingSoonNote:
+        "Questa funzionalità manterrà una traccia visiva di tutti i clienti e della loro evoluzione.",
       domainsTitle: "Nomi di dominio ({count})",
       domainName: "Nome di dominio",
       registrar: "Registrar",
@@ -2384,8 +2456,8 @@ const DETAIL_COPY = {
       no: "No",
       endpointsPreview: "Visualizzazione dei primi 20 endpoint. Totale: {count}",
       noEndpoints: "Nessun endpoint disponibile per questa soluzione",
-      statusInactive: "Inattivo"
-    }
+      statusInactive: "Inattivo",
+    },
   },
   es: {
     notFound: "Cliente no encontrado",
@@ -2405,7 +2477,8 @@ const DETAIL_COPY = {
     companyStatusActive: "Activa",
     companyStatusInactive: "Inactiva",
     inactiveBannerTitle: "Cliente inactivo",
-    inactiveBannerText: "Fuera del perímetro operativo — compruebe antes de cualquier intervención.",
+    inactiveBannerText:
+      "Fuera del perímetro operativo — compruebe antes de cualquier intervención.",
     heroDescriptionFallback: "Empresa especializada en el sector de la industria y los servicios.",
     heroDescriptionSector: "Empresa especializada en el sector {sector}.",
     heroKpis: {
@@ -2413,7 +2486,7 @@ const DETAIL_COPY = {
       devices: "Dispositivos",
       openTickets: "Tickets abiertos",
       criticalAlerts: "Alertas críticas",
-      warnings: "Warnings"
+      warnings: "Warnings",
     },
     heroFacts: {
       aria: "Información de la empresa",
@@ -2422,7 +2495,7 @@ const DETAIL_COPY = {
       optionsCount: "{count} opciones",
       creditsBalance: "{remaining}/{total} créditos",
       microsoft: "Microsoft 365",
-      google: "Google Workspace"
+      google: "Google Workspace",
     },
     recentInterventionsTitle: "Intervenciones recientes",
     recentInterventionsSeeAll: "Ver todo",
@@ -2438,7 +2511,7 @@ const DETAIL_COPY = {
       addContact: "Añadir un contacto",
       manageSites: "Gestionar sitios",
       editEnterprise: "Editar empresa",
-      noEmail: "Ningún email de contacto disponible"
+      noEmail: "Ningún email de contacto disponible",
     },
     contractOptionsShort: "Opciones del contrato",
     equipmentCount: "{count} equipo",
@@ -2454,7 +2527,7 @@ const DETAIL_COPY = {
       subscribe: "Suscribirse a notificaciones",
       unsubscribe: "Cancelar suscripción",
       subscribedToast: "Suscripción activada",
-      unsubscribedToast: "Suscripción eliminada"
+      unsubscribedToast: "Suscripción eliminada",
     },
     aiSummaryTooltip: "Resumen IA de la empresa",
     monitoringAlerts: "Alertas de supervisión",
@@ -2467,7 +2540,7 @@ const DETAIL_COPY = {
       aria: "Acciones del servicio",
       openPage: "Abrir página",
       edit: "Editar",
-      delete: "Eliminar"
+      delete: "Eliminar",
     },
     editEnterprise: "Editar empresa",
     reversibilityDossier: "Dossier de reversibilidad",
@@ -2494,7 +2567,7 @@ const DETAIL_COPY = {
         "7d": "7 d",
         "1m": "1 mes",
         "3m": "3 meses",
-        "1y": "1 año"
+        "1y": "1 año",
       },
       park: {
         title: "Estado global del parque",
@@ -2510,25 +2583,25 @@ const DETAIL_COPY = {
         openDevice: "Abrir dispositivo",
         delta: "{sign}{value}%",
         deltaFlat: "0%",
-        trendHint: "Tendencia vs semana anterior"
+        trendHint: "Tendencia vs semana anterior",
       },
       evolution: {
-        title: "Evolución de alertas"
+        title: "Evolución de alertas",
       },
       priority: {
         title: "Alertas por prioridad",
-        totalLabel: "en total"
+        totalLabel: "en total",
       },
       severity: {
         critical: "Crítica",
         warning: "Warning",
         info: "Info",
-        ok: "Info"
+        ok: "Info",
       },
       trend: {
         delta: "{sign}{value}%",
         deltaFlat: "0.00%",
-        hintMom: "Tendencia vs mes anterior"
+        hintMom: "Tendencia vs mes anterior",
       },
       support: {
         title: "Soporte y SLA",
@@ -2536,7 +2609,7 @@ const DETAIL_COPY = {
         slaOk: "SLA OK",
         slaBreached: "SLA superado",
         slaNone: "—",
-        trendHint: "Tendencia de tickets abiertos en el periodo seleccionado"
+        trendHint: "Tendencia de tickets abiertos en el periodo seleccionado",
       },
       ticketPriority: {
         title: "Tickets por prioridad",
@@ -2545,14 +2618,14 @@ const DETAIL_COPY = {
         urgent: "Urgente",
         high: "Alta",
         normal: "Normal",
-        low: "Baja"
+        low: "Baja",
       },
       ticketItil: {
         title: "Top categorías ITIL",
         totalLabel: "tickets en el periodo",
         uncategorized: "Sin categoría",
         other: "Otras",
-        empty: "Ninguna categoría en el periodo"
+        empty: "Ninguna categoría en el periodo",
       },
       tooltip: {
         slice: "{name}: {count} ({pct}%)",
@@ -2562,8 +2635,8 @@ const DETAIL_COPY = {
         openTickets: "{count} tickets actualmente abiertos",
         slaOk: "{count} tickets abiertos dentro del SLA",
         slaBreached: "{count} tickets abiertos fuera de plazo SLA",
-        spark: "Inicio del periodo: {start} → hoy: {end}"
-      }
+        spark: "Inicio del periodo: {start} → hoy: {end}",
+      },
     },
     filterBadge: "Filtro: {value}",
     clearSiteFilter: "Quitar filtro",
@@ -2606,7 +2679,7 @@ const DETAIL_COPY = {
       countOne: "1 campaña",
       countMany: "{count} campañas",
       untitled: "Campaña sin nombre",
-      add: "Crear campaña"
+      add: "Crear campaña",
     },
     vaultTitle: "Caja fuerte",
     addToVault: "Añadir a la caja fuerte",
@@ -2614,7 +2687,7 @@ const DETAIL_COPY = {
       showMore: "Ver más",
       showLess: "Ver menos",
       expandSection: "Expandir sección",
-      collapseSection: "Contraer sección"
+      collapseSection: "Contraer sección",
     },
     sidebarInfo: "Información",
     sectorLabel: "Sector de actividad",
@@ -2691,7 +2764,7 @@ const DETAIL_COPY = {
       label: "Nota",
       placeholder: "Escriba su nota sobre este cliente…",
       addBtn: "Añadir nota",
-      saveBtn: "Guardar"
+      saveBtn: "Guardar",
     },
     table: {
       number: "N°",
@@ -2703,7 +2776,7 @@ const DETAIL_COPY = {
       created: "Creada",
       name: "Nombre",
       progress: "Progreso",
-      start: "Inicio"
+      start: "Inicio",
     },
     activitySearchPlaceholder: "Buscar",
     activityClearSearchAria: "Borrar búsqueda",
@@ -2726,49 +2799,57 @@ const DETAIL_COPY = {
       steps: {
         hero: {
           title: "Vista general de la empresa",
-          content: "Nombre, estado, ID legal, sector, comercial, equipos y etiquetas. El menú ⋮ exporta el dossier o edita la ficha."
+          content:
+            "Nombre, estado, ID legal, sector, comercial, equipos y etiquetas. El menú ⋮ exporta el dossier o edita la ficha.",
         },
         sidebarContracts: {
           title: "Opciones del contrato",
-          content: "Las opciones activas del contrato (Support, Monitoring, Hosting…) aparecen aquí como iconos."
+          content:
+            "Las opciones activas del contrato (Support, Monitoring, Hosting…) aparecen aquí como iconos.",
         },
         sidebarContacts: {
           title: "Contactos de la empresa",
-          content: "Consulte interlocutores, copie su ficha o ábrala. Use + para añadir contacto."
+          content: "Consulte interlocutores, copie su ficha o ábrala. Use + para añadir contacto.",
         },
         overview: {
           title: "Supervisión del parque",
-          content: "La pestaña Vista general resume la disponibilidad, la evolución de alertas en 7 días y el reparto Crítica / Warning / Info."
+          content:
+            "La pestaña Vista general resume la disponibilidad, la evolución de alertas en 7 días y el reparto Crítica / Warning / Info.",
         },
         infraMap: {
           title: "Cartografía de infraestructura",
-          content: "Dominios, ciberseguridad, servicios cloud y hardware referenciado de un vistazo."
+          content:
+            "Dominios, ciberseguridad, servicios cloud y hardware referenciado de un vistazo.",
         },
         equipment: {
           title: "Periféricos y hardware",
-          content: "Inventario detallado, filtros y alta con +. Base para soporte y monitoring."
+          content: "Inventario detallado, filtros y alta con +. Base para soporte y monitoring.",
         },
         equipmentStats: {
           title: "Estadísticas del parque",
-          content: "En la tabla Ordenadores, abra estadísticas en nueva pestaña: marcas, SO, RAM, conformidad RMM, ciclo Windows, consumo."
+          content:
+            "En la tabla Ordenadores, abra estadísticas en nueva pestaña: marcas, SO, RAM, conformidad RMM, ciclo Windows, consumo.",
         },
         activity: {
           title: "Actividad reciente",
-          content: "Tickets soporte, prestaciones y eventos planificados. Haga clic en una fila para detalles."
+          content:
+            "Tickets soporte, prestaciones y eventos planificados. Haga clic en una fila para detalles.",
         },
         vault: {
           title: "Caja fuerte",
-          content: "Facturas, manuales, guías e informes compartidos con los contactos en su portal cliente. Busque, filtre por tipo y suba un documento con el botón +. Indique si el archivo es visible en el portal."
+          content:
+            "Facturas, manuales, guías e informes compartidos con los contactos en su portal cliente. Busque, filtre por tipo y suba un documento con el botón +. Indique si el archivo es visible en el portal.",
         },
         sidebarNotes: {
           title: "Notas internas",
-          content: "Información útil para el equipo: instrucciones, contexto, puntos de atención. Solo agentes."
+          content:
+            "Información útil para el equipo: instrucciones, contexto, puntos de atención. Solo agentes.",
         },
         heroActions: {
           title: "Acciones rápidas",
-          content: "Exporte dossier de reversibilidad o abra edición desde el menú de acciones."
-        }
-      }
+          content: "Exporte dossier de reversibilidad o abra edición desde el menú de acciones.",
+        },
+      },
     },
     close: "Cerrar",
     understood: "Entendido",
@@ -2781,11 +2862,12 @@ const DETAIL_COPY = {
       title: "Ficha contacto · {name}",
       role: "Puesto",
       email: "Email",
-      phone: "Teléfono"
+      phone: "Teléfono",
     },
     deleteBlocked: {
       generic: "Eliminación imposible · hay elementos vinculados a esta empresa.",
-      withDetails: "Elementos vinculados ({total}) · {details}. Elimínelos antes de borrar la empresa."
+      withDetails:
+        "Elementos vinculados ({total}) · {details}. Elimínelos antes de borrar la empresa.",
     },
     toast: {
       noComputersToAnalyze: "Ningún equipo que analizar para esta familia.",
@@ -2822,7 +2904,7 @@ const DETAIL_COPY = {
       domainRemoved: "Dominio retirado.",
       antivirusAssociationRemoved: "Asociación antivirus eliminada.",
       antispamAssociationRemoved: "Asociación antispam eliminada.",
-      microsoftTenantRemoved: "Tenant Microsoft eliminado."
+      microsoftTenantRemoved: "Tenant Microsoft eliminado.",
     },
     proFeatures: {
       reversibility: "Dossier de reversibilidad",
@@ -2831,13 +2913,13 @@ const DETAIL_COPY = {
       creditPacks: "Carnets de créditos soporte",
       sla: "SLA soporte",
       prestations: "Tickets Prestaciones / Servicios",
-      vault: "Caja fuerte"
+      vault: "Caja fuerte",
     },
     contractTypes: {
       EDUCATION: "Educación / escolar",
       PROFESSIONNEL: "Profesional",
       HEBERGEMENT: "Alojamiento",
-      unknown: "No indicado"
+      unknown: "No indicado",
     },
     ticketStatus: {
       open: "Abierto",
@@ -2845,7 +2927,7 @@ const DETAIL_COPY = {
       pending: "Pendiente",
       in_progress: "En curso",
       resolved: "Resuelto",
-      closed: "Cerrado"
+      closed: "Cerrado",
     },
     prestationCategories: {
       "prestation-audit": "Auditoría",
@@ -2855,11 +2937,11 @@ const DETAIL_COPY = {
       "prestation-intervention-distante": "Intervención remota",
       "prestation-intervention-site": "Intervención in situ",
       "prestation-production": "Producción",
-      "prestation-etude-avant-vente": "Estudio previo a venta"
+      "prestation-etude-avant-vente": "Estudio previo a venta",
     },
     eventActionMenu: {
       editEvent: "Editar evento",
-      goToPlanning: "Ir al planning"
+      goToPlanning: "Ir al planning",
     },
     eventBookmarks: {
       barAria: "Eventos recientes y próximos",
@@ -2893,7 +2975,7 @@ const DETAIL_COPY = {
       summaryCounts: "{recent} recientes · {upcoming} próximos",
       summaryLoading: "Cargando…",
       summaryEmpty: "Ningún evento",
-      summaryProLocked: "Veritas Pro"
+      summaryProLocked: "Veritas Pro",
     },
     eventTypes: {
       intervention: "Intervención",
@@ -2904,7 +2986,7 @@ const DETAIL_COPY = {
       integration_monitoring: "Integración monitoring",
       conge: "Vacaciones",
       campagne: "Campaña",
-      other: "Otro"
+      other: "Otro",
     },
     campaignTypes: {
       microsoft_security: "Seguridad Microsoft",
@@ -2914,21 +2996,27 @@ const DETAIL_COPY = {
       phishing_simulation: "Simulación de phishing",
       vulnerability_scan: "Escaneo de vulnerabilidades",
       incident_response: "Respuesta a incidentes",
-      compliance_audit: "Auditoría de conformidad"
+      compliance_audit: "Auditoría de conformidad",
     },
     campaignStatuses: {
       en_preparation: "En preparación",
       active: "Activa",
       en_cours: "En curso",
       suspendue: "Suspendida",
-      inactive: "Terminada"
+      inactive: "Terminada",
     },
     modals: {
       photoTitle: "Añadir foto",
       comingSoonTitle: "Funcionalidad próximamente",
       comingSoonIntro: "Pronto podrá añadir fotos a sus clientes para:",
-      comingSoonBullets: ["Documentar información visual", "Registrar fotos antes/después de intervención", "Crear un historial visual de sus clientes", "Y mucho más..."],
-      comingSoonNote: "Esta funcionalidad permitirá mantener un registro visual de todos sus clientes y su evolución.",
+      comingSoonBullets: [
+        "Documentar información visual",
+        "Registrar fotos antes/después de intervención",
+        "Crear un historial visual de sus clientes",
+        "Y mucho más...",
+      ],
+      comingSoonNote:
+        "Esta funcionalidad permitirá mantener un registro visual de todos sus clientes y su evolución.",
       domainsTitle: "Nombres de dominio ({count})",
       domainName: "Nombre de dominio",
       registrar: "Registrar",
@@ -2973,16 +3061,16 @@ const DETAIL_COPY = {
       no: "No",
       endpointsPreview: "Mostrando los primeros 20 endpoints. Total: {count}",
       noEndpoints: "Ningún endpoint disponible para esta solución",
-      statusInactive: "Inactivo"
-    }
-  }
+      statusInactive: "Inactivo",
+    },
+  },
 };
 export const getEnterpriseDetailCopy = createLocaleGetter(DETAIL_COPY);
 export function getContractStatusDetail(expirationDate, isSuspended = false, locale) {
   const result = getEnterprisesPageCopy(locale).getContractStatus(expirationDate, isSuspended);
   return {
     ...result,
-    color: DETAIL_STATUS_COLORS[result.status] || result.color
+    color: DETAIL_STATUS_COLORS[result.status] || result.color,
   };
 }
 export function getContractTypeLabel(type, locale) {
@@ -2992,7 +3080,10 @@ export function getContractTypeLabel(type, locale) {
 export function getPrestationCategoryLabel(category, locale) {
   const labels = getEnterpriseDetailCopy(locale).prestationCategories;
   if (labels[category]) return labels[category];
-  const fallback = String(category || "").replace(/^prestation-/, "").replace(/-/g, " ").trim();
+  const fallback = String(category || "")
+    .replace(/^prestation-/, "")
+    .replace(/-/g, " ")
+    .trim();
   return fallback || "-";
 }
 export function getTicketStatusLabel(status, locale) {

@@ -19,10 +19,21 @@ function hashString(input) {
 }
 function decodeEntities(text) {
   if (!text) return "";
-  return String(text).replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, "$1").replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&apos;/g, "'").replace(/&#(\d+);/g, (_, n) => String.fromCharCode(Number(n))).replace(/&#x([0-9a-f]+);/gi, (_, h) => String.fromCharCode(parseInt(h, 16)));
+  return String(text)
+    .replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, "$1")
+    .replace(/&amp;/g, "&")
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">")
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;/g, "'")
+    .replace(/&apos;/g, "'")
+    .replace(/&#(\d+);/g, (_, n) => String.fromCharCode(Number(n)))
+    .replace(/&#x([0-9a-f]+);/gi, (_, h) => String.fromCharCode(parseInt(h, 16)));
 }
 function normalizeCharset(charset) {
-  const raw = String(charset || "utf-8").trim().toLowerCase();
+  const raw = String(charset || "utf-8")
+    .trim()
+    .toLowerCase();
   const compact = raw.replace(/[_\s-]/g, "");
   if (compact === "utf8") return "utf-8";
   if (["iso88591", "latin1", "latin", "l1"].includes(compact)) return "iso-8859-1";
@@ -33,11 +44,11 @@ function decodeBytes(buffer, charset) {
   const normalized = normalizeCharset(charset);
   try {
     return new TextDecoder(normalized, {
-      fatal: false
+      fatal: false,
     }).decode(buffer);
   } catch {
     return new TextDecoder("utf-8", {
-      fatal: false
+      fatal: false,
     }).decode(buffer);
   }
 }
@@ -77,7 +88,7 @@ function stripHtml(html) {
       .replace(/[ \t]+\n/g, "\n")
       .replace(/\n{3,}/g, "\n\n")
       .replace(/[ \t]{2,}/g, " ")
-      .trim()
+      .trim(),
   );
 }
 function extractBestBody(block) {
@@ -85,7 +96,7 @@ function extractBestBody(block) {
     extractTag(block, ["content:encoded"]),
     extractTag(block, ["content"]),
     extractTag(block, ["description"]),
-    extractTag(block, ["summary"])
+    extractTag(block, ["summary"]),
   ]
     .map(stripHtml)
     .filter(Boolean);
@@ -117,12 +128,16 @@ function extractLink(block) {
 }
 function parseFeedXml(xml, feedMeta) {
   const items = [];
-  const blocks = [...(xml.match(/<item[\s>][\s\S]*?<\/item>/gi) || []), ...(xml.match(/<entry[\s>][\s\S]*?<\/entry>/gi) || [])];
+  const blocks = [
+    ...(xml.match(/<item[\s>][\s\S]*?<\/item>/gi) || []),
+    ...(xml.match(/<entry[\s>][\s\S]*?<\/entry>/gi) || []),
+  ];
   for (const block of blocks.slice(0, MAX_ITEMS_PER_FEED)) {
     const title = extractTag(block, ["title"]);
     const link = extractLink(block);
     if (!title || !link) continue;
-    const published = parseDate(extractTag(block, ["pubDate", "published", "updated", "dc:date"])) || null;
+    const published =
+      parseDate(extractTag(block, ["pubDate", "published", "updated", "dc:date"])) || null;
     const body = extractBestBody(block);
     const id = `${feedMeta.id}-${hashString(`${link}|${title}`)}`;
     items.push({
@@ -132,7 +147,7 @@ function parseFeedXml(xml, feedMeta) {
       publishedAt: published,
       source: feedMeta.source,
       category: feedMeta.category,
-      snippet: body
+      snippet: body,
     });
   }
   return items;
@@ -145,8 +160,8 @@ async function fetchFeedXml(url) {
       signal: controller.signal,
       headers: {
         "User-Agent": "Veritas-MSP/1.0 (+https://veritas.local)",
-        Accept: "application/rss+xml, application/atom+xml, application/xml, text/xml, */*"
-      }
+        Accept: "application/rss+xml, application/atom+xml, application/xml, text/xml, */*",
+      },
     });
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const buffer = Buffer.from(await res.arrayBuffer());
@@ -158,10 +173,12 @@ async function fetchFeedXml(url) {
 async function loadAllFeeds() {
   const feeds = await getAllEnabledFeeds();
   if (feeds.length === 0) return [];
-  const results = await Promise.allSettled(feeds.map(async feed => {
-    const xml = await fetchFeedXml(feed.url);
-    return parseFeedXml(xml, feed);
-  }));
+  const results = await Promise.allSettled(
+    feeds.map(async (feed) => {
+      const xml = await fetchFeedXml(feed.url);
+      return parseFeedXml(xml, feed);
+    }),
+  );
   const merged = [];
   for (const result of results) {
     if (result.status === "fulfilled") merged.push(...result.value);
@@ -198,11 +215,11 @@ export async function getTechNewsFeed(_localeInput) {
   const payload = {
     fetchedAt: new Date().toISOString(),
     partial,
-    items
+    items,
   };
   cache.set(CACHE_KEY, {
     expiresAt: now + CACHE_TTL_MS,
-    payload
+    payload,
   });
   return payload;
 }

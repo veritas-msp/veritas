@@ -1,14 +1,14 @@
 import nodemailer from "nodemailer";
-import { getSettingsMap } from '../../utils/settingsHelper.js';
+import { getSettingsMap } from "../../utils/settingsHelper.js";
 const isProduction = () => process.env.NODE_ENV === "production";
 async function getSMTPSettings() {
   try {
-    const settings = await getSettingsMap(['SMTP_HOST', 'SMTP_PORT', 'SMTP_USER', 'SMTP_PASS']);
+    const settings = await getSettingsMap(["SMTP_HOST", "SMTP_PORT", "SMTP_USER", "SMTP_PASS"]);
     return {
-      host: settings.SMTP_HOST || '',
+      host: settings.SMTP_HOST || "",
       port: Number(settings.SMTP_PORT) || 587,
-      user: settings.SMTP_USER || '',
-      pass: settings.SMTP_PASS || ''
+      user: settings.SMTP_USER || "",
+      pass: settings.SMTP_PASS || "",
     };
   } catch (error) {
     return null;
@@ -20,7 +20,7 @@ export async function isSmtpConfigured() {
 }
 function createLogTransporter() {
   return nodemailer.createTransport({
-    jsonTransport: true
+    jsonTransport: true,
   });
 }
 export async function getTransporter() {
@@ -29,7 +29,9 @@ export async function getTransporter() {
     if (isProduction()) {
       throw new Error("Configuration SMTP manquante");
     }
-    console.warn("[mail] SMTP not configured — journal mode (emails not sent). Configure Settings → Email.");
+    console.warn(
+      "[mail] SMTP not configured — journal mode (emails not sent). Configure Settings → Email.",
+    );
     return createLogTransporter();
   }
   const port = smtpSettings.port;
@@ -37,19 +39,18 @@ export async function getTransporter() {
     host: smtpSettings.host,
     port,
     secure: port === 465,
-    auth: smtpSettings.user ? {
-      user: smtpSettings.user,
-      pass: smtpSettings.pass
-    } : undefined,
+    auth: smtpSettings.user
+      ? {
+          user: smtpSettings.user,
+          pass: smtpSettings.pass,
+        }
+      : undefined,
     tls: {
-      rejectUnauthorized: false
-    }
+      rejectUnauthorized: false,
+    },
   });
 }
-export const veritasTemplate = ({
-  title,
-  content
-}) => {
+export const veritasTemplate = ({ title, content }) => {
   return `
 <!DOCTYPE html>
 <html lang="en">

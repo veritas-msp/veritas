@@ -10,22 +10,16 @@ import styles from "./SiteMapModal.module.css";
 
 const CLOSE_MS = 180;
 
-export default function SiteMapModal({
-  latitude,
-  longitude,
-  label = "",
-  address = "",
-  onClose
-}) {
+export default function SiteMapModal({ latitude, longitude, label = "", address = "", onClose }) {
   const locale = useAppLocale();
   const copy = useMemo(() => getSitesModalCopy(locale), [locale]);
   const editor = copy.editor;
   const mapLabel = label || copy.primary;
   const interactiveMapTitle = interpolate(editor.interactiveMapTitle, {
-    label: mapLabel
+    label: mapLabel,
   });
   const embedUrl = buildOsmEmbedUrl(latitude, longitude, {
-    zoom: 16
+    zoom: 16,
   });
   const osmUrl = buildOpenStreetMapUrl(latitude, longitude, 16);
   const [exiting, setExiting] = useState(false);
@@ -39,12 +33,15 @@ export default function SiteMapModal({
     }, CLOSE_MS);
   }, [exiting, onClose]);
 
-  useEffect(() => () => {
-    if (closeTimerRef.current) window.clearTimeout(closeTimerRef.current);
-  }, []);
+  useEffect(
+    () => () => {
+      if (closeTimerRef.current) window.clearTimeout(closeTimerRef.current);
+    },
+    [],
+  );
 
   useEffect(() => {
-    const handleKeyDown = event => {
+    const handleKeyDown = (event) => {
       if (event.key === "Escape") requestClose();
     };
     window.addEventListener("keydown", handleKeyDown);
@@ -59,7 +56,7 @@ export default function SiteMapModal({
     >
       <div
         className={`${styles.shell}${exiting ? ` ${styles.shellOut}` : ""}`}
-        onClick={event => event.stopPropagation()}
+        onClick={(event) => event.stopPropagation()}
         role="dialog"
         aria-modal="true"
         aria-labelledby="site-map-modal-title"
@@ -76,23 +73,39 @@ export default function SiteMapModal({
               {address ? <p className={styles.subtitle}>{address}</p> : null}
             </div>
           </div>
-          <button type="button" className={styles.closeBtn} onClick={requestClose} aria-label={editor.closeMap}>
+          <button
+            type="button"
+            className={styles.closeBtn}
+            onClick={requestClose}
+            aria-label={editor.closeMap}
+          >
             <FaTimes />
           </button>
         </header>
 
         <div className={styles.body}>
-          <iframe title={interactiveMapTitle} src={embedUrl} className={styles.mapFrame} loading="lazy" referrerPolicy="no-referrer-when-downgrade" />
+          <iframe
+            title={interactiveMapTitle}
+            src={embedUrl}
+            className={styles.mapFrame}
+            loading="lazy"
+            referrerPolicy="no-referrer-when-downgrade"
+          />
         </div>
 
         <footer className={styles.footer}>
-          <a href={osmUrl} target="_blank" rel="noopener noreferrer" className={styles.externalLink}>
+          <a
+            href={osmUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className={styles.externalLink}
+          >
             <Icon icon="mdi:open-in-new" aria-hidden />
             {editor.openInOsm}
           </a>
         </footer>
       </div>
     </div>,
-    document.body
+    document.body,
   );
 }

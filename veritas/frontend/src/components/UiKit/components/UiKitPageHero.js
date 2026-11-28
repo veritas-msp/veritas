@@ -12,7 +12,7 @@ export default function UiKitPageHero({
   stackOnMobile = false,
   bare = false,
   className = "",
-  brandMarkClassName = ""
+  brandMarkClassName = "",
 }) {
   const showBrand = Boolean(image || icon);
   return (
@@ -26,7 +26,15 @@ export default function UiKitPageHero({
             className={`${styles.pageHeroIcon}${brandMarkClassName ? ` ${brandMarkClassName}` : ""}`}
             aria-hidden
           >
-            {image ? <img src={image} alt="" style={{ width: "100%", height: "100%", objectFit: "contain" }} /> : <Icon icon={icon} />}
+            {image ? (
+              <img
+                src={image}
+                alt=""
+                style={{ width: "100%", height: "100%", objectFit: "contain" }}
+              />
+            ) : (
+              <Icon icon={icon} />
+            )}
           </span>
         ) : null}
         <div className={styles.pageHeroText}>

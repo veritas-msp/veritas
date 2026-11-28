@@ -1,13 +1,24 @@
 import { useEffect, useMemo, useState } from "react";
 import { toast } from "react-toastify";
-import { fetchTicketAutomationConfig, getTicketAutomationConfig, saveTicketAutomationConfig } from "../../utils/ticketAutomationStorage";
-import { DEFAULT_MAIL_COLLECT_SETTINGS, normalizeMailCollectSettings } from "../../utils/mailCollectSettingsConstants";
+import {
+  fetchTicketAutomationConfig,
+  getTicketAutomationConfig,
+  saveTicketAutomationConfig,
+} from "../../utils/ticketAutomationStorage";
+import {
+  DEFAULT_MAIL_COLLECT_SETTINGS,
+  normalizeMailCollectSettings,
+} from "../../utils/mailCollectSettingsConstants";
 import { Field, Btn, Switch, ChoiceGroup, FieldRow, NumberStepper, FormGrid } from "./AdminUi";
 import SettingsSection from "./AdminGeneralSettingsSection";
 import AdminGeneralSettingsLoading from "./AdminGeneralSettingsLoading";
 import styles from "./AdminMailCollectOptionsSettings.module.css";
 import { useAppLocale } from "../../hooks/useAppGeneralSettings";
-import { getAdminMailCollectCopy, getLocalizedOrphanReplyOptions, getLocalizedUnmatchedMailOptions } from "./adminMailCollectI18n";
+import {
+  getAdminMailCollectCopy,
+  getLocalizedOrphanReplyOptions,
+  getLocalizedUnmatchedMailOptions,
+} from "./adminMailCollectI18n";
 
 export default function AdminMailCollectOptionsSettings() {
   const locale = useAppLocale();
@@ -15,40 +26,58 @@ export default function AdminMailCollectOptionsSettings() {
   const opt = copy.options;
   const orphanOptions = useMemo(() => getLocalizedOrphanReplyOptions(copy), [copy]);
   const unmatchedOptions = useMemo(() => getLocalizedUnmatchedMailOptions(copy), [copy]);
-  const orphanSegmentOptions = useMemo(() => orphanOptions.map(({
-    value,
-    label
-  }) => ({
-    value,
-    label
-  })), [orphanOptions]);
-  const unmatchedSegmentOptions = useMemo(() => unmatchedOptions.map(({
-    value,
-    label
-  }) => ({
-    value,
-    label
-  })), [unmatchedOptions]);
-  const [form, setForm] = useState(() => normalizeMailCollectSettings(DEFAULT_MAIL_COLLECT_SETTINGS));
+  const orphanSegmentOptions = useMemo(
+    () =>
+      orphanOptions.map(({ value, label }) => ({
+        value,
+        label,
+      })),
+    [orphanOptions],
+  );
+  const unmatchedSegmentOptions = useMemo(
+    () =>
+      unmatchedOptions.map(({ value, label }) => ({
+        value,
+        label,
+      })),
+    [unmatchedOptions],
+  );
+  const [form, setForm] = useState(() =>
+    normalizeMailCollectSettings(DEFAULT_MAIL_COLLECT_SETTINGS),
+  );
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
-  const orphanHint = useMemo(() => orphanOptions.find(item => item.value === form.orphanReplyBehavior)?.subtitle || opt.orphanReply.hintFallback, [form.orphanReplyBehavior, orphanOptions, opt.orphanReply.hintFallback]);
-  const unmatchedHint = useMemo(() => unmatchedOptions.find(item => item.value === form.unmatchedBehavior)?.subtitle || opt.unmatched.hintFallback, [form.unmatchedBehavior, unmatchedOptions, opt.unmatched.hintFallback]);
+  const orphanHint = useMemo(
+    () =>
+      orphanOptions.find((item) => item.value === form.orphanReplyBehavior)?.subtitle ||
+      opt.orphanReply.hintFallback,
+    [form.orphanReplyBehavior, orphanOptions, opt.orphanReply.hintFallback],
+  );
+  const unmatchedHint = useMemo(
+    () =>
+      unmatchedOptions.find((item) => item.value === form.unmatchedBehavior)?.subtitle ||
+      opt.unmatched.hintFallback,
+    [form.unmatchedBehavior, unmatchedOptions, opt.unmatched.hintFallback],
+  );
 
   useEffect(() => {
     const cached = getTicketAutomationConfig();
     if (cached?.mailCollectSettings) {
       setForm(normalizeMailCollectSettings(cached.mailCollectSettings));
     }
-    fetchTicketAutomationConfig().then(config => {
-      setForm(normalizeMailCollectSettings(config?.mailCollectSettings));
-    }).catch(() => toast.error(copy.toast.loadError)).finally(() => setLoading(false));
+    fetchTicketAutomationConfig()
+      .then((config) => {
+        setForm(normalizeMailCollectSettings(config?.mailCollectSettings));
+      })
+      .catch(() => toast.error(copy.toast.loadError))
+      .finally(() => setLoading(false));
   }, [copy.toast.loadError]);
 
-  const patch = partial => setForm(prev => ({
-    ...prev,
-    ...partial
-  }));
+  const patch = (partial) =>
+    setForm((prev) => ({
+      ...prev,
+      ...partial,
+    }));
 
   const save = async () => {
     setSaving(true);
@@ -57,7 +86,7 @@ export default function AdminMailCollectOptionsSettings() {
       const normalized = normalizeMailCollectSettings(form);
       await saveTicketAutomationConfig({
         ...current,
-        mailCollectSettings: normalized
+        mailCollectSettings: normalized,
       });
       setForm(normalized);
       toast.success(copy.toast.saveSuccess);
@@ -72,8 +101,13 @@ export default function AdminMailCollectOptionsSettings() {
     return <AdminGeneralSettingsLoading message={opt.loading} />;
   }
 
-  return <div className={styles.layout}>
-      <SettingsSection title={opt.cardTitle} description={opt.cardDescription} icon="mdi:cog-outline">
+  return (
+    <div className={styles.layout}>
+      <SettingsSection
+        title={opt.cardTitle}
+        description={opt.cardDescription}
+        icon="mdi:cog-outline"
+      >
         <div className={styles.groups}>
           <section className={styles.group}>
             <header className={styles.groupHeader}>
@@ -82,26 +116,59 @@ export default function AdminMailCollectOptionsSettings() {
             </header>
 
             <FormGrid cols={2}>
-              <FieldRow icon="mdi:email-sync-outline" label={opt.threadReplies.label} hint={opt.threadReplies.hint} className={styles.compactRow}>
-                <Switch checked={form.threadRepliesEnabled} onChange={on => patch({
-                threadRepliesEnabled: on
-              })} />
+              <FieldRow
+                icon="mdi:email-sync-outline"
+                label={opt.threadReplies.label}
+                hint={opt.threadReplies.hint}
+                className={styles.compactRow}
+              >
+                <Switch
+                  checked={form.threadRepliesEnabled}
+                  onChange={(on) =>
+                    patch({
+                      threadRepliesEnabled: on,
+                    })
+                  }
+                />
               </FieldRow>
 
-              <FieldRow icon="mdi:content-duplicate" label={opt.deduplicate.label} hint={opt.deduplicate.hint} className={styles.compactRow}>
-                <Switch checked={form.deduplicateByMessageId} onChange={on => patch({
-                deduplicateByMessageId: on
-              })} />
+              <FieldRow
+                icon="mdi:content-duplicate"
+                label={opt.deduplicate.label}
+                hint={opt.deduplicate.hint}
+                className={styles.compactRow}
+              >
+                <Switch
+                  checked={form.deduplicateByMessageId}
+                  onChange={(on) =>
+                    patch({
+                      deduplicateByMessageId: on,
+                    })
+                  }
+                />
               </FieldRow>
             </FormGrid>
 
-            {form.threadRepliesEnabled ? <div className={styles.subOption}>
-                <Field label={opt.orphanReply.label} hint={orphanHint || opt.orphanReply.hintFallback}>
-                  <ChoiceGroup variant="segment" ariaLabel={opt.orphanReply.ariaLabel} value={form.orphanReplyBehavior} options={orphanSegmentOptions} onChange={value => patch({
-                orphanReplyBehavior: value
-              })} />
+            {form.threadRepliesEnabled ? (
+              <div className={styles.subOption}>
+                <Field
+                  label={opt.orphanReply.label}
+                  hint={orphanHint || opt.orphanReply.hintFallback}
+                >
+                  <ChoiceGroup
+                    variant="segment"
+                    ariaLabel={opt.orphanReply.ariaLabel}
+                    value={form.orphanReplyBehavior}
+                    options={orphanSegmentOptions}
+                    onChange={(value) =>
+                      patch({
+                        orphanReplyBehavior: value,
+                      })
+                    }
+                  />
                 </Field>
-              </div> : null}
+              </div>
+            ) : null}
           </section>
 
           <section className={styles.group}>
@@ -111,20 +178,50 @@ export default function AdminMailCollectOptionsSettings() {
             </header>
 
             <FormGrid cols={2}>
-              <FieldRow icon="mdi:folder-move-outline" label={opt.moveOnSuccess.label} hint={opt.moveOnSuccess.hint} className={styles.compactRow}>
-                <Switch checked={form.moveOnSuccess !== false} onChange={on => patch({
-                moveOnSuccess: on
-              })} />
+              <FieldRow
+                icon="mdi:folder-move-outline"
+                label={opt.moveOnSuccess.label}
+                hint={opt.moveOnSuccess.hint}
+                className={styles.compactRow}
+              >
+                <Switch
+                  checked={form.moveOnSuccess !== false}
+                  onChange={(on) =>
+                    patch({
+                      moveOnSuccess: on,
+                    })
+                  }
+                />
               </FieldRow>
-              <FieldRow icon="mdi:folder-cancel-outline" label={opt.moveOnReject.label} hint={opt.moveOnReject.hint} className={styles.compactRow}>
-                <Switch checked={form.moveOnReject !== false} onChange={on => patch({
-                moveOnReject: on
-              })} />
+              <FieldRow
+                icon="mdi:folder-cancel-outline"
+                label={opt.moveOnReject.label}
+                hint={opt.moveOnReject.hint}
+                className={styles.compactRow}
+              >
+                <Switch
+                  checked={form.moveOnReject !== false}
+                  onChange={(on) =>
+                    patch({
+                      moveOnReject: on,
+                    })
+                  }
+                />
               </FieldRow>
-              <FieldRow icon="mdi:email-check-outline" label={opt.markSeen.label} hint={opt.markSeen.hint} className={styles.compactRow}>
-                <Switch checked={form.markSeenAfterProcess !== false} onChange={on => patch({
-                markSeenAfterProcess: on
-              })} />
+              <FieldRow
+                icon="mdi:email-check-outline"
+                label={opt.markSeen.label}
+                hint={opt.markSeen.hint}
+                className={styles.compactRow}
+              >
+                <Switch
+                  checked={form.markSeenAfterProcess !== false}
+                  onChange={(on) =>
+                    patch({
+                      markSeenAfterProcess: on,
+                    })
+                  }
+                />
               </FieldRow>
             </FormGrid>
           </section>
@@ -136,9 +233,17 @@ export default function AdminMailCollectOptionsSettings() {
             </header>
 
             <Field label={opt.unmatched.label} hint={unmatchedHint || opt.unmatched.hintFallback}>
-              <ChoiceGroup variant="segment" ariaLabel={opt.unmatched.ariaLabel} value={form.unmatchedBehavior} options={unmatchedSegmentOptions} onChange={value => patch({
-              unmatchedBehavior: value
-            })} />
+              <ChoiceGroup
+                variant="segment"
+                ariaLabel={opt.unmatched.ariaLabel}
+                value={form.unmatchedBehavior}
+                options={unmatchedSegmentOptions}
+                onChange={(value) =>
+                  patch({
+                    unmatchedBehavior: value,
+                  })
+                }
+              />
             </Field>
           </section>
 
@@ -150,9 +255,17 @@ export default function AdminMailCollectOptionsSettings() {
 
             <Field label={opt.maxLogEntries.label} hint={opt.maxLogEntries.hint}>
               <div className={styles.stepperWrap}>
-                <NumberStepper min={50} max={2000} value={form.maxLogEntriesPerCollector} onChange={value => patch({
-                maxLogEntriesPerCollector: value
-              })} ariaLabel={opt.maxLogEntries.ariaLabel} />
+                <NumberStepper
+                  min={50}
+                  max={2000}
+                  value={form.maxLogEntriesPerCollector}
+                  onChange={(value) =>
+                    patch({
+                      maxLogEntriesPerCollector: value,
+                    })
+                  }
+                  ariaLabel={opt.maxLogEntries.ariaLabel}
+                />
               </div>
             </Field>
           </section>
@@ -167,5 +280,6 @@ export default function AdminMailCollectOptionsSettings() {
           </Btn>
         </div>
       </div>
-    </div>;
+    </div>
+  );
 }

@@ -8,7 +8,7 @@ export default function ResizableTableHeaderCell({
   resizeLabel,
   style,
   className = "",
-  sortable = true
+  sortable = true,
 }) {
   return (
     <th
@@ -16,7 +16,7 @@ export default function ResizableTableHeaderCell({
       onClick={sortable ? onClick : undefined}
       style={{
         ...(sortable ? undefined : { cursor: "default" }),
-        ...style
+        ...style,
       }}
     >
       <span className={styles.thSortInner}>{children}</span>
@@ -27,12 +27,12 @@ export default function ResizableTableHeaderCell({
         aria-label={resizeLabel}
         title={resizeLabel}
         onMouseDown={onResizeStart}
-        onDoubleClick={event => {
+        onDoubleClick={(event) => {
           event.preventDefault();
           event.stopPropagation();
           onResizeAutoFit?.(event);
         }}
-        onClick={event => {
+        onClick={(event) => {
           event.preventDefault();
           event.stopPropagation();
         }}

@@ -14,7 +14,7 @@ export default function DomainAddManualModal({
   onSave,
   onDelete,
   saving,
-  isEditing
+  isEditing,
 }) {
   const common = useCommonCopy();
   if (!open) return null;
@@ -25,10 +25,14 @@ export default function DomainAddManualModal({
     : copy.manual.description;
 
   return createPortal(
-    <div className={`${layout.overlay} ${layout.overlayStacked}`} onClick={saving ? undefined : onClose} role="presentation">
+    <div
+      className={`${layout.overlay} ${layout.overlayStacked}`}
+      onClick={saving ? undefined : onClose}
+      role="presentation"
+    >
       <div
         className={`${layout.shell} ${styles.configShell}`}
-        onClick={e => e.stopPropagation()}
+        onClick={(e) => e.stopPropagation()}
         role="dialog"
         aria-modal="true"
         aria-labelledby="domain-manual-title"
@@ -62,7 +66,10 @@ export default function DomainAddManualModal({
         <div className={layout.content}>
           <div className={layout.fieldGrid2}>
             <div className={`${layout.field} ${layout.fieldFull}`}>
-              <label className={`${layout.label} ${layout.labelRequired}`} htmlFor="manual-domain-name">
+              <label
+                className={`${layout.label} ${layout.labelRequired}`}
+                htmlFor="manual-domain-name"
+              >
                 {copy.manual.domainName}
               </label>
               <input
@@ -70,7 +77,7 @@ export default function DomainAddManualModal({
                 type="text"
                 className={layout.input}
                 value={form.nom}
-                onChange={e => onChange({ ...form, nom: e.target.value })}
+                onChange={(e) => onChange({ ...form, nom: e.target.value })}
                 placeholder={copy.manual.domainNamePlaceholder}
                 autoFocus
                 autoComplete="off"
@@ -85,7 +92,7 @@ export default function DomainAddManualModal({
                 type="text"
                 className={layout.input}
                 value={form.registrar}
-                onChange={e => onChange({ ...form, registrar: e.target.value })}
+                onChange={(e) => onChange({ ...form, registrar: e.target.value })}
                 placeholder={copy.manual.registrarPlaceholder}
               />
             </div>
@@ -98,14 +105,16 @@ export default function DomainAddManualModal({
                 type="date"
                 className={layout.input}
                 value={form.expiration}
-                onChange={e => onChange({ ...form, expiration: e.target.value })}
+                onChange={(e) => onChange({ ...form, expiration: e.target.value })}
               />
             </div>
           </div>
         </div>
 
         <footer className={layout.footer}>
-          <span className={layout.footerHint}>{copy.footer.hostRequired || copy.toasts.domainNameRequired}</span>
+          <span className={layout.footerHint}>
+            {copy.footer.hostRequired || copy.toasts.domainNameRequired}
+          </span>
           <div className={layout.footerActions}>
             {isEditing && onDelete ? (
               <UiKitButton
@@ -139,6 +148,6 @@ export default function DomainAddManualModal({
         </footer>
       </div>
     </div>,
-    document.getElementById("modal-root") || document.body
+    document.getElementById("modal-root") || document.body,
   );
 }

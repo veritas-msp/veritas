@@ -2,7 +2,7 @@ import { canRunAutoSchemaMigrations } from "../utils/setupState.js";
 import {
   appendCollectorLogInConfig,
   normalizeMailCollector,
-  processMailCollector
+  processMailCollector,
 } from "./mailCollectorIngest.js";
 import { loadMailCollectorsRaw } from "./ticketAutomationConfigStore.js";
 
@@ -29,8 +29,10 @@ export async function pollAllMailCollectors() {
   setupSkipLogged = false;
 
   const rows = await loadMailCollectorsRaw();
-  const collectors = (Array.isArray(rows) ? rows : []).map((row, idx) => normalizeMailCollector(row, idx));
-  const eligible = collectors.filter(c => c?.id && c.enabled && c.ingestEnabled);
+  const collectors = (Array.isArray(rows) ? rows : []).map((row, idx) =>
+    normalizeMailCollector(row, idx),
+  );
+  const eligible = collectors.filter((c) => c?.id && c.enabled && c.ingestEnabled);
 
   if (eligible.length === 0) {
     if (tickCount % 10 === 1) {
@@ -43,25 +45,29 @@ export async function pollAllMailCollectors() {
     const intervalMin = Math.max(1, Number(collector.checkIntervalMinutes || 5));
     try {
       const result = await processMailCollector(collector, {
-        force: false
+        force: false,
       });
       if (result?.skipped && result.reason === "interval") {
         continue;
       }
       if (result?.skipped) {
         console.log(
-          `[mail-collector-poller] ${collector.name || collector.id}: skipped (${result.reason})`
+          `[mail-collector-poller] ${collector.name || collector.id}: skipped (${result.reason})`,
         );
         continue;
       }
       console.log(
         `[mail-collector-poller] ${collector.name || collector.id}: automatic check ` +
-          `(every ${intervalMin} min) inspected=${result?.inspected || 0} attached=${result?.attached || 0} ignored=${result?.ignored || 0}`
+          `(every ${intervalMin} min) inspected=${result?.inspected || 0} attached=${result?.attached || 0} ignored=${result?.ignored || 0}`,
       );
     } catch (err) {
       const message = err?.message || String(err);
       console.error(`[mail-collector-poller] ${collector.name || collector.id}:`, message);
-      await appendCollectorLogInConfig(collector.id, "error", `Automatic check failed: ${message}`).catch(() => {});
+      await appendCollectorLogInConfig(
+        collector.id,
+        "error",
+        `Automatic check failed: ${message}`,
+      ).catch(() => {});
     }
   }
 }
@@ -89,7 +95,7 @@ export function startMailCollectorPoller() {
   }, TICK_MS);
   // Keep timers referenced so background collection is not GC'd / delayed under load.
   console.log(
-    `[mail-collector-poller] Started (wake every ${TICK_MS / 1000}s; each collector uses its own interval; writes collector logs).`
+    `[mail-collector-poller] Started (wake every ${TICK_MS / 1000}s; each collector uses its own interval; writes collector logs).`,
   );
 }
 

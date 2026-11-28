@@ -6,24 +6,24 @@ const EASE_OUT = [0.22, 1, 0.36, 1];
 const itemVariants = {
   initial: {
     opacity: 0,
-    scale: 0.94
+    scale: 0.94,
   },
   animate: {
     opacity: 1,
     scale: 1,
     transition: {
       duration: 0.2,
-      ease: EASE_OUT
-    }
+      ease: EASE_OUT,
+    },
   },
   exit: {
     opacity: 0,
     scale: 0.94,
     transition: {
       duration: 0.14,
-      ease: "easeIn"
-    }
-  }
+      ease: "easeIn",
+    },
+  },
 };
 
 /** Left-click without modifiers → SPA navigation; middle/ctrl/cmd-click → native new tab. */
@@ -34,20 +34,16 @@ function shouldUseSpaNavigation(event) {
   return true;
 }
 
-const SidebarAccessNavItem = React.forwardRef(function SidebarAccessNavItem({
-  showTooltip,
-  tooltip,
-  className,
-  onClick,
-  href,
-  icon,
-  label
-}, ref) {
+const SidebarAccessNavItem = React.forwardRef(function SidebarAccessNavItem(
+  { showTooltip, tooltip, className, onClick, href, icon, label },
+  ref,
+) {
   const iconRef = useRef(null);
-  const renderedIcon = React.isValidElement(icon) && icon.type?.lucideAnimated
-    ? React.cloneElement(icon, { ref: iconRef })
-    : icon;
-  const handleClick = event => {
+  const renderedIcon =
+    React.isValidElement(icon) && icon.type?.lucideAnimated
+      ? React.cloneElement(icon, { ref: iconRef })
+      : icon;
+  const handleClick = (event) => {
     if (href && shouldUseSpaNavigation(event)) {
       event.preventDefault();
     } else if (href) {
@@ -67,28 +63,36 @@ const SidebarAccessNavItem = React.forwardRef(function SidebarAccessNavItem({
     title: tooltip || undefined,
     style: {
       listStyle: "none",
-      transformOrigin: "center left"
+      transformOrigin: "center left",
     },
     onMouseEnter: () => iconRef.current?.startAnimation?.(),
     onMouseLeave: () => iconRef.current?.stopAnimation?.(),
     ...(href
       ? {
           href,
-          role: "listitem"
+          role: "listitem",
         }
-      : {})
+      : {}),
   };
-  const content = <>
+  const content = (
+    <>
       <span className={styles.accessNavIcon}>{renderedIcon}</span>
       {label != null && label !== false && <span className={styles.accessNavLabel}>{label}</span>}
-    </>;
+    </>
+  );
   const MotionTag = href ? motion.a : motion.li;
   if (showTooltip && tooltip) {
-    return <SidebarTooltip as={MotionTag} content={tooltip} ref={ref} {...motionProps}>
+    return (
+      <SidebarTooltip as={MotionTag} content={tooltip} ref={ref} {...motionProps}>
         {content}
-      </SidebarTooltip>;
+      </SidebarTooltip>
+    );
   }
-  return <MotionTag ref={ref} {...motionProps}>{content}</MotionTag>;
+  return (
+    <MotionTag ref={ref} {...motionProps}>
+      {content}
+    </MotionTag>
+  );
 });
 
 export default SidebarAccessNavItem;

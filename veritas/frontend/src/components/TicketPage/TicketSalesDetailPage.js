@@ -19,7 +19,7 @@ import {
   consumeTicketSupportCredits,
   refundTicketSupportCredits,
   uploadTicketTaskAttachments,
-  deleteTicketAttachment
+  deleteTicketAttachment,
 } from "../../api/tickets";
 import { fetchClientsList, fetchContactsList } from "../../api/clients";
 import { fetchActiveUsers } from "../../api/users";
@@ -29,18 +29,33 @@ import { usePermissions } from "../../contexts/PermissionsContext";
 import { useAuthContext } from "../../contexts/AuthContext";
 import { useVeritasEdition } from "../../hooks/useVeritasEdition";
 import ProFeatureBadge from "../Misc/ProFeature/ProFeatureBadge";
-import { resolveSalesKind, buildSalesFormFieldEntries, buildSalesFormFieldLabelMap, buildSalesFormFieldTypeMap, enrichSalesFormLinkedEntries, computeSalesTaskStats } from "../../utils/salesTicketUtils";
+import {
+  resolveSalesKind,
+  buildSalesFormFieldEntries,
+  buildSalesFormFieldLabelMap,
+  buildSalesFormFieldTypeMap,
+  enrichSalesFormLinkedEntries,
+  computeSalesTaskStats,
+} from "../../utils/salesTicketUtils";
 import { fetchSlaSettings } from "../../api/slaSettings";
 import { normalizeSlaSettings } from "../../utils/slaSettingsUtils";
 import { getStandardWorkdayHours } from "../../utils/slaWorkweekUtils";
 import { setCachedSlaSettings } from "../../utils/slaSettingsCache";
-import { reconcileSalesTaskPlanningEvent, deleteSalesTaskPlanningEvents } from "../../utils/salesTaskPlanningEvent";
+import {
+  reconcileSalesTaskPlanningEvent,
+  deleteSalesTaskPlanningEvents,
+} from "../../utils/salesTaskPlanningEvent";
 import { interpolate } from "../../i18n/translate";
 import SmartTooltip from "../SmartTooltip";
 import { getTicketDetailCopy } from "./ticketDetailPageI18n";
 import { getTicketSalesDetailCopy } from "./ticketSalesDetailI18n";
 import { formatTicketCategoryDisplay, isFormCategorySlug } from "./ticketCategoryDisplay";
-import { getEquipmentPickerLabel, getEquipmentSearchText, loadClientEquipments, serializeEquipmentInfo } from "./ticketEquipmentUtils";
+import {
+  getEquipmentPickerLabel,
+  getEquipmentSearchText,
+  loadClientEquipments,
+  serializeEquipmentInfo,
+} from "./ticketEquipmentUtils";
 import TicketChatPanel from "./TicketChatPanel";
 import SalesTasksPanel from "./SalesTasksPanel";
 import TicketTagSuggestField from "./TicketTagSuggestField";
@@ -48,7 +63,11 @@ import SalesCreditDebitModal from "./SalesCreditDebitModal";
 import { getTaskCreditBalance, getTaskCreditSourceKey } from "./SalesCreditDebitFields";
 import TicketConfirmModal from "./TicketConfirmModal";
 import SalesFormFieldValue from "./SalesFormFieldValue";
-import SalesFormFieldsRenderer, { buildDynamicFieldLines, filterVisibleFields, validateDynamicFields } from "./SalesFormFieldsRenderer";
+import SalesFormFieldsRenderer, {
+  buildDynamicFieldLines,
+  filterVisibleFields,
+  validateDynamicFields,
+} from "./SalesFormFieldsRenderer";
 import { isFileField, isLayoutField } from "../../utils/salesFormFieldTypes";
 import td from "./TicketDetailPage.module.css";
 import fs from "./TicketCreatePage.module.css";
@@ -58,7 +77,10 @@ import TicketDetailPageSkeleton from "./TicketDetailPageSkeleton";
 import SalesTaskReportCapture from "./SalesTaskReportCapture";
 import { fetchReportBranding } from "../../api/reportBranding";
 import { exportTaskReportPdfFromElement } from "../RapportPage/exportBrandedReportPdfFromElement";
-import { buildSalesTaskReportModel, downloadSalesTasksCsv } from "../../utils/salesTaskReportExport";
+import {
+  buildSalesTaskReportModel,
+  downloadSalesTasksCsv,
+} from "../../utils/salesTaskReportExport";
 import { usePlanningEventTypes } from "../PlanningPage/usePlanningEventTypes";
 import { getPlanningEventFormCopy } from "../PlanningPage/planningEventFormI18n";
 
@@ -82,18 +104,18 @@ function normalizePmTasks(formData) {
     .map((task, index) => {
       const assigneesRaw = Array.isArray(task?.assignees) ? task.assignees : [];
       let assignees = assigneesRaw
-        .map(entry => ({
+        .map((entry) => ({
           id: String(entry?.id || entry?.userId || entry?.user_id || "").trim(),
-          label: String(entry?.label || entry?.name || entry?.username || "").trim() || null
+          label: String(entry?.label || entry?.name || entry?.username || "").trim() || null,
         }))
-        .filter(entry => entry.id);
+        .filter((entry) => entry.id);
       const legacyId = task?.assigneeId || task?.assignee_id || null;
       if (assignees.length === 0 && legacyId) {
         assignees = [
           {
             id: String(legacyId),
-            label: String(task?.assigneeLabel || task?.assignee_label || "").trim() || null
-          }
+            label: String(task?.assigneeLabel || task?.assignee_label || "").trim() || null,
+          },
         ];
       }
       const primary = assignees[0] || null;
@@ -116,18 +138,21 @@ function normalizePmTasks(formData) {
         updatedById: task?.updatedById || task?.updated_by_id || null,
         updatedByLabel: String(task?.updatedByLabel || task?.updated_by_label || "").trim() || null,
         createdAt: task?.createdAt || task?.created_at || null,
-        updatedAt: task?.updatedAt || task?.updated_at || task?.createdAt || task?.created_at || null,
-        documents: []
+        updatedAt:
+          task?.updatedAt || task?.updated_at || task?.createdAt || task?.created_at || null,
+        documents: [],
       };
     })
-    .filter(task => task.label);
+    .filter((task) => task.label);
 }
 
 function normalizeTaskDocument(attachment) {
   if (!attachment) return null;
   const id = attachment.id || null;
-  const fileName = attachment.file_name || attachment.fileName || attachment.filename || attachment.name || "file";
-  const filePath = attachment.file_path || attachment.filePath || attachment.path || attachment.url || "";
+  const fileName =
+    attachment.file_name || attachment.fileName || attachment.filename || attachment.name || "file";
+  const filePath =
+    attachment.file_path || attachment.filePath || attachment.path || attachment.url || "";
   return {
     id,
     fileName,
@@ -135,7 +160,7 @@ function normalizeTaskDocument(attachment) {
     mimeType: attachment.mime_type || attachment.mimeType || null,
     fileSize: attachment.file_size ?? attachment.fileSize ?? null,
     createdAt: attachment.created_at || attachment.createdAt || null,
-    taskId: attachment.task_id || attachment.taskId || null
+    taskId: attachment.task_id || attachment.taskId || null,
   };
 }
 
@@ -143,10 +168,10 @@ function attachDocumentsToTasks(tasks, attachments) {
   const list = Array.isArray(tasks) ? tasks : [];
   const docs = (Array.isArray(attachments) ? attachments : [])
     .map(normalizeTaskDocument)
-    .filter(doc => doc?.taskId && doc.filePath);
-  return list.map(task => ({
+    .filter((doc) => doc?.taskId && doc.filePath);
+  return list.map((task) => ({
     ...task,
-    documents: docs.filter(doc => String(doc.taskId) === String(task.id))
+    documents: docs.filter((doc) => String(doc.taskId) === String(task.id)),
   }));
 }
 
@@ -170,25 +195,34 @@ function userLabel(user) {
 
 function getContactLabel(contact) {
   if (!contact) return "";
-  return `${contact.prenom || contact.first_name || ""} ${contact.nom || contact.last_name || ""}`.trim() || contact.email || String(contact.id || "");
+  return (
+    `${contact.prenom || contact.first_name || ""} ${contact.nom || contact.last_name || ""}`.trim() ||
+    contact.email ||
+    String(contact.id || "")
+  );
 }
 
 function hydrateComments(ticket) {
   const comments = Array.isArray(ticket?.comments) ? ticket.comments : [];
   const ticketAttachments = Array.isArray(ticket?.attachments) ? ticket.attachments : [];
-  return comments.map(comment => {
+  return comments.map((comment) => {
     const own = Array.isArray(comment.attachments) ? comment.attachments : [];
-    const linked = ticketAttachments.filter(att => String(att.comment_id || att.commentId || "") === String(comment.id || ""));
+    const linked = ticketAttachments.filter(
+      (att) => String(att.comment_id || att.commentId || "") === String(comment.id || ""),
+    );
     const merged = [...own];
-    linked.forEach(att => {
-      if (!merged.some(item => String(item.id || item.path) === String(att.id || att.path))) merged.push(att);
+    linked.forEach((att) => {
+      if (!merged.some((item) => String(item.id || item.path) === String(att.id || att.path)))
+        merged.push(att);
     });
     return { ...comment, attachments: merged };
   });
 }
 
 function truncateLogText(value, max = 140) {
-  const text = String(value || "").replace(/\s+/g, " ").trim();
+  const text = String(value || "")
+    .replace(/\s+/g, " ")
+    .trim();
   if (!text) return "";
   if (text.length <= max) return text;
   return `${text.slice(0, max)}…`;
@@ -210,25 +244,34 @@ function buildSalesActivityLog(ticket, users, contacts, detailCopy) {
   const emptyValue = detailCopy.activity?.emptyValue || "—";
   const resolveActor = (userId, fallback = detailCopy.authorSystem) => {
     if (!userId) return fallback;
-    const fromUsers = (Array.isArray(users) ? users : []).find(u => String(u.id) === String(userId));
+    const fromUsers = (Array.isArray(users) ? users : []).find(
+      (u) => String(u.id) === String(userId),
+    );
     const label = userLabel(fromUsers);
     return label || fallback;
   };
-  const resolveUser = id => {
+  const resolveUser = (id) => {
     if (id == null || id === "") return emptyValue;
-    const fromUsers = (Array.isArray(users) ? users : []).find(u => String(u.id) === String(id));
+    const fromUsers = (Array.isArray(users) ? users : []).find((u) => String(u.id) === String(id));
     return userLabel(fromUsers) || String(id);
   };
-  const resolveContact = id => {
+  const resolveContact = (id) => {
     if (id == null || id === "") return emptyValue;
-    const fromContacts = (Array.isArray(contacts) ? contacts : []).find(c => String(c.id) === String(id));
+    const fromContacts = (Array.isArray(contacts) ? contacts : []).find(
+      (c) => String(c.id) === String(id),
+    );
     const label = getContactLabel(fromContacts);
     if (label) return label;
     return interpolate(detailCopy.activity.contactFallback || "Contact #{id}", { id: String(id) });
   };
   const resolveFieldValue = (field, value) => {
     if (value == null || value === "") return emptyValue;
-    if (field === "assigned_user_id" || field === "assignee" || field === "requester_user_id" || field === "watcher") {
+    if (
+      field === "assigned_user_id" ||
+      field === "assignee" ||
+      field === "requester_user_id" ||
+      field === "watcher"
+    ) {
       return resolveUser(value);
     }
     if (field === "requester_contact_id") {
@@ -245,12 +288,14 @@ function buildSalesActivityLog(ticket, users, contacts, detailCopy) {
       icon: "mdi:ticket-plus-outline",
       label: detailCopy.activity.created,
       actor: resolveActor(ticket.created_by),
-      detail: ticket.title || ""
+      detail: ticket.title || "",
     });
   }
 
-  (Array.isArray(ticket.statusHistory) ? ticket.statusHistory : []).forEach(row => {
-    const oldLabel = row.old_status ? detailCopy.getStatusLabel(row.old_status === "open" ? "new" : row.old_status) : null;
+  (Array.isArray(ticket.statusHistory) ? ticket.statusHistory : []).forEach((row) => {
+    const oldLabel = row.old_status
+      ? detailCopy.getStatusLabel(row.old_status === "open" ? "new" : row.old_status)
+      : null;
     const newLabel = detailCopy.getStatusLabel(row.new_status === "open" ? "new" : row.new_status);
     const rawNote = String(row.note || "").trim();
     const noteKey = rawNote.toLowerCase();
@@ -270,14 +315,18 @@ function buildSalesActivityLog(ticket, users, contacts, detailCopy) {
         ? interpolate(detailCopy.activity.statusTransition, { oldLabel, newLabel })
         : interpolate(detailCopy.activity.statusChange, { newLabel }),
       actor: resolveActor(row.changed_by),
-      detail: isUselessNote ? "" : rawNote
+      detail: isUselessNote ? "" : rawNote,
     });
   });
 
-  (Array.isArray(ticket.activityHistory) ? ticket.activityHistory : []).forEach(row => {
+  (Array.isArray(ticket.activityHistory) ? ticket.activityHistory : []).forEach((row) => {
     const action = String(row?.action || "");
     const field = String(row?.field || "");
-    const fieldLabel = detailCopy.activity.fields?.[field] || field || detailCopy.activity.fields?.unknown || "Field";
+    const fieldLabel =
+      detailCopy.activity.fields?.[field] ||
+      field ||
+      detailCopy.activity.fields?.unknown ||
+      "Field";
     let label = action;
     let icon = "mdi:history";
     let kind = "field";
@@ -286,7 +335,7 @@ function buildSalesActivityLog(ticket, users, contacts, detailCopy) {
       label = interpolate(detailCopy.activity.fieldChanged, {
         field: fieldLabel,
         oldValue: resolveFieldValue(field, row?.old_value),
-        newValue: resolveFieldValue(field, row?.new_value)
+        newValue: resolveFieldValue(field, row?.new_value),
       });
     } else if (action === "assignee_added") {
       kind = "assignee";
@@ -295,7 +344,9 @@ function buildSalesActivityLog(ticket, users, contacts, detailCopy) {
     } else if (action === "assignee_removed") {
       kind = "assignee";
       icon = "mdi:account-minus-outline";
-      label = interpolate(detailCopy.activity.assigneeRemoved, { name: resolveUser(row?.old_value) });
+      label = interpolate(detailCopy.activity.assigneeRemoved, {
+        name: resolveUser(row?.old_value),
+      });
     } else if (action === "watcher_added") {
       kind = "watcher";
       icon = "mdi:eye-plus-outline";
@@ -303,7 +354,9 @@ function buildSalesActivityLog(ticket, users, contacts, detailCopy) {
     } else if (action === "watcher_removed") {
       kind = "watcher";
       icon = "mdi:eye-minus-outline";
-      label = interpolate(detailCopy.activity.watcherRemoved, { name: resolveUser(row?.old_value) });
+      label = interpolate(detailCopy.activity.watcherRemoved, {
+        name: resolveUser(row?.old_value),
+      });
     } else if (action === "tag_added") {
       kind = "tag";
       icon = "mdi:tag-plus-outline";
@@ -328,11 +381,11 @@ function buildSalesActivityLog(ticket, users, contacts, detailCopy) {
       icon,
       label,
       actor: resolveActor(row.actor_user_id),
-      detail: ""
+      detail: "",
     });
   });
 
-  (Array.isArray(ticket.comments) ? ticket.comments : []).forEach(comment => {
+  (Array.isArray(ticket.comments) ? ticket.comments : []).forEach((comment) => {
     const plainContent = htmlToPlainText(comment?.content);
     if (comment.is_internal) {
       entries.push({
@@ -342,7 +395,7 @@ function buildSalesActivityLog(ticket, users, contacts, detailCopy) {
         icon: "mdi:lock-outline",
         label: detailCopy.activity.internalNote,
         actor: resolveActor(comment.author_user_id, comment.author_name || detailCopy.authorAgent),
-        detail: plainContent
+        detail: plainContent,
       });
       return;
     }
@@ -353,36 +406,49 @@ function buildSalesActivityLog(ticket, users, contacts, detailCopy) {
       icon: "mdi:message-reply-text-outline",
       label: detailCopy.activity.publicReply,
       actor: resolveActor(comment.author_user_id, comment.author_name || detailCopy.authorAgent),
-      detail: plainContent
+      detail: plainContent,
     });
   });
 
   return entries
-    .filter(entry => entry.at)
+    .filter((entry) => entry.at)
     .sort((a, b) => new Date(b.at).getTime() - new Date(a.at).getTime());
 }
 
-function RightPaneStaticSection({ title, titleId, count = 0, headerExtra = null, sectionClassName = "", bodyClassName = "", children }) {
+function RightPaneStaticSection({
+  title,
+  titleId,
+  count = 0,
+  headerExtra = null,
+  sectionClassName = "",
+  bodyClassName = "",
+  children,
+}) {
   const showCount = Number(count) > 0;
   return (
     <section className={`${heroStyles.sidebarSection} ${sectionClassName}`.trim()}>
       <div className={heroStyles.sidebarInfoHeader}>
         <span className={heroStyles.sidebarInfoTitle} id={titleId}>
           {title}
-          {showCount ? <span className={heroStyles.sidebarSectionCount}>{Number(count)}</span> : null}
+          {showCount ? (
+            <span className={heroStyles.sidebarSectionCount}>{Number(count)}</span>
+          ) : null}
         </span>
         {headerExtra ? <span className={td.rightPaneCollapseHeaderEnd}>{headerExtra}</span> : null}
       </div>
-      <div className={`${heroStyles.sidebarBody} ${td.rightPaneSectionBody} ${bodyClassName}`.trim()}>{children}</div>
+      <div
+        className={`${heroStyles.sidebarBody} ${td.rightPaneSectionBody} ${bodyClassName}`.trim()}
+      >
+        {children}
+      </div>
     </section>
   );
 }
 
 const SALES_TYPE_OPTIONS = [
   { key: "prestation", icon: "mdi:briefcase-outline" },
-  { key: "installation", icon: "mdi:tools" }
+  { key: "installation", icon: "mdi:tools" },
 ];
-
 
 export default function TicketSalesDetailPage({ onNavigate, ticketData }) {
   const locale = useAppLocale();
@@ -392,17 +458,17 @@ export default function TicketSalesDetailPage({ onNavigate, ticketData }) {
   const [slaSettings, setSlaSettings] = useState(null);
   const standardWorkdayHours = useMemo(
     () => getStandardWorkdayHours(slaSettings || {}),
-    [slaSettings]
+    [slaSettings],
   );
   const copy = useMemo(
     () => getTicketSalesDetailCopy(locale, { standardWorkdayHours }),
-    [locale, standardWorkdayHours]
+    [locale, standardWorkdayHours],
   );
 
   useEffect(() => {
     let cancelled = false;
     fetchSlaSettings()
-      .then(data => {
+      .then((data) => {
         if (cancelled) return;
         const normalized = normalizeSlaSettings(data);
         setSlaSettings(normalized);
@@ -521,7 +587,7 @@ export default function TicketSalesDetailPage({ onNavigate, ticketData }) {
         fetchContactsList().catch(() => []),
         fetchClientsList().catch(() => []),
         fetchSalesTicketCategories().catch(() => []),
-        fetchTeamsForPlanning().catch(() => [])
+        fetchTeamsForPlanning().catch(() => []),
       ]);
       setTicket(row);
       setTitleDraft(String(row?.title || ""));
@@ -546,7 +612,7 @@ export default function TicketSalesDetailPage({ onNavigate, ticketData }) {
     if (!ticketId) return;
     try {
       const row = await fetchTicket(ticketId);
-      setTicket(prev => {
+      setTicket((prev) => {
         if (!prev) return row;
         return {
           ...prev,
@@ -554,7 +620,7 @@ export default function TicketSalesDetailPage({ onNavigate, ticketData }) {
           comments: Array.isArray(row?.comments) ? row.comments : prev.comments,
           sales_form_data: row?.sales_form_data || row?.salesFormData || prev.sales_form_data,
           supportCredit: row?.supportCredit ?? prev.supportCredit,
-          attachments: Array.isArray(row?.attachments) ? row.attachments : prev.attachments
+          attachments: Array.isArray(row?.attachments) ? row.attachments : prev.attachments,
         };
       });
       setPmTasks(buildPmTasksFromTicket(row));
@@ -566,45 +632,60 @@ export default function TicketSalesDetailPage({ onNavigate, ticketData }) {
     }
   }, [ticketId, titleEditing]);
 
-  const applyCommentChange = useCallback(createdComment => {
-    if (createdComment?._deleted && createdComment.id) {
-      setTicket(prev => {
-        if (!prev) return prev;
-        return {
-          ...prev,
-          comments: (Array.isArray(prev.comments) ? prev.comments : []).filter(
-            row => String(row.id) !== String(createdComment.id)
-          ),
-          updated_at: new Date().toISOString()
-        };
-      });
-      return;
-    }
-    if (createdComment?.id) {
-      setTicket(prev => {
-        if (!prev) return prev;
-        const list = Array.isArray(prev.comments) ? prev.comments : [];
-        const exists = list.some(row => String(row.id) === String(createdComment.id));
-        return {
-          ...prev,
-          comments: exists
-            ? list.map(row => (String(row.id) === String(createdComment.id) ? { ...row, ...createdComment } : row))
-            : [...list, createdComment],
-          updated_at: new Date().toISOString()
-        };
-      });
-      return;
-    }
-    void softReloadTicket();
-  }, [softReloadTicket]);
+  const applyCommentChange = useCallback(
+    (createdComment) => {
+      if (createdComment?._deleted && createdComment.id) {
+        setTicket((prev) => {
+          if (!prev) return prev;
+          return {
+            ...prev,
+            comments: (Array.isArray(prev.comments) ? prev.comments : []).filter(
+              (row) => String(row.id) !== String(createdComment.id),
+            ),
+            updated_at: new Date().toISOString(),
+          };
+        });
+        return;
+      }
+      if (createdComment?.id) {
+        setTicket((prev) => {
+          if (!prev) return prev;
+          const list = Array.isArray(prev.comments) ? prev.comments : [];
+          const exists = list.some((row) => String(row.id) === String(createdComment.id));
+          return {
+            ...prev,
+            comments: exists
+              ? list.map((row) =>
+                  String(row.id) === String(createdComment.id)
+                    ? { ...row, ...createdComment }
+                    : row,
+                )
+              : [...list, createdComment],
+            updated_at: new Date().toISOString(),
+          };
+        });
+        return;
+      }
+      void softReloadTicket();
+    },
+    [softReloadTicket],
+  );
 
   useEffect(() => {
     loadTicket();
   }, [loadTicket]);
 
   const formData = useMemo(() => resolveFormData(ticket), [ticket]);
-  const kind = useMemo(() => resolveSalesKind(ticket) || formData?.kind || null, [ticket, formData]);
-  const kindLabel = kind === "installation" ? copy.kind.installation : kind === "prestation" ? copy.kind.prestation : null;
+  const kind = useMemo(
+    () => resolveSalesKind(ticket) || formData?.kind || null,
+    [ticket, formData],
+  );
+  const kindLabel =
+    kind === "installation"
+      ? copy.kind.installation
+      : kind === "prestation"
+        ? copy.kind.prestation
+        : null;
   const status = normalizeStatus(ticket?.status);
   const priority = ticket?.priority || "normal";
   const ticketType = kind || ticket?.type || "prestation";
@@ -615,16 +696,16 @@ export default function TicketSalesDetailPage({ onNavigate, ticketData }) {
         typeMap: formFieldTypeMap,
         contacts,
         clients,
-        users
+        users,
       }),
-    [formData, formFieldLabelMap, formFieldTypeMap, contacts, clients, users]
+    [formData, formFieldLabelMap, formFieldTypeMap, contacts, clients, users],
   );
   const comments = useMemo(() => hydrateComments(ticket), [ticket]);
   const clientId = ticket?.client_id || ticket?.clientId || null;
   const supportCredit = ticket?.supportCredit || null;
   const creditDebitedSources = useMemo(
     () => new Set(Array.isArray(supportCredit?.debitedSources) ? supportCredit.debitedSources : []),
-    [supportCredit?.debitedSources]
+    [supportCredit?.debitedSources],
   );
   const canDebitCredits = Boolean(!isCommunity && supportCredit?.eligible && clientId);
   const creditBalance = Number(supportCredit?.balance || 0);
@@ -633,11 +714,11 @@ export default function TicketSalesDetailPage({ onNavigate, ticketData }) {
   const requesterContact = useMemo(() => {
     const targetContactId = ticket?.requester_contact_id || ticket?.requesterContactId;
     if (!targetContactId) return null;
-    return contacts.find(c => String(c.id) === String(targetContactId)) || null;
+    return contacts.find((c) => String(c.id) === String(targetContactId)) || null;
   }, [ticket?.requester_contact_id, ticket?.requesterContactId, contacts]);
 
   const requesterDisplayName = useMemo(() => {
-    const fromUser = users.find(u => String(u.id) === String(ticket?.requester_user_id || ""));
+    const fromUser = users.find((u) => String(u.id) === String(ticket?.requester_user_id || ""));
     if (fromUser) return userLabel(fromUser);
     if (requesterContact) return getContactLabel(requesterContact);
     return (
@@ -651,7 +732,7 @@ export default function TicketSalesDetailPage({ onNavigate, ticketData }) {
   const clientDisplayName = useMemo(() => {
     const targetClientId = ticket?.client_id || ticket?.clientId;
     if (targetClientId) {
-      const fromClients = clients.find(c => String(c.id) === String(targetClientId));
+      const fromClients = clients.find((c) => String(c.id) === String(targetClientId));
       const label = fromClients?.name || fromClients?.nom || "";
       if (label) return label;
     }
@@ -678,7 +759,7 @@ export default function TicketSalesDetailPage({ onNavigate, ticketData }) {
     }
     let cancelled = false;
     fetchSalesForm(formId)
-      .then(form => {
+      .then((form) => {
         if (cancelled) return;
         setFormFieldLabelMap(buildSalesFormFieldLabelMap(form));
         setFormFieldTypeMap(buildSalesFormFieldTypeMap(form));
@@ -697,110 +778,143 @@ export default function TicketSalesDetailPage({ onNavigate, ticketData }) {
   }, [formData?.formId]);
 
   const resolvePerson = useCallback(
-    person => {
-      const id = String(person?.id || person?.user_id || (typeof person === "string" ? person : "") || "").trim();
-      const fromUsers = users.find(u => String(u.id) === id);
+    (person) => {
+      const id = String(
+        person?.id || person?.user_id || (typeof person === "string" ? person : "") || "",
+      ).trim();
+      const fromUsers = users.find((u) => String(u.id) === id);
       return {
         id,
-        label: userLabel(person) || userLabel(fromUsers) || id || copy.meta.none
+        label: userLabel(person) || userLabel(fromUsers) || id || copy.meta.none,
       };
     },
-    [users, copy.meta.none]
+    [users, copy.meta.none],
   );
 
   const assigneePeople = useMemo(
-    () => (Array.isArray(ticket?.assignees) ? ticket.assignees : []).map(resolvePerson).filter(p => p.id),
-    [ticket, resolvePerson]
+    () =>
+      (Array.isArray(ticket?.assignees) ? ticket.assignees : [])
+        .map(resolvePerson)
+        .filter((p) => p.id),
+    [ticket, resolvePerson],
   );
   const watcherPeople = useMemo(
-    () => (Array.isArray(ticket?.watchers) ? ticket.watchers : []).map(resolvePerson).filter(p => p.id),
-    [ticket, resolvePerson]
+    () =>
+      (Array.isArray(ticket?.watchers) ? ticket.watchers : [])
+        .map(resolvePerson)
+        .filter((p) => p.id),
+    [ticket, resolvePerson],
   );
-  const assigneeIds = useMemo(() => new Set(assigneePeople.map(a => a.id)), [assigneePeople]);
+  const assigneeIds = useMemo(() => new Set(assigneePeople.map((a) => a.id)), [assigneePeople]);
   const isCurrentUserAssigned = useMemo(() => {
     if (!currentUserId) return false;
-    if (ticket?.assigned_user_id && String(ticket.assigned_user_id) === String(currentUserId)) return true;
+    if (ticket?.assigned_user_id && String(ticket.assigned_user_id) === String(currentUserId))
+      return true;
     return assigneeIds.has(String(currentUserId));
   }, [currentUserId, ticket?.assigned_user_id, assigneeIds]);
-  const watcherIds = useMemo(() => new Set(watcherPeople.map(w => w.id)), [watcherPeople]);
+  const watcherIds = useMemo(() => new Set(watcherPeople.map((w) => w.id)), [watcherPeople]);
 
   const filteredRequesterOptions = useMemo(() => {
     const q = requesterSearch.trim().toLowerCase();
     const agentOpts = users
-      .filter(u => u?.id)
-      .map(u => ({
+      .filter((u) => u?.id)
+      .map((u) => ({
         kind: "agent",
         id: String(u.id),
         label: userLabel(u),
         email: u.email || "",
-        raw: u
+        raw: u,
       }))
-      .filter(opt => opt.label);
+      .filter((opt) => opt.label);
     if (!q) return agentOpts.slice(0, 20);
     return agentOpts
-      .filter(opt => opt.label.toLowerCase().includes(q) || String(opt.email || "").toLowerCase().includes(q))
+      .filter(
+        (opt) =>
+          opt.label.toLowerCase().includes(q) ||
+          String(opt.email || "")
+            .toLowerCase()
+            .includes(q),
+      )
       .slice(0, 20);
   }, [users, requesterSearch]);
 
   const filteredClientOptions = useMemo(() => {
     const q = clientSearch.trim().toLowerCase();
     const mapped = clients
-      .filter(c => c?.id)
-      .map(c => ({
+      .filter((c) => c?.id)
+      .map((c) => ({
         id: String(c.id),
         label: String(c.name || c.nom || "").trim(),
-        raw: c
+        raw: c,
       }))
-      .filter(opt => opt.label);
+      .filter((opt) => opt.label);
     if (!q) return mapped.slice(0, 20);
-    return mapped.filter(opt => opt.label.toLowerCase().includes(q)).slice(0, 20);
+    return mapped.filter((opt) => opt.label.toLowerCase().includes(q)).slice(0, 20);
   }, [clients, clientSearch]);
 
   const creatorDisplayName = useMemo(() => {
-    const fromUsers = users.find(u => String(u.id) === String(ticket?.created_by || ""));
+    const fromUsers = users.find((u) => String(u.id) === String(ticket?.created_by || ""));
     return userLabel(fromUsers) || ticket?.created_by_email || ticket?.created_by_name || "";
   }, [users, ticket?.created_by, ticket?.created_by_email, ticket?.created_by_name]);
 
   const assigneeOptions = useMemo(
     () =>
       users
-        .filter(u => u?.id && !assigneeIds.has(String(u.id)))
-        .map(u => ({ id: String(u.id), label: userLabel(u) }))
-        .filter(opt => opt.label),
-    [users, assigneeIds]
+        .filter((u) => u?.id && !assigneeIds.has(String(u.id)))
+        .map((u) => ({ id: String(u.id), label: userLabel(u) }))
+        .filter((opt) => opt.label),
+    [users, assigneeIds],
   );
   const followerOptions = useMemo(
     () =>
       users
-        .filter(u => u?.id && !watcherIds.has(String(u.id)))
-        .map(u => ({ id: String(u.id), label: userLabel(u) }))
-        .filter(opt => opt.label),
-    [users, watcherIds]
+        .filter((u) => u?.id && !watcherIds.has(String(u.id)))
+        .map((u) => ({ id: String(u.id), label: userLabel(u) }))
+        .filter((opt) => opt.label),
+    [users, watcherIds],
   );
 
   const filteredAssigneeOptions = useMemo(() => {
     const q = assigneeSearch.trim().toLowerCase();
     if (!q) return assigneeOptions.slice(0, 12);
-    return assigneeOptions.filter(opt => opt.label.toLowerCase().includes(q)).slice(0, 12);
+    return assigneeOptions.filter((opt) => opt.label.toLowerCase().includes(q)).slice(0, 12);
   }, [assigneeOptions, assigneeSearch]);
 
   const filteredFollowerOptions = useMemo(() => {
     const q = followerSearch.trim().toLowerCase();
     if (!q) return followerOptions.slice(0, 12);
-    return followerOptions.filter(opt => opt.label.toLowerCase().includes(q)).slice(0, 12);
+    return followerOptions.filter((opt) => opt.label.toLowerCase().includes(q)).slice(0, 12);
   }, [followerOptions, followerSearch]);
 
   const filteredCategoryOptions = useMemo(() => {
-    const list = categories.filter(item => item?.name && item.enabled !== false);
-    const toCategorize = String(detailCopy.toCategorize || "").trim().toLowerCase();
+    const list = categories.filter((item) => item?.name && item.enabled !== false);
+    const toCategorize = String(detailCopy.toCategorize || "")
+      .trim()
+      .toLowerCase();
     const q = categorySearch.trim().toLowerCase();
     if (!q || q === toCategorize || isFormCategorySlug(categorySearch)) return list.slice(0, 40);
-    const exactCatalogMatch = list.some(item => String(item.name || "").toLowerCase() === q);
+    const exactCatalogMatch = list.some((item) => String(item.name || "").toLowerCase() === q);
     // Orphan values (e.g. form slug like "prestation-…") must not hide the catalog.
-    if (!exactCatalogMatch && q === String(ticket?.category || "").trim().toLowerCase()) {
+    if (
+      !exactCatalogMatch &&
+      q ===
+        String(ticket?.category || "")
+          .trim()
+          .toLowerCase()
+    ) {
       return list.slice(0, 40);
     }
-    return list.filter(item => String(item.name || "").toLowerCase().includes(q) || String(item.section || "").toLowerCase().includes(q)).slice(0, 40);
+    return list
+      .filter(
+        (item) =>
+          String(item.name || "")
+            .toLowerCase()
+            .includes(q) ||
+          String(item.section || "")
+            .toLowerCase()
+            .includes(q),
+      )
+      .slice(0, 40);
   }, [categories, categorySearch, ticket?.category, detailCopy.toCategorize]);
 
   const filteredCategoryGroups = useMemo(() => {
@@ -811,7 +925,7 @@ export default function TicketSalesDetailPage({ onNavigate, ticketData }) {
         if (!acc[section]) acc[section] = [];
         acc[section].push(item);
         return acc;
-      }, {})
+      }, {}),
     );
   }, [filteredCategoryOptions, detailCopy.uncategorized]);
 
@@ -828,7 +942,7 @@ export default function TicketSalesDetailPage({ onNavigate, ticketData }) {
 
   const selectedTicketEquipment = useMemo(() => {
     if (!ticketEquipmentId) return null;
-    return clientEquipments.find(eq => String(eq.id) === String(ticketEquipmentId)) || null;
+    return clientEquipments.find((eq) => String(eq.id) === String(ticketEquipmentId)) || null;
   }, [clientEquipments, ticketEquipmentId]);
 
   const ticketEquipmentDisplayName = useMemo(() => {
@@ -843,17 +957,27 @@ export default function TicketSalesDetailPage({ onNavigate, ticketData }) {
 
   const filteredEquipmentOptions = useMemo(() => {
     const q = equipmentSearch.trim().toLowerCase();
-    const list = clientEquipments.filter(eq => {
-      if (ticketEquipmentId && String(eq.id) === String(ticketEquipmentId) && !showEquipmentDropdown) return true;
+    const list = clientEquipments.filter((eq) => {
+      if (
+        ticketEquipmentId &&
+        String(eq.id) === String(ticketEquipmentId) &&
+        !showEquipmentDropdown
+      )
+        return true;
       return true;
     });
     if (!q || (ticketEquipmentId && q === String(ticketEquipmentDisplayName || "").toLowerCase())) {
       return list.slice(0, 40);
     }
-    return list
-      .filter(eq => getEquipmentSearchText(eq, locale).includes(q))
-      .slice(0, 40);
-  }, [clientEquipments, equipmentSearch, locale, ticketEquipmentId, ticketEquipmentDisplayName, showEquipmentDropdown]);
+    return list.filter((eq) => getEquipmentSearchText(eq, locale).includes(q)).slice(0, 40);
+  }, [
+    clientEquipments,
+    equipmentSearch,
+    locale,
+    ticketEquipmentId,
+    ticketEquipmentDisplayName,
+    showEquipmentDropdown,
+  ]);
 
   useEffect(() => {
     let cancelled = false;
@@ -864,7 +988,7 @@ export default function TicketSalesDetailPage({ onNavigate, ticketData }) {
     }
     setLoadingEquipments(true);
     loadClientEquipments(clientId)
-      .then(rows => {
+      .then((rows) => {
         if (!cancelled) setClientEquipments(Array.isArray(rows) ? rows : []);
       })
       .catch(() => {
@@ -886,17 +1010,19 @@ export default function TicketSalesDetailPage({ onNavigate, ticketData }) {
   const resolveCategorySearchDisplay = useCallback(() => {
     const current = String(ticket?.category || "").trim();
     if (!current) return detailCopy.toCategorize || "À catégoriser";
-    const match = categories.find(item => item?.enabled !== false && String(item.name || "") === current);
+    const match = categories.find(
+      (item) => item?.enabled !== false && String(item.name || "") === current,
+    );
     if (match) return String(match.name);
     if (isFormCategorySlug(current)) return detailCopy.toCategorize || "À catégoriser";
     return formatTicketCategoryDisplay(current, {
       emptyLabel: detailCopy.toCategorize || "À catégoriser",
-      catalogNames: categories.filter(item => item?.enabled !== false).map(item => item.name)
+      catalogNames: categories.filter((item) => item?.enabled !== false).map((item) => item.name),
     });
   }, [categories, ticket?.category, detailCopy.toCategorize]);
 
   useEffect(() => {
-    const handleClickOutside = event => {
+    const handleClickOutside = (event) => {
       if (requesterDropdownRef.current && !requesterDropdownRef.current.contains(event.target)) {
         setShowRequesterDropdown(false);
       }
@@ -904,8 +1030,10 @@ export default function TicketSalesDetailPage({ onNavigate, ticketData }) {
         setShowClientDropdown(false);
         setClientSearch(clientDisplayName || "");
       }
-      if (assigneeDropdownRef.current && !assigneeDropdownRef.current.contains(event.target)) setShowAssigneeDropdown(false);
-      if (followerDropdownRef.current && !followerDropdownRef.current.contains(event.target)) setShowFollowerDropdown(false);
+      if (assigneeDropdownRef.current && !assigneeDropdownRef.current.contains(event.target))
+        setShowAssigneeDropdown(false);
+      if (followerDropdownRef.current && !followerDropdownRef.current.contains(event.target))
+        setShowFollowerDropdown(false);
       if (categoryDropdownRef.current && !categoryDropdownRef.current.contains(event.target)) {
         setShowCategoryDropdown(false);
         setCategorySearch(resolveCategorySearchDisplay());
@@ -919,7 +1047,7 @@ export default function TicketSalesDetailPage({ onNavigate, ticketData }) {
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, [resolveCategorySearchDisplay, clientDisplayName, ticketEquipmentDisplayName]);
 
-  const tasksDone = pmTasks.filter(t => t.done).length;
+  const tasksDone = pmTasks.filter((t) => t.done).length;
   const tasksTotal = pmTasks.length;
   const progressValue = tasksTotal === 0 ? 0 : clampProgress((tasksDone / tasksTotal) * 100);
   const taskStats = useMemo(() => computeSalesTaskStats(pmTasks), [pmTasks]);
@@ -930,7 +1058,7 @@ export default function TicketSalesDetailPage({ onNavigate, ticketData }) {
     setSavingMeta(true);
     try {
       const updated = await updateTicket(ticketId, patch);
-      setTicket(prev => {
+      setTicket((prev) => {
         if (!prev) return prev;
         const next = { ...prev, ...(updated || {}) };
         if (Object.prototype.hasOwnProperty.call(patch, "requesterContactId")) {
@@ -947,17 +1075,19 @@ export default function TicketSalesDetailPage({ onNavigate, ticketData }) {
         if (Object.prototype.hasOwnProperty.call(patch, "type")) next.type = patch.type;
         if (Object.prototype.hasOwnProperty.call(patch, "category")) next.category = patch.category;
         if (Object.prototype.hasOwnProperty.call(patch, "priority")) next.priority = patch.priority;
-        if (Object.prototype.hasOwnProperty.call(patch, "status")) next.status = patch.status === "new" ? "open" : patch.status;
+        if (Object.prototype.hasOwnProperty.call(patch, "status"))
+          next.status = patch.status === "new" ? "open" : patch.status;
         if (Object.prototype.hasOwnProperty.call(patch, "title")) next.title = patch.title;
         if (Object.prototype.hasOwnProperty.call(patch, "equipmentInfo")) {
           next.equipment_info = patch.equipmentInfo;
           next.equipmentInfo = patch.equipmentInfo;
         }
         if (updated?.sales_form_data || updated?.salesFormData || patch?.salesFormData) {
-          next.sales_form_data = updated?.sales_form_data || updated?.salesFormData || {
-            ...(prev.sales_form_data || {}),
-            ...(patch.salesFormData || {})
-          };
+          next.sales_form_data = updated?.sales_form_data ||
+            updated?.salesFormData || {
+              ...(prev.sales_form_data || {}),
+              ...(patch.salesFormData || {}),
+            };
         }
         return next;
       });
@@ -973,7 +1103,9 @@ export default function TicketSalesDetailPage({ onNavigate, ticketData }) {
 
   const editableFormFields = useMemo(() => {
     const fields = Array.isArray(salesFormDefinition?.fields) ? salesFormDefinition.fields : [];
-    return fields.filter(field => field && field.enabled !== false && !isLayoutField(field) && !isFileField(field));
+    return fields.filter(
+      (field) => field && field.enabled !== false && !isLayoutField(field) && !isFileField(field),
+    );
   }, [salesFormDefinition]);
 
   const hasEditableFormFields = editableFormFields.length > 0;
@@ -984,7 +1116,9 @@ export default function TicketSalesDetailPage({ onNavigate, ticketData }) {
       toast.error(copy.form.loadDefinitionError);
       return;
     }
-    setFormDraftValues({ ...(formData?.values && typeof formData.values === "object" ? formData.values : {}) });
+    setFormDraftValues({
+      ...(formData?.values && typeof formData.values === "object" ? formData.values : {}),
+    });
     setFormFieldErrors(false);
     setFormEditing(true);
   };
@@ -998,7 +1132,9 @@ export default function TicketSalesDetailPage({ onNavigate, ticketData }) {
 
   const saveFormEdit = async () => {
     if (!ticketId || !salesFormDefinition) return;
-    const allFields = Array.isArray(salesFormDefinition.fields) ? salesFormDefinition.fields.filter(field => field?.enabled !== false) : [];
+    const allFields = Array.isArray(salesFormDefinition.fields)
+      ? salesFormDefinition.fields.filter((field) => field?.enabled !== false)
+      : [];
     if (!validateDynamicFields(allFields, formDraftValues)) {
       setFormFieldErrors(true);
       toast.error(copy.form.validationError);
@@ -1007,16 +1143,16 @@ export default function TicketSalesDetailPage({ onNavigate, ticketData }) {
     const fieldLookups = { users, clients, contacts, locale };
     const visibleFields = filterVisibleFields(allFields, formDraftValues);
     const nextValues = Object.fromEntries(
-      visibleFields.map(field => {
+      visibleFields.map((field) => {
         if (isFileField(field)) {
           const existing = formData?.values?.[field.fieldKey];
           return [field.fieldKey, Array.isArray(existing) ? existing : []];
         }
         return [field.fieldKey, formDraftValues[field.fieldKey]];
-      })
+      }),
     );
     const displayValues = Object.fromEntries(
-      visibleFields.map(field => {
+      visibleFields.map((field) => {
         if (isFileField(field)) {
           const existing = formData?.displayValues?.[field.fieldKey];
           if (existing) return [field.fieldKey, existing];
@@ -1024,12 +1160,12 @@ export default function TicketSalesDetailPage({ onNavigate, ticketData }) {
         const line = buildDynamicFieldLines([field], nextValues, fieldLookups)[0] || "";
         const display = line.includes(": ") ? line.split(": ").slice(1).join(": ") : "";
         return [field.fieldKey, display === "-" ? "" : display];
-      })
+      }),
     );
     const fieldLabels = Object.fromEntries(
       allFields
-        .filter(field => field?.fieldKey)
-        .map(field => [field.fieldKey, String(field.label || "").trim() || field.fieldKey])
+        .filter((field) => field?.fieldKey)
+        .map((field) => [field.fieldKey, String(field.label || "").trim() || field.fieldKey]),
     );
     setSavingForm(true);
     try {
@@ -1037,24 +1173,25 @@ export default function TicketSalesDetailPage({ onNavigate, ticketData }) {
         salesFormData: {
           values: nextValues,
           displayValues,
-          fieldLabels
-        }
+          fieldLabels,
+        },
       });
-      const nextForm = updated?.sales_form_data || updated?.salesFormData || {
-        ...(formData || {}),
-        values: nextValues,
-        displayValues,
-        fieldLabels
-      };
-      setTicket(prev =>
+      const nextForm = updated?.sales_form_data ||
+        updated?.salesFormData || {
+          ...(formData || {}),
+          values: nextValues,
+          displayValues,
+          fieldLabels,
+        };
+      setTicket((prev) =>
         prev
           ? {
               ...prev,
               sales_form_data: nextForm,
               salesFormData: nextForm,
-              updated_at: updated?.updated_at || new Date().toISOString()
+              updated_at: updated?.updated_at || new Date().toISOString(),
             }
-          : prev
+          : prev,
       );
       setFormEditing(false);
       setFormDraftValues({});
@@ -1096,73 +1233,75 @@ export default function TicketSalesDetailPage({ onNavigate, ticketData }) {
     }
   };
 
-  const selectRequester = async option => {
+  const selectRequester = async (option) => {
     if (!option?.id || option.kind !== "agent") return;
 
-    setTicket(prev =>
+    setTicket((prev) =>
       prev
         ? {
             ...prev,
             requester_user_id: option.id,
             requester_contact_id: null,
-            requesterContactId: null
+            requesterContactId: null,
           }
-        : prev
+        : prev,
     );
     setRequesterSearch(option.label || "");
     setShowRequesterDropdown(false);
     const ok = await updateTicketLive(
       {
         requesterUserId: option.id,
-        requesterContactId: null
+        requesterContactId: null,
       },
-      copy.meta.requesterSaved
+      copy.meta.requesterSaved,
     );
     if (!ok) await loadTicket();
   };
 
-  const selectClient = async client => {
+  const selectClient = async (client) => {
     if (!client?.id) return;
     const clientIdNum = Number(client.id);
     const nextClientId = Number.isFinite(clientIdNum) ? clientIdNum : client.id;
     const label = String(client.name || client.nom || "").trim();
-    setTicket(prev =>
+    setTicket((prev) =>
       prev
         ? {
             ...prev,
             client_id: nextClientId,
             clientId: nextClientId,
             client_name: label || prev.client_name,
-            client_nom: label || prev.client_nom
+            client_nom: label || prev.client_nom,
           }
-        : prev
+        : prev,
     );
     setClientSearch(label);
     setShowClientDropdown(false);
     // Changing company invalidates the previous fleet link.
     if (ticketEquipmentId) {
-      setTicket(prev =>
+      setTicket((prev) =>
         prev
           ? {
               ...prev,
               equipment_info: { concerned: false },
-              equipmentInfo: { concerned: false }
+              equipmentInfo: { concerned: false },
             }
-          : prev
+          : prev,
       );
       setEquipmentSearch("");
     }
     const ok = await updateTicketLive(
       {
         clientId: nextClientId,
-        ...(ticketEquipmentId ? { equipmentInfo: serializeEquipmentInfo({ concerned: false }) } : {})
+        ...(ticketEquipmentId
+          ? { equipmentInfo: serializeEquipmentInfo({ concerned: false }) }
+          : {}),
       },
-      copy.meta.clientSaved
+      copy.meta.clientSaved,
     );
     if (!ok) await loadTicket();
   };
 
-  const selectTicketEquipment = async equipment => {
+  const selectTicketEquipment = async (equipment) => {
     if (!equipment?.id) return;
     const equipmentInfo = serializeEquipmentInfo({
       concerned: true,
@@ -1170,7 +1309,7 @@ export default function TicketSalesDetailPage({ onNavigate, ticketData }) {
       equipmentId: equipment.id,
       name: equipment.name || equipment.model || "",
       type: equipment.type || "",
-      clientId: clientId || equipment.clientId || ""
+      clientId: clientId || equipment.clientId || "",
     });
     setShowEquipmentDropdown(false);
     setEquipmentSearch(getEquipmentPickerLabel(equipment, { locale }));
@@ -1182,13 +1321,13 @@ export default function TicketSalesDetailPage({ onNavigate, ticketData }) {
     const nextTicket = {
       ...(ticket || {}),
       equipment_info: equipmentInfo,
-      equipmentInfo
+      equipmentInfo,
     };
-    const inherited = pmTasks.filter(task => task.startAt && !task.equipmentId);
+    const inherited = pmTasks.filter((task) => task.startAt && !task.equipmentId);
     await Promise.all(
-      inherited.map(task =>
-        reconcileSalesTaskPlanningEvent({ task, ticket: nextTicket, kind }).catch(() => null)
-      )
+      inherited.map((task) =>
+        reconcileSalesTaskPlanningEvent({ task, ticket: nextTicket, kind }).catch(() => null),
+      ),
     );
   };
 
@@ -1204,17 +1343,17 @@ export default function TicketSalesDetailPage({ onNavigate, ticketData }) {
     const nextTicket = {
       ...(ticket || {}),
       equipment_info: equipmentInfo,
-      equipmentInfo
+      equipmentInfo,
     };
-    const inherited = pmTasks.filter(task => task.startAt && !task.equipmentId);
+    const inherited = pmTasks.filter((task) => task.startAt && !task.equipmentId);
     await Promise.all(
-      inherited.map(task =>
-        reconcileSalesTaskPlanningEvent({ task, ticket: nextTicket, kind }).catch(() => null)
-      )
+      inherited.map((task) =>
+        reconcileSalesTaskPlanningEvent({ task, ticket: nextTicket, kind }).catch(() => null),
+      ),
     );
   };
 
-  const selectCategory = async item => {
+  const selectCategory = async (item) => {
     const name = String(item?.name || "");
     setCategorySearch(name);
     setShowCategoryDropdown(false);
@@ -1227,11 +1366,14 @@ export default function TicketSalesDetailPage({ onNavigate, ticketData }) {
     setTagBusy(true);
     try {
       const createdTag = await addTicketTag(ticketId, label, colorOverride || undefined);
-      setTicket(prev => {
+      setTicket((prev) => {
         if (!prev) return prev;
         const existing = prev.tags || [];
         const alreadyExists = existing.some(
-          tag => String(tag.id) === String(createdTag?.id) || String(tag.label || "").toLowerCase() === String(createdTag?.label || label).toLowerCase()
+          (tag) =>
+            String(tag.id) === String(createdTag?.id) ||
+            String(tag.label || "").toLowerCase() ===
+              String(createdTag?.label || label).toLowerCase(),
         );
         if (alreadyExists) return prev;
         return { ...prev, tags: [...existing, createdTag] };
@@ -1246,12 +1388,16 @@ export default function TicketSalesDetailPage({ onNavigate, ticketData }) {
     }
   };
 
-  const handleRemoveTag = async tagId => {
+  const handleRemoveTag = async (tagId) => {
     if (!ticketId || !tagId || tagBusy) return;
     setTagBusy(true);
     try {
       await removeTicketTag(ticketId, tagId);
-      setTicket(prev => (prev ? { ...prev, tags: (prev.tags || []).filter(tag => String(tag.id) !== String(tagId)) } : prev));
+      setTicket((prev) =>
+        prev
+          ? { ...prev, tags: (prev.tags || []).filter((tag) => String(tag.id) !== String(tagId)) }
+          : prev,
+      );
       toast.success(copy.tags.removed);
     } catch (error) {
       toast.error(error.message || copy.tags.removeError);
@@ -1261,49 +1407,59 @@ export default function TicketSalesDetailPage({ onNavigate, ticketData }) {
   };
 
   const persistTasks = useCallback(
-    async nextTasks => {
+    async (nextTasks) => {
       if (!ticketId) return false;
       setSavingTasks(true);
-      const sanitizedTasks = (Array.isArray(nextTasks) ? nextTasks : []).map(task => {
+      const sanitizedTasks = (Array.isArray(nextTasks) ? nextTasks : []).map((task) => {
         const { documents, ...rest } = task || {};
         return rest;
       });
       const nextProgress =
         sanitizedTasks.length === 0
           ? 0
-          : clampProgress((sanitizedTasks.filter(t => t.done).length / sanitizedTasks.length) * 100);
+          : clampProgress(
+              (sanitizedTasks.filter((t) => t.done).length / sanitizedTasks.length) * 100,
+            );
       try {
         const updated = await updateTicket(ticketId, {
           salesFormData: { pmTasks: sanitizedTasks },
-          progressPercent: nextProgress
+          progressPercent: nextProgress,
         });
-        const nextForm = updated?.sales_form_data || updated?.salesFormData || { ...(formData || {}), pmTasks: sanitizedTasks };
+        const nextForm = updated?.sales_form_data ||
+          updated?.salesFormData || { ...(formData || {}), pmTasks: sanitizedTasks };
         const nextTicketBase = {
           ...(ticket || {}),
           ...(updated || {}),
           sales_form_data: nextForm,
-          attachments: updated?.attachments || ticket?.attachments || []
+          attachments: updated?.attachments || ticket?.attachments || [],
         };
-        setTicket(prev =>
+        setTicket((prev) =>
           prev
             ? {
                 ...prev,
                 sales_form_data: nextForm,
                 salesFormData: nextForm,
-                progress_percent: updated?.progress_percent ?? updated?.progressPercent ?? nextProgress,
-                progressPercent: updated?.progress_percent ?? updated?.progressPercent ?? nextProgress,
+                progress_percent:
+                  updated?.progress_percent ?? updated?.progressPercent ?? nextProgress,
+                progressPercent:
+                  updated?.progress_percent ?? updated?.progressPercent ?? nextProgress,
                 attachments: updated?.attachments || prev.attachments || [],
-                updated_at: updated?.updated_at || new Date().toISOString()
+                updated_at: updated?.updated_at || new Date().toISOString(),
               }
-            : prev
+            : prev,
         );
-        setPmTasks(prev => {
+        setPmTasks((prev) => {
           const rebuilt = buildPmTasksFromTicket(nextTicketBase, nextForm);
-          const prevById = new Map((Array.isArray(prev) ? prev : []).map(task => [String(task.id), task]));
-          return rebuilt.map(task => {
+          const prevById = new Map(
+            (Array.isArray(prev) ? prev : []).map((task) => [String(task.id), task]),
+          );
+          return rebuilt.map((task) => {
             const previous = prevById.get(String(task.id));
             if (!previous) return task;
-            const nextDocs = Array.isArray(task.documents) && task.documents.length > 0 ? task.documents : previous.documents;
+            const nextDocs =
+              Array.isArray(task.documents) && task.documents.length > 0
+                ? task.documents
+                : previous.documents;
             return nextDocs ? { ...task, documents: nextDocs } : task;
           });
         });
@@ -1316,11 +1472,11 @@ export default function TicketSalesDetailPage({ onNavigate, ticketData }) {
         setSavingTasks(false);
       }
     },
-    [ticketId, formData, ticket, copy.tasks.saveError]
+    [ticketId, formData, ticket, copy.tasks.saveError],
   );
 
   const syncTaskPlanningEvent = useCallback(
-    async task => {
+    async (task) => {
       if (!task?.startAt) {
         if (task?.planningEventId || task?.id) {
           await deleteSalesTaskPlanningEvents({ task, ticket }).catch(() => null);
@@ -1330,14 +1486,14 @@ export default function TicketSalesDetailPage({ onNavigate, ticketData }) {
       const planningEventId = await reconcileSalesTaskPlanningEvent({
         task,
         ticket,
-        kind
+        kind,
       });
       if (!planningEventId) {
         throw new Error(copy.tasks.planningSyncError);
       }
       return planningEventId;
     },
-    [ticket, kind, copy.tasks.planningSyncError]
+    [ticket, kind, copy.tasks.planningSyncError],
   );
 
   useEffect(() => {
@@ -1348,7 +1504,7 @@ export default function TicketSalesDetailPage({ onNavigate, ticketData }) {
   useEffect(() => {
     if (!ticketId || !ticket || loading || savingTasks) return undefined;
     if (taskPlanningBackfillRef.current === ticketId) return undefined;
-    const datedTasks = pmTasks.filter(task => task.startAt);
+    const datedTasks = pmTasks.filter((task) => task.startAt);
     if (datedTasks.length === 0) {
       taskPlanningBackfillRef.current = ticketId;
       return undefined;
@@ -1394,12 +1550,12 @@ export default function TicketSalesDetailPage({ onNavigate, ticketData }) {
     };
   }, [ticketId, ticket, kind, loading, savingTasks, pmTasks, persistTasks]);
 
-  const handleStatusChange = async nextStatus => {
+  const handleStatusChange = async (nextStatus) => {
     if (!ticketId) return;
     setSavingStatus(true);
     try {
       const updated = await updateTicket(ticketId, { status: nextStatus });
-      setTicket(prev => (prev ? { ...prev, ...(updated || {}), status: nextStatus } : prev));
+      setTicket((prev) => (prev ? { ...prev, ...(updated || {}), status: nextStatus } : prev));
       toast.success(copy.statusSaved);
     } catch (error) {
       toast.error(error.message || copy.statusError);
@@ -1408,7 +1564,7 @@ export default function TicketSalesDetailPage({ onNavigate, ticketData }) {
     }
   };
 
-  const handleAddTask = async task => {
+  const handleAddTask = async (task) => {
     if (!task?.label) return false;
     setSavingTasks(true);
     try {
@@ -1419,7 +1575,7 @@ export default function TicketSalesDetailPage({ onNavigate, ticketData }) {
         createdByLabel: authorLabel || task.createdByLabel || null,
         updatedById: currentUserId || task.updatedById || null,
         updatedByLabel: authorLabel || task.updatedByLabel || null,
-        updatedAt: task.updatedAt || task.createdAt || new Date().toISOString()
+        updatedAt: task.updatedAt || task.createdAt || new Date().toISOString(),
       };
       const planningEventId = stamped.startAt ? await syncTaskPlanningEvent(stamped) : null;
       const withEvent = { ...stamped, planningEventId };
@@ -1439,7 +1595,7 @@ export default function TicketSalesDetailPage({ onNavigate, ticketData }) {
     }
   };
 
-  const handleUpdateTask = async task => {
+  const handleUpdateTask = async (task) => {
     if (!task?.id || !task?.label) return false;
     setSavingTasks(true);
     try {
@@ -1448,11 +1604,13 @@ export default function TicketSalesDetailPage({ onNavigate, ticketData }) {
         ...task,
         updatedById: currentUserId || task.updatedById || null,
         updatedByLabel: authorLabel || task.updatedByLabel || null,
-        updatedAt: new Date().toISOString()
+        updatedAt: new Date().toISOString(),
       };
       const planningEventId = await syncTaskPlanningEvent(stamped);
       const withEvent = { ...stamped, planningEventId: planningEventId || null };
-      const next = pmTasks.map(row => (String(row.id) === String(task.id) ? { ...row, ...withEvent } : row));
+      const next = pmTasks.map((row) =>
+        String(row.id) === String(task.id) ? { ...row, ...withEvent } : row,
+      );
       setPmTasks(next);
       return await persistTasks(next);
     } catch (error) {
@@ -1462,13 +1620,14 @@ export default function TicketSalesDetailPage({ onNavigate, ticketData }) {
     }
   };
 
-  const handleToggleTask = async taskId => {
-    const task = pmTasks.find(row => String(row.id) === String(taskId));
+  const handleToggleTask = async (taskId) => {
+    const task = pmTasks.find((row) => String(row.id) === String(taskId));
     if (!task) return;
     const markingDone = !task.done;
     if (markingDone && canDebitCredits && creditBalance > 0) {
       const alreadyCredited = Boolean(
-        getTaskCreditBalance(supportCredit?.sourceBalances, taskId) || creditDebitedSources.has(`task:${taskId}`)
+        getTaskCreditBalance(supportCredit?.sourceBalances, taskId) ||
+          creditDebitedSources.has(`task:${taskId}`),
       );
       if (!alreadyCredited) {
         setCreditModal({
@@ -1476,25 +1635,30 @@ export default function TicketSalesDetailPage({ onNavigate, ticketData }) {
           taskId: String(taskId),
           contextLabel: task.label || "",
           sourceKey: `task:${taskId}:${Date.now()}`,
-          allowSkip: true
+          allowSkip: true,
         });
         return;
       }
     }
-    const next = pmTasks.map(row => (row.id === taskId ? { ...row, done: !row.done } : row));
+    const next = pmTasks.map((row) => (row.id === taskId ? { ...row, done: !row.done } : row));
     setPmTasks(next);
     await persistTasks(next);
   };
 
-  const applyTaskDone = async taskId => {
-    const next = pmTasks.map(row => (String(row.id) === String(taskId) ? { ...row, done: true } : row));
+  const applyTaskDone = async (taskId) => {
+    const next = pmTasks.map((row) =>
+      String(row.id) === String(taskId) ? { ...row, done: true } : row,
+    );
     setPmTasks(next);
     return persistTasks(next);
   };
 
   const handleConsumeCredits = async (debits = []) => {
     if (!ticketId || !creditModal) return;
-    const total = (Array.isArray(debits) ? debits : []).reduce((sum, row) => sum + (Number(row?.amount) || 0), 0);
+    const total = (Array.isArray(debits) ? debits : []).reduce(
+      (sum, row) => sum + (Number(row?.amount) || 0),
+      0,
+    );
     const isTask = creditModal.mode === "task";
     setSavingCredits(true);
     try {
@@ -1507,7 +1671,7 @@ export default function TicketSalesDetailPage({ onNavigate, ticketData }) {
           note: isTask
             ? `Tâche · ${creditModal.contextLabel || creditModal.taskId}`
             : "Décompte ticket prestation/installation",
-          sourceKey: creditModal.sourceKey || (isTask ? `task:${creditModal.taskId}` : "ticket")
+          sourceKey: creditModal.sourceKey || (isTask ? `task:${creditModal.taskId}` : "ticket"),
         });
         if (result?.skipped && result?.reason === "already_debited_source") {
           toast.info(copy.credits.toast.already);
@@ -1517,9 +1681,18 @@ export default function TicketSalesDetailPage({ onNavigate, ticketData }) {
           toast.success(interpolate(copy.credits.toast.success, { count: String(total) }));
         }
         if (result?.ticket) {
-          setTicket(prev => (prev ? { ...prev, ...result.ticket, supportCredit: result.ticket.supportCredit ?? result.supportCredit ?? prev.supportCredit } : result.ticket));
+          setTicket((prev) =>
+            prev
+              ? {
+                  ...prev,
+                  ...result.ticket,
+                  supportCredit:
+                    result.ticket.supportCredit ?? result.supportCredit ?? prev.supportCredit,
+                }
+              : result.ticket,
+          );
         } else if (result?.supportCredit) {
-          setTicket(prev => (prev ? { ...prev, supportCredit: result.supportCredit } : prev));
+          setTicket((prev) => (prev ? { ...prev, supportCredit: result.supportCredit } : prev));
         } else {
           await softReloadTicket();
         }
@@ -1529,7 +1702,9 @@ export default function TicketSalesDetailPage({ onNavigate, ticketData }) {
       setCreditModal(null);
     } catch (error) {
       const insufficient = /insufficient|insuffisant|402/i.test(String(error?.message || ""));
-      toast.error(insufficient ? copy.credits.toast.insufficient : error.message || copy.credits.toast.error);
+      toast.error(
+        insufficient ? copy.credits.toast.insufficient : error.message || copy.credits.toast.error,
+      );
       if (isTask) await softReloadTicket();
     } finally {
       setSavingCredits(false);
@@ -1548,7 +1723,7 @@ export default function TicketSalesDetailPage({ onNavigate, ticketData }) {
       const result = await consumeTicketSupportCredits(ticketId, {
         debits: list,
         note: `Tâche · ${taskLabel || taskId}`,
-        sourceKey
+        sourceKey,
       });
       if (result?.skipped && result?.reason === "already_debited_source") {
         toast.info(copy.credits.toast.already);
@@ -1558,16 +1733,27 @@ export default function TicketSalesDetailPage({ onNavigate, ticketData }) {
         toast.success(interpolate(copy.credits.toast.success, { count: String(total) }));
       }
       if (result?.ticket) {
-        setTicket(prev => (prev ? { ...prev, ...result.ticket, supportCredit: result.ticket.supportCredit ?? result.supportCredit ?? prev.supportCredit } : result.ticket));
+        setTicket((prev) =>
+          prev
+            ? {
+                ...prev,
+                ...result.ticket,
+                supportCredit:
+                  result.ticket.supportCredit ?? result.supportCredit ?? prev.supportCredit,
+              }
+            : result.ticket,
+        );
       } else if (result?.supportCredit) {
-        setTicket(prev => (prev ? { ...prev, supportCredit: result.supportCredit } : prev));
+        setTicket((prev) => (prev ? { ...prev, supportCredit: result.supportCredit } : prev));
       } else {
         await softReloadTicket();
       }
       return true;
     } catch (error) {
       const insufficient = /insufficient|insuffisant|402/i.test(String(error?.message || ""));
-      toast.error(insufficient ? copy.credits.toast.insufficient : error.message || copy.credits.toast.error);
+      toast.error(
+        insufficient ? copy.credits.toast.insufficient : error.message || copy.credits.toast.error,
+      );
       return false;
     } finally {
       setSavingCredits(false);
@@ -1584,17 +1770,30 @@ export default function TicketSalesDetailPage({ onNavigate, ticketData }) {
       const result = await refundTicketSupportCredits(ticketId, {
         refunds: list,
         note: `Tâche · ${taskLabel || taskId}`,
-        sourceKey: getTaskCreditSourceKey(taskId)
+        sourceKey: getTaskCreditSourceKey(taskId),
       });
       if (result?.skipped) {
         toast.info(copy.credits.toast.skipped);
       } else {
-        toast.success(interpolate(copy.credits.toast.refundSuccess || copy.credits.toast.success, { count: String(total) }));
+        toast.success(
+          interpolate(copy.credits.toast.refundSuccess || copy.credits.toast.success, {
+            count: String(total),
+          }),
+        );
       }
       if (result?.ticket) {
-        setTicket(prev => (prev ? { ...prev, ...result.ticket, supportCredit: result.ticket.supportCredit ?? result.supportCredit ?? prev.supportCredit } : result.ticket));
+        setTicket((prev) =>
+          prev
+            ? {
+                ...prev,
+                ...result.ticket,
+                supportCredit:
+                  result.ticket.supportCredit ?? result.supportCredit ?? prev.supportCredit,
+              }
+            : result.ticket,
+        );
       } else if (result?.supportCredit) {
-        setTicket(prev => (prev ? { ...prev, supportCredit: result.supportCredit } : prev));
+        setTicket((prev) => (prev ? { ...prev, supportCredit: result.supportCredit } : prev));
       } else {
         await softReloadTicket();
       }
@@ -1622,7 +1821,7 @@ export default function TicketSalesDetailPage({ onNavigate, ticketData }) {
     setCreditModal(null);
   };
 
-  const handleReorderTasks = async nextTasks => {
+  const handleReorderTasks = async (nextTasks) => {
     if (!Array.isArray(nextTasks)) return false;
     const previous = pmTasks;
     setPmTasks(nextTasks);
@@ -1631,32 +1830,32 @@ export default function TicketSalesDetailPage({ onNavigate, ticketData }) {
     return ok;
   };
 
-  const handleRemoveTask = async taskId => {
-    const target = pmTasks.find(task => String(task.id) === String(taskId));
-    const next = pmTasks.filter(task => String(task.id) !== String(taskId));
+  const handleRemoveTask = async (taskId) => {
+    const target = pmTasks.find((task) => String(task.id) === String(taskId));
+    const next = pmTasks.filter((task) => String(task.id) !== String(taskId));
     setPmTasks(next);
     const ok = await persistTasks(next);
     if (ok && target) {
       const docs = Array.isArray(target.documents) ? target.documents : [];
       await Promise.all(
         docs
-          .filter(doc => doc?.id)
-          .map(doc => deleteTicketAttachment(ticketId, doc.id).catch(() => null))
+          .filter((doc) => doc?.id)
+          .map((doc) => deleteTicketAttachment(ticketId, doc.id).catch(() => null)),
       );
       try {
         await deleteSalesTaskPlanningEvents({ task: target, ticket });
       } catch (error) {
         toast.error(error.message || copy.tasks.planningSyncError);
       }
-      setTicket(prev =>
+      setTicket((prev) =>
         prev
           ? {
               ...prev,
               attachments: (prev.attachments || []).filter(
-                att => String(att.task_id || att.taskId || "") !== String(taskId)
-              )
+                (att) => String(att.task_id || att.taskId || "") !== String(taskId),
+              ),
             }
-          : prev
+          : prev,
       );
     } else if (!ok) {
       setPmTasks(pmTasks);
@@ -1669,26 +1868,29 @@ export default function TicketSalesDetailPage({ onNavigate, ticketData }) {
     const result = await uploadTicketTaskAttachments(ticketId, taskId, files);
     const created = Array.isArray(result?.attachments) ? result.attachments : [];
     if (created.length > 0) {
-      setTicket(prev =>
+      setTicket((prev) =>
         prev
           ? {
               ...prev,
-              attachments: [...(Array.isArray(prev.attachments) ? prev.attachments : []), ...created]
+              attachments: [
+                ...(Array.isArray(prev.attachments) ? prev.attachments : []),
+                ...created,
+              ],
             }
-          : prev
+          : prev,
       );
-      setPmTasks(prev =>
-        prev.map(task =>
+      setPmTasks((prev) =>
+        prev.map((task) =>
           String(task.id) === String(taskId)
             ? {
                 ...task,
                 documents: [
                   ...(Array.isArray(task.documents) ? task.documents : []),
-                  ...created.map(normalizeTaskDocument).filter(Boolean)
-                ]
+                  ...created.map(normalizeTaskDocument).filter(Boolean),
+                ],
               }
-            : task
-        )
+            : task,
+        ),
       );
     }
     return created;
@@ -1697,28 +1899,32 @@ export default function TicketSalesDetailPage({ onNavigate, ticketData }) {
   const handleDeleteTaskDocument = async (taskId, attachmentId) => {
     if (!ticketId || !attachmentId) return false;
     await deleteTicketAttachment(ticketId, attachmentId);
-    setTicket(prev =>
+    setTicket((prev) =>
       prev
         ? {
             ...prev,
-            attachments: (prev.attachments || []).filter(att => String(att.id) !== String(attachmentId))
+            attachments: (prev.attachments || []).filter(
+              (att) => String(att.id) !== String(attachmentId),
+            ),
           }
-        : prev
+        : prev,
     );
-    setPmTasks(prev =>
-      prev.map(task =>
+    setPmTasks((prev) =>
+      prev.map((task) =>
         String(task.id) === String(taskId)
           ? {
               ...task,
-              documents: (task.documents || []).filter(doc => String(doc.id) !== String(attachmentId))
+              documents: (task.documents || []).filter(
+                (doc) => String(doc.id) !== String(attachmentId),
+              ),
             }
-          : task
-      )
+          : task,
+      ),
     );
     return true;
   };
 
-  const handleAddAssignee = async userId => {
+  const handleAddAssignee = async (userId) => {
     if (!ticketId || !userId) return;
     setTeamBusy(true);
     try {
@@ -1733,7 +1939,7 @@ export default function TicketSalesDetailPage({ onNavigate, ticketData }) {
     }
   };
 
-  const handleRemoveAssignee = async userId => {
+  const handleRemoveAssignee = async (userId) => {
     if (!ticketId || !userId) return;
     setTeamBusy(true);
     try {
@@ -1746,7 +1952,7 @@ export default function TicketSalesDetailPage({ onNavigate, ticketData }) {
     }
   };
 
-  const handleAddWatcher = async userId => {
+  const handleAddWatcher = async (userId) => {
     if (!ticketId || !userId) return;
     setTeamBusy(true);
     try {
@@ -1761,7 +1967,7 @@ export default function TicketSalesDetailPage({ onNavigate, ticketData }) {
     }
   };
 
-  const handleRemoveWatcher = async userId => {
+  const handleRemoveWatcher = async (userId) => {
     if (!ticketId || !userId) return;
     setTeamBusy(true);
     try {
@@ -1786,9 +1992,19 @@ export default function TicketSalesDetailPage({ onNavigate, ticketData }) {
       userLabel,
       equipments: clientEquipments,
       locale,
-      eventTypes: planningCopy.planningTypes
+      eventTypes: planningCopy.planningTypes,
     });
-  }, [ticket, clientId, clientDisplayName, copy, pmTasks, users, clientEquipments, locale, planningEventTypes]);
+  }, [
+    ticket,
+    clientId,
+    clientDisplayName,
+    copy,
+    pmTasks,
+    users,
+    clientEquipments,
+    locale,
+    planningEventTypes,
+  ]);
 
   const handleExportTasksCsv = () => {
     if (exportingReport) return;
@@ -1814,15 +2030,15 @@ export default function TicketSalesDetailPage({ onNavigate, ticketData }) {
       });
       const element = reportCaptureRef.current;
       if (!element) throw new Error(copy.report.pdfError);
-      await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+      await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
       if (document.fonts?.ready) {
         await Promise.race([
           document.fonts.ready,
-          new Promise(resolve => setTimeout(resolve, 1500))
+          new Promise((resolve) => setTimeout(resolve, 1500)),
         ]);
       }
       await exportTaskReportPdfFromElement(element, {
-        fileName: `${model.fileBase}.pdf`
+        fileName: `${model.fileBase}.pdf`,
       });
       toast.success(copy.report.pdfDone);
     } catch (error) {
@@ -1840,7 +2056,7 @@ export default function TicketSalesDetailPage({ onNavigate, ticketData }) {
 
   const ticketActivityLog = useMemo(
     () => buildSalesActivityLog(ticket, users, contacts, detailCopy),
-    [ticket, users, contacts, detailCopy]
+    [ticket, users, contacts, detailCopy],
   );
 
   const refreshTicketHistory = useCallback(
@@ -1857,7 +2073,7 @@ export default function TicketSalesDetailPage({ onNavigate, ticketData }) {
         if (showSpinner) setRefreshingHistory(false);
       }
     },
-    [ticketId, copy.loadError]
+    [ticketId, copy.loadError],
   );
 
   const softDeleteCurrentTicket = () => setTicketDeleteConfirm("soft");
@@ -1888,7 +2104,7 @@ export default function TicketSalesDetailPage({ onNavigate, ticketData }) {
         title: detailCopy.sidebar.deleteTitle,
         message: detailCopy.confirms.softDelete,
         confirmLabel: detailCopy.sidebar.deleteTitle,
-        icon: "mdi:trash-can-outline"
+        icon: "mdi:trash-can-outline",
       };
     }
     return null;
@@ -1910,7 +2126,12 @@ export default function TicketSalesDetailPage({ onNavigate, ticketData }) {
       <div className={`${layout.page} ${td.ticketDetailPage} ${styles.page} msp-page-grid`}>
         <div className={`${layout.shell} ${layout.shellWide} ${layout.shellFull} ${td.shell}`}>
           <header className={`${td.ticketChromeBar} ${td.ticketHeaderBar}`}>
-            <button type="button" className={td.ticketHeaderIconBtn} onClick={() => onNavigate?.("TicketSales")} aria-label={copy.back}>
+            <button
+              type="button"
+              className={td.ticketHeaderIconBtn}
+              onClick={() => onNavigate?.("TicketSales")}
+              aria-label={copy.back}
+            >
               <Icon icon="mdi:arrow-left" />
             </button>
           </header>
@@ -1924,11 +2145,20 @@ export default function TicketSalesDetailPage({ onNavigate, ticketData }) {
     <div className={`${layout.page} ${td.ticketDetailPage} ${styles.page} msp-page-grid`}>
       <div className={`${layout.shell} ${layout.shellWide} ${layout.shellFull} ${td.shell}`}>
         <header className={`${td.ticketChromeBar} ${td.ticketHeaderBar}`}>
-          <button type="button" className={td.ticketHeaderIconBtn} onClick={() => onNavigate?.("TicketSales")} aria-label={copy.back} title={copy.back}>
+          <button
+            type="button"
+            className={td.ticketHeaderIconBtn}
+            onClick={() => onNavigate?.("TicketSales")}
+            aria-label={copy.back}
+            title={copy.back}
+          >
             <Icon icon="mdi:arrow-left" aria-hidden />
           </button>
 
-          <div className={td.ticketHeroTrack} aria-label={detailCopy.header?.ticketContextAria || copy.family?.services}>
+          <div
+            className={td.ticketHeroTrack}
+            aria-label={detailCopy.header?.ticketContextAria || copy.family?.services}
+          >
             <span
               className={`${td.ticketFamilyIcon} ${td.ticketFamilyIcon_sales}`}
               title={copy.family?.services || "Services"}
@@ -1936,7 +2166,10 @@ export default function TicketSalesDetailPage({ onNavigate, ticketData }) {
             >
               <Icon icon="mdi:briefcase-outline" aria-hidden />
             </span>
-            <span className={td.ticketNumber} title={copy.formatTicketNumber(ticket.ticket_number || ticket.id)}>
+            <span
+              className={td.ticketNumber}
+              title={copy.formatTicketNumber(ticket.ticket_number || ticket.id)}
+            >
               {copy.formatTicketNumber(ticket.ticket_number || ticket.id)}
             </span>
             <span className={td.ticketHeroSep} aria-hidden>
@@ -1952,9 +2185,9 @@ export default function TicketSalesDetailPage({ onNavigate, ticketData }) {
                   disabled={savingMeta}
                   aria-label={detailCopy.header?.titleAria || copy.tasks.label}
                   placeholder={detailCopy.header?.titlePlaceholder || copy.tasks.placeholder}
-                  onChange={e => setTitleDraft(e.target.value)}
+                  onChange={(e) => setTitleDraft(e.target.value)}
                   onBlur={() => void commitTitleEdit()}
-                  onKeyDown={e => {
+                  onKeyDown={(e) => {
                     if (e.key === "Enter") {
                       e.preventDefault();
                       void commitTitleEdit();
@@ -1973,7 +2206,10 @@ export default function TicketSalesDetailPage({ onNavigate, ticketData }) {
                   title={detailCopy.header?.editTitleTitle || detailCopy.description?.editTitle}
                   aria-label={detailCopy.header?.editTitleAria || detailCopy.header?.titleAria}
                 >
-                  <span className={`${td.ticketHeroTitle} ${!ticket.title ? td.ticketHeroSubjectPlaceholder : ""}`.trim()} title={ticket.title || undefined}>
+                  <span
+                    className={`${td.ticketHeroTitle} ${!ticket.title ? td.ticketHeroSubjectPlaceholder : ""}`.trim()}
+                    title={ticket.title || undefined}
+                  >
                     {ticket.title || detailCopy.header?.titlePlaceholder || "—"}
                   </span>
                 </button>
@@ -1990,7 +2226,10 @@ export default function TicketSalesDetailPage({ onNavigate, ticketData }) {
                 <span className={td.ticketHeroSep} aria-hidden>
                   |
                 </span>
-                <span className={`${td.ticketBadge} ${progressValue >= 100 ? td.ticketBadge_ok : ""}`} title={copy.progress}>
+                <span
+                  className={`${td.ticketBadge} ${progressValue >= 100 ? td.ticketBadge_ok : ""}`}
+                  title={copy.progress}
+                >
                   {copy.progress}: {progressValue}%
                 </span>
               </div>
@@ -2010,7 +2249,9 @@ export default function TicketSalesDetailPage({ onNavigate, ticketData }) {
                 <div className={fs.equipmentField}>
                   <label className={fs.equipmentFieldLabel}>{detailCopy.leftPane.requester}</label>
                   <div className={fs.contactPicker} ref={requesterDropdownRef}>
-                    <div className={`${fs.contactInputWrap} ${showRequesterDropdown ? fs.contactInputWrapOpen : ""}`}>
+                    <div
+                      className={`${fs.contactInputWrap} ${showRequesterDropdown ? fs.contactInputWrapOpen : ""}`}
+                    >
                       <Icon icon="mdi:magnify" className={fs.contactInputIcon} aria-hidden />
                       <input
                         type="text"
@@ -2020,20 +2261,23 @@ export default function TicketSalesDetailPage({ onNavigate, ticketData }) {
                         disabled={savingMeta}
                         aria-expanded={showRequesterDropdown}
                         aria-haspopup="listbox"
-                        onChange={e => {
+                        onChange={(e) => {
                           setRequesterSearch(e.target.value);
                           setShowRequesterDropdown(true);
                           setRequesterHighlight(0);
                         }}
                         onFocus={() => setShowRequesterDropdown(true)}
-                        onKeyDown={e => {
-                          if (!showRequesterDropdown || filteredRequesterOptions.length === 0) return;
+                        onKeyDown={(e) => {
+                          if (!showRequesterDropdown || filteredRequesterOptions.length === 0)
+                            return;
                           if (e.key === "ArrowDown") {
                             e.preventDefault();
-                            setRequesterHighlight(h => Math.min(h + 1, filteredRequesterOptions.length - 1));
+                            setRequesterHighlight((h) =>
+                              Math.min(h + 1, filteredRequesterOptions.length - 1),
+                            );
                           } else if (e.key === "ArrowUp") {
                             e.preventDefault();
-                            setRequesterHighlight(h => Math.max(h - 1, 0));
+                            setRequesterHighlight((h) => Math.max(h - 1, 0));
                           } else if (e.key === "Enter") {
                             e.preventDefault();
                             const picked = filteredRequesterOptions[requesterHighlight];
@@ -2047,7 +2291,9 @@ export default function TicketSalesDetailPage({ onNavigate, ticketData }) {
                     {showRequesterDropdown ? (
                       <div className={fs.contactDropdown} role="listbox">
                         {filteredRequesterOptions.length === 0 ? (
-                          <div className={fs.contactEmpty}>{copy.noRequesterFound || detailCopy.noContactFound}</div>
+                          <div className={fs.contactEmpty}>
+                            {copy.noRequesterFound || detailCopy.noContactFound}
+                          </div>
                         ) : (
                           filteredRequesterOptions.map((option, idx) => (
                             <button
@@ -2070,7 +2316,9 @@ export default function TicketSalesDetailPage({ onNavigate, ticketData }) {
                 <div className={fs.equipmentField}>
                   <label className={fs.equipmentFieldLabel}>{copy.meta.client}</label>
                   <div className={fs.contactPicker} ref={clientDropdownRef}>
-                    <div className={`${fs.contactInputWrap} ${showClientDropdown ? fs.contactInputWrapOpen : ""}`}>
+                    <div
+                      className={`${fs.contactInputWrap} ${showClientDropdown ? fs.contactInputWrapOpen : ""}`}
+                    >
                       <Icon icon="mdi:magnify" className={fs.contactInputIcon} aria-hidden />
                       <input
                         type="text"
@@ -2080,20 +2328,22 @@ export default function TicketSalesDetailPage({ onNavigate, ticketData }) {
                         disabled={savingMeta}
                         aria-expanded={showClientDropdown}
                         aria-haspopup="listbox"
-                        onChange={e => {
+                        onChange={(e) => {
                           setClientSearch(e.target.value);
                           setShowClientDropdown(true);
                           setClientHighlight(0);
                         }}
                         onFocus={() => setShowClientDropdown(true)}
-                        onKeyDown={e => {
+                        onKeyDown={(e) => {
                           if (!showClientDropdown || filteredClientOptions.length === 0) return;
                           if (e.key === "ArrowDown") {
                             e.preventDefault();
-                            setClientHighlight(h => Math.min(h + 1, filteredClientOptions.length - 1));
+                            setClientHighlight((h) =>
+                              Math.min(h + 1, filteredClientOptions.length - 1),
+                            );
                           } else if (e.key === "ArrowUp") {
                             e.preventDefault();
-                            setClientHighlight(h => Math.max(h - 1, 0));
+                            setClientHighlight((h) => Math.max(h - 1, 0));
                           } else if (e.key === "Enter") {
                             e.preventDefault();
                             const picked = filteredClientOptions[clientHighlight];
@@ -2131,7 +2381,9 @@ export default function TicketSalesDetailPage({ onNavigate, ticketData }) {
                 <div className={fs.equipmentField}>
                   <label className={fs.equipmentFieldLabel}>{copy.meta.equipment}</label>
                   <div className={fs.contactPicker} ref={equipmentDropdownRef}>
-                    <div className={`${fs.contactInputWrap} ${showEquipmentDropdown ? fs.contactInputWrapOpen : ""}`}>
+                    <div
+                      className={`${fs.contactInputWrap} ${showEquipmentDropdown ? fs.contactInputWrapOpen : ""}`}
+                    >
                       <Icon icon="mdi:magnify" className={fs.contactInputIcon} aria-hidden />
                       <input
                         type="text"
@@ -2141,7 +2393,7 @@ export default function TicketSalesDetailPage({ onNavigate, ticketData }) {
                         disabled={savingMeta || !clientId || loadingEquipments}
                         aria-expanded={showEquipmentDropdown}
                         aria-haspopup="listbox"
-                        onChange={e => {
+                        onChange={(e) => {
                           setEquipmentSearch(e.target.value);
                           setShowEquipmentDropdown(true);
                           setEquipmentHighlight(0);
@@ -2149,14 +2401,17 @@ export default function TicketSalesDetailPage({ onNavigate, ticketData }) {
                         onFocus={() => {
                           if (clientId) setShowEquipmentDropdown(true);
                         }}
-                        onKeyDown={e => {
-                          if (!showEquipmentDropdown || filteredEquipmentOptions.length === 0) return;
+                        onKeyDown={(e) => {
+                          if (!showEquipmentDropdown || filteredEquipmentOptions.length === 0)
+                            return;
                           if (e.key === "ArrowDown") {
                             e.preventDefault();
-                            setEquipmentHighlight(h => Math.min(h + 1, filteredEquipmentOptions.length - 1));
+                            setEquipmentHighlight((h) =>
+                              Math.min(h + 1, filteredEquipmentOptions.length - 1),
+                            );
                           } else if (e.key === "ArrowUp") {
                             e.preventDefault();
-                            setEquipmentHighlight(h => Math.max(h - 1, 0));
+                            setEquipmentHighlight((h) => Math.max(h - 1, 0));
                           } else if (e.key === "Enter") {
                             e.preventDefault();
                             const picked = filteredEquipmentOptions[equipmentHighlight];
@@ -2175,7 +2430,13 @@ export default function TicketSalesDetailPage({ onNavigate, ticketData }) {
                           disabled={savingMeta}
                           aria-label={copy.meta.clearEquipment}
                           title={copy.meta.clearEquipment}
-                          style={{ marginRight: "0.35rem", border: "none", background: "transparent", cursor: "pointer", color: "inherit" }}
+                          style={{
+                            marginRight: "0.35rem",
+                            border: "none",
+                            background: "transparent",
+                            cursor: "pointer",
+                            color: "inherit",
+                          }}
                         >
                           <FaTimes />
                         </button>
@@ -2213,7 +2474,9 @@ export default function TicketSalesDetailPage({ onNavigate, ticketData }) {
                 <div className={fs.equipmentField}>
                   <label className={fs.equipmentFieldLabel}>{detailCopy.leftPane.assignee}</label>
                   <div className={fs.contactPicker} ref={assigneeDropdownRef}>
-                    <div className={`${fs.contactInputWrap} ${showAssigneeDropdown ? fs.contactInputWrapOpen : ""}`}>
+                    <div
+                      className={`${fs.contactInputWrap} ${showAssigneeDropdown ? fs.contactInputWrapOpen : ""}`}
+                    >
                       <Icon icon="mdi:magnify" className={fs.contactInputIcon} aria-hidden />
                       <input
                         className={fs.contactInput}
@@ -2224,20 +2487,22 @@ export default function TicketSalesDetailPage({ onNavigate, ticketData }) {
                         disabled={teamBusy}
                         aria-expanded={showAssigneeDropdown}
                         aria-haspopup="listbox"
-                        onChange={e => {
+                        onChange={(e) => {
                           setAssigneeSearch(e.target.value);
                           setShowAssigneeDropdown(true);
                           setAssigneeHighlight(0);
                         }}
                         onFocus={() => setShowAssigneeDropdown(true)}
-                        onKeyDown={e => {
+                        onKeyDown={(e) => {
                           if (!showAssigneeDropdown || filteredAssigneeOptions.length === 0) return;
                           if (e.key === "ArrowDown") {
                             e.preventDefault();
-                            setAssigneeHighlight(h => Math.min(h + 1, filteredAssigneeOptions.length - 1));
+                            setAssigneeHighlight((h) =>
+                              Math.min(h + 1, filteredAssigneeOptions.length - 1),
+                            );
                           } else if (e.key === "ArrowUp") {
                             e.preventDefault();
-                            setAssigneeHighlight(h => Math.max(h - 1, 0));
+                            setAssigneeHighlight((h) => Math.max(h - 1, 0));
                           } else if (e.key === "Enter") {
                             e.preventDefault();
                             const picked = filteredAssigneeOptions[assigneeHighlight];
@@ -2250,10 +2515,18 @@ export default function TicketSalesDetailPage({ onNavigate, ticketData }) {
                       <button
                         type="button"
                         className={fs.contactInputEndBtn}
-                        title={isCurrentUserAssigned ? (copy.team.assignMeAlready || detailCopy.leftPane.assignMeAlready) : (copy.team.assignMe || detailCopy.leftPane.assignMe)}
-                        aria-label={isCurrentUserAssigned ? (copy.team.assignMeAlready || detailCopy.leftPane.assignMeAlready) : (copy.team.assignMe || detailCopy.leftPane.assignMe)}
+                        title={
+                          isCurrentUserAssigned
+                            ? copy.team.assignMeAlready || detailCopy.leftPane.assignMeAlready
+                            : copy.team.assignMe || detailCopy.leftPane.assignMe
+                        }
+                        aria-label={
+                          isCurrentUserAssigned
+                            ? copy.team.assignMeAlready || detailCopy.leftPane.assignMeAlready
+                            : copy.team.assignMe || detailCopy.leftPane.assignMe
+                        }
                         disabled={teamBusy || !currentUserId || isCurrentUserAssigned}
-                        onClick={e => {
+                        onClick={(e) => {
                           e.preventDefault();
                           e.stopPropagation();
                           if (currentUserId) void handleAddAssignee(String(currentUserId));
@@ -2287,12 +2560,12 @@ export default function TicketSalesDetailPage({ onNavigate, ticketData }) {
                     {assigneePeople.length === 0 ? (
                       <span className={fs.emptyChipHint}>{copy.team.noAssignee}</span>
                     ) : (
-                      assigneePeople.map(person => (
+                      assigneePeople.map((person) => (
                         <span key={person.id} className={fs.chip}>
                           {person.label}
                           <button
                             type="button"
-                            onClick={e => {
+                            onClick={(e) => {
                               e.preventDefault();
                               e.stopPropagation();
                               void handleRemoveAssignee(person.id);
@@ -2311,7 +2584,9 @@ export default function TicketSalesDetailPage({ onNavigate, ticketData }) {
                 <div className={fs.equipmentField}>
                   <label className={fs.equipmentFieldLabel}>{detailCopy.leftPane.follower}</label>
                   <div className={fs.contactPicker} ref={followerDropdownRef}>
-                    <div className={`${fs.contactInputWrap} ${showFollowerDropdown ? fs.contactInputWrapOpen : ""}`}>
+                    <div
+                      className={`${fs.contactInputWrap} ${showFollowerDropdown ? fs.contactInputWrapOpen : ""}`}
+                    >
                       <Icon icon="mdi:magnify" className={fs.contactInputIcon} aria-hidden />
                       <input
                         className={fs.contactInput}
@@ -2322,20 +2597,22 @@ export default function TicketSalesDetailPage({ onNavigate, ticketData }) {
                         disabled={teamBusy}
                         aria-expanded={showFollowerDropdown}
                         aria-haspopup="listbox"
-                        onChange={e => {
+                        onChange={(e) => {
                           setFollowerSearch(e.target.value);
                           setShowFollowerDropdown(true);
                           setFollowerHighlight(0);
                         }}
                         onFocus={() => setShowFollowerDropdown(true)}
-                        onKeyDown={e => {
+                        onKeyDown={(e) => {
                           if (!showFollowerDropdown || filteredFollowerOptions.length === 0) return;
                           if (e.key === "ArrowDown") {
                             e.preventDefault();
-                            setFollowerHighlight(h => Math.min(h + 1, filteredFollowerOptions.length - 1));
+                            setFollowerHighlight((h) =>
+                              Math.min(h + 1, filteredFollowerOptions.length - 1),
+                            );
                           } else if (e.key === "ArrowUp") {
                             e.preventDefault();
-                            setFollowerHighlight(h => Math.max(h - 1, 0));
+                            setFollowerHighlight((h) => Math.max(h - 1, 0));
                           } else if (e.key === "Enter") {
                             e.preventDefault();
                             const picked = filteredFollowerOptions[followerHighlight];
@@ -2371,12 +2648,12 @@ export default function TicketSalesDetailPage({ onNavigate, ticketData }) {
                     {watcherPeople.length === 0 ? (
                       <span className={fs.emptyChipHint}>{copy.team.noFollower}</span>
                     ) : (
-                      watcherPeople.map(person => (
+                      watcherPeople.map((person) => (
                         <span key={person.id} className={fs.chip}>
                           {person.label}
                           <button
                             type="button"
-                            onClick={e => {
+                            onClick={(e) => {
                               e.preventDefault();
                               e.stopPropagation();
                               void handleRemoveWatcher(person.id);
@@ -2398,8 +2675,14 @@ export default function TicketSalesDetailPage({ onNavigate, ticketData }) {
                   <label className={fs.equipmentFieldLabel} htmlFor="sales-status">
                     {detailCopy.leftPane.status}
                   </label>
-                  <select id="sales-status" className={fs.select} value={status || "new"} disabled={savingStatus} onChange={e => handleStatusChange(e.target.value)}>
-                    {copy.statusOptions.map(opt => (
+                  <select
+                    id="sales-status"
+                    className={fs.select}
+                    value={status || "new"}
+                    disabled={savingStatus}
+                    onChange={(e) => handleStatusChange(e.target.value)}
+                  >
+                    {copy.statusOptions.map((opt) => (
                       <option key={opt.value} value={opt.value}>
                         {opt.label}
                       </option>
@@ -2411,9 +2694,17 @@ export default function TicketSalesDetailPage({ onNavigate, ticketData }) {
                   <label className={fs.equipmentFieldLabel} id="sales-type-label">
                     {detailCopy.leftPane.type}
                   </label>
-                  <div className={fs.channelIconBar} role="radiogroup" aria-labelledby="sales-type-label">
-                    {SALES_TYPE_OPTIONS.map(item => (
-                      <SmartTooltip key={item.key} content={copy.kind[item.key]} className={fs.channelIconBarItem}>
+                  <div
+                    className={fs.channelIconBar}
+                    role="radiogroup"
+                    aria-labelledby="sales-type-label"
+                  >
+                    {SALES_TYPE_OPTIONS.map((item) => (
+                      <SmartTooltip
+                        key={item.key}
+                        content={copy.kind[item.key]}
+                        className={fs.channelIconBarItem}
+                      >
                         <button
                           type="button"
                           role="radio"
@@ -2421,7 +2712,9 @@ export default function TicketSalesDetailPage({ onNavigate, ticketData }) {
                           aria-label={copy.kind[item.key]}
                           className={`${fs.channelIconBtn} ${ticketType === item.key ? fs.channelIconBtnActive : ""}`}
                           disabled={savingMeta}
-                          onClick={() => void updateTicketLive({ type: item.key }, copy.meta.typeSaved)}
+                          onClick={() =>
+                            void updateTicketLive({ type: item.key }, copy.meta.typeSaved)
+                          }
                         >
                           <Icon icon={item.icon} aria-hidden />
                         </button>
@@ -2435,7 +2728,9 @@ export default function TicketSalesDetailPage({ onNavigate, ticketData }) {
                     {detailCopy.leftPane.category}
                   </label>
                   <div className={fs.contactPicker} ref={categoryDropdownRef}>
-                    <div className={`${fs.contactInputWrap} ${showCategoryDropdown ? fs.contactInputWrapOpen : ""}`}>
+                    <div
+                      className={`${fs.contactInputWrap} ${showCategoryDropdown ? fs.contactInputWrapOpen : ""}`}
+                    >
                       <Icon icon="mdi:magnify" className={fs.contactInputIcon} aria-hidden />
                       <input
                         type="text"
@@ -2446,28 +2741,42 @@ export default function TicketSalesDetailPage({ onNavigate, ticketData }) {
                         aria-labelledby="sales-category-label"
                         aria-expanded={showCategoryDropdown}
                         aria-haspopup="listbox"
-                        onChange={e => {
+                        onChange={(e) => {
                           setCategorySearch(e.target.value);
                           setShowCategoryDropdown(true);
                           setCategoryHighlight(0);
                         }}
                         onFocus={() => {
-                          const list = categories.filter(item => item?.name && item.enabled !== false);
-                          const softLabel = String(detailCopy.toCategorize || "").trim().toLowerCase();
+                          const list = categories.filter(
+                            (item) => item?.name && item.enabled !== false,
+                          );
+                          const softLabel = String(detailCopy.toCategorize || "")
+                            .trim()
+                            .toLowerCase();
                           const q = categorySearch.trim().toLowerCase();
-                          const exactCatalogMatch = list.some(item => String(item.name || "").toLowerCase() === q);
-                          if (q && (!exactCatalogMatch || q === softLabel || isFormCategorySlug(categorySearch))) setCategorySearch("");
+                          const exactCatalogMatch = list.some(
+                            (item) => String(item.name || "").toLowerCase() === q,
+                          );
+                          if (
+                            q &&
+                            (!exactCatalogMatch ||
+                              q === softLabel ||
+                              isFormCategorySlug(categorySearch))
+                          )
+                            setCategorySearch("");
                           setShowCategoryDropdown(true);
                           setCategoryHighlight(0);
                         }}
-                        onKeyDown={e => {
+                        onKeyDown={(e) => {
                           if (!showCategoryDropdown || filteredCategoryOptions.length === 0) return;
                           if (e.key === "ArrowDown") {
                             e.preventDefault();
-                            setCategoryHighlight(h => Math.min(h + 1, filteredCategoryOptions.length - 1));
+                            setCategoryHighlight((h) =>
+                              Math.min(h + 1, filteredCategoryOptions.length - 1),
+                            );
                           } else if (e.key === "ArrowUp") {
                             e.preventDefault();
-                            setCategoryHighlight(h => Math.max(h - 1, 0));
+                            setCategoryHighlight((h) => Math.max(h - 1, 0));
                           } else if (e.key === "Enter") {
                             e.preventDefault();
                             const picked = filteredCategoryOptions[categoryHighlight];
@@ -2479,27 +2788,39 @@ export default function TicketSalesDetailPage({ onNavigate, ticketData }) {
                       />
                     </div>
                     {showCategoryDropdown ? (
-                      <div className={fs.contactDropdown} role="listbox" aria-labelledby="sales-category-label">
+                      <div
+                        className={fs.contactDropdown}
+                        role="listbox"
+                        aria-labelledby="sales-category-label"
+                      >
                         {filteredCategoryOptions.length === 0 ? (
-                          <div className={fs.contactEmpty}>{detailCopy.noCategoryFound || copy.meta.none}</div>
+                          <div className={fs.contactEmpty}>
+                            {detailCopy.noCategoryFound || copy.meta.none}
+                          </div>
                         ) : (
                           filteredCategoryGroups.map(([section, items]) => (
                             <div key={section}>
                               <div className={fs.categoryDropdownSection}>{section}</div>
                               {items.map((item, idxInSection) => {
-                                const flatIndex = filteredCategoryOptions.findIndex(opt => String(opt.id) === String(item.id));
+                                const flatIndex = filteredCategoryOptions.findIndex(
+                                  (opt) => String(opt.id) === String(item.id),
+                                );
                                 const idx = flatIndex >= 0 ? flatIndex : idxInSection;
                                 return (
                                   <button
                                     key={String(item.id)}
                                     type="button"
                                     role="option"
-                                    aria-selected={String(ticket?.category || "") === String(item.name || "")}
+                                    aria-selected={
+                                      String(ticket?.category || "") === String(item.name || "")
+                                    }
                                     className={`${fs.contactOption} ${categoryHighlight === idx ? fs.contactOptionActive : ""}`}
                                     onMouseEnter={() => setCategoryHighlight(idx)}
                                     onClick={() => void selectCategory(item)}
                                   >
-                                    <span className={fs.contactOptionName}>{String(item.name || "")}</span>
+                                    <span className={fs.contactOptionName}>
+                                      {String(item.name || "")}
+                                    </span>
                                   </button>
                                 );
                               })}
@@ -2520,9 +2841,11 @@ export default function TicketSalesDetailPage({ onNavigate, ticketData }) {
                     className={fs.select}
                     value={priority}
                     disabled={savingMeta}
-                    onChange={e => void updateTicketLive({ priority: e.target.value }, copy.meta.prioritySaved)}
+                    onChange={(e) =>
+                      void updateTicketLive({ priority: e.target.value }, copy.meta.prioritySaved)
+                    }
                   >
-                    {(detailCopy.priorityOptions || []).map(item => (
+                    {(detailCopy.priorityOptions || []).map((item) => (
                       <option key={item.key} value={item.key}>
                         {item.label}
                       </option>
@@ -2536,12 +2859,16 @@ export default function TicketSalesDetailPage({ onNavigate, ticketData }) {
                   <div className={fs.equipmentField}>
                     <label className={fs.equipmentFieldLabel}>
                       {copy.credits.title}
-                      {isCommunity ? <ProFeatureBadge variant="inline" className={styles.creditProBadge} /> : null}
+                      {isCommunity ? (
+                        <ProFeatureBadge variant="inline" className={styles.creditProBadge} />
+                      ) : null}
                     </label>
                     <div className={styles.creditSummary}>
                       <div className={styles.creditSummaryRow}>
                         <Icon icon="mdi:wallet-outline" aria-hidden />
-                        <span>{interpolate(copy.credits.balance, { count: String(creditBalance) })}</span>
+                        <span>
+                          {interpolate(copy.credits.balance, { count: String(creditBalance) })}
+                        </span>
                       </div>
                       <div className={styles.creditSummaryRowMuted}>
                         {creditTotalDebited > 0
@@ -2557,7 +2884,7 @@ export default function TicketSalesDetailPage({ onNavigate, ticketData }) {
                             mode: "ticket",
                             sourceKey: `ticket:${Date.now()}`,
                             contextLabel: ticket?.title || "",
-                            allowSkip: false
+                            allowSkip: false,
                           })
                         }
                       >
@@ -2568,12 +2895,17 @@ export default function TicketSalesDetailPage({ onNavigate, ticketData }) {
                   </div>
                 ) : null}
 
-                {supportCredit?.eligible && clientId ? <hr className={td.paneSectionDivider} aria-hidden /> : null}
+                {supportCredit?.eligible && clientId ? (
+                  <hr className={td.paneSectionDivider} aria-hidden />
+                ) : null}
 
                 <div className={fs.equipmentField}>
                   <label className={fs.equipmentFieldLabel}>{detailCopy.leftPane.tags}</label>
-                  <div className={`${heroStyles.heroTags} ${td.leftPaneTags}`} aria-label={detailCopy.leftPane.tagsAria}>
-                    {tags.map(tag => {
+                  <div
+                    className={`${heroStyles.heroTags} ${td.leftPaneTags}`}
+                    aria-label={detailCopy.leftPane.tagsAria}
+                  >
+                    {tags.map((tag) => {
                       const tagColor = tag.color || "#2b5fab";
                       return (
                         <span
@@ -2582,11 +2914,17 @@ export default function TicketSalesDetailPage({ onNavigate, ticketData }) {
                           style={{
                             backgroundColor: `${tagColor}18`,
                             borderColor: `${tagColor}55`,
-                            color: tagColor
+                            color: tagColor,
                           }}
                         >
                           {tag.label}
-                          <button type="button" className={heroStyles.heroTagRemove} onClick={() => handleRemoveTag(tag.id)} disabled={tagBusy} aria-label={copy.tags.remove}>
+                          <button
+                            type="button"
+                            className={heroStyles.heroTagRemove}
+                            onClick={() => handleRemoveTag(tag.id)}
+                            disabled={tagBusy}
+                            aria-label={copy.tags.remove}
+                          >
                             <FaTimes />
                           </button>
                         </span>
@@ -2594,7 +2932,14 @@ export default function TicketSalesDetailPage({ onNavigate, ticketData }) {
                     })}
                     {!tagAddOpen ? (
                       <div className={heroStyles.heroTagAddWrap}>
-                        <button type="button" className={heroStyles.heroTagAddTrigger} onClick={() => setTagAddOpen(true)} disabled={tagBusy} aria-label={copy.tags.add} title={copy.tags.add}>
+                        <button
+                          type="button"
+                          className={heroStyles.heroTagAddTrigger}
+                          onClick={() => setTagAddOpen(true)}
+                          disabled={tagBusy}
+                          aria-label={copy.tags.add}
+                          title={copy.tags.add}
+                        >
                           <FaPlus />
                         </button>
                       </div>
@@ -2605,7 +2950,9 @@ export default function TicketSalesDetailPage({ onNavigate, ticketData }) {
                           placeholder={copy.tags.placeholder}
                           addAria={copy.tags.add}
                           confirmAria={copy.tags.add}
-                          createLabel={label => interpolate(copy.tags.create || "Create “{label}”", { label })}
+                          createLabel={(label) =>
+                            interpolate(copy.tags.create || "Create “{label}”", { label })
+                          }
                           emptyHint={copy.tags.empty || "No matching tag"}
                           disabled={tagBusy}
                           onSubmit={(label, color) => {
@@ -2641,7 +2988,9 @@ export default function TicketSalesDetailPage({ onNavigate, ticketData }) {
                   >
                     <Icon icon="mdi:form-select" aria-hidden />
                     <span className={styles.centerTabLabel}>{copy.centerTabs.form}</span>
-                    {formEntries.length > 0 ? <span className={styles.centerTabBadge}>{formEntries.length}</span> : null}
+                    {formEntries.length > 0 ? (
+                      <span className={styles.centerTabBadge}>{formEntries.length}</span>
+                    ) : null}
                   </button>
                   {canTasks ? (
                     <button
@@ -2671,7 +3020,9 @@ export default function TicketSalesDetailPage({ onNavigate, ticketData }) {
                   >
                     <Icon icon="mdi:message-text-outline" aria-hidden />
                     <span className={styles.centerTabLabel}>{copy.centerTabs.chat}</span>
-                    {comments.length > 0 ? <span className={styles.centerTabBadge}>{comments.length}</span> : null}
+                    {comments.length > 0 ? (
+                      <span className={styles.centerTabBadge}>{comments.length}</span>
+                    ) : null}
                   </button>
                 </div>
 
@@ -2689,7 +3040,9 @@ export default function TicketSalesDetailPage({ onNavigate, ticketData }) {
                         comments={comments}
                         users={users}
                         teams={teams}
-                        validationRequests={Array.isArray(ticket?.validationRequests) ? ticket.validationRequests : []}
+                        validationRequests={
+                          Array.isArray(ticket?.validationRequests) ? ticket.validationRequests : []
+                        }
                         formatDateTime={copy.formatDateTime}
                         emptyLabel={copy.comments.empty}
                         onCommentAdded={applyCommentChange}
@@ -2726,7 +3079,9 @@ export default function TicketSalesDetailPage({ onNavigate, ticketData }) {
                         creditDebitedSources={creditDebitedSources}
                         creditAlreadyLabel={copy.credits.alreadyTask}
                         clientId={clientId}
-                        clientName={ticket?.client_name || ticket?.client_nom || ticket?.clientName || ""}
+                        clientName={
+                          ticket?.client_name || ticket?.client_nom || ticket?.clientName || ""
+                        }
                         isPro={isPro}
                         onAddTask={handleAddTask}
                         onUpdateTask={handleUpdateTask}
@@ -2790,10 +3145,13 @@ export default function TicketSalesDetailPage({ onNavigate, ticketData }) {
                         </div>
                         {formEditing ? (
                           <div className={styles.formEditBody}>
-                            {(formData?.values && Object.keys(formData.values).some(key => {
-                              const field = (salesFormDefinition?.fields || []).find(f => f.fieldKey === key);
+                            {formData?.values &&
+                            Object.keys(formData.values).some((key) => {
+                              const field = (salesFormDefinition?.fields || []).find(
+                                (f) => f.fieldKey === key,
+                              );
                               return field && isFileField(field);
-                            })) ? (
+                            }) ? (
                               <p className={styles.formFilesHint}>{copy.form.filesReadOnly}</p>
                             ) : null}
                             <SalesFormFieldsRenderer
@@ -2805,7 +3163,7 @@ export default function TicketSalesDetailPage({ onNavigate, ticketData }) {
                               equipments={clientEquipments}
                               clientId={clientId}
                               audience="agent"
-                              onChange={next => {
+                              onChange={(next) => {
                                 setFormDraftValues(next);
                                 if (formFieldErrors) setFormFieldErrors(false);
                               }}
@@ -2813,7 +3171,9 @@ export default function TicketSalesDetailPage({ onNavigate, ticketData }) {
                               className={styles.formEditFields}
                             />
                           </div>
-                        ) : formEntries.length === 0 && !(formData?.purchaseOrder || formData?.purchase_order) && !creatorDisplayName ? (
+                        ) : formEntries.length === 0 &&
+                          !(formData?.purchaseOrder || formData?.purchase_order) &&
+                          !creatorDisplayName ? (
                           <p className={td.emptyText}>{copy.form.empty}</p>
                         ) : (
                           <dl className={styles.formFacts}>
@@ -2841,7 +3201,7 @@ export default function TicketSalesDetailPage({ onNavigate, ticketData }) {
                                 <dd>{formData.projectManagerLabel || formData.projectManager}</dd>
                               </div>
                             )}
-                            {formEntries.map(row => (
+                            {formEntries.map((row) => (
                               <div key={row.key}>
                                 <dt>{row.label}</dt>
                                 <dd>
@@ -2865,7 +3225,9 @@ export default function TicketSalesDetailPage({ onNavigate, ticketData }) {
               </div>
             </section>
 
-            <aside className={`${td.rightPane} ${heroStyles.rightSidebarContent} ${styles.rightPane}`.trim()}>
+            <aside
+              className={`${td.rightPane} ${heroStyles.rightSidebarContent} ${styles.rightPane}`.trim()}
+            >
               <section
                 className={styles.sidebarActionToolbarSection}
                 aria-label={detailCopy.sidebar.classicViewTitle}
@@ -2922,7 +3284,11 @@ export default function TicketSalesDetailPage({ onNavigate, ticketData }) {
                         disabled={refreshingHistory}
                         aria-label={detailCopy.rightPane.historyRefreshAria}
                       >
-                        <Icon icon={refreshingHistory ? "mdi:loading" : "mdi:refresh"} className={refreshingHistory ? td.historyRefreshSpin : undefined} aria-hidden />
+                        <Icon
+                          icon={refreshingHistory ? "mdi:loading" : "mdi:refresh"}
+                          className={refreshingHistory ? td.historyRefreshSpin : undefined}
+                          aria-hidden
+                        />
                       </button>
                     </SmartTooltip>
                   }
@@ -2931,8 +3297,11 @@ export default function TicketSalesDetailPage({ onNavigate, ticketData }) {
                     <p className={td.emptyText}>{detailCopy.empty.noActivity}</p>
                   ) : (
                     <div className={td.ticketLogList}>
-                      {ticketActivityLog.map(entry => (
-                        <article key={entry.id} className={`${td.ticketLogItem} ${td[`ticketLogItem_${entry.kind}`] || ""}`.trim()}>
+                      {ticketActivityLog.map((entry) => (
+                        <article
+                          key={entry.id}
+                          className={`${td.ticketLogItem} ${td[`ticketLogItem_${entry.kind}`] || ""}`.trim()}
+                        >
                           <div className={td.ticketLogIcon} aria-hidden>
                             <Icon icon={entry.icon} />
                           </div>
@@ -2947,7 +3316,9 @@ export default function TicketSalesDetailPage({ onNavigate, ticketData }) {
                                 {detailCopy.formatDateTime(entry.at)}
                               </time>
                             </div>
-                            {entry.detail ? <p className={td.ticketLogDetail}>{truncateLogText(entry.detail)}</p> : null}
+                            {entry.detail ? (
+                              <p className={td.ticketLogDetail}>{truncateLogText(entry.detail)}</p>
+                            ) : null}
                           </div>
                         </article>
                       ))}
@@ -2957,7 +3328,11 @@ export default function TicketSalesDetailPage({ onNavigate, ticketData }) {
               ) : (
                 <>
                   {canTasks ? (
-                    <RightPaneStaticSection title={copy.taskStats.title} titleId="ticket-sales-task-stats-title" count={taskStats.total}>
+                    <RightPaneStaticSection
+                      title={copy.taskStats.title}
+                      titleId="ticket-sales-task-stats-title"
+                      count={taskStats.total}
+                    >
                       {taskStats.total === 0 ? (
                         <p className={td.emptyText}>{copy.taskStats.empty}</p>
                       ) : (
@@ -2965,64 +3340,97 @@ export default function TicketSalesDetailPage({ onNavigate, ticketData }) {
                           <p className={styles.taskStatsHint}>{copy.taskStats.hoursHint}</p>
 
                           <div className={styles.taskStatsHero}>
-                            <span className={styles.taskStatsHeroLabel}>{copy.taskStats.hoursPlanned}</span>
-                            <span className={styles.taskStatsHeroValue}>{copy.formatDurationMs(taskStats.plannedMs)}</span>
+                            <span className={styles.taskStatsHeroLabel}>
+                              {copy.taskStats.hoursPlanned}
+                            </span>
+                            <span className={styles.taskStatsHeroValue}>
+                              {copy.formatDurationMs(taskStats.plannedMs)}
+                            </span>
                             <span className={styles.taskStatsHeroSub}>
                               {copy.taskStats.hoursDone}: {copy.formatDurationMs(taskStats.doneMs)}
                               {" · "}
-                              {copy.taskStats.hoursRemaining}: {copy.formatDurationMs(taskStats.remainingMs)}
+                              {copy.taskStats.hoursRemaining}:{" "}
+                              {copy.formatDurationMs(taskStats.remainingMs)}
                             </span>
                           </div>
 
                           <div className={styles.taskStatsGrid}>
                             <div className={styles.taskStatsCard}>
-                              <span className={styles.taskStatsCardLabel}>{copy.taskStats.progress}</span>
-                              <span className={styles.taskStatsCardValue}>{taskStats.progress}%</span>
+                              <span className={styles.taskStatsCardLabel}>
+                                {copy.taskStats.progress}
+                              </span>
+                              <span className={styles.taskStatsCardValue}>
+                                {taskStats.progress}%
+                              </span>
                             </div>
                             <div className={styles.taskStatsCard}>
-                              <span className={styles.taskStatsCardLabel}>{copy.taskStats.done}</span>
+                              <span className={styles.taskStatsCardLabel}>
+                                {copy.taskStats.done}
+                              </span>
                               <span className={styles.taskStatsCardValue}>
                                 {taskStats.done}/{taskStats.total}
                               </span>
                             </div>
                             <div className={styles.taskStatsCard}>
-                              <span className={styles.taskStatsCardLabel}>{copy.taskStats.todo}</span>
+                              <span className={styles.taskStatsCardLabel}>
+                                {copy.taskStats.todo}
+                              </span>
                               <span className={styles.taskStatsCardValue}>{taskStats.todo}</span>
                             </div>
-                            <div className={`${styles.taskStatsCard} ${taskStats.overdue > 0 ? styles.taskStatsCardWarn : ""}`.trim()}>
-                              <span className={styles.taskStatsCardLabel}>{copy.taskStats.overdue}</span>
+                            <div
+                              className={`${styles.taskStatsCard} ${taskStats.overdue > 0 ? styles.taskStatsCardWarn : ""}`.trim()}
+                            >
+                              <span className={styles.taskStatsCardLabel}>
+                                {copy.taskStats.overdue}
+                              </span>
                               <span className={styles.taskStatsCardValue}>{taskStats.overdue}</span>
                             </div>
                             <div className={styles.taskStatsCard}>
-                              <span className={styles.taskStatsCardLabel}>{copy.taskStats.unassigned}</span>
-                              <span className={styles.taskStatsCardValue}>{taskStats.unassigned}</span>
+                              <span className={styles.taskStatsCardLabel}>
+                                {copy.taskStats.unassigned}
+                              </span>
+                              <span className={styles.taskStatsCardValue}>
+                                {taskStats.unassigned}
+                              </span>
                             </div>
                             <div className={styles.taskStatsCard}>
-                              <span className={styles.taskStatsCardLabel}>{copy.taskStats.unscheduled}</span>
-                              <span className={styles.taskStatsCardValue}>{taskStats.unscheduled}</span>
+                              <span className={styles.taskStatsCardLabel}>
+                                {copy.taskStats.unscheduled}
+                              </span>
+                              <span className={styles.taskStatsCardValue}>
+                                {taskStats.unscheduled}
+                              </span>
                             </div>
                           </div>
 
                           {taskStats.byAssignee.length > 0 ? (
                             <>
-                              <h3 className={styles.taskStatsSectionTitle}>{copy.taskStats.byAssignee}</h3>
+                              <h3 className={styles.taskStatsSectionTitle}>
+                                {copy.taskStats.byAssignee}
+                              </h3>
                               <ul className={styles.taskStatsAssigneeList}>
-                                {taskStats.byAssignee.map(row => (
+                                {taskStats.byAssignee.map((row) => (
                                   <li key={row.key} className={styles.taskStatsAssigneeItem}>
                                     <div>
                                       <div className={styles.taskStatsAssigneeName}>
                                         {row.key === "__none__"
                                           ? copy.taskStats.noAssignee
-                                          : row.label || userLabel(users.find(u => String(u.id) === String(row.key))) || copy.taskStats.noAssignee}
+                                          : row.label ||
+                                            userLabel(
+                                              users.find((u) => String(u.id) === String(row.key)),
+                                            ) ||
+                                            copy.taskStats.noAssignee}
                                       </div>
                                       <div className={styles.taskStatsAssigneeMeta}>
                                         {interpolate(copy.taskStats.tasksCount, {
                                           done: String(row.done),
-                                          total: String(row.total)
+                                          total: String(row.total),
                                         })}
                                       </div>
                                     </div>
-                                    <span className={styles.taskStatsAssigneeHours}>{copy.formatDurationMs(row.plannedMs)}</span>
+                                    <span className={styles.taskStatsAssigneeHours}>
+                                      {copy.formatDurationMs(row.plannedMs)}
+                                    </span>
                                   </li>
                                 ))}
                               </ul>
@@ -3034,7 +3442,11 @@ export default function TicketSalesDetailPage({ onNavigate, ticketData }) {
                   ) : null}
 
                   {canReport ? (
-                    <div className={styles.reportActions} role="group" aria-label={copy.report.title}>
+                    <div
+                      className={styles.reportActions}
+                      role="group"
+                      aria-label={copy.report.title}
+                    >
                       <button
                         type="button"
                         className={styles.primaryBtn}
@@ -3043,7 +3455,10 @@ export default function TicketSalesDetailPage({ onNavigate, ticketData }) {
                         title={copy.report.pdfTitle}
                         aria-label={copy.report.pdfTitle}
                       >
-                        <Icon icon={exportingReport === "pdf" ? "mdi:loading" : "mdi:file-pdf-box"} className={exportingReport === "pdf" ? td.historyRefreshSpin : undefined} />
+                        <Icon
+                          icon={exportingReport === "pdf" ? "mdi:loading" : "mdi:file-pdf-box"}
+                          className={exportingReport === "pdf" ? td.historyRefreshSpin : undefined}
+                        />
                         {exportingReport === "pdf" ? copy.report.exporting : copy.report.pdf}
                       </button>
                       <button

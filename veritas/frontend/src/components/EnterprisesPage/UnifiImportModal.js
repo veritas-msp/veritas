@@ -33,7 +33,7 @@ const COPY = {
     selectAtLeast: "Sélectionnez au moins un device.",
     loadError: "Impossible de charger les devices UniFi.",
     unclassified: "Type non reconnu — non importable",
-    warningPrefix: "Attention"
+    warningPrefix: "Attention",
   },
   en: {
     title: "Import from UniFi",
@@ -58,8 +58,8 @@ const COPY = {
     selectAtLeast: "Select at least one device.",
     loadError: "Unable to load UniFi devices.",
     unclassified: "Unrecognized type — not importable",
-    warningPrefix: "Warning"
-  }
+    warningPrefix: "Warning",
+  },
 };
 
 function pickCopy(locale) {
@@ -98,7 +98,7 @@ function mapDeviceToFormData(device) {
     unifiId: device.id,
     unifiMac: device.mac,
     unifiSiteId: device.siteId || null,
-    unifiHostId: device.hostId || null
+    unifiHostId: device.hostId || null,
   };
 }
 
@@ -107,7 +107,7 @@ export default function UnifiImportModal({
   clientId,
   existingEquipment = [],
   onClose,
-  onImported
+  onImported,
 }) {
   const locale = useAppLocale();
   const copy = useMemo(() => pickCopy(locale), [locale]);
@@ -121,7 +121,7 @@ export default function UnifiImportModal({
 
   const importedMacs = useMemo(() => {
     const set = new Set();
-    (existingEquipment || []).forEach(eq => {
+    (existingEquipment || []).forEach((eq) => {
       const mac =
         eq.adresseMac ||
         eq.mac ||
@@ -150,7 +150,12 @@ export default function UnifiImportModal({
         const current = linkRes?.link || null;
         if (cancelled) return;
         setLink(current);
-        if (!current?.linked || current.mappingMode === "dedicated" || !current.hostId || !current.siteId) {
+        if (
+          !current?.linked ||
+          current.mappingMode === "dedicated" ||
+          !current.hostId ||
+          !current.siteId
+        ) {
           setDevices([]);
           setWarning(null);
           return;
@@ -158,7 +163,7 @@ export default function UnifiImportModal({
         const devicesRes = await fetchUnifiDevices({
           hostId: current.hostId,
           siteId: current.siteId,
-          siteName: current.siteName || undefined
+          siteName: current.siteName || undefined,
         });
         if (cancelled) return;
         setDevices(devicesRes.devices || []);
@@ -174,24 +179,21 @@ export default function UnifiImportModal({
     };
   }, [open, clientId, copy.loadError]);
 
-  const importableDevices = useMemo(
-    () => devices.filter(isUnifiImportableDevice),
-    [devices]
-  );
+  const importableDevices = useMemo(() => devices.filter(isUnifiImportableDevice), [devices]);
 
   const filtered = useMemo(() => {
-    if (filter === "switch") return importableDevices.filter(d => d.category === "switch");
-    if (filter === "ap") return importableDevices.filter(d => d.category === "ap");
+    if (filter === "switch") return importableDevices.filter((d) => d.category === "switch");
+    if (filter === "ap") return importableDevices.filter((d) => d.category === "ap");
     if (filter === "gateway") {
-      return importableDevices.filter(d => d.category === "gateway" || d.category === "router");
+      return importableDevices.filter((d) => d.category === "gateway" || d.category === "router");
     }
     return importableDevices;
   }, [importableDevices, filter]);
 
   if (!open) return null;
 
-  const toggle = key => {
-    setSelected(prev => {
+  const toggle = (key) => {
+    setSelected((prev) => {
       const next = new Set(prev);
       if (next.has(key)) next.delete(key);
       else next.add(key);
@@ -200,7 +202,9 @@ export default function UnifiImportModal({
   };
 
   const handleImport = async () => {
-    const toImport = filtered.filter(d => selected.has(deviceKey(d)) && isUnifiImportableDevice(d));
+    const toImport = filtered.filter(
+      (d) => selected.has(deviceKey(d)) && isUnifiImportableDevice(d),
+    );
     if (!toImport.length) {
       showError(copy.selectAtLeast);
       return;
@@ -228,8 +232,12 @@ export default function UnifiImportModal({
     }
     setImporting(false);
     if (ok && !fail) showSuccess(copy.importSuccess.replace("{count}", String(ok)));
-    else if (ok) showSuccess(copy.importPartial.replace("{ok}", String(ok)).replace("{fail}", String(fail)));
-    else showError(copy.importPartial.replace("{ok}", "0").replace("{fail}", String(fail || toImport.length)));
+    else if (ok)
+      showSuccess(copy.importPartial.replace("{ok}", String(ok)).replace("{fail}", String(fail)));
+    else
+      showError(
+        copy.importPartial.replace("{ok}", "0").replace("{fail}", String(fail || toImport.length)),
+      );
     if (ok) {
       onImported?.();
       onClose?.();
@@ -237,17 +245,32 @@ export default function UnifiImportModal({
   };
 
   return createPortal(
-    <div className={formStyles.overlay} onClick={importing ? undefined : onClose} role="presentation">
-      <div className={formStyles.shell} onClick={e => e.stopPropagation()} role="dialog" aria-modal="true" aria-labelledby="unifi-import-title">
+    <div
+      className={formStyles.overlay}
+      onClick={importing ? undefined : onClose}
+      role="presentation"
+    >
+      <div
+        className={formStyles.shell}
+        onClick={(e) => e.stopPropagation()}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="unifi-import-title"
+      >
         <div className={unifiStyles.accentBarUnifi} aria-hidden />
         <header className={formStyles.header}>
           <div className={formStyles.headerMain}>
-            <div className={`${formStyles.headerIconWrap} ${unifiStyles.headerIconUnifi}`} aria-hidden>
+            <div
+              className={`${formStyles.headerIconWrap} ${unifiStyles.headerIconUnifi}`}
+              aria-hidden
+            >
               <Icon icon="simple-icons:ubiquiti" />
             </div>
             <div className={formStyles.headerText}>
               <p className={formStyles.eyebrow}>{copy.eyebrow}</p>
-              <h2 className={formStyles.title} id="unifi-import-title">{copy.title}</h2>
+              <h2 className={formStyles.title} id="unifi-import-title">
+                {copy.title}
+              </h2>
               <p className={formStyles.subtitle}>
                 {link?.linked && link?.mappingMode !== "dedicated"
                   ? `${copy.globalBadge}${link.siteName ? ` — ${link.siteName}` : ""}`
@@ -255,7 +278,13 @@ export default function UnifiImportModal({
               </p>
             </div>
           </div>
-          <button type="button" className={formStyles.closeBtn} onClick={onClose} disabled={importing} aria-label={copy.closeAria}>
+          <button
+            type="button"
+            className={formStyles.closeBtn}
+            onClick={onClose}
+            disabled={importing}
+            aria-label={copy.closeAria}
+          >
             <FaTimes />
           </button>
         </header>
@@ -264,21 +293,34 @@ export default function UnifiImportModal({
           <div className={formStyles.content}>
             {loading ? (
               <p className={formStyles.sectionDesc}>{copy.loading}</p>
-            ) : !link?.linked || link?.mappingMode === "dedicated" || !link?.hostId || !link?.siteId ? (
+            ) : !link?.linked ||
+              link?.mappingMode === "dedicated" ||
+              !link?.hostId ||
+              !link?.siteId ? (
               <p className={formStyles.sectionDesc}>{copy.noLink}</p>
             ) : (
               <>
                 {warning ? (
-                  <p className={formStyles.sectionDesc} style={{ marginBottom: "0.85rem", color: "var(--msp-warn, #b45309)" }}>
+                  <p
+                    className={formStyles.sectionDesc}
+                    style={{ marginBottom: "0.85rem", color: "var(--msp-warn, #b45309)" }}
+                  >
                     {copy.warningPrefix} : {warning}
                   </p>
                 ) : null}
-                <div style={{ display: "flex", flexWrap: "wrap", gap: "0.4rem", marginBottom: "0.85rem" }}>
+                <div
+                  style={{
+                    display: "flex",
+                    flexWrap: "wrap",
+                    gap: "0.4rem",
+                    marginBottom: "0.85rem",
+                  }}
+                >
                   {[
                     ["all", copy.filterAll],
                     ["switch", copy.filterSwitch],
                     ["ap", copy.filterAp],
-                    ["gateway", copy.filterGateway]
+                    ["gateway", copy.filterGateway],
                   ].map(([id, label]) => (
                     <button
                       key={id}
@@ -294,10 +336,18 @@ export default function UnifiImportModal({
                 {filtered.length === 0 ? (
                   <p className={formStyles.sectionDesc}>{copy.empty}</p>
                 ) : (
-                  <div style={{ display: "flex", flexDirection: "column", gap: "0.45rem", maxHeight: "min(420px, 50vh)", overflow: "auto" }}>
-                    {filtered.map(device => {
+                  <div
+                    style={{
+                      display: "flex",
+                      flexDirection: "column",
+                      gap: "0.45rem",
+                      maxHeight: "min(420px, 50vh)",
+                      overflow: "auto",
+                    }}
+                  >
+                    {filtered.map((device) => {
                       const key = deviceKey(device);
-                          const already =
+                      const already =
                         (device.macNormalized && importedMacs.has(device.macNormalized)) ||
                         (device.id && importedMacs.has(String(device.id)));
                       const isSelected = selected.has(key);
@@ -316,25 +366,61 @@ export default function UnifiImportModal({
                             padding: "0.7rem 0.8rem",
                             borderRadius: 10,
                             border: `1px solid ${isSelected ? "var(--msp-accent, #2b5fab)" : "var(--msp-border-light, #e2e8f0)"}`,
-                            background: already || !canImport ? "var(--msp-surface-2, #f7f9fc)" : isSelected ? "rgba(43,95,171,0.06)" : "var(--msp-surface, #fff)",
+                            background:
+                              already || !canImport
+                                ? "var(--msp-surface-2, #f7f9fc)"
+                                : isSelected
+                                  ? "rgba(43,95,171,0.06)"
+                                  : "var(--msp-surface, #fff)",
                             cursor: already || !canImport ? "default" : "pointer",
                             opacity: already || !canImport ? 0.65 : 1,
                             font: "inherit",
-                            color: "inherit"
+                            color: "inherit",
                           }}
                         >
-                          <input type="checkbox" checked={isSelected || already} readOnly disabled={already || !canImport} style={{ marginTop: 3 }} />
+                          <input
+                            type="checkbox"
+                            checked={isSelected || already}
+                            readOnly
+                            disabled={already || !canImport}
+                            style={{ marginTop: 3 }}
+                          />
                           <span style={{ flex: 1, minWidth: 0 }}>
-                            <strong style={{ display: "block", fontSize: "0.88rem" }}>{device.name}</strong>
-                            <span style={{ fontSize: "0.75rem", color: "var(--msp-muted, #5c6b82)" }}>
-                              {[device.model, device.ip, device.mac, device.moduleKey || device.category].filter(Boolean).join(" · ")}
+                            <strong style={{ display: "block", fontSize: "0.88rem" }}>
+                              {device.name}
+                            </strong>
+                            <span
+                              style={{ fontSize: "0.75rem", color: "var(--msp-muted, #5c6b82)" }}
+                            >
+                              {[
+                                device.model,
+                                device.ip,
+                                device.mac,
+                                device.moduleKey || device.category,
+                              ]
+                                .filter(Boolean)
+                                .join(" · ")}
                             </span>
                             {already ? (
-                              <span style={{ display: "block", fontSize: "0.7rem", marginTop: 2, color: "var(--msp-muted, #5c6b82)" }}>
+                              <span
+                                style={{
+                                  display: "block",
+                                  fontSize: "0.7rem",
+                                  marginTop: 2,
+                                  color: "var(--msp-muted, #5c6b82)",
+                                }}
+                              >
                                 {copy.alreadyImported}
                               </span>
                             ) : !canImport ? (
-                              <span style={{ display: "block", fontSize: "0.7rem", marginTop: 2, color: "var(--msp-muted, #5c6b82)" }}>
+                              <span
+                                style={{
+                                  display: "block",
+                                  fontSize: "0.7rem",
+                                  marginTop: 2,
+                                  color: "var(--msp-muted, #5c6b82)",
+                                }}
+                              >
                                 {copy.unclassified}
                               </span>
                             ) : null}
@@ -350,9 +436,16 @@ export default function UnifiImportModal({
         </div>
 
         <footer className={formStyles.footer}>
-          <span className={formStyles.footerHint}>{copy.selected.replace("{count}", String(selected.size))}</span>
+          <span className={formStyles.footerHint}>
+            {copy.selected.replace("{count}", String(selected.size))}
+          </span>
           <div className={formStyles.footerActions}>
-            <button type="button" className={formStyles.ghostBtn} onClick={onClose} disabled={importing}>
+            <button
+              type="button"
+              className={formStyles.ghostBtn}
+              onClick={onClose}
+              disabled={importing}
+            >
               {copy.cancel}
             </button>
             <button
@@ -361,13 +454,17 @@ export default function UnifiImportModal({
               onClick={handleImport}
               disabled={importing || loading || !link?.linked || selected.size === 0}
             >
-              <Icon icon={importing ? "mdi:loading" : "simple-icons:ubiquiti"} className={importing ? formStyles.spinning : ""} aria-hidden />
+              <Icon
+                icon={importing ? "mdi:loading" : "simple-icons:ubiquiti"}
+                className={importing ? formStyles.spinning : ""}
+                aria-hidden
+              />
               {importing ? copy.importing : copy.import}
             </button>
           </div>
         </footer>
       </div>
     </div>,
-    document.getElementById("modal-root") || document.body
+    document.getElementById("modal-root") || document.body,
   );
 }

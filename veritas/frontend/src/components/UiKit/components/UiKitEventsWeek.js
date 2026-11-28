@@ -50,7 +50,7 @@ export function buildEventsWeekStrip(events, locale, weekOffset = 0) {
   for (let i = 0; i < DEFAULT_DAYS; i += 1) {
     const day = new Date(weekStart);
     day.setDate(weekStart.getDate() + i);
-    const dayEvents = list.filter(event => eventOverlapsLocalDay(event, day));
+    const dayEvents = list.filter((event) => eventOverlapsLocalDay(event, day));
     const dd = String(day.getDate()).padStart(2, "0");
     const mm = String(day.getMonth() + 1).padStart(2, "0");
     const key = dayKey(day);
@@ -62,7 +62,7 @@ export function buildEventsWeekStrip(events, locale, weekOffset = 0) {
       events: dayEvents,
       dateLabel: `${dd}/${mm}`,
       weekday: day.toLocaleDateString(localeTag || undefined, { weekday: "short" }),
-      dayNum: dd
+      dayNum: dd,
     });
   }
   return daysOut;
@@ -96,25 +96,27 @@ export default function UiKitEventsWeek({
   bare = false,
   showHint = false,
   selectable = false,
-  className = ""
+  className = "",
 }) {
   const labels = copy?.panels?.events || {};
   const localeTag = getLocaleTag(locale);
   const [nextWeek, setNextWeek] = useState(false);
   const days = useMemo(
     () => buildEventsWeekStrip(events, locale, nextWeek ? 1 : 0),
-    [events, locale, nextWeek]
+    [events, locale, nextWeek],
   );
-  const [selectedKey, setSelectedKey] = useState(() => days.find(d => d.isToday)?.key || days[0]?.key || "");
+  const [selectedKey, setSelectedKey] = useState(
+    () => days.find((d) => d.isToday)?.key || days[0]?.key || "",
+  );
 
   useEffect(() => {
-    setSelectedKey(prev => {
-      if (days.some(day => day.key === prev)) return prev;
-      return days.find(day => day.isToday)?.key || days[0]?.key || "";
+    setSelectedKey((prev) => {
+      if (days.some((day) => day.key === prev)) return prev;
+      return days.find((day) => day.isToday)?.key || days[0]?.key || "";
     });
   }, [days]);
 
-  const selected = days.find(d => d.key === selectedKey) || days[0];
+  const selected = days.find((d) => d.key === selectedKey) || days[0];
   const chromeTitle = title || labels.title || labels.stripAria || null;
   const canSelect = selectable || showHint;
   const [zoomEvent, setZoomEvent] = useState(null);
@@ -138,11 +140,11 @@ export default function UiKitEventsWeek({
             aria-pressed={nextWeek}
             aria-label={labels.nextWeekAria || labels.nextWeek || "S+1"}
             onClick={() => {
-              const current = days.find(day => day.key === selectedKey) || days[0];
+              const current = days.find((day) => day.key === selectedKey) || days[0];
               const shifted = current?.date ? new Date(current.date) : startOfWeekMonday();
               shifted.setDate(shifted.getDate() + (nextWeek ? -7 : 7));
               setSelectedKey(dayKey(shifted));
-              setNextWeek(on => !on);
+              setNextWeek((on) => !on);
             }}
           >
             {labels.nextWeek || "S+1"}
@@ -154,13 +156,13 @@ export default function UiKitEventsWeek({
         role="group"
         aria-label={labels.stripAria || labels.title || chromeTitle || undefined}
       >
-        {days.map(day => {
+        {days.map((day) => {
           const dayLabel = day.isToday
             ? `${labels.today || day.weekday} ${day.dateLabel}`
             : `${day.weekday} ${day.dateLabel}`;
           const aria = interpolate(labels.dayAria || "{day}: {count}", {
             day: dayLabel,
-            count: day.count
+            count: day.count,
           });
           const isSelected = canSelect && day.key === selectedKey;
           return (
@@ -171,7 +173,7 @@ export default function UiKitEventsWeek({
                 styles.eventsCalDay,
                 day.isToday ? styles.eventsCalDayToday : "",
                 day.count > 0 ? styles.eventsCalDayBusy : "",
-                isSelected ? styles.eventsCalDaySelected : ""
+                isSelected ? styles.eventsCalDaySelected : "",
               ]
                 .filter(Boolean)
                 .join(" ")}
@@ -196,52 +198,60 @@ export default function UiKitEventsWeek({
         })}
       </div>
       {showHint && selected ? (
-        <div className={`${styles.eventsCalBody}${selected.count ? ` ${styles.eventsCalBodyList}` : ""}`}>
+        <div
+          className={`${styles.eventsCalBody}${selected.count ? ` ${styles.eventsCalBodyList}` : ""}`}
+        >
           <div key={selected.key} className={styles.eventsCalBodyMotion}>
-          {selected.count ? (
-            <ul className={styles.eventsCalList}>
-              {selected.events.map(event => {
-                const clock = formatEventClock(event, localeTag);
-                return (
-                  <li key={event.id || `${event.start}-${event.title}`}>
-                    <button
-                      type="button"
-                      className={styles.eventsCalItem}
-                      onClick={clickEvent => {
-                        const rect = clickEvent.currentTarget.getBoundingClientRect();
-                        setZoomOrigin({
-                          top: rect.top,
-                          left: rect.left,
-                          width: rect.width,
-                          height: rect.height
-                        });
-                        setZoomEvent(event);
-                      }}
-                    >
-                      {clock ? <span className={styles.eventsCalItemTime}>{clock}</span> : null}
-                      <span className={styles.eventsCalItemTitle}>{event.title || labels.untitled || "Événement"}</span>
-                    </button>
-                  </li>
-                );
-              })}
-            </ul>
-          ) : (
-            <button
-              type="button"
-              className={styles.eventsCalEmpty}
-              onClick={() => onOpen?.(selected)}
-              aria-label={interpolate(labels.dayAria || "{day}: {count}", {
-                day: selected.dateLabel,
-                count: selected.count
-              })}
-            >
-              <Icon icon="mdi:calendar-blank-outline" className={styles.eventsCalHintIcon} aria-hidden />
-              <span className={styles.eventsCalHintCount}>
-                0 {labels.eventSingular || "événement"}
-              </span>
-              <span className={styles.eventsCalHintDate}>{selected.dateLabel}</span>
-            </button>
-          )}
+            {selected.count ? (
+              <ul className={styles.eventsCalList}>
+                {selected.events.map((event) => {
+                  const clock = formatEventClock(event, localeTag);
+                  return (
+                    <li key={event.id || `${event.start}-${event.title}`}>
+                      <button
+                        type="button"
+                        className={styles.eventsCalItem}
+                        onClick={(clickEvent) => {
+                          const rect = clickEvent.currentTarget.getBoundingClientRect();
+                          setZoomOrigin({
+                            top: rect.top,
+                            left: rect.left,
+                            width: rect.width,
+                            height: rect.height,
+                          });
+                          setZoomEvent(event);
+                        }}
+                      >
+                        {clock ? <span className={styles.eventsCalItemTime}>{clock}</span> : null}
+                        <span className={styles.eventsCalItemTitle}>
+                          {event.title || labels.untitled || "Événement"}
+                        </span>
+                      </button>
+                    </li>
+                  );
+                })}
+              </ul>
+            ) : (
+              <button
+                type="button"
+                className={styles.eventsCalEmpty}
+                onClick={() => onOpen?.(selected)}
+                aria-label={interpolate(labels.dayAria || "{day}: {count}", {
+                  day: selected.dateLabel,
+                  count: selected.count,
+                })}
+              >
+                <Icon
+                  icon="mdi:calendar-blank-outline"
+                  className={styles.eventsCalHintIcon}
+                  aria-hidden
+                />
+                <span className={styles.eventsCalHintCount}>
+                  0 {labels.eventSingular || "événement"}
+                </span>
+                <span className={styles.eventsCalHintDate}>{selected.dateLabel}</span>
+              </button>
+            )}
           </div>
         </div>
       ) : null}
@@ -251,11 +261,15 @@ export default function UiKitEventsWeek({
             ? {
                 title: zoomEvent.title || labels.untitled || "Événement",
                 source: zoomEvent.clientName || "",
-                snippet: [formatEventClock(zoomEvent, localeTag), selected?.dateLabel, zoomEvent.typeLabel]
+                snippet: [
+                  formatEventClock(zoomEvent, localeTag),
+                  selected?.dateLabel,
+                  zoomEvent.typeLabel,
+                ]
                   .filter(Boolean)
                   .join(" · "),
                 publishedAt: zoomEvent.start,
-                category: "news"
+                category: "news",
               }
             : null
         }

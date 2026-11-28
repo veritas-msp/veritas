@@ -3,7 +3,8 @@ const DASHBOARD_COPY = {
   fr: {
     eyebrow: "Pilotage",
     title: "Tableau de bord KPI",
-    subtitle: "Indicateurs de l'activité support, du parc, des entreprises et de la base de connaissances.",
+    subtitle:
+      "Indicateurs de l'activité support, du parc, des entreprises et de la base de connaissances.",
     loading: "Chargement des indicateurs…",
     errorLoad: "Impossible de charger le tableau de bord.",
     proRequired: "Le tableau de bord KPI est réservé à Veritas Pro.",
@@ -38,7 +39,7 @@ const DASHBOARD_COPY = {
       activeClient: "Entreprise : {name}",
       activeContact: "Contact : {name}",
       filteredBadge: "Périmètre filtré",
-      infrastructureHint: "Le parc périphérique reste affiché au niveau global."
+      infrastructureHint: "Le parc périphérique reste affiché au niveau global.",
     },
     generatedAt: "Données au {date}",
     generatedAtRange: "Période du {start} au {end} · généré le {date}",
@@ -61,21 +62,21 @@ const DASHBOARD_COPY = {
       closeAria: "Fermer",
       errors: {
         missingCustomDates: "Renseignez la date et l'heure de début et de fin.",
-        invalidRange: "La date de début doit être antérieure à la date de fin."
-      }
+        invalidRange: "La date de début doit être antérieure à la date de fin.",
+      },
     },
     tabsAria: "Catégories de statistiques",
     tabs: {
       support: "Support",
       devices: "Périphériques",
       enterprise: "Entreprise",
-      knowledge: "Base de connaissances"
+      knowledge: "Base de connaissances",
     },
     intros: {
       support: "Volume, délais et qualité du ticketing, plus les interventions planning.",
       devices: "Parc matériel, supervision Checkmk / RMM, santé et cycle de vie.",
       enterprise: "Portefeuille clients, contrats, SLA, crédits, options et couverture du parc.",
-      knowledge: "Articles, consultations, notes, recherches sans résultat et score de contenu."
+      knowledge: "Articles, consultations, notes, recherches sans résultat et score de contenu.",
     },
     periods: {
       "7d": "7 jours",
@@ -83,7 +84,7 @@ const DASHBOARD_COPY = {
       "90d": "90 jours",
       "365d": "12 mois",
       ytd: "Année en cours",
-      all: "Tout"
+      all: "Tout",
     },
     units: {
       hours: "{value} h",
@@ -95,7 +96,7 @@ const DASHBOARD_COPY = {
       vsPrevious: "{value} vs période précédente",
       deltaUp: "+{value} %",
       deltaDown: "{value} %",
-      ticketsPerTech: "{value} / tech"
+      ticketsPerTech: "{value} / tech",
     },
     support: {
       created: "Tickets créés",
@@ -137,8 +138,8 @@ const DASHBOARD_COPY = {
         open: "Ouverts",
         resolution: "Résol. moy.",
         rating: "Note moy.",
-        responses: "Réponses"
-      }
+        responses: "Réponses",
+      },
     },
     supportCockpit: {
       navAria: "Vues du support",
@@ -147,7 +148,7 @@ const DASHBOARD_COPY = {
         tickets: "Tickets",
         team: "Équipe",
         clients: "Clients",
-        analysis: "Analyse"
+        analysis: "Analyse",
       },
       hints: {
         created: "Volume entrant",
@@ -159,7 +160,7 @@ const DASHBOARD_COPY = {
         slaBreached: "Tickets hors engagement",
         reopened: "Qualité des résolutions",
         perTech: "Répartition de charge",
-        backlogAge: "Santé du stock"
+        backlogAge: "Santé du stock",
       },
       kpis: {
         created: "Tickets créés",
@@ -171,7 +172,7 @@ const DASHBOARD_COPY = {
         slaBreached: "SLA dépassés",
         reopened: "Tickets réouverts",
         perTech: "Tickets / technicien",
-        backlogAge: "Âge moyen du backlog"
+        backlogAge: "Âge moyen du backlog",
       },
       vsPrevious: "vs période précédente",
       volumeTitle: "Volume et charge",
@@ -193,7 +194,7 @@ const DASHBOARD_COPY = {
         day: "Jour",
         week: "Semaine",
         month: "Mois",
-        year: "Année"
+        year: "Année",
       },
       weekdays: {
         1: "Lun.",
@@ -202,7 +203,7 @@ const DASHBOARD_COPY = {
         4: "Jeu.",
         5: "Ven.",
         6: "Sam.",
-        7: "Dim."
+        7: "Dim.",
       },
       months: {
         1: "Janv.",
@@ -216,7 +217,7 @@ const DASHBOARD_COPY = {
         9: "Sept.",
         10: "Oct.",
         11: "Nov.",
-        12: "Déc."
+        12: "Déc.",
       },
       createdVsResolved: "Créés vs résolus",
       createdVsResolvedNote: "Si les créations dépassent les résolutions, le backlog augmente.",
@@ -249,7 +250,7 @@ const DASHBOARD_COPY = {
         assigned: "Pris en charge",
         sla: "SLA",
         median: "Résolution médiane",
-        firstResponse: "1re réponse"
+        firstResponse: "1re réponse",
       },
       clientsTitle: "KPI par client",
       clientCols: {
@@ -260,7 +261,7 @@ const DASHBOARD_COPY = {
         backlog: "Backlog",
         critical: "Critiques",
         over7: "> 7 jours",
-        resolution: "Résolution moy."
+        resolution: "Résolution moy.",
       },
       categoriesTitle: "Catégories / causes",
       motivesTitle: "Top motifs",
@@ -269,7 +270,7 @@ const DASHBOARD_COPY = {
         count: "Nombre",
         share: "% du total",
         resolution: "Résolution moy.",
-        reopen: "Réouverture"
+        reopen: "Réouverture",
       },
       reopenTitle: "Réouvertures",
       reopenRate: "Taux de réouverture",
@@ -279,7 +280,7 @@ const DASHBOARD_COPY = {
       alertSla: "{count} tickets hors SLA.",
       alertNear: "{count} tickets proches de l'échéance SLA.",
       alertReopen: "Taux de réouverture à {value} %.",
-      days: "{value} j"
+      days: "{value} j",
     },
     planning: {
       total: "Événements",
@@ -289,7 +290,7 @@ const DASHBOARD_COPY = {
       byType: "Types d'événement",
       byAgent: "Interventions par agent",
       monthlyTrend: "Activité mensuelle",
-      unavailable: "Module planning non disponible."
+      unavailable: "Module planning non disponible.",
     },
     devices: {
       fleet: "Parc total",
@@ -305,8 +306,8 @@ const DASHBOARD_COPY = {
       familyColumns: {
         family: "Famille",
         total: "Total",
-        monitored: "Supervisés"
-      }
+        monitored: "Supervisés",
+      },
     },
     devicesCockpit: {
       navAria: "Vues du parc",
@@ -316,10 +317,11 @@ const DASHBOARD_COPY = {
         network: "Réseau & Connectivité",
         systems: "Systèmes & Stockage",
         peripherals: "Équipements & Périphériques",
-        lifecycle: "Santé & Cycle de vie"
+        lifecycle: "Santé & Cycle de vie",
       },
       familyActivityTitle: "Activité par famille de matériel",
-      familyActivityNote: "Tickets liés à un matériel / monitoring et alertes du centre de supervision, sur la période filtrée (entreprise / lieu).",
+      familyActivityNote:
+        "Tickets liés à un matériel / monitoring et alertes du centre de supervision, sur la période filtrée (entreprise / lieu).",
       familyCategoriesTitle: "Catégories de tickets — {family}",
       familySelectedKpis: "Synthèse de la famille",
       gb: "{value} Go",
@@ -338,7 +340,7 @@ const DASHBOARD_COPY = {
         ok: "OK",
         warning: "Avertissement",
         critical: "Critique",
-        offline: "Hors ligne"
+        offline: "Hors ligne",
       },
       alertsTitle: "Points d'attention",
       alertOffline: "{count} équipements hors ligne.",
@@ -384,7 +386,7 @@ const DASHBOARD_COPY = {
         ticketsResolved: "Résolus",
         resolutionRate: "Résolution",
         alertsOpen: "Alertes ouvertes",
-        alertsPeriod: "Alertes période"
+        alertsPeriod: "Alertes période",
       },
       hints: {
         fleetTotal: "Ensemble du parc inventorié",
@@ -438,7 +440,7 @@ const DASHBOARD_COPY = {
         firmware: "Équipements dont le firmware n'est pas encore suivi (catalogue absent).",
         spof: "Single Point of Failure : sites sans liaison Internet de secours. Une panne unique coupe le site.",
         critical: "Équipements en statut critical",
-        withoutBackup: "Sauvegardes en échec"
+        withoutBackup: "Sauvegardes en échec",
       },
       kpis: {
         fleetTotal: "Parc total",
@@ -494,8 +496,8 @@ const DASHBOARD_COPY = {
         firmware: "Firmware obsolète",
         spof: "SPOF",
         critical: "Équipements critiques",
-        withoutBackup: "Sans backup / configuration"
-      }
+        withoutBackup: "Sans backup / configuration",
+      },
     },
     enterprise: {
       clients: "Entreprises",
@@ -519,8 +521,8 @@ const DASHBOARD_COPY = {
         o365: "Microsoft 365",
         domain: "Noms de domaine",
         ssl: "Certificats SSL",
-        campaigns: "Campagnes"
-      }
+        campaigns: "Campagnes",
+      },
     },
     enterpriseCockpit: {
       navAria: "Vues entreprises",
@@ -529,7 +531,7 @@ const DASHBOARD_COPY = {
         contracts: "Contrats & SLA",
         credits: "Consommation & Crédits",
         options: "Options & Services",
-        fleet: "Parc & Éligibilité"
+        fleet: "Parc & Éligibilité",
       },
       euro: "{value} €",
       euroMonth: "{value} €/mois",
@@ -562,32 +564,32 @@ const DASHBOARD_COPY = {
         credits: "Crédit support",
         renew: "À renouveler",
         options: "Options",
-        fleet: "Parc couvert"
+        fleet: "Parc couvert",
       },
       riskReasons: {
         expired: "Contrat expiré",
         suspended: "Suspendu",
         credit: "Crédit dépassé",
         health: "Santé faible",
-        renewal: "Échéance proche"
+        renewal: "Échéance proche",
       },
       status: {
         active: "Actives",
         onboarding: "Onboarding",
         terminated: "Résiliées",
-        none: "Sans contrat"
+        none: "Sans contrat",
       },
       offers: {
         EDUCATION: "Éducation / scolaire",
         PROFESSIONNEL: "Professionnel",
         HEBERGEMENT: "Hébergement",
-        unknown: "Non renseigné"
+        unknown: "Non renseigné",
       },
       contractStatus: {
         active: "Actif",
         expired: "Expiré",
         suspended: "Suspendu",
-        none: "Aucun"
+        none: "Aucun",
       },
       families: {
         Ordinateurs: "postes",
@@ -600,7 +602,7 @@ const DASHBOARD_COPY = {
         Internet: "liaisons",
         Sauvegarde: "sauvegardes",
         Alimentation: "UPS",
-        TOIP: "TOIP"
+        TOIP: "TOIP",
       },
       cols: {
         company: "Entreprise",
@@ -615,7 +617,7 @@ const DASHBOARD_COPY = {
         backup: "Backup",
         parc: "Parc",
         coverage: "Couverture",
-        reasons: "Motifs"
+        reasons: "Motifs",
       },
       hints: {
         companies: "Portefeuille complet",
@@ -666,7 +668,7 @@ const DASHBOARD_COPY = {
         withoutCoverage: "Parc sans ces modules",
         added: "Postes créés sur la période",
         removed: "Postes désactivés sur la période",
-        sites: "Entrées du champ sites"
+        sites: "Entrées du champ sites",
       },
       kpis: {
         companies: "Entreprises",
@@ -717,15 +719,16 @@ const DASHBOARD_COPY = {
         withoutCoverage: "Sans couverture",
         added: "Récemment ajoutés",
         removed: "Retirés",
-        sites: "Sites actifs"
-      }
+        sites: "Sites actifs",
+      },
     },
     knowledge: {
       published: "Articles publiés",
       drafts: "Brouillons",
       createdInPeriod: "Créés sur la période",
       viewsTotal: "Vues cumulées",
-      viewsHint: "Les vues sont un cumul depuis la publication : la période filtre la création, les commentaires, notes, favoris et votes utiles.",
+      viewsHint:
+        "Les vues sont un cumul depuis la publication : la période filtre la création, les commentaires, notes, favoris et votes utiles.",
       publicLinks: "Liens publics",
       comments: "Commentaires",
       avgRating: "Note moyenne",
@@ -741,18 +744,18 @@ const DASHBOARD_COPY = {
       monthlyTrend: "Commentaires par mois",
       statusLabels: {
         draft: "Brouillon",
-        published: "Publié"
+        published: "Publié",
       },
       articleColumns: {
         article: "Article",
         views: "Vues",
         comments: "Commentaires",
-        rating: "Note"
+        rating: "Note",
       },
       missColumns: {
         query: "Recherche",
-        hits: "Occurrences"
-      }
+        hits: "Occurrences",
+      },
     },
     knowledgeCockpit: {
       navAria: "Vues base de connaissance",
@@ -760,7 +763,7 @@ const DASHBOARD_COPY = {
         overview: "Vue générale",
         articles: "Articles",
         usage: "Utilisation",
-        quality: "Satisfaction & Qualité"
+        quality: "Satisfaction & Qualité",
       },
       starValue: "⭐ {value}",
       uncategorized: "Sans catégorie",
@@ -796,11 +799,11 @@ const DASHBOARD_COPY = {
         articles: "Articles",
         views: "Vues / mois",
         rating: "Note moyenne",
-        satisfaction: "Satisfaction"
+        satisfaction: "Satisfaction",
       },
       status: {
         published: "Publiés",
-        draft: "Brouillons"
+        draft: "Brouillons",
       },
       cols: {
         article: "Article",
@@ -810,7 +813,7 @@ const DASHBOARD_COPY = {
         query: "Recherche",
         hits: "Occurrences",
         up: "👍",
-        down: "👎"
+        down: "👎",
       },
       hints: {
         articles: "Tous statuts",
@@ -837,13 +840,14 @@ const DASHBOARD_COPY = {
         avgReadTime: "Pas de durée de lecture",
         beforeTicket: "Pas de lien session article → ticket",
         ticketsAvoided: "Proxy : votes « utile »",
-        deflection: "Part des consultations qui semblent avoir évité un ticket. Proxy : votes « utile » / vues cumulées (pas de suivi session).",
+        deflection:
+          "Part des consultations qui semblent avoir évité un ticket. Proxy : votes « utile » / vues cumulées (pas de suivi session).",
         ratingCount: "Nombre de notes",
         upPct: "Votes utiles",
         downPct: "Votes pas utiles",
         stars: "Part des notes",
         below3: "Articles avec moyenne < 3",
-        negative: "≥ 3 votes et ≥ 40 % 👎"
+        negative: "≥ 3 votes et ≥ 40 % 👎",
       },
       kpis: {
         articles: "Articles",
@@ -880,8 +884,8 @@ const DASHBOARD_COPY = {
         star4: "% 4⭐",
         star5: "% 5⭐",
         below3: "Note < 3",
-        negative: "Feedback négatif"
-      }
+        negative: "Feedback négatif",
+      },
     },
     exportModal: {
       eyebrow: "Rapport KPI",
@@ -901,12 +905,13 @@ const DASHBOARD_COPY = {
       errCategories: "Choisissez au moins une catégorie.",
       submitError: "Impossible de traiter le rapport.",
       pdfReady: "PDF téléchargé.",
-      emailSent: "Rapport envoyé."
+      emailSent: "Rapport envoyé.",
     },
     scheduleModal: {
       eyebrow: "Rapports automatiques",
       title: "Programmations d'envoi",
-      subtitle: "Créez, modifiez, testez ou supprimez les envois PDF récurrents du tableau de bord KPI.",
+      subtitle:
+        "Créez, modifiez, testez ou supprimez les envois PDF récurrents du tableau de bord KPI.",
       closeAria: "Fermer",
       createTitle: "Nouvelle programmation",
       editTitle: "Modifier la programmation",
@@ -950,7 +955,7 @@ const DASHBOARD_COPY = {
       frequencies: {
         daily: "Quotidien",
         weekly: "Hebdomadaire",
-        monthly: "Mensuel"
+        monthly: "Mensuel",
       },
       weekdays: {
         1: "Lundi",
@@ -959,11 +964,11 @@ const DASHBOARD_COPY = {
         4: "Jeudi",
         5: "Vendredi",
         6: "Samedi",
-        7: "Dimanche"
-      }
+        7: "Dimanche",
+      },
     },
     empty: "Aucune donnée sur cette période.",
-    helpAria: "Explication de l'indicateur"
+    helpAria: "Explication de l'indicateur",
   },
   en: {
     eyebrow: "Operations",
@@ -1003,7 +1008,7 @@ const DASHBOARD_COPY = {
       activeClient: "Company: {name}",
       activeContact: "Contact: {name}",
       filteredBadge: "Filtered scope",
-      infrastructureHint: "Device fleet metrics remain global."
+      infrastructureHint: "Device fleet metrics remain global.",
     },
     generatedAt: "Data as of {date}",
     generatedAtRange: "Period from {start} to {end} · generated on {date}",
@@ -1026,21 +1031,21 @@ const DASHBOARD_COPY = {
       closeAria: "Close",
       errors: {
         missingCustomDates: "Enter both start and end date/time.",
-        invalidRange: "Start must be before end."
-      }
+        invalidRange: "Start must be before end.",
+      },
     },
     tabsAria: "Statistics categories",
     tabs: {
       support: "Support",
       devices: "Devices",
       enterprise: "Company",
-      knowledge: "Knowledge base"
+      knowledge: "Knowledge base",
     },
     intros: {
       support: "Ticket volume, response times and quality, plus scheduled interventions.",
       devices: "Hardware fleet, Checkmk / RMM monitoring, health and lifecycle.",
       enterprise: "Client portfolio, contracts, SLA, credits, options and fleet coverage.",
-      knowledge: "Articles, views, ratings, searches with no result and content score."
+      knowledge: "Articles, views, ratings, searches with no result and content score.",
     },
     periods: {
       "7d": "7 days",
@@ -1048,7 +1053,7 @@ const DASHBOARD_COPY = {
       "90d": "90 days",
       "365d": "12 months",
       ytd: "Year to date",
-      all: "All time"
+      all: "All time",
     },
     units: {
       hours: "{value} h",
@@ -1060,7 +1065,7 @@ const DASHBOARD_COPY = {
       vsPrevious: "{value} vs previous period",
       deltaUp: "+{value}%",
       deltaDown: "{value}%",
-      ticketsPerTech: "{value} / tech"
+      ticketsPerTech: "{value} / tech",
     },
     support: {
       created: "Tickets created",
@@ -1102,8 +1107,8 @@ const DASHBOARD_COPY = {
         open: "Open",
         resolution: "Avg. resolution",
         rating: "Avg. rating",
-        responses: "Responses"
-      }
+        responses: "Responses",
+      },
     },
     supportCockpit: {
       navAria: "Support views",
@@ -1112,7 +1117,7 @@ const DASHBOARD_COPY = {
         tickets: "Tickets",
         team: "Team",
         clients: "Clients",
-        analysis: "Analysis"
+        analysis: "Analysis",
       },
       hints: {
         created: "Incoming volume",
@@ -1124,7 +1129,7 @@ const DASHBOARD_COPY = {
         slaBreached: "Tickets past SLA",
         reopened: "Resolution quality",
         perTech: "Load distribution",
-        backlogAge: "Stock health"
+        backlogAge: "Stock health",
       },
       kpis: {
         created: "Tickets created",
@@ -1136,7 +1141,7 @@ const DASHBOARD_COPY = {
         slaBreached: "SLA breached",
         reopened: "Reopened tickets",
         perTech: "Tickets / technician",
-        backlogAge: "Average backlog age"
+        backlogAge: "Average backlog age",
       },
       vsPrevious: "vs previous period",
       volumeTitle: "Volume and load",
@@ -1158,7 +1163,7 @@ const DASHBOARD_COPY = {
         day: "Day",
         week: "Week",
         month: "Month",
-        year: "Year"
+        year: "Year",
       },
       weekdays: {
         1: "Mon",
@@ -1167,7 +1172,7 @@ const DASHBOARD_COPY = {
         4: "Thu",
         5: "Fri",
         6: "Sat",
-        7: "Sun"
+        7: "Sun",
       },
       months: {
         1: "Jan",
@@ -1181,7 +1186,7 @@ const DASHBOARD_COPY = {
         9: "Sep",
         10: "Oct",
         11: "Nov",
-        12: "Dec"
+        12: "Dec",
       },
       createdVsResolved: "Created vs resolved",
       createdVsResolvedNote: "If creations exceed resolutions, the backlog grows.",
@@ -1214,7 +1219,7 @@ const DASHBOARD_COPY = {
         assigned: "Handled",
         sla: "SLA",
         median: "Median resolution",
-        firstResponse: "First response"
+        firstResponse: "First response",
       },
       clientsTitle: "KPIs by client",
       clientCols: {
@@ -1225,7 +1230,7 @@ const DASHBOARD_COPY = {
         backlog: "Backlog",
         critical: "Critical",
         over7: "> 7 days",
-        resolution: "Avg. resolution"
+        resolution: "Avg. resolution",
       },
       categoriesTitle: "Categories / causes",
       motivesTitle: "Top reasons",
@@ -1234,7 +1239,7 @@ const DASHBOARD_COPY = {
         count: "Count",
         share: "% of total",
         resolution: "Avg. resolution",
-        reopen: "Reopen"
+        reopen: "Reopen",
       },
       reopenTitle: "Reopens",
       reopenRate: "Reopen rate",
@@ -1244,7 +1249,7 @@ const DASHBOARD_COPY = {
       alertSla: "{count} tickets outside SLA.",
       alertNear: "{count} tickets near SLA due date.",
       alertReopen: "Reopen rate at {value}%.",
-      days: "{value} d"
+      days: "{value} d",
     },
     planning: {
       total: "Events",
@@ -1254,7 +1259,7 @@ const DASHBOARD_COPY = {
       byType: "Event types",
       byAgent: "Interventions by agent",
       monthlyTrend: "Monthly activity",
-      unavailable: "Scheduling module unavailable."
+      unavailable: "Scheduling module unavailable.",
     },
     devices: {
       fleet: "Total fleet",
@@ -1270,8 +1275,8 @@ const DASHBOARD_COPY = {
       familyColumns: {
         family: "Family",
         total: "Total",
-        monitored: "Monitored"
-      }
+        monitored: "Monitored",
+      },
     },
     devicesCockpit: {
       navAria: "Fleet views",
@@ -1281,10 +1286,11 @@ const DASHBOARD_COPY = {
         network: "Network & connectivity",
         systems: "Systems & storage",
         peripherals: "Devices & peripherals",
-        lifecycle: "Health & lifecycle"
+        lifecycle: "Health & lifecycle",
       },
       familyActivityTitle: "Activity by equipment family",
-      familyActivityNote: "Tickets linked to equipment / monitoring and supervision-center alerts for the filtered period (company / site).",
+      familyActivityNote:
+        "Tickets linked to equipment / monitoring and supervision-center alerts for the filtered period (company / site).",
       familyCategoriesTitle: "Ticket categories — {family}",
       familySelectedKpis: "Family summary",
       gb: "{value} GB",
@@ -1303,7 +1309,7 @@ const DASHBOARD_COPY = {
         ok: "OK",
         warning: "Warning",
         critical: "Critical",
-        offline: "Offline"
+        offline: "Offline",
       },
       alertsTitle: "Watchlist",
       alertOffline: "{count} devices offline.",
@@ -1349,7 +1355,7 @@ const DASHBOARD_COPY = {
         ticketsResolved: "Resolved",
         resolutionRate: "Resolution",
         alertsOpen: "Open alerts",
-        alertsPeriod: "Alerts in period"
+        alertsPeriod: "Alerts in period",
       },
       hints: {
         fleetTotal: "Inventoried fleet",
@@ -1403,7 +1409,7 @@ const DASHBOARD_COPY = {
         firmware: "Devices whose firmware is not tracked yet (no catalog).",
         spof: "Single Point of Failure: sites with no backup Internet link. One outage takes the site down.",
         critical: "Devices in critical status",
-        withoutBackup: "Failed backups"
+        withoutBackup: "Failed backups",
       },
       kpis: {
         fleetTotal: "Total fleet",
@@ -1459,8 +1465,8 @@ const DASHBOARD_COPY = {
         firmware: "Obsolete firmware",
         spof: "SPOF",
         critical: "Critical devices",
-        withoutBackup: "Without backup / config"
-      }
+        withoutBackup: "Without backup / config",
+      },
     },
     enterprise: {
       clients: "Companies",
@@ -1484,8 +1490,8 @@ const DASHBOARD_COPY = {
         o365: "Microsoft 365",
         domain: "Domains",
         ssl: "SSL certificates",
-        campaigns: "Campaigns"
-      }
+        campaigns: "Campaigns",
+      },
     },
     enterpriseCockpit: {
       navAria: "Company views",
@@ -1494,7 +1500,7 @@ const DASHBOARD_COPY = {
         contracts: "Contracts & SLA",
         credits: "Usage & credits",
         options: "Options & services",
-        fleet: "Fleet & eligibility"
+        fleet: "Fleet & eligibility",
       },
       euro: "{value} €",
       euroMonth: "{value} €/mo",
@@ -1527,32 +1533,32 @@ const DASHBOARD_COPY = {
         credits: "Support credit",
         renew: "To renew",
         options: "Options",
-        fleet: "Fleet covered"
+        fleet: "Fleet covered",
       },
       riskReasons: {
         expired: "Expired contract",
         suspended: "Suspended",
         credit: "Credit exceeded",
         health: "Low health",
-        renewal: "Renewal soon"
+        renewal: "Renewal soon",
       },
       status: {
         active: "Active",
         onboarding: "Onboarding",
         terminated: "Terminated",
-        none: "No contract"
+        none: "No contract",
       },
       offers: {
         EDUCATION: "Education",
         PROFESSIONNEL: "Professional",
         HEBERGEMENT: "Hosting",
-        unknown: "Unspecified"
+        unknown: "Unspecified",
       },
       contractStatus: {
         active: "Active",
         expired: "Expired",
         suspended: "Suspended",
-        none: "None"
+        none: "None",
       },
       families: {
         Ordinateurs: "PCs",
@@ -1565,7 +1571,7 @@ const DASHBOARD_COPY = {
         Internet: "links",
         Sauvegarde: "backups",
         Alimentation: "UPS",
-        TOIP: "VoIP"
+        TOIP: "VoIP",
       },
       cols: {
         company: "Company",
@@ -1580,7 +1586,7 @@ const DASHBOARD_COPY = {
         backup: "Backup",
         parc: "Fleet",
         coverage: "Coverage",
-        reasons: "Reasons"
+        reasons: "Reasons",
       },
       hints: {
         companies: "Full portfolio",
@@ -1631,7 +1637,7 @@ const DASHBOARD_COPY = {
         withoutCoverage: "Fleet without those modules",
         added: "Computers created in the period",
         removed: "Computers disabled in the period",
-        sites: "Entries in the sites field"
+        sites: "Entries in the sites field",
       },
       kpis: {
         companies: "Companies",
@@ -1682,15 +1688,16 @@ const DASHBOARD_COPY = {
         withoutCoverage: "Uncovered",
         added: "Recently added",
         removed: "Removed",
-        sites: "Active sites"
-      }
+        sites: "Active sites",
+      },
     },
     knowledge: {
       published: "Published articles",
       drafts: "Drafts",
       createdInPeriod: "Created in period",
       viewsTotal: "Total views",
-      viewsHint: "Views are cumulative since publication. The period filters creation, comments, ratings, favorites and helpful votes.",
+      viewsHint:
+        "Views are cumulative since publication. The period filters creation, comments, ratings, favorites and helpful votes.",
       publicLinks: "Public links",
       comments: "Comments",
       avgRating: "Average rating",
@@ -1706,18 +1713,18 @@ const DASHBOARD_COPY = {
       monthlyTrend: "Comments by month",
       statusLabels: {
         draft: "Draft",
-        published: "Published"
+        published: "Published",
       },
       articleColumns: {
         article: "Article",
         views: "Views",
         comments: "Comments",
-        rating: "Rating"
+        rating: "Rating",
       },
       missColumns: {
         query: "Query",
-        hits: "Hits"
-      }
+        hits: "Hits",
+      },
     },
     knowledgeCockpit: {
       navAria: "Knowledge base views",
@@ -1725,7 +1732,7 @@ const DASHBOARD_COPY = {
         overview: "Overview",
         articles: "Articles",
         usage: "Usage",
-        quality: "Satisfaction & quality"
+        quality: "Satisfaction & quality",
       },
       starValue: "⭐ {value}",
       uncategorized: "Uncategorized",
@@ -1761,11 +1768,11 @@ const DASHBOARD_COPY = {
         articles: "Articles",
         views: "Views / month",
         rating: "Average rating",
-        satisfaction: "Satisfaction"
+        satisfaction: "Satisfaction",
       },
       status: {
         published: "Published",
-        draft: "Drafts"
+        draft: "Drafts",
       },
       cols: {
         article: "Article",
@@ -1775,7 +1782,7 @@ const DASHBOARD_COPY = {
         query: "Search",
         hits: "Hits",
         up: "👍",
-        down: "👎"
+        down: "👎",
       },
       hints: {
         articles: "All statuses",
@@ -1802,13 +1809,14 @@ const DASHBOARD_COPY = {
         avgReadTime: "No read duration",
         beforeTicket: "No article → ticket session link",
         ticketsAvoided: "Proxy: helpful votes",
-        deflection: "Share of views that appear to have avoided a ticket. Proxy: helpful votes / cumulative views (no session tracking).",
+        deflection:
+          "Share of views that appear to have avoided a ticket. Proxy: helpful votes / cumulative views (no session tracking).",
         ratingCount: "Number of ratings",
         upPct: "Helpful votes",
         downPct: "Not helpful votes",
         stars: "Share of ratings",
         below3: "Articles with average < 3",
-        negative: "≥ 3 votes and ≥ 40% 👎"
+        negative: "≥ 3 votes and ≥ 40% 👎",
       },
       kpis: {
         articles: "Articles",
@@ -1845,8 +1853,8 @@ const DASHBOARD_COPY = {
         star4: "% 4⭐",
         star5: "% 5⭐",
         below3: "Rating < 3",
-        negative: "Negative feedback"
-      }
+        negative: "Negative feedback",
+      },
     },
     exportModal: {
       eyebrow: "KPI report",
@@ -1866,7 +1874,7 @@ const DASHBOARD_COPY = {
       errCategories: "Choose at least one category.",
       submitError: "Unable to process the report.",
       pdfReady: "PDF downloaded.",
-      emailSent: "Report sent."
+      emailSent: "Report sent.",
     },
     scheduleModal: {
       eyebrow: "Automated reports",
@@ -1915,7 +1923,7 @@ const DASHBOARD_COPY = {
       frequencies: {
         daily: "Daily",
         weekly: "Weekly",
-        monthly: "Monthly"
+        monthly: "Monthly",
       },
       weekdays: {
         1: "Monday",
@@ -1924,12 +1932,12 @@ const DASHBOARD_COPY = {
         4: "Thursday",
         5: "Friday",
         6: "Saturday",
-        7: "Sunday"
-      }
+        7: "Sunday",
+      },
     },
     empty: "No data for this period.",
-    helpAria: "What this metric means"
-  }
+    helpAria: "What this metric means",
+  },
 };
 function cloneLocale(source, overlay) {
   return {
@@ -1937,228 +1945,228 @@ function cloneLocale(source, overlay) {
     ...overlay,
     scopeFilter: {
       ...source.scopeFilter,
-      ...overlay.scopeFilter
+      ...overlay.scopeFilter,
     },
     periodModal: {
       ...source.periodModal,
       ...overlay.periodModal,
       errors: {
         ...source.periodModal.errors,
-        ...overlay.periodModal?.errors
-      }
+        ...overlay.periodModal?.errors,
+      },
     },
     tabs: {
       ...source.tabs,
-      ...overlay.tabs
+      ...overlay.tabs,
     },
     intros: {
       ...source.intros,
-      ...overlay.intros
+      ...overlay.intros,
     },
     periods: {
       ...source.periods,
-      ...overlay.periods
+      ...overlay.periods,
     },
     units: {
       ...source.units,
-      ...overlay.units
+      ...overlay.units,
     },
     support: {
       ...source.support,
       ...overlay.support,
       agentColumns: {
         ...source.support.agentColumns,
-        ...overlay.support?.agentColumns
-      }
+        ...overlay.support?.agentColumns,
+      },
     },
     supportCockpit: {
       ...source.supportCockpit,
       ...overlay.supportCockpit,
       nav: {
         ...source.supportCockpit?.nav,
-        ...overlay.supportCockpit?.nav
+        ...overlay.supportCockpit?.nav,
       },
       hints: {
         ...source.supportCockpit?.hints,
-        ...overlay.supportCockpit?.hints
+        ...overlay.supportCockpit?.hints,
       },
       kpis: {
         ...source.supportCockpit?.kpis,
-        ...overlay.supportCockpit?.kpis
+        ...overlay.supportCockpit?.kpis,
       },
       teamCols: {
         ...source.supportCockpit?.teamCols,
-        ...overlay.supportCockpit?.teamCols
+        ...overlay.supportCockpit?.teamCols,
       },
       clientCols: {
         ...source.supportCockpit?.clientCols,
-        ...overlay.supportCockpit?.clientCols
+        ...overlay.supportCockpit?.clientCols,
       },
       motiveCols: {
         ...source.supportCockpit?.motiveCols,
-        ...overlay.supportCockpit?.motiveCols
+        ...overlay.supportCockpit?.motiveCols,
       },
       weekdays: {
         ...source.supportCockpit?.weekdays,
-        ...overlay.supportCockpit?.weekdays
+        ...overlay.supportCockpit?.weekdays,
       },
       months: {
         ...source.supportCockpit?.months,
-        ...overlay.supportCockpit?.months
+        ...overlay.supportCockpit?.months,
       },
       volumeTabs: {
         ...source.supportCockpit?.volumeTabs,
-        ...overlay.supportCockpit?.volumeTabs
-      }
+        ...overlay.supportCockpit?.volumeTabs,
+      },
     },
     planning: {
       ...source.planning,
-      ...overlay.planning
+      ...overlay.planning,
     },
     devices: {
       ...source.devices,
       ...overlay.devices,
       familyColumns: {
         ...source.devices.familyColumns,
-        ...overlay.devices?.familyColumns
-      }
+        ...overlay.devices?.familyColumns,
+      },
     },
     devicesCockpit: {
       ...source.devicesCockpit,
       ...overlay.devicesCockpit,
       nav: {
         ...source.devicesCockpit?.nav,
-        ...overlay.devicesCockpit?.nav
+        ...overlay.devicesCockpit?.nav,
       },
       status: {
         ...source.devicesCockpit?.status,
-        ...overlay.devicesCockpit?.status
+        ...overlay.devicesCockpit?.status,
       },
       hints: {
         ...source.devicesCockpit?.hints,
-        ...overlay.devicesCockpit?.hints
+        ...overlay.devicesCockpit?.hints,
       },
       kpis: {
         ...source.devicesCockpit?.kpis,
-        ...overlay.devicesCockpit?.kpis
+        ...overlay.devicesCockpit?.kpis,
       },
       cols: {
         ...source.devicesCockpit?.cols,
-        ...overlay.devicesCockpit?.cols
-      }
+        ...overlay.devicesCockpit?.cols,
+      },
     },
     enterprise: {
       ...source.enterprise,
       ...overlay.enterprise,
       solutionLabels: {
         ...source.enterprise.solutionLabels,
-        ...overlay.enterprise?.solutionLabels
-      }
+        ...overlay.enterprise?.solutionLabels,
+      },
     },
     enterpriseCockpit: {
       ...source.enterpriseCockpit,
       ...overlay.enterpriseCockpit,
       nav: {
         ...source.enterpriseCockpit?.nav,
-        ...overlay.enterpriseCockpit?.nav
+        ...overlay.enterpriseCockpit?.nav,
       },
       status: {
         ...source.enterpriseCockpit?.status,
-        ...overlay.enterpriseCockpit?.status
+        ...overlay.enterpriseCockpit?.status,
       },
       offers: {
         ...source.enterpriseCockpit?.offers,
-        ...overlay.enterpriseCockpit?.offers
+        ...overlay.enterpriseCockpit?.offers,
       },
       contractStatus: {
         ...source.enterpriseCockpit?.contractStatus,
-        ...overlay.enterpriseCockpit?.contractStatus
+        ...overlay.enterpriseCockpit?.contractStatus,
       },
       families: {
         ...source.enterpriseCockpit?.families,
-        ...overlay.enterpriseCockpit?.families
+        ...overlay.enterpriseCockpit?.families,
       },
       hints: {
         ...source.enterpriseCockpit?.hints,
-        ...overlay.enterpriseCockpit?.hints
+        ...overlay.enterpriseCockpit?.hints,
       },
       kpis: {
         ...source.enterpriseCockpit?.kpis,
-        ...overlay.enterpriseCockpit?.kpis
+        ...overlay.enterpriseCockpit?.kpis,
       },
       cols: {
         ...source.enterpriseCockpit?.cols,
-        ...overlay.enterpriseCockpit?.cols
+        ...overlay.enterpriseCockpit?.cols,
       },
       spotlight: {
         ...source.enterpriseCockpit?.spotlight,
-        ...overlay.enterpriseCockpit?.spotlight
+        ...overlay.enterpriseCockpit?.spotlight,
       },
       riskReasons: {
         ...source.enterpriseCockpit?.riskReasons,
-        ...overlay.enterpriseCockpit?.riskReasons
-      }
+        ...overlay.enterpriseCockpit?.riskReasons,
+      },
     },
     knowledge: {
       ...source.knowledge,
       ...(overlay.knowledge || {}),
       statusLabels: {
         ...source.knowledge?.statusLabels,
-        ...overlay.knowledge?.statusLabels
+        ...overlay.knowledge?.statusLabels,
       },
       articleColumns: {
         ...source.knowledge?.articleColumns,
-        ...overlay.knowledge?.articleColumns
+        ...overlay.knowledge?.articleColumns,
       },
       missColumns: {
         ...source.knowledge?.missColumns,
-        ...overlay.knowledge?.missColumns
-      }
+        ...overlay.knowledge?.missColumns,
+      },
     },
     knowledgeCockpit: {
       ...source.knowledgeCockpit,
       ...overlay.knowledgeCockpit,
       nav: {
         ...source.knowledgeCockpit?.nav,
-        ...overlay.knowledgeCockpit?.nav
+        ...overlay.knowledgeCockpit?.nav,
       },
       spotlight: {
         ...source.knowledgeCockpit?.spotlight,
-        ...overlay.knowledgeCockpit?.spotlight
+        ...overlay.knowledgeCockpit?.spotlight,
       },
       status: {
         ...source.knowledgeCockpit?.status,
-        ...overlay.knowledgeCockpit?.status
+        ...overlay.knowledgeCockpit?.status,
       },
       cols: {
         ...source.knowledgeCockpit?.cols,
-        ...overlay.knowledgeCockpit?.cols
+        ...overlay.knowledgeCockpit?.cols,
       },
       hints: {
         ...source.knowledgeCockpit?.hints,
-        ...overlay.knowledgeCockpit?.hints
+        ...overlay.knowledgeCockpit?.hints,
       },
       kpis: {
         ...source.knowledgeCockpit?.kpis,
-        ...overlay.knowledgeCockpit?.kpis
-      }
+        ...overlay.knowledgeCockpit?.kpis,
+      },
     },
     exportModal: {
       ...source.exportModal,
-      ...overlay.exportModal
+      ...overlay.exportModal,
     },
     scheduleModal: {
       ...source.scheduleModal,
       ...overlay.scheduleModal,
       frequencies: {
         ...source.scheduleModal.frequencies,
-        ...overlay.scheduleModal?.frequencies
+        ...overlay.scheduleModal?.frequencies,
       },
       weekdays: {
         ...source.scheduleModal.weekdays,
-        ...overlay.scheduleModal?.weekdays
-      }
-    }
+        ...overlay.scheduleModal?.weekdays,
+      },
+    },
   };
 }
 DASHBOARD_COPY.de = cloneLocale(DASHBOARD_COPY.en, {
@@ -2182,20 +2190,21 @@ DASHBOARD_COPY.de = cloneLocale(DASHBOARD_COPY.en, {
     support: "Support",
     devices: "Geräte",
     enterprise: "Unternehmen",
-    knowledge: "Wissensdatenbank"
+    knowledge: "Wissensdatenbank",
   },
   intros: {
     support: "Ticketvolumen, Laufzeiten und Qualität sowie geplante Einsätze.",
     devices: "Hardwarebestand, Überwachung und RMM-Agenten.",
     enterprise: "Kundenportfolio, Verträge, Module und bereitgestellte Lösungen.",
-    knowledge: "Artikel, Aufrufe, Kundenfeedback und Suchen ohne Treffer."
+    knowledge: "Artikel, Aufrufe, Kundenfeedback und Suchen ohne Treffer.",
   },
   knowledge: {
     published: "Veröffentlichte Artikel",
     drafts: "Entwürfe",
     createdInPeriod: "Im Zeitraum erstellt",
     viewsTotal: "Aufrufe gesamt",
-    viewsHint: "Aufrufe sind kumuliert seit der Veröffentlichung. Der Zeitraum filtert Erstellung, Kommentare, Bewertungen, Favoriten und Hilfreich-Stimmen.",
+    viewsHint:
+      "Aufrufe sind kumuliert seit der Veröffentlichung. Der Zeitraum filtert Erstellung, Kommentare, Bewertungen, Favoriten und Hilfreich-Stimmen.",
     publicLinks: "Öffentliche Links",
     comments: "Kommentare",
     avgRating: "Durchschnittsnote",
@@ -2208,7 +2217,7 @@ DASHBOARD_COPY.de = cloneLocale(DASHBOARD_COPY.en, {
     topArticles: "Meistgelesene Artikel",
     topConsumers: "Aktivste Unternehmen",
     searchMisses: "Suchen ohne Artikel",
-    monthlyTrend: "Kommentare pro Monat"
+    monthlyTrend: "Kommentare pro Monat",
   },
   periods: {
     "7d": "7 Tage",
@@ -2216,7 +2225,7 @@ DASHBOARD_COPY.de = cloneLocale(DASHBOARD_COPY.en, {
     "90d": "90 Tage",
     "365d": "12 Monate",
     ytd: "Laufendes Jahr",
-    all: "Gesamt"
+    all: "Gesamt",
   },
   empty: "Keine Daten für diesen Zeitraum.",
   scheduleModal: {
@@ -2233,7 +2242,7 @@ DASHBOARD_COPY.de = cloneLocale(DASHBOARD_COPY.en, {
     frequencies: {
       daily: "Täglich",
       weekly: "Wöchentlich",
-      monthly: "Monatlich"
+      monthly: "Monatlich",
     },
     weekdays: {
       1: "Montag",
@@ -2242,9 +2251,9 @@ DASHBOARD_COPY.de = cloneLocale(DASHBOARD_COPY.en, {
       4: "Donnerstag",
       5: "Freitag",
       6: "Samstag",
-      7: "Sonntag"
-    }
-  }
+      7: "Sonntag",
+    },
+  },
 });
 DASHBOARD_COPY.it = cloneLocale(DASHBOARD_COPY.en, {
   eyebrow: "Pilotaggio",
@@ -2267,13 +2276,13 @@ DASHBOARD_COPY.it = cloneLocale(DASHBOARD_COPY.en, {
     support: "Supporto",
     devices: "Dispositivi",
     enterprise: "Azienda",
-    knowledge: "Knowledge base"
+    knowledge: "Knowledge base",
   },
   intros: {
     support: "Volume ticket, tempi e qualità, più gli interventi pianificati.",
     devices: "Parco hardware, supervisione e agenti RMM.",
     enterprise: "Portafoglio clienti, contratti, moduli e soluzioni distribuite.",
-    knowledge: "Articoli, consultazioni, feedback clienti e ricerche senza risultato."
+    knowledge: "Articoli, consultazioni, feedback clienti e ricerche senza risultato.",
   },
   knowledge: {
     published: "Articoli pubblicati",
@@ -2292,7 +2301,7 @@ DASHBOARD_COPY.it = cloneLocale(DASHBOARD_COPY.en, {
     topArticles: "Articoli più consultati",
     topConsumers: "Aziende più attive",
     searchMisses: "Ricerche senza articolo",
-    monthlyTrend: "Commenti per mese"
+    monthlyTrend: "Commenti per mese",
   },
   periods: {
     "7d": "7 giorni",
@@ -2300,7 +2309,7 @@ DASHBOARD_COPY.it = cloneLocale(DASHBOARD_COPY.en, {
     "90d": "90 giorni",
     "365d": "12 mesi",
     ytd: "Anno in corso",
-    all: "Tutto"
+    all: "Tutto",
   },
   empty: "Nessun dato per questo periodo.",
   scheduleModal: {
@@ -2313,13 +2322,14 @@ DASHBOARD_COPY.it = cloneLocale(DASHBOARD_COPY.en, {
     active: "Attiva",
     inactive: "Inattiva",
     deleteTitle: "Elimina programmazione",
-    deleteMessage: "Eliminare « {name} »? L'invio automatico verrà interrotto."
-  }
+    deleteMessage: "Eliminare « {name} »? L'invio automatico verrà interrotto.",
+  },
 });
 DASHBOARD_COPY.es = cloneLocale(DASHBOARD_COPY.en, {
   eyebrow: "Gestión",
   title: "Cuadro de mando KPI",
-  subtitle: "Indicadores por área: soporte, parque de dispositivos, empresas y base de conocimientos.",
+  subtitle:
+    "Indicadores por área: soporte, parque de dispositivos, empresas y base de conocimientos.",
   loading: "Cargando indicadores…",
   errorLoad: "No se pudo cargar el cuadro de mando.",
   proRequired: "El cuadro de mando KPI está disponible con Veritas Pro.",
@@ -2337,13 +2347,13 @@ DASHBOARD_COPY.es = cloneLocale(DASHBOARD_COPY.en, {
     support: "Soporte",
     devices: "Dispositivos",
     enterprise: "Empresa",
-    knowledge: "Base de conocimientos"
+    knowledge: "Base de conocimientos",
   },
   intros: {
     support: "Volumen, plazos y calidad de tickets, más las intervenciones planificadas.",
     devices: "Parque de hardware, supervisión y agentes RMM.",
     enterprise: "Cartera de clientes, contratos, módulos y soluciones desplegadas.",
-    knowledge: "Artículos, consultas, comentarios de clientes y búsquedas sin resultado."
+    knowledge: "Artículos, consultas, comentarios de clientes y búsquedas sin resultado.",
   },
   knowledge: {
     published: "Artículos publicados",
@@ -2362,7 +2372,7 @@ DASHBOARD_COPY.es = cloneLocale(DASHBOARD_COPY.en, {
     topArticles: "Artículos más consultados",
     topConsumers: "Empresas más activas",
     searchMisses: "Búsquedas sin artículo",
-    monthlyTrend: "Comentarios por mes"
+    monthlyTrend: "Comentarios por mes",
   },
   periods: {
     "7d": "7 días",
@@ -2370,7 +2380,7 @@ DASHBOARD_COPY.es = cloneLocale(DASHBOARD_COPY.en, {
     "90d": "90 días",
     "365d": "12 meses",
     ytd: "Año en curso",
-    all: "Todo"
+    all: "Todo",
   },
   empty: "Sin datos para este periodo.",
   scheduleModal: {
@@ -2383,8 +2393,8 @@ DASHBOARD_COPY.es = cloneLocale(DASHBOARD_COPY.en, {
     active: "Activa",
     inactive: "Inactiva",
     deleteTitle: "Eliminar programación",
-    deleteMessage: "¿Eliminar « {name} »? El envío automático se detendrá."
-  }
+    deleteMessage: "¿Eliminar « {name} »? El envío automático se detendrá.",
+  },
 });
 export const getDashboardPageCopy = createLocaleGetter(DASHBOARD_COPY);
 export const DASHBOARD_PERIOD_OPTIONS = ["7d", "30d", "90d", "365d", "ytd", "all"];

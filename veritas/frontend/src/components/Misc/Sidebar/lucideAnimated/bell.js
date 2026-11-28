@@ -24,7 +24,7 @@ const BellIcon = forwardRef(
         if (isControlledRef.current) onMouseEnter?.(e);
         else controls.start("animate");
       },
-      [controls, onMouseEnter]
+      [controls, onMouseEnter],
     );
 
     const handleMouseLeave = useCallback(
@@ -32,11 +32,16 @@ const BellIcon = forwardRef(
         if (isControlledRef.current) onMouseLeave?.(e);
         else controls.start("normal");
       },
-      [controls, onMouseLeave]
+      [controls, onMouseLeave],
     );
 
     return (
-      <div className={className} onMouseEnter={handleMouseEnter} onMouseLeave={handleMouseLeave} {...props}>
+      <div
+        className={className}
+        onMouseEnter={handleMouseEnter}
+        onMouseLeave={handleMouseLeave}
+        {...props}
+      >
         <motion.svg
           animate={controls}
           fill="none"
@@ -57,7 +62,7 @@ const BellIcon = forwardRef(
         </motion.svg>
       </div>
     );
-  }
+  },
 );
 
 BellIcon.displayName = "BellIcon";

@@ -1,6 +1,27 @@
-import { getExpirationStatus, getMaintenanceLicenceExpiration } from "./equipmentExpirationUtils.js";
-const CHECKMK_MAPPABLE_FAMILIES = new Set(["servers", "stockage", "firewall", "switch", "wifi", "routeur", "internet", "toip", "alimentation"]);
-const WARRANTY_FAMILIES = new Set(["firewall", "servers", "stockage", "switch", "wifi", "routeur", "alimentation"]);
+import {
+  getExpirationStatus,
+  getMaintenanceLicenceExpiration,
+} from "./equipmentExpirationUtils.js";
+const CHECKMK_MAPPABLE_FAMILIES = new Set([
+  "servers",
+  "stockage",
+  "firewall",
+  "switch",
+  "wifi",
+  "routeur",
+  "internet",
+  "toip",
+  "alimentation",
+]);
+const WARRANTY_FAMILIES = new Set([
+  "firewall",
+  "servers",
+  "stockage",
+  "switch",
+  "wifi",
+  "routeur",
+  "alimentation",
+]);
 const MAINTENANCE_FAMILIES = new Set(["firewall", "servers", "stockage"]);
 function readDataField(data, ...keys) {
   if (!data || typeof data !== "object") return null;
@@ -15,7 +36,7 @@ function isRmmManaged(data, agentId) {
 export function isEquipmentMonitoredInventoryItem({
   agentId = null,
   data = {},
-  isMkMapped = false
+  isMkMapped = false,
 } = {}) {
   if (isMkMapped) return true;
   if (isRmmManaged(data, agentId)) return true;
@@ -30,12 +51,12 @@ function getWorstDiskUsage(data) {
     const total = Number(disk?.totalGb ?? disk?.total_gb ?? disk?.sizeGb ?? 0);
     const used = Number(disk?.usedGb ?? disk?.used_gb ?? disk?.used ?? 0);
     let pct = Number(disk?.usedPct ?? disk?.used_pct ?? disk?.percent ?? NaN);
-    if (!Number.isFinite(pct) && total > 0) pct = Math.round(used / total * 100);
+    if (!Number.isFinite(pct) && total > 0) pct = Math.round((used / total) * 100);
     if (!Number.isFinite(pct)) continue;
     if (!worst || pct > worst.pct) {
       worst = {
         pct,
-        drive: disk?.drive || disk?.mount || disk?.label || disk?.name || null
+        drive: disk?.drive || disk?.mount || disk?.label || disk?.name || null,
       };
     }
   }
@@ -49,7 +70,9 @@ function getWindowsUpdatePendingCount(data) {
   return Number.isFinite(n) && n > 0 ? n : 0;
 }
 function getLastInventoryAt(data, lastSeenAt) {
-  return data?.lastInventoryAt || data?.collectedAt || data?.last_inventory_at || lastSeenAt || null;
+  return (
+    data?.lastInventoryAt || data?.collectedAt || data?.last_inventory_at || lastSeenAt || null
+  );
 }
 function isAgentOfflineForAlert(data, lastSeenAt, offlineAlertThresholdMinutes) {
   if (!isRmmManaged(data, data?.agentId || data?.agent_id)) return false;
@@ -63,7 +86,7 @@ function isAgentOfflineForAlert(data, lastSeenAt, offlineAlertThresholdMinutes) 
 function pushCriterion(criteria, key, detail = null) {
   criteria.push({
     key,
-    detail
+    detail,
   });
 }
 export function evaluateEquipmentSupervisionCriteria({
@@ -76,7 +99,7 @@ export function evaluateEquipmentSupervisionCriteria({
   checkmkSummary = null,
   isMkMapped = false,
   offlineAlertThresholdMinutes = 2880,
-  thresholds = null
+  thresholds = null,
 }) {
   const criteria = [];
   const family = String(equipmentFamily || "").toLowerCase();
@@ -84,16 +107,17 @@ export function evaluateEquipmentSupervisionCriteria({
   const monitored = isEquipmentMonitoredInventoryItem({
     agentId,
     data: d,
-    isMkMapped
+    isMkMapped,
   });
   const t = {
-    offlineAlertThresholdMinutes: thresholds?.offlineAlertThresholdMinutes ?? offlineAlertThresholdMinutes ?? 2880,
+    offlineAlertThresholdMinutes:
+      thresholds?.offlineAlertThresholdMinutes ?? offlineAlertThresholdMinutes ?? 2880,
     diskCriticalPercent: thresholds?.diskCriticalPercent ?? 90,
     diskWarnPercent: thresholds?.diskWarnPercent ?? 80,
     updatesMinPending: thresholds?.updatesMinPending ?? 1,
     warrantySoonDays: thresholds?.warrantySoonDays ?? 30,
     maintenanceSoonDays: thresholds?.maintenanceSoonDays ?? 30,
-    batterySoonDays: thresholds?.batterySoonDays ?? 30
+    batterySoonDays: thresholds?.batterySoonDays ?? 30,
   };
   const mkStatus = checkmkSummary?.status || "no_data";
   if (family === "ordinateurs") {
@@ -104,7 +128,7 @@ export function evaluateEquipmentSupervisionCriteria({
       const pendingUpdates = getWindowsUpdatePendingCount(d);
       if (pendingUpdates >= t.updatesMinPending) {
         pushCriterion(criteria, "updates_pending", {
-          pendingCount: pendingUpdates
+          pendingCount: pendingUpdates,
         });
       }
       const worstDisk = getWorstDiskUsage(d);
@@ -118,7 +142,9 @@ export function evaluateEquipmentSupervisionCriteria({
   }
   if (CHECKMK_MAPPABLE_FAMILIES.has(family)) {
     if (isMkMapped && monitored) {
-      if (mkStatus === "critical") pushCriterion(criteria, "monitor_critical", checkmkSummary);else if (mkStatus === "warning") pushCriterion(criteria, "monitor_warning", checkmkSummary);else if (mkStatus === "no_data") pushCriterion(criteria, "no_data");
+      if (mkStatus === "critical") pushCriterion(criteria, "monitor_critical", checkmkSummary);
+      else if (mkStatus === "warning") pushCriterion(criteria, "monitor_warning", checkmkSummary);
+      else if (mkStatus === "no_data") pushCriterion(criteria, "no_data");
     } else if (!isMkMapped) {
       pushCriterion(criteria, "unmapped");
     }
@@ -132,31 +158,40 @@ export function evaluateEquipmentSupervisionCriteria({
     if (!skipWarranty) {
       const warrantyDate = readDataField(d, "expirationGarantie", "expiration_garantie");
       const warrantyStatus = getExpirationStatus(warrantyDate, t.warrantySoonDays);
-      if (warrantyStatus === "expired") pushCriterion(criteria, "warranty_expired", {
-        date: warrantyDate
-      });else if (warrantyStatus === "soon") pushCriterion(criteria, "warranty_soon", {
-        date: warrantyDate
-      });
+      if (warrantyStatus === "expired")
+        pushCriterion(criteria, "warranty_expired", {
+          date: warrantyDate,
+        });
+      else if (warrantyStatus === "soon")
+        pushCriterion(criteria, "warranty_soon", {
+          date: warrantyDate,
+        });
     }
   }
   if (MAINTENANCE_FAMILIES.has(family)) {
     const licences = d.licences || [];
     const maintDate = getMaintenanceLicenceExpiration(licences);
     const maintStatus = getExpirationStatus(maintDate, t.maintenanceSoonDays);
-    if (maintStatus === "expired") pushCriterion(criteria, "maintenance_expired", {
-      date: maintDate
-    });else if (maintStatus === "soon") pushCriterion(criteria, "maintenance_soon", {
-      date: maintDate
-    });
+    if (maintStatus === "expired")
+      pushCriterion(criteria, "maintenance_expired", {
+        date: maintDate,
+      });
+    else if (maintStatus === "soon")
+      pushCriterion(criteria, "maintenance_soon", {
+        date: maintDate,
+      });
   }
   if (family === "alimentation") {
     const batteryDate = readDataField(d, "dateBatterie", "date_batterie");
     const batteryStatus = getExpirationStatus(batteryDate, t.batterySoonDays);
-    if (batteryStatus === "expired") pushCriterion(criteria, "battery_expired", {
-      date: batteryDate
-    });else if (batteryStatus === "soon") pushCriterion(criteria, "battery_soon", {
-      date: batteryDate
-    });
+    if (batteryStatus === "expired")
+      pushCriterion(criteria, "battery_expired", {
+        date: batteryDate,
+      });
+    else if (batteryStatus === "soon")
+      pushCriterion(criteria, "battery_soon", {
+        date: batteryDate,
+      });
   }
   return criteria;
 }
@@ -178,6 +213,6 @@ export function diffCriteriaTransitions(previousMap = {}, activeMap = {}) {
   }
   return {
     activated,
-    resolved
+    resolved,
   };
 }

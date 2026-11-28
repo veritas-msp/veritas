@@ -4,14 +4,29 @@ import { Icon } from "@iconify/react";
 import { FaTimes } from "react-icons/fa";
 import { ANTISPAM_OVERVIEW_SECTIONS } from "./antispamOverviewSections";
 import { fetchMailinblackDashboard } from "../../api/clientMailinblack";
-import { formatAntispamSolutionSummary, persistAntispamEventLog, resolveAntispamProviderImage, syncAndPersistAntispamSolution } from "./antispamSolutionUtils";
-import { buildAntispamEventLogUpdate, getAntispamEventTypeMeta, normalizeAntispamEventLog } from "./antispamEventLogUtils";
+import {
+  formatAntispamSolutionSummary,
+  persistAntispamEventLog,
+  resolveAntispamProviderImage,
+  syncAndPersistAntispamSolution,
+} from "./antispamSolutionUtils";
+import {
+  buildAntispamEventLogUpdate,
+  getAntispamEventTypeMeta,
+  normalizeAntispamEventLog,
+} from "./antispamEventLogUtils";
 import { getAntispamProvider } from "./antispamFormConfig";
 import { showError, showSuccess } from "../../utils/toast";
 import formStyles from "./EnterpriseFormModal.module.css";
 import styles from "./AntivirusOverviewModal.module.css";
 import SolutionDetailPageLayout from "./SolutionDetailPageLayout";
-import { KpiCard, StatsDashboardBody, StatsPanel, StatsSection, statsDashboardStyles as dashStyles } from "./StatsDashboardWidgets";
+import {
+  KpiCard,
+  StatsDashboardBody,
+  StatsPanel,
+  StatsSection,
+  statsDashboardStyles as dashStyles,
+} from "./StatsDashboardWidgets";
 import AntispamOverviewCharts from "./AntispamOverviewCharts";
 import SolutionOverviewDataTable from "./SolutionOverviewDataTable";
 import SolutionHistoryPane from "./SolutionHistoryPane";
@@ -19,7 +34,10 @@ function formatDate(value) {
   if (value == null || value === "" || value === 0 || value === "0") return "-";
   try {
     let d;
-    if (typeof value === "number" || typeof value === "string" && /^\d+(\.\d+)?$/.test(String(value).trim())) {
+    if (
+      typeof value === "number" ||
+      (typeof value === "string" && /^\d+(\.\d+)?$/.test(String(value).trim()))
+    ) {
       const n = Number(value);
       d = new Date(n < 1e12 ? n * 1000 : n);
     } else {
@@ -48,9 +66,7 @@ function displayText(...values) {
   }
   return "-";
 }
-function SectionError({
-  error
-}) {
+function SectionError({ error }) {
   if (!error) return null;
   return <div className={styles.errorBox}>{error}</div>;
 }
@@ -65,7 +81,7 @@ function DataTable({
   emptyLabel = "Aucune donnée",
   fillHeight = false,
   searchable = false,
-  searchPlaceholder = "Rechercher"
+  searchPlaceholder = "Rechercher",
 }) {
   return (
     <SolutionOverviewDataTable
@@ -79,172 +95,233 @@ function DataTable({
     />
   );
 }
-function renderListSection(section, {
-  preview = false,
-  fillHeight = false,
-  searchable = false,
-  searchPlaceholder = "Rechercher"
-} = {}) {
+function renderListSection(
+  section,
+  {
+    preview = false,
+    fillHeight = false,
+    searchable = false,
+    searchPlaceholder = "Rechercher",
+  } = {},
+) {
   const safe = section || {
     status: "empty",
     error: null,
     items: [],
     total: 0,
-    columns: []
+    columns: [],
   };
   const error = isBenignListError(safe.error) ? null : safe.error;
   const status = safe.status === "error" && !error ? "empty" : safe.status;
-  return <div className={fillHeight ? styles.listSectionFill : undefined}>
-      {preview ? <div className={styles.previewBanner}>
+  return (
+    <div className={fillHeight ? styles.listSectionFill : undefined}>
+      {preview ? (
+        <div className={styles.previewBanner}>
           <Icon icon="mdi:flask-outline" aria-hidden />
           <span>Données Mailinblack · aperçu en lecture seule.</span>
-        </div> : null}
+        </div>
+      ) : null}
       <SectionError error={error} />
       <DataTable
         columns={safe.columns || []}
         rows={safe.items || []}
-        emptyLabel={status === "permission_denied" ? "Accès refusé · vérifiez la clé et l’ID client" : "Aucune donnée"}
+        emptyLabel={
+          status === "permission_denied"
+            ? "Accès refusé · vérifiez la clé et l’ID client"
+            : "Aucune donnée"
+        }
         fillHeight={fillHeight}
         searchable={searchable}
         searchPlaceholder={searchPlaceholder}
       />
-    </div>;
+    </div>
+  );
 }
 const SECTION_COLUMNS = {
-  domains: [{
-    key: "name",
-    label: "Domaine"
-  }, {
-    key: "status",
-    label: "Statut"
-  }, {
-    key: "mx",
-    label: "MX"
-  }, {
-    key: "expiration",
-    label: "Expiration",
-    render: r => formatDate(r.expiration)
-  }, {
-    key: "autoRenew",
-    label: "Renouvellement auto",
-    render: r => r.autoRenew === true || r.autoRenew === "Yes" ? "Oui" : r.autoRenew === false || r.autoRenew === "No" ? "Non" : "-"
-  }],
-  users: [{
-    key: "email",
-    label: "E-mail",
-    render: r => displayText(r.email, looksLikeEmail(r.name) ? r.name : null, r.mail, r.login)
-  }, {
-    key: "name",
-    label: "Nom"
-  }, {
-    key: "role",
-    label: "Rôle",
-    render: r => displayText(r.role, r.profile, r.userType)
-  }, {
-    key: "status",
-    label: "Statut",
-    render: r => displayText(r.status, r.state)
-  }, {
-    key: "lastLogin",
-    label: "Dernière connexion",
-    render: r => formatDate(r.lastLogin || r.lastAuthDate || r.lastConnectionDate)
-  }],
-  licenses: [{
-    key: "product",
-    label: "Produit"
-  }, {
-    key: "total",
-    label: "Sièges"
-  }, {
-    key: "used",
-    label: "Utilisés"
-  }, {
-    key: "status",
-    label: "Statut"
-  }, {
-    key: "expiration",
-    label: "Expiration",
-    render: r => formatDate(r.expiration)
-  }],
-  emails: [{
-    key: "email",
-    label: "E-mail"
-  }, {
-    key: "domain",
-    label: "Domaine"
-  }, {
-    key: "type",
-    label: "Type"
-  }, {
-    key: "primary",
-    label: "Principal",
-    render: r => r.primary === true ? "Oui" : r.primary === false ? "Non" : "-"
-  }, {
-    key: "status",
-    label: "Statut"
-  }],
-  servers: [{
-    key: "name",
-    label: "Serveur"
-  }, {
-    key: "ip",
-    label: "IP",
-    mono: true
-  }, {
-    key: "type",
-    label: "Type"
-  }, {
-    key: "domain",
-    label: "Domaine"
-  }, {
-    key: "status",
-    label: "Statut"
-  }],
-  senders: [{
-    key: "email",
-    label: "Expéditeur"
-  }, {
-    key: "domain",
-    label: "Domaine"
-  }, {
-    key: "status",
-    label: "Statut"
-  }, {
-    key: "authorized",
-    label: "Autorisé",
-    render: r => r.authorized === true ? "Oui" : r.authorized === false ? "Non" : "-"
-  }, {
-    key: "lastSeen",
-    label: "Dernière vue",
-    render: r => formatDate(r.lastSeen || r.creationDate || r.createdAt || r.addedDate || r.date)
-  }],
-  spools: [{
-    key: "subject",
-    label: "Objet"
-  }, {
-    key: "sender",
-    label: "De",
-    render: r => displayText(r.sender, r.from, r.mailFrom, r.expediteur)
-  }, {
-    key: "recipient",
-    label: "À",
-    render: r => displayText(r.recipient, r.to, r.mailTo, r.destinataire)
-  }, {
-    key: "status",
-    label: "Statut",
-    render: r => displayText(r.status, r.state, r.statut)
-  }, {
-    key: "category",
-    label: "Catégorie"
-  }, {
-    key: "threat",
-    label: "Menace",
-    render: r => displayText(r.threat, r.reason, r.detection, r.spamType)
-  }, {
-    key: "receivedAt",
-    label: "Reçu",
-    render: r => formatDate(r.receivedAt || r.date || r.createdAt || r.receptionDate)
-  }]
+  domains: [
+    {
+      key: "name",
+      label: "Domaine",
+    },
+    {
+      key: "status",
+      label: "Statut",
+    },
+    {
+      key: "mx",
+      label: "MX",
+    },
+    {
+      key: "expiration",
+      label: "Expiration",
+      render: (r) => formatDate(r.expiration),
+    },
+    {
+      key: "autoRenew",
+      label: "Renouvellement auto",
+      render: (r) =>
+        r.autoRenew === true || r.autoRenew === "Yes"
+          ? "Oui"
+          : r.autoRenew === false || r.autoRenew === "No"
+            ? "Non"
+            : "-",
+    },
+  ],
+  users: [
+    {
+      key: "email",
+      label: "E-mail",
+      render: (r) => displayText(r.email, looksLikeEmail(r.name) ? r.name : null, r.mail, r.login),
+    },
+    {
+      key: "name",
+      label: "Nom",
+    },
+    {
+      key: "role",
+      label: "Rôle",
+      render: (r) => displayText(r.role, r.profile, r.userType),
+    },
+    {
+      key: "status",
+      label: "Statut",
+      render: (r) => displayText(r.status, r.state),
+    },
+    {
+      key: "lastLogin",
+      label: "Dernière connexion",
+      render: (r) => formatDate(r.lastLogin || r.lastAuthDate || r.lastConnectionDate),
+    },
+  ],
+  licenses: [
+    {
+      key: "product",
+      label: "Produit",
+    },
+    {
+      key: "total",
+      label: "Sièges",
+    },
+    {
+      key: "used",
+      label: "Utilisés",
+    },
+    {
+      key: "status",
+      label: "Statut",
+    },
+    {
+      key: "expiration",
+      label: "Expiration",
+      render: (r) => formatDate(r.expiration),
+    },
+  ],
+  emails: [
+    {
+      key: "email",
+      label: "E-mail",
+    },
+    {
+      key: "domain",
+      label: "Domaine",
+    },
+    {
+      key: "type",
+      label: "Type",
+    },
+    {
+      key: "primary",
+      label: "Principal",
+      render: (r) => (r.primary === true ? "Oui" : r.primary === false ? "Non" : "-"),
+    },
+    {
+      key: "status",
+      label: "Statut",
+    },
+  ],
+  servers: [
+    {
+      key: "name",
+      label: "Serveur",
+    },
+    {
+      key: "ip",
+      label: "IP",
+      mono: true,
+    },
+    {
+      key: "type",
+      label: "Type",
+    },
+    {
+      key: "domain",
+      label: "Domaine",
+    },
+    {
+      key: "status",
+      label: "Statut",
+    },
+  ],
+  senders: [
+    {
+      key: "email",
+      label: "Expéditeur",
+    },
+    {
+      key: "domain",
+      label: "Domaine",
+    },
+    {
+      key: "status",
+      label: "Statut",
+    },
+    {
+      key: "authorized",
+      label: "Autorisé",
+      render: (r) => (r.authorized === true ? "Oui" : r.authorized === false ? "Non" : "-"),
+    },
+    {
+      key: "lastSeen",
+      label: "Dernière vue",
+      render: (r) =>
+        formatDate(r.lastSeen || r.creationDate || r.createdAt || r.addedDate || r.date),
+    },
+  ],
+  spools: [
+    {
+      key: "subject",
+      label: "Objet",
+    },
+    {
+      key: "sender",
+      label: "De",
+      render: (r) => displayText(r.sender, r.from, r.mailFrom, r.expediteur),
+    },
+    {
+      key: "recipient",
+      label: "À",
+      render: (r) => displayText(r.recipient, r.to, r.mailTo, r.destinataire),
+    },
+    {
+      key: "status",
+      label: "Statut",
+      render: (r) => displayText(r.status, r.state, r.statut),
+    },
+    {
+      key: "category",
+      label: "Catégorie",
+    },
+    {
+      key: "threat",
+      label: "Menace",
+      render: (r) => displayText(r.threat, r.reason, r.detection, r.spamType),
+    },
+    {
+      key: "receivedAt",
+      label: "Reçu",
+      render: (r) => formatDate(r.receivedAt || r.date || r.createdAt || r.receptionDate),
+    },
+  ],
 };
 export function AntispamOverviewPanel({
   active = true,
@@ -259,7 +336,7 @@ export function AntispamOverviewPanel({
   embedded = false,
   headerSlot = null,
   activeSection: controlledSection,
-  onSectionChange
+  onSectionChange,
 }) {
   const [internalSection, setInternalSection] = useState("overview");
   const activeSection = controlledSection ?? internalSection;
@@ -285,78 +362,94 @@ export function AntispamOverviewPanel({
   const clientId = client?.id;
   const tenantId = antispamItem?.mailinblackTenantId || null;
   const mappingMode = antispamItem?.mappingMode || "reseller";
-  const credentialContext = useMemo(() => ({
-    clientId,
-    mailinblackTenantId: tenantId,
-    mappingMode
-  }), [clientId, tenantId, mappingMode]);
-  const loadDashboard = useCallback(async ({
-    persist = false
-  } = {}) => {
-    if (!customerId) return;
-    abortRef.current?.abort();
-    const controller = new AbortController();
-    abortRef.current = controller;
-    const requestId = ++requestIdRef.current;
-    const item = antispamItemRef.current;
-    const hasContent = Boolean(dashboardRef.current || item?.syncData?.dashboard);
-    if (hasContent) setRefreshing(true);else setLoading(true);
-    setLoadError(null);
-    try {
-      const signal = controller.signal;
-      if (persist && clientId) {
-        const persisted = await syncAndPersistAntispamSolution(clientId, item, {
-          signal
+  const credentialContext = useMemo(
+    () => ({
+      clientId,
+      mailinblackTenantId: tenantId,
+      mappingMode,
+    }),
+    [clientId, tenantId, mappingMode],
+  );
+  const loadDashboard = useCallback(
+    async ({ persist = false } = {}) => {
+      if (!customerId) return;
+      abortRef.current?.abort();
+      const controller = new AbortController();
+      abortRef.current = controller;
+      const requestId = ++requestIdRef.current;
+      const item = antispamItemRef.current;
+      const hasContent = Boolean(dashboardRef.current || item?.syncData?.dashboard);
+      if (hasContent) setRefreshing(true);
+      else setLoading(true);
+      setLoadError(null);
+      try {
+        const signal = controller.signal;
+        if (persist && clientId) {
+          const persisted = await syncAndPersistAntispamSolution(clientId, item, {
+            signal,
+          });
+          if (signal.aborted || requestId !== requestIdRef.current) return;
+          await onSyncedRef.current?.();
+          if (signal.aborted || requestId !== requestIdRef.current) return;
+          showSuccess("Données antispam actualisées et enregistrées.");
+          if (persisted.dashboard) {
+            dashboardRef.current = persisted.dashboard;
+            setDashboard(persisted.dashboard);
+          }
+          setEventLog(
+            normalizeAntispamEventLog(
+              persisted.eventLog || persisted.updatedPayload?.syncData?.eventLog,
+            ),
+          );
+          setLastPersistedAt(
+            persisted.updatedPayload?.syncData?.lastSync || new Date().toISOString(),
+          );
+          return;
+        }
+        const dashboardData = await fetchMailinblackDashboard(customerId, {
+          ...credentialContext,
+          signal,
         });
         if (signal.aborted || requestId !== requestIdRef.current) return;
-        await onSyncedRef.current?.();
-        if (signal.aborted || requestId !== requestIdRef.current) return;
-        showSuccess("Données antispam actualisées et enregistrées.");
-        if (persisted.dashboard) {
-          dashboardRef.current = persisted.dashboard;
-          setDashboard(persisted.dashboard);
-        }
-        setEventLog(normalizeAntispamEventLog(persisted.eventLog || persisted.updatedPayload?.syncData?.eventLog));
-        setLastPersistedAt(persisted.updatedPayload?.syncData?.lastSync || new Date().toISOString());
-        return;
-      }
-      const dashboardData = await fetchMailinblackDashboard(customerId, {
-        ...credentialContext,
-        signal
-      });
-      if (signal.aborted || requestId !== requestIdRef.current) return;
-      const latest = antispamItemRef.current;
-      const { eventLog: nextEventLog, addedCount } = buildAntispamEventLogUpdate(
-        eventLogRef.current.length ? eventLogRef.current : latest?.syncData?.eventLog,
-        latest?.syncData?.dashboard,
-        dashboardData
-      );
-      dashboardRef.current = dashboardData;
-      setDashboard(dashboardData);
-      setEventLog(nextEventLog);
-      setLastPersistedAt(latest?.syncData?.lastSync || null);
-      if (addedCount > 0 && clientId && latest) {
-        try {
-          await persistAntispamEventLog(clientId, latest, nextEventLog, { signal });
-          if (!signal.aborted && requestId === requestIdRef.current) {
-            await onSyncedRef.current?.();
-          }
-        } catch (persistErr) {
-          if (persistErr?.name !== "AbortError") {
-            console.warn("Antispam event log persist failed:", persistErr);
+        const latest = antispamItemRef.current;
+        const { eventLog: nextEventLog, addedCount } = buildAntispamEventLogUpdate(
+          eventLogRef.current.length ? eventLogRef.current : latest?.syncData?.eventLog,
+          latest?.syncData?.dashboard,
+          dashboardData,
+        );
+        dashboardRef.current = dashboardData;
+        setDashboard(dashboardData);
+        setEventLog(nextEventLog);
+        setLastPersistedAt(latest?.syncData?.lastSync || null);
+        if (addedCount > 0 && clientId && latest) {
+          try {
+            await persistAntispamEventLog(clientId, latest, nextEventLog, { signal });
+            if (!signal.aborted && requestId === requestIdRef.current) {
+              await onSyncedRef.current?.();
+            }
+          } catch (persistErr) {
+            if (persistErr?.name !== "AbortError") {
+              console.warn("Antispam event log persist failed:", persistErr);
+            }
           }
         }
+      } catch (err) {
+        if (
+          err?.name === "AbortError" ||
+          controller.signal.aborted ||
+          requestId !== requestIdRef.current
+        )
+          return;
+        setLoadError(err.message);
+        showError(err.message);
+      } finally {
+        if (requestId !== requestIdRef.current) return;
+        setLoading(false);
+        setRefreshing(false);
       }
-    } catch (err) {
-      if (err?.name === "AbortError" || controller.signal.aborted || requestId !== requestIdRef.current) return;
-      setLoadError(err.message);
-      showError(err.message);
-    } finally {
-      if (requestId !== requestIdRef.current) return;
-      setLoading(false);
-      setRefreshing(false);
-    }
-  }, [customerId, credentialContext, clientId]);
+    },
+    [customerId, credentialContext, clientId],
+  );
   useEffect(() => {
     if (controlledSection != null) return;
     setActiveSection("overview");
@@ -389,7 +482,12 @@ export function AntispamOverviewPanel({
     };
   }, [customerId]);
   const sections = dashboard?.sections || {};
-  const customerName = sections.customer?.data?.name || antispamItem?.customerName || antispamItem?.nom || antispamItem?.name || "Mailinblack Protect";
+  const customerName =
+    sections.customer?.data?.name ||
+    antispamItem?.customerName ||
+    antispamItem?.nom ||
+    antispamItem?.name ||
+    "Mailinblack Protect";
   const sectionViews = useMemo(() => {
     const views = {};
     Object.entries(SECTION_COLUMNS).forEach(([key, columns]) => {
@@ -400,7 +498,7 @@ export function AntispamOverviewPanel({
           error: null,
           items: [],
           total: 0,
-          columns
+          columns,
         };
         return;
       }
@@ -411,46 +509,55 @@ export function AntispamOverviewPanel({
         error: benignError ? null : section.error,
         items: section.items || [],
         total: section.total ?? (section.items || []).length,
-        columns
+        columns,
       };
     });
     if ((!views.emails?.items || views.emails.items.length === 0) && views.users?.items?.length) {
-      const derived = views.users.items.filter(user => user?.email && user.email !== "—" && looksLikeEmail(user.email)).map(user => ({
-        id: user.id,
-        email: user.email,
-        domain: user.email.includes("@") ? user.email.slice(user.email.lastIndexOf("@") + 1) : null,
-        type: "primary",
-        primary: true,
-        status: user.status || null
-      }));
+      const derived = views.users.items
+        .filter((user) => user?.email && user.email !== "—" && looksLikeEmail(user.email))
+        .map((user) => ({
+          id: user.id,
+          email: user.email,
+          domain: user.email.includes("@")
+            ? user.email.slice(user.email.lastIndexOf("@") + 1)
+            : null,
+          type: "primary",
+          primary: true,
+          status: user.status || null,
+        }));
       if (derived.length) {
         views.emails = {
           status: "ok",
           error: null,
           items: derived,
           total: derived.length,
-          columns: SECTION_COLUMNS.emails
+          columns: SECTION_COLUMNS.emails,
         };
       }
     }
     const licenseSummary = sections.licenses?.summary;
-    if ((!views.licenses?.items || views.licenses.items.length === 0) && (licenseSummary?.total != null || licenseSummary?.used != null)) {
+    if (
+      (!views.licenses?.items || views.licenses.items.length === 0) &&
+      (licenseSummary?.total != null || licenseSummary?.used != null)
+    ) {
       views.licenses = {
         ...(views.licenses || {
           status: "ok",
           error: null,
-          columns: SECTION_COLUMNS.licenses
+          columns: SECTION_COLUMNS.licenses,
         }),
         status: "ok",
-        items: [{
-          id: "protect",
-          product: "Protect",
-          total: licenseSummary.total,
-          used: licenseSummary.used,
-          status: "Active"
-        }],
+        items: [
+          {
+            id: "protect",
+            product: "Protect",
+            total: licenseSummary.total,
+            used: licenseSummary.used,
+            status: "Active",
+          },
+        ],
         total: 1,
-        columns: SECTION_COLUMNS.licenses
+        columns: SECTION_COLUMNS.licenses,
       };
     }
     return views;
@@ -461,17 +568,17 @@ export function AntispamOverviewPanel({
       {
         key: "at",
         label: "Date",
-        sortValue: row => {
+        sortValue: (row) => {
           const ms = row.at ? new Date(row.at).getTime() : NaN;
           return Number.isFinite(ms) ? ms : 0;
         },
-        render: row => formatDate(row.at)
+        render: (row) => formatDate(row.at),
       },
       {
         key: "type",
         label: "Type",
-        sortValue: row => getAntispamEventTypeMeta(row.type).label,
-        render: row => {
+        sortValue: (row) => getAntispamEventTypeMeta(row.type).label,
+        render: (row) => {
           const meta = getAntispamEventTypeMeta(row.type);
           return (
             <span className={`${styles.eventTypeBadge} ${styles[`eventTone_${meta.tone}`] || ""}`}>
@@ -479,27 +586,29 @@ export function AntispamOverviewPanel({
               {meta.label}
             </span>
           );
-        }
+        },
       },
       {
         key: "subjectName",
         label: "Élément",
-        sortValue: row => row.subjectName || "",
-        render: row => row.subjectName || "-"
+        sortValue: (row) => row.subjectName || "",
+        render: (row) => row.subjectName || "-",
       },
       {
         key: "message",
         label: "Événement",
-        sortValue: row => row.message || "",
-        render: row => <span className={styles.cellTruncate}>{row.message || "-"}</span>
-      }
+        sortValue: (row) => row.message || "",
+        render: (row) => <span className={styles.cellTruncate}>{row.message || "-"}</span>,
+      },
     ],
-    []
+    [],
   );
 
   const historyRows = useMemo(() => {
     if (activeSection === "directory" || activeSection === "domains" || activeSection === "users") {
-      return eventLog.filter(row => row.type.startsWith("user_") || row.type.startsWith("domain_"));
+      return eventLog.filter(
+        (row) => row.type.startsWith("user_") || row.type.startsWith("domain_"),
+      );
     }
     return eventLog;
   }, [activeSection, eventLog]);
@@ -514,51 +623,116 @@ export function AntispamOverviewPanel({
     const serversTotal = sections.servers?.total ?? 0;
     const sendersTotal = sections.senders?.total ?? 0;
     const spoolsTotal = sections.spools?.total ?? 0;
-    const licenseAvailable = licenseTotal != null && licenseUsed != null ? Math.max(0, Number(licenseTotal) - Number(licenseUsed)) : null;
+    const licenseAvailable =
+      licenseTotal != null && licenseUsed != null
+        ? Math.max(0, Number(licenseTotal) - Number(licenseUsed))
+        : null;
     const syncAt = lastPersistedAt || dashboard?.fetchedAt;
-    const clientPanel = customer ? <StatsPanel title="Information client">
+    const clientPanel = customer ? (
+      <StatsPanel title="Information client">
         <ul className={dashStyles.metricList}>
           <li>
             <span>ID client</span>
             <strong className={dashStyles.metricMono}>{customer.id}</strong>
           </li>
-          {customer.domain ? <li>
+          {customer.domain ? (
+            <li>
               <span>Domaine principal</span>
               <strong>{customer.domain}</strong>
-            </li> : null}
-          {customer.status ? <li>
+            </li>
+          ) : null}
+          {customer.status ? (
+            <li>
               <span>Statut</span>
               <strong>{customer.status}</strong>
-            </li> : null}
-          {licenseTotal != null || licenseUsed != null ? <li>
+            </li>
+          ) : null}
+          {licenseTotal != null || licenseUsed != null ? (
+            <li>
               <span>Licences</span>
-              <strong>{licenseUsed != null && licenseTotal != null ? `${licenseUsed} / ${licenseTotal}` : licenseTotal ?? licenseUsed}</strong>
-            </li> : null}
+              <strong>
+                {licenseUsed != null && licenseTotal != null
+                  ? `${licenseUsed} / ${licenseTotal}`
+                  : (licenseTotal ?? licenseUsed)}
+              </strong>
+            </li>
+          ) : null}
         </ul>
-      </StatsPanel> : <StatsPanel title="Information client">
+      </StatsPanel>
+    ) : (
+      <StatsPanel title="Information client">
         <p className={dashStyles.panelDesc}>Aucune information client disponible.</p>
-      </StatsPanel>;
-    return <StatsDashboardBody>
+      </StatsPanel>
+    );
+    return (
+      <StatsDashboardBody>
         <div className={dashStyles.statsStack}>
-          <StatsSection title="Protection messagerie" subtitle={`${client?.name || customerName} · dernière lecture ${formatDate(syncAt)}. Volumes protégés par Mailinblack.`}>
+          <StatsSection
+            title="Protection messagerie"
+            subtitle={`${client?.name || customerName} · dernière lecture ${formatDate(syncAt)}. Volumes protégés par Mailinblack.`}
+          >
             <div className={`${dashStyles.kpiGrid} ${dashStyles.kpiGrid5}`}>
-              <KpiCard icon="mdi:account-group-outline" label="Utilisateurs" value={usersTotal || 0} sub="Comptes protégés" />
-              <KpiCard icon="mdi:web" label="Domaines" value={domainsTotal || 0} sub="Domaines surveillés" />
-              <KpiCard icon="mdi:email-outline" label="E-mails" value={emailsTotal || 0} sub="Adresses admin" />
-              <KpiCard icon="mdi:email-arrow-right-outline" label="Expéditeurs" value={sendersTotal || 0} sub="Liste Protect" />
-              <KpiCard icon="mdi:email-multiple-outline" label="Files d’attente" value={spoolsTotal || 0} sub="Messages en file" />
+              <KpiCard
+                icon="mdi:account-group-outline"
+                label="Utilisateurs"
+                value={usersTotal || 0}
+                sub="Comptes protégés"
+              />
+              <KpiCard
+                icon="mdi:web"
+                label="Domaines"
+                value={domainsTotal || 0}
+                sub="Domaines surveillés"
+              />
+              <KpiCard
+                icon="mdi:email-outline"
+                label="E-mails"
+                value={emailsTotal || 0}
+                sub="Adresses admin"
+              />
+              <KpiCard
+                icon="mdi:email-arrow-right-outline"
+                label="Expéditeurs"
+                value={sendersTotal || 0}
+                sub="Liste Protect"
+              />
+              <KpiCard
+                icon="mdi:email-multiple-outline"
+                label="Files d’attente"
+                value={spoolsTotal || 0}
+                sub="Messages en file"
+              />
             </div>
           </StatsSection>
 
           <StatsSection title="Licences" subtitle="Sièges achetés, attribués et restants.">
             <div className={`${dashStyles.kpiGrid} ${dashStyles.kpiGrid3}`}>
-              <KpiCard icon="mdi:license" label="Total" value={licenseTotal ?? "—"} sub="Sièges achetés" />
-              <KpiCard icon="mdi:account-check-outline" label="Utilisées" value={licenseUsed ?? "—"} sub="Sièges attribués" />
-              <KpiCard icon="mdi:gauge" label="Disponibles" value={licenseAvailable ?? "—"} sub="Sièges restants" tone={licenseAvailable === 0 ? "warn" : "neutral"} />
+              <KpiCard
+                icon="mdi:license"
+                label="Total"
+                value={licenseTotal ?? "—"}
+                sub="Sièges achetés"
+              />
+              <KpiCard
+                icon="mdi:account-check-outline"
+                label="Utilisées"
+                value={licenseUsed ?? "—"}
+                sub="Sièges attribués"
+              />
+              <KpiCard
+                icon="mdi:gauge"
+                label="Disponibles"
+                value={licenseAvailable ?? "—"}
+                sub="Sièges restants"
+                tone={licenseAvailable === 0 ? "warn" : "neutral"}
+              />
             </div>
           </StatsSection>
 
-          <StatsSection title="Répartition" subtitle="Volumes par module et fiche du client Protect.">
+          <StatsSection
+            title="Répartition"
+            subtitle="Volumes par module et fiche du client Protect."
+          >
             <AntispamOverviewCharts
               usersTotal={usersTotal}
               domainsTotal={domainsTotal}
@@ -570,15 +744,18 @@ export function AntispamOverviewPanel({
             />
           </StatsSection>
         </div>
-      </StatsDashboardBody>;
+      </StatsDashboardBody>
+    );
   };
   const fillTables = asPage || embedded;
   const renderSectionContent = () => {
     if (!asPage && !embedded && loading) {
-      return <div className={styles.loadingBlock}>
+      return (
+        <div className={styles.loadingBlock}>
           <Icon icon="mdi:loading" className={formStyles.spinning} aria-hidden />
           Chargement des données Mailinblack…
-        </div>;
+        </div>
+      );
     }
     if (loadError && !asPage && !embedded && !embed) return <SectionError error={loadError} />;
     let content;
@@ -587,14 +764,18 @@ export function AntispamOverviewPanel({
       case "domains":
       case "users":
         content = (
-          <div className={fillTables ? `${styles.dualTables} ${styles.listSectionFill}` : styles.dualTables}>
+          <div
+            className={
+              fillTables ? `${styles.dualTables} ${styles.listSectionFill}` : styles.dualTables
+            }
+          >
             <section className={styles.dualTablePane}>
               <h3 className={styles.dualTableTitle}>
                 <Icon icon="mdi:web" width={14} height={14} aria-hidden />
                 Domaines
               </h3>
               {renderListSection(sectionViews.domains, {
-                fillHeight: fillTables
+                fillHeight: fillTables,
               })}
             </section>
             <section className={styles.dualTablePane}>
@@ -605,7 +786,7 @@ export function AntispamOverviewPanel({
               {renderListSection(sectionViews.users, {
                 fillHeight: fillTables,
                 searchable: true,
-                searchPlaceholder: "Rechercher un utilisateur…"
+                searchPlaceholder: "Rechercher un utilisateur…",
               })}
             </section>
           </div>
@@ -628,61 +809,119 @@ export function AntispamOverviewPanel({
       </SolutionHistoryPane>
     );
   };
-  const navEntries = useMemo(() => ANTISPAM_OVERVIEW_SECTIONS.map(section => ({
-    type: "section",
-    key: section.id,
-    section
-  })), []);
+  const navEntries = useMemo(
+    () =>
+      ANTISPAM_OVERVIEW_SECTIONS.map((section) => ({
+        type: "section",
+        key: section.id,
+        section,
+      })),
+    [],
+  );
   if (!active || !customerId) return null;
   const mappingLabel = antispamItem?.mappingMode === "dedicated" ? "Tenant dédié" : "Tenant global";
   const openEnterprise = () => {
     if (!client?.id || !onNavigate) return;
     onNavigate("ContratDetail", {
       clientId: client.id,
-      name: client.name
+      name: client.name,
     });
   };
   if (embed) {
     if (loading && !dashboard && !loadError) {
-      return <div className={styles.loadingBlock}>
+      return (
+        <div className={styles.loadingBlock}>
           <Icon icon="mdi:loading" className={formStyles.spinning} aria-hidden />
           Chargement des données Mailinblack…
-        </div>;
+        </div>
+      );
     }
     return renderSectionContent();
   }
   const solutionSummary = formatAntispamSolutionSummary(antispamItem);
   const provider = getAntispamProvider(solutionSummary.providerId || "mailinblack");
-  const providerImage = resolveAntispamProviderImage(solutionSummary.providerId || "mailinblack", provider);
+  const providerImage = resolveAntispamProviderImage(
+    solutionSummary.providerId || "mailinblack",
+    provider,
+  );
   const providerIcon = provider?.icon || "mdi:email-secure-outline";
 
   if (asPage || embedded) {
     const clientName = client?.name || customerName || "-";
-    const subtitle = client?.id && onNavigate ? <button type="button" className={styles.subtitleLink} onClick={openEnterprise}>
-            {clientName}
-          </button> : clientName;
+    const subtitle =
+      client?.id && onNavigate ? (
+        <button type="button" className={styles.subtitleLink} onClick={openEnterprise}>
+          {clientName}
+        </button>
+      ) : (
+        clientName
+      );
     const syncAt = lastPersistedAt || dashboard?.fetchedAt;
-    const headerMeta = syncAt ? <>
+    const headerMeta = syncAt ? (
+      <>
         <Icon icon="mdi:cloud-sync-outline" width={14} height={14} aria-hidden />
         <span>
           Dernière sync · <strong>{formatDate(syncAt)}</strong>
         </span>
-      </> : <>
+      </>
+    ) : (
+      <>
         <Icon icon="mdi:cloud-off-outline" width={14} height={14} aria-hidden />
         <span>Jamais synchronisé</span>
-      </>;
-    return <SolutionDetailPageLayout embedded={embedded} accent="mailinblack" title="Antispam" titleIcon={providerIcon} titleImage={providerImage} subtitle={subtitle} headerMeta={headerMeta} headerError={loadError} loading={loading} refreshing={refreshing} loadingMessage="Chargement des données Mailinblack…" onRefresh={embedded ? undefined : () => loadDashboard({
-      persist: true
-    })} refreshLabel="Actualiser et enregistrer" footerHint={`${mappingLabel}${customerId ? ` · ID ${customerId}` : ""}`} navEntries={navEntries} activeSection={activeSection} onSectionChange={setActiveSection} navAriaLabel="Sections">
+      </>
+    );
+    return (
+      <SolutionDetailPageLayout
+        embedded={embedded}
+        accent="mailinblack"
+        title="Antispam"
+        titleIcon={providerIcon}
+        titleImage={providerImage}
+        subtitle={subtitle}
+        headerMeta={headerMeta}
+        headerError={loadError}
+        loading={loading}
+        refreshing={refreshing}
+        loadingMessage="Chargement des données Mailinblack…"
+        onRefresh={
+          embedded
+            ? undefined
+            : () =>
+                loadDashboard({
+                  persist: true,
+                })
+        }
+        refreshLabel="Actualiser et enregistrer"
+        footerHint={`${mappingLabel}${customerId ? ` · ID ${customerId}` : ""}`}
+        navEntries={navEntries}
+        activeSection={activeSection}
+        onSectionChange={setActiveSection}
+        navAriaLabel="Sections"
+      >
         {renderSectionContent()}
-      </SolutionDetailPageLayout>;
+      </SolutionDetailPageLayout>
+    );
   }
-  const shell = <div className={`${formStyles.shell} ${styles.shellWide}`} onClick={e => e.stopPropagation()} role="dialog" aria-modal="true" aria-labelledby="antispam-overview-title">
+  const shell = (
+    <div
+      className={`${formStyles.shell} ${styles.shellWide}`}
+      onClick={(e) => e.stopPropagation()}
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="antispam-overview-title"
+    >
       <div className={styles.accentBarMailinblack} aria-hidden />
       <header className={formStyles.header}>
         <div className={formStyles.headerMain}>
-          <div className={`${formStyles.headerIconWrap} ${providerImage ? styles.headerIconLogo : styles.headerIconMailinblack}`} aria-hidden>
-            {providerImage ? <img src={providerImage} alt="" className={styles.headerLogoImg} /> : <Icon icon={providerIcon} />}
+          <div
+            className={`${formStyles.headerIconWrap} ${providerImage ? styles.headerIconLogo : styles.headerIconMailinblack}`}
+            aria-hidden
+          >
+            {providerImage ? (
+              <img src={providerImage} alt="" className={styles.headerLogoImg} />
+            ) : (
+              <Icon icon={providerIcon} />
+            )}
           </div>
           <div className={formStyles.headerText}>
             <p className={formStyles.eyebrow}>Cybersécurité · Mailinblack Protect</p>
@@ -699,15 +938,27 @@ export function AntispamOverviewPanel({
 
       <div className={formStyles.body}>
         <nav className={formStyles.nav} aria-label="Sections overview antispam">
-          {navEntries.map(entry => entry.type === "group" ? <div key={entry.key} className={styles.navGroupLabel}>
+          {navEntries.map((entry) =>
+            entry.type === "group" ? (
+              <div key={entry.key} className={styles.navGroupLabel}>
                 {entry.label}
-              </div> : <button key={entry.key} type="button" className={`${formStyles.navItem} ${activeSection === entry.section.id ? formStyles.navItemActive : ""}`} onClick={() => setActiveSection(entry.section.id)} aria-current={activeSection === entry.section.id ? "step" : undefined}>
+              </div>
+            ) : (
+              <button
+                key={entry.key}
+                type="button"
+                className={`${formStyles.navItem} ${activeSection === entry.section.id ? formStyles.navItemActive : ""}`}
+                onClick={() => setActiveSection(entry.section.id)}
+                aria-current={activeSection === entry.section.id ? "step" : undefined}
+              >
                 <Icon icon={entry.section.icon} className={formStyles.navItemIcon} aria-hidden />
                 <span className={formStyles.navItemText}>
                   <span className={formStyles.navItemLabel}>{entry.section.label}</span>
                   <span className={formStyles.navItemHint}>{entry.section.description}</span>
                 </span>
-              </button>)}
+              </button>
+            ),
+          )}
         </nav>
         <div className={formStyles.content}>{renderSectionContent()}</div>
       </div>
@@ -718,18 +969,29 @@ export function AntispamOverviewPanel({
           {customerId ? ` · ID ${customerId}` : ""}
         </span>
         <div className={formStyles.footerActions}>
-          <button type="button" className={formStyles.primaryBtn} onClick={() => loadDashboard({
-          persist: true
-        })} disabled={loading || refreshing}>
+          <button
+            type="button"
+            className={formStyles.primaryBtn}
+            onClick={() =>
+              loadDashboard({
+                persist: true,
+              })
+            }
+            disabled={loading || refreshing}
+          >
             <Icon icon="mdi:cloud-sync-outline" aria-hidden />
             Actualiser et enregistrer
           </button>
         </div>
       </footer>
-    </div>;
-  return createPortal(<div className={formStyles.overlay} onClick={onClose} role="presentation">
+    </div>
+  );
+  return createPortal(
+    <div className={formStyles.overlay} onClick={onClose} role="presentation">
       {shell}
-    </div>, document.getElementById("modal-root") || document.body);
+    </div>,
+    document.getElementById("modal-root") || document.body,
+  );
 }
 export default function AntispamOverviewModal(props) {
   return <AntispamOverviewPanel {...props} active={props.open} />;

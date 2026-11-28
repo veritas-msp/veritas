@@ -9,7 +9,7 @@ export function getWeekRange(currentDate) {
   const weekEnd = weekStart.clone().endOf("week");
   return {
     weekStart,
-    weekEnd
+    weekEnd,
   };
 }
 export function isAllDayPlanningEvent(event) {
@@ -18,11 +18,16 @@ export function isAllDayPlanningEvent(event) {
   if (!event.start || !event.end) return false;
   const start = moment(event.start);
   const end = moment(event.end);
-  return start.format("HH:mm") === "00:00" && (end.format("HH:mm") === "23:59" || end.format("HH:mm") === "00:00" || end.diff(start, "hours") >= 23);
+  return (
+    start.format("HH:mm") === "00:00" &&
+    (end.format("HH:mm") === "23:59" ||
+      end.format("HH:mm") === "00:00" ||
+      end.diff(start, "hours") >= 23)
+  );
 }
 export function getEventAgentIds(event) {
   if (Array.isArray(event.assignedUserIds) && event.assignedUserIds.length > 0) {
-    return event.assignedUserIds.map(id => String(id)).filter(Boolean);
+    return event.assignedUserIds.map((id) => String(id)).filter(Boolean);
   }
   if (event.assignedUserId || event._rawData?.assigned_user_id) {
     return [String(event.assignedUserId || event._rawData?.assigned_user_id)];
@@ -57,7 +62,7 @@ function clipTimedSegment(event, weekStart, weekEnd) {
     event,
     startMin,
     endMin,
-    isAllDay: false
+    isAllDay: false,
   };
 }
 function clipAllDaySegment(event, weekStart, weekEnd) {
@@ -73,7 +78,7 @@ function clipAllDaySegment(event, weekStart, weekEnd) {
     event,
     startDay: Math.max(0, startDay),
     endDay: Math.min(WEEK_DAY_COUNT - 1, endDay),
-    isAllDay: true
+    isAllDay: true,
   };
 }
 export function buildWeekSegment(event, weekStart, weekEnd) {
@@ -85,8 +90,8 @@ export function buildWeekSegment(event, weekStart, weekEnd) {
 export function assignLanes(segments) {
   const sorted = [...segments].sort((a, b) => a.startMin - b.startMin || b.endMin - a.endMin);
   const laneEnds = [];
-  sorted.forEach(segment => {
-    let laneIndex = laneEnds.findIndex(laneEnd => laneEnd <= segment.startMin);
+  sorted.forEach((segment) => {
+    let laneIndex = laneEnds.findIndex((laneEnd) => laneEnd <= segment.startMin);
     if (laneIndex === -1) {
       laneIndex = laneEnds.length;
       laneEnds.push(0);
@@ -96,14 +101,14 @@ export function assignLanes(segments) {
   });
   return {
     segments: sorted,
-    laneCount: Math.max(1, laneEnds.length)
+    laneCount: Math.max(1, laneEnds.length),
   };
 }
 export function assignAllDayLanes(segments) {
   const sorted = [...segments].sort((a, b) => a.startDay - b.startDay || a.endDay - b.endDay);
   const laneEnds = [];
-  sorted.forEach(segment => {
-    let laneIndex = laneEnds.findIndex(laneEnd => laneEnd < segment.startDay);
+  sorted.forEach((segment) => {
+    let laneIndex = laneEnds.findIndex((laneEnd) => laneEnd < segment.startDay);
     if (laneIndex === -1) {
       laneIndex = laneEnds.length;
       laneEnds.push(-1);
@@ -113,13 +118,13 @@ export function assignAllDayLanes(segments) {
   });
   return {
     segments: sorted,
-    laneCount: Math.max(0, laneEnds.length)
+    laneCount: Math.max(0, laneEnds.length),
   };
 }
 export function buildAgentWeekLayout(agentId, events, weekStart, weekEnd) {
   const timed = [];
   const allDay = [];
-  events.forEach(event => {
+  events.forEach((event) => {
     const agentIds = getEventAgentIds(event);
     if (!agentIds.includes(String(agentId))) return;
     const segment = buildWeekSegment(event, weekStart, weekEnd);
@@ -136,35 +141,35 @@ export function buildAgentWeekLayout(agentId, events, weekStart, weekEnd) {
     timed: timedLayout.segments,
     timedLaneCount: timed.length ? timedLayout.laneCount : 0,
     allDay: allDayLayout.segments,
-    allDayLaneCount: allDayLayout.laneCount
+    allDayLaneCount: allDayLayout.laneCount,
   };
 }
 export function segmentToPercentStyle(segment) {
-  const left = segment.startMin / WEEK_TOTAL_MINUTES * 100;
-  const width = (segment.endMin - segment.startMin) / WEEK_TOTAL_MINUTES * 100;
+  const left = (segment.startMin / WEEK_TOTAL_MINUTES) * 100;
+  const width = ((segment.endMin - segment.startMin) / WEEK_TOTAL_MINUTES) * 100;
   return {
     left: `${left}%`,
-    width: `${Math.max(width, 0.4)}%`
+    width: `${Math.max(width, 0.4)}%`,
   };
 }
 export function allDaySegmentToPercentStyle(segment) {
-  const left = segment.startDay / WEEK_DAY_COUNT * 100;
-  const width = (segment.endDay - segment.startDay + 1) / WEEK_DAY_COUNT * 100;
+  const left = (segment.startDay / WEEK_DAY_COUNT) * 100;
+  const width = ((segment.endDay - segment.startDay + 1) / WEEK_DAY_COUNT) * 100;
   return {
     left: `${left}%`,
-    width: `${Math.max(width, 100 / WEEK_DAY_COUNT)}%`
+    width: `${Math.max(width, 100 / WEEK_DAY_COUNT)}%`,
   };
 }
 export function weekResizeBoundsToPercentStyle(variant, startBound, endBound) {
   if (variant === "allDay") {
     return allDaySegmentToPercentStyle({
       startDay: startBound,
-      endDay: endBound
+      endDay: endBound,
     });
   }
   return segmentToPercentStyle({
     startMin: startBound,
-    endMin: endBound
+    endMin: endBound,
   });
 }
 export function weekGridMinutesToDate(weekStart, totalMinutes) {
@@ -192,7 +197,7 @@ export function allDaySegmentDaysToRange(weekStart, startDay, endDay, referenceE
   }
   return {
     start: newStart.toDate(),
-    end: newEnd.toDate()
+    end: newEnd.toDate(),
   };
 }
 export function timedSegmentMinutesToRange(weekStart, startMin, endMin) {
@@ -203,6 +208,6 @@ export function timedSegmentMinutesToRange(weekStart, startMin, endMin) {
   if (!end.isAfter(start)) return null;
   return {
     start: start.toDate(),
-    end: end.toDate()
+    end: end.toDate(),
   };
 }

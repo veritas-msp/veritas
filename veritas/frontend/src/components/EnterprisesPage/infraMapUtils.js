@@ -1,4 +1,7 @@
-import { getEquipmentDbId, isCheckMKMappableType } from "../EquipementPage/CheckMKMonitoringStatusBadge";
+import {
+  getEquipmentDbId,
+  isCheckMKMappableType,
+} from "../EquipementPage/CheckMKMonitoringStatusBadge";
 import { resolveEquipmentMonitorStatus } from "../EquipementPage/equipmentMspUtils";
 import { isRmmManagedEquipment } from "../EquipementPage/rmmMonitoringUtils";
 import { HARDWARE_TYPE_ORDER } from "./infraHoneycombLayout";
@@ -21,7 +24,7 @@ export const INFRA_TYPE_ICONS = {
   LicensesAbonnements: "mdi:license",
   TenantMicrosoft: "mdi:microsoft-azure",
   GoogleWorkspace: "mdi:google",
-  Campagne: "mdi:bullhorn-outline"
+  Campagne: "mdi:bullhorn-outline",
 };
 export const HONEYCOMB_TYPE_LABELS = {
   Internet: "Internet",
@@ -33,7 +36,7 @@ export const HONEYCOMB_TYPE_LABELS = {
   Routeur: "Router",
   Alimentation: "Power",
   TOIP: "TOIP",
-  Ordinateurs: "Computers"
+  Ordinateurs: "Computers",
 };
 export function getHoneycombTypeLabel(type, fallback = null) {
   if (fallback) return fallback;
@@ -43,22 +46,31 @@ export function getInfraTypeIcon(type, fallbackIcon = null) {
   if (fallbackIcon) return fallbackIcon;
   return INFRA_TYPE_ICONS[type] || "mdi:devices";
 }
-export const INFRA_ZONES = [{
-  id: "edge",
-  label: "Network & access",
-  types: ["Internet", "Firewalls", "Routeur"]
-}, {
-  id: "compute",
-  label: "Compute & data",
-  types: ["Servers", "Storage", "Ordinateurs", "Alimentation"]
-}, {
-  id: "lan",
-  label: "LAN & telecom",
-  types: ["Switch", "BorneWifi", "TOIP"]
-}];
+export const INFRA_ZONES = [
+  {
+    id: "edge",
+    label: "Network & access",
+    types: ["Internet", "Firewalls", "Routeur"],
+  },
+  {
+    id: "compute",
+    label: "Compute & data",
+    types: ["Servers", "Storage", "Ordinateurs", "Alimentation"],
+  },
+  {
+    id: "lan",
+    label: "LAN & telecom",
+    types: ["Switch", "BorneWifi", "TOIP"],
+  },
+];
 const TYPE_ORDER = HARDWARE_TYPE_ORDER;
 export function toInfraDisplayStatus(status) {
-  if (status === "critical" || status === "warning" || status === "attention" || status === "offline") {
+  if (
+    status === "critical" ||
+    status === "warning" ||
+    status === "attention" ||
+    status === "offline"
+  ) {
     return "attention";
   }
   if (status === "ok" || status === "neutral" || status === "clear") {
@@ -71,10 +83,10 @@ function normalizeAggregateStatus(status) {
   if (status === "no_data") return "unmonitored";
   return status;
 }
-function mapMonitorStatusToInfraStatus(monitorStatus, {
-  isRmmManaged = false,
-  isMapped = false
-} = {}) {
+function mapMonitorStatusToInfraStatus(
+  monitorStatus,
+  { isRmmManaged = false, isMapped = false } = {},
+) {
   switch (monitorStatus) {
     case "critical":
       return "critical";
@@ -100,9 +112,9 @@ export function buildStatusBreakdown(nodes = []) {
     critical: 0,
     warning: 0,
     ok: 0,
-    unmonitored: 0
+    unmonitored: 0,
   };
-  (Array.isArray(nodes) ? nodes : []).forEach(node => {
+  (Array.isArray(nodes) ? nodes : []).forEach((node) => {
     const key = node?.status;
     if (key === "critical" || key === "warning" || key === "ok") {
       counts[key] += 1;
@@ -113,7 +125,10 @@ export function buildStatusBreakdown(nodes = []) {
   return counts;
 }
 export function formatStatusBreakdown(counts = {}) {
-  const attention = (Number(counts.critical) || 0) + (Number(counts.warning) || 0) + (Number(counts.attention) || 0);
+  const attention =
+    (Number(counts.critical) || 0) +
+    (Number(counts.warning) || 0) +
+    (Number(counts.attention) || 0);
   if (attention <= 0) return "";
   return `${attention} attention`;
 }
@@ -124,28 +139,28 @@ export function aggregateStatusFromNodes(nodes = []) {
       status: "unmonitored",
       count: 0,
       breakdown: buildStatusBreakdown([]),
-      breakdownLabel: ""
+      breakdownLabel: "",
     };
   }
-  const normalized = list.map(node => normalizeAggregateStatus(node.status));
+  const normalized = list.map((node) => normalizeAggregateStatus(node.status));
   const breakdown = buildStatusBreakdown(list);
   let status = "unmonitored";
-  if (normalized.some(value => value === "critical")) {
+  if (normalized.some((value) => value === "critical")) {
     status = "critical";
-  } else if (normalized.some(value => value === "warning")) {
+  } else if (normalized.some((value) => value === "warning")) {
     status = "warning";
-  } else if (normalized.some(value => value === "ok")) {
+  } else if (normalized.some((value) => value === "ok")) {
     status = "ok";
   }
   return {
     status,
     count: list.length,
     breakdown,
-    breakdownLabel: formatStatusBreakdown(breakdown)
+    breakdownLabel: formatStatusBreakdown(breakdown),
   };
 }
 export function aggregateCategoryNode(type, nodes = []) {
-  const list = Array.isArray(nodes) ? nodes.filter(node => node.type === type) : [];
+  const list = Array.isArray(nodes) ? nodes.filter((node) => node.type === type) : [];
   const agg = aggregateStatusFromNodes(list);
   return {
     id: `category-${type}`,
@@ -157,7 +172,7 @@ export function aggregateCategoryNode(type, nodes = []) {
     items: list,
     subtitle: agg.breakdownLabel,
     statusBreakdown: agg.breakdown,
-    isCategory: true
+    isCategory: true,
   };
 }
 export function normalizeDisplayType(type) {
@@ -176,11 +191,11 @@ export function resolveInfraNodeStatus(equipment, summaries = {}, options = {}) 
   const monitorStatus = resolveEquipmentMonitorStatus(equipment, summary, {
     checkmkEnabled,
     isMappable: mappable,
-    isMapped
+    isMapped,
   });
   return mapMonitorStatusToInfraStatus(monitorStatus, {
     isRmmManaged,
-    isMapped
+    isMapped,
   });
 }
 export function equipmentToInfraNode(equipment, summaries, options = {}) {
@@ -191,7 +206,7 @@ export function equipmentToInfraNode(equipment, summaries, options = {}) {
     type: displayType,
     status: resolveInfraNodeStatus(equipment, summaries, options),
     equipment,
-    subtitle: equipment.ip || equipment.location || ""
+    subtitle: equipment.ip || equipment.location || "",
   };
 }
 export function backupToInfraNode(instance) {
@@ -209,58 +224,54 @@ export function backupToInfraNode(instance) {
     type: "Backup",
     status,
     subtitle,
-    equipment: null
+    equipment: null,
   };
 }
-export function buildInfraMapModel({
-  equipment = [],
-  summaries = {},
-  checkmkEnabled = true
-} = {}) {
+export function buildInfraMapModel({ equipment = [], summaries = {}, checkmkEnabled = true } = {}) {
   const infraOptions = {
-    checkmkEnabled
+    checkmkEnabled,
   };
-  const nodes = equipment.map(eq => equipmentToInfraNode(eq, summaries, infraOptions));
+  const nodes = equipment.map((eq) => equipmentToInfraNode(eq, summaries, infraOptions));
   nodes.sort((a, b) => {
     const ai = TYPE_ORDER.indexOf(a.type);
     const bi = TYPE_ORDER.indexOf(b.type);
     if (ai !== bi) return (ai === -1 ? 99 : ai) - (bi === -1 ? 99 : bi);
     return (a.name || "").localeCompare(b.name || "", "fr");
   });
-  const zones = INFRA_ZONES.map(zone => ({
+  const zones = INFRA_ZONES.map((zone) => ({
     ...zone,
-    nodes: nodes.filter(node => zone.types.includes(node.type))
-  })).filter(zone => zone.nodes.length > 0);
+    nodes: nodes.filter((node) => zone.types.includes(node.type)),
+  })).filter((zone) => zone.nodes.length > 0);
   const counts = {
     total: nodes.length,
-    critical: nodes.filter(n => n.status === "critical").length,
-    warning: nodes.filter(n => n.status === "warning").length,
-    ok: nodes.filter(n => n.status === "ok" || n.status === "neutral").length,
-    issues: nodes.filter(n => n.status === "critical" || n.status === "warning").length,
-    unmonitored: nodes.filter(n => n.status === "unmonitored" || n.status === "no_data").length
+    critical: nodes.filter((n) => n.status === "critical").length,
+    warning: nodes.filter((n) => n.status === "warning").length,
+    ok: nodes.filter((n) => n.status === "ok" || n.status === "neutral").length,
+    issues: nodes.filter((n) => n.status === "critical" || n.status === "warning").length,
+    unmonitored: nodes.filter((n) => n.status === "unmonitored" || n.status === "no_data").length,
   };
   return {
     zones,
     nodes,
-    counts
+    counts,
   };
 }
 export const INFRA_STATUS_META = {
   attention: {
     label: "Needs attention",
     color: "#c2410c",
-    soft: "rgba(234, 88, 12, 0.38)"
+    soft: "rgba(234, 88, 12, 0.38)",
   },
   clear: {
     label: "Nothing to report",
     color: "#0f766e",
-    soft: "rgba(13, 148, 136, 0.26)"
+    soft: "rgba(13, 148, 136, 0.26)",
   },
   disabled: {
     label: "Disabled",
     color: "#94a3b8",
-    soft: "rgba(148, 163, 184, 0.3)"
-  }
+    soft: "rgba(148, 163, 184, 0.3)",
+  },
 };
 export function getInfraStatusMeta(status) {
   return INFRA_STATUS_META[toInfraDisplayStatus(status)] || INFRA_STATUS_META.disabled;

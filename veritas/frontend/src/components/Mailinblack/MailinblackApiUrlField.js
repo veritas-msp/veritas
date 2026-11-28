@@ -5,7 +5,7 @@ import {
   buildMailinblackInstanceUrl,
   buildMailinblackUrlFromSlug,
   normalizeMailinblackApiUrl,
-  parseMailinblackApiUrl
+  parseMailinblackApiUrl,
 } from "../../utils/mailinblackUrl";
 import formStyles from "../EnterprisesPage/EnterpriseFormModal.module.css";
 
@@ -22,16 +22,16 @@ export default function MailinblackApiUrlField({
   onChange,
   disabled = false,
   variant = "dedicated",
-  labels = {}
+  labels = {},
 }) {
   const parsed = useMemo(() => parseMailinblackApiUrl(value), [value]);
   const [urlKind, setUrlKind] = useState(() =>
-    variant === "admin" ? (parsed.kind === "partner" ? "partner" : "instance") : "instance"
+    variant === "admin" ? (parsed.kind === "partner" ? "partner" : "instance") : "instance",
   );
   const [region, setRegion] = useState(parsed.region || "fr");
   const [instanceNumber, setInstanceNumber] = useState(parsed.number || "");
   const [customSlug, setCustomSlug] = useState(
-    parsed.region === "custom" || parsed.kind === "custom" ? parsed.slug || "" : ""
+    parsed.region === "custom" || parsed.kind === "custom" ? parsed.slug || "" : "",
   );
 
   useEffect(() => {
@@ -46,7 +46,7 @@ export default function MailinblackApiUrlField({
     }
   }, [value, variant]);
 
-  const emit = nextUrl => {
+  const emit = (nextUrl) => {
     onChange?.(normalizeMailinblackApiUrl(nextUrl) || nextUrl?.trim() || "");
   };
 
@@ -88,7 +88,7 @@ export default function MailinblackApiUrlField({
             className={formStyles.input}
             value={urlKind}
             disabled={disabled}
-            onChange={e => {
+            onChange={(e) => {
               const next = e.target.value;
               if (next === "partner") {
                 applyPartner();
@@ -117,22 +117,18 @@ export default function MailinblackApiUrlField({
               className={formStyles.input}
               value={region}
               disabled={disabled}
-              onChange={e => {
+              onChange={(e) => {
                 const next = e.target.value;
                 setRegion(next);
                 if (next === "custom") {
-                  applyInstance(
-                    "custom",
-                    "",
-                    customSlug || `mibc-fr-${instanceNumber || "XX"}`
-                  );
+                  applyInstance("custom", "", customSlug || `mibc-fr-${instanceNumber || "XX"}`);
                 } else {
                   setCustomSlug("");
                   applyInstance(next, instanceNumber, "");
                 }
               }}
             >
-              {regionOptions.map(opt => (
+              {regionOptions.map((opt) => (
                 <option key={opt.value} value={opt.value}>
                   {opt.label}
                 </option>
@@ -155,7 +151,7 @@ export default function MailinblackApiUrlField({
                 autoComplete="off"
                 data-lpignore="true"
                 data-1p-ignore
-                onChange={e => {
+                onChange={(e) => {
                   const slug = e.target.value;
                   setCustomSlug(slug);
                   applyInstance("custom", "", slug);
@@ -178,7 +174,7 @@ export default function MailinblackApiUrlField({
                 autoComplete="off"
                 data-lpignore="true"
                 data-1p-ignore
-                onChange={e => {
+                onChange={(e) => {
                   const digits = e.target.value.replace(/\D/g, "").slice(0, 3);
                   setInstanceNumber(digits);
                   applyInstance(region, digits, "");
@@ -209,7 +205,7 @@ export default function MailinblackApiUrlField({
           autoComplete="off"
           data-lpignore="true"
           data-1p-ignore
-          onChange={e => {
+          onChange={(e) => {
             const next = e.target.value;
             const parsedNext = parseMailinblackApiUrl(next);
             if (variant === "admin" && parsedNext.kind === "partner") {

@@ -7,7 +7,7 @@ const MFA_ENROLLMENT_COPY = {
       hint: "Cette invitation s'affiche une seule fois après votre connexion, tant que le MFA n'est pas activé.",
       configure: "Configurer le MFA",
       later: "Plus tard",
-      loading: "Chargement…"
+      loading: "Chargement…",
     },
     setup: {
       title: "Scannez le QR code",
@@ -16,12 +16,12 @@ const MFA_ENROLLMENT_COPY = {
       codePlaceholder: "000000",
       activate: "Activer le MFA",
       verifying: "Vérification…",
-      back: "Retour"
+      back: "Retour",
     },
     qrAlt: "QR code MFA",
     toasts: {
-      enabled: "Authentification à deux facteurs activée."
-    }
+      enabled: "Authentification à deux facteurs activée.",
+    },
   },
   en: {
     prompt: {
@@ -30,7 +30,7 @@ const MFA_ENROLLMENT_COPY = {
       hint: "This prompt appears once after you sign in, until MFA is enabled.",
       configure: "Set up MFA",
       later: "Later",
-      loading: "Loading…"
+      loading: "Loading…",
     },
     setup: {
       title: "Scan the QR code",
@@ -39,12 +39,12 @@ const MFA_ENROLLMENT_COPY = {
       codePlaceholder: "000000",
       activate: "Enable MFA",
       verifying: "Verifying…",
-      back: "Back"
+      back: "Back",
     },
     qrAlt: "MFA QR code",
     toasts: {
-      enabled: "Two-factor authentication has been enabled."
-    }
+      enabled: "Two-factor authentication has been enabled.",
+    },
   },
   de: {
     prompt: {
@@ -53,7 +53,7 @@ const MFA_ENROLLMENT_COPY = {
       hint: "Diese Aufforderung erscheint einmal nach der Anmeldung, bis MFA aktiviert ist.",
       configure: "MFA einrichten",
       later: "Später",
-      loading: "Laden…"
+      loading: "Laden…",
     },
     setup: {
       title: "QR-Code scannen",
@@ -62,12 +62,12 @@ const MFA_ENROLLMENT_COPY = {
       codePlaceholder: "000000",
       activate: "MFA aktivieren",
       verifying: "Überprüfung…",
-      back: "Zurück"
+      back: "Zurück",
     },
     qrAlt: "MFA-QR-Code",
     toasts: {
-      enabled: "Zwei-Faktor-Authentifizierung wurde aktiviert."
-    }
+      enabled: "Zwei-Faktor-Authentifizierung wurde aktiviert.",
+    },
   },
   it: {
     prompt: {
@@ -76,7 +76,7 @@ const MFA_ENROLLMENT_COPY = {
       hint: "Questo invito viene mostrato una sola volta dopo l'accesso, finché il MFA non è attivo.",
       configure: "Configura MFA",
       later: "Più tardi",
-      loading: "Caricamento…"
+      loading: "Caricamento…",
     },
     setup: {
       title: "Scansiona il codice QR",
@@ -85,12 +85,12 @@ const MFA_ENROLLMENT_COPY = {
       codePlaceholder: "000000",
       activate: "Attiva MFA",
       verifying: "Verifica…",
-      back: "Indietro"
+      back: "Indietro",
     },
     qrAlt: "Codice QR MFA",
     toasts: {
-      enabled: "Autenticazione a due fattori attivata."
-    }
+      enabled: "Autenticazione a due fattori attivata.",
+    },
   },
   es: {
     prompt: {
@@ -99,7 +99,7 @@ const MFA_ENROLLMENT_COPY = {
       hint: "Este aviso se muestra una sola vez después de iniciar sesión, hasta que el MFA esté activado.",
       configure: "Configurar MFA",
       later: "Más tarde",
-      loading: "Cargando…"
+      loading: "Cargando…",
     },
     setup: {
       title: "Escanee el código QR",
@@ -108,12 +108,12 @@ const MFA_ENROLLMENT_COPY = {
       codePlaceholder: "000000",
       activate: "Activar MFA",
       verifying: "Verificando…",
-      back: "Volver"
+      back: "Volver",
     },
     qrAlt: "Código QR MFA",
     toasts: {
-      enabled: "Autenticación de dos factores activada."
-    }
-  }
+      enabled: "Autenticación de dos factores activada.",
+    },
+  },
 };
 export const getMfaEnrollmentCopy = createLocaleGetter(MFA_ENROLLMENT_COPY);

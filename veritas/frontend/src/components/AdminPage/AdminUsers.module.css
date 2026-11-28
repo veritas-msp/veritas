@@ -1,4 +1,3 @@
-
 .shell {
   flex: 1 1 auto;
   min-height: 0;
@@ -184,7 +183,6 @@
   overflow: auto;
 }
 
-
 .toolRow {
   display: flex;
   align-items: center;
@@ -259,8 +257,9 @@
   white-space: nowrap;
 }
 
-.addBtn:hover { background: #234f96; }
-
+.addBtn:hover {
+  background: #234f96;
+}
 
 .tableWrap {
   flex: 1;
@@ -320,7 +319,9 @@
   background: var(--msp-surface-3);
 }
 
-.table tbody tr:last-child td { border-bottom: none; }
+.table tbody tr:last-child td {
+  border-bottom: none;
+}
 
 .table tbody tr {
   cursor: default;
@@ -355,7 +356,9 @@
   text-transform: uppercase;
 }
 
-.userInfo { min-width: 0; }
+.userInfo {
+  min-width: 0;
+}
 
 .userEmail {
   font-weight: 600;
@@ -387,20 +390,34 @@
   flex-shrink: 0;
 }
 
-.statusActive .statusDot { background: #22c55e; }
-.statusActive { color: #15803d; }
+.statusActive .statusDot {
+  background: #22c55e;
+}
+.statusActive {
+  color: #15803d;
+}
 
-.statusInactive .statusDot { background: #d1d5db; }
-.statusInactive { color: var(--msp-muted-light); }
+.statusInactive .statusDot {
+  background: #d1d5db;
+}
+.statusInactive {
+  color: var(--msp-muted-light);
+}
 
 .mfaIcon {
   font-size: 0.95rem;
   flex-shrink: 0;
 }
 
-.mfaEnabled { color: #15803d; }
-.mfaPending { color: #b45309; }
-.mfaOff { color: var(--msp-muted-light); }
+.mfaEnabled {
+  color: #15803d;
+}
+.mfaPending {
+  color: #b45309;
+}
+.mfaOff {
+  color: var(--msp-muted-light);
+}
 
 .mfaPanel {
   display: flex;
@@ -587,7 +604,9 @@
   color: var(--msp-muted-light);
   cursor: pointer;
   font-size: 1rem;
-  transition: background 0.12s, color 0.12s;
+  transition:
+    background 0.12s,
+    color 0.12s;
 }
 
 .actionBtn:hover {
@@ -599,7 +618,6 @@
   background: #fef2f2;
   color: #dc2626;
 }
-
 
 .pager {
   display: flex;
@@ -614,7 +632,8 @@
   overflow-x: auto;
 }
 
-.pagerLeft, .pagerRight {
+.pagerLeft,
+.pagerRight {
   display: flex;
   align-items: center;
   gap: 8px;
@@ -670,7 +689,6 @@
   opacity: 0.4;
   cursor: not-allowed;
 }
-
 
 .listShell {
   flex: 1;
@@ -863,7 +881,10 @@
   font-weight: 600;
   font-family: inherit;
   cursor: pointer;
-  transition: background 0.12s, color 0.12s, border-color 0.12s;
+  transition:
+    background 0.12s,
+    color 0.12s,
+    border-color 0.12s;
 }
 
 .profileCardBtn:hover:not(:disabled) {
@@ -882,7 +903,6 @@
   border-color: rgba(248, 113, 113, 0.35);
   background: rgba(248, 113, 113, 0.1);
 }
-
 
 .pageAccessLayout {
   display: grid;
@@ -931,7 +951,9 @@
   text-align: left;
   cursor: pointer;
   color: var(--msp-text, #0f1c2e);
-  transition: background 0.12s, color 0.12s;
+  transition:
+    background 0.12s,
+    color 0.12s;
 }
 
 .pageAccessProfileBtn:hover {
@@ -1313,9 +1335,16 @@
 }
 
 @media (max-width: 640px) {
-  .toolRow { flex-direction: column; align-items: stretch; }
-  .search { max-width: none; }
-  .teamsLayout { grid-template-columns: 1fr; }
+  .toolRow {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .search {
+    max-width: none;
+  }
+  .teamsLayout {
+    grid-template-columns: 1fr;
+  }
   .teamsLayoutEmbedded > *:first-child {
     padding-right: 0;
     border-right: none;
@@ -1327,8 +1356,6 @@
     padding-top: 1rem;
   }
 }
-
-
 
 .teamsLayout {
   display: grid;
@@ -1389,7 +1416,9 @@
   cursor: pointer;
   text-align: left;
   font-family: inherit;
-  transition: background 0.12s, color 0.12s;
+  transition:
+    background 0.12s,
+    color 0.12s;
   color: inherit;
 }
 
@@ -1514,11 +1543,17 @@
 }
 
 @media (max-width: 640px) {
-  .toolRow { flex-direction: column; align-items: stretch; }
-  .search { max-width: none; }
-  .profileGrid { grid-template-columns: 1fr; }
+  .toolRow {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .search {
+    max-width: none;
+  }
+  .profileGrid {
+    grid-template-columns: 1fr;
+  }
 }
-
 
 :global(html.dark) .tableWrap,
 :global(body.dark) .tableWrap,
@@ -1529,9 +1564,15 @@
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
 }
 
-:global(html.dark) .statusActive { color: #4ade80; }
-:global(html.dark) .mfaEnabled { color: #4ade80; }
-:global(html.dark) .mfaPending { color: #fbbf24; }
+:global(html.dark) .statusActive {
+  color: #4ade80;
+}
+:global(html.dark) .mfaEnabled {
+  color: #4ade80;
+}
+:global(html.dark) .mfaPending {
+  color: #fbbf24;
+}
 
 :global(html.dark) .mfaReleaseBtn {
   background: rgba(248, 113, 113, 0.1);

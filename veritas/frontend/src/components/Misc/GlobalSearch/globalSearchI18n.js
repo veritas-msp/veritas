@@ -22,8 +22,8 @@ const GLOBAL_SEARCH_COPY = {
       antivirus: "Antivirus",
       antispam: "Antispam",
       article: "Base de connaissances",
-      agent: "Agents"
-    }
+      agent: "Agents",
+    },
   },
   en: {
     button: "Search",
@@ -46,8 +46,8 @@ const GLOBAL_SEARCH_COPY = {
       antivirus: "Antivirus",
       antispam: "Antispam",
       article: "Knowledge base",
-      agent: "Agents"
-    }
+      agent: "Agents",
+    },
   },
   de: {
     button: "Suche",
@@ -70,8 +70,8 @@ const GLOBAL_SEARCH_COPY = {
       antivirus: "Antivirus",
       antispam: "Antispam",
       article: "Wissensdatenbank",
-      agent: "Agenten"
-    }
+      agent: "Agenten",
+    },
   },
   it: {
     button: "Ricerca",
@@ -94,8 +94,8 @@ const GLOBAL_SEARCH_COPY = {
       antivirus: "Antivirus",
       antispam: "Antispam",
       article: "Knowledge base",
-      agent: "Agenti"
-    }
+      agent: "Agenti",
+    },
   },
   es: {
     button: "Buscar",
@@ -118,9 +118,9 @@ const GLOBAL_SEARCH_COPY = {
       antivirus: "Antivirus",
       antispam: "Antispam",
       article: "Base de conocimiento",
-      agent: "Agentes"
-    }
-  }
+      agent: "Agentes",
+    },
+  },
 };
 
 export const getGlobalSearchCopy = createLocaleGetter(GLOBAL_SEARCH_COPY);
@@ -137,7 +137,7 @@ export const RESULT_TYPE_ICONS = {
   antivirus: "mdi:shield-bug-outline",
   antispam: "mdi:email-lock-outline",
   article: "mdi:book-open-page-variant-outline",
-  agent: "mdi:account-tie-outline"
+  agent: "mdi:account-tie-outline",
 };
 
 export const RESULT_TYPE_ORDER = [
@@ -152,5 +152,5 @@ export const RESULT_TYPE_ORDER = [
   "antivirus",
   "antispam",
   "article",
-  "agent"
+  "agent",
 ];

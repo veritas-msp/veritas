@@ -31,7 +31,7 @@ export default function BackupOverviewPanel({
   addInstanceLabel = "Ajouter une instance",
   addJobLabel = "Ajouter un job",
   addJobDisabledHint = "Ajoutez d’abord une instance",
-  editLabel = "Éditer"
+  editLabel = "Éditer",
 }) {
   const [search, setSearch] = useState("");
   const [choiceOpen, setChoiceOpen] = useState(false);
@@ -40,12 +40,13 @@ export default function BackupOverviewPanel({
   const jobList = Array.isArray(jobs) ? jobs : [];
   const canAddAnything = Boolean(onAddInstance || onAddJob);
 
-  const jobSearchLabel = searchPlaceholder === "Rechercher…" ? "Rechercher une sauvegarde…" : searchPlaceholder;
+  const jobSearchLabel =
+    searchPlaceholder === "Rechercher…" ? "Rechercher une sauvegarde…" : searchPlaceholder;
 
   const filteredJobs = useMemo(() => {
     const query = search.trim().toLowerCase();
     if (!query) return jobList;
-    return jobList.filter(job => {
+    return jobList.filter((job) => {
       const haystack = [
         job?.nom,
         job?.instanceLogiciel,
@@ -57,7 +58,7 @@ export default function BackupOverviewPanel({
         job?.horaire,
         job?.retention,
         job?.isMapped ? "mappé mapped oui" : "non",
-        formatDateTime(job?.last_backup_date)
+        formatDateTime(job?.last_backup_date),
       ]
         .filter(Boolean)
         .join(" ")
@@ -69,16 +70,16 @@ export default function BackupOverviewPanel({
   const filteredInstances = useMemo(() => {
     const query = search.trim().toLowerCase();
     if (!query) return instanceList;
-    return instanceList.filter(item => {
+    return instanceList.filter((item) => {
       const haystack = [
         item?.logiciel,
         item?.server,
         item?.version,
         item?.expiration,
         item?.jobsCount,
-        item?.mappedJobsCount
+        item?.mappedJobsCount,
       ]
-        .filter(v => v != null && v !== "")
+        .filter((v) => v != null && v !== "")
         .join(" ")
         .toLowerCase();
       return haystack.includes(query);
@@ -97,7 +98,7 @@ export default function BackupOverviewPanel({
               type="text"
               className={equipStyles.embeddedSearchInput}
               value={search}
-              onChange={event => setSearch(event.target.value)}
+              onChange={(event) => setSearch(event.target.value)}
               placeholder={view === "instances" ? "Rechercher une instance…" : jobSearchLabel}
               aria-label={view === "instances" ? "Rechercher une instance…" : jobSearchLabel}
             />
@@ -114,7 +115,11 @@ export default function BackupOverviewPanel({
           </div>
         </div>
         <div className={equipStyles.embeddedToolbarSlotCenter}>
-          <div className={mapStyles.backupViewSwitch} role="tablist" aria-label="Affichage de la sauvegarde">
+          <div
+            className={mapStyles.backupViewSwitch}
+            role="tablist"
+            aria-label="Affichage de la sauvegarde"
+          >
             <button
               type="button"
               role="tab"
@@ -138,18 +143,18 @@ export default function BackupOverviewPanel({
           </div>
         </div>
         <div className={equipStyles.embeddedToolbarSlotEnd}>
-            {toolbar}
-            {canAddAnything ? (
-              <button
-                type="button"
-                className={mapStyles.backupTableAddBtn}
-                onClick={() => setChoiceOpen(true)}
-                title="Ajouter"
-                aria-label="Ajouter une instance ou un job"
-              >
-                <Icon icon="mdi:plus" aria-hidden />
-              </button>
-            ) : null}
+          {toolbar}
+          {canAddAnything ? (
+            <button
+              type="button"
+              className={mapStyles.backupTableAddBtn}
+              onClick={() => setChoiceOpen(true)}
+              title="Ajouter"
+              aria-label="Ajouter une instance ou un job"
+            >
+              <Icon icon="mdi:plus" aria-hidden />
+            </button>
+          ) : null}
         </div>
       </div>
 

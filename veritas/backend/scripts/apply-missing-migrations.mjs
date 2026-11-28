@@ -1,12 +1,13 @@
 import dotenv from "dotenv";
 import { pool } from "../database/db.js";
-import { INCREMENTAL_TABLE_CHECKS, verifyIncrementalTables } from "../utils/incrementalAvrilMigrations.js";
+import {
+  INCREMENTAL_TABLE_CHECKS,
+  verifyIncrementalTables,
+} from "../utils/incrementalAvrilMigrations.js";
 import { runPostSetupSchemaMigrations } from "../services/runPostSetupSchemaMigrations.js";
 dotenv.config();
 async function tableExists(name) {
-  const {
-    rows
-  } = await pool.query(`SELECT to_regclass($1) AS reg`, [`public.${name}`]);
+  const { rows } = await pool.query(`SELECT to_regclass($1) AS reg`, [`public.${name}`]);
   return Boolean(rows[0]?.reg);
 }
 try {

@@ -4,7 +4,11 @@
 
 .accentBar {
   height: 3px;
-  background: linear-gradient(90deg, var(--msp-accent, #2b5fab), color-mix(in srgb, var(--msp-accent, #2b5fab) 40%, #fff));
+  background: linear-gradient(
+    90deg,
+    var(--msp-accent, #2b5fab),
+    color-mix(in srgb, var(--msp-accent, #2b5fab) 40%, #fff)
+  );
 }
 
 .headerIcon {
@@ -61,8 +65,12 @@
 }
 
 @keyframes fleetSyncSpin {
-  from { transform: rotate(0deg); }
-  to { transform: rotate(360deg); }
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
 }
 
 .progressBlock {
@@ -101,11 +109,21 @@
   transition: width 0.25s ease;
 }
 
-.tone_ok .progressFill { background: var(--msp-accent, #2b5fab); }
-.tone_warn .progressFill { background: #b45309; }
-.tone_err .progressFill { background: #b91c1c; }
-.tone_muted .progressFill { background: var(--msp-muted, #64748b); }
-.tone_run .progressFill { background: var(--msp-accent, #2b5fab); }
+.tone_ok .progressFill {
+  background: var(--msp-accent, #2b5fab);
+}
+.tone_warn .progressFill {
+  background: #b45309;
+}
+.tone_err .progressFill {
+  background: #b91c1c;
+}
+.tone_muted .progressFill {
+  background: var(--msp-muted, #64748b);
+}
+.tone_run .progressFill {
+  background: var(--msp-accent, #2b5fab);
+}
 
 .progressHint {
   margin: 0;

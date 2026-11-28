@@ -14,7 +14,7 @@ export default function TOIPStep({
   reportPeriod,
   monitoringSyncStatus,
   equipmentCheckMKData,
-  syncingEquipmentKey
+  syncingEquipmentKey,
 }) {
   const rawTOIP = client?.equipements?.TOIP;
   let solutions = [];
@@ -23,14 +23,38 @@ export default function TOIPStep({
   } else if (rawTOIP && Array.isArray(rawTOIP.solutions)) {
     solutions = rawTOIP.solutions;
   }
-  const columns = [{
-    id: "name",
-    label: "Nom",
-    render: sol => sol.logiciel || sol.nom || "Solution TOIP"
-  }, {
-    id: "location",
-    label: "Site",
-    render: sol => sol.site || "-"
-  }];
-  return <InfrastructureEquipmentTable title="TOIP / VOIP" moduleKey="TOIP" equipments={solutions} columns={columns} onOpenComments={onOpenComments} onCreateTicket={onTicketCreatedForEquipment} onOpenCheckMKDetail={onOpenCheckMKDetail} onOpenEquipmentTickets={onOpenEquipmentTickets} clientId={client?.id ?? client?.uuid} onSyncCheckMK={onSyncCheckMK} syncingEquipmentKey={syncingEquipmentKey} commentCounts={commentCounts} ticketCounts={ticketCounts} alertCounts={alertCounts} highlightedEquipmentKey={highlightedEquipmentKey} reportPeriod={reportPeriod} monitoringSyncStatus={monitoringSyncStatus} equipmentCheckMKData={equipmentCheckMKData} />;
+  const columns = [
+    {
+      id: "name",
+      label: "Nom",
+      render: (sol) => sol.logiciel || sol.nom || "Solution TOIP",
+    },
+    {
+      id: "location",
+      label: "Site",
+      render: (sol) => sol.site || "-",
+    },
+  ];
+  return (
+    <InfrastructureEquipmentTable
+      title="TOIP / VOIP"
+      moduleKey="TOIP"
+      equipments={solutions}
+      columns={columns}
+      onOpenComments={onOpenComments}
+      onCreateTicket={onTicketCreatedForEquipment}
+      onOpenCheckMKDetail={onOpenCheckMKDetail}
+      onOpenEquipmentTickets={onOpenEquipmentTickets}
+      clientId={client?.id ?? client?.uuid}
+      onSyncCheckMK={onSyncCheckMK}
+      syncingEquipmentKey={syncingEquipmentKey}
+      commentCounts={commentCounts}
+      ticketCounts={ticketCounts}
+      alertCounts={alertCounts}
+      highlightedEquipmentKey={highlightedEquipmentKey}
+      reportPeriod={reportPeriod}
+      monitoringSyncStatus={monitoringSyncStatus}
+      equipmentCheckMKData={equipmentCheckMKData}
+    />
+  );
 }

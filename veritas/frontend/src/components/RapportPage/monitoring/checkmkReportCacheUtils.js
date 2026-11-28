@@ -3,12 +3,13 @@ export function parseCheckMKResponses(servicesResp, eventsResp, availabilityResp
   const rawEvents = eventsResp?.events ?? eventsResp?.data?.events;
   const events = Array.isArray(rawEvents) ? rawEvents : [];
   const availability = availabilityResp?.availability ?? availabilityResp ?? null;
-  const eventsCount = typeof eventsResp?.events_count === "number" ? eventsResp.events_count : events.length;
+  const eventsCount =
+    typeof eventsResp?.events_count === "number" ? eventsResp.events_count : events.length;
   return {
     services,
     events,
     availability,
-    eventsCount
+    eventsCount,
   };
 }
 export function buildCheckMKCacheEntry(services, events, availability, period = null) {
@@ -17,10 +18,12 @@ export function buildCheckMKCacheEntry(services, events, availability, period = 
     events,
     availability,
     syncedAt: new Date().toISOString(),
-    period: period ? {
-      start: period.start,
-      end: period.end
-    } : null
+    period: period
+      ? {
+          start: period.start,
+          end: period.end,
+        }
+      : null,
   };
 }
 
@@ -43,7 +46,7 @@ export function getCheckmkHostName(item) {
     item?.data?.checkmkHostName,
     item?.data?.checkmkMapping?.checkmk_host_name,
     item?.rawData?.checkmk_host_name,
-    item?.rawData?.checkmkMapping?.checkmk_host_name
+    item?.rawData?.checkmkMapping?.checkmk_host_name,
   );
 }
 
@@ -52,7 +55,7 @@ export function getCheckmkSite(item) {
     item?.checkmk_site,
     item?.checkmkMapping?.checkmk_site,
     item?.data?.checkmk_site,
-    item?.rawData?.checkmk_site
+    item?.rawData?.checkmk_site,
   );
 }
 
@@ -61,7 +64,7 @@ export function getCheckmkServiceName(item) {
     item?.checkmk_service_name,
     item?.checkmkMapping?.checkmk_service_name,
     item?.data?.checkmk_service_name,
-    item?.rawData?.checkmk_service_name
+    item?.rawData?.checkmk_service_name,
   );
 }
 
@@ -72,7 +75,7 @@ export function getCheckmkMapping(item) {
     is_active: item?.checkmkMapping?.is_active !== false,
     checkmk_host_name: hostName,
     checkmk_site: getCheckmkSite(item),
-    checkmk_service_name: getCheckmkServiceName(item)
+    checkmk_service_name: getCheckmkServiceName(item),
   };
 }
 
@@ -86,12 +89,12 @@ export function preserveCheckmkMappingsOnEquipements(previous = {}, next = {}) {
   if (!next || typeof next !== "object") return next;
   const prev = previous && typeof previous === "object" ? previous : {};
   const merged = { ...next };
-  Object.keys(merged).forEach(key => {
+  Object.keys(merged).forEach((key) => {
     if (!Array.isArray(merged[key]) || !Array.isArray(prev[key])) return;
     const prevById = new Map(
-      prev[key].filter(item => item?.id != null).map(item => [String(item.id), item])
+      prev[key].filter((item) => item?.id != null).map((item) => [String(item.id), item]),
     );
-    merged[key] = merged[key].map(item => {
+    merged[key] = merged[key].map((item) => {
       const prior = item?.id != null ? prevById.get(String(item.id)) : null;
       if (!prior) return item;
       const hostName = getCheckmkHostName(item) || getCheckmkHostName(prior);
@@ -100,11 +103,11 @@ export function preserveCheckmkMappingsOnEquipements(previous = {}, next = {}) {
         ...item,
         checkmk_host_name: getCheckmkHostName(item) || hostName,
         checkmk_site: getCheckmkSite(item) ?? getCheckmkSite(prior),
-        checkmk_service_name: getCheckmkServiceName(item) ?? getCheckmkServiceName(prior)
+        checkmk_service_name: getCheckmkServiceName(item) ?? getCheckmkServiceName(prior),
       };
       return {
         ...nextItem,
-        checkmkMapping: getCheckmkMapping(nextItem)
+        checkmkMapping: getCheckmkMapping(nextItem),
       };
     });
   });
@@ -125,7 +128,7 @@ const CHECKMK_REPORT_EQUIPMENT_KEYS = new Set([
   "BorneWifi",
   "Alimentation",
   "Routeur",
-  "TOIP"
+  "TOIP",
 ]);
 
 function collectEquipmentLists(equipements = {}) {
@@ -155,7 +158,7 @@ export function collectCheckMKMappedEquipment(equipements = {}) {
   const seen = new Set();
   const mappings = [];
   collectEquipmentLists(eq).forEach(({ familyKey, items }) => {
-    items.forEach(item => {
+    items.forEach((item) => {
       if (!isEquipmentMappedForCheckMK(item)) return;
       const hostName = getCheckmkHostName(item);
       if (!hostName) return;
@@ -168,24 +171,19 @@ export function collectCheckMKMappedEquipment(equipements = {}) {
         checkmk_host_name: hostName,
         checkmk_site: getCheckmkSite(item),
         familyKey,
-        item
+        item,
       });
     });
   });
   return mappings;
 }
-export function computeCheckMKEquipmentStatus({
-  services,
-  events,
-  availability,
-  eventsCount
-}) {
+export function computeCheckMKEquipmentStatus({ services, events, availability, eventsCount }) {
   const criticalCount = eventsCount ?? (Array.isArray(events) ? events.length : 0);
   const up = availability != null && typeof availability.up === "number" ? availability.up : null;
   if (up == null && criticalCount === 0 && services.length === 0) return "unsynced";
   if (up != null && up < 95) return "critical";
   if (criticalCount >= 5) return "critical";
-  if (up != null && up < 99 || criticalCount > 0) return "warn";
+  if ((up != null && up < 99) || criticalCount > 0) return "warn";
   return "ok";
 }
 export function resolveCheckMKEquipmentKey(item, equipmentKey) {
@@ -209,9 +207,16 @@ export function countCheckMKMonitoredServices(cached) {
 }
 export function isCheckMKCacheValidForPeriod(cachedPeriod, reportStartDate, reportEndDate) {
   if (!cachedPeriod) return false;
-  return cachedPeriod.reportStartDate === reportStartDate && cachedPeriod.reportEndDate === reportEndDate;
+  return (
+    cachedPeriod.reportStartDate === reportStartDate && cachedPeriod.reportEndDate === reportEndDate
+  );
 }
-export function buildCheckMKReportSnapshot(equipmentData, equipmentStatus, reportStartDate, reportEndDate) {
+export function buildCheckMKReportSnapshot(
+  equipmentData,
+  equipmentStatus,
+  reportStartDate,
+  reportEndDate,
+) {
   // Persist a slim snapshot: full CheckMK event dumps easily exceed reverse-proxy body limits (413).
   const slimEquipmentData = {};
   const source = equipmentData && typeof equipmentData === "object" ? equipmentData : {};
@@ -223,16 +228,20 @@ export function buildCheckMKReportSnapshot(equipmentData, equipmentStatus, repor
     slimEquipmentData[key] = {
       syncedAt: entry.syncedAt || null,
       period: entry.period || null,
-      eventsCount: Array.isArray(entry.events) ? entry.events.length : (Number(entry.eventsCount) || 0),
-      servicesCount: Array.isArray(entry.services) ? entry.services.length : (Number(entry.servicesCount) || 0),
-      hasAvailability: Boolean(entry.availability)
+      eventsCount: Array.isArray(entry.events)
+        ? entry.events.length
+        : Number(entry.eventsCount) || 0,
+      servicesCount: Array.isArray(entry.services)
+        ? entry.services.length
+        : Number(entry.servicesCount) || 0,
+      hasAvailability: Boolean(entry.availability),
     };
   }
   return {
     reportStartDate: reportStartDate || null,
     reportEndDate: reportEndDate || null,
     equipmentData: slimEquipmentData,
-    equipmentStatus: equipmentStatus && typeof equipmentStatus === "object" ? equipmentStatus : {}
+    equipmentStatus: equipmentStatus && typeof equipmentStatus === "object" ? equipmentStatus : {},
   };
 }
 function parseCheckMKEventDate(event) {
@@ -262,10 +271,14 @@ function parseCheckMKEventDate(event) {
   return null;
 }
 function getCheckMKEventServiceLabel(event) {
-  return String(event?.service || event?.service_description || event?.display_name || event?.description || "").trim();
+  return String(
+    event?.service || event?.service_description || event?.display_name || event?.description || "",
+  ).trim();
 }
 function getCheckMKEventMessage(event) {
-  return String(event?.message || event?.plugin_output || event?.text || event?.output || "").trim();
+  return String(
+    event?.message || event?.plugin_output || event?.text || event?.output || "",
+  ).trim();
 }
 export function isCheckMKNoiseEvent(event) {
   const service = getCheckMKEventServiceLabel(event);
@@ -287,7 +300,7 @@ export function isCheckMKNoiseEvent(event) {
 }
 export function filterCheckMKNoiseEvents(events = []) {
   if (!Array.isArray(events)) return [];
-  return events.filter(event => !isCheckMKNoiseEvent(event));
+  return events.filter((event) => !isCheckMKNoiseEvent(event));
 }
 export function parseReportPeriodBounds(reportPeriod = {}) {
   const startRaw = reportPeriod?.start || reportPeriod?.startTime;
@@ -299,29 +312,32 @@ export function parseReportPeriodBounds(reportPeriod = {}) {
   if (Number.isNaN(start.getTime()) || Number.isNaN(end.getTime())) return null;
   return {
     start,
-    end
+    end,
   };
 }
-export function filterCheckMKEventsForReportPeriod(events, reportPeriod, {
-  criticalOnly = false
-} = {}) {
+export function filterCheckMKEventsForReportPeriod(
+  events,
+  reportPeriod,
+  { criticalOnly = false } = {},
+) {
   const bounds = parseReportPeriodBounds(reportPeriod);
   if (!bounds || !Array.isArray(events)) return Array.isArray(events) ? events : [];
-  const filtered = events.filter(event => {
+  const filtered = events.filter((event) => {
     const eventDate = parseCheckMKEventDate(event);
     if (!eventDate) return false;
     return eventDate >= bounds.start && eventDate <= bounds.end;
   });
   if (criticalOnly) {
-    return filterCheckMKNoiseEvents(filtered.filter(event => Number(event?.state) === 2));
+    return filterCheckMKNoiseEvents(filtered.filter((event) => Number(event?.state) === 2));
   }
   return filterCheckMKNoiseEvents(filtered);
 }
 export function deriveServicesFromPeriodEvents(events = []) {
   const byService = new Map();
-  events.forEach(event => {
+  events.forEach((event) => {
     if (isCheckMKNoiseEvent(event)) return;
-    const name = event?.service || event?.service_description || event?.display_name || event?.description;
+    const name =
+      event?.service || event?.service_description || event?.display_name || event?.description;
     if (!name) return;
     const state = typeof event.state === "number" ? event.state : Number(event.state) || 2;
     const previous = byService.get(name);
@@ -329,7 +345,7 @@ export function deriveServicesFromPeriodEvents(events = []) {
       byService.set(name, {
         description: name,
         display_name: name,
-        state
+        state,
       });
     }
   });
@@ -338,12 +354,13 @@ export function deriveServicesFromPeriodEvents(events = []) {
 export function filterCheckMKDisplayData(preLoadedData, reportPeriod) {
   if (!preLoadedData) return null;
   const periodEvents = filterCheckMKEventsForReportPeriod(preLoadedData.events, reportPeriod);
-  const events = periodEvents.filter(event => Number(event?.state) === 2);
+  const events = periodEvents.filter((event) => Number(event?.state) === 2);
   const cachedServices = Array.isArray(preLoadedData.services) ? preLoadedData.services : [];
-  const services = cachedServices.length > 0 ? cachedServices : deriveServicesFromPeriodEvents(periodEvents);
+  const services =
+    cachedServices.length > 0 ? cachedServices : deriveServicesFromPeriodEvents(periodEvents);
   return {
     ...preLoadedData,
     events,
-    services
+    services,
   };
 }

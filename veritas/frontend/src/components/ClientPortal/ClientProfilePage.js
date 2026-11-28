@@ -9,8 +9,23 @@ import { fetchPortalContact, updatePortalContact } from "../../api/clientPortalP
 import AvatarEditor from "../shared/UserAvatar/AvatarEditor";
 import UserAvatar from "../shared/UserAvatar/UserAvatar";
 import ContactCommunicationsEditor from "../ContactsPage/ContactCommunicationsEditor";
-import { Modal, ModalFooter, ModalForm, IconField, Input, BtnIcon, Btn } from "../AdminPage/AdminUi";
-import { enforcePrimaryCommunications, getPrimaryCommunicationValue, hasIncompleteCommunications, normalizeContactCommunications, sortCommunicationsByType, syncLegacyContactFields } from "../../utils/contactCommunications";
+import {
+  Modal,
+  ModalFooter,
+  ModalForm,
+  IconField,
+  Input,
+  BtnIcon,
+  Btn,
+} from "../AdminPage/AdminUi";
+import {
+  enforcePrimaryCommunications,
+  getPrimaryCommunicationValue,
+  hasIncompleteCommunications,
+  normalizeContactCommunications,
+  sortCommunicationsByType,
+  syncLegacyContactFields,
+} from "../../utils/contactCommunications";
 import { getCommunicationTypeDefLocalized } from "../ContactsPage/contactFormModalI18n";
 import { validateContactCommunicationsLocalized } from "../ContactsPage/contactFormModalI18n";
 import { getClientPortalCopy } from "./clientPortalI18n";
@@ -43,11 +58,7 @@ function resolvePrimaryEmail(source) {
   return getPrimaryCommunicationValue(normalizeContactCommunications(source || {}), "email");
 }
 export default function ClientProfilePage() {
-  const {
-    user: authUser,
-    patchUser,
-    setMfaEnabledFlag
-  } = useAuthContext();
+  const { user: authUser, patchUser, setMfaEnabledFlag } = useAuthContext();
   const locale = useAppLocale();
   const copy = useMemo(() => getClientPortalCopy(locale), [locale]);
   const appearanceCopy = useMemo(() => getThemeAppearanceCopy(locale), [locale]);
@@ -91,14 +102,17 @@ export default function ClientProfilePage() {
   useEffect(() => {
     loadProfile();
   }, [loadProfile]);
-  const displayCommunications = useMemo(() => sortCommunicationsByType(normalizeContactCommunications(contact || {})), [contact]);
-  const handleAvatarUpdated = avatar => {
-    setProfile(prev => ({
+  const displayCommunications = useMemo(
+    () => sortCommunicationsByType(normalizeContactCommunications(contact || {})),
+    [contact],
+  );
+  const handleAvatarUpdated = (avatar) => {
+    setProfile((prev) => ({
       ...(prev || {}),
-      avatar: avatar || undefined
+      avatar: avatar || undefined,
     }));
     patchUser?.({
-      avatar: avatar || undefined
+      avatar: avatar || undefined,
     });
   };
   const displayName = profile?.username?.trim() || profile?.email || authUser?.email || "-";
@@ -128,12 +142,12 @@ export default function ClientProfilePage() {
     setSaving(true);
     try {
       await updateUsername(profile.id, value);
-      setProfile(prev => ({
+      setProfile((prev) => ({
         ...(prev || {}),
-        username: value
+        username: value,
       }));
       patchUser?.({
-        username: value
+        username: value,
       });
       toast.success(t.toast.usernameUpdated);
       setUsernameModal(false);
@@ -193,7 +207,7 @@ export default function ClientProfilePage() {
       setMfaBusy(false);
     }
   };
-  const performSaveContact = async communications => {
+  const performSaveContact = async (communications) => {
     setSaving(true);
     try {
       const payload = await updatePortalContact(communications);
@@ -204,12 +218,12 @@ export default function ClientProfilePage() {
       setPortalEmailConfirm(null);
       const nextEmail = String(updated?.email || "").trim();
       if (nextEmail) {
-        setProfile(prev => ({
+        setProfile((prev) => ({
           ...(prev || {}),
-          email: nextEmail
+          email: nextEmail,
         }));
         patchUser?.({
-          email: nextEmail
+          email: nextEmail,
         });
       }
       toast.success(t.toast.contactSaved);
@@ -229,16 +243,21 @@ export default function ClientProfilePage() {
       toast.error(commError);
       return;
     }
-    const prepared = enforcePrimaryCommunications(draftCommunications.filter(entry => String(entry.value ?? "").trim()));
+    const prepared = enforcePrimaryCommunications(
+      draftCommunications.filter((entry) => String(entry.value ?? "").trim()),
+    );
     const synced = syncLegacyContactFields(prepared);
     const previousPrimaryEmail = resolvePrimaryEmail(contact);
     const nextPrimaryEmail = String(synced.email || "").trim();
-    const primaryEmailChanged = previousPrimaryEmail && nextPrimaryEmail && previousPrimaryEmail.toLowerCase() !== nextPrimaryEmail.toLowerCase();
+    const primaryEmailChanged =
+      previousPrimaryEmail &&
+      nextPrimaryEmail &&
+      previousPrimaryEmail.toLowerCase() !== nextPrimaryEmail.toLowerCase();
     if (primaryEmailChanged) {
       setPortalEmailConfirm({
         communications: synced.communications,
         previousPrimaryEmail,
-        nextPrimaryEmail
+        nextPrimaryEmail,
       });
       return;
     }
@@ -248,7 +267,8 @@ export default function ClientProfilePage() {
     if (!portalEmailConfirm) return;
     await performSaveContact(portalEmailConfirm.communications);
   };
-  return <div className={`${portalLayout.mainScrollFill} ${portalLayout.portalPage}`}>
+  return (
+    <div className={`${portalLayout.mainScrollFill} ${portalLayout.portalPage}`}>
       <div className={`${portalLayout.portalShell} ${ticketStyles.ticketShell}`}>
         <MspPageHero
           className={pageStyles.portalPageHero}
@@ -256,18 +276,28 @@ export default function ClientProfilePage() {
           title={t.pageTitle}
           subtitle={loading ? copy.common.loading : displayName}
           icon="mdi:account-circle-outline"
-          actions={!loading ? (
-            <div className={pageStyles.profileHeroAvatar}>
-              <UserAvatar user={profile || authUser} name={displayName} size={72} variant="client" />
-            </div>
-          ) : null}
+          actions={
+            !loading ? (
+              <div className={pageStyles.profileHeroAvatar}>
+                <UserAvatar
+                  user={profile || authUser}
+                  name={displayName}
+                  size={72}
+                  variant="client"
+                />
+              </div>
+            ) : null
+          }
         />
 
         <div className={ticketStyles.mainColumn}>
-          {loading ? <div className={layout.stateBox}>
+          {loading ? (
+            <div className={layout.stateBox}>
               <Icon icon="mdi:loading" className={layout.spinning} aria-hidden />
               <span>{t.loadingProfile}</span>
-            </div> : <div className={portalTable.tablePanel}>
+            </div>
+          ) : (
+            <div className={portalTable.tablePanel}>
               <div className={pageStyles.panelContent}>
                 <div className={pageStyles.profileStack}>
                   <section className={pageStyles.profileSection}>
@@ -279,51 +309,92 @@ export default function ClientProfilePage() {
                   <section className={pageStyles.profileSection}>
                     <h2 className={pageStyles.profileSectionTitle}>{t.photoSectionTitle}</h2>
                     <p className={pageStyles.profileSectionDesc}>{t.photoSectionDesc}</p>
-                    <AvatarEditor user={profile || authUser} displayName={displayName} onUpdated={handleAvatarUpdated} />
+                    <AvatarEditor
+                      user={profile || authUser}
+                      displayName={displayName}
+                      onUpdated={handleAvatarUpdated}
+                    />
                   </section>
 
-                  {!contactUnavailable ? <section className={pageStyles.profileSection}>
+                  {!contactUnavailable ? (
+                    <section className={pageStyles.profileSection}>
                       <div className={pageStyles.profileSectionHead}>
                         <div>
                           <h2 className={pageStyles.profileSectionTitle}>{t.coordinatesTitle}</h2>
                           <p className={pageStyles.profileSectionDesc}>{t.coordinatesDesc}</p>
                         </div>
-                        {!editingContact ? <Btn icon="mdi:pencil-outline" variant="ghost" onClick={startEditContact}>
+                        {!editingContact ? (
+                          <Btn icon="mdi:pencil-outline" variant="ghost" onClick={startEditContact}>
                             {t.editCoordinates}
-                          </Btn> : null}
+                          </Btn>
+                        ) : null}
                       </div>
 
-                      {editingContact ? <>
-                          <ContactCommunicationsEditor communications={draftCommunications} onChange={setDraftCommunications} />
+                      {editingContact ? (
+                        <>
+                          <ContactCommunicationsEditor
+                            communications={draftCommunications}
+                            onChange={setDraftCommunications}
+                          />
                           <div className={pageStyles.profileContactActions}>
                             <Btn variant="ghost" onClick={cancelEditContact} disabled={saving}>
                               {t.cancelEdit}
                             </Btn>
-                            <Btn icon="mdi:content-save-outline" onClick={handleSaveContact} disabled={saving || hasIncompleteCommunications(draftCommunications)}>
+                            <Btn
+                              icon="mdi:content-save-outline"
+                              onClick={handleSaveContact}
+                              disabled={saving || hasIncompleteCommunications(draftCommunications)}
+                            >
                               {saving ? copy.common.saving : t.saveCoordinates}
                             </Btn>
                           </div>
-                        </> : displayCommunications.length > 0 ? <div className={contactStyles.coordGrid}>
-                          {displayCommunications.map(entry => {
-                    const typeDef = getCommunicationTypeDefLocalized(entry.type, locale);
-                    const href = entry.type === "email" ? toMailtoHref(entry.value) : entry.type === "telephone" ? toTelHref(entry.value) : null;
-                    return <div key={entry.id} className={contactStyles.coordCard}>
+                        </>
+                      ) : displayCommunications.length > 0 ? (
+                        <div className={contactStyles.coordGrid}>
+                          {displayCommunications.map((entry) => {
+                            const typeDef = getCommunicationTypeDefLocalized(entry.type, locale);
+                            const href =
+                              entry.type === "email"
+                                ? toMailtoHref(entry.value)
+                                : entry.type === "telephone"
+                                  ? toTelHref(entry.value)
+                                  : null;
+                            return (
+                              <div key={entry.id} className={contactStyles.coordCard}>
                                 <span className={contactStyles.coordIconWrap}>
                                   <Icon icon={typeDef.icon} aria-hidden />
                                 </span>
                                 <span className={contactStyles.coordText}>
                                   <span className={contactStyles.coordLabelRow}>
-                                    <span className={contactStyles.coordLabel}>{typeDef.label}</span>
-                                    {entry.isPrimary ? <Icon icon="mdi:star" className={contactStyles.coordFavoriteStar} title={t.coordFavorite} aria-label={t.coordFavorite} /> : null}
+                                    <span className={contactStyles.coordLabel}>
+                                      {typeDef.label}
+                                    </span>
+                                    {entry.isPrimary ? (
+                                      <Icon
+                                        icon="mdi:star"
+                                        className={contactStyles.coordFavoriteStar}
+                                        title={t.coordFavorite}
+                                        aria-label={t.coordFavorite}
+                                      />
+                                    ) : null}
                                   </span>
-                                  {href ? <a href={href} className={contactStyles.coordValueLink}>
+                                  {href ? (
+                                    <a href={href} className={contactStyles.coordValueLink}>
                                       {entry.value}
-                                    </a> : <span className={contactStyles.coordValue}>{entry.value}</span>}
+                                    </a>
+                                  ) : (
+                                    <span className={contactStyles.coordValue}>{entry.value}</span>
+                                  )}
                                 </span>
-                              </div>;
-                  })}
-                        </div> : <p className={pageStyles.profileEmptyHint}>{t.coordinatesEmpty}</p>}
-                    </section> : null}
+                              </div>
+                            );
+                          })}
+                        </div>
+                      ) : (
+                        <p className={pageStyles.profileEmptyHint}>{t.coordinatesEmpty}</p>
+                      )}
+                    </section>
+                  ) : null}
 
                   <section className={pageStyles.profileSection}>
                     <h2 className={pageStyles.profileSectionTitle}>{t.identityTitle}</h2>
@@ -333,10 +404,16 @@ export default function ClientProfilePage() {
                       <div className={pageStyles.profileSettingInfo}>
                         <span className={pageStyles.profileSettingLabel}>{t.displayName}</span>
                         <span className={pageStyles.profileSettingHint}>{t.displayNameHint}</span>
-                        <span className={pageStyles.profileSettingValue}>{profile?.username || "-"}</span>
+                        <span className={pageStyles.profileSettingValue}>
+                          {profile?.username || "-"}
+                        </span>
                       </div>
                       <div className={pageStyles.profileSettingAction}>
-                        <BtnIcon icon="mdi:pencil-outline" title={t.editDisplayName} onClick={openUsernameModal} />
+                        <BtnIcon
+                          icon="mdi:pencil-outline"
+                          title={t.editDisplayName}
+                          onClick={openUsernameModal}
+                        />
                       </div>
                     </div>
 
@@ -357,7 +434,11 @@ export default function ClientProfilePage() {
                         <span className={pageStyles.profileSettingValue}>••••••••••••</span>
                       </div>
                       <div className={pageStyles.profileSettingAction}>
-                        <BtnIcon icon="mdi:key-outline" title={t.changePassword} onClick={openPasswordModal} />
+                        <BtnIcon
+                          icon="mdi:key-outline"
+                          title={t.changePassword}
+                          onClick={openPasswordModal}
+                        />
                       </div>
                     </div>
                   </section>
@@ -365,51 +446,137 @@ export default function ClientProfilePage() {
                   <section className={pageStyles.profileSection}>
                     <h2 className={pageStyles.profileSectionTitle}>{t.mfaSectionTitle}</h2>
                     <p className={pageStyles.profileSectionDesc}>{t.mfaSectionDesc}</p>
-                    {mfaStatus ? <div className={`${pageStyles.mfaBanner} ${pageStyles[`mfaBanner_${mfaStatus.key}`] || ""}`.trim()}>
-                        <Icon icon={mfaStatus.icon} className={`${pageStyles.mfaIcon} ${pageStyles[`mfaIcon_${mfaStatus.key}`] || ""}`.trim()} aria-hidden />
+                    {mfaStatus ? (
+                      <div
+                        className={`${pageStyles.mfaBanner} ${pageStyles[`mfaBanner_${mfaStatus.key}`] || ""}`.trim()}
+                      >
+                        <Icon
+                          icon={mfaStatus.icon}
+                          className={`${pageStyles.mfaIcon} ${pageStyles[`mfaIcon_${mfaStatus.key}`] || ""}`.trim()}
+                          aria-hidden
+                        />
                         <div className={pageStyles.mfaBody}>
                           <h3 className={pageStyles.mfaTitle}>{mfaStatus.label}</h3>
                           <p className={pageStyles.mfaDesc}>{mfaStatus.desc}</p>
-                          {mfaStatus.key !== "enabled" ? <div className={pageStyles.mfaActions}>
-                              <Btn icon="mdi:shield-key-outline" onClick={startMfaSetup} disabled={mfaBusy}>
+                          {mfaStatus.key !== "enabled" ? (
+                            <div className={pageStyles.mfaActions}>
+                              <Btn
+                                icon="mdi:shield-key-outline"
+                                onClick={startMfaSetup}
+                                disabled={mfaBusy}
+                              >
                                 {mfaStatus.key === "pending" ? t.mfa.continueSetup : t.mfa.enable}
                               </Btn>
-                            </div> : null}
+                            </div>
+                          ) : null}
                         </div>
-                      </div> : null}
+                      </div>
+                    ) : null}
                   </section>
                 </div>
               </div>
-            </div>}
+            </div>
+          )}
         </div>
       </div>
 
-      <Modal open={usernameModal} onClose={() => setUsernameModal(false)} title={t.modals.displayName.title} icon="mdi:account-edit-outline" width="440px" footer={<ModalFooter onCancel={() => setUsernameModal(false)} onConfirm={handleSaveUsername} confirmLabel={t.modals.save} confirmLoading={saving} confirmDisabled={!draftUsername.trim()} />}>
+      <Modal
+        open={usernameModal}
+        onClose={() => setUsernameModal(false)}
+        title={t.modals.displayName.title}
+        icon="mdi:account-edit-outline"
+        width="440px"
+        footer={
+          <ModalFooter
+            onCancel={() => setUsernameModal(false)}
+            onConfirm={handleSaveUsername}
+            confirmLabel={t.modals.save}
+            confirmLoading={saving}
+            confirmDisabled={!draftUsername.trim()}
+          />
+        }
+      >
         <ModalForm>
-          <IconField icon="mdi:account" label={t.modals.displayName.label} hint={t.modals.displayName.hint}>
-            <Input value={draftUsername} onChange={e => setDraftUsername(e.target.value)} placeholder={profile?.username || t.modals.displayName.placeholder} autoFocus maxLength={50} />
+          <IconField
+            icon="mdi:account"
+            label={t.modals.displayName.label}
+            hint={t.modals.displayName.hint}
+          >
+            <Input
+              value={draftUsername}
+              onChange={(e) => setDraftUsername(e.target.value)}
+              placeholder={profile?.username || t.modals.displayName.placeholder}
+              autoFocus
+              maxLength={50}
+            />
           </IconField>
         </ModalForm>
       </Modal>
 
-      <Modal open={passwordModal} onClose={() => setPasswordModal(false)} title={t.modals.password.title} icon="mdi:lock-reset" width="440px" footer={<ModalFooter onCancel={() => setPasswordModal(false)} onConfirm={handleSavePassword} confirmLabel={t.modals.password.confirmAction} confirmLoading={saving} confirmDisabled={!draftPwd1 || !draftPwd2} />}>
+      <Modal
+        open={passwordModal}
+        onClose={() => setPasswordModal(false)}
+        title={t.modals.password.title}
+        icon="mdi:lock-reset"
+        width="440px"
+        footer={
+          <ModalFooter
+            onCancel={() => setPasswordModal(false)}
+            onConfirm={handleSavePassword}
+            confirmLabel={t.modals.password.confirmAction}
+            confirmLoading={saving}
+            confirmDisabled={!draftPwd1 || !draftPwd2}
+          />
+        }
+      >
         <ModalForm>
-          <IconField icon="mdi:lock-outline" label={t.modals.password.label} hint={t.modals.password.hint}>
-            <Input type="password" value={draftPwd1} onChange={e => setDraftPwd1(e.target.value)} autoComplete="new-password" autoFocus />
+          <IconField
+            icon="mdi:lock-outline"
+            label={t.modals.password.label}
+            hint={t.modals.password.hint}
+          >
+            <Input
+              type="password"
+              value={draftPwd1}
+              onChange={(e) => setDraftPwd1(e.target.value)}
+              autoComplete="new-password"
+              autoFocus
+            />
           </IconField>
           <IconField icon="mdi:lock-check-outline" label={t.modals.password.confirmLabel}>
-            <Input type="password" value={draftPwd2} onChange={e => setDraftPwd2(e.target.value)} autoComplete="new-password" />
+            <Input
+              type="password"
+              value={draftPwd2}
+              onChange={(e) => setDraftPwd2(e.target.value)}
+              autoComplete="new-password"
+            />
           </IconField>
         </ModalForm>
       </Modal>
 
-      <Modal open={Boolean(portalEmailConfirm)} onClose={() => !saving && setPortalEmailConfirm(null)} title={t.modals.portalEmail.title} icon="mdi:email-sync-outline" width="480px" footer={<ModalFooter onCancel={() => setPortalEmailConfirm(null)} onConfirm={handleConfirmPortalEmailChange} confirmLabel={t.modals.portalEmail.confirmAction} confirmLoading={saving} />}>
+      <Modal
+        open={Boolean(portalEmailConfirm)}
+        onClose={() => !saving && setPortalEmailConfirm(null)}
+        title={t.modals.portalEmail.title}
+        icon="mdi:email-sync-outline"
+        width="480px"
+        footer={
+          <ModalFooter
+            onCancel={() => setPortalEmailConfirm(null)}
+            onConfirm={handleConfirmPortalEmailChange}
+            confirmLabel={t.modals.portalEmail.confirmAction}
+            confirmLoading={saving}
+          />
+        }
+      >
         <ModalForm>
           <p className={formStyles.hint}>{t.modals.portalEmail.desc}</p>
           <div className={pageStyles.portalEmailChange}>
             <div>
               <span className={pageStyles.portalEmailLabel}>{t.modals.portalEmail.previous}</span>
-              <span className={pageStyles.portalEmailValue}>{portalEmailConfirm?.previousPrimaryEmail || "-"}</span>
+              <span className={pageStyles.portalEmailValue}>
+                {portalEmailConfirm?.previousPrimaryEmail || "-"}
+              </span>
             </div>
             <Icon icon="mdi:arrow-down" aria-hidden />
             <div>
@@ -423,25 +590,57 @@ export default function ClientProfilePage() {
         </ModalForm>
       </Modal>
 
-      <Modal open={mfaModal} onClose={() => {
-      setMfaModal(false);
-      setMfaSetup(null);
-      setMfaCode("");
-    }} title={t.modals.mfa.title} icon="mdi:shield-key-outline" width="480px" footer={<ModalFooter onCancel={() => {
-      setMfaModal(false);
-      setMfaSetup(null);
-      setMfaCode("");
-    }} onConfirm={handleVerifyMfa} confirmLabel={t.modals.mfa.enable} confirmLoading={mfaBusy} confirmDisabled={mfaCode.length < 6} />}>
-        {mfaSetup ? <ModalForm>
+      <Modal
+        open={mfaModal}
+        onClose={() => {
+          setMfaModal(false);
+          setMfaSetup(null);
+          setMfaCode("");
+        }}
+        title={t.modals.mfa.title}
+        icon="mdi:shield-key-outline"
+        width="480px"
+        footer={
+          <ModalFooter
+            onCancel={() => {
+              setMfaModal(false);
+              setMfaSetup(null);
+              setMfaCode("");
+            }}
+            onConfirm={handleVerifyMfa}
+            confirmLabel={t.modals.mfa.enable}
+            confirmLoading={mfaBusy}
+            confirmDisabled={mfaCode.length < 6}
+          />
+        }
+      >
+        {mfaSetup ? (
+          <ModalForm>
             <p className={pageStyles.mfaDesc}>{t.modals.mfa.desc}</p>
             <div className={pageStyles.mfaQrWrap}>
-              <img src={mfaSetup.qrCodeDataUrl} alt={t.modals.mfa.qrAlt} className={pageStyles.mfaQr} />
+              <img
+                src={mfaSetup.qrCodeDataUrl}
+                alt={t.modals.mfa.qrAlt}
+                className={pageStyles.mfaQr}
+              />
             </div>
             <p className={pageStyles.mfaSecret}>
               {t.modals.mfa.manualKey} <code>{mfaSetup.secret}</code>
             </p>
-            <input type="text" inputMode="numeric" autoComplete="one-time-code" maxLength={6} placeholder={t.modals.mfa.codePlaceholder} value={mfaCode} onChange={e => setMfaCode(e.target.value.replace(/\D/g, ""))} className={pageStyles.mfaCodeInput} disabled={mfaBusy} />
-          </ModalForm> : null}
+            <input
+              type="text"
+              inputMode="numeric"
+              autoComplete="one-time-code"
+              maxLength={6}
+              placeholder={t.modals.mfa.codePlaceholder}
+              value={mfaCode}
+              onChange={(e) => setMfaCode(e.target.value.replace(/\D/g, ""))}
+              className={pageStyles.mfaCodeInput}
+              disabled={mfaBusy}
+            />
+          </ModalForm>
+        ) : null}
       </Modal>
-    </div>;
+    </div>
+  );
 }

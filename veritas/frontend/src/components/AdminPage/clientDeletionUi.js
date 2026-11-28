@@ -1,4 +1,15 @@
-const EQUIPMENT_COUNT_KEYS = ["Internet", "Firewalls", "Serveurs", "Stockage", "Switch", "BorneWifi", "Alimentation", "Routeur", "TOIP", "Ordinateurs"];
+const EQUIPMENT_COUNT_KEYS = [
+  "Internet",
+  "Firewalls",
+  "Serveurs",
+  "Stockage",
+  "Switch",
+  "BorneWifi",
+  "Alimentation",
+  "Routeur",
+  "TOIP",
+  "Ordinateurs",
+];
 export function getClientDeletionBlockers(client) {
   return client?.deletion_blockers || client?.deletion?.blockers || [];
 }
@@ -9,7 +20,11 @@ export function sumEquipmentCounts(client) {
 }
 export function hasDeletionMetadata(client) {
   if (!client) return false;
-  return client.deletion !== undefined || client.deletable !== undefined || Array.isArray(client.deletion_blockers);
+  return (
+    client.deletion !== undefined ||
+    client.deletable !== undefined ||
+    Array.isArray(client.deletion_blockers)
+  );
 }
 export function isClientDeletable(client) {
   if (!client) return false;

@@ -23,7 +23,7 @@ const AudioLinesIcon = forwardRef(
           controls.start("animate");
         }
       },
-      [controls, onMouseEnter]
+      [controls, onMouseEnter],
     );
 
     const handleMouseLeave = useCallback(
@@ -34,7 +34,7 @@ const AudioLinesIcon = forwardRef(
           controls.start("normal");
         }
       },
-      [controls, onMouseLeave]
+      [controls, onMouseLeave],
     );
 
     return (
@@ -116,7 +116,7 @@ const AudioLinesIcon = forwardRef(
         </svg>
       </div>
     );
-  }
+  },
 );
 
 AudioLinesIcon.displayName = "AudioLinesIcon";

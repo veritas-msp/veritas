@@ -53,7 +53,7 @@ export default function AdminPlatformShell({
   children,
   className = "",
   paneClassName = "",
-  fill = true
+  fill = true,
 }) {
   const tabList = Array.isArray(tabs) && tabs.length > 0 ? tabs : null;
   const { trackRef, indicator } = useFinderNavIndicator([activeTab, tabList?.length]);
@@ -71,7 +71,7 @@ export default function AdminPlatformShell({
             className={platform.tabs}
             ref={trackRef}
             role="tablist"
-            aria-label={tabsAriaLabel || tabList.map(tab => tab.label).join(" / ")}
+            aria-label={tabsAriaLabel || tabList.map((tab) => tab.label).join(" / ")}
           >
             {indicator.ready ? (
               <span
@@ -79,12 +79,12 @@ export default function AdminPlatformShell({
                 style={{
                   transform: `translate3d(${indicator.left}px, 0, 0)`,
                   width: indicator.width,
-                  height: indicator.height
+                  height: indicator.height,
                 }}
                 aria-hidden
               />
             ) : null}
-            {tabList.map(item => (
+            {tabList.map((item) => (
               <AdminShellTab
                 key={item.key}
                 item={item}
@@ -97,7 +97,10 @@ export default function AdminPlatformShell({
         ) : null}
 
         <div className={platform.shellBody}>
-          <div className={`${platform.shellPane}${paneClassName ? ` ${paneClassName}` : ""}`} key={paneKey}>
+          <div
+            className={`${platform.shellPane}${paneClassName ? ` ${paneClassName}` : ""}`}
+            key={paneKey}
+          >
             {loading ? <AdminGeneralSettingsLoading message={loadingMessage} /> : content}
           </div>
         </div>

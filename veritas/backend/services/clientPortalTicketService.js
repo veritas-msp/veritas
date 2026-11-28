@@ -4,10 +4,26 @@ import multer from "multer";
 import { pool } from "../database/db.js";
 import { loadAuthorProfilesByUserIds } from "../utils/userAvatar.js";
 import { dispatchNotificationEvent } from "./notificationDispatcher.js";
-import { notifyTicketCommented, notifyTicketCreatedAck, notifyTicketCreatedAgents, notifyTicketAssignedUsers } from "./systemNotificationService.js";
+import {
+  notifyTicketCommented,
+  notifyTicketCreatedAck,
+  notifyTicketCreatedAgents,
+  notifyTicketAssignedUsers,
+} from "./systemNotificationService.js";
 import { notifyInAppTicketCommented, notifyInAppTicketCreated } from "./userNotificationService.js";
-import { getTicketSatisfaction, submitPortalTicketSatisfaction, updatePortalTicketSatisfaction, hasSatisfactionTable } from "./ticketSatisfactionService.js";
-import { ensureTicketStatusMatchesValidation, getTicketResolutionValidation, reconcileStalePendingResolutionValidation, submitPortalResolutionValidation, hasResolutionValidationTable } from "./ticketResolutionValidationService.js";
+import {
+  getTicketSatisfaction,
+  submitPortalTicketSatisfaction,
+  updatePortalTicketSatisfaction,
+  hasSatisfactionTable,
+} from "./ticketSatisfactionService.js";
+import {
+  ensureTicketStatusMatchesValidation,
+  getTicketResolutionValidation,
+  reconcileStalePendingResolutionValidation,
+  submitPortalResolutionValidation,
+  hasResolutionValidationTable,
+} from "./ticketResolutionValidationService.js";
 import { buildSlaInfoForTicket, loadClientContrat } from "../utils/ticketSla.js";
 import { isCommunity } from "../utils/edition.js";
 import { SUPPORT_TICKET_SQL, SUPPORT_TICKET_SQL_PLAIN } from "../utils/ticketEditionGuard.js";
@@ -20,54 +36,84 @@ import {
   mergeCreateOptionsFromTargets,
   normalizeTicketTargets,
   resolveAssigneeUserIds,
-  resolveMatchingRules
+  resolveMatchingRules,
 } from "./salesFormTicketTargets.js";
 const TICKET_UPLOAD_DIR = path.resolve(process.cwd(), "uploads", "tickets");
 fs.mkdirSync(TICKET_UPLOAD_DIR, {
-  recursive: true
+  recursive: true,
 });
-const ALLOWED_ATTACHMENT_EXTENSIONS = new Set([".pdf", ".jpg", ".jpeg", ".png", ".doc", ".docx", ".csv", ".xls", ".xlsx"]);
+const ALLOWED_ATTACHMENT_EXTENSIONS = new Set([
+  ".pdf",
+  ".jpg",
+  ".jpeg",
+  ".png",
+  ".doc",
+  ".docx",
+  ".csv",
+  ".xls",
+  ".xlsx",
+]);
 export const portalAttachmentUpload = multer({
   storage: multer.diskStorage({
     destination: (_req, _file, cb) => cb(null, TICKET_UPLOAD_DIR),
     filename: (_req, file, cb) => {
-      const safeName = String(file.originalname || "attachment").replace(/[^\w.\-]+/g, "_").slice(0, 120);
+      const safeName = String(file.originalname || "attachment")
+        .replace(/[^\w.\-]+/g, "_")
+        .slice(0, 120);
       cb(null, `${Date.now()}-${safeName}`);
-    }
+    },
   }),
   limits: {
-    fileSize: 15 * 1024 * 1024
+    fileSize: 15 * 1024 * 1024,
   },
   fileFilter: (_req, file, cb) => {
     const ext = path.extname(String(file.originalname || "")).toLowerCase();
     if (!ALLOWED_ATTACHMENT_EXTENSIONS.has(ext)) {
-      return cb(new Error("File type not allowed. Accepted formats: PDF, JPG, PNG, DOC, DOCX, CSV, XLS, XLSX."));
+      return cb(
+        new Error(
+          "File type not allowed. Accepted formats: PDF, JPG, PNG, DOC, DOCX, CSV, XLS, XLSX.",
+        ),
+      );
     }
     cb(null, true);
-  }
+  },
 });
-const SYSTEM_COMMENT_PREFIXES = ["[Linked ticket]", "[Split ticket]", "[Linked equipment]", "[Side conversation]", "[Resolution]", "[Resolution auto-close]", "[Resolution auto-clôture]", "[Resolution client]", "[Resolution client accepted]", "[Resolution client acceptée]"];
+const SYSTEM_COMMENT_PREFIXES = [
+  "[Linked ticket]",
+  "[Split ticket]",
+  "[Linked equipment]",
+  "[Side conversation]",
+  "[Resolution]",
+  "[Resolution auto-close]",
+  "[Resolution auto-clôture]",
+  "[Resolution client]",
+  "[Resolution client accepted]",
+  "[Resolution client acceptée]",
+];
 function isSystemComment(content) {
   const text = String(content || "").trim();
-  return SYSTEM_COMMENT_PREFIXES.some(prefix => text.startsWith(prefix));
+  return SYSTEM_COMMENT_PREFIXES.some((prefix) => text.startsWith(prefix));
 }
 function normalizeContactSlots(rawSlots) {
   if (!Array.isArray(rawSlots)) return [];
-  return rawSlots.map(slot => ({
-    date: String(slot?.date || "").trim(),
-    startTime: String(slot?.startTime || slot?.start_time || "").trim(),
-    endTime: String(slot?.endTime || slot?.end_time || "").trim(),
-    note: String(slot?.note || "").trim()
-  })).filter(slot => slot.date || slot.startTime || slot.endTime || slot.note);
+  return rawSlots
+    .map((slot) => ({
+      date: String(slot?.date || "").trim(),
+      startTime: String(slot?.startTime || slot?.start_time || "").trim(),
+      endTime: String(slot?.endTime || slot?.end_time || "").trim(),
+      note: String(slot?.note || "").trim(),
+    }))
+    .filter((slot) => slot.date || slot.startTime || slot.endTime || slot.note);
 }
 function normalizeEquipmentInfo(rawInfo) {
   const info = rawInfo && typeof rawInfo === "object" ? rawInfo : {};
   const site = String(info.site || info.location || "").trim();
   const withSite = site ? { site } : {};
-  if (!info.concerned) return {
-    concerned: false,
-    ...withSite
-  };
+  if (!info.concerned)
+    return {
+      concerned: false,
+      ...withSite,
+    };
   const source = String(info.source || "").trim() === "external" ? "external" : "veritas";
   if (source === "external") {
     return {
@@ -76,7 +122,7 @@ function normalizeEquipmentInfo(rawInfo) {
       brand: String(info.brand || "").trim(),
       model: String(info.model || "").trim(),
       serial: String(info.serial || "").trim(),
-      ...withSite
+      ...withSite,
     };
   }
   return {
@@ -86,13 +132,10 @@ function normalizeEquipmentInfo(rawInfo) {
     name: String(info.name || "").trim(),
     type: String(info.type || "").trim(),
     clientId: String(info.clientId || info.client_id || "").trim(),
-    ...withSite
+    ...withSite,
   };
 }
-function buildPortalTicketDescription(baseDescription, {
-  attemptedActions,
-  issueNature
-} = {}) {
+function buildPortalTicketDescription(baseDescription, { attemptedActions, issueNature } = {}) {
   const parts = [String(baseDescription || "").trim()];
   const attempted = String(attemptedActions || "").trim();
   if (attempted) {
@@ -101,30 +144,47 @@ function buildPortalTicketDescription(baseDescription, {
   const natureLabels = {
     hardware: "Hardware",
     software: "Software",
-    unsure: "Not specified"
+    unsure: "Not specified",
   };
   const natureKey = String(issueNature || "").trim();
   if (natureKey && natureKey !== "unsure") {
     parts.push("", "--- Issue type ---", natureLabels[natureKey] || natureKey);
   }
-  return parts.filter((line, index) => line !== "" || index === 0).join("\n").trim() || null;
+  return (
+    parts
+      .filter((line, index) => line !== "" || index === 0)
+      .join("\n")
+      .trim() || null
+  );
 }
 function buildLinkedEquipmentComment(equipment, clientId) {
-  const safeName = String(equipment?.name || equipment?.model || "Equipment").replace(/[\\\]]/g, "");
+  const safeName = String(equipment?.name || equipment?.model || "Equipment").replace(
+    /[\\\]]/g,
+    "",
+  );
   const safeType = String(equipment?.type || "").replace(/[\\\]]/g, "");
   const safeClientId = String(clientId || "").replace(/[\\\]]/g, "");
-  return `[Linked equipment] [event:added] [equipment_id:${equipment.id}] [name:${safeName}] [type:${safeType}] ` + `[client_id:${safeClientId}] [warranty:] [licenses:]`;
+  return (
+    `[Linked equipment] [event:added] [equipment_id:${equipment.id}] [name:${safeName}] [type:${safeType}] ` +
+    `[client_id:${safeClientId}] [warranty:] [licenses:]`
+  );
 }
 function buildLinkedTicketComment(ticket) {
   const safeTitle = String(ticket?.title || "Linked ticket").replace(/[\\\]]/g, "");
   const safeNumber = String(ticket?.ticket_number || ticket?.id || "").replace(/[\\\]]/g, "");
-  return `[Linked ticket] [event:added] [linked_ticket_id:${ticket.id}] ` + `[ticket_number:${safeNumber}] [title:${safeTitle}]`;
+  return (
+    `[Linked ticket] [event:added] [linked_ticket_id:${ticket.id}] ` +
+    `[ticket_number:${safeNumber}] [title:${safeTitle}]`
+  );
 }
 async function insertInternalTicketComment(ticketId, userId, content) {
   const trimmed = String(content || "").trim();
   if (!trimmed) return;
-  await pool.query(`INSERT INTO v_b_ticket_comments (ticket_id, author_user_id, content, is_internal, created_at)
-     VALUES ($1, $2, $3, true, NOW())`, [ticketId, userId || null, trimmed]);
+  await pool.query(
+    `INSERT INTO v_b_ticket_comments (ticket_id, author_user_id, content, is_internal, created_at)
+     VALUES ($1, $2, $3, true, NOW())`,
+    [ticketId, userId || null, trimmed],
+  );
 }
 async function assertPortalLinkedTicket(clientId, ticketId, scope = {}) {
   if (!ticketId) return null;
@@ -136,21 +196,22 @@ async function assertPortalLinkedTicket(clientId, ticketId, scope = {}) {
     title: ticket.title,
     status: ticket.status,
     type: ticket.type,
-    client_id: ticket.client_id
+    client_id: ticket.client_id,
   };
 }
 async function hasTicketColumn(columnName) {
   const key = String(columnName || "").trim();
   if (!key) return false;
   try {
-    const {
-      rows
-    } = await pool.query(`SELECT 1
+    const { rows } = await pool.query(
+      `SELECT 1
        FROM information_schema.columns
        WHERE table_schema = 'public'
          AND table_name = 'v_b_tickets'
          AND column_name = $1
-       LIMIT 1`, [key]);
+       LIMIT 1`,
+      [key],
+    );
     return rows.length > 0;
   } catch {
     return false;
@@ -167,14 +228,15 @@ async function hasCommentColumn(columnName) {
   const key = String(columnName || "").trim();
   if (!key) return false;
   try {
-    const {
-      rows
-    } = await pool.query(`SELECT 1
+    const { rows } = await pool.query(
+      `SELECT 1
        FROM information_schema.columns
        WHERE table_schema = 'public'
          AND table_name = 'v_b_ticket_comments'
          AND column_name = $1
-       LIMIT 1`, [key]);
+       LIMIT 1`,
+      [key],
+    );
     return rows.length > 0;
   } catch {
     return false;
@@ -196,7 +258,7 @@ function mapPortalValidationMeta(row) {
     isPending: String(row.validation_outcome || row.outcome || "") === "pending",
     autoCloseAt: row.auto_close_at || null,
     resolutionReason: row.resolution_reason || "",
-    requestedAt: row.requested_at || null
+    requestedAt: row.requested_at || null,
   };
 }
 function parsePortalEquipmentInfo(value) {
@@ -224,9 +286,11 @@ function mapPortalListRow(row) {
     requester_name: String(row.requester_name || "").trim() || null,
     hasSatisfaction: Boolean(row.has_satisfaction),
     equipment_info: parsePortalEquipmentInfo(row.equipment_info),
-    ...(resolutionValidation?.isPending ? {
-      resolutionValidation
-    } : {})
+    ...(resolutionValidation?.isPending
+      ? {
+          resolutionValidation,
+        }
+      : {}),
   };
 }
 function portalCol(alias, name) {
@@ -236,12 +300,12 @@ async function portalRequesterSql(alias = "t") {
   if (!(await hasRequesterContactColumn())) {
     return {
       select: ", NULL::text AS requester_name",
-      join: ""
+      join: "",
     };
   }
   return {
     select: `, NULLIF(TRIM(CONCAT(COALESCE(reqc.prenom, ''), ' ', COALESCE(reqc.nom, ''))), '') AS requester_name`,
-    join: `LEFT JOIN v_b_contacts reqc ON reqc.id = ${alias}.requester_contact_id`
+    join: `LEFT JOIN v_b_contacts reqc ON reqc.id = ${alias}.requester_contact_id`,
   };
 }
 async function appendPortalTicketScope(where, params, scope = {}, alias = "t") {
@@ -274,11 +338,12 @@ function buildPortalTicketSoftDeleteClauses(alias = "") {
         parts.push(`COALESCE(${prefix}is_deleted, false) = false`);
       }
       return parts;
-    }
+    },
   };
 }
 function mapPortalComment(row, attachments = [], authorProfile = null) {
-  const authorLabel = authorProfile && typeof authorProfile === "object" ? authorProfile.display_name : authorProfile;
+  const authorLabel =
+    authorProfile && typeof authorProfile === "object" ? authorProfile.display_name : authorProfile;
   return {
     id: row.id,
     content: row.content,
@@ -287,30 +352,32 @@ function mapPortalComment(row, attachments = [], authorProfile = null) {
     updated_at: row.updated_at || null,
     author_user_id: row.author_user_id || null,
     author_name: authorLabel || "Support",
-    author_avatar: authorProfile && typeof authorProfile === "object" ? authorProfile.avatar || null : null,
-    attachments: attachments.map(file => ({
+    author_avatar:
+      authorProfile && typeof authorProfile === "object" ? authorProfile.avatar || null : null,
+    attachments: attachments.map((file) => ({
       id: file.id,
       file_name: file.file_name,
       file_path: file.file_path,
       mime_type: file.mime_type,
       file_size: file.file_size,
-      created_at: file.created_at
-    }))
+      created_at: file.created_at,
+    })),
   };
 }
 export async function getPortalUserContext(userId) {
   await ensurePortalTicketRoleSchema();
-  const {
-    rows
-  } = await pool.query(`SELECT id, email, username, client_id, contact_id, COALESCE(portal_role, 'user') AS portal_role
+  const { rows } = await pool.query(
+    `SELECT id, email, username, client_id, contact_id, COALESCE(portal_role, 'user') AS portal_role
      FROM v_b_users
      WHERE id = $1
-     LIMIT 1`, [userId]);
+     LIMIT 1`,
+    [userId],
+  );
   const row = rows[0] || null;
   if (!row) return null;
   return {
     ...row,
-    portal_role: normalizePortalTicketRole(row.portal_role)
+    portal_role: normalizePortalTicketRole(row.portal_role),
   };
 }
 export async function countPortalTicketsPendingValidation(clientId, scope = {}) {
@@ -318,14 +385,20 @@ export async function countPortalTicketsPendingValidation(clientId, scope = {}) 
   const softDelete = buildPortalTicketSoftDeleteClauses("t");
   const softDeleteClauses = await softDelete.clauses();
   const params = [clientId];
-  const where = ["t.client_id = $1", "LOWER(t.status) = 'resolved'", "v.outcome = 'pending'", ...softDeleteClauses];
+  const where = [
+    "t.client_id = $1",
+    "LOWER(t.status) = 'resolved'",
+    "v.outcome = 'pending'",
+    ...softDeleteClauses,
+  ];
   await appendPortalTicketScope(where, params, scope, "t");
-  const {
-    rows
-  } = await pool.query(`SELECT COUNT(*)::int AS total
+  const { rows } = await pool.query(
+    `SELECT COUNT(*)::int AS total
      FROM v_b_ticket_resolution_validations v
      INNER JOIN v_b_tickets t ON t.id = v.ticket_id
-     WHERE ${where.join(" AND ")}`, params);
+     WHERE ${where.join(" AND ")}`,
+    params,
+  );
   return Number(rows[0]?.total) || 0;
 }
 export async function countPortalTicketsPendingClientResponse(clientId, scope = {}) {
@@ -334,25 +407,25 @@ export async function countPortalTicketsPendingClientResponse(clientId, scope = 
   const params = [clientId];
   const where = ["t.client_id = $1", "LOWER(t.status) = 'pending'", ...softDeleteClauses];
   await appendPortalTicketScope(where, params, scope, "t");
-  const {
-    rows
-  } = await pool.query(`SELECT COUNT(*)::int AS total
+  const { rows } = await pool.query(
+    `SELECT COUNT(*)::int AS total
      FROM v_b_tickets t
-     WHERE ${where.join(" AND ")}`, params);
+     WHERE ${where.join(" AND ")}`,
+    params,
+  );
   return Number(rows[0]?.total) || 0;
 }
 export async function countPortalTicketsActionRequired(clientId, scope = {}) {
-  const [validationCount, pendingCount] = await Promise.all([countPortalTicketsPendingValidation(clientId, scope), countPortalTicketsPendingClientResponse(clientId, scope)]);
+  const [validationCount, pendingCount] = await Promise.all([
+    countPortalTicketsPendingValidation(clientId, scope),
+    countPortalTicketsPendingClientResponse(clientId, scope),
+  ]);
   return validationCount + pendingCount;
 }
-export async function listPortalTicketsPendingClientResponse(clientId, {
-  search,
-  limit = 50,
-  offset = 0,
-  contactId,
-  userId,
-  portalRole
-} = {}) {
+export async function listPortalTicketsPendingClientResponse(
+  clientId,
+  { search, limit = 50, offset = 0, contactId, userId, portalRole } = {},
+) {
   return listPortalTickets(clientId, {
     status: "pending",
     search,
@@ -360,32 +433,31 @@ export async function listPortalTicketsPendingClientResponse(clientId, {
     offset,
     contactId,
     userId,
-    portalRole
+    portalRole,
   });
 }
-export async function listPortalTicketsActionRequired(clientId, {
-  search,
-  limit = 50,
-  offset = 0,
-  contactId,
-  userId,
-  portalRole
-} = {}) {
+export async function listPortalTicketsActionRequired(
+  clientId,
+  { search, limit = 50, offset = 0, contactId, userId, portalRole } = {},
+) {
   const scope = {
     contactId,
     userId,
-    portalRole
+    portalRole,
   };
   const safeLimit = Math.min(Math.max(Number(limit) || 50, 1), 200);
-  const [validationRows, pendingRows] = await Promise.all([listPortalTicketsPendingValidation(clientId, {
-    search,
-    limit: safeLimit,
-    ...scope
-  }), listPortalTicketsPendingClientResponse(clientId, {
-    search,
-    limit: safeLimit,
-    ...scope
-  })]);
+  const [validationRows, pendingRows] = await Promise.all([
+    listPortalTicketsPendingValidation(clientId, {
+      search,
+      limit: safeLimit,
+      ...scope,
+    }),
+    listPortalTicketsPendingClientResponse(clientId, {
+      search,
+      limit: safeLimit,
+      ...scope,
+    }),
+  ]);
   const merged = [...validationRows, ...pendingRows];
   merged.sort((a, b) => {
     const ta = new Date(a.updated_at || a.created_at || 0).getTime();
@@ -394,39 +466,50 @@ export async function listPortalTicketsActionRequired(clientId, {
   });
   return merged.slice(0, safeLimit);
 }
-export async function listPortalTicketsPendingValidation(clientId, {
-  search,
-  limit = 50,
-  offset = 0,
-  contactId,
-  userId,
-  portalRole
-} = {}) {
+export async function listPortalTicketsPendingValidation(
+  clientId,
+  { search, limit = 50, offset = 0, contactId, userId, portalRole } = {},
+) {
   if (!(await hasResolutionValidationTable())) return [];
   const softDelete = buildPortalTicketSoftDeleteClauses("t");
   const softDeleteClauses = await softDelete.clauses();
   const params = [clientId];
-  const where = ["t.client_id = $1", "LOWER(t.status) = 'resolved'", "v.outcome = 'pending'", ...softDeleteClauses];
-  await appendPortalTicketScope(where, params, {
-    contactId,
-    userId,
-    portalRole
-  }, "t");
+  const where = [
+    "t.client_id = $1",
+    "LOWER(t.status) = 'resolved'",
+    "v.outcome = 'pending'",
+    ...softDeleteClauses,
+  ];
+  await appendPortalTicketScope(
+    where,
+    params,
+    {
+      contactId,
+      userId,
+      portalRole,
+    },
+    "t",
+  );
   if (search) {
     params.push(`%${String(search).trim()}%`);
-    where.push(`(t.title ILIKE $${params.length} OR CAST(t.ticket_number AS TEXT) ILIKE $${params.length})`);
+    where.push(
+      `(t.title ILIKE $${params.length} OR CAST(t.ticket_number AS TEXT) ILIKE $${params.length})`,
+    );
   }
   const safeLimit = Math.min(Math.max(Number(limit) || 50, 1), 200);
   const safeOffset = Math.max(Number(offset) || 0, 0);
   params.push(safeLimit, safeOffset);
   const hasSatTable = await hasSatisfactionTable();
-  const satJoin = hasSatTable ? "LEFT JOIN v_b_ticket_satisfaction sat ON sat.ticket_id = t.id" : "";
-  const satSelect = hasSatTable ? ", (sat.id IS NOT NULL) AS has_satisfaction" : ", false AS has_satisfaction";
+  const satJoin = hasSatTable
+    ? "LEFT JOIN v_b_ticket_satisfaction sat ON sat.ticket_id = t.id"
+    : "";
+  const satSelect = hasSatTable
+    ? ", (sat.id IS NOT NULL) AS has_satisfaction"
+    : ", false AS has_satisfaction";
   const equipmentSelect = await portalEquipmentInfoSelect("t");
   const requesterSql = await portalRequesterSql("t");
-  const {
-    rows
-  } = await pool.query(`SELECT t.id, t.ticket_number, t.title, t.status, t.priority, t.type, t.channel,
+  const { rows } = await pool.query(
+    `SELECT t.id, t.ticket_number, t.title, t.status, t.priority, t.type, t.channel,
             t.created_at, t.updated_at, t.requester_contact_id
             ${requesterSql.select}
             ${equipmentSelect},
@@ -438,18 +521,15 @@ export async function listPortalTicketsPendingValidation(clientId, {
      ${satJoin}
      WHERE ${where.join(" AND ")}
      ORDER BY v.requested_at ASC NULLS LAST, t.updated_at DESC
-     LIMIT $${params.length - 1} OFFSET $${params.length}`, params);
+     LIMIT $${params.length - 1} OFFSET $${params.length}`,
+    params,
+  );
   return rows.map(mapPortalListRow);
 }
-export async function listPortalTickets(clientId, {
-  status,
-  search,
-  limit = 50,
-  offset = 0,
-  contactId,
-  userId,
-  portalRole
-} = {}) {
+export async function listPortalTickets(
+  clientId,
+  { status, search, limit = 50, offset = 0, contactId, userId, portalRole } = {},
+) {
   if (status === "pending_validation") {
     return listPortalTicketsPendingValidation(clientId, {
       search,
@@ -457,7 +537,7 @@ export async function listPortalTickets(clientId, {
       offset,
       contactId,
       userId,
-      portalRole
+      portalRole,
     });
   }
   const hasDeletedAt = await hasTicketColumn("deleted_at");
@@ -466,11 +546,16 @@ export async function listPortalTickets(clientId, {
   const where = ["t.client_id = $1"];
   if (hasDeletedAt) where.push("t.deleted_at IS NULL");
   if (hasIsDeleted) where.push("COALESCE(t.is_deleted, false) = false");
-  await appendPortalTicketScope(where, params, {
-    contactId,
-    userId,
-    portalRole
-  }, "t");
+  await appendPortalTicketScope(
+    where,
+    params,
+    {
+      contactId,
+      userId,
+      portalRole,
+    },
+    "t",
+  );
   if (status) {
     const normalized = status === "new" ? "open" : status;
     params.push(normalized);
@@ -478,16 +563,23 @@ export async function listPortalTickets(clientId, {
   }
   if (search) {
     params.push(`%${String(search).trim()}%`);
-    where.push(`(t.title ILIKE $${params.length} OR CAST(t.ticket_number AS TEXT) ILIKE $${params.length})`);
+    where.push(
+      `(t.title ILIKE $${params.length} OR CAST(t.ticket_number AS TEXT) ILIKE $${params.length})`,
+    );
   }
   const safeLimit = Math.min(Math.max(Number(limit) || 50, 1), 200);
   const safeOffset = Math.max(Number(offset) || 0, 0);
   params.push(safeLimit, safeOffset);
   const hasSatTable = await hasSatisfactionTable();
-  const satJoin = hasSatTable ? "LEFT JOIN v_b_ticket_satisfaction sat ON sat.ticket_id = t.id" : "";
-  const satSelect = hasSatTable ? ", (sat.id IS NOT NULL) AS has_satisfaction" : ", false AS has_satisfaction";
+  const satJoin = hasSatTable
+    ? "LEFT JOIN v_b_ticket_satisfaction sat ON sat.ticket_id = t.id"
+    : "";
+  const satSelect = hasSatTable
+    ? ", (sat.id IS NOT NULL) AS has_satisfaction"
+    : ", false AS has_satisfaction";
   const hasValidationTable = await hasResolutionValidationTable();
-  const validationJoin = hasValidationTable ? `LEFT JOIN LATERAL (
+  const validationJoin = hasValidationTable
+    ? `LEFT JOIN LATERAL (
          SELECT outcome, auto_close_at, resolution_reason, requested_at
          FROM v_b_ticket_resolution_validations
          WHERE ticket_id = t.id
@@ -495,13 +587,15 @@ export async function listPortalTickets(clientId, {
            CASE WHEN outcome = 'pending' THEN 0 ELSE 1 END,
            requested_at DESC NULLS LAST
          LIMIT 1
-       ) v ON true` : "";
-  const validationSelect = hasValidationTable ? ", v.outcome AS validation_outcome, v.auto_close_at, v.resolution_reason, v.requested_at" : "";
+       ) v ON true`
+    : "";
+  const validationSelect = hasValidationTable
+    ? ", v.outcome AS validation_outcome, v.auto_close_at, v.resolution_reason, v.requested_at"
+    : "";
   const equipmentSelect = await portalEquipmentInfoSelect("t");
   const requesterSql = await portalRequesterSql("t");
-  const {
-    rows
-  } = await pool.query(`SELECT t.id, t.ticket_number, t.title, t.status, t.priority, t.type, t.channel,
+  const { rows } = await pool.query(
+    `SELECT t.id, t.ticket_number, t.title, t.status, t.priority, t.type, t.channel,
             t.created_at, t.updated_at, t.requester_contact_id
             ${requesterSql.select}
             ${equipmentSelect}
@@ -513,7 +607,9 @@ export async function listPortalTickets(clientId, {
      ${satJoin}
      WHERE ${where.join(" AND ")}
      ORDER BY t.updated_at DESC NULLS LAST, t.created_at DESC
-     LIMIT $${params.length - 1} OFFSET $${params.length}`, params);
+     LIMIT $${params.length - 1} OFFSET $${params.length}`,
+    params,
+  );
   return rows.map(mapPortalListRow);
 }
 async function assertPortalTicketAccess(clientId, ticketId, scope = {}) {
@@ -524,13 +620,14 @@ async function assertPortalTicketAccess(clientId, ticketId, scope = {}) {
   if (hasDeletedAt) where.push("deleted_at IS NULL");
   if (hasIsDeleted) where.push("COALESCE(is_deleted, false) = false");
   await appendPortalTicketScope(where, params, scope, "");
-  const {
-    rows
-  } = await pool.query(`SELECT id, ticket_number, title, description, status, priority, type, channel,
+  const { rows } = await pool.query(
+    `SELECT id, ticket_number, title, description, status, priority, type, channel,
             client_id, requester_contact_id, created_at, updated_at, closed_at, resolved_at
      FROM v_b_tickets
      WHERE ${where.join(" AND ")}
-     LIMIT 1`, params);
+     LIMIT 1`,
+    params,
+  );
   return rows[0] || null;
 }
 export async function assertPortalTicketVisible(clientId, ticketId, scope = {}) {
@@ -545,7 +642,7 @@ async function resolveRequesterName(contactId) {
     const { rows } = await pool.query(
       `SELECT NULLIF(TRIM(CONCAT(COALESCE(prenom, ''), ' ', COALESCE(nom, ''))), '') AS requester_name
        FROM v_b_contacts WHERE id = $1 LIMIT 1`,
-      [contactId]
+      [contactId],
     );
     return rows[0]?.requester_name || null;
   } catch {
@@ -555,27 +652,33 @@ async function resolveRequesterName(contactId) {
 export async function getPortalTicketDetail(clientId, ticketId, scope = {}) {
   const ticket = await assertPortalTicketAccess(clientId, ticketId, scope);
   if (!ticket) return null;
-  await ensureTicketStatusMatchesValidation(ticketId).catch(err => {
+  await ensureTicketStatusMatchesValidation(ticketId).catch((err) => {
     console.error(`[portal] ensureTicketStatusMatchesValidation ${ticketId}:`, err.message);
   });
   const refreshedTicket = await assertPortalTicketAccess(clientId, ticketId, scope);
   if (!refreshedTicket) return null;
-  await reconcileStalePendingResolutionValidation(ticketId, refreshedTicket.status).catch(err => {
+  await reconcileStalePendingResolutionValidation(ticketId, refreshedTicket.status).catch((err) => {
     console.error(`[portal] reconcileStalePendingResolutionValidation ${ticketId}:`, err.message);
   });
   const hasCommentUpdatedAt = await hasCommentColumn("updated_at");
-  const commentsResult = await pool.query(`SELECT id, ticket_id, author_user_id, content, is_internal, created_at, ${commentUpdatedAtSelectSql(hasCommentUpdatedAt)}
+  const commentsResult = await pool.query(
+    `SELECT id, ticket_id, author_user_id, content, is_internal, created_at, ${commentUpdatedAtSelectSql(hasCommentUpdatedAt)}
      FROM v_b_ticket_comments
      WHERE ticket_id = $1 AND is_internal = false
-     ORDER BY created_at ASC`, [ticketId]);
-  const publicComments = commentsResult.rows.filter(row => !isSystemComment(row.content));
-  const attachmentsResult = await pool.query(`SELECT id, ticket_id, comment_id, file_name, file_path, mime_type, file_size, created_at
+     ORDER BY created_at ASC`,
+    [ticketId],
+  );
+  const publicComments = commentsResult.rows.filter((row) => !isSystemComment(row.content));
+  const attachmentsResult = await pool.query(
+    `SELECT id, ticket_id, comment_id, file_name, file_path, mime_type, file_size, created_at
      FROM v_b_ticket_attachments
      WHERE ticket_id = $1
-     ORDER BY created_at ASC`, [ticketId]);
+     ORDER BY created_at ASC`,
+    [ticketId],
+  );
   const attachmentsByComment = new Map();
   const descriptionAttachments = [];
-  attachmentsResult.rows.forEach(file => {
+  attachmentsResult.rows.forEach((file) => {
     if (!file.comment_id) {
       descriptionAttachments.push(file);
       return;
@@ -585,7 +688,7 @@ export async function getPortalTicketDetail(clientId, ticketId, scope = {}) {
     bucket.push(file);
     attachmentsByComment.set(key, bucket);
   });
-  const authorMap = await resolveAuthorProfiles(publicComments.map(row => row.author_user_id));
+  const authorMap = await resolveAuthorProfiles(publicComments.map((row) => row.author_user_id));
   const satisfaction = await getTicketSatisfaction(ticketId);
   const resolutionValidation = await getTicketResolutionValidation(ticketId);
   return {
@@ -605,9 +708,15 @@ export async function getPortalTicketDetail(clientId, ticketId, scope = {}) {
     updated_at: refreshedTicket.updated_at,
     closed_at: refreshedTicket.closed_at,
     resolved_at: refreshedTicket.resolved_at,
-    comments: publicComments.map(row => mapPortalComment(row, attachmentsByComment.get(String(row.id)) || [], authorMap.get(String(row.author_user_id)) || null)),
+    comments: publicComments.map((row) =>
+      mapPortalComment(
+        row,
+        attachmentsByComment.get(String(row.id)) || [],
+        authorMap.get(String(row.author_user_id)) || null,
+      ),
+    ),
     satisfaction,
-    resolutionValidation
+    resolutionValidation,
   };
 }
 export async function createPortalTicket({
@@ -621,12 +730,12 @@ export async function createPortalTicket({
   type = "incident",
   contactSlots = [],
   equipmentInfo = {
-    concerned: false
+    concerned: false,
   },
   supportFormData = null,
   linkedTicketId = null,
   attemptedActions = "",
-  issueNature = ""
+  issueNature = "",
 }) {
   const hasRequesterContact = await hasRequesterContactColumn();
   const hasContactSlots = await hasTicketColumn("contact_slots");
@@ -637,19 +746,23 @@ export async function createPortalTicket({
   const normalizedEquipmentInfo = normalizeEquipmentInfo(equipmentInfo);
   const fullDescription = buildPortalTicketDescription(description, {
     attemptedActions,
-    issueNature
+    issueNature,
   });
 
   const formId = supportFormData?.formId ? String(supportFormData.formId).trim() : "";
   const formFieldValues =
-    supportFormData?.values && typeof supportFormData.values === "object" ? supportFormData.values : {};
-  let formCategorySlug = supportFormData?.categorySlug ? String(supportFormData.categorySlug).trim() : "";
+    supportFormData?.values && typeof supportFormData.values === "object"
+      ? supportFormData.values
+      : {};
+  let formCategorySlug = supportFormData?.categorySlug
+    ? String(supportFormData.categorySlug).trim()
+    : "";
   let formKind = supportFormData?.kind ? String(supportFormData.kind).trim() : "";
   let matchedRule = null;
   let ruleTargets = normalizeTicketTargets({});
   let formTargetContext = {
     values: formFieldValues,
-    fieldsByKey: {}
+    fieldsByKey: {},
   };
 
   if (formId) {
@@ -659,7 +772,7 @@ export async function createPortalTicket({
            FROM v_b_support_form_definitions
           WHERE id = $1
           LIMIT 1`,
-        [formId]
+        [formId],
       );
       const row = formRow.rows?.[0];
       if (row) {
@@ -677,7 +790,7 @@ export async function createPortalTicket({
         matchedRule = {
           id: "fallback",
           label: "Ticket principal",
-          targets: normalizeTicketTargets({})
+          targets: normalizeTicketTargets({}),
         };
         ruleTargets = normalizeTicketTargets({});
       } else {
@@ -689,35 +802,45 @@ export async function createPortalTicket({
           if (!merged.priority && next.priority) merged.priority = next.priority;
           if (!merged.status && next.status) merged.status = next.status;
           if (!merged.categorySlug && next.categorySlug) merged.categorySlug = next.categorySlug;
-          merged.assigneeUserIds = [...new Set([...merged.assigneeUserIds, ...next.assigneeUserIds])];
+          merged.assigneeUserIds = [
+            ...new Set([...merged.assigneeUserIds, ...next.assigneeUserIds]),
+          ];
           merged.watcherUserIds = [...new Set([...merged.watcherUserIds, ...next.watcherUserIds])];
           merged.teamIds = [...new Set([...merged.teamIds, ...next.teamIds])];
-          merged.assigneeFieldKeys = [...new Set([...merged.assigneeFieldKeys, ...next.assigneeFieldKeys])];
-          merged.watcherFieldKeys = [...new Set([...merged.watcherFieldKeys, ...next.watcherFieldKeys])];
+          merged.assigneeFieldKeys = [
+            ...new Set([...merged.assigneeFieldKeys, ...next.assigneeFieldKeys]),
+          ];
+          merged.watcherFieldKeys = [
+            ...new Set([...merged.watcherFieldKeys, ...next.watcherFieldKeys]),
+          ];
         }
         ruleTargets = merged;
       }
       const fieldsByKey = await loadFormFieldMetaByKey(formId, { family: "support" });
       formTargetContext = {
         values: formFieldValues,
-        fieldsByKey
+        fieldsByKey,
       };
     } catch (err) {
       console.warn("[portal] load support form targets:", err?.message || err);
     }
   }
 
-  const incomingPriority = ["low", "normal", "high", "urgent"].includes(priority) ? priority : "normal";
+  const incomingPriority = ["low", "normal", "high", "urgent"].includes(priority)
+    ? priority
+    : "normal";
   const mergedCreate = mergeCreateOptionsFromTargets(ruleTargets, {
     priority: incomingPriority,
-    status: "open"
+    status: "open",
   });
   const ticketPriority = ["low", "normal", "high", "urgent"].includes(mergedCreate.priority)
     ? mergedCreate.priority
     : incomingPriority;
   const ticketCategory = String(ruleTargets.categorySlug || formCategorySlug || "").trim();
   const resolvedTypeCandidate = formKind || type;
-  const ticketType = ["incident", "demande", "request", "probleme", "changement"].includes(resolvedTypeCandidate)
+  const ticketType = ["incident", "demande", "request", "probleme", "changement"].includes(
+    resolvedTypeCandidate,
+  )
     ? resolvedTypeCandidate
     : "incident";
 
@@ -738,11 +861,20 @@ export async function createPortalTicket({
           kind: formKind || supportFormData.kind || ticketType,
           categorySlug: formCategorySlug || supportFormData.categorySlug || ticketCategory || null,
           targetRuleId: matchedRule?.id || null,
-          targetRuleLabel: matchedRule?.label || null
+          targetRuleLabel: matchedRule?.label || null,
         }
       : null;
 
-  const columns = ["title", "description", "status", "priority", "type", "category", "channel", "client_id"];
+  const columns = [
+    "title",
+    "description",
+    "status",
+    "priority",
+    "type",
+    "category",
+    "channel",
+    "client_id",
+  ];
   const values = [
     String(title).trim(),
     fullDescription,
@@ -751,7 +883,7 @@ export async function createPortalTicket({
     ticketType,
     ticketCategory,
     "web",
-    clientId
+    clientId,
   ];
   if (hasRequesterContact) {
     columns.push("requester_contact_id");
@@ -776,7 +908,7 @@ export async function createPortalTicket({
     const slaInfo = await buildSlaInfoForTicket({
       priority: ticketPriority,
       clientContrat,
-      createdAt: new Date()
+      createdAt: new Date(),
     });
     columns.push("sla_info");
     values.push(JSON.stringify(slaInfo));
@@ -784,26 +916,39 @@ export async function createPortalTicket({
   columns.push("created_at", "updated_at");
   const placeholders = values.map((_, idx) => `$${idx + 1}`);
   placeholders.push("NOW()", "NOW()");
-  const result = await pool.query(`INSERT INTO v_b_tickets (${columns.join(", ")})
+  const result = await pool.query(
+    `INSERT INTO v_b_tickets (${columns.join(", ")})
      VALUES (${placeholders.join(", ")})
-     RETURNING *`, values);
+     RETURNING *`,
+    values,
+  );
   let created = result.rows[0];
-  await pool.query(`INSERT INTO v_b_ticket_status_history (ticket_id, old_status, new_status, changed_by, note, created_at)
-     VALUES ($1, NULL, $2, $3, $4, NOW())`, [created.id, created.status, userId || null, "Created through the client portal"]);
+  await pool.query(
+    `INSERT INTO v_b_ticket_status_history (ticket_id, old_status, new_status, changed_by, note, created_at)
+     VALUES ($1, NULL, $2, $3, $4, NOW())`,
+    [created.id, created.status, userId || null, "Created through the client portal"],
+  );
 
   if (formId) {
     try {
-      const appliedTargets = await applyFormTicketTargets(created.id, ruleTargets, formTargetContext);
-      if (Array.isArray(appliedTargets?.assigneeUserIds) && appliedTargets.assigneeUserIds.length > 0) {
+      const appliedTargets = await applyFormTicketTargets(
+        created.id,
+        ruleTargets,
+        formTargetContext,
+      );
+      if (
+        Array.isArray(appliedTargets?.assigneeUserIds) &&
+        appliedTargets.assigneeUserIds.length > 0
+      ) {
         await notifyTicketAssignedUsers({
           ticketId: created.id,
           userIds: appliedTargets.assigneeUserIds,
           assignedByUserId: userId || null,
           extraContext: {
             agent: {
-              id: userId || null
-            }
-          }
+              id: userId || null,
+            },
+          },
         }).catch(() => {});
       }
       const refreshed = await pool.query(`SELECT * FROM v_b_tickets WHERE id = $1`, [created.id]);
@@ -813,44 +958,61 @@ export async function createPortalTicket({
     }
   }
 
-  if (normalizedEquipmentInfo.concerned && normalizedEquipmentInfo.source === "veritas" && normalizedEquipmentInfo.equipmentId) {
-    await insertInternalTicketComment(created.id, userId, buildLinkedEquipmentComment({
-      id: normalizedEquipmentInfo.equipmentId,
-      name: normalizedEquipmentInfo.name,
-      type: normalizedEquipmentInfo.type
-    }, normalizedEquipmentInfo.clientId || clientId)).catch(() => {});
+  if (
+    normalizedEquipmentInfo.concerned &&
+    normalizedEquipmentInfo.source === "veritas" &&
+    normalizedEquipmentInfo.equipmentId
+  ) {
+    await insertInternalTicketComment(
+      created.id,
+      userId,
+      buildLinkedEquipmentComment(
+        {
+          id: normalizedEquipmentInfo.equipmentId,
+          name: normalizedEquipmentInfo.name,
+          type: normalizedEquipmentInfo.type,
+        },
+        normalizedEquipmentInfo.clientId || clientId,
+      ),
+    ).catch(() => {});
   }
-  const linkedTicket = linkedTicketId ? await assertPortalLinkedTicket(clientId, linkedTicketId, {
-    contactId,
-    userId,
-    portalRole
-  }) : null;
+  const linkedTicket = linkedTicketId
+    ? await assertPortalLinkedTicket(clientId, linkedTicketId, {
+        contactId,
+        userId,
+        portalRole,
+      })
+    : null;
   if (linkedTicket) {
-    await insertInternalTicketComment(created.id, userId, buildLinkedTicketComment(linkedTicket)).catch(() => {});
+    await insertInternalTicketComment(
+      created.id,
+      userId,
+      buildLinkedTicketComment(linkedTicket),
+    ).catch(() => {});
   }
   await dispatchNotificationEvent({
     source: "tickets",
     element: "created",
     enterpriseId: String(clientId || ""),
     user: {
-      id: userId
+      id: userId,
     },
     context: {
       ticket: created,
       entreprise: {
-        id: String(clientId || "")
-      }
-    }
+        id: String(clientId || ""),
+      },
+    },
   }).catch(() => {});
   await notifyTicketCreatedAck(created.id).catch(() => {});
   await notifyTicketCreatedAgents(created.id, {
     user: {
-      id: userId
-    }
+      id: userId,
+    },
   }).catch(() => {});
   await notifyInAppTicketCreated({
     ticketId: created.id,
-    createdByUserId: userId || null
+    createdByUserId: userId || null,
   }).catch(() => {});
   return mapPortalListRow(created);
 }
@@ -861,12 +1023,12 @@ export async function addPortalTicketComment({
   content,
   files = [],
   contactId,
-  portalRole
+  portalRole,
 }) {
   const ticket = await assertPortalTicketAccess(clientId, ticketId, {
     contactId,
     userId,
-    portalRole
+    portalRole,
   });
   if (!ticket) return null;
   if (String(ticket.status || "").toLowerCase() === "closed") {
@@ -878,17 +1040,31 @@ export async function addPortalTicketComment({
     const err = new Error("EMPTY_COMMENT");
     throw err;
   }
-  const result = await pool.query(`INSERT INTO v_b_ticket_comments (ticket_id, author_user_id, content, is_internal, created_at)
+  const result = await pool.query(
+    `INSERT INTO v_b_ticket_comments (ticket_id, author_user_id, content, is_internal, created_at)
      VALUES ($1, $2, $3, false, NOW())
-     RETURNING *`, [ticketId, userId || null, trimmed]);
+     RETURNING *`,
+    [ticketId, userId || null, trimmed],
+  );
   const createdComment = result.rows[0];
   const savedAttachments = [];
   for (const file of files) {
     const relativePath = `/uploads/tickets/${path.basename(file.path)}`;
-    const attachmentResult = await pool.query(`INSERT INTO v_b_ticket_attachments
+    const attachmentResult = await pool.query(
+      `INSERT INTO v_b_ticket_attachments
         (ticket_id, comment_id, uploaded_by, file_name, file_path, mime_type, file_size, created_at)
        VALUES ($1, $2, $3, $4, $5, $6, $7, NOW())
-       RETURNING *`, [ticketId, createdComment.id, userId || null, file.originalname || path.basename(file.path), relativePath, file.mimetype || "application/octet-stream", Number(file.size || 0)]);
+       RETURNING *`,
+      [
+        ticketId,
+        createdComment.id,
+        userId || null,
+        file.originalname || path.basename(file.path),
+        relativePath,
+        file.mimetype || "application/octet-stream",
+        Number(file.size || 0),
+      ],
+    );
     savedAttachments.push(attachmentResult.rows[0]);
   }
   await pool.query("UPDATE v_b_tickets SET updated_at = NOW() WHERE id = $1", [ticketId]);
@@ -897,24 +1073,24 @@ export async function addPortalTicketComment({
     element: "commented",
     enterpriseId: String(clientId || ""),
     user: {
-      id: userId
+      id: userId,
     },
     context: {
       ticket: {
-        id: ticketId
+        id: ticketId,
       },
       comment: createdComment,
       entreprise: {
-        id: String(clientId || "")
-      }
-    }
+        id: String(clientId || ""),
+      },
+    },
   }).catch(() => {});
   await notifyInAppTicketCommented({
     ticketId,
     commentId: createdComment.id,
     authorUserId: userId || null,
     isInternal: false,
-    contentPreview: trimmed
+    contentPreview: trimmed,
   }).catch(() => {});
   await notifyTicketCommented({
     ticketId,
@@ -923,15 +1099,19 @@ export async function addPortalTicketComment({
     extraContext: {
       comment: {
         author: "Portail client",
-        preview: trimmed.replace(/\s+/g, " ").slice(0, 140)
-      }
-    }
+        preview: trimmed.replace(/\s+/g, " ").slice(0, 140),
+      },
+    },
   }).catch(() => {});
   const authorMap = await resolveAuthorProfiles([userId]);
-  return mapPortalComment(createdComment, savedAttachments, authorMap.get(String(userId)) || {
-    display_name: "You",
-    avatar: null
-  });
+  return mapPortalComment(
+    createdComment,
+    savedAttachments,
+    authorMap.get(String(userId)) || {
+      display_name: "You",
+      avatar: null,
+    },
+  );
 }
 export async function updatePortalTicketComment({
   clientId,
@@ -940,12 +1120,12 @@ export async function updatePortalTicketComment({
   commentId,
   content,
   contactId,
-  portalRole
+  portalRole,
 }) {
   const ticket = await assertPortalTicketAccess(clientId, ticketId, {
     contactId,
     userId,
-    portalRole
+    portalRole,
   });
   if (!ticket) return null;
   if (isPortalTicketLockedForEdits(ticket.status)) {
@@ -958,9 +1138,12 @@ export async function updatePortalTicketComment({
     throw err;
   }
   const trimmed = String(content || "").trim();
-  const commentResult = await pool.query(`SELECT id, ticket_id, author_user_id, content, is_internal, created_at, updated_at
+  const commentResult = await pool.query(
+    `SELECT id, ticket_id, author_user_id, content, is_internal, created_at, updated_at
      FROM v_b_ticket_comments
-     WHERE id = $1 AND ticket_id = $2 AND is_internal = false`, [commentId, ticketId]);
+     WHERE id = $1 AND ticket_id = $2 AND is_internal = false`,
+    [commentId, ticketId],
+  );
   if (commentResult.rows.length === 0) {
     const err = new Error("COMMENT_NOT_FOUND");
     throw err;
@@ -974,10 +1157,13 @@ export async function updatePortalTicketComment({
     const err = new Error("NOT_AUTHOR");
     throw err;
   }
-  const attachmentsResult = await pool.query(`SELECT id, ticket_id, comment_id, file_name, file_path, mime_type, file_size, created_at
+  const attachmentsResult = await pool.query(
+    `SELECT id, ticket_id, comment_id, file_name, file_path, mime_type, file_size, created_at
      FROM v_b_ticket_attachments
      WHERE comment_id = $1 AND ticket_id = $2
-     ORDER BY created_at ASC`, [commentId, ticketId]);
+     ORDER BY created_at ASC`,
+    [commentId, ticketId],
+  );
   const savedAttachments = attachmentsResult.rows;
   if (!trimmed && savedAttachments.length === 0) {
     const err = new Error("EMPTY_COMMENT");
@@ -987,15 +1173,26 @@ export async function updatePortalTicketComment({
     const err = new Error("INVALID_CONTENT");
     throw err;
   }
-  const updateResult = await pool.query(`UPDATE v_b_ticket_comments
+  const updateResult = await pool.query(
+    `UPDATE v_b_ticket_comments
      SET content = $1, updated_at = NOW()
      WHERE id = $2 AND ticket_id = $3
-     RETURNING id, ticket_id, author_user_id, content, is_internal, created_at, updated_at`, [trimmed, commentId, ticketId]);
+     RETURNING id, ticket_id, author_user_id, content, is_internal, created_at, updated_at`,
+    [trimmed, commentId, ticketId],
+  );
   await pool.query("UPDATE v_b_tickets SET updated_at = NOW() WHERE id = $1", [ticketId]);
   const authorMap = await resolveAuthorProfiles([userId]);
-  return mapPortalComment(updateResult.rows[0], savedAttachments, authorMap.get(String(userId)) || {
-    display_name: "You",
-    avatar: null
-  });
+  return mapPortalComment(
+    updateResult.rows[0],
+    savedAttachments,
+    authorMap.get(String(userId)) || {
+      display_name: "You",
+      avatar: null,
+    },
+  );
 }
-export { submitPortalTicketSatisfaction, submitPortalResolutionValidation, updatePortalTicketSatisfaction };
+export {
+  submitPortalTicketSatisfaction,
+  submitPortalResolutionValidation,
+  updatePortalTicketSatisfaction,
+};

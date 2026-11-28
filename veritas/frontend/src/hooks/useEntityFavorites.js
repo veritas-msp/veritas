@@ -4,13 +4,11 @@ import { useAuthContext } from "../contexts/AuthContext";
 
 function normalizeFavoriteIds(value) {
   const raw = Array.isArray(value?.ids) ? value.ids : Array.isArray(value) ? value : [];
-  return [...new Set(raw.map(id => String(id)).filter(Boolean))];
+  return [...new Set(raw.map((id) => String(id)).filter(Boolean))];
 }
 
 export function useEntityFavorites(settingKey) {
-  const {
-    user
-  } = useAuthContext();
+  const { user } = useAuthContext();
   const userId = user?.id != null ? String(user.id) : "";
   const [favoriteIds, setFavoriteIds] = useState(() => new Set());
   const [loaded, setLoaded] = useState(false);
@@ -28,9 +26,7 @@ export function useEntityFavorites(settingKey) {
     skipSaveRef.current = true;
     (async () => {
       try {
-        const {
-          value
-        } = await getUserSetting(settingKey);
+        const { value } = await getUserSetting(settingKey);
         if (cancelled) return;
         setFavoriteIds(new Set(normalizeFavoriteIds(value)));
       } catch (error) {
@@ -52,22 +48,23 @@ export function useEntityFavorites(settingKey) {
     if (!userId || !settingKey || !loaded || skipSaveRef.current) return undefined;
     const timer = setTimeout(() => {
       saveUserSetting(settingKey, {
-        ids: [...favoriteIds]
-      }).catch(error => {
+        ids: [...favoriteIds],
+      }).catch((error) => {
         console.error("Error saving favorites:", error);
       });
     }, 300);
     return () => clearTimeout(timer);
   }, [favoriteIds, loaded, settingKey, userId]);
 
-  const isFavorite = useCallback(id => favoriteIds.has(String(id)), [favoriteIds]);
+  const isFavorite = useCallback((id) => favoriteIds.has(String(id)), [favoriteIds]);
 
-  const toggleFavorite = useCallback(id => {
+  const toggleFavorite = useCallback((id) => {
     const key = String(id);
     if (!key) return;
-    setFavoriteIds(prev => {
+    setFavoriteIds((prev) => {
       const next = new Set(prev);
-      if (next.has(key)) next.delete(key);else next.add(key);
+      if (next.has(key)) next.delete(key);
+      else next.add(key);
       return next;
     });
   }, []);
@@ -76,6 +73,6 @@ export function useEntityFavorites(settingKey) {
     favoriteIds,
     isFavorite,
     toggleFavorite,
-    favoritesLoaded: loaded
+    favoritesLoaded: loaded,
   };
 }

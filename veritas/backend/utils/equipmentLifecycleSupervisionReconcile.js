@@ -5,7 +5,7 @@
 import { pool } from "../database/db.js";
 import {
   autoResolveSupervisionAlertsByQueueItemIds,
-  ensureSupervisionAlertsSeen
+  ensureSupervisionAlertsSeen,
 } from "./supervisionAlerts.js";
 import {
   CENTRE_LIFECYCLE_CRITERION_KEYS,
@@ -13,14 +13,14 @@ import {
   getSupervisionAlertRules,
   getSupervisionCriterionParameters,
   getSupervisionCriterionSeverity,
-  isSupervisionCriterionEnabled
+  isSupervisionCriterionEnabled,
 } from "./supervisionAlertRules.js";
 import { fetchEquipmentFleetList } from "./equipmentFleetList.js";
 import { resolveEquipmentFamilyKey } from "./equipmentMonitoringAlerts.js";
 import {
   formatDateFr,
   getExpirationStatus,
-  getMaintenanceLicenceExpiration
+  getMaintenanceLicenceExpiration,
 } from "./equipmentExpirationUtils.js";
 
 const SOURCE = "lifecycle_reconcile";
@@ -33,7 +33,7 @@ const TITLE_BY_KEY = {
   maintenance_expired: "Licence de maintenance expirée",
   maintenance_soon: "Licence de maintenance expire bientôt",
   battery_expired: "Batterie à remplacer",
-  battery_soon: "Batterie à surveiller"
+  battery_soon: "Batterie à surveiller",
 };
 
 let lastReconcileAt = 0;
@@ -66,7 +66,7 @@ function buildTitle(criterionKey, dateValue) {
 }
 
 function criterionAppliesToFamily(family, criterionKey) {
-  const meta = SUPERVISION_ALERT_CRITERIA.find(c => c.key === criterionKey);
+  const meta = SUPERVISION_ALERT_CRITERIA.find((c) => c.key === criterionKey);
   return Boolean(meta?.families?.includes(family));
 }
 
@@ -91,7 +91,7 @@ function buildItem({
   ip,
   criterionKey,
   dateValue,
-  rules
+  rules,
 }) {
   const title = buildTitle(criterionKey, dateValue);
   const queueItemId = buildLifecycleAlertQueueItemId(clientId, equipmentId, criterionKey);
@@ -115,8 +115,8 @@ function buildItem({
       ip: ip || null,
       expirationDate: dateValue || null,
       source: SOURCE,
-      fingerprint: `${criterionKey}|${dateValue || ""}`
-    }
+      fingerprint: `${criterionKey}|${dateValue || ""}`,
+    },
   };
 }
 
@@ -135,14 +135,18 @@ function evaluateEquipmentLifecycle(equipment, rules) {
     equipmentName: equipment.name || null,
     family,
     ip: equipment.ip || null,
-    rules
+    rules,
   };
 
-  const serverType = String(equipment.typeServer || equipment.rawData?.typeServer || "").toLowerCase();
+  const serverType = String(
+    equipment.typeServer || equipment.rawData?.typeServer || "",
+  ).toLowerCase();
   const skipWarranty = family === "servers" && serverType === "virtuel";
   if (!skipWarranty) {
-    const warrantyDate = equipment.expirationGarantie || equipment.rawData?.expirationGarantie || null;
-    const soonDays = Number(getSupervisionCriterionParameters(family, "warranty_soon", rules)?.days) || 30;
+    const warrantyDate =
+      equipment.expirationGarantie || equipment.rawData?.expirationGarantie || null;
+    const soonDays =
+      Number(getSupervisionCriterionParameters(family, "warranty_soon", rules)?.days) || 30;
     const status = getExpirationStatus(warrantyDate, soonDays);
     if (status === "expired" && isLifecycleRuleOn(family, "warranty_expired", rules)) {
       items.push(buildItem({ ...ctx, criterionKey: "warranty_expired", dateValue: warrantyDate }));
@@ -153,7 +157,8 @@ function evaluateEquipmentLifecycle(equipment, rules) {
 
   const licences = equipment.licences || equipment.rawData?.licences || [];
   const maintDate = getMaintenanceLicenceExpiration(licences);
-  const maintSoonDays = Number(getSupervisionCriterionParameters(family, "maintenance_soon", rules)?.days) || 30;
+  const maintSoonDays =
+    Number(getSupervisionCriterionParameters(family, "maintenance_soon", rules)?.days) || 30;
   const maintStatus = getExpirationStatus(maintDate, maintSoonDays);
   if (maintStatus === "expired" && isLifecycleRuleOn(family, "maintenance_expired", rules)) {
     items.push(buildItem({ ...ctx, criterionKey: "maintenance_expired", dateValue: maintDate }));
@@ -163,7 +168,8 @@ function evaluateEquipmentLifecycle(equipment, rules) {
 
   if (family === "alimentation") {
     const batteryDate = equipment.dateBatterie || equipment.rawData?.dateBatterie || null;
-    const batterySoonDays = Number(getSupervisionCriterionParameters(family, "battery_soon", rules)?.days) || 30;
+    const batterySoonDays =
+      Number(getSupervisionCriterionParameters(family, "battery_soon", rules)?.days) || 30;
     const batteryStatus = getExpirationStatus(batteryDate, batterySoonDays);
     if (batteryStatus === "expired" && isLifecycleRuleOn(family, "battery_expired", rules)) {
       items.push(buildItem({ ...ctx, criterionKey: "battery_expired", dateValue: batteryDate }));
@@ -186,7 +192,10 @@ function isLifecycleQueueItem(row) {
   const title = `${row.title || ""} ${row.label || ""}`.toLowerCase();
   if (/\bgarantie\b/.test(title) && /\bexpir/.test(title)) return true;
   if (/licence de maintenance|maintenance license/.test(title)) return true;
-  if (/\bbatterie\b/.test(title) && (/\bremplacer\b/.test(title) || /\bsurveiller\b/.test(title) || /\bexpir/.test(title))) {
+  if (
+    /\bbatterie\b/.test(title) &&
+    (/\bremplacer\b/.test(title) || /\bsurveiller\b/.test(title) || /\bexpir/.test(title))
+  ) {
     return true;
   }
   return false;
@@ -199,9 +208,9 @@ async function listOpenLifecycleQueueItemIds() {
      WHERE domain = 'devices'
        AND status = ANY($1::text[])
        AND deleted_at IS NULL`,
-    [["open", "acked", "linked"]]
+    [["open", "acked", "linked"]],
   );
-  return result.rows.filter(isLifecycleQueueItem).map(row => row.queue_item_id);
+  return result.rows.filter(isLifecycleQueueItem).map((row) => row.queue_item_id);
 }
 
 export async function reconcileEquipmentLifecycleSupervisionAlerts({ force = false } = {}) {
@@ -215,26 +224,26 @@ export async function reconcileEquipmentLifecycleSupervisionAlerts({ force = fal
     try {
       const [rules, fleet] = await Promise.all([
         getSupervisionAlertRules(),
-        fetchEquipmentFleetList()
+        fetchEquipmentFleetList(),
       ]);
       const desired = [];
       for (const equipment of Array.isArray(fleet) ? fleet : []) {
         if (equipment?.is_active === false) continue;
         desired.push(...evaluateEquipmentLifecycle(equipment, rules));
       }
-      const desiredIds = new Set(desired.map(item => item.queueItemId));
+      const desiredIds = new Set(desired.map((item) => item.queueItemId));
 
       if (desired.length) {
         await ensureSupervisionAlertsSeen(desired);
       }
 
       const openIds = await listOpenLifecycleQueueItemIds();
-      const toResolve = openIds.filter(id => !desiredIds.has(id));
+      const toResolve = openIds.filter((id) => !desiredIds.has(id));
       let resolved = 0;
       if (toResolve.length) {
         resolved = await autoResolveSupervisionAlertsByQueueItemIds(toResolve, {
           reason: "lifecycle_ok",
-          meta: { source: SOURCE }
+          meta: { source: SOURCE },
         });
       }
 
@@ -242,7 +251,7 @@ export async function reconcileEquipmentLifecycleSupervisionAlerts({ force = fal
       return {
         skipped: false,
         desired: desired.length,
-        resolved
+        resolved,
       };
     } finally {
       reconcileInFlight = null;

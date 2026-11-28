@@ -12,7 +12,7 @@ import {
   resolveNetworkSiteId,
   extractDeviceSiteId,
   extractUiList,
-  fetchUiApi
+  fetchUiApi,
 } from "./utils.js";
 
 const router = express.Router();
@@ -22,7 +22,7 @@ async function requireEnabled(res) {
   if (!enabled) {
     res.status(400).json({
       success: false,
-      error: "UniFi integration is disabled or not configured"
+      error: "UniFi integration is disabled or not configured",
     });
     return false;
   }
@@ -35,8 +35,11 @@ function mapHost(raw = {}) {
     name: raw.reportedState?.hostname || raw.hostname || raw.name || raw.id,
     model: raw.reportedState?.hardware?.model || raw.model || raw.hardware?.model || "",
     ip: raw.reportedState?.ipAddrs?.[0] || raw.ipAddress || raw.ip || "",
-    isOnline: raw.reportedState?.deviceState === "ONLINE" || raw.isOnline === true || raw.status === "online",
-    raw
+    isOnline:
+      raw.reportedState?.deviceState === "ONLINE" ||
+      raw.isOnline === true ||
+      raw.status === "online",
+    raw,
   };
 }
 
@@ -47,7 +50,7 @@ function mapSite(raw = {}) {
     hostId: raw.hostId || raw.host_id || meta.hostId || null,
     name: raw.meta?.desc || raw.meta?.name || raw.name || raw.siteName || raw.siteId || raw.id,
     hostName: raw.hostName || raw.hostname || null,
-    raw
+    raw,
   };
 }
 
@@ -63,7 +66,7 @@ router.get("/hosts", verifyJWT, async (_req, res) => {
   } catch (err) {
     return res.status(err.status && err.status < 500 ? err.status : 500).json({
       success: false,
-      error: err.message
+      error: err.message,
     });
   }
 });
@@ -78,13 +81,13 @@ router.get("/sites", verifyJWT, async (req, res) => {
     const hostId = String(req.query.hostId || "").trim();
     let sites = (await listAllSites(keys.siteManager)).map(mapSite);
     if (hostId) {
-      sites = sites.filter(site => String(site.hostId || "") === hostId);
+      sites = sites.filter((site) => String(site.hostId || "") === hostId);
     }
     return res.json({ success: true, sites });
   } catch (err) {
     return res.status(err.status && err.status < 500 ? err.status : 500).json({
       success: false,
-      error: err.message
+      error: err.message,
     });
   }
 });
@@ -117,7 +120,7 @@ router.get("/devices", verifyJWT, async (req, res) => {
           hostId,
           siteId,
           siteName: siteName || null,
-          siteManagerApiKey: keys.siteManager
+          siteManagerApiKey: keys.siteManager,
         });
 
         const candidates = [...new Set([resolved, siteId].filter(Boolean))];
@@ -125,13 +128,13 @@ router.get("/devices", verifyJWT, async (req, res) => {
           const networkDevices = await fetchNetworkDevicesViaConnector({
             networkApiKey: keys.network,
             hostId,
-            siteId: candidate
+            siteId: candidate,
           });
           if (networkDevices.length) {
             resolvedSiteId = candidate;
             source = "network";
-            devices = networkDevices.map(device =>
-              normalizeUnifiDevice(device, { hostId, siteId: candidate })
+            devices = networkDevices.map((device) =>
+              normalizeUnifiDevice(device, { hostId, siteId: candidate }),
             );
             break;
           }
@@ -147,7 +150,7 @@ router.get("/devices", verifyJWT, async (req, res) => {
       if (rawDevices.length === 0) {
         try {
           const hostPayload = await fetchUiApi(`/v1/hosts/${encodeURIComponent(hostId)}`, {
-            apiKey: keys.siteManager
+            apiKey: keys.siteManager,
           });
           const nested =
             extractUiList(hostPayload?.devices) ||
@@ -162,7 +165,7 @@ router.get("/devices", verifyJWT, async (req, res) => {
       }
 
       if (siteId) {
-        const matchedBySite = rawDevices.filter(device => {
+        const matchedBySite = rawDevices.filter((device) => {
           const deviceSite = extractDeviceSiteId(device);
           return deviceSite && String(deviceSite) === String(siteId);
         });
@@ -173,7 +176,7 @@ router.get("/devices", verifyJWT, async (req, res) => {
           // Site Manager devices usually have no siteId. Scope by host site count.
           let sitesOnHost = [];
           try {
-            sitesOnHost = (await listAllSites(keys.siteManager)).filter(site => {
+            sitesOnHost = (await listAllSites(keys.siteManager)).filter((site) => {
               const siteHost = site.hostId || site.host_id || site.meta?.hostId || null;
               return String(siteHost || "") === String(hostId);
             });
@@ -190,14 +193,14 @@ router.get("/devices", verifyJWT, async (req, res) => {
       }
 
       source = "site-manager";
-      devices = rawDevices.map(device =>
-        normalizeUnifiDevice(device, { hostId, siteId: resolvedSiteId })
+      devices = rawDevices.map((device) =>
+        normalizeUnifiDevice(device, { hostId, siteId: resolvedSiteId }),
       );
     }
 
-    const switches = devices.filter(d => d.category === "switch");
-    const accessPoints = devices.filter(d => d.category === "ap");
-    const gateways = devices.filter(d => d.category === "gateway" || d.category === "router");
+    const switches = devices.filter((d) => d.category === "switch");
+    const accessPoints = devices.filter((d) => d.category === "ap");
+    const gateways = devices.filter((d) => d.category === "gateway" || d.category === "router");
 
     return res.json({
       success: true,
@@ -209,12 +212,12 @@ router.get("/devices", verifyJWT, async (req, res) => {
       switches,
       accessPoints,
       gateways,
-      count: devices.length
+      count: devices.length,
     });
   } catch (err) {
     return res.status(err.status && err.status < 500 ? err.status : 500).json({
       success: false,
-      error: err.message
+      error: err.message,
     });
   }
 });
@@ -228,14 +231,14 @@ router.get("/devices/:deviceId/details", verifyJWT, async (req, res) => {
     if (!hostId || !siteId || !deviceId) {
       return res.status(400).json({
         success: false,
-        error: "hostId, siteId and deviceId are required"
+        error: "hostId, siteId and deviceId are required",
       });
     }
     const keys = await getUnifiApiKeys();
     if (!keys.network) {
       return res.status(400).json({
         success: false,
-        error: "Network API key missing"
+        error: "Network API key missing",
       });
     }
     const path = `/v1/connector/consoles/${encodeURIComponent(hostId)}/proxy/network/integration/v1/sites/${encodeURIComponent(siteId)}/devices/${encodeURIComponent(deviceId)}`;
@@ -243,12 +246,12 @@ router.get("/devices/:deviceId/details", verifyJWT, async (req, res) => {
     const raw = payload?.data || payload;
     return res.json({
       success: true,
-      device: normalizeUnifiDevice(raw, { hostId, siteId })
+      device: normalizeUnifiDevice(raw, { hostId, siteId }),
     });
   } catch (err) {
     return res.status(err.status && err.status < 500 ? err.status : 500).json({
       success: false,
-      error: err.message
+      error: err.message,
     });
   }
 });
@@ -260,21 +263,21 @@ router.get("/carrier/subscribers", verifyJWT, async (_req, res) => {
     if (!keys.carrierFabric) {
       return res.status(400).json({
         success: false,
-        error: "Carrier Fabric API key missing"
+        error: "Carrier Fabric API key missing",
       });
     }
-    const subscribers = (await listCarrierSubscribers(keys.carrierFabric)).map(raw => ({
+    const subscribers = (await listCarrierSubscribers(keys.carrierFabric)).map((raw) => ({
       id: raw.id || raw.subscriberId,
       name: raw.name || raw.displayName || raw.id,
       status: raw.status || raw.serviceState || "",
       hostId: raw.hostId || raw.host?.id || null,
-      raw
+      raw,
     }));
     return res.json({ success: true, subscribers });
   } catch (err) {
     return res.status(err.status && err.status < 500 ? err.status : 500).json({
       success: false,
-      error: err.message
+      error: err.message,
     });
   }
 });

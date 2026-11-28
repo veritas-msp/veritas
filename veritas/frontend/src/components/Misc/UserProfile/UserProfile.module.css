@@ -67,12 +67,19 @@
 .mfaIcon {
   font-size: 1.45rem;
   flex-shrink: 0;
-  animation: userProfileIconPop var(--msp-duration, 240ms) var(--msp-ease-spring, cubic-bezier(0.34, 1.2, 0.64, 1)) both;
+  animation: userProfileIconPop var(--msp-duration, 240ms)
+    var(--msp-ease-spring, cubic-bezier(0.34, 1.2, 0.64, 1)) both;
 }
 
-.mfaIcon_enabled { color: #0d8a6a; }
-.mfaIcon_pending { color: #b45309; }
-.mfaIcon_off { color: var(--msp-muted, #5c6b82); }
+.mfaIcon_enabled {
+  color: #0d8a6a;
+}
+.mfaIcon_pending {
+  color: #b45309;
+}
+.mfaIcon_off {
+  color: var(--msp-muted, #5c6b82);
+}
 
 .mfaBody {
   flex: 1;
@@ -105,7 +112,6 @@
   flex-direction: column;
   gap: 0.75rem;
 }
-
 
 .profileDesc {
   margin: 0 0 0.85rem;
@@ -286,7 +292,8 @@
 .rangeInput {
   width: 100%;
   accent-color: var(--msp-accent, #2b5fab);
-  transition: accent-color var(--msp-duration-fast, 160ms) var(--msp-ease, cubic-bezier(0.22, 1, 0.36, 1));
+  transition: accent-color var(--msp-duration-fast, 160ms)
+    var(--msp-ease, cubic-bezier(0.22, 1, 0.36, 1));
 }
 
 .rangeHint {
@@ -414,7 +421,11 @@
 }
 
 .notifTileOn {
-  border-color: color-mix(in srgb, var(--msp-accent, #2b5fab) 28%, var(--msp-border-light, #eef2f7));
+  border-color: color-mix(
+    in srgb,
+    var(--msp-accent, #2b5fab) 28%,
+    var(--msp-border-light, #eef2f7)
+  );
   background: color-mix(in srgb, var(--msp-accent-soft, rgba(43, 95, 171, 0.1)) 55%, transparent);
 }
 
@@ -642,7 +653,8 @@
     border-color var(--msp-duration-fast, 160ms) var(--msp-ease, cubic-bezier(0.22, 1, 0.36, 1)),
     box-shadow var(--msp-duration-fast, 160ms) var(--msp-ease, cubic-bezier(0.22, 1, 0.36, 1)),
     background var(--msp-duration-fast, 160ms) var(--msp-ease, cubic-bezier(0.22, 1, 0.36, 1)),
-    transform var(--msp-duration-fast, 160ms) var(--msp-ease-spring, cubic-bezier(0.34, 1.2, 0.64, 1));
+    transform var(--msp-duration-fast, 160ms)
+      var(--msp-ease-spring, cubic-bezier(0.34, 1.2, 0.64, 1));
 }
 
 .layoutChoiceCard:hover:not(:disabled) {
@@ -659,7 +671,8 @@
   border-color: var(--msp-accent, #2b5fab);
   box-shadow: 0 0 0 2px rgba(43, 95, 171, 0.16);
   background: rgba(43, 95, 171, 0.08);
-  animation: userProfileChoicePop var(--msp-duration, 240ms) var(--msp-ease-spring, cubic-bezier(0.34, 1.2, 0.64, 1)) both;
+  animation: userProfileChoicePop var(--msp-duration, 240ms)
+    var(--msp-ease-spring, cubic-bezier(0.34, 1.2, 0.64, 1)) both;
 }
 
 .layoutChoiceCard:disabled {
@@ -672,11 +685,13 @@
   margin-top: 0.1rem;
   font-size: 1.35rem;
   color: var(--msp-accent, #2b5fab);
-  transition: transform var(--msp-duration, 240ms) var(--msp-ease-spring, cubic-bezier(0.34, 1.2, 0.64, 1));
+  transition: transform var(--msp-duration, 240ms)
+    var(--msp-ease-spring, cubic-bezier(0.34, 1.2, 0.64, 1));
 }
 
 .layoutChoiceCardActive .layoutChoiceIcon {
-  animation: userProfileIconPop var(--msp-duration, 240ms) var(--msp-ease-spring, cubic-bezier(0.34, 1.2, 0.64, 1)) both;
+  animation: userProfileIconPop var(--msp-duration, 240ms)
+    var(--msp-ease-spring, cubic-bezier(0.34, 1.2, 0.64, 1)) both;
 }
 
 .layoutChoiceText {
@@ -727,7 +742,8 @@
 
 .settingAction :global(button) {
   transition:
-    transform var(--msp-duration-fast, 160ms) var(--msp-ease-spring, cubic-bezier(0.34, 1.2, 0.64, 1)),
+    transform var(--msp-duration-fast, 160ms)
+      var(--msp-ease-spring, cubic-bezier(0.34, 1.2, 0.64, 1)),
     background var(--msp-duration-fast, 160ms) var(--msp-ease, cubic-bezier(0.22, 1, 0.36, 1));
 }
 
@@ -741,7 +757,9 @@
 }
 
 @keyframes userProfileSpin {
-  to { transform: rotate(360deg); }
+  to {
+    transform: rotate(360deg);
+  }
 }
 
 @keyframes userProfileIconPop {

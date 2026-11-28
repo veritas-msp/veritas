@@ -9,13 +9,19 @@ const MIGRATION_FILE = "schema/patches/20260721_user_notifications.sql";
 const ARCHIVE_MIGRATION_FILE = "schema/patches/20260623_user_notifications_archive.sql";
 let ensured = false;
 async function tableExists(client, tableName) {
-  const result = await client.query(`SELECT 1 FROM information_schema.tables
-     WHERE table_schema = 'public' AND table_name = $1 LIMIT 1`, [tableName]);
+  const result = await client.query(
+    `SELECT 1 FROM information_schema.tables
+     WHERE table_schema = 'public' AND table_name = $1 LIMIT 1`,
+    [tableName],
+  );
   return result.rows.length > 0;
 }
 async function columnExists(client, tableName, columnName) {
-  const result = await client.query(`SELECT 1 FROM information_schema.columns
-     WHERE table_schema = 'public' AND table_name = $1 AND column_name = $2 LIMIT 1`, [tableName, columnName]);
+  const result = await client.query(
+    `SELECT 1 FROM information_schema.columns
+     WHERE table_schema = 'public' AND table_name = $1 AND column_name = $2 LIMIT 1`,
+    [tableName, columnName],
+  );
   return result.rows.length > 0;
 }
 async function applyMigrationFile(client, relativePath) {

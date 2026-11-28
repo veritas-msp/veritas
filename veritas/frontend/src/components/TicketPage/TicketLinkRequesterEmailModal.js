@@ -7,7 +7,7 @@ import {
   createCommunicationEntry,
   enforcePrimaryCommunications,
   normalizeContactCommunications,
-  syncLegacyContactFields
+  syncLegacyContactFields,
 } from "../../utils/contactCommunications";
 import { useCommonCopy } from "../../hooks/useCommonCopy";
 import styles from "./TicketLinkRequesterEmailModal.module.css";
@@ -25,10 +25,16 @@ function getContactDisplayLabel(contact) {
 }
 
 function contactAlreadyHasEmail(contact, email) {
-  const target = String(email || "").trim().toLowerCase();
+  const target = String(email || "")
+    .trim()
+    .toLowerCase();
   if (!target) return false;
   return normalizeContactCommunications(contact).some(
-    entry => entry.type === "email" && String(entry.value || "").trim().toLowerCase() === target
+    (entry) =>
+      entry.type === "email" &&
+      String(entry.value || "")
+        .trim()
+        .toLowerCase() === target,
   );
 }
 
@@ -41,13 +47,13 @@ export async function linkRequesterEmailToContact(contact, email) {
     return contact;
   }
   const existing = normalizeContactCommunications(contact);
-  const hasEmail = existing.some(entry => entry.type === "email");
+  const hasEmail = existing.some((entry) => entry.type === "email");
   const communications = enforcePrimaryCommunications([
     ...existing,
     createCommunicationEntry("email", {
       value: trimmedEmail,
-      isPrimary: !hasEmail
-    })
+      isPrimary: !hasEmail,
+    }),
   ]);
   const synced = syncLegacyContactFields(communications);
   return updateContact(contact.id, {
@@ -59,7 +65,7 @@ export async function linkRequesterEmailToContact(contact, email) {
     client_id: contact.client_id ?? null,
     email: synced.email,
     telephone: synced.telephone,
-    communications: synced.communications
+    communications: synced.communications,
   });
 }
 
@@ -69,7 +75,7 @@ export default function TicketLinkRequesterEmailModal({
   contacts = [],
   copy,
   onClose,
-  onLinked
+  onLinked,
 }) {
   const commonCopy = useCommonCopy();
   const [search, setSearch] = useState("");
@@ -85,7 +91,7 @@ export default function TicketLinkRequesterEmailModal({
     setError("");
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
-    const handleKeyDown = event => {
+    const handleKeyDown = (event) => {
       if (event.key === "Escape" && !saving) onClose?.();
     };
     window.addEventListener("keydown", handleKeyDown);
@@ -99,14 +105,14 @@ export default function TicketLinkRequesterEmailModal({
     const query = search.trim().toLowerCase();
     const list = Array.isArray(contacts) ? contacts : [];
     if (!query) return list.slice(0, 40);
-    return list.filter(contact => getContactSearchText(contact).includes(query)).slice(0, 40);
+    return list.filter((contact) => getContactSearchText(contact).includes(query)).slice(0, 40);
   }, [contacts, search]);
 
   useEffect(() => {
     setHighlight(0);
   }, [search]);
 
-  const handlePick = async contact => {
+  const handlePick = async (contact) => {
     if (!contact?.id || saving) return;
     setSaving(true);
     setError("");
@@ -124,13 +130,17 @@ export default function TicketLinkRequesterEmailModal({
   if (!open) return null;
 
   const title = copy?.linkContactTitle || copy?.linkContact || "Link contact";
-  const subtitle = (copy?.formatLinkContactSubtitle?.(email) || copy?.linkContactSubtitle || "").replace("{email}", email);
+  const subtitle = (
+    copy?.formatLinkContactSubtitle?.(email) ||
+    copy?.linkContactSubtitle ||
+    ""
+  ).replace("{email}", email);
 
   return createPortal(
     <div className={styles.overlay} onClick={saving ? undefined : onClose} role="presentation">
       <div
         className={styles.shell}
-        onClick={event => event.stopPropagation()}
+        onClick={(event) => event.stopPropagation()}
         role="dialog"
         aria-modal="true"
         aria-labelledby="ticket-link-requester-email-title"
@@ -148,7 +158,13 @@ export default function TicketLinkRequesterEmailModal({
               <p className={styles.subtitle}>{subtitle}</p>
             </div>
           </div>
-          <button type="button" className={styles.closeBtn} onClick={onClose} disabled={saving} aria-label={commonCopy.close}>
+          <button
+            type="button"
+            className={styles.closeBtn}
+            onClick={onClose}
+            disabled={saving}
+            aria-label={commonCopy.close}
+          >
             <FaTimes />
           </button>
         </header>
@@ -171,15 +187,15 @@ export default function TicketLinkRequesterEmailModal({
               placeholder={copy?.linkContactSearch || copy?.searchContact}
               autoFocus
               disabled={saving}
-              onChange={e => setSearch(e.target.value)}
-              onKeyDown={e => {
+              onChange={(e) => setSearch(e.target.value)}
+              onKeyDown={(e) => {
                 if (filteredContacts.length === 0) return;
                 if (e.key === "ArrowDown") {
                   e.preventDefault();
-                  setHighlight(h => Math.min(h + 1, filteredContacts.length - 1));
+                  setHighlight((h) => Math.min(h + 1, filteredContacts.length - 1));
                 } else if (e.key === "ArrowUp") {
                   e.preventDefault();
-                  setHighlight(h => Math.max(h - 1, 0));
+                  setHighlight((h) => Math.max(h - 1, 0));
                 } else if (e.key === "Enter") {
                   e.preventDefault();
                   const picked = filteredContacts[highlight];
@@ -223,6 +239,6 @@ export default function TicketLinkRequesterEmailModal({
         </footer>
       </div>
     </div>,
-    document.body
+    document.body,
   );
 }

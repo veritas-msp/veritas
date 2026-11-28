@@ -83,7 +83,12 @@ export default function OnboardingLicenseForm({
       ) : null}
 
       <div className={styles.licenseLinks}>
-        <a className={styles.licenseLink} href={COMMERCIAL_LINKS.pricing} target="_blank" rel="noopener noreferrer">
+        <a
+          className={styles.licenseLink}
+          href={COMMERCIAL_LINKS.pricing}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
           <Icon icon="mdi:tag-outline" aria-hidden />
           {labels.pricingLink}
         </a>

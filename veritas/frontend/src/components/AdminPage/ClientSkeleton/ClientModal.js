@@ -1,5 +1,11 @@
 import { useEffect, useMemo, useState } from "react";
-import { addClient, updateClient, saveClientModules, addContact, updateContact } from "../../../api/clients";
+import {
+  addClient,
+  updateClient,
+  saveClientModules,
+  addContact,
+  updateContact,
+} from "../../../api/clients";
 import { showError, showSuccess } from "../../../utils/toast";
 import { buildContactApiPayload } from "../../../utils/contactCommunications";
 import MultiStepModal from "../../Misc/Modal/MultiStepModal";
@@ -16,12 +22,12 @@ import { normalizeClientSlaInContrat, createDefaultClientSla } from "../../../ut
 import { normalizeLegalIdentifier } from "../../../utils/siret";
 import { getClientNumber } from "../../../utils/clientDisplay";
 import { buildClientAddressFromSites } from "../../../utils/clientSites";
-const splitAddress = address => {
+const splitAddress = (address) => {
   if (!address) {
     return {
       addressStreet: "",
       addressPostalCode: "",
-      addressCity: ""
+      addressCity: "",
     };
   }
   const trimmed = address.trim();
@@ -30,13 +36,13 @@ const splitAddress = address => {
     return {
       addressStreet: match[1].trim(),
       addressPostalCode: match[2].trim(),
-      addressCity: match[3].trim()
+      addressCity: match[3].trim(),
     };
   }
   return {
     addressStreet: trimmed,
     addressPostalCode: "",
-    addressCity: ""
+    addressCity: "",
   };
 };
 const defaultClient = {
@@ -58,7 +64,7 @@ const defaultClient = {
     debut: "",
     expiration: "",
     type: "",
-    sla: createDefaultClientSla()
+    sla: createDefaultClientSla(),
   },
   modules: {},
   primaryContact: {
@@ -68,7 +74,7 @@ const defaultClient = {
     email: "",
     telephone: "",
     poste: "",
-    communications: []
+    communications: [],
   },
   equipements: {
     Serveurs: [],
@@ -78,7 +84,7 @@ const defaultClient = {
       logiciel: "Veeam",
       version: "",
       expiration: "",
-      jobs: []
+      jobs: [],
     },
     Antivirus: {
       logiciel: "BitDefender",
@@ -87,84 +93,90 @@ const defaultClient = {
       ServeursWindows: 0,
       macos: 0,
       machinesPhysicals: 0,
-      machinesVirtualles: 0
+      machinesVirtualles: 0,
     },
     Antispam: {
       logiciel: "MailInBlack",
       expiration: "",
       usersProteges: 0,
-      domainsSurveilles: 0
+      domainsSurveilles: 0,
     },
     NDD: [],
     Office365: {
-      licences: []
-    }
-  }
+      licences: [],
+    },
+  },
 };
-export default function ClientModal({
-  initialClient,
-  onClose,
-  onSaved
-}) {
+export default function ClientModal({ initialClient, onClose, onSaved }) {
   const isEditing = Boolean(initialClient);
   const locale = useAppLocale();
   const copy = useMemo(() => getEnterpriseFormModalCopy(locale), [locale]);
-  const {
-    isCommunity
-  } = useVeritasEdition();
-  const {
-    modules: contractModules,
-    enabledModules
-  } = useContractModuleOptions();
-  const localizedEnabledModules = useMemo(() => localizeContractModules(enabledModules, locale), [enabledModules, locale]);
+  const { isCommunity } = useVeritasEdition();
+  const { modules: contractModules, enabledModules } = useContractModuleOptions();
+  const localizedEnabledModules = useMemo(
+    () => localizeContractModules(enabledModules, locale),
+    [enabledModules, locale],
+  );
   const emptyModules = useMemo(() => buildEmptyModulesMap(contractModules), [contractModules]);
-  const [form, setForm] = useState(isEditing ? {
-    id: initialClient.id,
-    clientNumber: getClientNumber(initialClient) || "",
-    name: initialClient.name,
-    icon: initialClient.icon || "",
-    iconColor: initialClient.icon_color || initialClient.iconColor || "",
-    siret: normalizeLegalIdentifier(initialClient.siret || initialClient.siren || ""),
-    address: initialClient.address || "",
-    ...splitAddress(initialClient.address),
-    secteur: initialClient.secteur || initialClient.sector || "",
-    commercial: initialClient.commercialId || initialClient.commercial_id || "",
-    statut: initialClient.statut || "actif",
-    sites: initialClient.sites || [],
-    ssids: initialClient.ssid || initialClient.ssids || [],
-    contrat: normalizeClientSlaInContrat({
-      debut: initialClient.contrat?.debut || "",
-      expiration: initialClient.contrat?.expiration || "",
-      type: initialClient.contrat?.type || "",
-      sla: initialClient.contrat?.sla
-    }),
-    modules: normalizeClientOptions(initialClient.options || initialClient.modules || {}, contractModules),
-    equipements: initialClient.equipements || {}
-  } : {
-    ...defaultClient,
-    modules: {
-      ...emptyModules
-    }
-  });
+  const [form, setForm] = useState(
+    isEditing
+      ? {
+          id: initialClient.id,
+          clientNumber: getClientNumber(initialClient) || "",
+          name: initialClient.name,
+          icon: initialClient.icon || "",
+          iconColor: initialClient.icon_color || initialClient.iconColor || "",
+          siret: normalizeLegalIdentifier(initialClient.siret || initialClient.siren || ""),
+          address: initialClient.address || "",
+          ...splitAddress(initialClient.address),
+          secteur: initialClient.secteur || initialClient.sector || "",
+          commercial: initialClient.commercialId || initialClient.commercial_id || "",
+          statut: initialClient.statut || "actif",
+          sites: initialClient.sites || [],
+          ssids: initialClient.ssid || initialClient.ssids || [],
+          contrat: normalizeClientSlaInContrat({
+            debut: initialClient.contrat?.debut || "",
+            expiration: initialClient.contrat?.expiration || "",
+            type: initialClient.contrat?.type || "",
+            sla: initialClient.contrat?.sla,
+          }),
+          modules: normalizeClientOptions(
+            initialClient.options || initialClient.modules || {},
+            contractModules,
+          ),
+          equipements: initialClient.equipements || {},
+        }
+      : {
+          ...defaultClient,
+          modules: {
+            ...emptyModules,
+          },
+        },
+  );
   useEffect(() => {
-    setForm(prev => ({
+    setForm((prev) => ({
       ...prev,
-      modules: normalizeClientOptions(prev.modules, contractModules)
+      modules: normalizeClientOptions(prev.modules, contractModules),
     }));
   }, [contractModules]);
   const [currentStep, setCurrentStep] = useState(0);
   const [saving, setSaving] = useState(false);
-  const steps = isEditing ? [{
-    label: copy.clientModal.stepGeneral,
-    component: StepGeneralInfo,
-    key: "general",
-    icon: "mdi:office-building"
-  }, {
-    label: copy.clientModal.stepContract,
-    component: StepContractOptions,
-    key: "contract",
-    icon: "mdi:file-document-edit"
-  }] : [];
+  const steps = isEditing
+    ? [
+        {
+          label: copy.clientModal.stepGeneral,
+          component: StepGeneralInfo,
+          key: "general",
+          icon: "mdi:office-building",
+        },
+        {
+          label: copy.clientModal.stepContract,
+          component: StepContractOptions,
+          key: "contract",
+          icon: "mdi:file-document-edit",
+        },
+      ]
+    : [];
   const CurrentStepComponent = steps[currentStep]?.component;
   const validateCreateForm = () => {
     const m = copy.clientModal;
@@ -214,12 +226,12 @@ export default function ClientModal({
     const fullAddress = buildClientAddressFromSites(form.sites);
     const contratPayload = normalizeClientSlaInContrat({
       ...form.contrat,
-      type: form.contrat?.type || "PROFESSIONNEL"
+      type: form.contrat?.type || "PROFESSIONNEL",
     });
     const normalizedSiret = normalizeLegalIdentifier(form.siret);
     const payload = {
       clientNumber: form.clientNumber?.trim() || null,
-      name: form.name?.trim() || '',
+      name: form.name?.trim() || "",
       icon: form.icon?.trim() || null,
       iconColor: form.iconColor?.trim() || null,
       contrat: contratPayload,
@@ -229,20 +241,20 @@ export default function ClientModal({
       siret: normalizedSiret || null,
       address: fullAddress,
       secteur: form.secteur?.trim() || "",
-      statut: form.statut || "actif"
+      statut: form.statut || "actif",
     };
     try {
       setSaving(true);
       if (isEditing) {
         await updateClient(form.id, payload);
         await saveClientModules(form.id, {
-          modules: form.modules
+          modules: form.modules,
         });
       } else {
         const newClient = await addClient(payload);
         if (newClient?.id) {
           await saveClientModules(newClient.id, {
-            modules: form.modules
+            modules: form.modules,
           });
           const contact = form.primaryContact || {};
           if (contact.nom?.trim()) {
@@ -257,11 +269,13 @@ export default function ClientModal({
                 poste: contact.poste?.trim().toUpperCase() || "CONTACT PRINCIPAL",
                 statut: "actif",
                 client_id: newClient.id,
-                memberships: [{
-                  client_id: newClient.id,
-                  poste: contact.poste?.trim().toUpperCase() || "CONTACT PRINCIPAL",
-                  is_primary: true
-                }]
+                memberships: [
+                  {
+                    client_id: newClient.id,
+                    poste: contact.poste?.trim().toUpperCase() || "CONTACT PRINCIPAL",
+                    is_primary: true,
+                  },
+                ],
               });
               if (contact.id) {
                 await updateContact(contact.id, contactPayload);
@@ -316,9 +330,42 @@ export default function ClientModal({
     }
   };
   if (!isEditing) {
-    return <EnterpriseFormModal open mode="create" form={form} setForm={setForm} enabledModules={localizedEnabledModules} isCommunity={isCommunity} saving={saving} onClose={onClose} onSubmit={submitClient} />;
+    return (
+      <EnterpriseFormModal
+        open
+        mode="create"
+        form={form}
+        setForm={setForm}
+        enabledModules={localizedEnabledModules}
+        isCommunity={isCommunity}
+        saving={saving}
+        onClose={onClose}
+        onSubmit={submitClient}
+      />
+    );
   }
-  return <MultiStepModal isOpen onClose={onClose} closeOnOverlayClick={isEditing} steps={steps} currentStep={currentStep} onPrevious={currentStep > 0 ? handlePrevious : undefined} onPrimary={handleNext} primaryLabel={currentStep === steps.length - 1 ? isEditing ? copy.clientModal.saveEdit : copy.create : copy.clientModal.next} primaryIcon={currentStep === steps.length - 1 ? "mdi:check" : "mdi:arrow-right"} saving={saving} size={isEditing ? "large" : "large"} showPrimaryLabel>
+  return (
+    <MultiStepModal
+      isOpen
+      onClose={onClose}
+      closeOnOverlayClick={isEditing}
+      steps={steps}
+      currentStep={currentStep}
+      onPrevious={currentStep > 0 ? handlePrevious : undefined}
+      onPrimary={handleNext}
+      primaryLabel={
+        currentStep === steps.length - 1
+          ? isEditing
+            ? copy.clientModal.saveEdit
+            : copy.create
+          : copy.clientModal.next
+      }
+      primaryIcon={currentStep === steps.length - 1 ? "mdi:check" : "mdi:arrow-right"}
+      saving={saving}
+      size={isEditing ? "large" : "large"}
+      showPrimaryLabel
+    >
       <CurrentStepComponent form={form} setForm={setForm} isEditing={isEditing} />
-    </MultiStepModal>;
+    </MultiStepModal>
+  );
 }

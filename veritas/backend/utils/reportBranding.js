@@ -11,7 +11,7 @@ function sansPreset(id, label, family, google) {
     id,
     label,
     stack: `"${family}", ${SANS_FALLBACK}`,
-    google
+    google,
   };
 }
 
@@ -20,19 +20,34 @@ function serifPreset(id, label, family, google) {
     id,
     label,
     stack: `"${family}", ${SERIF_FALLBACK}`,
-    google
+    google,
   };
 }
 
 export const REPORT_FONT_SANS_PRESETS = {
-  source_sans: sansPreset("source_sans", "Source Sans 3", "Source Sans 3", "Source+Sans+3:wght@400;500;600;700"),
+  source_sans: sansPreset(
+    "source_sans",
+    "Source Sans 3",
+    "Source Sans 3",
+    "Source+Sans+3:wght@400;500;600;700",
+  ),
   inter: sansPreset("inter", "Inter", "Inter", "Inter:wght@400;500;600;700"),
-  ibm_plex: sansPreset("ibm_plex", "IBM Plex Sans", "IBM Plex Sans", "IBM+Plex+Sans:wght@400;500;600;700"),
+  ibm_plex: sansPreset(
+    "ibm_plex",
+    "IBM Plex Sans",
+    "IBM Plex Sans",
+    "IBM+Plex+Sans:wght@400;500;600;700",
+  ),
   nunito: sansPreset("nunito", "Nunito Sans", "Nunito Sans", "Nunito+Sans:wght@400;500;600;700"),
   roboto: sansPreset("roboto", "Roboto", "Roboto", "Roboto:wght@400;500;600;700"),
   open_sans: sansPreset("open_sans", "Open Sans", "Open Sans", "Open+Sans:wght@400;500;600;700"),
   lato: sansPreset("lato", "Lato", "Lato", "Lato:wght@400;700"),
-  montserrat: sansPreset("montserrat", "Montserrat", "Montserrat", "Montserrat:wght@400;500;600;700"),
+  montserrat: sansPreset(
+    "montserrat",
+    "Montserrat",
+    "Montserrat",
+    "Montserrat:wght@400;500;600;700",
+  ),
   poppins: sansPreset("poppins", "Poppins", "Poppins", "Poppins:wght@400;500;600;700"),
   raleway: sansPreset("raleway", "Raleway", "Raleway", "Raleway:wght@400;500;600;700"),
   work_sans: sansPreset("work_sans", "Work Sans", "Work Sans", "Work+Sans:wght@400;500;600;700"),
@@ -40,8 +55,18 @@ export const REPORT_FONT_SANS_PRESETS = {
   manrope: sansPreset("manrope", "Manrope", "Manrope", "Manrope:wght@400;500;600;700"),
   outfit: sansPreset("outfit", "Outfit", "Outfit", "Outfit:wght@400;500;600;700"),
   figtree: sansPreset("figtree", "Figtree", "Figtree", "Figtree:wght@400;500;600;700"),
-  plus_jakarta: sansPreset("plus_jakarta", "Plus Jakarta Sans", "Plus Jakarta Sans", "Plus+Jakarta+Sans:wght@400;500;600;700"),
-  space_grotesk: sansPreset("space_grotesk", "Space Grotesk", "Space Grotesk", "Space+Grotesk:wght@400;500;600;700"),
+  plus_jakarta: sansPreset(
+    "plus_jakarta",
+    "Plus Jakarta Sans",
+    "Plus Jakarta Sans",
+    "Plus+Jakarta+Sans:wght@400;500;600;700",
+  ),
+  space_grotesk: sansPreset(
+    "space_grotesk",
+    "Space Grotesk",
+    "Space Grotesk",
+    "Space+Grotesk:wght@400;500;600;700",
+  ),
   rubik: sansPreset("rubik", "Rubik", "Rubik", "Rubik:wght@400;500;600;700"),
   ubuntu: sansPreset("ubuntu", "Ubuntu", "Ubuntu", "Ubuntu:wght@400;500;700"),
   fira_sans: sansPreset("fira_sans", "Fira Sans", "Fira Sans", "Fira+Sans:wght@400;500;600;700"),
@@ -52,62 +77,157 @@ export const REPORT_FONT_SANS_PRESETS = {
   barlow: sansPreset("barlow", "Barlow", "Barlow", "Barlow:wght@400;500;600;700"),
   lexend: sansPreset("lexend", "Lexend", "Lexend", "Lexend:wght@400;500;600;700"),
   sora: sansPreset("sora", "Sora", "Sora", "Sora:wght@400;500;600;700"),
-  public_sans: sansPreset("public_sans", "Public Sans", "Public Sans", "Public+Sans:wght@400;500;600;700"),
-  atkinson: sansPreset("atkinson", "Atkinson Hyperlegible", "Atkinson Hyperlegible", "Atkinson+Hyperlegible:wght@400;700"),
+  public_sans: sansPreset(
+    "public_sans",
+    "Public Sans",
+    "Public Sans",
+    "Public+Sans:wght@400;500;600;700",
+  ),
+  atkinson: sansPreset(
+    "atkinson",
+    "Atkinson Hyperlegible",
+    "Atkinson Hyperlegible",
+    "Atkinson+Hyperlegible:wght@400;700",
+  ),
   geist: sansPreset("geist", "Geist", "Geist", "Geist:wght@400;500;600;700"),
-  albert_sans: sansPreset("albert_sans", "Albert Sans", "Albert Sans", "Albert+Sans:wght@400;500;600;700"),
-  red_hat: sansPreset("red_hat", "Red Hat Text", "Red Hat Text", "Red+Hat+Text:wght@400;500;600;700"),
+  albert_sans: sansPreset(
+    "albert_sans",
+    "Albert Sans",
+    "Albert Sans",
+    "Albert+Sans:wght@400;500;600;700",
+  ),
+  red_hat: sansPreset(
+    "red_hat",
+    "Red Hat Text",
+    "Red Hat Text",
+    "Red+Hat+Text:wght@400;500;600;700",
+  ),
   system: {
     id: "system",
     label: "Système",
     stack: `system-ui, -apple-system, ${SANS_FALLBACK}`,
-    google: null
-  }
+    google: null,
+  },
 };
 
 export const REPORT_FONT_SERIF_PRESETS = {
-  source_serif: serifPreset("source_serif", "Source Serif 4", "Source Serif 4", "Source+Serif+4:opsz,wght@8..60,600;8..60,700"),
-  libre_baskerville: serifPreset("libre_baskerville", "Libre Baskerville", "Libre Baskerville", "Libre+Baskerville:wght@400;700"),
-  merriweather: serifPreset("merriweather", "Merriweather", "Merriweather", "Merriweather:wght@400;700"),
-  playfair: serifPreset("playfair", "Playfair Display", "Playfair Display", "Playfair+Display:wght@400;600;700"),
+  source_serif: serifPreset(
+    "source_serif",
+    "Source Serif 4",
+    "Source Serif 4",
+    "Source+Serif+4:opsz,wght@8..60,600;8..60,700",
+  ),
+  libre_baskerville: serifPreset(
+    "libre_baskerville",
+    "Libre Baskerville",
+    "Libre Baskerville",
+    "Libre+Baskerville:wght@400;700",
+  ),
+  merriweather: serifPreset(
+    "merriweather",
+    "Merriweather",
+    "Merriweather",
+    "Merriweather:wght@400;700",
+  ),
+  playfair: serifPreset(
+    "playfair",
+    "Playfair Display",
+    "Playfair Display",
+    "Playfair+Display:wght@400;600;700",
+  ),
   lora: serifPreset("lora", "Lora", "Lora", "Lora:wght@400;600;700"),
   pt_serif: serifPreset("pt_serif", "PT Serif", "PT Serif", "PT+Serif:wght@400;700"),
-  cormorant: serifPreset("cormorant", "Cormorant Garamond", "Cormorant Garamond", "Cormorant+Garamond:wght@400;600;700"),
-  eb_garamond: serifPreset("eb_garamond", "EB Garamond", "EB Garamond", "EB+Garamond:wght@400;600;700"),
-  crimson_text: serifPreset("crimson_text", "Crimson Text", "Crimson Text", "Crimson+Text:wght@400;600;700"),
-  literata: serifPreset("literata", "Literata", "Literata", "Literata:opsz,wght@7..72,400;7..72,600;7..72,700"),
+  cormorant: serifPreset(
+    "cormorant",
+    "Cormorant Garamond",
+    "Cormorant Garamond",
+    "Cormorant+Garamond:wght@400;600;700",
+  ),
+  eb_garamond: serifPreset(
+    "eb_garamond",
+    "EB Garamond",
+    "EB Garamond",
+    "EB+Garamond:wght@400;600;700",
+  ),
+  crimson_text: serifPreset(
+    "crimson_text",
+    "Crimson Text",
+    "Crimson Text",
+    "Crimson+Text:wght@400;600;700",
+  ),
+  literata: serifPreset(
+    "literata",
+    "Literata",
+    "Literata",
+    "Literata:opsz,wght@7..72,400;7..72,600;7..72,700",
+  ),
   spectral: serifPreset("spectral", "Spectral", "Spectral", "Spectral:wght@400;600;700"),
   bitter: serifPreset("bitter", "Bitter", "Bitter", "Bitter:wght@400;600;700"),
   domine: serifPreset("domine", "Domine", "Domine", "Domine:wght@400;600;700"),
-  newsreader: serifPreset("newsreader", "Newsreader", "Newsreader", "Newsreader:opsz,wght@6..72,400;6..72,600;6..72,700"),
-  fraunces: serifPreset("fraunces", "Fraunces", "Fraunces", "Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700"),
-  instrument_serif: serifPreset("instrument_serif", "Instrument Serif", "Instrument Serif", "Instrument+Serif:wght@400"),
+  newsreader: serifPreset(
+    "newsreader",
+    "Newsreader",
+    "Newsreader",
+    "Newsreader:opsz,wght@6..72,400;6..72,600;6..72,700",
+  ),
+  fraunces: serifPreset(
+    "fraunces",
+    "Fraunces",
+    "Fraunces",
+    "Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700",
+  ),
+  instrument_serif: serifPreset(
+    "instrument_serif",
+    "Instrument Serif",
+    "Instrument Serif",
+    "Instrument+Serif:wght@400",
+  ),
   noto_serif: serifPreset("noto_serif", "Noto Serif", "Noto Serif", "Noto+Serif:wght@400;600;700"),
-  roboto_serif: serifPreset("roboto_serif", "Roboto Serif", "Roboto Serif", "Roboto+Serif:opsz,wght@8..144,400;8..144,600;8..144,700"),
+  roboto_serif: serifPreset(
+    "roboto_serif",
+    "Roboto Serif",
+    "Roboto Serif",
+    "Roboto+Serif:opsz,wght@8..144,400;8..144,600;8..144,700",
+  ),
   alegreya: serifPreset("alegreya", "Alegreya", "Alegreya", "Alegreya:wght@400;600;700"),
   cardo: serifPreset("cardo", "Cardo", "Cardo", "Cardo:wght@400;700"),
   vollkorn: serifPreset("vollkorn", "Vollkorn", "Vollkorn", "Vollkorn:wght@400;600;700"),
-  ibm_plex_serif: serifPreset("ibm_plex_serif", "IBM Plex Serif", "IBM Plex Serif", "IBM+Plex+Serif:wght@400;600;700"),
-  libre_caslon: serifPreset("libre_caslon", "Libre Caslon Text", "Libre Caslon Text", "Libre+Caslon+Text:wght@400;700"),
-  crimson_pro: serifPreset("crimson_pro", "Crimson Pro", "Crimson Pro", "Crimson+Pro:wght@400;600;700"),
+  ibm_plex_serif: serifPreset(
+    "ibm_plex_serif",
+    "IBM Plex Serif",
+    "IBM Plex Serif",
+    "IBM+Plex+Serif:wght@400;600;700",
+  ),
+  libre_caslon: serifPreset(
+    "libre_caslon",
+    "Libre Caslon Text",
+    "Libre Caslon Text",
+    "Libre+Caslon+Text:wght@400;700",
+  ),
+  crimson_pro: serifPreset(
+    "crimson_pro",
+    "Crimson Pro",
+    "Crimson Pro",
+    "Crimson+Pro:wght@400;600;700",
+  ),
   georgia: {
     id: "georgia",
     label: "Georgia",
     stack: SERIF_FALLBACK,
-    google: null
+    google: null,
   },
   times: {
     id: "times",
     label: "Times New Roman",
     stack: '"Times New Roman", Times, serif',
-    google: null
-  }
+    google: null,
+  },
 };
 
 /** Liste unique : corps et titres partagent les mêmes choix. */
 export const REPORT_FONT_ALL_PRESETS = {
   ...REPORT_FONT_SANS_PRESETS,
-  ...REPORT_FONT_SERIF_PRESETS
+  ...REPORT_FONT_SERIF_PRESETS,
 };
 
 export function listReportFontPresets() {
@@ -167,7 +287,7 @@ export const REPORT_BRANDING_KEYS = {
   companySize: "report_company_size",
   clientSize: "report_client_size",
   footerBrandSize: "report_footer_brand_size",
-  footerNoteSize: "report_footer_note_size"
+  footerNoteSize: "report_footer_note_size",
 };
 
 export const REPORT_BRANDING_LABELS = {
@@ -221,7 +341,7 @@ export const REPORT_BRANDING_LABELS = {
   [REPORT_BRANDING_KEYS.companySize]: "Report company font size (rem)",
   [REPORT_BRANDING_KEYS.clientSize]: "Report client title size (rem)",
   [REPORT_BRANDING_KEYS.footerBrandSize]: "Report footer brand size (rem)",
-  [REPORT_BRANDING_KEYS.footerNoteSize]: "Report footer note size (rem)"
+  [REPORT_BRANDING_KEYS.footerNoteSize]: "Report footer note size (rem)",
 };
 
 export const DEFAULT_REPORT_BRANDING = {
@@ -275,11 +395,13 @@ export const DEFAULT_REPORT_BRANDING = {
   [REPORT_BRANDING_KEYS.companySize]: "1.05",
   [REPORT_BRANDING_KEYS.clientSize]: "2.1",
   [REPORT_BRANDING_KEYS.footerBrandSize]: "0.95",
-  [REPORT_BRANDING_KEYS.footerNoteSize]: "0.78"
+  [REPORT_BRANDING_KEYS.footerNoteSize]: "0.78",
 };
 
 function cleanText(value, max = 200) {
-  return String(value ?? "").trim().slice(0, max);
+  return String(value ?? "")
+    .trim()
+    .slice(0, max);
 }
 
 function cleanUrl(value, max = 400) {
@@ -291,7 +413,9 @@ function cleanUrl(value, max = 400) {
 
 function cleanBool(value, fallback = true) {
   if (value === true || value === false) return value ? "true" : "false";
-  const raw = String(value ?? "").trim().toLowerCase();
+  const raw = String(value ?? "")
+    .trim()
+    .toLowerCase();
   if (raw === "true" || raw === "1" || raw === "yes") return "true";
   if (raw === "false" || raw === "0" || raw === "no") return "false";
   return fallback ? "true" : "false";
@@ -322,18 +446,23 @@ function cleanSocialDisplay(value) {
 }
 
 export function normalizeReportLogoPath(value) {
-  const raw = String(value ?? "").trim().replace(/\\/g, "/");
+  const raw = String(value ?? "")
+    .trim()
+    .replace(/\\/g, "/");
   if (!raw) return "";
   if (/^https?:\/\//i.test(raw)) return "";
   const uploadsIndex = raw.toLowerCase().indexOf("/uploads/report-branding/");
-  const relative = uploadsIndex >= 0 ? raw.slice(uploadsIndex) : raw.startsWith("/") ? raw : `/${raw}`;
+  const relative =
+    uploadsIndex >= 0 ? raw.slice(uploadsIndex) : raw.startsWith("/") ? raw : `/${raw}`;
   if (!relative.startsWith(REPORT_BRANDING_UPLOAD_PREFIX)) return "";
   if (relative.includes("..")) return "";
   return relative;
 }
 
 function cleanRem(value, fallback, { min = 0.5, max = 4 } = {}) {
-  const raw = String(value ?? "").trim().replace(/,/g, ".");
+  const raw = String(value ?? "")
+    .trim()
+    .replace(/,/g, ".");
   const num = Number.parseFloat(raw);
   if (!Number.isFinite(num)) return fallback;
   const clamped = Math.min(max, Math.max(min, num));
@@ -345,7 +474,7 @@ function darkenHex(hex, ratio = 0.18) {
   const r = Math.round(parseInt(h.slice(0, 2), 16) * (1 - ratio));
   const g = Math.round(parseInt(h.slice(2, 4), 16) * (1 - ratio));
   const b = Math.round(parseInt(h.slice(4, 6), 16) * (1 - ratio));
-  const to = n => n.toString(16).padStart(2, "0");
+  const to = (n) => n.toString(16).padStart(2, "0");
   return `#${to(r)}${to(g)}${to(b)}`;
 }
 
@@ -354,7 +483,7 @@ function softHex(hex) {
   const r = Math.round(parseInt(h.slice(0, 2), 16) * 0.12 + 255 * 0.88);
   const g = Math.round(parseInt(h.slice(2, 4), 16) * 0.12 + 255 * 0.88);
   const b = Math.round(parseInt(h.slice(4, 6), 16) * 0.12 + 255 * 0.88);
-  const to = n => Math.min(255, n).toString(16).padStart(2, "0");
+  const to = (n) => Math.min(255, n).toString(16).padStart(2, "0");
   return `#${to(r)}${to(g)}${to(b)}`;
 }
 
@@ -364,7 +493,7 @@ export function normalizeReportBranding(input = {}) {
     [REPORT_BRANDING_KEYS.brandLabel]: cleanText(input[REPORT_BRANDING_KEYS.brandLabel], 80),
     [REPORT_BRANDING_KEYS.logoPath]: normalizeReportLogoPath(input[REPORT_BRANDING_KEYS.logoPath]),
     [REPORT_BRANDING_KEYS.footerLogoPath]: normalizeReportLogoPath(
-      input[REPORT_BRANDING_KEYS.footerLogoPath]
+      input[REPORT_BRANDING_KEYS.footerLogoPath],
     ),
     [REPORT_BRANDING_KEYS.supportEmail]: cleanText(input[REPORT_BRANDING_KEYS.supportEmail], 200),
     [REPORT_BRANDING_KEYS.supportPhone]: cleanText(input[REPORT_BRANDING_KEYS.supportPhone], 40),
@@ -372,117 +501,169 @@ export function normalizeReportBranding(input = {}) {
     [REPORT_BRANDING_KEYS.address]: cleanText(input[REPORT_BRANDING_KEYS.address], 300),
     [REPORT_BRANDING_KEYS.footerNote]: cleanText(input[REPORT_BRANDING_KEYS.footerNote], 200),
     [REPORT_BRANDING_KEYS.socialLinkedin]: cleanUrl(input[REPORT_BRANDING_KEYS.socialLinkedin]),
-    [REPORT_BRANDING_KEYS.socialLinkedinAlt]: cleanUrl(input[REPORT_BRANDING_KEYS.socialLinkedinAlt]),
+    [REPORT_BRANDING_KEYS.socialLinkedinAlt]: cleanUrl(
+      input[REPORT_BRANDING_KEYS.socialLinkedinAlt],
+    ),
     [REPORT_BRANDING_KEYS.socialFacebook]: cleanUrl(input[REPORT_BRANDING_KEYS.socialFacebook]),
     [REPORT_BRANDING_KEYS.socialX]: cleanUrl(input[REPORT_BRANDING_KEYS.socialX]),
     [REPORT_BRANDING_KEYS.socialYoutube]: cleanUrl(input[REPORT_BRANDING_KEYS.socialYoutube]),
-    [REPORT_BRANDING_KEYS.socialDisplay]: cleanSocialDisplay(input[REPORT_BRANDING_KEYS.socialDisplay]),
-    [REPORT_BRANDING_KEYS.showGeneratedAt]: cleanBool(input[REPORT_BRANDING_KEYS.showGeneratedAt], true),
-    [REPORT_BRANDING_KEYS.showHeaderLogo]: cleanBool(input[REPORT_BRANDING_KEYS.showHeaderLogo], true),
-    [REPORT_BRANDING_KEYS.showHeaderBrand]: cleanBool(input[REPORT_BRANDING_KEYS.showHeaderBrand], true),
-    [REPORT_BRANDING_KEYS.showHeaderCompany]: cleanBool(input[REPORT_BRANDING_KEYS.showHeaderCompany], true),
-    [REPORT_BRANDING_KEYS.showHeaderClient]: cleanBool(input[REPORT_BRANDING_KEYS.showHeaderClient], true),
-    [REPORT_BRANDING_KEYS.showHeaderPeriod]: cleanBool(input[REPORT_BRANDING_KEYS.showHeaderPeriod], true),
-    [REPORT_BRANDING_KEYS.showHeaderPill]: cleanBool(input[REPORT_BRANDING_KEYS.showHeaderPill], true),
+    [REPORT_BRANDING_KEYS.socialDisplay]: cleanSocialDisplay(
+      input[REPORT_BRANDING_KEYS.socialDisplay],
+    ),
+    [REPORT_BRANDING_KEYS.showGeneratedAt]: cleanBool(
+      input[REPORT_BRANDING_KEYS.showGeneratedAt],
+      true,
+    ),
+    [REPORT_BRANDING_KEYS.showHeaderLogo]: cleanBool(
+      input[REPORT_BRANDING_KEYS.showHeaderLogo],
+      true,
+    ),
+    [REPORT_BRANDING_KEYS.showHeaderBrand]: cleanBool(
+      input[REPORT_BRANDING_KEYS.showHeaderBrand],
+      true,
+    ),
+    [REPORT_BRANDING_KEYS.showHeaderCompany]: cleanBool(
+      input[REPORT_BRANDING_KEYS.showHeaderCompany],
+      true,
+    ),
+    [REPORT_BRANDING_KEYS.showHeaderClient]: cleanBool(
+      input[REPORT_BRANDING_KEYS.showHeaderClient],
+      true,
+    ),
+    [REPORT_BRANDING_KEYS.showHeaderPeriod]: cleanBool(
+      input[REPORT_BRANDING_KEYS.showHeaderPeriod],
+      true,
+    ),
+    [REPORT_BRANDING_KEYS.showHeaderPill]: cleanBool(
+      input[REPORT_BRANDING_KEYS.showHeaderPill],
+      true,
+    ),
     [REPORT_BRANDING_KEYS.showHeaderGeneratedAt]: cleanBool(
       input[REPORT_BRANDING_KEYS.showHeaderGeneratedAt] !== undefined &&
         String(input[REPORT_BRANDING_KEYS.showHeaderGeneratedAt]).trim() !== ""
         ? input[REPORT_BRANDING_KEYS.showHeaderGeneratedAt]
         : input[REPORT_BRANDING_KEYS.showGeneratedAt],
-      true
+      true,
     ),
-    [REPORT_BRANDING_KEYS.showFooterLogo]: cleanBool(input[REPORT_BRANDING_KEYS.showFooterLogo], true),
-    [REPORT_BRANDING_KEYS.showFooterCompany]: cleanBool(input[REPORT_BRANDING_KEYS.showFooterCompany], true),
-    [REPORT_BRANDING_KEYS.showFooterBrand]: cleanBool(input[REPORT_BRANDING_KEYS.showFooterBrand], true),
-    [REPORT_BRANDING_KEYS.showFooterEmail]: cleanBool(input[REPORT_BRANDING_KEYS.showFooterEmail], true),
-    [REPORT_BRANDING_KEYS.showFooterPhone]: cleanBool(input[REPORT_BRANDING_KEYS.showFooterPhone], true),
-    [REPORT_BRANDING_KEYS.showFooterWebsite]: cleanBool(input[REPORT_BRANDING_KEYS.showFooterWebsite], true),
-    [REPORT_BRANDING_KEYS.showFooterAddress]: cleanBool(input[REPORT_BRANDING_KEYS.showFooterAddress], true),
-    [REPORT_BRANDING_KEYS.showFooterSocials]: cleanBool(input[REPORT_BRANDING_KEYS.showFooterSocials], true),
-    [REPORT_BRANDING_KEYS.showFooterNote]: cleanBool(input[REPORT_BRANDING_KEYS.showFooterNote], true),
+    [REPORT_BRANDING_KEYS.showFooterLogo]: cleanBool(
+      input[REPORT_BRANDING_KEYS.showFooterLogo],
+      true,
+    ),
+    [REPORT_BRANDING_KEYS.showFooterCompany]: cleanBool(
+      input[REPORT_BRANDING_KEYS.showFooterCompany],
+      true,
+    ),
+    [REPORT_BRANDING_KEYS.showFooterBrand]: cleanBool(
+      input[REPORT_BRANDING_KEYS.showFooterBrand],
+      true,
+    ),
+    [REPORT_BRANDING_KEYS.showFooterEmail]: cleanBool(
+      input[REPORT_BRANDING_KEYS.showFooterEmail],
+      true,
+    ),
+    [REPORT_BRANDING_KEYS.showFooterPhone]: cleanBool(
+      input[REPORT_BRANDING_KEYS.showFooterPhone],
+      true,
+    ),
+    [REPORT_BRANDING_KEYS.showFooterWebsite]: cleanBool(
+      input[REPORT_BRANDING_KEYS.showFooterWebsite],
+      true,
+    ),
+    [REPORT_BRANDING_KEYS.showFooterAddress]: cleanBool(
+      input[REPORT_BRANDING_KEYS.showFooterAddress],
+      true,
+    ),
+    [REPORT_BRANDING_KEYS.showFooterSocials]: cleanBool(
+      input[REPORT_BRANDING_KEYS.showFooterSocials],
+      true,
+    ),
+    [REPORT_BRANDING_KEYS.showFooterNote]: cleanBool(
+      input[REPORT_BRANDING_KEYS.showFooterNote],
+      true,
+    ),
     [REPORT_BRANDING_KEYS.fontSans]: cleanFontPreset(
       input[REPORT_BRANDING_KEYS.fontSans],
       REPORT_FONT_ALL_PRESETS,
-      DEFAULT_REPORT_BRANDING[REPORT_BRANDING_KEYS.fontSans]
+      DEFAULT_REPORT_BRANDING[REPORT_BRANDING_KEYS.fontSans],
     ),
     [REPORT_BRANDING_KEYS.fontSerif]: cleanFontPreset(
       input[REPORT_BRANDING_KEYS.fontSerif],
       REPORT_FONT_ALL_PRESETS,
-      DEFAULT_REPORT_BRANDING[REPORT_BRANDING_KEYS.fontSerif]
+      DEFAULT_REPORT_BRANDING[REPORT_BRANDING_KEYS.fontSerif],
     ),
     [REPORT_BRANDING_KEYS.headerBg]: cleanHex(
       input[REPORT_BRANDING_KEYS.headerBg],
-      DEFAULT_REPORT_BRANDING[REPORT_BRANDING_KEYS.headerBg]
+      DEFAULT_REPORT_BRANDING[REPORT_BRANDING_KEYS.headerBg],
     ),
     [REPORT_BRANDING_KEYS.headerBgEnd]: cleanHex(
       input[REPORT_BRANDING_KEYS.headerBgEnd],
-      DEFAULT_REPORT_BRANDING[REPORT_BRANDING_KEYS.headerBgEnd]
+      DEFAULT_REPORT_BRANDING[REPORT_BRANDING_KEYS.headerBgEnd],
     ),
     [REPORT_BRANDING_KEYS.headerText]: cleanHex(
       input[REPORT_BRANDING_KEYS.headerText],
-      DEFAULT_REPORT_BRANDING[REPORT_BRANDING_KEYS.headerText]
+      DEFAULT_REPORT_BRANDING[REPORT_BRANDING_KEYS.headerText],
     ),
     [REPORT_BRANDING_KEYS.headerBrandColor]: cleanHex(
       input[REPORT_BRANDING_KEYS.headerBrandColor],
-      DEFAULT_REPORT_BRANDING[REPORT_BRANDING_KEYS.headerBrandColor]
+      DEFAULT_REPORT_BRANDING[REPORT_BRANDING_KEYS.headerBrandColor],
     ),
     [REPORT_BRANDING_KEYS.headerAccentBar]: cleanHex(
       input[REPORT_BRANDING_KEYS.headerAccentBar],
-      DEFAULT_REPORT_BRANDING[REPORT_BRANDING_KEYS.headerAccentBar]
+      DEFAULT_REPORT_BRANDING[REPORT_BRANDING_KEYS.headerAccentBar],
     ),
     [REPORT_BRANDING_KEYS.headerAccentBarEnd]: cleanHex(
       input[REPORT_BRANDING_KEYS.headerAccentBarEnd],
-      DEFAULT_REPORT_BRANDING[REPORT_BRANDING_KEYS.headerAccentBarEnd]
+      DEFAULT_REPORT_BRANDING[REPORT_BRANDING_KEYS.headerAccentBarEnd],
     ),
     [REPORT_BRANDING_KEYS.footerBg]: cleanHex(
       input[REPORT_BRANDING_KEYS.footerBg],
-      DEFAULT_REPORT_BRANDING[REPORT_BRANDING_KEYS.footerBg]
+      DEFAULT_REPORT_BRANDING[REPORT_BRANDING_KEYS.footerBg],
     ),
     [REPORT_BRANDING_KEYS.footerText]: cleanHex(
       input[REPORT_BRANDING_KEYS.footerText],
-      DEFAULT_REPORT_BRANDING[REPORT_BRANDING_KEYS.footerText]
+      DEFAULT_REPORT_BRANDING[REPORT_BRANDING_KEYS.footerText],
     ),
     [REPORT_BRANDING_KEYS.footerMuted]: cleanHex(
       input[REPORT_BRANDING_KEYS.footerMuted],
-      DEFAULT_REPORT_BRANDING[REPORT_BRANDING_KEYS.footerMuted]
+      DEFAULT_REPORT_BRANDING[REPORT_BRANDING_KEYS.footerMuted],
     ),
     [REPORT_BRANDING_KEYS.footerLink]: cleanHex(
       input[REPORT_BRANDING_KEYS.footerLink],
-      DEFAULT_REPORT_BRANDING[REPORT_BRANDING_KEYS.footerLink]
+      DEFAULT_REPORT_BRANDING[REPORT_BRANDING_KEYS.footerLink],
     ),
     [REPORT_BRANDING_KEYS.accent]: cleanHex(
       input[REPORT_BRANDING_KEYS.accent],
-      DEFAULT_REPORT_BRANDING[REPORT_BRANDING_KEYS.accent]
+      DEFAULT_REPORT_BRANDING[REPORT_BRANDING_KEYS.accent],
     ),
     [REPORT_BRANDING_KEYS.navy]: cleanHex(
       input[REPORT_BRANDING_KEYS.navy],
-      DEFAULT_REPORT_BRANDING[REPORT_BRANDING_KEYS.navy]
+      DEFAULT_REPORT_BRANDING[REPORT_BRANDING_KEYS.navy],
     ),
     [REPORT_BRANDING_KEYS.brandSize]: cleanRem(
       input[REPORT_BRANDING_KEYS.brandSize],
       DEFAULT_REPORT_BRANDING[REPORT_BRANDING_KEYS.brandSize],
-      { min: 0.5, max: 1.4 }
+      { min: 0.5, max: 1.4 },
     ),
     [REPORT_BRANDING_KEYS.companySize]: cleanRem(
       input[REPORT_BRANDING_KEYS.companySize],
       DEFAULT_REPORT_BRANDING[REPORT_BRANDING_KEYS.companySize],
-      { min: 0.75, max: 2 }
+      { min: 0.75, max: 2 },
     ),
     [REPORT_BRANDING_KEYS.clientSize]: cleanRem(
       input[REPORT_BRANDING_KEYS.clientSize],
       DEFAULT_REPORT_BRANDING[REPORT_BRANDING_KEYS.clientSize],
-      { min: 1.2, max: 3.5 }
+      { min: 1.2, max: 3.5 },
     ),
     [REPORT_BRANDING_KEYS.footerBrandSize]: cleanRem(
       input[REPORT_BRANDING_KEYS.footerBrandSize],
       DEFAULT_REPORT_BRANDING[REPORT_BRANDING_KEYS.footerBrandSize],
-      { min: 0.6, max: 1.8 }
+      { min: 0.6, max: 1.8 },
     ),
     [REPORT_BRANDING_KEYS.footerNoteSize]: cleanRem(
       input[REPORT_BRANDING_KEYS.footerNoteSize],
       DEFAULT_REPORT_BRANDING[REPORT_BRANDING_KEYS.footerNoteSize],
-      { min: 0.55, max: 1.2 }
-    )
+      { min: 0.55, max: 1.2 },
+    ),
   };
 }
 
@@ -493,8 +674,10 @@ export function resolveReportStyle(normalized = {}) {
   const fontSerif =
     REPORT_FONT_ALL_PRESETS[normalized[REPORT_BRANDING_KEYS.fontSerif]] ||
     REPORT_FONT_ALL_PRESETS.source_serif;
-  const accent = normalized[REPORT_BRANDING_KEYS.accent] || DEFAULT_REPORT_BRANDING[REPORT_BRANDING_KEYS.accent];
-  const navy = normalized[REPORT_BRANDING_KEYS.navy] || DEFAULT_REPORT_BRANDING[REPORT_BRANDING_KEYS.navy];
+  const accent =
+    normalized[REPORT_BRANDING_KEYS.accent] || DEFAULT_REPORT_BRANDING[REPORT_BRANDING_KEYS.accent];
+  const navy =
+    normalized[REPORT_BRANDING_KEYS.navy] || DEFAULT_REPORT_BRANDING[REPORT_BRANDING_KEYS.navy];
   const googleFamilies = [fontSans.google, fontSerif.google].filter(Boolean);
   return {
     fontSansId: fontSans.id,
@@ -502,7 +685,7 @@ export function resolveReportStyle(normalized = {}) {
     fontSans: fontSans.stack,
     fontSerif: fontSerif.stack,
     googleFontsHref: googleFamilies.length
-      ? `https://fonts.googleapis.com/css2?${googleFamilies.map(f => `family=${f}`).join("&")}&display=swap`
+      ? `https://fonts.googleapis.com/css2?${googleFamilies.map((f) => `family=${f}`).join("&")}&display=swap`
       : "",
     headerBg: normalized[REPORT_BRANDING_KEYS.headerBg],
     headerBgEnd: normalized[REPORT_BRANDING_KEYS.headerBgEnd],
@@ -522,7 +705,7 @@ export function resolveReportStyle(normalized = {}) {
     companySize: `${normalized[REPORT_BRANDING_KEYS.companySize]}rem`,
     clientSize: `${normalized[REPORT_BRANDING_KEYS.clientSize]}rem`,
     footerBrandSize: `${normalized[REPORT_BRANDING_KEYS.footerBrandSize]}rem`,
-    footerNoteSize: `${normalized[REPORT_BRANDING_KEYS.footerNoteSize]}rem`
+    footerNoteSize: `${normalized[REPORT_BRANDING_KEYS.footerNoteSize]}rem`,
   };
 }
 
@@ -546,11 +729,26 @@ export function toPublicReportBranding(raw = {}, general = {}) {
     String(general[GENERAL_SETTING_KEYS.organizationAddress] || "").trim();
 
   const socials = [
-    { id: "linkedin", icon: "simple-icons:linkedin", url: normalized[REPORT_BRANDING_KEYS.socialLinkedin], title: "LinkedIn" },
-    { id: "facebook", icon: "simple-icons:facebook", url: normalized[REPORT_BRANDING_KEYS.socialFacebook], title: "Facebook" },
+    {
+      id: "linkedin",
+      icon: "simple-icons:linkedin",
+      url: normalized[REPORT_BRANDING_KEYS.socialLinkedin],
+      title: "LinkedIn",
+    },
+    {
+      id: "facebook",
+      icon: "simple-icons:facebook",
+      url: normalized[REPORT_BRANDING_KEYS.socialFacebook],
+      title: "Facebook",
+    },
     { id: "x", icon: "simple-icons:x", url: normalized[REPORT_BRANDING_KEYS.socialX], title: "X" },
-    { id: "youtube", icon: "simple-icons:youtube", url: normalized[REPORT_BRANDING_KEYS.socialYoutube], title: "YouTube" }
-  ].filter(item => item.url);
+    {
+      id: "youtube",
+      icon: "simple-icons:youtube",
+      url: normalized[REPORT_BRANDING_KEYS.socialYoutube],
+      title: "YouTube",
+    },
+  ].filter((item) => item.url);
 
   return {
     companyName,
@@ -582,7 +780,7 @@ export function toPublicReportBranding(raw = {}, general = {}) {
     socialDisplay: cleanSocialDisplay(normalized[REPORT_BRANDING_KEYS.socialDisplay]),
     socials,
     style: resolveReportStyle(normalized),
-    raw: normalized
+    raw: normalized,
   };
 }
 
@@ -593,7 +791,7 @@ export async function loadReportBranding() {
     GENERAL_SETTING_KEYS.supportEmail,
     GENERAL_SETTING_KEYS.supportPhone,
     GENERAL_SETTING_KEYS.organizationWebsite,
-    GENERAL_SETTING_KEYS.organizationAddress
+    GENERAL_SETTING_KEYS.organizationAddress,
   ];
   const map = await getSettingsMap(keys);
   const raw = {};

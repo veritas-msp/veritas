@@ -286,7 +286,11 @@ html[data-skin="xp"] [role="dialog"] {
   border: 1px solid #0054e3;
 }
 
-html[data-skin="xp"].light :is(#root, #modal-root) input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):not([type="file"]),
+html[data-skin="xp"].light
+  :is(#root, #modal-root)
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):not(
+    [type="file"]
+  ),
 html[data-skin="xp"].light :is(#root, #modal-root) textarea,
 html[data-skin="xp"].light :is(#root, #modal-root) select {
   background-color: #ffffff !important;
@@ -296,7 +300,11 @@ html[data-skin="xp"].light :is(#root, #modal-root) select {
   box-shadow: inset 1px 1px 1px rgba(0, 0, 0, 0.15) !important;
 }
 
-html[data-skin="xp"].dark :is(#root, #modal-root) input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):not([type="file"]),
+html[data-skin="xp"].dark
+  :is(#root, #modal-root)
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):not(
+    [type="file"]
+  ),
 html[data-skin="xp"].dark :is(#root, #modal-root) textarea,
 html[data-skin="xp"].dark :is(#root, #modal-root) select {
   background-color: #101010 !important;
@@ -316,16 +324,22 @@ html[data-skin="xp"].dark textarea::placeholder {
   color: #8a8a8a;
 }
 
-html[data-skin="xp"] :is(#root, #modal-root) :is(
-  button,
-  [role="dialog"],
-  [class*="Card__"],
-  [class*="card__"],
-  [class*="Panel__"],
-  [class*="panel__"],
-  [class*="modal__"],
-  [class*="Modal__"]
-):not([data-sidebar-guide="sidebar-root"] *):not([data-portal-guide="sidebar-root"] *):not([class*="Chip"]):not([class*="chip"]):not([class*="Pill"]):not([class*="pill"]):not([class*="Badge"]):not([class*="badge"]):not([class*="Avatar"]):not([class*="StatusDot"]) {
+html[data-skin="xp"]
+  :is(#root, #modal-root)
+  :is(
+    button,
+    [role="dialog"],
+    [class*="Card__"],
+    [class*="card__"],
+    [class*="Panel__"],
+    [class*="panel__"],
+    [class*="modal__"],
+    [class*="Modal__"]
+  ):not([data-sidebar-guide="sidebar-root"] *):not([data-portal-guide="sidebar-root"] *):not(
+    [class*="Chip"]
+  ):not([class*="chip"]):not([class*="Pill"]):not([class*="pill"]):not([class*="Badge"]):not(
+    [class*="badge"]
+  ):not([class*="Avatar"]):not([class*="StatusDot"]) {
   border-radius: 3px !important;
 }
 

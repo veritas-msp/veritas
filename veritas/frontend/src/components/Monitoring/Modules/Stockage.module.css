@@ -152,7 +152,6 @@
   margin-top: auto;
 }
 
-
 .storageMetaFlex {
   display: flex;
   justify-content: space-between;
@@ -283,7 +282,7 @@
 .viewTabButtonActive {
   color: var(--text-primary);
   background: var(--bg-primary);
-  box-shadow: 0 1px 2px rgba(0,0,0,0.1);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
 }
 
 .viewTabButtonInactive {
@@ -301,7 +300,6 @@
 }
 
 .withComment {
-  
   min-height: auto;
 }
 
@@ -315,14 +313,12 @@
   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
 }
 
-
 .roleBadge {
   position: absolute;
   top: 1.25rem;
   right: 0.75rem;
   z-index: 10;
 }
-
 
 .topBadges {
   position: absolute;
@@ -374,36 +370,30 @@
   box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.8);
 }
 
-
 .statusDot.excellent {
   background-color: #10b981;
   color: #10b981;
 }
-
 
 .statusDot.good {
   background-color: #22c55e;
   color: #22c55e;
 }
 
-
 .statusDot.poor {
   background-color: #eab308;
   color: #eab308;
 }
-
 
 .statusDot.warning {
   background-color: #f59e0b;
   color: #f59e0b;
 }
 
-
 .statusDot.critical {
   background-color: #ef4444;
   color: #ef4444;
 }
-
 
 .statusDot.unknown {
   background-color: #9ca3af;
@@ -506,7 +496,6 @@
   flex: 0 0 auto;
 }
 
-
 .syncButton {
   display: inline-flex;
   align-items: center;
@@ -523,8 +512,8 @@
 }
 
 .syncButton:hover:not(:disabled) {
-  background-color: #15D1A0;
-  border-color: #15D1A0;
+  background-color: #15d1a0;
+  border-color: #15d1a0;
   color: #0f172a;
 }
 
@@ -544,9 +533,15 @@
 }
 
 @keyframes syncPulse {
-  0% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.35); }
-  70% { box-shadow: 0 0 0 10px rgba(245, 158, 11, 0); }
-  100% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0); }
+  0% {
+    box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.35);
+  }
+  70% {
+    box-shadow: 0 0 0 10px rgba(245, 158, 11, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(245, 158, 11, 0);
+  }
 }
 
 .loadingWrapper {
@@ -594,7 +589,6 @@
   background-color: #4b5563;
 }
 
-
 .roleLabel {
   font-size: 10px;
   font-weight: 600;
@@ -609,7 +603,6 @@
   text-transform: uppercase;
   letter-spacing: 0.3px;
 }
-
 
 .roleLabel.primary {
   background-color: #3b82f6;
@@ -699,7 +692,6 @@
 .dark .typeLabel {
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
 }
-
 
 .diskSection {
   display: flex;
@@ -803,7 +795,6 @@
   height: 14px;
 }
 
-
 .cassettesInfo {
   display: flex;
   gap: 4px;
@@ -821,7 +812,6 @@
   opacity: 1;
   transform: scale(1.1);
 }
-
 
 .storageSpaceSection {
   margin-top: 0.5rem;
@@ -868,14 +858,12 @@
   color: #111827;
 }
 
-
 .spaceInput::-webkit-outer-spin-button,
 .spaceInput::-webkit-inner-spin-button {
   -webkit-appearance: none;
   margin: 0;
   display: none;
 }
-
 
 .spaceInput[type="number"] {
   appearance: textfield;
@@ -918,7 +906,6 @@
   background-color: #2a2a4a;
   color: #9ca3af;
 }
-
 
 .storageProgress {
   margin-top: 0.5rem;
@@ -1012,7 +999,6 @@
   background-color: rgba(239, 68, 68, 0.25);
 }
 
-
 .progressFill::before,
 .progressFill::after {
   display: none;
@@ -1034,7 +1020,6 @@
 .dark .remainingText {
   color: #9ca3af;
 }
-
 
 .statsWrapper {
   display: flex;
@@ -1324,11 +1309,9 @@
   flex-shrink: 0;
 }
 
-
 .statCard {
   transition: all 0.2s ease;
 }
-
 
 .serviceTable {
   width: 100%;
@@ -1411,14 +1394,12 @@
   background-color: #ffffff;
 }
 
-
 .metricInput::-webkit-outer-spin-button,
 .metricInput::-webkit-inner-spin-button {
   -webkit-appearance: none;
   margin: 0;
   display: none;
 }
-
 
 .metricInput[type="number"] {
   appearance: textfield;
@@ -1561,7 +1542,6 @@
   color: #fca5a5;
 }
 
-
 .scoreTooltipContainer {
   position: relative;
   display: inline-flex;
@@ -1597,7 +1577,9 @@
   width: 360px;
   z-index: 1000;
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
-  transition: opacity 0.2s ease, visibility 0.2s ease;
+  transition:
+    opacity 0.2s ease,
+    visibility 0.2s ease;
   pointer-events: none;
 }
 
@@ -1680,7 +1662,6 @@
   opacity: 0.8;
 }
 
-
 .emptyState {
   text-align: center;
   padding: 3rem 1rem;
@@ -1710,14 +1691,12 @@
   border-bottom-color: #374151;
 }
 
-
 @media (max-width: 1200px) {
   .storageGrid {
     grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
     gap: 1rem;
   }
 }
-
 
 .editModalOverlay {
   position: fixed;
@@ -1925,56 +1904,55 @@
   .container {
     padding: 1rem;
   }
-  
+
   .storageGrid {
     grid-template-columns: 1fr;
     gap: 1rem;
   }
-  
+
   .storageCard {
     padding: 1rem;
   }
-  
+
   .cardHeader {
     flex-direction: column;
     align-items: flex-start;
     gap: 0.75rem;
   }
-  
+
   .headerLeft {
     width: 100%;
   }
-  
+
   .headerRight {
     align-self: flex-start;
   }
-  
+
   .storageName {
     font-size: 15px;
   }
-  
+
   .storageDetails {
     font-size: 12px;
   }
-  
+
   .serviceTable th,
   .serviceTable td {
     padding: 8px 10px;
     font-size: 12px;
   }
-  
+
   .metricInput {
     width: 45px;
     padding: 5px 6px;
     font-size: 12px;
   }
-  
+
   .spaceInputs {
     grid-template-columns: 1fr;
     gap: 0.75rem;
   }
 }
-
 
 .noSpinner {
   -moz-appearance: textfield;

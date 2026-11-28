@@ -150,7 +150,7 @@ export const INTERNET_TYPE_ANIMATED = {
   "4G": RadioIcon,
   "5G": RadioIcon,
   Satellite: CloudIcon,
-  "Câble": NetworkIcon,
+  Câble: NetworkIcon,
   Radio: RadioIcon,
   "SD-WAN": NetworkIcon,
   Autre: EllipsisIcon,

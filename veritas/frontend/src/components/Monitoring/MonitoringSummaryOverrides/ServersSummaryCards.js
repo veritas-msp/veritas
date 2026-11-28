@@ -14,20 +14,20 @@ const SERVICE_MAPPING = {
   CPU: "CPU",
   MEMOIRE: "RAM",
   DISQUE: "C:/",
-  UPTIME: "UPTIME"
+  UPTIME: "UPTIME",
 };
 const defaultServices = ["CPU", "MEMOIRE", "DISQUE", "UPTIME"];
 const SERVICE_LABELS = {
   CPU: "CPU",
   MEMOIRE: "RAM",
   DISQUE: "C:/",
-  UPTIME: "Uptime"
+  UPTIME: "Uptime",
 };
 const SERVICE_ICONS = {
   CPU: BsCpu,
   MEMOIRE: PiMemory,
   DISQUE: FaHdd,
-  UPTIME: TbClockUp
+  UPTIME: TbClockUp,
 };
 const SCORE_LABELS = {
   A: "Excellente",
@@ -35,9 +35,9 @@ const SCORE_LABELS = {
   C: "Moyenne",
   D: "Fragile",
   E: "Critical",
-  F: "Failed"
+  F: "Failed",
 };
-const formatExpirationDate = rawDate => {
+const formatExpirationDate = (rawDate) => {
   if (!rawDate) return null;
   const date = new Date(rawDate);
   if (Number.isNaN(date.getTime())) {
@@ -66,22 +66,46 @@ const formatCpuLabel = (rawCpu, isVirtual) => {
   if (tokens.length <= 3) return cpuStr;
   return tokens.slice(0, 3).join(" ");
 };
-const getOSIcon = systeme => {
+const getOSIcon = (systeme) => {
   if (!systeme) return null;
   const systemeLower = systeme.toLowerCase();
-  if (systemeLower.includes('windows')) {
-    return <FaWindows style={{
-      fontSize: "0.9rem",
-      marginRight: "0.25rem",
-      verticalAlign: "middle"
-    }} />;
+  if (systemeLower.includes("windows")) {
+    return (
+      <FaWindows
+        style={{
+          fontSize: "0.9rem",
+          marginRight: "0.25rem",
+          verticalAlign: "middle",
+        }}
+      />
+    );
   }
-  if (systemeLower.includes('linux') || systemeLower.includes('ubuntu') || systemeLower.includes('debian') || systemeLower.includes('centos') || systemeLower.includes('red hat') || systemeLower.includes('suse') || systemeLower.includes('opensuse') || systemeLower.includes('almalinux') || systemeLower.includes('rocky linux') || systemeLower.includes('oracle linux') || systemeLower.includes('fedora') || systemeLower.includes('vmware esxi') || systemeLower.includes('proxmox') || systemeLower.includes('citrix xenserver') || systemeLower.includes('microsoft hyper-v')) {
-    return <FaLinux style={{
-      fontSize: "0.9rem",
-      marginRight: "0.25rem",
-      verticalAlign: "middle"
-    }} />;
+  if (
+    systemeLower.includes("linux") ||
+    systemeLower.includes("ubuntu") ||
+    systemeLower.includes("debian") ||
+    systemeLower.includes("centos") ||
+    systemeLower.includes("red hat") ||
+    systemeLower.includes("suse") ||
+    systemeLower.includes("opensuse") ||
+    systemeLower.includes("almalinux") ||
+    systemeLower.includes("rocky linux") ||
+    systemeLower.includes("oracle linux") ||
+    systemeLower.includes("fedora") ||
+    systemeLower.includes("vmware esxi") ||
+    systemeLower.includes("proxmox") ||
+    systemeLower.includes("citrix xenserver") ||
+    systemeLower.includes("microsoft hyper-v")
+  ) {
+    return (
+      <FaLinux
+        style={{
+          fontSize: "0.9rem",
+          marginRight: "0.25rem",
+          verticalAlign: "middle",
+        }}
+      />
+    );
   }
   return null;
 };
@@ -90,7 +114,7 @@ const parsePercentValue = (value, fallback) => {
   return Number.isNaN(parsed) ? fallback : parsed;
 };
 const buildServiceMetrics = (serverData = {}) => {
-  return defaultServices.map(service => {
+  return defaultServices.map((service) => {
     const mappedServiceName = SERVICE_MAPPING[service] || service;
     const serviceData = serverData[mappedServiceName] || serverData[service] || {};
     return {
@@ -98,7 +122,7 @@ const buildServiceMetrics = (serverData = {}) => {
       label: SERVICE_LABELS[service] || service,
       ok: parsePercentValue(serviceData.ok ?? serviceData.OK, 100),
       warn: parsePercentValue(serviceData.warn ?? serviceData.WARN, 0),
-      crit: parsePercentValue(serviceData.crit ?? serviceData.CRIT, 0)
+      crit: parsePercentValue(serviceData.crit ?? serviceData.CRIT, 0),
     };
   });
 };
@@ -122,11 +146,10 @@ const parseServiceValue = (val, fallback) => {
   const parsed = parseInt(val, 10);
   return isNaN(parsed) ? fallback : parsed;
 };
-export const computeServerHealthScore = (serverData = {}, {
-  eventsCount = null,
-  availabilityValue = null,
-  isMapped
-}) => {
+export const computeServerHealthScore = (
+  serverData = {},
+  { eventsCount = null, availabilityValue = null, isMapped },
+) => {
   if (isMapped && !serverData.lastSyncDate) {
     return null;
   }
@@ -140,7 +163,7 @@ export const computeServerHealthScore = (serverData = {}, {
     let totalCrit = 0;
     let totalWarn = 0;
     let totalOk = 0;
-    defaultServices.forEach(service => {
+    defaultServices.forEach((service) => {
       const mappedService = SERVICE_MAPPING[service] || service;
       const serviceData = srvData[mappedService] || srvData[service] || {};
       const parse = (val, fallback) => parseServiceValue(val, fallback);
@@ -191,7 +214,8 @@ export const computeServerHealthScore = (serverData = {}, {
   let weightSum = 0;
   let hasEvents = false;
   let hasLowAvailability = false;
-  const periodEventsCount = eventsCount !== null && eventsCount !== undefined ? eventsCount : undefined;
+  const periodEventsCount =
+    eventsCount !== null && eventsCount !== undefined ? eventsCount : undefined;
   if (periodEventsCount !== undefined && periodEventsCount > 0) {
     hasEvents = true;
   }
@@ -279,22 +303,24 @@ const getEventsCountValue = (serverData = {}) => {
   return null;
 };
 const getAvailabilityValue = (serverData = {}) => {
-  const raw = serverData?.availabilityData?.up ?? serverData?.availability?.up ?? serverData?.availability;
+  const raw =
+    serverData?.availabilityData?.up ?? serverData?.availability?.up ?? serverData?.availability;
   if (raw === null || raw === undefined) return null;
   const numeric = typeof raw === "number" ? raw : parseFloat(raw);
   return Number.isFinite(numeric) ? numeric : null;
 };
 const getServerStatus = (serverName, serverData = {}) => {
-  if (!serverData) return {
-    status: "unknown",
-    color: "#6b7280"
-  };
+  if (!serverData)
+    return {
+      status: "unknown",
+      color: "#6b7280",
+    };
   let totalCrit = 0;
   let totalWarn = 0;
   let totalOk = 0;
-  defaultServices.forEach(service => {
+  defaultServices.forEach((service) => {
     const serviceData = serverData[service] || {};
-    const parse = (val, fallback) => isNaN(parseInt(val, 10)) ? fallback : parseInt(val, 10);
+    const parse = (val, fallback) => (isNaN(parseInt(val, 10)) ? fallback : parseInt(val, 10));
     totalCrit += parse(serviceData.crit, 0);
     totalWarn += parse(serviceData.warn, 0);
     totalOk += parse(serviceData.ok, 100);
@@ -302,28 +328,32 @@ const getServerStatus = (serverName, serverData = {}) => {
   const avgCrit = totalCrit / defaultServices.length;
   const avgWarn = totalWarn / defaultServices.length;
   const avgOk = totalOk / defaultServices.length;
-  if (avgCrit > 20) return {
-    status: "critical",
-    color: "#ef4444"
-  };
-  if (avgCrit > 10 || avgWarn > 30) return {
-    status: "warning",
-    color: "#f59e0b"
-  };
-  if (avgOk >= 90) return {
-    status: "excellent",
-    color: "#10b981"
-  };
-  if (avgOk >= 70) return {
-    status: "good",
-    color: "#84cc16"
-  };
+  if (avgCrit > 20)
+    return {
+      status: "critical",
+      color: "#ef4444",
+    };
+  if (avgCrit > 10 || avgWarn > 30)
+    return {
+      status: "warning",
+      color: "#f59e0b",
+    };
+  if (avgOk >= 90)
+    return {
+      status: "excellent",
+      color: "#10b981",
+    };
+  if (avgOk >= 70)
+    return {
+      status: "good",
+      color: "#84cc16",
+    };
   return {
     status: "poor",
-    color: "#eab308"
+    color: "#eab308",
   };
 };
-const getServerLetterFromStatus = status => {
+const getServerLetterFromStatus = (status) => {
   switch (status) {
     case "excellent":
       return "A";
@@ -346,14 +376,14 @@ const renderPieChart = (ok, warn, crit, size = 32) => {
     warn = 0;
     crit = 0;
   }
-  const okPercent = ok / total * 100;
-  const warnPercent = warn / total * 100;
-  const critPercent = crit / total * 100;
+  const okPercent = (ok / total) * 100;
+  const warnPercent = (warn / total) * 100;
+  const critPercent = (crit / total) * 100;
   const radius = size / 2 - 2;
   const center = size / 2;
   const getArcPath = (startPercent, endPercent) => {
-    const startAngle = startPercent / 100 * 2 * Math.PI - Math.PI / 2;
-    const endAngle = endPercent / 100 * 2 * Math.PI - Math.PI / 2;
+    const startAngle = (startPercent / 100) * 2 * Math.PI - Math.PI / 2;
+    const endAngle = (endPercent / 100) * 2 * Math.PI - Math.PI / 2;
     const x1 = center + radius * Math.cos(startAngle);
     const y1 = center + radius * Math.sin(startAngle);
     const x2 = center + radius * Math.cos(endAngle);
@@ -368,39 +398,41 @@ const renderPieChart = (ok, warn, crit, size = 32) => {
   const critStart = warnEnd;
   const critEnd = critStart + critPercent;
   if (okPercent === 100 && warnPercent === 0 && critPercent === 0) {
-    return <svg width={size} height={size} className={styles.pieChart}>
+    return (
+      <svg width={size} height={size} className={styles.pieChart}>
         <circle cx={center} cy={center} r={radius} fill="#10b981" fillOpacity="1" />
-      </svg>;
+      </svg>
+    );
   }
   if (warnPercent === 100 && okPercent === 0 && critPercent === 0) {
-    return <svg width={size} height={size} className={styles.pieChart}>
+    return (
+      <svg width={size} height={size} className={styles.pieChart}>
         <circle cx={center} cy={center} r={radius} fill="#f59e0b" />
-      </svg>;
+      </svg>
+    );
   }
   if (critPercent === 100 && okPercent === 0 && warnPercent === 0) {
-    return <svg width={size} height={size} className={styles.pieChart}>
+    return (
+      <svg width={size} height={size} className={styles.pieChart}>
         <circle cx={center} cy={center} r={radius} fill="#ef4444" />
-      </svg>;
+      </svg>
+    );
   }
-  return <svg width={size} height={size} className={styles.pieChart}>
+  return (
+    <svg width={size} height={size} className={styles.pieChart}>
       {okPercent > 0 && <path d={getArcPath(okStart, okEnd)} fill="#10b981" fillOpacity="1" />}
       {warnPercent > 0 && <path d={getArcPath(warnStart, warnEnd)} fill="#f59e0b" />}
       {critPercent > 0 && <path d={getArcPath(critStart, critEnd)} fill="#ef4444" />}
-    </svg>;
+    </svg>
+  );
 };
-const ServersSummaryCards = ({
-  config,
-  data,
-  selectedSites = []
-}) => {
-  const {
-    theme
-  } = useTheme();
+const ServersSummaryCards = ({ config, data, selectedSites = [] }) => {
+  const { theme } = useTheme();
   const serveurs = config?.client?.equipements?.Serveurs || [];
   const serversData = data?.serveurs || {};
   const filteredServers = useMemo(() => {
     if (selectedSites.length > 0) {
-      return serveurs.filter(srv => {
+      return serveurs.filter((srv) => {
         const equipmentSite = srv?.site ? String(srv.site).trim() : null;
         const siteToCheck = equipmentSite || "No site";
         return selectedSites.includes(siteToCheck);
@@ -415,7 +447,7 @@ const ServersSummaryCards = ({
       acc[siteName].push(serveur);
       return acc;
     }, {});
-    Object.keys(grouped).forEach(siteName => {
+    Object.keys(grouped).forEach((siteName) => {
       grouped[siteName].sort((a, b) => {
         const aIsVirtual = a.type === "virtuel";
         const bIsVirtual = b.type === "virtuel";
@@ -427,18 +459,22 @@ const ServersSummaryCards = ({
     return grouped;
   }, [filteredServers]);
   if (serveurs.length === 0) {
-    return <div className={`${styles.container} ${theme === "dark" ? styles.dark : ""}`}>
+    return (
+      <div className={`${styles.container} ${theme === "dark" ? styles.dark : ""}`}>
         <div className={styles.emptyState}>
           <p>No server configured for this client.</p>
         </div>
-      </div>;
+      </div>
+    );
   }
   if (Object.keys(groupedBySite).length === 0) {
-    return <div className={`${styles.container} ${theme === "dark" ? styles.dark : ""}`}>
+    return (
+      <div className={`${styles.container} ${theme === "dark" ? styles.dark : ""}`}>
         <div className={styles.emptyState}>
           <p>No server matches the selected filters.</p>
         </div>
-      </div>;
+      </div>
+    );
   }
   const siteEntries = Object.entries(groupedBySite).sort(([siteA], [siteB]) => {
     if (siteA === "No site") return 1;
@@ -446,157 +482,275 @@ const ServersSummaryCards = ({
     return siteA.localeCompare(siteB);
   });
   const siteCount = siteEntries.length;
-  return <div className={`${styles.container} ${theme === "dark" ? styles.dark : ""}`}>
-      <div className={styles.serversGridBySite} style={{
-      gridTemplateColumns: `repeat(${siteCount}, minmax(0, 1fr))`
-    }}>
-        {siteEntries.map(([siteName, siteServers]) => <div key={siteName} className={styles.siteGroup}>
+  return (
+    <div className={`${styles.container} ${theme === "dark" ? styles.dark : ""}`}>
+      <div
+        className={styles.serversGridBySite}
+        style={{
+          gridTemplateColumns: `repeat(${siteCount}, minmax(0, 1fr))`,
+        }}
+      >
+        {siteEntries.map(([siteName, siteServers]) => (
+          <div key={siteName} className={styles.siteGroup}>
             <div className={styles.siteHeader}>
               <div className={styles.siteHeaderLeft}>
-                <Icon path={mdiOfficeBuilding} size="1.1rem" color={theme === "dark" ? "#9ca3af" : "#6b7280"} />
+                <Icon
+                  path={mdiOfficeBuilding}
+                  size="1.1rem"
+                  color={theme === "dark" ? "#9ca3af" : "#6b7280"}
+                />
                 <span className={styles.siteHeaderLabel}>{siteName}</span>
               </div>
             </div>
-            <div className={`${styles.siteColumn} ${siteCount === 1 ? styles.siteColumnGrid2x2 : ''}`}>
+            <div
+              className={`${styles.siteColumn} ${siteCount === 1 ? styles.siteColumnGrid2x2 : ""}`}
+            >
               {siteServers.map((serveur, idx) => {
-            const serverData = serversData?.[serveur.nom] || {};
-            const isVirtual = serveur.type === "virtuel";
-            const eventsCount = getEventsCountValue(serverData);
-            const availabilityValue = getAvailabilityValue(serverData);
-            const serviceMetrics = buildServiceMetrics(serverData);
-            const servicesCount = getServicesCount(serverData, serviceMetrics.length);
-            const isMapped = Boolean(serveur.checkmk_host_name);
-            const manualScore = serverData.manualHealthScore;
-            const calculatedHealthScore = computeServerHealthScore(serverData, {
-              eventsCount,
-              availabilityValue,
-              isMapped
-            });
-            const resolvedScore = manualScore !== undefined && manualScore !== null ? manualScore : calculatedHealthScore;
-            const statusFallback = getServerStatus(serveur.nom, serverData);
-            const healthLetter = resolvedScore !== undefined && resolvedScore !== null ? scoreToLetter(resolvedScore) : getServerLetterFromStatus(statusFallback.status);
-            const healthColor = resolvedScore !== undefined && resolvedScore !== null ? scoreToColor(resolvedScore) : statusFallback.color;
-            const scoreLabel = SCORE_LABELS[healthLetter] || "Not rated";
-            const identityPartsLeft = [serveur.fabricant, serveur.modele, serveur.numeroSerie ? `S/N ${serveur.numeroSerie}` : null].filter(Boolean);
-            const identityPartsRight = [serveur.vlan ? `VLAN ${serveur.vlan}` : null, serveur.ip].filter(Boolean);
-            const identityLine = identityPartsLeft.length > 0 ? identityPartsLeft.join(" ") : null;
-            const vlanIpLine = identityPartsRight.length > 0 ? identityPartsRight.join(" - ") : null;
-            let cpuLabel = null;
-            if (serveur.processeur) {
-              const formattedCpu = formatCpuLabel(serveur.processeur, serveur.type === "virtuel");
-              if (formattedCpu) {
-                cpuLabel = formattedCpu;
-              }
-            }
-            let ramLabel = null;
-            if (serveur.memoire && serveur.memoire !== "" && serveur.memoire !== null && serveur.memoire !== undefined) {
-              const memoireStr = String(serveur.memoire).trim();
-              const memoireValue = memoireStr.replace(/[^\d.,]/gi, '').replace(',', '.').trim();
-              const memoireNum = parseFloat(memoireValue);
-              if (!Number.isNaN(memoireNum) && memoireNum > 0) {
-                ramLabel = `${Math.round(memoireNum)} Go`;
-              }
-            }
-            let storageLabel = null;
-            if (serveur.stockage && serveur.stockage !== "" && serveur.stockage !== null && serveur.stockage !== undefined) {
-              const stockageStr = String(serveur.stockage).trim();
-              const stockageValue = stockageStr.replace(/[^\d.,]/gi, '').replace(',', '.').trim();
-              const stockageNum = parseFloat(stockageValue);
-              if (!Number.isNaN(stockageNum) && stockageNum > 0) {
-                storageLabel = `${Math.round(stockageNum)} Go`;
-              }
-            }
-            const hasSpecsLine = !!(cpuLabel || ramLabel || storageLabel);
-            return <article key={idx} className={styles.serverHealthCard}>
-                    <span className={`${styles.mappingBadge} ${isMapped ? styles.mappingSynced : styles.mappingMissing}`} title={isMapped ? "Synced CheckMK" : "Not mapped"}>
-                      <IconifyIcon icon={isMapped ? "simple-icons:checkmk" : "picon:not"} width={16} height={16} color={theme === "dark" ? "#9ca3af" : "#6b7280"} />
+                const serverData = serversData?.[serveur.nom] || {};
+                const isVirtual = serveur.type === "virtuel";
+                const eventsCount = getEventsCountValue(serverData);
+                const availabilityValue = getAvailabilityValue(serverData);
+                const serviceMetrics = buildServiceMetrics(serverData);
+                const servicesCount = getServicesCount(serverData, serviceMetrics.length);
+                const isMapped = Boolean(serveur.checkmk_host_name);
+                const manualScore = serverData.manualHealthScore;
+                const calculatedHealthScore = computeServerHealthScore(serverData, {
+                  eventsCount,
+                  availabilityValue,
+                  isMapped,
+                });
+                const resolvedScore =
+                  manualScore !== undefined && manualScore !== null
+                    ? manualScore
+                    : calculatedHealthScore;
+                const statusFallback = getServerStatus(serveur.nom, serverData);
+                const healthLetter =
+                  resolvedScore !== undefined && resolvedScore !== null
+                    ? scoreToLetter(resolvedScore)
+                    : getServerLetterFromStatus(statusFallback.status);
+                const healthColor =
+                  resolvedScore !== undefined && resolvedScore !== null
+                    ? scoreToColor(resolvedScore)
+                    : statusFallback.color;
+                const scoreLabel = SCORE_LABELS[healthLetter] || "Not rated";
+                const identityPartsLeft = [
+                  serveur.fabricant,
+                  serveur.modele,
+                  serveur.numeroSerie ? `S/N ${serveur.numeroSerie}` : null,
+                ].filter(Boolean);
+                const identityPartsRight = [
+                  serveur.vlan ? `VLAN ${serveur.vlan}` : null,
+                  serveur.ip,
+                ].filter(Boolean);
+                const identityLine =
+                  identityPartsLeft.length > 0 ? identityPartsLeft.join(" ") : null;
+                const vlanIpLine =
+                  identityPartsRight.length > 0 ? identityPartsRight.join(" - ") : null;
+                let cpuLabel = null;
+                if (serveur.processeur) {
+                  const formattedCpu = formatCpuLabel(
+                    serveur.processeur,
+                    serveur.type === "virtuel",
+                  );
+                  if (formattedCpu) {
+                    cpuLabel = formattedCpu;
+                  }
+                }
+                let ramLabel = null;
+                if (
+                  serveur.memoire &&
+                  serveur.memoire !== "" &&
+                  serveur.memoire !== null &&
+                  serveur.memoire !== undefined
+                ) {
+                  const memoireStr = String(serveur.memoire).trim();
+                  const memoireValue = memoireStr
+                    .replace(/[^\d.,]/gi, "")
+                    .replace(",", ".")
+                    .trim();
+                  const memoireNum = parseFloat(memoireValue);
+                  if (!Number.isNaN(memoireNum) && memoireNum > 0) {
+                    ramLabel = `${Math.round(memoireNum)} Go`;
+                  }
+                }
+                let storageLabel = null;
+                if (
+                  serveur.stockage &&
+                  serveur.stockage !== "" &&
+                  serveur.stockage !== null &&
+                  serveur.stockage !== undefined
+                ) {
+                  const stockageStr = String(serveur.stockage).trim();
+                  const stockageValue = stockageStr
+                    .replace(/[^\d.,]/gi, "")
+                    .replace(",", ".")
+                    .trim();
+                  const stockageNum = parseFloat(stockageValue);
+                  if (!Number.isNaN(stockageNum) && stockageNum > 0) {
+                    storageLabel = `${Math.round(stockageNum)} Go`;
+                  }
+                }
+                const hasSpecsLine = !!(cpuLabel || ramLabel || storageLabel);
+                return (
+                  <article key={idx} className={styles.serverHealthCard}>
+                    <span
+                      className={`${styles.mappingBadge} ${isMapped ? styles.mappingSynced : styles.mappingMissing}`}
+                      title={isMapped ? "Synced CheckMK" : "Not mapped"}
+                    >
+                      <IconifyIcon
+                        icon={isMapped ? "simple-icons:checkmk" : "picon:not"}
+                        width={16}
+                        height={16}
+                        color={theme === "dark" ? "#9ca3af" : "#6b7280"}
+                      />
                     </span>
                     <div className={styles.cardContent}>
                       {}
                       <div className={styles.healthTitleRow}>
                         <div className={styles.serverTitleMayn}>
                           <h3 className={styles.serverName}>
-                            {isVirtual ? <FaCube style={{
-                        marginRight: "0.5rem",
-                        fontSize: "1rem",
-                        verticalAlign: "middle",
-                        position: "relative",
-                        top: "-2px"
-                      }} /> : <FaServer style={{
-                        marginRight: "0.5rem",
-                        fontSize: "1rem",
-                        verticalAlign: "middle",
-                        position: "relative",
-                        top: "-2px"
-                      }} />}
+                            {isVirtual ? (
+                              <FaCube
+                                style={{
+                                  marginRight: "0.5rem",
+                                  fontSize: "1rem",
+                                  verticalAlign: "middle",
+                                  position: "relative",
+                                  top: "-2px",
+                                }}
+                              />
+                            ) : (
+                              <FaServer
+                                style={{
+                                  marginRight: "0.5rem",
+                                  fontSize: "1rem",
+                                  verticalAlign: "middle",
+                                  position: "relative",
+                                  top: "-2px",
+                                }}
+                              />
+                            )}
                             {serveur.nom}
                           </h3>
-                          {serveur.role && <div className={styles.serverRolesInline}>
-                              {(Array.isArray(serveur.role) ? serveur.role : [serveur.role]).map((role, roleIndex) => <span key={roleIndex} className={styles.roleBadge}>
-                                  {role}
-                                </span>)}
-                            </div>}
+                          {serveur.role && (
+                            <div className={styles.serverRolesInline}>
+                              {(Array.isArray(serveur.role) ? serveur.role : [serveur.role]).map(
+                                (role, roleIndex) => (
+                                  <span key={roleIndex} className={styles.roleBadge}>
+                                    {role}
+                                  </span>
+                                ),
+                              )}
+                            </div>
+                          )}
                         </div>
-                        {serveur.expirationGarantie && <div className={styles.serverLicenseRow}>
-                            <Icon path={mdiCertificate} size="0.85rem" color={theme === "dark" ? "#9ca3af" : "#6b7280"} />
+                        {serveur.expirationGarantie && (
+                          <div className={styles.serverLicenseRow}>
+                            <Icon
+                              path={mdiCertificate}
+                              size="0.85rem"
+                              color={theme === "dark" ? "#9ca3af" : "#6b7280"}
+                            />
                             <span className={styles.serverLicenseText}>
                               {formatExpirationDate(serveur.expirationGarantie)}
                             </span>
-                          </div>}
+                          </div>
+                        )}
                       </div>
-                      
+
                       {}
-                      {(identityLine || serveur.systeme || vlanIpLine || cpuLabel || ramLabel || storageLabel) && <div className={styles.serverMeta}>
+                      {(identityLine ||
+                        serveur.systeme ||
+                        vlanIpLine ||
+                        cpuLabel ||
+                        ramLabel ||
+                        storageLabel) && (
+                        <div className={styles.serverMeta}>
                           {}
-                          {identityLine && <span className={styles.serverMetaLine}>
-                              {identityLine}
-                            </span>}
+                          {identityLine && (
+                            <span className={styles.serverMetaLine}>{identityLine}</span>
+                          )}
 
                           {}
-                          {(serveur.systeme || vlanIpLine) && <span className={`${styles.serverMetaLine} ${styles.serverMetaOs}`}>
-                              {serveur.systeme && <>
+                          {(serveur.systeme || vlanIpLine) && (
+                            <span className={`${styles.serverMetaLine} ${styles.serverMetaOs}`}>
+                              {serveur.systeme && (
+                                <>
                                   {getOSIcon(serveur.systeme)}
                                   {serveur.systeme}
-                                </>}
-                              {vlanIpLine && <>
-                                  {serveur.systeme && <span className={styles.specSeparator}>-</span>}
+                                </>
+                              )}
+                              {vlanIpLine && (
+                                <>
+                                  {serveur.systeme && (
+                                    <span className={styles.specSeparator}>-</span>
+                                  )}
                                   <span>{vlanIpLine}</span>
-                                </>}
-                            </span>}
+                                </>
+                              )}
+                            </span>
+                          )}
 
                           {}
-                          {hasSpecsLine && <span className={`${styles.serverMetaLine} ${styles.serverMetaSpecsRow}`}>
-                              {cpuLabel && <span className={styles.specItemWithIcon}>
+                          {hasSpecsLine && (
+                            <span
+                              className={`${styles.serverMetaLine} ${styles.serverMetaSpecsRow}`}
+                            >
+                              {cpuLabel && (
+                                <span className={styles.specItemWithIcon}>
                                   <BsCpu className={styles.specInlineIcon} />
                                   <span>{cpuLabel}</span>
-                                </span>}
-                              {cpuLabel && (ramLabel || storageLabel) && <span className={styles.specSeparator}>•</span>}
-                              {ramLabel && <span className={styles.specItemWithIcon}>
+                                </span>
+                              )}
+                              {cpuLabel && (ramLabel || storageLabel) && (
+                                <span className={styles.specSeparator}>•</span>
+                              )}
+                              {ramLabel && (
+                                <span className={styles.specItemWithIcon}>
                                   <PiMemory className={styles.specInlineIcon} />
                                   <span>{ramLabel}</span>
-                                </span>}
-                              {ramLabel && storageLabel && <span className={styles.specSeparator}>•</span>}
-                              {storageLabel && <span className={styles.specItemWithIcon}>
+                                </span>
+                              )}
+                              {ramLabel && storageLabel && (
+                                <span className={styles.specSeparator}>•</span>
+                              )}
+                              {storageLabel && (
+                                <span className={styles.specItemWithIcon}>
                                   <FaHdd className={styles.specInlineIcon} />
                                   <span>{storageLabel}</span>
-                                </span>}
-                            </span>}
-                        </div>}
-                      
+                                </span>
+                              )}
+                            </span>
+                          )}
+                        </div>
+                      )}
+
                       {}
                       <div className={styles.healthScoreAndInfos}>
                         <div className={styles.healthScore}>
                           <div className={styles.healthScoreValueContainer}>
-                            <span className={styles.healthScoreValue} style={{
-                        color: healthLetter === "A" || healthLetter === "B" ? "#10b981" : healthColor
-                      }}>
+                            <span
+                              className={styles.healthScoreValue}
+                              style={{
+                                color:
+                                  healthLetter === "A" || healthLetter === "B"
+                                    ? "#10b981"
+                                    : healthColor,
+                              }}
+                            >
                               {healthLetter && healthLetter !== "?" ? healthLetter : "--"}
                             </span>
                           </div>
                           <span className={styles.healthScoreLabel}>Health</span>
-                          <span className={styles.healthScoreLetter} style={{
-                      color: healthLetter === "A" || healthLetter === "B" ? "#10b981" : healthColor
-                    }}>
+                          <span
+                            className={styles.healthScoreLetter}
+                            style={{
+                              color:
+                                healthLetter === "A" || healthLetter === "B"
+                                  ? "#10b981"
+                                  : healthColor,
+                            }}
+                          >
                             {scoreLabel}
                           </span>
                         </div>
@@ -607,21 +761,39 @@ const ServersSummaryCards = ({
                             <div className={styles.compactStatsGrid2x2}>
                               <div className={styles.compactStatCard}>
                                 <PiListMagnifyingGlassLight size="1.5rem" color="#6b7280" />
-                                <span className={styles.compactStatValueNeutral}>{servicesCount}</span>
+                                <span className={styles.compactStatValueNeutral}>
+                                  {servicesCount}
+                                </span>
                               </div>
                               <div className={styles.compactStatCard}>
-                                {eventsCount && eventsCount > 0 ? <div className={styles.eventsBadge}>
+                                {eventsCount && eventsCount > 0 ? (
+                                  <div className={styles.eventsBadge}>
                                     <MdOutlineWifiTetheringError size="1.5rem" color="#ef4444" />
                                     <span className={styles.eventsCount}>{eventsCount}</span>
-                                  </div> : <div className={styles.eventsBadge}>
+                                  </div>
+                                ) : (
+                                  <div className={styles.eventsBadge}>
                                     <MdOutlineWifiTetheringError size="1.5rem" color="#6b7280" />
-                                    <span className={`${styles.eventsCount} ${styles.eventsCountZero}`}>0</span>
-                                  </div>}
+                                    <span
+                                      className={`${styles.eventsCount} ${styles.eventsCountZero}`}
+                                    >
+                                      0
+                                    </span>
+                                  </div>
+                                )}
                               </div>
                               <div className={styles.compactStatCard}>
                                 <MdOutlineNetworkCheck size="1.5rem" color="#6b7280" />
-                                <span className={availabilityValue !== null && availabilityValue < 99 ? styles.compactStatValueWarnActive : styles.compactStatValueNeutral}>
-                                  {availabilityValue !== null ? `${availabilityValue.toFixed(1)}%` : "NS"}
+                                <span
+                                  className={
+                                    availabilityValue !== null && availabilityValue < 99
+                                      ? styles.compactStatValueWarnActive
+                                      : styles.compactStatValueNeutral
+                                  }
+                                >
+                                  {availabilityValue !== null
+                                    ? `${availabilityValue.toFixed(1)}%`
+                                    : "NS"}
                                 </span>
                               </div>
                             </div>
@@ -629,15 +801,29 @@ const ServersSummaryCards = ({
                             {}
                             <div className={styles.modulesSummary}>
                               <div className={styles.modulesSummaryList}>
-                                {serviceMetrics.map(service => {
-                            const ServiceIcon = SERVICE_ICONS[service.service] || FaServer;
-                            return <div key={`${serveur.nom}-${service.label}`} className={styles.serviceStatCard}>
-                                      <ServiceIcon size="1.6rem" color={theme === "dark" ? "#9ca3af" : "#6b7280"} className={styles.serviceIcon} />
+                                {serviceMetrics.map((service) => {
+                                  const ServiceIcon = SERVICE_ICONS[service.service] || FaServer;
+                                  return (
+                                    <div
+                                      key={`${serveur.nom}-${service.label}`}
+                                      className={styles.serviceStatCard}
+                                    >
+                                      <ServiceIcon
+                                        size="1.6rem"
+                                        color={theme === "dark" ? "#9ca3af" : "#6b7280"}
+                                        className={styles.serviceIcon}
+                                      />
                                       <div className={styles.serviceStatValues}>
-                                        {renderPieChart(Number(service.ok), Number(service.warn), Number(service.crit), 40)}
+                                        {renderPieChart(
+                                          Number(service.ok),
+                                          Number(service.warn),
+                                          Number(service.crit),
+                                          40,
+                                        )}
                                       </div>
-                                    </div>;
-                          })}
+                                    </div>
+                                  );
+                                })}
                               </div>
                             </div>
                           </div>
@@ -645,19 +831,27 @@ const ServersSummaryCards = ({
                           {}
                         </div>
                       </div>
-                      
                     </div>
 
-                    {serverData.comment && <div className={styles.commentBubble} style={{
-                color: healthLetter === "A" || healthLetter === "B" ? undefined : healthColor
-              }}>
+                    {serverData.comment && (
+                      <div
+                        className={styles.commentBubble}
+                        style={{
+                          color:
+                            healthLetter === "A" || healthLetter === "B" ? undefined : healthColor,
+                        }}
+                      >
                         {serverData.comment}
-                      </div>}
-                  </article>;
-          })}
+                      </div>
+                    )}
+                  </article>
+                );
+              })}
             </div>
-          </div>)}
+          </div>
+        ))}
       </div>
-    </div>;
+    </div>
+  );
 };
 export default ServersSummaryCards;

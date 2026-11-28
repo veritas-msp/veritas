@@ -2,11 +2,11 @@ import { interpolate, pickLocaleMessages } from "../../i18n/translate";
 const SECTION_IDS = ["identity", "coordinates", "enterprise", "status"];
 const CIVILITY_ICONS = {
   monsieur: "mdi:account-tie-outline",
-  madame: "mdi:account-outline"
+  madame: "mdi:account-outline",
 };
 const COMM_ICONS = {
   email: "mdi:email-outline",
-  telephone: "mdi:phone-outline"
+  telephone: "mdi:phone-outline",
 };
 const SHARED_FORM_KEYS = {
   eyebrow: "",
@@ -32,7 +32,7 @@ const SHARED_FORM_KEYS = {
   currentClient: "",
   civilityOptions: {
     monsieur: "",
-    madame: ""
+    madame: "",
   },
   communications: {
     groupEmails: "",
@@ -45,20 +45,20 @@ const SHARED_FORM_KEYS = {
     types: {
       email: {
         label: "",
-        placeholder: ""
+        placeholder: "",
       },
       telephone: {
         label: "",
-        placeholder: ""
-      }
+        placeholder: "",
+      },
     },
     validation: {
       phoneRequired: "",
       emailRequired: "",
       genericRequired: "",
-      invalidEmail: ""
-    }
-  }
+      invalidEmail: "",
+    },
+  },
 };
 const CONTACT_FORM_COPY = {
   fr: {
@@ -72,20 +72,20 @@ const CONTACT_FORM_COPY = {
     sections: {
       identity: {
         label: "Identité",
-        description: "Civilité, prénom et nom du contact"
+        description: "Civilité, prénom et nom du contact",
       },
       coordinates: {
         label: "Coordonnées",
-        description: "E-mails, téléphones et moyens de communication"
+        description: "E-mails, téléphones et moyens de communication",
       },
       enterprise: {
         label: "Entreprises",
-        description: "Entreprises rattachées et fonction"
+        description: "Entreprises rattachées et fonction",
       },
       status: {
         label: "Statut",
-        description: "Disponibilité et visibilité du contact"
-      }
+        description: "Disponibilité et visibilité du contact",
+      },
     },
     clientPrefix: "Client #",
     searchEnterprise: "Rechercher une entreprise…",
@@ -107,7 +107,7 @@ const CONTACT_FORM_COPY = {
     stay: "Rester",
     validation: {
       nameRequired: "Le nom est obligatoire",
-      enterpriseRequired: "L'entreprise est obligatoire"
+      enterpriseRequired: "L'entreprise est obligatoire",
     },
     portalEmailSuccess: "Contact modifié. Le compte portail utilisera l'e-mail favori.",
     draftPrimaryTitle: "Contact principal",
@@ -127,7 +127,8 @@ const CONTACT_FORM_COPY = {
     primaryForCompany: "Principal pour cette entreprise",
     primaryShort: "Principal",
     sitesLabel: "Lieux rattachés",
-    sitesHint: "Sélectionnez un ou plusieurs lieux de l'entreprise. Vous pouvez aussi désigner le contact principal d'un lieu.",
+    sitesHint:
+      "Sélectionnez un ou plusieurs lieux de l'entreprise. Vous pouvez aussi désigner le contact principal d'un lieu.",
     primaryForSite: "Principal pour ce lieu",
     noSitesForCompany: "Aucun lieu défini pour cette entreprise.",
     sitesCount: "{count} lieu(x)",
@@ -137,11 +138,12 @@ const CONTACT_FORM_COPY = {
     removeCompanyAria: "Retirer {name}",
     enterpriseLockedHint: "Ce contact sera rattaché à la fiche client en cours.",
     enterprisePendingName: "Entreprise en cours de création",
-    enterpriseHint: "Associez le contact à une ou plusieurs entreprises clientes pour faciliter la navigation et le partage de fiches.",
+    enterpriseHint:
+      "Associez le contact à une ou plusieurs entreprises clientes pour faciliter la navigation et le partage de fiches.",
     currentClient: "Client actuel",
     civilityOptions: {
       monsieur: "Monsieur",
-      madame: "Madame"
+      madame: "Madame",
     },
     notSpecified: "Non renseigné",
     communications: {
@@ -155,20 +157,20 @@ const CONTACT_FORM_COPY = {
       types: {
         email: {
           label: "E-mail",
-          placeholder: "jean.dupont@entreprise.fr"
+          placeholder: "jean.dupont@entreprise.fr",
         },
         telephone: {
           label: "Téléphone",
-          placeholder: "06 12 34 56 78"
-        }
+          placeholder: "06 12 34 56 78",
+        },
       },
       validation: {
         phoneRequired: "Renseignez le numéro de téléphone ajouté ou supprimez-le.",
         emailRequired: "Renseignez l'adresse e-mail ajoutée ou supprimez-la.",
         genericRequired: "Renseignez le moyen de communication ajouté ou supprimez-le.",
-        invalidEmail: "L'adresse e-mail n'est pas valide"
-      }
-    }
+        invalidEmail: "L'adresse e-mail n'est pas valide",
+      },
+    },
   },
   en: {
     ...SHARED_FORM_KEYS,
@@ -181,20 +183,20 @@ const CONTACT_FORM_COPY = {
     sections: {
       identity: {
         label: "Identity",
-        description: "Title, first and last name"
+        description: "Title, first and last name",
       },
       coordinates: {
         label: "Contact details",
-        description: "Emails, phones and communication channels"
+        description: "Emails, phones and communication channels",
       },
       enterprise: {
         label: "Companies",
-        description: "Linked companies and job title"
+        description: "Linked companies and job title",
       },
       status: {
         label: "Status",
-        description: "Availability and visibility"
-      }
+        description: "Availability and visibility",
+      },
     },
     clientPrefix: "Client #",
     searchEnterprise: "Search for a company…",
@@ -216,7 +218,7 @@ const CONTACT_FORM_COPY = {
     stay: "Stay",
     validation: {
       nameRequired: "Last name is required",
-      enterpriseRequired: "Company is required"
+      enterpriseRequired: "Company is required",
     },
     portalEmailSuccess: "Contact updated. The portal account will use the preferred email.",
     draftPrimaryTitle: "Primary contact",
@@ -236,7 +238,8 @@ const CONTACT_FORM_COPY = {
     primaryForCompany: "Primary for this company",
     primaryShort: "Primary",
     sitesLabel: "Linked sites",
-    sitesHint: "Select one or more company sites. You can also mark the contact as primary for a site.",
+    sitesHint:
+      "Select one or more company sites. You can also mark the contact as primary for a site.",
     primaryForSite: "Primary for this site",
     noSitesForCompany: "No sites defined for this company.",
     sitesCount: "{count} site(s)",
@@ -246,11 +249,12 @@ const CONTACT_FORM_COPY = {
     removeCompanyAria: "Remove {name}",
     enterpriseLockedHint: "This contact will be linked to the current client record.",
     enterprisePendingName: "Company being created",
-    enterpriseHint: "Link the contact to one or more client companies to simplify navigation and record sharing.",
+    enterpriseHint:
+      "Link the contact to one or more client companies to simplify navigation and record sharing.",
     currentClient: "Current client",
     civilityOptions: {
       monsieur: "Mr",
-      madame: "Ms"
+      madame: "Ms",
     },
     notSpecified: "Not specified",
     communications: {
@@ -264,20 +268,20 @@ const CONTACT_FORM_COPY = {
       types: {
         email: {
           label: "Email",
-          placeholder: "john.smith@company.com"
+          placeholder: "john.smith@company.com",
         },
         telephone: {
           label: "Phone",
-          placeholder: "+1 555 123 4567"
-        }
+          placeholder: "+1 555 123 4567",
+        },
       },
       validation: {
         phoneRequired: "Enter the phone number or remove it.",
         emailRequired: "Enter the email address or remove it.",
         genericRequired: "Complete the communication entry or remove it.",
-        invalidEmail: "The email address is not valid"
-      }
-    }
+        invalidEmail: "The email address is not valid",
+      },
+    },
   },
   de: {
     ...SHARED_FORM_KEYS,
@@ -290,20 +294,20 @@ const CONTACT_FORM_COPY = {
     sections: {
       identity: {
         label: "Identität",
-        description: "Anrede, Vor- und Nachname"
+        description: "Anrede, Vor- und Nachname",
       },
       coordinates: {
         label: "Kontaktdaten",
-        description: "E-Mails, Telefone und Kommunikationswege"
+        description: "E-Mails, Telefone und Kommunikationswege",
       },
       enterprise: {
         label: "Unternehmen",
-        description: "Verknüpftes Unternehmen und Funktion"
+        description: "Verknüpftes Unternehmen und Funktion",
       },
       status: {
         label: "Status",
-        description: "Verfügbarkeit und Sichtbarkeit"
-      }
+        description: "Verfügbarkeit und Sichtbarkeit",
+      },
     },
     clientPrefix: "Kunde #",
     searchEnterprise: "Unternehmen suchen…",
@@ -325,7 +329,7 @@ const CONTACT_FORM_COPY = {
     stay: "Bleiben",
     validation: {
       nameRequired: "Nachname ist erforderlich",
-      enterpriseRequired: "Unternehmen ist erforderlich"
+      enterpriseRequired: "Unternehmen ist erforderlich",
     },
     portalEmailSuccess: "Kontakt aktualisiert. Das Portal-Konto verwendet die bevorzugte E-Mail.",
     draftPrimaryTitle: "Hauptkontakt",
@@ -345,7 +349,8 @@ const CONTACT_FORM_COPY = {
     primaryForCompany: "Hauptkontakt für dieses Unternehmen",
     primaryShort: "Hauptkontakt",
     sitesLabel: "Verknüpfte Standorte",
-    sitesHint: "Wählen Sie einen oder mehrere Standorte. Sie können auch den Hauptkontakt eines Standorts festlegen.",
+    sitesHint:
+      "Wählen Sie einen oder mehrere Standorte. Sie können auch den Hauptkontakt eines Standorts festlegen.",
     primaryForSite: "Hauptkontakt für diesen Standort",
     noSitesForCompany: "Keine Standorte für dieses Unternehmen definiert.",
     sitesCount: "{count} Standort(e)",
@@ -353,11 +358,12 @@ const CONTACT_FORM_COPY = {
     toggleSitesAria: "Standorte ein- oder ausblenden",
     enterpriseLockedHint: "Dieser Kontakt wird mit dem aktuellen Kundendatensatz verknüpft.",
     enterprisePendingName: "Unternehmen wird angelegt",
-    enterpriseHint: "Verknüpfen Sie den Kontakt mit einem Kundenunternehmen für einfachere Navigation.",
+    enterpriseHint:
+      "Verknüpfen Sie den Kontakt mit einem Kundenunternehmen für einfachere Navigation.",
     currentClient: "Aktueller Kunde",
     civilityOptions: {
       monsieur: "Herr",
-      madame: "Frau"
+      madame: "Frau",
     },
     notSpecified: "Nicht angegeben",
     communications: {
@@ -371,20 +377,20 @@ const CONTACT_FORM_COPY = {
       types: {
         email: {
           label: "E-Mail",
-          placeholder: "max.mustermann@firma.de"
+          placeholder: "max.mustermann@firma.de",
         },
         telephone: {
           label: "Telefon",
-          placeholder: "+49 170 1234567"
-        }
+          placeholder: "+49 170 1234567",
+        },
       },
       validation: {
         phoneRequired: "Telefonnummer eingeben oder Eintrag entfernen.",
         emailRequired: "E-Mail-Adresse eingeben oder Eintrag entfernen.",
         genericRequired: "Kommunikationseintrag ausfüllen oder entfernen.",
-        invalidEmail: "Die E-Mail-Adresse ist ungültig"
-      }
-    }
+        invalidEmail: "Die E-Mail-Adresse ist ungültig",
+      },
+    },
   },
   it: {
     ...SHARED_FORM_KEYS,
@@ -397,20 +403,20 @@ const CONTACT_FORM_COPY = {
     sections: {
       identity: {
         label: "Identità",
-        description: "Titolo, nome e cognome"
+        description: "Titolo, nome e cognome",
       },
       coordinates: {
         label: "Contatti",
-        description: "Email, telefoni e canali di comunicazione"
+        description: "Email, telefoni e canali di comunicazione",
       },
       enterprise: {
         label: "Azienda",
-        description: "Azienda collegata e ruolo"
+        description: "Azienda collegata e ruolo",
       },
       status: {
         label: "Stato",
-        description: "Disponibilità e visibilità"
-      }
+        description: "Disponibilità e visibilità",
+      },
     },
     clientPrefix: "Cliente #",
     searchEnterprise: "Cerca un'azienda…",
@@ -432,7 +438,7 @@ const CONTACT_FORM_COPY = {
     stay: "Resta",
     validation: {
       nameRequired: "Il cognome è obbligatorio",
-      enterpriseRequired: "L'azienda è obbligatoria"
+      enterpriseRequired: "L'azienda è obbligatoria",
     },
     portalEmailSuccess: "Contatto aggiornato. L'account portale userà l'email preferita.",
     draftPrimaryTitle: "Contatto principale",
@@ -452,7 +458,8 @@ const CONTACT_FORM_COPY = {
     primaryForCompany: "Principale per questa azienda",
     primaryShort: "Principale",
     sitesLabel: "Sedi collegate",
-    sitesHint: "Seleziona una o più sedi dell'azienda. Puoi anche impostare il contatto principale di una sede.",
+    sitesHint:
+      "Seleziona una o più sedi dell'azienda. Puoi anche impostare il contatto principale di una sede.",
     primaryForSite: "Principale per questa sede",
     noSitesForCompany: "Nessuna sede definita per questa azienda.",
     sitesCount: "{count} sede/i",
@@ -460,11 +467,12 @@ const CONTACT_FORM_COPY = {
     toggleSitesAria: "Mostra o nascondi le sedi",
     enterpriseLockedHint: "Questo contatto sarà collegato alla scheda cliente corrente.",
     enterprisePendingName: "Azienda in creazione",
-    enterpriseHint: "Collega il contatto a un'azienda cliente per semplificare navigazione e condivisione.",
+    enterpriseHint:
+      "Collega il contatto a un'azienda cliente per semplificare navigazione e condivisione.",
     currentClient: "Cliente attuale",
     civilityOptions: {
       monsieur: "Sig.",
-      madame: "Sig.ra"
+      madame: "Sig.ra",
     },
     notSpecified: "Non specificato",
     communications: {
@@ -478,20 +486,20 @@ const CONTACT_FORM_COPY = {
       types: {
         email: {
           label: "Email",
-          placeholder: "mario.rossi@azienda.it"
+          placeholder: "mario.rossi@azienda.it",
         },
         telephone: {
           label: "Telefono",
-          placeholder: "+39 333 1234567"
-        }
+          placeholder: "+39 333 1234567",
+        },
       },
       validation: {
         phoneRequired: "Inserisci il numero di telefono o rimuovilo.",
         emailRequired: "Inserisci l'indirizzo email o rimuovilo.",
         genericRequired: "Completa il mezzo di comunicazione o rimuovilo.",
-        invalidEmail: "L'indirizzo email non è valido"
-      }
-    }
+        invalidEmail: "L'indirizzo email non è valido",
+      },
+    },
   },
   es: {
     ...SHARED_FORM_KEYS,
@@ -504,20 +512,20 @@ const CONTACT_FORM_COPY = {
     sections: {
       identity: {
         label: "Identidad",
-        description: "Tratamiento, nombre y apellidos"
+        description: "Tratamiento, nombre y apellidos",
       },
       coordinates: {
         label: "Datos de contacto",
-        description: "Emails, teléfonos y medios de comunicación"
+        description: "Emails, teléfonos y medios de comunicación",
       },
       enterprise: {
         label: "Empresa",
-        description: "Empresa vinculada y puesto"
+        description: "Empresa vinculada y puesto",
       },
       status: {
         label: "Estado",
-        description: "Disponibilidad y visibilidad"
-      }
+        description: "Disponibilidad y visibilidad",
+      },
     },
     clientPrefix: "Cliente #",
     searchEnterprise: "Buscar una empresa…",
@@ -539,7 +547,7 @@ const CONTACT_FORM_COPY = {
     stay: "Quedarse",
     validation: {
       nameRequired: "El apellido es obligatorio",
-      enterpriseRequired: "La empresa es obligatoria"
+      enterpriseRequired: "La empresa es obligatoria",
     },
     portalEmailSuccess: "Contacto actualizado. La cuenta del portal usará el email preferido.",
     draftPrimaryTitle: "Contacto principal",
@@ -559,7 +567,8 @@ const CONTACT_FORM_COPY = {
     primaryForCompany: "Principal para esta empresa",
     primaryShort: "Principal",
     sitesLabel: "Lugares vinculados",
-    sitesHint: "Seleccione uno o varios lugares de la empresa. También puede marcar el contacto principal de un lugar.",
+    sitesHint:
+      "Seleccione uno o varios lugares de la empresa. También puede marcar el contacto principal de un lugar.",
     primaryForSite: "Principal para este lugar",
     noSitesForCompany: "No hay lugares definidos para esta empresa.",
     sitesCount: "{count} lugar(es)",
@@ -567,11 +576,12 @@ const CONTACT_FORM_COPY = {
     toggleSitesAria: "Mostrar u ocultar lugares",
     enterpriseLockedHint: "Este contacto se vinculará a la ficha de cliente actual.",
     enterprisePendingName: "Empresa en creación",
-    enterpriseHint: "Vincule el contacto a una empresa cliente para facilitar la navegación y el intercambio.",
+    enterpriseHint:
+      "Vincule el contacto a una empresa cliente para facilitar la navegación y el intercambio.",
     currentClient: "Cliente actual",
     civilityOptions: {
       monsieur: "Sr.",
-      madame: "Sra."
+      madame: "Sra.",
     },
     notSpecified: "No especificado",
     communications: {
@@ -585,31 +595,31 @@ const CONTACT_FORM_COPY = {
       types: {
         email: {
           label: "Email",
-          placeholder: "juan.garcia@empresa.es"
+          placeholder: "juan.garcia@empresa.es",
         },
         telephone: {
           label: "Teléfono",
-          placeholder: "+34 612 345 678"
-        }
+          placeholder: "+34 612 345 678",
+        },
       },
       validation: {
         phoneRequired: "Introduzca el teléfono o elimínelo.",
         emailRequired: "Introduzca el email o elimínelo.",
         genericRequired: "Complete el medio de comunicación o elimínelo.",
-        invalidEmail: "La dirección de email no es válida"
-      }
-    }
-  }
+        invalidEmail: "La dirección de email no es válida",
+      },
+    },
+  },
 };
 const SECTION_ICONS = {
   identity: "mdi:account-outline",
   coordinates: "mdi:card-account-mail-outline",
   enterprise: "mdi:domain",
-  status: "mdi:toggle-switch-outline"
+  status: "mdi:toggle-switch-outline",
 };
 const COMM_INPUT_TYPES = {
   email: "email",
-  telephone: "tel"
+  telephone: "tel",
 };
 function getFormRoot(locale) {
   return pickLocaleMessages(CONTACT_FORM_COPY, locale);
@@ -618,19 +628,19 @@ export function getContactFormModalCopy(locale) {
   const t = getFormRoot(locale);
   return {
     ...t,
-    sections: SECTION_IDS.map(id => ({
+    sections: SECTION_IDS.map((id) => ({
       id,
       label: t.sections[id].label,
       description: t.sections[id].description,
-      icon: SECTION_ICONS[id]
+      icon: SECTION_ICONS[id],
     })),
     getClientLabel: (clientId, clientName) => {
       if (clientName) return clientName;
       return clientId ? `${t.clientPrefix}${clientId}` : "";
     },
-    modalTitle: editing => editing ? t.editTitle : t.createTitle,
-    modalSubtitle: editing => editing ? t.editSubtitle : t.createSubtitle,
-    successMessage: editing => editing ? t.successUpdate : t.successCreate
+    modalTitle: (editing) => (editing ? t.editTitle : t.createTitle),
+    modalSubtitle: (editing) => (editing ? t.editSubtitle : t.createSubtitle),
+    successMessage: (editing) => (editing ? t.successUpdate : t.successCreate),
   };
 }
 export function getContactFormSections(locale) {
@@ -638,10 +648,10 @@ export function getContactFormSections(locale) {
 }
 export function getContactCivilityCards(locale) {
   const options = getFormRoot(locale).civilityOptions || {};
-  return ["monsieur", "madame"].map(value => ({
+  return ["monsieur", "madame"].map((value) => ({
     value,
     label: options[value] || value,
-    icon: CIVILITY_ICONS[value]
+    icon: CIVILITY_ICONS[value],
   }));
 }
 export function getContactSexeLabelLocalized(value, locale) {
@@ -652,16 +662,19 @@ export function getContactSexeLabelLocalized(value, locale) {
 }
 export function getContactCommunicationTypes(locale) {
   const types = getFormRoot(locale).communications?.types || {};
-  return ["email", "telephone"].map(id => ({
+  return ["email", "telephone"].map((id) => ({
     id,
     label: types[id]?.label || id,
     icon: COMM_ICONS[id],
     inputType: COMM_INPUT_TYPES[id],
-    placeholder: types[id]?.placeholder || ""
+    placeholder: types[id]?.placeholder || "",
   }));
 }
 export function getCommunicationTypeDefLocalized(typeId, locale) {
-  return getContactCommunicationTypes(locale).find(t => t.id === typeId) || getContactCommunicationTypes(locale)[0];
+  return (
+    getContactCommunicationTypes(locale).find((t) => t.id === typeId) ||
+    getContactCommunicationTypes(locale)[0]
+  );
 }
 export function validateContactCommunicationsLocalized(entries, locale) {
   const validation = getFormRoot(locale).communications?.validation || {};

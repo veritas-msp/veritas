@@ -3,7 +3,7 @@ import { Icon } from "@iconify/react";
 import {
   buildSupportCreditDebitsPayload,
   getTotalResolveCreditDebit,
-  getUsableSupportCreditPacks
+  getUsableSupportCreditPacks,
 } from "./ticketClientSummaryUtils";
 import { interpolate } from "../../i18n/translate";
 import styles from "./SalesCreditDebitFields.module.css";
@@ -52,16 +52,19 @@ export function SalesCreditDebitFields({
   refundEnabled = false,
   onRefundEnabledChange,
   refundAmounts = {},
-  onRefundAmountsChange
+  onRefundAmountsChange,
 }) {
-  const usablePacks = useMemo(() => getUsableSupportCreditPacks(supportCredit?.packs), [supportCredit?.packs]);
+  const usablePacks = useMemo(
+    () => getUsableSupportCreditPacks(supportCredit?.packs),
+    [supportCredit?.packs],
+  );
   const balance = Number(supportCredit?.balance || 0);
   const currentPacks = Array.isArray(currentSource?.packs) ? currentSource.packs : [];
   const currentTotal = Number(currentSource?.total) || 0;
   const [perPackAmount, setPerPackAmount] = useState(1);
   const plannedTotal = useMemo(
     () => (enabled ? getTotalResolveCreditDebit(amounts, supportCredit?.packs) : 0),
-    [enabled, amounts, supportCredit?.packs]
+    [enabled, amounts, supportCredit?.packs],
   );
   const plannedRefund = useMemo(() => {
     if (!refundEnabled) return 0;
@@ -71,7 +74,7 @@ export function SalesCreditDebitFields({
     }, 0);
   }, [refundEnabled, currentPacks, refundAmounts]);
 
-  const applyPerPack = value => {
+  const applyPerPack = (value) => {
     const amount = clampCreditAmount(value, 999);
     setPerPackAmount(amount);
     if (usablePacks.length === 0) {
@@ -79,7 +82,7 @@ export function SalesCreditDebitFields({
       return;
     }
     const next = {};
-    usablePacks.forEach(pack => {
+    usablePacks.forEach((pack) => {
       next[pack.id] = Math.min(amount, Number(pack.remaining_amount) || 0);
     });
     onAmountsChange?.(next);
@@ -106,7 +109,9 @@ export function SalesCreditDebitFields({
         <Icon icon="mdi:wallet-outline" aria-hidden />
         <span>
           {balance > 0
-            ? interpolate(balance === 1 ? copy.available : copy.availablePlural, { count: String(balance) })
+            ? interpolate(balance === 1 ? copy.available : copy.availablePlural, {
+                count: String(balance),
+              })
             : copy.noneAvailable}
         </span>
       </div>
@@ -116,12 +121,14 @@ export function SalesCreditDebitFields({
           <div className={styles.alreadyRow}>
             <Icon icon="mdi:check-circle-outline" aria-hidden />
             <span>
-              {interpolate(copy.currentTask || copy.alreadyTask || "{count}", { count: String(currentTotal) })}
+              {interpolate(copy.currentTask || copy.alreadyTask || "{count}", {
+                count: String(currentTotal),
+              })}
             </span>
           </div>
           {currentPacks.length > 0 ? (
             <ul className={styles.currentList}>
-              {currentPacks.map(pack => {
+              {currentPacks.map((pack) => {
                 const label = pack.label || copy.legacyLabel || "Pack";
                 return (
                   <li key={packAmountKey(pack.packId)} className={styles.currentItem}>
@@ -145,7 +152,7 @@ export function SalesCreditDebitFields({
             <input
               type="checkbox"
               checked={Boolean(enabled)}
-              onChange={e => onEnabledChange?.(e.target.checked)}
+              onChange={(e) => onEnabledChange?.(e.target.checked)}
               disabled={disabled}
             />
             <span>{addLabel}</span>
@@ -164,7 +171,7 @@ export function SalesCreditDebitFields({
                   min={0}
                   max={999}
                   value={perPackAmount}
-                  onChange={e => applyPerPack(e.target.value)}
+                  onChange={(e) => applyPerPack(e.target.value)}
                   disabled={disabled}
                   aria-label={copy.perPackLabel}
                 />
@@ -172,7 +179,7 @@ export function SalesCreditDebitFields({
 
               {usablePacks.length > 0 ? (
                 <ul className={styles.packList}>
-                  {usablePacks.map(pack => {
+                  {usablePacks.map((pack) => {
                     const remaining = Number(pack.remaining_amount) || 0;
                     const label = pack.label || `Pack #${String(pack.id).slice(0, 8)}`;
                     return (
@@ -189,10 +196,10 @@ export function SalesCreditDebitFields({
                           min={0}
                           max={remaining}
                           value={amounts?.[pack.id] ?? 0}
-                          onChange={e =>
+                          onChange={(e) =>
                             onAmountsChange?.({
                               ...amounts,
-                              [pack.id]: clampCreditAmount(e.target.value, remaining)
+                              [pack.id]: clampCreditAmount(e.target.value, remaining),
                             })
                           }
                           disabled={disabled}
@@ -213,9 +220,9 @@ export function SalesCreditDebitFields({
                     min={0}
                     max={balance}
                     value={amounts?.__legacy ?? 0}
-                    onChange={e =>
+                    onChange={(e) =>
                       onAmountsChange?.({
-                        __legacy: clampCreditAmount(e.target.value, balance)
+                        __legacy: clampCreditAmount(e.target.value, balance),
                       })
                     }
                     disabled={disabled}
@@ -238,7 +245,7 @@ export function SalesCreditDebitFields({
             <input
               type="checkbox"
               checked={Boolean(refundEnabled)}
-              onChange={e => onRefundEnabledChange?.(e.target.checked)}
+              onChange={(e) => onRefundEnabledChange?.(e.target.checked)}
               disabled={disabled}
             />
             <span>{copy.enableRefund}</span>
@@ -248,7 +255,7 @@ export function SalesCreditDebitFields({
           {refundEnabled ? (
             <div className={`${styles.packPanel} ${styles.refundPanel}`.trim()}>
               <ul className={styles.packList}>
-                {currentPacks.map(pack => {
+                {currentPacks.map((pack) => {
                   const key = packAmountKey(pack.packId);
                   const label = pack.label || copy.legacyLabel || "Pack";
                   return (
@@ -256,7 +263,9 @@ export function SalesCreditDebitFields({
                       <div className={styles.packMeta}>
                         <span className={styles.packLabel}>{label}</span>
                         <span className={styles.packRemaining}>
-                          {interpolate(copy.currentPack || "{count}", { count: String(pack.amount) })}
+                          {interpolate(copy.currentPack || "{count}", {
+                            count: String(pack.amount),
+                          })}
                         </span>
                       </div>
                       <input
@@ -265,10 +274,10 @@ export function SalesCreditDebitFields({
                         min={0}
                         max={pack.amount}
                         value={refundAmounts?.[key] ?? 0}
-                        onChange={e =>
+                        onChange={(e) =>
                           onRefundAmountsChange?.({
                             ...refundAmounts,
-                            [key]: clampCreditAmount(e.target.value, pack.amount)
+                            [key]: clampCreditAmount(e.target.value, pack.amount),
                           })
                         }
                         disabled={disabled}
@@ -292,15 +301,15 @@ export function SalesCreditDebitFields({
 export function getSalesCreditRefundsFromState(enabled, amounts, currentPacks = []) {
   if (!enabled) return [];
   return (Array.isArray(currentPacks) ? currentPacks : [])
-    .map(pack => {
+    .map((pack) => {
       const key = pack.packId || "__legacy";
       const amount = clampCreditAmount(amounts?.[key], pack.amount);
       return {
         packId: pack.packId || null,
-        amount
+        amount,
       };
     })
-    .filter(row => row.amount > 0);
+    .filter((row) => row.amount > 0);
 }
 
 export function getSalesCreditDebitsFromState(enabled, amounts, packs) {

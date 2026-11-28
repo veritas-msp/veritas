@@ -9,7 +9,7 @@ import {
   UiKitEmptyState,
   UiKitTable,
   uiKitLayoutsStyles as kit,
-  uiKitTableStyles as tableKit
+  uiKitTableStyles as tableKit,
 } from "../UiKit";
 import SmartTooltip from "../SmartTooltip";
 import { getReportTypeLabel } from "./rapportPageI18n";
@@ -26,7 +26,7 @@ function formatDocDate(value, locale) {
       month: "short",
       year: "numeric",
       hour: "2-digit",
-      minute: "2-digit"
+      minute: "2-digit",
     });
   } catch {
     return String(value);
@@ -39,11 +39,7 @@ function resolveAuthorLabel(doc) {
   return username || email || "—";
 }
 
-export default function RapportSavedDocuments({
-  copy,
-  onEditDocument,
-  refreshKey = 0
-}) {
+export default function RapportSavedDocuments({ copy, onEditDocument, refreshKey = 0 }) {
   const common = useCommonCopy();
   const [docs, setDocs] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -60,7 +56,7 @@ export default function RapportSavedDocuments({
     try {
       const rows = await fetchMonitoringDocuments();
       const list = (Array.isArray(rows) ? rows : [])
-        .filter(doc => !doc?.is_trashed && doc?.config && doc?.data)
+        .filter((doc) => !doc?.is_trashed && doc?.config && doc?.data)
         .sort((a, b) => {
           const ta = new Date(a.updated_at || a.created_at || 0).getTime();
           const tb = new Date(b.updated_at || b.created_at || 0).getTime();
@@ -87,7 +83,7 @@ export default function RapportSavedDocuments({
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
     if (!q) return docs;
-    return docs.filter(doc => {
+    return docs.filter((doc) => {
       const typeId = resolveReportTypeIdFromDocument(doc);
       const typeLabel = getReportTypeLabel(copy, typeId).toLowerCase();
       const hay = [
@@ -96,7 +92,7 @@ export default function RapportSavedDocuments({
         doc.report_period,
         typeLabel,
         doc.user_email,
-        doc.username
+        doc.username,
       ]
         .filter(Boolean)
         .join(" ")
@@ -113,7 +109,7 @@ export default function RapportSavedDocuments({
   const rangeEnd = total === 0 ? 0 : Math.min(safePage * safePageSize, total);
   const paged = useMemo(
     () => filtered.slice((safePage - 1) * safePageSize, safePage * safePageSize),
-    [filtered, safePage, safePageSize]
+    [filtered, safePage, safePageSize],
   );
 
   const refreshBtn = (
@@ -124,7 +120,12 @@ export default function RapportSavedDocuments({
       disabled={loading}
       aria-label={recentCopy.refresh || "Actualiser"}
     >
-      <Icon icon={loading ? "line-md:loading-loop" : "mdi:refresh"} width={16} height={16} aria-hidden />
+      <Icon
+        icon={loading ? "line-md:loading-loop" : "mdi:refresh"}
+        width={16}
+        height={16}
+        aria-hidden
+      />
     </button>
   );
 
@@ -133,7 +134,9 @@ export default function RapportSavedDocuments({
       <header className={styles.head}>
         <div className={styles.headText}>
           <h2 className={styles.title}>{recentCopy.title || "Rapports enregistrés"}</h2>
-          <p className={styles.hint}>{recentCopy.hint || "Rouvrir un rapport pour le corriger dans le builder."}</p>
+          <p className={styles.hint}>
+            {recentCopy.hint || "Rouvrir un rapport pour le corriger dans le builder."}
+          </p>
         </div>
       </header>
 
@@ -148,9 +151,7 @@ export default function RapportSavedDocuments({
           clearSearchLabel={recentCopy.clearSearch || "Effacer la recherche"}
           searchPending={loading && !docs.length}
           extraActions={
-            <SmartTooltip content={recentCopy.refresh || "Actualiser"}>
-              {refreshBtn}
-            </SmartTooltip>
+            <SmartTooltip content={recentCopy.refresh || "Actualiser"}>{refreshBtn}</SmartTooltip>
           }
         />
       </div>
@@ -192,7 +193,7 @@ export default function RapportSavedDocuments({
                 </tr>
               </thead>
               <tbody>
-                {paged.map(doc => {
+                {paged.map((doc) => {
                   const typeId = resolveReportTypeIdFromDocument(doc);
                   const typeLabel = getReportTypeLabel(copy, typeId);
                   const when = formatDocDate(doc.updated_at || doc.created_at, copy?.bcp47);
@@ -203,7 +204,7 @@ export default function RapportSavedDocuments({
                       key={doc.id}
                       className={styles.dataRow}
                       onClick={() => onEditDocument?.(doc)}
-                      onKeyDown={e => {
+                      onKeyDown={(e) => {
                         if (e.key === "Enter" || e.key === " ") {
                           e.preventDefault();
                           onEditDocument?.(doc);
@@ -236,7 +237,7 @@ export default function RapportSavedDocuments({
                       <td>
                         <span className={styles.dateCell}>{when}</span>
                       </td>
-                      <td className={styles.actionsCol} onClick={e => e.stopPropagation()}>
+                      <td className={styles.actionsCol} onClick={(e) => e.stopPropagation()}>
                         <SmartTooltip content={reopenLabel}>
                           <button
                             type="button"
@@ -263,18 +264,20 @@ export default function RapportSavedDocuments({
             <select
               className={kit.paginationSelect}
               value={safePageSize}
-              onChange={e => setPageSize(Number(e.target.value))}
+              onChange={(e) => setPageSize(Number(e.target.value))}
               aria-label={common.perPage || "Par page"}
             >
-              {PAGE_SIZE_OPTIONS.map(size => (
-                <option key={size} value={size}>{size}</option>
+              {PAGE_SIZE_OPTIONS.map((size) => (
+                <option key={size} value={size}>
+                  {size}
+                </option>
               ))}
             </select>
             <span className={kit.paginationInfo}>
               {interpolate(common.rangeInfo || "{start}–{end} sur {total}", {
                 start: String(rangeStart),
                 end: String(rangeEnd),
-                total: String(total)
+                total: String(total),
               })}
             </span>
           </div>
@@ -291,7 +294,7 @@ export default function RapportSavedDocuments({
             <span className={kit.paginationInfo}>
               {interpolate(common.pageInfo || "Page {page} / {totalPages}", {
                 page: String(total === 0 ? 0 : safePage),
-                totalPages: String(total === 0 ? 0 : totalPages)
+                totalPages: String(total === 0 ? 0 : totalPages),
               })}
             </span>
             <button

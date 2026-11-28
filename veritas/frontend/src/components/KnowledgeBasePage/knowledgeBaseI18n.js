@@ -44,7 +44,8 @@ const COPY = {
     revisionCurrent: "Actuelle",
     restoreRevision: "Restaurer",
     restoreRevisionTitle: "Restaurer cette version ?",
-    restoreRevisionMessage: "Le contenu actuel sera remplacé par la version {revision} ({when}). Une nouvelle révision sera créée.",
+    restoreRevisionMessage:
+      "Le contenu actuel sera remplacé par la version {revision} ({when}). Une nouvelle révision sera créée.",
     revisionRestoredToast: "Version restaurée.",
     restoreError: "Impossible de restaurer cette version.",
     unknownAuthor: "Inconnu",
@@ -86,7 +87,8 @@ const COPY = {
     categoryNone: "Sans catégorie",
     categoryFilterAll: "Toutes les catégories",
     categoryDeleteTitle: "Supprimer cette catégorie ?",
-    categoryDeleteMessage: "« {name} » sera supprimée. Les articles concernés n’auront plus de catégorie.",
+    categoryDeleteMessage:
+      "« {name} » sera supprimée. Les articles concernés n’auront plus de catégorie.",
     editorPlaceholder: "Saisir '/' pour insérer...",
     slashHint: "Tapez / pour un bloc, ou :nom: pour un emoji custom",
     unsaved: "Modifications non enregistrées",
@@ -142,7 +144,7 @@ const COPY = {
       onboardingCategory: "Onboarding",
       onboardingWelcome: "Bienvenue",
       onboardingAccess: "Accès à créer",
-      onboardingNext: "Prochaines étapes"
+      onboardingNext: "Prochaines étapes",
     },
     optionsTitle: "Options",
     infoTitle: "Informations",
@@ -156,7 +158,8 @@ const COPY = {
     visibleToAgents: "Visible par les agents",
     visibleToAgentsHint: "Les agents autorisés voient l’article une fois publié.",
     visibleToAllClients: "Toutes les entreprises",
-    visibleToAllClientsHint: "Tous les utilisateurs du portail de toutes les entreprises voient l’article publié.",
+    visibleToAllClientsHint:
+      "Tous les utilisateurs du portail de toutes les entreprises voient l’article publié.",
     visibleToAllContacts: "Tous les contacts",
     visibleToAllContactsHint: "Tous les contacts du portail voient l’article publié.",
     ratingsToggle: "Notes",
@@ -205,7 +208,8 @@ const COPY = {
     editMode: "Édition",
     previewMode: "Aperçu",
     previewHint: "Version finale, telle que vue par les lecteurs sans droits d’édition.",
-    previewDraftHint: "Aperçu de la version finale. L’article est encore en brouillon : les lecteurs ne le voient pas.",
+    previewDraftHint:
+      "Aperçu de la version finale. L’article est encore en brouillon : les lecteurs ne le voient pas.",
     previewEmpty: "Aucun contenu à afficher pour le moment.",
     insertImage: "Insérer une image",
     insertBlock: "Insérer un bloc",
@@ -217,7 +221,8 @@ const COPY = {
     navDrafts: "Brouillons",
     emojiManageTitle: "Emojis custom",
     emojiPickTitle: "Choisir un emoji",
-    emojiHint: "Importez une image puis définissez un shortcode :nom: utilisable dans les articles, titres et icônes de page.",
+    emojiHint:
+      "Importez une image puis définissez un shortcode :nom: utilisable dans les articles, titres et icônes de page.",
     emojiNamePlaceholder: "nom (ex: nutanix)",
     emojiChooseFile: "Choisir une image",
     emojiImport: "Importer",
@@ -241,7 +246,8 @@ const COPY = {
     emojiPickHint: "Choisissez un emoji standard ou custom pour l’icône.",
     emojiPickFooter: "Cliquez une icône pour l’appliquer.",
     emojiManageFooter: "Importez des images pour créer des shortcodes :nom:.",
-    emojiImportHint: "Importez une image puis définissez un shortcode :nom: utilisable dans les articles, titres et icônes.",
+    emojiImportHint:
+      "Importez une image puis définissez un shortcode :nom: utilisable dans les articles, titres et icônes.",
     emojiNavAria: "Catégories d’emojis",
     emojiStandardGroup: "Emojis standards",
     emojiSections: {
@@ -257,7 +263,7 @@ const COPY = {
       activities: { label: "Activités", description: "Sports & loisirs" },
       objects: { label: "Objets", description: "Outils & tech" },
       symbols: { label: "Symboles", description: "Cœurs & signes" },
-      flags: { label: "Drapeaux", description: "Pays & régions" }
+      flags: { label: "Drapeaux", description: "Pays & régions" },
     },
     expandFolder: "Déplier le dossier",
     collapseFolder: "Replier le dossier",
@@ -265,7 +271,8 @@ const COPY = {
     noFolder: "Sans dossier",
     trash: "Corbeille",
     trashEmpty: "La corbeille est vide.",
-    trashEmptyHint: "Les articles déplacés ici pourront être restaurés ou supprimés définitivement.",
+    trashEmptyHint:
+      "Les articles déplacés ici pourront être restaurés ou supprimés définitivement.",
     moveToTrash: "Mettre à la corbeille",
     moveToTrashTitle: "Mettre à la corbeille",
     moveToTrashMessage: "« {title} » sera déplacé dans la corbeille.",
@@ -280,18 +287,21 @@ const COPY = {
     bulkRestored: "{count} article(s) restauré(s).",
     permanentDelete: "Supprimer définitivement",
     permanentDeleteTitle: "Suppression définitive",
-    permanentDeleteMessage: "« {title} » sera définitivement supprimé. Cette action est irréversible.",
+    permanentDeleteMessage:
+      "« {title} » sera définitivement supprimé. Cette action est irréversible.",
     permanentlyDeleted: "Article définitivement supprimé.",
     bulkPermanentDelete: "Supprimer définitivement",
     bulkPermanentDeleteTitle: "Supprimer définitivement {count} article(s)",
-    bulkPermanentDeleteMessage: "Les {count} articles sélectionnés seront définitivement supprimés. Cette action est irréversible.",
+    bulkPermanentDeleteMessage:
+      "Les {count} articles sélectionnés seront définitivement supprimés. Cette action est irréversible.",
     bulkPermanentlyDeleted: "{count} article(s) définitivement supprimé(s).",
     newFolder: "Nouveau dossier",
     newSubfolder: "Nouveau sous-dossier",
     renameFolder: "Renommer le dossier",
     shareFolder: "Partage du dossier",
     shareArticle: "Partage de l’article",
-    shareArticleHint: "Choisissez qui peut voir cet article une fois publié : agents, entreprises et contacts.",
+    shareArticleHint:
+      "Choisissez qui peut voir cet article une fois publié : agents, entreprises et contacts.",
     configureVisibility: "Configurer la visibilité",
     publicLinkTitle: "Lien public",
     publicLinkHint: "Toute personne ayant ce lien peut lire l’article, sans compte ni portail.",
@@ -327,11 +337,13 @@ const COPY = {
     folderSaved: "Dossier enregistré.",
     folderDeleted: "Dossier supprimé. Son contenu a été déplacé vers le parent.",
     folderDeleteTitle: "Supprimer ce dossier ?",
-    folderDeleteMessage: "« {name} » sera supprimé. Les articles et sous-dossiers iront dans le dossier parent.",
+    folderDeleteMessage:
+      "« {name} » sera supprimé. Les articles et sous-dossiers iront dans le dossier parent.",
     folderError: "Impossible de gérer le dossier.",
     inheritSharing: "Hériter du dossier parent",
     inheritSharingHint: "Le partage du parent s’ajoute à celui de ce dossier, puis aux articles.",
-    folderShareHint: "Les articles de ce dossier, et les sous-dossiers qui héritent, reçoivent ce partage.",
+    folderShareHint:
+      "Les articles de ce dossier, et les sous-dossiers qui héritent, reçoivent ce partage.",
     folderLabel: "Dossier",
     folderNone: "Aucun dossier",
     inheritedFrom: "Hérité de",
@@ -371,8 +383,8 @@ const COPY = {
       calloutSuccess: "Avis de succès",
       calloutWarning: "Avertissement",
       calloutDanger: "Avis d'alerte",
-      customEmoji: "Emoji custom"
-    }
+      customEmoji: "Emoji custom",
+    },
   },
   en: {
     eyebrow: "Operations",
@@ -417,7 +429,8 @@ const COPY = {
     revisionCurrent: "Current",
     restoreRevision: "Restore",
     restoreRevisionTitle: "Restore this version?",
-    restoreRevisionMessage: "The current content will be replaced by version {revision} ({when}). A new revision will be created.",
+    restoreRevisionMessage:
+      "The current content will be replaced by version {revision} ({when}). A new revision will be created.",
     revisionRestoredToast: "Version restored.",
     restoreError: "Unable to restore this version.",
     unknownAuthor: "Unknown",
@@ -459,7 +472,8 @@ const COPY = {
     categoryNone: "No category",
     categoryFilterAll: "All categories",
     categoryDeleteTitle: "Delete this category?",
-    categoryDeleteMessage: "“{name}” will be deleted. Affected articles will no longer have a category.",
+    categoryDeleteMessage:
+      "“{name}” will be deleted. Affected articles will no longer have a category.",
     editorPlaceholder: "Type '/' to insert...",
     slashHint: "Type / for a block, or :name: for a custom emoji",
     unsaved: "Unsaved changes",
@@ -515,7 +529,7 @@ const COPY = {
       onboardingCategory: "Onboarding",
       onboardingWelcome: "Welcome",
       onboardingAccess: "Access to create",
-      onboardingNext: "Next steps"
+      onboardingNext: "Next steps",
     },
     optionsTitle: "Options",
     infoTitle: "Information",
@@ -578,7 +592,8 @@ const COPY = {
     editMode: "Edit",
     previewMode: "Preview",
     previewHint: "Final version, as seen by readers without edit access.",
-    previewDraftHint: "Preview of the final version. This article is still a draft, so readers cannot see it yet.",
+    previewDraftHint:
+      "Preview of the final version. This article is still a draft, so readers cannot see it yet.",
     previewEmpty: "Nothing to preview yet.",
     insertImage: "Insert an image",
     insertBlock: "Insert a block",
@@ -614,7 +629,8 @@ const COPY = {
     emojiPickHint: "Pick a standard or custom emoji for the icon.",
     emojiPickFooter: "Click an icon to apply it.",
     emojiManageFooter: "Import images to create :name: shortcodes.",
-    emojiImportHint: "Import an image then define a :name: shortcode for articles, titles and page icons.",
+    emojiImportHint:
+      "Import an image then define a :name: shortcode for articles, titles and page icons.",
     emojiNavAria: "Emoji categories",
     emojiStandardGroup: "Standard emojis",
     emojiSections: {
@@ -630,7 +646,7 @@ const COPY = {
       activities: { label: "Activities", description: "Sports & leisure" },
       objects: { label: "Objects", description: "Tools & tech" },
       symbols: { label: "Symbols", description: "Hearts & signs" },
-      flags: { label: "Flags", description: "Countries & regions" }
+      flags: { label: "Flags", description: "Countries & regions" },
     },
     expandFolder: "Expand folder",
     collapseFolder: "Collapse folder",
@@ -650,14 +666,16 @@ const COPY = {
     permanentlyDeleted: "Article permanently deleted.",
     bulkPermanentDelete: "Delete permanently",
     bulkPermanentDeleteTitle: "Permanently delete {count} article(s)",
-    bulkPermanentDeleteMessage: "The {count} selected articles will be permanently deleted. This cannot be undone.",
+    bulkPermanentDeleteMessage:
+      "The {count} selected articles will be permanently deleted. This cannot be undone.",
     bulkPermanentlyDeleted: "{count} article(s) permanently deleted.",
     newFolder: "New folder",
     newSubfolder: "New subfolder",
     renameFolder: "Rename folder",
     shareFolder: "Folder sharing",
     shareArticle: "Article sharing",
-    shareArticleHint: "Choose who can see this article once published: agents, companies and contacts.",
+    shareArticleHint:
+      "Choose who can see this article once published: agents, companies and contacts.",
     configureVisibility: "Configure visibility",
     publicLinkTitle: "Public link",
     publicLinkHint: "Anyone with this link can read the article, with no account or portal.",
@@ -693,7 +711,8 @@ const COPY = {
     folderSaved: "Folder saved.",
     folderDeleted: "Folder deleted. Its contents were moved to the parent.",
     folderDeleteTitle: "Delete this folder?",
-    folderDeleteMessage: "“{name}” will be deleted. Articles and subfolders will move to the parent folder.",
+    folderDeleteMessage:
+      "“{name}” will be deleted. Articles and subfolders will move to the parent folder.",
     folderError: "Unable to manage the folder.",
     inheritSharing: "Inherit from parent folder",
     inheritSharingHint: "Parent sharing is added to this folder, then to its articles.",
@@ -737,8 +756,8 @@ const COPY = {
       calloutSuccess: "Success callout",
       calloutWarning: "Warning",
       calloutDanger: "Alert callout",
-      customEmoji: "Custom emoji"
-    }
+      customEmoji: "Custom emoji",
+    },
   },
   de: {
     eyebrow: "Steuerung",
@@ -783,7 +802,8 @@ const COPY = {
     revisionCurrent: "Aktuell",
     restoreRevision: "Wiederherstellen",
     restoreRevisionTitle: "Diese Version wiederherstellen?",
-    restoreRevisionMessage: "Der aktuelle Inhalt wird durch Version {revision} ({when}) ersetzt. Eine neue Revision wird erstellt.",
+    restoreRevisionMessage:
+      "Der aktuelle Inhalt wird durch Version {revision} ({when}) ersetzt. Eine neue Revision wird erstellt.",
     revisionRestoredToast: "Version wiederhergestellt.",
     restoreError: "Diese Version konnte nicht wiederhergestellt werden.",
     unknownAuthor: "Unbekannt",
@@ -825,7 +845,8 @@ const COPY = {
     categoryNone: "Keine Kategorie",
     categoryFilterAll: "Alle Kategorien",
     categoryDeleteTitle: "Diese Kategorie löschen?",
-    categoryDeleteMessage: "„{name}“ wird gelöscht. Betroffene Artikel haben dann keine Kategorie mehr.",
+    categoryDeleteMessage:
+      "„{name}“ wird gelöscht. Betroffene Artikel haben dann keine Kategorie mehr.",
     editorPlaceholder: "Geben Sie '/' ein, um einzufügen…",
     slashHint: "Tippen Sie / um einen Block einzufügen",
     unsaved: "Nicht gespeicherte Änderungen",
@@ -881,7 +902,7 @@ const COPY = {
       onboardingCategory: "Onboarding",
       onboardingWelcome: "Willkommen",
       onboardingAccess: "Zugänge",
-      onboardingNext: "Nächste Schritte"
+      onboardingNext: "Nächste Schritte",
     },
     optionsTitle: "Optionen",
     infoTitle: "Informationen",
@@ -895,7 +916,8 @@ const COPY = {
     visibleToAgents: "Für Agenten sichtbar",
     visibleToAgentsHint: "Berechtigte Agenten sehen den Artikel nach der Veröffentlichung.",
     visibleToAllClients: "Alle Unternehmen",
-    visibleToAllClientsHint: "Alle Portalnutzer aller Unternehmen sehen den veröffentlichten Artikel.",
+    visibleToAllClientsHint:
+      "Alle Portalnutzer aller Unternehmen sehen den veröffentlichten Artikel.",
     visibleToAllContacts: "Alle Kontakte",
     visibleToAllContactsHint: "Alle Portalkontakte sehen den veröffentlichten Artikel.",
     ratingsToggle: "Bewertungen",
@@ -944,7 +966,8 @@ const COPY = {
     editMode: "Bearbeiten",
     previewMode: "Vorschau",
     previewHint: "Endgültige Version, wie sie Leser ohne Bearbeitungsrechte sehen.",
-    previewDraftHint: "Vorschau der endgültigen Version. Der Artikel ist noch ein Entwurf und für Leser unsichtbar.",
+    previewDraftHint:
+      "Vorschau der endgültigen Version. Der Artikel ist noch ein Entwurf und für Leser unsichtbar.",
     previewEmpty: "Noch kein Inhalt zum Anzeigen.",
     insertImage: "Bild einfügen",
     insertBlock: "Block einfügen",
@@ -956,7 +979,8 @@ const COPY = {
     navDrafts: "Entwürfe",
     emojiManageTitle: "Custom-Emojis",
     emojiPickTitle: "Emoji wählen",
-    emojiHint: "Bild hochladen und Shortcode :name: für Artikel, Titel und Seitensymbole festlegen.",
+    emojiHint:
+      "Bild hochladen und Shortcode :name: für Artikel, Titel und Seitensymbole festlegen.",
     emojiNamePlaceholder: "name (z. B. nutanix)",
     emojiChooseFile: "Bild wählen",
     emojiImport: "Importieren",
@@ -990,18 +1014,21 @@ const COPY = {
     bulkRestored: "{count} Artikel wiederhergestellt.",
     permanentDelete: "Endgültig löschen",
     permanentDeleteTitle: "Endgültige Löschung",
-    permanentDeleteMessage: "„{title}“ wird endgültig gelöscht. Dies kann nicht rückgängig gemacht werden.",
+    permanentDeleteMessage:
+      "„{title}“ wird endgültig gelöscht. Dies kann nicht rückgängig gemacht werden.",
     permanentlyDeleted: "Artikel endgültig gelöscht.",
     bulkPermanentDelete: "Endgültig löschen",
     bulkPermanentDeleteTitle: "{count} Artikel endgültig löschen",
-    bulkPermanentDeleteMessage: "Die {count} ausgewählten Artikel werden endgültig gelöscht. Dies kann nicht rückgängig gemacht werden.",
+    bulkPermanentDeleteMessage:
+      "Die {count} ausgewählten Artikel werden endgültig gelöscht. Dies kann nicht rückgängig gemacht werden.",
     bulkPermanentlyDeleted: "{count} Artikel endgültig gelöscht.",
     newFolder: "Neuer Ordner",
     newSubfolder: "Neuer Unterordner",
     renameFolder: "Ordner umbenennen",
     shareFolder: "Ordnerfreigabe",
     shareArticle: "Artikelfreigabe",
-    shareArticleHint: "Legen Sie fest, wer den Artikel nach der Veröffentlichung sieht: Agenten, Unternehmen und Kontakte.",
+    shareArticleHint:
+      "Legen Sie fest, wer den Artikel nach der Veröffentlichung sieht: Agenten, Unternehmen und Kontakte.",
     configureVisibility: "Sichtbarkeit festlegen",
     publicLinkTitle: "Öffentlicher Link",
     publicLinkHint: "Jeder mit diesem Link kann den Artikel lesen, ohne Konto oder Portal.",
@@ -1037,10 +1064,12 @@ const COPY = {
     folderSaved: "Ordner gespeichert.",
     folderDeleted: "Ordner gelöscht. Inhalte wurden in den übergeordneten Ordner verschoben.",
     folderDeleteTitle: "Diesen Ordner löschen?",
-    folderDeleteMessage: "„{name}“ wird gelöscht. Artikel und Unterordner wandern in den übergeordneten Ordner.",
+    folderDeleteMessage:
+      "„{name}“ wird gelöscht. Artikel und Unterordner wandern in den übergeordneten Ordner.",
     folderError: "Ordner konnte nicht verwaltet werden.",
     inheritSharing: "Vom übergeordneten Ordner erben",
-    inheritSharingHint: "Die Freigabe des übergeordneten Ordners gilt zusätzlich für diesen Ordner und seine Artikel.",
+    inheritSharingHint:
+      "Die Freigabe des übergeordneten Ordners gilt zusätzlich für diesen Ordner und seine Artikel.",
     folderShareHint: "Artikel in diesem Ordner und erbende Unterordner erhalten diese Freigabe.",
     folderLabel: "Ordner",
     folderNone: "Kein Ordner",
@@ -1081,8 +1110,8 @@ const COPY = {
       calloutSuccess: "Erfolgshinweis",
       calloutWarning: "Warnung",
       calloutDanger: "Alarmhinweis",
-      customEmoji: "Custom-Emoji"
-    }
+      customEmoji: "Custom-Emoji",
+    },
   },
   it: {
     eyebrow: "Pilotaggio",
@@ -1127,7 +1156,8 @@ const COPY = {
     revisionCurrent: "Attuale",
     restoreRevision: "Ripristina",
     restoreRevisionTitle: "Ripristinare questa versione?",
-    restoreRevisionMessage: "Il contenuto attuale verrà sostituito dalla versione {revision} ({when}). Verrà creata una nuova revisione.",
+    restoreRevisionMessage:
+      "Il contenuto attuale verrà sostituito dalla versione {revision} ({when}). Verrà creata una nuova revisione.",
     revisionRestoredToast: "Versione ripristinata.",
     restoreError: "Impossibile ripristinare questa versione.",
     unknownAuthor: "Sconosciuto",
@@ -1169,7 +1199,8 @@ const COPY = {
     categoryNone: "Nessuna categoria",
     categoryFilterAll: "Tutte le categorie",
     categoryDeleteTitle: "Eliminare questa categoria?",
-    categoryDeleteMessage: "« {name} » verrà eliminata. Gli articoli interessati non avranno più una categoria.",
+    categoryDeleteMessage:
+      "« {name} » verrà eliminata. Gli articoli interessati non avranno più una categoria.",
     editorPlaceholder: "Digita '/' per inserire...",
     slashHint: "Digita / per inserire un blocco",
     unsaved: "Modifiche non salvate",
@@ -1225,7 +1256,7 @@ const COPY = {
       onboardingCategory: "Onboarding",
       onboardingWelcome: "Benvenuto",
       onboardingAccess: "Accessi da creare",
-      onboardingNext: "Prossimi passi"
+      onboardingNext: "Prossimi passi",
     },
     optionsTitle: "Opzioni",
     infoTitle: "Informazioni",
@@ -1239,7 +1270,8 @@ const COPY = {
     visibleToAgents: "Visibile agli agenti",
     visibleToAgentsHint: "Gli agenti autorizzati vedono l’articolo una volta pubblicato.",
     visibleToAllClients: "Tutte le aziende",
-    visibleToAllClientsHint: "Tutti gli utenti del portale di tutte le aziende vedono l’articolo pubblicato.",
+    visibleToAllClientsHint:
+      "Tutti gli utenti del portale di tutte le aziende vedono l’articolo pubblicato.",
     visibleToAllContacts: "Tutti i contatti",
     visibleToAllContactsHint: "Tutti i contatti del portale vedono l’articolo pubblicato.",
     ratingsToggle: "Valutazioni",
@@ -1288,7 +1320,8 @@ const COPY = {
     editMode: "Modifica",
     previewMode: "Anteprima",
     previewHint: "Versione finale, come la vedono i lettori senza diritti di modifica.",
-    previewDraftHint: "Anteprima della versione finale. L’articolo è ancora in bozza: i lettori non lo vedono.",
+    previewDraftHint:
+      "Anteprima della versione finale. L’articolo è ancora in bozza: i lettori non lo vedono.",
     previewEmpty: "Nessun contenuto da mostrare al momento.",
     insertImage: "Inserisci un’immagine",
     insertBlock: "Inserisci un blocco",
@@ -1300,7 +1333,8 @@ const COPY = {
     navDrafts: "Bozze",
     emojiManageTitle: "Emoji personalizzate",
     emojiPickTitle: "Scegli un’emoji",
-    emojiHint: "Carica un’immagine e definisci uno shortcode :nome: per articoli, titoli e icone pagina.",
+    emojiHint:
+      "Carica un’immagine e definisci uno shortcode :nome: per articoli, titoli e icone pagina.",
     emojiNamePlaceholder: "nome (es. nutanix)",
     emojiChooseFile: "Scegli immagine",
     emojiImport: "Importa",
@@ -1326,7 +1360,8 @@ const COPY = {
     noFolder: "Senza cartella",
     trash: "Cestino",
     trashEmpty: "Il cestino è vuoto.",
-    trashEmptyHint: "Gli articoli spostati qui possono essere ripristinati o eliminati definitivamente.",
+    trashEmptyHint:
+      "Gli articoli spostati qui possono essere ripristinati o eliminati definitivamente.",
     moveToTrash: "Sposta nel cestino",
     restoreFromTrash: "Ripristina",
     restoredFromTrash: "Articolo ripristinato.",
@@ -1338,14 +1373,16 @@ const COPY = {
     permanentlyDeleted: "Articolo eliminato definitivamente.",
     bulkPermanentDelete: "Elimina definitivamente",
     bulkPermanentDeleteTitle: "Eliminare definitivamente {count} articolo/i",
-    bulkPermanentDeleteMessage: "I {count} articoli selezionati saranno eliminati definitivamente. Azione irreversibile.",
+    bulkPermanentDeleteMessage:
+      "I {count} articoli selezionati saranno eliminati definitivamente. Azione irreversibile.",
     bulkPermanentlyDeleted: "{count} articolo/i eliminato/i definitivamente.",
     newFolder: "Nuova cartella",
     newSubfolder: "Nuova sottocartella",
     renameFolder: "Rinomina cartella",
     shareFolder: "Condivisione cartella",
     shareArticle: "Condivisione articolo",
-    shareArticleHint: "Scegli chi può vedere l’articolo una volta pubblicato: agenti, aziende e contatti.",
+    shareArticleHint:
+      "Scegli chi può vedere l’articolo una volta pubblicato: agenti, aziende e contatti.",
     configureVisibility: "Configura visibilità",
     publicLinkTitle: "Link pubblico",
     publicLinkHint: "Chiunque abbia questo link può leggere l’articolo, senza account né portale.",
@@ -1381,11 +1418,14 @@ const COPY = {
     folderSaved: "Cartella salvata.",
     folderDeleted: "Cartella eliminata. Il contenuto è stato spostato nel padre.",
     folderDeleteTitle: "Eliminare questa cartella?",
-    folderDeleteMessage: "« {name} » verrà eliminata. Articoli e sottocartelle andranno nella cartella padre.",
+    folderDeleteMessage:
+      "« {name} » verrà eliminata. Articoli e sottocartelle andranno nella cartella padre.",
     folderError: "Impossibile gestire la cartella.",
     inheritSharing: "Eredita dalla cartella padre",
-    inheritSharingHint: "La condivisione del padre si aggiunge a questa cartella, poi agli articoli.",
-    folderShareHint: "Gli articoli di questa cartella e le sottocartelle che ereditano ricevono questa condivisione.",
+    inheritSharingHint:
+      "La condivisione del padre si aggiunge a questa cartella, poi agli articoli.",
+    folderShareHint:
+      "Gli articoli di questa cartella e le sottocartelle che ereditano ricevono questa condivisione.",
     folderLabel: "Cartella",
     folderNone: "Nessuna cartella",
     inheritedFrom: "Ereditato da",
@@ -1425,8 +1465,8 @@ const COPY = {
       calloutSuccess: "Avviso di successo",
       calloutWarning: "Avvertenza",
       calloutDanger: "Avviso di allerta",
-      customEmoji: "Emoji personalizzata"
-    }
+      customEmoji: "Emoji personalizzata",
+    },
   },
   es: {
     eyebrow: "Pilotaje",
@@ -1471,7 +1511,8 @@ const COPY = {
     revisionCurrent: "Actual",
     restoreRevision: "Restaurar",
     restoreRevisionTitle: "¿Restaurar esta versión?",
-    restoreRevisionMessage: "El contenido actual se sustituirá por la versión {revision} ({when}). Se creará una nueva revisión.",
+    restoreRevisionMessage:
+      "El contenido actual se sustituirá por la versión {revision} ({when}). Se creará una nueva revisión.",
     revisionRestoredToast: "Versión restaurada.",
     restoreError: "No se pudo restaurar esta versión.",
     unknownAuthor: "Desconocido",
@@ -1513,7 +1554,8 @@ const COPY = {
     categoryNone: "Sin categoría",
     categoryFilterAll: "Todas las categorías",
     categoryDeleteTitle: "¿Eliminar esta categoría?",
-    categoryDeleteMessage: "« {name} » se eliminará. Los artículos afectados ya no tendrán categoría.",
+    categoryDeleteMessage:
+      "« {name} » se eliminará. Los artículos afectados ya no tendrán categoría.",
     editorPlaceholder: "Escriba '/' para insertar...",
     slashHint: "Escriba / para insertar un bloque",
     unsaved: "Cambios no guardados",
@@ -1569,7 +1611,7 @@ const COPY = {
       onboardingCategory: "Onboarding",
       onboardingWelcome: "Bienvenida",
       onboardingAccess: "Accesos a crear",
-      onboardingNext: "Siguientes pasos"
+      onboardingNext: "Siguientes pasos",
     },
     optionsTitle: "Opciones",
     infoTitle: "Información",
@@ -1583,7 +1625,8 @@ const COPY = {
     visibleToAgents: "Visible para los agentes",
     visibleToAgentsHint: "Los agentes autorizados ven el artículo una vez publicado.",
     visibleToAllClients: "Todas las empresas",
-    visibleToAllClientsHint: "Todos los usuarios del portal de todas las empresas ven el artículo publicado.",
+    visibleToAllClientsHint:
+      "Todos los usuarios del portal de todas las empresas ven el artículo publicado.",
     visibleToAllContacts: "Todos los contactos",
     visibleToAllContactsHint: "Todos los contactos del portal ven el artículo publicado.",
     ratingsToggle: "Notas",
@@ -1632,7 +1675,8 @@ const COPY = {
     editMode: "Edición",
     previewMode: "Vista previa",
     previewHint: "Versión final, tal como la ven los lectores sin permisos de edición.",
-    previewDraftHint: "Vista previa de la versión final. El artículo sigue en borrador: los lectores aún no lo ven.",
+    previewDraftHint:
+      "Vista previa de la versión final. El artículo sigue en borrador: los lectores aún no lo ven.",
     previewEmpty: "Aún no hay contenido que mostrar.",
     insertImage: "Insertar una imagen",
     insertBlock: "Insertar un bloque",
@@ -1644,7 +1688,8 @@ const COPY = {
     navDrafts: "Borradores",
     emojiManageTitle: "Emojis personalizados",
     emojiPickTitle: "Elegir un emoji",
-    emojiHint: "Importe una imagen y defina un shortcode :nombre: para artículos, títulos e iconos de página.",
+    emojiHint:
+      "Importe una imagen y defina un shortcode :nombre: para artículos, títulos e iconos de página.",
     emojiNamePlaceholder: "nombre (ej. nutanix)",
     emojiChooseFile: "Elegir imagen",
     emojiImport: "Importar",
@@ -1678,18 +1723,21 @@ const COPY = {
     bulkRestored: "{count} artículo(s) restaurado(s).",
     permanentDelete: "Eliminar definitivamente",
     permanentDeleteTitle: "Eliminación definitiva",
-    permanentDeleteMessage: "“{title}” se eliminará definitivamente. Esta acción no se puede deshacer.",
+    permanentDeleteMessage:
+      "“{title}” se eliminará definitivamente. Esta acción no se puede deshacer.",
     permanentlyDeleted: "Artículo eliminado definitivamente.",
     bulkPermanentDelete: "Eliminar definitivamente",
     bulkPermanentDeleteTitle: "Eliminar definitivamente {count} artículo(s)",
-    bulkPermanentDeleteMessage: "Los {count} artículos seleccionados se eliminarán definitivamente. Esta acción no se puede deshacer.",
+    bulkPermanentDeleteMessage:
+      "Los {count} artículos seleccionados se eliminarán definitivamente. Esta acción no se puede deshacer.",
     bulkPermanentlyDeleted: "{count} artículo(s) eliminado(s) definitivamente.",
     newFolder: "Nueva carpeta",
     newSubfolder: "Nueva subcarpeta",
     renameFolder: "Renombrar carpeta",
     shareFolder: "Uso compartido de la carpeta",
     shareArticle: "Uso compartido del artículo",
-    shareArticleHint: "Elija quién puede ver el artículo una vez publicado: agentes, empresas y contactos.",
+    shareArticleHint:
+      "Elija quién puede ver el artículo una vez publicado: agentes, empresas y contactos.",
     configureVisibility: "Configurar visibilidad",
     publicLinkTitle: "Enlace público",
     publicLinkHint: "Cualquiera con este enlace puede leer el artículo, sin cuenta ni portal.",
@@ -1725,11 +1773,14 @@ const COPY = {
     folderSaved: "Carpeta guardada.",
     folderDeleted: "Carpeta eliminada. Su contenido se movió a la carpeta superior.",
     folderDeleteTitle: "¿Eliminar esta carpeta?",
-    folderDeleteMessage: "« {name} » se eliminará. Los artículos y subcarpetas pasarán a la carpeta superior.",
+    folderDeleteMessage:
+      "« {name} » se eliminará. Los artículos y subcarpetas pasarán a la carpeta superior.",
     folderError: "No se pudo gestionar la carpeta.",
     inheritSharing: "Heredar de la carpeta superior",
-    inheritSharingHint: "El uso compartido del padre se añade a esta carpeta y luego a los artículos.",
-    folderShareHint: "Los artículos de esta carpeta y las subcarpetas que heredan reciben este uso compartido.",
+    inheritSharingHint:
+      "El uso compartido del padre se añade a esta carpeta y luego a los artículos.",
+    folderShareHint:
+      "Los artículos de esta carpeta y las subcarpetas que heredan reciben este uso compartido.",
     folderLabel: "Carpeta",
     folderNone: "Ninguna carpeta",
     inheritedFrom: "Heredado de",
@@ -1769,9 +1820,9 @@ const COPY = {
       calloutSuccess: "Aviso de éxito",
       calloutWarning: "Advertencia",
       calloutDanger: "Aviso de alerta",
-      customEmoji: "Emoji personalizado"
-    }
-  }
+      customEmoji: "Emoji personalizado",
+    },
+  },
 };
 
 export const getKnowledgeBaseCopy = createLocaleGetter(COPY);

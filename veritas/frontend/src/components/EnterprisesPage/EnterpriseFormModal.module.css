@@ -22,8 +22,12 @@
 }
 
 @keyframes overlayIn {
-  from { opacity: 0; }
-  to { opacity: 1; }
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
 }
 
 .shell {
@@ -148,7 +152,11 @@
   gap: 1rem;
   padding: 1.15rem 1.35rem 1rem;
   border-bottom: 1px solid var(--msp-border, #eef2f7);
-  background: linear-gradient(180deg, var(--msp-surface, #fff) 0%, var(--msp-surface-2, #f8fafc) 100%);
+  background: linear-gradient(
+    180deg,
+    var(--msp-surface, #fff) 0%,
+    var(--msp-surface-2, #f8fafc) 100%
+  );
   flex-shrink: 0;
 }
 
@@ -222,7 +230,10 @@
   font-size: 0.95rem;
   line-height: 0;
   cursor: pointer;
-  transition: border-color 0.15s, color 0.15s, background 0.15s;
+  transition:
+    border-color 0.15s,
+    color 0.15s,
+    background 0.15s;
 }
 
 .closeBtn:hover:not(:disabled) {
@@ -261,7 +272,9 @@
   background: var(--msp-surface, #fff);
   cursor: pointer;
   user-select: none;
-  transition: border-color 0.15s, background 0.15s;
+  transition:
+    border-color 0.15s,
+    background 0.15s;
 }
 
 .headerStatusToggle:hover {
@@ -369,7 +382,10 @@
   background: transparent;
   text-align: left;
   cursor: pointer;
-  transition: background 0.15s, border-color 0.15s, box-shadow 0.15s;
+  transition:
+    background 0.15s,
+    border-color 0.15s,
+    box-shadow 0.15s;
 }
 
 .navItem:hover {
@@ -392,7 +408,6 @@
 .navItemActive .navItemIcon {
   color: var(--msp-accent, #2b5fab);
 }
-
 
 .navText {
   display: flex;
@@ -726,10 +741,12 @@
   font-size: 0.875rem;
   font-family: inherit;
   box-sizing: border-box;
-  transition: border-color 0.15s, box-shadow 0.15s, background-color 0.15s;
+  transition:
+    border-color 0.15s,
+    box-shadow 0.15s,
+    background-color 0.15s;
   color-scheme: light;
 }
-
 
 .shell input.input:hover:not(:disabled),
 .shell select.input:hover:not(:disabled),
@@ -773,7 +790,10 @@
   background: var(--msp-surface, #fff);
   overflow: hidden;
   box-sizing: border-box;
-  transition: border-color 0.15s, box-shadow 0.15s, background-color 0.15s;
+  transition:
+    border-color 0.15s,
+    box-shadow 0.15s,
+    background-color 0.15s;
 }
 
 .shell .numberStepper:hover {
@@ -831,7 +851,9 @@
   background: transparent;
   color: var(--msp-muted, #5c6b82);
   cursor: pointer;
-  transition: background 0.12s ease, color 0.12s ease;
+  transition:
+    background 0.12s ease,
+    color 0.12s ease;
 }
 
 .numberStepperBtn + .numberStepperBtn {
@@ -894,7 +916,9 @@
   background: var(--swatch-color);
   cursor: pointer;
   box-shadow: inset 0 0 0 1px rgba(15, 28, 46, 0.12);
-  transition: transform 0.12s, box-shadow 0.12s;
+  transition:
+    transform 0.12s,
+    box-shadow 0.12s;
 }
 
 .iconColorSwatch:hover {
@@ -902,7 +926,9 @@
 }
 
 .iconColorSwatchActive {
-  box-shadow: 0 0 0 2px var(--msp-surface, #fff), 0 0 0 4px var(--swatch-color);
+  box-shadow:
+    0 0 0 2px var(--msp-surface, #fff),
+    0 0 0 4px var(--swatch-color);
 }
 
 .iconColorCustom {
@@ -913,8 +939,7 @@
   border: 1px dashed var(--msp-border, #dde3ed);
   overflow: hidden;
   cursor: pointer;
-  background:
-    conic-gradient(from 90deg, #ef4444, #f59e0b, #22c55e, #3b82f6, #a855f7, #ef4444);
+  background: conic-gradient(from 90deg, #ef4444, #f59e0b, #22c55e, #3b82f6, #a855f7, #ef4444);
 }
 
 .iconColorInput {
@@ -1004,7 +1029,10 @@
   background: transparent;
   color: var(--msp-muted-light, #8b9bb5);
   cursor: pointer;
-  transition: color 0.12s, background 0.12s, border-color 0.12s;
+  transition:
+    color 0.12s,
+    background 0.12s,
+    border-color 0.12s;
 }
 
 .membershipPrimaryBtn {
@@ -1099,7 +1127,9 @@
   border-radius: 10px;
   background: var(--msp-surface, #fff);
   cursor: text;
-  transition: border-color 0.15s, box-shadow 0.15s;
+  transition:
+    border-color 0.15s,
+    box-shadow 0.15s;
 }
 
 .vlanChips:focus-within {
@@ -1196,7 +1226,10 @@
   font-size: 0.74rem;
   font-weight: 600;
   cursor: pointer;
-  transition: border-color 0.15s, background 0.15s, color 0.15s;
+  transition:
+    border-color 0.15s,
+    background 0.15s,
+    color 0.15s;
 }
 
 .manageSitesBtn:hover {
@@ -1443,7 +1476,10 @@
   font-size: 0.72rem;
   font-weight: 600;
   cursor: pointer;
-  transition: border-color 0.15s, background 0.15s, color 0.15s;
+  transition:
+    border-color 0.15s,
+    background 0.15s,
+    color 0.15s;
   flex-shrink: 0;
 }
 
@@ -1544,7 +1580,11 @@
   background: var(--msp-surface, #fff);
   cursor: pointer;
   text-align: center;
-  transition: border-color 0.15s, background 0.15s, transform 0.12s, box-shadow 0.15s;
+  transition:
+    border-color 0.15s,
+    background 0.15s,
+    transform 0.12s,
+    box-shadow 0.15s;
 }
 
 .moduleTile:hover {
@@ -1579,7 +1619,8 @@
 
 .moduleTileBrandLogoImg {
   object-fit: contain;
-  filter: brightness(0) saturate(100%) invert(62%) sepia(8%) saturate(800%) hue-rotate(176deg) brightness(93%) contrast(88%);
+  filter: brightness(0) saturate(100%) invert(62%) sepia(8%) saturate(800%) hue-rotate(176deg)
+    brightness(93%) contrast(88%);
 }
 
 .moduleTileActive .moduleTileBrandLogo {
@@ -1587,7 +1628,8 @@
 }
 
 .moduleTileActive .moduleTileBrandLogoImg {
-  filter: brightness(0) saturate(100%) invert(32%) sepia(45%) saturate(1500%) hue-rotate(196deg) brightness(95%) contrast(92%);
+  filter: brightness(0) saturate(100%) invert(32%) sepia(45%) saturate(1500%) hue-rotate(196deg)
+    brightness(95%) contrast(92%);
 }
 
 .moduleTileLabel {
@@ -1673,7 +1715,9 @@
   background: var(--msp-surface-2, #f8fafc);
   cursor: pointer;
   user-select: none;
-  transition: border-color 0.15s, background 0.15s;
+  transition:
+    border-color 0.15s,
+    background 0.15s;
 }
 
 .slaToggle:hover {
@@ -1839,7 +1883,6 @@
   flex-shrink: 0;
 }
 
-
 .footerHint {
   font-size: 0.75rem;
   color: var(--msp-muted-light, #8b9bb5);
@@ -1906,7 +1949,9 @@
   color: #dc2626;
   cursor: pointer;
   flex-shrink: 0;
-  transition: background 0.15s, border-color 0.15s;
+  transition:
+    background 0.15s,
+    border-color 0.15s;
 }
 
 .licenceRemoveBtn:hover {
@@ -1928,7 +1973,10 @@
   font-size: 0.8125rem;
   font-weight: 600;
   cursor: pointer;
-  transition: border-color 0.15s, color 0.15s, background 0.15s;
+  transition:
+    border-color 0.15s,
+    color 0.15s,
+    background 0.15s;
 }
 
 .licenceAddBtn:hover {
@@ -1961,7 +2009,9 @@
   font-weight: 500;
   line-height: 1.25;
   cursor: pointer;
-  transition: border-color 0.15s, color 0.15s;
+  transition:
+    border-color 0.15s,
+    color 0.15s;
 }
 
 .ghostBtn svg {
@@ -1986,7 +2036,9 @@
   font-size: 0.875rem;
   font-weight: 600;
   cursor: pointer;
-  transition: filter 0.15s, box-shadow 0.15s;
+  transition:
+    filter 0.15s,
+    box-shadow 0.15s;
   box-shadow: 0 4px 14px rgba(43, 95, 171, 0.28);
 }
 
@@ -2006,7 +2058,9 @@
 }
 
 @keyframes spin {
-  to { transform: rotate(360deg); }
+  to {
+    transform: rotate(360deg);
+  }
 }
 
 .contentDivider {
@@ -2057,7 +2111,9 @@
   font-size: 0.78rem;
   font-weight: 600;
   cursor: pointer;
-  transition: background 0.15s, border-color 0.15s;
+  transition:
+    background 0.15s,
+    border-color 0.15s;
 }
 
 .dangerBtn:hover:not(:disabled) {
@@ -2371,7 +2427,9 @@
   font-size: 0.75rem;
   font-weight: 600;
   cursor: pointer;
-  transition: border-color 0.15s, background 0.15s;
+  transition:
+    border-color 0.15s,
+    background 0.15s;
 }
 
 .commTypeCard:hover {

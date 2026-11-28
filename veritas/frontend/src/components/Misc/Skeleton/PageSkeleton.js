@@ -100,7 +100,7 @@ export default function PageSkeleton({
   rows = 8,
   panels = 2,
   label,
-  className = ""
+  className = "",
 }) {
   const panelCount = Math.max(1, Number(panels) || 2);
 

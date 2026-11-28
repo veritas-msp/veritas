@@ -4,35 +4,39 @@ import { buildExportContentStyles } from "./exportRapportContentStyles";
 export const REPORT_META = {
   supervision: {
     label: "Rapport de supervision",
-    shortLabel: "Supervision"
+    shortLabel: "Supervision",
   },
   intervention: {
     label: "Rapport d'intervention",
-    shortLabel: "Intervention"
+    shortLabel: "Intervention",
   },
   audit: {
     label: "Rapport d'audit",
-    shortLabel: "Audit"
+    shortLabel: "Audit",
   },
   infrastructure: {
     label: "Rapport infrastructure",
-    shortLabel: "Infrastructure"
+    shortLabel: "Infrastructure",
   },
   cybersecurite: {
     label: "Rapport sauvegardes",
-    shortLabel: "Sauvegardes"
+    shortLabel: "Sauvegardes",
   },
   services: {
     label: "Rapport services",
-    shortLabel: "Services"
+    shortLabel: "Services",
   },
   support: {
     label: "Rapport support",
-    shortLabel: "Support"
-  }
+    shortLabel: "Support",
+  },
 };
 function escapeHtml(value) {
-  return String(value ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  return String(value ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
 }
 function resolveReportLogoSrc(path) {
   return resolveLoginAssetUrl(path) || "";
@@ -53,7 +57,8 @@ export function buildReportPeriodLabel(client) {
 }
 export function buildExportPrintStyles(branding = null) {
   const style = branding?.style || {};
-  const fontSans = style.fontSans || '"Source Sans 3", "Segoe UI", Roboto, Helvetica, Arial, sans-serif';
+  const fontSans =
+    style.fontSans || '"Source Sans 3", "Segoe UI", Roboto, Helvetica, Arial, sans-serif';
   const fontSerif = style.fontSerif || '"Source Serif 4", Georgia, "Times New Roman", serif';
   const accent = style.accent || "#0f766e";
   const accentDark = style.accentDark || "#115e59";
@@ -439,14 +444,9 @@ export function buildExportPrintStyles(branding = null) {
     }
   `;
 }
-export function buildExportHeaderHtml({
-  clientName,
-  periodLabel,
-  reportType,
-  branding = null
-}) {
+export function buildExportHeaderHtml({ clientName, periodLabel, reportType, branding = null }) {
   const meta = REPORT_META[reportType] || {
-    label: "Rapport"
+    label: "Rapport",
   };
   const brandLabel = String(branding?.brandLabel || "").trim();
   const companyName = String(branding?.companyName || "").trim();
@@ -516,14 +516,18 @@ export function buildExportFooterHtml(branding = null) {
 
   const contactParts = [];
   if (showFooterEmail && supportEmail) {
-    contactParts.push(`<a href="mailto:${escapeHtml(supportEmail)}">${escapeHtml(supportEmail)}</a>`);
+    contactParts.push(
+      `<a href="mailto:${escapeHtml(supportEmail)}">${escapeHtml(supportEmail)}</a>`,
+    );
   }
   if (showFooterPhone && supportPhone) {
     const telHref = supportPhone.replace(/[^\d+]/g, "");
     contactParts.push(`<a href="tel:${escapeHtml(telHref)}">${escapeHtml(supportPhone)}</a>`);
   }
   if (showFooterWebsite && website) {
-    contactParts.push(`<a href="${escapeHtml(website)}" target="_blank" rel="noreferrer">${escapeHtml(website.replace(/^https?:\/\//i, ""))}</a>`);
+    contactParts.push(
+      `<a href="${escapeHtml(website)}" target="_blank" rel="noreferrer">${escapeHtml(website.replace(/^https?:\/\//i, ""))}</a>`,
+    );
   }
   if (showFooterAddress && address) {
     contactParts.push(`<span>${escapeHtml(address)}</span>`);
@@ -540,20 +544,20 @@ export function buildExportFooterHtml(branding = null) {
         : "vex-footer-social--icons";
   const socialHtml =
     showFooterSocials && socials.length
-      ? `<div class="vex-footer-social ${socialModeClass}">${socials.map(item => {
-          const iconHtml =
-            socialDisplay !== "links"
-              ? `<iconify-icon icon="${escapeHtml(item.icon || "mdi:link")}" width="18" height="18"></iconify-icon>`
-              : "";
-          const labelHtml =
-            socialDisplay !== "icons"
-              ? `<span>${escapeHtml(item.title || item.url)}</span>`
-              : "";
-          return `
+      ? `<div class="vex-footer-social ${socialModeClass}">${socials
+          .map((item) => {
+            const iconHtml =
+              socialDisplay !== "links"
+                ? `<iconify-icon icon="${escapeHtml(item.icon || "mdi:link")}" width="18" height="18"></iconify-icon>`
+                : "";
+            const labelHtml =
+              socialDisplay !== "icons" ? `<span>${escapeHtml(item.title || item.url)}</span>` : "";
+            return `
         <a href="${escapeHtml(item.url)}" target="_blank" rel="noreferrer" title="${escapeHtml(item.title || "")}" aria-label="${escapeHtml(item.title || "Social")}">
           ${iconHtml}${labelHtml}
         </a>`;
-        }).join("")}
+          })
+          .join("")}
       </div>`
       : "";
 
@@ -580,9 +584,11 @@ export function buildExportFooterHtml(branding = null) {
     <div class="vex-footer-inner">
       ${footerLogoHtml}
       ${footerMain ? `<div class="vex-footer-brand">${escapeHtml(footerMain)}</div>` : ""}
-      ${footerBrandAlt
-        ? `<div class="vex-footer-brand" style="margin-top:0.35rem;font-size:0.7rem;letter-spacing:0.12em;opacity:0.75">${escapeHtml(footerBrandAlt)}</div>`
-        : ""}
+      ${
+        footerBrandAlt
+          ? `<div class="vex-footer-brand" style="margin-top:0.35rem;font-size:0.7rem;letter-spacing:0.12em;opacity:0.75">${escapeHtml(footerBrandAlt)}</div>`
+          : ""
+      }
       ${contactParts.length ? `<div class="vex-footer-contacts">${contactParts.join("")}</div>` : ""}
       ${socialHtml}
       ${noteParts.length ? `<p class="vex-footer-note">${noteParts.join(" · ")}</p>` : ""}
@@ -604,14 +610,12 @@ export function buildReportDocumentHtml({
   collectedCss = "",
   bodyContent,
   commentsHtml = "",
-  branding = null
+  branding = null,
 }) {
   const fontsHref =
     branding?.style?.googleFontsHref ||
     "https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&display=swap";
-  const fontsLink = fontsHref
-    ? `<link href="${escapeHtml(fontsHref)}" rel="stylesheet" />`
-    : "";
+  const fontsLink = fontsHref ? `<link href="${escapeHtml(fontsHref)}" rel="stylesheet" />` : "";
   return `<!DOCTYPE html>
 <html lang="fr">
 <head>

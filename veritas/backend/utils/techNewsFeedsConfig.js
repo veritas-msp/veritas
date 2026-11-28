@@ -2,48 +2,67 @@ import { pool } from "../database/db.js";
 export const ALLOWED_FEED_LOCALES = ["fr", "en", "de", "it", "es"];
 export const ALLOWED_FEED_CATEGORIES = ["cve", "security", "news", "tech"];
 export const DEFAULT_FEED_LOCALE = "en";
-export const DEFAULT_FEEDS = [{
-  feed_key: "thn",
-  category: "security",
-  source: "The Hacker News",
-  url: "https://feeds.feedburner.com/TheHackersNews"
-}, {
-  feed_key: "bleeping",
-  category: "security",
-  source: "BleepingComputer",
-  url: "https://www.bleepingcomputer.com/feed/"
-}, {
-  feed_key: "cisa",
-  category: "cve",
-  source: "CISA",
-  url: "https://www.cisa.gov/cybersecurity-advisories/all.xml"
-}, {
-  feed_key: "exploitdb",
-  category: "cve",
-  source: "Exploit-DB",
-  url: "https://www.exploit-db.com/rss.xml"
-}, {
-  feed_key: "ars",
-  category: "tech",
-  source: "Ars Technica",
-  url: "https://feeds.arstechnica.com/arstechnica/technology"
-}, {
-  feed_key: "register",
-  category: "news",
-  source: "The Register",
-  url: "https://www.theregister.com/headlines.atom"
-}];
+export const DEFAULT_FEEDS = [
+  {
+    feed_key: "thn",
+    category: "security",
+    source: "The Hacker News",
+    url: "https://feeds.feedburner.com/TheHackersNews",
+  },
+  {
+    feed_key: "bleeping",
+    category: "security",
+    source: "BleepingComputer",
+    url: "https://www.bleepingcomputer.com/feed/",
+  },
+  {
+    feed_key: "cisa",
+    category: "cve",
+    source: "CISA",
+    url: "https://www.cisa.gov/cybersecurity-advisories/all.xml",
+  },
+  {
+    feed_key: "exploitdb",
+    category: "cve",
+    source: "Exploit-DB",
+    url: "https://www.exploit-db.com/rss.xml",
+  },
+  {
+    feed_key: "ars",
+    category: "tech",
+    source: "Ars Technica",
+    url: "https://feeds.arstechnica.com/arstechnica/technology",
+  },
+  {
+    feed_key: "register",
+    category: "news",
+    source: "The Register",
+    url: "https://www.theregister.com/headlines.atom",
+  },
+];
 let tableReady = false;
 function normalizeLocale(locale) {
-  const code = String(locale || DEFAULT_FEED_LOCALE).trim().toLowerCase().slice(0, 2);
+  const code = String(locale || DEFAULT_FEED_LOCALE)
+    .trim()
+    .toLowerCase()
+    .slice(0, 2);
   return ALLOWED_FEED_LOCALES.includes(code) ? code : DEFAULT_FEED_LOCALE;
 }
 function normalizeCategory(category) {
-  const value = String(category || "news").trim().toLowerCase();
+  const value = String(category || "news")
+    .trim()
+    .toLowerCase();
   return ALLOWED_FEED_CATEGORIES.includes(value) ? value : "news";
 }
 function slugifyFeedKey(value) {
-  return String(value || "feed").trim().toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 48) || "feed";
+  return (
+    String(value || "feed")
+      .trim()
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-+|-+$/g, "")
+      .slice(0, 48) || "feed"
+  );
 }
 function mapFeedRow(row) {
   return {
@@ -56,7 +75,7 @@ function mapFeedRow(row) {
     enabled: Boolean(row.enabled),
     sortOrder: Number(row.sort_order) || 0,
     createdAt: row.created_at,
-    updatedAt: row.updated_at
+    updatedAt: row.updated_at,
   };
 }
 export async function ensureTechNewsFeedsTable() {
@@ -96,15 +115,15 @@ async function seedEnglishDefaultsIfEmpty() {
   if (Number(count.rows[0]?.count) > 0) return;
   for (let i = 0; i < DEFAULT_FEEDS.length; i += 1) {
     const feed = DEFAULT_FEEDS[i];
-    await pool.query(`INSERT INTO v_b_tech_news_feeds (locale, feed_key, source, url, category, enabled, sort_order)
+    await pool.query(
+      `INSERT INTO v_b_tech_news_feeds (locale, feed_key, source, url, category, enabled, sort_order)
        VALUES ($1, $2, $3, $4, $5, true, $6)
-       ON CONFLICT (locale, feed_key) DO NOTHING`, [DEFAULT_FEED_LOCALE, feed.feed_key, feed.source, feed.url, feed.category, i * 10]);
+       ON CONFLICT (locale, feed_key) DO NOTHING`,
+      [DEFAULT_FEED_LOCALE, feed.feed_key, feed.source, feed.url, feed.category, i * 10],
+    );
   }
 }
-export async function listTechNewsFeeds({
-  includeDisabled = true,
-  localeInput = null
-} = {}) {
+export async function listTechNewsFeeds({ includeDisabled = true, localeInput = null } = {}) {
   await ensureTechNewsFeedsTable();
   await seedEnglishDefaultsIfEmpty();
   const conditions = [];
@@ -117,35 +136,38 @@ export async function listTechNewsFeeds({
     conditions.push("enabled = true");
   }
   const where = conditions.length > 0 ? `WHERE ${conditions.join(" AND ")}` : "";
-  const result = await pool.query(`SELECT id, locale, feed_key, source, url, category, enabled, sort_order, created_at, updated_at
+  const result = await pool.query(
+    `SELECT id, locale, feed_key, source, url, category, enabled, sort_order, created_at, updated_at
      FROM v_b_tech_news_feeds
      ${where}
-     ORDER BY sort_order ASC, locale ASC, id ASC`, params);
+     ORDER BY sort_order ASC, locale ASC, id ASC`,
+    params,
+  );
   return result.rows.map(mapFeedRow);
 }
 export async function getAllEnabledFeeds() {
   const feeds = await listTechNewsFeeds({
-    includeDisabled: false
+    includeDisabled: false,
   });
-  return feeds.map(feed => ({
+  return feeds.map((feed) => ({
     id: `${feed.locale}-${feed.feedKey}`,
     source: feed.source,
     url: feed.url,
     category: feed.category,
-    locale: feed.locale
+    locale: feed.locale,
   }));
 }
 /** @deprecated Prefer getAllEnabledFeeds — kept for compatibility */
 export async function getEnabledFeedsForLocale(localeInput) {
   const feeds = await listTechNewsFeeds({
     includeDisabled: false,
-    localeInput
+    localeInput,
   });
-  return feeds.map(feed => ({
+  return feeds.map((feed) => ({
     id: feed.feedKey,
     source: feed.source,
     url: feed.url,
-    category: feed.category
+    category: feed.category,
   }));
 }
 export async function createTechNewsFeed(payload) {
@@ -164,14 +186,34 @@ export async function createTechNewsFeed(payload) {
     throw err;
   }
   let feedKey = slugifyFeedKey(payload.feedKey || source);
-  const exists = await pool.query(`SELECT id FROM v_b_tech_news_feeds WHERE locale = $1 AND feed_key = $2`, [locale, feedKey]);
+  const exists = await pool.query(
+    `SELECT id FROM v_b_tech_news_feeds WHERE locale = $1 AND feed_key = $2`,
+    [locale, feedKey],
+  );
   if (exists.rows.length > 0) {
     feedKey = `${feedKey}-${Date.now().toString(36)}`;
   }
-  const sortOrder = Number.isFinite(Number(payload.sortOrder)) ? Number(payload.sortOrder) : (await pool.query(`SELECT COALESCE(MAX(sort_order), 0) + 10 AS next FROM v_b_tech_news_feeds`)).rows[0].next;
-  const result = await pool.query(`INSERT INTO v_b_tech_news_feeds (locale, feed_key, source, url, category, enabled, sort_order)
+  const sortOrder = Number.isFinite(Number(payload.sortOrder))
+    ? Number(payload.sortOrder)
+    : (
+        await pool.query(
+          `SELECT COALESCE(MAX(sort_order), 0) + 10 AS next FROM v_b_tech_news_feeds`,
+        )
+      ).rows[0].next;
+  const result = await pool.query(
+    `INSERT INTO v_b_tech_news_feeds (locale, feed_key, source, url, category, enabled, sort_order)
      VALUES ($1, $2, $3, $4, $5, $6, $7)
-     RETURNING id, locale, feed_key, source, url, category, enabled, sort_order, created_at, updated_at`, [locale, feedKey, source, url, normalizeCategory(payload.category), payload.enabled !== false, sortOrder]);
+     RETURNING id, locale, feed_key, source, url, category, enabled, sort_order, created_at, updated_at`,
+    [
+      locale,
+      feedKey,
+      source,
+      url,
+      normalizeCategory(payload.category),
+      payload.enabled !== false,
+      sortOrder,
+    ],
+  );
   return mapFeedRow(result.rows[0]);
 }
 export async function updateTechNewsFeed(id, payload) {
@@ -203,14 +245,18 @@ export async function updateTechNewsFeed(id, payload) {
     throw err;
   }
   if (locale !== row.locale) {
-    const conflict = await pool.query(`SELECT id FROM v_b_tech_news_feeds WHERE locale = $1 AND feed_key = $2 AND id <> $3`, [locale, row.feed_key, feedId]);
+    const conflict = await pool.query(
+      `SELECT id FROM v_b_tech_news_feeds WHERE locale = $1 AND feed_key = $2 AND id <> $3`,
+      [locale, row.feed_key, feedId],
+    );
     if (conflict.rows[0]) {
       const err = new Error("A feed with this key already exists for that language.");
       err.status = 409;
       throw err;
     }
   }
-  const result = await pool.query(`UPDATE v_b_tech_news_feeds
+  const result = await pool.query(
+    `UPDATE v_b_tech_news_feeds
      SET locale = $1,
          source = $2,
          url = $3,
@@ -219,20 +265,32 @@ export async function updateTechNewsFeed(id, payload) {
          sort_order = $6,
          updated_at = NOW()
      WHERE id = $7
-     RETURNING id, locale, feed_key, source, url, category, enabled, sort_order, created_at, updated_at`, [locale, source, url, payload.category !== undefined ? normalizeCategory(payload.category) : row.category, payload.enabled !== undefined ? Boolean(payload.enabled) : row.enabled, payload.sortOrder !== undefined ? Number(payload.sortOrder) : row.sort_order, feedId]);
+     RETURNING id, locale, feed_key, source, url, category, enabled, sort_order, created_at, updated_at`,
+    [
+      locale,
+      source,
+      url,
+      payload.category !== undefined ? normalizeCategory(payload.category) : row.category,
+      payload.enabled !== undefined ? Boolean(payload.enabled) : row.enabled,
+      payload.sortOrder !== undefined ? Number(payload.sortOrder) : row.sort_order,
+      feedId,
+    ],
+  );
   return mapFeedRow(result.rows[0]);
 }
 export async function deleteTechNewsFeed(id) {
   await ensureTechNewsFeedsTable();
   const feedId = Number(id);
-  const result = await pool.query(`DELETE FROM v_b_tech_news_feeds WHERE id = $1 RETURNING id`, [feedId]);
+  const result = await pool.query(`DELETE FROM v_b_tech_news_feeds WHERE id = $1 RETURNING id`, [
+    feedId,
+  ]);
   if (!result.rows[0]) {
     const err = new Error("Feed not found.");
     err.status = 404;
     throw err;
   }
   return {
-    success: true
+    success: true,
   };
 }
 export async function resetTechNewsFeeds() {
@@ -254,7 +312,7 @@ export function getTechNewsFeedsMeta() {
       cve: "CVE",
       security: "Security",
       news: "News",
-      tech: "Technology"
-    }
+      tech: "Technology",
+    },
   };
 }

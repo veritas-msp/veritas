@@ -7,11 +7,14 @@ import { publicKnowledgeRateLimit } from "../../middleware/rateLimit.js";
 import {
   getPublicKnowledgeArticle,
   getPublicKnowledgeAsset,
-  KNOWLEDGE_ASSETS_DIR
+  KNOWLEDGE_ASSETS_DIR,
 } from "../../services/knowledgeArticlesService.js";
 import { listKnowledgeEmojis } from "../../services/knowledgeEmojisService.js";
 
-const TOKEN = param("token").isString().isLength({ min: 20, max: 64 }).matches(/^[A-Za-z0-9_-]+$/);
+const TOKEN = param("token")
+  .isString()
+  .isLength({ min: 20, max: 64 })
+  .matches(/^[A-Za-z0-9_-]+$/);
 
 const router = express.Router();
 router.use(publicKnowledgeRateLimit);
@@ -28,12 +31,12 @@ router.get("/emojis", async (_req, res) => {
     const emojis = await listKnowledgeEmojis();
     res.setHeader("Cache-Control", "public, max-age=300");
     res.json({
-      emojis: emojis.map(row => ({
+      emojis: emojis.map((row) => ({
         id: row.id,
         name: row.name,
         shortcode: row.shortcode,
-        url: row.url
-      }))
+        url: row.url,
+      })),
     });
   } catch (err) {
     console.error("[GET /public/knowledge/emojis]", err);
@@ -63,7 +66,10 @@ router.get("/:token/assets/:assetId", [TOKEN, param("assetId").isUUID()], async 
     if (!fs.existsSync(filePath)) return res.status(404).json({ error: "File not found." });
     allowAssetEmbedding(res);
     res.setHeader("Content-Type", asset.mime_type || "application/octet-stream");
-    res.setHeader("Content-Disposition", `inline; filename="${encodeURIComponent(asset.file_name || "file")}"`);
+    res.setHeader(
+      "Content-Disposition",
+      `inline; filename="${encodeURIComponent(asset.file_name || "file")}"`,
+    );
     res.setHeader("Cache-Control", "public, max-age=86400");
     fs.createReadStream(filePath).pipe(res);
   } catch (err) {

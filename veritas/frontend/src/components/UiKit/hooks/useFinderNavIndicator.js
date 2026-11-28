@@ -8,12 +8,18 @@ import { useCallback, useLayoutEffect, useState } from "react";
  */
 export default function useFinderNavIndicator(deps = []) {
   const [trackEl, setTrackEl] = useState(null);
-  const trackRef = useCallback(node => {
+  const trackRef = useCallback((node) => {
     setTrackEl(node);
   }, []);
-  const [indicator, setIndicator] = useState({ top: 0, left: 0, width: 0, height: 0, ready: false });
+  const [indicator, setIndicator] = useState({
+    top: 0,
+    left: 0,
+    width: 0,
+    height: 0,
+    ready: false,
+  });
   const depsKey = deps
-    .map(d => {
+    .map((d) => {
       if (d instanceof Set) return [...d].join(",");
       if (Array.isArray(d)) return d.join(",");
       if (d && typeof d === "object") {
@@ -30,14 +36,16 @@ export default function useFinderNavIndicator(deps = []) {
   useLayoutEffect(() => {
     const root = trackEl;
     if (!root) {
-      setIndicator(prev => (prev.ready ? { top: 0, left: 0, width: 0, height: 0, ready: false } : prev));
+      setIndicator((prev) =>
+        prev.ready ? { top: 0, left: 0, width: 0, height: 0, ready: false } : prev,
+      );
       return undefined;
     }
 
     let activeEl = null;
     let activeRo = null;
 
-    const measure = el => {
+    const measure = (el) => {
       if (!el) return null;
       let top;
       let left;
@@ -62,8 +70,7 @@ export default function useFinderNavIndicator(deps = []) {
 
     const update = () => {
       const active =
-        root.querySelector('[aria-current="page"]') ||
-        root.querySelector('[aria-current="true"]');
+        root.querySelector('[aria-current="page"]') || root.querySelector('[aria-current="true"]');
 
       if (active !== activeEl) {
         activeRo?.disconnect();
@@ -73,29 +80,33 @@ export default function useFinderNavIndicator(deps = []) {
           activeRo = new ResizeObserver(update);
           activeRo.observe(active);
           // Icônes / span internes qui apparaissent après le mount
-          Array.from(active.children).forEach(child => activeRo.observe(child));
+          Array.from(active.children).forEach((child) => activeRo.observe(child));
         }
       }
 
       if (!active) {
-        setIndicator(prev => (prev.ready ? { ...prev, ready: false, height: 0, width: 0 } : prev));
+        setIndicator((prev) =>
+          prev.ready ? { ...prev, ready: false, height: 0, width: 0 } : prev,
+        );
         return;
       }
 
       const next = measure(active);
       if (!next) {
-        setIndicator(prev => (prev.ready ? { ...prev, ready: false, height: 0, width: 0 } : prev));
+        setIndicator((prev) =>
+          prev.ready ? { ...prev, ready: false, height: 0, width: 0 } : prev,
+        );
         return;
       }
 
-      setIndicator(prev =>
+      setIndicator((prev) =>
         prev.top === next.top &&
         prev.left === next.left &&
         prev.width === next.width &&
         prev.height === next.height &&
         prev.ready
           ? prev
-          : next
+          : next,
       );
     };
 
@@ -110,16 +121,16 @@ export default function useFinderNavIndicator(deps = []) {
 
     const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(update) : null;
     ro?.observe(root);
-    Array.from(root.children).forEach(child => {
+    Array.from(root.children).forEach((child) => {
       if (child.getAttribute?.("aria-hidden") === "true") return;
       ro?.observe(child);
     });
 
     const mo =
       typeof MutationObserver !== "undefined"
-        ? new MutationObserver(records => {
+        ? new MutationObserver((records) => {
             /* Ignorer les mutations de style de l'indicateur (évite boucle Resize/Mutation). */
-            const meaningful = records.some(rec => {
+            const meaningful = records.some((rec) => {
               if (rec.type === "attributes" && rec.attributeName === "style") return false;
               const t = rec.target;
               if (t?.nodeType === 1 && t.getAttribute?.("aria-hidden") === "true") return false;
@@ -135,7 +146,7 @@ export default function useFinderNavIndicator(deps = []) {
       subtree: true,
       characterData: true,
       attributes: true,
-      attributeFilter: ["aria-current", "class", "aria-pressed"]
+      attributeFilter: ["aria-current", "class", "aria-pressed"],
     });
 
     const fontsReady = document.fonts?.ready?.then?.(() => update());

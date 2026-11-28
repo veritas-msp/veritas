@@ -1,26 +1,35 @@
-export const WIFI_SSID_BAND_OPTIONS = [{
-  value: "dual",
-  label: "Dual (2,4 + 5 GHz)"
-}, {
-  value: "tri",
-  label: "Tri (2,4 + 5 + 6 GHz)"
-}, {
-  value: "2.4",
-  label: "2,4 GHz"
-}, {
-  value: "5",
-  label: "5 GHz"
-}, {
-  value: "6",
-  label: "6 GHz"
-}];
-export const WIFI_SSID_TYPE_OPTIONS = [{
-  value: "prive",
-  label: "Private (company)"
-}, {
-  value: "public",
-  label: "Public / guest"
-}];
+export const WIFI_SSID_BAND_OPTIONS = [
+  {
+    value: "dual",
+    label: "Dual (2,4 + 5 GHz)",
+  },
+  {
+    value: "tri",
+    label: "Tri (2,4 + 5 + 6 GHz)",
+  },
+  {
+    value: "2.4",
+    label: "2,4 GHz",
+  },
+  {
+    value: "5",
+    label: "5 GHz",
+  },
+  {
+    value: "6",
+    label: "6 GHz",
+  },
+];
+export const WIFI_SSID_TYPE_OPTIONS = [
+  {
+    value: "prive",
+    label: "Private (company)",
+  },
+  {
+    value: "public",
+    label: "Public / guest",
+  },
+];
 export function createWifiSsidEntry(overrides = {}) {
   return {
     id: `ssid-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
@@ -29,7 +38,7 @@ export function createWifiSsidEntry(overrides = {}) {
     bande: "dual",
     type: "prive",
     portailCaptif: false,
-    ...overrides
+    ...overrides,
   };
 }
 export function isInternalSsidToken(value) {
@@ -63,7 +72,7 @@ function scoreSsidList(list) {
   const items = coerceWifiSsidList(list);
   if (!items.length) return 0;
   let named = 0;
-  items.forEach(item => {
+  items.forEach((item) => {
     if (isDisplayableSsidNom(readSsidNom(item))) named += 1;
   });
   return items.length * 1000 + named;
@@ -71,7 +80,7 @@ function scoreSsidList(list) {
 function pickBestSsidList(candidates) {
   let best = [];
   let bestScore = 0;
-  candidates.forEach(candidate => {
+  candidates.forEach((candidate) => {
     const list = coerceWifiSsidList(candidate);
     const score = scoreSsidList(list);
     if (score > bestScore) {
@@ -98,7 +107,7 @@ export function collectEquipmentAssignedSsids(source) {
     source.rawData?.assignedSsidIds,
     source.rawData?.data?.ssids,
     source.rawData?.data?.assignedSsids,
-    source.rawData?.data?.assignedSsidIds
+    source.rawData?.data?.assignedSsidIds,
   ]);
 }
 export function normalizeWifiSsidEntry(entry, index = 0) {
@@ -107,65 +116,73 @@ export function normalizeWifiSsidEntry(entry, index = 0) {
     if (isInternalSsidToken(nom)) {
       return createWifiSsidEntry({
         id: nom,
-        nom: ""
+        nom: "",
       });
     }
     return createWifiSsidEntry({
       id: `legacy-${index}-${nom || index}`,
-      nom
+      nom,
     });
   }
   if (!entry || typeof entry !== "object") {
     return createWifiSsidEntry({
-      id: `ssid-empty-${index}`
+      id: `ssid-empty-${index}`,
     });
   }
   const nom = readSsidNom(entry);
-  const id = entry.id || (isInternalSsidToken(nom) ? nom : `ssid-${index}-${String(nom).slice(0, 12) || index}`);
+  const id =
+    entry.id ||
+    (isInternalSsidToken(nom) ? nom : `ssid-${index}-${String(nom).slice(0, 12) || index}`);
   return {
     id,
     nom: isInternalSsidToken(nom) ? "" : nom,
     vlan: entry.vlan != null ? String(entry.vlan) : "",
     bande: entry.bande || "dual",
     type: entry.type === "public" ? "public" : "prive",
-    portailCaptif: entry.type === "public" ? !!entry.portailCaptif : false
+    portailCaptif: entry.type === "public" ? !!entry.portailCaptif : false,
   };
 }
 export function normalizeWifiSsidCatalog(ssids) {
   return coerceWifiSsidList(ssids).map((entry, index) => normalizeWifiSsidEntry(entry, index));
 }
 export function normalizeWifiSsidList(ssids) {
-  return normalizeWifiSsidCatalog(ssids).filter(entry => entry.nom || entry.vlan);
+  return normalizeWifiSsidCatalog(ssids).filter((entry) => entry.nom || entry.vlan);
 }
 export function serializeWifiSsidCatalogForPersistence(ssids) {
-  return normalizeWifiSsidCatalog(ssids).filter(entry => entry.nom.trim()).map(({
-    id,
-    nom,
-    vlan,
-    bande,
-    type,
-    portailCaptif
-  }) => ({
-    id,
-    nom: nom.trim(),
-    vlan: vlan.trim(),
-    bande,
-    type,
-    ...(type === "public" ? {
-      portailCaptif: !!portailCaptif
-    } : {})
-  }));
+  return normalizeWifiSsidCatalog(ssids)
+    .filter((entry) => entry.nom.trim())
+    .map(({ id, nom, vlan, bande, type, portailCaptif }) => ({
+      id,
+      nom: nom.trim(),
+      vlan: vlan.trim(),
+      bande,
+      type,
+      ...(type === "public"
+        ? {
+            portailCaptif: !!portailCaptif,
+          }
+        : {}),
+    }));
 }
 export function wifiSsidCatalogsEqual(a, b) {
-  return JSON.stringify(serializeWifiSsidCatalogForPersistence(a || [])) === JSON.stringify(serializeWifiSsidCatalogForPersistence(b || []));
+  return (
+    JSON.stringify(serializeWifiSsidCatalogForPersistence(a || [])) ===
+    JSON.stringify(serializeWifiSsidCatalogForPersistence(b || []))
+  );
 }
 export function resolveAssignedSsidIds(rawAssigned, clientCatalog = []) {
   const assigned = coerceWifiSsidList(rawAssigned);
   if (!assigned.length) return [];
-  const catalogById = new Map(normalizeWifiSsidCatalog(clientCatalog).map(entry => [entry.id, entry]));
-  const catalogByNom = new Map(normalizeWifiSsidCatalog(clientCatalog).filter(entry => entry.nom).map(entry => [entry.nom.toLowerCase(), entry.id]));
+  const catalogById = new Map(
+    normalizeWifiSsidCatalog(clientCatalog).map((entry) => [entry.id, entry]),
+  );
+  const catalogByNom = new Map(
+    normalizeWifiSsidCatalog(clientCatalog)
+      .filter((entry) => entry.nom)
+      .map((entry) => [entry.nom.toLowerCase(), entry.id]),
+  );
   const resolved = [];
-  assigned.forEach(item => {
+  assigned.forEach((item) => {
     if (typeof item === "string") {
       const trimmed = item.trim();
       if (!trimmed) return;
@@ -199,65 +216,76 @@ export function resolveAssignedSsidIds(rawAssigned, clientCatalog = []) {
   });
   return [...new Set(resolved)];
 }
-export function buildBorneWifiSsidFormState(equipment, client, {
-  peerBorneWifi = []
-} = {}) {
+export function buildBorneWifiSsidFormState(equipment, client, { peerBorneWifi = [] } = {}) {
   let clientSsids = normalizeWifiSsidCatalog(resolveClientWifiSsidCatalog(client));
-  const mergeCatalogEntry = (entry, {
-    allowUnnamed = false
-  } = {}) => {
+  const mergeCatalogEntry = (entry, { allowUnnamed = false } = {}) => {
     if (!entry?.id) return;
     const nom = String(entry.nom || "").trim();
     if (nom && isInternalSsidToken(nom)) return;
     if (!nom && !allowUnnamed) return;
-    const exists = clientSsids.some(ssid => ssid.id === entry.id || nom && ssid.nom.toLowerCase() === nom.toLowerCase());
+    const exists = clientSsids.some(
+      (ssid) => ssid.id === entry.id || (nom && ssid.nom.toLowerCase() === nom.toLowerCase()),
+    );
     if (exists) {
-      clientSsids = clientSsids.map(ssid => {
-        if (ssid.id !== entry.id && !(nom && ssid.nom.toLowerCase() === nom.toLowerCase())) return ssid;
+      clientSsids = clientSsids.map((ssid) => {
+        if (ssid.id !== entry.id && !(nom && ssid.nom.toLowerCase() === nom.toLowerCase()))
+          return ssid;
         if (isDisplayableSsidNom(ssid.nom)) return ssid;
         return {
           ...ssid,
           ...entry,
-          nom: nom || ssid.nom
+          nom: nom || ssid.nom,
         };
       });
       return;
     }
     clientSsids = [...clientSsids, entry];
   };
-  const harvestFromBorne = borne => {
+  const harvestFromBorne = (borne) => {
     if (!borne || typeof borne !== "object") return;
-    normalizeWifiSsidCatalog(collectEquipmentAssignedSsids(borne)).forEach(entry => mergeCatalogEntry(entry));
+    normalizeWifiSsidCatalog(collectEquipmentAssignedSsids(borne)).forEach((entry) =>
+      mergeCatalogEntry(entry),
+    );
   };
-  const peerSources = [...(Array.isArray(client?.equipements?.BorneWifi) ? client.equipements.BorneWifi : []), ...(Array.isArray(peerBorneWifi) ? peerBorneWifi : [])];
+  const peerSources = [
+    ...(Array.isArray(client?.equipements?.BorneWifi) ? client.equipements.BorneWifi : []),
+    ...(Array.isArray(peerBorneWifi) ? peerBorneWifi : []),
+  ];
   peerSources.forEach(harvestFromBorne);
   harvestFromBorne(equipment);
   const rawAssigned = collectEquipmentAssignedSsids(equipment);
-  normalizeWifiSsidCatalog(rawAssigned).forEach(entry => mergeCatalogEntry(entry));
+  normalizeWifiSsidCatalog(rawAssigned).forEach((entry) => mergeCatalogEntry(entry));
   const assignedSsidIds = resolveAssignedSsidIds(rawAssigned, clientSsids);
-  assignedSsidIds.forEach(id => {
-    if (!id || clientSsids.some(entry => entry.id === id)) return;
-    const rawItem = rawAssigned.find(item => {
+  assignedSsidIds.forEach((id) => {
+    if (!id || clientSsids.some((entry) => entry.id === id)) return;
+    const rawItem = rawAssigned.find((item) => {
       if (typeof item === "string") return item.trim() === id;
       return item && typeof item === "object" && String(item.id || "") === String(id);
     });
-    mergeCatalogEntry(normalizeWifiSsidEntry(rawItem && typeof rawItem === "object" ? {
-      ...rawItem,
-      id
-    } : {
-      id,
-      nom: isDisplayableSsidNom(rawItem) ? String(rawItem).trim() : ""
-    }), {
-      allowUnnamed: true
-    });
+    mergeCatalogEntry(
+      normalizeWifiSsidEntry(
+        rawItem && typeof rawItem === "object"
+          ? {
+              ...rawItem,
+              id,
+            }
+          : {
+              id,
+              nom: isDisplayableSsidNom(rawItem) ? String(rawItem).trim() : "",
+            },
+      ),
+      {
+        allowUnnamed: true,
+      },
+    );
   });
   return {
     clientSsids,
-    assignedSsidIds
+    assignedSsidIds,
   };
 }
 export function getWifiSsidById(catalog, ssidId) {
-  return normalizeWifiSsidCatalog(catalog).find(entry => entry.id === ssidId) || null;
+  return normalizeWifiSsidCatalog(catalog).find((entry) => entry.id === ssidId) || null;
 }
 function resolveSsidDisplayName(catalog, ssidId) {
   if (ssidId && typeof ssidId === "object") {
@@ -272,7 +300,7 @@ function resolveSsidDisplayName(catalog, ssidId) {
   const normalized = normalizeWifiSsidCatalog(catalog);
   const raw = String(ssidId || "").trim();
   if (!raw) return null;
-  const byObject = normalized.find(item => item.id === raw && isDisplayableSsidNom(item.nom));
+  const byObject = normalized.find((item) => item.id === raw && isDisplayableSsidNom(item.nom));
   if (byObject?.nom) return byObject.nom;
   if (isInternalSsidToken(raw)) return null;
   return raw;
@@ -280,7 +308,7 @@ function resolveSsidDisplayName(catalog, ssidId) {
 function collectSsidDisplayNames(catalog, items) {
   if (!Array.isArray(items) || !items.length) return [];
   const names = [];
-  items.forEach(item => {
+  items.forEach((item) => {
     const resolved = resolveSsidDisplayName(catalog, item);
     if (resolved) names.push(resolved);
   });
@@ -289,29 +317,33 @@ function collectSsidDisplayNames(catalog, items) {
 export function serializeAssignedSsidsForPersistence(assignedIds, catalog = []) {
   const normalizedCatalog = normalizeWifiSsidCatalog(catalog);
   const ids = Array.isArray(assignedIds) ? assignedIds : [];
-  return ids.map(item => {
-    if (item && typeof item === "object" && item.id) {
-      const embeddedNom = readSsidNom(item);
-      if (isDisplayableSsidNom(embeddedNom)) {
-        return {
-          id: item.id,
-          nom: embeddedNom
-        };
+  return ids
+    .map((item) => {
+      if (item && typeof item === "object" && item.id) {
+        const embeddedNom = readSsidNom(item);
+        if (isDisplayableSsidNom(embeddedNom)) {
+          return {
+            id: item.id,
+            nom: embeddedNom,
+          };
+        }
+        const entry = getWifiSsidById(normalizedCatalog, item.id);
+        if (entry?.nom)
+          return {
+            id: entry.id,
+            nom: entry.nom,
+          };
+        return item.id;
       }
-      const entry = getWifiSsidById(normalizedCatalog, item.id);
-      if (entry?.nom) return {
-        id: entry.id,
-        nom: entry.nom
-      };
-      return item.id;
-    }
-    const entry = getWifiSsidById(normalizedCatalog, item);
-    if (entry?.nom) return {
-      id: entry.id,
-      nom: entry.nom
-    };
-    return item;
-  }).filter(value => value != null && value !== "");
+      const entry = getWifiSsidById(normalizedCatalog, item);
+      if (entry?.nom)
+        return {
+          id: entry.id,
+          nom: entry.nom,
+        };
+      return item;
+    })
+    .filter((value) => value != null && value !== "");
 }
 export function formatAssignedSsidsDisplay(formData) {
   const catalog = formData?.clientSsids || [];

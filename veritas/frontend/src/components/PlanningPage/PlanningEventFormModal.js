@@ -1,11 +1,18 @@
 import { useState, useEffect, useLayoutEffect, useMemo, useRef } from "react";
 import { createPortal } from "react-dom";
 import { Icon } from "@iconify/react";
-import { UiKitButton, UiKitModalNavSectionButton, uiKitLayoutsStyles as kit, useFinderNavIndicator } from "../UiKit";
+import {
+  UiKitButton,
+  UiKitModalNavSectionButton,
+  uiKitLayoutsStyles as kit,
+  useFinderNavIndicator,
+} from "../UiKit";
 import layout from "../EnterprisesPage/EnterpriseFormModal.module.css";
 import eventStyles from "./PlanningEventFormModal.module.css";
 import pickerStyles from "../EquipementPage/EquipmentAddFlowModal.module.css";
-import EquipmentHoverIcon, { PLANNING_EVENT_TYPE_ANIMATED } from "../EquipementPage/EquipmentHoverIcon";
+import EquipmentHoverIcon, {
+  PLANNING_EVENT_TYPE_ANIMATED,
+} from "../EquipementPage/EquipmentHoverIcon";
 import NumberStepperInput from "../Misc/NumberStepperInput/NumberStepperInput";
 import { getLinkedItemIcon } from "./planningEventFormConfig";
 
@@ -23,7 +30,9 @@ function PlanningEventTypeTile({ type, selected, onSelect }) {
       aria-pressed={selected}
       aria-selected={selected}
     >
-      {selected ? <Icon icon="mdi:check-circle" className={pickerStyles.categoryCheck} aria-hidden /> : null}
+      {selected ? (
+        <Icon icon="mdi:check-circle" className={pickerStyles.categoryCheck} aria-hidden />
+      ) : null}
       <span className={pickerStyles.categoryIconWrap} aria-hidden>
         <EquipmentHoverIcon
           Animated={Animated}
@@ -56,7 +65,7 @@ function useFixedDropdownPosition(isOpen, anchorRef, offset = 6) {
         top: rect.bottom + offset,
         left: rect.left,
         width: rect.width,
-        maxHeight: Math.max(140, maxHeight)
+        maxHeight: Math.max(140, maxHeight),
       });
     };
     updatePosition();
@@ -77,7 +86,7 @@ function ClientAutocompleteDropdown({
   onClientChange,
   setClientSearch,
   setClientDropdownOpen,
-  copy
+  copy,
 }) {
   if (!isOpen) return null;
   const portalStyle = style || {
@@ -86,24 +95,46 @@ function ClientAutocompleteDropdown({
     left: 0,
     width: 280,
     maxHeight: 240,
-    visibility: "hidden"
+    visibility: "hidden",
   };
-  return createPortal(<div className={eventStyles.autocompleteDropdownPortal} style={portalStyle} data-planning-client-dropdown>
-      <button type="button" className={eventStyles.autocompleteOption} onClick={() => {
-      onClientChange("");
-      setClientSearch("");
-      setClientDropdownOpen(false);
-    }}>
+  return createPortal(
+    <div
+      className={eventStyles.autocompleteDropdownPortal}
+      style={portalStyle}
+      data-planning-client-dropdown
+    >
+      <button
+        type="button"
+        className={eventStyles.autocompleteOption}
+        onClick={() => {
+          onClientChange("");
+          setClientSearch("");
+          setClientDropdownOpen(false);
+        }}
+      >
         {copy.fields.noClient}
       </button>
-      {filteredClientOptions.length === 0 ? <p className={eventStyles.autocompleteEmpty}>{copy.fields.clientNotFound}</p> : filteredClientOptions.slice(0, 30).map(client => <button key={client.id} type="button" className={`${eventStyles.autocompleteOption} ${String(selectedClient) === String(client.id) ? eventStyles.autocompleteOptionActive : ""}`} onClick={() => {
-      onClientChange(String(client.id));
-      setClientSearch(client.name || client.nom || "");
-      setClientDropdownOpen(false);
-    }}>
+      {filteredClientOptions.length === 0 ? (
+        <p className={eventStyles.autocompleteEmpty}>{copy.fields.clientNotFound}</p>
+      ) : (
+        filteredClientOptions.slice(0, 30).map((client) => (
+          <button
+            key={client.id}
+            type="button"
+            className={`${eventStyles.autocompleteOption} ${String(selectedClient) === String(client.id) ? eventStyles.autocompleteOptionActive : ""}`}
+            onClick={() => {
+              onClientChange(String(client.id));
+              setClientSearch(client.name || client.nom || "");
+              setClientDropdownOpen(false);
+            }}
+          >
             {client.name || client.nom}
-          </button>)}
-    </div>, document.body);
+          </button>
+        ))
+      )}
+    </div>,
+    document.body,
+  );
 }
 function AssigneeAutocompleteDropdown({
   isOpen,
@@ -114,7 +145,7 @@ function AssigneeAutocompleteDropdown({
   selectedAssignedUsers,
   setSelectedAssignedUsers,
   currentUser,
-  copy
+  copy,
 }) {
   if (!isOpen) return null;
   const portalStyle = style || {
@@ -123,32 +154,52 @@ function AssigneeAutocompleteDropdown({
     left: 0,
     width: 320,
     maxHeight: 280,
-    visibility: "hidden"
+    visibility: "hidden",
   };
-  return createPortal(<div className={eventStyles.assigneeDropdownPortal} style={portalStyle} data-planning-assignee-dropdown>
-      <input type="text" className={eventStyles.assigneeDropdownSearch} value={assigneeSearch} onChange={e => setAssigneeSearch(e.target.value)} placeholder={copy.fields.assigneeSearch} autoComplete="off" />
+  return createPortal(
+    <div
+      className={eventStyles.assigneeDropdownPortal}
+      style={portalStyle}
+      data-planning-assignee-dropdown
+    >
+      <input
+        type="text"
+        className={eventStyles.assigneeDropdownSearch}
+        value={assigneeSearch}
+        onChange={(e) => setAssigneeSearch(e.target.value)}
+        placeholder={copy.fields.assigneeSearch}
+        autoComplete="off"
+      />
       <div className={eventStyles.assigneeDropdownList}>
-        {filteredAssigneeOptions.map(u => {
-        const uid = String(u.id);
-        const checked = selectedAssignedUsers.includes(uid);
-        const displayName = u.name || u.nom || u.username || u.email;
-        return <label key={u.id} className={eventStyles.assigneeOptionCompact}>
-              <input type="checkbox" checked={checked} onChange={e => {
-            const isChecked = e.target.checked;
-            setSelectedAssignedUsers(prev => {
-              const has = prev.includes(uid);
-              if (isChecked && !has) return [...prev, uid];
-              if (!isChecked && has) return prev.filter(id => id !== uid);
-              return prev;
-            });
-          }} />
+        {filteredAssigneeOptions.map((u) => {
+          const uid = String(u.id);
+          const checked = selectedAssignedUsers.includes(uid);
+          const displayName = u.name || u.nom || u.username || u.email;
+          return (
+            <label key={u.id} className={eventStyles.assigneeOptionCompact}>
+              <input
+                type="checkbox"
+                checked={checked}
+                onChange={(e) => {
+                  const isChecked = e.target.checked;
+                  setSelectedAssignedUsers((prev) => {
+                    const has = prev.includes(uid);
+                    if (isChecked && !has) return [...prev, uid];
+                    if (!isChecked && has) return prev.filter((id) => id !== uid);
+                    return prev;
+                  });
+                }}
+              />
               <span>
                 {displayName} {u.id === currentUser?.id ? copy.meSuffix : ""}
               </span>
-            </label>;
-      })}
+            </label>
+          );
+        })}
       </div>
-    </div>, document.body);
+    </div>,
+    document.body,
+  );
 }
 export default function PlanningEventFormModal({
   open,
@@ -191,10 +242,13 @@ export default function PlanningEventFormModal({
   linkedTypeButtons,
   loadingLinkedItems,
   getBusinessEndDate,
-  getCalendarEndDate
+  getCalendarEndDate,
 }) {
   const [activeSection, setActiveSection] = useState("general");
-  const { trackRef: navTrackRef, indicator: navIndicator } = useFinderNavIndicator([activeSection, open]);
+  const { trackRef: navTrackRef, indicator: navIndicator } = useFinderNavIndicator([
+    activeSection,
+    open,
+  ]);
   const isEditing = Boolean(editingEvent);
   const clientDropdownStyle = useFixedDropdownPosition(clientDropdownOpen, clientAutocompleteRef);
   const assigneeDropdownStyle = useFixedDropdownPosition(assigneeDropdownOpen, assigneeSelectRef);
@@ -205,41 +259,52 @@ export default function PlanningEventFormModal({
   const visiblePlanningTypes = useMemo(() => {
     const list = planningTypes || [];
     const current = eventForm?.type;
-    return list.filter(t => t.formSelectable !== false && t.value !== "campagne" || current && t.value === current);
+    return list.filter(
+      (t) =>
+        (t.formSelectable !== false && t.value !== "campagne") || (current && t.value === current),
+    );
   }, [planningTypes, eventForm?.type]);
   const resolvedSelectedLinkedIds = useMemo(() => {
-    const selected = new Set((selectedLinkedItems || []).map(id => String(id)));
+    const selected = new Set((selectedLinkedItems || []).map((id) => String(id)));
     const resolved = new Set(selected);
-    (linkableItems || []).forEach(item => {
+    (linkableItems || []).forEach((item) => {
       const ids = [item?.id, ...(Array.isArray(item?.aliasIds) ? item.aliasIds : [])]
         .filter(Boolean)
         .map(String);
-      if (ids.some(id => selected.has(id))) {
+      if (ids.some((id) => selected.has(id))) {
         resolved.add(String(item.id));
       }
     });
     return resolved;
   }, [selectedLinkedItems, linkableItems]);
-  const sectionBadges = useMemo(() => ({
-    objects: resolvedSelectedLinkedIds.size || selectedLinkedItems?.length || 0
-  }), [resolvedSelectedLinkedIds, selectedLinkedItems]);
-  const sectionMeta = useMemo(() => ({
-    general: Boolean(eventForm?.title?.trim() || eventForm?.clientId),
-    schedule: Boolean(eventForm?.startDate && eventForm?.endDate && selectedAssignedUsers?.length > 0),
-    objects: resolvedSelectedLinkedIds.size > 0 || (selectedLinkedItems?.length || 0) > 0
-  }), [eventForm, selectedAssignedUsers, selectedLinkedItems, resolvedSelectedLinkedIds]);
+  const sectionBadges = useMemo(
+    () => ({
+      objects: resolvedSelectedLinkedIds.size || selectedLinkedItems?.length || 0,
+    }),
+    [resolvedSelectedLinkedIds, selectedLinkedItems],
+  );
+  const sectionMeta = useMemo(
+    () => ({
+      general: Boolean(eventForm?.title?.trim() || eventForm?.clientId),
+      schedule: Boolean(
+        eventForm?.startDate && eventForm?.endDate && selectedAssignedUsers?.length > 0,
+      ),
+      objects: resolvedSelectedLinkedIds.size > 0 || (selectedLinkedItems?.length || 0) > 0,
+    }),
+    [eventForm, selectedAssignedUsers, selectedLinkedItems, resolvedSelectedLinkedIds],
+  );
   if (!open || !eventForm || !copy) return null;
   const modalTitle = isEditing ? copy.editTitle : copy.createTitle;
   const modalSubtitle = isEditing ? copy.editSubtitle : copy.createSubtitle;
   const formSections = copy.sections || [];
-  const handleAllDayChange = checked => {
+  const handleAllDayChange = (checked) => {
     onInputChange("allDay", checked);
     if (checked) {
       onInputChange("durationDays", Math.max(1, Number(eventForm.durationDays) || 1));
     }
   };
-  const renderSectionHead = sectionId => {
-    const section = formSections.find(s => s.id === sectionId);
+  const renderSectionHead = (sectionId) => {
+    const section = formSections.find((s) => s.id === sectionId);
     if (!section) return null;
     return (
       <div className={`${layout.sectionHead} ${layout.sectionPinned}`}>
@@ -266,18 +331,21 @@ export default function PlanningEventFormModal({
                 role="listbox"
                 aria-label={copy.fields.eventType}
               >
-                {visiblePlanningTypes.map(type => (
+                {visiblePlanningTypes.map((type) => (
                   <PlanningEventTypeTile
                     key={type.value}
                     type={type}
                     selected={eventForm.type === type.value}
-                    onSelect={value => onInputChange("type", value)}
+                    onSelect={(value) => onInputChange("type", value)}
                   />
                 ))}
               </div>
             </div>
             <div className={`${layout.field} ${layout.fieldFull}`}>
-              <label className={`${layout.label} ${layout.labelRequired}`} htmlFor="planning-event-title">
+              <label
+                className={`${layout.label} ${layout.labelRequired}`}
+                htmlFor="planning-event-title"
+              >
                 {copy.fields.title}
               </label>
               <input
@@ -285,7 +353,7 @@ export default function PlanningEventFormModal({
                 type="text"
                 className={layout.input}
                 value={eventForm.title || ""}
-                onChange={e => onInputChange("title", e.target.value)}
+                onChange={(e) => onInputChange("title", e.target.value)}
                 placeholder={copy.fields.titlePlaceholder}
                 required
                 autoFocus={!isEditing}
@@ -303,7 +371,7 @@ export default function PlanningEventFormModal({
                   placeholder={copy.fields.clientSearch}
                   value={clientSearch}
                   onFocus={() => setClientDropdownOpen(true)}
-                  onChange={e => {
+                  onChange={(e) => {
                     setClientSearch(e.target.value);
                     setClientDropdownOpen(true);
                     if (!e.target.value.trim()) onClientChange("");
@@ -322,7 +390,7 @@ export default function PlanningEventFormModal({
                 />
               </div>
             </div>
-          </div>
+          </div>,
         );
       case "schedule":
         return wrapSection(
@@ -333,11 +401,15 @@ export default function PlanningEventFormModal({
                 {copy.fields.agents}
               </span>
               <div className={eventStyles.assigneePicker} ref={assigneeSelectRef}>
-                <button type="button" className={eventStyles.assigneePickerButton} onClick={() => setAssigneeDropdownOpen(prev => !prev)}>
+                <button
+                  type="button"
+                  className={eventStyles.assigneePickerButton}
+                  onClick={() => setAssigneeDropdownOpen((prev) => !prev)}
+                >
                   {selectedAssignedUsers.length > 0 ? (
                     <span className={eventStyles.assigneeInlineTags}>
-                      {selectedAssignedUsers.map(uid => {
-                        const u = users.find(item => String(item.id) === String(uid));
+                      {selectedAssignedUsers.map((uid) => {
+                        const u = users.find((item) => String(item.id) === String(uid));
                         if (!u) return null;
                         const displayName = u.name || u.nom || u.username || u.email;
                         return (
@@ -373,7 +445,11 @@ export default function PlanningEventFormModal({
             <div className={eventStyles.switchRow}>
               <span className={eventStyles.switchLabel}>{copy.fields.allDayLabel}</span>
               <label className={eventStyles.switchControl}>
-                <input type="checkbox" checked={!!eventForm.allDay} onChange={e => handleAllDayChange(e.target.checked)} />
+                <input
+                  type="checkbox"
+                  checked={!!eventForm.allDay}
+                  onChange={(e) => handleAllDayChange(e.target.checked)}
+                />
                 <span className={eventStyles.switchSlider} />
               </label>
             </div>
@@ -384,7 +460,7 @@ export default function PlanningEventFormModal({
                   <input
                     type="checkbox"
                     checked={!!eventForm.businessDaysOnly}
-                    onChange={e => onInputChange("businessDaysOnly", e.target.checked)}
+                    onChange={(e) => onInputChange("businessDaysOnly", e.target.checked)}
                   />
                   <span className={eventStyles.switchSlider} />
                 </label>
@@ -393,7 +469,10 @@ export default function PlanningEventFormModal({
 
             <div className={layout.fieldGrid2}>
               <div className={layout.field}>
-                <label className={`${layout.label} ${layout.labelRequired}`} htmlFor="planning-event-start-date">
+                <label
+                  className={`${layout.label} ${layout.labelRequired}`}
+                  htmlFor="planning-event-start-date"
+                >
                   {copy.fields.startDate}
                 </label>
                 <input
@@ -401,13 +480,16 @@ export default function PlanningEventFormModal({
                   type="date"
                   className={layout.input}
                   value={eventForm.startDate || ""}
-                  onChange={e => onInputChange("startDate", e.target.value)}
+                  onChange={(e) => onInputChange("startDate", e.target.value)}
                   required
                 />
               </div>
               {!eventForm.allDay ? (
                 <div className={layout.field}>
-                  <label className={`${layout.label} ${layout.labelRequired}`} htmlFor="planning-event-start-time">
+                  <label
+                    className={`${layout.label} ${layout.labelRequired}`}
+                    htmlFor="planning-event-start-time"
+                  >
                     {copy.fields.startTime}
                   </label>
                   <input
@@ -415,7 +497,7 @@ export default function PlanningEventFormModal({
                     type="time"
                     className={layout.input}
                     value={eventForm.startTime || ""}
-                    onChange={e => onInputChange("startTime", e.target.value)}
+                    onChange={(e) => onInputChange("startTime", e.target.value)}
                     required
                   />
                 </div>
@@ -424,7 +506,10 @@ export default function PlanningEventFormModal({
 
             <div className={layout.fieldGrid2}>
               <div className={layout.field}>
-                <label className={`${layout.label} ${layout.labelRequired}`} htmlFor="planning-event-end-date">
+                <label
+                  className={`${layout.label} ${layout.labelRequired}`}
+                  htmlFor="planning-event-end-date"
+                >
                   {copy.fields.endDate}
                 </label>
                 <input
@@ -434,12 +519,18 @@ export default function PlanningEventFormModal({
                   value={
                     eventForm.allDay
                       ? (eventForm.businessDaysOnly
-                          ? getBusinessEndDate(eventForm.startDate, Math.max(1, Number(eventForm.durationDays) || 1))
-                          : getCalendarEndDate(eventForm.startDate, Math.max(1, Number(eventForm.durationDays) || 1))
+                          ? getBusinessEndDate(
+                              eventForm.startDate,
+                              Math.max(1, Number(eventForm.durationDays) || 1),
+                            )
+                          : getCalendarEndDate(
+                              eventForm.startDate,
+                              Math.max(1, Number(eventForm.durationDays) || 1),
+                            )
                         ).format("YYYY-MM-DD")
                       : eventForm.endDate || ""
                   }
-                  onChange={e => {
+                  onChange={(e) => {
                     if (eventForm.allDay) return;
                     onInputChange("endDate", e.target.value);
                   }}
@@ -449,7 +540,10 @@ export default function PlanningEventFormModal({
               </div>
               {eventForm.allDay ? (
                 <div className={layout.field}>
-                  <label className={`${layout.label} ${layout.labelRequired}`} htmlFor="planning-event-duration">
+                  <label
+                    className={`${layout.label} ${layout.labelRequired}`}
+                    htmlFor="planning-event-duration"
+                  >
                     {copy.fields.durationDays}
                   </label>
                   <NumberStepperInput
@@ -459,15 +553,21 @@ export default function PlanningEventFormModal({
                     min={1}
                     increaseAriaLabel={copy.fields.durationIncrease}
                     decreaseAriaLabel={copy.fields.durationDecrease}
-                    onChange={next =>
-                      onInputChange("durationDays", typeof next === "number" ? next : Math.max(1, Number(next) || 1))
+                    onChange={(next) =>
+                      onInputChange(
+                        "durationDays",
+                        typeof next === "number" ? next : Math.max(1, Number(next) || 1),
+                      )
                     }
                     required
                   />
                 </div>
               ) : (
                 <div className={layout.field}>
-                  <label className={`${layout.label} ${layout.labelRequired}`} htmlFor="planning-event-end-time">
+                  <label
+                    className={`${layout.label} ${layout.labelRequired}`}
+                    htmlFor="planning-event-end-time"
+                  >
                     {copy.fields.endTime}
                   </label>
                   <input
@@ -475,13 +575,13 @@ export default function PlanningEventFormModal({
                     type="time"
                     className={layout.input}
                     value={eventForm.endTime || ""}
-                    onChange={e => onInputChange("endTime", e.target.value)}
+                    onChange={(e) => onInputChange("endTime", e.target.value)}
                     required
                   />
                 </div>
               )}
             </div>
-          </div>
+          </div>,
         );
       case "objects":
         return wrapSection(
@@ -502,11 +602,11 @@ export default function PlanningEventFormModal({
                   type="text"
                   className={layout.input}
                   value={linkedSearch}
-                  onChange={e => setLinkedSearch(e.target.value)}
+                  onChange={(e) => setLinkedSearch(e.target.value)}
                   placeholder={copy.fields.linkedSearchExtended}
                 />
                 <div className={eventStyles.objectTypeButtons}>
-                  {linkedTypeButtons.map(typeBtn => (
+                  {linkedTypeButtons.map((typeBtn) => (
                     <button
                       key={typeBtn.key}
                       type="button"
@@ -524,7 +624,7 @@ export default function PlanningEventFormModal({
               </div>
               <div className={eventStyles.objectList}>
                 {Object.entries(linkableItemsByGroup).flatMap(([groupName, items]) =>
-                  items.map(item => {
+                  items.map((item) => {
                     const itemId = String(item.id);
                     const checked = resolvedSelectedLinkedIds.has(itemId);
                     return (
@@ -532,7 +632,11 @@ export default function PlanningEventFormModal({
                         key={`${groupName}-${itemId}`}
                         className={`${eventStyles.objectRow}${checked ? ` ${eventStyles.objectRowSelected}` : ""}`.trim()}
                       >
-                        <input type="checkbox" checked={checked} onChange={() => toggleLinkedItem(itemId)} />
+                        <input
+                          type="checkbox"
+                          checked={checked}
+                          onChange={() => toggleLinkedItem(itemId)}
+                        />
                         <span className={eventStyles.objectRowIcon}>
                           <Icon icon={getLinkedItemIcon(item)} aria-hidden />
                         </span>
@@ -541,24 +645,28 @@ export default function PlanningEventFormModal({
                         <span className={eventStyles.objectRowGroup}>{groupName}</span>
                       </label>
                     );
-                  })
+                  }),
                 )}
               </div>
               {Object.keys(linkableItemsByGroup).length === 0 ? (
                 <p className={eventStyles.helperText}>{copy.fields.noLinkedFilterMatch}</p>
               ) : null}
             </>
-          )
+          ),
         );
       default:
         return null;
     }
   };
   return createPortal(
-    <div className={layout.overlay} onClick={saving || deleting ? undefined : onClose} role="presentation">
+    <div
+      className={layout.overlay}
+      onClick={saving || deleting ? undefined : onClose}
+      role="presentation"
+    >
       <div
         className={layout.shell}
-        onClick={e => e.stopPropagation()}
+        onClick={(e) => e.stopPropagation()}
         role="dialog"
         aria-modal="true"
         aria-labelledby="planning-event-form-modal-title"
@@ -591,13 +699,16 @@ export default function PlanningEventFormModal({
 
         <form
           className={eventStyles.form}
-          onSubmit={e => {
+          onSubmit={(e) => {
             e.preventDefault();
             onSubmit?.(e);
           }}
         >
           <div className={layout.body}>
-            <aside className={`${kit.finderSidebar} ${layout.modalNav}`} aria-label={copy.sectionsAria}>
+            <aside
+              className={`${kit.finderSidebar} ${layout.modalNav}`}
+              aria-label={copy.sectionsAria}
+            >
               <nav
                 ref={navTrackRef}
                 className={`${kit.finderPrimary} ${kit.finderPrimaryAnimated} ${layout.modalNavTrack}`}
@@ -607,12 +718,12 @@ export default function PlanningEventFormModal({
                     className={kit.finderNavIndicator}
                     style={{
                       transform: `translate3d(0, ${navIndicator.top}px, 0)`,
-                      height: navIndicator.height
+                      height: navIndicator.height,
                     }}
                     aria-hidden
                   />
                 ) : null}
-                {formSections.map(section => (
+                {formSections.map((section) => (
                   <UiKitModalNavSectionButton
                     key={section.id}
                     section={section}
@@ -656,7 +767,12 @@ export default function PlanningEventFormModal({
             ) : null}
             <span className={layout.footerHint}>{copy.requiredHint}</span>
             <div className={layout.footerActions}>
-              <UiKitButton type="button" variant="secondary" onClick={onClose} disabled={saving || deleting}>
+              <UiKitButton
+                type="button"
+                variant="secondary"
+                onClick={onClose}
+                disabled={saving || deleting}
+              >
                 {copy.cancel}
               </UiKitButton>
               <UiKitButton
@@ -681,6 +797,6 @@ export default function PlanningEventFormModal({
         </form>
       </div>
     </div>,
-    document.getElementById("modal-root") || document.body
+    document.getElementById("modal-root") || document.body,
   );
 }

@@ -1,15 +1,27 @@
 const IGNORED_MFA_METHODS = new Set([
   "passwordauthenticationmethod",
   "password",
-  "windowshelloforbusinessauthenticationmethod"
+  "windowshelloforbusinessauthenticationmethod",
 ]);
 
 export function parseMfaMethods(raw) {
   if (Array.isArray(raw)) {
-    return raw.map((item) => String(item || "").toLowerCase().trim()).filter(Boolean);
+    return raw
+      .map((item) =>
+        String(item || "")
+          .toLowerCase()
+          .trim(),
+      )
+      .filter(Boolean);
   }
   if (raw && typeof raw === "object") {
-    return Object.values(raw).map((item) => String(item || "").toLowerCase().trim()).filter(Boolean);
+    return Object.values(raw)
+      .map((item) =>
+        String(item || "")
+          .toLowerCase()
+          .trim(),
+      )
+      .filter(Boolean);
   }
   if (typeof raw !== "string") return [];
   const trimmed = raw.trim();
@@ -17,7 +29,10 @@ export function parseMfaMethods(raw) {
   try {
     return parseMfaMethods(JSON.parse(trimmed));
   } catch {
-    return trimmed.split(",").map((item) => item.toLowerCase().trim()).filter(Boolean);
+    return trimmed
+      .split(",")
+      .map((item) => item.toLowerCase().trim())
+      .filter(Boolean);
   }
 }
 
@@ -25,13 +40,17 @@ export function asMfaBool(value) {
   if (value === true || value === 1 || value === "1") return true;
   if (typeof value === "string") {
     const normalized = value.trim().toLowerCase();
-    return normalized === "true" || normalized === "t" || normalized === "yes" || normalized === "oui";
+    return (
+      normalized === "true" || normalized === "t" || normalized === "yes" || normalized === "oui"
+    );
   }
   return false;
 }
 
 function addIdentityKey(set, value) {
-  const key = String(value || "").toLowerCase().trim();
+  const key = String(value || "")
+    .toLowerCase()
+    .trim();
   if (key) set.add(key);
 }
 
@@ -49,8 +68,9 @@ export function collectMfaIdentityKeys(entry) {
 export function normalizeMfaRecord(raw) {
   if (!raw || typeof raw !== "object") return null;
   const methods = parseMfaMethods(raw.mfa_methods || raw.mfaMethods || raw.methods);
-  const hasMfa = asMfaBool(raw.has_mfa ?? raw.hasMfa ?? raw.hasMFA ?? raw.mfaEnabled)
-    || methods.some((method) => !IGNORED_MFA_METHODS.has(method));
+  const hasMfa =
+    asMfaBool(raw.has_mfa ?? raw.hasMfa ?? raw.hasMFA ?? raw.mfaEnabled) ||
+    methods.some((method) => !IGNORED_MFA_METHODS.has(method));
   const isAdmin = asMfaBool(raw.is_admin ?? raw.isAdmin);
   const adminRole = raw.admin_role || raw.adminRole || null;
   const upn = raw.userPrincipalName || raw.user_principal_name || raw.email || raw.mail || "";
@@ -68,7 +88,7 @@ export function normalizeMfaRecord(raw) {
     is_admin: isAdmin,
     isAdmin,
     admin_role: adminRole,
-    adminRole
+    adminRole,
   };
 }
 
@@ -83,7 +103,8 @@ export function buildMfaLookupIndex(mfaDetails) {
   const byId = new Map();
   const byKey = new Map();
   for (const entry of list) {
-    const entryId = entry?.id != null ? String(entry.id) : entry?.user_id != null ? String(entry.user_id) : "";
+    const entryId =
+      entry?.id != null ? String(entry.id) : entry?.user_id != null ? String(entry.user_id) : "";
     if (entryId && !byId.has(entryId)) byId.set(entryId, entry);
     for (const key of collectMfaIdentityKeys(entry)) {
       if (!byKey.has(key)) byKey.set(key, entry);
@@ -95,7 +116,8 @@ export function buildMfaLookupIndex(mfaDetails) {
 export function getMfaUserFromIndex(user, mfaIndex) {
   if (!user) return null;
   if (mfaIndex?.byId || mfaIndex?.byKey) {
-    const userId = user.id != null ? String(user.id) : user.userId != null ? String(user.userId) : "";
+    const userId =
+      user.id != null ? String(user.id) : user.userId != null ? String(user.userId) : "";
     if (userId && mfaIndex.byId?.has(userId)) return mfaIndex.byId.get(userId);
     for (const key of collectMfaIdentityKeys(user)) {
       if (mfaIndex.byKey?.has(key)) return mfaIndex.byKey.get(key);
@@ -104,15 +126,15 @@ export function getMfaUserFromIndex(user, mfaIndex) {
     return getMfaUserForUser(user, mfaIndex);
   }
   if (
-    user.has_mfa != null
-    || user.hasMfa != null
-    || user.hasMFA != null
-    || user.mfaMethods
-    || user.mfa_methods
-    || user.is_admin != null
-    || user.isAdmin != null
-    || user.admin_role
-    || user.adminRole
+    user.has_mfa != null ||
+    user.hasMfa != null ||
+    user.hasMFA != null ||
+    user.mfaMethods ||
+    user.mfa_methods ||
+    user.is_admin != null ||
+    user.isAdmin != null ||
+    user.admin_role ||
+    user.adminRole
   ) {
     return normalizeMfaRecord(user);
   }
@@ -127,7 +149,7 @@ export function pickMfaDetailsFromSnapshot(data) {
     data.securityData?.mfaDetails,
     data.securityData?.userMfaDetails,
     data.security?.mfaDetails,
-    data.security?.userMfaDetails
+    data.security?.userMfaDetails,
   ];
   for (const candidate of candidates) {
     const list = normalizeMfaList(candidate);
@@ -140,10 +162,12 @@ export function getMfaUserForUser(user, mfaDetails) {
   if (!user) return null;
   const list = Array.isArray(mfaDetails) ? mfaDetails : [];
   if (list.length) {
-    const userId = user.id != null ? String(user.id) : user.userId != null ? String(user.userId) : "";
+    const userId =
+      user.id != null ? String(user.id) : user.userId != null ? String(user.userId) : "";
     const userKeys = collectMfaIdentityKeys(user);
     const found = list.find((entry) => {
-      const entryId = entry?.id != null ? String(entry.id) : entry?.user_id != null ? String(entry.user_id) : "";
+      const entryId =
+        entry?.id != null ? String(entry.id) : entry?.user_id != null ? String(entry.user_id) : "";
       if (userId && entryId && userId === entryId) return true;
       const entryKeys = collectMfaIdentityKeys(entry);
       for (const key of userKeys) {
@@ -154,15 +178,15 @@ export function getMfaUserForUser(user, mfaDetails) {
     if (found) return normalizeMfaRecord(found);
   }
   if (
-    user.has_mfa != null
-    || user.hasMfa != null
-    || user.hasMFA != null
-    || user.mfaMethods
-    || user.mfa_methods
-    || user.is_admin != null
-    || user.isAdmin != null
-    || user.admin_role
-    || user.adminRole
+    user.has_mfa != null ||
+    user.hasMfa != null ||
+    user.hasMFA != null ||
+    user.mfaMethods ||
+    user.mfa_methods ||
+    user.is_admin != null ||
+    user.isAdmin != null ||
+    user.admin_role ||
+    user.adminRole
   ) {
     return normalizeMfaRecord(user);
   }

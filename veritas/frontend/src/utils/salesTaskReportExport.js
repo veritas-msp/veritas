@@ -50,11 +50,13 @@ const CSV_COLUMNS = [
   "created_at",
   "updated_by_id",
   "updated_by_label",
-  "updated_at"
+  "updated_at",
 ];
 
 export function salesTaskReportFileBase(ticketNumber) {
-  const num = String(ticketNumber || "ticket").replace(/^#/, "").replace(/[^\w\-]+/g, "");
+  const num = String(ticketNumber || "ticket")
+    .replace(/^#/, "")
+    .replace(/[^\w\-]+/g, "");
   const stamp = new Date().toISOString().slice(0, 10);
   return `taches-${num || "ticket"}-${stamp}`;
 }
@@ -69,14 +71,16 @@ export function buildSalesTaskReportModel({
   userLabel,
   equipments = [],
   locale = "fr",
-  eventTypes = []
+  eventTypes = [],
 }) {
   const typeLabels = new Map(
     (Array.isArray(eventTypes) ? eventTypes : [])
-      .filter(type => type?.value)
-      .map(type => [String(type.value), String(type.label || type.value)])
+      .filter((type) => type?.value)
+      .map((type) => [String(type.value), String(type.label || type.value)]),
   );
-  const userById = new Map((Array.isArray(users) ? users : []).map(user => [String(user.id), user]));
+  const userById = new Map(
+    (Array.isArray(users) ? users : []).map((user) => [String(user.id), user]),
+  );
   const resolvePerson = (id, fallback) => {
     const fromUsers = id ? userById.get(String(id)) : null;
     const fromDirectory = fromUsers && typeof userLabel === "function" ? userLabel(fromUsers) : "";
@@ -84,32 +88,33 @@ export function buildSalesTaskReportModel({
   };
 
   const rows = (Array.isArray(tasks) ? tasks : []).map((task, index) => {
-    const assigneesRaw = Array.isArray(task?.assignees) && task.assignees.length > 0
-      ? task.assignees
-      : task?.assigneeId
-        ? [{ id: task.assigneeId, label: task.assigneeLabel }]
-        : [];
+    const assigneesRaw =
+      Array.isArray(task?.assignees) && task.assignees.length > 0
+        ? task.assignees
+        : task?.assigneeId
+          ? [{ id: task.assigneeId, label: task.assigneeLabel }]
+          : [];
     const assignees = assigneesRaw
-      .map(entry => {
+      .map((entry) => {
         const id = String(entry?.id || "").trim();
         const label = resolvePerson(id, entry?.label);
         return { id, label: label || id };
       })
-      .filter(entry => entry.id || entry.label);
+      .filter((entry) => entry.id || entry.label);
     const equipment = (Array.isArray(equipments) ? equipments : []).find(
-      item => String(item?.id || item?.equipment_id || "") === String(task?.equipmentId || "")
+      (item) => String(item?.id || item?.equipment_id || "") === String(task?.equipmentId || ""),
     );
     const equipmentLabel = equipment
       ? getEquipmentPickerLabel(equipment, { locale })
       : String(task?.equipmentLabel || "").trim();
     const credit = getTaskCreditBalance(ticket?.supportCredit?.sourceBalances, task?.id);
-    const documents = (Array.isArray(task?.documents) ? task.documents : []).map(doc => ({
+    const documents = (Array.isArray(task?.documents) ? task.documents : []).map((doc) => ({
       id: doc?.id || null,
       fileName: String(doc?.fileName || doc?.file_name || "").trim(),
       filePath: String(doc?.filePath || doc?.file_path || "").trim(),
       mimeType: doc?.mimeType || doc?.mime_type || null,
       fileSize: doc?.fileSize ?? doc?.file_size ?? null,
-      createdAt: isoOrEmpty(doc?.createdAt || doc?.created_at)
+      createdAt: isoOrEmpty(doc?.createdAt || doc?.created_at),
     }));
     const eventType = String(task?.eventType || "").trim();
     return {
@@ -135,7 +140,7 @@ export function buildSalesTaskReportModel({
       createdAt: task?.createdAt || null,
       updatedById: task?.updatedById || null,
       updatedByLabel: resolvePerson(task?.updatedById, task?.updatedByLabel),
-      updatedAt: task?.updatedAt || null
+      updatedAt: task?.updatedAt || null,
     };
   });
 
@@ -144,13 +149,13 @@ export function buildSalesTaskReportModel({
   const rawStats = computeSalesTaskStats(tasks);
   const stats = {
     ...rawStats,
-    byAssignee: (rawStats.byAssignee || []).map(row => ({
+    byAssignee: (rawStats.byAssignee || []).map((row) => ({
       ...row,
       label:
         row.key === "__none__"
           ? ""
-          : resolvePerson(row.key, row.label) || String(row.label || "").trim()
-    }))
+          : resolvePerson(row.key, row.label) || String(row.label || "").trim(),
+    })),
   };
   return {
     fileBase: salesTaskReportFileBase(number),
@@ -162,7 +167,7 @@ export function buildSalesTaskReportModel({
     clientName: String(clientName || "").trim(),
     periodLabel: [ticketNumberLabel, title].filter(Boolean).join(" — "),
     stats,
-    rows
+    rows,
   };
 }
 
@@ -172,10 +177,10 @@ export function downloadSalesTasksCsv(model) {
     ticket_number: model?.ticketNumber || "",
     ticket_title: model?.ticketTitle || "",
     client_id: model?.clientId || "",
-    client_name: model?.clientName || ""
+    client_name: model?.clientName || "",
   };
   const lines = [CSV_COLUMNS.join(";")];
-  (model?.rows || []).forEach(row => {
+  (model?.rows || []).forEach((row) => {
     const record = {
       ...shared,
       task_index: row.index,
@@ -184,8 +189,14 @@ export function downloadSalesTasksCsv(model) {
       description: row.description,
       done: row.done ? "true" : "false",
       event_type: row.eventType,
-      assignee_ids: row.assignees.map(entry => entry.id).filter(Boolean).join("|"),
-      assignee_labels: row.assignees.map(entry => entry.label).filter(Boolean).join("|"),
+      assignee_ids: row.assignees
+        .map((entry) => entry.id)
+        .filter(Boolean)
+        .join("|"),
+      assignee_labels: row.assignees
+        .map((entry) => entry.label)
+        .filter(Boolean)
+        .join("|"),
       start_at: isoOrEmpty(row.startAt),
       end_at: isoOrEmpty(row.endAt),
       equipment_id: row.equipmentId || "",
@@ -199,9 +210,9 @@ export function downloadSalesTasksCsv(model) {
       created_at: isoOrEmpty(row.createdAt),
       updated_by_id: row.updatedById || "",
       updated_by_label: row.updatedByLabel || "",
-      updated_at: isoOrEmpty(row.updatedAt)
+      updated_at: isoOrEmpty(row.updatedAt),
     };
-    lines.push(CSV_COLUMNS.map(column => toCsvCell(record[column])).join(";"));
+    lines.push(CSV_COLUMNS.map((column) => toCsvCell(record[column])).join(";"));
   });
   const blob = new Blob([`\uFEFF${lines.join("\n")}`], { type: "text/csv;charset=utf-8;" });
   const url = URL.createObjectURL(blob);

@@ -2,14 +2,7 @@ import { useMemo } from "react";
 import { useAppLocale } from "../../hooks/useAppGeneralSettings";
 import { getLegalIdentifierCopy, normalizeLegalIdentifier } from "../../utils/siret";
 
-export default function SiretInput({
-  id,
-  value,
-  onChange,
-  className,
-  placeholder,
-  ...props
-}) {
+export default function SiretInput({ id, value, onChange, className, placeholder, ...props }) {
   const locale = useAppLocale();
   const copy = useMemo(() => getLegalIdentifierCopy(locale), [locale]);
   return (
@@ -19,7 +12,7 @@ export default function SiretInput({
       autoComplete="off"
       className={className}
       value={value ?? ""}
-      onChange={event => onChange(normalizeLegalIdentifier(event.target.value))}
+      onChange={(event) => onChange(normalizeLegalIdentifier(event.target.value))}
       placeholder={placeholder ?? copy.placeholder}
       {...props}
     />

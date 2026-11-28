@@ -10,7 +10,7 @@ import {
   hasServerRemoteAccessConfigured,
   buildServerRemoteAccessLaunchTargets,
   buildServerRemoteAccessApiFields,
-  getServerRemoteAccessTooltip
+  getServerRemoteAccessTooltip,
 } from "./serverRemoteAccessCore";
 
 export {
@@ -24,30 +24,27 @@ export {
   hasServerRemoteAccessConfigured,
   buildServerRemoteAccessLaunchTargets,
   buildServerRemoteAccessApiFields,
-  getServerRemoteAccessTooltip
+  getServerRemoteAccessTooltip,
 };
 
 function logRemoteAccessAttempt(equipment, payload) {
   void import("../equipmentActivityLog")
-    .then(mod => mod.logEquipmentRemoteAccessAttempt?.(equipment, payload))
+    .then((mod) => mod.logEquipmentRemoteAccessAttempt?.(equipment, payload))
     .catch(() => {});
 }
 
 export function openServerRemoteAccess(equipment) {
-  const {
-    solution,
-    id
-  } = readServerRemoteAccess(equipment);
+  const { solution, id } = readServerRemoteAccess(equipment);
   if (!id) {
     void logRemoteAccessAttempt(equipment, {
       solution,
       id,
       ok: false,
-      reason: "missing"
+      reason: "missing",
     });
     return {
       ok: false,
-      reason: "missing"
+      reason: "missing",
     };
   }
   const targets = buildServerRemoteAccessLaunchTargets(solution, id);
@@ -58,22 +55,22 @@ export function openServerRemoteAccess(equipment) {
         solution,
         id,
         ok: true,
-        reason: "copied"
+        reason: "copied",
       });
       return {
         ok: true,
-        reason: "copied"
+        reason: "copied",
       };
     }
     void logRemoteAccessAttempt(equipment, {
       solution,
       id,
       ok: false,
-      reason: "unsupported"
+      reason: "unsupported",
     });
     return {
       ok: false,
-      reason: "unsupported"
+      reason: "unsupported",
     };
   }
   for (const target of targets) {
@@ -83,11 +80,11 @@ export function openServerRemoteAccess(equipment) {
         solution,
         id,
         ok: true,
-        reason: "opened"
+        reason: "opened",
       });
       return {
         ok: true,
-        reason: "opened"
+        reason: "opened",
       };
     } catch {}
   }
@@ -95,18 +92,16 @@ export function openServerRemoteAccess(equipment) {
     solution,
     id,
     ok: false,
-    reason: "failed"
+    reason: "failed",
   });
   return {
     ok: false,
-    reason: "failed"
+    reason: "failed",
   };
 }
 
 export function getServerRemoteAccessIcon(equipment) {
-  const {
-    solution
-  } = readServerRemoteAccess(equipment);
+  const { solution } = readServerRemoteAccess(equipment);
   return getServerRemoteAccessSolutionDef(solution)?.icon || EQUIPMENT_REMOTE_ACTION_ICON;
 }
 

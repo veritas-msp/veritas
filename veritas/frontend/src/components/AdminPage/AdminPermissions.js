@@ -25,7 +25,7 @@ export default function AdminPermissions() {
 
   const permissionsLocked = isCommunity;
 
-  const handleDraftChange = useCallback(next => {
+  const handleDraftChange = useCallback((next) => {
     setPermissionsDraft(next);
     if (suppressDirtyRef.current) {
       suppressDirtyRef.current = false;
@@ -35,7 +35,7 @@ export default function AdminPermissions() {
     setDirty(true);
   }, []);
 
-  const handleLoadState = useCallback(state => {
+  const handleLoadState = useCallback((state) => {
     if (state?.loading) {
       suppressDirtyRef.current = true;
       setDirty(false);
@@ -68,7 +68,11 @@ export default function AdminPermissions() {
         icon="mdi:shield-key-outline"
         action={
           !permissionsLocked && matrixReady ? (
-            <Btn icon="mdi:content-save-outline" onClick={handleSave} disabled={saving || !dirty || !permissionsDraft}>
+            <Btn
+              icon="mdi:content-save-outline"
+              onClick={handleSave}
+              disabled={saving || !dirty || !permissionsDraft}
+            >
               {saving ? copy.saving : adminCopy.save || copy.save}
             </Btn>
           ) : null
@@ -76,8 +80,7 @@ export default function AdminPermissions() {
       >
         {isCommunity ? (
           <p className={s.communityHint}>
-            {copy.sectionHintCommunity}{" "}
-            <ProFeatureBadge variant="inline" className={s.proBadge} />
+            {copy.sectionHintCommunity} <ProFeatureBadge variant="inline" className={s.proBadge} />
           </p>
         ) : null}
 

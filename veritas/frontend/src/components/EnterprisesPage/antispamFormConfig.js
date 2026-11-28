@@ -1,4 +1,8 @@
-import { getEmailSecurityIntegrations, getIntegrationById, isIntegrationConfigured } from "../AdminPage/integrationsCatalog";
+import {
+  getEmailSecurityIntegrations,
+  getIntegrationById,
+  isIntegrationConfigured,
+} from "../AdminPage/integrationsCatalog";
 export const ANTISPAM_MANUAL_PROVIDER = {
   id: "manual",
   integrationId: null,
@@ -9,7 +13,7 @@ export const ANTISPAM_MANUAL_PROVIDER = {
   status: "available",
   isManual: true,
   supportsGlobal: false,
-  supportsDedicated: false
+  supportsDedicated: false,
 };
 export function catalogIntegrationToAntispamProvider(integration) {
   return {
@@ -25,7 +29,7 @@ export function catalogIntegrationToAntispamProvider(integration) {
     proOnly: Boolean(integration.proOnly),
     supportsGlobal: integration.status === "available",
     supportsDedicated: integration.status === "available",
-    catalogIntegration: integration
+    catalogIntegration: integration,
   };
 }
 export function getAntispamProviderOptions() {
@@ -33,9 +37,13 @@ export function getAntispamProviderOptions() {
 }
 export function getAntispamProvider(providerId) {
   if (providerId === "manual") return ANTISPAM_MANUAL_PROVIDER;
-  return getAntispamProviderOptions().find(provider => provider.id === providerId) || null;
+  return getAntispamProviderOptions().find((provider) => provider.id === providerId) || null;
 }
-export function resolveProviderGlobalConfigured(providerId, settingsMap = {}, apiGlobalStatus = {}) {
+export function resolveProviderGlobalConfigured(
+  providerId,
+  settingsMap = {},
+  apiGlobalStatus = {},
+) {
   if (!providerId) return false;
   if (providerId === "mailinblack") {
     return Boolean(apiGlobalStatus.mailinblack);
@@ -47,30 +55,36 @@ export function inferProviderIdFromSolution(solution) {
   if (!solution) return null;
   if (solution.providerId && solution.providerId !== "manual") return solution.providerId;
   if (solution.mailinblackTenantId) return "mailinblack";
-  const rawName = `${solution.solution || solution.logiciel || solution.nom || solution.name || ""}`.toLowerCase();
+  const rawName =
+    `${solution.solution || solution.logiciel || solution.nom || solution.name || ""}`.toLowerCase();
   if (solution.customerId || rawName.includes("mailinblack") || rawName.includes("mail in black")) {
     return "mailinblack";
   }
   const name = rawName;
-  const match = getEmailSecurityIntegrations().find(integration => name.includes(integration.id) || name.includes(integration.name.toLowerCase()));
+  const match = getEmailSecurityIntegrations().find(
+    (integration) => name.includes(integration.id) || name.includes(integration.name.toLowerCase()),
+  );
   return match?.id || null;
 }
 export function buildAntispamNavSections({
   selectedProviderId,
   globalConfigured = false,
-  visibleTenantMode = null
+  visibleTenantMode = null,
 }) {
-  const sections = [{
-    id: "overview",
-    label: "Solution enregistrée",
-    description: "Pour ce client",
-    icon: "mdi:view-list-outline"
-  }, {
-    id: "solution",
-    label: "Solution paramétrable",
-    description: "Fournisseurs",
-    icon: "mdi:email-secure-outline"
-  }];
+  const sections = [
+    {
+      id: "overview",
+      label: "Solution enregistrée",
+      description: "Pour ce client",
+      icon: "mdi:view-list-outline",
+    },
+    {
+      id: "solution",
+      label: "Solution paramétrable",
+      description: "Fournisseurs",
+      icon: "mdi:email-secure-outline",
+    },
+  ];
   const provider = getAntispamProvider(selectedProviderId);
   if (selectedProviderId && provider?.supportsDedicated) {
     if (visibleTenantMode === "reseller") {
@@ -81,21 +95,21 @@ export function buildAntispamNavSections({
           ? "Intégration configurée en administration"
           : "Non configuré en administration",
         icon: "mdi:store-cog-outline",
-        disabled: !globalConfigured
+        disabled: !globalConfigured,
       });
     } else if (visibleTenantMode === "dedicated") {
       sections.push({
         id: "dedicated",
         label: "Tenant dédié",
         description: "Identifiants API propres au client",
-        icon: "mdi:shield-key-outline"
+        icon: "mdi:shield-key-outline",
       });
       if (selectedProviderId === "mailinblack") {
         sections.push({
           id: "guide",
           label: "Guide",
           description: "Obtenir une clé API",
-          icon: "mdi:book-open-outline"
+          icon: "mdi:book-open-outline",
         });
       }
     }
@@ -104,7 +118,7 @@ export function buildAntispamNavSections({
       id: "manual",
       label: "Saisie manuelle",
       description: "Utilisateurs, domaines et expiration",
-      icon: "mdi:form-textbox"
+      icon: "mdi:form-textbox",
     });
   }
   return sections;

@@ -15,7 +15,7 @@ function formatBytes(value) {
 }
 
 function joinPeople(people, emptyLabel) {
-  const labels = (people || []).map(entry => entry.label).filter(Boolean);
+  const labels = (people || []).map((entry) => entry.label).filter(Boolean);
   return labels.length > 0 ? labels.join(", ") : emptyLabel;
 }
 
@@ -34,14 +34,14 @@ export default function SalesTaskReportCapture({
   model,
   copy,
   formatDateTime,
-  formatDurationMs
+  formatDurationMs,
 }) {
   if (!model || typeof document === "undefined") return null;
   const none = copy.report.noValue;
   const tasksCopy = copy.tasks || {};
   const statsCopy = copy.taskStats || {};
   const stats = model.stats || null;
-  const doneCount = model.rows.filter(row => row.done).length;
+  const doneCount = model.rows.filter((row) => row.done).length;
 
   const body = (
     <div className={styles.host} aria-hidden="true">
@@ -53,12 +53,14 @@ export default function SalesTaskReportCapture({
         reportLabel={copy.report.documentTitle}
       >
         <p className={styles.identity}>
-          {[model.ticketNumberLabel, model.ticketTitle, model.clientName].filter(Boolean).join(" · ") || none}
+          {[model.ticketNumberLabel, model.ticketTitle, model.clientName]
+            .filter(Boolean)
+            .join(" · ") || none}
         </p>
         <p className={styles.summary}>
           {interpolate(copy.report.summary, {
             done: String(doneCount),
-            total: String(model.rows.length)
+            total: String(model.rows.length),
           })}
         </p>
 
@@ -72,7 +74,9 @@ export default function SalesTaskReportCapture({
               <p className={styles.statsEmpty}>{statsCopy.empty}</p>
             ) : (
               <>
-                {statsCopy.hoursHint ? <p className={styles.statsHint}>{statsCopy.hoursHint}</p> : null}
+                {statsCopy.hoursHint ? (
+                  <p className={styles.statsHint}>{statsCopy.hoursHint}</p>
+                ) : null}
                 <div className={styles.statsHero}>
                   <span className={styles.statsHeroLabel}>{statsCopy.hoursPlanned}</span>
                   <span className={styles.statsHeroValue}>{formatDurationMs(stats.plannedMs)}</span>
@@ -97,7 +101,9 @@ export default function SalesTaskReportCapture({
                     <span className={styles.statsCardLabel}>{statsCopy.todo}</span>
                     <span className={styles.statsCardValue}>{stats.todo}</span>
                   </div>
-                  <div className={`${styles.statsCard} ${stats.overdue > 0 ? styles.statsCardWarn : ""}`.trim()}>
+                  <div
+                    className={`${styles.statsCard} ${stats.overdue > 0 ? styles.statsCardWarn : ""}`.trim()}
+                  >
                     <span className={styles.statsCardLabel}>{statsCopy.overdue}</span>
                     <span className={styles.statsCardValue}>{stats.overdue}</span>
                   </div>
@@ -114,20 +120,24 @@ export default function SalesTaskReportCapture({
                   <>
                     <h3 className={styles.statsSectionTitle}>{statsCopy.byAssignee}</h3>
                     <ul className={styles.statsAssigneeList} data-pdf-assignees="true">
-                      {stats.byAssignee.map(row => (
+                      {stats.byAssignee.map((row) => (
                         <li key={row.key} className={styles.statsAssigneeItem}>
                           <div>
                             <div className={styles.statsAssigneeName}>
-                              {row.key === "__none__" ? statsCopy.noAssignee : row.label || statsCopy.noAssignee}
+                              {row.key === "__none__"
+                                ? statsCopy.noAssignee
+                                : row.label || statsCopy.noAssignee}
                             </div>
                             <div className={styles.statsAssigneeMeta}>
                               {interpolate(statsCopy.tasksCount || "{done}/{total}", {
                                 done: String(row.done),
-                                total: String(row.total)
+                                total: String(row.total),
                               })}
                             </div>
                           </div>
-                          <span className={styles.statsAssigneeHours}>{formatDurationMs(row.plannedMs)}</span>
+                          <span className={styles.statsAssigneeHours}>
+                            {formatDurationMs(row.plannedMs)}
+                          </span>
                         </li>
                       ))}
                     </ul>
@@ -142,36 +152,67 @@ export default function SalesTaskReportCapture({
           <p className={styles.empty}>{copy.report.empty}</p>
         ) : (
           <div className={styles.list} data-task-list="true">
-            {model.rows.map(row => {
-              const schedule = row.startAt || row.endAt
-                ? [formatDateTime(row.startAt), formatDateTime(row.endAt)].filter(value => value && value !== none).join(` ${tasksCopy.rangeJoiner || "→"} `)
-                : tasksCopy.unscheduled || none;
-              const scheduleText = row.durationMs != null && formatDurationMs
-                ? `${schedule} (${formatDurationMs(row.durationMs)})`
-                : schedule;
-              const creditsText = row.creditsTotal > 0
-                ? [
-                    interpolate(tasksCopy.creditsDebitedCount || "{count}", { count: String(row.creditsTotal) }),
-                    ...row.creditsPacks.map(pack => `${pack.label || pack.packId || "—"} × ${pack.amount}`)
-                  ].join(" · ")
-                : copy.report.creditsNone;
-              const created = [formatDateTime(row.createdAt), row.createdByLabel].filter(value => value && value !== none);
+            {model.rows.map((row) => {
+              const schedule =
+                row.startAt || row.endAt
+                  ? [formatDateTime(row.startAt), formatDateTime(row.endAt)]
+                      .filter((value) => value && value !== none)
+                      .join(` ${tasksCopy.rangeJoiner || "→"} `)
+                  : tasksCopy.unscheduled || none;
+              const scheduleText =
+                row.durationMs != null && formatDurationMs
+                  ? `${schedule} (${formatDurationMs(row.durationMs)})`
+                  : schedule;
+              const creditsText =
+                row.creditsTotal > 0
+                  ? [
+                      interpolate(tasksCopy.creditsDebitedCount || "{count}", {
+                        count: String(row.creditsTotal),
+                      }),
+                      ...row.creditsPacks.map(
+                        (pack) => `${pack.label || pack.packId || "—"} × ${pack.amount}`,
+                      ),
+                    ].join(" · ")
+                  : copy.report.creditsNone;
+              const created = [formatDateTime(row.createdAt), row.createdByLabel].filter(
+                (value) => value && value !== none,
+              );
               return (
                 <article key={row.id || row.index} className={styles.card} data-task-card="true">
                   <header className={styles.cardHead}>
                     <span className={styles.index}>{row.index}</span>
                     <h3 className={styles.title}>{row.label || none}</h3>
-                    <span className={`${styles.badge} ${row.done ? styles.badgeDone : styles.badgeTodo}`}>
+                    <span
+                      className={`${styles.badge} ${row.done ? styles.badgeDone : styles.badgeTodo}`}
+                    >
                       {row.done ? copy.report.statusDone : copy.report.statusTodo}
                     </span>
                   </header>
                   <dl className={styles.grid}>
-                    <Field wide label={tasksCopy.description || "Description"} value={row.description || none} />
-                    <Field label={tasksCopy.eventType || "Type"} value={row.eventTypeLabel || none} />
-                    <Field label={tasksCopy.assignee || "Assignés"} value={joinPeople(row.assignees, tasksCopy.assigneeNone || none)} />
+                    <Field
+                      wide
+                      label={tasksCopy.description || "Description"}
+                      value={row.description || none}
+                    />
+                    <Field
+                      label={tasksCopy.eventType || "Type"}
+                      value={row.eventTypeLabel || none}
+                    />
+                    <Field
+                      label={tasksCopy.assignee || "Assignés"}
+                      value={joinPeople(row.assignees, tasksCopy.assigneeNone || none)}
+                    />
                     <Field label={tasksCopy.range || "Planning"} value={scheduleText} />
-                    <Field label={tasksCopy.equipment || "Périphérique"} value={row.equipmentLabel || tasksCopy.equipmentNone || none} />
-                    <Field label={copy.report.planningEvent} value={row.planningEventId ? copy.report.planningLinked : copy.report.planningNone} />
+                    <Field
+                      label={tasksCopy.equipment || "Périphérique"}
+                      value={row.equipmentLabel || tasksCopy.equipmentNone || none}
+                    />
+                    <Field
+                      label={copy.report.planningEvent}
+                      value={
+                        row.planningEventId ? copy.report.planningLinked : copy.report.planningNone
+                      }
+                    />
                     <Field label={copy.report.credits} value={creditsText} />
                   </dl>
                   <div className={styles.metaRow}>
@@ -182,12 +223,14 @@ export default function SalesTaskReportCapture({
                           tasksCopy.documentsEmpty || none
                         ) : (
                           <ul className={styles.docs}>
-                            {row.documents.map(doc => {
+                            {row.documents.map((doc) => {
                               const size = formatBytes(doc.fileSize);
                               const when = doc.createdAt ? formatDateTime(doc.createdAt) : "";
                               return (
                                 <li key={doc.id || doc.filePath || doc.fileName}>
-                                  {[doc.fileName || none, size, when && when !== none ? when : ""].filter(Boolean).join(" · ")}
+                                  {[doc.fileName || none, size, when && when !== none ? when : ""]
+                                    .filter(Boolean)
+                                    .join(" · ")}
                                 </li>
                               );
                             })}

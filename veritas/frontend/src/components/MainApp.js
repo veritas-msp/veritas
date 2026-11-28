@@ -43,7 +43,12 @@ import DocumentsHubPage from "../components/DocumentsHubPage/DocumentsHubPage";
 import KnowledgeBasePage from "../components/KnowledgeBasePage/KnowledgeBasePage";
 import EquipmentInventoryPage from "../components/EquipmentInventoryPage/EquipmentInventoryPage";
 import TabLauncherPage from "../components/TabLauncher/TabLauncherPage";
-import { createListTabData, findTenantDetailTab, generateTenantDetailTabId, isListTabDocType } from "../navigation/tabTypes";
+import {
+  createListTabData,
+  findTenantDetailTab,
+  generateTenantDetailTabId,
+  isListTabDocType,
+} from "../navigation/tabTypes";
 import { abortInFlightPageLoads } from "../utils/pageLoadAbort";
 import { persistTabs, persistActiveTabId } from "../utils/persistTabsStorage";
 import MonitoringRenderContent from "../components/Monitoring/MonitoringRenderContent";
@@ -61,7 +66,12 @@ import API_BASE_URL from "../config";
 import { useOnboarding } from "../hooks/useOnboarding";
 import OnboardingWizard from "../components/Onboarding/OnboardingWizard";
 import OnboardingResumeFab from "../components/Onboarding/OnboardingResumeFab";
-import { buildAgentPath, parseAgentPath, routeToMainAppState, isAgentPathAllowed } from "../navigation/agentRoutes";
+import {
+  buildAgentPath,
+  parseAgentPath,
+  routeToMainAppState,
+  isAgentPathAllowed,
+} from "../navigation/agentRoutes";
 import { canAccessAdminPanel } from "../utils/adminPanelPermissions";
 import { getEquipmentListKey } from "../utils/equipmentIdentity";
 import { toast } from "react-toastify";
@@ -71,26 +81,12 @@ import { getRapportPageCopy } from "./RapportPage/rapportPageI18n";
 import ProfilePreviewBanner from "./Misc/ProfilePreviewBanner/ProfilePreviewBanner";
 import AgentImpersonationBanner from "./Misc/AgentImpersonationBanner/AgentImpersonationBanner";
 export default function MainApp() {
-  const {
-    user,
-    userRole,
-    loading,
-    handleLogout,
-    impersonating
-  } = useAuthContext();
-  const {
-    can,
-    canAny,
-    isAdmin,
-    isPreviewing,
-    previewProfile,
-    stopProfilePreview
-  } = usePermissions();
+  const { user, userRole, loading, handleLogout, impersonating } = useAuthContext();
+  const { can, canAny, isAdmin, isPreviewing, previewProfile, stopProfilePreview } =
+    usePermissions();
   const canOpenRestrictedTabs = can("tabs.open_restricted");
   const canAccessAdmin = canAccessAdminPanel(canAny, isAdmin);
-  const {
-    theme
-  } = useTheme();
+  const { theme } = useTheme();
   const navigate = useNavigate();
   const location = useLocation();
   const urlSyncRef = useRef(false);
@@ -98,13 +94,14 @@ export default function MainApp() {
   const [assignedProfiles, setAssignedProfiles] = useState([]);
 
   const [refreshTrigger, setRefreshTrigger] = useState(0);
-  const {
-    isCommunity
-  } = useVeritasEdition();
+  const { isCommunity } = useVeritasEdition();
   const appLocale = useAppLocale();
   const effectiveProfile = isPreviewing && previewProfile ? previewProfile : profile;
   const rawAccess = useProfileAccess(effectiveProfile, refreshTrigger);
-  const access = useMemo(() => filterAccessForEdition(rawAccess, isCommunity ? "community" : "pro"), [rawAccess, isCommunity]);
+  const access = useMemo(
+    () => filterAccessForEdition(rawAccess, isCommunity ? "community" : "pro"),
+    [rawAccess, isCommunity],
+  );
   const accessRef = useRef(access);
   accessRef.current = access;
   const rawAccessRef = useRef(rawAccess);
@@ -124,15 +121,12 @@ export default function MainApp() {
     setStep: setOnboardingStep,
     complete: completeOnboarding,
     pauseAtStep: pauseOnboarding,
-    resume: resumeOnboarding
+    resume: resumeOnboarding,
   } = useOnboarding(user, userRole, {
-    impersonating
+    impersonating,
   });
   const sidebarGuideAutoStart = !impersonating && onboardingReady && onboardingCompleted;
-  const {
-    drafts,
-    refreshDraftStatus
-  } = useDrafts();
+  const { drafts, refreshDraftStatus } = useDrafts();
   const [currentDocType, setCurrentDocType] = useState("Home");
   const currentDocTypeRef = useRef(currentDocType);
   currentDocTypeRef.current = currentDocType;
@@ -172,11 +166,14 @@ export default function MainApp() {
   const [injectionNavLocked, setInjectionNavLocked] = useState(false);
   const injectionNavLockedRef = useRef(false);
   const injectionCopy = useMemo(() => getAdminInjectionCopy(appLocale), [appLocale]);
-  const reportLeaveCopy = useMemo(() => getRapportPageCopy(appLocale).supervisionBuilder || {}, [appLocale]);
-  const handleMonitoringReportGuardChange = useCallback(active => {
+  const reportLeaveCopy = useMemo(
+    () => getRapportPageCopy(appLocale).supervisionBuilder || {},
+    [appLocale],
+  );
+  const handleMonitoringReportGuardChange = useCallback((active) => {
     monitoringReportGuardActiveRef.current = Boolean(active);
   }, []);
-  const handleInjectionRunningChange = useCallback(active => {
+  const handleInjectionRunningChange = useCallback((active) => {
     const next = Boolean(active);
     injectionNavLockedRef.current = next;
     setInjectionNavLocked(next);
@@ -184,7 +181,7 @@ export default function MainApp() {
   const warnInjectionNavLocked = useCallback(() => {
     toast.warn(injectionCopy.navBlocked);
   }, [injectionCopy.navBlocked]);
-  const shouldBlockMonitoringReportLeave = useCallback(nextDocType => {
+  const shouldBlockMonitoringReportLeave = useCallback((nextDocType) => {
     if (!monitoringReportGuardActiveRef.current) return false;
     const current = currentDocTypeRef.current;
     if (current === "Report" && nextDocType !== "Report") return true;
@@ -194,7 +191,7 @@ export default function MainApp() {
   const clearReportLeaveGuard = useCallback(() => {
     monitoringReportGuardActiveRef.current = false;
   }, []);
-  const requestReportLeave = useCallback(action => {
+  const requestReportLeave = useCallback((action) => {
     if (typeof action !== "function") return;
     if (!monitoringReportGuardActiveRef.current) {
       action();
@@ -230,7 +227,7 @@ export default function MainApp() {
       if (typeof window !== "undefined") {
         window.__veritasBootTabs = Array.isArray(parsed) ? parsed : [];
       }
-      return Array.isArray(parsed) ? parsed.filter(tab => tab.type !== "Mon") : [];
+      return Array.isArray(parsed) ? parsed.filter((tab) => tab.type !== "Mon") : [];
     } catch (error) {
       console.error("Error lors de la restauration des onglets:", error);
       return [];
@@ -248,7 +245,9 @@ export default function MainApp() {
               return raw ? JSON.parse(raw) : [];
             })();
       if (typeof window !== "undefined") delete window.__veritasBootTabs;
-      const activeTab = Array.isArray(parsed) ? parsed.find(tab => tab.id === savedActiveTabId) : null;
+      const activeTab = Array.isArray(parsed)
+        ? parsed.find((tab) => tab.id === savedActiveTabId)
+        : null;
       if (activeTab && activeTab.type !== "Mon") return savedActiveTabId;
     } catch (error) {
       console.error("Error lors de la restauration de l'onglet actif:", error);
@@ -322,7 +321,7 @@ export default function MainApp() {
     if (type === "EquipmentDetail" && data) {
       if (data.id) return `equipment-detail-${data.id}`;
       if (data.clientId && data.type && data.name) {
-        return `equipment-detail-${data.clientId}-${data.type}-${String(data.name).replace(/\s+/g, '-')}`;
+        return `equipment-detail-${data.clientId}-${data.type}-${String(data.name).replace(/\s+/g, "-")}`;
       }
     }
     if (type === "JobDetail" && data) {
@@ -342,7 +341,10 @@ export default function MainApp() {
     }
     if (type === "ComputerFleetStats" && data?.clientId) {
       const equipmentType = data.equipmentType || "Ordinateurs";
-      const siteKey = String(data.siteFilter || "all").trim().toLowerCase().replace(/\s+/g, "-");
+      const siteKey = String(data.siteFilter || "all")
+        .trim()
+        .toLowerCase()
+        .replace(/\s+/g, "-");
       return `computer-fleet-${data.clientId}-${equipmentType}-${siteKey}`;
     }
     if (type === "TicketDetail" && data) {
@@ -366,8 +368,8 @@ export default function MainApp() {
       if (clientId) {
         return `monitoring-${clientId}`;
       }
-      const clientName = data?.client?.name || data?.client?.nom || 'CLIENT';
-      return `monitoring-${clientName}`.replace(/\s+/g, '-');
+      const clientName = data?.client?.name || data?.client?.nom || "CLIENT";
+      return `monitoring-${clientName}`.replace(/\s+/g, "-");
     }
     if (type === "KnowledgeBaseArticle" && data?.articleId) {
       return `kb-${data.mode === "edit" ? "edit" : "read"}-${data.articleId}`;
@@ -377,12 +379,18 @@ export default function MainApp() {
     return `${type}-unknown`;
   }, []);
   const updateTabTitle = (tabId, newTitle) => {
-    setTabs(prevTabs => prevTabs.map(tab => tab.id === tabId ? {
-      ...tab,
-      title: newTitle
-    } : tab));
+    setTabs((prevTabs) =>
+      prevTabs.map((tab) =>
+        tab.id === tabId
+          ? {
+              ...tab,
+              title: newTitle,
+            }
+          : tab,
+      ),
+    );
   };
-  const hydrateDetailStateFromTab = useCallback(tab => {
+  const hydrateDetailStateFromTab = useCallback((tab) => {
     if (!tab) return;
     if (tab.type === "Equipment" || tab.type === "Hardware") {
       setEquipmentFilterParams(tab.data || null);
@@ -441,141 +449,181 @@ export default function MainApp() {
       setTicketDetailData(tab.data);
     }
   }, []);
-  const applyRouteState = useCallback((pathname, search) => {
-    const parsed = parseAgentPath(pathname, search);
-    if (!parsed) {
-      if (currentDocTypeRef.current !== "Home") {
+  const applyRouteState = useCallback(
+    (pathname, search) => {
+      const parsed = parseAgentPath(pathname, search);
+      if (!parsed) {
+        if (currentDocTypeRef.current !== "Home") {
+          abortInFlightPageLoads();
+        }
+        setCurrentDocType("Home");
+        setAdminTab(null);
+        if (`${pathname}${search}` !== "/") {
+          navigate("/", {
+            replace: true,
+          });
+        }
+        return;
+      }
+      const accessLoaded = Object.keys(rawAccessRef.current || {}).length > 0;
+      if (
+        accessLoaded &&
+        !isAgentPathAllowed(parsed.docType, {
+          userRole: userRoleRef.current,
+          access: accessRef.current,
+          isCommunity: isCommunityRef.current,
+          canAccessAdmin: canAccessAdminRef.current,
+        })
+      ) {
+        navigate("/", {
+          replace: true,
+        });
+        return;
+      }
+      const routeState = routeToMainAppState(parsed);
+      const tabTypes = [
+        "ContratDetail",
+        "ContactDetail",
+        "PrestataireDetail",
+        "Equipment",
+        "EquipmentDetail",
+        "JobDetail",
+        "InstanceDetail",
+        "ComputerFleetStats",
+        "MonitoringDetail",
+        "CampaignDetail",
+        "AntivirusDetail",
+        "AntispamDetail",
+        "TenantDetail",
+        "TicketDetail",
+        "TicketSalesDetail",
+        "KnowledgeBaseArticle",
+      ];
+      const nextTabId =
+        tabTypes.includes(routeState.docType) && parsed.data
+          ? generateTabId(routeState.docType, parsed.data)
+          : null;
+      if (
+        routeState.docType !== currentDocTypeRef.current ||
+        (nextTabId && nextTabId !== activeTabIdRef.current)
+      ) {
         abortInFlightPageLoads();
       }
-      setCurrentDocType("Home");
-      setAdminTab(null);
-      if (`${pathname}${search}` !== "/") {
-        navigate("/", {
-          replace: true
-        });
-      }
-      return;
-    }
-    const accessLoaded = Object.keys(rawAccessRef.current || {}).length > 0;
-    if (accessLoaded && !isAgentPathAllowed(parsed.docType, {
-      userRole: userRoleRef.current,
-      access: accessRef.current,
-      isCommunity: isCommunityRef.current,
-      canAccessAdmin: canAccessAdminRef.current
-    })) {
-      navigate("/", {
-        replace: true
-      });
-      return;
-    }
-    const routeState = routeToMainAppState(parsed);
-    const tabTypes = ["ContratDetail", "ContactDetail", "PrestataireDetail", "Equipment", "EquipmentDetail", "JobDetail", "InstanceDetail", "ComputerFleetStats", "MonitoringDetail", "CampaignDetail", "AntivirusDetail", "AntispamDetail", "TenantDetail", "TicketDetail", "TicketSalesDetail", "KnowledgeBaseArticle"];
-    const nextTabId = tabTypes.includes(routeState.docType) && parsed.data ? generateTabId(routeState.docType, parsed.data) : null;
-    if (routeState.docType !== currentDocTypeRef.current || nextTabId && nextTabId !== activeTabIdRef.current) {
-      abortInFlightPageLoads();
-    }
-    setCurrentDocType(routeState.docType);
-    setAdminTab(routeState.adminTab);
-    setContratDetailData(routeState.contratDetailData);
-    setContratPageParams(routeState.contratPageParams);
-    setContactPageParams(routeState.contactPageParams);
-    setPrestatairePageParams(routeState.prestatairePageParams);
-    setCampaignDetailData(routeState.campaignDetailData);
-    setAntivirusDetailData(routeState.antivirusDetailData);
-    setAntispamDetailData(routeState.antispamDetailData);
-    setInstanceDetailData(routeState.instanceDetailData);
-    setTenantDetailData(routeState.tenantDetailData);
-    setTicketDetailData(routeState.ticketDetailData);
-    setTicketCreateData(prev => {
-      // La query /tickets/new ne sérialise que clientId/contactId : ne pas écraser un préremplissage
-      // supervision (formulaire + objet/description) lors d'une re-sync URL.
-      if (routeState.docType !== "TicketCreate") return null;
-      const fromRoute = routeState.ticketCreateData;
-      if (!fromRoute) return prev;
-      const prevHasPrefill = Boolean(
-        prev?.prefillSource === "supervision" ||
-        prev?.supportFormId ||
-        prev?.lockSupportForm ||
-        (prev?.supportFormValues && typeof prev.supportFormValues === "object" && Object.keys(prev.supportFormValues).length > 0) ||
-        prev?.title ||
-        prev?.description
-      );
-      if (!prevHasPrefill) return fromRoute;
-      return {
-        ...fromRoute,
-        ...prev,
-        clientId: fromRoute.clientId || prev.clientId,
-        contactId: fromRoute.contactId || prev.contactId
-      };
-    });
-    setTicketSalesCreateData(routeState.ticketSalesCreateData);
-    setContactDetailData(routeState.contactDetailData);
-    setPrestataireDetailData(routeState.prestataireDetailData);
-    setEquipmentFilterParams(routeState.equipmentFilterParams);
-    setEquipmentDetailData(routeState.equipmentDetailData);
-    setJobDetailData(routeState.jobDetailData);
-    setComputerFleetStatsData(routeState.computerFleetStatsData);
-    setCybersecuriteParams(routeState.cybersecuriteParams);
-    setCampaignsParams(routeState.campaignsParams);
-    setServiceParams(routeState.serviceParams);
-    setPlanningParams(routeState.planningParams);
-    if (tabTypes.includes(routeState.docType) && parsed.data) {
-      const tabId = nextTabId || generateTabId(routeState.docType, parsed.data);
-      setTabs(prevTabs => {
-        let existing = prevTabs.find(t => t.id === tabId);
-        if (!existing && routeState.docType === "TenantDetail") {
-          existing = findTenantDetailTab(prevTabs, parsed.data);
-        }
-        if (existing) {
-          setActiveTabId(existing.id);
-          hydrateDetailStateFromTab({
-            ...existing,
-            data: {
-              ...existing.data,
-              ...parsed.data
-            }
-          });
-          const dataChanged = parsed.data && Object.keys(parsed.data).some(key => existing.data?.[key] !== parsed.data[key]);
-          if (!dataChanged) {
-            return prevTabs;
-          }
-          return prevTabs.map(t => t.id === existing.id ? {
-            ...t,
-            data: {
-              ...t.data,
-              ...parsed.data
-            }
-          } : t);
-        }
-        const newTab = {
-          id: tabId,
-          type: routeState.docType,
-          title: generateTabTitle(routeState.docType, parsed.data, appLocale),
-          data: parsed.data
+      setCurrentDocType(routeState.docType);
+      setAdminTab(routeState.adminTab);
+      setContratDetailData(routeState.contratDetailData);
+      setContratPageParams(routeState.contratPageParams);
+      setContactPageParams(routeState.contactPageParams);
+      setPrestatairePageParams(routeState.prestatairePageParams);
+      setCampaignDetailData(routeState.campaignDetailData);
+      setAntivirusDetailData(routeState.antivirusDetailData);
+      setAntispamDetailData(routeState.antispamDetailData);
+      setInstanceDetailData(routeState.instanceDetailData);
+      setTenantDetailData(routeState.tenantDetailData);
+      setTicketDetailData(routeState.ticketDetailData);
+      setTicketCreateData((prev) => {
+        // La query /tickets/new ne sérialise que clientId/contactId : ne pas écraser un préremplissage
+        // supervision (formulaire + objet/description) lors d'une re-sync URL.
+        if (routeState.docType !== "TicketCreate") return null;
+        const fromRoute = routeState.ticketCreateData;
+        if (!fromRoute) return prev;
+        const prevHasPrefill = Boolean(
+          prev?.prefillSource === "supervision" ||
+            prev?.supportFormId ||
+            prev?.lockSupportForm ||
+            (prev?.supportFormValues &&
+              typeof prev.supportFormValues === "object" &&
+              Object.keys(prev.supportFormValues).length > 0) ||
+            prev?.title ||
+            prev?.description,
+        );
+        if (!prevHasPrefill) return fromRoute;
+        return {
+          ...fromRoute,
+          ...prev,
+          clientId: fromRoute.clientId || prev.clientId,
+          contactId: fromRoute.contactId || prev.contactId,
         };
-        setActiveTabId(tabId);
-        const newTabs = [...prevTabs, newTab];
-        persistTabs(newTabs, { immediate: true });
-        persistActiveTabId(tabId, { immediate: true });
-        return newTabs;
       });
-    } else if (!tabTypes.includes(routeState.docType)) {
-      setActiveTabId(null);
-    }
-  }, [navigate, generateTabId, hydrateDetailStateFromTab, appLocale]);
-  const pushAgentUrl = useCallback((type, data, options = {}) => {
-    if (options.background) return;
-    const path = buildAgentPath(type, data, {
-      adminTab: options.adminTab || data?.adminTab || data?.tab
-    });
-    if (!path) return;
-    const current = `${location.pathname}${location.search}`;
-    if (current === path) return;
-    urlSyncRef.current = true;
-    navigate(path, {
-      replace: Boolean(options.replaceUrl)
-    });
-  }, [location.pathname, location.search, navigate]);
+      setTicketSalesCreateData(routeState.ticketSalesCreateData);
+      setContactDetailData(routeState.contactDetailData);
+      setPrestataireDetailData(routeState.prestataireDetailData);
+      setEquipmentFilterParams(routeState.equipmentFilterParams);
+      setEquipmentDetailData(routeState.equipmentDetailData);
+      setJobDetailData(routeState.jobDetailData);
+      setComputerFleetStatsData(routeState.computerFleetStatsData);
+      setCybersecuriteParams(routeState.cybersecuriteParams);
+      setCampaignsParams(routeState.campaignsParams);
+      setServiceParams(routeState.serviceParams);
+      setPlanningParams(routeState.planningParams);
+      if (tabTypes.includes(routeState.docType) && parsed.data) {
+        const tabId = nextTabId || generateTabId(routeState.docType, parsed.data);
+        setTabs((prevTabs) => {
+          let existing = prevTabs.find((t) => t.id === tabId);
+          if (!existing && routeState.docType === "TenantDetail") {
+            existing = findTenantDetailTab(prevTabs, parsed.data);
+          }
+          if (existing) {
+            setActiveTabId(existing.id);
+            hydrateDetailStateFromTab({
+              ...existing,
+              data: {
+                ...existing.data,
+                ...parsed.data,
+              },
+            });
+            const dataChanged =
+              parsed.data &&
+              Object.keys(parsed.data).some((key) => existing.data?.[key] !== parsed.data[key]);
+            if (!dataChanged) {
+              return prevTabs;
+            }
+            return prevTabs.map((t) =>
+              t.id === existing.id
+                ? {
+                    ...t,
+                    data: {
+                      ...t.data,
+                      ...parsed.data,
+                    },
+                  }
+                : t,
+            );
+          }
+          const newTab = {
+            id: tabId,
+            type: routeState.docType,
+            title: generateTabTitle(routeState.docType, parsed.data, appLocale),
+            data: parsed.data,
+          };
+          setActiveTabId(tabId);
+          const newTabs = [...prevTabs, newTab];
+          persistTabs(newTabs, { immediate: true });
+          persistActiveTabId(tabId, { immediate: true });
+          return newTabs;
+        });
+      } else if (!tabTypes.includes(routeState.docType)) {
+        setActiveTabId(null);
+      }
+    },
+    [navigate, generateTabId, hydrateDetailStateFromTab, appLocale],
+  );
+  const pushAgentUrl = useCallback(
+    (type, data, options = {}) => {
+      if (options.background) return;
+      const path = buildAgentPath(type, data, {
+        adminTab: options.adminTab || data?.adminTab || data?.tab,
+      });
+      if (!path) return;
+      const current = `${location.pathname}${location.search}`;
+      if (current === path) return;
+      urlSyncRef.current = true;
+      navigate(path, {
+        replace: Boolean(options.replaceUrl),
+      });
+    },
+    [location.pathname, location.search, navigate],
+  );
   const handleReturnToPermissions = useCallback(() => {
     // Exit preview first so Collaborateur access no longer blocks Admin.
     stopProfilePreview();
@@ -584,7 +632,7 @@ export default function MainApp() {
     setAdminTab("permissions");
     pushAgentUrl("Admin", null, {
       adminTab: "permissions",
-      replaceUrl: true
+      replaceUrl: true,
     });
   }, [stopProfilePreview, pushAgentUrl]);
   const handleDocSelect = (type, data, options = {}) => {
@@ -594,12 +642,15 @@ export default function MainApp() {
     if (type === "Mon" || type === "Rapport") {
       type = "Report";
     }
-    if (!canOpenRestrictedTabs && !isAgentPathAllowed(type, {
-      userRole,
-      access,
-      isCommunity,
-      canAccessAdmin
-    })) {
+    if (
+      !canOpenRestrictedTabs &&
+      !isAgentPathAllowed(type, {
+        userRole,
+        access,
+        isCommunity,
+        canAccessAdmin,
+      })
+    ) {
       return;
     }
     if (injectionNavLocked && !options.background) {
@@ -611,32 +662,55 @@ export default function MainApp() {
     }
     // Re-clic sidebar « Rapport » alors qu’on est déjà sur Report : retour à l’accueil
     // (avec alerte builder si une session est en cours).
-    const isReportHomeReentry = type === "Report" && currentDocTypeRef.current === "Report" && !options.background && !data?.editDocumentId && !data?.documentId && !data?.document && !data?.goHome;
+    const isReportHomeReentry =
+      type === "Report" &&
+      currentDocTypeRef.current === "Report" &&
+      !options.background &&
+      !data?.editDocumentId &&
+      !data?.documentId &&
+      !data?.document &&
+      !data?.goHome;
     if (isReportHomeReentry) {
       const homeData = {
         goHome: true,
-        _nonce: Date.now()
+        _nonce: Date.now(),
       };
       if (monitoringReportGuardActiveRef.current && !options.skipReportLeaveGuard) {
-        requestReportLeave(() => handleDocSelect(type, homeData, {
-          ...options,
-          skipReportLeaveGuard: true
-        }));
+        requestReportLeave(() =>
+          handleDocSelect(type, homeData, {
+            ...options,
+            skipReportLeaveGuard: true,
+          }),
+        );
         return;
       }
       data = homeData;
-    } else if (type === "Report" && data?.goHome && monitoringReportGuardActiveRef.current && !options.background && !options.skipReportLeaveGuard) {
-      requestReportLeave(() => handleDocSelect(type, data, {
-        ...options,
-        skipReportLeaveGuard: true
-      }));
+    } else if (
+      type === "Report" &&
+      data?.goHome &&
+      monitoringReportGuardActiveRef.current &&
+      !options.background &&
+      !options.skipReportLeaveGuard
+    ) {
+      requestReportLeave(() =>
+        handleDocSelect(type, data, {
+          ...options,
+          skipReportLeaveGuard: true,
+        }),
+      );
       return;
     }
-    if (shouldBlockMonitoringReportLeave(type) && !options.background && !options.skipReportLeaveGuard) {
-      requestReportLeave(() => handleDocSelect(type, data, {
-        ...options,
-        skipReportLeaveGuard: true
-      }));
+    if (
+      shouldBlockMonitoringReportLeave(type) &&
+      !options.background &&
+      !options.skipReportLeaveGuard
+    ) {
+      requestReportLeave(() =>
+        handleDocSelect(type, data, {
+          ...options,
+          skipReportLeaveGuard: true,
+        }),
+      );
       return;
     }
     if (!options.background) {
@@ -646,17 +720,19 @@ export default function MainApp() {
       setCurrentDocType(type);
     }
     if (options.openAsTab && isListTabDocType(type)) {
-      const normalizedData = data?._listTab ? {
-        ...data
-      } : createListTabData(type);
+      const normalizedData = data?._listTab
+        ? {
+            ...data,
+          }
+        : createListTabData(type);
       const tabId = generateTabId(type, normalizedData);
       const tabTitle = generateTabTitle(type, normalizedData, appLocale);
-      setTabs(prevTabs => {
+      setTabs((prevTabs) => {
         const newTab = {
           id: tabId,
           type,
           title: tabTitle,
-          data: normalizedData
+          data: normalizedData,
         };
         const newTabs = [...prevTabs, newTab];
         persistTabs(newTabs, { immediate: true });
@@ -684,27 +760,47 @@ export default function MainApp() {
       return;
     }
     if (options.closeCurrent && activeTabId) {
-      setTabs(prevTabs => {
-        const newTabs = prevTabs.filter(t => t.id !== activeTabId);
+      setTabs((prevTabs) => {
+        const newTabs = prevTabs.filter((t) => t.id !== activeTabId);
         persistTabs(newTabs, { immediate: true });
         return newTabs;
       });
       setActiveTabId(null);
       persistActiveTabId(null, { immediate: true });
     }
-    const tabTypes = ["ContratDetail", "ContactDetail", "PrestataireDetail", "Equipment", "EquipmentDetail", "JobDetail", "InstanceDetail", "ComputerFleetStats", "MonitoringDetail", "CampaignDetail", "AntivirusDetail", "AntispamDetail", "TenantDetail", "TicketDetail", "TicketSalesDetail", "KnowledgeBaseArticle"];
+    const tabTypes = [
+      "ContratDetail",
+      "ContactDetail",
+      "PrestataireDetail",
+      "Equipment",
+      "EquipmentDetail",
+      "JobDetail",
+      "InstanceDetail",
+      "ComputerFleetStats",
+      "MonitoringDetail",
+      "CampaignDetail",
+      "AntivirusDetail",
+      "AntispamDetail",
+      "TenantDetail",
+      "TicketDetail",
+      "TicketSalesDetail",
+      "KnowledgeBaseArticle",
+    ];
     if (tabTypes.includes(type) && data) {
       const normalizedData = {
-        ...data
+        ...data,
       };
       if (type === "CampaignDetail" && normalizedData.id && !normalizedData.campaignId) {
         normalizedData.campaignId = normalizedData.id;
       }
       let tabId = generateTabId(type, normalizedData);
       if (type === "MonitoringDetail") {
-        const existingMonitoringTab = tabs.find(t => t.type === "MonitoringDetail");
+        const existingMonitoringTab = tabs.find((t) => t.type === "MonitoringDetail");
         if (existingMonitoringTab && existingMonitoringTab.id !== tabId) {
-          window.alert("A monitoring report is already in progress. " + "Please close the current report tab before creating a new one.");
+          window.alert(
+            "A monitoring report is already in progress. " +
+              "Please close the current report tab before creating a new one.",
+          );
           setActiveTabId(existingMonitoringTab.id);
           setCurrentDocType("MonitoringDetail");
           persistActiveTabId(existingMonitoringTab.id, { immediate: true });
@@ -714,8 +810,8 @@ export default function MainApp() {
       }
       const tabTitle = generateTabTitle(type, normalizedData, appLocale);
       const inBackground = options.background;
-      setTabs(prevTabs => {
-        let existingTab = prevTabs.find(t => t.id === tabId);
+      setTabs((prevTabs) => {
+        let existingTab = prevTabs.find((t) => t.id === tabId);
         if (!existingTab && type === "TenantDetail") {
           existingTab = findTenantDetailTab(prevTabs, normalizedData);
           if (existingTab) {
@@ -727,20 +823,24 @@ export default function MainApp() {
           if (!inBackground) {
             setActiveTabId(tabId);
           }
-          newTabs = prevTabs.map(t => t.id === tabId ? {
-            ...t,
-            title: tabTitle || t.title,
-            data: {
-              ...t.data,
-              ...normalizedData
-            }
-          } : t);
+          newTabs = prevTabs.map((t) =>
+            t.id === tabId
+              ? {
+                  ...t,
+                  title: tabTitle || t.title,
+                  data: {
+                    ...t.data,
+                    ...normalizedData,
+                  },
+                }
+              : t,
+          );
         } else {
           const newTab = {
             id: tabId,
             type: type,
             title: tabTitle,
-            data: normalizedData
+            data: normalizedData,
           };
           if (!inBackground) {
             setActiveTabId(tabId);
@@ -808,7 +908,20 @@ export default function MainApp() {
       setTicketPageParams(data || null);
     } else if (!options.background && type === "TicketSales") {
       setTicketSalesPageParams(data || null);
-    } else if (type !== "ContratDetail" && type !== "ContactDetail" && type !== "PrestataireDetail" && type !== "Equipment" && type !== "EquipmentDetail" && type !== "JobDetail" && type !== "InstanceDetail" && type !== "ComputerFleetStats" && type !== "MonitoringDetail" && type !== "Cybersecurite" && type !== "Service" && type !== "Planning") {
+    } else if (
+      type !== "ContratDetail" &&
+      type !== "ContactDetail" &&
+      type !== "PrestataireDetail" &&
+      type !== "Equipment" &&
+      type !== "EquipmentDetail" &&
+      type !== "JobDetail" &&
+      type !== "InstanceDetail" &&
+      type !== "ComputerFleetStats" &&
+      type !== "MonitoringDetail" &&
+      type !== "Cybersecurite" &&
+      type !== "Service" &&
+      type !== "Planning"
+    ) {
       setContratDetailData(null);
       setContactDetailData(null);
       setPrestataireDetailData(null);
@@ -885,30 +998,92 @@ export default function MainApp() {
     if (type !== "TicketSales") {
       setTicketSalesPageParams(null);
     }
-    const urlData = type === "ContratDetail" ? data : type === "ContactDetail" ? data : type === "PrestataireDetail" ? data : type === "TicketDetail" || type === "TicketSalesDetail" ? data : type === "CampaignDetail" ? data?.campaign || data : type === "MonitoringDetail" ? data : type === "Equipment" || type === "Hardware" ? data : type === "EquipmentDetail" ? data : type === "JobDetail" ? data : type === "InstanceDetail" ? data : type === "ComputerFleetStats" ? data : type === "AntivirusDetail" ? data : type === "AntispamDetail" ? data : type === "TenantDetail" ? data : type === "TicketCreate" ? data || ticketCreateData : type === "TicketSalesCreate" ? data || ticketSalesCreateData : type === "Contrat" ? data || contratPageParams : type === "Contact" ? data || contactPageParams : type === "Prestataire" ? data || prestatairePageParams : type === "Cybersecurite" ? data || cybersecuriteParams : type === "Campaigns" ? data || campaignsParams : type === "Service" ? data || serviceParams : type === "Planning" ? data || planningParams : type === "Ticket" ? data || ticketPageParams : type === "TicketSales" ? data || ticketSalesPageParams : data;
+    const urlData =
+      type === "ContratDetail"
+        ? data
+        : type === "ContactDetail"
+          ? data
+          : type === "PrestataireDetail"
+            ? data
+            : type === "TicketDetail" || type === "TicketSalesDetail"
+              ? data
+              : type === "CampaignDetail"
+                ? data?.campaign || data
+                : type === "MonitoringDetail"
+                  ? data
+                  : type === "Equipment" || type === "Hardware"
+                    ? data
+                    : type === "EquipmentDetail"
+                      ? data
+                      : type === "JobDetail"
+                        ? data
+                        : type === "InstanceDetail"
+                          ? data
+                          : type === "ComputerFleetStats"
+                            ? data
+                            : type === "AntivirusDetail"
+                              ? data
+                              : type === "AntispamDetail"
+                                ? data
+                                : type === "TenantDetail"
+                                  ? data
+                                  : type === "TicketCreate"
+                                    ? data || ticketCreateData
+                                    : type === "TicketSalesCreate"
+                                      ? data || ticketSalesCreateData
+                                      : type === "Contrat"
+                                        ? data || contratPageParams
+                                        : type === "Contact"
+                                          ? data || contactPageParams
+                                          : type === "Prestataire"
+                                            ? data || prestatairePageParams
+                                            : type === "Cybersecurite"
+                                              ? data || cybersecuriteParams
+                                              : type === "Campaigns"
+                                                ? data || campaignsParams
+                                                : type === "Service"
+                                                  ? data || serviceParams
+                                                  : type === "Planning"
+                                                    ? data || planningParams
+                                                    : type === "Ticket"
+                                                      ? data || ticketPageParams
+                                                      : type === "TicketSales"
+                                                        ? data || ticketSalesPageParams
+                                                        : data;
     pushAgentUrl(type, urlData, options);
   };
-  const handleTabClick = tab => {
+  const handleTabClick = (tab) => {
     if (injectionNavLocked) {
       warnInjectionNavLocked();
       return;
     }
-    const leavingReport = monitoringReportGuardActiveRef.current && currentDocTypeRef.current === "Report" && tab.type !== "Report";
-    const leavingMonitoring = monitoringReportGuardActiveRef.current && currentDocTypeRef.current === "MonitoringDetail" && tab.id !== activeTabId;
+    const leavingReport =
+      monitoringReportGuardActiveRef.current &&
+      currentDocTypeRef.current === "Report" &&
+      tab.type !== "Report";
+    const leavingMonitoring =
+      monitoringReportGuardActiveRef.current &&
+      currentDocTypeRef.current === "MonitoringDetail" &&
+      tab.id !== activeTabId;
     if ((leavingReport || leavingMonitoring) && !tab._skipReportLeaveGuard) {
-      requestReportLeave(() => handleTabClick({
-        ...tab,
-        _skipReportLeaveGuard: true
-      }));
+      requestReportLeave(() =>
+        handleTabClick({
+          ...tab,
+          _skipReportLeaveGuard: true,
+        }),
+      );
       return;
     }
-    const resolvedTab = tabs.find(entry => entry.id === tab.id) || tab;
-    if (!canOpenRestrictedTabs && !isAgentPathAllowed(resolvedTab.type, {
-      userRole,
-      access,
-      isCommunity,
-      canAccessAdmin
-    })) {
+    const resolvedTab = tabs.find((entry) => entry.id === tab.id) || tab;
+    if (
+      !canOpenRestrictedTabs &&
+      !isAgentPathAllowed(resolvedTab.type, {
+        userRole,
+        access,
+        isCommunity,
+        canAccessAdmin,
+      })
+    ) {
       return;
     }
     setActiveTabId(resolvedTab.id);
@@ -949,27 +1124,36 @@ export default function MainApp() {
       return;
     }
     openLauncher();
-  }, [injectionNavLocked, warnInjectionNavLocked, shouldBlockMonitoringReportLeave, requestReportLeave, pushAgentUrl]);
+  }, [
+    injectionNavLocked,
+    warnInjectionNavLocked,
+    shouldBlockMonitoringReportLeave,
+    requestReportLeave,
+    pushAgentUrl,
+  ]);
   const handleTabClose = (tabId, skipReportLeaveGuard = false) => {
     if (injectionNavLocked) {
       warnInjectionNavLocked();
       return;
     }
     const isClosingActiveTab = tabId === activeTabId;
-    const closingBuilderTab = monitoringReportGuardActiveRef.current && isClosingActiveTab && (currentDocTypeRef.current === "Report" || currentDocTypeRef.current === "MonitoringDetail");
+    const closingBuilderTab =
+      monitoringReportGuardActiveRef.current &&
+      isClosingActiveTab &&
+      (currentDocTypeRef.current === "Report" || currentDocTypeRef.current === "MonitoringDetail");
     if (closingBuilderTab && !skipReportLeaveGuard) {
       requestReportLeave(() => handleTabClose(tabId, true));
       return;
     }
-    setTabs(prevTabs => {
-      const newTabs = prevTabs.filter(t => t.id !== tabId);
+    setTabs((prevTabs) => {
+      const newTabs = prevTabs.filter((t) => t.id !== tabId);
       if (tabId === activeTabId) {
         if (newTabs.length > 0) {
           const lastTab = newTabs[newTabs.length - 1];
           setActiveTabId(lastTab.id);
           persistActiveTabId(lastTab.id, { immediate: true });
           handleDocSelect(lastTab.type, lastTab.data);
-          } else {
+        } else {
           setActiveTabId(null);
           if (currentDocType !== "TabLauncher") {
             abortInFlightPageLoads();
@@ -983,12 +1167,12 @@ export default function MainApp() {
       return newTabs;
     });
   };
-  const handleTabReorder = newTabs => {
+  const handleTabReorder = (newTabs) => {
     setTabs(newTabs);
     persistTabs(newTabs, { immediate: true });
   };
   const handleTabSort = useCallback(() => {
-    setTabs(prevTabs => {
+    setTabs((prevTabs) => {
       const sorted = sortTabsByType(prevTabs, appLocale);
       persistTabs(sorted, { immediate: true });
       return sorted;
@@ -998,7 +1182,7 @@ export default function MainApp() {
     window.refreshDraftStatus = refreshDraftStatus;
   }, [refreshDraftStatus]);
   useEffect(() => {
-    const handleBeforeUnload = event => {
+    const handleBeforeUnload = (event) => {
       if (!monitoringReportGuardActiveRef.current && !injectionNavLockedRef.current) return;
       event.preventDefault();
       event.returnValue = "";
@@ -1007,7 +1191,7 @@ export default function MainApp() {
     return () => window.removeEventListener("beforeunload", handleBeforeUnload);
   }, []);
   useEffect(() => {
-    const triggerRefresh = () => setRefreshTrigger(c => c + 1);
+    const triggerRefresh = () => setRefreshTrigger((c) => c + 1);
     window.addEventListener("refreshProfileAccess", triggerRefresh);
     return () => {
       window.removeEventListener("refreshProfileAccess", triggerRefresh);
@@ -1022,18 +1206,28 @@ export default function MainApp() {
     if (injectionNavLockedRef.current) {
       const parsed = parseAgentPath(location.pathname, location.search);
       const routeState = parsed ? routeToMainAppState(parsed) : null;
-      const stayingOnInjection = routeState?.docType === "Admin" && (routeState.adminTab == null || routeState.adminTab === "injection");
+      const stayingOnInjection =
+        routeState?.docType === "Admin" &&
+        (routeState.adminTab == null || routeState.adminTab === "injection");
       if (!stayingOnInjection) {
         warnInjectionNavLocked();
         pushAgentUrl("Admin", null, {
           adminTab: "injection",
-          replaceUrl: true
+          replaceUrl: true,
         });
         return;
       }
     }
     applyRouteState(location.pathname, location.search);
-  }, [location.pathname, location.search, loading, user, applyRouteState, warnInjectionNavLocked, pushAgentUrl]);
+  }, [
+    location.pathname,
+    location.search,
+    loading,
+    user,
+    applyRouteState,
+    warnInjectionNavLocked,
+    pushAgentUrl,
+  ]);
   // Permission-only check: do not re-run full applyRouteState when access refreshes.
   useEffect(() => {
     if (loading || !user) return;
@@ -1041,34 +1235,51 @@ export default function MainApp() {
     if (!accessLoaded) return;
     const parsed = parseAgentPath(location.pathname, location.search);
     if (!parsed) return;
-    if (!isAgentPathAllowed(parsed.docType, {
-      userRole,
-      access,
-      isCommunity,
-      canAccessAdmin
-    })) {
+    if (
+      !isAgentPathAllowed(parsed.docType, {
+        userRole,
+        access,
+        isCommunity,
+        canAccessAdmin,
+      })
+    ) {
       navigate("/", {
-        replace: true
+        replace: true,
       });
     }
-  }, [loading, user, rawAccess, access, userRole, isCommunity, canAccessAdmin, location.pathname, location.search, navigate]);
+  }, [
+    loading,
+    user,
+    rawAccess,
+    access,
+    userRole,
+    isCommunity,
+    canAccessAdmin,
+    location.pathname,
+    location.search,
+    navigate,
+  ]);
   const fetchProfile = () => {
     if (!user) return;
     fetch(`${API_BASE_URL}/users/me`, {
-      credentials: "include"
-    }).then(res => res.ok ? res.json() : null).then(data => {
-      if (!data?.profile) return;
-      setProfile(data.profile);
-      const list = Array.isArray(data.profiles) && data.profiles.length
-        ? data.profiles.map(p => String(p || "").trim()).filter(Boolean)
-        : data.profile
-          ? [String(data.profile)]
-          : [];
-      setAssignedProfiles(list);
-      setRefreshTrigger(c => c + 1);
-    }).catch(error => {
-      console.log("Error lors de la récupération du profil");
-    });
+      credentials: "include",
+    })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (!data?.profile) return;
+        setProfile(data.profile);
+        const list =
+          Array.isArray(data.profiles) && data.profiles.length
+            ? data.profiles.map((p) => String(p || "").trim()).filter(Boolean)
+            : data.profile
+              ? [String(data.profile)]
+              : [];
+        setAssignedProfiles(list);
+        setRefreshTrigger((c) => c + 1);
+      })
+      .catch((error) => {
+        console.log("Error lors de la récupération du profil");
+      });
   };
   useEffect(() => {
     if (user) {
@@ -1081,16 +1292,16 @@ export default function MainApp() {
   }, [user]);
   useEffect(() => {
     window.updateTabTitle = (type, data, title) => {
-      setTabs(prevTabs => {
+      setTabs((prevTabs) => {
         const tabId = generateTabId(type, data);
-        let targetTab = prevTabs.find(tab => tab.id === tabId);
+        let targetTab = prevTabs.find((tab) => tab.id === tabId);
         if (!targetTab && type === "TenantDetail") {
           targetTab = findTenantDetailTab(prevTabs, data);
         }
         if (!targetTab) return prevTabs;
         const mergedData = {
           ...(targetTab.data || {}),
-          ...(data || {})
+          ...(data || {}),
         };
         const newTitle = title || generateTabTitle(type, mergedData, appLocale);
         // Ne jamais écraser un vrai nom par un titre provisoire (Contact #… / Entreprise / …)
@@ -1100,11 +1311,15 @@ export default function MainApp() {
         ) {
           return prevTabs;
         }
-        const newTabs = prevTabs.map(tab => tab.id === targetTab.id ? {
-          ...tab,
-          title: newTitle,
-          data: mergedData
-        } : tab);
+        const newTabs = prevTabs.map((tab) =>
+          tab.id === targetTab.id
+            ? {
+                ...tab,
+                title: newTitle,
+                data: mergedData,
+              }
+            : tab,
+        );
         persistTabs(newTabs);
         return newTabs;
       });
@@ -1136,94 +1351,163 @@ export default function MainApp() {
   }, [prestataireDetailData, appLocale, currentDocType, generateTabId]);
   const renderCurrentPage = () => {
     if (isCommunity && isProOnlyDocType(currentDocType)) {
-      return <ComingSoonPage title="Veritas Pro" description="This module is reserved for the Pro edition. See pricing to unlock all features." showProPricing />;
+      return (
+        <ComingSoonPage
+          title="Veritas Pro"
+          description="This module is reserved for the Pro edition. See pricing to unlock all features."
+          showProPricing
+        />
+      );
     }
     switch (currentDocType) {
       case "Home":
         return <HomePage onNavigate={handleDocSelect} isCommunity={isCommunity} />;
       case "Hardware":
-        return <EquipmentPage equipmentFilterParams={equipmentFilterParams} onNavigate={handleDocSelect} onFilterParamsConsumed={() => setEquipmentFilterParams(null)} />;
+        return (
+          <EquipmentPage
+            equipmentFilterParams={equipmentFilterParams}
+            onNavigate={handleDocSelect}
+            onFilterParamsConsumed={() => setEquipmentFilterParams(null)}
+          />
+        );
       case "Equipment":
-        return <EquipmentPage equipmentFilterParams={equipmentFilterParams} onNavigate={handleDocSelect} onFilterParamsConsumed={() => setEquipmentFilterParams(null)} />;
-      case "EquipmentDetail":
-        {
-          const activeEquipmentTab = tabs.find(tab => tab.id === activeTabId && tab.type === "EquipmentDetail");
-          const equipmentForDetail = activeEquipmentTab?.data ?? equipmentDetailData;
-          const equipmentDetailKey = activeEquipmentTab?.id || getEquipmentListKey(equipmentForDetail) || "equipment-detail";
-          return <EquipmentDetailPage key={equipmentDetailKey} equipment={equipmentForDetail} onNavigate={handleDocSelect} onBack={() => {
-            setCurrentDocType("Equipment");
-            setActiveTabId(null);
-          }} onUpdate={async updatedEquipment => {
-            if (!updatedEquipment) {
-              const tabIdToClose = activeEquipmentTab?.id || generateTabId("EquipmentDetail", equipmentForDetail);
-              handleTabClose(tabIdToClose);
+        return (
+          <EquipmentPage
+            equipmentFilterParams={equipmentFilterParams}
+            onNavigate={handleDocSelect}
+            onFilterParamsConsumed={() => setEquipmentFilterParams(null)}
+          />
+        );
+      case "EquipmentDetail": {
+        const activeEquipmentTab = tabs.find(
+          (tab) => tab.id === activeTabId && tab.type === "EquipmentDetail",
+        );
+        const equipmentForDetail = activeEquipmentTab?.data ?? equipmentDetailData;
+        const equipmentDetailKey =
+          activeEquipmentTab?.id || getEquipmentListKey(equipmentForDetail) || "equipment-detail";
+        return (
+          <EquipmentDetailPage
+            key={equipmentDetailKey}
+            equipment={equipmentForDetail}
+            onNavigate={handleDocSelect}
+            onBack={() => {
               setCurrentDocType("Equipment");
               setActiveTabId(null);
-              return;
-            }
-            setEquipmentDetailData(updatedEquipment);
-            const tabId = generateTabId("EquipmentDetail", updatedEquipment);
-            const newTitle = generateTabTitle("EquipmentDetail", updatedEquipment, appLocale);
-            updateTabTitle(tabId, newTitle);
-            setTabs(prevTabs => {
-              const newTabs = prevTabs.map(tab => tab.id === tabId ? {
-                ...tab,
-                data: updatedEquipment,
-                title: newTitle
-              } : tab);
-              persistTabs(newTabs, { immediate: true });
-              return newTabs;
-            });
-          }} />;
-        }
-      case "JobDetail":
-        {
-          const activeJobTab = tabs.find(tab => tab.id === activeTabId && tab.type === "JobDetail");
-          const jobForDetail = activeJobTab?.data ?? jobDetailData;
-          const jobDetailKey = activeJobTab?.id || jobForDetail?.id || "job-detail";
-          return <JobDetailPage key={jobDetailKey} jobData={jobForDetail} onNavigate={handleDocSelect} onUpdate={updatedJob => {
-            if (!updatedJob) return;
-            setJobDetailData(updatedJob);
-            const tabId = generateTabId("JobDetail", updatedJob);
-            const newTitle = generateTabTitle("JobDetail", updatedJob, appLocale);
-            updateTabTitle(tabId, newTitle);
-            setTabs(prevTabs => {
-              const newTabs = prevTabs.map(tab => tab.id === tabId ? {
-                ...tab,
-                data: updatedJob,
-                title: newTitle
-              } : tab);
-              persistTabs(newTabs, { immediate: true });
-              return newTabs;
-            });
-          }} />;
-        }
+            }}
+            onUpdate={async (updatedEquipment) => {
+              if (!updatedEquipment) {
+                const tabIdToClose =
+                  activeEquipmentTab?.id || generateTabId("EquipmentDetail", equipmentForDetail);
+                handleTabClose(tabIdToClose);
+                setCurrentDocType("Equipment");
+                setActiveTabId(null);
+                return;
+              }
+              setEquipmentDetailData(updatedEquipment);
+              const tabId = generateTabId("EquipmentDetail", updatedEquipment);
+              const newTitle = generateTabTitle("EquipmentDetail", updatedEquipment, appLocale);
+              updateTabTitle(tabId, newTitle);
+              setTabs((prevTabs) => {
+                const newTabs = prevTabs.map((tab) =>
+                  tab.id === tabId
+                    ? {
+                        ...tab,
+                        data: updatedEquipment,
+                        title: newTitle,
+                      }
+                    : tab,
+                );
+                persistTabs(newTabs, { immediate: true });
+                return newTabs;
+              });
+            }}
+          />
+        );
+      }
+      case "JobDetail": {
+        const activeJobTab = tabs.find((tab) => tab.id === activeTabId && tab.type === "JobDetail");
+        const jobForDetail = activeJobTab?.data ?? jobDetailData;
+        const jobDetailKey = activeJobTab?.id || jobForDetail?.id || "job-detail";
+        return (
+          <JobDetailPage
+            key={jobDetailKey}
+            jobData={jobForDetail}
+            onNavigate={handleDocSelect}
+            onUpdate={(updatedJob) => {
+              if (!updatedJob) return;
+              setJobDetailData(updatedJob);
+              const tabId = generateTabId("JobDetail", updatedJob);
+              const newTitle = generateTabTitle("JobDetail", updatedJob, appLocale);
+              updateTabTitle(tabId, newTitle);
+              setTabs((prevTabs) => {
+                const newTabs = prevTabs.map((tab) =>
+                  tab.id === tabId
+                    ? {
+                        ...tab,
+                        data: updatedJob,
+                        title: newTitle,
+                      }
+                    : tab,
+                );
+                persistTabs(newTabs, { immediate: true });
+                return newTabs;
+              });
+            }}
+          />
+        );
+      }
       case "Cybersecurite":
-        return <CybersecuritePage onNavigate={handleDocSelect} cybersecuriteParams={cybersecuriteParams} />;
+        return (
+          <CybersecuritePage
+            onNavigate={handleDocSelect}
+            cybersecuriteParams={cybersecuriteParams}
+          />
+        );
       case "Campaigns":
         return <CampaignsPage onNavigate={handleDocSelect} pageParams={campaignsParams} />;
       case "CampaignDetail":
-        return <CampaignDetailPage onNavigate={handleDocSelect} campaignData={campaignDetailData} />;
+        return (
+          <CampaignDetailPage onNavigate={handleDocSelect} campaignData={campaignDetailData} />
+        );
       case "AntivirusDetail":
-        return <AntivirusDetailPage onNavigate={handleDocSelect} antivirusData={antivirusDetailData} />;
-      case "InstanceDetail":
-        {
-          const activeInstanceTab = tabs.find(tab => tab.id === activeTabId && tab.type === "InstanceDetail");
-          const instanceForDetail = activeInstanceTab?.data || instanceDetailData;
-          const instanceDetailKey = generateTabId("InstanceDetail", instanceForDetail) || "instance-detail";
-          return <InstanceDetailPage key={instanceDetailKey} instanceData={instanceForDetail} onNavigate={handleDocSelect} onUpdate={updatedInstance => {
-            setInstanceDetailData(updatedInstance);
-            const tabId = generateTabId("InstanceDetail", updatedInstance);
-            const newTitle = generateTabTitle("InstanceDetail", updatedInstance, appLocale);
-            setTabs(prev => prev.map(tab => tab.id === tabId || tab.id === activeTabId && tab.type === "InstanceDetail" ? {
-              ...tab,
-              data: updatedInstance,
-              title: newTitle
-            } : tab));
-          }} />;
-        }
+        return (
+          <AntivirusDetailPage onNavigate={handleDocSelect} antivirusData={antivirusDetailData} />
+        );
+      case "InstanceDetail": {
+        const activeInstanceTab = tabs.find(
+          (tab) => tab.id === activeTabId && tab.type === "InstanceDetail",
+        );
+        const instanceForDetail = activeInstanceTab?.data || instanceDetailData;
+        const instanceDetailKey =
+          generateTabId("InstanceDetail", instanceForDetail) || "instance-detail";
+        return (
+          <InstanceDetailPage
+            key={instanceDetailKey}
+            instanceData={instanceForDetail}
+            onNavigate={handleDocSelect}
+            onUpdate={(updatedInstance) => {
+              setInstanceDetailData(updatedInstance);
+              const tabId = generateTabId("InstanceDetail", updatedInstance);
+              const newTitle = generateTabTitle("InstanceDetail", updatedInstance, appLocale);
+              setTabs((prev) =>
+                prev.map((tab) =>
+                  tab.id === tabId || (tab.id === activeTabId && tab.type === "InstanceDetail")
+                    ? {
+                        ...tab,
+                        data: updatedInstance,
+                        title: newTitle,
+                      }
+                    : tab,
+                ),
+              );
+            }}
+          />
+        );
+      }
       case "AntispamDetail":
-        return <AntispamDetailPage onNavigate={handleDocSelect} antispamData={antispamDetailData} />;
+        return (
+          <AntispamDetailPage onNavigate={handleDocSelect} antispamData={antispamDetailData} />
+        );
       case "TenantDetail":
         return <TenantDetailPage onNavigate={handleDocSelect} tenantData={tenantDetailData} />;
       case "Service":
@@ -1233,43 +1517,105 @@ export default function MainApp() {
       case "Dashboard":
         return <DashboardPage />;
       case "Ticket":
-        return <TicketPage onNavigate={handleDocSelect} pageParams={ticketPageParams} onPageParamsConsumed={() => setTicketPageParams(null)} />;
+        return (
+          <TicketPage
+            onNavigate={handleDocSelect}
+            pageParams={ticketPageParams}
+            onPageParamsConsumed={() => setTicketPageParams(null)}
+          />
+        );
       case "TicketCreate":
-        return <TicketCreatePage
-          key={ticketCreateData?.prefillSource === "supervision"
-            ? `supervision-${ticketCreateData?.supportFormId || "form"}-${ticketCreateData?.equipmentId || ""}-${String(ticketCreateData?.title || "").slice(0, 48)}`
-            : "ticket-create"}
-          onNavigate={handleDocSelect}
-          initialData={ticketCreateData}
-        />;
+        return (
+          <TicketCreatePage
+            key={
+              ticketCreateData?.prefillSource === "supervision"
+                ? `supervision-${ticketCreateData?.supportFormId || "form"}-${ticketCreateData?.equipmentId || ""}-${String(ticketCreateData?.title || "").slice(0, 48)}`
+                : "ticket-create"
+            }
+            onNavigate={handleDocSelect}
+            initialData={ticketCreateData}
+          />
+        );
       case "TicketSales":
-        return <TicketSalesPage onNavigate={handleDocSelect} pageParams={ticketSalesPageParams} onPageParamsConsumed={() => setTicketSalesPageParams(null)} />;
+        return (
+          <TicketSalesPage
+            onNavigate={handleDocSelect}
+            pageParams={ticketSalesPageParams}
+            onPageParamsConsumed={() => setTicketSalesPageParams(null)}
+          />
+        );
       case "TicketSalesCreate":
-        return <TicketSalesCreatePage onNavigate={handleDocSelect} initialData={ticketSalesCreateData} />;
+        return (
+          <TicketSalesCreatePage onNavigate={handleDocSelect} initialData={ticketSalesCreateData} />
+        );
       case "TicketSalesDetail":
-        return <TicketSalesDetailPage onNavigate={handleDocSelect} ticketData={{
-          ...(ticketDetailData || {}),
-          fromPage: ticketDetailData?.fromPage || "TicketSales",
-          ticketFamily: ticketDetailData?.ticketFamily || "sales"
-        }} />;
+        return (
+          <TicketSalesDetailPage
+            onNavigate={handleDocSelect}
+            ticketData={{
+              ...(ticketDetailData || {}),
+              fromPage: ticketDetailData?.fromPage || "TicketSales",
+              ticketFamily: ticketDetailData?.ticketFamily || "sales",
+            }}
+          />
+        );
       case "TicketDetail":
-        return <TicketDetailPage onNavigate={handleDocSelect} ticketData={ticketDetailData} onTicketNavFamilyChange={setTicketDetailNavFamily} />;
+        return (
+          <TicketDetailPage
+            onNavigate={handleDocSelect}
+            ticketData={ticketDetailData}
+            onTicketNavFamilyChange={setTicketDetailNavFamily}
+          />
+        );
       case "Contrat":
-        return <EnterprisesPage onNavigate={handleDocSelect} pageParams={contratPageParams} onPageParamsConsumed={() => setContratPageParams(null)} />;
+        return (
+          <EnterprisesPage
+            onNavigate={handleDocSelect}
+            pageParams={contratPageParams}
+            onPageParamsConsumed={() => setContratPageParams(null)}
+          />
+        );
       case "ContratDetail":
         return <EnterpriseDetailPage onNavigate={handleDocSelect} clientData={contratDetailData} />;
       case "ComputerFleetStats":
-        return <ComputerFleetStatsPage onNavigate={handleDocSelect} statsData={computerFleetStatsData} />;
+        return (
+          <ComputerFleetStatsPage onNavigate={handleDocSelect} statsData={computerFleetStatsData} />
+        );
       case "Contact":
-        return <ContactPage onNavigate={handleDocSelect} pageParams={contactPageParams} onPageParamsConsumed={() => setContactPageParams(null)} />;
+        return (
+          <ContactPage
+            onNavigate={handleDocSelect}
+            pageParams={contactPageParams}
+            onPageParamsConsumed={() => setContactPageParams(null)}
+          />
+        );
       case "ContactDetail":
         return <ContactDetailPage onNavigate={handleDocSelect} contactData={contactDetailData} />;
       case "Prestataire":
-        return <PrestatairePage onNavigate={handleDocSelect} pageParams={prestatairePageParams} onPageParamsConsumed={() => setPrestatairePageParams(null)} />;
+        return (
+          <PrestatairePage
+            onNavigate={handleDocSelect}
+            pageParams={prestatairePageParams}
+            onPageParamsConsumed={() => setPrestatairePageParams(null)}
+          />
+        );
       case "PrestataireDetail":
-        return <PrestataireDetailPage onNavigate={handleDocSelect} prestataireData={prestataireDetailData} />;
+        return (
+          <PrestataireDetailPage
+            onNavigate={handleDocSelect}
+            prestataireData={prestataireDetailData}
+          />
+        );
       case "Report":
-        return <RapportPage onNavigate={handleDocSelect} hasTabsBar={tabs.length > 0} onMonitoringReportGuardChange={handleMonitoringReportGuardChange} pageParams={reportPageParams} onPageParamsConsumed={() => setReportPageParams(null)} />;
+        return (
+          <RapportPage
+            onNavigate={handleDocSelect}
+            hasTabsBar={tabs.length > 0}
+            onMonitoringReportGuardChange={handleMonitoringReportGuardChange}
+            pageParams={reportPageParams}
+            onPageParamsConsumed={() => setReportPageParams(null)}
+          />
+        );
       case "DocumentsHub":
         return <DocumentsHubPage />;
       case "KnowledgeBase":
@@ -1277,58 +1623,87 @@ export default function MainApp() {
         return <KnowledgeBasePage onNavigate={handleDocSelect} />;
       case "EquipmentInventory":
         return <EquipmentInventoryPage onNavigate={handleDocSelect} />;
-      case "MonitoringDetail":
-        {
-          const activeMonitoringTab = tabs.find(tab => tab.id === activeTabId && tab.type === "MonitoringDetail");
-          const monitoringTabData = activeMonitoringTab?.data || null;
-          const initialStep = monitoringTabData?.step ?? 0;
-          const initialScrollY = typeof monitoringTabData?.scrollY === "number" ? monitoringTabData.scrollY : 0;
-          const initialConfig = monitoringTabData?.client ? {
-            client: monitoringTabData.client,
-            documentName: monitoringTabData.documentName
-          } : null;
-          const initialData = monitoringTabData?.data || {};
-          return <EphemeralMonitoringProvider initialConfig={initialConfig} initialData={initialData} refreshDraftStatus={refreshDraftStatus}>
-            <MonitoringRenderContent onNavigate={handleDocSelect} isFullscreen={false} initialGatePassed={monitoringTabData?.gatePassed || false} initialGoToSummary={monitoringTabData?.goToSummary || false} initialScrollY={initialScrollY} initialStep={initialStep} onMonitoringReportGuardChange={handleMonitoringReportGuardChange} onStateChange={state => {
-              const tabId = activeTabIdRef.current;
-              setTabs(prevTabs => {
-                const idx = prevTabs.findIndex(tab => tab.id === tabId && tab.type === "MonitoringDetail");
-                if (idx < 0) return prevTabs;
-                const prev = prevTabs[idx];
-                const nextData = {
-                  ...prev.data,
-                  ...state
-                };
-                if (
-                  prev.data?.step === nextData.step &&
-                  prev.data?.scrollY === nextData.scrollY &&
-                  prev.data?.gatePassed === nextData.gatePassed &&
-                  prev.data?.documentName === nextData.documentName &&
-                  prev.data?.client === nextData.client &&
-                  prev.data?.data === nextData.data
-                ) {
-                  return prevTabs;
-                }
-                const newTabs = prevTabs.slice();
-                newTabs[idx] = {
-                  ...prev,
-                  data: nextData
-                };
-                // Debounced: Monitoring payloads are huge; sync stringify freezes UI.
-                persistTabs(newTabs);
-                return newTabs;
-              });
-            }} />
-          </EphemeralMonitoringProvider>;
-        }
+      case "MonitoringDetail": {
+        const activeMonitoringTab = tabs.find(
+          (tab) => tab.id === activeTabId && tab.type === "MonitoringDetail",
+        );
+        const monitoringTabData = activeMonitoringTab?.data || null;
+        const initialStep = monitoringTabData?.step ?? 0;
+        const initialScrollY =
+          typeof monitoringTabData?.scrollY === "number" ? monitoringTabData.scrollY : 0;
+        const initialConfig = monitoringTabData?.client
+          ? {
+              client: monitoringTabData.client,
+              documentName: monitoringTabData.documentName,
+            }
+          : null;
+        const initialData = monitoringTabData?.data || {};
+        return (
+          <EphemeralMonitoringProvider
+            initialConfig={initialConfig}
+            initialData={initialData}
+            refreshDraftStatus={refreshDraftStatus}
+          >
+            <MonitoringRenderContent
+              onNavigate={handleDocSelect}
+              isFullscreen={false}
+              initialGatePassed={monitoringTabData?.gatePassed || false}
+              initialGoToSummary={monitoringTabData?.goToSummary || false}
+              initialScrollY={initialScrollY}
+              initialStep={initialStep}
+              onMonitoringReportGuardChange={handleMonitoringReportGuardChange}
+              onStateChange={(state) => {
+                const tabId = activeTabIdRef.current;
+                setTabs((prevTabs) => {
+                  const idx = prevTabs.findIndex(
+                    (tab) => tab.id === tabId && tab.type === "MonitoringDetail",
+                  );
+                  if (idx < 0) return prevTabs;
+                  const prev = prevTabs[idx];
+                  const nextData = {
+                    ...prev.data,
+                    ...state,
+                  };
+                  if (
+                    prev.data?.step === nextData.step &&
+                    prev.data?.scrollY === nextData.scrollY &&
+                    prev.data?.gatePassed === nextData.gatePassed &&
+                    prev.data?.documentName === nextData.documentName &&
+                    prev.data?.client === nextData.client &&
+                    prev.data?.data === nextData.data
+                  ) {
+                    return prevTabs;
+                  }
+                  const newTabs = prevTabs.slice();
+                  newTabs[idx] = {
+                    ...prev,
+                    data: nextData,
+                  };
+                  // Debounced: Monitoring payloads are huge; sync stringify freezes UI.
+                  persistTabs(newTabs);
+                  return newTabs;
+                });
+              }}
+            />
+          </EphemeralMonitoringProvider>
+        );
+      }
       case "Admin":
-        return <AdminPanel isCommunity={isCommunity} routeTab={adminTab} onInjectionRunningChange={handleInjectionRunningChange} onOpenPage={handleDocSelect} onRouteTabChange={tab => {
-          setAdminTab(tab);
-          pushAgentUrl("Admin", null, {
-            adminTab: tab,
-            replaceUrl: true
-          });
-        }} />;
+        return (
+          <AdminPanel
+            isCommunity={isCommunity}
+            routeTab={adminTab}
+            onInjectionRunningChange={handleInjectionRunningChange}
+            onOpenPage={handleDocSelect}
+            onRouteTabChange={(tab) => {
+              setAdminTab(tab);
+              pushAgentUrl("Admin", null, {
+                adminTab: tab,
+                replaceUrl: true,
+              });
+            }}
+          />
+        );
       case "ReportBug":
         return <ReportBugForm />;
       case "User":
@@ -1339,7 +1714,14 @@ export default function MainApp() {
         if (process.env.NODE_ENV === "production") return null;
         return <UiKitPage />;
       case "TabLauncher":
-        return <TabLauncherPage onNavigate={handleDocSelect} access={access} isCommunity={isCommunity} userRole={userRole} />;
+        return (
+          <TabLauncherPage
+            onNavigate={handleDocSelect}
+            access={access}
+            isCommunity={isCommunity}
+            userRole={userRole}
+          />
+        );
       default:
         return null;
     }
@@ -1350,28 +1732,85 @@ export default function MainApp() {
     if (currentDocType === "KnowledgeBaseArticle") return "KnowledgeBase";
     if (currentDocType === "TicketSalesDetail") return "TicketSales";
     if (currentDocType !== "TicketDetail") return currentDocType;
-    const family = ticketDetailNavFamily || ticketDetailData?.ticketFamily || (ticketDetailData?.fromPage === "TicketSales" ? "sales" : null);
+    const family =
+      ticketDetailNavFamily ||
+      ticketDetailData?.ticketFamily ||
+      (ticketDetailData?.fromPage === "TicketSales" ? "sales" : null);
     if (family === "sales" || family === "TicketSales") return "TicketSales";
     return "Ticket";
-  }, [currentDocType, ticketDetailNavFamily, ticketDetailData?.ticketFamily, ticketDetailData?.fromPage]);
-  return <div className={theme === "dark" ? "dark" : "light"}>
+  }, [
+    currentDocType,
+    ticketDetailNavFamily,
+    ticketDetailData?.ticketFamily,
+    ticketDetailData?.fromPage,
+  ]);
+  return (
+    <div className={theme === "dark" ? "dark" : "light"}>
       <AnimatePresence>
-        {showOnboardingWizard && !loading && user && <OnboardingWizard key="onboarding-wizard" step={onboardingStep} onStepChange={setOnboardingStep} onNavigate={handleDocSelect} onComplete={completeOnboarding} onPause={pauseOnboarding} />}
+        {showOnboardingWizard && !loading && user && (
+          <OnboardingWizard
+            key="onboarding-wizard"
+            step={onboardingStep}
+            onStepChange={setOnboardingStep}
+            onNavigate={handleDocSelect}
+            onComplete={completeOnboarding}
+            onPause={pauseOnboarding}
+          />
+        )}
       </AnimatePresence>
 
-      {showOnboardingResumeFab && !loading && user && <OnboardingResumeFab onClick={resumeOnboarding} />}
+      {showOnboardingResumeFab && !loading && user && (
+        <OnboardingResumeFab onClick={resumeOnboarding} />
+      )}
 
       <ProfilePreviewBanner onReturnToPermissions={handleReturnToPermissions} />
       <AgentImpersonationBanner />
 
-      <Sidebar current={sidebarCurrent} onSelect={handleDocSelect} onNavigate={handleDocSelect} onLogout={handleLogoutGuarded} user={user} userRole={userRole} profile={effectiveProfile} assignedProfiles={assignedProfiles} drafts={drafts} access={access} onCollapseChange={setSidebarCollapsed} sidebarGuideAutoStart={sidebarGuideAutoStart} layout={sidebarLayout} />
+      <Sidebar
+        current={sidebarCurrent}
+        onSelect={handleDocSelect}
+        onNavigate={handleDocSelect}
+        onLogout={handleLogoutGuarded}
+        user={user}
+        userRole={userRole}
+        profile={effectiveProfile}
+        assignedProfiles={assignedProfiles}
+        drafts={drafts}
+        access={access}
+        onCollapseChange={setSidebarCollapsed}
+        sidebarGuideAutoStart={sidebarGuideAutoStart}
+        layout={sidebarLayout}
+      />
 
-      <TabsBar tabs={tabs} activeTabId={activeTabId} onTabClick={handleTabClick} onTabClose={handleTabClose} onTabReorder={handleTabReorder} onSortTabs={tabs.length > 1 ? handleTabSort : undefined} onNewTab={showTabsBar ? handleOpenTabLauncher : undefined} launcherActive={currentDocType === "TabLauncher"} sidebarCollapsed={sidebarCollapsed} sidebarLayout={sidebarLayout} />
+      <TabsBar
+        tabs={tabs}
+        activeTabId={activeTabId}
+        onTabClick={handleTabClick}
+        onTabClose={handleTabClose}
+        onTabReorder={handleTabReorder}
+        onSortTabs={tabs.length > 1 ? handleTabSort : undefined}
+        onNewTab={showTabsBar ? handleOpenTabLauncher : undefined}
+        launcherActive={currentDocType === "TabLauncher"}
+        sidebarCollapsed={sidebarCollapsed}
+        sidebarLayout={sidebarLayout}
+      />
 
-      <ConfirmModal open={reportLeaveModalOpen} title={reportLeaveCopy.unsavedTitle} message={reportLeaveCopy.unsavedMessage} confirmLabel={reportLeaveCopy.leaveConfirm} cancelLabel={reportLeaveCopy.leaveCancel} icon="mdi:content-save-alert-outline" onClose={handleReportLeaveCancel} onConfirm={handleReportLeaveConfirm} />
+      <ConfirmModal
+        open={reportLeaveModalOpen}
+        title={reportLeaveCopy.unsavedTitle}
+        message={reportLeaveCopy.unsavedMessage}
+        confirmLabel={reportLeaveCopy.leaveConfirm}
+        cancelLabel={reportLeaveCopy.leaveCancel}
+        icon="mdi:content-save-alert-outline"
+        onClose={handleReportLeaveCancel}
+        onConfirm={handleReportLeaveConfirm}
+      />
 
-      <div className={`contentWrapper ${showTabsBar ? "withTabs" : ""} ${sidebarCollapsed && sidebarLayout !== "horizontal" ? "sidebarCollapsed" : ""} ${sidebarLayout === "horizontal" ? "sidebarTop" : ""}`}>
+      <div
+        className={`contentWrapper ${showTabsBar ? "withTabs" : ""} ${sidebarCollapsed && sidebarLayout !== "horizontal" ? "sidebarCollapsed" : ""} ${sidebarLayout === "horizontal" ? "sidebarTop" : ""}`}
+      >
         {currentDocType !== "Synth" && renderCurrentPage()}
       </div>
-    </div>;
+    </div>
+  );
 }

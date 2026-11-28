@@ -12,28 +12,28 @@ const DOMAINS_MODAL_COPY = {
     sections: {
       inventory: {
         label: "Domaines",
-        description: "Liste surveillée"
+        description: "Liste surveillée",
       },
       overview: {
         label: "Domaines",
-        description: "Pour ce client"
+        description: "Pour ce client",
       },
       provider: {
         label: "Intégration",
-        description: "Fournisseurs"
+        description: "Fournisseurs",
       },
       import: {
         label: "Importer depuis OVH",
-        description: "Sélectionner les domaines à rattacher"
+        description: "Sélectionner les domaines à rattacher",
       },
       guide: {
         label: "Guide",
-        description: "Obtenir les clés API"
+        description: "Obtenir les clés API",
       },
       manual: {
         label: "Saisie manuelle",
-        description: "Nom de domaine et expiration"
-      }
+        description: "Nom de domaine et expiration",
+      },
     },
     addChoice: {
       title: "Ajouter un nom de domaine",
@@ -43,33 +43,37 @@ const DOMAINS_MODAL_COPY = {
       manualAction: "Continuer",
       integrationTitle: "Via une intégration",
       integrationDesc: "Importer depuis un registrar connecté (OVH…).",
-      integrationAction: "Continuer"
+      integrationAction: "Continuer",
     },
     inventory: {
       title: "Domaines surveillés",
-      description: "Noms de domaine rattachés à cette entreprise."
+      description: "Noms de domaine rattachés à cette entreprise.",
     },
     empty: {
       addBtn: "Ajouter un domaine",
-      noneHint: "Ajoutez un domaine manuellement ou via une intégration."
+      noneHint: "Ajoutez un domaine manuellement ou via une intégration.",
     },
     meta: {
-      registrar: "Registrar"
+      registrar: "Registrar",
     },
     provider: {
       title: "Choisir une intégration",
       description: "Sélectionnez le registrar pour importer des domaines.",
       connectionTitle: "Connexion {provider}",
-      globalDetected: "Compte registrar global détecté en administration. Importez les domaines à rattacher à ce client.",
-      globalNotActive: "Le paramétrage global OVH n'est pas actif. Activez l'intégration en administration ou consultez le guide.",
+      globalDetected:
+        "Compte registrar global détecté en administration. Importez les domaines à rattacher à ce client.",
+      globalNotActive:
+        "Le paramétrage global OVH n'est pas actif. Activez l'intégration en administration ou consultez le guide.",
       globalAccountTitle: "Compte registrar global",
-      globalAccountDescActive: "Importer les domaines depuis le compte OVH configuré en administration.",
-      globalAccountDescInactive: "Activez OVH en administration pour utiliser le compte registrar global.",
+      globalAccountDescActive:
+        "Importer les domaines depuis le compte OVH configuré en administration.",
+      globalAccountDescInactive:
+        "Activez OVH en administration pour utiliser le compte registrar global.",
       importAction: "Importer",
       activateInAdmin: "À activer en administration",
       guideTitle: "Guide API OVH",
       guideDesc: "Étapes pour créer les clés API et activer l'intégration en administration.",
-      consult: "Consulter"
+      consult: "Consulter",
     },
     badges: {
       soon: "Bientôt",
@@ -79,7 +83,7 @@ const DOMAINS_MODAL_COPY = {
       selected: "Sélectionné",
       dnsZone: "Zone DNS",
       available: "Disponible",
-      manual: "Manuel"
+      manual: "Manuel",
     },
     overview: {
       title: "Domaines surveillés",
@@ -97,7 +101,7 @@ const DOMAINS_MODAL_COPY = {
       addHostBtn: "Ajouter un domaine",
       syncBtn: "Synchroniser les domaines OVH",
       syncBusy: "Synchronisation…",
-      syncEmpty: "Aucun domaine OVH à synchroniser"
+      syncEmpty: "Aucun domaine OVH à synchroniser",
     },
     manual: {
       title: "Ajout manuel",
@@ -108,11 +112,11 @@ const DOMAINS_MODAL_COPY = {
       domainNamePlaceholder: "exemple.fr",
       registrar: "Registrar (optionnel)",
       registrarPlaceholder: "Ex. Gandi, Ionos…",
-      expiration: "Date d'expiration"
+      expiration: "Date d'expiration",
     },
     manualProvider: {
       label: "Autre registrar",
-      description: "Enregistrement manuel sans synchronisation API."
+      description: "Enregistrement manuel sans synchronisation API.",
     },
     import: {
       title: "Importer depuis OVH",
@@ -124,30 +128,30 @@ const DOMAINS_MODAL_COPY = {
       clear: "Effacer",
       loading: "Chargement des domaines OVH…",
       empty: "Aucun domaine disponible dans le compte OVH.",
-      selectAria: "Sélectionner {domain}"
+      selectAria: "Sélectionner {domain}",
     },
     table: {
       selectionAria: "Sélection",
       domain: "Domaine",
       expiration: "Expiration",
       renewal: "Renouvellement",
-      state: "État"
+      state: "État",
     },
     renewal: {
       automatic: "Automatique",
-      manual: "Manuel"
+      manual: "Manuel",
     },
     renewalMode: {
       automatic: "Automatique",
       manual: "Manuel",
-      unknown: "Inconnu"
+      unknown: "Inconnu",
     },
     domainSummary: {
       fallbackLabel: "Domaine",
       expireOn: "Expire le {date}",
       autoRenew: "Renouvellement auto",
       manualRenew: "Renouvellement manuel",
-      dnsZone: "Zone DNS OVH"
+      dnsZone: "Zone DNS OVH",
     },
     counts: {
       domainOne: "{count} domaine",
@@ -157,18 +161,18 @@ const DOMAINS_MODAL_COPY = {
       monitoredOne: "{count} domaine surveillé",
       monitoredMany: "{count} domaines surveillés",
       selectedOne: "{count} sélectionné",
-      selectedMany: "{count} sélectionnés"
+      selectedMany: "{count} sélectionnés",
     },
     footer: {
       registrar: "Registrar : {provider}",
-      hostRequired: "Le nom de domaine est obligatoire"
+      hostRequired: "Le nom de domaine est obligatoire",
     },
     actions: {
       back: "Retour",
       attach: "Rattacher ({count})",
       attaching: "Import…",
       saveManual: "Enregistrer le domaine",
-      updateManual: "Mettre à jour"
+      updateManual: "Mettre à jour",
     },
     proFallback: "Cette intégration",
     comingSoon: "{provider} sera bientôt disponible dans Veritas.",
@@ -185,8 +189,8 @@ const DOMAINS_MODAL_COPY = {
       domainNameRequired: "Indiquez un nom de domaine.",
       domainDuplicate: "Ce nom de domaine est déjà enregistré pour ce client.",
       synced: "Noms de domaine synchronisés.",
-      syncError: "Échec de la synchronisation des domaines."
-    }
+      syncError: "Échec de la synchronisation des domaines.",
+    },
   },
   en: {
     bcp47: "en-GB",
@@ -199,28 +203,28 @@ const DOMAINS_MODAL_COPY = {
     sections: {
       inventory: {
         label: "Domains",
-        description: "Monitored list"
+        description: "Monitored list",
       },
       overview: {
         label: "Domains",
-        description: "For this client"
+        description: "For this client",
       },
       provider: {
         label: "Integration",
-        description: "Providers"
+        description: "Providers",
       },
       import: {
         label: "Import from OVH",
-        description: "Select domains to link"
+        description: "Select domains to link",
       },
       guide: {
         label: "Guide",
-        description: "Get API keys"
+        description: "Get API keys",
       },
       manual: {
         label: "Manual entry",
-        description: "Domain name and expiration"
-      }
+        description: "Domain name and expiration",
+      },
     },
     addChoice: {
       title: "Add a domain name",
@@ -230,33 +234,36 @@ const DOMAINS_MODAL_COPY = {
       manualAction: "Continue",
       integrationTitle: "Via an integration",
       integrationDesc: "Import from a connected registrar (OVH…).",
-      integrationAction: "Continue"
+      integrationAction: "Continue",
     },
     inventory: {
       title: "Monitored domains",
-      description: "Domain names linked to this company."
+      description: "Domain names linked to this company.",
     },
     empty: {
       addBtn: "Add a domain",
-      noneHint: "Add a domain manually or via an integration."
+      noneHint: "Add a domain manually or via an integration.",
     },
     meta: {
-      registrar: "Registrar"
+      registrar: "Registrar",
     },
     provider: {
       title: "Choose an integration",
       description: "Select the registrar to import domains from.",
       connectionTitle: "Connect {provider}",
-      globalDetected: "Global registrar account detected in administration. Import domains to link to this client.",
-      globalNotActive: "Global OVH setup is not active. Enable the integration in administration or read the guide.",
+      globalDetected:
+        "Global registrar account detected in administration. Import domains to link to this client.",
+      globalNotActive:
+        "Global OVH setup is not active. Enable the integration in administration or read the guide.",
       globalAccountTitle: "Global registrar account",
       globalAccountDescActive: "Import domains from the OVH account configured in administration.",
-      globalAccountDescInactive: "Enable OVH in administration to use the global registrar account.",
+      globalAccountDescInactive:
+        "Enable OVH in administration to use the global registrar account.",
       importAction: "Import",
       activateInAdmin: "Enable in administration",
       guideTitle: "OVH API guide",
       guideDesc: "Steps to create API keys and enable the integration in administration.",
-      consult: "View guide"
+      consult: "View guide",
     },
     badges: {
       soon: "Soon",
@@ -266,7 +273,7 @@ const DOMAINS_MODAL_COPY = {
       selected: "Selected",
       dnsZone: "DNS zone",
       available: "Available",
-      manual: "Manual"
+      manual: "Manual",
     },
     overview: {
       title: "Monitored domains",
@@ -284,7 +291,7 @@ const DOMAINS_MODAL_COPY = {
       addHostBtn: "Add a domain",
       syncBtn: "Sync OVH domains",
       syncBusy: "Syncing…",
-      syncEmpty: "No OVH domains to sync"
+      syncEmpty: "No OVH domains to sync",
     },
     manual: {
       title: "Manual entry",
@@ -295,11 +302,11 @@ const DOMAINS_MODAL_COPY = {
       domainNamePlaceholder: "example.com",
       registrar: "Registrar (optional)",
       registrarPlaceholder: "e.g. Gandi, Ionos…",
-      expiration: "Expiration date"
+      expiration: "Expiration date",
     },
     manualProvider: {
       label: "Other registrar",
-      description: "Manual entry without API sync."
+      description: "Manual entry without API sync.",
     },
     import: {
       title: "Import from OVH",
@@ -311,30 +318,30 @@ const DOMAINS_MODAL_COPY = {
       clear: "Clear",
       loading: "Loading OVH domains…",
       empty: "No domain available in the OVH account.",
-      selectAria: "Select {domain}"
+      selectAria: "Select {domain}",
     },
     table: {
       selectionAria: "Selection",
       domain: "Domain",
       expiration: "Expiration",
       renewal: "Renewal",
-      state: "Status"
+      state: "Status",
     },
     renewal: {
       automatic: "Automatic",
-      manual: "Manual"
+      manual: "Manual",
     },
     renewalMode: {
       automatic: "Automatic",
       manual: "Manual",
-      unknown: "Unknown"
+      unknown: "Unknown",
     },
     domainSummary: {
       fallbackLabel: "Domain",
       expireOn: "Expires on {date}",
       autoRenew: "Auto renewal",
       manualRenew: "Manual renewal",
-      dnsZone: "OVH DNS zone"
+      dnsZone: "OVH DNS zone",
     },
     counts: {
       domainOne: "{count} domain",
@@ -344,18 +351,18 @@ const DOMAINS_MODAL_COPY = {
       monitoredOne: "{count} monitored domain",
       monitoredMany: "{count} monitored domains",
       selectedOne: "{count} selected",
-      selectedMany: "{count} selected"
+      selectedMany: "{count} selected",
     },
     footer: {
       registrar: "Registrar: {provider}",
-      hostRequired: "Domain name is required"
+      hostRequired: "Domain name is required",
     },
     actions: {
       back: "Back",
       attach: "Link ({count})",
       attaching: "Importing…",
       saveManual: "Save domain",
-      updateManual: "Update"
+      updateManual: "Update",
     },
     proFallback: "This integration",
     comingSoon: "{provider} will be available in Veritas soon.",
@@ -370,8 +377,8 @@ const DOMAINS_MODAL_COPY = {
       deleteError: "Error while deleting.",
       domainNotFound: "Domain not found.",
       synced: "Domain names synchronized.",
-      syncError: "Domain synchronization failed."
-    }
+      syncError: "Domain synchronization failed.",
+    },
   },
   de: {
     bcp47: "de-DE",
@@ -384,28 +391,28 @@ const DOMAINS_MODAL_COPY = {
     sections: {
       overview: {
         label: "Gespeicherte Lösung",
-        description: "Für diesen Kunden"
+        description: "Für diesen Kunden",
       },
       provider: {
         label: "Konfigurierbare Lösung",
-        description: "Anbieter"
+        description: "Anbieter",
       },
       import: {
         label: "Import aus OVH",
-        description: "Zu verknüpfende Domains auswählen"
+        description: "Zu verknüpfende Domains auswählen",
       },
       guide: {
         label: "Anleitung",
-        description: "API-Schlüssel erhalten"
+        description: "API-Schlüssel erhalten",
       },
       manual: {
         label: "Manuelle Eingabe",
-        description: "Domainname und Ablauf"
+        description: "Domainname und Ablauf",
       },
       inventory: {
         label: "Domains",
-        description: "Überwachte Liste"
-      }
+        description: "Überwachte Liste",
+      },
     },
     addChoice: {
       title: "Domain hinzufügen",
@@ -415,33 +422,38 @@ const DOMAINS_MODAL_COPY = {
       manualAction: "Weiter",
       integrationTitle: "Über eine Integration",
       integrationDesc: "Aus einem verbundenen Registrar importieren (OVH…).",
-      integrationAction: "Weiter"
+      integrationAction: "Weiter",
     },
     inventory: {
       title: "Überwachte Domains",
-      description: "Mit diesem Unternehmen verknüpfte Domains."
+      description: "Mit diesem Unternehmen verknüpfte Domains.",
     },
     empty: {
       addBtn: "Domain hinzufügen",
-      noneHint: "Domain manuell oder über eine Integration hinzufügen."
+      noneHint: "Domain manuell oder über eine Integration hinzufügen.",
     },
     meta: {
-      registrar: "Registrar"
+      registrar: "Registrar",
     },
     provider: {
       title: "Integration wählen",
       description: "Registrar zum Importieren von Domains auswählen.",
       connectionTitle: "Verbindung {provider}",
-      globalDetected: "Globales Registrar-Konto in der Administration erkannt. Importieren Sie Domains zur Verknüpfung mit diesem Kunden.",
-      globalNotActive: "Die globale OVH-Konfiguration ist nicht aktiv. Aktivieren Sie die Integration in der Administration oder lesen Sie die Anleitung.",
+      globalDetected:
+        "Globales Registrar-Konto in der Administration erkannt. Importieren Sie Domains zur Verknüpfung mit diesem Kunden.",
+      globalNotActive:
+        "Die globale OVH-Konfiguration ist nicht aktiv. Aktivieren Sie die Integration in der Administration oder lesen Sie die Anleitung.",
       globalAccountTitle: "Globales Registrar-Konto",
-      globalAccountDescActive: "Domains aus dem in der Administration konfigurierten OVH-Konto importieren.",
-      globalAccountDescInactive: "Aktivieren Sie OVH in der Administration, um das globale Registrar-Konto zu nutzen.",
+      globalAccountDescActive:
+        "Domains aus dem in der Administration konfigurierten OVH-Konto importieren.",
+      globalAccountDescInactive:
+        "Aktivieren Sie OVH in der Administration, um das globale Registrar-Konto zu nutzen.",
       importAction: "Importieren",
       activateInAdmin: "In Administration aktivieren",
       guideTitle: "OVH-API-Anleitung",
-      guideDesc: "Schritte zum Erstellen von API-Schlüsseln und Aktivieren der Integration in der Administration.",
-      consult: "Anleitung ansehen"
+      guideDesc:
+        "Schritte zum Erstellen von API-Schlüsseln und Aktivieren der Integration in der Administration.",
+      consult: "Anleitung ansehen",
     },
     badges: {
       soon: "Demnächst",
@@ -451,7 +463,7 @@ const DOMAINS_MODAL_COPY = {
       selected: "Ausgewählt",
       dnsZone: "DNS-Zone",
       available: "Verfügbar",
-      manual: "Manuell"
+      manual: "Manuell",
     },
     overview: {
       title: "Gespeicherte Lösung",
@@ -465,7 +477,7 @@ const DOMAINS_MODAL_COPY = {
       removeAria: "{label} entfernen",
       removeTitle: "Entfernen",
       editTitle: "Bearbeiten",
-      editAria: "{label} bearbeiten"
+      editAria: "{label} bearbeiten",
     },
     manual: {
       title: "Manuelle Eingabe",
@@ -476,15 +488,16 @@ const DOMAINS_MODAL_COPY = {
       domainNamePlaceholder: "beispiel.de",
       registrar: "Registrar (optional)",
       registrarPlaceholder: "z. B. Gandi, Ionos…",
-      expiration: "Ablaufdatum"
+      expiration: "Ablaufdatum",
     },
     manualProvider: {
       label: "Anderer Registrar",
-      description: "Manuelle Erfassung ohne API-Synchronisation."
+      description: "Manuelle Erfassung ohne API-Synchronisation.",
     },
     import: {
       title: "Import aus OVH",
-      description: "Wählen Sie OVH-Domains aus, die mit diesem Unternehmen verknüpft werden sollen.",
+      description:
+        "Wählen Sie OVH-Domains aus, die mit diesem Unternehmen verknüpft werden sollen.",
       hint: "Optimiertes Laden (nur Ablauf und Verlängerung). « Aktualisieren » erzwingt eine neue Synchronisation mit OVH.",
       searchPlaceholder: "Domain suchen…",
       refresh: "Aktualisieren",
@@ -492,30 +505,30 @@ const DOMAINS_MODAL_COPY = {
       clear: "Leeren",
       loading: "OVH-Domains werden geladen…",
       empty: "Keine Domain im OVH-Konto verfügbar.",
-      selectAria: "{domain} auswählen"
+      selectAria: "{domain} auswählen",
     },
     table: {
       selectionAria: "Auswahl",
       domain: "Domain",
       expiration: "Ablauf",
       renewal: "Verlängerung",
-      state: "Status"
+      state: "Status",
     },
     renewal: {
       automatic: "Automatisch",
-      manual: "Manuell"
+      manual: "Manuell",
     },
     renewalMode: {
       automatic: "Automatisch",
       manual: "Manuell",
-      unknown: "Unbekannt"
+      unknown: "Unbekannt",
     },
     domainSummary: {
       fallbackLabel: "Domain",
       expireOn: "Läuft ab am {date}",
       autoRenew: "Auto-Verlängerung",
       manualRenew: "Manuelle Verlängerung",
-      dnsZone: "OVH-DNS-Zone"
+      dnsZone: "OVH-DNS-Zone",
     },
     counts: {
       domainOne: "{count} Domain",
@@ -525,17 +538,17 @@ const DOMAINS_MODAL_COPY = {
       monitoredOne: "{count} überwachte Domain",
       monitoredMany: "{count} überwachte Domains",
       selectedOne: "{count} ausgewählt",
-      selectedMany: "{count} ausgewählt"
+      selectedMany: "{count} ausgewählt",
     },
     footer: {
-      registrar: "Registrar: {provider}"
+      registrar: "Registrar: {provider}",
     },
     actions: {
       back: "Zurück",
       attach: "Verknüpfen ({count})",
       attaching: "Import…",
       saveManual: "Domain speichern",
-      updateManual: "Aktualisieren"
+      updateManual: "Aktualisieren",
     },
     proFallback: "Diese Integration",
     comingSoon: "{provider} wird bald in Veritas verfügbar sein.",
@@ -548,8 +561,8 @@ const DOMAINS_MODAL_COPY = {
       removed: "Domain entfernt.",
       manualSaved: "Domainname gespeichert.",
       deleteError: "Fehler beim Löschen.",
-      domainNotFound: "Domain nicht gefunden."
-    }
+      domainNotFound: "Domain nicht gefunden.",
+    },
   },
   it: {
     bcp47: "it-IT",
@@ -562,28 +575,28 @@ const DOMAINS_MODAL_COPY = {
     sections: {
       overview: {
         label: "Soluzione registrata",
-        description: "Per questo cliente"
+        description: "Per questo cliente",
       },
       provider: {
         label: "Soluzione configurabile",
-        description: "Fornitori"
+        description: "Fornitori",
       },
       import: {
         label: "Importa da OVH",
-        description: "Seleziona i domini da collegare"
+        description: "Seleziona i domini da collegare",
       },
       guide: {
         label: "Guida",
-        description: "Ottieni le chiavi API"
+        description: "Ottieni le chiavi API",
       },
       manual: {
         label: "Inserimento manuale",
-        description: "Nome di dominio e scadenza"
+        description: "Nome di dominio e scadenza",
       },
       inventory: {
         label: "Domini",
-        description: "Elenco monitorato"
-      }
+        description: "Elenco monitorato",
+      },
     },
     addChoice: {
       title: "Aggiungi un dominio",
@@ -593,33 +606,36 @@ const DOMAINS_MODAL_COPY = {
       manualAction: "Continua",
       integrationTitle: "Tramite integrazione",
       integrationDesc: "Importa da un registrar collegato (OVH…).",
-      integrationAction: "Continua"
+      integrationAction: "Continua",
     },
     inventory: {
       title: "Domini monitorati",
-      description: "Nomi di dominio collegati a questa azienda."
+      description: "Nomi di dominio collegati a questa azienda.",
     },
     empty: {
       addBtn: "Aggiungi dominio",
-      noneHint: "Aggiungi un dominio manualmente o tramite integrazione."
+      noneHint: "Aggiungi un dominio manualmente o tramite integrazione.",
     },
     meta: {
-      registrar: "Registrar"
+      registrar: "Registrar",
     },
     provider: {
       title: "Scegli un'integrazione",
       description: "Seleziona il registrar da cui importare i domini.",
       connectionTitle: "Connessione {provider}",
-      globalDetected: "Account registrar globale rilevato in amministrazione. Importa i domini da collegare a questo cliente.",
-      globalNotActive: "La configurazione globale OVH non è attiva. Attiva l'integrazione in amministrazione o consulta la guida.",
+      globalDetected:
+        "Account registrar globale rilevato in amministrazione. Importa i domini da collegare a questo cliente.",
+      globalNotActive:
+        "La configurazione globale OVH non è attiva. Attiva l'integrazione in amministrazione o consulta la guida.",
       globalAccountTitle: "Account registrar globale",
       globalAccountDescActive: "Importa i domini dall'account OVH configurato in amministrazione.",
-      globalAccountDescInactive: "Attiva OVH in amministrazione per usare l'account registrar globale.",
+      globalAccountDescInactive:
+        "Attiva OVH in amministrazione per usare l'account registrar globale.",
       importAction: "Importa",
       activateInAdmin: "Da attivare in amministrazione",
       guideTitle: "Guida API OVH",
       guideDesc: "Passaggi per creare le chiavi API e attivare l'integrazione in amministrazione.",
-      consult: "Consulta"
+      consult: "Consulta",
     },
     badges: {
       soon: "Presto",
@@ -629,7 +645,7 @@ const DOMAINS_MODAL_COPY = {
       selected: "Selezionato",
       dnsZone: "Zona DNS",
       available: "Disponibile",
-      manual: "Manuale"
+      manual: "Manuale",
     },
     overview: {
       title: "Soluzione registrata",
@@ -643,7 +659,7 @@ const DOMAINS_MODAL_COPY = {
       removeAria: "Rimuovi {label}",
       removeTitle: "Rimuovi",
       editTitle: "Modifica",
-      editAria: "Modifica {label}"
+      editAria: "Modifica {label}",
     },
     manual: {
       title: "Inserimento manuale",
@@ -654,11 +670,11 @@ const DOMAINS_MODAL_COPY = {
       domainNamePlaceholder: "esempio.it",
       registrar: "Registrar (opzionale)",
       registrarPlaceholder: "Es. Gandi, Ionos…",
-      expiration: "Data di scadenza"
+      expiration: "Data di scadenza",
     },
     manualProvider: {
       label: "Altro registrar",
-      description: "Registrazione manuale senza sincronizzazione API."
+      description: "Registrazione manuale senza sincronizzazione API.",
     },
     import: {
       title: "Importa da OVH",
@@ -670,30 +686,30 @@ const DOMAINS_MODAL_COPY = {
       clear: "Cancella",
       loading: "Caricamento domini OVH…",
       empty: "Nessun dominio disponibile nell'account OVH.",
-      selectAria: "Seleziona {domain}"
+      selectAria: "Seleziona {domain}",
     },
     table: {
       selectionAria: "Selezione",
       domain: "Dominio",
       expiration: "Scadenza",
       renewal: "Rinnovo",
-      state: "Stato"
+      state: "Stato",
     },
     renewal: {
       automatic: "Automatico",
-      manual: "Manuale"
+      manual: "Manuale",
     },
     renewalMode: {
       automatic: "Automatico",
       manual: "Manuale",
-      unknown: "Sconosciuto"
+      unknown: "Sconosciuto",
     },
     domainSummary: {
       fallbackLabel: "Dominio",
       expireOn: "Scade il {date}",
       autoRenew: "Rinnovo automatico",
       manualRenew: "Rinnovo manuale",
-      dnsZone: "Zona DNS OVH"
+      dnsZone: "Zona DNS OVH",
     },
     counts: {
       domainOne: "{count} dominio",
@@ -703,17 +719,17 @@ const DOMAINS_MODAL_COPY = {
       monitoredOne: "{count} dominio monitorato",
       monitoredMany: "{count} domini monitorati",
       selectedOne: "{count} selezionato",
-      selectedMany: "{count} selezionati"
+      selectedMany: "{count} selezionati",
     },
     footer: {
-      registrar: "Registrar: {provider}"
+      registrar: "Registrar: {provider}",
     },
     actions: {
       back: "Indietro",
       attach: "Collega ({count})",
       attaching: "Importazione…",
       saveManual: "Salva dominio",
-      updateManual: "Aggiorna"
+      updateManual: "Aggiorna",
     },
     proFallback: "Questa integrazione",
     comingSoon: "{provider} sarà presto disponibile in Veritas.",
@@ -726,8 +742,8 @@ const DOMAINS_MODAL_COPY = {
       removed: "Dominio rimosso.",
       manualSaved: "Nome di dominio salvato.",
       deleteError: "Errore durante l'eliminazione.",
-      domainNotFound: "Dominio non trovato."
-    }
+      domainNotFound: "Dominio non trovato.",
+    },
   },
   es: {
     bcp47: "es-ES",
@@ -740,28 +756,28 @@ const DOMAINS_MODAL_COPY = {
     sections: {
       overview: {
         label: "Solución registrada",
-        description: "Para este cliente"
+        description: "Para este cliente",
       },
       provider: {
         label: "Solución configurable",
-        description: "Proveedores"
+        description: "Proveedores",
       },
       import: {
         label: "Importar desde OVH",
-        description: "Seleccionar dominios para vincular"
+        description: "Seleccionar dominios para vincular",
       },
       guide: {
         label: "Guía",
-        description: "Obtener claves API"
+        description: "Obtener claves API",
       },
       manual: {
         label: "Entrada manual",
-        description: "Nombre de dominio y vencimiento"
+        description: "Nombre de dominio y vencimiento",
       },
       inventory: {
         label: "Dominios",
-        description: "Lista supervisada"
-      }
+        description: "Lista supervisada",
+      },
     },
     addChoice: {
       title: "Añadir un dominio",
@@ -771,33 +787,37 @@ const DOMAINS_MODAL_COPY = {
       manualAction: "Continuar",
       integrationTitle: "Mediante una integración",
       integrationDesc: "Importar desde un registrador conectado (OVH…).",
-      integrationAction: "Continuar"
+      integrationAction: "Continuar",
     },
     inventory: {
       title: "Dominios supervisados",
-      description: "Nombres de dominio vinculados a esta empresa."
+      description: "Nombres de dominio vinculados a esta empresa.",
     },
     empty: {
       addBtn: "Añadir dominio",
-      noneHint: "Añada un dominio manualmente o mediante una integración."
+      noneHint: "Añada un dominio manualmente o mediante una integración.",
     },
     meta: {
-      registrar: "Registrador"
+      registrar: "Registrador",
     },
     provider: {
       title: "Elegir una integración",
       description: "Seleccione el registrador para importar dominios.",
       connectionTitle: "Conexión {provider}",
-      globalDetected: "Cuenta registrar global detectada en administración. Importe dominios para vincularlos a este cliente.",
-      globalNotActive: "La configuración global de OVH no está activa. Active la integración en administración o consulte la guía.",
+      globalDetected:
+        "Cuenta registrar global detectada en administración. Importe dominios para vincularlos a este cliente.",
+      globalNotActive:
+        "La configuración global de OVH no está activa. Active la integración en administración o consulte la guía.",
       globalAccountTitle: "Cuenta registrar global",
-      globalAccountDescActive: "Importar dominios desde la cuenta OVH configurada en administración.",
-      globalAccountDescInactive: "Active OVH en administración para usar la cuenta registrar global.",
+      globalAccountDescActive:
+        "Importar dominios desde la cuenta OVH configurada en administración.",
+      globalAccountDescInactive:
+        "Active OVH en administración para usar la cuenta registrar global.",
       importAction: "Importar",
       activateInAdmin: "Activar en administración",
       guideTitle: "Guía API OVH",
       guideDesc: "Pasos para crear claves API y activar la integración en administración.",
-      consult: "Consultar"
+      consult: "Consultar",
     },
     badges: {
       soon: "Pronto",
@@ -807,7 +827,7 @@ const DOMAINS_MODAL_COPY = {
       selected: "Seleccionado",
       dnsZone: "Zona DNS",
       available: "Disponible",
-      manual: "Manual"
+      manual: "Manual",
     },
     overview: {
       title: "Solución registrada",
@@ -821,7 +841,7 @@ const DOMAINS_MODAL_COPY = {
       removeAria: "Retirar {label}",
       removeTitle: "Retirar",
       editTitle: "Editar",
-      editAria: "Editar {label}"
+      editAria: "Editar {label}",
     },
     manual: {
       title: "Entrada manual",
@@ -832,11 +852,11 @@ const DOMAINS_MODAL_COPY = {
       domainNamePlaceholder: "ejemplo.es",
       registrar: "Registrar (opcional)",
       registrarPlaceholder: "Ej. Gandi, Ionos…",
-      expiration: "Fecha de vencimiento"
+      expiration: "Fecha de vencimiento",
     },
     manualProvider: {
       label: "Otro registrar",
-      description: "Registro manual sin sincronización API."
+      description: "Registro manual sin sincronización API.",
     },
     import: {
       title: "Importar desde OVH",
@@ -848,30 +868,30 @@ const DOMAINS_MODAL_COPY = {
       clear: "Borrar",
       loading: "Cargando dominios OVH…",
       empty: "Ningún dominio disponible en la cuenta OVH.",
-      selectAria: "Seleccionar {domain}"
+      selectAria: "Seleccionar {domain}",
     },
     table: {
       selectionAria: "Selección",
       domain: "Dominio",
       expiration: "Vencimiento",
       renewal: "Renovación",
-      state: "Estado"
+      state: "Estado",
     },
     renewal: {
       automatic: "Automático",
-      manual: "Manual"
+      manual: "Manual",
     },
     renewalMode: {
       automatic: "Automático",
       manual: "Manual",
-      unknown: "Desconocido"
+      unknown: "Desconocido",
     },
     domainSummary: {
       fallbackLabel: "Dominio",
       expireOn: "Vence el {date}",
       autoRenew: "Renovación automática",
       manualRenew: "Renovación manual",
-      dnsZone: "Zona DNS OVH"
+      dnsZone: "Zona DNS OVH",
     },
     counts: {
       domainOne: "{count} dominio",
@@ -881,17 +901,17 @@ const DOMAINS_MODAL_COPY = {
       monitoredOne: "{count} dominio supervisado",
       monitoredMany: "{count} dominios supervisados",
       selectedOne: "{count} seleccionado",
-      selectedMany: "{count} seleccionados"
+      selectedMany: "{count} seleccionados",
     },
     footer: {
-      registrar: "Registrar: {provider}"
+      registrar: "Registrar: {provider}",
     },
     actions: {
       back: "Volver",
       attach: "Vincular ({count})",
       attaching: "Importando…",
       saveManual: "Guardar dominio",
-      updateManual: "Actualizar"
+      updateManual: "Actualizar",
     },
     proFallback: "Esta integración",
     comingSoon: "{provider} estará disponible pronto en Veritas.",
@@ -904,40 +924,42 @@ const DOMAINS_MODAL_COPY = {
       removed: "Dominio retirado.",
       manualSaved: "Nombre de dominio guardado.",
       deleteError: "Error al eliminar.",
-      domainNotFound: "Dominio no encontrado."
-    }
-  }
+      domainNotFound: "Dominio no encontrado.",
+    },
+  },
 };
 const NAV_ICONS = {
   overview: "mdi:view-list-outline",
   provider: "mdi:web",
   import: "mdi:cloud-download-outline",
   guide: "mdi:book-open-outline",
-  manual: "mdi:form-textbox"
+  manual: "mdi:form-textbox",
 };
-function buildNavSections(t, {
-  selectedProviderId,
-  globalConfigured = false,
-  showProviderGuide = false
-}) {
-  const sections = [{
-    id: "overview",
-    label: t.sections.overview.label,
-    description: t.sections.overview.description,
-    icon: NAV_ICONS.overview
-  }, {
-    id: "provider",
-    label: t.sections.provider.label,
-    description: t.sections.provider.description,
-    icon: NAV_ICONS.provider
-  }];
+function buildNavSections(
+  t,
+  { selectedProviderId, globalConfigured = false, showProviderGuide = false },
+) {
+  const sections = [
+    {
+      id: "overview",
+      label: t.sections.overview.label,
+      description: t.sections.overview.description,
+      icon: NAV_ICONS.overview,
+    },
+    {
+      id: "provider",
+      label: t.sections.provider.label,
+      description: t.sections.provider.description,
+      icon: NAV_ICONS.provider,
+    },
+  ];
   const provider = getDnsProvider(selectedProviderId);
   if (selectedProviderId === "ovh" && provider?.supportsGlobal && globalConfigured) {
     sections.push({
       id: "import",
       label: t.sections.import.label,
       description: t.sections.import.description,
-      icon: NAV_ICONS.import
+      icon: NAV_ICONS.import,
     });
   }
   if (showProviderGuide && selectedProviderId === "ovh") {
@@ -945,7 +967,7 @@ function buildNavSections(t, {
       id: "guide",
       label: t.sections.guide.label,
       description: t.sections.guide.description,
-      icon: NAV_ICONS.guide
+      icon: NAV_ICONS.guide,
     });
   }
   if (selectedProviderId === "manual") {
@@ -953,7 +975,7 @@ function buildNavSections(t, {
       id: "manual",
       label: t.sections.manual.label,
       description: t.sections.manual.description,
-      icon: NAV_ICONS.manual
+      icon: NAV_ICONS.manual,
     });
   }
   return sections;
@@ -969,28 +991,28 @@ function formatDomainCount(t, count, variant = "plain") {
     template = plural ? t.counts.domainMany : t.counts.domainOne;
   }
   return interpolate(template, {
-    count: String(count)
+    count: String(count),
   });
 }
 function formatSelectedCount(t, count) {
   const template = count > 1 ? t.counts.selectedMany : t.counts.selectedOne;
   return interpolate(template, {
-    count: String(count)
+    count: String(count),
   });
 }
 export function getDomainsModalCopy(locale) {
   const t = pickLocaleMessages(DOMAINS_MODAL_COPY, locale);
   return {
     ...t,
-    navSections: params => buildNavSections(t, params),
+    navSections: (params) => buildNavSections(t, params),
     renewalModeLabels: t.renewalMode,
-    formatRenewalModeLabel: mode => {
+    formatRenewalModeLabel: (mode) => {
       if (mode === "automatic") return t.renewalMode.automatic;
       if (mode === "manual") return t.renewalMode.manual;
       return t.renewalMode.unknown;
     },
     formatDomainCount: (count, variant) => formatDomainCount(t, count, variant),
-    formatSelectedCount: count => formatSelectedCount(t, count),
+    formatSelectedCount: (count) => formatSelectedCount(t, count),
     formatImportSummary: (total, selected) => {
       let summary = formatDomainCount(t, total, "ovh");
       if (selected > 0) {
@@ -998,36 +1020,51 @@ export function getDomainsModalCopy(locale) {
       }
       return summary;
     },
-    formatMonitoredCount: count => formatDomainCount(t, count, "monitored"),
-    formatExpireOn: date => interpolate(t.domainSummary.expireOn, {
-      date: new Date(date).toLocaleDateString(t.bcp47)
-    }),
-    formatConnectionTitle: provider => interpolate(t.provider.connectionTitle, {
-      provider
-    }),
-    formatRegistrarFooter: provider => interpolate(t.footer.registrar, {
-      provider
-    }),
-    formatComingSoon: provider => interpolate(t.comingSoon, {
-      provider
-    }),
-    formatImportSuccess: count => interpolate(t.toasts.importSuccess, {
-      count: String(count)
-    }),
-    formatRemoveAria: label => interpolate(t.overview.removeAria, {
-      label
-    }),
-    formatEditAria: label => interpolate(t.overview.editAria, {
-      label
-    }),
-    formatSelectAria: domain => interpolate(t.import.selectAria, {
-      domain
-    }),
-    formatModeLabel: mode => interpolate(t.overview.modeLabel, {
-      mode: mode === "automatic" ? t.renewalMode.automatic : mode === "manual" ? t.renewalMode.manual : t.renewalMode.unknown
-    }),
-    formatAttachAction: count => interpolate(t.actions.attach, {
-      count: String(count)
-    })
+    formatMonitoredCount: (count) => formatDomainCount(t, count, "monitored"),
+    formatExpireOn: (date) =>
+      interpolate(t.domainSummary.expireOn, {
+        date: new Date(date).toLocaleDateString(t.bcp47),
+      }),
+    formatConnectionTitle: (provider) =>
+      interpolate(t.provider.connectionTitle, {
+        provider,
+      }),
+    formatRegistrarFooter: (provider) =>
+      interpolate(t.footer.registrar, {
+        provider,
+      }),
+    formatComingSoon: (provider) =>
+      interpolate(t.comingSoon, {
+        provider,
+      }),
+    formatImportSuccess: (count) =>
+      interpolate(t.toasts.importSuccess, {
+        count: String(count),
+      }),
+    formatRemoveAria: (label) =>
+      interpolate(t.overview.removeAria, {
+        label,
+      }),
+    formatEditAria: (label) =>
+      interpolate(t.overview.editAria, {
+        label,
+      }),
+    formatSelectAria: (domain) =>
+      interpolate(t.import.selectAria, {
+        domain,
+      }),
+    formatModeLabel: (mode) =>
+      interpolate(t.overview.modeLabel, {
+        mode:
+          mode === "automatic"
+            ? t.renewalMode.automatic
+            : mode === "manual"
+              ? t.renewalMode.manual
+              : t.renewalMode.unknown,
+      }),
+    formatAttachAction: (count) =>
+      interpolate(t.actions.attach, {
+        count: String(count),
+      }),
   };
 }

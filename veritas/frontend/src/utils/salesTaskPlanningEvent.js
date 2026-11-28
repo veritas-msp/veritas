@@ -15,10 +15,13 @@ function encodeMeta(obj) {
   }
 }
 
-export function serializeSalesTaskEventDescription(note, { ticketId, ticketNumber, pmTaskId, kind, assignedUserIds } = {}) {
+export function serializeSalesTaskEventDescription(
+  note,
+  { ticketId, ticketNumber, pmTaskId, kind, assignedUserIds } = {},
+) {
   const cleanNote = String(note || "").trim();
   const assigneeIds = Array.isArray(assignedUserIds)
-    ? assignedUserIds.map(id => String(id || "").trim()).filter(Boolean)
+    ? assignedUserIds.map((id) => String(id || "").trim()).filter(Boolean)
     : [];
   const meta = {
     salesPmTask: true,
@@ -26,7 +29,7 @@ export function serializeSalesTaskEventDescription(note, { ticketId, ticketNumbe
     ticketId: ticketId ? String(ticketId) : null,
     ticketNumber: ticketNumber != null && ticketNumber !== "" ? String(ticketNumber) : null,
     kind: kind ? String(kind) : null,
-    ...(assigneeIds.length > 0 ? { assignedUserIds: assigneeIds } : {})
+    ...(assigneeIds.length > 0 ? { assignedUserIds: assigneeIds } : {}),
   };
   // Keep human note only in visible text; ticket link lives in HTML meta (and optional hidden sentinel after).
   const encoded = encodeMeta(meta);
@@ -35,7 +38,9 @@ export function serializeSalesTaskEventDescription(note, { ticketId, ticketNumbe
   if (encoded) parts.push(`${EVENT_META_MARKER}${encoded}-->`);
   // Hidden fallback sentinel after meta — parsers read it from raw description, UI never shows it
   if (ticketId) {
-    parts.push(`${TICKET_LINK_SENTINEL}${String(ticketId)}|${meta.ticketNumber || ""}|${meta.kind || ""}|${meta.pmTaskId || ""}`);
+    parts.push(
+      `${TICKET_LINK_SENTINEL}${String(ticketId)}|${meta.ticketNumber || ""}|${meta.kind || ""}|${meta.pmTaskId || ""}`,
+    );
   }
   return parts.length > 0 ? parts.join("\n\n") : null;
 }
@@ -55,10 +60,13 @@ export function resolveSalesTaskTicketLink(event) {
     event.ticketId || event.isSalesPmTask
       ? {
           ticketId: event.ticketId ? String(event.ticketId) : null,
-          ticketNumber: event.ticketNumber != null && event.ticketNumber !== "" ? String(event.ticketNumber) : null,
+          ticketNumber:
+            event.ticketNumber != null && event.ticketNumber !== ""
+              ? String(event.ticketNumber)
+              : null,
           isSalesPmTask: Boolean(event.isSalesPmTask || event.salesKind),
           kind: event.salesKind || null,
-          pmTaskId: event.pmTaskId || null
+          pmTaskId: event.pmTaskId || null,
         }
       : null;
   if (fromFields?.ticketId) return fromFields;
@@ -68,21 +76,24 @@ export function resolveSalesTaskTicketLink(event) {
   if (meta?.ticketId || meta?.salesPmTask) {
     return {
       ticketId: meta.ticketId ? String(meta.ticketId) : null,
-      ticketNumber: meta.ticketNumber != null && meta.ticketNumber !== "" ? String(meta.ticketNumber) : null,
+      ticketNumber:
+        meta.ticketNumber != null && meta.ticketNumber !== "" ? String(meta.ticketNumber) : null,
       isSalesPmTask: Boolean(meta.salesPmTask),
       kind: meta.kind || null,
-      pmTaskId: meta.pmTaskId || null
+      pmTaskId: meta.pmTaskId || null,
     };
   }
 
-  const match = raw.match(/VERITAS_TICKET:([0-9a-fA-F-]{36})(?:\|([^|\s\n]*))?(?:\|([^|\s\n]*))?(?:\|([^|\s\n]*))?/);
+  const match = raw.match(
+    /VERITAS_TICKET:([0-9a-fA-F-]{36})(?:\|([^|\s\n]*))?(?:\|([^|\s\n]*))?(?:\|([^|\s\n]*))?/,
+  );
   if (match) {
     return {
       ticketId: match[1],
       ticketNumber: match[2] || null,
       kind: match[3] || null,
       pmTaskId: match[4] || null,
-      isSalesPmTask: true
+      isSalesPmTask: true,
     };
   }
   return fromFields;
@@ -114,7 +125,7 @@ export function buildSalesTaskEventPayload({ task, ticket, kind }) {
   const equipmentId = task?.equipmentId || task?.equipment_id || ticketEquipmentId || null;
   const assigneesRaw = Array.isArray(task?.assignees) ? task.assignees : [];
   const assigneeIds = assigneesRaw
-    .map(entry => String(entry?.id || entry?.userId || entry?.user_id || "").trim())
+    .map((entry) => String(entry?.id || entry?.userId || entry?.user_id || "").trim())
     .filter(Boolean);
   if (assigneeIds.length === 0 && (task?.assigneeId || task?.assignee_id)) {
     assigneeIds.push(String(task.assigneeId || task.assignee_id));
@@ -122,7 +133,9 @@ export function buildSalesTaskEventPayload({ task, ticket, kind }) {
   const primaryAssigneeId = assigneeIds[0] || null;
   return {
     title: label,
-    type: String(task?.eventType || task?.event_type || task?.type || "intervention").trim() || "intervention",
+    type:
+      String(task?.eventType || task?.event_type || task?.type || "intervention").trim() ||
+      "intervention",
     start: formatPlanningDateTime(window.startDate),
     end: formatPlanningDateTime(window.endDate),
     description: serializeSalesTaskEventDescription("", {
@@ -130,18 +143,18 @@ export function buildSalesTaskEventPayload({ task, ticket, kind }) {
       ticketNumber: ticket?.ticket_number ?? ticket?.ticketNumber ?? null,
       pmTaskId: task?.id || null,
       kind: kind || null,
-      assignedUserIds: assigneeIds
+      assignedUserIds: assigneeIds,
     }),
     clientId: ticket?.client_id || ticket?.clientId || null,
     assignedUserId: primaryAssigneeId,
-    equipmentId: equipmentId ? String(equipmentId) : null
+    equipmentId: equipmentId ? String(equipmentId) : null,
   };
 }
 
 function eventMatchesSalesTask(event, { pmTaskId, ticketId, title }) {
   const link = resolveSalesTaskTicketLink({
     description: event?.description,
-    _rawData: event
+    _rawData: event,
   });
   const meta = parseEventDescriptionMeta(event?.description).meta || {};
   if (!link?.isSalesPmTask && !meta.salesPmTask) return false;
@@ -158,7 +171,7 @@ export async function findSalesTaskPlanningEvents({ ticket, pmTaskId, title }) {
   const ticketId = ticket?.id || ticket?.ticketId || null;
   const list = await fetchEvents(clientId ? { clientId } : {}).catch(() => []);
   const rows = Array.isArray(list) ? list : [];
-  return rows.filter(event => eventMatchesSalesTask(event, { pmTaskId, ticketId, title }));
+  return rows.filter((event) => eventMatchesSalesTask(event, { pmTaskId, ticketId, title }));
 }
 
 /**
@@ -172,18 +185,18 @@ export async function reconcileSalesTaskPlanningEvent({ task, ticket, kind }) {
   const matches = await findSalesTaskPlanningEvents({
     ticket,
     pmTaskId: task?.id,
-    title: task?.label
+    title: task?.label,
   });
   let primary = null;
   if (task?.planningEventId) {
-    primary = matches.find(event => String(event.id) === String(task.planningEventId)) || null;
+    primary = matches.find((event) => String(event.id) === String(task.planningEventId)) || null;
   }
   if (!primary && matches.length > 0) {
     primary = matches[0];
   }
 
-  const orphans = matches.filter(event => !primary || String(event.id) !== String(primary.id));
-  await Promise.all(orphans.map(event => deleteEvent(event.id).catch(() => null)));
+  const orphans = matches.filter((event) => !primary || String(event.id) !== String(primary.id));
+  await Promise.all(orphans.map((event) => deleteEvent(event.id).catch(() => null)));
 
   if (primary?.id) {
     await updateEvent(primary.id, payload);
@@ -200,11 +213,11 @@ export async function deleteSalesTaskPlanningEvents({ task, ticket }) {
   const matches = await findSalesTaskPlanningEvents({
     ticket,
     pmTaskId: task?.id,
-    title: task?.label
+    title: task?.label,
   }).catch(() => []);
-  const ids = new Set(matches.map(event => String(event.id)));
+  const ids = new Set(matches.map((event) => String(event.id)));
   if (task?.planningEventId) ids.add(String(task.planningEventId));
-  await Promise.all([...ids].map(id => deleteEvent(id).catch(() => null)));
+  await Promise.all([...ids].map((id) => deleteEvent(id).catch(() => null)));
 }
 
 /**
@@ -220,7 +233,7 @@ export async function syncSalesPmTaskFromPlanningEvent({
   assignedUserId = null,
   assignedUserIds = null,
   start = null,
-  end = null
+  end = null,
 }) {
   if (!ticketId || !pmTaskId) return false;
   const { fetchTicket, updateTicket } = await import("../api/tickets");
@@ -232,7 +245,7 @@ export async function syncSalesPmTaskFromPlanningEvent({
   if (tasks.length === 0) return false;
 
   let changed = false;
-  const nextTasks = tasks.map(task => {
+  const nextTasks = tasks.map((task) => {
     if (String(task?.id || "") !== String(pmTaskId)) return task;
     const next = { ...task };
     if (equipmentId !== undefined) {
@@ -244,11 +257,11 @@ export async function syncSalesPmTaskFromPlanningEvent({
     }
     if (assignedUserIds !== undefined || assignedUserId !== undefined) {
       const ids = Array.isArray(assignedUserIds)
-        ? assignedUserIds.map(id => String(id || "").trim()).filter(Boolean)
+        ? assignedUserIds.map((id) => String(id || "").trim()).filter(Boolean)
         : assignedUserId
           ? [String(assignedUserId)]
           : [];
-      next.assignees = ids.map(id => ({ id, label: null }));
+      next.assignees = ids.map((id) => ({ id, label: null }));
       next.assigneeId = ids[0] || null;
       if (!ids[0]) next.assigneeLabel = null;
     }
@@ -268,8 +281,8 @@ export async function syncSalesPmTaskFromPlanningEvent({
   await updateTicket(ticketId, {
     salesFormData: {
       ...formData,
-      pmTasks: nextTasks
-    }
+      pmTasks: nextTasks,
+    },
   });
   return true;
 }

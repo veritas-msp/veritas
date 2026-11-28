@@ -1,19 +1,23 @@
-export const EVENT_FORM_SECTIONS = [{
-  id: "general",
-  label: "General",
-  description: "Title, type, and client",
-  icon: "mdi:calendar-text-outline"
-}, {
-  id: "schedule",
-  label: "Dates",
-  description: "Time slot and assignees",
-  icon: "mdi:clock-outline"
-}, {
-  id: "objects",
-  label: "Objects",
-  description: "Linked equipment",
-  icon: "mdi:cube-outline"
-}];
+export const EVENT_FORM_SECTIONS = [
+  {
+    id: "general",
+    label: "General",
+    description: "Title, type, and client",
+    icon: "mdi:calendar-text-outline",
+  },
+  {
+    id: "schedule",
+    label: "Dates",
+    description: "Time slot and assignees",
+    icon: "mdi:clock-outline",
+  },
+  {
+    id: "objects",
+    label: "Objects",
+    description: "Linked equipment",
+    icon: "mdi:cube-outline",
+  },
+];
 export function getLinkedItemIcon(item) {
   const type = (item?.type || "").toLowerCase();
   const group = (item?.group || "").toLowerCase();

@@ -18,15 +18,12 @@ export default function AgentImpersonationBanner() {
   const navigate = useNavigate();
   const locale = useAppLocale();
   const copy = useMemo(() => getAdminUsersCopy(locale).impersonation, [locale]);
-  const {
-    user,
-    userRole,
-    impersonating,
-    refreshSession
-  } = useAuthContext();
+  const { user, userRole, impersonating, refreshSession } = useAuthContext();
   const [stopping, setStopping] = useState(false);
 
-  const isAgentImpersonation = Boolean(impersonating && String(userRole || "").toLowerCase() !== "client");
+  const isAgentImpersonation = Boolean(
+    impersonating && String(userRole || "").toLowerCase() !== "client",
+  );
 
   useEffect(() => {
     const root = document.documentElement;
@@ -59,13 +56,16 @@ export default function AgentImpersonationBanner() {
       await stopUserImpersonation();
       await refreshSession();
       try {
-        sessionStorage.setItem("veritas_admin_nav", JSON.stringify({
-          tab: "users"
-        }));
+        sessionStorage.setItem(
+          "veritas_admin_nav",
+          JSON.stringify({
+            tab: "users",
+          }),
+        );
       } catch {}
       // In-app navigation keeps the SPA shell (full reload to /admin/users can yield a blank page).
       navigate("/admin/users", {
-        replace: true
+        replace: true,
       });
       window.dispatchEvent(new Event("refreshProfileAccess"));
       if (typeof window.refreshProfile === "function") {
@@ -78,19 +78,24 @@ export default function AgentImpersonationBanner() {
     }
   };
 
-  return <div className={styles.banner} role="status" style={{
-    height: BANNER_HEIGHT_PX
-  }}>
+  return (
+    <div
+      className={styles.banner}
+      role="status"
+      style={{
+        height: BANNER_HEIGHT_PX,
+      }}
+    >
       <div className={styles.text}>
         <Icon icon="mdi:account-switch-outline" className={styles.icon} aria-hidden />
         <span>
-          {copy.bannerPrefix}{" "}
-          <strong>{label}</strong>
+          {copy.bannerPrefix} <strong>{label}</strong>
         </span>
       </div>
       <button type="button" className={styles.exitBtn} onClick={handleStop} disabled={stopping}>
         <Icon icon="mdi:close" aria-hidden />
         {stopping ? copy.stopping : copy.stop}
       </button>
-    </div>;
+    </div>
+  );
 }

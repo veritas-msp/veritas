@@ -9,7 +9,7 @@ const JOB_DETAIL_COPY = {
     sections: {
       overview: "Vue d'ensemble",
       schedule: "Planification",
-      mapping: "Intégration CheckMK"
+      mapping: "Intégration CheckMK",
     },
     fields: {
       status: "Statut",
@@ -30,7 +30,7 @@ const JOB_DETAIL_COPY = {
       replication: "Réplication",
       host: "Hôte CheckMK",
       site: "Site",
-      service: "Service"
+      service: "Service",
     },
     mapping: {
       mapped: "Job mappé",
@@ -39,7 +39,7 @@ const JOB_DETAIL_COPY = {
       hycuHint: "Mappez ce job vers HYCU pour synchroniser le statut de sauvegarde.",
       mapAction: "Mapper à CheckMK",
       editAction: "Modifier le mapping",
-      none: "Aucun mapping configuré"
+      none: "Aucun mapping configuré",
     },
     visual: {
       title: "Flux de sauvegarde",
@@ -55,7 +55,7 @@ const JOB_DETAIL_COPY = {
       noStorage: "Aucun stockage",
       empty: "Aucun serveur ni espace de stockage lié à ce job.",
       statsTitle: "Dernière sauvegarde",
-      noHardware: "Aucune fiche matériel trouvée pour cet élément."
+      noHardware: "Aucune fiche matériel trouvée pour cet élément.",
     },
     hw: {
       type: "Type",
@@ -73,13 +73,13 @@ const JOB_DETAIL_COPY = {
       cpuShort: "vCPU",
       ramShort: "RAM",
       storageShort: "Stockage",
-      resources: "Ressources"
+      resources: "Ressources",
     },
     empty: {
       title: "Job introuvable",
-      text: "Ce job de sauvegarde n'est plus disponible ou les données sont incomplètes."
+      text: "Ce job de sauvegarde n'est plus disponible ou les données sont incomplètes.",
     },
-    loading: "Chargement du job…"
+    loading: "Chargement du job…",
   },
   en: {
     back: "Back",
@@ -90,7 +90,7 @@ const JOB_DETAIL_COPY = {
     sections: {
       overview: "Overview",
       schedule: "Schedule",
-      mapping: "CheckMK integration"
+      mapping: "CheckMK integration",
     },
     fields: {
       status: "Status",
@@ -111,7 +111,7 @@ const JOB_DETAIL_COPY = {
       replication: "Replication",
       host: "CheckMK host",
       site: "Site",
-      service: "Service"
+      service: "Service",
     },
     mapping: {
       mapped: "Mapped job",
@@ -120,7 +120,7 @@ const JOB_DETAIL_COPY = {
       hycuHint: "Map this job to HYCU to sync backup status.",
       mapAction: "Map to CheckMK",
       editAction: "Edit mapping",
-      none: "No mapping configured"
+      none: "No mapping configured",
     },
     visual: {
       title: "Backup flow",
@@ -136,7 +136,7 @@ const JOB_DETAIL_COPY = {
       noStorage: "No storage",
       empty: "No server or storage linked to this job.",
       statsTitle: "Last backup",
-      noHardware: "No hardware record found for this item."
+      noHardware: "No hardware record found for this item.",
     },
     hw: {
       type: "Type",
@@ -154,14 +154,14 @@ const JOB_DETAIL_COPY = {
       cpuShort: "vCPU",
       ramShort: "RAM",
       storageShort: "Storage",
-      resources: "Resources"
+      resources: "Resources",
     },
     empty: {
       title: "Job not found",
-      text: "This backup job is no longer available or the data is incomplete."
+      text: "This backup job is no longer available or the data is incomplete.",
     },
-    loading: "Loading job…"
-  }
+    loading: "Loading job…",
+  },
 };
 export function getJobDetailCopy(locale) {
   return pickLocaleMessages(JOB_DETAIL_COPY, locale);

@@ -9,7 +9,7 @@ async function parseError(res, fallbackCode) {
 }
 export async function getLicenseStatus() {
   const res = await fetch(BASE_URL, {
-    credentials: "include"
+    credentials: "include",
   });
   if (!res.ok) {
     if (res.status === 401) {
@@ -26,11 +26,11 @@ export async function activateLicense(licenseKey) {
     method: "POST",
     credentials: "include",
     headers: {
-      "Content-Type": "application/json"
+      "Content-Type": "application/json",
     },
     body: JSON.stringify({
-      licenseKey
-    })
+      licenseKey,
+    }),
   });
   if (!res.ok) {
     if (res.status === 401) {
@@ -45,7 +45,7 @@ export async function activateLicense(licenseKey) {
 export async function refreshLicenseStatus() {
   const res = await fetch(`${BASE_URL}/refresh`, {
     method: "POST",
-    credentials: "include"
+    credentials: "include",
   });
   if (!res.ok) {
     if (res.status === 401) {
@@ -62,11 +62,11 @@ export async function activateOfflineLicense(document) {
     method: "POST",
     credentials: "include",
     headers: {
-      "Content-Type": "application/json"
+      "Content-Type": "application/json",
     },
     body: JSON.stringify({
-      document
-    })
+      document,
+    }),
   });
   if (!res.ok) {
     if (res.status === 401) {

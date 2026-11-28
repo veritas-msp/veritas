@@ -1,63 +1,88 @@
-import { normalizeFilterRoot, ticketMatchesFilterRoot, validateFilterRoot } from "./ticketViewFilterTree";
-export const MAIL_CRITERION_FIELD_OPTIONS = [{
-  value: "subject",
-  label: "Subject"
-}, {
-  value: "body",
-  label: "Body"
-}, {
-  value: "fromAddress",
-  label: "Sender email"
-}, {
-  value: "fromName",
-  label: "Sender name"
-}, {
-  value: "fromDomain",
-  label: "Sender domain"
-}, {
-  value: "toAddresses",
-  label: "Recipients (To)"
-}, {
-  value: "ccAddresses",
-  label: "Cc"
-}, {
-  value: "replyToAddress",
-  label: "Reply-To"
-}, {
-  value: "isReply",
-  label: "Reply / forward (RE/FW)"
-}];
-export const MAIL_CRITERION_OPERATOR_OPTIONS = [{
-  value: "contains",
-  label: "contains"
-}, {
-  value: "not_contains",
-  label: "does not contain"
-}, {
-  value: "equals",
-  label: "equals"
-}, {
-  value: "not_equals",
-  label: "is not equal to"
-}, {
-  value: "starts_with",
-  label: "starts with"
-}, {
-  value: "ends_with",
-  label: "ends with"
-}, {
-  value: "is_empty",
-  label: "is empty"
-}, {
-  value: "is_not_empty",
-  label: "is not empty"
-}, {
-  value: "in",
-  label: "contains one of the values (list)"
-}, {
-  value: "not_in",
-  label: "contains none of the values"
-}];
+import {
+  normalizeFilterRoot,
+  ticketMatchesFilterRoot,
+  validateFilterRoot,
+} from "./ticketViewFilterTree";
+export const MAIL_CRITERION_FIELD_OPTIONS = [
+  {
+    value: "subject",
+    label: "Subject",
+  },
+  {
+    value: "body",
+    label: "Body",
+  },
+  {
+    value: "fromAddress",
+    label: "Sender email",
+  },
+  {
+    value: "fromName",
+    label: "Sender name",
+  },
+  {
+    value: "fromDomain",
+    label: "Sender domain",
+  },
+  {
+    value: "toAddresses",
+    label: "Recipients (To)",
+  },
+  {
+    value: "ccAddresses",
+    label: "Cc",
+  },
+  {
+    value: "replyToAddress",
+    label: "Reply-To",
+  },
+  {
+    value: "isReply",
+    label: "Reply / forward (RE/FW)",
+  },
+];
+export const MAIL_CRITERION_OPERATOR_OPTIONS = [
+  {
+    value: "contains",
+    label: "contains",
+  },
+  {
+    value: "not_contains",
+    label: "does not contain",
+  },
+  {
+    value: "equals",
+    label: "equals",
+  },
+  {
+    value: "not_equals",
+    label: "is not equal to",
+  },
+  {
+    value: "starts_with",
+    label: "starts with",
+  },
+  {
+    value: "ends_with",
+    label: "ends with",
+  },
+  {
+    value: "is_empty",
+    label: "is empty",
+  },
+  {
+    value: "is_not_empty",
+    label: "is not empty",
+  },
+  {
+    value: "in",
+    label: "contains one of the values (list)",
+  },
+  {
+    value: "not_in",
+    label: "contains none of the values",
+  },
+];
 export const MAIL_CRITERION_FIELD_ICONS = {
   subject: "mdi:text-short",
   body: "mdi:text-long",
@@ -67,7 +92,7 @@ export const MAIL_CRITERION_FIELD_ICONS = {
   toAddresses: "mdi:email-multiple-outline",
   ccAddresses: "mdi:email-arrow-right-outline",
   replyToAddress: "mdi:reply-outline",
-  isReply: "mdi:reply-all-outline"
+  isReply: "mdi:reply-all-outline",
 };
 export function normalizeIngestionAction(action = "") {
   const key = String(action || "create_ticket_support").trim();
@@ -82,8 +107,17 @@ export function evaluateMailCriterion(criterion = {}, context = {}) {
   const operator = String(criterion?.operator || "contains");
   const rawExpected = criterion?.value ?? "";
   const expectedRaw = String(rawExpected).trim().toLowerCase();
-  const actualRaw = String(context?.[field] ?? "").trim().toLowerCase();
-  const normalize = value => String(value || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, " ").replace(/\breturned\b/g, "return").replace(/\s+/g, " ").trim();
+  const actualRaw = String(context?.[field] ?? "")
+    .trim()
+    .toLowerCase();
+  const normalize = (value) =>
+    String(value || "")
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .replace(/[^a-z0-9]+/g, " ")
+      .replace(/\breturned\b/g, "return")
+      .replace(/\s+/g, " ")
+      .trim();
   const expected = normalize(expectedRaw);
   const actual = normalize(actualRaw);
   if (operator === "is_empty") return actual.length === 0;
@@ -94,18 +128,26 @@ export function evaluateMailCriterion(criterion = {}, context = {}) {
   if (operator === "ends_with") return expected ? actual.endsWith(expected) : false;
   if (operator === "not_contains") return expected ? !actual.includes(expected) : false;
   if (operator === "in") {
-    const list = String(rawExpected).split(",").map(item => normalize(item)).filter(Boolean);
-    return list.length > 0 && list.some(item => actual.includes(item));
+    const list = String(rawExpected)
+      .split(",")
+      .map((item) => normalize(item))
+      .filter(Boolean);
+    return list.length > 0 && list.some((item) => actual.includes(item));
   }
   if (operator === "not_in") {
-    const list = String(rawExpected).split(",").map(item => normalize(item)).filter(Boolean);
-    return list.length === 0 || !list.some(item => actual.includes(item));
+    const list = String(rawExpected)
+      .split(",")
+      .map((item) => normalize(item))
+      .filter(Boolean);
+    return list.length === 0 || !list.some((item) => actual.includes(item));
   }
   if (!expected) return false;
   return actual.includes(expected);
 }
 export function mailMatchesFilterRoot(filterRoot, context = {}) {
-  return ticketMatchesFilterRoot(filterRoot, context, context, (criterion, _mail, ctx) => evaluateMailCriterion(criterion, ctx || _mail));
+  return ticketMatchesFilterRoot(filterRoot, context, context, (criterion, _mail, ctx) =>
+    evaluateMailCriterion(criterion, ctx || _mail),
+  );
 }
 export function normalizeExclusionFilterRoot(rule = {}) {
   if (rule?.filterRoot?.type === "group") {
@@ -113,7 +155,7 @@ export function normalizeExclusionFilterRoot(rule = {}) {
   }
   return normalizeFilterRoot(null, {
     criteria: Array.isArray(rule?.criteria) ? rule.criteria : [],
-    matchMode: rule?.matchMode
+    matchMode: rule?.matchMode,
   });
 }
 export function validateMailFilterRoot(filterRoot) {
@@ -121,8 +163,12 @@ export function validateMailFilterRoot(filterRoot) {
   if (!root.children?.length) return null;
   return validateFilterRoot(root);
 }
-const FIELD_LABELS = Object.fromEntries(MAIL_CRITERION_FIELD_OPTIONS.map(o => [o.value, o.label]));
-const OPERATOR_LABELS = Object.fromEntries(MAIL_CRITERION_OPERATOR_OPTIONS.map(o => [o.value, o.label]));
+const FIELD_LABELS = Object.fromEntries(
+  MAIL_CRITERION_FIELD_OPTIONS.map((o) => [o.value, o.label]),
+);
+const OPERATOR_LABELS = Object.fromEntries(
+  MAIL_CRITERION_OPERATOR_OPTIONS.map((o) => [o.value, o.label]),
+);
 export function describeMailCriterionBrief(criterion = {}) {
   const field = FIELD_LABELS[criterion.field] || criterion.field;
   const operator = OPERATOR_LABELS[criterion.operator] || criterion.operator;

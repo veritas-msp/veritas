@@ -21,7 +21,7 @@ const EllipsisIcon = forwardRef(
         if (isControlledRef.current) onMouseEnter?.(e);
         else controls.start("animate");
       },
-      [controls, onMouseEnter]
+      [controls, onMouseEnter],
     );
 
     const handleMouseLeave = useCallback(
@@ -29,12 +29,23 @@ const EllipsisIcon = forwardRef(
         if (isControlledRef.current) onMouseLeave?.(e);
         else controls.start("normal");
       },
-      [controls, onMouseLeave]
+      [controls, onMouseLeave],
     );
 
     return (
-      <div className={className} onMouseEnter={handleMouseEnter} onMouseLeave={handleMouseLeave} {...props}>
-        <svg fill="currentColor" height={size} viewBox="0 0 24 24" width={size} xmlns="http://www.w3.org/2000/svg">
+      <div
+        className={className}
+        onMouseEnter={handleMouseEnter}
+        onMouseLeave={handleMouseLeave}
+        {...props}
+      >
+        <svg
+          fill="currentColor"
+          height={size}
+          viewBox="0 0 24 24"
+          width={size}
+          xmlns="http://www.w3.org/2000/svg"
+        >
           {DOTS.map((cx, index) => (
             <motion.circle
               key={cx}
@@ -55,7 +66,7 @@ const EllipsisIcon = forwardRef(
         </svg>
       </div>
     );
-  }
+  },
 );
 
 EllipsisIcon.displayName = "EllipsisIcon";

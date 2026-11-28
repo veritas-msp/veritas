@@ -9,11 +9,12 @@ function AlimentationBrandTile({ id, label, active, onSelect }) {
   const animRef = useRef(null);
   const Animated = ALIMENTATION_BRAND_ANIMATED[id] || null;
   const iconDef = id === "__other__" ? null : getAlimentationBrandIconDef(id);
-  const iconify = id === "__other__"
-    ? "mdi:dots-horizontal"
-    : iconDef?.type === "iconify"
-      ? iconDef.icon
-      : "mdi:power-plug";
+  const iconify =
+    id === "__other__"
+      ? "mdi:dots-horizontal"
+      : iconDef?.type === "iconify"
+        ? iconDef.icon
+        : "mdi:power-plug";
 
   return (
     <button
@@ -24,14 +25,15 @@ function AlimentationBrandTile({ id, label, active, onSelect }) {
       onMouseLeave={() => animRef.current?.stopAnimation?.()}
       aria-pressed={active}
     >
-      {active ? <Icon icon="mdi:check-circle" className={formStyles.moduleCheck} aria-hidden /> : null}
-      <span className={`${formStyles.moduleTileIcon} ${formStyles.moduleTileBrandLogo}`} aria-hidden style={{ display: "inline-flex" }}>
-        <EquipmentHoverIcon
-          Animated={Animated}
-          iconify={iconify}
-          size={22}
-          animRef={animRef}
-        />
+      {active ? (
+        <Icon icon="mdi:check-circle" className={formStyles.moduleCheck} aria-hidden />
+      ) : null}
+      <span
+        className={`${formStyles.moduleTileIcon} ${formStyles.moduleTileBrandLogo}`}
+        aria-hidden
+        style={{ display: "inline-flex" }}
+      >
+        <EquipmentHoverIcon Animated={Animated} iconify={iconify} size={22} animRef={animRef} />
       </span>
       <span className={formStyles.moduleTileLabel}>{label}</span>
     </button>
@@ -52,22 +54,30 @@ export default function AlimentationBrandPicker({
   otherBrandNameLabel = "Brand name",
   otherModelOptionLabel = "Other (manual entry)",
   otherTileLabel = "Other",
-  formatCustomModelAria = label => `${label} custom`,
-  modelPlaceholder = "Smart-UPS 1500"
+  formatCustomModelAria = (label) => `${label} custom`,
+  modelPlaceholder = "Smart-UPS 1500",
 }) {
   const brandTiles = useMemo(() => {
     const tiles = buildAlimentationBrandTiles(catalog);
-    return tiles.map(tile => tile.id === "__other__" ? {
-      ...tile,
-      label: otherTileLabel
-    } : tile);
+    return tiles.map((tile) =>
+      tile.id === "__other__"
+        ? {
+            ...tile,
+            label: otherTileLabel,
+          }
+        : tile,
+    );
   }, [catalog, otherTileLabel]);
   const catalogBrands = Object.keys(catalog || {});
   const normalizedManufacturer = String(manufacturer || "").trim();
   const isKnownBrand = catalogBrands.includes(normalizedManufacturer);
   const isOtherBrand = Boolean(normalizedManufacturer && !isKnownBrand);
   const [otherBrandSelected, setOtherBrandSelected] = useState(isOtherBrand);
-  const activeTile = isKnownBrand ? normalizedManufacturer : otherBrandSelected || isOtherBrand ? "__other__" : "";
+  const activeTile = isKnownBrand
+    ? normalizedManufacturer
+    : otherBrandSelected || isOtherBrand
+      ? "__other__"
+      : "";
   const catalogModels = isKnownBrand ? catalog[normalizedManufacturer] || [] : [];
   const normalizedModel = String(model || "").trim();
   const isCatalogModel = catalogModels.includes(normalizedModel);
@@ -83,9 +93,10 @@ export default function AlimentationBrandPicker({
     }
   }, [isKnownBrand, isOtherBrand]);
   const handleManufacturerInput = onManufacturerInputChange || onManufacturerChange;
-  const isCustomModel = isKnownBrand && (forceCustomModel || Boolean(normalizedModel) && !isCatalogModel);
+  const isCustomModel =
+    isKnownBrand && (forceCustomModel || (Boolean(normalizedModel) && !isCatalogModel));
   const modelSelectValue = isCustomModel ? FIREWALL_MODEL_OTHER : normalizedModel;
-  const handleBrandSelect = brandId => {
+  const handleBrandSelect = (brandId) => {
     if (brandId === "__other__") {
       setOtherBrandSelected(true);
       if (isKnownBrand) {
@@ -98,7 +109,7 @@ export default function AlimentationBrandPicker({
     onManufacturerChange(brandId);
     onModelChange("");
   };
-  const handleModelSelect = value => {
+  const handleModelSelect = (value) => {
     if (value === FIREWALL_MODEL_OTHER) {
       setForceCustomModel(true);
       onModelChange("");
@@ -126,7 +137,10 @@ export default function AlimentationBrandPicker({
 
       {activeTile === "__other__" ? (
         <div className={formStyles.field} style={{ marginTop: "0.85rem" }}>
-          <label className={`${formStyles.label} ${required ? formStyles.labelRequired : ""}`} htmlFor="alimentation-brand-other">
+          <label
+            className={`${formStyles.label} ${required ? formStyles.labelRequired : ""}`}
+            htmlFor="alimentation-brand-other"
+          >
             {otherBrandNameLabel}
           </label>
           <input
@@ -134,7 +148,7 @@ export default function AlimentationBrandPicker({
             type="text"
             className={formStyles.input}
             value={manufacturer ?? ""}
-            onChange={e => handleManufacturerInput(e.target.value)}
+            onChange={(e) => handleManufacturerInput(e.target.value)}
             placeholder="Socomec"
             autoFocus
           />
@@ -152,10 +166,10 @@ export default function AlimentationBrandPicker({
                 id="alimentation-model"
                 className={formStyles.input}
                 value={modelSelectValue}
-                onChange={e => handleModelSelect(e.target.value)}
+                onChange={(e) => handleModelSelect(e.target.value)}
               >
                 <option value="">-</option>
-                {catalogModels.map(item => (
+                {catalogModels.map((item) => (
                   <option key={item} value={item}>
                     {item}
                   </option>
@@ -169,7 +183,7 @@ export default function AlimentationBrandPicker({
                   className={formStyles.input}
                   style={{ marginTop: "0.55rem" }}
                   value={model ?? ""}
-                  onChange={e => onModelChange(e.target.value)}
+                  onChange={(e) => onModelChange(e.target.value)}
                   placeholder={modelPlaceholder}
                   aria-label={formatCustomModelAria(modelLabel)}
                 />
@@ -181,7 +195,7 @@ export default function AlimentationBrandPicker({
               type="text"
               className={formStyles.input}
               value={model ?? ""}
-              onChange={e => onModelChange(e.target.value)}
+              onChange={(e) => onModelChange(e.target.value)}
               placeholder={modelPlaceholder}
             />
           )}
