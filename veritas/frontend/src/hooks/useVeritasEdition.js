@@ -37,7 +37,7 @@ function loadEditionOnce() {
         limits: data?.limits || null,
         loaded: true,
       };
-      if (process.env.NODE_ENV !== "production") {
+      if (import.meta.env.MODE !== "production") {
         const envEd = getEnvEdition();
         if (envEd !== resolved) {
           console.warn(

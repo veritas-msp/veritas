@@ -7,7 +7,7 @@ import * as serviceWorkerRegistration from "./serviceWorkerRegistration";
 const root = ReactDOM.createRoot(document.getElementById("root"));
 root.render(<App />);
 
-if (process.env.NODE_ENV === "production") {
+if (import.meta.env.MODE === "production") {
   serviceWorkerRegistration.register();
 } else {
   serviceWorkerRegistration.unregister();

@@ -8,7 +8,7 @@ import { getTabLauncherCopy, TAB_LAUNCHER_SECTIONS } from "./tabLauncherI18n";
 import { usePermissions } from "../../contexts/PermissionsContext";
 import { canAccessAdminPanel } from "../../utils/adminPanelPermissions";
 import styles from "./TabLauncherPage.module.css";
-const IS_DEV = process.env.NODE_ENV !== "production";
+const IS_DEV = import.meta.env.MODE !== "production";
 
 function isItemVisible(item, { access, isCommunity, userRole, canAccessAdmin }) {
   if (item.devOnly && !IS_DEV) return false;

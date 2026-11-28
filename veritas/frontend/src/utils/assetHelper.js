@@ -1,6 +1,6 @@
 export const getAssetPath = (path) => {
   const cleanPath = path.startsWith("/") ? path.slice(1) : path;
-  const publicUrl = (process.env.PUBLIC_URL || "").replace(/\/+$/, "");
+  const publicUrl = import.meta.env.BASE_URL.replace(/\/+$/, "");
   if (!publicUrl || publicUrl === ".") {
     return `/${cleanPath}`;
   }
