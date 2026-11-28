@@ -4,7 +4,7 @@ import bcrypt from "bcrypt";
 import { randomUUID } from "crypto";
 import { body, validationResult } from "express-validator";
 import { Pool } from "pg";
-import { getSetupStatus, markSetupComplete } from "../../utils/setupState.js";
+import { getSetupStatus, markSetupComplete, persistSetupCompletion } from "../../utils/setupState.js";
 import { writeEnvFile, writeFrontendEnvFile } from "../../utils/envFile.js";
 import { getEdition } from "../../utils/edition.js";
 import {
@@ -12,7 +12,7 @@ import {
   runNextPendingMigration,
   runPendingMigrations,
 } from "../../utils/runMigrations.js";
-import { requireSetupIncomplete } from "../../middleware/setupGuard.js";
+import { requireSetupBeforeAccounts, requireSetupIncomplete } from "../../middleware/setupGuard.js";
 import { setupRateLimit, setupMigrateRateLimit } from "../../middleware/rateLimit.js";
 import { reconfigureBootstrapPool } from "../../database/db.js";
 import { pool } from "../../database/db.js";
@@ -69,7 +69,7 @@ router.get("/status", async (_req, res) => {
     });
   }
 });
-router.get("/generate-secrets", requireSetupIncomplete, (_req, res) => {
+router.get("/generate-secrets", requireSetupBeforeAccounts, (_req, res) => {
   res.json({
     jwtSecret: generateSecret(32),
     encryptionKey: generateSecret(32),
@@ -77,7 +77,7 @@ router.get("/generate-secrets", requireSetupIncomplete, (_req, res) => {
 });
 router.post(
   "/env",
-  requireSetupIncomplete,
+  requireSetupBeforeAccounts,
   [
     body("jwtSecret").optional().isString().isLength({
       min: 16,
@@ -152,7 +152,7 @@ router.post(
 );
 router.post(
   "/database",
-  requireSetupIncomplete,
+  requireSetupBeforeAccounts,
   [
     body("db_host").isString().trim().notEmpty(),
     body("db_port").isInt({
@@ -239,7 +239,7 @@ async function finalizeMigrationsAfterRun() {
     } catch {}
   }
 }
-router.get("/migrations/pending", requireSetupIncomplete, async (_req, res) => {
+router.get("/migrations/pending", requireSetupBeforeAccounts, async (_req, res) => {
   try {
     const progress = await getMigrationProgress();
     res.json(progress);
@@ -251,7 +251,7 @@ router.get("/migrations/pending", requireSetupIncomplete, async (_req, res) => {
     });
   }
 });
-router.post("/migrate", requireSetupIncomplete, async (req, res) => {
+router.post("/migrate", requireSetupBeforeAccounts, async (req, res) => {
   try {
     const stepByStep =
       req.body?.stepByStep === true || req.query.step === "1" || req.query.stepByStep === "1";
@@ -454,6 +454,7 @@ router.post(
         });
       }
       await pool.query("UPDATE v_b_users SET mfa_enabled = true WHERE id = $1", [user.id]);
+      await persistSetupCompletion();
       markSetupComplete();
       await runPostSetupSchemaMigrations();
       res.json({

@@ -21,6 +21,29 @@ export function markSetupComplete() {
     "utf8",
   );
 }
+// Durable, DB-side proof that the install wizard finished once. Unlike the
+// on-disk marker it survives container rebuilds, and unlike the "an admin has
+// MFA" heuristic it cannot be undone by an admin disabling their MFA, which
+// used to reopen the unauthenticated wizard (and let anyone rewrite JWT_SECRET).
+const SETUP_COMPLETED_SETTING = "setup_completed_at";
+async function hasPersistedSetupCompletion() {
+  try {
+    const result = await pool.query("SELECT 1 FROM v_b_settings WHERE key = $1 LIMIT 1", [
+      SETUP_COMPLETED_SETTING,
+    ]);
+    return result.rows.length > 0;
+  } catch {
+    return false;
+  }
+}
+export async function persistSetupCompletion() {
+  await pool.query(
+    `INSERT INTO v_b_settings (key, value, label, section)
+     VALUES ($1, $2, 'Installation completed at', 'system')
+     ON CONFLICT (key) DO NOTHING`,
+    [SETUP_COMPLETED_SETTING, new Date().toISOString()],
+  );
+}
 export function clearSetupCompleteMarker() {
   try {
     if (fs.existsSync(SETUP_COMPLETE_PATH)) {
@@ -70,6 +93,15 @@ export async function hasReferenceSchemaInstalled() {
       "SELECT 1 FROM v_b_schema_migrations WHERE filename = $1 LIMIT 1",
       [REFERENCE_SCHEMA_MARKER],
     );
+    return result.rows.length > 0;
+  } catch {
+    return false;
+  }
+}
+/** True as soon as any account exists: from then on, env/database steps are closed. */
+async function hasAnyUser() {
+  try {
+    const result = await pool.query("SELECT 1 FROM v_b_users LIMIT 1");
     return result.rows.length > 0;
   } catch {
     return false;
@@ -129,10 +161,20 @@ export async function getSetupStatus() {
     };
   }
 
-  if (marker && !(await isSetupFullyComplete())) {
+  const persisted = await hasPersistedSetupCompletion();
+  const fullyComplete = persisted || (await isSetupFullyComplete());
+  if (marker && !fullyComplete) {
     clearSetupCompleteMarker();
   }
-  if (await isSetupFullyComplete()) {
+  if (fullyComplete) {
+    // Backfill the durable flag for installs completed before it existed.
+    if (!persisted) {
+      try {
+        await persistSetupCompletion();
+      } catch (err) {
+        console.warn("[setup] Could not persist setup completion:", err.message);
+      }
+    }
     // Rematerialize marker after container recreate so sync file checks stay truthful.
     if (!isSetupMarkedComplete()) {
       try {
@@ -151,8 +193,10 @@ export async function getSetupStatus() {
         mfa: true,
       },
       migrationsApplied: null,
+      accountsExist: true,
     };
   }
+  const accountsExist = await hasAnyUser();
   const steps = {
     env: envOk,
     database: false,
@@ -179,6 +223,7 @@ export async function getSetupStatus() {
     unavailableReason: null,
     steps,
     migrationsApplied,
+    accountsExist,
   };
 }
 export async function isInstallationInProgress() {
