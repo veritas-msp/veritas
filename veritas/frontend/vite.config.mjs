@@ -69,6 +69,10 @@ export default defineConfig({
     port: 3000,
     strictPort: true,
   },
+  test: {
+    include: ["src/**/*.test.js"],
+    environment: "jsdom",
+  },
   build: {
     // Same layout as the former CRA build: the backend serves frontend/build and
     // nginx caches /static/ aggressively.

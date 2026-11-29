@@ -1,0 +1,18 @@
+# Build context of the backend image (docker-compose: context ./veritas,
+# dockerfile backend/Dockerfile). The image copies backend/ and the RMM agent build.
+**/node_modules
+**/.env
+**/.env.*
+!**/.env.example
+**/.git
+**/*.log
+**/.setup-complete
+frontend/
+backend/uploads/*
+!backend/uploads/.gitkeep
+backend/reports/
+backend/.permission-test-accounts.json
+
+# Tests stay out of the image
+backend/tests/
+backend/vitest.config.mjs

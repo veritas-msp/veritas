@@ -8,7 +8,7 @@ import path from "path";
 import { fileURLToPath, pathToFileURL } from "url";
 
 const backendDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const SKIP_DIRS = new Set(["node_modules", "scripts", "uploads", "schema"]);
+const SKIP_DIRS = new Set(["node_modules", "scripts", "uploads", "schema", "tests"]);
 // server.js listens on a port and starts pollers; its imports are covered below.
 const SKIP_FILES = new Set(["server.js"]);
 

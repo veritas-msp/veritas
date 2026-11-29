@@ -38,6 +38,9 @@ export const LEGACY_PERMISSION_MAP = {
   ],
   "sales.delete": ["sales_detail.delete"],
   "vault.manage": ["vault.manage", "clients_detail.vault"],
+  // Menu Administration → RMM · Agents satisfies checks for the hidden adminOnly rmm.* keys
+  "rmm.manage": ["admin_panel.rmm"],
+  "rmm.view": ["admin_panel.rmm"],
 };
 
 export const LEGACY_KEY_EXPANSION = {
