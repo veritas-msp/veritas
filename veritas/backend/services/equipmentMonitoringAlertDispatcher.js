@@ -13,7 +13,6 @@ import {
   getSupervisionAlertRules,
   getSupervisionCriterionSeverity,
   isSupervisionAlertAllowed,
-  SUPERVISION_ALERT_CRITERIA,
 } from "../utils/supervisionAlertRules.js";
 import { getMonitoringAutomationConfig } from "../utils/monitoringAutomationConfig.js";
 import {
@@ -46,10 +45,8 @@ import {
 import { formatMonitorIssueLabel } from "../utils/monitorIssueLabel.js";
 import { getSettingsMap } from "../utils/settingsHelper.js";
 import { ALLOWED_LOCALES, GENERAL_SETTING_KEYS } from "../utils/generalSettings.js";
-const CRITERION_LABELS = new Map(SUPERVISION_ALERT_CRITERIA.map((c) => [c.key, c.label]));
 function resolveExplicitCriterionLabel(criterionKey, detail) {
-  const base =
-    getCriterionLabel(criterionKey) || CRITERION_LABELS.get(criterionKey) || criterionKey;
+  const base = getCriterionLabel(criterionKey);
   if (criterionKey === "monitor_warning" || criterionKey === "monitor_critical") {
     return formatMonitorIssueLabel(base, detail);
   }

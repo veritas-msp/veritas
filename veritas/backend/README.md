@@ -2,13 +2,13 @@
 
 REST API for the [Veritas](https://github.com/veritas-msp/veritas) platform: authentication, CRM, ticketing, administration, client portal, and RMM.
 
-**Stack:** Node.js 20 · Express · PostgreSQL 15
+**Stack:** Node.js 24 · Express · PostgreSQL 15
 
 This package lives in the Veritas monorepo at `veritas/backend`.
 
 ## Requirements
 
-- Node.js 20+
+- Node.js 24+
 - PostgreSQL 15+
 
 ## Setup

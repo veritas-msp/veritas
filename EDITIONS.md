@@ -283,7 +283,7 @@ Expected behavior:
 
 - [x] `docker-compose.yml`: Postgres 15, backend, frontend (Community by default)
 - [x] `.env.docker.example`: secrets, edition, same-origin URLs
-- [x] `veritas/backend/Dockerfile`: Node 20 Alpine, healthcheck `/health/live`
+- [x] `veritas/backend/Dockerfile`: Node 24 Alpine, healthcheck `/health/live`
 - [x] `veritas/frontend/Dockerfile`: Vite build + nginx
 - [x] `veritas/frontend/nginx.conf`: proxy `/api` and `/uploads` → backend
 - [x] Persistent volumes: `veritas-db`, `veritas-uploads`

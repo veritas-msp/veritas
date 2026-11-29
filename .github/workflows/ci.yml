@@ -1,0 +1,87 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    name: Lint, format, build
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: veritas
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+          cache-dependency-path: |
+            veritas/package-lock.json
+            veritas/backend/package-lock.json
+            veritas/frontend/package-lock.json
+
+      - name: Install dependencies
+        run: |
+          npm ci --no-audit --no-fund
+          npm ci --no-audit --no-fund --prefix backend
+          npm ci --no-audit --no-fund --prefix frontend
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Check formatting
+        run: npm run format:check
+
+      - name: Load every backend module
+        working-directory: veritas/backend
+        env:
+          NODE_ENV: test
+          JWT_SECRET: ci-only-not-a-secret
+        run: node scripts/check-imports.mjs
+
+      - name: Build frontend
+        run: npm run build --prefix frontend
+
+      - name: Audit runtime dependencies (high and critical)
+        run: |
+          npm audit --omit=dev --audit-level=high --prefix backend
+          npm audit --omit=dev --audit-level=high --prefix frontend
+
+  docker:
+    name: Docker images
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: docker/setup-buildx-action@v4
+
+      - name: Build backend image
+        uses: docker/build-push-action@v7
+        with:
+          context: ./veritas
+          file: ./veritas/backend/Dockerfile
+          push: false
+          cache-from: type=gha,scope=backend
+          cache-to: type=gha,scope=backend,mode=max
+
+      - name: Build frontend image
+        uses: docker/build-push-action@v7
+        with:
+          context: ./veritas/frontend
+          push: false
+          build-args: |
+            REACT_APP_API_BASE_URL=
+            REACT_APP_VERITAS_EDITION=community
+          cache-from: type=gha,scope=frontend
+          cache-to: type=gha,scope=frontend,mode=max

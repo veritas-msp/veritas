@@ -14,7 +14,7 @@ docker-compose.yml
 
 ## Development setup
 
-1. Install Node.js 20+ and PostgreSQL 15+.
+1. Install Node.js 24+ and PostgreSQL 15+.
 2. From `veritas/`:
 
 ```bash

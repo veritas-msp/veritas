@@ -1,7 +1,9 @@
 import { pool } from "../database/db.js";
 import { SUPERVISION_ALERT_CRITERIA } from "../utils/supervisionAlertRules.js";
 import { resolveMonitoringAssignees } from "../utils/monitoringAutomationConfig.js";
-const criteriaLabels = new Map(SUPERVISION_ALERT_CRITERIA.map((c) => [c.key, c.label]));
+// Built on first use: this module is part of an import cycle with supervisionAlertRules.js,
+// so SUPERVISION_ALERT_CRITERIA may not be initialized yet while this file loads.
+let criteriaLabels = null;
 export async function applyMonitoringTicketAssignment({
   ticketId,
   clientId,
@@ -46,5 +48,6 @@ export async function applyMonitoringTicketAssignment({
   };
 }
 export function getCriterionLabel(criterionKey) {
+  criteriaLabels ??= new Map(SUPERVISION_ALERT_CRITERIA.map((c) => [c.key, c.label]));
   return criteriaLabels.get(criterionKey) || criterionKey;
 }
