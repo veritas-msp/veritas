@@ -51,15 +51,20 @@ function canManageUsers(actor) {
 
 /** Admin-level access (role admin, profile Administrator / Super Admin) can only be granted by an admin-level actor. */
 async function isAdminLevelActor(actor) {
-  if (String(actor?.role || "").toLowerCase() === "admin") return true;
+  // Role and profile as stored now (the token may predate a demotion).
+  let role = actor?.role || null;
   let profile = actor?.profile || null;
   if (actor?.id) {
     try {
-      const { rows } = await pool.query("SELECT profile FROM v_b_users WHERE id = $1", [actor.id]);
-      if (rows[0]?.profile) profile = rows[0].profile;
+      const { rows } = await pool.query("SELECT role, profile FROM v_b_users WHERE id = $1", [
+        actor.id,
+      ]);
+      if (!rows[0]) return false;
+      role = rows[0].role;
+      profile = rows[0].profile;
     } catch {}
   }
-  return isAdminLevelProfile(profile);
+  return String(role || "").toLowerCase() === "admin" || isAdminLevelProfile(profile);
 }
 /**
  * Who may modify account `targetId`: the user themself, or a collaborator holding

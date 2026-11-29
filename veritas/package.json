@@ -18,6 +18,7 @@
     "lint": "npm run lint:api && npm run lint:ui",
     "lint:api": "eslint backend",
     "lint:ui": "npm run lint --prefix frontend",
+    "test": "npm test --prefix backend && npm test --prefix frontend",
     "format": "prettier --write backend frontend/src scripts",
     "format:check": "prettier --check backend frontend/src scripts"
   },

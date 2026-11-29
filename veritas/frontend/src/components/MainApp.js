@@ -43,6 +43,7 @@ import ConfirmModal from "./Misc/ConfirmModal/ConfirmModal";
 import { getRapportPageCopy } from "./RapportPage/rapportPageI18n";
 import ProfilePreviewBanner from "./Misc/ProfilePreviewBanner/ProfilePreviewBanner";
 import AgentImpersonationBanner from "./Misc/AgentImpersonationBanner/AgentImpersonationBanner";
+import { boundPageAccessByPermissions } from "../utils/pageAccess";
 
 const HomePage = lazy(() => import("../components/HomePage/HomePage"));
 const EquipmentPage = lazy(() => import("../components/EquipementPage/EquipmentPage"));
@@ -94,24 +95,6 @@ const TabLauncherPage = lazy(() => import("../components/TabLauncher/TabLauncher
 const MonitoringRenderContent = lazy(
   () => import("../components/Monitoring/MonitoringRenderContent"),
 );
-/** "View" permission each page needs on top of its page access flag. */
-const PAGE_VIEW_PERMISSION = {
-  Dashboard: "dashboard.view",
-  Hardware: "infrastructure.view",
-  Campaigns: "campaigns.view",
-  EquipmentInventory: "equipment_inventory.view",
-  KnowledgeBase: "knowledge_base.view",
-  Cybersecurite: "cybersecurite.view",
-  Planning: "planning.view",
-  Ticket: "tickets.view",
-  TicketSales: "sales.view",
-  Service: "services.view",
-  Contrat: "clients.view",
-  Contact: "contacts.view",
-  Prestataire: "prestataires.view",
-  DocumentsHub: "documents.view",
-  Mon: "monitoring.view",
-};
 export default function MainApp() {
   const { user, userRole, loading, handleLogout, impersonating } = useAuthContext();
   const {
@@ -140,12 +123,7 @@ export default function MainApp() {
   const access = useMemo(() => {
     const byEdition = filterAccessForEdition(rawAccess, isCommunity ? "community" : "pro");
     if (permissionsLoading) return byEdition;
-    // A page shows only when its page access is on AND the profile can view the module.
-    const bounded = { ...byEdition };
-    for (const [key, viewPermission] of Object.entries(PAGE_VIEW_PERMISSION)) {
-      if (bounded[key] !== false && !can(viewPermission)) bounded[key] = false;
-    }
-    return bounded;
+    return boundPageAccessByPermissions(byEdition, can);
   }, [rawAccess, isCommunity, permissionsLoading, can]);
   const accessRef = useRef(access);
   accessRef.current = access;

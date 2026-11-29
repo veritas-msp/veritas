@@ -17,6 +17,7 @@ import {
 } from "../../config/permissionPresets.js";
 import {
   getUserPermissions,
+  userBypassesMatrix,
   getProfilePermissions,
   invalidateProfilePermissions,
   sanitizeGrantedPermissions,
@@ -99,9 +100,7 @@ router.get("/me", async (req, res) => {
   try {
     const perms = await getUserPermissions(req.user);
     // Matrix bypass only (see permissionService): admin role or Super Admin.
-    const isAdmin =
-      String(req.user.role || "").toLowerCase() === "admin" ||
-      isSuperAdminPresetProfile(req.user.profile);
+    const isAdmin = await userBypassesMatrix(req.user);
     res.json({
       isAdmin,
       permissions: Array.from(perms),

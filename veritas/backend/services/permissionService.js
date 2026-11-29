@@ -155,22 +155,38 @@ export async function getProfilePermissions(profileName) {
   });
   return perms;
 }
-async function resolveUserProfileName(user) {
+/**
+ * Role and profile as stored now: the token may predate a demotion or a deletion, so it
+ * is only a fallback when the database cannot be queried.
+ */
+async function resolveUserAccess(user) {
   if (user?.id) {
     try {
-      const { rows } = await pool.query(`SELECT profile FROM v_b_users WHERE id = $1`, [user.id]);
-      if (rows[0]?.profile) return String(rows[0].profile);
+      const { rows } = await pool.query(`SELECT role, profile FROM v_b_users WHERE id = $1`, [
+        user.id,
+      ]);
+      // A deleted account keeps nothing, whatever its token says.
+      if (!rows[0]) return { role: null, profile: null };
+      return {
+        role: rows[0].role ?? null,
+        profile: rows[0].profile ? String(rows[0].profile) : null,
+      };
     } catch {}
   }
-  return user?.profile ? String(user.profile) : null;
+  return { role: user?.role ?? null, profile: user?.profile ? String(user.profile) : null };
+}
+/** True for the admin role and the Super Admin profile, as stored now. */
+export async function userBypassesMatrix(user) {
+  if (!user) return false;
+  const { role, profile } = await resolveUserAccess(user);
+  return bypassesMatrix({ role }, profile);
 }
 export async function getUserPermissions(user) {
   if (!user) return new Set();
-  if (bypassesMatrix(user)) return ALL_PERMISSIONS_SET;
-  const profileName = await resolveUserProfileName(user);
-  if (bypassesMatrix(user, profileName)) return ALL_PERMISSIONS_SET;
-  if (!profileName) return new Set();
-  return getProfilePermissions(profileName);
+  const { role, profile } = await resolveUserAccess(user);
+  if (bypassesMatrix({ role }, profile)) return ALL_PERMISSIONS_SET;
+  if (!profile) return new Set();
+  return getProfilePermissions(profile);
 }
 function setHasPermission(perms, key) {
   return resolvePermissionCheckKeys(key).some((k) => perms.has(k));
