@@ -1,5 +1,5 @@
 import { pool } from "../database/db.js";
-import { userHasAnyPermission } from "./permissionService.js";
+import { userHasAnyPermission } from "./permissionService.ts";
 import { isCommunity } from "../utils/edition.js";
 import { SALES_TICKET_MATCH_SQL, SUPPORT_TICKET_SQL } from "../utils/ticketEditionGuard.js";
 import { PURGE_HARDWARE_FAMILIES } from "../utils/equipmentPurgeList.js";

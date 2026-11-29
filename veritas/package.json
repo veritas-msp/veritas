@@ -19,6 +19,7 @@
     "lint:api": "eslint backend",
     "lint:ui": "npm run lint --prefix frontend",
     "test": "npm test --prefix backend && npm test --prefix frontend",
+    "typecheck": "npm run typecheck --prefix backend && npm run typecheck --prefix frontend",
     "format": "prettier --write backend frontend/src scripts",
     "format:check": "prettier --check backend frontend/src scripts"
   },
@@ -28,6 +29,8 @@
     "eslint": "^9.39.5",
     "eslint-config-prettier": "^10.1.9",
     "globals": "^17.14.0",
-    "prettier": "^3.10.1"
+    "prettier": "^3.10.1",
+    "typescript": "~6.0",
+    "typescript-eslint": "^8.74.0"
   }
 }

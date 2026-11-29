@@ -2,7 +2,7 @@ import express from "express";
 import request from "supertest";
 import { describe, expect, it } from "vitest";
 import { securityHeaders } from "../middleware/securityHeaders.js";
-import { requestLogger } from "../middleware/requestLogger.js";
+import { requestLogger } from "../middleware/requestLogger.ts";
 
 const app = express();
 app.use(requestLogger);

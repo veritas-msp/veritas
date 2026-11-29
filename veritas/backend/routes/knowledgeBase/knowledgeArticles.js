@@ -6,7 +6,7 @@ import { body, param, query, validationResult } from "express-validator";
 import verifyJWT from "../../middleware/auth.js";
 import { requireAnyPermission, requirePermission } from "../../middleware/permissions.js";
 import { allowAssetEmbedding } from "../../middleware/securityHeaders.js";
-import { userHasAnyPermission } from "../../services/permissionService.js";
+import { userHasAnyPermission } from "../../services/permissionService.ts";
 import {
   addKnowledgeAsset,
   createKnowledgeArticle,

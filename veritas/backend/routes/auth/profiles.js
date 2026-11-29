@@ -13,7 +13,7 @@ import { ensureProfilesSchema } from "../../services/ensureProfilesSchema.js";
 import {
   syncPermissionsFromModuleFlag,
   invalidateAllPermissions,
-} from "../../services/permissionService.js";
+} from "../../services/permissionService.ts";
 import { MODULE_FLAG_TO_GROUPS } from "../../config/permissionCatalog.js";
 import { isSuperAdminPresetProfile } from "../../config/permissionPresets.js";
 

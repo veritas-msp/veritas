@@ -3,7 +3,7 @@ import { body, param, query, validationResult } from "express-validator";
 import { pool } from "../../database/db.js";
 import verifyJWT from "../../middleware/auth.js";
 import { requirePermission, requireAnyPermission } from "../../middleware/permissions.js";
-import { userHasAnyPermission } from "../../services/permissionService.js";
+import { userHasAnyPermission } from "../../services/permissionService.ts";
 import fs from "fs";
 import path from "path";
 import multer from "multer";

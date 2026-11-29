@@ -8,7 +8,7 @@
 import path from "path";
 import { execFileSync } from "child_process";
 import { fileURLToPath } from "url";
-import { MODULE_GUARDS } from "../middleware/moduleGuards.js";
+import { MODULE_GUARDS } from "../middleware/moduleGuards.ts";
 
 const backendDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const routes = JSON.parse(

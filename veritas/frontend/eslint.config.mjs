@@ -3,10 +3,11 @@ import react from "eslint-plugin-react";
 import reactHooks from "eslint-plugin-react-hooks";
 import unusedImports from "eslint-plugin-unused-imports";
 import globals from "globals";
+import tseslint from "typescript-eslint";
 
 export default [
   {
-    files: ["src/**/*.{js,jsx}"],
+    files: ["src/**/*.{js,jsx,ts,tsx}"],
     languageOptions: {
       ecmaVersion: "latest",
       sourceType: "module",
@@ -37,12 +38,21 @@ export default [
     },
   },
   {
+    files: ["src/**/*.{ts,tsx}"],
+    languageOptions: { parser: tseslint.parser },
+    plugins: { "@typescript-eslint": tseslint.plugin },
+    rules: {
+      // TypeScript itself reports undefined names in .ts files.
+      "no-undef": "off",
+    },
+  },
+  {
     files: ["src/service-worker.js"],
     languageOptions: { globals: { ...globals.serviceworker } },
   },
   {
     // Tests run in Node (Vitest) and may read the backend catalog.
-    files: ["src/**/__tests__/**/*.js"],
+    files: ["src/**/__tests__/**/*.{js,ts,tsx}"],
     languageOptions: { globals: { ...globals.node } },
   },
 ];

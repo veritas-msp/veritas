@@ -2,7 +2,7 @@
  * Frontend mirrors of backend permission aliases / helpers.
  * Keep in sync with backend/config/permissionCatalog.js.
  */
-export const LEGACY_PERMISSION_MAP = {
+export const LEGACY_PERMISSION_MAP: Record<string, readonly string[]> = {
   "clients.edit": ["clients_detail.edit"],
   "clients.delete": ["clients_detail.delete"],
   "contacts.edit": ["contacts_detail.edit"],
@@ -43,7 +43,7 @@ export const LEGACY_PERMISSION_MAP = {
   "rmm.view": ["admin_panel.rmm"],
 };
 
-export const LEGACY_KEY_EXPANSION = {
+export const LEGACY_KEY_EXPANSION: Record<string, readonly string[]> = {
   "clients.edit": ["clients_detail.edit"],
   "clients.delete": ["clients_detail.delete"],
   "contacts.edit": ["contacts_detail.edit"],
@@ -100,19 +100,20 @@ export const LEGACY_KEY_EXPANSION = {
  * Exact matrix keys must NOT be satisfied by a parent coarse key.
  * Otherwise unchecking Accueil "+" still shows the button when sales.create / planning.edit remain.
  */
-const STRICT_MATRIX_KEYS = new Set([
+const STRICT_MATRIX_KEYS = new Set<string>([
   "home.create_support",
   "home.create_sales",
   "home.create_event",
   "home.view",
 ]);
 
-export function resolvePermissionCheckKeys(key) {
+export function resolvePermissionCheckKeys(key: string): string[] {
   if (STRICT_MATRIX_KEYS.has(key)) return [key];
-  const aliases = new Set();
-  if (LEGACY_PERMISSION_MAP[key]) {
+  const aliases = new Set<string>();
+  const mappedKeys = LEGACY_PERMISSION_MAP[key];
+  if (mappedKeys) {
     aliases.add(key);
-    for (const mapped of LEGACY_PERMISSION_MAP[key]) aliases.add(mapped);
+    for (const mapped of mappedKeys) aliases.add(mapped);
   } else {
     aliases.add(key);
   }
@@ -122,6 +123,6 @@ export function resolvePermissionCheckKeys(key) {
   return [...aliases];
 }
 
-export function setHasPermission(permissionSet, key) {
+export function setHasPermission(permissionSet: ReadonlySet<string>, key: string): boolean {
   return resolvePermissionCheckKeys(key).some((k) => permissionSet.has(String(k)));
 }

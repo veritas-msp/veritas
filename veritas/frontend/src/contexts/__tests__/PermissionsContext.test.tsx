@@ -1,20 +1,28 @@
 import { act, cleanup, render, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import type { MyPermissions, PermissionGrants } from "../../api/permissions";
+import type { PermissionsContextValue } from "../PermissionsContext";
+import type { AuthContextValue, AuthUser } from "../../types/auth";
 
-const auth = vi.hoisted(() => ({ value: null }));
-const api = vi.hoisted(() => ({ me: null, profiles: {} }));
+const auth = vi.hoisted(() => ({ value: null as AuthContextValue | null }));
+const api = vi.hoisted(() => ({
+  me: null as MyPermissions | null,
+  profiles: {} as Record<string, PermissionGrants>,
+}));
 
 vi.mock("../AuthContext", () => ({ useAuthContext: () => auth.value }));
 vi.mock("../../api/permissions", () => ({
   fetchMyPermissions: vi.fn(async () => api.me),
-  fetchProfilePermissions: vi.fn(async (name) => ({ permissions: api.profiles[name] || {} })),
+  fetchProfilePermissions: vi.fn(async (name: string) => ({
+    permissions: api.profiles[name] || {},
+  })),
 }));
 
 const { PermissionsProvider, usePermissions } = await import("../PermissionsContext");
 
 /** Renders the provider and returns a getter for the latest context value. */
-function renderProvider() {
-  const latest = { current: null };
+function renderProvider(): () => PermissionsContextValue {
+  const latest: { current: PermissionsContextValue | null } = { current: null };
   function Probe() {
     latest.current = usePermissions();
     return null;
@@ -24,10 +32,13 @@ function renderProvider() {
       <Probe />
     </PermissionsProvider>,
   );
-  return () => latest.current;
+  return () => {
+    if (!latest.current) throw new Error("PermissionsProvider did not render");
+    return latest.current;
+  };
 }
 
-const signedIn = (user, role = "utilisateur") => ({
+const signedIn = (user: AuthUser, role = "utilisateur"): AuthContextValue => ({
   user,
   userRole: role,
   loading: false,

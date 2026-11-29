@@ -1,6 +1,6 @@
 import verifyJWT from "./auth.js";
 import { getSetupStatus } from "../utils/setupState.js";
-import { getUserPermissions } from "../services/permissionService.js";
+import { getUserPermissions } from "../services/permissionService.ts";
 
 function hasAdminPanelAccess(perms) {
   for (const key of perms) {

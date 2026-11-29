@@ -14,7 +14,7 @@ concurrency:
 
 jobs:
   checks:
-    name: Lint, format, tests, build
+    name: Lint, format, types, tests, build
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -42,6 +42,9 @@ jobs:
 
       - name: Check formatting
         run: npm run format:check
+
+      - name: Type check
+        run: npm run typecheck
 
       - name: Tests
         run: npm test

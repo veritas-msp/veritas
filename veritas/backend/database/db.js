@@ -3,6 +3,7 @@ import dotenv from "dotenv";
 import { decrypt } from "../utils/encryption.js";
 dotenv.config({ quiet: true });
 const { Pool } = pkg;
+/** @type {import("pg").Pool} */
 let pool;
 let bootstrapPool = null;
 function createUnavailablePool() {

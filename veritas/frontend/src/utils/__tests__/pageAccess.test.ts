@@ -3,8 +3,8 @@ import { PAGE_VIEW_PERMISSION, boundPageAccessByPermissions } from "../pageAcces
 
 const allOn = Object.fromEntries(Object.keys(PAGE_VIEW_PERMISSION).map((k) => [k, true]));
 const canOnly =
-  (...keys) =>
-  (key) =>
+  (...keys: string[]) =>
+  (key: string) =>
     keys.includes(key);
 
 describe("boundPageAccessByPermissions", () => {

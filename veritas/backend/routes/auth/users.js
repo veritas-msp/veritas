@@ -7,7 +7,7 @@ import multer from "multer";
 import path from "path";
 import verifyJWT from "../../middleware/auth.js";
 import { requirePermission } from "../../middleware/permissions.js";
-import { userHasAllPermissions } from "../../services/permissionService.js";
+import { userHasAllPermissions } from "../../services/permissionService.ts";
 import { isAdminLevelProfile } from "../../config/permissionPresets.js";
 import {
   assertCommunityClientPortalLimit,

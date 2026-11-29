@@ -4,22 +4,26 @@ import request from "supertest";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 // The guard asks permissionService; here a user's rights are simply listed in the token.
-vi.mock("../services/permissionService.js", () => ({
-  userHasAnyPermission: vi.fn(async (user, keys) =>
-    (keys || []).some((k) => (user?.grants || []).includes(k)),
+vi.mock("../services/permissionService.ts", () => ({
+  // Vitest may call the mock without arguments while loading the module.
+  userHasAnyPermission: vi.fn(async (user?: { grants?: string[] }, keys?: string[]) =>
+    (keys ?? []).some((k) => (user?.grants ?? []).includes(k)),
   ),
 }));
 
-const { moduleGuard, MODULE_GUARDS } = await import("../middleware/moduleGuards.js");
-const { userHasAnyPermission } = await import("../services/permissionService.js");
+const { moduleGuard, MODULE_GUARDS } = await import("../middleware/moduleGuards.ts");
+const { userHasAnyPermission } = await import("../services/permissionService.ts");
 
 const app = express();
 app.use(moduleGuard);
 app.all("/{*splat}", (req, res) => res.json({ reached: true }));
 
-const token = (payload) =>
-  jwt.sign(payload, process.env.JWT_SECRET, { algorithm: "HS256", expiresIn: "5m" });
-const as = (payload) => ({ Authorization: `Bearer ${token({ id: "u1", ...payload })}` });
+const SECRET = String(process.env.JWT_SECRET);
+const token = (payload: object) =>
+  jwt.sign(payload, SECRET, { algorithm: "HS256", expiresIn: "5m" });
+const as = (payload: Record<string, unknown>) => ({
+  Authorization: `Bearer ${token({ id: "u1", ...payload })}`,
+});
 
 beforeEach(() => vi.mocked(userHasAnyPermission).mockClear());
 
@@ -108,7 +112,7 @@ describe("table des gardes", () => {
   it("chaque entrée a des listes read et write (ou null)", () => {
     for (const [prefix, guard] of Object.entries(MODULE_GUARDS)) {
       expect(prefix.startsWith("/api/"), prefix).toBe(true);
-      for (const mode of ["read", "write"]) {
+      for (const mode of ["read", "write"] as const) {
         const keys = guard[mode];
         const valid = keys === null || (Array.isArray(keys) && keys.length > 0);
         expect(valid, `${prefix} ${mode}`).toBe(true);

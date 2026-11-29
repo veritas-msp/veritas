@@ -19,7 +19,11 @@ function collect(dir) {
     const full = path.join(dir, entry.name);
     if (entry.isDirectory()) {
       if (!SKIP_DIRS.has(entry.name)) files.push(...collect(full));
-    } else if (/\.m?js$/.test(entry.name) && !SKIP_FILES.has(entry.name)) {
+    } else if (
+      /\.(m?js|ts)$/.test(entry.name) &&
+      !entry.name.endsWith(".d.ts") &&
+      !SKIP_FILES.has(entry.name)
+    ) {
       files.push(full);
     }
   }
