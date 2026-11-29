@@ -356,9 +356,9 @@ export default function ReportSummaryServicesCyber({
   const hasDomains = domains.length > 0;
   const hasOffice = Boolean(
     client?.has_azure_credentials ||
-      client?.hasAzureCredentials ||
-      client?.azureHasCredentials ||
-      (o365Data && (o365Data.usersCount > 0 || o365Data.licenseTypes > 0)),
+    client?.hasAzureCredentials ||
+    client?.azureHasCredentials ||
+    (o365Data && (o365Data.usersCount > 0 || o365Data.licenseTypes > 0)),
   );
 
   const showAgentConsistencyNote =

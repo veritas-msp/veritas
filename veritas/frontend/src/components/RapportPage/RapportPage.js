@@ -739,8 +739,8 @@ export default function ReportPage({
     MODULE_LABELS[currentBuilderStepKey] || currentBuilderStepKey || "Étape";
   const showBuilderCommentsPane = Boolean(
     currentBuilderStepKey &&
-      currentBuilderStepKey !== "support" &&
-      currentBuilderStepKey !== "summary",
+    currentBuilderStepKey !== "support" &&
+    currentBuilderStepKey !== "summary",
   );
   useEffect(() => {
     setActiveCommentsTarget((prev) => {

@@ -31,8 +31,8 @@ export const IMPERSONATOR_COOKIE = "impersonator_token";
 export function isImpersonationPayload(user) {
   return Boolean(
     user?.impersonated_by ||
-      user?.purpose === "client_impersonation" ||
-      user?.purpose === "agent_impersonation",
+    user?.purpose === "client_impersonation" ||
+    user?.purpose === "agent_impersonation",
   );
 }
 export function buildImpersonationClientPayload(portalUser, impersonator) {

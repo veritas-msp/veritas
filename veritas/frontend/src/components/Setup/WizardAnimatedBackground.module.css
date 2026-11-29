@@ -33,7 +33,8 @@
 .baseGradient {
   position: absolute;
   inset: -20%;
-  background: radial-gradient(ellipse 55% 45% at 15% 20%, var(--wbg-orb-a), transparent 55%),
+  background:
+    radial-gradient(ellipse 55% 45% at 15% 20%, var(--wbg-orb-a), transparent 55%),
     radial-gradient(ellipse 50% 40% at 85% 75%, var(--wbg-orb-b), transparent 50%),
     radial-gradient(ellipse 40% 35% at 70% 15%, var(--wbg-orb-c), transparent 45%);
   animation: wbgGradientShift 18s ease-in-out infinite alternate;
@@ -42,7 +43,8 @@
 .grid {
   position: absolute;
   inset: -50%;
-  background-image: linear-gradient(var(--wbg-grid) 1px, transparent 1px),
+  background-image:
+    linear-gradient(var(--wbg-grid) 1px, transparent 1px),
     linear-gradient(90deg, var(--wbg-grid) 1px, transparent 1px);
   background-size: 56px 56px;
   transform: perspective(600px) rotateX(58deg) scale(1.4);

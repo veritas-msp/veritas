@@ -184,10 +184,10 @@ export default function ExchangeTab({ exchangeData, theme, embedded = false }) {
   }
   const hasEmailActivity = Boolean(
     exchangeData.emailActivity &&
-      (exchangeData.emailActivity.sent ||
-        exchangeData.emailActivity.received ||
-        exchangeData.emailActivity.read ||
-        exchangeData.emailActivity.dailyActivity?.length),
+    (exchangeData.emailActivity.sent ||
+      exchangeData.emailActivity.received ||
+      exchangeData.emailActivity.read ||
+      exchangeData.emailActivity.dailyActivity?.length),
   );
   const hasMailboxes = Boolean(exchangeData.mailboxes);
   if (!hasEmailActivity && !hasMailboxes) {

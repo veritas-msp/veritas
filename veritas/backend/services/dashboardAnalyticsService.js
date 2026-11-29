@@ -2079,10 +2079,10 @@ async function fetchEnterpriseCockpitStats({
     const hasContract =
       Boolean(
         contrat.expiration ||
-          contrat.debut ||
-          contrat.type ||
-          contrat.sla ||
-          Object.keys(contrat).length > 0,
+        contrat.debut ||
+        contrat.type ||
+        contrat.sla ||
+        Object.keys(contrat).length > 0,
       ) &&
       Object.keys(contrat).some(
         (key) => contrat[key] != null && contrat[key] !== "" && contrat[key] !== false,

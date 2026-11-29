@@ -557,8 +557,9 @@
 }
 
 .monoCell {
-  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono",
-    "Courier New", monospace;
+  font-family:
+    ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New",
+    monospace;
   font-size: 0.72rem;
   color: var(--text-muted, #9ca3af);
   word-break: break-all;

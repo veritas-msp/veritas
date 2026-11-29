@@ -107,11 +107,11 @@ function historyAlertDisplay(alert) {
   const isBare = (value) => /^(warning|critical|info)$/i.test(String(value || "").trim());
   const preferTitle = Boolean(
     title &&
-      !titleIsClient &&
-      (!label ||
-        isBare(label) ||
-        ((title.includes(" - ") || title.includes(" — ")) &&
-          !(label.includes(" - ") || label.includes(" — ")))),
+    !titleIsClient &&
+    (!label ||
+      isBare(label) ||
+      ((title.includes(" - ") || title.includes(" — ")) &&
+        !(label.includes(" - ") || label.includes(" — ")))),
   );
   const reason = sanitizeSupervisionAlertTitle(
     (preferTitle ? title : label) ||

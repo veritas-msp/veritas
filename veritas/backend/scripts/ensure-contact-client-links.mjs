@@ -6,7 +6,7 @@ import {
   invalidateContactClientLinksCache,
 } from "../services/contactClientLinks.js";
 
-dotenv.config();
+dotenv.config({ quiet: true });
 
 try {
   const ok = await ensureContactClientLinksSchema();

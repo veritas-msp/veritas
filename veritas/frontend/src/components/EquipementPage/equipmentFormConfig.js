@@ -2602,26 +2602,26 @@ export function buildEquipmentSectionMeta(
     identity: Boolean(form?.name?.trim()),
     common: Boolean(
       form?.purchaseDate?.trim() ||
-        form?.invoiceNumber?.trim() ||
-        form?.installDate?.trim() ||
-        form?.expirationGarantie?.trim(),
+      form?.invoiceNumber?.trim() ||
+      form?.installDate?.trim() ||
+      form?.expirationGarantie?.trim(),
     ),
     network: Boolean(form?.ip?.trim() || form?.vlan?.trim()),
     connection: false,
     hardware: Boolean(form?.manufacturer?.trim() || form?.model?.trim() || form?.serial?.trim()),
     system: Boolean(
       form?.systeme?.trim() ||
-        form?.processeur?.trim() ||
-        form?.memoire?.trim() ||
-        (Array.isArray(form?.role) && form.role.length > 0),
+      form?.processeur?.trim() ||
+      form?.memoire?.trim() ||
+      (Array.isArray(form?.role) && form.role.length > 0),
     ),
     storage: Boolean(form?.raid?.trim() || form?.capacite?.trim() || form?.quickConnect?.trim()),
     ha: Boolean(form?.modeHA),
     maintenance: Boolean(
       form?.expirationGarantie?.trim() ||
-        form?.stormshieldWanUrl?.trim() ||
-        form?.dateBatterie?.trim() ||
-        form?.capaciteVA?.trim(),
+      form?.stormshieldWanUrl?.trim() ||
+      form?.dateBatterie?.trim() ||
+      form?.capaciteVA?.trim(),
     ),
   };
   if (moduleKey === "Firewalls") {
@@ -2629,17 +2629,17 @@ export function buildEquipmentSectionMeta(
     meta.identity = Boolean(form?.name?.trim() && form?.firewallType?.trim());
     meta.hardware = Boolean(
       form?.manufacturer?.trim() ||
-        (profile.showModel && form?.model?.trim()) ||
-        (profile.showSerial && form?.serial?.trim()) ||
-        (profile.showFirmware && form?.firmware?.trim()) ||
-        (profile.showWarranty && form?.expirationGarantie?.trim()),
+      (profile.showModel && form?.model?.trim()) ||
+      (profile.showSerial && form?.serial?.trim()) ||
+      (profile.showFirmware && form?.firmware?.trim()) ||
+      (profile.showWarranty && form?.expirationGarantie?.trim()),
     );
     if (!profile.showHa) meta.ha = false;
     meta.licences = Boolean(
       Array.isArray(form?.licences) &&
-        form.licences.some(
-          (lic) => String(lic?.nom || "").trim() || String(lic?.expiration || "").trim(),
-        ),
+      form.licences.some(
+        (lic) => String(lic?.nom || "").trim() || String(lic?.expiration || "").trim(),
+      ),
     );
     meta.network = Boolean(
       form?.ip?.trim() || form?.vlan?.trim() || form?.stormshieldWanUrl?.trim(),
@@ -2651,10 +2651,10 @@ export function buildEquipmentSectionMeta(
     meta.identity = Boolean(form?.name?.trim() && form?.routeurType?.trim());
     meta.hardware = Boolean(
       form?.manufacturer?.trim() ||
-        (profile.showModel && form?.model?.trim()) ||
-        (profile.showSerial && form?.serial?.trim()) ||
-        (profile.showFirmware && form?.firmware?.trim()) ||
-        (profile.showWarranty && form?.expirationGarantie?.trim()),
+      (profile.showModel && form?.model?.trim()) ||
+      (profile.showSerial && form?.serial?.trim()) ||
+      (profile.showFirmware && form?.firmware?.trim()) ||
+      (profile.showWarranty && form?.expirationGarantie?.trim()),
     );
     meta.network = Boolean(form?.ip?.trim() || form?.vlan?.trim() || form?.adminUrl?.trim());
     meta.notes = Boolean(form?.commentaire?.trim());
@@ -2663,9 +2663,9 @@ export function buildEquipmentSectionMeta(
     meta.identity = Boolean(form?.name?.trim());
     meta.system = Boolean(
       form?.systeme?.trim() ||
-        form?.domaine?.trim() ||
-        form?.processeur?.trim() ||
-        form?.memoire?.trim(),
+      form?.domaine?.trim() ||
+      form?.processeur?.trim() ||
+      form?.memoire?.trim(),
     );
     meta.network = Boolean(form?.ip?.trim() || form?.vlan?.trim() || form?.mac?.trim());
     meta.notes = Boolean(form?.commentaire?.trim());
@@ -2676,9 +2676,9 @@ export function buildEquipmentSectionMeta(
     if (profile.showHardware) {
       meta.hardware = Boolean(
         form?.manufacturer?.trim() ||
-          form?.model?.trim() ||
-          form?.serial?.trim() ||
-          form?.expirationGarantie?.trim(),
+        form?.model?.trim() ||
+        form?.serial?.trim() ||
+        form?.expirationGarantie?.trim(),
       );
     } else {
       meta.hardware = false;
@@ -2686,10 +2686,10 @@ export function buildEquipmentSectionMeta(
     if (!profile.showHa) meta.ha = false;
     meta.system = Boolean(
       form?.systeme?.trim() ||
-        form?.processeur?.trim() ||
-        form?.memoire?.trim() ||
-        form?.stockage?.trim() ||
-        (profile.showHypervisor && (form?.hypervisor?.trim() || form?.hostServerName?.trim())),
+      form?.processeur?.trim() ||
+      form?.memoire?.trim() ||
+      form?.stockage?.trim() ||
+      (profile.showHypervisor && (form?.hypervisor?.trim() || form?.hostServerName?.trim())),
     );
     meta.roles = Boolean(Array.isArray(form?.role) && form.role.length > 0);
     meta.remote = Boolean(form?.remoteAccessSolution?.trim() && form?.remoteAccessId?.trim());
@@ -2701,16 +2701,16 @@ export function buildEquipmentSectionMeta(
     meta.identity = Boolean(form?.name?.trim() && form?.alimentationType?.trim());
     meta.hardware = Boolean(
       form?.manufacturer?.trim() ||
-        form?.model?.trim() ||
-        form?.serial?.trim() ||
-        form?.firmware?.trim() ||
-        (profile.showWarranty && form?.expirationGarantie?.trim()),
+      form?.model?.trim() ||
+      form?.serial?.trim() ||
+      form?.firmware?.trim() ||
+      (profile.showWarranty && form?.expirationGarantie?.trim()),
     );
     meta.power = Boolean(
       (profile.showCapaciteVA && form?.capaciteVA?.trim()) ||
-        (profile.showCapaciteW && form?.capaciteW?.trim()) ||
-        (profile.showNbPrises && form?.nbPrises?.trim()) ||
-        (profile.showBatteryDate && form?.dateBatterie?.trim()),
+      (profile.showCapaciteW && form?.capaciteW?.trim()) ||
+      (profile.showNbPrises && form?.nbPrises?.trim()) ||
+      (profile.showBatteryDate && form?.dateBatterie?.trim()),
     );
     meta.network = Boolean(form?.ip?.trim() || form?.vlan?.trim() || form?.adresseMac?.trim());
     meta.management = Boolean(form?.manageable || form?.adminUrl?.trim());
@@ -2722,15 +2722,15 @@ export function buildEquipmentSectionMeta(
     meta.identity = Boolean(form?.name?.trim() && form?.toipType?.trim());
     meta.hardware = Boolean(
       form?.manufacturer?.trim() ||
-        form?.model?.trim() ||
-        form?.serial?.trim() ||
-        form?.firmware?.trim(),
+      form?.model?.trim() ||
+      form?.serial?.trim() ||
+      form?.firmware?.trim(),
     );
     meta.voip =
       isToipVoipSectionVisible(form?.toipType) &&
       Boolean(
         (profile.showExtensions && form?.nombreExtensions?.trim()) ||
-          (profile.showDomainSip && form?.domaineSip?.trim()),
+        (profile.showDomainSip && form?.domaineSip?.trim()),
       );
     meta.network = Boolean(form?.ip?.trim() || form?.vlan?.trim() || form?.adresseMac?.trim());
     meta.management = Boolean(form?.manageable || form?.adminUrl?.trim());
@@ -2739,11 +2739,11 @@ export function buildEquipmentSectionMeta(
   if (moduleKey === "Switch") {
     meta.hardware = Boolean(
       form?.manufacturer?.trim() ||
-        form?.model?.trim() ||
-        form?.serial?.trim() ||
-        form?.firmware?.trim() ||
-        form?.poeSupport ||
-        form?.empilage,
+      form?.model?.trim() ||
+      form?.serial?.trim() ||
+      form?.firmware?.trim() ||
+      form?.poeSupport ||
+      form?.empilage,
     );
     meta.network = Boolean(form?.ip?.trim() || form?.vlan?.trim() || form?.adresseMac?.trim());
     meta.management = Boolean(form?.manageable || form?.adminUrl?.trim());
@@ -2752,16 +2752,16 @@ export function buildEquipmentSectionMeta(
   if (moduleKey === "BorneWifi") {
     meta.hardware = Boolean(
       form?.manufacturer?.trim() ||
-        form?.model?.trim() ||
-        form?.serial?.trim() ||
-        form?.firmware?.trim() ||
-        form?.alimentationPoE,
+      form?.model?.trim() ||
+      form?.serial?.trim() ||
+      form?.firmware?.trim() ||
+      form?.alimentationPoE,
     );
     meta.network = Boolean(form?.ip?.trim() || form?.vlan?.trim() || form?.adresseMac?.trim());
     meta.wifi = Boolean(
       (Array.isArray(form?.assignedSsidIds) && form.assignedSsidIds.length > 0) ||
-        (Array.isArray(form?.clientSsids) &&
-          form.clientSsids.some((entry) => String(entry?.nom || "").trim())),
+      (Array.isArray(form?.clientSsids) &&
+        form.clientSsids.some((entry) => String(entry?.nom || "").trim())),
     );
     meta.notes = Boolean(form?.commentaire?.trim());
   }
@@ -2771,9 +2771,9 @@ export function buildEquipmentSectionMeta(
     if (profile.showHardware) {
       meta.hardware = Boolean(
         form?.manufacturer?.trim() ||
-          form?.model?.trim() ||
-          (profile.showSerial && form?.serial?.trim()) ||
-          (profile.showWarranty && form?.expirationGarantie?.trim()),
+        form?.model?.trim() ||
+        (profile.showSerial && form?.serial?.trim()) ||
+        (profile.showWarranty && form?.expirationGarantie?.trim()),
       );
     } else {
       meta.hardware = false;
@@ -2787,11 +2787,11 @@ export function buildEquipmentSectionMeta(
     meta.storage = Boolean(
       (profile.showRole &&
         (Array.isArray(form?.role) ? form.role.length > 0 : String(form?.role || "").trim())) ||
-        (profile.showRaid && form?.raid?.trim()) ||
-        (profile.showCapacite && form?.capacite?.trim()) ||
-        (profile.showDisques && (form?.nbDisquesActuels?.trim() || form?.nbDisquesMax?.trim())) ||
-        (profile.showQuickConnect && form?.quickConnect?.trim()) ||
-        (profile.showNumeroDisque && form?.numeroDisque?.trim()),
+      (profile.showRaid && form?.raid?.trim()) ||
+      (profile.showCapacite && form?.capacite?.trim()) ||
+      (profile.showDisques && (form?.nbDisquesActuels?.trim() || form?.nbDisquesMax?.trim())) ||
+      (profile.showQuickConnect && form?.quickConnect?.trim()) ||
+      (profile.showNumeroDisque && form?.numeroDisque?.trim()),
     );
     meta.maintenance = false;
     meta.notes = Boolean(form?.commentaire?.trim());

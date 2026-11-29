@@ -15,7 +15,7 @@ const { userHasAnyPermission } = await import("../services/permissionService.js"
 
 const app = express();
 app.use(moduleGuard);
-app.all("*", (req, res) => res.json({ reached: true }));
+app.all("/{*splat}", (req, res) => res.json({ reached: true }));
 
 const token = (payload) =>
   jwt.sign(payload, process.env.JWT_SECRET, { algorithm: "HS256", expiresIn: "5m" });

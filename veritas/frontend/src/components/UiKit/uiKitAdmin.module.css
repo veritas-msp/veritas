@@ -26,7 +26,8 @@
   content: "";
   position: absolute;
   inset: 0;
-  background-image: radial-gradient(
+  background-image:
+    radial-gradient(
       ellipse 280px 200px at 110% 8%,
       color-mix(in srgb, var(--msp-accent) 12%, transparent) 0%,
       transparent 70%

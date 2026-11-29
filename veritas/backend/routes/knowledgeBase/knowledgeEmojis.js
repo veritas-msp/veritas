@@ -57,8 +57,9 @@ function validationErrorOrNull(req, res) {
   return true;
 }
 
-router.get("/:id/image", allowAssetEmbedding, [param("id").isUUID()], async (req, res) => {
+router.get("/:id/image", [param("id").isUUID()], async (req, res) => {
   if (validationErrorOrNull(req, res)) return;
+  allowAssetEmbedding(res);
   try {
     const emoji = await getKnowledgeEmojiFile(req.params.id);
     if (!emoji || !fs.existsSync(emoji.filePath)) {

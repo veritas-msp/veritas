@@ -5,7 +5,7 @@ import {
   verifyIncrementalTables,
 } from "../utils/incrementalAvrilMigrations.js";
 import { runPostSetupSchemaMigrations } from "../services/runPostSetupSchemaMigrations.js";
-dotenv.config();
+dotenv.config({ quiet: true });
 async function tableExists(name) {
   const { rows } = await pool.query(`SELECT to_regclass($1) AS reg`, [`public.${name}`]);
   return Boolean(rows[0]?.reg);

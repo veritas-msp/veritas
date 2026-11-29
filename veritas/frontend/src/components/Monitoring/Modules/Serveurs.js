@@ -1726,9 +1726,9 @@ const Servers = ({ config, setConfig, data, setData, onSyncAllCheckMKReady }) =>
                   const { line1Info, line2Info, warrantyInfo } = getServerInfo(srv);
                   const needsSyncWarning = Boolean(
                     srv.id &&
-                      checkmkMappings[srv.id] &&
-                      !data?.[srv.nom]?.lastSyncDate &&
-                      !loadingCheckMK[srv.nom],
+                    checkmkMappings[srv.id] &&
+                    !data?.[srv.nom]?.lastSyncDate &&
+                    !loadingCheckMK[srv.nom],
                   );
                   return (
                     <React.Fragment key={`${srv.nom}-${i}`}>

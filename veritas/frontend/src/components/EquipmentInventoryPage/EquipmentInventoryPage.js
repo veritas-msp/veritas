@@ -210,13 +210,13 @@ function supervisionStatusMeta(item, copy) {
 function isInventoryRmmManaged(item) {
   return Boolean(
     item?.agentManaged ||
-      item?.rmmAgentId ||
-      item?.rawData?.source === "rmm" ||
-      item?.data?.source === "rmm" ||
-      item?.rawData?.agentId ||
-      item?.rawData?.agent_id ||
-      item?.data?.agentId ||
-      item?.data?.agent_id,
+    item?.rmmAgentId ||
+    item?.rawData?.source === "rmm" ||
+    item?.data?.source === "rmm" ||
+    item?.rawData?.agentId ||
+    item?.rawData?.agent_id ||
+    item?.data?.agentId ||
+    item?.data?.agent_id,
   );
 }
 
@@ -1198,10 +1198,10 @@ export default function EquipmentInventoryPage({ onNavigate }) {
 
   const hasFilters = Boolean(
     search.trim() ||
-      selectedClients.size > 0 ||
-      selectedTypes.size > 0 ||
-      selectedTags.size > 0 ||
-      statusFilter !== "all",
+    selectedClients.size > 0 ||
+    selectedTypes.size > 0 ||
+    selectedTags.size > 0 ||
+    statusFilter !== "all",
   );
 
   const getColumnLabel = (key) => {

@@ -11,7 +11,7 @@ import os from "os";
 import path from "path";
 import { fileURLToPath } from "url";
 import { resetRateLimitBuckets } from "./middleware/rateLimit.js";
-dotenv.config();
+dotenv.config({ quiet: true });
 if (process.env.NODE_ENV !== "production") {
   resetRateLimitBuckets();
 }
@@ -126,6 +126,8 @@ function resolveFrontendBuildDir() {
 }
 const app = express();
 app.disable("x-powered-by");
+// Express 5 defaults to the "simple" parser; keep nested query objects (a[b]=1) working.
+app.set("query parser", "extended");
 // Trust X-Forwarded-For only from private-network proxies (Docker, nginx on the same
 // host/LAN). Trusting every hop let any client spoof its IP and dodge rate limits.
 app.set("trust proxy", process.env.TRUST_PROXY?.trim() || "loopback, linklocal, uniquelocal");
@@ -406,7 +408,7 @@ if (frontendBuildDir) {
       maxAge: process.env.NODE_ENV === "production" ? "1d" : 0,
     }),
   );
-  app.get("*", (req, res, next) => {
+  app.get("/{*splat}", (req, res, next) => {
     if (req.method !== "GET" && req.method !== "HEAD") return next();
     if (req.path.startsWith("/api") || req.path.startsWith("/uploads") || req.path === "/health") {
       return next();

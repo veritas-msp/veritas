@@ -832,13 +832,13 @@ function ImpactMapCanvas({
       }
       const separated = Boolean(
         focusNode &&
-          node.id !== focusId &&
-          edges.some(
-            (edge) =>
-              (edge.source === focusId && edge.target === node.id) ||
-              (edge.target === focusId && edge.source === node.id),
-          ) &&
-          classifyNetworkLink(focusNode, node) === "separated",
+        node.id !== focusId &&
+        edges.some(
+          (edge) =>
+            (edge.source === focusId && edge.target === node.id) ||
+            (edge.target === focusId && edge.source === node.id),
+        ) &&
+        classifyNetworkLink(focusNode, node) === "separated",
       );
       const container =
         node.data?.nodeType === "group"

@@ -10,8 +10,8 @@ const AntivirusSummary = ({ data, config }) => {
   const comment = data?.comment || "";
   const hasLoadedData = Boolean(
     data?.bitdefenderSolutions &&
-      Array.isArray(data.bitdefenderSolutions) &&
-      data.bitdefenderSolutions.length > 0,
+    Array.isArray(data.bitdefenderSolutions) &&
+    data.bitdefenderSolutions.length > 0,
   );
   const bitDefenderSolutions = hasLoadedData
     ? data.bitdefenderSolutions

@@ -794,9 +794,9 @@ export const deleteEquipment = async (equipment) => {
       : null);
   const isCustom = Boolean(
     equipment.isCustom ||
-      (customFamilyKey &&
-        (String(equipment.type || "").startsWith("Custom:") ||
-          String(equipment.family || "").startsWith("custom:"))),
+    (customFamilyKey &&
+      (String(equipment.type || "").startsWith("Custom:") ||
+        String(equipment.family || "").startsWith("custom:"))),
   );
   if (isCustom) {
     if (!clientId || !customFamilyKey) {

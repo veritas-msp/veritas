@@ -33,10 +33,20 @@ export function bodyLimitKind(req) {
   }
 }
 
-/** JSON + urlencoded parsing (multipart is left to multer), after cookieParser. */
+/**
+ * JSON + urlencoded parsing (multipart is left to multer), after cookieParser.
+ * Express 5 leaves req.body undefined when nothing was parsed; routes expect an object.
+ */
 export function bodyParser(req, res, next) {
   const contentType = String(req.headers["content-type"] || "").toLowerCase();
   if (contentType.includes("multipart/form-data")) return next();
   const parsers = bodyParsers[bodyLimitKind(req)];
-  parsers.json(req, res, (err) => (err ? next(err) : parsers.urlencoded(req, res, next)));
+  parsers.json(req, res, (err) => {
+    if (err) return next(err);
+    parsers.urlencoded(req, res, (err2) => {
+      if (err2) return next(err2);
+      req.body ??= {};
+      next();
+    });
+  });
 }

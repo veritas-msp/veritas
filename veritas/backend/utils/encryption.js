@@ -1,6 +1,6 @@
 import crypto from "crypto";
 import dotenv from "dotenv";
-dotenv.config();
+dotenv.config({ quiet: true });
 function resolveEncryptionKey() {
   const key = String(process.env.ENCRYPTION_KEY || "").trim();
   if (key) return key;

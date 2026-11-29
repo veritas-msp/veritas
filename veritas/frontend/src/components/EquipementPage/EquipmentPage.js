@@ -1570,8 +1570,8 @@ const EquipmentPage = forwardRef(function EquipmentPage(
     const mapping = equipment?.checkmkMapping;
     return Boolean(
       mapping?.checkmk_host_name &&
-        mapping?.is_active !== false &&
-        isCheckMKMappableType(equipment?.type),
+      mapping?.is_active !== false &&
+      isCheckMKMappableType(equipment?.type),
     );
   };
   const getEquipmentMkSummary = (equipment) => {

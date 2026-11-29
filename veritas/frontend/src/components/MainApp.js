@@ -552,13 +552,13 @@ export default function MainApp() {
         if (!fromRoute) return prev;
         const prevHasPrefill = Boolean(
           prev?.prefillSource === "supervision" ||
-            prev?.supportFormId ||
-            prev?.lockSupportForm ||
-            (prev?.supportFormValues &&
-              typeof prev.supportFormValues === "object" &&
-              Object.keys(prev.supportFormValues).length > 0) ||
-            prev?.title ||
-            prev?.description,
+          prev?.supportFormId ||
+          prev?.lockSupportForm ||
+          (prev?.supportFormValues &&
+            typeof prev.supportFormValues === "object" &&
+            Object.keys(prev.supportFormValues).length > 0) ||
+          prev?.title ||
+          prev?.description,
         );
         if (!prevHasPrefill) return fromRoute;
         return {

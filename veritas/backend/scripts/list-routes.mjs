@@ -67,16 +67,9 @@ function walk(stack, prefix, out, inherited = []) {
         }
       }
     } else if (layer.handle?.stack) {
-      // Nested router: express 4 keeps its mount path only as a regexp.
-      const src = layer.regexp?.source || "";
-      const sub = src
-        .replace(/^\^\\\//, "/")
-        .replace(/\\\/\?\(\?=\\\/\|\$\)$/i, "")
-        .replace(/\\\//g, "/")
-        .replace(/\/\?\(\?=\/\|\$\)/g, "") // router.use("/", sub)
-        .replace(/\(\?:\/\(\[\^\/\]\+\?\)\)/g, "/:id") // router.use("/:id", sub)
-        .replace(/^\^/, "");
-      walk(layer.handle.stack, joinPath(prefix, sub === "^" ? "" : sub), out, guards);
+      // Nested router: Express 5 keeps its mount path as rawPath.
+      const sub = typeof layer.rawPath === "string" ? layer.rawPath : "";
+      walk(layer.handle.stack, joinPath(prefix, sub), out, guards);
     }
   }
 }

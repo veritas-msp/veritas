@@ -151,9 +151,9 @@ export async function ensureTicketSolutionCatalogSchema() {
     }
     ensured = Boolean(
       schema.hasCatalog &&
-        schema.hasInterventionCol &&
-        schema.hasActionCol &&
-        schema.hasCatalogInterventionCol,
+      schema.hasInterventionCol &&
+      schema.hasActionCol &&
+      schema.hasCatalogInterventionCol,
     );
     return schema;
   } catch (err) {

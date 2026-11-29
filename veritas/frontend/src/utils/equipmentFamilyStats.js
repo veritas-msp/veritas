@@ -575,7 +575,7 @@ function collectItemSsids(item, catalog) {
           entry?.bande || (fallback && typeof fallback === "object" ? fallback.bande : "") || "",
         portailCaptif: Boolean(
           entry?.portailCaptif ||
-            (fallback && typeof fallback === "object" && fallback.portailCaptif),
+          (fallback && typeof fallback === "object" && fallback.portailCaptif),
         ),
       };
     })

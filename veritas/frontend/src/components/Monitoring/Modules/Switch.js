@@ -924,9 +924,9 @@ const Switch = ({ config, setConfig, data, setData, onSyncAllCheckMKReady }) => 
                 .map((sw, i) => {
                   const needsSyncWarning = Boolean(
                     sw.id &&
-                      checkmkMappings[sw.id] &&
-                      !data?.[sw.nom]?.lastSyncDate &&
-                      !loadingCheckMK[sw.nom],
+                    checkmkMappings[sw.id] &&
+                    !data?.[sw.nom]?.lastSyncDate &&
+                    !loadingCheckMK[sw.nom],
                   );
                   return (
                     <div key={i} className={`${styles.switchCard} ${styles.withComment}`}>

@@ -7,7 +7,7 @@ import { requestLogger } from "../middleware/requestLogger.js";
 const app = express();
 app.use(requestLogger);
 app.use(securityHeaders);
-app.get("*", (req, res) => res.json({ id: req.id }));
+app.get("/{*splat}", (req, res) => res.json({ id: req.id }));
 
 describe("en-têtes de sécurité", () => {
   it("API : CSP fermée", async () => {

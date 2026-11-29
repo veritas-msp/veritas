@@ -487,21 +487,21 @@ html[data-skin="olive"]
   :where(body)
   *:not(
     :is(
-        [data-report-export],
-        [data-report-export] *,
-        [data-report-pdf-capture],
-        [data-report-pdf-capture] *,
-        [data-vex-report],
-        [data-vex-report] *,
-        [class*="Avatar"],
-        [class*="avatar"],
-        [class*="StatusDot"],
-        [class*="statusDot"],
-        [data-sidebar-guide="sidebar-root"],
-        [data-sidebar-guide="sidebar-root"] *,
-        [data-portal-guide="sidebar-root"],
-        [data-portal-guide="sidebar-root"] *
-      )
+      [data-report-export],
+      [data-report-export] *,
+      [data-report-pdf-capture],
+      [data-report-pdf-capture] *,
+      [data-vex-report],
+      [data-vex-report] *,
+      [class*="Avatar"],
+      [class*="avatar"],
+      [class*="StatusDot"],
+      [class*="statusDot"],
+      [data-sidebar-guide="sidebar-root"],
+      [data-sidebar-guide="sidebar-root"] *,
+      [data-portal-guide="sidebar-root"],
+      [data-portal-guide="sidebar-root"] *
+    )
   ) {
   border-radius: 2px !important;
 }

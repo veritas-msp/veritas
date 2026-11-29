@@ -1021,22 +1021,22 @@ export default function SupervisionOpsQueue({
                     const nextItem = pagedItems[index + 1];
                     const nextIsOwnChild = Boolean(
                       nextItem?.isMergeChild &&
-                        String(nextItem.parentAlertId || "") === String(item.alertId || ""),
+                      String(nextItem.parentAlertId || "") === String(item.alertId || ""),
                     );
                     const childContinues = Boolean(
                       isChild &&
-                        nextItem?.isMergeChild &&
-                        String(nextItem.parentAlertId || "") === String(item.parentAlertId || ""),
+                      nextItem?.isMergeChild &&
+                      String(nextItem.parentAlertId || "") === String(item.parentAlertId || ""),
                     );
                     const prevItem = pagedItems[index - 1];
                     const continuesFromPrev = Boolean(
                       isChild &&
-                        prevItem &&
-                        ((!prevItem.isMergeChild &&
-                          String(prevItem.alertId || "") === String(item.parentAlertId || "")) ||
-                          (prevItem.isMergeChild &&
-                            String(prevItem.parentAlertId || "") ===
-                              String(item.parentAlertId || ""))),
+                      prevItem &&
+                      ((!prevItem.isMergeChild &&
+                        String(prevItem.alertId || "") === String(item.parentAlertId || "")) ||
+                        (prevItem.isMergeChild &&
+                          String(prevItem.parentAlertId || "") ===
+                            String(item.parentAlertId || ""))),
                     );
                     const showParentRail = isParent && nextIsOwnChild;
                     const showChildRail = isChild;

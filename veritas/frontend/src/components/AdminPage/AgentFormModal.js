@@ -71,7 +71,7 @@ export default function AgentFormModal({
       security: securityValid,
       access: Boolean(
         (Array.isArray(draft?.profiles) && draft.profiles.some((p) => String(p || "").trim())) ||
-          String(draft?.profile || "").trim(),
+        String(draft?.profile || "").trim(),
       ),
       mfa: isEdit,
     };

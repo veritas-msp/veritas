@@ -912,9 +912,9 @@ const Wifi = ({ config, setConfig, data, setData, onSyncAllCheckMKReady }) => {
                 .map((ap, i) => {
                   const needsSyncWarning = Boolean(
                     ap.id &&
-                      checkmkMappings[ap.id] &&
-                      !data?.[ap.nom]?.lastSyncDate &&
-                      !loadingCheckMK[ap.nom],
+                    checkmkMappings[ap.id] &&
+                    !data?.[ap.nom]?.lastSyncDate &&
+                    !loadingCheckMK[ap.nom],
                   );
                   return (
                     <div key={i} className={`${styles.wifiCard} ${styles.withComment}`}>

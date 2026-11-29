@@ -8,7 +8,7 @@ import { bodyParser } from "../middleware/bodyParser.js";
 const app = express();
 app.use(cookieParser());
 app.use(bodyParser);
-app.post("*", (req, res) => res.json({ ok: true }));
+app.post("/{*splat}", (req, res) => res.json({ ok: true }));
 app.use((err, _req, res, _next) => res.status(err.status || 500).json({ type: err.type }));
 
 const session = jwt.sign({ id: "u1" }, process.env.JWT_SECRET, { algorithm: "HS256" });
