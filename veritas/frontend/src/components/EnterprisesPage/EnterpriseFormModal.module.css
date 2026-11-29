@@ -461,7 +461,7 @@
 
 .navItemLabelRequired::after {
   content: " *";
-  color: #dc2626;
+  color: light-dark(#dc2626, #e87272);
 }
 
 .navItemHint {
@@ -727,7 +727,7 @@
 
 .labelRequired::after {
   content: " *";
-  color: #dc2626;
+  color: light-dark(#dc2626, #e87272);
 }
 
 .input {
@@ -1067,7 +1067,7 @@
 }
 
 .membershipRemoveBtn:hover {
-  color: #b91c1c;
+  color: light-dark(#b91c1c, #d98282);
   background: rgba(185, 28, 28, 0.08);
   border-color: rgba(185, 28, 28, 0.2);
 }
@@ -1349,7 +1349,7 @@
 }
 
 .siteChipRemove:hover {
-  color: #dc2626;
+  color: light-dark(#dc2626, #e87272);
 }
 
 .siteRow {
@@ -1366,8 +1366,8 @@
   padding: 0;
   border: none;
   border-radius: 10px;
-  background: var(--msp-accent, #2b5fab);
-  color: #fff;
+  background: var(--msp-accent-fill, var(--msp-accent));
+  color: var(--msp-on-accent, #fff);
   cursor: pointer;
   flex-shrink: 0;
   transition: filter 0.15s;
@@ -1768,13 +1768,13 @@
   width: 20px;
   height: 20px;
   border-radius: 50%;
-  background: #fff;
+  background: light-dark(#fff, var(--msp-surface));
   box-shadow: 0 1px 4px rgba(15, 28, 46, 0.22);
   transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .switchInput:checked + .switchTrack {
-  background: var(--msp-accent, #2b5fab);
+  background: var(--msp-accent-fill, var(--msp-accent));
 }
 
 .switchInput:checked + .switchTrack .switchThumb,
@@ -1897,7 +1897,7 @@
   display: inline-flex;
   align-items: center;
   gap: 0.35rem;
-  color: #dc2626;
+  color: light-dark(#dc2626, #e87272);
   border-color: rgba(220, 38, 38, 0.25);
   flex-shrink: 0;
 }
@@ -1946,7 +1946,7 @@
   border: 1px solid rgba(220, 38, 38, 0.2);
   border-radius: 8px;
   background: transparent;
-  color: #dc2626;
+  color: light-dark(#dc2626, #e87272);
   cursor: pointer;
   flex-shrink: 0;
   transition:
@@ -2088,7 +2088,7 @@
   margin: 0;
   font-size: 0.84rem;
   font-weight: 600;
-  color: #dc2626;
+  color: light-dark(#dc2626, #e87272);
 }
 
 .dangerZoneDesc {
@@ -2107,7 +2107,7 @@
   border-radius: 10px;
   border: 1px solid rgba(220, 38, 38, 0.35);
   background: var(--msp-surface, #fff);
-  color: #dc2626;
+  color: light-dark(#dc2626, #e87272);
   font-size: 0.78rem;
   font-weight: 600;
   cursor: pointer;
@@ -2388,7 +2388,7 @@
 
 .commRemoveBtn:hover {
   background: rgba(220, 38, 38, 0.08);
-  color: #dc2626;
+  color: light-dark(#dc2626, #e87272);
 }
 
 .commAddBlock {

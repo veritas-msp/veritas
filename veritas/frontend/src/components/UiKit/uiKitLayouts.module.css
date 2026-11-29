@@ -692,9 +692,9 @@
 }
 
 .btnSquarePrimary {
-  background: var(--msp-accent);
+  background: var(--msp-accent-fill, var(--msp-accent));
   border-color: var(--msp-accent);
-  color: #fff;
+  color: var(--msp-on-accent, #fff);
 }
 
 .btnSquarePrimary:hover:not(:disabled) {

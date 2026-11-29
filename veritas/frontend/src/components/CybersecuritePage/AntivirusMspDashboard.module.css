@@ -283,8 +283,8 @@
 }
 
 .filterChipActive {
-  background: var(--msp-accent, #2b5fab);
-  color: #fff;
+  background: var(--msp-accent-fill, var(--msp-accent));
+  color: var(--msp-on-accent, #fff);
 }
 
 .toolbarMeta {
@@ -611,11 +611,11 @@
 }
 
 .cellExpiry_warn {
-  color: #c2410c;
+  color: light-dark(#c2410c, #d78461);
 }
 
 .cellExpiry_bad {
-  color: #b91c1c;
+  color: light-dark(#b91c1c, #d98282);
 }
 
 .solutionCell {
@@ -665,7 +665,7 @@
 }
 .chip_bad {
   background: rgba(220, 38, 38, 0.1);
-  color: #dc2626;
+  color: light-dark(#dc2626, #e87272);
 }
 .chip_neutral {
   background: var(--msp-surface-3, #f4f7fb);
@@ -690,7 +690,7 @@
 .usageFill {
   height: 100%;
   border-radius: inherit;
-  background: var(--msp-accent, #2b5fab);
+  background: var(--msp-accent-fill, var(--msp-accent));
 }
 
 .usageFill_warn {
@@ -866,7 +866,7 @@
 .progressFill {
   height: 100%;
   border-radius: inherit;
-  background: var(--msp-accent, #2b5fab);
+  background: var(--msp-accent-fill, var(--msp-accent));
 }
 
 .progressFill_warn {
@@ -1138,8 +1138,8 @@
 }
 
 .viewSwitchBtnActive {
-  background: var(--msp-accent, #2b5fab);
-  color: #fff;
+  background: var(--msp-accent-fill, var(--msp-accent));
+  color: var(--msp-on-accent, #fff);
 }
 
 .viewSwitchBtnActive:hover {

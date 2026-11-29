@@ -370,7 +370,7 @@
 }
 
 .tableRowAlert td {
-  background: #fdecec;
+  background: light-dark(#fdecec, var(--msp-surface-2));
 }
 
 .tableRowAlert td:first-child {
@@ -379,7 +379,7 @@
 
 .tableRowAlert:hover td,
 .tableRowAlert:focus-visible td {
-  background: #fbe4e4;
+  background: light-dark(#fbe4e4, #474e66);
 }
 
 .tableColNum {

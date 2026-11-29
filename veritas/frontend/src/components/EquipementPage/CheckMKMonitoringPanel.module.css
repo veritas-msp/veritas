@@ -623,19 +623,19 @@
 
 .originChipCentre {
   background: rgba(43, 95, 171, 0.12);
-  color: #2b5fab;
+  color: light-dark(#2b5fab, #7597c8);
   border: 1px solid rgba(43, 95, 171, 0.28);
 }
 
 .originChipCheckmk {
   background: rgba(19, 186, 142, 0.12);
-  color: #0f766e;
+  color: light-dark(#0f766e, #63a6a1);
   border: 1px solid rgba(19, 186, 142, 0.3);
 }
 
 .originChipNotif {
   background: rgba(100, 116, 139, 0.12);
-  color: #475569;
+  color: light-dark(#475569, #9199a5);
   border: 1px solid rgba(100, 116, 139, 0.28);
 }
 
@@ -928,9 +928,9 @@
 }
 
 .periodPillActive {
-  background: var(--msp-accent);
+  background: var(--msp-accent-fill, var(--msp-accent));
   border-color: var(--msp-accent);
-  color: #fff;
+  color: var(--msp-on-accent, #fff);
 }
 
 .calendarFilterBar {
@@ -1187,8 +1187,8 @@
   padding: 0.45rem 0.9rem;
   border: none;
   border-radius: var(--msp-radius-sm, 10px);
-  background: var(--msp-accent);
-  color: #fff;
+  background: var(--msp-accent-fill, var(--msp-accent));
+  color: var(--msp-on-accent, #fff);
   font-size: 0.8rem;
   font-weight: 600;
   cursor: pointer;

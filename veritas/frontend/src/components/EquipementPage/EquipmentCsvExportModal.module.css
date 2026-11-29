@@ -208,7 +208,7 @@
 
 .emptyHint {
   font-size: 0.75rem;
-  color: #dc2626;
+  color: light-dark(#dc2626, #e87272);
 }
 
 .footerActions {
@@ -244,8 +244,8 @@
 
 .primaryBtn {
   border: none;
-  background: var(--msp-accent, #2b5fab);
-  color: #fff;
+  background: var(--msp-accent-fill, var(--msp-accent));
+  color: var(--msp-on-accent, #fff);
 }
 
 .primaryBtn:hover:not(:disabled) {

@@ -6,7 +6,7 @@
   overflow: hidden;
   flex-shrink: 0;
   background: linear-gradient(135deg, #dbeafe 0%, #bfdbfe 100%);
-  color: #1e3a8a;
+  color: light-dark(#1e3a8a, #8f9dc5);
   font-weight: 700;
   line-height: 1;
   user-select: none;
@@ -21,17 +21,17 @@
 
 .avatarAgent {
   background: linear-gradient(135deg, #dbeafe 0%, #bfdbfe 100%);
-  color: #1e3a8a;
+  color: light-dark(#1e3a8a, #8f9dc5);
 }
 
 .avatarClient {
   background: linear-gradient(135deg, #dcfce7 0%, #bbf7d0 100%);
-  color: #166534;
+  color: light-dark(#166534, #73a385);
 }
 
 .avatarNeutral {
   background: linear-gradient(135deg, #e2e8f0 0%, #cbd5e1 100%);
-  color: #334155;
+  color: light-dark(#334155, #8f97a2);
 }
 
 .size32 {

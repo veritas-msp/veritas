@@ -45,7 +45,7 @@
   margin-bottom: 12px;
   padding: 12px;
   border-radius: 10px;
-  background: #fff;
+  background: light-dark(#fff, var(--msp-surface));
   border: 1px solid var(--wz-input-border, #d5dde8);
   width: fit-content;
   margin-inline: auto;

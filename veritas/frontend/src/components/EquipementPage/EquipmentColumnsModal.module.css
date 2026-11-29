@@ -253,7 +253,7 @@
 .error {
   margin: 0.75rem 0 0;
   font-size: 0.82rem;
-  color: #dc2626;
+  color: light-dark(#dc2626, #e87272);
   line-height: 1.4;
 }
 
@@ -321,8 +321,8 @@
 .saveBtn {
   padding: 0 1.1rem;
   border: none;
-  background: var(--msp-accent, #2b5fab);
-  color: #fff;
+  background: var(--msp-accent-fill, var(--msp-accent));
+  color: var(--msp-on-accent, #fff);
 }
 
 .saveBtn:hover:not(:disabled) {

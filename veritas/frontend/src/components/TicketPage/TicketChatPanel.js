@@ -58,6 +58,7 @@ import {
 } from "../../utils/ticketEditorImages";
 import styles from "./TicketDetailPage.module.css";
 import { ATTACHMENT_ACCEPT } from "./ticketAttachmentAccept";
+import { askConfirm } from "../Misc/PromptDialog/askText";
 
 const REPLY_BOX_EXPANDED_KEY = "ticket_sales_reply_box_expanded";
 
@@ -590,7 +591,7 @@ export default function TicketChatPanel({
 
   const deleteComment = async (commentId) => {
     if (!ticketId || !commentId || deletingCommentId) return;
-    if (!window.confirm(copy.confirms.deleteComment)) return;
+    if (!(await askConfirm(copy.confirms.deleteComment))) return;
     setDeletingCommentId(commentId);
     try {
       await deleteTicketComment(ticketId, commentId);

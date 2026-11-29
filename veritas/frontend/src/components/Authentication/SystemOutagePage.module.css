@@ -177,7 +177,7 @@
 .meta {
   margin: 0;
   font-size: 0.78rem;
-  color: #5a7290;
+  color: light-dark(#5a7290, #8c9cb1);
 }
 
 .footer {
@@ -190,7 +190,7 @@
 .footer p {
   margin: 0;
   font-size: 0.78rem;
-  color: #5a7290;
+  color: light-dark(#5a7290, #8c9cb1);
 }
 
 .spin {

@@ -14,6 +14,7 @@ import { STANDARD_EMOJI_SECTIONS } from "./knowledgeStandardEmojis";
 import formStyles from "../EnterprisesPage/EnterpriseFormModal.module.css";
 import styles from "./knowledgeBase.module.css";
 import { CloseIcon } from "../Misc/Icons/AppIcons";
+import { askConfirm } from "../Misc/PromptDialog/askText";
 
 const SECTION_META = {
   custom: { icon: "mdi:star-outline" },
@@ -182,9 +183,9 @@ export default function KnowledgeEmojiModal({
 
   const remove = async (emoji) => {
     if (
-      !window.confirm(
+      !(await askConfirm(
         copy.emojiDeleteConfirm?.replace("{name}", emoji.name) || `Delete :${emoji.name}: ?`,
-      )
+      ))
     )
       return;
     setSaving(true);

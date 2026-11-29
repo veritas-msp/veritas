@@ -15,6 +15,7 @@ import styles from "./AdminTickets.module.css";
 import pageLayout from "../EnterprisesPage/EnterprisesPage.module.css";
 import { useAppLocale } from "../../hooks/useAppGeneralSettings";
 import { getAdminDeleteConfirmsCopy } from "./adminModalsI18n";
+import { askConfirm } from "../Misc/PromptDialog/askText";
 
 const SALES_KIND_FILTERS = [
   { key: "", labelFr: "Tous", labelEn: "All" },
@@ -140,7 +141,7 @@ export default function SalesFormsAdmin({ family = "sales" }) {
     await loadForms();
   };
   const removeForm = async (formId) => {
-    if (!window.confirm(deleteCopy.salesFormDelete)) return;
+    if (!(await askConfirm(deleteCopy.salesFormDelete))) return;
     try {
       if (isSupport) await deleteSupportForm(formId);
       else await deleteSalesForm(formId);

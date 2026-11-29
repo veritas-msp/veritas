@@ -175,13 +175,13 @@
 }
 
 .filterBtnActive {
-  background: var(--msp-accent, #2b5fab);
+  background: var(--msp-accent-fill, var(--msp-accent));
   border-color: var(--msp-accent, #2b5fab);
-  color: #fff;
+  color: var(--msp-on-accent, #fff);
 }
 
 .dangerBtn {
-  color: #b42318;
+  color: light-dark(#b42318, #d68680);
   border-color: rgba(180, 35, 24, 0.35);
   background: rgba(180, 35, 24, 0.06);
 }
@@ -258,14 +258,14 @@
 }
 
 .cardActionDanger {
-  color: #b42318;
+  color: light-dark(#b42318, #d68680);
   border-color: rgba(180, 35, 24, 0.35);
   background: rgba(180, 35, 24, 0.06);
 }
 
 .cardActionDanger:hover {
   background: rgba(180, 35, 24, 0.12);
-  color: #b42318;
+  color: light-dark(#b42318, #d68680);
   border-color: rgba(180, 35, 24, 0.45);
 }
 
@@ -632,7 +632,7 @@ button.heroActionBtn {
   font-size: 0.72rem;
   font-weight: 650;
   background: rgba(180, 83, 9, 0.12);
-  color: #b45309;
+  color: light-dark(#b45309, #cb8753);
   white-space: nowrap;
 }
 
@@ -1843,8 +1843,8 @@ button.heroActionBtn {
 }
 
 .slashItemActive {
-  background: var(--msp-accent, #2b5fab);
-  color: #fff;
+  background: var(--msp-accent-fill, var(--msp-accent));
+  color: var(--msp-on-accent, #fff);
 }
 
 .slashItemActive .slashIcon {
@@ -2299,7 +2299,7 @@ button.heroActionBtn {
 .readerBody :global(.kb-pdf) {
   flex: 1;
   min-height: 0;
-  background: #fff;
+  background: light-dark(#fff, var(--msp-surface));
 }
 
 .editorArea :global(.kb-video),

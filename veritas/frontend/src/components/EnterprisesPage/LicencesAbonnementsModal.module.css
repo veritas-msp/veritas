@@ -46,11 +46,11 @@
 
 .kpiIcon_blue {
   background: rgba(43, 95, 171, 0.12);
-  color: #2b5fab;
+  color: light-dark(#2b5fab, #7597c8);
 }
 .kpiIcon_green {
   background: rgba(21, 209, 160, 0.12);
-  color: #0d8a6a;
+  color: light-dark(#0d8a6a, #4aa78f);
 }
 .kpiIcon_amber {
   background: rgba(245, 158, 11, 0.12);
@@ -58,7 +58,7 @@
 }
 .kpiIcon_red {
   background: rgba(220, 38, 38, 0.1);
-  color: #dc2626;
+  color: light-dark(#dc2626, #e87272);
 }
 
 .kpiBody {
@@ -180,7 +180,7 @@
 }
 
 .dangerSquare {
-  color: #b42318 !important;
+  color: light-dark(#b42318, #d68680) !important;
 }
 
 .card {
@@ -246,7 +246,7 @@
 
 .cardIcon {
   flex-shrink: 0;
-  color: #7c3aed;
+  color: light-dark(#7c3aed, #aa7ff3);
 }
 
 .cardTitle {
@@ -272,22 +272,22 @@
 
 .statusActive {
   background: rgba(22, 163, 74, 0.12);
-  color: #15803d;
+  color: light-dark(#15803d, #5ba677);
 }
 
 .statusWarning {
   background: rgba(217, 119, 6, 0.12);
-  color: #b45309;
+  color: light-dark(#b45309, #cb8753);
 }
 
 .statusExpired {
   background: rgba(220, 38, 38, 0.12);
-  color: #b91c1c;
+  color: light-dark(#b91c1c, #d98282);
 }
 
 .statusNeutral {
   background: rgba(100, 116, 139, 0.12);
-  color: #475569;
+  color: light-dark(#475569, #9199a5);
 }
 
 .cardMeta {

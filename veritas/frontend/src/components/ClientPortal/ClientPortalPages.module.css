@@ -238,7 +238,7 @@
 }
 
 .docCardThumbPdf {
-  color: #dc2626;
+  color: light-dark(#dc2626, #e87272);
 }
 
 .docCardBody {
@@ -535,10 +535,10 @@
 }
 
 .mfaIcon_enabled {
-  color: #0d8a6a;
+  color: light-dark(#0d8a6a, #4aa78f);
 }
 .mfaIcon_pending {
-  color: #b45309;
+  color: light-dark(#b45309, #cb8753);
 }
 .mfaIcon_off {
   color: var(--msp-muted, #5c6b82);
@@ -1191,7 +1191,7 @@
 }
 
 .commentActionDanger {
-  color: #b42318;
+  color: light-dark(#b42318, #d68680);
 }
 
 .commentDelete {

@@ -303,7 +303,7 @@
 
 .eventResizeHandle:hover,
 .eventResizeHandle:focus-visible {
-  background: rgba(255, 255, 255, 0.82);
+  background: light-dark(rgba(255, 255, 255, 0.82), var(--msp-surface));
   outline: none;
 }
 
@@ -323,8 +323,8 @@
   content: "";
   position: absolute;
   inset: 2px 4px;
-  border-left: 2px solid rgba(255, 255, 255, 0.85);
-  border-right: 2px solid rgba(255, 255, 255, 0.85);
+  border-left: 2px solid light-dark(rgba(255, 255, 255, 0.85), var(--msp-border));
+  border-right: 2px solid light-dark(rgba(255, 255, 255, 0.85), var(--msp-border));
   pointer-events: none;
 }
 

@@ -167,7 +167,7 @@
   padding: 0.2rem 0.45rem;
   border-radius: 999px;
   background: var(--msp-accent-soft);
-  color: #1e40af;
+  color: light-dark(#1e40af, #8396d3);
   font-size: 0.76rem;
   font-weight: 600;
 }
@@ -185,9 +185,9 @@
   margin: 0;
   padding: 0.55rem 0.7rem;
   border-radius: 8px;
-  background: #fef2f2;
+  background: light-dark(#fef2f2, var(--msp-surface-2));
   border: 1px solid #fecaca;
-  color: #dc2626;
+  color: light-dark(#dc2626, #e87272);
   font-size: 0.82rem;
 }
 

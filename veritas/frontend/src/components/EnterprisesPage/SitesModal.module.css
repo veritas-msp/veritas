@@ -317,7 +317,7 @@
 .refreshProgressFill {
   height: 100%;
   border-radius: inherit;
-  background: var(--msp-accent, #2b5fab);
+  background: var(--msp-accent-fill, var(--msp-accent));
   transition: width 0.25s ease;
 }
 
@@ -382,8 +382,8 @@
   min-width: 1.35rem;
   padding: 0.08rem 0.28rem;
   border-radius: 999px;
-  background: var(--msp-accent, #2b5fab);
-  color: #fff;
+  background: var(--msp-accent-fill, var(--msp-accent));
+  color: var(--msp-on-accent, #fff);
   font-size: 0.58rem;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
@@ -841,7 +841,7 @@
 
 .labelRequired::after {
   content: " *";
-  color: #dc2626;
+  color: light-dark(#dc2626, #e87272);
 }
 
 .input {
@@ -930,13 +930,13 @@
   width: 18px;
   height: 18px;
   border-radius: 50%;
-  background: #fff;
+  background: light-dark(#fff, var(--msp-surface));
   box-shadow: 0 1px 4px rgba(15, 28, 46, 0.22);
   transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .switchInput:checked + .switchTrack {
-  background: var(--msp-accent, #2b5fab);
+  background: var(--msp-accent-fill, var(--msp-accent));
 }
 
 .switchInput:checked + .switchTrack .switchThumb {
@@ -1029,7 +1029,7 @@
   border: 1px solid rgba(220, 38, 38, 0.35);
   border-radius: 8px;
   background: var(--msp-surface, #fff);
-  color: #dc2626;
+  color: light-dark(#dc2626, #e87272);
   font-size: 0.8rem;
   font-weight: 600;
   cursor: pointer;
@@ -1039,7 +1039,7 @@
 }
 
 .deleteSiteBtn:hover {
-  background: #fef2f2;
+  background: light-dark(#fef2f2, var(--msp-surface-2));
   border-color: rgba(220, 38, 38, 0.5);
 }
 

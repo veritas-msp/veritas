@@ -23,7 +23,16 @@ const CLASSIC_LIGHT = {
   "--msp-muted": "#4a5a70",
   "--msp-muted-light": "#6e8098",
   "--msp-accent": "#2b5fab",
+  // Accent used as a background (buttons, badges): text on it uses --msp-on-accent.
+  "--msp-accent-fill": "#2b5fab",
+  "--msp-on-accent": "#ffffff",
   "--msp-accent-soft": "rgba(43, 95, 171, 0.12)",
+  // Aliases used by some components.
+  "--msp-accent-dark": "#1e4a8a",
+  "--msp-accent-hover": "#1e4a8a",
+  "--msp-primary": "#2b5fab",
+  "--msp-text-secondary": "#4a5a70",
+  "--msp-border-strong": "#9aabc0",
 };
 
 const CLASSIC_DARK = {
@@ -51,7 +60,16 @@ const CLASSIC_DARK = {
   "--msp-muted": "#9bb0c9",
   "--msp-muted-light": "#7a93b0",
   "--msp-accent": "#5a9de0",
+  // Accent used as a background (buttons, badges): text on it uses --msp-on-accent.
+  "--msp-accent-fill": "#3573c4",
+  "--msp-on-accent": "#ffffff",
   "--msp-accent-soft": "rgba(90, 157, 224, 0.18)",
+  // Aliases used by some components.
+  "--msp-accent-dark": "#2c5fa6",
+  "--msp-accent-hover": "#2c5fa6",
+  "--msp-primary": "#5a9de0",
+  "--msp-text-secondary": "#9bb0c9",
+  "--msp-border-strong": "#3d5478",
 };
 
 const OLIVE_FONT = 'Tahoma, "Trebuchet MS", Verdana, "Segoe UI", sans-serif';
@@ -87,6 +105,8 @@ const OLIVE_LIGHT = {
   "--msp-text-muted": "#c5d0b6",
   "--msp-muted-light": "#a8b498",
   "--msp-accent": "#e6cc62",
+  // Accent used as a background (buttons, badges): text on it uses --msp-on-accent.
+  "--msp-accent-fill": "#e6cc62",
   "--msp-accent-dark": "#f3dc86",
   "--msp-accent-soft": "rgba(230, 204, 98, 0.2)",
   "--msp-on-accent": "#1c1a10",
@@ -126,6 +146,11 @@ const OLIVE_LIGHT = {
   "--portal-hover": "rgba(230, 204, 98, 0.1)",
   "--portal-hover-strong": "rgba(230, 204, 98, 0.18)",
   "--portal-badge-bg": "#3e4636",
+  // Aliases used by some components.
+  "--msp-accent-hover": "#f3dc86",
+  "--msp-primary": "#e6cc62",
+  "--msp-text-secondary": "#c5d0b6",
+  "--msp-border-strong": "#3a4432",
 };
 
 const OLIVE_DARK = {
@@ -159,6 +184,8 @@ const OLIVE_DARK = {
   "--msp-text-muted": "#9aa68c",
   "--msp-muted-light": "#7d8874",
   "--msp-accent": "#d4c15a",
+  // Accent used as a background (buttons, badges): text on it uses --msp-on-accent.
+  "--msp-accent-fill": "#d4c15a",
   "--msp-accent-dark": "#e8d48a",
   "--msp-accent-soft": "rgba(212, 193, 90, 0.16)",
   "--msp-on-accent": "#1a1810",
@@ -198,6 +225,11 @@ const OLIVE_DARK = {
   "--portal-hover": "rgba(212, 193, 90, 0.08)",
   "--portal-hover-strong": "rgba(212, 193, 90, 0.14)",
   "--portal-badge-bg": "#3a4234",
+  // Aliases used by some components.
+  "--msp-accent-hover": "#e8d48a",
+  "--msp-primary": "#d4c15a",
+  "--msp-text-secondary": "#9aa68c",
+  "--msp-border-strong": "#4a5440",
 };
 
 const MIAMI_FONT = '"Century Gothic", "Trebuchet MS", "Segoe UI", sans-serif';
@@ -233,6 +265,8 @@ const MIAMI_LIGHT = {
   "--msp-text-muted": "#9a5474",
   "--msp-muted-light": "#c48aa6",
   "--msp-accent": "#ff2f92",
+  // Accent used as a background (buttons, badges): text on it uses --msp-on-accent.
+  "--msp-accent-fill": "#ff2f92",
   "--msp-accent-dark": "#ff6b3d",
   "--msp-accent-soft": "rgba(255, 47, 146, 0.14)",
   "--msp-on-accent": "#3a1028",
@@ -272,6 +306,11 @@ const MIAMI_LIGHT = {
   "--portal-hover": "rgba(0, 183, 199, 0.12)",
   "--portal-hover-strong": "rgba(255, 47, 146, 0.16)",
   "--portal-badge-bg": "#ffd6ea",
+  // Aliases used by some components.
+  "--msp-accent-hover": "#ff6b3d",
+  "--msp-primary": "#ff2f92",
+  "--msp-text-secondary": "#9a5474",
+  "--msp-border-strong": "#f0b4ce",
 };
 
 const MIAMI_DARK = {
@@ -305,6 +344,8 @@ const MIAMI_DARK = {
   "--msp-text-muted": "#d4a8c4",
   "--msp-muted-light": "#a87898",
   "--msp-accent": "#ff3caf",
+  // Accent used as a background (buttons, badges): text on it uses --msp-on-accent.
+  "--msp-accent-fill": "#ff3caf",
   "--msp-accent-dark": "#5ce1e6",
   "--msp-accent-soft": "rgba(255, 60, 175, 0.18)",
   "--msp-on-accent": "#1a0612",
@@ -344,6 +385,11 @@ const MIAMI_DARK = {
   "--portal-hover": "rgba(92, 225, 230, 0.1)",
   "--portal-hover-strong": "rgba(255, 60, 175, 0.18)",
   "--portal-badge-bg": "#3d1848",
+  // Aliases used by some components.
+  "--msp-accent-hover": "#5ce1e6",
+  "--msp-primary": "#ff3caf",
+  "--msp-text-secondary": "#d4a8c4",
+  "--msp-border-strong": "#6b2d78",
 };
 
 const XP_FONT = 'Tahoma, "Trebuchet MS", "Segoe UI", sans-serif';
@@ -379,6 +425,8 @@ const XP_LIGHT = {
   "--msp-text-muted": "#4d4d4d",
   "--msp-muted-light": "#6d6d6d",
   "--msp-accent": "#0054e3",
+  // Accent used as a background (buttons, badges): text on it uses --msp-on-accent.
+  "--msp-accent-fill": "#0054e3",
   "--msp-accent-dark": "#003cc8",
   "--msp-accent-soft": "rgba(0, 84, 227, 0.14)",
   "--msp-on-accent": "#ffffff",
@@ -418,6 +466,11 @@ const XP_LIGHT = {
   "--portal-hover": "rgba(0, 84, 227, 0.08)",
   "--portal-hover-strong": "rgba(0, 84, 227, 0.16)",
   "--portal-badge-bg": "#d8e4f8",
+  // Aliases used by some components.
+  "--msp-accent-hover": "#003cc8",
+  "--msp-primary": "#0054e3",
+  "--msp-text-secondary": "#4d4d4d",
+  "--msp-border-strong": "#aca899",
 };
 
 const XP_DARK = {
@@ -451,6 +504,8 @@ const XP_DARK = {
   "--msp-text-muted": "#b0b0b0",
   "--msp-muted-light": "#8a8a8a",
   "--msp-accent": "#3c81f3",
+  // Accent used as a background (buttons, badges): text on it uses --msp-on-accent.
+  "--msp-accent-fill": "#2a6ad8",
   "--msp-accent-dark": "#6aa6ff",
   "--msp-accent-soft": "rgba(60, 129, 243, 0.2)",
   "--msp-on-accent": "#ffffff",
@@ -490,6 +545,11 @@ const XP_DARK = {
   "--portal-hover": "rgba(60, 129, 243, 0.12)",
   "--portal-hover-strong": "rgba(60, 129, 243, 0.2)",
   "--portal-badge-bg": "#3a4a72",
+  // Aliases used by some components.
+  "--msp-accent-hover": "#6aa6ff",
+  "--msp-primary": "#3c81f3",
+  "--msp-text-secondary": "#b0b0b0",
+  "--msp-border-strong": "#5a5a5a",
 };
 
 export const THEME_VARIABLES = {

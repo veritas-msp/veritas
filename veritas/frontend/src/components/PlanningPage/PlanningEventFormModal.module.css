@@ -16,7 +16,7 @@
 }
 
 .deleteBtn {
-  color: #dc2626;
+  color: light-dark(#dc2626, #e87272);
   border-color: rgba(220, 38, 38, 0.35);
   display: inline-flex;
   align-items: center;
@@ -26,7 +26,7 @@
 
 .deleteBtn:hover:not(:disabled) {
   border-color: #dc2626;
-  color: #b91c1c;
+  color: light-dark(#b91c1c, #d98282);
   background: rgba(220, 38, 38, 0.06);
 }
 
@@ -205,13 +205,13 @@
   left: 3px;
   top: 3px;
   border-radius: 999px;
-  background: #fff;
+  background: light-dark(#fff, var(--msp-surface));
   transition: transform 0.2s ease;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
 }
 
 .switchControl input:checked + .switchSlider {
-  background: var(--msp-accent, #2b5fab);
+  background: var(--msp-accent-fill, var(--msp-accent));
 }
 
 .switchControl input:checked + .switchSlider::before {
@@ -635,8 +635,8 @@
   align-items: center;
   gap: 0.4rem;
   border: 1px solid var(--msp-accent, #2b5fab);
-  color: #fff;
-  background: var(--msp-accent, #2b5fab);
+  color: var(--msp-on-accent, #fff);
+  background: var(--msp-accent-fill, var(--msp-accent));
   border-radius: 10px;
   min-height: 2.25rem;
   padding: 0 0.85rem;
@@ -832,7 +832,7 @@
 .itemDeleteBtn {
   border: none;
   background: transparent;
-  color: #dc2626;
+  color: light-dark(#dc2626, #e87272);
   cursor: pointer;
   justify-self: end;
   flex-shrink: 0;

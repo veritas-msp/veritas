@@ -280,9 +280,9 @@
 }
 
 .headerActionButtonInactive:hover {
-  background-color: var(--msp-accent, #2b5fab);
+  background-color: var(--msp-accent-fill, var(--msp-accent));
   border-color: var(--msp-accent, #2b5fab);
-  color: #ffffff;
+  color: var(--msp-on-accent, #fff);
 }
 
 .downloadBtn {

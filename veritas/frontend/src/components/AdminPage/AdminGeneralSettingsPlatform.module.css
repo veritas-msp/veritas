@@ -418,17 +418,17 @@
 
 .statusOk {
   background: rgba(22, 163, 74, 0.12);
-  color: #15803d;
+  color: light-dark(#15803d, #5ba677);
 }
 
 .statusError {
   background: rgba(220, 38, 38, 0.12);
-  color: #b91c1c;
+  color: light-dark(#b91c1c, #d98282);
 }
 
 .statusLoading {
   background: rgba(43, 95, 171, 0.1);
-  color: #2b5fab;
+  color: light-dark(#2b5fab, #7597c8);
 }
 
 .statsGrid {
@@ -558,14 +558,14 @@
   display: block;
   margin: 0 0 4px;
   font-size: 0.86rem;
-  color: #92400e;
+  color: light-dark(#92400e, #be8c6e);
 }
 
 .dbWarningText {
   margin: 0;
   font-size: 0.82rem;
   line-height: 1.5;
-  color: #a16207;
+  color: light-dark(#a16207, #bd9151);
 }
 
 .connectionActions {
@@ -620,11 +620,11 @@
 }
 
 .veritasCheckOk {
-  color: #15803d;
+  color: light-dark(#15803d, #5ba677);
 }
 
 .veritasCheckFail {
-  color: #b91c1c;
+  color: light-dark(#b91c1c, #d98282);
 }
 
 .veritasTableCode {
@@ -821,13 +821,13 @@
 .collectorStatPctOk {
   font-size: 0.74rem;
   font-weight: 650;
-  color: #15803d;
+  color: light-dark(#15803d, #5ba677);
 }
 
 .collectorStatPctWarn {
   font-size: 0.74rem;
   font-weight: 650;
-  color: #b45309;
+  color: light-dark(#b45309, #cb8753);
 }
 
 .collectorCardActions {

@@ -98,8 +98,8 @@
   font-weight: 700;
   letter-spacing: 0.04em;
   text-transform: uppercase;
-  color: #fff;
-  background: var(--msp-accent, #2b5fab);
+  color: var(--msp-on-accent, #fff);
+  background: var(--msp-accent-fill, var(--msp-accent));
 }
 
 .dayBadgeWeekend {

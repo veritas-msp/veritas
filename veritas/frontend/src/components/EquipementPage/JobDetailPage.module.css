@@ -160,8 +160,8 @@
   padding: 0.45rem 0.75rem;
   border-radius: var(--msp-radius-sm, 0.5rem);
   border: 1px solid var(--msp-accent, #2b5fab);
-  background: var(--msp-accent, #2b5fab);
-  color: #fff;
+  background: var(--msp-accent-fill, var(--msp-accent));
+  color: var(--msp-on-accent, #fff);
   font-weight: 650;
   font-size: 0.8rem;
   font-family: inherit;

@@ -21,17 +21,17 @@
 
 .offlineAlert {
   background: rgba(239, 68, 68, 0.14);
-  color: #dc2626;
+  color: light-dark(#dc2626, #e87272);
 }
 
 .unknown {
   background: rgba(148, 163, 184, 0.16);
-  color: #64748b;
+  color: light-dark(#64748b, #8b97a8);
 }
 
 .manual {
   background: rgba(100, 116, 139, 0.12);
-  color: #64748b;
+  color: light-dark(#64748b, #8b97a8);
 }
 
 .dot {

@@ -133,7 +133,7 @@
 .contractToggleBtnActive {
   border-color: var(--msp-accent, #2b5fab);
   background: color-mix(in srgb, var(--msp-accent, #2b5fab) 12%, var(--msp-surface, #fff));
-  color: var(--msp-accent-dark, #1a3d75);
+  color: light-dark(var(--msp-accent-dark, #1a3d75), var(--msp-accent));
 }
 
 .statusToggle {
@@ -158,7 +158,7 @@
 .statusChip_ok {
   border-color: color-mix(in srgb, #27ae60 55%, var(--msp-border, #c5d0df));
   background: color-mix(in srgb, #27ae60 14%, var(--msp-surface, #fff));
-  color: #168a3c;
+  color: light-dark(#168a3c, #50a76d);
 }
 
 .statusChip_pending {
@@ -170,7 +170,7 @@
 .statusChip_ko {
   border-color: color-mix(in srgb, #c0392b 55%, var(--msp-border, #c5d0df));
   background: color-mix(in srgb, #c0392b 12%, var(--msp-surface, #fff));
-  color: #c0392b;
+  color: light-dark(#c0392b, #d67e75);
 }
 
 .photoGrid {
@@ -342,7 +342,7 @@
   border: none;
   background: none;
   padding: 0;
-  color: #c0392b;
+  color: light-dark(#c0392b, #d67e75);
   font-size: 0.75rem;
   font-weight: 600;
   font-family: inherit;
@@ -371,8 +371,8 @@
   padding: 0.35rem 0.85rem;
   border-radius: 999px;
   border: 1px solid var(--msp-accent, #2b5fab);
-  background: var(--msp-accent, #2b5fab);
-  color: #fff;
+  background: var(--msp-accent-fill, var(--msp-accent));
+  color: var(--msp-on-accent, #fff);
   font-size: 0.78rem;
   font-weight: 600;
   font-family: inherit;
@@ -453,7 +453,7 @@
   text-align: center;
   font-size: 1.15rem;
   font-weight: 700;
-  color: var(--msp-accent-dark, #1a3d75);
+  color: light-dark(var(--msp-accent-dark, #1a3d75), var(--msp-accent));
 }
 
 .previewSection {
@@ -597,7 +597,7 @@
 
 .numberStepperBtn:hover {
   background: color-mix(in srgb, var(--msp-accent, #2b5fab) 12%, var(--msp-surface-2, #f7f9fc));
-  color: var(--msp-accent-dark, #1a3d75);
+  color: light-dark(var(--msp-accent-dark, #1a3d75), var(--msp-accent));
 }
 
 .numberStepperBtn + .numberStepperBtn {
@@ -658,7 +658,7 @@
 .movementPill_repair.movementPillActive {
   border-color: color-mix(in srgb, var(--msp-accent, #2b5fab) 55%, var(--msp-border, #c5d0df));
   background: color-mix(in srgb, var(--msp-accent, #2b5fab) 16%, var(--msp-surface, #fff));
-  color: var(--msp-accent-dark, #1a3d75);
+  color: light-dark(var(--msp-accent-dark, #1a3d75), var(--msp-accent));
 }
 
 .modernToggle {
@@ -682,7 +682,7 @@
 }
 
 .modernToggleOn .modernToggleTrack {
-  background: var(--msp-accent, #2b5fab);
+  background: var(--msp-accent-fill, var(--msp-accent));
 }
 
 .modernToggleThumb {
@@ -831,7 +831,7 @@
 
 .movementRowRemove:hover {
   background: color-mix(in srgb, #c0392b 12%, var(--msp-surface, #fff));
-  color: #c0392b;
+  color: light-dark(#c0392b, #d67e75);
 }
 
 .todosBlock {
@@ -891,7 +891,7 @@
 
 .todoCheck input:checked + .todoCheckBox {
   border-color: var(--msp-accent, #2b5fab);
-  background: var(--msp-accent, #2b5fab);
+  background: var(--msp-accent-fill, var(--msp-accent));
   box-shadow: inset 0 0 0 2px var(--msp-surface, #fff);
 }
 
@@ -939,7 +939,7 @@
 }
 
 .previewTodoDone {
-  color: #1e8449;
+  color: light-dark(#1e8449, #62a980);
 }
 
 .previewTodoPending {
@@ -1276,11 +1276,11 @@
 }
 
 .statusOk {
-  color: #168a3c;
+  color: light-dark(#168a3c, #50a76d);
 }
 
 .statusPb {
-  color: #c0392b;
+  color: light-dark(#c0392b, #d67e75);
 }
 
 .operationsRow {
@@ -1413,17 +1413,17 @@
 
 .statusBtnActiveOk {
   background: rgba(34, 140, 70, 0.12);
-  color: #168a3c;
+  color: light-dark(#168a3c, #50a76d);
 }
 
 .statusBtnActivePending {
   background: rgba(217, 119, 6, 0.12);
-  color: #b45309;
+  color: light-dark(#b45309, #cb8753);
 }
 
 .statusBtnActivePb {
   background: rgba(190, 40, 40, 0.12);
-  color: #c0392b;
+  color: light-dark(#c0392b, #d67e75);
 }
 
 .certifyBlock {

@@ -571,8 +571,8 @@
   padding: 0;
   border: 1px solid var(--msp-accent, #2b5fab);
   border-radius: 999px;
-  background: var(--msp-accent, #2b5fab);
-  color: #fff;
+  background: var(--msp-accent-fill, var(--msp-accent));
+  color: var(--msp-on-accent, #fff);
   font-size: 0.95rem;
   cursor: pointer;
   transition:
@@ -985,7 +985,7 @@
 }
 
 :global(html.dark) .backupTableAddBtn {
-  background: var(--msp-accent, #5b8fd4);
+  background: var(--msp-accent-fill, var(--msp-accent));
   border-color: var(--msp-accent, #5b8fd4);
   color: #0b1220;
 }
@@ -1445,9 +1445,9 @@ button.brickNode {
 }
 
 .detailPrimaryBtn {
-  background: var(--msp-accent, #2b5fab);
+  background: var(--msp-accent-fill, var(--msp-accent));
   border-color: var(--msp-accent, #2b5fab);
-  color: #fff;
+  color: var(--msp-on-accent, #fff);
 }
 
 .detailPrimaryBtn:hover:not(:disabled) {
@@ -1595,8 +1595,8 @@ button.brickNode {
   padding: 0.5rem 0.9rem;
   border: 1px solid var(--msp-accent, #2b5fab);
   border-radius: 999px;
-  background: var(--msp-accent, #2b5fab);
-  color: #fff;
+  background: var(--msp-accent-fill, var(--msp-accent));
+  color: var(--msp-on-accent, #fff);
   font: inherit;
   font-size: 0.8rem;
   font-weight: 600;
@@ -1938,7 +1938,7 @@ button.brickNode:active .brickGlyph {
 
 .errorState {
   flex-direction: row;
-  color: #dc2626;
+  color: light-dark(#dc2626, #e87272);
   border-color: rgba(239, 68, 68, 0.35);
   background: rgba(239, 68, 68, 0.06);
 }

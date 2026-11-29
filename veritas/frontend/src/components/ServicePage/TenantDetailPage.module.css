@@ -305,8 +305,8 @@
 }
 
 .tabBtnActive {
-  background: var(--msp-accent);
-  color: #fff;
+  background: var(--msp-accent-fill, var(--msp-accent));
+  color: var(--msp-on-accent, #fff);
 }
 
 .mainContent {
@@ -571,9 +571,9 @@
 }
 
 .backButton:hover {
-  background-color: var(--msp-accent);
+  background-color: var(--msp-accent-fill, var(--msp-accent));
   border-color: var(--msp-accent);
-  color: #ffffff;
+  color: var(--msp-on-accent, #fff);
 }
 
 .headerActionButton {
@@ -598,13 +598,13 @@
 .headerActionButtonInactive {
   background-color: var(--bg-secondary, #1a1a2e);
   border-color: var(--border-primary, #2a2a4a);
-  color: #6b7280;
+  color: light-dark(#6b7280, #9095a0);
 }
 
 .headerActionButtonInactive:hover {
-  background-color: var(--msp-accent);
+  background-color: var(--msp-accent-fill, var(--msp-accent));
   border-color: var(--msp-accent);
-  color: #0f172a;
+  color: light-dark(#0f172a, #93979f);
 }
 
 .headerTitle {
@@ -727,7 +727,7 @@
 
 .syncProgressFill {
   height: 100%;
-  background: var(--msp-accent);
+  background: var(--msp-accent-fill, var(--msp-accent));
   transition: width 0.3s ease;
 }
 
@@ -752,9 +752,9 @@
 }
 
 .syncButton:hover:not(:disabled) {
-  background-color: var(--msp-accent);
+  background-color: var(--msp-accent-fill, var(--msp-accent));
   border-color: var(--msp-accent);
-  color: #0f172a;
+  color: light-dark(#0f172a, #93979f);
 }
 
 .syncButton:disabled {
@@ -1139,7 +1139,7 @@
 .progressBarFill {
   height: 100%;
   border-radius: 4px;
-  background: var(--msp-accent);
+  background: var(--msp-accent-fill, var(--msp-accent));
   transition: width 0.3s ease;
   position: absolute;
   top: 0;
@@ -1148,7 +1148,7 @@
 
 .progressTextInside {
   font-size: 0.7rem;
-  color: #1f2937;
+  color: light-dark(#1f2937, #9a9fa5);
   font-weight: 600;
   position: absolute;
   top: 50%;
@@ -1209,9 +1209,9 @@
 }
 
 .paginationButton:hover:not(:disabled) {
-  background-color: var(--msp-accent);
+  background-color: var(--msp-accent-fill, var(--msp-accent));
   border-color: var(--msp-accent);
-  color: white;
+  color: var(--msp-on-accent, #fff);
 }
 
 .paginationButton:disabled {
@@ -1332,9 +1332,9 @@
 }
 
 .companyButton:hover {
-  background-color: var(--msp-accent);
+  background-color: var(--msp-accent-fill, var(--msp-accent));
   border-color: var(--msp-accent);
-  color: #0f172a;
+  color: light-dark(#0f172a, #93979f);
 }
 
 .serviceAccountsRow {
@@ -1472,7 +1472,7 @@
 }
 
 .serviceAccountsSwitchBtnOn .serviceAccountsSwitchTrack {
-  background-color: var(--msp-accent);
+  background-color: var(--msp-accent-fill, var(--msp-accent));
   border-color: var(--msp-accent);
 }
 
@@ -1483,7 +1483,7 @@
   width: calc(1.5rem - 4px);
   height: calc(1.5rem - 4px);
   border-radius: 50%;
-  background-color: #fff;
+  background-color: light-dark(#fff, var(--msp-surface));
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
   transition: transform 0.2s ease;
   pointer-events: none;
@@ -1712,7 +1712,7 @@
 
 .remediationSubtitle {
   font-size: 0.7rem;
-  color: #6b7280;
+  color: light-dark(#6b7280, #9095a0);
   margin-top: 0.15rem;
   line-height: 1.35;
   max-height: 7rem;
@@ -1721,12 +1721,12 @@
 }
 
 .remediationSubtitle a {
-  color: #2563eb;
+  color: light-dark(#2563eb, #6692f1);
   text-decoration: underline;
 }
 
 .remediationSubtitle a:hover {
-  color: #1d4ed8;
+  color: light-dark(#1d4ed8, #7795e8);
 }
 
 .remediationSubtitle ol,

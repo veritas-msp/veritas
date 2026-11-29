@@ -2166,6 +2166,7 @@ export default function TicketSalesPage({ onNavigate, pageParams = null, onPageP
                                                                 backgroundColor: `${tag.color}18`,
                                                                 borderColor: `${tag.color}55`,
                                                                 color: tag.color,
+                                                                "--tag-color": tag.color,
                                                               }}
                                                             >
                                                               {tag.label}

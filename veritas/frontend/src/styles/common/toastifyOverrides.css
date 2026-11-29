@@ -187,7 +187,7 @@ html[data-uikit-theme="dark"] .Toastify__progress-bar--info {
 
 .Toastify__toast--info .Toastify__progress-bar,
 .Toastify__progress-bar--info {
-  background: var(--msp-accent, #2b5fab) !important;
+  background: var(--msp-accent-fill, var(--msp-accent)) !important;
 }
 
 .Toastify__toast--default {

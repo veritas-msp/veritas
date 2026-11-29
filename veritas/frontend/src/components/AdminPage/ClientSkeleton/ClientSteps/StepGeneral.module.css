@@ -43,13 +43,13 @@
   margin: 0;
   font-size: 0.98rem;
   font-weight: 600;
-  color: #111827;
+  color: light-dark(#111827, #94979e);
 }
 
 .introText {
   margin: 0;
   font-size: 0.85rem;
-  color: #4b5563;
+  color: light-dark(#4b5563, #9399a1);
   line-height: 1.5;
 }
 

@@ -50,7 +50,7 @@
   justify-content: center;
   flex-shrink: 0;
   background: rgba(220, 38, 38, 0.12);
-  color: #dc2626;
+  color: light-dark(#dc2626, #e87272);
   font-size: 1.35rem;
 }
 
@@ -123,7 +123,7 @@
   font-weight: 700;
   letter-spacing: 0.04em;
   text-transform: uppercase;
-  color: #dc2626;
+  color: light-dark(#dc2626, #e87272);
 }
 
 .warningList {

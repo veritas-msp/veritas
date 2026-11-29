@@ -222,7 +222,7 @@
 }
 
 .taskMetaPillWarn {
-  color: #b45309;
+  color: light-dark(#b45309, #cb8753);
   background: rgba(251, 191, 36, 0.14);
 }
 
@@ -267,9 +267,9 @@
 }
 
 .taskDoneBtnActive {
-  background: var(--msp-accent, #2b5fab);
+  background: var(--msp-accent-fill, var(--msp-accent));
   border-color: var(--msp-accent, #2b5fab);
-  color: #fff;
+  color: var(--msp-on-accent, #fff);
 }
 
 .emptyState {

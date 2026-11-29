@@ -51,7 +51,7 @@
 }
 
 .stateError {
-  color: #b91c1c;
+  color: light-dark(#b91c1c, #d98282);
 }
 
 .tableWrap {
@@ -133,8 +133,8 @@
 }
 
 .previewBtnActive {
-  color: #fff;
-  background: var(--msp-accent, #2b5fab);
+  color: var(--msp-on-accent, #fff);
+  background: var(--msp-accent-fill, var(--msp-accent));
   border-color: var(--msp-accent, #2b5fab);
 }
 
@@ -267,7 +267,7 @@
 }
 
 .checkOn .checkBox {
-  background: var(--msp-accent, #2b5fab);
+  background: var(--msp-accent-fill, var(--msp-accent));
   border-color: var(--msp-accent, #2b5fab);
 }
 
@@ -297,6 +297,6 @@
 }
 
 :global(html.dark) .checkOn .checkBox {
-  background: var(--msp-accent, #60a5fa);
+  background: var(--msp-accent-fill, var(--msp-accent));
   border-color: var(--msp-accent, #60a5fa);
 }

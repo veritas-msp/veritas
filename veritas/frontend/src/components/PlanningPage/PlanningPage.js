@@ -72,6 +72,7 @@ import {
   resolveEnterpriseIcon,
   resolveEnterpriseIconColor,
 } from "../EnterprisesPage/enterpriseIconChoices";
+import { askConfirm } from "../Misc/PromptDialog/askText";
 const PLANNING_CLIENTS_CACHE_KEY = "planning_clients_list_cache_v1";
 const PLANNING_CLIENTS_PREVIEW_LIMIT = 6;
 const PLANNING_CLIENTS_SEARCH_LIMIT = 40;
@@ -2254,7 +2255,7 @@ export default function PlanningPage({ onNavigate, planningParams }) {
   };
   const handleDelete = async () => {
     if (!editingEvent) return;
-    if (!window.confirm(eventFormCopy.deleteEvent.confirm)) {
+    if (!(await askConfirm(eventFormCopy.deleteEvent.confirm))) {
       return;
     }
     setDeleting(true);

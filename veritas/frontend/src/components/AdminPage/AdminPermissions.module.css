@@ -46,8 +46,8 @@
   border-radius: 999px;
   font-size: 0.72rem;
   font-weight: 600;
-  color: #92400e;
-  background: #fef3c7;
+  color: light-dark(#92400e, #dbc0af);
+  background: light-dark(#fef3c7, #475161);
   border: 1px solid #fcd34d;
 }
 

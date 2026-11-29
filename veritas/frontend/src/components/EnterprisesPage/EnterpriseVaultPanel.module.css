@@ -904,13 +904,13 @@
 }
 
 .visibilityIconOn {
-  color: #047857;
+  color: light-dark(#047857, #5ca792);
   background: rgba(16, 185, 129, 0.1);
   border-color: rgba(16, 185, 129, 0.22);
 }
 
 .visibilityIconOff {
-  color: #64748b;
+  color: light-dark(#64748b, #8b97a8);
   background: rgba(100, 116, 139, 0.08);
   border-color: rgba(100, 116, 139, 0.18);
 }
@@ -947,13 +947,13 @@
 
 .visibilityPillOn {
   background: rgba(16, 185, 129, 0.12);
-  color: #047857;
+  color: light-dark(#047857, #5ca792);
   border-color: rgba(16, 185, 129, 0.25);
 }
 
 .visibilityPillOff {
   background: rgba(100, 116, 139, 0.1);
-  color: #64748b;
+  color: light-dark(#64748b, #8b97a8);
   border-color: rgba(100, 116, 139, 0.2);
 }
 
@@ -1402,7 +1402,7 @@
 }
 
 .thumbPdf {
-  color: #dc2626;
+  color: light-dark(#dc2626, #e87272);
 }
 
 .thumbDoc {
@@ -1491,7 +1491,7 @@
 
 .actionDelete:hover {
   background: rgba(220, 38, 38, 0.08);
-  color: #dc2626;
+  color: light-dark(#dc2626, #e87272);
 }
 
 .cardDescEmpty {
@@ -1982,21 +1982,21 @@
 
 .secretBadgeActive {
   background: rgba(22, 163, 74, 0.12);
-  color: #15803d;
+  color: light-dark(#15803d, #5ba677);
 }
 
 .secretBadgeWarn {
   background: rgba(217, 119, 6, 0.12);
-  color: #b45309;
+  color: light-dark(#b45309, #cb8753);
 }
 
 .secretBadgeMuted {
   background: rgba(100, 116, 139, 0.12);
-  color: #475569;
+  color: light-dark(#475569, #9199a5);
 }
 
 .secretDeletionRequested {
-  color: #b45309;
+  color: light-dark(#b45309, #cb8753);
   font-weight: 600;
 }
 
@@ -2221,7 +2221,7 @@
 }
 
 .visibilitySwitchOn .visibilitySwitchTrack {
-  background: var(--msp-accent, #2b5fab);
+  background: var(--msp-accent-fill, var(--msp-accent));
 }
 
 .visibilitySwitchThumb {
@@ -2247,7 +2247,7 @@
 }
 
 .visibilitySwitchOn .visibilitySwitchState {
-  color: var(--msp-accent-dark, #1a3d75);
+  color: light-dark(var(--msp-accent-dark, #1a3d75), var(--msp-accent));
 }
 
 .contextMenu {
@@ -2308,13 +2308,13 @@
 }
 
 .contextMenuItemDanger {
-  color: #b42318;
+  color: light-dark(#b42318, #d68680);
 }
 
 .contextMenuItemDanger:hover,
 .contextMenuItemDanger:focus-visible {
   background: rgba(180, 35, 24, 0.1);
-  color: #912018;
+  color: light-dark(#912018, #c38480);
 }
 
 .contextMenuSep {

@@ -36,6 +36,7 @@ import {
   readEquipmentIsActive,
 } from "../EquipementPage/equipmentFormConfig";
 import { UiKitButton, uiKitLayoutsStyles as kit, useFinderNavIndicator } from "../UiKit";
+import { askConfirm } from "../Misc/PromptDialog/askText";
 
 const STATUS_FIELD_KEYS = new Set(["actif", "active", "is_active", "isActive"]);
 const LOCATION_FIELD_KEYS = new Set(["location", "lieu", "site", "emplacement", "localisation"]);
@@ -432,7 +433,7 @@ export default function CustomEquipmentModal({
     const confirmMessage = interpolate(configCopy.confirm.deleteCustomEquipment.message, {
       name: item.name || form.name || configCopy.confirm.deleteCustomEquipment.fallbackName,
     });
-    if (!window.confirm(confirmMessage)) return;
+    if (!(await askConfirm(confirmMessage))) return;
     setDeleting(true);
     try {
       await deleteClientCustomEquipment(clientId, family.familyKey, item.id);

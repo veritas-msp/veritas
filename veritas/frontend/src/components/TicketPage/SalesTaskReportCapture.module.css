@@ -3,8 +3,8 @@
   left: -12000px;
   top: 0;
   width: 794px;
-  background: #ffffff;
-  color: #0f172a;
+  background: light-dark(#ffffff, var(--msp-surface));
+  color: light-dark(#0f172a, #93979f);
   color-scheme: light;
   pointer-events: none;
 }
@@ -13,21 +13,21 @@
   margin: 0 0 0.35rem;
   font-size: 0.95rem;
   font-weight: 700;
-  color: #0f172a;
+  color: light-dark(#0f172a, #93979f);
 }
 
 .summary {
   margin: 0 0 1rem;
   font-size: 0.82rem;
-  color: #64748b;
+  color: light-dark(#64748b, #8b97a8);
 }
 
 .stats {
   margin: 0 0 1.15rem;
   padding: 0.85rem 0.9rem 0.95rem;
-  border: 1px solid #e2e8f0;
+  border: 1px solid light-dark(#e2e8f0, var(--msp-border));
   border-radius: 12px;
-  background: #f8fafc;
+  background: light-dark(#f8fafc, var(--msp-surface));
 }
 
 .statsTitle {
@@ -39,7 +39,7 @@
   font-weight: 750;
   letter-spacing: 0.04em;
   text-transform: uppercase;
-  color: #334155;
+  color: light-dark(#334155, #8f97a2);
 }
 
 .statsCount {
@@ -50,8 +50,8 @@
   height: 1.25rem;
   padding: 0 0.35rem;
   border-radius: 999px;
-  background: #e2e8f0;
-  color: #334155;
+  background: light-dark(#e2e8f0, var(--msp-surface-2));
+  color: light-dark(#334155, #8f97a2);
   font-size: 0.7rem;
   font-weight: 700;
   letter-spacing: 0;
@@ -62,13 +62,13 @@
   margin: 0 0 0.65rem;
   font-size: 0.7rem;
   line-height: 1.35;
-  color: #64748b;
+  color: light-dark(#64748b, #8b97a8);
 }
 
 .statsEmpty {
   margin: 0;
   font-size: 0.82rem;
-  color: #64748b;
+  color: light-dark(#64748b, #8b97a8);
 }
 
 .statsHero {
@@ -87,19 +87,19 @@
   font-weight: 650;
   letter-spacing: 0.03em;
   text-transform: uppercase;
-  color: #64748b;
+  color: light-dark(#64748b, #8b97a8);
 }
 
 .statsHeroValue {
   font-size: 1.25rem;
   font-weight: 760;
-  color: #0f172a;
+  color: light-dark(#0f172a, #93979f);
   font-variant-numeric: tabular-nums;
 }
 
 .statsHeroSub {
   font-size: 0.72rem;
-  color: #64748b;
+  color: light-dark(#64748b, #8b97a8);
 }
 
 .statsGrid {
@@ -115,32 +115,32 @@
   gap: 0.1rem;
   padding: 0.5rem 0.55rem;
   border-radius: 8px;
-  background: #ffffff;
-  border: 1px solid #e2e8f0;
+  background: light-dark(#ffffff, var(--msp-surface));
+  border: 1px solid light-dark(#e2e8f0, var(--msp-border));
 }
 
 .statsCardLabel {
   font-size: 0.65rem;
   font-weight: 650;
-  color: #64748b;
+  color: light-dark(#64748b, #8b97a8);
 }
 
 .statsCardValue {
   font-size: 0.92rem;
   font-weight: 720;
-  color: #0f172a;
+  color: light-dark(#0f172a, #93979f);
   font-variant-numeric: tabular-nums;
 }
 
 .statsCardWarn .statsCardValue {
-  color: #c2410c;
+  color: light-dark(#c2410c, #d78461);
 }
 
 .statsSectionTitle {
   margin: 0 0 0.4rem;
   font-size: 0.74rem;
   font-weight: 700;
-  color: #0f172a;
+  color: light-dark(#0f172a, #93979f);
 }
 
 .statsAssigneeList {
@@ -159,25 +159,25 @@
   gap: 0.5rem;
   padding: 0.4rem 0.5rem;
   border-radius: 8px;
-  background: #ffffff;
-  border: 1px solid #e2e8f0;
+  background: light-dark(#ffffff, var(--msp-surface));
+  border: 1px solid light-dark(#e2e8f0, var(--msp-border));
 }
 
 .statsAssigneeName {
   font-size: 0.78rem;
   font-weight: 650;
-  color: #0f172a;
+  color: light-dark(#0f172a, #93979f);
 }
 
 .statsAssigneeMeta {
   font-size: 0.68rem;
-  color: #64748b;
+  color: light-dark(#64748b, #8b97a8);
 }
 
 .statsAssigneeHours {
   font-size: 0.78rem;
   font-weight: 700;
-  color: #0f172a;
+  color: light-dark(#0f172a, #93979f);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
@@ -187,7 +187,7 @@
   padding: 0.85rem 0.95rem;
   border: 1px dashed #cbd5e1;
   border-radius: 10px;
-  color: #64748b;
+  color: light-dark(#64748b, #8b97a8);
   font-size: 0.88rem;
 }
 
@@ -198,10 +198,10 @@
 }
 
 .card {
-  border: 1px solid #e2e8f0;
+  border: 1px solid light-dark(#e2e8f0, var(--msp-border));
   border-radius: 12px;
   padding: 0.8rem 0.9rem 0.7rem;
-  background: #ffffff;
+  background: light-dark(#ffffff, var(--msp-surface));
   break-inside: avoid;
 }
 
@@ -218,8 +218,8 @@
   height: 1.6rem;
   padding: 0 0.35rem;
   border-radius: 999px;
-  background: #f1f5f9;
-  color: #334155;
+  background: light-dark(#f1f5f9, var(--msp-surface-2));
+  color: light-dark(#334155, #8f97a2);
   font-size: 0.75rem;
   font-weight: 700;
   line-height: 1.6rem;
@@ -231,7 +231,7 @@
   margin: 0;
   font-size: 1rem;
   line-height: 1.35;
-  color: #0f172a;
+  color: light-dark(#0f172a, #93979f);
 }
 
 .badge {
@@ -245,13 +245,13 @@
 }
 
 .badgeDone {
-  background: #dcfce7;
-  color: #166534;
+  background: light-dark(#dcfce7, #415266);
+  color: light-dark(#166534, #b2ccbc);
 }
 
 .badgeTodo {
-  background: #fef3c7;
-  color: #92400e;
+  background: light-dark(#fef3c7, #475161);
+  color: light-dark(#92400e, #dbc0af);
 }
 
 .grid {
@@ -283,14 +283,14 @@
   font-weight: 700;
   letter-spacing: 0.04em;
   text-transform: uppercase;
-  color: #64748b;
+  color: light-dark(#64748b, #8b97a8);
 }
 
 .field dd {
   margin: 0.12rem 0 0;
   font-size: 0.86rem;
   line-height: 1.4;
-  color: #0f172a;
+  color: light-dark(#0f172a, #93979f);
   white-space: pre-wrap;
   word-break: break-word;
 }

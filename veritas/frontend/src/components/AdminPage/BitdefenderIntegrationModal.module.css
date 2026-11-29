@@ -215,7 +215,7 @@
 }
 
 .resultNoticeError .resultNoticeIcon {
-  color: #dc2626;
+  color: light-dark(#dc2626, #e87272);
 }
 
 .resultNoticeIcon {

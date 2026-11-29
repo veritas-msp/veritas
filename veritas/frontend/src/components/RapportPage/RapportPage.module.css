@@ -237,7 +237,7 @@
 .typeCardBadgeAvailable {
   background: rgba(43, 95, 171, 0.08);
   border-color: rgba(43, 95, 171, 0.2);
-  color: var(--msp-accent-dark, #1a3d75);
+  color: light-dark(var(--msp-accent-dark, #1a3d75), var(--msp-accent));
 }
 
 @media (max-width: 720px) {

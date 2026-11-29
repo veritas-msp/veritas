@@ -5166,6 +5166,7 @@ export default function ClientDetailPage({ onNavigate, clientData }) {
                               backgroundColor: `${tag.color || "#2b5fab"}18`,
                               borderColor: `${tag.color || "#2b5fab"}55`,
                               color: tag.color || "#2b5fab",
+                              "--tag-color": tag.color || "#2b5fab",
                             }}
                           >
                             {tag.label}

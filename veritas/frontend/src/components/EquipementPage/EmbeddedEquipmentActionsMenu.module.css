@@ -93,12 +93,12 @@
 }
 
 .menuItemDanger {
-  color: #dc2626;
+  color: light-dark(#dc2626, #e87272);
 }
 
 .menuItemDanger:hover:not(:disabled) {
   background: rgba(220, 38, 38, 0.08);
-  color: #dc2626;
+  color: light-dark(#dc2626, #e87272);
 }
 
 .divider {

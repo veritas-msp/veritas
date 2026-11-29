@@ -32,7 +32,7 @@
 }
 
 .dangerSquare {
-  color: #b42318 !important;
+  color: light-dark(#b42318, #d68680) !important;
 }
 
 .listToolbar {
@@ -180,20 +180,20 @@
 
 .statusActive {
   background: rgba(21, 209, 160, 0.14);
-  color: #0d8a6a;
+  color: light-dark(#0d8a6a, #4aa78f);
 }
 .statusWarning {
   background: rgba(245, 158, 11, 0.16);
-  color: #b45309;
+  color: light-dark(#b45309, #cb8753);
 }
 .statusExpired,
 .statusError {
   background: rgba(239, 68, 68, 0.14);
-  color: #b91c1c;
+  color: light-dark(#b91c1c, #d98282);
 }
 .statusUnknown {
   background: rgba(148, 163, 184, 0.2);
-  color: #475569;
+  color: light-dark(#475569, #9199a5);
 }
 
 .certMeta,
@@ -294,7 +294,7 @@
   background: rgba(239, 68, 68, 0.08);
   border: 1px solid rgba(239, 68, 68, 0.18);
   font-size: 0.7rem;
-  color: #b91c1c;
+  color: light-dark(#b91c1c, #d98282);
   line-height: 1.35;
   word-break: break-word;
 }
@@ -306,7 +306,7 @@
   background: rgba(245, 158, 11, 0.08);
   border: 1px solid rgba(245, 158, 11, 0.2);
   font-size: 0.7rem;
-  color: #b45309;
+  color: light-dark(#b45309, #cb8753);
   line-height: 1.35;
 }
 
@@ -349,7 +349,7 @@
 
 .iconBtnDanger:hover:not(:disabled) {
   background: rgba(239, 68, 68, 0.08);
-  color: #b91c1c;
+  color: light-dark(#b91c1c, #d98282);
   border-color: rgba(239, 68, 68, 0.25);
 }
 
@@ -396,7 +396,7 @@
   border-radius: 10px;
   background: rgba(239, 68, 68, 0.08);
   border: 1px solid rgba(239, 68, 68, 0.2);
-  color: #b91c1c;
+  color: light-dark(#b91c1c, #d98282);
   font-size: 0.78rem;
 }
 

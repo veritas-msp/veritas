@@ -46,6 +46,7 @@ import { flattenFolderOptions } from "./KnowledgeFolderTree";
 import { extractHeadings } from "./knowledgeArticleHelpers";
 import { KNOWLEDGE_ARTICLE_HTML_CONFIG } from "./knowledgeEditorNodes";
 import styles from "./knowledgeBase.module.css";
+import { askConfirm } from "../Misc/PromptDialog/askText";
 
 function formatDate(value, locale) {
   if (!value) return "";
@@ -757,8 +758,8 @@ export default function KnowledgeArticleEditor({
             <button
               type="button"
               className={`${styles.secondaryBtn} ${styles.heroBackBtn}`}
-              onClick={() => {
-                if (dirty && !window.confirm(copy.unsaved)) return;
+              onClick={async () => {
+                if (dirty && !(await askConfirm(copy.unsaved))) return;
                 onBack();
               }}
               aria-label={copy.back}
@@ -1127,8 +1128,8 @@ export default function KnowledgeArticleEditor({
                             type="button"
                             className={styles.shareOpenBtn}
                             disabled={publicBusy}
-                            onClick={() => {
-                              if (!window.confirm(copy.publicLinkRotateConfirm)) return;
+                            onClick={async () => {
+                              if (!(await askConfirm(copy.publicLinkRotateConfirm))) return;
                               updatePublicLink({ rotate: true });
                             }}
                           >

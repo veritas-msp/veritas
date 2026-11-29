@@ -59,8 +59,8 @@
   margin: 16px 0 0;
   padding: 12px 14px;
   border-radius: 10px;
-  background: var(--admin-surface-muted, rgba(15, 23, 42, 0.04));
-  color: var(--admin-text-muted, #64748b);
+  background: var(--msp-surface-2);
+  color: var(--msp-muted);
   font-size: 13px;
   line-height: 1.5;
 }
@@ -84,8 +84,8 @@
   text-align: left;
   padding: 10px 12px;
   font-weight: 600;
-  color: var(--admin-text-muted, #64748b);
-  border-bottom: 1px solid var(--admin-border, #e2e8f0);
+  color: var(--msp-muted);
+  border-bottom: 1px solid var(--msp-border);
   font-size: 12px;
   text-transform: uppercase;
   letter-spacing: 0.04em;
@@ -97,7 +97,7 @@
 
 .scheduleTable td {
   padding: 10px 12px;
-  border-bottom: 1px solid var(--admin-border, #e2e8f0);
+  border-bottom: 1px solid var(--msp-border);
   vertical-align: middle;
 }
 
@@ -121,15 +121,15 @@
 .toggleCell input {
   width: 16px;
   height: 16px;
-  accent-color: var(--admin-accent, #2563eb);
+  accent-color: var(--msp-accent);
 }
 
 .timeInput {
-  border: 1px solid var(--admin-border, #e2e8f0);
+  border: 1px solid var(--msp-border);
   border-radius: 8px;
   padding: 6px 10px;
   font: inherit;
-  background: var(--admin-input-bg, #fff);
+  background: var(--msp-surface);
   color: inherit;
   min-width: 120px;
   max-width: 100%;
@@ -147,14 +147,14 @@
   align-items: center;
   margin: 14px 0 0;
   font-size: 13px;
-  color: var(--admin-text-muted, #64748b);
+  color: var(--msp-muted);
   flex-shrink: 0;
 }
 
 .bulletList {
   margin: 0;
   padding-left: 1.2rem;
-  color: var(--admin-text-muted, #64748b);
+  color: var(--msp-muted);
   font-size: 14px;
   line-height: 1.6;
 }

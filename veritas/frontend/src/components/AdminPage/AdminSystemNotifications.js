@@ -33,6 +33,7 @@ import {
 } from "../../utils/notificationEmailPreview";
 import { getAdminNotificationCenterCopy, interpolate } from "./adminNotificationCenterI18n";
 import { CloseIcon } from "../Misc/Icons/AppIcons";
+import { askTextInEditor } from "../Misc/PromptDialog/askText";
 
 function persist(nextSettings) {
   const current = getTicketAutomationConfig();
@@ -307,8 +308,12 @@ export default function AdminSystemNotifications() {
     syncEditorBody(editorRef, setDraft);
   };
 
-  const insertImageUrl = () => {
-    const rawUrl = window.prompt(copy.system.fields.imageUrlPrompt || "https://", "https://");
+  const insertImageUrl = async () => {
+    const rawUrl = await askTextInEditor({
+      title: copy.system.fields.imageUrlPrompt || "URL",
+      defaultValue: "https://",
+      type: "url",
+    });
     if (!rawUrl) return;
     const url = String(rawUrl || "").trim();
     if (!/^https?:\/\//i.test(url)) {
@@ -595,8 +600,12 @@ export default function AdminSystemNotifications() {
                   <button
                     type="button"
                     className={formStyles.toolBtn}
-                    onClick={() => {
-                      const url = window.prompt(copy.system.fields.toolbarLink, "https://");
+                    onClick={async () => {
+                      const url = await askTextInEditor({
+                        title: copy.system.fields.toolbarLink,
+                        defaultValue: "https://",
+                        type: "url",
+                      });
                       if (url) execEditorCommand("createLink", url);
                     }}
                   >

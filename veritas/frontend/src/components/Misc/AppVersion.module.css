@@ -18,13 +18,13 @@
 }
 
 .light {
-  color: #475569;
-  background: #f1f5f9;
-  border: 1px solid #e2e8f0;
+  color: light-dark(#475569, #9199a5);
+  background: light-dark(#f1f5f9, var(--msp-surface-2));
+  border: 1px solid light-dark(#e2e8f0, var(--msp-border));
 }
 
 .muted {
-  color: #64748b;
+  color: light-dark(#64748b, #8b97a8);
   background: transparent;
   border: 1px solid rgba(100, 116, 139, 0.25);
   font-weight: 600;

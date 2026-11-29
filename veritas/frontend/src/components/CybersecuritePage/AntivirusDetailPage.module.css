@@ -94,13 +94,13 @@
 .headerActionButtonInactive {
   background-color: var(--bg-secondary, #1a1a2e);
   border-color: var(--border-primary, #2a2a4a);
-  color: #6b7280;
+  color: light-dark(#6b7280, #9095a0);
 }
 
 .headerActionButtonInactive:hover {
   background-color: #15d1a0;
   border-color: #15d1a0;
-  color: #0f172a;
+  color: light-dark(#0f172a, #93979f);
 }
 
 .headerTitle {

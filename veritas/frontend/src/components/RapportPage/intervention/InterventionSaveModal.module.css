@@ -143,7 +143,7 @@
 }
 
 .switchOn .switchTrack {
-  background: var(--msp-accent, #2b5fab);
+  background: var(--msp-accent-fill, var(--msp-accent));
 }
 
 .switchThumb {

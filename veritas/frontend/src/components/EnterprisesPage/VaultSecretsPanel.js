@@ -24,6 +24,7 @@ import styles from "./EnterpriseVaultPanel.module.css";
 import VaultSecretRevokeModal from "./VaultSecretRevokeModal";
 import NumberStepperInput from "../Misc/NumberStepperInput/NumberStepperInput";
 import { UiKitButton, UiKitEmptyState, uiKitLayoutsStyles as kit } from "../UiKit";
+import { askConfirm } from "../Misc/PromptDialog/askText";
 function availabilityClass(availability) {
   if (availability === "active") return styles.secretBadgeActive;
   if (availability === "expired" || availability === "exhausted") return styles.secretBadgeWarn;
@@ -158,7 +159,7 @@ export default function VaultSecretsPanel({
     if (!secret?.id || deletingId || archivingId || revokingId) return;
     const confirmLabel =
       panelCopy.deleteArchivedConfirm || "Supprimer définitivement cet accès archivé ?";
-    if (!window.confirm(confirmLabel)) return;
+    if (!(await askConfirm(confirmLabel))) return;
     setDeletingId(secret.id);
     try {
       await deleteArchivedVaultSecret(secret.id);

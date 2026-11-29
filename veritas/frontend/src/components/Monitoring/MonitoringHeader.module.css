@@ -46,7 +46,7 @@
 
 .panelButton {
   background: transparent;
-  color: #1a529a;
+  color: light-dark(#1a529a, #7697c2);
   border: none;
   padding: 0;
   font-size: 4rem;
@@ -63,17 +63,17 @@
 }
 
 .panelButton:hover:not(.disabled) {
-  color: #0f3a6b;
+  color: light-dark(#0f3a6b, #879db5);
   transform: scale(1.1);
 }
 
 .panelButton.primary {
-  color: #1a529a;
+  color: light-dark(#1a529a, #7697c2);
   font-weight: 300;
 }
 
 .panelButton.primary:hover:not(.disabled) {
-  color: #0f3a6b;
+  color: light-dark(#0f3a6b, #879db5);
   transform: scale(1.1);
 }
 
@@ -90,7 +90,7 @@
 }
 
 .headerSection {
-  background: #ffffff;
+  background: light-dark(#ffffff, var(--msp-surface));
   color: var(--text-primary);
   padding: 1rem 0;
   position: fixed;
@@ -120,7 +120,7 @@
   bottom: 0;
   left: 0;
   right: 0;
-  background: #ffffff;
+  background: light-dark(#ffffff, var(--msp-surface));
   z-index: 0;
 }
 
@@ -202,7 +202,7 @@
   border-radius: 0.375rem;
   border: 1px solid var(--border-primary, #2a2a4a);
   background-color: var(--bg-secondary, #1a1a2e);
-  color: #6b7280;
+  color: light-dark(#6b7280, #9095a0);
   cursor: pointer;
   transition: all 0.2s ease;
   flex-shrink: 0;
@@ -211,7 +211,7 @@
 .syncAllButton:hover:not(:disabled) {
   background-color: #15d1a0;
   border-color: #15d1a0;
-  color: #0f172a;
+  color: light-dark(#0f172a, #93979f);
 }
 
 .syncAllButton:disabled {
@@ -279,15 +279,15 @@
 }
 
 .moduleBtn {
-  background: #ffffff;
-  border: 1px solid #e5e7eb;
+  background: light-dark(#ffffff, var(--msp-surface));
+  border: 1px solid light-dark(#e5e7eb, var(--msp-border));
   width: 42px;
   height: 42px;
   border-radius: 8px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  color: #000000;
+  color: light-dark(#000000, var(--msp-text));
   cursor: pointer;
   transition: all 0.2s ease;
   position: relative;
@@ -321,7 +321,7 @@
 }
 
 .moduleBtn:hover {
-  background: #f9fafb;
+  background: light-dark(#f9fafb, var(--msp-surface));
   border-color: #d1d5db;
 }
 
@@ -342,10 +342,10 @@
 }
 
 .moduleBtn.active {
-  background: #ffffff;
+  background: light-dark(#ffffff, var(--msp-surface));
   border-color: #4b5563;
   border-width: 2px;
-  color: #000000;
+  color: light-dark(#000000, var(--msp-text));
 }
 
 .moduleBtn.infrastructure.active {
@@ -385,15 +385,15 @@
 }
 
 .servicesLabel {
-  color: #8b5cf6;
+  color: light-dark(#8b5cf6, #a885f8);
 }
 
 .summaryLabel {
-  color: #6b7280;
+  color: light-dark(#6b7280, #9095a0);
 }
 
 .sitesLabel {
-  color: #6b7280;
+  color: light-dark(#6b7280, #9095a0);
 }
 
 .headerRightGroup {
@@ -427,7 +427,7 @@
   border-radius: 0.375rem;
   border: 1px solid var(--border-primary, #2a2a4a);
   background-color: var(--bg-secondary, #1a1a2e);
-  color: #6b7280;
+  color: light-dark(#6b7280, #9095a0);
   font-size: 0.85rem;
   font-weight: 500;
   cursor: pointer;
@@ -437,7 +437,7 @@
 .summaryActionButton:hover:not(:disabled) {
   background-color: #15d1a0;
   border-color: #15d1a0;
-  color: #0f172a;
+  color: light-dark(#0f172a, #93979f);
 }
 
 .summaryActionButton:disabled {
@@ -450,15 +450,15 @@
 }
 
 .sitePill {
-  background: #ffffff;
-  border: 1px solid #e5e7eb;
+  background: light-dark(#ffffff, var(--msp-surface));
+  border: 1px solid light-dark(#e5e7eb, var(--msp-border));
   width: 39px;
   height: 39px;
   border-radius: 8px;
   display: flex;
   align-items: center;
   justify-content: center;
-  color: #000000;
+  color: light-dark(#000000, var(--msp-text));
   cursor: pointer;
   transition: all 0.2s ease;
   position: relative;
@@ -468,15 +468,15 @@
 }
 
 .sitePill:hover {
-  background: #f9fafb;
+  background: light-dark(#f9fafb, var(--msp-surface));
   border-color: #d1d5db;
 }
 
 .sitePill.active {
-  background: #ffffff;
+  background: light-dark(#ffffff, var(--msp-surface));
   border-color: #4b5563;
   border-width: 2px;
-  color: #000000;
+  color: light-dark(#000000, var(--msp-text));
 }
 
 .sitePillEmpty {
@@ -588,7 +588,7 @@
   height: 48px;
   padding: 0;
   background: transparent;
-  color: #374151;
+  color: light-dark(#374151, #91979f);
   border: none;
   border-radius: 8px;
   font-size: 20px;
@@ -603,7 +603,7 @@
 }
 
 .quitButton:hover:not(:disabled) {
-  background: #f9fafb;
+  background: light-dark(#f9fafb, var(--msp-surface));
 }
 
 .quitButton:disabled {
@@ -671,23 +671,23 @@
 
 .mobileNavButton:hover:not(.disabled) {
   background: rgba(255, 255, 255, 0.25);
-  border-color: rgba(255, 255, 255, 0.5);
+  border-color: light-dark(rgba(255, 255, 255, 0.5), var(--msp-border));
   transform: translateY(-1px);
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
 }
 
 .mobileNavButton.primary {
-  background: rgba(255, 255, 255, 0.9);
-  color: #1a529a;
-  border-color: rgba(255, 255, 255, 0.9);
+  background: light-dark(rgba(255, 255, 255, 0.9), var(--msp-surface));
+  color: light-dark(#1a529a, #7697c2);
+  border-color: light-dark(rgba(255, 255, 255, 0.9), var(--msp-border));
   font-weight: 700;
   box-shadow: 0 2px 8px rgba(255, 255, 255, 0.3);
 }
 
 .mobileNavButton.primary:hover:not(.disabled) {
-  background: #ffffff;
-  border-color: #ffffff;
-  color: #0f3a6b;
+  background: light-dark(#ffffff, var(--msp-surface));
+  border-color: light-dark(#ffffff, var(--msp-border));
+  color: light-dark(#0f3a6b, #879db5);
   transform: translateY(-1px);
   box-shadow: 0 4px 12px rgba(255, 255, 255, 0.4);
 }

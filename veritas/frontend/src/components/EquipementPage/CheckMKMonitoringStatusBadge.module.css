@@ -40,7 +40,7 @@
 .badgeNoData {
   border-color: rgba(107, 114, 128, 0.4);
   background: rgba(107, 114, 128, 0.08);
-  color: #6b7280;
+  color: light-dark(#6b7280, #9095a0);
 }
 
 .dotOnly {

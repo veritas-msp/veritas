@@ -216,7 +216,7 @@
 .fieldHintError {
   margin: 0.25rem 0 0;
   font-size: 0.74rem;
-  color: #dc2626;
+  color: light-dark(#dc2626, #e87272);
 }
 
 .previewField {

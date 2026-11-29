@@ -409,7 +409,7 @@
 .bulkHint {
   font-size: 0.72rem;
   font-weight: 600;
-  color: #c2410c;
+  color: light-dark(#c2410c, #d78461);
 }
 
 .bulkActions {
@@ -426,8 +426,8 @@
   padding: 0.32rem 0.65rem;
   border-radius: 8px;
   border: 1px solid color-mix(in srgb, var(--msp-accent, #2b5fab) 45%, var(--msp-border, #2f4260));
-  background: var(--msp-accent, #2b5fab);
-  color: #fff;
+  background: var(--msp-accent-fill, var(--msp-accent));
+  color: var(--msp-on-accent, #fff);
   font: inherit;
   font-size: 0.72rem;
   font-weight: 650;
@@ -756,8 +756,8 @@
 }
 
 .mergeBadge {
-  background: var(--msp-accent, #2b5fab);
-  color: #fff;
+  background: var(--msp-accent-fill, var(--msp-accent));
+  color: var(--msp-on-accent, #fff);
   border: 1px solid color-mix(in srgb, var(--msp-accent, #2b5fab) 70%, #0f172a);
 }
 
@@ -952,17 +952,17 @@
 
 .freshBadgeOk {
   background: rgba(34, 160, 107, 0.12);
-  color: #15803d;
+  color: light-dark(#15803d, #5ba677);
 }
 
 .freshBadgeStale {
   background: rgba(217, 119, 6, 0.14);
-  color: #b45309;
+  color: light-dark(#b45309, #cb8753);
 }
 
 .muteBadge {
   background: rgba(100, 116, 139, 0.14);
-  color: #475569;
+  color: light-dark(#475569, #9199a5);
 }
 
 .muteWrap {
@@ -1057,8 +1057,8 @@
   padding: 0.35rem 0.45rem;
   border: 0;
   border-radius: 7px;
-  background: var(--msp-accent, #2b5fab);
-  color: #fff;
+  background: var(--msp-accent-fill, var(--msp-accent));
+  color: var(--msp-on-accent, #fff);
   text-align: center;
   font-size: 0.72rem;
   font-weight: 600;
@@ -1252,7 +1252,7 @@
 .waitingEndBtn:hover {
   border-color: rgba(194, 65, 12, 0.4);
   background: rgba(194, 65, 12, 0.08);
-  color: #c2410c;
+  color: light-dark(#c2410c, #d78461);
 }
 
 .actionBtn {
@@ -1309,7 +1309,7 @@
 
 .actionBtnMaintenance:hover {
   border-color: rgba(234, 88, 12, 0.45);
-  color: #c2410c;
+  color: light-dark(#c2410c, #d78461);
   background: rgba(234, 88, 12, 0.1);
 }
 

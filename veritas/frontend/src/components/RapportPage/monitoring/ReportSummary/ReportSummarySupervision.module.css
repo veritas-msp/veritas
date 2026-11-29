@@ -73,12 +73,12 @@
 
 .verdictWarn {
   background: color-mix(in srgb, #b45309 12%, transparent);
-  color: #b45309;
+  color: light-dark(#b45309, #cb8753);
 }
 
 .verdictCritical {
   background: color-mix(in srgb, #b91c1c 12%, transparent);
-  color: #b91c1c;
+  color: light-dark(#b91c1c, #d98282);
 }
 
 .section,
@@ -367,19 +367,19 @@
 }
 
 .familyStatWarn {
-  color: #b45309;
+  color: light-dark(#b45309, #cb8753);
 }
 
 .familyStatWarn strong {
-  color: #b45309;
+  color: light-dark(#b45309, #cb8753);
 }
 
 .familyStatCritical {
-  color: #b91c1c;
+  color: light-dark(#b91c1c, #d98282);
 }
 
 .familyStatCritical strong {
-  color: #b91c1c;
+  color: light-dark(#b91c1c, #d98282);
 }
 
 .healthTone {
@@ -672,7 +672,7 @@
 
 .kpiValueCritical,
 .overviewCardValueCritical {
-  color: #dc2626;
+  color: light-dark(#dc2626, #e87272);
 }
 
 .kpiHint {

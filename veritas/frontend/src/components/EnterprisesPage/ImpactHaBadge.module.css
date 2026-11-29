@@ -17,11 +17,11 @@
 }
 
 .primary {
-  background: #d1fae5;
-  color: #047857;
+  background: light-dark(#d1fae5, #3f5266);
+  color: light-dark(#047857, #a5cfc3);
 }
 
 .secondary {
-  background: #ffedd5;
-  color: #c2410c;
+  background: light-dark(#ffedd5, #475063);
+  color: light-dark(#c2410c, #e9bba8);
 }

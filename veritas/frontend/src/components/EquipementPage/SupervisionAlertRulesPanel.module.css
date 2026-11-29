@@ -433,13 +433,13 @@
   width: 0.9rem;
   height: 0.9rem;
   border-radius: 50%;
-  background: #fff;
+  background: light-dark(#fff, var(--msp-surface));
   transition: transform 0.15s;
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.15);
 }
 
 .toggleInput:checked + .toggleTrack {
-  background: var(--msp-accent, #2b5fab);
+  background: var(--msp-accent-fill, var(--msp-accent));
 }
 
 .toggleInput:checked + .toggleTrack::after {
@@ -472,7 +472,7 @@
   margin-right: auto;
   font-size: 0.74rem;
   font-weight: 600;
-  color: #b45309;
+  color: light-dark(#b45309, #cb8753);
 }
 
 .btnPrimary {
@@ -482,8 +482,8 @@
   padding: 0.42rem 0.8rem;
   border: none;
   border-radius: 8px;
-  background: var(--msp-accent, #2b5fab);
-  color: #fff;
+  background: var(--msp-accent-fill, var(--msp-accent));
+  color: var(--msp-on-accent, #fff);
   font-size: 0.8rem;
   font-weight: 600;
   cursor: pointer;

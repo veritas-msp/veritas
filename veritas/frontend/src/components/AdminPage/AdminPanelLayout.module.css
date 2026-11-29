@@ -90,7 +90,7 @@
 
 .deniedIcon {
   font-size: 2.5rem;
-  color: #dc2626;
+  color: light-dark(#dc2626, #e87272);
   margin-bottom: 12px;
 }
 

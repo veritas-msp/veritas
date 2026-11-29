@@ -333,6 +333,18 @@
 }
 
 .previewFrame {
+  /* Printed / simulated page: always rendered in light colours. */
+  color-scheme: light;
+  --msp-surface: #ffffff;
+  --msp-surface-2: #eef3f8;
+  --msp-surface-3: #e6edf5;
+  --msp-border: #9aabc0;
+  --msp-border-light: #b0bfd0;
+  --msp-text: #0a1422;
+  --msp-muted: #4a5a70;
+  --msp-muted-light: #6e8098;
+  --text-primary: #0a1422;
+  --text-secondary: #4a5a70;
   display: grid;
   grid-template-columns: 1.1fr 0.9fr;
   flex: 1 1 auto;

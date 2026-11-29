@@ -166,8 +166,8 @@
   width: min(760px, 92%);
   max-width: 880px;
   max-height: min(92vh, 860px);
-  background: #ffffff;
-  border: 1px solid #e0e0e0;
+  background: light-dark(#ffffff, var(--msp-surface));
+  border: 1px solid light-dark(#e0e0e0, var(--msp-border));
   border-radius: 12px;
   overflow: hidden;
   box-shadow: 0 20px 60px rgba(0, 0, 0, 0.15);

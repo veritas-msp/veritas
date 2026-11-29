@@ -50,8 +50,8 @@
 
 .stepActive .stepIndex {
   border-color: var(--msp-accent, #2b5fab);
-  background: var(--msp-accent, #2b5fab);
-  color: #fff;
+  background: var(--msp-accent-fill, var(--msp-accent));
+  color: var(--msp-on-accent, #fff);
 }
 
 .stepDone .stepIndex {
@@ -613,7 +613,7 @@
 
 .backBtn:hover,
 .textBtn:hover {
-  color: var(--msp-accent-dark, #1a3d75);
+  color: light-dark(var(--msp-accent-dark, #1a3d75), var(--msp-accent));
 }
 
 .clientChip {

@@ -102,7 +102,7 @@
 .bayButtonFilled {
   border-style: solid;
   border-color: var(--msp-accent, var(--accent-primary, #2b5fab));
-  background: var(--msp-accent, var(--accent-primary, #2b5fab));
+  background: var(--msp-accent-fill, var(--msp-accent));
   color: var(--text-inverted, #fff);
   box-shadow: 0 8px 18px
     var(--msp-accent-soft, var(--accent-primary-faded, rgba(43, 95, 171, 0.22)));
@@ -269,7 +269,7 @@
 }
 
 .legendDotFilled {
-  background: var(--msp-accent, var(--accent-primary, #2b5fab));
+  background: var(--msp-accent-fill, var(--msp-accent));
 }
 
 @media (max-width: 640px) {

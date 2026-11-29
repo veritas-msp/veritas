@@ -113,6 +113,7 @@ import {
   getRuleActionLabel,
 } from "./adminMailCollectI18n";
 import SupportFormsAdmin from "./SupportFormsAdmin";
+import { askText, askTextInEditor } from "../Misc/PromptDialog/askText";
 const TICKET_ADMIN_VIEWS_EXCLUDED = new Set([
   "notifications",
   "webhooks",
@@ -1862,13 +1863,17 @@ export default function AdminTickets({ isCommunity = false, restrictedView = nul
       ),
     }));
   };
-  const resizeSelectedTemplateImageCustom = () => {
+  const resizeSelectedTemplateImageCustom = async () => {
     const imageNode = selectedTemplateImageRef.current;
     if (!imageNode) {
       toast.info("Click an image in the content first.");
       return;
     }
-    const rawWidth = window.prompt("Image width (px)", "320");
+    const rawWidth = await askText({
+      title: "Image width (px)",
+      defaultValue: "320",
+      type: "number",
+    });
     if (!rawWidth) return;
     const width = Number(rawWidth);
     if (!Number.isFinite(width) || width <= 0) {
@@ -2698,9 +2703,13 @@ export default function AdminTickets({ isCommunity = false, restrictedView = nul
       ),
     }));
   };
-  const insertCustomNotificationImageUrl = () => {
+  const insertCustomNotificationImageUrl = async () => {
     if (!customNotificationEditorRef.current) return;
-    const rawUrl = window.prompt("Public image URL (https://...)", "https://");
+    const rawUrl = await askTextInEditor({
+      title: "Public image URL (https://...)",
+      defaultValue: "https://",
+      type: "url",
+    });
     if (!rawUrl) return;
     const url = String(rawUrl || "").trim();
     if (!/^https?:\/\//i.test(url)) {
@@ -5507,8 +5516,12 @@ export default function AdminTickets({ isCommunity = false, restrictedView = nul
                       padding: "0.28rem 0.5rem",
                       fontSize: "0.8rem",
                     }}
-                    onClick={() => {
-                      const url = window.prompt("Link URL", "https://");
+                    onClick={async () => {
+                      const url = await askTextInEditor({
+                        title: "Link URL",
+                        defaultValue: "https://",
+                        type: "url",
+                      });
                       if (!url) return;
                       execCustomNotificationMessageCommand("createLink", url);
                     }}

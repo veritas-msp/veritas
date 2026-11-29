@@ -203,8 +203,8 @@
 
 .applyBtn {
   border: none;
-  background: var(--msp-accent);
-  color: #fff;
+  background: var(--msp-accent-fill, var(--msp-accent));
+  color: var(--msp-on-accent, #fff);
 }
 
 .applyBtn:hover {

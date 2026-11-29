@@ -1269,6 +1269,7 @@ export default function ContactPage({ onNavigate, pageParams, onPageParamsConsum
                                                                 style={{
                                                                   borderColor: `${tagColor}55`,
                                                                   color: tagColor,
+                                                                  "--tag-color": tagColor,
                                                                 }}
                                                               >
                                                                 {tag.label}

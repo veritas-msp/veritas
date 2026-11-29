@@ -200,23 +200,23 @@
 }
 
 .summaryChipReady {
-  background: #e8f7ee;
-  color: #157347;
+  background: light-dark(#e8f7ee, var(--msp-surface-2));
+  color: light-dark(#157347, #67a487);
 }
 
 .summaryChipDuplicate {
-  background: #fff4e5;
-  color: #b45309;
+  background: light-dark(#fff4e5, #475166);
+  color: light-dark(#b45309, #e2bda0);
 }
 
 .summaryChipInvalid {
-  background: #fdecec;
-  color: #b42318;
+  background: light-dark(#fdecec, var(--msp-surface-2));
+  color: light-dark(#b42318, #d68680);
 }
 
 .summaryChipLimit {
-  background: #eef2f7;
-  color: #5c6b82;
+  background: light-dark(#eef2f7, var(--msp-surface-2));
+  color: light-dark(#5c6b82, #8d97a8);
 }
 
 .tableWrap {
@@ -293,23 +293,23 @@
 }
 
 .badge_ready {
-  background: #e8f7ee;
-  color: #157347;
+  background: light-dark(#e8f7ee, var(--msp-surface-2));
+  color: light-dark(#157347, #67a487);
 }
 
 .badge_duplicate {
-  background: #fff4e5;
-  color: #b45309;
+  background: light-dark(#fff4e5, #475166);
+  color: light-dark(#b45309, #e2bda0);
 }
 
 .badge_invalid {
-  background: #fdecec;
-  color: #b42318;
+  background: light-dark(#fdecec, var(--msp-surface-2));
+  color: light-dark(#b42318, #d68680);
 }
 
 .badge_limit {
-  background: #eef2f7;
-  color: #5c6b82;
+  background: light-dark(#eef2f7, var(--msp-surface-2));
+  color: light-dark(#5c6b82, #8d97a8);
 }
 
 .footer {

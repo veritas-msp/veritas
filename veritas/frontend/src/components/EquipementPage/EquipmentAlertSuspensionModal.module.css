@@ -112,7 +112,7 @@
 
 .statusDisabled {
   background: rgba(100, 116, 139, 0.12);
-  color: #64748b;
+  color: light-dark(#64748b, #8b97a8);
 }
 
 .formGrid {
@@ -200,8 +200,8 @@
 
 .btnPrimary {
   border: none;
-  background: var(--msp-accent, #2b5fab);
-  color: #fff;
+  background: var(--msp-accent-fill, var(--msp-accent));
+  color: var(--msp-on-accent, #fff);
 }
 
 .btnPrimary:disabled {

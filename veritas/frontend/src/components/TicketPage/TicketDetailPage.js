@@ -184,6 +184,7 @@ import SalesFormFieldValue from "./SalesFormFieldValue";
 import SuggestionAutocomplete from "../shared/SuggestionAutocomplete/SuggestionAutocomplete";
 import { ATTACHMENT_ACCEPT } from "./ticketAttachmentAccept";
 import { AddIcon, CloseIcon } from "../Misc/Icons/AppIcons";
+import { askConfirm } from "../Misc/PromptDialog/askText";
 const CONTRACT_FACT_STATUS_CLASS = {
   active: fs.contractFact_active,
   expiring: fs.contractFact_expiring,
@@ -5048,7 +5049,7 @@ export default function TicketDetailPage({ onNavigate, ticketData, onTicketNavFa
   };
   const deleteComment = async (commentId) => {
     if (!ticketId || !commentId || deletingCommentId) return;
-    if (!window.confirm(copy.confirms.deleteComment)) return;
+    if (!(await askConfirm(copy.confirms.deleteComment))) return;
     setDeletingCommentId(commentId);
     try {
       await deleteTicketComment(ticketId, commentId);
@@ -5835,7 +5836,7 @@ export default function TicketDetailPage({ onNavigate, ticketData, onTicketNavFa
   };
   const deleteTicketReminder = async () => {
     if (!ticketReminder?.id) return;
-    if (!window.confirm(copy.confirms.deleteReminder)) return;
+    if (!(await askConfirm(copy.confirms.deleteReminder))) return;
     setDeletingReminder(true);
     try {
       await deleteEvent(ticketReminder.id);
@@ -7054,6 +7055,7 @@ export default function TicketDetailPage({ onNavigate, ticketData, onTicketNavFa
                               backgroundColor: `${tagColor}18`,
                               borderColor: `${tagColor}55`,
                               color: tagColor,
+                              "--tag-color": tagColor,
                             }}
                           >
                             {tag.label}
