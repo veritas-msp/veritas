@@ -60,6 +60,8 @@ function adminFromEnv(): Account {
 
 async function ensureSupportUser(cookie: string, edition: string): Promise<Account> {
   const profile = encodeURIComponent(SUPPORT_PROFILE);
+  // Custom profiles are a Pro feature: Community uses the built-in "Agent" profile.
+  if (edition !== "pro") return ensureUser(cookie, "Agent");
   await api("POST", "/api/profiles", {
     cookie,
     body: { name: SUPPORT_PROFILE, label: "Profil de test E2E" },
@@ -71,15 +73,16 @@ async function ensureSupportUser(cookie: string, edition: string): Promise<Accou
     cookie,
     body: Object.fromEntries(pageFlags.map((k) => [k, k === "tickets_enabled"])),
   });
-  // Custom permissions are a Pro feature; Community profiles use the defaults of their pages.
-  if (edition === "pro") {
-    const saved = await api("PUT", `/api/permissions/profiles/${profile}`, {
-      cookie,
-      body: { permissions: { "tickets.view": true } },
-    });
-    if (saved.status !== 200) throw new Error(`Saving the E2E profile failed: ${saved.status}`);
-  }
+  const saved = await api("PUT", `/api/permissions/profiles/${profile}`, {
+    cookie,
+    body: { permissions: { "tickets.view": true } },
+  });
+  if (saved.status !== 200) throw new Error(`Saving the E2E profile failed: ${saved.status}`);
+  return ensureUser(cookie, SUPPORT_PROFILE);
+}
 
+/** Creates the E2E collaborator with that profile, or resets it from a previous run. */
+async function ensureUser(cookie: string, profileName: string): Promise<Account> {
   const support: Account = { email: SUPPORT_EMAIL, password: randomPassword() };
   const created = await api("POST", "/api/users", {
     cookie,
@@ -87,8 +90,8 @@ async function ensureSupportUser(cookie: string, edition: string): Promise<Accou
       email: support.email,
       password: support.password,
       username: "e2e-support",
-      profile: SUPPORT_PROFILE,
-      profiles: [SUPPORT_PROFILE],
+      profile: profileName,
+      profiles: [profileName],
     },
   });
   if (created.status >= 300) {
@@ -99,7 +102,7 @@ async function ensureSupportUser(cookie: string, edition: string): Promise<Accou
     if (!existing) throw new Error(`Creating the E2E support user failed: ${created.status}`);
     await api("PATCH", `/api/users/${existing.id}`, {
       cookie,
-      body: { profile: SUPPORT_PROFILE, profiles: [SUPPORT_PROFILE], is_active: true },
+      body: { profile: profileName, profiles: [profileName], is_active: true },
     });
     const pwd = await api("PATCH", `/api/users/${existing.id}/password`, {
       cookie,

@@ -14,10 +14,15 @@ test.describe("Entreprises", () => {
   const contactName = `E2E Contact ${stamp}`;
 
   test.afterAll(async () => {
-    // Remove what the test created, whatever its outcome. The primary contact goes first:
-    // an enterprise cannot be deleted while it still has one.
+    // Remove what the test created, whatever its outcome. `force` also purges what is
+    // linked to the enterprise (a plain delete refuses while anything is attached).
     const cookie = await signIn(readAccounts().admin);
     const failures: string[] = [];
+    const clients = await api("GET", "/api/clients", { cookie });
+    for (const client of rowsOf(clients.data).filter((c) => c.name === enterpriseName)) {
+      const res = await api("DELETE", `/api/clients/${client.id}?force=true`, { cookie });
+      if (res.status !== 200) failures.push(`entreprise ${client.id}: ${res.status}`);
+    }
     const contacts = await api("GET", `/api/contacts?search=${encodeURIComponent(contactName)}`, {
       cookie,
     });
@@ -25,18 +30,14 @@ test.describe("Entreprises", () => {
       const res = await api("DELETE", `/api/contacts/${contact.id}`, { cookie });
       if (res.status !== 200) failures.push(`contact ${contact.id}: ${res.status}`);
     }
-    const clients = await api("GET", "/api/clients", { cookie });
-    for (const client of rowsOf(clients.data).filter((c) => c.name === enterpriseName)) {
-      const res = await api("DELETE", `/api/clients/${client.id}`, { cookie });
-      if (res.status !== 200) failures.push(`entreprise ${client.id}: ${res.status}`);
-    }
     expect(failures, "nettoyage des données de test").toEqual([]);
   });
 
   test("créer une entreprise avec son contact principal, puis la retrouver", async ({ page }) => {
     const errors = collectPageErrors(page);
     await page.goto("/enterprises");
-    await page.getByRole("button", { name: "Nouvelle entreprise" }).click();
+    // An empty list shows a second "Nouvelle entreprise" button in its empty state.
+    await page.getByRole("button", { name: "Nouvelle entreprise" }).first().click();
 
     // Identity step: the name.
     await page.getByPlaceholder("Société Dupont").fill(enterpriseName);
