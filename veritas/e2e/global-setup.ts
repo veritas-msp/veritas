@@ -58,7 +58,7 @@ function adminFromEnv(): Account {
   return { email, password, totpSecret: process.env.E2E_ADMIN_TOTP_SECRET || undefined };
 }
 
-async function ensureSupportUser(cookie: string): Promise<Account> {
+async function ensureSupportUser(cookie: string, edition: string): Promise<Account> {
   const profile = encodeURIComponent(SUPPORT_PROFILE);
   await api("POST", "/api/profiles", {
     cookie,
@@ -71,11 +71,14 @@ async function ensureSupportUser(cookie: string): Promise<Account> {
     cookie,
     body: Object.fromEntries(pageFlags.map((k) => [k, k === "tickets_enabled"])),
   });
-  const saved = await api("PUT", `/api/permissions/profiles/${profile}`, {
-    cookie,
-    body: { permissions: { "tickets.view": true } },
-  });
-  if (saved.status !== 200) throw new Error(`Saving the E2E profile failed: ${saved.status}`);
+  // Custom permissions are a Pro feature; Community profiles use the defaults of their pages.
+  if (edition === "pro") {
+    const saved = await api("PUT", `/api/permissions/profiles/${profile}`, {
+      cookie,
+      body: { permissions: { "tickets.view": true } },
+    });
+    if (saved.status !== 200) throw new Error(`Saving the E2E profile failed: ${saved.status}`);
+  }
 
   const support: Account = { email: SUPPORT_EMAIL, password: randomPassword() };
   const created = await api("POST", "/api/users", {
@@ -118,10 +121,11 @@ export default async function globalSetup(): Promise<void> {
     cookie,
     body: { app_onboarding_completed: "true" },
   });
-  const support = await ensureSupportUser(cookie);
+  const edition = String((await api("GET", "/api/edition")).data?.edition || "community");
+  const support = await ensureSupportUser(cookie, edition);
 
   fs.mkdirSync(AUTH_DIR, { recursive: true });
-  const accounts: Accounts = { admin, support };
+  const accounts: Accounts = { admin, support, edition };
   fs.writeFileSync(ACCOUNTS_FILE, JSON.stringify(accounts, null, 2));
   const { hostname } = new URL(BASE_URL);
   fs.writeFileSync(

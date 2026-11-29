@@ -32,6 +32,8 @@ export interface Account {
 export interface Accounts {
   admin: Account;
   support: Account;
+  /** "pro" or "community": custom permissions are a Pro feature. */
+  edition: string;
 }
 
 export interface ApiResponse<T = unknown> {

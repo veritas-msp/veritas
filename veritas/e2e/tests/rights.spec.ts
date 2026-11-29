@@ -5,6 +5,9 @@ import { api, readAccounts, signIn } from "../lib/instance.ts";
 const HIDDEN_PAGES = ["/enterprises", "/contacts", "/planning", "/dashboard", "/documents"];
 
 test.describe("Droits d'un profil limité au support", () => {
+  // In Community every profile sees Entreprises and Contact, and rights are not customisable.
+  test.skip(() => readAccounts().edition !== "pro", "Permissions personnalisées : édition Pro.");
+
   test("le menu ne montre que le support", async ({ page }) => {
     await page.goto("/");
     await expect(page.locator('a[href="/tickets"]').first()).toBeVisible();

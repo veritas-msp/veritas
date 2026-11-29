@@ -93,9 +93,18 @@ jobs:
           cache-to: type=gha,scope=frontend,mode=max
 
   e2e:
-    name: End-to-end tests
+    name: End-to-end tests (${{ matrix.edition }})
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # Pro features without a license need the development bypass (NODE_ENV != production).
+          - edition: pro
+            node_env: test
+          - edition: community
+            node_env: production
     services:
       postgres:
         image: postgres:16-alpine
@@ -150,8 +159,9 @@ jobs:
       - name: Start Veritas (blank install)
         working-directory: veritas/backend
         env:
-          # Production mode, as deployed (set here only: npm ci would skip dev tools).
-          NODE_ENV: production
+          # Set here only: with NODE_ENV=production, npm ci would skip the build tools.
+          NODE_ENV: ${{ matrix.node_env }}
+          VERITAS_EDITION: ${{ matrix.edition }}
         run: |
           nohup node server.js > ../e2e/server.log 2>&1 &
           for i in $(seq 1 60); do
@@ -172,7 +182,7 @@ jobs:
         if: failure()
         uses: actions/upload-artifact@v7
         with:
-          name: e2e-report
+          name: e2e-report-${{ matrix.edition }}
           path: |
             veritas/e2e/playwright-report/
             veritas/e2e/test-results/
