@@ -52,3 +52,14 @@ export function startNotificationSoonPoller() {
   timer.unref?.();
   firstRunTimer.unref?.();
 }
+
+export function stopNotificationSoonPoller() {
+  if (firstRunTimer) {
+    clearTimeout(firstRunTimer);
+    firstRunTimer = null;
+  }
+  if (timer) {
+    clearInterval(timer);
+    timer = null;
+  }
+}

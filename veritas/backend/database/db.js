@@ -79,3 +79,8 @@ export async function reconfigureBootstrapPool(connectionString) {
   }
 }
 export { pool };
+/** Closes every pool (graceful shutdown). */
+export async function closeDBConnections() {
+  const pools = new Set([pool, bootstrapPool].filter(Boolean));
+  await Promise.all([...pools].map((p) => p.end().catch(() => {})));
+}

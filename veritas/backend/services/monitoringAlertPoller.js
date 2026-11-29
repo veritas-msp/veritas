@@ -120,3 +120,14 @@ export async function getMonitoringAlertPollerStatus() {
     lastManualStartedBy: lastManual?.details?.startedBy || null,
   };
 }
+
+export function stopMonitoringAlertPoller() {
+  if (firstRunTimer) {
+    clearTimeout(firstRunTimer);
+    firstRunTimer = null;
+  }
+  if (timer) {
+    clearInterval(timer);
+    timer = null;
+  }
+}

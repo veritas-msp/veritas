@@ -40,3 +40,14 @@ export function startKpiReportPoller() {
   timer.unref?.();
   firstRunTimer.unref?.();
 }
+
+export function stopKpiReportPoller() {
+  if (firstRunTimer) {
+    clearTimeout(firstRunTimer);
+    firstRunTimer = null;
+  }
+  if (timer) {
+    clearInterval(timer);
+    timer = null;
+  }
+}
