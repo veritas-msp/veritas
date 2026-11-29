@@ -1,6 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Icon } from "@iconify/react";
-import { FaChevronLeft, FaChevronRight } from "react-icons/fa";
 import { toast } from "react-toastify";
 import { useAppFormatters } from "../../hooks/useAppGeneralSettings";
 import MspDashboardSkeleton from "../Misc/Skeleton/MspDashboardSkeleton";
@@ -30,6 +29,7 @@ import { fleetRowKey, useCyberBulkSelection } from "./useCyberBulkSelection";
 import { createTrackedAbortController } from "../../utils/pageLoadAbort";
 import SortableHeader from "../Misc/SortableHeader/SortableHeader";
 import { cycleSortState } from "../Misc/SortableHeader/cycleSortState";
+import { ChevronLeftIcon, ChevronRightIcon } from "../Misc/Icons/AppIcons";
 
 function expiryClass(status) {
   if (status === "expire_bientot") return styles.cellExpiry_warn;
@@ -500,7 +500,7 @@ export default function AntivirusMspDashboard({
                         disabled={currentPage <= 1}
                         aria-label={msp.prevPage}
                       >
-                        <FaChevronLeft />
+                        <ChevronLeftIcon />
                       </button>
                       <span className={layout.paginationInfo}>
                         {copy.formatMspPageInfo(currentPage, totalPages)}
@@ -512,7 +512,7 @@ export default function AntivirusMspDashboard({
                         disabled={currentPage >= totalPages}
                         aria-label={msp.nextPage}
                       >
-                        <FaChevronRight />
+                        <ChevronRightIcon />
                       </button>
                     </div>
                   </div>

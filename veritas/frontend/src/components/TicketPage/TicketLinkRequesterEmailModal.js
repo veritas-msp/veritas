@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 import { Icon } from "@iconify/react";
-import { FaTimes } from "react-icons/fa";
 import { updateContact } from "../../api/clients";
 import {
   createCommunicationEntry,
@@ -11,6 +10,7 @@ import {
 } from "../../utils/contactCommunications";
 import { useCommonCopy } from "../../hooks/useCommonCopy";
 import styles from "./TicketLinkRequesterEmailModal.module.css";
+import { CloseIcon } from "../Misc/Icons/AppIcons";
 
 function getContactSearchText(contact) {
   return [contact?.prenom, contact?.nom, contact?.email, contact?.client_name, contact?.entreprise]
@@ -165,7 +165,7 @@ export default function TicketLinkRequesterEmailModal({
             disabled={saving}
             aria-label={commonCopy.close}
           >
-            <FaTimes />
+            <CloseIcon />
           </button>
         </header>
 

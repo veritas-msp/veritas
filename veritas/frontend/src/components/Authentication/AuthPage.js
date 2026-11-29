@@ -1,6 +1,5 @@
 import { useState, useEffect, useRef, useCallback, useMemo } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
-import { FaEye, FaEyeSlash } from "react-icons/fa";
 import { Icon } from "@iconify/react";
 import { useAuthContext } from "../../contexts/AuthContext";
 import { useForceLightTheme } from "../../hooks/useForceLightTheme";
@@ -27,6 +26,7 @@ import AppVersion from "../Misc/AppVersion";
 import EditionBadge from "../Misc/EditionBadge";
 import { getSafeReturnPath } from "../../navigation/agentRoutes";
 import styles from "./AuthPage.module.css";
+import { EyeIcon, EyeOffIcon } from "../Misc/Icons/AppIcons";
 export default function AuthPage() {
   useForceLightTheme();
   const navigate = useNavigate();
@@ -823,7 +823,7 @@ function PasswordField({ id, label, showLabel, value, onChange, show, onToggle, 
           tabIndex={-1}
           aria-label={showLabel}
         >
-          {show ? <FaEyeSlash /> : <FaEye />}
+          {show ? <EyeOffIcon /> : <EyeIcon />}
         </button>
       </div>
     </div>

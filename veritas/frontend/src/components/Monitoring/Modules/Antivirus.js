@@ -1,13 +1,4 @@
 import React, { useState, useEffect, useCallback, useRef } from "react";
-import {
-  FaDesktop,
-  FaServer,
-  FaApple,
-  FaLaptop,
-  FaCloud,
-  FaSync,
-  FaInfoCircle,
-} from "react-icons/fa";
 import { Icon as IconifyIcon } from "@iconify/react";
 import styles from "./Antivirus.module.css";
 import commonStyles from "./ModuleCommon.module.css";
@@ -19,6 +10,15 @@ import LetterScale from "../common/LetterScale";
 import MetricLetter from "../common/MetricLetter";
 import { Cell, BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer } from "recharts";
 import { getIconPath } from "../../../utils/assetHelper";
+import {
+  AppleIcon,
+  CloudIcon,
+  DesktopIcon,
+  InfoIcon,
+  LaptopIcon,
+  RefreshIcon,
+  ServerIcon,
+} from "../../Misc/Icons/AppIcons";
 const toastOptions = {
   position: "bottom-right",
   autoClose: 3000,
@@ -322,21 +322,21 @@ const Antivirus = ({ config, setConfig, data, setData, onSyncAllCheckMKReady }) 
   const getEndpointIcon = (type) => {
     switch (type) {
       case "stationsWindows":
-        return <FaDesktop className={styles.endpointIcon} />;
+        return <DesktopIcon className={styles.endpointIcon} />;
       case "ServersWindows":
-        return <FaServer className={styles.endpointIcon} />;
+        return <ServerIcon className={styles.endpointIcon} />;
       case "macos":
-        return <FaApple className={styles.endpointIcon} />;
+        return <AppleIcon className={styles.endpointIcon} />;
       case "machinesPhysiques":
-        return <FaLaptop className={styles.endpointIcon} />;
+        return <LaptopIcon className={styles.endpointIcon} />;
       case "machinesVirtuelles":
-        return <FaCloud className={styles.endpointIcon} />;
+        return <CloudIcon className={styles.endpointIcon} />;
       case "physique":
-        return <FaLaptop className={styles.endpointIcon} />;
+        return <LaptopIcon className={styles.endpointIcon} />;
       case "virtuel":
-        return <FaCloud className={styles.endpointIcon} />;
+        return <CloudIcon className={styles.endpointIcon} />;
       default:
-        return <FaDesktop className={styles.endpointIcon} />;
+        return <DesktopIcon className={styles.endpointIcon} />;
     }
   };
   const formatDate = (dateString) => {
@@ -1667,7 +1667,7 @@ const Antivirus = ({ config, setConfig, data, setData, onSyncAllCheckMKReady }) 
                           border: theme === "dark" ? "1px solid #4a4a6a" : "none",
                         }}
                       >
-                        <FaSync
+                        <RefreshIcon
                           style={{
                             animation: "spin 1s linear infinite",
                             fontSize: "0.75rem",
@@ -1861,7 +1861,7 @@ const Antivirus = ({ config, setConfig, data, setData, onSyncAllCheckMKReady }) 
                                   </div>
                                 )}
                                 <div className={styles.scoreTooltipContainer}>
-                                  <FaInfoCircle
+                                  <InfoIcon
                                     className={styles.scoreTooltipIcon}
                                     onMouseEnter={(e) => {
                                       const getFactorLabel = (name) => {
@@ -2421,7 +2421,7 @@ const Antivirus = ({ config, setConfig, data, setData, onSyncAllCheckMKReady }) 
                           border: theme === "dark" ? "1px solid #4a4a6a" : "none",
                         }}
                       >
-                        <FaSync
+                        <RefreshIcon
                           style={{
                             animation: "spin 1s linear infinite",
                             fontSize: "0.75rem",
@@ -2479,7 +2479,7 @@ const Antivirus = ({ config, setConfig, data, setData, onSyncAllCheckMKReady }) 
                                 gap: "0.25rem",
                               }}
                             >
-                              <FaSync
+                              <RefreshIcon
                                 style={{
                                   fontSize: "0.7rem",
                                 }}
@@ -2646,7 +2646,7 @@ const Antivirus = ({ config, setConfig, data, setData, onSyncAllCheckMKReady }) 
                           border: theme === "dark" ? "1px solid #4a4a6a" : "none",
                         }}
                       >
-                        <FaSync
+                        <RefreshIcon
                           style={{
                             animation: "spin 1s linear infinite",
                             fontSize: "0.75rem",

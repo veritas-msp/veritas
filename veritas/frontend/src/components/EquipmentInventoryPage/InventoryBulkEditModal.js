@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
-import { FaTimes } from "react-icons/fa";
 import { bulkUpdateEquipmentInventory } from "../../api/equipment";
 import { useAppLocale } from "../../hooks/useAppGeneralSettings";
 import { useCommonCopy } from "../../hooks/useCommonCopy";
@@ -10,6 +9,7 @@ import {
 } from "../EquipementPage/equipmentDetailPageI18n";
 import { getEquipmentInventoryPageCopy } from "./equipmentInventoryPageI18n";
 import styles from "../EnterprisesPage/EnterpriseBulkEditModal.module.css";
+import { CloseIcon } from "../Misc/Icons/AppIcons";
 
 function buildInitialForm() {
   return {
@@ -124,7 +124,7 @@ export default function InventoryBulkEditModal({ open, onClose, items = [], onSu
             onClick={onClose}
             aria-label={commonCopy.close}
           >
-            <FaTimes />
+            <CloseIcon />
           </button>
         </div>
 

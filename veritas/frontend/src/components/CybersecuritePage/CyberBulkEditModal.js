@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
-import { FaTimes } from "react-icons/fa";
 import { useCommonCopy } from "../../hooks/useCommonCopy";
 import styles from "../EnterprisesPage/EnterpriseBulkEditModal.module.css";
+import { CloseIcon } from "../Misc/Icons/AppIcons";
 
 function buildInitialForm(kind) {
   if (kind === "campaigns") {
@@ -114,7 +114,7 @@ export default function CyberBulkEditModal({
             disabled={saving}
             aria-label={commonCopy.close}
           >
-            <FaTimes />
+            <CloseIcon />
           </button>
         </div>
         <div className={styles.body}>

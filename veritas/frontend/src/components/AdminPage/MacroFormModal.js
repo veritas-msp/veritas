@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 import { Icon } from "@iconify/react";
-import { FaTimes } from "react-icons/fa";
 import {
   DndContext,
   KeyboardSensor,
@@ -24,6 +23,7 @@ import { useAdminSupportSettingsCopy } from "../../hooks/useAdminCopy";
 import { getMacroFormSections } from "./adminSupportSettingsI18n";
 import { useAppLocale } from "../../hooks/useAppGeneralSettings";
 import { interpolate } from "../../i18n/translate";
+import { CloseIcon } from "../Misc/Icons/AppIcons";
 export const MACRO_ACTION_ICONS = {
   set_field: "mdi:form-select",
   add_comment: "mdi:comment-text-outline",
@@ -366,7 +366,7 @@ export default function MacroFormModal({
             disabled={saving}
             aria-label={m.closeAria}
           >
-            <FaTimes />
+            <CloseIcon />
           </button>
         </header>
 

@@ -1,13 +1,4 @@
 import React, { useState, useMemo } from "react";
-import {
-  FaSearch,
-  FaTimes,
-  FaChevronLeft,
-  FaChevronRight,
-  FaSort,
-  FaSortUp,
-  FaSortDown,
-} from "react-icons/fa";
 import { Icon } from "@iconify/react";
 import { toast } from "react-toastify";
 import {
@@ -27,6 +18,15 @@ import {
   MonitoringStepTableWrap,
   MonitoringPagedBlock,
 } from "../../RapportPage/monitoring/MonitoringStepLayout";
+import {
+  ChevronLeftIcon,
+  ChevronRightIcon,
+  CloseIcon,
+  SearchIcon,
+  SortAscIcon,
+  SortDescIcon,
+  SortIcon,
+} from "../../Misc/Icons/AppIcons";
 const TEAMS_SORT_KEYS = {
   displayName: "displayName",
   memberCount: "memberCount",
@@ -164,10 +164,10 @@ export default function TeamsTab({ teamsData, theme, embedded = false }) {
     }
     setTeamsCurrentPage(1);
   };
-  const SortIcon = ({ columnKey }) => {
+  const ColumnSortIcon = ({ columnKey }) => {
     if (teamsSortKey !== columnKey)
       return (
-        <FaSort
+        <SortIcon
           style={{
             opacity: 0.4,
             marginLeft: 4,
@@ -176,14 +176,14 @@ export default function TeamsTab({ teamsData, theme, embedded = false }) {
         />
       );
     return teamsSortDir === "asc" ? (
-      <FaSortUp
+      <SortAscIcon
         style={{
           marginLeft: 4,
           verticalAlign: "middle",
         }}
       />
     ) : (
-      <FaSortDown
+      <SortDescIcon
         style={{
           marginLeft: 4,
           verticalAlign: "middle",
@@ -689,7 +689,7 @@ export default function TeamsTab({ teamsData, theme, embedded = false }) {
             <div className={styles.serviceAccountsLeft}>
               <div className={styles.serviceAccountsSearchContainer}>
                 <div className={styles.serviceAccountsSearchBox}>
-                  <FaSearch className={styles.serviceAccountsSearchIcon} />
+                  <SearchIcon className={styles.serviceAccountsSearchIcon} />
                   <input
                     type="text"
                     className={styles.serviceAccountsSearchInput}
@@ -710,7 +710,7 @@ export default function TeamsTab({ teamsData, theme, embedded = false }) {
                       }}
                       aria-label="Clear search"
                     >
-                      <FaTimes />
+                      <CloseIcon />
                     </button>
                   )}
                 </div>
@@ -737,7 +737,7 @@ export default function TeamsTab({ teamsData, theme, embedded = false }) {
                       className={styles.sortableTh}
                       onClick={() => handleTeamsSort(TEAMS_SORT_KEYS.displayName)}
                     >
-                      Team name <SortIcon columnKey={TEAMS_SORT_KEYS.displayName} />
+                      Team name <ColumnSortIcon columnKey={TEAMS_SORT_KEYS.displayName} />
                     </button>
                   </th>
                   <th className={styles.textRight}>
@@ -746,7 +746,7 @@ export default function TeamsTab({ teamsData, theme, embedded = false }) {
                       className={styles.sortableTh}
                       onClick={() => handleTeamsSort(TEAMS_SORT_KEYS.memberCount)}
                     >
-                      Members <SortIcon columnKey={TEAMS_SORT_KEYS.memberCount} />
+                      Members <ColumnSortIcon columnKey={TEAMS_SORT_KEYS.memberCount} />
                     </button>
                   </th>
                   <th className={styles.textRight}>
@@ -755,7 +755,7 @@ export default function TeamsTab({ teamsData, theme, embedded = false }) {
                       className={styles.sortableTh}
                       onClick={() => handleTeamsSort(TEAMS_SORT_KEYS.channelCount)}
                     >
-                      Channels <SortIcon columnKey={TEAMS_SORT_KEYS.channelCount} />
+                      Channels <ColumnSortIcon columnKey={TEAMS_SORT_KEYS.channelCount} />
                     </button>
                   </th>
                   <th>
@@ -764,7 +764,7 @@ export default function TeamsTab({ teamsData, theme, embedded = false }) {
                       className={styles.sortableTh}
                       onClick={() => handleTeamsSort(TEAMS_SORT_KEYS.visibility)}
                     >
-                      Visibility <SortIcon columnKey={TEAMS_SORT_KEYS.visibility} />
+                      Visibility <ColumnSortIcon columnKey={TEAMS_SORT_KEYS.visibility} />
                     </button>
                   </th>
                 </tr>
@@ -816,7 +816,7 @@ export default function TeamsTab({ teamsData, theme, embedded = false }) {
                 disabled={safeTeamsPage === 1}
                 aria-label="Previous"
               >
-                <FaChevronLeft />
+                <ChevronLeftIcon />
               </button>
               <span className={styles.paginationInfo}>
                 Page {safeTeamsPage} / {totalTeamsPages}
@@ -828,7 +828,7 @@ export default function TeamsTab({ teamsData, theme, embedded = false }) {
                 disabled={safeTeamsPage === totalTeamsPages}
                 aria-label="Next"
               >
-                <FaChevronRight />
+                <ChevronRightIcon />
               </button>
             </div>
           )}

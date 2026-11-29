@@ -1,12 +1,12 @@
 import { createPortal } from "react-dom";
 import { useMemo } from "react";
 import { Icon } from "@iconify/react";
-import { FaTimes } from "react-icons/fa";
 import { useAppLocale } from "../../hooks/useAppGeneralSettings";
 import { interpolate } from "../../i18n/translate";
 import styles from "../EnterprisesPage/EnterpriseDeleteModal.module.css";
 import formStyles from "../EnterprisesPage/EnterpriseFormModal.module.css";
 import { getClientPortalCopy } from "./clientPortalI18n";
+import { CloseIcon } from "../Misc/Icons/AppIcons";
 export default function ClientVaultSecretDeleteModal({
   open,
   secret,
@@ -58,7 +58,7 @@ export default function ClientVaultSecretDeleteModal({
             disabled={saving}
             aria-label={copy.common.close}
           >
-            <FaTimes />
+            <CloseIcon />
           </button>
         </header>
 

@@ -2,10 +2,10 @@ import React, { useState, useEffect, useRef, useMemo } from "react";
 import { useTheme } from "../../../hooks/useTheme";
 import Icon from "@mdi/react";
 import { mdiOfficeBuilding } from "@mdi/js";
-import { FaNetworkWired } from "react-icons/fa";
 import { scoreToLetter, letterToBackground } from "../../../utils/gradeUtils";
 import { computeSwitchHealthScore } from "./SwitchesSummaryCards";
 import styles from "./TopologyCommon.module.css";
+import { NetworkIcon } from "../../Misc/Icons/AppIcons";
 const DEFAULT_SERVICES = ["CPU", "RAM", "TRAFIC", "UPTIME"];
 const getEventsCountValue = (switchData = {}) => {
   if (typeof switchData.eventsCount === "number") {
@@ -281,7 +281,7 @@ const SwitchesTopology = ({ config, data, selectedSites = [] }) => {
                             height: "100%",
                           }}
                         >
-                          <FaNetworkWired
+                          <NetworkIcon
                             style={{
                               fontSize: "1.2rem",
                               color: !isMapped

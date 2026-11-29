@@ -1,7 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 import { Icon } from "@iconify/react";
-import { FaTimes } from "react-icons/fa";
 import { getIconPath } from "../../utils/assetHelper";
 import ConfirmModal from "../Misc/ConfirmModal/ConfirmModal";
 import SortIcon from "../Misc/SortableHeader/SortIcon";
@@ -12,6 +11,7 @@ import { getEnterpriseConfigModalsCopy } from "./enterpriseConfigModalsI18n";
 import { interpolate } from "../../i18n/translate";
 import formStyles from "./EnterpriseFormModal.module.css";
 import pickerStyles from "./AntivirusSolutionPickerModal.module.css";
+import { CloseIcon } from "../Misc/Icons/AppIcons";
 function PickerRow({
   item,
   index,
@@ -425,7 +425,7 @@ export default function ManagedSolutionPickerModal({
                 disabled={busy}
                 aria-label={common.close || "Fermer"}
               >
-                <FaTimes />
+                <CloseIcon />
               </button>
             </header>
 

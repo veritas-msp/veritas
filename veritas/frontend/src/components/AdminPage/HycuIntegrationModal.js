@@ -1,13 +1,13 @@
 import { useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 import { Icon } from "@iconify/react";
-import { FaTimes } from "react-icons/fa";
 import { testHycuConnection } from "../../api/integrationConnectionTests";
 import { showError } from "../../utils/toast";
 import { useAppLocale } from "../../hooks/useAppGeneralSettings";
 import { getHycuIntegrationModalCopy } from "./adminIntegrationModalsI18n";
 import formStyles from "../EnterprisesPage/EnterpriseFormModal.module.css";
 import styles from "./BitdefenderIntegrationModal.module.css";
+import { CloseIcon } from "../Misc/Icons/AppIcons";
 
 const SECTION_ICONS = {
   connection: "mdi:key-variant",
@@ -53,7 +53,7 @@ function HycuTestResultModal({ result, error, onClose, copy }) {
             onClick={onClose}
             aria-label={copy.closeAria}
           >
-            <FaTimes />
+            <CloseIcon />
           </button>
         </header>
         <div className={formStyles.bodySingle}>
@@ -352,7 +352,7 @@ export default function HycuIntegrationModal({
               disabled={saving || testing}
               aria-label={copy.closeAria}
             >
-              <FaTimes />
+              <CloseIcon />
             </button>
           </header>
           <div className={formStyles.body}>

@@ -1,7 +1,6 @@
 import { createPortal } from "react-dom";
 import { useEffect, useState } from "react";
 import { Icon } from "@iconify/react";
-import { FaTimes } from "react-icons/fa";
 import modalLayout from "../EnterprisesPage/EnterpriseFormModal.module.css";
 import {
   DASHBOARD_PERIOD_PRESETS,
@@ -10,6 +9,7 @@ import {
   normalizeAppliedFilter,
 } from "./dashboardPeriodUtils";
 import styles from "./DashboardPeriodModal.module.css";
+import { CloseIcon } from "../Misc/Icons/AppIcons";
 export default function DashboardPeriodModal({ open, copy, initialFilter, onClose, onApply }) {
   const [draftPreset, setDraftPreset] = useState("365d");
   const [selectionMode, setSelectionMode] = useState("preset");
@@ -119,7 +119,7 @@ export default function DashboardPeriodModal({ open, copy, initialFilter, onClos
             onClick={onClose}
             aria-label={copy.periodModal.closeAria}
           >
-            <FaTimes />
+            <CloseIcon />
           </button>
         </header>
 

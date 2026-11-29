@@ -12,7 +12,7 @@ export default function EnterpriseRmmEnrollmentHero({
   labeled = false,
   title = "Enrollment token",
   itemClassName = "",
-  tokenWrapClassName = ""
+  tokenWrapClassName = "",
 }) {
   const [tokens, setTokens] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -38,15 +38,19 @@ export default function EnterpriseRmmEnrollmentHero({
   if (!isAdmin || loading) {
     return null;
   }
-  const activeTokens = tokens.filter(t => t?.token);
+  const activeTokens = tokens.filter((t) => t?.token);
   if (activeTokens.length === 0) {
     return null;
   }
   const primary = activeTokens[0];
   const extraCount = activeTokens.length - 1;
-  const extraHint = extraCount > 0
-    ? activeTokens.slice(1).map(t => t.label || `Token ${t.id?.slice(0, 8) || ""}`).join(", ")
-    : null;
+  const extraHint =
+    extraCount > 0
+      ? activeTokens
+          .slice(1)
+          .map((t) => t.label || `Token ${t.id?.slice(0, 8) || ""}`)
+          .join(", ")
+      : null;
 
   if (labeled) {
     return (

@@ -1,6 +1,5 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { Icon } from "@iconify/react";
-import { FaChevronLeft, FaChevronRight } from "react-icons/fa";
 import { useAppFormatters } from "../../hooks/useAppGeneralSettings";
 import MspDashboardSkeleton from "../Misc/Skeleton/MspDashboardSkeleton";
 import SmartTooltip from "../SmartTooltip";
@@ -20,6 +19,7 @@ import {
 } from "./microsoftTenantMspUtils";
 import SortableHeader from "../Misc/SortableHeader/SortableHeader";
 import { cycleSortState } from "../Misc/SortableHeader/cycleSortState";
+import { ChevronLeftIcon, ChevronRightIcon } from "../Misc/Icons/AppIcons";
 
 function KpiCard({ icon, label, value, tone = "neutral" }) {
   return (
@@ -378,7 +378,7 @@ export default function MicrosoftTenantMspDashboard({
                         disabled={currentPage <= 1}
                         aria-label={copy.prevPage}
                       >
-                        <FaChevronLeft />
+                        <ChevronLeftIcon />
                       </button>
                       <span className={layout.paginationInfo}>
                         {copy.formatPageOf(currentPage, totalPages)}
@@ -390,7 +390,7 @@ export default function MicrosoftTenantMspDashboard({
                         disabled={currentPage >= totalPages}
                         aria-label={copy.nextPage}
                       >
-                        <FaChevronRight />
+                        <ChevronRightIcon />
                       </button>
                     </div>
                   </div>

@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 import { Icon } from "@iconify/react";
-import { FaTimes } from "react-icons/fa";
 import {
   getCheckMKHostsWithDetails,
   getCheckMKServices,
@@ -15,6 +14,7 @@ import formStyles from "../EnterprisesPage/EnterpriseFormModal.module.css";
 import checkmkStyles from "../AdminPage/CheckmkIntegrationModal.module.css";
 import { getEquipmentMappingModalCopy, interpolate } from "./equipmentMappingModalI18n";
 import styles from "./EquipmentMappingModal.module.css";
+import { CloseIcon } from "../Misc/Icons/AppIcons";
 
 const CATEGORY_ORDER = [
   "Serveurs",
@@ -727,7 +727,7 @@ export default function EquipmentMappingModal({
               disabled={saving}
               aria-label={copy.closeAria}
             >
-              <FaTimes />
+              <CloseIcon />
             </button>
           </header>
 

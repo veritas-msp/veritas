@@ -1,7 +1,6 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 import { Icon } from "@iconify/react";
-import { FaTimes } from "react-icons/fa";
 import {
   SalesCreditDebitFields,
   buildSalesCreditDefaultAmounts,
@@ -10,6 +9,7 @@ import {
 } from "./SalesCreditDebitFields";
 import { interpolate } from "../../i18n/translate";
 import styles from "./SalesCreditDebitModal.module.css";
+import { CloseIcon } from "../Misc/Icons/AppIcons";
 
 export default function SalesCreditDebitModal({
   open,
@@ -93,7 +93,7 @@ export default function SalesCreditDebitModal({
             disabled={saving}
             aria-label={copy.close}
           >
-            <FaTimes />
+            <CloseIcon />
           </button>
         </header>
 

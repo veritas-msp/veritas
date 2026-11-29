@@ -1,5 +1,5 @@
 import React, { useEffect, useState, useCallback, useRef } from "react";
-import { FaWifi, FaSync } from "react-icons/fa";
+
 import { Icon as IconifyIcon } from "@iconify/react";
 import styles from "./Wifi.module.css";
 import commonStyles from "./ModuleCommon.module.css";
@@ -8,6 +8,8 @@ import { getCheckMKReportPeriodData } from "../../../api/checkmkReportPeriod";
 import { toast } from "react-toastify";
 import { scoreToLetter, scoreToColor, letterToScore } from "../../../utils/gradeUtils";
 import LetterScale from "../common/LetterScale";
+import { RefreshIcon, WifiIcon } from "../../Misc/Icons/AppIcons";
+
 const toastOptions = {
   position: "bottom-right",
   autoClose: 3000,
@@ -922,7 +924,7 @@ const Wifi = ({ config, setConfig, data, setData, onSyncAllCheckMKReady }) => {
                         <div className={styles.headerLeft}>
                           <div className={styles.wifiInfo}>
                             <h3 className={styles.wifiName}>
-                              <FaWifi
+                              <WifiIcon
                                 style={{
                                   marginRight: "0.5rem",
                                   fontSize: "1.2rem",
@@ -1269,7 +1271,7 @@ const Wifi = ({ config, setConfig, data, setData, onSyncAllCheckMKReady }) => {
                                     </div>
                                   ) : loadingCheckMK[ap.nom] ? (
                                     <div className={styles.loadingRow}>
-                                      <FaSync className={styles.loadingIconSmall} />
+                                      <RefreshIcon className={styles.loadingIconSmall} />
                                       Loading...
                                     </div>
                                   ) : (
@@ -1344,7 +1346,7 @@ const Wifi = ({ config, setConfig, data, setData, onSyncAllCheckMKReady }) => {
                                     </div>
                                   ) : loadingCheckMK[ap.nom] ? (
                                     <div className={styles.loadingRow}>
-                                      <FaSync className={styles.loadingIconSmall} />
+                                      <RefreshIcon className={styles.loadingIconSmall} />
                                       Loading...
                                     </div>
                                   ) : (
@@ -1414,7 +1416,7 @@ const Wifi = ({ config, setConfig, data, setData, onSyncAllCheckMKReady }) => {
                                     </div>
                                   ) : loadingCheckMK[ap.nom] ? (
                                     <div className={styles.loadingRow}>
-                                      <FaSync className={styles.loadingIconSmall} />
+                                      <RefreshIcon className={styles.loadingIconSmall} />
                                       Loading...
                                     </div>
                                   ) : (

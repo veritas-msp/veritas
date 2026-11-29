@@ -1,8 +1,8 @@
 import { createPortal } from "react-dom";
 import { Icon } from "@iconify/react";
-import { FaTimes } from "react-icons/fa";
 import layout from "../EnterprisesPage/EnterpriseFormModal.module.css";
 import styles from "./CollectorFormModal.module.css";
+import { CloseIcon } from "../Misc/Icons/AppIcons";
 export default function CollectorFoldersModal({
   open,
   copy,
@@ -46,7 +46,7 @@ export default function CollectorFoldersModal({
             onClick={onClose}
             aria-label={copy.common.close}
           >
-            <FaTimes />
+            <CloseIcon />
           </button>
         </header>
 

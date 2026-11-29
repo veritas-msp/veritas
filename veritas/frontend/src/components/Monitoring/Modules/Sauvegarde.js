@@ -1,14 +1,4 @@
 import React, { useEffect, useState, useCallback, useRef } from "react";
-import {
-  FaInfoCircle,
-  FaServer,
-  FaCube,
-  FaCheckCircle,
-  FaExclamationCircle,
-  FaTimesCircle,
-  FaQuestionCircle,
-  FaSync,
-} from "react-icons/fa";
 import Icon from "@mdi/react";
 import { mdiNas, mdiServerNetworkOutline, mdiHarddisk, mdiVhs } from "@mdi/js";
 import { Icon as IconifyIcon } from "@iconify/react";
@@ -25,6 +15,16 @@ import {
   jobHasServeurLie,
   normalizeServeurLieList,
 } from "../../EnterprisesPage/backupJobUtils";
+import {
+  AlertCircleIcon,
+  CheckCircleIcon,
+  CloseCircleIcon,
+  CubeIcon,
+  HelpIcon,
+  InfoIcon,
+  RefreshIcon,
+  ServerIcon,
+} from "../../Misc/Icons/AppIcons";
 const toastOptions = {
   position: "bottom-right",
   autoClose: 3000,
@@ -268,7 +268,7 @@ const Backup = ({ config, setConfig, data, setData, onSyncAllCheckMKReady }) => 
     if (!jobData)
       return {
         status: "unknown",
-        icon: FaQuestionCircle,
+        icon: HelpIcon,
         color: "#9ca3af",
       };
     const lastStatus = jobData.lastStatus || "UNKNOWN";
@@ -276,26 +276,26 @@ const Backup = ({ config, setConfig, data, setData, onSyncAllCheckMKReady }) => 
       case "SUCCESS":
         return {
           status: "success",
-          icon: FaCheckCircle,
+          icon: CheckCircleIcon,
           color: "#10b981",
         };
       case "FAIL":
         return {
           status: "critical",
-          icon: FaTimesCircle,
+          icon: CloseCircleIcon,
           color: "#ef4444",
         };
       case "WARNING":
         return {
           status: "warning",
-          icon: FaExclamationCircle,
+          icon: AlertCircleIcon,
           color: "#f59e0b",
         };
       case "UNKNOWN":
       default:
         return {
           status: "unknown",
-          icon: FaQuestionCircle,
+          icon: HelpIcon,
           color: "#9ca3af",
         };
     }
@@ -516,7 +516,7 @@ const Backup = ({ config, setConfig, data, setData, onSyncAllCheckMKReady }) => 
     if (!serverDetails) return null;
     if (serverDetails.type === "physique") {
       return (
-        <FaServer
+        <ServerIcon
           style={{
             fontSize: "1.25rem",
             color: "var(--text-secondary)",
@@ -526,7 +526,7 @@ const Backup = ({ config, setConfig, data, setData, onSyncAllCheckMKReady }) => 
       );
     } else {
       return (
-        <FaCube
+        <CubeIcon
           style={{
             fontSize: "1.25rem",
             color: "var(--text-secondary)",
@@ -1121,7 +1121,7 @@ const Backup = ({ config, setConfig, data, setData, onSyncAllCheckMKReady }) => 
           border: theme === "dark" ? "1px solid #4a4a6a" : "none",
         }}
       >
-        <FaSync
+        <RefreshIcon
           style={{
             animation: "spin 1s linear infinite",
             fontSize: "0.75rem",
@@ -1339,7 +1339,7 @@ const Backup = ({ config, setConfig, data, setData, onSyncAllCheckMKReady }) => 
               </div>
             )}
             <div className={styles.scoreTooltipContainer}>
-              <FaInfoCircle
+              <InfoIcon
                 className={styles.scoreTooltipIcon}
                 onMouseEnter={(e) => {
                   const scoreBreakdown = factors.map((factor) => ({
@@ -2619,7 +2619,7 @@ const Backup = ({ config, setConfig, data, setData, onSyncAllCheckMKReady }) => 
                                                     {getServerIcon(
                                                       normalizeServeurLieList(job.serveurLie)[0],
                                                     ) || (
-                                                      <FaServer
+                                                      <ServerIcon
                                                         style={{
                                                           fontSize: "1.25rem",
                                                           color: "var(--text-secondary)",
@@ -2711,7 +2711,7 @@ const Backup = ({ config, setConfig, data, setData, onSyncAllCheckMKReady }) => 
                                                     {getServerIcon(
                                                       normalizeServeurLieList(job.serveurLie)[0],
                                                     ) || (
-                                                      <FaServer
+                                                      <ServerIcon
                                                         style={{
                                                           fontSize: "1.25rem",
                                                           color: "var(--text-secondary)",
@@ -2731,7 +2731,7 @@ const Backup = ({ config, setConfig, data, setData, onSyncAllCheckMKReady }) => 
                                                 </div>
                                                 <div className={styles.flowDestination}>
                                                   <span className={styles.flowIcon}>
-                                                    <FaServer
+                                                    <ServerIcon
                                                       style={{
                                                         fontSize: "1.25rem",
                                                         color: "var(--text-secondary)",
@@ -2750,7 +2750,7 @@ const Backup = ({ config, setConfig, data, setData, onSyncAllCheckMKReady }) => 
                                                 </div>
                                                 <div className={styles.flowDestination}>
                                                   <span className={styles.flowIcon}>
-                                                    <FaServer
+                                                    <ServerIcon
                                                       style={{
                                                         fontSize: "1.25rem",
                                                         color: "var(--text-secondary)",
@@ -2841,7 +2841,7 @@ const Backup = ({ config, setConfig, data, setData, onSyncAllCheckMKReady }) => 
                                                         fontSize: "0.7rem",
                                                       }}
                                                     >
-                                                      <FaSync
+                                                      <RefreshIcon
                                                         style={{
                                                           animation: "spin 1s linear infinite",
                                                           fontSize: "0.7rem",
@@ -2927,7 +2927,7 @@ const Backup = ({ config, setConfig, data, setData, onSyncAllCheckMKReady }) => 
                                                         fontSize: "0.7rem",
                                                       }}
                                                     >
-                                                      <FaSync
+                                                      <RefreshIcon
                                                         style={{
                                                           animation: "spin 1s linear infinite",
                                                           fontSize: "0.7rem",
@@ -3046,7 +3046,7 @@ const Backup = ({ config, setConfig, data, setData, onSyncAllCheckMKReady }) => 
                                                         fontSize: "0.7rem",
                                                       }}
                                                     >
-                                                      <FaSync
+                                                      <RefreshIcon
                                                         style={{
                                                           animation: "spin 1s linear infinite",
                                                           fontSize: "0.7rem",
@@ -3139,7 +3139,7 @@ const Backup = ({ config, setConfig, data, setData, onSyncAllCheckMKReady }) => 
                                                         fontSize: "0.7rem",
                                                       }}
                                                     >
-                                                      <FaSync
+                                                      <RefreshIcon
                                                         style={{
                                                           animation: "spin 1s linear infinite",
                                                           fontSize: "0.7rem",

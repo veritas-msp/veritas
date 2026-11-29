@@ -1,21 +1,6 @@
 import React, { useState, useCallback, useRef, useEffect, useMemo } from "react";
 import { useTheme } from "../../../hooks/useTheme";
 import styles from "./FirewallRegles.module.css";
-import {
-  FaUpload,
-  FaFileCsv,
-  FaShieldAlt,
-  FaNetworkWired,
-  FaChevronDown,
-  FaInfoCircle,
-  FaShieldVirus,
-  FaAws,
-  FaExclamationTriangle,
-  FaLock,
-  FaKey,
-} from "react-icons/fa";
-import { SiGooglecloud, SiCloudflare, SiAkamai, SiFastly, SiOvh } from "react-icons/si";
-import { VscAzure } from "react-icons/vsc";
 import { Icon as IconifyIcon } from "@iconify/react";
 import { toast } from "react-toastify";
 import {
@@ -26,6 +11,25 @@ import {
 } from "../../../utils/gradeUtils";
 import LetterScale from "../common/LetterScale";
 import MetricLetter from "../common/MetricLetter";
+import {
+  AkamaiIcon,
+  AwsIcon,
+  AzureIcon,
+  ChevronDownIcon,
+  CloudflareIcon,
+  CsvFileIcon,
+  FastlyIcon,
+  GoogleCloudIcon,
+  InfoIcon,
+  KeyIcon,
+  LockIcon,
+  NetworkIcon,
+  OvhIcon,
+  ShieldBugIcon,
+  ShieldIcon,
+  UploadIcon,
+  WarningIcon,
+} from "../../Misc/Icons/AppIcons";
 const vendorDefinitions = [
   {
     id: "microsoft",
@@ -100,13 +104,13 @@ const vendorDefinitions = [
   },
 ];
 const vendorIcons = {
-  azure: VscAzure,
-  aws: FaAws,
-  google: SiGooglecloud,
-  cloudflare: SiCloudflare,
-  akamai: SiAkamai,
-  fastly: SiFastly,
-  ovh: SiOvh,
+  azure: AzureIcon,
+  aws: AwsIcon,
+  google: GoogleCloudIcon,
+  cloudflare: CloudflareIcon,
+  akamai: AkamaiIcon,
+  fastly: FastlyIcon,
+  ovh: OvhIcon,
 };
 const FirewallRegles = ({ config, data, setData, onCSVImportReady }) => {
   const { theme } = useTheme();
@@ -179,14 +183,14 @@ const FirewallRegles = ({ config, data, setData, onCSVImportReady }) => {
     return firstSegment.charAt(0).toUpperCase() + firstSegment.slice(1);
   };
   const getAlarmIcon = (label) => {
-    if (!label) return FaExclamationTriangle;
+    if (!label) return WarningIcon;
     const lower = label.toLowerCase();
-    if (lower.includes("password")) return FaKey;
-    if (lower.includes("ssl") || lower.includes("tls")) return FaLock;
+    if (lower.includes("password")) return KeyIcon;
+    if (lower.includes("ssl") || lower.includes("tls")) return LockIcon;
     if (lower.includes("icmp") || lower.includes("http") || lower.includes("protocol"))
-      return FaShieldAlt;
-    if (lower.includes("spoof") || lower.includes("ip")) return FaExclamationTriangle;
-    return FaExclamationTriangle;
+      return ShieldIcon;
+    if (lower.includes("spoof") || lower.includes("ip")) return WarningIcon;
+    return WarningIcon;
   };
   const alarmDescriptions = {
     "ip address spoofing":
@@ -1043,7 +1047,7 @@ const FirewallRegles = ({ config, data, setData, onCSVImportReady }) => {
                   e.currentTarget.style.boxShadow = "0 1px 2px rgba(0, 0, 0, 0.05)";
                 }}
               >
-                <FaUpload
+                <UploadIcon
                   style={{
                     width: "14px",
                     height: "14px",
@@ -1082,7 +1086,7 @@ const FirewallRegles = ({ config, data, setData, onCSVImportReady }) => {
                   e.currentTarget.style.boxShadow = "0 1px 2px rgba(0, 0, 0, 0.05)";
                 }}
               >
-                <FaInfoCircle
+                <InfoIcon
                   style={{
                     width: "14px",
                     height: "14px",
@@ -1383,7 +1387,7 @@ const FirewallRegles = ({ config, data, setData, onCSVImportReady }) => {
                                       <span
                                         className={`${styles.groupCaret} ${isCollapsed ? styles.groupCollapsed : ""}`}
                                       >
-                                        <FaChevronDown />
+                                        <ChevronDownIcon />
                                       </span>
                                       <div className={styles.groupRowDetails}>
                                         <span className={styles.groupRowTitle}>
@@ -1477,7 +1481,7 @@ const FirewallRegles = ({ config, data, setData, onCSVImportReady }) => {
                   </div>
                 ) : (
                   <div className={styles.emptyState}>
-                    <FaFileCsv className={styles.emptyIcon} />
+                    <CsvFileIcon className={styles.emptyIcon} />
                     <p>No filtering rule imported</p>
                     <p className={styles.emptyHint}>Import a CSV file to see filtering rules</p>
                   </div>
@@ -1525,7 +1529,7 @@ const FirewallRegles = ({ config, data, setData, onCSVImportReady }) => {
                                       <span
                                         className={`${styles.groupCaret} ${isCollapsed ? styles.groupCollapsed : ""}`}
                                       >
-                                        <FaChevronDown />
+                                        <ChevronDownIcon />
                                       </span>
                                       <div className={styles.groupRowDetails}>
                                         <span className={styles.groupRowTitle}>
@@ -1612,7 +1616,7 @@ const FirewallRegles = ({ config, data, setData, onCSVImportReady }) => {
                   </div>
                 ) : (
                   <div className={styles.emptyState}>
-                    <FaFileCsv className={styles.emptyIcon} />
+                    <CsvFileIcon className={styles.emptyIcon} />
                     <p>No NAT rule imported</p>
                     <p className={styles.emptyHint}>Import a CSV file to see NAT rules</p>
                   </div>
@@ -1645,7 +1649,7 @@ const FirewallRegles = ({ config, data, setData, onCSVImportReady }) => {
                                 <span
                                   className={`${styles.groupCaret} ${isCollapsed ? styles.groupCollapsed : ""}`}
                                 >
-                                  <FaChevronDown />
+                                  <ChevronDownIcon />
                                 </span>
                                 <span className={styles.groupRowTitle}>
                                   Type : {formatTypeLabel(type)} ({entries.length})
@@ -1693,7 +1697,7 @@ const FirewallRegles = ({ config, data, setData, onCSVImportReady }) => {
                   </div>
                 ) : (
                   <div className={styles.emptyState}>
-                    <FaFileCsv className={styles.emptyIcon} />
+                    <CsvFileIcon className={styles.emptyIcon} />
                     <p>No object imported</p>
                     <p className={styles.emptyHint}>
                       Import a Stormshield objects CSV file to enrich the rules
@@ -1876,7 +1880,7 @@ const FirewallRegles = ({ config, data, setData, onCSVImportReady }) => {
                             </div>
                           )}
                           <div className={styles.scoreTooltipContainer}>
-                            <FaInfoCircle
+                            <InfoIcon
                               className={styles.scoreTooltipIcon}
                               onMouseEnter={(e) => {
                                 const scoreBreakdown = breakdown.map((item) => ({
@@ -1981,7 +1985,7 @@ const FirewallRegles = ({ config, data, setData, onCSVImportReady }) => {
                   </div>
                 ) : (
                   <div className={styles.emptyState}>
-                    <FaFileCsv className={styles.emptyIcon} />
+                    <CsvFileIcon className={styles.emptyIcon} />
                     <p>No data imported</p>
                     <p className={styles.emptyHint}>Import a CSV file to see statistics</p>
                   </div>
@@ -1992,7 +1996,7 @@ const FirewallRegles = ({ config, data, setData, onCSVImportReady }) => {
                     {topAlarmEntries.length > 0 && (
                       <div className={styles.section}>
                         <div className={styles.sectionHeader}>
-                          <FaShieldVirus />
+                          <ShieldBugIcon />
                           <h3>Top security alarms</h3>
                         </div>
                         <p className={styles.sectionNote}>Statistics for the last 30 days</p>
@@ -2051,7 +2055,7 @@ const FirewallRegles = ({ config, data, setData, onCSVImportReady }) => {
                     {topServiceEntries.length > 0 && (
                       <div className={styles.section}>
                         <div className={styles.sectionHeader}>
-                          <FaNetworkWired />
+                          <NetworkIcon />
                           <h3>Top web services used</h3>
                         </div>
                         <p className={styles.sectionNote}>{webTrafficData.sampleNote}</p>

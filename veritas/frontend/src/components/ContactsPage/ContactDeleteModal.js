@@ -1,10 +1,10 @@
 import { useMemo } from "react";
 import { createPortal } from "react-dom";
 import { Icon } from "@iconify/react";
-import { FaTimes } from "react-icons/fa";
 import { useAppLocale } from "../../hooks/useAppGeneralSettings";
 import { getContactDetailCopy } from "./contactDetailI18n";
 import styles from "../EnterprisesPage/EnterpriseDeleteModal.module.css";
+import { CloseIcon } from "../Misc/Icons/AppIcons";
 export default function ContactDeleteModal({
   open,
   contactName,
@@ -48,7 +48,7 @@ export default function ContactDeleteModal({
             disabled={saving}
             aria-label={copy.close}
           >
-            <FaTimes />
+            <CloseIcon />
           </button>
         </header>
 

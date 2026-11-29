@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Icon } from "@iconify/react";
-import { FaChevronLeft, FaChevronRight } from "react-icons/fa";
 import { toast } from "react-toastify";
 import { deleteClient } from "../../api/clients";
 import { getClientNameWithoutCode, getClientNumber } from "../../utils/clientDisplay";
@@ -22,6 +21,7 @@ import { useCommonCopy } from "../../hooks/useCommonCopy";
 import { formatEnterpriseCount, formatSelectedCount, interpolate } from "./adminClientsI18n";
 import SortIcon from "../Misc/SortableHeader/SortIcon";
 import { cycleSortState } from "../Misc/SortableHeader/cycleSortState";
+import { ChevronLeftIcon, ChevronRightIcon } from "../Misc/Icons/AppIcons";
 const PAGE_SIZES = [10, 25, 50, 100];
 export default function AdminEnterpriseModels({ refreshToken = 0, onLoadingChange }) {
   const locale = useAppLocale();
@@ -469,7 +469,7 @@ export default function AdminEnterpriseModels({ refreshToken = 0, onLoadingChang
                   disabled={currentPage === 1}
                   aria-label={copy.pagination.prevAria}
                 >
-                  <FaChevronLeft />
+                  <ChevronLeftIcon />
                 </button>
                 <span className={s.paginationInfo}>
                   {interpolate(copy.pagination.page, {
@@ -484,7 +484,7 @@ export default function AdminEnterpriseModels({ refreshToken = 0, onLoadingChang
                   disabled={currentPage === totalPages}
                   aria-label={copy.pagination.nextAria}
                 >
-                  <FaChevronRight />
+                  <ChevronRightIcon />
                 </button>
               </div>
             </div>

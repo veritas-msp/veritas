@@ -1,26 +1,30 @@
 import React from "react";
 import { useTheme } from "../../../hooks/useTheme";
 import styles from "./FirewallsSummary.module.css";
-import {
-  FaShieldVirus,
-  FaNetworkWired,
-  FaExclamationTriangle,
-  FaLock,
-  FaKey,
-  FaShieldAlt,
-} from "react-icons/fa";
-import { SiGooglecloud, SiCloudflare, SiAkamai, SiFastly, SiOvh } from "react-icons/si";
-import { VscAzure } from "react-icons/vsc";
-import { FaAws } from "react-icons/fa";
 import { getIconPath } from "../../../utils/assetHelper";
+import {
+  AkamaiIcon,
+  AwsIcon,
+  AzureIcon,
+  CloudflareIcon,
+  FastlyIcon,
+  GoogleCloudIcon,
+  KeyIcon,
+  LockIcon,
+  NetworkIcon,
+  OvhIcon,
+  ShieldBugIcon,
+  ShieldIcon,
+  WarningIcon,
+} from "../../Misc/Icons/AppIcons";
 const vendorIcons = {
-  azure: VscAzure,
-  aws: FaAws,
-  google: SiGooglecloud,
-  cloudflare: SiCloudflare,
-  akamai: SiAkamai,
-  fastly: SiFastly,
-  ovh: SiOvh,
+  azure: AzureIcon,
+  aws: AwsIcon,
+  google: GoogleCloudIcon,
+  cloudflare: CloudflareIcon,
+  akamai: AkamaiIcon,
+  fastly: FastlyIcon,
+  ovh: OvhIcon,
 };
 const FirewallReglesSummary = ({ data, config }) => {
   const { theme } = useTheme();
@@ -48,14 +52,14 @@ const FirewallReglesSummary = ({ data, config }) => {
     return firstSegment.charAt(0).toUpperCase() + firstSegment.slice(1);
   };
   const getAlarmIcon = (label) => {
-    if (!label) return FaExclamationTriangle;
+    if (!label) return WarningIcon;
     const lower = label.toLowerCase();
-    if (lower.includes("password")) return FaKey;
-    if (lower.includes("ssl") || lower.includes("tls")) return FaLock;
+    if (lower.includes("password")) return KeyIcon;
+    if (lower.includes("ssl") || lower.includes("tls")) return LockIcon;
     if (lower.includes("icmp") || lower.includes("http") || lower.includes("protocol"))
-      return FaShieldAlt;
-    if (lower.includes("spoof") || lower.includes("ip")) return FaExclamationTriangle;
-    return FaExclamationTriangle;
+      return ShieldIcon;
+    if (lower.includes("spoof") || lower.includes("ip")) return WarningIcon;
+    return WarningIcon;
   };
   const alarmDescriptions = {
     "ip address spoofing":
@@ -182,7 +186,7 @@ const FirewallReglesSummary = ({ data, config }) => {
                     marginBottom: "0.5rem",
                   }}
                 >
-                  <FaShieldVirus
+                  <ShieldBugIcon
                     style={{
                       color: theme === "dark" ? "#d1d5db" : "#374151",
                     }}
@@ -326,7 +330,7 @@ const FirewallReglesSummary = ({ data, config }) => {
                     marginBottom: "0.5rem",
                   }}
                 >
-                  <FaNetworkWired
+                  <NetworkIcon
                     style={{
                       color: theme === "dark" ? "#d1d5db" : "#374151",
                     }}

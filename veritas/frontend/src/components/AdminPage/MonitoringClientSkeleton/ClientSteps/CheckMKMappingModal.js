@@ -1,10 +1,10 @@
 import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
-import { FaTimes, FaSync, FaCheck, FaSearch } from "react-icons/fa";
 import { toast } from "react-toastify";
 import API_BASE_URL from "../../../../config";
 import ConfirmationModal from "../../../Misc/ConfirmationModal/ConfirmationModal";
 import adminStyles from "../../AdminPanel.module.css";
+import { CheckIcon, CloseIcon, RefreshIcon, SearchIcon } from "../../../Misc/Icons/AppIcons";
 const CheckMKMappingModal = ({
   isOpen,
   onClose,
@@ -386,7 +386,7 @@ const CheckMKMappingModal = ({
             </p>
           </div>
           <button onClick={onClose} className={adminStyles.closeButton} title="Close">
-            <FaTimes />
+            <CloseIcon />
           </button>
         </div>
 
@@ -470,7 +470,7 @@ const CheckMKMappingModal = ({
                     e.target.style.boxShadow = "none";
                   }}
                 />
-                <FaSearch
+                <SearchIcon
                   style={{
                     position: "absolute",
                     right: "0.75rem",
@@ -511,7 +511,7 @@ const CheckMKMappingModal = ({
                       fontSize: "0.8125rem",
                     }}
                   >
-                    <FaSync
+                    <RefreshIcon
                       style={{
                         animation: "spin 1s linear infinite",
                       }}
@@ -571,7 +571,7 @@ const CheckMKMappingModal = ({
                     >
                       <span>{host}</span>
                       {selectedHost === host && (
-                        <FaCheck
+                        <CheckIcon
                           style={{
                             fontSize: "0.75rem",
                             color: "white",
@@ -645,7 +645,7 @@ const CheckMKMappingModal = ({
                       e.target.style.boxShadow = "none";
                     }}
                   />
-                  <FaSearch
+                  <SearchIcon
                     style={{
                       position: "absolute",
                       right: "0.75rem",
@@ -687,7 +687,7 @@ const CheckMKMappingModal = ({
                         fontSize: "0.8125rem",
                       }}
                     >
-                      <FaSync
+                      <RefreshIcon
                         style={{
                           animation: "spin 1s linear infinite",
                         }}
@@ -749,7 +749,7 @@ const CheckMKMappingModal = ({
                         >
                           <span>{service}</span>
                           {selectedService === service && (
-                            <FaCheck
+                            <CheckIcon
                               style={{
                                 fontSize: "0.75rem",
                                 color: "white",
@@ -784,13 +784,13 @@ const CheckMKMappingModal = ({
             }}
           >
             {saving ? (
-              <FaSync
+              <RefreshIcon
                 style={{
                   animation: "spin 1s linear infinite",
                 }}
               />
             ) : (
-              <FaCheck />
+              <CheckIcon />
             )}
           </button>
         </div>

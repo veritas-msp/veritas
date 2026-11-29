@@ -1,12 +1,12 @@
 import { createPortal } from "react-dom";
 import { Icon } from "@iconify/react";
-import { FaTimes } from "react-icons/fa";
 import { Switch } from "./AdminUi";
 import layout from "../EnterprisesPage/EnterpriseFormModal.module.css";
 import styles from "./SolutionCatalogEntryModal.module.css";
 import shared from "./IngestionRuleFormModal.module.css";
 import { useAdminSupportSettingsCopy } from "../../hooks/useAdminCopy";
 import { interpolate } from "../../i18n/translate";
+import { CloseIcon } from "../Misc/Icons/AppIcons";
 export default function SolutionCatalogEntryModal({
   open,
   mode = "create",
@@ -78,7 +78,7 @@ export default function SolutionCatalogEntryModal({
             disabled={saving}
             aria-label={m.closeAria}
           >
-            <FaTimes />
+            <CloseIcon />
           </button>
         </header>
 

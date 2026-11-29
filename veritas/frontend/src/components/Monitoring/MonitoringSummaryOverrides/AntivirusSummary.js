@@ -2,8 +2,16 @@ import React from "react";
 import { useTheme } from "../../../hooks/useTheme";
 import styles from "./AntivirusSummary.module.css";
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, Cell } from "recharts";
-import { FaDesktop, FaServer, FaApple, FaLaptop, FaCloud } from "react-icons/fa";
+
 import { getIconPath } from "../../../utils/assetHelper";
+import {
+  AppleIcon,
+  CloudIcon,
+  DesktopIcon,
+  LaptopIcon,
+  ServerIcon,
+} from "../../Misc/Icons/AppIcons";
+
 const AntivirusSummary = ({ data, config }) => {
   const { theme } = useTheme();
   const staticData = config?.client?.equipements?.Antivirus || {};
@@ -66,18 +74,18 @@ const AntivirusSummary = ({ data, config }) => {
     switch (type) {
       case "stationsWindows":
       case "physique":
-        return <FaDesktop className={styles.endpointIcon} />;
+        return <DesktopIcon className={styles.endpointIcon} />;
       case "ServersWindows":
-        return <FaServer className={styles.endpointIcon} />;
+        return <ServerIcon className={styles.endpointIcon} />;
       case "macos":
-        return <FaApple className={styles.endpointIcon} />;
+        return <AppleIcon className={styles.endpointIcon} />;
       case "machinesPhysiques":
-        return <FaLaptop className={styles.endpointIcon} />;
+        return <LaptopIcon className={styles.endpointIcon} />;
       case "machinesVirtuelles":
       case "virtuel":
-        return <FaCloud className={styles.endpointIcon} />;
+        return <CloudIcon className={styles.endpointIcon} />;
       default:
-        return <FaDesktop className={styles.endpointIcon} />;
+        return <DesktopIcon className={styles.endpointIcon} />;
     }
   };
   const formatDate = (dateString) => {
@@ -910,7 +918,7 @@ const AntivirusSummary = ({ data, config }) => {
                       <div className={styles.endpointGrid}>
                         {staticData.stationsWindows > 0 && (
                           <div className={styles.endpointItem}>
-                            <FaDesktop className={styles.endpointIcon} />
+                            <DesktopIcon className={styles.endpointIcon} />
                             <span>Stations Windows</span>
                             <span className={styles.endpointCount}>
                               {staticData.stationsWindows}
@@ -919,7 +927,7 @@ const AntivirusSummary = ({ data, config }) => {
                         )}
                         {staticData.ServersWindows > 0 && (
                           <div className={styles.endpointItem}>
-                            <FaServer className={styles.endpointIcon} />
+                            <ServerIcon className={styles.endpointIcon} />
                             <span>Windows Servers</span>
                             <span className={styles.endpointCount}>
                               {staticData.ServersWindows}
@@ -928,14 +936,14 @@ const AntivirusSummary = ({ data, config }) => {
                         )}
                         {staticData.macos > 0 && (
                           <div className={styles.endpointItem}>
-                            <FaApple className={styles.endpointIcon} />
+                            <AppleIcon className={styles.endpointIcon} />
                             <span>MacOS</span>
                             <span className={styles.endpointCount}>{staticData.macos}</span>
                           </div>
                         )}
                         {staticData.machinesPhysiques > 0 && (
                           <div className={styles.endpointItem}>
-                            <FaLaptop className={styles.endpointIcon} />
+                            <LaptopIcon className={styles.endpointIcon} />
                             <span>Machines physiques</span>
                             <span className={styles.endpointCount}>
                               {staticData.machinesPhysiques}
@@ -944,7 +952,7 @@ const AntivirusSummary = ({ data, config }) => {
                         )}
                         {staticData.machinesVirtuelles > 0 && (
                           <div className={styles.endpointItem}>
-                            <FaCloud className={styles.endpointIcon} />
+                            <CloudIcon className={styles.endpointIcon} />
                             <span>Machines virtuelles</span>
                             <span className={styles.endpointCount}>
                               {staticData.machinesVirtuelles}

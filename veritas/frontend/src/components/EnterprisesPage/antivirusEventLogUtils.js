@@ -176,7 +176,7 @@ export function getAntivirusEventTypeMeta(type) {
     case "cleaned":
       return { label: "Résolu", icon: "mdi:shield-check-outline", tone: "success" };
     case "managed":
-      return { label: "Géré", icon: "mdi:monitor-check", tone: "info" };
+      return { label: "Géré", icon: "mdi:monitor-eye", tone: "info" };
     case "unmanaged":
       return { label: "Non géré", icon: "mdi:monitor-off", tone: "warn" };
     default:

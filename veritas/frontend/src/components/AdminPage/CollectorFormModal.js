@@ -1,11 +1,11 @@
 import { useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 import { Icon } from "@iconify/react";
-import { FaTimes } from "react-icons/fa";
 import { Switch } from "./AdminUi";
 import { getLocalizedCollectorProviders, interpolate } from "./adminMailCollectI18n";
 import layout from "../EnterprisesPage/EnterpriseFormModal.module.css";
 import styles from "./CollectorFormModal.module.css";
+import { CloseIcon } from "../Misc/Icons/AppIcons";
 
 const QUICK_PROVIDER_KEYS = ["imap-pop3", "gmail", "outlook-com", "o365", "ovh"];
 
@@ -162,7 +162,7 @@ export default function CollectorFormModal({
             disabled={saving || testing}
             aria-label={copy.common.close}
           >
-            <FaTimes />
+            <CloseIcon />
           </button>
         </header>
 

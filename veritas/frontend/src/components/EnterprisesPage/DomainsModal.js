@@ -1,8 +1,8 @@
 import React from "react";
-import { FaTimes } from "react-icons/fa";
 import { Icon } from "@iconify/react";
 import { formatRenewalModeLabel } from "./domainSolutionUtils";
 import styles from "./DomainsModal.module.css";
+import { CloseIcon } from "../Misc/Icons/AppIcons";
 const DomainsModal = ({ isOpen, onClose, domains, onConfigure }) => {
   if (!isOpen) return null;
   const formatDate = (dateString) => {
@@ -45,7 +45,7 @@ const DomainsModal = ({ isOpen, onClose, domains, onConfigure }) => {
         <div className={styles.modalHeader}>
           <h3>Domain name details</h3>
           <button className={styles.closeButton} onClick={onClose}>
-            <FaTimes />
+            <CloseIcon />
           </button>
         </div>
 

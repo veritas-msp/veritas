@@ -3,13 +3,21 @@ import { useTheme } from "../../../hooks/useTheme";
 import Icon from "@mdi/react";
 import { Icon as IconifyIcon } from "@iconify/react";
 import { mdiOfficeBuilding, mdiCertificate } from "@mdi/js";
-import { FaHdd, FaServer, FaCube, FaWindows, FaLinux } from "react-icons/fa";
-import { BsCpu } from "react-icons/bs";
-import { PiMemory, PiListMagnifyingGlassLight } from "react-icons/pi";
-import { TbClockUp } from "react-icons/tb";
-import { MdOutlineWifiTetheringError, MdOutlineNetworkCheck } from "react-icons/md";
 import { scoreToLetter, scoreToColor } from "../../../utils/gradeUtils";
 import styles from "./ServersSummaryCards.module.css";
+import {
+  CpuIcon,
+  CubeIcon,
+  HardDiskIcon,
+  LinuxIcon,
+  MemoryIcon,
+  NetworkCheckIcon,
+  SearchListIcon,
+  ServerIcon,
+  UptimeIcon,
+  WifiAlertIcon,
+  WindowsIcon,
+} from "../../Misc/Icons/AppIcons";
 const SERVICE_MAPPING = {
   CPU: "CPU",
   MEMOIRE: "RAM",
@@ -24,10 +32,10 @@ const SERVICE_LABELS = {
   UPTIME: "Uptime",
 };
 const SERVICE_ICONS = {
-  CPU: BsCpu,
-  MEMOIRE: PiMemory,
-  DISQUE: FaHdd,
-  UPTIME: TbClockUp,
+  CPU: CpuIcon,
+  MEMOIRE: MemoryIcon,
+  DISQUE: HardDiskIcon,
+  UPTIME: UptimeIcon,
 };
 const SCORE_LABELS = {
   A: "Excellente",
@@ -71,7 +79,7 @@ const getOSIcon = (systeme) => {
   const systemeLower = systeme.toLowerCase();
   if (systemeLower.includes("windows")) {
     return (
-      <FaWindows
+      <WindowsIcon
         style={{
           fontSize: "0.9rem",
           marginRight: "0.25rem",
@@ -98,7 +106,7 @@ const getOSIcon = (systeme) => {
     systemeLower.includes("microsoft hyper-v")
   ) {
     return (
-      <FaLinux
+      <LinuxIcon
         style={{
           fontSize: "0.9rem",
           marginRight: "0.25rem",
@@ -610,7 +618,7 @@ const ServersSummaryCards = ({ config, data, selectedSites = [] }) => {
                         <div className={styles.serverTitleMayn}>
                           <h3 className={styles.serverName}>
                             {isVirtual ? (
-                              <FaCube
+                              <CubeIcon
                                 style={{
                                   marginRight: "0.5rem",
                                   fontSize: "1rem",
@@ -620,7 +628,7 @@ const ServersSummaryCards = ({ config, data, selectedSites = [] }) => {
                                 }}
                               />
                             ) : (
-                              <FaServer
+                              <ServerIcon
                                 style={{
                                   marginRight: "0.5rem",
                                   fontSize: "1rem",
@@ -698,7 +706,7 @@ const ServersSummaryCards = ({ config, data, selectedSites = [] }) => {
                             >
                               {cpuLabel && (
                                 <span className={styles.specItemWithIcon}>
-                                  <BsCpu className={styles.specInlineIcon} />
+                                  <CpuIcon className={styles.specInlineIcon} />
                                   <span>{cpuLabel}</span>
                                 </span>
                               )}
@@ -707,7 +715,7 @@ const ServersSummaryCards = ({ config, data, selectedSites = [] }) => {
                               )}
                               {ramLabel && (
                                 <span className={styles.specItemWithIcon}>
-                                  <PiMemory className={styles.specInlineIcon} />
+                                  <MemoryIcon className={styles.specInlineIcon} />
                                   <span>{ramLabel}</span>
                                 </span>
                               )}
@@ -716,7 +724,7 @@ const ServersSummaryCards = ({ config, data, selectedSites = [] }) => {
                               )}
                               {storageLabel && (
                                 <span className={styles.specItemWithIcon}>
-                                  <FaHdd className={styles.specInlineIcon} />
+                                  <HardDiskIcon className={styles.specInlineIcon} />
                                   <span>{storageLabel}</span>
                                 </span>
                               )}
@@ -760,7 +768,7 @@ const ServersSummaryCards = ({ config, data, selectedSites = [] }) => {
                             {}
                             <div className={styles.compactStatsGrid2x2}>
                               <div className={styles.compactStatCard}>
-                                <PiListMagnifyingGlassLight size="1.5rem" color="#6b7280" />
+                                <SearchListIcon size="1.5rem" color="#6b7280" />
                                 <span className={styles.compactStatValueNeutral}>
                                   {servicesCount}
                                 </span>
@@ -768,12 +776,12 @@ const ServersSummaryCards = ({ config, data, selectedSites = [] }) => {
                               <div className={styles.compactStatCard}>
                                 {eventsCount && eventsCount > 0 ? (
                                   <div className={styles.eventsBadge}>
-                                    <MdOutlineWifiTetheringError size="1.5rem" color="#ef4444" />
+                                    <WifiAlertIcon size="1.5rem" color="#ef4444" />
                                     <span className={styles.eventsCount}>{eventsCount}</span>
                                   </div>
                                 ) : (
                                   <div className={styles.eventsBadge}>
-                                    <MdOutlineWifiTetheringError size="1.5rem" color="#6b7280" />
+                                    <WifiAlertIcon size="1.5rem" color="#6b7280" />
                                     <span
                                       className={`${styles.eventsCount} ${styles.eventsCountZero}`}
                                     >
@@ -783,7 +791,7 @@ const ServersSummaryCards = ({ config, data, selectedSites = [] }) => {
                                 )}
                               </div>
                               <div className={styles.compactStatCard}>
-                                <MdOutlineNetworkCheck size="1.5rem" color="#6b7280" />
+                                <NetworkCheckIcon size="1.5rem" color="#6b7280" />
                                 <span
                                   className={
                                     availabilityValue !== null && availabilityValue < 99
@@ -802,7 +810,7 @@ const ServersSummaryCards = ({ config, data, selectedSites = [] }) => {
                             <div className={styles.modulesSummary}>
                               <div className={styles.modulesSummaryList}>
                                 {serviceMetrics.map((service) => {
-                                  const ServiceIcon = SERVICE_ICONS[service.service] || FaServer;
+                                  const ServiceIcon = SERVICE_ICONS[service.service] || ServerIcon;
                                   return (
                                     <div
                                       key={`${serveur.nom}-${service.label}`}

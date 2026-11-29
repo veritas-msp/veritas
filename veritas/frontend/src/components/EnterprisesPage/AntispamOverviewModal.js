@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Icon } from "@iconify/react";
-import { FaTimes } from "react-icons/fa";
 import { ANTISPAM_OVERVIEW_SECTIONS } from "./antispamOverviewSections";
 import { fetchMailinblackDashboard } from "../../api/clientMailinblack";
 import {
@@ -30,6 +29,7 @@ import {
 import AntispamOverviewCharts from "./AntispamOverviewCharts";
 import SolutionOverviewDataTable from "./SolutionOverviewDataTable";
 import SolutionHistoryPane from "./SolutionHistoryPane";
+import { CloseIcon } from "../Misc/Icons/AppIcons";
 function formatDate(value) {
   if (value == null || value === "" || value === 0 || value === "0") return "-";
   try {
@@ -932,7 +932,7 @@ export function AntispamOverviewPanel({
           </div>
         </div>
         <button type="button" className={formStyles.closeBtn} onClick={onClose} aria-label="Fermer">
-          <FaTimes />
+          <CloseIcon />
         </button>
       </header>
 

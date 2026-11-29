@@ -1,12 +1,12 @@
 import { useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
-import { FaTimes } from "react-icons/fa";
 import { bulkUpdateTickets } from "../../api/tickets";
 import { useAppLocale } from "../../hooks/useAppGeneralSettings";
 import { useCommonCopy } from "../../hooks/useCommonCopy";
 import { getTicketPageCopy } from "./ticketPageI18n";
 import { interpolate } from "../../i18n/translate";
 import styles from "./TicketBulkActionModal.module.css";
+import { CloseIcon } from "../Misc/Icons/AppIcons";
 function resolveUserLabel(user, fallbackLabel) {
   return (
     user?.ticket_helpdesk_display_name ||
@@ -235,7 +235,7 @@ export default function TicketBulkActionModal({
             onClick={onClose}
             aria-label={commonCopy.close}
           >
-            <FaTimes />
+            <CloseIcon />
           </button>
         </div>
 

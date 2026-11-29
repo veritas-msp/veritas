@@ -1,7 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Icon } from "@iconify/react";
-import { FaChevronLeft, FaChevronRight, FaTimes } from "react-icons/fa";
 import { toast } from "react-toastify";
 import {
   deleteEquipmentDocument,
@@ -34,6 +33,7 @@ import EquipmentHoverIcon from "./EquipmentHoverIcon";
 import equipStyles from "./EquipmentPage.module.css";
 import styles from "./EquipmentDocumentsPanel.module.css";
 import EquipmentEmptyState from "./EquipmentEmptyState";
+import { ChevronLeftIcon, ChevronRightIcon, CloseIcon } from "../Misc/Icons/AppIcons";
 
 const CATEGORY_VALUES = [
   "Facture / garantie",
@@ -601,7 +601,7 @@ export default function EquipmentDocumentsPanel({ equipment, embedded = false, t
                 title={docCopy.clearSearch}
                 aria-label={docCopy.clearSearch}
               >
-                <FaTimes aria-hidden />
+                <CloseIcon aria-hidden />
               </button>
             ) : null}
           </div>
@@ -827,7 +827,7 @@ export default function EquipmentDocumentsPanel({ equipment, embedded = false, t
                 disabled={currentPage <= 1}
                 aria-label={common.prevPage}
               >
-                <FaChevronLeft />
+                <ChevronLeftIcon />
               </button>
               <span className={equipStyles.paginationInfo}>
                 {formatPageInfo(locale, currentPage, totalPages)}
@@ -839,7 +839,7 @@ export default function EquipmentDocumentsPanel({ equipment, embedded = false, t
                 disabled={currentPage >= totalPages}
                 aria-label={common.nextPage}
               >
-                <FaChevronRight />
+                <ChevronRightIcon />
               </button>
             </div>
           </div>

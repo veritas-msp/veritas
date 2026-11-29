@@ -1,5 +1,4 @@
 import React, { useState, useEffect, useCallback, useRef } from "react";
-import { FaSync, FaSort, FaSortUp, FaSortDown } from "react-icons/fa";
 import { Icon as IconifyIcon } from "@iconify/react";
 import { useTheme } from "../../../hooks/useTheme";
 import styles from "./O365.module.css";
@@ -17,6 +16,7 @@ import TeamsTab from "./O365Tabs/TeamsTab";
 import OneDriveTab from "./O365Tabs/OneDriveTab";
 import SharePointTab from "./O365Tabs/SharePointTab";
 import SecuriteTab from "../../ServicePage/TenantDetailTabs/SecuriteTab";
+import { RefreshIcon, SortAscIcon, SortDescIcon, SortIcon } from "../../Misc/Icons/AppIcons";
 const toastOptions = {
   position: "bottom-right",
   autoClose: 3000,
@@ -133,7 +133,7 @@ const O365 = ({ config, data, setData }) => {
   const getSortIcon = (columnKey) => {
     if (sortColumn !== columnKey) {
       return (
-        <FaSort
+        <SortIcon
           style={{
             fontSize: "0.75rem",
             opacity: 0.4,
@@ -143,7 +143,7 @@ const O365 = ({ config, data, setData }) => {
       );
     }
     return sortDirection === "asc" ? (
-      <FaSortUp
+      <SortAscIcon
         style={{
           fontSize: "0.75rem",
           marginLeft: "0.25rem",
@@ -151,7 +151,7 @@ const O365 = ({ config, data, setData }) => {
         }}
       />
     ) : (
-      <FaSortDown
+      <SortDescIcon
         style={{
           fontSize: "0.75rem",
           marginLeft: "0.25rem",
@@ -189,7 +189,7 @@ const O365 = ({ config, data, setData }) => {
           border: theme === "dark" ? "1px solid #4a4a6a" : "none",
         }}
       >
-        <FaSync
+        <RefreshIcon
           style={{
             animation: "spin 1s linear infinite",
             fontSize: "0.75rem",

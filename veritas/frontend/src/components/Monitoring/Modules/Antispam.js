@@ -1,5 +1,4 @@
 import React, { useState, useEffect, useRef, useCallback } from "react";
-import { FaInfoCircle, FaUpload } from "react-icons/fa";
 import { Icon as IconifyIcon } from "@iconify/react";
 import {
   BarChart,
@@ -24,6 +23,7 @@ import {
 import LetterScale from "../common/LetterScale";
 import MetricLetter from "../common/MetricLetter";
 import { getIconPath } from "../../../utils/assetHelper";
+import { InfoIcon, UploadIcon } from "../../Misc/Icons/AppIcons";
 const Antispam = ({ config, setConfig, data, setData, onCSVImportReady }) => {
   const { theme } = useTheme();
   const staticData = config?.client?.equipements?.Antispam || {};
@@ -1051,7 +1051,7 @@ const Antispam = ({ config, setConfig, data, setData, onCSVImportReady }) => {
                 onClick={() => fileInputRef.current?.click()}
                 title="Import a CSV file"
               >
-                <FaUpload
+                <UploadIcon
                   style={{
                     width: "14px",
                     height: "14px",
@@ -1093,7 +1093,7 @@ const Antispam = ({ config, setConfig, data, setData, onCSVImportReady }) => {
                   e.currentTarget.style.boxShadow = "0 1px 2px rgba(0, 0, 0, 0.05)";
                 }}
               >
-                <FaInfoCircle
+                <InfoIcon
                   style={{
                     width: "14px",
                     height: "14px",
@@ -1222,7 +1222,7 @@ const Antispam = ({ config, setConfig, data, setData, onCSVImportReady }) => {
                           </div>
                         )}
                         <div className={styles.scoreTooltipContainer}>
-                          <FaInfoCircle
+                          <InfoIcon
                             className={styles.scoreTooltipIcon}
                             onMouseEnter={(e) => {
                               const scoreBreakdown = globalScore.factors.map((factor) => ({

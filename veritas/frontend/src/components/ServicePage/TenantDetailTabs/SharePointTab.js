@@ -1,5 +1,4 @@
 import React, { useState } from "react";
-import { FaSearch, FaTimes, FaChevronLeft, FaChevronRight } from "react-icons/fa";
 import { Icon } from "@iconify/react";
 import { toast } from "react-toastify";
 import styles from "../TenantDetailPage.module.css";
@@ -9,6 +8,12 @@ import {
   MonitoringStepTableWrap,
   MonitoringPagedBlock,
 } from "../../RapportPage/monitoring/MonitoringStepLayout";
+import {
+  ChevronLeftIcon,
+  ChevronRightIcon,
+  CloseIcon,
+  SearchIcon,
+} from "../../Misc/Icons/AppIcons";
 export default function SharePointTab({ sharepointData, theme, embedded = false }) {
   const [siteSearchQuery, setSiteSearchQuery] = useState("");
   const [sitesCurrentPage, setSitesCurrentPage] = useState(1);
@@ -337,7 +342,7 @@ export default function SharePointTab({ sharepointData, theme, embedded = false 
             <div className={styles.serviceAccountsLeft}>
               <div className={styles.serviceAccountsSearchContainer}>
                 <div className={styles.serviceAccountsSearchBox}>
-                  <FaSearch className={styles.serviceAccountsSearchIcon} />
+                  <SearchIcon className={styles.serviceAccountsSearchIcon} />
                   <input
                     type="text"
                     className={styles.serviceAccountsSearchInput}
@@ -358,7 +363,7 @@ export default function SharePointTab({ sharepointData, theme, embedded = false 
                       }}
                       aria-label="Clear search"
                     >
-                      <FaTimes />
+                      <CloseIcon />
                     </button>
                   )}
                 </div>
@@ -478,7 +483,7 @@ export default function SharePointTab({ sharepointData, theme, embedded = false 
                 disabled={safeSitesPage === 1}
                 aria-label="Previous"
               >
-                <FaChevronLeft />
+                <ChevronLeftIcon />
               </button>
               <span className={styles.paginationInfo}>
                 Page {safeSitesPage} / {totalSitesPages}
@@ -490,7 +495,7 @@ export default function SharePointTab({ sharepointData, theme, embedded = false 
                 disabled={safeSitesPage === totalSitesPages}
                 aria-label="Next"
               >
-                <FaChevronRight />
+                <ChevronRightIcon />
               </button>
             </div>
           )}

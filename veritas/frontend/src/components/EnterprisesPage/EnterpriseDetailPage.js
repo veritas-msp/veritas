@@ -248,15 +248,6 @@ import { buildBackupInstanceDetailPayload } from "../EquipementPage/backupMspUti
 import PageGuideTour from "../PageGuide/PageGuideTour";
 import { getEnterpriseDetailGuideSteps } from "../PageGuide/enterpriseDetailGuideSteps";
 import { useRegisterPageGuide } from "../../hooks/useRegisterPageGuide";
-import {
-  FaArrowLeft,
-  FaCamera,
-  FaPencilAlt,
-  FaTimes,
-  FaPlus,
-  FaChevronLeft,
-  FaChevronRight,
-} from "react-icons/fa";
 import { createTrackedAbortController } from "../../utils/pageLoadAbort";
 import {
   DETAIL_CACHE_NS,
@@ -266,6 +257,15 @@ import {
 } from "../../utils/detailPageCache";
 import { getListCache, LIST_CACHE_NS } from "../../utils/listPageCache";
 import { invalidateEquipmentInventoryCache } from "../../utils/equipmentInventoryDataCache";
+import {
+  AddIcon,
+  ArrowLeftIcon,
+  CameraIcon,
+  ChevronLeftIcon,
+  ChevronRightIcon,
+  CloseIcon,
+  EditIcon,
+} from "../Misc/Icons/AppIcons";
 
 const ENTERPRISE_FINDER_ICONS = [
   ...Object.values(INFRA_TYPE_ICONS),
@@ -3587,7 +3587,7 @@ export default function ClientDetailPage({ onNavigate, clientData }) {
               disabled={page <= 1 || total === 0}
               aria-label={copy.activityPrevPage || "Page précédente"}
             >
-              <FaChevronLeft />
+              <ChevronLeftIcon />
             </button>
 
             <span className={equipStyles.paginationInfo}>
@@ -3604,7 +3604,7 @@ export default function ClientDetailPage({ onNavigate, clientData }) {
               disabled={page >= totalPages || total === 0}
               aria-label={copy.activityNextPage || "Page suivante"}
             >
-              <FaChevronRight />
+              <ChevronRightIcon />
             </button>
           </div>
         </div>
@@ -3666,7 +3666,7 @@ export default function ClientDetailPage({ onNavigate, clientData }) {
                   onClick={() => onSearchChange("")}
                   aria-label={copy.activityClearSearchAria || "Effacer la recherche"}
                 >
-                  <FaTimes aria-hidden />
+                  <CloseIcon aria-hidden />
                 </button>
               ) : null}
             </div>
@@ -5016,7 +5016,7 @@ export default function ClientDetailPage({ onNavigate, clientData }) {
           <Icon icon="mdi:alert-circle-outline" />
           <span>{error || copy.notFound}</span>
           <button type="button" onClick={handleBack} className={styles.backButton}>
-            <FaArrowLeft /> {copy.backToEnterprises}
+            <ArrowLeftIcon /> {copy.backToEnterprises}
           </button>
         </div>
       </div>
@@ -5176,7 +5176,7 @@ export default function ClientDetailPage({ onNavigate, clientData }) {
                                 onClick={() => handleRemoveClientTag(tag.id)}
                                 aria-label={interpolate(copy.removeTagAria, { label: tag.label })}
                               >
-                                <FaTimes />
+                                <CloseIcon />
                               </button>
                             ) : null}
                           </span>
@@ -5189,7 +5189,7 @@ export default function ClientDetailPage({ onNavigate, clientData }) {
                               onClick={() => setTagModalOpen(true)}
                               aria-label={copy.addTag}
                             >
-                              <FaPlus />
+                              <AddIcon />
                             </button>
                           </span>
                         ) : null}
@@ -5843,7 +5843,7 @@ export default function ClientDetailPage({ onNavigate, clientData }) {
                                             }
                                             aria-label={copy.addEquipment}
                                           >
-                                            <FaPlus />
+                                            <AddIcon />
                                           </button>
                                         ) : null}
                                       </div>
@@ -6362,7 +6362,7 @@ export default function ClientDetailPage({ onNavigate, clientData }) {
                                         onClick={handleOpenCreateCampaign}
                                         aria-label={copy.addCampaign}
                                       >
-                                        <FaPlus />
+                                        <AddIcon />
                                       </button>
                                     ) : null,
                                   )}
@@ -6514,7 +6514,7 @@ export default function ClientDetailPage({ onNavigate, clientData }) {
                                         copy.eventBookmarks?.createEvent || "Créer un événement"
                                       }
                                     >
-                                      <FaPlus />
+                                      <AddIcon />
                                     </button>
                                   ) : null,
                                   [
@@ -6947,7 +6947,7 @@ export default function ClientDetailPage({ onNavigate, clientData }) {
                                 }}
                                 aria-label={common.close}
                               >
-                                <FaTimes aria-hidden />
+                                <CloseIcon aria-hidden />
                               </button>
                             ) : null}
                           </div>
@@ -7058,7 +7058,7 @@ export default function ClientDetailPage({ onNavigate, clientData }) {
                         }}
                         aria-label={copy.addContact}
                       >
-                        <FaPlus />
+                        <AddIcon />
                       </button>
                     ) : null
                   }
@@ -7102,7 +7102,7 @@ export default function ClientDetailPage({ onNavigate, clientData }) {
                                 onClick={() => setContactsSearch("")}
                                 aria-label={common.close}
                               >
-                                <FaTimes aria-hidden />
+                                <CloseIcon aria-hidden />
                               </button>
                             ) : null}
                           </div>
@@ -7347,7 +7347,7 @@ export default function ClientDetailPage({ onNavigate, clientData }) {
                         }}
                         aria-label={copy.addProvider}
                       >
-                        <FaPlus />
+                        <AddIcon />
                       </button>
                     ) : null
                   }
@@ -7391,7 +7391,7 @@ export default function ClientDetailPage({ onNavigate, clientData }) {
                                 onClick={() => setPrestatairesSearch("")}
                                 aria-label={common.close}
                               >
-                                <FaTimes aria-hidden />
+                                <CloseIcon aria-hidden />
                               </button>
                             ) : null}
                           </div>
@@ -7545,7 +7545,7 @@ export default function ClientDetailPage({ onNavigate, clientData }) {
                           }}
                           aria-label={copy.addCreditPack}
                         >
-                          <FaPlus />
+                          <AddIcon />
                         </button>
                       ) : null
                     }
@@ -7702,7 +7702,7 @@ export default function ClientDetailPage({ onNavigate, clientData }) {
                         }}
                         aria-label={copy.addNote}
                       >
-                        <FaPlus />
+                        <AddIcon />
                       </button>
                     ) : null
                   }
@@ -7746,7 +7746,7 @@ export default function ClientDetailPage({ onNavigate, clientData }) {
                                     onClick={() => openEditNoteModal(note)}
                                     aria-label={copy.editNoteAria}
                                   >
-                                    <FaPencilAlt />
+                                    <EditIcon />
                                   </button>
 
                                   <button
@@ -7839,7 +7839,7 @@ export default function ClientDetailPage({ onNavigate, clientData }) {
           >
             <div className={styles.modalHeader}>
               <h2 className={styles.modalTitle}>
-                <FaCamera className={styles.modalIcon} />
+                <CameraIcon className={styles.modalIcon} />
                 {copy.modals.photoTitle}
               </h2>
               <button
@@ -7848,7 +7848,7 @@ export default function ClientDetailPage({ onNavigate, clientData }) {
                 onClick={() => setPhotoModalOpen(false)}
                 aria-label={copy.close}
               >
-                <FaTimes />
+                <CloseIcon />
               </button>
             </div>
             <div className={styles.modalBody}>
@@ -8440,7 +8440,7 @@ export default function ClientDetailPage({ onNavigate, clientData }) {
                 onClick={() => setServiceDetailsModalOpen(false)}
                 aria-label={copy.close}
               >
-                <FaTimes />
+                <CloseIcon />
               </button>
             </div>
             <div className={styles.modalBody}>
@@ -8544,7 +8544,7 @@ export default function ClientDetailPage({ onNavigate, clientData }) {
                 onClick={() => setUserDetailsModalOpen(false)}
                 aria-label={copy.close}
               >
-                <FaTimes />
+                <CloseIcon />
               </button>
             </div>
             <div className={styles.modalBody}>
@@ -8683,7 +8683,7 @@ export default function ClientDetailPage({ onNavigate, clientData }) {
                 onClick={() => setLogDetailsModalOpen(false)}
                 aria-label={copy.close}
               >
-                <FaTimes />
+                <CloseIcon />
               </button>
             </div>
             <div className={styles.modalBody}>
@@ -8759,7 +8759,7 @@ export default function ClientDetailPage({ onNavigate, clientData }) {
                 onClick={() => setAntivirusDetailsModalOpen(false)}
                 aria-label={copy.close}
               >
-                <FaTimes />
+                <CloseIcon />
               </button>
             </div>
             <div className={styles.modalBody}>
@@ -8899,7 +8899,7 @@ export default function ClientDetailPage({ onNavigate, clientData }) {
                         marginTop: "2rem",
                       }}
                     >
-                      <Icon icon="mdi:desktop-off" className={styles.noUsersIcon} />
+                      <Icon icon="mdi:monitor-off" className={styles.noUsersIcon} />
                       <p>{copy.modals.noEndpoints}</p>
                     </div>
                   )}

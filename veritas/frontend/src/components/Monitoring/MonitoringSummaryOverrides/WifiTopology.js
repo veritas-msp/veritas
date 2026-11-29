@@ -2,10 +2,10 @@ import React, { useState, useEffect, useRef, useMemo } from "react";
 import { useTheme } from "../../../hooks/useTheme";
 import Icon from "@mdi/react";
 import { mdiOfficeBuilding } from "@mdi/js";
-import { FaWifi } from "react-icons/fa";
 import { scoreToLetter, letterToBackground } from "../../../utils/gradeUtils";
 import { computeWifiHealthScore } from "./WifiSummaryCards";
 import styles from "./TopologyCommon.module.css";
+import { WifiIcon } from "../../Misc/Icons/AppIcons";
 const DEFAULT_SERVICES = ["CPU", "RAM", "TRAFIC", "UPTIME"];
 const getEventsCountValue = (wifiData = {}) => {
   if (typeof wifiData.eventsCount === "number") {
@@ -281,7 +281,7 @@ const WifiTopology = ({ config, data, selectedSites = [] }) => {
                             height: "100%",
                           }}
                         >
-                          <FaWifi
+                          <WifiIcon
                             style={{
                               fontSize: "1.2rem",
                               color: !isMapped

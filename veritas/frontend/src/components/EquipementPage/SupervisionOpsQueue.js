@@ -1,6 +1,6 @@
 import { Icon } from "@iconify/react";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { FaChevronLeft, FaChevronRight } from "react-icons/fa";
+
 import { UiKitCrmListToolbar, UiKitEmptyState, UiKitScrollFadeShell } from "../UiKit";
 import { cycleSortState } from "../Misc/SortableHeader/cycleSortState";
 import SmartTooltip from "../SmartTooltip";
@@ -13,6 +13,7 @@ import { formatEquipmentDetailRelative } from "./equipmentDetailPageI18n";
 import { SUPERVISION_FAMILIES } from "./supervisionAlertRulesConfig";
 import layout from "../EnterprisesPage/EnterprisesPage.module.css";
 import styles from "./SupervisionOpsQueue.module.css";
+import { ChevronLeftIcon, ChevronRightIcon } from "../Misc/Icons/AppIcons";
 
 const FAMILY_BY_KEY = new Map(SUPERVISION_FAMILIES.map((f) => [f.key, f]));
 
@@ -1435,7 +1436,7 @@ export default function SupervisionOpsQueue({
                       disabled={currentPage <= 1}
                       aria-label={common.prevPage}
                     >
-                      <FaChevronLeft />
+                      <ChevronLeftIcon />
                     </button>
                   </SmartTooltip>
                   <span className={layout.paginationInfo}>
@@ -1449,7 +1450,7 @@ export default function SupervisionOpsQueue({
                       disabled={currentPage >= totalPages}
                       aria-label={common.nextPage}
                     >
-                      <FaChevronRight />
+                      <ChevronRightIcon />
                     </button>
                   </SmartTooltip>
                 </div>

@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 import { Icon } from "@iconify/react";
-import { FaTimes } from "react-icons/fa";
 import {
   buildDefaultExclusionCriterion,
   CRITERION_FIELD_OPTIONS,
@@ -9,6 +8,7 @@ import {
 } from "../AdminPage/ingestionRuleConstants";
 import layout from "../EnterprisesPage/EnterpriseFormModal.module.css";
 import styles from "./TicketExclusionModal.module.css";
+import { CloseIcon } from "../Misc/Icons/AppIcons";
 export function buildExclusionDraftFromTicket(ticket, requesterEmail = "") {
   const ticketNumber = ticket?.ticket_number || ticket?.id || "-";
   const title = String(ticket?.title || "").trim();
@@ -161,7 +161,7 @@ export default function TicketExclusionModal({
             disabled={saving}
             aria-label="Close"
           >
-            <FaTimes />
+            <CloseIcon />
           </button>
         </header>
 

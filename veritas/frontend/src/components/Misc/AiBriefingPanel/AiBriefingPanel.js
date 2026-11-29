@@ -1,13 +1,13 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 import { Icon } from "@iconify/react";
-import { FaTimes } from "react-icons/fa";
 import { toast } from "react-toastify";
 import { fetchAiBriefings, fetchAiStatus } from "../../../api/ai";
 import { useAppLocale } from "../../../hooks/useAppGeneralSettings";
 import { getUserSetting } from "../../../api/userSettings";
 import modalLayout from "../../EnterprisesPage/EnterpriseFormModal.module.css";
 import styles from "./AiBriefingPanel.module.css";
+import { CloseIcon } from "../Icons/AppIcons";
 
 const PANEL_COPY = {
   fr: {
@@ -448,7 +448,7 @@ export default function AiBriefingPanel({
                         onClick={closeModal}
                         aria-label={copy.closeAria}
                       >
-                        <FaTimes />
+                        <CloseIcon />
                       </button>
                     </div>
                   </header>

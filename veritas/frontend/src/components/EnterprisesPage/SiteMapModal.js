@@ -1,12 +1,12 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Icon } from "@iconify/react";
-import { FaTimes } from "react-icons/fa";
 import { buildOpenStreetMapUrl, buildOsmEmbedUrl } from "../../utils/clientSites";
 import { useAppLocale } from "../../hooks/useAppGeneralSettings";
 import { interpolate } from "../../i18n/translate";
 import { getSitesModalCopy } from "./sitesModalI18n";
 import styles from "./SiteMapModal.module.css";
+import { CloseIcon } from "../Misc/Icons/AppIcons";
 
 const CLOSE_MS = 180;
 
@@ -79,7 +79,7 @@ export default function SiteMapModal({ latitude, longitude, label = "", address 
             onClick={requestClose}
             aria-label={editor.closeMap}
           >
-            <FaTimes />
+            <CloseIcon />
           </button>
         </header>
 

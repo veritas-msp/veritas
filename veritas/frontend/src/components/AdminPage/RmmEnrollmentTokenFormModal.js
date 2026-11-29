@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 import { Icon } from "@iconify/react";
-import { FaTimes } from "react-icons/fa";
 import { getLocalizedTokenFormSections } from "./adminRmmI18n";
 import {
   RMM_TOKEN_EXPIRE_PRESETS,
@@ -10,6 +9,7 @@ import {
 } from "./rmmTokenConstants";
 import layout from "../EnterprisesPage/EnterpriseFormModal.module.css";
 import formStyles from "./IngestionRuleFormModal.module.css";
+import { CloseIcon } from "../Misc/Icons/AppIcons";
 export default function RmmEnrollmentTokenFormModal({
   open,
   copy,
@@ -203,7 +203,7 @@ export default function RmmEnrollmentTokenFormModal({
             disabled={saving}
             aria-label={copy.common.close}
           >
-            <FaTimes />
+            <CloseIcon />
           </button>
         </header>
 

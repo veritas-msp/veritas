@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
-import { FaTimes } from "react-icons/fa";
 import { Icon } from "@iconify/react";
 import { toast } from "react-toastify";
 import {
@@ -14,6 +13,7 @@ import { normalizeEmojiName } from "./knowledgeEmojiHelpers";
 import { STANDARD_EMOJI_SECTIONS } from "./knowledgeStandardEmojis";
 import formStyles from "../EnterprisesPage/EnterpriseFormModal.module.css";
 import styles from "./knowledgeBase.module.css";
+import { CloseIcon } from "../Misc/Icons/AppIcons";
 
 const SECTION_META = {
   custom: { icon: "mdi:star-outline" },
@@ -233,7 +233,7 @@ export default function KnowledgeEmojiModal({
             onClick={onClose}
             aria-label={copy.modalCancel}
           >
-            <FaTimes />
+            <CloseIcon />
           </button>
         </header>
 

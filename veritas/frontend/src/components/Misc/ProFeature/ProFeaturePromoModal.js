@@ -1,11 +1,11 @@
 import { createPortal } from "react-dom";
 import { useMemo } from "react";
 import { Icon } from "@iconify/react";
-import { FaTimes } from "react-icons/fa";
 import ProFeatureBadge from "./ProFeatureBadge";
 import { useAppLocale } from "../../../hooks/useAppGeneralSettings";
 import { getLocalizedProFeaturePromo, getProFeaturePromoModalCopy } from "./proFeaturePromoI18n";
 import styles from "./ProFeaturePromoModal.module.css";
+import { CloseIcon } from "../Icons/AppIcons";
 export default function ProFeaturePromoModal({
   open = false,
   featureKey = null,
@@ -54,7 +54,7 @@ export default function ProFeaturePromoModal({
             onClick={onClose}
             aria-label={modalCopy.close}
           >
-            <FaTimes />
+            <CloseIcon />
           </button>
         </header>
 

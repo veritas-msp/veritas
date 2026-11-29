@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 import { Icon } from "@iconify/react";
-import { FaTimes } from "react-icons/fa";
 import { testGlobalBitdefenderIntegration } from "../../api/bitdefenderIntegration";
 import { showError } from "../../utils/toast";
 import { useAppLocale } from "../../hooks/useAppGeneralSettings";
@@ -12,6 +11,7 @@ import {
 } from "./adminIntegrationModalsI18n";
 import formStyles from "../EnterprisesPage/EnterpriseFormModal.module.css";
 import styles from "./BitdefenderIntegrationModal.module.css";
+import { CloseIcon } from "../Misc/Icons/AppIcons";
 const DEFAULT_API_URL = "https://cloudgz.gravityzone.bitdefender.com/api";
 const GRAVITYZONE_ACCOUNT_URL = "https://cloudgz.gravityzone.bitdefender.com/#!/my-account";
 const SECTION_ICONS = {
@@ -273,7 +273,7 @@ function BitdefenderTestResultModal({ result, error, onClose, copy, locale }) {
             onClick={onClose}
             aria-label={copy.closeAria}
           >
-            <FaTimes />
+            <CloseIcon />
           </button>
         </header>
 
@@ -562,7 +562,7 @@ export default function BitdefenderIntegrationModal({
               disabled={saving || testing}
               aria-label={copy.closeAria}
             >
-              <FaTimes />
+              <CloseIcon />
             </button>
           </header>
 

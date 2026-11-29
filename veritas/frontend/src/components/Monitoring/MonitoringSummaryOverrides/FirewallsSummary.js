@@ -3,13 +3,17 @@ import { useTheme } from "../../../hooks/useTheme";
 import Icon from "@mdi/react";
 import { mdiOfficeBuilding, mdiCertificate } from "@mdi/js";
 import { Icon as IconifyIcon } from "@iconify/react";
-import { BsCpu } from "react-icons/bs";
-import { PiMemory, PiListMagnifyingGlassLight } from "react-icons/pi";
-import { TbClockUp } from "react-icons/tb";
-import { MdOutlineWifiTetheringError, MdOutlineNetworkCheck } from "react-icons/md";
-import { FaNetworkWired } from "react-icons/fa";
 import { scoreToLetter, scoreToColor } from "../../../utils/gradeUtils";
 import styles from "./ServersSummaryCards.module.css";
+import {
+  CpuIcon,
+  MemoryIcon,
+  NetworkCheckIcon,
+  NetworkIcon,
+  SearchListIcon,
+  UptimeIcon,
+  WifiAlertIcon,
+} from "../../Misc/Icons/AppIcons";
 const defaultServices = ["CPU", "MEMOIRE", "TRAFIC", "UPTIME"];
 const availableModules = [
   "Cloud Backup",
@@ -28,10 +32,10 @@ const SERVICE_LABELS = {
   UPTIME: "Uptime",
 };
 const SERVICE_ICONS = {
-  CPU: BsCpu,
-  MEMOIRE: PiMemory,
-  TRAFIC: FaNetworkWired,
-  UPTIME: TbClockUp,
+  CPU: CpuIcon,
+  MEMOIRE: MemoryIcon,
+  TRAFIC: NetworkIcon,
+  UPTIME: UptimeIcon,
 };
 const SCORE_LABELS = {
   A: "Excellente",
@@ -641,7 +645,7 @@ const FirewallsSummary = ({ data, config, selectedSites = [] }) => {
                               {}
                               <div className={styles.compactStatsGrid2x2}>
                                 <div className={styles.compactStatCard}>
-                                  <PiListMagnifyingGlassLight size="1.5rem" color="#6b7280" />
+                                  <SearchListIcon size="1.5rem" color="#6b7280" />
                                   <span className={styles.compactStatValueNeutral}>
                                     {servicesCount}
                                   </span>
@@ -649,12 +653,12 @@ const FirewallsSummary = ({ data, config, selectedSites = [] }) => {
                                 <div className={styles.compactStatCard}>
                                   {eventsCount && eventsCount > 0 ? (
                                     <div className={styles.eventsBadge}>
-                                      <MdOutlineWifiTetheringError size="1.5rem" color="#ef4444" />
+                                      <WifiAlertIcon size="1.5rem" color="#ef4444" />
                                       <span className={styles.eventsCount}>{eventsCount}</span>
                                     </div>
                                   ) : (
                                     <div className={styles.eventsBadge}>
-                                      <MdOutlineWifiTetheringError size="1.5rem" color="#6b7280" />
+                                      <WifiAlertIcon size="1.5rem" color="#6b7280" />
                                       <span
                                         className={`${styles.eventsCount} ${styles.eventsCountZero}`}
                                       >
@@ -664,7 +668,7 @@ const FirewallsSummary = ({ data, config, selectedSites = [] }) => {
                                   )}
                                 </div>
                                 <div className={styles.compactStatCard}>
-                                  <MdOutlineNetworkCheck size="1.5rem" color="#6b7280" />
+                                  <NetworkCheckIcon size="1.5rem" color="#6b7280" />
                                   <span
                                     className={
                                       availabilityValue !== null && availabilityValue < 99
@@ -683,7 +687,7 @@ const FirewallsSummary = ({ data, config, selectedSites = [] }) => {
                               <div className={styles.modulesSummary}>
                                 <div className={styles.modulesSummaryList}>
                                   {serviceMetrics.map((service) => {
-                                    const ServiceIcon = SERVICE_ICONS[service.service] || BsCpu;
+                                    const ServiceIcon = SERVICE_ICONS[service.service] || CpuIcon;
                                     return (
                                       <div
                                         key={`${firewall.nom}-${service.label}`}

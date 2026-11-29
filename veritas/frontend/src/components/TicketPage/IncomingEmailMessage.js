@@ -1,11 +1,11 @@
 import { useEffect, useId, useState } from "react";
 import { createPortal } from "react-dom";
 import { Icon } from "@iconify/react";
-import { FaTimes } from "react-icons/fa";
 import API_BASE_URL from "../../config";
 import { sanitizeHtml, TICKET_COMMENT_CONFIG } from "../../utils/sanitizeHtml";
 import { buildIncomingEmailPreview, contentLooksLikeHtml } from "../../utils/incomingEmailContent";
 import styles from "./TicketDetailPage.module.css";
+import { CloseIcon } from "../Misc/Icons/AppIcons";
 
 const BACKEND_BASE_URL = String(API_BASE_URL || "").replace(/\/api\/?$/, "");
 const INCOMING_EMAIL_HTML_CONFIG = {
@@ -266,7 +266,7 @@ export default function IncomingEmailMessage({
                   onClick={() => setOpen(false)}
                   aria-label="Close"
                 >
-                  <FaTimes />
+                  <CloseIcon />
                 </button>
               </header>
               <div className={styles.incomingEmailModalBody}>

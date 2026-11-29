@@ -1,12 +1,12 @@
 import React from "react";
 import styles from "../MonitoringSummary.module.css";
-import { IoServerSharp } from "react-icons/io5";
+import { ServerAltIcon } from "../../../Misc/Icons/AppIcons";
 export default function StorageTitle() {
   return (
     <div id="stockage-section" className={styles.storageTitleWrapper}>
       <div>
         <h2 className={styles.storageSubTitle}>
-          <IoServerSharp size="2.5rem" />
+          <ServerAltIcon size="2.5rem" />
           YOUR STORAGE
         </h2>
         <p className={styles.storageSubTitleDescription}>

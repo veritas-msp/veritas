@@ -1,11 +1,11 @@
 import { useMemo, useState, useEffect } from "react";
 import { createPortal } from "react-dom";
 import { Icon } from "@iconify/react";
-import { FaTimes } from "react-icons/fa";
 import { toast } from "react-toastify";
 import { useAppLocale } from "../../hooks/useAppGeneralSettings";
 import { getContactDetailCopy } from "./contactDetailI18n";
 import styles from "./ContactPortalPasswordModal.module.css";
+import { CloseIcon } from "../Misc/Icons/AppIcons";
 function formatContactName(contact, fallback) {
   const parts = [contact?.prenom, contact?.nom].filter(Boolean);
   return parts.join(" ").trim() || fallback;
@@ -79,7 +79,7 @@ export default function ContactPortalPasswordModal({
             disabled={saving}
             aria-label={modalCopy.close}
           >
-            <FaTimes />
+            <CloseIcon />
           </button>
         </header>
 

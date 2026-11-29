@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Icon } from "@iconify/react";
-import { FaTimes } from "react-icons/fa";
 import { toast } from "react-toastify";
 import { BtnIcon, Switch } from "./AdminUi";
 import SettingsSection from "./AdminGeneralSettingsSection";
@@ -33,6 +32,7 @@ import {
   wrapVeritasEmailPreview,
 } from "../../utils/notificationEmailPreview";
 import { getAdminNotificationCenterCopy, interpolate } from "./adminNotificationCenterI18n";
+import { CloseIcon } from "../Misc/Icons/AppIcons";
 
 function persist(nextSettings) {
   const current = getTicketAutomationConfig();
@@ -862,7 +862,7 @@ export default function AdminSystemNotifications() {
                     aria-label={copy.variables.close}
                     disabled={saving}
                   >
-                    <FaTimes />
+                    <CloseIcon />
                   </button>
                 </header>
 

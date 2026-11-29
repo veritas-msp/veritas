@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 import { Icon } from "@iconify/react";
-import { FaColumns, FaTimes } from "react-icons/fa";
 import {
   DndContext,
   KeyboardSensor,
@@ -35,6 +34,7 @@ import {
 import portalStyles from "./ClientDashboard.module.css";
 import tableStyles from "./ClientPortalTable.module.css";
 import styles from "./ClientDevicesListTab.module.css";
+import { CloseIcon, ColumnsIcon } from "../Misc/Icons/AppIcons";
 
 const COLUMNS_STORAGE_PREFIX = "veritas_portal_device_columns_v1_";
 
@@ -290,7 +290,7 @@ function ColumnsModal({
       >
         <div className={styles.modalHeader}>
           <h2 id="portal-device-columns-title" className={styles.modalTitle}>
-            <FaColumns aria-hidden />
+            <ColumnsIcon aria-hidden />
             {copy.columnsTitle}
           </h2>
           <button
@@ -299,7 +299,7 @@ function ColumnsModal({
             onClick={onClose}
             aria-label={copy.columnsClose}
           >
-            <FaTimes />
+            <CloseIcon />
           </button>
         </div>
         <div className={styles.modalBody}>
@@ -517,7 +517,7 @@ export default function ClientDevicesListTab({ categories, activeFamilyKey, onEx
               title={t.columnsBtn}
               aria-label={t.columnsBtn}
             >
-              <FaColumns aria-hidden />
+              <ColumnsIcon aria-hidden />
               <span className={styles.toolBtnLabel}>{t.columnsBtn}</span>
             </button>
             <button

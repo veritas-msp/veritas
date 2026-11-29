@@ -1,10 +1,10 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { FaPlus } from "react-icons/fa";
 import { fetchTicketTags } from "../../api/tickets";
 import { getModalDropdownZIndex } from "../../utils/dropdownPortal";
 import heroStyles from "../EnterprisesPage/EnterpriseDetailPage.module.css";
 import createStyles from "./TicketCreatePage.module.css";
+import { AddIcon } from "../Misc/Icons/AppIcons";
 
 function normalizeLabel(value) {
   return String(value || "")
@@ -271,7 +271,7 @@ export default function TicketTagSuggestField({
           disabled={disabled || !draft.trim()}
           aria-label={confirmAria}
         >
-          <FaPlus />
+          <AddIcon />
         </button>
       </form>
       {dropdownNode ? createPortal(dropdownNode, document.body) : null}

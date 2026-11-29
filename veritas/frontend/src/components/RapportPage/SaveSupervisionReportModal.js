@@ -1,9 +1,9 @@
 import { createPortal } from "react-dom";
-import { FaTimes } from "react-icons/fa";
 import { Icon } from "@iconify/react";
 import ReportSaveVisibilitySwitch from "../shared/ReportSaveVisibilitySwitch";
 import formStyles from "../EnterprisesPage/EnterpriseFormModal.module.css";
 import styles from "./SaveSupervisionReportModal.module.css";
+import { CloseIcon } from "../Misc/Icons/AppIcons";
 
 export default function SaveSupervisionReportModal({
   open,
@@ -63,7 +63,7 @@ export default function SaveSupervisionReportModal({
             aria-label="Fermer"
             title="Fermer"
           >
-            <FaTimes />
+            <CloseIcon />
           </button>
         </header>
 

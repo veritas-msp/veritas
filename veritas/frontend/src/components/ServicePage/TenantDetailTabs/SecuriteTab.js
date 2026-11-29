@@ -1,5 +1,4 @@
 ﻿import React, { useMemo, useState, useEffect } from "react";
-import { FaChevronLeft, FaChevronRight } from "react-icons/fa6";
 import API_BASE_URL from "../../../config";
 import { sanitizeRemediationHtml } from "../../../utils/sanitizeHtml";
 import styles from "../TenantDetailPage.module.css";
@@ -8,6 +7,7 @@ import {
   MonitoringStepTableWrap,
   MonitoringPagedBlock,
 } from "../../RapportPage/monitoring/MonitoringStepLayout";
+import { ChevronLeftIcon, ChevronRightIcon } from "../../Misc/Icons/AppIcons";
 function isLikelyServiceAccountFromUser(user) {
   const name = (user.name || user.displayName || "").toString();
   const upn = (user.userPrincipalName || user.email || "").toString();
@@ -489,7 +489,7 @@ export default function SecuriteTab({
           disabled={recPage <= 1}
           aria-label="Previous page"
         >
-          <FaChevronLeft />
+          <ChevronLeftIcon />
         </button>
         <span className={styles.paginationInfo}>
           Page {recPage} / {recTotalPages}
@@ -501,7 +501,7 @@ export default function SecuriteTab({
           disabled={recPage >= recTotalPages}
           aria-label="Next page"
         >
-          <FaChevronRight />
+          <ChevronRightIcon />
         </button>
       </div>
     ) : null;

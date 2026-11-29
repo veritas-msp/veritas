@@ -21,26 +21,7 @@ import CheckMKMonitoringStatusBadge, {
   isCheckMKMappableType,
 } from "./CheckMKMonitoringStatusBadge";
 import styles from "./EquipmentPage.module.css";
-import {
-  FaTimes,
-  FaServer,
-  FaNetworkWired,
-  FaWifi,
-  FaShieldAlt,
-  FaHdd,
-  FaGlobe,
-  FaCube,
-  FaFileExport,
-  FaColumns,
-  FaChevronUp,
-  FaChevronLeft,
-  FaChevronRight,
-  FaTh,
-  FaList,
-  FaCamera,
-  FaSync,
-  FaDesktop,
-} from "react-icons/fa";
+
 import { Icon } from "@iconify/react";
 import { toast } from "react-toastify";
 import SortIcon from "../Misc/SortableHeader/SortIcon";
@@ -181,6 +162,27 @@ import {
   normalizeEquipmentColumnPrefs,
   resolveVisibleColumnKeys,
 } from "./equipmentTableColumns";
+import {
+  CameraIcon,
+  ChevronLeftIcon,
+  ChevronRightIcon,
+  ChevronUpIcon,
+  CloseIcon,
+  ColumnsIcon,
+  CubeIcon,
+  DesktopIcon,
+  ExportFileIcon,
+  GlobeIcon,
+  GridIcon,
+  HardDiskIcon,
+  ListIcon,
+  NetworkIcon,
+  RefreshIcon,
+  ServerIcon,
+  ShieldIcon,
+  WifiIcon,
+} from "../Misc/Icons/AppIcons";
+
 function formatComputerTypeDisplay(value, locale) {
   const key = canonicalizeComputerType(value);
   if (!key) return "";
@@ -2876,19 +2878,19 @@ const EquipmentPage = forwardRef(function EquipmentPage(
   };
   const getTypeIcon = (type) => {
     const icons = {
-      Ordinateurs: FaDesktop,
-      Servers: FaServer,
-      Storage: FaHdd,
-      Firewalls: FaShieldAlt,
-      Switch: FaNetworkWired,
-      BorneWifi: FaWifi,
-      Alimentation: FaCube,
-      Routeur: FaNetworkWired,
-      TOIP: FaCube,
-      Internet: FaGlobe,
-      "Security camera": FaCamera,
+      Ordinateurs: DesktopIcon,
+      Servers: ServerIcon,
+      Storage: HardDiskIcon,
+      Firewalls: ShieldIcon,
+      Switch: NetworkIcon,
+      BorneWifi: WifiIcon,
+      Alimentation: CubeIcon,
+      Routeur: NetworkIcon,
+      TOIP: CubeIcon,
+      Internet: GlobeIcon,
+      "Security camera": CameraIcon,
     };
-    return icons[type] || FaServer;
+    return icons[type] || ServerIcon;
   };
   const renderFirewallBrandIcon = (equipment, { card = false } = {}) => (
     <FirewallBrandIcon
@@ -4296,7 +4298,7 @@ const EquipmentPage = forwardRef(function EquipmentPage(
                 disabled={page <= 1}
                 aria-label={embeddedCopy.prevPage}
               >
-                <FaChevronLeft />
+                <ChevronLeftIcon />
               </button>
             </SmartTooltip>
             <span className={pagStyles.paginationInfo}>
@@ -4313,7 +4315,7 @@ const EquipmentPage = forwardRef(function EquipmentPage(
                 disabled={page >= totalPages}
                 aria-label={embeddedCopy.nextPage}
               >
-                <FaChevronRight />
+                <ChevronRightIcon />
               </button>
             </SmartTooltip>
           </div>
@@ -4519,7 +4521,7 @@ const EquipmentPage = forwardRef(function EquipmentPage(
               onClick={() => setSearchQuery("")}
               aria-label={embeddedCopy.clearSearchAria}
             >
-              <FaTimes aria-hidden />
+              <CloseIcon aria-hidden />
             </button>
           ) : null}
         </div>
@@ -4731,7 +4733,7 @@ const EquipmentPage = forwardRef(function EquipmentPage(
                                   className={styles.mkAlertPillClear}
                                   onClick={() => setMkStatusFilter(null)}
                                 >
-                                  <FaTimes /> Show all
+                                  <CloseIcon /> Show all
                                 </button>
                               )}
                             </div>
@@ -4743,7 +4745,7 @@ const EquipmentPage = forwardRef(function EquipmentPage(
                                 disabled={mkBulkSyncing}
                                 title="Synchronize all mapped devices with CheckMK"
                               >
-                                <FaSync
+                                <RefreshIcon
                                   className={mkBulkSyncing ? styles.mkAlertSyncSpin : undefined}
                                 />
                                 {mkBulkSyncing
@@ -4877,7 +4879,7 @@ const EquipmentPage = forwardRef(function EquipmentPage(
                                       className={styles.exportButton}
                                       onClick={() => exportToCSV(sortedList, type, columns)}
                                     >
-                                      <FaFileExport />
+                                      <ExportFileIcon />
                                     </button>
                                   </SmartTooltip>
                                   <SmartTooltip as="span" content="Edit columns">
@@ -4885,7 +4887,7 @@ const EquipmentPage = forwardRef(function EquipmentPage(
                                       className={styles.columnsButton}
                                       onClick={() => setColumnsComingSoonModal(true)}
                                     >
-                                      <FaColumns />
+                                      <ColumnsIcon />
                                     </button>
                                   </SmartTooltip>
                                   <SmartTooltip as="span" content="Vue tableau">
@@ -4898,7 +4900,7 @@ const EquipmentPage = forwardRef(function EquipmentPage(
                                         }))
                                       }
                                     >
-                                      <FaList />
+                                      <ListIcon />
                                     </button>
                                   </SmartTooltip>
                                   <SmartTooltip as="span" content="Vue cartes">
@@ -4911,7 +4913,7 @@ const EquipmentPage = forwardRef(function EquipmentPage(
                                         }))
                                       }
                                     >
-                                      <FaTh />
+                                      <GridIcon />
                                     </button>
                                   </SmartTooltip>
                                 </div>
@@ -6614,7 +6616,7 @@ const EquipmentPage = forwardRef(function EquipmentPage(
           <div className={styles.modalContent} onClick={(e) => e.stopPropagation()}>
             <div className={styles.modalHeader}>
               <h2 className={styles.modalTitle}>
-                <FaColumns className={styles.modalIcon} />
+                <ColumnsIcon className={styles.modalIcon} />
                 Edit columns
               </h2>
               <button
@@ -6622,7 +6624,7 @@ const EquipmentPage = forwardRef(function EquipmentPage(
                 onClick={() => setColumnsComingSoonModal(false)}
                 title="Close"
               >
-                <FaTimes />
+                <CloseIcon />
               </button>
             </div>
             <div className={styles.modalBody}>
@@ -6673,7 +6675,7 @@ const EquipmentPage = forwardRef(function EquipmentPage(
           <div className={styles.modalContent} onClick={(e) => e.stopPropagation()}>
             <div className={styles.modalHeader}>
               <h2 className={styles.modalTitle}>
-                <FaColumns className={styles.modalIcon} />
+                <ColumnsIcon className={styles.modalIcon} />
                 Colonnes visibles - {columnModalOpen.type}
               </h2>
               <button
@@ -6686,7 +6688,7 @@ const EquipmentPage = forwardRef(function EquipmentPage(
                 }
                 title="Close"
               >
-                <FaTimes />
+                <CloseIcon />
               </button>
             </div>
             <div className={styles.modalBody}>
@@ -6921,7 +6923,7 @@ const EquipmentPage = forwardRef(function EquipmentPage(
           title="Remonter en haut"
           aria-label="Remonter en haut de la page"
         >
-          <FaChevronUp />
+          <ChevronUpIcon />
         </button>
       ) : null}
     </>

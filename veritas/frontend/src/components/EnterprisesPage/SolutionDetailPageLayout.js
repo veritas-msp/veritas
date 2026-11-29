@@ -1,11 +1,11 @@
 import { useEffect, useLayoutEffect, useState } from "react";
 import { Icon } from "@iconify/react";
-import { FaArrowLeft } from "react-icons/fa";
 import mspStyles from "../CybersecuritePage/CybersecuritePage.module.css";
 import layout from "./EnterprisesPage.module.css";
 import enterpriseStyles from "./EnterpriseDetailPage.module.css";
 import { uiKitLayoutsStyles as finderKit, useFinderNavIndicator } from "../UiKit";
 import styles from "./SolutionDetailPageLayout.module.css";
+import { ArrowLeftIcon } from "../Misc/Icons/AppIcons";
 
 const BRAND_MARK = {
   gravityzone: styles.brandMarkGravityZone,
@@ -214,7 +214,7 @@ export default function SolutionDetailPageLayout({
                     aria-label={backLabel}
                     title={backLabel}
                   >
-                    <FaArrowLeft aria-hidden />
+                    <ArrowLeftIcon aria-hidden />
                   </button>
                 ) : null}
                 {showBrand ? (

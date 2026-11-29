@@ -1,11 +1,11 @@
 import { useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 import { Icon } from "@iconify/react";
-import { FaTimes } from "react-icons/fa";
 import { bulkUpdatePrestataires } from "../../api/prestataires";
 import { useAppLocale } from "../../hooks/useAppGeneralSettings";
 import { getPrestatairePageCopy } from "./prestatairePageI18n";
 import styles from "../EnterprisesPage/EnterpriseDeleteModal.module.css";
+import { CloseIcon } from "../Misc/Icons/AppIcons";
 
 export default function PrestataireBulkDeleteModal({
   open,
@@ -70,7 +70,7 @@ export default function PrestataireBulkDeleteModal({
             disabled={saving}
             aria-label={copy.close}
           >
-            <FaTimes />
+            <CloseIcon />
           </button>
         </header>
 

@@ -1,13 +1,13 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 import { Icon } from "@iconify/react";
-import { FaTimes } from "react-icons/fa";
 import API_BASE_URL from "../../config";
 import { updateEquipmentHycuMapping } from "../../api/equipment";
 import { showError, showSuccess } from "../../utils/toast";
 import { useAppLocale } from "../../hooks/useAppGeneralSettings";
 import formStyles from "./EnterpriseFormModal.module.css";
 import modalStyles from "./BackupConfigModal.module.css";
+import { CloseIcon } from "../Misc/Icons/AppIcons";
 
 async function fetchHycuJobs(search = "") {
   const params = new URLSearchParams();
@@ -211,7 +211,7 @@ export default function HycuJobMappingModal({
               disabled={saving}
               aria-label={copy.closeAria}
             >
-              <FaTimes />
+              <CloseIcon />
             </button>
           </header>
           <div className={formStyles.bodySingle}>

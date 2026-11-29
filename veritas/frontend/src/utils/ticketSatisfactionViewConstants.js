@@ -14,7 +14,7 @@ export const TICKET_SATISFACTION_VIEWS = [
   {
     id: TICKET_SATISFACTION_VIEW_IDS.ALL,
     name: "All customer feedback",
-    icon: "mdi:star-multiple-outline",
+    icon: "mdi:star-box-multiple-outline",
     description: "All customer feedback across tickets",
     scope: "all",
     adminOnly: true,

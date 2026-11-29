@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Icon } from "@iconify/react";
-import { FaTimes } from "react-icons/fa";
 import { toast } from "react-toastify";
 import { Switch } from "./AdminUi";
 import {
@@ -28,6 +27,7 @@ import {
   renderNotificationTemplate,
   wrapVeritasEmailPreview,
 } from "../../utils/notificationEmailPreview";
+import { CloseIcon } from "../Misc/Icons/AppIcons";
 function EmailChipField({ emails, inputValue, onInputChange, onAdd, onRemove, placeholder }) {
   return (
     <div className={styles.emailChipField}>
@@ -949,7 +949,7 @@ export default function NotificationEventFormModal({
         <header className={layout.header}>
           <div className={layout.headerMain}>
             <div className={layout.headerIconWrap} aria-hidden>
-              <Icon icon={isCreate ? "mdi:bell-plus-outline" : "mdi:bell-edit-outline"} />
+              <Icon icon={isCreate ? "mdi:bell-plus-outline" : "mdi:bell-cog-outline"} />
             </div>
             <div className={layout.headerText}>
               <p className={layout.eyebrow}>Notifications</p>
@@ -966,7 +966,7 @@ export default function NotificationEventFormModal({
             disabled={saving}
             aria-label="Close"
           >
-            <FaTimes />
+            <CloseIcon />
           </button>
         </header>
 

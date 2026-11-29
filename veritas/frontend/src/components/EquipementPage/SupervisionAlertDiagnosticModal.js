@@ -1,9 +1,9 @@
 import { useEffect, useState } from "react";
 import { Icon } from "@iconify/react";
-import { FaTimes } from "react-icons/fa";
 import { fetchSupervisionAlertDiagnostic } from "../../api/supervisionAlerts";
 import { formatEquipmentDetailRelative } from "./equipmentDetailPageI18n";
 import styles from "./SupervisionAlertDiagnosticModal.module.css";
+import { CloseIcon } from "../Misc/Icons/AppIcons";
 
 function Row({ label, children }) {
   if (children == null || children === "") return null;
@@ -68,7 +68,7 @@ export default function SupervisionAlertDiagnosticModal({ open, alertId, locale,
             onClick={onClose}
             aria-label={copy?.close || "Close"}
           >
-            <FaTimes />
+            <CloseIcon />
           </button>
         </header>
         <div className={styles.body}>

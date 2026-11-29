@@ -1,10 +1,10 @@
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { Icon } from "@iconify/react";
-import { FaTimes } from "react-icons/fa";
 import layout from "../EnterprisesPage/EnterpriseFormModal.module.css";
 import exclusionStyles from "./TicketExclusionModal.module.css";
 import reminderStyles from "./TicketReminderModal.module.css";
+import { CloseIcon } from "../Misc/Icons/AppIcons";
 export default function TicketReopenModal({
   open,
   ticket,
@@ -73,7 +73,7 @@ export default function TicketReopenModal({
             disabled={saving}
             aria-label={copy.closeAria}
           >
-            <FaTimes />
+            <CloseIcon />
           </button>
         </header>
 

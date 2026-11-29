@@ -1,10 +1,10 @@
 import { createPortal } from "react-dom";
 import { useEffect, useState } from "react";
 import { Icon } from "@iconify/react";
-import { FaTimes } from "react-icons/fa";
 import modalLayout from "../EnterprisesPage/EnterpriseFormModal.module.css";
 import periodStyles from "./DashboardPeriodModal.module.css";
 import styles from "./DashboardPage.module.css";
+import { CloseIcon } from "../Misc/Icons/AppIcons";
 
 const CATEGORY_KEYS = ["support", "devices", "enterprise", "knowledge"];
 
@@ -88,7 +88,7 @@ export default function DashboardExportModal({
             disabled={saving}
             aria-label={modal.closeAria}
           >
-            <FaTimes />
+            <CloseIcon />
           </button>
         </header>
         <div className={periodStyles.modalBody}>

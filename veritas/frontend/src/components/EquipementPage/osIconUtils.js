@@ -23,15 +23,15 @@ export function getOsIconName(osLabel, { withFallback = false } = {}) {
   if (osRaw.includes("debian")) return "logos:debian";
   if (osRaw.includes("ubuntu")) return "logos:ubuntu";
   if (osRaw.includes("rocky")) return "logos:rocky-linux-icon";
-  if (osRaw.includes("alma")) return "logos:almalinux";
+  if (osRaw.includes("alma")) return "simple-icons:almalinux";
   if (osRaw.includes("centos")) return "logos:centos";
   if (osRaw.includes("red hat") || osRaw.includes("rhel")) return "logos:redhat-icon";
   if (osRaw.includes("oracle")) return "logos:oracle";
   if (osRaw.includes("suse") || osRaw.includes("opensuse")) return "logos:suse";
   if (osRaw.includes("arch")) return "logos:archlinux";
   if (osRaw.includes("fedora")) return "logos:fedora";
-  if (osRaw.includes("freebsd")) return "logos:freebsd-icon";
-  if (osRaw.includes("proxmox")) return "logos:proxmox";
+  if (osRaw.includes("freebsd")) return "logos:freebsd";
+  if (osRaw.includes("proxmox")) return "simple-icons:proxmox";
   if (osRaw.includes("hyper-v")) return "mdi:microsoft-windows";
   if (
     osRaw.includes("esxi") ||

@@ -2,9 +2,9 @@ import React, { useState, useEffect, useRef, useMemo } from "react";
 import { useTheme } from "../../../hooks/useTheme";
 import Icon from "@mdi/react";
 import { mdiOfficeBuilding } from "@mdi/js";
-import { HardDrive } from "lucide-react";
 import { scoreToLetter, letterToBackground } from "../../../utils/gradeUtils";
 import styles from "./TopologyCommon.module.css";
+import { HardDiskIcon } from "../../Misc/Icons/AppIcons";
 const DEFAULT_SERVICES = ["CPU", "MEMOIRE", "DISQUE", "UPTIME"];
 const computeStorageHealthScore = (storageName, storageConfig, storageData = {}) => {
   const isMapped = Boolean(storageConfig?.checkmk_host_name);
@@ -514,7 +514,7 @@ const StorageTopology = ({ config, data, selectedSites = [] }) => {
                                   height: "100%",
                                 }}
                               >
-                                <HardDrive size={20} color={iconColor} />
+                                <HardDiskIcon size={20} color={iconColor} />
                               </div>
                             </foreignObject>
 

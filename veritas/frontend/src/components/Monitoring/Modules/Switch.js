@@ -1,5 +1,5 @@
 import React, { useEffect, useState, useCallback, useRef } from "react";
-import { FaNetworkWired, FaSync } from "react-icons/fa";
+
 import { Icon as IconifyIcon } from "@iconify/react";
 import styles from "./Switch.module.css";
 import commonStyles from "./ModuleCommon.module.css";
@@ -9,6 +9,8 @@ import { getCheckMKReportPeriodData } from "../../../api/checkmkReportPeriod";
 import { toast } from "react-toastify";
 import { scoreToLetter, scoreToColor, letterToScore } from "../../../utils/gradeUtils";
 import LetterScale from "../common/LetterScale";
+import { NetworkIcon, RefreshIcon } from "../../Misc/Icons/AppIcons";
+
 const toastOptions = {
   position: "bottom-right",
   autoClose: 3000,
@@ -934,7 +936,7 @@ const Switch = ({ config, setConfig, data, setData, onSyncAllCheckMKReady }) => 
                         <div className={styles.headerLeft}>
                           <div className={styles.switchInfo}>
                             <h3 className={styles.switchName}>
-                              <FaNetworkWired
+                              <NetworkIcon
                                 style={{
                                   marginRight: "0.5rem",
                                   fontSize: "1.2rem",
@@ -1309,7 +1311,7 @@ const Switch = ({ config, setConfig, data, setData, onSyncAllCheckMKReady }) => 
                                     </div>
                                   ) : loadingCheckMK[sw.nom] ? (
                                     <div className={styles.loadingRow}>
-                                      <FaSync className={styles.loadingIconSmall} />
+                                      <RefreshIcon className={styles.loadingIconSmall} />
                                       Loading...
                                     </div>
                                   ) : (
@@ -1384,7 +1386,7 @@ const Switch = ({ config, setConfig, data, setData, onSyncAllCheckMKReady }) => 
                                     </div>
                                   ) : loadingCheckMK[sw.nom] ? (
                                     <div className={styles.loadingRow}>
-                                      <FaSync className={styles.loadingIconSmall} />
+                                      <RefreshIcon className={styles.loadingIconSmall} />
                                       Loading...
                                     </div>
                                   ) : (
@@ -1454,7 +1456,7 @@ const Switch = ({ config, setConfig, data, setData, onSyncAllCheckMKReady }) => 
                                     </div>
                                   ) : loadingCheckMK[sw.nom] ? (
                                     <div className={styles.loadingRow}>
-                                      <FaSync className={styles.loadingIconSmall} />
+                                      <RefreshIcon className={styles.loadingIconSmall} />
                                       Loading...
                                     </div>
                                   ) : (

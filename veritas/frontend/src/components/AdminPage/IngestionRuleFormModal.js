@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 import { Icon } from "@iconify/react";
-import { FaTimes } from "react-icons/fa";
 import {
   DndContext,
   KeyboardSensor,
@@ -46,6 +45,7 @@ import layout from "../EnterprisesPage/EnterpriseFormModal.module.css";
 import macroModalStyles from "./MacroFormModal.module.css";
 import viewStyles from "../TicketPage/TicketViewModal.module.css";
 import styles from "./IngestionRuleFormModal.module.css";
+import { CloseIcon } from "../Misc/Icons/AppIcons";
 function buildDefaultMailFilterRule(options = {}) {
   return {
     ...buildDefaultRule(options),
@@ -544,7 +544,7 @@ export default function IngestionRuleFormModal({
             disabled={saving}
             aria-label={copy.common.close}
           >
-            <FaTimes />
+            <CloseIcon />
           </button>
         </header>
 

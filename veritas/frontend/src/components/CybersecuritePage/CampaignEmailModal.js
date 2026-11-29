@@ -1,13 +1,13 @@
 import { useState, useMemo } from "react";
 import React from "react";
 import { Icon } from "@iconify/react";
-import { FaTimes, FaPaperPlane, FaEnvelope } from "react-icons/fa";
 import { toast } from "react-toastify";
 import API_BASE_URL from "../../config";
 import { updateCampaignStep } from "../../api/campaigns";
 import styles from "./CampaignEmailModal.module.css";
 import { useAppLocale } from "../../hooks/useAppGeneralSettings";
 import { getCampaignDetailCopy } from "./campaignDetailI18n";
+import { CloseIcon, MailIcon, SendIcon } from "../Misc/Icons/AppIcons";
 export default function CampaignEmailModal({
   step,
   campaign,
@@ -70,11 +70,11 @@ export default function CampaignEmailModal({
       <div className={styles.modalContent} onClick={(e) => e.stopPropagation()}>
         <div className={styles.modalHeader}>
           <div className={styles.modalTitle}>
-            <FaEnvelope className={styles.modalIcon} />
+            <MailIcon className={styles.modalIcon} />
             <h3>{emailCopy.title}</h3>
           </div>
           <button className={styles.closeButton} onClick={onClose} title={emailCopy.close}>
-            <FaTimes />
+            <CloseIcon />
           </button>
         </div>
 
@@ -124,7 +124,7 @@ export default function CampaignEmailModal({
 
         <div className={styles.modalFooter}>
           <button className={styles.cancelButton} onClick={onClose} disabled={sending}>
-            <FaTimes />
+            <CloseIcon />
             {emailCopy.cancel}
           </button>
           <button
@@ -139,7 +139,7 @@ export default function CampaignEmailModal({
               </>
             ) : (
               <>
-                <FaPaperPlane />
+                <SendIcon />
                 {emailCopy.send}
               </>
             )}

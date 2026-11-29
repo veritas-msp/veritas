@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Icon } from "@iconify/react";
-import { FaTimes } from "react-icons/fa";
 import { toast } from "react-toastify";
 import { Btn, BtnIcon } from "./AdminUi";
 import SettingsSection from "./AdminGeneralSettingsSection";
@@ -21,6 +20,7 @@ import {
 import layout from "../EnterprisesPage/EnterpriseFormModal.module.css";
 import formStyles from "./NotificationEventFormModal.module.css";
 import catalogStyles from "./AdminNotificationCatalog.module.css";
+import { CloseIcon } from "../Misc/Icons/AppIcons";
 
 function buildTemplateDraft() {
   return {
@@ -230,7 +230,7 @@ export default function AdminNotificationTemplates() {
                     onClick={close}
                     aria-label={copy.variables.close}
                   >
-                    <FaTimes />
+                    <CloseIcon />
                   </button>
                 </header>
                 <div

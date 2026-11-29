@@ -1,15 +1,5 @@
 import React, { useState, useMemo } from "react";
 import { Icon } from "@iconify/react";
-import {
-  FaSort,
-  FaSortUp,
-  FaSortDown,
-  FaChevronLeft,
-  FaChevronRight,
-  FaCheck,
-  FaTimes,
-  FaSearch,
-} from "react-icons/fa";
 import { toast } from "react-toastify";
 import styles from "../TenantDetailPage.module.css";
 import SmartTooltip from "../../SmartTooltip";
@@ -27,6 +17,16 @@ import {
   MonitoringStepTableWrap,
   MonitoringPagedBlock,
 } from "../../RapportPage/monitoring/MonitoringStepLayout";
+import {
+  CheckIcon,
+  ChevronLeftIcon,
+  ChevronRightIcon,
+  CloseIcon,
+  SearchIcon,
+  SortAscIcon,
+  SortDescIcon,
+  SortIcon,
+} from "../../Misc/Icons/AppIcons";
 function getMfaMethodLabel(methodType) {
   const labels = {
     microsoftauthenticatorauthenticationmethod: "Microsoft Authenticator",
@@ -151,7 +151,7 @@ const ADMIN_ROLE_ICONS = [
   },
   {
     pattern: /sharepoint\s*administrator/i,
-    icon: "mdi:sharepoint",
+    icon: "mdi:microsoft-sharepoint",
     label: "SharePoint Administrator",
   },
   {
@@ -404,7 +404,7 @@ export default function UsersTab({
   const getSortIcon = (columnKey) => {
     if (sortColumn !== columnKey) {
       return (
-        <FaSort
+        <SortIcon
           style={{
             fontSize: "0.75rem",
             opacity: 0.4,
@@ -414,7 +414,7 @@ export default function UsersTab({
       );
     }
     return sortDirection === "asc" ? (
-      <FaSortUp
+      <SortAscIcon
         style={{
           fontSize: "0.75rem",
           marginLeft: "0.25rem",
@@ -422,7 +422,7 @@ export default function UsersTab({
         }}
       />
     ) : (
-      <FaSortDown
+      <SortDescIcon
         style={{
           fontSize: "0.75rem",
           marginLeft: "0.25rem",
@@ -1024,7 +1024,7 @@ export default function UsersTab({
               <div className={styles.serviceAccountsLeft}>
                 <div className={styles.serviceAccountsSearchContainer}>
                   <div className={styles.serviceAccountsSearchBox}>
-                    <FaSearch className={styles.serviceAccountsSearchIcon} />
+                    <SearchIcon className={styles.serviceAccountsSearchIcon} />
                     <input
                       type="search"
                       name="o365-user-filter"
@@ -1054,7 +1054,7 @@ export default function UsersTab({
                         }}
                         aria-label="Clear search"
                       >
-                        <FaTimes />
+                        <CloseIcon />
                       </button>
                     )}
                   </div>
@@ -1455,7 +1455,7 @@ export default function UsersTab({
                                           alignItems: "center",
                                         }}
                                       >
-                                        <FaCheck
+                                        <CheckIcon
                                           style={{
                                             color: "#10b981",
                                             fontSize: "1rem",
@@ -1465,7 +1465,7 @@ export default function UsersTab({
                                       </span>
                                     </SmartTooltip>
                                   ) : (
-                                    <FaCheck
+                                    <CheckIcon
                                       style={{
                                         color: "#10b981",
                                         fontSize: "1rem",
@@ -1474,7 +1474,7 @@ export default function UsersTab({
                                     />
                                   )
                                 ) : (
-                                  <FaTimes
+                                  <CloseIcon
                                     style={{
                                       color: "var(--text-muted, #9ca3af)",
                                       fontSize: "1rem",
@@ -1495,7 +1495,7 @@ export default function UsersTab({
                             <td>
                               {mfaUser != null ? (
                                 hasMfa ? (
-                                  <FaCheck
+                                  <CheckIcon
                                     style={{
                                       color: "#10b981",
                                       fontSize: "1rem",
@@ -1503,7 +1503,7 @@ export default function UsersTab({
                                     title="MFA active"
                                   />
                                 ) : (
-                                  <FaTimes
+                                  <CloseIcon
                                     style={{
                                       color: "#ef4444",
                                       fontSize: "1rem",
@@ -1604,7 +1604,7 @@ export default function UsersTab({
                 disabled={safeCurrentPage === 1}
                 aria-label="Previous"
               >
-                <FaChevronLeft />
+                <ChevronLeftIcon />
               </button>
               <span className={styles.paginationInfo}>
                 Page {safeCurrentPage} / {totalPages}
@@ -1616,7 +1616,7 @@ export default function UsersTab({
                 disabled={safeCurrentPage === totalPages}
                 aria-label="Next"
               >
-                <FaChevronRight />
+                <ChevronRightIcon />
               </button>
             </div>
           )}

@@ -1,9 +1,9 @@
 import React, { useEffect } from "react";
 import { createPortal } from "react-dom";
 import { Icon } from "@iconify/react";
-import { FaTimes } from "react-icons/fa";
 import { useCommonCopy } from "../../../hooks/useCommonCopy";
 import styles from "./ConfirmModal.module.css";
+import { CloseIcon } from "../Icons/AppIcons";
 export default function ConfirmModal({
   open,
   title,
@@ -71,7 +71,7 @@ export default function ConfirmModal({
             disabled={loading}
             aria-label={copy.close}
           >
-            <FaTimes />
+            <CloseIcon />
           </button>
         </div>
         <div className={styles.footer}>

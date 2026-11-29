@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 import { Icon } from "@iconify/react";
-import { FaTimes } from "react-icons/fa";
 import { fetchTagCatalog } from "../../api/clients";
 import { fetchEquipmentTagCatalog } from "../../api/equipment";
 import { useAppLocale } from "../../hooks/useAppGeneralSettings";
@@ -17,6 +16,7 @@ import {
 import { getClientTagColorLabel, getClientTagModalCopy } from "./clientTagModalI18n";
 import formStyles from "./EnterpriseFormModal.module.css";
 import styles from "./ClientTagModal.module.css";
+import { CloseIcon } from "../Misc/Icons/AppIcons";
 
 export default function ClientTagModal({
   open = false,
@@ -166,7 +166,7 @@ export default function ClientTagModal({
             disabled={saving}
             aria-label={copy.close}
           >
-            <FaTimes />
+            <CloseIcon />
           </button>
         </header>
 

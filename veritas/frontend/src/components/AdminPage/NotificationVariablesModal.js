@@ -1,10 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Icon } from "@iconify/react";
-import { FaTimes } from "react-icons/fa";
 import { getVisibleNotificationVariableGroups } from "../../utils/notificationVariables";
 import layout from "../EnterprisesPage/EnterpriseFormModal.module.css";
 import styles from "./NotificationVariablesModal.module.css";
+import { CloseIcon } from "../Misc/Icons/AppIcons";
 
 export default function NotificationVariablesModal({
   open,
@@ -65,7 +65,7 @@ export default function NotificationVariablesModal({
             onClick={onClose}
             aria-label={closeLabel}
           >
-            <FaTimes />
+            <CloseIcon />
           </button>
         </header>
         <div className={styles.body}>

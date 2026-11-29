@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
-import { FaTimes } from "react-icons/fa";
 import { Icon } from "@iconify/react";
 import { bulkUpdateClients } from "../../api/clients";
 import { fetchActiveUsers } from "../../api/users";
@@ -21,6 +20,7 @@ import {
 } from "./enterpriseIconChoices";
 import formStyles from "./EnterpriseFormModal.module.css";
 import styles from "./EnterpriseBulkEditModal.module.css";
+import { CloseIcon } from "../Misc/Icons/AppIcons";
 
 function getCommercialUserLabel(user) {
   if (!user) return "";
@@ -220,7 +220,7 @@ export default function EnterpriseBulkEditModal({ open, onClose, clientIds = [],
             disabled={saving}
             aria-label={commonCopy.close}
           >
-            <FaTimes />
+            <CloseIcon />
           </button>
         </header>
 

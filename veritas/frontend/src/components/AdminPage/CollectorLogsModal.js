@@ -1,12 +1,12 @@
 import { useMemo } from "react";
 import { createPortal } from "react-dom";
 import { Icon } from "@iconify/react";
-import { FaTimes } from "react-icons/fa";
 import layout from "../EnterprisesPage/EnterpriseFormModal.module.css";
 import { Pagination } from "./AdminUi";
 import { useTablePagination } from "./useTablePagination";
 import { formatMailCollectDateTime, interpolate } from "./adminMailCollectI18n";
 import styles from "./CollectorLogsModal.module.css";
+import { CloseIcon } from "../Misc/Icons/AppIcons";
 const LEVEL_ICONS = {
   success: {
     icon: "mdi:check-circle-outline",
@@ -103,7 +103,7 @@ export default function CollectorLogsModal({
             onClick={onClose}
             aria-label={copy.common.close}
           >
-            <FaTimes />
+            <CloseIcon />
           </button>
         </header>
 

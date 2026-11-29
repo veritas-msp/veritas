@@ -2,10 +2,10 @@ import React, { useState, useEffect, useRef, useMemo } from "react";
 import { useTheme } from "../../../hooks/useTheme";
 import Icon from "@mdi/react";
 import { mdiOfficeBuilding } from "@mdi/js";
-import { FaServer, FaCube } from "react-icons/fa";
 import { scoreToLetter, letterToBackground } from "../../../utils/gradeUtils";
 import { computeServerHealthScore } from "./ServersSummaryCards";
 import styles from "./TopologyCommon.module.css";
+import { CubeIcon, ServerIcon } from "../../Misc/Icons/AppIcons";
 const DEFAULT_SERVICES = ["CPU", "MEMOIRE", "DISQUE", "UPTIME"];
 const getEventsCountValue = (serverData = {}) => {
   if (typeof serverData.eventsCount === "number") {
@@ -252,7 +252,7 @@ const ServersTopology = ({ config, data, selectedSites = [] }) => {
                       {}
                       {serverPositions.map((serverPos) => {
                         const { server, x: serverX, y: serverY, idx } = serverPos;
-                        const ServerIcon = server.type === "virtuel" ? FaCube : FaServer;
+                        const ServerTypeIcon = server.type === "virtuel" ? CubeIcon : ServerIcon;
                         const iconColor = theme === "dark" ? "#111827" : "#1f2937";
                         const serverData = serversData?.[server.nom] || {};
                         const eventsCount = getEventsCountValue(serverData);
@@ -306,7 +306,7 @@ const ServersTopology = ({ config, data, selectedSites = [] }) => {
                                   height: "100%",
                                 }}
                               >
-                                <ServerIcon
+                                <ServerTypeIcon
                                   style={{
                                     fontSize: "1.2rem",
                                     color: iconColor,

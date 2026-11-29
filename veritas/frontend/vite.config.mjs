@@ -1,6 +1,7 @@
 import { defineConfig, transformWithOxc } from "vite";
 import react from "@vitejs/plugin-react";
 import { VitePWA } from "vite-plugin-pwa";
+import iconBundlePlugin from "./iconBundlePlugin.mjs";
 import { readFileSync } from "node:fs";
 
 const { version: APP_VERSION } = JSON.parse(
@@ -60,6 +61,7 @@ export default defineConfig({
   },
   plugins: [
     jsxInJs,
+    iconBundlePlugin(),
     react(),
     resetServiceWorkerInDev,
     VitePWA({

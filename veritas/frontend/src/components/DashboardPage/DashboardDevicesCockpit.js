@@ -469,7 +469,7 @@ export default function DashboardDevicesCockpit({ data, copy, locale, scopeHint 
         />
         <HeroKpi
           helpAria={copy.helpAria}
-          icon="mdi:office-building-alert-outline"
+          icon="mdi:office-building-outline"
           value={formatNumber(overview.sitesAtRisk)}
           label={t.kpis.sitesAtRisk}
           hint={t.hints.sitesAtRisk}
@@ -777,7 +777,7 @@ export default function DashboardDevicesCockpit({ data, copy, locale, scopeHint 
         />
         <HeroKpi
           helpAria={copy.helpAria}
-          icon="mdi:backup-off"
+          icon="mdi:database-off-outline"
           value={formatNumber(systems.backupsFailed)}
           label={t.kpis.backupsFailed}
           hint={t.hints.backupsFailed}
@@ -1098,7 +1098,7 @@ export default function DashboardDevicesCockpit({ data, copy, locale, scopeHint 
         />
         <HeroKpi
           helpAria={copy.helpAria}
-          icon="mdi:backup-off"
+          icon="mdi:database-off-outline"
           value={formatNumber(lifecycle.withoutBackupConfig)}
           label={t.kpis.withoutBackup}
           hint={t.hints.withoutBackup}

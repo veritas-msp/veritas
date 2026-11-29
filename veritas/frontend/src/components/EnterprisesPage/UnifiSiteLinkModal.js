@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 import { Icon } from "@iconify/react";
-import { FaTimes } from "react-icons/fa";
 import {
   clearClientUnifiLink,
   fetchUnifiCarrierSubscribers,
@@ -15,6 +14,7 @@ import { showError, showSuccess } from "../../utils/toast";
 import { useAppLocale } from "../../hooks/useAppGeneralSettings";
 import formStyles from "./EnterpriseFormModal.module.css";
 import unifiStyles from "../AdminPage/UnifiIntegrationModal.module.css";
+import { CloseIcon } from "../Misc/Icons/AppIcons";
 
 const COPY = {
   fr: {
@@ -234,7 +234,7 @@ export default function UnifiSiteLinkModal({ open, clientId, onClose, onSaved })
             disabled={saving}
             aria-label={copy.closeAria}
           >
-            <FaTimes />
+            <CloseIcon />
           </button>
         </header>
 

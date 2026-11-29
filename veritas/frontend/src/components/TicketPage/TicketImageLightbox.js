@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 import { createPortal } from "react-dom";
-import { FaTimes } from "react-icons/fa";
 import styles from "./TicketDetailPage.module.css";
+import { CloseIcon } from "../Misc/Icons/AppIcons";
 
 /**
  * Full-size image preview overlay for ticket reply attachments / inline images.
@@ -39,7 +39,7 @@ export default function TicketImageLightbox({
           onClick={() => onClose?.()}
           aria-label={closeAria}
         >
-          <FaTimes aria-hidden />
+          <CloseIcon aria-hidden />
         </button>
         <img src={src} alt={alt || ""} className={styles.imageLightboxImg} />
       </div>

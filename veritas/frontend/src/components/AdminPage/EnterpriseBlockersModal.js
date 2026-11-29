@@ -1,13 +1,13 @@
 import { createPortal } from "react-dom";
 import { useEffect, useState } from "react";
 import { Icon } from "@iconify/react";
-import { FaTimes } from "react-icons/fa";
 import { getLinkedElementsSummary, getModalBlockerRows } from "./clientLinkedElementsUi";
 import { isClientDeletable } from "./clientDeletionUi";
 import { useAdminClientsCopy } from "../../hooks/useAdminCopy";
 import { useCommonCopy } from "../../hooks/useCommonCopy";
 import { useAppLocale } from "../../hooks/useAppGeneralSettings";
 import styles from "./EnterpriseBlockersModal.module.css";
+import { CloseIcon } from "../Misc/Icons/AppIcons";
 
 export default function EnterpriseBlockersModal({
   open,
@@ -63,7 +63,7 @@ export default function EnterpriseBlockersModal({
             disabled={forceDeleting}
             aria-label={modalCopy.closeAria}
           >
-            <FaTimes />
+            <CloseIcon />
           </button>
         </header>
 

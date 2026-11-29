@@ -1,7 +1,6 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Icon } from "@iconify/react";
-import { FaTimes } from "react-icons/fa";
 import { toast } from "react-toastify";
 import { creditClientSupportTickets, updateSupportCreditPack } from "../../api/clients";
 import { getClientNameWithoutCode, getClientNumber } from "../../utils/clientDisplay";
@@ -12,6 +11,7 @@ import { useAppLocale } from "../../hooks/useAppGeneralSettings";
 import { getSupportCreditFormSections, interpolate } from "./adminSupportCreditsI18n";
 import styles from "./SupportCreditPackModal.module.css";
 import NumberStepperInput from "../Misc/NumberStepperInput/NumberStepperInput";
+import { CloseIcon } from "../Misc/Icons/AppIcons";
 const EMPTY_FORM = {
   clientId: "",
   amount: "",
@@ -602,7 +602,7 @@ export default function SupportCreditPackModal({
             disabled={submitting}
             aria-label={modalCopy.closeAria}
           >
-            <FaTimes />
+            <CloseIcon />
           </button>
         </header>
 

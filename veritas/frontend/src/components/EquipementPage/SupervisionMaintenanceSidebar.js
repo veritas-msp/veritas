@@ -1,10 +1,10 @@
 import { Icon } from "@iconify/react";
 import { useMemo, useState } from "react";
-import { FaTimes } from "react-icons/fa";
 import { interpolate } from "../../i18n/translate";
 import { getFleetFamilyIcon } from "../../utils/equipmentFamilyStats";
 import MspEmptyState from "../Misc/MspEmptyState/MspEmptyState";
 import styles from "./SupervisionMaintenanceSidebar.module.css";
+import { CloseIcon } from "../Misc/Icons/AppIcons";
 
 function isMaintenanceExclusion(row) {
   if (!row || row.active === false) return false;
@@ -159,7 +159,7 @@ export default function SupervisionMaintenanceSidebar({
               onClick={() => setSearch("")}
               aria-label={copy.clearSearch || "Effacer"}
             >
-              <FaTimes />
+              <CloseIcon />
             </button>
           ) : null}
         </div>

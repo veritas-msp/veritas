@@ -1,10 +1,10 @@
 import { useMemo } from "react";
 import { createPortal } from "react-dom";
 import { Icon } from "@iconify/react";
-import { FaTimes } from "react-icons/fa";
 import { useAppFormatters, useAppLocale } from "../../hooks/useAppGeneralSettings";
 import { getVaultSecretsCopy, interpolate } from "./vaultSecretsI18n";
 import styles from "./EnterpriseDeleteModal.module.css";
+import { CloseIcon } from "../Misc/Icons/AppIcons";
 export default function VaultSecretRevokeModal({
   open,
   secret,
@@ -63,7 +63,7 @@ export default function VaultSecretRevokeModal({
             disabled={saving}
             aria-label={modalCopy.close}
           >
-            <FaTimes />
+            <CloseIcon />
           </button>
         </header>
 

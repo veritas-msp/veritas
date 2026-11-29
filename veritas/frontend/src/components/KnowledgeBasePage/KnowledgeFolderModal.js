@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
-import { FaTimes } from "react-icons/fa";
 import { Icon } from "@iconify/react";
 import { fetchClientsList, fetchContactsList } from "../../api/clients";
 import {
@@ -15,6 +14,7 @@ import KnowledgeShareForm from "./KnowledgeShareForm";
 import { resolveKnowledgeIcon } from "./knowledgeStandardEmojis";
 import formStyles from "../EnterprisesPage/EnterpriseFormModal.module.css";
 import styles from "./knowledgeBase.module.css";
+import { CloseIcon } from "../Misc/Icons/AppIcons";
 
 export default function KnowledgeFolderModal({
   open,
@@ -201,7 +201,7 @@ export default function KnowledgeFolderModal({
               onClick={onClose}
               aria-label={copy.modalCancel}
             >
-              <FaTimes />
+              <CloseIcon />
             </button>
           </header>
 

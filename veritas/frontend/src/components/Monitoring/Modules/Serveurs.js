@@ -1,13 +1,5 @@
 import React, { useState, useEffect, useRef, useCallback } from "react";
-import {
-  FaWindows,
-  FaLinux,
-  FaSync,
-  FaExclamationCircle,
-  FaServer,
-  FaCube,
-  FaLink,
-} from "react-icons/fa";
+
 import { Icon as IconifyIcon } from "@iconify/react";
 import styles from "./Serveurs.module.css";
 import commonStyles from "./ModuleCommon.module.css";
@@ -18,6 +10,16 @@ import { scoreToLetter, scoreToColor, letterToScore } from "../../../utils/grade
 import LetterScale from "../common/LetterScale";
 import CheckMKMappingModal from "../../AdminPage/MonitoringClientSkeleton/ClientSteps/CheckMKMappingModal";
 import { SERVER_ROLE_OPTIONS } from "../../EquipementPage/constants/serverRoleOptions";
+import {
+  AlertCircleIcon,
+  CubeIcon,
+  LinkIcon,
+  LinuxIcon,
+  RefreshIcon,
+  ServerIcon,
+  WindowsIcon,
+} from "../../Misc/Icons/AppIcons";
+
 const toastOptions = {
   position: "bottom-right",
   autoClose: 3000,
@@ -599,7 +601,7 @@ const Servers = ({ config, setConfig, data, setData, onSyncAllCheckMKReady }) =>
     if (!systeme) return null;
     const systemeLower = systeme.toLowerCase();
     if (systemeLower.includes("windows")) {
-      return <FaWindows className={styles.osIcon} />;
+      return <WindowsIcon className={styles.osIcon} />;
     }
     if (
       systemeLower.includes("linux") ||
@@ -618,7 +620,7 @@ const Servers = ({ config, setConfig, data, setData, onSyncAllCheckMKReady }) =>
       systemeLower.includes("citrix xenserver") ||
       systemeLower.includes("microsoft hyper-v")
     ) {
-      return <FaLinux className={styles.osIcon} />;
+      return <LinuxIcon className={styles.osIcon} />;
     }
     return null;
   };
@@ -1748,11 +1750,11 @@ const Servers = ({ config, setConfig, data, setData, onSyncAllCheckMKReady }) =>
                                 <span className={styles.serverNameSection}>
                                   <span className={styles.iconWrapper}>
                                     {isPhysical ? (
-                                      <FaServer
+                                      <ServerIcon
                                         className={`${styles.osIcon} ${styles.serverIconPhysical}`}
                                       />
                                     ) : (
-                                      <FaCube
+                                      <CubeIcon
                                         className={`${styles.osIcon} ${styles.serverIconVirtual}`}
                                       />
                                     )}
@@ -2035,7 +2037,9 @@ const Servers = ({ config, setConfig, data, setData, onSyncAllCheckMKReady }) =>
                                               >
                                                 {isLoading && (
                                                   <div className={styles.loadingCenter}>
-                                                    <FaSync className={styles.loadingSyncIcon} />
+                                                    <RefreshIcon
+                                                      className={styles.loadingSyncIcon}
+                                                    />
                                                     Synchronization...
                                                   </div>
                                                 )}
@@ -2238,7 +2242,9 @@ const Servers = ({ config, setConfig, data, setData, onSyncAllCheckMKReady }) =>
                                                     </div>
                                                   ) : loadingCheckMK[srv.nom] ? (
                                                     <div className={styles.loadingRow}>
-                                                      <FaSync className={styles.loadingIconSmall} />
+                                                      <RefreshIcon
+                                                        className={styles.loadingIconSmall}
+                                                      />
                                                       Loading...
                                                     </div>
                                                   ) : (
@@ -2322,7 +2328,9 @@ const Servers = ({ config, setConfig, data, setData, onSyncAllCheckMKReady }) =>
                                                     </div>
                                                   ) : loadingCheckMK[srv.nom] ? (
                                                     <div className={styles.loadingRow}>
-                                                      <FaSync className={styles.loadingIconSmall} />
+                                                      <RefreshIcon
+                                                        className={styles.loadingIconSmall}
+                                                      />
                                                       Loading...
                                                     </div>
                                                   ) : (
@@ -2400,7 +2408,9 @@ const Servers = ({ config, setConfig, data, setData, onSyncAllCheckMKReady }) =>
                                                     </div>
                                                   ) : loadingCheckMK[srv.nom] ? (
                                                     <div className={styles.loadingRow}>
-                                                      <FaSync className={styles.loadingIconSmall} />
+                                                      <RefreshIcon
+                                                        className={styles.loadingIconSmall}
+                                                      />
                                                       Loading...
                                                     </div>
                                                   ) : (
@@ -2567,7 +2577,7 @@ const Servers = ({ config, setConfig, data, setData, onSyncAllCheckMKReady }) =>
                             {}
                             <div className={styles.viewTabsContainer}>
                               {hasWarningOrCritical(srv.nom) && (
-                                <FaExclamationCircle className={styles.problemIcon} />
+                                <AlertCircleIcon className={styles.problemIcon} />
                               )}
                               <button
                                 onClick={() => {
@@ -3305,7 +3315,7 @@ const Servers = ({ config, setConfig, data, setData, onSyncAllCheckMKReady }) =>
                           }
                         }}
                       >
-                        <FaLink size={14} />
+                        <LinkIcon size={14} />
                         {(() => {
                           const mapping = editingServer.id
                             ? getCheckMKMapping(editingServer.id)

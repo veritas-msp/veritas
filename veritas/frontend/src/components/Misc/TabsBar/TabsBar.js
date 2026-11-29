@@ -1,6 +1,5 @@
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { FaTimes } from "react-icons/fa";
 import { Icon } from "@iconify/react";
 import {
   DndContext,
@@ -25,6 +24,7 @@ import { useAppLocale } from "../../../hooks/useAppGeneralSettings";
 import { useCommonCopy } from "../../../hooks/useCommonCopy";
 import { interpolate } from "../../../i18n/translate";
 import styles from "./TabsBar.module.css";
+import { CloseIcon } from "../Icons/AppIcons";
 function getTabIcon(type, tabData) {
   switch (type) {
     case "Contrat":
@@ -234,7 +234,7 @@ function SortableTab({ tab, isActive, onTabClick, onTabClose, draggable = true }
         onTouchStart={(e) => e.stopPropagation()}
         title={commonCopy.closeTab}
       >
-        <FaTimes size={10} />
+        <CloseIcon size={10} />
       </button>
     </div>
   );
@@ -291,7 +291,7 @@ function TabFolderDropdownItem({ tab, onTabClick, onTabClose }) {
         title={commonCopy.closeTab}
         aria-label={commonCopy.closeTab}
       >
-        <FaTimes size={10} />
+        <CloseIcon size={10} />
       </button>
     </div>
   );
