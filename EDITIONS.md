@@ -236,7 +236,7 @@ REACT_APP_VERITAS_EDITION=community
 ### Switch to Pro in development
 
 1. **Backend:** in `veritas/backend/.env`, set `VERITAS_EDITION=pro`, then restart `npm start`.
-2. **Frontend:** in `veritas/frontend/.env`, set `REACT_APP_VERITAS_EDITION=pro`, then restart `npm start` (variable injected at CRA build).
+2. **Frontend:** in `veritas/frontend/.env`, set `REACT_APP_VERITAS_EDITION=pro`, then restart `npm start` (variable read by Vite at startup and build time).
 3. Verify: `GET http://localhost:3001/api/edition` should return `{ "edition": "pro", "limits": null, "license": { "devBypass": true, ... } }`.
 4. **Profiles:** in Pro, re-enable desired modules via Administration → Agents & profiles (Community migration resets Pro flags to `FALSE`).
 
@@ -284,7 +284,7 @@ Expected behavior:
 - [x] `docker-compose.yml`: Postgres 15, backend, frontend (Community by default)
 - [x] `.env.docker.example`: secrets, edition, same-origin URLs
 - [x] `veritas/backend/Dockerfile`: Node 20 Alpine, healthcheck `/health/live`
-- [x] `veritas/frontend/Dockerfile`: CRA build + nginx
+- [x] `veritas/frontend/Dockerfile`: Vite build + nginx
 - [x] `veritas/frontend/nginx.conf`: proxy `/api` and `/uploads` → backend
 - [x] Persistent volumes: `veritas-db`, `veritas-uploads`
 - [x] `/setup` wizard: migrations + admin (pre-configured env in Docker)

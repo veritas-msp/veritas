@@ -7,7 +7,7 @@ export function MonitoringProvider({ children, refreshDraftStatus }) {
   const resetComplet = async () => {
     const userId = localStorage.getItem("id");
     try {
-      const response = await fetch(`${process.env.REACT_APP_API_BASE_URL}/api/drafts`, {
+      const response = await fetch(`${import.meta.env.REACT_APP_API_BASE_URL}/api/drafts`, {
         method: "DELETE",
         headers: {
           "Content-Type": "application/json",

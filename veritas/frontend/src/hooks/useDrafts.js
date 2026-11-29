@@ -1,5 +1,5 @@
 import { useEffect, useState, useCallback } from "react";
-const API_URL = process.env.REACT_APP_API_BASE_URL;
+const API_URL = import.meta.env.REACT_APP_API_BASE_URL;
 export function useDrafts() {
   const [drafts, setDrafts] = useState({
     Mon: false,

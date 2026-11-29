@@ -1,0 +1,80 @@
+import { defineConfig, transformWithOxc } from "vite";
+import react from "@vitejs/plugin-react";
+import { VitePWA } from "vite-plugin-pwa";
+
+// Browsers that installed the production service worker keep asking for it in
+// development too. Serve a worker that clears its caches and unregisters itself.
+const RESET_WORKER = `self.addEventListener("install", () => self.skipWaiting());
+self.addEventListener("activate", (event) => {
+  event.waitUntil((async () => {
+    const keys = await caches.keys();
+    await Promise.all(keys.map((key) => caches.delete(key)));
+    await self.clients.claim();
+    const windows = await self.clients.matchAll({ type: "window" });
+    windows.forEach((client) => client.navigate(client.url));
+    await self.registration.unregister();
+  })());
+});
+`;
+
+const resetServiceWorkerInDev = {
+  name: "veritas:reset-service-worker",
+  apply: "serve",
+  configureServer(server) {
+    server.middlewares.use("/service-worker.js", (_req, res) => {
+      res.setHeader("Content-Type", "application/javascript; charset=utf-8");
+      res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate");
+      res.end(RESET_WORKER);
+    });
+  },
+};
+
+// Application sources use JSX in .js files (CRA convention). Compile that JSX
+// first; plugin-react then adds Fast Refresh to the resulting plain JavaScript.
+const SOURCE_JS = /\/src\/.*\.js$/;
+const jsxInJs = {
+  name: "veritas:jsx-in-js",
+  enforce: "pre",
+  async transform(code, id) {
+    const file = id.split("?")[0];
+    if (!SOURCE_JS.test(file) || file.includes("node_modules")) return null;
+    const result = await transformWithOxc(code, file, {
+      lang: "jsx",
+      jsx: { runtime: "automatic", development: this.environment.mode === "dev" },
+    });
+    return { code: result.code, map: result.map };
+  },
+};
+
+export default defineConfig({
+  // Keep the variable names the backend setup wizard, Docker and CI already write.
+  envPrefix: ["VITE_", "REACT_APP_"],
+  plugins: [
+    jsxInJs,
+    react(),
+    resetServiceWorkerInDev,
+    VitePWA({
+      strategies: "injectManifest",
+      srcDir: "src",
+      filename: "service-worker.js",
+      injectRegister: false,
+      manifest: false,
+      injectManifest: {
+        globPatterns: ["**/*.{js,css,html}"],
+        maximumFileSizeToCacheInBytes: 16 * 1024 * 1024,
+      },
+    }),
+  ],
+  server: {
+    port: 3000,
+    strictPort: true,
+  },
+  build: {
+    // Same layout as the former CRA build: the backend serves frontend/build and
+    // nginx caches /static/ aggressively.
+    outDir: "build",
+    assetsDir: "static",
+    sourcemap: false,
+    chunkSizeWarningLimit: 4096,
+  },
+});

@@ -1711,7 +1711,7 @@ export default function MainApp() {
       case "PatchNotes":
         return <PatchNotesPage />;
       case "UiKit":
-        if (process.env.NODE_ENV === "production") return null;
+        if (import.meta.env.MODE === "production") return null;
         return <UiKitPage />;
       case "TabLauncher":
         return (

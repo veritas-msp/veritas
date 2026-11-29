@@ -1,4 +1,4 @@
-const envEdition = String(process.env.REACT_APP_VERITAS_EDITION || "")
+const envEdition = String(import.meta.env.REACT_APP_VERITAS_EDITION || "")
   .trim()
   .toLowerCase();
 export function getEnvEdition() {

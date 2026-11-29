@@ -5,12 +5,9 @@
   "description": "Web UI for the Veritas MSP platform",
   "homepage": "/",
   "scripts": {
-    "start": "react-scripts start",
-    "build": "node --max-old-space-size=16384 ./node_modules/react-scripts/bin/react-scripts.js build",
-    "build:lowmem": "node --max-old-space-size=4096 ./scripts/cra-build.cjs",
-    "build:cra": "node --max-old-space-size=16384 ./scripts/cra-build.cjs",
-    "test": "react-scripts test",
-    "eject": "react-scripts eject",
+    "start": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
     "lint": "eslint src"
   },
   "dependencies": {
@@ -52,31 +49,26 @@
     "react-dom": "^18.2.0",
     "react-icons": "^5.5.0",
     "react-router-dom": "^7.5.0",
-    "react-scripts": "5.0.1",
     "react-signature-canvas": "^1.1.0-alpha.2",
     "react-toastify": "^11.0.5",
-    "recharts": "^2.15.4"
-  },
-  "eslintConfig": {
-    "extends": [
-      "react-app",
-      "react-app/jest"
-    ]
-  },
-  "browserslist": {
-    "production": [
-      ">0.2%",
-      "not dead",
-      "not op_mini all"
-    ],
-    "development": [
-      "last 1 chrome version",
-      "last 1 firefox version",
-      "last 1 safari version"
-    ]
+    "recharts": "^2.15.4",
+    "workbox-core": "^7.4.1",
+    "workbox-expiration": "^7.4.1",
+    "workbox-precaching": "^7.4.1",
+    "workbox-routing": "^7.4.1",
+    "workbox-strategies": "^7.4.1"
   },
   "devDependencies": {
+    "@vitejs/plugin-react": "^6.3.0",
+    "eslint": "^8.57.1",
+    "eslint-plugin-import": "^2.32.0",
+    "eslint-plugin-react": "^7.37.5",
+    "eslint-plugin-react-hooks": "^7.1.1",
     "eslint-plugin-unused-imports": "^4.4.1",
-    "sharp": "^0.34.5"
+    "sharp": "^0.34.5",
+    "vite": "~8.3.8",
+    "vite-plugin-pwa": "^2.0.0",
+    "workbox-build": "^7.4.1",
+    "workbox-window": "^7.4.1"
   }
 }

@@ -225,7 +225,7 @@ export function buildAgentPath(docType, data = null, options = {}) {
     case "PatchNotes":
       return "/patch-notes";
     case "UiKit":
-      return process.env.NODE_ENV === "production" ? null : "/ui-kit";
+      return import.meta.env.MODE === "production" ? null : "/ui-kit";
     case "TabLauncher":
       return "/open";
     default:
@@ -616,7 +616,7 @@ export function parseAgentPath(pathname, search = "") {
         adminTab: null,
       }),
     },
-    ...(process.env.NODE_ENV !== "production"
+    ...(import.meta.env.MODE !== "production"
       ? [
           {
             re: /^\/ui-kit$/,

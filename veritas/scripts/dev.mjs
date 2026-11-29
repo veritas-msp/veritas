@@ -32,30 +32,17 @@ const HIDE = [
   /DeprecationWarning/,
   /Passing args to a child process with shell/,
   /trace-deprecation/,
-  /Starting the development server/,
-  /You can now view /,
+  /VITE v\d/,
   /Local:\s+http/,
-  /On Your Network:/,
-  /Note that the development build/,
-  /To create a production build/,
-  /webpack compiled/i,
-  /Compiling\.\.\./,
-  /Compiled successfully/i,
-  /Compiled with warnings/i,
-  /Files successfully emitted/,
+  /Network:/,
+  /press h \+ enter/,
   /API pr�te/,
-  /^\s*Line \d+:/,
-  /^src[\\/]/,
-  /react-hooks\//,
-  /no-unused-vars/,
-  /jsx-a11y\//,
-  /Search for the keywords/,
-  /Watchpack Error/i,
 ];
 
 function isRealError(line) {
   return (
-    /\bFailed to compile\b/i.test(line) ||
+    /\bFailed to (compile|resolve import)\b/i.test(line) ||
+    /\[vite\].*\berror\b/i.test(line) ||
     /\bEADDRINUSE\b/.test(line) ||
     /already running on port/i.test(line) ||
     /\bCannot find module\b/i.test(line) ||
@@ -95,7 +82,6 @@ function spawnNpm(args, env = {}) {
     FORCE_COLOR: "0",
     VERITAS_QUIET_BOOT: "1",
     BROWSER: "none",
-    DISABLE_ESLINT_PLUGIN: "true",
     CI: "",
     NODE_OPTIONS: [process.env.NODE_OPTIONS, "--no-deprecation"].filter(Boolean).join(" "),
     ...env,
@@ -128,7 +114,7 @@ function attachQuiet(child, { onCompiled } = {}) {
       buf = parts.pop() ?? "";
       for (const raw of parts) {
         const line = stripAnsi(raw);
-        if (/Compiled successfully|Compiled with warnings/i.test(line)) {
+        if (/\bready in \d/i.test(line)) {
           onCompiled?.();
           continue;
         }
