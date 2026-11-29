@@ -181,7 +181,7 @@
 }
 
 .dangerBtn {
-  color: light-dark(#b42318, #d68680);
+  color: light-dark(#b42318, color-mix(in srgb, #b42318 30%, var(--msp-text)));
   border-color: rgba(180, 35, 24, 0.35);
   background: rgba(180, 35, 24, 0.06);
 }
@@ -258,14 +258,14 @@
 }
 
 .cardActionDanger {
-  color: light-dark(#b42318, #d68680);
+  color: light-dark(#b42318, color-mix(in srgb, #b42318 30%, var(--msp-text)));
   border-color: rgba(180, 35, 24, 0.35);
   background: rgba(180, 35, 24, 0.06);
 }
 
 .cardActionDanger:hover {
   background: rgba(180, 35, 24, 0.12);
-  color: light-dark(#b42318, #d68680);
+  color: light-dark(#b42318, color-mix(in srgb, #b42318 30%, var(--msp-text)));
   border-color: rgba(180, 35, 24, 0.45);
 }
 
@@ -632,7 +632,7 @@ button.heroActionBtn {
   font-size: 0.72rem;
   font-weight: 650;
   background: rgba(180, 83, 9, 0.12);
-  color: light-dark(#b45309, #cb8753);
+  color: light-dark(#b45309, color-mix(in srgb, #b45309 30%, var(--msp-text)));
   white-space: nowrap;
 }
 

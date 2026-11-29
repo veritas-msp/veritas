@@ -195,13 +195,13 @@
 }
 
 .chip_critical {
-  color: light-dark(#b91c1c, #d98282);
+  color: light-dark(#b91c1c, color-mix(in srgb, #b91c1c 30%, var(--msp-text)));
   background: rgba(239, 68, 68, 0.1);
   border-color: rgba(239, 68, 68, 0.28);
 }
 
 .chip_warning {
-  color: light-dark(#b45309, #cb8753);
+  color: light-dark(#b45309, color-mix(in srgb, #b45309 30%, var(--msp-text)));
   background: rgba(245, 158, 11, 0.1);
   border-color: rgba(245, 158, 11, 0.28);
 }
@@ -213,19 +213,19 @@
 }
 
 .status_open {
-  color: light-dark(#2563eb, #6692f1);
+  color: light-dark(#2563eb, color-mix(in srgb, #2563eb 30%, var(--msp-text)));
   background: rgba(59, 130, 246, 0.1);
   border-color: rgba(59, 130, 246, 0.28);
 }
 
 .status_acked {
-  color: light-dark(#b45309, #cb8753);
+  color: light-dark(#b45309, color-mix(in srgb, #b45309 30%, var(--msp-text)));
   background: rgba(245, 158, 11, 0.1);
   border-color: rgba(245, 158, 11, 0.28);
 }
 
 .status_linked {
-  color: light-dark(#047857, #5ca792);
+  color: light-dark(#047857, color-mix(in srgb, #047857 30%, var(--msp-text)));
   background: rgba(16, 185, 129, 0.1);
   border-color: rgba(16, 185, 129, 0.28);
 }

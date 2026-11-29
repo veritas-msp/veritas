@@ -90,12 +90,12 @@
 }
 
 .legendOutbound {
-  color: light-dark(#1d4ed8, #7795e8);
+  color: light-dark(#1d4ed8, color-mix(in srgb, #1d4ed8 30%, var(--msp-text)));
   background: rgba(37, 99, 235, 0.1);
 }
 
 .legendInbound {
-  color: light-dark(#047857, #5ca792);
+  color: light-dark(#047857, color-mix(in srgb, #047857 30%, var(--msp-text)));
   background: rgba(16, 185, 129, 0.12);
 }
 
@@ -218,12 +218,12 @@
 }
 
 .directionOutbound {
-  color: light-dark(#1d4ed8, #7795e8);
+  color: light-dark(#1d4ed8, color-mix(in srgb, #1d4ed8 30%, var(--msp-text)));
   background: rgba(37, 99, 235, 0.1);
 }
 
 .directionInbound {
-  color: light-dark(#047857, #5ca792);
+  color: light-dark(#047857, color-mix(in srgb, #047857 30%, var(--msp-text)));
   background: rgba(16, 185, 129, 0.12);
 }
 

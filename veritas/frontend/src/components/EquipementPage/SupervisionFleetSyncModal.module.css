@@ -149,7 +149,7 @@
   border-radius: 10px;
   border: 1px solid color-mix(in srgb, #b91c1c 35%, var(--msp-border, #d5deea));
   background: color-mix(in srgb, #ef4444 8%, var(--msp-surface, #fff));
-  color: light-dark(#b91c1c, #d98282);
+  color: light-dark(#b91c1c, color-mix(in srgb, #b91c1c 30%, var(--msp-text)));
   font-size: 0.82rem;
   font-weight: 600;
   cursor: pointer;
@@ -217,11 +217,11 @@
 .noticeError {
   border-color: rgba(185, 28, 28, 0.28);
   background: rgba(239, 68, 68, 0.08);
-  color: light-dark(#b91c1c, #d98282);
+  color: light-dark(#b91c1c, color-mix(in srgb, #b91c1c 30%, var(--msp-text)));
 }
 
 .noticeError p {
-  color: light-dark(#991b1b, #c78282);
+  color: light-dark(#991b1b, color-mix(in srgb, #991b1b 30%, var(--msp-text)));
 }
 
 .failureList {
@@ -233,7 +233,7 @@
   margin: 0 0 0.35rem;
   font-size: 0.8rem;
   font-weight: 700;
-  color: light-dark(#991b1b, #c78282);
+  color: light-dark(#991b1b, color-mix(in srgb, #991b1b 30%, var(--msp-text)));
 }
 
 .failureList ul {
@@ -247,7 +247,7 @@
 .failureList li {
   font-size: 0.75rem;
   line-height: 1.35;
-  color: light-dark(#7f1d1d, #bf8e8e);
+  color: light-dark(#7f1d1d, color-mix(in srgb, #7f1d1d 30%, var(--msp-text)));
   word-break: break-word;
 }
 

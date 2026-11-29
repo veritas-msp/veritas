@@ -234,7 +234,7 @@
 
 .bulkInfo strong {
   font-size: 1rem;
-  color: light-dark(#1e40af, #8396d3);
+  color: light-dark(#1e40af, color-mix(in srgb, #1e40af 30%, var(--msp-text)));
 }
 
 .bulkActions {
@@ -573,7 +573,7 @@
 }
 
 .linkCellBtn:hover {
-  color: light-dark(var(--msp-accent-dark, #1a3d75), var(--msp-accent));
+  color: light-dark(var(--msp-accent-strong, var(--msp-accent-dark, #1a3d75)), var(--msp-accent));
 }
 
 .requesterCell,
@@ -776,13 +776,13 @@
 }
 
 .rowActionDanger {
-  color: light-dark(#dc2626, #e87272);
+  color: light-dark(#dc2626, color-mix(in srgb, #dc2626 30%, var(--msp-text)));
   border-color: #fecaca;
 }
 
 .rowActionDanger:hover {
   border-color: #dc2626;
-  color: light-dark(#dc2626, #e87272);
+  color: light-dark(#dc2626, color-mix(in srgb, #dc2626 30%, var(--msp-text)));
   background: light-dark(#fef2f2, var(--msp-surface-2));
 }
 
@@ -1734,19 +1734,19 @@
 
 .satisfactionSentiment_green {
   background: rgba(22, 163, 74, 0.12);
-  color: light-dark(#15803d, #5ba677);
+  color: light-dark(#15803d, color-mix(in srgb, #15803d 30%, var(--msp-text)));
   border-color: rgba(22, 163, 74, 0.25);
 }
 
 .satisfactionSentiment_amber {
   background: rgba(245, 158, 11, 0.12);
-  color: light-dark(#b45309, #cb8753);
+  color: light-dark(#b45309, color-mix(in srgb, #b45309 30%, var(--msp-text)));
   border-color: rgba(245, 158, 11, 0.25);
 }
 
 .satisfactionSentiment_red {
   background: rgba(239, 68, 68, 0.12);
-  color: light-dark(#b91c1c, #d98282);
+  color: light-dark(#b91c1c, color-mix(in srgb, #b91c1c 30%, var(--msp-text)));
   border-color: rgba(239, 68, 68, 0.25);
 }
 

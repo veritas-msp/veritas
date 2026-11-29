@@ -630,7 +630,7 @@
 
 .commentsPaneActionDanger:hover {
   border-color: color-mix(in srgb, #ef4444 35%, transparent);
-  color: light-dark(#b91c1c, #d98282);
+  color: light-dark(#b91c1c, color-mix(in srgb, #b91c1c 30%, var(--msp-text)));
   background: color-mix(in srgb, #ef4444 8%, var(--msp-surface, #fff));
 }
 

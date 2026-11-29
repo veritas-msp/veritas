@@ -216,7 +216,7 @@
 
 .previewUnsupportedIcon {
   font-size: 2.75rem;
-  color: light-dark(#64748b, #8b97a8);
+  color: light-dark(#64748b, color-mix(in srgb, #64748b 30%, var(--msp-text)));
   opacity: 0.85;
 }
 
@@ -291,7 +291,7 @@
 }
 
 .footerDescEmpty {
-  color: light-dark(#64748b, #8b97a8);
+  color: light-dark(#64748b, color-mix(in srgb, #64748b 30%, var(--msp-text)));
   font-style: italic;
 }
 
@@ -306,7 +306,7 @@
   border: none;
   border-radius: 6px;
   background: transparent;
-  color: light-dark(#64748b, #8b97a8);
+  color: light-dark(#64748b, color-mix(in srgb, #64748b 30%, var(--msp-text)));
   cursor: pointer;
   font-size: 0.85rem;
   transition:

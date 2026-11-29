@@ -598,13 +598,13 @@
 .headerActionButtonInactive {
   background-color: var(--bg-secondary, #1a1a2e);
   border-color: var(--border-primary, #2a2a4a);
-  color: light-dark(#6b7280, #9095a0);
+  color: light-dark(#6b7280, color-mix(in srgb, #6b7280 30%, var(--msp-text)));
 }
 
 .headerActionButtonInactive:hover {
   background-color: var(--msp-accent-fill, var(--msp-accent));
   border-color: var(--msp-accent);
-  color: light-dark(#0f172a, #93979f);
+  color: light-dark(#0f172a, color-mix(in srgb, #0f172a 30%, var(--msp-text)));
 }
 
 .headerTitle {
@@ -754,7 +754,7 @@
 .syncButton:hover:not(:disabled) {
   background-color: var(--msp-accent-fill, var(--msp-accent));
   border-color: var(--msp-accent);
-  color: light-dark(#0f172a, #93979f);
+  color: light-dark(#0f172a, color-mix(in srgb, #0f172a 30%, var(--msp-text)));
 }
 
 .syncButton:disabled {
@@ -1148,7 +1148,7 @@
 
 .progressTextInside {
   font-size: 0.7rem;
-  color: light-dark(#1f2937, #9a9fa5);
+  color: light-dark(#1f2937, color-mix(in srgb, #1f2937 30%, var(--msp-text)));
   font-weight: 600;
   position: absolute;
   top: 50%;
@@ -1334,7 +1334,7 @@
 .companyButton:hover {
   background-color: var(--msp-accent-fill, var(--msp-accent));
   border-color: var(--msp-accent);
-  color: light-dark(#0f172a, #93979f);
+  color: light-dark(#0f172a, color-mix(in srgb, #0f172a 30%, var(--msp-text)));
 }
 
 .serviceAccountsRow {
@@ -1712,7 +1712,7 @@
 
 .remediationSubtitle {
   font-size: 0.7rem;
-  color: light-dark(#6b7280, #9095a0);
+  color: light-dark(#6b7280, color-mix(in srgb, #6b7280 30%, var(--msp-text)));
   margin-top: 0.15rem;
   line-height: 1.35;
   max-height: 7rem;
@@ -1721,12 +1721,12 @@
 }
 
 .remediationSubtitle a {
-  color: light-dark(#2563eb, #6692f1);
+  color: light-dark(#2563eb, color-mix(in srgb, #2563eb 30%, var(--msp-text)));
   text-decoration: underline;
 }
 
 .remediationSubtitle a:hover {
-  color: light-dark(#1d4ed8, #7795e8);
+  color: light-dark(#1d4ed8, color-mix(in srgb, #1d4ed8 30%, var(--msp-text)));
 }
 
 .remediationSubtitle ol,

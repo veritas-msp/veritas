@@ -623,19 +623,19 @@
 
 .originChipCentre {
   background: rgba(43, 95, 171, 0.12);
-  color: light-dark(#2b5fab, #7597c8);
+  color: light-dark(#2b5fab, color-mix(in srgb, #2b5fab 30%, var(--msp-text)));
   border: 1px solid rgba(43, 95, 171, 0.28);
 }
 
 .originChipCheckmk {
   background: rgba(19, 186, 142, 0.12);
-  color: light-dark(#0f766e, #63a6a1);
+  color: light-dark(#0f766e, color-mix(in srgb, #0f766e 30%, var(--msp-text)));
   border: 1px solid rgba(19, 186, 142, 0.3);
 }
 
 .originChipNotif {
   background: rgba(100, 116, 139, 0.12);
-  color: light-dark(#475569, #9199a5);
+  color: light-dark(#475569, color-mix(in srgb, #475569 30%, var(--msp-text)));
   border: 1px solid rgba(100, 116, 139, 0.28);
 }
 

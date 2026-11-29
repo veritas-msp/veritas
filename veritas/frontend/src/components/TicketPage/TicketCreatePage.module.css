@@ -154,7 +154,7 @@
 .salesFileUploadError {
   margin: 0;
   font-size: 0.78rem;
-  color: light-dark(#b42318, #d68680);
+  color: light-dark(#b42318, color-mix(in srgb, #b42318 30%, var(--msp-text)));
 }
 
 .salesFileUploadList {
@@ -194,7 +194,7 @@
 }
 
 .salesFileUploadList button:hover {
-  color: light-dark(#b42318, #d68680);
+  color: light-dark(#b42318, color-mix(in srgb, #b42318 30%, var(--msp-text)));
 }
 
 .fieldLabel {
@@ -214,7 +214,7 @@
 }
 
 .requiredMark {
-  color: light-dark(#dc2626, #e87272);
+  color: light-dark(#dc2626, color-mix(in srgb, #dc2626 30%, var(--msp-text)));
   margin-left: 0.15rem;
 }
 
@@ -492,7 +492,7 @@
 
 .attachmentFileRemove:hover {
   background: rgba(220, 38, 38, 0.08);
-  color: light-dark(#dc2626, #e87272);
+  color: light-dark(#dc2626, color-mix(in srgb, #dc2626 30%, var(--msp-text)));
 }
 
 .formStack {
@@ -1248,7 +1248,7 @@
 
 .requesterOpenTicketStatus_new {
   background: rgba(43, 95, 171, 0.12);
-  color: light-dark(#2b5fab, #7597c8);
+  color: light-dark(#2b5fab, color-mix(in srgb, #2b5fab 30%, var(--msp-text)));
 }
 
 .requesterOpenTicketStatus_in_progress {
@@ -1258,7 +1258,7 @@
 
 .requesterOpenTicketStatus_pending {
   background: rgba(124, 58, 237, 0.12);
-  color: light-dark(#6d28d9, #af89ea);
+  color: light-dark(#6d28d9, color-mix(in srgb, #6d28d9 30%, var(--msp-text)));
 }
 
 .requesterOpenTicketBody {
@@ -1306,8 +1306,12 @@
   width: 28px;
   height: 28px;
   border-radius: 7px;
-  background: linear-gradient(135deg, var(--msp-accent, #2b5fab), var(--msp-accent-dark, #1a3d75));
-  color: #fff;
+  background: linear-gradient(
+    135deg,
+    var(--msp-accent-fill, var(--msp-accent)) 0%,
+    var(--msp-accent-dark, #1a3d75) 100%
+  );
+  color: var(--msp-on-accent, #fff);
   font-weight: 700;
   font-size: 0.72rem;
   display: flex;
@@ -1364,8 +1368,12 @@
   width: 40px;
   height: 40px;
   border-radius: 10px;
-  background: linear-gradient(135deg, var(--msp-accent, #2b5fab), var(--msp-accent-dark, #1a3d75));
-  color: #fff;
+  background: linear-gradient(
+    135deg,
+    var(--msp-accent-fill, var(--msp-accent)) 0%,
+    var(--msp-accent-dark, #1a3d75) 100%
+  );
+  color: var(--msp-on-accent, #fff);
   font-weight: 700;
   font-size: 0.9rem;
   display: flex;
@@ -1407,7 +1415,7 @@
 
 .creditBadgeEmpty {
   background: rgba(239, 68, 68, 0.1);
-  color: light-dark(#b91c1c, #d98282);
+  color: light-dark(#b91c1c, color-mix(in srgb, #b91c1c 30%, var(--msp-text)));
 }
 
 .tipList {
@@ -1964,7 +1972,7 @@
 
 .majorSwitchIcon {
   font-size: 1rem;
-  color: light-dark(#dc2626, #e87272);
+  color: light-dark(#dc2626, color-mix(in srgb, #dc2626 30%, var(--msp-text)));
 }
 
 .majorSwitchHint {
@@ -2303,7 +2311,7 @@ button.switch:disabled {
 
 .slotRemove:hover {
   background: rgba(220, 38, 38, 0.1);
-  color: light-dark(#dc2626, #e87272);
+  color: light-dark(#dc2626, color-mix(in srgb, #dc2626 30%, var(--msp-text)));
 }
 
 .slotAdd {
@@ -2323,7 +2331,7 @@ button.switch:disabled {
 }
 
 .slotAdd:hover {
-  color: light-dark(var(--msp-accent-dark, #1e4a8c), var(--msp-accent));
+  color: light-dark(var(--msp-accent-strong, var(--msp-accent-dark, #1e4a8c)), var(--msp-accent));
 }
 
 .slotAdd svg {
@@ -2943,7 +2951,7 @@ button.switch:disabled {
 }
 
 .contractFact_active {
-  color: light-dark(#15803d, #5ba677);
+  color: light-dark(#15803d, color-mix(in srgb, #15803d 30%, var(--msp-text)));
 }
 
 .contractFact_expiring {
@@ -2956,7 +2964,7 @@ button.switch:disabled {
 }
 
 .contractFact_pending {
-  color: light-dark(#1d4ed8, #7795e8);
+  color: light-dark(#1d4ed8, color-mix(in srgb, #1d4ed8 30%, var(--msp-text)));
 }
 
 .contractFact_unknown,
@@ -3086,7 +3094,7 @@ button.switch:disabled {
 }
 
 .contractCardBlocked .contractCompactCredits strong {
-  color: light-dark(#b91c1c, #d98282);
+  color: light-dark(#b91c1c, color-mix(in srgb, #b91c1c 30%, var(--msp-text)));
 }
 
 .contractCardBlocked {
@@ -3112,7 +3120,7 @@ button.switch:disabled {
 }
 
 .contractCardBlocked .contractCredits strong {
-  color: light-dark(#b91c1c, #d98282);
+  color: light-dark(#b91c1c, color-mix(in srgb, #b91c1c 30%, var(--msp-text)));
 }
 
 .contractBadge {
@@ -3160,27 +3168,27 @@ button.switch:disabled {
 
 .contractStatus_active {
   background: rgba(22, 163, 74, 0.12);
-  color: light-dark(#15803d, #5ba677);
+  color: light-dark(#15803d, color-mix(in srgb, #15803d 30%, var(--msp-text)));
 }
 
 .contractStatus_expiring {
   background: rgba(217, 119, 6, 0.14);
-  color: light-dark(#b45309, #cb8753);
+  color: light-dark(#b45309, color-mix(in srgb, #b45309 30%, var(--msp-text)));
 }
 
 .contractStatus_expired {
   background: rgba(220, 38, 38, 0.12);
-  color: light-dark(#b91c1c, #d98282);
+  color: light-dark(#b91c1c, color-mix(in srgb, #b91c1c 30%, var(--msp-text)));
 }
 
 .contractStatus_pending {
   background: rgba(59, 130, 246, 0.12);
-  color: light-dark(#1d4ed8, #7795e8);
+  color: light-dark(#1d4ed8, color-mix(in srgb, #1d4ed8 30%, var(--msp-text)));
 }
 
 .contractStatus_unknown {
   background: rgba(100, 116, 139, 0.12);
-  color: light-dark(#475569, #9199a5);
+  color: light-dark(#475569, color-mix(in srgb, #475569 30%, var(--msp-text)));
 }
 
 .confirmOverlay {

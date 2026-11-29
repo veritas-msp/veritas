@@ -123,7 +123,7 @@
   border-radius: 0.375rem;
   border: 1px solid var(--border-primary, #2a2a4a);
   background-color: var(--bg-secondary, #1a1a2e);
-  color: light-dark(#6b7280, #9095a0);
+  color: light-dark(#6b7280, color-mix(in srgb, #6b7280 30%, var(--msp-text)));
   cursor: pointer;
   transition: all 0.2s ease;
 }
@@ -131,7 +131,7 @@
 .syncButton:hover:not(:disabled) {
   background-color: #15d1a0;
   border-color: #15d1a0;
-  color: light-dark(#0f172a, #93979f);
+  color: light-dark(#0f172a, color-mix(in srgb, #0f172a 30%, var(--msp-text)));
 }
 
 .syncButton:disabled {
@@ -186,7 +186,7 @@
 }
 
 .loadingIcon {
-  color: light-dark(#6b7280, #9095a0);
+  color: light-dark(#6b7280, color-mix(in srgb, #6b7280 30%, var(--msp-text)));
   animation: spin 1s linear infinite;
 }
 
@@ -201,7 +201,7 @@
 
 .loadingText {
   font-size: 0.75rem;
-  color: light-dark(#6b7280, #9095a0);
+  color: light-dark(#6b7280, color-mix(in srgb, #6b7280 30%, var(--msp-text)));
   font-weight: 500;
 }
 
@@ -298,7 +298,7 @@
 }
 
 .statIcon {
-  color: light-dark(#6b7280, #9095a0);
+  color: light-dark(#6b7280, color-mix(in srgb, #6b7280 30%, var(--msp-text)));
   flex-shrink: 0;
 }
 
@@ -375,7 +375,7 @@
   margin: 0;
   font-size: 0.95rem;
   font-weight: 600;
-  color: light-dark(#111827, #94979e);
+  color: light-dark(#111827, color-mix(in srgb, #111827 30%, var(--msp-text)));
   display: flex;
   align-items: center;
   gap: 0.5rem;
@@ -386,7 +386,7 @@
   border: none;
   cursor: pointer;
   line-height: 1;
-  color: light-dark(#4b5563, #9399a1);
+  color: light-dark(#4b5563, color-mix(in srgb, #4b5563 30%, var(--msp-text)));
 }
 
 .editModalBody {
@@ -462,7 +462,7 @@
 
 .editModalSaveButton {
   background: #e5e7eb;
-  color: light-dark(#4b5563, #9399a1);
+  color: light-dark(#4b5563, color-mix(in srgb, #4b5563 30%, var(--msp-text)));
   border: none;
   border-radius: 6px;
   padding: 0.45rem 0.65rem;

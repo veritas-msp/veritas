@@ -56,8 +56,8 @@
   height: 18px;
   padding: 0 5px;
   border-radius: 999px;
-  background: light-dark(#e0e7ff, #424e6b);
-  color: light-dark(#3730a3, #c3c0e3);
+  background: light-dark(#e0e7ff, color-mix(in srgb, #e0e7ff 12%, var(--msp-surface)));
+  color: light-dark(#3730a3, color-mix(in srgb, #3730a3 30%, var(--msp-text)));
   font-size: 10px;
   font-weight: 800;
 }

@@ -171,7 +171,7 @@
   margin-top: 0.35rem;
   font-size: 0.76rem;
   font-weight: 600;
-  color: light-dark(#15803d, #5ba677);
+  color: light-dark(#15803d, color-mix(in srgb, #15803d 30%, var(--msp-text)));
 }
 
 @media (max-width: 960px) {
@@ -331,7 +331,7 @@
   gap: 0.35rem;
   font-size: 0.78rem;
   font-weight: 700;
-  color: light-dark(#15803d, #5ba677);
+  color: light-dark(#15803d, color-mix(in srgb, #15803d 30%, var(--msp-text)));
 }
 
 .portalValidationDoneText {
@@ -729,12 +729,12 @@
   font-size: 0.72rem;
   font-weight: 600;
   background: rgba(43, 95, 171, 0.1);
-  color: light-dark(#2b5fab, #7597c8);
+  color: light-dark(#2b5fab, color-mix(in srgb, #2b5fab 30%, var(--msp-text)));
 }
 
 .portalMetaChipWarn {
   background: rgba(217, 119, 6, 0.12);
-  color: light-dark(#b45309, #cb8753);
+  color: light-dark(#b45309, color-mix(in srgb, #b45309 30%, var(--msp-text)));
 }
 
 .starRating {
@@ -835,7 +835,7 @@
 }
 
 .satisfactionAverageRow strong {
-  color: light-dark(#15803d, #5ba677);
+  color: light-dark(#15803d, color-mix(in srgb, #15803d 30%, var(--msp-text)));
   font-size: 0.95rem;
 }
 
@@ -877,7 +877,7 @@
   gap: 8px;
   font-size: 0.9rem;
   font-weight: 700;
-  color: light-dark(#166534, #73a385);
+  color: light-dark(#166534, color-mix(in srgb, #166534 30%, var(--msp-text)));
 }
 
 .satisfactionSubmittedMessage {
@@ -900,13 +900,13 @@
   border-radius: 999px;
   font-size: 0.72rem;
   font-weight: 700;
-  background: light-dark(#fef3c7, #475161);
-  color: light-dark(#92400e, #dbc0af);
+  background: light-dark(#fef3c7, color-mix(in srgb, #fef3c7 12%, var(--msp-surface)));
+  color: light-dark(#92400e, color-mix(in srgb, #92400e 30%, var(--msp-text)));
   border: 1px solid #fcd34d;
 }
 
 .tableLink {
-  color: light-dark(#2b5fab, #7597c8);
+  color: light-dark(#2b5fab, color-mix(in srgb, #2b5fab 30%, var(--msp-text)));
   text-decoration: none;
   font-weight: 500;
 }
@@ -917,7 +917,7 @@
 
 .panelLink {
   font-size: 0.82rem;
-  color: light-dark(#2b5fab, #7597c8);
+  color: light-dark(#2b5fab, color-mix(in srgb, #2b5fab 30%, var(--msp-text)));
   text-decoration: none;
   font-weight: 600;
 }

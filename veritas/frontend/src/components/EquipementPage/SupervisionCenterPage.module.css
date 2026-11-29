@@ -87,13 +87,13 @@
 }
 
 .pollerChipActive {
-  color: light-dark(#15803d, #5ba677);
+  color: light-dark(#15803d, color-mix(in srgb, #15803d 30%, var(--msp-text)));
   border-color: rgba(22, 163, 74, 0.28);
   background: rgba(22, 163, 74, 0.08);
 }
 
 .pollerChipSuspended {
-  color: light-dark(#b45309, #cb8753);
+  color: light-dark(#b45309, color-mix(in srgb, #b45309 30%, var(--msp-text)));
   border-color: rgba(245, 158, 11, 0.35);
   background: rgba(245, 158, 11, 0.1);
 }
@@ -543,7 +543,7 @@
 }
 
 .fleetSyncProgressStop {
-  color: light-dark(#b91c1c, #d98282);
+  color: light-dark(#b91c1c, color-mix(in srgb, #b91c1c 30%, var(--msp-text)));
 }
 
 .fleetSyncProgressStop:hover:not(:disabled) {
@@ -566,7 +566,7 @@
 }
 
 .fleetSyncProgressDone .fleetSyncProgressTop {
-  color: light-dark(#047857, #5ca792);
+  color: light-dark(#047857, color-mix(in srgb, #047857 30%, var(--msp-text)));
 }
 
 .fleetSyncProgressDone .fleetSyncProgressFill {
@@ -579,7 +579,7 @@
 }
 
 .fleetSyncProgressErr .fleetSyncProgressTop {
-  color: light-dark(#b91c1c, #d98282);
+  color: light-dark(#b91c1c, color-mix(in srgb, #b91c1c 30%, var(--msp-text)));
 }
 
 .fleetSyncProgressErr .fleetSyncProgressFill {
@@ -1038,7 +1038,7 @@
 
 .actionIssueBadge_bad {
   background: rgba(220, 38, 38, 0.1);
-  color: light-dark(#dc2626, #e87272);
+  color: light-dark(#dc2626, color-mix(in srgb, #dc2626 30%, var(--msp-text)));
 }
 
 .actionIssueBadge_warn {
@@ -1666,7 +1666,7 @@
 }
 
 .rmmSummaryBad strong {
-  color: light-dark(#dc2626, #e87272);
+  color: light-dark(#dc2626, color-mix(in srgb, #dc2626 30%, var(--msp-text)));
 }
 
 .rmmTableWrap {
@@ -1886,7 +1886,7 @@
 
 .rmmBadge_bad {
   background: rgba(220, 38, 38, 0.1);
-  color: light-dark(#dc2626, #e87272);
+  color: light-dark(#dc2626, color-mix(in srgb, #dc2626 30%, var(--msp-text)));
 }
 
 .rmmBadge_neutral {
@@ -2032,7 +2032,7 @@
 .rmmOfflineOpenBtn:hover {
   background: rgba(43, 95, 171, 0.16);
   border-color: #1e4a8a;
-  color: light-dark(#1e4a8a, #839bbf);
+  color: light-dark(#1e4a8a, color-mix(in srgb, #1e4a8a 30%, var(--msp-text)));
 }
 
 .rmmOfflineMissingLink {

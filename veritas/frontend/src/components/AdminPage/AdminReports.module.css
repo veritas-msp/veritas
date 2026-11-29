@@ -455,3 +455,20 @@
     min-height: min(400px, 55vh);
   }
 }
+
+/* Skins (Olive, Miami, XP) restyle every element with !important: keep this simulated page
+   in the light palette, whatever the skin. */
+:global(html[data-skin]) .previewShell.previewShell,
+:global(html[data-skin]) .previewShell.previewShell * {
+  --msp-surface: #ffffff !important;
+  --msp-surface-2: #eef3f8 !important;
+  --msp-surface-3: #e6edf5 !important;
+  --msp-border: #9aabc0 !important;
+  --msp-border-light: #b0bfd0 !important;
+  --msp-text: #0a1422 !important;
+  --msp-muted: #4a5a70 !important;
+  --msp-muted-light: #6e8098 !important;
+  --text-primary: #0a1422 !important;
+  --text-secondary: #4a5a70 !important;
+  color-scheme: light !important;
+}

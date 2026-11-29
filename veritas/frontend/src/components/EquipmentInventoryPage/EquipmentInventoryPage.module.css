@@ -631,7 +631,7 @@
   flex-shrink: 0;
   width: 1.15rem;
   height: 1.15rem;
-  color: light-dark(#c2410c, #d78461);
+  color: light-dark(#c2410c, color-mix(in srgb, #c2410c 30%, var(--msp-text)));
   font-size: 1rem;
 }
 
@@ -733,7 +733,7 @@
 
 .countPillHot {
   background: rgba(220, 38, 38, 0.12);
-  color: light-dark(#b42318, #d68680);
+  color: light-dark(#b42318, color-mix(in srgb, #b42318 30%, var(--msp-text)));
 }
 
 :global(html.dark) .table thead {

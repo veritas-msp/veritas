@@ -31,7 +31,7 @@
 }
 
 .resultIcon_match {
-  color: light-dark(#0f766e, #63a6a1);
+  color: light-dark(#0f766e, color-mix(in srgb, #0f766e 30%, var(--msp-text)));
 }
 
 .resultIcon_none {

@@ -1327,7 +1327,7 @@
   margin-top: 0.35rem;
   font-size: 0.72rem;
   font-weight: 600;
-  color: light-dark(#2b5fab, #7597c8);
+  color: light-dark(#2b5fab, color-mix(in srgb, #2b5fab 30%, var(--msp-text)));
   background: rgba(43, 95, 171, 0.08);
   border-radius: 999px;
   padding: 0.15rem 0.45rem;

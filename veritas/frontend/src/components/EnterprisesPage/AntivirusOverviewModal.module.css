@@ -102,27 +102,27 @@
 
 .statusOk {
   background: light-dark(#ecfdf5, var(--msp-surface));
-  color: light-dark(#027a48, #5ba988);
+  color: light-dark(#027a48, color-mix(in srgb, #027a48 30%, var(--msp-text)));
 }
 
 .statusEmpty {
   background: light-dark(#f1f5f9, var(--msp-surface-2));
-  color: light-dark(#64748b, #8b97a8);
+  color: light-dark(#64748b, color-mix(in srgb, #64748b 30%, var(--msp-text)));
 }
 
 .statusError {
   background: light-dark(#fef2f2, var(--msp-surface-2));
-  color: light-dark(#b91c1c, #d98282);
+  color: light-dark(#b91c1c, color-mix(in srgb, #b91c1c 30%, var(--msp-text)));
 }
 
 .statusDenied {
   background: light-dark(#fff7ed, var(--msp-surface));
-  color: light-dark(#c2410c, #d78461);
+  color: light-dark(#c2410c, color-mix(in srgb, #c2410c 30%, var(--msp-text)));
 }
 
 .statusInfo {
   background: light-dark(#eff6ff, var(--msp-surface-2));
-  color: light-dark(#1d4ed8, #7795e8);
+  color: light-dark(#1d4ed8, color-mix(in srgb, #1d4ed8 30%, var(--msp-text)));
 }
 
 .kpiGrid {
@@ -232,7 +232,7 @@
 
 .statusPreview {
   background: light-dark(#f1f5f9, var(--msp-surface-2));
-  color: light-dark(#64748b, #8b97a8);
+  color: light-dark(#64748b, color-mix(in srgb, #64748b 30%, var(--msp-text)));
   border: 1px dashed #cbd5e1;
 }
 
@@ -750,7 +750,7 @@
 .subTabActive {
   border-color: #ed1c24;
   background: rgba(237, 28, 36, 0.08);
-  color: light-dark(#b91c1c, #d98282);
+  color: light-dark(#b91c1c, color-mix(in srgb, #b91c1c 30%, var(--msp-text)));
 }
 
 .loadingBlock {

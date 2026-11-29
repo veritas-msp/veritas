@@ -1,5 +1,9 @@
 .headerIconAntivirus {
-  background: linear-gradient(135deg, #2b5fab 0%, #1a3d75 100%);
+  background: linear-gradient(
+    135deg,
+    var(--msp-accent-fill, var(--msp-accent)) 0%,
+    var(--msp-accent-dark, #1a3d75) 100%
+  );
   box-shadow: 0 6px 16px rgba(43, 95, 171, 0.28);
 }
 
@@ -118,7 +122,7 @@
 
 .solutionIconBtnDanger:hover:not(:disabled) {
   border-color: rgba(185, 28, 28, 0.35);
-  color: light-dark(#b91c1c, #d98282);
+  color: light-dark(#b91c1c, color-mix(in srgb, #b91c1c 30%, var(--msp-text)));
   background: rgba(185, 28, 28, 0.05);
 }
 
@@ -154,12 +158,12 @@
 
 .statusOk {
   background: light-dark(#ecfdf5, var(--msp-surface));
-  color: light-dark(#027a48, #5ba988);
+  color: light-dark(#027a48, color-mix(in srgb, #027a48 30%, var(--msp-text)));
 }
 
 .statusWarn {
   background: light-dark(#fef2f2, var(--msp-surface-2));
-  color: light-dark(#b91c1c, #d98282);
+  color: light-dark(#b91c1c, color-mix(in srgb, #b91c1c 30%, var(--msp-text)));
 }
 
 .emptyState {
@@ -378,14 +382,14 @@
   padding: 0.25rem 0.55rem;
   border-radius: 999px;
   background: light-dark(#ecfdf5, var(--msp-surface));
-  color: light-dark(#027a48, #5ba988);
+  color: light-dark(#027a48, color-mix(in srgb, #027a48 30%, var(--msp-text)));
   font-size: 0.75rem;
   font-weight: 600;
 }
 
 .connectionError {
   background: light-dark(#fef2f2, var(--msp-surface-2));
-  color: light-dark(#b91c1c, #d98282);
+  color: light-dark(#b91c1c, color-mix(in srgb, #b91c1c 30%, var(--msp-text)));
 }
 
 .overviewActions {
@@ -617,7 +621,7 @@
 
 .providerBadgeSoon {
   background: light-dark(#f3f4f6, var(--msp-surface-2));
-  color: light-dark(#6b7280, #9095a0);
+  color: light-dark(#6b7280, color-mix(in srgb, #6b7280 30%, var(--msp-text)));
 }
 
 .providerBadgeGlobal {

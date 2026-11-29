@@ -112,7 +112,7 @@
 
 .statusDisabled {
   background: rgba(100, 116, 139, 0.12);
-  color: light-dark(#64748b, #8b97a8);
+  color: light-dark(#64748b, color-mix(in srgb, #64748b 30%, var(--msp-text)));
 }
 
 .formGrid {

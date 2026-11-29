@@ -239,8 +239,10 @@ html:is([data-skin="olive"], [data-skin="miami"], [data-skin="xp"])
 html:is([data-skin="olive"], [data-skin="miami"], [data-skin="xp"])
   :is(#root, #modal-root)
   :is([class*="_newsItem__"], [class*="_eventsCalItem__"], [class*="_modalSummary__"]) {
-  background: color-mix(in srgb, var(--msp-surface) 72%, var(--msp-text)) !important;
-  background-color: color-mix(in srgb, var(--msp-surface) 72%, var(--msp-text)) !important;
+  /* Inset on the secondary surface: lifting it towards the text colour made the
+     secondary text and the accent unreadable on these cards. */
+  background: var(--msp-surface-2) !important;
+  background-color: var(--msp-surface-2) !important;
   color: var(--msp-text) !important;
 }
 

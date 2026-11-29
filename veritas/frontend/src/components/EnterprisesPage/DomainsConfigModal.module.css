@@ -1,5 +1,9 @@
 .headerIconDns {
-  background: linear-gradient(135deg, #2b5fab 0%, #1a3d75 100%);
+  background: linear-gradient(
+    135deg,
+    var(--msp-accent-fill, var(--msp-accent)) 0%,
+    var(--msp-accent-dark, #1a3d75) 100%
+  );
   box-shadow: 0 6px 16px rgba(43, 95, 171, 0.28);
 }
 
@@ -69,7 +73,7 @@
 }
 
 .dangerSquare {
-  color: light-dark(#b42318, #d68680) !important;
+  color: light-dark(#b42318, color-mix(in srgb, #b42318 30%, var(--msp-text))) !important;
 }
 
 .card {
@@ -136,12 +140,12 @@
 
 .statusActive {
   background: rgba(22, 163, 74, 0.12);
-  color: light-dark(#15803d, #5ba677);
+  color: light-dark(#15803d, color-mix(in srgb, #15803d 30%, var(--msp-text)));
 }
 
 .statusNeutral {
   background: rgba(100, 116, 139, 0.12);
-  color: light-dark(#475569, #9199a5);
+  color: light-dark(#475569, color-mix(in srgb, #475569 30%, var(--msp-text)));
 }
 
 .cardMeta {

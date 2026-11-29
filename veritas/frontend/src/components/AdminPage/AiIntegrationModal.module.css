@@ -46,7 +46,7 @@
 
 .providerIcon {
   font-size: 1.15rem;
-  color: light-dark(#0369a1, #5b9ec2);
+  color: light-dark(#0369a1, color-mix(in srgb, #0369a1 30%, var(--msp-text)));
 }
 
 .providerName {
@@ -74,9 +74,9 @@
   margin: 0 0 0.9rem;
   padding: 0.7rem 0.85rem;
   border-radius: 10px;
-  border: 1px solid light-dark(#bae6fd, #65809b);
+  border: 1px solid light-dark(#bae6fd, color-mix(in srgb, #bae6fd 45%, var(--msp-surface)));
   background: light-dark(#f0f9ff, var(--msp-surface));
-  color: light-dark(#0c4a6e, #799baf);
+  color: light-dark(#0c4a6e, color-mix(in srgb, #0c4a6e 30%, var(--msp-text)));
   font-size: 0.8rem;
   line-height: 1.45;
 }
@@ -113,8 +113,8 @@
   width: 2rem;
   height: 2rem;
   border-radius: 8px;
-  background: light-dark(#e0f2fe, #42506a);
-  color: light-dark(#0369a1, #a5cadd);
+  background: light-dark(#e0f2fe, color-mix(in srgb, #e0f2fe 12%, var(--msp-surface)));
+  color: light-dark(#0369a1, color-mix(in srgb, #0369a1 30%, var(--msp-text)));
   font-size: 1.1rem;
 }
 

@@ -142,7 +142,7 @@
 }
 
 .contextItemDanger {
-  color: light-dark(#b42318, #d68680);
+  color: light-dark(#b42318, color-mix(in srgb, #b42318 30%, var(--msp-text)));
 }
 
 .contextItemDanger:hover:not(:disabled) {
@@ -284,7 +284,7 @@
   padding: 4px 8px;
   border-radius: 999px;
   background: light-dark(#fff, var(--msp-surface));
-  color: light-dark(#0f172a, #93979f);
+  color: light-dark(#0f172a, color-mix(in srgb, #0f172a 30%, var(--msp-text)));
   font-size: 12px;
   font-weight: 700;
   cursor: grab;
@@ -460,7 +460,7 @@
   font-weight: 700;
   line-height: 1.3;
   background: light-dark(#eef2ff, var(--msp-surface-2));
-  color: light-dark(#3730a3, #918dcc);
+  color: light-dark(#3730a3, color-mix(in srgb, #3730a3 30%, var(--msp-text)));
 }
 
 .vlanFilter {
@@ -496,7 +496,7 @@
   margin-left: 6px;
   font-size: 10px;
   font-weight: 700;
-  color: light-dark(#9a6700, #b8954d);
+  color: light-dark(#9a6700, color-mix(in srgb, #9a6700 30%, var(--msp-text)));
 }
 
 .nodeSeparated {
@@ -709,8 +709,8 @@
 }
 
 .suggestAccept {
-  background: light-dark(#dbeafe, #414f6a);
-  color: light-dark(#1d4ed8, #adbff1);
+  background: light-dark(#dbeafe, color-mix(in srgb, #dbeafe 12%, var(--msp-surface)));
+  color: light-dark(#1d4ed8, color-mix(in srgb, #1d4ed8 30%, var(--msp-text)));
 }
 
 .suggestDismiss {
@@ -737,15 +737,15 @@
   flex: 0 0 auto;
   padding: 2px 7px;
   border-radius: 999px;
-  background: light-dark(#fff4e5, #475166);
-  color: light-dark(#9a6700, #d8c59d);
+  background: light-dark(#fff4e5, color-mix(in srgb, #fff4e5 12%, var(--msp-surface)));
+  color: light-dark(#9a6700, color-mix(in srgb, #9a6700 30%, var(--msp-text)));
   font-size: 11px;
   font-weight: 600;
 }
 
 .badgeMissing {
   background: light-dark(#f3f4f6, var(--msp-surface-2));
-  color: light-dark(#4b5563, #9399a1);
+  color: light-dark(#4b5563, color-mix(in srgb, #4b5563 30%, var(--msp-text)));
 }
 
 .meta {
@@ -829,7 +829,7 @@
 }
 
 .dangerBtn {
-  color: light-dark(#b42318, #d68680);
+  color: light-dark(#b42318, color-mix(in srgb, #b42318 30%, var(--msp-text)));
 }
 
 .rename {

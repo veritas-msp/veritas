@@ -669,7 +669,7 @@
 
 .discordIcon {
   font-size: 1.6rem;
-  color: light-dark(#5865f2, #828cf5);
+  color: light-dark(#5865f2, color-mix(in srgb, #5865f2 30%, var(--msp-text)));
   flex-shrink: 0;
 }
 

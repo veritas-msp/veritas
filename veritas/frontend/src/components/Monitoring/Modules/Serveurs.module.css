@@ -156,7 +156,7 @@
 }
 
 .siteLink.active {
-  color: light-dark(#1a529a, #7697c2);
+  color: light-dark(#1a529a, color-mix(in srgb, #1a529a 30%, var(--msp-text)));
   font-weight: 600;
   background: transparent;
 }
@@ -268,7 +268,7 @@
 
 .commentIcon {
   font-size: 0.875rem;
-  color: light-dark(#6b7280, #9095a0);
+  color: light-dark(#6b7280, color-mix(in srgb, #6b7280 30%, var(--msp-text)));
   opacity: 0.8;
   transition: opacity 0.2s ease;
 }
@@ -295,7 +295,7 @@
 .metricsTableWarning {
   background: light-dark(#fef2f2, var(--msp-surface-2));
   border: 1px solid #fecaca;
-  color: light-dark(#dc2626, #e87272);
+  color: light-dark(#dc2626, color-mix(in srgb, #dc2626 30%, var(--msp-text)));
   padding: 0.5rem 0.75rem;
   border-radius: 6px;
   font-size: 0.7rem;
@@ -334,7 +334,7 @@
 .metricTotal {
   font-size: 0.65rem;
   font-weight: 600;
-  color: light-dark(#6b7280, #9095a0);
+  color: light-dark(#6b7280, color-mix(in srgb, #6b7280 30%, var(--msp-text)));
   text-align: right;
 }
 
@@ -347,13 +347,13 @@
 
 .metricServiceIcon {
   flex-shrink: 0;
-  color: light-dark(#6b7280, #9095a0);
+  color: light-dark(#6b7280, color-mix(in srgb, #6b7280 30%, var(--msp-text)));
 }
 
 .commentHeader :global(button) {
   padding: 10px 24px !important;
   background: light-dark(#f3f4f6, var(--msp-surface-2)) !important;
-  color: light-dark(#374151, #91979f) !important;
+  color: light-dark(#374151, color-mix(in srgb, #374151 30%, var(--msp-text))) !important;
   border: 1px solid #d1d5db !important;
   border-radius: 6px !important;
   font-size: 14px !important;
@@ -386,7 +386,7 @@
 .serverMeta {
   font-size: 0.7rem;
   font-weight: inherit;
-  color: light-dark(#6b7280, #9095a0);
+  color: light-dark(#6b7280, color-mix(in srgb, #6b7280 30%, var(--msp-text)));
   display: block;
   margin-top: 0.5rem;
   width: 100%;
@@ -402,7 +402,7 @@
 
 .serverDetails {
   font-size: 13px;
-  color: light-dark(#6b7280, #9095a0);
+  color: light-dark(#6b7280, color-mix(in srgb, #6b7280 30%, var(--msp-text)));
   margin: 0;
   line-height: 1.5;
   word-wrap: break-word;
@@ -562,7 +562,7 @@
 }
 
 .iconGray {
-  color: light-dark(#6b7280, #9095a0);
+  color: light-dark(#6b7280, color-mix(in srgb, #6b7280 30%, var(--msp-text)));
 }
 
 .serverScrollableDynamic {
@@ -614,7 +614,7 @@
 }
 
 .loadingIcon {
-  color: light-dark(#6b7280, #9095a0);
+  color: light-dark(#6b7280, color-mix(in srgb, #6b7280 30%, var(--msp-text)));
   animation: spin 1s linear infinite;
 }
 
@@ -738,7 +738,7 @@
 }
 
 .statIcon {
-  color: light-dark(#6b7280, #9095a0);
+  color: light-dark(#6b7280, color-mix(in srgb, #6b7280 30%, var(--msp-text)));
 }
 
 .statValue {
@@ -850,7 +850,7 @@
 }
 
 .metricInputFocusedWarn {
-  border-color: light-dark(#fde047, #837e49);
+  border-color: light-dark(#fde047, color-mix(in srgb, #fde047 45%, var(--msp-surface)));
 }
 
 .metricInputFocusedCrit {
@@ -872,7 +872,7 @@
   background: light-dark(#ffffff, var(--msp-surface));
   border: 1px solid rgba(0, 0, 0, 0.08);
   padding: 1rem;
-  color: light-dark(#111827, #94979e);
+  color: light-dark(#111827, color-mix(in srgb, #111827 30%, var(--msp-text)));
   max-width: 700px;
 }
 
@@ -884,7 +884,7 @@
   font-size: 0.95rem;
   font-weight: 700;
   margin-bottom: 0.75rem;
-  color: light-dark(#111827, #94979e);
+  color: light-dark(#111827, color-mix(in srgb, #111827 30%, var(--msp-text)));
 }
 
 .tooltipGrid {
@@ -908,14 +908,14 @@
 
 .tooltipGridDescription {
   font-size: 0.8rem;
-  color: light-dark(#6b7280, #9095a0);
+  color: light-dark(#6b7280, color-mix(in srgb, #6b7280 30%, var(--msp-text)));
   line-height: 1.4;
 }
 
 .tooltipGridWeight {
   font-weight: 600;
   font-size: 0.85rem;
-  color: light-dark(#111827, #94979e);
+  color: light-dark(#111827, color-mix(in srgb, #111827 30%, var(--msp-text)));
   white-space: nowrap;
 }
 
@@ -961,7 +961,7 @@
 }
 
 .tooltipValueRedDark {
-  color: light-dark(#dc2626, #e87272);
+  color: light-dark(#dc2626, color-mix(in srgb, #dc2626 30%, var(--msp-text)));
 }
 
 .tooltipValueOrange {
@@ -1098,7 +1098,7 @@
   border-radius: 0.375rem;
   border: 1px solid var(--border-primary, #2a2a4a);
   background-color: var(--bg-secondary, #1a1a2e);
-  color: light-dark(#6b7280, #9095a0);
+  color: light-dark(#6b7280, color-mix(in srgb, #6b7280 30%, var(--msp-text)));
   cursor: pointer;
   transition: all 0.2s ease;
 }
@@ -1106,7 +1106,7 @@
 .syncButton:hover:not(:disabled) {
   background-color: #15d1a0;
   border-color: #15d1a0;
-  color: light-dark(#0f172a, #93979f);
+  color: light-dark(#0f172a, color-mix(in srgb, #0f172a 30%, var(--msp-text)));
 }
 
 .syncButton:disabled {
@@ -1218,7 +1218,7 @@
 .siteIcon {
   margin-right: 0.75rem;
   flex-shrink: 0;
-  color: light-dark(#4b5563, #9399a1);
+  color: light-dark(#4b5563, color-mix(in srgb, #4b5563 30%, var(--msp-text)));
 }
 
 @keyframes spin {
@@ -1276,7 +1276,7 @@
   margin: 0;
   font-size: 0.95rem;
   font-weight: 600;
-  color: light-dark(#111827, #94979e);
+  color: light-dark(#111827, color-mix(in srgb, #111827 30%, var(--msp-text)));
   display: flex;
   align-items: center;
   gap: 0.5rem;
@@ -1287,7 +1287,7 @@
   border: none;
   cursor: pointer;
   line-height: 1;
-  color: light-dark(#4b5563, #9399a1);
+  color: light-dark(#4b5563, color-mix(in srgb, #4b5563 30%, var(--msp-text)));
 }
 
 .editModalBody {
@@ -1363,7 +1363,7 @@
 
 .editModalSaveButton {
   background: #e5e7eb;
-  color: light-dark(#4b5563, #9399a1);
+  color: light-dark(#4b5563, color-mix(in srgb, #4b5563 30%, var(--msp-text)));
   border: none;
   border-radius: 6px;
   padding: 0.45rem 0.65rem;

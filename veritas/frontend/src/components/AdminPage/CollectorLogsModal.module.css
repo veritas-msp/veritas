@@ -70,22 +70,22 @@
 
 .logLevel_success {
   background: rgba(19, 186, 142, 0.14);
-  color: light-dark(#0f766e, #63a6a1);
+  color: light-dark(#0f766e, color-mix(in srgb, #0f766e 30%, var(--msp-text)));
 }
 
 .logLevel_error {
   background: rgba(220, 38, 38, 0.14);
-  color: light-dark(#b91c1c, #d98282);
+  color: light-dark(#b91c1c, color-mix(in srgb, #b91c1c 30%, var(--msp-text)));
 }
 
 .logLevel_warning {
   background: rgba(217, 119, 6, 0.14);
-  color: light-dark(#b45309, #cb8753);
+  color: light-dark(#b45309, color-mix(in srgb, #b45309 30%, var(--msp-text)));
 }
 
 .logLevel_info {
   background: rgba(43, 95, 171, 0.14);
-  color: light-dark(#1d4ed8, #7795e8);
+  color: light-dark(#1d4ed8, color-mix(in srgb, #1d4ed8 30%, var(--msp-text)));
 }
 
 .logDate {

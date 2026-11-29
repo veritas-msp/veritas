@@ -106,12 +106,12 @@
 }
 
 .card:hover .cardArrow {
-  color: light-dark(#2b5fab, #7597c8);
+  color: light-dark(#2b5fab, color-mix(in srgb, #2b5fab 30%, var(--msp-text)));
   transform: translate(2px, -2px);
 }
 
 .card_discord:hover .cardArrow {
-  color: light-dark(#5865f2, #828cf5);
+  color: light-dark(#5865f2, color-mix(in srgb, #5865f2 30%, var(--msp-text)));
 }
 
 @media (max-width: 640px) {

@@ -69,7 +69,7 @@
 .card {
   width: min(100%, 32rem);
   background: light-dark(#fff, var(--msp-surface));
-  color: light-dark(#0f1c2e, #9399a1);
+  color: light-dark(#0f1c2e, color-mix(in srgb, #0f1c2e 30%, var(--msp-text)));
   border-radius: 1.1rem;
   padding: 2rem 1.75rem 1.75rem;
   box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
@@ -109,7 +109,7 @@
   margin: 0 0 0.85rem;
   font-size: 0.95rem;
   line-height: 1.55;
-  color: light-dark(#475569, #9199a5);
+  color: light-dark(#475569, color-mix(in srgb, #475569 30%, var(--msp-text)));
 }
 
 .shell[data-wizard-theme="dark"] .body {
@@ -120,7 +120,7 @@
   margin: 0 0 1.35rem;
   font-size: 0.8125rem;
   line-height: 1.45;
-  color: light-dark(#64748b, #8b97a8);
+  color: light-dark(#64748b, color-mix(in srgb, #64748b 30%, var(--msp-text)));
 }
 
 .shell[data-wizard-theme="dark"] .hint {

@@ -127,8 +127,8 @@
   font-weight: 700;
   letter-spacing: 0.02em;
   text-transform: uppercase;
-  color: light-dark(#92400e, #dbc0af);
-  background: light-dark(#fef3c7, #475161);
+  color: light-dark(#92400e, color-mix(in srgb, #92400e 30%, var(--msp-text)));
+  background: light-dark(#fef3c7, color-mix(in srgb, #fef3c7 12%, var(--msp-surface)));
 }
 
 .tenantHint,
@@ -140,7 +140,7 @@
 }
 
 .tenantWarning {
-  color: light-dark(#b45309, #cb8753);
+  color: light-dark(#b45309, color-mix(in srgb, #b45309 30%, var(--msp-text)));
   background: rgba(245, 158, 11, 0.1);
   border: 1px solid rgba(245, 158, 11, 0.28);
   border-radius: 8px;

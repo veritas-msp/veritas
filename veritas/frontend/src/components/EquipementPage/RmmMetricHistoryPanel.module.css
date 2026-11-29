@@ -173,12 +173,12 @@
 
 .kpiGauge_warn .kpiGaugeIconWrap {
   background: rgba(43, 95, 171, 0.16);
-  color: light-dark(#1a4480, #8198b9);
+  color: light-dark(#1a4480, color-mix(in srgb, #1a4480 30%, var(--msp-text)));
 }
 
 .kpiGauge_critical .kpiGaugeIconWrap {
   background: rgba(26, 68, 128, 0.14);
-  color: light-dark(#1a4480, #8198b9);
+  color: light-dark(#1a4480, color-mix(in srgb, #1a4480 30%, var(--msp-text)));
 }
 
 .kpiGaugeBody {

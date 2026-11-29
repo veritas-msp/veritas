@@ -1938,7 +1938,7 @@ button.brickNode:active .brickGlyph {
 
 .errorState {
   flex-direction: row;
-  color: light-dark(#dc2626, #e87272);
+  color: light-dark(#dc2626, color-mix(in srgb, #dc2626 30%, var(--msp-text)));
   border-color: rgba(239, 68, 68, 0.35);
   background: rgba(239, 68, 68, 0.06);
 }

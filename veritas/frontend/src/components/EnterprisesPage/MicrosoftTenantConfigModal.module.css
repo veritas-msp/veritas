@@ -22,7 +22,7 @@
 .permissionsTitle svg {
   width: 1.1rem;
   height: 1.1rem;
-  color: light-dark(#7c3aed, #aa7ff3);
+  color: light-dark(#7c3aed, color-mix(in srgb, #7c3aed 30%, var(--msp-text)));
   flex-shrink: 0;
 }
 

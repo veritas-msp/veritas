@@ -326,7 +326,7 @@
 }
 
 .heroAvailTrendDown {
-  color: light-dark(#dc2626, #e87272);
+  color: light-dark(#dc2626, color-mix(in srgb, #dc2626 30%, var(--msp-text)));
 }
 
 .heroAvailLegend {
@@ -2092,19 +2092,19 @@
 }
 
 .heroMaintenanceBtn:hover:not(:disabled) {
-  color: light-dark(#c2410c, #d78461);
+  color: light-dark(#c2410c, color-mix(in srgb, #c2410c 30%, var(--msp-text)));
   border-color: rgba(194, 65, 12, 0.35);
   background: rgba(194, 65, 12, 0.08);
 }
 
 .heroMaintenanceBtnActive {
-  color: light-dark(#c2410c, #d78461);
+  color: light-dark(#c2410c, color-mix(in srgb, #c2410c 30%, var(--msp-text)));
   border-color: rgba(194, 65, 12, 0.45);
   background: rgba(194, 65, 12, 0.12);
 }
 
 .heroMaintenanceBtnActive:hover:not(:disabled) {
-  color: light-dark(#9a3412, #c28571);
+  color: light-dark(#9a3412, color-mix(in srgb, #9a3412 30%, var(--msp-text)));
   border-color: rgba(154, 52, 18, 0.55);
   background: rgba(194, 65, 12, 0.18);
 }
@@ -2875,31 +2875,31 @@
 .headerActionButtonActive {
   background-color: #15d1a0;
   border-color: #15d1a0;
-  color: light-dark(#0f172a, #93979f);
+  color: light-dark(#0f172a, color-mix(in srgb, #0f172a 30%, var(--msp-text)));
 }
 
 .headerActionButtonActive:hover {
   background-color: #10b981;
   border-color: #10b981;
-  color: light-dark(#0f172a, #93979f);
+  color: light-dark(#0f172a, color-mix(in srgb, #0f172a 30%, var(--msp-text)));
 }
 
 .headerActionButtonInactive {
   background-color: var(--bg-secondary, #1a1a2e);
   border-color: var(--border-primary, #2a2a4a);
-  color: light-dark(#6b7280, #9095a0);
+  color: light-dark(#6b7280, color-mix(in srgb, #6b7280 30%, var(--msp-text)));
 }
 
 .headerActionButtonInactive:hover {
   background-color: #15d1a0;
   border-color: #15d1a0;
-  color: light-dark(#0f172a, #93979f);
+  color: light-dark(#0f172a, color-mix(in srgb, #0f172a 30%, var(--msp-text)));
 }
 
 .headerActionButtonDisabled {
   background-color: var(--bg-secondary, #1a1a2e);
   border-color: var(--border-primary, #2a2a4a);
-  color: light-dark(#6b7280, #9095a0);
+  color: light-dark(#6b7280, color-mix(in srgb, #6b7280 30%, var(--msp-text)));
   cursor: not-allowed;
   opacity: 0.6;
 }
@@ -2907,7 +2907,7 @@
 .headerActionButtonDisabled:hover {
   background-color: var(--bg-secondary, #1a1a2e);
   border-color: var(--border-primary, #2a2a4a);
-  color: light-dark(#6b7280, #9095a0);
+  color: light-dark(#6b7280, color-mix(in srgb, #6b7280 30%, var(--msp-text)));
 }
 
 .headerActionButtonWithText {
@@ -2958,7 +2958,7 @@
 .anydeskButtonActive {
   background-color: #15d1a0;
   border-color: #15d1a0;
-  color: light-dark(#0f172a, #93979f);
+  color: light-dark(#0f172a, color-mix(in srgb, #0f172a 30%, var(--msp-text)));
 }
 
 .anydeskButtonActive:hover {
@@ -2969,7 +2969,7 @@
 .anydeskButtonDisabled {
   background-color: var(--bg-secondary, #1a1a2e);
   border-color: var(--border-primary, #2a2a4a);
-  color: light-dark(#6b7280, #9095a0);
+  color: light-dark(#6b7280, color-mix(in srgb, #6b7280 30%, var(--msp-text)));
   cursor: not-allowed;
   opacity: 0.6;
 }
@@ -5109,8 +5109,8 @@
 }
 
 .purgeButtonInline:hover {
-  background-color: light-dark(#fee2e2, #474e65);
-  color: light-dark(#dc2626, #f2b1b1);
+  background-color: light-dark(#fee2e2, color-mix(in srgb, #fee2e2 12%, var(--msp-surface)));
+  color: light-dark(#dc2626, color-mix(in srgb, #dc2626 30%, var(--msp-text)));
 }
 
 .logsListContainer {
@@ -5207,12 +5207,12 @@
 .logCardAction {
   font-size: 0.85rem;
   font-weight: 600;
-  color: light-dark(#111827, #94979e);
+  color: light-dark(#111827, color-mix(in srgb, #111827 30%, var(--msp-text)));
 }
 
 .logCardUser {
   font-size: 0.75rem;
-  color: light-dark(#6b7280, #9095a0);
+  color: light-dark(#6b7280, color-mix(in srgb, #6b7280 30%, var(--msp-text)));
   font-weight: 500;
 }
 
@@ -5381,12 +5381,12 @@
 .logUser {
   font-size: 0.85rem;
   font-weight: 600;
-  color: light-dark(#111827, #94979e);
+  color: light-dark(#111827, color-mix(in srgb, #111827 30%, var(--msp-text)));
 }
 
 .logDate {
   font-size: 0.8rem;
-  color: light-dark(#6b7280, #9095a0);
+  color: light-dark(#6b7280, color-mix(in srgb, #6b7280 30%, var(--msp-text)));
 }
 
 .pagination {
@@ -5458,12 +5458,12 @@
 .eventUser {
   font-size: 0.85rem;
   font-weight: 600;
-  color: light-dark(#111827, #94979e);
+  color: light-dark(#111827, color-mix(in srgb, #111827 30%, var(--msp-text)));
 }
 
 .eventDate {
   font-size: 0.8rem;
-  color: light-dark(#6b7280, #9095a0);
+  color: light-dark(#6b7280, color-mix(in srgb, #6b7280 30%, var(--msp-text)));
 }
 
 .logsSkeleton {
@@ -5500,12 +5500,12 @@
 .sidebarDocumentName {
   font-size: 0.9rem;
   font-weight: 600;
-  color: light-dark(#111827, #94979e);
+  color: light-dark(#111827, color-mix(in srgb, #111827 30%, var(--msp-text)));
 }
 
 .sidebarDocumentDate {
   font-size: 0.8rem;
-  color: light-dark(#6b7280, #9095a0);
+  color: light-dark(#6b7280, color-mix(in srgb, #6b7280 30%, var(--msp-text)));
 }
 
 .sidebarContactsList {
@@ -5545,12 +5545,12 @@
 .sidebarContactName {
   font-size: 0.9rem;
   font-weight: 600;
-  color: light-dark(#111827, #94979e);
+  color: light-dark(#111827, color-mix(in srgb, #111827 30%, var(--msp-text)));
 }
 
 .sidebarContactRole {
   font-size: 0.75rem;
-  color: light-dark(#6b7280, #9095a0);
+  color: light-dark(#6b7280, color-mix(in srgb, #6b7280 30%, var(--msp-text)));
 }
 
 .sidebarContactMeta {
@@ -5559,7 +5559,7 @@
   flex-direction: column;
   gap: 0.15rem;
   font-size: 0.8rem;
-  color: light-dark(#4b5563, #9399a1);
+  color: light-dark(#4b5563, color-mix(in srgb, #4b5563 30%, var(--msp-text)));
 }
 
 .loadingState {
