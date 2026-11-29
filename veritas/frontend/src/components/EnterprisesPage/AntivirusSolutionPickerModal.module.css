@@ -56,9 +56,9 @@
 }
 
 .solutionRow:hover {
-  border-color: rgba(43, 95, 171, 0.35);
-  background: rgba(43, 95, 171, 0.03);
-  box-shadow: 0 3px 10px rgba(43, 95, 171, 0.08);
+  border-color: color-mix(in srgb, var(--msp-accent) 35%, transparent);
+  background: color-mix(in srgb, var(--msp-accent) 3%, transparent);
+  box-shadow: 0 3px 10px color-mix(in srgb, var(--msp-accent) 8%, transparent);
 }
 
 .solutionRowMain {
@@ -106,7 +106,7 @@
 }
 
 .solutionIconBtn:hover:not(:disabled) {
-  background: rgba(43, 95, 171, 0.08);
+  background: color-mix(in srgb, var(--msp-accent) 8%, transparent);
   color: var(--msp-accent, #2b5fab);
 }
 
@@ -198,8 +198,8 @@
 }
 
 .footerIconBtnActive {
-  border-color: rgba(43, 95, 171, 0.45);
-  background: rgba(43, 95, 171, 0.08);
+  border-color: color-mix(in srgb, var(--msp-accent) 45%, transparent);
+  background: color-mix(in srgb, var(--msp-accent) 8%, transparent);
   color: var(--msp-accent, #2b5fab);
 }
 
@@ -213,7 +213,7 @@
 
 .solutionRowDragOver {
   border-color: var(--msp-accent, #2b5fab);
-  background: rgba(43, 95, 171, 0.05);
+  background: color-mix(in srgb, var(--msp-accent) 5%, transparent);
 }
 
 .solutionRowDragging {
@@ -332,11 +332,11 @@
 }
 
 .tableRowClickable:hover td {
-  background: rgba(43, 95, 171, 0.04);
+  background: color-mix(in srgb, var(--msp-accent) 4%, transparent);
 }
 
 .tableRowDragOver td {
-  background: rgba(43, 95, 171, 0.06);
+  background: color-mix(in srgb, var(--msp-accent) 6%, transparent);
 }
 
 .tableRowDragging {

@@ -162,7 +162,7 @@
 }
 
 .dark .metricLabel {
-  color: #9ca3af;
+  color: var(--msp-muted, #9ca3af);
 }
 
 .metricValue {
@@ -182,7 +182,7 @@
 }
 
 .dark .metricHint {
-  color: #9ca3af;
+  color: var(--msp-muted, #9ca3af);
 }
 
 .metricSubValue {
@@ -358,7 +358,7 @@
 }
 
 .dark .scoreTooltip::before {
-  border-bottom-color: #374151;
+  border-bottom-color: var(--msp-border, #374151);
 }
 
 .scoreTooltipTitle {
@@ -408,7 +408,7 @@
 
 .dark .container {
   background-color: #0f0f23;
-  color: #e5e7eb;
+  color: var(--msp-text, #e5e7eb);
 }
 
 .backupGrid {
@@ -589,7 +589,7 @@
 }
 
 .dark .backupDetailsContainer {
-  border-bottom-color: #374151;
+  border-bottom-color: var(--msp-border, #374151);
 }
 
 .backupDetails {
@@ -603,7 +603,7 @@
 }
 
 .dark .backupDetails {
-  color: #9ca3af;
+  color: var(--msp-muted, #9ca3af);
 }
 
 .physicalInfo {
@@ -623,7 +623,7 @@
 }
 
 .dark .physicalInfo {
-  color: #9ca3af;
+  color: var(--msp-muted, #9ca3af);
   background-color: #2d2d4f;
   border-color: #4a4a6a;
 }
@@ -671,7 +671,7 @@
 }
 
 .dark .jobsNumber {
-  color: #60a5fa;
+  color: color-mix(in srgb, var(--msp-accent) 55%, var(--msp-text));
 }
 
 .jobsLabel {
@@ -683,7 +683,7 @@
 }
 
 .dark .jobsLabel {
-  color: #9ca3af;
+  color: var(--msp-muted, #9ca3af);
 }
 
 .jobsListSection {
@@ -842,7 +842,7 @@
 }
 
 .dark .partialBackupComment {
-  color: #9ca3af;
+  color: var(--msp-muted, #9ca3af);
 }
 
 .flowInfo {
@@ -938,7 +938,7 @@
 
 .dark .serverTooltip,
 .dark .storageTooltip {
-  background-color: #111827;
+  background-color: var(--msp-surface, #111827);
   box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
 }
 
@@ -1016,7 +1016,7 @@
 }
 
 .dark .flowText {
-  color: #e5e7eb;
+  color: var(--msp-text, #e5e7eb);
 }
 
 .dark .flowIcon {
@@ -1225,7 +1225,7 @@
 }
 
 .dark .metricUnit {
-  color: #9ca3af;
+  color: var(--msp-muted, #9ca3af);
 }
 
 .metricSelect {
@@ -1250,8 +1250,8 @@
 }
 
 .dark .metricSelect:focus {
-  border-color: #60a5fa;
-  box-shadow: 0 0 0 3px rgba(96, 165, 250, 0.1);
+  border-color: color-mix(in srgb, var(--msp-accent) 55%, var(--msp-text));
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--msp-accent) 10%, transparent);
 }
 
 .backupTypeLabel {
@@ -1271,7 +1271,7 @@
 }
 
 .dark .backupTypeLabel {
-  background-color: #3b82f6;
+  background-color: var(--msp-accent, #3b82f6);
   color: white;
 }
 
@@ -1282,8 +1282,8 @@
 }
 
 .dark .metricInput:focus {
-  border-color: #60a5fa;
-  box-shadow: 0 0 0 3px rgba(96, 165, 250, 0.1);
+  border-color: color-mix(in srgb, var(--msp-accent) 55%, var(--msp-text));
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--msp-accent) 10%, transparent);
 }
 
 .metricInput::placeholder {
@@ -1320,7 +1320,7 @@
 .dark .statusSelect {
   background-color: #1e1e3f;
   border-color: #4a4a6a;
-  color: #e5e7eb;
+  color: var(--msp-text, #e5e7eb);
 }
 
 .statusSelect:focus {
@@ -1330,8 +1330,8 @@
 }
 
 .dark .statusSelect:focus {
-  border-color: #60a5fa;
-  box-shadow: 0 0 0 3px rgba(96, 165, 250, 0.2);
+  border-color: color-mix(in srgb, var(--msp-accent) 55%, var(--msp-text));
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--msp-accent) 20%, transparent);
 }
 
 .commentSection {
@@ -1370,7 +1370,7 @@
 .dark .commentInput {
   background-color: #1e1e3f;
   border-color: #4a4a6a;
-  color: #e5e7eb;
+  color: var(--msp-text, #e5e7eb);
 }
 
 .commentInput:focus {
@@ -1380,8 +1380,8 @@
 }
 
 .dark .commentInput:focus {
-  border-color: #60a5fa;
-  box-shadow: 0 0 0 3px rgba(96, 165, 250, 0.1);
+  border-color: color-mix(in srgb, var(--msp-accent) 55%, var(--msp-text));
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--msp-accent) 10%, transparent);
 }
 
 .commentInput::placeholder {
@@ -1408,7 +1408,7 @@
 .dark .emptyState {
   background-color: #1e1e3f;
   border-color: #4a4a6a;
-  color: #9ca3af;
+  color: var(--msp-muted, #9ca3af);
 }
 
 @media (max-width: 1200px) {

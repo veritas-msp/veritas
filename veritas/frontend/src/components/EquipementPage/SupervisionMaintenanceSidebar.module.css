@@ -87,7 +87,7 @@
 
 .searchInput:focus {
   border-color: var(--msp-accent, #2b5fab);
-  box-shadow: 0 0 0 3px rgba(43, 95, 171, 0.12);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--msp-accent) 12%, transparent);
   background: var(--msp-surface, #fff);
 }
 
@@ -265,7 +265,7 @@
 
 :global(html.dark) .count {
   background: rgba(148, 163, 184, 0.16);
-  color: #cbd5e1;
+  color: var(--msp-muted, #cbd5e1);
 }
 
 :global(html.dark) .item {

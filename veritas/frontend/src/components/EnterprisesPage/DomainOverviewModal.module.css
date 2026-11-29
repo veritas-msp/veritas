@@ -15,7 +15,7 @@
   font-size: 0.8125rem;
   line-height: 1.45;
   margin-bottom: 1rem;
-  background: rgba(43, 95, 171, 0.08);
+  background: color-mix(in srgb, var(--msp-accent) 8%, transparent);
   color: var(--msp-text, #0f1c2e);
 }
 

@@ -145,7 +145,7 @@
   z-index: 1;
   border-color: var(--msp-accent, #2b5fab);
   background: var(--msp-surface-2, #f7f9fc);
-  box-shadow: 0 8px 22px rgba(43, 95, 171, 0.14);
+  box-shadow: 0 8px 22px color-mix(in srgb, var(--msp-accent) 14%, transparent);
   transform: translateY(-3px);
 }
 

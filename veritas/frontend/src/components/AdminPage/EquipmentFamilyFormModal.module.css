@@ -100,8 +100,8 @@
 }
 
 .navItemActive {
-  background: rgba(43, 95, 171, 0.08);
-  border-color: rgba(43, 95, 171, 0.18);
+  background: color-mix(in srgb, var(--msp-accent) 8%, transparent);
+  border-color: color-mix(in srgb, var(--msp-accent) 18%, transparent);
   color: var(--msp-accent, #2b5fab);
   font-weight: 600;
 }
@@ -374,8 +374,8 @@
   justify-content: center;
   gap: 0.35rem;
   padding: 0.55rem 0.75rem;
-  border: 1px dashed rgba(43, 95, 171, 0.35);
-  background: rgba(43, 95, 171, 0.05);
+  border: 1px dashed color-mix(in srgb, var(--msp-accent) 35%, transparent);
+  background: color-mix(in srgb, var(--msp-accent) 5%, transparent);
   color: var(--msp-accent, #2b5fab);
   font-size: 0.78rem;
   font-weight: 600;
@@ -395,12 +395,12 @@
 
 .addSectionBtn {
   color: var(--msp-text, #0f1c2e);
-  border-color: rgba(43, 95, 171, 0.28);
+  border-color: color-mix(in srgb, var(--msp-accent) 28%, transparent);
   background: rgba(15, 28, 46, 0.03);
 }
 
 .addFieldBtn:hover {
-  background: rgba(43, 95, 171, 0.1);
+  background: color-mix(in srgb, var(--msp-accent) 10%, transparent);
 }
 
 .iconPreview {
@@ -410,7 +410,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background: rgba(43, 95, 171, 0.1);
+  background: color-mix(in srgb, var(--msp-accent) 10%, transparent);
   color: var(--msp-accent, #2b5fab);
   font-size: 1.3rem;
 }

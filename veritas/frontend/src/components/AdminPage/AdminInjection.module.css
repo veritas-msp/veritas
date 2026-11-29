@@ -552,7 +552,11 @@
   background: linear-gradient(
     90deg,
     var(--msp-accent, #2563eb),
-    color-mix(in srgb, var(--msp-accent, #2563eb) 70%, #60a5fa)
+    color-mix(
+      in srgb,
+      var(--msp-accent, #2563eb) 70%,
+      color-mix(in srgb, var(--msp-accent) 55%, var(--msp-text))
+    )
   );
   transition: width 0.2s ease;
 }

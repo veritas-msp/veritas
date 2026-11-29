@@ -1,13 +1,13 @@
 .root {
   --wbg-accent: #3b82f6;
   --wbg-accent-soft: rgba(59, 130, 246, 0.35);
-  --wbg-grid: rgba(96, 165, 250, 0.1);
-  --wbg-link: rgba(96, 165, 250, 0.45);
-  --wbg-node: #60a5fa;
-  --wbg-orb-a: rgba(43, 95, 171, 0.45);
+  --wbg-grid: color-mix(in srgb, var(--msp-accent) 10%, transparent);
+  --wbg-link: color-mix(in srgb, var(--msp-accent) 45%, transparent);
+  --wbg-node: color-mix(in srgb, var(--msp-accent) 55%, var(--msp-text));
+  --wbg-orb-a: color-mix(in srgb, var(--msp-accent) 45%, transparent);
   --wbg-orb-b: rgba(59, 130, 246, 0.3);
   --wbg-orb-c: rgba(14, 165, 233, 0.22);
-  --wbg-scan: rgba(96, 165, 250, 0.06);
+  --wbg-scan: color-mix(in srgb, var(--msp-accent) 6%, transparent);
   --wbg-vignette: rgba(6, 10, 16, 0.35);
 
   position: absolute;
@@ -18,12 +18,12 @@
 }
 
 .root[data-theme="light"] {
-  --wbg-accent: #2b5fab;
-  --wbg-accent-soft: rgba(43, 95, 171, 0.4);
-  --wbg-grid: rgba(43, 95, 171, 0.14);
+  --wbg-accent: var(--msp-accent, #2b5fab);
+  --wbg-accent-soft: color-mix(in srgb, var(--msp-accent) 40%, transparent);
+  --wbg-grid: color-mix(in srgb, var(--msp-accent) 14%, transparent);
   --wbg-link: rgba(59, 130, 246, 0.5);
   --wbg-node: #3b82f6;
-  --wbg-orb-a: rgba(43, 95, 171, 0.5);
+  --wbg-orb-a: color-mix(in srgb, var(--msp-accent) 50%, transparent);
   --wbg-orb-b: rgba(59, 130, 246, 0.35);
   --wbg-orb-c: rgba(56, 189, 248, 0.25);
   --wbg-scan: rgba(59, 130, 246, 0.07);

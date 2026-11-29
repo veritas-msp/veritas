@@ -230,7 +230,7 @@
 }
 
 .dark .detailsContainer {
-  border-bottom-color: #374151;
+  border-bottom-color: var(--msp-border, #374151);
 }
 
 .details {
@@ -244,7 +244,7 @@
 }
 
 .dark .details {
-  color: #9ca3af;
+  color: var(--msp-muted, #9ca3af);
 }
 
 .physicalInfo {
@@ -394,7 +394,7 @@
 .dark .commentInput {
   background-color: #1e1e3f;
   border-color: #4a4a6a;
-  color: #e5e7eb;
+  color: var(--msp-text, #e5e7eb);
 }
 
 .commentInput:focus {
@@ -404,8 +404,8 @@
 }
 
 .dark .commentInput:focus {
-  border-color: #60a5fa;
-  box-shadow: 0 0 0 3px rgba(96, 165, 250, 0.2);
+  border-color: color-mix(in srgb, var(--msp-accent) 55%, var(--msp-text));
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--msp-accent) 20%, transparent);
 }
 
 .commentInput::placeholder {
@@ -471,7 +471,7 @@
 
 .dark .serviceTable th {
   background-color: #374151;
-  color: #e5e7eb;
+  color: var(--msp-text, #e5e7eb);
 }
 
 .serviceName {
@@ -513,7 +513,7 @@
 .dark .metricInput {
   background-color: #1e1e3f;
   border-color: #4a4a6a;
-  color: #e5e7eb;
+  color: var(--msp-text, #e5e7eb);
 }
 
 .metricInput:focus {
@@ -524,7 +524,7 @@
 }
 
 .dark .metricInput:focus {
-  border-color: #60a5fa;
+  border-color: color-mix(in srgb, var(--msp-accent) 55%, var(--msp-text));
   box-shadow: none;
   background-color: inherit;
 }
@@ -638,7 +638,7 @@
 }
 
 .dark .scoreTooltip::before {
-  border-bottom-color: #374151;
+  border-bottom-color: var(--msp-border, #374151);
 }
 
 .dark .scoreTooltip {
@@ -795,7 +795,7 @@
 
 .dark .emptyState {
   background: #1e1e3f;
-  color: #9ca3af;
+  color: var(--msp-muted, #9ca3af);
   border-color: #4a4a6a;
 }
 

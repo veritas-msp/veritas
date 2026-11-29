@@ -55,10 +55,10 @@
   border-radius: var(--msp-radius-sm, 10px);
   background: linear-gradient(
     135deg,
-    var(--msp-accent, #2b5fab) 0%,
+    var(--msp-accent-fill, var(--msp-accent)) 0%,
     var(--msp-accent-dark, #1a3d75) 100%
   );
-  color: #fff;
+  color: var(--msp-on-accent, #fff);
   font-size: 0.76rem;
   font-weight: 600;
   cursor: pointer;
@@ -170,8 +170,8 @@
 }
 
 .stepDone {
-  border-color: rgba(43, 95, 171, 0.28);
-  background: rgba(43, 95, 171, 0.06);
+  border-color: color-mix(in srgb, var(--msp-accent) 28%, transparent);
+  background: color-mix(in srgb, var(--msp-accent) 6%, transparent);
 }
 
 .stepLabel {

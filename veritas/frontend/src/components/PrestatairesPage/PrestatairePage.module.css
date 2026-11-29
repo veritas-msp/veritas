@@ -99,7 +99,7 @@ a.iconActionBtn:hover {
 }
 
 :global(html.dark) .iconActionBtn:hover {
-  color: #a8d4ff;
+  color: color-mix(in srgb, var(--msp-accent) 55%, var(--msp-text));
   background: transparent;
 }
 
@@ -142,7 +142,7 @@ a.iconActionBtn:hover {
 }
 
 .inlineCopyBtn:hover {
-  background: rgba(43, 95, 171, 0.1);
+  background: color-mix(in srgb, var(--msp-accent) 10%, transparent);
   color: var(--msp-primary, #2b5fab);
 }
 

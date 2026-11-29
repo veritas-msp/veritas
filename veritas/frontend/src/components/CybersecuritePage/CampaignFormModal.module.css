@@ -75,14 +75,14 @@
 }
 
 .providerCard:hover:not(:disabled) {
-  border-color: rgba(43, 95, 171, 0.35);
-  box-shadow: 0 3px 10px rgba(43, 95, 171, 0.08);
+  border-color: color-mix(in srgb, var(--msp-accent) 35%, transparent);
+  box-shadow: 0 3px 10px color-mix(in srgb, var(--msp-accent) 8%, transparent);
 }
 
 .providerCardSelected {
   border-color: var(--msp-accent, #2b5fab);
-  background: rgba(43, 95, 171, 0.06);
-  box-shadow: 0 0 0 1px rgba(43, 95, 171, 0.2);
+  background: color-mix(in srgb, var(--msp-accent) 6%, transparent);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--msp-accent) 20%, transparent);
 }
 
 .providerCardDisabled {
@@ -165,13 +165,13 @@
 }
 
 .tenantCard:hover:not(:disabled) {
-  border-color: rgba(43, 95, 171, 0.35);
+  border-color: color-mix(in srgb, var(--msp-accent) 35%, transparent);
 }
 
 .tenantCardSelected {
   border-color: var(--msp-accent, #2b5fab);
-  box-shadow: 0 0 0 1px rgba(43, 95, 171, 0.2);
-  background: rgba(43, 95, 171, 0.06);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--msp-accent) 20%, transparent);
+  background: color-mix(in srgb, var(--msp-accent) 6%, transparent);
 }
 
 .tenantCard:disabled {

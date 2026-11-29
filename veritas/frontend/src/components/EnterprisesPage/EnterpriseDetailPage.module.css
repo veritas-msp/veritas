@@ -1,7 +1,6 @@
 .contratDetailPage {
-  --msp-accent: #2b5fab;
   --msp-accent-dark: #1a3d75;
-  --msp-accent-soft: rgba(43, 95, 171, 0.12);
+  --msp-accent-soft: color-mix(in srgb, var(--msp-accent) 12%, transparent);
   --msp-bg: var(--msp-page-bg, #e8f1fa);
   --msp-surface: #ffffff;
   --msp-surface-2: #f4f7fb;
@@ -217,7 +216,7 @@
   border-color: var(--msp-accent);
   color: var(--msp-accent);
   background: var(--msp-accent-soft);
-  box-shadow: 0 4px 12px rgba(43, 95, 171, 0.12);
+  box-shadow: 0 4px 12px color-mix(in srgb, var(--msp-accent) 12%, transparent);
 }
 
 .heroMenuBtn:disabled {
@@ -464,12 +463,12 @@
 
 :global(html.dark) .statusChipInactive {
   background: rgba(148, 163, 184, 0.16);
-  color: #cbd5e1;
+  color: var(--msp-muted, #cbd5e1);
 }
 
 .contractBadge_active {
-  background: rgba(43, 95, 171, 0.12);
-  color: #2b5fab;
+  background: color-mix(in srgb, var(--msp-accent) 12%, transparent);
+  color: var(--msp-accent, #2b5fab);
 }
 .contractBadge_expiring {
   background: rgba(217, 119, 6, 0.12);
@@ -924,7 +923,7 @@
   background: var(--msp-accent-fill, var(--msp-accent));
   color: var(--msp-on-accent, #fff);
   font-size: 0.82rem;
-  box-shadow: 0 1px 4px rgba(43, 95, 171, 0.2);
+  box-shadow: 0 1px 4px color-mix(in srgb, var(--msp-accent) 20%, transparent);
 }
 
 .enterpriseDetailPage .heroIdentityBlock > .heroOnboardingCard,
@@ -1296,7 +1295,7 @@
 .enterpriseDetailPage.heroInactive .heroBrandIcon,
 .enterpriseDetailPage .heroBrandIconInactive {
   background: #c2410c !important;
-  color: #fff;
+  color: var(--msp-on-accent, #fff);
 }
 
 /* Client onboarding — même logique visuelle que maintenance périphérique */
@@ -1333,7 +1332,7 @@
 .enterpriseDetailPage.heroInOnboarding .heroBrandIcon,
 .enterpriseDetailPage .heroBrandIconOnboarding {
   background: #b45309 !important;
-  color: #fff;
+  color: var(--msp-on-accent, #fff);
 }
 
 .heroOnboardingBadge {
@@ -1784,7 +1783,7 @@
 :global(body.dark) .finderSecondaryFade {
   background: linear-gradient(
     to top,
-    color-mix(in srgb, var(--msp-surface-2, #152035) 90%, #0f172a) 8%,
+    color-mix(in srgb, var(--msp-surface-2, #152035) 90%, var(--msp-surface, #0f172a)) 8%,
     color-mix(in srgb, var(--msp-surface-2, #152035) 55%, transparent) 52%,
     transparent 100%
   );
@@ -2202,7 +2201,7 @@
 
 :global(html.dark) .enterpriseFinderSidebar,
 :global(body.dark) .enterpriseFinderSidebar {
-  background: color-mix(in srgb, var(--msp-surface-2, #152035) 90%, #0f172a);
+  background: color-mix(in srgb, var(--msp-surface-2, #152035) 90%, var(--msp-surface, #0f172a));
   border-right-color: var(--msp-border, #2a3a55);
 }
 
@@ -2346,7 +2345,7 @@
 }
 
 .enterpriseDetailPage .heroTabActive:hover {
-  color: #fff;
+  color: var(--msp-on-accent, #fff);
   background: var(--msp-accent-dark, #1a3d75);
   border-color: transparent;
   box-shadow: 0 1px 3px color-mix(in srgb, var(--msp-accent, #2b5fab) 35%, transparent);
@@ -2851,8 +2850,8 @@
   gap: 0.3rem;
   padding: 0.2rem 0.3rem 0.2rem 0.55rem;
   border-radius: 999px;
-  background: rgba(43, 95, 171, 0.1);
-  border: 1px solid rgba(43, 95, 171, 0.22);
+  background: color-mix(in srgb, var(--msp-accent) 10%, transparent);
+  border: 1px solid color-mix(in srgb, var(--msp-accent) 22%, transparent);
   color: var(--msp-accent, #2b5fab);
   font-size: 0.72rem;
   font-weight: 600;
@@ -2877,7 +2876,7 @@
 .panelFilterBadgeClear:hover,
 .panelFilterBadgeClear:focus-visible {
   opacity: 1;
-  background: rgba(43, 95, 171, 0.16);
+  background: color-mix(in srgb, var(--msp-accent) 16%, transparent);
   outline: none;
 }
 
@@ -4461,7 +4460,7 @@
 
 :global(html.dark) .macosSegmented,
 :global(body.dark) .macosSegmented {
-  background: color-mix(in srgb, var(--msp-surface-2, #152035) 88%, #0b1220);
+  background: color-mix(in srgb, var(--msp-surface-2, #152035) 88%, var(--msp-surface, #0b1220));
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--msp-border, #2a3a55) 70%, transparent);
 }
 
@@ -5261,7 +5260,7 @@
 }
 
 .eventTypeBadge {
-  background: rgba(43, 95, 171, 0.1);
+  background: color-mix(in srgb, var(--msp-accent) 10%, transparent);
   color: var(--msp-accent);
 }
 
@@ -5660,7 +5659,7 @@
 }
 
 :global(html.dark) .sidebarSearchToolbar [class*="embeddedSearchBox"]:focus-within {
-  box-shadow: 0 0 0 2px rgba(74, 143, 212, 0.15);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--msp-accent) 15%, transparent);
 }
 
 :global(html.dark)
@@ -5755,13 +5754,13 @@
 }
 
 .siteFilterChip:hover {
-  border-color: rgba(43, 95, 171, 0.25);
+  border-color: color-mix(in srgb, var(--msp-accent) 25%, transparent);
   color: var(--msp-accent, #2b5fab);
 }
 
 .siteFilterChipActive {
-  background: rgba(43, 95, 171, 0.1);
-  border-color: rgba(43, 95, 171, 0.28);
+  background: color-mix(in srgb, var(--msp-accent) 10%, transparent);
+  border-color: color-mix(in srgb, var(--msp-accent) 28%, transparent);
   color: var(--msp-accent, #2b5fab);
 }
 
@@ -5970,7 +5969,7 @@
 .clientTagInput:focus {
   outline: none;
   border-color: var(--msp-accent);
-  box-shadow: 0 0 0 2px rgba(43, 95, 171, 0.15);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--msp-accent) 15%, transparent);
 }
 
 .clientTagAddButton {
@@ -6015,7 +6014,7 @@
 .clientNoteTextarea:focus {
   outline: none;
   border-color: var(--msp-accent);
-  box-shadow: 0 0 0 2px rgba(43, 95, 171, 0.15);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--msp-accent) 15%, transparent);
 }
 
 .clientNoteSubmit {
@@ -6492,11 +6491,11 @@
 
 :global(html.dark) .sidebarContractOptionIconOn,
 :global(html.dark) .sidebarContractOptionLabel {
-  color: #e2e8f0;
+  color: var(--msp-text, #e2e8f0);
 }
 
 :global(html.dark) .sidebarContractOptionIconOff {
-  color: #94a3b8;
+  color: var(--msp-muted, #94a3b8);
 }
 
 :global(html.dark) .sidebarContractOptionBadgeOn {
@@ -6506,7 +6505,7 @@
 
 :global(html.dark) .sidebarContractOptionBadgeOff {
   background: rgba(148, 163, 184, 0.16);
-  color: #94a3b8;
+  color: var(--msp-muted, #94a3b8);
 }
 
 .sidebarOptionIcon {
@@ -6522,7 +6521,7 @@
 }
 
 .sidebarOptionIconActive {
-  border-color: rgba(43, 95, 171, 0.35);
+  border-color: color-mix(in srgb, var(--msp-accent) 35%, transparent);
   background: var(--msp-accent-soft);
   color: var(--msp-accent);
 }
@@ -7678,7 +7677,7 @@ button.sidebarOptionIcon:hover {
 
 :global(html.dark) .contratDetailPage {
   --msp-accent: #5a9de0;
-  --msp-accent-dark: #2b5fab;
+  --msp-accent-dark: var(--msp-accent, #2b5fab);
   --msp-accent-soft: rgba(90, 157, 224, 0.18);
   --msp-bg: var(--msp-page-bg, #02050a);
   --msp-surface: #1f2d4a;
@@ -7865,7 +7864,7 @@ button.sidebarOptionIcon:hover {
 }
 
 :global(html.dark) .enterpriseDetailPage .heroTabActive:hover {
-  color: #fff;
+  color: var(--msp-on-accent, #fff);
   background: var(--msp-accent-dark, #2b5fab);
   border-color: transparent;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.28);
@@ -8024,7 +8023,7 @@ button.sidebarOptionIcon:hover {
 }
 
 :global(html.dark) .equipmentSection [class*="embeddedSearchBox"]:focus-within {
-  box-shadow: 0 0 0 2px rgba(74, 143, 212, 0.15);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--msp-accent) 15%, transparent);
 }
 
 :global(html.dark)
@@ -8133,7 +8132,7 @@ button.sidebarOptionIcon:hover {
 }
 
 :global(html.dark) .enterpriseServiceCard:hover:not(.enterpriseServiceCardInactive) {
-  border-color: rgba(74, 143, 212, 0.45);
+  border-color: color-mix(in srgb, var(--msp-accent) 45%, transparent);
   box-shadow: 0 4px 14px rgba(0, 0, 0, 0.2);
 }
 
@@ -8189,7 +8188,7 @@ button.sidebarOptionIcon:hover {
 }
 
 :global(html.dark) .contractBadge_active {
-  background: rgba(74, 143, 212, 0.18);
+  background: color-mix(in srgb, var(--msp-accent) 18%, transparent);
   color: #7eb8f0;
 }
 

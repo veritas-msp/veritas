@@ -207,7 +207,7 @@
 
 :global(html.dark) .assocMappingBtn,
 :global(body.dark) .assocMappingBtn {
-  background: color-mix(in srgb, var(--msp-surface, #1a2540) 92%, #0b1220);
+  background: color-mix(in srgb, var(--msp-surface, #1a2540) 92%, var(--msp-surface, #0b1220));
   border-color: var(--msp-border, #2a3a55);
   color: #7dd3fc;
 }

@@ -725,7 +725,7 @@
 
 :global(html.dark) .equipmentFinderContent,
 :global(body.dark) .equipmentFinderContent {
-  background: color-mix(in srgb, var(--msp-surface, #1a2540) 78%, #0b1220);
+  background: color-mix(in srgb, var(--msp-surface, #1a2540) 78%, var(--msp-surface, #0b1220));
 }
 
 /* Documents / logs : flush Finder (coins gauches carrés). Les boards RMM/supervision gardent leurs arrondis. */
@@ -1203,7 +1203,7 @@
 }
 
 :global(html.dark) .heroAvailRing {
-  background: conic-gradient(#22c55e calc(var(--avail-pct) * 1%), #2c3d5a 0);
+  background: conic-gradient(#22c55e calc(var(--avail-pct) * 1%), var(--msp-surface-2, #2c3d5a) 0);
 }
 
 :global(html.dark) .heroAvailRingInner {
@@ -2065,7 +2065,7 @@
 .activitySwitchAnimated[data-indicator-ready="true"] .activitySwitchBtnActive,
 .activitySwitchAnimated[data-indicator-ready="true"] .activitySwitchBtnActive:hover {
   background: transparent;
-  color: #fff;
+  color: var(--msp-on-accent, #fff);
 }
 
 @media (max-width: 1100px) {
@@ -2387,7 +2387,7 @@
 .logsSearchInput:focus {
   outline: none;
   border-color: var(--msp-accent, #2b5fab);
-  box-shadow: 0 0 0 2px rgba(43, 95, 171, 0.12);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--msp-accent) 12%, transparent);
 }
 
 .logsSearchClear {
@@ -2425,7 +2425,7 @@
 .logsFilterSelect:focus {
   outline: none;
   border-color: var(--msp-accent, #2b5fab);
-  box-shadow: 0 0 0 2px rgba(43, 95, 171, 0.12);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--msp-accent) 12%, transparent);
 }
 
 .logsTableFill {
@@ -2610,7 +2610,7 @@
 .equipmentDetailPage .roleLabel {
   background: var(--msp-accent-soft);
   color: var(--msp-accent);
-  border: 1px solid rgba(43, 95, 171, 0.2);
+  border: 1px solid color-mix(in srgb, var(--msp-accent) 20%, transparent);
   box-shadow: none;
 }
 
@@ -2649,7 +2649,7 @@
 .equipmentDetailPage .headerActionButtonActive:hover {
   background-color: var(--msp-accent-dark);
   border-color: var(--msp-accent-dark);
-  color: #fff;
+  color: var(--msp-on-accent, #fff);
 }
 
 .equipmentDetailPage .headerActionButtonDisabled {
@@ -3528,7 +3528,7 @@
 .paginationButton:hover:not(:disabled) {
   background-color: #15d1a0;
   border-color: #15d1a0;
-  color: white;
+  color: var(--msp-on-accent, #fff);
 }
 
 .paginationButton:disabled {
@@ -4973,7 +4973,7 @@
 .rightSidebarTabActive {
   background: #13ba8e;
   border-color: #13ba8e;
-  color: #ffffff;
+  color: var(--msp-on-accent, #fff);
   box-shadow: 0 2px 6px rgba(19, 186, 142, 0.25);
 }
 
@@ -5416,7 +5416,7 @@
 .paginationButton:hover:not(:disabled) {
   background-color: #15d1a0;
   border-color: #15d1a0;
-  color: white;
+  color: var(--msp-on-accent, #fff);
 }
 
 .paginationButton:disabled {
@@ -5663,7 +5663,7 @@
 
 .periodButtonActive {
   background-color: #111827;
-  color: #ffffff;
+  color: var(--msp-on-accent, #fff);
 }
 
 .serviceNameCell {

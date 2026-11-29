@@ -52,19 +52,19 @@
 }
 
 :global(html.dark) .bubble {
-  background-color: #1e293b;
+  background-color: var(--msp-surface-3, #1e293b);
   color: #e8eef8;
   box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
 }
 
 :global(html.dark) .placementRight .bubble::before {
-  border-right-color: #1e293b;
+  border-right-color: var(--msp-border, #1e293b);
 }
 
 :global(html.dark) .placementBottom .bubble::before {
-  border-bottom-color: #1e293b;
+  border-bottom-color: var(--msp-border, #1e293b);
 }
 
 :global(html.dark) .placementTop .bubble::before {
-  border-top-color: #1e293b;
+  border-top-color: var(--msp-border, #1e293b);
 }

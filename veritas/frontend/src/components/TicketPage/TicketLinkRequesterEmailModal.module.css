@@ -58,7 +58,7 @@
   width: 2.25rem;
   height: 2.25rem;
   border-radius: 10px;
-  background: rgba(43, 95, 171, 0.1);
+  background: color-mix(in srgb, var(--msp-accent) 10%, transparent);
   color: var(--msp-accent, #2b5fab);
   flex-shrink: 0;
   font-size: 1.15rem;
@@ -119,7 +119,7 @@
   max-width: 100%;
   padding: 0.4rem 0.65rem;
   border-radius: 999px;
-  background: rgba(43, 95, 171, 0.08);
+  background: color-mix(in srgb, var(--msp-accent) 8%, transparent);
   color: var(--msp-accent, #2b5fab);
   font-size: 0.8rem;
   font-weight: 600;
@@ -162,7 +162,7 @@
 .searchInput:focus {
   outline: none;
   border-color: var(--msp-accent, #2b5fab);
-  box-shadow: 0 0 0 3px rgba(43, 95, 171, 0.12);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--msp-accent) 12%, transparent);
 }
 
 .list {
@@ -203,7 +203,7 @@
 
 .option:hover,
 .optionActive {
-  background: rgba(43, 95, 171, 0.08);
+  background: color-mix(in srgb, var(--msp-accent) 8%, transparent);
 }
 
 .option:disabled {
@@ -250,7 +250,7 @@
 }
 
 .ghostBtn:hover:not(:disabled) {
-  border-color: rgba(43, 95, 171, 0.35);
+  border-color: color-mix(in srgb, var(--msp-accent) 35%, transparent);
 }
 
 .ghostBtn:disabled {
@@ -260,13 +260,13 @@
 
 :global(html.dark) .shell {
   background: #121a2c;
-  border-color: #2a3a55;
+  border-color: var(--msp-border, #2a3a55);
 }
 
 :global(html.dark) .header,
 :global(html.dark) .footer {
   background: #0f1626;
-  border-color: #2a3a55;
+  border-color: var(--msp-border, #2a3a55);
 }
 
 :global(html.dark) .title,
@@ -284,12 +284,12 @@
 :global(html.dark) .searchInput,
 :global(html.dark) .ghostBtn,
 :global(html.dark) .list {
-  background: #152035;
-  border-color: #2a3a55;
+  background: var(--msp-surface-2, #152035);
+  border-color: var(--msp-border, #2a3a55);
   color: #e8edf5;
 }
 
 :global(html.dark) .option:hover,
 :global(html.dark) .optionActive {
-  background: rgba(90, 143, 212, 0.16);
+  background: color-mix(in srgb, var(--msp-accent) 16%, transparent);
 }

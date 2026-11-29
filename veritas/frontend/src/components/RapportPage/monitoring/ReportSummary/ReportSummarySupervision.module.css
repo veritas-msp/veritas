@@ -986,11 +986,15 @@
 
 :global(html.dark) .detailToggle {
   border-color: var(--msp-border, #2f4260);
-  color: #93c5fd;
+  color: color-mix(in srgb, var(--msp-accent) 55%, var(--msp-text));
 }
 
 :global(html.dark) .detailToggle:hover {
-  background: color-mix(in srgb, #60a5fa 12%, transparent);
+  background: color-mix(
+    in srgb,
+    color-mix(in srgb, var(--msp-accent) 55%, var(--msp-text)) 12%,
+    transparent
+  );
 }
 
 :global(html.dark) .watchTable td,

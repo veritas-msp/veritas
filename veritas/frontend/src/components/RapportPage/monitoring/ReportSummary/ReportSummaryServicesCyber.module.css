@@ -285,5 +285,5 @@
 
 :global(html.dark) .serviceBadgeMuted {
   background: color-mix(in srgb, #64748b 22%, transparent);
-  color: #cbd5e1;
+  color: var(--msp-muted, #cbd5e1);
 }

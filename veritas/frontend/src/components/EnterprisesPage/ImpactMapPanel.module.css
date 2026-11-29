@@ -260,7 +260,7 @@
 }
 
 .groupBoxSelected {
-  box-shadow: 0 0 0 3px rgba(43, 95, 171, 0.2);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--msp-accent) 20%, transparent);
 }
 
 .groupHandle {
@@ -302,7 +302,7 @@
 }
 
 .groupResizeLine {
-  border-color: #2b5fab;
+  border-color: var(--msp-accent, #2b5fab);
 }
 
 .groupResizeHandle {
@@ -310,7 +310,7 @@
   height: 8px;
   border-radius: 2px;
   background: light-dark(#fff, var(--msp-surface));
-  border: 1px solid #2b5fab;
+  border: 1px solid var(--msp-accent, #2b5fab);
 }
 
 .drawLayer {
@@ -709,7 +709,14 @@
 }
 
 .suggestAccept {
-  background: light-dark(#dbeafe, color-mix(in srgb, #dbeafe 12%, var(--msp-surface)));
+  background: light-dark(
+    color-mix(in srgb, var(--msp-accent) 16%, var(--msp-surface)),
+    color-mix(
+      in srgb,
+      color-mix(in srgb, var(--msp-accent) 16%, var(--msp-surface)) 12%,
+      var(--msp-surface)
+    )
+  );
   color: light-dark(#1d4ed8, color-mix(in srgb, #1d4ed8 30%, var(--msp-text)));
 }
 

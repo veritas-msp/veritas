@@ -100,7 +100,7 @@
   z-index: 0;
   border-radius: 8px;
   background: var(--msp-surface, #fff);
-  border: 1px solid rgba(43, 95, 171, 0.22);
+  border: 1px solid color-mix(in srgb, var(--msp-accent) 22%, transparent);
   box-shadow: 0 1px 2px rgba(15, 28, 46, 0.06);
   pointer-events: none;
   will-change: transform, width, height;
@@ -173,8 +173,8 @@
   left: 0;
   z-index: 0;
   border-radius: 8px;
-  background: rgba(43, 95, 171, 0.1);
-  border: 1px solid rgba(43, 95, 171, 0.3);
+  background: color-mix(in srgb, var(--msp-accent) 10%, transparent);
+  border: 1px solid color-mix(in srgb, var(--msp-accent) 30%, transparent);
   pointer-events: none;
   will-change: transform, width, height;
 }
@@ -229,7 +229,7 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  background: rgba(43, 95, 171, 0.14);
+  background: color-mix(in srgb, var(--msp-accent) 14%, transparent);
   color: var(--msp-accent, #2b5fab);
   font-size: 0.6rem;
   font-weight: 700;
@@ -328,7 +328,7 @@
 .facetSearchInput:focus {
   outline: none;
   border-color: var(--msp-accent, #2b5fab);
-  box-shadow: 0 0 0 3px rgba(43, 95, 171, 0.12);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--msp-accent) 12%, transparent);
 }
 
 .facetSearchClear {
@@ -376,11 +376,11 @@
 }
 
 .facetOption:hover:not(:disabled) {
-  background: rgba(43, 95, 171, 0.06);
+  background: color-mix(in srgb, var(--msp-accent) 6%, transparent);
 }
 
 .facetOptionActive {
-  background: rgba(43, 95, 171, 0.1);
+  background: color-mix(in srgb, var(--msp-accent) 10%, transparent);
 }
 
 .facetOptionDisabled {
@@ -501,11 +501,11 @@
 }
 
 .table tbody tr:hover {
-  background: rgba(43, 95, 171, 0.04);
+  background: color-mix(in srgb, var(--msp-accent) 4%, transparent);
 }
 
 .selectedRow {
-  background: rgba(43, 95, 171, 0.08) !important;
+  background: color-mix(in srgb, var(--msp-accent) 8%, transparent) !important;
 }
 
 .sortableTh {
@@ -751,7 +751,7 @@
 }
 
 :global(html.dark) .table tbody tr:hover {
-  background: rgba(90, 143, 212, 0.1);
+  background: color-mix(in srgb, var(--msp-accent) 10%, transparent);
 }
 
 :global(html.dark) .selectedRow {
@@ -785,13 +785,13 @@
 
 :global(html.dark) .statusSegmentIndicator {
   background: var(--msp-surface, #1f2d4a);
-  border-color: rgba(90, 143, 212, 0.35);
+  border-color: color-mix(in srgb, var(--msp-accent) 35%, transparent);
   box-shadow: none;
 }
 
 :global(html.dark) .facetNavIndicator {
-  background: rgba(90, 143, 212, 0.14);
-  border-color: rgba(90, 143, 212, 0.35);
+  background: color-mix(in srgb, var(--msp-accent) 14%, transparent);
+  border-color: color-mix(in srgb, var(--msp-accent) 35%, transparent);
 }
 
 :global(html.dark) .statusSegmentBtnActive,

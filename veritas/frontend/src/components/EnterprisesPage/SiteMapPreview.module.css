@@ -67,7 +67,11 @@
 
 .preview:hover .mapOverlay,
 .preview:focus-within .mapOverlay {
-  background: linear-gradient(180deg, transparent, rgba(43, 95, 171, 0.9));
+  background: linear-gradient(
+    180deg,
+    transparent,
+    color-mix(in srgb, var(--msp-accent) 90%, transparent)
+  );
 }
 
 .placeholder {

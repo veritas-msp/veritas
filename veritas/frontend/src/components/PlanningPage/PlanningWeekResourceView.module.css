@@ -59,12 +59,12 @@
 
 .bodyRowDragOver .timelineCellDragOver,
 .timelineCellDragOver {
-  background: rgba(43, 95, 171, 0.04);
-  box-shadow: inset 0 0 0 1px rgba(43, 95, 171, 0.16);
+  background: color-mix(in srgb, var(--msp-accent) 4%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--msp-accent) 16%, transparent);
 }
 
 .resourceCellDragOver {
-  background: rgba(43, 95, 171, 0.12);
+  background: color-mix(in srgb, var(--msp-accent) 12%, transparent);
   color: var(--msp-accent, #2b5fab);
 }
 
@@ -142,7 +142,7 @@
 
 .dayHeaderToday {
   color: var(--msp-accent, #2b5fab);
-  background: rgba(43, 95, 171, 0.08);
+  background: color-mix(in srgb, var(--msp-accent) 8%, transparent);
 }
 
 .hourHeaderCell {
@@ -185,7 +185,7 @@
 }
 
 .gridCellInteractive:hover {
-  background: rgba(43, 95, 171, 0.08);
+  background: color-mix(in srgb, var(--msp-accent) 8%, transparent);
 }
 
 .eventBlockDraggable {
@@ -203,7 +203,7 @@
 
 .dayHeaderDropTarget:global(.drag-over),
 .dayHeaderDropTarget:hover {
-  background: rgba(43, 95, 171, 0.08);
+  background: color-mix(in srgb, var(--msp-accent) 8%, transparent);
 }
 
 .gridCell:nth-child(10n) {
@@ -211,7 +211,7 @@
 }
 
 .gridCellToday {
-  background: rgba(43, 95, 171, 0.04);
+  background: color-mix(in srgb, var(--msp-accent) 4%, transparent);
 }
 
 .allDayBand,
@@ -373,7 +373,7 @@
 
 :global(html.dark) .wrap {
   background: #152238;
-  border-color: #3d5278;
+  border-color: var(--msp-border, #3d5278);
 }
 
 :global(html.dark) .cornerCell,
@@ -381,15 +381,15 @@
 :global(html.dark) .weekBanner,
 :global(html.dark) .dayHeaderCell {
   background: #1a2d4a;
-  border-color: #3d5278;
+  border-color: var(--msp-border, #3d5278);
 }
 
 :global(html.dark) .headerGrid,
 :global(html.dark) .hourHeaderCell {
   background: #152238;
-  border-color: #3d5278;
+  border-color: var(--msp-border, #3d5278);
 }
 
 :global(html.dark) .gridCell:nth-child(10n) {
-  border-right-color: #3d5278;
+  border-right-color: var(--msp-border, #3d5278);
 }

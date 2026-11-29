@@ -112,7 +112,7 @@
 
 :global(html.dark) .statusNeutral {
   background: color-mix(in srgb, #64748b 28%, transparent);
-  color: #cbd5e1;
+  color: var(--msp-muted, #cbd5e1);
 }
 
 :global(html.dark) .solutionBadgeOk {

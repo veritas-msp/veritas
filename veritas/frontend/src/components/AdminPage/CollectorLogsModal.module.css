@@ -51,8 +51,8 @@
 }
 
 .logItem_info {
-  border-color: rgba(43, 95, 171, 0.2);
-  background: rgba(43, 95, 171, 0.04);
+  border-color: color-mix(in srgb, var(--msp-accent) 20%, transparent);
+  background: color-mix(in srgb, var(--msp-accent) 4%, transparent);
 }
 
 .logLevel {
@@ -84,7 +84,7 @@
 }
 
 .logLevel_info {
-  background: rgba(43, 95, 171, 0.14);
+  background: color-mix(in srgb, var(--msp-accent) 14%, transparent);
   color: light-dark(#1d4ed8, color-mix(in srgb, #1d4ed8 30%, var(--msp-text)));
 }
 

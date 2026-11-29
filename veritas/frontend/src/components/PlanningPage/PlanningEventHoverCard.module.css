@@ -11,7 +11,11 @@
 .header {
   padding: 0.65rem 0.75rem 0.55rem;
   border-bottom: 1px solid var(--msp-border-light, #eef2f7);
-  background: linear-gradient(180deg, rgba(43, 95, 171, 0.06) 0%, transparent 100%);
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--msp-accent) 6%, transparent) 0%,
+    transparent 100%
+  );
 }
 
 .typeBadge {
@@ -25,7 +29,7 @@
   text-transform: uppercase;
   letter-spacing: 0.04em;
   margin-bottom: 0.35rem;
-  background: rgba(43, 95, 171, 0.12);
+  background: color-mix(in srgb, var(--msp-accent) 12%, transparent);
   color: light-dark(#1e4a8a, color-mix(in srgb, #1e4a8a 30%, var(--msp-text)));
 }
 
@@ -118,7 +122,7 @@
   text-align: left;
   cursor: pointer;
   text-decoration: underline;
-  text-decoration-color: rgba(43, 95, 171, 0.35);
+  text-decoration-color: color-mix(in srgb, var(--msp-accent) 35%, transparent);
   text-underline-offset: 2px;
 }
 
@@ -355,7 +359,7 @@
 
 .agentDisplayBtn:hover:not(:disabled),
 .agentDisplayBtn:focus-visible:not(:disabled) {
-  border-bottom-color: rgba(43, 95, 171, 0.3);
+  border-bottom-color: color-mix(in srgb, var(--msp-accent) 30%, transparent);
   outline: none;
 }
 
@@ -385,7 +389,7 @@
   padding: 0 !important;
   margin: 0;
   border: none !important;
-  border-bottom: 1px dashed rgba(43, 95, 171, 0.4) !important;
+  border-bottom: 1px dashed color-mix(in srgb, var(--msp-accent) 40%, transparent) !important;
   border-radius: 0 !important;
   background: transparent !important;
   box-shadow: none !important;
@@ -406,7 +410,7 @@
 .agentAssignWrap input.agentSuggestInput:focus,
 .agentAssignWrap input.agentSuggestInput:focus-visible {
   outline: none !important;
-  border-bottom-color: rgba(43, 95, 171, 0.55) !important;
+  border-bottom-color: color-mix(in srgb, var(--msp-accent) 55%, transparent) !important;
   box-shadow: none !important;
   background: transparent !important;
 }
@@ -470,7 +474,7 @@
 
 .agentSuggestOption:hover,
 .agentSuggestOptionActive {
-  background: rgba(43, 95, 171, 0.08);
+  background: color-mix(in srgb, var(--msp-accent) 8%, transparent);
 }
 
 .agentSuggestOptionCurrent {
@@ -499,7 +503,11 @@
 
 :global(html.dark) .header {
   border-bottom-color: #2a2a4a;
-  background: linear-gradient(180deg, rgba(43, 95, 171, 0.18) 0%, transparent 100%);
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--msp-accent) 18%, transparent) 0%,
+    transparent 100%
+  );
 }
 
 :global(html.dark) .objectItem,

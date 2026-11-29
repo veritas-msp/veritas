@@ -11,7 +11,7 @@
 
 .dark .container {
   background-color: #0f0f23;
-  color: #e5e7eb;
+  color: var(--msp-text, #e5e7eb);
 }
 
 .moduleCard {
@@ -79,7 +79,7 @@
 }
 
 .dark .moduleSubtitle {
-  color: #9ca3af;
+  color: var(--msp-muted, #9ca3af);
 }
 
 .moduleDivider {
@@ -101,7 +101,7 @@
 }
 
 .dark .sectionTitle {
-  color: #9ca3af;
+  color: var(--msp-muted, #9ca3af);
 }
 
 .dark .moduleDivider {
@@ -191,7 +191,7 @@
 }
 
 .dark .statName {
-  color: #9ca3af;
+  color: var(--msp-muted, #9ca3af);
 }
 
 .statValue {
@@ -209,7 +209,7 @@
 }
 
 .dark .statNumber {
-  color: #f1f5f9;
+  color: var(--msp-text, #f1f5f9);
 }
 
 .statLabel {
@@ -219,7 +219,7 @@
 }
 
 .dark .statLabel {
-  color: #9ca3af;
+  color: var(--msp-muted, #9ca3af);
 }
 
 .domainStatsSection {
@@ -303,7 +303,7 @@
 }
 
 .dark .domainPercentage {
-  color: #9ca3af;
+  color: var(--msp-muted, #9ca3af);
 }
 
 .insightsGrid {
@@ -390,7 +390,7 @@
 }
 
 .dark .oneDriveDetails {
-  color: #9ca3af;
+  color: var(--msp-muted, #9ca3af);
 }
 
 .oneDriveLabel {
@@ -485,7 +485,7 @@
 }
 
 .dark .licensesDetails {
-  color: #9ca3af;
+  color: var(--msp-muted, #9ca3af);
 }
 
 .licensesLabel {
@@ -568,7 +568,7 @@
 }
 
 .dark .metricLabel {
-  color: #9ca3af;
+  color: var(--msp-muted, #9ca3af);
 }
 
 .usageValue {
@@ -664,7 +664,7 @@
 }
 
 .dark .graphsDetails {
-  color: #9ca3af;
+  color: var(--msp-muted, #9ca3af);
 }
 
 .graphsLabel {
@@ -708,7 +708,7 @@
 .dark .commentInput {
   background-color: #2a2a4a;
   border-color: #4a4a6a;
-  color: #9ca3af;
+  color: var(--msp-muted, #9ca3af);
 }
 
 .commentInput::placeholder {
@@ -802,7 +802,7 @@
 }
 
 .dark .statName {
-  color: #9ca3af;
+  color: var(--msp-muted, #9ca3af);
 }
 
 .statValue {
@@ -820,7 +820,7 @@
 }
 
 .dark .statNumber {
-  color: #f1f5f9;
+  color: var(--msp-text, #f1f5f9);
 }
 
 .statLabel {
@@ -830,7 +830,7 @@
 }
 
 .dark .statLabel {
-  color: #9ca3af;
+  color: var(--msp-muted, #9ca3af);
 }
 
 .statItem {
@@ -890,7 +890,7 @@
 }
 
 .dark .positionLabel {
-  color: #9ca3af;
+  color: var(--msp-muted, #9ca3af);
   background: #4a4a6a;
 }
 
@@ -907,7 +907,7 @@
 }
 
 .dark .statValue {
-  color: #9ca3af;
+  color: var(--msp-muted, #9ca3af);
 }
 
 .firstPlace {

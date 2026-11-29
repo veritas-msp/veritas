@@ -70,7 +70,7 @@
 .inputWrapOpen {
   border-color: var(--msp-accent, #2b5fab);
   background: var(--msp-surface, #fff);
-  box-shadow: 0 0 0 3px rgba(43, 95, 171, 0.12);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--msp-accent) 12%, transparent);
 }
 
 .inputWrapDisabled {
@@ -162,7 +162,7 @@
 
 .option:hover,
 .optionActive {
-  background: rgba(43, 95, 171, 0.08);
+  background: color-mix(in srgb, var(--msp-accent) 8%, transparent);
 }
 
 .optionSelected {

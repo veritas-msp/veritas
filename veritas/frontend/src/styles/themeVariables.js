@@ -75,6 +75,7 @@ const CLASSIC_DARK = {
 const OLIVE_FONT = 'Tahoma, "Trebuchet MS", Verdana, "Segoe UI", sans-serif';
 
 const OLIVE_LIGHT = {
+  "--msp-accent-strong": "#fbf1c4",
   "--bg-primary": "#5c6a4e",
   "--bg-secondary": "#526246",
   "--bg-tertiary": "#3e4a36",

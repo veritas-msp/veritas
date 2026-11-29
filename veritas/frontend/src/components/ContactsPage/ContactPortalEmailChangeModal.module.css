@@ -160,8 +160,8 @@
 }
 
 .emailValueNew {
-  border-color: rgba(43, 95, 171, 0.28);
-  background: rgba(43, 95, 171, 0.06);
+  border-color: color-mix(in srgb, var(--msp-accent) 28%, transparent);
+  background: color-mix(in srgb, var(--msp-accent) 6%, transparent);
   color: var(--msp-accent, #2b5fab);
 }
 
@@ -219,7 +219,7 @@
     var(--msp-accent-dark, #1a3d75) 100%
   );
   color: var(--msp-on-accent, #fff);
-  box-shadow: 0 4px 14px rgba(43, 95, 171, 0.28);
+  box-shadow: 0 4px 14px color-mix(in srgb, var(--msp-accent) 28%, transparent);
 }
 
 .primaryBtn:hover:not(:disabled) {

@@ -1154,7 +1154,7 @@
 .taskInput:focus {
   outline: none;
   border-color: var(--msp-accent, #2b5fab);
-  box-shadow: 0 0 0 3px rgba(43, 95, 171, 0.12);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--msp-accent) 12%, transparent);
 }
 
 .taskRemove {
@@ -1481,12 +1481,12 @@
 
 :global(html.dark) .contractToggleBtnActive {
   border-color: var(--msp-accent, #5a9de0);
-  background: rgba(74, 143, 212, 0.16);
+  background: color-mix(in srgb, var(--msp-accent) 16%, transparent);
   color: var(--msp-accent, #5a9de0);
 }
 
 :global(html.dark) .cardIndex {
-  background: rgba(74, 143, 212, 0.18);
+  background: color-mix(in srgb, var(--msp-accent) 18%, transparent);
   color: var(--msp-accent, #5a9de0);
 }
 
@@ -1515,7 +1515,7 @@
 }
 
 :global(html.dark) .taskIndex {
-  background: rgba(74, 143, 212, 0.18);
+  background: color-mix(in srgb, var(--msp-accent) 18%, transparent);
   color: var(--msp-accent, #5a9de0);
 }
 

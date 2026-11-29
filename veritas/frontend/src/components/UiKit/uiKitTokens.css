@@ -10,7 +10,7 @@
   /* Accent bleu (doux) */
   --msp-accent: #2b5fab;
   --msp-accent-dark: #234f91;
-  --msp-accent-soft: rgba(43, 95, 171, 0.1);
+  --msp-accent-soft: color-mix(in srgb, var(--msp-accent) 10%, transparent);
 
   /* Fonds — --msp-bg suit le thème (écrasé par theme.css / applyThemeToRoot) */
   --msp-bg: var(--msp-page-bg, #e8f1fa);

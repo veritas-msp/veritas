@@ -113,7 +113,7 @@
 
 :global(html.dark) .macosPillSelectTrigger,
 :global(body.dark) .macosPillSelectTrigger {
-  background: color-mix(in srgb, var(--msp-surface-2, #152035) 88%, #0b1220);
+  background: color-mix(in srgb, var(--msp-surface-2, #152035) 88%, var(--msp-surface, #0b1220));
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--msp-border, #2a3a55) 70%, transparent);
 }
 
@@ -178,7 +178,7 @@
 .formInput:focus {
   outline: none;
   border-color: var(--msp-accent, #2b5fab);
-  box-shadow: 0 0 0 3px rgba(43, 95, 171, 0.12);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--msp-accent) 12%, transparent);
 }
 
 .primaryBtn {
@@ -199,7 +199,7 @@
   font-weight: 600;
   font-family: inherit;
   cursor: pointer;
-  box-shadow: 0 4px 14px rgba(43, 95, 171, 0.22);
+  box-shadow: 0 4px 14px color-mix(in srgb, var(--msp-accent) 22%, transparent);
   transition:
     transform 0.15s,
     box-shadow 0.15s,
@@ -208,7 +208,7 @@
 
 .primaryBtn:hover:not(:disabled) {
   transform: translateY(-1px);
-  box-shadow: 0 6px 18px rgba(43, 95, 171, 0.28);
+  box-shadow: 0 6px 18px color-mix(in srgb, var(--msp-accent) 28%, transparent);
 }
 
 .primaryBtn:disabled {
@@ -265,7 +265,7 @@
 }
 
 .table tbody tr:hover {
-  background: rgba(43, 95, 171, 0.03);
+  background: color-mix(in srgb, var(--msp-accent) 3%, transparent);
 }
 
 .checkboxCell {
@@ -279,7 +279,7 @@
 .rowCheckbox {
   width: 15px;
   height: 15px;
-  accent-color: #2b5fab;
+  accent-color: var(--msp-accent, #2b5fab);
   cursor: pointer;
 }
 
@@ -288,11 +288,11 @@
 }
 
 .selectedRow {
-  background: rgba(43, 95, 171, 0.08);
+  background: color-mix(in srgb, var(--msp-accent) 8%, transparent);
 }
 
 .table tbody tr.selectedRow:hover {
-  background: rgba(43, 95, 171, 0.08);
+  background: color-mix(in srgb, var(--msp-accent) 8%, transparent);
 }
 
 .actionsCol {
@@ -404,7 +404,7 @@
 }
 
 .badgeContract {
-  background: rgba(43, 95, 171, 0.12);
+  background: color-mix(in srgb, var(--msp-accent) 12%, transparent);
   color: light-dark(#1a3d75, color-mix(in srgb, #1a3d75 30%, var(--msp-text)));
 }
 
@@ -535,7 +535,7 @@
 .dropZone:hover,
 .dropZoneActive {
   border-color: var(--msp-accent, #2b5fab);
-  background: rgba(43, 95, 171, 0.04);
+  background: color-mix(in srgb, var(--msp-accent) 4%, transparent);
 }
 
 .dropZoneHint,
@@ -576,17 +576,17 @@
 }
 
 :global(html.dark) .table tbody tr:hover {
-  background: rgba(43, 95, 171, 0.08);
+  background: color-mix(in srgb, var(--msp-accent) 8%, transparent);
 }
 
 :global(html.dark) .selectedRow,
 :global(html.dark) .table tbody tr.selectedRow:hover {
-  background: rgba(43, 95, 171, 0.18);
+  background: color-mix(in srgb, var(--msp-accent) 18%, transparent);
 }
 
 :global(html.dark) .badgeDefault {
   background: rgba(148, 163, 184, 0.15);
-  color: #cbd5e1;
+  color: var(--msp-muted, #cbd5e1);
 }
 
 .visibilityIcon {

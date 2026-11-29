@@ -803,7 +803,7 @@ button.heroActionBtn {
 .pageIconClear:hover {
   border-color: var(--msp-accent, #2b5fab);
   color: var(--msp-accent, #2b5fab);
-  background: rgba(43, 95, 171, 0.06);
+  background: color-mix(in srgb, var(--msp-accent) 6%, transparent);
 }
 
 .pageIconImg,
@@ -912,7 +912,7 @@ button.heroActionBtn {
 
 .emojiPickCell:hover {
   border-color: var(--msp-accent, #2b5fab);
-  background: rgba(43, 95, 171, 0.06);
+  background: color-mix(in srgb, var(--msp-accent) 6%, transparent);
 }
 
 .emojiPickCell img {
@@ -953,7 +953,7 @@ button.heroActionBtn {
 
 .emojiUnicodeCell:hover:not(:disabled) {
   border-color: var(--msp-accent, #2b5fab);
-  background: rgba(43, 95, 171, 0.08);
+  background: color-mix(in srgb, var(--msp-accent) 8%, transparent);
   transform: scale(1.04);
 }
 
@@ -993,7 +993,7 @@ button.heroActionBtn {
 }
 
 .navIconBtn:hover {
-  background: rgba(43, 95, 171, 0.12);
+  background: color-mix(in srgb, var(--msp-accent) 12%, transparent);
 }
 
 .navUnicodeIcon {
@@ -1160,7 +1160,7 @@ button.heroActionBtn {
 
 .folderIconChoiceActive {
   border-color: var(--msp-accent, #2b5fab);
-  box-shadow: 0 0 0 2px rgba(43, 95, 171, 0.15);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--msp-accent) 15%, transparent);
 }
 
 .categoryInput {
@@ -2444,7 +2444,7 @@ button.heroActionBtn {
 }
 
 .navSectionAdd:hover {
-  background: rgba(43, 95, 171, 0.1);
+  background: color-mix(in srgb, var(--msp-accent) 10%, transparent);
   color: var(--msp-accent, #2b5fab);
 }
 
@@ -2489,7 +2489,7 @@ button.heroActionBtn {
   outline: 1.5px dashed var(--msp-accent, #2b5fab);
   outline-offset: -1px;
   border-radius: 8px;
-  background: rgba(43, 95, 171, 0.08);
+  background: color-mix(in srgb, var(--msp-accent) 8%, transparent);
 }
 
 .navDragOverlay {
@@ -2709,7 +2709,7 @@ button.heroActionBtn {
 }
 
 .navTool:hover {
-  background: rgba(43, 95, 171, 0.1);
+  background: color-mix(in srgb, var(--msp-accent) 10%, transparent);
   color: var(--msp-accent, #2b5fab);
 }
 

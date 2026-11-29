@@ -41,7 +41,7 @@
 
 .visibilityOptionActive {
   border-color: var(--msp-accent, #2b5fab);
-  background: rgba(43, 95, 171, 0.08);
+  background: color-mix(in srgb, var(--msp-accent) 8%, transparent);
 }
 
 .visibilityOptionTitle {

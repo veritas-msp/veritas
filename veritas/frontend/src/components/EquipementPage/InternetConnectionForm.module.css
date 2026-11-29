@@ -32,7 +32,7 @@
 }
 
 .chip:hover {
-  border-color: rgba(43, 95, 171, 0.35);
+  border-color: color-mix(in srgb, var(--msp-accent) 35%, transparent);
   color: var(--msp-accent, #2b5fab);
 }
 
@@ -67,14 +67,14 @@
 }
 
 .choiceBtn:hover {
-  border-color: rgba(43, 95, 171, 0.35);
+  border-color: color-mix(in srgb, var(--msp-accent) 35%, transparent);
 }
 
 .choiceBtnActive {
   border-color: var(--msp-accent, #2b5fab);
   background: var(--msp-accent-soft, rgba(43, 95, 171, 0.1));
   color: var(--msp-accent, #2b5fab);
-  box-shadow: 0 0 0 2px rgba(43, 95, 171, 0.08);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--msp-accent) 8%, transparent);
 }
 
 .inputWithIcon {

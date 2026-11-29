@@ -79,7 +79,7 @@
   min-width: 1.35rem;
   padding: 0.05rem 0.35rem;
   border-radius: 999px;
-  background: rgba(43, 95, 171, 0.1);
+  background: color-mix(in srgb, var(--msp-accent) 10%, transparent);
   color: inherit;
   font-size: 0.72rem;
   font-variant-numeric: tabular-nums;
@@ -87,7 +87,7 @@
 }
 
 .tabActive .tabCount {
-  background: rgba(43, 95, 171, 0.14);
+  background: color-mix(in srgb, var(--msp-accent) 14%, transparent);
 }
 
 .tabStack {
@@ -181,7 +181,7 @@
 
 :global(html.dark) .kpiRowFamily :global([class*="kpiIcon_gray"]) {
   background: rgba(148, 163, 184, 0.16);
-  color: #94a3b8;
+  color: var(--msp-muted, #94a3b8);
 }
 
 .panelContent {
@@ -212,7 +212,7 @@
 }
 
 .docCard:hover {
-  border-color: rgba(43, 95, 171, 0.28);
+  border-color: color-mix(in srgb, var(--msp-accent) 28%, transparent);
 }
 
 .docCardThumb {
@@ -314,7 +314,7 @@
 .docCardActionBtn:hover {
   background: var(--msp-accent-soft, rgba(43, 95, 171, 0.08));
   color: var(--msp-accent, #2b5fab);
-  border-color: rgba(43, 95, 171, 0.28);
+  border-color: color-mix(in srgb, var(--msp-accent) 28%, transparent);
 }
 
 .secretsList {
@@ -610,7 +610,7 @@
 .mfaCodeInput:focus {
   outline: none;
   border-color: var(--msp-accent, #2b5fab);
-  box-shadow: 0 0 0 3px rgba(43, 95, 171, 0.12);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--msp-accent) 12%, transparent);
 }
 
 .portalEmailChange {

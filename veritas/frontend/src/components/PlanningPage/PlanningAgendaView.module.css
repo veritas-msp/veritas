@@ -138,7 +138,7 @@
 }
 
 .eventCard:hover {
-  border-color: rgba(43, 95, 171, 0.28);
+  border-color: color-mix(in srgb, var(--msp-accent) 28%, transparent);
   box-shadow: 0 4px 14px rgba(15, 28, 46, 0.08);
   transform: translateY(-1px);
 }

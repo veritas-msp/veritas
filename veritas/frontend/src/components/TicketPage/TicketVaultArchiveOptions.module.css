@@ -39,7 +39,7 @@
   height: 18px;
   padding: 0 5px;
   border-radius: 999px;
-  background: rgba(43, 95, 171, 0.12);
+  background: color-mix(in srgb, var(--msp-accent) 12%, transparent);
   color: var(--msp-accent, #2b5fab);
   font-size: 0.7rem;
   font-weight: 700;
@@ -236,7 +236,7 @@
 }
 
 .expandBtnOpen {
-  background: rgba(43, 95, 171, 0.1);
+  background: color-mix(in srgb, var(--msp-accent) 10%, transparent);
   color: var(--msp-accent, #2b5fab);
 }
 
@@ -316,7 +316,7 @@
 }
 
 :global(html.dark) .countBadge {
-  background: rgba(90, 143, 212, 0.16);
+  background: color-mix(in srgb, var(--msp-accent) 16%, transparent);
   color: #7eb3e8;
 }
 
@@ -327,7 +327,7 @@
 }
 
 :global(html.dark) .fileItemOn {
-  border-color: rgba(90, 143, 212, 0.4);
+  border-color: color-mix(in srgb, var(--msp-accent) 40%, transparent);
 }
 
 :global(html.dark) .bulkSelect,
@@ -340,11 +340,11 @@
 
 :global(html.dark) .expandBtn:hover,
 :global(html.dark) .fileRemove:hover:not(:disabled) {
-  background: rgba(90, 143, 212, 0.12);
+  background: color-mix(in srgb, var(--msp-accent) 12%, transparent);
   color: var(--msp-text, #e8eef8);
 }
 
 :global(html.dark) .expandBtnOpen {
-  background: rgba(90, 143, 212, 0.18);
+  background: color-mix(in srgb, var(--msp-accent) 18%, transparent);
   color: #7eb3e8;
 }

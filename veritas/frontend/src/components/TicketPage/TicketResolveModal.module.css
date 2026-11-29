@@ -54,8 +54,8 @@
   padding: 0.72rem 0.85rem;
   margin-bottom: 0;
   border-radius: 10px;
-  border: 1px solid rgba(43, 95, 171, 0.18);
-  background: rgba(43, 95, 171, 0.06);
+  border: 1px solid color-mix(in srgb, var(--msp-accent) 18%, transparent);
+  background: color-mix(in srgb, var(--msp-accent) 6%, transparent);
   color: var(--msp-text, #0f1c2e);
   font-size: 0.8rem;
   line-height: 1.45;
@@ -134,8 +134,8 @@
   gap: 1.1rem;
   padding: 1.15rem 1.2rem;
   border-radius: 12px;
-  border: 1px solid rgba(43, 95, 171, 0.16);
-  background: rgba(43, 95, 171, 0.05);
+  border: 1px solid color-mix(in srgb, var(--msp-accent) 16%, transparent);
+  background: color-mix(in srgb, var(--msp-accent) 5%, transparent);
 }
 
 .creditBalanceRow {
@@ -297,7 +297,7 @@
 .creditTotalRow {
   margin-top: 0.15rem;
   padding-top: 0.85rem;
-  border-top: 1px solid rgba(43, 95, 171, 0.12);
+  border-top: 1px solid color-mix(in srgb, var(--msp-accent) 12%, transparent);
   font-size: 0.84rem;
   font-weight: 650;
   color: var(--msp-accent, #2b5fab);

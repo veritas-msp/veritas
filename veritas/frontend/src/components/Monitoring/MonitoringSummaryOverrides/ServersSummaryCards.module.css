@@ -17,7 +17,7 @@
 }
 
 .dark .emptyState {
-  color: #9ca3af;
+  color: var(--msp-muted, #9ca3af);
 }
 
 .serversGridBySite {
@@ -84,7 +84,7 @@
 }
 
 .dark .siteHeaderLabel {
-  color: #9ca3af;
+  color: var(--msp-muted, #9ca3af);
 }
 
 .siteColumn {
@@ -223,7 +223,7 @@
 
 .dark .healthScoreUnit,
 .dark .healthScoreLabel {
-  color: #9ca3af;
+  color: var(--msp-muted, #9ca3af);
 }
 
 .healthInfos {
@@ -315,7 +315,7 @@
 
 .dark .mappingSynced,
 .dark .mappingMissing {
-  color: #94a3b8;
+  color: var(--msp-muted, #94a3b8);
 }
 
 .serverMeta {
@@ -519,15 +519,15 @@
 }
 
 .dark .compactStatLabel {
-  color: #94a3b8;
+  color: var(--msp-muted, #94a3b8);
 }
 
 .dark .compactStatCard > span:last-child {
-  color: #94a3b8;
+  color: var(--msp-muted, #94a3b8);
 }
 
 .dark .compactStatValueNeutral {
-  color: #94a3b8;
+  color: var(--msp-muted, #94a3b8);
 }
 
 .dark .compactStatValueWarnActive {
@@ -561,7 +561,7 @@
 }
 
 .dark .specItem {
-  color: #94a3b8;
+  color: var(--msp-muted, #94a3b8);
 }
 
 .specSeparator {
@@ -573,7 +573,7 @@
 }
 
 .dark .specSeparator {
-  color: #94a3b8;
+  color: var(--msp-muted, #94a3b8);
 }
 
 .serverRole {
@@ -666,7 +666,7 @@
 }
 
 .dark .serviceStatHeader {
-  color: #94a3b8;
+  color: var(--msp-muted, #94a3b8);
 }
 
 .serviceStatValues {
@@ -684,7 +684,7 @@
 }
 
 .dark .serviceStatValues {
-  color: #94a3b8;
+  color: var(--msp-muted, #94a3b8);
 }
 
 .commentBubble {

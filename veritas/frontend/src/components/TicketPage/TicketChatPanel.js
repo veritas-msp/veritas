@@ -1330,9 +1330,12 @@ export default function TicketChatPanel({
                           }}
                         />
                       </div>
-                      <label className={styles.uploadBtn}>
-                        <Icon icon="mdi:paperclip" />
-                        {copy.reply.addFiles}
+                      <label
+                        className={`${styles.toolBtn} ${styles.toolUploadBtn}`}
+                        title={copy.reply.addFiles}
+                        aria-label={copy.reply.addFiles}
+                      >
+                        <Icon icon="mdi:paperclip" aria-hidden />
                         <input
                           type="file"
                           multiple

@@ -370,7 +370,7 @@
 }
 
 .dark .metricLabel {
-  color: #9ca3af;
+  color: var(--msp-muted, #9ca3af);
 }
 
 .metricValue {

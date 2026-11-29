@@ -1,7 +1,6 @@
 .mspPage {
-  --msp-accent: #2b5fab;
   --msp-accent-dark: #1a3d75;
-  --msp-accent-soft: rgba(43, 95, 171, 0.12);
+  --msp-accent-soft: color-mix(in srgb, var(--msp-accent) 12%, transparent);
   --msp-bg: var(--msp-page-bg, #e8f1fa);
   --msp-surface: #ffffff;
   --msp-surface-2: #eef3f8;
@@ -109,7 +108,7 @@
   justify-content: center;
   color: var(--msp-on-accent, #fff);
   flex-shrink: 0;
-  box-shadow: 0 4px 14px rgba(43, 95, 171, 0.28);
+  box-shadow: 0 4px 14px color-mix(in srgb, var(--msp-accent) 28%, transparent);
 }
 
 .mspBrandMarkIcon {
@@ -131,7 +130,7 @@
 
 :global(html.dark) .mspBrandMarkLogo,
 :global(body.dark) .mspBrandMarkLogo {
-  background: #1a2540;
+  background: var(--msp-surface, #1a2540);
   box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
 }
 
@@ -379,11 +378,11 @@
 
 .moduleRailBtn:hover {
   color: var(--msp-text);
-  background: rgba(43, 95, 171, 0.05);
+  background: color-mix(in srgb, var(--msp-accent) 5%, transparent);
 }
 
 .moduleRailBtnActive {
-  background: rgba(43, 95, 171, 0.08);
+  background: color-mix(in srgb, var(--msp-accent) 8%, transparent);
   color: var(--msp-accent);
 }
 
@@ -708,15 +707,15 @@
 
 :global(html.dark) .mspContent .statCard:hover,
 :global(body.dark) .mspContent .statCard:hover {
-  border-color: #4a8fd4;
-  box-shadow: 0 4px 12px rgba(90, 143, 212, 0.15);
+  border-color: var(--msp-accent, #4a8fd4);
+  box-shadow: 0 4px 12px color-mix(in srgb, var(--msp-accent) 15%, transparent);
 }
 
 :global(html.dark) .mspContent .statCardActive,
 :global(body.dark) .mspContent .statCardActive {
-  border-color: #4a8fd4 !important;
-  background-color: rgba(90, 143, 212, 0.12) !important;
-  box-shadow: 0 2px 8px rgba(90, 143, 212, 0.2);
+  border-color: var(--msp-accent, #4a8fd4) !important;
+  background-color: color-mix(in srgb, var(--msp-accent) 12%, transparent) !important;
+  box-shadow: 0 2px 8px color-mix(in srgb, var(--msp-accent) 20%, transparent);
 }
 
 :global(html.dark) .mspContent .statCardValue,
@@ -755,7 +754,7 @@
 
 :global(html.dark) .mspTab:hover,
 :global(body.dark) .mspTab:hover {
-  color: #a8d4ff;
+  color: color-mix(in srgb, var(--msp-accent) 55%, var(--msp-text));
 }
 
 :global(html.dark) .mspHero,
@@ -1241,7 +1240,14 @@
 }
 
 .backupAlertSyncBtn:hover:not(:disabled) {
-  background-color: light-dark(#dbeafe, color-mix(in srgb, #dbeafe 12%, var(--msp-surface)));
+  background-color: light-dark(
+    color-mix(in srgb, var(--msp-accent) 16%, var(--msp-surface)),
+    color-mix(
+      in srgb,
+      color-mix(in srgb, var(--msp-accent) 16%, var(--msp-surface)) 12%,
+      var(--msp-surface)
+    )
+  );
 }
 
 .backupAlertSyncBtn:disabled {
@@ -2022,7 +2028,7 @@
 }
 
 .permissionsList code {
-  background: #dbeafe;
+  background: color-mix(in srgb, var(--msp-accent) 16%, var(--msp-surface));
   padding: 0.125rem 0.5rem;
   border-radius: 4px;
   font-size: 0.875rem;
@@ -2428,7 +2434,14 @@
 .scoreMax {
   display: inline-block;
   padding: 0.25rem 0.75rem;
-  background: light-dark(#dbeafe, color-mix(in srgb, #dbeafe 12%, var(--msp-surface)));
+  background: light-dark(
+    color-mix(in srgb, var(--msp-accent) 16%, var(--msp-surface)),
+    color-mix(
+      in srgb,
+      color-mix(in srgb, var(--msp-accent) 16%, var(--msp-surface)) 12%,
+      var(--msp-surface)
+    )
+  );
   color: light-dark(#1e40af, color-mix(in srgb, #1e40af 30%, var(--msp-text)));
   border-radius: 6px;
   font-weight: 600;
@@ -2762,12 +2775,12 @@
 
 :global(.dark) .infoBox {
   background: #1e3a8a;
-  border-color: #3b82f6;
+  border-color: var(--msp-accent, #3b82f6);
   color: #bfdbfe;
 }
 
 :global(.dark) .infoIcon {
-  color: #60a5fa;
+  color: color-mix(in srgb, var(--msp-accent) 55%, var(--msp-text));
 }
 
 :global(.dark) .permissionsList code {
@@ -2776,11 +2789,11 @@
 }
 
 :global(.dark) .infoText a {
-  color: #60a5fa;
+  color: color-mix(in srgb, var(--msp-accent) 55%, var(--msp-text));
 }
 
 :global(.dark) .infoText a:hover {
-  color: #93c5fd;
+  color: color-mix(in srgb, var(--msp-accent) 55%, var(--msp-text));
 }
 
 :global(.dark) .configSection,
@@ -2791,17 +2804,17 @@
 
 :global(.dark) .title,
 :global(.dark) .sectionTitle {
-  color: #e5e7eb;
+  color: var(--msp-text, #e5e7eb);
 }
 
 :global(.dark) .input {
   background: #2a2a2a;
   border-color: #3a3a3a;
-  color: #e5e7eb;
+  color: var(--msp-text, #e5e7eb);
 }
 
 :global(.dark) .table {
-  color: #e5e7eb;
+  color: var(--msp-text, #e5e7eb);
 }
 
 :global(.dark) .table thead {
@@ -2809,12 +2822,12 @@
 }
 
 :global(.dark) .table th {
-  color: #e5e7eb;
+  color: var(--msp-text, #e5e7eb);
   border-bottom-color: #3a3a3a;
 }
 
 :global(.dark) .table td {
-  color: #e5e7eb;
+  color: var(--msp-text, #e5e7eb);
   border-bottom-color: #3a3a3a;
 }
 
@@ -2825,7 +2838,7 @@
 :global(.dark) .emptyState {
   background: #2a2a2a;
   border-color: #3a3a3a;
-  color: #9ca3af;
+  color: var(--msp-muted, #9ca3af);
 }
 
 :global(.dark) .tabBar {
@@ -2833,7 +2846,7 @@
 }
 
 :global(.dark) .tabItem {
-  color: #9ca3af;
+  color: var(--msp-muted, #9ca3af);
 }
 
 :global(.dark) .tabItem:hover {
@@ -2853,12 +2866,12 @@
 }
 
 :global(.dark) .comingSoonMessage h3 {
-  color: #e5e7eb;
+  color: var(--msp-text, #e5e7eb);
 }
 
 :global(.dark) .comingSoonMessage p,
 :global(.dark) .comingSoonList li {
-  color: #9ca3af;
+  color: var(--msp-muted, #9ca3af);
 }
 
 .mspLayout .sidebar {

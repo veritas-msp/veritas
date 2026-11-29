@@ -155,7 +155,7 @@
 :global(body.dark) .chip,
 :global(html.dark) .radioRow,
 :global(body.dark) .radioRow {
-  background: color-mix(in srgb, var(--msp-surface, #1a2540) 88%, #0b1220);
+  background: color-mix(in srgb, var(--msp-surface, #1a2540) 88%, var(--msp-surface, #0b1220));
   border-color: var(--msp-border, #2a3a55);
 }
 

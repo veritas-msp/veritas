@@ -4,7 +4,7 @@
     var(--msp-accent-fill, var(--msp-accent)) 0%,
     var(--msp-accent-dark, #1a3d75) 100%
   );
-  box-shadow: 0 6px 16px rgba(43, 95, 171, 0.28);
+  box-shadow: 0 6px 16px color-mix(in srgb, var(--msp-accent) 28%, transparent);
 }
 
 .notice {
@@ -13,8 +13,8 @@
   padding: 0.85rem 1rem;
   margin-bottom: 1.25rem;
   border-radius: 10px;
-  border: 1px solid rgba(43, 95, 171, 0.15);
-  background: rgba(43, 95, 171, 0.05);
+  border: 1px solid color-mix(in srgb, var(--msp-accent) 15%, transparent);
+  background: color-mix(in srgb, var(--msp-accent) 5%, transparent);
   font-size: 0.8125rem;
   color: var(--msp-muted, #5c6b82);
   line-height: 1.45;
@@ -110,9 +110,9 @@
 }
 
 .solutionIconBtn:hover:not(:disabled) {
-  border-color: rgba(43, 95, 171, 0.35);
+  border-color: color-mix(in srgb, var(--msp-accent) 35%, transparent);
   color: var(--msp-accent, #2b5fab);
-  background: rgba(43, 95, 171, 0.04);
+  background: color-mix(in srgb, var(--msp-accent) 4%, transparent);
 }
 
 .solutionIconBtn:disabled {
@@ -257,8 +257,8 @@
   gap: 0.75rem;
   padding: 0.9rem 1rem;
   border-radius: 10px;
-  border: 1px solid rgba(43, 95, 171, 0.18);
-  background: rgba(43, 95, 171, 0.05);
+  border: 1px solid color-mix(in srgb, var(--msp-accent) 18%, transparent);
+  background: color-mix(in srgb, var(--msp-accent) 5%, transparent);
   color: var(--msp-muted, #5c6b82);
   font-size: 0.8125rem;
   line-height: 1.4;
@@ -505,14 +505,14 @@
 }
 
 .solutionChoiceBadgeGlobal {
-  background: rgba(43, 95, 171, 0.12);
+  background: color-mix(in srgb, var(--msp-accent) 12%, transparent);
   color: var(--msp-accent, #2b5fab);
 }
 
 :global(html.dark) .solutionChoiceBadgeSoon,
 :global(body.dark-mode) .solutionChoiceBadgeSoon {
   background: rgba(148, 163, 184, 0.18);
-  color: #94a3b8;
+  color: var(--msp-muted, #94a3b8);
 }
 
 .providerCard {
@@ -538,14 +538,14 @@
 }
 
 .providerCard:hover:not(:disabled) {
-  border-color: rgba(43, 95, 171, 0.35);
-  box-shadow: 0 3px 10px rgba(43, 95, 171, 0.08);
+  border-color: color-mix(in srgb, var(--msp-accent) 35%, transparent);
+  box-shadow: 0 3px 10px color-mix(in srgb, var(--msp-accent) 8%, transparent);
 }
 
 .providerCardSelected {
   border-color: var(--msp-accent, #2b5fab);
   background: var(--msp-accent-soft, rgba(43, 95, 171, 0.08));
-  box-shadow: 0 4px 14px rgba(43, 95, 171, 0.14);
+  box-shadow: 0 4px 14px color-mix(in srgb, var(--msp-accent) 14%, transparent);
 }
 
 .providerCardDisabled {
@@ -625,7 +625,7 @@
 }
 
 .providerBadgeGlobal {
-  background: rgba(43, 95, 171, 0.12);
+  background: color-mix(in srgb, var(--msp-accent) 12%, transparent);
   color: var(--msp-accent, #2b5fab);
 }
 
@@ -655,8 +655,8 @@
 }
 
 .modeCard:hover {
-  border-color: rgba(43, 95, 171, 0.35);
-  box-shadow: 0 6px 18px rgba(43, 95, 171, 0.1);
+  border-color: color-mix(in srgb, var(--msp-accent) 35%, transparent);
+  box-shadow: 0 6px 18px color-mix(in srgb, var(--msp-accent) 10%, transparent);
   transform: translateY(-1px);
 }
 
@@ -707,14 +707,14 @@
 }
 
 .modeCardDisabled .modeCardIcon {
-  background: rgba(43, 95, 171, 0.08);
+  background: color-mix(in srgb, var(--msp-accent) 8%, transparent);
   color: var(--msp-muted, #5c6b82);
 }
 
 .modeCardActive {
-  border-color: rgba(43, 95, 171, 0.55);
-  background: rgba(43, 95, 171, 0.06);
-  box-shadow: 0 4px 14px rgba(43, 95, 171, 0.12);
+  border-color: color-mix(in srgb, var(--msp-accent) 55%, transparent);
+  background: color-mix(in srgb, var(--msp-accent) 6%, transparent);
+  box-shadow: 0 4px 14px color-mix(in srgb, var(--msp-accent) 12%, transparent);
 }
 
 .modeConfigBlock {

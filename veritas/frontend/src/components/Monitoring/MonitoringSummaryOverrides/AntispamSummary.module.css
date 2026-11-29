@@ -13,7 +13,7 @@
 
 .dark .container {
   background-color: #0f0f23;
-  color: #e5e7eb;
+  color: var(--msp-text, #e5e7eb);
 }
 
 .moduleCard {
@@ -87,7 +87,7 @@
 }
 
 .dark .moduleSubtitle {
-  color: #9ca3af;
+  color: var(--msp-muted, #9ca3af);
 }
 
 .moduleDivider {
@@ -232,7 +232,7 @@
 }
 
 .dark .backupDetails {
-  color: #9ca3af;
+  color: var(--msp-muted, #9ca3af);
 }
 
 .jobsCountSection {
@@ -260,7 +260,7 @@
 }
 
 .dark .jobsNumber {
-  color: #60a5fa;
+  color: color-mix(in srgb, var(--msp-accent) 55%, var(--msp-text));
 }
 
 .jobsLabel {
@@ -272,7 +272,7 @@
 }
 
 .dark .jobsLabel {
-  color: #9ca3af;
+  color: var(--msp-muted, #9ca3af);
 }
 
 .backupTypeLabel {
@@ -292,7 +292,7 @@
 }
 
 .dark .backupTypeLabel {
-  background-color: #3b82f6;
+  background-color: var(--msp-accent, #3b82f6);
   color: white;
 }
 
@@ -438,7 +438,7 @@
 }
 
 .dark .metricDisplay {
-  color: #e5e7eb;
+  color: var(--msp-text, #e5e7eb);
 }
 
 .metricUnit {
@@ -449,7 +449,7 @@
 }
 
 .dark .metricUnit {
-  color: #9ca3af;
+  color: var(--msp-muted, #9ca3af);
 }
 
 .protectionLevel {
@@ -513,7 +513,7 @@
 }
 
 .dark .threatTitle {
-  color: #e5e7eb;
+  color: var(--msp-text, #e5e7eb);
 }
 
 .threatGrid {
@@ -544,7 +544,7 @@
 }
 
 .dark .threatType {
-  color: #e5e7eb;
+  color: var(--msp-text, #e5e7eb);
 }
 
 .threatCount {
@@ -642,7 +642,7 @@
 }
 
 .dark .antivirusDetails {
-  color: #9ca3af;
+  color: var(--msp-muted, #9ca3af);
 }
 
 .antivirusLabel {
@@ -675,7 +675,7 @@
 }
 
 .dark .firewallDetails {
-  color: #9ca3af;
+  color: var(--msp-muted, #9ca3af);
 }
 
 .cardSeparator {
@@ -740,7 +740,7 @@
 }
 
 .dark .statName {
-  color: #94a3b8;
+  color: var(--msp-muted, #94a3b8);
 }
 
 .statValue {
@@ -762,7 +762,7 @@
 }
 
 .dark .statNumber {
-  color: #e5e7eb;
+  color: var(--msp-text, #e5e7eb);
   background-color: #1e1e3f;
   border-color: #4a4a6a;
 }
@@ -775,7 +775,7 @@
 }
 
 .dark .statLabel {
-  color: #9ca3af;
+  color: var(--msp-muted, #9ca3af);
 }
 
 .threatDetails {
@@ -839,7 +839,7 @@
 }
 
 .dark .sectionTitle {
-  color: #e5e7eb;
+  color: var(--msp-text, #e5e7eb);
 }
 
 .chartBox {
@@ -872,7 +872,7 @@
 }
 
 .dark .noDataText {
-  color: #9ca3af;
+  color: var(--msp-muted, #9ca3af);
 }
 
 .endpointsContainer {
@@ -923,7 +923,7 @@
 }
 
 .dark .endpointName {
-  color: #e5e7eb;
+  color: var(--msp-text, #e5e7eb);
 }
 
 .endpointPercentage {
@@ -939,7 +939,7 @@
 
 .dark .endpointPercentage {
   background-color: #374151;
-  color: #9ca3af;
+  color: var(--msp-muted, #9ca3af);
 }
 
 .endpointCount {
@@ -956,7 +956,7 @@
 
 .dark .endpointCount {
   background-color: #374151;
-  color: #9ca3af;
+  color: var(--msp-muted, #9ca3af);
 }
 
 .totalMailsSection {
@@ -982,7 +982,7 @@
 }
 
 .dark .totalMailsNumber {
-  color: #60a5fa;
+  color: color-mix(in srgb, var(--msp-accent) 55%, var(--msp-text));
 }
 
 .totalMailsLabel {
@@ -994,7 +994,7 @@
 }
 
 .dark .totalMailsLabel {
-  color: #9ca3af;
+  color: var(--msp-muted, #9ca3af);
 }
 
 .mailStatsGrid {
@@ -1038,7 +1038,7 @@
 }
 
 .dark .mailStatName {
-  color: #94a3b8;
+  color: var(--msp-muted, #94a3b8);
 }
 
 .mailStatCount {
@@ -1048,7 +1048,7 @@
 }
 
 .dark .mailStatCount {
-  color: #e2e8f0;
+  color: var(--msp-text, #e2e8f0);
 }
 
 @media (max-width: 1024px) {
@@ -1198,7 +1198,7 @@
 .dark .commentInput {
   background-color: #2a2a4a;
   border-color: #4a4a6a;
-  color: #9ca3af;
+  color: var(--msp-muted, #9ca3af);
 }
 
 .commentInput::placeholder {
@@ -1299,7 +1299,7 @@
 }
 
 .dark .tooltipLabel {
-  color: #e5e7eb;
+  color: var(--msp-text, #e5e7eb);
 }
 
 .tooltipValue {
@@ -1310,7 +1310,7 @@
 }
 
 .dark .tooltipValue {
-  color: #9ca3af;
+  color: var(--msp-muted, #9ca3af);
 }
 
 @media (max-width: 768px) {
@@ -1403,7 +1403,7 @@
 }
 
 .dark .antispamName {
-  color: #9ca3af;
+  color: var(--msp-muted, #9ca3af);
 }
 
 .cardHeader {
@@ -1468,7 +1468,7 @@
 }
 
 .dark .metricValue {
-  color: #e5e7eb;
+  color: var(--msp-text, #e5e7eb);
 }
 
 .chartsContainer {
@@ -1509,7 +1509,7 @@
 }
 
 .dark .chartTitle {
-  color: #e5e7eb;
+  color: var(--msp-text, #e5e7eb);
 }
 
 .endpointsTableSection {
@@ -1528,7 +1528,7 @@
 }
 
 .dark .sectionTitle {
-  color: #9ca3af;
+  color: var(--msp-muted, #9ca3af);
 }
 
 .endpointsTableContainer {
@@ -1641,7 +1641,7 @@
 }
 
 .dark .licenseItem label {
-  color: #94a3b8;
+  color: var(--msp-muted, #94a3b8);
 }
 
 .licenseValue {
@@ -1651,5 +1651,5 @@
 }
 
 .dark .licenseValue {
-  color: #e5e7eb;
+  color: var(--msp-text, #e5e7eb);
 }

@@ -7,9 +7,9 @@
 }
 
 :global(html.dark) .diceBtnActive {
-  border-color: rgba(90, 143, 212, 0.5) !important;
-  color: #a8d4ff !important;
-  background: rgba(90, 143, 212, 0.18) !important;
+  border-color: color-mix(in srgb, var(--msp-accent) 50%, transparent) !important;
+  color: color-mix(in srgb, var(--msp-accent) 55%, var(--msp-text)) !important;
+  background: color-mix(in srgb, var(--msp-accent) 18%, transparent) !important;
 }
 
 .playModeBanner {
@@ -18,8 +18,8 @@
   gap: 0.4rem;
   padding: 0.4rem 0.65rem;
   border-radius: var(--msp-radius-sm, 10px);
-  border: 1px solid rgba(43, 95, 171, 0.25);
-  background: rgba(43, 95, 171, 0.08);
+  border: 1px solid color-mix(in srgb, var(--msp-accent) 25%, transparent);
+  background: color-mix(in srgb, var(--msp-accent) 8%, transparent);
   font-size: 0.75rem;
   font-weight: 600;
   font-family: inherit;
@@ -32,9 +32,9 @@
 }
 
 .playModeBanner:hover {
-  background: rgba(43, 95, 171, 0.14);
-  border-color: rgba(43, 95, 171, 0.4);
-  box-shadow: 0 0 0 1px rgba(43, 95, 171, 0.12);
+  background: color-mix(in srgb, var(--msp-accent) 14%, transparent);
+  border-color: color-mix(in srgb, var(--msp-accent) 40%, transparent);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--msp-accent) 12%, transparent);
 }
 
 .playModeBannerClose {
@@ -43,14 +43,14 @@
 }
 
 :global(html.dark) .playModeBanner {
-  border-color: rgba(90, 143, 212, 0.35);
-  background: rgba(90, 143, 212, 0.12);
-  color: #a8d4ff;
+  border-color: color-mix(in srgb, var(--msp-accent) 35%, transparent);
+  background: color-mix(in srgb, var(--msp-accent) 12%, transparent);
+  color: color-mix(in srgb, var(--msp-accent) 55%, var(--msp-text));
 }
 
 :global(html.dark) .playModeBanner:hover {
-  background: rgba(90, 143, 212, 0.2);
-  border-color: rgba(90, 143, 212, 0.5);
+  background: color-mix(in srgb, var(--msp-accent) 20%, transparent);
+  border-color: color-mix(in srgb, var(--msp-accent) 50%, transparent);
 }
 
 .spinning {

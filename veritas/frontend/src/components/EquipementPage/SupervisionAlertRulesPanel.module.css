@@ -554,10 +554,10 @@
 
 :global(html.dark) .navItemActive {
   background: rgba(90, 157, 224, 0.16);
-  color: #a8d4ff;
+  color: color-mix(in srgb, var(--msp-accent) 55%, var(--msp-text));
 }
 
 :global(html.dark) .navItemActive .navIcon,
 :global(html.dark) .navItemActive .navItemCount {
-  color: #a8d4ff;
+  color: color-mix(in srgb, var(--msp-accent) 55%, var(--msp-text));
 }

@@ -63,7 +63,7 @@
 }
 
 .healthGauge_good .healthRingFill {
-  stroke: #2b5fab;
+  stroke: var(--msp-accent, #2b5fab);
 }
 .healthGauge_warn .healthRingFill {
   stroke: #d97706;
@@ -171,7 +171,7 @@
 .kpiCardActive {
   border-color: var(--msp-accent, #2b5fab);
   background: var(--msp-kpi-active-bg, #f5f8fd);
-  box-shadow: 0 0 0 1px rgba(43, 95, 171, 0.12);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--msp-accent) 12%, transparent);
 }
 
 .kpiIcon {
@@ -186,8 +186,8 @@
 }
 
 .kpiIcon_good {
-  background: rgba(43, 95, 171, 0.12);
-  color: #2b5fab;
+  background: color-mix(in srgb, var(--msp-accent) 12%, transparent);
+  color: var(--msp-accent, #2b5fab);
 }
 .kpiIcon_warn {
   background: rgba(217, 119, 6, 0.12);
@@ -501,7 +501,7 @@
 .rowCheckbox {
   width: 15px;
   height: 15px;
-  accent-color: #2b5fab;
+  accent-color: var(--msp-accent, #2b5fab);
   cursor: pointer;
 }
 
@@ -515,7 +515,7 @@
 
 .tableRow.selectedRow td,
 .tableRow.selectedRow:nth-child(even) td {
-  background: rgba(43, 95, 171, 0.1);
+  background: color-mix(in srgb, var(--msp-accent) 10%, transparent);
 }
 
 .tableRow.selectedRow:hover td,
@@ -656,8 +656,8 @@
 }
 
 .chip_good {
-  background: rgba(43, 95, 171, 0.12);
-  color: #2b5fab;
+  background: color-mix(in srgb, var(--msp-accent) 12%, transparent);
+  color: var(--msp-accent, #2b5fab);
 }
 .chip_warn {
   background: rgba(217, 119, 6, 0.12);
@@ -873,7 +873,7 @@
   background: #d97706;
 }
 .progressFill_good {
-  background: #2b5fab;
+  background: var(--msp-accent, #2b5fab);
 }
 
 .progressValue {
@@ -946,19 +946,19 @@
 
 :global(html.dark) .kpiCardActive,
 :global(body.dark) .kpiCardActive {
-  border-color: #4a8fd4;
-  box-shadow: 0 0 0 1px rgba(90, 143, 212, 0.35);
+  border-color: var(--msp-accent, #4a8fd4);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--msp-accent) 35%, transparent);
 }
 
 :global(html.dark) .kpiIcon_good,
 :global(body.dark) .kpiIcon_good {
-  background: rgba(90, 143, 212, 0.18);
+  background: color-mix(in srgb, var(--msp-accent) 18%, transparent);
   color: #7eb8f0;
 }
 
 :global(html.dark) .kpiIcon_neutral,
 :global(body.dark) .kpiIcon_neutral {
-  background: #1e2d4a;
+  background: var(--msp-surface-3, #1e2d4a);
   color: #8fa8c4;
 }
 
@@ -976,7 +976,7 @@
 
 :global(html.dark) .healthGauge_good .healthRingFill,
 :global(body.dark) .healthGauge_good .healthRingFill {
-  stroke: #4a8fd4;
+  stroke: var(--msp-accent, #4a8fd4);
 }
 
 :global(html.dark) .healthGauge_neutral .healthRingFill,
@@ -986,13 +986,13 @@
 
 :global(html.dark) .chip_good,
 :global(body.dark) .chip_good {
-  background: rgba(90, 143, 212, 0.18);
+  background: color-mix(in srgb, var(--msp-accent) 18%, transparent);
   color: #7eb8f0;
 }
 
 :global(html.dark) .chip_neutral,
 :global(body.dark) .chip_neutral {
-  background: #1e2d4a;
+  background: var(--msp-surface-3, #1e2d4a);
   color: #8fa8c4;
 }
 
@@ -1009,17 +1009,17 @@
 :global(body.dark) .selectedRow,
 :global(body.dark) .tableRow.selectedRow:hover,
 :global(body.dark) .tableRow.selectedRow:focus-visible {
-  background: rgba(43, 95, 171, 0.18);
+  background: color-mix(in srgb, var(--msp-accent) 18%, transparent);
 }
 
 :global(html.dark) .priorityItem:hover,
 :global(body.dark) .priorityItem:hover {
-  background: #1e2d4a;
+  background: var(--msp-surface-3, #1e2d4a);
 }
 
 :global(html.dark) .iconBtn:hover,
 :global(body.dark) .iconBtn:hover {
-  background: rgba(90, 143, 212, 0.15);
+  background: color-mix(in srgb, var(--msp-accent) 15%, transparent);
 }
 
 :global(html.dark) .table thead th,
@@ -1100,7 +1100,7 @@
 
 :global(html.dark) .rowSyncBtn:hover:not(:disabled),
 :global(body.dark) .rowSyncBtn:hover:not(:disabled) {
-  background: rgba(90, 143, 212, 0.15);
+  background: color-mix(in srgb, var(--msp-accent) 15%, transparent);
 }
 
 :global(html.dark) .searchBox input::placeholder,
@@ -1143,7 +1143,7 @@
 }
 
 .viewSwitchBtnActive:hover {
-  color: #fff;
+  color: var(--msp-on-accent, #fff);
 }
 
 :global(html.dark) .viewSwitch,
@@ -1154,7 +1154,7 @@
 
 :global(html.dark) .viewSwitchBtnActive,
 :global(body.dark) .viewSwitchBtnActive {
-  background: #5a8fd4;
+  background: var(--msp-accent, #5a8fd4);
 }
 
 :global(html.dark) .paginationBar,

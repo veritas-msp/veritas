@@ -125,5 +125,5 @@
 }
 
 :global(html.dark) .companyIcon {
-  background: rgba(90, 143, 212, 0.12);
+  background: color-mix(in srgb, var(--msp-accent) 12%, transparent);
 }

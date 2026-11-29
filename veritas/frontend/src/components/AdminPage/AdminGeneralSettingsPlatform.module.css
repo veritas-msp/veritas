@@ -36,7 +36,7 @@
   border-radius: var(--msp-radius-btn, 8px);
   background: linear-gradient(
     135deg,
-    var(--msp-accent, #2b5fab) 0%,
+    var(--msp-accent-fill, var(--msp-accent)) 0%,
     var(--msp-accent-dark, #1a3d75) 100%
   );
   box-shadow: 0 4px 12px color-mix(in srgb, var(--msp-accent, #2b5fab) 32%, transparent);
@@ -79,11 +79,11 @@
 }
 
 .tabActive {
-  color: #fff;
+  color: var(--msp-on-accent, #fff);
 }
 
 .tabActive:hover {
-  color: #fff;
+  color: var(--msp-on-accent, #fff);
 }
 
 .tabIcon {
@@ -427,8 +427,11 @@
 }
 
 .statusLoading {
-  background: rgba(43, 95, 171, 0.1);
-  color: light-dark(#2b5fab, color-mix(in srgb, #2b5fab 30%, var(--msp-text)));
+  background: color-mix(in srgb, var(--msp-accent) 10%, transparent);
+  color: light-dark(
+    var(--msp-accent, #2b5fab),
+    color-mix(in srgb, var(--msp-accent, #2b5fab) 30%, var(--msp-text))
+  );
 }
 
 .statsGrid {

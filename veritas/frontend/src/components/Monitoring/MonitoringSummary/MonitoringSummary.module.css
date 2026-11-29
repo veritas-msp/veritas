@@ -98,7 +98,7 @@
 
 .dark .devicesTable td {
   border-bottom-color: #4a4a6a;
-  color: #e5e7eb;
+  color: var(--msp-text, #e5e7eb);
 }
 
 .devicesTable tbody tr:hover {
@@ -217,7 +217,11 @@
 }
 
 .scrollSectionTitle.infrastructure {
-  background: linear-gradient(135deg, #3b82f6 0%, #60a5fa 100%);
+  background: linear-gradient(
+    135deg,
+    #3b82f6 0%,
+    color-mix(in srgb, var(--msp-accent) 55%, var(--msp-text)) 100%
+  );
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
@@ -352,7 +356,7 @@
 }
 
 .dark .internetSubTitleDescription {
-  color: #9ca3af;
+  color: var(--msp-muted, #9ca3af);
 }
 
 .firewallsSection {
@@ -461,7 +465,7 @@
 }
 
 .dark .firewallSubTitleDescription {
-  color: #9ca3af;
+  color: var(--msp-muted, #9ca3af);
 }
 
 .serversTopologySection {
@@ -571,7 +575,7 @@
 }
 
 .dark .serverSubTitleDescription {
-  color: #9ca3af;
+  color: var(--msp-muted, #9ca3af);
 }
 
 .serversCardsSection {
@@ -684,7 +688,7 @@
 }
 
 .dark .switchSubTitleDescription {
-  color: #9ca3af;
+  color: var(--msp-muted, #9ca3af);
 }
 
 .switchesCardsSection {
@@ -796,7 +800,7 @@
 }
 
 .dark .wifiSubTitleDescription {
-  color: #9ca3af;
+  color: var(--msp-muted, #9ca3af);
 }
 
 .wifiSsidSection {
@@ -851,7 +855,7 @@
 }
 
 .dark .ssidCardName {
-  color: #e5e7eb;
+  color: var(--msp-text, #e5e7eb);
 }
 
 .wifiCardsSection {
@@ -951,7 +955,7 @@
 }
 
 .dark .storageSubTitleDescription {
-  color: #9ca3af;
+  color: var(--msp-muted, #9ca3af);
 }
 
 .storageTopologySection {
@@ -1060,7 +1064,7 @@
 }
 
 .dark .clientNameSubtitle {
-  color: #9ca3af;
+  color: var(--msp-muted, #9ca3af);
 }
 
 .summaryHeader {
@@ -1088,7 +1092,7 @@
 }
 
 .dark .summarySubtitle {
-  color: #9ca3af;
+  color: var(--msp-muted, #9ca3af);
 }
 
 .contentWrapper {
@@ -1150,7 +1154,7 @@
 }
 
 .dark .pageSubtitle {
-  color: #9ca3af;
+  color: var(--msp-muted, #9ca3af);
 }
 
 .toolbarRight {
@@ -1191,13 +1195,13 @@
 }
 
 .dark .toolbarInput {
-  background: #111827;
-  color: #e5e7eb;
-  border-color: #374151;
+  background: var(--msp-surface, #111827);
+  color: var(--msp-text, #e5e7eb);
+  border-color: var(--msp-border, #374151);
 }
 
 .dark .toolbarInput:focus {
-  border-color: #3b82f6;
+  border-color: var(--msp-accent, #3b82f6);
   box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.25);
 }
 
@@ -1209,7 +1213,7 @@
 
 .dark .toolbarButton {
   background: #1e3a8a;
-  border: 1px solid #3b82f6;
+  border: 1px solid var(--msp-accent, #3b82f6);
 }
 
 .dark .toolbarButton:hover {
@@ -1304,7 +1308,7 @@
 }
 
 .dark .cardDetails {
-  color: #9ca3af;
+  color: var(--msp-muted, #9ca3af);
 }
 
 .cardType {
@@ -1369,7 +1373,7 @@
 }
 
 .dark .infoLabel {
-  color: #9ca3af;
+  color: var(--msp-muted, #9ca3af);
 }
 
 .infoValue {
@@ -1406,7 +1410,7 @@
 }
 
 .dark .explanationList li {
-  color: #e5e7eb;
+  color: var(--msp-text, #e5e7eb);
 }
 
 .explanationList li::before {
@@ -1486,7 +1490,11 @@
 
 .infrastructureLabel {
   color: #3b82f6;
-  background: linear-gradient(135deg, #3b82f6 0%, #60a5fa 100%);
+  background: linear-gradient(
+    135deg,
+    #3b82f6 0%,
+    color-mix(in srgb, var(--msp-accent) 55%, var(--msp-text)) 100%
+  );
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
@@ -1556,7 +1564,7 @@
 
 .dark .sitePill {
   background: rgba(30, 30, 63, 0.6);
-  color: #9ca3af;
+  color: var(--msp-muted, #9ca3af);
   border-color: rgba(74, 74, 106, 0.5);
   opacity: 0.7;
 }
@@ -1571,7 +1579,7 @@
 .dark .sitePill:hover {
   background: rgba(42, 42, 74, 0.9);
   color: #d1d5db;
-  border-color: rgba(96, 165, 250, 0.5);
+  border-color: color-mix(in srgb, var(--msp-accent) 50%, transparent);
   opacity: 1;
 }
 
@@ -1587,7 +1595,7 @@
 .dark .sitePill.active {
   background: rgba(42, 42, 74, 0.9);
   color: #f9fafb;
-  border-color: #60a5fa;
+  border-color: color-mix(in srgb, var(--msp-accent) 55%, var(--msp-text));
   opacity: 1;
 }
 
@@ -1704,7 +1712,7 @@
 }
 
 .dark .sectionSubtitle {
-  color: #9ca3af;
+  color: var(--msp-muted, #9ca3af);
 }
 
 .moduleSeparator {
@@ -1829,12 +1837,12 @@
 
 .dark .reportPill {
   border-color: rgba(148, 163, 184, 0.3);
-  color: #9ca3af;
+  color: var(--msp-muted, #9ca3af);
 }
 
 .dark .reportPill:hover {
   border-color: rgba(148, 163, 184, 0.5);
-  color: #cbd5e1;
+  color: var(--msp-muted, #cbd5e1);
   background: rgba(30, 30, 63, 0.5);
 }
 
@@ -2366,9 +2374,9 @@
 }
 
 .saveVisibilityOptionActive {
-  border-color: #2b5fab;
-  background: rgba(43, 95, 171, 0.05);
-  box-shadow: 0 0 0 3px rgba(43, 95, 171, 0.08);
+  border-color: var(--msp-accent, #2b5fab);
+  background: color-mix(in srgb, var(--msp-accent) 5%, transparent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--msp-accent) 8%, transparent);
 }
 
 .saveVisibilityOption input {
@@ -2995,7 +3003,7 @@
 }
 
 .dark .moduleDescription {
-  color: #9ca3af;
+  color: var(--msp-muted, #9ca3af);
 }
 
 .clickableModule {
@@ -3011,7 +3019,7 @@
 
 .dark .clickableModule:hover {
   background: #3a3a5a;
-  border-color: #60a5fa;
+  border-color: color-mix(in srgb, var(--msp-accent) 55%, var(--msp-text));
 }
 
 .moduleArrow {
@@ -3026,7 +3034,7 @@
 }
 
 .dark .moduleArrow {
-  color: #9ca3af;
+  color: var(--msp-muted, #9ca3af);
 }
 
 .clickableModule:hover .moduleArrow {
@@ -3035,7 +3043,7 @@
 }
 
 .dark .clickableModule:hover .moduleArrow {
-  color: #60a5fa;
+  color: color-mix(in srgb, var(--msp-accent) 55%, var(--msp-text));
 }
 
 @media (max-width: 768px) {
@@ -3091,7 +3099,7 @@
 
 .dark .checkmkIntro {
   background: #2a2a4a;
-  border-left-color: #60a5fa;
+  border-left-color: color-mix(in srgb, var(--msp-accent) 55%, var(--msp-text));
 }
 
 .checkmkIntro p {
@@ -3102,7 +3110,7 @@
 }
 
 .dark .checkmkIntro p {
-  color: #e5e7eb;
+  color: var(--msp-text, #e5e7eb);
 }
 
 .checkmkIntro strong {
@@ -3177,7 +3185,7 @@
 }
 
 .dark .benefitItem p {
-  color: #9ca3af;
+  color: var(--msp-muted, #9ca3af);
 }
 
 @media (max-width: 768px) {
@@ -3269,7 +3277,7 @@
 }
 
 .dark .stepNumber {
-  background: #60a5fa;
+  background: color-mix(in srgb, var(--msp-accent) 55%, var(--msp-text));
 }
 
 .stepCard h5 {
@@ -3293,7 +3301,7 @@
 }
 
 .dark .stepCard p {
-  color: #9ca3af;
+  color: var(--msp-muted, #9ca3af);
 }
 
 @media (max-width: 768px) {
@@ -3366,11 +3374,11 @@
 }
 
 .dark .lexiqueList {
-  color: #e5e7eb;
+  color: var(--msp-text, #e5e7eb);
 }
 
 .dark .lexiqueList li {
-  color: #e5e7eb;
+  color: var(--msp-text, #e5e7eb);
 }
 
 .lexiqueList li::before {
@@ -3523,7 +3531,7 @@
 }
 
 .dark .cyberModuleSubTitleDescription {
-  color: #9ca3af;
+  color: var(--msp-muted, #9ca3af);
 }
 
 .servicesPinned {
@@ -3626,7 +3634,7 @@
 }
 
 .dark .serviceModuleSubTitleDescription {
-  color: #9ca3af;
+  color: var(--msp-muted, #9ca3af);
 }
 
 .summaryFooter {
@@ -3758,7 +3766,7 @@
 }
 
 .dark .footerSubMessage {
-  color: #9ca3af;
+  color: var(--msp-muted, #9ca3af);
 }
 
 .footerContact {
@@ -3791,13 +3799,13 @@
 }
 
 .dark .contactLink {
-  color: #60a5fa;
-  background: rgba(96, 165, 250, 0.1);
+  color: color-mix(in srgb, var(--msp-accent) 55%, var(--msp-text));
+  background: color-mix(in srgb, var(--msp-accent) 10%, transparent);
 }
 
 .dark .contactLink:hover {
-  color: #93c5fd;
-  background: rgba(96, 165, 250, 0.15);
+  color: color-mix(in srgb, var(--msp-accent) 55%, var(--msp-text));
+  background: color-mix(in srgb, var(--msp-accent) 15%, transparent);
 }
 
 .contactIcon {

@@ -144,7 +144,7 @@
     var(--msp-accent-dark, #1a3d75) 100%
   );
   color: var(--msp-on-accent, #fff);
-  box-shadow: 0 4px 14px rgba(43, 95, 171, 0.28);
+  box-shadow: 0 4px 14px color-mix(in srgb, var(--msp-accent) 28%, transparent);
 }
 
 .skipBtn {

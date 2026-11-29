@@ -90,8 +90,8 @@
   height: 40px;
   flex-shrink: 0;
   border-radius: 11px;
-  background: rgba(43, 95, 171, 0.1);
-  border: 1px solid rgba(43, 95, 171, 0.18);
+  background: color-mix(in srgb, var(--msp-accent) 10%, transparent);
+  border: 1px solid color-mix(in srgb, var(--msp-accent) 18%, transparent);
   color: var(--msp-accent, #2b5fab);
 }
 
@@ -163,7 +163,7 @@
   height: calc(100% - 0.6rem);
   border-radius: 9px;
   background: var(--msp-surface, #fff);
-  border: 1px solid rgba(43, 95, 171, 0.22);
+  border: 1px solid color-mix(in srgb, var(--msp-accent) 22%, transparent);
   box-shadow: 0 1px 4px rgba(15, 28, 46, 0.06);
   pointer-events: none;
   z-index: 0;
@@ -264,13 +264,13 @@
 }
 
 .explainCardPrivate {
-  border-color: rgba(43, 95, 171, 0.18);
-  background: rgba(43, 95, 171, 0.06);
+  border-color: color-mix(in srgb, var(--msp-accent) 18%, transparent);
+  background: color-mix(in srgb, var(--msp-accent) 6%, transparent);
 }
 
 .explainCardPublic {
-  border-color: rgba(43, 95, 171, 0.14);
-  background: rgba(43, 95, 171, 0.04);
+  border-color: color-mix(in srgb, var(--msp-accent) 14%, transparent);
+  background: color-mix(in srgb, var(--msp-accent) 4%, transparent);
 }
 
 .explainIcon {
@@ -316,8 +316,8 @@
   margin: 0 0 0.75rem;
   padding: 0.55rem 0.7rem;
   border-radius: 10px;
-  border: 1px solid rgba(43, 95, 171, 0.18);
-  background: rgba(43, 95, 171, 0.08);
+  border: 1px solid color-mix(in srgb, var(--msp-accent) 18%, transparent);
+  background: color-mix(in srgb, var(--msp-accent) 8%, transparent);
   font-size: 0.8rem;
   color: var(--msp-accent, #2b5fab);
   line-height: 1.4;
@@ -370,14 +370,14 @@
 }
 
 .columnRow:hover {
-  border-color: rgba(43, 95, 171, 0.28);
-  background: rgba(43, 95, 171, 0.06);
+  border-color: color-mix(in srgb, var(--msp-accent) 28%, transparent);
+  background: color-mix(in srgb, var(--msp-accent) 6%, transparent);
 }
 
 .columnRowDragging {
   opacity: 0.92;
   box-shadow: 0 10px 28px rgba(15, 28, 46, 0.14);
-  border-color: rgba(43, 95, 171, 0.4);
+  border-color: color-mix(in srgb, var(--msp-accent) 40%, transparent);
   background: var(--msp-surface, #fff);
   z-index: 2;
 }
@@ -590,8 +590,8 @@
 }
 
 :global(html.dark) .iconWrap {
-  background: rgba(90, 143, 212, 0.12);
-  border-color: rgba(90, 143, 212, 0.22);
+  background: color-mix(in srgb, var(--msp-accent) 12%, transparent);
+  border-color: color-mix(in srgb, var(--msp-accent) 22%, transparent);
   color: #7eb3e8;
 }
 
@@ -617,7 +617,7 @@
 
 :global(html.dark) .tabIndicator {
   background: var(--msp-surface, #111b2e);
-  border-color: rgba(90, 143, 212, 0.28);
+  border-color: color-mix(in srgb, var(--msp-accent) 28%, transparent);
   box-shadow: 0 1px 6px rgba(0, 0, 0, 0.28);
 }
 
@@ -631,13 +631,13 @@
 }
 
 :global(html.dark) .explainCardPrivate {
-  background: rgba(90, 143, 212, 0.1);
-  border-color: rgba(90, 143, 212, 0.22);
+  background: color-mix(in srgb, var(--msp-accent) 10%, transparent);
+  border-color: color-mix(in srgb, var(--msp-accent) 22%, transparent);
 }
 
 :global(html.dark) .explainCardPublic {
-  background: rgba(90, 143, 212, 0.08);
-  border-color: rgba(90, 143, 212, 0.18);
+  background: color-mix(in srgb, var(--msp-accent) 8%, transparent);
+  border-color: color-mix(in srgb, var(--msp-accent) 18%, transparent);
 }
 
 :global(html.dark) .statusActive {
@@ -645,8 +645,8 @@
 }
 
 :global(html.dark) .adminOnly {
-  background: rgba(90, 143, 212, 0.12);
-  border-color: rgba(90, 143, 212, 0.22);
+  background: color-mix(in srgb, var(--msp-accent) 12%, transparent);
+  border-color: color-mix(in srgb, var(--msp-accent) 22%, transparent);
   color: #7eb3e8;
 }
 
@@ -670,13 +670,13 @@
 }
 
 :global(html.dark) .tabActive {
-  background: rgba(90, 143, 212, 0.14);
-  border-color: rgba(90, 143, 212, 0.28);
+  background: color-mix(in srgb, var(--msp-accent) 14%, transparent);
+  border-color: color-mix(in srgb, var(--msp-accent) 28%, transparent);
   color: #7eb3e8;
 }
 
 :global(html.dark) .tabActive:hover:not(:disabled) {
-  background: rgba(90, 143, 212, 0.18);
+  background: color-mix(in srgb, var(--msp-accent) 18%, transparent);
   color: #7eb3e8;
 }
 
@@ -686,8 +686,8 @@
 }
 
 :global(html.dark) .columnRow:hover {
-  border-color: rgba(90, 143, 212, 0.35);
-  background: rgba(90, 143, 212, 0.1);
+  border-color: color-mix(in srgb, var(--msp-accent) 35%, transparent);
+  background: color-mix(in srgb, var(--msp-accent) 10%, transparent);
 }
 
 :global(html.dark) .columnRowDragging {
@@ -733,7 +733,7 @@
 }
 
 :global(html.dark) .cancelBtn:hover:not(:disabled) {
-  border-color: #5a8fd4;
+  border-color: var(--msp-accent, #5a8fd4);
   color: #7eb3e8;
 }
 

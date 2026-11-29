@@ -39,7 +39,11 @@
   position: absolute;
   inset: 0;
   background-image:
-    radial-gradient(ellipse 600px 400px at 110% 10%, rgba(43, 95, 171, 0.22) 0%, transparent 70%),
+    radial-gradient(
+      ellipse 600px 400px at 110% 10%,
+      color-mix(in srgb, var(--msp-accent) 22%, transparent) 0%,
+      transparent 70%
+    ),
     radial-gradient(ellipse 400px 500px at -10% 90%, rgba(21, 140, 200, 0.12) 0%, transparent 70%);
   pointer-events: none;
 }
@@ -334,8 +338,16 @@
   position: absolute;
   inset: 0;
   background:
-    linear-gradient(120deg, rgba(43, 95, 171, 0.08) 0%, transparent 45%),
-    radial-gradient(circle at 85% 20%, rgba(43, 95, 171, 0.14) 0%, transparent 35%);
+    linear-gradient(
+      120deg,
+      color-mix(in srgb, var(--msp-accent) 8%, transparent) 0%,
+      transparent 45%
+    ),
+    radial-gradient(
+      circle at 85% 20%,
+      color-mix(in srgb, var(--msp-accent) 14%, transparent) 0%,
+      transparent 35%
+    );
   pointer-events: none;
 }
 
@@ -1185,8 +1197,8 @@
 :global(html.dark) .wrapper input:not([type="checkbox"]):not([type="radio"]):focus-visible {
   background: #fff !important;
   color: #10233c !important;
-  border-color: #2b5fab !important;
-  box-shadow: 0 0 0 3px rgba(43, 95, 171, 0.12) !important;
+  border-color: var(--msp-accent, #2b5fab) !important;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--msp-accent) 12%, transparent) !important;
 }
 
 :global(html.dark) .wrapper .field input::placeholder,

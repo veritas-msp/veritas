@@ -79,7 +79,7 @@
 }
 
 .dark .moduleSubtitle {
-  color: #9ca3af;
+  color: var(--msp-muted, #9ca3af);
 }
 
 .moduleDivider {
@@ -165,7 +165,7 @@
 }
 
 .dark .statName {
-  color: #9ca3af;
+  color: var(--msp-muted, #9ca3af);
 }
 
 .statValue {
@@ -183,7 +183,7 @@
 }
 
 .dark .statNumber {
-  color: #f1f5f9;
+  color: var(--msp-text, #f1f5f9);
 }
 
 .statLabel {
@@ -193,7 +193,7 @@
 }
 
 .dark .statLabel {
-  color: #9ca3af;
+  color: var(--msp-muted, #9ca3af);
 }
 
 .softwareStatsSection {
@@ -275,7 +275,7 @@
 }
 
 .dark .softwarePercentage {
-  color: #9ca3af;
+  color: var(--msp-muted, #9ca3af);
 }
 
 .softwareJobs {
@@ -286,7 +286,7 @@
 }
 
 .dark .softwareJobs {
-  color: #9ca3af;
+  color: var(--msp-muted, #9ca3af);
 }
 
 .flowStatsSection {
@@ -368,7 +368,7 @@
 }
 
 .dark .flowPercentage {
-  color: #9ca3af;
+  color: var(--msp-muted, #9ca3af);
 }
 
 .backupGrid {
@@ -525,7 +525,7 @@
 }
 
 .dark .backupDetails {
-  color: #9ca3af;
+  color: var(--msp-muted, #9ca3af);
 }
 
 .jobsCountSection {
@@ -553,7 +553,7 @@
 }
 
 .dark .jobsNumber {
-  color: #60a5fa;
+  color: color-mix(in srgb, var(--msp-accent) 55%, var(--msp-text));
 }
 
 .jobsLabel {
@@ -565,7 +565,7 @@
 }
 
 .dark .jobsLabel {
-  color: #9ca3af;
+  color: var(--msp-muted, #9ca3af);
 }
 
 .backupTypeLabel,
@@ -614,7 +614,7 @@
 }
 
 .dark .partialBackupComment {
-  color: #9ca3af;
+  color: var(--msp-muted, #9ca3af);
 }
 
 .flowInfo {
@@ -710,7 +710,7 @@
 
 .dark .serverTooltip,
 .dark .storageTooltip {
-  background-color: #111827;
+  background-color: var(--msp-surface, #111827);
   box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
 }
 
@@ -788,7 +788,7 @@
 }
 
 .dark .flowText {
-  color: #e5e7eb;
+  color: var(--msp-text, #e5e7eb);
 }
 
 .dark .flowIcon {
@@ -1037,7 +1037,7 @@
 
 .dark .serviceTable th {
   background-color: #374151;
-  color: #e5e7eb;
+  color: var(--msp-text, #e5e7eb);
 }
 
 .metricValue {
@@ -1058,7 +1058,7 @@
 
 .dark .metricValueDefault {
   background-color: #374151;
-  color: #9ca3af;
+  color: var(--msp-muted, #9ca3af);
   border-color: #4a4a6a;
 }
 
@@ -1123,7 +1123,7 @@
 .dark .commentInput {
   background-color: #2a2a4a;
   border-color: #4a4a6a;
-  color: #9ca3af;
+  color: var(--msp-muted, #9ca3af);
 }
 
 .commentInput::placeholder {
@@ -1170,7 +1170,7 @@
 .dark .emptyState {
   background-color: #1e1e3f;
   border-color: #4a4a6a;
-  color: #9ca3af;
+  color: var(--msp-muted, #9ca3af);
 }
 
 @media (max-width: 1200px) {
@@ -1368,7 +1368,7 @@
 
 .dark .container {
   background-color: #0f0f23;
-  color: #e5e7eb;
+  color: var(--msp-text, #e5e7eb);
 }
 
 .emptyState {
@@ -1378,7 +1378,7 @@
 }
 
 .dark .emptyState {
-  color: #9ca3af;
+  color: var(--msp-muted, #9ca3af);
 }
 
 .sauvegardeCard {
@@ -1441,7 +1441,7 @@
 }
 
 .dark .metricValue {
-  color: #e5e7eb;
+  color: var(--msp-text, #e5e7eb);
 }
 
 .sectionTitle {
@@ -1456,7 +1456,7 @@
 }
 
 .dark .sectionTitle {
-  color: #9ca3af;
+  color: var(--msp-muted, #9ca3af);
 }
 
 .instanceCard {
@@ -1516,7 +1516,7 @@
 }
 
 .dark .instanceDetails {
-  color: #9ca3af;
+  color: var(--msp-muted, #9ca3af);
 }
 
 .jobsTitle {
@@ -1557,7 +1557,11 @@
 .flowArrow {
   width: 30px;
   height: 2px;
-  background: linear-gradient(to right, #3b82f6, #60a5fa);
+  background: linear-gradient(
+    to right,
+    #3b82f6,
+    color-mix(in srgb, var(--msp-accent) 55%, var(--msp-text))
+  );
   position: relative;
 }
 

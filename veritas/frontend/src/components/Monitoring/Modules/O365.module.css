@@ -87,7 +87,7 @@
 }
 
 .dark .o365Details {
-  color: #9ca3af;
+  color: var(--msp-muted, #9ca3af);
 }
 
 .o365Type {
@@ -194,7 +194,7 @@
 }
 
 .dark .licenseCount {
-  color: #9ca3af;
+  color: var(--msp-muted, #9ca3af);
 }
 
 .expandButton {
@@ -226,8 +226,8 @@
 }
 
 .dark .expandButton.expanded {
-  background: #3b82f6;
-  border-color: #3b82f6;
+  background: var(--msp-accent, #3b82f6);
+  border-color: var(--msp-accent, #3b82f6);
   color: #ffffff;
 }
 
@@ -258,7 +258,7 @@
 }
 
 .dark .usersTitle {
-  color: #9ca3af;
+  color: var(--msp-muted, #9ca3af);
 }
 
 .usersGrid {
@@ -342,7 +342,7 @@
 }
 
 .dark .userEmail {
-  color: #9ca3af;
+  color: var(--msp-muted, #9ca3af);
 }
 
 .loadMoreButton {
@@ -445,7 +445,7 @@
 }
 
 .dark .oneDriveLabel {
-  color: #9ca3af;
+  color: var(--msp-muted, #9ca3af);
 }
 
 .oneDriveInput {
@@ -471,7 +471,7 @@
 }
 
 .dark .oneDriveInput:focus {
-  border-color: #3b82f6;
+  border-color: var(--msp-accent, #3b82f6);
   box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2);
 }
 
@@ -483,7 +483,7 @@
 
 .dark .oneDriveInput.readOnly {
   background: #374151;
-  color: #9ca3af;
+  color: var(--msp-muted, #9ca3af);
 }
 
 .oneDriveInput.readOnly:focus {
@@ -571,7 +571,7 @@
 }
 
 .dark .progressDetails {
-  color: #9ca3af;
+  color: var(--msp-muted, #9ca3af);
 }
 
 .progressUsed {
@@ -620,7 +620,7 @@
 }
 
 .dark .csvLabel {
-  color: #9ca3af;
+  color: var(--msp-muted, #9ca3af);
 }
 
 .csvInput {
@@ -659,7 +659,7 @@
 }
 
 .dark .csvInput:focus-within {
-  border-color: #3b82f6;
+  border-color: var(--msp-accent, #3b82f6);
   background: #1e3a8a;
   box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2);
 }
@@ -721,7 +721,7 @@
 }
 
 .dark .csvLabel[title]:hover::before {
-  border-top-color: #374151;
+  border-top-color: var(--msp-border, #374151);
 }
 
 .graphsSection {
@@ -965,7 +965,7 @@
 }
 
 .dark .statValue {
-  color: #9ca3af;
+  color: var(--msp-muted, #9ca3af);
 }
 
 .commentSection {
@@ -1026,8 +1026,8 @@
 }
 
 .dark .commentInput:focus {
-  border-color: #60a5fa;
-  box-shadow: 0 0 0 3px rgba(96, 165, 250, 0.2);
+  border-color: color-mix(in srgb, var(--msp-accent) 55%, var(--msp-text));
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--msp-accent) 20%, transparent);
 }
 
 .commentInput::placeholder {
@@ -1051,7 +1051,7 @@
 .dark .emptyState {
   background: #2a2a4a;
   border-color: #4a4a6a;
-  color: #9ca3af;
+  color: var(--msp-muted, #9ca3af);
 }
 
 @media (max-width: 768px) {
@@ -1253,7 +1253,7 @@
 }
 
 .dark .statValue {
-  color: #9ca3af;
+  color: var(--msp-muted, #9ca3af);
 }
 
 .insightsSection {
@@ -1345,7 +1345,7 @@
 }
 
 .dark .insightLabel {
-  color: #9ca3af;
+  color: var(--msp-muted, #9ca3af);
 }
 
 .insightValue {
@@ -1414,7 +1414,7 @@
 }
 
 .dark .topLicenseUsage {
-  color: #9ca3af;
+  color: var(--msp-muted, #9ca3af);
 }
 
 .alertsList {
@@ -1466,7 +1466,7 @@
 }
 
 .dark .alertItem:has(.alertIcon:contains("💡")) .alertText {
-  color: #93c5fd;
+  color: color-mix(in srgb, var(--msp-accent) 55%, var(--msp-text));
 }
 
 @media (max-width: 768px) {
@@ -1531,7 +1531,7 @@
 }
 
 .dark .domainCount {
-  color: #93c5fd;
+  color: color-mix(in srgb, var(--msp-accent) 55%, var(--msp-text));
 }
 
 .domainPercentage {
@@ -1541,7 +1541,7 @@
 }
 
 .dark .domainPercentage {
-  color: #9ca3af;
+  color: var(--msp-muted, #9ca3af);
 }
 
 @media (max-width: 768px) {
@@ -1670,7 +1670,7 @@
 }
 
 .dark .metricLabel {
-  color: #9ca3af;
+  color: var(--msp-muted, #9ca3af);
 }
 
 .metricValue {
@@ -1871,7 +1871,7 @@
 }
 
 .dark .noDataMessage {
-  color: #9ca3af;
+  color: var(--msp-muted, #9ca3af);
 }
 
 .noDataMessage p {
@@ -1886,7 +1886,7 @@
 }
 
 .dark .emptyState {
-  color: #9ca3af;
+  color: var(--msp-muted, #9ca3af);
 }
 
 .emptyState p {
@@ -1987,8 +1987,8 @@
 }
 
 .dark .commentInput:focus {
-  border-color: #60a5fa;
-  box-shadow: 0 0 0 3px rgba(96, 165, 250, 0.2);
+  border-color: color-mix(in srgb, var(--msp-accent) 55%, var(--msp-text));
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--msp-accent) 20%, transparent);
 }
 
 .commentInput::placeholder {

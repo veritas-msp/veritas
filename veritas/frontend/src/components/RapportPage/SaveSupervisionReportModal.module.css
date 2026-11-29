@@ -79,7 +79,7 @@
 .nameInput:focus {
   outline: none;
   border-color: var(--msp-accent, #2b5fab);
-  box-shadow: 0 0 0 3px rgba(43, 95, 171, 0.12);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--msp-accent) 12%, transparent);
 }
 
 .nameInputError {
@@ -126,7 +126,11 @@
 }
 
 :global(html.dark) .closeBtn {
-  background: color-mix(in srgb, var(--msp-surface, #1e293b) 92%, #0f172a) !important;
+  background: color-mix(
+    in srgb,
+    var(--msp-surface, #1e293b) 92%,
+    var(--msp-surface, #0f172a)
+  ) !important;
   border-color: var(--msp-border, #334155) !important;
   color: var(--msp-muted, #9aabbf) !important;
 }

@@ -193,7 +193,7 @@
 .accountBtn:hover {
   border-color: var(--msp-accent-dark, #1a3d75);
   background: var(--msp-accent-dark, #1a3d75);
-  color: #fff;
+  color: var(--msp-on-accent, #fff);
 }
 
 .accountBtnActive {

@@ -13,7 +13,7 @@
 
 .dark .container {
   background-color: #0f0f23;
-  color: #e5e7eb;
+  color: var(--msp-text, #e5e7eb);
 }
 
 .emptyState {
@@ -23,7 +23,7 @@
 }
 
 .dark .emptyState {
-  color: #9ca3af;
+  color: var(--msp-muted, #9ca3af);
 }
 
 .antivirusGrid {
@@ -108,7 +108,7 @@
 }
 
 .dark .moduleSubtitle {
-  color: #9ca3af;
+  color: var(--msp-muted, #9ca3af);
 }
 
 .moduleDivider {
@@ -182,7 +182,7 @@
 }
 
 .dark .antivirusName {
-  color: #9ca3af;
+  color: var(--msp-muted, #9ca3af);
 }
 
 .antivirusDetails {
@@ -196,7 +196,7 @@
 }
 
 .dark .antivirusDetails {
-  color: #9ca3af;
+  color: var(--msp-muted, #9ca3af);
 }
 
 .antivirusLabel {
@@ -229,7 +229,7 @@
 }
 
 .dark .firewallDetails {
-  color: #9ca3af;
+  color: var(--msp-muted, #9ca3af);
 }
 
 .cardSeparator {
@@ -294,7 +294,7 @@
 }
 
 .dark .statName {
-  color: #94a3b8;
+  color: var(--msp-muted, #94a3b8);
 }
 
 .statValue {
@@ -316,7 +316,7 @@
 }
 
 .dark .statNumber {
-  color: #e5e7eb;
+  color: var(--msp-text, #e5e7eb);
   background-color: #1e1e3f;
   border-color: #4a4a6a;
 }
@@ -329,7 +329,7 @@
 }
 
 .dark .statLabel {
-  color: #9ca3af;
+  color: var(--msp-muted, #9ca3af);
 }
 
 .cardHeader {
@@ -436,7 +436,7 @@
 }
 
 .dark .backupDetails {
-  color: #9ca3af;
+  color: var(--msp-muted, #9ca3af);
 }
 
 .jobsCountSection {
@@ -464,7 +464,7 @@
 }
 
 .dark .jobsNumber {
-  color: #60a5fa;
+  color: color-mix(in srgb, var(--msp-accent) 55%, var(--msp-text));
 }
 
 .jobsLabel {
@@ -476,7 +476,7 @@
 }
 
 .dark .jobsLabel {
-  color: #9ca3af;
+  color: var(--msp-muted, #9ca3af);
 }
 
 .backupTypeLabel {
@@ -496,7 +496,7 @@
 }
 
 .dark .backupTypeLabel {
-  background-color: #3b82f6;
+  background-color: var(--msp-accent, #3b82f6);
   color: white;
 }
 
@@ -587,7 +587,7 @@
 }
 
 .dark .endpointCount {
-  color: #9ca3af;
+  color: var(--msp-muted, #9ca3af);
   background-color: #374151;
 }
 
@@ -660,7 +660,7 @@
 }
 
 .dark .statsTitle {
-  color: #e5e7eb;
+  color: var(--msp-text, #e5e7eb);
 }
 
 .statsGrid {
@@ -707,7 +707,7 @@
 }
 
 .dark .statName {
-  color: #94a3b8;
+  color: var(--msp-muted, #94a3b8);
 }
 
 .statValue {
@@ -717,7 +717,7 @@
 }
 
 .dark .statValue {
-  color: #e2e8f0;
+  color: var(--msp-text, #e2e8f0);
 }
 
 .metricsSection {
@@ -787,7 +787,7 @@
 .dark .metricDisplay {
   background-color: #1e1e3f;
   border-color: #4a4a6a;
-  color: #e5e7eb;
+  color: var(--msp-text, #e5e7eb);
 }
 
 .metricUnit {
@@ -798,7 +798,7 @@
 }
 
 .dark .metricUnit {
-  color: #9ca3af;
+  color: var(--msp-muted, #9ca3af);
 }
 
 .protectionLevel {
@@ -914,7 +914,7 @@
 }
 
 .dark .sectionTitle {
-  color: #9ca3af;
+  color: var(--msp-muted, #9ca3af);
 }
 
 .chartBox {
@@ -947,7 +947,7 @@
 }
 
 .dark .noDataText {
-  color: #9ca3af;
+  color: var(--msp-muted, #9ca3af);
 }
 
 .endpointsContainer {
@@ -998,7 +998,7 @@
 }
 
 .dark .endpointName {
-  color: #e5e7eb;
+  color: var(--msp-text, #e5e7eb);
 }
 
 .endpointPercentage {
@@ -1014,7 +1014,7 @@
 
 .dark .endpointPercentage {
   background-color: #374151;
-  color: #9ca3af;
+  color: var(--msp-muted, #9ca3af);
 }
 
 .endpointCount {
@@ -1031,7 +1031,7 @@
 
 .dark .endpointCount {
   background-color: #374151;
-  color: #9ca3af;
+  color: var(--msp-muted, #9ca3af);
 }
 
 @media (max-width: 1024px) {
@@ -1206,7 +1206,7 @@
 }
 
 .dark .chartTitle {
-  color: #e5e7eb;
+  color: var(--msp-text, #e5e7eb);
 }
 
 .metricsRow {
@@ -1255,7 +1255,7 @@
 }
 
 .dark .metricValue {
-  color: #e5e7eb;
+  color: var(--msp-text, #e5e7eb);
 }
 
 .licenseSection {
@@ -1274,7 +1274,7 @@
 }
 
 .dark .sectionTitle {
-  color: #9ca3af;
+  color: var(--msp-muted, #9ca3af);
 }
 
 .licenseGrid {
@@ -1306,7 +1306,7 @@
 }
 
 .dark .licenseItem label {
-  color: #94a3b8;
+  color: var(--msp-muted, #94a3b8);
 }
 
 .licenseValue {
@@ -1316,7 +1316,7 @@
 }
 
 .dark .licenseValue {
-  color: #e5e7eb;
+  color: var(--msp-text, #e5e7eb);
 }
 
 .policiesSection {
@@ -1504,7 +1504,7 @@
 }
 
 .dark .endpointIcon {
-  color: #9ca3af;
+  color: var(--msp-muted, #9ca3af);
 }
 
 .commentSection {
@@ -1703,7 +1703,7 @@
 }
 
 .dark .tooltipLabel {
-  color: #e5e7eb;
+  color: var(--msp-text, #e5e7eb);
 }
 
 .tooltipValue {
@@ -1714,7 +1714,7 @@
 }
 
 .dark .tooltipValue {
-  color: #9ca3af;
+  color: var(--msp-muted, #9ca3af);
 }
 
 @media (max-width: 768px) {

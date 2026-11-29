@@ -121,7 +121,7 @@
 .selectInput:focus {
   outline: none;
   border-color: var(--msp-accent, #2b5fab);
-  box-shadow: 0 0 0 3px rgba(43, 95, 171, 0.12);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--msp-accent) 12%, transparent);
 }
 
 .timesLabel,
@@ -140,7 +140,7 @@
   padding: 0 0.55rem;
   border: 1px solid var(--msp-border, #dde3ed);
   border-radius: 12px;
-  background: rgba(43, 95, 171, 0.08);
+  background: color-mix(in srgb, var(--msp-accent) 8%, transparent);
   color: var(--msp-accent, #2b5fab);
 }
 
@@ -164,9 +164,9 @@
 }
 
 .presetBtn:hover {
-  border-color: rgba(43, 95, 171, 0.35);
+  border-color: color-mix(in srgb, var(--msp-accent) 35%, transparent);
   color: var(--msp-accent, #2b5fab);
-  background: rgba(43, 95, 171, 0.06);
+  background: color-mix(in srgb, var(--msp-accent) 6%, transparent);
 }
 
 .hint,
@@ -248,8 +248,8 @@
 }
 
 .addBtn:hover {
-  border-color: rgba(43, 95, 171, 0.45);
-  background: rgba(43, 95, 171, 0.05);
+  border-color: color-mix(in srgb, var(--msp-accent) 45%, transparent);
+  background: color-mix(in srgb, var(--msp-accent) 5%, transparent);
 }
 
 @media (max-width: 720px) {
@@ -274,7 +274,7 @@
 }
 
 :global(html.dark) .wrap {
-  background: color-mix(in srgb, var(--msp-surface, #1e293b) 88%, #0f172a);
+  background: color-mix(in srgb, var(--msp-surface, #1e293b) 88%, var(--msp-surface, #0f172a));
   border-color: var(--msp-border, #334155);
 }
 
@@ -283,8 +283,8 @@
 }
 
 :global(html.dark) .labelIcon {
-  background: rgba(43, 95, 171, 0.22);
-  color: #93c5fd;
+  background: color-mix(in srgb, var(--msp-accent) 22%, transparent);
+  color: color-mix(in srgb, var(--msp-accent) 55%, var(--msp-text));
 }
 
 :global(html.dark) .labelIconCpu {
@@ -298,8 +298,8 @@
 }
 
 :global(html.dark) .labelIconStorage {
-  background: rgba(37, 99, 235, 0.22);
-  color: #93c5fd;
+  background: color-mix(in srgb, var(--msp-accent) 22%, transparent);
+  color: color-mix(in srgb, var(--msp-accent) 55%, var(--msp-text));
 }
 
 :global(html.dark) .countInput,
@@ -319,14 +319,14 @@
 
 :global(html.dark) .presetBtn:hover {
   border-color: rgba(74, 127, 212, 0.45);
-  color: #93c5fd;
-  background: rgba(43, 95, 171, 0.18);
+  color: color-mix(in srgb, var(--msp-accent) 55%, var(--msp-text));
+  background: color-mix(in srgb, var(--msp-accent) 18%, transparent);
 }
 
 :global(html.dark) .unitSuffix {
-  background: rgba(43, 95, 171, 0.22);
+  background: color-mix(in srgb, var(--msp-accent) 22%, transparent);
   border-color: var(--msp-border, #334155);
-  color: #93c5fd;
+  color: color-mix(in srgb, var(--msp-accent) 55%, var(--msp-text));
 }
 
 :global(html.dark) .removeBtn {
@@ -337,5 +337,5 @@
 
 :global(html.dark) .addBtn {
   border-color: rgba(74, 127, 212, 0.4);
-  color: #93c5fd;
+  color: color-mix(in srgb, var(--msp-accent) 55%, var(--msp-text));
 }

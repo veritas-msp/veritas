@@ -95,7 +95,7 @@
   border-color: var(--msp-accent, #2b5fab);
   background: var(--msp-accent-soft, rgba(43, 95, 171, 0.1));
   color: var(--msp-accent, #2b5fab);
-  box-shadow: 0 2px 8px rgba(43, 95, 171, 0.14);
+  box-shadow: 0 2px 8px color-mix(in srgb, var(--msp-accent) 14%, transparent);
 }
 
 .quickChipIcon {
@@ -134,13 +134,13 @@
 }
 
 :global(html.dark) .quickBlock {
-  background: color-mix(in srgb, var(--msp-surface, #1e293b) 90%, #0f172a);
+  background: color-mix(in srgb, var(--msp-surface, #1e293b) 90%, var(--msp-surface, #0f172a));
   border-color: var(--msp-border, #334155);
 }
 
 :global(html.dark) .quickIcon {
-  background: rgba(43, 95, 171, 0.24);
-  color: #93c5fd;
+  background: color-mix(in srgb, var(--msp-accent) 24%, transparent);
+  color: color-mix(in srgb, var(--msp-accent) 55%, var(--msp-text));
 }
 
 :global(html.dark) .quickTitle {
@@ -153,19 +153,19 @@
 }
 
 :global(html.dark) .quickChip {
-  background: color-mix(in srgb, var(--msp-surface, #1e293b) 92%, #0f172a);
+  background: color-mix(in srgb, var(--msp-surface, #1e293b) 92%, var(--msp-surface, #0f172a));
   border-color: var(--msp-border, #334155);
   color: var(--msp-muted-light, #94a3b8);
 }
 
 :global(html.dark) .quickChip:hover {
   border-color: color-mix(in srgb, var(--msp-accent, #4a7fd4) 55%, transparent);
-  color: #93c5fd;
+  color: color-mix(in srgb, var(--msp-accent) 55%, var(--msp-text));
   box-shadow: 0 4px 14px rgba(15, 23, 42, 0.35);
 }
 
 :global(html.dark) .quickChipActive {
   border-color: var(--msp-accent, #4a7fd4);
-  background: rgba(43, 95, 171, 0.24);
-  color: #93c5fd;
+  background: color-mix(in srgb, var(--msp-accent) 24%, transparent);
+  color: color-mix(in srgb, var(--msp-accent) 55%, var(--msp-text));
 }

@@ -169,8 +169,8 @@
   align-items: center;
   padding: 2px 8px;
   border-radius: 999px;
-  background: rgba(37, 99, 235, 0.12);
-  color: #2563eb;
+  background: color-mix(in srgb, var(--msp-accent) 12%, transparent);
+  color: var(--msp-accent-strong, var(--msp-accent, #2563eb));
   font-size: 0.68rem;
   font-weight: 700;
   white-space: nowrap;
@@ -247,7 +247,7 @@
 }
 
 .loadMoreBtn:hover:not(:disabled) {
-  background: rgba(37, 99, 235, 0.06);
+  background: color-mix(in srgb, var(--msp-accent) 6%, transparent);
 }
 
 .loadMoreBtn:disabled {
@@ -350,11 +350,11 @@
 }
 
 .itemUnread {
-  background: rgba(37, 99, 235, 0.05);
+  background: color-mix(in srgb, var(--msp-accent) 5%, transparent);
 }
 
 .itemRow.itemUnread {
-  background: rgba(37, 99, 235, 0.05);
+  background: color-mix(in srgb, var(--msp-accent) 5%, transparent);
 }
 
 .itemRead {
@@ -383,7 +383,7 @@
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  background: #2563eb;
+  background: var(--msp-accent-fill, var(--msp-accent));
   flex-shrink: 0;
 }
 
@@ -448,7 +448,7 @@
 
 :global(.dark) .emptyIconWrapMuted {
   background: rgba(148, 163, 184, 0.14);
-  color: #94a3b8;
+  color: var(--msp-muted, #94a3b8);
 }
 
 :global(.dark) .viewToggle {
@@ -457,7 +457,7 @@
 
 :global(.dark) .viewToggleBtnActive {
   background: rgba(255, 255, 255, 0.1);
-  color: #e2e8f0;
+  color: var(--msp-text, #e2e8f0);
   box-shadow: none;
 }
 
@@ -468,7 +468,7 @@
 
 :global(.dark) .dropdown {
   border-color: rgba(255, 255, 255, 0.08);
-  background: #111827;
+  background: var(--msp-surface, #111827);
 }
 
 :global(.dark) .dropdownHeader {
@@ -480,7 +480,7 @@
 }
 
 :global(.dark) .sectionHeader {
-  background: #111827;
+  background: var(--msp-surface, #111827);
 }
 
 :global(.dark) .dropdownFooter {
@@ -492,8 +492,8 @@
 }
 
 :global(.dark) .unreadPill {
-  background: rgba(37, 99, 235, 0.18);
-  color: #93c5fd;
+  background: color-mix(in srgb, var(--msp-accent) 18%, transparent);
+  color: color-mix(in srgb, var(--msp-accent) 55%, var(--msp-text));
 }
 
 :global(.dark) .item {
@@ -506,20 +506,20 @@
 
 :global(.dark) .archiveBtn {
   border-left-color: rgba(255, 255, 255, 0.06);
-  color: #94a3b8;
+  color: var(--msp-muted, #94a3b8);
 }
 
 :global(.dark) .archiveBtn:hover:not(:disabled) {
   background: rgba(255, 255, 255, 0.06);
-  color: #e2e8f0;
+  color: var(--msp-text, #e2e8f0);
 }
 
 :global(.dark) .itemUnread {
-  background: rgba(37, 99, 235, 0.12);
+  background: color-mix(in srgb, var(--msp-accent) 12%, transparent);
 }
 
 :global(.dark) .itemRow.itemUnread {
-  background: rgba(37, 99, 235, 0.12);
+  background: color-mix(in srgb, var(--msp-accent) 12%, transparent);
 }
 
 @media (max-width: 520px) {

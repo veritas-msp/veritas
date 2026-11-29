@@ -1,7 +1,6 @@
 .root {
-  --msp-accent: #2b5fab;
   --msp-accent-dark: #1a3d75;
-  --msp-accent-soft: rgba(43, 95, 171, 0.1);
+  --msp-accent-soft: color-mix(in srgb, var(--msp-accent) 10%, transparent);
   --msp-surface: #ffffff;
   --msp-surface-2: #f7f9fc;
   --msp-surface-3: #f4f7fb;
@@ -1072,7 +1071,7 @@
 
 :global(html.dark) .root {
   --msp-accent: #5a9de0;
-  --msp-accent-dark: #2b5fab;
+  --msp-accent-dark: var(--msp-accent, #2b5fab);
   --msp-accent-soft: rgba(90, 157, 224, 0.18);
   --msp-surface: #1f2d4a;
   --msp-surface-2: #162338;

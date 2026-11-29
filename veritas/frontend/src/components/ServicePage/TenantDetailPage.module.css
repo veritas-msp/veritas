@@ -1766,7 +1766,7 @@
 :global(html.dark) .heroMsAvatar {
   background: linear-gradient(145deg, #16324f 0%, #0f243b 100%);
   color: #7eb6ea;
-  border-color: #4a8fd4;
+  border-color: var(--msp-accent, #4a8fd4);
 }
 
 :global(html.dark) .heroStatusOk {

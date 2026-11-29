@@ -139,7 +139,7 @@
 }
 
 .siteOn {
-  border-color: #2b5fab;
+  border-color: var(--msp-accent, #2b5fab);
   background: light-dark(#f3f7fd, var(--msp-surface-2));
 }
 
@@ -205,8 +205,8 @@
 
 .save {
   border: 0;
-  background: #2b5fab;
-  color: #fff;
+  background: var(--msp-accent, #2b5fab);
+  color: var(--msp-on-accent, #fff);
 }
 
 .save:disabled {
