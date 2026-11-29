@@ -12,11 +12,11 @@ import PageSkeleton from "../Misc/Skeleton/PageSkeleton";
 import { Calendar, momentLocalizer } from "react-big-calendar";
 import withDragAndDrop from "react-big-calendar/lib/addons/dragAndDrop";
 import moment from "moment";
-import "moment/locale/fr";
-import "moment/locale/en-gb";
-import "moment/locale/de";
-import "moment/locale/it";
-import "moment/locale/es";
+import "moment/dist/locale/fr";
+import "moment/dist/locale/en-gb";
+import "moment/dist/locale/de";
+import "moment/dist/locale/it";
+import "moment/dist/locale/es";
 import "react-big-calendar/lib/css/react-big-calendar.css";
 import "react-big-calendar/lib/addons/dragAndDrop/styles.css";
 import "./planningDragFeedback.css";
@@ -398,9 +398,8 @@ export default function PlanningPage({ onNavigate, planningParams }) {
     [locale, eventFormCopy, catalogTypes],
   );
   const hoverCardCopy = useMemo(() => getPlanningEventHoverCardCopy(locale), [locale]);
-  useEffect(() => {
-    moment.locale(momentLocaleCode(locale));
-  }, [locale]);
+  // Set before rendering: labels computed during this render must already be localised.
+  if (moment.locale() !== momentLocaleCode(locale)) moment.locale(momentLocaleCode(locale));
   const [currentDate, setCurrentDate] = useState(new Date());
   const [view, setView] = useState("month");
   const [monthsShown, setMonthsShown] = useState(3);

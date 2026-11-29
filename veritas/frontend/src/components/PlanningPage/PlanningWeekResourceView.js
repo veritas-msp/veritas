@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import moment from "moment";
 import { Icon } from "@iconify/react";
 import {
@@ -19,9 +19,17 @@ import { PLANNING_EVENT_DRAG_MIME, getPlanningEventId } from "./planningEventMov
 import { applyPlanningDragPickup, clearPlanningDragPickup } from "./planningDragFeedback";
 import styles from "./PlanningWeekResourceView.module.css";
 const RESIZE_BODY_CLASS = "planning-week-resizing";
-const HOUR_COLUMN_WIDTH = 34;
-const DAY_WIDTH = WEEK_HOURS_PER_DAY * HOUR_COLUMN_WIDTH;
-const GRID_WIDTH = WEEK_DAY_COUNT * DAY_WIDTH;
+// Hour columns shrink to fit the whole week on screen (events are placed in %).
+const HOUR_COLUMN_MAX_WIDTH = 34;
+const HOUR_COLUMN_MIN_WIDTH = 10;
+const AGENT_COLUMN_WIDTH = 168;
+function hourWidthFor(availableWidth) {
+  const fit = Math.floor(
+    (availableWidth - AGENT_COLUMN_WIDTH - 2) / (WEEK_DAY_COUNT * WEEK_HOURS_PER_DAY),
+  );
+  if (!Number.isFinite(fit)) return HOUR_COLUMN_MAX_WIDTH;
+  return Math.max(HOUR_COLUMN_MIN_WIDTH, Math.min(HOUR_COLUMN_MAX_WIDTH, fit));
+}
 const TIMED_LANE_HEIGHT = 24;
 const ALL_DAY_LANE_HEIGHT = 20;
 const ROW_MIN_HEIGHT = 52;
@@ -49,6 +57,7 @@ function WeekEventBlock({
   onAssignToAgent,
   onDragInteractionEnd,
   weekCopy,
+  gridWidth,
 }) {
   const resizeRef = useRef(null);
   const [previewBounds, setPreviewBounds] = useState(null);
@@ -76,7 +85,7 @@ function WeekEventBlock({
     const onMove = (moveEvent) => {
       const deltaX = moveEvent.clientX - startX;
       if (variant === "allDay") {
-        const deltaDays = Math.round((deltaX / GRID_WIDTH) * WEEK_DAY_COUNT);
+        const deltaDays = Math.round((deltaX / gridWidth) * WEEK_DAY_COUNT);
         let nextStart = initialStart;
         let nextEnd = initialEnd;
         if (edge === "left") {
@@ -95,7 +104,7 @@ function WeekEventBlock({
         });
         return;
       }
-      const deltaMinutes = snapMinutes((deltaX / GRID_WIDTH) * WEEK_TOTAL_MINUTES);
+      const deltaMinutes = snapMinutes((deltaX / gridWidth) * WEEK_TOTAL_MINUTES);
       let nextStart = initialStart;
       let nextEnd = initialEnd;
       if (edge === "left") {
@@ -228,7 +237,31 @@ export default function PlanningWeekResourceView({
   weekCopy,
 }) {
   const [dragOverAgentId, setDragOverAgentId] = useState(null);
+  const scrollAreaRef = useRef(null);
+  const [hourWidth, setHourWidth] = useState(HOUR_COLUMN_MAX_WIDTH);
+  useLayoutEffect(() => {
+    const el = scrollAreaRef.current;
+    if (!el) return undefined;
+    const update = () => setHourWidth(hourWidthFor(el.clientWidth));
+    update();
+    if (typeof ResizeObserver === "undefined") return undefined;
+    const observer = new ResizeObserver(update);
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+  const dayWidth = WEEK_HOURS_PER_DAY * hourWidth;
+  const gridWidth = WEEK_DAY_COUNT * dayWidth;
   const { weekStart } = getWeekRange(currentDate);
+  const weekKey = weekStart.format("YYYY-MM-DD");
+  // When the week does not fit, bring today's column into view.
+  useEffect(() => {
+    const el = scrollAreaRef.current;
+    if (!el || el.scrollWidth <= el.clientWidth + 1) return;
+    const todayIndex = moment().startOf("day").diff(weekStart.clone().startOf("day"), "days");
+    if (todayIndex < 0 || todayIndex >= WEEK_DAY_COUNT) return;
+    el.scrollLeft = Math.max(0, todayIndex * dayWidth - dayWidth / 2);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [weekKey, dayWidth]);
   const weekDays = Array.from(
     {
       length: WEEK_DAY_COUNT,
@@ -311,11 +344,11 @@ export default function PlanningWeekResourceView({
   const allowDrop = Boolean(onEventMove);
   return (
     <div className={styles.wrap}>
-      <div className={styles.scrollArea}>
+      <div className={styles.scrollArea} ref={scrollAreaRef}>
         <div
           className={styles.gridTable}
           style={{
-            "--week-grid-width": `${GRID_WIDTH}px`,
+            "--week-grid-width": `${gridWidth}px`,
           }}
         >
           <div className={styles.headerRow}>
@@ -331,7 +364,7 @@ export default function PlanningWeekResourceView({
                     key={day.format("YYYY-MM-DD")}
                     className={`${styles.dayHeaderCell} ${day.isSame(moment(), "day") ? styles.dayHeaderToday : ""} ${allowDrop ? styles.dayHeaderDropTarget : ""}`}
                     style={{
-                      width: DAY_WIDTH,
+                      width: dayWidth,
                     }}
                     onDragOver={(event) => {
                       if (!allowDrop) return;
@@ -357,10 +390,10 @@ export default function PlanningWeekResourceView({
                       key={`${day.format("YYYY-MM-DD")}-${hour}`}
                       className={styles.hourHeaderCell}
                       style={{
-                        width: HOUR_COLUMN_WIDTH,
+                        width: hourWidth,
                       }}
                     >
-                      {hour}
+                      {hourWidth >= 18 || (hour - WEEK_HOUR_START) % 2 === 0 ? hour : ""}
                     </div>
                   )),
                 )}
@@ -432,7 +465,7 @@ export default function PlanningWeekResourceView({
                             key={`${agent.id}-${day.format("YYYY-MM-DD")}-${hour}`}
                             className={`${styles.gridCell} ${day.isSame(moment(), "day") ? styles.gridCellToday : ""} ${onSelectSlot ? styles.gridCellInteractive : ""}`}
                             style={{
-                              width: HOUR_COLUMN_WIDTH,
+                              width: hourWidth,
                             }}
                             onClick={() => {
                               if (!onSelectSlot) return;
@@ -485,6 +518,7 @@ export default function PlanningWeekResourceView({
                       >
                         {layout.allDay.map((segment) => (
                           <WeekEventBlock
+                            gridWidth={gridWidth}
                             key={`${segment.event.id}-allday-${segment.startDay}`}
                             segment={segment}
                             variant="allDay"
@@ -520,6 +554,7 @@ export default function PlanningWeekResourceView({
                     >
                       {layout.timed.map((segment) => (
                         <WeekEventBlock
+                          gridWidth={gridWidth}
                           key={`${segment.event.id}-${segment.startMin}-${segment.lane}`}
                           segment={segment}
                           variant="timed"
