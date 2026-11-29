@@ -10,7 +10,10 @@ import {
   PROFILE_PERMISSION_FLAGS,
 } from "../../services/profilePermissions.js";
 import { ensureProfilesSchema } from "../../services/ensureProfilesSchema.js";
-import { syncPermissionsFromModuleFlag } from "../../services/permissionService.js";
+import {
+  syncPermissionsFromModuleFlag,
+  invalidateAllPermissions,
+} from "../../services/permissionService.js";
 import { MODULE_FLAG_TO_GROUPS } from "../../config/permissionCatalog.js";
 import { isSuperAdminPresetProfile } from "../../config/permissionPresets.js";
 
@@ -130,6 +133,8 @@ router.patch("/:name", requirePermission("admin_panel.users"), async (req, res) 
       if (!MODULE_FLAG_TO_GROUPS[flagKey]) continue;
       await syncPermissionsFromModuleFlag(name, flagKey, value);
     }
+    // Child profiles inherit page access, so every cached matrix may be stale.
+    invalidateAllPermissions();
     res.json({
       success: true,
     });
@@ -258,7 +263,20 @@ router.delete("/:name", requirePermission("admin_panel.users"), async (req, res)
         error: "Profile has child profiles",
       });
     }
+    const inUse = await pool.query(
+      `SELECT (SELECT COUNT(*) FROM v_b_users WHERE profile = $1)
+            + (SELECT COUNT(*) FROM v_b_user_profiles WHERE profile_name = $1) AS total`,
+      [name],
+    );
+    if (Number(inUse.rows[0]?.total || 0) > 0) {
+      return res.status(400).json({
+        error: "Ce profil est encore attribué à des collaborateurs.",
+        code: "PROFILE_IN_USE",
+      });
+    }
     const result = await pool.query("DELETE FROM v_b_users_profiles WHERE name = $1", [name]);
+    await pool.query("DELETE FROM v_b_profile_permissions WHERE profile_name = $1", [name]);
+    invalidateAllPermissions();
     if (result.rowCount === 0) {
       return res.status(404).json({
         error: "Profile not found",

@@ -94,10 +94,35 @@ const TabLauncherPage = lazy(() => import("../components/TabLauncher/TabLauncher
 const MonitoringRenderContent = lazy(
   () => import("../components/Monitoring/MonitoringRenderContent"),
 );
+/** "View" permission each page needs on top of its page access flag. */
+const PAGE_VIEW_PERMISSION = {
+  Dashboard: "dashboard.view",
+  Hardware: "infrastructure.view",
+  Campaigns: "campaigns.view",
+  EquipmentInventory: "equipment_inventory.view",
+  KnowledgeBase: "knowledge_base.view",
+  Cybersecurite: "cybersecurite.view",
+  Planning: "planning.view",
+  Ticket: "tickets.view",
+  TicketSales: "sales.view",
+  Service: "services.view",
+  Contrat: "clients.view",
+  Contact: "contacts.view",
+  Prestataire: "prestataires.view",
+  DocumentsHub: "documents.view",
+  Mon: "monitoring.view",
+};
 export default function MainApp() {
   const { user, userRole, loading, handleLogout, impersonating } = useAuthContext();
-  const { can, canAny, isAdmin, isPreviewing, previewProfile, stopProfilePreview } =
-    usePermissions();
+  const {
+    can,
+    canAny,
+    isAdmin,
+    isPreviewing,
+    previewProfile,
+    stopProfilePreview,
+    loading: permissionsLoading,
+  } = usePermissions();
   const canOpenRestrictedTabs = can("tabs.open_restricted");
   const canAccessAdmin = canAccessAdminPanel(canAny, isAdmin);
   const { theme } = useTheme();
@@ -112,10 +137,16 @@ export default function MainApp() {
   const appLocale = useAppLocale();
   const effectiveProfile = isPreviewing && previewProfile ? previewProfile : profile;
   const rawAccess = useProfileAccess(effectiveProfile, refreshTrigger);
-  const access = useMemo(
-    () => filterAccessForEdition(rawAccess, isCommunity ? "community" : "pro"),
-    [rawAccess, isCommunity],
-  );
+  const access = useMemo(() => {
+    const byEdition = filterAccessForEdition(rawAccess, isCommunity ? "community" : "pro");
+    if (permissionsLoading) return byEdition;
+    // A page shows only when its page access is on AND the profile can view the module.
+    const bounded = { ...byEdition };
+    for (const [key, viewPermission] of Object.entries(PAGE_VIEW_PERMISSION)) {
+      if (bounded[key] !== false && !can(viewPermission)) bounded[key] = false;
+    }
+    return bounded;
+  }, [rawAccess, isCommunity, permissionsLoading, can]);
   const accessRef = useRef(access);
   accessRef.current = access;
   const rawAccessRef = useRef(rawAccess);

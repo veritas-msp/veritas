@@ -9,7 +9,13 @@ import {
   expandLegacyGrantedKeys,
   enforcePermissionDependencies,
 } from "../config/permissionCatalog.js";
-import { getPresetForProfile, SUPER_ADMIN_PROFILE_NAME } from "../config/permissionPresets.js";
+import {
+  getPresetForProfile,
+  SUPER_ADMIN_PROFILE_NAME,
+  isAdminLevelProfile,
+  isSuperAdminPresetProfile,
+} from "../config/permissionPresets.js";
+import { PROFILE_PERMISSION_FLAGS } from "./profilePermissions.js";
 import { ensureSuperAdminProfile } from "./ensureProfilesSchema.js";
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const root = path.join(__dirname, "..");
@@ -84,6 +90,37 @@ export async function seedProfilePermissions(client, profileRow) {
     await writeProfileMatrix(client, name, merged);
   }
 }
+const BOUNDED_RIGHTS_MARKER = "permissions_bounded_rights_v1";
+/**
+ * One-shot: admin-level profiles other than Super Admin ("Administrateur", "Admin"…)
+ * used to receive every permission whatever their matrix and page access said. They
+ * now follow both, so give them once the full set their users actually had; later
+ * edits in "Accès pages" and "Permissions" then apply as for any profile.
+ */
+async function migrateToBoundedRights(client) {
+  if (!(await tableExists(client, "v_b_settings"))) return;
+  const done = await client.query(`SELECT 1 FROM v_b_settings WHERE key = $1`, [
+    BOUNDED_RIGHTS_MARKER,
+  ]);
+  if (done.rowCount > 0) return;
+  const { rows } = await client.query(`SELECT name FROM v_b_users_profiles`);
+  for (const { name } of rows) {
+    if (!isAdminLevelProfile(name) || isSuperAdminPresetProfile(name)) continue;
+    await client.query(
+      `UPDATE v_b_users_profiles SET ${PROFILE_PERMISSION_FLAGS.map((f) => `${f} = TRUE`).join(", ")}
+       WHERE name = $1`,
+      [name],
+    );
+    await writeProfileMatrix(client, name, new Set(ALL_PERMISSION_KEYS));
+    console.log(`[permissions] Profile "${name}" aligned on the rights it had (all).`);
+  }
+  await client.query(
+    `INSERT INTO v_b_settings (key, value, section, label)
+     VALUES ($1, '1', 'system', 'Permissions bounded by page access')
+     ON CONFLICT (key) DO NOTHING`,
+    [BOUNDED_RIGHTS_MARKER],
+  );
+}
 export async function ensurePermissionsSchema() {
   if (!(await canRunAutoSchemaMigrations())) return;
   const client = await pool.connect();
@@ -115,6 +152,7 @@ export async function ensurePermissionsSchema() {
       }
     }
     ensuredCatalogSize = ALL_PERMISSION_KEYS.length;
+    await migrateToBoundedRights(client);
   } catch (err) {
     console.error("[permissions] Automatic migration failed:", err.message);
   } finally {
