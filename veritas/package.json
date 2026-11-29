@@ -19,9 +19,10 @@
     "lint:api": "eslint backend",
     "lint:ui": "npm run lint --prefix frontend",
     "test": "npm test --prefix backend && npm test --prefix frontend",
+    "test:e2e": "npm test --prefix e2e",
     "typecheck": "npm run typecheck --prefix backend && npm run typecheck --prefix frontend",
-    "format": "prettier --write backend frontend/src scripts",
-    "format:check": "prettier --check backend frontend/src scripts"
+    "format": "prettier --write backend frontend/src scripts e2e",
+    "format:check": "prettier --check backend frontend/src scripts e2e"
   },
   "devDependencies": {
     "@eslint/js": "^9.39.5",

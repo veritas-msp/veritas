@@ -9,8 +9,11 @@ RUN apk add --no-cache python3 make g++
 COPY backend/package.json backend/package-lock.json ./
 RUN npm ci --omit=dev && apk del python3 make g++
 
+# pg_dump / psql for the database backups (Administration → Maintenance).
+RUN apk add --no-cache postgresql17-client
+
 COPY backend/ .
-RUN mkdir -p uploads/tickets /RMM/Agents/windows/dist \
+RUN mkdir -p uploads/tickets backups /RMM/Agents/windows/dist \
   && chmod +x docker-entrypoint.sh
 
 # Optional prebuilt MSI (place VeritasAgent-Windows-Setup.msi under RMM/Agents/windows/dist before build).

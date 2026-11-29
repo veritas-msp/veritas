@@ -1,6 +1,11 @@
 import { defineConfig, transformWithOxc } from "vite";
 import react from "@vitejs/plugin-react";
 import { VitePWA } from "vite-plugin-pwa";
+import { readFileSync } from "node:fs";
+
+const { version: APP_VERSION } = JSON.parse(
+  readFileSync(new URL("./package.json", import.meta.url), "utf8"),
+);
 
 // Browsers that installed the production service worker keep asking for it in
 // development too. Serve a worker that clears its caches and unregisters itself.
@@ -49,6 +54,10 @@ const jsxInJs = {
 export default defineConfig({
   // Keep the variable names the backend setup wizard, Docker and CI already write.
   envPrefix: ["VITE_", "REACT_APP_"],
+  define: {
+    // Sent with error reports, to know which release an error comes from.
+    "import.meta.env.VITE_APP_VERSION": JSON.stringify(APP_VERSION),
+  },
   plugins: [
     jsxInJs,
     react(),

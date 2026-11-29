@@ -91,3 +91,100 @@ jobs:
             REACT_APP_VERITAS_EDITION=community
           cache-from: type=gha,scope=frontend
           cache-to: type=gha,scope=frontend,mode=max
+
+  e2e:
+    name: End-to-end tests (${{ matrix.edition }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # Pro features without a license need the development bypass (NODE_ENV != production).
+          - edition: pro
+            node_env: test
+          - edition: community
+            node_env: production
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          # Schema patches grant rights to this role.
+          POSTGRES_USER: veritas_user
+          POSTGRES_PASSWORD: ci-only-not-a-secret
+          POSTGRES_DB: veritas
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U veritas_user" --health-interval 5s --health-timeout 5s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgres://veritas_user:ci-only-not-a-secret@localhost:5432/veritas
+      JWT_SECRET: ci-only-jwt-secret-not-a-secret-0123456789
+      ENCRYPTION_KEY: ci-only-encryption-key-not-a-secret-0123
+      PORT: "3001"
+      E2E_BASE_URL: http://localhost:3001
+      # Blank throwaway instance: the backup → restore cycle may overwrite the database.
+      E2E_BACKUP_RESTORE: "true"
+    defaults:
+      run:
+        working-directory: veritas
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+          cache-dependency-path: |
+            veritas/backend/package-lock.json
+            veritas/frontend/package-lock.json
+            veritas/e2e/package-lock.json
+
+      - name: Install dependencies
+        run: |
+          npm ci --no-audit --no-fund --prefix backend
+          npm ci --no-audit --no-fund --prefix frontend
+          npm ci --no-audit --no-fund --prefix e2e
+          npx --prefix e2e playwright install --with-deps --only-shell chromium
+
+      - name: Build frontend
+        run: npm run build --prefix frontend
+
+      - name: PostgreSQL client tools (backups)
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq postgresql-client
+          pg_dump --version
+
+      - name: Start Veritas (blank install)
+        working-directory: veritas/backend
+        env:
+          # Set here only: with NODE_ENV=production, npm ci would skip the build tools.
+          NODE_ENV: ${{ matrix.node_env }}
+          VERITAS_EDITION: ${{ matrix.edition }}
+        run: |
+          nohup node server.js > ../e2e/server.log 2>&1 &
+          for i in $(seq 1 60); do
+            curl -sf http://localhost:3001/health/live > /dev/null && exit 0
+            sleep 2
+          done
+          cat ../e2e/server.log
+          exit 1
+
+      - name: Type check the tests
+        run: npm run typecheck --prefix e2e
+
+      - name: End-to-end tests
+        working-directory: veritas/e2e
+        run: npx playwright test
+
+      - name: Keep the report and server logs
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: e2e-report-${{ matrix.edition }}
+          path: |
+            veritas/e2e/playwright-report/
+            veritas/e2e/test-results/
+            veritas/e2e/server.log
+          retention-days: 7

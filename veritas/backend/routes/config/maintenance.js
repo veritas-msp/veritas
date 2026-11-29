@@ -5,13 +5,21 @@ import { requirePermission } from "../../middleware/permissions.js";
 import { decryptSetting, encryptSettingValue } from "../../utils/settingsHelper.js";
 import fs from "fs/promises";
 import path from "path";
-import { fileURLToPath } from "url";
 import { execFile } from "child_process";
 import { promisify } from "util";
 import multer from "multer";
+import {
+  BACKUPS_DIR,
+  DEFAULT_BACKUP_PLAN,
+  createBackup,
+  getDbConnectionParams,
+  isValidSchedule,
+  listBackups,
+  readBackupPlan,
+  readLastRun,
+  saveBackupPlan,
+} from "../../services/databaseBackup.ts";
 const execFileAsync = promisify(execFile);
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
 const router = express.Router();
 const DEFAULT_MAINTENANCE_STATUS = {
   enabled: false,
@@ -88,7 +96,7 @@ async function upsertLegacyEncryptedSetting(key, plainValue) {
     );
   }
 }
-const backupsDir = path.join(__dirname, "../backups");
+const backupsDir = BACKUPS_DIR;
 fs.mkdir(backupsDir, {
   recursive: true,
 }).catch(() => {});
@@ -117,49 +125,8 @@ const upload = multer({
     }
   },
 });
-async function getDBConnectionParams() {
-  if (process.env.DATABASE_URL) {
-    try {
-      const url = new URL(process.env.DATABASE_URL);
-      return {
-        host: url.hostname,
-        port: url.port || "5432",
-        database: url.pathname.slice(1),
-        user: url.username,
-        password: url.password,
-      };
-    } catch (err) {
-      console.error("Error parsing DATABASE_URL:", err);
-    }
-  }
-  try {
-    const dbSettings = await pool.query(
-      `SELECT key, value, value_encrypted, value_iv, value_auth_tag FROM v_b_settings WHERE section = 'database'`,
-    );
-    const settingsMap = {};
-    dbSettings.rows.forEach((row) => {
-      settingsMap[row.key] = decryptSetting(row);
-    });
-    if (settingsMap.db_host && settingsMap.db_name && settingsMap.db_user) {
-      return {
-        host: settingsMap.db_host,
-        port: settingsMap.db_port || "5432",
-        database: settingsMap.db_name,
-        user: settingsMap.db_user,
-        password: settingsMap.db_password || "",
-      };
-    }
-  } catch (err) {
-    console.error("Error reading settings:", err);
-  }
-  return {
-    host: process.env.DB_HOST || process.env.POSTGRES_HOST || "localhost",
-    port: process.env.DB_PORT || process.env.POSTGRES_PORT || "5432",
-    database: process.env.DB_NAME || process.env.POSTGRES_DB || "veritas_db",
-    user: process.env.DB_USER || process.env.POSTGRES_USER || "veritas_user",
-    password: process.env.DB_PASSWORD || process.env.POSTGRES_PASSWORD || "",
-  };
-}
+const getDBConnectionParams = getDbConnectionParams;
+
 router.get("/status", async (req, res) => {
   try {
     const tableExists = await hasSystemTable();
@@ -442,34 +409,31 @@ router.get(
   requirePermission("admin_panel.maintenance"),
   async (req, res) => {
     try {
-      try {
-        await fs.access(backupsDir);
-      } catch {
-        await fs.mkdir(backupsDir, {
-          recursive: true,
-        });
-      }
-      const files = await fs.readdir(backupsDir);
-      const backups = [];
-      for (const file of files) {
-        if (file.endsWith(".sql") || file.endsWith(".dump")) {
-          const filePath = path.join(backupsDir, file);
-          const stats = await fs.stat(filePath);
-          backups.push({
-            filename: file,
-            size: stats.size,
-            created_at: stats.birthtime,
-            modified_at: stats.mtime,
-          });
-        }
-      }
-      backups.sort((a, b) => b.created_at - a.created_at);
-      res.json(backups);
+      res.json(await listBackups());
     } catch (err) {
+      console.error("[backup] List failed:", err.message);
       res.status(500).json({
         error: "Server error",
       });
     }
+  },
+);
+router.get(
+  "/backup/:filename/download",
+  verifyJWT,
+  requirePermission("admin_panel.maintenance"),
+  async (req, res) => {
+    const { filename } = req.params;
+    if (!/^[\w.-]+\.(sql|dump)$/.test(filename) || filename.includes("..")) {
+      return res.status(400).json({ error: "Invalid filename" });
+    }
+    const filepath = path.join(backupsDir, filename);
+    try {
+      await fs.access(filepath);
+    } catch {
+      return res.status(404).json({ error: "Backup file not found" });
+    }
+    res.download(filepath, filename);
   },
 );
 router.post(
@@ -510,72 +474,15 @@ router.post(
   requirePermission("admin_panel.maintenance"),
   async (req, res) => {
     try {
-      try {
-        await fs.access(backupsDir);
-      } catch {
-        await fs.mkdir(backupsDir, {
-          recursive: true,
-        });
-      }
-      const dbParams = await getDBConnectionParams();
-      if (!dbParams.database || !dbParams.user) {
-        return res.status(400).json({
-          error: "Missing database settings",
-        });
-      }
-      const timestamp = new Date().toISOString().replace(/[:.]/g, "-").slice(0, -5);
-      const filename = `backup-${timestamp}.sql`;
-      const filepath = path.join(backupsDir, filename);
-      try {
-        await assertPgTool("pg_dump");
-      } catch {
-        return res.status(500).json({
-          error: "pg_dump is not installed or not in PATH. Please install PostgreSQL client tools.",
-        });
-      }
-      const pgDumpArgs = [
-        "-h",
-        dbParams.host,
-        "-p",
-        String(dbParams.port),
-        "-U",
-        dbParams.user,
-        "-d",
-        dbParams.database,
-        "-F",
-        "p",
-        "--clean",
-        "--if-exists",
-        "-f",
-        filepath,
-      ];
-      await runPgTool("pg_dump", pgDumpArgs, dbParams);
-      let stats;
-      try {
-        stats = await fs.stat(filepath);
-        if (stats.size === 0) {
-          return res.status(500).json({
-            error:
-              "Backup was created but the file is empty. Check permissions and database connection.",
-          });
-        }
-      } catch (statErr) {
-        return res.status(500).json({
-          error: "Backup file could not be created: " + statErr.message,
-        });
-      }
+      const file = await createBackup("manual");
       res.json({
         success: true,
-        filename: filename,
-        size: stats.size,
-        created_at: stats.birthtime,
+        ...file,
       });
     } catch (err) {
-      console.error("Error creating backup:", err);
-      const errorMessage = err.stderr || err.message || "Unknown error";
+      console.error("Error creating backup:", err.message);
       res.status(500).json({
-        error: "Error creating backup: " + errorMessage,
-        details: process.env.NODE_ENV === "development" ? err.stack : undefined,
+        error: "Error creating backup: " + err.message,
       });
     }
   },
@@ -751,23 +658,16 @@ router.get(
   requirePermission("admin_panel.maintenance"),
   async (req, res) => {
     try {
-      const scheduleResult = await pool.query(
-        `SELECT value, value_encrypted, value_iv, value_auth_tag FROM v_b_settings WHERE key = 'backup_schedule'`,
-      );
-      const retentionResult = await pool.query(
-        `SELECT value, value_encrypted, value_iv, value_auth_tag FROM v_b_settings WHERE key = 'backup_retention_days'`,
-      );
-      const schedule = scheduleResult.rows[0]
-        ? decryptSetting(scheduleResult.rows[0]) || "0 2 * * *"
-        : "0 2 * * *";
-      const retention = retentionResult.rows[0]
-        ? parseInt(decryptSetting(retentionResult.rows[0]) || "14", 10)
-        : 14;
+      const plan = await readBackupPlan();
       res.json({
-        schedule: schedule,
-        retention_days: retention,
+        enabled: plan.enabled,
+        schedule: plan.schedule,
+        retention_days: plan.retentionDays,
+        last_run: await readLastRun(),
+        backups_dir: backupsDir,
       });
     } catch (err) {
+      console.error("[backup] Read plan failed:", err.message);
       res.status(500).json({
         error: "Server error",
       });
@@ -779,24 +679,31 @@ router.post(
   verifyJWT,
   requirePermission("admin_panel.maintenance"),
   async (req, res) => {
+    const current = await readBackupPlan().catch(() => DEFAULT_BACKUP_PLAN);
+    const { enabled, schedule, retention_days } = req.body || {};
+    const plan = {
+      enabled: enabled === undefined ? current.enabled : Boolean(enabled),
+      schedule: schedule === undefined ? current.schedule : String(schedule).trim(),
+      retentionDays:
+        retention_days === undefined ? current.retentionDays : Number.parseInt(retention_days, 10),
+    };
+    if (!isValidSchedule(plan.schedule)) {
+      return res.status(400).json({ error: "Invalid schedule (cron expression expected)." });
+    }
+    if (
+      !Number.isInteger(plan.retentionDays) ||
+      plan.retentionDays < 1 ||
+      plan.retentionDays > 365
+    ) {
+      return res.status(400).json({ error: "Retention must be between 1 and 365 days." });
+    }
     try {
-      const { schedule, retention_days } = req.body;
-      await pool.query(
-        `INSERT INTO v_b_settings (section, key, value) 
-       VALUES ('maintenance', 'backup_schedule', $1)
-       ON CONFLICT (section, key) DO UPDATE SET value = $1`,
-        [schedule || "0 2 * * *"],
-      );
-      await pool.query(
-        `INSERT INTO v_b_settings (section, key, value) 
-       VALUES ('maintenance', 'backup_retention_days', $1)
-       ON CONFLICT (section, key) DO UPDATE SET value = $1`,
-        [String(retention_days || 14)],
-      );
+      await saveBackupPlan(plan);
       res.json({
         success: true,
       });
     } catch (err) {
+      console.error("[backup] Save plan failed:", err.message);
       res.status(500).json({
         error: "Server error",
       });
