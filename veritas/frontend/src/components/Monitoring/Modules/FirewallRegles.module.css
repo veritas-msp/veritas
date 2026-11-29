@@ -1368,7 +1368,7 @@
   margin: 0;
   font-size: 0.95rem;
   font-weight: 600;
-  color: light-dark(#111827, #94979e);
+  color: light-dark(#111827, color-mix(in srgb, #111827 30%, var(--msp-text)));
   display: flex;
   align-items: center;
   gap: 0.5rem;
@@ -1379,12 +1379,12 @@
   border: none;
   cursor: pointer;
   line-height: 1;
-  color: light-dark(#4b5563, #9399a1);
+  color: light-dark(#4b5563, color-mix(in srgb, #4b5563 30%, var(--msp-text)));
   transition: color 0.2s ease;
 }
 
 .editModalCloseButton:hover {
-  color: light-dark(#111827, #94979e);
+  color: light-dark(#111827, color-mix(in srgb, #111827 30%, var(--msp-text)));
 }
 
 .editModalBody {
@@ -1406,7 +1406,7 @@
 
 .editModalSaveButton {
   background: #e5e7eb;
-  color: light-dark(#4b5563, #9399a1);
+  color: light-dark(#4b5563, color-mix(in srgb, #4b5563 30%, var(--msp-text)));
   border: none;
   border-radius: 6px;
   padding: 0.45rem 0.65rem;

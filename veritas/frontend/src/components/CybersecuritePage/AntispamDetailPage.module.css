@@ -174,13 +174,13 @@
 .headerActionButtonInactive {
   background-color: var(--bg-secondary, #1a1a2e);
   border-color: var(--border-primary, #2a2a4a);
-  color: light-dark(#6b7280, #9095a0);
+  color: light-dark(#6b7280, color-mix(in srgb, #6b7280 30%, var(--msp-text)));
 }
 
 .headerActionButtonInactive:hover {
   background-color: #15d1a0;
   border-color: #15d1a0;
-  color: light-dark(#0f172a, #93979f);
+  color: light-dark(#0f172a, color-mix(in srgb, #0f172a 30%, var(--msp-text)));
 }
 
 .headerTitle {
@@ -463,7 +463,7 @@
 
 .externalButton:hover {
   background: #15d1a0;
-  color: light-dark(#0f0f23, #9f9fa7);
+  color: light-dark(#0f0f23, color-mix(in srgb, #0f0f23 30%, var(--msp-text)));
   box-shadow: 0 4px 12px rgba(21, 209, 160, 0.25);
 }
 

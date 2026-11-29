@@ -31,7 +31,7 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  color: light-dark(#111827, #94979e);
+  color: light-dark(#111827, color-mix(in srgb, #111827 30%, var(--msp-text)));
 }
 
 .globalIntroTitle {
@@ -348,7 +348,7 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  color: light-dark(#4b5563, #9399a1);
+  color: light-dark(#4b5563, color-mix(in srgb, #4b5563 30%, var(--msp-text)));
 }
 @media (max-width: 1024px) {
   .globalStatsGrid {
@@ -418,14 +418,14 @@
 
 .serverVlanLabel {
   font-size: 0.76rem;
-  color: light-dark(#4b5563, #9399a1);
+  color: light-dark(#4b5563, color-mix(in srgb, #4b5563 30%, var(--msp-text)));
   font-weight: 500;
 }
 
 .serverVlanCount {
   font-size: 0.75rem;
   font-weight: 600;
-  color: light-dark(#1d4ed8, #7795e8);
+  color: light-dark(#1d4ed8, color-mix(in srgb, #1d4ed8 30%, var(--msp-text)));
   background: light-dark(#eff6ff, var(--msp-surface-2));
   border: 1px solid #bfdbfe;
   border-radius: 999px;
@@ -560,7 +560,7 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  color: light-dark(#111827, #94979e);
+  color: light-dark(#111827, color-mix(in srgb, #111827 30%, var(--msp-text)));
 }
 
 .cardTitle {
@@ -652,7 +652,7 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  color: light-dark(#4b5563, #9399a1);
+  color: light-dark(#4b5563, color-mix(in srgb, #4b5563 30%, var(--msp-text)));
 }
 
 .topologyLinksRow {
@@ -676,10 +676,10 @@
   max-width: 320px;
   box-sizing: border-box;
   border-radius: 0.6rem;
-  border: 1px solid light-dark(#dbeafe, #74829b);
+  border: 1px solid light-dark(#dbeafe, color-mix(in srgb, #dbeafe 45%, var(--msp-surface)));
   background: light-dark(#eff6ff, var(--msp-surface-2));
   font-size: 0.78rem;
-  color: light-dark(#1d4ed8, #7795e8);
+  color: light-dark(#1d4ed8, color-mix(in srgb, #1d4ed8 30%, var(--msp-text)));
   z-index: 1;
 }
 
@@ -724,7 +724,7 @@
 
 .topologyLinkIp {
   font-size: 0.72rem;
-  color: light-dark(#6b7280, #9095a0);
+  color: light-dark(#6b7280, color-mix(in srgb, #6b7280 30%, var(--msp-text)));
   font-family: inherit;
   font-weight: 400;
 }
@@ -738,19 +738,19 @@
 }
 
 .topologyOperatorIcon {
-  color: light-dark(#6b7280, #9095a0);
+  color: light-dark(#6b7280, color-mix(in srgb, #6b7280 30%, var(--msp-text)));
 }
 
 .topologyLinkOperator {
   font-size: 0.72rem;
-  color: light-dark(#6b7280, #9095a0);
+  color: light-dark(#6b7280, color-mix(in srgb, #6b7280 30%, var(--msp-text)));
   font-weight: 400;
 }
 
 .topologyLinkMeta {
   opacity: 1;
   font-size: 0.72rem;
-  color: light-dark(#6b7280, #9095a0);
+  color: light-dark(#6b7280, color-mix(in srgb, #6b7280 30%, var(--msp-text)));
   font-weight: 400;
   margin-left: auto;
 }
@@ -758,7 +758,7 @@
 .topologyLinkRoleText {
   font-size: 0.72rem;
   font-weight: 400;
-  color: light-dark(#6b7280, #9095a0);
+  color: light-dark(#6b7280, color-mix(in srgb, #6b7280 30%, var(--msp-text)));
 }
 
 .topologyRolePill {
@@ -810,7 +810,7 @@
   padding-right: 0.15rem;
   margin-right: 0.1rem;
   border-right: none;
-  color: light-dark(#111827, #94979e);
+  color: light-dark(#111827, color-mix(in srgb, #111827 30%, var(--msp-text)));
 }
 
 .topologyFirewallHeaderMain {
@@ -894,14 +894,14 @@
 
 .topologyServerIp {
   font-size: 0.72rem;
-  color: light-dark(#6b7280, #9095a0);
+  color: light-dark(#6b7280, color-mix(in srgb, #6b7280 30%, var(--msp-text)));
   font-family: inherit;
   font-weight: 400;
 }
 
 .topologyServerOs {
   font-size: 0.72rem;
-  color: light-dark(#6b7280, #9095a0);
+  color: light-dark(#6b7280, color-mix(in srgb, #6b7280 30%, var(--msp-text)));
   font-weight: 400;
 }
 
@@ -923,7 +923,7 @@
   border-radius: 999px;
   background: light-dark(#f3f4f6, var(--msp-surface-2));
   border: 1px solid light-dark(#e5e7eb, var(--msp-border));
-  color: light-dark(#4b5563, #9399a1);
+  color: light-dark(#4b5563, color-mix(in srgb, #4b5563 30%, var(--msp-text)));
   font-size: 0.64rem;
   font-weight: 500;
   line-height: 1.2;
@@ -956,7 +956,7 @@
   flex-wrap: wrap;
   gap: 0.45rem;
   font-size: 0.72rem;
-  color: light-dark(#6b7280, #9095a0);
+  color: light-dark(#6b7280, color-mix(in srgb, #6b7280 30%, var(--msp-text)));
   font-weight: 400;
   margin-top: 0.28rem;
   padding-top: 0.28rem;
@@ -966,7 +966,7 @@
 }
 
 .topologyServerMeta .topologyFirewallUnsynced {
-  color: light-dark(#6b7280, #9095a0);
+  color: light-dark(#6b7280, color-mix(in srgb, #6b7280 30%, var(--msp-text)));
   font-weight: 400;
 }
 
@@ -1036,12 +1036,12 @@
   align-items: center;
   gap: 0.65rem;
   font-size: 0.78rem;
-  color: light-dark(#4b5563, #9399a1);
+  color: light-dark(#4b5563, color-mix(in srgb, #4b5563 30%, var(--msp-text)));
 }
 
 .notificationLegendText {
   font-weight: 500;
-  color: light-dark(#374151, #91979f);
+  color: light-dark(#374151, color-mix(in srgb, #374151 30%, var(--msp-text)));
 }
 
 .notificationLegendItem {
@@ -1102,13 +1102,13 @@
   flex-wrap: wrap;
   gap: 0.35rem;
   font-size: 0.72rem;
-  color: light-dark(#6b7280, #9095a0);
+  color: light-dark(#6b7280, color-mix(in srgb, #6b7280 30%, var(--msp-text)));
 }
 
 .topologyStorageInfo {
   white-space: nowrap;
   font-size: 0.72rem;
-  color: light-dark(#6b7280, #9095a0);
+  color: light-dark(#6b7280, color-mix(in srgb, #6b7280 30%, var(--msp-text)));
   font-weight: 400;
 }
 
@@ -1117,7 +1117,7 @@
   flex-wrap: wrap;
   gap: 0.45rem;
   font-size: 0.72rem;
-  color: light-dark(#6b7280, #9095a0);
+  color: light-dark(#6b7280, color-mix(in srgb, #6b7280 30%, var(--msp-text)));
   font-weight: 400;
   margin-top: 0.28rem;
   padding-top: 0.28rem;
@@ -1128,7 +1128,7 @@
 
 .topologyStorageIp {
   font-size: 0.72rem;
-  color: light-dark(#6b7280, #9095a0);
+  color: light-dark(#6b7280, color-mix(in srgb, #6b7280 30%, var(--msp-text)));
   font-family: inherit;
   font-weight: 400;
 }
@@ -1156,13 +1156,13 @@
 
 .topologyStorageCapacityLabel {
   font-size: 0.72rem;
-  color: light-dark(#6b7280, #9095a0);
+  color: light-dark(#6b7280, color-mix(in srgb, #6b7280 30%, var(--msp-text)));
   font-weight: 400;
 }
 
 .topologyStorageUniformText {
   font-size: 0.72rem;
-  color: light-dark(#6b7280, #9095a0);
+  color: light-dark(#6b7280, color-mix(in srgb, #6b7280 30%, var(--msp-text)));
   font-weight: 400;
 }
 
@@ -1187,7 +1187,7 @@
   flex: 1 1 auto;
   font-size: 0.82rem;
   font-weight: 600;
-  color: light-dark(#111827, #94979e);
+  color: light-dark(#111827, color-mix(in srgb, #111827 30%, var(--msp-text)));
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -1222,7 +1222,7 @@
   flex-wrap: wrap;
   gap: 0.45rem;
   font-size: 0.72rem;
-  color: light-dark(#6b7280, #9095a0);
+  color: light-dark(#6b7280, color-mix(in srgb, #6b7280 30%, var(--msp-text)));
   font-weight: 400;
   margin-top: 0.28rem;
   padding-top: 0.28rem;
@@ -1234,26 +1234,26 @@
 .topologyFirewallUnsynced {
   font-size: 0.72rem;
   font-weight: 400;
-  color: light-dark(#6b7280, #9095a0);
+  color: light-dark(#6b7280, color-mix(in srgb, #6b7280 30%, var(--msp-text)));
 }
 
 .topologyFirewallDetails {
   margin: 0;
   font-size: 0.72rem;
-  color: light-dark(#6b7280, #9095a0);
+  color: light-dark(#6b7280, color-mix(in srgb, #6b7280 30%, var(--msp-text)));
   font-weight: 400;
 }
 
 .topologyFirewallIp {
   font-size: 0.72rem;
-  color: light-dark(#6b7280, #9095a0);
+  color: light-dark(#6b7280, color-mix(in srgb, #6b7280 30%, var(--msp-text)));
   font-family: inherit;
   font-weight: 400;
 }
 
 .topologyFirewallIdentity {
   font-size: 0.72rem;
-  color: light-dark(#6b7280, #9095a0);
+  color: light-dark(#6b7280, color-mix(in srgb, #6b7280 30%, var(--msp-text)));
   font-weight: 400;
 }
 
@@ -1265,7 +1265,7 @@
 
 .topologyFirewallLicenseItem {
   font-size: 0.72rem;
-  color: light-dark(#6b7280, #9095a0);
+  color: light-dark(#6b7280, color-mix(in srgb, #6b7280 30%, var(--msp-text)));
   font-weight: 400;
 }
 
@@ -1273,7 +1273,7 @@
 .topologyFirewallName {
   font-size: 0.82rem;
   font-weight: 600;
-  color: light-dark(#111827, #94979e);
+  color: light-dark(#111827, color-mix(in srgb, #111827 30%, var(--msp-text)));
 }
 
 .topologyBadge {
@@ -1285,18 +1285,18 @@
 }
 
 .topologyBadgePrimary {
-  background: light-dark(#dbeafe, #414f6a);
-  color: light-dark(#1d4ed8, #adbff1);
+  background: light-dark(#dbeafe, color-mix(in srgb, #dbeafe 12%, var(--msp-surface)));
+  color: light-dark(#1d4ed8, color-mix(in srgb, #1d4ed8 30%, var(--msp-text)));
 }
 
 .topologyBadgeBackup {
-  background: light-dark(#fef3c7, #475161);
-  color: light-dark(#b45309, #e2bda0);
+  background: light-dark(#fef3c7, color-mix(in srgb, #fef3c7 12%, var(--msp-surface)));
+  color: light-dark(#b45309, color-mix(in srgb, #b45309 30%, var(--msp-text)));
 }
 
 .topologyBadgeHA {
   background: light-dark(#ecfdf5, var(--msp-surface));
-  color: light-dark(#047857, #5ca792);
+  color: light-dark(#047857, color-mix(in srgb, #047857 30%, var(--msp-text)));
 }
 
 .backupFlowRow {
@@ -1342,7 +1342,7 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  color: light-dark(#6b7280, #9095a0);
+  color: light-dark(#6b7280, color-mix(in srgb, #6b7280 30%, var(--msp-text)));
 }
 
 .backupFlowNasBlock {
@@ -1357,13 +1357,13 @@
 
 .backupFlowNasIcon {
   display: inline-flex;
-  color: light-dark(#374151, #91979f);
+  color: light-dark(#374151, color-mix(in srgb, #374151 30%, var(--msp-text)));
 }
 
 .backupFlowNasName {
   font-size: 0.82rem;
   font-weight: 500;
-  color: light-dark(#374151, #91979f);
+  color: light-dark(#374151, color-mix(in srgb, #374151 30%, var(--msp-text)));
   max-width: 140px;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -1372,7 +1372,7 @@
 
 .backupFlowNasIp {
   font-size: 0.75rem;
-  color: light-dark(#6b7280, #9095a0);
+  color: light-dark(#6b7280, color-mix(in srgb, #6b7280 30%, var(--msp-text)));
 }
 
 @media (max-width: 768px) {

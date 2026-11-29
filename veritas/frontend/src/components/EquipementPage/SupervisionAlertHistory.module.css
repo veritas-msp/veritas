@@ -449,7 +449,7 @@
 }
 
 .trashToggleActive {
-  color: light-dark(#b91c1c, #d98282);
+  color: light-dark(#b91c1c, color-mix(in srgb, #b91c1c 30%, var(--msp-text)));
   border-color: rgba(185, 28, 28, 0.35);
   background: rgba(239, 68, 68, 0.1);
 }

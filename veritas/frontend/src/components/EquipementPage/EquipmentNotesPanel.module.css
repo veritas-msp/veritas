@@ -69,7 +69,7 @@
 
 .visibilityPublic {
   background: rgba(22, 163, 74, 0.12);
-  color: light-dark(#15803d, #5ba677);
+  color: light-dark(#15803d, color-mix(in srgb, #15803d 30%, var(--msp-text)));
 }
 
 .visibilityPrivate {

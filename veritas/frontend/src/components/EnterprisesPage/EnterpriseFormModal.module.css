@@ -461,7 +461,7 @@
 
 .navItemLabelRequired::after {
   content: " *";
-  color: light-dark(#dc2626, #e87272);
+  color: light-dark(#dc2626, color-mix(in srgb, #dc2626 30%, var(--msp-text)));
 }
 
 .navItemHint {
@@ -727,7 +727,7 @@
 
 .labelRequired::after {
   content: " *";
-  color: light-dark(#dc2626, #e87272);
+  color: light-dark(#dc2626, color-mix(in srgb, #dc2626 30%, var(--msp-text)));
 }
 
 .input {
@@ -1067,7 +1067,7 @@
 }
 
 .membershipRemoveBtn:hover {
-  color: light-dark(#b91c1c, #d98282);
+  color: light-dark(#b91c1c, color-mix(in srgb, #b91c1c 30%, var(--msp-text)));
   background: rgba(185, 28, 28, 0.08);
   border-color: rgba(185, 28, 28, 0.2);
 }
@@ -1349,7 +1349,7 @@
 }
 
 .siteChipRemove:hover {
-  color: light-dark(#dc2626, #e87272);
+  color: light-dark(#dc2626, color-mix(in srgb, #dc2626 30%, var(--msp-text)));
 }
 
 .siteRow {
@@ -1897,7 +1897,7 @@
   display: inline-flex;
   align-items: center;
   gap: 0.35rem;
-  color: light-dark(#dc2626, #e87272);
+  color: light-dark(#dc2626, color-mix(in srgb, #dc2626 30%, var(--msp-text)));
   border-color: rgba(220, 38, 38, 0.25);
   flex-shrink: 0;
 }
@@ -1946,7 +1946,7 @@
   border: 1px solid rgba(220, 38, 38, 0.2);
   border-radius: 8px;
   background: transparent;
-  color: light-dark(#dc2626, #e87272);
+  color: light-dark(#dc2626, color-mix(in srgb, #dc2626 30%, var(--msp-text)));
   cursor: pointer;
   flex-shrink: 0;
   transition:
@@ -2088,7 +2088,7 @@
   margin: 0;
   font-size: 0.84rem;
   font-weight: 600;
-  color: light-dark(#dc2626, #e87272);
+  color: light-dark(#dc2626, color-mix(in srgb, #dc2626 30%, var(--msp-text)));
 }
 
 .dangerZoneDesc {
@@ -2107,7 +2107,7 @@
   border-radius: 10px;
   border: 1px solid rgba(220, 38, 38, 0.35);
   background: var(--msp-surface, #fff);
-  color: light-dark(#dc2626, #e87272);
+  color: light-dark(#dc2626, color-mix(in srgb, #dc2626 30%, var(--msp-text)));
   font-size: 0.78rem;
   font-weight: 600;
   cursor: pointer;
@@ -2388,7 +2388,7 @@
 
 .commRemoveBtn:hover {
   background: rgba(220, 38, 38, 0.08);
-  color: light-dark(#dc2626, #e87272);
+  color: light-dark(#dc2626, color-mix(in srgb, #dc2626 30%, var(--msp-text)));
 }
 
 .commAddBlock {

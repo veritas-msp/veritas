@@ -117,7 +117,7 @@
 
 .solutionIconBtnDanger:hover:not(:disabled) {
   background: rgba(185, 28, 28, 0.08);
-  color: light-dark(#b91c1c, #d98282);
+  color: light-dark(#b91c1c, color-mix(in srgb, #b91c1c 30%, var(--msp-text)));
 }
 
 .solutionIcon {
@@ -404,15 +404,15 @@
 
 .statusActive {
   background: rgba(21, 128, 61, 0.1);
-  color: light-dark(#166534, #73a385);
+  color: light-dark(#166534, color-mix(in srgb, #166534 30%, var(--msp-text)));
 }
 
 .statusExpired {
   background: rgba(185, 28, 28, 0.1);
-  color: light-dark(#991b1b, #c78282);
+  color: light-dark(#991b1b, color-mix(in srgb, #991b1b 30%, var(--msp-text)));
 }
 
 .statusUnknown {
   background: rgba(161, 98, 7, 0.12);
-  color: light-dark(#92400e, #be8c6e);
+  color: light-dark(#92400e, color-mix(in srgb, #92400e 30%, var(--msp-text)));
 }

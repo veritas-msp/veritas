@@ -42,10 +42,10 @@ html[data-skin="miami"].light * {
   --msp-border: #f0b4ce !important;
   --msp-border-light: #f8d5e4 !important;
   --msp-text: #3a1230 !important;
-  --msp-muted: #9a5474 !important;
-  --msp-text-muted: #9a5474 !important;
-  --msp-muted-light: #c48aa6 !important;
-  --msp-accent: #ff2f92 !important;
+  --msp-muted: #914f6d !important;
+  --msp-text-muted: #914f6d !important;
+  --msp-muted-light: #a17188 !important;
+  --msp-accent: #eb2b86 !important;
   --msp-accent-dark: #ff6b3d !important;
   --msp-accent-soft: rgba(255, 47, 146, 0.14) !important;
   --msp-on-accent: #3a1028 !important;

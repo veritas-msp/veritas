@@ -87,13 +87,13 @@
 .reminderBtnActive {
   border-color: rgba(43, 95, 171, 0.45);
   background: rgba(43, 95, 171, 0.12);
-  color: light-dark(#1e4a8a, #839bbf);
+  color: light-dark(#1e4a8a, color-mix(in srgb, #1e4a8a 30%, var(--msp-text)));
 }
 
 .reminderBtnActive:hover:not(:disabled) {
   border-color: #2b5fab;
   background: rgba(43, 95, 171, 0.18);
-  color: light-dark(#1e4a8a, #839bbf);
+  color: light-dark(#1e4a8a, color-mix(in srgb, #1e4a8a 30%, var(--msp-text)));
   box-shadow: 0 4px 12px rgba(43, 95, 171, 0.14);
 }
 
@@ -454,7 +454,7 @@
   white-space: nowrap;
   flex-shrink: 0;
   background: rgba(100, 116, 139, 0.12);
-  color: light-dark(#64748b, #8b97a8);
+  color: light-dark(#64748b, color-mix(in srgb, #64748b 30%, var(--msp-text)));
 }
 
 .ticketHeaderTools {
@@ -767,11 +767,11 @@
 }
 
 .contractHeaderStatus_expired {
-  color: light-dark(#991b1b, #c78282);
+  color: light-dark(#991b1b, color-mix(in srgb, #991b1b 30%, var(--msp-text)));
 }
 
 .contractHeaderStatus_expiring {
-  color: light-dark(#92400e, #be8c6e);
+  color: light-dark(#92400e, color-mix(in srgb, #92400e 30%, var(--msp-text)));
 }
 
 .contractFactDetail {
@@ -1170,7 +1170,7 @@
   position: absolute;
   right: 2px;
   top: -2px;
-  color: light-dark(#dc2626, #e87272);
+  color: light-dark(#dc2626, color-mix(in srgb, #dc2626 30%, var(--msp-text)));
   font-size: 0.95rem;
   line-height: 1;
 }
@@ -1551,7 +1551,7 @@
 }
 
 .sideChatSendFailed {
-  color: light-dark(#b91c1c, #d98282);
+  color: light-dark(#b91c1c, color-mix(in srgb, #b91c1c 30%, var(--msp-text)));
   font-weight: 600;
 }
 
@@ -1895,13 +1895,13 @@
 .validationApproveBtn {
   background: rgba(22, 163, 74, 0.12);
   border-color: rgba(22, 163, 74, 0.35);
-  color: light-dark(#15803d, #5ba677);
+  color: light-dark(#15803d, color-mix(in srgb, #15803d 30%, var(--msp-text)));
 }
 
 .validationRejectBtn {
   background: rgba(220, 38, 38, 0.08);
   border-color: rgba(220, 38, 38, 0.3);
-  color: light-dark(#b91c1c, #d98282);
+  color: light-dark(#b91c1c, color-mix(in srgb, #b91c1c 30%, var(--msp-text)));
 }
 
 .validationApproveBtn:disabled,
@@ -1915,7 +1915,7 @@
   border: 1px solid rgba(22, 163, 74, 0.45);
   border-radius: var(--msp-radius-sm, 10px);
   background: rgba(22, 163, 74, 0.1);
-  color: light-dark(#15803d, #5ba677);
+  color: light-dark(#15803d, color-mix(in srgb, #15803d 30%, var(--msp-text)));
   font-size: 0.8rem;
   font-weight: 600;
   padding: 0 0.85rem;
@@ -2113,19 +2113,19 @@
 
 .submitActionBtn_pending {
   border-color: #fcd34d;
-  color: light-dark(#92400e, #be8c6e);
+  color: light-dark(#92400e, color-mix(in srgb, #92400e 30%, var(--msp-text)));
   background: rgba(217, 119, 6, 0.08);
 }
 
 .submitActionBtn_onHold {
   border-color: #f9a8d4;
-  color: light-dark(#9d174d, #c97f9d);
+  color: light-dark(#9d174d, color-mix(in srgb, #9d174d 30%, var(--msp-text)));
   background: rgba(157, 23, 77, 0.06);
 }
 
 .submitActionBtn_solved {
   border-color: rgba(21, 209, 160, 0.5);
-  color: light-dark(#0d8a6a, #4aa78f);
+  color: light-dark(#0d8a6a, color-mix(in srgb, #0d8a6a 30%, var(--msp-text)));
   background: rgba(21, 209, 160, 0.1);
 }
 
@@ -2350,7 +2350,7 @@
 .ticketBadge_major {
   border-color: rgba(234, 88, 12, 0.35);
   background: rgba(234, 88, 12, 0.12);
-  color: light-dark(#c2410c, #d78461);
+  color: light-dark(#c2410c, color-mix(in srgb, #c2410c 30%, var(--msp-text)));
 }
 
 .ticketBadgeClose {
@@ -2377,8 +2377,8 @@
 
 .ticketBadge_warning {
   border-color: rgba(245, 158, 11, 0.45);
-  background: light-dark(#fef3c7, #475161);
-  color: light-dark(#b45309, #e2bda0);
+  background: light-dark(#fef3c7, color-mix(in srgb, #fef3c7 12%, var(--msp-surface)));
+  color: light-dark(#b45309, color-mix(in srgb, #b45309 30%, var(--msp-text)));
 }
 
 .ticketBadge_neutral {
@@ -3156,15 +3156,15 @@
 }
 
 .resolutionCommentStatus_pending {
-  color: light-dark(#b45309, #cb8753);
+  color: light-dark(#b45309, color-mix(in srgb, #b45309 30%, var(--msp-text)));
 }
 
 .resolutionCommentStatus_rejected {
-  color: light-dark(#dc2626, #e87272);
+  color: light-dark(#dc2626, color-mix(in srgb, #dc2626 30%, var(--msp-text)));
 }
 
 .resolutionCommentStatus_done {
-  color: light-dark(#15803d, #5ba677);
+  color: light-dark(#15803d, color-mix(in srgb, #15803d 30%, var(--msp-text)));
 }
 
 .resolutionCommentMeta {
@@ -3390,7 +3390,7 @@
 
 .commentDeleteBtn:hover:not(:disabled) {
   background: rgba(220, 38, 38, 0.08);
-  color: light-dark(#dc2626, #e87272);
+  color: light-dark(#dc2626, color-mix(in srgb, #dc2626 30%, var(--msp-text)));
 }
 
 .commentDeleteBtn:disabled {
@@ -3407,7 +3407,7 @@
   border: none;
   border-radius: 8px;
   background: rgba(37, 99, 235, 0.1);
-  color: light-dark(#2563eb, #6692f1);
+  color: light-dark(#2563eb, color-mix(in srgb, #2563eb 30%, var(--msp-text)));
   cursor: pointer;
   font-size: 1rem;
 }
@@ -3509,7 +3509,7 @@
 
 .commentEditAttachmentRemoveBtn:hover:not(:disabled) {
   background: rgba(220, 38, 38, 0.08);
-  color: light-dark(#dc2626, #e87272);
+  color: light-dark(#dc2626, color-mix(in srgb, #dc2626 30%, var(--msp-text)));
 }
 
 .commentEditAttachmentRemoveBtn:disabled {
@@ -4423,7 +4423,7 @@
   border: none;
   border-radius: 999px;
   background: light-dark(#fff, var(--msp-surface));
-  color: light-dark(#0f1c2e, #9399a1);
+  color: light-dark(#0f1c2e, color-mix(in srgb, #0f1c2e 30%, var(--msp-text)));
   cursor: pointer;
   box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
 }
@@ -4788,7 +4788,7 @@
 
 .linkedEquipmentCardRemove:hover:not(:disabled) {
   background: rgba(185, 28, 28, 0.1);
-  color: light-dark(#b91c1c, #d98282);
+  color: light-dark(#b91c1c, color-mix(in srgb, #b91c1c 30%, var(--msp-text)));
 }
 
 .linkedEquipmentCardRemove:disabled {
@@ -4878,12 +4878,12 @@
 
 .interactionStatus_resolved {
   background: rgba(100, 116, 139, 0.2);
-  color: light-dark(#64748b, #8b97a8);
+  color: light-dark(#64748b, color-mix(in srgb, #64748b 30%, var(--msp-text)));
 }
 
 .interactionStatus_closed {
   background: rgba(100, 116, 139, 0.15);
-  color: light-dark(#64748b, #8b97a8);
+  color: light-dark(#64748b, color-mix(in srgb, #64748b 30%, var(--msp-text)));
 }
 
 .interactionBody {
@@ -5801,7 +5801,7 @@
 }
 
 .salesTaskDone {
-  color: light-dark(#15803d, #5ba677);
+  color: light-dark(#15803d, color-mix(in srgb, #15803d 30%, var(--msp-text)));
 }
 
 .salesFormFacts {

@@ -66,13 +66,13 @@
 }
 
 .contextMenuItemDanger {
-  color: light-dark(#b42318, #d68680);
+  color: light-dark(#b42318, color-mix(in srgb, #b42318 30%, var(--msp-text)));
 }
 
 .contextMenuItemDanger:hover,
 .contextMenuItemDanger:focus-visible {
   background: rgba(180, 35, 24, 0.1);
-  color: light-dark(#912018, #c38480);
+  color: light-dark(#912018, color-mix(in srgb, #912018 30%, var(--msp-text)));
 }
 
 .contextMenuSep {

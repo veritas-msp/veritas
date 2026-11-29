@@ -3,6 +3,8 @@ import react from "@vitejs/plugin-react";
 import { VitePWA } from "vite-plugin-pwa";
 import iconBundlePlugin from "./iconBundlePlugin.mjs";
 import { readFileSync } from "node:fs";
+import { createHash } from "node:crypto";
+import path from "node:path";
 
 const { version: APP_VERSION } = JSON.parse(
   readFileSync(new URL("./package.json", import.meta.url), "utf8"),
@@ -58,6 +60,26 @@ export default defineConfig({
   define: {
     // Sent with error reports, to know which release an error comes from.
     "import.meta.env.VITE_APP_VERSION": JSON.stringify(APP_VERSION),
+  },
+  css: {
+    modules: {
+      // Same class names as Create React App: "File_class__hash". The Olive, Miami and
+      // Windows XP skins (src/styles) target components through these names
+      // ([class*="_page__"], [class*="modal__"]…).
+      generateScopedName(name, filename) {
+        const base = path.basename(filename).replace(/(\.module)?\.(css|scss|sass)$/, "");
+        const file = base === "index" ? path.basename(path.dirname(filename)) : base;
+        const relative = path
+          .relative(import.meta.dirname, filename)
+          .split(path.sep)
+          .join("/");
+        const hash = createHash("md5")
+          .update(relative + name)
+          .digest("base64url")
+          .slice(0, 5);
+        return `${file.replace(/[^\w-]/g, "_")}_${name}__${hash}`;
+      },
+    },
   },
   plugins: [
     jsxInJs,

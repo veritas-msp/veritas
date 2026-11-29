@@ -26,37 +26,37 @@
   letter-spacing: 0.04em;
   margin-bottom: 0.35rem;
   background: rgba(43, 95, 171, 0.12);
-  color: light-dark(#1e4a8a, #839bbf);
+  color: light-dark(#1e4a8a, color-mix(in srgb, #1e4a8a 30%, var(--msp-text)));
 }
 
 .type_intervention {
   background: rgba(59, 130, 246, 0.15);
-  color: light-dark(#1d4ed8, #7795e8);
+  color: light-dark(#1d4ed8, color-mix(in srgb, #1d4ed8 30%, var(--msp-text)));
 }
 .type_presentation {
   background: rgba(139, 92, 246, 0.15);
-  color: light-dark(#6d28d9, #af89ea);
+  color: light-dark(#6d28d9, color-mix(in srgb, #6d28d9 30%, var(--msp-text)));
 }
 .type_maintenance,
 .type_maintenance_preventive {
   background: rgba(245, 158, 11, 0.18);
-  color: light-dark(#b45309, #cb8753);
+  color: light-dark(#b45309, color-mix(in srgb, #b45309 30%, var(--msp-text)));
 }
 .type_mise_a_jour {
   background: rgba(16, 185, 129, 0.15);
-  color: light-dark(#047857, #5ca792);
+  color: light-dark(#047857, color-mix(in srgb, #047857 30%, var(--msp-text)));
 }
 .type_campagne {
   background: rgba(99, 102, 241, 0.15);
-  color: light-dark(#4338ca, #9892e2);
+  color: light-dark(#4338ca, color-mix(in srgb, #4338ca 30%, var(--msp-text)));
 }
 .type_integration_monitoring {
   background: rgba(6, 182, 212, 0.15);
-  color: light-dark(#0e7490, #569eb1);
+  color: light-dark(#0e7490, color-mix(in srgb, #0e7490 30%, var(--msp-text)));
 }
 .type_ticket_reminder {
   background: rgba(59, 130, 246, 0.15);
-  color: light-dark(#1d4ed8, #7795e8);
+  color: light-dark(#1d4ed8, color-mix(in srgb, #1d4ed8 30%, var(--msp-text)));
 }
 
 .title {
@@ -124,7 +124,7 @@
 
 .linkValue:hover,
 .linkValue:focus-visible {
-  color: light-dark(#1e4a8a, #839bbf);
+  color: light-dark(#1e4a8a, color-mix(in srgb, #1e4a8a 30%, var(--msp-text)));
   text-decoration-color: currentColor;
 }
 

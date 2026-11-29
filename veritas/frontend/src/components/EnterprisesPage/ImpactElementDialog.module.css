@@ -33,7 +33,7 @@
   margin: 0;
   font-size: 16px;
   font-weight: 700;
-  color: light-dark(#0f172a, #93979f);
+  color: light-dark(#0f172a, color-mix(in srgb, #0f172a 30%, var(--msp-text)));
 }
 
 .close {
@@ -44,7 +44,7 @@
   border: 0;
   border-radius: 8px;
   background: transparent;
-  color: light-dark(#64748b, #8b97a8);
+  color: light-dark(#64748b, color-mix(in srgb, #64748b 30%, var(--msp-text)));
   cursor: pointer;
 }
 
@@ -54,7 +54,7 @@
   gap: 6px;
   font-size: 12px;
   font-weight: 650;
-  color: light-dark(#334155, #8f97a2);
+  color: light-dark(#334155, color-mix(in srgb, #334155 30%, var(--msp-text)));
 }
 
 .field input,
@@ -64,7 +64,7 @@
   border: 1px solid light-dark(#d5deea, var(--msp-border));
   border-radius: 8px;
   background: light-dark(#fff, var(--msp-surface));
-  color: light-dark(#0f172a, #93979f);
+  color: light-dark(#0f172a, color-mix(in srgb, #0f172a 30%, var(--msp-text)));
   font: inherit;
   font-weight: 500;
   font-size: 13px;
@@ -126,7 +126,7 @@
   background: light-dark(#fff, var(--msp-surface));
   padding: 8px 10px;
   cursor: pointer;
-  color: light-dark(#0f172a, #93979f);
+  color: light-dark(#0f172a, color-mix(in srgb, #0f172a 30%, var(--msp-text)));
 }
 
 .site strong {
@@ -135,7 +135,7 @@
 
 .site span {
   font-size: 12px;
-  color: light-dark(#64748b, #8b97a8);
+  color: light-dark(#64748b, color-mix(in srgb, #64748b 30%, var(--msp-text)));
 }
 
 .siteOn {
@@ -148,7 +148,7 @@
   margin: 0;
   font-size: 12px;
   font-weight: 500;
-  color: light-dark(#64748b, #8b97a8);
+  color: light-dark(#64748b, color-mix(in srgb, #64748b 30%, var(--msp-text)));
 }
 
 .preview {
@@ -169,7 +169,7 @@
   border: 1px solid light-dark(#d5deea, var(--msp-border));
   border-radius: 8px;
   background: light-dark(#fff, var(--msp-surface));
-  color: light-dark(#0f172a, #93979f);
+  color: light-dark(#0f172a, color-mix(in srgb, #0f172a 30%, var(--msp-text)));
   font: inherit;
   font-size: 13px;
   font-weight: 650;
@@ -200,7 +200,7 @@
 .cancel {
   border: 1px solid light-dark(#d5deea, var(--msp-border));
   background: light-dark(#fff, var(--msp-surface));
-  color: light-dark(#334155, #8f97a2);
+  color: light-dark(#334155, color-mix(in srgb, #334155 30%, var(--msp-text)));
 }
 
 .save {

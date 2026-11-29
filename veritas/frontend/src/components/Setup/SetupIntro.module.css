@@ -177,7 +177,7 @@
 .subtitle {
   margin: 0 0 32px;
   font-size: 0.88rem;
-  color: light-dark(#5a7290, #8c9cb1);
+  color: light-dark(#5a7290, color-mix(in srgb, #5a7290 30%, var(--msp-text)));
 }
 
 .progressTrack {
@@ -206,7 +206,7 @@
   left: 50%;
   transform: translateX(-50%);
   font-size: 0.78rem;
-  color: light-dark(#5a7290, #8c9cb1);
+  color: light-dark(#5a7290, color-mix(in srgb, #5a7290 30%, var(--msp-text)));
   letter-spacing: 0.04em;
   z-index: 3;
 }

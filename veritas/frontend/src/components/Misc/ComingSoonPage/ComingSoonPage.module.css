@@ -31,13 +31,13 @@
 .title {
   margin: 0;
   font-size: 1.5rem;
-  color: light-dark(#111827, #94979e);
+  color: light-dark(#111827, color-mix(in srgb, #111827 30%, var(--msp-text)));
 }
 
 .description {
   margin: 0;
   max-width: 640px;
-  color: light-dark(#6b7280, #9095a0);
+  color: light-dark(#6b7280, color-mix(in srgb, #6b7280 30%, var(--msp-text)));
   font-size: 0.95rem;
 }
 
@@ -66,7 +66,7 @@
   padding: 0.35rem 0.7rem;
   border-radius: 999px;
   background: light-dark(#f3f4f6, var(--msp-surface-2));
-  color: light-dark(#374151, #91979f);
+  color: light-dark(#374151, color-mix(in srgb, #374151 30%, var(--msp-text)));
   font-size: 0.75rem;
   font-weight: 600;
   text-transform: uppercase;

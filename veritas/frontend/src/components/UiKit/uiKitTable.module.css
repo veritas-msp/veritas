@@ -379,7 +379,7 @@
 
 .tableRowAlert:hover td,
 .tableRowAlert:focus-visible td {
-  background: light-dark(#fbe4e4, #474e66);
+  background: light-dark(#fbe4e4, color-mix(in srgb, #fbe4e4 12%, var(--msp-surface)));
 }
 
 .tableColNum {

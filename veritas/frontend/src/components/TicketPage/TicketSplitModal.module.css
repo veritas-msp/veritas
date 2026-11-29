@@ -61,7 +61,7 @@
   background: rgba(217, 119, 6, 0.08);
   border: 1px solid rgba(217, 119, 6, 0.22);
   font-size: 0.78rem;
-  color: light-dark(#92400e, #be8c6e);
+  color: light-dark(#92400e, color-mix(in srgb, #92400e 30%, var(--msp-text)));
   line-height: 1.45;
 }
 

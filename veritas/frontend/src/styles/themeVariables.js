@@ -94,16 +94,16 @@ const OLIVE_LIGHT = {
   "--calendar-picker-filter": "invert(1) hue-rotate(40deg) brightness(0.9)",
   "--msp-bg": "#5c6a4e",
   "--msp-page-bg": "#5c6a4e",
-  "--msp-surface": "#667456",
+  "--msp-surface": "#5a6750",
   "--msp-surface-2": "#2e3428",
   "--msp-surface-3": "#3e4636",
   "--msp-surface-muted": "#526246",
   "--msp-border": "#3a4432",
   "--msp-border-light": "#7c8a6c",
   "--msp-text": "#eef3e4",
-  "--msp-muted": "#c5d0b6",
-  "--msp-text-muted": "#c5d0b6",
-  "--msp-muted-light": "#a8b498",
+  "--msp-muted": "#e0e6d8",
+  "--msp-text-muted": "#e0e6d8",
+  "--msp-muted-light": "#b4bfa6",
   "--msp-accent": "#e6cc62",
   // Accent used as a background (buttons, badges): text on it uses --msp-on-accent.
   "--msp-accent-fill": "#e6cc62",
@@ -133,7 +133,7 @@ const OLIVE_LIGHT = {
   "--msp-input-xl-radius": "0px",
   "--portal-bg": "#5c6a4e",
   "--portal-sidebar-bg": "#4e5c42",
-  "--portal-surface": "#667456",
+  "--portal-surface": "#5a6750",
   "--portal-surface-alt": "#2e3428",
   "--portal-border": "#3a4432",
   "--portal-border-light": "#7c8a6c",
@@ -149,7 +149,7 @@ const OLIVE_LIGHT = {
   // Aliases used by some components.
   "--msp-accent-hover": "#f3dc86",
   "--msp-primary": "#e6cc62",
-  "--msp-text-secondary": "#c5d0b6",
+  "--msp-text-secondary": "#e0e6d8",
   "--msp-border-strong": "#3a4432",
 };
 
@@ -180,9 +180,9 @@ const OLIVE_DARK = {
   "--msp-border": "#4a5440",
   "--msp-border-light": "#32382c",
   "--msp-text": "#dce3d0",
-  "--msp-muted": "#9aa68c",
-  "--msp-text-muted": "#9aa68c",
-  "--msp-muted-light": "#7d8874",
+  "--msp-muted": "#a4af98",
+  "--msp-text-muted": "#a4af98",
+  "--msp-muted-light": "#828d7a",
   "--msp-accent": "#d4c15a",
   // Accent used as a background (buttons, badges): text on it uses --msp-on-accent.
   "--msp-accent-fill": "#d4c15a",
@@ -228,7 +228,7 @@ const OLIVE_DARK = {
   // Aliases used by some components.
   "--msp-accent-hover": "#e8d48a",
   "--msp-primary": "#d4c15a",
-  "--msp-text-secondary": "#9aa68c",
+  "--msp-text-secondary": "#a4af98",
   "--msp-border-strong": "#4a5440",
 };
 
@@ -261,10 +261,10 @@ const MIAMI_LIGHT = {
   "--msp-border": "#f0b4ce",
   "--msp-border-light": "#f8d5e4",
   "--msp-text": "#3a1230",
-  "--msp-muted": "#9a5474",
-  "--msp-text-muted": "#9a5474",
-  "--msp-muted-light": "#c48aa6",
-  "--msp-accent": "#ff2f92",
+  "--msp-muted": "#914f6d",
+  "--msp-text-muted": "#914f6d",
+  "--msp-muted-light": "#a17188",
+  "--msp-accent": "#eb2b86",
   // Accent used as a background (buttons, badges): text on it uses --msp-on-accent.
   "--msp-accent-fill": "#ff2f92",
   "--msp-accent-dark": "#ff6b3d",
@@ -308,8 +308,8 @@ const MIAMI_LIGHT = {
   "--portal-badge-bg": "#ffd6ea",
   // Aliases used by some components.
   "--msp-accent-hover": "#ff6b3d",
-  "--msp-primary": "#ff2f92",
-  "--msp-text-secondary": "#9a5474",
+  "--msp-primary": "#eb2b86",
+  "--msp-text-secondary": "#914f6d",
   "--msp-border-strong": "#f0b4ce",
 };
 
@@ -500,10 +500,10 @@ const XP_DARK = {
   "--msp-border": "#5a5a5a",
   "--msp-border-light": "#3a3a3a",
   "--msp-text": "#f2f2f2",
-  "--msp-muted": "#b0b0b0",
-  "--msp-text-muted": "#b0b0b0",
-  "--msp-muted-light": "#8a8a8a",
-  "--msp-accent": "#3c81f3",
+  "--msp-muted": "#bbbbbb",
+  "--msp-text-muted": "#bbbbbb",
+  "--msp-muted-light": "#989898",
+  "--msp-accent": "#5f98f5",
   // Accent used as a background (buttons, badges): text on it uses --msp-on-accent.
   "--msp-accent-fill": "#2a6ad8",
   "--msp-accent-dark": "#6aa6ff",
@@ -547,8 +547,8 @@ const XP_DARK = {
   "--portal-badge-bg": "#3a4a72",
   // Aliases used by some components.
   "--msp-accent-hover": "#6aa6ff",
-  "--msp-primary": "#3c81f3",
-  "--msp-text-secondary": "#b0b0b0",
+  "--msp-primary": "#5f98f5",
+  "--msp-text-secondary": "#bbbbbb",
   "--msp-border-strong": "#5a5a5a",
 };
 
@@ -608,7 +608,10 @@ export function applyThemeToRoot(theme, skin) {
   }
   const { mode, skin: resolvedSkin, palette } = resolveThemePalette(theme, requestedSkin);
   root.classList.remove("light", "dark");
-  root.classList.add(mode);
+  // Olive is dark in both of its variants: give it the "dark" class so that dark-theme
+  // rules and light-dark() colours apply; data-mode tells its two variants apart.
+  root.classList.add(resolvedSkin === "olive" ? "dark" : mode);
+  root.dataset.mode = mode;
   root.dataset.skin = resolvedSkin;
   root.style.colorScheme =
     resolvedSkin === "olive" ||

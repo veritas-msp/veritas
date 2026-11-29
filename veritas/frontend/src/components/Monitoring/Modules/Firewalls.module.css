@@ -200,7 +200,7 @@
 .firewallMeta {
   font-size: 0.7rem;
   font-weight: inherit;
-  color: light-dark(#6b7280, #9095a0);
+  color: light-dark(#6b7280, color-mix(in srgb, #6b7280 30%, var(--msp-text)));
   display: inline-flex;
   align-items: center;
   gap: 0.35rem;
@@ -216,7 +216,7 @@
 
 .firewallDetails {
   font-size: 13px;
-  color: light-dark(#6b7280, #9095a0);
+  color: light-dark(#6b7280, color-mix(in srgb, #6b7280 30%, var(--msp-text)));
   margin: 0;
   line-height: 1.5;
   word-wrap: break-word;
@@ -261,7 +261,7 @@
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  color: light-dark(#6b7280, #9095a0);
+  color: light-dark(#6b7280, color-mix(in srgb, #6b7280 30%, var(--msp-text)));
   font-size: 0.75rem;
   transition: all 0.2s ease;
 }
@@ -281,7 +281,7 @@
   border-radius: 0.375rem;
   border: 1px solid var(--border-primary, #2a2a4a);
   background-color: var(--bg-secondary, #1a1a2e);
-  color: light-dark(#6b7280, #9095a0);
+  color: light-dark(#6b7280, color-mix(in srgb, #6b7280 30%, var(--msp-text)));
   cursor: pointer;
   transition: all 0.2s ease;
 }
@@ -311,7 +311,7 @@
 .syncButton:hover:not(:disabled) {
   background-color: #15d1a0;
   border-color: #15d1a0;
-  color: light-dark(#0f172a, #93979f);
+  color: light-dark(#0f172a, color-mix(in srgb, #0f172a 30%, var(--msp-text)));
 }
 
 .syncButton:disabled {
@@ -364,14 +364,14 @@
 .licenseName {
   font-size: 13px;
   font-weight: 600;
-  color: light-dark(#374151, #91979f);
+  color: light-dark(#374151, color-mix(in srgb, #374151 30%, var(--msp-text)));
   display: block;
   margin-bottom: 0.25rem;
 }
 
 .licenseDate {
   font-size: 12px;
-  color: light-dark(#6b7280, #9095a0);
+  color: light-dark(#6b7280, color-mix(in srgb, #6b7280 30%, var(--msp-text)));
   display: block;
 }
 
@@ -386,12 +386,12 @@
 
 .licenseStatus.expired {
   background-color: light-dark(#fef2f2, var(--msp-surface-2));
-  color: light-dark(#dc2626, #e87272);
+  color: light-dark(#dc2626, color-mix(in srgb, #dc2626 30%, var(--msp-text)));
 }
 
 .licenseStatus.critical {
   background-color: light-dark(#fef2f2, var(--msp-surface-2));
-  color: light-dark(#dc2626, #e87272);
+  color: light-dark(#dc2626, color-mix(in srgb, #dc2626 30%, var(--msp-text)));
 }
 
 .licenseStatus.warning {
@@ -472,14 +472,14 @@
 .moduleName {
   font-size: 11px;
   font-weight: 600;
-  color: light-dark(#374151, #91979f);
+  color: light-dark(#374151, color-mix(in srgb, #374151 30%, var(--msp-text)));
   text-align: left;
   text-transform: uppercase;
   letter-spacing: 0.3px;
 }
 
 .moduleItem.disabled .moduleName {
-  color: light-dark(#9a3412, #c28571);
+  color: light-dark(#9a3412, color-mix(in srgb, #9a3412 30%, var(--msp-text)));
 }
 
 .moduleHint {
@@ -525,7 +525,7 @@
 .metricTotal {
   font-size: 0.65rem;
   font-weight: 600;
-  color: light-dark(#6b7280, #9095a0);
+  color: light-dark(#6b7280, color-mix(in srgb, #6b7280 30%, var(--msp-text)));
   text-align: right;
 }
 
@@ -538,13 +538,13 @@
 
 .metricServiceIcon {
   flex-shrink: 0;
-  color: light-dark(#6b7280, #9095a0);
+  color: light-dark(#6b7280, color-mix(in srgb, #6b7280 30%, var(--msp-text)));
 }
 
 .metricsTableWarning {
   background: light-dark(#fef2f2, var(--msp-surface-2));
   border: 1px solid #fecaca;
-  color: light-dark(#dc2626, #e87272);
+  color: light-dark(#dc2626, color-mix(in srgb, #dc2626 30%, var(--msp-text)));
   padding: 0.5rem 0.75rem;
   border-radius: 6px;
   font-size: 0.7rem;
@@ -593,7 +593,7 @@
   background-color: light-dark(#f3f4f6, var(--msp-surface-2));
   font-weight: 600;
   font-size: 10px;
-  color: light-dark(#374151, #91979f);
+  color: light-dark(#374151, color-mix(in srgb, #374151 30%, var(--msp-text)));
   text-transform: uppercase;
   letter-spacing: 0.5px;
   padding: 6px 10px;
@@ -601,7 +601,7 @@
 
 .serviceName {
   font-weight: 600;
-  color: light-dark(#111827, #94979e);
+  color: light-dark(#111827, color-mix(in srgb, #111827 30%, var(--msp-text)));
   text-align: left;
 }
 
@@ -652,7 +652,7 @@
 
 .critInput {
   border-color: #ef4444;
-  color: light-dark(#dc2626, #e87272);
+  color: light-dark(#dc2626, color-mix(in srgb, #dc2626 30%, var(--msp-text)));
   background-color: light-dark(#ffffff, var(--msp-surface));
 }
 
@@ -687,7 +687,7 @@
   resize: vertical;
   min-height: 60px;
   background-color: light-dark(#ffffff, var(--msp-surface));
-  color: light-dark(#111827, #94979e);
+  color: light-dark(#111827, color-mix(in srgb, #111827 30%, var(--msp-text)));
   transition: all 0.2s ease;
 }
 
@@ -704,7 +704,7 @@
 .errorIndicator {
   background-color: light-dark(#fef2f2, var(--msp-surface-2));
   border: 1px solid #fecaca;
-  color: light-dark(#dc2626, #e87272);
+  color: light-dark(#dc2626, color-mix(in srgb, #dc2626 30%, var(--msp-text)));
   padding: 8px 12px;
   border-radius: 6px;
   font-size: 12px;
@@ -902,7 +902,7 @@
 .emptyState {
   text-align: center;
   padding: 3rem 1rem;
-  color: light-dark(#6b7280, #9095a0);
+  color: light-dark(#6b7280, color-mix(in srgb, #6b7280 30%, var(--msp-text)));
   font-size: 16px;
   background: light-dark(#f9fafb, var(--msp-surface));
   border-radius: 8px;
@@ -990,7 +990,7 @@
   border-radius: 0.375rem;
   border: 1px solid var(--border-primary, #2a2a4a);
   background-color: var(--bg-secondary, #1a1a2e);
-  color: light-dark(#6b7280, #9095a0);
+  color: light-dark(#6b7280, color-mix(in srgb, #6b7280 30%, var(--msp-text)));
   cursor: pointer;
   transition: all 0.2s ease;
 }
@@ -998,7 +998,7 @@
 .editButton:hover {
   background-color: #15d1a0;
   border-color: #15d1a0;
-  color: light-dark(#0f172a, #93979f);
+  color: light-dark(#0f172a, color-mix(in srgb, #0f172a 30%, var(--msp-text)));
 }
 
 @keyframes fadeIn {
@@ -1067,7 +1067,7 @@
   margin: 0;
   font-size: 0.95rem;
   font-weight: 600;
-  color: light-dark(#111827, #94979e);
+  color: light-dark(#111827, color-mix(in srgb, #111827 30%, var(--msp-text)));
   display: flex;
   align-items: center;
   gap: 0.5rem;
@@ -1078,7 +1078,7 @@
   border: none;
   cursor: pointer;
   line-height: 1;
-  color: light-dark(#4b5563, #9399a1);
+  color: light-dark(#4b5563, color-mix(in srgb, #4b5563 30%, var(--msp-text)));
 }
 
 .editModalBody {
@@ -1143,7 +1143,7 @@
 
 .editModalSaveButton {
   background: #e5e7eb;
-  color: light-dark(#4b5563, #9399a1);
+  color: light-dark(#4b5563, color-mix(in srgb, #4b5563 30%, var(--msp-text)));
   border: none;
   border-radius: 6px;
   padding: 0.45rem 0.65rem;
@@ -1280,7 +1280,7 @@
 }
 
 .iconGray {
-  color: light-dark(#6b7280, #9095a0);
+  color: light-dark(#6b7280, color-mix(in srgb, #6b7280 30%, var(--msp-text)));
 }
 
 .firewallScrollableDynamic {
@@ -1322,7 +1322,7 @@
 }
 
 .loadingIcon {
-  color: light-dark(#6b7280, #9095a0);
+  color: light-dark(#6b7280, color-mix(in srgb, #6b7280 30%, var(--msp-text)));
   animation: spin 1.2s linear infinite;
 }
 
@@ -1337,7 +1337,7 @@
 
 .loadingText {
   font-size: 0.85rem;
-  color: light-dark(#6b7280, #9095a0);
+  color: light-dark(#6b7280, color-mix(in srgb, #6b7280 30%, var(--msp-text)));
   font-weight: 500;
   letter-spacing: 0.02em;
   text-align: center;
@@ -1456,7 +1456,7 @@
 }
 
 .statIcon {
-  color: light-dark(#6b7280, #9095a0);
+  color: light-dark(#6b7280, color-mix(in srgb, #6b7280 30%, var(--msp-text)));
 }
 
 .statValue {
@@ -1492,7 +1492,7 @@
   display: flex;
   align-items: center;
   gap: 0.4rem;
-  color: light-dark(#6b7280, #9095a0);
+  color: light-dark(#6b7280, color-mix(in srgb, #6b7280 30%, var(--msp-text)));
   font-size: 0.7rem;
   font-weight: 500;
 }
@@ -1518,7 +1518,7 @@
   background: light-dark(#ffffff, var(--msp-surface));
   border: 1px solid rgba(0, 0, 0, 0.08);
   padding: 1rem;
-  color: light-dark(#111827, #94979e);
+  color: light-dark(#111827, color-mix(in srgb, #111827 30%, var(--msp-text)));
   maxwidth: 700px;
 }
 
@@ -1529,7 +1529,7 @@
 .tooltipTitle {
   fontsize: 0.9rem;
   fontweight: 700;
-  color: light-dark(#111827, #94979e);
+  color: light-dark(#111827, color-mix(in srgb, #111827 30%, var(--msp-text)));
 }
 
 .tooltipContent {
@@ -1537,7 +1537,7 @@
   flexdirection: column;
   gap: 0.25rem;
   fontsize: 0.82rem;
-  color: light-dark(#374151, #91979f);
+  color: light-dark(#374151, color-mix(in srgb, #374151 30%, var(--msp-text)));
 }
 
 .tooltipRow {
@@ -1551,7 +1551,7 @@
 
 .tooltipHint {
   fontsize: 0.76rem;
-  color: light-dark(#6b7280, #9095a0);
+  color: light-dark(#6b7280, color-mix(in srgb, #6b7280 30%, var(--msp-text)));
   margintop: 0.15rem;
 }
 
@@ -1712,7 +1712,7 @@
 }
 
 .metricInputFocusedWarn {
-  border-color: light-dark(#fde047, #837e49);
+  border-color: light-dark(#fde047, color-mix(in srgb, #fde047 45%, var(--msp-surface)));
 }
 
 .metricInputFocusedCrit {
@@ -1722,7 +1722,7 @@
 .siteIcon {
   marginright: 0.75rem;
   flexshrink: 0;
-  color: light-dark(#4b5563, #9399a1);
+  color: light-dark(#4b5563, color-mix(in srgb, #4b5563 30%, var(--msp-text)));
 }
 
 .problemIcon {
@@ -1802,7 +1802,7 @@
 }
 
 .statIcon {
-  color: light-dark(#6b7280, #9095a0);
+  color: light-dark(#6b7280, color-mix(in srgb, #6b7280 30%, var(--msp-text)));
 }
 
 .statValue {
@@ -1850,7 +1850,7 @@
   display: flex;
   align-items: center;
   gap: 0.5rem;
-  color: light-dark(#6b7280, #9095a0);
+  color: light-dark(#6b7280, color-mix(in srgb, #6b7280 30%, var(--msp-text)));
   font-size: 0.8rem;
   font-weight: 500;
 }
@@ -1894,7 +1894,7 @@
 }
 
 .metricInputFocusedWarn {
-  border-color: light-dark(#fde047, #837e49);
+  border-color: light-dark(#fde047, color-mix(in srgb, #fde047 45%, var(--msp-surface)));
 }
 
 .metricInputFocusedCrit {
@@ -1916,7 +1916,7 @@
   background: light-dark(#ffffff, var(--msp-surface));
   border: 1px solid rgba(0, 0, 0, 0.08);
   padding: 1rem;
-  color: light-dark(#111827, #94979e);
+  color: light-dark(#111827, color-mix(in srgb, #111827 30%, var(--msp-text)));
   max-width: 700px;
 }
 
@@ -1927,7 +1927,7 @@
 .tooltipTitle {
   font-size: 0.9rem;
   font-weight: 700;
-  color: light-dark(#111827, #94979e);
+  color: light-dark(#111827, color-mix(in srgb, #111827 30%, var(--msp-text)));
 }
 
 .tooltipContent {
@@ -1935,7 +1935,7 @@
   flex-direction: column;
   gap: 0.25rem;
   font-size: 0.82rem;
-  color: light-dark(#374151, #91979f);
+  color: light-dark(#374151, color-mix(in srgb, #374151 30%, var(--msp-text)));
 }
 
 .tooltipRow {
@@ -1949,7 +1949,7 @@
 
 .tooltipHint {
   font-size: 0.76rem;
-  color: light-dark(#6b7280, #9095a0);
+  color: light-dark(#6b7280, color-mix(in srgb, #6b7280 30%, var(--msp-text)));
   margin-top: 0.15rem;
 }
 

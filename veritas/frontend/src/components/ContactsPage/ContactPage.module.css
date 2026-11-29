@@ -4,7 +4,7 @@
   padding: 0.12rem 0.55rem;
   border-radius: 999px;
   background: rgba(107, 114, 128, 0.12);
-  color: light-dark(#4b5563, #9399a1);
+  color: light-dark(#4b5563, color-mix(in srgb, #4b5563 30%, var(--msp-text)));
   font-size: 0.68rem;
   font-weight: 700;
   letter-spacing: 0.02em;
@@ -36,7 +36,7 @@
   line-height: 1.2;
   white-space: nowrap;
   background: rgba(107, 114, 128, 0.12);
-  color: light-dark(#4b5563, #9399a1);
+  color: light-dark(#4b5563, color-mix(in srgb, #4b5563 30%, var(--msp-text)));
 }
 
 .contactStatusBadge_active {
@@ -275,7 +275,7 @@
 }
 
 .ticketStatLive {
-  color: light-dark(#2563eb, #6692f1);
+  color: light-dark(#2563eb, color-mix(in srgb, #2563eb 30%, var(--msp-text)));
 }
 
 .contactTags {

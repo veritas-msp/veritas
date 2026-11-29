@@ -18,7 +18,7 @@
 }
 
 .required {
-  color: light-dark(#dc2626, #e87272);
+  color: light-dark(#dc2626, color-mix(in srgb, #dc2626 30%, var(--msp-text)));
 }
 
 .inputWrap {

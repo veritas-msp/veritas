@@ -472,7 +472,7 @@
   margin-right: auto;
   font-size: 0.74rem;
   font-weight: 600;
-  color: light-dark(#b45309, #cb8753);
+  color: light-dark(#b45309, color-mix(in srgb, #b45309 30%, var(--msp-text)));
 }
 
 .btnPrimary {

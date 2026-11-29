@@ -4,7 +4,7 @@
   top: 0;
   width: 794px;
   background: light-dark(#ffffff, var(--msp-surface));
-  color: light-dark(#0f172a, #93979f);
+  color: light-dark(#0f172a, color-mix(in srgb, #0f172a 30%, var(--msp-text)));
   color-scheme: light;
   pointer-events: none;
 }
@@ -13,13 +13,13 @@
   margin: 0 0 0.35rem;
   font-size: 0.95rem;
   font-weight: 700;
-  color: light-dark(#0f172a, #93979f);
+  color: light-dark(#0f172a, color-mix(in srgb, #0f172a 30%, var(--msp-text)));
 }
 
 .summary {
   margin: 0 0 1rem;
   font-size: 0.82rem;
-  color: light-dark(#64748b, #8b97a8);
+  color: light-dark(#64748b, color-mix(in srgb, #64748b 30%, var(--msp-text)));
 }
 
 .stats {
@@ -39,7 +39,7 @@
   font-weight: 750;
   letter-spacing: 0.04em;
   text-transform: uppercase;
-  color: light-dark(#334155, #8f97a2);
+  color: light-dark(#334155, color-mix(in srgb, #334155 30%, var(--msp-text)));
 }
 
 .statsCount {
@@ -51,7 +51,7 @@
   padding: 0 0.35rem;
   border-radius: 999px;
   background: light-dark(#e2e8f0, var(--msp-surface-2));
-  color: light-dark(#334155, #8f97a2);
+  color: light-dark(#334155, color-mix(in srgb, #334155 30%, var(--msp-text)));
   font-size: 0.7rem;
   font-weight: 700;
   letter-spacing: 0;
@@ -62,13 +62,13 @@
   margin: 0 0 0.65rem;
   font-size: 0.7rem;
   line-height: 1.35;
-  color: light-dark(#64748b, #8b97a8);
+  color: light-dark(#64748b, color-mix(in srgb, #64748b 30%, var(--msp-text)));
 }
 
 .statsEmpty {
   margin: 0;
   font-size: 0.82rem;
-  color: light-dark(#64748b, #8b97a8);
+  color: light-dark(#64748b, color-mix(in srgb, #64748b 30%, var(--msp-text)));
 }
 
 .statsHero {
@@ -87,19 +87,19 @@
   font-weight: 650;
   letter-spacing: 0.03em;
   text-transform: uppercase;
-  color: light-dark(#64748b, #8b97a8);
+  color: light-dark(#64748b, color-mix(in srgb, #64748b 30%, var(--msp-text)));
 }
 
 .statsHeroValue {
   font-size: 1.25rem;
   font-weight: 760;
-  color: light-dark(#0f172a, #93979f);
+  color: light-dark(#0f172a, color-mix(in srgb, #0f172a 30%, var(--msp-text)));
   font-variant-numeric: tabular-nums;
 }
 
 .statsHeroSub {
   font-size: 0.72rem;
-  color: light-dark(#64748b, #8b97a8);
+  color: light-dark(#64748b, color-mix(in srgb, #64748b 30%, var(--msp-text)));
 }
 
 .statsGrid {
@@ -122,25 +122,25 @@
 .statsCardLabel {
   font-size: 0.65rem;
   font-weight: 650;
-  color: light-dark(#64748b, #8b97a8);
+  color: light-dark(#64748b, color-mix(in srgb, #64748b 30%, var(--msp-text)));
 }
 
 .statsCardValue {
   font-size: 0.92rem;
   font-weight: 720;
-  color: light-dark(#0f172a, #93979f);
+  color: light-dark(#0f172a, color-mix(in srgb, #0f172a 30%, var(--msp-text)));
   font-variant-numeric: tabular-nums;
 }
 
 .statsCardWarn .statsCardValue {
-  color: light-dark(#c2410c, #d78461);
+  color: light-dark(#c2410c, color-mix(in srgb, #c2410c 30%, var(--msp-text)));
 }
 
 .statsSectionTitle {
   margin: 0 0 0.4rem;
   font-size: 0.74rem;
   font-weight: 700;
-  color: light-dark(#0f172a, #93979f);
+  color: light-dark(#0f172a, color-mix(in srgb, #0f172a 30%, var(--msp-text)));
 }
 
 .statsAssigneeList {
@@ -166,18 +166,18 @@
 .statsAssigneeName {
   font-size: 0.78rem;
   font-weight: 650;
-  color: light-dark(#0f172a, #93979f);
+  color: light-dark(#0f172a, color-mix(in srgb, #0f172a 30%, var(--msp-text)));
 }
 
 .statsAssigneeMeta {
   font-size: 0.68rem;
-  color: light-dark(#64748b, #8b97a8);
+  color: light-dark(#64748b, color-mix(in srgb, #64748b 30%, var(--msp-text)));
 }
 
 .statsAssigneeHours {
   font-size: 0.78rem;
   font-weight: 700;
-  color: light-dark(#0f172a, #93979f);
+  color: light-dark(#0f172a, color-mix(in srgb, #0f172a 30%, var(--msp-text)));
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
@@ -187,7 +187,7 @@
   padding: 0.85rem 0.95rem;
   border: 1px dashed #cbd5e1;
   border-radius: 10px;
-  color: light-dark(#64748b, #8b97a8);
+  color: light-dark(#64748b, color-mix(in srgb, #64748b 30%, var(--msp-text)));
   font-size: 0.88rem;
 }
 
@@ -219,7 +219,7 @@
   padding: 0 0.35rem;
   border-radius: 999px;
   background: light-dark(#f1f5f9, var(--msp-surface-2));
-  color: light-dark(#334155, #8f97a2);
+  color: light-dark(#334155, color-mix(in srgb, #334155 30%, var(--msp-text)));
   font-size: 0.75rem;
   font-weight: 700;
   line-height: 1.6rem;
@@ -231,7 +231,7 @@
   margin: 0;
   font-size: 1rem;
   line-height: 1.35;
-  color: light-dark(#0f172a, #93979f);
+  color: light-dark(#0f172a, color-mix(in srgb, #0f172a 30%, var(--msp-text)));
 }
 
 .badge {
@@ -245,13 +245,13 @@
 }
 
 .badgeDone {
-  background: light-dark(#dcfce7, #415266);
-  color: light-dark(#166534, #b2ccbc);
+  background: light-dark(#dcfce7, color-mix(in srgb, #dcfce7 12%, var(--msp-surface)));
+  color: light-dark(#166534, color-mix(in srgb, #166534 30%, var(--msp-text)));
 }
 
 .badgeTodo {
-  background: light-dark(#fef3c7, #475161);
-  color: light-dark(#92400e, #dbc0af);
+  background: light-dark(#fef3c7, color-mix(in srgb, #fef3c7 12%, var(--msp-surface)));
+  color: light-dark(#92400e, color-mix(in srgb, #92400e 30%, var(--msp-text)));
 }
 
 .grid {
@@ -283,14 +283,14 @@
   font-weight: 700;
   letter-spacing: 0.04em;
   text-transform: uppercase;
-  color: light-dark(#64748b, #8b97a8);
+  color: light-dark(#64748b, color-mix(in srgb, #64748b 30%, var(--msp-text)));
 }
 
 .field dd {
   margin: 0.12rem 0 0;
   font-size: 0.86rem;
   line-height: 1.4;
-  color: light-dark(#0f172a, #93979f);
+  color: light-dark(#0f172a, color-mix(in srgb, #0f172a 30%, var(--msp-text)));
   white-space: pre-wrap;
   word-break: break-word;
 }

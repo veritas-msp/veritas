@@ -303,12 +303,12 @@
 }
 
 .heroMenuItemDanger {
-  color: light-dark(#dc2626, #e87272);
+  color: light-dark(#dc2626, color-mix(in srgb, #dc2626 30%, var(--msp-text)));
 }
 
 .heroMenuItemDanger:hover:not(:disabled) {
   background: light-dark(#fef2f2, var(--msp-surface-2));
-  color: light-dark(#dc2626, #e87272);
+  color: light-dark(#dc2626, color-mix(in srgb, #dc2626 30%, var(--msp-text)));
 }
 
 .heroMenuDivider {
@@ -473,11 +473,11 @@
 }
 .contractBadge_expiring {
   background: rgba(217, 119, 6, 0.12);
-  color: light-dark(#b45309, #cb8753);
+  color: light-dark(#b45309, color-mix(in srgb, #b45309 30%, var(--msp-text)));
 }
 .contractBadge_expired {
   background: rgba(220, 38, 38, 0.1);
-  color: light-dark(#dc2626, #e87272);
+  color: light-dark(#dc2626, color-mix(in srgb, #dc2626 30%, var(--msp-text)));
 }
 .contractBadge_suspended {
   background: rgba(245, 158, 11, 0.12);
@@ -540,7 +540,7 @@
   padding: 0.15rem 0.55rem;
   border-radius: 999px;
   background: rgba(21, 209, 160, 0.12);
-  color: light-dark(#047857, #5ca792);
+  color: light-dark(#047857, color-mix(in srgb, #047857 30%, var(--msp-text)));
   font-weight: 600;
 }
 
@@ -548,7 +548,7 @@
   padding: 0.15rem 0.55rem;
   border-radius: 999px;
   background: rgba(239, 68, 68, 0.1);
-  color: light-dark(#b91c1c, #d98282);
+  color: light-dark(#b91c1c, color-mix(in srgb, #b91c1c 30%, var(--msp-text)));
   font-weight: 600;
 }
 
@@ -5180,7 +5180,7 @@
 }
 
 .activityCreditValueEmpty {
-  color: light-dark(#b91c1c, #d98282);
+  color: light-dark(#b91c1c, color-mix(in srgb, #b91c1c 30%, var(--msp-text)));
 }
 
 .activityCreditMeta {
@@ -5490,7 +5490,7 @@
 
 .cancelInfoButton {
   border-color: #fecaca;
-  color: light-dark(#dc2626, #e87272);
+  color: light-dark(#dc2626, color-mix(in srgb, #dc2626 30%, var(--msp-text)));
 }
 
 .cancelInfoButton:hover:not(:disabled) {
@@ -5913,7 +5913,7 @@
 }
 
 .siteTagRemove:hover {
-  color: light-dark(#dc2626, #e87272);
+  color: light-dark(#dc2626, color-mix(in srgb, #dc2626 30%, var(--msp-text)));
 }
 
 .clientTagsWrap {
@@ -6984,7 +6984,7 @@ button.sidebarOptionIcon:hover {
 }
 
 .error {
-  color: light-dark(#dc2626, #e87272);
+  color: light-dark(#dc2626, color-mix(in srgb, #dc2626 30%, var(--msp-text)));
 }
 
 .backButton {
@@ -7162,7 +7162,7 @@ button.sidebarOptionIcon:hover {
 
 .statusExpired {
   background: rgba(220, 38, 38, 0.1);
-  color: light-dark(#dc2626, #e87272);
+  color: light-dark(#dc2626, color-mix(in srgb, #dc2626 30%, var(--msp-text)));
 }
 
 .solutionTypeBadge {

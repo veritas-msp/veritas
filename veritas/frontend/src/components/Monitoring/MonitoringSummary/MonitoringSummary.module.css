@@ -243,7 +243,7 @@
   letter-spacing: -0.02em;
   line-height: 1.1;
   text-transform: uppercase;
-  color: light-dark(#111827, #94979e);
+  color: light-dark(#111827, color-mix(in srgb, #111827 30%, var(--msp-text)));
   text-align: left;
   font-family: var(
     --msp-font,
@@ -1501,7 +1501,7 @@
 }
 
 .servicesLabel {
-  color: light-dark(#8b5cf6, #a885f8);
+  color: light-dark(#8b5cf6, color-mix(in srgb, #8b5cf6 30%, var(--msp-text)));
   background: linear-gradient(135deg, #8b5cf6 0%, #a78bfa 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
@@ -1906,11 +1906,11 @@
 }
 
 .reportHeroTitleCyber {
-  color: light-dark(#dc2626, #e87272);
+  color: light-dark(#dc2626, color-mix(in srgb, #dc2626 30%, var(--msp-text)));
 }
 
 .reportHeroTitleServices {
-  color: light-dark(#7c3aed, #aa7ff3);
+  color: light-dark(#7c3aed, color-mix(in srgb, #7c3aed 30%, var(--msp-text)));
 }
 
 .reportHeroSubtitle {
@@ -2291,7 +2291,7 @@
 .saveInputLabel {
   font-size: 0.875rem;
   font-weight: 600;
-  color: light-dark(#374151, #91979f);
+  color: light-dark(#374151, color-mix(in srgb, #374151 30%, var(--msp-text)));
   margin: 0;
 }
 
@@ -2330,7 +2330,7 @@
 .saveVisibilityLabel {
   font-size: 0.82rem;
   font-weight: 600;
-  color: light-dark(#374151, #91979f);
+  color: light-dark(#374151, color-mix(in srgb, #374151 30%, var(--msp-text)));
 }
 
 .saveVisibilityOptions {
@@ -2386,13 +2386,13 @@
 .saveVisibilityOptionTitle {
   font-size: 0.84rem;
   font-weight: 600;
-  color: light-dark(#111827, #94979e);
+  color: light-dark(#111827, color-mix(in srgb, #111827 30%, var(--msp-text)));
 }
 
 .saveVisibilityOptionHint {
   font-size: 0.75rem;
   line-height: 1.35;
-  color: light-dark(#6b7280, #9095a0);
+  color: light-dark(#6b7280, color-mix(in srgb, #6b7280 30%, var(--msp-text)));
 }
 
 .recentDocs {
@@ -2466,7 +2466,7 @@
   padding: 0.875rem 1rem;
   text-align: left;
   font-weight: 600;
-  color: light-dark(#374151, #91979f);
+  color: light-dark(#374151, color-mix(in srgb, #374151 30%, var(--msp-text)));
   font-size: 0.8125rem;
   text-transform: uppercase;
   letter-spacing: 0.05em;
@@ -2507,7 +2507,7 @@
 }
 
 .docCell {
-  color: light-dark(#6b7280, #9095a0);
+  color: light-dark(#6b7280, color-mix(in srgb, #6b7280 30%, var(--msp-text)));
   font-size: 0.875rem;
 }
 
@@ -2572,8 +2572,8 @@
 }
 
 .deleteDocButton:hover {
-  background: light-dark(#fee2e2, #474e65);
-  color: light-dark(#dc2626, #f2b1b1);
+  background: light-dark(#fee2e2, color-mix(in srgb, #fee2e2 12%, var(--msp-surface)));
+  color: light-dark(#dc2626, color-mix(in srgb, #dc2626 30%, var(--msp-text)));
   opacity: 1;
 }
 
@@ -2598,7 +2598,7 @@
 .secondaryButton {
   padding: 10px 20px;
   background: light-dark(#ffffff, var(--msp-surface));
-  color: light-dark(#374151, #91979f);
+  color: light-dark(#374151, color-mix(in srgb, #374151 30%, var(--msp-text)));
   border: 1px solid light-dark(#e5e7eb, var(--msp-border));
   border-radius: 8px;
   font-size: 14px;
@@ -2676,7 +2676,7 @@
 
 .paginationInfo {
   font-size: 0.875rem;
-  color: light-dark(#6b7280, #9095a0);
+  color: light-dark(#6b7280, color-mix(in srgb, #6b7280 30%, var(--msp-text)));
   font-weight: 500;
 }
 
@@ -2690,7 +2690,7 @@
   align-items: center;
   justify-content: center;
   transition: all 0.2s ease;
-  color: light-dark(#374151, #91979f);
+  color: light-dark(#374151, color-mix(in srgb, #374151 30%, var(--msp-text)));
 }
 
 .paginationButton:hover:not(:disabled) {
@@ -2768,7 +2768,7 @@
   border: none;
   font-size: 1.25rem;
   cursor: pointer;
-  color: light-dark(#6b7280, #9095a0);
+  color: light-dark(#6b7280, color-mix(in srgb, #6b7280 30%, var(--msp-text)));
   padding: 0;
   line-height: 1;
   transition: color 0.2s ease;
@@ -2780,7 +2780,7 @@
 }
 
 .closeButton:hover {
-  color: light-dark(#111827, #94979e);
+  color: light-dark(#111827, color-mix(in srgb, #111827 30%, var(--msp-text)));
 }
 
 .modalIcon {

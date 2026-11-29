@@ -409,7 +409,7 @@
 .bulkHint {
   font-size: 0.72rem;
   font-weight: 600;
-  color: light-dark(#c2410c, #d78461);
+  color: light-dark(#c2410c, color-mix(in srgb, #c2410c 30%, var(--msp-text)));
 }
 
 .bulkActions {
@@ -952,17 +952,17 @@
 
 .freshBadgeOk {
   background: rgba(34, 160, 107, 0.12);
-  color: light-dark(#15803d, #5ba677);
+  color: light-dark(#15803d, color-mix(in srgb, #15803d 30%, var(--msp-text)));
 }
 
 .freshBadgeStale {
   background: rgba(217, 119, 6, 0.14);
-  color: light-dark(#b45309, #cb8753);
+  color: light-dark(#b45309, color-mix(in srgb, #b45309 30%, var(--msp-text)));
 }
 
 .muteBadge {
   background: rgba(100, 116, 139, 0.14);
-  color: light-dark(#475569, #9199a5);
+  color: light-dark(#475569, color-mix(in srgb, #475569 30%, var(--msp-text)));
 }
 
 .muteWrap {
@@ -1252,7 +1252,7 @@
 .waitingEndBtn:hover {
   border-color: rgba(194, 65, 12, 0.4);
   background: rgba(194, 65, 12, 0.08);
-  color: light-dark(#c2410c, #d78461);
+  color: light-dark(#c2410c, color-mix(in srgb, #c2410c 30%, var(--msp-text)));
 }
 
 .actionBtn {
@@ -1309,7 +1309,7 @@
 
 .actionBtnMaintenance:hover {
   border-color: rgba(234, 88, 12, 0.45);
-  color: light-dark(#c2410c, #d78461);
+  color: light-dark(#c2410c, color-mix(in srgb, #c2410c 30%, var(--msp-text)));
   background: rgba(234, 88, 12, 0.1);
 }
 

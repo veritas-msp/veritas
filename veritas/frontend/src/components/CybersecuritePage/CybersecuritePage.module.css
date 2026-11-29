@@ -831,7 +831,7 @@
 
 .titleIcon {
   font-size: 2rem;
-  color: light-dark(#dc2626, #e87272);
+  color: light-dark(#dc2626, color-mix(in srgb, #dc2626 30%, var(--msp-text)));
 }
 
 .subtitle {
@@ -975,7 +975,7 @@
   border-radius: 0.5rem;
   background-color: light-dark(#fef2f2, var(--msp-surface-2));
   border: 1px solid #fecaca;
-  color: light-dark(#b91c1c, #d98282);
+  color: light-dark(#b91c1c, color-mix(in srgb, #b91c1c 30%, var(--msp-text)));
   font-weight: 600;
   font-size: 0.9375rem;
 }
@@ -987,9 +987,9 @@
   padding: 0.75rem 1rem;
   margin-bottom: 1rem;
   border-radius: 0.5rem;
-  background-color: light-dark(#dcfce7, #415266);
+  background-color: light-dark(#dcfce7, color-mix(in srgb, #dcfce7 12%, var(--msp-surface)));
   border: 1px solid #86efac;
-  color: light-dark(#166534, #b2ccbc);
+  color: light-dark(#166534, color-mix(in srgb, #166534 30%, var(--msp-text)));
   font-weight: 600;
   font-size: 0.9375rem;
 }
@@ -1017,28 +1017,28 @@
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
-  color: light-dark(#b91c1c, #d98282);
+  color: light-dark(#b91c1c, color-mix(in srgb, #b91c1c 30%, var(--msp-text)));
 }
 
 .antispamLicenceBandeau .antispamLicenceExpiringSoon {
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
-  color: light-dark(#b45309, #cb8753);
+  color: light-dark(#b45309, color-mix(in srgb, #b45309 30%, var(--msp-text)));
 }
 
 .antispamLicenceBandeau .antispamLicenceNeutral {
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
-  color: light-dark(#64748b, #8b97a8);
+  color: light-dark(#64748b, color-mix(in srgb, #64748b 30%, var(--msp-text)));
 }
 
 .antispamLicenceBandeau .antispamLicenceOk {
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
-  color: light-dark(#166534, #73a385);
+  color: light-dark(#166534, color-mix(in srgb, #166534 30%, var(--msp-text)));
 }
 
 .antispamLicenceIcon {
@@ -1072,7 +1072,7 @@
   border-radius: 0.5rem;
   border: 1px solid light-dark(#e5e7eb, var(--msp-border));
   background-color: light-dark(#ffffff, var(--msp-surface));
-  color: light-dark(#374151, #91979f);
+  color: light-dark(#374151, color-mix(in srgb, #374151 30%, var(--msp-text)));
   position: sticky;
   top: 0;
   z-index: 20;
@@ -1091,14 +1091,14 @@
   gap: 0.4rem;
   font-size: 0.78rem;
   font-weight: 600;
-  color: light-dark(#6b7280, #9095a0);
+  color: light-dark(#6b7280, color-mix(in srgb, #6b7280 30%, var(--msp-text)));
   text-transform: uppercase;
   letter-spacing: 0.04em;
   flex-shrink: 0;
 }
 
 .backupAlertBarIcon {
-  color: light-dark(#2563eb, #6692f1);
+  color: light-dark(#2563eb, color-mix(in srgb, #2563eb 30%, var(--msp-text)));
   font-size: 1rem;
 }
 
@@ -1119,7 +1119,7 @@
   border-radius: 999px;
   border: 1.5px solid #d1d5db;
   background-color: light-dark(#f9fafb, var(--msp-surface));
-  color: light-dark(#374151, #91979f);
+  color: light-dark(#374151, color-mix(in srgb, #374151 30%, var(--msp-text)));
   font-size: 0.78rem;
   font-weight: 600;
   cursor: pointer;
@@ -1142,20 +1142,20 @@
 .backupAlertPillIssues.backupAlertPillActive,
 .backupAlertPillIssues:hover:not(:disabled) {
   border-color: #f59e0b;
-  background-color: light-dark(#fef3c7, #475161);
-  color: light-dark(#b45309, #e2bda0);
+  background-color: light-dark(#fef3c7, color-mix(in srgb, #fef3c7 12%, var(--msp-surface)));
+  color: light-dark(#b45309, color-mix(in srgb, #b45309 30%, var(--msp-text)));
 }
 
 .backupAlertPillCritical {
   border-color: #f87171;
-  color: light-dark(#dc2626, #e87272);
+  color: light-dark(#dc2626, color-mix(in srgb, #dc2626 30%, var(--msp-text)));
 }
 
 .backupAlertPillCritical.backupAlertPillActive,
 .backupAlertPillCritical:hover:not(:disabled) {
   border-color: #ef4444;
-  background-color: light-dark(#fee2e2, #474e65);
-  color: light-dark(#b91c1c, #e8b4b4);
+  background-color: light-dark(#fee2e2, color-mix(in srgb, #fee2e2 12%, var(--msp-surface)));
+  color: light-dark(#b91c1c, color-mix(in srgb, #b91c1c 30%, var(--msp-text)));
 }
 
 .backupAlertPillWarning {
@@ -1166,32 +1166,32 @@
 .backupAlertPillWarning.backupAlertPillActive,
 .backupAlertPillWarning:hover:not(:disabled) {
   border-color: #f59e0b;
-  background-color: light-dark(#fef3c7, #475161);
-  color: light-dark(#b45309, #e2bda0);
+  background-color: light-dark(#fef3c7, color-mix(in srgb, #fef3c7 12%, var(--msp-surface)));
+  color: light-dark(#b45309, color-mix(in srgb, #b45309 30%, var(--msp-text)));
 }
 
 .backupAlertPillOk {
   border-color: #86efac;
-  color: light-dark(#15803d, #5ba677);
+  color: light-dark(#15803d, color-mix(in srgb, #15803d 30%, var(--msp-text)));
 }
 
 .backupAlertPillOk.backupAlertPillActive,
 .backupAlertPillOk:hover:not(:disabled) {
   border-color: #22c55e;
-  background-color: light-dark(#dcfce7, #415266);
-  color: light-dark(#166534, #b2ccbc);
+  background-color: light-dark(#dcfce7, color-mix(in srgb, #dcfce7 12%, var(--msp-surface)));
+  color: light-dark(#166534, color-mix(in srgb, #166534 30%, var(--msp-text)));
 }
 
 .backupAlertPillInactive {
   border-color: #d1d5db;
-  color: light-dark(#4b5563, #9399a1);
+  color: light-dark(#4b5563, color-mix(in srgb, #4b5563 30%, var(--msp-text)));
 }
 
 .backupAlertPillInactive.backupAlertPillActive,
 .backupAlertPillInactive:hover:not(:disabled) {
   border-color: #9ca3af;
   background-color: light-dark(#f3f4f6, var(--msp-surface-2));
-  color: light-dark(#374151, #91979f);
+  color: light-dark(#374151, color-mix(in srgb, #374151 30%, var(--msp-text)));
 }
 
 .backupAlertPillClear {
@@ -1202,13 +1202,13 @@
   border: none;
   border-radius: 0.35rem;
   background-color: light-dark(#ffffff, var(--msp-surface));
-  color: light-dark(#6b7280, #9095a0);
+  color: light-dark(#6b7280, color-mix(in srgb, #6b7280 30%, var(--msp-text)));
   font-size: 0.75rem;
   cursor: pointer;
 }
 
 .backupAlertPillClear:hover {
-  color: light-dark(#111827, #94979e);
+  color: light-dark(#111827, color-mix(in srgb, #111827 30%, var(--msp-text)));
   background-color: light-dark(#f3f4f6, var(--msp-surface-2));
 }
 
@@ -1229,7 +1229,7 @@
   border-radius: 0.375rem;
   border: 1.5px solid #2563eb;
   background-color: light-dark(#eff6ff, var(--msp-surface-2));
-  color: light-dark(#1d4ed8, #7795e8);
+  color: light-dark(#1d4ed8, color-mix(in srgb, #1d4ed8 30%, var(--msp-text)));
   font-size: 0.78rem;
   font-weight: 600;
   cursor: pointer;
@@ -1237,26 +1237,26 @@
 }
 
 .backupAlertSyncBtn:hover:not(:disabled) {
-  background-color: light-dark(#dbeafe, #414f6a);
+  background-color: light-dark(#dbeafe, color-mix(in srgb, #dbeafe 12%, var(--msp-surface)));
 }
 
 .backupAlertSyncBtn:disabled {
   cursor: wait;
-  color: light-dark(#6b7280, #9095a0);
+  color: light-dark(#6b7280, color-mix(in srgb, #6b7280 30%, var(--msp-text)));
   border-color: #d1d5db;
   background-color: light-dark(#f3f4f6, var(--msp-surface-2));
 }
 
 .backupAlertHint {
   font-size: 0.75rem;
-  color: light-dark(#b45309, #cb8753);
+  color: light-dark(#b45309, color-mix(in srgb, #b45309 30%, var(--msp-text)));
   font-weight: 600;
   white-space: nowrap;
 }
 
 .backupAlertMeta {
   font-size: 0.72rem;
-  color: light-dark(#6b7280, #9095a0);
+  color: light-dark(#6b7280, color-mix(in srgb, #6b7280 30%, var(--msp-text)));
   white-space: nowrap;
 }
 
@@ -1275,7 +1275,7 @@
   border: 1px solid light-dark(#e5e7eb, var(--msp-border));
   border-radius: 0.5rem;
   background: light-dark(#f9fafb, var(--msp-surface));
-  color: light-dark(#374151, #91979f);
+  color: light-dark(#374151, color-mix(in srgb, #374151 30%, var(--msp-text)));
   font-size: 0.8125rem;
   font-weight: 600;
   cursor: pointer;
@@ -1301,20 +1301,20 @@
 }
 
 .jobStatusBadgeCritical {
-  background: light-dark(#fee2e2, #474e65);
-  color: light-dark(#b91c1c, #e8b4b4);
+  background: light-dark(#fee2e2, color-mix(in srgb, #fee2e2 12%, var(--msp-surface)));
+  color: light-dark(#b91c1c, color-mix(in srgb, #b91c1c 30%, var(--msp-text)));
   border: 1px solid #fca5a5;
 }
 
 .jobStatusBadgeWarning {
-  background: light-dark(#ffedd5, #475063);
-  color: light-dark(#c2410c, #e9bba8);
+  background: light-dark(#ffedd5, color-mix(in srgb, #ffedd5 12%, var(--msp-surface)));
+  color: light-dark(#c2410c, color-mix(in srgb, #c2410c 30%, var(--msp-text)));
   border: 1px solid #fdba74;
 }
 
 .jobStatusBadgeOk {
-  background: light-dark(#dcfce7, #415266);
-  color: light-dark(#166534, #b2ccbc);
+  background: light-dark(#dcfce7, color-mix(in srgb, #dcfce7 12%, var(--msp-surface)));
+  color: light-dark(#166534, color-mix(in srgb, #166534 30%, var(--msp-text)));
   border: 1px solid #86efac;
 }
 
@@ -1322,7 +1322,7 @@
 .jobStatusBadgeUnmapped,
 .jobStatusBadgeInactive {
   background: light-dark(#f3f4f6, var(--msp-surface-2));
-  color: light-dark(#6b7280, #9095a0);
+  color: light-dark(#6b7280, color-mix(in srgb, #6b7280 30%, var(--msp-text)));
   border: 1px solid #d1d5db;
 }
 
@@ -2055,7 +2055,7 @@
 .formGroup label {
   font-size: 0.875rem;
   font-weight: 500;
-  color: light-dark(#374151, #91979f);
+  color: light-dark(#374151, color-mix(in srgb, #374151 30%, var(--msp-text)));
 }
 
 .input {
@@ -2155,9 +2155,9 @@
 }
 
 .warningMessage {
-  background: light-dark(#fef3c7, #475161);
+  background: light-dark(#fef3c7, color-mix(in srgb, #fef3c7 12%, var(--msp-surface)));
   border: 1px solid #fbbf24;
-  color: light-dark(#92400e, #dbc0af);
+  color: light-dark(#92400e, color-mix(in srgb, #92400e 30%, var(--msp-text)));
   padding: 1rem;
   border-radius: 8px;
   margin-top: 1rem;
@@ -2190,10 +2190,10 @@
   align-items: center;
   gap: 0.5rem;
   padding: 1rem;
-  background: light-dark(#d1fae5, #3f5266);
-  border: 1px solid light-dark(#a7f3d0, #5c8686);
+  background: light-dark(#d1fae5, color-mix(in srgb, #d1fae5 12%, var(--msp-surface)));
+  border: 1px solid light-dark(#a7f3d0, color-mix(in srgb, #a7f3d0 45%, var(--msp-surface)));
   border-radius: 8px;
-  color: light-dark(#065f46, #adcac2);
+  color: light-dark(#065f46, color-mix(in srgb, #065f46 30%, var(--msp-text)));
   margin-bottom: 1.5rem;
 }
 
@@ -2202,10 +2202,10 @@
   align-items: center;
   gap: 0.5rem;
   padding: 1rem;
-  background: light-dark(#fee2e2, #474e65);
+  background: light-dark(#fee2e2, color-mix(in srgb, #fee2e2 12%, var(--msp-surface)));
   border: 1px solid #fecaca;
   border-radius: 8px;
-  color: light-dark(#991b1b, #e0baba);
+  color: light-dark(#991b1b, color-mix(in srgb, #991b1b 30%, var(--msp-text)));
   margin-bottom: 1.5rem;
 }
 
@@ -2247,7 +2247,7 @@
 .noResults {
   text-align: center;
   padding: 2rem !important;
-  color: light-dark(#6b7280, #9095a0);
+  color: light-dark(#6b7280, color-mix(in srgb, #6b7280 30%, var(--msp-text)));
 }
 
 .noResults svg {
@@ -2264,7 +2264,7 @@
 .pageInfo {
   font-size: 0.875rem;
   font-weight: 400;
-  color: light-dark(#6b7280, #9095a0);
+  color: light-dark(#6b7280, color-mix(in srgb, #6b7280 30%, var(--msp-text)));
   margin-left: 0.5rem;
 }
 
@@ -2287,7 +2287,7 @@
   border: 1px solid #d1d5db;
   border-radius: 8px;
   background: light-dark(#ffffff, var(--msp-surface));
-  color: light-dark(#374151, #91979f);
+  color: light-dark(#374151, color-mix(in srgb, #374151 30%, var(--msp-text)));
   font-size: 1rem;
   cursor: pointer;
   transition: all 0.2s;
@@ -2319,7 +2319,7 @@
   border: 1px solid #d1d5db;
   border-radius: 8px;
   background: light-dark(#ffffff, var(--msp-surface));
-  color: light-dark(#374151, #91979f);
+  color: light-dark(#374151, color-mix(in srgb, #374151 30%, var(--msp-text)));
   font-size: 0.875rem;
   font-weight: 500;
   cursor: pointer;
@@ -2347,13 +2347,13 @@
 
 .paginationEllipsis {
   padding: 0.5rem 0.25rem;
-  color: light-dark(#6b7280, #9095a0);
+  color: light-dark(#6b7280, color-mix(in srgb, #6b7280 30%, var(--msp-text)));
   font-size: 0.875rem;
 }
 
 .paginationInfo {
   margin-left: 1rem;
-  color: light-dark(#6b7280, #9095a0);
+  color: light-dark(#6b7280, color-mix(in srgb, #6b7280 30%, var(--msp-text)));
   font-size: 0.875rem;
   white-space: nowrap;
 }
@@ -2415,8 +2415,8 @@
 .score {
   display: inline-block;
   padding: 0.25rem 0.75rem;
-  background: light-dark(#d1fae5, #3f5266);
-  color: light-dark(#065f46, #adcac2);
+  background: light-dark(#d1fae5, color-mix(in srgb, #d1fae5 12%, var(--msp-surface)));
+  color: light-dark(#065f46, color-mix(in srgb, #065f46 30%, var(--msp-text)));
   border-radius: 6px;
   font-weight: 600;
 }
@@ -2424,8 +2424,8 @@
 .scoreMax {
   display: inline-block;
   padding: 0.25rem 0.75rem;
-  background: light-dark(#dbeafe, #414f6a);
-  color: light-dark(#1e40af, #b5c0e5);
+  background: light-dark(#dbeafe, color-mix(in srgb, #dbeafe 12%, var(--msp-surface)));
+  color: light-dark(#1e40af, color-mix(in srgb, #1e40af 30%, var(--msp-text)));
   border-radius: 6px;
   font-weight: 600;
 }
@@ -2488,7 +2488,7 @@
 
 .progressTextInside {
   font-size: 0.7rem;
-  color: light-dark(#1f2937, #9a9fa5);
+  color: light-dark(#1f2937, color-mix(in srgb, #1f2937 30%, var(--msp-text)));
   font-weight: 600;
   position: absolute;
   top: 50%;
@@ -2526,7 +2526,7 @@
 
 .licenseProgressText {
   font-size: 0.7rem;
-  color: light-dark(#1f2937, #9a9fa5);
+  color: light-dark(#1f2937, color-mix(in srgb, #1f2937 30%, var(--msp-text)));
   font-weight: 600;
   position: absolute;
   top: 50%;
@@ -3107,7 +3107,7 @@
   justify-content: center;
   border: 1px solid #d1d5db;
   background: light-dark(#ffffff, var(--msp-surface));
-  color: light-dark(#6b7280, #9095a0);
+  color: light-dark(#6b7280, color-mix(in srgb, #6b7280 30%, var(--msp-text)));
   transition:
     background-color 0.2s,
     color 0.2s,
@@ -3117,7 +3117,7 @@
 
 .iconSecondaryButton:hover {
   background: light-dark(#f3f4f6, var(--msp-surface-2));
-  color: light-dark(#374151, #91979f);
+  color: light-dark(#374151, color-mix(in srgb, #374151 30%, var(--msp-text)));
   border-color: #9ca3af;
   transform: translateY(-1px);
 }
@@ -3313,31 +3313,31 @@
 }
 
 .campaignStatus.statusen_preparation {
-  color: light-dark(#92400e, #be8c6e);
+  color: light-dark(#92400e, color-mix(in srgb, #92400e 30%, var(--msp-text)));
   background-color: rgba(245, 158, 11, 0.1);
   border: 1px solid #f59e0b;
 }
 
 .campaignStatus.statussuspendue {
-  color: light-dark(#1e40af, #8396d3);
+  color: light-dark(#1e40af, color-mix(in srgb, #1e40af 30%, var(--msp-text)));
   background-color: rgba(59, 130, 246, 0.1);
   border: 1px solid #3b82f6;
 }
 
 .campaignStatus.statusactive {
-  color: light-dark(#065f46, #6a9f90);
+  color: light-dark(#065f46, color-mix(in srgb, #065f46 30%, var(--msp-text)));
   background-color: rgba(16, 185, 129, 0.1);
   border: 1px solid #10b981;
 }
 
 .campaignStatus.statussuspendue {
-  color: light-dark(#991b1b, #c78282);
+  color: light-dark(#991b1b, color-mix(in srgb, #991b1b 30%, var(--msp-text)));
   background-color: rgba(239, 68, 68, 0.1);
   border: 1px solid #ef4444;
 }
 
 .campaignStatus.statusinactive {
-  color: light-dark(#374151, #91979f);
+  color: light-dark(#374151, color-mix(in srgb, #374151 30%, var(--msp-text)));
   background-color: rgba(107, 114, 128, 0.1);
   border: 1px solid #6b7280;
 }
@@ -3355,7 +3355,7 @@
 }
 
 .campaignDetails strong {
-  color: light-dark(#6b7280, #9095a0);
+  color: light-dark(#6b7280, color-mix(in srgb, #6b7280 30%, var(--msp-text)));
   min-width: 80px;
 }
 
@@ -3387,7 +3387,7 @@
 
 .actionButton.campaignAction.delete {
   background: rgba(220, 38, 38, 0.1);
-  color: light-dark(#dc2626, #e87272);
+  color: light-dark(#dc2626, color-mix(in srgb, #dc2626 30%, var(--msp-text)));
   border: 1px solid rgba(220, 38, 38, 0.3);
   font-size: 1.25rem;
 }
@@ -3408,31 +3408,31 @@
 }
 
 .statusBadge.statusen_preparation {
-  color: light-dark(#92400e, #be8c6e);
+  color: light-dark(#92400e, color-mix(in srgb, #92400e 30%, var(--msp-text)));
   background-color: rgba(245, 158, 11, 0.1);
   border: 1px solid #f59e0b;
 }
 
 .statusBadge.statussuspendue {
-  color: light-dark(#1e40af, #8396d3);
+  color: light-dark(#1e40af, color-mix(in srgb, #1e40af 30%, var(--msp-text)));
   background-color: rgba(59, 130, 246, 0.1);
   border: 1px solid #3b82f6;
 }
 
 .statusBadge.statusactive {
-  color: light-dark(#065f46, #6a9f90);
+  color: light-dark(#065f46, color-mix(in srgb, #065f46 30%, var(--msp-text)));
   background-color: rgba(16, 185, 129, 0.1);
   border: 1px solid #10b981;
 }
 
 .statusBadge.statussuspendue {
-  color: light-dark(#991b1b, #c78282);
+  color: light-dark(#991b1b, color-mix(in srgb, #991b1b 30%, var(--msp-text)));
   background-color: rgba(239, 68, 68, 0.1);
   border: 1px solid #ef4444;
 }
 
 .statusBadge.statusinactive {
-  color: light-dark(#374151, #91979f);
+  color: light-dark(#374151, color-mix(in srgb, #374151 30%, var(--msp-text)));
   background-color: rgba(107, 114, 128, 0.1);
   border: 1px solid #6b7280;
 }
@@ -3478,7 +3478,7 @@
 .loadingState {
   text-align: center;
   padding: 3rem 1rem;
-  color: light-dark(#6b7280, #9095a0);
+  color: light-dark(#6b7280, color-mix(in srgb, #6b7280 30%, var(--msp-text)));
 }
 
 .loadingIcon {
@@ -3535,7 +3535,7 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  color: light-dark(#6b7280, #9095a0);
+  color: light-dark(#6b7280, color-mix(in srgb, #6b7280 30%, var(--msp-text)));
   font-size: 1.25rem;
   padding: 0;
   transition:
@@ -3547,7 +3547,7 @@
 
 .closeButton:hover {
   background: light-dark(#f3f4f6, var(--msp-surface-2));
-  color: light-dark(#374151, #91979f);
+  color: light-dark(#374151, color-mix(in srgb, #374151 30%, var(--msp-text)));
   border-color: #9ca3af;
   transform: translateY(-1px);
 }
@@ -3579,7 +3579,7 @@
 .fieldLabel {
   font-size: 0.875rem;
   font-weight: 500;
-  color: light-dark(#374151, #91979f);
+  color: light-dark(#374151, color-mix(in srgb, #374151 30%, var(--msp-text)));
 }
 
 .fieldInput,
@@ -3626,7 +3626,7 @@
   border: 1px solid #d1d5db;
   border-radius: 8px;
   background: light-dark(#ffffff, var(--msp-surface));
-  color: light-dark(#374151, #91979f);
+  color: light-dark(#374151, color-mix(in srgb, #374151 30%, var(--msp-text)));
   font-size: 0.875rem;
   font-weight: 500;
   cursor: pointer;

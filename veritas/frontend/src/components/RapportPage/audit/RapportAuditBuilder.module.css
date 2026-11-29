@@ -137,7 +137,7 @@
 }
 
 .iconBtn:hover {
-  color: light-dark(#b91c1c, #d98282);
+  color: light-dark(#b91c1c, color-mix(in srgb, #b91c1c 30%, var(--msp-text)));
   background: rgba(185, 28, 28, 0.08);
 }
 
@@ -254,7 +254,7 @@
 .statusChip_ok {
   border-color: color-mix(in srgb, #27ae60 55%, var(--msp-border, #c5d0df));
   background: color-mix(in srgb, #27ae60 14%, var(--msp-surface, #fff));
-  color: light-dark(#168a3c, #50a76d);
+  color: light-dark(#168a3c, color-mix(in srgb, #168a3c 30%, var(--msp-text)));
 }
 
 .statusChip_watch {
@@ -266,13 +266,13 @@
 .statusChip_critical {
   border-color: color-mix(in srgb, #c0392b 55%, var(--msp-border, #c5d0df));
   background: color-mix(in srgb, #c0392b 12%, var(--msp-surface, #fff));
-  color: light-dark(#c0392b, #d67e75);
+  color: light-dark(#c0392b, color-mix(in srgb, #c0392b 30%, var(--msp-text)));
 }
 
 .statusChip_na {
   border-color: color-mix(in srgb, #64748b 45%, var(--msp-border, #c5d0df));
   background: color-mix(in srgb, #64748b 10%, var(--msp-surface, #fff));
-  color: light-dark(#475569, #9199a5);
+  color: light-dark(#475569, color-mix(in srgb, #475569 30%, var(--msp-text)));
 }
 
 .subsectionTextarea {

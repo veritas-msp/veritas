@@ -418,17 +418,17 @@
 
 .statusOk {
   background: rgba(22, 163, 74, 0.12);
-  color: light-dark(#15803d, #5ba677);
+  color: light-dark(#15803d, color-mix(in srgb, #15803d 30%, var(--msp-text)));
 }
 
 .statusError {
   background: rgba(220, 38, 38, 0.12);
-  color: light-dark(#b91c1c, #d98282);
+  color: light-dark(#b91c1c, color-mix(in srgb, #b91c1c 30%, var(--msp-text)));
 }
 
 .statusLoading {
   background: rgba(43, 95, 171, 0.1);
-  color: light-dark(#2b5fab, #7597c8);
+  color: light-dark(#2b5fab, color-mix(in srgb, #2b5fab 30%, var(--msp-text)));
 }
 
 .statsGrid {
@@ -558,14 +558,14 @@
   display: block;
   margin: 0 0 4px;
   font-size: 0.86rem;
-  color: light-dark(#92400e, #be8c6e);
+  color: light-dark(#92400e, color-mix(in srgb, #92400e 30%, var(--msp-text)));
 }
 
 .dbWarningText {
   margin: 0;
   font-size: 0.82rem;
   line-height: 1.5;
-  color: light-dark(#a16207, #bd9151);
+  color: light-dark(#a16207, color-mix(in srgb, #a16207 30%, var(--msp-text)));
 }
 
 .connectionActions {
@@ -620,11 +620,11 @@
 }
 
 .veritasCheckOk {
-  color: light-dark(#15803d, #5ba677);
+  color: light-dark(#15803d, color-mix(in srgb, #15803d 30%, var(--msp-text)));
 }
 
 .veritasCheckFail {
-  color: light-dark(#b91c1c, #d98282);
+  color: light-dark(#b91c1c, color-mix(in srgb, #b91c1c 30%, var(--msp-text)));
 }
 
 .veritasTableCode {
@@ -821,13 +821,13 @@
 .collectorStatPctOk {
   font-size: 0.74rem;
   font-weight: 650;
-  color: light-dark(#15803d, #5ba677);
+  color: light-dark(#15803d, color-mix(in srgb, #15803d 30%, var(--msp-text)));
 }
 
 .collectorStatPctWarn {
   font-size: 0.74rem;
   font-weight: 650;
-  color: light-dark(#b45309, #cb8753);
+  color: light-dark(#b45309, color-mix(in srgb, #b45309 30%, var(--msp-text)));
 }
 
 .collectorCardActions {

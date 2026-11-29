@@ -1849,7 +1849,7 @@
 
 :global(html[data-uikit-theme="dark"]) .backToTop:hover {
   background: var(--msp-accent-fill, var(--msp-accent));
-  color: light-dark(#0b1220, #91949b);
+  color: light-dark(#0b1220, color-mix(in srgb, #0b1220 30%, var(--msp-text)));
   box-shadow: 0 8px 24px rgba(90, 157, 224, 0.35);
 }
 
@@ -1862,7 +1862,7 @@
 
 :global(html[data-uikit-theme="dark"]) .backToTop:hover {
   background: #5a9de0;
-  color: light-dark(#0b1220, #91949b);
+  color: light-dark(#0b1220, color-mix(in srgb, #0b1220 30%, var(--msp-text)));
   box-shadow: 0 8px 24px rgba(90, 157, 224, 0.3);
 }
 

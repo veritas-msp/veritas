@@ -386,27 +386,27 @@
 
 .badgeInvoice {
   background: rgba(234, 88, 12, 0.12);
-  color: light-dark(#c2410c, #d78461);
+  color: light-dark(#c2410c, color-mix(in srgb, #c2410c 30%, var(--msp-text)));
 }
 
 .badgeMedia {
   background: rgba(139, 92, 246, 0.12);
-  color: light-dark(#6d28d9, #af89ea);
+  color: light-dark(#6d28d9, color-mix(in srgb, #6d28d9 30%, var(--msp-text)));
 }
 
 .badgeNetwork {
   background: rgba(14, 165, 233, 0.12);
-  color: light-dark(#0369a1, #5b9ec2);
+  color: light-dark(#0369a1, color-mix(in srgb, #0369a1 30%, var(--msp-text)));
 }
 
 .badgeContract {
   background: rgba(43, 95, 171, 0.12);
-  color: light-dark(#1a3d75, #8d9eba);
+  color: light-dark(#1a3d75, color-mix(in srgb, #1a3d75 30%, var(--msp-text)));
 }
 
 .badgeReport {
   background: rgba(16, 185, 129, 0.12);
-  color: light-dark(#047857, #5ca792);
+  color: light-dark(#047857, color-mix(in srgb, #047857 30%, var(--msp-text)));
 }
 
 .rowActions {
@@ -441,7 +441,7 @@
 
 .iconActionDanger:hover {
   background: rgba(220, 38, 38, 0.08);
-  color: light-dark(#dc2626, #e87272);
+  color: light-dark(#dc2626, color-mix(in srgb, #dc2626 30%, var(--msp-text)));
 }
 
 .modalOverlay {

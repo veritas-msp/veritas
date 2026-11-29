@@ -974,19 +974,19 @@
 .embeddedMonitorPillIssues.embeddedMonitorPillActive {
   border-color: #f59e0b;
   background: rgba(245, 158, 11, 0.12);
-  color: light-dark(#b45309, #cb8753);
+  color: light-dark(#b45309, color-mix(in srgb, #b45309 30%, var(--msp-text)));
 }
 
 .embeddedMonitorPillCritical.embeddedMonitorPillActive {
   border-color: #ef4444;
   background: rgba(239, 68, 68, 0.1);
-  color: light-dark(#dc2626, #e87272);
+  color: light-dark(#dc2626, color-mix(in srgb, #dc2626 30%, var(--msp-text)));
 }
 
 .embeddedMonitorPillWarning.embeddedMonitorPillActive {
   border-color: #eab308;
   background: rgba(234, 179, 8, 0.12);
-  color: light-dark(#a16207, #bd9151);
+  color: light-dark(#a16207, color-mix(in srgb, #a16207 30%, var(--msp-text)));
 }
 
 .embeddedMonitorClear {
@@ -1110,7 +1110,7 @@
 
 .embeddedTableFilterHint {
   font-size: 0.7rem;
-  color: light-dark(#b45309, #cb8753);
+  color: light-dark(#b45309, color-mix(in srgb, #b45309 30%, var(--msp-text)));
   background: rgba(245, 158, 11, 0.1);
   border: 1px solid rgba(245, 158, 11, 0.25);
   border-radius: 999px;
@@ -1634,7 +1634,7 @@
 }
 
 .tableHeader .titleIconInfra {
-  color: light-dark(#2563eb, #6692f1);
+  color: light-dark(#2563eb, color-mix(in srgb, #2563eb 30%, var(--msp-text)));
 }
 
 .tableActions {
@@ -1735,7 +1735,7 @@
   border-radius: 999px;
   border: 1.5px solid #d1d5db;
   background-color: light-dark(#f9fafb, var(--msp-surface));
-  color: light-dark(#374151, #91979f);
+  color: light-dark(#374151, color-mix(in srgb, #374151 30%, var(--msp-text)));
   font-size: 0.78rem;
   font-weight: 600;
   cursor: pointer;
@@ -1758,20 +1758,20 @@
 .mkAlertPillIssues.mkAlertPillActive,
 .mkAlertPillIssues:hover:not(:disabled) {
   border-color: #f59e0b;
-  background-color: light-dark(#fef3c7, #475161);
-  color: light-dark(#b45309, #e2bda0);
+  background-color: light-dark(#fef3c7, color-mix(in srgb, #fef3c7 12%, var(--msp-surface)));
+  color: light-dark(#b45309, color-mix(in srgb, #b45309 30%, var(--msp-text)));
 }
 
 .mkAlertPillCritical {
   border-color: #f87171;
-  color: light-dark(#dc2626, #e87272);
+  color: light-dark(#dc2626, color-mix(in srgb, #dc2626 30%, var(--msp-text)));
 }
 
 .mkAlertPillCritical.mkAlertPillActive,
 .mkAlertPillCritical:hover:not(:disabled) {
   border-color: #ef4444;
-  background-color: light-dark(#fee2e2, #474e65);
-  color: light-dark(#b91c1c, #e8b4b4);
+  background-color: light-dark(#fee2e2, color-mix(in srgb, #fee2e2 12%, var(--msp-surface)));
+  color: light-dark(#b91c1c, color-mix(in srgb, #b91c1c 30%, var(--msp-text)));
 }
 
 .mkAlertPillWarning {
@@ -1782,8 +1782,8 @@
 .mkAlertPillWarning.mkAlertPillActive,
 .mkAlertPillWarning:hover:not(:disabled) {
   border-color: #f59e0b;
-  background-color: light-dark(#fef3c7, #475161);
-  color: light-dark(#b45309, #e2bda0);
+  background-color: light-dark(#fef3c7, color-mix(in srgb, #fef3c7 12%, var(--msp-surface)));
+  color: light-dark(#b45309, color-mix(in srgb, #b45309 30%, var(--msp-text)));
 }
 
 .mkAlertPillClear {
@@ -1821,7 +1821,7 @@
   border-radius: 0.375rem;
   border: 1.5px solid #0d9488;
   background-color: light-dark(#ecfdf5, var(--msp-surface));
-  color: light-dark(#0f766e, #63a6a1);
+  color: light-dark(#0f766e, color-mix(in srgb, #0f766e 30%, var(--msp-text)));
   font-size: 0.78rem;
   font-weight: 600;
   cursor: pointer;
@@ -1832,13 +1832,13 @@
 }
 
 .mkAlertSyncBtn:hover:not(:disabled) {
-  background-color: light-dark(#d1fae5, #3f5266);
+  background-color: light-dark(#d1fae5, color-mix(in srgb, #d1fae5 12%, var(--msp-surface)));
   border-color: #0f766e;
 }
 
 .mkAlertSyncBtn:disabled {
   cursor: wait;
-  color: light-dark(#6b7280, #9095a0);
+  color: light-dark(#6b7280, color-mix(in srgb, #6b7280 30%, var(--msp-text)));
   border-color: #d1d5db;
   background-color: light-dark(#f3f4f6, var(--msp-surface-2));
 }
@@ -1858,7 +1858,7 @@
 
 .mkAlertHint {
   font-size: 0.75rem;
-  color: light-dark(#b45309, #cb8753);
+  color: light-dark(#b45309, color-mix(in srgb, #b45309 30%, var(--msp-text)));
   font-weight: 600;
   white-space: nowrap;
 }
@@ -2612,7 +2612,7 @@
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  color: light-dark(#c2410c, #d78461);
+  color: light-dark(#c2410c, color-mix(in srgb, #c2410c 30%, var(--msp-text)));
 }
 
 .statusMaintenance {
@@ -3621,7 +3621,7 @@
 .anydeskGlobalButtonActive {
   background-color: #15d1a0;
   border-color: #15d1a0;
-  color: light-dark(#0f172a, #93979f);
+  color: light-dark(#0f172a, color-mix(in srgb, #0f172a 30%, var(--msp-text)));
 }
 
 .anydeskGlobalButtonActive:hover {
@@ -3632,7 +3632,7 @@
 .anydeskGlobalButtonDisabled {
   background-color: #1f2937;
   border-color: #374151;
-  color: light-dark(#6b7280, #9095a0);
+  color: light-dark(#6b7280, color-mix(in srgb, #6b7280 30%, var(--msp-text)));
   cursor: not-allowed;
   opacity: 0.6;
 }
@@ -3654,7 +3654,7 @@
 .anydeskActionButtonActive {
   background-color: #15d1a0;
   border-color: #15d1a0;
-  color: light-dark(#0f172a, #93979f);
+  color: light-dark(#0f172a, color-mix(in srgb, #0f172a 30%, var(--msp-text)));
 }
 
 .anydeskActionButtonActive:hover {
@@ -3665,7 +3665,7 @@
 .anydeskActionButtonDisabled {
   background-color: #1f2937;
   border-color: #374151;
-  color: light-dark(#6b7280, #9095a0);
+  color: light-dark(#6b7280, color-mix(in srgb, #6b7280 30%, var(--msp-text)));
   cursor: not-allowed;
   opacity: 0.5;
 }
@@ -3805,7 +3805,7 @@
   border-radius: 0.375rem;
   border: 1px solid var(--border-primary, #2a2a4a);
   background-color: #e5e7eb;
-  color: light-dark(#374151, #91979f);
+  color: light-dark(#374151, color-mix(in srgb, #374151 30%, var(--msp-text)));
   cursor: pointer;
   display: flex;
   align-items: center;
@@ -3820,7 +3820,7 @@
 
 .backToTopButton:hover {
   background-color: #d1d5db;
-  color: light-dark(#1f2937, #9a9fa5);
+  color: light-dark(#1f2937, color-mix(in srgb, #1f2937 30%, var(--msp-text)));
   transform: translateY(-2px);
 }
 

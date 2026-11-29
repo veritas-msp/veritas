@@ -313,7 +313,7 @@
 .leftVersionMeta {
   margin: 0;
   font-size: 0.72rem;
-  color: light-dark(#5a7290, #8c9cb1);
+  color: light-dark(#5a7290, color-mix(in srgb, #5a7290 30%, var(--msp-text)));
   font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
   letter-spacing: 0.05em;
 }
@@ -500,7 +500,7 @@
 
 .backBtn:hover:not(:disabled) {
   background: color-mix(in srgb, var(--login-accent, #2b5fab) 10%, transparent);
-  color: light-dark(#1a3f7a, #8195b6);
+  color: light-dark(#1a3f7a, color-mix(in srgb, #1a3f7a 30%, var(--msp-text)));
 }
 
 .backBtn:disabled {
@@ -616,7 +616,7 @@
   font-size: 5px;
   font-weight: 600;
   letter-spacing: 0.02em;
-  color: light-dark(#5b6d82, #8c99a8);
+  color: light-dark(#5b6d82, color-mix(in srgb, #5b6d82 30%, var(--msp-text)));
   text-transform: uppercase;
 }
 
@@ -638,7 +638,7 @@
   font-weight: 700;
   font-family: ui-monospace, "Cascadia Code", "Segoe UI Mono", monospace;
   letter-spacing: 0;
-  color: light-dark(#10233c, #939ca7);
+  color: light-dark(#10233c, color-mix(in srgb, #10233c 30%, var(--msp-text)));
   opacity: 0;
   transform: translateY(4px);
   animation: mfaDigitIn 2.8s ease-in-out infinite;
@@ -1259,7 +1259,7 @@
   justify-content: center;
   gap: 16px;
   background: light-dark(#f4f6fa, var(--msp-surface-2));
-  color: light-dark(#5a6a7a, #8c97a2);
+  color: light-dark(#5a6a7a, color-mix(in srgb, #5a6a7a 30%, var(--msp-text)));
   font-family: var(
     --msp-font,
     "SF Pro Text",

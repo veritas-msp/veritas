@@ -222,7 +222,7 @@
 }
 
 .taskMetaPillWarn {
-  color: light-dark(#b45309, #cb8753);
+  color: light-dark(#b45309, color-mix(in srgb, #b45309 30%, var(--msp-text)));
   background: rgba(251, 191, 36, 0.14);
 }
 

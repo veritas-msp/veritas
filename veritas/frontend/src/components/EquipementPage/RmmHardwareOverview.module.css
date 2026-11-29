@@ -105,17 +105,17 @@
 
 .resourceIcon_cpu {
   background: color-mix(in srgb, #2563eb 14%, transparent);
-  color: light-dark(#1d4ed8, #7795e8);
+  color: light-dark(#1d4ed8, color-mix(in srgb, #1d4ed8 30%, var(--msp-text)));
 }
 
 .resourceIcon_ram {
   background: color-mix(in srgb, #7c3aed 14%, transparent);
-  color: light-dark(#6d28d9, #af89ea);
+  color: light-dark(#6d28d9, color-mix(in srgb, #6d28d9 30%, var(--msp-text)));
 }
 
 .resourceIcon_storage {
   background: color-mix(in srgb, #0d9488 14%, transparent);
-  color: light-dark(#0f766e, #63a6a1);
+  color: light-dark(#0f766e, color-mix(in srgb, #0f766e 30%, var(--msp-text)));
 }
 
 .resourceIcon svg {
@@ -348,12 +348,12 @@
 
 .cyberIcon_warn {
   background: color-mix(in srgb, #b45309 14%, transparent);
-  color: light-dark(#b45309, #cb8753);
+  color: light-dark(#b45309, color-mix(in srgb, #b45309 30%, var(--msp-text)));
 }
 
 .cyberIcon_bad {
   background: color-mix(in srgb, #b91c1c 12%, transparent);
-  color: light-dark(#b91c1c, #d98282);
+  color: light-dark(#b91c1c, color-mix(in srgb, #b91c1c 30%, var(--msp-text)));
 }
 
 .cyberBody {
@@ -678,7 +678,7 @@
 }
 
 .scoreAsideCheck_bad .scoreAsideCheckIcon {
-  color: light-dark(#b42318, #d68680);
+  color: light-dark(#b42318, color-mix(in srgb, #b42318 30%, var(--msp-text)));
 }
 
 .scoreAsideCheckBody {
@@ -712,7 +712,7 @@
 }
 
 .scoreAsideCheck_bad .scoreAsideCheckStatus {
-  color: light-dark(#b42318, #d68680);
+  color: light-dark(#b42318, color-mix(in srgb, #b42318 30%, var(--msp-text)));
 }
 
 .scoreAsideEmpty {
@@ -765,12 +765,12 @@
 
 .scoreBanner_warn .scoreBannerGrade {
   background: color-mix(in srgb, #d97706 16%, transparent);
-  color: light-dark(#b45309, #cb8753);
+  color: light-dark(#b45309, color-mix(in srgb, #b45309 30%, var(--msp-text)));
 }
 
 .scoreBanner_critical .scoreBannerGrade {
   background: color-mix(in srgb, #b42318 12%, transparent);
-  color: light-dark(#b42318, #d68680);
+  color: light-dark(#b42318, color-mix(in srgb, #b42318 30%, var(--msp-text)));
 }
 
 .scoreBannerScoreBody {

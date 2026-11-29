@@ -156,13 +156,13 @@
 
 .chip:hover {
   border-color: #76b900;
-  color: light-dark(#4d7a00, #82a24d);
+  color: light-dark(#4d7a00, color-mix(in srgb, #4d7a00 30%, var(--msp-text)));
 }
 
 .chipActive {
   border-color: #76b900;
   background: rgba(118, 185, 0, 0.12);
-  color: light-dark(#3f6400, #8ca266);
+  color: light-dark(#3f6400, color-mix(in srgb, #3f6400 30%, var(--msp-text)));
 }
 
 .chipCount {
@@ -183,7 +183,7 @@
   margin: 0 0 0.5rem;
   font-size: 0.75rem;
   font-weight: 700;
-  color: light-dark(#4d7a00, #82a24d);
+  color: light-dark(#4d7a00, color-mix(in srgb, #4d7a00 30%, var(--msp-text)));
 }
 
 .suggestionList {

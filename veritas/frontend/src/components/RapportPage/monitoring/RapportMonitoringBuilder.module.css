@@ -78,7 +78,7 @@
   border-radius: 10px;
   border: 1px solid rgba(21, 209, 160, 0.45);
   background: #15d1a0;
-  color: light-dark(#0f172a, #93979f);
+  color: light-dark(#0f172a, color-mix(in srgb, #0f172a 30%, var(--msp-text)));
   font: inherit;
   font-size: 0.84rem;
   font-weight: 650;
@@ -173,7 +173,7 @@
 .stepChipActive {
   border-color: #10b981;
   background: rgba(16, 185, 129, 0.08);
-  color: light-dark(#065f46, #6a9f90);
+  color: light-dark(#065f46, color-mix(in srgb, #065f46 30%, var(--msp-text)));
 }
 
 .stepChipSummary {
@@ -190,7 +190,7 @@
   justify-content: center;
   font-size: 0.75rem;
   background: light-dark(#f3f4f6, var(--msp-surface-2));
-  color: light-dark(#4b5563, #9399a1);
+  color: light-dark(#4b5563, color-mix(in srgb, #4b5563 30%, var(--msp-text)));
 }
 
 .stepChipActive .stepChipIndex {
@@ -417,7 +417,7 @@
   font-weight: 700;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: light-dark(#0f766e, #63a6a1);
+  color: light-dark(#0f766e, color-mix(in srgb, #0f766e 30%, var(--msp-text)));
 }
 
 .summaryClientTitle {
@@ -476,7 +476,7 @@
 
 .summaryTocLink:hover {
   border-color: #0f766e;
-  color: light-dark(#0f766e, #63a6a1);
+  color: light-dark(#0f766e, color-mix(in srgb, #0f766e 30%, var(--msp-text)));
 }
 
 .summaryExportRoot {
@@ -502,7 +502,7 @@
   font-size: 0.75rem;
   font-weight: 750;
   letter-spacing: 0.08em;
-  color: light-dark(#6b7280, #9095a0);
+  color: light-dark(#6b7280, color-mix(in srgb, #6b7280 30%, var(--msp-text)));
   padding-top: 0.35rem;
 }
 
@@ -526,28 +526,28 @@
   border-bottom-color: #1d4ed8;
 }
 .summaryChapterInfra .summaryChapterKicker {
-  color: light-dark(#1d4ed8, #7795e8);
+  color: light-dark(#1d4ed8, color-mix(in srgb, #1d4ed8 30%, var(--msp-text)));
 }
 
 .summaryChapterCyber .summaryChapterHead {
   border-bottom-color: #b91c1c;
 }
 .summaryChapterCyber .summaryChapterKicker {
-  color: light-dark(#b91c1c, #d98282);
+  color: light-dark(#b91c1c, color-mix(in srgb, #b91c1c 30%, var(--msp-text)));
 }
 
 .summaryChapterServices .summaryChapterHead {
   border-bottom-color: #7c3aed;
 }
 .summaryChapterServices .summaryChapterKicker {
-  color: light-dark(#7c3aed, #aa7ff3);
+  color: light-dark(#7c3aed, color-mix(in srgb, #7c3aed 30%, var(--msp-text)));
 }
 
 .summaryChapterSupport .summaryChapterHead {
   border-bottom-color: #0f766e;
 }
 .summaryChapterSupport .summaryChapterKicker {
-  color: light-dark(#0f766e, #63a6a1);
+  color: light-dark(#0f766e, color-mix(in srgb, #0f766e 30%, var(--msp-text)));
 }
 
 .summaryChapterNotes .summaryChapterHead {
@@ -585,49 +585,49 @@
     border-color 0.15s ease;
   border: none;
   background: transparent;
-  color: light-dark(#6b7280, #9095a0);
+  color: light-dark(#6b7280, color-mix(in srgb, #6b7280 30%, var(--msp-text)));
   margin: 0 0.75rem;
   border-bottom: 2px solid transparent;
 }
 
 .summaryTabInfra {
-  color: light-dark(#1d4ed8, #7795e8);
+  color: light-dark(#1d4ed8, color-mix(in srgb, #1d4ed8 30%, var(--msp-text)));
 }
 
 .summaryTabInfra.summaryTabActive {
-  color: light-dark(#1d4ed8, #7795e8);
+  color: light-dark(#1d4ed8, color-mix(in srgb, #1d4ed8 30%, var(--msp-text)));
   border-bottom-color: #1d4ed8;
 }
 
 .summaryTabCyber {
-  color: light-dark(#b91c1c, #d98282);
+  color: light-dark(#b91c1c, color-mix(in srgb, #b91c1c 30%, var(--msp-text)));
 }
 
 .summaryTabCyber.summaryTabActive {
-  color: light-dark(#b91c1c, #d98282);
+  color: light-dark(#b91c1c, color-mix(in srgb, #b91c1c 30%, var(--msp-text)));
   border-bottom-color: #b91c1c;
 }
 
 .summaryTabServices {
-  color: light-dark(#7c3aed, #aa7ff3);
+  color: light-dark(#7c3aed, color-mix(in srgb, #7c3aed 30%, var(--msp-text)));
 }
 
 .summaryTabServices.summaryTabActive {
-  color: light-dark(#7c3aed, #aa7ff3);
+  color: light-dark(#7c3aed, color-mix(in srgb, #7c3aed 30%, var(--msp-text)));
   border-bottom-color: #7c3aed;
 }
 
 .summaryTabSupport {
-  color: light-dark(#0f766e, #63a6a1);
+  color: light-dark(#0f766e, color-mix(in srgb, #0f766e 30%, var(--msp-text)));
 }
 
 .summaryTabSupport.summaryTabActive {
-  color: light-dark(#0f766e, #63a6a1);
+  color: light-dark(#0f766e, color-mix(in srgb, #0f766e 30%, var(--msp-text)));
   border-bottom-color: #0f766e;
 }
 
 .summaryTab:hover {
-  color: light-dark(#374151, #91979f);
+  color: light-dark(#374151, color-mix(in srgb, #374151 30%, var(--msp-text)));
 }
 
 .summaryTabActive {
@@ -644,20 +644,20 @@
 }
 
 .summaryReportInfra {
-  color: light-dark(#1d4ed8, #7795e8);
+  color: light-dark(#1d4ed8, color-mix(in srgb, #1d4ed8 30%, var(--msp-text)));
   margin-top: 0.35rem;
 }
 
 .summaryReportCyber {
-  color: light-dark(#b91c1c, #d98282);
+  color: light-dark(#b91c1c, color-mix(in srgb, #b91c1c 30%, var(--msp-text)));
 }
 
 .summaryReportServices {
-  color: light-dark(#7c3aed, #aa7ff3);
+  color: light-dark(#7c3aed, color-mix(in srgb, #7c3aed 30%, var(--msp-text)));
 }
 
 .summaryReportSupport {
-  color: light-dark(#0f766e, #63a6a1);
+  color: light-dark(#0f766e, color-mix(in srgb, #0f766e 30%, var(--msp-text)));
 }
 
 .summaryReportWrapper {
@@ -679,7 +679,7 @@
 }
 
 .timelineSectionServices .timelineIcon svg {
-  color: light-dark(#8b5cf6, #a885f8) !important;
+  color: light-dark(#8b5cf6, color-mix(in srgb, #8b5cf6 30%, var(--msp-text))) !important;
   fill: #8b5cf6 !important;
 }
 
@@ -705,7 +705,7 @@
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  color: light-dark(#4b5563, #9399a1);
+  color: light-dark(#4b5563, color-mix(in srgb, #4b5563 30%, var(--msp-text)));
   font-size: 1.1rem;
   z-index: 30;
 }
@@ -901,7 +901,7 @@
   border: none;
 
   background-color: #15d1a0;
-  color: light-dark(#0f172a, #93979f);
+  color: light-dark(#0f172a, color-mix(in srgb, #0f172a 30%, var(--msp-text)));
   font-size: 0.8rem;
   cursor: pointer;
 }
@@ -1697,7 +1697,7 @@
 }
 
 .storageUsageRemainCrit {
-  color: light-dark(#dc2626, #e87272);
+  color: light-dark(#dc2626, color-mix(in srgb, #dc2626 30%, var(--msp-text)));
 }
 
 .storageUsageBar {
@@ -1752,7 +1752,7 @@
 }
 
 .monitoringBtnOk {
-  color: light-dark(#047857, #5ca792) !important;
+  color: light-dark(#047857, color-mix(in srgb, #047857 30%, var(--msp-text))) !important;
   border-color: #10b981 !important;
   background-color: light-dark(#ecfdf5, var(--msp-surface)) !important;
 }
@@ -1764,7 +1764,7 @@
 }
 
 .monitoringBtnWarn {
-  color: light-dark(#b45309, #cb8753) !important;
+  color: light-dark(#b45309, color-mix(in srgb, #b45309 30%, var(--msp-text))) !important;
   border-color: #f59e0b !important;
   background-color: light-dark(#fffbeb, var(--msp-surface)) !important;
 }
@@ -1776,7 +1776,7 @@
 }
 
 .monitoringBtnCritical {
-  color: light-dark(#b91c1c, #d98282) !important;
+  color: light-dark(#b91c1c, color-mix(in srgb, #b91c1c 30%, var(--msp-text))) !important;
   border-color: #ef4444 !important;
   background-color: light-dark(#fef2f2, var(--msp-surface-2)) !important;
 }
@@ -1919,7 +1919,7 @@
 
 .insightCount_ticket {
   background: light-dark(#fef2f2, var(--msp-surface-2));
-  color: light-dark(#b91c1c, #d98282);
+  color: light-dark(#b91c1c, color-mix(in srgb, #b91c1c 30%, var(--msp-text)));
 }
 
 .insightCountButton {
@@ -1950,7 +1950,7 @@
 
 .insightCount_alert {
   background: light-dark(#fff7ed, var(--msp-surface));
-  color: light-dark(#c2410c, #d78461);
+  color: light-dark(#c2410c, color-mix(in srgb, #c2410c 30%, var(--msp-text)));
 }
 
 .insightSupervision {
@@ -1965,22 +1965,22 @@
 
 .insightSupervision_ok {
   background: light-dark(#ecfdf5, var(--msp-surface));
-  color: light-dark(#047857, #5ca792);
+  color: light-dark(#047857, color-mix(in srgb, #047857 30%, var(--msp-text)));
 }
 
 .insightSupervision_warn {
   background: light-dark(#fffbeb, var(--msp-surface));
-  color: light-dark(#b45309, #cb8753);
+  color: light-dark(#b45309, color-mix(in srgb, #b45309 30%, var(--msp-text)));
 }
 
 .insightSupervision_critical {
   background: light-dark(#fef2f2, var(--msp-surface-2));
-  color: light-dark(#b91c1c, #d98282);
+  color: light-dark(#b91c1c, color-mix(in srgb, #b91c1c 30%, var(--msp-text)));
 }
 
 .insightSupervision_muted {
   background: light-dark(#f3f4f6, var(--msp-surface-2));
-  color: light-dark(#6b7280, #9095a0);
+  color: light-dark(#6b7280, color-mix(in srgb, #6b7280 30%, var(--msp-text)));
 }
 
 .commentTicketLink {
@@ -1988,7 +1988,7 @@
   align-items: center;
   gap: 0.35rem;
   margin-top: 0.35rem;
-  color: light-dark(#2563eb, #6692f1);
+  color: light-dark(#2563eb, color-mix(in srgb, #2563eb 30%, var(--msp-text)));
   font-size: 0.8rem;
   font-weight: 500;
   text-decoration: none;
@@ -2509,7 +2509,7 @@
 
 .antivirusModalClose:hover {
   background: light-dark(#f3f4f6, var(--msp-surface-2));
-  color: light-dark(#111827, #94979e);
+  color: light-dark(#111827, color-mix(in srgb, #111827 30%, var(--msp-text)));
 }
 
 .antivirusModalBody {
@@ -2607,12 +2607,12 @@
   border-radius: 6px;
   font-size: 0.85rem;
   font-weight: 500;
-  color: light-dark(#b91c1c, #d98282);
+  color: light-dark(#b91c1c, color-mix(in srgb, #b91c1c 30%, var(--msp-text)));
   margin-bottom: 1rem;
 }
 
 .antivirusModalLastSeenWarning {
-  color: light-dark(#b91c1c, #d98282);
+  color: light-dark(#b91c1c, color-mix(in srgb, #b91c1c 30%, var(--msp-text)));
   font-weight: 500;
 }
 
@@ -2967,7 +2967,7 @@
 .supportError {
   margin: 0;
   font-size: 0.88rem;
-  color: light-dark(#b91c1c, #d98282);
+  color: light-dark(#b91c1c, color-mix(in srgb, #b91c1c 30%, var(--msp-text)));
 }
 
 /* Contrat : bandeau KPI plat */
@@ -3026,22 +3026,22 @@
 
 .supportBadgeOk {
   background: color-mix(in srgb, #047857 12%, transparent);
-  color: light-dark(#047857, #5ca792);
+  color: light-dark(#047857, color-mix(in srgb, #047857 30%, var(--msp-text)));
 }
 
 .supportBadgeWarn {
   background: color-mix(in srgb, #b45309 12%, transparent);
-  color: light-dark(#b45309, #cb8753);
+  color: light-dark(#b45309, color-mix(in srgb, #b45309 30%, var(--msp-text)));
 }
 
 .supportBadgeDanger {
   background: color-mix(in srgb, #b91c1c 12%, transparent);
-  color: light-dark(#b91c1c, #d98282);
+  color: light-dark(#b91c1c, color-mix(in srgb, #b91c1c 30%, var(--msp-text)));
 }
 
 .supportBadgeMuted {
   background: color-mix(in srgb, #64748b 12%, transparent);
-  color: light-dark(#4b5563, #9399a1);
+  color: light-dark(#4b5563, color-mix(in srgb, #4b5563 30%, var(--msp-text)));
 }
 
 .supportStatsGrid {
