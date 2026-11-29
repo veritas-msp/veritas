@@ -1,3 +1,6 @@
 # Commits de formatage pur, ignorés par git blame
 # git config blame.ignoreRevsFile .git-blame-ignore-revs
 4f6b2987a99a296fecabf0d2bffff57bb9fb1199
+
+# Prettier 3.10
+c6d717952b054817cce3f1c0ba9e60e8d000d145
