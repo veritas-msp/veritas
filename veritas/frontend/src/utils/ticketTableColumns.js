@@ -80,7 +80,19 @@ export const TICKET_TABLE_COLUMN_IDS_BY_SCOPE = Object.freeze({
 export const TICKET_TABLE_COLUMN_IDS = TICKET_TABLE_COLUMN_IDS_BY_SCOPE.ticket;
 
 export const DEFAULT_TICKET_TABLE_COLUMNS_BY_SCOPE = Object.freeze({
-  ticket: Object.freeze([...TICKET_TABLE_COLUMN_IDS_BY_SCOPE.ticket]),
+  // Support : l'essentiel pour traiter (canal, type, followers, étiquettes et création
+  // restent activables via le modal colonnes).
+  ticket: Object.freeze([
+    "ticket_number",
+    "title",
+    "requester",
+    "client",
+    "assigned",
+    "status",
+    "priority",
+    "sla",
+    "updated_at",
+  ]),
   ticket_sales: Object.freeze([...TICKET_TABLE_COLUMN_IDS_BY_SCOPE.ticket_sales]),
   enterprises: Object.freeze([...TICKET_TABLE_COLUMN_IDS_BY_SCOPE.enterprises]),
   // Colonnes tickets support optionnelles : activables via le modal colonnes.

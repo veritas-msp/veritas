@@ -107,12 +107,30 @@ import {
 import ActivityStatusSegmented from "../shared/ActivityStatusSegmented/ActivityStatusSegmented";
 import useResizableTableColumns from "../../hooks/useResizableTableColumns";
 import ResizableTableHeaderCell from "./ResizableTableHeaderCell";
+import { saveTicketNavList } from "../../utils/ticketNavList";
 import { AddIcon, ChevronLeftIcon, ChevronRightIcon } from "../Misc/Icons/AppIcons";
 const VIEW_SECTION_KEYS = ["public", "assigned", "private"];
 const PAGE_SCOPE = "ticket";
 const VIEWS_PANE_COLLAPSED_KEY = "veritas_ticket_views_collapsed";
 const VIEWS_SECTIONS_COLLAPSED_KEY = "veritas_ticket_views_sections_collapsed";
 const TICKET_COLUMN_WIDTHS_KEY = "veritas_ticket_table_column_widths_v1";
+/** Largeurs de départ (px) ; la place en trop est répartie entre les colonnes. */
+const TICKET_COLUMN_DEFAULT_WIDTHS = Object.freeze({
+  ticket_number: 76,
+  title: 260,
+  channel: 70,
+  type: 104,
+  requester: 130,
+  client: 130,
+  assigned: 120,
+  followers: 120,
+  tags: 120,
+  status: 120,
+  priority: 90,
+  sla: 110,
+  created_at: 110,
+  updated_at: 110,
+});
 function readViewsPaneCollapsed() {
   try {
     return localStorage.getItem(VIEWS_PANE_COLLAPSED_KEY) === "1";
@@ -436,6 +454,7 @@ export default function TicketPage({ onNavigate, pageParams = null, onPageParams
     autoFitColumn: autoFitColumnWidth,
   } = useResizableTableColumns({
     storageKey: TICKET_COLUMN_WIDTHS_KEY,
+    defaultWidths: TICKET_COLUMN_DEFAULT_WIDTHS,
   });
   const getTableColumnLabel = useCallback(
     (columnId) => {
@@ -1548,6 +1567,10 @@ export default function TicketPage({ onNavigate, pageParams = null, onPageParams
     [totalCount, pageSize],
   );
   const paginatedTickets = tickets;
+  // Lets the ticket page offer previous / next in the same order as this list.
+  useEffect(() => {
+    saveTicketNavList(paginatedTickets, "support");
+  }, [paginatedTickets]);
   useEffect(() => {
     setSelectedIds(new Set());
   }, [viewMode, activeViewId, debouncedSearch, ticketType]);

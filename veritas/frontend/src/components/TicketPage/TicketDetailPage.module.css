@@ -5934,3 +5934,20 @@
     transform: rotate(360deg);
   }
 }
+
+/* Ticket précédent / suivant de la liste. */
+.ticketNavGroup {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  margin-right: 0.35rem;
+}
+
+.ticketNavPos {
+  min-width: 3.2rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-align: center;
+  color: var(--msp-muted, #5c6b82);
+  white-space: nowrap;
+}
