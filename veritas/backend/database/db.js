@@ -1,7 +1,7 @@
 import pkg from "pg";
 import dotenv from "dotenv";
 import { decrypt } from "../utils/encryption.js";
-dotenv.config();
+dotenv.config({ quiet: true });
 const { Pool } = pkg;
 let pool;
 let bootstrapPool = null;

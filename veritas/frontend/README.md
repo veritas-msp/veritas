@@ -2,7 +2,7 @@
 
 Web UI for the [Veritas](https://github.com/veritas-msp/veritas) platform: MSP workspace, administration, and client portal.
 
-**Stack:** React 18 · Create React App
+**Stack:** React 19 · Vite · Vitest
 
 This package lives in the Veritas monorepo at `veritas/frontend`.
 

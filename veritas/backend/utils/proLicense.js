@@ -22,8 +22,8 @@ import { persistBootSecrets } from "./envFile.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 // Backend .env first, then the compose .env at the repo root (does not override).
-dotenv.config({ path: path.resolve(__dirname, "../.env") });
-dotenv.config({ path: path.resolve(__dirname, "../../../.env") });
+dotenv.config({ path: path.resolve(__dirname, "../.env"), quiet: true });
+dotenv.config({ path: path.resolve(__dirname, "../../../.env"), quiet: true });
 
 const LICENSE_KEY_RE = /^VRT-PRO-(?:[A-F0-9]{4}-){3}[A-F0-9]{4}$/;
 const DEFAULT_CACHE_MS = 5000;
