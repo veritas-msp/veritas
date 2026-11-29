@@ -99,7 +99,11 @@
   width: 48px;
   height: 48px;
   border-radius: 12px;
-  background: linear-gradient(135deg, var(--msp-accent-fill, var(--msp-accent)) 0%, var(--msp-accent-dark, #1a3d75) 100%);
+  background: linear-gradient(
+    135deg,
+    var(--msp-accent-fill, var(--msp-accent)) 0%,
+    var(--msp-accent-dark, #1a3d75) 100%
+  );
   display: flex;
   align-items: center;
   justify-content: center;

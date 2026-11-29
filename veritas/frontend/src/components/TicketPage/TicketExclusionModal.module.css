@@ -24,7 +24,11 @@
   width: 40px;
   height: 40px;
   border-radius: 10px;
-  background: linear-gradient(135deg, var(--msp-accent-fill, var(--msp-accent)) 0%, var(--msp-accent-dark, #1a3d75) 100%);
+  background: linear-gradient(
+    135deg,
+    var(--msp-accent-fill, var(--msp-accent)) 0%,
+    var(--msp-accent-dark, #1a3d75) 100%
+  );
   color: var(--msp-on-accent, #fff);
   font-size: 1.15rem;
   flex-shrink: 0;

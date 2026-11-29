@@ -175,7 +175,11 @@
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  background: linear-gradient(135deg, var(--msp-accent-fill, var(--msp-accent)) 0%, var(--msp-accent-dark, #1a3d75) 100%);
+  background: linear-gradient(
+    135deg,
+    var(--msp-accent-fill, var(--msp-accent)) 0%,
+    var(--msp-accent-dark, #1a3d75) 100%
+  );
   color: var(--msp-on-accent, #fff);
   font-size: 1.25rem;
   box-shadow: 0 6px 16px rgba(43, 95, 171, 0.28);
@@ -497,7 +501,11 @@
   margin-top: 0.1rem;
   padding: 0.15rem 0.45rem;
   border-radius: 999px;
-  background: linear-gradient(135deg, var(--msp-accent-fill, var(--msp-accent)) 0%, var(--msp-accent-dark, #1a3d75) 100%);
+  background: linear-gradient(
+    135deg,
+    var(--msp-accent-fill, var(--msp-accent)) 0%,
+    var(--msp-accent-dark, #1a3d75) 100%
+  );
   color: var(--msp-on-accent, #fff);
   font-size: 0.58rem;
   font-weight: 700;
@@ -1681,7 +1689,11 @@
   right: 0.4rem;
   padding: 0.12rem 0.42rem;
   border-radius: 999px;
-  background: linear-gradient(135deg, var(--msp-accent-fill, var(--msp-accent)) 0%, var(--msp-accent-dark, #1a3d75) 100%);
+  background: linear-gradient(
+    135deg,
+    var(--msp-accent-fill, var(--msp-accent)) 0%,
+    var(--msp-accent-dark, #1a3d75) 100%
+  );
   color: var(--msp-on-accent, #fff);
   font-size: 0.58rem;
   font-weight: 700;
@@ -2031,7 +2043,11 @@
   padding: 0.55rem 1.15rem;
   border: none;
   border-radius: 10px;
-  background: linear-gradient(135deg, var(--msp-accent-fill, var(--msp-accent)) 0%, var(--msp-accent-dark, #1a3d75) 100%);
+  background: linear-gradient(
+    135deg,
+    var(--msp-accent-fill, var(--msp-accent)) 0%,
+    var(--msp-accent-dark, #1a3d75) 100%
+  );
   color: var(--msp-on-accent, #fff);
   font-size: 0.875rem;
   font-weight: 600;

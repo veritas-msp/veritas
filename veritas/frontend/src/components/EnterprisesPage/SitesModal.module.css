@@ -71,7 +71,11 @@
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  background: linear-gradient(135deg, var(--msp-accent-fill, var(--msp-accent)) 0%, var(--msp-accent-dark, #1a3d75) 100%);
+  background: linear-gradient(
+    135deg,
+    var(--msp-accent-fill, var(--msp-accent)) 0%,
+    var(--msp-accent-dark, #1a3d75) 100%
+  );
   color: var(--msp-on-accent, #fff);
   font-size: 1.15rem;
   box-shadow: 0 4px 12px rgba(43, 95, 171, 0.28);
@@ -461,7 +465,11 @@
   margin-top: 0.05rem;
   padding: 0.12rem 0.42rem;
   border-radius: 999px;
-  background: linear-gradient(135deg, var(--msp-accent-fill, var(--msp-accent)) 0%, var(--msp-accent-dark, #1a3d75) 100%);
+  background: linear-gradient(
+    135deg,
+    var(--msp-accent-fill, var(--msp-accent)) 0%,
+    var(--msp-accent-dark, #1a3d75) 100%
+  );
   color: var(--msp-on-accent, #fff);
   font-size: 0.58rem;
   font-weight: 700;
@@ -1058,7 +1066,11 @@
   min-width: 0;
   padding: 0.52rem 0.75rem;
   border: none;
-  background: linear-gradient(135deg, var(--msp-accent-fill, var(--msp-accent)) 0%, var(--msp-accent-dark, #1a3d75) 100%);
+  background: linear-gradient(
+    135deg,
+    var(--msp-accent-fill, var(--msp-accent)) 0%,
+    var(--msp-accent-dark, #1a3d75) 100%
+  );
   color: var(--msp-on-accent, #fff);
   box-shadow: 0 2px 10px rgba(43, 95, 171, 0.22);
   transition: filter 0.15s;
@@ -1111,7 +1123,11 @@
 .saveBtn {
   padding: 0.55rem 0.9rem;
   border: none;
-  background: linear-gradient(135deg, var(--msp-accent-fill, var(--msp-accent)) 0%, var(--msp-accent-dark, #1a3d75) 100%);
+  background: linear-gradient(
+    135deg,
+    var(--msp-accent-fill, var(--msp-accent)) 0%,
+    var(--msp-accent-dark, #1a3d75) 100%
+  );
   color: var(--msp-on-accent, #fff);
   box-shadow: 0 2px 10px rgba(43, 95, 171, 0.22);
   transition: filter 0.15s;

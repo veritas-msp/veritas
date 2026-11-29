@@ -228,7 +228,11 @@
   padding: 0.45rem 1rem;
   border: none;
   border-radius: 10px;
-  background: linear-gradient(135deg, var(--msp-accent-fill, var(--msp-accent)) 0%, var(--msp-accent-dark, #1a3d75) 100%);
+  background: linear-gradient(
+    135deg,
+    var(--msp-accent-fill, var(--msp-accent)) 0%,
+    var(--msp-accent-dark, #1a3d75) 100%
+  );
   color: var(--msp-on-accent, #fff);
   font-size: 0.875rem;
   font-weight: 600;
