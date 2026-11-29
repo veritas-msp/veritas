@@ -820,9 +820,10 @@ export default function MainApp() {
       if (type === "MonitoringDetail") {
         const existingMonitoringTab = tabs.find((t) => t.type === "MonitoringDetail");
         if (existingMonitoringTab && existingMonitoringTab.id !== tabId) {
-          window.alert(
-            "A monitoring report is already in progress. " +
-              "Please close the current report tab before creating a new one.",
+          toast.info(
+            (document.documentElement.lang || "fr").startsWith("fr")
+              ? "Un rapport de monitoring est déjà en cours : fermez son onglet avant d'en créer un nouveau."
+              : "A monitoring report is already in progress: close its tab before creating a new one.",
           );
           setActiveTabId(existingMonitoringTab.id);
           setCurrentDocType("MonitoringDetail");

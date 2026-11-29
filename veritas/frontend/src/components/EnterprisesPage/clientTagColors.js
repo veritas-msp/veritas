@@ -42,6 +42,8 @@ export function getTagChipStyle(color) {
     backgroundColor: `${value}18`,
     borderColor: `${value}55`,
     color: value,
+    // Lets the dark theme lighten the text (see index.css).
+    "--tag-color": value,
   };
 }
 export function pickTagColorFromLabel(label) {

@@ -24,6 +24,8 @@ export default [
     rules: {
       "no-undef": "error",
       "no-dupe-keys": "error",
+      // Native popups ignore the theme: use askText() (components/Misc/PromptDialog) or toasts.
+      "no-alert": "error",
       "no-unreachable": "warn",
       "no-unused-vars": "off",
       "unused-imports/no-unused-imports": "warn",

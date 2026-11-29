@@ -36,7 +36,7 @@
 
 .titleIcon {
   font-size: 1.05rem;
-  color: #64748b;
+  color: light-dark(#64748b, #8b97a8);
   flex-shrink: 0;
 }
 

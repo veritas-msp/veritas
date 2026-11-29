@@ -321,7 +321,7 @@
   height: 1.65rem;
   border-radius: 8px;
   background: rgba(109, 40, 217, 0.12);
-  color: #6d28d9;
+  color: light-dark(#6d28d9, #af89ea);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -407,7 +407,7 @@
 }
 
 .agentFilterCheckActive {
-  background: var(--msp-accent, #2b5fab);
+  background: var(--msp-accent-fill, var(--msp-accent));
   border-color: var(--msp-accent, #2b5fab);
 }
 
@@ -527,7 +527,7 @@
 }
 
 .clientFilterSearchClear:hover {
-  color: #dc2626;
+  color: light-dark(#dc2626, #e87272);
   background: rgba(220, 38, 38, 0.08);
 }
 
@@ -548,7 +548,7 @@
 }
 
 .agentFilterRemove:hover {
-  color: #dc2626;
+  color: light-dark(#dc2626, #e87272);
   background: rgba(220, 38, 38, 0.08);
 }
 
@@ -921,9 +921,9 @@
 }
 
 .toolbarBtnActive {
-  background: var(--msp-accent, #2b5fab);
+  background: var(--msp-accent-fill, var(--msp-accent));
   border-color: var(--msp-accent, #2b5fab);
-  color: #fff;
+  color: var(--msp-on-accent, #fff);
 }
 
 .calendarMonthWrapper {
@@ -1099,9 +1099,9 @@
 }
 
 :global(.rbc-toolbar button.rbc-active) {
-  background: var(--msp-accent, #2b5fab);
+  background: var(--msp-accent-fill, var(--msp-accent));
   border-color: var(--msp-accent, #2b5fab);
-  color: #fff;
+  color: var(--msp-on-accent, #fff);
 }
 
 :global(.rbc-toolbar-label) {
@@ -1200,7 +1200,7 @@
 
 .eventBarResizeHandle:hover,
 .eventBarResizeHandle:focus-visible {
-  background: rgba(255, 255, 255, 0.82);
+  background: light-dark(rgba(255, 255, 255, 0.82), var(--msp-surface));
   outline: none;
   opacity: 1;
 }
@@ -1516,9 +1516,9 @@
 }
 
 .dayActionBtnPrimary {
-  background: var(--msp-accent, #2b5fab);
+  background: var(--msp-accent-fill, var(--msp-accent));
   border-color: var(--msp-accent, #2b5fab);
-  color: #fff;
+  color: var(--msp-on-accent, #fff);
 }
 
 .dayActionBtnPrimary:hover {
@@ -1884,7 +1884,7 @@
 
 .helperText {
   margin: 0.25rem 0 0;
-  color: #6b7280;
+  color: light-dark(#6b7280, #9095a0);
   font-size: 0.875rem;
 }
 
@@ -2002,7 +2002,7 @@
 }
 
 .objectRowGroup {
-  color: #0f766e;
+  color: light-dark(#0f766e, #63a6a1);
   background: rgba(21, 209, 160, 0.12);
   border: 1px solid rgba(21, 209, 160, 0.35);
   border-radius: 999px;
@@ -2031,7 +2031,7 @@
 }
 
 .linkItemRow small {
-  color: #6b7280;
+  color: light-dark(#6b7280, #9095a0);
 }
 
 .inlineComposer {
@@ -2127,7 +2127,7 @@
 
 .itemDone {
   text-decoration: line-through;
-  color: #6b7280;
+  color: light-dark(#6b7280, #9095a0);
 }
 
 .itemDeleteBtn {
@@ -2164,7 +2164,7 @@
   align-items: center;
   justify-content: space-between;
   font-size: 0.75rem;
-  color: #6b7280;
+  color: light-dark(#6b7280, #9095a0);
 }
 
 .eventDetailsLayout {
@@ -2532,7 +2532,7 @@
 }
 
 .assigneePlaceholder {
-  color: #6b7280;
+  color: light-dark(#6b7280, #9095a0);
 }
 
 .assigneeTag {

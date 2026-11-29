@@ -226,7 +226,7 @@ html:is([data-skin="olive"], [data-skin="miami"], [data-skin="xp"])
 html:is([data-skin="olive"], [data-skin="miami"], [data-skin="xp"])
   :is(#root, #modal-root)
   :is([class*="_primaryBtn__"], [class*="btnPrimary"]) {
-  background-color: var(--msp-accent) !important;
+  background-color: var(--msp-accent-fill, var(--msp-accent)) !important;
   border-color: var(--msp-accent) !important;
   color: var(--msp-on-accent) !important;
 }
@@ -291,8 +291,8 @@ html:is([data-skin="olive"], [data-skin="miami"], [data-skin="xp"])
 html:is([data-skin="olive"], [data-skin="miami"], [data-skin="xp"])
   :is(#root, #modal-root)
   [class*="_eventsWeekToggleOn__"] {
-  background: var(--msp-accent) !important;
-  background-color: var(--msp-accent) !important;
+  background: var(--msp-accent-fill, var(--msp-accent)) !important;
+  background-color: var(--msp-accent-fill, var(--msp-accent)) !important;
   color: var(--msp-on-accent) !important;
 }
 

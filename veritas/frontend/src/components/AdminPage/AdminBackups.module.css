@@ -19,7 +19,7 @@
 
 .error {
   flex-basis: 100%;
-  color: #dc2626;
+  color: light-dark(#dc2626, #e87272);
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
   font-size: 0.8rem;
   word-break: break-word;

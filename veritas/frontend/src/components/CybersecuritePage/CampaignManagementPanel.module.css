@@ -151,8 +151,8 @@
 
 .primaryBtn {
   border: 1px solid var(--msp-accent, #2b5fab);
-  background: var(--msp-accent, #2b5fab);
-  color: #fff;
+  background: var(--msp-accent-fill, var(--msp-accent));
+  color: var(--msp-on-accent, #fff);
 }
 
 .primaryBtn:disabled,
@@ -240,7 +240,7 @@
 
 .iconBtn:hover:not(:disabled) {
   border-color: #dc2626;
-  color: #dc2626;
+  color: light-dark(#dc2626, #e87272);
   background: rgba(220, 38, 38, 0.08);
 }
 
@@ -260,7 +260,7 @@
 
 .checkBoxOn {
   border-color: var(--msp-accent, #2b5fab);
-  background: var(--msp-accent, #2b5fab);
+  background: var(--msp-accent-fill, var(--msp-accent));
 }
 
 .checkDone span {

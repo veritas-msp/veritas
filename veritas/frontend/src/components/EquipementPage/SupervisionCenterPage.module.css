@@ -87,13 +87,13 @@
 }
 
 .pollerChipActive {
-  color: #15803d;
+  color: light-dark(#15803d, #5ba677);
   border-color: rgba(22, 163, 74, 0.28);
   background: rgba(22, 163, 74, 0.08);
 }
 
 .pollerChipSuspended {
-  color: #b45309;
+  color: light-dark(#b45309, #cb8753);
   border-color: rgba(245, 158, 11, 0.35);
   background: rgba(245, 158, 11, 0.1);
 }
@@ -324,7 +324,7 @@
 }
 
 .brandMarkSupervision {
-  background: var(--msp-accent, #2b5fab) !important;
+  background: var(--msp-accent-fill, var(--msp-accent)) !important;
   box-shadow: 0 6px 18px rgba(43, 95, 171, 0.28) !important;
 }
 
@@ -488,7 +488,7 @@
   display: block;
   height: 100%;
   border-radius: inherit;
-  background: var(--msp-accent, #2b5fab);
+  background: var(--msp-accent-fill, var(--msp-accent));
   transition: width 0.3s ease;
 }
 
@@ -543,7 +543,7 @@
 }
 
 .fleetSyncProgressStop {
-  color: #b91c1c;
+  color: light-dark(#b91c1c, #d98282);
 }
 
 .fleetSyncProgressStop:hover:not(:disabled) {
@@ -566,7 +566,7 @@
 }
 
 .fleetSyncProgressDone .fleetSyncProgressTop {
-  color: #047857;
+  color: light-dark(#047857, #5ca792);
 }
 
 .fleetSyncProgressDone .fleetSyncProgressFill {
@@ -579,7 +579,7 @@
 }
 
 .fleetSyncProgressErr .fleetSyncProgressTop {
-  color: #b91c1c;
+  color: light-dark(#b91c1c, #d98282);
 }
 
 .fleetSyncProgressErr .fleetSyncProgressFill {
@@ -991,7 +991,7 @@
   height: 8px;
   border-radius: 50%;
   flex-shrink: 0;
-  background: var(--msp-accent, #2b5fab);
+  background: var(--msp-accent-fill, var(--msp-accent));
   margin-top: 0.35rem;
 }
 
@@ -1038,7 +1038,7 @@
 
 .actionIssueBadge_bad {
   background: rgba(220, 38, 38, 0.1);
-  color: #dc2626;
+  color: light-dark(#dc2626, #e87272);
 }
 
 .actionIssueBadge_warn {
@@ -1197,7 +1197,7 @@
   display: block;
   height: 100%;
   border-radius: inherit;
-  background: var(--msp-accent, #2b5fab);
+  background: var(--msp-accent-fill, var(--msp-accent));
   transition: width 0.2s ease;
 }
 
@@ -1307,7 +1307,7 @@
   display: block;
   height: 100%;
   border-radius: inherit;
-  background: var(--msp-accent, #2b5fab);
+  background: var(--msp-accent-fill, var(--msp-accent));
   transition: width 0.2s ease;
 }
 
@@ -1666,7 +1666,7 @@
 }
 
 .rmmSummaryBad strong {
-  color: #dc2626;
+  color: light-dark(#dc2626, #e87272);
 }
 
 .rmmTableWrap {
@@ -1821,7 +1821,7 @@
 }
 
 .rmmStatus_online {
-  background: var(--msp-accent, #2b5fab);
+  background: var(--msp-accent-fill, var(--msp-accent));
 }
 
 .rmmCellMuted {
@@ -1886,7 +1886,7 @@
 
 .rmmBadge_bad {
   background: rgba(220, 38, 38, 0.1);
-  color: #dc2626;
+  color: light-dark(#dc2626, #e87272);
 }
 
 .rmmBadge_neutral {
@@ -2032,7 +2032,7 @@
 .rmmOfflineOpenBtn:hover {
   background: rgba(43, 95, 171, 0.16);
   border-color: #1e4a8a;
-  color: #1e4a8a;
+  color: light-dark(#1e4a8a, #839bbf);
 }
 
 .rmmOfflineMissingLink {

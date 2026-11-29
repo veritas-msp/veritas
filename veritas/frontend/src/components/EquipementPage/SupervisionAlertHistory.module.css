@@ -445,11 +445,11 @@
 .trashToggle:hover {
   color: var(--msp-text, #0f1c2e);
   border-color: #c5d4ea;
-  background: #edf2f9;
+  background: light-dark(#edf2f9, var(--msp-surface-2));
 }
 
 .trashToggleActive {
-  color: #b91c1c;
+  color: light-dark(#b91c1c, #d98282);
   border-color: rgba(185, 28, 28, 0.35);
   background: rgba(239, 68, 68, 0.1);
 }

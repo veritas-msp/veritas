@@ -1435,7 +1435,7 @@
   color: #16a34a;
 }
 .deltaBad {
-  color: #dc2626;
+  color: light-dark(#dc2626, #e87272);
 }
 
 .heroKpiLabel {
@@ -1545,7 +1545,7 @@
 }
 
 .renewalToneRed .renewalValue {
-  color: #dc2626;
+  color: light-dark(#dc2626, #e87272);
 }
 .renewalToneOrange .renewalValue {
   color: #ea580c;
@@ -1600,7 +1600,7 @@
   width: 100%;
   border: 1px solid color-mix(in srgb, #dc2626 28%, var(--msp-border));
   background: color-mix(in srgb, #dc2626 8%, var(--msp-surface));
-  color: #b91c1c;
+  color: light-dark(#b91c1c, #d98282);
   border-radius: 12px;
   padding: 0.75rem 1rem;
   font-family: inherit;
@@ -1715,7 +1715,7 @@
   display: block;
   height: 100%;
   border-radius: inherit;
-  background: var(--msp-accent);
+  background: var(--msp-accent-fill, var(--msp-accent));
 }
 
 @media (max-width: 1100px) {
@@ -1896,7 +1896,7 @@
 }
 
 .cellWarn {
-  color: #dc2626;
+  color: light-dark(#dc2626, #e87272);
   font-weight: 600;
 }
 

@@ -17,8 +17,8 @@
   gap: 12px;
   padding: 16px 16px 14px;
   border-radius: 14px;
-  background: #fff;
-  border: 1px solid #e6edf5;
+  background: light-dark(#fff, var(--msp-surface));
+  border: 1px solid light-dark(#e6edf5, var(--msp-border));
   box-shadow: 0 18px 50px rgba(15, 23, 42, 0.18);
 }
 
@@ -33,7 +33,7 @@
   margin: 0;
   font-size: 16px;
   font-weight: 700;
-  color: #0f172a;
+  color: light-dark(#0f172a, #93979f);
 }
 
 .close {
@@ -44,7 +44,7 @@
   border: 0;
   border-radius: 8px;
   background: transparent;
-  color: #64748b;
+  color: light-dark(#64748b, #8b97a8);
   cursor: pointer;
 }
 
@@ -54,17 +54,17 @@
   gap: 6px;
   font-size: 12px;
   font-weight: 650;
-  color: #334155;
+  color: light-dark(#334155, #8f97a2);
 }
 
 .field input,
 .field textarea {
   width: 100%;
   box-sizing: border-box;
-  border: 1px solid #d5deea;
+  border: 1px solid light-dark(#d5deea, var(--msp-border));
   border-radius: 8px;
-  background: #fff;
-  color: #0f172a;
+  background: light-dark(#fff, var(--msp-surface));
+  color: light-dark(#0f172a, #93979f);
   font: inherit;
   font-weight: 500;
   font-size: 13px;
@@ -87,7 +87,7 @@
   width: 22px;
   height: 22px;
   border-radius: 999px;
-  border: 2px solid #fff;
+  border: 2px solid light-dark(#fff, var(--msp-border));
   box-shadow: 0 0 0 1px #d5deea;
   cursor: pointer;
   padding: 0;
@@ -121,12 +121,12 @@
   gap: 2px;
   width: 100%;
   text-align: left;
-  border: 1px solid #e2e8f0;
+  border: 1px solid light-dark(#e2e8f0, var(--msp-border));
   border-radius: 10px;
-  background: #fff;
+  background: light-dark(#fff, var(--msp-surface));
   padding: 8px 10px;
   cursor: pointer;
-  color: #0f172a;
+  color: light-dark(#0f172a, #93979f);
 }
 
 .site strong {
@@ -135,12 +135,12 @@
 
 .site span {
   font-size: 12px;
-  color: #64748b;
+  color: light-dark(#64748b, #8b97a8);
 }
 
 .siteOn {
   border-color: #2b5fab;
-  background: #f3f7fd;
+  background: light-dark(#f3f7fd, var(--msp-surface-2));
 }
 
 .empty,
@@ -148,7 +148,7 @@
   margin: 0;
   font-size: 12px;
   font-weight: 500;
-  color: #64748b;
+  color: light-dark(#64748b, #8b97a8);
 }
 
 .preview {
@@ -156,7 +156,7 @@
   max-height: 160px;
   object-fit: cover;
   border-radius: 10px;
-  border: 1px solid #e2e8f0;
+  border: 1px solid light-dark(#e2e8f0, var(--msp-border));
 }
 
 .fileBtn {
@@ -166,10 +166,10 @@
   gap: 6px;
   height: 32px;
   padding: 0 10px;
-  border: 1px solid #d5deea;
+  border: 1px solid light-dark(#d5deea, var(--msp-border));
   border-radius: 8px;
-  background: #fff;
-  color: #0f172a;
+  background: light-dark(#fff, var(--msp-surface));
+  color: light-dark(#0f172a, #93979f);
   font: inherit;
   font-size: 13px;
   font-weight: 650;
@@ -198,9 +198,9 @@
 }
 
 .cancel {
-  border: 1px solid #d5deea;
-  background: #fff;
-  color: #334155;
+  border: 1px solid light-dark(#d5deea, var(--msp-border));
+  background: light-dark(#fff, var(--msp-surface));
+  color: light-dark(#334155, #8f97a2);
 }
 
 .save {

@@ -56,7 +56,7 @@
 .accentBar {
   height: 3px;
   flex-shrink: 0;
-  background: var(--msp-accent, #2b5fab);
+  background: var(--msp-accent-fill, var(--msp-accent));
 }
 
 .accentBarDanger {
@@ -196,8 +196,8 @@
   padding: 0.55rem 1rem;
   border: none;
   border-radius: 10px;
-  background: var(--msp-accent, #2b5fab);
-  color: #fff;
+  background: var(--msp-accent-fill, var(--msp-accent));
+  color: var(--msp-on-accent, #fff);
   font-size: 0.875rem;
   font-weight: 600;
   cursor: pointer;

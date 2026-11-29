@@ -207,3 +207,14 @@ body.dark::-webkit-scrollbar-thumb {
 body.dark::-webkit-scrollbar-thumb:hover {
   background: #4a4a6a;
 }
+
+/* Tags take the colour their user picked (the inline style sets --tag-color): keep that
+   hue but clamp its lightness so the text stays readable, dark enough on light surfaces
+   and light enough on dark ones. Browsers without relative colours keep the raw colour. */
+html.light [style*="--tag-color"] {
+  color: oklch(from var(--tag-color) min(l, 0.55) c h) !important;
+}
+html.dark [style*="--tag-color"] {
+  color: color-mix(in srgb, var(--tag-color) 45%, #ffffff) !important;
+  color: oklch(from var(--tag-color) max(l, 0.8) c h) !important;
+}

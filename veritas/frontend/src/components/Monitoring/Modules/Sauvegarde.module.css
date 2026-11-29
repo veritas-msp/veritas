@@ -535,7 +535,7 @@
 
 .statusDot.unknown {
   background-color: #6b7280;
-  color: #6b7280;
+  color: light-dark(#6b7280, #9095a0);
 }
 
 .backupInfo {
@@ -1532,7 +1532,7 @@
   border-radius: 0.375rem;
   border: 1px solid var(--border-primary, #2a2a4a);
   background-color: var(--bg-secondary, #1a1a2e);
-  color: #6b7280;
+  color: light-dark(#6b7280, #9095a0);
   cursor: pointer;
   transition: all 0.2s ease;
 }
@@ -1540,7 +1540,7 @@
 .syncButton:hover:not(:disabled) {
   background-color: #15d1a0;
   border-color: #15d1a0;
-  color: #0f172a;
+  color: light-dark(#0f172a, #93979f);
 }
 
 .syncButton:disabled {

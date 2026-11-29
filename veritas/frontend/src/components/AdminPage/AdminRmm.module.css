@@ -203,7 +203,7 @@
 .msiUnavailable {
   margin: 10px 0 0;
   font-size: 12.5px;
-  color: #b45309;
+  color: light-dark(#b45309, #cb8753);
   line-height: 1.5;
 }
 

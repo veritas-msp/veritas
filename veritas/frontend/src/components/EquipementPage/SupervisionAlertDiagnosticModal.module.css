@@ -77,7 +77,7 @@
 }
 
 .error {
-  color: #b91c1c;
+  color: light-dark(#b91c1c, #d98282);
 }
 
 .events ul {

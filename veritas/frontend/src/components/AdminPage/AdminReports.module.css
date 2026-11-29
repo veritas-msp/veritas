@@ -104,6 +104,18 @@
 }
 
 .previewShell {
+  /* Printed / simulated page: always rendered in light colours. */
+  color-scheme: light;
+  --msp-surface: #ffffff;
+  --msp-surface-2: #eef3f8;
+  --msp-surface-3: #e6edf5;
+  --msp-border: #9aabc0;
+  --msp-border-light: #b0bfd0;
+  --msp-text: #0a1422;
+  --msp-muted: #4a5a70;
+  --msp-muted-light: #6e8098;
+  --text-primary: #0a1422;
+  --text-secondary: #4a5a70;
   flex: 1 1 auto;
   min-height: 0;
   height: 100%;
@@ -112,7 +124,7 @@
   border: 1px solid var(--msp-border-light, #e2e8f0);
   border-radius: 12px;
   overflow: hidden;
-  background: #f8fafc;
+  background: light-dark(#f8fafc, var(--msp-surface));
   box-shadow: 0 1px 2px rgba(15, 28, 46, 0.04);
 }
 
@@ -199,14 +211,14 @@
   gap: 0.75rem;
   overflow-x: hidden;
   overflow-y: auto;
-  background: #fff;
+  background: light-dark(#fff, var(--msp-surface));
 }
 
 .previewBodyCard {
   border: 1px solid var(--msp-border-light, #e2e8f0);
   border-radius: 10px;
   padding: 0.85rem 1rem;
-  background: #f8fafc;
+  background: light-dark(#f8fafc, var(--msp-surface));
 }
 
 .previewBodyTitle {

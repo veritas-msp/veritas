@@ -22,6 +22,7 @@ import layout from "../EnterprisesPage/EnterprisesPage.module.css";
 import { sanitizeSupervisionAlertTitle } from "./supervisionQueueUtils";
 import styles from "./SupervisionAlertHistory.module.css";
 import { ChevronLeftIcon, ChevronRightIcon } from "../Misc/Icons/AppIcons";
+import { askConfirm } from "../Misc/PromptDialog/askText";
 
 const DOMAIN_ICONS = {
   devices: "mdi:radar",
@@ -404,8 +405,8 @@ export default function SupervisionAlertHistory({
   const handleReopen = (alert) => runRowAction(alert, reopenSupervisionAlert);
   const handleTrash = (alert) => runRowAction(alert, trashSupervisionAlert);
   const handleRestore = (alert) => runRowAction(alert, restoreSupervisionAlert);
-  const handlePurge = (alert) => {
-    const ok = window.confirm(copy.purgeConfirm || "Delete permanently?");
+  const handlePurge = async (alert) => {
+    const ok = await askConfirm(copy.purgeConfirm || "Delete permanently?");
     if (!ok) return;
     return runRowAction(alert, purgeSupervisionAlert);
   };
@@ -414,7 +415,7 @@ export default function SupervisionAlertHistory({
     const ids = [...selectedIds];
     if (!ids.length || busyBulk) return;
     if (confirmMessage) {
-      const ok = window.confirm(confirmMessage);
+      const ok = await askConfirm(confirmMessage);
       if (!ok) return;
     }
     setBusyBulk(true);

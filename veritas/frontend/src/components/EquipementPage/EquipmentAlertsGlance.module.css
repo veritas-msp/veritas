@@ -195,13 +195,13 @@
 }
 
 .chip_critical {
-  color: #b91c1c;
+  color: light-dark(#b91c1c, #d98282);
   background: rgba(239, 68, 68, 0.1);
   border-color: rgba(239, 68, 68, 0.28);
 }
 
 .chip_warning {
-  color: #b45309;
+  color: light-dark(#b45309, #cb8753);
   background: rgba(245, 158, 11, 0.1);
   border-color: rgba(245, 158, 11, 0.28);
 }
@@ -213,19 +213,19 @@
 }
 
 .status_open {
-  color: #2563eb;
+  color: light-dark(#2563eb, #6692f1);
   background: rgba(59, 130, 246, 0.1);
   border-color: rgba(59, 130, 246, 0.28);
 }
 
 .status_acked {
-  color: #b45309;
+  color: light-dark(#b45309, #cb8753);
   background: rgba(245, 158, 11, 0.1);
   border-color: rgba(245, 158, 11, 0.28);
 }
 
 .status_linked {
-  color: #047857;
+  color: light-dark(#047857, #5ca792);
   background: rgba(16, 185, 129, 0.1);
   border-color: rgba(16, 185, 129, 0.28);
 }

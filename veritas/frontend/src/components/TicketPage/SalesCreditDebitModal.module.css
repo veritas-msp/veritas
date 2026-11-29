@@ -163,8 +163,8 @@
 
 .primaryBtn {
   border: 1px solid transparent;
-  background: var(--msp-accent, #2b5fab);
-  color: #fff;
+  background: var(--msp-accent-fill, var(--msp-accent));
+  color: var(--msp-on-accent, #fff);
 }
 
 .primaryBtn:hover:not(:disabled) {

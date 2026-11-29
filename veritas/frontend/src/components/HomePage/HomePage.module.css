@@ -1089,7 +1089,7 @@
 
 .todoToneBadge_bad {
   background: rgba(220, 38, 38, 0.12);
-  color: #dc2626;
+  color: light-dark(#dc2626, #e87272);
 }
 
 .todoToneBadge_warn {
@@ -1355,7 +1355,7 @@
 
 .priorityBadge_major {
   background: rgba(220, 38, 38, 0.12);
-  color: #dc2626;
+  color: light-dark(#dc2626, #e87272);
 }
 
 .priorityBadge_high {
@@ -1569,7 +1569,7 @@
   display: block;
   height: 100%;
   border-radius: inherit;
-  background: var(--msp-accent);
+  background: var(--msp-accent-fill, var(--msp-accent));
   transition: width 0.35s ease;
 }
 

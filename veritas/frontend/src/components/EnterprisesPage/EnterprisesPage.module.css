@@ -351,7 +351,7 @@
 
 .kpiIcon_blue {
   background: rgba(43, 95, 171, 0.12);
-  color: #2b5fab;
+  color: light-dark(#2b5fab, #7597c8);
 }
 .kpiIcon_amber {
   background: rgba(217, 119, 6, 0.12);
@@ -359,7 +359,7 @@
 }
 .kpiIcon_red {
   background: rgba(220, 38, 38, 0.1);
-  color: #dc2626;
+  color: light-dark(#dc2626, #e87272);
 }
 .kpiIcon_orange {
   background: rgba(245, 158, 11, 0.12);
@@ -367,11 +367,11 @@
 }
 .kpiIcon_violet {
   background: rgba(124, 58, 237, 0.12);
-  color: #6d28d9;
+  color: light-dark(#6d28d9, #af89ea);
 }
 .kpiIcon_green {
   background: rgba(22, 163, 74, 0.12);
-  color: #15803d;
+  color: light-dark(#15803d, #5ba677);
 }
 .kpiIcon_teal {
   background: rgba(13, 148, 136, 0.12);
@@ -383,7 +383,7 @@
 }
 .kpiIcon_gray {
   background: rgba(107, 114, 128, 0.14);
-  color: #4b5563;
+  color: light-dark(#4b5563, #9399a1);
 }
 
 .kpiBody {
@@ -495,7 +495,7 @@
 .statusChipActive:hover:not(:disabled) {
   border-color: var(--msp-accent, #2b5fab);
   background: color-mix(in srgb, var(--msp-accent, #2b5fab) 18%, var(--msp-surface, #fff));
-  color: var(--msp-accent-dark, #1a3d75);
+  color: light-dark(var(--msp-accent-dark, #1a3d75), var(--msp-accent));
 }
 
 .statusChipDisabled {
@@ -517,8 +517,8 @@
 }
 
 .statusChipActive .statusChipIcon {
-  background: var(--msp-accent, #2b5fab);
-  color: #fff;
+  background: var(--msp-accent-fill, var(--msp-accent));
+  color: var(--msp-on-accent, #fff);
 }
 
 .statusChipLabel {
@@ -990,9 +990,9 @@
 }
 
 .addEquipmentButton {
-  background: var(--msp-accent);
+  background: var(--msp-accent-fill, var(--msp-accent));
   border: none;
-  color: #fff;
+  color: var(--msp-on-accent, #fff);
 }
 
 .addEquipmentButton:hover {
@@ -1687,9 +1687,9 @@
 }
 
 .stateBoxError {
-  color: #dc2626;
+  color: light-dark(#dc2626, #e87272);
   border-color: #fecaca;
-  background: #fffbfb;
+  background: light-dark(#fffbfb, var(--msp-surface));
 }
 
 .spinning {
@@ -1931,26 +1931,26 @@
 
 .statusBadge_active {
   background: rgba(37, 99, 235, 0.16);
-  color: #1d4ed8;
+  color: light-dark(#1d4ed8, #7795e8);
 }
 
 .statusBadge_expiring {
   background: rgba(234, 88, 12, 0.16);
-  color: #c2410c;
+  color: light-dark(#c2410c, #d78461);
 }
 
 .statusBadge_expired {
   background: rgba(220, 38, 38, 0.16);
-  color: #b91c1c;
+  color: light-dark(#b91c1c, #d98282);
 }
 
 .statusBadge_suspended {
   background: rgba(217, 119, 6, 0.16);
-  color: #b45309;
+  color: light-dark(#b45309, #cb8753);
 }
 
 .statusBadge_unknown {
-  background: #f1f5f9;
+  background: light-dark(#f1f5f9, var(--msp-surface-2));
   color: #94a3b8;
 }
 
@@ -2032,7 +2032,7 @@
   align-items: center;
   gap: 0.15rem;
   padding-left: 0.4rem;
-  border-left: 1px solid #eef2f7;
+  border-left: 1px solid light-dark(#eef2f7, var(--msp-border));
   min-width: 0;
   overflow-x: auto;
   scrollbar-width: thin;

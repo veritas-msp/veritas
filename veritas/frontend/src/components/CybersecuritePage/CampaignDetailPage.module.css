@@ -120,8 +120,8 @@
 
 .leftActionPrimary {
   border: 1px solid var(--msp-accent, #2b5fab);
-  background: var(--msp-accent, #2b5fab);
-  color: #fff;
+  background: var(--msp-accent-fill, var(--msp-accent));
+  color: var(--msp-on-accent, #fff);
 }
 
 .leftActionPrimary:hover:not(:disabled) {
@@ -172,7 +172,7 @@
   left: 0;
   z-index: 0;
   border-radius: 10px;
-  background: var(--msp-accent, #2b5fab);
+  background: var(--msp-accent-fill, var(--msp-accent));
   box-shadow: 0 1px 3px color-mix(in srgb, var(--msp-accent, #2b5fab) 35%, transparent);
   pointer-events: none;
   transition:
@@ -508,7 +508,7 @@
 
 .progressFill {
   height: 100%;
-  background: var(--msp-accent, #2b5fab);
+  background: var(--msp-accent-fill, var(--msp-accent));
   border-radius: inherit;
   transition: width 0.2s ease;
 }
@@ -626,8 +626,8 @@
 
 .lifecycleBtn {
   border: 1px solid var(--msp-accent, #2b5fab);
-  background: var(--msp-accent, #2b5fab);
-  color: #fff;
+  background: var(--msp-accent-fill, var(--msp-accent));
+  color: var(--msp-on-accent, #fff);
 }
 
 .lifecycleBtn:hover:not(:disabled) {

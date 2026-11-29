@@ -37,8 +37,8 @@
   padding: 0.45rem 0.85rem;
   border: none;
   border-radius: 8px;
-  background: var(--msp-accent, #2b5fab);
-  color: #fff;
+  background: var(--msp-accent-fill, var(--msp-accent));
+  color: var(--msp-on-accent, #fff);
   font-size: 0.8125rem;
   font-weight: 600;
   cursor: pointer;
@@ -69,7 +69,7 @@
 
 .visibilityPublic {
   background: rgba(22, 163, 74, 0.12);
-  color: #15803d;
+  color: light-dark(#15803d, #5ba677);
 }
 
 .visibilityPrivate {

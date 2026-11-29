@@ -22,6 +22,7 @@ import {
   findLinkableItemForEquipment,
   getLinkedTypeOptions,
 } from "./planningEventFormShared";
+import { askConfirm } from "../Misc/PromptDialog/askText";
 function createDefaultEventForm(userId) {
   return {
     title: "",
@@ -677,7 +678,7 @@ export function usePlanningEventFormModal({
   );
   const handleDelete = useCallback(async () => {
     if (!editingEvent || !copy) return;
-    if (!window.confirm(copy.deleteEvent.confirm)) return;
+    if (!(await askConfirm(copy.deleteEvent.confirm))) return;
     setDeleting(true);
     try {
       await deleteEvent(editingEvent.id);

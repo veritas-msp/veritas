@@ -316,7 +316,7 @@
   height: 2.25rem;
   border: 1px solid var(--msp-border-light, #eef2f7);
   background: var(--msp-surface, #fff);
-  color: #dc2626;
+  color: light-dark(#dc2626, #e87272);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -430,8 +430,8 @@
 
 .saveBtn {
   border: none;
-  background: var(--msp-accent, #2b5fab);
-  color: #fff;
+  background: var(--msp-accent-fill, var(--msp-accent));
+  color: var(--msp-on-accent, #fff);
 }
 
 @media (max-width: 760px) {

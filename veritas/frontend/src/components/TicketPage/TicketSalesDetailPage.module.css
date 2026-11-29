@@ -677,7 +677,7 @@
   font-size: 0.78rem;
   font-weight: 700;
   letter-spacing: 0.02em;
-  color: #1e3a8a;
+  color: light-dark(#1e3a8a, #8f9dc5);
   background: linear-gradient(135deg, #dbeafe 0%, #bfdbfe 100%);
   border: 1px solid #93c5fd;
   flex-shrink: 0;
@@ -881,9 +881,9 @@
 }
 
 .taskGlpiDoneBtnActive {
-  background: var(--msp-accent, #2b5fab);
+  background: var(--msp-accent-fill, var(--msp-accent));
   border-color: var(--msp-accent, #2b5fab);
-  color: #fff;
+  color: var(--msp-on-accent, #fff);
 }
 
 .taskDocDropZone {
@@ -1151,7 +1151,7 @@
 .progressFill {
   height: 100%;
   border-radius: 999px;
-  background: var(--msp-accent, #2b5fab);
+  background: var(--msp-accent-fill, var(--msp-accent));
   transition: width 0.2s ease;
 }
 
@@ -1414,8 +1414,8 @@
 
 .primaryBtn {
   border: none;
-  background: var(--msp-accent, #2b5fab);
-  color: #fff;
+  background: var(--msp-accent-fill, var(--msp-accent));
+  color: var(--msp-on-accent, #fff);
 }
 
 .primaryBtn:disabled {

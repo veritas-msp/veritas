@@ -1368,7 +1368,7 @@
   margin: 0;
   font-size: 0.95rem;
   font-weight: 600;
-  color: #111827;
+  color: light-dark(#111827, #94979e);
   display: flex;
   align-items: center;
   gap: 0.5rem;
@@ -1379,12 +1379,12 @@
   border: none;
   cursor: pointer;
   line-height: 1;
-  color: #4b5563;
+  color: light-dark(#4b5563, #9399a1);
   transition: color 0.2s ease;
 }
 
 .editModalCloseButton:hover {
-  color: #111827;
+  color: light-dark(#111827, #94979e);
 }
 
 .editModalBody {
@@ -1399,14 +1399,14 @@
   justify-content: flex-end;
   gap: 0.5rem;
   padding: 0.75rem 1.25rem 1rem 1.25rem;
-  border-top: 1px solid #e5e7eb;
+  border-top: 1px solid light-dark(#e5e7eb, var(--msp-border));
   background: linear-gradient(180deg, #f9fafb, #f3f4f6);
   margin-top: auto;
 }
 
 .editModalSaveButton {
   background: #e5e7eb;
-  color: #4b5563;
+  color: light-dark(#4b5563, #9399a1);
   border: none;
   border-radius: 6px;
   padding: 0.45rem 0.65rem;

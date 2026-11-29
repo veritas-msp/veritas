@@ -87,13 +87,13 @@
 .reminderBtnActive {
   border-color: rgba(43, 95, 171, 0.45);
   background: rgba(43, 95, 171, 0.12);
-  color: #1e4a8a;
+  color: light-dark(#1e4a8a, #839bbf);
 }
 
 .reminderBtnActive:hover:not(:disabled) {
   border-color: #2b5fab;
   background: rgba(43, 95, 171, 0.18);
-  color: #1e4a8a;
+  color: light-dark(#1e4a8a, #839bbf);
   box-shadow: 0 4px 12px rgba(43, 95, 171, 0.14);
 }
 
@@ -145,7 +145,7 @@
 }
 
 .ticketHeroEyebrow:hover {
-  color: var(--msp-accent-dark, #1e4a8c);
+  color: light-dark(var(--msp-accent-dark, #1e4a8c), var(--msp-accent));
 }
 
 .ticketHeroLead {
@@ -454,7 +454,7 @@
   white-space: nowrap;
   flex-shrink: 0;
   background: rgba(100, 116, 139, 0.12);
-  color: #64748b;
+  color: light-dark(#64748b, #8b97a8);
 }
 
 .ticketHeaderTools {
@@ -767,11 +767,11 @@
 }
 
 .contractHeaderStatus_expired {
-  color: #991b1b;
+  color: light-dark(#991b1b, #c78282);
 }
 
 .contractHeaderStatus_expiring {
-  color: #92400e;
+  color: light-dark(#92400e, #be8c6e);
 }
 
 .contractFactDetail {
@@ -1170,7 +1170,7 @@
   position: absolute;
   right: 2px;
   top: -2px;
-  color: #dc2626;
+  color: light-dark(#dc2626, #e87272);
   font-size: 0.95rem;
   line-height: 1;
 }
@@ -1551,7 +1551,7 @@
 }
 
 .sideChatSendFailed {
-  color: #b91c1c;
+  color: light-dark(#b91c1c, #d98282);
   font-weight: 600;
 }
 
@@ -1895,13 +1895,13 @@
 .validationApproveBtn {
   background: rgba(22, 163, 74, 0.12);
   border-color: rgba(22, 163, 74, 0.35);
-  color: #15803d;
+  color: light-dark(#15803d, #5ba677);
 }
 
 .validationRejectBtn {
   background: rgba(220, 38, 38, 0.08);
   border-color: rgba(220, 38, 38, 0.3);
-  color: #b91c1c;
+  color: light-dark(#b91c1c, #d98282);
 }
 
 .validationApproveBtn:disabled,
@@ -1915,7 +1915,7 @@
   border: 1px solid rgba(22, 163, 74, 0.45);
   border-radius: var(--msp-radius-sm, 10px);
   background: rgba(22, 163, 74, 0.1);
-  color: #15803d;
+  color: light-dark(#15803d, #5ba677);
   font-size: 0.8rem;
   font-weight: 600;
   padding: 0 0.85rem;
@@ -2113,19 +2113,19 @@
 
 .submitActionBtn_pending {
   border-color: #fcd34d;
-  color: #92400e;
+  color: light-dark(#92400e, #be8c6e);
   background: rgba(217, 119, 6, 0.08);
 }
 
 .submitActionBtn_onHold {
   border-color: #f9a8d4;
-  color: #9d174d;
+  color: light-dark(#9d174d, #c97f9d);
   background: rgba(157, 23, 77, 0.06);
 }
 
 .submitActionBtn_solved {
   border-color: rgba(21, 209, 160, 0.5);
-  color: #0d8a6a;
+  color: light-dark(#0d8a6a, #4aa78f);
   background: rgba(21, 209, 160, 0.1);
 }
 
@@ -2350,7 +2350,7 @@
 .ticketBadge_major {
   border-color: rgba(234, 88, 12, 0.35);
   background: rgba(234, 88, 12, 0.12);
-  color: #c2410c;
+  color: light-dark(#c2410c, #d78461);
 }
 
 .ticketBadgeClose {
@@ -2377,8 +2377,8 @@
 
 .ticketBadge_warning {
   border-color: rgba(245, 158, 11, 0.45);
-  background: #fef3c7;
-  color: #b45309;
+  background: light-dark(#fef3c7, #475161);
+  color: light-dark(#b45309, #e2bda0);
 }
 
 .ticketBadge_neutral {
@@ -3156,15 +3156,15 @@
 }
 
 .resolutionCommentStatus_pending {
-  color: #b45309;
+  color: light-dark(#b45309, #cb8753);
 }
 
 .resolutionCommentStatus_rejected {
-  color: #dc2626;
+  color: light-dark(#dc2626, #e87272);
 }
 
 .resolutionCommentStatus_done {
-  color: #15803d;
+  color: light-dark(#15803d, #5ba677);
 }
 
 .resolutionCommentMeta {
@@ -3390,7 +3390,7 @@
 
 .commentDeleteBtn:hover:not(:disabled) {
   background: rgba(220, 38, 38, 0.08);
-  color: #dc2626;
+  color: light-dark(#dc2626, #e87272);
 }
 
 .commentDeleteBtn:disabled {
@@ -3407,7 +3407,7 @@
   border: none;
   border-radius: 8px;
   background: rgba(37, 99, 235, 0.1);
-  color: #2563eb;
+  color: light-dark(#2563eb, #6692f1);
   cursor: pointer;
   font-size: 1rem;
 }
@@ -3509,7 +3509,7 @@
 
 .commentEditAttachmentRemoveBtn:hover:not(:disabled) {
   background: rgba(220, 38, 38, 0.08);
-  color: #dc2626;
+  color: light-dark(#dc2626, #e87272);
 }
 
 .commentEditAttachmentRemoveBtn:disabled {
@@ -3528,8 +3528,8 @@
 }
 
 .commentEditSaveBtn {
-  background: var(--msp-accent, #2b5fab);
-  color: #fff;
+  background: var(--msp-accent-fill, var(--msp-accent));
+  color: var(--msp-on-accent, #fff);
 }
 
 .commentEditSaveBtn:hover:not(:disabled) {
@@ -4422,14 +4422,14 @@
   height: 2rem;
   border: none;
   border-radius: 999px;
-  background: #fff;
-  color: #0f1c2e;
+  background: light-dark(#fff, var(--msp-surface));
+  color: light-dark(#0f1c2e, #9399a1);
   cursor: pointer;
   box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
 }
 
 .imageLightboxClose:hover {
-  background: #f3f6fb;
+  background: light-dark(#f3f6fb, var(--msp-surface-2));
 }
 
 .contextLine {
@@ -4788,7 +4788,7 @@
 
 .linkedEquipmentCardRemove:hover:not(:disabled) {
   background: rgba(185, 28, 28, 0.1);
-  color: #b91c1c;
+  color: light-dark(#b91c1c, #d98282);
 }
 
 .linkedEquipmentCardRemove:disabled {
@@ -4878,12 +4878,12 @@
 
 .interactionStatus_resolved {
   background: rgba(100, 116, 139, 0.2);
-  color: #64748b;
+  color: light-dark(#64748b, #8b97a8);
 }
 
 .interactionStatus_closed {
   background: rgba(100, 116, 139, 0.15);
-  color: #64748b;
+  color: light-dark(#64748b, #8b97a8);
 }
 
 .interactionBody {
@@ -5801,7 +5801,7 @@
 }
 
 .salesTaskDone {
-  color: #15803d;
+  color: light-dark(#15803d, #5ba677);
 }
 
 .salesFormFacts {

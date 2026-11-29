@@ -34,7 +34,7 @@
   left: 0;
   bottom: 0.3rem;
   border-radius: 10px;
-  background: var(--msp-accent, #2b5fab);
+  background: var(--msp-accent-fill, var(--msp-accent));
   box-shadow: 0 1px 3px color-mix(in srgb, var(--msp-accent, #2b5fab) 35%, transparent);
   pointer-events: none;
   z-index: 0;
@@ -326,7 +326,7 @@
 }
 
 .heroAvailTrendDown {
-  color: #dc2626;
+  color: light-dark(#dc2626, #e87272);
 }
 
 .heroAvailLegend {
@@ -1319,8 +1319,8 @@
 }
 
 .tabBtnActive {
-  background: var(--msp-accent);
-  color: #fff;
+  background: var(--msp-accent-fill, var(--msp-accent));
+  color: var(--msp-on-accent, #fff);
 }
 
 .mainContent {
@@ -2019,7 +2019,7 @@
   left: 0;
   bottom: 0.22rem;
   border-radius: var(--msp-radius-sm, 10px);
-  background: var(--msp-accent);
+  background: var(--msp-accent-fill, var(--msp-accent));
   pointer-events: none;
   z-index: 0;
   transition:
@@ -2053,13 +2053,13 @@
 }
 
 .activitySwitchBtnActive {
-  background: var(--msp-accent);
-  color: #fff;
+  background: var(--msp-accent-fill, var(--msp-accent));
+  color: var(--msp-on-accent, #fff);
 }
 
 .activitySwitchBtnActive:hover {
-  background: var(--msp-accent);
-  color: #fff;
+  background: var(--msp-accent-fill, var(--msp-accent));
+  color: var(--msp-on-accent, #fff);
 }
 
 .activitySwitchAnimated[data-indicator-ready="true"] .activitySwitchBtnActive,
@@ -2092,19 +2092,19 @@
 }
 
 .heroMaintenanceBtn:hover:not(:disabled) {
-  color: #c2410c;
+  color: light-dark(#c2410c, #d78461);
   border-color: rgba(194, 65, 12, 0.35);
   background: rgba(194, 65, 12, 0.08);
 }
 
 .heroMaintenanceBtnActive {
-  color: #c2410c;
+  color: light-dark(#c2410c, #d78461);
   border-color: rgba(194, 65, 12, 0.45);
   background: rgba(194, 65, 12, 0.12);
 }
 
 .heroMaintenanceBtnActive:hover:not(:disabled) {
-  color: #9a3412;
+  color: light-dark(#9a3412, #c28571);
   border-color: rgba(154, 52, 18, 0.55);
   background: rgba(194, 65, 12, 0.18);
 }
@@ -2551,9 +2551,9 @@
 }
 
 .equipmentDetailPage .paginationButton:hover:not(:disabled) {
-  background: var(--msp-accent, #2b5fab);
+  background: var(--msp-accent-fill, var(--msp-accent));
   border-color: var(--msp-accent, #2b5fab);
-  color: #fff;
+  color: var(--msp-on-accent, #fff);
 }
 
 .equipmentDetailPage .paginationInfo {
@@ -2641,9 +2641,9 @@
 }
 
 .equipmentDetailPage .headerActionButtonActive {
-  background-color: var(--msp-accent);
+  background-color: var(--msp-accent-fill, var(--msp-accent));
   border-color: var(--msp-accent);
-  color: #fff;
+  color: var(--msp-on-accent, #fff);
 }
 
 .equipmentDetailPage .headerActionButtonActive:hover {
@@ -2875,31 +2875,31 @@
 .headerActionButtonActive {
   background-color: #15d1a0;
   border-color: #15d1a0;
-  color: #0f172a;
+  color: light-dark(#0f172a, #93979f);
 }
 
 .headerActionButtonActive:hover {
   background-color: #10b981;
   border-color: #10b981;
-  color: #0f172a;
+  color: light-dark(#0f172a, #93979f);
 }
 
 .headerActionButtonInactive {
   background-color: var(--bg-secondary, #1a1a2e);
   border-color: var(--border-primary, #2a2a4a);
-  color: #6b7280;
+  color: light-dark(#6b7280, #9095a0);
 }
 
 .headerActionButtonInactive:hover {
   background-color: #15d1a0;
   border-color: #15d1a0;
-  color: #0f172a;
+  color: light-dark(#0f172a, #93979f);
 }
 
 .headerActionButtonDisabled {
   background-color: var(--bg-secondary, #1a1a2e);
   border-color: var(--border-primary, #2a2a4a);
-  color: #6b7280;
+  color: light-dark(#6b7280, #9095a0);
   cursor: not-allowed;
   opacity: 0.6;
 }
@@ -2907,7 +2907,7 @@
 .headerActionButtonDisabled:hover {
   background-color: var(--bg-secondary, #1a1a2e);
   border-color: var(--border-primary, #2a2a4a);
-  color: #6b7280;
+  color: light-dark(#6b7280, #9095a0);
 }
 
 .headerActionButtonWithText {
@@ -2958,7 +2958,7 @@
 .anydeskButtonActive {
   background-color: #15d1a0;
   border-color: #15d1a0;
-  color: #0f172a;
+  color: light-dark(#0f172a, #93979f);
 }
 
 .anydeskButtonActive:hover {
@@ -2969,7 +2969,7 @@
 .anydeskButtonDisabled {
   background-color: var(--bg-secondary, #1a1a2e);
   border-color: var(--border-primary, #2a2a4a);
-  color: #6b7280;
+  color: light-dark(#6b7280, #9095a0);
   cursor: not-allowed;
   opacity: 0.6;
 }
@@ -5109,8 +5109,8 @@
 }
 
 .purgeButtonInline:hover {
-  background-color: #fee2e2;
-  color: #dc2626;
+  background-color: light-dark(#fee2e2, #474e65);
+  color: light-dark(#dc2626, #f2b1b1);
 }
 
 .logsListContainer {
@@ -5153,7 +5153,7 @@
 }
 
 .logItem:hover {
-  background-color: #f3f4f6;
+  background-color: light-dark(#f3f4f6, var(--msp-surface-2));
 }
 
 .logCardItem {
@@ -5161,8 +5161,8 @@
   flex-direction: column;
   gap: 0.5rem;
   padding: 0.65rem 0.75rem;
-  background: #ffffff;
-  border: 1px solid #e5e7eb;
+  background: light-dark(#ffffff, var(--msp-surface));
+  border: 1px solid light-dark(#e5e7eb, var(--msp-border));
   border-radius: 0.5rem;
   cursor: pointer;
   text-align: left;
@@ -5171,7 +5171,7 @@
 }
 
 .logCardItem:hover {
-  background-color: #f9fafb;
+  background-color: light-dark(#f9fafb, var(--msp-surface));
   border-color: #15d1a0;
   box-shadow: 0 2px 8px rgba(21, 209, 160, 0.1);
 }
@@ -5189,7 +5189,7 @@
   width: 1.9rem;
   height: 1.9rem;
   border-radius: 0.5rem;
-  background: #f3f4f6;
+  background: light-dark(#f3f4f6, var(--msp-surface-2));
   flex-shrink: 0;
 }
 
@@ -5207,12 +5207,12 @@
 .logCardAction {
   font-size: 0.85rem;
   font-weight: 600;
-  color: #111827;
+  color: light-dark(#111827, #94979e);
 }
 
 .logCardUser {
   font-size: 0.75rem;
-  color: #6b7280;
+  color: light-dark(#6b7280, #9095a0);
   font-weight: 500;
 }
 
@@ -5221,7 +5221,7 @@
   align-items: center;
   justify-content: space-between;
   padding-top: 0.35rem;
-  border-top: 1px solid #f3f4f6;
+  border-top: 1px solid light-dark(#f3f4f6, var(--msp-border));
 }
 
 .logCardDate {
@@ -5381,12 +5381,12 @@
 .logUser {
   font-size: 0.85rem;
   font-weight: 600;
-  color: #111827;
+  color: light-dark(#111827, #94979e);
 }
 
 .logDate {
   font-size: 0.8rem;
-  color: #6b7280;
+  color: light-dark(#6b7280, #9095a0);
 }
 
 .pagination {
@@ -5452,18 +5452,18 @@
 }
 
 .eventItem:hover {
-  background-color: #f3f4f6;
+  background-color: light-dark(#f3f4f6, var(--msp-surface-2));
 }
 
 .eventUser {
   font-size: 0.85rem;
   font-weight: 600;
-  color: #111827;
+  color: light-dark(#111827, #94979e);
 }
 
 .eventDate {
   font-size: 0.8rem;
-  color: #6b7280;
+  color: light-dark(#6b7280, #9095a0);
 }
 
 .logsSkeleton {
@@ -5491,7 +5491,7 @@
 
 .sidebarDocumentItem {
   padding: 0.5rem 0;
-  border-bottom: 1px solid #e5e7eb;
+  border-bottom: 1px solid light-dark(#e5e7eb, var(--msp-border));
   display: flex;
   flex-direction: column;
   gap: 0.125rem;
@@ -5500,12 +5500,12 @@
 .sidebarDocumentName {
   font-size: 0.9rem;
   font-weight: 600;
-  color: #111827;
+  color: light-dark(#111827, #94979e);
 }
 
 .sidebarDocumentDate {
   font-size: 0.8rem;
-  color: #6b7280;
+  color: light-dark(#6b7280, #9095a0);
 }
 
 .sidebarContactsList {
@@ -5520,8 +5520,8 @@
 .sidebarContactItem {
   padding: 0.75rem 0.85rem;
   border-radius: 0.5rem;
-  border: 1px solid #e5e7eb;
-  background-color: #f9fafb;
+  border: 1px solid light-dark(#e5e7eb, var(--msp-border));
+  background-color: light-dark(#f9fafb, var(--msp-surface));
   cursor: pointer;
   transition:
     background-color 0.15s ease,
@@ -5530,7 +5530,7 @@
 }
 
 .sidebarContactItem:hover {
-  background-color: #ffffff;
+  background-color: light-dark(#ffffff, var(--msp-surface));
   box-shadow: 0 1px 3px rgba(15, 23, 42, 0.12);
   transform: translateY(-1px);
 }
@@ -5545,12 +5545,12 @@
 .sidebarContactName {
   font-size: 0.9rem;
   font-weight: 600;
-  color: #111827;
+  color: light-dark(#111827, #94979e);
 }
 
 .sidebarContactRole {
   font-size: 0.75rem;
-  color: #6b7280;
+  color: light-dark(#6b7280, #9095a0);
 }
 
 .sidebarContactMeta {
@@ -5559,7 +5559,7 @@
   flex-direction: column;
   gap: 0.15rem;
   font-size: 0.8rem;
-  color: #4b5563;
+  color: light-dark(#4b5563, #9399a1);
 }
 
 .loadingState {
@@ -6090,7 +6090,7 @@
 }
 
 :global(html.dark) .heroTabIndicator {
-  background: var(--msp-accent, #5a9de0);
+  background: var(--msp-accent-fill, var(--msp-accent));
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.28);
 }
 

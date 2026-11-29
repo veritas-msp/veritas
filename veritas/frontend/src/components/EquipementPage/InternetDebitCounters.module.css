@@ -47,7 +47,7 @@
 }
 
 .counter_download .counterIconWrap {
-  color: #2563eb;
+  color: light-dark(#2563eb, #6692f1);
   background: rgba(37, 99, 235, 0.12);
 }
 

@@ -387,7 +387,7 @@
   gap: 1rem;
   align-items: stretch;
   width: 100%;
-  border-left: 1px solid #e5e7eb;
+  border-left: 1px solid light-dark(#e5e7eb, var(--msp-border));
   padding-left: 1rem;
 }
 

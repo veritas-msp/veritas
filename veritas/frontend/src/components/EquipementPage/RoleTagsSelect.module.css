@@ -30,8 +30,8 @@
   align-items: center;
   gap: 0.25rem;
   padding: 0.2rem 0.45rem;
-  background: var(--msp-accent, #2b5fab);
-  color: #fff;
+  background: var(--msp-accent-fill, var(--msp-accent));
+  color: var(--msp-on-accent, #fff);
   border-radius: 0.35rem;
   font-size: 0.75rem;
   font-weight: 600;

@@ -302,7 +302,7 @@
   width: 100%;
   min-height: 320px;
   border: 0;
-  background: #f4f6fa;
+  background: light-dark(#f4f6fa, var(--msp-surface-2));
 }
 
 .emailPreviewActions {

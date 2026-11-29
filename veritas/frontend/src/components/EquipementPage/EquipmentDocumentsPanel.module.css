@@ -352,8 +352,8 @@
   padding: 0.45rem 0.8rem;
   border: none;
   border-radius: 8px;
-  background: var(--msp-accent, #2b5fab);
-  color: #fff;
+  background: var(--msp-accent-fill, var(--msp-accent));
+  color: var(--msp-on-accent, #fff);
   font-size: 0.8rem;
   font-weight: 600;
   cursor: pointer;
@@ -671,7 +671,7 @@
 }
 
 .thumbPdf {
-  color: #dc2626;
+  color: light-dark(#dc2626, #e87272);
 }
 
 .thumbDoc {
@@ -820,7 +820,7 @@
 .actionDelete:hover,
 .actionBtnDanger:hover {
   background: rgba(220, 38, 38, 0.08);
-  color: #dc2626;
+  color: light-dark(#dc2626, #e87272);
 }
 
 .previewOverlay {

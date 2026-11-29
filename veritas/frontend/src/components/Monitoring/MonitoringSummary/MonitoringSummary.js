@@ -346,13 +346,13 @@ function MonitoringSummary({ config, data, onBack, resetFormData, onActionsReady
       if (!summaryRef || !summaryRef.current) {
         const errorMsg = "Error: Summary reference not available";
         console.error("❌", errorMsg);
-        alert(errorMsg);
+        showError(errorMsg);
         return;
       }
       if (!config) {
         const errorMsg = "Error: Configuration not available";
         console.error("❌", errorMsg);
-        alert(errorMsg);
+        showError(errorMsg);
         return;
       }
       console.log("✅ References OK, starting exportMonitoringAsZIP...");
@@ -364,7 +364,7 @@ function MonitoringSummary({ config, data, onBack, resetFormData, onActionsReady
       console.log("✅ Export completed successfully");
     } catch (error) {
       console.error("❌ Error during HTML export:", error);
-      alert(`Error during HTML export: ${error.message || "Unknown error"}`);
+      showError(`Error during HTML export: ${error.message || "Unknown error"}`);
     }
   }, [config, summaryRef]);
   const handleExportHTML = useCallback(() => {

@@ -1,4 +1,16 @@
 .chrome {
+  /* Printed / simulated page: always rendered in light colours. */
+  color-scheme: light;
+  --msp-surface: #ffffff;
+  --msp-surface-2: #eef3f8;
+  --msp-surface-3: #e6edf5;
+  --msp-border: #9aabc0;
+  --msp-border-light: #b0bfd0;
+  --msp-text: #0a1422;
+  --msp-muted: #4a5a70;
+  --msp-muted-light: #6e8098;
+  --text-primary: #0a1422;
+  --text-secondary: #4a5a70;
   overflow: hidden;
   border-radius: 14px;
   border: 1px solid var(--msp-border-light, #e2e8f0);
@@ -138,7 +150,7 @@
 .footer {
   background: var(--vex-footer-bg);
   color: var(--vex-footer-text);
-  border-top: 1px solid #e2e8f0;
+  border-top: 1px solid light-dark(#e2e8f0, var(--msp-border));
   text-align: center;
 }
 
@@ -210,7 +222,7 @@
   width: 2rem;
   height: 2rem;
   border-radius: 999px;
-  background: #ecfdf5;
+  background: light-dark(#ecfdf5, var(--msp-surface));
 }
 
 .footerSocialLinks .footerSocialItem:hover,
@@ -221,7 +233,7 @@
 .footerSocialBoth .footerSocialItem {
   padding: 0.3rem 0.65rem;
   border-radius: 999px;
-  background: #ecfdf5;
+  background: light-dark(#ecfdf5, var(--msp-surface));
 }
 
 .footerNote {

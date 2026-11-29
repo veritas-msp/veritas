@@ -193,7 +193,7 @@
 
 .statusDot.unknown {
   background-color: #6b7280;
-  color: #6b7280;
+  color: light-dark(#6b7280, #9095a0);
 }
 
 .backupInfo {

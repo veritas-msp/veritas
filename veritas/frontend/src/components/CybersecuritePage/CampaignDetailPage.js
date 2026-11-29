@@ -65,6 +65,7 @@ import {
   SpinnerIcon,
   UndoIcon,
 } from "../Misc/Icons/AppIcons";
+import { askConfirm } from "../Misc/PromptDialog/askText";
 const CAMPAIGN_TYPES = [
   {
     value: "microsoft_security",
@@ -961,7 +962,7 @@ export default function CampaignDetailPage({ onNavigate, campaignData }) {
   };
   const handleResetCampaign = async () => {
     if (!campaign) return;
-    if (!window.confirm(cyberCopy.resetCampaign)) return;
+    if (!(await askConfirm(cyberCopy.resetCampaign))) return;
     try {
       setActionLoading(true);
       await resetCampaign(campaign.client_id, campaign.id);

@@ -90,12 +90,12 @@
 }
 
 .legendOutbound {
-  color: #1d4ed8;
+  color: light-dark(#1d4ed8, #7795e8);
   background: rgba(37, 99, 235, 0.1);
 }
 
 .legendInbound {
-  color: #047857;
+  color: light-dark(#047857, #5ca792);
   background: rgba(16, 185, 129, 0.12);
 }
 
@@ -218,12 +218,12 @@
 }
 
 .directionOutbound {
-  color: #1d4ed8;
+  color: light-dark(#1d4ed8, #7795e8);
   background: rgba(37, 99, 235, 0.1);
 }
 
 .directionInbound {
-  color: #047857;
+  color: light-dark(#047857, #5ca792);
   background: rgba(16, 185, 129, 0.12);
 }
 

@@ -145,7 +145,7 @@
   object-fit: contain;
   display: block;
   padding: 0.2rem;
-  background: #fff;
+  background: light-dark(#fff, var(--msp-surface));
 }
 
 .solutionEyebrow {

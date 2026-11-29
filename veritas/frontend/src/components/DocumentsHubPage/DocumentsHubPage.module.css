@@ -386,27 +386,27 @@
 
 .badgeInvoice {
   background: rgba(234, 88, 12, 0.12);
-  color: #c2410c;
+  color: light-dark(#c2410c, #d78461);
 }
 
 .badgeMedia {
   background: rgba(139, 92, 246, 0.12);
-  color: #6d28d9;
+  color: light-dark(#6d28d9, #af89ea);
 }
 
 .badgeNetwork {
   background: rgba(14, 165, 233, 0.12);
-  color: #0369a1;
+  color: light-dark(#0369a1, #5b9ec2);
 }
 
 .badgeContract {
   background: rgba(43, 95, 171, 0.12);
-  color: #1a3d75;
+  color: light-dark(#1a3d75, #8d9eba);
 }
 
 .badgeReport {
   background: rgba(16, 185, 129, 0.12);
-  color: #047857;
+  color: light-dark(#047857, #5ca792);
 }
 
 .rowActions {
@@ -441,7 +441,7 @@
 
 .iconActionDanger:hover {
   background: rgba(220, 38, 38, 0.08);
-  color: #dc2626;
+  color: light-dark(#dc2626, #e87272);
 }
 
 .modalOverlay {

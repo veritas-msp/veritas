@@ -160,14 +160,14 @@
 
 .heroIconBtnPrimary {
   border-color: var(--msp-accent, #2b5fab);
-  background: var(--msp-accent, #2b5fab);
-  color: #fff;
+  background: var(--msp-accent-fill, var(--msp-accent));
+  color: var(--msp-on-accent, #fff);
 }
 
 .heroIconBtnPrimary:hover:not(:disabled) {
   border-color: var(--msp-accent, #2b5fab);
-  background: var(--msp-accent, #2b5fab);
-  color: #fff;
+  background: var(--msp-accent-fill, var(--msp-accent));
+  color: var(--msp-on-accent, #fff);
   filter: brightness(1.06);
   box-shadow: 0 4px 14px rgba(43, 95, 171, 0.28);
 }
@@ -191,8 +191,8 @@
 
 .heroBtnPrimary {
   border: 1px solid var(--msp-accent, #2b5fab);
-  background: var(--msp-accent, #2b5fab);
-  color: #fff;
+  background: var(--msp-accent-fill, var(--msp-accent));
+  color: var(--msp-on-accent, #fff);
 }
 
 .heroBtnPrimary:hover:not(:disabled) {
@@ -216,8 +216,8 @@
   height: 1.15rem;
   padding: 0 0.28rem;
   border-radius: 999px;
-  background: var(--msp-accent, #2b5fab);
-  color: #fff;
+  background: var(--msp-accent-fill, var(--msp-accent));
+  color: var(--msp-on-accent, #fff);
   font-size: 0.65rem;
   font-weight: 700;
 }
@@ -630,7 +630,7 @@
 
 .commentsPaneActionDanger:hover {
   border-color: color-mix(in srgb, #ef4444 35%, transparent);
-  color: #b91c1c;
+  color: light-dark(#b91c1c, #d98282);
   background: color-mix(in srgb, #ef4444 8%, var(--msp-surface, #fff));
 }
 
@@ -686,8 +686,8 @@
 
 .commentsPanePrimary {
   border: 1px solid var(--msp-accent, #2b5fab);
-  background: var(--msp-accent, #2b5fab);
-  color: #fff;
+  background: var(--msp-accent-fill, var(--msp-accent));
+  color: var(--msp-on-accent, #fff);
 }
 
 .commentsPaneComposer .commentsPanePrimary {
@@ -814,8 +814,8 @@
 }
 
 .stepNavItemActive .stepNavIndex {
-  background: var(--msp-accent, #2b5fab);
-  color: #fff;
+  background: var(--msp-accent-fill, var(--msp-accent));
+  color: var(--msp-on-accent, #fff);
 }
 
 .stepNavIcon {
@@ -1061,8 +1061,8 @@
 
 .primaryBtn {
   border: 1px solid var(--msp-accent, #2b5fab);
-  background: var(--msp-accent, #2b5fab);
-  color: #fff;
+  background: var(--msp-accent-fill, var(--msp-accent));
+  color: var(--msp-on-accent, #fff);
 }
 
 .primaryBtn:disabled {
@@ -1141,15 +1141,15 @@
 }
 
 :global(html.dark) .heroIconBtnPrimary {
-  background: var(--msp-accent, #2b5fab);
+  background: var(--msp-accent-fill, var(--msp-accent));
   border-color: var(--msp-accent, #2b5fab);
-  color: #fff;
+  color: var(--msp-on-accent, #fff);
 }
 
 :global(html.dark) .heroIconBtnPrimary:hover:not(:disabled) {
-  background: var(--msp-accent, #2b5fab);
+  background: var(--msp-accent-fill, var(--msp-accent));
   border-color: var(--msp-accent, #2b5fab);
-  color: #fff;
+  color: var(--msp-on-accent, #fff);
 }
 
 :global(html.dark) .stepPanel:has([data-tenant-embed="microsoft"]) {

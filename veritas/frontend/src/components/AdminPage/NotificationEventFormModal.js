@@ -28,6 +28,7 @@ import {
   wrapVeritasEmailPreview,
 } from "../../utils/notificationEmailPreview";
 import { CloseIcon } from "../Misc/Icons/AppIcons";
+import { askTextInEditor } from "../Misc/PromptDialog/askText";
 function EmailChipField({ emails, inputValue, onInputChange, onAdd, onRemove, placeholder }) {
   return (
     <div className={styles.emailChipField}>
@@ -245,8 +246,12 @@ export default function NotificationEventFormModal({
       ),
     });
   };
-  const insertImageUrl = () => {
-    const rawUrl = window.prompt("URL publique de l'image (https://…)", "https://");
+  const insertImageUrl = async () => {
+    const rawUrl = await askTextInEditor({
+      title: "URL publique de l'image (https://…)",
+      defaultValue: "https://",
+      type: "url",
+    });
     if (!rawUrl) return;
     const url = String(rawUrl || "").trim();
     if (!/^https?:\/\//i.test(url)) {
@@ -732,8 +737,12 @@ export default function NotificationEventFormModal({
                   <button
                     type="button"
                     className={styles.toolBtn}
-                    onClick={() => {
-                      const url = window.prompt("Link URL", "https://");
+                    onClick={async () => {
+                      const url = await askTextInEditor({
+                        title: "Link URL",
+                        defaultValue: "https://",
+                        type: "url",
+                      });
                       if (url) execEditorCommand("createLink", url);
                     }}
                   >

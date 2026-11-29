@@ -1320,6 +1320,7 @@ export default function EnterprisesPage({ onNavigate, pageParams, onPageParamsCo
                                                             style={{
                                                               borderColor: `${tagColor}55`,
                                                               color: tagColor,
+                                                              "--tag-color": tagColor,
                                                             }}
                                                           >
                                                             {tag.label}

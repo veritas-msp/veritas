@@ -750,7 +750,7 @@
   background: #15d1a0;
   border: none;
   border-radius: 8px;
-  color: #000000;
+  color: light-dark(#000000, var(--msp-text));
   font-size: 1rem;
   font-weight: 600;
   cursor: pointer;

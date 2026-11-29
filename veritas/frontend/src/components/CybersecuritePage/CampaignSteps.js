@@ -35,6 +35,7 @@ import { useAppLocale } from "../../hooks/useAppGeneralSettings";
 import { getCyberModalsCopy } from "./cyberModalsI18n";
 import { getCampaignDetailCopy } from "./campaignDetailI18n";
 import { AddIcon, CheckIcon, EditIcon, MailIcon, TrashIcon } from "../Misc/Icons/AppIcons";
+import { askConfirm } from "../Misc/PromptDialog/askText";
 const COMMUNICATION_STEP_NAMES = new Set([
   "Communication orale puis écrite au client",
   "Oral then written communication to the client",
@@ -332,7 +333,7 @@ export default function CampaignSteps({
     }
   };
   const handleDelete = async (stepId) => {
-    if (!window.confirm(cyberCopy.deleteCampaignStep)) {
+    if (!(await askConfirm(cyberCopy.deleteCampaignStep))) {
       return;
     }
     const stepToDelete = steps.find((s) => s.id === stepId);

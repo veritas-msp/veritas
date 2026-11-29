@@ -105,12 +105,12 @@
 .progressFill {
   height: 100%;
   border-radius: inherit;
-  background: var(--msp-accent, #2b5fab);
+  background: var(--msp-accent-fill, var(--msp-accent));
   transition: width 0.25s ease;
 }
 
 .tone_ok .progressFill {
-  background: var(--msp-accent, #2b5fab);
+  background: var(--msp-accent-fill, var(--msp-accent));
 }
 .tone_warn .progressFill {
   background: #b45309;
@@ -122,7 +122,7 @@
   background: var(--msp-muted, #64748b);
 }
 .tone_run .progressFill {
-  background: var(--msp-accent, #2b5fab);
+  background: var(--msp-accent-fill, var(--msp-accent));
 }
 
 .progressHint {
@@ -149,7 +149,7 @@
   border-radius: 10px;
   border: 1px solid color-mix(in srgb, #b91c1c 35%, var(--msp-border, #d5deea));
   background: color-mix(in srgb, #ef4444 8%, var(--msp-surface, #fff));
-  color: #b91c1c;
+  color: light-dark(#b91c1c, #d98282);
   font-size: 0.82rem;
   font-weight: 600;
   cursor: pointer;
@@ -217,11 +217,11 @@
 .noticeError {
   border-color: rgba(185, 28, 28, 0.28);
   background: rgba(239, 68, 68, 0.08);
-  color: #b91c1c;
+  color: light-dark(#b91c1c, #d98282);
 }
 
 .noticeError p {
-  color: #991b1b;
+  color: light-dark(#991b1b, #c78282);
 }
 
 .failureList {
@@ -233,7 +233,7 @@
   margin: 0 0 0.35rem;
   font-size: 0.8rem;
   font-weight: 700;
-  color: #991b1b;
+  color: light-dark(#991b1b, #c78282);
 }
 
 .failureList ul {
@@ -247,7 +247,7 @@
 .failureList li {
   font-size: 0.75rem;
   line-height: 1.35;
-  color: #7f1d1d;
+  color: light-dark(#7f1d1d, #bf8e8e);
   word-break: break-word;
 }
 

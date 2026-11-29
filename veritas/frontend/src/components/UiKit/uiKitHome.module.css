@@ -426,8 +426,8 @@
 }
 
 .eventsWeekToggleOn {
-  background: var(--msp-accent);
-  color: #ffffff;
+  background: var(--msp-accent-fill, var(--msp-accent));
+  color: var(--msp-on-accent, #fff);
 }
 
 .eventsCalBody {
@@ -668,8 +668,8 @@
 }
 
 .eventsCalDaySelected .eventsCalNum {
-  background: var(--msp-accent);
-  color: #fff;
+  background: var(--msp-accent-fill, var(--msp-accent));
+  color: var(--msp-on-accent, #fff);
   box-shadow: 0 2px 8px rgba(43, 95, 171, 0.28);
 }
 
@@ -1821,7 +1821,7 @@
 }
 
 .majorIncidentIcon {
-  color: #dc2626;
+  color: light-dark(#dc2626, #e87272);
   font-size: 1.05rem;
   flex-shrink: 0;
 }
@@ -2465,8 +2465,8 @@
 
 :global(html.dark) .eventsWeekToggleOn,
 :global(body.dark) .eventsWeekToggleOn {
-  background: var(--msp-accent);
-  color: #ffffff;
+  background: var(--msp-accent-fill, var(--msp-accent));
+  color: var(--msp-on-accent, #fff);
 }
 
 :global(html.dark) .newsPanel,

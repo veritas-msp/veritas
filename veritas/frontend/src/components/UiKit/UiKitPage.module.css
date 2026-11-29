@@ -538,9 +538,9 @@
 }
 
 .btnSquarePrimary {
-  background: var(--msp-accent);
+  background: var(--msp-accent-fill, var(--msp-accent));
   border-color: var(--msp-accent);
-  color: #fff;
+  color: var(--msp-on-accent, #fff);
 }
 
 .btnSquarePrimary:hover:not(:disabled) {
@@ -1142,7 +1142,7 @@
   top: 0;
   left: 0;
   border-radius: var(--msp-radius-btn);
-  background: var(--msp-accent);
+  background: var(--msp-accent-fill, var(--msp-accent));
   box-shadow: 0 4px 12px color-mix(in srgb, var(--msp-accent) 35%, transparent);
   pointer-events: none;
   z-index: 0;
@@ -1833,8 +1833,8 @@
 }
 
 .backToTop:hover {
-  background: var(--msp-accent, #2b5fab);
-  color: #fff;
+  background: var(--msp-accent-fill, var(--msp-accent));
+  color: var(--msp-on-accent, #fff);
   box-shadow: 0 8px 24px rgba(43, 95, 171, 0.28);
 }
 
@@ -1848,8 +1848,8 @@
 }
 
 :global(html[data-uikit-theme="dark"]) .backToTop:hover {
-  background: var(--msp-accent);
-  color: #0b1220;
+  background: var(--msp-accent-fill, var(--msp-accent));
+  color: light-dark(#0b1220, #91949b);
   box-shadow: 0 8px 24px rgba(90, 157, 224, 0.35);
 }
 
@@ -1862,7 +1862,7 @@
 
 :global(html[data-uikit-theme="dark"]) .backToTop:hover {
   background: #5a9de0;
-  color: #0b1220;
+  color: light-dark(#0b1220, #91949b);
   box-shadow: 0 8px 24px rgba(90, 157, 224, 0.3);
 }
 
@@ -2052,7 +2052,7 @@
   width: 0.28rem;
   height: 0.28rem;
   border-radius: 50%;
-  background: var(--msp-accent);
+  background: var(--msp-accent-fill, var(--msp-accent));
 }
 
 .macosCalDayToday .macosCalWeekday {
@@ -2061,8 +2061,8 @@
 
 .macosCalDayToday .macosCalNum,
 .macosCalDaySelected .macosCalNum {
-  background: var(--msp-accent);
-  color: #fff;
+  background: var(--msp-accent-fill, var(--msp-accent));
+  color: var(--msp-on-accent, #fff);
   box-shadow: 0 2px 8px rgba(43, 95, 171, 0.28);
 }
 
@@ -4012,7 +4012,7 @@
   height: 0.85rem;
   margin: -0.425rem 0 0 -0.425rem;
   border-radius: 999px;
-  border: 2px solid #fff;
+  border: 2px solid light-dark(#fff, var(--msp-border));
   box-shadow:
     0 0 0 1px rgba(15, 28, 46, 0.35),
     0 2px 6px rgba(15, 28, 46, 0.25);
@@ -4088,7 +4088,7 @@
   height: 1rem;
   margin: -0.5rem 0 0 -0.5rem;
   border-radius: 999px;
-  border: 2px solid #fff;
+  border: 2px solid light-dark(#fff, var(--msp-border));
   background: transparent;
   box-shadow:
     0 0 0 1px rgba(15, 28, 46, 0.35),
@@ -4232,9 +4232,9 @@
 }
 
 .btnPrimary {
-  background: var(--msp-accent);
+  background: var(--msp-accent-fill, var(--msp-accent));
   border-color: var(--msp-accent);
-  color: #fff;
+  color: var(--msp-on-accent, #fff);
   box-shadow: var(--msp-shadow-sm);
 }
 
@@ -4381,7 +4381,7 @@
 .filterChipOn:hover {
   border-color: var(--msp-accent);
   background: color-mix(in srgb, var(--msp-accent) 16%, var(--msp-surface));
-  color: var(--msp-accent-dark);
+  color: light-dark(var(--msp-accent-dark), var(--msp-accent));
 }
 
 .filterChipIcon {
@@ -4543,7 +4543,7 @@
 }
 
 .checkboxChecked {
-  background: var(--msp-accent);
+  background: var(--msp-accent-fill, var(--msp-accent));
   border-color: var(--msp-accent);
   box-shadow: 0 1px 4px color-mix(in srgb, var(--msp-accent) 35%, transparent);
 }
@@ -4578,7 +4578,7 @@
 }
 
 .toggleOn {
-  background: var(--msp-accent);
+  background: var(--msp-accent-fill, var(--msp-accent));
 }
 
 .toggleKnob {
@@ -4588,7 +4588,7 @@
   width: 1.15rem;
   height: 1.15rem;
   border-radius: 999px;
-  background: #fff;
+  background: light-dark(#fff, var(--msp-surface));
   box-shadow:
     0 1px 2px rgba(15, 28, 46, 0.12),
     0 3px 8px rgba(15, 28, 46, 0.16);

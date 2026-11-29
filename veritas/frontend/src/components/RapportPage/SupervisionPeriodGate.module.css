@@ -241,9 +241,9 @@
 }
 
 .presetActive {
-  background: var(--msp-accent, #2b5fab);
+  background: var(--msp-accent-fill, var(--msp-accent));
   border-color: var(--msp-accent, #2b5fab);
-  color: #fff;
+  color: var(--msp-on-accent, #fff);
 }
 
 .dates {
@@ -453,12 +453,12 @@
 
 .topic:hover:not(:disabled) .topicIcon {
   background: transparent;
-  color: var(--msp-accent-dark, #1a3d75);
+  color: light-dark(var(--msp-accent-dark, #1a3d75), var(--msp-accent));
 }
 
 .topicSelected:hover:not(:disabled) .topicIcon {
   background: transparent;
-  color: var(--msp-accent-dark, #1a3d75);
+  color: light-dark(var(--msp-accent-dark, #1a3d75), var(--msp-accent));
 }
 
 .topicUnavailable .topicIcon {
@@ -561,7 +561,7 @@
 
 .footerHint {
   font-size: 0.78rem;
-  color: #b42318;
+  color: light-dark(#b42318, #d68680);
   font-weight: 600;
 }
 
@@ -609,8 +609,8 @@
   padding: 0 1.1rem;
   border-radius: 12px;
   border: 1px solid var(--msp-accent, #2b5fab);
-  background: var(--msp-accent, #2b5fab);
-  color: #fff;
+  background: var(--msp-accent-fill, var(--msp-accent));
+  color: var(--msp-on-accent, #fff);
   font-size: 0.84rem;
   font-weight: 650;
   font-family: inherit;

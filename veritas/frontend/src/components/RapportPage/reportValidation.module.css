@@ -104,7 +104,7 @@
   width: 100%;
   max-height: 120px;
   object-fit: contain;
-  background: #fff;
+  background: light-dark(#fff, var(--msp-surface));
   border-radius: 6px;
 }
 
@@ -114,7 +114,7 @@
   align-items: center;
   justify-content: center;
   color: var(--msp-muted, #5c6b82);
-  background: #fff;
+  background: light-dark(#fff, var(--msp-surface));
   border-radius: 6px;
 }
 

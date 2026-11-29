@@ -303,12 +303,12 @@
 }
 
 .heroMenuItemDanger {
-  color: #dc2626;
+  color: light-dark(#dc2626, #e87272);
 }
 
 .heroMenuItemDanger:hover:not(:disabled) {
-  background: #fef2f2;
-  color: #dc2626;
+  background: light-dark(#fef2f2, var(--msp-surface-2));
+  color: light-dark(#dc2626, #e87272);
 }
 
 .heroMenuDivider {
@@ -473,11 +473,11 @@
 }
 .contractBadge_expiring {
   background: rgba(217, 119, 6, 0.12);
-  color: #b45309;
+  color: light-dark(#b45309, #cb8753);
 }
 .contractBadge_expired {
   background: rgba(220, 38, 38, 0.1);
-  color: #dc2626;
+  color: light-dark(#dc2626, #e87272);
 }
 .contractBadge_suspended {
   background: rgba(245, 158, 11, 0.12);
@@ -540,7 +540,7 @@
   padding: 0.15rem 0.55rem;
   border-radius: 999px;
   background: rgba(21, 209, 160, 0.12);
-  color: #047857;
+  color: light-dark(#047857, #5ca792);
   font-weight: 600;
 }
 
@@ -548,7 +548,7 @@
   padding: 0.15rem 0.55rem;
   border-radius: 999px;
   background: rgba(239, 68, 68, 0.1);
-  color: #b91c1c;
+  color: light-dark(#b91c1c, #d98282);
   font-weight: 600;
 }
 
@@ -668,8 +668,8 @@
   padding: 0;
   border: none;
   border-radius: 999px;
-  background: var(--msp-accent);
-  color: #fff;
+  background: var(--msp-accent-fill, var(--msp-accent));
+  color: var(--msp-on-accent, #fff);
   cursor: pointer;
   font-size: 0.58rem;
   flex-shrink: 0;
@@ -921,8 +921,8 @@
   width: 1.55rem;
   height: 1.55rem;
   border-radius: 999px;
-  background: var(--msp-accent, #2b5fab);
-  color: #fff;
+  background: var(--msp-accent-fill, var(--msp-accent));
+  color: var(--msp-on-accent, #fff);
   font-size: 0.82rem;
   box-shadow: 0 1px 4px rgba(43, 95, 171, 0.2);
 }
@@ -954,8 +954,8 @@
   width: 1.75rem;
   height: 1.75rem;
   border-radius: 6px;
-  background: var(--msp-accent, #2b5fab);
-  color: #fff;
+  background: var(--msp-accent-fill, var(--msp-accent));
+  color: var(--msp-on-accent, #fff);
   box-shadow:
     0 0.5px 0.5px rgba(0, 0, 0, 0.12),
     inset 0 0.5px 0 rgba(255, 255, 255, 0.22);
@@ -994,8 +994,8 @@
   width: 0.9rem;
   height: 0.9rem;
   border-radius: 999px;
-  background: #fff;
-  color: #6e6e73;
+  background: light-dark(#fff, var(--msp-surface));
+  color: light-dark(#6e6e73, var(--msp-muted));
   box-shadow: 0 0.5px 2px rgba(0, 0, 0, 0.18);
   opacity: 0;
   transition: opacity 0.12s ease;
@@ -2338,8 +2338,8 @@
 }
 
 .enterpriseDetailPage .heroTabActive {
-  color: #fff;
-  background: var(--msp-accent, #2b5fab);
+  color: var(--msp-on-accent, #fff);
+  background: var(--msp-accent-fill, var(--msp-accent));
   border-color: transparent;
   font-weight: 600;
   box-shadow: 0 1px 3px color-mix(in srgb, var(--msp-accent, #2b5fab) 35%, transparent);
@@ -2767,7 +2767,7 @@
   right: 0;
   bottom: 0;
   height: 2px;
-  background: var(--msp-accent, #2b5fab);
+  background: var(--msp-accent-fill, var(--msp-accent));
   pointer-events: none;
 }
 
@@ -5180,7 +5180,7 @@
 }
 
 .activityCreditValueEmpty {
-  color: #b91c1c;
+  color: light-dark(#b91c1c, #d98282);
 }
 
 .activityCreditMeta {
@@ -5231,8 +5231,8 @@
 
 .activityHeaderButtonPrimary {
   border-color: transparent;
-  background: var(--msp-accent);
-  color: #fff;
+  background: var(--msp-accent-fill, var(--msp-accent));
+  color: var(--msp-on-accent, #fff);
 }
 
 .activityHeaderButton:hover {
@@ -5490,11 +5490,11 @@
 
 .cancelInfoButton {
   border-color: #fecaca;
-  color: #dc2626;
+  color: light-dark(#dc2626, #e87272);
 }
 
 .cancelInfoButton:hover:not(:disabled) {
-  background: #fff5f5;
+  background: light-dark(#fff5f5, var(--msp-surface));
 }
 
 .sidebarSummaryList {
@@ -5562,7 +5562,7 @@
   outline: none;
   border-color: var(--msp-accent);
   box-shadow: 0 0 0 3px var(--msp-accent-soft);
-  background: #fff;
+  background: light-dark(#fff, var(--msp-surface));
 }
 
 .commercialAutocomplete {
@@ -5913,7 +5913,7 @@
 }
 
 .siteTagRemove:hover {
-  color: #dc2626;
+  color: light-dark(#dc2626, #e87272);
 }
 
 .clientTagsWrap {
@@ -5981,8 +5981,8 @@
   height: 34px;
   border: none;
   border-radius: 8px;
-  background: var(--msp-accent);
-  color: #fff;
+  background: var(--msp-accent-fill, var(--msp-accent));
+  color: var(--msp-on-accent, #fff);
   cursor: pointer;
   flex-shrink: 0;
 }
@@ -6023,8 +6023,8 @@
   padding: 0.35rem 0.75rem;
   border: none;
   border-radius: 8px;
-  background: var(--msp-accent);
-  color: #fff;
+  background: var(--msp-accent-fill, var(--msp-accent));
+  color: var(--msp-on-accent, #fff);
   font-size: 0.78rem;
   font-weight: 600;
   cursor: pointer;
@@ -6832,7 +6832,7 @@ button.sidebarOptionIcon:hover {
   padding: 0.18rem 0.45rem;
   border-radius: 999px;
   border: none;
-  background: color-mix(in srgb, #fff 55%, transparent);
+  background: color-mix(in srgb, light-dark(#fff, var(--msp-surface)) 55%, transparent);
   font-size: 0.68rem;
   font-weight: 500;
   color: var(--msp-text, #0f1c2e);
@@ -6984,7 +6984,7 @@ button.sidebarOptionIcon:hover {
 }
 
 .error {
-  color: #dc2626;
+  color: light-dark(#dc2626, #e87272);
 }
 
 .backButton {
@@ -7162,7 +7162,7 @@ button.sidebarOptionIcon:hover {
 
 .statusExpired {
   background: rgba(220, 38, 38, 0.1);
-  color: #dc2626;
+  color: light-dark(#dc2626, #e87272);
 }
 
 .solutionTypeBadge {
@@ -7835,7 +7835,7 @@ button.sidebarOptionIcon:hover {
 }
 
 :global(html.dark) .overviewTabActive::after {
-  background: var(--msp-accent, #6ea8ff);
+  background: var(--msp-accent-fill, var(--msp-accent));
 }
 
 :global(html.dark) .enterpriseDetailPage .heroTabBar {
@@ -7854,8 +7854,8 @@ button.sidebarOptionIcon:hover {
 }
 
 :global(html.dark) .enterpriseDetailPage .heroTabActive {
-  color: #fff;
-  background: var(--msp-accent, #5a9de0);
+  color: var(--msp-on-accent, #fff);
+  background: var(--msp-accent-fill, var(--msp-accent));
   border-color: transparent;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.28);
 }

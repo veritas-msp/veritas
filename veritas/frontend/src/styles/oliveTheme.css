@@ -576,7 +576,7 @@ html:is([data-skin="olive"], [data-skin="miami"], [data-skin="xp"])
 html:is([data-skin="olive"], [data-skin="miami"], [data-skin="xp"])
   [class*="_statusChipActive__"]
   [class*="_statusChipIcon__"] {
-  background: var(--msp-accent) !important;
+  background: var(--msp-accent-fill, var(--msp-accent)) !important;
   color: var(--msp-on-accent) !important;
 }
 

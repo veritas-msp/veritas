@@ -26,6 +26,7 @@ import kbStyles from "../KnowledgeBasePage/knowledgeBase.module.css";
 import MspPageHero from "../Misc/MspPageHero/MspPageHero";
 import portalStyles from "./ClientDashboard.module.css";
 import pageStyles from "./ClientPortalPages.module.css";
+import { askConfirm } from "../Misc/PromptDialog/askText";
 
 function formatDate(value, locale) {
   if (!value) return "";
@@ -225,7 +226,7 @@ export default function ClientKnowledgeArticlePage() {
   const removeComment = useCallback(
     async (commentId) => {
       if (feedbackBusy) return;
-      if (!window.confirm(t.commentDeleteConfirm)) return;
+      if (!(await askConfirm(t.commentDeleteConfirm))) return;
       setFeedbackBusy(true);
       try {
         const next = await deletePortalKnowledgeComment(articleId, commentId);

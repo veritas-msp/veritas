@@ -56,7 +56,7 @@
 }
 
 .switchOn .track {
-  background: var(--msp-accent, #2b5fab);
+  background: var(--msp-accent-fill, var(--msp-accent));
 }
 
 .thumb {
@@ -82,7 +82,7 @@
 }
 
 .switchOn .state {
-  color: var(--msp-accent-dark, #1a3d75);
+  color: light-dark(var(--msp-accent-dark, #1a3d75), var(--msp-accent));
 }
 
 .switchCompact {

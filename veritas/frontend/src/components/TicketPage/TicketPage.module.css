@@ -234,7 +234,7 @@
 
 .bulkInfo strong {
   font-size: 1rem;
-  color: #1e40af;
+  color: light-dark(#1e40af, #8396d3);
 }
 
 .bulkActions {
@@ -573,7 +573,7 @@
 }
 
 .linkCellBtn:hover {
-  color: var(--msp-accent-dark, #1a3d75);
+  color: light-dark(var(--msp-accent-dark, #1a3d75), var(--msp-accent));
 }
 
 .requesterCell,
@@ -636,7 +636,7 @@
 .progressFill {
   height: 100%;
   border-radius: inherit;
-  background: var(--msp-accent, #2b5fab);
+  background: var(--msp-accent-fill, var(--msp-accent));
   transition: width 0.2s ease;
 }
 
@@ -776,14 +776,14 @@
 }
 
 .rowActionDanger {
-  color: #dc2626;
+  color: light-dark(#dc2626, #e87272);
   border-color: #fecaca;
 }
 
 .rowActionDanger:hover {
   border-color: #dc2626;
-  color: #dc2626;
-  background: #fef2f2;
+  color: light-dark(#dc2626, #e87272);
+  background: light-dark(#fef2f2, var(--msp-surface-2));
 }
 
 .rowBtn {
@@ -1734,19 +1734,19 @@
 
 .satisfactionSentiment_green {
   background: rgba(22, 163, 74, 0.12);
-  color: #15803d;
+  color: light-dark(#15803d, #5ba677);
   border-color: rgba(22, 163, 74, 0.25);
 }
 
 .satisfactionSentiment_amber {
   background: rgba(245, 158, 11, 0.12);
-  color: #b45309;
+  color: light-dark(#b45309, #cb8753);
   border-color: rgba(245, 158, 11, 0.25);
 }
 
 .satisfactionSentiment_red {
   background: rgba(239, 68, 68, 0.12);
-  color: #b91c1c;
+  color: light-dark(#b91c1c, #d98282);
   border-color: rgba(239, 68, 68, 0.25);
 }
 

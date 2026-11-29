@@ -31,7 +31,7 @@
 }
 
 .resultIcon_match {
-  color: #0f766e;
+  color: light-dark(#0f766e, #63a6a1);
 }
 
 .resultIcon_none {

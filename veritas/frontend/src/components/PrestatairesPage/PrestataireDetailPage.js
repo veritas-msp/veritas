@@ -48,6 +48,7 @@ import {
 import { getListCache, LIST_CACHE_NS } from "../../utils/listPageCache";
 import CrmDetailPageSkeleton from "../EnterprisesPage/CrmDetailPageSkeleton";
 import { AddIcon, ChevronLeftIcon, ChevronRightIcon, CloseIcon } from "../Misc/Icons/AppIcons";
+import { askConfirm } from "../Misc/PromptDialog/askText";
 
 function resolveInitialPrestataireCache(prestataireId, prestataireData) {
   if (!prestataireId) return null;
@@ -495,7 +496,7 @@ export default function PrestataireDetailPage({ onNavigate, prestataireData }) {
 
   const handleDelete = async () => {
     if (!prestataire?.id) return;
-    if (!window.confirm(copy.confirmDelete)) return;
+    if (!(await askConfirm(copy.confirmDelete))) return;
     try {
       setDeleting(true);
       const deletedId = prestataire.id;

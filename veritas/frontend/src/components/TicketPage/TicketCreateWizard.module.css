@@ -296,7 +296,7 @@
 }
 
 .backBtn:hover {
-  color: var(--msp-accent-dark, #1a3d75);
+  color: light-dark(var(--msp-accent-dark, #1a3d75), var(--msp-accent));
 }
 
 .emptyState {

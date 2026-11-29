@@ -216,7 +216,7 @@
 }
 
 .serviceAccountsSwitchBtnOn .serviceAccountsSwitchTrack {
-  background-color: var(--msp-accent, #2b5fab);
+  background-color: var(--msp-accent-fill, var(--msp-accent));
   border-color: var(--msp-accent, #2b5fab);
 }
 
@@ -263,9 +263,9 @@
 }
 
 .headerActionButtonInactive:hover {
-  background-color: var(--msp-accent, #2b5fab);
+  background-color: var(--msp-accent-fill, var(--msp-accent));
   border-color: var(--msp-accent, #2b5fab);
-  color: #ffffff;
+  color: var(--msp-on-accent, #fff);
 }
 
 .pagination {
@@ -295,9 +295,9 @@
 }
 
 .paginationButton:hover:not(:disabled) {
-  background-color: var(--msp-accent, #2b5fab);
+  background-color: var(--msp-accent-fill, var(--msp-accent));
   border-color: var(--msp-accent, #2b5fab);
-  color: white;
+  color: var(--msp-on-accent, #fff);
 }
 
 .paginationButton:disabled {
@@ -499,8 +499,8 @@
 .retryButton {
   margin-top: 1rem;
   padding: 0.5rem 1rem;
-  background-color: var(--msp-accent, #2b5fab);
-  color: #ffffff;
+  background-color: var(--msp-accent-fill, var(--msp-accent));
+  color: var(--msp-on-accent, #fff);
   border: none;
   border-radius: 0.375rem;
   cursor: pointer;

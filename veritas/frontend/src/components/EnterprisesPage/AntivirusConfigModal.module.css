@@ -118,7 +118,7 @@
 
 .solutionIconBtnDanger:hover:not(:disabled) {
   border-color: rgba(185, 28, 28, 0.35);
-  color: #b91c1c;
+  color: light-dark(#b91c1c, #d98282);
   background: rgba(185, 28, 28, 0.05);
 }
 
@@ -153,13 +153,13 @@
 }
 
 .statusOk {
-  background: #ecfdf5;
-  color: #027a48;
+  background: light-dark(#ecfdf5, var(--msp-surface));
+  color: light-dark(#027a48, #5ba988);
 }
 
 .statusWarn {
-  background: #fef2f2;
-  color: #b91c1c;
+  background: light-dark(#fef2f2, var(--msp-surface-2));
+  color: light-dark(#b91c1c, #d98282);
 }
 
 .emptyState {
@@ -206,8 +206,8 @@
   padding: 0.5rem 0.85rem;
   border: 1px solid var(--msp-accent, #2b5fab);
   border-radius: 9px;
-  background: var(--msp-accent, #2b5fab);
-  color: #fff;
+  background: var(--msp-accent-fill, var(--msp-accent));
+  color: var(--msp-on-accent, #fff);
   font: inherit;
   font-size: 0.8125rem;
   font-weight: 600;
@@ -377,15 +377,15 @@
   gap: 0.35rem;
   padding: 0.25rem 0.55rem;
   border-radius: 999px;
-  background: #ecfdf5;
-  color: #027a48;
+  background: light-dark(#ecfdf5, var(--msp-surface));
+  color: light-dark(#027a48, #5ba988);
   font-size: 0.75rem;
   font-weight: 600;
 }
 
 .connectionError {
-  background: #fef2f2;
-  color: #b91c1c;
+  background: light-dark(#fef2f2, var(--msp-surface-2));
+  color: light-dark(#b91c1c, #d98282);
 }
 
 .overviewActions {
@@ -447,8 +447,8 @@
 
 .solutionChoiceGrid :global([class*="categoryTile"]:disabled) {
   filter: grayscale(1);
-  background: #f3f4f6;
-  border-color: #e5e7eb;
+  background: light-dark(#f3f4f6, var(--msp-surface-2));
+  border-color: light-dark(#e5e7eb, var(--msp-border));
   color: #9ca3af;
 }
 
@@ -459,7 +459,7 @@
 }
 
 .solutionChoiceGrid :global([class*="categoryTile"]:disabled) [class*="categoryIconWrap"] {
-  background: #e8eaef;
+  background: light-dark(#e8eaef, var(--msp-surface-2));
   color: #9ca3af;
 }
 
@@ -616,8 +616,8 @@
 }
 
 .providerBadgeSoon {
-  background: #f3f4f6;
-  color: #6b7280;
+  background: light-dark(#f3f4f6, var(--msp-surface-2));
+  color: light-dark(#6b7280, #9095a0);
 }
 
 .providerBadgeGlobal {

@@ -2426,6 +2426,7 @@ export default function TicketPage({ onNavigate, pageParams = null, onPageParams
                                                                       backgroundColor: `${tag.color}18`,
                                                                       borderColor: `${tag.color}55`,
                                                                       color: tag.color,
+                                                                      "--tag-color": tag.color,
                                                                     }}
                                                                   >
                                                                     {tag.label}

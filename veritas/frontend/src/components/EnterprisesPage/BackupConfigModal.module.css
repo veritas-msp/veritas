@@ -700,8 +700,8 @@
   flex-shrink: 0;
   border: 1px solid var(--msp-accent, #2b5fab);
   border-radius: 10px;
-  background: var(--msp-accent, #2b5fab);
-  color: #fff;
+  background: var(--msp-accent-fill, var(--msp-accent));
+  color: var(--msp-on-accent, #fff);
   cursor: pointer;
   font-size: 1.1rem;
   transition:

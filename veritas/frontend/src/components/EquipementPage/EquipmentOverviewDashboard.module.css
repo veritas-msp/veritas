@@ -53,13 +53,13 @@
 }
 
 .paneSwitchBtnActive {
-  background: var(--msp-accent, #2b5fab);
-  color: #fff;
+  background: var(--msp-accent-fill, var(--msp-accent));
+  color: var(--msp-on-accent, #fff);
 }
 
 .paneSwitchBtnActive:hover {
-  background: var(--msp-accent, #2b5fab);
-  color: #fff;
+  background: var(--msp-accent-fill, var(--msp-accent));
+  color: var(--msp-on-accent, #fff);
 }
 
 .paneGrid {
@@ -726,12 +726,12 @@
 
 .statusWarn {
   background: rgba(245, 158, 11, 0.14);
-  color: #b45309;
+  color: light-dark(#b45309, #cb8753);
 }
 
 .statusInfo {
   background: rgba(59, 130, 246, 0.12);
-  color: #2563eb;
+  color: light-dark(#2563eb, #6692f1);
 }
 
 .processList {
@@ -777,7 +777,7 @@
 .processBarFill {
   height: 100%;
   border-radius: inherit;
-  background: var(--msp-accent, #2b5fab);
+  background: var(--msp-accent-fill, var(--msp-accent));
 }
 
 .empty {
@@ -846,7 +846,7 @@
 }
 
 .deltaDown {
-  color: #dc2626;
+  color: light-dark(#dc2626, #e87272);
   font-weight: 700;
   font-size: 0.75rem;
 }

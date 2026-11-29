@@ -256,8 +256,8 @@
 
 .stepActive .stepIndex {
   border-color: var(--msp-accent, #2b5fab);
-  background: var(--msp-accent, #2b5fab);
-  color: #fff;
+  background: var(--msp-accent-fill, var(--msp-accent));
+  color: var(--msp-on-accent, #fff);
 }
 
 .stepDone .stepIndex {
@@ -334,8 +334,8 @@
 }
 
 .providerCardActive .providerIconWrap {
-  background: var(--msp-accent, #2b5fab);
-  color: #fff;
+  background: var(--msp-accent-fill, var(--msp-accent));
+  color: var(--msp-on-accent, #fff);
 }
 
 .providerText {
@@ -365,8 +365,8 @@
   width: 1.3rem;
   height: 1.3rem;
   border-radius: 999px;
-  background: var(--msp-accent, #2b5fab);
-  color: #fff;
+  background: var(--msp-accent-fill, var(--msp-accent));
+  color: var(--msp-on-accent, #fff);
   font-size: 0.8rem;
   flex-shrink: 0;
   opacity: 0;

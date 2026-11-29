@@ -137,7 +137,7 @@
 .body {
   flex: 1;
   min-height: 0;
-  background: #e8edf5;
+  background: light-dark(#e8edf5, var(--msp-surface-2));
 }
 
 .mapFrame {

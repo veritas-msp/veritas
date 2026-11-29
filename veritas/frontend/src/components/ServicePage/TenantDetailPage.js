@@ -34,6 +34,7 @@ import {
   filterTeamsDataByPeriod,
 } from "./TenantDetailTabs/office365Period";
 import { useFinderNavIndicator } from "../UiKit";
+import { askConfirm } from "../Misc/PromptDialog/askText";
 
 const TENANT_GROUPS = [{ id: "identity" }, { id: "workloads" }];
 
@@ -670,7 +671,7 @@ export default function TenantDetailPage({
     const confirmMessage = interpolate(configCopy.confirm.deleteMicrosoftTenantFromList.message, {
       client: clientName,
     });
-    if (!window.confirm(confirmMessage)) {
+    if (!(await askConfirm(confirmMessage))) {
       return;
     }
     setHeroMenuOpen(false);

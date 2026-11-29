@@ -23,20 +23,20 @@
   border-radius: 12px;
   border: 1px solid rgba(15, 118, 110, 0.22);
   background: rgba(15, 118, 110, 0.06);
-  color: #0f766e;
+  color: light-dark(#0f766e, #63a6a1);
 }
 
 .systemBanner strong {
   display: block;
   font-size: 0.82rem;
   margin-bottom: 0.1rem;
-  color: #115e59;
+  color: light-dark(#115e59, #709e9b);
 }
 
 .systemBanner span {
   display: block;
   font-size: 0.75rem;
-  color: #3f6f6a;
+  color: light-dark(#3f6f6a, #82a19e);
   line-height: 1.35;
 }
 
@@ -120,7 +120,7 @@
 }
 
 .sourceBtnActive {
-  background: #fff;
+  background: light-dark(#fff, var(--msp-surface));
   color: var(--msp-text, #0f1c2e);
   box-shadow: 0 1px 4px rgba(15, 28, 46, 0.08);
 }
@@ -176,7 +176,7 @@
 
 .labelRequired::after {
   content: " *";
-  color: #dc2626;
+  color: light-dark(#dc2626, #e87272);
 }
 
 .input,
@@ -443,8 +443,8 @@
 
 .addRuleBtn {
   border: none;
-  background: var(--msp-accent, #2b5fab);
-  color: #fff;
+  background: var(--msp-accent-fill, var(--msp-accent));
+  color: var(--msp-on-accent, #fff);
 }
 
 .addRuleBtn:hover {
@@ -605,7 +605,7 @@
 
 .criterionRemove:hover {
   background: rgba(220, 38, 38, 0.1);
-  color: #dc2626;
+  color: light-dark(#dc2626, #e87272);
 }
 
 .criterionFields {
@@ -624,7 +624,7 @@
   border-radius: 10px;
   background: rgba(220, 38, 38, 0.08);
   border: 1px solid rgba(220, 38, 38, 0.25);
-  color: #b91c1c;
+  color: light-dark(#b91c1c, #d98282);
   font-size: 0.8125rem;
   line-height: 1.4;
   flex-shrink: 0;

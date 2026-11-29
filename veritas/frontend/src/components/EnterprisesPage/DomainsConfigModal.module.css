@@ -69,7 +69,7 @@
 }
 
 .dangerSquare {
-  color: #b42318 !important;
+  color: light-dark(#b42318, #d68680) !important;
 }
 
 .card {
@@ -136,12 +136,12 @@
 
 .statusActive {
   background: rgba(22, 163, 74, 0.12);
-  color: #15803d;
+  color: light-dark(#15803d, #5ba677);
 }
 
 .statusNeutral {
   background: rgba(100, 116, 139, 0.12);
-  color: #475569;
+  color: light-dark(#475569, #9199a5);
 }
 
 .cardMeta {

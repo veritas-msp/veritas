@@ -222,8 +222,8 @@
   height: 34px;
   border: none;
   border-radius: 8px;
-  background: var(--msp-accent);
-  color: #fff;
+  background: var(--msp-accent-fill, var(--msp-accent));
+  color: var(--msp-on-accent, #fff);
   cursor: pointer;
   font-size: 1.15rem;
   transition: filter 0.15s;
@@ -299,8 +299,8 @@
 }
 
 .primaryButton {
-  background: var(--msp-accent);
-  color: #fff;
+  background: var(--msp-accent-fill, var(--msp-accent));
+  color: var(--msp-on-accent, #fff);
   border-color: var(--msp-accent);
 }
 
@@ -321,7 +321,7 @@
 
 .dangerButton {
   background: rgba(248, 113, 113, 0.1);
-  color: #dc2626;
+  color: light-dark(#dc2626, #e87272);
   border-color: rgba(248, 113, 113, 0.35);
 }
 
@@ -754,11 +754,11 @@
 }
 
 .collectorStatPct_success {
-  color: #0f766e;
+  color: light-dark(#0f766e, #63a6a1);
 }
 
 .collectorStatPct_warn {
-  color: #b45309;
+  color: light-dark(#b45309, #cb8753);
 }
 
 .proBadgeInline {
