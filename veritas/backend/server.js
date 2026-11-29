@@ -1,7 +1,7 @@
-import "./utils/installLogger.js";
-import { moduleGuard } from "./middleware/moduleGuards.js";
-import { requestLogger } from "./middleware/requestLogger.js";
-import { bodyParser } from "./middleware/bodyParser.js";
+import "./utils/installLogger.ts";
+import { moduleGuard } from "./middleware/moduleGuards.ts";
+import { requestLogger } from "./middleware/requestLogger.ts";
+import { bodyParser } from "./middleware/bodyParser.ts";
 import express from "express";
 import cors from "cors";
 import dotenv from "dotenv";

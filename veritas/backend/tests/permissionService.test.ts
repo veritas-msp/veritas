@@ -2,23 +2,29 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 // In-memory stand-ins for the database: users → profile, profile → matrix rows, profile rows.
 const { ALL_PERMISSION_KEYS } = await vi.hoisted(() => import("../config/permissionCatalog.js"));
-const db = vi.hoisted(() => ({ users: {}, matrices: {}, profiles: {} }));
+type UserRow = string | { role: string | null; profile: string | null };
+interface FakeDb {
+  users: Record<string, UserRow>;
+  matrices: Record<string, string[]>;
+  profiles: Record<string, Record<string, unknown>>;
+}
+const db = vi.hoisted<FakeDb>(() => ({ users: {}, matrices: {}, profiles: {} }));
 
 vi.mock("../database/db.js", () => ({
   pool: {
-    query: vi.fn(async (sql, params) => {
+    query: vi.fn(async (sql: string, params: string[]) => {
       if (sql.includes("FROM v_b_users WHERE id")) {
-        const entry = db.users[params[0]];
+        const entry = db.users[params[0] ?? ""];
         if (entry === undefined) return { rows: [] };
         const row = typeof entry === "string" ? { role: "utilisateur", profile: entry } : entry;
         return { rows: [row] };
       }
       if (sql.includes("FROM v_b_profile_permissions")) {
         // Like the real table: one row per catalog key once a matrix is saved.
-        const keys = db.matrices[params[0]];
+        const keys = db.matrices[params[0] ?? ""];
         if (!keys) return { rows: [] };
         return {
-          rows: ALL_PERMISSION_KEYS.map((permission_key) => ({
+          rows: ALL_PERMISSION_KEYS.map((permission_key: string) => ({
             permission_key,
             allowed: keys.includes(permission_key),
           })),
@@ -30,7 +36,7 @@ vi.mock("../database/db.js", () => ({
   },
 }));
 vi.mock("../services/profilePermissions.js", () => ({
-  resolveEffectiveProfile: vi.fn(async (name) => db.profiles[name] ?? null),
+  resolveEffectiveProfile: vi.fn(async (name: string) => db.profiles[name] ?? null),
 }));
 
 const {
@@ -39,9 +45,13 @@ const {
   userHasAnyPermission,
   invalidateAllPermissions,
   sanitizeGrantedPermissions,
-} = await import("../services/permissionService.js");
+} = await import("../services/permissionService.ts");
 
-const user = (id, extra = {}) => ({ id, role: "utilisateur", ...extra });
+const user = (id: string, extra: Record<string, unknown> = {}) => ({
+  id,
+  role: "utilisateur",
+  ...extra,
+});
 
 beforeEach(() => {
   invalidateAllPermissions();

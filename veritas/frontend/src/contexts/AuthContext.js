@@ -4,7 +4,9 @@ import { useSessionRenewal } from "../hooks/useSessionRenewal";
 import API_BASE_URL from "../config";
 import MfaEnrollmentModal from "../components/Authentication/MfaEnrollmentModal";
 import { setUserLocaleOverride } from "./AppGeneralSettingsContext";
+/** @type {import("react").Context<import("../types/auth").AuthContextValue | null>} */
 const AuthContext = createContext(null);
+/** @returns {import("../types/auth").AuthContextValue} */
 export const useAuthContext = () => useContext(AuthContext);
 function applyLocaleFromProfile(data) {
   if (data?.app_locale) {

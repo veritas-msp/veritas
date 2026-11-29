@@ -1,0 +1,26 @@
+{
+  // Progressive migration: .ts files are type-checked strictly, .js files are allowed
+  // but not checked. Node 24 runs .ts directly (type stripping), so only erasable
+  // syntax is allowed (no enum, namespace or parameter properties) and imports keep
+  // their .ts extension.
+  "compilerOptions": {
+    "target": "es2024",
+    "lib": ["es2024"],
+    "module": "nodenext",
+    "moduleResolution": "nodenext",
+    "types": ["node"],
+    "noEmit": true,
+    "allowJs": true,
+    "checkJs": false,
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "erasableSyntaxOnly": true,
+    "verbatimModuleSyntax": true,
+    "allowImportingTsExtensions": true,
+    "resolveJsonModule": true,
+    "skipLibCheck": true,
+    "forceConsistentCasingInFileNames": true
+  },
+  "include": ["**/*.ts", "**/*.js", "**/*.mjs"],
+  "exclude": ["node_modules", "uploads", "reports", "schema"]
+}

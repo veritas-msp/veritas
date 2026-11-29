@@ -43,7 +43,7 @@ import {
   signSessionToken,
 } from "../../utils/authSession.js";
 import { validatePortalPassword, PORTAL_PASSWORD_MIN_LENGTH } from "../../utils/passwordPolicy.js";
-import { userHasAllPermissions } from "../../services/permissionService.js";
+import { userHasAllPermissions } from "../../services/permissionService.ts";
 import {
   addMembership,
   attachMembershipsToContacts,

@@ -1,18 +1,22 @@
 import cookieParser from "cookie-parser";
 import express from "express";
+import type { NextFunction, Request, Response } from "express";
 import jwt from "jsonwebtoken";
 import request from "supertest";
 import { describe, expect, it } from "vitest";
-import { bodyParser } from "../middleware/bodyParser.js";
+import { bodyParser } from "../middleware/bodyParser.ts";
 
 const app = express();
 app.use(cookieParser());
 app.use(bodyParser);
 app.post("/{*splat}", (req, res) => res.json({ ok: true }));
-app.use((err, _req, res, _next) => res.status(err.status || 500).json({ type: err.type }));
+app.use(
+  (err: { status?: number; type?: string }, _req: Request, res: Response, _next: NextFunction) =>
+    res.status(err.status || 500).json({ type: err.type }),
+);
 
-const session = jwt.sign({ id: "u1" }, process.env.JWT_SECRET, { algorithm: "HS256" });
-const body = (bytes) => JSON.stringify({ data: "a".repeat(bytes) });
+const session = jwt.sign({ id: "u1" }, String(process.env.JWT_SECRET), { algorithm: "HS256" });
+const body = (bytes: number) => JSON.stringify({ data: "a".repeat(bytes) });
 const MB = 1024 * 1024;
 
 describe("limites de taille des requêtes", () => {

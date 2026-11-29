@@ -21,7 +21,7 @@ import {
   getProfilePermissions,
   invalidateProfilePermissions,
   sanitizeGrantedPermissions,
-} from "../../services/permissionService.js";
+} from "../../services/permissionService.ts";
 import { ensurePermissionsSchema } from "../../services/ensurePermissionsSchema.js";
 import { isCommunity } from "../../utils/edition.js";
 

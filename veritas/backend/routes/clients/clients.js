@@ -50,7 +50,7 @@ import {
 } from "../../utils/equipmentInventoryList.js";
 import { fetchEquipmentFleetList } from "../../utils/equipmentFleetList.js";
 import { fetchMonitorableEquipmentStats } from "../../utils/monitorableEquipmentStats.js";
-import { userHasAllPermissions } from "../../services/permissionService.js";
+import { userHasAllPermissions } from "../../services/permissionService.ts";
 import {
   addMembership,
   fetchPrimaryContactNamesByClientId,

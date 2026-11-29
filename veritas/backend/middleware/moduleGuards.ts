@@ -10,8 +10,10 @@
  * through to the router, which answers 401 or serves its public routes; client portal
  * accounts are confined to the portal API by restrictPortalAccountsToPortalApi.
  */
+import type { NextFunction, Request, Response } from "express";
 import { readRequestToken, verifyToken, isSessionPurpose } from "./auth.js";
-import { userHasAnyPermission } from "../services/permissionService.js";
+import type { SessionUser } from "../types/session.ts";
+import { userHasAnyPermission } from "../services/permissionService.ts";
 
 const CLIENT_EDIT = [
   "clients.create",
@@ -78,7 +80,13 @@ const SUPERVISION_WRITE = [
 const SETTINGS_DB = ["admin_panel.general", "admin_panel.maintenance"];
 
 /** Longest prefix wins. */
-export const MODULE_GUARDS = {
+/** Permission keys allowed to read / write a prefix; null = any signed-in collaborator. */
+export interface ModuleGuard {
+  read: readonly string[] | null;
+  write: readonly string[] | null;
+}
+
+export const MODULE_GUARDS: Record<string, ModuleGuard> = {
   "/api/clients": { read: CLIENT_READ, write: CLIENT_EDIT },
   "/api/clients-general": { read: CLIENT_READ, write: CLIENT_EDIT },
   "/api/contacts": {
@@ -180,21 +188,23 @@ export const MODULE_GUARDS = {
 const PREFIXES = Object.keys(MODULE_GUARDS).sort((a, b) => b.length - a.length);
 const READ_METHODS = new Set(["GET", "HEAD", "OPTIONS"]);
 
-function findGuard(url) {
+function findGuard(url: string): ModuleGuard | null {
   for (const prefix of PREFIXES) {
     if (url === prefix || url.startsWith(`${prefix}/`) || url.startsWith(`${prefix}?`)) {
-      return MODULE_GUARDS[prefix];
+      return MODULE_GUARDS[prefix] ?? null;
     }
   }
   return null;
 }
 
-function sessionUser(req) {
+function sessionUser(req: Request): SessionUser | null {
   const token = readRequestToken(req);
   if (!token) return null;
   try {
     const decoded = verifyToken(token);
-    return isSessionPurpose(decoded?.purpose) ? decoded : null;
+    if (typeof decoded !== "object" || decoded === null) return null;
+    const user = decoded as SessionUser;
+    return isSessionPurpose(user.purpose) ? user : null;
   } catch {
     return null;
   }
@@ -203,8 +213,8 @@ function sessionUser(req) {
 /** Legacy mounts without the /api prefix (server.js) share the /api guards. */
 const LEGACY_ALIASES = ["/teams", "/users", "/profiles", "/auth", "/maintenance"];
 
-export async function moduleGuard(req, res, next) {
-  let url = req.originalUrl.split("?")[0];
+export async function moduleGuard(req: Request, res: Response, next: NextFunction) {
+  let url = req.originalUrl.split("?")[0] ?? "";
   if (LEGACY_ALIASES.some((a) => url === a || url.startsWith(`${a}/`))) url = `/api${url}`;
   const guard = findGuard(url);
   if (!guard) return next();
@@ -213,9 +223,9 @@ export async function moduleGuard(req, res, next) {
   const keys = READ_METHODS.has(req.method) ? guard.read : guard.write;
   if (keys === null) return next();
   try {
-    if (await userHasAnyPermission(user, keys)) return next();
+    if (await userHasAnyPermission(user, [...keys])) return next();
   } catch (err) {
-    console.error("[permissions] Module guard failed:", err.message);
+    console.error("[permissions] Module guard failed:", (err as Error).message);
     return res.status(500).json({ error: "Permission check failed." });
   }
   return res.status(403).json({

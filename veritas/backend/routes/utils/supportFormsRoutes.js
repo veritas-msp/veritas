@@ -3,7 +3,7 @@ import { body, param, query, validationResult } from "express-validator";
 import { pool } from "../../database/db.js";
 import verifyJWT from "../../middleware/auth.js";
 import { requirePermission } from "../../middleware/permissions.js";
-import { userHasAnyPermission } from "../../services/permissionService.js";
+import { userHasAnyPermission } from "../../services/permissionService.ts";
 import {
   getUserTeamIds,
   hasAssignmentTargets,

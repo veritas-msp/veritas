@@ -26,6 +26,32 @@ npm run dev
 
 3. Open http://localhost:3000/setup for the first-run wizard.
 
+## Checks
+
+Run from `veritas/` before opening a PR (CI runs the same steps):
+
+```bash
+npm run lint
+npm run format:check
+npm run typecheck
+npm test
+npm run build
+```
+
+## TypeScript
+
+The code base is moving to TypeScript one module at a time. `.ts` / `.tsx` files are
+type-checked strictly; `.js` files are still accepted but not checked.
+
+- Write new modules in TypeScript, and convert a JavaScript module when you change it
+  substantially.
+- Backend: Node 24 runs `.ts` files directly (no build step), so use only syntax that
+  can be erased — no `enum`, `namespace` or constructor parameter properties — use
+  `import type` for types, and import with the `.ts` extension
+  (`import { logger } from "../utils/logger.ts"`).
+- Frontend: Vite compiles `.ts` / `.tsx`; imports stay extensionless.
+- Shared request types live in `backend/types/`, frontend types in `frontend/src/types/`.
+
 ## Pull requests
 
 - Keep changes focused; prefer small PRs.

@@ -70,7 +70,7 @@ export default defineConfig({
     strictPort: true,
   },
   test: {
-    include: ["src/**/*.test.js"],
+    include: ["src/**/*.test.{js,ts,tsx}"],
     environment: "jsdom",
   },
   build: {

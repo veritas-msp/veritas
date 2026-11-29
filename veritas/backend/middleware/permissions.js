@@ -1,4 +1,4 @@
-import { userHasAllPermissions, userHasAnyPermission } from "../services/permissionService.js";
+import { userHasAllPermissions, userHasAnyPermission } from "../services/permissionService.ts";
 export function requirePermission(...keys) {
   const required = keys.flat().filter(Boolean);
   const guard = async (req, res, next) => {

@@ -26,7 +26,7 @@ import {
   deleteBuiltinOverride,
   ensureBuiltinOverridesTable,
 } from "../../services/ticketViewBuiltinOverrides.js";
-import { userHasAnyPermission } from "../../services/permissionService.js";
+import { userHasAnyPermission } from "../../services/permissionService.ts";
 import { isAdminLevelProfile } from "../../config/permissionPresets.js";
 const router = express.Router();
 router.use(verifyJWT);

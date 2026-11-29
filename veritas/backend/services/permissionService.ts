@@ -10,9 +10,12 @@ import {
 } from "../config/permissionCatalog.js";
 import { getPresetForProfile, isSuperAdminPresetProfile } from "../config/permissionPresets.js";
 import { resolveEffectiveProfile } from "./profilePermissions.js";
-const ALL_PERMISSIONS_SET = new Set(ALL_PERMISSION_KEYS);
+import type { ProfileRow, SessionUser } from "../types/session.ts";
+
+type PermissionSet = ReadonlySet<string>;
+const ALL_PERMISSIONS_SET: PermissionSet = new Set<string>(ALL_PERMISSION_KEYS);
 /** permission group → page flag that must be enabled on the profile ("Accès pages"). */
-const GROUP_TO_MODULE_FLAG = new Map();
+const GROUP_TO_MODULE_FLAG = new Map<string, string>();
 for (const [flag, groups] of Object.entries(MODULE_FLAG_TO_GROUPS)) {
   for (const group of groups) GROUP_TO_MODULE_FLAG.set(group, flag);
 }
@@ -25,33 +28,36 @@ for (const group of PERMISSION_CATALOG_NORMALIZED) {
  * Bound a matrix by the profile's page access: a right on a module whose page is
  * disabled for the profile is not granted, whatever the matrix says.
  */
-function boundByPageAccess(perms, profileRow) {
+function boundByPageAccess(perms: Iterable<string>, profileRow: ProfileRow | null): Set<string> {
   // A profile that no longer exists grants nothing.
   if (!profileRow) return new Set();
-  const bounded = new Set();
+  const bounded = new Set<string>();
   for (const key of perms) {
-    const flag = GROUP_TO_MODULE_FLAG.get(String(key).split(".")[0]);
+    const flag = GROUP_TO_MODULE_FLAG.get(String(key).split(".")[0] ?? "");
     if (!flag || profileRow[flag]) bounded.add(key);
   }
   return bounded;
 }
 /** Only the built-in admin role and the protected Super Admin profile bypass the matrix. */
-function bypassesMatrix(user, profileName) {
+function bypassesMatrix(
+  user: Pick<SessionUser, "role" | "profile"> | null | undefined,
+  profileName?: string | null,
+): boolean {
   return (
     String(user?.role || "").toLowerCase() === "admin" ||
     isSuperAdminPresetProfile(profileName ?? user?.profile)
   );
 }
 const CACHE_TTL_MS = 60 * 1000;
-const cache = new Map();
-export function invalidateProfilePermissions(name) {
+const cache = new Map<string, { perms: Set<string>; expires: number }>();
+export function invalidateProfilePermissions(name?: string | null): void {
   if (name) cache.delete(String(name));
   else cache.clear();
 }
-export function invalidateAllPermissions() {
+export function invalidateAllPermissions(): void {
   cache.clear();
 }
-function hasAnyViewPermission(perms) {
+function hasAnyViewPermission(perms: Iterable<string>): boolean {
   for (const key of perms) {
     if (String(key).endsWith(".view")) return true;
   }
@@ -64,10 +70,10 @@ function hasAnyViewPermission(perms) {
  * independent toggles. Legacy compatibility is handled by
  * resolvePermissionCheckKeys() and by one-shot migration in ensurePermissionsSchema.
  */
-function normalizeGrantedSet(rawSet) {
+function normalizeGrantedSet(rawSet: Iterable<string>): Set<string> {
   return enforcePermissionDependencies(rawSet instanceof Set ? rawSet : new Set(rawSet));
 }
-async function persistProfileMatrix(name, grantedSet) {
+async function persistProfileMatrix(name: string, grantedSet: Iterable<string>): Promise<void> {
   const normalized = normalizeGrantedSet(grantedSet);
   const client = await pool.connect();
   try {
@@ -88,12 +94,14 @@ async function persistProfileMatrix(name, grantedSet) {
     client.release();
   }
 }
-export async function getProfilePermissions(profileName) {
+export async function getProfilePermissions(
+  profileName: string | null | undefined,
+): Promise<Set<string>> {
   const name = String(profileName || "").trim();
   if (!name) return new Set();
   const cached = cache.get(name);
   if (cached && cached.expires > Date.now()) return cached.perms;
-  let perms;
+  let perms: Set<string>;
   try {
     const { rows } = await pool.query(
       `SELECT permission_key, allowed FROM v_b_profile_permissions WHERE profile_name = $1`,
@@ -140,13 +148,13 @@ export async function getProfilePermissions(profileName) {
       }
     }
   } catch (err) {
-    console.error("[permissions] Profile resolution failed:", err.message);
+    console.error("[permissions] Profile resolution failed:", (err as Error).message);
     perms = new Set();
   }
   try {
     perms = boundByPageAccess(perms, await resolveEffectiveProfile(name));
   } catch (err) {
-    console.error("[permissions] Page access resolution failed:", err.message);
+    console.error("[permissions] Page access resolution failed:", (err as Error).message);
     perms = new Set();
   }
   cache.set(name, {
@@ -159,7 +167,9 @@ export async function getProfilePermissions(profileName) {
  * Role and profile as stored now: the token may predate a demotion or a deletion, so it
  * is only a fallback when the database cannot be queried.
  */
-async function resolveUserAccess(user) {
+async function resolveUserAccess(
+  user: SessionUser,
+): Promise<{ role: string | null; profile: string | null }> {
   if (user?.id) {
     try {
       const { rows } = await pool.query(`SELECT role, profile FROM v_b_users WHERE id = $1`, [
@@ -173,33 +183,43 @@ async function resolveUserAccess(user) {
       };
     } catch {}
   }
-  return { role: user?.role ?? null, profile: user?.profile ? String(user.profile) : null };
+  return { role: user.role ?? null, profile: user.profile ? String(user.profile) : null };
 }
 /** True for the admin role and the Super Admin profile, as stored now. */
-export async function userBypassesMatrix(user) {
+export async function userBypassesMatrix(user: SessionUser | null | undefined): Promise<boolean> {
   if (!user) return false;
   const { role, profile } = await resolveUserAccess(user);
   return bypassesMatrix({ role }, profile);
 }
-export async function getUserPermissions(user) {
+export async function getUserPermissions(
+  user: SessionUser | null | undefined,
+): Promise<PermissionSet> {
   if (!user) return new Set();
   const { role, profile } = await resolveUserAccess(user);
   if (bypassesMatrix({ role }, profile)) return ALL_PERMISSIONS_SET;
   if (!profile) return new Set();
   return getProfilePermissions(profile);
 }
-function setHasPermission(perms, key) {
-  return resolvePermissionCheckKeys(key).some((k) => perms.has(k));
+function setHasPermission(perms: PermissionSet, key: string): boolean {
+  return resolvePermissionCheckKeys(key).some((k: string) => perms.has(k));
 }
-export async function userHasAllPermissions(user, keys) {
+export async function userHasAllPermissions(
+  user: SessionUser | null | undefined,
+  keys: readonly string[],
+): Promise<boolean> {
   const perms = await getUserPermissions(user);
   return keys.every((k) => setHasPermission(perms, k));
 }
-export async function userHasAnyPermission(user, keys) {
+export async function userHasAnyPermission(
+  user: SessionUser | null | undefined,
+  keys: readonly string[],
+): Promise<boolean> {
   const perms = await getUserPermissions(user);
   return keys.some((k) => setHasPermission(perms, k));
 }
-export function sanitizeGrantedPermissions(input) {
+export function sanitizeGrantedPermissions(
+  input: readonly string[] | Record<string, unknown> | null | undefined,
+): Set<string> {
   const grantedSet = Array.isArray(input)
     ? new Set(input.filter((k) => ALL_PERMISSION_KEYS.includes(k)))
     : new Set(
@@ -209,9 +229,14 @@ export function sanitizeGrantedPermissions(input) {
       );
   return normalizeGrantedSet(grantedSet);
 }
-export async function syncPermissionsFromModuleFlag(profileName, flagKey, enabled) {
+export async function syncPermissionsFromModuleFlag(
+  profileName: string,
+  flagKey: string,
+  enabled: boolean,
+): Promise<void> {
   const name = String(profileName || "").trim();
-  const groups = MODULE_FLAG_TO_GROUPS[flagKey];
+  const groups: string[] | undefined =
+    MODULE_FLAG_TO_GROUPS[flagKey as keyof typeof MODULE_FLAG_TO_GROUPS];
   if (!name || !groups?.length) return;
   // Turning a page off keeps the matrix as configured: getProfilePermissions bounds it
   // by page access, so the rights come back unchanged if the page is turned on again.
@@ -219,8 +244,8 @@ export async function syncPermissionsFromModuleFlag(profileName, flagKey, enable
     invalidateAllPermissions();
     return;
   }
-  const allKeys = [];
-  const viewKeys = [];
+  const allKeys: string[] = [];
+  const viewKeys: string[] = [];
   for (const groupName of groups) {
     const group = PERMISSION_CATALOG_NORMALIZED.find((g) => g.group === groupName);
     if (!group || group.adminOnly) continue;
