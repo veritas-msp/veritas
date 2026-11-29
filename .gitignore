@@ -65,3 +65,6 @@ backup.sql
 # Local AI-assistant tool state
 .kilo/
 veritas/backend/.permission-test-accounts.json
+
+# Database backups (full dumps: never commit)
+veritas/backend/backups/

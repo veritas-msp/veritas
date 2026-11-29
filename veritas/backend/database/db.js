@@ -19,12 +19,25 @@ function createUnavailablePool() {
     end: () => Promise.resolve(),
   };
 }
+/**
+ * An idle connection closed by the server (PostgreSQL restart, network cut, restore that
+ * terminates sessions) makes the pool emit "error": without a listener, Node exits. The
+ * pool drops that connection and opens a new one on the next query.
+ */
+function withErrorHandler(p) {
+  p.on("error", (err) => {
+    console.error("[db] Idle connection lost:", err.message);
+  });
+  return p;
+}
 function createBootstrapPool(connectionString) {
   if (!connectionString || !String(connectionString).trim()) return null;
-  return new Pool({
-    connectionString: String(connectionString).trim(),
-    options: "-c lc_messages=C",
-  });
+  return withErrorHandler(
+    new Pool({
+      connectionString: String(connectionString).trim(),
+      options: "-c lc_messages=C",
+    }),
+  );
 }
 bootstrapPool = createBootstrapPool(process.env.DATABASE_URL);
 pool = bootstrapPool ?? createUnavailablePool();
@@ -55,14 +68,16 @@ export async function initDBConnection() {
     if (!hasValidConfig) {
       throw new Error("Incomplete DB configuration in v_b_settings");
     }
-    const dynamicPool = new Pool({
-      host: config.db_host,
-      port: parseInt(config.db_port, 10),
-      database: config.db_name,
-      user: config.db_user,
-      password: String(config.db_password ?? ""),
-      options: "-c lc_messages=C",
-    });
+    const dynamicPool = withErrorHandler(
+      new Pool({
+        host: config.db_host,
+        port: parseInt(config.db_port, 10),
+        database: config.db_name,
+        user: config.db_user,
+        password: String(config.db_password ?? ""),
+        options: "-c lc_messages=C",
+      }),
+    );
     await dynamicPool.query("SELECT 1");
     pool = dynamicPool;
   } catch (err) {

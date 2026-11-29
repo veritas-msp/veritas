@@ -114,6 +114,8 @@ jobs:
       ENCRYPTION_KEY: ci-only-encryption-key-not-a-secret-0123
       PORT: "3001"
       E2E_BASE_URL: http://localhost:3001
+      # Blank throwaway instance: the backup → restore cycle may overwrite the database.
+      E2E_BACKUP_RESTORE: "true"
     defaults:
       run:
         working-directory: veritas
@@ -138,6 +140,12 @@ jobs:
 
       - name: Build frontend
         run: npm run build --prefix frontend
+
+      - name: PostgreSQL client tools (backups)
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq postgresql-client
+          pg_dump --version
 
       - name: Start Veritas (blank install)
         working-directory: veritas/backend

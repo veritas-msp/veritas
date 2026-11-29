@@ -19,6 +19,7 @@ import { pool, initDBConnection, closeDBConnections } from "./database/db.js";
 import { runPostSetupSchemaMigrations } from "./services/runPostSetupSchemaMigrations.js";
 import authRoutes from "./routes/auth/auth.js";
 import clientErrorsRouter from "./routes/clientErrors.ts";
+import { startBackupScheduler, stopBackupScheduler } from "./services/backupScheduler.ts";
 import userRoutes from "./routes/auth/users.js";
 import profilesRouter from "./routes/auth/profiles.js";
 import permissionsRouter from "./routes/config/permissions.js";
@@ -468,6 +469,7 @@ const server = app.listen(PORT, "0.0.0.0", () => {
   } catch (err) {
     console.error("[monitoring-alert-poller] Failed to start:", err?.message || err);
   }
+  startBackupScheduler();
 });
 // Last resort: unhandled errors answer JSON without leaking the stack trace.
 app.use((err, req, res, _next) => {
@@ -493,6 +495,7 @@ async function shutdown(signal) {
     stopKpiReportPoller,
     stopNotificationSoonPoller,
     stopMonitoringAlertPoller,
+    stopBackupScheduler,
   ]) {
     try {
       stop();

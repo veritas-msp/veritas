@@ -16,3 +16,4 @@ backend/.permission-test-accounts.json
 # Tests stay out of the image
 backend/tests/
 backend/vitest.config.mjs
+backend/backups/
