@@ -66,6 +66,16 @@ async function isAdminLevelActor(actor) {
   }
   return String(role || "").toLowerCase() === "admin" || isAdminLevelProfile(profile);
 }
+/** Login looks accounts up by email (case-insensitive): two accounts must never share one. */
+async function isEmailTaken(email, excludeUserId = null) {
+  const { rows } = await pool.query(
+    `SELECT 1 FROM v_b_users
+      WHERE LOWER(TRIM(email)) = LOWER(TRIM($1)) AND ($2::uuid IS NULL OR id <> $2::uuid)
+      LIMIT 1`,
+    [email, excludeUserId],
+  );
+  return rows.length > 0;
+}
 /**
  * Who may modify account `targetId`: the user themself, or a collaborator holding
  * admin_panel.users. An administrator account (role admin or admin-level profile)
@@ -647,6 +657,12 @@ router.post(
       });
     }
     try {
+      if (await isEmailTaken(email)) {
+        return res.status(409).json({
+          error: "This email is already used by another account.",
+          code: "EMAIL_IN_USE",
+        });
+      }
       const willBeActive = is_active === undefined ? true : is_active;
       if (willBeActive) {
         await assertMspAgentLimit(1);
@@ -871,6 +887,12 @@ router.patch(
         });
       }
       const row = target.rows[0];
+      if (await isEmailTaken(email, id)) {
+        return res.status(409).json({
+          error: "This email is already used by another account.",
+          code: "EMAIL_IN_USE",
+        });
+      }
       if (String(row.role || "").toLowerCase() === "client") {
         const emailTaken = await findPortalUserByEmail(email, row.contact_id);
         if (emailTaken) {
