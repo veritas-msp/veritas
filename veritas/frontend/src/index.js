@@ -3,6 +3,10 @@ import ReactDOM from "react-dom/client";
 import "./index.css";
 import App from "./App";
 import * as serviceWorkerRegistration from "./serviceWorkerRegistration";
+import AppErrorBoundary from "./components/Misc/ErrorBoundary/AppErrorBoundary";
+import { installGlobalErrorReporting } from "./utils/errorReporting";
+
+installGlobalErrorReporting();
 
 // Pages load on demand. After a deployment, a tab still running the previous version
 // may request a chunk that no longer exists: reload once to pick up the new version.
@@ -21,7 +25,11 @@ window.addEventListener("vite:preloadError", (event) => {
 });
 
 const root = ReactDOM.createRoot(document.getElementById("root"));
-root.render(<App />);
+root.render(
+  <AppErrorBoundary>
+    <App />
+  </AppErrorBoundary>,
+);
 
 if (import.meta.env.MODE === "production") {
   serviceWorkerRegistration.register();

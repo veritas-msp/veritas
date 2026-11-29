@@ -17,6 +17,7 @@ const PORTAL_ALLOWED_API = [
   ["*", /^\/users\/me(\/|$)/],
   // Own account updates; handlers already enforce "self or admin_panel.users".
   ["PATCH", /^\/users\/[0-9a-f-]{36}\/(password|username|email)$/i],
+  ["POST", /^\/client-errors$/],
   ["GET", /^\/setup\/status$/],
   ["GET", /^\/edition(\/|$)/],
   ["GET", /^\/general-settings(\/|$)/],

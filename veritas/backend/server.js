@@ -18,6 +18,7 @@ if (process.env.NODE_ENV !== "production") {
 import { pool, initDBConnection, closeDBConnections } from "./database/db.js";
 import { runPostSetupSchemaMigrations } from "./services/runPostSetupSchemaMigrations.js";
 import authRoutes from "./routes/auth/auth.js";
+import clientErrorsRouter from "./routes/clientErrors.ts";
 import userRoutes from "./routes/auth/users.js";
 import profilesRouter from "./routes/auth/profiles.js";
 import permissionsRouter from "./routes/config/permissions.js";
@@ -255,6 +256,7 @@ setInterval(() => {
 }, licenseRefreshMs).unref?.();
 app.use("/api", restrictPortalAccountsToPortalApi);
 app.use(moduleGuard);
+app.use("/api/client-errors", clientErrorsRouter);
 app.use("/api/setup", setupRoutes);
 app.use("/api/edition", editionRoutes);
 app.use("/api/license", licenseRoutes);

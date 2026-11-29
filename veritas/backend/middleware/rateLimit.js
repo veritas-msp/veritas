@@ -13,7 +13,7 @@ function clientIp(req) {
   if (ip) return ip;
   return "unknown";
 }
-function createRateLimiter({
+export function createRateLimiter({
   windowMs = 60_000,
   max = 20,
   message,

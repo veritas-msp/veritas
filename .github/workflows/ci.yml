@@ -112,7 +112,6 @@ jobs:
       DATABASE_URL: postgres://veritas_user:ci-only-not-a-secret@localhost:5432/veritas
       JWT_SECRET: ci-only-jwt-secret-not-a-secret-0123456789
       ENCRYPTION_KEY: ci-only-encryption-key-not-a-secret-0123
-      NODE_ENV: production
       PORT: "3001"
       E2E_BASE_URL: http://localhost:3001
     defaults:
@@ -142,6 +141,9 @@ jobs:
 
       - name: Start Veritas (blank install)
         working-directory: veritas/backend
+        env:
+          # Production mode, as deployed (set here only: npm ci would skip dev tools).
+          NODE_ENV: production
         run: |
           nohup node server.js > ../e2e/server.log 2>&1 &
           for i in $(seq 1 60); do
