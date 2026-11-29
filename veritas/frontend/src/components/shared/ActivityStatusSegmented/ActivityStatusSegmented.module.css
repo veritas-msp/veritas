@@ -70,7 +70,7 @@
 :global(html.dark) .macosSegmented,
 :global(body.dark) .macosSegmented,
 :global(body.dark-mode) .macosSegmented {
-  background: color-mix(in srgb, var(--msp-surface-2, #152035) 88%, #0b1220);
+  background: color-mix(in srgb, var(--msp-surface-2, #152035) 88%, var(--msp-surface, #0b1220));
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--msp-border, #2a3a55) 70%, transparent);
 }
 

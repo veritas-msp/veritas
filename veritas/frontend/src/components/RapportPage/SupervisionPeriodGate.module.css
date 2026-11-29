@@ -720,7 +720,7 @@
 }
 
 :global(html.dark) .topicUnavailable {
-  background: color-mix(in srgb, var(--msp-surface-2, #1c1c38) 88%, #0b1220);
+  background: color-mix(in srgb, var(--msp-surface-2, #1c1c38) 88%, var(--msp-surface, #0b1220));
   border-color: color-mix(in srgb, var(--msp-border, #2a3a55) 70%, transparent);
 }
 

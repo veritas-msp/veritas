@@ -134,7 +134,7 @@
 }
 
 :global(html.dark) .quickBlock {
-  background: color-mix(in srgb, var(--msp-surface, #1e293b) 90%, #0f172a);
+  background: color-mix(in srgb, var(--msp-surface, #1e293b) 90%, var(--msp-surface, #0f172a));
   border-color: var(--msp-border, #334155);
 }
 
@@ -153,7 +153,7 @@
 }
 
 :global(html.dark) .quickChip {
-  background: color-mix(in srgb, var(--msp-surface, #1e293b) 92%, #0f172a);
+  background: color-mix(in srgb, var(--msp-surface, #1e293b) 92%, var(--msp-surface, #0f172a));
   border-color: var(--msp-border, #334155);
   color: var(--msp-muted-light, #94a3b8);
 }

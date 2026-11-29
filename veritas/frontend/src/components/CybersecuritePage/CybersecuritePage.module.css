@@ -2775,7 +2775,7 @@
 
 :global(.dark) .infoBox {
   background: #1e3a8a;
-  border-color: #3b82f6;
+  border-color: var(--msp-accent, #3b82f6);
   color: #bfdbfe;
 }
 
@@ -2804,17 +2804,17 @@
 
 :global(.dark) .title,
 :global(.dark) .sectionTitle {
-  color: #e5e7eb;
+  color: var(--msp-text, #e5e7eb);
 }
 
 :global(.dark) .input {
   background: #2a2a2a;
   border-color: #3a3a3a;
-  color: #e5e7eb;
+  color: var(--msp-text, #e5e7eb);
 }
 
 :global(.dark) .table {
-  color: #e5e7eb;
+  color: var(--msp-text, #e5e7eb);
 }
 
 :global(.dark) .table thead {
@@ -2822,12 +2822,12 @@
 }
 
 :global(.dark) .table th {
-  color: #e5e7eb;
+  color: var(--msp-text, #e5e7eb);
   border-bottom-color: #3a3a3a;
 }
 
 :global(.dark) .table td {
-  color: #e5e7eb;
+  color: var(--msp-text, #e5e7eb);
   border-bottom-color: #3a3a3a;
 }
 
@@ -2838,7 +2838,7 @@
 :global(.dark) .emptyState {
   background: #2a2a2a;
   border-color: #3a3a3a;
-  color: #9ca3af;
+  color: var(--msp-muted, #9ca3af);
 }
 
 :global(.dark) .tabBar {
@@ -2846,7 +2846,7 @@
 }
 
 :global(.dark) .tabItem {
-  color: #9ca3af;
+  color: var(--msp-muted, #9ca3af);
 }
 
 :global(.dark) .tabItem:hover {
@@ -2866,12 +2866,12 @@
 }
 
 :global(.dark) .comingSoonMessage h3 {
-  color: #e5e7eb;
+  color: var(--msp-text, #e5e7eb);
 }
 
 :global(.dark) .comingSoonMessage p,
 :global(.dark) .comingSoonList li {
-  color: #9ca3af;
+  color: var(--msp-muted, #9ca3af);
 }
 
 .mspLayout .sidebar {

@@ -87,7 +87,7 @@
 }
 
 :global(html.dark) .sidebarActionIconBtn {
-  color: #94a3b8;
+  color: var(--msp-muted, #94a3b8);
 }
 
 :global(html.dark) .sidebarActionIconBtn:hover:not(:disabled) {

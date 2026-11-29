@@ -463,7 +463,7 @@
 
 :global(html.dark) .statusChipInactive {
   background: rgba(148, 163, 184, 0.16);
-  color: #cbd5e1;
+  color: var(--msp-muted, #cbd5e1);
 }
 
 .contractBadge_active {
@@ -1783,7 +1783,7 @@
 :global(body.dark) .finderSecondaryFade {
   background: linear-gradient(
     to top,
-    color-mix(in srgb, var(--msp-surface-2, #152035) 90%, #0f172a) 8%,
+    color-mix(in srgb, var(--msp-surface-2, #152035) 90%, var(--msp-surface, #0f172a)) 8%,
     color-mix(in srgb, var(--msp-surface-2, #152035) 55%, transparent) 52%,
     transparent 100%
   );
@@ -2201,7 +2201,7 @@
 
 :global(html.dark) .enterpriseFinderSidebar,
 :global(body.dark) .enterpriseFinderSidebar {
-  background: color-mix(in srgb, var(--msp-surface-2, #152035) 90%, #0f172a);
+  background: color-mix(in srgb, var(--msp-surface-2, #152035) 90%, var(--msp-surface, #0f172a));
   border-right-color: var(--msp-border, #2a3a55);
 }
 
@@ -4460,7 +4460,7 @@
 
 :global(html.dark) .macosSegmented,
 :global(body.dark) .macosSegmented {
-  background: color-mix(in srgb, var(--msp-surface-2, #152035) 88%, #0b1220);
+  background: color-mix(in srgb, var(--msp-surface-2, #152035) 88%, var(--msp-surface, #0b1220));
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--msp-border, #2a3a55) 70%, transparent);
 }
 
@@ -6491,11 +6491,11 @@
 
 :global(html.dark) .sidebarContractOptionIconOn,
 :global(html.dark) .sidebarContractOptionLabel {
-  color: #e2e8f0;
+  color: var(--msp-text, #e2e8f0);
 }
 
 :global(html.dark) .sidebarContractOptionIconOff {
-  color: #94a3b8;
+  color: var(--msp-muted, #94a3b8);
 }
 
 :global(html.dark) .sidebarContractOptionBadgeOn {
@@ -6505,7 +6505,7 @@
 
 :global(html.dark) .sidebarContractOptionBadgeOff {
   background: rgba(148, 163, 184, 0.16);
-  color: #94a3b8;
+  color: var(--msp-muted, #94a3b8);
 }
 
 .sidebarOptionIcon {

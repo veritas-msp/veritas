@@ -1513,7 +1513,7 @@
 :global(html.dark) .subjectTooltipTitle,
 :global(html.dark) .subjectTooltipEmailFrom,
 :global(html.dark) .subjectTooltipEmailSubject {
-  color: #f1f5f9;
+  color: var(--msp-text, #f1f5f9);
 }
 
 :global(html.dark) .subjectTooltipEmailBadge {
@@ -1547,11 +1547,11 @@
 
 :global(html.dark) .statusBadge {
   background: rgba(148, 163, 184, 0.16);
-  color: #cbd5e1;
+  color: var(--msp-muted, #cbd5e1);
 }
 
 :global(html.dark) .priorityIndicator {
-  color: #cbd5e1;
+  color: var(--msp-muted, #cbd5e1);
   background: rgba(148, 163, 184, 0.14);
 }
 
@@ -1601,7 +1601,7 @@
 
 :global(html.dark) .slaBadge_neutral {
   background: rgba(148, 163, 184, 0.14);
-  color: #cbd5e1;
+  color: var(--msp-muted, #cbd5e1);
 }
 
 :global(html.dark) .rowBtn {
@@ -1646,7 +1646,7 @@
 
 :global(html.dark) .viewsFinderPanel :global([class*="tableList"]) thead,
 :global(html.dark) .viewsFinderPanel :global([class*="tableList"]) thead th {
-  background: color-mix(in srgb, var(--msp-surface-2, #152035) 92%, #0f172a);
+  background: color-mix(in srgb, var(--msp-surface-2, #152035) 92%, var(--msp-surface, #0f172a));
 }
 
 :global(html.dark) .viewsFinder .viewsFinderPanel :global([class*="emptyStateInCard"]) {

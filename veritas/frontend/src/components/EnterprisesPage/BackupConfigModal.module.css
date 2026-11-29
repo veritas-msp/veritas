@@ -891,7 +891,7 @@
 
 :global(html.dark) .cardBadgeInactive {
   background: rgba(148, 163, 184, 0.18);
-  color: #cbd5e1;
+  color: var(--msp-muted, #cbd5e1);
 }
 
 :global(html.dark) .kpiIcon_blue {
@@ -926,12 +926,12 @@
 }
 
 :global(html.dark) .typeCard {
-  background: color-mix(in srgb, var(--msp-surface, #1e293b) 92%, #0f172a);
+  background: color-mix(in srgb, var(--msp-surface, #1e293b) 92%, var(--msp-surface, #0f172a));
 }
 
 :global(html.dark) .typeCard:hover {
   border-color: #15d1a0;
-  background: color-mix(in srgb, var(--msp-surface, #1e293b) 80%, #0f172a);
+  background: color-mix(in srgb, var(--msp-surface, #1e293b) 80%, var(--msp-surface, #0f172a));
   box-shadow: 0 4px 14px rgba(21, 209, 160, 0.16);
 }
 
@@ -972,7 +972,7 @@
 }
 
 :global(html.dark) .brandTile {
-  background: color-mix(in srgb, var(--msp-surface, #1e293b) 92%, #0f172a);
+  background: color-mix(in srgb, var(--msp-surface, #1e293b) 92%, var(--msp-surface, #0f172a));
   border-color: var(--msp-border, #334155);
 }
 
@@ -1009,13 +1009,13 @@
 }
 
 :global(html.dark) .productCard {
-  background: color-mix(in srgb, var(--msp-surface, #1e293b) 92%, #0f172a);
+  background: color-mix(in srgb, var(--msp-surface, #1e293b) 92%, var(--msp-surface, #0f172a));
   border-color: var(--msp-border, #334155);
 }
 
 :global(html.dark) .productCard:hover {
   border-color: #15d1a0;
-  background: color-mix(in srgb, var(--msp-surface, #1e293b) 80%, #0f172a);
+  background: color-mix(in srgb, var(--msp-surface, #1e293b) 80%, var(--msp-surface, #0f172a));
 }
 
 :global(html.dark) .productCardActive {

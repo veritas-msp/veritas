@@ -945,7 +945,7 @@
 :global(body.dark) .driveBar,
 :global(html.dark) .processBar,
 :global(body.dark) .processBar {
-  background: color-mix(in srgb, var(--msp-surface, #1a2540) 70%, #0b1220);
+  background: color-mix(in srgb, var(--msp-surface, #1a2540) 70%, var(--msp-surface, #0b1220));
 }
 
 :global(html.dark) .statusUp,
@@ -969,5 +969,5 @@
 
 :global(html.dark) .paneSwitchBtn:hover,
 :global(body.dark) .paneSwitchBtn:hover {
-  background: color-mix(in srgb, var(--msp-surface, #1a2540) 82%, #0b1220);
+  background: color-mix(in srgb, var(--msp-surface, #1a2540) 82%, var(--msp-surface, #0b1220));
 }

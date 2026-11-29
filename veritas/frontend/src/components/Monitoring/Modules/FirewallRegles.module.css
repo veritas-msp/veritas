@@ -82,7 +82,7 @@
 }
 
 .dark .firewallType {
-  color: #9ca3af;
+  color: var(--msp-muted, #9ca3af);
 }
 
 .typeLabel {
@@ -560,7 +560,7 @@
 }
 
 .dark .metricLabel {
-  color: #9ca3af;
+  color: var(--msp-muted, #9ca3af);
 }
 
 .metricValue {
@@ -1198,7 +1198,7 @@
 
 .dark .statusOff {
   background: #374151;
-  color: #9ca3af;
+  color: var(--msp-muted, #9ca3af);
 }
 
 .actionCell {
@@ -1511,7 +1511,7 @@
 
 .dark .statusDisabled {
   background: #374151;
-  color: #9ca3af;
+  color: var(--msp-muted, #9ca3af);
 }
 
 @media (max-width: 768px) {
@@ -1612,7 +1612,7 @@
 }
 
 .dark .scoreTooltip::before {
-  border-bottom-color: #374151;
+  border-bottom-color: var(--msp-border, #374151);
 }
 
 .scoreTooltipTitle {

@@ -5025,14 +5025,14 @@
 
 :global(html.dark) .mentionMenu,
 :global(body.dark) .mentionMenu {
-  background: #1e293b;
-  border-color: #334155;
+  background: var(--msp-surface-3, #1e293b);
+  border-color: var(--msp-border, #334155);
   box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
 }
 
 :global(html.dark) .mentionOption,
 :global(body.dark) .mentionOption {
-  color: #e2e8f0;
+  color: var(--msp-text, #e2e8f0);
 }
 
 :global(html.dark) .mentionOption:hover,
@@ -5472,7 +5472,7 @@
 
 :global(html.dark) .sideChatStatusDone {
   background: rgba(148, 163, 184, 0.16);
-  color: #cbd5e1;
+  color: var(--msp-muted, #cbd5e1);
 }
 
 :global(html.dark) .attachmentsDraftChip,

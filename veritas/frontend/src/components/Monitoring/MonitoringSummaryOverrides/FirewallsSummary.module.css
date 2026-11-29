@@ -11,7 +11,7 @@
 
 .dark .container {
   background-color: #0f0f23;
-  color: #e5e7eb;
+  color: var(--msp-text, #e5e7eb);
 }
 
 .firewallRulesCard {
@@ -73,7 +73,7 @@
 }
 
 .dark .metricValue {
-  color: #e5e7eb;
+  color: var(--msp-text, #e5e7eb);
 }
 
 .moduleCard {
@@ -148,7 +148,7 @@
 }
 
 .dark .moduleSubtitle {
-  color: #9ca3af;
+  color: var(--msp-muted, #9ca3af);
 }
 
 .moduleDivider {
@@ -223,7 +223,7 @@
 }
 
 .dark .statName {
-  color: #9ca3af;
+  color: var(--msp-muted, #9ca3af);
 }
 
 .statValue {
@@ -241,7 +241,7 @@
 }
 
 .dark .statNumber {
-  color: #f1f5f9;
+  color: var(--msp-text, #f1f5f9);
 }
 
 .statLabel {
@@ -251,7 +251,7 @@
 }
 
 .dark .statLabel {
-  color: #9ca3af;
+  color: var(--msp-muted, #9ca3af);
 }
 
 .fabricantStatsSection {
@@ -330,7 +330,7 @@
 }
 
 .dark .fabricantPercentage {
-  color: #9ca3af;
+  color: var(--msp-muted, #9ca3af);
 }
 
 .firewallGrid {
@@ -401,7 +401,7 @@
 }
 
 .dark .siteHeaderLabel {
-  color: #9ca3af;
+  color: var(--msp-muted, #9ca3af);
 }
 
 .siteCountBadge {
@@ -548,7 +548,7 @@
 
 .dark .healthScoreUnit,
 .dark .healthScoreLabel {
-  color: #9ca3af;
+  color: var(--msp-muted, #9ca3af);
 }
 
 .healthInfos {
@@ -694,7 +694,7 @@
 }
 
 .dark .licenseDaysLabel {
-  color: #9ca3af;
+  color: var(--msp-muted, #9ca3af);
 }
 
 .dark .licenseIconCard_warning {
@@ -763,7 +763,7 @@
 }
 
 .dark .licenseInlineItemCompact {
-  color: #94a3b8;
+  color: var(--msp-muted, #94a3b8);
 }
 
 .dark .licenseInlineItemCompact.licenseInlineItem_warning {
@@ -841,11 +841,11 @@
 }
 
 .dark .licenseInlineName {
-  color: #94a3b8;
+  color: var(--msp-muted, #94a3b8);
 }
 
 .dark .licenseInlineMeta {
-  color: #94a3b8;
+  color: var(--msp-muted, #94a3b8);
 }
 
 .dark .licenseInlineItem_warning .licenseStatusDot {
@@ -907,7 +907,7 @@
 
 .dark .mappingSynced,
 .dark .mappingMissing {
-  color: #94a3b8;
+  color: var(--msp-muted, #94a3b8);
 }
 
 .healthBreakdown {
@@ -953,7 +953,7 @@
 
 .dark .healthBreakdownLabel,
 .dark .healthBreakdownDetail {
-  color: #9ca3af;
+  color: var(--msp-muted, #9ca3af);
 }
 
 .dark .healthBreakdownValue {
@@ -1000,7 +1000,7 @@
 }
 
 .dark .modulesSummaryLabel {
-  color: #94a3b8;
+  color: var(--msp-muted, #94a3b8);
 }
 
 .dark .modulesSummaryValue {
@@ -1061,7 +1061,7 @@
 }
 
 .dark .serviceStatHeader {
-  color: #94a3b8;
+  color: var(--msp-muted, #94a3b8);
 }
 
 .serviceStatValues {
@@ -1116,7 +1116,7 @@
 }
 
 .dark .serviceStatValues {
-  color: #94a3b8;
+  color: var(--msp-muted, #94a3b8);
 }
 
 .dark .serviceStatValues span {
@@ -1124,12 +1124,12 @@
 }
 
 .dark .serviceValueOk {
-  color: #94a3b8;
+  color: var(--msp-muted, #94a3b8);
 }
 
 .dark .serviceValueWarn,
 .dark .serviceValueCrit {
-  color: #94a3b8;
+  color: var(--msp-muted, #94a3b8);
 }
 
 .dark .serviceValueWarnActive {
@@ -1146,7 +1146,7 @@
 }
 
 .dark .serviceStatValues span small {
-  color: #94a3b8;
+  color: var(--msp-muted, #94a3b8);
 }
 
 .statsAndServicesContainer {
@@ -1330,28 +1330,28 @@
 }
 
 .dark .compactStatLabel {
-  color: #94a3b8;
+  color: var(--msp-muted, #94a3b8);
 }
 
 .dark .compactStatCard > span:last-child {
-  color: #94a3b8;
+  color: var(--msp-muted, #94a3b8);
 }
 
 .dark .compactStatMultiValue {
-  color: #94a3b8;
+  color: var(--msp-muted, #94a3b8);
 }
 
 .dark .compactStatValueNeutral {
-  color: #94a3b8;
+  color: var(--msp-muted, #94a3b8);
 }
 
 .dark .compactStatValueOk {
-  color: #94a3b8;
+  color: var(--msp-muted, #94a3b8);
 }
 
 .dark .compactStatValueWarn,
 .dark .compactStatValueCrit {
-  color: #94a3b8;
+  color: var(--msp-muted, #94a3b8);
 }
 
 .dark .compactStatValueWarnActive {
@@ -1396,8 +1396,8 @@
 }
 
 .dark .summaryChip {
-  background: #111827;
-  border-color: #374151;
+  background: var(--msp-surface, #111827);
+  border-color: var(--msp-border, #374151);
 }
 
 .summaryLabel {
@@ -1406,7 +1406,7 @@
 }
 
 .dark .summaryLabel {
-  color: #9ca3af;
+  color: var(--msp-muted, #9ca3af);
 }
 
 .summaryValue {
@@ -1415,7 +1415,7 @@
 }
 
 .dark .summaryValue {
-  color: #e5e7eb;
+  color: var(--msp-text, #e5e7eb);
 }
 
 .firewallCard {
@@ -1535,7 +1535,7 @@
 }
 
 .dark .firewallName {
-  color: #9ca3af;
+  color: var(--msp-muted, #9ca3af);
 }
 
 .firewallDetailsContainer {
@@ -1546,7 +1546,7 @@
 }
 
 .dark .firewallDetailsContainer {
-  border-bottom-color: #374151;
+  border-bottom-color: var(--msp-border, #374151);
 }
 
 .firewallDetails {
@@ -1560,7 +1560,7 @@
 }
 
 .dark .firewallDetails {
-  color: #9ca3af;
+  color: var(--msp-muted, #9ca3af);
 }
 
 .physicalInfo {
@@ -1621,7 +1621,7 @@
 }
 
 .dark .firewallTypeLabel {
-  background-color: #3b82f6;
+  background-color: var(--msp-accent, #3b82f6);
   color: white;
 }
 
@@ -1672,7 +1672,7 @@
 }
 
 .dark .licenseName {
-  color: #e5e7eb;
+  color: var(--msp-text, #e5e7eb);
 }
 
 .licenseDate {
@@ -1682,7 +1682,7 @@
 }
 
 .dark .licenseDate {
-  color: #9ca3af;
+  color: var(--msp-muted, #9ca3af);
 }
 
 .licenseStatus {
@@ -1779,7 +1779,7 @@
 }
 
 .dark .moduleName {
-  color: #e5e7eb;
+  color: var(--msp-text, #e5e7eb);
 }
 
 .moduleStatus {
@@ -1867,7 +1867,7 @@
 
 .dark .serviceTable th {
   background-color: #374151;
-  color: #e5e7eb;
+  color: var(--msp-text, #e5e7eb);
 }
 
 .serviceName {
@@ -1893,7 +1893,7 @@
 .dark .metricValue {
   background-color: #1e1e3f;
   border-color: #4a4a6a;
-  color: #e5e7eb;
+  color: var(--msp-text, #e5e7eb);
 }
 
 .metricValueDefault {
@@ -1904,7 +1904,7 @@
 
 .dark .metricValueDefault {
   background-color: #374151;
-  color: #9ca3af;
+  color: var(--msp-muted, #9ca3af);
   border-color: #4a4a6a;
 }
 
@@ -1969,7 +1969,7 @@
 .dark .commentInput {
   background-color: #2a2a4a;
   border-color: #4a4a6a;
-  color: #9ca3af;
+  color: var(--msp-muted, #9ca3af);
 }
 
 .commentInput::placeholder {
@@ -1993,7 +1993,7 @@
 
 .dark .emptyState {
   background: #1e1e3f;
-  color: #9ca3af;
+  color: var(--msp-muted, #9ca3af);
   border-color: #4a4a6a;
 }
 

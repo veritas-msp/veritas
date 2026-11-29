@@ -3860,11 +3860,11 @@ textarea.input {
 }
 
 :global(.dark) .title {
-  color: #e5e7eb;
+  color: var(--msp-text, #e5e7eb);
 }
 
 :global(.dark) .subtitle {
-  color: #9ca3af;
+  color: var(--msp-muted, #9ca3af);
 }
 
 .integrationGrid {

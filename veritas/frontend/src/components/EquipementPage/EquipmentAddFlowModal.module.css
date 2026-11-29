@@ -270,7 +270,7 @@
 
 :global(html.dark) .categoryTile:disabled,
 :global(body.dark-mode) .categoryTile:disabled {
-  background: color-mix(in srgb, var(--msp-surface, #1e293b) 88%, #0f172a);
+  background: color-mix(in srgb, var(--msp-surface, #1e293b) 88%, var(--msp-surface, #0f172a));
   border-color: var(--msp-border, #334155);
   color: #64748b;
   filter: grayscale(1) brightness(0.85);
@@ -282,7 +282,7 @@
 }
 
 :global(html.dark) .categoryTile {
-  background: color-mix(in srgb, var(--msp-surface, #1e293b) 92%, #0f172a);
+  background: color-mix(in srgb, var(--msp-surface, #1e293b) 92%, var(--msp-surface, #0f172a));
   border-color: var(--msp-border, #334155);
 }
 

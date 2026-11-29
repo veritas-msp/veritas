@@ -725,7 +725,7 @@
 
 :global(html.dark) .equipmentFinderContent,
 :global(body.dark) .equipmentFinderContent {
-  background: color-mix(in srgb, var(--msp-surface, #1a2540) 78%, #0b1220);
+  background: color-mix(in srgb, var(--msp-surface, #1a2540) 78%, var(--msp-surface, #0b1220));
 }
 
 /* Documents / logs : flush Finder (coins gauches carrés). Les boards RMM/supervision gardent leurs arrondis. */

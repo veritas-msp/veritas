@@ -1357,7 +1357,7 @@
 
 :global(html.dark) .bulkBtnGhost {
   border-color: #2a2a4a;
-  color: #94a3b8;
+  color: var(--msp-muted, #94a3b8);
 }
 
 :global(html.dark) .bulkBtnDanger {

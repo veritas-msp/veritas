@@ -30,6 +30,16 @@ function registerValidSW(swUrl, config) {
   navigator.serviceWorker
     .register(swUrl)
     .then((registration) => {
+      // A version installed during an earlier visit may already be waiting.
+      if (registration.waiting && navigator.serviceWorker.controller && config && config.onUpdate) {
+        config.onUpdate(registration);
+      }
+      // Look for a new deployment regularly and whenever the tab comes back into view.
+      const checkForUpdate = () => registration.update().catch(() => {});
+      setInterval(checkForUpdate, 30 * 60 * 1000);
+      document.addEventListener("visibilitychange", () => {
+        if (document.visibilityState === "visible") checkForUpdate();
+      });
       registration.onupdatefound = () => {
         const installingWorker = registration.installing;
         if (installingWorker == null) {
@@ -38,9 +48,7 @@ function registerValidSW(swUrl, config) {
         installingWorker.onstatechange = () => {
           if (installingWorker.state === "installed") {
             if (navigator.serviceWorker.controller) {
-              console.log(
-                "Nouveau contenu disponible ; il sera utilisé après fermeture de tous les onglets.",
-              );
+              console.log("Nouvelle version disponible.");
               if (config && config.onUpdate) {
                 config.onUpdate(registration);
               }

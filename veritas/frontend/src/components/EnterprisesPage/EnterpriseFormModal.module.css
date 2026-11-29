@@ -294,7 +294,7 @@
 }
 
 :global(html.dark) .headerStatusToggle {
-  background: color-mix(in srgb, var(--msp-surface, #1e293b) 92%, #0f172a);
+  background: color-mix(in srgb, var(--msp-surface, #1e293b) 92%, var(--msp-surface, #0f172a));
   border-color: var(--msp-border, #334155);
 }
 

@@ -1739,7 +1739,7 @@
 }
 
 :global(.dark) .modalCloseButton {
-  color: #9ca3af;
+  color: var(--msp-muted, #9ca3af);
 }
 
 :global(.dark) .modalCloseButton:hover {
@@ -1774,7 +1774,7 @@
 }
 
 :global(.dark) .comingSoonNote {
-  color: #9ca3af !important;
+  color: var(--msp-muted, #9ca3af) !important;
 }
 
 .formGroup {
@@ -2640,11 +2640,11 @@
 :global(.dark) .objectTypeButton {
   background: #1a1a2e;
   border-color: #2a2a4a;
-  color: #e5e7eb;
+  color: var(--msp-text, #e5e7eb);
 }
 
 :global(.dark) .todoDragHandle {
-  color: #94a3b8;
+  color: var(--msp-muted, #94a3b8);
 }
 
 :global(.dark) .itemRowDragOver {
@@ -2658,11 +2658,11 @@
 }
 
 :global(.dark) .linkedLoader {
-  color: #94a3b8;
+  color: var(--msp-muted, #94a3b8);
 }
 
 :global(.dark) .objectRowType {
-  color: #94a3b8;
+  color: var(--msp-muted, #94a3b8);
 }
 
 :global(.dark) .eventEditorMenu {
@@ -2679,17 +2679,17 @@
 }
 
 :global(.dark) .eventEditorMenuTitle {
-  color: #94a3b8;
+  color: var(--msp-muted, #94a3b8);
 }
 
 :global(.dark) .eventEditorMenuItem {
-  color: #e5e7eb;
+  color: var(--msp-text, #e5e7eb);
 }
 
 :global(.dark) .eventEditorMenuBadge {
-  background: #111827;
-  border-color: #374151;
-  color: #e5e7eb;
+  background: var(--msp-surface, #111827);
+  border-color: var(--msp-border, #374151);
+  color: var(--msp-text, #e5e7eb);
 }
 
 :global(.dark) .eventEditorMenuItem:hover {
@@ -2762,7 +2762,7 @@
 }
 
 :global(.dark) .eventTopMiniLabel {
-  color: #94a3b8;
+  color: var(--msp-muted, #94a3b8);
 }
 
 :global(.dark) .eventTypeButtonActive {
@@ -2792,7 +2792,7 @@
 :global(.dark) .modalTabButton {
   background: #1a1a2e;
   border-color: #2a2a4a;
-  color: #e5e7eb;
+  color: var(--msp-text, #e5e7eb);
 }
 
 :global(.dark) .modalTabButtonActive {
@@ -2802,7 +2802,7 @@
 }
 
 :global(.dark) .sectionHeader {
-  color: #94a3b8;
+  color: var(--msp-muted, #94a3b8);
 }
 
 @media (max-width: 980px) {
@@ -3010,7 +3010,7 @@
 }
 
 :global(.dark) .teamFilterMeta {
-  color: #9ca3af;
+  color: var(--msp-muted, #9ca3af);
 }
 
 :global(.dark) .clientFilterSearch {

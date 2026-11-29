@@ -108,7 +108,7 @@
 :global(body.dark) .headerIconBtn,
 :global(html.dark) .refreshBtn,
 :global(body.dark) .refreshBtn {
-  background: color-mix(in srgb, var(--msp-surface, #1e293b) 92%, #0f172a);
+  background: color-mix(in srgb, var(--msp-surface, #1e293b) 92%, var(--msp-surface, #0f172a));
   border-color: var(--msp-border, #334155);
   color: var(--msp-muted, #9aabbf);
 }

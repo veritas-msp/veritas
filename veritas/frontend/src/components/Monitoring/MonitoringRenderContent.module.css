@@ -110,20 +110,20 @@
 
 :global(.dark) .modalContent {
   background: #1e1e3f;
-  color: #e5e7eb;
+  color: var(--msp-text, #e5e7eb);
 }
 
 :global(.dark) .modalContent h3 {
-  color: #e5e7eb;
+  color: var(--msp-text, #e5e7eb);
 }
 
 :global(.dark) .modalContent p {
-  color: #9ca3af;
+  color: var(--msp-muted, #9ca3af);
 }
 
 :global(.dark) .modalActions button.cancel {
   background-color: #374151;
-  color: #e5e7eb;
+  color: var(--msp-text, #e5e7eb);
 }
 
 :global(.dark) .modalActions button.cancel:hover {
@@ -132,7 +132,7 @@
 
 :global(.dark) .classicButton {
   background-color: #374151;
-  color: #e5e7eb;
+  color: var(--msp-text, #e5e7eb);
   border-color: #4b5563;
 }
 

@@ -274,7 +274,7 @@
 }
 
 :global(html.dark) .wrap {
-  background: color-mix(in srgb, var(--msp-surface, #1e293b) 88%, #0f172a);
+  background: color-mix(in srgb, var(--msp-surface, #1e293b) 88%, var(--msp-surface, #0f172a));
   border-color: var(--msp-border, #334155);
 }
 
@@ -298,7 +298,7 @@
 }
 
 :global(html.dark) .labelIconStorage {
-  background: rgba(37, 99, 235, 0.22);
+  background: color-mix(in srgb, var(--msp-accent) 22%, transparent);
   color: color-mix(in srgb, var(--msp-accent) 55%, var(--msp-text));
 }
 

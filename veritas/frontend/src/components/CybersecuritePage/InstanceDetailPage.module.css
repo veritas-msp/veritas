@@ -437,7 +437,7 @@
 :global(body.dark) .status_unmapped,
 :global(body.dark) .status_hycu,
 :global(body.dark) .status_inactive {
-  color: #cbd5e1;
+  color: var(--msp-muted, #cbd5e1);
 }
 
 :global(html.dark) .jobsTable tbody tr:hover,

@@ -40,8 +40,41 @@ iconsReady.finally(() => {
   );
 });
 
+// A new version installed by the service worker waits for the user: a toast offers to
+// load it (no automatic reload, so a draft being typed is never lost).
+function offerNewVersion(registration) {
+  const english = (document.documentElement.lang || "").startsWith("en");
+  import("react-toastify").then(({ toast }) => {
+    toast.info(
+      english
+        ? "A new version of Veritas is available. Click here to load it."
+        : "Une nouvelle version de Veritas est disponible. Cliquez ici pour la charger.",
+      {
+        toastId: "app-update",
+        autoClose: false,
+        closeOnClick: true,
+        onClick: () => {
+          const waiting = registration.waiting;
+          if (!waiting) {
+            window.location.reload();
+            return;
+          }
+          navigator.serviceWorker.addEventListener(
+            "controllerchange",
+            () => window.location.reload(),
+            {
+              once: true,
+            },
+          );
+          waiting.postMessage({ type: "SKIP_WAITING" });
+        },
+      },
+    );
+  });
+}
+
 if (import.meta.env.MODE === "production") {
-  serviceWorkerRegistration.register();
+  serviceWorkerRegistration.register({ onUpdate: offerNewVersion });
 } else {
   serviceWorkerRegistration.unregister();
 }

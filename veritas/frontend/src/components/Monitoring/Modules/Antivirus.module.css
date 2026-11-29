@@ -133,7 +133,7 @@
 }
 
 .dark .antivirusType {
-  color: #9ca3af;
+  color: var(--msp-muted, #9ca3af);
 }
 
 .typeLabel {
@@ -160,7 +160,7 @@
 }
 
 .dark .antivirusDetailsContainer {
-  border-bottom-color: #374151;
+  border-bottom-color: var(--msp-border, #374151);
 }
 
 .antivirusDetails {
@@ -171,7 +171,7 @@
 }
 
 .dark .antivirusDetails {
-  color: #9ca3af;
+  color: var(--msp-muted, #9ca3af);
 }
 
 .endpointSection {
@@ -270,7 +270,7 @@
 }
 
 .dark .licenseItem label {
-  color: #9ca3af;
+  color: var(--msp-muted, #9ca3af);
 }
 
 .licenseValue {
@@ -599,7 +599,7 @@
 
 .dark .addThreatButton {
   border-color: #4a4a6a;
-  color: #9ca3af;
+  color: var(--msp-muted, #9ca3af);
 }
 
 .addThreatButton:hover {
@@ -696,7 +696,7 @@
 .dark .threatsInput.readOnly {
   background-color: #374151;
   border-color: #4a4a6a;
-  color: #9ca3af;
+  color: var(--msp-muted, #9ca3af);
 }
 
 .commentSection {
@@ -770,7 +770,7 @@
 
 .dark .emptyState {
   background-color: #2d2d4f;
-  color: #9ca3af;
+  color: var(--msp-muted, #9ca3af);
   border-color: #4a4a6a;
 }
 
@@ -914,7 +914,7 @@
 .dark .syncAllButton {
   background: #1e1e3f;
   border-color: #3a3a5a;
-  color: #e5e7eb;
+  color: var(--msp-text, #e5e7eb);
 }
 
 .dark .syncAllButton:hover:not(:disabled) {
@@ -965,7 +965,7 @@
 }
 
 .dark .metricLabel {
-  color: #9ca3af;
+  color: var(--msp-muted, #9ca3af);
 }
 
 .metricValue {
@@ -1053,7 +1053,7 @@
 }
 
 .dark .complianceLabel {
-  color: #9ca3af;
+  color: var(--msp-muted, #9ca3af);
 }
 
 .complianceValue {
@@ -1075,7 +1075,7 @@
 }
 
 .dark .noDataMessage {
-  color: #9ca3af;
+  color: var(--msp-muted, #9ca3af);
 }
 
 .reportsSection {
@@ -1146,7 +1146,7 @@
 }
 
 .dark .reportCount {
-  color: #9ca3af;
+  color: var(--msp-muted, #9ca3af);
   background: #2d2d4f;
 }
 
@@ -1206,7 +1206,7 @@
 }
 
 .dark .reportOccurrence {
-  color: #9ca3af;
+  color: var(--msp-muted, #9ca3af);
   background: #4a4a6a;
 }
 
@@ -1219,7 +1219,7 @@
 }
 
 .dark .reportMore {
-  color: #9ca3af;
+  color: var(--msp-muted, #9ca3af);
 }
 
 @keyframes spin {
@@ -1296,7 +1296,7 @@
 }
 
 .dark .scoreTooltip::before {
-  border-bottom-color: #374151;
+  border-bottom-color: var(--msp-border, #374151);
 }
 
 .scoreTooltipTitle {

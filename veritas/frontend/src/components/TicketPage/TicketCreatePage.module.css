@@ -2015,7 +2015,7 @@ button.switch:disabled {
   width: 44px;
   height: 24px;
   border-radius: 999px;
-  background: #cbd5e1;
+  background: light-dark(#cbd5e1, color-mix(in srgb, var(--msp-muted) 45%, var(--msp-surface)));
   transition: background 0.15s;
 }
 
@@ -4205,4 +4205,10 @@ button.switch:disabled {
 .kbSuggestText small {
   color: var(--msp-muted, #5c6b82);
   font-size: 0.75rem;
+}
+
+/* La loupe signale un champ de recherche : une fois une valeur choisie, le champ
+   affiche simplement cette valeur. */
+.contactInputWrap:has(.contactInput:not(:placeholder-shown)) .contactInputIcon {
+  display: none;
 }

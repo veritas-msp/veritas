@@ -135,7 +135,7 @@
 }
 
 .dark .connectionMeta {
-  color: #9ca3af;
+  color: var(--msp-muted, #9ca3af);
 }
 
 .roleLabel {
@@ -168,7 +168,7 @@
 
 .dark .commentInfo {
   background: #2a2a4a;
-  color: #9ca3af;
+  color: var(--msp-muted, #9ca3af);
   border-color: #4a4a6a;
 }
 
@@ -185,7 +185,7 @@
 
 .dark .emptyState {
   background: #1e1e3f;
-  color: #9ca3af;
+  color: var(--msp-muted, #9ca3af);
   border-color: #4a4a6a;
 }
 

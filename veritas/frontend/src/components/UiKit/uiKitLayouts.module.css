@@ -999,7 +999,7 @@
 
 :global(html.dark) .settingsSidebar,
 :global(body.dark) .settingsSidebar {
-  background: color-mix(in srgb, var(--msp-surface-2, #152035) 90%, #0f172a);
+  background: color-mix(in srgb, var(--msp-surface-2, #152035) 90%, var(--msp-surface, #0f172a));
   border-right-color: var(--msp-border, #2a3a55);
 }
 
