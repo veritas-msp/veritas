@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="fr">
   <head>
     <meta charset="utf-8" />
@@ -6,22 +6,8 @@
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#2b5fab" />
-    <script>
-      (function () {
-        try {
-          var mode = localStorage.getItem("theme");
-          var skin = localStorage.getItem("theme_skin");
-          if (skin === "steam" || skin === "military") {
-            skin = "olive";
-            localStorage.setItem("theme_skin", skin);
-          }
-          var root = document.documentElement;
-          root.classList.remove("light", "dark");
-          root.classList.add(mode === "dark" ? "dark" : "light");
-          if (skin === "olive" || skin === "miami" || skin === "xp") root.setAttribute("data-skin", skin);
-        } catch (e) {}
-      })();
-    </script>
+    <!-- Applies the saved theme before first paint; external so the CSP can forbid inline scripts. -->
+    <script src="/theme-init.js"></script>
     <meta
       name="description"
       content="Veritas MSP · plateforme de supervision, gestion clients et suivi opérationnel."

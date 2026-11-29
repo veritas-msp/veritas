@@ -1,4 +1,7 @@
+import "./utils/installLogger.js";
 import { moduleGuard } from "./middleware/moduleGuards.js";
+import { requestLogger } from "./middleware/requestLogger.js";
+import { verifyToken, readRequestToken } from "./middleware/auth.js";
 import express from "express";
 import cors from "cors";
 import dotenv from "dotenv";
@@ -12,7 +15,7 @@ dotenv.config();
 if (process.env.NODE_ENV !== "production") {
   resetRateLimitBuckets();
 }
-import { pool, initDBConnection } from "./database/db.js";
+import { pool, initDBConnection, closeDBConnections } from "./database/db.js";
 import { runPostSetupSchemaMigrations } from "./services/runPostSetupSchemaMigrations.js";
 import authRoutes from "./routes/auth/auth.js";
 import userRoutes from "./routes/auth/users.js";
@@ -95,10 +98,19 @@ import {
   isSetupMarkedComplete,
   markSetupComplete,
 } from "./utils/setupState.js";
-import { startMailCollectorPoller } from "./services/mailCollectorPoller.js";
-import { startKpiReportPoller } from "./services/kpiReportPoller.js";
-import { startMonitoringAlertPoller } from "./services/monitoringAlertPoller.js";
-import { startNotificationSoonPoller } from "./services/notificationSoonPoller.js";
+import {
+  startMailCollectorPoller,
+  stopMailCollectorPoller,
+} from "./services/mailCollectorPoller.js";
+import { startKpiReportPoller, stopKpiReportPoller } from "./services/kpiReportPoller.js";
+import {
+  startMonitoringAlertPoller,
+  stopMonitoringAlertPoller,
+} from "./services/monitoringAlertPoller.js";
+import {
+  startNotificationSoonPoller,
+  stopNotificationSoonPoller,
+} from "./services/notificationSoonPoller.js";
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 function resolveFrontendBuildDir() {
   const fromEnv = (process.env.FRONTEND_BUILD_DIR || "").trim();
@@ -113,6 +125,7 @@ function resolveFrontendBuildDir() {
   return null;
 }
 const app = express();
+app.disable("x-powered-by");
 // Trust X-Forwarded-For only from private-network proxies (Docker, nginx on the same
 // host/LAN). Trusting every hop let any client spoof its IP and dodge rate limits.
 app.set("trust proxy", process.env.TRUST_PROXY?.trim() || "loopback, linklocal, uniquelocal");
@@ -172,28 +185,44 @@ const corsOptions = {
   credentials: true,
   exposedHeaders: ["Content-Disposition", "X-Veritas-Installer-Version"],
 };
+app.use(requestLogger);
 app.use(cors(corsOptions));
 app.use(securityHeaders);
-const jsonBodyParser = express.json({
-  limit: "50mb",
-  verify: (req, _res, buf) => {
-    req.rawBody = buf;
-  },
-});
+// Body size: anonymous requests are small (login, public forms), signed-in users may send
+// images embedded in tickets, articles and reports, RMM agents send their inventory.
+const BODY_LIMITS = { anonymous: "1mb", agent: "10mb", session: "50mb" };
+function makeBodyParsers(limit) {
+  return {
+    json: express.json({
+      limit,
+      verify: (req, _res, buf) => {
+        req.rawBody = buf;
+      },
+    }),
+    urlencoded: express.urlencoded({ extended: true, limit }),
+  };
+}
+const bodyParsers = Object.fromEntries(
+  Object.entries(BODY_LIMITS).map(([kind, limit]) => [kind, makeBodyParsers(limit)]),
+);
+function bodyLimitKind(req) {
+  if (/^\/(api\/)?rmm(\/|$)/.test(req.path)) return "agent";
+  const token = readRequestToken(req);
+  if (!token) return "anonymous";
+  try {
+    verifyToken(token);
+    return "session";
+  } catch {
+    return "anonymous";
+  }
+}
+app.use(cookieParser());
 app.use((req, res, next) => {
   const contentType = String(req.headers["content-type"] || "").toLowerCase();
-  if (contentType.includes("multipart/form-data")) {
-    return next();
-  }
-  return jsonBodyParser(req, res, next);
+  if (contentType.includes("multipart/form-data")) return next();
+  const parsers = bodyParsers[bodyLimitKind(req)];
+  parsers.json(req, res, (err) => (err ? next(err) : parsers.urlencoded(req, res, next)));
 });
-app.use(
-  express.urlencoded({
-    extended: true,
-    limit: "50mb",
-  }),
-);
-app.use(cookieParser());
 app.use(checkMaintenanceMode);
 app.use(
   "/uploads/login-branding",
@@ -397,6 +426,9 @@ app.use((err, req, res, next) => {
       error: "Invalid request body.",
     });
   }
+  if (err?.type === "entity.too.large") {
+    return res.status(413).json({ error: "Request body too large." });
+  }
   next(err);
 });
 const frontendBuildDir = resolveFrontendBuildDir();
@@ -432,7 +464,7 @@ function getServerIPs() {
 }
 const PROTOCOL = process.env.PROTOCOL || "http";
 const SERVER_IPS = getServerIPs();
-app.listen(PORT, "0.0.0.0", () => {
+const server = app.listen(PORT, "0.0.0.0", () => {
   const urls = SERVER_IPS.map((ip) => `${PROTOCOL}://${ip}:${PORT}`);
   const editionInfo = getEditionPayload();
   console.log(`✅ Server running on:`);
@@ -465,4 +497,46 @@ app.listen(PORT, "0.0.0.0", () => {
   } catch (err) {
     console.error("[monitoring-alert-poller] Failed to start:", err?.message || err);
   }
+});
+// Last resort: unhandled errors answer JSON without leaking the stack trace.
+app.use((err, req, res, _next) => {
+  console.error(`[http] ${req.method} ${req.path} failed:`, err);
+  if (res.headersSent) return;
+  res.status(err.status && err.status < 500 ? err.status : 500).json({ error: "Internal error." });
+});
+// Graceful shutdown: stop accepting connections, let in-flight requests finish, stop the
+// pollers, close the database pools. Docker sends SIGTERM and kills after 10 s.
+const SHUTDOWN_TIMEOUT_MS = 8_000;
+let shuttingDown = false;
+async function shutdown(signal) {
+  if (shuttingDown) return;
+  shuttingDown = true;
+  console.log(`[shutdown] ${signal} received, closing…`);
+  const forceExit = setTimeout(() => {
+    console.error("[shutdown] Timed out, forcing exit.");
+    process.exit(1);
+  }, SHUTDOWN_TIMEOUT_MS);
+  forceExit.unref();
+  for (const stop of [
+    stopMailCollectorPoller,
+    stopKpiReportPoller,
+    stopNotificationSoonPoller,
+    stopMonitoringAlertPoller,
+  ]) {
+    try {
+      stop();
+    } catch {}
+  }
+  await new Promise((resolve) => {
+    server.close(resolve);
+    server.closeIdleConnections?.();
+  });
+  await closeDBConnections();
+  console.log("[shutdown] Done.");
+  process.exit(0);
+}
+process.on("SIGTERM", () => shutdown("SIGTERM"));
+process.on("SIGINT", () => shutdown("SIGINT"));
+process.on("unhandledRejection", (reason) => {
+  console.error("[process] Unhandled promise rejection:", reason);
 });

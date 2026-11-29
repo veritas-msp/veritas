@@ -1,0 +1,15 @@
+// Applies the saved light/dark mode and skin before the app renders (no flash).
+(function () {
+  try {
+    var mode = localStorage.getItem("theme");
+    var skin = localStorage.getItem("theme_skin");
+    if (skin === "steam" || skin === "military") {
+      skin = "olive";
+      localStorage.setItem("theme_skin", skin);
+    }
+    var root = document.documentElement;
+    root.classList.remove("light", "dark");
+    root.classList.add(mode === "dark" ? "dark" : "light");
+    if (skin === "olive" || skin === "miami" || skin === "xp") root.setAttribute("data-skin", skin);
+  } catch (e) {}
+})();
