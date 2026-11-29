@@ -97,6 +97,10 @@ export const ADMIN_NAV_STRUCTURE = [
         icon: "mdi:delete-sweep-outline",
       },
       {
+        key: "supervision-alerts",
+        icon: "mdi:bell-cog-outline",
+      },
+      {
         key: "maintenance",
         icon: "mdi:bullhorn-outline",
       },
@@ -213,6 +217,10 @@ const ADMIN_PANEL_COPY = {
       maintenance: {
         label: "Message de maintenance",
         description: "Bandeau affiché aux utilisateurs",
+      },
+      "supervision-alerts": {
+        label: "Règles d’alerte",
+        description: "Alertes de supervision créées par famille de périphériques",
       },
       injection: {
         label: "Injection de données",
@@ -340,6 +348,10 @@ const ADMIN_PANEL_COPY = {
       maintenance: {
         label: "Maintenance message",
         description: "Banner shown to users",
+      },
+      "supervision-alerts": {
+        label: "Alert rules",
+        description: "Supervision alerts raised per device family",
       },
       injection: {
         label: "Data injection",
@@ -473,6 +485,10 @@ const ADMIN_PANEL_COPY = {
         label: "Wartungsnachricht",
         description: "Banner für Benutzer",
       },
+      "supervision-alerts": {
+        label: "Alarmregeln",
+        description: "Überwachungsalarme je Gerätefamilie",
+      },
       injection: {
         label: "Datenimport",
         description: "Massen-CSV-Import (Unternehmen, Kontakte, Dokumente…)",
@@ -604,6 +620,10 @@ const ADMIN_PANEL_COPY = {
         label: "Messaggio di manutenzione",
         description: "Banner mostrato agli utenti",
       },
+      "supervision-alerts": {
+        label: "Regole di allarme",
+        description: "Allarmi di monitoraggio per famiglia di dispositivi",
+      },
       injection: {
         label: "Iniezione dati",
         description: "Import CSV di massa (aziende, contatti, documenti…)",
@@ -734,6 +754,10 @@ const ADMIN_PANEL_COPY = {
       maintenance: {
         label: "Mensaje de mantenimiento",
         description: "Banner mostrado a los usuarios",
+      },
+      "supervision-alerts": {
+        label: "Reglas de alerta",
+        description: "Alertas de supervisión por familia de dispositivos",
       },
       injection: {
         label: "Inyección de datos",

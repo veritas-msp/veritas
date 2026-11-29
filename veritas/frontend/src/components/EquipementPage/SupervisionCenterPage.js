@@ -1,4 +1,3 @@
-import MonitoringAlertRulesPanel from "./SupervisionAlertRulesPanel";
 import { useSupervisionAlertRules } from "../../hooks/useSupervisionAlertRules";
 import MspEmptyState from "../Misc/MspEmptyState/MspEmptyState";
 import PageGuideTour from "../PageGuide/PageGuideTour";
@@ -61,7 +60,9 @@ import {
   fetchActiveCheckmkSyncRun,
   fetchCheckmkSyncStatus,
 } from "../../api/checkmkSyncLogs";
-import { countTriageBuckets } from "./supervisionTriageUtils";
+import SupervisionAlertDetailPanel from "./SupervisionAlertDetailPanel";
+import { getSupervisionN2Copy } from "./supervisionN2I18n";
+import { countViews, filterByView } from "./supervisionViews";
 
 export default function MonitoringCenterPage({
   loading: parentLoading = false,
@@ -81,7 +82,9 @@ export default function MonitoringCenterPage({
   const [opsSearchQuery, setOpsSearchQuery] = useState(
     () => consumeSupervisionFocus()?.query || "",
   );
-  const [triageView, setTriageView] = useState("all");
+  const [triageView, setTriageView] = useState("todo");
+  const [selectedItemId, setSelectedItemId] = useState(null);
+  const [maintenanceOpen, setMaintenanceOpen] = useState(false);
   const [undoHolds, setUndoHolds] = useState([]);
   const [historyDrawerOpen, setHistoryDrawerOpen] = useState(false);
   const [historyDrawerSearch, setHistoryDrawerSearch] = useState("");
@@ -126,6 +129,7 @@ export default function MonitoringCenterPage({
   const locale = useAppLocale();
   const localeTag = getLocaleTag(locale);
   const pageCopy = useMemo(() => getSupervisionCenterCopy(locale), [locale]);
+  const n2 = useMemo(() => getSupervisionN2Copy(locale), [locale]);
   const guideSteps = useMemo(
     () =>
       getSupervisionCenterGuideSteps(
@@ -137,7 +141,7 @@ export default function MonitoringCenterPage({
       ),
     [locale],
   );
-  const { rules: alertRules, catalog: alertRulesCatalog, applyRules } = useSupervisionAlertRules();
+  const { rules: alertRules } = useSupervisionAlertRules();
   const { enabled: checkmkFromHook } = useCheckMKIntegrationEnabled();
   const checkmkIntegrationEnabled = checkmkProp ?? checkmkFromHook;
   const loading = alertsLoading || parentLoading;
@@ -150,9 +154,10 @@ export default function MonitoringCenterPage({
     [activeAlerts, pageCopy.priority?.noName],
   );
   const visibleQueue = useMemo(() => enrichedQueue.filter((item) => !item.muted), [enrichedQueue]);
-  const triageCounts = useMemo(
-    () => countTriageBuckets(enrichedQueue, exclusions),
-    [enrichedQueue, exclusions],
+  const currentUserId = user?.id ?? null;
+  const viewCounts = useMemo(
+    () => countViews(visibleQueue, currentUserId),
+    [visibleQueue, currentUserId],
   );
   const filteredQueue = useMemo(() => {
     const matched = filterSupervisionQueue(visibleQueue, {
@@ -160,8 +165,8 @@ export default function MonitoringCenterPage({
       query: "",
       workflowStatus: "active",
     });
-    const view = triageView === "todo" || triageView === "in_progress" ? triageView : "all";
-    const expanded = expandMergeBranches(matched, visibleQueue, view, {
+    const inView = filterByView(matched, visibleQueue, triageView, currentUserId);
+    const expanded = expandMergeBranches(inView, visibleQueue, "all", {
       includeFamilyFromChild: opsSeverityFilter !== "all",
     });
     const query = String(opsSearchQuery || "").trim();
@@ -179,7 +184,7 @@ export default function MonitoringCenterPage({
       expanded.filter((item) => matchesSupervisionAlertSearch(item, query)).map(rootKeyOf),
     );
     return expanded.filter((item) => matchingRoots.has(rootKeyOf(item)));
-  }, [visibleQueue, opsSeverityFilter, opsSearchQuery, triageView]);
+  }, [visibleQueue, opsSeverityFilter, opsSearchQuery, triageView, currentUserId]);
   const severityCounts = useMemo(() => countQueueBySeverity(visibleQueue), [visibleQueue]);
   visibleQueueRef.current = visibleQueue;
   undoHoldsRef.current = undoHolds;
@@ -1064,10 +1069,11 @@ export default function MonitoringCenterPage({
     [onNavigate],
   );
   const visibleTabs = useMemo(() => {
-    return (pageCopy.tabs || []).filter((tab) => tab.id !== "settings" || canManageAlertRules);
-  }, [pageCopy.tabs, canManageAlertRules]);
+    // Alert rules live in Administration (Operations > Alert rules).
+    return (pageCopy.tabs || []).filter((tab) => tab.id !== "settings");
+  }, [pageCopy.tabs]);
   const tabBadges = {
-    operations: triageCounts.todo,
+    operations: viewCounts.todo,
     history: historyAlerts.length,
     settings: 0,
   };
@@ -1099,6 +1105,28 @@ export default function MonitoringCenterPage({
       `${poller.lastManual || "Dernière manuelle"} · ${fmt(syncStatus.lastManualAt)}`,
     ].join("\n");
   }, [checkmkIntegrationEnabled, syncStatus, pageCopy.fleetSync?.poller, localeTag]);
+
+  const selectedItem = useMemo(
+    () =>
+      selectedItemId == null
+        ? null
+        : visibleQueue.find((item) => String(item.id) === String(selectedItemId)) || null,
+    [visibleQueue, selectedItemId],
+  );
+  const sidePanel = selectedItem ? "detail" : maintenanceOpen ? "maintenance" : null;
+  const detailHandlers = {
+    onAck: handleAckAlert,
+    onResolve: handleResolveAlert,
+    onUnack: handleUnackAlert,
+    onTicketSupport: handleTicketSupport,
+    onOpenTicket: (item) => handleOpenLinkedTicket(item),
+    onOpenDevice: (item) => handleOpenQueueItem(item),
+    onOpenHistory: openHistoryDrawer,
+    onResync: handleResyncHost,
+    onUnmerge: handleUnmergeAlert,
+    onMaintenance: (item) => setMaintenanceItem(item),
+    onIgnore: (item) => setIgnoreItem(item),
+  };
 
   const pageToolbarActions = (
     <div className={layout.toolbarActions} data-guide="supervision-hero">
@@ -1133,6 +1161,29 @@ export default function MonitoringCenterPage({
           );
         })}
       </nav>
+      {canManageAlertRules ? (
+        <SmartTooltip content={n2.rulesHint}>
+          <button
+            type="button"
+            className={`${kit.btnSquare} ${kit.btnSquareSecondary}`}
+            aria-label={n2.rulesLink}
+            onClick={() => {
+              // Read by AdminPanel when it opens: lands on Operations > Alert rules.
+              try {
+                sessionStorage.setItem(
+                  "veritas_admin_nav",
+                  JSON.stringify({ tab: "supervision-alerts" }),
+                );
+              } catch {
+                /* storage unavailable: Administration opens on its first section */
+              }
+              onNavigate?.("Admin");
+            }}
+          >
+            <Icon icon="mdi:bell-cog-outline" aria-hidden />
+          </button>
+        </SmartTooltip>
+      ) : null}
       {checkmkIntegrationEnabled && syncStatus ? (
         <SmartTooltip
           content={pollerTooltip}
@@ -1255,7 +1306,7 @@ export default function MonitoringCenterPage({
                 >
                   <div className={`${cyberStyles.tabContent} ${styles.content}`}>
                     <div
-                      className={`${styles.opsSplit} ${activeTab === "history" ? styles.opsSplitCollapsed : ""}`}
+                      className={`${styles.opsSplit} ${activeTab === "history" || !sidePanel ? styles.opsSplitCollapsed : ""}`}
                     >
                       <div className={styles.opsMain}>
                         {activeTab === "operations" ? (
@@ -1264,12 +1315,27 @@ export default function MonitoringCenterPage({
                             selectionItems={visibleQueue}
                             undoHolds={undoHolds}
                             kpi={severityCounts}
-                            triageCounts={{ ...triageCounts, history: historyAlerts.length }}
                             severityFilter={opsSeverityFilter}
-                            triageView={triageView}
+                            view={triageView}
+                            viewCounts={viewCounts}
+                            onView={setTriageView}
+                            maintenanceCount={exclusions.length}
+                            maintenanceOpen={sidePanel === "maintenance"}
+                            onToggleMaintenance={() => {
+                              setSelectedItemId(null);
+                              setMaintenanceOpen((open) => !open);
+                            }}
+                            selectedId={selectedItem?.id ?? null}
+                            onSelectItem={(item) => {
+                              setMaintenanceOpen(false);
+                              setSelectedItemId((id) =>
+                                String(id) === String(item.id) ? null : item.id,
+                              );
+                            }}
+                            currentUserId={currentUserId}
+                            n2={n2}
                             searchQuery={opsSearchQuery}
                             onSeverityFilter={setOpsSeverityFilter}
-                            onTriageView={setTriageView}
                             onSearchChange={setOpsSearchQuery}
                             onOpenItem={handleOpenQueueItem}
                             onOpenTicket={handleOpenLinkedTicket}
@@ -1289,7 +1355,6 @@ export default function MonitoringCenterPage({
                             mergeBusy={mergeBusy}
                             localeTag={localeTag}
                             copy={pageCopy.ops}
-                            showDomain={false}
                             animateNewRows
                             toolbarActions={pageToolbarActions}
                           />
@@ -1319,33 +1384,35 @@ export default function MonitoringCenterPage({
                           />
                         )}
                       </div>
-                      <div className={styles.opsSide} aria-hidden={activeTab !== "operations"}>
-                        <SupervisionMaintenanceSidebar
-                          exclusions={exclusions}
-                          localeTag={localeTag}
-                          copy={pageCopy.ops?.maintenanceSidebar || {}}
-                          onOpenDevice={onEquipmentOpen}
-                          onEndExclusion={handleEndExclusion}
-                        />
+                      <div
+                        className={`${styles.opsSide} ${sidePanel === "detail" ? styles.opsSideWide : ""}`}
+                        aria-hidden={activeTab !== "operations" || !sidePanel}
+                      >
+                        {sidePanel === "detail" ? (
+                          <SupervisionAlertDetailPanel
+                            key={selectedItem.id}
+                            item={selectedItem}
+                            n2={n2}
+                            localeTag={localeTag}
+                            currentUserId={currentUserId}
+                            history={historyAlerts}
+                            busy={alertActionBusyId === selectedItem.id}
+                            resyncBusy={resyncBusyId === selectedItem.id}
+                            handlers={detailHandlers}
+                            onClose={() => setSelectedItemId(null)}
+                          />
+                        ) : sidePanel === "maintenance" ? (
+                          <SupervisionMaintenanceSidebar
+                            exclusions={exclusions}
+                            localeTag={localeTag}
+                            copy={pageCopy.ops?.maintenanceSidebar || {}}
+                            onOpenDevice={onEquipmentOpen}
+                            onEndExclusion={handleEndExclusion}
+                          />
+                        ) : null}
                       </div>
                     </div>
                   </div>
-                </div>
-              ) : null}
-
-              {activeTab === "settings" && canManageAlertRules && !error ? (
-                <div
-                  className={`${cyberStyles.tabContent} ${styles.content}`}
-                  data-guide="supervision-settings"
-                >
-                  <MonitoringAlertRulesPanel
-                    catalog={alertRulesCatalog}
-                    rules={alertRules}
-                    isAdmin={canManageAlertRules}
-                    onSaved={applyRules}
-                    scope="centre"
-                    toolbarActions={pageToolbarActions}
-                  />
                 </div>
               ) : null}
 

@@ -331,8 +331,8 @@
 
 .table {
   width: 100%;
-  min-width: 980px;
-  table-layout: auto;
+  min-width: 860px;
+  table-layout: fixed;
   border-collapse: separate;
   border-spacing: 0;
   font-size: 0.8125rem;
@@ -475,17 +475,28 @@
   width: 13%;
 }
 
-.colSeverity,
+.colSeverity {
+  width: 9.75rem;
+}
+
 .colStatus {
   width: 8.5rem;
 }
 
 .colWhen {
-  width: 9rem;
+  width: 5.5rem;
+}
+
+.colOwner {
+  width: 10rem;
+}
+
+.colTicket {
+  width: 5.5rem;
 }
 
 .colActions {
-  width: 22rem;
+  width: 12.5rem;
 }
 
 .table thead th {
@@ -1601,4 +1612,292 @@
 
 :global(html:not(.dark)) .rowHandled {
   background: rgba(180, 83, 9, 0.05);
+}
+
+/* ---- File de travail niveau 2 ---- */
+
+.viewsBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  margin: 0.15rem 0 0.6rem;
+}
+
+.viewTabs,
+.viewTabsAside {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  flex-wrap: wrap;
+}
+
+.viewTab {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 32px;
+  padding: 0 0.75rem;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--msp-muted, #5c6b82);
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.viewTab:hover {
+  color: var(--msp-text, #0f1c2e);
+  background: color-mix(in srgb, var(--msp-accent) 8%, transparent);
+}
+
+.viewTabActive,
+.viewTabActive:hover {
+  border-color: color-mix(in srgb, var(--msp-accent) 45%, transparent);
+  background: color-mix(in srgb, var(--msp-accent) 14%, transparent);
+  color: var(--msp-accent-strong, var(--msp-text, #0f1c2e));
+}
+
+.viewCount {
+  min-width: 1.35rem;
+  padding: 0.05rem 0.4rem;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--msp-muted) 18%, transparent);
+  color: var(--msp-text, #0f1c2e);
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-align: center;
+}
+
+.viewCountAlert {
+  background: #dc2626;
+  color: #fff;
+}
+
+.dataRowClickable {
+  cursor: pointer;
+}
+
+.dataRowOpen > td {
+  background: color-mix(in srgb, var(--msp-accent) 10%, transparent);
+}
+
+.dataRowOpen > td:first-child {
+  box-shadow: inset 3px 0 0 var(--msp-accent, #2b5fab);
+}
+
+.sevPill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.18rem 0.55rem 0.18rem 0.4rem;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.sevPill.sevCritical {
+  background: color-mix(in srgb, #dc2626 15%, transparent);
+  color: light-dark(#b91c1c, #fca5a5);
+}
+
+.sevPill.sevWarning {
+  background: color-mix(in srgb, #d97706 17%, transparent);
+  color: light-dark(#92400e, #fcd34d);
+}
+
+.sevPill.sevInfo {
+  background: color-mix(in srgb, var(--msp-accent) 14%, transparent);
+  color: var(--msp-accent-strong, var(--msp-accent));
+}
+
+.alertWhere {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-width: 0;
+  margin-top: 0.15rem;
+  font-size: 0.76rem;
+  color: var(--msp-muted, #5c6b82);
+}
+
+.alertWhere .familyIcon {
+  flex-shrink: 0;
+  font-size: 0.9rem;
+}
+
+.alertClient {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.alertClient::before {
+  content: "·";
+  margin-right: 0.4rem;
+}
+
+.alertDetail {
+  display: block;
+  margin-top: 0.1rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.72rem;
+  color: var(--msp-muted, #5c6b82);
+}
+
+.whenCell time {
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.owner {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-width: 0;
+}
+
+.ownerAvatar {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 24px;
+  height: 24px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--msp-muted) 22%, var(--msp-surface));
+  color: var(--msp-text, #0f1c2e);
+  font-size: 0.62rem;
+  font-weight: 700;
+}
+
+.ownerAvatarMe {
+  background: var(--msp-accent-fill, var(--msp-accent));
+  color: var(--msp-on-accent, #fff);
+}
+
+.ownerName {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ownerNone {
+  color: var(--msp-muted, #5c6b82);
+}
+
+.primaryAction {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  height: 30px;
+  padding: 0 0.7rem;
+  border: 1px solid var(--msp-border, #c5d0de);
+  border-radius: 8px;
+  background: var(--msp-surface, #fff);
+  color: var(--msp-text, #0f1c2e);
+  font: inherit;
+  font-size: 0.76rem;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.primaryAction:hover:not(:disabled) {
+  border-color: var(--msp-accent, #2b5fab);
+}
+
+.primaryActionTake {
+  border-color: transparent;
+  background: var(--msp-accent-fill, var(--msp-accent, #2b5fab));
+  color: var(--msp-on-accent, #fff);
+}
+
+.primaryActionTake:hover:not(:disabled) {
+  filter: brightness(1.07);
+}
+
+.primaryAction:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+.menuBtn {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border: 1px solid var(--msp-border, #c5d0de);
+  border-radius: 8px;
+  background: var(--msp-surface, #fff);
+  color: var(--msp-muted, #5c6b82);
+  cursor: pointer;
+}
+
+.menuBtn:hover:not(:disabled) {
+  color: var(--msp-text, #0f1c2e);
+  border-color: var(--msp-accent, #2b5fab);
+}
+
+.rowMenu {
+  position: fixed;
+  z-index: var(--modal-dropdown-z-index, 10050);
+  min-width: 15rem;
+  padding: 0.35rem;
+  border-radius: 10px;
+  border: 1px solid var(--msp-border, #d7e0ec);
+  background: var(--msp-surface, #fff);
+  color: var(--msp-text, #0f1c2e);
+  box-shadow: 0 10px 28px rgba(15, 23, 42, 0.22);
+  box-sizing: border-box;
+}
+
+.rowMenuItem {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  width: 100%;
+  padding: 0.42rem 0.55rem;
+  border: none;
+  border-radius: 7px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 0.8rem;
+  text-align: left;
+  cursor: pointer;
+}
+
+.rowMenuItem :global(svg) {
+  flex-shrink: 0;
+  font-size: 1.02rem;
+  color: var(--msp-muted, #5c6b82);
+}
+
+.rowMenuItem:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--msp-accent) 10%, transparent);
+}
+
+.rowMenuItem:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.rowMenuItemDanger,
+.rowMenuItemDanger :global(svg) {
+  color: light-dark(#b91c1c, #fca5a5);
+}
+
+.rowMenuSep {
+  height: 1px;
+  margin: 0.3rem 0.2rem;
+  background: var(--msp-border-light, #e2e8f0);
 }
