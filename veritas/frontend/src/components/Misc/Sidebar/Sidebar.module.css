@@ -136,11 +136,8 @@
   content: "";
   position: absolute;
   inset: 0;
-  background-image: radial-gradient(
-      ellipse 400px 300px at 110% 10%,
-      var(--sb-glow-1) 0%,
-      transparent 70%
-    ),
+  background-image:
+    radial-gradient(ellipse 400px 300px at 110% 10%, var(--sb-glow-1) 0%, transparent 70%),
     radial-gradient(ellipse 300px 400px at -10% 90%, var(--sb-glow-2) 0%, transparent 70%);
   pointer-events: none;
   z-index: 0;

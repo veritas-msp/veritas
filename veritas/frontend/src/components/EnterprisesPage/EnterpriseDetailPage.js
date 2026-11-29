@@ -1228,8 +1228,8 @@ export default function ClientDetailPage({ onNavigate, clientData }) {
             configuredMicrosoftTenants.length > 0 ||
             Boolean(
               client?.has_azure_credentials ||
-                client?.hasAzureCredentials ||
-                client?.azureHasCredentials,
+              client?.hasAzureCredentials ||
+              client?.azureHasCredentials,
             ),
           items: configuredMicrosoftTenants,
           status: client?.Office365?.status || client?.microsoft?.status || "actif",
@@ -2216,8 +2216,8 @@ export default function ClientDetailPage({ onNavigate, clientData }) {
       : null;
     const cacheHit = Boolean(
       cachedSnapshot?.client &&
-        prefetchClientId &&
-        String(cachedSnapshot.client.id) === String(prefetchClientId),
+      prefetchClientId &&
+      String(cachedSnapshot.client.id) === String(prefetchClientId),
     );
     const optimisticClient =
       clientData?.client &&
@@ -5983,8 +5983,8 @@ export default function ClientDetailPage({ onNavigate, clientData }) {
                               configuredMicrosoftTenants.length > 0 ||
                               Boolean(
                                 client?.has_azure_credentials ||
-                                  client?.hasAzureCredentials ||
-                                  client?.azureHasCredentials,
+                                client?.hasAzureCredentials ||
+                                client?.azureHasCredentials,
                               ),
                             items: configuredMicrosoftTenants,
                             tenantId:
@@ -6008,7 +6008,7 @@ export default function ClientDetailPage({ onNavigate, clientData }) {
                           googleWorkspaceInfo={{
                             configured: Boolean(
                               client?.googleWorkspace?.configured ||
-                                client?.hasGoogleWorkspaceCredentials,
+                              client?.hasGoogleWorkspaceCredentials,
                             ),
                             domain: client?.googleWorkspace?.domain || null,
                             status: client?.googleWorkspace?.status || "actif",

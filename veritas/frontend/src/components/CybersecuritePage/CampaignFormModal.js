@@ -276,9 +276,9 @@ export default function CampaignFormModal({
   const sectionMeta = useMemo(() => {
     const generalDone = Boolean(
       formData?.client_id &&
-        String(formData?.name || "").trim() &&
-        formData?.type &&
-        (isEditing || microsoftReady),
+      String(formData?.name || "").trim() &&
+      formData?.type &&
+      (isEditing || microsoftReady),
     );
     const datesDone = Boolean(formData?.start_date || formData?.end_date);
     return {
@@ -288,9 +288,9 @@ export default function CampaignFormModal({
   }, [formData, isEditing, microsoftReady]);
   const formValid = Boolean(
     formData?.client_id &&
-      String(formData?.name || "").trim() &&
-      formData?.type &&
-      (isEditing || microsoftReady),
+    String(formData?.name || "").trim() &&
+    formData?.type &&
+    (isEditing || microsoftReady),
   );
   if (!open) return null;
   const modalTitle = isEditing ? modalCopy.editTitle : modalCopy.createTitle;

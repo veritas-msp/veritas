@@ -403,11 +403,11 @@ function summarizeTeams(raw) {
   const teamCount = pickNumber(raw.teams?.total, raw.teamsCount, raw.total, list.length);
   const hasActivity = Boolean(
     pickNumber(messages.total) ||
-      pickNumber(meetings.total) ||
-      pickNumber(calls.total) ||
-      dailyActivity.length ||
-      pickNumber(usage.licensedUsers) ||
-      pickNumber(usage.activeUsers, raw.teams?.activeUsers),
+    pickNumber(meetings.total) ||
+    pickNumber(calls.total) ||
+    dailyActivity.length ||
+    pickNumber(usage.licensedUsers) ||
+    pickNumber(usage.activeUsers, raw.teams?.activeUsers),
   );
   if (!list.length && teamCount == null && !hasActivity) return null;
   return {
@@ -632,9 +632,8 @@ export async function fetchPortalSecureScoreRecommendations(clientId) {
   const cached = PORTAL_RECOS_CACHE.get(clientId);
   if (cached && Date.now() - cached.at < PORTAL_RECOS_TTL_MS) return cached.recos;
   try {
-    const { getClientOffice365Credentials, getMicrosoftGraphToken } = await import(
-      "../routes/integrations/office365.js"
-    );
+    const { getClientOffice365Credentials, getMicrosoftGraphToken } =
+      await import("../routes/integrations/office365.js");
     const credentials = await getClientOffice365Credentials(clientId);
     if (!credentials?.tenantId || !credentials?.clientId || !credentials?.clientSecret) return [];
     const token = await getMicrosoftGraphToken(

@@ -15,9 +15,9 @@ const router = express.Router();
 function inferOnboardingCompletedFromLegacySettings(fromDb = {}) {
   return Boolean(
     fromDb[GENERAL_SETTING_KEYS.organizationEmployeeRange] ||
-      fromDb[GENERAL_SETTING_KEYS.supportEmail] ||
-      fromDb[GENERAL_SETTING_KEYS.organizationAddress] ||
-      fromDb[GENERAL_SETTING_KEYS.organizationWebsite],
+    fromDb[GENERAL_SETTING_KEYS.supportEmail] ||
+    fromDb[GENERAL_SETTING_KEYS.organizationAddress] ||
+    fromDb[GENERAL_SETTING_KEYS.organizationWebsite],
   );
 }
 async function upsertGeneralSetting(client, key, value) {

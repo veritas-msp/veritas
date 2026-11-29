@@ -398,7 +398,7 @@ export default function SalesTasksPanel({
     setVaultOptionsByKey({});
     const alreadyDebited = Boolean(
       getTaskCreditBalance(sourceBalances, task.id) ||
-        creditDebitedSources?.has?.(`task:${task.id}`),
+      creditDebitedSources?.has?.(`task:${task.id}`),
     );
     resetCreditForm(alreadyDebited);
     setOpen(true);

@@ -1322,9 +1322,9 @@ const Firewalls = ({ config, setConfig, data, setData, onSyncAllCheckMKReady }) 
                   const isModulesView = syncMode[firewall.nom] === "modules";
                   const needsSyncWarning = Boolean(
                     firewall.id &&
-                      checkmkMappings[firewall.id] &&
-                      !data?.[firewall.nom]?.lastSyncDate &&
-                      !loadingCheckMK[firewall.nom],
+                    checkmkMappings[firewall.id] &&
+                    !data?.[firewall.nom]?.lastSyncDate &&
+                    !loadingCheckMK[firewall.nom],
                   );
                   return (
                     <React.Fragment key={i}>

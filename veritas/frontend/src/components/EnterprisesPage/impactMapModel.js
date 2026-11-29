@@ -114,7 +114,7 @@ export function normalizeInventoryRow(item) {
     gateway: firstText(item, ["gateway"]),
     checkmkMapped: Boolean(
       (item.checkmkMapping || item.rawData?.checkmkMapping)?.checkmk_host_name &&
-        (item.checkmkMapping || item.rawData?.checkmkMapping)?.is_active !== false,
+      (item.checkmkMapping || item.rawData?.checkmkMapping)?.is_active !== false,
     ),
     vlans: parseVlanList(firstText(item, ["vlan", "vlans"])),
     icon: item.familyIcon || item.customFamily?.icon || null,

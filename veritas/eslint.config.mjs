@@ -17,10 +17,7 @@ export default [
     },
     rules: {
       ...js.configs.recommended.rules,
-      "no-unused-vars": [
-        "warn",
-        { args: "none", ignoreRestSiblings: true, caughtErrors: "none" },
-      ],
+      "no-unused-vars": ["warn", { args: "none", ignoreRestSiblings: true, caughtErrors: "none" }],
       "no-empty": ["warn", { allowEmptyCatch: true }],
       "no-control-regex": "off",
       "no-useless-catch": "warn",

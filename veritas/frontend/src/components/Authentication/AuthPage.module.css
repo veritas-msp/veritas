@@ -38,11 +38,8 @@
   content: "";
   position: absolute;
   inset: 0;
-  background-image: radial-gradient(
-      ellipse 600px 400px at 110% 10%,
-      rgba(43, 95, 171, 0.22) 0%,
-      transparent 70%
-    ),
+  background-image:
+    radial-gradient(ellipse 600px 400px at 110% 10%, rgba(43, 95, 171, 0.22) 0%, transparent 70%),
     radial-gradient(ellipse 400px 500px at -10% 90%, rgba(21, 140, 200, 0.12) 0%, transparent 70%);
   pointer-events: none;
 }
@@ -336,7 +333,8 @@
   content: "";
   position: absolute;
   inset: 0;
-  background: linear-gradient(120deg, rgba(43, 95, 171, 0.08) 0%, transparent 45%),
+  background:
+    linear-gradient(120deg, rgba(43, 95, 171, 0.08) 0%, transparent 45%),
     radial-gradient(circle at 85% 20%, rgba(43, 95, 171, 0.14) 0%, transparent 35%);
   pointer-events: none;
 }
@@ -345,11 +343,8 @@
   content: "";
   position: absolute;
   inset: 0;
-  background: radial-gradient(
-      ellipse 320px 220px at 74% 62%,
-      rgba(59, 130, 246, 0.12) 0%,
-      transparent 72%
-    ),
+  background:
+    radial-gradient(ellipse 320px 220px at 74% 62%, rgba(59, 130, 246, 0.12) 0%, transparent 72%),
     radial-gradient(ellipse 260px 180px at 28% 30%, rgba(37, 99, 235, 0.09) 0%, transparent 70%);
   pointer-events: none;
 }
@@ -377,11 +372,8 @@
 }
 
 .leftClient::before {
-  background-image: radial-gradient(
-      ellipse 600px 400px at 110% 10%,
-      rgba(21, 171, 90, 0.2) 0%,
-      transparent 70%
-    ),
+  background-image:
+    radial-gradient(ellipse 600px 400px at 110% 10%, rgba(21, 171, 90, 0.2) 0%, transparent 70%),
     radial-gradient(ellipse 400px 500px at -10% 90%, rgba(21, 140, 80, 0.12) 0%, transparent 70%);
 }
 

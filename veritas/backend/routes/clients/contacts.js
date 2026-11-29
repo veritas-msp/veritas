@@ -1204,10 +1204,10 @@ router.put("/:id", verifyJWT, requirePermission("contacts_detail.edit"), async (
         Boolean(payload.sync_portal_email) ||
         Boolean(
           oldPortal &&
-            oldPrimary &&
-            oldPortal === oldPrimary &&
-            newPrimary &&
-            newPrimary !== oldPrimary,
+          oldPrimary &&
+          oldPortal === oldPrimary &&
+          newPrimary &&
+          newPrimary !== oldPrimary,
         );
       await syncPortalUserFromContact(updatedContact, { syncEmailToPrimary });
     } catch (syncErr) {

@@ -387,7 +387,8 @@
 .heroCoverMaintenance {
   --hero-cover-tint: rgba(194, 65, 12, 0.2);
   --hero-cover-tint-soft: rgba(194, 65, 12, 0.09);
-  background: radial-gradient(90% 130% at 0% 110%, var(--hero-cover-tint) 0%, transparent 58%),
+  background:
+    radial-gradient(90% 130% at 0% 110%, var(--hero-cover-tint) 0%, transparent 58%),
     linear-gradient(
       180deg,
       rgba(194, 65, 12, 0.14) 0%,

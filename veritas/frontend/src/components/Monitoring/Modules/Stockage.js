@@ -1338,9 +1338,9 @@ const Storage = ({ config, setConfig, data, setData, onSyncAllCheckMKReady }) =>
                 const isDisk = storageType === "DISQUE";
                 const needsSyncWarning = Boolean(
                   storage.id &&
-                    checkmkMappings[storage.id] &&
-                    !data?.[storage.nom]?.lastSyncDate &&
-                    !loadingCheckMK[storage.nom],
+                  checkmkMappings[storage.id] &&
+                  !data?.[storage.nom]?.lastSyncDate &&
+                  !loadingCheckMK[storage.nom],
                 );
                 return (
                   <React.Fragment key={i}>

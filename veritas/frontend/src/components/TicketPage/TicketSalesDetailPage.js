@@ -1627,7 +1627,7 @@ export default function TicketSalesDetailPage({ onNavigate, ticketData }) {
     if (markingDone && canDebitCredits && creditBalance > 0) {
       const alreadyCredited = Boolean(
         getTaskCreditBalance(supportCredit?.sourceBalances, taskId) ||
-          creditDebitedSources.has(`task:${taskId}`),
+        creditDebitedSources.has(`task:${taskId}`),
       );
       if (!alreadyCredited) {
         setCreditModal({

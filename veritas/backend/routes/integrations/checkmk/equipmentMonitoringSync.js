@@ -1168,9 +1168,8 @@ export async function runEquipmentMonitoringSync(
       let alertReconcile = null;
       if (!mkSettings.surveillanceSuspended) {
         try {
-          const { reconcileEquipmentSupervisionAlerts } = await import(
-            "../../../utils/supervisionAlertReconcile.js"
-          );
+          const { reconcileEquipmentSupervisionAlerts } =
+            await import("../../../utils/supervisionAlertReconcile.js");
           alertReconcile = await reconcileEquipmentSupervisionAlerts({
             clientId,
             equipmentId,
@@ -1266,9 +1265,8 @@ export async function runEquipmentMonitoringSync(
   let alertReconcile = null;
   if (!mkSettings.surveillanceSuspended) {
     try {
-      const { reconcileEquipmentSupervisionAlerts } = await import(
-        "../../../utils/supervisionAlertReconcile.js"
-      );
+      const { reconcileEquipmentSupervisionAlerts } =
+        await import("../../../utils/supervisionAlertReconcile.js");
       alertReconcile = await reconcileEquipmentSupervisionAlerts({
         clientId,
         equipmentId,

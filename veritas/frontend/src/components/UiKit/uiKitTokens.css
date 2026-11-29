@@ -24,8 +24,9 @@
   --msp-border-light: #e2e8f0;
 
   /* Typo */
-  --msp-font: system-ui, -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display",
-    "Segoe UI", Roboto, sans-serif;
+  --msp-font:
+    system-ui, -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Segoe UI",
+    Roboto, sans-serif;
 
   /* Texte */
   --msp-text: #0f172a;

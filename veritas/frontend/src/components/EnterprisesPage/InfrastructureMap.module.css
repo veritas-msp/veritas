@@ -1103,7 +1103,8 @@ button.brickNode {
   width: min(3.85rem, 100%);
   aspect-ratio: 1;
   border-radius: 22.5%;
-  background: linear-gradient(
+  background:
+    linear-gradient(
       180deg,
       rgba(255, 255, 255, 0.26) 0%,
       rgba(255, 255, 255, 0.06) 38%,
@@ -1361,7 +1362,8 @@ button.brickNode {
   height: 3.35rem;
   flex-shrink: 0;
   border-radius: 22.5%;
-  background: linear-gradient(
+  background:
+    linear-gradient(
       180deg,
       rgba(255, 255, 255, 0.26) 0%,
       rgba(255, 255, 255, 0.06) 38%,

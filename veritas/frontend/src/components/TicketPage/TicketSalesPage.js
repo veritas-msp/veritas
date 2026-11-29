@@ -735,8 +735,8 @@ export default function TicketSalesPage({ onNavigate, pageParams = null, onPageP
   }, [bootReady, buildSearchPayload, pageSize, currentPage, pageCopy.toasts.loadError]);
   const hasActiveSubFilters = Boolean(
     String(debouncedSearch || "").trim() ||
-      String(ticketType || "").trim() ||
-      String(categoryFilter || "").trim(),
+    String(ticketType || "").trim() ||
+    String(categoryFilter || "").trim(),
   );
   useEffect(() => {
     if (!bootReady) return undefined;

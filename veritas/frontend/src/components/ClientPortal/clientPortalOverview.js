@@ -100,10 +100,10 @@ function indexGroups(groups) {
 function isComputerMonitored(computer) {
   return Boolean(
     computer?.monitored ||
-      computer?.agentManaged ||
-      computer?.checkmk_host_name ||
-      computer?.agent_id ||
-      computer?.agentId,
+    computer?.agentManaged ||
+    computer?.checkmk_host_name ||
+    computer?.agent_id ||
+    computer?.agentId,
   );
 }
 function isComputerRmm(computer) {

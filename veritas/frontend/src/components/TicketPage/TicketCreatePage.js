@@ -1213,9 +1213,9 @@ export default function TicketCreatePage({ onNavigate, initialData }) {
     if (loadingData || !selectedSupportForm) return;
     const hasPrefillPayload = Boolean(
       initialData?.prefillSource === "supervision" ||
-        initialData?.lockSupportForm ||
-        initialData?.supportFormId ||
-        (initialData?.supportFormValues && Object.keys(initialData.supportFormValues).length > 0),
+      initialData?.lockSupportForm ||
+      initialData?.supportFormId ||
+      (initialData?.supportFormValues && Object.keys(initialData.supportFormValues).length > 0),
     );
     if (!hasPrefillPayload) return;
 

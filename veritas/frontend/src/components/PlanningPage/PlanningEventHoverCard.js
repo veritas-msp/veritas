@@ -91,11 +91,11 @@ function getPlanningEventLinks(event, onNavigate, { canOpenTicket = true, access
   const ticketNumber = ticketLink?.ticketNumber || event?.ticketNumber || null;
   const isSales = Boolean(
     ticketLink?.isSalesPmTask ||
-      event?.isSalesPmTask ||
-      event?.salesKind === "prestation" ||
-      event?.salesKind === "installation" ||
-      ticketLink?.kind === "prestation" ||
-      ticketLink?.kind === "installation",
+    event?.isSalesPmTask ||
+    event?.salesKind === "prestation" ||
+    event?.salesKind === "installation" ||
+    ticketLink?.kind === "prestation" ||
+    ticketLink?.kind === "installation",
   );
   const hasTicketModuleAccess = isSales ? access.TicketSales !== false : access.Ticket !== false;
   const openTicket =
@@ -602,7 +602,7 @@ export default function PlanningEventHoverCard({
   const resolvedSalesLink = resolveSalesTaskTicketLink(event);
   const isTicketReminder = Boolean(
     event.isTicketReminder ||
-      (event.ticketId && !event.isSalesPmTask && !resolvedSalesLink?.isSalesPmTask),
+    (event.ticketId && !event.isSalesPmTask && !resolvedSalesLink?.isSalesPmTask),
   );
   const canAssignAgent = Boolean(onAssignAgent && !isCampaign && getPlanningEventId(event));
   const hasTicketLink = Boolean(openTicket && (ticketId || ticketNumber));

@@ -8,10 +8,10 @@ export function buildTicketSubjectTooltip(ticket, labels, copy) {
   const sameText = (a, b) =>
     Boolean(
       a &&
-        b &&
-        a.localeCompare(b, undefined, {
-          sensitivity: "accent",
-        }) === 0,
+      b &&
+      a.localeCompare(b, undefined, {
+        sensitivity: "accent",
+      }) === 0,
     );
   const showEmailSubject = Boolean(preview.subject && !sameText(preview.subject, title));
   const showBody = Boolean(

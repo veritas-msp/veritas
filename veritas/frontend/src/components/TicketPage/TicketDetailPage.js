@@ -4588,9 +4588,9 @@ export default function TicketDetailPage({ onNavigate, ticketData, onTicketNavFa
   }, [clientEquipments, linkedEquipmentIds, linkedEquipmentSearch, locale]);
   const showOrphanRequesterActions = Boolean(
     !isSalesTicketDetail &&
-      !isReadOnly &&
-      orphanRequesterEmail &&
-      (canCreateContact || canLinkRequesterEmail),
+    !isReadOnly &&
+    orphanRequesterEmail &&
+    (canCreateContact || canLinkRequesterEmail),
   );
   const openQuickAddRequesterContact = useCallback(() => {
     if (!orphanRequesterEmail || !canCreateContact) return;

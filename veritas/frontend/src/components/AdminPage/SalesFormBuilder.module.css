@@ -607,7 +607,8 @@
   min-width: 0;
   overflow: auto;
   padding: 1.25rem;
-  background: radial-gradient(circle at top left, rgba(59, 130, 246, 0.08), transparent 42%),
+  background:
+    radial-gradient(circle at top left, rgba(59, 130, 246, 0.08), transparent 42%),
     var(--msp-surface-2, #f4f7fb);
   animation: builderFadeIn 0.36s cubic-bezier(0.22, 1, 0.36, 1) both;
 }

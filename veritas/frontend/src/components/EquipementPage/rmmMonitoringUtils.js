@@ -20,11 +20,11 @@ export function isRmmManagedEquipment(equipment) {
   const inventory = getRmmInventoryFromEquipment(equipment);
   return Boolean(
     equipment?.agentManaged ||
-      inventory.source === "rmm" ||
-      equipment?.rawData?.source === "rmm" ||
-      equipment?.rmmAgentId ||
-      inventory.agentId ||
-      inventory.agent_id,
+    inventory.source === "rmm" ||
+    equipment?.rawData?.source === "rmm" ||
+    equipment?.rmmAgentId ||
+    inventory.agentId ||
+    inventory.agent_id,
   );
 }
 export function getRmmAgentId(equipment) {

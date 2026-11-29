@@ -199,7 +199,8 @@
   padding: 1.15rem 1.25rem 1.35rem;
   border-radius: var(--msp-radius, 16px);
   border: 1px solid var(--msp-border, #e2e8f0);
-  background: radial-gradient(
+  background:
+    radial-gradient(
       ellipse 70% 55% at 50% 40%,
       color-mix(in srgb, var(--msp-accent, #2b5fab) 8%, transparent),
       transparent 70%
@@ -492,7 +493,8 @@
   border-radius: 0.5rem;
   border: 1px solid
     color-mix(in srgb, var(--msp-accent, #2b5fab) 18%, var(--msp-border-light, #eef2f7));
-  background: linear-gradient(
+  background:
+    linear-gradient(
       160deg,
       color-mix(in srgb, var(--msp-accent, #2b5fab) 10%, transparent),
       transparent 70%
@@ -586,7 +588,8 @@
   width: 8.35rem;
   height: 8.35rem;
   border-color: color-mix(in srgb, var(--msp-accent, #2b5fab) 42%, var(--msp-border, #e2e8f0));
-  background: radial-gradient(
+  background:
+    radial-gradient(
       circle at 50% 18%,
       color-mix(in srgb, var(--msp-accent, #2b5fab) 16%, transparent),
       transparent 58%
@@ -740,7 +743,8 @@
 }
 
 :global(html.dark) .hwResourceChip {
-  background: linear-gradient(
+  background:
+    linear-gradient(
       160deg,
       color-mix(in srgb, var(--msp-accent, #2b5fab) 18%, transparent),
       transparent 70%

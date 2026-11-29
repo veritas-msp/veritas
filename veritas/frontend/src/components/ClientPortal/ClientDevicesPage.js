@@ -30,10 +30,10 @@ function mapWorkstationItem(item) {
     is_active: item.is_active !== false && item.active !== false,
     monitored: Boolean(
       item.monitored ||
-        item.agentManaged ||
-        item.checkmk_host_name ||
-        item.agent_id ||
-        item.agentId,
+      item.agentManaged ||
+      item.checkmk_host_name ||
+      item.agent_id ||
+      item.agentId,
     ),
   };
 }

@@ -192,9 +192,9 @@ export default function AdminLicense() {
   const checkedLabel = formatCheckedAt(license?.checkedAt, appLocale);
   const showFacts = Boolean(
     info?.hasLicenseKey ||
-      license?.agentCount != null ||
-      clientLabel ||
-      license?.subscriptionExpiresAt,
+    license?.agentCount != null ||
+    clientLabel ||
+    license?.subscriptionExpiresAt,
   );
   const onActivate = async (e) => {
     e.preventDefault();

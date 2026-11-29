@@ -232,12 +232,10 @@ export async function reconcileEquipmentSupervisionAlerts({
 
   const familyKey = String(family || "").toLowerCase();
   try {
-    const { areMonitoringAlertsEnabled, getEquipmentAlertSettings } = await import(
-      "./equipmentMonitoringAlerts.js"
-    );
-    const { getClientMonitoringAlertPolicy, isClientMonitoringAlertsSuspended } = await import(
-      "./clientMonitoringAlerts.js"
-    );
+    const { areMonitoringAlertsEnabled, getEquipmentAlertSettings } =
+      await import("./equipmentMonitoringAlerts.js");
+    const { getClientMonitoringAlertPolicy, isClientMonitoringAlertsSuspended } =
+      await import("./clientMonitoringAlerts.js");
     const [eqSettings, clientPolicy] = await Promise.all([
       getEquipmentAlertSettings(clientId, equipmentId, familyKey),
       getClientMonitoringAlertPolicy(clientId),
