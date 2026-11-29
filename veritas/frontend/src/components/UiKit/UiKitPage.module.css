@@ -4381,7 +4381,7 @@
 .filterChipOn:hover {
   border-color: var(--msp-accent);
   background: color-mix(in srgb, var(--msp-accent) 16%, var(--msp-surface));
-  color: light-dark(var(--msp-accent-dark), var(--msp-accent));
+  color: light-dark(var(--msp-accent-strong, var(--msp-accent-dark)), var(--msp-accent));
 }
 
 .filterChipIcon {

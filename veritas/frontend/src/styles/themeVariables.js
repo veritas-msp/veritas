@@ -311,6 +311,8 @@ const MIAMI_LIGHT = {
   "--msp-primary": "#eb2b86",
   "--msp-text-secondary": "#914f6d",
   "--msp-border-strong": "#f0b4ce",
+  // Accent strong enough for text on the light surfaces.
+  "--msp-accent-strong": "#b0105f",
 };
 
 const MIAMI_DARK = {
@@ -506,7 +508,7 @@ const XP_DARK = {
   "--msp-accent": "#5f98f5",
   // Accent used as a background (buttons, badges): text on it uses --msp-on-accent.
   "--msp-accent-fill": "#2a6ad8",
-  "--msp-accent-dark": "#6aa6ff",
+  "--msp-accent-dark": "#2456b8",
   "--msp-accent-soft": "rgba(60, 129, 243, 0.2)",
   "--msp-on-accent": "#ffffff",
   "--msp-success": "#6fbf3a",

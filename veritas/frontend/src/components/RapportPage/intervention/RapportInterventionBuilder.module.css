@@ -133,7 +133,7 @@
 .contractToggleBtnActive {
   border-color: var(--msp-accent, #2b5fab);
   background: color-mix(in srgb, var(--msp-accent, #2b5fab) 12%, var(--msp-surface, #fff));
-  color: light-dark(var(--msp-accent-dark, #1a3d75), var(--msp-accent));
+  color: light-dark(var(--msp-accent-strong, var(--msp-accent-dark, #1a3d75)), var(--msp-accent));
 }
 
 .statusToggle {
@@ -453,7 +453,7 @@
   text-align: center;
   font-size: 1.15rem;
   font-weight: 700;
-  color: light-dark(var(--msp-accent-dark, #1a3d75), var(--msp-accent));
+  color: light-dark(var(--msp-accent-strong, var(--msp-accent-dark, #1a3d75)), var(--msp-accent));
 }
 
 .previewSection {
@@ -597,7 +597,7 @@
 
 .numberStepperBtn:hover {
   background: color-mix(in srgb, var(--msp-accent, #2b5fab) 12%, var(--msp-surface-2, #f7f9fc));
-  color: light-dark(var(--msp-accent-dark, #1a3d75), var(--msp-accent));
+  color: light-dark(var(--msp-accent-strong, var(--msp-accent-dark, #1a3d75)), var(--msp-accent));
 }
 
 .numberStepperBtn + .numberStepperBtn {
@@ -658,7 +658,7 @@
 .movementPill_repair.movementPillActive {
   border-color: color-mix(in srgb, var(--msp-accent, #2b5fab) 55%, var(--msp-border, #c5d0df));
   background: color-mix(in srgb, var(--msp-accent, #2b5fab) 16%, var(--msp-surface, #fff));
-  color: light-dark(var(--msp-accent-dark, #1a3d75), var(--msp-accent));
+  color: light-dark(var(--msp-accent-strong, var(--msp-accent-dark, #1a3d75)), var(--msp-accent));
 }
 
 .modernToggle {

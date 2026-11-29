@@ -140,8 +140,8 @@
 }
 
 .primaryButton {
-  background: linear-gradient(135deg, #2b5fab 0%, #1e4a8a 100%);
-  color: #ffffff;
+  background: linear-gradient(135deg, var(--msp-accent-fill, var(--msp-accent)) 0%, var(--msp-accent-dark, #1a3d75) 100%);
+  color: var(--msp-on-accent, #fff);
   padding: 0.5rem 1rem;
   min-height: 40px;
   box-shadow: 0 4px 12px rgba(43, 95, 171, 0.25);

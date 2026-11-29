@@ -2247,7 +2247,7 @@
 }
 
 .visibilitySwitchOn .visibilitySwitchState {
-  color: light-dark(var(--msp-accent-dark, #1a3d75), var(--msp-accent));
+  color: light-dark(var(--msp-accent-strong, var(--msp-accent-dark, #1a3d75)), var(--msp-accent));
 }
 
 .contextMenu {

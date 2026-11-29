@@ -91,6 +91,7 @@ html[data-skin="miami"].light * {
   --portal-theme-option-active-bg: rgba(255, 47, 146, 0.16) !important;
   --portal-theme-option-active-border: #ff2f92 !important;
   --portal-theme-option-active-text: #3a1230 !important;
+  --msp-accent-strong: #b0105f !important;
 }
 
 html[data-skin="miami"].dark,

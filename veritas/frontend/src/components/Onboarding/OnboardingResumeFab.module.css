@@ -9,8 +9,8 @@
   padding: 12px 18px;
   border: none;
   border-radius: 999px;
-  background: linear-gradient(135deg, #2b5fab 0%, #1e4a8c 100%);
-  color: #fff;
+  background: linear-gradient(135deg, var(--msp-accent-fill, var(--msp-accent)) 0%, var(--msp-accent-dark, #1a3d75) 100%);
+  color: var(--msp-on-accent, #fff);
   font-size: 0.9rem;
   font-weight: 600;
   cursor: pointer;

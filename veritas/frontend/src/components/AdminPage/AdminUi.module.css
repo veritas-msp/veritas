@@ -103,15 +103,15 @@
 }
 
 .subTabActive {
-  background: linear-gradient(135deg, #2b5fab 0%, #1a3d75 100%);
-  color: #fff;
+  background: linear-gradient(135deg, var(--msp-accent-fill, var(--msp-accent)) 0%, var(--msp-accent-dark, #1a3d75) 100%);
+  color: var(--msp-on-accent, #fff);
   border-color: transparent;
   box-shadow: 0 4px 12px rgba(43, 95, 171, 0.28);
 }
 
 .subTabActive:hover {
-  background: linear-gradient(135deg, #2b5fab 0%, #1a3d75 100%);
-  color: #fff;
+  background: linear-gradient(135deg, var(--msp-accent-fill, var(--msp-accent)) 0%, var(--msp-accent-dark, #1a3d75) 100%);
+  color: var(--msp-on-accent, #fff);
   border-color: transparent;
 }
 
@@ -397,8 +397,8 @@
 }
 
 .btn_primary {
-  background: linear-gradient(135deg, #2b5fab 0%, #1a3d75 100%);
-  color: #fff;
+  background: linear-gradient(135deg, var(--msp-accent-fill, var(--msp-accent)) 0%, var(--msp-accent-dark, #1a3d75) 100%);
+  color: var(--msp-on-accent, #fff);
   box-shadow: 0 4px 14px rgba(43, 95, 171, 0.28);
 }
 .btn_primary:hover:not(:disabled) {
@@ -697,8 +697,8 @@
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  background: linear-gradient(135deg, #2b5fab 0%, #1a3d75 100%);
-  color: #fff;
+  background: linear-gradient(135deg, var(--msp-accent-fill, var(--msp-accent)) 0%, var(--msp-accent-dark, #1a3d75) 100%);
+  color: var(--msp-on-accent, #fff);
   font-size: 1.25rem;
   box-shadow: 0 6px 16px rgba(43, 95, 171, 0.28);
 }

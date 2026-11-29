@@ -189,8 +189,8 @@
   padding: 0.58rem 1rem;
   border: none;
   border-radius: 10px;
-  background: linear-gradient(135deg, #2b5fab 0%, #1a3d75 100%);
-  color: #fff;
+  background: linear-gradient(135deg, var(--msp-accent-fill, var(--msp-accent)) 0%, var(--msp-accent-dark, #1a3d75) 100%);
+  color: var(--msp-on-accent, #fff);
   font-size: 0.84rem;
   font-weight: 600;
   font-family: inherit;
