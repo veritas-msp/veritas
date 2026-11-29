@@ -4,11 +4,16 @@
     var(--msp-accent-fill, var(--msp-accent)) 0%,
     var(--msp-accent-dark, #1a3d75) 100%
   );
-  box-shadow: 0 6px 16px rgba(43, 95, 171, 0.28);
+  box-shadow: 0 6px 16px color-mix(in srgb, var(--msp-accent) 28%, transparent);
 }
 
 .accentBarOvh {
-  background: linear-gradient(90deg, #123f6d 0%, #2b5fab 45%, #60a5fa 100%);
+  background: linear-gradient(
+    90deg,
+    #123f6d 0%,
+    var(--msp-accent, #2b5fab) 45%,
+    color-mix(in srgb, var(--msp-accent) 55%, var(--msp-text)) 100%
+  );
 }
 
 .guideStepNumOvh {
@@ -57,8 +62,8 @@
   margin-top: 0.85rem;
   padding: 0.85rem 1rem;
   border-radius: 10px;
-  border: 1px solid rgba(43, 95, 171, 0.18);
-  background: rgba(43, 95, 171, 0.05);
+  border: 1px solid color-mix(in srgb, var(--msp-accent) 18%, transparent);
+  background: color-mix(in srgb, var(--msp-accent) 5%, transparent);
   font-size: 0.8125rem;
   color: var(--msp-muted, #5c6b82);
   line-height: 1.5;

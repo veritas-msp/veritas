@@ -391,7 +391,7 @@
 
 :global(html.dark) .backupOverviewInfraSearch :global([class*="embeddedSearchBox"]):focus-within,
 :global(body.dark) .backupOverviewInfraSearch :global([class*="embeddedSearchBox"]):focus-within {
-  box-shadow: 0 0 0 2px rgba(74, 143, 212, 0.15);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--msp-accent) 15%, transparent);
 }
 
 :global(html.dark)
@@ -485,7 +485,7 @@
 :global(html.dark) .backupViewSwitch,
 :global(body.dark) .backupViewSwitch {
   background: #152033;
-  border-color: #2c3d5a;
+  border-color: var(--msp-border-light, #2c3d5a);
 }
 
 :global(html.dark) .backupViewBtnActive,

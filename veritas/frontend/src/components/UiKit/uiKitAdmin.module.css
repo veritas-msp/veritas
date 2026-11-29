@@ -224,15 +224,15 @@
 .adminNavItemActive,
 .adminNavItemActive:hover {
   background: transparent;
-  color: #fff;
+  color: var(--msp-on-accent, #fff);
 }
 
 .adminNavItemActive .adminNavItemDesc {
-  color: rgba(255, 255, 255, 0.82);
+  color: color-mix(in srgb, var(--msp-on-accent, #fff) 82%, transparent);
 }
 
 .adminNavItemActive .adminNavIcon {
-  color: #fff;
+  color: var(--msp-on-accent, #fff);
 }
 
 .adminNavIcon {

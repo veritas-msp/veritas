@@ -217,7 +217,11 @@
 }
 
 .scrollSectionTitle.infrastructure {
-  background: linear-gradient(135deg, #3b82f6 0%, #60a5fa 100%);
+  background: linear-gradient(
+    135deg,
+    #3b82f6 0%,
+    color-mix(in srgb, var(--msp-accent) 55%, var(--msp-text)) 100%
+  );
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
@@ -1486,7 +1490,11 @@
 
 .infrastructureLabel {
   color: #3b82f6;
-  background: linear-gradient(135deg, #3b82f6 0%, #60a5fa 100%);
+  background: linear-gradient(
+    135deg,
+    #3b82f6 0%,
+    color-mix(in srgb, var(--msp-accent) 55%, var(--msp-text)) 100%
+  );
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
@@ -1571,7 +1579,7 @@
 .dark .sitePill:hover {
   background: rgba(42, 42, 74, 0.9);
   color: #d1d5db;
-  border-color: rgba(96, 165, 250, 0.5);
+  border-color: color-mix(in srgb, var(--msp-accent) 50%, transparent);
   opacity: 1;
 }
 
@@ -1587,7 +1595,7 @@
 .dark .sitePill.active {
   background: rgba(42, 42, 74, 0.9);
   color: #f9fafb;
-  border-color: #60a5fa;
+  border-color: color-mix(in srgb, var(--msp-accent) 55%, var(--msp-text));
   opacity: 1;
 }
 
@@ -2366,9 +2374,9 @@
 }
 
 .saveVisibilityOptionActive {
-  border-color: #2b5fab;
-  background: rgba(43, 95, 171, 0.05);
-  box-shadow: 0 0 0 3px rgba(43, 95, 171, 0.08);
+  border-color: var(--msp-accent, #2b5fab);
+  background: color-mix(in srgb, var(--msp-accent) 5%, transparent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--msp-accent) 8%, transparent);
 }
 
 .saveVisibilityOption input {
@@ -3011,7 +3019,7 @@
 
 .dark .clickableModule:hover {
   background: #3a3a5a;
-  border-color: #60a5fa;
+  border-color: color-mix(in srgb, var(--msp-accent) 55%, var(--msp-text));
 }
 
 .moduleArrow {
@@ -3035,7 +3043,7 @@
 }
 
 .dark .clickableModule:hover .moduleArrow {
-  color: #60a5fa;
+  color: color-mix(in srgb, var(--msp-accent) 55%, var(--msp-text));
 }
 
 @media (max-width: 768px) {
@@ -3091,7 +3099,7 @@
 
 .dark .checkmkIntro {
   background: #2a2a4a;
-  border-left-color: #60a5fa;
+  border-left-color: color-mix(in srgb, var(--msp-accent) 55%, var(--msp-text));
 }
 
 .checkmkIntro p {
@@ -3269,7 +3277,7 @@
 }
 
 .dark .stepNumber {
-  background: #60a5fa;
+  background: color-mix(in srgb, var(--msp-accent) 55%, var(--msp-text));
 }
 
 .stepCard h5 {
@@ -3791,13 +3799,13 @@
 }
 
 .dark .contactLink {
-  color: #60a5fa;
-  background: rgba(96, 165, 250, 0.1);
+  color: color-mix(in srgb, var(--msp-accent) 55%, var(--msp-text));
+  background: color-mix(in srgb, var(--msp-accent) 10%, transparent);
 }
 
 .dark .contactLink:hover {
-  color: #93c5fd;
-  background: rgba(96, 165, 250, 0.15);
+  color: color-mix(in srgb, var(--msp-accent) 55%, var(--msp-text));
+  background: color-mix(in srgb, var(--msp-accent) 15%, transparent);
 }
 
 .contactIcon {

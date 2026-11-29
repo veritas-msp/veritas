@@ -1933,10 +1933,10 @@
   background: rgba(37, 99, 235, 0.18);
 }
 :global(html.dark) .kpiTone_blue .kpiIcon {
-  color: #60a5fa;
+  color: color-mix(in srgb, var(--msp-accent) 55%, var(--msp-text));
 }
 :global(html.dark) .kpiTone_blue .kpiValue {
-  color: #60a5fa;
+  color: color-mix(in srgb, var(--msp-accent) 55%, var(--msp-text));
 }
 :global(html.dark) .kpiTone_amber .kpiIconWrap {
   background: rgba(217, 119, 6, 0.18);

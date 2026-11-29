@@ -4,5 +4,5 @@
     var(--msp-accent-fill, var(--msp-accent)) 0%,
     var(--msp-accent-dark, #1a3d75) 100%
   );
-  box-shadow: 0 6px 16px rgba(43, 95, 171, 0.28);
+  box-shadow: 0 6px 16px color-mix(in srgb, var(--msp-accent) 28%, transparent);
 }

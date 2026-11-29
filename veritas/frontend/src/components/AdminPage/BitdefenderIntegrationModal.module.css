@@ -140,8 +140,8 @@
   margin-top: 1.25rem;
   padding: 0.85rem 1rem;
   border-radius: 10px;
-  border: 1px solid rgba(43, 95, 171, 0.15);
-  background: rgba(43, 95, 171, 0.05);
+  border: 1px solid color-mix(in srgb, var(--msp-accent) 15%, transparent);
+  background: color-mix(in srgb, var(--msp-accent) 5%, transparent);
   font-size: 0.8125rem;
   color: var(--msp-muted, #5c6b82);
   line-height: 1.45;

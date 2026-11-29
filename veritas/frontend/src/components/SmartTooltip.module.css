@@ -65,8 +65,8 @@
 }
 
 :global(html.dark) .portalTooltip {
-  background-color: #1e2d4a;
+  background-color: var(--msp-surface-3, #1e2d4a);
   color: #e8edf5;
-  border: 1px solid #3d5278;
+  border: 1px solid var(--msp-border, #3d5278);
   box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
 }

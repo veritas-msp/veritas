@@ -30,7 +30,7 @@
 
 .kpiCardActiveFilter {
   border-color: var(--msp-accent, #2b5fab);
-  box-shadow: 0 0 0 1px rgba(43, 95, 171, 0.15);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--msp-accent) 15%, transparent);
 }
 
 .kpiIconWrap {
@@ -45,8 +45,11 @@
 }
 
 .kpiIcon_blue {
-  background: rgba(43, 95, 171, 0.12);
-  color: light-dark(#2b5fab, color-mix(in srgb, #2b5fab 30%, var(--msp-text)));
+  background: color-mix(in srgb, var(--msp-accent) 12%, transparent);
+  color: light-dark(
+    var(--msp-accent, #2b5fab),
+    color-mix(in srgb, var(--msp-accent, #2b5fab) 30%, var(--msp-text))
+  );
 }
 .kpiIcon_green {
   background: rgba(21, 209, 160, 0.12);
@@ -166,7 +169,7 @@
 .filterChipActive {
   border-color: var(--msp-accent, #2b5fab);
   color: var(--msp-accent, #2b5fab);
-  background: rgba(43, 95, 171, 0.08);
+  background: color-mix(in srgb, var(--msp-accent) 8%, transparent);
 }
 
 .list {
@@ -402,7 +405,7 @@
 }
 
 :global(html.dark) .filterChipActive {
-  background: rgba(43, 95, 171, 0.22);
+  background: color-mix(in srgb, var(--msp-accent) 22%, transparent);
   border-color: var(--msp-accent, #4a7fd4);
   color: var(--msp-accent, #4a7fd4);
 }
@@ -448,7 +451,7 @@
 }
 
 :global(html.dark) .iconBtn:hover {
-  background: rgba(43, 95, 171, 0.18);
+  background: color-mix(in srgb, var(--msp-accent) 18%, transparent);
   color: var(--msp-text, #f1f5f9);
 }
 

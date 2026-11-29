@@ -46,7 +46,7 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  background: rgba(43, 95, 171, 0.12);
+  background: color-mix(in srgb, var(--msp-accent) 12%, transparent);
   color: var(--msp-accent, #2b5fab);
   font-size: 1.15rem;
   flex-shrink: 0;

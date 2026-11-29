@@ -27,7 +27,7 @@
 
 .accentBar {
   height: 3px;
-  background: linear-gradient(90deg, #1a3d75 0%, #2b5fab 55%, #4f7fd0 100%);
+  background: linear-gradient(90deg, #1a3d75 0%, var(--msp-accent, #2b5fab) 55%, #4f7fd0 100%);
 }
 
 .header {
@@ -53,7 +53,7 @@
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  background: rgba(43, 95, 171, 0.12);
+  background: color-mix(in srgb, var(--msp-accent) 12%, transparent);
   color: var(--msp-accent, #2b5fab);
   font-size: 1.35rem;
 }
@@ -201,7 +201,7 @@
   padding: 0.65rem 0.75rem;
   border-radius: 10px;
   background: var(--msp-accent-soft, rgba(43, 95, 171, 0.1));
-  border: 1px solid rgba(43, 95, 171, 0.18);
+  border: 1px solid color-mix(in srgb, var(--msp-accent) 18%, transparent);
   font-size: 0.8125rem;
   line-height: 1.45;
   color: var(--msp-muted, #5c6b82);

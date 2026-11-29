@@ -415,7 +415,7 @@
 
 .dark .siteCountBadge {
   background: rgba(59, 130, 246, 0.2);
-  color: #93c5fd;
+  color: color-mix(in srgb, var(--msp-accent) 55%, var(--msp-text));
 }
 
 .siteColumn {

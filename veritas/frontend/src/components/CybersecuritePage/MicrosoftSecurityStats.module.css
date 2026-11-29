@@ -321,7 +321,7 @@
 .finishButton:hover:not(:disabled) {
   background: var(--msp-accent-dark, #1a3d75);
   transform: translateY(-1px);
-  box-shadow: 0 4px 12px rgba(43, 95, 171, 0.3);
+  box-shadow: 0 4px 12px color-mix(in srgb, var(--msp-accent) 30%, transparent);
 }
 
 .finishButton:disabled {

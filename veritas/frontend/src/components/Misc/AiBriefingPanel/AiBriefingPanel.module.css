@@ -58,10 +58,10 @@
   border-radius: var(--msp-radius-sm, 10px);
   background: linear-gradient(
     135deg,
-    var(--msp-accent, #2b5fab) 0%,
+    var(--msp-accent-fill, var(--msp-accent)) 0%,
     var(--msp-accent-dark, #1a3d75) 100%
   );
-  color: #fff;
+  color: var(--msp-on-accent, #fff);
   font-size: 0.8rem;
   font-weight: 600;
   cursor: pointer;
@@ -162,7 +162,7 @@
   place-items: center;
   cursor: pointer;
   box-shadow:
-    0 8px 22px rgba(43, 95, 171, 0.38),
+    0 8px 22px color-mix(in srgb, var(--msp-accent) 38%, transparent),
     0 2px 6px rgba(15, 28, 46, 0.16);
   transition:
     transform 0.15s ease,
@@ -172,7 +172,7 @@
 .fab:hover {
   transform: scale(1.06);
   box-shadow:
-    0 10px 26px rgba(43, 95, 171, 0.46),
+    0 10px 26px color-mix(in srgb, var(--msp-accent) 46%, transparent),
     0 2px 8px rgba(15, 28, 46, 0.18);
 }
 
@@ -191,7 +191,7 @@
   position: absolute;
   inset: 0;
   border-radius: inherit;
-  border: 2px solid rgba(43, 95, 171, 0.45);
+  border: 2px solid color-mix(in srgb, var(--msp-accent) 45%, transparent);
   animation: aiFabPulse 2.2s ease-out infinite;
   pointer-events: none;
 }
@@ -318,7 +318,7 @@
 
 .historyItemActive {
   background: var(--msp-surface, #fff);
-  border-color: rgba(43, 95, 171, 0.22);
+  border-color: color-mix(in srgb, var(--msp-accent) 22%, transparent);
   box-shadow: 0 2px 8px rgba(15, 28, 46, 0.06);
 }
 
@@ -444,5 +444,5 @@
 }
 
 :global(html.dark) .fabBadge {
-  border-color: #1a2540;
+  border-color: var(--msp-border, #1a2540);
 }

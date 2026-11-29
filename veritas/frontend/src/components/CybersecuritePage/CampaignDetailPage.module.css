@@ -45,7 +45,7 @@
 
 .leftPane {
   --td-radius: 14px;
-  --td-border: rgba(43, 95, 171, 0.14);
+  --td-border: color-mix(in srgb, var(--msp-accent) 14%, transparent);
   --td-surface: var(--msp-surface, #fff);
   --td-surface-2: var(--msp-surface-2, #f7f9fc);
   --td-surface-3: #f1f5fb;

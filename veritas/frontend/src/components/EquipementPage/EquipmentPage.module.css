@@ -720,13 +720,13 @@
 }
 
 .embeddedTypeIconBtnActive {
-  border-color: rgba(43, 95, 171, 0.45);
-  background: rgba(43, 95, 171, 0.1);
+  border-color: color-mix(in srgb, var(--msp-accent) 45%, transparent);
+  background: color-mix(in srgb, var(--msp-accent) 10%, transparent);
   color: var(--eq-accent, var(--msp-accent, #2b5fab));
 }
 
 .embeddedTypeIconBtnActive .embeddedTypeIconCount {
-  background: rgba(43, 95, 171, 0.16);
+  background: color-mix(in srgb, var(--msp-accent) 16%, transparent);
   opacity: 1;
 }
 
@@ -845,7 +845,7 @@
 
 .embeddedSearchBox:focus-within {
   border-color: var(--eq-accent, var(--msp-accent, #2b5fab));
-  box-shadow: 0 0 0 2px rgba(43, 95, 171, 0.12);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--msp-accent) 12%, transparent);
 }
 
 .embeddedSearchIcon {
@@ -2488,7 +2488,7 @@
   tbody
   tr.equipmentRowEmbeddedSelected:nth-child(even)
   td {
-  background: rgba(43, 95, 171, 0.1);
+  background: color-mix(in srgb, var(--msp-accent) 10%, transparent);
 }
 
 .hardwarePageEmbedded .equipmentTableEmbedded td.embeddedColActions .embeddedRowActions,
@@ -3848,7 +3848,7 @@
 }
 
 :global(html.dark) .hardwarePageEmbedded .embeddedSearchBox:focus-within {
-  box-shadow: 0 0 0 2px rgba(74, 143, 212, 0.15);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--msp-accent) 15%, transparent);
 }
 
 :global(html.dark)

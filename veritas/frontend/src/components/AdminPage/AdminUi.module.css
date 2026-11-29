@@ -110,7 +110,7 @@
   );
   color: var(--msp-on-accent, #fff);
   border-color: transparent;
-  box-shadow: 0 4px 12px rgba(43, 95, 171, 0.28);
+  box-shadow: 0 4px 12px color-mix(in srgb, var(--msp-accent) 28%, transparent);
 }
 
 .subTabActive:hover {
@@ -333,7 +333,7 @@
 .searchWrap:focus-within {
   border-color: var(--msp-accent);
   background: var(--msp-surface);
-  box-shadow: 0 0 0 3px rgba(43, 95, 171, 0.12);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--msp-accent) 12%, transparent);
 }
 
 .searchIcon {
@@ -411,7 +411,7 @@
     var(--msp-accent-dark, #1a3d75) 100%
   );
   color: var(--msp-on-accent, #fff);
-  box-shadow: 0 4px 14px rgba(43, 95, 171, 0.28);
+  box-shadow: 0 4px 14px color-mix(in srgb, var(--msp-accent) 28%, transparent);
 }
 .btn_primary:hover:not(:disabled) {
   filter: brightness(1.05);
@@ -494,7 +494,7 @@
 .btnIcon_primary:hover:not(:disabled) {
   background: var(--msp-accent-dark, #1a3d75);
   border-color: var(--msp-accent-dark, #1a3d75);
-  color: #fff;
+  color: var(--msp-on-accent, #fff);
 }
 
 .btnIcon_danger {
@@ -680,7 +680,7 @@
 
 .modalAccentBar {
   height: 3px;
-  background: linear-gradient(90deg, #1a3d75 0%, #2b5fab 45%, #4a7fd4 100%);
+  background: linear-gradient(90deg, #1a3d75 0%, var(--msp-accent, #2b5fab) 45%, #4a7fd4 100%);
   flex-shrink: 0;
 }
 
@@ -716,7 +716,7 @@
   );
   color: var(--msp-on-accent, #fff);
   font-size: 1.25rem;
-  box-shadow: 0 6px 16px rgba(43, 95, 171, 0.28);
+  box-shadow: 0 6px 16px color-mix(in srgb, var(--msp-accent) 28%, transparent);
 }
 
 .modalHeaderText {
@@ -1163,7 +1163,7 @@
   outline: none;
   border-color: var(--msp-accent);
   background: var(--msp-surface);
-  box-shadow: 0 0 0 3px rgba(43, 95, 171, 0.12);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--msp-accent) 12%, transparent);
 }
 
 .field {
@@ -1350,7 +1350,7 @@
 
 .choiceGroupSegment .choiceBtnSegment.choiceBtnActive:hover {
   background: color-mix(in srgb, var(--msp-accent) 92%, #000);
-  color: #fff;
+  color: var(--msp-on-accent, #fff);
 }
 
 .choiceBtnPill {
@@ -1590,7 +1590,7 @@
   color: var(--msp-text);
 }
 .badge_success {
-  background: rgba(43, 95, 171, 0.12);
+  background: color-mix(in srgb, var(--msp-accent) 12%, transparent);
   color: var(--msp-accent);
 }
 .badge_muted {
@@ -1733,7 +1733,7 @@
 
 .integrationCard:hover {
   border-color: var(--msp-accent);
-  box-shadow: 0 4px 12px rgba(43, 95, 171, 0.1);
+  box-shadow: 0 4px 12px color-mix(in srgb, var(--msp-accent) 10%, transparent);
 }
 
 .integrationCardIcon {
@@ -1862,13 +1862,13 @@
 }
 
 :global(html.dark) .subTabActive {
-  background: linear-gradient(135deg, #5a9de0 0%, #2b5fab 100%);
+  background: linear-gradient(135deg, #5a9de0 0%, var(--msp-accent, #2b5fab) 100%);
   box-shadow: 0 4px 14px rgba(90, 157, 224, 0.28);
 }
 
 :global(html.dark) .subTabActive:hover {
-  background: linear-gradient(135deg, #5a9de0 0%, #2b5fab 100%);
-  color: #fff;
+  background: linear-gradient(135deg, #5a9de0 0%, var(--msp-accent, #2b5fab) 100%);
+  color: var(--msp-on-accent, #fff);
   border-color: transparent;
 }
 

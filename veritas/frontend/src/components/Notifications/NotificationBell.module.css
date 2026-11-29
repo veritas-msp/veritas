@@ -493,7 +493,7 @@
 
 :global(.dark) .unreadPill {
   background: rgba(37, 99, 235, 0.18);
-  color: #93c5fd;
+  color: color-mix(in srgb, var(--msp-accent) 55%, var(--msp-text));
 }
 
 :global(.dark) .item {

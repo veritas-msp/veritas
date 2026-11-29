@@ -207,7 +207,7 @@
 :global(html.dark) .iconWrap {
   background: rgba(59, 130, 246, 0.18);
   border-color: rgba(59, 130, 246, 0.28);
-  color: #93c5fd;
+  color: color-mix(in srgb, var(--msp-accent) 55%, var(--msp-text));
 }
 
 :global(html.dark) .footer {

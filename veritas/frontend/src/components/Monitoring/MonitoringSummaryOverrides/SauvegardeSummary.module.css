@@ -553,7 +553,7 @@
 }
 
 .dark .jobsNumber {
-  color: #60a5fa;
+  color: color-mix(in srgb, var(--msp-accent) 55%, var(--msp-text));
 }
 
 .jobsLabel {
@@ -1557,7 +1557,11 @@
 .flowArrow {
   width: 30px;
   height: 2px;
-  background: linear-gradient(to right, #3b82f6, #60a5fa);
+  background: linear-gradient(
+    to right,
+    #3b82f6,
+    color-mix(in srgb, var(--msp-accent) 55%, var(--msp-text))
+  );
   position: relative;
 }
 

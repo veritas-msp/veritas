@@ -254,7 +254,7 @@
 .trigger:hover,
 .triggerOpen {
   border-color: var(--msp-accent, #2b5fab);
-  box-shadow: 0 0 0 2px rgba(43, 95, 171, 0.16);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--msp-accent) 16%, transparent);
   transform: translateY(-1px);
 }
 

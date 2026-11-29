@@ -247,8 +247,8 @@
   padding: 8px 14px;
   border: none;
   border-radius: 7px;
-  background: #2b5fab;
-  color: #fff;
+  background: var(--msp-accent, #2b5fab);
+  color: var(--msp-on-accent, #fff);
   font-size: 0.82rem;
   font-weight: 600;
   font-family: inherit;
@@ -1327,8 +1327,11 @@
   margin-top: 0.35rem;
   font-size: 0.72rem;
   font-weight: 600;
-  color: light-dark(#2b5fab, color-mix(in srgb, #2b5fab 30%, var(--msp-text)));
-  background: rgba(43, 95, 171, 0.08);
+  color: light-dark(
+    var(--msp-accent, #2b5fab),
+    color-mix(in srgb, var(--msp-accent, #2b5fab) 30%, var(--msp-text))
+  );
+  background: color-mix(in srgb, var(--msp-accent) 8%, transparent);
   border-radius: 999px;
   padding: 0.15rem 0.45rem;
   width: fit-content;

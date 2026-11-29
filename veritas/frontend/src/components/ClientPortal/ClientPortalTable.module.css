@@ -115,7 +115,7 @@
 }
 
 :global(html.dark) .table th[aria-sort]:hover {
-  color: #a8d4ff;
+  color: color-mix(in srgb, var(--msp-accent) 55%, var(--msp-text));
 }
 
 :global(html.dark) .table td {

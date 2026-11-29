@@ -671,7 +671,7 @@
 }
 
 .dark .jobsNumber {
-  color: #60a5fa;
+  color: color-mix(in srgb, var(--msp-accent) 55%, var(--msp-text));
 }
 
 .jobsLabel {
@@ -1250,8 +1250,8 @@
 }
 
 .dark .metricSelect:focus {
-  border-color: #60a5fa;
-  box-shadow: 0 0 0 3px rgba(96, 165, 250, 0.1);
+  border-color: color-mix(in srgb, var(--msp-accent) 55%, var(--msp-text));
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--msp-accent) 10%, transparent);
 }
 
 .backupTypeLabel {
@@ -1282,8 +1282,8 @@
 }
 
 .dark .metricInput:focus {
-  border-color: #60a5fa;
-  box-shadow: 0 0 0 3px rgba(96, 165, 250, 0.1);
+  border-color: color-mix(in srgb, var(--msp-accent) 55%, var(--msp-text));
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--msp-accent) 10%, transparent);
 }
 
 .metricInput::placeholder {
@@ -1330,8 +1330,8 @@
 }
 
 .dark .statusSelect:focus {
-  border-color: #60a5fa;
-  box-shadow: 0 0 0 3px rgba(96, 165, 250, 0.2);
+  border-color: color-mix(in srgb, var(--msp-accent) 55%, var(--msp-text));
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--msp-accent) 20%, transparent);
 }
 
 .commentSection {
@@ -1380,8 +1380,8 @@
 }
 
 .dark .commentInput:focus {
-  border-color: #60a5fa;
-  box-shadow: 0 0 0 3px rgba(96, 165, 250, 0.1);
+  border-color: color-mix(in srgb, var(--msp-accent) 55%, var(--msp-text));
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--msp-accent) 10%, transparent);
 }
 
 .commentInput::placeholder {

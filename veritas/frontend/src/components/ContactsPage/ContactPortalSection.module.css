@@ -116,7 +116,7 @@
 .quickActionTilePrimary {
   border-color: var(--msp-accent, #2b5fab);
   background: var(--msp-accent-soft, rgba(43, 95, 171, 0.08));
-  box-shadow: 0 4px 14px rgba(43, 95, 171, 0.14);
+  box-shadow: 0 4px 14px color-mix(in srgb, var(--msp-accent) 14%, transparent);
 }
 
 .quickActionTilePrimary .quickActionIconWrap {
@@ -227,12 +227,12 @@
 :global(html.dark) .quickActionTilePrimary,
 :global(body.dark-mode) .quickActionTilePrimary {
   border-color: var(--msp-accent, #4a7fd4);
-  background: rgba(43, 95, 171, 0.22);
+  background: color-mix(in srgb, var(--msp-accent) 22%, transparent);
 }
 
 :global(html.dark) .quickActionIconWrap,
 :global(body.dark-mode) .quickActionIconWrap {
-  background: rgba(43, 95, 171, 0.16);
+  background: color-mix(in srgb, var(--msp-accent) 16%, transparent);
   color: var(--msp-muted-light, #94a3b8);
 }
 
@@ -240,8 +240,8 @@
 :global(html.dark) .quickActionTilePrimary .quickActionIconWrap,
 :global(body.dark-mode) .quickActionTile:hover:not(:disabled) .quickActionIconWrap,
 :global(body.dark-mode) .quickActionTilePrimary .quickActionIconWrap {
-  background: rgba(43, 95, 171, 0.28);
-  color: #93c5fd;
+  background: color-mix(in srgb, var(--msp-accent) 28%, transparent);
+  color: color-mix(in srgb, var(--msp-accent) 55%, var(--msp-text));
 }
 
 :global(html.dark) .quickActionLabel,
@@ -253,7 +253,7 @@
 :global(html.dark) .quickActionTilePrimary .quickActionLabel,
 :global(body.dark-mode) .quickActionTile:hover:not(:disabled) .quickActionLabel,
 :global(body.dark-mode) .quickActionTilePrimary .quickActionLabel {
-  color: #93c5fd;
+  color: color-mix(in srgb, var(--msp-accent) 55%, var(--msp-text));
 }
 
 .loginHistory {
@@ -428,9 +428,12 @@
 }
 
 .badgePending {
-  background: rgba(43, 95, 171, 0.12);
-  color: light-dark(#2b5fab, color-mix(in srgb, #2b5fab 30%, var(--msp-text)));
-  border: 1px solid rgba(43, 95, 171, 0.28);
+  background: color-mix(in srgb, var(--msp-accent) 12%, transparent);
+  color: light-dark(
+    var(--msp-accent, #2b5fab),
+    color-mix(in srgb, var(--msp-accent, #2b5fab) 30%, var(--msp-text))
+  );
+  border: 1px solid color-mix(in srgb, var(--msp-accent) 28%, transparent);
 }
 
 .metaList {
@@ -683,25 +686,25 @@
 }
 
 .actionBtnImpersonate {
-  border-color: rgba(43, 95, 171, 0.35);
+  border-color: color-mix(in srgb, var(--msp-accent) 35%, transparent);
   color: var(--msp-accent, #2b5fab);
 }
 
 .actionBtnInvite {
-  border-color: rgba(43, 95, 171, 0.4);
+  border-color: color-mix(in srgb, var(--msp-accent) 40%, transparent);
   color: var(--msp-accent, #2b5fab);
   background: var(--msp-accent-soft, rgba(43, 95, 171, 0.12));
 }
 
 .actionBtnInvite:hover:not(:disabled) {
   border-color: var(--msp-accent, #2b5fab);
-  background: rgba(43, 95, 171, 0.18);
+  background: color-mix(in srgb, var(--msp-accent) 18%, transparent);
 }
 
 .actionBtnImpersonate:hover:not(:disabled) {
   border-color: var(--msp-accent, #2b5fab);
   color: light-dark(var(--msp-accent-strong, var(--msp-accent-dark, #1a3d75)), var(--msp-accent));
-  background: rgba(43, 95, 171, 0.1);
+  background: color-mix(in srgb, var(--msp-accent) 10%, transparent);
 }
 
 .actionBtn:disabled,
@@ -723,15 +726,15 @@
   border-radius: 9px;
   background: linear-gradient(
     135deg,
-    var(--msp-accent, #2b5fab) 0%,
+    var(--msp-accent-fill, var(--msp-accent)) 0%,
     var(--msp-accent-dark, #1a3d75) 100%
   );
-  color: #fff;
+  color: var(--msp-on-accent, #fff);
   font-size: 0.8rem;
   font-weight: 600;
   font-family: inherit;
   cursor: pointer;
-  box-shadow: 0 3px 10px rgba(43, 95, 171, 0.2);
+  box-shadow: 0 3px 10px color-mix(in srgb, var(--msp-accent) 20%, transparent);
   transition: filter 0.15s;
 }
 

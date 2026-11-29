@@ -1124,16 +1124,16 @@ textarea:disabled {
   width: 42px;
   min-width: 42px;
   height: 42px;
-  border: 1px solid #2b5fab;
+  border: 1px solid var(--msp-accent, #2b5fab);
   border-radius: 12px;
-  background: #2b5fab;
-  color: #ffffff;
+  background: var(--msp-accent, #2b5fab);
+  color: var(--msp-on-accent, #fff);
   display: inline-flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
   transition: all 0.2s ease;
-  box-shadow: 0 6px 16px rgba(43, 95, 171, 0.28);
+  box-shadow: 0 6px 16px color-mix(in srgb, var(--msp-accent) 28%, transparent);
   line-height: 0;
 }
 
@@ -1141,7 +1141,7 @@ textarea:disabled {
   background: #234f96;
   border-color: #234f96;
   transform: translateY(-1px);
-  box-shadow: 0 8px 20px rgba(43, 95, 171, 0.34);
+  box-shadow: 0 8px 20px color-mix(in srgb, var(--msp-accent) 34%, transparent);
 }
 
 .adminAddSquareButton:active {
@@ -4252,13 +4252,19 @@ textarea.input {
 .adminUsersSideMenuItem:hover {
   border-color: #c5d4ef;
   background: light-dark(#f4f6fa, var(--msp-surface-2));
-  color: light-dark(#2b5fab, color-mix(in srgb, #2b5fab 30%, var(--msp-text)));
+  color: light-dark(
+    var(--msp-accent, #2b5fab),
+    color-mix(in srgb, var(--msp-accent, #2b5fab) 30%, var(--msp-text))
+  );
 }
 
 .adminUsersSideMenuItemActive {
-  background: rgba(43, 95, 171, 0.12);
-  color: light-dark(#2b5fab, color-mix(in srgb, #2b5fab 30%, var(--msp-text)));
-  border-color: rgba(43, 95, 171, 0.35);
+  background: color-mix(in srgb, var(--msp-accent) 12%, transparent);
+  color: light-dark(
+    var(--msp-accent, #2b5fab),
+    color-mix(in srgb, var(--msp-accent, #2b5fab) 30%, var(--msp-text))
+  );
+  border-color: color-mix(in srgb, var(--msp-accent) 35%, transparent);
 }
 
 .adminUsersContent {

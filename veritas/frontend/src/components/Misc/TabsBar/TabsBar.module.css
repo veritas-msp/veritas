@@ -454,7 +454,7 @@
 
 :global(html.dark) .sortTabsButton:hover,
 :global(html.dark) .newTabButton:hover {
-  background: rgba(74, 143, 212, 0.12);
+  background: color-mix(in srgb, var(--msp-accent) 12%, transparent);
   color: var(--msp-accent, #4a8fd4);
 }
 
@@ -481,7 +481,7 @@
 }
 
 :global(html.dark) .folderCount {
-  background: rgba(74, 143, 212, 0.18);
+  background: color-mix(in srgb, var(--msp-accent) 18%, transparent);
   color: var(--msp-accent, #4a8fd4);
 }
 
@@ -505,7 +505,7 @@
 }
 
 :global(html.dark) .folderTabItemBtn:hover {
-  background: rgba(74, 143, 212, 0.12);
+  background: color-mix(in srgb, var(--msp-accent) 12%, transparent);
 }
 
 :global(html.dark) .folderTabItemClose:hover {

@@ -26,7 +26,7 @@
 }
 
 :global(html.dark) .headerIconLogo {
-  background: #1a2540;
+  background: var(--msp-surface, #1a2540);
   box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
 }
 
@@ -242,8 +242,8 @@
   padding: 0.85rem 1rem;
   margin-bottom: 1rem;
   border-radius: 10px;
-  border: 1px solid rgba(43, 95, 171, 0.15);
-  background: rgba(43, 95, 171, 0.05);
+  border: 1px solid color-mix(in srgb, var(--msp-accent) 15%, transparent);
+  background: color-mix(in srgb, var(--msp-accent) 5%, transparent);
   font-size: 0.8125rem;
   color: var(--msp-muted, #5c6b82);
   line-height: 1.45;
@@ -600,7 +600,7 @@
 
 .eventTone_info {
   color: #1d4ed8;
-  background: rgba(43, 95, 171, 0.12);
+  background: color-mix(in srgb, var(--msp-accent) 12%, transparent);
 }
 
 :global(html.dark) .eventTone_danger,
@@ -623,8 +623,8 @@
 
 :global(html.dark) .eventTone_info,
 :global(body.dark) .eventTone_info {
-  color: #93c5fd;
-  background: rgba(96, 165, 250, 0.16);
+  color: color-mix(in srgb, var(--msp-accent) 55%, var(--msp-text));
+  background: color-mix(in srgb, var(--msp-accent) 16%, transparent);
 }
 
 .appliedOk {
@@ -893,12 +893,12 @@
 }
 
 :global(html.dark) .pageRoot {
-  background: #152035;
+  background: var(--msp-surface-2, #152035);
 }
 
 :global(html.dark) .pageToolbar,
 :global(html.dark) .backButton {
-  background: #1a2540;
+  background: var(--msp-surface, #1a2540);
   border-color: #2f4260;
   color: #e8edf5;
 }
@@ -919,7 +919,7 @@
 }
 
 :global(html.dark) .errorBox {
-  background: color-mix(in srgb, #7f1d1d 35%, #1a2540);
+  background: color-mix(in srgb, #7f1d1d 35%, var(--msp-surface, #1a2540));
   border-color: color-mix(in srgb, #f87171 35%, transparent);
   color: #fecaca;
 }
@@ -998,7 +998,7 @@
 
 :global(html.dark) .paneSwitch {
   background: #152033;
-  border-color: #2c3d5a;
+  border-color: var(--msp-border-light, #2c3d5a);
 }
 
 :global(html.dark) .paneSwitchBtnActive {

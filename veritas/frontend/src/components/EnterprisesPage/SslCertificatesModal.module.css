@@ -70,13 +70,13 @@
 }
 
 .filterChip:hover {
-  border-color: rgba(43, 95, 171, 0.35);
+  border-color: color-mix(in srgb, var(--msp-accent) 35%, transparent);
   color: var(--msp-accent, #2b5fab);
 }
 
 .filterChipActive {
-  border-color: rgba(43, 95, 171, 0.35);
-  background: rgba(43, 95, 171, 0.1);
+  border-color: color-mix(in srgb, var(--msp-accent) 35%, transparent);
+  background: color-mix(in srgb, var(--msp-accent) 10%, transparent);
   color: var(--msp-accent, #2b5fab);
 }
 

@@ -31,7 +31,11 @@
   position: absolute;
   inset: 0;
   background-image:
-    radial-gradient(ellipse 700px 500px at 80% 0%, rgba(43, 95, 171, 0.25) 0%, transparent 70%),
+    radial-gradient(
+      ellipse 700px 500px at 80% 0%,
+      color-mix(in srgb, var(--msp-accent) 25%, transparent) 0%,
+      transparent 70%
+    ),
     radial-gradient(ellipse 500px 600px at 0% 100%, rgba(21, 140, 200, 0.14) 0%, transparent 70%);
   pointer-events: none;
 }
@@ -60,13 +64,13 @@
 .brandIcon {
   width: 38px;
   height: 38px;
-  background: #2b5fab;
+  background: var(--msp-accent, #2b5fab);
   border-radius: 8px;
   display: flex;
   align-items: center;
   justify-content: center;
   font-size: 1.1rem;
-  color: #fff;
+  color: var(--msp-on-accent, #fff);
   font-weight: 800;
 }
 
@@ -155,8 +159,8 @@
   padding: 12px 20px;
   border: none;
   border-radius: 10px;
-  background: #2b5fab;
-  color: #fff;
+  background: var(--msp-accent, #2b5fab);
+  color: var(--msp-on-accent, #fff);
   font-size: 0.95rem;
   font-weight: 600;
   cursor: pointer;

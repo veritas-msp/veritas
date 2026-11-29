@@ -46,7 +46,10 @@
 
 .headerIcon {
   font-size: 1.5rem;
-  color: light-dark(#2b5fab, color-mix(in srgb, #2b5fab 30%, var(--msp-text)));
+  color: light-dark(
+    var(--msp-accent, #2b5fab),
+    color-mix(in srgb, var(--msp-accent, #2b5fab) 30%, var(--msp-text))
+  );
   flex-shrink: 0;
 }
 
@@ -148,7 +151,7 @@
   color: var(--msp-on-accent, #fff);
   padding: 0.5rem 1rem;
   min-height: 40px;
-  box-shadow: 0 4px 12px rgba(43, 95, 171, 0.25);
+  box-shadow: 0 4px 12px color-mix(in srgb, var(--msp-accent) 25%, transparent);
 }
 
 .primaryButton:hover:not(:disabled) {

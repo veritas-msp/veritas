@@ -264,14 +264,14 @@ table.deviceTable {
 }
 
 .columnRow:hover {
-  border-color: rgba(43, 95, 171, 0.28);
-  background: rgba(43, 95, 171, 0.06);
+  border-color: color-mix(in srgb, var(--msp-accent) 28%, transparent);
+  background: color-mix(in srgb, var(--msp-accent) 6%, transparent);
 }
 
 .columnRowDragging {
   opacity: 0.95;
   box-shadow: 0 10px 24px rgba(15, 28, 46, 0.14);
-  border-color: rgba(43, 95, 171, 0.4);
+  border-color: color-mix(in srgb, var(--msp-accent) 40%, transparent);
   background: var(--msp-surface, #fff);
   z-index: 2;
 }

@@ -115,7 +115,11 @@
   width: 52px;
   height: 52px;
   border-radius: 14px;
-  background: linear-gradient(145deg, var(--ob-accent-soft), rgba(43, 95, 171, 0.08));
+  background: linear-gradient(
+    145deg,
+    var(--ob-accent-soft),
+    color-mix(in srgb, var(--msp-accent) 8%, transparent)
+  );
   border: 1px solid var(--ob-accent-border);
   display: flex;
   align-items: center;

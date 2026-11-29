@@ -404,7 +404,7 @@
 .topic:hover:not(:disabled) {
   transform: translateY(-1px);
   border-color: color-mix(in srgb, var(--msp-accent, #2b5fab) 55%, transparent);
-  box-shadow: 0 4px 10px rgba(43, 95, 171, 0.08);
+  box-shadow: 0 4px 10px color-mix(in srgb, var(--msp-accent) 8%, transparent);
 }
 
 .topic:focus-visible {

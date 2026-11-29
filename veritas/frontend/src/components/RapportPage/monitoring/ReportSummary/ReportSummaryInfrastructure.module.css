@@ -1285,7 +1285,14 @@
 }
 
 .topologyBadgePrimary {
-  background: light-dark(#dbeafe, color-mix(in srgb, #dbeafe 12%, var(--msp-surface)));
+  background: light-dark(
+    color-mix(in srgb, var(--msp-accent) 16%, var(--msp-surface)),
+    color-mix(
+      in srgb,
+      color-mix(in srgb, var(--msp-accent) 16%, var(--msp-surface)) 12%,
+      var(--msp-surface)
+    )
+  );
   color: light-dark(#1d4ed8, color-mix(in srgb, #1d4ed8 30%, var(--msp-text)));
 }
 

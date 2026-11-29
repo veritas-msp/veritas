@@ -257,7 +257,7 @@
 
 .row:hover,
 .rowSelected {
-  background: rgba(43, 95, 171, 0.04);
+  background: color-mix(in srgb, var(--msp-accent) 4%, transparent);
 }
 
 .row:focus-visible {
@@ -385,7 +385,7 @@
   z-index: 1;
   border-color: var(--msp-accent, #2b5fab);
   background: var(--msp-surface-2, #f7f9fc);
-  box-shadow: 0 8px 22px rgba(43, 95, 171, 0.14);
+  box-shadow: 0 8px 22px color-mix(in srgb, var(--msp-accent) 14%, transparent);
   transform: translateY(-3px);
 }
 
@@ -660,7 +660,7 @@
 
 .clientSuggestField:focus-within {
   border-color: var(--msp-accent, #2b5fab);
-  box-shadow: 0 0 0 3px rgba(43, 95, 171, 0.12);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--msp-accent) 12%, transparent);
 }
 
 .clientSuggestIcon {
@@ -744,7 +744,7 @@
 
 .clientSuggestOption:hover,
 .clientSuggestOptionActive {
-  background: rgba(43, 95, 171, 0.08);
+  background: color-mix(in srgb, var(--msp-accent) 8%, transparent);
 }
 
 .clientSuggestOptionSelected {
@@ -778,7 +778,7 @@
 :global(html.dark) .clientSuggestOption:hover,
 :global(html.dark) .clientSuggestOptionActive,
 :global(html.dark) .clientSuggestOptionSelected {
-  background: rgba(43, 95, 171, 0.16);
+  background: color-mix(in srgb, var(--msp-accent) 16%, transparent);
 }
 
 .clientChipIcon {
@@ -814,7 +814,7 @@
 
 :global(html.dark) .row:hover,
 :global(html.dark) .rowSelected {
-  background: rgba(43, 95, 171, 0.12);
+  background: color-mix(in srgb, var(--msp-accent) 12%, transparent);
 }
 
 :global(html.dark) .typeCard:hover:not(:disabled),

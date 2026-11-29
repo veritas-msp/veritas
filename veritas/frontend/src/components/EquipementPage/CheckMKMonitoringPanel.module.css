@@ -622,9 +622,12 @@
 }
 
 .originChipCentre {
-  background: rgba(43, 95, 171, 0.12);
-  color: light-dark(#2b5fab, color-mix(in srgb, #2b5fab 30%, var(--msp-text)));
-  border: 1px solid rgba(43, 95, 171, 0.28);
+  background: color-mix(in srgb, var(--msp-accent) 12%, transparent);
+  color: light-dark(
+    var(--msp-accent, #2b5fab),
+    color-mix(in srgb, var(--msp-accent, #2b5fab) 30%, var(--msp-text))
+  );
+  border: 1px solid color-mix(in srgb, var(--msp-accent) 28%, transparent);
 }
 
 .originChipCheckmk {

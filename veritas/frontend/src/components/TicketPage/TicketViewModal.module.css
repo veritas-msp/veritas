@@ -240,7 +240,7 @@
 }
 
 .visibilityTile:hover {
-  border-color: rgba(43, 95, 171, 0.35);
+  border-color: color-mix(in srgb, var(--msp-accent) 35%, transparent);
   transform: translateY(-2px);
   box-shadow: 0 8px 18px rgba(15, 28, 46, 0.08);
 }
@@ -253,7 +253,7 @@
 .visibilityTileActive {
   border-color: var(--msp-accent, #2b5fab);
   background: var(--msp-accent-soft, rgba(43, 95, 171, 0.08));
-  box-shadow: 0 4px 12px rgba(43, 95, 171, 0.12);
+  box-shadow: 0 4px 12px color-mix(in srgb, var(--msp-accent) 12%, transparent);
 }
 
 .visibilityTileIcon {
@@ -384,7 +384,7 @@
 }
 
 .chip:hover {
-  border-color: rgba(43, 95, 171, 0.35);
+  border-color: color-mix(in srgb, var(--msp-accent) 35%, transparent);
 }
 
 .chipActive {

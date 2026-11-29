@@ -39,16 +39,16 @@
   --portal-text-secondary: #374a5e;
   --portal-text-muted: #6b7a90;
   --portal-accent: #006fff;
-  --portal-accent-soft: rgba(43, 95, 171, 0.1);
-  --portal-accent-text: #2b5fab;
+  --portal-accent-soft: color-mix(in srgb, var(--msp-accent) 10%, transparent);
+  --portal-accent-text: var(--msp-accent, #2b5fab);
   --portal-hover: #f4f6f8;
   --portal-hover-strong: #f8fafc;
   --portal-badge-bg: #e4e8ee;
   --portal-theme-option-bg: #f4f6f8;
   --portal-theme-option-border: #e4e8ee;
   --portal-theme-option-text: #6b7a90;
-  --portal-theme-option-active-bg: rgba(43, 95, 171, 0.35);
-  --portal-theme-option-active-border: rgba(43, 95, 171, 0.65);
+  --portal-theme-option-active-bg: color-mix(in srgb, var(--msp-accent) 35%, transparent);
+  --portal-theme-option-active-border: color-mix(in srgb, var(--msp-accent) 65%, transparent);
   --portal-theme-option-active-text: #ffffff;
   --msp-accent: var(--portal-accent-text);
   --msp-accent-dark: #1a3d75;
@@ -93,7 +93,7 @@
   --portal-surface: #1f2d4a;
   --portal-surface-alt: #162338;
   --portal-border: #3d5478;
-  --portal-border-light: #2c3d5a;
+  --portal-border-light: var(--msp-border-light, #2c3d5a);
   --portal-text: #f0f4fa;
   --portal-text-secondary: #9bb0c9;
   --portal-text-muted: #7a93b0;
@@ -102,12 +102,12 @@
   --portal-accent-text: #5a9de0;
   --portal-hover: rgba(255, 255, 255, 0.06);
   --portal-hover-strong: rgba(255, 255, 255, 0.08);
-  --portal-badge-bg: #283858;
+  --portal-badge-bg: var(--msp-surface-3, #283858);
   --portal-theme-option-bg: rgba(255, 255, 255, 0.04);
   --portal-theme-option-border: rgba(255, 255, 255, 0.1);
   --portal-theme-option-text: #9bb0c9;
-  --portal-theme-option-active-bg: rgba(43, 95, 171, 0.35);
-  --portal-theme-option-active-border: rgba(43, 95, 171, 0.65);
+  --portal-theme-option-active-bg: color-mix(in srgb, var(--msp-accent) 35%, transparent);
+  --portal-theme-option-active-border: color-mix(in srgb, var(--msp-accent) 65%, transparent);
   --portal-theme-option-active-text: #ffffff;
   --msp-shadow-panel: 0 8px 24px -12px rgba(0, 0, 0, 0.5);
   --msp-kpi-active-bg: linear-gradient(180deg, #2a3d5c 0%, #1f2d4a 100%);
@@ -348,7 +348,7 @@
 }
 
 :global(.dark) .layout .themeToggleRound:hover {
-  background: rgba(43, 95, 171, 0.22);
+  background: color-mix(in srgb, var(--msp-accent) 22%, transparent);
   color: #e8edf5;
 }
 
@@ -388,7 +388,7 @@
 
 :global(.dark) .layout .langToggleBtn:hover,
 :global(.dark) .layout .langToggleBtnOpen {
-  background: rgba(43, 95, 171, 0.22);
+  background: color-mix(in srgb, var(--msp-accent) 22%, transparent);
   color: #e8edf5;
 }
 
@@ -537,7 +537,7 @@
   box-sizing: border-box;
   margin: 0;
   padding: 10px 16px;
-  background: linear-gradient(90deg, #1a3d75 0%, #2b5fab 100%);
+  background: linear-gradient(90deg, #1a3d75 0%, var(--msp-accent, #2b5fab) 100%);
   color: #fff;
   border-bottom: 1px solid rgba(255, 255, 255, 0.15);
   flex-shrink: 0;
@@ -1170,8 +1170,8 @@
 }
 
 .kpiCardIcon_blue {
-  background: rgba(43, 95, 171, 0.12);
-  color: #2b5fab;
+  background: color-mix(in srgb, var(--msp-accent) 12%, transparent);
+  color: var(--msp-accent, #2b5fab);
 }
 .kpiCardIcon_green {
   background: rgba(22, 163, 74, 0.12);

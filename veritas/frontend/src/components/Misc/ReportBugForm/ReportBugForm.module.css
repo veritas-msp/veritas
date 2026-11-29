@@ -24,8 +24,8 @@
 }
 
 .card:hover {
-  border-color: #2b5fab;
-  box-shadow: 0 8px 24px rgba(43, 95, 171, 0.1);
+  border-color: var(--msp-accent, #2b5fab);
+  box-shadow: 0 8px 24px color-mix(in srgb, var(--msp-accent) 10%, transparent);
   transform: translateY(-2px);
 }
 
@@ -106,7 +106,10 @@
 }
 
 .card:hover .cardArrow {
-  color: light-dark(#2b5fab, color-mix(in srgb, #2b5fab 30%, var(--msp-text)));
+  color: light-dark(
+    var(--msp-accent, #2b5fab),
+    color-mix(in srgb, var(--msp-accent, #2b5fab) 30%, var(--msp-text))
+  );
   transform: translate(2px, -2px);
 }
 

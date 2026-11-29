@@ -27,8 +27,8 @@
   --wz-headline: #fff;
   --wz-left-sub: #7b94b5;
   --wz-step-text: #9eb0c8;
-  --wz-step-active-bg: rgba(43, 95, 171, 0.25);
-  --wz-step-active-border: rgba(43, 95, 171, 0.5);
+  --wz-step-active-bg: color-mix(in srgb, var(--msp-accent) 25%, transparent);
+  --wz-step-active-border: color-mix(in srgb, var(--msp-accent) 50%, transparent);
   --wz-step-active-text: #fff;
   --wz-step-done-text: #b8d4ff;
   --wz-right-bg: transparent;
@@ -43,14 +43,14 @@
   --wz-tool-btn-border: rgba(255, 255, 255, 0.15);
   --wz-tool-btn-bg: rgba(255, 255, 255, 0.06);
   --wz-tool-btn-text: #9eb0c8;
-  --wz-tool-btn-active-border: rgba(43, 95, 171, 0.5);
+  --wz-tool-btn-active-border: color-mix(in srgb, var(--msp-accent) 50%, transparent);
   --wz-lang-menu-bg: #162641;
   --wz-lang-menu-border: rgba(255, 255, 255, 0.12);
   --wz-lang-menu-text: #c5d4e8;
   --wz-discord-hint: #7b94b5;
-  --ob-accent: #2b5fab;
-  --ob-accent-soft: rgba(43, 95, 171, 0.2);
-  --ob-accent-border: rgba(43, 95, 171, 0.35);
+  --ob-accent: var(--msp-accent, #2b5fab);
+  --ob-accent-soft: color-mix(in srgb, var(--msp-accent) 20%, transparent);
+  --ob-accent-border: color-mix(in srgb, var(--msp-accent) 35%, transparent);
   --ob-text: #1e293b;
   --ob-muted: #475569;
   --ob-muted-light: #64748b;
@@ -97,11 +97,11 @@
   --wz-left-sub: #8fa3be;
   --wz-step-text: #8fa3be;
   --wz-step-active-bg: rgba(59, 130, 246, 0.2);
-  --wz-step-active-border: rgba(96, 165, 250, 0.45);
+  --wz-step-active-border: color-mix(in srgb, var(--msp-accent) 45%, transparent);
   --wz-step-active-text: #f8fafc;
   --wz-step-done-text: #93c5fd;
   --wz-right-bg: transparent;
-  --wz-card-bg: #1a2540;
+  --wz-card-bg: var(--msp-surface, #1a2540);
   --wz-card-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
   --wz-title: #e8edf5;
   --wz-subtitle: #9eb0c8;
@@ -112,21 +112,21 @@
   --wz-tool-btn-border: rgba(255, 255, 255, 0.12);
   --wz-tool-btn-bg: rgba(255, 255, 255, 0.05);
   --wz-tool-btn-text: #9eb0c8;
-  --wz-tool-btn-active-border: rgba(96, 165, 250, 0.55);
+  --wz-tool-btn-active-border: color-mix(in srgb, var(--msp-accent) 55%, transparent);
   --wz-lang-menu-bg: #101c30;
   --wz-lang-menu-border: rgba(255, 255, 255, 0.1);
   --wz-lang-menu-text: #d1dce8;
   --wz-discord-hint: #8fa3be;
-  --ob-accent: #60a5fa;
+  --ob-accent: color-mix(in srgb, var(--msp-accent) 55%, var(--msp-text));
   --ob-accent-soft: rgba(59, 130, 246, 0.22);
-  --ob-accent-border: rgba(96, 165, 250, 0.4);
+  --ob-accent-border: color-mix(in srgb, var(--msp-accent) 40%, transparent);
   --ob-text: #d1dce8;
   --ob-muted: #9eb0c8;
   --ob-muted-light: #8fa3be;
   --ob-kicker: #9eb0c8;
-  --ob-tip-bg: #152035;
+  --ob-tip-bg: var(--msp-surface-2, #152035);
   --ob-tip-text: #c5d4e8;
-  --ob-form-bg: #152035;
+  --ob-form-bg: var(--msp-surface-2, #152035);
   --ob-form-border: #2f4260;
   --ob-input-bg: #0f1c2e;
   --ob-input-text: #e8edf5;
@@ -202,12 +202,12 @@
 .brandIcon {
   width: 38px;
   height: 38px;
-  background: #2b5fab;
+  background: var(--msp-accent, #2b5fab);
   border-radius: 8px;
   display: flex;
   align-items: center;
   justify-content: center;
-  color: #fff;
+  color: var(--msp-on-accent, #fff);
   font-weight: 800;
 }
 
@@ -287,7 +287,7 @@
 }
 
 .stepActive .stepNumber {
-  background: #2b5fab;
+  background: var(--msp-accent, #2b5fab);
 }
 
 .right {
@@ -434,7 +434,7 @@
   margin-top: 6px;
   padding-top: 6px;
   border-top: 1px solid rgba(255, 255, 255, 0.1);
-  color: #93c5fd;
+  color: color-mix(in srgb, var(--msp-accent) 55%, var(--msp-text));
   font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
   font-size: 0.72rem;
   line-height: 1.4;
@@ -512,12 +512,12 @@
 }
 
 .langMenuItem:hover {
-  background: rgba(43, 95, 171, 0.25);
+  background: color-mix(in srgb, var(--msp-accent) 25%, transparent);
   color: #fff;
 }
 
 .langMenuItemActive {
-  background: rgba(43, 95, 171, 0.35);
+  background: color-mix(in srgb, var(--msp-accent) 35%, transparent);
   color: #fff;
 }
 
@@ -623,12 +623,12 @@
 }
 
 .communityTileWeb {
-  border-color: rgba(43, 95, 171, 0.28);
-  background: rgba(43, 95, 171, 0.1);
+  border-color: color-mix(in srgb, var(--msp-accent) 28%, transparent);
+  background: color-mix(in srgb, var(--msp-accent) 10%, transparent);
 }
 
 .communityTileWeb .communityTileIconWrap {
-  background: rgba(43, 95, 171, 0.18);
+  background: color-mix(in srgb, var(--msp-accent) 18%, transparent);
 }
 
 .communityTileWeb .communityTileIcon {
@@ -636,9 +636,9 @@
 }
 
 .communityTileWeb:hover {
-  border-color: rgba(43, 95, 171, 0.55);
-  background: rgba(43, 95, 171, 0.18);
-  box-shadow: 0 8px 24px rgba(43, 95, 171, 0.18);
+  border-color: color-mix(in srgb, var(--msp-accent) 55%, transparent);
+  background: color-mix(in srgb, var(--msp-accent) 18%, transparent);
+  box-shadow: 0 8px 24px color-mix(in srgb, var(--msp-accent) 18%, transparent);
 }
 
 .communityTileGithub {
@@ -887,7 +887,7 @@
 
 .migrationProgressFill {
   height: 100%;
-  background: linear-gradient(90deg, #2b5fab, #3b82f6);
+  background: linear-gradient(90deg, var(--msp-accent, #2b5fab), #3b82f6);
   border-radius: 999px;
   transition: width 0.25s ease;
 }

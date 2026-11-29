@@ -437,8 +437,8 @@
 }
 
 .dark .threatItem:hover {
-  border-color: #60a5fa;
-  box-shadow: 0 2px 8px rgba(96, 165, 250, 0.2);
+  border-color: color-mix(in srgb, var(--msp-accent) 55%, var(--msp-text));
+  box-shadow: 0 2px 8px color-mix(in srgb, var(--msp-accent) 20%, transparent);
 }
 
 .threatInputGroup {
@@ -483,8 +483,8 @@
 }
 
 .dark .threatInput:focus {
-  border-color: #60a5fa;
-  box-shadow: 0 0 0 3px rgba(96, 165, 250, 0.2);
+  border-color: color-mix(in srgb, var(--msp-accent) 55%, var(--msp-text));
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--msp-accent) 20%, transparent);
 }
 
 .threatInput::placeholder {
@@ -531,8 +531,8 @@
 }
 
 .dark .threatCount:focus {
-  border-color: #60a5fa;
-  box-shadow: 0 0 0 3px rgba(96, 165, 250, 0.2);
+  border-color: color-mix(in srgb, var(--msp-accent) 55%, var(--msp-text));
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--msp-accent) 20%, transparent);
 }
 
 .threatCount::placeholder {
@@ -610,8 +610,8 @@
 }
 
 .dark .addThreatButton:hover {
-  border-color: #60a5fa;
-  color: #60a5fa;
+  border-color: color-mix(in srgb, var(--msp-accent) 55%, var(--msp-text));
+  color: color-mix(in srgb, var(--msp-accent) 55%, var(--msp-text));
   background-color: #1e3a8a;
 }
 
@@ -681,8 +681,8 @@
 }
 
 .dark .threatsInput:focus {
-  border-color: #60a5fa;
-  box-shadow: 0 0 0 3px rgba(96, 165, 250, 0.2);
+  border-color: color-mix(in srgb, var(--msp-accent) 55%, var(--msp-text));
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--msp-accent) 20%, transparent);
 }
 
 .threatsInput.readOnly {
@@ -746,8 +746,8 @@
 }
 
 .dark .commentInput:focus {
-  border-color: #60a5fa;
-  box-shadow: 0 0 0 3px rgba(96, 165, 250, 0.2);
+  border-color: color-mix(in srgb, var(--msp-accent) 55%, var(--msp-text));
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--msp-accent) 20%, transparent);
 }
 
 .commentInput::placeholder {

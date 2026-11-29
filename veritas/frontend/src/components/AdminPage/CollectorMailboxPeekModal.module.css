@@ -121,8 +121,8 @@
 }
 
 .itemUnread {
-  border-color: rgba(43, 95, 171, 0.28);
-  background: rgba(43, 95, 171, 0.04);
+  border-color: color-mix(in srgb, var(--msp-accent) 28%, transparent);
+  background: color-mix(in srgb, var(--msp-accent) 4%, transparent);
 }
 
 .itemTop {
@@ -177,7 +177,7 @@
 }
 
 .badgeUnread {
-  background: rgba(43, 95, 171, 0.12);
+  background: color-mix(in srgb, var(--msp-accent) 12%, transparent);
   color: var(--msp-accent, #2b5fab);
 }
 

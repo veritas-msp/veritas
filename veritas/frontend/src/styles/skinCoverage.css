@@ -85,7 +85,7 @@ html:is([data-skin="olive"], [data-skin="miami"], [data-skin="xp"])
     [class*="chip"]
   ):not([class*="Pill"]):not([class*="pill"]):not([class*="Icon"]):not([class*="icon"]):not(
     [class*="Avatar"]
-  ):not([class*="StatusDot"]) {
+  ):not([class*="StatusDot"]):not([class*="InputWrap__"]):not([class*="fieldShell__"]) {
   background-color: var(--msp-surface) !important;
   color: var(--msp-text) !important;
 }
@@ -469,4 +469,113 @@ html:is([data-skin="olive"], [data-skin="miami"], [data-skin="xp"])
   background: var(--msp-surface-2) !important;
   background-color: var(--msp-surface-2) !important;
   color: var(--msp-muted) !important;
+}
+
+/*
+ * Champs intégrés à un cadre (loupe, bouton, pastilles) : le cadre porte l aspect
+ * du champ, le champ lui-même reste transparent. Sans cela le skin peint le champ
+ * en puits sombre à l intérieur du cadre. Sélecteur renforcé pour passer devant la
+ * règle générale des champs de chaque skin.
+ */
+html:is([data-skin="olive"], [data-skin="miami"], [data-skin="xp"])
+  :is(#root, #modal-root)
+  :is(
+    input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):not(
+        [type="file"]
+      ):not([type="hidden"]),
+    textarea
+  ):is(
+    [class*="AdminEquipmentPurge_filterMenuSearchInput__"],
+    [class*="AdminUi_numberStepperInput__"],
+    [class*="AdminUi_searchInput__"],
+    [class*="CampaignStepModal_assigneeInput__"],
+    [class*="CapacityInput_input__"],
+    [class*="CheckmkIntegrationModal_intervalInput__"],
+    [class*="EnterpriseDetailPage_searchInput__"],
+    [class*="EnterpriseFormModal_numberStepperInput__"],
+    [class*="EnterpriseFormModal_vlanChipInput__"],
+    [class*="EnterpriseVaultPanel_numberStepperInput__"],
+    [class*="EnterpriseVaultPanel_searchInput__"],
+    [class*="EnterprisesPage_searchInput__"],
+    [class*="EquipmentDetailPage_fieldInput__"],
+    [class*="EquipmentDocumentsPanel_searchInput__"],
+    [class*="EquipmentPage_embeddedSearchInput__"],
+    [class*="GlobalSearchPalette_input__"],
+    [class*="NotificationEventFormModal_emailChipInput__"],
+    [class*="PlanningEventHoverCard_agentSuggestInput__"],
+    [class*="PlanningPage_agentAddSearch__"],
+    [class*="RapportCreateWizard_clientSuggestInput__"],
+    [class*="RapportCreateWizard_searchInput__"],
+    [class*="RapportInterventionBuilder_fieldInput__"],
+    [class*="RapportInterventionBuilder_movementCellInput__"],
+    [class*="RapportInterventionBuilder_numberStepperInput__"],
+    [class*="RapportMonitoringBuilder_antivirusModalSearchInput__"],
+    [class*="RapportMonitoringBuilder_stepSubsectionSearchInput__"],
+    [class*="RapportMonitoringBuilder_storageUsageInput__"],
+    [class*="RoleTagsSelect_searchInput__"],
+    [class*="SuggestionAutocomplete_input__"],
+    [class*="TicketCreatePage_contactInput__"],
+    [class*="TicketCreatePage_fieldShellControl__"],
+    [class*="TicketCreatePage_slotInput__"],
+    [class*="TicketDetailPage_emojiSearchInput__"],
+    [class*="TicketResolveModal_creditAmountInput__"],
+    [class*="TicketSalesDetailPage_taskAssigneeInput__"],
+    [class*="TicketTemplateFormModal_numberInput__"],
+    [class*="UiKitPage_comboboxInput__"],
+    [class*="UiKitPage_searchInput__"],
+    [class*="knowledgeBase_categoryInput__"],
+    [class*="knowledgeBase_titleInput__"],
+    [class*="reportBuilderForm_ticketSearchInput__"],
+    [class*="uiKitLayouts_searchInput__"],
+    [class*="_iconField__"] [class*="uiKitForms_input__"],
+    [class*="_searchBox__"] *,
+    [class*="_searchWrap__"] *,
+    [class*="_embeddedSearchBox__"] *
+  ) {
+  background: transparent !important;
+  background-color: transparent !important;
+  color: var(--msp-text) !important;
+  border-color: transparent !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+
+html:is([data-skin="olive"], [data-skin="miami"], [data-skin="xp"])
+  :is(#root, #modal-root)
+  :is([class*="_contactInputWrap__"], [class*="_fieldShell__"], [class*="_iconField__"]) {
+  background: var(--msp-surface-2) !important;
+  background-color: var(--msp-surface-2) !important;
+  border-color: var(--msp-border) !important;
+  color: var(--msp-text) !important;
+}
+
+html:is([data-skin="olive"], [data-skin="miami"], [data-skin="xp"])
+  :is(#root, #modal-root)
+  :is(
+    [class*="_contactInputWrap__"],
+    [class*="_fieldShell__"],
+    [class*="_iconField__"]
+  ):focus-within {
+  border-color: var(--msp-accent) !important;
+}
+
+/* Olive clair : l'accent jaune sur sa propre teinte, posée sur le vert moyen, manque de
+   contraste. Les éléments actifs prennent l'accent de texte, plus clair. */
+html:is([data-skin="olive"][data-mode="light"], [data-skin="miami"][data-mode="light"])
+  :is(#root, #modal-root)
+  :is(
+    [class*="_finderItemActive__"],
+    [class*="_finderItemActive__"] [class*="_finderItemLabel__"],
+    [class*="_cockpitNavItemActive__"]
+  ) {
+  color: var(--msp-accent-strong) !important;
+}
+
+/* Description de l'entrée active du menu d'administration : elle est posée sur
+   l'indicateur plein (accent), le gris « muted » y devient illisible. */
+html:is([data-skin="olive"], [data-skin="miami"], [data-skin="xp"])
+  :is(#root, #modal-root)
+  [class*="_adminNavItemActive"]
+  [class*="_adminNavItemDesc__"] {
+  color: color-mix(in srgb, var(--msp-on-accent) 82%, transparent) !important;
 }

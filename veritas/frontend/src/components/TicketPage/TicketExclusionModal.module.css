@@ -91,7 +91,7 @@
 }
 
 .presetBtnActive {
-  border-color: rgba(43, 95, 171, 0.35);
+  border-color: color-mix(in srgb, var(--msp-accent) 35%, transparent);
   color: var(--msp-accent, #2b5fab);
   background: var(--msp-accent-soft, rgba(43, 95, 171, 0.1));
 }
@@ -103,8 +103,8 @@
   margin-top: 1rem;
   padding: 0.75rem 0.9rem;
   border-radius: 10px;
-  background: rgba(43, 95, 171, 0.06);
-  border: 1px solid rgba(43, 95, 171, 0.14);
+  background: color-mix(in srgb, var(--msp-accent) 6%, transparent);
+  border: 1px solid color-mix(in srgb, var(--msp-accent) 14%, transparent);
   font-size: 0.78rem;
   color: var(--msp-muted, #5c6b82);
   line-height: 1.45;

@@ -85,7 +85,7 @@
 .categoryTileActive {
   border-color: var(--msp-accent, #2b5fab);
   background: var(--msp-accent-soft, rgba(43, 95, 171, 0.08));
-  box-shadow: 0 4px 14px rgba(43, 95, 171, 0.14);
+  box-shadow: 0 4px 14px color-mix(in srgb, var(--msp-accent) 14%, transparent);
 }
 
 .categoryTile:disabled {
@@ -293,18 +293,18 @@
 
 :global(html.dark) .categoryTileActive {
   border-color: var(--msp-accent, #4a7fd4);
-  background: rgba(43, 95, 171, 0.22);
+  background: color-mix(in srgb, var(--msp-accent) 22%, transparent);
 }
 
 :global(html.dark) .categoryIconWrap {
-  background: rgba(43, 95, 171, 0.16);
+  background: color-mix(in srgb, var(--msp-accent) 16%, transparent);
   color: var(--msp-muted-light, #94a3b8);
 }
 
 :global(html.dark) .categoryTile:hover:not(:disabled) .categoryIconWrap,
 :global(html.dark) .categoryTileActive .categoryIconWrap {
-  background: rgba(43, 95, 171, 0.28);
-  color: #93c5fd;
+  background: color-mix(in srgb, var(--msp-accent) 28%, transparent);
+  color: color-mix(in srgb, var(--msp-accent) 55%, var(--msp-text));
 }
 
 :global(html.dark) .categoryLabel {
@@ -313,9 +313,9 @@
 
 :global(html.dark) .categoryTile:hover:not(:disabled) .categoryLabel,
 :global(html.dark) .categoryTileActive .categoryLabel {
-  color: #93c5fd;
+  color: color-mix(in srgb, var(--msp-accent) 55%, var(--msp-text));
 }
 
 :global(html.dark) .categoryCheck {
-  color: #93c5fd;
+  color: color-mix(in srgb, var(--msp-accent) 55%, var(--msp-text));
 }

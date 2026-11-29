@@ -17,6 +17,7 @@ html[data-skin="olive"][data-mode="dark"] {
 
 html[data-skin="olive"][data-mode="light"],
 html[data-skin="olive"][data-mode="light"] * {
+  --msp-accent-strong: #fbf1c4 !important;
   --bg-primary: #5c6a4e !important;
   --bg-secondary: #526246 !important;
   --bg-tertiary: #3e4a36 !important;

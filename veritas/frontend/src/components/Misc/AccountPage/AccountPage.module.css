@@ -89,7 +89,7 @@
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  box-shadow: 0 4px 14px rgba(43, 95, 171, 0.25);
+  box-shadow: 0 4px 14px color-mix(in srgb, var(--msp-accent) 25%, transparent);
 }
 
 .alertBanner {

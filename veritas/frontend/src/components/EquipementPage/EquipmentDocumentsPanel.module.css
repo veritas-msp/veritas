@@ -253,12 +253,12 @@
 .selectedRow td,
 .docsTable tbody tr.selectedRow td,
 .docsTable tbody tr.selectedRow:nth-child(even) td {
-  background: rgba(43, 95, 171, 0.1);
+  background: color-mix(in srgb, var(--msp-accent) 10%, transparent);
 }
 
 .docsTable tbody tr.selectedRow:hover td,
 .docsTable tbody tr.selectedRow:nth-child(even):hover td {
-  background: rgba(43, 95, 171, 0.12);
+  background: color-mix(in srgb, var(--msp-accent) 12%, transparent);
 }
 
 .bulkBarWrap {
@@ -643,7 +643,7 @@
 }
 
 .card:hover {
-  border-color: rgba(43, 95, 171, 0.28);
+  border-color: color-mix(in srgb, var(--msp-accent) 28%, transparent);
   box-shadow: var(--msp-shadow, 0 4px 16px rgba(15, 28, 46, 0.08));
 }
 

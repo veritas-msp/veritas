@@ -238,8 +238,8 @@
   margin-top: 0.25rem;
   padding: 0.5rem 0.9rem;
   border-radius: 10px;
-  background: rgba(43, 95, 171, 0.28);
-  color: #dbeafe;
+  background: color-mix(in srgb, var(--msp-accent) 28%, transparent);
+  color: color-mix(in srgb, var(--msp-accent) 30%, var(--msp-text));
   font-size: 0.8125rem;
   font-weight: 600;
   text-decoration: none;
@@ -247,7 +247,7 @@
 }
 
 .unsupportedDownload:hover {
-  background: rgba(43, 95, 171, 0.42);
+  background: color-mix(in srgb, var(--msp-accent) 42%, transparent);
 }
 
 .footer {
@@ -269,7 +269,7 @@
   padding: 0.15rem 0.55rem;
   border-radius: 999px;
   background: rgba(59, 130, 246, 0.22);
-  color: #93c5fd;
+  color: color-mix(in srgb, var(--msp-accent) 55%, var(--msp-text));
   font-size: 0.68rem;
   font-weight: 600;
 }
@@ -316,7 +316,7 @@
 
 .footerDescEditBtn:hover {
   background: rgba(59, 130, 246, 0.18);
-  color: #93c5fd;
+  color: color-mix(in srgb, var(--msp-accent) 55%, var(--msp-text));
 }
 
 .footerMeta {

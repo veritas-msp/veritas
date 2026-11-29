@@ -259,7 +259,7 @@
   align-items: center;
   padding: 0.12rem 0.45rem;
   border-radius: 999px;
-  background: rgba(43, 95, 171, 0.1);
+  background: color-mix(in srgb, var(--msp-accent) 10%, transparent);
   color: var(--portal-accent-text, #2b5fab);
   font-size: 0.68rem;
   font-weight: 700;
@@ -306,7 +306,7 @@
 .portalValidationTextarea:focus {
   outline: none;
   border-color: var(--portal-accent, #006fff);
-  box-shadow: 0 0 0 2px rgba(43, 95, 171, 0.12);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--msp-accent) 12%, transparent);
 }
 
 .portalValidationActions {
@@ -366,21 +366,21 @@
   flex-wrap: wrap;
   padding: 1rem 1.15rem;
   border-radius: var(--msp-radius, 16px);
-  border: 1px solid rgba(43, 95, 171, 0.35);
+  border: 1px solid color-mix(in srgb, var(--msp-accent) 35%, transparent);
   background: linear-gradient(
     135deg,
-    rgba(43, 95, 171, 0.14) 0%,
+    color-mix(in srgb, var(--msp-accent) 14%, transparent) 0%,
     var(--msp-surface, #fff) 55%,
     rgba(245, 158, 11, 0.08) 100%
   );
-  box-shadow: 0 4px 20px rgba(43, 95, 171, 0.1);
+  box-shadow: 0 4px 20px color-mix(in srgb, var(--msp-accent) 10%, transparent);
 }
 
 :global(.dark) .satisfactionInviteBanner {
-  border-color: rgba(74, 143, 212, 0.4);
+  border-color: color-mix(in srgb, var(--msp-accent) 40%, transparent);
   background: linear-gradient(
     135deg,
-    rgba(74, 143, 212, 0.18) 0%,
+    color-mix(in srgb, var(--msp-accent) 18%, transparent) 0%,
     var(--msp-surface, #1a2540) 55%,
     rgba(245, 158, 11, 0.1) 100%
   );
@@ -394,7 +394,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background: rgba(43, 95, 171, 0.15);
+  background: color-mix(in srgb, var(--msp-accent) 15%, transparent);
   color: var(--msp-accent, #2b5fab);
   font-size: 1.45rem;
 }
@@ -436,12 +436,12 @@
     transform 0.15s,
     box-shadow 0.15s,
     background 0.15s;
-  box-shadow: 0 4px 14px rgba(43, 95, 171, 0.28);
+  box-shadow: 0 4px 14px color-mix(in srgb, var(--msp-accent) 28%, transparent);
 }
 
 .satisfactionInviteBtn:hover {
   transform: translateY(-1px);
-  box-shadow: 0 6px 18px rgba(43, 95, 171, 0.35);
+  box-shadow: 0 6px 18px color-mix(in srgb, var(--msp-accent) 35%, transparent);
 }
 
 .satisfactionThanksBanner {
@@ -728,8 +728,11 @@
   border-radius: 999px;
   font-size: 0.72rem;
   font-weight: 600;
-  background: rgba(43, 95, 171, 0.1);
-  color: light-dark(#2b5fab, color-mix(in srgb, #2b5fab 30%, var(--msp-text)));
+  background: color-mix(in srgb, var(--msp-accent) 10%, transparent);
+  color: light-dark(
+    var(--msp-accent, #2b5fab),
+    color-mix(in srgb, var(--msp-accent, #2b5fab) 30%, var(--msp-text))
+  );
 }
 
 .portalMetaChipWarn {
@@ -856,7 +859,7 @@
 .satisfactionTextarea:focus {
   outline: none;
   border-color: var(--msp-accent, #2b5fab);
-  box-shadow: 0 0 0 3px rgba(43, 95, 171, 0.12);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--msp-accent) 12%, transparent);
 }
 
 .satisfactionActions {
@@ -906,7 +909,10 @@
 }
 
 .tableLink {
-  color: light-dark(#2b5fab, color-mix(in srgb, #2b5fab 30%, var(--msp-text)));
+  color: light-dark(
+    var(--msp-accent, #2b5fab),
+    color-mix(in srgb, var(--msp-accent, #2b5fab) 30%, var(--msp-text))
+  );
   text-decoration: none;
   font-weight: 500;
 }
@@ -917,7 +923,10 @@
 
 .panelLink {
   font-size: 0.82rem;
-  color: light-dark(#2b5fab, color-mix(in srgb, #2b5fab 30%, var(--msp-text)));
+  color: light-dark(
+    var(--msp-accent, #2b5fab),
+    color-mix(in srgb, var(--msp-accent, #2b5fab) 30%, var(--msp-text))
+  );
   text-decoration: none;
   font-weight: 600;
 }

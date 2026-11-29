@@ -150,7 +150,7 @@
   color: var(--msp-accent, #2b5fab);
   background: color-mix(in srgb, var(--msp-accent, #2b5fab) 8%, var(--msp-surface, #fff));
   transform: translateY(-1px);
-  box-shadow: 0 4px 12px rgba(43, 95, 171, 0.12);
+  box-shadow: 0 4px 12px color-mix(in srgb, var(--msp-accent) 12%, transparent);
 }
 
 .heroIconBtn:active:not(:disabled) {
@@ -169,7 +169,7 @@
   background: var(--msp-accent-fill, var(--msp-accent));
   color: var(--msp-on-accent, #fff);
   filter: brightness(1.06);
-  box-shadow: 0 4px 14px rgba(43, 95, 171, 0.28);
+  box-shadow: 0 4px 14px color-mix(in srgb, var(--msp-accent) 28%, transparent);
 }
 
 .heroBtn {
@@ -775,7 +775,7 @@
 
 .stepNavItemActive {
   background: var(--msp-surface, #fff);
-  border-color: rgba(43, 95, 171, 0.22);
+  border-color: color-mix(in srgb, var(--msp-accent) 22%, transparent);
   color: var(--msp-text, #0f1c2e);
   box-shadow: 0 1px 4px rgba(15, 28, 46, 0.05);
   font-weight: 600;
@@ -1184,7 +1184,7 @@
 
 :global(html.dark) .stepNavItemActive {
   background: color-mix(in srgb, var(--msp-accent, #5a9de0) 14%, var(--msp-surface, #1a2540));
-  border-color: rgba(90, 143, 212, 0.35);
+  border-color: color-mix(in srgb, var(--msp-accent) 35%, transparent);
   box-shadow: none;
   color: var(--msp-text, #e8edf5);
 }

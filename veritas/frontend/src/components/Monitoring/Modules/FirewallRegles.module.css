@@ -1495,13 +1495,13 @@
 }
 
 .statusEnabled {
-  background: #dbeafe;
+  background: color-mix(in srgb, var(--msp-accent) 16%, var(--msp-surface));
   color: #1e40af;
 }
 
 .dark .statusEnabled {
   background: #1e3a8a;
-  color: #93c5fd;
+  color: color-mix(in srgb, var(--msp-accent) 55%, var(--msp-text));
 }
 
 .statusDisabled {

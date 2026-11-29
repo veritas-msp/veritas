@@ -39,7 +39,7 @@
 
 .filterInput:focus {
   outline: none;
-  border-color: rgba(43, 95, 171, 0.45);
+  border-color: color-mix(in srgb, var(--msp-accent) 45%, transparent);
 }
 
 .state,
@@ -139,7 +139,7 @@
 }
 
 .previewBtnActive:hover {
-  color: #fff;
+  color: var(--msp-on-accent, #fff);
   filter: brightness(1.05);
 }
 
@@ -256,7 +256,7 @@
   border-radius: 4px;
   border: 1.5px solid var(--msp-border);
   background: var(--msp-surface);
-  color: #fff;
+  color: var(--msp-on-accent, #fff);
   transition:
     background 0.1s,
     border-color 0.1s;

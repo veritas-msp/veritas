@@ -91,7 +91,7 @@ body.dark:not([data-skin="olive"]):not([data-skin="miami"]):not([data-skin="xp"]
   tbody
   tr:focus-visible
   > td {
-  box-shadow: inset 0 0 0 999px rgba(90, 143, 212, 0.14);
+  box-shadow: inset 0 0 0 999px color-mix(in srgb, var(--msp-accent) 14%, transparent);
   transition: box-shadow 0.12s ease;
 }
 
@@ -135,7 +135,7 @@ body.dark:not([data-skin="olive"]):not([data-skin="miami"]):not([data-skin="xp"]
   table
   tbody
   tr:focus-visible {
-  background-color: rgba(90, 143, 212, 0.1);
+  background-color: color-mix(in srgb, var(--msp-accent) 10%, transparent);
 }
 
 .contentWrapper {

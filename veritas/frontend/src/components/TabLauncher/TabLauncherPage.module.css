@@ -90,7 +90,7 @@
 
 .card:hover {
   border-color: color-mix(in srgb, var(--msp-accent, #2b5fab) 35%, var(--msp-border, #c5d0df));
-  box-shadow: 0 6px 18px rgba(43, 95, 171, 0.1);
+  box-shadow: 0 6px 18px color-mix(in srgb, var(--msp-accent) 10%, transparent);
   transform: translateY(-1px);
 }
 

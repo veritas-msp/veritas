@@ -325,7 +325,7 @@
 
 .brandMarkSupervision {
   background: var(--msp-accent-fill, var(--msp-accent)) !important;
-  box-shadow: 0 6px 18px rgba(43, 95, 171, 0.28) !important;
+  box-shadow: 0 6px 18px color-mix(in srgb, var(--msp-accent) 28%, transparent) !important;
 }
 
 .heroStatusCard {
@@ -601,8 +601,8 @@
 }
 
 :global(html.dark) .tabCount {
-  background: rgba(90, 143, 212, 0.18);
-  color: #a8d4ff;
+  background: color-mix(in srgb, var(--msp-accent) 18%, transparent);
+  color: color-mix(in srgb, var(--msp-accent) 55%, var(--msp-text));
 }
 
 .tabCountMuted {
@@ -738,7 +738,7 @@
 }
 
 .panelHighlight {
-  border-color: rgba(43, 95, 171, 0.28);
+  border-color: color-mix(in srgb, var(--msp-accent) 28%, transparent);
 }
 
 .panelFull {
@@ -880,7 +880,7 @@
   width: 2.35rem;
   height: 2.35rem;
   border-radius: 10px;
-  background: rgba(43, 95, 171, 0.1);
+  background: color-mix(in srgb, var(--msp-accent) 10%, transparent);
   color: var(--msp-accent, #2b5fab);
   font-size: 1.25rem;
   flex-shrink: 0;
@@ -928,7 +928,7 @@
 }
 
 .solutionKpiLink:hover {
-  background: rgba(43, 95, 171, 0.08);
+  background: color-mix(in srgb, var(--msp-accent) 8%, transparent);
 }
 
 .solutionKpiRow {
@@ -1048,7 +1048,7 @@
 
 .actionIssueBadge_good,
 .actionIssueBadge_neutral {
-  background: rgba(43, 95, 171, 0.1);
+  background: color-mix(in srgb, var(--msp-accent) 10%, transparent);
   color: var(--msp-accent, #2b5fab);
 }
 
@@ -1367,8 +1367,8 @@
 }
 
 .familyDonutCard:hover {
-  border-color: rgba(43, 95, 171, 0.35);
-  box-shadow: 0 2px 8px rgba(43, 95, 171, 0.08);
+  border-color: color-mix(in srgb, var(--msp-accent) 35%, transparent);
+  box-shadow: 0 2px 8px color-mix(in srgb, var(--msp-accent) 8%, transparent);
 }
 
 .familyDonutHeader {
@@ -1875,8 +1875,8 @@
 }
 
 .rmmBadge_good {
-  background: rgba(43, 95, 171, 0.12);
-  color: #2b5fab;
+  background: color-mix(in srgb, var(--msp-accent) 12%, transparent);
+  color: var(--msp-accent, #2b5fab);
 }
 
 .rmmBadge_warn {
@@ -2030,7 +2030,7 @@
 }
 
 .rmmOfflineOpenBtn:hover {
-  background: rgba(43, 95, 171, 0.16);
+  background: color-mix(in srgb, var(--msp-accent) 16%, transparent);
   border-color: #1e4a8a;
   color: light-dark(#1e4a8a, color-mix(in srgb, #1e4a8a 30%, var(--msp-text)));
 }
@@ -2186,7 +2186,7 @@
 :global(html.dark) .filterChipActive {
   background: rgba(90, 157, 224, 0.2);
   border-color: rgba(90, 157, 224, 0.4);
-  color: #a8d4ff;
+  color: color-mix(in srgb, var(--msp-accent) 55%, var(--msp-text));
 }
 
 :global(html.dark) .contractStatus_expired {
@@ -2201,7 +2201,7 @@
 }
 
 :global(html.dark) .rmmBadge_good {
-  background: rgba(90, 143, 212, 0.18);
+  background: color-mix(in srgb, var(--msp-accent) 18%, transparent);
   color: #7eb8f0;
 }
 

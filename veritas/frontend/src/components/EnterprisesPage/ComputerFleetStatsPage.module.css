@@ -56,7 +56,7 @@
 }
 
 :global(html.dark) .textBtn {
-  background: #1a2540;
+  background: var(--msp-surface, #1a2540);
   border-color: #2f4260;
   color: #e8edf5;
 }

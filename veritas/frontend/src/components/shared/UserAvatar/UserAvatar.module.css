@@ -5,8 +5,12 @@
   border-radius: 999px;
   overflow: hidden;
   flex-shrink: 0;
-  background: linear-gradient(135deg, #dbeafe 0%, #bfdbfe 100%);
-  color: light-dark(#1e3a8a, color-mix(in srgb, #1e3a8a 30%, var(--msp-text)));
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--msp-accent) 16%, var(--msp-surface)) 0%,
+    color-mix(in srgb, var(--msp-accent) 32%, var(--msp-surface)) 100%
+  );
+  color: color-mix(in srgb, var(--msp-accent) 55%, var(--msp-text));
   font-weight: 700;
   line-height: 1;
   user-select: none;
@@ -20,8 +24,12 @@
 }
 
 .avatarAgent {
-  background: linear-gradient(135deg, #dbeafe 0%, #bfdbfe 100%);
-  color: light-dark(#1e3a8a, color-mix(in srgb, #1e3a8a 30%, var(--msp-text)));
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--msp-accent) 16%, var(--msp-surface)) 0%,
+    color-mix(in srgb, var(--msp-accent) 32%, var(--msp-surface)) 100%
+  );
+  color: color-mix(in srgb, var(--msp-accent) 55%, var(--msp-text));
 }
 
 .avatarClient {
@@ -30,8 +38,12 @@
 }
 
 .avatarNeutral {
-  background: linear-gradient(135deg, #e2e8f0 0%, #cbd5e1 100%);
-  color: light-dark(#334155, color-mix(in srgb, #334155 30%, var(--msp-text)));
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--msp-muted) 18%, var(--msp-surface)) 0%,
+    color-mix(in srgb, var(--msp-muted) 32%, var(--msp-surface)) 100%
+  );
+  color: var(--msp-text);
 }
 
 .size32 {

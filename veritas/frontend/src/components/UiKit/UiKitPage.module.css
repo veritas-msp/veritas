@@ -1,9 +1,8 @@
 /* Page galerie — modèles UI Veritas (dev only) */
 
 .page {
-  --msp-accent: #2b5fab;
   --msp-accent-dark: #234f91;
-  --msp-accent-soft: rgba(43, 95, 171, 0.1);
+  --msp-accent-soft: color-mix(in srgb, var(--msp-accent) 10%, transparent);
   --msp-bg: #e8f1fa;
   --msp-surface: #ffffff;
   --msp-surface-2: #f4f7fb;
@@ -1214,15 +1213,15 @@
 .adminNavItemActive,
 .adminNavItemActive:hover {
   background: transparent;
-  color: #fff;
+  color: var(--msp-on-accent, #fff);
 }
 
 .adminNavItemActive .adminNavItemDesc {
-  color: rgba(255, 255, 255, 0.82);
+  color: color-mix(in srgb, var(--msp-on-accent, #fff) 82%, transparent);
 }
 
 .adminNavItemActive .adminNavIcon {
-  color: #fff;
+  color: var(--msp-on-accent, #fff);
 }
 
 .adminNavIcon {
@@ -1835,7 +1834,7 @@
 .backToTop:hover {
   background: var(--msp-accent-fill, var(--msp-accent));
   color: var(--msp-on-accent, #fff);
-  box-shadow: 0 8px 24px rgba(43, 95, 171, 0.28);
+  box-shadow: 0 8px 24px color-mix(in srgb, var(--msp-accent) 28%, transparent);
 }
 
 :global(html[data-uikit-theme="dark"]) .backToTop {
@@ -1867,7 +1866,7 @@
 }
 
 .backToTop:focus-visible {
-  outline: 2px solid #2b5fab;
+  outline: 2px solid var(--msp-accent, #2b5fab);
   outline-offset: 2px;
 }
 
@@ -2063,7 +2062,7 @@
 .macosCalDaySelected .macosCalNum {
   background: var(--msp-accent-fill, var(--msp-accent));
   color: var(--msp-on-accent, #fff);
-  box-shadow: 0 2px 8px rgba(43, 95, 171, 0.28);
+  box-shadow: 0 2px 8px color-mix(in srgb, var(--msp-accent) 28%, transparent);
 }
 
 .macosCalDayBusy:not(.macosCalDayToday):not(.macosCalDaySelected) .macosCalNum {

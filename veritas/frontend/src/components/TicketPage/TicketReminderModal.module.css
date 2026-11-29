@@ -57,7 +57,7 @@
 }
 
 .footerBtnPrimary {
-  box-shadow: 0 2px 8px rgba(43, 95, 171, 0.22);
+  box-shadow: 0 2px 8px color-mix(in srgb, var(--msp-accent) 22%, transparent);
 }
 
 .deleteBtn {

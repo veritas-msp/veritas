@@ -55,8 +55,8 @@
 }
 
 :global(html.dark) .contactCivility_madame {
-  background: rgba(96, 165, 250, 0.22);
-  color: #93c5fd;
+  background: color-mix(in srgb, var(--msp-accent) 22%, transparent);
+  color: color-mix(in srgb, var(--msp-accent) 55%, var(--msp-text));
 }
 
 :global(html.dark) .contactCivility_monsieur {
@@ -413,7 +413,7 @@ a.iconActionBtn:hover {
 
 :global(html.dark) .iconActionBtn:hover {
   border: none;
-  color: #a8d4ff;
+  color: color-mix(in srgb, var(--msp-accent) 55%, var(--msp-text));
   background: transparent;
 }
 
@@ -422,7 +422,7 @@ a.iconActionBtn:hover {
 }
 
 :global(html.dark) .portalStatusPending {
-  color: #60a5fa;
+  color: color-mix(in srgb, var(--msp-accent) 55%, var(--msp-text));
 }
 
 :global(html.dark) .portalStatusInactive {

@@ -18,7 +18,7 @@
   font-size: 0.9rem;
   font-weight: 600;
   cursor: pointer;
-  box-shadow: 0 8px 28px rgba(43, 95, 171, 0.45);
+  box-shadow: 0 8px 28px color-mix(in srgb, var(--msp-accent) 45%, transparent);
   transition:
     transform 0.15s ease,
     box-shadow 0.15s ease;
@@ -26,7 +26,7 @@
 
 .fab:hover {
   transform: translateY(-2px);
-  box-shadow: 0 12px 32px rgba(43, 95, 171, 0.5);
+  box-shadow: 0 12px 32px color-mix(in srgb, var(--msp-accent) 50%, transparent);
 }
 
 .icon {

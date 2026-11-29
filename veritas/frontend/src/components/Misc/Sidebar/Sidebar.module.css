@@ -17,18 +17,18 @@
   --sb-shadow: 1px 0 18px rgba(15, 28, 46, 0.1);
   --sb-upgrade-bg: linear-gradient(
     135deg,
-    rgba(43, 95, 171, 0.08) 0%,
+    color-mix(in srgb, var(--msp-accent) 8%, transparent) 0%,
     rgba(21, 140, 200, 0.06) 100%
   );
-  --sb-upgrade-border: rgba(43, 95, 171, 0.35);
+  --sb-upgrade-border: color-mix(in srgb, var(--msp-accent) 35%, transparent);
   --sb-upgrade-color: var(--msp-accent, #2b5fab);
   --sb-upgrade-hover-bg: linear-gradient(
     135deg,
-    rgba(43, 95, 171, 0.14) 0%,
+    color-mix(in srgb, var(--msp-accent) 14%, transparent) 0%,
     rgba(21, 140, 200, 0.1) 100%
   );
-  --sb-upgrade-hover-border: rgba(43, 95, 171, 0.55);
-  --sb-active-btn-bg: rgba(43, 95, 171, 0.12);
+  --sb-upgrade-hover-border: color-mix(in srgb, var(--msp-accent) 55%, transparent);
+  --sb-active-btn-bg: color-mix(in srgb, var(--msp-accent) 12%, transparent);
   --sb-active-btn-border: var(--msp-accent, #2b5fab);
   --sb-active-btn-color: var(--msp-accent, #2b5fab);
   --sb-active-btn-shadow: 0 2px 8px rgba(43, 95, 171, 0.16);
@@ -1474,7 +1474,7 @@
   --sb-muted-light: #7a93b0;
   --sb-item: #a8bdd4;
   --sb-item-hover: #f0f4fa;
-  --sb-hover-bg: rgba(43, 95, 171, 0.22);
+  --sb-hover-bg: color-mix(in srgb, var(--msp-accent) 22%, transparent);
   --sb-active-bg: color-mix(in srgb, var(--msp-accent, #5b8fd4) 22%, transparent);
   --sb-active-text: var(--msp-accent, #5b8fd4);
   --sb-separator: rgba(255, 255, 255, 0.1);
@@ -1485,19 +1485,19 @@
   --sb-shadow: 4px 0 28px rgba(0, 0, 0, 0.35);
   --sb-upgrade-bg: linear-gradient(
     135deg,
-    rgba(43, 95, 171, 0.22) 0%,
+    color-mix(in srgb, var(--msp-accent) 22%, transparent) 0%,
     rgba(21, 140, 200, 0.12) 100%
   );
   --sb-upgrade-border: rgba(125, 211, 252, 0.45);
   --sb-upgrade-color: #dbeafe;
   --sb-upgrade-hover-bg: linear-gradient(
     135deg,
-    rgba(43, 95, 171, 0.34) 0%,
+    color-mix(in srgb, var(--msp-accent) 34%, transparent) 0%,
     rgba(21, 140, 200, 0.2) 100%
   );
   --sb-upgrade-hover-border: rgba(125, 211, 252, 0.75);
-  --sb-active-btn-bg: rgba(43, 95, 171, 0.35);
-  --sb-active-btn-border: rgba(43, 95, 171, 0.65);
+  --sb-active-btn-bg: color-mix(in srgb, var(--msp-accent) 35%, transparent);
+  --sb-active-btn-border: color-mix(in srgb, var(--msp-accent) 65%, transparent);
   --sb-active-btn-color: #ffffff;
   --sb-active-btn-shadow: 0 2px 8px rgba(43, 95, 171, 0.25);
   --sb-badge-ring: #101c30;
@@ -1535,12 +1535,12 @@
 }
 
 :global(html.dark) .userMenuItem:hover {
-  background: rgba(74, 143, 212, 0.12);
+  background: color-mix(in srgb, var(--msp-accent) 12%, transparent);
   color: var(--msp-text, #e8edf5);
 }
 
 :global(html.dark) .userMenuItemActive {
-  background: rgba(43, 95, 171, 0.22);
+  background: color-mix(in srgb, var(--msp-accent) 22%, transparent);
   color: #7eb0e8;
 }
 

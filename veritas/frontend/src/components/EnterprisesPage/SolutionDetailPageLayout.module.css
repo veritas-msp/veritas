@@ -264,7 +264,7 @@
 .backIconBtn:hover {
   border-color: var(--msp-accent, #2b5fab);
   color: var(--msp-accent, #2b5fab);
-  background: rgba(43, 95, 171, 0.06);
+  background: color-mix(in srgb, var(--msp-accent) 6%, transparent);
 }
 
 .solutionBody {

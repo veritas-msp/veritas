@@ -92,8 +92,8 @@
   height: 40px;
   flex-shrink: 0;
   border-radius: 11px;
-  background: rgba(43, 95, 171, 0.1);
-  border: 1px solid rgba(43, 95, 171, 0.18);
+  background: color-mix(in srgb, var(--msp-accent) 10%, transparent);
+  border: 1px solid color-mix(in srgb, var(--msp-accent) 18%, transparent);
   color: var(--msp-accent, #2b5fab);
 }
 
@@ -248,8 +248,8 @@
 }
 
 :global(html.dark) .iconWrap {
-  background: rgba(90, 143, 212, 0.12);
-  border-color: rgba(90, 143, 212, 0.22);
+  background: color-mix(in srgb, var(--msp-accent) 12%, transparent);
+  border-color: color-mix(in srgb, var(--msp-accent) 22%, transparent);
   color: #7eb3e8;
 }
 
@@ -284,6 +284,6 @@
 }
 
 :global(html.dark) .cancelBtn:hover:not(:disabled) {
-  border-color: #5a8fd4;
+  border-color: var(--msp-accent, #5a8fd4);
   color: #7eb3e8;
 }

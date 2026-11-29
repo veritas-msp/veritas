@@ -58,7 +58,7 @@
 }
 
 :global(html.dark) .group + .group {
-  border-top-color: rgba(90, 143, 212, 0.25);
+  border-top-color: color-mix(in srgb, var(--msp-accent) 25%, transparent);
 }
 
 .groupLabel {
@@ -119,7 +119,7 @@
 
 :global(html.dark) .option:hover,
 :global(html.dark) .optionSelected {
-  background: rgba(90, 143, 212, 0.22);
+  background: color-mix(in srgb, var(--msp-accent) 22%, transparent);
   color: #d6e6ff;
 }
 

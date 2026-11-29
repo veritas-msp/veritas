@@ -296,11 +296,11 @@
 }
 
 .jobsTable tbody tr:hover {
-  background: rgba(43, 95, 171, 0.06);
+  background: color-mix(in srgb, var(--msp-accent) 6%, transparent);
 }
 
 .jobsTable tbody tr.jobRowActive {
-  background: rgba(43, 95, 171, 0.12);
+  background: color-mix(in srgb, var(--msp-accent) 12%, transparent);
 }
 
 .jobNameCell {
@@ -368,7 +368,7 @@
 
 .filterChipActive {
   border-color: var(--msp-accent, #2b5fab);
-  background: rgba(43, 95, 171, 0.1);
+  background: color-mix(in srgb, var(--msp-accent) 10%, transparent);
   color: var(--msp-accent, #2b5fab);
 }
 
@@ -442,12 +442,12 @@
 
 :global(html.dark) .jobsTable tbody tr:hover,
 :global(body.dark) .jobsTable tbody tr:hover {
-  background: rgba(90, 143, 212, 0.1);
+  background: color-mix(in srgb, var(--msp-accent) 10%, transparent);
 }
 
 :global(html.dark) .jobsTable tbody tr.jobRowActive,
 :global(body.dark) .jobsTable tbody tr.jobRowActive {
-  background: rgba(90, 143, 212, 0.16);
+  background: color-mix(in srgb, var(--msp-accent) 16%, transparent);
 }
 
 :global(html.dark) .jobActionBtn,
@@ -459,8 +459,8 @@
 
 :global(html.dark) .filterChipActive,
 :global(body.dark) .filterChipActive {
-  border-color: rgba(90, 143, 212, 0.55);
-  background: rgba(90, 143, 212, 0.18);
+  border-color: color-mix(in srgb, var(--msp-accent) 55%, transparent);
+  background: color-mix(in srgb, var(--msp-accent) 18%, transparent);
   color: #8eb6e8;
 }
 
@@ -472,12 +472,12 @@
 }
 
 .jobRowActive td {
-  background: rgba(43, 95, 171, 0.12) !important;
+  background: color-mix(in srgb, var(--msp-accent) 12%, transparent) !important;
 }
 
 :global(html.dark) .jobRowActive td,
 :global(body.dark) .jobRowActive td {
-  background: rgba(90, 143, 212, 0.16) !important;
+  background: color-mix(in srgb, var(--msp-accent) 16%, transparent) !important;
 }
 
 @media (max-width: 1100px) {

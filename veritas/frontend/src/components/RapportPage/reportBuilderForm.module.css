@@ -140,7 +140,7 @@
 .fieldInput:hover:not(:disabled),
 .fieldTextarea:hover:not(:disabled),
 .fieldSelect:hover:not(:disabled) {
-  border-color: rgba(43, 95, 171, 0.35);
+  border-color: color-mix(in srgb, var(--msp-accent) 35%, transparent);
 }
 
 .fieldInput:focus,
@@ -180,7 +180,7 @@
 
 .ticketSearchWrapOpen {
   border-color: var(--msp-accent, #2b5fab);
-  box-shadow: 0 0 0 3px rgba(43, 95, 171, 0.12);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--msp-accent) 12%, transparent);
 }
 
 .ticketSearchIcon {
@@ -262,7 +262,7 @@
 
 .ticketOption:hover,
 .ticketOptionActive {
-  background: rgba(43, 95, 171, 0.08);
+  background: color-mix(in srgb, var(--msp-accent) 8%, transparent);
 }
 
 .ticketOptionSelected .ticketOptionLabel {
@@ -567,7 +567,7 @@
 
 :global(html.dark) .ticketOption:hover,
 :global(html.dark) .ticketOptionActive {
-  background: rgba(74, 143, 212, 0.14);
+  background: color-mix(in srgb, var(--msp-accent) 14%, transparent);
 }
 
 :global(html.dark) .ticketOptionLabel {
@@ -602,7 +602,7 @@
 :global(html.dark) .fieldInput:hover:not(:disabled),
 :global(html.dark) .fieldTextarea:hover:not(:disabled),
 :global(html.dark) .fieldSelect:hover:not(:disabled) {
-  border-color: rgba(74, 143, 212, 0.45);
+  border-color: color-mix(in srgb, var(--msp-accent) 45%, transparent);
 }
 
 :global(html.dark) .fieldInput:focus,

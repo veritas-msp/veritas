@@ -552,7 +552,7 @@
 
 .previewRightCanvas .canvasDraggable:hover,
 .previewRightCanvas .canvasDraggable:focus-visible {
-  outline-color: rgba(43, 95, 171, 0.45);
+  outline-color: color-mix(in srgb, var(--msp-accent) 45%, transparent);
 }
 
 .canvasDraggable:active {
