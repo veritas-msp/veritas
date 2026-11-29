@@ -1,11 +1,11 @@
 import { useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 import { Icon } from "@iconify/react";
-import { FaTimes } from "react-icons/fa";
 import { bulkUpdateContacts } from "../../api/clients";
 import { useAppLocale } from "../../hooks/useAppGeneralSettings";
 import { getContactPageCopy } from "./contactPageI18n";
 import styles from "../EnterprisesPage/EnterpriseDeleteModal.module.css";
+import { CloseIcon } from "../Misc/Icons/AppIcons";
 
 export default function ContactBulkDeleteModal({ open, contactIds = [], onClose, onSuccess }) {
   const locale = useAppLocale();
@@ -62,7 +62,7 @@ export default function ContactBulkDeleteModal({ open, contactIds = [], onClose,
             disabled={saving}
             aria-label={copy.close}
           >
-            <FaTimes />
+            <CloseIcon />
           </button>
         </header>
 

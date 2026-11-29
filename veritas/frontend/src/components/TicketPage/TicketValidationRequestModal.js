@@ -1,12 +1,12 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Icon } from "@iconify/react";
-import { FaTimes } from "react-icons/fa";
 import layout from "../EnterprisesPage/EnterpriseFormModal.module.css";
 import exclusionStyles from "./TicketExclusionModal.module.css";
 import styles from "./TicketReminderModal.module.css";
 import { useAppLocale } from "../../hooks/useAppGeneralSettings";
 import { getTicketValidationCopy } from "./ticketValidationI18n";
+import { CloseIcon } from "../Misc/Icons/AppIcons";
 
 function userLabel(user) {
   return (
@@ -134,7 +134,7 @@ export default function TicketValidationRequestModal({
             disabled={saving}
             aria-label={copy.closeAria}
           >
-            <FaTimes />
+            <CloseIcon />
           </button>
         </header>
 

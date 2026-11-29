@@ -2,8 +2,8 @@ import React from "react";
 import { scoreToLetter, letterToScore, letterToColor } from "../../../../utils/gradeUtils";
 import LetterScale from "../../common/LetterScale";
 import MetricLetter from "../../common/MetricLetter";
-import { FaInfoCircle } from "react-icons/fa";
 import styles from "../O365.module.css";
+import { InfoIcon } from "../../../Misc/Icons/AppIcons";
 export default function DashboardTab({
   detailData,
   dashboardMetrics,
@@ -188,7 +188,7 @@ export default function DashboardTab({
                   position: "relative",
                 }}
               >
-                <FaInfoCircle
+                <InfoIcon
                   style={{
                     fontSize: "0.875rem",
                     color: theme === "dark" ? "#9ca3af" : "#6b7280",

@@ -1,9 +1,9 @@
 import React, { useEffect } from "react";
 import { createPortal } from "react-dom";
 import { Icon } from "@iconify/react";
-import { FaTimes } from "react-icons/fa";
 import { useCommonCopy } from "../../hooks/useCommonCopy";
 import styles from "./TicketConfirmModal.module.css";
+import { CloseIcon } from "../Misc/Icons/AppIcons";
 export default function TicketConfirmModal({
   open,
   title,
@@ -70,7 +70,7 @@ export default function TicketConfirmModal({
             disabled={loading}
             aria-label={copy.close}
           >
-            <FaTimes />
+            <CloseIcon />
           </button>
         </div>
         <div className={styles.footer}>

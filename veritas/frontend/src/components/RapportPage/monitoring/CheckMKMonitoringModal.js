@@ -1,7 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Icon } from "@iconify/react";
-import { FaTimes } from "react-icons/fa";
 import CheckMKMonitoringPanel from "../../EquipementPage/CheckMKMonitoringPanel";
 import formStyles from "../../EnterprisesPage/EnterpriseFormModal.module.css";
 import checkmkStyles from "../../AdminPage/CheckmkIntegrationModal.module.css";
@@ -14,6 +13,7 @@ import {
 import { useCheckMKIntegrationEnabled } from "../../../hooks/useCheckMKIntegrationEnabled";
 import { getCheckmkMapping, getCheckmkSite } from "./checkmkReportCacheUtils";
 import styles from "./CheckMKMonitoringModal.module.css";
+import { CloseIcon } from "../../Misc/Icons/AppIcons";
 
 const FALLBACK_SYNC_MIN_INTERVAL_MS = 30 * 60 * 1000;
 const REPORT_MODULE_TO_FAMILY = {
@@ -364,7 +364,7 @@ export default function CheckMKMonitoringModal({
               onClick={onClose}
               aria-label="Fermer"
             >
-              <FaTimes />
+              <CloseIcon />
             </button>
           </div>
         </header>

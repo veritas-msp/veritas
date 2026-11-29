@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { Icon } from "@iconify/react";
-import { FaSync, FaTimes } from "react-icons/fa";
 import { toast } from "react-toastify";
 import API_BASE_URL from "../../config";
 import { updateEquipment } from "../../api/equipment";
@@ -9,6 +8,7 @@ import { getUnifiApiConfig, isUnifiUdmGateway } from "./unifiEquipmentUtils";
 import ModalDiscardConfirm from "../Misc/ModalDiscardConfirm";
 import { useModalCloseGuard } from "../../hooks/useModalCloseGuard";
 import styles from "./UnifiApiConfigModal.module.css";
+import { CloseIcon, RefreshIcon } from "../Misc/Icons/AppIcons";
 const modalRoot = document.getElementById("modal-root");
 export default function UnifiApiConfigModal({ isOpen, onClose, equipment, onSaved }) {
   const [host, setHost] = useState("");
@@ -129,7 +129,7 @@ export default function UnifiApiConfigModal({ isOpen, onClose, equipment, onSave
               onClick={requestClose}
               aria-label="Close"
             >
-              <FaTimes />
+              <CloseIcon />
             </button>
           </div>
 
@@ -183,7 +183,7 @@ export default function UnifiApiConfigModal({ isOpen, onClose, equipment, onSave
               onClick={handleTest}
               disabled={testing || saving}
             >
-              <FaSync className={testing ? styles.spin : undefined} />
+              <RefreshIcon className={testing ? styles.spin : undefined} />
               {testing ? "Testing…" : "Test connection"}
             </button>
             <button

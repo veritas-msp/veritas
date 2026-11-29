@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Icon } from "@iconify/react";
-import { FaTimes } from "react-icons/fa";
 import { toast } from "react-toastify";
 import {
   createTicket,
@@ -40,6 +39,7 @@ import SalesFormFieldsRenderer, {
   filterVisibleFields,
   validateDynamicFields,
 } from "./SalesFormFieldsRenderer";
+import { CloseIcon } from "../Misc/Icons/AppIcons";
 function SectionPanel({ title, description, children, className, allowOverflow = false }) {
   return (
     <section
@@ -1720,7 +1720,7 @@ export default function TicketSalesCreatePage({ onNavigate, initialData }) {
                                   ) : (
                                     <div className={s.linkTicketEmpty}>
                                       <Icon
-                                        icon="mdi:ticket-search-outline"
+                                        icon="mdi:ticket-outline"
                                         className={s.linkTicketEmptyIcon}
                                         aria-hidden
                                       />
@@ -1834,7 +1834,7 @@ export default function TicketSalesCreatePage({ onNavigate, initialData }) {
                   disabled={submitting}
                   aria-label={copy.recap.close}
                 >
-                  <FaTimes />
+                  <CloseIcon />
                 </button>
               </div>
               <div className={s.confirmBody}>

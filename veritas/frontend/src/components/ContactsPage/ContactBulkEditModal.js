@@ -1,12 +1,12 @@
 import { useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
-import { FaTimes } from "react-icons/fa";
 import { bulkUpdateContacts } from "../../api/clients";
 import MultiSuggestPicker from "../AdminPage/MultiSuggestPicker";
 import { useAppLocale } from "../../hooks/useAppGeneralSettings";
 import { useCommonCopy } from "../../hooks/useCommonCopy";
 import { getContactPageCopy } from "./contactPageI18n";
 import styles from "../EnterprisesPage/EnterpriseBulkEditModal.module.css";
+import { CloseIcon } from "../Misc/Icons/AppIcons";
 
 function buildInitialForm() {
   return {
@@ -98,7 +98,7 @@ export default function ContactBulkEditModal({
             onClick={onClose}
             aria-label={commonCopy.close}
           >
-            <FaTimes />
+            <CloseIcon />
           </button>
         </div>
 

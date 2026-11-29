@@ -1,13 +1,13 @@
 import { useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 import { Icon } from "@iconify/react";
-import { FaTimes } from "react-icons/fa";
 import { useCommonCopy } from "../../hooks/useCommonCopy";
 import { useAdminCommonCopy, useAdminModalCopy } from "../../hooks/useAdminCopy";
 import { getTeamFormSections } from "./adminModalsI18n";
 import { useAppLocale } from "../../hooks/useAppGeneralSettings";
 import { interpolate } from "../../i18n/translate";
 import layout from "../EnterprisesPage/EnterpriseFormModal.module.css";
+import { CloseIcon } from "../Misc/Icons/AppIcons";
 export default function TeamFormModal({
   open,
   mode = "create",
@@ -153,7 +153,7 @@ export default function TeamFormModal({
               disabled={saving}
               aria-label={commonCopy.close}
             >
-              <FaTimes />
+              <CloseIcon />
             </button>
           </div>
         </header>

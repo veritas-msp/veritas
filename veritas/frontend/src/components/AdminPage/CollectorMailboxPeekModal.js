@@ -1,9 +1,9 @@
 import { useMemo } from "react";
 import { createPortal } from "react-dom";
 import { Icon } from "@iconify/react";
-import { FaTimes } from "react-icons/fa";
 import layout from "../EnterprisesPage/EnterpriseFormModal.module.css";
 import styles from "./CollectorMailboxPeekModal.module.css";
+import { CloseIcon } from "../Misc/Icons/AppIcons";
 
 function formatDate(value, locale = "fr-FR") {
   if (!value) return "—";
@@ -74,7 +74,7 @@ export default function CollectorMailboxPeekModal({
             onClick={onClose}
             aria-label={copy.common.close}
           >
-            <FaTimes />
+            <CloseIcon />
           </button>
         </header>
 

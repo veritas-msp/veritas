@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 import { Icon } from "@iconify/react";
-import { FaTimes } from "react-icons/fa";
 import { UiKitCrmListToolbar, UiKitEmptyState, UiKitScrollFadeShell } from "../UiKit";
 import { toast } from "react-toastify";
 import { useAppLocale } from "../../hooks/useAppGeneralSettings";
@@ -26,6 +25,7 @@ import ClientVaultSecretDeleteModal from "./ClientVaultSecretDeleteModal";
 import MspPageHero from "../Misc/MspPageHero/MspPageHero";
 import { getClientPortalCopy } from "./clientPortalI18n";
 import { downloadVaultFileFromUrl } from "../../utils/vaultFileDownload";
+import { CloseIcon } from "../Misc/Icons/AppIcons";
 const IMAGE_MIMES = new Set(["image/jpeg", "image/png", "image/gif", "image/webp"]);
 export default function ClientVaultPage() {
   const locale = useAppLocale();
@@ -478,7 +478,7 @@ function ClientVaultSecretRevealModal({ secret, copy, revoking, onClose, onReque
             onClick={onClose}
             aria-label={copy.common.close}
           >
-            <FaTimes />
+            <CloseIcon />
           </button>
         </header>
 

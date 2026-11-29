@@ -1,5 +1,4 @@
 import React, { useState, useMemo } from "react";
-import { FaSort, FaSortUp, FaSortDown, FaGift } from "react-icons/fa";
 import SmartTooltip from "../../SmartTooltip";
 import styles from "../TenantDetailPage.module.css";
 import { getLicenseDisplayName, isFreeLicense } from "./utils";
@@ -9,6 +8,7 @@ import {
   MonitoringStepTableWrap,
   MonitoringPagedBlock,
 } from "../../RapportPage/monitoring/MonitoringStepLayout";
+import { GiftIcon, SortAscIcon, SortDescIcon, SortIcon } from "../../Misc/Icons/AppIcons";
 
 export default function LicensesTab({ licences, dashboardMetrics, theme, embedded = false }) {
   const [sortColumn, setSortColumn] = useState("total");
@@ -29,7 +29,7 @@ export default function LicensesTab({ licences, dashboardMetrics, theme, embedde
   const getSortIcon = (column) => {
     if (sortColumn !== column) {
       return (
-        <FaSort
+        <SortIcon
           style={{
             fontSize: "0.75rem",
             opacity: 0.4,
@@ -39,7 +39,7 @@ export default function LicensesTab({ licences, dashboardMetrics, theme, embedde
       );
     }
     return sortDirection === "asc" ? (
-      <FaSortUp
+      <SortAscIcon
         style={{
           fontSize: "0.75rem",
           marginLeft: "0.25rem",
@@ -47,7 +47,7 @@ export default function LicensesTab({ licences, dashboardMetrics, theme, embedde
         }}
       />
     ) : (
-      <FaSortDown
+      <SortDescIcon
         style={{
           fontSize: "0.75rem",
           marginLeft: "0.25rem",
@@ -209,7 +209,7 @@ export default function LicensesTab({ licences, dashboardMetrics, theme, embedde
                           display: "inline-flex",
                         }}
                       >
-                        <FaGift
+                        <GiftIcon
                           style={{
                             fontSize: "0.875rem",
                             color: neutral ? "var(--msp-muted, #5c6b82)" : "#15D1A0",

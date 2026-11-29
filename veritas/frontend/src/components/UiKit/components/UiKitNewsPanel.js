@@ -204,7 +204,7 @@ export default function UiKitNewsPanel({
 
       {!loading && !error && empty && phase === "idle" ? (
         <div className={styles.newsState}>
-          <UiKitEmptyState icon="mdi:newspaper-remove-outline" text={emptyLabel} />
+          <UiKitEmptyState icon="mdi:newspaper-remove" text={emptyLabel} />
         </div>
       ) : null}
 

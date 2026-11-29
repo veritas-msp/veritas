@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 import { Icon } from "@iconify/react";
-import { FaTimes } from "react-icons/fa";
 import layout from "../EnterprisesPage/EnterpriseFormModal.module.css";
 import ProFeatureBadge from "../Misc/ProFeature/ProFeatureBadge";
 import ProFeaturePromoModal from "../Misc/ProFeature/ProFeaturePromoModal";
@@ -10,6 +9,7 @@ import { useAdminSupportSettingsCopy } from "../../hooks/useAdminCopy";
 import { getTemplateFormSections } from "./adminSupportSettingsI18n";
 import { useAppLocale } from "../../hooks/useAppGeneralSettings";
 import { interpolate } from "../../i18n/translate";
+import { CloseIcon } from "../Misc/Icons/AppIcons";
 
 function cleanTemplateHtml(html) {
   return String(html || "").replace(/\soutline:\s*[^;"']+;?/gi, "");
@@ -429,7 +429,7 @@ export default function TicketTemplateFormModal({
             disabled={saving}
             aria-label={m.closeAria}
           >
-            <FaTimes />
+            <CloseIcon />
           </button>
         </header>
 

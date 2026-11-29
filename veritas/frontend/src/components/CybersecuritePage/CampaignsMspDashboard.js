@@ -1,6 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Icon } from "@iconify/react";
-import { FaChevronLeft, FaChevronRight } from "react-icons/fa";
 import { toast } from "react-toastify";
 import { useAppFormatters } from "../../hooks/useAppGeneralSettings";
 import { deleteCampaign, updateClientCampaign } from "../../api/campaigns";
@@ -21,6 +20,7 @@ import { useCyberBulkSelection } from "./useCyberBulkSelection";
 import { createTrackedAbortController } from "../../utils/pageLoadAbort";
 import SortableHeader from "../Misc/SortableHeader/SortableHeader";
 import { cycleSortState } from "../Misc/SortableHeader/cycleSortState";
+import { ChevronLeftIcon, ChevronRightIcon } from "../Misc/Icons/AppIcons";
 
 function getClientNameForSort(value) {
   return (value || "")
@@ -521,7 +521,7 @@ export default function CampaignsMspDashboard({
                         disabled={currentPage <= 1}
                         aria-label={campaignsCopy.prevPage}
                       >
-                        <FaChevronLeft />
+                        <ChevronLeftIcon />
                       </button>
                       <span className={layout.paginationInfo}>
                         {copy.formatCampaignPageInfo(currentPage, totalPages)}
@@ -533,7 +533,7 @@ export default function CampaignsMspDashboard({
                         disabled={currentPage >= totalPages}
                         aria-label={campaignsCopy.nextPage}
                       >
-                        <FaChevronRight />
+                        <ChevronRightIcon />
                       </button>
                     </div>
                   </div>

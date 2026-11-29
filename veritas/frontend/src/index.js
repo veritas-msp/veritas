@@ -24,12 +24,21 @@ window.addEventListener("vite:preloadError", (event) => {
   window.location.reload();
 });
 
+// Icons are bundled in their own file (≈200 kB compressed), loaded alongside the app and
+// registered before the first render: otherwise each icon would be fetched from the
+// Iconify API. If that file fails to load, the app still renders (icons then use the API).
+const iconsReady = import("./utils/icons")
+  .then(({ registerBundledIcons }) => registerBundledIcons())
+  .catch((err) => console.warn("[icons] Bundled icons unavailable:", err?.message || err));
+
 const root = ReactDOM.createRoot(document.getElementById("root"));
-root.render(
-  <AppErrorBoundary>
-    <App />
-  </AppErrorBoundary>,
-);
+iconsReady.finally(() => {
+  root.render(
+    <AppErrorBoundary>
+      <App />
+    </AppErrorBoundary>,
+  );
+});
 
 if (import.meta.env.MODE === "production") {
   serviceWorkerRegistration.register();

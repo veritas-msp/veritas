@@ -1,9 +1,8 @@
 import Icon from "@mdi/react";
 import { Icon as IconifyIcon } from "@iconify/react";
 import { mdiWeb, mdiWallFire, mdiWifiMarker, mdiBug } from "@mdi/js";
-import { FaEthernet } from "react-icons/fa";
-import { IoServerSharp } from "react-icons/io5";
 import { SECTION_ID_MAP } from "./monitoringConstants";
+import { EthernetIcon, ServerAltIcon } from "../../Misc/Icons/AppIcons";
 export function getModuleId(moduleName) {
   const key = String(moduleName).toLowerCase();
   return SECTION_ID_MAP[key] || `${key}-section`;
@@ -23,9 +22,9 @@ export function getModuleIcon(moduleName) {
     case "serveurs":
       return <IconifyIcon icon="mingcute:server-fill" width={size} height={size} />;
     case "stockage":
-      return <IoServerSharp size={size} />;
+      return <ServerAltIcon size={size} />;
     case "switch":
-      return <FaEthernet size={size} />;
+      return <EthernetIcon size={size} />;
     case "antivirus":
       return <Icon path={mdiBug} size={size} />;
     case "antispam":

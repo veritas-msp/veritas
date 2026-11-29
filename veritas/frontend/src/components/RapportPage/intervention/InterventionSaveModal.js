@@ -1,6 +1,5 @@
 import { createPortal } from "react-dom";
 import { Icon } from "@iconify/react";
-import { FaTimes } from "react-icons/fa";
 import { useMemo } from "react";
 import { useAppLocale } from "../../../hooks/useAppGeneralSettings";
 import { interpolate } from "../../../i18n/translate";
@@ -8,6 +7,7 @@ import { getReportSaveVisibilityCopy } from "../../shared/reportSaveVisibilityI1
 import { getTicketLinkLabel } from "../../TicketPage/ticketLinkUtils";
 import formStyles from "../../EnterprisesPage/EnterpriseFormModal.module.css";
 import styles from "./InterventionSaveModal.module.css";
+import { CloseIcon } from "../../Misc/Icons/AppIcons";
 
 export default function InterventionSaveModal({
   open,
@@ -68,7 +68,7 @@ export default function InterventionSaveModal({
             disabled={saving}
             aria-label={copy.cancel}
           >
-            <FaTimes />
+            <CloseIcon />
           </button>
         </header>
 

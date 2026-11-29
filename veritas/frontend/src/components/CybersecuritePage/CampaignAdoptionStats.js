@@ -1,13 +1,13 @@
 import { useState, useEffect, useMemo } from "react";
 import React from "react";
 import { Icon } from "@iconify/react";
-import { FaDownload } from "react-icons/fa";
 import { toast } from "react-toastify";
 import { getCampaignStats, downloadCampaignReport } from "../../api/campaigns";
 import SmartTooltip from "../SmartTooltip";
 import styles from "./CampaignAdoptionStats.module.css";
 import { useAppLocale } from "../../hooks/useAppGeneralSettings";
 import { getCampaignDetailCopy } from "./campaignDetailI18n";
+import { DownloadIcon } from "../Misc/Icons/AppIcons";
 
 function fmtPct(value) {
   const n = Number(value);
@@ -261,7 +261,7 @@ export default function CampaignAdoptionStats({
                     {downloading ? (
                       <Icon icon="mdi:loading" className={styles.loadingIcon} />
                     ) : (
-                      <FaDownload className={styles.headerActionIcon} />
+                      <DownloadIcon className={styles.headerActionIcon} />
                     )}
                     <span className={styles.downloadBtnLabel}>
                       {adoption.downloadReport || adoption.downloadPdf}

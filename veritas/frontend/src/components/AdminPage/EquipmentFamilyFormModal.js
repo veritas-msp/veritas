@@ -17,7 +17,6 @@ import {
   verticalListSortingStrategy,
 } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
-import { FaGripVertical } from "react-icons/fa6";
 import { Switch } from "./AdminUi";
 import { useCommonCopy } from "../../hooks/useCommonCopy";
 import { useAdminCommonCopy, useAdminModalCopy } from "../../hooks/useAdminCopy";
@@ -34,10 +33,10 @@ import {
   normalizeEquipmentFieldOptions,
   reorderEquipmentFields,
 } from "../../utils/equipmentFamilyFieldUtils";
-import { FaPlus, FaTimes } from "react-icons/fa";
 import { getSystemFamilyBuiltinFields } from "./systemFamilyBuiltinFields";
 import layout from "../EnterprisesPage/EnterpriseFormModal.module.css";
 import styles from "./EquipmentFamilyFormModal.module.css";
+import { AddIcon, CloseIcon, DragHandleIcon } from "../Misc/Icons/AppIcons";
 
 function SortableFieldRow({ field, index, fieldTypes, adminCopy, modalCopy, onUpdate, onRemove }) {
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
@@ -64,7 +63,7 @@ function SortableFieldRow({ field, index, fieldTypes, adminCopy, modalCopy, onUp
           {...attributes}
           {...listeners}
         >
-          <FaGripVertical aria-hidden />
+          <DragHandleIcon aria-hidden />
         </button>
         <input
           type="text"
@@ -123,7 +122,7 @@ function SortableFieldRow({ field, index, fieldTypes, adminCopy, modalCopy, onUp
           onClick={() => onRemove(index)}
           aria-label={adminCopy.removeField}
         >
-          <FaTimes />
+          <CloseIcon />
         </button>
       </div>
       {isSelect ? (
@@ -432,14 +431,14 @@ export default function EquipmentFamilyFormModal({
             </div>
             <div className={styles.addFieldActions}>
               <button type="button" className={styles.addFieldBtn} onClick={addField}>
-                <FaPlus /> {adminCopy.addField}
+                <AddIcon /> {adminCopy.addField}
               </button>
               <button
                 type="button"
                 className={`${styles.addFieldBtn} ${styles.addSectionBtn}`}
                 onClick={addSection}
               >
-                <FaPlus /> {modalCopy.addSection}
+                <AddIcon /> {modalCopy.addSection}
               </button>
             </div>
           </>
@@ -504,7 +503,7 @@ export default function EquipmentFamilyFormModal({
             onClick={onClose}
             aria-label={commonCopy.close}
           >
-            <FaTimes />
+            <CloseIcon />
           </button>
         </header>
 

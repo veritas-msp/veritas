@@ -1,7 +1,6 @@
 import { createPortal } from "react-dom";
 import { useCallback, useEffect, useState } from "react";
 import { Icon } from "@iconify/react";
-import { FaTimes } from "react-icons/fa";
 import { toast } from "react-toastify";
 import {
   createKpiReportSchedule,
@@ -14,6 +13,7 @@ import ConfirmModal from "../Misc/ConfirmModal/ConfirmModal";
 import modalLayout from "../EnterprisesPage/EnterpriseFormModal.module.css";
 import periodStyles from "./DashboardPeriodModal.module.css";
 import styles from "./DashboardPage.module.css";
+import { CloseIcon } from "../Misc/Icons/AppIcons";
 
 const CATEGORY_KEYS = ["support", "devices", "enterprise", "knowledge"];
 const EMPTY_FORM = {
@@ -188,7 +188,7 @@ export default function DashboardScheduleModal({ open, copy, formatters, onClose
               disabled={busy || Boolean(deleteId)}
               aria-label={modal.closeAria}
             >
-              <FaTimes />
+              <CloseIcon />
             </button>
           </header>
           <div className={`${periodStyles.modalBody} ${styles.scheduleBody}`}>

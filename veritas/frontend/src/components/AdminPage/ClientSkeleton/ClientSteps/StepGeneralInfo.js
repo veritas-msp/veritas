@@ -1,11 +1,11 @@
 import React, { useState } from "react";
-import { FaBuilding, FaTimes } from "react-icons/fa";
 import { motion } from "framer-motion";
 import { Icon } from "@iconify/react";
 import styles from "./StepGeneral.module.css";
 import ActivitySectorSelect from "../../../Misc/ActivitySectorSelect";
 import SiretInput from "../../../Misc/SiretInput";
 import { LEGAL_IDENTIFIER_LABEL } from "../../../../utils/siret";
+import { BuildingIcon, CloseIcon } from "../../../Misc/Icons/AppIcons";
 const StepGeneralInfo = ({ form, setForm }) => {
   const [newSiteName, setNewSiteName] = useState("");
   const addSite = () => {
@@ -227,7 +227,7 @@ const StepGeneralInfo = ({ form, setForm }) => {
                   }}
                   className={styles.siteItem}
                 >
-                  <FaBuilding className={styles.siteIcon} />
+                  <BuildingIcon className={styles.siteIcon} />
                   <span className={styles.siteName}>{site}</span>
                   <button
                     type="button"
@@ -235,7 +235,7 @@ const StepGeneralInfo = ({ form, setForm }) => {
                     className={styles.removeSiteButton}
                     title="Delete this site"
                   >
-                    <FaTimes />
+                    <CloseIcon />
                   </button>
                 </motion.div>
               ))}

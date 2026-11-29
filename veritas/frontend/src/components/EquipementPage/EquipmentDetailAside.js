@@ -250,9 +250,7 @@ export default function EquipmentDetailAside({
     rmmManaged && (rmmUpdateRequested ? onRmmCancelAgentUpdate : onRmmAgentUpdate)
       ? {
           key: "rmmUpdate",
-          icon: rmmUpdateRequested
-            ? "mdi:cloud-download-off-outline"
-            : "mdi:cloud-download-outline",
+          icon: rmmUpdateRequested ? "mdi:cloud-off-outline" : "mdi:cloud-download-outline",
           label: rmmUpdateRequested
             ? aside.actionCancelAgentUpdate || hero.cancelAgentUpdate || "Annuler MAJ agent"
             : aside.actionUpdateAgent || hero.updateAgent || "Mettre à jour l'agent",

@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
-import { FaTimes } from "react-icons/fa";
 import { Icon } from "@iconify/react";
 import { Switch } from "../AdminPage/AdminUi";
 import { useCommonCopy } from "../../hooks/useCommonCopy";
@@ -8,6 +7,7 @@ import { CATEGORY_KEYS } from "./documentsHubI18n";
 import formStyles from "../EnterprisesPage/EnterpriseFormModal.module.css";
 import bulkStyles from "../EnterprisesPage/EnterpriseBulkEditModal.module.css";
 import styles from "./DocumentsBulkEditModal.module.css";
+import { CloseIcon } from "../Misc/Icons/AppIcons";
 
 function resolveCategory(file) {
   const value = file?.category;
@@ -114,7 +114,7 @@ export default function DocumentsBulkEditModal({ open, items = [], copy, onClose
             disabled={saving}
             aria-label={commonCopy.close}
           >
-            <FaTimes />
+            <CloseIcon />
           </button>
         </header>
 

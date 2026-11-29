@@ -229,7 +229,7 @@ export const PRO_FEATURE_PROMOS = {
   },
   adminEmailIngestion: {
     title: "Rules de collecte",
-    icon: "mdi:email-filter-outline",
+    icon: "mdi:email-search-outline",
     subtitle: "Triez et traitez les emails entrants.",
     description:
       "Les règles de collecte déterminent comment chaque email entrant est traité : création de ticket, ignore ou réponse automatique.",

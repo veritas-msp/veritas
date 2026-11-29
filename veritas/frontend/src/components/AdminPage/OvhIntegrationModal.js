@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 import { Icon } from "@iconify/react";
-import { FaTimes } from "react-icons/fa";
 import { testOvhConnection } from "../../api/clientOvh";
 import { showError } from "../../utils/toast";
 import { useAppLocale } from "../../hooks/useAppGeneralSettings";
@@ -13,6 +12,7 @@ import OvhApiGuide, {
   OVH_TOKEN_URL_ALL,
   OVH_TOKEN_URL_DOMAIN,
 } from "../EnterprisesPage/integrationGuides/OvhApiGuide";
+import { CloseIcon } from "../Misc/Icons/AppIcons";
 const SECTION_ICONS = {
   connection: "mdi:key-variant",
   guide: "mdi:book-open-outline",
@@ -112,7 +112,7 @@ function OvhTestResultModal({ result, error, onClose, copy }) {
             onClick={onClose}
             aria-label={copy.closeAria}
           >
-            <FaTimes />
+            <CloseIcon />
           </button>
         </header>
 
@@ -409,7 +409,7 @@ export default function OvhIntegrationModal({
                 disabled={saving || testing}
                 aria-label={copy.closeAria}
               >
-                <FaTimes />
+                <CloseIcon />
               </button>
             </header>
 

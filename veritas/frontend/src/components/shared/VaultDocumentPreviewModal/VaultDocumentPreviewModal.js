@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Icon } from "@iconify/react";
-import { FaTimes } from "react-icons/fa";
 import { repairFilenameEncoding } from "../../../utils/repairFilenameEncoding";
 import {
   downloadVaultFileFromUrl,
@@ -9,6 +8,7 @@ import {
   fetchVaultMediaObjectUrl,
 } from "../../../utils/vaultFileDownload";
 import styles from "./VaultDocumentPreviewModal.module.css";
+import { CloseIcon } from "../../Misc/Icons/AppIcons";
 
 const IMAGE_MIMES = new Set(["image/jpeg", "image/png", "image/gif", "image/webp"]);
 const CLOSE_MS = 180;
@@ -196,7 +196,7 @@ export default function VaultDocumentPreviewModal({
               onClick={requestClose}
               aria-label={labels.closeAria}
             >
-              <FaTimes />
+              <CloseIcon />
             </button>
           </div>
         </header>

@@ -107,7 +107,7 @@ const ADMIN_ROLE_ICONS = [
   },
   {
     pattern: /sharepoint\s*administrator/i,
-    icon: "mdi:sharepoint",
+    icon: "mdi:microsoft-sharepoint",
     label: "SharePoint Administrator",
   },
   {

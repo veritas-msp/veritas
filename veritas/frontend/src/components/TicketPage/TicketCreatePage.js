@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Icon } from "@iconify/react";
-import { FaTimes } from "react-icons/fa";
 import { toast } from "react-toastify";
 import {
   createTicket,
@@ -62,6 +61,7 @@ import account from "../Misc/AccountPage/AccountPage.module.css";
 import MspPageHero from "../Misc/MspPageHero/MspPageHero";
 import mspStyles from "../CybersecuritePage/CybersecuritePage.module.css";
 import s from "./TicketCreatePage.module.css";
+import { CloseIcon } from "../Misc/Icons/AppIcons";
 const TICKET_KIND_KEYS = ["incident", "demande", "probleme", "changement"];
 function resolveInitialTicketKind(initialData) {
   const initialType = String(initialData?.type || "").trim();
@@ -3933,7 +3933,7 @@ export default function TicketCreatePage({ onNavigate, initialData }) {
                                       ) : (
                                         <div className={s.linkTicketEmpty}>
                                           <Icon
-                                            icon="mdi:ticket-search-outline"
+                                            icon="mdi:ticket-outline"
                                             className={s.linkTicketEmptyIcon}
                                             aria-hidden
                                           />
@@ -3987,7 +3987,7 @@ export default function TicketCreatePage({ onNavigate, initialData }) {
                       disabled={submitting}
                       aria-label={copy.close}
                     >
-                      <FaTimes />
+                      <CloseIcon />
                     </button>
                   </div>
 

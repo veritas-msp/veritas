@@ -1,14 +1,6 @@
 import React, { useMemo } from "react";
 import { useTheme } from "../../../hooks/useTheme";
 import styles from "./SauvegardeSummary.module.css";
-import {
-  FaServer,
-  FaCube,
-  FaCheckCircle,
-  FaExclamationCircle,
-  FaTimesCircle,
-  FaQuestionCircle,
-} from "react-icons/fa";
 import Icon from "@mdi/react";
 import { mdiNas, mdiServerNetworkOutline, mdiHarddisk, mdiVhs } from "@mdi/js";
 import { Icon as IconifyIcon } from "@iconify/react";
@@ -18,6 +10,14 @@ import {
   jobHasServeurLie,
   normalizeServeurLieList,
 } from "../../EnterprisesPage/backupJobUtils";
+import {
+  AlertCircleIcon,
+  CheckCircleIcon,
+  CloseCircleIcon,
+  CubeIcon,
+  HelpIcon,
+  ServerIcon,
+} from "../../Misc/Icons/AppIcons";
 const BackupSummary = ({ data, config }) => {
   const { theme } = useTheme();
   const sauvegarde = config?.client?.equipements?.Sauvegarde;
@@ -90,7 +90,7 @@ const BackupSummary = ({ data, config }) => {
     if (!jobData)
       return {
         status: "unknown",
-        icon: FaQuestionCircle,
+        icon: HelpIcon,
         color: "#9ca3af",
       };
     const lastStatus = jobData.lastStatus || "UNKNOWN";
@@ -98,26 +98,26 @@ const BackupSummary = ({ data, config }) => {
       case "SUCCESS":
         return {
           status: "success",
-          icon: FaCheckCircle,
+          icon: CheckCircleIcon,
           color: "#10b981",
         };
       case "FAIL":
         return {
           status: "critical",
-          icon: FaTimesCircle,
+          icon: CloseCircleIcon,
           color: "#ef4444",
         };
       case "WARNING":
         return {
           status: "warning",
-          icon: FaExclamationCircle,
+          icon: AlertCircleIcon,
           color: "#f59e0b",
         };
       case "UNKNOWN":
       default:
         return {
           status: "unknown",
-          icon: FaQuestionCircle,
+          icon: HelpIcon,
           color: "#9ca3af",
         };
     }
@@ -392,7 +392,7 @@ const BackupSummary = ({ data, config }) => {
     if (!serverDetails) return null;
     if (serverDetails.type === "physique") {
       return (
-        <FaServer
+        <ServerIcon
           style={{
             fontSize: "1.25rem",
             color: theme === "dark" ? "#d1d5db" : "#374151",
@@ -402,7 +402,7 @@ const BackupSummary = ({ data, config }) => {
       );
     } else {
       return (
-        <FaCube
+        <CubeIcon
           style={{
             fontSize: "1.25rem",
             color: theme === "dark" ? "#d1d5db" : "#374151",
@@ -1095,7 +1095,7 @@ const BackupSummary = ({ data, config }) => {
                                             {getServerIcon(
                                               normalizeServeurLieList(job.serveurLie)[0],
                                             ) || (
-                                              <FaServer
+                                              <ServerIcon
                                                 style={{
                                                   fontSize: "1.25rem",
                                                   color: theme === "dark" ? "#9ca3af" : "#6b7280",
@@ -1186,7 +1186,7 @@ const BackupSummary = ({ data, config }) => {
                                             {getServerIcon(
                                               normalizeServeurLieList(job.serveurLie)[0],
                                             ) || (
-                                              <FaServer
+                                              <ServerIcon
                                                 style={{
                                                   fontSize: "1.25rem",
                                                   color: theme === "dark" ? "#9ca3af" : "#6b7280",
@@ -1206,7 +1206,7 @@ const BackupSummary = ({ data, config }) => {
                                         </div>
                                         <div className={styles.flowDestination}>
                                           <span className={styles.flowIcon}>
-                                            <FaServer
+                                            <ServerIcon
                                               style={{
                                                 fontSize: "1.25rem",
                                                 color: theme === "dark" ? "#9ca3af" : "#6b7280",
@@ -1223,7 +1223,7 @@ const BackupSummary = ({ data, config }) => {
                                         </div>
                                         <div className={styles.flowDestination}>
                                           <span className={styles.flowIcon}>
-                                            <FaServer
+                                            <ServerIcon
                                               style={{
                                                 fontSize: "1.25rem",
                                                 color: theme === "dark" ? "#9ca3af" : "#6b7280",
@@ -1689,7 +1689,7 @@ const BackupSummary = ({ data, config }) => {
                                           {getServerIcon(
                                             normalizeServeurLieList(job.serveurLie)[0],
                                           ) || (
-                                            <FaServer
+                                            <ServerIcon
                                               style={{
                                                 fontSize: "1.25rem",
                                                 color: theme === "dark" ? "#9ca3af" : "#6b7280",
@@ -1779,7 +1779,7 @@ const BackupSummary = ({ data, config }) => {
                                           {getServerIcon(
                                             normalizeServeurLieList(job.serveurLie)[0],
                                           ) || (
-                                            <FaServer
+                                            <ServerIcon
                                               style={{
                                                 fontSize: "1.25rem",
                                                 color: theme === "dark" ? "#9ca3af" : "#6b7280",
@@ -1799,7 +1799,7 @@ const BackupSummary = ({ data, config }) => {
                                       </div>
                                       <div className={styles.flowDestination}>
                                         <span className={styles.flowIcon}>
-                                          <FaServer
+                                          <ServerIcon
                                             style={{
                                               fontSize: "1.25rem",
                                               color: theme === "dark" ? "#9ca3af" : "#6b7280",
@@ -1816,7 +1816,7 @@ const BackupSummary = ({ data, config }) => {
                                       </div>
                                       <div className={styles.flowDestination}>
                                         <span className={styles.flowIcon}>
-                                          <FaServer
+                                          <ServerIcon
                                             style={{
                                               fontSize: "1.25rem",
                                               color: theme === "dark" ? "#9ca3af" : "#6b7280",

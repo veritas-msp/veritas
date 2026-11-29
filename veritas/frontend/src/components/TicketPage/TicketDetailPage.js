@@ -2,7 +2,6 @@ import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useSta
 import { useParams } from "react-router-dom";
 import { createPortal } from "react-dom";
 import { Icon } from "@iconify/react";
-import { FaPlus, FaTimes } from "react-icons/fa";
 import { toast } from "react-toastify";
 import {
   isTicketPlayModeEnabled,
@@ -184,6 +183,7 @@ import TicketKnowledgeSuggestions from "./TicketKnowledgeSuggestions";
 import SalesFormFieldValue from "./SalesFormFieldValue";
 import SuggestionAutocomplete from "../shared/SuggestionAutocomplete/SuggestionAutocomplete";
 import { ATTACHMENT_ACCEPT } from "./ticketAttachmentAccept";
+import { AddIcon, CloseIcon } from "../Misc/Icons/AppIcons";
 const CONTRACT_FACT_STATUS_CLASS = {
   active: fs.contractFact_active,
   expiring: fs.contractFact_expiring,
@@ -1050,7 +1050,7 @@ function buildTicketActivityLog(
       id: `created-${ticket.id}`,
       at: ticket.created_at,
       kind: "created",
-      icon: "mdi:ticket-plus-outline",
+      icon: "mdi:ticket-outline",
       label: copy.activity.created,
       actor: resolveActor(ticket.created_by),
       detail: ticket.title || "",
@@ -7064,7 +7064,7 @@ export default function TicketDetailPage({ onNavigate, ticketData, onTicketNavFa
                               disabled={isReadOnly}
                               aria-label={copy.formatRemoveTagAria(tag.label)}
                             >
-                              <FaTimes />
+                              <CloseIcon />
                             </button>
                           </span>
                         );
@@ -7099,7 +7099,7 @@ export default function TicketDetailPage({ onNavigate, ticketData, onTicketNavFa
                                 onClick={() => setTagAddOpen(true)}
                                 aria-label={copy.leftPane.tagAddAria}
                               >
-                                <FaPlus />
+                                <AddIcon />
                               </button>
                             </SmartTooltip>
                           )}

@@ -1,13 +1,13 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Icon } from "@iconify/react";
-import { FaTimes } from "react-icons/fa";
 import {
   buildCsvExportFieldOptions,
   getCsvExportGroupOrder,
   getDefaultCsvExportKeys,
 } from "./equipmentCsvExportFields";
 import styles from "./EquipmentCsvExportModal.module.css";
+import { CloseIcon } from "../Misc/Icons/AppIcons";
 
 const EMPTY_ARRAY = Object.freeze([]);
 
@@ -207,7 +207,7 @@ export default function EquipmentCsvExportModal({
             onClick={onClose}
             aria-label={copy.cancel}
           >
-            <FaTimes />
+            <CloseIcon />
           </button>
         </header>
 

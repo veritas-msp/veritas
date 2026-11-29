@@ -1,9 +1,9 @@
 import { createPortal } from "react-dom";
 import { Icon } from "@iconify/react";
-import { FaTimes } from "react-icons/fa";
 import { useCommonCopy } from "../../hooks/useCommonCopy";
 import { useAdminCommonCopy, useAdminModalCopy } from "../../hooks/useAdminCopy";
 import deleteStyles from "../EnterprisesPage/EnterpriseDeleteModal.module.css";
+import { CloseIcon } from "../Misc/Icons/AppIcons";
 export default function CollectorDeleteModal({
   open,
   collectorName,
@@ -48,7 +48,7 @@ export default function CollectorDeleteModal({
             disabled={saving}
             aria-label={commonCopy.close}
           >
-            <FaTimes />
+            <CloseIcon />
           </button>
         </header>
 

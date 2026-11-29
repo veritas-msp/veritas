@@ -1,7 +1,6 @@
 import React, { useState, useEffect, useLayoutEffect, useRef, useMemo, useCallback } from "react";
 import { useParams } from "react-router-dom";
 import { Icon } from "@iconify/react";
-import { FaPlus, FaTimes, FaChevronLeft, FaChevronRight } from "react-icons/fa";
 import { toast } from "react-toastify";
 import {
   fetchPrestataire,
@@ -48,6 +47,7 @@ import {
 } from "../../utils/detailPageCache";
 import { getListCache, LIST_CACHE_NS } from "../../utils/listPageCache";
 import CrmDetailPageSkeleton from "../EnterprisesPage/CrmDetailPageSkeleton";
+import { AddIcon, ChevronLeftIcon, ChevronRightIcon, CloseIcon } from "../Misc/Icons/AppIcons";
 
 function resolveInitialPrestataireCache(prestataireId, prestataireData) {
   if (!prestataireId) return null;
@@ -319,7 +319,7 @@ export default function PrestataireDetailPage({ onNavigate, prestataireData }) {
             disabled={page <= 1 || total === 0}
             aria-label={copy.activityPrevPage || "Page précédente"}
           >
-            <FaChevronLeft />
+            <ChevronLeftIcon />
           </button>
           <span className={equipStyles.paginationInfo}>
             {interpolate(copy.activityPageInfo || "Page {current} / {total}", {
@@ -334,7 +334,7 @@ export default function PrestataireDetailPage({ onNavigate, prestataireData }) {
             disabled={page >= totalPages || total === 0}
             aria-label={copy.activityNextPage || "Page suivante"}
           >
-            <FaChevronRight />
+            <ChevronRightIcon />
           </button>
         </div>
       </div>
@@ -825,7 +825,7 @@ export default function PrestataireDetailPage({ onNavigate, prestataireData }) {
                                             copy.activityClearSearchAria || "Effacer la recherche"
                                           }
                                         >
-                                          <FaTimes aria-hidden />
+                                          <CloseIcon aria-hidden />
                                         </button>
                                       ) : null}
                                     </div>
@@ -1084,7 +1084,7 @@ export default function PrestataireDetailPage({ onNavigate, prestataireData }) {
                         }}
                         aria-label={copy.editPrestataire}
                       >
-                        <FaPlus />
+                        <AddIcon />
                       </button>
                     ) : null
                   }
@@ -1205,7 +1205,7 @@ export default function PrestataireDetailPage({ onNavigate, prestataireData }) {
                         }}
                         aria-label={copy.editPrestataire}
                       >
-                        <FaPlus />
+                        <AddIcon />
                       </button>
                     ) : null
                   }

@@ -1,12 +1,16 @@
 import { useEffect, useState } from "react";
-import { TbReportAnalytics } from "react-icons/tb";
-import { FaSync, FaUpload, FaEthernet } from "react-icons/fa";
-import { IoServerSharp } from "react-icons/io5";
 import Icon from "@mdi/react";
 import { Icon as IconifyIcon } from "@iconify/react";
 import { mdiWeb, mdiWallFire, mdiWifiMarker, mdiBug } from "@mdi/js";
 import SmartTooltip from "../SmartTooltip";
 import styles from "./MonitoringHeader.module.css";
+import {
+  EthernetIcon,
+  RefreshIcon,
+  ReportIcon,
+  ServerAltIcon,
+  UploadIcon,
+} from "../Misc/Icons/AppIcons";
 const shortenSiteName = (siteName) => {
   if (!siteName) return siteName;
   return siteName.substring(0, 3).toUpperCase();
@@ -445,7 +449,7 @@ export default function MonitoringHeader({
                     className={styles.syncAllButton}
                     title="Sync Microsoft 365"
                   >
-                    <FaSync
+                    <RefreshIcon
                       style={{
                         animation: office365SyncLoading ? "spin 1s linear infinite" : "none",
                       }}
@@ -476,7 +480,7 @@ export default function MonitoringHeader({
                         : "Sync all mapped equipment with Check MK"
                     }
                   >
-                    <FaSync
+                    <RefreshIcon
                       style={{
                         animation: checkMKSyncInfo.isLoading ? "spin 1s linear infinite" : "none",
                       }}
@@ -498,7 +502,7 @@ export default function MonitoringHeader({
                     className={styles.syncAllButton}
                     title="Import a CSV file"
                   >
-                    <FaUpload />
+                    <UploadIcon />
                   </button>
                 </SmartTooltip>
               )}
@@ -640,13 +644,13 @@ function getModuleIcon(moduleName) {
     case "stockage":
       return (
         <span className={styles.moduleBtnIcon}>
-          <IoServerSharp color={iconColor} />
+          <ServerAltIcon color={iconColor} />
         </span>
       );
     case "switch":
       return (
         <span className={styles.moduleBtnIcon}>
-          <FaEthernet color={iconColor} />
+          <EthernetIcon color={iconColor} />
         </span>
       );
     case "antivirus":
@@ -695,7 +699,7 @@ function getModuleIcon(moduleName) {
     default:
       return (
         <span className={styles.moduleBtnIcon}>
-          <TbReportAnalytics />
+          <ReportIcon />
         </span>
       );
   }

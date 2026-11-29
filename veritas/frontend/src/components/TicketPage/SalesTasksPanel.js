@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Icon } from "@iconify/react";
-import { FaTimes } from "react-icons/fa";
+
 import { toast } from "react-toastify";
 import {
   DndContext,
@@ -50,6 +50,7 @@ import {
   MAX_TICKET_ATTACHMENT_BYTES,
   isAllowedTicketAttachmentExtension,
 } from "./ticketAttachmentAccept";
+import { CloseIcon } from "../Misc/Icons/AppIcons";
 
 const MAX_ATTACHMENT_BYTES = MAX_TICKET_ATTACHMENT_BYTES;
 
@@ -1278,7 +1279,7 @@ export default function SalesTasksPanel({
                 disabled={saving}
                 aria-label={copy.cancel}
               >
-                <FaTimes />
+                <CloseIcon />
               </button>
             </header>
 

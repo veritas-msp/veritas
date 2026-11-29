@@ -87,10 +87,7 @@ export function getLogActionDetails(log) {
     details?.kind === "rmm_agent_update_cancel"
   ) {
     return {
-      icon:
-        details?.kind === "rmm_agent_update_cancel"
-          ? "mdi:cloud-download-off-outline"
-          : "mdi:update",
+      icon: details?.kind === "rmm_agent_update_cancel" ? "mdi:cloud-off-outline" : "mdi:update",
       color: details?.kind === "rmm_agent_update_cancel" ? "#5c6b82" : "#2b5fab",
       label: "Agent RMM",
     };

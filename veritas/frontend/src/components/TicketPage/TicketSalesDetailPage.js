@@ -1,7 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { Icon } from "@iconify/react";
-import { FaPlus, FaTimes } from "react-icons/fa";
 import { toast } from "react-toastify";
 import layout from "../EnterprisesPage/EnterprisesPage.module.css";
 import {
@@ -83,6 +82,7 @@ import {
 } from "../../utils/salesTaskReportExport";
 import { usePlanningEventTypes } from "../PlanningPage/usePlanningEventTypes";
 import { getPlanningEventFormCopy } from "../PlanningPage/planningEventFormI18n";
+import { AddIcon, CloseIcon } from "../Misc/Icons/AppIcons";
 
 function normalizeStatus(status) {
   return status === "open" ? "new" : status;
@@ -285,7 +285,7 @@ function buildSalesActivityLog(ticket, users, contacts, detailCopy) {
       id: `created-${ticket.id}`,
       at: ticket.created_at,
       kind: "created",
-      icon: "mdi:ticket-plus-outline",
+      icon: "mdi:ticket-outline",
       label: detailCopy.activity.created,
       actor: resolveActor(ticket.created_by),
       detail: ticket.title || "",
@@ -2438,7 +2438,7 @@ export default function TicketSalesDetailPage({ onNavigate, ticketData }) {
                             color: "inherit",
                           }}
                         >
-                          <FaTimes />
+                          <CloseIcon />
                         </button>
                       ) : null}
                     </div>
@@ -2925,7 +2925,7 @@ export default function TicketSalesDetailPage({ onNavigate, ticketData }) {
                             disabled={tagBusy}
                             aria-label={copy.tags.remove}
                           >
-                            <FaTimes />
+                            <CloseIcon />
                           </button>
                         </span>
                       );
@@ -2940,7 +2940,7 @@ export default function TicketSalesDetailPage({ onNavigate, ticketData }) {
                           aria-label={copy.tags.add}
                           title={copy.tags.add}
                         >
-                          <FaPlus />
+                          <AddIcon />
                         </button>
                       </div>
                     ) : (

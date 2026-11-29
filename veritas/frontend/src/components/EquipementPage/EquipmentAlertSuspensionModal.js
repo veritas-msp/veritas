@@ -1,6 +1,5 @@
 import React, { useMemo } from "react";
 import { Icon } from "@iconify/react";
-import { FaTimes } from "react-icons/fa";
 import { useAppLocale } from "../../hooks/useAppGeneralSettings";
 import {
   formatAlertSettingsDateTime,
@@ -8,6 +7,7 @@ import {
   interpolate,
 } from "./equipmentDetailPageI18n";
 import styles from "./EquipmentAlertSuspensionModal.module.css";
+import { CloseIcon } from "../Misc/Icons/AppIcons";
 export default function EquipmentAlertSuspensionModal({ open, onClose, onNavigate, alert }) {
   const locale = useAppLocale();
   const copy = useMemo(() => getEquipmentDetailCopy(locale), [locale]);
@@ -40,7 +40,7 @@ export default function EquipmentAlertSuspensionModal({ open, onClose, onNavigat
             onClick={onClose}
             aria-label={modalCopy.close}
           >
-            <FaTimes />
+            <CloseIcon />
           </button>
         </header>
 

@@ -3,17 +3,18 @@ import { useTheme } from "../../../hooks/useTheme";
 import Icon from "@mdi/react";
 import { Icon as IconifyIcon } from "@iconify/react";
 import { mdiOfficeBuilding, mdiCertificate } from "@mdi/js";
-import { FaWifi } from "react-icons/fa";
-import { BsCpu } from "react-icons/bs";
-import { PiMemory, PiListMagnifyingGlassLight } from "react-icons/pi";
-import { TbClockUp } from "react-icons/tb";
-import {
-  MdOutlineWifiTetheringError,
-  MdOutlineNetworkCheck,
-  MdOutlineRouter,
-} from "react-icons/md";
 import { scoreToLetter, scoreToColor } from "../../../utils/gradeUtils";
 import styles from "./ServersSummaryCards.module.css";
+import {
+  CpuIcon,
+  MemoryIcon,
+  NetworkCheckIcon,
+  RouterIcon,
+  SearchListIcon,
+  UptimeIcon,
+  WifiAlertIcon,
+  WifiIcon,
+} from "../../Misc/Icons/AppIcons";
 const SERVICE_MAPPING = {
   CPU: "CPU",
   RAM: "RAM",
@@ -28,10 +29,10 @@ const SERVICE_LABELS = {
   UPTIME: "Uptime",
 };
 const SERVICE_ICONS = {
-  CPU: BsCpu,
-  RAM: PiMemory,
-  TRAFIC: MdOutlineRouter,
-  UPTIME: TbClockUp,
+  CPU: CpuIcon,
+  RAM: MemoryIcon,
+  TRAFIC: RouterIcon,
+  UPTIME: UptimeIcon,
 };
 const SCORE_LABELS = {
   A: "Excellente",
@@ -421,7 +422,7 @@ const WifiSummaryCards = ({ config, data, selectedSites = [] }) => {
                       <div className={styles.healthTitleRow}>
                         <div className={styles.serverTitleMayn}>
                           <h3 className={styles.serverName}>
-                            <FaWifi
+                            <WifiIcon
                               style={{
                                 marginRight: "0.5rem",
                                 fontSize: "1rem",
@@ -496,7 +497,7 @@ const WifiSummaryCards = ({ config, data, selectedSites = [] }) => {
                               {}
                               <div className={styles.compactStatsGrid2x2}>
                                 <div className={styles.compactStatCard}>
-                                  <PiListMagnifyingGlassLight size="1.5rem" color="#6b7280" />
+                                  <SearchListIcon size="1.5rem" color="#6b7280" />
                                   <span className={styles.compactStatValueNeutral}>
                                     {servicesCount}
                                   </span>
@@ -504,12 +505,12 @@ const WifiSummaryCards = ({ config, data, selectedSites = [] }) => {
                                 <div className={styles.compactStatCard}>
                                   {eventsCount && eventsCount > 0 ? (
                                     <div className={styles.eventsBadge}>
-                                      <MdOutlineWifiTetheringError size="1.5rem" color="#ef4444" />
+                                      <WifiAlertIcon size="1.5rem" color="#ef4444" />
                                       <span className={styles.eventsCount}>{eventsCount}</span>
                                     </div>
                                   ) : (
                                     <div className={styles.eventsBadge}>
-                                      <MdOutlineWifiTetheringError size="1.5rem" color="#6b7280" />
+                                      <WifiAlertIcon size="1.5rem" color="#6b7280" />
                                       <span
                                         className={`${styles.eventsCount} ${styles.eventsCountZero}`}
                                       >
@@ -519,7 +520,7 @@ const WifiSummaryCards = ({ config, data, selectedSites = [] }) => {
                                   )}
                                 </div>
                                 <div className={styles.compactStatCard}>
-                                  <MdOutlineNetworkCheck size="1.5rem" color="#6b7280" />
+                                  <NetworkCheckIcon size="1.5rem" color="#6b7280" />
                                   <span
                                     className={
                                       availabilityValue !== null && availabilityValue < 99
@@ -538,7 +539,7 @@ const WifiSummaryCards = ({ config, data, selectedSites = [] }) => {
                               <div className={styles.modulesSummary}>
                                 <div className={styles.modulesSummaryList}>
                                   {serviceMetrics.map((service) => {
-                                    const ServiceIcon = SERVICE_ICONS[service.service] || FaWifi;
+                                    const ServiceIcon = SERVICE_ICONS[service.service] || WifiIcon;
                                     return (
                                       <div
                                         key={`${wifiName}-${service.label}`}

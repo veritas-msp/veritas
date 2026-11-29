@@ -1,7 +1,6 @@
 import { useState, useEffect, useMemo } from "react";
 import React from "react";
 import { Icon } from "@iconify/react";
-import { FaPlus, FaTrash, FaEdit, FaCheck, FaEnvelope } from "react-icons/fa";
 import { toast } from "react-toastify";
 import {
   DndContext,
@@ -35,6 +34,7 @@ import styles from "./CampaignSteps.module.css";
 import { useAppLocale } from "../../hooks/useAppGeneralSettings";
 import { getCyberModalsCopy } from "./cyberModalsI18n";
 import { getCampaignDetailCopy } from "./campaignDetailI18n";
+import { AddIcon, CheckIcon, EditIcon, MailIcon, TrashIcon } from "../Misc/Icons/AppIcons";
 const COMMUNICATION_STEP_NAMES = new Set([
   "Communication orale puis écrite au client",
   "Oral then written communication to the client",
@@ -116,7 +116,7 @@ function SortableStepItem({
           title={step.completed ? stepsCopy.markUndone : stepsCopy.markDone}
           aria-label={step.completed ? stepsCopy.markUndone : stepsCopy.markDone}
         >
-          <FaCheck />
+          <CheckIcon />
         </button>
         <div className={styles.taskMain}>
           <span className={styles.taskTitle}>{step.name}</span>
@@ -153,7 +153,7 @@ function SortableStepItem({
               title={stepsCopy.sendEmail}
               aria-label={stepsCopy.sendEmail}
             >
-              <FaEnvelope />
+              <MailIcon />
             </button>
           ) : null}
           <button
@@ -163,7 +163,7 @@ function SortableStepItem({
             title={stepsCopy.edit}
             aria-label={stepsCopy.edit}
           >
-            <FaEdit />
+            <EditIcon />
           </button>
           <button
             type="button"
@@ -172,7 +172,7 @@ function SortableStepItem({
             title={stepsCopy.delete}
             aria-label={stepsCopy.delete}
           >
-            <FaTrash />
+            <TrashIcon />
           </button>
         </div>
       </article>
@@ -462,7 +462,7 @@ export default function CampaignSteps({
         <div className={styles.stepsBlockHeader}>
           <h3 className={styles.groupTitle}>{stepsCopy.title}</h3>
           <button className={styles.addButton} onClick={handleAdd} title={stepsCopy.add}>
-            <FaPlus />
+            <AddIcon />
           </button>
         </div>
       )}
@@ -473,7 +473,7 @@ export default function CampaignSteps({
             <span className={styles.cardTitleText}>{stepsCopy.title}</span>
           </div>
           <button className={styles.addButton} onClick={handleAdd} title={stepsCopy.add}>
-            <FaPlus />
+            <AddIcon />
           </button>
         </div>
       )}

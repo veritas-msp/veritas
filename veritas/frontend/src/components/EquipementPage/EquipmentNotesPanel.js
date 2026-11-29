@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Icon } from "@iconify/react";
-import { FaPencilAlt, FaPlus } from "react-icons/fa";
 import { toast } from "react-toastify";
 import {
   addEquipmentNote,
@@ -21,6 +20,7 @@ import {
 import EquipmentNoteModal from "./EquipmentNoteModal";
 import EquipmentEmptyState from "./EquipmentEmptyState";
 import styles from "./EquipmentNotesPanel.module.css";
+import { AddIcon, EditIcon } from "../Misc/Icons/AppIcons";
 
 function formatNoteDate(value, locale) {
   if (!value) return "-";
@@ -249,7 +249,7 @@ export default function EquipmentNotesPanel({
                       onClick={() => openEditModal(note)}
                       aria-label={notesCopy.editNoteAria}
                     >
-                      <FaPencilAlt />
+                      <EditIcon />
                     </button>
                   </SmartTooltip>
                   <SmartTooltip content={notesCopy.deleteNote}>
@@ -314,7 +314,7 @@ export default function EquipmentNotesPanel({
                     }}
                     aria-label={notesCopy.addNote}
                   >
-                    <FaPlus />
+                    <AddIcon />
                   </button>
                 </SmartTooltip>
               ) : null
@@ -344,7 +344,7 @@ export default function EquipmentNotesPanel({
           onClick={openCreateModal}
           disabled={!equipmentId}
         >
-          <FaPlus aria-hidden />
+          <AddIcon aria-hidden />
           {notesCopy.addNote}
         </button>
       </div>

@@ -1,9 +1,9 @@
 import React, { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Icon } from "@iconify/react";
-import { FaTimes } from "react-icons/fa";
 import { useCommonCopy } from "../../hooks/useCommonCopy";
 import styles from "./TicketInsertLinkModal.module.css";
+import { CloseIcon } from "../Misc/Icons/AppIcons";
 
 export function normalizeHttpUrl(rawValue) {
   const raw = String(rawValue || "").trim();
@@ -134,7 +134,7 @@ export default function TicketInsertLinkModal({ open, copy, initialText = "", on
             onClick={onClose}
             aria-label={commonCopy.close}
           >
-            <FaTimes />
+            <CloseIcon />
           </button>
         </div>
         <form className={styles.form} onSubmit={handleSubmit}>

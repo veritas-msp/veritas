@@ -1,6 +1,5 @@
 import React, { useState, useEffect, useCallback, useRef, useMemo } from "react";
 import { useTheme } from "../../../hooks/useTheme";
-import { FaSync, FaGlobe } from "react-icons/fa";
 import { Icon as IconifyIcon } from "@iconify/react";
 import { toast } from "react-toastify";
 import styles from "./NDD.module.css";
@@ -8,6 +7,7 @@ import commonStyles from "./ModuleCommon.module.css";
 import API_BASE_URL from "../../../config";
 import { fetchOvhDomainDetails } from "../../../api/clientOvh";
 import { isOvhManagedDomain, normalizeDomainItem } from "../../EnterprisesPage/domainSolutionUtils";
+import { GlobeIcon, RefreshIcon } from "../../Misc/Icons/AppIcons";
 const toastOptions = {
   position: "bottom-right",
   autoClose: 3000,
@@ -338,7 +338,7 @@ const NDD = ({ config, setConfig, data, setData, onSyncAllCheckMKReady }) => {
                         boxShadow: "0 2px 8px rgba(0, 0, 0, 0.15)",
                       }}
                     >
-                      <FaSync
+                      <RefreshIcon
                         style={{
                           animation: "spin 1s linear infinite",
                           fontSize: "0.75rem",
@@ -357,7 +357,7 @@ const NDD = ({ config, setConfig, data, setData, onSyncAllCheckMKReady }) => {
                                 marginRight: "0.5rem",
                               }}
                             >
-                              <FaGlobe
+                              <GlobeIcon
                                 style={{
                                   fontSize: "1.75rem",
                                   color: theme === "dark" ? "#d1d5db" : "#000000",

@@ -2,7 +2,6 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } fr
 import { createPortal } from "react-dom";
 import { useNavigate, useOutletContext } from "react-router-dom";
 import { Icon } from "@iconify/react";
-import { FaTimes } from "react-icons/fa";
 import { toast } from "react-toastify";
 import {
   addPortalTicketComment,
@@ -51,6 +50,7 @@ import {
 import pageStyles from "./ClientPortalPages.module.css";
 import MspPageHero from "../Misc/MspPageHero/MspPageHero";
 import TicketCreateWizard from "../TicketPage/TicketCreateWizard";
+import { CloseIcon } from "../Misc/Icons/AppIcons";
 const TIP_ICONS = [
   "mdi:text-box-search-outline",
   "mdi:alert-circle-outline",
@@ -1968,7 +1968,7 @@ export default function ClientTicketCreatePage() {
                   disabled={submitting}
                   aria-label={copy.common.close}
                 >
-                  <FaTimes />
+                  <CloseIcon />
                 </button>
               </div>
 

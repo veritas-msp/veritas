@@ -1,16 +1,14 @@
 import { useState, useCallback, useEffect, useMemo } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { FaSearch, FaTimes } from "react-icons/fa";
 import { Icon as IconifyIcon } from "@iconify/react";
 import Icon from "@mdi/react";
 import { mdiWeb, mdiWallFire, mdiWifiMarker, mdiBug } from "@mdi/js";
-import { FaEthernet } from "react-icons/fa";
-import { IoServerSharp } from "react-icons/io5";
 import { fetchMonitoringDocuments } from "../../../api/monitoringDocuments";
 import SharedSortIcon from "../../Misc/SortableHeader/SortIcon";
 import { UiKitCrmListToolbar } from "../../UiKit";
 import styles from "./MonitoringHome.module.css";
 import { cycleSortState } from "../../Misc/SortableHeader/cycleSortState";
+import { CloseIcon, EthernetIcon, SearchIcon, ServerAltIcon } from "../../Misc/Icons/AppIcons";
 export default function MonitoringPage({
   clients = [],
   onNewDocument,
@@ -110,12 +108,12 @@ export default function MonitoringPage({
       case "serveurs":
         return <IconifyIcon icon="mingcute:server-fill" width={size} height={size} />;
       case "stockage":
-        return <IoServerSharp size={size} />;
+        return <ServerAltIcon size={size} />;
       case "firewalls":
       case "firewall":
         return <Icon path={mdiWallFire} size={size} />;
       case "switch":
-        return <FaEthernet size={size} />;
+        return <EthernetIcon size={size} />;
       case "wifi":
       case "bornewifi":
         return <Icon path={mdiWifiMarker} size={size} />;
@@ -370,7 +368,7 @@ export default function MonitoringPage({
         {!sidebarCollapsed && (
           <div className={styles.filterSection}>
             <div className={styles.sidebarSearchBox}>
-              <FaSearch className={styles.sidebarSearchIcon} />
+              <SearchIcon className={styles.sidebarSearchIcon} />
               <input
                 type="text"
                 placeholder="Search for a report..."
@@ -387,7 +385,7 @@ export default function MonitoringPage({
                   onClick={() => setSearchTerm("")}
                   className={styles.sidebarClearButton}
                 >
-                  <FaTimes />
+                  <CloseIcon />
                 </button>
               )}
             </div>
@@ -679,7 +677,7 @@ export default function MonitoringPage({
                   onClick={() => setShowCreateModal(false)}
                   title="Close"
                 >
-                  <FaTimes />
+                  <CloseIcon />
                 </button>
               </div>
               <div className={styles.modalBody}>

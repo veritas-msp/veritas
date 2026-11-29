@@ -1,13 +1,13 @@
 import { useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 import { Icon } from "@iconify/react";
-import { FaTimes, FaTrash } from "react-icons/fa";
 import layout from "../EnterprisesPage/EnterpriseFormModal.module.css";
 import exclusionStyles from "./TicketExclusionModal.module.css";
 import styles from "./TicketReminderModal.module.css";
 import { buildReminderFormDefaults } from "../../utils/ticketReminderEvent";
 import { useAppLocale } from "../../hooks/useAppGeneralSettings";
 import { getTicketReminderModalCopy } from "./ticketReminderModalI18n";
+import { CloseIcon, TrashIcon } from "../Misc/Icons/AppIcons";
 export default function TicketReminderModal({
   open,
   ticket,
@@ -72,7 +72,7 @@ export default function TicketReminderModal({
             disabled={saving || deleting}
             aria-label={copy.closeAria}
           >
-            <FaTimes />
+            <CloseIcon />
           </button>
         </header>
 
@@ -198,7 +198,7 @@ export default function TicketReminderModal({
                   onClick={() => onDelete?.()}
                   disabled={saving || deleting}
                 >
-                  <FaTrash />
+                  <TrashIcon />
                   {deleting ? copy.busy : copy.delete}
                 </button>
               ) : null}

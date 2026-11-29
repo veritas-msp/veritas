@@ -1,5 +1,5 @@
 import React, { useEffect, useState, useCallback, useRef } from "react";
-import { FaSync, FaExclamationCircle, FaLink } from "react-icons/fa";
+
 import Icon from "@mdi/react";
 import { mdiNas, mdiServerNetworkOutline, mdiHarddisk, mdiVhs } from "@mdi/js";
 import { Icon as IconifyIcon } from "@iconify/react";
@@ -11,6 +11,8 @@ import { toast } from "react-toastify";
 import { scoreToLetter, scoreToColor, letterToScore } from "../../../utils/gradeUtils";
 import LetterScale from "../common/LetterScale";
 import CheckMKMappingModal from "../../AdminPage/MonitoringClientSkeleton/ClientSteps/CheckMKMappingModal";
+import { AlertCircleIcon, LinkIcon, RefreshIcon } from "../../Misc/Icons/AppIcons";
+
 const toastOptions = {
   position: "bottom-right",
   autoClose: 3000,
@@ -1729,7 +1731,7 @@ const Storage = ({ config, setConfig, data, setData, onSyncAllCheckMKReady }) =>
                                                       </div>
                                                     ) : loadingCheckMK[storage.nom] ? (
                                                       <div className={styles.loadingRow}>
-                                                        <FaSync
+                                                        <RefreshIcon
                                                           className={styles.loadingIconSmall}
                                                         />
                                                         Loading...
@@ -1818,7 +1820,7 @@ const Storage = ({ config, setConfig, data, setData, onSyncAllCheckMKReady }) =>
                                                       </div>
                                                     ) : loadingCheckMK[storage.nom] ? (
                                                       <div className={styles.loadingRow}>
-                                                        <FaSync
+                                                        <RefreshIcon
                                                           className={styles.loadingIconSmall}
                                                         />
                                                         Loading...
@@ -1904,7 +1906,7 @@ const Storage = ({ config, setConfig, data, setData, onSyncAllCheckMKReady }) =>
                                                       </div>
                                                     ) : loadingCheckMK[storage.nom] ? (
                                                       <div className={styles.loadingRow}>
-                                                        <FaSync
+                                                        <RefreshIcon
                                                           className={styles.loadingIconSmall}
                                                         />
                                                         Loading...
@@ -2398,7 +2400,7 @@ const Storage = ({ config, setConfig, data, setData, onSyncAllCheckMKReady }) =>
                             {}
                             <div className={styles.viewTabsContainer}>
                               {hasWarningOrCritical(storage.nom) && (
-                                <FaExclamationCircle className={styles.problemIcon} />
+                                <AlertCircleIcon className={styles.problemIcon} />
                               )}
                               <button
                                 onClick={() => {
@@ -3294,7 +3296,7 @@ const Storage = ({ config, setConfig, data, setData, onSyncAllCheckMKReady }) =>
                               : "Map with CheckMK";
                           })()}
                         >
-                          <FaLink width={16} height={16} />
+                          <LinkIcon width={16} height={16} />
                           {(() => {
                             const mapping = editingStorage.id
                               ? getCheckMKMapping(editingStorage.id)

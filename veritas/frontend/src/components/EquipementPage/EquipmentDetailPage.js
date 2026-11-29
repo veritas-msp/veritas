@@ -1,7 +1,6 @@
 import React, { useState, useEffect, useLayoutEffect, useRef, useMemo, useCallback } from "react";
 import { Icon } from "@iconify/react";
 import { toast } from "react-toastify";
-import { FaTimes, FaPlus, FaCamera } from "react-icons/fa";
 import styles from "./EquipmentDetailPage.module.css";
 import enterpriseDetailStyles from "../EnterprisesPage/EnterpriseDetailPage.module.css";
 import SmartTooltip from "../SmartTooltip";
@@ -142,6 +141,7 @@ import {
   writeEquipmentDetailUiScroll,
   flushEquipmentDetailUiScroll,
 } from "../../utils/equipmentDetailUiState";
+import { AddIcon, CameraIcon, CloseIcon } from "../Misc/Icons/AppIcons";
 const CheckMKMappingModal = EquipmentMappingModal;
 
 export default function EquipmentDetailPage({
@@ -2378,7 +2378,7 @@ export default function EquipmentDetailPage({
                                 onClick={() => handleRemoveEquipmentTag(tag.id)}
                                 aria-label={interpolate(copy.hero.removeTag, { label: tag.label })}
                               >
-                                <FaTimes />
+                                <CloseIcon />
                               </button>
                             ) : null}
                           </span>
@@ -2392,7 +2392,7 @@ export default function EquipmentDetailPage({
                                 onClick={() => setEquipmentTagModalOpen(true)}
                                 aria-label={copy.hero.addTag}
                               >
-                                <FaPlus />
+                                <AddIcon />
                               </button>
                             </SmartTooltip>
                           </span>
@@ -3301,7 +3301,7 @@ export default function EquipmentDetailPage({
           <div className={styles.modalContent} onClick={(e) => e.stopPropagation()}>
             <div className={styles.modalHeader}>
               <h2 className={styles.modalTitle}>
-                <FaCamera className={styles.modalIcon} />
+                <CameraIcon className={styles.modalIcon} />
                 Ajout de photo
               </h2>
               <button
@@ -3309,7 +3309,7 @@ export default function EquipmentDetailPage({
                 onClick={() => setPhotoModalOpen(false)}
                 title="Close"
               >
-                <FaTimes />
+                <CloseIcon />
               </button>
             </div>
             <div className={styles.modalBody}>
@@ -3477,7 +3477,7 @@ export default function EquipmentDetailPage({
           >
             <div className={styles.modalHeader}>
               <h2 className={styles.modalTitle}>
-                <Icon icon="mdi:harddisk-multiple" className={styles.modalIcon} />
+                <Icon icon="mdi:harddisk" className={styles.modalIcon} />
                 Manage LUNs
               </h2>
               <button
@@ -3485,7 +3485,7 @@ export default function EquipmentDetailPage({
                 onClick={() => setLunsModalOpen(false)}
                 title="Close"
               >
-                <FaTimes />
+                <CloseIcon />
               </button>
             </div>
             <div
@@ -3762,7 +3762,7 @@ export default function EquipmentDetailPage({
                 onClick={() => setLicensesModalOpen(false)}
                 title="Close"
               >
-                <FaTimes />
+                <CloseIcon />
               </button>
             </div>
             <div

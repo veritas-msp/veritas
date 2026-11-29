@@ -1,9 +1,9 @@
 import { createPortal } from "react-dom";
 import { Icon } from "@iconify/react";
-import { FaTimes } from "react-icons/fa";
 import layout from "../EnterprisesPage/EnterpriseFormModal.module.css";
 import formStyles from "./IngestionRuleFormModal.module.css";
 import styles from "./RmmEnrollmentTokenCreatedModal.module.css";
+import { CloseIcon } from "../Misc/Icons/AppIcons";
 export default function RmmEnrollmentTokenCreatedModal({ open, copy, token, onClose, onCopy }) {
   const tc = copy.tokenCreated;
   if (!open || !token) return null;
@@ -39,7 +39,7 @@ export default function RmmEnrollmentTokenCreatedModal({ open, copy, token, onCl
             onClick={onClose}
             aria-label={copy.common.close}
           >
-            <FaTimes />
+            <CloseIcon />
           </button>
         </header>
 

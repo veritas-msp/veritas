@@ -1,8 +1,8 @@
 import { useEffect } from "react";
 import { createPortal } from "react-dom";
 import { Icon } from "@iconify/react";
-import { FaTimes } from "react-icons/fa";
 import styles from "./BackupAddChoiceModal.module.css";
+import { CloseIcon } from "../Misc/Icons/AppIcons";
 
 export default function BackupAddChoiceModal({
   open,
@@ -54,7 +54,7 @@ export default function BackupAddChoiceModal({
             </div>
           </div>
           <button type="button" className={styles.closeBtn} onClick={onClose} aria-label="Fermer">
-            <FaTimes />
+            <CloseIcon />
           </button>
         </header>
 

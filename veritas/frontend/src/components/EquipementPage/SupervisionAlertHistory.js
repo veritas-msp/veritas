@@ -1,6 +1,6 @@
 import { Fragment, useEffect, useMemo, useState } from "react";
 import { Icon } from "@iconify/react";
-import { FaChevronLeft, FaChevronRight } from "react-icons/fa";
+
 import { toast } from "react-toastify";
 import { UiKitCrmListToolbar, UiKitEmptyState, UiKitScrollFadeShell } from "../UiKit";
 import { cycleSortState } from "../Misc/SortableHeader/cycleSortState";
@@ -21,6 +21,7 @@ import { useDefaultPageSize } from "../../hooks/useDefaultPageSize";
 import layout from "../EnterprisesPage/EnterprisesPage.module.css";
 import { sanitizeSupervisionAlertTitle } from "./supervisionQueueUtils";
 import styles from "./SupervisionAlertHistory.module.css";
+import { ChevronLeftIcon, ChevronRightIcon } from "../Misc/Icons/AppIcons";
 
 const DOMAIN_ICONS = {
   devices: "mdi:radar",
@@ -902,7 +903,7 @@ export default function SupervisionAlertHistory({
                     disabled={currentPage <= 1}
                     aria-label={common.prevPage}
                   >
-                    <FaChevronLeft />
+                    <ChevronLeftIcon />
                   </button>
                 </SmartTooltip>
                 <span className={layout.paginationInfo}>
@@ -916,7 +917,7 @@ export default function SupervisionAlertHistory({
                     disabled={currentPage >= totalPages}
                     aria-label={common.nextPage}
                   >
-                    <FaChevronRight />
+                    <ChevronRightIcon />
                   </button>
                 </SmartTooltip>
               </div>

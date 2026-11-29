@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Icon } from "@iconify/react";
-import { FaChevronLeft, FaChevronRight } from "react-icons/fa";
 import {
   UiKitCrmListToolbar,
   UiKitEmptyState,
@@ -26,6 +25,7 @@ import {
 } from "../../utils/ticketSatisfactionUi";
 import { getTicketPageCopy } from "./ticketPageI18n";
 import { cycleSortState } from "../Misc/SortableHeader/cycleSortState";
+import { ChevronLeftIcon, ChevronRightIcon } from "../Misc/Icons/AppIcons";
 
 const LOCALE_BCP47 = {
   fr: "fr-FR",
@@ -378,7 +378,7 @@ export default function TicketSatisfactionsPanel({
                     onClick={() => setCurrentPage((page) => Math.max(1, page - 1))}
                     aria-label={sp.prevPageAria}
                   >
-                    <FaChevronLeft />
+                    <ChevronLeftIcon />
                   </button>
                   <span className={layout.paginationInfo}>
                     {interpolate(sp.pageInfo || "Page {page} / {total} · {count}", {
@@ -394,7 +394,7 @@ export default function TicketSatisfactionsPanel({
                     onClick={() => setCurrentPage((page) => Math.min(totalPages, page + 1))}
                     aria-label={sp.nextPageAria}
                   >
-                    <FaChevronRight />
+                    <ChevronRightIcon />
                   </button>
                 </div>
               </div>

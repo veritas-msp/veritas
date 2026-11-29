@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Icon } from "@iconify/react";
-import { FaPlus, FaTrash } from "react-icons/fa";
 import { toast } from "react-toastify";
 import { getCampaignSteps, updateClientCampaign } from "../../api/campaigns";
 import { useAuthContext } from "../../contexts/AuthContext";
@@ -9,6 +8,7 @@ import enterpriseStyles from "../EnterprisesPage/EnterpriseDetailPage.module.css
 import { formatCampaignDetail } from "./campaignDetailI18n";
 import CampaignSteps from "./CampaignSteps";
 import styles from "./CampaignManagementPanel.module.css";
+import { AddIcon, TrashIcon } from "../Misc/Icons/AppIcons";
 
 function normalizeManagement(raw) {
   const base = raw && typeof raw === "object" && !Array.isArray(raw) ? raw : {};
@@ -234,7 +234,7 @@ export default function CampaignManagementPanel({
                 onClick={handleAddTime}
                 disabled={saving}
               >
-                <FaPlus aria-hidden />
+                <AddIcon aria-hidden />
                 {mgmt.addTime}
               </button>
             </div>
@@ -264,7 +264,7 @@ export default function CampaignManagementPanel({
                       aria-label={mgmt.deleteTime}
                       title={mgmt.deleteTime}
                     >
-                      <FaTrash />
+                      <TrashIcon />
                     </button>
                   </li>
                 ))

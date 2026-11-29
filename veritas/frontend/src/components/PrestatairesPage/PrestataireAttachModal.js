@@ -1,12 +1,12 @@
 import { useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 import { Icon } from "@iconify/react";
-import { FaTimes } from "react-icons/fa";
 import { useAppLocale } from "../../hooks/useAppGeneralSettings";
 import { interpolate } from "../../i18n/translate";
 import { getPrestataireDetailCopy } from "./prestataireDetailI18n";
 import formStyles from "../EnterprisesPage/EnterpriseFormModal.module.css";
 import styles from "../ContactsPage/ContactCompanyModal.module.css";
+import { CloseIcon } from "../Misc/Icons/AppIcons";
 
 function formatContactPreview(row) {
   const contacts = Array.isArray(row?.contacts) ? row.contacts : [];
@@ -105,7 +105,7 @@ export default function PrestataireAttachModal({
             disabled={saving}
             aria-label={copy.close}
           >
-            <FaTimes />
+            <CloseIcon />
           </button>
         </header>
 

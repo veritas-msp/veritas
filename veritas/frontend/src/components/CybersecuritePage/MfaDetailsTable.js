@@ -1,7 +1,6 @@
 import { useState, useEffect, useCallback, useMemo } from "react";
 import React from "react";
 import { Icon } from "@iconify/react";
-import { FaCheck, FaTimes, FaSearch } from "react-icons/fa";
 import { getClientMfaDetails } from "../../api/clientOffice365";
 import styles from "./MfaDetailsTable.module.css";
 import SortIcon from "../Misc/SortableHeader/SortIcon";
@@ -15,6 +14,7 @@ import {
   userHasMfa,
   userIsAdmin,
 } from "../ServicePage/mfaDetailsUtils";
+import { CheckIcon, CloseIcon, SearchIcon } from "../Misc/Icons/AppIcons";
 export default function MfaDetailsTable({
   clientId,
   onUpdate,
@@ -61,7 +61,7 @@ export default function MfaDetailsTable({
     },
     {
       pattern: /sharepoint\s*administrator/i,
-      icon: "mdi:sharepoint",
+      icon: "mdi:microsoft-sharepoint",
       label: "SharePoint Administrator",
     },
     {
@@ -516,7 +516,7 @@ export default function MfaDetailsTable({
       <div className={styles.serviceAccountsLeft}>
         <div className={styles.serviceAccountsSearchContainer}>
           <div className={styles.serviceAccountsSearchBox}>
-            <FaSearch className={styles.serviceAccountsSearchIcon} />
+            <SearchIcon className={styles.serviceAccountsSearchIcon} />
             <input
               type="search"
               name="mfa-user-filter"
@@ -546,7 +546,7 @@ export default function MfaDetailsTable({
                 }}
                 aria-label="Clear"
               >
-                <FaTimes />
+                <CloseIcon />
               </button>
             )}
           </div>
@@ -743,7 +743,7 @@ export default function MfaDetailsTable({
                   </td>
                   <td>
                     {userIsAdmin(user) ? (
-                      <FaCheck
+                      <CheckIcon
                         style={{
                           color: "#10b981",
                           fontSize: "1rem",
@@ -751,7 +751,7 @@ export default function MfaDetailsTable({
                         title={tableCopy.isAdminTooltip}
                       />
                     ) : (
-                      <FaTimes
+                      <CloseIcon
                         style={{
                           color: "var(--text-muted, #9ca3af)",
                           fontSize: "1rem",
@@ -762,7 +762,7 @@ export default function MfaDetailsTable({
                   </td>
                   <td>
                     {hasRealMfaMethods(user) ? (
-                      <FaCheck
+                      <CheckIcon
                         style={{
                           color: "#10b981",
                           fontSize: "1rem",
@@ -770,7 +770,7 @@ export default function MfaDetailsTable({
                         title={tableCopy.mfaEnabledTooltip}
                       />
                     ) : (
-                      <FaTimes
+                      <CloseIcon
                         style={{
                           color: "#ef4444",
                           fontSize: "1rem",

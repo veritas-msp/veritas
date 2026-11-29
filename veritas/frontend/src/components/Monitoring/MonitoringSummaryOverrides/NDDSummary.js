@@ -1,7 +1,7 @@
 import React, { useMemo } from "react";
 import { useTheme } from "../../../hooks/useTheme";
-import { FaGlobe } from "react-icons/fa";
 import styles from "./NDDSummary.module.css";
+import { GlobeIcon } from "../../Misc/Icons/AppIcons";
 const NDDSummary = ({ data, config }) => {
   const { theme } = useTheme();
   const domaines = config?.client?.equipements?.NDD || [];
@@ -150,7 +150,7 @@ const NDDSummary = ({ data, config }) => {
                                 marginRight: "0.5rem",
                               }}
                             >
-                              <FaGlobe
+                              <GlobeIcon
                                 style={{
                                   fontSize: "1.75rem",
                                   color: theme === "dark" ? "#d1d5db" : "#000000",

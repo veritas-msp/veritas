@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { FaChevronLeft, FaChevronRight } from "react-icons/fa";
 import { formatPageInfo } from "../../i18n/commonI18n";
 import { useAppLocale } from "../../hooks/useAppGeneralSettings";
 import { useCommonCopy } from "../../hooks/useCommonCopy";
@@ -10,6 +9,7 @@ import { UiKitEmptyState, UiKitTable, uiKitTableStyles as tableKit } from "../Ui
 import { MonitoringStepSearchBar } from "../RapportPage/monitoring/MonitoringStepLayout";
 import equipStyles from "../EquipementPage/EquipmentPage.module.css";
 import styles from "./AntivirusOverviewModal.module.css";
+import { ChevronLeftIcon, ChevronRightIcon } from "../Misc/Icons/AppIcons";
 
 const EMPTY_ROWS = [];
 
@@ -301,7 +301,7 @@ export default function SolutionOverviewDataTable({
               disabled={currentPage <= 1 || sortedRows.length === 0}
               aria-label={common.prevPage}
             >
-              <FaChevronLeft />
+              <ChevronLeftIcon />
             </button>
           </SmartTooltip>
           <span className={equipStyles.paginationInfo}>
@@ -319,7 +319,7 @@ export default function SolutionOverviewDataTable({
               disabled={currentPage >= totalPages || sortedRows.length === 0}
               aria-label={common.nextPage}
             >
-              <FaChevronRight />
+              <ChevronRightIcon />
             </button>
           </SmartTooltip>
         </div>

@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react";
 import { Icon } from "@iconify/react";
-import { FaTimes } from "react-icons/fa";
 import {
   IGNORE_REASON_IDS,
   extractAlertServiceMeta,
@@ -8,6 +7,7 @@ import {
   toDatetimeLocalValue,
 } from "./supervisionTriageUtils";
 import styles from "./SupervisionTriageModals.module.css";
+import { CloseIcon } from "../Misc/Icons/AppIcons";
 
 function defaultCustomUntil() {
   const d = new Date();
@@ -100,7 +100,7 @@ export default function SupervisionIgnoreModal({
             disabled={busy}
             aria-label={t.cancel || "Cancel"}
           >
-            <FaTimes />
+            <CloseIcon />
           </button>
         </header>
 

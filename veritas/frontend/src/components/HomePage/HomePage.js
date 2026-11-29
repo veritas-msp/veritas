@@ -60,8 +60,11 @@ export default function HomePage({ onNavigate, isCommunity = false }) {
         })
         .catch((err) => {
           if (err.name === "AbortError") return;
-          setLoadError(err.message || copy.errorLoad);
           if (!soft) setDashboard(null);
+          // No right to the summary (home page access off): show the page without it.
+          if (err.status === 403) return;
+          console.warn("[home] Dashboard failed to load:", err.message);
+          setLoadError(copy.errorLoad);
         })
         .finally(() => {
           if (abortRef.current !== controller) return;

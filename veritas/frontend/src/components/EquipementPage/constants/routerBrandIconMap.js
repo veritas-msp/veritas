@@ -13,7 +13,7 @@ const ROUTER_SPECIFIC_ICON_MAP = {
   },
   Peplink: {
     type: "iconify",
-    icon: "simple-icons:peplink",
+    icon: "mdi:router-network",
   },
   Cradlepoint: {
     type: "iconify",

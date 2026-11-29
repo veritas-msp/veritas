@@ -1,6 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { Icon } from "@iconify/react";
-import { FaChevronLeft, FaChevronRight } from "react-icons/fa";
 import { fetchMonitoringDocuments } from "../../api/monitoringDocuments";
 import { useCommonCopy } from "../../hooks/useCommonCopy";
 import { interpolate } from "../../i18n/translate";
@@ -15,6 +14,7 @@ import SmartTooltip from "../SmartTooltip";
 import { getReportTypeLabel } from "./rapportPageI18n";
 import { resolveReportTypeIdFromDocument } from "./reportDocumentUtils";
 import styles from "./RapportSavedDocuments.module.css";
+import { ChevronLeftIcon, ChevronRightIcon } from "../Misc/Icons/AppIcons";
 
 const PAGE_SIZE_OPTIONS = [10, 25, 50, 100];
 
@@ -289,7 +289,7 @@ export default function RapportSavedDocuments({ copy, onEditDocument, refreshKey
               disabled={safePage <= 1 || total === 0}
               aria-label={common.prevPage || "Précédent"}
             >
-              <FaChevronLeft />
+              <ChevronLeftIcon />
             </button>
             <span className={kit.paginationInfo}>
               {interpolate(common.pageInfo || "Page {page} / {totalPages}", {
@@ -304,7 +304,7 @@ export default function RapportSavedDocuments({ copy, onEditDocument, refreshKey
               disabled={safePage >= totalPages || total === 0}
               aria-label={common.nextPage || "Suivant"}
             >
-              <FaChevronRight />
+              <ChevronRightIcon />
             </button>
           </div>
         </div>

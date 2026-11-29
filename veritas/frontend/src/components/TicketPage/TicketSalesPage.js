@@ -8,7 +8,7 @@ import React, {
   useState,
 } from "react";
 import { Icon } from "@iconify/react";
-import { FaChevronLeft, FaChevronRight, FaPlus } from "react-icons/fa";
+
 import {
   DndContext,
   KeyboardSensor,
@@ -88,6 +88,7 @@ import {
 import ActivityStatusSegmented from "../shared/ActivityStatusSegmented/ActivityStatusSegmented";
 import useResizableTableColumns from "../../hooks/useResizableTableColumns";
 import ResizableTableHeaderCell from "./ResizableTableHeaderCell";
+import { AddIcon, ChevronLeftIcon, ChevronRightIcon } from "../Misc/Icons/AppIcons";
 
 const VIEW_SECTION_KEYS = ["public", "assigned", "private"];
 const VIEWS_PANE_COLLAPSED_KEY = "veritas_ticket_sales_views_collapsed";
@@ -1708,9 +1709,9 @@ export default function TicketSalesPage({ onNavigate, pageParams = null, onPageP
                             }
                           >
                             {viewsPaneCollapsed ? (
-                              <FaChevronRight aria-hidden />
+                              <ChevronRightIcon aria-hidden />
                             ) : (
-                              <FaChevronLeft aria-hidden />
+                              <ChevronLeftIcon aria-hidden />
                             )}
                           </button>
                           {hasReorderableViews ? (
@@ -1738,7 +1739,7 @@ export default function TicketSalesPage({ onNavigate, pageParams = null, onPageP
                               aria-label={viewsCopy.create}
                               disabled={viewsReorderMode}
                             >
-                              <FaPlus aria-hidden />
+                              <AddIcon aria-hidden />
                             </button>
                           ) : null}
                         </div>
@@ -2319,7 +2320,7 @@ export default function TicketSalesPage({ onNavigate, pageParams = null, onPageP
                                         disabled={currentPage <= 1}
                                         aria-label={pageCopy.pagination.prev}
                                       >
-                                        <FaChevronLeft />
+                                        <ChevronLeftIcon />
                                       </button>
                                       <span className={layout.paginationInfo}>
                                         {pageCopy.formatPagination(currentPage, totalPages)}
@@ -2333,7 +2334,7 @@ export default function TicketSalesPage({ onNavigate, pageParams = null, onPageP
                                         disabled={currentPage >= totalPages}
                                         aria-label={pageCopy.pagination.next}
                                       >
-                                        <FaChevronRight />
+                                        <ChevronRightIcon />
                                       </button>
                                     </div>
                                   </div>

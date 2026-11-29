@@ -1,11 +1,11 @@
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { Icon } from "@iconify/react";
-import { FaTimes } from "react-icons/fa";
 import formStyles from "./EnterpriseFormModal.module.css";
 import styles from "./ClientNoteModal.module.css";
 import { useCommonCopy } from "../../hooks/useCommonCopy";
 import { interpolate } from "./enterpriseDetailI18n";
+import { CloseIcon } from "../Misc/Icons/AppIcons";
 export default function ClientNoteModal({
   open,
   mode = "create",
@@ -65,7 +65,7 @@ export default function ClientNoteModal({
             disabled={saving}
             aria-label={common.close}
           >
-            <FaTimes />
+            <CloseIcon />
           </button>
         </header>
 

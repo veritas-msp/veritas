@@ -1,12 +1,12 @@
 import React, { useMemo } from "react";
 import { createPortal } from "react-dom";
-import { FaTimes } from "react-icons/fa";
 import { Icon } from "@iconify/react";
 import formStyles from "../../EnterprisesPage/EnterpriseFormModal.module.css";
 import { getLocalizedEquipmentTypeLabel } from "../../TicketPage/ticketEquipmentUtils";
 import { formatTableDateTime } from "../../../utils/tableDateFormat";
 import styles from "./RapportMonitoringBuilder.module.css";
 import modalStyles from "./EquipmentTicketsModal.module.css";
+import { CloseIcon } from "../../Misc/Icons/AppIcons";
 
 const STATUS_LABELS = {
   new: "Nouveau",
@@ -122,7 +122,7 @@ export default function EquipmentTicketsModal({
             onClick={onClose}
             aria-label="Fermer"
           >
-            <FaTimes />
+            <CloseIcon />
           </button>
         </header>
 

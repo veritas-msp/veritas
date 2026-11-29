@@ -1,10 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Icon } from "@iconify/react";
-import { FaTimes } from "react-icons/fa";
 import layout from "../EnterprisesPage/EnterpriseFormModal.module.css";
 import fs from "./TicketCreatePage.module.css";
 import styles from "./TicketSplitModal.module.css";
+import { CloseIcon } from "../Misc/Icons/AppIcons";
 function getTicketLabel(row) {
   return `#${row?.ticket_number || row?.id || "-"} · ${row?.title || "Sans titre"}`;
 }
@@ -97,7 +97,7 @@ export default function TicketSplitModal({
             disabled={saving}
             aria-label="Close"
           >
-            <FaTimes />
+            <CloseIcon />
           </button>
         </header>
 

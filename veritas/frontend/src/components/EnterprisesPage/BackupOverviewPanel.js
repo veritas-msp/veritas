@@ -1,10 +1,10 @@
 import { useMemo, useState } from "react";
 import { Icon } from "@iconify/react";
-import { FaTimes } from "react-icons/fa";
 import equipStyles from "../EquipementPage/EquipmentPage.module.css";
 import CyberBrickItemsTable from "./CyberBrickItemsTable";
 import BackupAddChoiceModal from "./BackupAddChoiceModal";
 import mapStyles from "./InfrastructureMap.module.css";
+import { CloseIcon } from "../Misc/Icons/AppIcons";
 
 function formatDateTime(value) {
   if (value == null || value === "") return "—";
@@ -109,7 +109,7 @@ export default function BackupOverviewPanel({
                 onClick={() => setSearch("")}
                 aria-label="Effacer la recherche"
               >
-                <FaTimes aria-hidden />
+                <CloseIcon aria-hidden />
               </button>
             ) : null}
           </div>

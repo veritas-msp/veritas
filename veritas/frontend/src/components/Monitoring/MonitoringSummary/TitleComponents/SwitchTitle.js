@@ -1,12 +1,12 @@
 import React from "react";
 import styles from "../MonitoringSummary.module.css";
-import { FaEthernet } from "react-icons/fa";
+import { EthernetIcon } from "../../../Misc/Icons/AppIcons";
 export default function SwitchTitle() {
   return (
     <div id="switch-section" className={styles.switchTitleWrapper}>
       <div>
         <h2 className={styles.switchSubTitle}>
-          <FaEthernet size="2.5rem" />
+          <EthernetIcon size="2.5rem" />
           YOUR SWITCHES
         </h2>
         <p className={styles.switchSubTitleDescription}>

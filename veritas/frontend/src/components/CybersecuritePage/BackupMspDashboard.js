@@ -1,6 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Icon } from "@iconify/react";
-import { FaChevronLeft, FaChevronRight } from "react-icons/fa";
 import { toast } from "react-toastify";
 import API_BASE_URL from "../../config";
 import { useAppFormatters } from "../../hooks/useAppGeneralSettings";
@@ -32,6 +31,7 @@ import {
 } from "../EquipementPage/backupMspUtils";
 import SortableHeader from "../Misc/SortableHeader/SortableHeader";
 import { cycleSortState } from "../Misc/SortableHeader/cycleSortState";
+import { ChevronLeftIcon, ChevronRightIcon } from "../Misc/Icons/AppIcons";
 
 async function syncCheckmkSaveJobs(payload = {}) {
   const res = await fetch(`${API_BASE_URL}/checkmk/save-jobs/sync`, {
@@ -531,7 +531,7 @@ export default function BackupMspDashboard({
                         disabled={currentPage <= 1}
                         aria-label={msp.prevPage}
                       >
-                        <FaChevronLeft />
+                        <ChevronLeftIcon />
                       </button>
                       <span className={layout.paginationInfo}>
                         {copy.formatMspPageInfo(currentPage, totalPages)}
@@ -543,7 +543,7 @@ export default function BackupMspDashboard({
                         disabled={currentPage >= totalPages}
                         aria-label={msp.nextPage}
                       >
-                        <FaChevronRight />
+                        <ChevronRightIcon />
                       </button>
                     </div>
                   </div>

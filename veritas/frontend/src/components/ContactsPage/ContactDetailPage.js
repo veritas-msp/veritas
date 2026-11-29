@@ -20,7 +20,6 @@ import equipStyles from "../EquipementPage/EquipmentPage.module.css";
 import StatusDot from "../shared/StatusDot/StatusDot";
 import { useEntitySubscription } from "../../hooks/useEntitySubscription";
 import { getContactSexeIcon, normalizeContactSexe } from "../../utils/contactSexe";
-import { FaTimes, FaPlus, FaChevronLeft, FaChevronRight } from "react-icons/fa";
 import API_BASE_URL from "../../config";
 import ContactPortalSection from "./ContactPortalSection";
 import VaultSecretsPanel from "../EnterprisesPage/VaultSecretsPanel";
@@ -84,6 +83,7 @@ import {
 } from "../../utils/contactDetailUiState";
 import CrmDetailPageSkeleton from "../EnterprisesPage/CrmDetailPageSkeleton";
 import { getSiteDisplayName, normalizeClientSites } from "../../utils/clientSites";
+import { AddIcon, ChevronLeftIcon, ChevronRightIcon, CloseIcon } from "../Misc/Icons/AppIcons";
 
 function resolveInitialContactCache(contactId, contactData) {
   if (!contactId) return null;
@@ -628,7 +628,7 @@ export default function ContactDetailPage({ onNavigate, contactData }) {
               disabled={page <= 1 || total === 0}
               aria-label={copy.activityPrevPage || "Page précédente"}
             >
-              <FaChevronLeft />
+              <ChevronLeftIcon />
             </button>
             <span className={equipStyles.paginationInfo}>
               {interpolate(copy.activityPageInfo || "Page {current} / {total}", {
@@ -643,7 +643,7 @@ export default function ContactDetailPage({ onNavigate, contactData }) {
               disabled={page >= totalPages || total === 0}
               aria-label={copy.activityNextPage || "Page suivante"}
             >
-              <FaChevronRight />
+              <ChevronRightIcon />
             </button>
           </div>
         </div>
@@ -688,7 +688,7 @@ export default function ContactDetailPage({ onNavigate, contactData }) {
                   onClick={() => onSearchChange("")}
                   aria-label={copy.activityClearSearchAria || "Effacer la recherche"}
                 >
-                  <FaTimes aria-hidden />
+                  <CloseIcon aria-hidden />
                 </button>
               ) : null}
             </div>
@@ -1590,7 +1590,7 @@ export default function ContactDetailPage({ onNavigate, contactData }) {
                                 onClick={() => handleRemoveContactTag(tag.id)}
                                 aria-label={interpolate(copy.removeTagAria, { label: tag.label })}
                               >
-                                <FaTimes />
+                                <CloseIcon />
                               </button>
                             ) : null}
                           </span>
@@ -1603,7 +1603,7 @@ export default function ContactDetailPage({ onNavigate, contactData }) {
                               onClick={() => setTagModalOpen(true)}
                               aria-label={copy.addTag}
                             >
-                              <FaPlus />
+                              <AddIcon />
                             </button>
                           </span>
                         ) : null}
@@ -2172,7 +2172,7 @@ export default function ContactDetailPage({ onNavigate, contactData }) {
                                             copy.activityClearSearchAria || "Effacer la recherche"
                                           }
                                         >
-                                          <FaTimes aria-hidden />
+                                          <CloseIcon aria-hidden />
                                         </button>
                                       ) : null}
                                     </div>
@@ -2224,7 +2224,7 @@ export default function ContactDetailPage({ onNavigate, contactData }) {
                                         aria-label={copy.shareAccess}
                                         disabled={isCommunity || shareListFilter === "archived"}
                                       >
-                                        <FaPlus />
+                                        <AddIcon />
                                       </button>
                                     </div>
                                   </div>
@@ -2408,7 +2408,7 @@ export default function ContactDetailPage({ onNavigate, contactData }) {
                         disabled={membershipBusy}
                         aria-label={copy.addCompany}
                       >
-                        <FaPlus />
+                        <AddIcon />
                       </button>
                     ) : null
                   }
@@ -2460,7 +2460,7 @@ export default function ContactDetailPage({ onNavigate, contactData }) {
                                         handleRemoveCompanyMembership(company.id);
                                       }}
                                     >
-                                      <FaTimes />
+                                      <CloseIcon />
                                     </button>
                                   </div>
                                 ) : null}
@@ -2541,7 +2541,7 @@ export default function ContactDetailPage({ onNavigate, contactData }) {
                         }}
                         aria-label={copy.addEmail}
                       >
-                        <FaPlus />
+                        <AddIcon />
                       </button>
                     ) : null
                   }
@@ -2624,7 +2624,7 @@ export default function ContactDetailPage({ onNavigate, contactData }) {
                         }}
                         aria-label={copy.addPhone}
                       >
-                        <FaPlus />
+                        <AddIcon />
                       </button>
                     ) : null
                   }

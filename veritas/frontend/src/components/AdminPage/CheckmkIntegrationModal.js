@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 import { Icon } from "@iconify/react";
-import { FaTimes } from "react-icons/fa";
 import { testCheckmkConnection } from "../../api/integrationConnectionTests";
 import { fetchCheckmkSyncLogs, triggerCheckmkFleetSync } from "../../api/checkmkSyncLogs";
 import { showError, showSuccess } from "../../utils/toast";
@@ -10,6 +9,7 @@ import { getCheckmkIntegrationModalCopy } from "./adminIntegrationModalsI18n";
 import formStyles from "../EnterprisesPage/EnterpriseFormModal.module.css";
 import styles from "./BitdefenderIntegrationModal.module.css";
 import checkmkStyles from "./CheckmkIntegrationModal.module.css";
+import { CloseIcon } from "../Misc/Icons/AppIcons";
 
 const SECTION_ICONS = {
   connection: "mdi:key-variant",
@@ -93,7 +93,7 @@ function CheckmkTestResultModal({ result, error, onClose, copy }) {
             onClick={onClose}
             aria-label={copy.closeAria}
           >
-            <FaTimes />
+            <CloseIcon />
           </button>
         </header>
 
@@ -659,7 +659,7 @@ export default function CheckmkIntegrationModal({
               disabled={saving || testing}
               aria-label={copy.closeAria}
             >
-              <FaTimes />
+              <CloseIcon />
             </button>
           </header>
 

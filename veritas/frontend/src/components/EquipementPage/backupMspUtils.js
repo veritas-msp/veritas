@@ -56,7 +56,7 @@ const BACKUP_PROVIDER_META = {
   "Acronis Cyber Protect": {
     id: "acronis",
     label: "Acronis Cyber Protect",
-    icon: "simple-icons:acronis",
+    icon: "mdi:backup-restore",
     image: null,
   },
   "Commvault Complete": {

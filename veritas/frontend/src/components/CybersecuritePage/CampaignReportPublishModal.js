@@ -1,9 +1,9 @@
 import { createPortal } from "react-dom";
 import { Icon } from "@iconify/react";
-import { FaTimes } from "react-icons/fa";
 import ReportSaveVisibilitySwitch from "../shared/ReportSaveVisibilitySwitch";
 import formStyles from "../EnterprisesPage/EnterpriseFormModal.module.css";
 import styles from "./CampaignReportPublishModal.module.css";
+import { CloseIcon } from "../Misc/Icons/AppIcons";
 export default function CampaignReportPublishModal({
   open,
   copy,
@@ -53,7 +53,7 @@ export default function CampaignReportPublishModal({
             disabled={publishing}
             aria-label={copy.cancel}
           >
-            <FaTimes />
+            <CloseIcon />
           </button>
         </header>
 

@@ -1,13 +1,13 @@
 import { useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 import { Icon } from "@iconify/react";
-import { FaTimes } from "react-icons/fa";
 import { useAppLocale } from "../../hooks/useAppGeneralSettings";
 import { interpolate } from "../../i18n/translate";
 import { getClientNameWithoutCode, getClientNumber } from "../../utils/clientDisplay";
 import { getContactDetailCopy } from "./contactDetailI18n";
 import formStyles from "../EnterprisesPage/EnterpriseFormModal.module.css";
 import styles from "./ContactCompanyModal.module.css";
+import { CloseIcon } from "../Misc/Icons/AppIcons";
 
 export default function ContactCompanyModal({
   open = false,
@@ -83,7 +83,7 @@ export default function ContactCompanyModal({
             disabled={saving}
             aria-label={copy.close}
           >
-            <FaTimes />
+            <CloseIcon />
           </button>
         </header>
 

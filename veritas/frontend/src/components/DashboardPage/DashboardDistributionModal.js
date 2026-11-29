@@ -1,10 +1,10 @@
 import { createPortal } from "react-dom";
 import { useEffect } from "react";
 import { Icon } from "@iconify/react";
-import { FaTimes } from "react-icons/fa";
 import modalLayout from "../EnterprisesPage/EnterpriseFormModal.module.css";
 import { DashboardDistributionBars } from "./DashboardCharts";
 import styles from "./DashboardDistributionModal.module.css";
+import { CloseIcon } from "../Misc/Icons/AppIcons";
 export default function DashboardDistributionModal({
   open,
   title,
@@ -57,7 +57,7 @@ export default function DashboardDistributionModal({
             onClick={onClose}
             aria-label={closeLabel}
           >
-            <FaTimes />
+            <CloseIcon />
           </button>
         </header>
 

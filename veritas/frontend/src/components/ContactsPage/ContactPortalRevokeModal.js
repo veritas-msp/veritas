@@ -1,10 +1,10 @@
 import { useMemo } from "react";
 import { createPortal } from "react-dom";
 import { Icon } from "@iconify/react";
-import { FaTimes } from "react-icons/fa";
 import { useAppLocale } from "../../hooks/useAppGeneralSettings";
 import { getContactDetailCopy, interpolate } from "./contactDetailI18n";
 import styles from "../EnterprisesPage/EnterpriseDeleteModal.module.css";
+import { CloseIcon } from "../Misc/Icons/AppIcons";
 function formatContactName(contact, fallback) {
   const parts = [contact?.prenom, contact?.nom].filter(Boolean);
   return parts.join(" ").trim() || fallback;
@@ -53,7 +53,7 @@ export default function ContactPortalRevokeModal({
             disabled={saving}
             aria-label={modalCopy.close}
           >
-            <FaTimes />
+            <CloseIcon />
           </button>
         </header>
 

@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef, useCallback } from "react";
-import { FaSync, FaExclamationCircle, FaLink } from "react-icons/fa";
+
 import { Icon as IconifyIcon } from "@iconify/react";
 import styles from "./Firewalls.module.css";
 import SmartTooltip from "../../SmartTooltip";
@@ -10,6 +10,8 @@ import { scoreToLetter, scoreToColor, letterToScore } from "../../../utils/grade
 import LetterScale from "../common/LetterScale";
 import CheckMKMappingModal from "../../AdminPage/MonitoringClientSkeleton/ClientSteps/CheckMKMappingModal";
 import { useTheme } from "../../../hooks/useTheme";
+import { AlertCircleIcon, LinkIcon, RefreshIcon } from "../../Misc/Icons/AppIcons";
+
 const toastOptions = {
   position: "bottom-right",
   autoClose: 3000,
@@ -1689,7 +1691,9 @@ const Firewalls = ({ config, setConfig, data, setData, onSyncAllCheckMKReady }) 
                                               >
                                                 {isLoading && (
                                                   <div className={styles.loadingCenter}>
-                                                    <FaSync className={styles.loadingSyncIcon} />
+                                                    <RefreshIcon
+                                                      className={styles.loadingSyncIcon}
+                                                    />
                                                     Synchronization...
                                                   </div>
                                                 )}
@@ -1898,7 +1902,9 @@ const Firewalls = ({ config, setConfig, data, setData, onSyncAllCheckMKReady }) 
                                                     </div>
                                                   ) : loadingCheckMK[firewall.nom] ? (
                                                     <div className={styles.loadingRow}>
-                                                      <FaSync className={styles.loadingIconSmall} />
+                                                      <RefreshIcon
+                                                        className={styles.loadingIconSmall}
+                                                      />
                                                       Loading...
                                                     </div>
                                                   ) : (
@@ -2005,7 +2011,7 @@ const Firewalls = ({ config, setConfig, data, setData, onSyncAllCheckMKReady }) 
                                                         </div>
                                                       ) : loadingCheckMK[firewall.nom] ? (
                                                         <div className={styles.loadingRow}>
-                                                          <FaSync
+                                                          <RefreshIcon
                                                             className={styles.loadingIconSmall}
                                                           />
                                                           Loading...
@@ -2091,7 +2097,9 @@ const Firewalls = ({ config, setConfig, data, setData, onSyncAllCheckMKReady }) 
                                                     </div>
                                                   ) : loadingCheckMK[firewall.nom] ? (
                                                     <div className={styles.loadingRow}>
-                                                      <FaSync className={styles.loadingIconSmall} />
+                                                      <RefreshIcon
+                                                        className={styles.loadingIconSmall}
+                                                      />
                                                       Loading...
                                                     </div>
                                                   ) : (
@@ -2287,7 +2295,7 @@ const Firewalls = ({ config, setConfig, data, setData, onSyncAllCheckMKReady }) 
                             {}
                             <div className={styles.viewTabsContainer}>
                               {hasProblems(firewall.nom) && (
-                                <FaExclamationCircle
+                                <AlertCircleIcon
                                   style={{
                                     fontSize: "0.7rem",
                                     color: "#f59e0b",
@@ -3269,7 +3277,7 @@ const Firewalls = ({ config, setConfig, data, setData, onSyncAllCheckMKReady }) 
                           }
                         }}
                       >
-                        <FaLink size={14} />
+                        <LinkIcon size={14} />
                         {(() => {
                           const mapping = editingFirewall.id
                             ? getCheckMKMapping(editingFirewall.id)

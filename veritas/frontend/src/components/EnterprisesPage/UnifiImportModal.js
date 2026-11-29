@@ -1,13 +1,13 @@
 import { useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 import { Icon } from "@iconify/react";
-import { FaTimes } from "react-icons/fa";
 import { createEquipment } from "../../api/equipment";
 import { fetchUnifiDevices, getClientUnifiLink } from "../../api/unifi";
 import { showError, showSuccess } from "../../utils/toast";
 import { useAppLocale } from "../../hooks/useAppGeneralSettings";
 import formStyles from "./EnterpriseFormModal.module.css";
 import unifiStyles from "../AdminPage/UnifiIntegrationModal.module.css";
+import { CloseIcon } from "../Misc/Icons/AppIcons";
 
 const COPY = {
   fr: {
@@ -285,7 +285,7 @@ export default function UnifiImportModal({
             disabled={importing}
             aria-label={copy.closeAria}
           >
-            <FaTimes />
+            <CloseIcon />
           </button>
         </header>
 

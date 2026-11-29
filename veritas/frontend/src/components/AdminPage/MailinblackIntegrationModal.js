@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 import { Icon } from "@iconify/react";
-import { FaTimes } from "react-icons/fa";
 import { testGlobalMailinblackIntegration } from "../../api/mailinblackIntegration";
 import { showError } from "../../utils/toast";
 import { useAppLocale } from "../../hooks/useAppGeneralSettings";
@@ -13,6 +12,7 @@ import {
 import MailinblackApiUrlField from "../Mailinblack/MailinblackApiUrlField";
 import formStyles from "../EnterprisesPage/EnterpriseFormModal.module.css";
 import styles from "./BitdefenderIntegrationModal.module.css";
+import { CloseIcon } from "../Misc/Icons/AppIcons";
 const DEFAULT_API_URL = MAILINBLACK_PARTNER_API_URL;
 const PARTNER_PORTAL_URL = MAILINBLACK_PARTNER_API_URL;
 const SECTION_ICONS = {
@@ -60,7 +60,7 @@ function MailinblackTestResultModal({ result, error, onClose, copy }) {
             onClick={onClose}
             aria-label={copy.closeAria}
           >
-            <FaTimes />
+            <CloseIcon />
           </button>
         </header>
 
@@ -437,7 +437,7 @@ export default function MailinblackIntegrationModal({
                 disabled={saving || testing}
                 aria-label={copy.closeAria}
               >
-                <FaTimes />
+                <CloseIcon />
               </button>
             </header>
 

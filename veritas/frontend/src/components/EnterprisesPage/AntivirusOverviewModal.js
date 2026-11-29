@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Icon } from "@iconify/react";
-import { FaTimes } from "react-icons/fa";
 import { ANTIVIRUS_OVERVIEW_SECTIONS } from "./antivirusOverviewSections";
 import {
   fetchGravityZoneDashboard,
@@ -31,6 +30,7 @@ import {
 import SolutionOverviewDataTable from "./SolutionOverviewDataTable";
 import SolutionHistoryPane from "./SolutionHistoryPane";
 import { getOsIconName } from "../EquipementPage/osIconUtils";
+import { CloseIcon } from "../Misc/Icons/AppIcons";
 
 function formatDate(value) {
   if (!value) return "-";
@@ -742,7 +742,7 @@ export function AntivirusOverviewPanel({
                 sub="Sièges attribués"
               />
               <KpiCard
-                icon="mdi:license-outline"
+                icon="mdi:license"
                 label="Disponibles"
                 value={licenseAvailable}
                 sub="Sièges restants"
@@ -972,7 +972,7 @@ export function AntivirusOverviewPanel({
             onClick={onClose}
             aria-label="Fermer"
           >
-            <FaTimes />
+            <CloseIcon />
           </button>
         ) : null}
       </header>

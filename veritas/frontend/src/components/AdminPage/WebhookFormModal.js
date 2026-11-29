@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 import { Icon } from "@iconify/react";
-import { FaTimes } from "react-icons/fa";
 import { Switch } from "./AdminUi";
 import { useCommonCopy } from "../../hooks/useCommonCopy";
 import { useAdminCommonCopy, useAdminModalCopy } from "../../hooks/useAdminCopy";
@@ -12,6 +11,7 @@ import { WEBHOOK_TYPE_PRESETS, describeWebhookChannel } from "./webhookConstants
 import layout from "../EnterprisesPage/EnterpriseFormModal.module.css";
 import formStyles from "./IngestionRuleFormModal.module.css";
 import styles from "./WebhookFormModal.module.css";
+import { CloseIcon } from "../Misc/Icons/AppIcons";
 export default function WebhookFormModal({
   open,
   mode = "create",
@@ -235,7 +235,7 @@ export default function WebhookFormModal({
             disabled={saving || testing}
             aria-label={commonCopy.close}
           >
-            <FaTimes />
+            <CloseIcon />
           </button>
         </header>
 

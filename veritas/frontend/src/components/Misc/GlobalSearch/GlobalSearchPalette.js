@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Icon } from "@iconify/react";
-import { FaTimes } from "react-icons/fa";
 import { fetchGlobalSearch } from "../../../api/globalSearch";
 import { useAppLocale } from "../../../hooks/useAppGeneralSettings";
 import { useVeritasEdition } from "../../../hooks/useVeritasEdition";
@@ -12,6 +11,7 @@ import { usePermissions } from "../../../contexts/PermissionsContext";
 import { canAccessAdminNavKey, canAccessAdminPanel } from "../../../utils/adminPanelPermissions";
 import { RESULT_TYPE_ICONS, RESULT_TYPE_ORDER, getGlobalSearchCopy } from "./globalSearchI18n";
 import styles from "./GlobalSearchPalette.module.css";
+import { CloseIcon } from "../Icons/AppIcons";
 
 const MIN_QUERY = 2;
 const GROUP_ORDER = RESULT_TYPE_ORDER;
@@ -276,7 +276,7 @@ export default function GlobalSearchPalette({ open, onClose, onNavigate, access 
               onClick={() => setQuery("")}
               aria-label={copy.clear}
             >
-              <FaTimes />
+              <CloseIcon />
             </button>
           ) : (
             <kbd className={styles.kbd}>esc</kbd>

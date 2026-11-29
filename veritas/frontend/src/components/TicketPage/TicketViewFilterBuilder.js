@@ -143,7 +143,7 @@ function FilterGroupList({
           <SortableFilterRow
             {...commonProps}
             isGroup
-            icon="mdi:folder-filter-outline"
+            icon="mdi:folder-search-outline"
             title={copy.filterGroupTitle}
             subtitle={copy.formatFilterGroupSubtitle(ruleCount)}
           />

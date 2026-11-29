@@ -20,6 +20,9 @@ test.describe("Connexion", () => {
     await page.locator("form button[type=submit]").click();
     await expect(page).not.toHaveURL(/\/login/);
     await expect(page.locator('a[href="/tickets"]').first()).toBeVisible();
+    // A collaborator without every right gets a home page, not a permission error.
+    await page.waitForTimeout(1500);
+    await expect(page.getByText(/permission|Impossible de charger/i)).toHaveCount(0);
   });
 
   test("une page protégée renvoie vers la connexion", async ({ page }) => {

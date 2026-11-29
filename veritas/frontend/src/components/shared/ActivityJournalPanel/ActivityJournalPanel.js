@@ -1,6 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Icon } from "@iconify/react";
-import { FaChevronLeft, FaChevronRight, FaTimes } from "react-icons/fa";
 import { toast } from "react-toastify";
 import enterpriseDetailStyles from "../../EnterprisesPage/EnterpriseDetailPage.module.css";
 import equipStyles from "../../EquipementPage/EquipmentPage.module.css";
@@ -23,6 +22,7 @@ import {
 import { UiKitEmptyState, UiKitTable, uiKitTableStyles as tableKit } from "../../UiKit";
 import { getActivityJournalCopy, interpolate } from "./activityJournalI18n";
 import styles from "./ActivityJournalPanel.module.css";
+import { ChevronLeftIcon, ChevronRightIcon, CloseIcon } from "../../Misc/Icons/AppIcons";
 
 const LOGS_PAGE_SCOPE = "enterprise_logs";
 const LOGS_COLUMN_HEADERS = {
@@ -299,7 +299,7 @@ export default function ActivityJournalPanel({
                   onClick={() => setSearchDraft("")}
                   aria-label={copy.clearSearch}
                 >
-                  <FaTimes aria-hidden />
+                  <CloseIcon aria-hidden />
                 </button>
               ) : null}
             </div>
@@ -560,7 +560,7 @@ export default function ActivityJournalPanel({
           disabled={page <= 1 || loading || total === 0}
           aria-label={copy.prevPage}
         >
-          <FaChevronLeft aria-hidden />
+          <ChevronLeftIcon aria-hidden />
         </button>
         <span className={equipStyles.paginationInfo}>
           {interpolate(copy.pageInfo || "Page {current} / {total}", {
@@ -575,7 +575,7 @@ export default function ActivityJournalPanel({
           disabled={page >= totalPages || loading || total === 0}
           aria-label={copy.nextPage}
         >
-          <FaChevronRight aria-hidden />
+          <ChevronRightIcon aria-hidden />
         </button>
       </div>
     </div>

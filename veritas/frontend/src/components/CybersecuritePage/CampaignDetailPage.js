@@ -1,17 +1,6 @@
 import { useState, useEffect, useLayoutEffect, useRef, useMemo, useCallback } from "react";
 import React from "react";
 import { Icon } from "@iconify/react";
-import {
-  FaArrowLeft,
-  FaTimes,
-  FaFlagCheckered,
-  FaSpinner,
-  FaUndo,
-  FaPause,
-  FaPlay,
-  FaDownload,
-  FaFolderOpen,
-} from "react-icons/fa";
 import { toast } from "react-toastify";
 import ReactDOM from "react-dom";
 import { motion, AnimatePresence } from "framer-motion";
@@ -65,6 +54,17 @@ import {
 import { recordCampaignDailyAdoption } from "./campaignAdoptionDaily";
 import { createTrackedAbortController } from "../../utils/pageLoadAbort";
 import { useFinderNavIndicator } from "../UiKit";
+import {
+  ArrowLeftIcon,
+  CloseIcon,
+  DownloadIcon,
+  FinishFlagIcon,
+  FolderOpenIcon,
+  PauseIcon,
+  PlayIcon,
+  SpinnerIcon,
+  UndoIcon,
+} from "../Misc/Icons/AppIcons";
 const CAMPAIGN_TYPES = [
   {
     value: "microsoft_security",
@@ -1111,7 +1111,7 @@ export default function CampaignDetailPage({ onNavigate, campaignData }) {
         <div className={styles.error}>
           {error || detailCopy.notFound}
           <button type="button" onClick={() => onNavigate("Campaigns")}>
-            <FaArrowLeft /> {detailCopy.back}
+            <ArrowLeftIcon /> {detailCopy.back}
           </button>
         </div>
       </div>
@@ -1602,9 +1602,9 @@ export default function CampaignDetailPage({ onNavigate, campaignData }) {
                                 disabled={actionLoading}
                               >
                                 {actionLoading ? (
-                                  <FaSpinner className={styles.spinner} />
+                                  <SpinnerIcon className={styles.spinner} />
                                 ) : (
-                                  <FaPlay />
+                                  <PlayIcon />
                                 )}
                                 <span>{detailCopy.actions.resume}</span>
                               </button>
@@ -1619,9 +1619,9 @@ export default function CampaignDetailPage({ onNavigate, campaignData }) {
                                 disabled={actionLoading}
                               >
                                 {actionLoading ? (
-                                  <FaSpinner className={styles.spinner} />
+                                  <SpinnerIcon className={styles.spinner} />
                                 ) : (
-                                  <FaPause />
+                                  <PauseIcon />
                                 )}
                                 <span>{detailCopy.actions.pause}</span>
                               </button>
@@ -1640,9 +1640,9 @@ export default function CampaignDetailPage({ onNavigate, campaignData }) {
                                 disabled={actionLoading}
                               >
                                 {actionLoading ? (
-                                  <FaSpinner className={styles.spinner} />
+                                  <SpinnerIcon className={styles.spinner} />
                                 ) : (
-                                  <FaFlagCheckered />
+                                  <FinishFlagIcon />
                                 )}
                                 <span>{detailCopy.actions.stop || detailCopy.actions.finish}</span>
                               </button>
@@ -1657,9 +1657,9 @@ export default function CampaignDetailPage({ onNavigate, campaignData }) {
                                 disabled={downloadingReport || publishingReport}
                               >
                                 {downloadingReport ? (
-                                  <FaSpinner className={styles.spinner} />
+                                  <SpinnerIcon className={styles.spinner} />
                                 ) : (
-                                  <FaDownload />
+                                  <DownloadIcon />
                                 )}
                                 <span>{detailCopy.report.download}</span>
                               </button>
@@ -1669,7 +1669,7 @@ export default function CampaignDetailPage({ onNavigate, campaignData }) {
                                 onClick={openPublishReportModal}
                                 disabled={downloadingReport || publishingReport}
                               >
-                                <FaFolderOpen />
+                                <FolderOpenIcon />
                                 <span>{detailCopy.report.publish}</span>
                               </button>
                             </>
@@ -1684,9 +1684,9 @@ export default function CampaignDetailPage({ onNavigate, campaignData }) {
                                 aria-label={detailCopy.actions.resetAria}
                               >
                                 {actionLoading ? (
-                                  <FaSpinner className={styles.spinner} />
+                                  <SpinnerIcon className={styles.spinner} />
                                 ) : (
-                                  <FaUndo />
+                                  <UndoIcon />
                                 )}
                                 <span>
                                   {detailCopy.actions.resetShort || detailCopy.actions.resetAria}
@@ -2204,7 +2204,7 @@ export default function CampaignDetailPage({ onNavigate, campaignData }) {
                     onClick={() => setShowHelpModal(false)}
                     title={detailCopy.help.closeTitle}
                   >
-                    <FaTimes />
+                    <CloseIcon />
                   </button>
                 </div>
                 <div className={styles.helpModalBody}>

@@ -1,12 +1,12 @@
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { Icon } from "@iconify/react";
-import { FaTimes } from "react-icons/fa";
 import formStyles from "../EnterprisesPage/EnterpriseFormModal.module.css";
 import modalStyles from "../EnterprisesPage/ClientNoteModal.module.css";
 import styles from "./EquipmentNoteModal.module.css";
 import { useCommonCopy } from "../../hooks/useCommonCopy";
 import { interpolate } from "./equipmentDetailPageI18n";
+import { CloseIcon } from "../Misc/Icons/AppIcons";
 
 export default function EquipmentNoteModal({
   open,
@@ -75,7 +75,7 @@ export default function EquipmentNoteModal({
             disabled={saving}
             aria-label={common.close}
           >
-            <FaTimes />
+            <CloseIcon />
           </button>
         </header>
 

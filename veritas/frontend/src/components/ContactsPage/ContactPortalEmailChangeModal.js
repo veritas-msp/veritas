@@ -1,8 +1,8 @@
 import { useEffect } from "react";
 import { createPortal } from "react-dom";
 import { Icon } from "@iconify/react";
-import { FaTimes } from "react-icons/fa";
 import styles from "./ContactPortalEmailChangeModal.module.css";
+import { CloseIcon } from "../Misc/Icons/AppIcons";
 function ContactPortalEmailChangeDialog({
   previousEmail = "",
   nextEmail = "",
@@ -42,7 +42,7 @@ function ContactPortalEmailChangeDialog({
           disabled={saving}
           aria-label="Close"
         >
-          <FaTimes />
+          <CloseIcon />
         </button>
       </header>
 

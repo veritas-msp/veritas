@@ -56,7 +56,7 @@ export const AUDIT_SUBTYPE_DEFS = [
   },
   {
     id: AUDIT_SUBTYPE_IDS.ANTIVIRUS,
-    icon: "mdi:shield-virus-outline",
+    icon: "mdi:shield-bug-outline",
     key: "antivirus",
   },
   {

@@ -1,11 +1,11 @@
 import { useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 import { Icon } from "@iconify/react";
-import { FaTimes } from "react-icons/fa";
 import { useAppLocale } from "../../hooks/useAppGeneralSettings";
 import { getCampaignDetailCopy, formatCampaignDetail } from "./campaignDetailI18n";
 import shellStyles from "../EnterprisesPage/EnterpriseDeleteModal.module.css";
 import styles from "./CampaignDeleteModal.module.css";
+import { CloseIcon } from "../Misc/Icons/AppIcons";
 
 export default function CampaignDeleteModal({
   open,
@@ -59,7 +59,7 @@ export default function CampaignDeleteModal({
             disabled={saving}
             aria-label={copy.cancel}
           >
-            <FaTimes />
+            <CloseIcon />
           </button>
         </header>
 

@@ -1,9 +1,9 @@
 import { createPortal } from "react-dom";
 import { Icon } from "@iconify/react";
-import { FaTimes } from "react-icons/fa";
 import { useCommonCopy } from "../../hooks/useCommonCopy";
 import { useAdminCommonCopy, useAdminModalCopy } from "../../hooks/useAdminCopy";
 import styles from "./ClientPortalDeleteModal.module.css";
+import { CloseIcon } from "../Misc/Icons/AppIcons";
 function getContactLabel(user, fallback) {
   if (!user) return fallback;
   const name = [user.contact_prenom, user.contact_nom].filter(Boolean).join(" ").trim();
@@ -53,7 +53,7 @@ export default function ClientPortalDeleteModal({
             disabled={saving}
             aria-label={commonCopy.close}
           >
-            <FaTimes />
+            <CloseIcon />
           </button>
         </header>
 

@@ -1,7 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 import { Icon } from "@iconify/react";
-import { FaTimes } from "react-icons/fa";
 import formStyles from "./EnterpriseFormModal.module.css";
 import dnsStyles from "./DomainsConfigModal.module.css";
 import styles from "./DomainOverviewModal.module.css";
@@ -17,6 +16,7 @@ import { useAppLocale } from "../../hooks/useAppGeneralSettings";
 import { useCommonCopy } from "../../hooks/useCommonCopy";
 import { getEnterpriseConfigModalsCopy } from "./enterpriseConfigModalsI18n";
 import { interpolate } from "../../i18n/translate";
+import { CloseIcon } from "../Misc/Icons/AppIcons";
 function formatDateShort(value) {
   if (!value) return "-";
   const date = new Date(value);
@@ -144,7 +144,7 @@ export default function DomainOverviewModal({
                 onClick={onClose}
                 aria-label="Close"
               >
-                <FaTimes />
+                <CloseIcon />
               </button>
             </header>
 

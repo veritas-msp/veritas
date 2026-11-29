@@ -1,9 +1,9 @@
 import { createPortal } from "react-dom";
 import { Icon } from "@iconify/react";
-import { FaTimes } from "react-icons/fa";
 import { getRuleActionLabel, interpolate } from "./adminMailCollectI18n";
 import layout from "../EnterprisesPage/EnterpriseFormModal.module.css";
 import styles from "./IngestionRuleTestModal.module.css";
+import { CloseIcon } from "../Misc/Icons/AppIcons";
 const EMPTY_SAMPLE = {
   subject: "",
   body: "",
@@ -64,7 +64,7 @@ export default function IngestionRuleTestModal({
             disabled={testing}
             aria-label={copy.common.close}
           >
-            <FaTimes />
+            <CloseIcon />
           </button>
         </header>
 
