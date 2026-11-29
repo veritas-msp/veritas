@@ -64,3 +64,4 @@ backup.sql
 
 # Local AI-assistant tool state
 .kilo/
+veritas/backend/.permission-test-accounts.json

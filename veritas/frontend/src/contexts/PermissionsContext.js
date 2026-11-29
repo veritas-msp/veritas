@@ -53,11 +53,13 @@ export function PermissionsProvider({ children }) {
   const [previewProfile, setPreviewProfileState] = useState(() => readStoredPreview());
   const [previewLoading, setPreviewLoading] = useState(false);
 
-  const realIsAdmin =
+  // Only the admin role and Super Admin bypass the matrix (backend: /permissions/me isAdmin).
+  // An "Administrateur" profile follows its matrix like any other profile.
+  const realIsAdmin = isAdmin;
+  const canUseProfilePreview =
     isAdmin ||
     String(userRole || "").toLowerCase() === "admin" ||
     isAdminOrSuperAdminProfile(user?.profile);
-  const canUseProfilePreview = realIsAdmin;
 
   const refresh = useCallback(async () => {
     if (!user) {
@@ -74,14 +76,14 @@ export function PermissionsProvider({ children }) {
       setIsAdmin(
         Boolean(data?.isAdmin) ||
           String(userRole || "").toLowerCase() === "admin" ||
-          isAdminOrSuperAdminProfile(user?.profile),
+          isSuperAdminProtectedProfile(user?.profile),
       );
     } catch (err) {
       console.warn("[permissions] Failed to load /me:", err?.message || err);
       setPermissionSet(new Set());
       setIsAdmin(
         String(userRole || "").toLowerCase() === "admin" ||
-          isAdminOrSuperAdminProfile(user?.profile),
+          isSuperAdminProtectedProfile(user?.profile),
       );
     } finally {
       setLoading(false);

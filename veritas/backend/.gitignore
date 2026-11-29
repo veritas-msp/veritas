@@ -41,3 +41,9 @@ pids
 *.tar.gz
 export.pdf
 *.bak
+# Permission audit test accounts (local only)
+.permission-test-accounts.json
+
+# Permission audit output (scripts/permission-audit.mjs)
+reports/
+reports-audit.log

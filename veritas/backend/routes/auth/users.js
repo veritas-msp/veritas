@@ -61,6 +61,23 @@ async function isAdminLevelActor(actor) {
   }
   return isAdminLevelProfile(profile);
 }
+/**
+ * Who may modify account `targetId`: the user themself, or a collaborator holding
+ * admin_panel.users. An administrator account (role admin or admin-level profile)
+ * can only be modified by an administrator, so user managers cannot take it over.
+ */
+async function canModifyUser(actor, targetId) {
+  if (actor?.id === targetId) return true;
+  if (!(await canManageUsers(actor))) return false;
+  const { rows } = await pool.query("SELECT role, profile FROM v_b_users WHERE id = $1", [
+    targetId,
+  ]);
+  const target = rows[0];
+  if (!target) return true; // the handler answers 404
+  const targetIsAdmin =
+    String(target.role || "").toLowerCase() === "admin" || isAdminLevelProfile(target.profile);
+  return !targetIsAdmin || (await isAdminLevelActor(actor));
+}
 const TICKET_HELPDESK_DISPLAY_NAME_KEY = "ticket_helpdesk_display_name";
 const TICKET_CHAT_UI_SETTINGS_KEY = "ticket_chat_ui_settings";
 const APP_LOCALE_KEY = "app_locale";
@@ -457,9 +474,20 @@ router.patch(
       });
     const { id } = req.params;
     const { role, profile, profiles, is_active, username, email } = req.body;
-    if (req.user.id !== id && !(await canManageUsers(req.user))) {
+    if (!(await canModifyUser(req.user, id))) {
       return res.status(403).json({
         error: "Not allowed to modify this user.",
+      });
+    }
+    // Role, profiles and activation are access rights: only user managers change them,
+    // never the user on their own account.
+    const changesAccess = [role, profile, profiles, is_active].some(
+      (v) => v !== undefined && v !== null && v !== "",
+    );
+    if (changesAccess && !(await canManageUsers(req.user))) {
+      return res.status(403).json({
+        error: "Not allowed to change roles, profiles or activation.",
+        code: "PERMISSION_DENIED",
       });
     }
     const profileList = Array.isArray(profiles) ? normalizeProfileList(profiles, profile) : null;
@@ -545,7 +573,7 @@ router.patch(
       });
     const { id } = req.params;
     const { newPassword } = req.body;
-    if (req.user.id !== id && !(await canManageUsers(req.user))) {
+    if (!(await canModifyUser(req.user, id))) {
       return res.status(403).json({
         error: "Not allowed to change this password.",
       });
@@ -669,6 +697,11 @@ router.delete("/:id", verifyJWT, requirePermission("admin_panel.users"), async (
         error: "User not found",
       });
     }
+    if (!(await canModifyUser(req.user, id))) {
+      return res.status(403).json({
+        error: "Only an administrator can delete an administrator account.",
+      });
+    }
     if (target.rows[0].role === "admin") {
       const admins = await pool.query(
         `SELECT COUNT(*)::int AS total FROM v_b_users WHERE role = 'admin'`,
@@ -737,7 +770,7 @@ router.patch(
       });
     const { id } = req.params;
     const { username } = req.body;
-    if (req.user.id !== id && !(await canManageUsers(req.user))) {
+    if (!(await canModifyUser(req.user, id))) {
       return res.status(403).json({
         error: "Not allowed to modify this username.",
       });
@@ -766,6 +799,11 @@ router.delete(
         errors: errors.array(),
       });
     const { id } = req.params;
+    if (!(await canModifyUser(req.user, id))) {
+      return res.status(403).json({
+        error: "Only an administrator can reset an administrator's MFA.",
+      });
+    }
     try {
       const existing = await pool.query(
         `SELECT id, COALESCE(mfa_enabled, false) AS mfa_enabled,
@@ -813,7 +851,7 @@ router.patch(
       });
     const { id } = req.params;
     const { email } = req.body;
-    if (req.user.id !== id && !(await canManageUsers(req.user))) {
+    if (!(await canModifyUser(req.user, id))) {
       return res.status(403).json({
         error: "Not allowed to modify this email.",
       });

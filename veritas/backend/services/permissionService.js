@@ -8,9 +8,40 @@ import {
   enforcePermissionDependencies,
   resolvePermissionCheckKeys,
 } from "../config/permissionCatalog.js";
-import { getPresetForProfile, isAdminLevelProfile } from "../config/permissionPresets.js";
+import { getPresetForProfile, isSuperAdminPresetProfile } from "../config/permissionPresets.js";
 import { resolveEffectiveProfile } from "./profilePermissions.js";
 const ALL_PERMISSIONS_SET = new Set(ALL_PERMISSION_KEYS);
+/** permission group → page flag that must be enabled on the profile ("Accès pages"). */
+const GROUP_TO_MODULE_FLAG = new Map();
+for (const [flag, groups] of Object.entries(MODULE_FLAG_TO_GROUPS)) {
+  for (const group of groups) GROUP_TO_MODULE_FLAG.set(group, flag);
+}
+for (const group of PERMISSION_CATALOG_NORMALIZED) {
+  if (group.moduleFlag && !GROUP_TO_MODULE_FLAG.has(group.group)) {
+    GROUP_TO_MODULE_FLAG.set(group.group, group.moduleFlag);
+  }
+}
+/**
+ * Bound a matrix by the profile's page access: a right on a module whose page is
+ * disabled for the profile is not granted, whatever the matrix says.
+ */
+function boundByPageAccess(perms, profileRow) {
+  // A profile that no longer exists grants nothing.
+  if (!profileRow) return new Set();
+  const bounded = new Set();
+  for (const key of perms) {
+    const flag = GROUP_TO_MODULE_FLAG.get(String(key).split(".")[0]);
+    if (!flag || profileRow[flag]) bounded.add(key);
+  }
+  return bounded;
+}
+/** Only the built-in admin role and the protected Super Admin profile bypass the matrix. */
+function bypassesMatrix(user, profileName) {
+  return (
+    String(user?.role || "").toLowerCase() === "admin" ||
+    isSuperAdminPresetProfile(profileName ?? user?.profile)
+  );
+}
 const CACHE_TTL_MS = 60 * 1000;
 const cache = new Map();
 export function invalidateProfilePermissions(name) {
@@ -112,6 +143,12 @@ export async function getProfilePermissions(profileName) {
     console.error("[permissions] Profile resolution failed:", err.message);
     perms = new Set();
   }
+  try {
+    perms = boundByPageAccess(perms, await resolveEffectiveProfile(name));
+  } catch (err) {
+    console.error("[permissions] Page access resolution failed:", err.message);
+    perms = new Set();
+  }
   cache.set(name, {
     perms,
     expires: Date.now() + CACHE_TTL_MS,
@@ -129,13 +166,9 @@ async function resolveUserProfileName(user) {
 }
 export async function getUserPermissions(user) {
   if (!user) return new Set();
-  if (String(user.role || "").toLowerCase() === "admin") {
-    return ALL_PERMISSIONS_SET;
-  }
+  if (bypassesMatrix(user)) return ALL_PERMISSIONS_SET;
   const profileName = await resolveUserProfileName(user);
-  if (isAdminLevelProfile(profileName)) {
-    return ALL_PERMISSIONS_SET;
-  }
+  if (bypassesMatrix(user, profileName)) return ALL_PERMISSIONS_SET;
   if (!profileName) return new Set();
   return getProfilePermissions(profileName);
 }
@@ -143,16 +176,10 @@ function setHasPermission(perms, key) {
   return resolvePermissionCheckKeys(key).some((k) => perms.has(k));
 }
 export async function userHasAllPermissions(user, keys) {
-  if (String(user?.role || "").toLowerCase() === "admin") return true;
-  if (isAdminLevelProfile(user?.profile) || isAdminLevelProfile(await resolveUserProfileName(user)))
-    return true;
   const perms = await getUserPermissions(user);
   return keys.every((k) => setHasPermission(perms, k));
 }
 export async function userHasAnyPermission(user, keys) {
-  if (String(user?.role || "").toLowerCase() === "admin") return true;
-  if (isAdminLevelProfile(user?.profile) || isAdminLevelProfile(await resolveUserProfileName(user)))
-    return true;
   const perms = await getUserPermissions(user);
   return keys.some((k) => setHasPermission(perms, k));
 }
@@ -170,6 +197,12 @@ export async function syncPermissionsFromModuleFlag(profileName, flagKey, enable
   const name = String(profileName || "").trim();
   const groups = MODULE_FLAG_TO_GROUPS[flagKey];
   if (!name || !groups?.length) return;
+  // Turning a page off keeps the matrix as configured: getProfilePermissions bounds it
+  // by page access, so the rights come back unchanged if the page is turned on again.
+  if (!enabled) {
+    invalidateAllPermissions();
+    return;
+  }
   const allKeys = [];
   const viewKeys = [];
   for (const groupName of groups) {

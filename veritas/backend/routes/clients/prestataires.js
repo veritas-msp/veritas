@@ -1,7 +1,9 @@
 import express from "express";
 import { pool } from "../../database/db.js";
 import verifyJWT from "../../middleware/auth.js";
-import { requirePermission } from "../../middleware/permissions.js";
+import { requirePermission, requireAnyPermission } from "../../middleware/permissions.js";
+// Prestataire pickers on client and ticket pages read the list without the Prestataires page.
+const READ_PRESTATAIRE_LIST = ["prestataires.view", "clients.view", "tickets.view", "sales.view"];
 import { userHasAllPermissions } from "../../services/permissionService.js";
 import { ensurePrestatairesSchema } from "../../services/ensurePrestatairesSchema.js";
 
@@ -244,7 +246,7 @@ router.use(async (_req, _res, next) => {
   next();
 });
 
-router.get("/list", requirePermission("prestataires.view"), async (req, res) => {
+router.get("/list", requireAnyPermission(READ_PRESTATAIRE_LIST), async (req, res) => {
   const clientId = parseId(req.query?.client_id);
   try {
     let result;
@@ -274,7 +276,7 @@ router.get("/list", requirePermission("prestataires.view"), async (req, res) => 
   }
 });
 
-router.get("/", requirePermission("prestataires.view"), async (req, res) => {
+router.get("/", requireAnyPermission(READ_PRESTATAIRE_LIST), async (req, res) => {
   const clientId = parseId(req.query?.client_id);
   try {
     let result;

@@ -1,3 +1,4 @@
+import { moduleGuard } from "./middleware/moduleGuards.js";
 import express from "express";
 import cors from "cors";
 import dotenv from "dotenv";
@@ -255,6 +256,7 @@ setInterval(() => {
   });
 }, licenseRefreshMs).unref?.();
 app.use("/api", restrictPortalAccountsToPortalApi);
+app.use(moduleGuard);
 app.use("/api/setup", setupRoutes);
 app.use("/api/edition", editionRoutes);
 app.use("/api/license", licenseRoutes);

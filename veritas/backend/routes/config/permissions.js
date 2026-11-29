@@ -12,7 +12,6 @@ import {
 } from "../../config/permissionCatalog.js";
 import {
   isSuperAdminPresetProfile,
-  isAdminLevelProfile,
   SUPER_ADMIN_PROFILE_NAME,
   getPresetForProfile,
 } from "../../config/permissionPresets.js";
@@ -99,9 +98,10 @@ router.get("/catalog", requirePermission("admin_panel.permissions"), (req, res) 
 router.get("/me", async (req, res) => {
   try {
     const perms = await getUserPermissions(req.user);
+    // Matrix bypass only (see permissionService): admin role or Super Admin.
     const isAdmin =
       String(req.user.role || "").toLowerCase() === "admin" ||
-      isAdminLevelProfile(req.user.profile);
+      isSuperAdminPresetProfile(req.user.profile);
     res.json({
       isAdmin,
       permissions: Array.from(perms),

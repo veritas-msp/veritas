@@ -1,7 +1,7 @@
 import { userHasAllPermissions, userHasAnyPermission } from "../services/permissionService.js";
 export function requirePermission(...keys) {
   const required = keys.flat().filter(Boolean);
-  return async (req, res, next) => {
+  const guard = async (req, res, next) => {
     if (!req.user) {
       return res.status(401).json({
         error: "Not authenticated",
@@ -20,10 +20,13 @@ export function requirePermission(...keys) {
       code: "PERMISSION_DENIED",
     });
   };
+  // Read by scripts/list-routes.mjs to report which routes are guarded.
+  guard.requiredPermissions = required;
+  return guard;
 }
 export function requireAnyPermission(...keys) {
   const required = keys.flat().filter(Boolean);
-  return async (req, res, next) => {
+  const guard = async (req, res, next) => {
     if (!req.user) {
       return res.status(401).json({
         error: "Not authenticated",
@@ -42,4 +45,7 @@ export function requireAnyPermission(...keys) {
       code: "PERMISSION_DENIED",
     });
   };
+  // Read by scripts/list-routes.mjs to report which routes are guarded.
+  guard.requiredPermissions = required;
+  return guard;
 }
