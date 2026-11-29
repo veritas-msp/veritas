@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { Suspense, useEffect, useMemo, useState } from "react";
 import { Outlet } from "react-router-dom";
 import { Icon } from "@iconify/react";
 import { toast } from "react-toastify";
@@ -231,19 +231,28 @@ export default function ClientPortalLayout() {
               <span>{t.switchingCompany || copy.common.loading}</span>
             </div>
           ) : (
-            <Outlet
-              key={portalScopeKey}
-              context={{
-                dashboard: data,
-                scopedDashboard,
-                companies: companyOptions,
-                sites,
-                siteFilter,
-                setSiteFilter: handleSiteFilterChange,
-                activeClientId: activeClientId || client?.id,
-                reloadPortal,
-              }}
-            />
+            <Suspense
+              fallback={
+                <div className={styles.loadingInline}>
+                  <span className={styles.spinner} />
+                  <span>{copy.common.loading}</span>
+                </div>
+              }
+            >
+              <Outlet
+                key={portalScopeKey}
+                context={{
+                  dashboard: data,
+                  scopedDashboard,
+                  companies: companyOptions,
+                  sites,
+                  siteFilter,
+                  setSiteFilter: handleSiteFilterChange,
+                  activeClientId: activeClientId || client?.id,
+                  reloadPortal,
+                }}
+              />
+            </Suspense>
           )}
         </div>
       </div>

@@ -1,48 +1,12 @@
-import { useState, useEffect, useRef, useCallback, useMemo } from "react";
+import { lazy, Suspense, useState, useEffect, useRef, useCallback, useMemo } from "react";
+import PageSkeleton from "./Misc/Skeleton/PageSkeleton";
 import { useNavigate, useLocation } from "react-router-dom";
 import { AnimatePresence } from "framer-motion";
 import Sidebar from "../components/Misc/Sidebar/Sidebar";
 import TabsBar from "../components/Misc/TabsBar/TabsBar";
-import HomePage from "../components/HomePage/HomePage";
-import EquipmentPage from "../components/EquipementPage/EquipmentPage";
-import EquipmentDetailPage from "../components/EquipementPage/EquipmentDetailPage";
-import JobDetailPage from "../components/EquipementPage/JobDetailPage";
-import CybersecuritePage from "../components/CybersecuritePage/CybersecuritePage";
-import CampaignsPage from "../components/CampaignsPage/CampaignsPage";
-import CampaignDetailPage from "../components/CybersecuritePage/CampaignDetailPage";
-import AntivirusDetailPage from "../components/CybersecuritePage/AntivirusDetailPage";
-import AntispamDetailPage from "../components/CybersecuritePage/AntispamDetailPage";
-import InstanceDetailPage from "../components/CybersecuritePage/InstanceDetailPage";
-import TenantDetailPage from "../components/ServicePage/TenantDetailPage";
-import ServicePage from "../components/ServicePage/ServicePage";
-import PlanningPage from "../components/PlanningPage/PlanningPage";
-import TicketPage from "../components/TicketPage/TicketPage";
-import TicketCreatePage from "../components/TicketPage/TicketCreatePage";
-import TicketSalesPage from "../components/TicketPage/TicketSalesPage";
-import TicketSalesCreatePage from "../components/TicketPage/TicketSalesCreatePage";
-import TicketSalesDetailPage from "../components/TicketPage/TicketSalesDetailPage";
-import TicketDetailPage from "../components/TicketPage/TicketDetailPage";
-import EnterprisesPage from "../components/EnterprisesPage/EnterprisesPage";
-import EnterpriseDetailPage from "../components/EnterprisesPage/EnterpriseDetailPage";
-import ComputerFleetStatsPage from "../components/EnterprisesPage/ComputerFleetStatsPage";
 import { generateTabTitle, isPlaceholderDetailTabTitle } from "../utils/tabLabels";
 import { sortTabsByType } from "../utils/tabSort";
-import ContactPage from "../components/ContactsPage/ContactPage";
-import ContactDetailPage from "../components/ContactsPage/ContactDetailPage";
-import PrestatairePage from "../components/PrestatairesPage/PrestatairePage";
-import PrestataireDetailPage from "../components/PrestatairesPage/PrestataireDetailPage";
-import RapportPage from "../components/RapportPage/RapportPage";
-import AdminPanel from "../components/AdminPage/AdminPanel";
-import ReportBugForm from "../components/Misc/ReportBugForm/ReportBugForm";
-import UserProfile from "../components/Misc/UserProfile/UserProfile";
-import PatchNotesPage from "../components/PatchNotesPage/PatchNotesPage";
-import UiKitPage from "../components/UiKit/UiKitPage";
 import ComingSoonPage from "../components/Misc/ComingSoonPage/ComingSoonPage";
-import DashboardPage from "../components/DashboardPage/DashboardPage";
-import DocumentsHubPage from "../components/DocumentsHubPage/DocumentsHubPage";
-import KnowledgeBasePage from "../components/KnowledgeBasePage/KnowledgeBasePage";
-import EquipmentInventoryPage from "../components/EquipmentInventoryPage/EquipmentInventoryPage";
-import TabLauncherPage from "../components/TabLauncher/TabLauncherPage";
 import {
   createListTabData,
   findTenantDetailTab,
@@ -51,7 +15,6 @@ import {
 } from "../navigation/tabTypes";
 import { abortInFlightPageLoads } from "../utils/pageLoadAbort";
 import { persistTabs, persistActiveTabId } from "../utils/persistTabsStorage";
-import MonitoringRenderContent from "../components/Monitoring/MonitoringRenderContent";
 import { EphemeralMonitoringProvider } from "../contexts/MonitoringContext";
 import { useAuthContext } from "../contexts/AuthContext";
 import { usePermissions } from "../contexts/PermissionsContext";
@@ -80,6 +43,57 @@ import ConfirmModal from "./Misc/ConfirmModal/ConfirmModal";
 import { getRapportPageCopy } from "./RapportPage/rapportPageI18n";
 import ProfilePreviewBanner from "./Misc/ProfilePreviewBanner/ProfilePreviewBanner";
 import AgentImpersonationBanner from "./Misc/AgentImpersonationBanner/AgentImpersonationBanner";
+
+const HomePage = lazy(() => import("../components/HomePage/HomePage"));
+const EquipmentPage = lazy(() => import("../components/EquipementPage/EquipmentPage"));
+const EquipmentDetailPage = lazy(() => import("../components/EquipementPage/EquipmentDetailPage"));
+const JobDetailPage = lazy(() => import("../components/EquipementPage/JobDetailPage"));
+const CybersecuritePage = lazy(() => import("../components/CybersecuritePage/CybersecuritePage"));
+const CampaignsPage = lazy(() => import("../components/CampaignsPage/CampaignsPage"));
+const CampaignDetailPage = lazy(() => import("../components/CybersecuritePage/CampaignDetailPage"));
+const AntivirusDetailPage = lazy(
+  () => import("../components/CybersecuritePage/AntivirusDetailPage"),
+);
+const AntispamDetailPage = lazy(() => import("../components/CybersecuritePage/AntispamDetailPage"));
+const InstanceDetailPage = lazy(() => import("../components/CybersecuritePage/InstanceDetailPage"));
+const TenantDetailPage = lazy(() => import("../components/ServicePage/TenantDetailPage"));
+const ServicePage = lazy(() => import("../components/ServicePage/ServicePage"));
+const PlanningPage = lazy(() => import("../components/PlanningPage/PlanningPage"));
+const TicketPage = lazy(() => import("../components/TicketPage/TicketPage"));
+const TicketCreatePage = lazy(() => import("../components/TicketPage/TicketCreatePage"));
+const TicketSalesPage = lazy(() => import("../components/TicketPage/TicketSalesPage"));
+const TicketSalesCreatePage = lazy(() => import("../components/TicketPage/TicketSalesCreatePage"));
+const TicketSalesDetailPage = lazy(() => import("../components/TicketPage/TicketSalesDetailPage"));
+const TicketDetailPage = lazy(() => import("../components/TicketPage/TicketDetailPage"));
+const EnterprisesPage = lazy(() => import("../components/EnterprisesPage/EnterprisesPage"));
+const EnterpriseDetailPage = lazy(
+  () => import("../components/EnterprisesPage/EnterpriseDetailPage"),
+);
+const ComputerFleetStatsPage = lazy(
+  () => import("../components/EnterprisesPage/ComputerFleetStatsPage"),
+);
+const ContactPage = lazy(() => import("../components/ContactsPage/ContactPage"));
+const ContactDetailPage = lazy(() => import("../components/ContactsPage/ContactDetailPage"));
+const PrestatairePage = lazy(() => import("../components/PrestatairesPage/PrestatairePage"));
+const PrestataireDetailPage = lazy(
+  () => import("../components/PrestatairesPage/PrestataireDetailPage"),
+);
+const RapportPage = lazy(() => import("../components/RapportPage/RapportPage"));
+const AdminPanel = lazy(() => import("../components/AdminPage/AdminPanel"));
+const ReportBugForm = lazy(() => import("../components/Misc/ReportBugForm/ReportBugForm"));
+const UserProfile = lazy(() => import("../components/Misc/UserProfile/UserProfile"));
+const PatchNotesPage = lazy(() => import("../components/PatchNotesPage/PatchNotesPage"));
+const UiKitPage = lazy(() => import("../components/UiKit/UiKitPage"));
+const DashboardPage = lazy(() => import("../components/DashboardPage/DashboardPage"));
+const DocumentsHubPage = lazy(() => import("../components/DocumentsHubPage/DocumentsHubPage"));
+const KnowledgeBasePage = lazy(() => import("../components/KnowledgeBasePage/KnowledgeBasePage"));
+const EquipmentInventoryPage = lazy(
+  () => import("../components/EquipmentInventoryPage/EquipmentInventoryPage"),
+);
+const TabLauncherPage = lazy(() => import("../components/TabLauncher/TabLauncherPage"));
+const MonitoringRenderContent = lazy(
+  () => import("../components/Monitoring/MonitoringRenderContent"),
+);
 export default function MainApp() {
   const { user, userRole, loading, handleLogout, impersonating } = useAuthContext();
   const { can, canAny, isAdmin, isPreviewing, previewProfile, stopProfilePreview } =
@@ -1809,7 +1823,9 @@ export default function MainApp() {
       <div
         className={`contentWrapper ${showTabsBar ? "withTabs" : ""} ${sidebarCollapsed && sidebarLayout !== "horizontal" ? "sidebarCollapsed" : ""} ${sidebarLayout === "horizontal" ? "sidebarTop" : ""}`}
       >
-        {currentDocType !== "Synth" && renderCurrentPage()}
+        {currentDocType !== "Synth" && (
+          <Suspense fallback={<PageSkeleton />}>{renderCurrentPage()}</Suspense>
+        )}
       </div>
     </div>
   );
