@@ -94,6 +94,60 @@ export function scorePair(host, equipment) {
 }
 
 /**
+ * Same threshold everywhere a suggestion is shown (bulk assistant and equipment card).
+ * An IP alone is only trusted inside one client: private ranges repeat between clients.
+ */
+export function isAcceptedPair(score, reasons, scopedToOneClient = false) {
+  if (score < SUGGESTION_MIN_SCORE) return false;
+  const ipOnly = reasons.length === 1 && reasons[0] === "ip";
+  return scopedToOneClient || !ipOnly;
+}
+
+export function confidenceOf(score) {
+  return score >= SUGGESTION_HIGH_SCORE ? "high" : "medium";
+}
+
+/**
+ * Best hosts for one equipment (equipment card), with the same scoring and threshold as the
+ * bulk assistant. Hosts already mapped to another equipment are never suggested; they are
+ * returned in `mappedHosts` so the full list can show where they are used.
+ */
+export function rankHostsForEquipment({ hosts = [], equipment = [], target, limit = 6 }) {
+  const isTarget = (eq) =>
+    eq.family === target?.family && String(eq.equipmentId) === String(target?.equipmentId);
+  const current = equipment.find(isTarget) || null;
+  const mappedHosts = {};
+  for (const eq of equipment) {
+    if (!eq.hostName || isTarget(eq)) continue;
+    mappedHosts[String(eq.hostName).toLowerCase()] = {
+      equipmentId: eq.equipmentId,
+      equipmentName: eq.name,
+      clientId: eq.clientId,
+      clientName: eq.clientName || null,
+      family: eq.family,
+    };
+  }
+  if (!current) return { candidates: [], mappedHosts };
+  const candidates = hosts
+    .filter((host) => !mappedHosts[String(host.hostName).toLowerCase()])
+    .map((host) => ({ host, ...scorePair(host, current) }))
+    .filter(({ score, reasons }) => isAcceptedPair(score, reasons))
+    .sort((a, b) => b.score - a.score || a.host.hostName.localeCompare(b.host.hostName))
+    .slice(0, limit)
+    .map(({ host, score, reasons }) => ({
+      hostName: host.hostName,
+      hostAlias: host.alias || null,
+      hostIp: host.ip || null,
+      folder: host.folder || null,
+      site: host.site || null,
+      score,
+      confidence: confidenceOf(score),
+      reasons,
+    }));
+  return { candidates, mappedHosts };
+}
+
+/**
  * @param {{ hosts: Array<{hostName:string, alias?:string, ip?:string, folder?:string, site?:string}>,
  *           equipment: Array<{equipmentId:string, clientId:number|string, clientName?:string, family:string, name:string, ip?:string, hostName?:string|null}>,
  *           clientId?: number|string|null }} input
@@ -114,9 +168,7 @@ export function suggestCheckmkMappings({ hosts = [], equipment = [], clientId = 
   for (const host of freeHosts) {
     for (const eq of freeEquipment) {
       const { score, reasons } = scorePair(host, eq);
-      // An IP alone is only trusted inside one client (private ranges repeat between clients).
-      const ipOnlyAcrossClients = clientId == null && reasons.length === 1 && reasons[0] === "ip";
-      if (score < SUGGESTION_MIN_SCORE || ipOnlyAcrossClients) continue;
+      if (!isAcceptedPair(score, reasons, clientId != null)) continue;
       pairs.push({ host, eq, score, reasons });
       const scores = bestByHost.get(host.hostName) || [];
       scores.push(score);
@@ -153,7 +205,7 @@ export function suggestCheckmkMappings({ hosts = [], equipment = [], clientId = 
       equipmentName: pair.eq.name,
       equipmentIp: pair.eq.ip || null,
       score: pair.score,
-      confidence: pair.score >= SUGGESTION_HIGH_SCORE ? "high" : "medium",
+      confidence: confidenceOf(pair.score),
       reasons: pair.reasons,
     });
   }
