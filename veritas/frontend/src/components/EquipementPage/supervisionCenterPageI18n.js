@@ -92,12 +92,12 @@ const SUPERVISION_COPY = {
         tabs: {
           title: "Vues principales",
           content:
-            "Alertes = une seule file, filtrée par À traiter ou En cours. Historique = recherche et corbeille. Règles = critères par famille. Les maintenances restent dans le panneau de droite.",
+            "Alertes = la file de travail. Historique = recherche et corbeille. Les règles d’alerte se règlent dans Administration › Exploitation.",
         },
         kpis: {
           title: "Filtres de la file",
           content:
-            "À traiter et En cours filtrent la même liste sans perdre la sélection. Critiques et Warnings s'appliquent à toute la file. Le matin, les critiques non prises en charge arrivent en premier.",
+            "À traiter, Mes alertes, En cours et Toutes découpent la file. Échéances regroupe les contrats et licences, En maintenance liste les périphériques suspendus. Critique et Avertissement filtrent par sévérité ; les critiques non prises en charge arrivent en premier.",
         },
         filters: {
           title: "Recherche",
@@ -106,7 +106,7 @@ const SUPERVISION_COPY = {
         queue: {
           title: "File d’alertes",
           content:
-            "Prendre en charge, ticket, résoudre, ignorer et maintenance restent sur la ligne. Le statut décide ce qui est actif. Le menu Plus ne garde que la resynchronisation. Résoudre ou ignorer laisse quelques secondes pour annuler.",
+            "Chaque ligne dit quoi, où, depuis quand et qui s’en occupe. Le bouton principal fait l’étape suivante (Prendre en charge, puis Résoudre) ; le menu « … » liste les autres actions en clair. Cliquez une ligne pour ouvrir son détail. Résoudre ou ignorer laisse quelques secondes pour annuler.",
         },
         history: {
           title: "Historique",
@@ -803,12 +803,12 @@ const SUPERVISION_COPY = {
         tabs: {
           title: "Main views",
           content:
-            "Alerts = one queue, filtered by To handle or In progress. History = search and trash. Rules = criteria per device family. Maintenances stay in the right panel.",
+            "Alerts = the work queue. History = search and trash. Alert rules are set in Administration › Operations.",
         },
         kpis: {
           title: "Queue filters",
           content:
-            "To handle and In progress filter the same list without clearing the selection. Critical and Warning apply to the whole queue. In the morning, unacknowledged criticals come first.",
+            "To handle, My alerts, In progress and All split the queue. Deadlines gathers contracts and licences, In maintenance lists suspended devices. Critical and Warning filter by severity; unhandled criticals come first.",
         },
         filters: {
           title: "Search",
@@ -817,7 +817,7 @@ const SUPERVISION_COPY = {
         queue: {
           title: "Alert queue",
           content:
-            "Acknowledge, ticket, resolve, ignore and maintenance stay on the row. Status decides which are active. More only keeps resync. Resolve or ignore leaves a few seconds to undo.",
+            "Each row says what, where, since when and who handles it. The main button does the next step (Take it, then Resolve); the “…” menu lists the other actions in words. Click a row to open its details. Resolve or ignore leaves a few seconds to undo.",
         },
         history: {
           title: "History",

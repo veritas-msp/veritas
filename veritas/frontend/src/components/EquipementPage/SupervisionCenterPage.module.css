@@ -2212,3 +2212,16 @@
 :global(html.dark) .skeleton {
   background: var(--msp-surface-2, #162338);
 }
+
+/* Panneau de détail d'une alerte : plus large que la liste des maintenances. */
+.opsSide.opsSideWide {
+  flex-basis: 25rem;
+  width: 25rem;
+  max-width: 25rem;
+}
+
+.opsSide.opsSideWide > * {
+  width: 25rem;
+  min-width: 25rem;
+  max-width: 25rem;
+}

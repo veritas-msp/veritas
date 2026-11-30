@@ -23,6 +23,7 @@ export const ADMIN_NAV_PERMISSION_BY_KEY = {
   injection: "admin_panel.injection",
   "equipment-purge": "admin_panel.equipment_purge",
   maintenance: "admin_panel.maintenance",
+  "supervision-alerts": "admin_panel.supervision_alerts",
   rmm: "admin_panel.rmm",
   integrations: "admin_panel.integrations",
   license: "admin_panel.license",

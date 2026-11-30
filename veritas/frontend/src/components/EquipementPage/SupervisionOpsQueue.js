@@ -9,11 +9,13 @@ import { interpolate } from "../../i18n/translate";
 import { useAppLocale } from "../../hooks/useAppGeneralSettings";
 import { useCommonCopy } from "../../hooks/useCommonCopy";
 import { useDefaultPageSize } from "../../hooks/useDefaultPageSize";
-import { formatEquipmentDetailRelative } from "./equipmentDetailPageI18n";
 import { SUPERVISION_FAMILIES } from "./supervisionAlertRulesConfig";
 import layout from "../EnterprisesPage/EnterprisesPage.module.css";
 import styles from "./SupervisionOpsQueue.module.css";
 import { ChevronLeftIcon, ChevronRightIcon } from "../Misc/Icons/AppIcons";
+import SupervisionRowMenu from "./SupervisionRowMenu";
+import { buildAlertMenuEntries, initials, primaryAction } from "./supervisionAlertActions";
+import { alertAgeMinutes, formatAge, isHandledBy } from "./supervisionViews";
 
 const FAMILY_BY_KEY = new Map(SUPERVISION_FAMILIES.map((f) => [f.key, f]));
 
@@ -74,10 +76,6 @@ function resolveFamilyMeta(item) {
   return FAMILY_BY_KEY.get(key) || null;
 }
 
-function actionHint(copy, key) {
-  return copy?.actionHints?.[key] || copy?.actions?.[key] || "";
-}
-
 function formatWhen(value, localeTag) {
   if (!value) return "—";
   try {
@@ -90,69 +88,6 @@ function formatWhen(value, localeTag) {
   } catch {
     return "—";
   }
-}
-
-function remediationLabel(item, copy) {
-  const kind = item.linkedTicketKind;
-  if (kind === "support") return copy.collab?.ticketSupport;
-  if (kind === "prestation" || kind === "presta" || kind === "sales")
-    return copy.collab?.ticketPresta;
-  if (kind === "planning" || item.linkedEventId) return copy.collab?.planning;
-  if (item.linkedTicketId || item.linkedEventId) return copy.collab?.remediation;
-  return null;
-}
-
-function FreshnessBadge({ item, copy, locale }) {
-  const last = item?.lastSyncedAt;
-  const stale = Boolean(item?.stale) || !last;
-  // Contrats / licences : pas de sync CheckMK — pas de badge fraîcheur.
-  if (String(item?.domain || "").toLowerCase() === "contracts") return null;
-  const label = !last
-    ? copy?.freshness?.never || "Never"
-    : (copy?.freshness?.ago || "Sync {time}").replace(
-        "{time}",
-        formatEquipmentDetailRelative(last, locale),
-      );
-  const short = stale ? copy?.freshness?.stale || "Stale" : copy?.freshness?.fresh || "Fresh";
-  return (
-    <span
-      className={`${styles.freshBadge} ${stale ? styles.freshBadgeStale : styles.freshBadgeOk}`}
-      title={label}
-    >
-      {short}
-    </span>
-  );
-}
-
-function QueueActionButton({
-  hint,
-  label,
-  icon,
-  onClick,
-  disabled = false,
-  primary = false,
-  tone = "",
-  buttonRef = null,
-}) {
-  const tip = hint || label;
-  const toneClass = tone === "maintenance" ? styles.actionBtnMaintenance : "";
-  return (
-    <SmartTooltip as="span" content={tip}>
-      <button
-        ref={buttonRef}
-        type="button"
-        className={`${styles.actionBtn} ${primary ? styles.actionBtnPrimary : ""} ${toneClass}`.trim()}
-        aria-label={tip}
-        disabled={disabled}
-        onClick={(e) => {
-          e.stopPropagation();
-          onClick?.(e);
-        }}
-      >
-        <Icon icon={icon} width={18} height={18} aria-hidden />
-      </button>
-    </SmartTooltip>
-  );
 }
 
 function SortableHeader({ column, label, sortKey, sortDir, onSort, sortAria }) {
@@ -325,57 +260,25 @@ function selectionSharesClient(items = []) {
   return Boolean(first) && keys.every((key) => key === first);
 }
 
-function MoreMenu({ copy, busy, resyncBusy, onResync, onClose, item }) {
-  const menuRef = useRef(null);
-  useEffect(() => {
-    const handleClickOutside = (event) => {
-      if (menuRef.current?.contains(event.target)) return;
-      onClose?.();
-    };
-    const handleEscape = (event) => {
-      if (event.key === "Escape") onClose?.();
-    };
-    document.addEventListener("mousedown", handleClickOutside);
-    document.addEventListener("keydown", handleEscape);
-    return () => {
-      document.removeEventListener("mousedown", handleClickOutside);
-      document.removeEventListener("keydown", handleEscape);
-    };
-  }, [onClose]);
-
-  const more = copy?.moreMenu || {};
-  return (
-    <div ref={menuRef} className={styles.moreMenu} role="menu" onClick={(e) => e.stopPropagation()}>
-      <button
-        type="button"
-        className={styles.muteMenuItem}
-        disabled={busy || resyncBusy}
-        onClick={() => {
-          onClose?.();
-          onResync?.(item);
-        }}
-      >
-        {more.resync || copy?.actions?.resync || "Resync"}
-      </button>
-    </div>
-  );
-}
-
 export default function SupervisionOpsQueue({
   items = [],
   /** File complète (hors filtre) pour garder une sélection quand un filtre masque des lignes. */
   selectionItems = null,
   undoHolds = [],
   kpi = {},
-  domainCounts = {},
-  triageCounts = {},
   severityFilter = "all",
-  domainFilter = "all",
-  triageView = "todo",
+  view = "todo",
+  viewCounts = {},
+  onView,
+  maintenanceCount = 0,
+  maintenanceOpen = false,
+  onToggleMaintenance,
+  selectedId = null,
+  onSelectItem,
+  currentUserId = null,
+  n2 = {},
   searchQuery = "",
   onSeverityFilter,
-  onDomainFilter,
-  onTriageView,
   onSearchChange,
   onOpenItem,
   onOpenTicket,
@@ -395,7 +298,6 @@ export default function SupervisionOpsQueue({
   mergeBusy = false,
   localeTag,
   copy,
-  showDomain = true,
   animateNewRows = false,
   toolbarActions = null,
 }) {
@@ -410,7 +312,12 @@ export default function SupervisionOpsQueue({
   const knownIdsRef = useRef(new Set());
   const primedRef = useRef(false);
   const [enteringIds, setEnteringIds] = useState(() => new Set());
-  const [moreMenuId, setMoreMenuId] = useState(null);
+  const [menuState, setMenuState] = useState(null);
+  const [nowMs, setNowMs] = useState(() => Date.now());
+  useEffect(() => {
+    const timer = setInterval(() => setNowMs(Date.now()), 60000);
+    return () => clearInterval(timer);
+  }, []);
   const [selectedIds, setSelectedIds] = useState(() => new Set());
   const [mergeParentId, setMergeParentId] = useState(null);
   const enterTimersRef = useRef(new Map());
@@ -610,7 +517,7 @@ export default function SupervisionOpsQueue({
 
   useEffect(() => {
     setCurrentPage(1);
-  }, [searchQuery, severityFilter, domainFilter, triageView, sortKey, sortDir, pageSize]);
+  }, [searchQuery, severityFilter, view, sortKey, sortDir, pageSize]);
   useEffect(() => {
     if (currentPage > totalPages) setCurrentPage(totalPages);
   }, [currentPage, totalPages]);
@@ -699,34 +606,19 @@ export default function SupervisionOpsQueue({
     interpolate(copy.sortBy || "Trier par {label}", {
       label,
     });
-  const triageChips = [
-    {
-      id: "todo",
-      label: copy.triage?.todo || "To handle",
-      count: triageCounts.todo || 0,
-      icon: "mdi:alert-circle-outline",
-      kpiTone: "red",
-    },
-    {
-      id: "in_progress",
-      label: copy.triage?.inProgress || "In progress",
-      count: triageCounts.inProgress || 0,
-      icon: "mdi:account-check",
-      kpiTone: "blue",
-    },
-  ];
-
+  const n2Views = n2.views || {};
+  const viewTabs = ["todo", "mine", "in_progress", "all"];
   const severityChips = [
     {
       id: "critical",
-      label: copy?.kpi?.critical || "Critical",
+      label: n2.severity?.critical || copy?.kpi?.critical || "Critical",
       count: kpi.critical || 0,
       icon: "mdi:alert-octagon",
       kpiTone: "red",
     },
     {
       id: "warning",
-      label: copy?.kpi?.warning || "Warning",
+      label: n2.severity?.warning || copy?.kpi?.warning || "Warning",
       count: kpi.warning || 0,
       icon: "mdi:alert",
       kpiTone: "amber",
@@ -745,6 +637,33 @@ export default function SupervisionOpsQueue({
       .filter((hold) => hold?.item && !visible.has(String(hold.id)))
       .map((hold) => hold.item);
   }, [undoHolds, items]);
+  const menuHandlers = {
+    onSelect: onSelectItem,
+    onTicketSupport,
+    onOpenTicket: (item) => {
+      const ticketId = item.linkedTicketId || item.alertState?.linkedTicketId;
+      if (!ticketId) return;
+      onOpenTicket?.(item, {
+        ticketId,
+        ticketNumber:
+          item.linkedTicketNumber ||
+          item.alertState?.linkedTicketNumber ||
+          item.alertState?.meta?.linkedTicketNumber ||
+          null,
+        kind: item.linkedTicketKind || item.alertState?.linkedTicketKind || null,
+      });
+    },
+    onResolve,
+    onUnack,
+    onOpenDevice: (item) => onOpenItem?.(item),
+    onOpenHistory,
+    onResync,
+    onUnmerge,
+    onMaintenance,
+    onIgnore,
+  };
+  const menuItem = menuState ? itemById.get(String(menuState.id)) : null;
+  const emptyCopy = n2.empty?.[view] || n2.empty?.all || [copy.emptyTitle, copy.emptyText];
 
   return (
     <>
@@ -757,21 +676,9 @@ export default function SupervisionOpsQueue({
             searchPlaceholder={copy.searchPlaceholder}
             searchAriaLabel={copy.searchPlaceholder}
             clearSearchLabel={copy.clearSearch || "Effacer"}
-            filtersAriaLabel={copy.triage?.aria || copy.kpi?.aria}
+            filtersAriaLabel={copy.kpi?.aria}
             filters={
               <div data-guide="supervision-kpis" style={{ display: "contents" }}>
-                {triageChips.map((chip) => (
-                  <FilterChip
-                    key={chip.id}
-                    label={chip.label}
-                    count={chip.count}
-                    icon={chip.icon}
-                    kpiTone={chip.kpiTone}
-                    active={triageView === chip.id}
-                    onClick={() => onTriageView?.(triageView === chip.id ? "all" : chip.id)}
-                  />
-                ))}
-                <span className={layout.statusChipSeparator} aria-hidden />
                 {severityChips.map((chip) => (
                   <FilterChip
                     key={chip.id}
@@ -783,18 +690,54 @@ export default function SupervisionOpsQueue({
                     onClick={() => onSeverityFilter?.(severityFilter === chip.id ? "all" : chip.id)}
                   />
                 ))}
-                <button
-                  type="button"
-                  className={styles.historyLink}
-                  onClick={() => onOpenHistory?.("")}
-                >
-                  <Icon icon="mdi:history" aria-hidden />
-                  {copy.historyLink || "Historique"}
-                </button>
               </div>
             }
             extraActions={toolbarActions}
           />
+        </div>
+
+        <div className={styles.viewsBar}>
+          <div className={styles.viewTabs} role="tablist" aria-label={n2Views.aria}>
+            {viewTabs.map((id) => (
+              <button
+                key={id}
+                type="button"
+                role="tab"
+                aria-selected={view === id}
+                className={`${styles.viewTab} ${view === id ? styles.viewTabActive : ""}`}
+                onClick={() => onView?.(id)}
+              >
+                {n2Views[id]}
+                <span
+                  className={`${styles.viewCount} ${id === "todo" && viewCounts.todo > 0 ? styles.viewCountAlert : ""}`}
+                >
+                  {viewCounts[id] || 0}
+                </span>
+              </button>
+            ))}
+          </div>
+          <div className={styles.viewTabsAside}>
+            <button
+              type="button"
+              className={`${styles.viewTab} ${view === "deadlines" ? styles.viewTabActive : ""}`}
+              aria-pressed={view === "deadlines"}
+              onClick={() => onView?.(view === "deadlines" ? "todo" : "deadlines")}
+            >
+              <Icon icon="mdi:calendar-clock-outline" aria-hidden />
+              {n2Views.deadlines}
+              <span className={styles.viewCount}>{viewCounts.deadlines || 0}</span>
+            </button>
+            <button
+              type="button"
+              className={`${styles.viewTab} ${maintenanceOpen ? styles.viewTabActive : ""}`}
+              aria-pressed={maintenanceOpen}
+              onClick={() => onToggleMaintenance?.()}
+            >
+              <Icon icon="mdi:traffic-cone" aria-hidden />
+              {n2Views.maintenance}
+              <span className={styles.viewCount}>{maintenanceCount || 0}</span>
+            </button>
+          </div>
         </div>
 
         {ghostRows.length ? (
@@ -823,21 +766,9 @@ export default function SupervisionOpsQueue({
               <UiKitEmptyState
                 bare
                 className={styles.emptyStateFill}
-                icon="mdi:sleep"
-                title={
-                  triageView === "todo"
-                    ? copy.emptyTodoTitle || copy.emptyTitle
-                    : triageView === "in_progress"
-                      ? copy.emptyInProgressTitle || copy.emptyTitle
-                      : copy.emptyTitle
-                }
-                text={
-                  triageView === "todo"
-                    ? copy.emptyTodoText || copy.emptyText
-                    : triageView === "in_progress"
-                      ? copy.emptyInProgressText || copy.emptyText
-                      : copy.emptyText
-                }
+                icon={view === "deadlines" ? "mdi:calendar-check-outline" : "mdi:sleep"}
+                title={emptyCopy[0]}
+                text={emptyCopy[1]}
               />
             </div>
           ) : null
@@ -845,19 +776,16 @@ export default function SupervisionOpsQueue({
           <>
             <UiKitScrollFadeShell
               className={styles.tableWrap}
-              deps={[pagedItems.length, sortKey, sortDir, triageView, severityFilter, searchQuery]}
+              deps={[pagedItems.length, sortKey, sortDir, view, severityFilter, searchQuery]}
             >
               <table className={styles.table}>
                 <colgroup>
                   <col className={styles.colSelect} />
-                  <col className={styles.colSev} />
-                  <col className={styles.colAlert} />
-                  <col className={styles.colDevice} />
-                  <col className={styles.colCompany} />
-                  {showDomain ? <col className={styles.colDomain} /> : null}
                   <col className={styles.colSeverity} />
-                  <col className={styles.colStatus} />
+                  <col className={styles.colAlert} />
                   <col className={styles.colWhen} />
+                  <col className={styles.colOwner} />
+                  <col className={styles.colTicket} />
                   <col className={styles.colActions} />
                 </colgroup>
                 <thead>
@@ -875,91 +803,58 @@ export default function SupervisionOpsQueue({
                         aria-label={mergeCopy.bulkSelectPage || "Select page"}
                       />
                     </th>
-                    <th className={styles.sevCol} aria-hidden />
-                    <SortableHeader
-                      column="alert"
-                      label={columns.alert || "Alerte"}
-                      sortKey={sortKey}
-                      sortDir={sortDir}
-                      onSort={handleSort}
-                      sortAria={sortAriaFor(columns.alert || "Alerte")}
-                    />
-                    <SortableHeader
-                      column="device"
-                      label={columns.device || "Périphérique"}
-                      sortKey={sortKey}
-                      sortDir={sortDir}
-                      onSort={handleSort}
-                      sortAria={sortAriaFor(columns.device || "Périphérique")}
-                    />
-                    <SortableHeader
-                      column="company"
-                      label={columns.company || "Entreprise"}
-                      sortKey={sortKey}
-                      sortDir={sortDir}
-                      onSort={handleSort}
-                      sortAria={sortAriaFor(columns.company || "Entreprise")}
-                    />
-                    {showDomain ? (
-                      <SortableHeader
-                        column="domain"
-                        label={columns.domain || "Domaine"}
-                        sortKey={sortKey}
-                        sortDir={sortDir}
-                        onSort={handleSort}
-                        sortAria={sortAriaFor(columns.domain || "Domaine")}
-                      />
-                    ) : null}
                     <SortableHeader
                       column="severity"
-                      label={columns.severity || "Sévérité"}
+                      label={n2.columns?.severity}
                       sortKey={sortKey}
                       sortDir={sortDir}
                       onSort={handleSort}
-                      sortAria={sortAriaFor(columns.severity || "Sévérité")}
+                      sortAria={sortAriaFor(n2.columns?.severity)}
                     />
                     <SortableHeader
-                      column="status"
-                      label={columns.status || "Statut"}
+                      column="alert"
+                      label={n2.columns?.alert}
                       sortKey={sortKey}
                       sortDir={sortDir}
                       onSort={handleSort}
-                      sortAria={sortAriaFor(columns.status || "Statut")}
+                      sortAria={sortAriaFor(n2.columns?.alert)}
                     />
                     <SortableHeader
                       column="when"
-                      label={columns.when || "Date"}
+                      label={n2.columns?.since}
                       sortKey={sortKey}
                       sortDir={sortDir}
                       onSort={handleSort}
-                      sortAria={sortAriaFor(columns.when || "Date")}
+                      sortAria={sortAriaFor(n2.columns?.since)}
                     />
-                    <th className={styles.actionsCol}>{columns.actions || "Actions"}</th>
+                    <SortableHeader
+                      column="status"
+                      label={n2.columns?.owner}
+                      sortKey={sortKey}
+                      sortDir={sortDir}
+                      onSort={handleSort}
+                      sortAria={sortAriaFor(n2.columns?.owner)}
+                    />
+                    <th>{n2.columns?.ticket}</th>
+                    <th className={styles.actionsCol}>
+                      <span className={layout.srOnly}>{columns.actions || "Actions"}</span>
+                    </th>
                   </tr>
                 </thead>
                 <tbody>
                   {pagedItems.map((item, index) => {
                     const wf = item.workflowStatus || "open";
                     const busy = busyId === item.id;
-                    const domainLabel = showDomain
-                      ? copy.domains?.[item.domain] || item.domain
-                      : null;
                     const severityLabel =
-                      copy.severityLabels?.[item.severity] ||
-                      (item.severity === "critical"
-                        ? "Critique"
-                        : item.severity === "warning"
-                          ? "Warning"
-                          : copy.severityInfo || "Info");
-                    const statusLabel = copy.statusLabels?.[wf] || copy.workflow?.[wf] || wf;
+                      n2.severity?.[item.severity] || copy.severityLabels?.[item.severity] || "";
                     const whenRaw =
                       item.notifiedAt ||
                       item.alertAt ||
                       item.alertState?.meta?.checkmkAlertAt ||
                       item.alertState?.createdAt;
-                    const when = formatWhen(whenRaw, localeTag);
-                    const handler = item.handledByName || item.alertState?.ackedByName || null;
-                    const remediation = remediationLabel(item, copy);
+                    const age = formatAge(alertAgeMinutes(item, nowMs), n2.age);
+                    const ownerName = item.handledByName || item.alertState?.ackedByName || null;
+                    const ownerIsMe = isHandledBy(item, currentUserId);
                     const deviceName = resolveDeviceName(item);
                     const familyMeta = resolveFamilyMeta(item);
                     const coverageKey = familyMeta ? FAMILY_COVERAGE_KEY[familyMeta.key] : null;
@@ -967,17 +862,7 @@ export default function SupervisionOpsQueue({
                       (coverageKey && copy.coverage?.families?.[coverageKey]) ||
                       familyMeta?.label ||
                       null;
-                    const hostName = item.hostName || item.alertState?.meta?.hostName || null;
-                    const showHostMeta = Boolean(hostName && deviceName && hostName !== deviceName);
-                    const collabBits = [];
-                    if (handler) {
-                      collabBits.push(
-                        interpolate(copy.collab?.handledBy || "{name}", {
-                          name: handler,
-                        }),
-                      );
-                    }
-                    if (remediation) collabBits.push(remediation);
+                    const detailLine = item.serviceName || item.pluginOutput || null;
                     const linkedTicketId =
                       item.linkedTicketId || item.alertState?.linkedTicketId || null;
                     const linkedTicketNumber =
@@ -985,39 +870,11 @@ export default function SupervisionOpsQueue({
                       item.alertState?.linkedTicketNumber ||
                       item.alertState?.meta?.linkedTicketNumber ||
                       null;
-                    const linkedTicketKind =
-                      item.linkedTicketKind || item.alertState?.linkedTicketKind || null;
                     const canOpenDevice = Boolean(
                       item.equipment || item.equipmentId || item.alertState?.equipmentId,
                     );
-                    const statusIsTicketLink = Boolean(
-                      linkedTicketId && (wf === "linked" || linkedTicketKind),
-                    );
-                    const statusDisplay = statusIsTicketLink
-                      ? linkedTicketNumber
-                        ? `Ticket #${linkedTicketNumber}`
-                        : statusLabel
-                      : statusLabel;
-                    const openDevice = (options = {}) => {
-                      if (!canOpenDevice) return;
-                      onOpenItem?.(item, options);
-                    };
-                    const openTicket = (options = {}) => {
-                      if (!linkedTicketId) return;
-                      onOpenTicket?.(item, {
-                        ticketId: linkedTicketId,
-                        ticketNumber: linkedTicketNumber,
-                        kind: linkedTicketKind,
-                        ...options,
-                      });
-                    };
                     const isSelected = selectedIds.has(String(item.id));
                     const isChild = Boolean(item.isMergeChild);
-                    const canAck = !isChild && wf === "open";
-                    const canRelease = !isChild && wf === "acked";
-                    const canTicket = !isChild && wf === "acked";
-                    const canResolve = !isChild && (wf === "acked" || wf === "linked");
-                    const canIgnore = !isChild;
                     const isParent = Boolean(item.isMergeParent) || Number(item.childCount) > 0;
                     const nextItem = pagedItems[index + 1];
                     const nextIsOwnChild = Boolean(
@@ -1044,10 +901,20 @@ export default function SupervisionOpsQueue({
                     const inMergeBlock = showParentRail || showChildRail;
                     const mergeBlockStart = showParentRail || (showChildRail && !continuesFromPrev);
                     const mergeBlockEnd = showChildRail && !childContinues;
+                    const primary = primaryAction(item, n2);
+                    const isOpenInPanel =
+                      selectedId != null && String(selectedId) === String(item.id);
+                    const runPrimary = () => {
+                      if (!primary) return;
+                      if (primary.kind === "take") onAck?.(item);
+                      else onResolve?.(item);
+                    };
                     return (
                       <tr
                         key={item.id}
-                        className={`${styles.dataRow} ${wf !== "open" ? styles.rowHandled : ""} ${enteringIds.has(item.id) ? styles.rowEnter : ""} ${isSelected ? styles.dataRowSelected : ""} ${isChild ? styles.rowMergeChild : ""} ${isParent ? styles.rowMergeParent : ""} ${inMergeBlock ? styles.rowMergeBlock : ""} ${mergeBlockStart ? styles.rowMergeStart : ""} ${mergeBlockEnd ? styles.rowMergeEnd : ""}`.trim()}
+                        className={`${styles.dataRow} ${styles.dataRowClickable} ${wf !== "open" ? styles.rowHandled : ""} ${enteringIds.has(item.id) ? styles.rowEnter : ""} ${isSelected ? styles.dataRowSelected : ""} ${isOpenInPanel ? styles.dataRowOpen : ""} ${isChild ? styles.rowMergeChild : ""} ${isParent ? styles.rowMergeParent : ""} ${inMergeBlock ? styles.rowMergeBlock : ""} ${mergeBlockStart ? styles.rowMergeStart : ""} ${mergeBlockEnd ? styles.rowMergeEnd : ""}`.trim()}
+                        onClick={() => onSelectItem?.(item)}
+                        aria-selected={isOpenInPanel}
                       >
                         <td className={styles.selectCol} onClick={(e) => e.stopPropagation()}>
                           <input
@@ -1071,13 +938,12 @@ export default function SupervisionOpsQueue({
                             }
                           />
                         </td>
-                        <td className={styles.sevCol}>
+                        <td className={styles.severityCell}>
                           <span
-                            className={`${styles.sevIcon} ${toneClass(item.tone, item.severity)}`}
-                            aria-hidden
-                            title={severityLabel}
+                            className={`${styles.sevPill} ${toneClass(item.tone, item.severity)}`}
                           >
-                            <Icon icon={alertRowIcon(item)} />
+                            <Icon icon={alertRowIcon(item)} aria-hidden />
+                            {severityLabel}
                           </span>
                         </td>
                         <td className={styles.alertCell}>
@@ -1104,7 +970,7 @@ export default function SupervisionOpsQueue({
                                       height={12}
                                       aria-hidden
                                     />
-                                    {interpolate(mergeCopy.parentBadge || "+{count}", {
+                                    {interpolate(n2.merged || "+{count}", {
                                       count: String(item.childCount || 0),
                                     })}
                                   </span>
@@ -1112,12 +978,18 @@ export default function SupervisionOpsQueue({
                                 {isChild ? (
                                   <span
                                     className={styles.mergeChildBadge}
-                                    title={item.parentTitle || mergeCopy.childBadge || ""}
+                                    title={item.parentTitle || ""}
                                   >
-                                    {mergeCopy.childBadge || "Merged"}
+                                    {n2.mergedChild}
                                   </span>
                                 ) : null}
-                                <FreshnessBadge item={item} copy={copy} locale={locale} />
+                                {item.stale && item.domain !== "contracts" ? (
+                                  <span
+                                    className={`${styles.freshBadge} ${styles.freshBadgeStale}`}
+                                  >
+                                    {n2.stale}
+                                  </span>
+                                ) : null}
                                 {item.muted ? (
                                   <span className={styles.muteBadge}>
                                     {item.muteStatus === "disabled"
@@ -1128,114 +1000,91 @@ export default function SupervisionOpsQueue({
                                   </span>
                                 ) : null}
                               </span>
-                              {isChild && item.parentTitle ? (
-                                <span className={styles.rowMeta}>
-                                  {interpolate(mergeCopy.childOf || "Merged into {title}", {
-                                    title: item.parentTitle,
-                                  })}
+                              <span className={styles.alertWhere}>
+                                <span
+                                  className={styles.familyIcon}
+                                  title={familyLabel || undefined}
+                                  aria-hidden
+                                >
+                                  <Icon icon={familyMeta?.icon || alertRowIcon(item)} />
                                 </span>
-                              ) : null}
-                              {showHostMeta ? (
-                                <span className={styles.rowMeta}>{hostName}</span>
-                              ) : null}
-                              {collabBits.length ? (
-                                <span className={styles.rowCollab}>
-                                  <Icon icon="mdi:account-outline" aria-hidden />
-                                  {collabBits.join(" · ")}
+                                {canOpenDevice && deviceName ? (
+                                  <button
+                                    type="button"
+                                    className={styles.deviceLink}
+                                    onClick={(e) => {
+                                      e.stopPropagation();
+                                      onOpenItem?.(item);
+                                    }}
+                                    onAuxClick={(e) => {
+                                      if (e.button !== 1) return;
+                                      e.preventDefault();
+                                      e.stopPropagation();
+                                      onOpenItem?.(item, { background: true });
+                                    }}
+                                  >
+                                    {deviceName}
+                                  </button>
+                                ) : deviceName ? (
+                                  <span className={styles.deviceName}>{deviceName}</span>
+                                ) : null}
+                                {item.clientName ? (
+                                  <span className={styles.alertClient}>{item.clientName}</span>
+                                ) : null}
+                              </span>
+                              {detailLine && detailLine !== item.title ? (
+                                <span
+                                  className={styles.alertDetail}
+                                  title={item.pluginOutput || detailLine}
+                                >
+                                  {detailLine}
                                 </span>
                               ) : null}
                             </div>
                           </div>
                         </td>
-                        <td
-                          className={`${styles.deviceCell} ${canOpenDevice ? styles.deviceCellInteractive : ""}`}
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            openDevice();
-                          }}
-                          onMouseDown={(e) => {
-                            if (e.button === 1 && canOpenDevice) {
-                              e.preventDefault();
-                              e.stopPropagation();
-                              openDevice({ background: true });
-                            }
-                          }}
-                          onAuxClick={(e) => {
-                            if (e.button === 1 && canOpenDevice) {
-                              e.preventDefault();
-                              e.stopPropagation();
-                              openDevice({ background: true });
-                            }
-                          }}
-                        >
-                          <span className={styles.deviceCellInner} title={familyLabel || undefined}>
-                            <span className={styles.familyIcon} aria-hidden>
-                              <Icon icon={familyMeta?.icon || "mdi:devices"} />
-                            </span>
-                            {canOpenDevice ? (
-                              <button
-                                type="button"
-                                className={styles.deviceLink}
-                                onClick={(e) => {
-                                  e.stopPropagation();
-                                  openDevice();
-                                }}
-                              >
-                                {deviceName || "—"}
-                              </button>
-                            ) : (
-                              <span className={styles.deviceName}>{deviceName || "—"}</span>
-                            )}
-                          </span>
+                        <td className={styles.whenCell}>
+                          <time
+                            dateTime={whenRaw || undefined}
+                            title={interpolate(n2.sinceTitle || "{date}", {
+                              date: formatWhen(whenRaw, localeTag),
+                            })}
+                          >
+                            {age}
+                          </time>
                         </td>
-                        <td className={styles.companyCell}>{item.clientName || "—"}</td>
-                        {showDomain ? (
-                          <td className={styles.domainCol}>
-                            <span className={styles.domainCell}>
+                        <td className={styles.ownerCell}>
+                          {ownerName ? (
+                            <span className={styles.owner}>
                               <span
-                                className={`${styles.domainIcon} ${styles[`domain_${item.domain}`] || ""}`}
+                                className={`${styles.ownerAvatar} ${ownerIsMe ? styles.ownerAvatarMe : ""}`}
                                 aria-hidden
                               >
-                                <Icon icon={DOMAIN_ICONS[item.domain] || "mdi:bell-outline"} />
+                                {initials(ownerName)}
                               </span>
-                              {domainLabel}
+                              <span className={styles.ownerName}>
+                                {ownerIsMe ? n2.me : ownerName}
+                              </span>
                             </span>
-                          </td>
-                        ) : null}
-                        <td className={styles.severityCell}>{severityLabel}</td>
-                        <td className={styles.statusCell}>
-                          {statusIsTicketLink ? (
+                          ) : (
+                            <span className={styles.ownerNone}>—</span>
+                          )}
+                        </td>
+                        <td className={styles.ticketCell}>
+                          {linkedTicketId ? (
                             <button
                               type="button"
                               className={styles.ticketLink}
                               onClick={(e) => {
                                 e.stopPropagation();
-                                openTicket();
+                                menuHandlers.onOpenTicket(item);
                               }}
-                              onMouseDown={(e) => {
-                                if (e.button === 1) {
-                                  e.preventDefault();
-                                  e.stopPropagation();
-                                  openTicket({ background: true });
-                                }
-                              }}
-                              onAuxClick={(e) => {
-                                if (e.button === 1) {
-                                  e.preventDefault();
-                                  e.stopPropagation();
-                                  openTicket({ background: true });
-                                }
-                              }}
-                              title={copy.statusLabels?.linked || statusLabel}
                             >
-                              {statusDisplay}
+                              {linkedTicketNumber ? `#${linkedTicketNumber}` : n2.menu?.openTicket}
                             </button>
                           ) : (
-                            statusLabel
+                            <span className={styles.ownerNone}>—</span>
                           )}
-                        </td>
-                        <td className={styles.whenCell}>
-                          <time dateTime={whenRaw || undefined}>{when}</time>
                         </td>
                         <td className={styles.actionsCol} onClick={(e) => e.stopPropagation()}>
                           <div
@@ -1249,101 +1098,38 @@ export default function SupervisionOpsQueue({
                                 className={styles.undoBtn}
                                 onClick={() => onUndo?.(item)}
                               >
-                                {copy.undo?.action || "Annuler"}
+                                {n2.menu?.undo || copy.undo?.action || "Annuler"}
                               </button>
                             ) : (
                               <>
-                                {canRelease ? (
-                                  <QueueActionButton
-                                    hint={actionHint(copy, "unack")}
-                                    label={copy?.actions?.unack || "Release"}
-                                    icon="mdi:eye-remove-outline"
+                                {primary ? (
+                                  <button
+                                    type="button"
+                                    className={`${styles.primaryAction} ${primary.kind === "take" ? styles.primaryActionTake : ""}`}
                                     disabled={busy}
-                                    onClick={() => onUnack?.(item)}
-                                  />
-                                ) : (
-                                  <QueueActionButton
-                                    hint={actionHint(copy, "ack")}
-                                    label={copy?.actions?.ack || "Ack"}
-                                    icon="mdi:eye-check-outline"
-                                    disabled={busy || !canAck}
-                                    primary={canAck}
-                                    onClick={() => onAck?.(item)}
-                                  />
-                                )}
-                                <QueueActionButton
-                                  hint={actionHint(copy, "support")}
-                                  label={copy?.actions?.support || "Support"}
-                                  icon="mdi:message-processing-outline"
-                                  disabled={busy || !canTicket}
-                                  onClick={() => onTicketSupport?.(item)}
-                                />
-                                <QueueActionButton
-                                  hint={actionHint(copy, "resolve")}
-                                  label={copy?.actions?.resolve || "Resolve"}
-                                  icon="mdi:check-circle-outline"
-                                  disabled={busy || !canResolve}
-                                  primary={canResolve}
-                                  onClick={() => onResolve?.(item)}
-                                />
-                                <QueueActionButton
-                                  hint={actionHint(copy, "dismiss")}
-                                  label={copy?.actions?.dismiss || "Ignore"}
-                                  icon="mdi:bell-off-outline"
-                                  disabled={busy || !canIgnore}
-                                  onClick={() => onIgnore?.(item)}
-                                />
-                                <QueueActionButton
-                                  hint={
-                                    actionHint(copy, "maintenance") ||
-                                    copy.moreMenu?.maintenance ||
-                                    "Maintenance"
-                                  }
-                                  label={copy.moreMenu?.maintenance || "Maintenance"}
-                                  icon="mdi:traffic-cone"
-                                  tone="maintenance"
-                                  disabled={busy}
-                                  onClick={() => onMaintenance?.(item)}
-                                />
-                                {isChild ? (
-                                  <QueueActionButton
-                                    hint={
-                                      actionHint(copy, "unmerge") || mergeCopy.unmerge || "Unmerge"
-                                    }
-                                    label={mergeCopy.unmerge || "Unmerge"}
-                                    icon="mdi:source-branch-minus"
-                                    disabled={busy}
-                                    onClick={() => onUnmerge?.(item)}
-                                  />
+                                    onClick={runPrimary}
+                                  >
+                                    <Icon icon={busy ? "mdi:loading" : primary.icon} aria-hidden />
+                                    {primary.label}
+                                  </button>
                                 ) : null}
-                                <QueueActionButton
-                                  hint={copy.historyLink || "Historique"}
-                                  label={copy.historyLink || "Historique"}
-                                  icon="mdi:history"
+                                <button
+                                  type="button"
+                                  className={styles.menuBtn}
+                                  aria-label={n2.menu?.open}
+                                  title={n2.menu?.open}
+                                  aria-haspopup="menu"
+                                  aria-expanded={menuState?.id === item.id}
                                   disabled={busy}
-                                  onClick={() => onOpenHistory?.(item.title || "")}
-                                />
-                                <span className={styles.muteWrap}>
-                                  <QueueActionButton
-                                    hint={copy.moreMenu?.open || "More"}
-                                    label={copy.moreMenu?.open || "More"}
-                                    icon="mdi:dots-horizontal"
-                                    disabled={busy}
-                                    onClick={() =>
-                                      setMoreMenuId((id) => (id === item.id ? null : item.id))
-                                    }
-                                  />
-                                  {moreMenuId === item.id ? (
-                                    <MoreMenu
-                                      item={item}
-                                      copy={copy}
-                                      busy={busy}
-                                      resyncBusy={resyncBusyId === item.id}
-                                      onResync={onResync}
-                                      onClose={() => setMoreMenuId(null)}
-                                    />
-                                  ) : null}
-                                </span>
+                                  onClick={(e) => {
+                                    const anchor = e.currentTarget;
+                                    setMenuState((prev) =>
+                                      prev?.id === item.id ? null : { id: item.id, anchor },
+                                    );
+                                  }}
+                                >
+                                  <Icon icon="mdi:dots-horizontal" aria-hidden />
+                                </button>
                               </>
                             )}
                           </div>
@@ -1354,6 +1140,16 @@ export default function SupervisionOpsQueue({
                 </tbody>
               </table>
             </UiKitScrollFadeShell>
+            {menuItem && menuState?.anchor ? (
+              <SupervisionRowMenu
+                anchor={menuState.anchor}
+                entries={buildAlertMenuEntries(menuItem, n2, menuHandlers, {
+                  busy: busyId === menuItem.id,
+                  resyncBusy: resyncBusyId === menuItem.id,
+                })}
+                onClose={() => setMenuState(null)}
+              />
+            ) : null}
             {selectedIds.size > 0 ? (
               <div
                 className={styles.bulkBar}

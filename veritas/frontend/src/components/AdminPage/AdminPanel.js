@@ -26,6 +26,7 @@ import AdminClientPortal from "./AdminClientPortal";
 import AdminLicense from "./AdminLicense";
 import AdminTeams from "./AdminTeams";
 import AdminSlaSettings from "./AdminSlaSettings";
+import AdminSupervisionAlertRules from "./AdminSupervisionAlertRules";
 import AdminSupportCreditsPage from "./AdminSupportCreditsPage";
 import AdminServiceSettingsPage from "./AdminServiceSettingsPage";
 import AdminNotificationsHub from "./AdminNotificationsHub";
@@ -66,6 +67,7 @@ const TAB_COMPONENTS = {
   injection: AdminInjection,
   "equipment-purge": AdminEquipmentPurge,
   maintenance: AdminMaintenance,
+  "supervision-alerts": AdminSupervisionAlertRules,
   license: AdminLicense,
 };
 const ADMIN_PANEL_PRO_PROMO = {
