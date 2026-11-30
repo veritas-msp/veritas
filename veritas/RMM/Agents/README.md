@@ -4,7 +4,7 @@ One agent per OS, one shared core:
 
 ```
 RMM/Agents/
-├── VERSION                    # agent version for every platform (1.1.0)
+├── VERSION                    # agent version for every platform
 ├── Directory.Build.props      # injects VERSION into every .NET project
 ├── core/VeritasAgent.Core/    # protocol, main loop, remote update (shared)
 ├── windows/                   # Windows service + MSI (WiX)      → windows/dist/
@@ -29,6 +29,22 @@ iOS, iPadOS, Android and ChromeOS do not allow a background agent: they are mana
    at a time; others get `503 + Retry-After` and keep their request pending.
    A request made while an agent was already collecting stays pending (the server only clears the
    request that the inventory answers).
+
+## Remote actions
+
+From the equipment page (RMM → Actions), with the `rmm.remote_actions` permission (admins have it):
+run a script (PowerShell / cmd / bash / sh / zsh) or one from the shared library (Administration → RMM →
+Scripts), reboot / shut down, list / start / stop / restart services, list / kill processes, install
+pending OS updates (security only or all, optional reboot), search / install / uninstall software
+(winget on Windows, apt / dnf / zypper / pacman / snap on Linux, Homebrew on macOS).
+
+`POST /api/rmm/agents/:id/jobs` queues a job; the agent receives it with its next command poll
+(≤ 20 s, then every 4 s for 3 minutes while someone is working on it), runs it as SYSTEM / root with
+a timeout, and posts the output, exit code and structured result. Every action lands in the equipment
+activity log with its author. Agents need version 1.2.0 or later.
+
+Local check without the server: `VeritasAgent.exe --run-job services.list` /
+`sudo veritas-agent --run-job script '{"shell":"bash","body":"uptime"}'`.
 
 ## Publishing a new version (remote update)
 

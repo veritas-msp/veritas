@@ -37,7 +37,9 @@ const ADMIN_RMM_COPY = {
       costAgentsActive: "Répartis sur la journée",
       costNoAgents: "Aucun agent",
     },
+    scriptsTabDescription: "Scripts lancés à distance sur les ordinateurs et serveurs.",
     tabs: {
+      scripts: "Scripts",
       deploy: "Déploiement",
       settings: "Paramètres",
       tokenSettings: "Par token",
@@ -633,7 +635,9 @@ const ADMIN_RMM_COPY = {
       costAgentsActive: "Spread across the day",
       costNoAgents: "No agents",
     },
+    scriptsTabDescription: "Scripts run remotely on computers and servers.",
     tabs: {
+      scripts: "Scripts",
       deploy: "Deployment",
       settings: "Settings",
       tokenSettings: "Per token",
@@ -1225,7 +1229,9 @@ const ADMIN_RMM_COPY = {
       costAgentsActive: "Über den Tag verteilt",
       costNoAgents: "Keine Agenten",
     },
+    scriptsTabDescription: "Skripte, die remote auf Computern und Servern laufen.",
     tabs: {
+      scripts: "Skripte",
       deploy: "Bereitstellung",
       settings: "Einstellungen",
       tokenSettings: "Pro Token",
@@ -1823,7 +1829,9 @@ const ADMIN_RMM_COPY = {
       costAgentsActive: "Distribuiti durante la giornata",
       costNoAgents: "Nessun agente",
     },
+    scriptsTabDescription: "Script eseguiti da remoto su computer e server.",
     tabs: {
+      scripts: "Script",
       deploy: "Distribuzione",
       settings: "Impostazioni",
       tokenSettings: "Per token",
@@ -2417,7 +2425,9 @@ const ADMIN_RMM_COPY = {
       costAgentsActive: "Repartido a lo largo del día",
       costNoAgents: "Ningún agente",
     },
+    scriptsTabDescription: "Scripts ejecutados a distancia en equipos y servidores.",
     tabs: {
+      scripts: "Scripts",
       deploy: "Despliegue",
       settings: "Ajustes",
       tokenSettings: "Por token",

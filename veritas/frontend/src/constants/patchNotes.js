@@ -5,6 +5,18 @@
  */
 export const PATCH_NOTES = [
   {
+    version: "2.0.45",
+    date: "2026-11-30",
+    highlights: [
+      "Fiche d'un ordinateur ou serveur géré par RMM : nouvel onglet Actions pour agir à distance sur Windows, Linux et macOS.",
+      "Lancer un script (PowerShell, cmd, bash, zsh) et voir sa sortie, redémarrer ou éteindre la machine.",
+      "Voir, démarrer, arrêter et redémarrer les services ; voir les processus et en arrêter un.",
+      "Installer les mises à jour en attente (sécurité seulement ou toutes) et installer ou désinstaller des logiciels (winget, apt, dnf, Homebrew).",
+      "Bibliothèque de scripts partagés dans Administration → RMM → Scripts. Chaque action est tracée avec son auteur ; nouvelle permission « RMM · actions à distance ».",
+      "Les onglets RMM sont aussi disponibles sur les serveurs.",
+    ],
+  },
+  {
     version: "2.0.44",
     date: "2026-11-30",
     highlights: [

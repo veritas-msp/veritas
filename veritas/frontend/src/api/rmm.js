@@ -276,3 +276,74 @@ export function getRmmPublicApiBase() {
     return API_BASE_URL;
   }
 }
+
+// ---------- Remote actions (jobs) and script library ----------
+
+/** Queue a remote action: { kind: "script"|"power"|"services.list"|…, payload }. */
+export async function createRmmJob(agentId, kind, payload = {}) {
+  const response = await fetch(`${API_BASE_URL}/rmm/agents/${agentId}/jobs`, {
+    method: "POST",
+    credentials: "include",
+    headers: jsonHeaders,
+    body: JSON.stringify({ kind, payload }),
+  });
+  return handleResponse(response);
+}
+
+export async function fetchRmmJobs(agentId, { limit = 50, kinds } = {}) {
+  const response = await fetch(
+    withQuery(`${API_BASE_URL}/rmm/agents/${agentId}/jobs`, {
+      limit,
+      kinds: Array.isArray(kinds) ? kinds.join(",") : kinds,
+    }),
+    { credentials: "include", headers: jsonHeaders },
+  );
+  return handleResponse(response);
+}
+
+export async function fetchRmmJob(jobId) {
+  const response = await fetch(`${API_BASE_URL}/rmm/jobs/${jobId}`, {
+    credentials: "include",
+    headers: jsonHeaders,
+  });
+  return handleResponse(response);
+}
+
+export async function cancelRmmJob(jobId) {
+  const response = await fetch(`${API_BASE_URL}/rmm/jobs/${jobId}/cancel`, {
+    method: "POST",
+    credentials: "include",
+    headers: jsonHeaders,
+  });
+  return handleResponse(response);
+}
+
+export async function fetchRmmScripts() {
+  const response = await fetch(`${API_BASE_URL}/rmm/scripts`, {
+    credentials: "include",
+    headers: jsonHeaders,
+  });
+  return handleResponse(response);
+}
+
+export async function saveRmmScript(script) {
+  const response = await fetch(
+    script.id ? `${API_BASE_URL}/rmm/scripts/${script.id}` : `${API_BASE_URL}/rmm/scripts`,
+    {
+      method: script.id ? "PUT" : "POST",
+      credentials: "include",
+      headers: jsonHeaders,
+      body: JSON.stringify(script),
+    },
+  );
+  return handleResponse(response);
+}
+
+export async function deleteRmmScript(scriptId) {
+  const response = await fetch(`${API_BASE_URL}/rmm/scripts/${scriptId}`, {
+    method: "DELETE",
+    credentials: "include",
+    headers: jsonHeaders,
+  });
+  return handleResponse(response);
+}

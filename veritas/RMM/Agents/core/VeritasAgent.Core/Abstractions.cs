@@ -76,6 +76,13 @@ public interface IWakeSignalSource
     void Stop();
 }
 
+/// <summary>Explicit folders (local diagnostics, tests).</summary>
+public sealed class FixedAgentPaths(string dataDirectory, string logDirectory) : IAgentPaths
+{
+    public string DataDirectory { get; } = dataDirectory;
+    public string LogDirectory { get; } = logDirectory;
+}
+
 internal sealed class NullEventSink : IAgentEventSink
 {
     public void Write(string message, AgentEventLevel level = AgentEventLevel.Information) { }

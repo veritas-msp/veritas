@@ -39,6 +39,7 @@ import RmmMonitoringPanel, {
 } from "./RmmMonitoringPanel";
 import RmmMetricHistoryPanel from "./RmmMetricHistoryPanel";
 import RmmAgentHistoryPanel from "./RmmAgentHistoryPanel";
+import RmmActionsPanel from "./RmmActionsPanel";
 import EquipmentAlertSuspensionModal from "./EquipmentAlertSuspensionModal";
 import SupervisionMaintenanceModal from "./SupervisionMaintenanceModal";
 import EquipmentMaintenanceHistoryPanel from "./EquipmentMaintenanceHistoryPanel";
@@ -121,7 +122,9 @@ import {
   resolveRmmOfflineThresholdMinutes,
   agentSupportsImmediateFullSync,
   resolveRmmAgentOnline,
+  getRmmInventoryFromEquipment,
 } from "./rmmMonitoringUtils";
+import { getRmmActionsCopy } from "./rmmActionsI18n";
 import { computeRmmDeviceHealth } from "./rmmDeviceHealthUtils";
 import { ScoreBanner } from "./RmmDeviceScore";
 import {
@@ -274,7 +277,8 @@ export default function EquipmentDetailPage({
             initialEquipmentUi?.rightPanelTab === "peripherals" ||
             initialEquipmentUi?.rightPanelTab === "synthese" ||
             initialEquipmentUi?.rightPanelTab === "metrics" ||
-            initialEquipmentUi?.rightPanelTab === "historique"
+            initialEquipmentUi?.rightPanelTab === "historique" ||
+            initialEquipmentUi?.rightPanelTab === "actions"
           ? initialEquipmentUi.rightPanelTab
           : initialEquipmentUi?.rmmPane,
     ),
@@ -326,6 +330,7 @@ export default function EquipmentDetailPage({
   const [rmmOfflineThresholdMinutes, setRmmOfflineThresholdMinutes] = useState(null);
   const [rmmLiveOnline, setRmmLiveOnline] = useState(null);
   const [rmmLastSeenAt, setRmmLastSeenAt] = useState(null);
+  const [rmmLiveAgent, setRmmLiveAgent] = useState(null);
   const { pending: rmmSyncPending, requestedAt: rmmSyncRequestedAt } = useMemo(
     () => resolveRmmSyncRequestState(equipment, syncRequestOverride),
     [equipment, syncRequestOverride],
@@ -362,12 +367,16 @@ export default function EquipmentDetailPage({
   useEffect(() => {
     syncRequestOverrideRef.current = syncRequestOverride;
   }, [syncRequestOverride]);
-  const showRmmHeroStatus = equipment?.type === "Ordinateurs" && rmmManaged;
+  // Computers and servers managed by the RMM agent (Windows, Linux, macOS).
+  const isRmmDeviceType = ["Ordinateurs", "Workstations", "Serveurs", "Servers"].includes(
+    equipment?.type,
+  );
+  const showRmmHeroStatus = isRmmDeviceType && rmmManaged;
   const rmmDeviceHealth = useMemo(
     () => (showRmmHeroStatus ? computeRmmDeviceHealth(equipmentWithRmmLive) : null),
     [equipmentWithRmmLive, showRmmHeroStatus],
   );
-  const showRmmMetricsTab = equipment?.type === "Ordinateurs" && rmmManaged;
+  const showRmmMetricsTab = isRmmDeviceType && rmmManaged;
   const showRmmPeripheralsTab = showRmmMetricsTab;
   const showRmmOperationsTab = showRmmMetricsTab;
   const resolvedCheckmkMapping = useMemo(
@@ -391,7 +400,8 @@ export default function EquipmentDetailPage({
     rightPanelTab === "operations" ||
     rightPanelTab === "peripherals" ||
     rightPanelTab === "metrics" ||
-    rightPanelTab === "historique";
+    rightPanelTab === "historique" ||
+    rightPanelTab === "actions";
   useEffect(() => {
     if (isRmmTab) setRmmPane(normalizeEquipmentRmmPane(rightPanelTab));
   }, [isRmmTab, rightPanelTab]);
@@ -414,7 +424,8 @@ export default function EquipmentDetailPage({
           prev === "operations" ||
           prev === "peripherals" ||
           prev === "metrics" ||
-          prev === "historique"
+          prev === "historique" ||
+          prev === "actions"
             ? prev
             : rmmPane,
         );
@@ -424,12 +435,17 @@ export default function EquipmentDetailPage({
     },
     [rmmPane],
   );
+  const rmmInventoryForActions = useMemo(
+    () => (rmmManaged ? getRmmInventoryFromEquipment(equipment) || {} : {}),
+    [equipment, rmmManaged],
+  );
+  const rmmActionsNavLabel = getRmmActionsCopy(locale).nav;
   const rmmMetricsAgent = useMemo(
     () => (showRmmMetricsTab ? buildRmmAgentRowFromEquipment(equipment) : null),
     [equipment, showRmmMetricsTab],
   );
   const renderRmmUnavailableEmpty = (requireWorkstation = false) => {
-    const wrongType = requireWorkstation && rmmManaged && equipment?.type !== "Ordinateurs";
+    const wrongType = requireWorkstation && rmmManaged && !isRmmDeviceType;
     return (
       <EquipmentEmptyState
         icon={wrongType ? "mdi:laptop-off" : "mdi:monitor-cellphone"}
@@ -1312,6 +1328,7 @@ export default function EquipmentDetailPage({
         if (cancelled) return;
         const agent = (Array.isArray(agents) ? agents : []).find((row) => row.id === rmmAgentId);
         if (!agent) return;
+        setRmmLiveAgent(agent);
         if (agent.heartbeat_interval_minutes != null) {
           const minutes = Number(agent.heartbeat_interval_minutes);
           if (Number.isFinite(minutes) && minutes > 0) {
@@ -2793,6 +2810,22 @@ export default function EquipmentDetailPage({
                               {copy.rmmPane?.historique || copy.rmm?.history?.nav || "Historique"}
                             </span>
                           </button>
+                          <button
+                            type="button"
+                            className={`${finderKit.finderSecItem} ${rmmPane === "actions" ? finderKit.finderSecItemActive : ""}`.trim()}
+                            aria-current={rmmPane === "actions" ? "page" : undefined}
+                            tabIndex={isRmmTab ? undefined : -1}
+                            onClick={() => selectEquipmentTab("actions")}
+                          >
+                            <Icon
+                              icon="mdi:remote-desktop"
+                              className={finderKit.finderSecItemIcon}
+                              aria-hidden
+                            />
+                            <span className={finderKit.finderSecItemLabel}>
+                              {rmmActionsNavLabel}
+                            </span>
+                          </button>
                         </nav>
                       </div>
 
@@ -3141,6 +3174,34 @@ export default function EquipmentDetailPage({
                     ) : (
                       <div
                         key="operations-unavailable"
+                        className={`${styles.contentFadeUp} ${styles.rmmEmptyWrap}`.trim()}
+                      >
+                        {renderRmmUnavailableEmpty(true)}
+                      </div>
+                    )
+                  ) : null}
+
+                  {rightPanelTab === "actions" ? (
+                    showRmmOperationsTab && rmmAgentId ? (
+                      <div key="rmm-actions" className={styles.contentFadeUp}>
+                        <RmmActionsPanel
+                          agent={{
+                            id: rmmAgentId,
+                            platform:
+                              rmmLiveAgent?.platform ||
+                              rmmInventoryForActions.platform ||
+                              "windows",
+                            agent_version:
+                              rmmLiveAgent?.agent_version || rmmInventoryForActions.agentVersion,
+                            online: rmmLiveOnline ?? equipmentWithRmmLive?.agentOnline,
+                            hostname: rmmInventoryForActions.hostname || equipment?.name,
+                          }}
+                          inventory={rmmInventoryForActions}
+                        />
+                      </div>
+                    ) : (
+                      <div
+                        key="rmm-actions-unavailable"
                         className={`${styles.contentFadeUp} ${styles.rmmEmptyWrap}`.trim()}
                       >
                         {renderRmmUnavailableEmpty(true)}

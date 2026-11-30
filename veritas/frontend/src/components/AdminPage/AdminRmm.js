@@ -30,6 +30,7 @@ import RmmEnrollmentTokenFormModal from "./RmmEnrollmentTokenFormModal";
 import RmmEnrollmentTokenCreatedModal from "./RmmEnrollmentTokenCreatedModal";
 import RmmAgentBulkUpdateModal from "./RmmAgentBulkUpdateModal";
 import RmmUnixDeployInstructions from "./RmmUnixDeployInstructions";
+import RmmScriptsPanel from "./RmmScriptsPanel";
 import {
   buildDefaultTokenDraft,
   buildEditTokenDraft,
@@ -97,6 +98,10 @@ const RMM_TAB_KEYS = [
   {
     key: "agents",
     icon: "mdi:laptop",
+  },
+  {
+    key: "scripts",
+    icon: "mdi:script-text-outline",
   },
   {
     key: "consumptions",
@@ -1302,6 +1307,16 @@ export default function AdminRmm({ isCommunity = false }) {
                 />
               </>
             )}
+          </SettingsSection>
+        )}
+
+        {tab === "scripts" && (
+          <SettingsSection
+            title={copy.tabs.scripts}
+            description={copy.scriptsTabDescription}
+            icon="mdi:script-text-outline"
+          >
+            <RmmScriptsPanel />
           </SettingsSection>
         )}
 

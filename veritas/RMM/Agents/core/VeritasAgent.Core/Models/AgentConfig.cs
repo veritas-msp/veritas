@@ -238,6 +238,9 @@ public sealed class AgentRemoteConfig
 
 public sealed class AgentCommandsResponse
 {
+    [JsonPropertyName("jobs")]
+    public List<AgentJob>? Jobs { get; set; }
+
     [JsonPropertyName("fullSyncRequested")]
     public bool FullSyncRequested { get; set; }
 
