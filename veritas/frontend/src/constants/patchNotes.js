@@ -5,6 +5,19 @@
  */
 export const PATCH_NOTES = [
   {
+    version: "2.0.48",
+    date: "2026-11-30",
+    highlights: [
+      "Administration, rapports et fiches entreprise traduits en allemand, italien et espagnol : plus de textes vides ni de pages restées en français (permissions, notifications, collecte mail, licence, page de connexion, rapport d'audit, HYCU, UniFi).",
+      "Notifications : l'onglet Règles et sa fenêtre d'édition sont traduits, et la notification de mention dans un ticket a enfin un nom lisible.",
+      "Flux actualités : catégories traduites et tableau placé juste sous son titre. Onglet Langue avec une vraie icône de langues.",
+      "Rapports : les coordonnées laissées vides montrent celles de l'organisation qui seront reprises. « Builder » devient « éditeur ».",
+      "Maintenance : le bandeau d'information a un titre. Prestations : les onglets parlent de prestations comme la barre latérale.",
+      "Entreprises : les filtres de contrat ne se confondent plus avec le statut actif/inactif de l'entreprise.",
+      "Skin Miami : la liste des règles de notification et les blocs de l'injection ne sont plus arrondis en ellipse.",
+    ],
+  },
+  {
     version: "2.0.46",
     date: "2026-11-30",
     highlights: [
