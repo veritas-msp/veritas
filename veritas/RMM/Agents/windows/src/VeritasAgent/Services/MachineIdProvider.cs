@@ -6,7 +6,12 @@ namespace VeritasAgent.Services;
 
 public static class MachineIdProvider
 {
-    public static string GetMachineId()
+    private static readonly Lazy<string> Cached = new(Compute);
+
+    /// <summary>Stable id (SMBIOS UUID + BIOS serial + hostname), computed once per process.</summary>
+    public static string GetMachineId() => Cached.Value;
+
+    private static string Compute()
     {
         var uuid = QueryFirst("SELECT UUID FROM Win32_ComputerSystemProduct", "UUID") ?? "";
         var serial = QueryFirst("SELECT SerialNumber FROM Win32_BIOS", "SerialNumber") ?? "";

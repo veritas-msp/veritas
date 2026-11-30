@@ -446,11 +446,13 @@ export function effectiveOfflineThresholdMinutes(
 }
 
 /**
- * Flag agents to run a full inventory sync on next heartbeat.
+ * Flag agents to run a full inventory sync, staggered over a window that grows with the
+ * number of agents (see rmmFleetSync.js) so the fleet does not post all at once.
  * @param {null|{ tokenId?: string, clientId?: number|string }|number|string} filter
  */
 export async function requestFullSyncForAgents(filter = null) {
-  const stamp = new Date().toISOString();
+  const { requestStaggeredFullSync, invalidateRmmSettingsCache } = await import("./rmmFleetSync.js");
+  invalidateRmmSettingsCache();
   let tokenId = null;
   let clientId = null;
   if (filter != null && typeof filter === "object" && !Array.isArray(filter)) {
@@ -459,31 +461,7 @@ export async function requestFullSyncForAgents(filter = null) {
   } else if (filter != null && filter !== "") {
     clientId = filter;
   }
-  if (tokenId) {
-    await pool.query(
-      `UPDATE v_b_rmm_agents
-         SET config = COALESCE(config, '{}'::jsonb) || jsonb_build_object('syncRequestedAt', $2::text),
-             updated_at = NOW()
-       WHERE enrollment_token_id = $1 AND status = 'active'`,
-      [tokenId, stamp],
-    );
-    return;
-  }
-  if (clientId) {
-    await pool.query(
-      `UPDATE v_b_rmm_agents
-         SET config = COALESCE(config, '{}'::jsonb) || jsonb_build_object('syncRequestedAt', $2::text),
-             updated_at = NOW()
-       WHERE client_id = $1 AND status = 'active'`,
-      [clientId, stamp],
-    );
-    return;
-  }
-  await pool.query(
-    `UPDATE v_b_rmm_agents
-       SET config = COALESCE(config, '{}'::jsonb) || jsonb_build_object('syncRequestedAt', $1::text),
-           updated_at = NOW()
-     WHERE status = 'active'`,
-    [stamp],
-  );
+  if (tokenId) return requestStaggeredFullSync("a.enrollment_token_id = $1", [tokenId]);
+  if (clientId) return requestStaggeredFullSync("a.client_id = $1", [clientId]);
+  return requestStaggeredFullSync("TRUE", []);
 }

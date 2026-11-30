@@ -245,3 +245,34 @@ export async function downloadRmmWindowsAgentSetupMsi() {
     "VeritasAgent-Windows-Setup.msi",
   );
 }
+
+/**
+ * One request for many agents (staggered server-side for syncs).
+ * @param {{action: "sync"|"update"|"heartbeat"|"cancel-sync"|"cancel-update", agentIds?: string[], clientId?: number|string, all?: boolean}} payload
+ */
+export async function rmmAgentsBulkAction(payload) {
+  const response = await fetch(`${API_BASE_URL}/rmm/agents/bulk-action`, {
+    method: "POST",
+    credentials: "include",
+    headers: jsonHeaders,
+    body: JSON.stringify(payload),
+  });
+  return handleResponse(response);
+}
+
+/** Linux / macOS package (tar.gz) for manual deployment. */
+export async function downloadRmmAgentPackage(platform, arch, filename) {
+  return downloadRmmFile(
+    `/rmm/agent/download/${platform}/${arch}?v=${Date.now()}`,
+    filename || `VeritasAgent-${platform}-${arch}.tar.gz`,
+  );
+}
+
+/** Absolute API URL as agents must reach it (API_BASE_URL may be relative in production). */
+export function getRmmPublicApiBase() {
+  try {
+    return new URL(API_BASE_URL || "/api", window.location.origin).href.replace(/\/+$/, "");
+  } catch {
+    return API_BASE_URL;
+  }
+}

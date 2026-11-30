@@ -1,27 +1,67 @@
+import crypto from "crypto";
 import fs from "fs";
 import path from "path";
 import { spawnSync } from "child_process";
 import { fileURLToPath } from "url";
 
+/**
+ * RMM agent packages served to admins (install) and to agents (self-update).
+ *
+ * Each build drops its packages + a manifest.json in a dist/ folder:
+ *   RMM/Agents/windows/dist/manifest.json → VeritasAgent-Windows-Setup.msi
+ *   RMM/Agents/unix/dist/manifest.json    → VeritasAgent-linux-x64.tar.gz, VeritasAgent-macos-arm64.tar.gz…
+ * The manifest gives version + SHA-256, so publishing a new agent version is: build, copy dist/, done.
+ * Agents check the hash before installing.
+ */
+
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const BACKEND_DIR = path.resolve(__dirname, "..");
 const VERITAS_ROOT = path.resolve(BACKEND_DIR, "..");
 
-export const WINDOWS_INSTALLER_VERSION = "1.0.16";
+/** Version of a legacy MSI shipped without manifest.json (builds before 1.1.0). */
+export const LEGACY_WINDOWS_INSTALLER_VERSION = "1.0.16";
+/** @deprecated use getLatestAgentVersion("windows") */
+export const WINDOWS_INSTALLER_VERSION = LEGACY_WINDOWS_INSTALLER_VERSION;
 const WINDOWS_MSI_FILE = "VeritasAgent-Windows-Setup.msi";
 
-function resolveAgentRoot() {
+export const AGENT_PLATFORMS = ["windows", "linux", "macos"];
+const PLATFORM_DIRS = { windows: "windows", linux: "unix", macos: "unix" };
+const PLATFORM_ARCHES = { windows: ["x64"], linux: ["x64", "arm64"], macos: ["arm64", "x64"] };
+
+export function normalizePlatform(value) {
+  const v = String(value || "").trim().toLowerCase();
+  if (v === "linux") return "linux";
+  if (v === "macos" || v === "darwin" || v === "osx" || v === "mac") return "macos";
+  return "windows";
+}
+
+export function normalizeArch(value, platform = "windows") {
+  const v = String(value || "").trim().toLowerCase();
+  if (v === "arm64" || v === "aarch64") return "arm64";
+  if (v === "x64" || v === "amd64" || v === "x86_64") return "x64";
+  return PLATFORM_ARCHES[normalizePlatform(platform)]?.[0] || "x64";
+}
+
+function resolveAgentsRoot() {
   const fromEnv = String(process.env.VERITAS_RMM_AGENT_ROOT || "").trim();
-  if (fromEnv) return path.resolve(fromEnv);
+  if (fromEnv) {
+    const resolved = path.resolve(fromEnv);
+    // Historically pointed at RMM/Agents/windows.
+    return path.basename(resolved).toLowerCase() === "windows" ? path.dirname(resolved) : resolved;
+  }
   const candidates = [
-    path.resolve(VERITAS_ROOT, "RMM/Agents/windows"),
+    path.resolve(VERITAS_ROOT, "RMM/Agents"),
     // Docker: backend lives in /app ; compose mounts host RMM at /RMM
-    "/RMM/Agents/windows",
+    "/RMM/Agents",
   ];
   for (const candidate of candidates) {
     if (fs.existsSync(candidate)) return candidate;
   }
   return candidates[0];
+}
+
+function distDir(platform) {
+  return path.join(resolveAgentsRoot(), PLATFORM_DIRS[normalizePlatform(platform)], "dist");
 }
 
 function parseVersionParts(version) {
@@ -33,7 +73,8 @@ function parseVersionParts(version) {
 }
 
 /** True when `current` is strictly older than `latest` (semver-ish). */
-export function isAgentVersionOlderThan(current, latest = WINDOWS_INSTALLER_VERSION) {
+export function isAgentVersionOlderThan(current, latest) {
+  if (!latest) return false;
   const left = parseVersionParts(current);
   const right = parseVersionParts(latest);
   if (!left.length || !right.length)
@@ -48,38 +89,183 @@ export function isAgentVersionOlderThan(current, latest = WINDOWS_INSTALLER_VERS
   return false;
 }
 
-export function getWindowsInstallerFilenames() {
-  return {
-    msi: WINDOWS_MSI_FILE,
-  };
+// ---------- manifests ----------
+
+const manifestCache = new Map(); // dir → { mtimeMs, packages }
+const hashCache = new Map(); // file → { mtimeMs, size, sha256 }
+
+function readManifest(dir) {
+  const file = path.join(dir, "manifest.json");
+  let stat;
+  try {
+    stat = fs.statSync(file);
+  } catch {
+    manifestCache.delete(dir);
+    return null;
+  }
+  const cached = manifestCache.get(dir);
+  if (cached && cached.mtimeMs === stat.mtimeMs) return cached.packages;
+  try {
+    const raw = fs.readFileSync(file, "utf8").replace(/^﻿/, "");
+    const parsed = JSON.parse(raw);
+    const packages = (Array.isArray(parsed?.packages) ? parsed.packages : [])
+      .filter((p) => p && p.file && p.version)
+      .map((p) => ({
+        platform: normalizePlatform(p.platform),
+        arch: normalizeArch(p.arch, p.platform),
+        version: String(p.version),
+        format: p.format || (String(p.file).endsWith(".msi") ? "msi" : "tar.gz"),
+        file: String(p.file),
+        sha256: p.sha256 ? String(p.sha256).toLowerCase() : null,
+        size: Number(p.size) || null,
+      }));
+    manifestCache.set(dir, { mtimeMs: stat.mtimeMs, packages });
+    return packages;
+  } catch (err) {
+    console.error(`[rmm] Invalid agent manifest ${file}:`, err.message);
+    return null;
+  }
 }
 
-function candidateMsiPaths() {
-  const root = resolveAgentRoot();
-  return [
-    path.join(root, "dist", WINDOWS_MSI_FILE),
-    path.join(root, "build/publish", WINDOWS_MSI_FILE),
-    path.join(root, WINDOWS_MSI_FILE),
-    // Flat drop folder: backend/assets/rmm/VeritasAgent-Windows-Setup.msi
+function sha256OfFile(filePath) {
+  const stat = fs.statSync(filePath);
+  const cached = hashCache.get(filePath);
+  if (cached && cached.mtimeMs === stat.mtimeMs && cached.size === stat.size) return cached.sha256;
+  const hash = crypto.createHash("sha256").update(fs.readFileSync(filePath)).digest("hex");
+  hashCache.set(filePath, { mtimeMs: stat.mtimeMs, size: stat.size, sha256: hash });
+  return hash;
+}
+
+function legacyWindowsMsiPath() {
+  const root = resolveAgentsRoot();
+  const candidates = [
+    path.join(root, "windows/dist", WINDOWS_MSI_FILE),
+    path.join(root, "windows/build/publish", WINDOWS_MSI_FILE),
     path.join(BACKEND_DIR, "assets/rmm", WINDOWS_MSI_FILE),
     path.join("/RMM/Agents/windows/dist", WINDOWS_MSI_FILE),
   ];
+  return candidates.find((p) => fs.existsSync(p)) || null;
+}
+
+/**
+ * Package for a platform/arch, or null when none is published.
+ * @returns {{platform, arch, version, format, file, path, sha256, size}|null}
+ */
+export function getAgentPackage(platform, arch) {
+  const plat = normalizePlatform(platform);
+  const wantedArch = normalizeArch(arch, plat);
+  const dir = distDir(plat);
+  const packages = readManifest(dir) || [];
+  const match =
+    packages.find((p) => p.platform === plat && p.arch === wantedArch) ||
+    // Windows ships one x64 MSI (runs on ARM64 Windows through emulation).
+    (plat === "windows" ? packages.find((p) => p.platform === plat) : null);
+  if (match) {
+    const filePath = path.join(dir, match.file);
+    if (!fs.existsSync(filePath)) return null;
+    return {
+      ...match,
+      path: filePath,
+      sha256: match.sha256 || sha256OfFile(filePath),
+      size: match.size || fs.statSync(filePath).size,
+    };
+  }
+  if (plat === "windows") {
+    const legacy = legacyWindowsMsiPath();
+    if (!legacy) return null;
+    return {
+      platform: "windows",
+      arch: "x64",
+      version: LEGACY_WINDOWS_INSTALLER_VERSION,
+      format: "msi",
+      file: WINDOWS_MSI_FILE,
+      path: legacy,
+      sha256: sha256OfFile(legacy),
+      size: fs.statSync(legacy).size,
+    };
+  }
+  return null;
+}
+
+/** Latest published version for that platform/arch (null = nothing to offer, never ask agents to update). */
+export function getLatestAgentVersion(platform, arch) {
+  try {
+    return getAgentPackage(platform, arch)?.version || null;
+  } catch (err) {
+    console.error("[rmm] agent package lookup:", err.message);
+    return null;
+  }
+}
+
+/** Every published package (Administration → RMM → Deployment). */
+export function listAgentPackages() {
+  const out = [];
+  for (const platform of AGENT_PLATFORMS) {
+    for (const arch of PLATFORM_ARCHES[platform]) {
+      try {
+        const pkg = getAgentPackage(platform, arch);
+        if (pkg && pkg.arch === arch) {
+          out.push({
+            platform,
+            arch,
+            version: pkg.version,
+            format: pkg.format,
+            file: pkg.file,
+            sha256: pkg.sha256,
+            size: pkg.size,
+          });
+        }
+      } catch {
+        // unreadable package: skip
+      }
+    }
+  }
+  return out;
+}
+
+/** Streams a package with its version + hash headers. */
+export function streamAgentPackage(res, pkg, { forAgentUpdate = false } = {}) {
+  if (!pkg) {
+    const err = new Error("Agent package unavailable on this server");
+    err.status = 404;
+    throw err;
+  }
+  res.setHeader(
+    "Content-Type",
+    pkg.format === "msi" ? "application/x-msi" : "application/gzip",
+  );
+  res.setHeader("Content-Length", String(pkg.size));
+  res.setHeader("X-Veritas-Agent-Version", pkg.version);
+  res.setHeader("X-Veritas-Installer-Version", pkg.version);
+  res.setHeader("X-Veritas-Sha256", pkg.sha256);
+  res.setHeader("Cache-Control", "no-store");
+  if (forAgentUpdate) res.setHeader("X-Veritas-Agent-Update", "1");
+  res.setHeader("Content-Disposition", `attachment; filename="${pkg.file}"`);
+  const stream = fs.createReadStream(pkg.path);
+  stream.on("error", (err) => {
+    if (!res.headersSent) {
+      res.status(500).json({ error: err.message || "Unable to read package" });
+      return;
+    }
+    res.destroy(err);
+  });
+  stream.pipe(res);
+}
+
+// ---------- Windows MSI (legacy helpers kept for existing routes / scripts) ----------
+
+export function getWindowsInstallerFilenames() {
+  return { msi: WINDOWS_MSI_FILE };
 }
 
 export function getWindowsMsiPath() {
-  for (const filePath of candidateMsiPaths()) {
-    if (fs.existsSync(filePath)) return filePath;
-  }
-  throw new Error(`Agent MSI not found under ${resolveAgentRoot()}/dist`);
+  const pkg = getAgentPackage("windows", "x64");
+  if (!pkg) throw new Error(`Agent MSI not found under ${path.join(resolveAgentsRoot(), "windows/dist")}`);
+  return pkg.path;
 }
 
 export function agentMsiAvailable() {
-  try {
-    getWindowsMsiPath();
-    return true;
-  } catch {
-    return false;
-  }
+  return Boolean(getAgentPackage("windows", "x64"));
 }
 
 /** @deprecated ZIP/CMD installers removed — MSI only */
@@ -88,39 +274,21 @@ export function agentPackageAvailable() {
 }
 
 export function ensureWindowsMsiBuilt() {
-  if (agentMsiAvailable()) {
-    return getWindowsMsiPath();
-  }
+  if (agentMsiAvailable()) return getWindowsMsiPath();
   if (process.platform !== "win32") {
     throw new Error(
       "MSI installer unavailable on this server (build on Windows with .NET SDK + WiX, or ship a prebuilt MSI in RMM/Agents/windows/dist)",
     );
   }
-  const agentRoot = resolveAgentRoot();
+  const agentRoot = path.join(resolveAgentsRoot(), "windows");
   const buildScript = path.join(agentRoot, "build.ps1");
   if (!fs.existsSync(buildScript)) {
     throw new Error(`Agent build script missing: ${buildScript}`);
   }
   const result = spawnSync(
     "powershell.exe",
-    [
-      "-NoProfile",
-      "-ExecutionPolicy",
-      "Bypass",
-      "-File",
-      buildScript,
-      "-Version",
-      WINDOWS_INSTALLER_VERSION,
-    ],
-    {
-      cwd: agentRoot,
-      stdio: "pipe",
-      encoding: "utf8",
-      env: {
-        ...process.env,
-        VERITAS_INSTALLER_VERSION: WINDOWS_INSTALLER_VERSION,
-      },
-    },
+    ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", buildScript],
+    { cwd: agentRoot, stdio: "pipe", encoding: "utf8" },
   );
   if (result.status !== 0 || !agentMsiAvailable()) {
     const detail = (result.stderr || result.stdout || "").trim().split("\n").filter(Boolean).pop();
@@ -129,38 +297,13 @@ export function ensureWindowsMsiBuilt() {
   return getWindowsMsiPath();
 }
 
-function streamMsiFile(res, { forAgentUpdate = false } = {}) {
-  const filePath = ensureWindowsMsiBuilt();
-  const names = getWindowsInstallerFilenames();
-  const size = fs.statSync(filePath).size;
-  res.setHeader("Content-Type", "application/octet-stream");
-  res.setHeader("Content-Length", String(size));
-  res.setHeader("X-Veritas-Installer-Version", WINDOWS_INSTALLER_VERSION);
-  res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate");
-  res.setHeader("Pragma", "no-cache");
-  if (forAgentUpdate) {
-    res.setHeader("X-Veritas-Agent-Update", "1");
-  }
-  res.setHeader("Content-Disposition", `attachment; filename="${names.msi}"`);
-  const stream = fs.createReadStream(filePath);
-  stream.on("error", (err) => {
-    if (!res.headersSent) {
-      res.status(500).json({
-        error: err.message || "Unable to read MSI",
-      });
-      return;
-    }
-    res.destroy(err);
-  });
-  stream.pipe(res);
-}
-
 export function streamWindowsSetupMsi(res) {
-  streamMsiFile(res, { forAgentUpdate: false });
+  ensureWindowsMsiBuilt();
+  streamAgentPackage(res, getAgentPackage("windows", "x64"), { forAgentUpdate: false });
 }
 
 export function streamWindowsAgentUpdateMsi(res) {
-  streamMsiFile(res, { forAgentUpdate: true });
+  streamAgentPackage(res, getAgentPackage("windows", "x64"), { forAgentUpdate: true });
 }
 
 /** @deprecated */
@@ -174,5 +317,14 @@ export function streamWindowsSetupZip() {
 }
 
 export function getAgentSourceRoot() {
-  return resolveAgentRoot();
+  return path.join(resolveAgentsRoot(), "windows");
+}
+
+/** Shell installer for Linux/macOS (RMM/Agents/unix/packaging/install.sh). */
+export function getUnixInstallScriptPath() {
+  const candidates = [
+    path.join(resolveAgentsRoot(), "unix/packaging/install.sh"),
+    "/RMM/Agents/unix/packaging/install.sh",
+  ];
+  return candidates.find((p) => fs.existsSync(p)) || null;
 }

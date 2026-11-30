@@ -1,0 +1,18 @@
+<Project>
+  <!--
+    Single source of truth for the agent version (Windows, Linux, macOS).
+    Bump RMM/Agents/VERSION, rebuild, drop the packages in each dist/ folder:
+    the server reads dist/manifest.json and offers the update to every agent.
+  -->
+  <PropertyGroup>
+    <VeritasAgentVersion>$([System.IO.File]::ReadAllText('$(MSBuildThisFileDirectory)VERSION').Trim())</VeritasAgentVersion>
+    <Version Condition="'$(Version)' == '' or '$(Version)' == '1.0.0'">$(VeritasAgentVersion)</Version>
+    <AssemblyVersion>$(Version).0</AssemblyVersion>
+    <FileVersion>$(Version).0</FileVersion>
+    <InformationalVersion>$(Version)</InformationalVersion>
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
+    <Company>Veritas</Company>
+    <Product>Veritas Agent</Product>
+    <LangVersion>latest</LangVersion>
+  </PropertyGroup>
+</Project>

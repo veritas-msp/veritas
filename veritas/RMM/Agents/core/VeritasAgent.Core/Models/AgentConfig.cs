@@ -11,9 +11,55 @@ public sealed class AgentConfig
     public string? ClientId { get; set; }
     public string EquipmentFamily { get; set; } = "ordinateurs";
     public int HeartbeatIntervalMinutes { get; set; } = 5;
+    public int CommandPollSeconds { get; set; } = 20;
     public bool AutoUpdateEnabled { get; set; } = true;
     public Dictionary<string, bool> Collectors { get; set; } = new(StringComparer.OrdinalIgnoreCase);
     public string? LatestServerVersion { get; set; }
+    public string? LatestPackageSha256 { get; set; }
+
+    /// <summary>Last self-update attempt, used to back off after failures.</summary>
+    public UpdateAttempt? LastUpdateAttempt { get; set; }
+
+    /// <summary>Outcome of the last update, sent with every heartbeat until the server acknowledges it.</summary>
+    public UpdateStatusReport? PendingUpdateReport { get; set; }
+}
+
+public sealed class UpdateAttempt
+{
+    public string TargetVersion { get; set; } = "";
+    public DateTime AttemptedAtUtc { get; set; }
+    public int Failures { get; set; }
+
+    /// <summary>Server request stamp (updateRequestedAt) this attempt answered, if forced from the console.</summary>
+    public string? RequestStamp { get; set; }
+}
+
+public sealed class UpdateStatusReport
+{
+    /// <summary>started | succeeded | failed</summary>
+    [JsonPropertyName("state")]
+    public string State { get; set; } = "";
+
+    [JsonPropertyName("fromVersion")]
+    public string? FromVersion { get; set; }
+
+    [JsonPropertyName("targetVersion")]
+    public string? TargetVersion { get; set; }
+
+    [JsonPropertyName("error")]
+    public string? Error { get; set; }
+
+    [JsonPropertyName("at")]
+    public string At { get; set; } = DateTime.UtcNow.ToString("o");
+}
+
+/// <summary>Written just before handing over to the installer; read back by the next process start.</summary>
+public sealed class PendingUpdateState
+{
+    public string FromVersion { get; set; } = "";
+    public string TargetVersion { get; set; } = "";
+    public DateTime StartedAtUtc { get; set; }
+    public string? RequestStamp { get; set; }
 }
 
 public sealed class BootstrapConfig
@@ -35,10 +81,16 @@ public sealed class EnrollRequest
     public string? Hostname { get; set; }
 
     [JsonPropertyName("agentVersion")]
-    public string AgentVersion { get; set; } = AgentConstants.AgentVersion;
+    public string AgentVersion { get; set; } = AgentInfo.Version;
 
     [JsonPropertyName("equipmentFamily")]
     public string EquipmentFamily { get; set; } = "ordinateurs";
+
+    [JsonPropertyName("platform")]
+    public string Platform { get; set; } = AgentInfo.Platform;
+
+    [JsonPropertyName("arch")]
+    public string Arch { get; set; } = AgentInfo.Arch;
 }
 
 public sealed class EnrollResponse
@@ -107,13 +159,26 @@ public sealed class EnrollPreviewResponse
 public sealed class HeartbeatRequest
 {
     [JsonPropertyName("agentVersion")]
-    public string AgentVersion { get; set; } = AgentConstants.AgentVersion;
+    public string AgentVersion { get; set; } = AgentInfo.Version;
+
+    [JsonPropertyName("platform")]
+    public string Platform { get; set; } = AgentInfo.Platform;
+
+    [JsonPropertyName("arch")]
+    public string Arch { get; set; } = AgentInfo.Arch;
 
     [JsonPropertyName("hostname")]
     public string? Hostname { get; set; }
 
     [JsonPropertyName("inventory")]
     public Dictionary<string, object?> Inventory { get; set; } = new();
+
+    /// <summary>Echo of the sync request this full inventory answers (server clears only that one).</summary>
+    [JsonPropertyName("syncRequestedAt")]
+    public string? SyncRequestedAt { get; set; }
+
+    [JsonPropertyName("updateStatus")]
+    public UpdateStatusReport? UpdateStatus { get; set; }
 }
 
 public sealed class HeartbeatResponse
@@ -123,6 +188,10 @@ public sealed class HeartbeatResponse
 
     [JsonPropertyName("config")]
     public AgentRemoteConfig? Config { get; set; }
+
+    /// <summary>True once the server stored the updateStatus we sent.</summary>
+    [JsonPropertyName("updateStatusAck")]
+    public bool UpdateStatusAck { get; set; }
 }
 
 public sealed class AgentRemoteConfig
@@ -130,11 +199,17 @@ public sealed class AgentRemoteConfig
     [JsonPropertyName("heartbeatIntervalMinutes")]
     public int? HeartbeatIntervalMinutes { get; set; }
 
+    [JsonPropertyName("commandPollSeconds")]
+    public int? CommandPollSeconds { get; set; }
+
     [JsonPropertyName("collectors")]
     public Dictionary<string, bool>? Collectors { get; set; }
 
     [JsonPropertyName("fullSyncRequested")]
     public bool? FullSyncRequested { get; set; }
+
+    [JsonPropertyName("syncRequestedAt")]
+    public string? SyncRequestedAt { get; set; }
 
     [JsonPropertyName("immediateHeartbeatRequested")]
     public bool? ImmediateHeartbeatRequested { get; set; }
@@ -145,11 +220,17 @@ public sealed class AgentRemoteConfig
     [JsonPropertyName("latestAgentVersion")]
     public string? LatestAgentVersion { get; set; }
 
+    [JsonPropertyName("latestPackageSha256")]
+    public string? LatestPackageSha256 { get; set; }
+
     [JsonPropertyName("updateAvailable")]
     public bool? UpdateAvailable { get; set; }
 
     [JsonPropertyName("forceUpdateRequested")]
     public bool? ForceUpdateRequested { get; set; }
+
+    [JsonPropertyName("updateRequestedAt")]
+    public string? UpdateRequestedAt { get; set; }
 
     [JsonPropertyName("autoUpdateEnabled")]
     public bool? AutoUpdateEnabled { get; set; }
@@ -178,6 +259,12 @@ public sealed class AgentCommandsResponse
     [JsonPropertyName("latestAgentVersion")]
     public string? LatestAgentVersion { get; set; }
 
+    [JsonPropertyName("latestPackageSha256")]
+    public string? LatestPackageSha256 { get; set; }
+
     [JsonPropertyName("heartbeatIntervalMinutes")]
     public int? HeartbeatIntervalMinutes { get; set; }
+
+    [JsonPropertyName("commandPollSeconds")]
+    public int? CommandPollSeconds { get; set; }
 }

@@ -5,7 +5,7 @@ using Microsoft.Win32;
 namespace VeritasAgent.Services;
 
 [SupportedOSPlatform("windows")]
-public sealed class InventoryCollector
+public sealed class InventoryCollector : IInventoryCollector
 {
     private static readonly HashSet<string> LightCollectors = new(StringComparer.OrdinalIgnoreCase)
     {
@@ -359,11 +359,21 @@ public sealed class InventoryCollector
         };
         if (full)
         {
-            updates["pending"] = false;
-            updates["pendingItems"] = Array.Empty<object>();
-            updates["driverItems"] = Array.Empty<object>();
-            updates["pendingCount"] = 0;
-            updates["driverCount"] = 0;
+            // Real Windows Update scan (WUA). Slow (seconds to minutes): full sync only.
+            var scan = WindowsUpdateScanner.Scan(TimeSpan.FromMinutes(4));
+            if (scan is not null)
+            {
+                updates["pending"] = scan.Software.Count > 0;
+                updates["pendingItems"] = scan.Software;
+                updates["driverItems"] = scan.Drivers;
+                updates["pendingCount"] = scan.Software.Count;
+                updates["driverCount"] = scan.Drivers.Count;
+                updates["lastScanAt"] = DateTime.UtcNow.ToString("o");
+            }
+            else
+            {
+                updates["scanError"] = "Windows Update scan unavailable or timed out";
+            }
         }
         inventory["updates"] = updates;
     }
@@ -628,33 +638,77 @@ public sealed class InventoryCollector
         };
     }
 
+    private const int SoftwareLimit = 2000;
+
+    /// <summary>
+    /// Installed programs from both registry views (64-bit + WOW6432Node) and from every loaded
+    /// user hive (per-user installs: Teams, Zoom, VS Code…). Deduplicated, system components skipped.
+    /// </summary>
     private static void CollectSoftware(Dictionary<string, object?> inventory)
     {
+        var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         var apps = new List<Dictionary<string, object?>>();
-        foreach (var path in new[]
-                 {
-                     @"SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall",
-                     @"SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall"
-                 })
+
+        void ReadUninstallKey(RegistryKey? root, string scope)
         {
-            using var root = Registry.LocalMachine.OpenSubKey(path);
-            if (root is null) continue;
+            if (root is null) return;
             foreach (var subName in root.GetSubKeyNames())
             {
-                using var sub = root.OpenSubKey(subName);
-                var name = sub?.GetValue("DisplayName") as string;
-                if (string.IsNullOrWhiteSpace(name)) continue;
-                apps.Add(new Dictionary<string, object?>
+                if (apps.Count >= SoftwareLimit) return;
+                try
                 {
-                    ["name"] = name.Trim(),
-                    ["version"] = sub?.GetValue("DisplayVersion") as string,
-                    ["publisher"] = sub?.GetValue("Publisher") as string
-                });
-                if (apps.Count >= 150) break;
+                    using var sub = root.OpenSubKey(subName);
+                    if (sub is null) continue;
+                    var name = (sub.GetValue("DisplayName") as string)?.Trim();
+                    if (string.IsNullOrWhiteSpace(name)) continue;
+                    if (sub.GetValue("SystemComponent") is int sc && sc == 1) continue;
+                    if (sub.GetValue("ParentKeyName") is string parent && !string.IsNullOrWhiteSpace(parent)) continue; // patches
+                    var version = (sub.GetValue("DisplayVersion") as string)?.Trim();
+                    if (!seen.Add($"{name}|{version}")) continue;
+                    apps.Add(new Dictionary<string, object?>
+                    {
+                        ["name"] = name,
+                        ["version"] = version,
+                        ["publisher"] = (sub.GetValue("Publisher") as string)?.Trim(),
+                        ["installDate"] = sub.GetValue("InstallDate") as string,
+                        ["scope"] = scope
+                    });
+                }
+                catch
+                {
+                    // unreadable entry: skip
+                }
             }
-            if (apps.Count >= 150) break;
         }
-        inventory["software"] = apps.OrderBy(a => a["name"] as string).Take(150).ToList();
+
+        const string uninstall = @"SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall";
+        foreach (var view in new[] { RegistryView.Registry64, RegistryView.Registry32 })
+        {
+            try
+            {
+                using var hklm = RegistryKey.OpenBaseKey(RegistryHive.LocalMachine, view);
+                using var key = hklm.OpenSubKey(uninstall);
+                ReadUninstallKey(key, "machine");
+            }
+            catch { /* view unavailable */ }
+        }
+
+        try
+        {
+            foreach (var sid in Registry.Users.GetSubKeyNames())
+            {
+                if (!sid.StartsWith("S-1-5-21-", StringComparison.Ordinal) || sid.EndsWith("_Classes", StringComparison.Ordinal))
+                    continue;
+                using var key = Registry.Users.OpenSubKey($@"{sid}\{uninstall}");
+                ReadUninstallKey(key, "user");
+            }
+        }
+        catch { /* best-effort */ }
+
+        inventory["software"] = apps
+            .OrderBy(a => a["name"] as string, StringComparer.OrdinalIgnoreCase)
+            .ToList();
+        inventory["softwareCount"] = apps.Count;
     }
 
     private static (string? displayVersion, int? ubr, string? editionId) ReadWindowsVersionDetails()

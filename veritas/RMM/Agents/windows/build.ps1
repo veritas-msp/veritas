@@ -1,6 +1,7 @@
-#Requires -Version 5.1
+﻿#Requires -Version 5.1
 param(
-  [string]$Version = $(if ($env:VERITAS_INSTALLER_VERSION) { $env:VERITAS_INSTALLER_VERSION } else { "1.0.0" }),
+  # Default: RMM/Agents/VERSION (shared by the Windows, Linux and macOS agents).
+  [string]$Version = $(if ($env:VERITAS_INSTALLER_VERSION) { $env:VERITAS_INSTALLER_VERSION } else { (Get-Content (Join-Path $PSScriptRoot "..\VERSION") -Raw).Trim() }),
   [string]$Configuration = "Release"
 )
 
@@ -157,6 +158,22 @@ finally {
 }
 
 Copy-Item $OutMsi (Join-Path $PublishDir "VeritasAgent-Windows-Setup.msi") -Force
+
+# manifest.json: the Veritas server reads it to offer this version to every Windows agent.
+$msiItem = Get-Item $OutMsi
+$manifest = [ordered]@{
+  generatedAt = (Get-Date).ToUniversalTime().ToString("o")
+  packages    = @([ordered]@{
+    platform = "windows"
+    arch     = "x64"
+    version  = $Version
+    format   = "msi"
+    file     = $msiItem.Name
+    sha256   = (Get-FileHash $OutMsi -Algorithm SHA256).Hash.ToLowerInvariant()
+    size     = $msiItem.Length
+  })
+}
+[System.IO.File]::WriteAllText((Join-Path $DistDir "manifest.json"), ($manifest | ConvertTo-Json -Depth 5), (New-Object System.Text.UTF8Encoding($false)))
 $dllCount = @(Get-ChildItem $PublishDir -Filter "*.dll").Count
 Write-Host ("OK: {0}" -f $OutMsi)
 Write-Host ("Payload: VeritasAgent.exe + {0} DLL(s) -> Program Files\Veritas\Agent\" -f $dllCount)

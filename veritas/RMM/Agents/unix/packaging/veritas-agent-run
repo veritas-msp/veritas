@@ -1,0 +1,34 @@
+#!/bin/sh
+# Veritas Agent launcher (systemd ExecStart / launchd ProgramArguments).
+# Rolls back a self-update that keeps crashing before it can report, then runs the active version.
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+if [ -n "${VERITAS_AGENT_HOME:-}" ]; then
+  STATE_DIR="$VERITAS_AGENT_HOME/data"
+elif [ "$(uname -s)" = "Darwin" ]; then
+  STATE_DIR="/Library/Application Support/Veritas/Agent"
+else
+  STATE_DIR="/var/lib/veritas-agent"
+fi
+PENDING="$STATE_DIR/pending-update.json"
+ATTEMPTS="$STATE_DIR/boot-attempts"
+
+if [ -f "$PENDING" ]; then
+  n=$(cat "$ATTEMPTS" 2>/dev/null || echo 0)
+  n=$((n + 1))
+  echo "$n" > "$ATTEMPTS"
+  if [ "$n" -gt 3 ] && [ -L "$ROOT/previous" ]; then
+    # The new version never came up: go back. The previous version reads the pending
+    # state on start and reports the failed update to the server.
+    target="$(readlink "$ROOT/previous")"
+    rm -f "$ROOT/current.rollback"
+    ln -s "$target" "$ROOT/current.rollback"
+    if [ "$(uname -s)" = "Darwin" ]; then mv -fh "$ROOT/current.rollback" "$ROOT/current"
+    else mv -Tf "$ROOT/current.rollback" "$ROOT/current"; fi
+    rm -f "$ATTEMPTS"
+    echo "veritas-agent: rolled back to $target after a failed update" >&2
+  fi
+else
+  rm -f "$ATTEMPTS" 2>/dev/null
+fi
+
+exec "$ROOT/current/veritas-agent" run

@@ -5,6 +5,17 @@
  */
 export const PATCH_NOTES = [
   {
+    version: "2.0.44",
+    date: "2026-11-30",
+    highlights: [
+      "Agents RMM pour Linux et macOS : installation en une ligne, service systemd ou launchd, même inventaire que Windows.",
+      "Synchronisation globale fiable : les agents sont étalés dans le temps et le serveur n'est plus saturé. Une demande faite pendant une synchro n'est plus perdue.",
+      "Mises à jour des agents à distance sur toutes les plateformes, avec vérification d'intégrité, retour en arrière automatique et motif d'échec dans la liste des agents.",
+      "L'agent Windows remonte tous les logiciels installés et les vraies mises à jour Windows en attente.",
+      "L'enrôlement des agents sur les serveurs fonctionne, et une tentative ratée ne consomme plus le token.",
+    ],
+  },
+  {
     version: "2.0.43",
     date: "2026-11-27",
     highlights: [
