@@ -56,6 +56,7 @@ const COPY = {
     unmappedHint:
       "Ces hôtes ne sont rattachés à aucun équipement : ils ne remontent pas dans le centre de supervision. Créez l’équipement sur la fiche du client ou mappez-le depuis sa fiche.",
     ambiguous: "Plusieurs équipements possibles",
+    linkedTo: (name, client) => `Déjà lié à ${name}${client ? ` (${client})` : ""}`,
     showMore: (n) => `Afficher ${n} de plus`,
   },
   en: {
@@ -112,6 +113,7 @@ const COPY = {
     unmappedHint:
       "These hosts are not linked to any device, so they do not reach the supervision centre. Create the device on the client record or map it from there.",
     ambiguous: "Several possible devices",
+    linkedTo: (name, client) => `Already linked to ${name}${client ? ` (${client})` : ""}`,
     showMore: (n) => `Show ${n} more`,
   },
   de: {
@@ -169,6 +171,7 @@ const COPY = {
     unmappedHint:
       "Diese Hosts sind keinem Gerät zugeordnet und erscheinen nicht im Überwachungszentrum.",
     ambiguous: "Mehrere mögliche Geräte",
+    linkedTo: (name, client) => `Bereits verknüpft mit ${name}${client ? ` (${client})` : ""}`,
     showMore: (n) => `${n} weitere anzeigen`,
   },
   it: {
@@ -226,6 +229,7 @@ const COPY = {
     unmappedHint:
       "Questi host non sono collegati ad alcun dispositivo e non compaiono nel centro di supervisione.",
     ambiguous: "Più dispositivi possibili",
+    linkedTo: (name, client) => `Già collegato a ${name}${client ? ` (${client})` : ""}`,
     showMore: (n) => `Mostra altri ${n}`,
   },
   es: {
@@ -283,6 +287,7 @@ const COPY = {
     unmappedHint:
       "Estos hosts no están vinculados a ningún equipo y no aparecen en el centro de supervisión.",
     ambiguous: "Varios equipos posibles",
+    linkedTo: (name, client) => `Ya vinculado a ${name}${client ? ` (${client})` : ""}`,
     showMore: (n) => `Mostrar ${n} más`,
   },
 };

@@ -61,7 +61,7 @@ const COPY = {
       },
       {
         title: "Vérifiez les suggestions",
-        desc: "Les suggestions s'appuient sur le nom de l'équipement, du client et son identifiant.",
+        desc: "Les suggestions viennent du même moteur que l'assistant de mapping (Administration › Intégrations › Checkmk) : adresse IP, nom de l'équipement et client dans le dossier Checkmk. Un hôte déjà lié à un autre équipement n'est jamais suggéré.",
       },
       {
         title: "Enregistrez",
@@ -160,7 +160,7 @@ const COPY = {
       },
       {
         title: "Review suggestions",
-        desc: "Suggestions use the device name, client name and client ID.",
+        desc: "Suggestions come from the same engine as the mapping assistant (Administration › Integrations › Checkmk): IP address, device name and client in the Checkmk folder. A host already linked to another device is never suggested.",
       },
       {
         title: "Save",
@@ -259,7 +259,7 @@ const COPY = {
       },
       {
         title: "Vorschläge prüfen",
-        desc: "Vorschläge nutzen Gerätename, Kundenname und Kunden-ID.",
+        desc: "Vorschläge stammen aus derselben Logik wie der Mapping-Assistent (Administration › Integrationen › Checkmk): IP-Adresse, Gerätename und Kunde im Checkmk-Ordner. Ein bereits mit einem anderen Gerät verknüpfter Host wird nie vorgeschlagen.",
       },
       {
         title: "Speichern",
@@ -358,7 +358,7 @@ const COPY = {
       },
       {
         title: "Controllate i suggerimenti",
-        desc: "I suggerimenti usano nome dispositivo, cliente e ID cliente.",
+        desc: "I suggerimenti provengono dallo stesso motore dell'assistente di mapping (Amministrazione › Integrazioni › Checkmk): indirizzo IP, nome del dispositivo e cliente nella cartella Checkmk. Un host già collegato a un altro dispositivo non viene mai suggerito.",
       },
       {
         title: "Salvate",
@@ -457,7 +457,7 @@ const COPY = {
       },
       {
         title: "Revise las sugerencias",
-        desc: "Las sugerencias usan el nombre del dispositivo, del cliente y su ID.",
+        desc: "Las sugerencias vienen del mismo motor que el asistente de mapeo (Administración › Integraciones › Checkmk): dirección IP, nombre del equipo y cliente en la carpeta de Checkmk. Un host ya vinculado a otro equipo nunca se sugiere.",
       },
       {
         title: "Guarde",

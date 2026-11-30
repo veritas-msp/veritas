@@ -4,7 +4,7 @@ vi.mock("../database/db.js", () => ({ pool: { query: vi.fn() } }));
 
 const { buildAnyOfQuery, chunkHostNames, fetchBulkLiveStatus, mergeHostStatus } =
   await import("../routes/integrations/checkmk/bulkLiveStatus.js");
-const { suggestCheckmkMappings, normalizeIp } =
+const { suggestCheckmkMappings, rankHostsForEquipment, normalizeIp } =
   await import("../utils/checkmkMappingSuggestions.js");
 const { verifyWebhookSecret, webhookHostName } =
   await import("../routes/integrations/checkmk/webhook.js");
@@ -152,6 +152,23 @@ describe("mapping suggestions", () => {
     const out = suggestCheckmkMappings({ hosts: [{ hostName: "GLOBEX-FW" }], equipment });
     expect(out.stats.mappedHosts).toBe(1);
     expect(out.unmappedHosts).toHaveLength(0);
+  });
+
+  it("ranks hosts for one equipment with the same rules as the assistant", () => {
+    const out = rankHostsForEquipment({
+      hosts: [
+        { hostName: "srv-ad01", folder: "/acme" },
+        { hostName: "srv-ad01-old" },
+        { hostName: "globex-fw" },
+        { hostName: "nas", ip: "192.168.1.10" },
+      ],
+      equipment,
+      target: { family: "servers", equipmentId: "1" },
+    });
+    expect(out.candidates.map((c) => c.hostName)).toEqual(["srv-ad01"]);
+    expect(out.candidates[0]).toMatchObject({ confidence: "high", reasons: ["name", "client"] });
+    // A host already used elsewhere is flagged, never suggested.
+    expect(out.mappedHosts["globex-fw"]).toMatchObject({ equipmentId: "3", clientName: "Globex" });
   });
 
   it("normalises IPv4 zero padding", () => {

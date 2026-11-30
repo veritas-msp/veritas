@@ -2268,7 +2268,7 @@ const EQUIPMENT_TYPE_TO_FAMILY = {
 };
 const CHECKMK_MAPPING_FAMILIES = new Set(Object.values(EQUIPMENT_TYPE_TO_FAMILY));
 
-function resolveCheckMKMappingFamily(equipmentType) {
+export function resolveCheckMKMappingFamily(equipmentType) {
   const raw = String(equipmentType || "").trim();
   if (!raw) return null;
   const normalizedType = normalizeEquipmentApiType(raw);
@@ -2386,6 +2386,7 @@ export const getCheckMKHostsWithDetails = async () => {
       const id = host.id || host.name || host.hostname || host.title || "";
       const alias = attrs.alias || host.alias || null;
       const ip = attrs.ipaddress || attrs.address || host.ip || host.address || null;
+      const site = attrs.site || host.site || null;
       const labels = attrs.labels || host.labels || {};
       const title = host.title || alias || id;
       return {
@@ -2393,6 +2394,7 @@ export const getCheckMKHostsWithDetails = async () => {
         title,
         alias,
         ip,
+        site,
         labels,
         category: categorizeHost({
           id,

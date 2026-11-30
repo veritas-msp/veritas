@@ -412,3 +412,18 @@
     padding-bottom: 0.25rem;
   }
 }
+
+/* Host already linked to another equipment: still selectable, but flagged. */
+.rowLinked .rowTitle {
+  color: var(--msp-muted, #5c6b82);
+}
+
+.rowLinkedNote {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  margin-top: 0.15rem;
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--msp-warning, #d97706);
+}
