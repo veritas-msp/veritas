@@ -111,11 +111,17 @@ export function confidenceOf(score) {
  * Best hosts for one equipment (equipment card), with the same scoring and threshold as the
  * bulk assistant. Hosts already mapped to another equipment are never suggested; they are
  * returned in `mappedHosts` so the full list can show where they are used.
+ *
+ * @param {{ hosts?: Array<{hostName:string, alias?:string|null, ip?:string|null, folder?:string|null, site?:string|null}>,
+ *           equipment?: Array<{equipmentId:string, clientId:number|string, clientName?:string|null, family:string, name:string, ip?:string|null, hostName?:string|null}>,
+ *           target: {family:string, equipmentId:string},
+ *           limit?: number }} input
  */
 export function rankHostsForEquipment({ hosts = [], equipment = [], target, limit = 6 }) {
   const isTarget = (eq) =>
     eq.family === target?.family && String(eq.equipmentId) === String(target?.equipmentId);
   const current = equipment.find(isTarget) || null;
+  /** @type {Record<string, {equipmentId:string, equipmentName:string, clientId:number|string, clientName:string|null, family:string}>} */
   const mappedHosts = {};
   for (const eq of equipment) {
     if (!eq.hostName || isTarget(eq)) continue;
