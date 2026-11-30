@@ -18,13 +18,7 @@ if (process.platform !== "win32") {
 
 const result = spawnSync(
   "powershell.exe",
-  [
-    "-NoProfile",
-    "-ExecutionPolicy",
-    "Bypass",
-    "-File",
-    buildScript,
-  ],
+  ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", buildScript],
   {
     cwd: agentRoot,
     stdio: "inherit",

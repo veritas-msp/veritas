@@ -620,7 +620,12 @@ export const PERMISSION_CATALOG = [
     moduleFlag: null,
     adminOnly: true,
     matrix: false,
-    actions: ["view", "manage"],
+    actions: [
+      "view",
+      "manage",
+      // Run scripts, reboot, control services / processes, install updates and software as SYSTEM / root.
+      { action: "remote_actions", label: "Remote actions (scripts, services, updates, software)" },
+    ],
   },
   {
     group: "integrations",

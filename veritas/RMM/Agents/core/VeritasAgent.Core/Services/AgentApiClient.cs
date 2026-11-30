@@ -140,6 +140,35 @@ public sealed class AgentApiClient : IDisposable
                ?? new AgentCommandsResponse();
     }
 
+    public async Task StartJobAsync(string apiUrl, string agentSecret, string jobId, CancellationToken ct)
+    {
+        var url = $"{NormalizeApiBase(apiUrl)}/rmm/agent/jobs/{Uri.EscapeDataString(jobId)}/start";
+        using var response = await SendWithRetryAsync(() =>
+        {
+            var msg = new HttpRequestMessage(HttpMethod.Post, url) { Content = JsonContent.Create(new { }, options: JsonOptions) };
+            msg.Headers.Authorization = new AuthenticationHeaderValue("Bearer", agentSecret);
+            return msg;
+        }, ct);
+        await ThrowIfAuthOrBusy(response);
+        if (!response.IsSuccessStatusCode)
+            throw await ToApiException(response);
+    }
+
+    public async Task PostJobResultAsync(string apiUrl, string agentSecret, string jobId, JobResult result, CancellationToken ct)
+    {
+        var url = $"{NormalizeApiBase(apiUrl)}/rmm/agent/jobs/{Uri.EscapeDataString(jobId)}/result";
+        var payload = JsonSerializer.SerializeToUtf8Bytes(result, JsonOptions);
+        using var response = await SendWithRetryAsync(() =>
+        {
+            var msg = new HttpRequestMessage(HttpMethod.Post, url) { Content = CreateJsonBody(payload) };
+            msg.Headers.Authorization = new AuthenticationHeaderValue("Bearer", agentSecret);
+            return msg;
+        }, ct);
+        await ThrowIfAuthOrBusy(response);
+        if (!response.IsSuccessStatusCode)
+            throw await ToApiException(response);
+    }
+
     /// <summary>
     /// Downloads this platform's agent package and checks its SHA-256 against the value
     /// announced by the server (header and/or heartbeat). Throws on mismatch.

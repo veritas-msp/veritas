@@ -1,4 +1,5 @@
 import API_BASE_URL from "../config";
+import { updateEquipmentCheckMKMapping } from "./equipment";
 
 async function handleResponse(response) {
   const data = await response.json().catch(() => ({}));
@@ -52,20 +53,21 @@ export async function fetchCheckmkMappingAssistant(clientId = null) {
   return handleResponse(response);
 }
 
-/** Same route as a manual mapping from the equipment card (permissions + equipment log). */
-export async function applyCheckmkMapping({ clientId, family, equipmentId, hostName, site }) {
-  const response = await fetch(
-    `${API_BASE_URL}/clients/modules/${encodeURIComponent(clientId)}/${encodeURIComponent(family)}/checkmk-mapping`,
-    {
-      method: "PATCH",
-      credentials: "include",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        equipment_id: equipmentId,
-        checkmk_host_name: hostName,
-        checkmk_site: site || null,
-      }),
-    },
-  );
+/** Hosts ranked for one equipment, by the same engine as the bulk assistant. */
+export async function fetchCheckmkEquipmentCandidates(family, equipmentId) {
+  const query = new URLSearchParams({ family, equipmentId: String(equipmentId) });
+  const response = await fetch(`${API_BASE_URL}/checkmk/mapping-assistant/equipment?${query}`, {
+    credentials: "include",
+  });
   return handleResponse(response);
+}
+
+/** Exactly the call the equipment card makes (same route, permissions and equipment log). */
+export function applyCheckmkMapping({ clientId, family, equipmentId, hostName, site }) {
+  return updateEquipmentCheckMKMapping(clientId, family, null, {
+    equipment_id: equipmentId,
+    checkmk_host_name: hostName,
+    checkmk_site: site || null,
+    checkmk_service_name: null,
+  });
 }

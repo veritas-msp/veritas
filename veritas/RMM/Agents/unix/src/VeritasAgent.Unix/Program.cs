@@ -8,6 +8,7 @@ using VeritasAgent.Services;
 // veritas-agent uninstall [--purge]           remove the service (and config with --purge)
 // veritas-agent status                        show configuration and service state
 // veritas-agent --inventory [light|full]      print the inventory that would be sent
+// veritas-agent --run-job KIND [JSON]           run a remote action locally (support)
 // veritas-agent --version
 var command = args.FirstOrDefault()?.ToLowerInvariant() ?? "run";
 switch (command)
@@ -30,6 +31,18 @@ switch (command)
         var data = collector.Collect(new Dictionary<string, bool> { ["software"] = true }, args.ElementAtOrDefault(1) ?? "light");
         Console.WriteLine(System.Text.Json.JsonSerializer.Serialize(data, new System.Text.Json.JsonSerializerOptions { WriteIndented = true }));
         return 0;
+    }
+    case "--run-job" or "run-job":
+    {
+        using var loggerFactory = LoggerFactory.Create(b => b.AddSimpleConsole(o => o.SingleLine = true));
+        var tmp = Path.Combine(Path.GetTempPath(), "veritas-agent-run-job");
+        var runner = new JobRunner(
+            new AgentApiClient(loggerFactory.CreateLogger<AgentApiClient>()),
+            new UnixConfigStore(UnixPaths.Current),
+            new FixedAgentPaths(tmp, tmp),
+            new UnixPlatformActions(),
+            loggerFactory.CreateLogger<JobRunner>());
+        return await LocalJobCommand.RunAsync(runner, args);
     }
     case "run":
         break;
@@ -81,6 +94,8 @@ else
 builder.Services.AddSingleton<IPackageInstaller, TarballInstaller>();
 builder.Services.AddSingleton<AgentApiClient>();
 builder.Services.AddSingleton<AgentUpdater>();
+builder.Services.AddSingleton<IPlatformActions, UnixPlatformActions>();
+builder.Services.AddSingleton<JobRunner>();
 builder.Services.AddHostedService<AgentWorker>();
 
 // One agent per machine.

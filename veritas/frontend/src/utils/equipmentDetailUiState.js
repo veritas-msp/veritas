@@ -63,7 +63,8 @@ export function normalizeEquipmentRmmPane(pane) {
     pane === "metrics" ||
     pane === "synthese" ||
     pane === "historique" ||
-    pane === "history"
+    pane === "history" ||
+    pane === "actions"
   ) {
     return pane === "history" ? "historique" : pane;
   }

@@ -27,6 +27,7 @@ public sealed class AgentWorker : BackgroundService
     private readonly IMachineIdentity _identity;
     private readonly IAgentEventSink _events;
     private readonly IWakeSignalSource? _wake;
+    private readonly JobRunner _jobs;
     private readonly object _waitGate = new();
     private CancellationTokenSource? _waitCts;
     private int _failStreak;
@@ -41,7 +42,8 @@ public sealed class AgentWorker : BackgroundService
         AgentUpdater updater,
         IMachineIdentity identity,
         IEnumerable<IAgentEventSink> events,
-        IEnumerable<IWakeSignalSource> wakeSources)
+        IEnumerable<IWakeSignalSource> wakeSources,
+        JobRunner jobs)
     {
         _logger = logger;
         _store = store;
@@ -51,6 +53,7 @@ public sealed class AgentWorker : BackgroundService
         _identity = identity;
         _events = events.FirstOrDefault() ?? new NullEventSink();
         _wake = wakeSources.FirstOrDefault();
+        _jobs = jobs;
     }
 
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
@@ -165,8 +168,13 @@ public sealed class AgentWorker : BackgroundService
     private static int Interval(AgentConfig config) =>
         Math.Clamp(config.HeartbeatIntervalMinutes <= 0 ? 5 : config.HeartbeatIntervalMinutes, 1, 1440);
 
-    private static int PollSeconds(AgentConfig? config) =>
-        Math.Clamp(config?.CommandPollSeconds is > 0 ? config.CommandPollSeconds : 20, 10, 600);
+    private int PollSeconds(AgentConfig? config)
+    {
+        // Someone is acting on this machine from the console: answer within seconds.
+        if (_jobs.Running > 0 || DateTime.UtcNow - _jobs.LastJobAtUtc < TimeSpan.FromMinutes(3))
+            return 4;
+        return Math.Clamp(config?.CommandPollSeconds is > 0 ? config.CommandPollSeconds : 20, 10, 600);
+    }
 
     private void OnWake(string reason)
     {
@@ -238,6 +246,12 @@ public sealed class AgentWorker : BackgroundService
             {
                 _logger.LogDebug(ex, "Command poll failed");
                 continue;
+            }
+
+            if (commands.Jobs is { Count: > 0 } jobs)
+            {
+                _logger.LogInformation("{Count} remote action(s) received", jobs.Count);
+                _jobs.Enqueue(jobs, ct);
             }
 
             var changed = false;

@@ -11,6 +11,7 @@ import { isCommunity } from "../../utils/edition.js";
 import { requirePro } from "../../middleware/edition.js";
 import fs from "fs";
 import { agentMsiAvailable, streamWindowsSetupMsi, streamWindowsAgentUpdateMsi, getWindowsInstallerFilenames, isAgentVersionOlderThan, getAgentPackage, getLatestAgentVersion, listAgentPackages, streamAgentPackage, normalizePlatform, normalizeArch, getUnixInstallScriptPath, AGENT_PLATFORMS } from "../../utils/rmmAgentPackage.js";
+import { registerRmmJobRoutes, claimJobsForAgent } from "./rmmJobs.js";
 import { tryAcquireFullSyncSlot, busyRetryAfterSeconds, postponeAgentSync, acknowledgeFullSync, cachedSettingsForAgent, invalidateRmmSettingsCache, syncDue, requestStaggeredFullSync, COMMAND_POLL_SECONDS } from "../../utils/rmmFleetSync.js";
 import { mergeRmmInventoryData, readRmmInventoryMode } from "../../utils/rmmInventory.js";
 import { fetchRmmMetricHistory, metricIdToName, recordRmmMetricsFromHeartbeat, resolveDimId, resolveMetricId, dimIdToDrive } from "../../utils/rmmMetrics.js";
@@ -237,6 +238,9 @@ async function upsertOrdinateur(agent, inventory = {}, meta = {}) {
     agentVersion: meta.agentVersion || inventory.agentVersion || null
   }, settings.collectors || {});
   data.nom = data.nom || veritasName;
+  // The equipment page picks scripts / shells / package managers from it.
+  if (agent.platform) data.platform = agent.platform;
+  if (agent.os_arch) data.arch = agent.os_arch;
   if (linkMatchType) {
     data.rmmLinkMatch = linkMatchType;
   }
@@ -327,6 +331,9 @@ async function upsertServeur(agent, inventory = {}, meta = {}) {
     agentVersion: meta.agentVersion || inventory.agentVersion || null
   }, settings.collectors || {});
   data.nom = data.nom || veritasName;
+  // The equipment page picks scripts / shells / package managers from it.
+  if (agent.platform) data.platform = agent.platform;
+  if (agent.os_arch) data.arch = agent.os_arch;
   if (linkMatchType) {
     data.rmmLinkMatch = linkMatchType;
   }
@@ -573,7 +580,14 @@ router.get("/agent/commands", verifyAgentAuth, async (req, res) => {
     const latest = pkg?.version || null;
     const updateNeeded = Boolean(latest) && isAgentVersionOlderThan(agent?.agent_version || null, latest);
     const forceUpdateRequested = Boolean(updateRequestedAt) && updateNeeded;
+    let jobs = [];
+    try {
+      jobs = await claimJobsForAgent(agent);
+    } catch (jobErr) {
+      console.error("[rmm] claim jobs:", jobErr.message);
+    }
     res.json({
+      jobs,
       fullSyncRequested: syncDue(config),
       syncRequestedAt,
       forceUpdateRequested,
@@ -1643,6 +1657,13 @@ router.get("/agent/update/windows/msi", verifyAgentAuth, (req, res) => {
     res.end();
   }
 });
+registerRmmJobRoutes(router, {
+  verifyJWT,
+  verifyAgentAuth,
+  resolveAgentEquipmentLogTarget,
+  resolveRmmActor
+});
+
 // ---------- Fleet actions (one request for many agents) ----------
 
 const BULK_ACTIONS = new Set(["sync", "update", "heartbeat", "cancel-sync", "cancel-update"]);

@@ -22,26 +22,30 @@ describe("synchro RMM du parc", () => {
     const now = Date.parse("2026-11-30T12:00:00Z");
     expect(fleet.syncDue({}, now)).toBe(false);
     expect(fleet.syncDue({ syncRequestedAt: "2026-11-30 12:00:00+01" }, now)).toBe(true);
-    expect(fleet.syncDue({ syncRequestedAt: "x", syncNotBefore: "2026-11-30T12:05:00.000Z" }, now)).toBe(false);
-    expect(fleet.syncDue({ syncRequestedAt: "x", syncNotBefore: "2026-11-30T11:59:00.000Z" }, now)).toBe(true);
+    expect(
+      fleet.syncDue({ syncRequestedAt: "x", syncNotBefore: "2026-11-30T12:05:00.000Z" }, now),
+    ).toBe(false);
+    expect(
+      fleet.syncDue({ syncRequestedAt: "x", syncNotBefore: "2026-11-30T11:59:00.000Z" }, now),
+    ).toBe(true);
   });
 
   it("limite les inventaires complets simultanés et libère les places", () => {
     const { max } = fleet.fullSyncLoad();
-    const releases = [];
+    const releases: Array<(() => void) | null> = [];
     for (let i = 0; i < max; i += 1) releases.push(fleet.tryAcquireFullSyncSlot());
     expect(releases.every(Boolean)).toBe(true);
     expect(fleet.tryAcquireFullSyncSlot()).toBeNull();
     const retry = fleet.busyRetryAfterSeconds();
     expect(retry).toBeGreaterThanOrEqual(20);
     expect(retry).toBeLessThanOrEqual(300);
-    releases[0]();
-    releases[0](); // double release must not free two slots
+    releases[0]!();
+    releases[0]!(); // double release must not free two slots
     const again = fleet.tryAcquireFullSyncSlot();
     expect(again).not.toBeNull();
     expect(fleet.tryAcquireFullSyncSlot()).toBeNull();
-    again();
-    releases.slice(1).forEach((release) => release());
+    again!();
+    releases.slice(1).forEach((release) => release!());
     expect(fleet.fullSyncLoad().inFlight).toBe(0);
   });
 });
@@ -62,8 +66,19 @@ describe("paquets d'agents", () => {
       "﻿" +
         JSON.stringify({
           packages: [
-            { platform: "linux", arch: "x64", version: "1.2.0", file: "VeritasAgent-linux-x64.tar.gz", sha256: "ABC" },
-            { platform: "macos", arch: "arm64", version: "1.2.0", file: "VeritasAgent-macos-arm64.tar.gz" },
+            {
+              platform: "linux",
+              arch: "x64",
+              version: "1.2.0",
+              file: "VeritasAgent-linux-x64.tar.gz",
+              sha256: "ABC",
+            },
+            {
+              platform: "macos",
+              arch: "arm64",
+              version: "1.2.0",
+              file: "VeritasAgent-macos-arm64.tar.gz",
+            },
             { platform: "linux", arch: "arm64", version: "1.2.0", file: "missing.tar.gz" },
           ],
         }),

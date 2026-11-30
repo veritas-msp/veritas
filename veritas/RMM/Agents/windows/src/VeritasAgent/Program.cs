@@ -10,6 +10,20 @@ if (args.Length >= 1 && string.Equals(args[0], "--version", StringComparison.Ord
     return 0;
 }
 
+// Diagnostics: VeritasAgent.exe --run-job <kind> [payload-json]  → runs a remote action locally.
+if (args.Length >= 2 && string.Equals(args[0], "--run-job", StringComparison.OrdinalIgnoreCase))
+{
+    using var loggerFactory = LoggerFactory.Create(b => b.AddConsole());
+    var tmp = Path.Combine(Path.GetTempPath(), "veritas-agent-run-job");
+    IAgentPaths paths = new FixedAgentPaths(tmp, tmp);
+    var runner = new JobRunner(
+        new AgentApiClient(loggerFactory.CreateLogger<AgentApiClient>()),
+        new ConfigStore(), paths,
+        new WindowsPlatformActions(loggerFactory.CreateLogger<WindowsPlatformActions>()),
+        loggerFactory.CreateLogger<JobRunner>());
+    return await LocalJobCommand.RunAsync(runner, args);
+}
+
 // Diagnostics: VeritasAgent.exe --inventory [light|full]  → prints what would be sent.
 if (args.Length >= 1 && string.Equals(args[0], "--inventory", StringComparison.OrdinalIgnoreCase))
 {
@@ -74,6 +88,8 @@ builder.Services.AddSingleton<IAgentEventSink, WindowsEventSink>();
 builder.Services.AddSingleton<IWakeSignalSource, PowerWakeSource>();
 builder.Services.AddSingleton<AgentApiClient>();
 builder.Services.AddSingleton<AgentUpdater>();
+builder.Services.AddSingleton<IPlatformActions, WindowsPlatformActions>();
+builder.Services.AddSingleton<JobRunner>();
 builder.Services.AddHostedService<AgentWorker>();
 
 using var mutex = new Mutex(true, AgentConstants.MutexName, out var createdNew);

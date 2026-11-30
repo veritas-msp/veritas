@@ -4,8 +4,11 @@ import { Icon } from "@iconify/react";
 import {
   getCheckMKHostsWithDetails,
   getCheckMKServices,
+  resolveCheckMKMappingFamily,
   updateEquipmentCheckMKMapping,
 } from "../../api/equipment";
+import { fetchCheckmkEquipmentCandidates } from "../../api/checkmkAssistant";
+import { getCheckmkLot1Copy } from "../AdminPage/checkmkLot1I18n";
 import { showError, showSuccess } from "../../utils/toast";
 import { useAppLocale } from "../../hooks/useAppGeneralSettings";
 import { useModalCloseGuard } from "../../hooks/useModalCloseGuard";
@@ -61,36 +64,6 @@ function hostId(host) {
   return typeof host === "string" ? host : host.id || "";
 }
 
-function scoreSuggestion(host, equipmentName, clientName, clientId) {
-  const h = hostId(host).toLowerCase();
-  const alias = String(host?.alias || host?.title || "").toLowerCase();
-  const haystack = `${h} ${alias}`;
-  const eq = (equipmentName || "").toLowerCase();
-  const cl = (clientName || "").toLowerCase().replace(/\s+/g, "-");
-  const cid = String(clientId || "");
-  let score = 0;
-  if (cid) {
-    if (haystack.includes(cid)) score += 40;
-    if (h.startsWith(`${cid}-`) || h.startsWith(`client-${cid}`) || h.endsWith(`-${cid}`))
-      score += 35;
-  }
-  if (cl) {
-    const clientWords = cl.split(/[-_\s]/).filter((w) => w.length > 2);
-    clientWords.forEach((w) => {
-      if (haystack.includes(w)) score += 15;
-    });
-    if (haystack.includes(cl.replace(/-/g, ""))) score += 25;
-  }
-  if (eq) {
-    const eqWords = eq.split(/\s+/).filter((w) => w.length > 2);
-    eqWords.forEach((w) => {
-      if (haystack.includes(w)) score += 12;
-    });
-    if (haystack.includes(eq.replace(/\s+/g, "-"))) score += 30;
-  }
-  return score;
-}
-
 function formatHostMeta(host) {
   const parts = [];
   const id = String(hostId(host) || "").trim();
@@ -111,6 +84,7 @@ export default function EquipmentMappingModal({
 }) {
   const locale = useAppLocale();
   const copy = useMemo(() => getEquipmentMappingModalCopy(locale), [locale]);
+  const matchCopy = useMemo(() => getCheckmkLot1Copy(locale), [locale]);
   const [activeSection, setActiveSection] = useState("host");
   const [hosts, setHosts] = useState([]);
   const [loading, setLoading] = useState(false);
@@ -122,6 +96,7 @@ export default function EquipmentMappingModal({
   const [saving, setSaving] = useState(false);
   const [searchTerm, setSearchTerm] = useState("");
   const [categoryFilter, setCategoryFilter] = useState(null);
+  const [ranking, setRanking] = useState({ candidates: [], mappedHosts: {} });
 
   const equipmentName = equipment?.name || equipment?.nom || "";
   const clientName = equipment?.clientName || "";
@@ -132,6 +107,7 @@ export default function EquipmentMappingModal({
   const initialHost = currentMapping?.checkmk_host_name || "";
   const initialService = currentMapping?.checkmk_service_name || "";
   const typeLabel = copy.typeLabels?.[equipmentType] || equipmentType;
+  const family = resolveCheckMKMappingFamily(equipmentType);
 
   const hasUnsavedChanges = useMemo(() => {
     if (selectedHost !== initialHost) return true;
@@ -174,6 +150,29 @@ export default function EquipmentMappingModal({
     if (!isOpen) return;
     loadHosts();
   }, [isOpen, loadHosts]);
+
+  // Suggestions and "already linked" flags come from the mapping assistant's engine.
+  useEffect(() => {
+    if (!isOpen || !family || !equipmentId) {
+      setRanking({ candidates: [], mappedHosts: {} });
+      return undefined;
+    }
+    let cancelled = false;
+    fetchCheckmkEquipmentCandidates(family, equipmentId)
+      .then((data) => {
+        if (cancelled) return;
+        setRanking({
+          candidates: Array.isArray(data?.candidates) ? data.candidates : [],
+          mappedHosts: data?.mappedHosts || {},
+        });
+      })
+      .catch(() => {
+        if (!cancelled) setRanking({ candidates: [], mappedHosts: {} });
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [isOpen, family, equipmentId]);
 
   useEffect(() => {
     if (!isOpen || !requireService || !selectedHost) {
@@ -218,18 +217,7 @@ export default function EquipmentMappingModal({
     };
   }, [isOpen, requireService, selectedHost, initialHost, initialService, copy.loadServicesError]);
 
-  const suggestions = useMemo(() => {
-    if (!equipmentName && !clientName && !clientId) return [];
-    return [...hosts]
-      .map((h) => ({
-        host: h,
-        score: scoreSuggestion(h, equipmentName, clientName, clientId),
-      }))
-      .filter((s) => s.score > 0)
-      .sort((a, b) => b.score - a.score)
-      .slice(0, 6)
-      .map((s) => s.host);
-  }, [hosts, equipmentName, clientName, clientId]);
+  const suggestions = ranking.candidates;
 
   const categoryCounts = useMemo(() => {
     const counts = {};
@@ -273,6 +261,19 @@ export default function EquipmentMappingModal({
     return services.filter((s) => s.toLowerCase().includes(q));
   }, [services, serviceSearchTerm]);
 
+  const linkedElsewhere = (id) => {
+    const key = String(id || "").toLowerCase();
+    if (!key || key === initialHost.toLowerCase()) return null;
+    return ranking.mappedHosts[key] || null;
+  };
+
+  const siteFor = (id) => {
+    const host = hosts.find((h) => hostId(h) === id);
+    const candidate = suggestions.find((c) => c.hostName === id);
+    if (host?.site || candidate?.site) return host?.site || candidate?.site;
+    return id === initialHost ? currentMapping?.checkmk_site || null : null;
+  };
+
   const selectHost = (host) => {
     const id = hostId(host);
     if (!id) return;
@@ -304,7 +305,7 @@ export default function EquipmentMappingModal({
       const mapping = await updateEquipmentCheckMKMapping(clientId, equipmentType, equipmentName, {
         equipment_id: equipmentId || undefined,
         checkmk_host_name: selectedHost.trim(),
-        checkmk_site: currentMapping?.checkmk_site || null,
+        checkmk_site: siteFor(selectedHost.trim()),
         checkmk_service_name: requireService ? selectedService.trim() : null,
       });
       showSuccess(copy.saveSuccess);
@@ -434,18 +435,31 @@ export default function EquipmentMappingModal({
             {copy.suggestions}
           </p>
           <div className={styles.suggestionList}>
-            {suggestions.map((host) => {
-              const id = hostId(host);
+            {suggestions.map((candidate) => {
+              const id = candidate.hostName;
               const active = selectedHost === id;
+              const why = [
+                candidate.confidence === "high" ? matchCopy.high : matchCopy.medium,
+                candidate.reasons.map((r) => matchCopy.reasons[r] || r).join(" + "),
+              ].join(" · ");
               return (
                 <button
                   key={id}
                   type="button"
                   className={`${styles.suggestionChip} ${active ? styles.suggestionChipActive : ""}`}
-                  onClick={() => selectHost(host)}
+                  onClick={() => selectHost(id)}
+                  title={[candidate.hostIp, candidate.folder].filter(Boolean).join(" · ")}
                 >
+                  <Icon
+                    icon={
+                      candidate.confidence === "high"
+                        ? "mdi:check-decagram"
+                        : "mdi:help-circle-outline"
+                    }
+                    aria-hidden
+                  />
                   {id}
-                  {host.ip ? <span className={styles.suggestionMeta}>{host.ip}</span> : null}
+                  <span className={styles.suggestionMeta}>{why}</span>
                 </button>
               );
             })}
@@ -542,16 +556,23 @@ export default function EquipmentMappingModal({
                 const id = hostId(host);
                 const selected = selectedHost === id;
                 const meta = formatHostMeta(host);
+                const linked = linkedElsewhere(id);
                 return (
                   <button
                     key={id}
                     type="button"
-                    className={`${styles.row} ${selected ? styles.rowSelected : ""}`}
+                    className={`${styles.row} ${selected ? styles.rowSelected : ""} ${linked ? styles.rowLinked : ""}`}
                     onClick={() => selectHost(host)}
                   >
                     <span className={styles.rowMain}>
                       <span className={styles.rowTitle}>{id}</span>
                       {meta ? <span className={styles.rowMeta}>{meta}</span> : null}
+                      {linked ? (
+                        <span className={styles.rowLinkedNote}>
+                          <Icon icon="mdi:link-variant" aria-hidden />
+                          {matchCopy.linkedTo(linked.equipmentName, linked.clientName)}
+                        </span>
+                      ) : null}
                     </span>
                     {selected ? (
                       <Icon icon="mdi:check-circle" className={styles.rowCheck} aria-hidden />

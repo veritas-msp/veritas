@@ -26,7 +26,9 @@ public sealed class InventoryCollector : IInventoryCollector
             ["hostname"] = Environment.MachineName,
             ["inventoryMode"] = isFull ? "full" : "light",
             ["collectedAt"] = DateTime.UtcNow.ToString("o"),
-            ["agentVersion"] = AgentConstants.AgentVersion
+            ["agentVersion"] = AgentConstants.AgentVersion,
+            ["platform"] = AgentInfo.Platform,
+            ["arch"] = AgentInfo.Arch
         };
 
         bool Runs(string key, bool defaultEnabled = true)

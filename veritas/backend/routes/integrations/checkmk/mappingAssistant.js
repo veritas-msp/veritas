@@ -8,7 +8,10 @@ import { pool } from "../../../database/db.js";
 import verifyJWT from "../../../middleware/auth.js";
 import { requireAnyPermission } from "../../../middleware/permissions.js";
 import { authenticateCheckMK, checkmkFetch, getCheckMKSettings } from "./utils.js";
-import { suggestCheckmkMappings } from "../../../utils/checkmkMappingSuggestions.js";
+import {
+  rankHostsForEquipment,
+  suggestCheckmkMappings,
+} from "../../../utils/checkmkMappingSuggestions.js";
 
 const router = express.Router();
 
@@ -138,6 +141,27 @@ router.get(
       );
     } catch (err) {
       console.error("[checkmk mapping-assistant]", err?.message || err);
+      res.status(err?.status || 500).json({ error: err?.message || "Server error" });
+    }
+  },
+);
+
+/** Ranked hosts for one equipment: the equipment card uses the same engine as the assistant. */
+router.get(
+  "/mapping-assistant/equipment",
+  verifyJWT,
+  requireAnyPermission("admin_panel.integrations", "clients_detail.devices"),
+  async (req, res) => {
+    const family = String(req.query.family || "").trim();
+    const equipmentId = String(req.query.equipmentId || "").trim();
+    if (!FAMILY_TABLES[family] || !equipmentId) {
+      return res.status(400).json({ error: "family and equipmentId are required" });
+    }
+    try {
+      const [hosts, equipment] = await Promise.all([loadCheckmkHosts(), loadEquipmentForMapping()]);
+      res.json(rankHostsForEquipment({ hosts, equipment, target: { family, equipmentId } }));
+    } catch (err) {
+      console.error("[checkmk mapping-assistant/equipment]", err?.message || err);
       res.status(err?.status || 500).json({ error: err?.message || "Server error" });
     }
   },
