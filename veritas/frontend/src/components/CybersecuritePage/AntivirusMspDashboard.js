@@ -18,6 +18,7 @@ import {
 } from "../EnterprisesPage/antivirusSolutionUtils";
 import layout from "../EnterprisesPage/EnterprisesPage.module.css";
 import styles from "./AntivirusMspDashboard.module.css";
+import MspSolutionCell from "./MspSolutionCell";
 import {
   buildAntivirusFleetFromClients,
   buildAntivirusFleetStats,
@@ -44,28 +45,6 @@ function StatusCell({ status, label }) {
 function formatLicenseCount(total) {
   if (total == null || total === "") return "-";
   return String(total);
-}
-
-function SolutionCell({ label, subtitle, image, icon }) {
-  return (
-    <div className={styles.solutionCell}>
-      {image ? (
-        <img src={image} alt="" className={styles.solutionLogo} />
-      ) : icon ? (
-        <Icon icon={icon} className={styles.solutionLogoIcon} aria-hidden />
-      ) : null}
-      <div className={styles.solutionText}>
-        <span className={styles.cellName} title={label}>
-          {label}
-        </span>
-        {subtitle ? (
-          <span className={styles.cellSub} title={subtitle}>
-            {subtitle}
-          </span>
-        ) : null}
-      </div>
-    </div>
-  );
 }
 
 function isRefreshable(row) {
@@ -118,7 +97,7 @@ function FleetTableRow({
       </td>
       <td className={styles.cellName}>{row.clientName}</td>
       <td>
-        <SolutionCell
+        <MspSolutionCell
           label={row.solutionLabel || row.providerName || row.productName || "-"}
           image={row.providerImage}
           icon={row.providerIcon || "mdi:shield-bug-outline"}
@@ -402,6 +381,7 @@ export default function AntivirusMspDashboard({
                             onSort={handleSort}
                           />
                           <SortableHeader
+                            className={styles.colSolution}
                             buttonClassName={styles.thBtn}
                             column="solutionLabel"
                             label={msp.table.solution}

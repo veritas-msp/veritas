@@ -615,52 +615,18 @@ export default function MfaDetailsTable({
             <tr>
               <SortableHeader column="displayName">{tableCopy.name}</SortableHeader>
               <SortableHeader column="accountEnabled">{tableCopy.status}</SortableHeader>
-              <th
-                className={styles.sortableHeader}
-                style={{
-                  cursor: "pointer",
-                  userSelect: "none",
-                }}
-                onClick={() => handleSort("adminRole")}
-              >
-                <div
-                  style={{
-                    display: "flex",
-                    alignItems: "center",
-                    gap: "0.5rem",
-                  }}
-                >
-                  <span>{tableCopy.adminRole}</span>
-                  {getSortIcon("adminRole")}
-                </div>
-              </th>
+              {/* Admin role + admin flag, MFA flag + methods: one column each, so the
+                  whole table fits the campaign column (the CSV export keeps them apart). */}
               <SortableHeader column="admin">{tableCopy.admin}</SortableHeader>
-              <SortableHeader column="hasMfa">{tableCopy.mfaActive}</SortableHeader>
-              <th
-                className={styles.sortableHeader}
-                style={{
-                  cursor: "pointer",
-                  userSelect: "none",
-                }}
-                onClick={() => handleSort("methodes")}
-              >
-                <div
-                  style={{
-                    display: "flex",
-                    alignItems: "center",
-                    gap: "0.5rem",
-                  }}
-                >
-                  <span>{tableCopy.methods}</span>
-                  {getSortIcon("methodes")}
-                </div>
-              </th>
+              <SortableHeader column="hasMfa">
+                {tableCopy.mfa || tableCopy.mfaActive}
+              </SortableHeader>
             </tr>
           </thead>
           <tbody>
             {currentMfaDetails.length === 0 ? (
               <tr>
-                <td colSpan="6" className={styles.emptyRow}>
+                <td colSpan="4" className={styles.emptyRow}>
                   {emptyMessage}
                 </td>
               </tr>
@@ -741,44 +707,6 @@ export default function MfaDetailsTable({
                       );
                     })()}
                   </td>
-                  <td>
-                    {userIsAdmin(user) ? (
-                      <CheckIcon
-                        style={{
-                          color: "#10b981",
-                          fontSize: "1rem",
-                        }}
-                        title={tableCopy.isAdminTooltip}
-                      />
-                    ) : (
-                      <CloseIcon
-                        style={{
-                          color: "var(--text-muted, #9ca3af)",
-                          fontSize: "1rem",
-                        }}
-                        title={tableCopy.notAdminTooltip}
-                      />
-                    )}
-                  </td>
-                  <td>
-                    {hasRealMfaMethods(user) ? (
-                      <CheckIcon
-                        style={{
-                          color: "#10b981",
-                          fontSize: "1rem",
-                        }}
-                        title={tableCopy.mfaEnabledTooltip}
-                      />
-                    ) : (
-                      <CloseIcon
-                        style={{
-                          color: "#ef4444",
-                          fontSize: "1rem",
-                        }}
-                        title={tableCopy.mfaDisabledTooltip}
-                      />
-                    )}
-                  </td>
                   <td className={styles.methodsCell}>
                     {user.mfaMethods &&
                     user.mfaMethods.filter((method) => getMfaMethodIcon(method) !== null).length >
@@ -801,13 +729,15 @@ export default function MfaDetailsTable({
                             </SmartTooltip>
                           ))}
                       </div>
+                    ) : hasRealMfaMethods(user) ? (
+                      <CheckIcon
+                        style={{ color: "#10b981", fontSize: "1rem" }}
+                        title={tableCopy.mfaEnabledTooltip}
+                      />
                     ) : (
-                      <span
-                        style={{
-                          color: "var(--text-muted, #9ca3af)",
-                        }}
-                      >
-                        -
+                      <span className={styles.noMfa} title={tableCopy.mfaDisabledTooltip}>
+                        <CloseIcon aria-hidden />
+                        {tableCopy.noMfa || tableCopy.no}
                       </span>
                     )}
                   </td>
