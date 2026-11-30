@@ -12,11 +12,17 @@ import { fetchRmmSettingsForAgent } from "./rmmSettings.js";
  *   touch last_seen_at once a minute.
  */
 
-const MAX_CONCURRENT_FULL_SYNC = Math.max(1, Number.parseInt(process.env.RMM_MAX_CONCURRENT_FULL_SYNC || "4", 10) || 4);
+const MAX_CONCURRENT_FULL_SYNC = Math.max(
+  1,
+  Number.parseInt(process.env.RMM_MAX_CONCURRENT_FULL_SYNC || "4", 10) || 4,
+);
 /** Seconds of spread per agent in a bulk sync (100 agents ≈ 2.5 min, capped at 15 min). */
 const SPREAD_SECONDS_PER_AGENT = 1.5;
 const MAX_SPREAD_SECONDS = 15 * 60;
-export const COMMAND_POLL_SECONDS = Math.max(10, Number.parseInt(process.env.RMM_COMMAND_POLL_SECONDS || "20", 10) || 20);
+export const COMMAND_POLL_SECONDS = Math.max(
+  10,
+  Number.parseInt(process.env.RMM_COMMAND_POLL_SECONDS || "20", 10) || 20,
+);
 
 let fullSyncInFlight = 0;
 
@@ -83,7 +89,12 @@ export async function requestStaggeredFullSync(where = "TRUE", params = []) {
       RETURNING a.id`,
     [...params, requestedAt, spread],
   );
-  return { count: result.rowCount || 0, spreadSeconds: spread, requestedAt, ids: result.rows.map((r) => r.id) };
+  return {
+    count: result.rowCount || 0,
+    spreadSeconds: spread,
+    requestedAt,
+    ids: result.rows.map((r) => r.id),
+  };
 }
 
 /** Pushes back one agent's pending sync after we answered 503. */
@@ -104,7 +115,10 @@ export async function postponeAgentSync(agentId, seconds) {
  * after the agent started collecting stays pending.
  */
 export async function acknowledgeFullSync(agentId, { echoedRequestAt, collectedAt }) {
-  const collected = collectedAt && !Number.isNaN(Date.parse(collectedAt)) ? new Date(collectedAt).toISOString() : null;
+  const collected =
+    collectedAt && !Number.isNaN(Date.parse(collectedAt))
+      ? new Date(collectedAt).toISOString()
+      : null;
   await pool.query(
     `UPDATE v_b_rmm_agents
         SET config = (COALESCE(config, '{}'::jsonb) - 'syncRequestedAt' - 'syncNotBefore')

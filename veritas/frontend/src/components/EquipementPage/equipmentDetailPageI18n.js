@@ -29,8 +29,12 @@ const FR = {
     unavailableSupervisionAction: "Configurer le mapping",
     unavailableSupervisionType:
       "La supervision CheckMK n’est pas disponible pour ce type de matériel.",
+    unavailableSupervisionIntegrationTitle: "Aucune solution de supervision configurée",
     unavailableSupervisionIntegration:
-      "L’intégration CheckMK n’est pas activée sur cette instance.",
+      "Ajoutez une solution de surveillance en temps réel depuis Administration → Intégrations pour suivre l’état de ce matériel.",
+    unavailableSupervisionIntegrationNoAccess:
+      "Aucune solution de surveillance en temps réel n’est configurée. Contactez un administrateur pour en ajouter une.",
+    unavailableSupervisionIntegrationAction: "Ajouter une intégration",
     general: "Synthèse RMM",
     rmm: "Agent RMM",
     synthese: "Synthèse RMM",
@@ -1045,7 +1049,12 @@ const EN = {
       "Link this device to a CheckMK host via mapping to enable supervision.",
     unavailableSupervisionAction: "Configure mapping",
     unavailableSupervisionType: "CheckMK supervision is not available for this equipment type.",
-    unavailableSupervisionIntegration: "CheckMK integration is not enabled on this instance.",
+    unavailableSupervisionIntegrationTitle: "No monitoring solution configured",
+    unavailableSupervisionIntegration:
+      "Add a real-time monitoring solution from Administration → Integrations to track this device's health.",
+    unavailableSupervisionIntegrationNoAccess:
+      "No real-time monitoring solution is configured. Ask an administrator to add one.",
+    unavailableSupervisionIntegrationAction: "Add an integration",
     general: "RMM Summary",
     synthese: "RMM Summary",
     fiche: "Hardware info",

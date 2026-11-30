@@ -5,6 +5,17 @@
  */
 export const PATCH_NOTES = [
   {
+    version: "2.0.46",
+    date: "2026-11-30",
+    highlights: [
+      "Checkmk en temps réel : une alerte Checkmk met à jour le centre de supervision en quelques secondes. Activation, adresse, secret et script de notification dans Administration → Intégrations → Checkmk → Temps réel.",
+      "Synchronisation Checkmk bien plus légère : quelques requêtes pour tout le parc au lieu de plusieurs par équipement. L'intervalle peut descendre à 2 minutes.",
+      "Assistant de mapping Checkmk : il propose les correspondances entre hôtes et équipements (IP, nom, client), se valide en un clic et liste les hôtes rattachés à aucun équipement.",
+      "La fiche d'un équipement propose les mêmes suggestions que l'assistant, avec leur niveau de confiance, et signale les hôtes déjà liés à un autre équipement.",
+      "Onglet Supervision sans intégration : un bouton mène directement à Administration → Intégrations.",
+    ],
+  },
+  {
     version: "2.0.45",
     date: "2026-11-30",
     highlights: [

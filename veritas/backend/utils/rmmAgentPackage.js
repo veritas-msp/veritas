@@ -29,14 +29,18 @@ const PLATFORM_DIRS = { windows: "windows", linux: "unix", macos: "unix" };
 const PLATFORM_ARCHES = { windows: ["x64"], linux: ["x64", "arm64"], macos: ["arm64", "x64"] };
 
 export function normalizePlatform(value) {
-  const v = String(value || "").trim().toLowerCase();
+  const v = String(value || "")
+    .trim()
+    .toLowerCase();
   if (v === "linux") return "linux";
   if (v === "macos" || v === "darwin" || v === "osx" || v === "mac") return "macos";
   return "windows";
 }
 
 export function normalizeArch(value, platform = "windows") {
-  const v = String(value || "").trim().toLowerCase();
+  const v = String(value || "")
+    .trim()
+    .toLowerCase();
   if (v === "arm64" || v === "aarch64") return "arm64";
   if (v === "x64" || v === "amd64" || v === "x86_64") return "x64";
   return PLATFORM_ARCHES[normalizePlatform(platform)]?.[0] || "x64";
@@ -106,7 +110,7 @@ function readManifest(dir) {
   const cached = manifestCache.get(dir);
   if (cached && cached.mtimeMs === stat.mtimeMs) return cached.packages;
   try {
-    const raw = fs.readFileSync(file, "utf8").replace(/^﻿/, "");
+    const raw = fs.readFileSync(file, "utf8").replace(/^\uFEFF/, "");
     const parsed = JSON.parse(raw);
     const packages = (Array.isArray(parsed?.packages) ? parsed.packages : [])
       .filter((p) => p && p.file && p.version)
@@ -230,10 +234,7 @@ export function streamAgentPackage(res, pkg, { forAgentUpdate = false } = {}) {
     err.status = 404;
     throw err;
   }
-  res.setHeader(
-    "Content-Type",
-    pkg.format === "msi" ? "application/x-msi" : "application/gzip",
-  );
+  res.setHeader("Content-Type", pkg.format === "msi" ? "application/x-msi" : "application/gzip");
   res.setHeader("Content-Length", String(pkg.size));
   res.setHeader("X-Veritas-Agent-Version", pkg.version);
   res.setHeader("X-Veritas-Installer-Version", pkg.version);
@@ -260,7 +261,8 @@ export function getWindowsInstallerFilenames() {
 
 export function getWindowsMsiPath() {
   const pkg = getAgentPackage("windows", "x64");
-  if (!pkg) throw new Error(`Agent MSI not found under ${path.join(resolveAgentsRoot(), "windows/dist")}`);
+  if (!pkg)
+    throw new Error(`Agent MSI not found under ${path.join(resolveAgentsRoot(), "windows/dist")}`);
   return pkg.path;
 }
 

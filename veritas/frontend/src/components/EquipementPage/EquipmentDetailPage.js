@@ -95,6 +95,8 @@ import {
 import API_BASE_URL from "../../config";
 import { isSynologyBrand, buildQuickConnectUrl } from "./synologyEquipmentUtils";
 import { useCheckMKIntegrationEnabled } from "../../hooks/useCheckMKIntegrationEnabled";
+import { usePermissions } from "../../contexts/PermissionsContext";
+import { canAccessAdminNavKey } from "../../utils/adminPanelPermissions";
 import { useVeritasEdition } from "../../hooks/useVeritasEdition";
 import ProFeaturePromoModal from "../Misc/ProFeature/ProFeaturePromoModal";
 import { notifyProFeature, setProFeaturePromoHandler } from "../Misc/ProFeature/proFeatureUtils";
@@ -165,6 +167,12 @@ export default function EquipmentDetailPage({
     syncIntervalMs: checkmkSyncIntervalMs,
     syncSuspended: checkmkSyncSuspended,
   } = useCheckMKIntegrationEnabled();
+  const { isAdmin, realIsAdmin, can } = usePermissions();
+  const canOpenAdminIntegrations = canAccessAdminNavKey(
+    can,
+    "integrations",
+    Boolean(realIsAdmin) || Boolean(isAdmin),
+  );
   const resolvedEquipmentId = resolveEquipmentDbId(equipment);
   const initialEquipmentUi = useMemo(
     () => readEquipmentDetailUi(resolvedEquipmentId),
@@ -468,11 +476,16 @@ export default function EquipmentDetailPage({
   };
   const supervisionUnavailableCopy = !checkmkIntegrationEnabled
     ? {
-        title: copy.tabs?.unavailableSupervisionTitle || "Supervision non activée",
-        subtitle:
-          copy.tabs?.unavailableSupervisionIntegration ||
-          "L’intégration CheckMK n’est pas activée sur cette instance.",
+        title:
+          copy.tabs?.unavailableSupervisionIntegrationTitle ||
+          "Aucune solution de supervision configurée",
+        subtitle: canOpenAdminIntegrations
+          ? copy.tabs?.unavailableSupervisionIntegration ||
+            "Ajoutez une solution de surveillance en temps réel depuis Administration → Intégrations pour suivre l’état de ce matériel."
+          : copy.tabs?.unavailableSupervisionIntegrationNoAccess ||
+            "Aucune solution de surveillance en temps réel n’est configurée. Contactez un administrateur pour en ajouter une.",
         showMappingAction: false,
+        showIntegrationsAction: canOpenAdminIntegrations,
       }
     : equipmentMkType === "Internet"
       ? {
@@ -506,6 +519,24 @@ export default function EquipmentDetailPage({
           {copy.tabs?.unavailableSupervisionAction ||
             copy.hero?.mappingCheckmk ||
             "Configurer le mapping"}
+        </button>
+      ) : null}
+      {supervisionUnavailableCopy.showIntegrationsAction ? (
+        <button
+          type="button"
+          className={equipmentEmptyStateStyles.emptyStateAction}
+          onClick={() => {
+            // Read by AdminPanel when it opens: lands on Integrations.
+            try {
+              sessionStorage.setItem("veritas_admin_nav", JSON.stringify({ tab: "integrations" }));
+            } catch {
+              /* storage unavailable: Administration opens on its first section */
+            }
+            onNavigate?.("Admin");
+          }}
+        >
+          <Icon icon="mdi:puzzle-plus-outline" aria-hidden />
+          {copy.tabs?.unavailableSupervisionIntegrationAction || "Ajouter une intégration"}
         </button>
       ) : null}
     </EquipmentEmptyState>

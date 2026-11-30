@@ -451,7 +451,8 @@ export function effectiveOfflineThresholdMinutes(
  * @param {null|{ tokenId?: string, clientId?: number|string }|number|string} filter
  */
 export async function requestFullSyncForAgents(filter = null) {
-  const { requestStaggeredFullSync, invalidateRmmSettingsCache } = await import("./rmmFleetSync.js");
+  const { requestStaggeredFullSync, invalidateRmmSettingsCache } =
+    await import("./rmmFleetSync.js");
   invalidateRmmSettingsCache();
   let tokenId = null;
   let clientId = null;
