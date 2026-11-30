@@ -4,6 +4,35 @@ using VeritasAgent.Ui;
 
 // MSI custom action / silent bootstrap:
 // VeritasAgent.exe --write-bootstrap <apiUrl> <token> <family>
+if (args.Length >= 1 && string.Equals(args[0], "--version", StringComparison.OrdinalIgnoreCase))
+{
+    Console.WriteLine(AgentInfo.Version);
+    return 0;
+}
+
+// Diagnostics: VeritasAgent.exe --run-job <kind> [payload-json]  → runs a remote action locally.
+if (args.Length >= 2 && string.Equals(args[0], "--run-job", StringComparison.OrdinalIgnoreCase))
+{
+    using var loggerFactory = LoggerFactory.Create(b => b.AddConsole());
+    var tmp = Path.Combine(Path.GetTempPath(), "veritas-agent-run-job");
+    IAgentPaths paths = new FixedAgentPaths(tmp, tmp);
+    var runner = new JobRunner(
+        new AgentApiClient(loggerFactory.CreateLogger<AgentApiClient>()),
+        new ConfigStore(), paths,
+        new WindowsPlatformActions(loggerFactory.CreateLogger<WindowsPlatformActions>()),
+        loggerFactory.CreateLogger<JobRunner>());
+    return await LocalJobCommand.RunAsync(runner, args);
+}
+
+// Diagnostics: VeritasAgent.exe --inventory [light|full]  → prints what would be sent.
+if (args.Length >= 1 && string.Equals(args[0], "--inventory", StringComparison.OrdinalIgnoreCase))
+{
+    var mode = args.ElementAtOrDefault(1) ?? "light";
+    var data = new InventoryCollector().Collect(new Dictionary<string, bool> { ["software"] = true }, mode);
+    Console.WriteLine(System.Text.Json.JsonSerializer.Serialize(data, new System.Text.Json.JsonSerializerOptions { WriteIndented = true }));
+    return 0;
+}
+
 if (args.Length >= 1 && string.Equals(args[0], "--write-bootstrap", StringComparison.OrdinalIgnoreCase))
 {
     var apiUrl = args.ElementAtOrDefault(1) ?? "";
@@ -49,10 +78,18 @@ builder.Logging.AddConsole();
 ConfigStore.EnsureDataDirectory();
 builder.Logging.AddProvider(new FileLoggerProvider(AgentConstants.LogDir));
 
+builder.Services.AddSingleton<IAgentPaths, WindowsAgentPaths>();
 builder.Services.AddSingleton<ConfigStore>();
+builder.Services.AddSingleton<IAgentConfigStore>(sp => sp.GetRequiredService<ConfigStore>());
+builder.Services.AddSingleton<IMachineIdentity, WindowsMachineIdentity>();
+builder.Services.AddSingleton<IInventoryCollector, InventoryCollector>();
+builder.Services.AddSingleton<IPackageInstaller, MsiPackageInstaller>();
+builder.Services.AddSingleton<IAgentEventSink, WindowsEventSink>();
+builder.Services.AddSingleton<IWakeSignalSource, PowerWakeSource>();
 builder.Services.AddSingleton<AgentApiClient>();
-builder.Services.AddSingleton<InventoryCollector>();
 builder.Services.AddSingleton<AgentUpdater>();
+builder.Services.AddSingleton<IPlatformActions, WindowsPlatformActions>();
+builder.Services.AddSingleton<JobRunner>();
 builder.Services.AddHostedService<AgentWorker>();
 
 using var mutex = new Mutex(true, AgentConstants.MutexName, out var createdNew);

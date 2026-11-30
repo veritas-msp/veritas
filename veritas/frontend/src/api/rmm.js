@@ -245,3 +245,105 @@ export async function downloadRmmWindowsAgentSetupMsi() {
     "VeritasAgent-Windows-Setup.msi",
   );
 }
+
+/**
+ * One request for many agents (staggered server-side for syncs).
+ * @param {{action: "sync"|"update"|"heartbeat"|"cancel-sync"|"cancel-update", agentIds?: string[], clientId?: number|string, all?: boolean}} payload
+ */
+export async function rmmAgentsBulkAction(payload) {
+  const response = await fetch(`${API_BASE_URL}/rmm/agents/bulk-action`, {
+    method: "POST",
+    credentials: "include",
+    headers: jsonHeaders,
+    body: JSON.stringify(payload),
+  });
+  return handleResponse(response);
+}
+
+/** Linux / macOS package (tar.gz) for manual deployment. */
+export async function downloadRmmAgentPackage(platform, arch, filename) {
+  return downloadRmmFile(
+    `/rmm/agent/download/${platform}/${arch}?v=${Date.now()}`,
+    filename || `VeritasAgent-${platform}-${arch}.tar.gz`,
+  );
+}
+
+/** Absolute API URL as agents must reach it (API_BASE_URL may be relative in production). */
+export function getRmmPublicApiBase() {
+  try {
+    return new URL(API_BASE_URL || "/api", window.location.origin).href.replace(/\/+$/, "");
+  } catch {
+    return API_BASE_URL;
+  }
+}
+
+// ---------- Remote actions (jobs) and script library ----------
+
+/** Queue a remote action: { kind: "script"|"power"|"services.list"|…, payload }. */
+export async function createRmmJob(agentId, kind, payload = {}) {
+  const response = await fetch(`${API_BASE_URL}/rmm/agents/${agentId}/jobs`, {
+    method: "POST",
+    credentials: "include",
+    headers: jsonHeaders,
+    body: JSON.stringify({ kind, payload }),
+  });
+  return handleResponse(response);
+}
+
+export async function fetchRmmJobs(agentId, { limit = 50, kinds } = {}) {
+  const response = await fetch(
+    withQuery(`${API_BASE_URL}/rmm/agents/${agentId}/jobs`, {
+      limit,
+      kinds: Array.isArray(kinds) ? kinds.join(",") : kinds,
+    }),
+    { credentials: "include", headers: jsonHeaders },
+  );
+  return handleResponse(response);
+}
+
+export async function fetchRmmJob(jobId) {
+  const response = await fetch(`${API_BASE_URL}/rmm/jobs/${jobId}`, {
+    credentials: "include",
+    headers: jsonHeaders,
+  });
+  return handleResponse(response);
+}
+
+export async function cancelRmmJob(jobId) {
+  const response = await fetch(`${API_BASE_URL}/rmm/jobs/${jobId}/cancel`, {
+    method: "POST",
+    credentials: "include",
+    headers: jsonHeaders,
+  });
+  return handleResponse(response);
+}
+
+export async function fetchRmmScripts() {
+  const response = await fetch(`${API_BASE_URL}/rmm/scripts`, {
+    credentials: "include",
+    headers: jsonHeaders,
+  });
+  return handleResponse(response);
+}
+
+export async function saveRmmScript(script) {
+  const response = await fetch(
+    script.id ? `${API_BASE_URL}/rmm/scripts/${script.id}` : `${API_BASE_URL}/rmm/scripts`,
+    {
+      method: script.id ? "PUT" : "POST",
+      credentials: "include",
+      headers: jsonHeaders,
+      body: JSON.stringify(script),
+    },
+  );
+  return handleResponse(response);
+}
+
+export async function deleteRmmScript(scriptId) {
+  const response = await fetch(`${API_BASE_URL}/rmm/scripts/${scriptId}`, {
+    method: "DELETE",
+    credentials: "include",
+    headers: jsonHeaders,
+  });
+  return handleResponse(response);
+}

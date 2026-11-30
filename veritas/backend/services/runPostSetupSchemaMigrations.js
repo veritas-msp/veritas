@@ -31,6 +31,8 @@ import { ensurePrestatairesSchema } from "./ensurePrestatairesSchema.js";
 import { ensureEntitySubscriptionsSchema } from "./ensureEntitySubscriptionsSchema.js";
 import { ensurePortalLoginEventsSchema } from "./ensurePortalLoginEventsSchema.js";
 import { ensureClientImpactMapSchema } from "./ensureClientImpactMapSchema.js";
+import { ensureRmmAgentPlatformSchema } from "./ensureRmmAgentPlatformSchema.js";
+import { ensureRmmJobsSchema } from "./ensureRmmJobsSchema.js";
 import { runIncrementalAvrilMigrations } from "../utils/incrementalAvrilMigrations.js";
 export async function runPostSetupSchemaMigrations() {
   await ensureProfilesSchema();
@@ -85,4 +87,7 @@ export async function runPostSetupSchemaMigrations() {
   await ensurePortalLoginEventsSchema();
   await ensureSupervisionAlertRulesSchema();
   await ensureCheckmkSyncRunsSchema();
+  // After incremental patches: older installs get v_b_rmm_agents from them.
+  await ensureRmmAgentPlatformSchema();
+  await ensureRmmJobsSchema();
 }

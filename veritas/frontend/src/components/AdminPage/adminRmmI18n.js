@@ -37,7 +37,9 @@ const ADMIN_RMM_COPY = {
       costAgentsActive: "Répartis sur la journée",
       costNoAgents: "Aucun agent",
     },
+    scriptsTabDescription: "Scripts lancés à distance sur les ordinateurs et serveurs.",
     tabs: {
+      scripts: "Scripts",
       deploy: "Déploiement",
       settings: "Paramètres",
       tokenSettings: "Par token",
@@ -97,7 +99,36 @@ const ADMIN_RMM_COPY = {
         interactiveHint:
           'Sans TOKEN : assistant graphique après l\'install. Pour le relancer : menu Démarrer → Veritas → Configurer Veritas Agent, ou : "C:\\Program Files\\Veritas\\Agent\\VeritasAgent.exe" --configure. Relancer le MSI déjà installé : Réparer / Désinstaller. Version plus récente : mise à jour.',
       },
+      unix: {
+        title: "Installation {platform}",
+        unavailable:
+          "Aucun paquet pour cette plateforme sur ce serveur. Générez-le avec RMM/Agents/unix/build.ps1 puis copiez le dossier dist sur le serveur.",
+        download: "Télécharger ({arch})",
+        intro:
+          "Installation en une ligne, en root. Le script télécharge l'agent adapté au processeur, vérifie son empreinte SHA-256 et l'installe comme service (systemd ou launchd).",
+        familyLabel: "Type d'équipement :",
+        familyServer: "Serveur",
+        familyComputer: "Ordinateur",
+        installLabel: "Installation (ou mise à niveau / reconfiguration)",
+        tokenHint:
+          "Remplacez <token> par un token d'enrôlement de l'entreprise (onglet Tokens). Relancer la commande met à jour l'agent sans le réenrôler.",
+        statusLabel: "État de l'agent",
+        uninstallLabel: "Désinstallation",
+        linuxHint:
+          "Service systemd veritas-agent · binaires dans /opt/veritas-agent · configuration dans /etc/veritas-agent (lisible par root seulement) · journaux : journalctl -u veritas-agent. Distributions : Debian, Ubuntu, RHEL, Rocky, Alma, Fedora, SUSE, Arch… (x64 et ARM64, Raspberry Pi 64 bits compris).",
+        macHint:
+          "Démon launchd com.veritas.agent · binaires dans /Library/Veritas/Agent · journaux dans /Library/Logs/Veritas. macOS 13 ou plus récent, Apple Silicon et Intel. Déploiement de masse : poussez la commande avec votre MDM (Jamf, Intune, Kandji…).",
+        copy: "Copier",
+        copied: "Commande copiée",
+        copyError: "Impossible de copier",
+        archNames: {
+          x64: "Intel / AMD 64 bits",
+          arm64: "ARM64",
+        },
+      },
       soon: {
+        mdmMessage:
+          "{platform} n'autorise pas d'agent en arrière-plan : la supervision passe par un MDM (Apple Business Manager / Android Enterprise / console Google Admin). Pas d'installation d'agent possible pour le moment.",
         title: "Installation {platform}",
         defaultPlatform: "Cette plateforme",
         message:
@@ -115,9 +146,9 @@ const ADMIN_RMM_COPY = {
       offlineHint: "Délai sans activité avant statut hors ligne.",
       autoUpdateLabel: "Mise à jour automatique",
       autoUpdateHint:
-        "L'agent télécharge et installe le MSI serveur quand une version plus récente est disponible.",
+        "L'agent télécharge, vérifie (SHA-256) et installe la version publiée sur le serveur pour sa plateforme (MSI Windows, paquet Linux / macOS).",
       applyHint:
-        "À l'enregistrement, un sync complet est demandé aux agents concernés : heartbeat, collectors et auto-update s'appliquent au prochain heartbeat.",
+        "Heartbeat et auto-update s'appliquent au prochain contact de l'agent. Si les collectors changent, un inventaire complet est demandé, étalé dans le temps sur tout le parc.",
       customValueHint: "Valeur personnalisée pour cette entreprise.",
       inheritGlobal: "Hérite du global ({value}).",
       inheritGlobalEnabled: "Hérite du global ({label})",
@@ -144,7 +175,7 @@ const ADMIN_RMM_COPY = {
     agents: {
       title: "Agents déployés",
       description:
-        "Postes Windows enrôlés via l'agent Veritas. La colonne Portée indique si les paramètres viennent du global ou d'une surcharge par token.",
+        "Postes et serveurs Windows, Linux et macOS enrôlés via l'agent Veritas. Les synchronisations groupées sont étalées dans le temps ; chaque agent est mis à jour vers la version publiée pour sa plateforme.",
       searchPlaceholder: "Rechercher un poste, une entreprise, une version…",
       searchAria: "Rechercher des agents",
       searchClear: "Effacer la recherche",
@@ -161,6 +192,23 @@ const ADMIN_RMM_COPY = {
       statusOnline: "En ligne",
       statusOffline: "Hors ligne",
       statusUpdatePending: "Màj demandée",
+      colPlatform: "Plateforme",
+      versionAvailable: "→ {version} disponible",
+      syncSelected: "Synchroniser la sélection",
+      syncAll: "Tout synchroniser",
+      syncOne: "Synchroniser maintenant",
+      syncHint:
+        "Inventaire complet (logiciels, services, mises à jour). Sur un grand parc, les agents sont étalés dans le temps pour ne pas saturer le serveur.",
+      syncPendingHint:
+        "Inventaire complet demandé : l'agent l'enverra à son prochain passage (moins d'une minute s'il est en ligne).",
+      statusSyncPending: "Synchro en attente",
+      statusUpdateFailed: "Échec màj",
+      updateFailedHint: "Échec de la mise à jour vers {version} : {error}",
+      platformNames: {
+        windows: "Windows",
+        linux: "Linux",
+        macos: "macOS",
+      },
       empty: "Aucun agent enregistré",
       emptySearch: "Aucun agent ne correspond à votre recherche",
       selectAll: "Tout sélectionner",
@@ -451,6 +499,9 @@ const ADMIN_RMM_COPY = {
       agentUpdatePartial: "{ok} demandée(s) · {skipped} déjà à jour · {failed} échec(s)",
       agentUpdateNone: "Aucune mise à jour demandée",
       agentUpdateError: "Erreur lors de la demande de mise à jour",
+      syncOk: "{count} synchronisation(s) demandée(s)",
+      syncStaggered: "{count} synchronisation(s) demandée(s), étalées sur {minutes} min",
+      syncError: "Erreur lors de la demande de synchronisation",
       downloadStarted: "Téléchargement démarré",
       downloadWithVersion: "Téléchargement : {filename} ({version})",
       downloadError: "Impossible de télécharger l'agent",
@@ -584,7 +635,9 @@ const ADMIN_RMM_COPY = {
       costAgentsActive: "Spread across the day",
       costNoAgents: "No agents",
     },
+    scriptsTabDescription: "Scripts run remotely on computers and servers.",
     tabs: {
+      scripts: "Scripts",
       deploy: "Deployment",
       settings: "Settings",
       tokenSettings: "Per token",
@@ -644,7 +697,36 @@ const ADMIN_RMM_COPY = {
         interactiveHint:
           'Without TOKEN: GUI wizard after install. To relaunch: Start menu → Veritas → Configurer Veritas Agent, or: "C:\\Program Files\\Veritas\\Agent\\VeritasAgent.exe" --configure. Re-run installed MSI: Repair / Uninstall. Newer version: upgrade.',
       },
+      unix: {
+        title: "{platform} installation",
+        unavailable:
+          "No package for this platform on this server. Build it with RMM/Agents/unix/build.ps1 and copy the dist folder to the server.",
+        download: "Download ({arch})",
+        intro:
+          "One-line install, as root. The script downloads the agent for this CPU, checks its SHA-256 and installs it as a service (systemd or launchd).",
+        familyLabel: "Device type:",
+        familyServer: "Server",
+        familyComputer: "Computer",
+        installLabel: "Install (or upgrade / reconfigure)",
+        tokenHint:
+          "Replace <token> with an enrollment token of the company (Tokens tab). Running the command again upgrades the agent without re-enrolling it.",
+        statusLabel: "Agent status",
+        uninstallLabel: "Uninstall",
+        linuxHint:
+          "systemd service veritas-agent · binaries in /opt/veritas-agent · config in /etc/veritas-agent (root only) · logs: journalctl -u veritas-agent. Debian, Ubuntu, RHEL, Rocky, Alma, Fedora, SUSE, Arch… (x64 and ARM64, 64-bit Raspberry Pi included).",
+        macHint:
+          "launchd daemon com.veritas.agent · binaries in /Library/Veritas/Agent · logs in /Library/Logs/Veritas. macOS 13 or later, Apple silicon and Intel. Mass deployment: push the command with your MDM (Jamf, Intune, Kandji…).",
+        copy: "Copy",
+        copied: "Command copied",
+        copyError: "Unable to copy",
+        archNames: {
+          x64: "Intel / AMD 64-bit",
+          arm64: "ARM64",
+        },
+      },
       soon: {
+        mdmMessage:
+          "{platform} does not allow background agents: these devices are managed through an MDM (Apple Business Manager / Android Enterprise / Google Admin console). No agent install is available for now.",
         title: "Install on {platform}",
         defaultPlatform: "This platform",
         message:
@@ -662,9 +744,9 @@ const ADMIN_RMM_COPY = {
       offlineHint: "Inactivity delay before offline status.",
       autoUpdateLabel: "Automatic updates",
       autoUpdateHint:
-        "The agent downloads and installs the server MSI when a newer version is available.",
+        "The agent downloads, verifies (SHA-256) and installs the version published on the server for its platform (Windows MSI, Linux / macOS package).",
       applyHint:
-        "On save, a full sync is requested for affected agents: heartbeat, collectors and auto-update apply on the next heartbeat.",
+        "Heartbeat and auto-update apply on the agent's next check-in. When collectors change, a full inventory is requested, staggered across the fleet.",
       customValueHint: "Custom value for this company.",
       inheritGlobal: "Inherits global ({value}).",
       inheritGlobalEnabled: "Inherits global ({label})",
@@ -691,7 +773,7 @@ const ADMIN_RMM_COPY = {
     agents: {
       title: "Deployed agents",
       description:
-        "Windows endpoints enrolled via the Veritas agent. Scope shows whether settings come from global or a token override.",
+        "Windows, Linux and macOS endpoints and servers enrolled via the Veritas agent. Bulk syncs are staggered; each agent updates to the version published for its platform.",
       searchPlaceholder: "Search endpoint, company, version…",
       searchAria: "Search agents",
       searchClear: "Clear search",
@@ -708,6 +790,23 @@ const ADMIN_RMM_COPY = {
       statusOnline: "Online",
       statusOffline: "Offline",
       statusUpdatePending: "Update requested",
+      colPlatform: "Platform",
+      versionAvailable: "→ {version} available",
+      syncSelected: "Sync selection",
+      syncAll: "Sync all",
+      syncOne: "Sync now",
+      syncHint:
+        "Full inventory (software, services, updates). On large fleets agents are staggered so the server is not overloaded.",
+      syncPendingHint:
+        "Full inventory requested: the agent sends it on its next check-in (under a minute when online).",
+      statusSyncPending: "Sync pending",
+      statusUpdateFailed: "Update failed",
+      updateFailedHint: "Update to {version} failed: {error}",
+      platformNames: {
+        windows: "Windows",
+        linux: "Linux",
+        macos: "macOS",
+      },
       empty: "No agents registered",
       emptySearch: "No agents match your search",
       selectAll: "Select all",
@@ -994,6 +1093,9 @@ const ADMIN_RMM_COPY = {
       agentUpdatePartial: "{ok} requested · {skipped} already up to date · {failed} failed",
       agentUpdateNone: "No update requested",
       agentUpdateError: "Error requesting agent update",
+      syncOk: "{count} sync(s) requested",
+      syncStaggered: "{count} sync(s) requested, spread over {minutes} min",
+      syncError: "Error requesting sync",
       downloadStarted: "Download started",
       downloadWithVersion: "Download: {filename} ({version})",
       downloadError: "Unable to download agent",
@@ -1127,7 +1229,9 @@ const ADMIN_RMM_COPY = {
       costAgentsActive: "Über den Tag verteilt",
       costNoAgents: "Keine Agenten",
     },
+    scriptsTabDescription: "Skripte, die remote auf Computern und Servern laufen.",
     tabs: {
+      scripts: "Skripte",
       deploy: "Bereitstellung",
       settings: "Einstellungen",
       tokenSettings: "Pro Token",
@@ -1187,7 +1291,36 @@ const ADMIN_RMM_COPY = {
         interactiveHint:
           "Ohne TOKEN: grafischer Assistent. MSI erneut starten: Reparieren / Deinstallieren. Neuere Version: Upgrade.",
       },
+      unix: {
+        title: "Installation {platform}",
+        unavailable:
+          "Kein Paket für diese Plattform auf diesem Server. Mit RMM/Agents/unix/build.ps1 erstellen und den dist-Ordner auf den Server kopieren.",
+        download: "Herunterladen ({arch})",
+        intro:
+          "Installation in einer Zeile, als root. Das Skript lädt den passenden Agenten, prüft SHA-256 und installiert ihn als Dienst (systemd oder launchd).",
+        familyLabel: "Gerätetyp:",
+        familyServer: "Server",
+        familyComputer: "Computer",
+        installLabel: "Installation (oder Upgrade / Neukonfiguration)",
+        tokenHint:
+          "Ersetzen Sie <token> durch ein Registrierungstoken des Unternehmens (Tab Tokens).",
+        statusLabel: "Agentenstatus",
+        uninstallLabel: "Deinstallation",
+        linuxHint:
+          "systemd-Dienst veritas-agent · Binärdateien in /opt/veritas-agent · Konfiguration in /etc/veritas-agent · Logs: journalctl -u veritas-agent.",
+        macHint:
+          "launchd-Dienst com.veritas.agent · Binärdateien in /Library/Veritas/Agent · Logs in /Library/Logs/Veritas. macOS 13+, Apple Silicon und Intel.",
+        copy: "Kopieren",
+        copied: "Befehl kopiert",
+        copyError: "Kopieren nicht möglich",
+        archNames: {
+          x64: "Intel / AMD 64-Bit",
+          arm64: "ARM64",
+        },
+      },
       soon: {
+        mdmMessage:
+          "{platform} erlaubt keine Hintergrund-Agenten: Verwaltung über ein MDM (Apple Business Manager / Android Enterprise / Google Admin). Derzeit keine Agenteninstallation.",
         title: "Installation {platform}",
         defaultPlatform: "Diese Plattform",
         message:
@@ -1250,6 +1383,23 @@ const ADMIN_RMM_COPY = {
       statusOnline: "Online",
       statusOffline: "Offline",
       statusUpdatePending: "Update angefordert",
+      colPlatform: "Plattform",
+      versionAvailable: "→ {version} verfügbar",
+      syncSelected: "Auswahl synchronisieren",
+      syncAll: "Alle synchronisieren",
+      syncOne: "Jetzt synchronisieren",
+      syncHint:
+        "Vollständiges Inventar (Software, Dienste, Updates). Bei großen Flotten werden die Agenten zeitlich verteilt.",
+      syncPendingHint:
+        "Vollständiges Inventar angefordert: Der Agent sendet es beim nächsten Kontakt.",
+      statusSyncPending: "Sync ausstehend",
+      statusUpdateFailed: "Update fehlgeschlagen",
+      updateFailedHint: "Update auf {version} fehlgeschlagen: {error}",
+      platformNames: {
+        windows: "Windows",
+        linux: "Linux",
+        macos: "macOS",
+      },
       empty: "Keine Agenten registriert",
       emptySearch: "Keine Agenten entsprechen Ihrer Suche",
       selectAll: "Alle auswählen",
@@ -1542,6 +1692,9 @@ const ADMIN_RMM_COPY = {
       agentUpdatePartial: "{ok} angefordert · {skipped} bereits aktuell · {failed} fehlgeschlagen",
       agentUpdateNone: "Kein Update angefordert",
       agentUpdateError: "Fehler bei der Update-Anfrage",
+      syncOk: "{count} Synchronisierung(en) angefordert",
+      syncStaggered: "{count} Synchronisierung(en) angefordert, verteilt über {minutes} Min.",
+      syncError: "Fehler bei der Sync-Anfrage",
       downloadStarted: "Download gestartet",
       downloadWithVersion: "Download: {filename} ({version})",
       downloadError: "Agent konnte nicht heruntergeladen werden",
@@ -1676,7 +1829,9 @@ const ADMIN_RMM_COPY = {
       costAgentsActive: "Distribuiti durante la giornata",
       costNoAgents: "Nessun agente",
     },
+    scriptsTabDescription: "Script eseguiti da remoto su computer e server.",
     tabs: {
+      scripts: "Script",
       deploy: "Distribuzione",
       settings: "Impostazioni",
       tokenSettings: "Per token",
@@ -1736,7 +1891,35 @@ const ADMIN_RMM_COPY = {
         interactiveHint:
           "Senza TOKEN: procedura guidata. Rilanciare il MSI installato: Ripara / Disinstalla. Versione più recente: aggiornamento.",
       },
+      unix: {
+        title: "Installazione {platform}",
+        unavailable:
+          "Nessun pacchetto per questa piattaforma sul server. Generarlo con RMM/Agents/unix/build.ps1 e copiare la cartella dist sul server.",
+        download: "Scarica ({arch})",
+        intro:
+          "Installazione in una riga, come root. Lo script scarica l'agente adatto, verifica lo SHA-256 e lo installa come servizio (systemd o launchd).",
+        familyLabel: "Tipo di dispositivo:",
+        familyServer: "Server",
+        familyComputer: "Computer",
+        installLabel: "Installazione (o aggiornamento / riconfigurazione)",
+        tokenHint: "Sostituire <token> con un token di registrazione dell'azienda (scheda Token).",
+        statusLabel: "Stato dell'agente",
+        uninstallLabel: "Disinstallazione",
+        linuxHint:
+          "Servizio systemd veritas-agent · binari in /opt/veritas-agent · configurazione in /etc/veritas-agent · log: journalctl -u veritas-agent.",
+        macHint:
+          "Demone launchd com.veritas.agent · binari in /Library/Veritas/Agent · log in /Library/Logs/Veritas. macOS 13+, Apple silicon e Intel.",
+        copy: "Copia",
+        copied: "Comando copiato",
+        copyError: "Impossibile copiare",
+        archNames: {
+          x64: "Intel / AMD 64 bit",
+          arm64: "ARM64",
+        },
+      },
       soon: {
+        mdmMessage:
+          "{platform} non consente agenti in background: la gestione passa da un MDM (Apple Business Manager / Android Enterprise / Google Admin). Nessuna installazione di agente per ora.",
         title: "Installazione {platform}",
         defaultPlatform: "Questa piattaforma",
         message:
@@ -1799,6 +1982,22 @@ const ADMIN_RMM_COPY = {
       statusOnline: "Online",
       statusOffline: "Offline",
       statusUpdatePending: "Aggiornamento richiesto",
+      colPlatform: "Piattaforma",
+      versionAvailable: "→ {version} disponibile",
+      syncSelected: "Sincronizza selezione",
+      syncAll: "Sincronizza tutto",
+      syncOne: "Sincronizza ora",
+      syncHint:
+        "Inventario completo (software, servizi, aggiornamenti). Su grandi parchi gli agenti vengono scaglionati nel tempo.",
+      syncPendingHint: "Inventario completo richiesto: l'agente lo invierà al prossimo contatto.",
+      statusSyncPending: "Sync in attesa",
+      statusUpdateFailed: "Aggiornamento fallito",
+      updateFailedHint: "Aggiornamento a {version} fallito: {error}",
+      platformNames: {
+        windows: "Windows",
+        linux: "Linux",
+        macos: "macOS",
+      },
       empty: "Nessun agente registrato",
       emptySearch: "Nessun agente corrisponde alla ricerca",
       selectAll: "Seleziona tutto",
@@ -2089,6 +2288,9 @@ const ADMIN_RMM_COPY = {
       agentUpdatePartial: "{ok} richieste · {skipped} già aggiornati · {failed} errori",
       agentUpdateNone: "Nessun aggiornamento richiesto",
       agentUpdateError: "Errore durante la richiesta di aggiornamento",
+      syncOk: "{count} sincronizzazione/i richiesta/e",
+      syncStaggered: "{count} sincronizzazione/i richiesta/e, distribuite su {minutes} min",
+      syncError: "Errore durante la richiesta di sincronizzazione",
       downloadStarted: "Download avviato",
       downloadWithVersion: "Download: {filename} ({version})",
       downloadError: "Impossibile scaricare l'agente",
@@ -2223,7 +2425,9 @@ const ADMIN_RMM_COPY = {
       costAgentsActive: "Repartido a lo largo del día",
       costNoAgents: "Ningún agente",
     },
+    scriptsTabDescription: "Scripts ejecutados a distancia en equipos y servidores.",
     tabs: {
+      scripts: "Scripts",
       deploy: "Despliegue",
       settings: "Ajustes",
       tokenSettings: "Por token",
@@ -2283,7 +2487,35 @@ const ADMIN_RMM_COPY = {
         interactiveHint:
           "Sin TOKEN: asistente gráfico. Volver a ejecutar el MSI instalado: Reparar / Desinstalar. Versión más reciente: actualización.",
       },
+      unix: {
+        title: "Instalación {platform}",
+        unavailable:
+          "No hay paquete para esta plataforma en el servidor. Genérelo con RMM/Agents/unix/build.ps1 y copie la carpeta dist al servidor.",
+        download: "Descargar ({arch})",
+        intro:
+          "Instalación en una línea, como root. El script descarga el agente adecuado, verifica su SHA-256 y lo instala como servicio (systemd o launchd).",
+        familyLabel: "Tipo de equipo:",
+        familyServer: "Servidor",
+        familyComputer: "Ordenador",
+        installLabel: "Instalación (o actualización / reconfiguración)",
+        tokenHint: "Sustituya <token> por un token de registro de la empresa (pestaña Tokens).",
+        statusLabel: "Estado del agente",
+        uninstallLabel: "Desinstalación",
+        linuxHint:
+          "Servicio systemd veritas-agent · binarios en /opt/veritas-agent · configuración en /etc/veritas-agent · registros: journalctl -u veritas-agent.",
+        macHint:
+          "Demonio launchd com.veritas.agent · binarios en /Library/Veritas/Agent · registros en /Library/Logs/Veritas. macOS 13+, Apple silicon e Intel.",
+        copy: "Copiar",
+        copied: "Comando copiado",
+        copyError: "No se puede copiar",
+        archNames: {
+          x64: "Intel / AMD 64 bits",
+          arm64: "ARM64",
+        },
+      },
       soon: {
+        mdmMessage:
+          "{platform} no permite agentes en segundo plano: la gestión pasa por un MDM (Apple Business Manager / Android Enterprise / Google Admin). Sin instalación de agente por ahora.",
         title: "Instalación {platform}",
         defaultPlatform: "Esta plataforma",
         message:
@@ -2346,6 +2578,23 @@ const ADMIN_RMM_COPY = {
       statusOnline: "En línea",
       statusOffline: "Desconectado",
       statusUpdatePending: "Actualización pedida",
+      colPlatform: "Plataforma",
+      versionAvailable: "→ {version} disponible",
+      syncSelected: "Sincronizar selección",
+      syncAll: "Sincronizar todo",
+      syncOne: "Sincronizar ahora",
+      syncHint:
+        "Inventario completo (software, servicios, actualizaciones). En parques grandes los agentes se escalonan en el tiempo.",
+      syncPendingHint:
+        "Inventario completo solicitado: el agente lo enviará en su próximo contacto.",
+      statusSyncPending: "Sync pendiente",
+      statusUpdateFailed: "Actualización fallida",
+      updateFailedHint: "Actualización a {version} fallida: {error}",
+      platformNames: {
+        windows: "Windows",
+        linux: "Linux",
+        macos: "macOS",
+      },
       empty: "Ningún agente registrado",
       emptySearch: "Ningún agente coincide con la búsqueda",
       selectAll: "Seleccionar todo",
@@ -2637,6 +2886,9 @@ const ADMIN_RMM_COPY = {
       agentUpdatePartial: "{ok} pedidas · {skipped} ya actualizados · {failed} fallos",
       agentUpdateNone: "Ninguna actualización pedida",
       agentUpdateError: "Error al solicitar la actualización",
+      syncOk: "{count} sincronización(es) solicitada(s)",
+      syncStaggered: "{count} sincronización(es) solicitada(s), repartidas en {minutes} min",
+      syncError: "Error al solicitar la sincronización",
       downloadStarted: "Descarga iniciada",
       downloadWithVersion: "Descarga: {filename} ({version})",
       downloadError: "No se pudo descargar el agente",

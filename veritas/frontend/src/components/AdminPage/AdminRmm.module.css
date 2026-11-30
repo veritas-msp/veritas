@@ -1207,3 +1207,66 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* Linux / macOS deployment */
+.commandBlock {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+}
+
+.commandBlock pre {
+  flex: 1;
+  min-width: 0;
+}
+
+.unixFamilyRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin: 4px 0 6px;
+  font-size: 12.5px;
+  color: var(--msp-muted);
+}
+
+/* Agents table: platform, update outcome */
+.agentPlatformCell {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+.agentPlatformIcon {
+  font-size: 16px;
+  color: var(--msp-muted);
+}
+
+.agentPlatformArch {
+  font-size: 11px;
+  color: var(--msp-muted-light);
+}
+
+.agentVersionCell {
+  display: inline-flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.agentVersionTarget {
+  font-size: 11px;
+  color: var(--msp-muted-light);
+}
+
+.agentStatusCell {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.scriptBody {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 12.5px;
+  line-height: 1.45;
+}

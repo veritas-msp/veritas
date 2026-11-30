@@ -9,7 +9,10 @@ import { assertCommunityRmmAgentLimit, sendCommunityLimitError } from "../../uti
 import { enableMonitoringAlertsForEquipment } from "../../utils/equipmentInventoryScan.js";
 import { isCommunity } from "../../utils/edition.js";
 import { requirePro } from "../../middleware/edition.js";
-import { agentMsiAvailable, streamWindowsSetupMsi, streamWindowsAgentUpdateMsi, WINDOWS_INSTALLER_VERSION, getWindowsInstallerFilenames, isAgentVersionOlderThan } from "../../utils/rmmAgentPackage.js";
+import fs from "fs";
+import { agentMsiAvailable, streamWindowsSetupMsi, streamWindowsAgentUpdateMsi, getWindowsInstallerFilenames, isAgentVersionOlderThan, getAgentPackage, getLatestAgentVersion, listAgentPackages, streamAgentPackage, normalizePlatform, normalizeArch, getUnixInstallScriptPath, AGENT_PLATFORMS } from "../../utils/rmmAgentPackage.js";
+import { registerRmmJobRoutes, claimJobsForAgent } from "./rmmJobs.js";
+import { tryAcquireFullSyncSlot, busyRetryAfterSeconds, postponeAgentSync, acknowledgeFullSync, cachedSettingsForAgent, invalidateRmmSettingsCache, syncDue, requestStaggeredFullSync, COMMAND_POLL_SECONDS } from "../../utils/rmmFleetSync.js";
 import { mergeRmmInventoryData, readRmmInventoryMode } from "../../utils/rmmInventory.js";
 import { fetchRmmMetricHistory, metricIdToName, recordRmmMetricsFromHeartbeat, resolveDimId, resolveMetricId, dimIdToDrive } from "../../utils/rmmMetrics.js";
 import { estimateRmmMetricsStorage, fetchRmmMetricsStorageStats } from "../../utils/rmmMetricsStorage.js";
@@ -83,7 +86,8 @@ async function resolveRmmActor(req) {
 }
 async function resolveAgentEquipmentLogTarget(agentId) {
   const result = await pool.query(
-    `SELECT a.id, a.agent_version, a.status, a.client_id, a.ordinateur_id, a.hostname, a.machine_id,
+    `SELECT a.id, a.agent_version, a.status, a.client_id, a.ordinateur_id, a.serveur_id, a.hostname, a.machine_id,
+            a.platform, a.os_arch,
             COALESCE(NULLIF(o.name, ''), NULLIF(o.data->>'nom', ''), NULLIF(o.data->>'name', ''), a.hostname, a.machine_id) AS equipment_name
      FROM v_b_rmm_agents a
      LEFT JOIN v_b_clients_m_ordinateurs o ON o.id = a.ordinateur_id
@@ -92,6 +96,23 @@ async function resolveAgentEquipmentLogTarget(agentId) {
     [agentId]
   );
   return result.rows[0] || null;
+}
+/** Platform / arch of an agent row (rows enrolled before 1.1.0 are Windows). */
+function agentPlatform(agent) {
+  return normalizePlatform(agent?.platform);
+}
+function agentArch(agent) {
+  return normalizeArch(agent?.os_arch, agent?.platform);
+}
+function latestVersionForAgent(agent) {
+  return getLatestAgentVersion(agentPlatform(agent), agentArch(agent));
+}
+function latestPackageForAgent(agent) {
+  try {
+    return getAgentPackage(agentPlatform(agent), agentArch(agent));
+  } catch {
+    return null;
+  }
 }
 async function verifyAgentAuth(req, res, next) {
   const authHeader = req.headers.authorization;
@@ -217,6 +238,9 @@ async function upsertOrdinateur(agent, inventory = {}, meta = {}) {
     agentVersion: meta.agentVersion || inventory.agentVersion || null
   }, settings.collectors || {});
   data.nom = data.nom || veritasName;
+  // The equipment page picks scripts / shells / package managers from it.
+  if (agent.platform) data.platform = agent.platform;
+  if (agent.os_arch) data.arch = agent.os_arch;
   if (linkMatchType) {
     data.rmmLinkMatch = linkMatchType;
   }
@@ -307,6 +331,9 @@ async function upsertServeur(agent, inventory = {}, meta = {}) {
     agentVersion: meta.agentVersion || inventory.agentVersion || null
   }, settings.collectors || {});
   data.nom = data.nom || veritasName;
+  // The equipment page picks scripts / shells / package managers from it.
+  if (agent.platform) data.platform = agent.platform;
+  if (agent.os_arch) data.arch = agent.os_arch;
   if (linkMatchType) {
     data.rmmLinkMatch = linkMatchType;
   }
@@ -409,8 +436,12 @@ router.post("/enroll", rmmEnrollRateLimit, async (req, res) => {
       machineId,
       hostname,
       agentVersion,
-      equipmentFamily: rawFamily
+      equipmentFamily: rawFamily,
+      platform: rawPlatform,
+      arch: rawArch
     } = req.body || {};
+    const platform = normalizePlatform(rawPlatform);
+    const osArch = normalizeArch(rawArch, platform);
     if (!enrollmentToken || !machineId) {
       return res.status(400).json({
         error: "enrollmentToken et machineId required"
@@ -431,7 +462,7 @@ router.post("/enroll", rmmEnrollRateLimit, async (req, res) => {
     });
     const agentSecret = generateRmmToken(32);
     const secretHash = hashRmmSecret(agentSecret);
-    const existing = await pool.query(`SELECT id, status, agent_version FROM v_b_rmm_agents WHERE machine_id = $1 LIMIT 1`, [String(machineId)]);
+    const existing = await pool.query(`SELECT id, status, agent_version, enrollment_token_id FROM v_b_rmm_agents WHERE machine_id = $1 LIMIT 1`, [String(machineId)]);
     let agentRow;
     // Request an immediate full sync after enroll so chassis / serial / software land ASAP.
     const familyConfig = JSON.stringify({
@@ -448,24 +479,31 @@ router.post("/enroll", rmmEnrollRateLimit, async (req, res) => {
              status = 'active',
              last_seen_at = NOW(),
              config = COALESCE(config, '{}'::jsonb) || $6::jsonb,
+             platform = $8,
+             os_arch = $9,
              updated_at = NOW()
          WHERE machine_id = $7
-         RETURNING *`, [token.client_id, token.id, hostname || null, secretHash, agentVersion || null, familyConfig, String(machineId)]);
+         RETURNING *`, [token.client_id, token.id, hostname || null, secretHash, agentVersion || null, familyConfig, String(machineId), platform, osArch]);
       agentRow = updated.rows[0];
     } else {
       await assertCommunityRmmAgentLimit(1);
-      const inserted = await pool.query(`INSERT INTO v_b_rmm_agents (client_id, enrollment_token_id, machine_id, hostname, secret_hash, agent_version, last_seen_at, config)
-         VALUES ($1, $2, $3, $4, $5, $6, NOW(), $7::jsonb)
-         RETURNING *`, [token.client_id, token.id, String(machineId), hostname || null, secretHash, agentVersion || null, familyConfig]);
+      const inserted = await pool.query(`INSERT INTO v_b_rmm_agents (client_id, enrollment_token_id, machine_id, hostname, secret_hash, agent_version, last_seen_at, config, platform, os_arch)
+         VALUES ($1, $2, $3, $4, $5, $6, NOW(), $7::jsonb, $8, $9)
+         RETURNING *`, [token.client_id, token.id, String(machineId), hostname || null, secretHash, agentVersion || null, familyConfig, platform, osArch]);
       agentRow = inserted.rows[0];
     }
-    await pool.query(`UPDATE v_b_rmm_enrollment_tokens SET uses_count = uses_count + 1 WHERE id = $1`, [token.id]);
     const equipmentName = hostname || agentRow.hostname || agentRow.machine_id;
     const upsertResult = await upsertRmmEquipment(agentRow, {
       hostname
     }, {
       agentVersion
     });
+    // Count a use only once enrollment succeeded, and not when the same machine re-enrolls
+    // with the same token (revoked secret, reinstall): failed attempts used to exhaust tokens.
+    const sameMachineSameToken = existing.rows.length && String(existing.rows[0].enrollment_token_id || "") === String(token.id);
+    if (!sameMachineSameToken) {
+      await pool.query(`UPDATE v_b_rmm_enrollment_tokens SET uses_count = uses_count + 1 WHERE id = $1`, [token.id]);
+    }
     const equipmentId = upsertResult?.id || null;
     try {
       await maybeLogRmmAgentVersionChange(pool, {
@@ -496,6 +534,7 @@ router.post("/enroll", rmmEnrollRateLimit, async (req, res) => {
     } catch (alertErr) {
       console.error("[rmm] enroll alerts enable:", alertErr.message);
     }
+    const enrollPackage = latestPackageForAgent(agentRow);
     res.status(201).json({
       agentId: agentRow.id,
       clientId: agentRow.client_id,
@@ -507,7 +546,9 @@ router.post("/enroll", rmmEnrollRateLimit, async (req, res) => {
         heartbeatIntervalMinutes: settings.heartbeatIntervalMinutes,
         collectors: settings.collectors,
         equipmentFamily: upsertResult?.equipmentFamily || equipmentFamily,
-        latestAgentVersion: WINDOWS_INSTALLER_VERSION,
+        latestAgentVersion: enrollPackage?.version || null,
+        latestPackageSha256: enrollPackage?.sha256 || null,
+        commandPollSeconds: COMMAND_POLL_SECONDS,
         autoUpdateEnabled: settings.autoUpdateEnabled !== false
       }
     });
@@ -523,26 +564,40 @@ router.post("/enroll", rmmEnrollRateLimit, async (req, res) => {
 });
 router.get("/agent/commands", verifyAgentAuth, async (req, res) => {
   try {
-    const syncRequestedAt = req.agent?.config?.syncRequestedAt || null;
-    const updateRequestedAt = req.agent?.config?.updateRequestedAt || null;
-    const heartbeatRequestedAt = req.agent?.config?.heartbeatRequestedAt || null;
+    const agent = req.agent;
+    const config = agent?.config || {};
+    const syncRequestedAt = config.syncRequestedAt || null;
+    const updateRequestedAt = config.updateRequestedAt || null;
+    const heartbeatRequestedAt = config.heartbeatRequestedAt || null;
+    // Polled every ~20 s per agent: write last_seen at most once a minute.
     pool.query(`UPDATE v_b_rmm_agents
-       SET last_seen_at = NOW(), updated_at = NOW()
-       WHERE id = $1`, [req.agent.id]).catch(err => {
+       SET last_seen_at = NOW()
+       WHERE id = $1 AND (last_seen_at IS NULL OR last_seen_at < NOW() - INTERVAL '60 seconds')`, [agent.id]).catch(err => {
       console.error("[rmm] command poll last_seen:", err.message);
     });
-    const settings = await fetchRmmSettingsForAgent(req.agent);
-    const agentVersion = req.agent?.agent_version || null;
-    const updateNeeded = isAgentVersionOlderThan(agentVersion, WINDOWS_INSTALLER_VERSION);
+    const settings = await cachedSettingsForAgent(agent);
+    const pkg = latestPackageForAgent(agent);
+    const latest = pkg?.version || null;
+    const updateNeeded = Boolean(latest) && isAgentVersionOlderThan(agent?.agent_version || null, latest);
+    const forceUpdateRequested = Boolean(updateRequestedAt) && updateNeeded;
+    let jobs = [];
+    try {
+      jobs = await claimJobsForAgent(agent);
+    } catch (jobErr) {
+      console.error("[rmm] claim jobs:", jobErr.message);
+    }
     res.json({
-      fullSyncRequested: Boolean(syncRequestedAt),
+      jobs,
+      fullSyncRequested: syncDue(config),
       syncRequestedAt,
-      forceUpdateRequested: Boolean(updateRequestedAt) && updateNeeded,
+      forceUpdateRequested,
       updateRequestedAt,
-      immediateHeartbeatRequested: Boolean(heartbeatRequestedAt) || Boolean(updateRequestedAt) && updateNeeded,
+      immediateHeartbeatRequested: Boolean(heartbeatRequestedAt) || forceUpdateRequested,
       heartbeatRequestedAt,
-      latestAgentVersion: WINDOWS_INSTALLER_VERSION,
-      heartbeatIntervalMinutes: settings.heartbeatIntervalMinutes
+      latestAgentVersion: latest,
+      latestPackageSha256: pkg?.sha256 || null,
+      heartbeatIntervalMinutes: settings.heartbeatIntervalMinutes,
+      commandPollSeconds: COMMAND_POLL_SECONDS
     });
   } catch (err) {
     console.error("[rmm] agent commands:", err.message);
@@ -552,26 +607,55 @@ router.get("/agent/commands", verifyAgentAuth, async (req, res) => {
   }
 });
 router.post("/heartbeat", verifyAgentAuth, async (req, res) => {
+  let releaseSlot = null;
   try {
     const agent = req.agent;
     const {
       inventory,
       agentVersion,
-      hostname
+      hostname,
+      platform: rawPlatform,
+      arch: rawArch,
+      syncRequestedAt: echoedSyncRequestedAt,
+      updateStatus
     } = req.body || {};
-    const settings = await fetchRmmSettingsForAgent(agent);
+    const inventoryMode = readRmmInventoryMode(inventory);
+    const acceptedFullSync = inventoryMode === "full";
+
+    // Full inventories are heavy (software, services, updates…): a few at a time per backend.
+    if (acceptedFullSync) {
+      releaseSlot = tryAcquireFullSyncSlot();
+      if (!releaseSlot) {
+        const retryAfter = busyRetryAfterSeconds();
+        await postponeAgentSync(agent.id, retryAfter).catch(() => {});
+        res.setHeader("Retry-After", String(retryAfter));
+        return res.status(503).json({
+          error: "Server busy with other inventories, retry later",
+          code: "RMM_FULL_SYNC_BUSY",
+          retryAfterSeconds: retryAfter
+        });
+      }
+    }
+
+    const settings = await cachedSettingsForAgent(agent);
     const previousVersion = agent.agent_version;
     const resolvedHostname = inventory?.hostname || hostname || agent.hostname || agent.machine_id;
+    const platformHint = rawPlatform || inventory?.platform || null;
+    const archHint = rawArch || inventory?.arch || null;
+    const reportedPlatform = platformHint ? normalizePlatform(platformHint) : null;
+    const reportedArch = archHint ? normalizeArch(archHint, reportedPlatform || agent.platform) : null;
     await pool.query(`UPDATE v_b_rmm_agents
        SET last_seen_at = NOW(),
            agent_version = COALESCE($1, agent_version),
            hostname = COALESCE($2, hostname),
+           platform = COALESCE($4, platform),
+           os_arch = COALESCE($5, os_arch),
            updated_at = NOW()
-       WHERE id = $3`, [agentVersion || null, hostname || null, agent.id]);
+       WHERE id = $3`, [agentVersion || null, hostname || null, agent.id, reportedPlatform, reportedArch]);
+    if (reportedPlatform) agent.platform = reportedPlatform;
+    if (reportedArch) agent.os_arch = reportedArch;
     let equipmentId = agent.ordinateur_id || agent.serveur_id || null;
     let logEquipmentName = resolvedHostname;
-    const inventoryMode = readRmmInventoryMode(inventory);
-    const acceptedFullSync = inventoryMode === "full";
     const syncRequested = Boolean(agent.config?.syncRequestedAt);
     const updateRequested = Boolean(agent.config?.updateRequestedAt);
     const heartbeatRequested = Boolean(agent.config?.heartbeatRequestedAt);
@@ -616,10 +700,10 @@ router.post("/heartbeat", verifyAgentAuth, async (req, res) => {
         console.error("[rmm] metrics:", metricsErr.message);
       }
       if (acceptedFullSync) {
-        await pool.query(`UPDATE v_b_rmm_agents
-           SET config = COALESCE(config, '{}'::jsonb) - 'syncRequestedAt',
-               updated_at = NOW()
-           WHERE id = $1 AND (config ? 'syncRequestedAt')`, [agent.id]);
+        await acknowledgeFullSync(agent.id, {
+          echoedRequestAt: echoedSyncRequestedAt || null,
+          collectedAt: inventory.collectedAt || null
+        });
       }
     }
     // Any successful heartbeat clears an explicit wake request.
@@ -629,33 +713,104 @@ router.post("/heartbeat", verifyAgentAuth, async (req, res) => {
              updated_at = NOW()
          WHERE id = $1 AND (config ? 'heartbeatRequestedAt')`, [agent.id]);
     }
-    if (updateRequested && !isAgentVersionOlderThan(agentVersion || previousVersion, WINDOWS_INSTALLER_VERSION)) {
+
+    const pkg = latestPackageForAgent(agent);
+    const latest = pkg?.version || null;
+    const runningVersion = agentVersion || previousVersion;
+    const updateNeeded = Boolean(latest) && isAgentVersionOlderThan(runningVersion, latest);
+    if (updateRequested && !updateNeeded) {
       await pool.query(`UPDATE v_b_rmm_agents
          SET config = COALESCE(config, '{}'::jsonb) - 'updateRequestedAt' - 'heartbeatRequestedAt',
              updated_at = NOW()
          WHERE id = $1 AND (config ? 'updateRequestedAt')`, [agent.id]);
     }
-    const fullSyncRequested = syncRequested && !acceptedFullSync;
-    const forceUpdateRequested = updateRequested && isAgentVersionOlderThan(agentVersion || previousVersion, WINDOWS_INSTALLER_VERSION);
+
+    // Outcome of the agent's last self-update (sent until we acknowledge it).
+    let updateStatusAck = false;
+    let stopForcing = false;
+    if (updateStatus && typeof updateStatus === "object" && updateStatus.state) {
+      const status = {
+        state: String(updateStatus.state).slice(0, 20),
+        fromVersion: updateStatus.fromVersion ? String(updateStatus.fromVersion).slice(0, 40) : null,
+        targetVersion: updateStatus.targetVersion ? String(updateStatus.targetVersion).slice(0, 40) : null,
+        error: updateStatus.error ? String(updateStatus.error).slice(0, 1500) : null,
+        at: updateStatus.at ? String(updateStatus.at).slice(0, 40) : new Date().toISOString(),
+        receivedAt: new Date().toISOString()
+      };
+      // A failed update stops the console "force" flag: the admin decides whether to retry.
+      stopForcing = status.state === "failed";
+      await pool.query(`UPDATE v_b_rmm_agents
+         SET config = (CASE WHEN $3::boolean
+                            THEN COALESCE(config, '{}'::jsonb) - 'updateRequestedAt'
+                            ELSE COALESCE(config, '{}'::jsonb) END)
+                      || jsonb_build_object('updateStatus', $2::jsonb),
+             updated_at = NOW()
+         WHERE id = $1`, [agent.id, JSON.stringify(status), stopForcing]);
+      updateStatusAck = true;
+      if (status.state === "failed" || status.state === "succeeded") {
+        try {
+          await logRmmAgentEquipmentActivity(pool, {
+            clientId: agent.client_id,
+            equipmentName: logEquipmentName,
+            equipmentId: equipmentId,
+            action: status.state === "failed"
+              ? `RMM agent update failed — ${status.targetVersion || "?"}: ${status.error || "unknown error"}`
+              : `RMM agent updated — ${status.fromVersion || "?"} → ${status.targetVersion || runningVersion || "?"}`,
+            userId: null,
+            userName: "RMM agent",
+            details: {
+              kind: status.state === "failed" ? "rmm_agent_update_failed" : "rmm_agent_update_succeeded",
+              event: status.state,
+              source: "agent",
+              previousVersion: status.fromVersion,
+              newVersion: status.targetVersion,
+              error: status.error,
+              hostname: resolvedHostname,
+              machineId: agent.machine_id
+            }
+          });
+        } catch (logErr) {
+          console.error("[rmm] update status log:", logErr.message);
+        }
+      }
+    }
+
+    const pendingConfig = {
+      ...(agent.config || {})
+    };
+    if (acceptedFullSync) {
+      delete pendingConfig.syncRequestedAt;
+    }
+    const fullSyncRequested = !acceptedFullSync && syncDue(pendingConfig);
+    const forceUpdateRequested = updateRequested && updateNeeded && !stopForcing;
     res.json({
       ok: true,
+      updateStatusAck,
       config: {
         heartbeatIntervalMinutes: settings.heartbeatIntervalMinutes,
+        commandPollSeconds: COMMAND_POLL_SECONDS,
         collectors: settings.collectors,
         fullSyncRequested,
+        syncRequestedAt: fullSyncRequested ? pendingConfig.syncRequestedAt : null,
         immediateHeartbeatRequested: false,
-        latestAgentVersion: WINDOWS_INSTALLER_VERSION,
-        updateAvailable: isAgentVersionOlderThan(agentVersion || previousVersion, WINDOWS_INSTALLER_VERSION),
+        latestAgentVersion: latest,
+        latestPackageSha256: pkg?.sha256 || null,
+        updateAvailable: updateNeeded,
         forceUpdateRequested,
+        updateRequestedAt: forceUpdateRequested ? agent.config?.updateRequestedAt || null : null,
         // Force auto-update for this cycle when an admin pushed an update.
         autoUpdateEnabled: settings.autoUpdateEnabled !== false || forceUpdateRequested
       }
     });
   } catch (err) {
     console.error("[rmm] heartbeat:", err.message);
-    res.status(500).json({
-      error: "Error heartbeat"
-    });
+    if (!res.headersSent) {
+      res.status(500).json({
+        error: "Error heartbeat"
+      });
+    }
+  } finally {
+    if (releaseSlot) releaseSlot();
   }
 });
 router.get("/settings", verifyJWT, requireAdmin, async (_req, res) => {
@@ -677,11 +832,17 @@ router.put("/settings", verifyJWT, requireAdmin, async (req, res) => {
     if (isCommunity() && payload.collectors) {
       delete payload.collectors;
     }
+    const before = await fetchGlobalRmmSettings();
     const settings = await saveRmmSettings(payload);
-    try {
-      await requestFullSyncForAgents(null);
-    } catch (syncErr) {
-      console.error("[rmm] settings sync flag:", syncErr.message);
+    invalidateRmmSettingsCache();
+    // Only a collector change needs fresh full inventories (staggered across the fleet).
+    const collectorsChanged = JSON.stringify(before?.collectors || {}) !== JSON.stringify(settings?.collectors || {});
+    if (collectorsChanged) {
+      try {
+        await requestFullSyncForAgents(null);
+      } catch (syncErr) {
+        console.error("[rmm] settings sync flag:", syncErr.message);
+      }
     }
     res.json(settings);
   } catch (err) {
@@ -1025,7 +1186,7 @@ router.get("/agents", verifyJWT, requireAdmin, async (req, res) => {
       where += ` AND a.client_id = $${params.length}`;
     }
     const result = await pool.query(`SELECT a.id, a.client_id, a.enrollment_token_id, a.machine_id, a.hostname, a.status,
-              a.agent_version, a.last_seen_at, a.created_at, a.updated_at, a.config,
+              a.agent_version, a.last_seen_at, a.created_at, a.updated_at, a.config, a.platform, a.os_arch,
               c.name AS client_name,
               t.label AS enrollment_token_label
        FROM v_b_rmm_agents a
@@ -1051,9 +1212,14 @@ router.get("/agents", verifyJWT, requireAdmin, async (req, res) => {
       agents.push({
         ...row,
         online: isAgentOnline(row.last_seen_at, offlineMinutes),
+        platform: agentPlatform(row),
+        os_arch: agentArch(row),
         sync_requested_at: row.config?.syncRequestedAt || null,
+        sync_not_before: row.config?.syncNotBefore || null,
+        last_full_sync_at: row.config?.lastFullSyncAt || null,
         update_requested_at: row.config?.updateRequestedAt || null,
-        latest_agent_version: WINDOWS_INSTALLER_VERSION,
+        update_status: row.config?.updateStatus || null,
+        latest_agent_version: latestVersionForAgent(row),
         settings_scope: settings.scope || "global",
         heartbeat_interval_minutes: settings.heartbeatIntervalMinutes,
         offline_threshold_minutes: settings.offlineThresholdMinutes,
@@ -1114,7 +1280,7 @@ router.post("/agents/:id/request-sync", verifyJWT, requireAdmin, async (req, res
       });
     }
     const result = await pool.query(`UPDATE v_b_rmm_agents
-       SET config = COALESCE(config, '{}'::jsonb) || jsonb_build_object('syncRequestedAt', to_jsonb(NOW()::text)),
+       SET config = (COALESCE(config, '{}'::jsonb) - 'syncNotBefore') || jsonb_build_object('syncRequestedAt', to_jsonb(NOW()::text)),
            updated_at = NOW()
        WHERE id = $1 AND status = 'active'
        RETURNING id, config`, [req.params.id]);
@@ -1216,23 +1382,25 @@ router.post("/agents/:id/request-update", verifyJWT, requireAdmin, async (req, r
       });
     }
     const agentVersion = agent.agent_version || null;
-    if (!isAgentVersionOlderThan(agentVersion, WINDOWS_INSTALLER_VERSION)) {
+    const pkg = latestPackageForAgent(agent);
+    if (!pkg) {
+      return res.status(404).json({
+        error: `No ${agentPlatform(agent)} agent package published on this server`,
+        code: "PACKAGE_UNAVAILABLE",
+        platform: agentPlatform(agent)
+      });
+    }
+    const latestVersion = pkg.version;
+    if (!isAgentVersionOlderThan(agentVersion, latestVersion)) {
       return res.status(409).json({
         error: "Agent already on latest version",
         code: "ALREADY_UP_TO_DATE",
         agent_version: agentVersion,
-        latest_agent_version: WINDOWS_INSTALLER_VERSION
-      });
-    }
-    if (!agentMsiAvailable()) {
-      return res.status(404).json({
-        error: "Agent MSI package unavailable on server",
-        code: "MSI_UNAVAILABLE",
-        latest_agent_version: WINDOWS_INSTALLER_VERSION
+        latest_agent_version: latestVersion
       });
     }
     const result = await pool.query(`UPDATE v_b_rmm_agents
-       SET config = COALESCE(config, '{}'::jsonb) || jsonb_build_object(
+       SET config = (COALESCE(config, '{}'::jsonb) - 'updateStatus') || jsonb_build_object(
              'updateRequestedAt', to_jsonb(NOW()::text),
              'heartbeatRequestedAt', to_jsonb(NOW()::text)
            ),
@@ -1243,7 +1411,7 @@ router.post("/agents/:id/request-update", verifyJWT, requireAdmin, async (req, r
     try {
       const actor = await resolveRmmActor(req);
       const previous = agentVersion || "—";
-      const next = WINDOWS_INSTALLER_VERSION;
+      const next = latestVersion;
       await logRmmAgentEquipmentActivity(pool, {
         clientId: agent.client_id,
         equipmentName: agent.equipment_name || agent.hostname || agent.machine_id,
@@ -1256,7 +1424,7 @@ router.post("/agents/:id/request-update", verifyJWT, requireAdmin, async (req, r
           event: "request",
           source: "console",
           previousVersion: agentVersion,
-          newVersion: WINDOWS_INSTALLER_VERSION,
+          newVersion: latestVersion,
           hostname: agent.hostname || null,
           machineId: agent.machine_id || null,
           requestedAt: updateRequestedAt
@@ -1269,7 +1437,7 @@ router.post("/agents/:id/request-update", verifyJWT, requireAdmin, async (req, r
       ok: true,
       update_requested_at: updateRequestedAt,
       agent_version: result.rows[0].agent_version || agentVersion,
-      latest_agent_version: WINDOWS_INSTALLER_VERSION
+      latest_agent_version: latestVersion
     });
   } catch (err) {
     console.error("[rmm] request-update:", err.message);
@@ -1310,7 +1478,7 @@ router.post("/agents/:id/cancel-update", verifyJWT, requireAdmin, async (req, re
           event: "cancel",
           source: "console",
           previousVersion: agent.agent_version || null,
-          newVersion: WINDOWS_INSTALLER_VERSION,
+          newVersion: latestVersionForAgent(agent),
           hostname: agent.hostname || null,
           machineId: agent.machine_id || null
         }
@@ -1432,13 +1600,17 @@ router.patch("/agents/:id", verifyJWT, requireAdmin, async (req, res) => {
 router.get("/agent/installer-info", verifyJWT, requireAdmin, (_req, res) => {
   try {
     const names = getWindowsInstallerFilenames();
-    const available = agentMsiAvailable();
+    const packages = listAgentPackages();
+    const windows = packages.find(p => p.platform === "windows") || null;
+    const available = Boolean(windows);
     res.json({
-      version: WINDOWS_INSTALLER_VERSION,
+      version: windows?.version || null,
       filenames: names,
       msiAvailable: available,
       canBuild: !available && process.platform === "win32",
-      format: "msi"
+      format: "msi",
+      packages,
+      installScriptAvailable: Boolean(getUnixInstallScriptPath())
     });
   } catch (err) {
     console.error("[rmm] installer-info:", err.message);
@@ -1485,4 +1657,219 @@ router.get("/agent/update/windows/msi", verifyAgentAuth, (req, res) => {
     res.end();
   }
 });
+registerRmmJobRoutes(router, {
+  verifyJWT,
+  verifyAgentAuth,
+  resolveAgentEquipmentLogTarget,
+  resolveRmmActor
+});
+
+// ---------- Fleet actions (one request for many agents) ----------
+
+const BULK_ACTIONS = new Set(["sync", "update", "heartbeat", "cancel-sync", "cancel-update"]);
+const BULK_LOG_LIMIT = 200;
+
+/**
+ * POST /rmm/agents/bulk-action
+ * { action: "sync"|"update"|"heartbeat"|"cancel-sync"|"cancel-update",
+ *   agentIds?: string[], clientId?: number, all?: boolean }
+ * Syncs are staggered server-side; updates only target agents that are behind
+ * the package published for their own platform.
+ */
+router.post("/agents/bulk-action", verifyJWT, requireAdmin, async (req, res) => {
+  try {
+    const { action, agentIds, clientId, all } = req.body || {};
+    if (!BULK_ACTIONS.has(action)) {
+      return res.status(400).json({ error: "Invalid action", code: "INVALID_ACTION" });
+    }
+    let where;
+    let params;
+    if (Array.isArray(agentIds) && agentIds.length) {
+      const ids = [...new Set(agentIds.map(id => String(id)).filter(Boolean))].slice(0, 10000);
+      where = "a.id::text = ANY($1::text[])";
+      params = [ids];
+    } else if (clientId != null && clientId !== "") {
+      where = "a.client_id = $1";
+      params = [clientId];
+    } else if (all === true) {
+      where = "TRUE";
+      params = [];
+    } else {
+      return res.status(400).json({ error: "agentIds, clientId or all required", code: "NO_TARGET" });
+    }
+
+    const actor = await resolveRmmActor(req);
+    let result;
+    if (action === "sync") {
+      const r = await requestStaggeredFullSync(where, params);
+      result = { ok: r.count, skipped: 0, unavailable: 0, spreadSeconds: r.spreadSeconds, ids: r.ids };
+    } else if (action === "heartbeat") {
+      const r = await pool.query(`UPDATE v_b_rmm_agents a
+         SET config = COALESCE(a.config, '{}'::jsonb) || jsonb_build_object('heartbeatRequestedAt', to_jsonb(NOW()::text)),
+             updated_at = NOW()
+         WHERE a.status = 'active' AND (${where})
+         RETURNING a.id`, params);
+      result = { ok: r.rowCount || 0, skipped: 0, unavailable: 0, ids: r.rows.map(row => row.id) };
+    } else if (action === "cancel-sync" || action === "cancel-update") {
+      const keys = action === "cancel-sync" ? ["syncRequestedAt", "syncNotBefore"] : ["updateRequestedAt"];
+      const r = await pool.query(`UPDATE v_b_rmm_agents a
+         SET config = COALESCE(a.config, '{}'::jsonb) - $${params.length + 1}::text[],
+             updated_at = NOW()
+         WHERE a.status = 'active' AND (${where})
+         RETURNING a.id`, [...params, keys]);
+      result = { ok: r.rowCount || 0, skipped: 0, unavailable: 0, ids: r.rows.map(row => row.id) };
+    } else {
+      // update: decide per agent against its own platform package.
+      const candidates = await pool.query(`SELECT a.id, a.agent_version, a.platform, a.os_arch
+         FROM v_b_rmm_agents a
+         WHERE a.status = 'active' AND (${where})`, params);
+      const toUpdate = [];
+      let skipped = 0;
+      let unavailable = 0;
+      for (const row of candidates.rows) {
+        const pkg = latestPackageForAgent(row);
+        if (!pkg) {
+          unavailable += 1;
+          continue;
+        }
+        if (!isAgentVersionOlderThan(row.agent_version, pkg.version)) {
+          skipped += 1;
+          continue;
+        }
+        toUpdate.push(String(row.id));
+      }
+      let ids = [];
+      if (toUpdate.length) {
+        const r = await pool.query(`UPDATE v_b_rmm_agents
+           SET config = (COALESCE(config, '{}'::jsonb) - 'updateStatus') || jsonb_build_object(
+                 'updateRequestedAt', to_jsonb(NOW()::text),
+                 'heartbeatRequestedAt', to_jsonb(NOW()::text)
+               ),
+               updated_at = NOW()
+           WHERE status = 'active' AND id::text = ANY($1::text[])
+           RETURNING id`, [toUpdate]);
+        ids = r.rows.map(row => row.id);
+      }
+      result = { ok: ids.length, skipped, unavailable, ids };
+    }
+
+    // Activity log on each equipment (bounded, in the background).
+    const logIds = result.ids.slice(0, BULK_LOG_LIMIT);
+    if (logIds.length) {
+      const labels = {
+        sync: ["Full RMM sync requested", "rmm_sync_request"],
+        update: ["RMM agent update requested", "rmm_agent_update_request"],
+        heartbeat: ["RMM heartbeat requested", "rmm_heartbeat_request"],
+        "cancel-sync": ["Full RMM sync cancelled", "rmm_sync_cancel"],
+        "cancel-update": ["RMM agent update cancelled", "rmm_agent_update_cancel"]
+      };
+      const [label, kind] = labels[action];
+      (async () => {
+        for (const id of logIds) {
+          try {
+            const agent = await resolveAgentEquipmentLogTarget(id);
+            if (!agent) continue;
+            await logRmmAgentEquipmentActivity(pool, {
+              clientId: agent.client_id,
+              equipmentName: agent.equipment_name || agent.hostname || agent.machine_id,
+              equipmentId: agent.ordinateur_id || agent.serveur_id || null,
+              action: action === "update" ? `${label} — ${agent.agent_version || "—"} → ${latestVersionForAgent(agent) || "?"}` : label,
+              userId: actor.userId,
+              userName: actor.userName,
+              details: {
+                kind,
+                event: action.startsWith("cancel") ? "cancel" : "request",
+                source: "console-bulk",
+                hostname: agent.hostname || null,
+                machineId: agent.machine_id || null
+              }
+            });
+          } catch (logErr) {
+            console.error("[rmm] bulk-action log:", logErr.message);
+          }
+        }
+      })();
+    }
+
+    res.json({
+      ok: true,
+      action,
+      requested: result.ok,
+      skipped: result.skipped,
+      unavailable: result.unavailable,
+      spreadSeconds: result.spreadSeconds ?? 0,
+      agentIds: result.ids
+    });
+  } catch (err) {
+    console.error("[rmm] bulk-action:", err.message);
+    res.status(500).json({ error: "Server error" });
+  }
+});
+
+// ---------- Packages: Linux / macOS installer, downloads, self-update ----------
+
+function sendPackageError(res, err, label) {
+  if (res.headersSent) return res.end();
+  const status = err?.status || (/(unavailable|not found)/i.test(err?.message || "") ? 404 : 500);
+  if (status >= 500) console.error(`[rmm] ${label}:`, err?.message);
+  return res.status(status).json({ error: err?.message || "Error during download" });
+}
+
+/** Public: the shell installer itself holds no secret (the token is passed by the admin). */
+router.get("/agent/install.sh", rmmEnrollRateLimit, (_req, res) => {
+  const scriptPath = getUnixInstallScriptPath();
+  if (!scriptPath) {
+    return res.status(404).type("text/plain").send("echo 'Veritas: install.sh unavailable on this server' >&2; exit 1\n");
+  }
+  res.setHeader("Content-Type", "text/x-shellscript; charset=utf-8");
+  res.setHeader("Cache-Control", "no-store");
+  res.send(fs.readFileSync(scriptPath, "utf8").replace(/\r\n/g, "\n"));
+});
+
+/** Install-time download, authorised by a valid enrollment token (header, never in the URL). */
+router.get("/agent/package/:platform/:arch", rmmEnrollRateLimit, async (req, res) => {
+  try {
+    const token = String(req.headers["x-veritas-enrollment-token"] || "").trim();
+    const validation = await validateEnrollmentToken(token);
+    if (validation.error) {
+      return res.status(401).json({ error: validation.error });
+    }
+    const platform = normalizePlatform(req.params.platform);
+    if (platform === "windows" && String(req.params.platform).toLowerCase() !== "windows") {
+      return res.status(400).json({ error: "Unknown platform" });
+    }
+    const pkg = getAgentPackage(platform, normalizeArch(req.params.arch, platform));
+    if (!pkg) {
+      return res.status(404).json({ error: `No ${platform}/${req.params.arch} agent package published on this server` });
+    }
+    streamAgentPackage(res, pkg);
+  } catch (err) {
+    sendPackageError(res, err, "agent package");
+  }
+});
+
+/** Admin download (Administration → RMM → Deployment). */
+router.get("/agent/download/:platform/:arch", verifyJWT, requireAdmin, (req, res) => {
+  try {
+    const platform = normalizePlatform(req.params.platform);
+    if (!AGENT_PLATFORMS.includes(String(req.params.platform).toLowerCase())) {
+      return res.status(400).json({ error: "Unknown platform" });
+    }
+    streamAgentPackage(res, getAgentPackage(platform, normalizeArch(req.params.arch, platform)));
+  } catch (err) {
+    sendPackageError(res, err, "agent download");
+  }
+});
+
+/** Agent self-update for its own platform/arch (agents ≥ 1.1.0). */
+router.get("/agent/update/:platform/:arch", verifyAgentAuth, (req, res) => {
+  try {
+    const platform = normalizePlatform(req.params.platform);
+    const pkg = getAgentPackage(platform, normalizeArch(req.params.arch, platform));
+    streamAgentPackage(res, pkg, { forAgentUpdate: true });
+  } catch (err) {
+    sendPackageError(res, err, "agent self-update");
+  }
+});
+
 export default router;

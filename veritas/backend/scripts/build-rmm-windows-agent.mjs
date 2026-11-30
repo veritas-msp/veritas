@@ -1,11 +1,11 @@
 #!/usr/bin/env node
 /**
  * Builds the native Veritas Windows agent MSI from RMM/Agents/windows.
+ * The version comes from RMM/Agents/VERSION; the build writes dist/manifest.json.
  */
 import { spawnSync } from "child_process";
 import path from "path";
 import { fileURLToPath } from "url";
-import { WINDOWS_INSTALLER_VERSION } from "../utils/rmmAgentPackage.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const agentRoot = path.resolve(__dirname, "../../RMM/Agents/windows");
@@ -18,22 +18,11 @@ if (process.platform !== "win32") {
 
 const result = spawnSync(
   "powershell.exe",
-  [
-    "-NoProfile",
-    "-ExecutionPolicy",
-    "Bypass",
-    "-File",
-    buildScript,
-    "-Version",
-    WINDOWS_INSTALLER_VERSION,
-  ],
+  ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", buildScript],
   {
     cwd: agentRoot,
     stdio: "inherit",
-    env: {
-      ...process.env,
-      VERITAS_INSTALLER_VERSION: WINDOWS_INSTALLER_VERSION,
-    },
+    env: process.env,
   },
 );
 

@@ -15,7 +15,7 @@ import {
   deleteRmmEnrollmentTokenPermanently,
   updateRmmAgentStatus,
   updateRmmSettings,
-  requestRmmAgentUpdate,
+  rmmAgentsBulkAction,
 } from "../../api/rmm";
 import { Badge, Btn, ConfirmModal, Table, Pagination, BtnIcon } from "./AdminUi";
 import AdminPlatformShell from "./AdminPlatformShell";
@@ -29,6 +29,8 @@ import RmmEnrollmentTokenValue from "../Rmm/RmmEnrollmentTokenValue";
 import RmmEnrollmentTokenFormModal from "./RmmEnrollmentTokenFormModal";
 import RmmEnrollmentTokenCreatedModal from "./RmmEnrollmentTokenCreatedModal";
 import RmmAgentBulkUpdateModal from "./RmmAgentBulkUpdateModal";
+import RmmUnixDeployInstructions from "./RmmUnixDeployInstructions";
+import RmmScriptsPanel from "./RmmScriptsPanel";
 import {
   buildDefaultTokenDraft,
   buildEditTokenDraft,
@@ -53,35 +55,25 @@ import {
   interpolate,
 } from "./adminRmmI18n";
 
-const UPDATE_CONCURRENCY = 5;
+const PLATFORM_ICONS = {
+  windows: "mdi:microsoft-windows",
+  linux: "mdi:linux",
+  macos: "mdi:apple",
+};
 
-async function runAgentUpdates(agentList, requestUpdate) {
-  let ok = 0;
-  let skipped = 0;
-  let failed = 0;
-  const succeededIds = [];
-  const requestedAtById = new Map();
-  for (let i = 0; i < agentList.length; i += UPDATE_CONCURRENCY) {
-    const chunk = agentList.slice(i, i + UPDATE_CONCURRENCY);
-    const results = await Promise.allSettled(chunk.map((agent) => requestUpdate(agent.id)));
-    results.forEach((result, index) => {
-      const agent = chunk[index];
-      if (result.status === "fulfilled") {
-        ok += 1;
-        succeededIds.push(agent.id);
-        if (result.value?.update_requested_at) {
-          requestedAtById.set(agent.id, result.value.update_requested_at);
-        }
-        return;
-      }
-      if (result.reason?.code === "ALREADY_UP_TO_DATE") {
-        skipped += 1;
-        return;
-      }
-      failed += 1;
-    });
-  }
-  return { ok, skipped, failed, succeededIds, requestedAtById };
+/** One server request for the whole list: the server checks each agent against its own platform package. */
+async function runAgentUpdates(agentList) {
+  const ids = agentList.map((agent) => agent.id).filter(Boolean);
+  if (!ids.length)
+    return { ok: 0, skipped: 0, failed: 0, succeededIds: [], requestedAtById: new Map() };
+  const result = await rmmAgentsBulkAction({ action: "update", agentIds: ids });
+  return {
+    ok: result.requested || 0,
+    skipped: result.skipped || 0,
+    failed: result.unavailable || 0,
+    succeededIds: result.agentIds || [],
+    requestedAtById: new Map(),
+  };
 }
 const DEPLOY_PLATFORM_KEYS = ["windows", "macos", "linux", "ios", "android", "chromeos"];
 const RMM_TAB_KEYS = [
@@ -108,6 +100,10 @@ const RMM_TAB_KEYS = [
     icon: "mdi:laptop",
   },
   {
+    key: "scripts",
+    icon: "mdi:script-text-outline",
+  },
+  {
     key: "consumptions",
     icon: "mdi:chart-box-outline",
   },
@@ -119,23 +115,26 @@ const DEPLOY_PLATFORM_META = {
   },
   macos: {
     icon: "mdi:apple",
-    available: false,
+    available: true,
   },
   linux: {
     icon: "mdi:linux",
-    available: false,
+    available: true,
   },
   ios: {
     icon: "mdi:apple-ios",
     available: false,
+    mdm: true,
   },
   android: {
     icon: "mdi:android",
     available: false,
+    mdm: true,
   },
   chromeos: {
     icon: "mdi:google-chrome",
     available: false,
+    mdm: true,
   },
 };
 function DeployPlatformInstructions({
@@ -220,6 +219,15 @@ function DeployPlatformInstructions({
       </>
     );
   }
+  if (platformKey === "linux" || platformKey === "macos") {
+    return (
+      <RmmUnixDeployInstructions
+        platformKey={platformKey}
+        copy={copy}
+        installerInfo={installerInfo}
+      />
+    );
+  }
   const platformCopy = copy.deploy.platforms[platformKey];
   const title = platformCopy?.title || copy.deploy.soon.defaultPlatform;
   return (
@@ -230,7 +238,7 @@ function DeployPlatformInstructions({
         })}
       </strong>
       <p className={styles.instructionsSoon}>
-        {interpolate(copy.deploy.soon.message, {
+        {interpolate(copy.deploy.soon.mdmMessage, {
           platform: title,
         })}
       </p>
@@ -384,6 +392,7 @@ export default function AdminRmm({ isCommunity = false }) {
         a.hostname,
         a.machine_id,
         a.agent_version,
+        a.platform,
         a.enrollment_token_label,
         a.settings_scope,
       ]
@@ -396,10 +405,48 @@ export default function AdminRmm({ isCommunity = false }) {
   const filteredAgentIds = useMemo(() => filteredAgents.map((agent) => agent.id), [filteredAgents]);
   const allFilteredSelected =
     filteredAgentIds.length > 0 && filteredAgentIds.every((id) => selectedAgentIds.has(id));
-  const latestAgentVersion =
-    installerInfo?.version ||
-    agents.find((agent) => agent.latest_agent_version)?.latest_agent_version ||
-    null;
+  // One target per platform (Windows MSI, Linux / macOS packages): "Windows 1.1.0 · Linux 1.1.0".
+  const latestAgentVersion = useMemo(() => {
+    const byPlatform = new Map();
+    for (const pkg of installerInfo?.packages || []) {
+      if (!byPlatform.has(pkg.platform)) byPlatform.set(pkg.platform, pkg.version);
+    }
+    if (!byPlatform.size) return installerInfo?.version || null;
+    return [...byPlatform.entries()]
+      .map(([platform, version]) => `${copy.agents.platformNames[platform] || platform} ${version}`)
+      .join(" · ");
+  }, [installerInfo, copy.agents.platformNames]);
+
+  const [syncing, setSyncing] = useState(false);
+  const handleBulkSync = useCallback(
+    async (payload) => {
+      setSyncing(true);
+      try {
+        const result = await rmmAgentsBulkAction({ action: "sync", ...payload });
+        const ids = new Set(result.agentIds || []);
+        const nowIso = new Date().toISOString();
+        setAgents((prev) =>
+          prev.map((agent) =>
+            ids.has(agent.id) ? { ...agent, sync_requested_at: nowIso } : agent,
+          ),
+        );
+        const minutes = Math.ceil((result.spreadSeconds || 0) / 60);
+        toast.success(
+          minutes > 0
+            ? interpolate(copy.toast.syncStaggered, {
+                count: String(result.requested),
+                minutes: String(minutes),
+              })
+            : interpolate(copy.toast.syncOk, { count: String(result.requested) }),
+        );
+      } catch (err) {
+        toast.error(err.message || copy.toast.syncError);
+      } finally {
+        setSyncing(false);
+      }
+    },
+    [copy.toast.syncError, copy.toast.syncOk, copy.toast.syncStaggered],
+  );
 
   const toggleSelectAgent = useCallback((agentId) => {
     setSelectedAgentIds((prev) => {
@@ -470,7 +517,7 @@ export default function AdminRmm({ isCommunity = false }) {
       if (!targets?.length) return;
       setBulkUpdating(true);
       try {
-        const result = await runAgentUpdates(targets, requestRmmAgentUpdate);
+        const result = await runAgentUpdates(targets);
         applyUpdateResults(result);
         setBulkUpdateMode(null);
         setSelectedAgentIds(new Set());
@@ -488,7 +535,7 @@ export default function AdminRmm({ isCommunity = false }) {
       if (!agent?.id) return;
       setBulkUpdating(true);
       try {
-        const result = await runAgentUpdates([agent], requestRmmAgentUpdate);
+        const result = await runAgentUpdates([agent]);
         applyUpdateResults(result);
       } catch (err) {
         toast.error(err.message || copy.toast.agentUpdateError);
@@ -721,7 +768,11 @@ export default function AdminRmm({ isCommunity = false }) {
                       <div className={styles.platformTitleRow}>
                         <div className={styles.platformTitle}>{platform.title}</div>
                         <Badge variant={platform.available ? "success" : "muted"}>
-                          {platform.available ? copy.common.available : copy.common.comingSoon}
+                          {platform.available
+                            ? copy.common.available
+                            : platform.mdm
+                              ? "MDM"
+                              : copy.common.comingSoon}
                         </Badge>
                       </div>
                     </div>
@@ -1030,6 +1081,24 @@ export default function AdminRmm({ isCommunity = false }) {
                   </div>
                   <div className={styles.agentsToolbarActions}>
                     <Btn
+                      icon="mdi:sync"
+                      variant="secondary"
+                      disabled={syncing || selectedAgentIds.size === 0}
+                      onClick={() => handleBulkSync({ agentIds: [...selectedAgentIds] })}
+                      title={copy.agents.syncHint}
+                    >
+                      {copy.agents.syncSelected}
+                    </Btn>
+                    <Btn
+                      icon="mdi:sync-circle"
+                      variant="secondary"
+                      disabled={syncing || agents.length === 0}
+                      onClick={() => handleBulkSync({ all: true })}
+                      title={copy.agents.syncHint}
+                    >
+                      {copy.agents.syncAll}
+                    </Btn>
+                    <Btn
                       icon="mdi:checkbox-marked-outline"
                       variant="secondary"
                       disabled={bulkUpdating || selectedAgentIds.size === 0}
@@ -1089,8 +1158,43 @@ export default function AdminRmm({ isCommunity = false }) {
                       label: copy.agents.colHostname,
                     },
                     {
+                      key: "platform",
+                      label: copy.agents.colPlatform,
+                      render: (row) => (
+                        <span className={styles.agentPlatformCell}>
+                          <Icon
+                            icon={PLATFORM_ICONS[row.platform] || "mdi:help-circle-outline"}
+                            className={styles.agentPlatformIcon}
+                            aria-hidden
+                          />
+                          {copy.agents.platformNames[row.platform] || row.platform}
+                          {row.os_arch ? (
+                            <span className={styles.agentPlatformArch}>{row.os_arch}</span>
+                          ) : null}
+                        </span>
+                      ),
+                    },
+                    {
                       key: "agent_version",
                       label: copy.agents.colVersion,
+                      render: (row) => {
+                        const behind =
+                          row.latest_agent_version &&
+                          row.agent_version !== "-" &&
+                          row.agent_version !== row.latest_agent_version;
+                        return (
+                          <span className={styles.agentVersionCell}>
+                            <span>{row.agent_version}</span>
+                            {behind ? (
+                              <span className={styles.agentVersionTarget}>
+                                {interpolate(copy.agents.versionAvailable, {
+                                  version: row.latest_agent_version,
+                                })}
+                              </span>
+                            ) : null}
+                          </span>
+                        );
+                      },
                     },
                     {
                       key: "settings_scope",
@@ -1119,14 +1223,35 @@ export default function AdminRmm({ isCommunity = false }) {
                     {
                       key: "online",
                       label: copy.agents.colStatus,
-                      render: (row) =>
-                        row.update_requested_at ? (
-                          <Badge variant="warn">{copy.agents.statusUpdatePending}</Badge>
-                        ) : row.online ? (
-                          <Badge variant="success">{copy.agents.statusOnline}</Badge>
-                        ) : (
-                          <Badge variant="warn">{copy.agents.statusOffline}</Badge>
-                        ),
+                      render: (row) => {
+                        const failed = row.update_status?.state === "failed";
+                        return (
+                          <span className={styles.agentStatusCell}>
+                            {row.update_requested_at ? (
+                              <Badge variant="warn">{copy.agents.statusUpdatePending}</Badge>
+                            ) : row.online ? (
+                              <Badge variant="success">{copy.agents.statusOnline}</Badge>
+                            ) : (
+                              <Badge variant="warn">{copy.agents.statusOffline}</Badge>
+                            )}
+                            {row.sync_requested_at ? (
+                              <span title={copy.agents.syncPendingHint}>
+                                <Badge variant="muted">{copy.agents.statusSyncPending}</Badge>
+                              </span>
+                            ) : null}
+                            {failed ? (
+                              <span
+                                title={interpolate(copy.agents.updateFailedHint, {
+                                  version: row.update_status.targetVersion || "?",
+                                  error: row.update_status.error || "?",
+                                })}
+                              >
+                                <Badge variant="warn">{copy.agents.statusUpdateFailed}</Badge>
+                              </span>
+                            ) : null}
+                          </span>
+                        );
+                      },
                     },
                     {
                       key: "last_seen_at",
@@ -1137,6 +1262,12 @@ export default function AdminRmm({ isCommunity = false }) {
                       label: "",
                       render: (row) => (
                         <div className={styles.agentRowActions}>
+                          <BtnIcon
+                            icon="mdi:sync"
+                            title={copy.agents.syncOne}
+                            disabled={syncing || Boolean(row.sync_requested_at)}
+                            onClick={() => handleBulkSync({ agentIds: [row.id] })}
+                          />
                           <BtnIcon
                             icon="mdi:cloud-download-outline"
                             title={copy.agents.updateOne}
@@ -1155,7 +1286,12 @@ export default function AdminRmm({ isCommunity = false }) {
                     _raw: a,
                     client_name: a.client_name || "-",
                     hostname: a.hostname || a.machine_id || "-",
+                    platform: a.platform || "windows",
+                    os_arch: a.os_arch || null,
                     agent_version: a.agent_version || "-",
+                    latest_agent_version: a.latest_agent_version || null,
+                    sync_requested_at: a.sync_requested_at || null,
+                    update_status: a.update_status || null,
                     settings_scope: a.settings_scope || "global",
                     heartbeat_interval_minutes:
                       a.heartbeat_interval_minutes != null
@@ -1171,6 +1307,16 @@ export default function AdminRmm({ isCommunity = false }) {
                 />
               </>
             )}
+          </SettingsSection>
+        )}
+
+        {tab === "scripts" && (
+          <SettingsSection
+            title={copy.tabs.scripts}
+            description={copy.scriptsTabDescription}
+            icon="mdi:script-text-outline"
+          >
+            <RmmScriptsPanel />
           </SettingsSection>
         )}
 

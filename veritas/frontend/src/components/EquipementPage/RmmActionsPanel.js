@@ -1,0 +1,1213 @@
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Icon } from "@iconify/react";
+import { toast } from "react-toastify";
+import {
+  cancelRmmJob,
+  createRmmJob,
+  fetchRmmJob,
+  fetchRmmJobs,
+  fetchRmmScripts,
+} from "../../api/rmm";
+import { useCan } from "../../contexts/PermissionsContext";
+import { useAppLocale } from "../../hooks/useAppGeneralSettings";
+import { interpolate } from "../../i18n/translate";
+import {
+  Badge,
+  Btn,
+  BtnIcon,
+  ConfirmModal,
+  Field,
+  FormGrid,
+  Input,
+  Modal,
+  Select,
+  SubTabs,
+  Table,
+  Textarea,
+} from "../AdminPage/AdminUi";
+import { getRmmActionsCopy } from "./rmmActionsI18n";
+import styles from "./RmmActionsPanel.module.css";
+
+export const MIN_AGENT_VERSION_FOR_ACTIONS = "1.2.0";
+const FINAL = new Set(["succeeded", "failed", "cancelled", "expired", "lost"]);
+const SHELLS = {
+  windows: ["powershell", "cmd"],
+  linux: ["bash", "sh"],
+  macos: ["zsh", "bash", "sh"],
+};
+const STATUS_VARIANT = {
+  queued: "muted",
+  sent: "default",
+  succeeded: "success",
+  failed: "warn",
+  cancelled: "muted",
+  expired: "warn",
+  lost: "warn",
+};
+
+function versionAtLeast(current, min) {
+  const a = String(current || "")
+    .split(/[^\d]+/)
+    .filter(Boolean)
+    .map(Number);
+  const b = String(min).split(".").map(Number);
+  if (!a.length) return false;
+  for (let i = 0; i < Math.max(a.length, b.length); i += 1) {
+    if ((a[i] || 0) > (b[i] || 0)) return true;
+    if ((a[i] || 0) < (b[i] || 0)) return false;
+  }
+  return true;
+}
+
+function formatDate(value, locale) {
+  if (!value) return "-";
+  const d = new Date(value);
+  if (Number.isNaN(d.getTime())) return "-";
+  return d.toLocaleString(locale, { dateStyle: "short", timeStyle: "medium" });
+}
+
+function durationSeconds(job) {
+  const start = job.started_at || job.sent_at;
+  if (!start || !job.finished_at) return null;
+  return Math.max(0, Math.round((new Date(job.finished_at) - new Date(start)) / 1000));
+}
+
+/**
+ * Queues a job and follows it until the agent answers (or the page is left).
+ * Returns the final job, or null when it timed out on the client side.
+ */
+function useJobRunner(agentId, copy) {
+  const alive = useRef(true);
+  useEffect(() => {
+    alive.current = true;
+    return () => {
+      alive.current = false;
+    };
+  }, []);
+
+  return useCallback(
+    async (kind, payload, { quiet = false, maxWaitMs = 10 * 60 * 1000 } = {}) => {
+      let job;
+      try {
+        job = await createRmmJob(agentId, kind, payload);
+      } catch (err) {
+        toast.error(err.message || copy.toast.error);
+        return null;
+      }
+      if (!quiet) toast.info(copy.toast.queued);
+      const started = Date.now();
+      let delay = 1500;
+      while (alive.current && Date.now() - started < maxWaitMs) {
+        await new Promise((resolve) => setTimeout(resolve, delay));
+        delay = Math.min(5000, delay + 500);
+        try {
+          job = await fetchRmmJob(job.id);
+        } catch {
+          continue;
+        }
+        if (FINAL.has(job.status)) {
+          if (job.status === "succeeded") {
+            if (!quiet) toast.success(copy.toast.done);
+          } else if (job.status !== "cancelled") {
+            toast.error(
+              interpolate(copy.toast.failed, { error: job.error || copy.status[job.status] }),
+            );
+          }
+          return job;
+        }
+      }
+      return job;
+    },
+    [agentId, copy],
+  );
+}
+
+function JobOutput({ job, copy }) {
+  if (!job) return null;
+  const running = !FINAL.has(job.status);
+  return (
+    <div className={styles.output}>
+      <div className={styles.outputHead}>
+        <Badge variant={STATUS_VARIANT[job.status] || "default"}>
+          {copy.status[job.status] || job.status}
+        </Badge>
+        <span className={styles.outputLabel}>{job.label}</span>
+        {job.exit_code != null ? (
+          <span className={styles.muted}>
+            {interpolate(copy.history.exitCode, { code: job.exit_code })}
+          </span>
+        ) : null}
+        {durationSeconds(job) != null ? (
+          <span className={styles.muted}>
+            {interpolate(copy.common.seconds, { n: durationSeconds(job) })}
+          </span>
+        ) : null}
+      </div>
+      {running ? (
+        <p className={styles.runningLine}>
+          <Icon icon="mdi:loading" className={styles.spin} aria-hidden />
+          {job.status === "queued" ? copy.waitingAgent : copy.running}
+        </p>
+      ) : null}
+      {job.error && job.status !== "succeeded" ? (
+        <p className={styles.errorLine}>{job.error}</p>
+      ) : null}
+      {!running ? (
+        <pre className={styles.pre}>{job.output?.trim() || copy.history.noOutput}</pre>
+      ) : null}
+    </div>
+  );
+}
+
+function SearchBox({ value, onChange, placeholder }) {
+  return (
+    <div className={styles.search}>
+      <Icon icon="mdi:magnify" aria-hidden />
+      <input
+        type="search"
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        placeholder={placeholder}
+      />
+    </div>
+  );
+}
+
+// ---------- Scripts ----------
+
+function ScriptsTab({ copy, platform, canAct, runJob, account, hostname }) {
+  const [scripts, setScripts] = useState([]);
+  const [mode, setMode] = useState("library");
+  const [scriptId, setScriptId] = useState("");
+  const [shell, setShell] = useState(SHELLS[platform]?.[0] || "bash");
+  const [body, setBody] = useState("");
+  const [timeoutSeconds, setTimeoutSeconds] = useState(300);
+  const [confirming, setConfirming] = useState(false);
+  const [job, setJob] = useState(null);
+  const [busy, setBusy] = useState(false);
+
+  useEffect(() => {
+    fetchRmmScripts()
+      .then((rows) =>
+        setScripts((rows || []).filter((s) => s.platform === "any" || s.platform === platform)),
+      )
+      .catch(() => setScripts([]));
+  }, [platform]);
+
+  const selected = scripts.find((s) => s.id === scriptId) || null;
+  const canRun =
+    canAct && !busy && (mode === "library" ? Boolean(selected) : body.trim().length > 0);
+
+  const run = async () => {
+    setConfirming(false);
+    setBusy(true);
+    setJob({ status: "queued", label: mode === "library" ? selected?.name : `Script ${shell}` });
+    const payload =
+      mode === "library"
+        ? { scriptId: selected.id }
+        : { shell, body, timeoutSeconds: Number(timeoutSeconds) || 300 };
+    const result = await runJob("script", payload, { quiet: true });
+    setJob(result);
+    setBusy(false);
+  };
+
+  return (
+    <div className={styles.stack}>
+      <div className={styles.segment}>
+        <Btn
+          size="sm"
+          variant={mode === "library" ? "primary" : "secondary"}
+          onClick={() => setMode("library")}
+        >
+          {copy.scripts.library}
+        </Btn>
+        <Btn
+          size="sm"
+          variant={mode === "free" ? "primary" : "secondary"}
+          onClick={() => setMode("free")}
+        >
+          {copy.scripts.free}
+        </Btn>
+      </div>
+      {mode === "library" ? (
+        scripts.length === 0 ? (
+          <p className={styles.muted}>{copy.scripts.noScript}</p>
+        ) : (
+          <>
+            <Select value={scriptId} onChange={(e) => setScriptId(e.target.value)}>
+              <option value="">{copy.scripts.pickScript}</option>
+              {scripts.map((s) => (
+                <option key={s.id} value={s.id}>
+                  {s.name} · {s.shell}
+                </option>
+              ))}
+            </Select>
+            {selected ? (
+              <>
+                {selected.description ? (
+                  <p className={styles.muted}>{selected.description}</p>
+                ) : null}
+                <pre className={`${styles.pre} ${styles.preCode}`}>{selected.body}</pre>
+              </>
+            ) : null}
+          </>
+        )
+      ) : (
+        <>
+          <FormGrid cols={2}>
+            <Field label={copy.scripts.shell}>
+              <Select value={shell} onChange={(e) => setShell(e.target.value)}>
+                {(SHELLS[platform] || ["bash"]).map((s) => (
+                  <option key={s} value={s}>
+                    {s}
+                  </option>
+                ))}
+              </Select>
+            </Field>
+            <Field label={copy.scripts.timeout}>
+              <Input
+                type="number"
+                min={10}
+                max={3600}
+                value={timeoutSeconds}
+                onChange={(e) => setTimeoutSeconds(e.target.value)}
+              />
+            </Field>
+          </FormGrid>
+          <Textarea
+            className={styles.code}
+            rows={10}
+            spellCheck={false}
+            value={body}
+            onChange={(e) => setBody(e.target.value)}
+            placeholder={
+              shell === "powershell"
+                ? copy.scripts.placeholderPowershell
+                : copy.scripts.placeholderBash
+            }
+          />
+        </>
+      )}
+      <div>
+        <Btn icon="mdi:play" disabled={!canRun} onClick={() => setConfirming(true)}>
+          {copy.scripts.run}
+        </Btn>
+      </div>
+      <JobOutput job={job} copy={copy} />
+      <ConfirmModal
+        open={confirming}
+        title={copy.scripts.confirmTitle}
+        icon="mdi:script-text-play-outline"
+        message={interpolate(copy.scripts.confirmMessage, { account, host: hostname })}
+        confirmLabel={copy.scripts.run}
+        confirmVariant="primary"
+        onConfirm={run}
+        onClose={() => setConfirming(false)}
+      />
+    </div>
+  );
+}
+
+// ---------- Services ----------
+
+function ServicesTab({ copy, platform, canAct, runJob }) {
+  const [services, setServices] = useState(null);
+  const [loading, setLoading] = useState(false);
+  const [query, setQuery] = useState("");
+  const [hideSystem, setHideSystem] = useState(true);
+  const [pending, setPending] = useState(null);
+
+  const load = useCallback(async () => {
+    setLoading(true);
+    const job = await runJob("services.list", {}, { quiet: true, maxWaitMs: 120000 });
+    if (job?.status === "succeeded") setServices(job.result?.services || []);
+    setLoading(false);
+  }, [runJob]);
+
+  const control = async (service, action) => {
+    setPending(`${service.name}:${action}`);
+    const job = await runJob(
+      "service.control",
+      { name: service.name, action },
+      { maxWaitMs: 180000 },
+    );
+    setPending(null);
+    if (job?.status === "succeeded") load();
+  };
+
+  const rows = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    return (services || [])
+      .filter((s) => !(hideSystem && s.system))
+      .filter((s) => !q || `${s.name} ${s.displayName}`.toLowerCase().includes(q))
+      .map((s) => ({ ...s, id: s.name }));
+  }, [services, query, hideSystem]);
+
+  return (
+    <div className={styles.stack}>
+      <div className={styles.toolbar}>
+        <Btn
+          icon={services ? "mdi:refresh" : "mdi:cog-play-outline"}
+          variant="secondary"
+          disabled={loading}
+          onClick={load}
+        >
+          {loading ? <Icon icon="mdi:loading" className={styles.spin} /> : null}
+          {services ? copy.services.refresh : copy.services.load}
+        </Btn>
+        {services ? (
+          <SearchBox value={query} onChange={setQuery} placeholder={copy.services.search} />
+        ) : null}
+        {services && platform === "macos" ? (
+          <label className={styles.check}>
+            <input
+              type="checkbox"
+              checked={hideSystem}
+              onChange={(e) => setHideSystem(e.target.checked)}
+            />
+            {copy.services.hideSystem}
+          </label>
+        ) : null}
+        {services ? <span className={styles.muted}>{rows.length}</span> : null}
+      </div>
+      {!services ? (
+        <p className={styles.muted}>{copy.services.empty}</p>
+      ) : (
+        <div className={styles.tableScroll}>
+          <Table
+            columns={[
+              {
+                key: "displayName",
+                label: copy.services.colName,
+                render: (s) => (
+                  <span className={styles.nameCell}>
+                    <strong>{s.displayName || s.name}</strong>
+                    {s.displayName && s.displayName !== s.name ? (
+                      <span className={styles.muted}>{s.name}</span>
+                    ) : null}
+                  </span>
+                ),
+              },
+              {
+                key: "status",
+                label: copy.services.colStatus,
+                width: 120,
+                render: (s) => (
+                  <Badge
+                    variant={
+                      s.status === "running" ? "success" : s.status === "failed" ? "warn" : "muted"
+                    }
+                  >
+                    {copy.services.status[s.status] || s.status}
+                  </Badge>
+                ),
+              },
+              {
+                key: "startType",
+                label: copy.services.colStart,
+                width: 110,
+                render: (s) => s.startType || "-",
+              },
+              {
+                key: "actions",
+                label: "",
+                width: 120,
+                render: (s) =>
+                  canAct ? (
+                    <span className={styles.rowActions}>
+                      {s.status === "running" ? (
+                        <>
+                          <BtnIcon
+                            icon="mdi:restart"
+                            title={copy.services.restart}
+                            disabled={Boolean(pending)}
+                            onClick={() => control(s, "restart")}
+                          />
+                          <BtnIcon
+                            icon="mdi:stop"
+                            title={copy.services.stop}
+                            variant="danger"
+                            disabled={Boolean(pending)}
+                            onClick={() => control(s, "stop")}
+                          />
+                        </>
+                      ) : (
+                        <BtnIcon
+                          icon="mdi:play"
+                          title={copy.services.start}
+                          disabled={Boolean(pending)}
+                          onClick={() => control(s, "start")}
+                        />
+                      )}
+                      {pending?.startsWith(`${s.name}:`) ? (
+                        <Icon icon="mdi:loading" className={styles.spin} />
+                      ) : null}
+                    </span>
+                  ) : null,
+              },
+            ]}
+            rows={rows}
+          />
+        </div>
+      )}
+    </div>
+  );
+}
+
+// ---------- Processes ----------
+
+function ProcessesTab({ copy, canAct, runJob }) {
+  const [data, setData] = useState(null);
+  const [loading, setLoading] = useState(false);
+  const [query, setQuery] = useState("");
+  const [toKill, setToKill] = useState(null);
+
+  const load = useCallback(async () => {
+    setLoading(true);
+    const job = await runJob("processes.list", {}, { quiet: true, maxWaitMs: 120000 });
+    if (job?.status === "succeeded") setData(job.result || { processes: [] });
+    setLoading(false);
+  }, [runJob]);
+
+  const kill = async () => {
+    const target = toKill;
+    setToKill(null);
+    const job = await runJob(
+      "process.kill",
+      { pid: target.pid, name: target.name },
+      { maxWaitMs: 120000 },
+    );
+    if (job?.status === "succeeded") load();
+  };
+
+  const rows = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    return (data?.processes || [])
+      .filter((p) => !q || `${p.name} ${p.pid}`.toLowerCase().includes(q))
+      .slice(0, 300)
+      .map((p) => ({ ...p, id: String(p.pid) }));
+  }, [data, query]);
+
+  return (
+    <div className={styles.stack}>
+      <div className={styles.toolbar}>
+        <Btn
+          icon={data ? "mdi:refresh" : "mdi:format-list-bulleted"}
+          variant="secondary"
+          disabled={loading}
+          onClick={load}
+        >
+          {loading ? <Icon icon="mdi:loading" className={styles.spin} /> : null}
+          {data ? copy.processes.refresh : copy.processes.load}
+        </Btn>
+        {data ? (
+          <SearchBox value={query} onChange={setQuery} placeholder={copy.processes.search} />
+        ) : null}
+        {data ? (
+          <span className={styles.muted}>
+            {interpolate(copy.processes.summary, {
+              count: data.processes?.length || 0,
+              cores: data.cores || "?",
+            })}
+          </span>
+        ) : null}
+      </div>
+      {!data ? (
+        <p className={styles.muted}>{copy.processes.empty}</p>
+      ) : (
+        <div className={styles.tableScroll}>
+          <Table
+            columns={[
+              {
+                key: "name",
+                label: copy.processes.colName,
+                render: (p) => <strong>{p.name}</strong>,
+              },
+              { key: "pid", label: copy.processes.colPid, width: 90 },
+              {
+                key: "cpuPct",
+                label: copy.processes.colCpu,
+                width: 90,
+                render: (p) => (p.cpuPct == null ? "-" : `${p.cpuPct} %`),
+              },
+              {
+                key: "memoryMB",
+                label: copy.processes.colMemory,
+                width: 110,
+                render: (p) => (p.memoryMB == null ? "-" : `${p.memoryMB} Mo`),
+              },
+              {
+                key: "actions",
+                label: "",
+                width: 60,
+                render: (p) =>
+                  canAct ? (
+                    <BtnIcon
+                      icon="mdi:close-octagon-outline"
+                      variant="danger"
+                      title={copy.processes.kill}
+                      onClick={() => setToKill(p)}
+                    />
+                  ) : null,
+              },
+            ]}
+            rows={rows}
+          />
+        </div>
+      )}
+      <ConfirmModal
+        open={Boolean(toKill)}
+        title={copy.processes.killTitle}
+        message={
+          toKill
+            ? interpolate(copy.processes.killMessage, { name: toKill.name, pid: toKill.pid })
+            : ""
+        }
+        confirmLabel={copy.processes.kill}
+        onConfirm={kill}
+        onClose={() => setToKill(null)}
+      />
+    </div>
+  );
+}
+
+// ---------- OS updates ----------
+
+function UpdatesTab({ copy, locale, platform, canAct, runJob, updates, collectedAt }) {
+  const [reboot, setReboot] = useState(false);
+  const [confirmScope, setConfirmScope] = useState(null);
+  const [job, setJob] = useState(null);
+  const pendingCount = Number(updates?.pendingCount ?? updates?.pendingItems?.length ?? NaN);
+  const securityCount = updates?.securityCount;
+  const items = updates?.pendingItems || [];
+
+  const install = async () => {
+    const scope = confirmScope;
+    setConfirmScope(null);
+    setJob({
+      status: "queued",
+      label: scope === "all" ? copy.updates.installAll : copy.updates.installSecurity,
+    });
+    const result = await runJob(
+      "updates.install",
+      { scope, reboot: reboot ? "if_required" : "never" },
+      { quiet: true, maxWaitMs: 3 * 60 * 60 * 1000 },
+    );
+    setJob(result);
+  };
+
+  return (
+    <div className={styles.stack}>
+      <div className={styles.updatesHead}>
+        <Icon icon="mdi:update" className={styles.updatesIcon} aria-hidden />
+        <div>
+          <strong>
+            {Number.isNaN(pendingCount)
+              ? copy.updates.unknown
+              : pendingCount === 0
+                ? copy.updates.none
+                : interpolate(copy.updates.pending, { count: pendingCount })}
+          </strong>
+          {securityCount ? (
+            <span> · {interpolate(copy.updates.security, { count: securityCount })}</span>
+          ) : null}
+          {collectedAt ? (
+            <div className={styles.muted}>
+              {interpolate(copy.updates.lastScan, { date: formatDate(collectedAt, locale) })}
+            </div>
+          ) : null}
+        </div>
+      </div>
+      {canAct ? (
+        <div className={styles.toolbar}>
+          <Btn
+            icon="mdi:shield-check-outline"
+            onClick={() => setConfirmScope("security")}
+            disabled={job && !FINAL.has(job.status)}
+          >
+            {copy.updates.installSecurity}
+          </Btn>
+          <Btn
+            icon="mdi:download-multiple"
+            variant="secondary"
+            onClick={() => setConfirmScope("all")}
+            disabled={job && !FINAL.has(job.status)}
+          >
+            {copy.updates.installAll}
+          </Btn>
+          <label className={styles.check}>
+            <input type="checkbox" checked={reboot} onChange={(e) => setReboot(e.target.checked)} />
+            {copy.updates.rebootIfRequired}
+          </label>
+        </div>
+      ) : null}
+      {platform === "macos" ? <p className={styles.muted}>{copy.updates.macNote}</p> : null}
+      <JobOutput job={job} copy={copy} />
+      {items.length > 0 ? (
+        <>
+          <h4 className={styles.sectionTitle}>{copy.updates.list}</h4>
+          <ul className={styles.updateList}>
+            {items.slice(0, 200).map((u, i) => (
+              <li key={`${u.title}-${i}`}>
+                {u.severity === "security" || u.severity ? (
+                  <Badge variant="warn">{u.severity === "security" ? "sécu" : u.severity}</Badge>
+                ) : null}
+                <span>{u.title}</span>
+                {u.kb ? <span className={styles.muted}>{u.kb}</span> : null}
+              </li>
+            ))}
+          </ul>
+        </>
+      ) : null}
+      <ConfirmModal
+        open={Boolean(confirmScope)}
+        title={copy.updates.confirmTitle}
+        icon="mdi:update"
+        message={confirmScope === "all" ? copy.updates.confirmAll : copy.updates.confirmSecurity}
+        confirmLabel={copy.common.confirm}
+        confirmVariant="primary"
+        onConfirm={install}
+        onClose={() => setConfirmScope(null)}
+      />
+    </div>
+  );
+}
+
+// ---------- Software ----------
+
+function SoftwareTab({ copy, canAct, runJob, installed, account }) {
+  const [query, setQuery] = useState("");
+  const [searching, setSearching] = useState(false);
+  const [results, setResults] = useState(null);
+  const [filter, setFilter] = useState("");
+  const [confirm, setConfirm] = useState(null);
+  const [job, setJob] = useState(null);
+
+  const search = async (e) => {
+    e?.preventDefault();
+    if (query.trim().length < 2) return;
+    setSearching(true);
+    const res = await runJob(
+      "software.search",
+      { query: query.trim() },
+      { quiet: true, maxWaitMs: 180000 },
+    );
+    setResults(res?.status === "succeeded" ? res.result || { packages: [] } : null);
+    setSearching(false);
+  };
+
+  const apply = async () => {
+    const { action, pkg } = confirm;
+    setConfirm(null);
+    setJob({
+      status: "queued",
+      label: `${action === "install" ? copy.software.install : copy.software.uninstall} ${pkg.name}`,
+    });
+    const res = await runJob(
+      action === "install" ? "software.install" : "software.uninstall",
+      { id: pkg.id || pkg.name, name: pkg.name, manager: pkg.manager || undefined },
+      { quiet: true, maxWaitMs: 40 * 60 * 1000 },
+    );
+    setJob(res);
+  };
+
+  const installedRows = useMemo(() => {
+    const q = filter.trim().toLowerCase();
+    return (installed || [])
+      .filter((s) => !q || `${s.name} ${s.publisher || ""}`.toLowerCase().includes(q))
+      .slice(0, 500)
+      .map((s, i) => ({ ...s, id: `${s.name}-${s.version}-${i}` }));
+  }, [installed, filter]);
+
+  return (
+    <div className={styles.stack}>
+      {canAct ? (
+        <form className={styles.toolbar} onSubmit={search}>
+          <SearchBox
+            value={query}
+            onChange={setQuery}
+            placeholder={copy.software.searchPlaceholder}
+          />
+          <Btn type="submit" icon="mdi:magnify" disabled={searching || query.trim().length < 2}>
+            {searching ? <Icon icon="mdi:loading" className={styles.spin} /> : null}
+            {copy.software.search}
+          </Btn>
+        </form>
+      ) : null}
+      <JobOutput job={job} copy={copy} />
+      {results ? (
+        <>
+          <h4 className={styles.sectionTitle}>
+            {interpolate(copy.software.results, { manager: results.manager || "-" })}
+          </h4>
+          {results.packages?.length ? (
+            <div className={styles.tableScroll}>
+              <Table
+                columns={[
+                  {
+                    key: "name",
+                    label: copy.software.colName,
+                    render: (p) => (
+                      <span className={styles.nameCell}>
+                        <strong>{p.name}</strong>
+                        {p.id && p.id !== p.name ? (
+                          <span className={styles.muted}>{p.id}</span>
+                        ) : null}
+                      </span>
+                    ),
+                  },
+                  {
+                    key: "version",
+                    label: copy.software.colVersion,
+                    width: 120,
+                    render: (p) => p.version || "-",
+                  },
+                  {
+                    key: "source",
+                    label: copy.software.colSource,
+                    render: (p) => p.source || p.manager,
+                  },
+                  {
+                    key: "actions",
+                    label: "",
+                    width: 120,
+                    render: (p) => (
+                      <Btn
+                        size="sm"
+                        icon="mdi:download"
+                        onClick={() => setConfirm({ action: "install", pkg: p })}
+                      >
+                        {copy.software.install}
+                      </Btn>
+                    ),
+                  },
+                ]}
+                rows={results.packages.map((p, i) => ({
+                  ...p,
+                  id: `${p.manager}-${p.id}-${i}`,
+                  pkgId: p.id,
+                }))}
+              />
+            </div>
+          ) : (
+            <p className={styles.muted}>{copy.software.noResult}</p>
+          )}
+        </>
+      ) : null}
+
+      <h4 className={styles.sectionTitle}>
+        {interpolate(copy.software.installed, { count: installed?.length || 0 })}
+      </h4>
+      <SearchBox value={filter} onChange={setFilter} placeholder={copy.software.filterInstalled} />
+      <div className={styles.tableScroll}>
+        <Table
+          columns={[
+            { key: "name", label: copy.software.colName, render: (s) => <strong>{s.name}</strong> },
+            {
+              key: "version",
+              label: copy.software.colVersion,
+              width: 140,
+              render: (s) => s.version || "-",
+            },
+            {
+              key: "publisher",
+              label: copy.software.colPublisher,
+              render: (s) => s.publisher || s.source || "-",
+            },
+            {
+              key: "actions",
+              label: "",
+              width: 60,
+              render: (s) =>
+                canAct ? (
+                  <BtnIcon
+                    icon="mdi:delete-outline"
+                    variant="danger"
+                    title={copy.software.uninstall}
+                    onClick={() =>
+                      setConfirm({
+                        action: "uninstall",
+                        pkg: {
+                          name: s.name,
+                          id: s.name,
+                          manager: ["dpkg", "rpm"].includes(s.source)
+                            ? undefined
+                            : s.source === "homebrew"
+                              ? "brew"
+                              : s.source === "snap"
+                                ? "snap"
+                                : undefined,
+                        },
+                      })
+                    }
+                  />
+                ) : null,
+            },
+          ]}
+          rows={installedRows}
+        />
+      </div>
+      <ConfirmModal
+        open={Boolean(confirm)}
+        title={
+          confirm
+            ? interpolate(
+                confirm.action === "install"
+                  ? copy.software.confirmInstall
+                  : copy.software.confirmUninstall,
+                {
+                  name: confirm.pkg.name,
+                },
+              )
+            : ""
+        }
+        icon={confirm?.action === "install" ? "mdi:download" : "mdi:delete-outline"}
+        message={
+          confirm
+            ? interpolate(copy.software.confirmMessage, {
+                manager: confirm.pkg.manager || "auto",
+                account,
+              })
+            : ""
+        }
+        confirmLabel={
+          confirm?.action === "install" ? copy.software.install : copy.software.uninstall
+        }
+        confirmVariant={confirm?.action === "install" ? "primary" : "dangerSolid"}
+        onConfirm={apply}
+        onClose={() => setConfirm(null)}
+      />
+    </div>
+  );
+}
+
+// ---------- History ----------
+
+function HistoryTab({ copy, locale, agentId, canAct, refreshKey }) {
+  const [jobs, setJobs] = useState(null);
+  const [open, setOpen] = useState(null);
+
+  const load = useCallback(async () => {
+    try {
+      setJobs(await fetchRmmJobs(agentId, { limit: 100 }));
+    } catch (err) {
+      toast.error(err.message);
+      setJobs([]);
+    }
+  }, [agentId]);
+
+  useEffect(() => {
+    load();
+  }, [load, refreshKey]);
+
+  // Refresh while something is still running.
+  useEffect(() => {
+    if (!jobs?.some((j) => !FINAL.has(j.status))) return undefined;
+    const t = setTimeout(load, 4000);
+    return () => clearTimeout(t);
+  }, [jobs, load]);
+
+  const openJob = async (row) => {
+    try {
+      setOpen(await fetchRmmJob(row.id));
+    } catch (err) {
+      toast.error(err.message);
+    }
+  };
+
+  const cancel = async (job) => {
+    try {
+      await cancelRmmJob(job.id);
+      toast.info(copy.toast.cancelled);
+      load();
+    } catch (err) {
+      toast.error(err.message);
+    }
+  };
+
+  return (
+    <div className={styles.stack}>
+      <div className={styles.toolbar}>
+        <Btn icon="mdi:refresh" variant="secondary" onClick={load}>
+          {copy.history.refresh}
+        </Btn>
+      </div>
+      <div className={styles.tableScroll}>
+        <Table
+          onRowClick={openJob}
+          emptyMessage={copy.history.empty}
+          columns={[
+            {
+              key: "label",
+              label: copy.history.colAction,
+              render: (j) => <strong>{j.label}</strong>,
+            },
+            {
+              key: "status",
+              label: copy.history.colStatus,
+              width: 120,
+              render: (j) => (
+                <Badge variant={STATUS_VARIANT[j.status] || "default"}>
+                  {copy.status[j.status] || j.status}
+                </Badge>
+              ),
+            },
+            {
+              key: "created_by_name",
+              label: copy.history.colBy,
+              render: (j) => j.created_by_name || "-",
+            },
+            {
+              key: "created_at",
+              label: copy.history.colDate,
+              width: 170,
+              render: (j) => formatDate(j.created_at, locale),
+            },
+            {
+              key: "duration",
+              label: copy.history.colDuration,
+              width: 90,
+              render: (j) =>
+                durationSeconds(j) == null
+                  ? "-"
+                  : interpolate(copy.common.seconds, { n: durationSeconds(j) }),
+            },
+            {
+              key: "actions",
+              label: "",
+              width: 90,
+              render: (j) =>
+                canAct && j.status === "queued" ? (
+                  <span onClick={(e) => e.stopPropagation()} role="presentation">
+                    <Btn size="sm" variant="ghost" onClick={() => cancel(j)}>
+                      {copy.history.cancel}
+                    </Btn>
+                  </span>
+                ) : null,
+            },
+          ]}
+          rows={jobs || []}
+        />
+      </div>
+      <Modal
+        open={Boolean(open)}
+        onClose={() => setOpen(null)}
+        title={open?.label}
+        icon="mdi:console"
+        width="860px"
+      >
+        {open ? (
+          <>
+            <p className={styles.muted}>
+              {open.created_by_name || "-"} · {formatDate(open.created_at, locale)}
+            </p>
+            {open.kind === "script" && open.payload?.body ? (
+              <pre className={`${styles.pre} ${styles.preCode}`}>{open.payload.body}</pre>
+            ) : null}
+            <JobOutput job={open} copy={copy} />
+          </>
+        ) : null}
+      </Modal>
+    </div>
+  );
+}
+
+// ---------- Panel ----------
+
+/**
+ * Remote actions on an RMM-managed computer or server (Windows, Linux, macOS).
+ * @param {{ agent: { id, platform, agent_version, online, hostname }, inventory: object }} props
+ */
+export default function RmmActionsPanel({ agent, inventory }) {
+  const locale = useAppLocale();
+  const copy = useMemo(() => getRmmActionsCopy(locale), [locale]);
+  const canRemote = useCan("rmm.remote_actions");
+  const [tab, setTab] = useState("scripts");
+  const [powerAction, setPowerAction] = useState(null);
+  const [powerDelay, setPowerDelay] = useState(60);
+  const [powerMessage, setPowerMessage] = useState("");
+  const [historyKey, setHistoryKey] = useState(0);
+  const platform = agent?.platform || inventory?.platform || "windows";
+  const supported = versionAtLeast(agent?.agent_version, MIN_AGENT_VERSION_FOR_ACTIONS);
+  const canAct = canRemote && supported;
+  const account = platform === "windows" ? copy.accountWindows : copy.accountUnix;
+  const runJobRaw = useJobRunner(agent?.id, copy);
+  const runJob = useCallback(
+    async (...args) => {
+      const result = await runJobRaw(...args);
+      setHistoryKey((k) => k + 1);
+      return result;
+    },
+    [runJobRaw],
+  );
+
+  const power = async () => {
+    const action = powerAction;
+    setPowerAction(null);
+    await runJob("power", {
+      action,
+      delaySeconds: Number(powerDelay),
+      message: powerMessage || undefined,
+    });
+  };
+
+  const tabs = [
+    { key: "scripts", label: copy.tabs.scripts, icon: "mdi:script-text-outline" },
+    { key: "services", label: copy.tabs.services, icon: "mdi:cogs" },
+    { key: "processes", label: copy.tabs.processes, icon: "mdi:chip" },
+    { key: "updates", label: copy.tabs.updates, icon: "mdi:update" },
+    { key: "software", label: copy.tabs.software, icon: "mdi:package-variant" },
+    { key: "history", label: copy.tabs.history, icon: "mdi:history" },
+  ];
+
+  return (
+    <section className={styles.panel}>
+      <header className={styles.header}>
+        <div>
+          <h3 className={styles.title}>
+            <Icon icon="mdi:remote-desktop" aria-hidden /> {copy.title}
+          </h3>
+          <p className={styles.muted}>{interpolate(copy.subtitle, { account })}</p>
+        </div>
+        {canAct ? (
+          <div className={styles.toolbar}>
+            <Btn icon="mdi:restart" variant="secondary" onClick={() => setPowerAction("reboot")}>
+              {copy.power.reboot}
+            </Btn>
+            <Btn icon="mdi:power" variant="secondary" onClick={() => setPowerAction("shutdown")}>
+              {copy.power.shutdown}
+            </Btn>
+          </div>
+        ) : null}
+      </header>
+
+      {!supported ? (
+        <p className={styles.banner}>
+          <Icon icon="mdi:update" aria-hidden />
+          {interpolate(copy.banner.tooOld, {
+            version: agent?.agent_version || "?",
+            min: MIN_AGENT_VERSION_FOR_ACTIONS,
+          })}
+        </p>
+      ) : !canRemote ? (
+        <p className={styles.banner}>
+          <Icon icon="mdi:lock-outline" aria-hidden />
+          {copy.banner.noPermission}
+        </p>
+      ) : agent?.online === false ? (
+        <p className={styles.banner}>
+          <Icon icon="mdi:lan-disconnect" aria-hidden />
+          {copy.banner.offline}
+        </p>
+      ) : null}
+
+      <SubTabs items={tabs} active={tab} onChange={setTab} />
+
+      <div className={styles.body}>
+        {tab === "scripts" ? (
+          <ScriptsTab
+            copy={copy}
+            platform={platform}
+            canAct={canAct}
+            runJob={runJob}
+            account={account}
+            hostname={agent?.hostname || inventory?.hostname || "?"}
+          />
+        ) : null}
+        {tab === "services" ? (
+          <ServicesTab
+            copy={copy}
+            platform={platform}
+            canAct={canAct}
+            runJob={supported ? runJob : async () => null}
+          />
+        ) : null}
+        {tab === "processes" ? (
+          <ProcessesTab
+            copy={copy}
+            canAct={canAct}
+            runJob={supported ? runJob : async () => null}
+          />
+        ) : null}
+        {tab === "updates" ? (
+          <UpdatesTab
+            copy={copy}
+            locale={locale}
+            platform={platform}
+            canAct={canAct}
+            runJob={runJob}
+            updates={inventory?.updates}
+            collectedAt={inventory?.collectedAt}
+          />
+        ) : null}
+        {tab === "software" ? (
+          <SoftwareTab
+            copy={copy}
+            canAct={canAct}
+            runJob={runJob}
+            installed={inventory?.software || []}
+            account={account}
+          />
+        ) : null}
+        {tab === "history" ? (
+          <HistoryTab
+            copy={copy}
+            locale={locale}
+            agentId={agent?.id}
+            canAct={canAct}
+            refreshKey={historyKey}
+          />
+        ) : null}
+      </div>
+
+      <Modal
+        open={Boolean(powerAction)}
+        onClose={() => setPowerAction(null)}
+        title={interpolate(copy.power.title, {
+          action: powerAction === "shutdown" ? copy.power.shutdown : copy.power.reboot,
+        })}
+        icon={powerAction === "shutdown" ? "mdi:power" : "mdi:restart"}
+        width="480px"
+        footer={
+          <>
+            <Btn variant="secondary" onClick={() => setPowerAction(null)}>
+              {copy.common.cancel}
+            </Btn>
+            <Btn
+              variant="dangerSolid"
+              icon={powerAction === "shutdown" ? "mdi:power" : "mdi:restart"}
+              onClick={power}
+            >
+              {powerAction === "shutdown" ? copy.power.shutdown : copy.power.reboot}
+            </Btn>
+          </>
+        }
+      >
+        <p className={styles.muted}>
+          {interpolate(copy.power.message, {
+            verb: powerAction === "shutdown" ? copy.power.verbShutdown : copy.power.verbReboot,
+          })}
+        </p>
+        <FormGrid cols={1}>
+          <Field label={copy.power.delay}>
+            <Select value={powerDelay} onChange={(e) => setPowerDelay(e.target.value)}>
+              <option value={0}>{copy.power.delayNow}</option>
+              {[1, 5, 15, 30, 60].map((n) => (
+                <option key={n} value={n * 60}>
+                  {interpolate(copy.power.delayMinutes, { n })}
+                </option>
+              ))}
+            </Select>
+          </Field>
+          <Field label={copy.power.userMessage}>
+            <Input
+              value={powerMessage}
+              maxLength={200}
+              onChange={(e) => setPowerMessage(e.target.value)}
+            />
+          </Field>
+        </FormGrid>
+      </Modal>
+    </section>
+  );
+}

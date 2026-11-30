@@ -31,6 +31,7 @@ export async function logRmmAgentEquipmentActivity(
     details = {},
     userId = null,
     userName = "Agent RMM",
+    equipmentFamily = "ordinateurs",
   },
 ) {
   if (!clientId || !equipmentName || !action) return;
@@ -40,7 +41,7 @@ export async function logRmmAgentEquipmentActivity(
      VALUES ($1, $2, $3, $4, $5, $6, $7, $8)`,
     [
       clientId,
-      "ordinateurs",
+      equipmentFamily === "serveurs" ? "serveurs" : "ordinateurs",
       equipmentName,
       equipmentId,
       userId || null,

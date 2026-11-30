@@ -4,7 +4,7 @@ using System.Text.Json.Serialization;
 namespace VeritasAgent.Models;
 
 /// <summary>Accepts JSON string or number as string (Postgres ids often serialize as numbers).</summary>
-internal sealed class FlexibleStringConverter : JsonConverter<string?>
+public sealed class FlexibleStringConverter : JsonConverter<string?>
 {
     public override string? Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
     {

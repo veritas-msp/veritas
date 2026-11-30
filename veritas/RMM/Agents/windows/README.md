@@ -1,6 +1,6 @@
 # Veritas Agent — Windows (native service)
 
-Native RMM agent for Veritas: **Windows Service** (.NET), packaged as a single **MSI**.
+Native RMM agent for Veritas: **Windows Service** (.NET), packaged as a single **MSI**. Linux and macOS: see `../unix` and `../README.md`.
 
 ## Layout
 
@@ -40,7 +40,7 @@ Requirements: .NET SDK 10+, WiX Toolset 3.11+.
 
 ```powershell
 cd veritas/RMM/Agents/windows
-.\build.ps1 -Version 1.0.0
+.\build.ps1            # version from ..\VERSION
 ```
 
 Or from the backend:
@@ -66,4 +66,11 @@ On first start, the service migrates `%ProgramData%\VeritasAgent\config.json` in
 
 ## Self-update
 
-Heartbeat responses include `latestAgentVersion`. When newer than the running build, the agent downloads `GET /api/rmm/agent/update/windows/msi` (Bearer agent secret) and runs a silent MSI upgrade.
+The version comes from `RMM/Agents/VERSION`; `build.ps1` writes `dist/manifest.json` (version + SHA-256).
+Heartbeat / command responses include `latestAgentVersion` and `latestPackageSha256`. When newer than
+the running build, the agent downloads `GET /api/rmm/agent/update/windows/x64` (Bearer agent secret),
+checks the SHA-256 and runs a silent MSI upgrade; the outcome is reported on the next start.
+Agents ≤ 1.0.16 still use `GET /api/rmm/agent/update/windows/msi`.
+
+The service shares its protocol and update logic with the Linux / macOS agents
+(`../core/VeritasAgent.Core`, see `../README.md`).

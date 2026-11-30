@@ -1,0 +1,390 @@
+using System.Runtime.InteropServices;
+using System.ServiceProcess;
+using System.Text;
+using Microsoft.Win32;
+using VeritasAgent.Models;
+
+namespace VeritasAgent.Services;
+
+/// <summary>Remote actions on Windows: services, power, Windows Update, winget.</summary>
+internal sealed class WindowsPlatformActions : IPlatformActions
+{
+    private static readonly string System32 = Environment.SystemDirectory;
+    private readonly ILogger<WindowsPlatformActions> _logger;
+
+    public WindowsPlatformActions(ILogger<WindowsPlatformActions> logger)
+    {
+        _logger = logger;
+    }
+
+    public IReadOnlyCollection<string> Shells { get; } = ["powershell", "cmd"];
+
+    public ScriptLaunch PrepareScript(string shell, string scriptPath) => shell switch
+    {
+        "cmd" => new ScriptLaunch(Path.Combine(System32, "cmd.exe"), ["/d", "/c", scriptPath]),
+        _ => new ScriptLaunch(Path.Combine(System32, @"WindowsPowerShell\v1.0\powershell.exe"),
+            ["-NoLogo", "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-File", scriptPath])
+    };
+
+    // ---------- services ----------
+
+    public Task<JobResult> ListServicesAsync(CancellationToken ct)
+    {
+        var list = new List<Dictionary<string, object?>>();
+        foreach (var sc in ServiceController.GetServices())
+        {
+            using (sc)
+            {
+                try
+                {
+                    list.Add(new Dictionary<string, object?>
+                    {
+                        ["name"] = sc.ServiceName,
+                        ["displayName"] = sc.DisplayName,
+                        ["status"] = sc.Status switch
+                        {
+                            ServiceControllerStatus.Running => "running",
+                            ServiceControllerStatus.Stopped => "stopped",
+                            ServiceControllerStatus.Paused => "paused",
+                            _ => sc.Status.ToString().ToLowerInvariant()
+                        },
+                        ["startType"] = sc.StartType switch
+                        {
+                            ServiceStartMode.Automatic => "auto",
+                            ServiceStartMode.Manual => "manual",
+                            ServiceStartMode.Disabled => "disabled",
+                            _ => sc.StartType.ToString().ToLowerInvariant()
+                        },
+                        ["canStop"] = sc.CanStop
+                    });
+                }
+                catch
+                {
+                    // service removed meanwhile
+                }
+            }
+        }
+        var sorted = list.OrderBy(s => s["displayName"] as string, StringComparer.OrdinalIgnoreCase).ToList();
+        return Task.FromResult(JobResult.Ok(result: new Dictionary<string, object?> { ["services"] = sorted }));
+    }
+
+    public async Task<JobResult> ControlServiceAsync(string name, string action, CancellationToken ct)
+    {
+        if (string.Equals(name, AgentConstants.ServiceName, StringComparison.OrdinalIgnoreCase) && action != "start")
+            return JobResult.Fail("The Veritas agent cannot stop itself remotely");
+        try
+        {
+            using var sc = new ServiceController(name);
+            var wait = TimeSpan.FromSeconds(60);
+            _ = sc.Status; // throws if the service does not exist
+            if (action is "stop" or "restart")
+            {
+                if (sc.Status != ServiceControllerStatus.Stopped)
+                {
+                    sc.Stop(stopDependentServices: true);
+                    await Task.Run(() => sc.WaitForStatus(ServiceControllerStatus.Stopped, wait), ct);
+                }
+            }
+            if (action is "start" or "restart")
+            {
+                sc.Refresh();
+                if (sc.Status != ServiceControllerStatus.Running)
+                {
+                    sc.Start();
+                    await Task.Run(() => sc.WaitForStatus(ServiceControllerStatus.Running, wait), ct);
+                }
+            }
+            sc.Refresh();
+            return JobResult.Ok($"{sc.DisplayName} ({name}) : {sc.Status}");
+        }
+        catch (InvalidOperationException ex)
+        {
+            return JobResult.Fail($"{name}: {ex.InnerException?.Message ?? ex.Message}");
+        }
+        catch (System.ServiceProcess.TimeoutException)
+        {
+            return JobResult.Fail($"{name}: no answer within 60 s");
+        }
+    }
+
+    // ---------- power ----------
+
+    public async Task<JobResult> PowerAsync(string action, int delaySeconds, string? message, CancellationToken ct)
+    {
+        var args = new List<string> { action == "shutdown" ? "/s" : "/r", "/t", Math.Clamp(delaySeconds, 0, 3600).ToString(), "/d", "p:0:0" };
+        // Planned maintenance; the message is shown to the signed-in user.
+        args.Add("/c");
+        args.Add(string.IsNullOrWhiteSpace(message)
+            ? (action == "shutdown" ? "Arrêt demandé par votre support informatique." : "Redémarrage demandé par votre support informatique.")
+            : message);
+        if (delaySeconds == 0) args.Add("/f");
+        var outcome = await ProcessRunner.RunAsync(Path.Combine(System32, "shutdown.exe"), args, TimeSpan.FromSeconds(30), ct);
+        var result = JobResult.FromProcess(outcome, "shutdown.exe");
+        if (result.Status == "succeeded")
+            result.Output = action == "shutdown" ? $"Shutdown in {delaySeconds}s" : $"Reboot in {delaySeconds}s";
+        return result;
+    }
+
+    // ---------- Windows Update ----------
+
+    public Task<JobResult> InstallUpdatesAsync(string scope, string reboot, TimeSpan timeout, CancellationToken ct)
+    {
+        var tcs = new TaskCompletionSource<JobResult>(TaskCreationOptions.RunContinuationsAsynchronously);
+        var thread = new Thread(() =>
+        {
+            try { tcs.TrySetResult(InstallUpdatesCore(scope, reboot)); }
+            catch (Exception ex) { tcs.TrySetResult(JobResult.Fail($"Windows Update: {ex.Message}")); }
+        })
+        { IsBackground = true, Name = "VeritasWuaInstall" };
+        thread.SetApartmentState(ApartmentState.STA);
+        thread.Start();
+        return tcs.Task.WaitAsync(timeout, ct).ContinueWith(t =>
+            t.IsCompletedSuccessfully ? t.Result : JobResult.Fail("Windows Update: still installing when the time limit was reached (it keeps going in the background)"),
+            TaskScheduler.Default);
+    }
+
+    private JobResult InstallUpdatesCore(string scope, string reboot)
+    {
+        var log = new StringBuilder();
+        var sessionType = Type.GetTypeFromProgID("Microsoft.Update.Session") ?? throw new InvalidOperationException("Windows Update Agent unavailable");
+        dynamic session = Activator.CreateInstance(sessionType)!;
+        try
+        {
+            session.ClientApplicationID = "Veritas Agent";
+            dynamic searcher = session.CreateUpdateSearcher();
+            dynamic search = searcher.Search("IsInstalled=0 and IsHidden=0 and Type='Software'");
+            dynamic found = search.Updates;
+            var collectionType = Type.GetTypeFromProgID("Microsoft.Update.UpdateColl")!;
+            dynamic toInstall = Activator.CreateInstance(collectionType)!;
+
+            int count = found.Count;
+            for (var i = 0; i < count; i++)
+            {
+                dynamic u = found.Item(i);
+                string title = u.Title;
+                if (scope == "security" && !IsSecurityUpdate(u))
+                    continue;
+                try { if (!(bool)u.EulaAccepted) u.AcceptEula(); } catch { /* ignore */ }
+                toInstall.Add(u);
+                log.AppendLine($"+ {title}");
+            }
+
+            int selected = toInstall.Count;
+            if (selected == 0)
+                return JobResult.Ok(scope == "security" ? "No pending security update." : "No pending update.",
+                    new Dictionary<string, object?> { ["installed"] = 0, ["rebootRequired"] = false });
+
+            log.AppendLine($"Downloading {selected} update(s)…");
+            dynamic downloader = session.CreateUpdateDownloader();
+            downloader.Updates = toInstall;
+            downloader.Download();
+
+            log.AppendLine("Installing…");
+            dynamic installer = session.CreateUpdateInstaller();
+            installer.Updates = toInstall;
+            dynamic installResult = installer.Install();
+            int resultCode = installResult.ResultCode; // 2 = succeeded, 3 = succeeded with errors, 4 = failed
+            bool rebootRequired = installResult.RebootRequired;
+
+            var installed = 0;
+            var failed = 0;
+            for (var i = 0; i < selected; i++)
+            {
+                dynamic r = installResult.GetUpdateResult(i);
+                int code = r.ResultCode;
+                string title = toInstall.Item(i).Title;
+                if (code is 2 or 3) installed++; else failed++;
+                log.AppendLine($"{(code is 2 or 3 ? "OK  " : "FAIL")} {title}" + (code is 2 or 3 ? "" : $" (HRESULT 0x{(int)r.HResult:X8})"));
+            }
+            log.AppendLine(rebootRequired ? "A reboot is required to finish." : "No reboot required.");
+
+            if (rebootRequired && reboot == "if_required")
+            {
+                ProcessRunner.RunAsync(Path.Combine(System32, "shutdown.exe"),
+                    ["/r", "/t", "300", "/d", "p:2:17", "/c", "Redémarrage dans 5 minutes pour terminer les mises à jour Windows (support informatique)."],
+                    TimeSpan.FromSeconds(30), CancellationToken.None).GetAwaiter().GetResult();
+                log.AppendLine("Reboot scheduled in 5 minutes.");
+            }
+
+            var data = new Dictionary<string, object?> { ["installed"] = installed, ["failed"] = failed, ["rebootRequired"] = rebootRequired };
+            return failed == 0 && resultCode is 2 or 3
+                ? JobResult.Ok(log.ToString(), data)
+                : new JobResult { Status = installed > 0 ? "succeeded" : "failed", Output = log.ToString(), Result = data, Error = failed > 0 ? $"{failed} update(s) failed" : null };
+        }
+        finally
+        {
+            if (Marshal.IsComObject(session))
+            {
+                try { Marshal.FinalReleaseComObject(session); } catch { /* ignore */ }
+            }
+        }
+    }
+
+    private static bool IsSecurityUpdate(dynamic update)
+    {
+        try
+        {
+            string? severity = update.MsrcSeverity;
+            if (!string.IsNullOrWhiteSpace(severity)) return true;
+        }
+        catch { /* ignore */ }
+        try
+        {
+            dynamic cats = update.Categories;
+            int n = cats.Count;
+            for (var i = 0; i < n; i++)
+            {
+                string name = cats.Item(i).Name;
+                if (name is "Security Updates" or "Critical Updates" or "Definition Updates" or "Mises à jour de la sécurité" or "Mises à jour critiques")
+                    return true;
+            }
+        }
+        catch { /* ignore */ }
+        return false;
+    }
+
+    // ---------- software (winget, registry fallback) ----------
+
+    /// <summary>winget.exe as SYSTEM: not on PATH, it lives in the App Installer package folder.</summary>
+    private static string? FindWinget()
+    {
+        // Interactive / non-SYSTEM context (diagnostics): the per-user execution alias.
+        var alias = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), @"Microsoft\WindowsApps\winget.exe");
+        try
+        {
+            var root = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), "WindowsApps");
+            var arch = RuntimeInformation.OSArchitecture == Architecture.Arm64 ? "arm64" : "x64";
+            return Directory.EnumerateDirectories(root, $"Microsoft.DesktopAppInstaller_*_{arch}__8wekyb3d8bbwe")
+                .Select(d => Path.Combine(d, "winget.exe"))
+                .Where(File.Exists)
+                .OrderByDescending(p => p, StringComparer.OrdinalIgnoreCase)
+                .FirstOrDefault() ?? (File.Exists(alias) ? alias : null);
+        }
+        catch
+        {
+            return File.Exists(alias) ? alias : null;
+        }
+    }
+
+    private static readonly string[] WingetCommon = ["--accept-source-agreements", "--disable-interactivity"];
+
+    public async Task<JobResult> SearchSoftwareAsync(string query, CancellationToken ct)
+    {
+        var winget = FindWinget();
+        if (winget is null) return JobResult.Fail(WingetMissing);
+        var outcome = await ProcessRunner.RunAsync(winget, ["search", "--query", query, "--count", "40", .. WingetCommon],
+            TimeSpan.FromSeconds(90), ct, environment: Utf8Env);
+        if (outcome.TimedOut || outcome.StartError is not null)
+            return JobResult.FromProcess(outcome, "winget search");
+        var items = ParseWingetTable(outcome.Output)
+            .Select(r => new Dictionary<string, object?>
+            {
+                ["name"] = r.GetValueOrDefault("Name"),
+                ["id"] = r.GetValueOrDefault("Id"),
+                ["version"] = r.GetValueOrDefault("Version"),
+                ["source"] = r.GetValueOrDefault("Source") ?? "winget",
+                ["manager"] = "winget"
+            })
+            .Where(r => !string.IsNullOrWhiteSpace(r["id"] as string))
+            .ToList();
+        return JobResult.Ok(result: new Dictionary<string, object?> { ["packages"] = items, ["manager"] = "winget" });
+    }
+
+    public async Task<JobResult> InstallSoftwareAsync(string id, string? manager, TimeSpan timeout, CancellationToken ct)
+    {
+        var winget = FindWinget();
+        if (winget is null) return JobResult.Fail(WingetMissing);
+        var outcome = await ProcessRunner.RunAsync(winget,
+            ["install", "--id", id, "--exact", "--silent", "--scope", "machine", "--accept-package-agreements", .. WingetCommon],
+            timeout, ct, environment: Utf8Env);
+        // 0x8A15002B: already installed and up to date.
+        return JobResult.FromProcess(outcome, "winget install", unchecked((int)0x8A15002B));
+    }
+
+    public async Task<JobResult> UninstallSoftwareAsync(string id, string? manager, TimeSpan timeout, CancellationToken ct)
+    {
+        var winget = FindWinget();
+        if (winget is not null)
+        {
+            var byId = await ProcessRunner.RunAsync(winget,
+                ["uninstall", "--id", id, "--exact", "--silent", .. WingetCommon], timeout, ct, environment: Utf8Env);
+            if (byId.ExitCode == 0) return JobResult.Ok(byId.Output);
+            var byName = await ProcessRunner.RunAsync(winget,
+                ["uninstall", "--name", id, "--exact", "--silent", .. WingetCommon], timeout, ct, environment: Utf8Env);
+            if (byName.ExitCode == 0) return JobResult.Ok(byName.Output);
+        }
+        // Not a winget package: use the program's own uninstaller (quiet when available).
+        return await UninstallFromRegistryAsync(id, timeout, ct);
+    }
+
+    private static async Task<JobResult> UninstallFromRegistryAsync(string displayName, TimeSpan timeout, CancellationToken ct)
+    {
+        const string uninstallKey = @"SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall";
+        foreach (var view in new[] { RegistryView.Registry64, RegistryView.Registry32 })
+        {
+            using var hklm = RegistryKey.OpenBaseKey(RegistryHive.LocalMachine, view);
+            using var root = hklm.OpenSubKey(uninstallKey);
+            if (root is null) continue;
+            foreach (var sub in root.GetSubKeyNames())
+            {
+                using var key = root.OpenSubKey(sub);
+                var name = key?.GetValue("DisplayName") as string;
+                if (!string.Equals(name?.Trim(), displayName.Trim(), StringComparison.OrdinalIgnoreCase)) continue;
+
+                // MSI product: msiexec /x {GUID} /qn.
+                if (key!.GetValue("WindowsInstaller") is int wi && wi == 1 && sub.StartsWith('{'))
+                {
+                    var msi = await ProcessRunner.RunAsync(Path.Combine(System32, "msiexec.exe"),
+                        ["/x", sub, "/qn", "/norestart"], timeout, ct);
+                    return JobResult.FromProcess(msi, "msiexec /x", 3010, 1641);
+                }
+                var quiet = key.GetValue("QuietUninstallString") as string;
+                if (string.IsNullOrWhiteSpace(quiet))
+                    return JobResult.Fail($"{name} has no silent uninstaller: uninstall it with a script (vendor switches such as /S or /quiet).");
+                var outcome = await ProcessRunner.RunAsync(Path.Combine(System32, "cmd.exe"), ["/d", "/c", quiet], timeout, ct);
+                return JobResult.FromProcess(outcome, "uninstaller", 3010, 1641);
+            }
+        }
+        return JobResult.Fail($"'{displayName}' not found among installed programs");
+    }
+
+    private const string WingetMissing =
+        "winget is not available on this machine (App Installer missing — Windows Server 2019 and earlier, LTSC). Install software with a script instead.";
+
+    private static readonly Dictionary<string, string> Utf8Env = new() { ["DOTNET_SYSTEM_CONSOLE_ALLOW_ANSI_COLOR_REDIRECTION"] = "0" };
+
+    /// <summary>Parses winget's fixed-width table using the header columns.</summary>
+    internal static List<Dictionary<string, string>> ParseWingetTable(string output)
+    {
+        var rows = new List<Dictionary<string, string>>();
+        var lines = output.Replace("\r", "").Split('\n')
+            .Select(l => l.Contains('\b') ? l[(l.LastIndexOf('\b') + 1)..] : l) // progress spinner
+            .ToList();
+        var sep = lines.FindIndex(l => l.Trim().Length > 10 && l.Trim().All(c => c == '-'));
+        if (sep < 1) return rows;
+        var header = lines[sep - 1];
+        var names = new List<(string name, int start)>();
+        var i = 0;
+        while (i < header.Length)
+        {
+            while (i < header.Length && header[i] == ' ') i++;
+            var start = i;
+            while (i < header.Length && header[i] != ' ') i++;
+            if (i > start) names.Add((header[start..i], start));
+        }
+        foreach (var line in lines.Skip(sep + 1))
+        {
+            if (string.IsNullOrWhiteSpace(line)) continue;
+            var row = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+            for (var c = 0; c < names.Count; c++)
+            {
+                var s = names[c].start;
+                if (s >= line.Length) break;
+                var e = c + 1 < names.Count ? Math.Min(names[c + 1].start, line.Length) : line.Length;
+                row[names[c].name] = line[s..e].Trim();
+            }
+            rows.Add(row);
+        }
+        return rows;
+    }
+}

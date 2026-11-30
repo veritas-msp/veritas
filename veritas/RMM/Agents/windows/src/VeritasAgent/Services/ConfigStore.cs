@@ -7,7 +7,7 @@ using VeritasAgent.Models;
 
 namespace VeritasAgent.Services;
 
-public sealed class ConfigStore
+public sealed class ConfigStore : IAgentConfigStore
 {
     private static readonly JsonSerializerOptions JsonOptions = new()
     {

@@ -85,7 +85,9 @@ html:is([data-skin="olive"], [data-skin="miami"], [data-skin="xp"])
     [class*="chip"]
   ):not([class*="Pill"]):not([class*="pill"]):not([class*="Icon"]):not([class*="icon"]):not(
     [class*="Avatar"]
-  ):not([class*="StatusDot"]):not([class*="InputWrap__"]):not([class*="fieldShell__"]) {
+  ):not([class*="StatusDot"]):not([class*="InputWrap__"]):not([class*="fieldShell__"]):not(
+    [class*="tooltipWrapper__"]
+  ) {
   background-color: var(--msp-surface) !important;
   color: var(--msp-text) !important;
 }

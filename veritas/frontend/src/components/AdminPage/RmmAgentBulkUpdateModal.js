@@ -7,7 +7,8 @@ import styles from "./AdminRmm.module.css";
 
 export function agentNeedsManualUpdate(agent, latestVersion) {
   if (!agent || agent.update_requested_at) return false;
-  const latest = latestVersion || agent.latest_agent_version;
+  // Each platform has its own package: the agent's own target wins over the global hint.
+  const latest = agent.latest_agent_version || latestVersion;
   if (!latest) return true;
   const current = agent.agent_version;
   if (!current) return true;
@@ -219,7 +220,9 @@ export default function RmmAgentBulkUpdateModal({
                   {(agent.client_name || "—") +
                     " · " +
                     (agent.agent_version || "?") +
-                    (latestVersion ? ` → ${latestVersion}` : "")}
+                    (agent.latest_agent_version || latestVersion
+                      ? ` → ${agent.latest_agent_version || latestVersion}`
+                      : "")}
                 </span>
               </li>
             ))}
