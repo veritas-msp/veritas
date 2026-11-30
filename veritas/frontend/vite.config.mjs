@@ -98,6 +98,14 @@ export default defineConfig({
       },
     }),
   ],
+  resolve: {
+    alias: [
+      // One moment instance for the whole app: the ESM build, which the locale files in
+      // moment/dist/locale register on. With the UMD build the locales landed on another
+      // copy and the planning stayed in English.
+      { find: /^moment$/, replacement: "moment/dist/moment.js" },
+    ],
+  },
   server: {
     port: 3000,
     strictPort: true,
