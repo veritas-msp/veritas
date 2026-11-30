@@ -123,13 +123,15 @@ function formatSlaRemainingLabel(remainingMs) {
   const days = Math.floor(totalMinutes / (60 * 24));
   const hours = Math.floor((totalMinutes % (60 * 24)) / 60);
   const minutes = totalMinutes % 60;
+  // A "+" marks time past the deadline, so an overrun never reads like time left.
+  const sign = overdue ? "+" : "";
   if (days > 0) {
-    return hours > 0 ? `${days}j${hours}h` : `${days}j`;
+    return hours > 0 ? `${sign}${days}j${hours}h` : `${sign}${days}j`;
   }
   if (hours > 0) {
-    return minutes > 0 ? `${hours}h${String(minutes).padStart(2, "0")}` : `${hours}h`;
+    return minutes > 0 ? `${sign}${hours}h${String(minutes).padStart(2, "0")}` : `${sign}${hours}h`;
   }
-  return `${totalMinutes}m`;
+  return `${sign}${totalMinutes}m`;
 }
 function normalizeTicketStatus(status) {
   const value = String(status || "").toLowerCase();

@@ -185,6 +185,7 @@ import SuggestionAutocomplete from "../shared/SuggestionAutocomplete/SuggestionA
 import { ATTACHMENT_ACCEPT } from "./ticketAttachmentAccept";
 import { AddIcon, CloseIcon } from "../Misc/Icons/AppIcons";
 import { askConfirm } from "../Misc/PromptDialog/askText";
+import { getTicketNavNeighbors } from "../../utils/ticketNavList";
 const CONTRACT_FACT_STATUS_CLASS = {
   active: fs.contractFact_active,
   expiring: fs.contractFact_expiring,
@@ -1420,6 +1421,27 @@ export default function TicketDetailPage({ onNavigate, ticketData, onTicketNavFa
   }, [ticket, ticketData?.fromPage, ticketData?.ticketFamily]);
   const showRandomMode = canRandomMode && !isSalesTicketDetail;
   const ticketsListDocType = isSalesTicketDetail ? "TicketSales" : "Ticket";
+  const ticketNav = useMemo(
+    () =>
+      ticketData?.ticketId || urlTicketId
+        ? getTicketNavNeighbors(
+            ticketData?.ticketId || urlTicketId,
+            isSalesTicketDetail ? "sales" : "support",
+          )
+        : null,
+    [ticketData?.ticketId, urlTicketId, isSalesTicketDetail],
+  );
+  const goToNavTicket = useCallback(
+    (target) => {
+      if (!target?.id) return;
+      onNavigate?.(
+        isSalesTicketDetail ? "TicketSalesDetail" : "TicketDetail",
+        { ticketId: target.id, ticketNumber: target.ticketNumber, title: target.title },
+        { closeCurrent: true },
+      );
+    },
+    [onNavigate, isSalesTicketDetail],
+  );
   const salesFormData = useMemo(
     () => ticket?.sales_form_data || ticket?.salesFormData || null,
     [ticket],
@@ -2497,6 +2519,9 @@ export default function TicketDetailPage({ onNavigate, ticketData, onTicketNavFa
     }
     await submitConversationUpdate(selectedSubmitAction);
   };
+  const footerSubmitRef = useRef(null);
+  footerSubmitRef.current =
+    isReadOnly || submittingStatus !== "" ? null : () => handleFooterSubmit();
   const handleRandomTicketClick = async (event) => {
     if (isSalesTicketDetail) return;
     if (event.shiftKey || playMode) {
@@ -2793,6 +2818,12 @@ export default function TicketDetailPage({ onNavigate, ticketData, onTicketNavFa
   );
   const handleCommentEditorKeyDown = useCallback(
     (event) => {
+      // Ctrl+Entrée (Cmd+Entrée sur Mac) envoie la réponse, comme dans les outils de ticketing.
+      if ((event.ctrlKey || event.metaKey) && event.key === "Enter" && !mentionMenu) {
+        event.preventDefault();
+        footerSubmitRef.current?.();
+        return;
+      }
       if (!mentionMenu) return;
       const items = mentionMenu.items || [];
       if (event.key === "Escape") {
@@ -6164,6 +6195,33 @@ export default function TicketDetailPage({ onNavigate, ticketData, onTicketNavFa
       </div>
 
       <div className={styles.ticketHeaderRight}>
+        {ticketNav ? (
+          <div className={styles.ticketNavGroup} aria-label={copy.header.navAria}>
+            <button
+              type="button"
+              className={styles.ticketHeaderIconBtn}
+              onClick={() => goToNavTicket(ticketNav.prev)}
+              disabled={!ticketNav.prev}
+              title={copy.header.navPrev}
+              aria-label={copy.header.navPrev}
+            >
+              <Icon icon="mdi:chevron-left" aria-hidden />
+            </button>
+            <span className={styles.ticketNavPos}>
+              {ticketNav.index + 1} / {ticketNav.total}
+            </span>
+            <button
+              type="button"
+              className={styles.ticketHeaderIconBtn}
+              onClick={() => goToNavTicket(ticketNav.next)}
+              disabled={!ticketNav.next}
+              title={copy.header.navNext}
+              aria-label={copy.header.navNext}
+            >
+              <Icon icon="mdi:chevron-right" aria-hidden />
+            </button>
+          </div>
+        ) : null}
         {ticket && sortedSideConversations.length > 0 ? (
           <div className={styles.ticketHeaderTools} aria-label={copy.header.sideConversationsAria}>
             {sortedSideConversations.slice(0, 3).map((conv) => (
@@ -8957,7 +9015,7 @@ export default function TicketDetailPage({ onNavigate, ticketData, onTicketNavFa
                           onClick={runMacro}
                           disabled={!macroSelection || isReadOnly}
                         >
-                          Apply
+                          {copy.footer.apply}
                         </button>
                       </div>
                     ) : null}
@@ -9048,6 +9106,7 @@ export default function TicketDetailPage({ onNavigate, ticketData, onTicketNavFa
                         <button
                           type="button"
                           className={styles.footerSubmitBtn}
+                          title={copy.footer.sendShortcut}
                           onClick={handleFooterSubmit}
                           disabled={isReadOnly || submittingStatus !== ""}
                         >

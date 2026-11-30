@@ -112,6 +112,8 @@ export default function useResizableTableColumns({
   storageKey,
   minWidth = DEFAULT_MIN_WIDTH,
   maxWidth = DEFAULT_MAX_WIDTH,
+  /** Largeur initiale par colonne (px) tant que l'utilisateur ne l'a pas redimensionnée. */
+  defaultWidths = null,
 } = {}) {
   const [widths, setWidths] = useState(() => readStoredWidths(storageKey));
   const [resizingColumnId, setResizingColumnId] = useState(null);
@@ -171,10 +173,10 @@ export default function useResizableTableColumns({
 
   const getColumnWidth = useCallback(
     (columnId) => {
-      const width = Number(widths[columnId]);
+      const width = Number(widths[columnId] ?? defaultWidths?.[columnId]);
       return Number.isFinite(width) && width > 0 ? width : undefined;
     },
-    [widths],
+    [widths, defaultWidths],
   );
 
   const getColumnStyle = useCallback(

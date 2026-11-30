@@ -89,6 +89,7 @@ import ActivityStatusSegmented from "../shared/ActivityStatusSegmented/ActivityS
 import useResizableTableColumns from "../../hooks/useResizableTableColumns";
 import ResizableTableHeaderCell from "./ResizableTableHeaderCell";
 import { AddIcon, ChevronLeftIcon, ChevronRightIcon } from "../Misc/Icons/AppIcons";
+import { saveTicketNavList } from "../../utils/ticketNavList";
 
 const VIEW_SECTION_KEYS = ["public", "assigned", "private"];
 const VIEWS_PANE_COLLAPSED_KEY = "veritas_ticket_sales_views_collapsed";
@@ -1174,6 +1175,9 @@ export default function TicketSalesPage({ onNavigate, pageParams = null, onPageP
     [totalCount, pageSize],
   );
   const paginatedTickets = tickets;
+  useEffect(() => {
+    saveTicketNavList(paginatedTickets, "sales");
+  }, [paginatedTickets]);
   useEffect(() => {
     setSelectedIds(new Set());
   }, [viewMode, activeViewId, debouncedSearch, ticketType, categoryFilter]);
