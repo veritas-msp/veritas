@@ -10,21 +10,26 @@ import formStyles from "../EnterprisesPage/EnterpriseFormModal.module.css";
 import styles from "./BitdefenderIntegrationModal.module.css";
 import checkmkStyles from "./CheckmkIntegrationModal.module.css";
 import { CloseIcon } from "../Misc/Icons/AppIcons";
+import { getCheckmkLot1Copy } from "./checkmkLot1I18n";
+import CheckmkRealtimeSection from "./CheckmkRealtimeSection";
+import CheckmkMappingAssistant from "./CheckmkMappingAssistant";
 
 const SECTION_ICONS = {
   connection: "mdi:key-variant",
   monitoring: "mdi:timer-sync-outline",
+  realtime: "mdi:lightning-bolt-outline",
+  mapping: "mdi:link-variant",
   logs: "mdi:text-box-outline",
   guide: "mdi:book-open-outline",
   info: "mdi:information-outline",
 };
 
-const SYNC_INTERVAL_PRESETS = [5, 15, 30, 60, 120, 360, 720, 1440];
+const SYNC_INTERVAL_PRESETS = [2, 5, 15, 30, 60, 120, 360, 720, 1440];
 
 function parseSyncIntervalMinutes(value) {
   const n = Number.parseInt(String(value ?? ""), 10);
   if (!Number.isFinite(n)) return 30;
-  return Math.min(10080, Math.max(5, n));
+  return Math.min(10080, Math.max(2, n));
 }
 
 function isSettingTrue(value) {
@@ -170,15 +175,20 @@ export default function CheckmkIntegrationModal({
 }) {
   const locale = useAppLocale();
   const copy = useMemo(() => getCheckmkIntegrationModalCopy(locale), [locale]);
+  const lot1Copy = useMemo(() => getCheckmkLot1Copy(locale), [locale]);
   const sections = useMemo(
     () =>
-      ["connection", "monitoring", "logs", "guide", "info"].map((id) => ({
+      ["connection", "monitoring", "realtime", "mapping", "logs", "guide", "info"].map((id) => ({
         id,
-        label: copy.sections[id]?.label || copy.sections[id]?.description || id,
-        description: copy.sections[id]?.description,
+        label:
+          copy.sections[id]?.label ||
+          lot1Copy.sections[id]?.label ||
+          copy.sections[id]?.description ||
+          id,
+        description: copy.sections[id]?.description || lot1Copy.sections[id]?.description,
         icon: SECTION_ICONS[id],
       })),
-    [copy],
+    [copy, lot1Copy],
   );
   const [activeSection, setActiveSection] = useState("connection");
   const [testing, setTesting] = useState(false);
@@ -682,15 +692,21 @@ export default function CheckmkIntegrationModal({
               ))}
             </nav>
             <div className={formStyles.content}>
-              {activeSection === "guide"
-                ? renderGuide()
-                : activeSection === "info"
-                  ? renderInfo()
-                  : activeSection === "monitoring"
-                    ? renderMonitoring()
-                    : activeSection === "logs"
-                      ? renderLogs()
-                      : renderConnection()}
+              {activeSection === "guide" ? (
+                renderGuide()
+              ) : activeSection === "info" ? (
+                renderInfo()
+              ) : activeSection === "monitoring" ? (
+                renderMonitoring()
+              ) : activeSection === "logs" ? (
+                renderLogs()
+              ) : activeSection === "realtime" ? (
+                <CheckmkRealtimeSection copy={lot1Copy} />
+              ) : activeSection === "mapping" ? (
+                <CheckmkMappingAssistant copy={lot1Copy} disabled={saving} />
+              ) : (
+                renderConnection()
+              )}
             </div>
           </div>
 

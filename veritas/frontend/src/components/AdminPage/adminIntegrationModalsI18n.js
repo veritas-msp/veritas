@@ -1745,6 +1745,7 @@ const CHECKMK = {
     syncInterval: "Intervalle de rafraîchissement",
     syncIntervalUnit: "minutes",
     syncIntervalPresets: [
+      { value: 2, label: "2 min" },
       { value: 5, label: "5 min" },
       { value: 15, label: "15 min" },
       { value: 30, label: "30 min" },
@@ -1855,6 +1856,7 @@ const CHECKMK = {
     syncInterval: "Refresh interval",
     syncIntervalUnit: "minutes",
     syncIntervalPresets: [
+      { value: 2, label: "2 min" },
       { value: 5, label: "5 min" },
       { value: 15, label: "15 min" },
       { value: 30, label: "30 min" },
@@ -1959,6 +1961,7 @@ const CHECKMK = {
     syncInterval: "Aktualisierungsintervall",
     syncIntervalUnit: "Minuten",
     syncIntervalPresets: [
+      { value: 2, label: "2 min" },
       { value: 5, label: "5 Min" },
       { value: 15, label: "15 Min" },
       { value: 30, label: "30 Min" },
@@ -2059,6 +2062,7 @@ const CHECKMK = {
     syncInterval: "Intervallo di aggiornamento",
     syncIntervalUnit: "minuti",
     syncIntervalPresets: [
+      { value: 2, label: "2 min" },
       { value: 5, label: "5 min" },
       { value: 15, label: "15 min" },
       { value: 30, label: "30 min" },
@@ -2134,6 +2138,7 @@ const CHECKMK = {
     syncInterval: "Intervalo de actualización",
     syncIntervalUnit: "minutos",
     syncIntervalPresets: [
+      { value: 2, label: "2 min" },
       { value: 5, label: "5 min" },
       { value: 15, label: "15 min" },
       { value: 30, label: "30 min" },

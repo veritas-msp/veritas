@@ -7,7 +7,7 @@ export const CHECKMK_MONITORING_SETTING_KEYS = {
 };
 
 const DEFAULT_SYNC_INTERVAL_MINUTES = 30;
-const MIN_SYNC_INTERVAL_MINUTES = 5;
+const MIN_SYNC_INTERVAL_MINUTES = 2;
 const MAX_SYNC_INTERVAL_MINUTES = 7 * 24 * 60; // 7 jours
 
 function parseBool(value, fallback = false) {

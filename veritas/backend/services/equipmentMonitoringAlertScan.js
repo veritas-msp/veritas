@@ -7,7 +7,14 @@ import {
 import { getCheckmkMonitoringSettings } from "../utils/checkmkMonitoringSettings.js";
 import { loadSupervisionEquipmentInventory } from "../utils/equipmentInventoryScan.js";
 import { evaluateInventoryItem } from "./equipmentMonitoringAlertDispatcher.js";
-export async function runEquipmentMonitoringAlertScan() {
+/**
+ * Evaluate supervision criteria on the stored inventory.
+ * `clientId` + `equipmentIds` limit the scan (webhook: only the host that changed).
+ */
+export async function runEquipmentMonitoringAlertScan({
+  clientId = null,
+  equipmentIds = null,
+} = {}) {
   const mkSettings = await getCheckmkMonitoringSettings();
   if (mkSettings.surveillanceSuspended) {
     return {
@@ -21,7 +28,13 @@ export async function runEquipmentMonitoringAlertScan() {
   await getMonitoringAutomationConfig();
   const rules = await getSupervisionAlertRules();
   const offlineAlertThresholdMinutes = getOfflineAlertThresholdMinutesFromRules(rules);
-  const inventory = await loadSupervisionEquipmentInventory();
+  const only =
+    Array.isArray(equipmentIds) && equipmentIds.length
+      ? new Set(equipmentIds.map((id) => String(id)))
+      : null;
+  const inventory = (await loadSupervisionEquipmentInventory({ clientId })).filter(
+    (item) => !only || only.has(String(item.equipmentId)),
+  );
   let evaluated = 0;
   let created = 0;
   let resolved = 0;

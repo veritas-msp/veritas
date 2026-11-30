@@ -319,46 +319,49 @@ export async function authenticateCheckMK(apiUrl, username, password, verifyTls)
     throw error;
   }
 }
+/** Normalise Checkmk service rows (REST `domain-types/service/collections/all`). */
+export function normalizeCheckmkServiceItems(items) {
+  const statusItems = items || [];
+  return statusItems.map((item) => {
+    const extensions = item.extensions || {};
+    const attributes = extensions.attributes || item.attributes || {};
+    const data = Object.keys(attributes).length > 0 ? attributes : extensions;
+    const id = item.id || data.description || data.display_name || "unknown";
+    const title = data.display_name || data.description || id;
+    const description = data.description || data.display_name || "";
+    const state = data.state;
+    const stateType = data.state_type;
+    const hardState = data.hard_state;
+    const pluginOutput = data.plugin_output || data.long_plugin_output;
+    const longPluginOutput = data.long_plugin_output;
+    const performanceData = data.perf_data || data.performance_data;
+    const lastCheck = data.last_check;
+    const lastStateChange = data.last_state_change;
+    const labels = data.labels || {};
+    const performanceValue = extractPerformanceValue(performanceData, pluginOutput);
+    return {
+      id,
+      title,
+      description,
+      state,
+      stateType,
+      hard_state: hardState,
+      pluginOutput,
+      longPluginOutput,
+      performanceData,
+      lastCheck,
+      lastStateChange,
+      labels,
+      performanceValue,
+      raw: item,
+    };
+  });
+}
+
 export async function getHostServices(apiUrl, authToken, hostName, site = "") {
   try {
     const columns = CHECKMK_SERVICE_COLUMNS;
-    const normalizeServices = (items) => {
-      const statusItems = items || [];
-      return statusItems.map((item) => {
-        const extensions = item.extensions || {};
-        const attributes = extensions.attributes || item.attributes || {};
-        const data = Object.keys(attributes).length > 0 ? attributes : extensions;
-        const id = item.id || data.description || data.display_name || "unknown";
-        const title = data.display_name || data.description || id;
-        const description = data.description || data.display_name || "";
-        const state = data.state;
-        const stateType = data.state_type;
-        const hardState = data.hard_state;
-        const pluginOutput = data.plugin_output || data.long_plugin_output;
-        const longPluginOutput = data.long_plugin_output;
-        const performanceData = data.perf_data || data.performance_data;
-        const lastCheck = data.last_check;
-        const lastStateChange = data.last_state_change;
-        const labels = data.labels || {};
-        const performanceValue = extractPerformanceValue(performanceData, pluginOutput);
-        return {
-          id,
-          title,
-          description,
-          state,
-          stateType,
-          hard_state: hardState,
-          pluginOutput,
-          longPluginOutput,
-          performanceData,
-          lastCheck,
-          lastStateChange,
-          labels,
-          performanceValue,
-          raw: item,
-        };
-      });
-    };
+    const normalizeServices = normalizeCheckmkServiceItems;
     const getServiceDescription = (service) => {
       if (service.description) return service.description;
       if (service.id && service.id.includes(":")) {

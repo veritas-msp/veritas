@@ -12,6 +12,8 @@ import {
   runEquipmentMonitoringSync,
   buildSystemCheckmkReq,
 } from "../routes/integrations/checkmk/equipmentMonitoringSync.js";
+import { authenticateCheckMK, getCheckMKSettings } from "../routes/integrations/checkmk/utils.js";
+import { fetchBulkLiveStatus, hostKey } from "../routes/integrations/checkmk/bulkLiveStatus.js";
 
 const EQUIPMENT_FAMILY_TABLES = {
   servers: "v_b_clients_m_servers",
@@ -149,6 +151,61 @@ async function mapPool(items, concurrency, worker, { shouldStop } = {}) {
   return { results, stopped };
 }
 
+/**
+ * Live status for every target in a few Checkmk requests (grouped by site).
+ * Returns a lookup giving each target its services + host status, or null when the
+ * host must go through the per-host path. Never throws: on any error every target
+ * simply falls back.
+ */
+async function prefetchFleetLiveStatus(targets) {
+  try {
+    const settings = await getCheckMKSettings();
+    if (!settings?.apiUrl || !settings.username || !settings.password) return null;
+    const auth = await authenticateCheckMK(
+      settings.apiUrl,
+      settings.username,
+      settings.password,
+      settings.verifyTls,
+    );
+    const bySite = new Map();
+    for (const target of targets) {
+      const site = target.site || settings.site || "";
+      if (!bySite.has(site)) bySite.set(site, []);
+      bySite.get(site).push(target.hostName);
+    }
+    const results = new Map();
+    let requests = 1;
+    for (const [site, hostNames] of bySite) {
+      const result = await fetchBulkLiveStatus({
+        apiUrl: settings.apiUrl,
+        authHeader: auth.auth_header,
+        hostNames,
+        site,
+      });
+      requests += result.requests;
+      results.set(site, result);
+    }
+    let fallbackCount = 0;
+    for (const target of targets) {
+      const result = results.get(target.site || settings.site || "");
+      if (!result || result.missing.has(hostKey(target.hostName))) fallbackCount += 1;
+    }
+    return {
+      requests,
+      fallbackCount,
+      forTarget(target) {
+        const result = results.get(target.site || settings.site || "");
+        const key = hostKey(target.hostName);
+        if (!result || result.missing.has(key) || !result.hosts.has(key)) return null;
+        return { services: result.services.get(key) || [], hostStatus: result.hosts.get(key) };
+      },
+    };
+  } catch (err) {
+    console.warn("[checkmk-fleet-sync] bulk live status unavailable:", err?.message || err);
+    return null;
+  }
+}
+
 async function executeCheckmkFleetSyncBody({
   trigger,
   force,
@@ -198,6 +255,9 @@ async function executeCheckmkFleetSyncBody({
 
   await pushProgress(null, null, { flush: true });
 
+  const bulk =
+    effectiveSyncMode === "fleet" && targets.length ? await prefetchFleetLiveStatus(targets) : null;
+
   const { stopped } = await mapPool(
     targets,
     CONCURRENCY,
@@ -218,6 +278,7 @@ async function executeCheckmkFleetSyncBody({
           syncMode: effectiveSyncMode,
           mkSettings,
           availabilityPeriod: "1m",
+          prefetched: bulk?.forTarget(target) || null,
         });
         if (isCheckmkFleetSyncCancelRequested(run?.id)) {
           cancelled = true;
@@ -295,6 +356,8 @@ async function executeCheckmkFleetSyncBody({
       details: {
         ...baseDetails,
         syncMode: effectiveSyncMode,
+        bulkRequests: bulk?.requests ?? null,
+        bulkFallbackHosts: bulk ? bulk.fallbackCount : null,
         failures,
         surveillanceSuspended: mkSettings.surveillanceSuspended,
         syncIntervalMinutes: mkSettings.syncIntervalMinutes,
