@@ -5,6 +5,7 @@ import { pool } from "../../../database/db.js";
 import verifyJWT, { getJwtSecret } from "../../../middleware/auth.js";
 import { evaluateMonitoringAlert } from "../../../services/equipmentMonitoringAlertDispatcher.js";
 import { getCheckmkMonitoringSettings } from "../../../utils/checkmkMonitoringSettings.js";
+import { mergeHostStatus } from "./bulkLiveStatus.js";
 const router = express.Router();
 const TABLE = "v_b_equipment_checkmk_monitoring";
 const DEFAULT_SYNC_MIN_INTERVAL_MS = 30 * 60 * 1000;
@@ -1131,6 +1132,7 @@ export async function runEquipmentMonitoringSync(
     syncMode = "full",
     mkSettings: mkSettingsArg = null,
     availabilityPeriod = "1m",
+    prefetched = null,
   },
 ) {
   if (!equipmentId || !clientId || !family || !hostName) {
@@ -1193,14 +1195,28 @@ export async function runEquipmentMonitoringSync(
       };
     }
   }
-  const { monitoringData, hostDetails } = await fetchAndMergeCheckMKData(req, {
-    hostName,
-    site,
-    existingMonitoringData: existing?.monitoring_data || {},
-    incrementalFrom: force && !fleetMode ? null : existing?.last_synced_at || null,
-    fullRefresh: Boolean(force) && !fleetMode,
-    mode: fleetMode ? "fleet" : "full",
-  });
+  // Fleet sync hands over live status read in bulk; the host details merge needs a
+  // previous full read (OS, tags…), otherwise we fall back to the per-host fetch.
+  const bulkHostDetails =
+    fleetMode && prefetched?.hostStatus
+      ? mergeHostStatus(existing?.host_details || null, prefetched.hostStatus, hostName)
+      : null;
+  const { monitoringData, hostDetails } = bulkHostDetails
+    ? {
+        monitoringData: {
+          ...(existing?.monitoring_data || {}),
+          services: { host_name: hostName, services: prefetched.services || [] },
+        },
+        hostDetails: bulkHostDetails,
+      }
+    : await fetchAndMergeCheckMKData(req, {
+        hostName,
+        site,
+        existingMonitoringData: existing?.monitoring_data || {},
+        incrementalFrom: force && !fleetMode ? null : existing?.last_synced_at || null,
+        fullRefresh: Boolean(force) && !fleetMode,
+        mode: fleetMode ? "fleet" : "full",
+      });
   const nowIso = new Date().toISOString();
   if (existing) {
     await pool.query(

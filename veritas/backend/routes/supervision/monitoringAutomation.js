@@ -24,11 +24,18 @@ import {
 import { loadEquipmentMonitoringTimeline } from "../../services/equipmentMonitoringTimelineService.js";
 import { runEquipmentMonitoringAlertScan } from "../../services/equipmentMonitoringAlertScan.js";
 const router = express.Router();
+
+/** Never send the webhook secret to the browser (readable with supervision.view). */
+function withoutWebhookSecret(config) {
+  if (!config?.checkmkWebhook) return config;
+  const { secret, ...webhook } = config.checkmkWebhook;
+  return { ...config, checkmkWebhook: { ...webhook, hasSecret: Boolean(secret) } };
+}
 router.get("/config", verifyJWT, requirePermission("supervision.view"), async (req, res) => {
   try {
     const config = await getMonitoringAutomationConfig();
     res.json({
-      config,
+      config: withoutWebhookSecret(config),
       defaults: DEFAULT_MONITORING_AUTOMATION_CONFIG,
     });
   } catch (err) {
@@ -40,9 +47,15 @@ router.get("/config", verifyJWT, requirePermission("supervision.view"), async (r
 });
 router.put("/config", verifyJWT, requirePermission("supervision.manage"), async (req, res) => {
   try {
-    const config = await saveMonitoringAutomationConfig(req.body?.config || req.body || {});
+    // The webhook secret is managed from Admin → Integrations → Checkmk only.
+    const patch = { ...(req.body?.config || req.body || {}) };
+    if (patch.checkmkWebhook && typeof patch.checkmkWebhook === "object") {
+      const { secret: _ignored, ...webhook } = patch.checkmkWebhook;
+      patch.checkmkWebhook = webhook;
+    }
+    const config = await saveMonitoringAutomationConfig(patch);
     res.json({
-      config,
+      config: withoutWebhookSecret(config),
     });
   } catch (err) {
     console.error("[monitoring-automation] PUT config:", err.message);
