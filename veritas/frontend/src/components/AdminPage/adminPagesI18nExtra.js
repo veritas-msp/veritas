@@ -832,6 +832,8 @@ const EXTRA = {
         revoked: "Widerrufen",
         suspended: "Ausgesetzt",
         banned: "Gesperrt",
+        billing_unauthorized: "Billing-Geheimnis abgelehnt",
+        offline_lease: "Offline-Lease",
       },
       statusMessages: {
         invalid: "Ungültige Lizenz oder inaktives Abonnement.",
@@ -843,6 +845,14 @@ const EXTRA = {
         billing_unconfigured: "Die Lizenzvalidierung ist auf dieser Instanz nicht konfiguriert.",
         network_error: "Der Lizenzvalidierungsdienst ist nicht erreichbar.",
         error: "Fehler bei der Lizenzvalidierung.",
+        BILLING_UNCONFIGURED:
+          "Setzen Sie VERITAS_BILLING_LICENSE_SECRET (gleicher Wert wie BILLING_LICENSE_API_SECRET auf Billing), um den Lizenzserver abzufragen.",
+        UNAUTHORIZED: "Der Veritas-Lizenzserver hat die Kennung dieser Instanz abgelehnt.",
+        UNSIGNED:
+          "Die Antwort des Lizenzservers ist nicht von Veritas signiert und wurde ignoriert.",
+        NETWORK:
+          "Billing-Server nicht erreichbar. Die signierte Lease wird bis dahin weiter verwendet.",
+        billing_unauthorized: "Der Billing-Server hat das Geheimnis dieser Instanz abgelehnt.",
       },
       apiErrors: {
         SESSION_EXPIRED: "Sitzung abgelaufen. Bitte melden Sie sich erneut an.",
@@ -852,9 +862,36 @@ const EXTRA = {
         INVALID_LICENSE_FORMAT:
           "Ungültiges Schlüsselformat (erwartet: VRT-PRO-XXXX-XXXX-XXXX-XXXX).",
         LICENSE_INVALID: "Ungültige Lizenz oder inaktives Abonnement.",
+        INVALID_ACTIVATION_FILE: "Ungültige Offline-Aktivierungsdatei.",
+        LEASE_INVALID: "Offline-Lease ungültig, abgelaufen oder Signatur fehlerhaft.",
+        LEASE_SECRET_MISSING:
+          "Offline-Lease-Geheimnis nicht konfiguriert (VERITAS_LICENSE_LEASE_SECRET).",
+        OFFLINE_ACTIVATE_FAILED: "Offline-Aktivierung fehlgeschlagen.",
       },
       activateSuccess:
         "Pro-Lizenz aktiviert. Laden Sie die Anwendung neu, um alle Frontend-Module anzuwenden.",
+      leaseExpiresAt: "Offline bis {date}",
+      offlineLeaseMessage:
+        "Pro bleibt über die zuletzt signierte Lease aktiv, aber der Billing-Server hat die Lizenz nicht bestätigt. Die Lease läuft ab und muss online erneuert werden.",
+      offlineImport: "Offline-Aktivierung importieren",
+      offlineImporting: "Import…",
+      offlineImportHint:
+        "Nur als Notlösung, wenn Billing nicht erreichbar ist: Importieren Sie die JSON-Datei des Billing-Administrators.",
+      billingTarget: "Lizenzserver: {url}",
+      fieldClient: "Kunde",
+      fieldStatus: "Status",
+      fieldAgents: "Agenten",
+      fieldExpiration: "Ablauf",
+      fieldCheck: "Letzte Prüfung",
+      onlineCheck: "Online",
+      noExpiration: "Kein Datum",
+      noClient: "—",
+      refreshedOnline: "Lizenz vom Billing-Server bestätigt.",
+      refreshStillOffline:
+        "Billing hat die Lizenz nicht bestätigt. Die Offline-Lease wird weiter verwendet.",
+      offlineActivateSuccess: "Offline-Aktivierung angewendet. Laden Sie die Anwendung neu.",
+      leaseSecretMissingHint:
+        "Lease-Geheimnis auf diesem Backend nicht vorhanden (VERITAS_LICENSE_LEASE_SECRET). Der Browser erreicht möglicherweise nicht die richtige Instanz.",
     },
     techNewsFeeds: {
       loadError: "Feeds konnten nicht geladen werden",
@@ -961,6 +998,107 @@ const EXTRA = {
       previewHeadline2: "hier",
       previewSub: "Ihr Portal-Slogan.",
       previewButton: "Anmelden",
+      colorsTitle: "Medien",
+      layoutTitle: "Layout",
+      layoutDescription: "Anzeigemodus, Ausrichtungen oder freie, pixelgenaue Positionierung.",
+      layoutModeLabel: "Layout-Modus",
+      layoutModeHint:
+        "Fluss = automatische Stapelung. Canvas = jedes Element frei platzieren (X/Y % oder Drag & Drop).",
+      canvasTitle: "Positionierung",
+      canvasDescription: "Titel, Untertitel, Highlights, HTML und Formular pixelgenau platzieren.",
+      canvasHint:
+        "Koordinaten in % des Panels (0–95). Ziehen Sie Elemente in der Vorschau oder geben Sie X/Y ein.",
+      canvasDragHint: "Zum Verschieben ziehen",
+      canvasReset: "Positionen zurücksetzen",
+      contentAlignLabel: "Horizontale Ausrichtung",
+      contentValignLabel: "Vertikale Ausrichtung",
+      contentValignHint: "Oben: Logo und Titel oben, Highlights + HTML unten am Panel.",
+      logoAlignLabel: "Position des Logos",
+      typoTitle: "Typografie",
+      typoDescription: "Schriftart, Größen und Stärken der Texte im linken Panel.",
+      fontFamilyLabel: "Schriftart",
+      headlineSizeLabel: "Größe des Titels",
+      headlineWeightLabel: "Stärke des Titels",
+      headlineTrackingLabel: "Zeichenabstand (Titel)",
+      subSizeLabel: "Größe des Untertitels",
+      subWeightLabel: "Stärke des Untertitels",
+      subLineHeightLabel: "Zeilenhöhe des Untertitels",
+      featuresSizeLabel: "Größe der Highlights",
+      brandNameSizeLabel: "Größe des angezeigten Namens",
+      htmlTitle: "HTML-Block",
+      htmlDescription:
+        "HTML einfügen (Download-Buttons, Links usw.). Skripte und iframes werden blockiert.",
+      htmlPositionLabel: "Position des HTML (linkes Panel)",
+      htmlPositionHint:
+        "Um den HTML-Button unten bei den Highlights zu fixieren, wählen Sie „Bei den Highlights“ oder „Unten im Panel“.",
+      htmlBlockLabel: "HTML · linkes Panel",
+      htmlBlockHint:
+        'Erlaubte Tags: a, p, div, strong, ul/li, img… Beispiel-Button: <a class="login-html-btn" href="https://…/app.exe">Herunterladen</a>',
+      htmlBlockPlaceholder:
+        '<a class="login-html-btn" href="https://example.com/agent.exe" download>Agent herunterladen</a>',
+      formHtmlLabel: "HTML · unter dem Formular",
+      formHtmlHint: "Wird unter den Formular-Links angezeigt (Passwort vergessen…).",
+      formHtmlPlaceholder:
+        '<p>Brauchen Sie Hilfe? <a href="mailto:support@example.com">Support kontaktieren</a></p>',
+      options: {
+        align: {
+          left: "Links",
+          center: "Zentriert",
+        },
+        valign: {
+          top: "Oben · Fußzeile unten",
+          center: "Mitte",
+          bottom: "Unten",
+        },
+        fontFamily: {
+          default: "System",
+          geometric: "Geometrisch",
+          humanist: "Humanistisch / Serif",
+          slab: "Slab",
+          mono: "Monospace",
+        },
+        size: {
+          sm: "Klein",
+          md: "Mittel",
+          lg: "Groß",
+          xl: "Sehr groß",
+        },
+        weight: {
+          400: "Normal",
+          500: "Mittel",
+          600: "Halbfett",
+          700: "Fett",
+          800: "Extrafett",
+        },
+        tracking: {
+          tight: "Eng",
+          normal: "Normal",
+          wide: "Weit",
+        },
+        lineHeight: {
+          tight: "Eng",
+          normal: "Normal",
+          relaxed: "Luftig",
+        },
+        htmlPosition: {
+          before_headline: "Vor dem Titel",
+          after_sub: "Nach dem Untertitel",
+          after_features: "Bei den Highlights (unten)",
+          bottom: "Unten im Panel",
+        },
+        layoutMode: {
+          flow: "Fluss (auto)",
+          canvas: "Canvas (frei)",
+        },
+        canvasElements: {
+          brand: "Logo / Marke",
+          headline: "Titel",
+          sub: "Untertitel",
+          features: "Highlights",
+          html: "HTML-Block",
+          formCard: "Formular",
+        },
+      },
     },
     equipmentFamilies: {
       loadError: "Familien konnten nicht geladen werden",
@@ -1105,6 +1243,8 @@ const EXTRA = {
         revoked: "Revocata",
         suspended: "Sospesa",
         banned: "Bannata",
+        billing_unauthorized: "Segreto billing rifiutato",
+        offline_lease: "Lease offline",
       },
       statusMessages: {
         invalid: "Licenza non valida o abbonamento inattivo.",
@@ -1116,6 +1256,15 @@ const EXTRA = {
         billing_unconfigured: "La validazione licenza non è configurata su questa istanza.",
         network_error: "Impossibile raggiungere il servizio di validazione licenza.",
         error: "Errore durante la validazione della licenza.",
+        BILLING_UNCONFIGURED:
+          "Imposta VERITAS_BILLING_LICENSE_SECRET (stesso valore di BILLING_LICENSE_API_SECRET sul billing) per interrogare il server delle licenze.",
+        UNAUTHORIZED:
+          "Il server delle licenze Veritas ha rifiutato le credenziali di questa istanza.",
+        UNSIGNED:
+          "La risposta del server delle licenze non è firmata da Veritas ed è stata ignorata.",
+        NETWORK:
+          "Impossibile raggiungere il server di billing. Nel frattempo si usa il lease firmato.",
+        billing_unauthorized: "Il server di billing ha rifiutato il segreto di questa istanza.",
       },
       apiErrors: {
         SESSION_EXPIRED: "Sessione scaduta. Accedi di nuovo.",
@@ -1124,9 +1273,36 @@ const EXTRA = {
         REFRESH_FAILED: "Verifica impossibile",
         INVALID_LICENSE_FORMAT: "Formato chiave non valido (atteso: VRT-PRO-XXXX-XXXX-XXXX-XXXX).",
         LICENSE_INVALID: "Licenza non valida o abbonamento inattivo.",
+        INVALID_ACTIVATION_FILE: "File di attivazione offline non valido.",
+        LEASE_INVALID: "Lease offline non valido, scaduto o con firma errata.",
+        LEASE_SECRET_MISSING:
+          "Segreto del lease offline non configurato (VERITAS_LICENSE_LEASE_SECRET).",
+        OFFLINE_ACTIVATE_FAILED: "Attivazione offline non riuscita.",
       },
       activateSuccess:
         "Licenza Pro attivata. Ricarica l'applicazione per applicare tutti i moduli frontend.",
+      leaseExpiresAt: "Offline fino al {date}",
+      offlineLeaseMessage:
+        "Pro resta attivo grazie all'ultimo lease firmato, ma il server di billing non ha confermato la licenza. Il lease scade e deve essere rinnovato online.",
+      offlineImport: "Importa un'attivazione offline",
+      offlineImporting: "Importazione…",
+      offlineImportHint:
+        "Solo come ripiego se il billing non è raggiungibile: importa il file JSON fornito dall'amministratore billing.",
+      billingTarget: "Server delle licenze: {url}",
+      fieldClient: "Cliente",
+      fieldStatus: "Stato",
+      fieldAgents: "Agenti",
+      fieldExpiration: "Scadenza",
+      fieldCheck: "Ultima verifica",
+      onlineCheck: "Online",
+      noExpiration: "Nessuna data",
+      noClient: "—",
+      refreshedOnline: "Licenza confermata dal server di billing.",
+      refreshStillOffline:
+        "Il billing non ha confermato la licenza. Si continua a usare il lease offline.",
+      offlineActivateSuccess: "Attivazione offline applicata. Ricarica l'applicazione.",
+      leaseSecretMissingHint:
+        "Segreto del lease assente su questo backend (VERITAS_LICENSE_LEASE_SECRET). Il browser potrebbe non raggiungere l'istanza corretta.",
     },
     techNewsFeeds: {
       loadError: "Impossibile caricare i feed",
@@ -1233,6 +1409,109 @@ const EXTRA = {
       previewHeadline2: "qui",
       previewSub: "Il vostro slogan portale.",
       previewButton: "Accedi",
+      colorsTitle: "Media",
+      layoutTitle: "Impaginazione",
+      layoutDescription:
+        "Modalità di visualizzazione, allineamenti o posizionamento libero al pixel.",
+      layoutModeLabel: "Modalità di impaginazione",
+      layoutModeHint:
+        "Flusso = impilamento automatico. Canvas = posiziona liberamente ogni elemento (X/Y % o trascinamento).",
+      canvasTitle: "Posizionamento",
+      canvasDescription: "Posiziona titolo, sottotitolo, punti di forza, HTML e modulo al pixel.",
+      canvasHint:
+        "Coordinate in % del pannello (0–95). Trascina gli elementi nell'anteprima o inserisci X/Y.",
+      canvasDragHint: "Trascina per spostare",
+      canvasReset: "Reimposta le posizioni",
+      contentAlignLabel: "Allineamento orizzontale",
+      contentValignLabel: "Allineamento verticale",
+      contentValignHint:
+        "In alto: logo e titolo in alto, punti di forza + HTML in fondo al pannello.",
+      logoAlignLabel: "Posizione del logo",
+      typoTitle: "Tipografia",
+      typoDescription: "Font, dimensioni e spessori dei testi del pannello sinistro.",
+      fontFamilyLabel: "Font",
+      headlineSizeLabel: "Dimensione del titolo",
+      headlineWeightLabel: "Spessore del titolo",
+      headlineTrackingLabel: "Spaziatura delle lettere (titolo)",
+      subSizeLabel: "Dimensione del sottotitolo",
+      subWeightLabel: "Spessore del sottotitolo",
+      subLineHeightLabel: "Interlinea del sottotitolo",
+      featuresSizeLabel: "Dimensione dei punti di forza",
+      brandNameSizeLabel: "Dimensione del nome visualizzato",
+      htmlTitle: "Blocco HTML",
+      htmlDescription:
+        "Inserisci HTML (pulsanti di download, link, ecc.). Script e iframe sono bloccati.",
+      htmlPositionLabel: "Posizione dell'HTML (pannello sinistro)",
+      htmlPositionHint:
+        "Per fissare il pulsante HTML in basso con i punti di forza, scegli «Con i punti di forza» o «In fondo al pannello».",
+      htmlBlockLabel: "HTML · pannello sinistro",
+      htmlBlockHint:
+        'Tag consentiti: a, p, div, strong, ul/li, img… Esempio di pulsante: <a class="login-html-btn" href="https://…/app.exe">Scarica</a>',
+      htmlBlockPlaceholder:
+        '<a class="login-html-btn" href="https://example.com/agent.exe" download>Scarica l\'agente</a>',
+      formHtmlLabel: "HTML · sotto il modulo",
+      formHtmlHint: "Mostrato sotto i link del modulo (password dimenticata…).",
+      formHtmlPlaceholder:
+        '<p>Serve aiuto? <a href="mailto:support@example.com">Contatta il supporto</a></p>',
+      options: {
+        align: {
+          left: "Sinistra",
+          center: "Centrato",
+        },
+        valign: {
+          top: "In alto · piè di pagina in basso",
+          center: "Centro",
+          bottom: "In basso",
+        },
+        fontFamily: {
+          default: "Sistema",
+          geometric: "Geometrico",
+          humanist: "Umanista / serif",
+          slab: "Slab",
+          mono: "Monospace",
+        },
+        size: {
+          sm: "Piccolo",
+          md: "Medio",
+          lg: "Grande",
+          xl: "Molto grande",
+        },
+        weight: {
+          400: "Normale",
+          500: "Medio",
+          600: "Semigrassetto",
+          700: "Grassetto",
+          800: "Extra grassetto",
+        },
+        tracking: {
+          tight: "Stretto",
+          normal: "Normale",
+          wide: "Largo",
+        },
+        lineHeight: {
+          tight: "Stretta",
+          normal: "Normale",
+          relaxed: "Ariosa",
+        },
+        htmlPosition: {
+          before_headline: "Prima del titolo",
+          after_sub: "Dopo il sottotitolo",
+          after_features: "Con i punti di forza (in basso)",
+          bottom: "In fondo al pannello",
+        },
+        layoutMode: {
+          flow: "Flusso (auto)",
+          canvas: "Canvas (libero)",
+        },
+        canvasElements: {
+          brand: "Logo / marchio",
+          headline: "Titolo",
+          sub: "Sottotitolo",
+          features: "Punti di forza",
+          html: "Blocco HTML",
+          formCard: "Modulo",
+        },
+      },
     },
     equipmentFamilies: {
       loadError: "Impossibile caricare le famiglie",
@@ -1377,6 +1656,8 @@ const EXTRA = {
         revoked: "Revocada",
         suspended: "Suspendida",
         banned: "Bloqueada",
+        billing_unauthorized: "Secreto de facturación rechazado",
+        offline_lease: "Lease sin conexión",
       },
       statusMessages: {
         invalid: "Licencia no válida o suscripción inactiva.",
@@ -1388,6 +1669,16 @@ const EXTRA = {
         billing_unconfigured: "La validación de licencia no está configurada en esta instancia.",
         network_error: "No se puede contactar con el servicio de validación de licencia.",
         error: "Error al validar la licencia.",
+        BILLING_UNCONFIGURED:
+          "Define VERITAS_BILLING_LICENSE_SECRET (mismo valor que BILLING_LICENSE_API_SECRET en facturación) para consultar el servidor de licencias.",
+        UNAUTHORIZED:
+          "El servidor de licencias de Veritas ha rechazado la credencial de esta instancia.",
+        UNSIGNED:
+          "La respuesta del servidor de licencias no está firmada por Veritas y se ha ignorado.",
+        NETWORK:
+          "No se puede contactar con el servidor de facturación. Mientras tanto se usa el lease firmado.",
+        billing_unauthorized:
+          "El servidor de facturación ha rechazado el secreto de esta instancia.",
       },
       apiErrors: {
         SESSION_EXPIRED: "Sesión caducada. Vuelva a iniciar sesión.",
@@ -1397,9 +1688,36 @@ const EXTRA = {
         INVALID_LICENSE_FORMAT:
           "Formato de clave no válido (esperado: VRT-PRO-XXXX-XXXX-XXXX-XXXX).",
         LICENSE_INVALID: "Licencia no válida o suscripción inactiva.",
+        INVALID_ACTIVATION_FILE: "Archivo de activación sin conexión no válido.",
+        LEASE_INVALID: "Lease sin conexión no válido, caducado o con firma incorrecta.",
+        LEASE_SECRET_MISSING:
+          "Secreto del lease sin conexión no configurado (VERITAS_LICENSE_LEASE_SECRET).",
+        OFFLINE_ACTIVATE_FAILED: "Error en la activación sin conexión.",
       },
       activateSuccess:
         "Licencia Pro activada. Recargue la aplicación para aplicar todos los módulos frontend.",
+      leaseExpiresAt: "Sin conexión hasta el {date}",
+      offlineLeaseMessage:
+        "Pro sigue activo gracias al último lease firmado, pero el servidor de facturación no ha confirmado la licencia. El lease caduca y debe renovarse en línea.",
+      offlineImport: "Importar una activación sin conexión",
+      offlineImporting: "Importando…",
+      offlineImportHint:
+        "Solo como recurso si la facturación no está disponible: importa el archivo JSON proporcionado por el administrador de facturación.",
+      billingTarget: "Servidor de licencias: {url}",
+      fieldClient: "Cliente",
+      fieldStatus: "Estado",
+      fieldAgents: "Agentes",
+      fieldExpiration: "Vencimiento",
+      fieldCheck: "Última comprobación",
+      onlineCheck: "En línea",
+      noExpiration: "Sin fecha",
+      noClient: "—",
+      refreshedOnline: "Licencia confirmada por el servidor de facturación.",
+      refreshStillOffline:
+        "La facturación no ha confirmado la licencia. Se sigue usando el lease sin conexión.",
+      offlineActivateSuccess: "Activación sin conexión aplicada. Recarga la aplicación.",
+      leaseSecretMissingHint:
+        "Falta el secreto del lease en este backend (VERITAS_LICENSE_LEASE_SECRET). Puede que el navegador no llegue a la instancia correcta.",
     },
     techNewsFeeds: {
       loadError: "No se pudieron cargar los feeds",
@@ -1508,6 +1826,108 @@ const EXTRA = {
       previewHeadline2: "aquí",
       previewSub: "Su eslogan del portal.",
       previewButton: "Iniciar sesión",
+      colorsTitle: "Medios",
+      layoutTitle: "Diseño",
+      layoutDescription: "Modo de visualización, alineaciones o posicionamiento libre al píxel.",
+      layoutModeLabel: "Modo de diseño",
+      layoutModeHint:
+        "Flujo = apilado automático. Canvas = coloca cada elemento libremente (X/Y % o arrastrar y soltar).",
+      canvasTitle: "Posicionamiento",
+      canvasDescription: "Coloca título, subtítulo, puntos fuertes, HTML y formulario al píxel.",
+      canvasHint:
+        "Coordenadas en % del panel (0–95). Arrastra los elementos en la vista previa o escribe X/Y.",
+      canvasDragHint: "Arrastra para mover",
+      canvasReset: "Restablecer las posiciones",
+      contentAlignLabel: "Alineación horizontal",
+      contentValignLabel: "Alineación vertical",
+      contentValignHint:
+        "Arriba: logo y título arriba, puntos fuertes + HTML fijados abajo del panel.",
+      logoAlignLabel: "Posición del logo",
+      typoTitle: "Tipografía",
+      typoDescription: "Fuente, tamaños y grosores de los textos del panel izquierdo.",
+      fontFamilyLabel: "Fuente",
+      headlineSizeLabel: "Tamaño del título",
+      headlineWeightLabel: "Grosor del título",
+      headlineTrackingLabel: "Espaciado entre letras (título)",
+      subSizeLabel: "Tamaño del subtítulo",
+      subWeightLabel: "Grosor del subtítulo",
+      subLineHeightLabel: "Interlineado del subtítulo",
+      featuresSizeLabel: "Tamaño de los puntos fuertes",
+      brandNameSizeLabel: "Tamaño del nombre mostrado",
+      htmlTitle: "Bloque HTML",
+      htmlDescription:
+        "Inserta HTML (botones de descarga, enlaces, etc.). Los scripts y los iframes se bloquean.",
+      htmlPositionLabel: "Posición del HTML (panel izquierdo)",
+      htmlPositionHint:
+        "Para fijar el botón HTML abajo con los puntos fuertes, elige «Con los puntos fuertes» o «Abajo del panel».",
+      htmlBlockLabel: "HTML · panel izquierdo",
+      htmlBlockHint:
+        'Etiquetas permitidas: a, p, div, strong, ul/li, img… Ejemplo de botón: <a class="login-html-btn" href="https://…/app.exe">Descargar</a>',
+      htmlBlockPlaceholder:
+        '<a class="login-html-btn" href="https://example.com/agent.exe" download>Descargar el agente</a>',
+      formHtmlLabel: "HTML · bajo el formulario",
+      formHtmlHint: "Se muestra bajo los enlaces del formulario (contraseña olvidada…).",
+      formHtmlPlaceholder:
+        '<p>¿Necesitas ayuda? <a href="mailto:support@example.com">Contactar con soporte</a></p>',
+      options: {
+        align: {
+          left: "Izquierda",
+          center: "Centrado",
+        },
+        valign: {
+          top: "Arriba · pie abajo",
+          center: "Centro",
+          bottom: "Abajo",
+        },
+        fontFamily: {
+          default: "Sistema",
+          geometric: "Geométrica",
+          humanist: "Humanista / serif",
+          slab: "Slab",
+          mono: "Monoespaciada",
+        },
+        size: {
+          sm: "Pequeño",
+          md: "Mediano",
+          lg: "Grande",
+          xl: "Muy grande",
+        },
+        weight: {
+          400: "Normal",
+          500: "Medio",
+          600: "Seminegrita",
+          700: "Negrita",
+          800: "Extra negrita",
+        },
+        tracking: {
+          tight: "Estrecho",
+          normal: "Normal",
+          wide: "Amplio",
+        },
+        lineHeight: {
+          tight: "Estrecho",
+          normal: "Normal",
+          relaxed: "Amplio",
+        },
+        htmlPosition: {
+          before_headline: "Antes del título",
+          after_sub: "Después del subtítulo",
+          after_features: "Con los puntos fuertes (abajo)",
+          bottom: "Abajo del panel",
+        },
+        layoutMode: {
+          flow: "Flujo (auto)",
+          canvas: "Canvas (libre)",
+        },
+        canvasElements: {
+          brand: "Logo / marca",
+          headline: "Título",
+          sub: "Subtítulo",
+          features: "Puntos fuertes",
+          html: "Bloque HTML",
+          formCard: "Formulario",
+        },
+      },
     },
     equipmentFamilies: {
       loadError: "No se pudieron cargar las familias",

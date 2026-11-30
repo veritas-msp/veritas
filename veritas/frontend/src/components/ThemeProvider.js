@@ -31,6 +31,10 @@ export function ThemeProvider({ children }) {
   }, [theme, skin]);
 
   useEffect(() => {
+    // Sans session (connexion, mot de passe oublié, installation), l'appel renvoie 401 :
+    // le thème mémorisé dans le navigateur suffit.
+    const anonymousPaths = ["/login", "/reset-password", "/setup"];
+    if (anonymousPaths.includes(window.location.pathname)) return undefined;
     let cancelled = false;
     getUserSetting(APP_UI_THEME_KEY)
       .then((payload) => {

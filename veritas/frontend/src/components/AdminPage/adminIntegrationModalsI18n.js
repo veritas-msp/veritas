@@ -840,6 +840,7 @@ const MAILINBLACK = {
     infoDesc:
       "Veritas nutzt die Mailinblack Protect Partner-API zum Verbindungstest, Kundenlisting und Antispam-Synchronisation.",
     infoApis: [
+      "auth/api-keys/execute · Austausch Client-ID + Auth-Key → Token",
       "protect/check · API-Zugangsdaten-Validierung",
       "protect/customers · Partner-Kundenliste",
       "Globaler Tenant · Administration > Integrationen",
@@ -914,6 +915,7 @@ const MAILINBLACK = {
     infoDesc:
       "Veritas usa l'API partner Mailinblack Protect per testare la connione, elencare i clienti e sincronizzare le statistiche antispam.",
     infoApis: [
+      "auth/api-keys/execute · scambio Client ID + Auth key → token",
       "protect/check · validazione credenziali API",
       "protect/customers · elenco clienti partner",
       "Tenant globale · credenziali Amministrazione > Integrazioni",
@@ -988,6 +990,7 @@ const MAILINBLACK = {
     infoDesc:
       "Veritas usa la API partner Mailinblack Protect para probar la conexión, listar clientes y sincronizar estadísticas antispam.",
     infoApis: [
+      "auth/api-keys/execute · intercambio Client ID + Auth key → token",
       "protect/check · validación de credenciales API",
       "protect/customers · lista de clientes partner",
       "Tenant global · credenciales Administración > Integraciones",
@@ -1934,6 +1937,11 @@ const CHECKMK = {
       "Test the connection before saving. The test uses the values entered in the form, without prior save. After setup, map Checkmk hosts to client equipment in Supervision.",
   },
   de: {
+    formatLogSummary: (run) =>
+      `${run.synced || 0} synchronisiert / ${run.targetsTotal || 0} Ziel(e)`,
+    formatLogCounts: (run) =>
+      `OK ${run.synced || 0} · übersprungen ${run.skipped || 0} · fehlgeschlagen ${run.failed || 0}`,
+    formatLogAlerts: (run) => `Alarme +${run.alertsCreated || 0} / −${run.alertsResolved || 0}`,
     title: "Checkmk",
     subtitle: "Monitoring-Konfiguration",
     configNavAria: "Checkmk-Konfigurationsbereiche",
@@ -2035,6 +2043,11 @@ const CHECKMK = {
       "Testen Sie die Verbindung vor dem Speichern. Der Test verwendet die Formularwerte ohne vorheriges Speichern. Nach der Einrichtung Hosts in Supervision zuordnen.",
   },
   it: {
+    formatLogSummary: (run) =>
+      `${run.synced || 0} sincronizzati / ${run.targetsTotal || 0} destinazioni`,
+    formatLogCounts: (run) =>
+      `OK ${run.synced || 0} · ignorati ${run.skipped || 0} · falliti ${run.failed || 0}`,
+    formatLogAlerts: (run) => `Avvisi +${run.alertsCreated || 0} / −${run.alertsResolved || 0}`,
     title: "Checkmk",
     subtitle: "Configurazione monitoraggio",
     configNavAria: "Sezioni di configurazione Checkmk",
@@ -2109,8 +2122,37 @@ const CHECKMK = {
     ],
     infoFooter:
       "Testate la connessione prima di salvare. Il test usa i valori del modulo, senza salvataggio preliminare. Dopo la configurazione, mappate gli host in Supervisione.",
+    logsTitle: "Registro delle sincronizzazioni",
+    logsDesc:
+      "Cronologia delle sincronizzazioni CheckMK in background (poller) e delle esecuzioni manuali da questa pagina.",
+    logsRefresh: "Aggiorna",
+    logsRunNow: "Sincronizza ora",
+    logsRunning: "Sincronizzazione in corso…",
+    logsLoading: "Caricamento dei log…",
+    logsEmpty:
+      "Nessuna sincronizzazione registrata. Attendi il prossimo ciclo automatico o avvia una sincronizzazione.",
+    logsLoadError: "Impossibile caricare i log di sincronizzazione.",
+    logsRunError: "Avvio della sincronizzazione non riuscito.",
+    logsRunSuccess: "Sincronizzazione completata.",
+    logsRunSkipped: "Sincronizzazione ignorata (già in corso o sospesa).",
+    logsStatus: {
+      success: "OK",
+      partial: "Parziale",
+      error: "Errore",
+      skipped: "Ignorata",
+      running: "In corso",
+    },
+    logsTrigger: {
+      poller: "Automatica",
+      manual: "Manuale",
+    },
   },
   es: {
+    formatLogSummary: (run) =>
+      `${run.synced || 0} sincronizados / ${run.targetsTotal || 0} destinos`,
+    formatLogCounts: (run) =>
+      `OK ${run.synced || 0} · omitidos ${run.skipped || 0} · fallidos ${run.failed || 0}`,
+    formatLogAlerts: (run) => `Alertas +${run.alertsCreated || 0} / −${run.alertsResolved || 0}`,
     title: "Checkmk",
     subtitle: "Configuración de supervisión",
     configNavAria: "Secciones de configuración Checkmk",
@@ -2188,6 +2230,30 @@ const CHECKMK = {
     ],
     infoFooter:
       "Pruebe la conexión antes de guardar. La prueba usa los valores del formulario, sin guardado previo. Tras la configuración, mapee los hosts en Supervisión.",
+    logsTitle: "Registro de sincronizaciones",
+    logsDesc:
+      "Historial de las sincronizaciones de CheckMK en segundo plano (poller) y de las ejecuciones manuales desde esta página.",
+    logsRefresh: "Actualizar",
+    logsRunNow: "Sincronizar ahora",
+    logsRunning: "Sincronizando…",
+    logsLoading: "Cargando registros…",
+    logsEmpty:
+      "Aún no hay sincronizaciones registradas. Espera al próximo ciclo automático o lanza una sincronización.",
+    logsLoadError: "No se pudieron cargar los registros de sincronización.",
+    logsRunError: "No se pudo iniciar la sincronización.",
+    logsRunSuccess: "Sincronización completada.",
+    logsRunSkipped: "Sincronización omitida (ya en curso o suspendida).",
+    logsStatus: {
+      success: "OK",
+      partial: "Parcial",
+      error: "Error",
+      skipped: "Omitida",
+      running: "En curso",
+    },
+    logsTrigger: {
+      poller: "Automática",
+      manual: "Manual",
+    },
   },
 };
 const WHATSAPP = {
@@ -2931,6 +2997,168 @@ const HYCU = {
     ],
     infoFooter:
       "A job can have only one sync source: mapping HYCU replaces an existing CheckMK mapping (UI warning).",
+  },
+  de: {
+    title: "HYCU Backup",
+    subtitle: "R-Cloud Hybrid Cloud Edition",
+    configNavAria: "HYCU-Konfigurationsabschnitte",
+    sections: {
+      connection: { description: "Controller URL and credentials" },
+      guide: { description: "Get an API key" },
+      info: { description: "Backup usage" },
+    },
+    apiCredentials: "HYCU-Zugangsdaten",
+    connectionDesc:
+      "Geben Sie die URL des HYCU-Hybrid-Controllers und einen API-Schlüssel ein (empfohlen). Benutzername/Passwort dienen als Ausweichlösung über requestToken.",
+    apiUrl: "Controller-URL",
+    apiKey: "API-Schlüssel",
+    username: "Benutzername (Ausweichlösung)",
+    password: "Passwort (Ausweichlösung)",
+    verifyTls: "TLS-Zertifikat prüfen",
+    verifyTlsYes: "Ja (in Produktion empfohlen)",
+    verifyTlsNo: "Nein (Labor / selbstsigniert)",
+    fillCredentialsBeforeTest:
+      "Geben Sie vor dem Test die URL und einen API-Schlüssel (oder Benutzername/Passwort) ein.",
+    testUsesFormHint: "Der Test verwendet die Formularwerte, ohne vorher zu speichern.",
+    footerActive: "HYCU aktiv",
+    footerInactive: "HYCU inaktiv",
+    testSubtitleSuccess: "HYCU-Verbindung hergestellt",
+    testSubtitleFail: "Verbindung fehlgeschlagen",
+    testApiSuccess: "Die HYCU-API hat erfolgreich geantwortet.",
+    checkCredentials: "Prüfen Sie URL und Zugangsdaten.",
+    jobs: "Jobs / Sicherungen",
+    guideTitle: "Zugangsdaten erhalten",
+    guideDesc:
+      "Erzeugen Sie einen API-Schlüssel im HYCU-R-Cloud-Hybrid-Controller oder nutzen Sie ein Konto mit requestToken.",
+    guideSteps: [
+      {
+        title: "HYCU-Controller öffnen",
+        desc: "Melden Sie sich an der Weboberfläche des Controllers an (oft https://host:8443).",
+      },
+      { title: "Create an API key", desc: "From the user menu, generate a dedicated MSP API key." },
+      {
+        title: "Eingeben und testen",
+        desc: "Fügen Sie hier Controller-URL und Schlüssel ein, testen Sie und speichern Sie. Ordnen Sie danach die Jobs der HYCU-Backup-Instanzen zu.",
+      },
+    ],
+    infoTitle: "Über diese Integration",
+    infoDesc:
+      "HYCU liefert den Status der Sicherungsjobs für die Instanzen „HYCU Backup“ (letzte Sicherung).",
+    infoApis: [
+      "Inventar der Jobs / Sicherungssätze",
+      "Zuordnung Veritas-Job ↔ HYCU-Job",
+      "Synchronisierung last_backup_*",
+    ],
+    infoFooter:
+      "Ein Job hat nur eine Synchronisationsquelle: Eine HYCU-Zuordnung ersetzt eine bestehende CheckMK-Zuordnung (Warnung in der Oberfläche).",
+  },
+  it: {
+    title: "HYCU Backup",
+    subtitle: "R-Cloud Hybrid Cloud Edition",
+    configNavAria: "Sezioni di configurazione HYCU",
+    sections: {
+      connection: { description: "Controller URL and credentials" },
+      guide: { description: "Get an API key" },
+      info: { description: "Backup usage" },
+    },
+    apiCredentials: "Credenziali HYCU",
+    connectionDesc:
+      "Inserisci l'URL del controller HYCU Hybrid e una chiave API (consigliato). Utente/password sono un ripiego tramite requestToken.",
+    apiUrl: "URL del controller",
+    apiKey: "Chiave API",
+    username: "Utente (ripiego)",
+    password: "Password (ripiego)",
+    verifyTls: "Verifica il certificato TLS",
+    verifyTlsYes: "Sì (consigliato in produzione)",
+    verifyTlsNo: "No (laboratorio / autofirmato)",
+    fillCredentialsBeforeTest:
+      "Inserisci l'URL e una chiave API (o utente/password) prima del test.",
+    testUsesFormHint: "Il test usa i valori del modulo, senza salvare prima.",
+    footerActive: "HYCU attivo",
+    footerInactive: "HYCU inattivo",
+    testSubtitleSuccess: "Connessione HYCU stabilita",
+    testSubtitleFail: "Connessione non riuscita",
+    testApiSuccess: "L'API HYCU ha risposto correttamente.",
+    checkCredentials: "Verifica URL e credenziali.",
+    jobs: "Job / backup",
+    guideTitle: "Ottieni le credenziali",
+    guideDesc:
+      "Genera una chiave API dal controller HYCU R-Cloud Hybrid, oppure usa un account con requestToken.",
+    guideSteps: [
+      {
+        title: "Apri il controller HYCU",
+        desc: "Accedi all'interfaccia web del controller (spesso https://host:8443).",
+      },
+      { title: "Create an API key", desc: "From the user menu, generate a dedicated MSP API key." },
+      {
+        title: "Inserisci e verifica",
+        desc: "Incolla qui l'URL del controller e la chiave, verifica e salva. Poi collega i job alle istanze HYCU Backup.",
+      },
+    ],
+    infoTitle: "Informazioni su questa integrazione",
+    infoDesc:
+      "HYCU fornisce lo stato dei job di backup per le istanze «HYCU Backup» (ultimo backup).",
+    infoApis: [
+      "Inventario dei job / set di backup",
+      "Collegamento job Veritas ↔ job HYCU",
+      "Sincronizzazione last_backup_*",
+    ],
+    infoFooter:
+      "Un job ha una sola fonte di sincronizzazione: il collegamento HYCU sostituisce un collegamento CheckMK esistente (avviso nell'interfaccia).",
+  },
+  es: {
+    title: "HYCU Backup",
+    subtitle: "R-Cloud Hybrid Cloud Edition",
+    configNavAria: "Secciones de configuración de HYCU",
+    sections: {
+      connection: { description: "Controller URL and credentials" },
+      guide: { description: "Get an API key" },
+      info: { description: "Backup usage" },
+    },
+    apiCredentials: "Credenciales de HYCU",
+    connectionDesc:
+      "Indica la URL del controlador HYCU Hybrid y una clave API (recomendado). Usuario/contraseña sirven de alternativa mediante requestToken.",
+    apiUrl: "URL del controlador",
+    apiKey: "Clave API",
+    username: "Usuario (alternativa)",
+    password: "Contraseña (alternativa)",
+    verifyTls: "Verificar el certificado TLS",
+    verifyTlsYes: "Sí (recomendado en producción)",
+    verifyTlsNo: "No (laboratorio / autofirmado)",
+    fillCredentialsBeforeTest:
+      "Indica la URL y una clave API (o usuario/contraseña) antes de probar.",
+    testUsesFormHint: "La prueba usa los valores del formulario, sin guardar antes.",
+    footerActive: "HYCU activo",
+    footerInactive: "HYCU inactivo",
+    testSubtitleSuccess: "Conexión con HYCU establecida",
+    testSubtitleFail: "Error de conexión",
+    testApiSuccess: "La API de HYCU ha respondido correctamente.",
+    checkCredentials: "Comprueba la URL y las credenciales.",
+    jobs: "Trabajos / copias",
+    guideTitle: "Obtener las credenciales",
+    guideDesc:
+      "Genera una clave API desde el controlador HYCU R-Cloud Hybrid o usa una cuenta con requestToken.",
+    guideSteps: [
+      {
+        title: "Abrir el controlador HYCU",
+        desc: "Inicia sesión en la interfaz web del controlador (a menudo https://host:8443).",
+      },
+      { title: "Create an API key", desc: "From the user menu, generate a dedicated MSP API key." },
+      {
+        title: "Introducir y probar",
+        desc: "Pega aquí la URL del controlador y la clave, prueba y guarda. Después vincula los trabajos de las instancias HYCU Backup.",
+      },
+    ],
+    infoTitle: "Acerca de esta integración",
+    infoDesc:
+      "HYCU proporciona el estado de los trabajos de copia de las instancias «HYCU Backup» (última copia).",
+    infoApis: [
+      "Inventario de trabajos / conjuntos de copias",
+      "Vinculación trabajo Veritas ↔ trabajo HYCU",
+      "Sincronización last_backup_*",
+    ],
+    infoFooter:
+      "Un trabajo solo tiene una fuente de sincronización: la vinculación HYCU sustituye una vinculación CheckMK existente (aviso en la interfaz).",
   },
 };
 export function getHycuIntegrationModalCopy(locale) {

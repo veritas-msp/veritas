@@ -442,6 +442,9 @@ const ANTIVIRUS_MODAL_COPY = {
       editAria: "{label} bearbeiten",
       delete: "Löschen",
       deleteAria: "{label} löschen",
+      emptyHint:
+        "Richten Sie einen Anbieter oder eine manuelle Erfassung ein, um die Antivirus-Überwachung zu starten.",
+      emptyAddCta: "Erste Lösung hinzufügen",
     },
     solutionPicker: {
       title: "Konfigurierbare Lösung",
@@ -464,6 +467,8 @@ const ANTIVIRUS_MODAL_COPY = {
         description: "Kundenspezifische API-Anmeldedaten, unabhängig vom globalen Tenant.",
         action: "Konfigurieren",
       },
+      notConfiguredHint: "Nicht unter Administration → Integrationen eingerichtet",
+      notConfiguredToast: "Aktivieren Sie diese Integration unter Administration → Integrationen.",
     },
     manual: {
       title: "Andere Lösung · manuelle Eingabe",
@@ -520,6 +525,7 @@ const ANTIVIRUS_MODAL_COPY = {
       soon: "Demnächst",
       pro: "Pro",
       global: "Global",
+      notConfigured: "Nicht eingerichtet",
     },
     modeLabels: {
       dedicated: "Dedizierter Tenant",
@@ -630,6 +636,9 @@ const ANTIVIRUS_MODAL_COPY = {
       editAria: "Modifica {label}",
       delete: "Elimina",
       deleteAria: "Elimina {label}",
+      emptyHint:
+        "Configura un fornitore o un inserimento manuale per avviare il monitoraggio antivirus.",
+      emptyAddCta: "Aggiungi la prima soluzione",
     },
     solutionPicker: {
       title: "Soluzione configurabile",
@@ -651,6 +660,8 @@ const ANTIVIRUS_MODAL_COPY = {
         description: "Credenziali API specifiche del cliente, indipendenti dal tenant globale.",
         action: "Configura",
       },
+      notConfiguredHint: "Non configurata in Amministrazione → Integrazioni",
+      notConfiguredToast: "Attiva questa integrazione in Amministrazione → Integrazioni.",
     },
     manual: {
       title: "Altra soluzione · inserimento manuale",
@@ -707,6 +718,7 @@ const ANTIVIRUS_MODAL_COPY = {
       soon: "Presto",
       pro: "Pro",
       global: "Globale",
+      notConfigured: "Non configurata",
     },
     modeLabels: {
       dedicated: "Tenant dedicato",
@@ -817,6 +829,9 @@ const ANTIVIRUS_MODAL_COPY = {
       editAria: "Editar {label}",
       delete: "Eliminar",
       deleteAria: "Eliminar {label}",
+      emptyHint:
+        "Configura un proveedor o una entrada manual para iniciar el seguimiento antivirus.",
+      emptyAddCta: "Añadir la primera solución",
     },
     solutionPicker: {
       title: "Solución configurable",
@@ -838,6 +853,8 @@ const ANTIVIRUS_MODAL_COPY = {
         description: "Credenciales API propias del cliente, independientes del tenant global.",
         action: "Configurar",
       },
+      notConfiguredHint: "No configurada en Administración → Integraciones",
+      notConfiguredToast: "Activa esta integración en Administración → Integraciones.",
     },
     manual: {
       title: "Otra solución · entrada manual",
@@ -894,6 +911,7 @@ const ANTIVIRUS_MODAL_COPY = {
       soon: "Pronto",
       pro: "Pro",
       global: "Global",
+      notConfigured: "No configurada",
     },
     modeLabels: {
       dedicated: "Tenant dedicado",

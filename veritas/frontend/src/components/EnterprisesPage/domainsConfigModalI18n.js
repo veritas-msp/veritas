@@ -378,6 +378,8 @@ const DOMAINS_MODAL_COPY = {
       domainNotFound: "Domain not found.",
       synced: "Domain names synchronized.",
       syncError: "Domain synchronization failed.",
+      domainNameRequired: "Enter a domain name.",
+      domainDuplicate: "This domain name is already registered for this client.",
     },
   },
   de: {
@@ -478,6 +480,10 @@ const DOMAINS_MODAL_COPY = {
       removeTitle: "Entfernen",
       editTitle: "Bearbeiten",
       editAria: "{label} bearbeiten",
+      addHostBtn: "Domain hinzufügen",
+      syncBtn: "OVH-Domains synchronisieren",
+      syncBusy: "Synchronisierung…",
+      syncEmpty: "Keine OVH-Domains zu synchronisieren",
     },
     manual: {
       title: "Manuelle Eingabe",
@@ -542,6 +548,7 @@ const DOMAINS_MODAL_COPY = {
     },
     footer: {
       registrar: "Registrar: {provider}",
+      hostRequired: "Der Domainname ist erforderlich",
     },
     actions: {
       back: "Zurück",
@@ -562,6 +569,10 @@ const DOMAINS_MODAL_COPY = {
       manualSaved: "Domainname gespeichert.",
       deleteError: "Fehler beim Löschen.",
       domainNotFound: "Domain nicht gefunden.",
+      domainNameRequired: "Geben Sie einen Domainnamen an.",
+      domainDuplicate: "Dieser Domainname ist für diesen Kunden bereits erfasst.",
+      synced: "Domainnamen synchronisiert.",
+      syncError: "Synchronisierung der Domains fehlgeschlagen.",
     },
   },
   it: {
@@ -660,6 +671,10 @@ const DOMAINS_MODAL_COPY = {
       removeTitle: "Rimuovi",
       editTitle: "Modifica",
       editAria: "Modifica {label}",
+      addHostBtn: "Aggiungi un dominio",
+      syncBtn: "Sincronizza i domini OVH",
+      syncBusy: "Sincronizzazione…",
+      syncEmpty: "Nessun dominio OVH da sincronizzare",
     },
     manual: {
       title: "Inserimento manuale",
@@ -723,6 +738,7 @@ const DOMAINS_MODAL_COPY = {
     },
     footer: {
       registrar: "Registrar: {provider}",
+      hostRequired: "Il nome di dominio è obbligatorio",
     },
     actions: {
       back: "Indietro",
@@ -743,6 +759,10 @@ const DOMAINS_MODAL_COPY = {
       manualSaved: "Nome di dominio salvato.",
       deleteError: "Errore durante l'eliminazione.",
       domainNotFound: "Dominio non trovato.",
+      domainNameRequired: "Indica un nome di dominio.",
+      domainDuplicate: "Questo nome di dominio è già registrato per questo cliente.",
+      synced: "Nomi di dominio sincronizzati.",
+      syncError: "Sincronizzazione dei domini non riuscita.",
     },
   },
   es: {
@@ -842,6 +862,10 @@ const DOMAINS_MODAL_COPY = {
       removeTitle: "Retirar",
       editTitle: "Editar",
       editAria: "Editar {label}",
+      addHostBtn: "Añadir un dominio",
+      syncBtn: "Sincronizar los dominios OVH",
+      syncBusy: "Sincronizando…",
+      syncEmpty: "No hay dominios OVH que sincronizar",
     },
     manual: {
       title: "Entrada manual",
@@ -905,6 +929,7 @@ const DOMAINS_MODAL_COPY = {
     },
     footer: {
       registrar: "Registrar: {provider}",
+      hostRequired: "El nombre de dominio es obligatorio",
     },
     actions: {
       back: "Volver",
@@ -925,6 +950,10 @@ const DOMAINS_MODAL_COPY = {
       manualSaved: "Nombre de dominio guardado.",
       deleteError: "Error al eliminar.",
       domainNotFound: "Dominio no encontrado.",
+      domainNameRequired: "Indica un nombre de dominio.",
+      domainDuplicate: "Este nombre de dominio ya está registrado para este cliente.",
+      synced: "Nombres de dominio sincronizados.",
+      syncError: "Error al sincronizar los dominios.",
     },
   },
 };

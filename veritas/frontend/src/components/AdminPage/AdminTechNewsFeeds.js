@@ -68,7 +68,8 @@ export default function AdminTechNewsFeeds() {
   const [activeTab, setActiveTab] = useState("all");
 
   const categoryLabel = useCallback(
-    (key) => meta.categoryLabels?.[key] || copy.categoryLabels?.[key] || key,
+    // Libellé traduit d'abord : le serveur ne renvoie que les noms anglais.
+    (key) => copy.categoryLabels?.[key] || meta.categoryLabels?.[key] || key,
     [meta.categoryLabels, copy.categoryLabels],
   );
 
@@ -380,15 +381,15 @@ export default function AdminTechNewsFeeds() {
                   title={paneTitle}
                   description={paneDescription}
                   icon={CATEGORY_TAB_ICONS[activeTab] || "mdi:rss"}
-                />
-
-                <div className={s.tableWrap}>
-                  {loading ? (
-                    <AdminGeneralSettingsLoading message={copy.loading} />
-                  ) : (
-                    <Table columns={columns} rows={visibleFeeds} emptyMessage={copy.empty} />
-                  )}
-                </div>
+                >
+                  <div className={s.tableWrap}>
+                    {loading ? (
+                      <AdminGeneralSettingsLoading message={copy.loading} />
+                    ) : (
+                      <Table columns={columns} rows={visibleFeeds} emptyMessage={copy.empty} />
+                    )}
+                  </div>
+                </SettingsSection>
 
                 <div className={platform.footerBar}>
                   <Btn

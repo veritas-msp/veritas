@@ -745,6 +745,7 @@ const FORM_MODALS = {
           description: "Sechseck und Position",
         },
       },
+      familyKeyLabel: "Technischer Schlüssel",
     },
     profileForm: {
       eyebrow: "Zugriffsprofile",
@@ -1031,6 +1032,7 @@ const FORM_MODALS = {
           description: "Esagono e posizione",
         },
       },
+      familyKeyLabel: "Chiave tecnica",
     },
     profileForm: {
       eyebrow: "Profili di accesso",
@@ -1318,6 +1320,7 @@ const FORM_MODALS = {
           description: "Hexágono y posición",
         },
       },
+      familyKeyLabel: "Clave técnica",
     },
     profileForm: {
       eyebrow: "Perfiles de acceso",

@@ -935,6 +935,8 @@ const BACKUP_MODAL_COPY = {
       mapCheckmk: "Mit CheckMK verknüpfen",
       editCheckmk: "CheckMK-Zuordnung bearbeiten",
       mapCheckmkDisabled: "Job zuerst speichern, dann zuordnen",
+      mapHycu: "Mit HYCU verknüpfen",
+      editHycu: "HYCU-Zuordnung bearbeiten",
     },
     deleteFallback: {
       instance: "diese Instanz",
@@ -1164,6 +1166,8 @@ const BACKUP_MODAL_COPY = {
       mapCheckmk: "Associa a CheckMK",
       editCheckmk: "Modifica mapping CheckMK",
       mapCheckmkDisabled: "Salva il job prima di associarlo",
+      mapHycu: "Collega a HYCU",
+      editHycu: "Modifica il collegamento HYCU",
     },
     deleteFallback: {
       instance: "questa istanza",
@@ -1393,6 +1397,8 @@ const BACKUP_MODAL_COPY = {
       mapCheckmk: "Asignar a CheckMK",
       editCheckmk: "Editar mapping CheckMK",
       mapCheckmkDisabled: "Guarde el trabajo antes de mapearlo",
+      mapHycu: "Vincular con HYCU",
+      editHycu: "Editar la vinculación HYCU",
     },
     deleteFallback: {
       instance: "esta instancia",

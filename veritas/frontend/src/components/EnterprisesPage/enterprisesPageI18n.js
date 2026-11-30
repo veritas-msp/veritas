@@ -89,9 +89,9 @@ const ENTERPRISES_COPY = {
       companyStatus: "Statut",
     },
     statusFilters: {
-      active: "Actifs",
-      expiring: "Expire bientôt",
-      expired: "Expirées",
+      active: "Contrats actifs",
+      expiring: "Expirent bientôt",
+      expired: "Expirés",
       suspended: "Suspendus",
     },
     companyStatusFilters: {
@@ -268,7 +268,7 @@ const ENTERPRISES_COPY = {
       companyStatus: "Status",
     },
     statusFilters: {
-      active: "Active",
+      active: "Active contracts",
       expiring: "Expiring soon",
       expired: "Expired",
       suspended: "Suspended",
@@ -446,8 +446,8 @@ const ENTERPRISES_COPY = {
       companyStatus: "Status",
     },
     statusFilters: {
-      active: "Aktiv",
-      expiring: "Läuft bald ab",
+      active: "Aktive Verträge",
+      expiring: "Laufen bald ab",
       expired: "Abgelaufen",
       suspended: "Ausgesetzt",
     },
@@ -626,10 +626,10 @@ const ENTERPRISES_COPY = {
       companyStatus: "Stato",
     },
     statusFilters: {
-      active: "Attivi",
+      active: "Contratti attivi",
       expiring: "In scadenza",
-      expired: "Scadute",
-      suspended: "Sospese",
+      expired: "Scaduti",
+      suspended: "Sospesi",
     },
     companyStatusFilters: {
       active: "Attive",
@@ -804,10 +804,10 @@ const ENTERPRISES_COPY = {
       companyStatus: "Estado",
     },
     statusFilters: {
-      active: "Activos",
+      active: "Contratos activos",
       expiring: "Por vencer",
-      expired: "Vencidas",
-      suspended: "Suspendidas",
+      expired: "Vencidos",
+      suspended: "Suspendidos",
     },
     companyStatusFilters: {
       active: "Activas",

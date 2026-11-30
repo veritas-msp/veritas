@@ -152,7 +152,11 @@ export default function AdminMaintenance() {
 
   return (
     <AdminPlatformShell>
-      <SettingsSection icon="mdi:bullhorn-outline" description={copy.messageHint}>
+      <SettingsSection
+        icon="mdi:bullhorn-outline"
+        title={copy.bannerTitle}
+        description={copy.messageHint}
+      >
         <div className={ui.toolRow}>
           <div className={ui.toolLeft}>
             <Switch
@@ -167,7 +171,7 @@ export default function AdminMaintenance() {
         </div>
 
         <div className={s.formLayout}>
-          <Field label={copy.messageLabel} spanFull hint={copy.messageHint}>
+          <Field label={copy.messageLabel} spanFull>
             <Textarea
               value={message}
               onChange={(e) => setMessage(e.target.value)}
