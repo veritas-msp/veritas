@@ -203,8 +203,8 @@ const ADMIN_PANEL_COPY = {
         description: "Templates, macros, solutions, formulaires, catégories et vues",
       },
       "service-settings": {
-        label: "Paramètres services",
-        description: "Formulaires ventes et vues Services & installations",
+        label: "Paramètres prestations",
+        description: "Formulaires, catégories et vues des prestations",
       },
       "mail-collect": {
         label: "Collecte mail",
@@ -335,7 +335,7 @@ const ADMIN_PANEL_COPY = {
       },
       "service-settings": {
         label: "Service settings",
-        description: "Sales forms and Services & installations views",
+        description: "Forms, categories and views for services",
       },
       "mail-collect": {
         label: "Mail collection",
@@ -467,7 +467,7 @@ const ADMIN_PANEL_COPY = {
       },
       "service-settings": {
         label: "Service-Einstellungen",
-        description: "Vertriebsformulare und Ansichten für Leistungen & Installationen",
+        description: "Formulare, Kategorien und Ansichten für Leistungen",
       },
       "mail-collect": {
         label: "Mail-Sammlung",
@@ -602,7 +602,7 @@ const ADMIN_PANEL_COPY = {
       },
       "service-settings": {
         label: "Impostazioni servizi",
-        description: "Moduli vendite e viste Servizi e installazioni",
+        description: "Moduli, categorie e viste dei servizi",
       },
       "mail-collect": {
         label: "Raccolta mail",
@@ -737,7 +737,7 @@ const ADMIN_PANEL_COPY = {
       },
       "service-settings": {
         label: "Ajustes de servicios",
-        description: "Formularios de ventas y vistas Servicios e instalaciones",
+        description: "Formularios, categorías y vistas de servicios",
       },
       "mail-collect": {
         label: "Recogida de correo",

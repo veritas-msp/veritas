@@ -3,6 +3,7 @@ import { toast } from "react-toastify";
 import { BtnIcon, Switch } from "./AdminUi";
 import SettingsSection from "./AdminGeneralSettingsSection";
 import NotificationEventFormModal from "./NotificationEventFormModal";
+import { getLocalizedNotificationSources, getNotificationEventCopy } from "./notificationEventI18n";
 import NotificationVariablesModal from "./NotificationVariablesModal";
 import styles from "./AdminNotificationCatalog.module.css";
 import { fetchClientsList } from "../../api/clients";
@@ -19,7 +20,6 @@ import {
 } from "../../utils/ticketAutomationStorage";
 import { getAdminNotificationCenterCopy, interpolate } from "./adminNotificationCenterI18n";
 import {
-  NOTIFICATION_SOURCE_OPTIONS,
   buildDefaultNotificationEvent,
   getElementOption,
   getInAppEventKey,
@@ -80,21 +80,27 @@ export default function AdminNotificationCatalog() {
   const events = Array.isArray(settings?.notificationEvents) ? settings.notificationEvents : [];
   const templates = Array.isArray(settings?.templates) ? settings.templates : [];
   const webhooks = Array.isArray(settings?.webhooks) ? settings.webhooks : [];
+  const sourceOptions = useMemo(
+    () => getLocalizedNotificationSources(getNotificationEventCopy(locale)),
+    [locale],
+  );
   const groups = useMemo(() => {
     const needle = query.trim().toLowerCase();
-    return NOTIFICATION_SOURCE_OPTIONS.map((source) => {
-      const elements = source.elements.filter((element) => {
-        if (!needle) return true;
-        return `${source.label} ${element.label} ${source.key} ${element.key}`
-          .toLowerCase()
-          .includes(needle);
-      });
-      return {
-        ...source,
-        elements,
-      };
-    }).filter((source) => source.elements.length > 0);
-  }, [query]);
+    return sourceOptions
+      .map((source) => {
+        const elements = source.elements.filter((element) => {
+          if (!needle) return true;
+          return `${source.label} ${element.label} ${source.key} ${element.key}`
+            .toLowerCase()
+            .includes(needle);
+        });
+        return {
+          ...source,
+          elements,
+        };
+      })
+      .filter((source) => source.elements.length > 0);
+  }, [query, sourceOptions]);
   const describeRow = (source, element) => {
     const inAppKey = getInAppEventKey(source.key, element.key);
     const matching = events.filter(

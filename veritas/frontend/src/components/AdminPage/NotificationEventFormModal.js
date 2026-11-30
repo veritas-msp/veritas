@@ -5,12 +5,9 @@ import { toast } from "react-toastify";
 import { Switch } from "./AdminUi";
 import {
   NOTIFICATION_CHANNEL_OPTIONS,
-  NOTIFICATION_EVENT_FORM_SECTIONS,
-  NOTIFICATION_SOURCE_OPTIONS,
   TEAMS_THEME_COLOR_PRESETS,
   WEBHOOK_CHANNEL_ICON_BY_KEY,
   describeNotificationEventChannels,
-  getSourceOption,
   isSoonElementKey,
   normalizeNotificationEventChannels,
   parseEmailTags,
@@ -29,7 +26,22 @@ import {
 } from "../../utils/notificationEmailPreview";
 import { CloseIcon } from "../Misc/Icons/AppIcons";
 import { askTextInEditor } from "../Misc/PromptDialog/askText";
-function EmailChipField({ emails, inputValue, onInputChange, onAdd, onRemove, placeholder }) {
+import { useAppLocale } from "../../hooks/useAppGeneralSettings";
+import {
+  getLocalizedNotificationChannels,
+  getLocalizedNotificationFormSections,
+  getLocalizedNotificationSources,
+  getNotificationEventCopy,
+} from "./notificationEventI18n";
+function EmailChipField({
+  emails,
+  inputValue,
+  onInputChange,
+  onAdd,
+  onRemove,
+  placeholder,
+  removeLabel,
+}) {
   return (
     <div className={styles.emailChipField}>
       {emails.map((email) => (
@@ -39,7 +51,7 @@ function EmailChipField({ emails, inputValue, onInputChange, onAdd, onRemove, pl
             type="button"
             className={styles.emailChipRemove}
             onClick={() => onRemove(email)}
-            title="Remove"
+            title={removeLabel}
           >
             <Icon icon="mdi:close" />
           </button>
@@ -88,14 +100,23 @@ export default function NotificationEventFormModal({
   onSave,
   onOpenVariables,
 }) {
+  const locale = useAppLocale();
+  const eventCopy = useMemo(() => getNotificationEventCopy(locale), [locale]);
+  const t = eventCopy.modal;
+  const sourceOptions = useMemo(() => getLocalizedNotificationSources(eventCopy), [eventCopy]);
+  const formSections = useMemo(() => getLocalizedNotificationFormSections(eventCopy), [eventCopy]);
+  const findSource = (key) => sourceOptions.find((item) => item.key === key) || sourceOptions[0];
   const templates = Array.isArray(notificationTemplates) ? notificationTemplates : commentTemplates;
-  const channelOptions = availableChannels
-    ? NOTIFICATION_CHANNEL_OPTIONS.filter(
-        (item) =>
-          availableChannels.includes(item.key) ||
-          (item.key === "sms" && availableChannels.includes("sms")),
-      )
-    : NOTIFICATION_CHANNEL_OPTIONS;
+  const channelOptions = getLocalizedNotificationChannels(
+    eventCopy,
+    availableChannels
+      ? NOTIFICATION_CHANNEL_OPTIONS.filter(
+          (item) =>
+            availableChannels.includes(item.key) ||
+            (item.key === "sms" && availableChannels.includes("sms")),
+        )
+      : NOTIFICATION_CHANNEL_OPTIONS,
+  );
   const isCreate = mode === "create";
   const [activeSection, setActiveSection] = useState("trigger");
   const [emailToInput, setEmailToInput] = useState("");
@@ -268,10 +289,10 @@ export default function NotificationEventFormModal({
     try {
       const uploaded = await uploadNotificationEmailAsset(file);
       const url = String(uploaded?.url || "").trim();
-      if (!url) throw new Error("Upload failed");
+      if (!url) throw new Error(t.uploadFailed);
       execEditorCommand("insertImage", url);
     } catch (error) {
-      toast.error(error?.message || "Échec de l'upload de l'image");
+      toast.error(error?.message || t.uploadFailed);
     } finally {
       setUploadingImage(false);
     }
@@ -294,7 +315,7 @@ export default function NotificationEventFormModal({
         toast.success(`Aperçu envoyé à ${result?.to || ""}`);
       }
     } catch (error) {
-      toast.error(error?.message || "Impossible d'envoyer l'aperçu");
+      toast.error(error?.message || t.previewError);
     } finally {
       setSendingPreview(false);
     }
@@ -311,10 +332,8 @@ export default function NotificationEventFormModal({
     }
     setActiveSection(sectionId);
   };
-  const modalTitle = isCreate ? "New notification event" : "Edit event";
-  const modalSubtitle = isCreate
-    ? "Trigger an automatic notification on a business event."
-    : "Adjust the trigger, target and delivered content.";
+  const modalTitle = isCreate ? t.createTitle : t.editTitle;
+  const modalSubtitle = isCreate ? t.createSubtitle : t.editSubtitle;
   const renderWebhookSelect = () => {
     const disabled = !usesWebhook;
     const selectedIcon =
@@ -331,16 +350,14 @@ export default function NotificationEventFormModal({
           <span className={styles.webhookSelectLabel}>
             <Icon icon={selectedWebhook ? selectedIcon : "mingcute:link-2-fill"} aria-hidden />
             <span className={styles.webhookSelectText}>
-              {selectedWebhook ? selectedWebhook.name || selectedWebhook.url : "Select a webhook"}
+              {selectedWebhook ? selectedWebhook.name || selectedWebhook.url : t.selectWebhook}
             </span>
           </span>
           <Icon icon={webhookSelectOpen ? "mdi:chevron-up" : "mdi:chevron-down"} aria-hidden />
         </button>
         {webhookSelectOpen && !disabled && (
           <div className={styles.webhookDropdown}>
-            {webhooks.length === 0 && (
-              <div className={styles.webhookEmpty}>No webhooks available.</div>
-            )}
+            {webhooks.length === 0 && <div className={styles.webhookEmpty}>{t.noWebhooks}</div>}
             {webhooks.map((webhook) => {
               const iconName =
                 WEBHOOK_CHANNEL_ICON_BY_KEY[String(webhook?.channel || "").toLowerCase()] ||
@@ -374,15 +391,13 @@ export default function NotificationEventFormModal({
         return (
           <>
             <div className={layout.sectionHead}>
-              <h3 className={layout.sectionTitle}>Trigger</h3>
+              <h3 className={layout.sectionTitle}>{eventCopy.sections.trigger.label}</h3>
             </div>
 
             <div className={formStyles.statusRow}>
               <div>
-                <div className={formStyles.statusLabel}>Active event</div>
-                <p className={formStyles.statusHint}>
-                  Inactive events do not trigger any notification.
-                </p>
+                <div className={formStyles.statusLabel}>{t.activeEvent}</div>
+                <p className={formStyles.statusHint}>{t.activeEventHint}</p>
               </div>
               <Switch
                 checked={Boolean(draft.enabled)}
@@ -391,14 +406,14 @@ export default function NotificationEventFormModal({
                     enabled: on,
                   })
                 }
-                label={draft.enabled ? "Active" : "Inactive"}
+                label={draft.enabled ? t.active : t.inactive}
               />
             </div>
 
             <div className={layout.fieldGrid2}>
               <div className={layout.field}>
                 <label className={layout.label} htmlFor="notif-source">
-                  Source
+                  {t.source}
                 </label>
                 <select
                   id="notif-source"
@@ -406,14 +421,14 @@ export default function NotificationEventFormModal({
                   value={draft.source || "tickets"}
                   onChange={(e) => {
                     const nextSource = e.target.value;
-                    const firstElement = getSourceOption(nextSource).elements[0];
+                    const firstElement = findSource(nextSource).elements[0];
                     patchDraft({
                       source: nextSource,
                       element: firstElement?.key || "",
                     });
                   }}
                 >
-                  {NOTIFICATION_SOURCE_OPTIONS.map((sourceItem) => (
+                  {sourceOptions.map((sourceItem) => (
                     <option key={sourceItem.key} value={sourceItem.key}>
                       {sourceItem.label}
                     </option>
@@ -422,21 +437,19 @@ export default function NotificationEventFormModal({
               </div>
               <div className={layout.field}>
                 <label className={layout.label} htmlFor="notif-element">
-                  Element
+                  {t.element}
                 </label>
                 <select
                   id="notif-element"
                   className={layout.input}
-                  value={
-                    draft.element || getSourceOption(draft.source || "tickets").elements[0]?.key
-                  }
+                  value={draft.element || findSource(draft.source || "tickets").elements[0]?.key}
                   onChange={(e) =>
                     patchDraft({
                       element: e.target.value,
                     })
                   }
                 >
-                  {getSourceOption(draft.source || "tickets").elements.map((elementItem) => (
+                  {findSource(draft.source || "tickets").elements.map((elementItem) => (
                     <option key={elementItem.key} value={elementItem.key}>
                       {elementItem.label}
                     </option>
@@ -446,7 +459,7 @@ export default function NotificationEventFormModal({
               {isSoonElementKey(draft.element) && (
                 <div className={layout.field}>
                   <label className={layout.label} htmlFor="notif-days-before">
-                    Notify how many days before?
+                    {t.daysBefore}
                   </label>
                   <input
                     id="notif-days-before"
@@ -469,12 +482,12 @@ export default function NotificationEventFormModal({
         return (
           <>
             <div className={layout.sectionHead}>
-              <h3 className={layout.sectionTitle}>Cible</h3>
+              <h3 className={layout.sectionTitle}>{eventCopy.sections.target.label}</h3>
             </div>
             <div className={layout.fieldGrid2}>
               <div className={layout.field}>
                 <label className={layout.label} htmlFor="notif-scope">
-                  Scope
+                  {t.scope}
                 </label>
                 <select
                   id="notif-scope"
@@ -487,13 +500,13 @@ export default function NotificationEventFormModal({
                     })
                   }
                 >
-                  <option value="all">All companies</option>
-                  <option value="enterprise">Specific company</option>
+                  <option value="all">{t.scopeAll}</option>
+                  <option value="enterprise">{t.scopeEnterprise}</option>
                 </select>
               </div>
               <div className={layout.field}>
                 <label className={layout.label} htmlFor="notif-enterprise">
-                  Company
+                  {t.company}
                 </label>
                 <select
                   id="notif-enterprise"
@@ -506,7 +519,7 @@ export default function NotificationEventFormModal({
                   }
                   disabled={(draft.scopeType || "all") !== "enterprise"}
                 >
-                  <option value="">Select a company</option>
+                  <option value="">{t.selectCompany}</option>
                   {availableClients.map((client) => (
                     <option key={String(client?.id)} value={String(client?.id)}>
                       {client?.name || client?.nom || `Company ${client?.id}`}
@@ -521,20 +534,19 @@ export default function NotificationEventFormModal({
         return (
           <>
             <div className={layout.sectionHead}>
-              <h3 className={layout.sectionTitle}>Canal</h3>
+              <h3 className={layout.sectionTitle}>{eventCopy.sections.channel.label}</h3>
             </div>
 
             {channelOptions.map((channelItem) => {
               const checked = selectedChannels.includes(channelItem.key);
               const comingSoon = Boolean(channelItem.comingSoon);
               const hint = comingSoon
-                ? "Coming soon — not delivered at runtime yet."
+                ? t.soonHint
                 : channelItem.key === "inapp"
-                  ? formCopy.inAppHint || "Cloche sidebar et badges tickets."
+                  ? formCopy.inAppHint || t.inAppHint
                   : channelItem.key === "mail"
-                    ? formCopy.mailHint || "Send to the configured email recipients."
-                    : formCopy.webhookHint ||
-                      "Deliver through the selected webhook (Teams, Slack, or generic).";
+                    ? formCopy.mailHint || t.mailHint
+                    : formCopy.webhookHint || t.webhookHint;
               return (
                 <div key={channelItem.key} className={formStyles.statusRow}>
                   <div>
@@ -545,7 +557,7 @@ export default function NotificationEventFormModal({
                     checked={checked}
                     disabled={comingSoon}
                     onChange={(on) => toggleChannel(channelItem.key, on)}
-                    label={checked ? "Enabled" : "Disabled"}
+                    label={checked ? t.enabled : t.disabled}
                   />
                 </div>
               );
@@ -562,7 +574,7 @@ export default function NotificationEventFormModal({
                 }}
               >
                 <div className={formStyles.statusLabel}>
-                  {formCopy.inAppOptions || "Destinataires in-app"}
+                  {formCopy.inAppOptions || t.inAppOptions}
                 </div>
                 {inAppEventOption.fields.map((field) => (
                   <div key={field.key} className={formStyles.statusRow}>
@@ -592,9 +604,7 @@ export default function NotificationEventFormModal({
                     marginTop: "0.75rem",
                   }}
                 >
-                  <label className={layout.label}>
-                    {formCopy.subjectLabel || "Sujet de l'email"}
-                  </label>
+                  <label className={layout.label}>{formCopy.subjectLabel || t.subjectLabel}</label>
                   <input
                     className={layout.input}
                     value={draft.emailSubject || ""}
@@ -612,14 +622,15 @@ export default function NotificationEventFormModal({
                     marginTop: "0.75rem",
                   }}
                 >
-                  <label className={layout.label}>Recipients</label>
+                  <label className={layout.label}>{t.recipients}</label>
                   <EmailChipField
+                    removeLabel={t.remove}
                     emails={parseEmailTags(draft.emailTo)}
                     inputValue={emailToInput}
                     onInputChange={setEmailToInput}
                     onAdd={(value) => addEmailChip("emailTo", value)}
                     onRemove={(email) => removeEmailChip("emailTo", email)}
-                    placeholder="Add a recipient"
+                    placeholder={t.addRecipient}
                   />
                 </div>
                 <div
@@ -628,14 +639,15 @@ export default function NotificationEventFormModal({
                     marginTop: "0.75rem",
                   }}
                 >
-                  <label className={layout.label}>Copy (CC)</label>
+                  <label className={layout.label}>{t.cc}</label>
                   <EmailChipField
+                    removeLabel={t.remove}
                     emails={parseEmailTags(draft.emailCc)}
                     inputValue={emailCcInput}
                     onInputChange={setEmailCcInput}
                     onAdd={(value) => addEmailChip("emailCc", value)}
                     onRemove={(email) => removeEmailChip("emailCc", email)}
-                    placeholder="Add a CC recipient"
+                    placeholder={t.addCc}
                   />
                 </div>
               </>
@@ -648,7 +660,7 @@ export default function NotificationEventFormModal({
                   marginTop: "0.75rem",
                 }}
               >
-                <label className={layout.label}>Webhook</label>
+                <label className={layout.label}>{t.webhook}</label>
                 {renderWebhookSelect()}
               </div>
             )}
@@ -658,12 +670,12 @@ export default function NotificationEventFormModal({
         return (
           <>
             <div className={layout.sectionHead}>
-              <h3 className={layout.sectionTitle}>Contenu</h3>
+              <h3 className={layout.sectionTitle}>{eventCopy.sections.content.label}</h3>
             </div>
 
             <div className={formStyles.statusRow}>
               <div>
-                <div className={formStyles.statusLabel}>Use a template</div>
+                <div className={formStyles.statusLabel}>{t.useTemplate}</div>
                 <p className={formStyles.statusHint}>
                   {formCopy.useTemplateHint || "Réutilise un template du catalogue Notifications."}
                 </p>
@@ -676,14 +688,14 @@ export default function NotificationEventFormModal({
                     templateId: on ? draft.templateId : "",
                   })
                 }
-                label={draft.useTemplate ? "Enabled" : "Disabled"}
+                label={draft.useTemplate ? t.enabled : t.disabled}
               />
             </div>
 
             {draft.useTemplate ? (
               <div className={`${layout.field} ${layout.fieldFull}`}>
                 <label className={layout.label} htmlFor="notif-template">
-                  Selected template
+                  {t.selectedTemplate}
                 </label>
                 <select
                   id="notif-template"
@@ -695,10 +707,10 @@ export default function NotificationEventFormModal({
                     })
                   }
                 >
-                  <option value="">Select a template</option>
+                  <option value="">{t.selectTemplate}</option>
                   {templates.map((template) => (
                     <option key={template.id} value={template.id}>
-                      {template.name || "Unnamed template"}
+                      {template.name || t.unnamedTemplate}
                     </option>
                   ))}
                 </select>
@@ -739,7 +751,7 @@ export default function NotificationEventFormModal({
                     className={styles.toolBtn}
                     onClick={async () => {
                       const url = await askTextInEditor({
-                        title: "Link URL",
+                        title: t.linkUrl,
                         defaultValue: "https://",
                         type: "url",
                       });
@@ -779,7 +791,7 @@ export default function NotificationEventFormModal({
                     type="color"
                     className={styles.colorInput}
                     onChange={(e) => execEditorCommand("foreColor", e.target.value)}
-                    title="Text color"
+                    title={t.textColor}
                   />
                   <button
                     type="button"
@@ -797,7 +809,7 @@ export default function NotificationEventFormModal({
                       icon={showEmailPreview ? "mdi:eye-off-outline" : "mdi:eye-outline"}
                       aria-hidden
                     />
-                    {showEmailPreview ? "Masquer aperçu" : "Aperçu email"}
+                    {showEmailPreview ? t.hidePreview : t.showPreview}
                   </button>
                   <button
                     type="button"
@@ -806,7 +818,7 @@ export default function NotificationEventFormModal({
                     disabled={!isTeamsWebhook}
                   >
                     <Icon icon={showPreview ? "mdi:chevron-up" : "mdi:chevron-down"} aria-hidden />
-                    Teams preview
+                    {t.teamsPreview}
                   </button>
                 </div>
 
@@ -816,7 +828,7 @@ export default function NotificationEventFormModal({
                       marginBottom: "0.75rem",
                     }}
                   >
-                    <label className={layout.label}>Teams accent color</label>
+                    <label className={layout.label}>{t.teamsAccent}</label>
                     <div className={styles.colorSwatches}>
                       {TEAMS_THEME_COLOR_PRESETS.map((color) => {
                         const selected =
@@ -840,7 +852,7 @@ export default function NotificationEventFormModal({
                         );
                       })}
                       <div className={styles.customColorRow}>
-                        <span className={styles.customColorLabel}>Custom</span>
+                        <span className={styles.customColorLabel}>{t.custom}</span>
                         <input
                           type="color"
                           className={styles.colorInput}
@@ -850,7 +862,7 @@ export default function NotificationEventFormModal({
                               teamsThemeColor: e.target.value,
                             })
                           }
-                          title="Custom color"
+                          title={t.customColor}
                         />
                       </div>
                     </div>
@@ -884,7 +896,7 @@ export default function NotificationEventFormModal({
                     ) : (
                       <Icon icon="mdi:email-fast-outline" />
                     )}
-                    {sendingPreview ? "Envoi…" : "Envoyer un aperçu"}
+                    {sendingPreview ? t.sending : t.sendPreview}
                   </button>
                 </div>
 
@@ -906,7 +918,7 @@ export default function NotificationEventFormModal({
 
                 {showPreview && isTeamsWebhook && (
                   <div className={styles.previewWrap}>
-                    <div className={styles.previewLabel}>Teams preview</div>
+                    <div className={styles.previewLabel}>{t.teamsPreview}</div>
                     <div
                       className={styles.previewCard}
                       style={{
@@ -920,7 +932,7 @@ export default function NotificationEventFormModal({
                           __html: sanitizeHtml(
                             String(
                               resolvedEditorRef.current?.innerHTML || draft.customMessage || "",
-                            ).trim() || "<em>No custom message entered</em>",
+                            ).trim() || `<em>${t.noCustomMessage}</em>`,
                           ),
                         }}
                       />
@@ -961,7 +973,7 @@ export default function NotificationEventFormModal({
               <Icon icon={isCreate ? "mdi:bell-plus-outline" : "mdi:bell-cog-outline"} />
             </div>
             <div className={layout.headerText}>
-              <p className={layout.eyebrow}>Notifications</p>
+              <p className={layout.eyebrow}>{t.eyebrow}</p>
               <h2 className={layout.title} id="notification-event-form-title">
                 {modalTitle}
               </h2>
@@ -973,15 +985,15 @@ export default function NotificationEventFormModal({
             className={layout.closeBtn}
             onClick={onClose}
             disabled={saving}
-            aria-label="Close"
+            aria-label={t.close}
           >
             <CloseIcon />
           </button>
         </header>
 
         <div className={layout.body}>
-          <nav className={layout.nav} aria-label="Notification sections">
-            {NOTIFICATION_EVENT_FORM_SECTIONS.map((section) => (
+          <nav className={layout.nav} aria-label={t.sectionsAria}>
+            {formSections.map((section) => (
               <button
                 key={section.id}
                 type="button"
@@ -1004,11 +1016,11 @@ export default function NotificationEventFormModal({
 
         <footer className={layout.footer}>
           <span className={layout.footerHint}>
-            {getSourceOption(draft.source).label} · {describeNotificationEventChannels(draft)}
+            {findSource(draft.source).label} · {describeNotificationEventChannels(draft)}
           </span>
           <div className={layout.footerActions}>
             <button type="button" className={layout.ghostBtn} onClick={onClose} disabled={saving}>
-              Cancel
+              {t.cancel}
             </button>
             <button
               type="button"
@@ -1033,17 +1045,17 @@ export default function NotificationEventFormModal({
               {saving ? (
                 <>
                   <Icon icon="mdi:loading" className={layout.spinning} aria-hidden />
-                  Saving…
+                  {t.saving}
                 </>
               ) : isCreate ? (
                 <>
                   <Icon icon="mdi:check" aria-hidden />
-                  Create event
+                  {t.create}
                 </>
               ) : (
                 <>
                   <Icon icon="mdi:content-save-outline" aria-hidden />
-                  Save
+                  {t.save}
                 </>
               )}
             </button>

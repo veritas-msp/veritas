@@ -7,6 +7,9 @@ import { getAdminPagesExtra } from "../../components/AdminPage/adminPagesI18nExt
 import { getAdminPanelCopy } from "../../components/AdminPage/adminPanelI18n";
 import { getAdminPermissionsCopy } from "../../components/AdminPage/adminPermissionsI18n";
 import { getServiceCategoriesCopy } from "../../components/AdminPage/adminServiceCategoriesI18n";
+import { getMacroEditorCopy } from "../../components/AdminPage/macroEditorI18n";
+import { NOTIFICATION_SOURCE_OPTIONS } from "../../components/AdminPage/notificationEventConstants";
+import { getNotificationEventCopy } from "../../components/AdminPage/notificationEventI18n";
 import { getAntispamModalCopy } from "../../components/EnterprisesPage/antispamConfigModalI18n";
 import { getAntivirusModalCopy } from "../../components/EnterprisesPage/antivirusConfigModalI18n";
 import { getBackupModalCopy } from "../../components/EnterprisesPage/backupConfigModalI18n";
@@ -46,6 +49,8 @@ const CATALOGS: Record<string, (locale: string) => unknown> = {
   clientTagModal: getClientTagModalCopy,
   domainsModal: getDomainsModalCopy,
   enterpriseDetail: getEnterpriseDetailCopy,
+  macroEditor: getMacroEditorCopy,
+  notificationEvent: getNotificationEventCopy,
   serviceCategories: getServiceCategoriesCopy,
   tabLabels: getTabLabelsCopy,
 };
@@ -64,4 +69,18 @@ describe("traductions des écrans d'administration, rapports et fiches entrepris
       }
     });
   }
+
+  it("chaque source et évènement de notification a un libellé traduit", () => {
+    const copy = getNotificationEventCopy("fr") as {
+      sources: Record<string, string>;
+      elements: Record<string, string>;
+    };
+    for (const source of NOTIFICATION_SOURCE_OPTIONS) {
+      expect(copy.sources[source.key], source.key).toBeTruthy();
+      for (const element of source.elements) {
+        const key = `${source.key}.${element.key}`;
+        expect(copy.elements[key], key).toBeTruthy();
+      }
+    }
+  });
 });

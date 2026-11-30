@@ -379,7 +379,7 @@ const PERMISSIONS_COPY = {
       "admin_panel.infrastructure_map": "Cartographie",
       "admin_panel.tickets": "Paramètres support",
       "admin_panel.mail_collect": "Collecte mail",
-      "admin_panel.service_settings": "Paramètres services",
+      "admin_panel.service_settings": "Paramètres prestations",
       "admin_panel.notifications": "Notifications",
       "admin_panel.injection": "Injection de données",
       "admin_panel.equipment_purge": "Purge équipements",
