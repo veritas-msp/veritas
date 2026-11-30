@@ -356,9 +356,31 @@ async function columnExists(tableName, columnName) {
   );
   return Boolean(result.rows[0]?.ok);
 }
+/**
+ * Several cockpit queries share one params array (each range clause appends to it), so a
+ * query may cite $3/$4 only. PostgreSQL rejects extra or untyped unused values, which
+ * zeroed whole KPI blocks. Keep only the values the SQL cites, renumbered in order.
+ */
+export function compactQueryParams(sql, params = []) {
+  if (!Array.isArray(params) || params.length === 0) return { sql, params };
+  const mapping = new Map();
+  const values = [];
+  const text = String(sql).replace(/\$(\d+)\b/g, (match, num) => {
+    const index = Number(num);
+    if (index < 1 || index > params.length) return match;
+    if (!mapping.has(index)) {
+      values.push(params[index - 1]);
+      mapping.set(index, values.length);
+    }
+    return `$${mapping.get(index)}`;
+  });
+  return { sql: text, params: values };
+}
+
 async function queryResultOrEmpty(sql, params = []) {
   try {
-    return await pool.query(sql, params);
+    const compact = compactQueryParams(sql, params);
+    return await pool.query(compact.sql, compact.params);
   } catch (err) {
     // Analytics must stay resilient: one heavy/timeout query must not zero the whole KPI cockpit.
     console.warn("[analytics] support cockpit query skipped:", err.code || "", err.message);
