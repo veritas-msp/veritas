@@ -56,6 +56,57 @@ function KnowledgeBaseShell({ children }) {
   );
 }
 
+/** Two-line preview of the article text. */
+function articleExcerpt(article) {
+  const text = String(article?.contentPlain || article?.excerpt || "")
+    .replace(/\s+/g, " ")
+    .trim();
+  if (!text) return "";
+  return text.length > 220 ? `${text.slice(0, 217).trimEnd()}…` : text;
+}
+
+/** Who can read the article, in a few words. */
+function audienceLabels(article, copy) {
+  const out = [];
+  if (article.visibleToAgents) out.push(copy.audienceAgents);
+  if (article.visibleToAllClients) out.push(copy.audienceAllClients);
+  else if (article.clientCount)
+    out.push(interpolate(copy.audienceClients, { count: String(article.clientCount) }));
+  if (article.visibleToAllContacts) out.push(copy.audienceAllContacts);
+  else if (article.contactCount)
+    out.push(interpolate(copy.audienceContacts, { count: String(article.contactCount) }));
+  if (!article.visibleToAllClients && article.clientTagCount)
+    out.push(interpolate(copy.audienceClientTags, { count: String(article.clientTagCount) }));
+  if (!article.visibleToAllContacts && article.contactTagCount)
+    out.push(interpolate(copy.audienceContactTags, { count: String(article.contactTagCount) }));
+  return out.length ? out : [copy.audienceNone];
+}
+
+/** "il y a 3 jours" style date, falling back to the plain date. */
+function formatRelative(value, locale) {
+  if (!value) return "";
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "";
+  const seconds = Math.round((date.getTime() - Date.now()) / 1000);
+  const steps = [
+    ["year", 31536000],
+    ["month", 2592000],
+    ["week", 604800],
+    ["day", 86400],
+    ["hour", 3600],
+    ["minute", 60],
+  ];
+  try {
+    const rtf = new Intl.RelativeTimeFormat(locale || undefined, { numeric: "auto" });
+    for (const [unit, size] of steps) {
+      if (Math.abs(seconds) >= size) return rtf.format(Math.round(seconds / size), unit);
+    }
+    return rtf.format(0, "minute");
+  } catch {
+    return formatDate(value, locale);
+  }
+}
+
 function formatDate(value, locale) {
   if (!value) return "—";
   const date = new Date(value);
@@ -769,98 +820,76 @@ export default function KnowledgeBasePage({ onNavigate }) {
                             })}
                           />
                         ) : null}
-                        <div>
-                          <h3 className={styles.cardTitle}>{article.title || copy.untitled}</h3>
-                          <div className={styles.cardMeta}>
-                            <span
-                              className={`${styles.badge} ${article.status === "draft" ? styles.badgeDraft : ""}`}
-                            >
-                              {article.status === "published"
-                                ? copy.statusPublished
-                                : copy.statusDraft}
+                        <div
+                          className={styles.cardBody}
+                          role="button"
+                          tabIndex={0}
+                          onClick={() =>
+                            !isTrashView &&
+                            openArticle(article.id, "read", article.title || copy.untitled)
+                          }
+                          onKeyDown={(event) => {
+                            if (isTrashView || (event.key !== "Enter" && event.key !== " ")) return;
+                            event.preventDefault();
+                            openArticle(article.id, "read", article.title || copy.untitled);
+                          }}
+                        >
+                          <div className={styles.cardTitleRow}>
+                            <h3 className={styles.cardTitle}>{article.title || copy.untitled}</h3>
+                            {article.status === "draft" ? (
+                              <span className={`${styles.badge} ${styles.badgeDraft}`}>
+                                {copy.statusDraft}
+                              </span>
+                            ) : null}
+                            {article.publicEnabled ? (
+                              <span className={styles.badge}>
+                                <Icon icon="mdi:link-variant" width={13} aria-hidden />
+                                {copy.publicLinkTitle}
+                              </span>
+                            ) : null}
+                          </div>
+                          {articleExcerpt(article) ? (
+                            <p className={styles.cardExcerpt}>{articleExcerpt(article)}</p>
+                          ) : null}
+                          <div className={styles.cardFacts}>
+                            {article.folderName || article.category ? (
+                              <span>
+                                <Icon icon="mdi:folder-outline" aria-hidden />
+                                {[article.folderName, article.category].filter(Boolean).join(" · ")}
+                              </span>
+                            ) : null}
+                            <span title={audienceLabels(article, copy).join(" · ")}>
+                              <Icon icon="mdi:account-eye-outline" aria-hidden />
+                              {audienceLabels(article, copy).join(" · ")}
                             </span>
-                            {article.publicEnabled ? <span>{copy.publicLinkTitle}</span> : null}
-                            {article.visibleToAgents ? <span>{copy.audienceAgents}</span> : null}
-                            {article.visibleToAllClients ? (
-                              <span>{copy.audienceAllClients}</span>
-                            ) : article.clientCount ? (
-                              <span>
-                                {interpolate(copy.audienceClients, {
-                                  count: String(article.clientCount),
-                                })}
-                              </span>
-                            ) : null}
-                            {article.visibleToAllContacts ? (
-                              <span>{copy.audienceAllContacts}</span>
-                            ) : article.contactCount ? (
-                              <span>
-                                {interpolate(copy.audienceContacts, {
-                                  count: String(article.contactCount),
-                                })}
-                              </span>
-                            ) : null}
-                            {!article.visibleToAllClients && article.clientTagCount ? (
-                              <span>
-                                {interpolate(copy.audienceClientTags, {
-                                  count: String(article.clientTagCount),
-                                })}
-                              </span>
-                            ) : null}
-                            {!article.visibleToAllContacts && article.contactTagCount ? (
-                              <span>
-                                {interpolate(copy.audienceContactTags, {
-                                  count: String(article.contactTagCount),
-                                })}
-                              </span>
-                            ) : null}
-                            {!article.visibleToAllClients &&
-                            !article.visibleToAllContacts &&
-                            !article.clientCount &&
-                            !article.contactCount &&
-                            !article.clientTagCount &&
-                            !article.contactTagCount ? (
-                              <span>{copy.audienceNone}</span>
-                            ) : null}
-                            {article.category ? <span>{article.category}</span> : null}
-                            {article.folderName ? <span>{article.folderName}</span> : null}
-                            {article.authorName ? (
-                              <span>
-                                {interpolate(copy.createdBy, { name: article.authorName })}
-                              </span>
-                            ) : null}
-                            {article.updatedByName || article.updatedAt ? (
-                              <span>
-                                {interpolate(copy.updatedByAt, {
-                                  name:
-                                    article.updatedByName ||
-                                    article.authorName ||
-                                    copy.unknownAuthor,
-                                  when: formatDate(article.updatedAt, locale) || "—",
-                                })}
-                              </span>
-                            ) : (
-                              <span>
-                                {copy.updated} {formatDate(article.updatedAt, locale)}
-                              </span>
-                            )}
+                            <span
+                              title={interpolate(copy.updatedByAt, {
+                                name:
+                                  article.updatedByName || article.authorName || copy.unknownAuthor,
+                                when: formatDate(article.updatedAt, locale) || "—",
+                              })}
+                            >
+                              <Icon icon="mdi:clock-outline" aria-hidden />
+                              {interpolate(copy.updatedByAt, {
+                                name:
+                                  article.updatedByName || article.authorName || copy.unknownAuthor,
+                                when: formatRelative(article.updatedAt, locale) || "—",
+                              })}
+                            </span>
                             {article.ratingCount ? (
                               <span>
-                                {interpolate(copy.listFeedbackRating, {
-                                  avg: String(article.ratingAverage || 0),
-                                  count: String(article.ratingCount),
-                                })}
+                                <Icon icon="mdi:star" aria-hidden />
+                                {Number(article.ratingAverage || 0).toLocaleString(locale, {
+                                  maximumFractionDigits: 1,
+                                })}{" "}
+                                ({article.ratingCount})
                               </span>
-                            ) : article.ratingsEnabled ? (
-                              <span>{copy.listFeedbackRatingsOn}</span>
                             ) : null}
                             {article.commentCount ? (
                               <span>
-                                {interpolate(copy.listFeedbackComments, {
-                                  count: String(article.commentCount),
-                                })}
+                                <Icon icon="mdi:comment-outline" aria-hidden />
+                                {article.commentCount}
                               </span>
-                            ) : article.commentsEnabled ? (
-                              <span>{copy.listFeedbackCommentsOn}</span>
                             ) : null}
                           </div>
                         </div>
