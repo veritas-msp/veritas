@@ -16,8 +16,7 @@ import CheckmkMappingAssistant from "./CheckmkMappingAssistant";
 
 const SECTION_ICONS = {
   connection: "mdi:key-variant",
-  monitoring: "mdi:timer-sync-outline",
-  realtime: "mdi:lightning-bolt-outline",
+  sync: "mdi:sync",
   mapping: "mdi:link-variant",
   logs: "mdi:text-box-outline",
 };
@@ -176,7 +175,7 @@ export default function CheckmkIntegrationModal({
   const lot1Copy = useMemo(() => getCheckmkLot1Copy(locale), [locale]);
   const sections = useMemo(
     () =>
-      ["connection", "monitoring", "realtime", "mapping", "logs"].map((id) => ({
+      ["connection", "sync", "mapping", "logs"].map((id) => ({
         id,
         label:
           copy.sections[id]?.label ||
@@ -189,6 +188,9 @@ export default function CheckmkIntegrationModal({
     [copy, lot1Copy],
   );
   const [activeSection, setActiveSection] = useState("connection");
+  // État du webhook (lu par la section Synchronisation) : décide du conseil d'intervalle.
+  const [webhookOn, setWebhookOn] = useState(false);
+  const [intervalBumped, setIntervalBumped] = useState(false);
   const [testing, setTesting] = useState(false);
   const [testResult, setTestResult] = useState(null);
   const [testError, setTestError] = useState(null);
@@ -375,14 +377,34 @@ export default function CheckmkIntegrationModal({
     onSyncIntervalChange?.(String(parseSyncIntervalMinutes(intervalValue + delta)));
   };
 
+  /** Webhook activé avec une synchro fréquente : la synchro de secours passe à 60 min. */
+  const handleWebhookEnabled = (on, { initial } = {}) => {
+    setWebhookOn(on);
+    if (on && !initial && intervalValue < 60) {
+      onSyncIntervalChange?.("60");
+      setIntervalBumped(true);
+    }
+    if (!on) setIntervalBumped(false);
+  };
+
   const renderMonitoring = () => (
     <>
-      <div className={`${formStyles.sectionHead} ${checkmkStyles.sectionHead}`}>
-        <h3 className={checkmkStyles.sectionTitle}>{copy.monitoringTitle}</h3>
-        <p className={checkmkStyles.sectionSubtitle}>{copy.monitoringDesc}</p>
+      <div
+        className={`${formStyles.sectionHead} ${checkmkStyles.sectionHead} ${checkmkStyles.subSectionHead}`}
+      >
+        <h3 className={checkmkStyles.sectionTitle}>{lot1Copy.backupTitle}</h3>
+        <p className={checkmkStyles.sectionSubtitle}>{lot1Copy.backupDesc}</p>
       </div>
 
       <div className={`${formStyles.fieldStack} ${checkmkStyles.monitoringStack}`}>
+        <p className={checkmkStyles.backupAdvice} role="status">
+          <Icon icon={webhookOn ? "mdi:lightning-bolt" : "mdi:information-outline"} aria-hidden />
+          {intervalBumped
+            ? lot1Copy.backupBumped
+            : webhookOn
+              ? lot1Copy.backupWithWebhook
+              : lot1Copy.backupWithoutWebhook}
+        </p>
         <div className={`${formStyles.field} ${checkmkStyles.intervalField}`}>
           <label className={formStyles.label} htmlFor="checkmk-sync-interval">
             {copy.syncInterval}
@@ -447,6 +469,7 @@ export default function CheckmkIntegrationModal({
           </div>
         </div>
 
+        <h4 className={checkmkStyles.subTitle}>{lot1Copy.suspendTitle}</h4>
         <div className={checkmkStyles.toggleRow}>
           <div className={checkmkStyles.toggleCopy}>
             <span className={checkmkStyles.toggleTitle}>{copy.syncSuspended}</span>
@@ -645,12 +668,13 @@ export default function CheckmkIntegrationModal({
               ))}
             </nav>
             <div className={formStyles.content}>
-              {activeSection === "monitoring" ? (
-                renderMonitoring()
+              {activeSection === "sync" ? (
+                <>
+                  <CheckmkRealtimeSection copy={lot1Copy} onEnabledChange={handleWebhookEnabled} />
+                  {renderMonitoring()}
+                </>
               ) : activeSection === "logs" ? (
                 renderLogs()
-              ) : activeSection === "realtime" ? (
-                <CheckmkRealtimeSection copy={lot1Copy} />
               ) : activeSection === "mapping" ? (
                 <CheckmkMappingAssistant copy={lot1Copy} disabled={saving} />
               ) : (
