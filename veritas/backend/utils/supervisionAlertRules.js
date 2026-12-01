@@ -29,7 +29,9 @@ export const CENTRE_CRITERION_KEYS = [
   ...CENTRE_CONTRACT_CRITERION_KEYS,
 ];
 /** Critères retirés : plus évalués, plus créés, alertes ouvertes auto-résolues. */
-export const RETIRED_SUPERVISION_CRITERION_KEYS = ["missing_ip"];
+// « unmapped » : un équipement pas encore relié à Checkmk est une tâche de configuration
+// (assistant de mapping), pas une panne ; il ne crée plus d'alerte ni de ticket.
+export const RETIRED_SUPERVISION_CRITERION_KEYS = ["missing_ip", "unmapped"];
 const RETIRED_CRITERION_SET = new Set(RETIRED_SUPERVISION_CRITERION_KEYS);
 export function isRetiredSupervisionCriterion(criterionKey) {
   return RETIRED_CRITERION_SET.has(String(criterionKey || "").trim());
@@ -498,7 +500,14 @@ export function getSupervisionCriterionRule(familyKey, criterionKey, rules) {
 export function isSupervisionCriterionEnabled(familyKey, criterionKey, rules) {
   return getSupervisionCriterionRule(familyKey, criterionKey, rules).enabled;
 }
+/**
+ * Priorité des alertes Checkmk : elle suit l'état Checkmk (critique → haute, warning →
+ * normale) et ne se règle plus dans Veritas ; les autres critères gardent leur réglage.
+ */
+const CHECKMK_FIXED_SEVERITY = { monitor_critical: "high", monitor_warning: "normal" };
 export function getSupervisionCriterionSeverity(familyKey, criterionKey, rules) {
+  const fixed = CHECKMK_FIXED_SEVERITY[String(criterionKey || "")];
+  if (fixed) return fixed;
   return getSupervisionCriterionRule(familyKey, criterionKey, rules).severity;
 }
 export function getSupervisionCriterionParameters(familyKey, criterionKey, rules) {

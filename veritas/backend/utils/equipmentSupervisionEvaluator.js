@@ -145,9 +145,8 @@ export function evaluateEquipmentSupervisionCriteria({
       if (mkStatus === "critical") pushCriterion(criteria, "monitor_critical", checkmkSummary);
       else if (mkStatus === "warning") pushCriterion(criteria, "monitor_warning", checkmkSummary);
       else if (mkStatus === "no_data") pushCriterion(criteria, "no_data");
-    } else if (!isMkMapped) {
-      pushCriterion(criteria, "unmapped");
     }
+    // Pas de critère « unmapped » : ne pas être relié à Checkmk n'est pas une panne.
   }
   if (!monitored) {
     return criteria;
