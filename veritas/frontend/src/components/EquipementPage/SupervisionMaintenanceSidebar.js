@@ -60,6 +60,8 @@ export default function SupervisionMaintenanceSidebar({
   copy = {},
   onOpenDevice,
   onEndExclusion,
+  /** Ferme le panneau (sinon il ne se ferme qu'avec la pastille « En pause » de la barre). */
+  onClose,
 }) {
   const [search, setSearch] = useState("");
 
@@ -137,7 +139,20 @@ export default function SupervisionMaintenanceSidebar({
           <Icon icon="mdi:wrench-clock" className={styles.titleIcon} aria-hidden />
           <span>{title}</span>
         </h3>
-        <span className={styles.count}>{items.length}</span>
+        <span className={styles.headerEnd}>
+          <span className={styles.count}>{items.length}</span>
+          {onClose ? (
+            <button
+              type="button"
+              className={styles.closeBtn}
+              onClick={onClose}
+              aria-label={copy.close || "Fermer"}
+              title={copy.close || "Fermer"}
+            >
+              <Icon icon="mdi:close" aria-hidden />
+            </button>
+          ) : null}
+        </span>
       </header>
 
       {items.length > 0 ? (
