@@ -9,6 +9,10 @@ const { suggestCheckmkMappings, rankHostsForEquipment, normalizeIp } =
 const { verifyWebhookSecret, webhookHostName } =
   await import("../routes/integrations/checkmk/webhook.js");
 
+const { computeMonitoringSummary, listLiveFailingServices, isServiceInDowntime } =
+  await import("../routes/integrations/checkmk/equipmentMonitoringSync.js");
+const { normalizeCheckmkServiceItems } = await import("../routes/integrations/checkmk/utils.js");
+
 function jsonResponse(body: unknown, ok = true, status = 200) {
   return { ok, status, json: async () => body, text: async () => JSON.stringify(body) };
 }
@@ -89,6 +93,60 @@ describe("bulk live status", () => {
       inDowntime: true,
     });
     expect(mergeHostStatus(null, { state: 0 }, "a")).toBeNull();
+  });
+});
+
+describe("Checkmk downtimes", () => {
+  const svc = (description: string, state: number, downtime = 0) =>
+    normalizeCheckmkServiceItems([
+      {
+        id: `srv:${description}`,
+        extensions: {
+          host_name: "srv",
+          description,
+          state,
+          scheduled_downtime_depth: downtime,
+          acknowledged: 0,
+        },
+      },
+    ])[0];
+  const data = (services: unknown[]) => ({ services: { services } });
+  const upHost = { name: "srv", state: "UP", serviceStats: { crit: 1, worstState: 2 } };
+
+  it("reads the downtime flag from normalized and raw rows", () => {
+    expect(svc("Disk", 2, 1).inDowntime).toBe(true);
+    expect(svc("Disk", 2, 0).inDowntime).toBe(false);
+    expect(isServiceInDowntime({ raw: { extensions: { scheduled_downtime_depth: 2 } } })).toBe(
+      true,
+    );
+  });
+
+  it("leaves services in downtime out of the alerts", () => {
+    const live = listLiveFailingServices(data([svc("Disk", 2, 1), svc("CPU", 1)]), upHost);
+    expect(live.services.map((s: { serviceName: string }) => s.serviceName)).toEqual(["CPU"]);
+  });
+
+  it("raises nothing for a host in downtime, even DOWN", () => {
+    const host = { name: "srv", state: "DOWN", inDowntime: true };
+    const live = listLiveFailingServices(data([svc("Disk", 2)]), host);
+    expect(live).toMatchObject({ services: [], hostIsDown: false, hostInDowntime: true });
+    const summary = computeMonitoringSummary(data([svc("Disk", 2)]), null, host, {
+      liveOnly: true,
+      ignoreDowntime: true,
+    });
+    expect(summary).toMatchObject({ status: "ok", inDowntime: true });
+  });
+
+  it("does not fall back on host counters that include downtime services", () => {
+    const summary = computeMonitoringSummary(data([svc("Disk", 2, 1)]), null, upHost, {
+      liveOnly: true,
+      ignoreDowntime: true,
+    });
+    expect(summary.status).toBe("ok");
+    // Display paths still show the real Checkmk state.
+    expect(
+      computeMonitoringSummary(data([svc("Disk", 2, 1)]), null, upHost, { liveOnly: true }).status,
+    ).toBe("critical");
   });
 });
 

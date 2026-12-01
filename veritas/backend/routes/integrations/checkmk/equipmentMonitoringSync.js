@@ -290,6 +290,38 @@ function getServiceStateNum(service) {
   return worst == null ? 3 : worst;
 }
 
+/** Checkmk scheduled downtime on a service row (normalized, raw REST row or stored snapshot). */
+export function isServiceInDowntime(service) {
+  if (!service || typeof service !== "object") return false;
+  if (typeof service.inDowntime === "boolean") return service.inDowntime;
+  const raw =
+    service?.raw && typeof service.raw === "object" && !Array.isArray(service.raw)
+      ? service.raw
+      : null;
+  const depth = unwrapCheckmkValue(
+    service.scheduled_downtime_depth ??
+      service.extensions?.scheduled_downtime_depth ??
+      service.attributes?.scheduled_downtime_depth ??
+      raw?.extensions?.scheduled_downtime_depth ??
+      raw?.extensions?.attributes?.scheduled_downtime_depth ??
+      null,
+  );
+  return Number(depth) > 0;
+}
+
+/** Checkmk scheduled downtime on the host itself (hosts.js and bulk merge set `inDowntime`). */
+export function isHostInDowntime(host) {
+  if (!host || typeof host !== "object") return false;
+  if (host.inDowntime === true) return true;
+  const depth = unwrapCheckmkValue(
+    host.scheduled_downtime_depth ??
+      host.extensions?.scheduled_downtime_depth ??
+      host.attributes?.scheduled_downtime_depth ??
+      null,
+  );
+  return Number(depth) > 0;
+}
+
 function toFiniteCount(raw) {
   const unwrapped = unwrapCheckmkValue(raw);
   const n = Number(unwrapped);
@@ -326,6 +358,8 @@ export function computeMonitoringSummary(
   options = {},
 ) {
   const liveOnly = Boolean(options?.liveOnly);
+  // Alerting paths: a Checkmk downtime is planned maintenance, never an alert.
+  const ignoreDowntime = Boolean(options?.ignoreDowntime);
   if (!monitoringData || typeof monitoringData !== "object") {
     return {
       status: "no_data",
@@ -340,8 +374,33 @@ export function computeMonitoringSummary(
       lastSyncedAt: lastSyncedAt || null,
     };
   }
+  const host = resolveHostDetails(monitoringData, hostDetails);
+  const hostInDowntime = isHostInDowntime(host);
   const servicesRaw = monitoringData?.services?.services ?? monitoringData?.services;
-  const services = asCheckmkList(servicesRaw);
+  const allServices = asCheckmkList(servicesRaw);
+  if (ignoreDowntime && hostInDowntime) {
+    return {
+      status: "ok",
+      critServices: 0,
+      warnServices: 0,
+      recentAlerts: 0,
+      recentCritAlerts: 0,
+      recentWarnAlerts: 0,
+      primaryService: null,
+      failingServices: [],
+      alertAt: null,
+      inDowntime: true,
+      hostName:
+        String(host?.name || host?.host_name || host?.hostname || host?.title || "").trim() || null,
+      hostState: host?.state ?? null,
+      lastSyncedAt: lastSyncedAt || null,
+    };
+  }
+  const services = ignoreDowntime
+    ? allServices.filter((s) => !isServiceInDowntime(s))
+    : allServices;
+  // Host-level counters include services in downtime: only trust them when no row was set aside.
+  const useHostCounters = services.length === allServices.length;
   const eventsRaw = monitoringData?.events?.events ?? monitoringData?.events;
   const events = liveOnly ? [] : asCheckmkList(eventsRaw);
   const critServiceRows = services.filter((s) => getServiceStateNum(s) === 2);
@@ -356,19 +415,19 @@ export function computeMonitoringSummary(
   });
   const recentCritAlerts = recentAlertEvents.filter((e) => getEventStateNum(e) === 2).length;
   const recentWarnAlerts = recentAlertEvents.filter((e) => getEventStateNum(e) === 1).length;
-  const host = resolveHostDetails(monitoringData, hostDetails);
-  const serviceStats = host?.serviceStats || host?.service_stats || null;
+  const serviceStats = useHostCounters ? host?.serviceStats || host?.service_stats || null : null;
   const hostCritCount = toFiniteCount(serviceStats?.crit ?? serviceStats?.num_services_crit);
   const hostWarnCount = toFiniteCount(serviceStats?.warn ?? serviceStats?.num_services_warn);
   if (critServices === 0 && hostCritCount > 0) critServices = hostCritCount;
   if (warnServices === 0 && hostWarnCount > 0) warnServices = hostWarnCount;
-  const hostWorstRaw =
-    serviceStats?.worstState ??
-    serviceStats?.worst_service_state ??
-    host?.worst_service_state ??
-    host?.worstServiceState ??
-    host?.worst_state ??
-    null;
+  const hostWorstRaw = useHostCounters
+    ? (serviceStats?.worstState ??
+      serviceStats?.worst_service_state ??
+      host?.worst_service_state ??
+      host?.worstServiceState ??
+      host?.worst_state ??
+      null)
+    : null;
   const hostWorstService = normalizeServiceStateNum(hostWorstRaw);
   // hosts.js stores host.state as "UP"|"DOWN"|"UNREACHABLE" — must not be confused with service worst_state.
   const hostStateSeverity = normalizeHostStateToSeverity(
@@ -478,6 +537,7 @@ export function computeMonitoringSummary(
     primaryService: failingServices[0] || null,
     failingServices,
     alertAt,
+    inDowntime: hostInDowntime,
     hostName:
       String(host?.name || host?.host_name || host?.hostname || host?.title || "").trim() || null,
     hostState: host?.state ?? null,
@@ -488,11 +548,25 @@ export function computeMonitoringSummary(
 /**
  * Live failing services for supervision reconcile (one alert per service).
  * Host DOWN is returned separately when no service rows explain the outage.
+ * Checkmk downtimes are planned maintenance: a host in downtime has nothing failing,
+ * and a service in downtime is left out.
  */
 export function listLiveFailingServices(monitoringData, hostDetails = null) {
   const servicesRaw = monitoringData?.services?.services ?? monitoringData?.services;
-  const services = asCheckmkList(servicesRaw);
   const host = resolveHostDetails(monitoringData, hostDetails);
+  const hostInDowntime = isHostInDowntime(host);
+  if (hostInDowntime) {
+    return {
+      services: [],
+      hostIsDown: false,
+      hostInDowntime: true,
+      hostAlertAt: null,
+      hostName:
+        String(host?.name || host?.host_name || host?.hostname || host?.title || "").trim() || null,
+      hostState: host?.state ?? null,
+    };
+  }
+  const services = asCheckmkList(servicesRaw).filter((row) => !isServiceInDowntime(row));
   const hostStateSeverity = normalizeHostStateToSeverity(
     host?.state ?? host?.host_state ?? host?.extensions?.state ?? host?.attributes?.state ?? null,
   );
@@ -534,6 +608,7 @@ export function listLiveFailingServices(monitoringData, hostDetails = null) {
   return {
     services: failing,
     hostIsDown,
+    hostInDowntime: false,
     hostAlertAt,
     hostName:
       String(host?.name || host?.host_name || host?.hostname || host?.title || "").trim() || null,
@@ -1264,14 +1339,20 @@ export async function runEquipmentMonitoringSync(
   );
   // Ticket automation stays on the dedicated alert scan / poller — fleet sync only refreshes live status.
   if (!fleetMode && !mkSettings.surveillanceSuspended) {
+    const alertSummary = computeMonitoringSummary(
+      monitoringData,
+      nowIso,
+      hostDetails || updated?.host_details || null,
+      { ignoreDowntime: true },
+    );
     evaluateMonitoringAlert({
       clientId,
       equipmentId,
       equipmentFamily: family,
       equipmentName: hostName,
-      monitorStatus: summary.status,
+      monitorStatus: alertSummary.status,
       source: "checkmk",
-      details: summary,
+      details: alertSummary,
     }).catch((err) => {
       console.error("[checkmk] evaluateMonitoringAlert:", err.message);
     });

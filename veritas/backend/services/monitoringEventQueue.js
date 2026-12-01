@@ -32,6 +32,14 @@ export async function recordMonitoringEvent({
   );
   return result.rows[0];
 }
+/** Close an event recorded as pending once its work is done ("processed", "ignored", "failed"). */
+export async function setMonitoringEventStatus(id, status) {
+  if (!id || !status) return;
+  await pool.query(
+    `UPDATE v_b_monitoring_events SET status = $2, processed_at = NOW() WHERE id = $1`,
+    [id, status],
+  );
+}
 export async function listMonitoringEvents({
   clientId = null,
   equipmentId = null,
