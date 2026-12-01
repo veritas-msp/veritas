@@ -238,11 +238,12 @@ export async function fetchRmmInstallerInfo() {
   });
   return handleResponse(response);
 }
-export async function downloadRmmWindowsAgentSetupMsi() {
+/** @param {string} [filename] versioned name from installer-info (packages[].downloadName) */
+export async function downloadRmmWindowsAgentSetupMsi(filename) {
   const cacheBust = Date.now();
   return downloadRmmFile(
     `/rmm/agent/download/windows/msi?v=${cacheBust}`,
-    "VeritasAgent-Windows-Setup.msi",
+    filename || "VeritasAgent-Windows-Setup.msi",
   );
 }
 

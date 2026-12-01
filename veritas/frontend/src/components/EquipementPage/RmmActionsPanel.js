@@ -21,7 +21,6 @@ import {
   Input,
   Modal,
   Select,
-  SubTabs,
   Table,
   Textarea,
 } from "../AdminPage/AdminUi";
@@ -173,6 +172,16 @@ function SearchBox({ value, onChange, placeholder }) {
   );
 }
 
+function EmptyState({ icon, text, children }) {
+  return (
+    <div className={styles.empty}>
+      <Icon icon={icon} className={styles.emptyIcon} aria-hidden />
+      <p className={styles.muted}>{text}</p>
+      {children}
+    </div>
+  );
+}
+
 // ---------- Scripts ----------
 
 function ScriptsTab({ copy, platform, canAct, runJob, account, hostname }) {
@@ -194,9 +203,16 @@ function ScriptsTab({ copy, platform, canAct, runJob, account, hostname }) {
       .catch(() => setScripts([]));
   }, [platform]);
 
+  const [filter, setFilter] = useState("");
   const selected = scripts.find((s) => s.id === scriptId) || null;
   const canRun =
     canAct && !busy && (mode === "library" ? Boolean(selected) : body.trim().length > 0);
+  const visibleScripts = useMemo(() => {
+    const q = filter.trim().toLowerCase();
+    return scripts.filter(
+      (s) => !q || `${s.name} ${s.description || ""}`.toLowerCase().includes(q),
+    );
+  }, [scripts, filter]);
 
   const run = async () => {
     setConfirming(false);
@@ -213,44 +229,75 @@ function ScriptsTab({ copy, platform, canAct, runJob, account, hostname }) {
 
   return (
     <div className={styles.stack}>
-      <div className={styles.segment}>
-        <Btn
-          size="sm"
-          variant={mode === "library" ? "primary" : "secondary"}
-          onClick={() => setMode("library")}
-        >
-          {copy.scripts.library}
-        </Btn>
-        <Btn
-          size="sm"
-          variant={mode === "free" ? "primary" : "secondary"}
-          onClick={() => setMode("free")}
-        >
-          {copy.scripts.free}
+      <div className={styles.toolbar}>
+        <div className={styles.segment}>
+          <Btn
+            size="sm"
+            variant={mode === "library" ? "primary" : "secondary"}
+            onClick={() => setMode("library")}
+          >
+            {copy.scripts.library}
+          </Btn>
+          <Btn
+            size="sm"
+            variant={mode === "free" ? "primary" : "secondary"}
+            onClick={() => setMode("free")}
+          >
+            {copy.scripts.free}
+          </Btn>
+        </div>
+        <span className={styles.toolbarSpacer} />
+        <Btn icon="mdi:play" disabled={!canRun} onClick={() => setConfirming(true)}>
+          {copy.scripts.run}
         </Btn>
       </div>
       {mode === "library" ? (
         scripts.length === 0 ? (
-          <p className={styles.muted}>{copy.scripts.noScript}</p>
+          <EmptyState icon="mdi:script-text-outline" text={copy.scripts.noScript} />
         ) : (
-          <>
-            <Select value={scriptId} onChange={(e) => setScriptId(e.target.value)}>
-              <option value="">{copy.scripts.pickScript}</option>
-              {scripts.map((s) => (
-                <option key={s.id} value={s.id}>
-                  {s.name} · {s.shell}
-                </option>
-              ))}
-            </Select>
-            {selected ? (
-              <>
-                {selected.description ? (
-                  <p className={styles.muted}>{selected.description}</p>
+          <div className={styles.library}>
+            <div className={styles.libraryList}>
+              <SearchBox value={filter} onChange={setFilter} placeholder={copy.library.search} />
+              <ul className={styles.scriptList}>
+                {visibleScripts.map((s) => (
+                  <li key={s.id}>
+                    <button
+                      type="button"
+                      className={`${styles.scriptItem} ${s.id === scriptId ? styles.scriptItemActive : ""}`}
+                      onClick={() => setScriptId(s.id)}
+                    >
+                      <span className={styles.scriptItemName}>{s.name}</span>
+                      {s.description ? (
+                        <span className={styles.scriptItemDesc}>{s.description}</span>
+                      ) : null}
+                    </button>
+                  </li>
+                ))}
+                {visibleScripts.length === 0 ? (
+                  <li className={styles.muted}>{copy.library.empty}</li>
                 ) : null}
-                <pre className={`${styles.pre} ${styles.preCode}`}>{selected.body}</pre>
-              </>
-            ) : null}
-          </>
+              </ul>
+            </div>
+            <div className={styles.libraryPreview}>
+              {selected ? (
+                <>
+                  <div className={styles.previewHead}>
+                    <strong>{selected.name}</strong>
+                    <Badge variant="muted">{selected.shell}</Badge>
+                    <span className={styles.muted}>
+                      {interpolate(copy.library.timeout, { n: selected.timeout_seconds })}
+                    </span>
+                  </div>
+                  {selected.description ? (
+                    <p className={styles.muted}>{selected.description}</p>
+                  ) : null}
+                  <pre className={`${styles.pre} ${styles.preCode}`}>{selected.body}</pre>
+                </>
+              ) : (
+                <EmptyState icon="mdi:cursor-default-click-outline" text={copy.library.pick} />
+              )}
+            </div>
+          </div>
         )
       ) : (
         <>
@@ -288,11 +335,6 @@ function ScriptsTab({ copy, platform, canAct, runJob, account, hostname }) {
           />
         </>
       )}
-      <div>
-        <Btn icon="mdi:play" disabled={!canRun} onClick={() => setConfirming(true)}>
-          {copy.scripts.run}
-        </Btn>
-      </div>
       <JobOutput job={job} copy={copy} />
       <ConfirmModal
         open={confirming}
@@ -371,7 +413,7 @@ function ServicesTab({ copy, platform, canAct, runJob }) {
         {services ? <span className={styles.muted}>{rows.length}</span> : null}
       </div>
       {!services ? (
-        <p className={styles.muted}>{copy.services.empty}</p>
+        <EmptyState icon="mdi:cogs" text={copy.services.empty} />
       ) : (
         <div className={styles.tableScroll}>
           <Table
@@ -513,7 +555,7 @@ function ProcessesTab({ copy, canAct, runJob }) {
         ) : null}
       </div>
       {!data ? (
-        <p className={styles.muted}>{copy.processes.empty}</p>
+        <EmptyState icon="mdi:chip" text={copy.processes.empty} />
       ) : (
         <div className={styles.tableScroll}>
           <Table
@@ -598,26 +640,27 @@ function UpdatesTab({ copy, locale, platform, canAct, runJob, updates, collected
 
   return (
     <div className={styles.stack}>
-      <div className={styles.updatesHead}>
-        <Icon icon="mdi:update" className={styles.updatesIcon} aria-hidden />
-        <div>
-          <strong>
-            {Number.isNaN(pendingCount)
-              ? copy.updates.unknown
-              : pendingCount === 0
-                ? copy.updates.none
-                : interpolate(copy.updates.pending, { count: pendingCount })}
+      <div className={styles.kpis}>
+        <div className={`${styles.kpi} ${pendingCount > 0 ? styles.kpiWarn : ""}`}>
+          <span className={styles.kpiLabel}>{copy.kpi.pending}</span>
+          <strong className={styles.kpiValue}>
+            {Number.isNaN(pendingCount) ? "?" : pendingCount}
           </strong>
-          {securityCount ? (
-            <span> · {interpolate(copy.updates.security, { count: securityCount })}</span>
-          ) : null}
-          {collectedAt ? (
-            <div className={styles.muted}>
-              {interpolate(copy.updates.lastScan, { date: formatDate(collectedAt, locale) })}
-            </div>
-          ) : null}
+        </div>
+        <div className={`${styles.kpi} ${securityCount > 0 ? styles.kpiDanger : ""}`}>
+          <span className={styles.kpiLabel}>{copy.kpi.security}</span>
+          <strong className={styles.kpiValue}>{securityCount ?? "-"}</strong>
+        </div>
+        <div className={styles.kpi}>
+          <span className={styles.kpiLabel}>{copy.kpi.lastScan}</span>
+          <strong className={styles.kpiValueSmall}>{formatDate(collectedAt, locale)}</strong>
         </div>
       </div>
+      {Number.isNaN(pendingCount) || pendingCount === 0 ? (
+        <p className={styles.muted}>
+          {Number.isNaN(pendingCount) ? copy.updates.unknown : copy.updates.none}
+        </p>
+      ) : null}
       {canAct ? (
         <div className={styles.toolbar}>
           <Btn
@@ -646,17 +689,28 @@ function UpdatesTab({ copy, locale, platform, canAct, runJob, updates, collected
       {items.length > 0 ? (
         <>
           <h4 className={styles.sectionTitle}>{copy.updates.list}</h4>
-          <ul className={styles.updateList}>
-            {items.slice(0, 200).map((u, i) => (
-              <li key={`${u.title}-${i}`}>
-                {u.severity === "security" || u.severity ? (
-                  <Badge variant="warn">{u.severity === "security" ? "sécu" : u.severity}</Badge>
-                ) : null}
-                <span>{u.title}</span>
-                {u.kb ? <span className={styles.muted}>{u.kb}</span> : null}
-              </li>
-            ))}
-          </ul>
+          <div className={styles.tableScroll}>
+            <Table
+              columns={[
+                { key: "title", label: copy.software.colName, render: (u) => u.title },
+                {
+                  key: "severity",
+                  label: copy.kpi.security,
+                  width: 120,
+                  render: (u) =>
+                    u.severity ? (
+                      <Badge variant="warn">
+                        {u.severity === "security" ? copy.kpi.security : u.severity}
+                      </Badge>
+                    ) : (
+                      "-"
+                    ),
+                },
+                { key: "kb", label: "KB", width: 120, render: (u) => u.kb || "-" },
+              ]}
+              rows={items.slice(0, 300).map((u, i) => ({ ...u, id: `${u.title}-${i}` }))}
+            />
+          </div>
         </>
       ) : null}
       <ConfirmModal
@@ -1018,7 +1072,12 @@ function HistoryTab({ copy, locale, agentId, canAct, refreshKey }) {
  * Remote actions on an RMM-managed computer or server (Windows, Linux, macOS).
  * @param {{ agent: { id, platform, agent_version, online, hostname }, inventory: object }} props
  */
-export default function RmmActionsPanel({ agent, inventory }) {
+export default function RmmActionsPanel({
+  agent,
+  inventory,
+  onRequestAgentUpdate = null,
+  agentUpdateBusy = false,
+}) {
   const locale = useAppLocale();
   const copy = useMemo(() => getRmmActionsCopy(locale), [locale]);
   const canRemote = useCan("rmm.remote_actions");
@@ -1051,14 +1110,29 @@ export default function RmmActionsPanel({ agent, inventory }) {
     });
   };
 
+  const pendingUpdates = Number(
+    inventory?.updates?.pendingCount ?? inventory?.updates?.pendingItems?.length ?? 0,
+  );
   const tabs = [
     { key: "scripts", label: copy.tabs.scripts, icon: "mdi:script-text-outline" },
     { key: "services", label: copy.tabs.services, icon: "mdi:cogs" },
     { key: "processes", label: copy.tabs.processes, icon: "mdi:chip" },
-    { key: "updates", label: copy.tabs.updates, icon: "mdi:update" },
-    { key: "software", label: copy.tabs.software, icon: "mdi:package-variant" },
+    {
+      key: "updates",
+      label: copy.tabs.updates,
+      icon: "mdi:update",
+      count: pendingUpdates > 0 ? pendingUpdates : null,
+      warn: true,
+    },
+    {
+      key: "software",
+      label: copy.tabs.software,
+      icon: "mdi:package-variant",
+      count: inventory?.software?.length || null,
+    },
     { key: "history", label: copy.tabs.history, icon: "mdi:history" },
   ];
+  const activeTab = tabs.find((t) => t.key === tab) || tabs[0];
 
   return (
     <section className={styles.panel}>
@@ -1084,10 +1158,22 @@ export default function RmmActionsPanel({ agent, inventory }) {
       {!supported ? (
         <p className={styles.banner}>
           <Icon icon="mdi:update" aria-hidden />
-          {interpolate(copy.banner.tooOld, {
-            version: agent?.agent_version || "?",
-            min: MIN_AGENT_VERSION_FOR_ACTIONS,
-          })}
+          <span className={styles.bannerText}>
+            {interpolate(copy.banner.tooOld, {
+              version: agent?.agent_version || "?",
+              min: MIN_AGENT_VERSION_FOR_ACTIONS,
+            })}
+          </span>
+          {onRequestAgentUpdate ? (
+            <Btn
+              size="sm"
+              icon="mdi:cloud-download-outline"
+              disabled={agentUpdateBusy}
+              onClick={onRequestAgentUpdate}
+            >
+              {copy.banner.updateAgent}
+            </Btn>
+          ) : null}
         </p>
       ) : !canRemote ? (
         <p className={styles.banner}>
@@ -1101,63 +1187,93 @@ export default function RmmActionsPanel({ agent, inventory }) {
         </p>
       ) : null}
 
-      <SubTabs items={tabs} active={tab} onChange={setTab} />
+      <div className={styles.workspace}>
+        <nav className={styles.rail} role="tablist" aria-label={copy.title}>
+          {tabs.map((t) => (
+            <button
+              key={t.key}
+              type="button"
+              role="tab"
+              aria-selected={t.key === tab}
+              className={`${styles.railItem} ${t.key === tab ? styles.railItemActive : ""}`}
+              onClick={() => setTab(t.key)}
+            >
+              <Icon icon={t.icon} className={styles.railIcon} aria-hidden />
+              <span className={styles.railText}>
+                <span className={styles.railLabel}>{t.label}</span>
+                <span className={styles.railHint}>{copy.tabHints[t.key]}</span>
+              </span>
+              {t.count != null ? (
+                <span className={`${styles.railCount} ${t.warn ? styles.railCountWarn : ""}`}>
+                  {t.count}
+                </span>
+              ) : null}
+            </button>
+          ))}
+        </nav>
 
-      <div className={styles.body}>
-        {tab === "scripts" ? (
-          <ScriptsTab
-            copy={copy}
-            platform={platform}
-            canAct={canAct}
-            runJob={runJob}
-            account={account}
-            hostname={agent?.hostname || inventory?.hostname || "?"}
-          />
-        ) : null}
-        {tab === "services" ? (
-          <ServicesTab
-            copy={copy}
-            platform={platform}
-            canAct={canAct}
-            runJob={supported ? runJob : async () => null}
-          />
-        ) : null}
-        {tab === "processes" ? (
-          <ProcessesTab
-            copy={copy}
-            canAct={canAct}
-            runJob={supported ? runJob : async () => null}
-          />
-        ) : null}
-        {tab === "updates" ? (
-          <UpdatesTab
-            copy={copy}
-            locale={locale}
-            platform={platform}
-            canAct={canAct}
-            runJob={runJob}
-            updates={inventory?.updates}
-            collectedAt={inventory?.collectedAt}
-          />
-        ) : null}
-        {tab === "software" ? (
-          <SoftwareTab
-            copy={copy}
-            canAct={canAct}
-            runJob={runJob}
-            installed={inventory?.software || []}
-            account={account}
-          />
-        ) : null}
-        {tab === "history" ? (
-          <HistoryTab
-            copy={copy}
-            locale={locale}
-            agentId={agent?.id}
-            canAct={canAct}
-            refreshKey={historyKey}
-          />
-        ) : null}
+        <div className={styles.body} role="tabpanel">
+          <div className={styles.bodyHead}>
+            <h4 className={styles.bodyTitle}>
+              <Icon icon={activeTab.icon} aria-hidden /> {activeTab.label}
+            </h4>
+            <p className={styles.muted}>{copy.tabHints[activeTab.key]}</p>
+          </div>
+          {tab === "scripts" ? (
+            <ScriptsTab
+              copy={copy}
+              platform={platform}
+              canAct={canAct}
+              runJob={runJob}
+              account={account}
+              hostname={agent?.hostname || inventory?.hostname || "?"}
+            />
+          ) : null}
+          {tab === "services" ? (
+            <ServicesTab
+              copy={copy}
+              platform={platform}
+              canAct={canAct}
+              runJob={supported ? runJob : async () => null}
+            />
+          ) : null}
+          {tab === "processes" ? (
+            <ProcessesTab
+              copy={copy}
+              canAct={canAct}
+              runJob={supported ? runJob : async () => null}
+            />
+          ) : null}
+          {tab === "updates" ? (
+            <UpdatesTab
+              copy={copy}
+              locale={locale}
+              platform={platform}
+              canAct={canAct}
+              runJob={runJob}
+              updates={inventory?.updates}
+              collectedAt={inventory?.collectedAt}
+            />
+          ) : null}
+          {tab === "software" ? (
+            <SoftwareTab
+              copy={copy}
+              canAct={canAct}
+              runJob={runJob}
+              installed={inventory?.software || []}
+              account={account}
+            />
+          ) : null}
+          {tab === "history" ? (
+            <HistoryTab
+              copy={copy}
+              locale={locale}
+              agentId={agent?.id}
+              canAct={canAct}
+              refreshKey={historyKey}
+            />
+          ) : null}
+        </div>
       </div>
 
       <Modal

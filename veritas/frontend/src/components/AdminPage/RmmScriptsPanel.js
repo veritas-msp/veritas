@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "react-toastify";
 import { deleteRmmScript, fetchRmmScripts, saveRmmScript } from "../../api/rmm";
 import { useCan } from "../../contexts/PermissionsContext";
@@ -17,6 +17,7 @@ import {
   Table,
   Textarea,
 } from "./AdminUi";
+import SettingsSection from "./AdminGeneralSettingsSection";
 import styles from "./AdminRmm.module.css";
 
 const COPY = {
@@ -52,6 +53,11 @@ const COPY = {
     readOnly:
       "Lecture seule : il faut la permission « RMM · actions à distance » pour modifier les scripts.",
     platforms: { windows: "Windows", linux: "Linux", macos: "macOS", any: "Linux et macOS" },
+    import: "Importer",
+    export: "Exporter",
+    importInvalid: "Fichier invalide : un JSON avec une liste « scripts » est attendu.",
+    importDone:
+      "{created} script(s) importé(s), {skipped} ignoré(s) (nom déjà présent), {failed} en erreur.",
   },
   en: {
     title: "Script library",
@@ -82,6 +88,11 @@ const COPY = {
     deleteMessage: "« {name} » will be removed from the library. Run history is kept.",
     readOnly: "Read-only: editing scripts needs the « RMM · remote actions » permission.",
     platforms: { windows: "Windows", linux: "Linux", macos: "macOS", any: "Linux and macOS" },
+    import: "Import",
+    export: "Export",
+    importInvalid: "Invalid file: expected JSON with a « scripts » list.",
+    importDone:
+      "{created} script(s) imported, {skipped} skipped (name already exists), {failed} failed.",
   },
 };
 const getCopy = createLocaleGetter(COPY, "en");
@@ -108,6 +119,7 @@ export default function RmmScriptsPanel() {
   const [draft, setDraft] = useState(null);
   const [saving, setSaving] = useState(false);
   const [toDelete, setToDelete] = useState(null);
+  const fileInput = useRef(null);
 
   const load = useCallback(async () => {
     try {
@@ -142,6 +154,75 @@ export default function RmmScriptsPanel() {
     }
   };
 
+  // Collection format: { "format": "veritas-rmm-scripts", "scripts": [{ name, description,
+  // platform, shell, timeoutSeconds, body }] } — a bare array is accepted too.
+  // Scripts whose name already exists are skipped so local edits are never overwritten.
+  const importFile = async (event) => {
+    const file = event.target.files?.[0];
+    event.target.value = "";
+    if (!file) return;
+    let list;
+    try {
+      const parsed = JSON.parse(await file.text());
+      list = Array.isArray(parsed) ? parsed : parsed?.scripts;
+      if (!Array.isArray(list)) throw new Error("no list");
+    } catch {
+      toast.error(copy.importInvalid);
+      return;
+    }
+    const existing = new Set(scripts.map((s) => s.name.trim().toLowerCase()));
+    let created = 0;
+    let skipped = 0;
+    let failed = 0;
+    for (const item of list) {
+      const name = String(item?.name || "").trim();
+      if (!name || existing.has(name.toLowerCase())) {
+        skipped += 1;
+        continue;
+      }
+      try {
+        await saveRmmScript({
+          name,
+          description: item.description || "",
+          platform: item.platform,
+          shell: item.shell,
+          timeoutSeconds: Number(item.timeoutSeconds ?? item.timeout_seconds) || 300,
+          body: item.body,
+        });
+        existing.add(name.toLowerCase());
+        created += 1;
+      } catch (err) {
+        failed += 1;
+        toast.error(`${name} : ${err.message}`);
+      }
+    }
+    toast.info(interpolate(copy.importDone, { created, skipped, failed }));
+    load();
+  };
+
+  const exportAll = () => {
+    const data = {
+      format: "veritas-rmm-scripts",
+      version: 1,
+      scripts: scripts.map((s) => ({
+        name: s.name,
+        description: s.description || "",
+        platform: s.platform,
+        shell: s.shell,
+        timeoutSeconds: s.timeout_seconds,
+        body: s.body,
+      })),
+    };
+    const url = URL.createObjectURL(
+      new Blob([JSON.stringify(data, null, 2)], { type: "application/json" }),
+    );
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "veritas-rmm-scripts.json";
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
   const remove = async () => {
     const target = toDelete;
     setToDelete(null);
@@ -154,16 +235,45 @@ export default function RmmScriptsPanel() {
     }
   };
 
-  return (
+  const headerActions = (
     <>
-      <div className={styles.agentsToolbar}>
-        <p className={styles.msiArgsHint}>{canEdit ? copy.description : copy.readOnly}</p>
-        {canEdit ? (
+      {scripts.length ? (
+        <Btn variant="secondary" icon="mdi:download-outline" onClick={exportAll}>
+          {copy.export}
+        </Btn>
+      ) : null}
+      {canEdit ? (
+        <>
+          <input
+            ref={fileInput}
+            type="file"
+            accept=".json,application/json"
+            hidden
+            onChange={importFile}
+          />
+          <Btn
+            variant="secondary"
+            icon="mdi:upload-outline"
+            onClick={() => fileInput.current?.click()}
+          >
+            {copy.import}
+          </Btn>
           <Btn icon="mdi:plus" onClick={() => setDraft({ ...EMPTY })}>
             {copy.add}
           </Btn>
-        ) : null}
-      </div>
+        </>
+      ) : null}
+    </>
+  );
+
+  return (
+    <SettingsSection
+      title={copy.title}
+      description={copy.description}
+      icon="mdi:script-text-outline"
+      action={headerActions}
+    >
+      {!canEdit ? <p className={styles.sectionNotice}>{copy.readOnly}</p> : null}
       <Table
         emptyMessage={copy.empty}
         onRowClick={
@@ -302,6 +412,6 @@ export default function RmmScriptsPanel() {
         onConfirm={remove}
         onClose={() => setToDelete(null)}
       />
-    </>
+    </SettingsSection>
   );
 }

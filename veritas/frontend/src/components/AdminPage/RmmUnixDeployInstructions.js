@@ -54,7 +54,7 @@ export default function RmmUnixDeployInstructions({ platformKey, copy, installer
   const download = async (pkg) => {
     setDownloading(pkg.arch);
     try {
-      await downloadRmmAgentPackage(pkg.platform, pkg.arch, pkg.file);
+      await downloadRmmAgentPackage(pkg.platform, pkg.arch, pkg.downloadName || pkg.file);
     } catch (err) {
       toast.error(err.message || copy.toast.downloadError);
     } finally {

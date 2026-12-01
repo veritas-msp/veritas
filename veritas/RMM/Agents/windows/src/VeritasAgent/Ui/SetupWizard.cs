@@ -96,7 +96,9 @@ internal sealed class SetupForm : Form
     private readonly Label _familyLabel;
     private readonly ComboBox _family;
 
-    private const int DefaultApiPort = 3001;
+    // Default: HTTPS on 443 (API behind a reverse proxy). Plain http:// URLs keep the API port 3001.
+    private const int DefaultApiPort = 443;
+    private const int LegacyHttpApiPort = 3001;
 
     private readonly Panel _testPanel;
     private readonly Label _testStatus;
@@ -193,7 +195,7 @@ internal sealed class SetupForm : Form
         _licensePanel.Controls.Add(_licenseText);
         _licensePanel.Controls.Add(_acceptLicense);
 
-        // Configure — host + port (API default 3001), not the frontend :3000
+        // Configure — host + port (default https:443), not the frontend :3000
         _configPanel = new Panel { Dock = DockStyle.Fill, Visible = false };
         _schemeLabel = MakeFieldLabel(0);
         _scheme = new ComboBox
@@ -203,7 +205,7 @@ internal sealed class SetupForm : Form
             Location = new Point(0, 26)
         };
         _scheme.Items.AddRange(new object[] { "http", "https" });
-        _scheme.SelectedIndex = 0;
+        _scheme.SelectedIndex = 1;
         _scheme.SelectedIndexChanged += (_, _) => RefreshUrlPreview();
 
         _hostLabel = MakeFieldLabel(0);
@@ -677,14 +679,14 @@ internal sealed class SetupForm : Form
 
     private void ApplyGuessedServer(string? raw)
     {
-        _scheme.SelectedIndex = 0;
+        _scheme.SelectedIndex = 1;
         _port.Value = DefaultApiPort;
         _host.Text = "";
         if (string.IsNullOrWhiteSpace(raw)) return;
 
         var value = raw.Trim();
         if (!value.Contains("://", StringComparison.Ordinal))
-            value = "http://" + value;
+            value = "https://" + value;
         if (!Uri.TryCreate(value, UriKind.Absolute, out var uri))
         {
             _host.Text = raw.Trim();
@@ -693,12 +695,10 @@ internal sealed class SetupForm : Form
 
         _scheme.SelectedIndex = uri.Scheme.Equals("https", StringComparison.OrdinalIgnoreCase) ? 1 : 0;
         _host.Text = uri.Host;
+        // https://host/api without a port → 443; http://host/api without a port → Veritas API port 3001
         var port = uri.IsDefaultPort
-            ? (uri.Scheme.Equals("https", StringComparison.OrdinalIgnoreCase) ? 443 : DefaultApiPort)
+            ? (uri.Scheme.Equals("https", StringComparison.OrdinalIgnoreCase) ? 443 : LegacyHttpApiPort)
             : uri.Port;
-        // If URL was http://host/api without explicit port, prefer Veritas API default
-        if (uri.IsDefaultPort && uri.Scheme.Equals("http", StringComparison.OrdinalIgnoreCase))
-            port = DefaultApiPort;
         _port.Value = Math.Clamp(port, 1, 65535);
     }
 
@@ -857,7 +857,7 @@ internal sealed class SetupForm : Form
                 ["eulaTitle"] = "Conditions d'utilisation",
                 ["eulaHint"] = "Lisez et acceptez les conditions avant de continuer.",
                 ["configTitle"] = "Configuration de l'agent",
-                ["configHint"] = "Adresse du serveur API Veritas (pas le frontend). Port par défaut : 3001.",
+                ["configHint"] = "Adresse du serveur API Veritas (pas le frontend). Par défaut : HTTPS, port 443.",
                 ["testTitle"] = "Test de connectivité",
                 ["testHint"] = "Vérification de la liaison avec le serveur et du token.",
                 ["back"] = "Retour",
@@ -872,7 +872,7 @@ internal sealed class SetupForm : Form
                 ["hostPlaceholder"] = "ex. 192.168.1.10 ou veritas.entreprise.local",
                 ["urlPreviewFmt"] = "URL API : {0}",
                 ["token"] = "Token d'enrôlement",
-                ["tokenPlaceholder"] = "Coller le token (Administration → RMM → Tokens)",
+                ["tokenPlaceholder"] = "Code d'enrôlement, ex. ABCD-EFGH-JKLM (casse et tirets indifférents)",
                 ["equipmentType"] = "Type d'équipement",
                 ["familyWorkstation"] = "Poste de travail (ordinateurs)",
                 ["familyServer"] = "Serveur (serveurs)",
@@ -912,7 +912,7 @@ internal sealed class SetupForm : Form
                 ["eulaTitle"] = "Terms of use",
                 ["eulaHint"] = "Please read and accept the terms before continuing.",
                 ["configTitle"] = "Agent configuration",
-                ["configHint"] = "Veritas API server address (not the frontend). Default port: 3001.",
+                ["configHint"] = "Veritas API server address (not the frontend). Default: HTTPS, port 443.",
                 ["testTitle"] = "Connectivity test",
                 ["testHint"] = "Verifying the link to your server and enrollment token.",
                 ["back"] = "Back",
@@ -927,7 +927,7 @@ internal sealed class SetupForm : Form
                 ["hostPlaceholder"] = "e.g. 192.168.1.10 or veritas.company.local",
                 ["urlPreviewFmt"] = "API URL: {0}",
                 ["token"] = "Enrollment token",
-                ["tokenPlaceholder"] = "Paste token from Administration → RMM → Tokens",
+                ["tokenPlaceholder"] = "Enrollment code, e.g. ABCD-EFGH-JKLM (case and dashes ignored)",
                 ["equipmentType"] = "Equipment type",
                 ["familyWorkstation"] = "Workstation (ordinateurs)",
                 ["familyServer"] = "Server (serveurs)",
@@ -967,7 +967,7 @@ internal sealed class SetupForm : Form
                 ["eulaTitle"] = "Condiciones de uso",
                 ["eulaHint"] = "Lea y acepte las condiciones antes de continuar.",
                 ["configTitle"] = "Configuración del agente",
-                ["configHint"] = "Dirección del servidor API Veritas (no el frontend). Puerto por defecto: 3001.",
+                ["configHint"] = "Dirección del servidor API Veritas (no el frontend). Por defecto: HTTPS, puerto 443.",
                 ["testTitle"] = "Prueba de conectividad",
                 ["testHint"] = "Comprobando la conexión con el servidor y el token.",
                 ["back"] = "Atrás",
@@ -982,7 +982,7 @@ internal sealed class SetupForm : Form
                 ["hostPlaceholder"] = "ej. 192.168.1.10 o veritas.empresa.local",
                 ["urlPreviewFmt"] = "URL API: {0}",
                 ["token"] = "Token de inscripción",
-                ["tokenPlaceholder"] = "Pegue el token (Administración → RMM → Tokens)",
+                ["tokenPlaceholder"] = "Código de inscripción, ej. ABCD-EFGH-JKLM (mayúsculas y guiones indiferentes)",
                 ["equipmentType"] = "Tipo de equipo",
                 ["familyWorkstation"] = "Estación de trabajo (ordinateurs)",
                 ["familyServer"] = "Servidor (serveurs)",

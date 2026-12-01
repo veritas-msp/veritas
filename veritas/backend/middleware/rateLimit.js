@@ -46,6 +46,44 @@ export function createRateLimiter({
     return next();
   };
 }
+/**
+ * Counts only failed attempts per client IP (e.g. wrong enrollment codes), so a site enrolling
+ * many machines behind one NAT is not throttled while code guessing is.
+ * `isBlocked(req)` → seconds to wait (0 when allowed); `fail(req)` records a failure.
+ */
+export function createFailureLimiter({ windowMs = 15 * 60_000, max = 10, name = "failures" } = {}) {
+  const keyOf = (req) => `${name}:${clientIp(req)}`;
+  const current = (req) => {
+    const bucket = buckets.get(keyOf(req));
+    if (!bucket || Date.now() - bucket.start >= windowMs) return null;
+    return bucket;
+  };
+  return {
+    isBlocked(req) {
+      const bucket = current(req);
+      if (!bucket || bucket.count < max) return 0;
+      return Math.max(1, Math.ceil((windowMs - (Date.now() - bucket.start)) / 1000));
+    },
+    fail(req) {
+      let bucket = current(req);
+      if (!bucket) {
+        bucket = { start: Date.now(), count: 0 };
+        buckets.set(keyOf(req), bucket);
+      }
+      bucket.count += 1;
+      return bucket.count;
+    },
+    reset(req) {
+      buckets.delete(keyOf(req));
+    },
+  };
+}
+/** Wrong enrollment codes: 10 per IP per 15 minutes, then locked until the window ends. */
+export const rmmEnrollFailureLimit = createFailureLimiter({
+  name: "rmm-enroll-fail",
+  windowMs: 15 * 60_000,
+  max: 10,
+});
 export const loginRateLimit = createRateLimiter({
   name: "login",
   windowMs: 15 * 60_000,

@@ -40,6 +40,11 @@ import RmmMonitoringPanel, {
 import RmmMetricHistoryPanel from "./RmmMetricHistoryPanel";
 import RmmAgentHistoryPanel from "./RmmAgentHistoryPanel";
 import RmmActionsPanel from "./RmmActionsPanel";
+import RmmAgentUpdateTracker from "./RmmAgentUpdateTracker";
+import { getAgentUpdateState } from "../AdminPage/rmmAgentUpdateState";
+import { AGENTS_PANEL_COPY } from "../AdminPage/rmmAgentsPanelI18n";
+import { createLocaleGetter } from "../../i18n/translate";
+
 import EquipmentAlertSuspensionModal from "./EquipmentAlertSuspensionModal";
 import SupervisionMaintenanceModal from "./SupervisionMaintenanceModal";
 import EquipmentMaintenanceHistoryPanel from "./EquipmentMaintenanceHistoryPanel";
@@ -148,6 +153,8 @@ import {
 } from "../../utils/equipmentDetailUiState";
 import { AddIcon, CameraIcon, CloseIcon } from "../Misc/Icons/AppIcons";
 const CheckMKMappingModal = EquipmentMappingModal;
+
+const getAgentsPanelCopy = createLocaleGetter(AGENTS_PANEL_COPY, "en");
 
 export default function EquipmentDetailPage({
   equipment,
@@ -339,6 +346,8 @@ export default function EquipmentDetailPage({
   const [rmmLiveOnline, setRmmLiveOnline] = useState(null);
   const [rmmLastSeenAt, setRmmLastSeenAt] = useState(null);
   const [rmmLiveAgent, setRmmLiveAgent] = useState(null);
+  const [rmmUpdateNow, setRmmUpdateNow] = useState(() => Date.now());
+  const [rmmUpdateDismissedKey, setRmmUpdateDismissedKey] = useState(null);
   const { pending: rmmSyncPending, requestedAt: rmmSyncRequestedAt } = useMemo(
     () => resolveRmmSyncRequestState(equipment, syncRequestOverride),
     [equipment, syncRequestOverride],
@@ -669,6 +678,59 @@ export default function EquipmentDetailPage({
       setRmmUpdateRequesting(false);
     }
   };
+  // Remote agent update, followed live (requested → received → download → install → restart).
+  const rmmUpdateCopy = useMemo(() => getAgentsPanelCopy(locale), [locale]);
+  const rmmUpdateInfo = useMemo(() => {
+    if (!rmmLiveAgent) return null;
+    // A request made from this page may not be in the last poll yet.
+    const agent =
+      rmmUpdateRequestedAt && rmmUpdateRequestedAt !== rmmLiveAgent.update_requested_at
+        ? {
+            ...rmmLiveAgent,
+            update_requested_at: rmmUpdateRequestedAt,
+            update_delivered_at: null,
+            update_progress: null,
+            update_status: null,
+          }
+        : rmmLiveAgent;
+    return getAgentUpdateState(agent, rmmUpdateNow);
+  }, [rmmLiveAgent, rmmUpdateRequestedAt, rmmUpdateNow]);
+  const rmmUpdateActive =
+    rmmUpdateInfo?.state === "queued" || rmmUpdateInfo?.state === "installing";
+  const rmmUpdateKey =
+    rmmUpdateInfo && ["failed", "updated"].includes(rmmUpdateInfo.state)
+      ? `${rmmUpdateInfo.state}:${rmmUpdateInfo.at || ""}`
+      : null;
+  // Success stays visible for an hour; a failure until it is retried or hidden.
+  const rmmUpdateRecent =
+    rmmUpdateInfo?.state !== "updated" ||
+    rmmUpdateNow - (Date.parse(rmmUpdateInfo.at || "") || 0) < 60 * 60 * 1000;
+  const showRmmUpdateTracker =
+    Boolean(rmmUpdateInfo) &&
+    (rmmUpdateActive ||
+      (rmmUpdateKey && rmmUpdateKey !== rmmUpdateDismissedKey && rmmUpdateRecent));
+  const previousRmmUpdateStateRef = useRef(null);
+  useEffect(() => {
+    const previous = previousRmmUpdateStateRef.current;
+    const next = rmmUpdateInfo?.state || null;
+    previousRmmUpdateStateRef.current = next;
+    if (previous !== "queued" && previous !== "installing") return;
+    if (next === "updated") {
+      toast.success(
+        interpolate(rmmUpdateCopy.tracker.toastUpdated, { version: rmmUpdateInfo.target || "?" }),
+      );
+    } else if (next === "failed") {
+      toast.error(
+        interpolate(rmmUpdateCopy.tracker.toastFailed, { error: rmmUpdateInfo.error || "?" }),
+      );
+    }
+  }, [rmmUpdateInfo, rmmUpdateCopy]);
+  useEffect(() => {
+    if (!rmmUpdateActive) return undefined;
+    const timer = setInterval(() => setRmmUpdateNow(Date.now()), 5000);
+    return () => clearInterval(timer);
+  }, [rmmUpdateActive]);
+
   const refreshRmmEquipment = useCallback(async () => {
     if (!equipment?.clientId || !onUpdate) return;
     try {
@@ -1425,7 +1487,8 @@ export default function EquipmentDetailPage({
     pollAgentSyncState();
     const interval = setInterval(
       pollAgentSyncState,
-      rmmSyncPending || rmmUpdateRequestedAt ? 15000 : 60000,
+      // Live update follow-up: the agent reports each stage, poll fast while it runs.
+      rmmUpdateActive ? 5000 : rmmSyncPending || rmmUpdateRequestedAt ? 15000 : 60000,
     );
     return () => {
       cancelled = true;
@@ -1440,6 +1503,7 @@ export default function EquipmentDetailPage({
     refreshRmmEquipment,
     rmmSyncPending,
     rmmUpdateRequestedAt,
+    rmmUpdateActive,
   ]);
   useEffect(() => {
     if (!rmmManaged || !rmmAgentId || !rmmUpdateRequestedAt) return undefined;
@@ -2923,6 +2987,20 @@ export default function EquipmentDetailPage({
               </aside>
 
               <div className={`${finderKit.finderContent} ${styles.equipmentFinderContent}`.trim()}>
+                {showRmmUpdateTracker ? (
+                  <div className={styles.rmmTopBanners}>
+                    <RmmAgentUpdateTracker
+                      info={rmmUpdateInfo}
+                      copy={rmmUpdateCopy}
+                      locale={locale}
+                      now={rmmUpdateNow}
+                      busy={rmmUpdateRequesting}
+                      onCancel={showRmmHeroMenu ? handleRmmCancelAgentUpdate : null}
+                      onRetry={showRmmHeroMenu ? handleRmmAgentUpdate : null}
+                      onDismiss={() => setRmmUpdateDismissedKey(rmmUpdateKey)}
+                    />
+                  </div>
+                ) : null}
                 {rightPanelTab === "synthese" &&
                 showRmmHeroStatus &&
                 (rmmDeviceHealth || deviceNote) ? (
@@ -3228,6 +3306,10 @@ export default function EquipmentDetailPage({
                             hostname: rmmInventoryForActions.hostname || equipment?.name,
                           }}
                           inventory={rmmInventoryForActions}
+                          onRequestAgentUpdate={
+                            showRmmHeroMenu && !rmmUpdateActive ? handleRmmAgentUpdate : null
+                          }
+                          agentUpdateBusy={rmmUpdateRequesting || rmmUpdateActive}
                         />
                       </div>
                     ) : (

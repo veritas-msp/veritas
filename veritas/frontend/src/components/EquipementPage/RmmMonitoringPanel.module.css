@@ -267,7 +267,10 @@
   gap: 0.75rem;
   flex: 1 1 auto;
   min-height: 0;
-  overflow: hidden;
+  /* Petits écrans : l'onglet défile au lieu de couper son contenu. */
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
 }
 
 .panelBody > :global([class*="root"]) {

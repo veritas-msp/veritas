@@ -2,7 +2,8 @@ import express from "express";
 import { pool } from "../../database/db.js";
 import verifyJWT from "../../middleware/auth.js";
 import { requireAnyPermission } from "../../middleware/permissions.js";
-import { rmmEnrollRateLimit } from "../../middleware/rateLimit.js";
+import { rmmEnrollRateLimit, rmmEnrollFailureLimit } from "../../middleware/rateLimit.js";
+import { generateEnrollmentCode, hashEnrollmentCode, enrollmentTokenHashCandidates } from "../../utils/rmmEnrollmentCode.js";
 import { generateRmmToken, hashRmmSecret, encryptRmmToken, mapEnrollmentTokenRow } from "../../utils/rmmCrypto.js";
 import { fetchRmmSettings, fetchRmmSettingsForAgent, fetchGlobalRmmSettings, saveRmmSettings, listTokenRmmSettings, fetchTokenRmmOverrides, saveTokenRmmSettings, deleteTokenRmmSettings, mergeRmmSettings, isAgentOnline, effectiveOfflineThresholdMinutes, requestFullSyncForAgents } from "../../utils/rmmSettings.js";
 import { assertCommunityRmmAgentLimit, sendCommunityLimitError } from "../../utils/communityLimits.js";
@@ -145,25 +146,37 @@ async function verifyAgentAuth(req, res, next) {
     });
   }
 }
-async function validateEnrollmentToken(token) {
-  const plain = String(token || "").trim();
-  if (!plain) {
+/**
+ * Validates an enrollment token: short code (`ABCD-EFGH-JKLM`, case/dash-insensitive) or legacy
+ * hex token. Unknown/expired/revoked codes count as failed attempts for the caller's IP; once
+ * the limit is reached every attempt is refused (429) until the window ends.
+ */
+async function validateEnrollmentToken(token, req = null) {
+  const retryAfter = req ? rmmEnrollFailureLimit.isBlocked(req) : 0;
+  if (retryAfter) {
+    return {
+      status: 429,
+      retryAfter,
+      error: "Too many invalid enrollment codes. Please try again later."
+    };
+  }
+  const invalid = () => {
+    if (req) rmmEnrollFailureLimit.fail(req);
     return {
       error: "Enrollment token invalid or expired"
     };
-  }
-  const tokenHash = hashRmmSecret(plain);
+  };
+  const hashes = enrollmentTokenHashCandidates(token);
+  if (!hashes.length) return invalid();
   const result = await pool.query(`SELECT t.*, c.name AS client_name
      FROM v_b_rmm_enrollment_tokens t
      JOIN v_b_clients c ON c.id = t.client_id
-     WHERE t.token_hash = $1
+     WHERE t.token_hash = ANY($1::text[])
        AND t.revoked_at IS NULL
        AND (t.expires_at IS NULL OR t.expires_at > NOW())
-     LIMIT 1`, [tokenHash]);
+     LIMIT 1`, [hashes]);
   const row = result.rows[0];
-  if (!row) return {
-    error: "Enrollment token invalid or expired"
-  };
+  if (!row) return invalid();
   if (row.max_uses != null && row.uses_count >= row.max_uses) {
     return {
       error: "Enrollment token exhausted"
@@ -172,6 +185,13 @@ async function validateEnrollmentToken(token) {
   return {
     token: row
   };
+}
+function sendEnrollmentValidationError(res, validation, status = 400) {
+  if (validation.retryAfter) res.setHeader("Retry-After", String(validation.retryAfter));
+  return res.status(validation.status || status).json({
+    error: validation.error,
+    ...(validation.status === 429 ? { code: "RATE_LIMITED" } : {})
+  });
 }
 async function upsertRmmEquipment(agent, inventory = {}, meta = {}) {
   const family = getAgentEquipmentFamily(agent);
@@ -375,11 +395,9 @@ router.post("/enroll/preview", rmmEnrollRateLimit, async (req, res) => {
         error: "enrollmentToken required"
       });
     }
-    const validation = await validateEnrollmentToken(enrollmentToken);
+    const validation = await validateEnrollmentToken(enrollmentToken, req);
     if (validation.error) {
-      return res.status(400).json({
-        error: validation.error
-      });
+      return sendEnrollmentValidationError(res, validation);
     }
     const {
       token
@@ -448,11 +466,9 @@ router.post("/enroll", rmmEnrollRateLimit, async (req, res) => {
       });
     }
     const equipmentFamily = normalizeEquipmentFamily(rawFamily);
-    const validation = await validateEnrollmentToken(enrollmentToken);
+    const validation = await validateEnrollmentToken(enrollmentToken, req);
     if (validation.error) {
-      return res.status(400).json({
-        error: validation.error
-      });
+      return sendEnrollmentValidationError(res, validation);
     }
     const {
       token
@@ -720,7 +736,7 @@ router.post("/heartbeat", verifyAgentAuth, async (req, res) => {
     const updateNeeded = Boolean(latest) && isAgentVersionOlderThan(runningVersion, latest);
     if (updateRequested && !updateNeeded) {
       await pool.query(`UPDATE v_b_rmm_agents
-         SET config = COALESCE(config, '{}'::jsonb) - 'updateRequestedAt' - 'heartbeatRequestedAt',
+         SET config = COALESCE(config, '{}'::jsonb) - 'updateRequestedAt' - 'updateDeliveredAt' - 'heartbeatRequestedAt' - 'updateProgress',
              updated_at = NOW()
          WHERE id = $1 AND (config ? 'updateRequestedAt')`, [agent.id]);
     }
@@ -741,8 +757,9 @@ router.post("/heartbeat", verifyAgentAuth, async (req, res) => {
       stopForcing = status.state === "failed";
       await pool.query(`UPDATE v_b_rmm_agents
          SET config = (CASE WHEN $3::boolean
-                            THEN COALESCE(config, '{}'::jsonb) - 'updateRequestedAt'
+                            THEN COALESCE(config, '{}'::jsonb) - 'updateRequestedAt' - 'updateDeliveredAt'
                             ELSE COALESCE(config, '{}'::jsonb) END)
+                      - 'updateProgress'
                       || jsonb_build_object('updateStatus', $2::jsonb),
              updated_at = NOW()
          WHERE id = $1`, [agent.id, JSON.stringify(status), stopForcing]);
@@ -783,6 +800,12 @@ router.post("/heartbeat", verifyAgentAuth, async (req, res) => {
     }
     const fullSyncRequested = !acceptedFullSync && syncDue(pendingConfig);
     const forceUpdateRequested = updateRequested && updateNeeded && !stopForcing;
+    // First time the order reaches the agent: the console shows it as "received, installing".
+    if (forceUpdateRequested && !agent.config?.updateDeliveredAt) {
+      await pool.query(`UPDATE v_b_rmm_agents
+         SET config = COALESCE(config, '{}'::jsonb) || jsonb_build_object('updateDeliveredAt', to_jsonb(NOW()::text))
+         WHERE id = $1 AND (config ? 'updateRequestedAt')`, [agent.id]);
+    }
     res.json({
       ok: true,
       updateStatusAck,
@@ -1050,8 +1073,9 @@ router.post("/enrollment-tokens", verifyJWT, requireAdmin, async (req, res) => {
         error: enrollmentExpiresAtError(expires.error)
       });
     }
-    const plainToken = generateRmmToken(24);
-    const tokenHash = hashRmmSecret(plainToken);
+    // Short code typed by hand on each machine (`ABCD-EFGH-JKLM`); legacy hex tokens stay valid.
+    const plainToken = generateEnrollmentCode();
+    const tokenHash = hashEnrollmentCode(plainToken);
     const tokenEncrypted = encryptRmmToken(plainToken);
     const result = await pool.query(`INSERT INTO v_b_rmm_enrollment_tokens (client_id, token_hash, token_encrypted, label, expires_at, max_uses, created_by)
        VALUES ($1, $2, $3, $4, $5, $6, $7)
@@ -1219,6 +1243,9 @@ router.get("/agents", verifyJWT, requireAdmin, async (req, res) => {
         last_full_sync_at: row.config?.lastFullSyncAt || null,
         update_requested_at: row.config?.updateRequestedAt || null,
         update_status: row.config?.updateStatus || null,
+        update_delivered_at: row.config?.updateDeliveredAt || null,
+        update_progress: row.config?.updateProgress || null,
+        equipment_family: getAgentEquipmentFamily(row),
         latest_agent_version: latestVersionForAgent(row),
         settings_scope: settings.scope || "global",
         heartbeat_interval_minutes: settings.heartbeatIntervalMinutes,
@@ -1400,7 +1427,7 @@ router.post("/agents/:id/request-update", verifyJWT, requireAdmin, async (req, r
       });
     }
     const result = await pool.query(`UPDATE v_b_rmm_agents
-       SET config = (COALESCE(config, '{}'::jsonb) - 'updateStatus') || jsonb_build_object(
+       SET config = (COALESCE(config, '{}'::jsonb) - 'updateStatus' - 'updateDeliveredAt' - 'updateProgress') || jsonb_build_object(
              'updateRequestedAt', to_jsonb(NOW()::text),
              'heartbeatRequestedAt', to_jsonb(NOW()::text)
            ),
@@ -1455,7 +1482,7 @@ router.post("/agents/:id/cancel-update", verifyJWT, requireAdmin, async (req, re
       });
     }
     const result = await pool.query(`UPDATE v_b_rmm_agents
-       SET config = COALESCE(config, '{}'::jsonb) - 'updateRequestedAt',
+       SET config = COALESCE(config, '{}'::jsonb) - 'updateRequestedAt' - 'updateDeliveredAt' - 'updateProgress',
            updated_at = NOW()
        WHERE id = $1 AND status = 'active'
        RETURNING id, config`, [req.params.id]);
@@ -1711,7 +1738,7 @@ router.post("/agents/bulk-action", verifyJWT, requireAdmin, async (req, res) => 
          RETURNING a.id`, params);
       result = { ok: r.rowCount || 0, skipped: 0, unavailable: 0, ids: r.rows.map(row => row.id) };
     } else if (action === "cancel-sync" || action === "cancel-update") {
-      const keys = action === "cancel-sync" ? ["syncRequestedAt", "syncNotBefore"] : ["updateRequestedAt"];
+      const keys = action === "cancel-sync" ? ["syncRequestedAt", "syncNotBefore"] : ["updateRequestedAt", "updateDeliveredAt", "updateProgress"];
       const r = await pool.query(`UPDATE v_b_rmm_agents a
          SET config = COALESCE(a.config, '{}'::jsonb) - $${params.length + 1}::text[],
              updated_at = NOW()
@@ -1741,7 +1768,7 @@ router.post("/agents/bulk-action", verifyJWT, requireAdmin, async (req, res) => 
       let ids = [];
       if (toUpdate.length) {
         const r = await pool.query(`UPDATE v_b_rmm_agents
-           SET config = (COALESCE(config, '{}'::jsonb) - 'updateStatus') || jsonb_build_object(
+           SET config = (COALESCE(config, '{}'::jsonb) - 'updateStatus' - 'updateDeliveredAt' - 'updateProgress') || jsonb_build_object(
                  'updateRequestedAt', to_jsonb(NOW()::text),
                  'heartbeatRequestedAt', to_jsonb(NOW()::text)
                ),
@@ -1830,9 +1857,9 @@ router.get("/agent/install.sh", rmmEnrollRateLimit, (_req, res) => {
 router.get("/agent/package/:platform/:arch", rmmEnrollRateLimit, async (req, res) => {
   try {
     const token = String(req.headers["x-veritas-enrollment-token"] || "").trim();
-    const validation = await validateEnrollmentToken(token);
+    const validation = await validateEnrollmentToken(token, req);
     if (validation.error) {
-      return res.status(401).json({ error: validation.error });
+      return sendEnrollmentValidationError(res, validation, 401);
     }
     const platform = normalizePlatform(req.params.platform);
     if (platform === "windows" && String(req.params.platform).toLowerCase() !== "windows") {
@@ -1869,6 +1896,40 @@ router.get("/agent/update/:platform/:arch", verifyAgentAuth, (req, res) => {
     streamAgentPackage(res, pkg, { forAgentUpdate: true });
   } catch (err) {
     sendPackageError(res, err, "agent self-update");
+  }
+});
+
+const UPDATE_PROGRESS_STAGES = new Set(["downloading", "verifying", "installing", "restarting"]);
+
+/**
+ * POST /rmm/agent/update-progress — live stage of a self-update, sent by the agent
+ * between receiving the order and restarting (agents ≥ 1.2.1).
+ * { stage: "downloading"|"verifying"|"installing"|"restarting", percent?, targetVersion?, message? }
+ * The final outcome still comes with the next heartbeat (updateStatus).
+ */
+router.post("/agent/update-progress", verifyAgentAuth, async (req, res) => {
+  try {
+    const stage = String(req.body?.stage || "").toLowerCase();
+    if (!UPDATE_PROGRESS_STAGES.has(stage)) {
+      return res.status(400).json({ error: "Invalid stage", code: "INVALID_STAGE" });
+    }
+    const rawPercent = Number(req.body?.percent);
+    const progress = {
+      stage,
+      percent: Number.isFinite(rawPercent) ? Math.max(0, Math.min(100, Math.round(rawPercent))) : null,
+      targetVersion: req.body?.targetVersion ? String(req.body.targetVersion).slice(0, 40) : null,
+      message: req.body?.message ? String(req.body.message).slice(0, 300) : null,
+      at: new Date().toISOString()
+    };
+    await pool.query(`UPDATE v_b_rmm_agents
+       SET config = COALESCE(config, '{}'::jsonb) || jsonb_build_object('updateProgress', $2::jsonb),
+           last_seen_at = NOW(),
+           updated_at = NOW()
+       WHERE id = $1`, [req.agent.id, JSON.stringify(progress)]);
+    res.json({ ok: true });
+  } catch (err) {
+    console.error("[rmm] update-progress:", err.message);
+    res.status(500).json({ error: "Server error" });
   }
 });
 

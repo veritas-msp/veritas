@@ -16,6 +16,13 @@
   font-size: 0.8125rem;
 }
 
+.tokenInputShort {
+  font-size: 1.5rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-align: center;
+}
+
 .tokenInput:focus {
   outline: none;
   border-color: var(--msp-accent);

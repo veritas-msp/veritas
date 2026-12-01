@@ -1,0 +1,190 @@
+{
+  "format": "veritas-rmm-scripts",
+  "version": 1,
+  "scripts": [
+    {
+      "name": "Windows - Inventaire système",
+      "description": "OS, uptime, CPU, RAM, disques, réseau",
+      "platform": "windows",
+      "shell": "powershell",
+      "timeoutSeconds": 120,
+      "body": "$ErrorActionPreference = 'SilentlyContinue'\n$os  = Get-CimInstance Win32_OperatingSystem\n$cs  = Get-CimInstance Win32_ComputerSystem\n$cpu = Get-CimInstance Win32_Processor | Select-Object -First 1\n$bios = Get-CimInstance Win32_BIOS\n$uptime = (Get-Date) - $os.LastBootUpTime\n\"== Systeme ==\"\n\"Nom            : $($env:COMPUTERNAME)\"\n\"Domaine        : $($cs.Domain)\"\n\"OS             : $($os.Caption) $($os.Version) (build $($os.BuildNumber))\"\n\"Fabricant      : $($cs.Manufacturer) $($cs.Model)\"\n\"N. de serie    : $($bios.SerialNumber)\"\n\"CPU            : $($cpu.Name.Trim())\"\n\"RAM            : {0:N1} Go total, {1:N1} Go libre\" -f ($os.TotalVisibleMemorySize/1MB), ($os.FreePhysicalMemory/1MB)\n\"Dernier boot   : $($os.LastBootUpTime)  (uptime $($uptime.Days) j $($uptime.Hours) h)\"\n\"\"\n\"== Disques ==\"\nGet-CimInstance Win32_LogicalDisk -Filter \"DriveType=3\" | ForEach-Object {\n  \"{0}  {1,8:N1} Go libres / {2,8:N1} Go  ({3:N0} %)\" -f $_.DeviceID, ($_.FreeSpace/1GB), ($_.Size/1GB), (100*$_.FreeSpace/$_.Size)\n}\n\"\"\n\"== Reseau ==\"\nGet-NetIPConfiguration | Where-Object { $_.IPv4Address } | ForEach-Object {\n  \"{0}: {1}  passerelle {2}  DNS {3}\" -f $_.InterfaceAlias, $_.IPv4Address.IPAddress, $_.IPv4DefaultGateway.NextHop, ($_.DNSServer.ServerAddresses -join ', ')\n}\n"
+    },
+    {
+      "name": "Windows - Nettoyage disque",
+      "description": "Vide les dossiers temporaires, le cache Windows Update et la corbeille ; affiche l'espace libéré",
+      "platform": "windows",
+      "shell": "powershell",
+      "timeoutSeconds": 900,
+      "body": "$ErrorActionPreference = 'SilentlyContinue'\nfunction Get-FreeGB { [math]::Round((Get-PSDrive C).Free / 1GB, 2) }\n$before = Get-FreeGB\n\n$paths = @(\"$env:windir\\Temp\\*\", \"$env:windir\\Prefetch\\*\", \"$env:windir\\SoftwareDistribution\\Download\\*\")\nGet-ChildItem 'C:\\Users' -Directory | ForEach-Object { $paths += \"$($_.FullName)\\AppData\\Local\\Temp\\*\" }\n\nStop-Service wuauserv -Force\nforeach ($p in $paths) {\n  Get-ChildItem $p -Force | Where-Object { $_.LastWriteTime -lt (Get-Date).AddDays(-1) } |\n    Remove-Item -Recurse -Force\n}\nStart-Service wuauserv\nClear-RecycleBin -Force\n\n$after = Get-FreeGB\n\"Espace libre C: avant  : $before Go\"\n\"Espace libre C: apres  : $after Go\"\n\"Espace libere          : $([math]::Round($after - $before, 2)) Go\"\n"
+    },
+    {
+      "name": "Windows - Diagnostic réseau",
+      "description": "Configuration IP, résolution DNS, ping passerelle et accès HTTPS sortant",
+      "platform": "windows",
+      "shell": "powershell",
+      "timeoutSeconds": 180,
+      "body": "$ErrorActionPreference = 'SilentlyContinue'\n\"== ipconfig ==\"\nipconfig /all | Out-String\n$gw = (Get-NetRoute -DestinationPrefix '0.0.0.0/0' | Sort-Object RouteMetric | Select-Object -First 1).NextHop\n\"== Passerelle ($gw) ==\"\nif ($gw) { Test-Connection $gw -Count 4 | Format-Table Address, ResponseTime -AutoSize | Out-String }\n\"== DNS ==\"\nforeach ($h in 'microsoft.com', 'google.com') {\n  $r = Resolve-DnsName $h -Type A -ErrorAction SilentlyContinue\n  if ($r) { \"$h -> $(($r | Where-Object IPAddress).IPAddress -join ', ')\" } else { \"$h -> ECHEC de resolution\" }\n}\n\"== HTTPS sortant ==\"\nforeach ($h in 'www.microsoft.com', '1.1.1.1') {\n  $t = Test-NetConnection $h -Port 443 -WarningAction SilentlyContinue\n  \"{0}:443 -> {1}\" -f $h, $(if ($t.TcpTestSucceeded) { 'OK' } else { 'ECHEC' })\n}\n"
+    },
+    {
+      "name": "Windows - Vider le cache DNS",
+      "description": "ipconfig /flushdns et réenregistrement DNS",
+      "platform": "windows",
+      "shell": "cmd",
+      "timeoutSeconds": 60,
+      "body": "ipconfig /flushdns\nipconfig /registerdns\necho Cache DNS vide.\n"
+    },
+    {
+      "name": "Windows - Mises à jour et redémarrage en attente",
+      "description": "Dernières mises à jour installées, mises à jour disponibles et redémarrage requis",
+      "platform": "windows",
+      "shell": "powershell",
+      "timeoutSeconds": 600,
+      "body": "$ErrorActionPreference = 'SilentlyContinue'\n\"== Redemarrage en attente ==\"\n$pending = @()\nif (Test-Path 'HKLM:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Component Based Servicing\\RebootPending') { $pending += 'CBS' }\nif (Test-Path 'HKLM:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\WindowsUpdate\\Auto Update\\RebootRequired') { $pending += 'Windows Update' }\nif (Get-ItemProperty 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Session Manager' -Name PendingFileRenameOperations) { $pending += 'Renommage de fichiers' }\nif ($pending) { \"OUI : $($pending -join ', ')\" } else { \"Non\" }\n\"\"\n\"== 10 dernieres mises a jour installees ==\"\nGet-HotFix | Sort-Object InstalledOn -Descending | Select-Object -First 10 |\n  Format-Table HotFixID, Description, InstalledOn -AutoSize | Out-String\n\"== Mises a jour disponibles ==\"\ntry {\n  $searcher = (New-Object -ComObject Microsoft.Update.Session).CreateUpdateSearcher()\n  $res = $searcher.Search(\"IsInstalled=0 and IsHidden=0\")\n  if ($res.Updates.Count -eq 0) { \"Aucune\" }\n  foreach ($u in $res.Updates) { \"- $($u.Title)\" }\n} catch { \"Recherche impossible : $($_.Exception.Message)\" }\n"
+    },
+    {
+      "name": "Windows - Réparation système (DISM + SFC)",
+      "description": "DISM RestoreHealth puis sfc /scannow ; peut durer longtemps",
+      "platform": "windows",
+      "shell": "powershell",
+      "timeoutSeconds": 3600,
+      "body": "\"== DISM /RestoreHealth ==\"\nDISM.exe /Online /Cleanup-Image /RestoreHealth | Select-Object -Last 5\n\"Code retour DISM : $LASTEXITCODE\"\n\"\"\n\"== SFC /scannow ==\"\n# sfc ecrit en UTF-16 : on nettoie les caracteres nuls pour un log lisible\n(sfc.exe /scannow | Out-String) -replace \"`0\", '' -split \"`r?`n\" | Where-Object { $_.Trim() } | Select-Object -Last 5\n\"Code retour SFC : $LASTEXITCODE\"\n"
+    },
+    {
+      "name": "Windows - Logiciels installés",
+      "description": "Liste des programmes installés (machine et utilisateurs) avec version",
+      "platform": "windows",
+      "shell": "powershell",
+      "timeoutSeconds": 120,
+      "body": "$keys = 'HKLM:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\*',\n        'HKLM:\\SOFTWARE\\WOW6432Node\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\*'\nGet-ItemProperty $keys -ErrorAction SilentlyContinue |\n  Where-Object { $_.DisplayName -and -not $_.SystemComponent } |\n  Sort-Object DisplayName -Unique |\n  Format-Table @{n='Nom';e={$_.DisplayName}}, @{n='Version';e={$_.DisplayVersion}}, @{n='Editeur';e={$_.Publisher}} -AutoSize |\n  Out-String -Width 220\n"
+    },
+    {
+      "name": "Windows - Administrateurs locaux et sessions",
+      "description": "Membres du groupe Administrateurs, comptes locaux et sessions ouvertes",
+      "platform": "windows",
+      "shell": "powershell",
+      "timeoutSeconds": 60,
+      "body": "$ErrorActionPreference = 'SilentlyContinue'\n\"== Membres du groupe Administrateurs ==\"\n$sid = 'S-1-5-32-544'\nGet-LocalGroupMember -SID $sid | Format-Table Name, ObjectClass, PrincipalSource -AutoSize | Out-String\n\"== Comptes locaux ==\"\nGet-LocalUser | Format-Table Name, Enabled, LastLogon, PasswordLastSet -AutoSize | Out-String\n\"== Sessions ouvertes ==\"\nquser 2>&1 | Out-String\n"
+    },
+    {
+      "name": "Windows - Defender : état et analyse rapide",
+      "description": "Statut de l'antivirus, âge des signatures, menaces récentes, puis analyse rapide",
+      "platform": "windows",
+      "shell": "powershell",
+      "timeoutSeconds": 1800,
+      "body": "$ErrorActionPreference = 'SilentlyContinue'\n$s = Get-MpComputerStatus\nif (-not $s) { \"Microsoft Defender indisponible (autre antivirus ?)\"; exit 1 }\n\"Antivirus actif          : $($s.AntivirusEnabled)\"\n\"Protection temps reel    : $($s.RealTimeProtectionEnabled)\"\n\"Signatures               : $($s.AntivirusSignatureVersion) (age $($s.AntivirusSignatureAge) j)\"\n\"Derniere analyse rapide  : $($s.QuickScanEndTime)\"\n\"\"\n\"== Menaces detectees (30 j) ==\"\n$t = Get-MpThreatDetection | Where-Object { $_.InitialDetectionTime -gt (Get-Date).AddDays(-30) }\nif ($t) { $t | Format-Table InitialDetectionTime, ThreatID, ActionSuccess, Resources -AutoSize | Out-String -Width 220 } else { \"Aucune\" }\n\"\"\n\"Mise a jour des signatures...\"\nUpdate-MpSignature\n\"Analyse rapide en cours...\"\nStart-MpScan -ScanType QuickScan\n\"Analyse terminee.\"\n"
+    },
+    {
+      "name": "Windows - Santé des disques et BitLocker",
+      "description": "État physique des disques et statut de chiffrement BitLocker",
+      "platform": "windows",
+      "shell": "powershell",
+      "timeoutSeconds": 120,
+      "body": "$ErrorActionPreference = 'SilentlyContinue'\n\"== Disques physiques ==\"\nGet-PhysicalDisk | Format-Table FriendlyName, MediaType, HealthStatus, OperationalStatus, @{n='Taille (Go)';e={[math]::Round($_.Size/1GB)}} -AutoSize | Out-String\n\"== Compteurs de fiabilite ==\"\nGet-PhysicalDisk | Get-StorageReliabilityCounter |\n  Format-Table DeviceId, Temperature, Wear, ReadErrorsTotal, WriteErrorsTotal, PowerOnHours -AutoSize | Out-String\n\"== BitLocker ==\"\n$v = Get-BitLockerVolume\nif ($v) { $v | Format-Table MountPoint, VolumeStatus, ProtectionStatus, EncryptionPercentage, EncryptionMethod -AutoSize | Out-String }\nelse { manage-bde -status }\n"
+    },
+    {
+      "name": "Windows - Redémarrer le spouleur d'impression",
+      "description": "Arrête le spouleur, vide la file d'attente bloquée et le relance",
+      "platform": "windows",
+      "shell": "powershell",
+      "timeoutSeconds": 120,
+      "body": "Stop-Service Spooler -Force\nRemove-Item \"$env:windir\\System32\\spool\\PRINTERS\\*\" -Force -ErrorAction SilentlyContinue\nStart-Service Spooler\n\"Spouleur : $((Get-Service Spooler).Status)\"\n"
+    },
+    {
+      "name": "Windows - Erreurs critiques (24 h)",
+      "description": "Événements Critique/Erreur des journaux Système et Application sur 24 h",
+      "platform": "windows",
+      "shell": "powershell",
+      "timeoutSeconds": 180,
+      "body": "$since = (Get-Date).AddHours(-24)\nforeach ($log in 'System', 'Application') {\n  \"== $log ==\"\n  $ev = Get-WinEvent -FilterHashtable @{ LogName = $log; Level = 1, 2; StartTime = $since } -MaxEvents 50 -ErrorAction SilentlyContinue\n  if (-not $ev) { \"Aucune erreur\"; \"\"; continue }\n  $ev | Group-Object ProviderName, Id | Sort-Object Count -Descending | ForEach-Object {\n    $e = $_.Group[0]\n    $msg = ($e.Message -split \"`n\")[0]\n    \"[{0}x] {1} (id {2}) - {3}\" -f $_.Count, $e.ProviderName, $e.Id, $msg\n  }\n  \"\"\n}\n"
+    },
+    {
+      "name": "Windows - Redémarrage planifié (5 min)",
+      "description": "Prévient l'utilisateur puis redémarre dans 5 minutes (annulable avec shutdown /a)",
+      "platform": "windows",
+      "shell": "cmd",
+      "timeoutSeconds": 60,
+      "body": "shutdown /r /t 300 /c \"Votre ordinateur va redemarrer dans 5 minutes pour maintenance. Enregistrez votre travail.\"\necho Redemarrage programme dans 5 minutes.\n"
+    },
+    {
+      "name": "Linux - Inventaire système",
+      "description": "Distribution, noyau, uptime, CPU, RAM, disques, IP",
+      "platform": "linux",
+      "shell": "bash",
+      "timeoutSeconds": 60,
+      "body": "echo \"== Systeme ==\"\necho \"Nom      : $(hostname -f 2>/dev/null || hostname)\"\n. /etc/os-release 2>/dev/null && echo \"OS       : $PRETTY_NAME\"\necho \"Noyau    : $(uname -r)\"\necho \"Uptime   : $(uptime -p 2>/dev/null || uptime)\"\necho \"CPU      : $(nproc) coeurs - $(grep -m1 'model name' /proc/cpuinfo | cut -d: -f2 | xargs)\"\necho \"Charge   : $(cut -d' ' -f1-3 /proc/loadavg)\"\necho\necho \"== Memoire ==\"\nfree -h\necho\necho \"== Disques ==\"\ndf -hT -x tmpfs -x devtmpfs -x squashfs -x overlay\necho\necho \"== Adresses IP ==\"\nip -brief address 2>/dev/null || hostname -I\n"
+    },
+    {
+      "name": "Linux - Espace disque et gros répertoires",
+      "description": "Occupation des partitions et 15 plus gros répertoires de / (même système de fichiers)",
+      "platform": "linux",
+      "shell": "bash",
+      "timeoutSeconds": 600,
+      "body": "df -h -x tmpfs -x devtmpfs -x squashfs -x overlay\necho\necho \"== Plus gros repertoires (/) ==\"\ndu -xh --max-depth=3 / 2>/dev/null | sort -rh | head -n 15\n"
+    },
+    {
+      "name": "Linux - Mises à jour disponibles",
+      "description": "Liste les paquets à mettre à jour (apt, dnf ou yum)",
+      "platform": "linux",
+      "shell": "bash",
+      "timeoutSeconds": 600,
+      "body": "if command -v apt-get >/dev/null; then\n  export DEBIAN_FRONTEND=noninteractive\n  apt-get update -qq\n  apt list --upgradable 2>/dev/null | tail -n +2\n  echo \"Total : $(apt list --upgradable 2>/dev/null | tail -n +2 | wc -l) paquet(s)\"\nelif command -v dnf >/dev/null; then\n  dnf -q check-update; true\nelif command -v yum >/dev/null; then\n  yum -q check-update; true\nelse\n  echo \"Gestionnaire de paquets non supporte\"; exit 1\nfi\n"
+    },
+    {
+      "name": "Linux - Appliquer les mises à jour",
+      "description": "Installe toutes les mises à jour de paquets (sans redémarrer)",
+      "platform": "linux",
+      "shell": "bash",
+      "timeoutSeconds": 3600,
+      "body": "set -e\nif command -v apt-get >/dev/null; then\n  export DEBIAN_FRONTEND=noninteractive\n  apt-get update -qq\n  apt-get -y -o Dpkg::Options::=--force-confdef -o Dpkg::Options::=--force-confold upgrade\n  apt-get -y autoremove\nelif command -v dnf >/dev/null; then\n  dnf -y upgrade\nelif command -v yum >/dev/null; then\n  yum -y update\nelse\n  echo \"Gestionnaire de paquets non supporte\"; exit 1\nfi\nif [ -f /var/run/reboot-required ] || { command -v needs-restarting >/dev/null && ! needs-restarting -r >/dev/null; }; then\n  echo \"Un redemarrage est necessaire.\"\nelse\n  echo \"Aucun redemarrage necessaire.\"\nfi\n"
+    },
+    {
+      "name": "Linux - Services en échec et erreurs récentes",
+      "description": "systemctl --failed et erreurs du journal sur 24 h",
+      "platform": "linux",
+      "shell": "bash",
+      "timeoutSeconds": 120,
+      "body": "echo \"== Services en echec ==\"\nsystemctl --failed --no-pager --no-legend || true\necho\necho \"== Erreurs du journal (24 h, 50 dernieres) ==\"\njournalctl -p err -S \"-24h\" --no-pager -q | tail -n 50\n"
+    },
+    {
+      "name": "Linux - Nettoyage",
+      "description": "Purge du cache de paquets, journaux systemd > 7 jours et fichiers /tmp de plus de 10 jours",
+      "platform": "linux",
+      "shell": "bash",
+      "timeoutSeconds": 600,
+      "body": "before=$(df --output=avail -BM / | tail -1 | tr -dc '0-9')\nif command -v apt-get >/dev/null; then apt-get -y autoremove -qq; apt-get clean\nelif command -v dnf >/dev/null; then dnf -y autoremove -q; dnf clean all -q\nelif command -v yum >/dev/null; then yum clean all -q\nfi\njournalctl --vacuum-time=7d -q 2>/dev/null\nfind /tmp /var/tmp -xdev -type f -atime +10 -delete 2>/dev/null\nafter=$(df --output=avail -BM / | tail -1 | tr -dc '0-9')\necho \"Espace libere sur / : $((after - before)) Mo (libre : ${after} Mo)\"\n"
+    },
+    {
+      "name": "Linux - Sécurité : comptes, sudo et ports",
+      "description": "Comptes avec shell, membres sudo/wheel, dernières connexions et ports en écoute",
+      "platform": "linux",
+      "shell": "bash",
+      "timeoutSeconds": 60,
+      "body": "echo \"== Comptes avec shell de connexion ==\"\nawk -F: '$7 !~ /(nologin|false|sync|halt|shutdown)$/ {print $1\" (uid \"$3\") \"$7}' /etc/passwd\necho\necho \"== Groupes sudo / wheel ==\"\ngetent group sudo wheel admin 2>/dev/null\necho\necho \"== Dernieres connexions ==\"\nlast -n 10 -w 2>/dev/null | head -n 10\necho\necho \"== Ports en ecoute ==\"\nss -tulpn 2>/dev/null || netstat -tulpn\n"
+    },
+    {
+      "name": "macOS - Inventaire système",
+      "description": "Version, matériel, uptime, disque et IP",
+      "platform": "macos",
+      "shell": "zsh",
+      "timeoutSeconds": 60,
+      "body": "echo \"== Systeme ==\"\nsw_vers\necho \"Nom     : $(scutil --get ComputerName)\"\necho \"Modele  : $(sysctl -n hw.model)\"\necho \"CPU     : $(sysctl -n machdep.cpu.brand_string)\"\necho \"RAM     : $(( $(sysctl -n hw.memsize) / 1073741824 )) Go\"\necho \"Serie   : $(ioreg -l | awk -F'\"' '/IOPlatformSerialNumber/{print $4; exit}')\"\necho \"Uptime  : $(uptime)\"\necho\necho \"== Disque ==\"\ndf -h /\necho\necho \"== IP ==\"\nifconfig | awk '/inet / && $2 != \"127.0.0.1\" {print $2}'\n"
+    },
+    {
+      "name": "macOS - Mises à jour disponibles",
+      "description": "Liste les mises à jour logicielles Apple disponibles",
+      "platform": "macos",
+      "shell": "zsh",
+      "timeoutSeconds": 600,
+      "body": "softwareupdate --list 2>&1\n"
+    },
+    {
+      "name": "macOS - État de sécurité",
+      "description": "FileVault, Gatekeeper, SIP, pare-feu et XProtect",
+      "platform": "macos",
+      "shell": "zsh",
+      "timeoutSeconds": 60,
+      "body": "echo \"FileVault  : $(fdesetup status)\"\necho \"Gatekeeper : $(spctl --status 2>&1)\"\necho \"SIP        : $(csrutil status 2>&1)\"\necho \"Pare-feu   : $(/usr/libexec/ApplicationFirewall/socketfilterfw --getglobalstate)\"\necho \"XProtect   : $(defaults read /Library/Apple/System/Library/CoreServices/XProtect.bundle/Contents/Info.plist CFBundleShortVersionString 2>/dev/null)\"\n"
+    }
+  ]
+}

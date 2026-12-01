@@ -89,7 +89,8 @@ const ADMIN_RMM_COPY = {
         colDescription: "Description",
         colExample: "Exemple",
         propApiUrl: "URL de l'API Veritas (hôte + port, chemin /api).",
-        propToken: "Token d'enrôlement (onglet Tokens).",
+        propToken:
+          "Code d'enrôlement (onglet Tokens), ex. ABCD-EFGH-JKLM · casse et tirets indifférents.",
         propFamily: "Type d'équipement : ordinateurs ou serveurs.",
         silentLabel: "Installation silencieuse",
         silentCmd:
@@ -111,7 +112,7 @@ const ADMIN_RMM_COPY = {
         familyComputer: "Ordinateur",
         installLabel: "Installation (ou mise à niveau / reconfiguration)",
         tokenHint:
-          "Remplacez <token> par un token d'enrôlement de l'entreprise (onglet Tokens). Relancer la commande met à jour l'agent sans le réenrôler.",
+          "Remplacez <token> par le code d'enrôlement de l'entreprise (onglet Tokens, ex. ABCD-EFGH-JKLM ; casse et tirets indifférents). Relancer la commande met à jour l'agent sans le réenrôler.",
         statusLabel: "État de l'agent",
         uninstallLabel: "Désinstallation",
         linuxHint:
@@ -468,7 +469,7 @@ const ADMIN_RMM_COPY = {
       subtitle: "Copiez-le maintenant : il ne sera plus affiché après fermeture de cette fenêtre.",
       usageTitle: "Usage à l'installation",
       usageHint:
-        "Saisissez ce token dans l'installateur Windows ou la ligne de commande silencieuse.",
+        "Code court à saisir à la main dans l'installateur Windows, la commande silencieuse ou le script Linux/macOS. Majuscules/minuscules et tirets indifférents (ABCD-EFGH-JKLM = abcdefghjklm). Pas de 0/O ni 1/I : aucune confusion possible.",
       tokenAria: "Token d'enrôlement",
       copyTitle: "Copier le token",
       footerHint: "Conservez ce token en lieu sûr",
@@ -687,7 +688,7 @@ const ADMIN_RMM_COPY = {
         colDescription: "Description",
         colExample: "Example",
         propApiUrl: "Veritas API URL (host + port, /api path).",
-        propToken: "Enrollment token (Tokens tab).",
+        propToken: "Enrollment code (Tokens tab), e.g. ABCD-EFGH-JKLM · case and dashes ignored.",
         propFamily: "Equipment type: ordinateurs or serveurs.",
         silentLabel: "Silent install",
         silentCmd:
@@ -709,7 +710,7 @@ const ADMIN_RMM_COPY = {
         familyComputer: "Computer",
         installLabel: "Install (or upgrade / reconfigure)",
         tokenHint:
-          "Replace <token> with an enrollment token of the company (Tokens tab). Running the command again upgrades the agent without re-enrolling it.",
+          "Replace <token> with the company enrollment code (Tokens tab, e.g. ABCD-EFGH-JKLM; case and dashes ignored). Running the command again upgrades the agent without re-enrolling it.",
         statusLabel: "Agent status",
         uninstallLabel: "Uninstall",
         linuxHint:
@@ -1062,7 +1063,8 @@ const ADMIN_RMM_COPY = {
       title: "Token generated",
       subtitle: "Copy it now: it will not be shown again after closing this window.",
       usageTitle: "Use at installation",
-      usageHint: "Enter this token in the Windows installer or silent command line.",
+      usageHint:
+        "Short code to type by hand in the Windows installer, the silent command line or the Linux/macOS script. Case and dashes do not matter (ABCD-EFGH-JKLM = abcdefghjklm). No 0/O or 1/I, so nothing to mix up.",
       tokenAria: "Enrollment token",
       copyTitle: "Copy token",
       footerHint: "Store this token securely",
@@ -1661,7 +1663,8 @@ const ADMIN_RMM_COPY = {
       title: "Token erstellt",
       subtitle: "Jetzt kopieren: nach Schließen dieses Fensters wird es nicht mehr angezeigt.",
       usageTitle: "Verwendung bei Installation",
-      usageHint: "Token im Windows-Installer oder in der stillen Befehlszeile eingeben.",
+      usageHint:
+        "Kurzer Code zur manuellen Eingabe im Windows-Installer, in der stillen Befehlszeile oder im Linux/macOS-Skript. Groß-/Kleinschreibung und Bindestriche sind egal (ABCD-EFGH-JKLM = abcdefghjklm).",
       tokenAria: "Registrierungstoken",
       copyTitle: "Token kopieren",
       footerHint: "Token sicher aufbewahren",
@@ -2257,7 +2260,7 @@ const ADMIN_RMM_COPY = {
       subtitle: "Copiarlo ora: non sarà più mostrato dopo la chiusura di questa finestra.",
       usageTitle: "Utilizzo all'installazione",
       usageHint:
-        "Inserire questo token nell'installatore Windows o nella riga di comando silenziosa.",
+        "Codice breve da digitare a mano nell'installatore Windows, nella riga di comando silenziosa o nello script Linux/macOS. Maiuscole/minuscole e trattini indifferenti (ABCD-EFGH-JKLM = abcdefghjklm).",
       tokenAria: "Token di registrazione",
       copyTitle: "Copia token",
       footerHint: "Conservare questo token in modo sicuro",
@@ -2855,7 +2858,7 @@ const ADMIN_RMM_COPY = {
       subtitle: "Cópielo ahora: no se mostrará de nuevo al cerrar esta ventana.",
       usageTitle: "Uso en la instalación",
       usageHint:
-        "Introduzca este token en el instalador Windows o la línea de comandos silenciosa.",
+        "Código corto para teclear a mano en el instalador Windows, la línea de comandos silenciosa o el script Linux/macOS. Mayúsculas/minúsculas y guiones indiferentes (ABCD-EFGH-JKLM = abcdefghjklm).",
       tokenAria: "Token de registro",
       copyTitle: "Copiar token",
       footerHint: "Guarde este token en lugar seguro",

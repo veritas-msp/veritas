@@ -223,3 +223,71 @@ describe("version lue dans le MSI", () => {
     expect(packages.agentDownloadFilename(win)).toBe("VeritasAgent-Windows-Setup.msi");
   });
 });
+
+const codes = await import("../utils/rmmEnrollmentCode.js");
+const { hashRmmSecret, generateRmmToken } = await import("../utils/rmmCrypto.js");
+const { createFailureLimiter } = await import("../middleware/rateLimit.js");
+
+describe("codes d'enrôlement courts", () => {
+  it("génère des codes ABCD-EFGH-JKLM sans caractères ambigus", () => {
+    const seen = new Set();
+    for (let i = 0; i < 500; i += 1) {
+      const code = codes.generateEnrollmentCode();
+      expect(code).toMatch(/^[A-Z2-9]{4}-[A-Z2-9]{4}-[A-Z2-9]{4}$/);
+      expect(code).not.toMatch(/[01OI]/);
+      seen.add(code);
+    }
+    expect(seen.size).toBe(500);
+    expect(codes.ENROLLMENT_CODE_ALPHABET).toHaveLength(32);
+  });
+
+  it("accepte la saisie quelle que soit la casse, les tirets ou les espaces", () => {
+    const code = "ABCD-EFGH-JKLM";
+    const stored = codes.hashEnrollmentCode(code);
+    for (const typed of ["abcd-efgh-jklm", "ABCDEFGHJKLM", " abcd efgh jklm ", "AbCd_EfGh.JkLm"]) {
+      expect(codes.normalizeEnrollmentCode(typed)).toBe("ABCDEFGHJKLM");
+      expect(codes.enrollmentTokenHashCandidates(typed)).toContain(stored);
+    }
+    expect(codes.normalizeEnrollmentCode("ABCD-EFGH-JKL")).toBeNull();
+    expect(codes.normalizeEnrollmentCode("ABCD-EFGH-JKL0")).toBeNull();
+    expect(codes.enrollmentTokenHashCandidates("  ")).toEqual([]);
+  });
+
+  it("reste compatible avec les anciens tokens hexadécimaux", () => {
+    const legacy = generateRmmToken(24);
+    expect(codes.normalizeEnrollmentCode(legacy)).toBeNull();
+    expect(codes.enrollmentTokenHashCandidates(legacy)).toContain(hashRmmSecret(legacy));
+    expect(codes.enrollmentTokenHashCandidates(` ${legacy.toUpperCase()} `)).toContain(
+      hashRmmSecret(legacy),
+    );
+  });
+
+  it("bloque une IP après trop de codes invalides, sans compter les succès", () => {
+    const limiter = createFailureLimiter({ name: "test-enroll-fail", max: 3, windowMs: 60_000 });
+    const req = { ip: "203.0.113.7" };
+    const other = { ip: "203.0.113.8" };
+    expect(limiter.isBlocked(req)).toBe(0);
+    limiter.fail(req);
+    limiter.fail(req);
+    expect(limiter.isBlocked(req)).toBe(0);
+    limiter.fail(req);
+    expect(limiter.isBlocked(req)).toBeGreaterThan(0);
+    expect(limiter.isBlocked(other)).toBe(0);
+    limiter.reset(req);
+    expect(limiter.isBlocked(req)).toBe(0);
+  });
+
+  it("verrou levé à la fin de la fenêtre", () => {
+    vi.useFakeTimers();
+    try {
+      const limiter = createFailureLimiter({ name: "test-enroll-window", max: 1, windowMs: 1_000 });
+      const req = { ip: "203.0.113.9" };
+      limiter.fail(req);
+      expect(limiter.isBlocked(req)).toBe(1);
+      vi.advanceTimersByTime(1_001);
+      expect(limiter.isBlocked(req)).toBe(0);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+});
