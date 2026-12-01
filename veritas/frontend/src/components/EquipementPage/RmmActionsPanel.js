@@ -115,6 +115,9 @@ function useJobRunner(agentId, copy) {
           return job;
         }
       }
+      if (alive.current && job && !FINAL.has(job.status)) {
+        toast.error(copy.toast.noAnswer);
+      }
       return job;
     },
     [agentId, copy],
@@ -156,6 +159,15 @@ function JobOutput({ job, copy }) {
       ) : null}
     </div>
   );
+}
+
+/** Why a listing job gave nothing, to show in place of the list. */
+function jobFailureText(job, copy) {
+  if (!job) return copy.toast.error;
+  if (!FINAL.has(job.status)) return copy.toast.noAnswer;
+  return interpolate(copy.toast.failed, {
+    error: job.error || copy.status[job.status] || job.status,
+  });
 }
 
 function SearchBox({ value, onChange, placeholder }) {
@@ -358,13 +370,16 @@ function ServicesTab({ copy, platform, canAct, runJob }) {
   const [query, setQuery] = useState("");
   const [hideSystem, setHideSystem] = useState(true);
   const [pending, setPending] = useState(null);
+  const [loadError, setLoadError] = useState(null);
 
   const load = useCallback(async () => {
     setLoading(true);
+    setLoadError(null);
     const job = await runJob("services.list", {}, { quiet: true, maxWaitMs: 120000 });
     if (job?.status === "succeeded") setServices(job.result?.services || []);
+    else setLoadError(jobFailureText(job, copy));
     setLoading(false);
-  }, [runJob]);
+  }, [runJob, copy]);
 
   const control = async (service, action) => {
     setPending(`${service.name}:${action}`);
@@ -413,7 +428,10 @@ function ServicesTab({ copy, platform, canAct, runJob }) {
         {services ? <span className={styles.muted}>{rows.length}</span> : null}
       </div>
       {!services ? (
-        <EmptyState icon="mdi:cogs" text={copy.services.empty} />
+        <EmptyState
+          icon={loadError ? "mdi:alert-circle-outline" : "mdi:cogs"}
+          text={loadError || copy.services.empty}
+        />
       ) : (
         <div className={styles.tableScroll}>
           <Table
@@ -503,13 +521,16 @@ function ProcessesTab({ copy, canAct, runJob }) {
   const [loading, setLoading] = useState(false);
   const [query, setQuery] = useState("");
   const [toKill, setToKill] = useState(null);
+  const [loadError, setLoadError] = useState(null);
 
   const load = useCallback(async () => {
     setLoading(true);
+    setLoadError(null);
     const job = await runJob("processes.list", {}, { quiet: true, maxWaitMs: 120000 });
     if (job?.status === "succeeded") setData(job.result || { processes: [] });
+    else setLoadError(jobFailureText(job, copy));
     setLoading(false);
-  }, [runJob]);
+  }, [runJob, copy]);
 
   const kill = async () => {
     const target = toKill;
@@ -555,7 +576,10 @@ function ProcessesTab({ copy, canAct, runJob }) {
         ) : null}
       </div>
       {!data ? (
-        <EmptyState icon="mdi:chip" text={copy.processes.empty} />
+        <EmptyState
+          icon={loadError ? "mdi:alert-circle-outline" : "mdi:chip"}
+          text={loadError || copy.processes.empty}
+        />
       ) : (
         <div className={styles.tableScroll}>
           <Table
@@ -775,6 +799,7 @@ function SoftwareTab({ copy, canAct, runJob, installed, account }) {
 
   return (
     <div className={styles.stack}>
+      {canAct ? <h4 className={styles.sectionTitle}>{copy.software.installTitle}</h4> : null}
       {canAct ? (
         <form className={styles.toolbar} onSubmit={search}>
           <SearchBox
@@ -849,10 +874,16 @@ function SoftwareTab({ copy, canAct, runJob, installed, account }) {
         </>
       ) : null}
 
-      <h4 className={styles.sectionTitle}>
-        {interpolate(copy.software.installed, { count: installed?.length || 0 })}
-      </h4>
-      <SearchBox value={filter} onChange={setFilter} placeholder={copy.software.filterInstalled} />
+      <div className={styles.sectionHeader}>
+        <h4 className={styles.sectionTitle}>
+          {interpolate(copy.software.installed, { count: installed?.length || 0 })}
+        </h4>
+        <SearchBox
+          value={filter}
+          onChange={setFilter}
+          placeholder={copy.software.filterInstalled}
+        />
+      </div>
       <div className={styles.tableScroll}>
         <Table
           columns={[

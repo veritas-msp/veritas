@@ -5,7 +5,8 @@ vi.mock("../middleware/permissions.js", () => ({
   requireAnyPermission: () => (_req: unknown, _res: unknown, next: () => void) => next(),
 }));
 
-const { validateJobRequest: validateJobRequestRaw } = await import("../routes/rmm/rmmJobs.js");
+const { validateJobRequest: validateJobRequestRaw, stripNulChars } =
+  await import("../routes/rmm/rmmJobs.js");
 // The function returns either a job or { error }: tests read both shapes.
 type JobCheck = {
   kind?: string;
@@ -95,5 +96,16 @@ describe("actions RMM à distance : validation", () => {
       validateJobRequest("process.kill", { pid: 4242, name: "chrome" }, "linux").payload.pid,
     ).toBe(4242);
     expect(validateJobRequest("unknown.kind", {}, "linux").error).toMatch(/Unknown/);
+  });
+});
+
+describe("agent results PostgreSQL can store", () => {
+  it("drops NUL characters anywhere in a listing", () => {
+    const nul = String.fromCharCode(0);
+    const cleaned = stripNulChars({
+      services: [{ name: `Svc${nul}`, displayName: `Driver${nul}x`, canStop: true }],
+    });
+    expect(cleaned).toEqual({ services: [{ name: "Svc", displayName: "Driverx", canStop: true }] });
+    expect(JSON.stringify(cleaned)).not.toContain("\u0000");
   });
 });

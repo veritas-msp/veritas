@@ -5,6 +5,19 @@
  */
 export const PATCH_NOTES = [
   {
+    version: "2.0.50",
+    date: "2026-12-01",
+    highlights: [
+      "Centre de supervision en direct, pensé pour l'écran TV : plus de rechargement visible, heure de la dernière synchro, popup « Nouvelle alerte » centrée et sonore, lignes animées à l'arrivée et au départ, bouton d'alerte de test et de rechargement complet.",
+      "Sons des alertes personnalisables dans Administration → Sons des alertes (nouvelle alerte critique ou avertissement, retour à la normale), avec envoi de vos propres fichiers.",
+      "Workflow N2 simplifié : trois actions (Je prends, Ticket, Pause avec date de fin obligatoire). Les alertes Checkmk se ferment d'elles-mêmes quand le problème disparaît, et une alerte en pause revient si le problème persiste.",
+      "Entreprise en sourdine : depuis la fiche entreprise, coupez toutes ses alertes le temps d'une intervention sur site. En-tête et bandeau orange, entreprise listée dans le panneau « En pause » du centre, et contrôle immédiat de ses équipements à la réactivation.",
+      "Checkmk : temps réel par webhook (les maintenances Checkmk sont ignorées), bouton de test et dernier appel reçu, Surveillance et Temps réel réunies en une section Synchronisation, une synchro bloquée ne reste plus figée.",
+      "Règles d'alerte simplifiées en trois blocs : Checkmk, agents RMM et échéances.",
+      "RMM : 15 scripts prêts à l'emploi chargés dans la bibliothèque (nettoyage disque, Windows Update, réseau, Defender, BitLocker, impression, GPO, santé Linux…), onglet Logiciels plus clair, erreurs des listes de services et de processus affichées, en-tête d'un périphérique sous RMM sur une seule ligne. Agent Windows 1.2.1.",
+    ],
+  },
+  {
     version: "2.0.49",
     date: "2026-12-01",
     highlights: [

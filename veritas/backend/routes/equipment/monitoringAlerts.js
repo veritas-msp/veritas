@@ -15,7 +15,18 @@ import {
   setClientMonitoringAlertSuspension,
 } from "../../utils/clientMonitoringAlerts.js";
 import { requireAnyPermission } from "../../middleware/permissions.js";
+import { broadcastSupervisionAlertUpdate } from "../../utils/supervisionAlerts.js";
+import { refreshClientMonitoring } from "../../services/clientMonitoringRefresh.js";
 const router = express.Router();
+/** Le centre de supervision masque ou réaffiche aussitôt les alertes de l'entreprise. */
+function announceClientMute(clientId, suspended) {
+  broadcastSupervisionAlertUpdate({
+    type: "client_mute",
+    clientId,
+    suspended: Boolean(suspended),
+    at: new Date().toISOString(),
+  });
+}
 function parseDurationMinutes(value) {
   const n = Number.parseInt(String(value), 10);
   return Number.isFinite(n) && n > 0 ? n : null;
@@ -66,6 +77,11 @@ router.put(
           return res.status(404).json({
             error: "Client not found",
           });
+        announceClientMute(clientId, false);
+        // Un problème encore présent à la fin de la sourdine doit alerter tout de suite.
+        refreshClientMonitoring(clientId)
+          .then(() => announceClientMute(clientId, false))
+          .catch((err) => console.warn("[client-unmute] refresh:", err?.message || err));
         return res.json({
           policy,
           suspended: false,
@@ -92,6 +108,7 @@ router.put(
         return res.status(404).json({
           error: "Client not found",
         });
+      announceClientMute(clientId, policy.suspended);
       res.json({
         policy,
         suspended: Boolean(policy.suspended),

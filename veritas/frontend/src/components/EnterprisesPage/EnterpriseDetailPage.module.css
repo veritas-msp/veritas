@@ -8274,3 +8274,174 @@ button.sidebarOptionIcon:hover {
     var(--msp-accent-dark, #1a3d75) 100%
   );
 }
+
+/* Entreprise en sourdine : alertes de supervision coupées (maintenance chez le client). */
+.enterpriseDetailPage.heroMuted .heroCover {
+  --hero-cover-tint: rgba(194, 65, 12, 0.2);
+  --hero-cover-tint-soft: rgba(194, 65, 12, 0.09);
+  background:
+    radial-gradient(90% 130% at 0% 110%, var(--hero-cover-tint) 0%, transparent 58%),
+    linear-gradient(
+      180deg,
+      rgba(194, 65, 12, 0.14) 0%,
+      rgba(194, 65, 12, 0.05) 55%,
+      transparent 100%
+    );
+}
+
+.enterpriseDetailPage.heroMuted .heroCover::after {
+  background-image: radial-gradient(
+    circle at 1px 1px,
+    rgba(194, 65, 12, 0.38) 0.85px,
+    transparent 1.1px
+  );
+}
+
+.enterpriseDetailPage.heroMuted .heroBrandIcon {
+  background: #c2410c !important;
+  color: #fff;
+}
+
+.heroMuteBadge {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  gap: 0.25rem;
+  padding: 0.2rem 0.5rem;
+  border-radius: 5px;
+  border: 1.5px solid rgba(194, 65, 12, 0.45);
+  background: rgba(194, 65, 12, 0.16);
+  color: #c2410c;
+  font-size: 0.7rem;
+  font-weight: 600;
+  line-height: 1.25;
+  white-space: nowrap;
+}
+
+.heroMuteUntil {
+  font-weight: 550;
+  opacity: 0.92;
+}
+
+.muteBanner {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem 0.75rem;
+  width: 100%;
+  padding: 0.45rem 0.85rem 0.5rem 1.25rem;
+  box-sizing: border-box;
+  border-top: 1px solid rgba(194, 65, 12, 0.28);
+  background: linear-gradient(
+    90deg,
+    rgba(194, 65, 12, 0.14) 0%,
+    rgba(251, 146, 60, 0.08) 55%,
+    rgba(194, 65, 12, 0.04) 100%
+  );
+  color: #9a3412;
+  font-size: 0.78rem;
+  line-height: 1.3;
+}
+
+.muteBanner > svg {
+  flex-shrink: 0;
+  color: #c2410c;
+}
+
+.muteBannerTitle {
+  font-weight: 700;
+  color: #c2410c;
+}
+
+.muteBannerUntil {
+  font-weight: 600;
+}
+
+.muteBannerHint {
+  min-width: 0;
+  color: #b45309;
+}
+
+.muteBannerReason {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.4rem;
+  min-width: 0;
+  max-width: min(28rem, 100%);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.muteBannerReasonLabel {
+  flex-shrink: 0;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: #c2410c;
+}
+
+.muteBannerEnd {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  margin-left: auto;
+  padding: 0.25rem 0.6rem;
+  border-radius: 6px;
+  border: 1px solid rgba(194, 65, 12, 0.45);
+  background: var(--msp-surface, #fff);
+  color: #c2410c;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.muteBannerEnd:hover:not(:disabled) {
+  background: #c2410c;
+  color: #fff;
+}
+
+.muteBannerEnd:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+:global(html.dark) .enterpriseDetailPage.heroMuted .heroBrandIcon {
+  background: #ea580c !important;
+}
+
+:global(html.dark) .heroMuteBadge {
+  border-color: rgba(251, 146, 60, 0.55);
+  background: rgba(251, 146, 60, 0.16);
+  color: #fdba74;
+}
+
+:global(html.dark) .muteBanner {
+  border-color: rgba(251, 146, 60, 0.35);
+  background: linear-gradient(
+    90deg,
+    rgba(251, 146, 60, 0.16),
+    rgba(251, 146, 60, 0.06) 55%,
+    rgba(251, 146, 60, 0.12)
+  );
+  color: #fdba74;
+}
+
+:global(html.dark) .muteBanner > svg,
+:global(html.dark) .muteBannerTitle,
+:global(html.dark) .muteBannerReasonLabel {
+  color: #fb923c;
+}
+
+:global(html.dark) .muteBannerHint {
+  color: #fed7aa;
+}
+
+:global(html.dark) .muteBannerEnd {
+  background: transparent;
+  border-color: rgba(251, 146, 60, 0.55);
+  color: #fdba74;
+}

@@ -340,6 +340,16 @@ export async function saveRmmScript(script) {
   return handleResponse(response);
 }
 
+/** Adds the ready-made scripts missing from the library (by name). */
+export async function addRmmScriptPresets() {
+  const response = await fetch(`${API_BASE_URL}/rmm/scripts/presets`, {
+    method: "POST",
+    credentials: "include",
+    headers: jsonHeaders,
+  });
+  return handleResponse(response);
+}
+
 export async function deleteRmmScript(scriptId) {
   const response = await fetch(`${API_BASE_URL}/rmm/scripts/${scriptId}`, {
     method: "DELETE",

@@ -25,37 +25,42 @@ export default function SupervisionMaintenanceModal({
   copy,
   busy = false,
   deviceOnly = false,
+  /** Durées proposées (ids) ; toutes par défaut. */
+  durationIds = null,
+  defaultDurationId = "1h",
+  icon = "mdi:traffic-cone",
   onConfirm,
   onClose,
 }) {
   const t = copy?.maintenanceModal || {};
   const [scope, setScope] = useState(deviceOnly ? "device" : "service");
-  const [durationId, setDurationId] = useState("1h");
+  const [durationId, setDurationId] = useState(defaultDurationId);
   const [customUntilLocal, setCustomUntilLocal] = useState(defaultCustomUntil);
   const [reason, setReason] = useState("");
 
   useEffect(() => {
     if (!open) return;
     setScope(deviceOnly ? "device" : "service");
-    setDurationId("1h");
+    setDurationId(defaultDurationId);
     setCustomUntilLocal(defaultCustomUntil());
     setReason("");
-  }, [open, item?.id, deviceOnly]);
+  }, [open, item?.id, deviceOnly, defaultDurationId]);
 
   const durationOptions = useMemo(
-    () => [
-      ["1h", t.h1 || "1 heure"],
-      ["4h", t.h4 || "4 heures"],
-      ["8h", t.h8 || "8 heures"],
-      ["1d", t.d1 || "1 jour"],
-      ["3d", t.d3 || "3 jours"],
-      ["7d", t.d7 || "7 jours"],
-      ["1m", t.m1 || "1 mois"],
-      ["3m", t.m3 || "3 mois"],
-      ["custom", t.custom || "Jusqu’à une date/heure"],
-      ["forever", t.forever || "Indéterminée"],
-    ],
-    [t],
+    () =>
+      [
+        ["1h", t.h1 || "1 heure"],
+        ["4h", t.h4 || "4 heures"],
+        ["8h", t.h8 || "8 heures"],
+        ["1d", t.d1 || "1 jour"],
+        ["3d", t.d3 || "3 jours"],
+        ["7d", t.d7 || "7 jours"],
+        ["1m", t.m1 || "1 mois"],
+        ["3m", t.m3 || "3 mois"],
+        ["custom", t.custom || "Jusqu’à une date/heure"],
+        ["forever", t.forever || "Indéterminée"],
+      ].filter(([id]) => !durationIds || durationIds.includes(id)),
+    [t, durationIds],
   );
 
   if (!open || !item) return null;
@@ -101,7 +106,7 @@ export default function SupervisionMaintenanceModal({
             <div className={formStyles.headerIconWrap} aria-hidden>
               <EquipmentHoverIcon
                 Animated={CalendarDaysIcon}
-                iconify="mdi:wrench-clock"
+                iconify={icon === "mdi:traffic-cone" ? "mdi:wrench-clock" : icon}
                 size={22}
               />
             </div>
@@ -256,7 +261,7 @@ export default function SupervisionMaintenanceModal({
                   </>
                 ) : (
                   <>
-                    <Icon icon="mdi:traffic-cone" aria-hidden />
+                    <Icon icon={icon} aria-hidden />
                     {t.confirm || "Mettre en maintenance"}
                   </>
                 )}

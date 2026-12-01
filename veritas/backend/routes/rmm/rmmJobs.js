@@ -1,6 +1,7 @@
 import { pool } from "../../database/db.js";
 import { requireAnyPermission } from "../../middleware/permissions.js";
 import { ensureRmmJobsSchema } from "../../services/ensureRmmJobsSchema.js";
+import { addRmmScriptPresets } from "../../utils/rmmScriptPresets.js";
 import { isAgentVersionOlderThan, normalizePlatform } from "../../utils/rmmAgentPackage.js";
 import { logRmmAgentEquipmentActivity } from "../../utils/rmmEquipmentLog.js";
 
@@ -49,6 +50,21 @@ function clampInt(value, min, max, fallback) {
   const n = Number.parseInt(String(value), 10);
   if (!Number.isFinite(n)) return fallback;
   return Math.min(max, Math.max(min, n));
+}
+
+/**
+ * PostgreSQL refuses the NUL character in text and jsonb ("unsupported Unicode escape").
+ * One service or process name holding it was enough to lose the whole result.
+ * @param {unknown} value
+ * @returns {any}
+ */
+export function stripNulChars(value) {
+  if (typeof value === "string") return value.replaceAll("\u0000", "");
+  if (Array.isArray(value)) return value.map(stripNulChars);
+  if (value && typeof value === "object") {
+    return Object.fromEntries(Object.entries(value).map(([k, v]) => [stripNulChars(k), stripNulChars(v)]));
+  }
+  return value;
 }
 
 function cleanText(value, max = 200) {
@@ -404,6 +420,15 @@ export function registerRmmJobRoutes(router, { verifyJWT, verifyAgentAuth, resol
     }
   });
 
+  router.post("/scripts/presets", verifyJWT, requireRemoteActions, ensureSchema, async (_req, res) => {
+    try {
+      res.json(await addRmmScriptPresets());
+    } catch (err) {
+      console.error("[rmm-scripts] presets:", err.message);
+      res.status(500).json({ error: "Server error" });
+    }
+  });
+
   router.put("/scripts/:scriptId", verifyJWT, requireRemoteActions, ensureSchema, async (req, res) => {
     try {
       const v = validateScript(req.body);
@@ -455,11 +480,11 @@ export function registerRmmJobRoutes(router, { verifyJWT, verifyAgentAuth, resol
     try {
       const body = req.body || {};
       const status = body.status === "succeeded" ? "succeeded" : "failed";
-      let output = typeof body.output === "string" ? body.output : null;
+      let output = typeof body.output === "string" ? stripNulChars(body.output) : null;
       if (output && output.length > MAX_OUTPUT_CHARS) {
         output = `${output.slice(0, MAX_OUTPUT_CHARS)}\n… (output truncated)`;
       }
-      let result = body.result && typeof body.result === "object" ? body.result : null;
+      let result = body.result && typeof body.result === "object" ? stripNulChars(body.result) : null;
       if (result && Buffer.byteLength(JSON.stringify(result)) > MAX_RESULT_BYTES) {
         result = { truncated: true };
       }

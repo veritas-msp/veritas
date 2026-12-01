@@ -117,3 +117,21 @@ export async function setClientMonitoringAlertSuspension({
       }
     : null;
 }
+
+/** Entreprises dont les alertes sont en sourdine (pour le panneau Maintenance du centre). */
+export async function listMutedClients() {
+  const result = await pool.query(
+    `SELECT id, name,
+            monitoring_alerts_suspension_type,
+            monitoring_alerts_suspended_until,
+            monitoring_alerts_suspended_at,
+            monitoring_alerts_suspended_by,
+            monitoring_alerts_suspension_reason
+     FROM v_b_clients
+     WHERE monitoring_alerts_suspension_type = 'permanent'
+        OR (monitoring_alerts_suspension_type = 'temporary'
+            AND monitoring_alerts_suspended_until > NOW())
+     ORDER BY monitoring_alerts_suspended_until ASC NULLS LAST, name ASC`,
+  );
+  return (result.rows || []).map((row) => ({ ...mapClientPolicyRow(row), suspended: true }));
+}
