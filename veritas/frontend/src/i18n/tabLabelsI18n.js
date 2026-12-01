@@ -235,6 +235,7 @@ const TAB_LABELS_COPY = {
       inventoryList: "Hardware",
       knowledgeBase: "Wissensdatenbank",
       knowledgeArticleEdit: "Bearbeiten",
+      dashboardKpi: "KPI-Dashboard",
     },
   },
   it: {
@@ -313,6 +314,7 @@ const TAB_LABELS_COPY = {
       inventoryList: "Materiale",
       knowledgeBase: "Knowledge base",
       knowledgeArticleEdit: "Modifica",
+      dashboardKpi: "Dashboard KPI",
     },
   },
   es: {
@@ -391,6 +393,7 @@ const TAB_LABELS_COPY = {
       inventoryList: "Material",
       knowledgeBase: "Base de conocimiento",
       knowledgeArticleEdit: "Edición",
+      dashboardKpi: "Panel de KPI",
     },
   },
 };

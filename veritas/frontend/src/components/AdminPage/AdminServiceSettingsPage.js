@@ -12,27 +12,27 @@ import { pickLocaleMessages } from "../../i18n/translate";
 
 const SERVICE_SETTINGS_TABS = {
   fr: {
-    "sales-forms": "Formulaires ventes",
+    "sales-forms": "Formulaires",
     "sales-categories": "Catégories",
-    "sales-ticket-views": "Vues services",
+    "sales-ticket-views": "Vues prestations",
   },
   en: {
-    "sales-forms": "Sales forms",
+    "sales-forms": "Forms",
     "sales-categories": "Categories",
     "sales-ticket-views": "Service views",
   },
   de: {
-    "sales-forms": "Vertriebsformulare",
+    "sales-forms": "Formulare",
     "sales-categories": "Kategorien",
-    "sales-ticket-views": "Service-Ansichten",
+    "sales-ticket-views": "Leistungsansichten",
   },
   it: {
-    "sales-forms": "Moduli vendite",
+    "sales-forms": "Moduli",
     "sales-categories": "Categorie",
     "sales-ticket-views": "Viste servizi",
   },
   es: {
-    "sales-forms": "Formularios de ventas",
+    "sales-forms": "Formularios",
     "sales-categories": "Categorías",
     "sales-ticket-views": "Vistas de servicios",
   },

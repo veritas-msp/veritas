@@ -81,7 +81,7 @@
   flex-direction: column;
   gap: 0;
   border: 1px solid var(--msp-border);
-  border-radius: var(--msp-radius-btn, 8px);
+  border-radius: var(--msp-radius-sm, 8px);
   overflow: hidden;
   background: var(--msp-surface);
 }
@@ -92,7 +92,7 @@
   flex-direction: column;
   gap: 0;
   border: 1px solid var(--msp-border);
-  border-radius: var(--msp-radius-btn, 8px);
+  border-radius: var(--msp-radius-sm, 8px);
   overflow: hidden;
   background: var(--msp-surface);
 }

@@ -1,17 +1,3 @@
-export const TECH_NEWS_FEED_FORM_SECTIONS = [
-  {
-    id: "source",
-    label: "Source",
-    description: "Feed name and URL",
-    icon: "mdi:newspaper-variant-outline",
-  },
-  {
-    id: "display",
-    label: "Display",
-    description: "Language, category and order",
-    icon: "mdi:tune-variant",
-  },
-];
 export const DEFAULT_TECH_NEWS_FEED_CATEGORIES = ["cve", "security", "news", "tech"];
 export const DEFAULT_TECH_NEWS_FEED_LOCALE = "en";
 export function buildDefaultTechNewsFeedDraft() {

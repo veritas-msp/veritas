@@ -13,6 +13,7 @@ export { EllipsisIcon } from "./ellipsis";
 export { FileTextIcon } from "./file-text";
 export { HeartHandshakeIcon } from "./heart-handshake";
 export { HomeIcon } from "./home";
+export { LanguagesIcon } from "./languages";
 export { LaptopMinimalCheckIcon } from "./laptop-minimal-check";
 export { LogoutIcon } from "./logout";
 export { MonitorIcon } from "./monitor";

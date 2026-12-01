@@ -11,6 +11,7 @@ import {
   DatabaseIcon,
   FileTextIcon,
   HeartHandshakeIcon,
+  LanguagesIcon,
   LaptopMinimalCheckIcon,
   MessageSquareIcon,
   MonitorIcon,
@@ -67,7 +68,7 @@ export const ADMIN_SECTION_ANIMATED = {
 
 /** Onglets / sections courants (clés locales) */
 export const ADMIN_TAB_ANIMATED = {
-  locale: CircleHelpIcon,
+  locale: LanguagesIcon,
   appearance: SunIcon,
   organization: BriefcaseBusinessIcon,
   support: HeartHandshakeIcon,
@@ -154,7 +155,7 @@ export const ADMIN_ICONIFY_ANIMATED = {
   "mdi:key-variant": VaultIcon,
   "mdi:key-outline": TagIcon,
   "mdi:key-chain-variant": TagIcon,
-  "mdi:translate": CircleHelpIcon,
+  "mdi:translate": LanguagesIcon,
   "mdi:calendar-clock": CalendarDaysIcon,
   "mdi:calendar-clock-outline": CalendarDaysIcon,
   "mdi:calendar-week": CalendarDaysIcon,

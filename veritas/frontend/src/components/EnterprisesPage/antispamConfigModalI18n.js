@@ -449,16 +449,22 @@ const ANTISPAM_MODAL_COPY = {
         description: "API-Zugangsdaten speziell für diesen Kunden, unabhängig vom globalen Tenant.",
         action: "Konfigurieren",
       },
+      notConfiguredHint: "Nicht unter Administration → Integrationen eingerichtet",
+      notConfiguredToast: "Aktivieren Sie diese Integration unter Administration → Integrationen.",
     },
     providerBadges: {
       soon: "Demnächst",
       pro: "Pro",
       global: "Global",
+      notConfigured: "Nicht eingerichtet",
     },
     overview: {
       title: "Registrierte Lösung",
       description: "Für diesen Kunden registrierte Lösungen.",
       empty: "Noch keine Lösung konfiguriert.",
+      emptyHint:
+        "Richten Sie einen Anbieter oder eine manuelle Erfassung ein, um die Antispam-Überwachung zu starten.",
+      emptyAddCta: "Erste Lösung hinzufügen",
     },
     actions: {
       viewData: "Daten anzeigen",
@@ -578,6 +584,10 @@ const ANTISPAM_MODAL_COPY = {
       clientNotFound: "Kunde nicht gefunden.",
       mailinblackClientNotFound: "Mailinblack-Kunde nicht gefunden.",
       solutionNameRequired: "Geben Sie den Namen der Antispam-Lösung an.",
+      clientIdRequired: "Client-ID erforderlich.",
+    },
+    badges: {
+      notConfigured: "Nicht eingerichtet",
     },
   },
   it: {
@@ -635,16 +645,22 @@ const ANTISPAM_MODAL_COPY = {
           "Credenziali API specifiche di questo cliente, indipendenti dal tenant globale.",
         action: "Configura",
       },
+      notConfiguredHint: "Non configurata in Amministrazione → Integrazioni",
+      notConfiguredToast: "Attiva questa integrazione in Amministrazione → Integrazioni.",
     },
     providerBadges: {
       soon: "Presto",
       pro: "Pro",
       global: "Globale",
+      notConfigured: "Non configurata",
     },
     overview: {
       title: "Soluzione registrata",
       description: "Soluzioni registrate per questo cliente.",
       empty: "Nessuna soluzione configurata al momento.",
+      emptyHint:
+        "Configura un fornitore o un inserimento manuale per avviare il monitoraggio antispam.",
+      emptyAddCta: "Aggiungi la prima soluzione",
     },
     actions: {
       viewData: "Vedi dati",
@@ -763,6 +779,10 @@ const ANTISPAM_MODAL_COPY = {
       clientNotFound: "Cliente non trovato.",
       mailinblackClientNotFound: "Cliente Mailinblack non trovato.",
       solutionNameRequired: "Indicare il nome dell'antispam.",
+      clientIdRequired: "Client ID obbligatorio.",
+    },
+    badges: {
+      notConfigured: "Non configurata",
     },
   },
   es: {
@@ -819,16 +839,22 @@ const ANTISPAM_MODAL_COPY = {
         description: "Credenciales API propias de este cliente, independientes del tenant global.",
         action: "Configurar",
       },
+      notConfiguredHint: "No configurada en Administración → Integraciones",
+      notConfiguredToast: "Activa esta integración en Administración → Integraciones.",
     },
     providerBadges: {
       soon: "Pronto",
       pro: "Pro",
       global: "Global",
+      notConfigured: "No configurada",
     },
     overview: {
       title: "Solución registrada",
       description: "Soluciones registradas para este cliente.",
       empty: "Ninguna solución configurada por el momento.",
+      emptyHint:
+        "Configura un proveedor o una entrada manual para iniciar el seguimiento antispam.",
+      emptyAddCta: "Añadir la primera solución",
     },
     actions: {
       viewData: "Ver datos",
@@ -947,6 +973,10 @@ const ANTISPAM_MODAL_COPY = {
       clientNotFound: "Cliente no encontrado.",
       mailinblackClientNotFound: "Cliente Mailinblack no encontrado.",
       solutionNameRequired: "Indique el nombre del antispam.",
+      clientIdRequired: "Client ID obligatorio.",
+    },
+    badges: {
+      notConfigured: "No configurada",
     },
   },
 };

@@ -1262,6 +1262,14 @@ const ADMIN_MAIL_COLLECT_COPY = {
           title: "Aktivitätsprotokoll",
           description: "Verlauf in den Logs jedes Collectors",
         },
+        filing: {
+          title: "Ablage der E-Mails",
+          description: "Verschieben in die Ordner Angenommen / Abgelehnt des Collectors",
+        },
+        unmatched: {
+          title: "Ohne passende Regel",
+          description: "Verhalten, wenn kein Regelkriterium zutrifft",
+        },
       },
       threadReplies: {
         label: "Antworten als Kommentar zum Ticket hinzufügen",
@@ -1284,6 +1292,23 @@ const ADMIN_MAIL_COLLECT_COPY = {
       },
       footerHint:
         "Hinweis: Eine E-Mail wird nur verarbeitet, wenn sie einer aktiven Sammelregel entspricht. Ohne Regel wird nichts erstellt und die Nachricht bleibt im Posteingang.",
+      moveOnSuccess: {
+        label: "Angenommene E-Mails verschieben",
+        hint: "Nach erstelltem Ticket, angehängtem Kommentar oder Regel „ignorieren“ → Ordner Angenommene E-Mails.",
+      },
+      moveOnReject: {
+        label: "Abgelehnte E-Mails verschieben",
+        hint: "Fehler, abgelehnte verwaiste Antworten usw. → Ordner Abgelehnte E-Mails.",
+      },
+      markSeen: {
+        label: "Nach Verarbeitung als gelesen markieren",
+        hint: "Nützlich, wenn keine Ablageordner konfiguriert sind, oder als Rückfall.",
+      },
+      unmatched: {
+        label: "E-Mail ohne Regel",
+        hintFallback: "Standardmäßig bleibt die E-Mail im Postfach, bis eine Regel greift.",
+        ariaLabel: "Verhalten, wenn keine Regel zutrifft",
+      },
     },
     orphanReply: {
       ignore: {
@@ -1293,6 +1318,10 @@ const ADMIN_MAIL_COLLECT_COPY = {
       refuse: {
         label: "Als abgelehnt ablegen",
         subtitle: "E-Mail in den konfigurierten Ablehnungsordner des Collectors verschieben",
+      },
+      create_ticket: {
+        label: "Ticket erstellen",
+        subtitle: "Neues Ticket, auch ohne gefundenen Verlauf",
       },
     },
     toast: {
@@ -1323,6 +1352,8 @@ const ADMIN_MAIL_COLLECT_COPY = {
       collectorDeleteError: "Fehler beim Löschen des Collectors",
       proActionError: "Die Dienstleistungs-Aktion erfordert Veritas Pro.",
       rulesTestFailed: "Regeltest fehlgeschlagen.",
+      passwordRequiredOnLoginChange:
+        "Geben Sie das Passwort erneut ein: Die IMAP-Kennung hat sich geändert",
     },
     collectorForm: {
       eyebrow: "Mail-Sammlung",
@@ -1384,6 +1415,24 @@ const ADMIN_MAIL_COLLECT_COPY = {
       logFoldersSuccess: "Ordnerliste vom Postfach abgerufen.",
       logFoldersFailed: "Ordnerabruf fehlgeschlagen: {error}",
       unknownError: "unbekannter Fehler",
+      accountTitle: "Konto",
+      emailHint:
+        "Vollständige Adresse des abzurufenden Postfachs (z. B. support@firma.de). Bei eigenem IMAP-Server ist auch ein kurzer Login möglich.",
+      passwordHint: "Passwort des Postfachs oder App-Passwort (Gmail, Microsoft…).",
+      passwordKeepPlaceholder: "Leer lassen, um beizubehalten",
+      passwordKeepHint: "Leer lassen, um das bereits gespeicherte Passwort zu behalten.",
+      identityTitle: "Gescanntes Postfach",
+      identityMissingLogin: "(Adresse fehlt)",
+      identityMissingServer: "(Server fehlt)",
+      serverPresetHint: "Server wird automatisch anhand des gewählten Anbieters festgelegt.",
+      securityLabel: "Sicherheit",
+      securityHint: "TLS = STARTTLS (Port 143). SSL = implizites TLS (Port 993).",
+      connectionStringLabel: "Verbindungszeichenfolge",
+      connectionStringHint: "Automatisch generiert.",
+      peekMailbox: "E-Mails ansehen",
+      peekingMailbox: "E-Mails werden geladen…",
+      unreadOnlyHint: "Aktiv = bereits gelesene Nachrichten werden übersprungen.",
+      footerHint: "Ordner und Häufigkeit lassen sich in den erweiterten Optionen einstellen.",
     },
     collectorLogs: {
       eyebrow: "Aktivitätsprotokoll",
@@ -1665,6 +1714,36 @@ const ADMIN_MAIL_COLLECT_COPY = {
       ssl: "SSL",
       none: "Keine",
     },
+    unmatchedMail: {
+      leave: {
+        label: "Belassen",
+        subtitle: "Im Postfach für den nächsten Durchlauf belassen",
+      },
+      mark_seen: {
+        label: "Als gelesen markieren",
+        subtitle: "Im Postfach belassen, als gelesen markiert",
+      },
+      refuse: {
+        label: "Ablehnen",
+        subtitle: "In Abgelehnte E-Mails verschieben",
+      },
+    },
+    collectorPeek: {
+      eyebrow: "Postfach-Vorschau",
+      title: "E-Mails im Ordner",
+      subtitle: "Prüfen Sie den tatsächlichen Inhalt des IMAP-Ordners.",
+      folderLabel: "Ordner",
+      unreadOnlyLabel: "Nur ungelesene",
+      reload: "Aktualisieren",
+      folderMeta: "Ordner {folder}",
+      countMeta: "{shown} angezeigt · {total} im Ordner · {unseen} ungelesen",
+      loading: "E-Mails werden geladen…",
+      empty: "Keine Nachrichten in diesem Ordner mit diesen Filtern.",
+      seen: "Gelesen",
+      unseen: "Ungelesen",
+      footerHint: "Nur Lesezugriff — keine E-Mail wird verändert.",
+      loadError: "Die E-Mails des Postfachs konnten nicht gelesen werden.",
+    },
   },
   it: {
     tabs: {
@@ -1764,6 +1843,14 @@ const ADMIN_MAIL_COLLECT_COPY = {
           title: "Registro attività",
           description: "Cronologia visibile nei log di ogni collector",
         },
+        filing: {
+          title: "Archiviazione delle email",
+          description: "Spostamento nelle cartelle Accettate / Rifiutate del collettore",
+        },
+        unmatched: {
+          title: "Senza regola corrispondente",
+          description: "Comportamento se nessun criterio di regola corrisponde",
+        },
       },
       threadReplies: {
         label: "Aggiungere le risposte come commenti sul ticket",
@@ -1786,6 +1873,24 @@ const ADMIN_MAIL_COLLECT_COPY = {
       },
       footerHint:
         "Promemoria: un'email viene trattata solo se corrisponde a una regola di raccolta attiva. Senza regola non viene creato nulla e il messaggio resta in posta in arrivo.",
+      moveOnSuccess: {
+        label: "Sposta le email accettate",
+        hint: "Dopo ticket creato, commento collegato o regola «ignora» → cartella Email accettate.",
+      },
+      moveOnReject: {
+        label: "Sposta le email rifiutate",
+        hint: "Errori, risposte orfane rifiutate, ecc. → cartella Email rifiutate.",
+      },
+      markSeen: {
+        label: "Segna come letta dopo l'elaborazione",
+        hint: "Utile se le cartelle di archiviazione non sono configurate, o come ripiego.",
+      },
+      unmatched: {
+        label: "Email senza regola",
+        hintFallback:
+          "Per impostazione predefinita l'email resta nella casella finché una regola non la gestisce.",
+        ariaLabel: "Comportamento se nessuna regola corrisponde",
+      },
     },
     orphanReply: {
       ignore: {
@@ -1795,6 +1900,10 @@ const ADMIN_MAIL_COLLECT_COPY = {
       refuse: {
         label: "Spostare nei rifiutati",
         subtitle: "Spostare la mail nella cartella « rifiutati » configurata sul collector",
+      },
+      create_ticket: {
+        label: "Crea un ticket",
+        subtitle: "Nuovo ticket anche senza conversazione trovata",
       },
     },
     toast: {
@@ -1825,6 +1934,7 @@ const ADMIN_MAIL_COLLECT_COPY = {
       collectorDeleteError: "Errore durante l'eliminazione del collector",
       proActionError: "L'azione prestazioni/servizi è riservata a Veritas Pro.",
       rulesTestFailed: "Test delle regole impossibile.",
+      passwordRequiredOnLoginChange: "Reinserisci la password: l'identificativo IMAP è cambiato",
     },
     collectorForm: {
       eyebrow: "Raccolta mail",
@@ -1886,6 +1996,24 @@ const ADMIN_MAIL_COLLECT_COPY = {
       logFoldersSuccess: "Elenco cartelle recuperato dalla casella mail.",
       logFoldersFailed: "Recupero cartelle fallito: {error}",
       unknownError: "errore sconosciuto",
+      accountTitle: "Account",
+      emailHint:
+        "Indirizzo completo della casella da raccogliere (es. support@azienda.it). Per un IMAP interno va bene anche un login breve.",
+      passwordHint: "Password della casella o password per le app (Gmail, Microsoft…).",
+      passwordKeepPlaceholder: "Lascia vuoto per mantenerla",
+      passwordKeepHint: "Lascia vuoto per mantenere la password già salvata.",
+      identityTitle: "Casella analizzata",
+      identityMissingLogin: "(indirizzo mancante)",
+      identityMissingServer: "(server mancante)",
+      serverPresetHint: "Server impostato automaticamente in base al provider scelto.",
+      securityLabel: "Sicurezza",
+      securityHint: "TLS = STARTTLS (porta 143). SSL = TLS implicito (porta 993).",
+      connectionStringLabel: "Stringa di connessione",
+      connectionStringHint: "Generata automaticamente.",
+      peekMailbox: "Vedi le email",
+      peekingMailbox: "Caricamento delle email…",
+      unreadOnlyHint: "Attivo = ignora i messaggi già letti.",
+      footerHint: "Cartelle e frequenza si impostano nelle opzioni avanzate.",
     },
     collectorLogs: {
       eyebrow: "Registro attività",
@@ -2167,6 +2295,36 @@ const ADMIN_MAIL_COLLECT_COPY = {
       ssl: "SSL",
       none: "Nessuna",
     },
+    unmatchedMail: {
+      leave: {
+        label: "Lascia",
+        subtitle: "Resta nella casella per il prossimo passaggio",
+      },
+      mark_seen: {
+        label: "Segna come letta",
+        subtitle: "Resta nella casella, segnata come letta",
+      },
+      refuse: {
+        label: "Rifiuta",
+        subtitle: "Sposta in Email rifiutate",
+      },
+    },
+    collectorPeek: {
+      eyebrow: "Anteprima casella",
+      title: "Email della cartella",
+      subtitle: "Verifica il contenuto reale della cartella IMAP.",
+      folderLabel: "Cartella",
+      unreadOnlyLabel: "Solo non lette",
+      reload: "Aggiorna",
+      folderMeta: "Cartella {folder}",
+      countMeta: "{shown} mostrate · {total} nella cartella · {unseen} non lette",
+      loading: "Caricamento delle email…",
+      empty: "Nessun messaggio in questa cartella con questi filtri.",
+      seen: "Letta",
+      unseen: "Non letta",
+      footerHint: "Sola lettura — nessuna email viene modificata.",
+      loadError: "Impossibile leggere le email della casella.",
+    },
   },
   es: {
     tabs: {
@@ -2266,6 +2424,14 @@ const ADMIN_MAIL_COLLECT_COPY = {
           title: "Registro de actividad",
           description: "Historial visible en los logs de cada colector",
         },
+        filing: {
+          title: "Clasificación de los correos",
+          description: "Mover a las carpetas Aceptados / Rechazados del colector",
+        },
+        unmatched: {
+          title: "Sin regla coincidente",
+          description: "Comportamiento si ningún criterio de regla coincide",
+        },
       },
       threadReplies: {
         label: "Añadir las respuestas como comentarios en el ticket",
@@ -2288,6 +2454,23 @@ const ADMIN_MAIL_COLLECT_COPY = {
       },
       footerHint:
         "Recordatorio: un correo solo se procesa si coincide con una regla de recogida activa. Sin regla no se crea nada y el mensaje permanece en la bandeja.",
+      moveOnSuccess: {
+        label: "Mover los correos aceptados",
+        hint: "Tras crear el ticket, adjuntar un comentario o aplicar la regla «ignorar» → carpeta Correos aceptados.",
+      },
+      moveOnReject: {
+        label: "Mover los correos rechazados",
+        hint: "Errores, respuestas huérfanas rechazadas, etc. → carpeta Correos rechazados.",
+      },
+      markSeen: {
+        label: "Marcar como leído tras el procesamiento",
+        hint: "Útil si las carpetas de clasificación no están configuradas, o como respaldo.",
+      },
+      unmatched: {
+        label: "Correo sin regla",
+        hintFallback: "Por defecto el correo permanece en el buzón hasta que una regla lo procese.",
+        ariaLabel: "Comportamiento si ninguna regla coincide",
+      },
     },
     orphanReply: {
       ignore: {
@@ -2297,6 +2480,10 @@ const ADMIN_MAIL_COLLECT_COPY = {
       refuse: {
         label: "Clasificar como rechazado",
         subtitle: "Mover el correo a la carpeta de rechazados configurada en el colector",
+      },
+      create_ticket: {
+        label: "Crear un ticket",
+        subtitle: "Nuevo ticket aunque no se encuentre el hilo",
       },
     },
     toast: {
@@ -2327,6 +2514,8 @@ const ADMIN_MAIL_COLLECT_COPY = {
       collectorDeleteError: "Error al eliminar el colector",
       proActionError: "La acción de prestaciones/servicios está reservada a Veritas Pro.",
       rulesTestFailed: "Prueba de reglas imposible.",
+      passwordRequiredOnLoginChange:
+        "Vuelve a introducir la contraseña: el identificador IMAP ha cambiado",
     },
     collectorForm: {
       eyebrow: "Recogida de correo",
@@ -2389,6 +2578,24 @@ const ADMIN_MAIL_COLLECT_COPY = {
       logFoldersSuccess: "Lista de carpetas recuperada del buzón.",
       logFoldersFailed: "Recuperación de carpetas fallida: {error}",
       unknownError: "error desconocido",
+      accountTitle: "Cuenta",
+      emailHint:
+        "Dirección completa del buzón que se recoge (p. ej. soporte@empresa.es). Para un IMAP propio también sirve un login corto.",
+      passwordHint: "Contraseña del buzón o contraseña de aplicación (Gmail, Microsoft…).",
+      passwordKeepPlaceholder: "Dejar vacío para conservarla",
+      passwordKeepHint: "Déjalo vacío para conservar la contraseña ya guardada.",
+      identityTitle: "Buzón analizado",
+      identityMissingLogin: "(falta la dirección)",
+      identityMissingServer: "(falta el servidor)",
+      serverPresetHint: "Servidor definido automáticamente según el proveedor elegido.",
+      securityLabel: "Seguridad",
+      securityHint: "TLS = STARTTLS (puerto 143). SSL = TLS implícito (puerto 993).",
+      connectionStringLabel: "Cadena de conexión",
+      connectionStringHint: "Generada automáticamente.",
+      peekMailbox: "Ver los correos",
+      peekingMailbox: "Cargando correos…",
+      unreadOnlyHint: "Activado = omite los mensajes ya leídos.",
+      footerHint: "Las carpetas y la frecuencia se ajustan en las opciones avanzadas.",
     },
     collectorLogs: {
       eyebrow: "Registro de actividad",
@@ -2668,6 +2875,36 @@ const ADMIN_MAIL_COLLECT_COPY = {
       tls: "TLS (STARTTLS)",
       ssl: "SSL",
       none: "Ninguna",
+    },
+    unmatchedMail: {
+      leave: {
+        label: "Dejar",
+        subtitle: "Permanece en el buzón para la próxima pasada",
+      },
+      mark_seen: {
+        label: "Marcar como leído",
+        subtitle: "Permanece en el buzón, marcado como leído",
+      },
+      refuse: {
+        label: "Rechazar",
+        subtitle: "Mover a Correos rechazados",
+      },
+    },
+    collectorPeek: {
+      eyebrow: "Vista previa del buzón",
+      title: "Correos de la carpeta",
+      subtitle: "Comprueba el contenido real de la carpeta IMAP.",
+      folderLabel: "Carpeta",
+      unreadOnlyLabel: "Solo no leídos",
+      reload: "Actualizar",
+      folderMeta: "Carpeta {folder}",
+      countMeta: "{shown} mostrados · {total} en la carpeta · {unseen} no leídos",
+      loading: "Cargando correos…",
+      empty: "No hay mensajes en esta carpeta con estos filtros.",
+      seen: "Leído",
+      unseen: "No leído",
+      footerHint: "Solo lectura — no se modifica ningún correo.",
+      loadError: "No se pudieron leer los correos del buzón.",
     },
   },
 };

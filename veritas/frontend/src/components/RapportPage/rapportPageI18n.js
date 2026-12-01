@@ -193,16 +193,16 @@ const RAPPORT_PAGE = {
     wizardStepOf: "Étape {current} sur {total}",
     supervisionBuilder: {
       periodTitle: "Période du rapport",
-      periodGateSubtitle: "Paramétrez la période et les sujets traités avant d’ouvrir le builder.",
+      periodGateSubtitle: "Paramétrez la période et les sujets traités avant d’ouvrir l’éditeur.",
       periodHint:
         "Tickets, alertes de supervision et disponibilité seront calculés sur cette période.",
       startLabel: "Date de début",
       endLabel: "Date de fin",
-      startBuilder: "Ouvrir le builder",
+      startBuilder: "Ouvrir l’éditeur",
       loading: "Chargement…",
       initTitle: "Initialisation du rapport",
       initHint:
-        "Choisissez la fenêtre d’analyse et les sujets à inclure. Seuls les modules cochés apparaîtront dans le builder.",
+        "Choisissez la fenêtre d’analyse et les sujets à inclure. Seuls les modules cochés apparaîtront dans l’éditeur.",
       topicsTitle: "Sujets du rapport",
       topicsHint:
         "Cochez les domaines à traiter. Les modules sans données sur ce client sont indisponibles.",
@@ -225,7 +225,7 @@ const RAPPORT_PAGE = {
       unsavedTitle: "Progression non enregistrée",
       unsavedMessage:
         "Important : tant que vous n’enregistrez pas le rapport, quitter cette page, changer d’onglet ou fermer le navigateur fera perdre toute la progression. Pensez à enregistrer dès que possible.",
-      unsavedConfirm: "J’ai compris, ouvrir le builder",
+      unsavedConfirm: "J’ai compris, ouvrir l’éditeur",
       unsavedCancel: "Retour",
       leaveConfirm: "Quitter quand même",
       leaveCancel: "Rester",
@@ -319,7 +319,7 @@ const RAPPORT_PAGE = {
     },
     recent: {
       title: "Rapports enregistrés",
-      hint: "Rouvrir un rapport pour le corriger dans le builder.",
+      hint: "Rouvrir un rapport pour le corriger dans l’éditeur.",
       hintClient: "Rapports déjà générés pour cette entreprise.",
       empty: "Aucun rapport enregistré pour le moment.",
       emptyClient: "Aucun rapport pour cette entreprise.",
@@ -338,7 +338,7 @@ const RAPPORT_PAGE = {
       colActions: "Actions",
       loading: "Chargement…",
       loadError: "Impossible de charger les rapports enregistrés.",
-      openAria: "Rouvrir ce rapport dans le builder",
+      openAria: "Rouvrir ce rapport dans l’éditeur",
     },
   },
   en: {
@@ -422,15 +422,15 @@ const RAPPORT_PAGE = {
     wizardStepOf: "Step {current} of {total}",
     supervisionBuilder: {
       periodTitle: "Report period",
-      periodGateSubtitle: "Set the analysis window and topics before opening the builder.",
+      periodGateSubtitle: "Set the analysis window and topics before opening the editor.",
       periodHint: "Tickets, supervision alerts and availability are computed for this period.",
       startLabel: "Start date",
       endLabel: "End date",
-      startBuilder: "Open builder",
+      startBuilder: "Open editor",
       loading: "Loading…",
       initTitle: "Report setup",
       initHint:
-        "Choose the analysis window and the topics to include. Only checked modules will appear in the builder.",
+        "Choose the analysis window and the topics to include. Only checked modules will appear in the editor.",
       topicsTitle: "Report topics",
       topicsHint: "Select the areas to cover. Modules with no data on this client are unavailable.",
       topicsLoading: "Loading client estate…",
@@ -452,7 +452,7 @@ const RAPPORT_PAGE = {
       unsavedTitle: "Progress is not saved",
       unsavedMessage:
         "Important: until you save the report, leaving this page, switching tabs or closing the browser will lose all progress. Save as soon as you can.",
-      unsavedConfirm: "I understand, open the builder",
+      unsavedConfirm: "I understand, open the editor",
       unsavedCancel: "Back",
       leaveConfirm: "Leave anyway",
       leaveCancel: "Stay",
@@ -545,7 +545,7 @@ const RAPPORT_PAGE = {
     },
     recent: {
       title: "Saved reports",
-      hint: "Reopen a report to correct it in the builder.",
+      hint: "Reopen a report to correct it in the editor.",
       hintClient: "Reports already generated for this company.",
       empty: "No saved reports yet.",
       emptyClient: "No reports for this company.",
@@ -564,7 +564,7 @@ const RAPPORT_PAGE = {
       colActions: "Actions",
       loading: "Loading…",
       loadError: "Unable to load saved reports.",
-      openAria: "Reopen this report in the builder",
+      openAria: "Reopen this report in the editor",
     },
   },
   de: {
@@ -650,16 +650,16 @@ const RAPPORT_PAGE = {
     wizardStepOf: "Schritt {current} von {total}",
     supervisionBuilder: {
       periodTitle: "Berichtszeitraum",
-      periodGateSubtitle: "Legen Sie Zeitraum und Themen fest, bevor Sie den Builder öffnen.",
+      periodGateSubtitle: "Legen Sie Zeitraum und Themen fest, bevor Sie den Editor öffnen.",
       periodHint:
         "Tickets, Überwachungsalarme und Verfügbarkeit werden für diesen Zeitraum berechnet.",
       startLabel: "Startdatum",
       endLabel: "Enddatum",
-      startBuilder: "Builder öffnen",
+      startBuilder: "Editor öffnen",
       loading: "Laden…",
       initTitle: "Berichtseinrichtung",
       initHint:
-        "Wählen Sie den Analysezeitraum und die Themen. Nur aktivierte Module erscheinen im Builder.",
+        "Wählen Sie den Analysezeitraum und die Themen. Nur aktivierte Module erscheinen im Editor.",
       topicsTitle: "Berichtsthemen",
       topicsHint:
         "Wählen Sie die Bereiche. Module ohne Daten für diesen Kunden sind nicht verfügbar.",
@@ -682,7 +682,7 @@ const RAPPORT_PAGE = {
       unsavedTitle: "Fortschritt wird nicht gespeichert",
       unsavedMessage:
         "Wichtig: Solange der Bericht nicht gespeichert ist, gehen beim Verlassen der Seite, Wechseln des Tabs oder Schließen des Browsers alle Fortschritte verloren. Speichern Sie so bald wie möglich.",
-      unsavedConfirm: "Verstanden, Builder öffnen",
+      unsavedConfirm: "Verstanden, Editor öffnen",
       unsavedCancel: "Zurück",
       leaveConfirm: "Trotzdem verlassen",
       leaveCancel: "Bleiben",
@@ -776,7 +776,7 @@ const RAPPORT_PAGE = {
     },
     recent: {
       title: "Gespeicherte Berichte",
-      hint: "Bericht erneut öffnen, um ihn im Builder zu korrigieren.",
+      hint: "Bericht erneut öffnen, um ihn im Editor zu korrigieren.",
       hintClient: "Bereits erzeugte Berichte für dieses Unternehmen.",
       empty: "Noch keine gespeicherten Berichte.",
       emptyClient: "Keine Berichte für dieses Unternehmen.",
@@ -795,7 +795,7 @@ const RAPPORT_PAGE = {
       colActions: "Aktionen",
       loading: "Laden…",
       loadError: "Gespeicherte Berichte konnten nicht geladen werden.",
-      openAria: "Diesen Bericht im Builder erneut öffnen",
+      openAria: "Diesen Bericht im Editor erneut öffnen",
     },
   },
   it: {
@@ -879,15 +879,15 @@ const RAPPORT_PAGE = {
     wizardStepOf: "Fase {current} di {total}",
     supervisionBuilder: {
       periodTitle: "Periodo del report",
-      periodGateSubtitle: "Imposta periodo e argomenti prima di aprire il builder.",
+      periodGateSubtitle: "Imposta periodo e argomenti prima di aprire l’editor.",
       periodHint: "Ticket, alert di supervisione e disponibilità sono calcolati su questo periodo.",
       startLabel: "Data di inizio",
       endLabel: "Data di fine",
-      startBuilder: "Apri il builder",
+      startBuilder: "Apri l’editor",
       loading: "Caricamento…",
       initTitle: "Inizializzazione del report",
       initHint:
-        "Scegli la finestra di analisi e gli argomenti da includere. Solo i moduli selezionati compariranno nel builder.",
+        "Scegli la finestra di analisi e gli argomenti da includere. Solo i moduli selezionati compariranno nell’editor.",
       topicsTitle: "Argomenti del report",
       topicsHint:
         "Seleziona le aree da trattare. I moduli senza dati su questo cliente non sono disponibili.",
@@ -910,7 +910,7 @@ const RAPPORT_PAGE = {
       unsavedTitle: "Avanzamento non salvato",
       unsavedMessage:
         "Importante: finché il report non viene salvato, uscire da questa pagina, cambiare scheda o chiudere il browser farà perdere tutti i progressi. Salva il prima possibile.",
-      unsavedConfirm: "Ho capito, apri il builder",
+      unsavedConfirm: "Ho capito, apri l’editor",
       unsavedCancel: "Indietro",
       leaveConfirm: "Esci comunque",
       leaveCancel: "Resta",
@@ -1004,7 +1004,7 @@ const RAPPORT_PAGE = {
     },
     recent: {
       title: "Report salvati",
-      hint: "Riapri un report per correggerlo nel builder.",
+      hint: "Riapri un report per correggerlo nell’editor.",
       hintClient: "Report già generati per questa azienda.",
       empty: "Nessun report salvato al momento.",
       emptyClient: "Nessun report per questa azienda.",
@@ -1023,7 +1023,7 @@ const RAPPORT_PAGE = {
       colActions: "Azioni",
       loading: "Caricamento…",
       loadError: "Impossibile caricare i report salvati.",
-      openAria: "Riapri questo report nel builder",
+      openAria: "Riapri questo report nell’editor",
     },
   },
   es: {
@@ -1107,15 +1107,15 @@ const RAPPORT_PAGE = {
     wizardStepOf: "Fase {current} de {total}",
     supervisionBuilder: {
       periodTitle: "Periodo del informe",
-      periodGateSubtitle: "Defina el periodo y los temas antes de abrir el builder.",
+      periodGateSubtitle: "Defina el periodo y los temas antes de abrir el editor.",
       periodHint: "Tickets, alertas de supervisión y disponibilidad se calculan en este periodo.",
       startLabel: "Fecha de inicio",
       endLabel: "Fecha de fin",
-      startBuilder: "Abrir el builder",
+      startBuilder: "Abrir el editor",
       loading: "Cargando…",
       initTitle: "Inicialización del informe",
       initHint:
-        "Elija la ventana de análisis y los temas a incluir. Solo los módulos marcados aparecerán en el builder.",
+        "Elija la ventana de análisis y los temas a incluir. Solo los módulos marcados aparecerán en el editor.",
       topicsTitle: "Temas del informe",
       topicsHint:
         "Seleccione las áreas a tratar. Los módulos sin datos de este cliente no están disponibles.",
@@ -1138,7 +1138,7 @@ const RAPPORT_PAGE = {
       unsavedTitle: "Progreso no guardado",
       unsavedMessage:
         "Importante: mientras no guarde el informe, salir de esta página, cambiar de pestaña o cerrar el navegador hará perder todo el progreso. Guarde lo antes posible.",
-      unsavedConfirm: "Entendido, abrir el builder",
+      unsavedConfirm: "Entendido, abrir el editor",
       unsavedCancel: "Volver",
       leaveConfirm: "Salir de todos modos",
       leaveCancel: "Quedarse",
@@ -1232,7 +1232,7 @@ const RAPPORT_PAGE = {
     },
     recent: {
       title: "Informes guardados",
-      hint: "Reabra un informe para corregirlo en el builder.",
+      hint: "Reabra un informe para corregirlo en el editor.",
       hintClient: "Informes ya generados para esta empresa.",
       empty: "Ningún informe guardado por ahora.",
       emptyClient: "Ningún informe para esta empresa.",
@@ -1251,7 +1251,7 @@ const RAPPORT_PAGE = {
       colActions: "Acciones",
       loading: "Cargando…",
       loadError: "No se pueden cargar los informes guardados.",
-      openAria: "Reabrir este informe en el builder",
+      openAria: "Reabrir este informe en el editor",
     },
   },
 };

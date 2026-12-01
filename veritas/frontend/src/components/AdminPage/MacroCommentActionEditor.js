@@ -1,5 +1,7 @@
 import { useEffect, useRef } from "react";
 import styles from "./MacroFormModal.module.css";
+import { useAppLocale } from "../../hooks/useAppGeneralSettings";
+import { getMacroEditorCopy } from "./macroEditorI18n";
 export default function MacroCommentActionEditor({
   actionId,
   comment = "",
@@ -9,6 +11,7 @@ export default function MacroCommentActionEditor({
   selectClassName = "",
   onChange,
 }) {
+  const copy = getMacroEditorCopy(useAppLocale());
   const editorRef = useRef(null);
   const lastSyncedComment = useRef(comment);
   useEffect(() => {
@@ -46,7 +49,7 @@ export default function MacroCommentActionEditor({
         value={commentTemplateId || ""}
         onChange={handleTemplateChange}
       >
-        <option value="">Free-form message (no template)</option>
+        <option value="">{copy.freeForm}</option>
         {templates.map((template) => (
           <option key={template.id} value={template.id}>
             {template.name}
@@ -63,7 +66,7 @@ export default function MacroCommentActionEditor({
             })
           }
         />
-        <span>Internal note (not visible to the client)</span>
+        <span>{copy.internalNote}</span>
       </label>
       <div
         ref={editorRef}
@@ -77,7 +80,7 @@ export default function MacroCommentActionEditor({
             comment: html,
           });
         }}
-        data-placeholder="Comment to add"
+        data-placeholder={copy.commentPlaceholder}
       />
     </div>
   );

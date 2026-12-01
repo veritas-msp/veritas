@@ -8,6 +8,7 @@ import catalogStyles from "./AdminNotificationCatalog.module.css";
 import formStyles from "./NotificationEventFormModal.module.css";
 import layout from "../EnterprisesPage/EnterpriseFormModal.module.css";
 import { useAppLocale } from "../../hooks/useAppGeneralSettings";
+import { getNotificationEventCopy } from "./notificationEventI18n";
 import {
   sendNotificationEmailPreview,
   uploadNotificationEmailAsset,
@@ -71,6 +72,7 @@ function insertVariable(variable, editorRef, setDraft) {
 export default function AdminSystemNotifications() {
   const locale = useAppLocale();
   const copy = useMemo(() => getAdminNotificationCenterCopy(locale), [locale]);
+  const editorCopy = useMemo(() => getNotificationEventCopy(locale).modal, [locale]);
   const [settings, setSettings] = useState(() => getTicketAutomationConfig()?.notificationSettings);
   const [draftKey, setDraftKey] = useState("");
   const [draft, setDraft] = useState(null);
@@ -567,7 +569,7 @@ export default function AdminSystemNotifications() {
                   <button
                     type="button"
                     className={formStyles.toolBtn}
-                    title="Bold"
+                    title={editorCopy.bold}
                     onClick={() => execEditorCommand("bold")}
                   >
                     <strong>B</strong>
@@ -575,7 +577,7 @@ export default function AdminSystemNotifications() {
                   <button
                     type="button"
                     className={formStyles.toolBtn}
-                    title="Italic"
+                    title={editorCopy.italic}
                     onClick={() => execEditorCommand("italic")}
                   >
                     <em>I</em>
@@ -583,7 +585,7 @@ export default function AdminSystemNotifications() {
                   <button
                     type="button"
                     className={formStyles.toolBtn}
-                    title="Underline"
+                    title={editorCopy.underline}
                     onClick={() => execEditorCommand("underline")}
                   >
                     <u>U</u>
@@ -641,7 +643,7 @@ export default function AdminSystemNotifications() {
                     type="color"
                     className={formStyles.colorInput}
                     onChange={(e) => execEditorCommand("foreColor", e.target.value)}
-                    title="Text color"
+                    title={editorCopy.textColor}
                   />
                   <span className={formStyles.toolbarDivider} aria-hidden />
                   <button type="button" className={formStyles.toolBtn} onClick={toggleEmailPreview}>
@@ -855,7 +857,7 @@ export default function AdminSystemNotifications() {
                       <Icon icon="mdi:email-edit-outline" />
                     </div>
                     <div className={layout.headerText}>
-                      <p className={layout.eyebrow}>Notifications</p>
+                      <p className={layout.eyebrow}>{editorCopy.eyebrow}</p>
                       <h2 className={layout.title} id="system-notification-form-title">
                         {copy.system.items[def.key]?.label || def.key}
                       </h2>
@@ -876,7 +878,7 @@ export default function AdminSystemNotifications() {
                 </header>
 
                 <div className={layout.body}>
-                  <nav className={layout.nav} aria-label="Notification sections">
+                  <nav className={layout.nav} aria-label={editorCopy.sectionsAria}>
                     {sections.map((section) => (
                       <button
                         key={section.id}

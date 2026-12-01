@@ -4,6 +4,8 @@ import { Icon } from "@iconify/react";
 import ProFeatureBadge from "../Misc/ProFeature/ProFeatureBadge";
 import { MACRO_ACTION_ICONS } from "./MacroFormModal";
 import styles from "./MacroFormModal.module.css";
+import { useAppLocale } from "../../hooks/useAppGeneralSettings";
+import { getMacroEditorCopy } from "./macroEditorI18n";
 import { getModalDropdownZIndex } from "../../utils/dropdownPortal";
 const MENU_MAX_HEIGHT = 320;
 function isMacroActionOptionDisabled(
@@ -30,6 +32,7 @@ export default function MacroActionTypePicker({
   isTeamsIntegrationActive = false,
   triggerClassName = "",
 }) {
+  const copy = getMacroEditorCopy(useAppLocale());
   const [open, setOpen] = useState(false);
   const [menuStyle, setMenuStyle] = useState(null);
   const rootRef = useRef(null);
@@ -113,7 +116,7 @@ export default function MacroActionTypePicker({
         }
       }
       role="listbox"
-      aria-label="Action type"
+      aria-label={copy.actionType}
     >
       {options.map((opt) => {
         const disabled = isMacroActionOptionDisabled(opt, {
@@ -147,7 +150,7 @@ export default function MacroActionTypePicker({
               <span className={styles.actionTypeOptionText}>
                 <span className={styles.actionTypeOptionLabel}>{opt.label}</span>
                 {showWebhookHint ? (
-                  <span className={styles.actionTypeOptionHint}>Webhook required</span>
+                  <span className={styles.actionTypeOptionHint}>{copy.webhookRequired}</span>
                 ) : null}
               </span>
               {opt.proOnly ? (

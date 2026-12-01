@@ -28,6 +28,7 @@ const ADMIN_PAGES = {
       directionLabel: "Direction",
       colorLabel: "Couleur",
       previewLabel: "Aperçu",
+      bannerTitle: "Bandeau d'information",
     },
     teams: {
       loadTeamsError: "Erreur de chargement des équipes",
@@ -105,6 +106,7 @@ const ADMIN_PAGES = {
       directionLabel: "Direction",
       colorLabel: "Color",
       previewLabel: "Preview",
+      bannerTitle: "Information banner",
     },
     teams: {
       loadTeamsError: "Error loading teams",
@@ -182,6 +184,7 @@ const ADMIN_PAGES = {
       directionLabel: "Richtung",
       colorLabel: "Farbe",
       previewLabel: "Vorschau",
+      bannerTitle: "Informationsbanner",
     },
     teams: {
       loadTeamsError: "Fehler beim Laden der Teams",
@@ -259,6 +262,7 @@ const ADMIN_PAGES = {
       directionLabel: "Direzione",
       colorLabel: "Colore",
       previewLabel: "Anteprima",
+      bannerTitle: "Banner informativo",
     },
     teams: {
       loadTeamsError: "Errore nel caricamento dei team",
@@ -336,6 +340,7 @@ const ADMIN_PAGES = {
       directionLabel: "Dirección",
       colorLabel: "Color",
       previewLabel: "Vista previa",
+      bannerTitle: "Banner informativo",
     },
     teams: {
       loadTeamsError: "Error al cargar equipos",

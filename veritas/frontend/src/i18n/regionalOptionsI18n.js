@@ -9,8 +9,8 @@ const REGIONAL_OPTIONS_COPY = {
     themes: {
       light: "Clair",
       dark: "Sombre",
-      system: "Système (préférence OS)",
-      systemSubtitle: "Préférence OS",
+      system: "Système",
+      systemSubtitle: "Suit le réglage de l’appareil",
     },
   },
   en: {
@@ -22,8 +22,8 @@ const REGIONAL_OPTIONS_COPY = {
     themes: {
       light: "Light",
       dark: "Dark",
-      system: "System (OS preference)",
-      systemSubtitle: "OS preference",
+      system: "System",
+      systemSubtitle: "Follows the device setting",
     },
   },
   de: {
@@ -35,8 +35,8 @@ const REGIONAL_OPTIONS_COPY = {
     themes: {
       light: "Hell",
       dark: "Dunkel",
-      system: "System (OS-Einstellung)",
-      systemSubtitle: "OS-Einstellung",
+      system: "System",
+      systemSubtitle: "Folgt der Geräteeinstellung",
     },
   },
   it: {
@@ -48,8 +48,8 @@ const REGIONAL_OPTIONS_COPY = {
     themes: {
       light: "Chiaro",
       dark: "Scuro",
-      system: "Sistema (preferenza OS)",
-      systemSubtitle: "Preferenza OS",
+      system: "Sistema",
+      systemSubtitle: "Segue l’impostazione del dispositivo",
     },
   },
   es: {
@@ -61,8 +61,8 @@ const REGIONAL_OPTIONS_COPY = {
     themes: {
       light: "Claro",
       dark: "Oscuro",
-      system: "Sistema (preferencia del SO)",
-      systemSubtitle: "Preferencia del SO",
+      system: "Sistema",
+      systemSubtitle: "Sigue el ajuste del dispositivo",
     },
   },
 };
