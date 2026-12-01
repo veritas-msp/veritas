@@ -23,6 +23,27 @@ const COPY = {
     cancel: "Annuler",
     copy: "Copier",
     copied: "Copié",
+    webhookTest: {
+      title: "Vérifier que ça marche",
+      button: "Tester le webhook",
+      testing: "Test…",
+      ok: (ms) => `Le webhook répond (${ms} ms) : URL, secret et activation sont bons.`,
+      disabled: "Activez d'abord les alertes en temps réel.",
+      noSecret: "Aucun secret : réactivez les alertes en temps réel pour en générer un.",
+      failed: (reason) => `Le webhook ne répond pas correctement (${reason}).`,
+      lastTitle: "Dernier appel reçu de Checkmk",
+      never: "Aucun appel reçu de Checkmk pour l'instant.",
+      last: ({ when, host, state }) => `${when} · ${host || "?"}${state ? ` · ${state}` : ""}`,
+      count: (n) => `${n} appel(s) sur 24 h`,
+      statuses: {
+        processed: "traité",
+        ignored: "hôte non relié",
+        failed: "échec",
+        pending: "en cours",
+      },
+      fromCheckmk:
+        "Pour tester depuis Checkmk : sur un service d'un hôte relié, Commandes › Fake check results › Critical. L'appel doit apparaître ici en quelques secondes.",
+    },
     setupTitle: "Mise en place dans Checkmk",
     setupSteps: [
       "Copiez le script ci-dessous dans ~/local/share/check_mk/notifications/veritas sur le serveur Checkmk, puis rendez-le exécutable (chmod +x).",
@@ -81,6 +102,27 @@ const COPY = {
     cancel: "Cancel",
     copy: "Copy",
     copied: "Copied",
+    webhookTest: {
+      title: "Check that it works",
+      button: "Test the webhook",
+      testing: "Testing…",
+      ok: (ms) => `The webhook answers (${ms} ms): URL, secret and activation are fine.`,
+      disabled: "Turn real-time alerts on first.",
+      noSecret: "No secret: turn real-time alerts on again to generate one.",
+      failed: (reason) => `The webhook does not answer properly (${reason}).`,
+      lastTitle: "Last call received from Checkmk",
+      never: "No call received from Checkmk yet.",
+      last: ({ when, host, state }) => `${when} · ${host || "?"}${state ? ` · ${state}` : ""}`,
+      count: (n) => `${n} call(s) in 24 h`,
+      statuses: {
+        processed: "processed",
+        ignored: "host not linked",
+        failed: "failed",
+        pending: "running",
+      },
+      fromCheckmk:
+        "To test from Checkmk: on a service of a linked host, Commands › Fake check results › Critical. The call should show up here within seconds.",
+    },
     setupTitle: "Setup in Checkmk",
     setupSteps: [
       "Copy the script below to ~/local/share/check_mk/notifications/veritas on the Checkmk server and make it executable (chmod +x).",
@@ -296,7 +338,8 @@ export function getCheckmkLot1Copy(locale) {
   const lang = String(locale || "fr")
     .slice(0, 2)
     .toLowerCase();
-  return COPY[lang] || COPY.fr;
+  // Une clé absente d'une langue retombe sur l'anglais plutôt que de s'afficher vide.
+  return { ...COPY.en, ...(COPY[lang] || COPY.fr) };
 }
 
 /** Checkmk notification script: parameter 1 = URL, parameter 2 = secret. */

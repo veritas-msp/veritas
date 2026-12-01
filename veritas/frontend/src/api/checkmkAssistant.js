@@ -44,6 +44,15 @@ export async function rotateCheckmkWebhookSecret() {
   return handleResponse(response);
 }
 
+/** Veritas s'envoie un appel webhook comme Checkmk : { ok, status, ms, reason }. */
+export async function testCheckmkWebhook() {
+  const response = await fetch(`${API_BASE_URL}/checkmk/webhook-settings/test`, {
+    method: "POST",
+    credentials: "include",
+  });
+  return handleResponse(response);
+}
+
 export async function fetchCheckmkMappingAssistant(clientId = null) {
   const query =
     clientId != null && clientId !== "" ? `?clientId=${encodeURIComponent(clientId)}` : "";

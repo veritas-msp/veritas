@@ -187,3 +187,54 @@
   align-items: center;
   gap: 8px;
 }
+
+/* Test du webhook */
+.testRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+  margin-bottom: 0.6rem;
+}
+
+.testResult {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
+.testOk {
+  color: light-dark(#15803d, #4ade80);
+}
+
+.testKo {
+  color: light-dark(#b91c1c, #f87171);
+}
+
+/*
+ * Dans la fenêtre Checkmk, le contenu est une colonne flex qui défile : sans ceci, le
+ * tableau des suggestions (lui-même défilant) se faisait écraser et la section
+ * « Hôtes sans équipement » remontait par-dessus. Chaque bloc garde sa hauteur.
+ */
+.listHead,
+.tableWrap,
+.setup,
+.kv,
+.testRow {
+  flex-shrink: 0;
+}
+
+/* Noms d'hôtes longs : coupés proprement dans leur colonne au lieu de déborder. */
+.hostList > li {
+  min-width: 0;
+}
+
+.hostList > li > strong,
+.hostList > li > .sub {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

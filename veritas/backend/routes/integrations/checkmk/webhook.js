@@ -1,5 +1,7 @@
 import crypto from "node:crypto";
 import express from "express";
+import fetch from "node-fetch";
+import { pool } from "../../../database/db.js";
 import verifyJWT from "../../../middleware/auth.js";
 import { requirePermission } from "../../../middleware/permissions.js";
 import {
@@ -144,6 +146,50 @@ router.post("/webhook", async (req, res) => {
   }
 });
 
+/** Corps envoyé par le bouton « Tester » : reconnu et exclu du « dernier appel reçu ». */
+export const WEBHOOK_TEST_BODY = Object.freeze({
+  host_name: "veritas-webhook-test",
+  state: "OK",
+  what: "TEST",
+  veritas_test: true,
+});
+
+/**
+ * Dernier appel venu de Checkmk (hors tests) et nombre d'appels sur 24 h : de quoi voir,
+ * depuis l'administration, si Checkmk appelle bien Veritas.
+ */
+async function webhookActivity() {
+  try {
+    const last = await pool.query(
+      `SELECT created_at, status, payload
+         FROM v_b_monitoring_events
+        WHERE source = 'checkmk_webhook'
+          AND COALESCE(payload->>'veritas_test', '') <> 'true'
+        ORDER BY created_at DESC
+        LIMIT 1`,
+    );
+    const count = await pool.query(
+      `SELECT COUNT(*)::int AS n
+         FROM v_b_monitoring_events
+        WHERE source = 'checkmk_webhook'
+          AND COALESCE(payload->>'veritas_test', '') <> 'true'
+          AND created_at > NOW() - INTERVAL '24 hours'`,
+    );
+    const row = last.rows[0];
+    return {
+      lastReceivedAt: row?.created_at || null,
+      lastHost: row ? webhookHostName(row.payload || {}) : null,
+      lastState: row?.payload?.state || row?.payload?.NOTIFY_HOSTSTATE || null,
+      lastService: row?.payload?.service || null,
+      lastStatus: row?.status || null,
+      last24h: count.rows[0]?.n || 0,
+    };
+  } catch (err) {
+    console.warn("[checkmk/webhook] activity:", err?.message || err);
+    return { lastReceivedAt: null, last24h: 0 };
+  }
+}
+
 function publicWebhookSettings(webhook = {}) {
   const secret = webhook.secret ? String(webhook.secret) : "";
   return {
@@ -161,7 +207,7 @@ router.get(
   async (_req, res) => {
     try {
       const config = await getMonitoringAutomationConfig({ fresh: true });
-      res.json(publicWebhookSettings(config?.checkmkWebhook));
+      res.json({ ...publicWebhookSettings(config?.checkmkWebhook), ...(await webhookActivity()) });
     } catch (err) {
       console.error("[checkmk/webhook-settings] GET:", err.message);
       res.status(500).json({ error: "Server error" });
@@ -208,6 +254,46 @@ router.post(
     } catch (err) {
       console.error("[checkmk/webhook-settings] rotate:", err.message);
       res.status(500).json({ error: "Server error" });
+    }
+  },
+);
+
+/**
+ * « Tester le webhook » : Veritas s'envoie un appel comme le ferait Checkmk (URL réelle,
+ * secret enregistré) et dit ce qu'il a obtenu. Prouve que la route, le secret et
+ * l'activation sont bons ; ne prouve pas que le serveur Checkmk peut joindre cette URL.
+ */
+router.post(
+  "/webhook-settings/test",
+  verifyJWT,
+  requirePermission("admin_panel.integrations"),
+  async (_req, res) => {
+    try {
+      const config = await getMonitoringAutomationConfig({ fresh: true });
+      const webhook = config?.checkmkWebhook || {};
+      if (webhook.enabled !== true) return res.json({ ok: false, reason: "disabled" });
+      if (!webhook.secret) return res.json({ ok: false, reason: "no_secret" });
+      const started = Date.now();
+      const response = await fetch(
+        `http://127.0.0.1:${process.env.PORT || 3001}/api/checkmk/webhook`,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "X-Veritas-Webhook-Secret": String(webhook.secret),
+          },
+          body: JSON.stringify(WEBHOOK_TEST_BODY),
+        },
+      );
+      res.json({
+        ok: response.status === 202,
+        status: response.status,
+        ms: Date.now() - started,
+        reason: response.status === 202 ? null : `http_${response.status}`,
+      });
+    } catch (err) {
+      console.error("[checkmk/webhook-settings] test:", err?.message || err);
+      res.json({ ok: false, reason: "unreachable", detail: err?.message || null });
     }
   },
 );
