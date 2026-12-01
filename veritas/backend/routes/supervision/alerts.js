@@ -29,6 +29,7 @@ import {
   listEquipmentMonitoringExclusionHistory,
   upsertMonitoringExclusion,
 } from "../../utils/equipmentMonitoringExclusions.js";
+import { listMutedClients } from "../../utils/clientMonitoringAlerts.js";
 
 const router = express.Router();
 
@@ -208,6 +209,20 @@ router.get(
       res.json({ exclusions });
     } catch (err) {
       console.error("[supervision-alerts] GET /exclusions:", err.message);
+      res.status(500).json({ error: "Server error" });
+    }
+  },
+);
+
+router.get(
+  "/muted-clients",
+  verifyJWT,
+  requireAnyPermission("supervision.view", "supervision.manage"),
+  async (_req, res) => {
+    try {
+      res.json({ clients: await listMutedClients() });
+    } catch (err) {
+      console.error("[supervision-alerts] GET /muted-clients:", err.message);
       res.status(500).json({ error: "Server error" });
     }
   },

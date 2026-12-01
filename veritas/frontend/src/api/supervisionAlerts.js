@@ -206,6 +206,13 @@ export async function fetchSupervisionExclusions(params = {}) {
   return data?.exclusions || [];
 }
 
+/** Entreprises dont les alertes sont en sourdine. */
+export async function fetchMutedClients({ signal } = {}) {
+  const response = await authFetch(`${API_BASE_URL}/supervision/alerts/muted-clients`, { signal });
+  const data = await handleResponse(response);
+  return data?.clients || [];
+}
+
 /** Historique des périodes de maintenance / exclusions d’un périphérique. */
 export async function fetchSupervisionExclusionHistory(params = {}) {
   const { signal, ...query } = params || {};

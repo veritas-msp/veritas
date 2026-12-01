@@ -320,3 +320,24 @@
   color: var(--msp-text, #0f1c2e);
   border-color: var(--msp-accent, #2b5fab);
 }
+
+.mutedClients {
+  flex-shrink: 0;
+}
+
+.mutedClientsTitle {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin: 0;
+  padding: 0.5rem 0.85rem 0.15rem;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: #c2410c;
+}
+
+:global(html.dark) .mutedClientsTitle {
+  color: #fb923c;
+}

@@ -71,3 +71,31 @@ export async function updateEquipmentAlertSuspension(clientId, equipmentId, payl
   );
   return handleResponse(response);
 }
+/** Sourdine des alertes de toute une entreprise (maintenance chez le client). */
+export async function fetchClientAlertPolicy(clientId, { signal } = {}) {
+  const response = await fetch(
+    `${API_BASE_URL}/equipment-monitoring-alerts/client-policy/${encodeURIComponent(clientId)}`,
+    {
+      credentials: "include",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      signal,
+    },
+  );
+  return handleResponse(response);
+}
+export async function updateClientAlertPolicy(clientId, payload) {
+  const response = await fetch(
+    `${API_BASE_URL}/equipment-monitoring-alerts/client-policy/${encodeURIComponent(clientId)}`,
+    {
+      method: "PUT",
+      credentials: "include",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(payload),
+    },
+  );
+  return handleResponse(response);
+}

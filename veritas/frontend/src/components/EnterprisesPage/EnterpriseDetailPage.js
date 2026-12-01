@@ -3,6 +3,8 @@ import { createPortal } from "react-dom";
 import { useParams, useNavigate } from "react-router-dom";
 import { Icon, loadIcons } from "@iconify/react";
 import { toast } from "react-toastify";
+import useClientAlertMute from "./useClientAlertMute";
+import SupervisionMaintenanceModal from "../EquipementPage/SupervisionMaintenanceModal";
 import {
   updateClient,
   saveClientModules,
@@ -266,6 +268,9 @@ import {
   CloseIcon,
   EditIcon,
 } from "../Misc/Icons/AppIcons";
+
+/** Une sourdine d’entreprise a toujours une fin : pas d’option « Indéterminée ». */
+const CLIENT_MUTE_DURATIONS = ["1h", "4h", "8h", "1d", "3d", "custom"];
 
 const ENTERPRISE_FINDER_ICONS = [
   ...Object.values(INFRA_TYPE_ICONS),
@@ -696,6 +701,9 @@ export default function ClientDetailPage({ onNavigate, clientData }) {
   const [loading, setLoading] = useState(() => !initialCachedEnterprise?.client);
   const [error, setError] = useState(null);
   const [enterpriseEditModalOpen, setEnterpriseEditModalOpen] = useState(false);
+  const clientMute = useClientAlertMute(client?.id || resolvedClientId);
+  const [muteModalOpen, setMuteModalOpen] = useState(false);
+  const canMuteClient = canEditClient || can("supervision.manage");
   const [generatingReversibility, setGeneratingReversibility] = useState(false);
   const [deletingClient, setDeletingClient] = useState(false);
   const [deleteClientModalOpen, setDeleteClientModalOpen] = useState(false);
@@ -5024,6 +5032,40 @@ export default function ClientDetailPage({ onNavigate, clientData }) {
   }
   const companyStatusKey = normalizeCompanyStatusKey(formData.statut);
   const isCompanyInactive = companyStatusKey === "inactive";
+  const muteCopy = copy.alertMute || {};
+  const isClientMuted = clientMute.muted;
+  let muteUntilLabel = "";
+  if (clientMute.until) {
+    const ms = new Date(clientMute.until).getTime();
+    if (Number.isFinite(ms)) {
+      muteUntilLabel = new Date(ms).toLocaleString(locale || undefined, {
+        day: "2-digit",
+        month: "2-digit",
+        hour: "2-digit",
+        minute: "2-digit",
+      });
+    }
+  }
+  const handleUnmuteClient = async () => {
+    try {
+      await clientMute.unmute();
+      toast.success(muteCopy.toastEnded || "Alertes réactivées");
+    } catch (err) {
+      toast.error(err?.message || muteCopy.toastError || "Erreur");
+    }
+  };
+  const handleConfirmMuteClient = async ({ exclusion }) => {
+    try {
+      await clientMute.mute({
+        reason: exclusion?.reason || "",
+        excludedUntil: exclusion?.excludedUntil || null,
+      });
+      setMuteModalOpen(false);
+      toast.success(muteCopy.toastStarted || "Entreprise en sourdine");
+    } catch (err) {
+      toast.error(err?.message || muteCopy.toastError || "Erreur");
+    }
+  };
   const companyStatusLabel = isCompanyInactive
     ? copy.companyStatusInactive
     : copy.companyStatusActive;
@@ -5070,7 +5112,7 @@ export default function ClientDetailPage({ onNavigate, clientData }) {
   return (
     <div
       ref={pageRootRef}
-      className={`${styles.contratDetailPage} ${styles.enterpriseDetailPage} ${isCompanyInactive ? styles.heroInactive : ""} ${showOnboardingHero ? styles.heroInOnboarding : ""} msp-page-grid`.trim()}
+      className={`${styles.contratDetailPage} ${styles.enterpriseDetailPage} ${isCompanyInactive ? styles.heroInactive : ""} ${showOnboardingHero ? styles.heroInOnboarding : ""} ${isClientMuted ? styles.heroMuted : ""} msp-page-grid`.trim()}
     >
       <header className={styles.pageHero} ref={headerRef} data-guide="enterprise-hero">
         <div className={styles.heroTop}>
@@ -5102,9 +5144,11 @@ export default function ClientDetailPage({ onNavigate, clientData }) {
                       icon={
                         isCompanyInactive
                           ? "mdi:account-off-outline"
-                          : showOnboardingHero
-                            ? "mdi:account-clock-outline"
-                            : companyIcon
+                          : isClientMuted
+                            ? "mdi:bell-off-outline"
+                            : showOnboardingHero
+                              ? "mdi:account-clock-outline"
+                              : companyIcon
                       }
                       width={16}
                       height={16}
@@ -5127,9 +5171,11 @@ export default function ClientDetailPage({ onNavigate, clientData }) {
                       icon={
                         isCompanyInactive
                           ? "mdi:account-off-outline"
-                          : showOnboardingHero
-                            ? "mdi:account-clock-outline"
-                            : companyIcon
+                          : isClientMuted
+                            ? "mdi:bell-off-outline"
+                            : showOnboardingHero
+                              ? "mdi:account-clock-outline"
+                              : companyIcon
                       }
                       width={16}
                       height={16}
@@ -5203,6 +5249,15 @@ export default function ClientDetailPage({ onNavigate, clientData }) {
                 </div>
               </div>
               <div className={styles.heroMeta} aria-label={copy.heroMetaAria}>
+                {isClientMuted ? (
+                  <span className={`${styles.heroMuteBadge} ${styles.heroMetaBlock}`.trim()}>
+                    <Icon icon="mdi:bell-off-outline" width={13} height={13} aria-hidden />
+                    {muteCopy.badge || "En sourdine"}
+                    {muteUntilLabel ? (
+                      <span className={styles.heroMuteUntil}>→ {muteUntilLabel}</span>
+                    ) : null}
+                  </span>
+                ) : null}
                 {commercialLabel ? (
                   <span className={`${styles.heroMetaItem} ${styles.heroMetaBlock}`}>
                     <Icon icon="mdi:account-tie-outline" aria-hidden />
@@ -5219,6 +5274,42 @@ export default function ClientDetailPage({ onNavigate, clientData }) {
                 />
               </div>
             </div>
+            {isClientMuted ? (
+              <div className={styles.muteBanner} role="status">
+                <Icon icon="mdi:bell-off-outline" width={16} height={16} aria-hidden />
+                <strong className={styles.muteBannerTitle}>
+                  {muteCopy.bannerTitle || "Alertes en sourdine"}
+                </strong>
+                <span className={styles.muteBannerUntil}>
+                  {muteUntilLabel
+                    ? interpolate(muteCopy.until || "jusqu’au {date}", { date: muteUntilLabel })
+                    : muteCopy.indefinite || "sans date de fin"}
+                </span>
+                <span className={styles.muteBannerHint}>
+                  {muteCopy.bannerHint ||
+                    "Aucune alerte de supervision pour cette entreprise : elles sont masquées du centre et ne sonnent pas."}
+                </span>
+                {clientMute.reason ? (
+                  <span className={styles.muteBannerReason} title={clientMute.reason}>
+                    <span className={styles.muteBannerReasonLabel}>
+                      {muteCopy.reasonLabel || "Motif"}
+                    </span>
+                    {clientMute.reason}
+                  </span>
+                ) : null}
+                {canMuteClient ? (
+                  <button
+                    type="button"
+                    className={styles.muteBannerEnd}
+                    onClick={handleUnmuteClient}
+                    disabled={clientMute.busy}
+                  >
+                    <Icon icon="mdi:bell-ring-outline" width={14} height={14} aria-hidden />
+                    {muteCopy.end || "Réactiver les alertes"}
+                  </button>
+                ) : null}
+              </div>
+            ) : null}
             {isCompanyInactive ? (
               <div className={styles.inactiveBanner} role="status">
                 <Icon icon="mdi:account-off-outline" aria-hidden />
@@ -6778,6 +6869,23 @@ export default function ClientDetailPage({ onNavigate, clientData }) {
                         : copy.subscribe?.subscribe || "S’abonner aux notifications"
                     }
                   />
+                  {canMuteClient && client?.id ? (
+                    <EnterpriseQuickActionButton
+                      actionId="mute"
+                      iconify={isClientMuted ? "mdi:bell-off" : "mdi:bell-off-outline"}
+                      className={`${styles.sidebarActionIconBtn} ${isClientMuted ? styles.sidebarActionIconBtnActive : ""}`}
+                      onClick={() =>
+                        isClientMuted ? handleUnmuteClient() : setMuteModalOpen(true)
+                      }
+                      disabled={clientMute.busy}
+                      aria-pressed={isClientMuted}
+                      aria-label={
+                        isClientMuted
+                          ? muteCopy.end || "Réactiver les alertes"
+                          : muteCopy.start || "Mettre en sourdine"
+                      }
+                    />
+                  ) : null}
                   {canReversibility ? (
                     <EnterpriseQuickActionButton
                       actionId="export"
@@ -7774,6 +7882,18 @@ export default function ClientDetailPage({ onNavigate, clientData }) {
         </div>
       </div>
 
+      <SupervisionMaintenanceModal
+        open={muteModalOpen}
+        item={client?.id ? { id: `client-mute-${client.id}` } : null}
+        copy={{ maintenanceModal: muteCopy.modal || {} }}
+        busy={clientMute.busy}
+        deviceOnly
+        durationIds={CLIENT_MUTE_DURATIONS}
+        defaultDurationId="4h"
+        icon="mdi:bell-off-outline"
+        onConfirm={handleConfirmMuteClient}
+        onClose={() => setMuteModalOpen(false)}
+      />
       <EnterpriseEditModal
         open={enterpriseEditModalOpen}
         mode="edit"

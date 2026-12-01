@@ -26,7 +26,10 @@ import SupervisionAlertDiagnosticModal from "./SupervisionAlertDiagnosticModal";
 import SupervisionIgnoreModal from "./SupervisionIgnoreModal";
 import SupervisionPauseModal from "./SupervisionPauseModal";
 import { syncEquipmentCheckMKMonitoring } from "../../api/equipment";
-import { updateEquipmentAlertSuspension } from "../../api/equipmentMonitoringAlerts";
+import {
+  updateClientAlertPolicy,
+  updateEquipmentAlertSuspension,
+} from "../../api/equipmentMonitoringAlerts";
 import {
   ackSupervisionAlert,
   unackSupervisionAlert,
@@ -36,6 +39,7 @@ import {
   fetchSupervisionAlertsActive,
   fetchSupervisionAlertsHistory,
   fetchSupervisionExclusions,
+  fetchMutedClients,
   mergeSupervisionAlerts,
   reopenSupervisionAlert,
   resolveSupervisionAlert,
@@ -129,6 +133,7 @@ export default function MonitoringCenterPage({
   const [historyDrawerAlerts, setHistoryDrawerAlerts] = useState([]);
   const [historyDrawerLoading, setHistoryDrawerLoading] = useState(false);
   const [exclusions, setExclusions] = useState([]);
+  const [mutedClients, setMutedClients] = useState([]);
   const [resyncBusyId, setResyncBusyId] = useState(null);
   const [diagnoseAlertId, setDiagnoseAlertId] = useState(null);
   const [ignoreItem, setIgnoreItem] = useState(null);
@@ -275,6 +280,11 @@ export default function MonitoringCenterPage({
     }
   }, []);
   const loadExclusions = useCallback(async (signal) => {
+    fetchMutedClients({ signal })
+      .then((rows) => {
+        if (!signal?.aborted) setMutedClients(Array.isArray(rows) ? rows : []);
+      })
+      .catch(() => {});
     try {
       const rows = await fetchSupervisionExclusions({ signal });
       if (signal?.aborted) return;
@@ -627,6 +637,12 @@ export default function MonitoringCenterPage({
   useEffect(() => {
     const unsubscribe = subscribeSupervisionAlertStream({
       onEvent: (payload) => {
+        // Entreprise mise en sourdine ou réactivée : ses alertes disparaissent ou reviennent.
+        if (payload?.type === "client_mute") {
+          loadActiveAlerts();
+          loadExclusions();
+          return;
+        }
         if (payload?.type !== "alert" || !payload.alert) return;
         applyAlertResult(payload);
         // Retour à la normale constaté par la supervision (pas un clic d'un technicien).
@@ -957,6 +973,21 @@ export default function MonitoringCenterPage({
           });
         }
         toast.success(pageCopy.ops?.toasts?.exclusionEnded || "Maintenance ended");
+        await loadExclusions();
+        await loadActiveAlerts();
+      } catch (err) {
+        toast.error(err?.message || pageCopy.ops?.toasts?.actionFailed || "Error");
+      }
+    },
+    [loadActiveAlerts, loadExclusions, pageCopy.ops?.toasts],
+  );
+
+  const handleUnmuteClient = useCallback(
+    async (row) => {
+      if (!row?.clientId) return;
+      try {
+        await updateClientAlertPolicy(row.clientId, { suspensionType: "none" });
+        toast.success(pageCopy.ops?.toasts?.clientUnmuted || "Alertes réactivées");
         await loadExclusions();
         await loadActiveAlerts();
       } catch (err) {
@@ -1493,7 +1524,7 @@ export default function MonitoringCenterPage({
                             view={triageView}
                             viewCounts={viewCounts}
                             onView={setTriageView}
-                            maintenanceCount={exclusions.length}
+                            maintenanceCount={exclusions.length + mutedClients.length}
                             maintenanceOpen={sidePanel === "maintenance"}
                             onToggleMaintenance={() => {
                               setSelectedItemId(null);
@@ -1579,6 +1610,8 @@ export default function MonitoringCenterPage({
                         ) : sidePanel === "maintenance" ? (
                           <SupervisionMaintenanceSidebar
                             exclusions={exclusions}
+                            mutedClients={mutedClients}
+                            onUnmuteClient={handleUnmuteClient}
                             localeTag={localeTag}
                             copy={pageCopy.ops?.maintenanceSidebar || {}}
                             onOpenDevice={onEquipmentOpen}

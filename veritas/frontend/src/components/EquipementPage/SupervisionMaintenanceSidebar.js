@@ -56,6 +56,9 @@ function matchesSearch(row, query) {
 
 export default function SupervisionMaintenanceSidebar({
   exclusions = [],
+  /** Entreprises dont toutes les alertes sont en sourdine. */
+  mutedClients = [],
+  onUnmuteClient,
   localeTag,
   copy = {},
   onOpenDevice,
@@ -126,6 +129,20 @@ export default function SupervisionMaintenanceSidebar({
     () => items.filter((row) => matchesSearch(row, search)),
     [items, search],
   );
+  const clientRows = useMemo(
+    () =>
+      (Array.isArray(mutedClients) ? mutedClients : [])
+        .filter((row) => row?.clientId)
+        .map((row) => ({
+          clientId: row.clientId,
+          clientName: String(row.clientName || "").trim(),
+          reason: String(row.suspensionReason || "").trim(),
+          excludedUntil: row.suspensionType === "temporary" ? row.suspendedUntil : null,
+        }))
+        .filter((row) => matchesSearch({ name: row.clientName, reason: row.reason }, search)),
+    [mutedClients, search],
+  );
+  const totalCount = items.length + (Array.isArray(mutedClients) ? mutedClients.length : 0);
 
   const title = copy.title || "Périphériques en maintenance";
   const indefinite = copy.indefinite || "Indéterminée";
@@ -140,7 +157,7 @@ export default function SupervisionMaintenanceSidebar({
           <span>{title}</span>
         </h3>
         <span className={styles.headerEnd}>
-          <span className={styles.count}>{items.length}</span>
+          <span className={styles.count}>{totalCount}</span>
           {onClose ? (
             <button
               type="button"
@@ -155,7 +172,7 @@ export default function SupervisionMaintenanceSidebar({
         </span>
       </header>
 
-      {items.length > 0 ? (
+      {totalCount > 0 ? (
         <div className={styles.searchBar}>
           <Icon icon="mdi:magnify" className={styles.searchIcon} aria-hidden />
           <input
@@ -180,7 +197,50 @@ export default function SupervisionMaintenanceSidebar({
         </div>
       ) : null}
 
-      {items.length === 0 ? (
+      {clientRows.length > 0 ? (
+        <section className={styles.mutedClients} aria-label={copy.mutedClientsTitle}>
+          <p className={styles.mutedClientsTitle}>
+            <Icon icon="mdi:bell-off-outline" aria-hidden />
+            {copy.mutedClientsTitle || "Entreprises en sourdine"}
+          </p>
+          <ul className={styles.list}>
+            {clientRows.map((row) => (
+              <li key={row.clientId} className={styles.item}>
+                <div className={styles.itemMainStatic}>
+                  <span className={styles.itemNameRow}>
+                    <span className={styles.familyIcon} aria-hidden>
+                      <Icon icon="mdi:domain" />
+                    </span>
+                    <span className={styles.itemName}>{row.clientName || `#${row.clientId}`}</span>
+                  </span>
+                  <span className={styles.itemScope}>
+                    {copy.mutedClientScope || "Toute l’entreprise"}
+                  </span>
+                  <span className={styles.itemUntil}>
+                    {row.excludedUntil
+                      ? interpolate(copy.until || "Jusqu’au {date}", {
+                          date: formatUntil(row.excludedUntil, localeTag, indefinite),
+                        })
+                      : indefinite}
+                  </span>
+                  {row.reason ? <span className={styles.itemReason}>{row.reason}</span> : null}
+                </div>
+                {typeof onUnmuteClient === "function" ? (
+                  <button
+                    type="button"
+                    className={styles.endBtn}
+                    onClick={() => onUnmuteClient(row)}
+                  >
+                    {copy.unmute || "Réactiver"}
+                  </button>
+                ) : null}
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
+
+      {items.length === 0 && clientRows.length > 0 ? null : items.length === 0 ? (
         <div className={styles.emptyWrap}>
           <MspEmptyState
             className={styles.emptyState}
