@@ -9,6 +9,8 @@ vi.mock("../utils/rmmSettings.js", () => ({ fetchRmmSettingsForAgent: vi.fn() })
 
 const fleet = await import("../utils/rmmFleetSync.js");
 const packages = await import("../utils/rmmAgentPackage.js");
+const msi = await import("../utils/msiVersion.js");
+const { buildFakeMsi } = await import("./fixtures/fakeMsi.ts");
 
 describe("synchro RMM du parc", () => {
   it("étale une synchro groupée selon la taille du parc, plafonnée à 15 min", () => {
@@ -83,7 +85,11 @@ describe("paquets d'agents", () => {
           ],
         }),
     );
-    fs.writeFileSync(path.join(root, "windows/dist/VeritasAgent-Windows-Setup.msi"), "msi");
+    // Old MSI copied without manifest.json, built when the agent was 1.0.13.
+    fs.writeFileSync(
+      path.join(root, "windows/dist/VeritasAgent-Windows-Setup.msi"),
+      buildFakeMsi({ agentVersion: "1.0.13.0", productVersion: "1.0.13.0" }),
+    );
     process.env.VERITAS_RMM_AGENT_ROOT = root;
   });
 
@@ -109,15 +115,28 @@ describe("paquets d'agents", () => {
     expect(packages.getLatestAgentVersion("macos", "x64")).toBeNull();
   });
 
-  it("garde l'ancien MSI Windows sans manifeste, à sa version d'origine", () => {
+  it("lit la vraie version d'un MSI sans manifeste au lieu d'annoncer 1.0.16", () => {
     const win = packages.getAgentPackage("windows", "x64");
-    expect(win?.version).toBe(packages.LEGACY_WINDOWS_INSTALLER_VERSION);
+    expect(win?.version).toBe("1.0.13");
+    expect(packages.getLatestAgentVersion("windows", "x64")).toBe("1.0.13");
     expect(win?.format).toBe("msi");
   });
 
   it("liste les paquets publiés", () => {
     const list = packages.listAgentPackages().map((p) => `${p.platform}/${p.arch}@${p.version}`);
-    expect(list).toEqual(["windows/x64@1.0.16", "linux/x64@1.2.0", "macos/arm64@1.2.0"]);
+    expect(list).toEqual(["windows/x64@1.0.13", "linux/x64@1.2.0", "macos/arm64@1.2.0"]);
+  });
+
+  it("met la version dans le nom du fichier téléchargé", () => {
+    const names = packages.listAgentPackages().map((p) => p.downloadName);
+    expect(names).toEqual([
+      "VeritasAgent-Windows-Setup-1.0.13.msi",
+      "VeritasAgent-linux-x64-1.2.0.tar.gz",
+      "VeritasAgent-macos-arm64-1.2.0.tar.gz",
+    ]);
+    expect(
+      packages.agentDownloadFilename({ file: "VeritasAgent-linux-x64-1.2.0.tar.gz", version: "1.2.0" }),
+    ).toBe("VeritasAgent-linux-x64-1.2.0.tar.gz");
   });
 
   it("compare les versions", () => {
@@ -134,5 +153,66 @@ describe("paquets d'agents", () => {
     expect(packages.normalizeArch("x86_64")).toBe("x64");
     expect(packages.normalizeArch("aarch64", "linux")).toBe("arm64");
     expect(packages.normalizeArch(null, "macos")).toBe("arm64");
+  });
+});
+
+describe("version lue dans le MSI", () => {
+  let root: string;
+  const previousRoot = process.env.VERITAS_RMM_AGENT_ROOT;
+  const msiPath = () => path.join(root, "windows/dist/VeritasAgent-Windows-Setup.msi");
+
+  beforeAll(() => {
+    root = fs.mkdtempSync(path.join(os.tmpdir(), "veritas-msi-"));
+    fs.mkdirSync(path.join(root, "windows/dist"), { recursive: true });
+    process.env.VERITAS_RMM_AGENT_ROOT = root;
+  });
+
+  afterAll(() => {
+    if (previousRoot === undefined) delete process.env.VERITAS_RMM_AGENT_ROOT;
+    else process.env.VERITAS_RMM_AGENT_ROOT = previousRoot;
+    fs.rmSync(root, { recursive: true, force: true });
+  });
+
+  it("prend la version de VeritasAgent.exe, sinon ProductVersion", () => {
+    expect(
+      msi.readMsiVersions(buildFakeMsi({ agentVersion: "1.2.0.0", productVersion: "1.1.0.0" })),
+    ).toEqual({ agentVersion: "1.2.0", productVersion: "1.1.0" });
+    expect(
+      msi.readMsiVersions(buildFakeMsi({ productVersion: "1.0.16.0" })),
+    ).toEqual({ agentVersion: null, productVersion: "1.0.16" });
+    expect(msi.readMsiVersions(Buffer.from("pas un msi"))).toBeNull();
+    expect(msi.normalizeMsiVersion("1.2.0.3")).toBe("1.2.0.3");
+  });
+
+  it("ignore un manifest.json resté d'un autre build", () => {
+    fs.writeFileSync(msiPath(), buildFakeMsi({ agentVersion: "1.0.13.0", productVersion: "1.0.13.0" }));
+    fs.writeFileSync(
+      path.join(root, "windows/dist/manifest.json"),
+      JSON.stringify({
+        packages: [
+          {
+            platform: "windows",
+            arch: "x64",
+            version: "1.2.0",
+            file: "VeritasAgent-Windows-Setup.msi",
+            sha256: "abc",
+            size: 49711363,
+          },
+        ],
+      }),
+    );
+    const win = packages.getAgentPackage("windows", "x64");
+    expect(win?.version).toBe("1.0.13");
+    expect(win?.size).toBe(fs.statSync(msiPath()).size);
+    expect(win?.sha256).toMatch(/^[0-9a-f]{64}$/);
+    fs.rmSync(path.join(root, "windows/dist/manifest.json"));
+  });
+
+  it("n'invente pas de version quand le MSI est illisible", () => {
+    fs.writeFileSync(msiPath(), "msi");
+    const win = packages.getAgentPackage("windows", "x64");
+    expect(win?.version).toBeNull();
+    expect(packages.getLatestAgentVersion("windows", "x64")).toBeNull();
+    expect(packages.agentDownloadFilename(win)).toBe("VeritasAgent-Windows-Setup.msi");
   });
 });

@@ -3,6 +3,7 @@ import fs from "fs";
 import path from "path";
 import { spawnSync } from "child_process";
 import { fileURLToPath } from "url";
+import { readMsiAgentVersion } from "./msiVersion.js";
 
 /**
  * RMM agent packages served to admins (install) and to agents (self-update).
@@ -18,7 +19,10 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const BACKEND_DIR = path.resolve(__dirname, "..");
 const VERITAS_ROOT = path.resolve(BACKEND_DIR, "..");
 
-/** Version of a legacy MSI shipped without manifest.json (builds before 1.1.0). */
+/**
+ * Former label of an MSI shipped without manifest.json. Not used to label packages any more: an MSI
+ * without manifest can hold any agent build (e.g. 1.0.13), so its version is read from the MSI itself.
+ */
 export const LEGACY_WINDOWS_INSTALLER_VERSION = "1.0.16";
 /** @deprecated use getLatestAgentVersion("windows") */
 export const WINDOWS_INSTALLER_VERSION = LEGACY_WINDOWS_INSTALLER_VERSION;
@@ -97,6 +101,7 @@ export function isAgentVersionOlderThan(current, latest) {
 
 const manifestCache = new Map(); // dir → { mtimeMs, packages }
 const hashCache = new Map(); // file → { mtimeMs, size, sha256 }
+const msiVersionCache = new Map(); // file → { mtimeMs, size, version }
 
 function readManifest(dir) {
   const file = path.join(dir, "manifest.json");
@@ -140,6 +145,16 @@ function sha256OfFile(filePath) {
   return hash;
 }
 
+/** Agent version an MSI really installs (read from its tables), cached per file state. */
+function msiVersionOfFile(filePath) {
+  const stat = fs.statSync(filePath);
+  const cached = msiVersionCache.get(filePath);
+  if (cached && cached.mtimeMs === stat.mtimeMs && cached.size === stat.size) return cached.version;
+  const version = readMsiAgentVersion(filePath);
+  msiVersionCache.set(filePath, { mtimeMs: stat.mtimeMs, size: stat.size, version });
+  return version;
+}
+
 function legacyWindowsMsiPath() {
   const root = resolveAgentsRoot();
   const candidates = [
@@ -167,11 +182,25 @@ export function getAgentPackage(platform, arch) {
   if (match) {
     const filePath = path.join(dir, match.file);
     if (!fs.existsSync(filePath)) return null;
+    const size = fs.statSync(filePath).size;
+    // A package copied without its manifest.json leaves the old entry behind: trust the file.
+    const manifestMatchesFile = !match.size || match.size === size;
+    let version = match.version;
+    if (match.format === "msi") {
+      const embedded = msiVersionOfFile(filePath);
+      if (embedded && embedded !== version) {
+        console.warn(
+          `[rmm] ${filePath}: manifest.json says ${version}, the MSI installs ${embedded} — serving it as ${embedded}`,
+        );
+        version = embedded;
+      }
+    }
     return {
       ...match,
+      version,
       path: filePath,
-      sha256: match.sha256 || sha256OfFile(filePath),
-      size: match.size || fs.statSync(filePath).size,
+      sha256: (manifestMatchesFile && match.sha256) || sha256OfFile(filePath),
+      size,
     };
   }
   if (plat === "windows") {
@@ -180,7 +209,8 @@ export function getAgentPackage(platform, arch) {
     return {
       platform: "windows",
       arch: "x64",
-      version: LEGACY_WINDOWS_INSTALLER_VERSION,
+      // null when unreadable: nothing is offered to agents rather than a made-up version.
+      version: msiVersionOfFile(legacy),
       format: "msi",
       file: WINDOWS_MSI_FILE,
       path: legacy,
@@ -189,6 +219,23 @@ export function getAgentPackage(platform, arch) {
     };
   }
   return null;
+}
+
+/**
+ * Name the browser saves the package under, with the agent version in it:
+ * VeritasAgent-Windows-Setup.msi → VeritasAgent-Windows-Setup-1.2.0.msi,
+ * VeritasAgent-linux-x64.tar.gz → VeritasAgent-linux-x64-1.2.0.tar.gz.
+ * Left unchanged when the file name already carries the version.
+ */
+export function agentDownloadFilename(pkg) {
+  const file = path.basename(String(pkg?.file || ""));
+  const version = String(pkg?.version || "")
+    .trim()
+    .replace(/^v/i, "")
+    .replace(/[^0-9A-Za-z.+-]/g, "");
+  if (!file || !version || file.includes(version)) return file;
+  const ext = file.toLowerCase().endsWith(".tar.gz") ? ".tar.gz" : path.extname(file);
+  return `${file.slice(0, file.length - ext.length)}-${version}${ext}`;
 }
 
 /** Latest published version for that platform/arch (null = nothing to offer, never ask agents to update). */
@@ -215,6 +262,7 @@ export function listAgentPackages() {
             version: pkg.version,
             format: pkg.format,
             file: pkg.file,
+            downloadName: agentDownloadFilename(pkg),
             sha256: pkg.sha256,
             size: pkg.size,
           });
@@ -236,12 +284,14 @@ export function streamAgentPackage(res, pkg, { forAgentUpdate = false } = {}) {
   }
   res.setHeader("Content-Type", pkg.format === "msi" ? "application/x-msi" : "application/gzip");
   res.setHeader("Content-Length", String(pkg.size));
-  res.setHeader("X-Veritas-Agent-Version", pkg.version);
-  res.setHeader("X-Veritas-Installer-Version", pkg.version);
+  if (pkg.version) {
+    res.setHeader("X-Veritas-Agent-Version", pkg.version);
+    res.setHeader("X-Veritas-Installer-Version", pkg.version);
+  }
   res.setHeader("X-Veritas-Sha256", pkg.sha256);
   res.setHeader("Cache-Control", "no-store");
   if (forAgentUpdate) res.setHeader("X-Veritas-Agent-Update", "1");
-  res.setHeader("Content-Disposition", `attachment; filename="${pkg.file}"`);
+  res.setHeader("Content-Disposition", `attachment; filename="${agentDownloadFilename(pkg)}"`);
   const stream = fs.createReadStream(pkg.path);
   stream.on("error", (err) => {
     if (!res.headersSent) {
