@@ -70,6 +70,7 @@ import {
   syncFreshness,
 } from "./supervisionViews";
 import SupervisionNewAlertPopup from "./SupervisionNewAlertPopup";
+import { useSupervisionAlertSound } from "./useSupervisionAlertSound";
 
 /** File rafraîchie toutes les 30 s en plus du flux temps réel (écran TV sans interaction). */
 const QUEUE_REFRESH_MS = 30000;
@@ -123,6 +124,13 @@ export default function MonitoringCenterPage({
   const [fleetSyncCancelling, setFleetSyncCancelling] = useState(false);
   const [syncStatus, setSyncStatus] = useState(null);
   const [arrivals, setArrivals] = useState([]);
+  const {
+    enabled: soundEnabled,
+    blocked: soundBlocked,
+    play: playAlertSound,
+    toggle: toggleAlertSound,
+    preview: previewAlertSound,
+  } = useSupervisionAlertSound();
   const [nowMs, setNowMs] = useState(() => Date.now());
   const knownQueueIdsRef = useRef(null);
   const queueLoadedRef = useRef(false);
@@ -280,7 +288,9 @@ export default function MonitoringCenterPage({
       ...arrived.map((item) => ({ key: `${item.id}:${at}`, item, at })),
       ...prev,
     ]);
-  }, [visibleQueue]);
+    // Le son accompagne la popup ; une rafale ne le joue qu'une fois.
+    playAlertSound();
+  }, [visibleQueue, playAlertSound]);
   // La carte joue son animation de sortie avant d'être retirée.
   const dismissArrival = useCallback((key) => {
     setArrivals((prev) =>
@@ -1257,6 +1267,29 @@ export default function MonitoringCenterPage({
           </button>
         </SmartTooltip>
       ) : null}
+      {soundEnabled && soundBlocked ? (
+        // Le navigateur bloque le son tant que personne n'a cliqué : un clic ici le débloque.
+        <button
+          type="button"
+          className={`${styles.pollerChip} ${styles.soundUnlock}`}
+          onClick={previewAlertSound}
+        >
+          <Icon icon="mdi:volume-off" aria-hidden />
+          <span className={styles.pollerChipLabel}>{n2.sound?.unlock || "Enable sound"}</span>
+        </button>
+      ) : (
+        <SmartTooltip content={soundEnabled ? n2.sound?.on : n2.sound?.off}>
+          <button
+            type="button"
+            className={`${kit.btnSquare} ${kit.btnSquareSecondary}`}
+            onClick={toggleAlertSound}
+            aria-pressed={soundEnabled}
+            aria-label={soundEnabled ? n2.sound?.on : n2.sound?.off}
+          >
+            <Icon icon={soundEnabled ? "mdi:volume-high" : "mdi:volume-off"} aria-hidden />
+          </button>
+        </SmartTooltip>
+      )}
       {checkmkIntegrationEnabled && syncStatus ? (
         <SmartTooltip
           content={pollerTooltip}
