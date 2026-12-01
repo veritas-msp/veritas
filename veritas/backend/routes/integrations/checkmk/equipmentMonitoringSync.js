@@ -351,6 +351,12 @@ function asCheckmkList(raw) {
   return [];
 }
 
+/**
+ * @param {any} monitoringData
+ * @param {any} lastSyncedAt
+ * @param {any} [hostDetails]
+ * @param {{ liveOnly?: boolean, ignoreDowntime?: boolean }} [options]
+ */
 export function computeMonitoringSummary(
   monitoringData,
   lastSyncedAt,
@@ -550,6 +556,8 @@ export function computeMonitoringSummary(
  * Host DOWN is returned separately when no service rows explain the outage.
  * Checkmk downtimes are planned maintenance: a host in downtime has nothing failing,
  * and a service in downtime is left out.
+ * @param {any} monitoringData
+ * @param {any} [hostDetails]
  */
 export function listLiveFailingServices(monitoringData, hostDetails = null) {
   const servicesRaw = monitoringData?.services?.services ?? monitoringData?.services;

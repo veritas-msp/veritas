@@ -13,13 +13,14 @@ const SECTOR = 512;
 function msiTableStreamName(table: string): string {
   let out = String.fromCharCode(0x4840);
   for (let i = 0; i < table.length;) {
-    const a = NAME_CHARS.indexOf(table[i]);
-    const b = i + 1 < table.length ? NAME_CHARS.indexOf(table[i + 1]) : -1;
+    const ch = table.charAt(i);
+    const a = NAME_CHARS.indexOf(ch);
+    const b = i + 1 < table.length ? NAME_CHARS.indexOf(table.charAt(i + 1)) : -1;
     if (a >= 0 && b >= 0) {
       out += String.fromCharCode(0x3800 + a + (b << 6));
       i += 2;
     } else {
-      out += a >= 0 ? String.fromCharCode(0x4800 + a) : table[i];
+      out += a >= 0 ? String.fromCharCode(0x4800 + a) : ch;
       i += 1;
     }
   }
@@ -84,7 +85,15 @@ function buildCfb(streams: Array<{ name: string; data: Buffer }>): Buffer {
   };
   entry(0, "Root Entry", 5, END, 0, FREE, streams.length ? 1 : FREE);
   streams.forEach((s, i) =>
-    entry(i + 1, s.name, 2, starts[i], s.data.length, i + 1 < streams.length ? i + 2 : FREE, FREE),
+    entry(
+      i + 1,
+      s.name,
+      2,
+      starts[i] ?? END,
+      s.data.length,
+      i + 1 < streams.length ? i + 2 : FREE,
+      FREE,
+    ),
   );
 
   const data = streams.map((s) => {
@@ -119,9 +128,10 @@ export function buildFakeMsi({
   const table = (rows: Cell[][]) => {
     if (!rows.length) return Buffer.alloc(0);
     const parts: Buffer[] = [];
-    for (let c = 0; c < rows[0].length; c += 1) {
+    for (let c = 0; c < (rows[0]?.length ?? 0); c += 1) {
       for (const row of rows) {
         const cell = row[c];
+        if (!cell) continue;
         if ("str" in cell) {
           const b = Buffer.alloc(2);
           b.writeUInt16LE(cell.str === "" ? 0 : ref(cell.str));
