@@ -645,6 +645,16 @@
   flex-direction: column;
 }
 
+/* One line per solution ("Veeam Backup & Replication" stacked over four lines otherwise);
+   the full name stays in the title tooltip. */
+.solutionText > .cellName,
+.solutionText > .cellSub {
+  display: block;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
 .chip {
   display: inline-flex;
   align-items: center;
@@ -1161,4 +1171,24 @@
 :global(body.dark) .paginationBar {
   background: var(--msp-surface-2, #152035);
   border-top-color: var(--msp-border, #2a3a55);
+}
+
+/* Campaigns list: the name and type carry the meaning, give them the room
+   (equal columns cut "[Client] MFA rollout" after a dozen characters). */
+.colWideName {
+  width: 26%;
+}
+
+.colWideType {
+  width: 17%;
+}
+
+.colSolution {
+  width: 22%;
+}
+
+td.cellName {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }

@@ -589,3 +589,21 @@
 .sortableHeader:hover {
   color: var(--msp-muted, #5c6b82);
 }
+
+/* No MFA method: say it in words, not only with a red cross. */
+.noMfa {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.15rem 0.45rem;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 650;
+  color: light-dark(#b91c1c, #fca5a5);
+  background: color-mix(in srgb, #ef4444 12%, transparent);
+  white-space: nowrap;
+}
+
+.noMfa svg {
+  font-size: 0.85rem;
+}

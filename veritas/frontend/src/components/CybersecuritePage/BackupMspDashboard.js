@@ -22,6 +22,7 @@ import CyberBulkBar from "./CyberBulkBar";
 import { fleetRowKey, useCyberBulkSelection } from "./useCyberBulkSelection";
 import layout from "../EnterprisesPage/EnterprisesPage.module.css";
 import styles from "./AntivirusMspDashboard.module.css";
+import MspSolutionCell from "./MspSolutionCell";
 import {
   buildBackupFleetFromClients,
   buildBackupInstanceDetailPayload,
@@ -54,28 +55,6 @@ async function fetchCheckmkLastSync() {
   if (!res.ok) return null;
   const data = await res.json().catch(() => ({}));
   return data.lastSync || null;
-}
-
-function SolutionCell({ label, subtitle, image, icon }) {
-  return (
-    <div className={styles.solutionCell}>
-      {image ? (
-        <img src={image} alt="" className={styles.solutionLogo} />
-      ) : icon ? (
-        <Icon icon={icon} className={styles.solutionLogoIcon} aria-hidden />
-      ) : null}
-      <div className={styles.solutionText}>
-        <span className={styles.cellName} title={label}>
-          {label}
-        </span>
-        {subtitle ? (
-          <span className={styles.cellSub} title={subtitle}>
-            {subtitle}
-          </span>
-        ) : null}
-      </div>
-    </div>
-  );
 }
 
 function InstanceTableRow({ row, selected, selectLabel, onToggleSelect, onOpen }) {
@@ -121,7 +100,7 @@ function InstanceTableRow({ row, selected, selectLabel, onToggleSelect, onOpen }
         </span>
       </td>
       <td>
-        <SolutionCell
+        <MspSolutionCell
           label={row.providerName || row.logiciel || "-"}
           subtitle={row.version || null}
           image={row.providerImage}
@@ -437,6 +416,7 @@ export default function BackupMspDashboard({
                             onSort={handleSort}
                           />
                           <SortableHeader
+                            className={styles.colSolution}
                             buttonClassName={styles.thBtn}
                             column="providerName"
                             label={msp.table.solution}

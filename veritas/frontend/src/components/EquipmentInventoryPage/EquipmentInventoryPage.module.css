@@ -462,6 +462,18 @@
   overflow: auto;
 }
 
+/* The shared list wrapper (dataTableWrap) hides horizontal overflow and fixes column widths.
+   That suits narrow lists, but the inventory shows up to 15 columns: without this, the last
+   columns (supervision, 30 days, actions) were cut off and unreachable. */
+.tableScroll.tableScroll :global([class*="scrollViewport"]) {
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+
+.tableScroll.tableScroll :global([class*="scrollViewport"]) > table {
+  table-layout: auto;
+}
+
 .table {
   width: 100%;
   border-collapse: collapse;
