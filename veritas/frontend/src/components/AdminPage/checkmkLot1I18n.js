@@ -3,8 +3,17 @@ const COPY = {
   fr: {
     sections: {
       realtime: { label: "Temps réel", description: "Webhook de notification" },
+      sync: { label: "Synchronisation", description: "Webhook et synchro de secours" },
       mapping: { label: "Mapping", description: "Rapprocher hôtes et équipements" },
     },
+    backupTitle: "Synchro de secours",
+    backupDesc:
+      "Relit régulièrement tout le parc dans Checkmk. Elle rattrape un appel webhook perdu, un hôte oublié dans la règle de notification, détecte une synchro cassée et alimente les rapports.",
+    backupWithWebhook: "Le webhook est actif : 60 min suffisent pour la synchro de secours.",
+    backupWithoutWebhook:
+      "Sans webhook, c'est la seule source des alertes : choisissez un intervalle court (5 à 15 min).",
+    backupBumped: "Synchro de secours passée à 60 min — cliquez sur Enregistrer pour l'appliquer.",
+    suspendTitle: "Suspendre",
     realtimeTitle: "Alertes en temps réel",
     realtimeDesc:
       "Checkmk prévient Veritas dès qu’un hôte ou un service change d’état. Veritas relit alors uniquement cet hôte et met à jour le centre de supervision en quelques secondes, sans attendre la prochaine synchronisation.",
@@ -83,8 +92,17 @@ const COPY = {
   en: {
     sections: {
       realtime: { label: "Real time", description: "Notification webhook" },
+      sync: { label: "Sync", description: "Webhook and backup sync" },
       mapping: { label: "Mapping", description: "Match hosts and devices" },
     },
+    backupTitle: "Backup sync",
+    backupDesc:
+      "Regularly reads the whole fleet from Checkmk. It catches a lost webhook call or a host missing from the notification rule, detects a broken sync and feeds the reports.",
+    backupWithWebhook: "The webhook is on: 60 min is enough for the backup sync.",
+    backupWithoutWebhook:
+      "Without the webhook, this is the only source of alerts: pick a short interval (5 to 15 min).",
+    backupBumped: "Backup sync set to 60 min — click Save to apply it.",
+    suspendTitle: "Suspend",
     realtimeTitle: "Real-time alerts",
     realtimeDesc:
       "Checkmk notifies Veritas as soon as a host or service changes state. Veritas then reads only that host and updates the supervision centre within seconds, without waiting for the next sync.",
@@ -161,6 +179,7 @@ const COPY = {
   de: {
     sections: {
       realtime: { label: "Echtzeit", description: "Benachrichtigungs-Webhook" },
+      sync: { label: "Synchronisation", description: "Webhook und Ersatz-Sync" },
       mapping: { label: "Zuordnung", description: "Hosts und Geräte abgleichen" },
     },
     realtimeTitle: "Echtzeit-Alarme",
@@ -219,6 +238,7 @@ const COPY = {
   it: {
     sections: {
       realtime: { label: "Tempo reale", description: "Webhook di notifica" },
+      sync: { label: "Sincronizzazione", description: "Webhook e sync di riserva" },
       mapping: { label: "Mappatura", description: "Abbinare host e dispositivi" },
     },
     realtimeTitle: "Avvisi in tempo reale",
@@ -277,6 +297,7 @@ const COPY = {
   es: {
     sections: {
       realtime: { label: "Tiempo real", description: "Webhook de notificación" },
+      sync: { label: "Sincronización", description: "Webhook y sincronización de respaldo" },
       mapping: { label: "Mapeo", description: "Emparejar hosts y equipos" },
     },
     realtimeTitle: "Alertas en tiempo real",

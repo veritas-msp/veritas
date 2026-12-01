@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Icon } from "@iconify/react";
 import {
   checkmkWebhookUrl,
@@ -42,7 +42,9 @@ function formatWhen(value) {
   return date.toLocaleString(undefined, { dateStyle: "short", timeStyle: "medium" });
 }
 
-export default function CheckmkRealtimeSection({ copy }) {
+export default function CheckmkRealtimeSection({ copy, onEnabledChange }) {
+  const onEnabledRef = useRef(onEnabledChange);
+  onEnabledRef.current = onEnabledChange;
   const [settings, setSettings] = useState(null);
   const [testResult, setTestResult] = useState(null);
   const [testing, setTesting] = useState(false);
@@ -55,7 +57,11 @@ export default function CheckmkRealtimeSection({ copy }) {
     let alive = true;
     const load = () =>
       fetchCheckmkWebhookSettings()
-        .then((data) => alive && setSettings(data))
+        .then((data) => {
+          if (!alive) return;
+          setSettings(data);
+          onEnabledRef.current?.(Boolean(data?.enabled), { initial: true });
+        })
         .catch(() => alive && showError(copy.loadError));
     load();
     // « Dernier appel reçu » se met à jour pendant qu'on teste depuis Checkmk.
@@ -104,6 +110,7 @@ export default function CheckmkRealtimeSection({ copy }) {
       });
       setSettings(next);
       if (next.secret) setFreshSecret(next.secret);
+      if ("enabled" in patch) onEnabledRef.current?.(Boolean(next.enabled), { initial: false });
       showSuccess(copy.saved);
     } catch (err) {
       showError(err.message);

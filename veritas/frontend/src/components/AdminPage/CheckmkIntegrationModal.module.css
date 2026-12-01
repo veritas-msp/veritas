@@ -329,3 +329,32 @@
   background: rgba(255, 255, 255, 0.03);
   border-color: rgba(255, 255, 255, 0.08);
 }
+
+/* Section Synchronisation : la synchro de secours suit le webhook dans la même page. */
+.subSectionHead {
+  margin-top: 1.75rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--msp-border-light, #eef2f7);
+}
+
+.backupAdvice {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0.6rem 0.8rem;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--msp-accent, #2b5fab) 8%, var(--msp-surface, #fff));
+  color: var(--msp-text, #0f1c2e);
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
+.subTitle {
+  margin: 0.75rem 0 0;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--msp-muted, #5c6b82);
+}
