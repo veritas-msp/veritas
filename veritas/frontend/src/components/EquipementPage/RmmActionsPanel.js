@@ -124,6 +124,68 @@ function useJobRunner(agentId, copy) {
   );
 }
 
+/** Value a column sorts on: its sortValue, or the raw field. Empty values sort last. */
+function sortValueOf(column, row) {
+  const value = column.sortValue ? column.sortValue(row) : row[column.key];
+  return value == null || value === "" ? null : value;
+}
+
+const textCollator = new Intl.Collator(undefined, { numeric: true, sensitivity: "base" });
+
+/**
+ * The shared table with clickable headers: a click sorts by that column, a second click
+ * reverses. Numbers start from the biggest, text from A. Columns with sortable: false
+ * (actions) stay fixed.
+ */
+function SortableTable({ columns, rows, defaultSort, ...rest }) {
+  const [sort, setSort] = useState(defaultSort || { key: columns[0]?.key, dir: "asc" });
+  const sortedRows = useMemo(() => {
+    const column = columns.find((c) => c.key === sort.key);
+    if (!column) return rows;
+    const factor = sort.dir === "asc" ? 1 : -1;
+    return [...rows].sort((a, b) => {
+      const va = sortValueOf(column, a);
+      const vb = sortValueOf(column, b);
+      if (va == null || vb == null) return va == null ? (vb == null ? 0 : 1) : -1;
+      if (typeof va === "number" && typeof vb === "number") return (va - vb) * factor;
+      return textCollator.compare(String(va), String(vb)) * factor;
+    });
+  }, [columns, rows, sort]);
+
+  const toggle = (column) =>
+    setSort((prev) => {
+      if (prev.key === column.key)
+        return { key: column.key, dir: prev.dir === "asc" ? "desc" : "asc" };
+      const sample = rows.map((row) => sortValueOf(column, row)).find((v) => v != null);
+      return { key: column.key, dir: typeof sample === "number" ? "desc" : "asc" };
+    });
+
+  const sortableColumns = columns.map((column) =>
+    column.sortable === false || !column.label
+      ? column
+      : {
+          ...column,
+          sortable: true,
+          onSort: () => toggle(column),
+          sortIndicator: (
+            <Icon
+              icon={
+                sort.key !== column.key
+                  ? "mdi:unfold-more-horizontal"
+                  : sort.dir === "asc"
+                    ? "mdi:chevron-up"
+                    : "mdi:chevron-down"
+              }
+              className={sort.key === column.key ? styles.sortActive : styles.sortIdle}
+              aria-hidden
+            />
+          ),
+        },
+  );
+
+  return <Table columns={sortableColumns} rows={sortedRows} {...rest} />;
+}
+
 function JobOutput({ job, copy }) {
   if (!job) return null;
   const running = !FINAL.has(job.status);
@@ -196,7 +258,250 @@ function EmptyState({ icon, text, children }) {
 
 // ---------- Scripts ----------
 
-function ScriptsTab({ copy, platform, canAct, runJob, account, hostname }) {
+/** "1 min 05", "42 s": how long a script has been running or took. */
+function formatElapsed(totalSeconds, copy) {
+  const s = Math.max(0, Math.round(totalSeconds));
+  if (s < 60) return interpolate(copy.common.seconds, { n: s });
+  const m = Math.floor(s / 60);
+  if (s % 60 === 0) return interpolate(copy.runs.minutesOnly, { m });
+  const rest = String(s % 60).padStart(2, "0");
+  return interpolate(copy.runs.minutes, { m, s: rest });
+}
+
+/** Where a script run stands, in words, plus the progress bar to draw. */
+function describeRun(job, now, copy) {
+  if (job.status === "queued") return { text: copy.runs.waiting, bar: "indeterminate" };
+  if (job.status === "sent" && !job.started_at) {
+    return { text: copy.runs.sent, bar: "indeterminate" };
+  }
+  if (job.status === "sent") {
+    const elapsed = (now - new Date(job.started_at).getTime()) / 1000;
+    const limit = Number(job.timeout_seconds) || 0;
+    return {
+      text: interpolate(copy.runs.runningFor, { t: formatElapsed(elapsed, copy) }),
+      hint: limit ? interpolate(copy.runs.maxTime, { t: formatElapsed(limit, copy) }) : null,
+      bar: limit ? Math.min(98, (elapsed / limit) * 100) : "indeterminate",
+    };
+  }
+  const took = durationSeconds(job);
+  if (job.status === "succeeded") {
+    return {
+      text:
+        took != null
+          ? interpolate(copy.runs.doneIn, { t: formatElapsed(took, copy) })
+          : copy.status.succeeded,
+    };
+  }
+  if (job.status === "failed" && job.exit_code != null) {
+    return { text: interpolate(copy.runs.failedCode, { code: job.exit_code }) };
+  }
+  return { text: copy.status[job.status] || job.status };
+}
+
+function ScriptCodeModal({ script, copy, onClose }) {
+  const copyCode = async () => {
+    try {
+      await navigator.clipboard.writeText(script.body || "");
+      toast.success(copy.library.copied);
+    } catch {
+      toast.error(copy.toast.error);
+    }
+  };
+  return (
+    <Modal
+      open={Boolean(script)}
+      onClose={onClose}
+      title={script?.name}
+      subtitle={script?.description || undefined}
+      icon="mdi:script-text-outline"
+      width="1100px"
+    >
+      {script ? (
+        <div className={styles.codeView}>
+          <div className={styles.previewHead}>
+            <Badge variant="muted">{script.shell}</Badge>
+            <span className={styles.muted}>
+              {interpolate(copy.library.timeout, { n: script.timeout_seconds })}
+            </span>
+            <span className={styles.toolbarSpacer} />
+            <Btn size="sm" variant="secondary" icon="mdi:content-copy" onClick={copyCode}>
+              {copy.library.copy}
+            </Btn>
+          </div>
+          <pre className={`${styles.pre} ${styles.preCodeLarge}`}>{script.body}</pre>
+        </div>
+      ) : null}
+    </Modal>
+  );
+}
+
+/**
+ * Scripts launched on this machine: live state (waiting, running for…, progress against the
+ * time limit) and their output as soon as they end. Refreshes on its own while one runs.
+ */
+function ScriptRuns({ agentId, copy, locale, refreshKey, focusId, onFocus, limit = 15 }) {
+  const [runs, setRuns] = useState(null);
+  const [details, setDetails] = useState({});
+  const [now, setNow] = useState(() => Date.now());
+  const fetchedFinal = useRef(new Set());
+
+  const load = useCallback(async () => {
+    try {
+      setRuns(await fetchRmmJobs(agentId, { limit, kinds: ["script"] }));
+    } catch {
+      setRuns((prev) => prev || []);
+    }
+  }, [agentId, limit]);
+
+  useEffect(() => {
+    load();
+  }, [load, refreshKey]);
+
+  const anyActive = Boolean(runs?.some((j) => !FINAL.has(j.status)));
+  useEffect(() => {
+    if (!anyActive) return undefined;
+    const poll = setInterval(load, 2500);
+    const tick = setInterval(() => setNow(Date.now()), 1000);
+    return () => {
+      clearInterval(poll);
+      clearInterval(tick);
+    };
+  }, [anyActive, load]);
+
+  // The open run's output: fetched once it has ended (the list does not carry it).
+  const focused = runs?.find((j) => j.id === focusId) || null;
+  useEffect(() => {
+    if (!focused || !FINAL.has(focused.status) || fetchedFinal.current.has(focused.id)) return;
+    fetchedFinal.current.add(focused.id);
+    fetchRmmJob(focused.id)
+      .then((job) => setDetails((prev) => ({ ...prev, [job.id]: job })))
+      .catch(() => fetchedFinal.current.delete(focused.id));
+  }, [focused]);
+
+  const cancel = async (job) => {
+    try {
+      await cancelRmmJob(job.id);
+      toast.info(copy.toast.cancelled);
+      load();
+    } catch (err) {
+      toast.error(err.message);
+    }
+  };
+
+  return (
+    <section className={styles.runs} aria-label={copy.runs.title}>
+      <div className={styles.runsHead}>
+        <h4 className={styles.sectionTitle}>{copy.runs.title}</h4>
+        <BtnIcon icon="mdi:refresh" title={copy.history.refresh} onClick={load} />
+      </div>
+      {runs && runs.length === 0 ? <p className={styles.muted}>{copy.runs.empty}</p> : null}
+      <ul className={styles.runList}>
+        {(runs || []).map((job) => {
+          const state = describeRun(job, now, copy);
+          const active = !FINAL.has(job.status);
+          const open = job.id === focusId;
+          const detail = details[job.id];
+          const indeterminate = state.bar === "indeterminate";
+          return (
+            <li key={job.id} className={`${styles.run} ${open ? styles.runOpen : ""}`.trim()}>
+              <button
+                type="button"
+                className={styles.runMain}
+                onClick={() => onFocus(open ? null : job.id)}
+                aria-expanded={open}
+              >
+                <span className={styles.runTop}>
+                  <Badge variant={STATUS_VARIANT[job.status] || "default"}>
+                    {active ? (
+                      <Icon icon="mdi:loading" className={styles.spin} aria-hidden />
+                    ) : null}
+                    {copy.status[job.status] || job.status}
+                  </Badge>
+                  <strong className={styles.runName}>{job.payload?.name || job.label}</strong>
+                  <span className={styles.runWhen}>
+                    {formatDate(job.created_at, locale)}
+                    {job.created_by_name ? ` · ${job.created_by_name}` : ""}
+                  </span>
+                  <Icon
+                    icon={open ? "mdi:chevron-up" : "mdi:chevron-down"}
+                    className={styles.runChevron}
+                    aria-hidden
+                  />
+                </span>
+                <span className={styles.runState}>
+                  {state.text}
+                  {state.hint ? <span className={styles.muted}> · {state.hint}</span> : null}
+                </span>
+                {state.bar != null ? (
+                  <span
+                    className={`${styles.runBar} ${indeterminate ? styles.runBarIndeterminate : ""}`.trim()}
+                    role="progressbar"
+                    aria-label={state.text}
+                    aria-valuenow={indeterminate ? undefined : Math.round(Number(state.bar))}
+                  >
+                    <span
+                      className={styles.runBarFill}
+                      style={indeterminate ? undefined : { width: `${state.bar}%` }}
+                    />
+                  </span>
+                ) : null}
+              </button>
+              {job.status === "queued" ? (
+                <div className={styles.runActions}>
+                  <Btn size="sm" variant="secondary" onClick={() => cancel(job)}>
+                    {copy.runs.cancel}
+                  </Btn>
+                </div>
+              ) : null}
+              {open ? (
+                <div className={styles.runOutput}>
+                  {active ? (
+                    <p className={styles.runningLine}>
+                      <Icon icon="mdi:loading" className={styles.spin} aria-hidden />
+                      {copy.runs.outputLater}
+                    </p>
+                  ) : !detail ? (
+                    <p className={styles.runningLine}>
+                      <Icon icon="mdi:loading" className={styles.spin} aria-hidden />
+                      {copy.runs.outputLoading}
+                    </p>
+                  ) : (
+                    <>
+                      {detail.error && detail.status !== "succeeded" ? (
+                        <p className={styles.errorLine}>{detail.error}</p>
+                      ) : null}
+                      <pre className={styles.pre}>
+                        {detail.output?.trim() || copy.history.noOutput}
+                      </pre>
+                    </>
+                  )}
+                </div>
+              ) : null}
+            </li>
+          );
+        })}
+      </ul>
+    </section>
+  );
+}
+
+/** Every script run on this machine, succeeded or failed, with its output one click away. */
+function ScriptResultsTab({ copy, locale, agentId, refreshKey }) {
+  const [focusId, setFocusId] = useState(null);
+  return (
+    <ScriptRuns
+      agentId={agentId}
+      copy={copy}
+      locale={locale}
+      refreshKey={refreshKey}
+      focusId={focusId}
+      onFocus={setFocusId}
+      limit={50}
+    />
+  );
+}
+
+function ScriptsTab({ copy, locale, platform, canAct, agentId, onJobCreated, account, hostname }) {
   const [scripts, setScripts] = useState([]);
   const [mode, setMode] = useState("library");
   const [scriptId, setScriptId] = useState("");
@@ -204,8 +509,10 @@ function ScriptsTab({ copy, platform, canAct, runJob, account, hostname }) {
   const [body, setBody] = useState("");
   const [timeoutSeconds, setTimeoutSeconds] = useState(300);
   const [confirming, setConfirming] = useState(false);
-  const [job, setJob] = useState(null);
-  const [busy, setBusy] = useState(false);
+  const [launching, setLaunching] = useState(false);
+  const [viewing, setViewing] = useState(null);
+  const [runsKey, setRunsKey] = useState(0);
+  const [focusId, setFocusId] = useState(null);
 
   useEffect(() => {
     fetchRmmScripts()
@@ -218,7 +525,7 @@ function ScriptsTab({ copy, platform, canAct, runJob, account, hostname }) {
   const [filter, setFilter] = useState("");
   const selected = scripts.find((s) => s.id === scriptId) || null;
   const canRun =
-    canAct && !busy && (mode === "library" ? Boolean(selected) : body.trim().length > 0);
+    canAct && !launching && (mode === "library" ? Boolean(selected) : body.trim().length > 0);
   const visibleScripts = useMemo(() => {
     const q = filter.trim().toLowerCase();
     return scripts.filter(
@@ -226,17 +533,24 @@ function ScriptsTab({ copy, platform, canAct, runJob, account, hostname }) {
     );
   }, [scripts, filter]);
 
+  // Launch, then hand over to the run list: several scripts can run side by side.
   const run = async () => {
     setConfirming(false);
-    setBusy(true);
-    setJob({ status: "queued", label: mode === "library" ? selected?.name : `Script ${shell}` });
+    setLaunching(true);
     const payload =
       mode === "library"
-        ? { scriptId: selected.id }
+        ? { scriptId: selected.id, name: selected.name }
         : { shell, body, timeoutSeconds: Number(timeoutSeconds) || 300 };
-    const result = await runJob("script", payload, { quiet: true });
-    setJob(result);
-    setBusy(false);
+    try {
+      const job = await createRmmJob(agentId, "script", payload);
+      setFocusId(job?.id || null);
+      setRunsKey((k) => k + 1);
+      onJobCreated?.();
+    } catch (err) {
+      toast.error(err.message || copy.toast.error);
+    } finally {
+      setLaunching(false);
+    }
   };
 
   return (
@@ -260,94 +574,120 @@ function ScriptsTab({ copy, platform, canAct, runJob, account, hostname }) {
         </div>
         <span className={styles.toolbarSpacer} />
         <Btn icon="mdi:play" disabled={!canRun} onClick={() => setConfirming(true)}>
+          {launching ? <Icon icon="mdi:loading" className={styles.spin} /> : null}
           {copy.scripts.run}
         </Btn>
       </div>
-      {mode === "library" ? (
-        scripts.length === 0 ? (
-          <EmptyState icon="mdi:script-text-outline" text={copy.scripts.noScript} />
-        ) : (
-          <div className={styles.library}>
-            <div className={styles.libraryList}>
-              <SearchBox value={filter} onChange={setFilter} placeholder={copy.library.search} />
-              <ul className={styles.scriptList}>
-                {visibleScripts.map((s) => (
-                  <li key={s.id}>
-                    <button
-                      type="button"
-                      className={`${styles.scriptItem} ${s.id === scriptId ? styles.scriptItemActive : ""}`}
-                      onClick={() => setScriptId(s.id)}
-                    >
-                      <span className={styles.scriptItemName}>{s.name}</span>
-                      {s.description ? (
-                        <span className={styles.scriptItemDesc}>{s.description}</span>
-                      ) : null}
-                    </button>
-                  </li>
-                ))}
-                {visibleScripts.length === 0 ? (
-                  <li className={styles.muted}>{copy.library.empty}</li>
-                ) : null}
-              </ul>
-            </div>
-            <div className={styles.libraryPreview}>
-              {selected ? (
-                <>
-                  <div className={styles.previewHead}>
-                    <strong>{selected.name}</strong>
-                    <Badge variant="muted">{selected.shell}</Badge>
-                    <span className={styles.muted}>
-                      {interpolate(copy.library.timeout, { n: selected.timeout_seconds })}
-                    </span>
-                  </div>
-                  {selected.description ? (
-                    <p className={styles.muted}>{selected.description}</p>
+      <div className={styles.library}>
+        {mode === "library" ? (
+          <div className={styles.libraryList}>
+            {scripts.length === 0 ? (
+              <EmptyState icon="mdi:script-text-outline" text={copy.scripts.noScript} />
+            ) : (
+              <>
+                <SearchBox value={filter} onChange={setFilter} placeholder={copy.library.search} />
+                <ul className={styles.scriptList}>
+                  {visibleScripts.map((s) => (
+                    <li key={s.id} className={styles.scriptRow}>
+                      <button
+                        type="button"
+                        className={`${styles.scriptItem} ${s.id === scriptId ? styles.scriptItemActive : ""}`}
+                        onClick={() => setScriptId(s.id)}
+                      >
+                        <span className={styles.scriptItemName}>{s.name}</span>
+                        {s.description ? (
+                          <span className={styles.scriptItemDesc}>{s.description}</span>
+                        ) : null}
+                      </button>
+                      <button
+                        type="button"
+                        className={styles.scriptView}
+                        onClick={() => setViewing(s)}
+                        title={copy.library.view}
+                        aria-label={`${copy.library.view} : ${s.name}`}
+                      >
+                        <Icon icon="mdi:magnify" aria-hidden />
+                      </button>
+                    </li>
+                  ))}
+                  {visibleScripts.length === 0 ? (
+                    <li className={styles.muted}>{copy.library.empty}</li>
                   ) : null}
-                  <pre className={`${styles.pre} ${styles.preCode}`}>{selected.body}</pre>
-                </>
-              ) : (
-                <EmptyState icon="mdi:cursor-default-click-outline" text={copy.library.pick} />
-              )}
-            </div>
+                </ul>
+              </>
+            )}
           </div>
-        )
-      ) : (
-        <>
-          <FormGrid cols={2}>
-            <Field label={copy.scripts.shell}>
-              <Select value={shell} onChange={(e) => setShell(e.target.value)}>
-                {(SHELLS[platform] || ["bash"]).map((s) => (
-                  <option key={s} value={s}>
-                    {s}
-                  </option>
-                ))}
-              </Select>
-            </Field>
-            <Field label={copy.scripts.timeout}>
-              <Input
-                type="number"
-                min={10}
-                max={3600}
-                value={timeoutSeconds}
-                onChange={(e) => setTimeoutSeconds(e.target.value)}
-              />
-            </Field>
-          </FormGrid>
-          <Textarea
-            className={styles.code}
-            rows={10}
-            spellCheck={false}
-            value={body}
-            onChange={(e) => setBody(e.target.value)}
-            placeholder={
-              shell === "powershell"
-                ? copy.scripts.placeholderPowershell
-                : copy.scripts.placeholderBash
-            }
+        ) : (
+          <div className={styles.libraryList}>
+            <FormGrid cols={2}>
+              <Field label={copy.scripts.shell}>
+                <Select value={shell} onChange={(e) => setShell(e.target.value)}>
+                  {(SHELLS[platform] || ["bash"]).map((s) => (
+                    <option key={s} value={s}>
+                      {s}
+                    </option>
+                  ))}
+                </Select>
+              </Field>
+              <Field label={copy.scripts.timeout}>
+                <Input
+                  type="number"
+                  min={10}
+                  max={3600}
+                  value={timeoutSeconds}
+                  onChange={(e) => setTimeoutSeconds(e.target.value)}
+                />
+              </Field>
+            </FormGrid>
+            <Textarea
+              className={styles.code}
+              rows={12}
+              spellCheck={false}
+              value={body}
+              onChange={(e) => setBody(e.target.value)}
+              placeholder={
+                shell === "powershell"
+                  ? copy.scripts.placeholderPowershell
+                  : copy.scripts.placeholderBash
+              }
+            />
+          </div>
+        )}
+        <div className={styles.libraryPreview}>
+          {mode === "library" && selected ? (
+            <div className={styles.selectedScript}>
+              <div className={styles.previewHead}>
+                <strong>{selected.name}</strong>
+                <Badge variant="muted">{selected.shell}</Badge>
+                <span className={styles.muted}>
+                  {interpolate(copy.library.timeout, { n: selected.timeout_seconds })}
+                </span>
+                <span className={styles.toolbarSpacer} />
+                <Btn
+                  size="sm"
+                  variant="secondary"
+                  icon="mdi:magnify"
+                  onClick={() => setViewing(selected)}
+                >
+                  {copy.library.view}
+                </Btn>
+              </div>
+              {selected.description ? <p className={styles.muted}>{selected.description}</p> : null}
+            </div>
+          ) : mode === "library" ? (
+            <p className={styles.muted}>{copy.library.pick}</p>
+          ) : null}
+          <ScriptRuns
+            agentId={agentId}
+            copy={copy}
+            locale={locale}
+            refreshKey={runsKey}
+            focusId={focusId}
+            onFocus={setFocusId}
           />
-        </>
-      )}
-      <JobOutput job={job} copy={copy} />
+        </div>
+      </div>
+      <ScriptCodeModal script={viewing} copy={copy} onClose={() => setViewing(null)} />
       <ConfirmModal
         open={confirming}
         title={copy.scripts.confirmTitle}
@@ -434,11 +774,13 @@ function ServicesTab({ copy, platform, canAct, runJob }) {
         />
       ) : (
         <div className={styles.tableScroll}>
-          <Table
+          <SortableTable
+            defaultSort={{ key: "displayName", dir: "asc" }}
             columns={[
               {
                 key: "displayName",
                 label: copy.services.colName,
+                sortValue: (s) => s.displayName || s.name,
                 render: (s) => (
                   <span className={styles.nameCell}>
                     <strong>{s.displayName || s.name}</strong>
@@ -452,6 +794,7 @@ function ServicesTab({ copy, platform, canAct, runJob }) {
                 key: "status",
                 label: copy.services.colStatus,
                 width: 120,
+                sortValue: (s) => copy.services.status[s.status] || s.status,
                 render: (s) => (
                   <Badge
                     variant={
@@ -582,7 +925,8 @@ function ProcessesTab({ copy, canAct, runJob }) {
         />
       ) : (
         <div className={styles.tableScroll}>
-          <Table
+          <SortableTable
+            defaultSort={{ key: "cpuPct", dir: "desc" }}
             columns={[
               {
                 key: "name",
@@ -1146,6 +1490,7 @@ export default function RmmActionsPanel({
   );
   const tabs = [
     { key: "scripts", label: copy.tabs.scripts, icon: "mdi:script-text-outline" },
+    { key: "results", label: copy.tabs.results, icon: "mdi:clipboard-check-outline" },
     { key: "services", label: copy.tabs.services, icon: "mdi:cogs" },
     { key: "processes", label: copy.tabs.processes, icon: "mdi:chip" },
     {
@@ -1253,9 +1598,11 @@ export default function RmmActionsPanel({
           {tab === "scripts" ? (
             <ScriptsTab
               copy={copy}
+              locale={locale}
               platform={platform}
               canAct={canAct}
-              runJob={runJob}
+              agentId={agent?.id}
+              onJobCreated={() => setHistoryKey((k) => k + 1)}
               account={account}
               hostname={agent?.hostname || inventory?.hostname || "?"}
             />
@@ -1293,6 +1640,14 @@ export default function RmmActionsPanel({
               runJob={runJob}
               installed={inventory?.software || []}
               account={account}
+            />
+          ) : null}
+          {tab === "results" ? (
+            <ScriptResultsTab
+              copy={copy}
+              locale={locale}
+              agentId={agent?.id}
+              refreshKey={historyKey}
             />
           ) : null}
           {tab === "history" ? (

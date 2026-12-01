@@ -452,10 +452,29 @@
   cursor: pointer;
 }
 
+/* The table's own frame scrolls, so its header stays in view (sticky). */
 .tableScroll {
-  max-height: 520px;
-  overflow: auto;
   border-radius: 10px;
+}
+
+.tableScroll :global([class*="tableWrap"]) {
+  max-height: 520px;
+}
+
+.tableScroll :global(thead th) {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--msp-surface-2, #f4f6fa);
+  box-shadow: inset 0 -1px 0 var(--msp-border, #dde3ed);
+}
+
+.sortIdle {
+  opacity: 0.35;
+}
+
+.sortActive {
+  color: var(--msp-accent);
 }
 
 .nameCell {
@@ -606,4 +625,209 @@
   gap: 6px;
   padding: 4px 0;
   border-bottom: 1px solid var(--msp-border-light, var(--msp-border));
+}
+
+/* ---------- Scripts: list with a view button, code in a large modal, live runs ---------- */
+
+.scriptRow {
+  display: flex;
+  align-items: stretch;
+  gap: 4px;
+}
+
+.scriptRow .scriptItem {
+  flex: 1;
+  min-width: 0;
+}
+
+.scriptView {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--msp-muted);
+  font-size: 22px;
+  cursor: pointer;
+}
+
+.scriptView:hover,
+.scriptView:focus-visible {
+  border-color: color-mix(in srgb, var(--msp-accent) 30%, transparent);
+  background: color-mix(in srgb, var(--msp-accent) 9%, transparent);
+  color: var(--msp-accent);
+}
+
+.selectedScript {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--msp-border-light, var(--msp-border));
+}
+
+.codeView {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.preCodeLarge {
+  max-height: 70vh;
+  font-size: 12.5px;
+}
+
+.runs {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.runsHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.runsHead .sectionTitle {
+  margin: 0;
+}
+
+.runList {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.run {
+  border: 1px solid var(--msp-border);
+  border-radius: 10px;
+  background: var(--msp-surface);
+  overflow: hidden;
+}
+
+.runOpen {
+  border-color: color-mix(in srgb, var(--msp-accent) 35%, var(--msp-border));
+}
+
+.runMain {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  width: 100%;
+  padding: 9px 11px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.runMain:hover {
+  background: var(--msp-surface-2, rgba(0, 0, 0, 0.03));
+}
+
+/* Narrow panel: the date drops under the name instead of cutting it. */
+.runTop {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  min-width: 0;
+}
+
+.runTop > :first-child {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+.runTop :global(svg) {
+  flex-shrink: 0;
+}
+
+.runName {
+  flex: 1 1 12rem;
+  min-width: 0;
+  overflow: hidden;
+  font-size: 13px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.runWhen {
+  flex-shrink: 0;
+  font-size: 11.5px;
+  color: var(--msp-muted);
+}
+
+.runChevron {
+  color: var(--msp-muted);
+}
+
+.runState {
+  font-size: 12.5px;
+  color: var(--msp-text);
+}
+
+.runBar {
+  position: relative;
+  display: block;
+  height: 5px;
+  border-radius: 999px;
+  background: var(--msp-surface-2, rgba(0, 0, 0, 0.06));
+  overflow: hidden;
+}
+
+.runBarFill {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--msp-accent);
+  transition: width 0.9s linear;
+}
+
+.runBarIndeterminate .runBarFill {
+  position: absolute;
+  width: 35%;
+  animation: runBarSlide 1.4s ease-in-out infinite;
+}
+
+@keyframes runBarSlide {
+  from {
+    left: -35%;
+  }
+  to {
+    left: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .runBarIndeterminate .runBarFill {
+    animation: none;
+    left: 0;
+    width: 100%;
+    opacity: 0.45;
+  }
+}
+
+.runActions {
+  display: flex;
+  justify-content: flex-end;
+  padding: 0 11px 9px;
+}
+
+.runOutput {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 0 11px 11px;
 }
