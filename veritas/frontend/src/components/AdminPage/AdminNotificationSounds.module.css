@@ -1,0 +1,131 @@
+.usages {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.usageRow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(200px, 280px) auto;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.7rem 0.85rem;
+  border: 1px solid var(--msp-border, #d7e0ec);
+  border-radius: 12px;
+  background: var(--msp-surface-2, #f8fafc);
+}
+
+.usageText {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  min-width: 0;
+}
+
+.usageLabel {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--msp-text, #0f1c2e);
+}
+
+.usageHint {
+  font-size: 0.78rem;
+  color: var(--msp-muted, #5c6b82);
+}
+
+.volumeRow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(200px, 280px) auto;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.4rem 0.85rem;
+}
+
+.volumeRow input[type="range"] {
+  width: 100%;
+  accent-color: var(--msp-accent, #2b5fab);
+}
+
+.volumeValue {
+  min-width: 3.2rem;
+  text-align: right;
+  font-size: 0.85rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--msp-muted, #5c6b82);
+}
+
+.library {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.soundRow {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.6rem 0.75rem;
+  border: 1px solid var(--msp-border, #d7e0ec);
+  border-radius: 12px;
+  background: var(--msp-surface, #fff);
+}
+
+.soundText {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 0.1rem;
+  min-width: 0;
+}
+
+.soundName {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--msp-text, #0f1c2e);
+}
+
+.soundMeta {
+  overflow: hidden;
+  font-size: 0.76rem;
+  color: var(--msp-muted, #5c6b82);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.renameInput {
+  padding: 0.3rem 0.5rem;
+  border: 1px solid var(--msp-accent, #2b5fab);
+  border-radius: 8px;
+  background: var(--msp-surface, #fff);
+  color: var(--msp-text, #0f1c2e);
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.empty {
+  margin: 0;
+  padding: 1rem;
+  border: 1px dashed var(--msp-border, #d7e0ec);
+  border-radius: 12px;
+  font-size: 0.85rem;
+  color: var(--msp-muted, #5c6b82);
+  text-align: center;
+}
+
+@media (max-width: 720px) {
+  .usageRow,
+  .volumeRow {
+    grid-template-columns: 1fr auto;
+  }
+
+  .usageText {
+    grid-column: 1 / -1;
+  }
+}

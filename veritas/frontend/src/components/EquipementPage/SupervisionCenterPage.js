@@ -131,6 +131,9 @@ export default function MonitoringCenterPage({
     toggle: toggleAlertSound,
     preview: previewAlertSound,
   } = useSupervisionAlertSound();
+  // Le flux temps réel ne se réabonne pas quand on coupe ou remet le son.
+  const playSoundRef = useRef(playAlertSound);
+  playSoundRef.current = playAlertSound;
   const [nowMs, setNowMs] = useState(() => Date.now());
   const knownQueueIdsRef = useRef(null);
   const queueLoadedRef = useRef(false);
@@ -288,8 +291,13 @@ export default function MonitoringCenterPage({
       ...arrived.map((item) => ({ key: `${item.id}:${at}`, item, at })),
       ...prev,
     ]);
-    // Le son accompagne la popup ; une rafale ne le joue qu'une fois.
-    playAlertSound();
+    // Le son accompagne la popup (réglé par usage dans l'administration) ; une rafale ne le
+    // joue qu'une fois, avec le son « critique » s'il y en a une dans le lot.
+    playAlertSound(
+      arrived.some((item) => item.severity === "critical")
+        ? "supervision_new_critical"
+        : "supervision_new_warning",
+    );
   }, [visibleQueue, playAlertSound]);
   // La carte joue son animation de sortie avant d'être retirée.
   const dismissArrival = useCallback((key) => {
@@ -561,6 +569,10 @@ export default function MonitoringCenterPage({
       onEvent: (payload) => {
         if (payload?.type !== "alert" || !payload.alert) return;
         applyAlertResult(payload);
+        // Retour à la normale constaté par la supervision (pas un clic d'un technicien).
+        if (payload.action === "resolved" && !payload.actorUserId) {
+          playSoundRef.current?.("supervision_resolved");
+        }
         if (
           payload.alert.status === "closed" ||
           payload.action === "reopen" ||

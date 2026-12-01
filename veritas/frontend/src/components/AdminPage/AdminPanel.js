@@ -28,6 +28,7 @@ import AdminLicense from "./AdminLicense";
 import AdminTeams from "./AdminTeams";
 import AdminSlaSettings from "./AdminSlaSettings";
 import AdminSupervisionAlertRules from "./AdminSupervisionAlertRules";
+import AdminNotificationSounds from "./AdminNotificationSounds";
 import AdminSupportCreditsPage from "./AdminSupportCreditsPage";
 import AdminServiceSettingsPage from "./AdminServiceSettingsPage";
 import AdminNotificationsHub from "./AdminNotificationsHub";
@@ -70,6 +71,7 @@ const TAB_COMPONENTS = {
   maintenance: AdminMaintenance,
   server: AdminServerSettings,
   "supervision-alerts": AdminSupervisionAlertRules,
+  "notification-sounds": AdminNotificationSounds,
   license: AdminLicense,
 };
 const ADMIN_PANEL_PRO_PROMO = {
