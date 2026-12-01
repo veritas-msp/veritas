@@ -110,6 +110,7 @@ import {
   startMonitoringAlertPoller,
   stopMonitoringAlertPoller,
 } from "./services/monitoringAlertPoller.js";
+import { closeStaleCheckmkSyncRuns } from "./utils/checkmkSyncRuns.js";
 import {
   startNotificationSoonPoller,
   stopNotificationSoonPoller,
@@ -466,6 +467,11 @@ const server = app.listen(PORT, "0.0.0.0", () => {
   } catch (err) {
     console.error("[notification-soon-poller] Failed to start:", err?.message || err);
   }
+  // Une synchro Checkmk encore « running » au démarrage a été tuée par l'arrêt du serveur :
+  // on la ferme, sinon le centre de supervision l'affiche bloquée (ex. 92 %) pour toujours.
+  closeStaleCheckmkSyncRuns({ olderThanMs: 0, reason: "Interrompue (redémarrage du serveur)" })
+    .then((n) => n && console.log(`[checkmk-fleet-sync] ${n} synchro(s) interrompue(s) fermée(s)`))
+    .catch((err) => console.warn("[checkmk-fleet-sync] cleanup:", err?.message || err));
   try {
     startMonitoringAlertPoller();
   } catch (err) {
