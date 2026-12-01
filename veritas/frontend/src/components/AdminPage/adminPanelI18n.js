@@ -101,6 +101,10 @@ export const ADMIN_NAV_STRUCTURE = [
         icon: "mdi:bell-cog-outline",
       },
       {
+        key: "notification-sounds",
+        icon: "mdi:bell-ring-outline",
+      },
+      {
         key: "maintenance",
         icon: "mdi:bullhorn-outline",
       },
@@ -225,6 +229,10 @@ const ADMIN_PANEL_COPY = {
       "supervision-alerts": {
         label: "Règles d’alerte",
         description: "Alertes de supervision créées par famille de périphériques",
+      },
+      "notification-sounds": {
+        label: "Sons des alertes",
+        description: "Sons joués par le centre de supervision (nouvelle alerte, résolue…)",
       },
       injection: {
         label: "Injection de données",
@@ -360,6 +368,10 @@ const ADMIN_PANEL_COPY = {
       "supervision-alerts": {
         label: "Alert rules",
         description: "Supervision alerts raised per device family",
+      },
+      "notification-sounds": {
+        label: "Alert sounds",
+        description: "Sounds played by the supervision centre (new alert, resolved…)",
       },
       injection: {
         label: "Data injection",
@@ -501,6 +513,10 @@ const ADMIN_PANEL_COPY = {
         label: "Alarmregeln",
         description: "Überwachungsalarme je Gerätefamilie",
       },
+      "notification-sounds": {
+        label: "Alarmtöne",
+        description: "Töne der Überwachungszentrale (neuer Alarm, gelöst…)",
+      },
       injection: {
         label: "Datenimport",
         description: "Massen-CSV-Import (Unternehmen, Kontakte, Dokumente…)",
@@ -640,6 +656,10 @@ const ADMIN_PANEL_COPY = {
         label: "Regole di allarme",
         description: "Allarmi di monitoraggio per famiglia di dispositivi",
       },
+      "notification-sounds": {
+        label: "Suoni degli avvisi",
+        description: "Suoni del centro di supervisione (nuovo avviso, risolto…)",
+      },
       injection: {
         label: "Iniezione dati",
         description: "Import CSV di massa (aziende, contatti, documenti…)",
@@ -778,6 +798,10 @@ const ADMIN_PANEL_COPY = {
       "supervision-alerts": {
         label: "Reglas de alerta",
         description: "Alertas de supervisión por familia de dispositivos",
+      },
+      "notification-sounds": {
+        label: "Sonidos de alertas",
+        description: "Sonidos del centro de supervisión (nueva alerta, resuelta…)",
       },
       injection: {
         label: "Inyección de datos",
