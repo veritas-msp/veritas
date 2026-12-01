@@ -72,6 +72,31 @@ import {
 import SupervisionNewAlertPopup from "./SupervisionNewAlertPopup";
 import { useSupervisionAlertSound } from "./useSupervisionAlertSound";
 
+/** Préfixe des alertes de démonstration : jamais envoyées au serveur. */
+const TEST_ALERT_PREFIX = "test:demo:";
+const TEST_ALERT_MS = 20000;
+const LINE_BREAK = String.fromCharCode(10);
+
+/**
+ * Rechargement complet (Ctrl + Maj + R) pour l'écran TV, sans clavier : vide le cache de
+ * l'application (service worker + caches) puis recharge depuis le serveur.
+ */
+async function hardReloadPage() {
+  try {
+    if ("serviceWorker" in navigator) {
+      const registrations = await navigator.serviceWorker.getRegistrations();
+      await Promise.all(registrations.map((registration) => registration.update()));
+    }
+    if (typeof caches !== "undefined") {
+      const keys = await caches.keys();
+      await Promise.all(keys.map((key) => caches.delete(key)));
+    }
+  } catch {
+    /* rien à vider : on recharge quand même */
+  }
+  window.location.reload();
+}
+
 /** File rafraîchie toutes les 30 s en plus du flux temps réel (écran TV sans interaction). */
 const QUEUE_REFRESH_MS = 30000;
 
@@ -124,6 +149,8 @@ export default function MonitoringCenterPage({
   const [fleetSyncCancelling, setFleetSyncCancelling] = useState(false);
   const [syncStatus, setSyncStatus] = useState(null);
   const [arrivals, setArrivals] = useState([]);
+  // Alertes de démonstration (« Lancer une alerte test ») : locales, jamais envoyées au serveur.
+  const [testAlerts, setTestAlerts] = useState([]);
   const {
     enabled: soundEnabled,
     blocked: soundBlocked,
@@ -174,10 +201,12 @@ export default function MonitoringCenterPage({
   const error = alertsError || parentError;
   const enrichedQueue = useMemo(
     () =>
-      buildQueueItemsFromSupervisionAlerts(activeAlerts, {
+      buildQueueItemsFromSupervisionAlerts([...testAlerts, ...activeAlerts], {
         noName: pageCopy.priority?.noName || "-",
-      }),
-    [activeAlerts, pageCopy.priority?.noName],
+      }).map((item) =>
+        String(item.queueItemId).startsWith(TEST_ALERT_PREFIX) ? { ...item, isTest: true } : item,
+      ),
+    [activeAlerts, testAlerts, pageCopy.priority?.noName],
   );
   const visibleQueue = useMemo(() => enrichedQueue.filter((item) => !item.muted), [enrichedQueue]);
   const currentUserId = user?.id ?? null;
@@ -299,6 +328,37 @@ export default function MonitoringCenterPage({
         : "supervision_new_warning",
     );
   }, [visibleQueue, playAlertSound]);
+  /**
+   * « Lancer une alerte test » : une fausse alerte critique arrive dans la file comme une
+   * vraie (popup, son, ligne animée), puis repart seule. Rien n'est écrit en base.
+   */
+  const launchTestAlert = useCallback(() => {
+    const at = Date.now();
+    const id = `${TEST_ALERT_PREFIX}${at}`;
+    const copy = n2.testAlert || {};
+    setTestAlerts((prev) => [
+      {
+        id,
+        queueItemId: id,
+        domain: "devices",
+        severity: "critical",
+        status: "open",
+        title: copy.title || "Critical - Filesystem C:/",
+        subtitle: copy.device || "SRV-DEMO",
+        createdAt: new Date(at).toISOString(),
+        meta: {
+          equipmentName: copy.device || "SRV-DEMO",
+          serviceName: copy.service || "Filesystem C:/",
+          clientName: copy.client || "Alerte de test",
+          pluginOutput: copy.output || "CRIT - 97.4% used (195 of 200 GiB)",
+          checkmkAlertAt: new Date(at).toISOString(),
+        },
+      },
+      ...prev,
+    ]);
+    setTimeout(() => setTestAlerts((prev) => prev.filter((a) => a.id !== id)), TEST_ALERT_MS);
+  }, [n2.testAlert]);
+
   // La carte joue son animation de sortie avant d'être retirée.
   const dismissArrival = useCallback((key) => {
     setArrivals((prev) =>
@@ -1223,184 +1283,176 @@ export default function MonitoringCenterPage({
     onIgnore: (item) => setIgnoreItem(item),
   };
 
+  const tb = n2.toolbar || {};
+  const syncRunning = Boolean(
+    fleetSyncActive && !fleetSyncProgress?.isTerminal && !fleetSyncProgress?.error,
+  );
+  const syncFinished = Boolean(fleetSyncActive && !syncRunning);
+  const goToAdmin = (tab) => {
+    // Lu par AdminPanel à l'ouverture : arrive directement sur la bonne page.
+    try {
+      sessionStorage.setItem("veritas_admin_nav", JSON.stringify({ tab }));
+    } catch {
+      /* stockage indisponible : l'administration s'ouvre sur sa première section */
+    }
+    onNavigate?.("Admin");
+  };
+  const toolbarMenuItems = [
+    {
+      key: "hard-reload",
+      icon: "mdi:refresh",
+      label: tb.hardReload || "Recharger la page",
+      onClick: hardReloadPage,
+    },
+    {
+      key: "test-alert",
+      icon: "mdi:bell-ring-outline",
+      label: tb.testAlert || "Lancer une alerte test",
+      onClick: launchTestAlert,
+    },
+    {
+      key: "rules",
+      icon: "mdi:bell-cog-outline",
+      label: n2.rulesLink,
+      hidden: !canManageAlertRules,
+      onClick: () => goToAdmin("supervision-alerts"),
+    },
+    {
+      key: "sounds",
+      icon: "mdi:music-note-outline",
+      label: tb.sounds || "Sons des alertes",
+      hidden: !canManageAlertRules,
+      onClick: () => goToAdmin("notification-sounds"),
+    },
+  ];
+
+  /*
+   * Actions de droite, toutes au même gabarit : historique · une seule pastille de synchro
+   * (dernière synchro, progression, ou fin) · son. Le reste est dans le menu ⋯.
+   */
   const pageToolbarActions = (
-    <div className={layout.toolbarActions} data-guide="supervision-hero">
-      <nav
-        className={styles.toolbarTabs}
-        role="tablist"
-        aria-label={pageCopy.tabSectionsAria}
-        data-guide="supervision-tabs"
+    <div className={styles.toolbarCluster} data-guide="supervision-hero">
+      <SmartTooltip
+        content={
+          activeTab === "history" ? tb.backToAlerts || "Alertes" : tb.history || "Historique"
+        }
       >
-        {visibleTabs.map((tab) => {
-          const badge = tabBadges[tab.id] || 0;
-          const isActive = activeTab === tab.id;
-          const showBadge = tab.id === "operations" || tab.id === "history";
-          return (
-            <button
-              key={tab.id}
-              type="button"
-              role="tab"
-              aria-selected={isActive}
-              className={`${styles.toolbarTab} ${isActive ? styles.toolbarTabActive : ""}`}
-              onClick={() => setActiveTab(tab.id)}
-              title={tab.label}
-            >
-              <Icon icon={tab.icon} className={styles.toolbarTabIcon} aria-hidden />
-              <span className={styles.toolbarTabLabel}>{tab.label}</span>
-              {showBadge ? (
-                <span className={`${styles.tabCount} ${badge === 0 ? styles.tabCountMuted : ""}`}>
-                  {badge}
-                </span>
-              ) : null}
-            </button>
-          );
-        })}
-      </nav>
-      {canManageAlertRules ? (
-        <SmartTooltip content={n2.rulesHint}>
-          <button
-            type="button"
-            className={`${kit.btnSquare} ${kit.btnSquareSecondary}`}
-            aria-label={n2.rulesLink}
-            onClick={() => {
-              // Read by AdminPanel when it opens: lands on Operations > Alert rules.
-              try {
-                sessionStorage.setItem(
-                  "veritas_admin_nav",
-                  JSON.stringify({ tab: "supervision-alerts" }),
-                );
-              } catch {
-                /* storage unavailable: Administration opens on its first section */
-              }
-              onNavigate?.("Admin");
-            }}
-          >
-            <Icon icon="mdi:bell-cog-outline" aria-hidden />
-          </button>
-        </SmartTooltip>
-      ) : null}
-      {soundEnabled && soundBlocked ? (
-        // Le navigateur bloque le son tant que personne n'a cliqué : un clic ici le débloque.
         <button
           type="button"
-          className={`${styles.pollerChip} ${styles.soundUnlock}`}
-          onClick={previewAlertSound}
-        >
-          <Icon icon="mdi:volume-off" aria-hidden />
-          <span className={styles.pollerChipLabel}>{n2.sound?.unlock || "Enable sound"}</span>
-        </button>
-      ) : (
-        <SmartTooltip content={soundEnabled ? n2.sound?.on : n2.sound?.off}>
-          <button
-            type="button"
-            className={`${kit.btnSquare} ${kit.btnSquareSecondary}`}
-            onClick={toggleAlertSound}
-            aria-pressed={soundEnabled}
-            aria-label={soundEnabled ? n2.sound?.on : n2.sound?.off}
-          >
-            <Icon icon={soundEnabled ? "mdi:volume-high" : "mdi:volume-off"} aria-hidden />
-          </button>
-        </SmartTooltip>
-      )}
-      {checkmkIntegrationEnabled && syncStatus ? (
-        <SmartTooltip
-          content={pollerTooltip}
-          className={`${styles.pollerChip} ${
-            freshness.state === "fresh"
-              ? styles.pollerChipActive
-              : freshness.state === "late"
-                ? styles.pollerChipLate
-                : styles.pollerChipSuspended
-          }`}
-          aria-label={syncLabel}
+          className={`${kit.btnSquare} ${kit.btnSquareSecondary} ${activeTab === "history" ? styles.squareActive : ""}`}
+          aria-pressed={activeTab === "history"}
+          aria-label={
+            activeTab === "history" ? tb.backToAlerts || "Alertes" : tb.history || "Historique"
+          }
+          onClick={() => setActiveTab(activeTab === "history" ? "operations" : "history")}
+          data-guide="supervision-tabs"
         >
           <Icon
-            icon={freshness.state === "late" ? "mdi:cloud-alert" : "mdi:cloud-sync-outline"}
+            icon={activeTab === "history" ? "mdi:format-list-bulleted" : "mdi:history"}
             aria-hidden
           />
-          <span className={styles.pollerChipLabel}>{syncLabel}</span>
+        </button>
+      </SmartTooltip>
+
+      {checkmkIntegrationEnabled ? (
+        <SmartTooltip
+          content={
+            syncRunning
+              ? tb.syncRunningHint || ""
+              : syncFinished
+                ? tb.syncDoneHint || ""
+                : [pollerTooltip, tb.syncNowHint].filter(Boolean).join(LINE_BREAK)
+          }
+        >
+          <button
+            type="button"
+            className={`${styles.syncChip} ${
+              syncRunning
+                ? styles.syncChipRunning
+                : syncFinished
+                  ? fleetSyncProgress?.error || fleetSyncProgress?.tone === "err"
+                    ? styles.syncChipLate
+                    : styles.syncChipFresh
+                  : freshness.state === "fresh"
+                    ? styles.syncChipFresh
+                    : freshness.state === "late"
+                      ? styles.syncChipLate
+                      : styles.syncChipIdle
+            }`}
+            aria-label={syncRunning ? tb.syncRunningHint : syncLabel}
+            onClick={() => {
+              if (syncRunning) setFleetSyncExpanded(true);
+              else if (syncFinished) dismissFleetSync();
+              else startFleetSync();
+            }}
+          >
+            <Icon
+              icon={
+                syncRunning
+                  ? "mdi:sync"
+                  : syncFinished
+                    ? fleetSyncProgress?.error || fleetSyncProgress?.tone === "err"
+                      ? "mdi:alert-circle-outline"
+                      : "mdi:check-circle-outline"
+                    : freshness.state === "late"
+                      ? "mdi:cloud-alert"
+                      : "mdi:cloud-check-outline"
+              }
+              className={syncRunning ? styles.fleetSyncSpin : ""}
+              aria-hidden
+            />
+            <span className={`${styles.syncChipLabel} ${styles.syncChipLong}`}>
+              {syncRunning
+                ? interpolate(tb.syncRunning || "{pct} %", {
+                    pct: String(Math.round(fleetSyncProgress?.pct || 0)),
+                  })
+                : syncFinished
+                  ? tb.syncDone || "OK"
+                  : syncStatus
+                    ? syncLabel
+                    : tb.syncNow || "Synchroniser"}
+            </span>
+            <span className={`${styles.syncChipLabel} ${styles.syncChipShort}`}>
+              {syncRunning
+                ? `${Math.round(fleetSyncProgress?.pct || 0)} %`
+                : syncFinished
+                  ? "OK"
+                  : freshness.minutes != null
+                    ? formatAge(freshness.minutes, n2.age)
+                    : tb.syncNow || "Sync"}
+            </span>
+          </button>
         </SmartTooltip>
       ) : null}
-      {checkmkIntegrationEnabled ? (
-        fleetSyncActive && !fleetSyncExpanded ? (
-          <>
-            <SmartTooltip
-              content={pageCopy.fleetSync?.expandTitle || "Afficher la synchronisation"}
-            >
-              <button
-                type="button"
-                className={`${kit.btnSquare} ${kit.btnSquareSecondary} ${styles.fleetSyncToolbarBtn}`}
-                onClick={() => setFleetSyncExpanded(true)}
-                aria-label={pageCopy.fleetSync?.expandAria || "Afficher la synchronisation"}
-              >
-                <Icon
-                  icon={
-                    fleetSyncProgress?.error || fleetSyncProgress?.tone === "err"
-                      ? "mdi:alert-circle-outline"
-                      : fleetSyncProgress?.isTerminal
-                        ? fleetSyncProgress?.tone === "muted"
-                          ? "mdi:cancel"
-                          : "mdi:check-circle-outline"
-                        : "mdi:sync"
-                  }
-                  className={
-                    !fleetSyncProgress?.isTerminal && !fleetSyncProgress?.error
-                      ? styles.fleetSyncSpin
-                      : ""
-                  }
-                  aria-hidden
-                />
-              </button>
-            </SmartTooltip>
-            {!fleetSyncProgress?.isTerminal && !fleetSyncProgress?.error ? (
-              <SmartTooltip content={pageCopy.fleetSync?.cancel || "Arrêter"}>
-                <button
-                  type="button"
-                  className={`${kit.btnSquare} ${kit.btnSquareSecondary}`}
-                  onClick={stopFleetSync}
-                  disabled={fleetSyncCancelling}
-                  aria-label={pageCopy.fleetSync?.cancelAria || "Arrêter la synchronisation"}
-                >
-                  <Icon
-                    icon={fleetSyncCancelling ? "mdi:loading" : "mdi:stop-circle-outline"}
-                    className={fleetSyncCancelling ? styles.fleetSyncSpin : ""}
-                    aria-hidden
-                  />
-                </button>
-              </SmartTooltip>
-            ) : (
-              <SmartTooltip content={pageCopy.fleetSync?.close || "Fermer"}>
-                <button
-                  type="button"
-                  className={`${kit.btnSquare} ${kit.btnSquareSecondary}`}
-                  onClick={dismissFleetSync}
-                  aria-label={pageCopy.fleetSync?.closeAria || "Fermer"}
-                >
-                  <Icon icon="mdi:close" aria-hidden />
-                </button>
-              </SmartTooltip>
-            )}
-          </>
-        ) : (
-          <SmartTooltip content={pageCopy.fleetSync?.buttonTitle || "Synchroniser"}>
-            <button
-              type="button"
-              className={`${kit.btnSquare} ${kit.btnSquareSecondary}`}
-              aria-label={
-                pageCopy.fleetSync?.buttonAria || pageCopy.fleetSync?.buttonTitle || "Synchroniser"
-              }
-              onClick={startFleetSync}
-              disabled={fleetSyncActive}
-            >
-              <Icon
-                icon={fleetSyncActive ? "mdi:loading" : "mdi:sync"}
-                className={fleetSyncActive ? styles.fleetSyncSpin : ""}
-                aria-hidden
-              />
-            </button>
-          </SmartTooltip>
-        )
-      ) : null}
+
+      <SmartTooltip
+        content={
+          soundEnabled && soundBlocked
+            ? n2.sound?.unlock
+            : soundEnabled
+              ? n2.sound?.on
+              : n2.sound?.off
+        }
+      >
+        <button
+          type="button"
+          className={`${kit.btnSquare} ${kit.btnSquareSecondary} ${styles.soundBtn} ${soundEnabled && soundBlocked ? styles.soundBtnBlocked : ""}`}
+          onClick={soundEnabled && soundBlocked ? previewAlertSound : toggleAlertSound}
+          aria-pressed={soundEnabled}
+          aria-label={
+            soundEnabled && soundBlocked
+              ? n2.sound?.unlock
+              : soundEnabled
+                ? n2.sound?.on
+                : n2.sound?.off
+          }
+        >
+          <Icon
+            icon={soundEnabled && !soundBlocked ? "mdi:volume-high" : "mdi:volume-off"}
+            aria-hidden
+          />
+        </button>
+      </SmartTooltip>
     </div>
   );
 
@@ -1479,6 +1531,7 @@ export default function MonitoringCenterPage({
                             copy={pageCopy.ops}
                             animateNewRows
                             toolbarActions={pageToolbarActions}
+                            toolbarMenuItems={toolbarMenuItems}
                           />
                         ) : (
                           <SupervisionAlertHistory
@@ -1530,6 +1583,7 @@ export default function MonitoringCenterPage({
                             copy={pageCopy.ops?.maintenanceSidebar || {}}
                             onOpenDevice={onEquipmentOpen}
                             onEndExclusion={handleEndExclusion}
+                            onClose={() => setMaintenanceOpen(false)}
                           />
                         ) : null}
                       </div>
@@ -1564,6 +1618,7 @@ export default function MonitoringCenterPage({
         onDismiss={dismissArrival}
         onOpen={(item, key) => {
           dismissArrival(key);
+          if (item.isTest) return;
           setActiveTab("operations");
           setMaintenanceOpen(false);
           setSelectedItemId(item.id);

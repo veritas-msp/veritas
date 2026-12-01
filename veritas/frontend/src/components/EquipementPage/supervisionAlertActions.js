@@ -20,6 +20,8 @@ export function buildAlertMenuEntries(
   handlers,
   { busy = false, resyncBusy = false } = {},
 ) {
+  // Alerte de démonstration : rien à faire dessus, aucun appel au serveur.
+  if (item?.isTest) return [];
   const wf = item?.workflowStatus || "open";
   const isChild = Boolean(item?.isMergeChild);
   const monitoring = isMonitoringAlert(item);
@@ -140,7 +142,7 @@ export function buildAlertMenuEntries(
  */
 export function primaryAction(item, n2) {
   const wf = item?.workflowStatus || "open";
-  if (item?.isMergeChild) return null;
+  if (item?.isMergeChild || item?.isTest) return null;
   if (wf === "open")
     return { kind: "take", label: n2.primary?.take, icon: "mdi:hand-back-right-outline" };
   if (!isMonitoringAlert(item)) {

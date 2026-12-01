@@ -2256,3 +2256,121 @@
   min-width: 25rem;
   max-width: 25rem;
 }
+
+/* ---- Actions de droite de la barre (une seule ligne) ---- */
+.toolbarCluster {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  flex-shrink: 0;
+}
+
+.squareActive {
+  border-color: color-mix(in srgb, var(--msp-accent, #2b5fab) 55%, transparent) !important;
+  background: color-mix(
+    in srgb,
+    var(--msp-accent, #2b5fab) 12%,
+    var(--msp-surface, #fff)
+  ) !important;
+  color: var(--msp-accent, #2b5fab) !important;
+}
+
+/* Une seule pastille pour la synchro : dernière synchro, progression, ou fin. */
+.syncChip {
+  --sync-tone: var(--msp-muted, #64748b);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  height: 34px;
+  padding: 0 0.7rem;
+  border: 1px solid color-mix(in srgb, var(--sync-tone) 35%, var(--msp-border, #d7e0ec));
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--sync-tone) 8%, var(--msp-surface, #fff));
+  color: var(--sync-tone);
+  font: inherit;
+  font-size: 0.78rem;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: border-color 0.15s ease;
+}
+
+.syncChip :global(svg) {
+  flex-shrink: 0;
+  font-size: 1.05rem;
+}
+
+.syncChip:hover {
+  border-color: var(--sync-tone);
+}
+
+.syncChipLabel {
+  font-variant-numeric: tabular-nums;
+}
+
+.syncChipFresh {
+  --sync-tone: light-dark(#15803d, #4ade80);
+}
+
+.syncChipRunning {
+  --sync-tone: var(--msp-accent, #2b5fab);
+}
+
+.syncChipLate {
+  --sync-tone: light-dark(#b91c1c, #f87171);
+  animation: pollerLatePulse 2s ease-in-out infinite;
+}
+
+.syncChipIdle {
+  --sync-tone: light-dark(#b45309, #fbbf24);
+}
+
+/* Son bloqué par le navigateur : point orange qui pulse sur le bouton. */
+.soundBtn {
+  position: relative;
+}
+
+.soundBtnBlocked {
+  color: light-dark(#b45309, #fbbf24) !important;
+}
+
+.soundBtnBlocked::after {
+  content: "";
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: #f59e0b;
+  box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.6);
+  animation: soundDotPulse 1.6s ease-out infinite;
+}
+
+@keyframes soundDotPulse {
+  to {
+    box-shadow: 0 0 0 8px rgba(245, 158, 11, 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .syncChipLate,
+  .soundBtnBlocked::after {
+    animation: none;
+  }
+}
+
+/* Libellé long (« Synchro il y a 4 min ») ou court (« 4 min ») selon la place disponible. */
+.syncChipShort {
+  display: none;
+}
+
+@container supervision-toolbar (max-width: 980px) {
+  .syncChipLong {
+    display: none;
+  }
+
+  .syncChipShort {
+    display: inline;
+  }
+}

@@ -126,28 +126,6 @@ function SortableHeader({ column, label, sortKey, sortDir, onSort, sortAria }) {
   );
 }
 
-function FilterChip({ active, onClick, label, count, icon, kpiTone = "gray" }) {
-  const disabled = count != null && count === 0;
-  return (
-    <button
-      type="button"
-      className={`${layout.statusChip} ${active ? layout.statusChipActive : ""} ${disabled ? layout.statusChipDisabled : ""}`}
-      onClick={onClick}
-      disabled={disabled}
-    >
-      {icon ? (
-        <span
-          className={`${layout.statusChipIcon} ${layout[`kpiIcon_${kpiTone}`] || layout.kpiIcon_gray}`}
-        >
-          <Icon icon={icon} />
-        </span>
-      ) : null}
-      <span className={layout.statusChipLabel}>{label}</span>
-      {count != null ? <span className={layout.statusChipCount}>{count}</span> : null}
-    </button>
-  );
-}
-
 function stabilizeMergeGroups(list = []) {
   const items = Array.isArray(list) ? list : [];
   if (items.length < 2) return items;
@@ -309,6 +287,8 @@ export default function SupervisionOpsQueue({
   copy,
   animateNewRows = false,
   toolbarActions = null,
+  /** Entrées du menu ⋯ de la barre (alerte test, règles, sons…). */
+  toolbarMenuItems = [],
 }) {
   const columns = copy.columns || {};
   const mergeCopy = copy.merge || {};
@@ -727,78 +707,90 @@ export default function SupervisionOpsQueue({
   return (
     <>
       <div className={`${layout.panelCard} ${styles.root}`} data-guide="supervision-queue">
+        {/*
+          Une seule ligne : recherche · vues (segmentées, avec compteurs) · filtres compacts
+          (sévérité, échéances, pause) · actions de la page (historique, synchro, son) · menu ⋯.
+        */}
         <div data-guide="supervision-filters">
           <UiKitCrmListToolbar
+            className={styles.oneLineToolbar}
             searchValue={searchQuery}
             onSearchChange={(value) => onSearchChange?.(value)}
             onSearchClear={() => onSearchChange?.("")}
             searchPlaceholder={copy.searchPlaceholder}
             searchAriaLabel={copy.searchPlaceholder}
             clearSearchLabel={copy.clearSearch || "Effacer"}
-            filtersAriaLabel={copy.kpi?.aria}
+            filtersAriaLabel={n2Views.aria}
             filters={
-              <div data-guide="supervision-kpis" style={{ display: "contents" }}>
+              <div className={styles.filtersRow} data-guide="supervision-kpis">
+                <div className={styles.segmented} role="tablist" aria-label={n2Views.aria}>
+                  {viewTabs.map((id) => (
+                    <button
+                      key={id}
+                      type="button"
+                      role="tab"
+                      aria-selected={view === id}
+                      className={`${styles.segment} ${view === id ? styles.segmentActive : ""}`}
+                      onClick={() => onView?.(id)}
+                    >
+                      {n2Views[id]}
+                      <span
+                        // Nouvelle clé à chaque changement : le compteur « saute » quand il bouge.
+                        key={`${id}:${viewCounts[id] || 0}`}
+                        className={`${styles.viewCount} ${styles.viewCountBump} ${id === "todo" && viewCounts.todo > 0 ? styles.viewCountAlert : ""}`}
+                      >
+                        {viewCounts[id] || 0}
+                      </span>
+                    </button>
+                  ))}
+                </div>
+                <span className={styles.filtersSep} aria-hidden />
                 {severityChips.map((chip) => (
-                  <FilterChip
-                    key={chip.id}
-                    label={chip.label}
-                    count={chip.count}
-                    icon={chip.icon}
-                    kpiTone={chip.kpiTone}
-                    active={severityFilter === chip.id}
-                    onClick={() => onSeverityFilter?.(severityFilter === chip.id ? "all" : chip.id)}
-                  />
+                  <SmartTooltip key={chip.id} content={chip.label}>
+                    <button
+                      type="button"
+                      className={`${styles.miniChip} ${styles[`miniChip_${chip.id}`]} ${severityFilter === chip.id ? styles.miniChipActive : ""}`}
+                      aria-pressed={severityFilter === chip.id}
+                      aria-label={`${chip.label} (${chip.count})`}
+                      onClick={() =>
+                        onSeverityFilter?.(severityFilter === chip.id ? "all" : chip.id)
+                      }
+                    >
+                      <Icon icon={chip.icon} aria-hidden />
+                      <span>{chip.count}</span>
+                    </button>
+                  </SmartTooltip>
                 ))}
+                <SmartTooltip content={n2Views.deadlines}>
+                  <button
+                    type="button"
+                    className={`${styles.miniChip} ${view === "deadlines" ? styles.miniChipActive : ""}`}
+                    aria-pressed={view === "deadlines"}
+                    aria-label={`${n2Views.deadlines} (${viewCounts.deadlines || 0})`}
+                    onClick={() => onView?.(view === "deadlines" ? "todo" : "deadlines")}
+                  >
+                    <Icon icon="mdi:calendar-clock-outline" aria-hidden />
+                    <span>{viewCounts.deadlines || 0}</span>
+                  </button>
+                </SmartTooltip>
+                <SmartTooltip content={n2Views.maintenance}>
+                  <button
+                    type="button"
+                    className={`${styles.miniChip} ${maintenanceOpen ? styles.miniChipActive : ""}`}
+                    aria-pressed={maintenanceOpen}
+                    aria-label={`${n2Views.maintenance} (${maintenanceCount || 0})`}
+                    onClick={() => onToggleMaintenance?.()}
+                  >
+                    <Icon icon="mdi:pause-circle-outline" aria-hidden />
+                    <span>{maintenanceCount || 0}</span>
+                  </button>
+                </SmartTooltip>
               </div>
             }
             extraActions={toolbarActions}
+            moreActionsLabel={n2.toolbar?.more || "Plus d'actions"}
+            moreMenuItems={toolbarMenuItems}
           />
-        </div>
-
-        <div className={styles.viewsBar}>
-          <div className={styles.viewTabs} role="tablist" aria-label={n2Views.aria}>
-            {viewTabs.map((id) => (
-              <button
-                key={id}
-                type="button"
-                role="tab"
-                aria-selected={view === id}
-                className={`${styles.viewTab} ${view === id ? styles.viewTabActive : ""}`}
-                onClick={() => onView?.(id)}
-              >
-                {n2Views[id]}
-                <span
-                  // Nouvelle clé à chaque changement : le compteur « saute » quand il bouge.
-                  key={`${id}:${viewCounts[id] || 0}`}
-                  className={`${styles.viewCount} ${styles.viewCountBump} ${id === "todo" && viewCounts.todo > 0 ? styles.viewCountAlert : ""}`}
-                >
-                  {viewCounts[id] || 0}
-                </span>
-              </button>
-            ))}
-          </div>
-          <div className={styles.viewTabsAside}>
-            <button
-              type="button"
-              className={`${styles.viewTab} ${view === "deadlines" ? styles.viewTabActive : ""}`}
-              aria-pressed={view === "deadlines"}
-              onClick={() => onView?.(view === "deadlines" ? "todo" : "deadlines")}
-            >
-              <Icon icon="mdi:calendar-clock-outline" aria-hidden />
-              {n2Views.deadlines}
-              <span className={styles.viewCount}>{viewCounts.deadlines || 0}</span>
-            </button>
-            <button
-              type="button"
-              className={`${styles.viewTab} ${maintenanceOpen ? styles.viewTabActive : ""}`}
-              aria-pressed={maintenanceOpen}
-              onClick={() => onToggleMaintenance?.()}
-            >
-              <Icon icon="mdi:traffic-cone" aria-hidden />
-              {n2Views.maintenance}
-              <span className={styles.viewCount}>{maintenanceCount || 0}</span>
-            </button>
-          </div>
         </div>
 
         {ghostRows.length ? (
@@ -971,7 +963,9 @@ export default function SupervisionOpsQueue({
                       <tr
                         key={item.id}
                         className={`${styles.dataRow} ${styles.dataRowClickable} ${wf !== "open" ? styles.rowHandled : ""} ${enteringIds.has(item.id) ? `${styles.rowEnter} ${item.severity === "critical" ? styles.rowEnterCritical : ""}` : ""} ${item.__leaving ? styles.rowLeave : ""} ${isSelected ? styles.dataRowSelected : ""} ${isOpenInPanel ? styles.dataRowOpen : ""} ${isChild ? styles.rowMergeChild : ""} ${isParent ? styles.rowMergeParent : ""} ${inMergeBlock ? styles.rowMergeBlock : ""} ${mergeBlockStart ? styles.rowMergeStart : ""} ${mergeBlockEnd ? styles.rowMergeEnd : ""}`.trim()}
-                        onClick={item.__leaving ? undefined : () => onSelectItem?.(item)}
+                        onClick={
+                          item.__leaving || item.isTest ? undefined : () => onSelectItem?.(item)
+                        }
                         aria-hidden={item.__leaving || undefined}
                         aria-selected={isOpenInPanel}
                       >
@@ -980,7 +974,7 @@ export default function SupervisionOpsQueue({
                             type="checkbox"
                             className={styles.selectCheck}
                             checked={!isChild && isSelected}
-                            disabled={isChild}
+                            disabled={isChild || item.isTest}
                             onChange={() => toggleSelect(item)}
                             title={
                               isChild
@@ -1018,6 +1012,11 @@ export default function SupervisionOpsQueue({
                             <div className={styles.alertBodyMain}>
                               <span className={styles.rowTitleRow}>
                                 <span className={styles.rowTitle}>{item.title}</span>
+                                {item.isTest ? (
+                                  <span className={styles.testBadge}>
+                                    {n2.testAlert?.badge || "TEST"}
+                                  </span>
+                                ) : null}
                                 {isParent ? (
                                   <span
                                     className={styles.mergeBadge}
@@ -1172,23 +1171,25 @@ export default function SupervisionOpsQueue({
                                     {primary.label}
                                   </button>
                                 ) : null}
-                                <button
-                                  type="button"
-                                  className={styles.menuBtn}
-                                  aria-label={n2.menu?.open}
-                                  title={n2.menu?.open}
-                                  aria-haspopup="menu"
-                                  aria-expanded={menuState?.id === item.id}
-                                  disabled={busy}
-                                  onClick={(e) => {
-                                    const anchor = e.currentTarget;
-                                    setMenuState((prev) =>
-                                      prev?.id === item.id ? null : { id: item.id, anchor },
-                                    );
-                                  }}
-                                >
-                                  <Icon icon="mdi:dots-horizontal" aria-hidden />
-                                </button>
+                                {item.isTest ? null : (
+                                  <button
+                                    type="button"
+                                    className={styles.menuBtn}
+                                    aria-label={n2.menu?.open}
+                                    title={n2.menu?.open}
+                                    aria-haspopup="menu"
+                                    aria-expanded={menuState?.id === item.id}
+                                    disabled={busy}
+                                    onClick={(e) => {
+                                      const anchor = e.currentTarget;
+                                      setMenuState((prev) =>
+                                        prev?.id === item.id ? null : { id: item.id, anchor },
+                                      );
+                                    }}
+                                  >
+                                    <Icon icon="mdi:dots-horizontal" aria-hidden />
+                                  </button>
+                                )}
                               </>
                             )}
                           </div>

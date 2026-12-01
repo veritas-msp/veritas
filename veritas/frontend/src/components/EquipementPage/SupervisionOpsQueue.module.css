@@ -1679,50 +1679,131 @@
 
 /* ---- File de travail niveau 2 ---- */
 
-.viewsBar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.75rem;
+/*
+ * En-tête sur une seule ligne : recherche · vues segmentées · filtres compacts · actions.
+ * Les pastilles gardent la même hauteur (32 px) que les boutons carrés de la barre.
+ */
+.oneLineToolbar {
+  container: supervision-toolbar / inline-size;
   flex-wrap: wrap;
-  margin: 0.15rem 0 0.6rem;
+  row-gap: 0.5rem;
+  gap: 0.6rem;
 }
 
-.viewTabs,
-.viewTabsAside {
-  display: flex;
-  align-items: center;
-  gap: 0.3rem;
-  flex-wrap: wrap;
+.oneLineToolbar :global([class*="searchBox"]) {
+  flex: 1 1 180px;
+  min-width: 120px;
+  max-width: 320px;
 }
 
-.viewTab {
+.filtersRow {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  flex-wrap: nowrap;
+  min-width: 0;
+}
+
+.filtersSep {
+  width: 1px;
+  height: 20px;
+  margin: 0 0.2rem;
+  background: var(--msp-border, #d7e0ec);
+}
+
+.segmented {
   display: inline-flex;
   align-items: center;
-  gap: 0.4rem;
-  min-height: 32px;
-  padding: 0 0.75rem;
-  border: 1px solid transparent;
-  border-radius: 999px;
+  gap: 2px;
+  padding: 2px;
+  border: 1px solid var(--msp-border, #d7e0ec);
+  border-radius: 10px;
+  background: var(--msp-surface-2, #f1f5f9);
+}
+
+.segment {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  height: 28px;
+  padding: 0 0.6rem;
+  border: 0;
+  border-radius: 8px;
   background: transparent;
   color: var(--msp-muted, #5c6b82);
   font: inherit;
-  font-size: 0.8rem;
+  font-size: 0.78rem;
   font-weight: 600;
-  cursor: pointer;
   white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background 0.15s ease,
+    color 0.15s ease;
 }
 
-.viewTab:hover {
+.segment:hover {
   color: var(--msp-text, #0f1c2e);
-  background: color-mix(in srgb, var(--msp-accent) 8%, transparent);
 }
 
-.viewTabActive,
-.viewTabActive:hover {
-  border-color: color-mix(in srgb, var(--msp-accent) 45%, transparent);
-  background: color-mix(in srgb, var(--msp-accent) 14%, transparent);
-  color: var(--msp-accent-strong, var(--msp-text, #0f1c2e));
+.segmentActive,
+.segmentActive:hover {
+  background: var(--msp-surface, #fff);
+  color: var(--msp-text, #0f1c2e);
+  box-shadow: 0 1px 3px rgba(15, 28, 46, 0.12);
+}
+
+.miniChip {
+  --chip-tone: var(--msp-muted, #5c6b82);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  height: 32px;
+  padding: 0 0.55rem;
+  border: 1px solid var(--msp-border, #d7e0ec);
+  border-radius: 10px;
+  background: var(--msp-surface, #fff);
+  color: var(--chip-tone);
+  font: inherit;
+  font-size: 0.78rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  transition:
+    border-color 0.15s ease,
+    background 0.15s ease;
+}
+
+.miniChip :global(svg) {
+  font-size: 1rem;
+}
+
+.miniChip:hover {
+  border-color: color-mix(in srgb, var(--chip-tone) 45%, transparent);
+}
+
+.miniChip_critical {
+  --chip-tone: light-dark(#b91c1c, #fca5a5);
+}
+
+.miniChip_warning {
+  --chip-tone: light-dark(#b45309, #fcd34d);
+}
+
+.miniChipActive,
+.miniChipActive:hover {
+  border-color: color-mix(in srgb, var(--chip-tone) 60%, transparent);
+  background: color-mix(in srgb, var(--chip-tone) 12%, var(--msp-surface, #fff));
+}
+
+/* Peu de place (panneau latéral ouvert, petit écran) : les vues perdent leur marge. */
+@container supervision-toolbar (max-width: 980px) {
+  .segment {
+    padding: 0 0.45rem;
+  }
+
+  .miniChip {
+    padding: 0 0.4rem;
+  }
 }
 
 .viewCount {
@@ -1963,4 +2044,17 @@
   height: 1px;
   margin: 0.3rem 0.2rem;
   background: var(--msp-border-light, #e2e8f0);
+}
+
+/* Alerte de démonstration (« Lancer une alerte test ») */
+.testBadge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.05rem 0.4rem;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--msp-accent, #2b5fab) 14%, transparent);
+  color: var(--msp-accent-strong, var(--msp-accent, #2b5fab));
+  font-size: 0.62rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
 }

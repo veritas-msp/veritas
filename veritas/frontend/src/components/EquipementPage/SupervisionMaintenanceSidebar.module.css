@@ -295,3 +295,28 @@
   background: var(--msp-surface);
   border-color: var(--msp-border);
 }
+
+.headerEnd {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  flex-shrink: 0;
+}
+
+.closeBtn {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border: 1px solid var(--msp-border, #d7e0ec);
+  border-radius: 8px;
+  background: var(--msp-surface, #fff);
+  color: var(--msp-muted, #5c6b82);
+  font-size: 1rem;
+  cursor: pointer;
+}
+
+.closeBtn:hover {
+  color: var(--msp-text, #0f1c2e);
+  border-color: var(--msp-accent, #2b5fab);
+}

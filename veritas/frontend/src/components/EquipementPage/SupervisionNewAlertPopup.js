@@ -17,9 +17,9 @@ function serviceOf(item) {
 }
 
 /**
- * « Nouvelle alerte ! » : grande carte en haut à droite, lisible de loin (écran TV).
- * Icône, titre et sous-titre, puis le périphérique et le service en gros. La carte entre
- * en glissant et tremble ; les alertes en rafale s'empilent, chacune part après 12 s.
+ * « Nouvelle alerte ! » : carte centrée à l'écran, lisible de loin (écran TV), sans
+ * dramatiser : fond clair, la couleur de la sévérité sur le liseré et l'icône seulement,
+ * une légère secousse à l'arrivée. Les alertes en rafale s'empilent, chacune part après 12 s.
  */
 export default function SupervisionNewAlertPopup({ arrivals = [], n2, onDismiss, onOpen }) {
   const copy = n2?.newAlert || {};
@@ -36,17 +36,9 @@ export default function SupervisionNewAlertPopup({ arrivals = [], n2, onDismiss,
     return () => timers.forEach((timer) => clearTimeout(timer));
   }, [arrivals, onDismiss]);
 
-  // Alerte critique toute fraîche : un éclair rouge sur les bords de l'écran, visible
-  // même de l'autre bout de la pièce. Une nouvelle clé rejoue l'animation.
-  const freshCritical = arrivals.find(
-    (entry) =>
-      !entry.leaving && entry.item?.severity === "critical" && Date.now() - entry.at < 3000,
-  );
-
   if (!shown.length) return null;
   return createPortal(
     <>
-      {freshCritical ? <div key={freshCritical.key} className={styles.flash} aria-hidden /> : null}
       <div className={styles.stack} role="status" aria-live="assertive">
         {shown.map(({ key, item, leaving }) => {
           const critical = item.severity === "critical";
@@ -64,7 +56,7 @@ export default function SupervisionNewAlertPopup({ arrivals = [], n2, onDismiss,
                 <span className={styles.head}>
                   <span className={styles.badge} aria-hidden>
                     <span className={styles.badgeRing} />
-                    <Icon icon={critical ? "ph:siren-fill" : "ph:warning-fill"} />
+                    <Icon icon={critical ? "ph:bell-ringing-fill" : "ph:bell-simple-fill"} />
                   </span>
                   <span className={styles.headText}>
                     <span className={styles.kicker}>{copy.title || "Nouvelle alerte !"}</span>
