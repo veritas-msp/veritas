@@ -135,7 +135,10 @@ describe("paquets d'agents", () => {
       "VeritasAgent-macos-arm64-1.2.0.tar.gz",
     ]);
     expect(
-      packages.agentDownloadFilename({ file: "VeritasAgent-linux-x64-1.2.0.tar.gz", version: "1.2.0" }),
+      packages.agentDownloadFilename({
+        file: "VeritasAgent-linux-x64-1.2.0.tar.gz",
+        version: "1.2.0",
+      }),
     ).toBe("VeritasAgent-linux-x64-1.2.0.tar.gz");
   });
 
@@ -177,15 +180,19 @@ describe("version lue dans le MSI", () => {
     expect(
       msi.readMsiVersions(buildFakeMsi({ agentVersion: "1.2.0.0", productVersion: "1.1.0.0" })),
     ).toEqual({ agentVersion: "1.2.0", productVersion: "1.1.0" });
-    expect(
-      msi.readMsiVersions(buildFakeMsi({ productVersion: "1.0.16.0" })),
-    ).toEqual({ agentVersion: null, productVersion: "1.0.16" });
+    expect(msi.readMsiVersions(buildFakeMsi({ productVersion: "1.0.16.0" }))).toEqual({
+      agentVersion: null,
+      productVersion: "1.0.16",
+    });
     expect(msi.readMsiVersions(Buffer.from("pas un msi"))).toBeNull();
     expect(msi.normalizeMsiVersion("1.2.0.3")).toBe("1.2.0.3");
   });
 
   it("ignore un manifest.json resté d'un autre build", () => {
-    fs.writeFileSync(msiPath(), buildFakeMsi({ agentVersion: "1.0.13.0", productVersion: "1.0.13.0" }));
+    fs.writeFileSync(
+      msiPath(),
+      buildFakeMsi({ agentVersion: "1.0.13.0", productVersion: "1.0.13.0" }),
+    );
     fs.writeFileSync(
       path.join(root, "windows/dist/manifest.json"),
       JSON.stringify({
