@@ -16,12 +16,13 @@ import AdminTechNewsFeeds from "./AdminTechNewsFeeds";
 import AdminFicheConfigPage from "./AdminFicheConfigPage";
 import AdminPlanning from "./AdminPlanning";
 import AdminUsers from "./AdminUsers";
-import AdminPermissions from "./AdminPermissions";
+import AdminProfilesRights from "./AdminProfilesRights";
 import AdminClients from "./AdminClients";
 import AdminTickets from "./AdminTickets";
 import AdminInterconnections from "./AdminInterconnections";
 import AdminRmm from "./AdminRmm";
 import AdminMaintenance from "./AdminMaintenance";
+import AdminServerSettings from "./AdminServerSettings";
 import AdminClientPortal from "./AdminClientPortal";
 import AdminLicense from "./AdminLicense";
 import AdminTeams from "./AdminTeams";
@@ -51,7 +52,7 @@ const TAB_COMPONENTS = {
   "fiche-config": AdminFicheConfigPage,
   planning: AdminPlanning,
   users: AdminUsers,
-  permissions: AdminPermissions,
+  permissions: AdminProfilesRights,
   teams: AdminTeams,
   "client-portal": AdminClientPortal,
   clients: AdminClients,
@@ -67,6 +68,7 @@ const TAB_COMPONENTS = {
   injection: AdminInjection,
   "equipment-purge": AdminEquipmentPurge,
   maintenance: AdminMaintenance,
+  server: AdminServerSettings,
   "supervision-alerts": AdminSupervisionAlertRules,
   license: AdminLicense,
 };
@@ -210,6 +212,12 @@ function resolveLegacyNavigation(parsed) {
   if (tab === "teams" || tab === "planning") {
     return {
       tab: "users",
+      agentView: tab,
+    };
+  }
+  if (tab === "profiles" || tab === "access") {
+    return {
+      tab: "permissions",
       agentView: tab,
     };
   }
@@ -394,6 +402,11 @@ export default function AdminPanel({
       if (hub) {
         sessionStorage.setItem("veritas_admin_hub_view", JSON.stringify(hub));
       }
+      if (agentView === "profiles" || agentView === "access") {
+        try {
+          sessionStorage.setItem("veritas_admin_agent_view", agentView);
+        } catch {}
+      }
       if (agentView === "teams" || agentView === "planning") {
         setAgentView(agentView);
         try {
@@ -446,6 +459,22 @@ export default function AdminPanel({
       } catch {}
       setActiveTab("users");
       onRouteTabChange?.("users");
+      return;
+    }
+    if (routeTab === "profiles" || routeTab === "access") {
+      try {
+        sessionStorage.setItem("veritas_admin_agent_view", routeTab);
+      } catch {}
+      setActiveTab("permissions");
+      onRouteTabChange?.("permissions");
+      return;
+    }
+    if (routeTab === "backups" || routeTab === "smtp" || routeTab === "database") {
+      try {
+        sessionStorage.setItem("veritas_admin_server_view", routeTab);
+      } catch {}
+      setActiveTab("server");
+      onRouteTabChange?.("server");
       return;
     }
     if (

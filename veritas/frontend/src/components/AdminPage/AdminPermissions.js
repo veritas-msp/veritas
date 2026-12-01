@@ -12,7 +12,7 @@ import s from "./AdminPermissions.module.css";
 import AdminPlatformShell from "./AdminPlatformShell";
 import SettingsSection from "./AdminGeneralSettingsSection";
 
-export default function AdminPermissions() {
+export default function AdminPermissions({ embedded = false }) {
   const locale = useAppLocale();
   const copy = useMemo(() => getAdminPermissionsCopy(locale), [locale]);
   const adminCopy = useAdminCommonCopy();
@@ -60,46 +60,45 @@ export default function AdminPermissions() {
     }
   };
 
-  return (
-    <AdminPlatformShell>
-      <SettingsSection
-        title={copy.pageTitle}
-        description={isCommunity ? copy.pageDescriptionCommunity : copy.pageDescription}
-        icon="mdi:shield-key-outline"
-        action={
-          !permissionsLocked && matrixReady ? (
-            <Btn
-              icon="mdi:content-save-outline"
-              onClick={handleSave}
-              disabled={saving || !dirty || !permissionsDraft}
-            >
-              {saving ? copy.saving : adminCopy.save || copy.save}
-            </Btn>
-          ) : null
-        }
-      >
-        {isCommunity ? (
-          <p className={s.communityHint}>
-            {copy.sectionHintCommunity} <ProFeatureBadge variant="inline" className={s.proBadge} />
-          </p>
-        ) : null}
+  const content = (
+    <SettingsSection
+      title={copy.pageTitle}
+      description={isCommunity ? copy.pageDescriptionCommunity : copy.pageDescription}
+      icon="mdi:shield-key-outline"
+      action={
+        !permissionsLocked && matrixReady ? (
+          <Btn
+            icon="mdi:content-save-outline"
+            onClick={handleSave}
+            disabled={saving || !dirty || !permissionsDraft}
+          >
+            {saving ? copy.saving : adminCopy.save || copy.save}
+          </Btn>
+        ) : null
+      }
+    >
+      {isCommunity ? (
+        <p className={s.communityHint}>
+          {copy.sectionHintCommunity} <ProFeatureBadge variant="inline" className={s.proBadge} />
+        </p>
+      ) : null}
 
-        <div className={s.matrixLayout}>
-          {dirty && !permissionsLocked ? (
-            <div className={s.dirtyBar}>
-              <span className={s.dirtyBadge}>{copy.unsaved}</span>
-            </div>
-          ) : null}
-          <div className={s.editorBodyFull}>
-            <ProfilePermissionsEditor
-              value={permissionsDraft}
-              onChange={handleDraftChange}
-              readOnly={permissionsLocked}
-              onLoadState={handleLoadState}
-            />
+      <div className={s.matrixLayout}>
+        {dirty && !permissionsLocked ? (
+          <div className={s.dirtyBar}>
+            <span className={s.dirtyBadge}>{copy.unsaved}</span>
           </div>
+        ) : null}
+        <div className={s.editorBodyFull}>
+          <ProfilePermissionsEditor
+            value={permissionsDraft}
+            onChange={handleDraftChange}
+            readOnly={permissionsLocked}
+            onLoadState={handleLoadState}
+          />
         </div>
-      </SettingsSection>
-    </AdminPlatformShell>
+      </div>
+    </SettingsSection>
   );
+  return embedded ? content : <AdminPlatformShell>{content}</AdminPlatformShell>;
 }

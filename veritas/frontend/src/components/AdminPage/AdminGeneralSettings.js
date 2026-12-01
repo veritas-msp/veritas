@@ -13,9 +13,6 @@ import { useCommonCopy } from "../../hooks/useCommonCopy";
 import { useAuthContext } from "../../contexts/AuthContext";
 import { requestOnboardingRelaunch } from "../Onboarding/onboardingStorage";
 import { getAdminGeneralSettingsCopy } from "./adminGeneralSettingsI18n";
-import AdminGeneralSettingsEmail from "./AdminGeneralSettingsEmail";
-import AdminGeneralSettingsSmtp from "./AdminGeneralSettingsSmtp";
-import AdminGeneralSettingsDatabase from "./AdminGeneralSettingsDatabase";
 import SettingsSection from "./AdminGeneralSettingsSection";
 import AdminGeneralSettingsLoading from "./AdminGeneralSettingsLoading";
 import { Page, Field, Input, Select, Btn, FormGrid, ChoiceGroup } from "./AdminUi";
@@ -101,9 +98,6 @@ export default function AdminGeneralSettings() {
     { key: "appearance", label: copy.tabs.appearance, icon: "mdi:palette-outline" },
     { key: "organization", label: copy.tabs.organization, icon: "mdi:office-building-outline" },
     { key: "support", label: copy.tabs.support, icon: "mdi:book-open-page-variant-outline" },
-    { key: "email", label: copy.tabs.email, icon: "mdi:email-outline" },
-    { key: "smtp", label: copy.tabs.smtp, icon: "mdi:email-fast-outline" },
-    { key: "database", label: copy.tabs.database, icon: "mdi:database-outline" },
   ];
 
   const saveFooter = (
@@ -149,24 +143,6 @@ export default function AdminGeneralSettings() {
           {loading ? (
             <div className={s.shellPane} key={`pane-loading`}>
               <AdminGeneralSettingsLoading message={copy.loading} />
-            </div>
-          ) : null}
-
-          {!loading && activeTab === "email" ? (
-            <div className={s.shellPane} key={`pane-${activeTab}`}>
-              <AdminGeneralSettingsEmail />
-            </div>
-          ) : null}
-
-          {!loading && activeTab === "smtp" ? (
-            <div className={s.shellPane} key={`pane-${activeTab}`}>
-              <AdminGeneralSettingsSmtp />
-            </div>
-          ) : null}
-
-          {!loading && activeTab === "database" ? (
-            <div className={s.shellPane} key={`pane-${activeTab}`}>
-              <AdminGeneralSettingsDatabase />
             </div>
           ) : null}
 

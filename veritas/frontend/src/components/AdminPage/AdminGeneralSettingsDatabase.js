@@ -39,7 +39,7 @@ export default function AdminGeneralSettingsDatabase() {
         const map = rows.reduce(
           (acc, row) => ({
             ...acc,
-            [row.key]: row.value,
+            [row.key]: row.value ?? "",
           }),
           {},
         );

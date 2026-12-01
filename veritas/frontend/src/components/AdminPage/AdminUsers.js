@@ -40,6 +40,7 @@ import AgentFormModal from "./AgentFormModal";
 import ProfileFormModal from "./ProfileFormModal";
 import AdminTeams from "./AdminTeams";
 import AdminPlanning from "./AdminPlanning";
+import AdminPermissions from "./AdminPermissions";
 import {
   buildDefaultAgentDraft,
   buildDefaultProfileDraft,
@@ -210,7 +211,12 @@ const COMMUNITY_PRO_TAB_PROMO = {
   profiles: "adminProfiles",
   access: "adminAccess",
 };
-const AGENT_TAB_KEYS = new Set(["users", "teams", "planning", "profiles", "access"]);
+const AGENT_TAB_KEYS = new Set(["users", "teams", "planning", "profiles", "access", "actions"]);
+/** Onglets de chaque entrée du menu : Collaborateurs (agents) et Profils & droits (rights). */
+const SECTION_VIEW_KEYS = {
+  agents: ["users", "teams", "planning"],
+  rights: ["profiles", "access", "actions"],
+};
 const PROFILES_PER_PAGE = 10;
 const profileFetchInit = {
   credentials: "include",
@@ -234,7 +240,13 @@ function MfaStatusBadge({ user, locale }) {
     </span>
   );
 }
-export default function AdminUsers({ isCommunity = false, agentView = null, onAgentViewConsumed }) {
+export default function AdminUsers({
+  isCommunity = false,
+  agentView = null,
+  onAgentViewConsumed,
+  section = "agents",
+  showActions = false,
+}) {
   const locale = useAppLocale();
   const copy = useAdminUsersCopy();
   const adminCopy = useAdminCommonCopy();
@@ -278,15 +290,23 @@ export default function AdminUsers({ isCommunity = false, agentView = null, onAg
   const canImpersonateAgents = isSuperAdminProtectedProfile(currentUserProfile) && !impersonating;
   const [, setTeams] = useState([]);
   const [profilesSearchTerm, setProfilesSearchTerm] = useState("");
+  const sectionViewKeys = useMemo(
+    () =>
+      (SECTION_VIEW_KEYS[section] || SECTION_VIEW_KEYS.agents).filter(
+        (key) => key !== "actions" || showActions,
+      ),
+    [section, showActions],
+  );
+  const defaultView = section === "rights" ? (isCommunity ? "actions" : "profiles") : "users";
   const [activeView, setActiveView] = useState(() => {
     try {
       const stored = sessionStorage.getItem("veritas_admin_agent_view");
-      if (stored && AGENT_TAB_KEYS.has(stored)) {
+      if (stored && AGENT_TAB_KEYS.has(stored) && sectionViewKeys.includes(stored)) {
         sessionStorage.removeItem("veritas_admin_agent_view");
         return stored;
       }
     } catch {}
-    return "users";
+    return defaultView;
   });
   const [confirmReleaseMfa, setConfirmReleaseMfa] = useState(false);
   const [mfaReleaseTarget, setMfaReleaseTarget] = useState(null);
@@ -295,8 +315,9 @@ export default function AdminUsers({ isCommunity = false, agentView = null, onAg
   const accessColumns = useMemo(() => getAccessColumns(locale), [locale]);
   const permissionsCopy = useMemo(() => getAdminPermissionsCopy(locale), [locale]);
   const userAdminViews = useMemo(
-    () => getUserAdminViews(locale, isCommunity),
-    [locale, isCommunity],
+    () =>
+      getUserAdminViews(locale, isCommunity).filter((view) => sectionViewKeys.includes(view.key)),
+    [locale, isCommunity, sectionViewKeys],
   );
   const { trackRef: tabsRef, indicator: tabIndicator } = useFinderNavIndicator([
     activeView,
@@ -313,11 +334,11 @@ export default function AdminUsers({ isCommunity = false, agentView = null, onAg
   const agentAtLimit = maxMspAgents != null && activeMspAgentCount >= maxMspAgents;
   useEffect(() => {
     if (!userAdminViews.some((view) => view.key === activeView)) {
-      setActiveView("users");
+      setActiveView(defaultView);
     }
-  }, [activeView, userAdminViews]);
+  }, [activeView, userAdminViews, defaultView]);
   useEffect(() => {
-    if (!agentView || !AGENT_TAB_KEYS.has(agentView)) return;
+    if (!agentView || !sectionViewKeys.includes(agentView)) return;
     const promoKey = isCommunity ? COMMUNITY_PRO_TAB_PROMO[agentView] : null;
     if (promoKey) {
       setProPromoFeature(promoKey);
@@ -326,7 +347,7 @@ export default function AdminUsers({ isCommunity = false, agentView = null, onAg
     }
     setActiveView(agentView);
     onAgentViewConsumed?.();
-  }, [agentView, isCommunity, onAgentViewConsumed]);
+  }, [agentView, isCommunity, onAgentViewConsumed, sectionViewKeys]);
   const handleAdminViewChange = (key) => {
     const promoKey = isCommunity ? COMMUNITY_PRO_TAB_PROMO[key] : null;
     if (promoKey) {
@@ -1276,6 +1297,12 @@ export default function AdminUsers({ isCommunity = false, agentView = null, onAg
                   </div>
                 </div>
               </div>
+            </div>
+          ) : null}
+
+          {activeView === "actions" ? (
+            <div className={platform.shellPane} key="pane-actions">
+              <AdminPermissions embedded />
             </div>
           ) : null}
 

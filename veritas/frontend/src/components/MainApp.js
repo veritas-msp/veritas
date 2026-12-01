@@ -652,6 +652,9 @@ export default function MainApp() {
     stopProfilePreview();
     abortInFlightPageLoads();
     setCurrentDocType("Admin");
+    try {
+      sessionStorage.setItem("veritas_admin_agent_view", "actions");
+    } catch {}
     setAdminTab("permissions");
     pushAgentUrl("Admin", null, {
       adminTab: "permissions",

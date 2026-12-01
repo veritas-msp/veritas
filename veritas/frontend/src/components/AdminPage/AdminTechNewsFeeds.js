@@ -35,7 +35,6 @@ const CATEGORY_TAB_ICONS = {
   security: "mdi:shield-lock-outline",
   news: "mdi:newspaper-variant-outline",
   tech: "mdi:chip",
-  settings: "mdi:cog-outline",
 };
 
 function localeMeta(code) {
@@ -87,11 +86,6 @@ export default function AdminTechNewsFeeds() {
         label: categoryLabel(key),
         icon: CATEGORY_TAB_ICONS[key] || "mdi:tag-outline",
       })),
-      {
-        key: "settings",
-        label: copy.tabs?.settings || "Paramètres",
-        icon: CATEGORY_TAB_ICONS.settings,
-      },
     ],
     [categoryKeys, categoryLabel, copy.tabs],
   );
@@ -126,7 +120,7 @@ export default function AdminTechNewsFeeds() {
   }, [loadFeeds]);
 
   useEffect(() => {
-    if (activeTab === "all" || activeTab === "settings") return;
+    if (activeTab === "all") return;
     if (!categoryKeys.includes(activeTab)) setActiveTab("all");
   }, [activeTab, categoryKeys]);
 
@@ -135,9 +129,7 @@ export default function AdminTechNewsFeeds() {
     setForm({
       ...EMPTY_FORM,
       category:
-        preferredCategory && preferredCategory !== "all" && preferredCategory !== "settings"
-          ? preferredCategory
-          : EMPTY_FORM.category,
+        preferredCategory && preferredCategory !== "all" ? preferredCategory : EMPTY_FORM.category,
     });
     setModalOpen(true);
   };
@@ -235,7 +227,7 @@ export default function AdminTechNewsFeeds() {
   };
 
   const visibleFeeds = useMemo(() => {
-    if (activeTab === "all" || activeTab === "settings") return feeds;
+    if (activeTab === "all") return feeds;
     return feeds.filter((feed) => String(feed.category || "") === activeTab);
   }, [activeTab, feeds]);
 
@@ -306,21 +298,14 @@ export default function AdminTechNewsFeeds() {
     [activeTab, adminCopy, categoryLabel, copy.localeColumn],
   );
 
-  const paneTitle =
-    activeTab === "all"
-      ? copy.title
-      : activeTab === "settings"
-        ? copy.settingsTitle || copy.tabs?.settings
-        : categoryLabel(activeTab);
+  const paneTitle = activeTab === "all" ? copy.title : categoryLabel(activeTab);
 
   const paneDescription =
     activeTab === "all"
       ? copy.description
-      : activeTab === "settings"
-        ? copy.settingsDescription
-        : interpolate(copy.categoryDescription || "{category}", {
-            category: categoryLabel(activeTab),
-          });
+      : interpolate(copy.categoryDescription || "{category}", {
+          category: categoryLabel(activeTab),
+        });
 
   return (
     <Page>
@@ -348,22 +333,29 @@ export default function AdminTechNewsFeeds() {
               item={item}
               isActive={activeTab === item.key}
               onSelect={setActiveTab}
-              disabled={loading && item.key !== "settings"}
+              disabled={loading}
             />
           ))}
         </div>
 
         <div className={platform.shellBody}>
-          {activeTab === "settings" ? (
-            <div className={platform.shellPane} key="pane-settings">
+          <div className={platform.shellPane} key={`pane-${activeTab}`}>
+            <div className={s.paneInner}>
               <SettingsSection
-                title={copy.settingsTitle || copy.tabs?.settings}
-                description={copy.settingsDescription}
-                icon="mdi:cog-outline"
+                title={paneTitle}
+                description={paneDescription}
+                icon={CATEGORY_TAB_ICONS[activeTab] || "mdi:rss"}
               >
-                <p className={adminUi.adminMutedText} style={{ margin: "0 0 1rem" }}>
-                  {copy.resetMessage}
-                </p>
+                <div className={s.tableWrap}>
+                  {loading ? (
+                    <AdminGeneralSettingsLoading message={copy.loading} />
+                  ) : (
+                    <Table columns={columns} rows={visibleFeeds} emptyMessage={copy.empty} />
+                  )}
+                </div>
+              </SettingsSection>
+
+              <div className={platform.footerBar}>
                 <Btn
                   variant="secondary"
                   icon="mdi:restore"
@@ -372,41 +364,12 @@ export default function AdminTechNewsFeeds() {
                 >
                   {adminCopy.reset}
                 </Btn>
-              </SettingsSection>
-            </div>
-          ) : (
-            <div className={platform.shellPane} key={`pane-${activeTab}`}>
-              <div className={s.paneInner}>
-                <SettingsSection
-                  title={paneTitle}
-                  description={paneDescription}
-                  icon={CATEGORY_TAB_ICONS[activeTab] || "mdi:rss"}
-                >
-                  <div className={s.tableWrap}>
-                    {loading ? (
-                      <AdminGeneralSettingsLoading message={copy.loading} />
-                    ) : (
-                      <Table columns={columns} rows={visibleFeeds} emptyMessage={copy.empty} />
-                    )}
-                  </div>
-                </SettingsSection>
-
-                <div className={platform.footerBar}>
-                  <Btn
-                    variant="secondary"
-                    icon="mdi:restore"
-                    onClick={() => setConfirmReset(true)}
-                    disabled={saving}
-                  >
-                    {adminCopy.reset}
-                  </Btn>
-                  <Btn icon="mdi:plus" onClick={() => openCreate(activeTab)} disabled={saving}>
-                    {copy.addFeed}
-                  </Btn>
-                </div>
+                <Btn icon="mdi:plus" onClick={() => openCreate(activeTab)} disabled={saving}>
+                  {copy.addFeed}
+                </Btn>
               </div>
             </div>
-          )}
+          </div>
         </div>
       </div>
 
