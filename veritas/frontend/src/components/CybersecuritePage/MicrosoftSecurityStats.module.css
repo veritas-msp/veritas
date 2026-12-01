@@ -512,6 +512,9 @@
   gap: 0.35rem;
   margin-bottom: 0.55rem;
   flex: 0 0 auto;
+  /* The board sits in columns of very different widths (campaign page, client card):
+     wrap on the space actually available, not on the screen width. */
+  container-type: inline-size;
 }
 
 .currentStatsSectionCompact {
@@ -655,6 +658,14 @@
   font-size: 1.05rem;
 }
 
+/* Method names are long ("Authenticator app"): two lines rather than an ellipsis. */
+.ticketKpiCardMethod .kpiLabel {
+  white-space: normal;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+
 .kpiLabel {
   font-size: 0.68rem;
   font-weight: 650;
@@ -675,7 +686,7 @@
   text-overflow: ellipsis;
 }
 
-@media (max-width: 1100px) {
+@container (max-width: 900px) {
   .kpiBoard {
     flex-wrap: wrap;
   }
@@ -692,7 +703,7 @@
   }
 }
 
-@media (max-width: 700px) {
+@container (max-width: 520px) {
   .kpiGroup {
     flex-wrap: wrap;
   }

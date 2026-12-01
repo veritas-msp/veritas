@@ -5,6 +5,19 @@
  */
 export const PATCH_NOTES = [
   {
+    version: "2.0.47",
+    date: "2026-11-30",
+    highlights: [
+      "Campagne MFA : les dates de début et de fin ne sont plus décalées d'un jour, les onglets ne sont plus coupés et les compteurs Microsoft Security sont lisibles.",
+      "Campagne MFA, liste des utilisateurs : une colonne Admin et une colonne MFA qui montre les méthodes de chaque personne, ou « Aucune » en rouge. Le tableau tient en largeur.",
+      "Campagne : lancer, mettre en pause, reprendre et arrêter se font depuis la barre d'actions en haut à droite ; la colonne de gauche garde le rapport et la remise à zéro.",
+      "La page d'une campagne s'affiche de nouveau sur téléphone.",
+      "Matériel : toutes les colonnes sont accessibles (supervision, 30 jours, actions) et les noms ne sont plus coupés.",
+      "Cybersécurité et Cloud IT : sur téléphone, les sections passent au-dessus de la liste. Les noms de solution et d'entreprise tiennent sur une ligne.",
+      "Liste des campagnes : le nom et le type ont plus de place.",
+    ],
+  },
+  {
     version: "2.0.46",
     date: "2026-11-30",
     highlights: [

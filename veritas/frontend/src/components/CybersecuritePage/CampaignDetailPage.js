@@ -58,14 +58,12 @@ import {
   ArrowLeftIcon,
   CloseIcon,
   DownloadIcon,
-  FinishFlagIcon,
   FolderOpenIcon,
-  PauseIcon,
-  PlayIcon,
   SpinnerIcon,
   UndoIcon,
 } from "../Misc/Icons/AppIcons";
 import { askConfirm } from "../Misc/PromptDialog/askText";
+import { toDateInputValue } from "../../utils/dateInputValue";
 const CAMPAIGN_TYPES = [
   {
     value: "microsoft_security",
@@ -230,8 +228,8 @@ export default function CampaignDetailPage({ onNavigate, campaignData }) {
     tenant_id: initialData?.tenant_id || "",
     azure_credential_id: initialData?.azure_credential_id || "",
     status: initialData?.status || "",
-    start_date: initialData?.start_date ? initialData.start_date.split("T")[0] : "",
-    end_date: initialData?.end_date ? initialData.end_date.split("T")[0] : "",
+    start_date: toDateInputValue(initialData?.start_date),
+    end_date: toDateInputValue(initialData?.end_date),
     global_progress: initialData?.global_progress || 0,
     description: initialData?.description || "",
     objectif_adoption:
@@ -265,8 +263,8 @@ export default function CampaignDetailPage({ onNavigate, campaignData }) {
         tenant_id: dataToUse.tenant_id || "",
         azure_credential_id: dataToUse.azure_credential_id || "",
         status: dataToUse.status || "",
-        start_date: dataToUse.start_date ? dataToUse.start_date.split("T")[0] : "",
-        end_date: dataToUse.end_date ? dataToUse.end_date.split("T")[0] : "",
+        start_date: toDateInputValue(dataToUse.start_date),
+        end_date: toDateInputValue(dataToUse.end_date),
         global_progress: dataToUse.global_progress || 0,
         description: dataToUse.description || "",
         objectif_adoption:
@@ -372,8 +370,8 @@ export default function CampaignDetailPage({ onNavigate, campaignData }) {
           tenant_id: updatedCampaign.tenant_id || "",
           azure_credential_id: updatedCampaign.azure_credential_id || "",
           status: updatedCampaign.status || "",
-          start_date: updatedCampaign.start_date ? updatedCampaign.start_date.split("T")[0] : "",
-          end_date: updatedCampaign.end_date ? updatedCampaign.end_date.split("T")[0] : "",
+          start_date: toDateInputValue(updatedCampaign.start_date),
+          end_date: toDateInputValue(updatedCampaign.end_date),
           global_progress: updatedCampaign.global_progress || 0,
           description: updatedCampaign.description || "",
           objectif_adoption:
@@ -885,7 +883,7 @@ export default function CampaignDetailPage({ onNavigate, campaignData }) {
 
   const handleDateFieldChange = async (field, value) => {
     if (!campaign) return;
-    const current = campaign[field] ? String(campaign[field]).slice(0, 10) : "";
+    const current = toDateInputValue(campaign[field]);
     const next = value || "";
     if (current === next) return;
     await patchCampaignFields({ [field]: next || null }, detailCopy.toasts.updated);
@@ -1005,8 +1003,8 @@ export default function CampaignDetailPage({ onNavigate, campaignData }) {
       tenant_id: campaign.tenant_id || "",
       azure_credential_id: campaign.azure_credential_id || "",
       status: campaign.status || "",
-      start_date: campaign.start_date ? campaign.start_date.split("T")[0] : "",
-      end_date: campaign.end_date ? campaign.end_date.split("T")[0] : "",
+      start_date: toDateInputValue(campaign.start_date),
+      end_date: toDateInputValue(campaign.end_date),
       global_progress: campaign.global_progress || 0,
       description: campaign.description || "",
       objectif_adoption:
@@ -1452,10 +1450,8 @@ export default function CampaignDetailPage({ onNavigate, campaignData }) {
           ];
 
           const leftPaneCopy = detailCopy.leftPane || {};
-          const startDateValue = campaign.start_date
-            ? String(campaign.start_date).slice(0, 10)
-            : "";
-          const endDateValue = campaign.end_date ? String(campaign.end_date).slice(0, 10) : "";
+          const startDateValue = toDateInputValue(campaign.start_date);
+          const endDateValue = toDateInputValue(campaign.end_date);
 
           return (
             <div className={styles.workspace}>
@@ -1583,72 +1579,15 @@ export default function CampaignDetailPage({ onNavigate, campaignData }) {
                       />
                     </div>
 
-                    {showResumeButton ||
-                    showPauseButton ||
-                    showFinishButton ||
-                    showReportActions ||
-                    showResetButton ? (
+                    {/* Launch, pause, resume and stop live in the quick-action bar (right):
+                        this block only keeps what exists nowhere else. */}
+                    {showReportActions || showResetButton ? (
                       <>
                         <hr className={ticketStyles.paneSectionDivider} aria-hidden />
                         <div className={styles.leftActions}>
                           <span className={ticketFs.equipmentFieldLabel}>
                             {leftPaneCopy.actions || "Actions"}
                           </span>
-                          {showResumeButton ? (
-                            <SmartTooltip content={detailCopy.actions.resumeTooltip}>
-                              <button
-                                type="button"
-                                className={styles.leftActionPrimary}
-                                onClick={handleResumeCampaign}
-                                disabled={actionLoading}
-                              >
-                                {actionLoading ? (
-                                  <SpinnerIcon className={styles.spinner} />
-                                ) : (
-                                  <PlayIcon />
-                                )}
-                                <span>{detailCopy.actions.resume}</span>
-                              </button>
-                            </SmartTooltip>
-                          ) : null}
-                          {showPauseButton ? (
-                            <SmartTooltip content={detailCopy.actions.pauseTooltip}>
-                              <button
-                                type="button"
-                                className={styles.leftActionSecondary}
-                                onClick={handlePauseCampaign}
-                                disabled={actionLoading}
-                              >
-                                {actionLoading ? (
-                                  <SpinnerIcon className={styles.spinner} />
-                                ) : (
-                                  <PauseIcon />
-                                )}
-                                <span>{detailCopy.actions.pause}</span>
-                              </button>
-                            </SmartTooltip>
-                          ) : null}
-                          {showFinishButton ? (
-                            <SmartTooltip
-                              content={
-                                detailCopy.actions.stopTooltip || detailCopy.actions.finishTooltip
-                              }
-                            >
-                              <button
-                                type="button"
-                                className={styles.leftActionPrimary}
-                                onClick={handleFinishCampaign}
-                                disabled={actionLoading}
-                              >
-                                {actionLoading ? (
-                                  <SpinnerIcon className={styles.spinner} />
-                                ) : (
-                                  <FinishFlagIcon />
-                                )}
-                                <span>{detailCopy.actions.stop || detailCopy.actions.finish}</span>
-                              </button>
-                            </SmartTooltip>
-                          ) : null}
                           {showReportActions ? (
                             <>
                               <button

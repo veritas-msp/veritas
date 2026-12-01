@@ -160,6 +160,14 @@
 .campaignTabBar {
   flex: 0 0 auto;
   width: 100%;
+  container-type: inline-size;
+}
+
+/* Middle column too narrow for five icons + labels: drop the icons, keep the words. */
+@container (max-width: 620px) {
+  .campaignTabBar .campaignTab .campaignTabIcon.campaignTabIcon {
+    display: none !important;
+  }
 }
 
 .campaignTabBarAnimated {
@@ -182,9 +190,18 @@
   will-change: transform, width, height;
 }
 
+/* Five sections share the middle column: size each tab to its label (never cut it) and keep
+   the shared equal-width look only when there is room. */
 .campaignTab {
   position: relative;
   z-index: 1;
+  flex: 1 0 auto !important;
+  padding-inline: 0.6rem !important;
+}
+
+.campaignTab :global([class*="heroTabLabel"]) {
+  overflow: visible;
+  text-overflow: clip;
 }
 
 .campaignTabActive {
@@ -675,8 +692,10 @@
 
 @media (max-width: 900px) {
   .workspace {
+    flex: 0 0 auto;
+    height: auto;
     grid-template-columns: 1fr;
-    grid-template-rows: auto minmax(0, 1fr) auto;
+    grid-template-rows: auto auto auto;
   }
 
   .leftPane,
@@ -688,13 +707,17 @@
 }
 
 @media (max-width: 980px) {
-  .campaignShell {
-    height: auto;
-    max-height: none;
-    overflow: visible;
+  /* The base rule hides overflow with !important: on narrow screens the page has to scroll
+     itself, otherwise every section collapsed to zero height and only the header showed. */
+  .campaignShell.campaignShell {
+    height: 100%;
+    max-height: 100%;
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
   }
 
   .pageBodyFill {
+    flex: 0 0 auto !important;
     overflow: visible !important;
   }
 
@@ -702,11 +725,13 @@
   .sectionPanelFill,
   .sectionFill,
   .overviewStack {
+    flex: 0 0 auto;
     height: auto;
     overflow: visible;
   }
 
   .sectionMain > * {
+    flex: 0 0 auto;
     height: auto;
   }
 

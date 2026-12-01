@@ -16,15 +16,14 @@ import {
   readCampaignsPageCache,
   writeCampaignsPageCache,
 } from "./campaignsPageCache";
+import { todayDateInputValue } from "../../utils/dateInputValue";
 
 function getTodayDate() {
-  return new Date().toISOString().split("T")[0];
+  return todayDateInputValue();
 }
 
 function getOneMonthLater() {
-  const date = new Date();
-  date.setMonth(date.getMonth() + 1);
-  return date.toISOString().split("T")[0];
+  return todayDateInputValue(1);
 }
 
 function emptyForm(clientId = "") {

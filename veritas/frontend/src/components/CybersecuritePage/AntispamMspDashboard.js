@@ -18,6 +18,7 @@ import {
 } from "../EnterprisesPage/antispamSolutionUtils";
 import layout from "../EnterprisesPage/EnterprisesPage.module.css";
 import styles from "./AntivirusMspDashboard.module.css";
+import MspSolutionCell from "./MspSolutionCell";
 import {
   buildAntispamFleetFromClients,
   buildAntispamFleetStats,
@@ -52,28 +53,6 @@ function formatLicenseCount(row) {
 function formatDomainCount(value) {
   if (value == null || value === "") return "-";
   return String(value);
-}
-
-function SolutionCell({ label, subtitle, image, icon }) {
-  return (
-    <div className={styles.solutionCell}>
-      {image ? (
-        <img src={image} alt="" className={styles.solutionLogo} />
-      ) : icon ? (
-        <Icon icon={icon} className={styles.solutionLogoIcon} aria-hidden />
-      ) : null}
-      <div className={styles.solutionText}>
-        <span className={styles.cellName} title={label}>
-          {label}
-        </span>
-        {subtitle ? (
-          <span className={styles.cellSub} title={subtitle}>
-            {subtitle}
-          </span>
-        ) : null}
-      </div>
-    </div>
-  );
 }
 
 function isRefreshable(row) {
@@ -126,7 +105,7 @@ function FleetTableRow({
       </td>
       <td className={styles.cellName}>{row.clientName}</td>
       <td>
-        <SolutionCell
+        <MspSolutionCell
           label={row.solutionLabel || row.providerName || "-"}
           subtitle={row.solutionSubtitle || null}
           image={row.providerImage}
@@ -411,6 +390,7 @@ export default function AntispamMspDashboard({
                             onSort={handleSort}
                           />
                           <SortableHeader
+                            className={styles.colSolution}
                             buttonClassName={styles.thBtn}
                             column="solutionLabel"
                             label={msp.table.solution}
