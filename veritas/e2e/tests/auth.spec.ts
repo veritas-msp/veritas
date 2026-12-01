@@ -21,8 +21,22 @@ test.describe("Connexion", () => {
     await expect(page).not.toHaveURL(/\/login/);
     await expect(page.locator('a[href="/tickets"]').first()).toBeVisible();
     // A collaborator without every right gets a home page, not a permission error.
+    // The home news feed shows live articles (CISA, CERT…) whose text can contain
+    // "permission": only the application's own messages count.
     await page.waitForTimeout(1500);
-    await expect(page.getByText(/permission|Impossible de charger/i)).toHaveCount(0);
+    await expect
+      .poll(() =>
+        page.evaluate(() => {
+          const pattern = /permission|Impossible de charger/i;
+          return [...document.querySelectorAll("body *")].filter(
+            (node) =>
+              node.children.length === 0 &&
+              pattern.test(node.textContent || "") &&
+              !node.closest('[class*="news"]'),
+          ).length;
+        }),
+      )
+      .toBe(0);
   });
 
   test("une page protégée renvoie vers la connexion", async ({ page }) => {
