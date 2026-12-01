@@ -1,5 +1,6 @@
 import { pool } from "../database/db.js";
 import { hasCoreSchema } from "../utils/setupState.js";
+import { seedRmmScriptPresetsOnce } from "../utils/rmmScriptPresets.js";
 
 let ensured = false;
 
@@ -72,6 +73,12 @@ export async function ensureRmmJobsSchema() {
       await grantToAppRole(client);
     } catch (err) {
       console.warn("[rmm-jobs] Grant skipped:", err.message);
+    }
+    try {
+      const added = await seedRmmScriptPresetsOnce(client);
+      if (added) console.log(`[rmm-jobs] ${added} ready-made scripts added to the library`);
+    } catch (err) {
+      console.warn("[rmm-jobs] Ready-made scripts skipped:", err.message);
     }
     ensured = true;
     return true;

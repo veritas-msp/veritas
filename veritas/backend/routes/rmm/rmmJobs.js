@@ -1,6 +1,7 @@
 import { pool } from "../../database/db.js";
 import { requireAnyPermission } from "../../middleware/permissions.js";
 import { ensureRmmJobsSchema } from "../../services/ensureRmmJobsSchema.js";
+import { addRmmScriptPresets } from "../../utils/rmmScriptPresets.js";
 import { isAgentVersionOlderThan, normalizePlatform } from "../../utils/rmmAgentPackage.js";
 import { logRmmAgentEquipmentActivity } from "../../utils/rmmEquipmentLog.js";
 
@@ -415,6 +416,15 @@ export function registerRmmJobRoutes(router, { verifyJWT, verifyAgentAuth, resol
       res.status(201).json(result.rows[0]);
     } catch (err) {
       console.error("[rmm-scripts] create:", err.message);
+      res.status(500).json({ error: "Server error" });
+    }
+  });
+
+  router.post("/scripts/presets", verifyJWT, requireRemoteActions, ensureSchema, async (_req, res) => {
+    try {
+      res.json(await addRmmScriptPresets());
+    } catch (err) {
+      console.error("[rmm-scripts] presets:", err.message);
       res.status(500).json({ error: "Server error" });
     }
   });

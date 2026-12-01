@@ -1,6 +1,11 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "react-toastify";
-import { deleteRmmScript, fetchRmmScripts, saveRmmScript } from "../../api/rmm";
+import {
+  addRmmScriptPresets,
+  deleteRmmScript,
+  fetchRmmScripts,
+  saveRmmScript,
+} from "../../api/rmm";
 import { useCan } from "../../contexts/PermissionsContext";
 import { useAppLocale } from "../../hooks/useAppGeneralSettings";
 import { createLocaleGetter, interpolate } from "../../i18n/translate";
@@ -19,7 +24,6 @@ import {
 } from "./AdminUi";
 import SettingsSection from "./AdminGeneralSettingsSection";
 import styles from "./AdminRmm.module.css";
-import { RMM_SCRIPT_PRESETS } from "./rmmScriptPresets";
 
 const COPY = {
   fr: {
@@ -62,7 +66,8 @@ const COPY = {
     presets: "Scripts prêts à l'emploi",
     presetsTitle: "Ajouter les scripts prêts à l'emploi ?",
     presetsMessage:
-      "{count} scripts courants (nettoyage disque, Windows Update, réseau, Defender, BitLocker, impression…) seront ajoutés à la bibliothèque. Ceux dont le nom existe déjà sont laissés tels quels.",
+      "Les scripts courants (nettoyage disque, Windows Update, réseau, Defender, BitLocker, impression…) seront ajoutés à la bibliothèque. Ceux dont le nom existe déjà sont laissés tels quels.",
+    presetsDone: "{created} script(s) ajouté(s), {skipped} déjà présent(s).",
     presetsConfirm: "Ajouter",
   },
   en: {
@@ -102,7 +107,8 @@ const COPY = {
     presets: "Ready-made scripts",
     presetsTitle: "Add the ready-made scripts?",
     presetsMessage:
-      "{count} common scripts (disk cleanup, Windows Update, network, Defender, BitLocker, printing…) will be added to the library. Scripts whose name already exists are left as they are.",
+      "Common scripts (disk cleanup, Windows Update, network, Defender, BitLocker, printing…) will be added to the library. Scripts whose name already exists are left as they are.",
+    presetsDone: "{created} script(s) added, {skipped} already there.",
     presetsConfirm: "Add",
   },
 };
@@ -187,7 +193,13 @@ export default function RmmScriptsPanel() {
 
   const addPresets = async () => {
     setPresetsOpen(false);
-    await importList(RMM_SCRIPT_PRESETS);
+    try {
+      const { created = 0, skipped = 0 } = await addRmmScriptPresets();
+      toast.success(interpolate(copy.presetsDone, { created, skipped }));
+      load();
+    } catch (err) {
+      toast.error(err.message);
+    }
   };
 
   const importList = async (list) => {
@@ -443,7 +455,7 @@ export default function RmmScriptsPanel() {
       <ConfirmModal
         open={presetsOpen}
         title={copy.presetsTitle}
-        message={interpolate(copy.presetsMessage, { count: RMM_SCRIPT_PRESETS.length })}
+        message={copy.presetsMessage}
         confirmLabel={copy.presetsConfirm}
         confirmVariant="primary"
         onConfirm={addPresets}

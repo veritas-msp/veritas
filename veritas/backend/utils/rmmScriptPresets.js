@@ -1,7 +1,10 @@
+import { pool } from "../database/db.js";
+
 /**
- * Ready-made scripts an IT team uses every week. Added to the library from
- * Administration → RMM → Scripts (« Scripts prêts à l'emploi »); a name already present is
- * skipped, so local edits are never overwritten.
+ * Ready-made scripts an IT team uses every week. Loaded into an empty library the first time
+ * the RMM schema is ready, and on demand from Administration → RMM → Scripts
+ * (« Scripts prêts à l'emploi »). A name already present is skipped, so local edits are never
+ * overwritten.
  *
  * Bodies stay plain ASCII: Windows PowerShell 5.1 reads a .ps1 without BOM in the ANSI code
  * page, so accents in the script itself would come out garbled. They run as SYSTEM / root.
@@ -258,3 +261,56 @@ after=$(df -P / | awk 'NR == 2 { print $4 }')
 echo "Libere sur / : $(( (after - before) / 1024 )) Mo"`,
   },
 ];
+
+const SEEDED_SETTING = "rmm_script_presets_seeded";
+const PRESET_AUTHOR = "Veritas";
+
+/**
+ * Adds the presets whose name is not in the library yet (case-insensitive).
+ * @param {{ queryable?: { query: Function } }} [options]
+ * @returns {Promise<{ created: number, skipped: number }>}
+ */
+export async function addRmmScriptPresets({ queryable = pool } = {}) {
+  const { rows } = await queryable.query(`SELECT lower(trim(name)) AS name FROM v_b_rmm_scripts`);
+  const existing = new Set(rows.map((row) => row.name));
+  let created = 0;
+  for (const preset of RMM_SCRIPT_PRESETS) {
+    if (existing.has(preset.name.trim().toLowerCase())) continue;
+    await queryable.query(
+      `INSERT INTO v_b_rmm_scripts (name, description, shell, platform, body, timeout_seconds, created_by_name)
+       VALUES ($1, $2, $3, $4, $5, $6, $7)`,
+      [
+        preset.name,
+        preset.description,
+        preset.shell,
+        preset.platform,
+        preset.body,
+        preset.timeoutSeconds,
+        PRESET_AUTHOR,
+      ],
+    );
+    created += 1;
+  }
+  return { created, skipped: RMM_SCRIPT_PRESETS.length - created };
+}
+
+/**
+ * First start with the RMM tables: an empty library receives the presets. Runs once per
+ * instance (flag in v_b_settings), so a library emptied on purpose stays empty.
+ * @param {{ query: Function }} queryable
+ * @returns {Promise<number>} number of scripts added
+ */
+export async function seedRmmScriptPresetsOnce(queryable = pool) {
+  const flag = await queryable.query(`SELECT 1 FROM v_b_settings WHERE key = $1`, [SEEDED_SETTING]);
+  if (flag.rows.length) return 0;
+  const count = await queryable.query(`SELECT COUNT(*)::int AS n FROM v_b_rmm_scripts`);
+  const { created } =
+    Number(count.rows[0]?.n) === 0 ? await addRmmScriptPresets({ queryable }) : { created: 0 };
+  await queryable.query(
+    `INSERT INTO v_b_settings (key, value, label, section)
+     VALUES ($1, $2, $3, $4)
+     ON CONFLICT (key) DO NOTHING`,
+    [SEEDED_SETTING, new Date().toISOString(), "Scripts RMM prêts à l'emploi chargés", "rmm"],
+  );
+  return created;
+}
