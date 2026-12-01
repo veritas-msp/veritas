@@ -89,7 +89,8 @@ const ADMIN_RMM_COPY = {
         colDescription: "Description",
         colExample: "Exemple",
         propApiUrl: "URL de l'API Veritas (hôte + port, chemin /api).",
-        propToken: "Code d'enrôlement (onglet Tokens), ex. ABCD-EFGH-JKLM · casse et tirets indifférents.",
+        propToken:
+          "Code d'enrôlement (onglet Tokens), ex. ABCD-EFGH-JKLM · casse et tirets indifférents.",
         propFamily: "Type d'équipement : ordinateurs ou serveurs.",
         silentLabel: "Installation silencieuse",
         silentCmd:

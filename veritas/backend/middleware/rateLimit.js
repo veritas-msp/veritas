@@ -51,11 +51,7 @@ export function createRateLimiter({
  * many machines behind one NAT is not throttled while code guessing is.
  * `isBlocked(req)` → seconds to wait (0 when allowed); `fail(req)` records a failure.
  */
-export function createFailureLimiter({
-  windowMs = 15 * 60_000,
-  max = 10,
-  name = "failures",
-} = {}) {
+export function createFailureLimiter({ windowMs = 15 * 60_000, max = 10, name = "failures" } = {}) {
   const keyOf = (req) => `${name}:${clientIp(req)}`;
   const current = (req) => {
     const bucket = buckets.get(keyOf(req));

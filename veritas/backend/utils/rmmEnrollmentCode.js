@@ -35,7 +35,9 @@ export function generateEnrollmentCode() {
 
 /** Canonical form of a typed short code (12 uppercase symbols), or null if it is not one. */
 export function normalizeEnrollmentCode(input) {
-  const compact = String(input ?? "").toUpperCase().replace(/[\s\-_.]/g, "");
+  const compact = String(input ?? "")
+    .toUpperCase()
+    .replace(/[\s\-_.]/g, "");
   return CODE_RE.test(compact) ? compact : null;
 }
 
