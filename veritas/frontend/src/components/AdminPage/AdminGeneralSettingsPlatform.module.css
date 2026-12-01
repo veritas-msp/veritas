@@ -231,16 +231,22 @@
 
 .sectionHeader {
   display: flex;
+  flex-wrap: wrap;
   align-items: flex-start;
   gap: 0.65rem;
   min-width: 0;
   flex-shrink: 0;
 }
 
+/* Narrow panel: the buttons go under the title instead of squeezing the description. */
 .sectionHeaderAction {
   margin-left: auto;
-  flex-shrink: 0;
+  flex-shrink: 1;
+  min-width: 0;
+  max-width: 100%;
   display: inline-flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
   align-items: center;
   gap: 0.5rem;
   padding-top: 0.1rem;
@@ -268,6 +274,7 @@
 
 .sectionTitleBlock {
   display: flex;
+  flex: 1 1 16rem;
   flex-direction: column;
   gap: 0.15rem;
   min-width: 0;

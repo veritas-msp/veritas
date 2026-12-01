@@ -105,7 +105,8 @@ const COPY = {
       list: "Mises à jour en attente",
     },
     software: {
-      searchPlaceholder: "Rechercher un logiciel à installer (ex. 7zip, firefox, htop)…",
+      installTitle: "Installer un logiciel",
+      searchPlaceholder: "Nom du logiciel (ex. 7zip, firefox, htop)…",
       search: "Rechercher",
       install: "Installer",
       uninstall: "Désinstaller",
@@ -152,6 +153,8 @@ const COPY = {
       failed: "Échec : {error}",
       done: "Action terminée",
       cancelled: "Action annulée",
+      noAnswer:
+        "L'agent n'a pas renvoyé de résultat à temps. Vérifiez qu'il est en ligne et à jour.",
     },
     common: { confirm: "Confirmer", cancel: "Annuler", close: "Fermer", seconds: "{n} s" },
     tabHints: {
@@ -273,7 +276,8 @@ const COPY = {
       list: "Pending updates",
     },
     software: {
-      searchPlaceholder: "Search software to install (e.g. 7zip, firefox, htop)…",
+      installTitle: "Install software",
+      searchPlaceholder: "Software name (e.g. 7zip, firefox, htop)…",
       search: "Search",
       install: "Install",
       uninstall: "Uninstall",
@@ -319,6 +323,7 @@ const COPY = {
       failed: "Failed: {error}",
       done: "Action finished",
       cancelled: "Action cancelled",
+      noAnswer: "The agent sent no result in time. Check that it is online and up to date.",
     },
     common: { confirm: "Confirm", cancel: "Cancel", close: "Close", seconds: "{n} s" },
     tabHints: {

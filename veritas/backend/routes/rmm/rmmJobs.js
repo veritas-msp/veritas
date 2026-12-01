@@ -51,6 +51,21 @@ function clampInt(value, min, max, fallback) {
   return Math.min(max, Math.max(min, n));
 }
 
+/**
+ * PostgreSQL refuses the NUL character in text and jsonb ("unsupported Unicode escape").
+ * One service or process name holding it was enough to lose the whole result.
+ * @param {unknown} value
+ * @returns {any}
+ */
+export function stripNulChars(value) {
+  if (typeof value === "string") return value.replaceAll("\u0000", "");
+  if (Array.isArray(value)) return value.map(stripNulChars);
+  if (value && typeof value === "object") {
+    return Object.fromEntries(Object.entries(value).map(([k, v]) => [stripNulChars(k), stripNulChars(v)]));
+  }
+  return value;
+}
+
 function cleanText(value, max = 200) {
   const s = String(value ?? "").trim();
   return s.length > max ? s.slice(0, max) : s;
@@ -455,11 +470,11 @@ export function registerRmmJobRoutes(router, { verifyJWT, verifyAgentAuth, resol
     try {
       const body = req.body || {};
       const status = body.status === "succeeded" ? "succeeded" : "failed";
-      let output = typeof body.output === "string" ? body.output : null;
+      let output = typeof body.output === "string" ? stripNulChars(body.output) : null;
       if (output && output.length > MAX_OUTPUT_CHARS) {
         output = `${output.slice(0, MAX_OUTPUT_CHARS)}\n… (output truncated)`;
       }
-      let result = body.result && typeof body.result === "object" ? body.result : null;
+      let result = body.result && typeof body.result === "object" ? stripNulChars(body.result) : null;
       if (result && Buffer.byteLength(JSON.stringify(result)) > MAX_RESULT_BYTES) {
         result = { truncated: true };
       }

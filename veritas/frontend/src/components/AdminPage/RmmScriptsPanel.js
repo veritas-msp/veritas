@@ -19,6 +19,7 @@ import {
 } from "./AdminUi";
 import SettingsSection from "./AdminGeneralSettingsSection";
 import styles from "./AdminRmm.module.css";
+import { RMM_SCRIPT_PRESETS } from "./rmmScriptPresets";
 
 const COPY = {
   fr: {
@@ -58,6 +59,11 @@ const COPY = {
     importInvalid: "Fichier invalide : un JSON avec une liste « scripts » est attendu.",
     importDone:
       "{created} script(s) importé(s), {skipped} ignoré(s) (nom déjà présent), {failed} en erreur.",
+    presets: "Scripts prêts à l'emploi",
+    presetsTitle: "Ajouter les scripts prêts à l'emploi ?",
+    presetsMessage:
+      "{count} scripts courants (nettoyage disque, Windows Update, réseau, Defender, BitLocker, impression…) seront ajoutés à la bibliothèque. Ceux dont le nom existe déjà sont laissés tels quels.",
+    presetsConfirm: "Ajouter",
   },
   en: {
     title: "Script library",
@@ -93,6 +99,11 @@ const COPY = {
     importInvalid: "Invalid file: expected JSON with a « scripts » list.",
     importDone:
       "{created} script(s) imported, {skipped} skipped (name already exists), {failed} failed.",
+    presets: "Ready-made scripts",
+    presetsTitle: "Add the ready-made scripts?",
+    presetsMessage:
+      "{count} common scripts (disk cleanup, Windows Update, network, Defender, BitLocker, printing…) will be added to the library. Scripts whose name already exists are left as they are.",
+    presetsConfirm: "Add",
   },
 };
 const getCopy = createLocaleGetter(COPY, "en");
@@ -119,6 +130,7 @@ export default function RmmScriptsPanel() {
   const [draft, setDraft] = useState(null);
   const [saving, setSaving] = useState(false);
   const [toDelete, setToDelete] = useState(null);
+  const [presetsOpen, setPresetsOpen] = useState(false);
   const fileInput = useRef(null);
 
   const load = useCallback(async () => {
@@ -170,6 +182,15 @@ export default function RmmScriptsPanel() {
       toast.error(copy.importInvalid);
       return;
     }
+    await importList(list);
+  };
+
+  const addPresets = async () => {
+    setPresetsOpen(false);
+    await importList(RMM_SCRIPT_PRESETS);
+  };
+
+  const importList = async (list) => {
     const existing = new Set(scripts.map((s) => s.name.trim().toLowerCase()));
     let created = 0;
     let skipped = 0;
@@ -257,6 +278,13 @@ export default function RmmScriptsPanel() {
             onClick={() => fileInput.current?.click()}
           >
             {copy.import}
+          </Btn>
+          <Btn
+            variant="secondary"
+            icon="mdi:script-text-play-outline"
+            onClick={() => setPresetsOpen(true)}
+          >
+            {copy.presets}
           </Btn>
           <Btn icon="mdi:plus" onClick={() => setDraft({ ...EMPTY })}>
             {copy.add}
@@ -411,6 +439,15 @@ export default function RmmScriptsPanel() {
         confirmLabel={copy.delete}
         onConfirm={remove}
         onClose={() => setToDelete(null)}
+      />
+      <ConfirmModal
+        open={presetsOpen}
+        title={copy.presetsTitle}
+        message={interpolate(copy.presetsMessage, { count: RMM_SCRIPT_PRESETS.length })}
+        confirmLabel={copy.presetsConfirm}
+        confirmVariant="primary"
+        onConfirm={addPresets}
+        onClose={() => setPresetsOpen(false)}
       />
     </SettingsSection>
   );

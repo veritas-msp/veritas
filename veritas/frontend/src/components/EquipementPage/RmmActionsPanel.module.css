@@ -229,6 +229,7 @@
 }
 
 .libraryList .search {
+  flex: 0 0 auto;
   max-width: none;
 }
 
@@ -564,6 +565,25 @@
   margin: 6px 0 0;
   font-size: 13px;
   color: var(--msp-text);
+}
+
+/* Titre de section + filtre sur la même ligne. */
+.sectionHeader {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  margin-top: 6px;
+}
+
+.sectionHeader .sectionTitle {
+  margin: 0;
+}
+
+.sectionHeader .search {
+  flex: 0 1 300px;
+  min-width: 180px;
 }
 
 .updateList {
