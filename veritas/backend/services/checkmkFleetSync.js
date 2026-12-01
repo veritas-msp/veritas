@@ -29,6 +29,22 @@ const EQUIPMENT_FAMILY_TABLES = {
 
 const CONCURRENCY = 4;
 const PROGRESS_FLUSH_MS = 1500;
+/** Un hôte qui ne répond pas compte comme un échec au lieu de bloquer la synchro. */
+const HOST_TIMEOUT_MS = 2 * 60 * 1000;
+
+/** @template T @param {Promise<T>} promise @param {number} ms @param {string} label */
+function withTimeout(promise, ms, label) {
+  let timer;
+  return Promise.race([
+    promise,
+    new Promise((_, reject) => {
+      timer = setTimeout(
+        () => reject(new Error(`${label} : délai dépassé (${Math.round(ms / 1000)} s)`)),
+        ms,
+      );
+    }),
+  ]).finally(() => clearTimeout(timer));
+}
 let fleetSyncInFlight = false;
 const cancelledRunIds = new Set();
 
@@ -268,18 +284,22 @@ async function executeCheckmkFleetSyncBody({
       }
       try {
         await pushProgress(target.hostName);
-        const result = await runEquipmentMonitoringSync(req, {
-          equipmentId: target.equipmentId,
-          clientId: target.clientId,
-          family: target.family,
-          hostName: target.hostName,
-          site: target.site,
-          force: Boolean(force),
-          syncMode: effectiveSyncMode,
-          mkSettings,
-          availabilityPeriod: "1m",
-          prefetched: bulk?.forTarget(target) || null,
-        });
+        const result = await withTimeout(
+          runEquipmentMonitoringSync(req, {
+            equipmentId: target.equipmentId,
+            clientId: target.clientId,
+            family: target.family,
+            hostName: target.hostName,
+            site: target.site,
+            force: Boolean(force),
+            syncMode: effectiveSyncMode,
+            mkSettings,
+            availabilityPeriod: "1m",
+            prefetched: bulk?.forTarget(target) || null,
+          }),
+          HOST_TIMEOUT_MS,
+          target.hostName,
+        );
         if (isCheckmkFleetSyncCancelRequested(run?.id)) {
           cancelled = true;
         }

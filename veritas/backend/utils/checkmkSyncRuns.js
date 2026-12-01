@@ -100,13 +100,13 @@ export async function updateCheckmkSyncRunProgress(runId, payload = {}) {
     details = null,
     currentHost = null,
   } = payload;
-  const nextDetails =
-    details != null || currentHost != null
-      ? JSON.stringify({
-          ...(details && typeof details === "object" ? details : {}),
-          ...(currentHost != null ? { currentHost } : {}),
-        })
-      : null;
+  // progressAt : signal de vie. Une run « running » qui n'avance plus (serveur redémarré,
+  // traitement bloqué) est repérée par closeStaleCheckmkSyncRuns.
+  const nextDetails = JSON.stringify({
+    ...(details && typeof details === "object" ? details : {}),
+    ...(currentHost != null ? { currentHost } : {}),
+    progressAt: new Date().toISOString(),
+  });
   const result = await pool.query(
     `UPDATE v_b_checkmk_sync_runs
         SET synced = COALESCE($2, synced),
@@ -143,9 +143,38 @@ export async function getCheckmkSyncRun(runId) {
   return mapRun(result.rows[0]);
 }
 
+/** Sans progrès depuis ce délai, une run « running » est considérée comme morte. */
+export const STALE_RUN_MS = 10 * 60 * 1000;
+
+/**
+ * Ferme les runs restées « running » sans progrès depuis `olderThanMs` (0 = toutes) :
+ * sinon le centre de supervision s'y rattache et affiche une synchro figée pour toujours.
+ * @param {{ olderThanMs?: number, reason?: string }} [options]
+ */
+export async function closeStaleCheckmkSyncRuns({
+  olderThanMs = STALE_RUN_MS,
+  reason = "Interrompue (aucun progrès depuis 10 min)",
+} = {}) {
+  const ready = await ensureCheckmkSyncRunsSchema();
+  if (!ready) return 0;
+  const result = await pool.query(
+    `UPDATE v_b_checkmk_sync_runs
+        SET status = 'error',
+            finished_at = NOW(),
+            message = $2,
+            details = COALESCE(details, '{}'::jsonb) || '{"interrupted": true}'::jsonb
+      WHERE status = 'running'
+        AND COALESCE(NULLIF(details->>'progressAt', '')::timestamptz, started_at)
+            < NOW() - ($1::int * INTERVAL '1 millisecond')`,
+    [Math.max(0, Math.round(Number(olderThanMs) || 0)), reason],
+  );
+  return result.rowCount || 0;
+}
+
 export async function getLatestRunningCheckmkSyncRun() {
   const ready = await ensureCheckmkSyncRunsSchema();
   if (!ready) return null;
+  await closeStaleCheckmkSyncRuns().catch(() => 0);
   const result = await pool.query(
     `SELECT * FROM v_b_checkmk_sync_runs
       WHERE status = 'running'
