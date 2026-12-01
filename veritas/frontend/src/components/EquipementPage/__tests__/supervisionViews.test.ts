@@ -1,10 +1,12 @@
 import { describe, expect, it } from "vitest";
 import {
   countViews,
+  detectNewArrivals,
   filterByView,
   formatAge,
   isHandledBy,
   rootMatchesView,
+  syncFreshness,
 } from "../supervisionViews";
 import { buildAlertMenuEntries, initials, primaryAction } from "../supervisionAlertActions";
 
@@ -66,6 +68,37 @@ describe("supervision views", () => {
     expect(formatAge(42)).toBe("42 min");
     expect(formatAge(190)).toBe("3 h");
     expect(formatAge(3000)).toBe("2 j");
+  });
+});
+
+describe("TV wall", () => {
+  const now = Date.parse("2026-12-01T10:00:00Z");
+  const ago = (min: number) => new Date(now - min * 60000).toISOString();
+
+  it("says how old the last sync is, and when it is late", () => {
+    const base = { pollerActive: true, syncIntervalMinutes: 15 };
+    expect(syncFreshness({ ...base, lastPollerAt: ago(4) }, now)).toEqual({
+      state: "fresh",
+      minutes: 4,
+    });
+    // A manual sync counts too: the newest wins.
+    expect(syncFreshness({ ...base, lastPollerAt: ago(90), lastManualAt: ago(2) }, now).state).toBe(
+      "fresh",
+    );
+    expect(syncFreshness({ ...base, lastPollerAt: ago(45) }, now).state).toBe("late");
+    expect(syncFreshness({ ...base }, now).state).toBe("never");
+    expect(syncFreshness({ pollerActive: false, lastPollerAt: ago(3) }, now).state).toBe(
+      "suspended",
+    );
+  });
+
+  it("announces only open alerts that were not there before", () => {
+    const first = detectNewArrivals(null, [open, mine]);
+    expect(first.arrived).toEqual([]);
+    const fresh = { id: "9", alertId: "a9", workflowStatus: "open", domain: "devices" };
+    const next = detectNewArrivals(first.known, [open, mine, fresh, deadline, child]);
+    expect(next.arrived.map((item: { id: string }) => item.id)).toEqual(["9"]);
+    expect(detectNewArrivals(next.known, [open, mine, fresh]).arrived).toEqual([]);
   });
 });
 

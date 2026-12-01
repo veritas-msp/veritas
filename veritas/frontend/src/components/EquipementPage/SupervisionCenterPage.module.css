@@ -75,8 +75,10 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 34px;
+  gap: 0.4rem;
+  min-width: 34px;
   height: 34px;
+  padding: 0 0.65rem;
   border-radius: 10px;
   border: 1px solid var(--msp-border, #d7e0ec);
   background: var(--msp-surface, #fff);
@@ -90,6 +92,25 @@
   color: light-dark(#15803d, color-mix(in srgb, #15803d 30%, var(--msp-text)));
   border-color: rgba(22, 163, 74, 0.28);
   background: rgba(22, 163, 74, 0.08);
+}
+
+.pollerChipLate {
+  color: light-dark(#b91c1c, color-mix(in srgb, #b91c1c 30%, var(--msp-text)));
+  border-color: rgba(220, 38, 38, 0.4);
+  background: rgba(220, 38, 38, 0.1);
+  animation: pollerLatePulse 2s ease-in-out infinite;
+}
+
+@keyframes pollerLatePulse {
+  50% {
+    box-shadow: 0 0 0 4px rgba(220, 38, 38, 0.15);
+  }
+}
+
+.pollerChipLabel {
+  font-size: 0.8rem;
+  font-weight: 600;
+  white-space: nowrap;
 }
 
 .pollerChipSuspended {

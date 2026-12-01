@@ -81,6 +81,18 @@ const COPY = {
     },
     rulesLink: "Règles d’alerte",
     rulesHint: "Les règles d’alerte se règlent dans Administration › Exploitation.",
+    sync: {
+      ago: "Synchro il y a {age}",
+      late: "Synchro en retard · il y a {age}",
+      suspended: "Synchro suspendue",
+      never: "Jamais synchronisé",
+      justNow: "Synchro à l’instant",
+    },
+    newAlert: {
+      title: "Nouvelle alerte !",
+      more: "+{count} autre(s)",
+      close: "Fermer",
+    },
   },
   en: {
     views: {
@@ -156,6 +168,18 @@ const COPY = {
     maintenance: { title: "Paused", close: "Close" },
     rulesLink: "Alert rules",
     rulesHint: "Alert rules are set in Administration › Operations.",
+    sync: {
+      ago: "Synced {age} ago",
+      late: "Sync late · {age} ago",
+      suspended: "Sync suspended",
+      never: "Never synced",
+      justNow: "Synced just now",
+    },
+    newAlert: {
+      title: "New alert!",
+      more: "+{count} more",
+      close: "Close",
+    },
   },
 };
 

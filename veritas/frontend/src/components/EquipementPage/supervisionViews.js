@@ -88,6 +88,49 @@ export function alertAgeMinutes(item, now = Date.now()) {
   return Math.max(0, Math.round((now - ms) / 60000));
 }
 
+/**
+ * État de la synchro Checkmk pour l'en-tête (écran TV) : à quand remonte la dernière,
+ * et si elle a pris du retard par rapport à l'intervalle réglé.
+ * @param {any} status réponse de /checkmk/sync-status
+ * @param {number} [now]
+ */
+export function syncFreshness(status, now = Date.now()) {
+  if (!status) return { state: "unknown", minutes: null };
+  const times = [status.lastPollerAt, status.lastManualAt]
+    .map((value) => (value ? new Date(value).getTime() : NaN))
+    .filter((ms) => Number.isFinite(ms));
+  const last = times.length ? Math.max(...times) : null;
+  const minutes = last == null ? null : Math.max(0, Math.round((now - last) / 60000));
+  if (!status.pollerActive) return { state: "suspended", minutes };
+  if (minutes == null) return { state: "never", minutes };
+  const interval = Number(status.syncIntervalMinutes) > 0 ? Number(status.syncIntervalMinutes) : 30;
+  // Un cycle peut glisser un peu : en retard seulement au-delà de 2 intervalles.
+  if (minutes > Math.max(interval * 2, interval + 10)) return { state: "late", minutes };
+  return { state: "fresh", minutes };
+}
+
+/**
+ * Alertes arrivées depuis le dernier passage : ouvertes, principales, hors échéances.
+ * `known` null = premier chargement, rien n'est annoncé.
+ * @param {Set<string> | null} known
+ * @param {any[]} items
+ */
+export function detectNewArrivals(known, items = []) {
+  const list = Array.isArray(items) ? items : [];
+  const next = new Set(list.map((item) => String(item?.id || "")).filter(Boolean));
+  if (!known) return { known: next, arrived: [] };
+  const arrived = list.filter(
+    (item) =>
+      item &&
+      !known.has(String(item.id)) &&
+      workflowOf(item) === "open" &&
+      !item.isMergeChild &&
+      !item.muted &&
+      !isDeadlineItem(item),
+  );
+  return { known: next, arrived };
+}
+
 /** « 5 min », « 2 h », « 3 j » : durée courte et lisible. */
 export function formatAge(minutes, units = {}) {
   if (minutes == null) return "—";

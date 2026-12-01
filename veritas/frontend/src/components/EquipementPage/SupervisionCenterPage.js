@@ -62,7 +62,17 @@ import {
 } from "../../api/checkmkSyncLogs";
 import SupervisionAlertDetailPanel from "./SupervisionAlertDetailPanel";
 import { getSupervisionN2Copy } from "./supervisionN2I18n";
-import { countViews, filterByView } from "./supervisionViews";
+import {
+  countViews,
+  detectNewArrivals,
+  filterByView,
+  formatAge,
+  syncFreshness,
+} from "./supervisionViews";
+import SupervisionNewAlertPopup from "./SupervisionNewAlertPopup";
+
+/** File rafraîchie toutes les 30 s en plus du flux temps réel (écran TV sans interaction). */
+const QUEUE_REFRESH_MS = 30000;
 
 export default function MonitoringCenterPage({
   loading: parentLoading = false,
@@ -112,6 +122,10 @@ export default function MonitoringCenterPage({
   const [fleetSyncProgress, setFleetSyncProgress] = useState(null);
   const [fleetSyncCancelling, setFleetSyncCancelling] = useState(false);
   const [syncStatus, setSyncStatus] = useState(null);
+  const [arrivals, setArrivals] = useState([]);
+  const [nowMs, setNowMs] = useState(() => Date.now());
+  const knownQueueIdsRef = useRef(null);
+  const queueLoadedRef = useRef(false);
   const fleetSyncRefreshAtRef = useRef(0);
   const undoTimersRef = useRef(new Map());
   const undoHoldsRef = useRef([]);
@@ -194,6 +208,7 @@ export default function MonitoringCenterPage({
     try {
       const alerts = await fetchSupervisionAlertsActive({ signal });
       if (signal?.aborted) return;
+      queueLoadedRef.current = true;
       setActiveAlerts(Array.isArray(alerts) ? alerts : []);
     } catch (err) {
       if (err?.name === "AbortError") return;
@@ -225,12 +240,36 @@ export default function MonitoringCenterPage({
       if (controller.signal.aborted) return;
       loadActiveAlerts(controller.signal);
       loadExclusions(controller.signal);
-    }, 60000);
+    }, QUEUE_REFRESH_MS);
     return () => {
       controller.abort();
       clearInterval(interval);
     };
   }, [loadActiveAlerts, loadExclusions]);
+
+  // Horloge de l'en-tête : « Synchro il y a X min » reste juste sans interaction.
+  useEffect(() => {
+    const timer = setInterval(() => setNowMs(Date.now()), 30000);
+    return () => clearInterval(timer);
+  }, []);
+
+  // « Nouvelle alerte ! » : toute alerte ouverte qui apparaît dans la file, que ce soit
+  // par le flux temps réel ou par le rafraîchissement périodique.
+  useEffect(() => {
+    if (!queueLoadedRef.current) return;
+    const { known, arrived } = detectNewArrivals(knownQueueIdsRef.current, visibleQueue);
+    knownQueueIdsRef.current = known;
+    if (!arrived.length) return;
+    const at = Date.now();
+    setArrivals((prev) => [
+      ...arrived.map((item) => ({ key: `${item.id}:${at}`, item, at })),
+      ...prev,
+    ]);
+  }, [visibleQueue]);
+  const dismissArrival = useCallback(
+    (key) => setArrivals((prev) => prev.filter((entry) => entry.key !== key)),
+    [],
+  );
 
   const refreshLiveQueue = useCallback(async () => {
     const controller = createTrackedAbortController();
@@ -1102,6 +1141,16 @@ export default function MonitoringCenterPage({
       `${poller.lastManual || "Dernière manuelle"} · ${fmt(syncStatus.lastManualAt)}`,
     ].join("\n");
   }, [checkmkIntegrationEnabled, syncStatus, pageCopy.fleetSync?.poller, localeTag]);
+  const freshness = useMemo(() => syncFreshness(syncStatus, nowMs), [syncStatus, nowMs]);
+  const syncLabel = useMemo(() => {
+    const s = n2.sync || {};
+    const age = formatAge(freshness.minutes, n2.age);
+    if (freshness.state === "suspended") return s.suspended || "Sync suspended";
+    if (freshness.state === "never") return s.never || "Never synced";
+    if (freshness.state === "late") return interpolate(s.late || "{age}", { age });
+    if (freshness.minutes != null && freshness.minutes < 1) return s.justNow || "";
+    return interpolate(s.ago || "{age}", { age });
+  }, [freshness, n2]);
 
   const selectedItem = useMemo(
     () =>
@@ -1185,15 +1234,19 @@ export default function MonitoringCenterPage({
         <SmartTooltip
           content={pollerTooltip}
           className={`${styles.pollerChip} ${
-            syncStatus.pollerActive ? styles.pollerChipActive : styles.pollerChipSuspended
+            freshness.state === "fresh"
+              ? styles.pollerChipActive
+              : freshness.state === "late"
+                ? styles.pollerChipLate
+                : styles.pollerChipSuspended
           }`}
-          aria-label={
-            syncStatus.pollerActive
-              ? pageCopy.fleetSync?.poller?.titleActive
-              : pageCopy.fleetSync?.poller?.titleSuspended
-          }
+          aria-label={syncLabel}
         >
-          <Icon icon="mdi:cloud-sync-outline" aria-hidden />
+          <Icon
+            icon={freshness.state === "late" ? "mdi:cloud-alert" : "mdi:cloud-sync-outline"}
+            aria-hidden
+          />
+          <span className={styles.pollerChipLabel}>{syncLabel}</span>
         </SmartTooltip>
       ) : null}
       {checkmkIntegrationEnabled ? (
@@ -1432,6 +1485,17 @@ export default function MonitoringCenterPage({
         locale={locale}
         copy={pageCopy.ops?.diagnose}
         onClose={() => setDiagnoseAlertId(null)}
+      />
+      <SupervisionNewAlertPopup
+        arrivals={arrivals}
+        n2={n2}
+        onDismiss={dismissArrival}
+        onOpen={(item, key) => {
+          dismissArrival(key);
+          setActiveTab("operations");
+          setMaintenanceOpen(false);
+          setSelectedItemId(item.id);
+        }}
       />
       <SupervisionIgnoreModal
         open={Boolean(ignoreItem)}
