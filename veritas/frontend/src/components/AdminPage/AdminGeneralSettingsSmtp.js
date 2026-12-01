@@ -34,7 +34,7 @@ export default function AdminGeneralSettingsSmtp() {
   useEffect(() => {
     fetchSettings()
       .then((rows) => {
-        const map = rows.reduce((acc, row) => ({ ...acc, [row.key]: row.value }), {});
+        const map = rows.reduce((acc, row) => ({ ...acc, [row.key]: row.value ?? "" }), {});
         setForm({ ...EMPTY, ...map });
       })
       .catch(() => toast.error(smtpCopy.loadError))

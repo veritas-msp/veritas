@@ -111,6 +111,10 @@ export const ADMIN_NAV_STRUCTURE = [
     icon: "mdi:server-outline",
     items: [
       {
+        key: "server",
+        icon: "mdi:server-outline",
+      },
+      {
         key: "rmm",
         icon: "mdi:laptop-account",
       },
@@ -140,7 +144,7 @@ const ADMIN_PANEL_COPY = {
     items: {
       general: {
         label: "Paramètres généraux",
-        description: "Langue, fuseau horaire et apparence",
+        description: "Langue, apparence, organisation et guide",
       },
       "login-branding": {
         label: "Page de connexion",
@@ -151,16 +155,16 @@ const ADMIN_PANEL_COPY = {
         description: "En-tête et pied de page globaux de tous les rapports",
       },
       "tech-news-feeds": {
-        label: "Flux actualités",
+        label: "Fil tech & cybersécurité",
         description: "Sources RSS affichées à l'accueil",
       },
       users: {
         label: "Collaborateurs",
-        description: "Comptes, équipes, planning et profils",
+        description: "Comptes, équipes et planning",
       },
       permissions: {
-        label: "Permissions",
-        description: "Droits d’action par profil",
+        label: "Profils & droits",
+        description: "Profils, accès aux pages et droits d’action",
       },
       teams: {
         label: "Équipes",
@@ -250,6 +254,10 @@ const ADMIN_PANEL_COPY = {
         label: "Licence Pro",
         description: "Activation et abonnement Veritas",
       },
+      server: {
+        label: "Serveur & données",
+        description: "Base de données, sauvegardes et envoi des e-mails",
+      },
     },
     searchPlaceholder: "Rechercher un menu…",
     clearSearch: "Effacer la recherche",
@@ -271,7 +279,7 @@ const ADMIN_PANEL_COPY = {
     items: {
       general: {
         label: "General settings",
-        description: "Language, timezone, and appearance",
+        description: "Language, appearance, organization and guide",
       },
       "login-branding": {
         label: "Login page",
@@ -282,16 +290,16 @@ const ADMIN_PANEL_COPY = {
         description: "Global header and footer for all reports",
       },
       "tech-news-feeds": {
-        label: "News feeds",
+        label: "Tech & security feed",
         description: "RSS sources shown on the home page",
       },
       users: {
         label: "Staff",
-        description: "Accounts, teams, planning and profiles",
+        description: "Accounts, teams and planning",
       },
       permissions: {
-        label: "Permissions",
-        description: "Action rights per profile",
+        label: "Profiles & rights",
+        description: "Profiles, page access and action rights",
       },
       teams: {
         label: "Teams",
@@ -381,6 +389,10 @@ const ADMIN_PANEL_COPY = {
         label: "Pro license",
         description: "Veritas activation and subscription",
       },
+      server: {
+        label: "Server & data",
+        description: "Database, backups and outgoing email",
+      },
     },
     searchPlaceholder: "Search menu…",
     clearSearch: "Clear search",
@@ -402,7 +414,7 @@ const ADMIN_PANEL_COPY = {
     items: {
       general: {
         label: "Allgemeine Einstellungen",
-        description: "Sprache, Zeitzone und Darstellung",
+        description: "Sprache, Darstellung, Organisation und Guide",
       },
       "login-branding": {
         label: "Anmeldeseite",
@@ -413,16 +425,16 @@ const ADMIN_PANEL_COPY = {
         description: "Globale Kopf- und Fußzeile für alle Berichte",
       },
       "tech-news-feeds": {
-        label: "Nachrichten-Feeds",
+        label: "Tech- & Security-Feed",
         description: "RSS-Quellen auf der Startseite",
       },
       users: {
         label: "Mitarbeiter",
-        description: "Konten, Teams, Planung und Profile",
+        description: "Konten, Teams und Planung",
       },
       permissions: {
-        label: "Berechtigungen",
-        description: "Aktionsrechte pro Profil",
+        label: "Profile & Rechte",
+        description: "Profile, Seitenzugriff und Aktionsrechte",
       },
       teams: {
         label: "Teams",
@@ -517,6 +529,10 @@ const ADMIN_PANEL_COPY = {
         label: "Pro-Lizenz",
         description: "Veritas-Aktivierung und Abonnement",
       },
+      server: {
+        label: "Server & Daten",
+        description: "Datenbank, Sicherungen und E-Mail-Versand",
+      },
     },
     searchPlaceholder: "Menü suchen…",
     clearSearch: "Suche löschen",
@@ -538,7 +554,7 @@ const ADMIN_PANEL_COPY = {
     items: {
       general: {
         label: "Impostazioni generali",
-        description: "Lingua, fuso orario e aspetto",
+        description: "Lingua, aspetto, organizzazione e guida",
       },
       "login-branding": {
         label: "Pagina di accesso",
@@ -549,16 +565,16 @@ const ADMIN_PANEL_COPY = {
         description: "Intestazione e piè di pagina globali di tutti i rapporti",
       },
       "tech-news-feeds": {
-        label: "Feed notizie",
+        label: "Feed tech e sicurezza",
         description: "Fonti RSS mostrate in home",
       },
       users: {
         label: "Collaboratori",
-        description: "Account, team, pianificazione e profili",
+        description: "Account, team e pianificazione",
       },
       permissions: {
-        label: "Permessi",
-        description: "Diritti di azione per profilo",
+        label: "Profili e diritti",
+        description: "Profili, accesso alle pagine e diritti di azione",
       },
       teams: {
         label: "Team",
@@ -652,6 +668,10 @@ const ADMIN_PANEL_COPY = {
         label: "Licenza Pro",
         description: "Attivazione e abbonamento Veritas",
       },
+      server: {
+        label: "Server e dati",
+        description: "Database, backup e invio email",
+      },
     },
     searchPlaceholder: "Cerca un menu…",
     clearSearch: "Cancella ricerca",
@@ -673,7 +693,7 @@ const ADMIN_PANEL_COPY = {
     items: {
       general: {
         label: "Ajustes generales",
-        description: "Idioma, zona horaria y apariencia",
+        description: "Idioma, apariencia, organización y guía",
       },
       "login-branding": {
         label: "Página de inicio de sesión",
@@ -684,16 +704,16 @@ const ADMIN_PANEL_COPY = {
         description: "Encabezado y pie de página globales de todos los informes",
       },
       "tech-news-feeds": {
-        label: "Fuentes de noticias",
+        label: "Feed tech y ciberseguridad",
         description: "Fuentes RSS en la página de inicio",
       },
       users: {
         label: "Colaboradores",
-        description: "Cuentas, equipos, planificación y perfiles",
+        description: "Cuentas, equipos y planificación",
       },
       permissions: {
-        label: "Permisos",
-        description: "Derechos de acción por perfil",
+        label: "Perfiles y derechos",
+        description: "Perfiles, acceso a páginas y derechos de acción",
       },
       teams: {
         label: "Equipos",
@@ -786,6 +806,10 @@ const ADMIN_PANEL_COPY = {
       license: {
         label: "Licencia Pro",
         description: "Activación y suscripción Veritas",
+      },
+      server: {
+        label: "Servidor y datos",
+        description: "Base de datos, copias de seguridad y envío de correos",
       },
     },
     searchPlaceholder: "Buscar un menú…",

@@ -27,6 +27,7 @@ export const ADMIN_NAV_PERMISSION_BY_KEY = {
   rmm: "admin_panel.rmm",
   integrations: "admin_panel.integrations",
   license: "admin_panel.license",
+  server: "admin_panel.general",
 };
 
 export const ADMIN_PANEL_PERMISSION_KEYS = [...new Set(Object.values(ADMIN_NAV_PERMISSION_BY_KEY))];
@@ -46,6 +47,12 @@ export function canAccessAdminNavKey(can, navKey, isRoleAdmin = false) {
   if (typeof can !== "function") return false;
   if (navKey === "fiche-config") {
     return can("admin_panel.contract_modules") || can("admin_panel.equipment_families");
+  }
+  if (navKey === "server") {
+    return can("admin_panel.general") || can("admin_panel.maintenance");
+  }
+  if (navKey === "permissions") {
+    return can("admin_panel.permissions") || can("admin_panel.users");
   }
   const permissionKey = permissionKeyForAdminNav(navKey);
   if (!permissionKey) return false;

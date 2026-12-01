@@ -32,6 +32,7 @@ export const COMMUNITY_ADMIN_KEYS = new Set([
   "client-portal",
   "license",
   "integrations",
+  "server",
 ]);
 export function isCommunityEdition(edition) {
   return String(edition || getEnvEdition()).toLowerCase() !== "pro";

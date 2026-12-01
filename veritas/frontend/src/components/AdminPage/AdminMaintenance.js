@@ -5,7 +5,6 @@ import { useCommonCopy } from "../../hooks/useCommonCopy";
 import { useAdminCommonCopy, useAdminPageCopy } from "../../hooks/useAdminCopy";
 import { Field, Textarea, Btn, Switch, FormGrid, Select, NumberStepper } from "./AdminUi";
 import AdminPlatformShell from "./AdminPlatformShell";
-import AdminBackups from "./AdminBackups";
 import SettingsSection from "./AdminGeneralSettingsSection";
 import ui from "./AdminUi.module.css";
 import s from "./AdminMaintenance.module.css";
@@ -261,7 +260,6 @@ export default function AdminMaintenance() {
           </div>
         </div>
       </SettingsSection>
-      <AdminBackups />
     </AdminPlatformShell>
   );
 }

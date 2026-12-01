@@ -202,8 +202,8 @@ const PROFILE_I18N = {
 
 const PERMISSIONS_COPY = {
   fr: {
-    pageTitle: "Permissions",
-    pageDescription: "Droits d’action par profil.",
+    pageTitle: "Droits d’action",
+    pageDescription: "Ce que chaque profil peut faire dans l’application.",
     pageDescriptionCommunity:
       "Consultation des droits par profil (édition réservée à Veritas Pro).",
     searchPlaceholder: "Rechercher un profil…",
@@ -223,7 +223,7 @@ const PERMISSIONS_COPY = {
       "Contrôle l’accès en lecture et les actions dans chaque page. La visibilité dans le menu est synchronisée avec le droit « Lire ».",
     sectionHintCommunity: "La personnalisation des actions est réservée à Veritas Pro.",
     matrixHint:
-      "Cochez les fonctionnalités autorisées pour chaque profil. Super Admin est toujours complet et non modifiable. L’accès aux pages se configure dans Collaborateurs → Accès pages. Utilisez « Voir » pour prévisualiser l’interface comme un profil.",
+      "Cochez les fonctionnalités autorisées pour chaque profil. Super Admin est toujours complet et non modifiable. L’accès aux pages se configure dans l’onglet « Accès aux pages ». Utilisez « Voir » pour prévisualiser l’interface comme un profil.",
     dependsOnPrefix: "Requiert :",
     dependsOnHint: "Cette fonctionnalité dépend d’une autre permission.",
     previewAction: "Voir",
@@ -403,8 +403,8 @@ const PERMISSIONS_COPY = {
     profiles: PROFILE_I18N.fr,
   },
   en: {
-    pageTitle: "Permissions",
-    pageDescription: "Action rights per profile.",
+    pageTitle: "Action rights",
+    pageDescription: "What each profile can do in the application.",
     pageDescriptionCommunity: "Browse rights per profile (editing requires Veritas Pro).",
     searchPlaceholder: "Search a profile…",
     searchFeaturePlaceholder: "Filter a feature…",
@@ -423,7 +423,7 @@ const PERMISSIONS_COPY = {
       "Controls read access and actions inside each page. Menu visibility is synced with the Read permission.",
     sectionHintCommunity: "Action customization is available with Veritas Pro.",
     matrixHint:
-      "Toggle features per profile. Super Admin is always fully granted and locked. Page access is configured under Staff → Page access. Use “View” to preview the UI as a profile.",
+      "Toggle features per profile. Super Admin is always fully granted and locked. Page access is configured in the “Page access” tab. Use “View” to preview the UI as a profile.",
     dependsOnPrefix: "Requires:",
     dependsOnHint: "This feature depends on another permission.",
     previewAction: "View",
@@ -603,8 +603,8 @@ const PERMISSIONS_COPY = {
     profiles: PROFILE_I18N.en,
   },
   de: {
-    pageTitle: "Berechtigungen",
-    pageDescription: "Aktionsrechte pro Profil.",
+    pageTitle: "Aktionsrechte",
+    pageDescription: "Was jedes Profil in der Anwendung tun darf.",
     pageDescriptionCommunity: "Rechte pro Profil einsehen (Bearbeitung erfordert Veritas Pro).",
     searchPlaceholder: "Profil suchen…",
     searchFeaturePlaceholder: "Funktion filtern…",
@@ -623,7 +623,7 @@ const PERMISSIONS_COPY = {
       "Steuert Lesezugriff und Aktionen auf jeder Seite. Die Sichtbarkeit im Menü folgt dem Recht Lesen.",
     sectionHintCommunity: "Die Anpassung der Aktionen ist mit Veritas Pro verfügbar.",
     matrixHint:
-      "Aktivieren Sie die Funktionen pro Profil. Super-Admin hat immer alle Rechte und ist gesperrt. Der Seitenzugriff wird unter Mitarbeiter → Seitenrechte eingestellt. Mit „Ansehen“ sehen Sie die Oberfläche als dieses Profil.",
+      "Aktivieren Sie die Funktionen pro Profil. Super-Admin hat immer alle Rechte und ist gesperrt. Der Seitenzugriff wird im Tab „Seitenzugriff“ eingestellt. Mit „Ansehen“ sehen Sie die Oberfläche als dieses Profil.",
     dependsOnPrefix: "Erfordert:",
     dependsOnHint: "Diese Funktion hängt von einer anderen Berechtigung ab.",
     previewAction: "Ansehen",
@@ -803,8 +803,8 @@ const PERMISSIONS_COPY = {
     profiles: PROFILE_I18N.de,
   },
   it: {
-    pageTitle: "Permessi",
-    pageDescription: "Diritti di azione per profilo.",
+    pageTitle: "Diritti di azione",
+    pageDescription: "Cosa può fare ogni profilo nell’applicazione.",
     pageDescriptionCommunity: "Consulta i diritti per profilo (la modifica richiede Veritas Pro).",
     searchPlaceholder: "Cerca un profilo…",
     searchFeaturePlaceholder: "Filtra una funzionalità…",
@@ -823,7 +823,7 @@ const PERMISSIONS_COPY = {
       "Controlla l'accesso in lettura e le azioni in ogni pagina. La visibilità nel menu segue il permesso Lettura.",
     sectionHintCommunity: "La personalizzazione delle azioni è disponibile con Veritas Pro.",
     matrixHint:
-      "Attiva le funzionalità per profilo. Super Admin ha sempre tutti i diritti ed è bloccato. L'accesso alle pagine si configura in Collaboratori → Accesso pagine. Usa «Vedi» per visualizzare l'interfaccia come un profilo.",
+      "Attiva le funzionalità per profilo. Super Admin ha sempre tutti i diritti ed è bloccato. L'accesso alle pagine si configura nella scheda «Accesso alle pagine». Usa «Vedi» per visualizzare l'interfaccia come un profilo.",
     dependsOnPrefix: "Richiede:",
     dependsOnHint: "Questa funzionalità dipende da un altro permesso.",
     previewAction: "Vedi",
@@ -1003,8 +1003,8 @@ const PERMISSIONS_COPY = {
     profiles: PROFILE_I18N.it,
   },
   es: {
-    pageTitle: "Permisos",
-    pageDescription: "Derechos de acción por perfil.",
+    pageTitle: "Derechos de acción",
+    pageDescription: "Lo que cada perfil puede hacer en la aplicación.",
     pageDescriptionCommunity: "Consulta los derechos por perfil (la edición requiere Veritas Pro).",
     searchPlaceholder: "Buscar un perfil…",
     searchFeaturePlaceholder: "Filtrar una funcionalidad…",
@@ -1023,7 +1023,7 @@ const PERMISSIONS_COPY = {
       "Controla el acceso de lectura y las acciones de cada página. La visibilidad en el menú sigue el permiso Leer.",
     sectionHintCommunity: "La personalización de las acciones está disponible con Veritas Pro.",
     matrixHint:
-      "Activa las funcionalidades por perfil. Superadministrador siempre tiene todos los derechos y está bloqueado. El acceso a las páginas se configura en Colaboradores → Acceso páginas. Usa «Ver» para previsualizar la interfaz como un perfil.",
+      "Activa las funcionalidades por perfil. Superadministrador siempre tiene todos los derechos y está bloqueado. El acceso a las páginas se configura en la pestaña «Acceso a páginas». Usa «Ver» para previsualizar la interfaz como un perfil.",
     dependsOnPrefix: "Requiere:",
     dependsOnHint: "Esta funcionalidad depende de otro permiso.",
     previewAction: "Ver",

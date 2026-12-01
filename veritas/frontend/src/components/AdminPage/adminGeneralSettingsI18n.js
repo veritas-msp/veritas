@@ -11,7 +11,6 @@ const ADMIN_GENERAL_SETTINGS_COPY = {
       appearance: "Apparence",
       organization: "Organisation",
       support: "Guide",
-      email: "Email",
       smtp: "Envoi",
       database: "Base de données",
     },
@@ -32,21 +31,6 @@ const ADMIN_GENERAL_SETTINGS_COPY = {
       timezoneAria: "Fuseau horaire",
       dateFormatLabel: "Format de date",
       dateFormatAria: "Format de date",
-    },
-    email: {
-      loadError: "Impossible de charger la collecte d'emails",
-      title: "Collecte d'emails",
-      description:
-        "Inscrivez une adresse mail pour collecter les messages entrants et en faire des tickets.",
-      addBtn: "Ajouter une adresse mail",
-      emptyHint: "Aucune adresse mail configurée",
-      countLabel: "{count} adresse(s) mail",
-      emptyTitle: "Aucune adresse inscrite",
-      emptyDesc:
-        "Ajoutez une adresse (Gmail, Outlook, Microsoft 365, IMAP…) pour démarrer la collecte.",
-      enabledToast: "Collecte activée",
-      disabledToast: "Collecte désactivée",
-      peekError: "Impossible d'apercevoir la boîte mail",
     },
     smtp: {
       loadError: "Impossible de charger la configuration d'envoi",
@@ -207,7 +191,6 @@ const ADMIN_GENERAL_SETTINGS_COPY = {
       appearance: "Appearance",
       organization: "Organization",
       support: "Guide",
-      email: "Email",
       smtp: "Sending",
       database: "Database",
     },
@@ -226,20 +209,6 @@ const ADMIN_GENERAL_SETTINGS_COPY = {
       timezoneAria: "Time zone",
       dateFormatLabel: "Date format",
       dateFormatAria: "Date format",
-    },
-    email: {
-      loadError: "Unable to load email collection",
-      title: "Email collection",
-      description:
-        "Register an email address to collect incoming messages and turn them into tickets.",
-      addBtn: "Add email address",
-      emptyHint: "No email address configured",
-      countLabel: "{count} email address(es)",
-      emptyTitle: "No address registered",
-      emptyDesc: "Add an address (Gmail, Outlook, Microsoft 365, IMAP…) to start collecting.",
-      enabledToast: "Collection enabled",
-      disabledToast: "Collection disabled",
-      peekError: "Unable to peek mailbox",
     },
     smtp: {
       loadError: "Unable to load sending configuration",
@@ -397,7 +366,6 @@ const ADMIN_GENERAL_SETTINGS_COPY = {
       appearance: "Darstellung",
       organization: "Organisation",
       support: "Guide",
-      email: "E-Mail",
       smtp: "Versand",
       database: "Datenbank",
     },
@@ -417,21 +385,6 @@ const ADMIN_GENERAL_SETTINGS_COPY = {
       timezoneAria: "Zeitzone",
       dateFormatLabel: "Datumsformat",
       dateFormatAria: "Datumsformat",
-    },
-    email: {
-      loadError: "E-Mail-Sammlung konnte nicht geladen werden",
-      title: "E-Mail-Sammlung",
-      description:
-        "Postfächer hinzufügen, konfigurieren und aktivieren, um eingehende E-Mails automatisch in Tickets umzuwandeln.",
-      addBtn: "Postfach hinzufügen",
-      emptyHint: "Kein Postfach konfiguriert",
-      countLabel: "{count} Postfach/Postfächer",
-      emptyTitle: "Keine Sammlung konfiguriert",
-      emptyDesc:
-        "Verbinden Sie ein IMAP-Postfach, um eingehende E-Mails zu absorbieren und Tickets zu erstellen.",
-      enabledToast: "Sammlung aktiviert",
-      disabledToast: "Sammlung deaktiviert",
-      peekError: "Postfachvorschau nicht möglich",
     },
     smtp: {
       loadError: "Versandkonfiguration konnte nicht geladen werden",
@@ -588,7 +541,6 @@ const ADMIN_GENERAL_SETTINGS_COPY = {
       appearance: "Aspetto",
       organization: "Organizzazione",
       support: "Guida",
-      email: "Email",
       smtp: "Invio",
       database: "Database",
     },
@@ -608,21 +560,6 @@ const ADMIN_GENERAL_SETTINGS_COPY = {
       timezoneAria: "Fuso orario",
       dateFormatLabel: "Formato data",
       dateFormatAria: "Formato data",
-    },
-    email: {
-      loadError: "Impossibile caricare la raccolta email",
-      title: "Raccolta email",
-      description:
-        "Aggiungi, configura e attiva le caselle da raccogliere per creare ticket automaticamente.",
-      addBtn: "Aggiungi casella",
-      emptyHint: "Nessuna casella configurata",
-      countLabel: "{count} casella/e",
-      emptyTitle: "Nessuna raccolta configurata",
-      emptyDesc:
-        "Collega una casella IMAP per assorbire le email in arrivo e trasformarle in ticket.",
-      enabledToast: "Raccolta attivata",
-      disabledToast: "Raccolta disattivata",
-      peekError: "Impossibile visualizzare la casella",
     },
     smtp: {
       loadError: "Impossibile caricare la configurazione di invio",
@@ -779,7 +716,6 @@ const ADMIN_GENERAL_SETTINGS_COPY = {
       appearance: "Apariencia",
       organization: "Organización",
       support: "Guía",
-      email: "Email",
       smtp: "Envío",
       database: "Base de datos",
     },
@@ -800,21 +736,6 @@ const ADMIN_GENERAL_SETTINGS_COPY = {
       timezoneAria: "Zona horaria",
       dateFormatLabel: "Formato de fecha",
       dateFormatAria: "Formato de fecha",
-    },
-    email: {
-      loadError: "No se pudo cargar la recogida de emails",
-      title: "Recogida de emails",
-      description:
-        "Añada, configure y active buzones para convertir automáticamente los emails entrantes en tickets.",
-      addBtn: "Añadir buzón",
-      emptyHint: "Ningún buzón configurado",
-      countLabel: "{count} buzón(es)",
-      emptyTitle: "Ninguna recogida configurada",
-      emptyDesc:
-        "Conecte un buzón IMAP para absorber los emails entrantes y convertirlos en tickets.",
-      enabledToast: "Recogida activada",
-      disabledToast: "Recogida desactivada",
-      peekError: "No se puede previsualizar el buzón",
     },
     smtp: {
       loadError: "No se pudo cargar la configuración de envío",

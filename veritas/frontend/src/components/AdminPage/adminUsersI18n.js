@@ -6,7 +6,8 @@ const USERS_COPY = {
       teams: "Équipes",
       planning: "Planning",
       profiles: "Profils",
-      access: "Accès pages",
+      access: "Accès aux pages",
+      actions: "Droits d’action",
     },
     accessColumns: {
       entreprise: "Entreprise",
@@ -191,6 +192,7 @@ const USERS_COPY = {
       planning: "Planning",
       profiles: "Profiles",
       access: "Page access",
+      actions: "Action rights",
     },
     accessColumns: {
       entreprise: "Enterprise",
@@ -367,7 +369,8 @@ const USERS_COPY = {
       teams: "Teams",
       planning: "Planung",
       profiles: "Profile",
-      access: "Seitenrechte",
+      access: "Seitenzugriff",
+      actions: "Aktionsrechte",
     },
     accessColumns: {
       entreprise: "Unternehmen",
@@ -547,7 +550,8 @@ const USERS_COPY = {
       teams: "Team",
       planning: "Pianificazione",
       profiles: "Profili",
-      access: "Accesso pagine",
+      access: "Accesso alle pagine",
+      actions: "Diritti di azione",
     },
     accessColumns: {
       entreprise: "Azienda",
@@ -727,7 +731,8 @@ const USERS_COPY = {
       teams: "Equipos",
       planning: "Planificación",
       profiles: "Perfiles",
-      access: "Acceso páginas",
+      access: "Acceso a páginas",
+      actions: "Derechos de acción",
     },
     accessColumns: {
       entreprise: "Empresa",
@@ -1016,6 +1021,11 @@ export function getUserAdminViews(locale, isCommunity = false) {
       label: copy.views.access,
       icon: "mdi:view-dashboard-outline",
       proOnly: true,
+    },
+    {
+      key: "actions",
+      label: copy.views.actions,
+      icon: "mdi:shield-key-outline",
     },
   ].map((view) => ({
     ...view,

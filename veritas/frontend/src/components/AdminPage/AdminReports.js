@@ -58,16 +58,20 @@ function reportSizeSegmentOptions(copy) {
   ];
 }
 
+/** 4 onglets, chacun regroupant les sections qui vont ensemble. */
 const REPORT_TABS = [
-  { key: "identity", icon: "mdi:badge-account-horizontal-outline" },
-  { key: "logos", icon: "mdi:image-outline" },
-  { key: "header", icon: "mdi:page-layout-header" },
-  { key: "footer", icon: "mdi:page-layout-footer" },
-  { key: "contact", icon: "mdi:card-account-phone-outline" },
-  { key: "socials", icon: "mdi:share-variant-outline" },
-  { key: "colors", icon: "mdi:palette-outline" },
-  { key: "fonts", icon: "mdi:format-font" },
-  { key: "sizes", icon: "mdi:format-size" },
+  {
+    key: "identity",
+    icon: "mdi:badge-account-horizontal-outline",
+    sections: ["identity", "logos"],
+  },
+  { key: "contact", icon: "mdi:card-account-phone-outline", sections: ["contact", "socials"] },
+  { key: "layout", icon: "mdi:page-layout-header", sections: ["header", "footer"] },
+  {
+    key: "appearance",
+    icon: "mdi:palette-outline",
+    sections: ["colors", "fonts", "sizes"],
+  },
 ];
 
 const EMPTY = {
@@ -272,6 +276,10 @@ const COPY = {
       "En-tête et pied de page globaux appliqués à tous les rapports (intervention, audit, supervision, etc.).",
     loading: "Chargement des paramètres rapports…",
     identity: "Identité",
+    tabIdentity: "Identité & logos",
+    tabContact: "Coordonnées & réseaux",
+    tabLayout: "En-tête & pied de page",
+    tabAppearance: "Apparence",
     identityHint:
       "Contenus repris dans les rapports. Si un champ est vide, Veritas peut reprendre les paramètres généraux de l’organisation.",
     companyName: "Nom de la société",
@@ -393,6 +401,10 @@ const COPY = {
       "Global header and footer applied to all reports (intervention, audit, supervision, etc.).",
     loading: "Loading report settings…",
     identity: "Identity",
+    tabIdentity: "Identity & logos",
+    tabContact: "Contact & social",
+    tabLayout: "Header & footer",
+    tabAppearance: "Appearance",
     identityHint:
       "Content reused across reports. Empty fields may fall back to general organization settings.",
     companyName: "Company name",
@@ -509,6 +521,10 @@ const COPY = {
     subtitle: "Globale Kopf- und Fußzeile für alle Berichte (Einsatz, Audit, Überwachung usw.).",
     loading: "Berichtseinstellungen werden geladen…",
     identity: "Identität",
+    tabIdentity: "Identität & Logos",
+    tabContact: "Kontakt & soziale Netzwerke",
+    tabLayout: "Kopf- & Fußzeile",
+    tabAppearance: "Darstellung",
     identityHint:
       "In den Berichten verwendete Inhalte. Leere Felder übernehmen die allgemeinen Angaben der Organisation.",
     companyName: "Firmenname",
@@ -626,6 +642,10 @@ const COPY = {
       "Intestazione e piè di pagina globali applicati a tutti i report (intervento, audit, supervisione, ecc.).",
     loading: "Caricamento delle impostazioni dei report…",
     identity: "Identità",
+    tabIdentity: "Identità e loghi",
+    tabContact: "Contatti e social",
+    tabLayout: "Intestazione e piè di pagina",
+    tabAppearance: "Aspetto",
     identityHint:
       "Contenuti riutilizzati nei report. I campi vuoti riprendono le impostazioni generali dell'organizzazione.",
     companyName: "Nome dell'azienda",
@@ -747,6 +767,10 @@ const COPY = {
       "Encabezado y pie de página globales aplicados a todos los informes (intervención, auditoría, supervisión, etc.).",
     loading: "Cargando los ajustes de informes…",
     identity: "Identidad",
+    tabIdentity: "Identidad y logotipos",
+    tabContact: "Contacto y redes",
+    tabLayout: "Encabezado y pie de página",
+    tabAppearance: "Apariencia",
     identityHint:
       "Contenido reutilizado en los informes. Los campos vacíos toman los ajustes generales de la organización.",
     companyName: "Nombre de la empresa",
@@ -1378,19 +1402,16 @@ export default function AdminReports({ isCommunity = false }) {
   const [activeTab, setActiveTab] = useState("identity");
   const tabItems = useMemo(() => {
     const labels = {
-      identity: copy.identity,
-      logos: copy.logos,
-      contact: copy.contact,
-      socials: copy.socials,
-      header: copy.header,
-      footer: copy.footer,
-      fonts: copy.fonts,
-      colors: copy.colors,
-      sizes: copy.sizes,
+      identity: copy.tabIdentity,
+      contact: copy.tabContact,
+      layout: copy.tabLayout,
+      appearance: copy.tabAppearance,
     };
-    return REPORT_TABS.map((tab) => ({ ...tab, label: labels[tab.key] }));
+    return REPORT_TABS.map(({ key, icon }) => ({ key, icon, label: labels[key] }));
   }, [copy]);
   const { trackRef: tabsRef, indicator: tabIndicator } = useFinderNavIndicator([activeTab, locale]);
+  const activeSections = REPORT_TABS.find((tab) => tab.key === activeTab)?.sections || [];
+  const showSection = (key) => activeSections.includes(key);
 
   const setField = (key, value) =>
     setForm((prev) => {
@@ -1562,7 +1583,7 @@ export default function AdminReports({ isCommunity = false }) {
             <div className={platform.shellPane} key={`pane-${activeTab}`}>
               <div className={s.workspace}>
                 <div className={s.editor}>
-                  {activeTab === "identity" ? (
+                  {showSection("identity") ? (
                     <SettingsSection
                       title={copy.identity}
                       description={copy.identityHint}
@@ -1591,7 +1612,7 @@ export default function AdminReports({ isCommunity = false }) {
                     </SettingsSection>
                   ) : null}
 
-                  {activeTab === "logos" ? (
+                  {showSection("logos") ? (
                     <div className={platform.sectionRow}>
                       <SettingsSection
                         title={copy.logoHeader}
@@ -1630,7 +1651,7 @@ export default function AdminReports({ isCommunity = false }) {
                     </div>
                   ) : null}
 
-                  {activeTab === "contact" ? (
+                  {showSection("contact") ? (
                     <SettingsSection
                       title={copy.contact}
                       description={copy.contactHint}
@@ -1679,7 +1700,7 @@ export default function AdminReports({ isCommunity = false }) {
                     </SettingsSection>
                   ) : null}
 
-                  {activeTab === "socials" ? (
+                  {showSection("socials") ? (
                     <SettingsSection
                       title={copy.socials}
                       description={copy.socialsHint}
@@ -1756,7 +1777,7 @@ export default function AdminReports({ isCommunity = false }) {
                     </SettingsSection>
                   ) : null}
 
-                  {activeTab === "header" ? (
+                  {showSection("header") ? (
                     <SettingsSection
                       title={copy.header}
                       description={copy.headerVisibilityHint}
@@ -1830,7 +1851,7 @@ export default function AdminReports({ isCommunity = false }) {
                     </SettingsSection>
                   ) : null}
 
-                  {activeTab === "footer" ? (
+                  {showSection("footer") ? (
                     <div className={platform.sectionRow}>
                       <SettingsSection
                         title={copy.footerNote}
@@ -1948,7 +1969,7 @@ export default function AdminReports({ isCommunity = false }) {
                     </div>
                   ) : null}
 
-                  {activeTab === "fonts" ? (
+                  {showSection("fonts") ? (
                     <SettingsSection
                       title={copy.fonts}
                       description={copy.fontsHint}
@@ -1983,7 +2004,7 @@ export default function AdminReports({ isCommunity = false }) {
                     </SettingsSection>
                   ) : null}
 
-                  {activeTab === "colors" ? (
+                  {showSection("colors") ? (
                     <>
                       <div className={platform.sectionRow}>
                         <SettingsSection
@@ -2074,7 +2095,7 @@ export default function AdminReports({ isCommunity = false }) {
                     </>
                   ) : null}
 
-                  {activeTab === "sizes" ? (
+                  {showSection("sizes") ? (
                     <SettingsSection
                       title={copy.sizes}
                       description={copy.sizesHint}
@@ -2128,7 +2149,7 @@ export default function AdminReports({ isCommunity = false }) {
               </div>
 
               <div className={platform.footerBar}>
-                {["fonts", "colors", "sizes"].includes(activeTab) ? (
+                {activeTab === "appearance" ? (
                   <Btn
                     variant="secondary"
                     icon="mdi:restore"

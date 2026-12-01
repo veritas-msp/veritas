@@ -54,6 +54,7 @@ export const ADMIN_NAV_ANIMATED = {
   rmm: LaptopMinimalCheckIcon,
   integrations: PlugIcon,
   license: VaultIcon,
+  server: ServerIcon,
 };
 
 /** Titres de sections du menu admin */
@@ -75,6 +76,8 @@ export const ADMIN_TAB_ANIMATED = {
   email: MessageSquareIcon,
   smtp: MessageSquareIcon,
   database: DatabaseIcon,
+  backups: CloudUploadIcon,
+  actions: ShieldCheckIcon,
   general: SlidersHorizontalIcon,
   content: FileTextIcon,
   media: SunIcon,

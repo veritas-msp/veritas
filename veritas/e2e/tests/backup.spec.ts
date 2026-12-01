@@ -39,7 +39,8 @@ test.describe("Sauvegardes", () => {
     expect(await findClients(cookie)).toHaveLength(1);
 
     // 2. Backup from the administration page.
-    await page.goto("/admin/maintenance");
+    await page.goto("/admin/server");
+    await page.getByRole("tab", { name: "Sauvegardes" }).click();
     await expect(page.getByText("Sauvegardes de la base de données")).toBeVisible();
     await page.getByRole("button", { name: "Sauvegarder maintenant" }).click();
     await expect(page.getByTestId("backup-last-run")).toContainText("Réussie", {

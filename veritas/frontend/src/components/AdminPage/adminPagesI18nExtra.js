@@ -152,7 +152,6 @@ const EXTRA = {
       deleteMessage: "Supprimer « {source} » ?",
       tabs: {
         all: "Tous",
-        settings: "Paramètres",
       },
       categoryLabels: {
         cve: "CVE",
@@ -161,8 +160,6 @@ const EXTRA = {
         tech: "Tech",
       },
       categoryDescription: "Flux de la catégorie {category}.",
-      settingsTitle: "Paramètres des flux",
-      settingsDescription: "Réinitialisation et vue d’ensemble de vos sources RSS.",
       overviewTitle: "Vue d’ensemble",
       overviewDescription: "Compteurs globaux sur l’ensemble des flux configurés.",
       statTotal: "Total",
@@ -535,7 +532,6 @@ const EXTRA = {
       deleteMessage: "Delete « {source} »?",
       tabs: {
         all: "All",
-        settings: "Settings",
       },
       categoryLabels: {
         cve: "CVE",
@@ -544,8 +540,6 @@ const EXTRA = {
         tech: "Tech",
       },
       categoryDescription: "Feeds in the {category} category.",
-      settingsTitle: "Feed settings",
-      settingsDescription: "Reset and overview of your RSS sources.",
       overviewTitle: "Overview",
       overviewDescription: "Global counters across all configured feeds.",
       statTotal: "Total",
@@ -918,7 +912,6 @@ const EXTRA = {
       deleteMessage: "« {source} » löschen?",
       tabs: {
         all: "Alle",
-        settings: "Einstellungen",
       },
       categoryLabels: {
         cve: "CVE",
@@ -927,8 +920,6 @@ const EXTRA = {
         tech: "Tech",
       },
       categoryDescription: "Feeds der Kategorie {category}.",
-      settingsTitle: "Feed-Einstellungen",
-      settingsDescription: "Zurücksetzen und Übersicht Ihrer RSS-Quellen.",
       overviewTitle: "Übersicht",
       overviewDescription: "Globale Zähler über alle konfigurierten Feeds.",
       statTotal: "Gesamt",
@@ -1329,7 +1320,6 @@ const EXTRA = {
       deleteMessage: "Eliminare « {source} »?",
       tabs: {
         all: "Tutti",
-        settings: "Impostazioni",
       },
       categoryLabels: {
         cve: "CVE",
@@ -1338,8 +1328,6 @@ const EXTRA = {
         tech: "Tech",
       },
       categoryDescription: "Feed della categoria {category}.",
-      settingsTitle: "Impostazioni feed",
-      settingsDescription: "Reimpostazione e panoramica delle fonti RSS.",
       overviewTitle: "Panoramica",
       overviewDescription: "Contatori globali su tutti i feed configurati.",
       statTotal: "Totale",
@@ -1744,7 +1732,6 @@ const EXTRA = {
       deleteMessage: "¿Eliminar « {source} »?",
       tabs: {
         all: "Todos",
-        settings: "Ajustes",
       },
       categoryLabels: {
         cve: "CVE",
@@ -1753,8 +1740,6 @@ const EXTRA = {
         tech: "Tech",
       },
       categoryDescription: "Feeds de la categoría {category}.",
-      settingsTitle: "Ajustes de feeds",
-      settingsDescription: "Restablecimiento y visión general de sus fuentes RSS.",
       overviewTitle: "Resumen",
       overviewDescription: "Contadores globales de todos los feeds configurados.",
       statTotal: "Total",

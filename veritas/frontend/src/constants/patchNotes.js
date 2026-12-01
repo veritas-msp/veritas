@@ -5,6 +5,17 @@
  */
 export const PATCH_NOTES = [
   {
+    version: "2.0.49",
+    date: "2026-12-01",
+    highlights: [
+      "Administration réorganisée : nouvel écran Plateforme → Serveur & données, qui réunit la base de données, les sauvegardes (auparavant dans Maintenance) et l'envoi des e-mails (auparavant dans Paramètres généraux).",
+      "Paramètres généraux : l'onglet Email disparaît, les boîtes mail se gèrent uniquement dans Tickets → Collecte mail.",
+      "Profils & droits : les profils, l'accès aux pages et les droits d'action sont réunis au même endroit. Collaborateurs garde les agents, les équipes et le planning.",
+      "Rapports : 4 onglets au lieu de 9 (identité et logos, coordonnées et réseaux, en-tête et pied de page, apparence).",
+      "Fil tech & cybersécurité : le menu porte le même nom que sur l'accueil et l'onglet Paramètres, qui ne servait qu'à réinitialiser, est retiré (le bouton Réinitialiser reste en bas de la liste).",
+    ],
+  },
+  {
     version: "2.0.48",
     date: "2026-11-30",
     highlights: [
