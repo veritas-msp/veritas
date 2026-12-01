@@ -702,10 +702,26 @@
   height: 100%;
   display: flex;
   flex-direction: column;
-  overflow: hidden;
+  /* Petits écrans : bannières + onglet ne tiennent pas, on laisse défiler le contenu. */
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
   background: var(--msp-surface-2, #f4f7fb);
   border: none;
   box-shadow: none;
+}
+
+/* Les onglets remplissent la hauteur disponible mais gardent une hauteur utilisable :
+   sous ce plancher, c'est le conteneur ci-dessus qui défile au lieu d'écraser l'onglet. */
+.equipmentFinderContent.equipmentFinderContent > .mainContent {
+  min-height: 460px;
+}
+
+/* Contenu d'onglet plus haut que l'espace : il défile au lieu d'être coupé. */
+.equipmentFinderContent .dashboardMain {
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
 }
 
 .rmmTopBanners {
@@ -1108,6 +1124,20 @@
 @media (max-width: 1100px) {
   .pageGridEquip {
     grid-template-columns: 1fr;
+    height: auto;
+  }
+
+  /* Colonnes empilées : la page défile et la fiche garde une hauteur d'écran utilisable
+     au lieu de partager la hauteur fixe avec le panneau latéral. */
+  .equipmentDetailPage .shell.shell {
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  .equipmentDetailPage .shell .mainColumnEquip.mainColumnEquip {
+    height: max(480px, calc(100dvh - 140px));
+    max-height: none;
   }
 
   .heroRightCluster {
@@ -1677,8 +1707,27 @@
   min-height: 100%;
 }
 
+/* Historique : alertes (60 %) et maintenances (40 %) côte à côte, pleine hauteur. */
+.mainContent > .contentFadeUp > .historyTabLayout,
+.equipmentFinderContent .historyTabLayout {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  grid-template-rows: minmax(0, 1fr);
+  gap: 0.85rem;
+  overflow: hidden;
+}
+
+.historyTabLayout > * {
+  height: 100%;
+  overflow: hidden;
+}
+
 @media (max-width: 1100px) {
-  .historyTabLayout {
+  .mainContent > .contentFadeUp > .historyTabLayout,
+  .equipmentFinderContent .historyTabLayout {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: none;
+    grid-auto-rows: auto;
     overflow: auto;
     overscroll-behavior: contain;
   }
@@ -1686,6 +1735,7 @@
   .historyTabLayout > * {
     max-height: none;
     height: auto;
+    overflow: visible;
   }
 }
 
@@ -1805,7 +1855,8 @@
 }
 
 .activityEventsSection .activityEmbeddedBody {
-  overflow: hidden;
+  overflow-x: hidden;
+  overflow-y: auto;
 }
 
 .activityStack > .activityUnifiedCard {

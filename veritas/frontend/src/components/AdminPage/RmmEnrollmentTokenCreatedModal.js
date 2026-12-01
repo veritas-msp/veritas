@@ -4,6 +4,7 @@ import layout from "../EnterprisesPage/EnterpriseFormModal.module.css";
 import formStyles from "./IngestionRuleFormModal.module.css";
 import styles from "./RmmEnrollmentTokenCreatedModal.module.css";
 import { CloseIcon } from "../Misc/Icons/AppIcons";
+import { isShortEnrollmentCode } from "../Rmm/RmmEnrollmentTokenValue";
 export default function RmmEnrollmentTokenCreatedModal({ open, copy, token, onClose, onCopy }) {
   const tc = copy.tokenCreated;
   if (!open || !token) return null;
@@ -66,7 +67,7 @@ export default function RmmEnrollmentTokenCreatedModal({ open, copy, token, onCl
             </div>
             <div className={styles.tokenFieldWrap}>
               <input
-                className={styles.tokenInput}
+                className={`${styles.tokenInput} ${isShortEnrollmentCode(token) ? styles.tokenInputShort : ""}`.trim()}
                 readOnly
                 value={token}
                 onFocus={(e) => e.target.select()}

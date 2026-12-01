@@ -1,0 +1,225 @@
+.tracker {
+  --tone: var(--msp-accent, #2b5fab);
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+  padding: 0.8rem 1rem;
+  border: 1px solid color-mix(in srgb, var(--tone) 28%, transparent);
+  border-radius: 12px;
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--tone) 9%, var(--msp-surface, #fff)) 0%,
+    color-mix(in srgb, var(--tone) 3%, var(--msp-surface, #fff)) 100%
+  );
+}
+
+.tracker[data-tone="success"] {
+  --tone: #16a34a;
+}
+
+.tracker[data-tone="warn"] {
+  --tone: #d97706;
+}
+
+.tracker[data-tone="danger"] {
+  --tone: var(--msp-danger, #dc2626);
+}
+
+.head {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.7rem;
+}
+
+.headIcon {
+  flex-shrink: 0;
+  margin-top: 0.1rem;
+  font-size: 1.3rem;
+  color: var(--tone);
+}
+
+.pulse {
+  animation: trackerPulse 1.6s ease-in-out infinite;
+}
+
+@keyframes trackerPulse {
+  50% {
+    opacity: 0.45;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pulse {
+    animation: none;
+  }
+}
+
+.headText {
+  flex: 1;
+  min-width: 0;
+}
+
+.title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.5rem;
+  margin: 0 0 0.15rem;
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: var(--msp-text, #0f1c2e);
+}
+
+.versions {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--msp-muted, #5c6b82);
+  font-variant-numeric: tabular-nums;
+}
+
+.status {
+  margin: 0;
+  font-size: 0.8rem;
+  line-height: 1.45;
+  color: var(--msp-muted, #5c6b82);
+  word-break: break-word;
+}
+
+.tracker[data-tone="danger"] .status {
+  color: var(--tone);
+}
+
+.actions {
+  display: flex;
+  flex-shrink: 0;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.3rem 0.65rem;
+  border: 1px solid color-mix(in srgb, var(--tone) 30%, transparent);
+  border-radius: 999px;
+  background: var(--msp-surface, #fff);
+  color: var(--msp-text, #0f1c2e);
+  font: inherit;
+  font-size: 0.74rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.btn:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--tone) 8%, var(--msp-surface, #fff));
+}
+
+.btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.btnPrimary {
+  border-color: var(--tone);
+  background: var(--tone);
+  color: #fff;
+}
+
+.btnPrimary:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--tone) 85%, #000);
+}
+
+.steps {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 0.35rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.step {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  min-width: 0;
+}
+
+.bar {
+  position: relative;
+  height: 5px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--msp-border, #c5d0df) 60%, transparent);
+}
+
+.step[data-state="done"] .bar {
+  background: var(--tone);
+}
+
+.step[data-state="current"] .bar {
+  background: color-mix(in srgb, var(--tone) 30%, transparent);
+}
+
+.step[data-state="current"] .bar:not(:has(.barFill))::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: 40%;
+  border-radius: inherit;
+  background: var(--tone);
+  animation: trackerSlide 1.4s ease-in-out infinite;
+}
+
+@keyframes trackerSlide {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(250%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .step[data-state="current"] .bar:not(:has(.barFill))::after {
+    animation: none;
+    width: 100%;
+    opacity: 0.6;
+  }
+}
+
+.barFill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  border-radius: inherit;
+  background: var(--tone);
+  transition: width 0.4s ease;
+}
+
+.stepLabel {
+  overflow: hidden;
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: var(--msp-muted-light, #8b9bb5);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.step[data-state="done"] .stepLabel {
+  color: var(--msp-muted, #5c6b82);
+}
+
+.step[data-state="current"] .stepLabel {
+  color: var(--tone);
+}
+
+@media (max-width: 640px) {
+  .head {
+    flex-wrap: wrap;
+  }
+
+  .steps {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}

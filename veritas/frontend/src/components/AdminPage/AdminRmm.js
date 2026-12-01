@@ -13,22 +13,18 @@ import {
   revokeRmmEnrollmentToken,
   restoreRmmEnrollmentToken,
   deleteRmmEnrollmentTokenPermanently,
-  updateRmmAgentStatus,
   updateRmmSettings,
-  rmmAgentsBulkAction,
 } from "../../api/rmm";
 import { Badge, Btn, ConfirmModal, Table, Pagination, BtnIcon } from "./AdminUi";
 import AdminPlatformShell from "./AdminPlatformShell";
 import AdminGeneralSettingsLoading from "./AdminGeneralSettingsLoading";
 import SettingsSection from "./AdminGeneralSettingsSection";
 import { useTablePagination } from "./useTablePagination";
-import adminUi from "./AdminUi.module.css";
 import { Icon } from "@iconify/react";
-import { uiKitLayoutsStyles as kit } from "../UiKit";
 import RmmEnrollmentTokenValue from "../Rmm/RmmEnrollmentTokenValue";
 import RmmEnrollmentTokenFormModal from "./RmmEnrollmentTokenFormModal";
 import RmmEnrollmentTokenCreatedModal from "./RmmEnrollmentTokenCreatedModal";
-import RmmAgentBulkUpdateModal from "./RmmAgentBulkUpdateModal";
+import RmmAgentsPanel from "./RmmAgentsPanel";
 import RmmUnixDeployInstructions from "./RmmUnixDeployInstructions";
 import RmmScriptsPanel from "./RmmScriptsPanel";
 import {
@@ -55,26 +51,6 @@ import {
   interpolate,
 } from "./adminRmmI18n";
 
-const PLATFORM_ICONS = {
-  windows: "mdi:microsoft-windows",
-  linux: "mdi:linux",
-  macos: "mdi:apple",
-};
-
-/** One server request for the whole list: the server checks each agent against its own platform package. */
-async function runAgentUpdates(agentList) {
-  const ids = agentList.map((agent) => agent.id).filter(Boolean);
-  if (!ids.length)
-    return { ok: 0, skipped: 0, failed: 0, succeededIds: [], requestedAtById: new Map() };
-  const result = await rmmAgentsBulkAction({ action: "update", agentIds: ids });
-  return {
-    ok: result.requested || 0,
-    skipped: result.skipped || 0,
-    failed: result.unavailable || 0,
-    succeededIds: result.agentIds || [],
-    requestedAtById: new Map(),
-  };
-}
 const DEPLOY_PLATFORM_KEYS = ["windows", "macos", "linux", "ios", "android", "chromeos"];
 const RMM_TAB_KEYS = [
   {
@@ -285,10 +261,6 @@ export default function AdminRmm({ isCommunity = false }) {
   const [installerInfo, setInstallerInfo] = useState(null);
   const [metricsStorage, setMetricsStorage] = useState(null);
   const [selectedDeployPlatform, setSelectedDeployPlatform] = useState("windows");
-  const [agentSearch, setAgentSearch] = useState("");
-  const [selectedAgentIds, setSelectedAgentIds] = useState(() => new Set());
-  const [bulkUpdateMode, setBulkUpdateMode] = useState(null);
-  const [bulkUpdating, setBulkUpdating] = useState(false);
   const rmmTabs = useMemo(
     () =>
       RMM_TAB_KEYS.map((item) => ({
@@ -383,169 +355,6 @@ export default function AdminRmm({ isCommunity = false }) {
   const tokensPagination = useTablePagination(displayedTokens, {
     resetDeps: [tokenListView],
   });
-  const filteredAgents = useMemo(() => {
-    const q = agentSearch.trim().toLowerCase();
-    if (!q) return agents;
-    return agents.filter((a) => {
-      const haystack = [
-        a.client_name,
-        a.hostname,
-        a.machine_id,
-        a.agent_version,
-        a.platform,
-        a.enrollment_token_label,
-        a.settings_scope,
-      ]
-        .filter(Boolean)
-        .join(" ")
-        .toLowerCase();
-      return haystack.includes(q);
-    });
-  }, [agents, agentSearch]);
-  const filteredAgentIds = useMemo(() => filteredAgents.map((agent) => agent.id), [filteredAgents]);
-  const allFilteredSelected =
-    filteredAgentIds.length > 0 && filteredAgentIds.every((id) => selectedAgentIds.has(id));
-  // One target per platform (Windows MSI, Linux / macOS packages): "Windows 1.1.0 · Linux 1.1.0".
-  const latestAgentVersion = useMemo(() => {
-    const byPlatform = new Map();
-    for (const pkg of installerInfo?.packages || []) {
-      if (!byPlatform.has(pkg.platform)) byPlatform.set(pkg.platform, pkg.version);
-    }
-    if (!byPlatform.size) return installerInfo?.version || null;
-    return [...byPlatform.entries()]
-      .map(([platform, version]) => `${copy.agents.platformNames[platform] || platform} ${version}`)
-      .join(" · ");
-  }, [installerInfo, copy.agents.platformNames]);
-
-  const [syncing, setSyncing] = useState(false);
-  const handleBulkSync = useCallback(
-    async (payload) => {
-      setSyncing(true);
-      try {
-        const result = await rmmAgentsBulkAction({ action: "sync", ...payload });
-        const ids = new Set(result.agentIds || []);
-        const nowIso = new Date().toISOString();
-        setAgents((prev) =>
-          prev.map((agent) =>
-            ids.has(agent.id) ? { ...agent, sync_requested_at: nowIso } : agent,
-          ),
-        );
-        const minutes = Math.ceil((result.spreadSeconds || 0) / 60);
-        toast.success(
-          minutes > 0
-            ? interpolate(copy.toast.syncStaggered, {
-                count: String(result.requested),
-                minutes: String(minutes),
-              })
-            : interpolate(copy.toast.syncOk, { count: String(result.requested) }),
-        );
-      } catch (err) {
-        toast.error(err.message || copy.toast.syncError);
-      } finally {
-        setSyncing(false);
-      }
-    },
-    [copy.toast.syncError, copy.toast.syncOk, copy.toast.syncStaggered],
-  );
-
-  const toggleSelectAgent = useCallback((agentId) => {
-    setSelectedAgentIds((prev) => {
-      const next = new Set(prev);
-      if (next.has(agentId)) next.delete(agentId);
-      else next.add(agentId);
-      return next;
-    });
-  }, []);
-
-  const toggleSelectAllFiltered = useCallback(() => {
-    setSelectedAgentIds((prev) => {
-      const next = new Set(prev);
-      if (filteredAgentIds.length > 0 && filteredAgentIds.every((id) => next.has(id))) {
-        filteredAgentIds.forEach((id) => next.delete(id));
-      } else {
-        filteredAgentIds.forEach((id) => next.add(id));
-      }
-      return next;
-    });
-  }, [filteredAgentIds]);
-
-  const openBulkUpdate = useCallback(
-    (mode) => {
-      if (mode === "selection" && selectedAgentIds.size === 0) {
-        toast.info(copy.agents?.update?.selectFirst || "Sélectionnez au moins un agent.");
-        return;
-      }
-      setBulkUpdateMode(mode);
-    },
-    [copy.agents?.update?.selectFirst, selectedAgentIds.size],
-  );
-
-  const applyUpdateResults = useCallback(
-    (result) => {
-      const { ok, skipped, failed, succeededIds, requestedAtById } = result;
-      if (succeededIds.length) {
-        const nowIso = new Date().toISOString();
-        setAgents((prev) =>
-          prev.map((agent) => {
-            if (!succeededIds.includes(agent.id)) return agent;
-            return {
-              ...agent,
-              update_requested_at: requestedAtById.get(agent.id) || nowIso,
-            };
-          }),
-        );
-      }
-      if (ok > 0 && failed === 0 && skipped === 0) {
-        toast.success(interpolate(copy.toast.agentUpdateOk, { count: String(ok) }));
-      } else if (ok > 0 || skipped > 0 || failed > 0) {
-        toast[failed > 0 ? "warn" : "success"](
-          interpolate(copy.toast.agentUpdatePartial, {
-            ok: String(ok),
-            skipped: String(skipped),
-            failed: String(failed),
-          }),
-        );
-      } else {
-        toast.info(copy.toast.agentUpdateNone);
-      }
-    },
-    [copy.toast.agentUpdateNone, copy.toast.agentUpdateOk, copy.toast.agentUpdatePartial],
-  );
-
-  const handleBulkUpdateConfirm = useCallback(
-    async (targets) => {
-      if (!targets?.length) return;
-      setBulkUpdating(true);
-      try {
-        const result = await runAgentUpdates(targets);
-        applyUpdateResults(result);
-        setBulkUpdateMode(null);
-        setSelectedAgentIds(new Set());
-      } catch (err) {
-        toast.error(err.message || copy.toast.agentUpdateError);
-      } finally {
-        setBulkUpdating(false);
-      }
-    },
-    [applyUpdateResults, copy.toast.agentUpdateError],
-  );
-
-  const handleUpdateOneAgent = useCallback(
-    async (agent) => {
-      if (!agent?.id) return;
-      setBulkUpdating(true);
-      try {
-        const result = await runAgentUpdates([agent]);
-        applyUpdateResults(result);
-      } catch (err) {
-        toast.error(err.message || copy.toast.agentUpdateError);
-      } finally {
-        setBulkUpdating(false);
-      }
-    },
-    [applyUpdateResults, copy.toast.agentUpdateError],
-  );
-
   const handleSaveSettings = async () => {
     if (!settings) return;
     setSaving(true);
@@ -672,15 +481,6 @@ export default function AdminRmm({ isCommunity = false }) {
       toast.error(err.message || copy.toast.tokenDeleteError);
     }
   };
-  const handleRevokeAgent = async (agentId) => {
-    try {
-      await updateRmmAgentStatus(agentId, "revoked");
-      setAgents((prev) => prev.filter((a) => a.id !== agentId));
-      toast.success(copy.toast.agentRevoked);
-    } catch (err) {
-      toast.error(err.message || copy.toast.agentRevokeError);
-    }
-  };
   const patchCollector = (key, value) => {
     setSettings((prev) => ({
       ...prev,
@@ -708,7 +508,8 @@ export default function AdminRmm({ isCommunity = false }) {
   const handleDownloadWindows = async () => {
     setDownloading("msi");
     try {
-      const result = await downloadRmmWindowsAgentSetupMsi();
+      const windowsPkg = installerInfo?.packages?.find((p) => p.platform === "windows");
+      const result = await downloadRmmWindowsAgentSetupMsi(windowsPkg?.downloadName);
       const version = result?.version || installerInfo?.version;
       toast.success(
         version
@@ -1041,284 +842,17 @@ export default function AdminRmm({ isCommunity = false }) {
         )}
 
         {tab === "agents" && (
-          <SettingsSection
-            title={copy.agents.title}
-            description={copy.agents.description}
-            icon="mdi:laptop"
-          >
-            {loading ? (
-              <AdminGeneralSettingsLoading message={copy.common.loadingShort} />
-            ) : (
-              <>
-                <div className={styles.agentsToolbar}>
-                  <div className={styles.agentsToolbarMain}>
-                    <div className={`${kit.searchBox} ${styles.agentsSearch}`}>
-                      <Icon icon="mdi:magnify" className={kit.searchIcon} aria-hidden />
-                      <input
-                        type="search"
-                        className={kit.searchInput}
-                        value={agentSearch}
-                        onChange={(e) => setAgentSearch(e.target.value)}
-                        placeholder={copy.agents.searchPlaceholder}
-                        aria-label={copy.agents.searchAria}
-                        autoComplete="off"
-                      />
-                      {agentSearch ? (
-                        <button
-                          type="button"
-                          className={kit.searchClear}
-                          onClick={() => setAgentSearch("")}
-                          aria-label={copy.agents.searchClear}
-                        >
-                          <Icon icon="mdi:close" aria-hidden />
-                        </button>
-                      ) : null}
-                    </div>
-                    <span className={adminUi.count}>
-                      {filteredAgents.length}/{agents.length}
-                      {selectedAgentIds.size > 0 ? ` · ${selectedAgentIds.size}` : ""}
-                    </span>
-                  </div>
-                  <div className={styles.agentsToolbarActions}>
-                    <Btn
-                      icon="mdi:sync"
-                      variant="secondary"
-                      disabled={syncing || selectedAgentIds.size === 0}
-                      onClick={() => handleBulkSync({ agentIds: [...selectedAgentIds] })}
-                      title={copy.agents.syncHint}
-                    >
-                      {copy.agents.syncSelected}
-                    </Btn>
-                    <Btn
-                      icon="mdi:sync-circle"
-                      variant="secondary"
-                      disabled={syncing || agents.length === 0}
-                      onClick={() => handleBulkSync({ all: true })}
-                      title={copy.agents.syncHint}
-                    >
-                      {copy.agents.syncAll}
-                    </Btn>
-                    <Btn
-                      icon="mdi:checkbox-marked-outline"
-                      variant="secondary"
-                      disabled={bulkUpdating || selectedAgentIds.size === 0}
-                      onClick={() => openBulkUpdate("selection")}
-                    >
-                      {copy.agents.updateSelected}
-                    </Btn>
-                    <Btn
-                      icon="mdi:domain"
-                      variant="secondary"
-                      disabled={bulkUpdating || agents.length === 0}
-                      onClick={() => openBulkUpdate("company")}
-                    >
-                      {copy.agents.updateByCompany}
-                    </Btn>
-                    <Btn
-                      icon="mdi:waves"
-                      variant="secondary"
-                      disabled={bulkUpdating || agents.length === 0}
-                      onClick={() => openBulkUpdate("wave")}
-                    >
-                      {copy.agents.updateByWave}
-                    </Btn>
-                  </div>
-                </div>
-                <Table
-                  columns={[
-                    {
-                      key: "select",
-                      label: (
-                        <input
-                          type="checkbox"
-                          checked={allFilteredSelected}
-                          onChange={toggleSelectAllFiltered}
-                          aria-label={copy.agents.selectAll}
-                        />
-                      ),
-                      width: 40,
-                      render: (row) => (
-                        <div className={styles.agentSelectCell}>
-                          <input
-                            type="checkbox"
-                            checked={selectedAgentIds.has(row.id)}
-                            onChange={() => toggleSelectAgent(row.id)}
-                            aria-label={copy.agents.selectRow}
-                            onClick={(e) => e.stopPropagation()}
-                          />
-                        </div>
-                      ),
-                    },
-                    {
-                      key: "client_name",
-                      label: copy.agents.colCompany,
-                    },
-                    {
-                      key: "hostname",
-                      label: copy.agents.colHostname,
-                    },
-                    {
-                      key: "platform",
-                      label: copy.agents.colPlatform,
-                      render: (row) => (
-                        <span className={styles.agentPlatformCell}>
-                          <Icon
-                            icon={PLATFORM_ICONS[row.platform] || "mdi:help-circle-outline"}
-                            className={styles.agentPlatformIcon}
-                            aria-hidden
-                          />
-                          {copy.agents.platformNames[row.platform] || row.platform}
-                          {row.os_arch ? (
-                            <span className={styles.agentPlatformArch}>{row.os_arch}</span>
-                          ) : null}
-                        </span>
-                      ),
-                    },
-                    {
-                      key: "agent_version",
-                      label: copy.agents.colVersion,
-                      render: (row) => {
-                        const behind =
-                          row.latest_agent_version &&
-                          row.agent_version !== "-" &&
-                          row.agent_version !== row.latest_agent_version;
-                        return (
-                          <span className={styles.agentVersionCell}>
-                            <span>{row.agent_version}</span>
-                            {behind ? (
-                              <span className={styles.agentVersionTarget}>
-                                {interpolate(copy.agents.versionAvailable, {
-                                  version: row.latest_agent_version,
-                                })}
-                              </span>
-                            ) : null}
-                          </span>
-                        );
-                      },
-                    },
-                    {
-                      key: "settings_scope",
-                      label: copy.agents.colSettingsScope,
-                      render: (row) => (
-                        <Badge variant={row.settings_scope === "token" ? "success" : "muted"}>
-                          {row.settings_scope === "token"
-                            ? copy.agents.scopeToken
-                            : copy.agents.scopeGlobal}
-                        </Badge>
-                      ),
-                    },
-                    {
-                      key: "heartbeat_interval_minutes",
-                      label: copy.agents.colHeartbeat,
-                    },
-                    {
-                      key: "auto_update_enabled",
-                      label: copy.agents.colAutoUpdate,
-                      render: (row) => (
-                        <Badge variant={row.auto_update_enabled ? "success" : "muted"}>
-                          {row.auto_update_enabled ? copy.common.enabled : copy.common.disabled}
-                        </Badge>
-                      ),
-                    },
-                    {
-                      key: "online",
-                      label: copy.agents.colStatus,
-                      render: (row) => {
-                        const failed = row.update_status?.state === "failed";
-                        return (
-                          <span className={styles.agentStatusCell}>
-                            {row.update_requested_at ? (
-                              <Badge variant="warn">{copy.agents.statusUpdatePending}</Badge>
-                            ) : row.online ? (
-                              <Badge variant="success">{copy.agents.statusOnline}</Badge>
-                            ) : (
-                              <Badge variant="warn">{copy.agents.statusOffline}</Badge>
-                            )}
-                            {row.sync_requested_at ? (
-                              <span title={copy.agents.syncPendingHint}>
-                                <Badge variant="muted">{copy.agents.statusSyncPending}</Badge>
-                              </span>
-                            ) : null}
-                            {failed ? (
-                              <span
-                                title={interpolate(copy.agents.updateFailedHint, {
-                                  version: row.update_status.targetVersion || "?",
-                                  error: row.update_status.error || "?",
-                                })}
-                              >
-                                <Badge variant="warn">{copy.agents.statusUpdateFailed}</Badge>
-                              </span>
-                            ) : null}
-                          </span>
-                        );
-                      },
-                    },
-                    {
-                      key: "last_seen_at",
-                      label: copy.agents.colLastSeen,
-                    },
-                    {
-                      key: "actions",
-                      label: "",
-                      render: (row) => (
-                        <div className={styles.agentRowActions}>
-                          <BtnIcon
-                            icon="mdi:sync"
-                            title={copy.agents.syncOne}
-                            disabled={syncing || Boolean(row.sync_requested_at)}
-                            onClick={() => handleBulkSync({ agentIds: [row.id] })}
-                          />
-                          <BtnIcon
-                            icon="mdi:cloud-download-outline"
-                            title={copy.agents.updateOne}
-                            disabled={bulkUpdating || Boolean(row.update_requested_at)}
-                            onClick={() => handleUpdateOneAgent(row._raw || row)}
-                          />
-                          <Btn variant="ghost" onClick={() => handleRevokeAgent(row.id)}>
-                            {copy.common.revoke}
-                          </Btn>
-                        </div>
-                      ),
-                    },
-                  ]}
-                  rows={filteredAgents.map((a) => ({
-                    id: a.id,
-                    _raw: a,
-                    client_name: a.client_name || "-",
-                    hostname: a.hostname || a.machine_id || "-",
-                    platform: a.platform || "windows",
-                    os_arch: a.os_arch || null,
-                    agent_version: a.agent_version || "-",
-                    latest_agent_version: a.latest_agent_version || null,
-                    sync_requested_at: a.sync_requested_at || null,
-                    update_status: a.update_status || null,
-                    settings_scope: a.settings_scope || "global",
-                    heartbeat_interval_minutes:
-                      a.heartbeat_interval_minutes != null
-                        ? `${a.heartbeat_interval_minutes} min`
-                        : "-",
-                    auto_update_enabled: a.auto_update_enabled !== false,
-                    online: a.online,
-                    update_requested_at: a.update_requested_at || null,
-                    status: a.status,
-                    last_seen_at: a.last_seen_at ? formatRmmDateTime(a.last_seen_at, locale) : "-",
-                  }))}
-                  emptyMessage={agentSearch.trim() ? copy.agents.emptySearch : copy.agents.empty}
-                />
-              </>
-            )}
-          </SettingsSection>
+          <RmmAgentsPanel
+            copy={copy}
+            locale={locale}
+            agents={agents}
+            setAgents={setAgents}
+            loading={loading}
+            installerInfo={installerInfo}
+          />
         )}
 
-        {tab === "scripts" && (
-          <SettingsSection
-            title={copy.tabs.scripts}
-            description={copy.scriptsTabDescription}
-            icon="mdi:script-text-outline"
-          >
-            <RmmScriptsPanel />
-          </SettingsSection>
-        )}
+        {tab === "scripts" && <RmmScriptsPanel />}
 
         {tab === "consumptions" && settings && (
           <SettingsSection
@@ -1383,20 +917,6 @@ export default function AdminRmm({ isCommunity = false }) {
         confirmVariant="dangerSolid"
         onConfirm={handlePermanentDeleteToken}
         onClose={() => setConfirmPermanentDelete(null)}
-      />
-
-      <RmmAgentBulkUpdateModal
-        open={Boolean(bulkUpdateMode)}
-        mode={bulkUpdateMode || "selection"}
-        copy={copy}
-        agents={agents}
-        selectedIds={selectedAgentIds}
-        latestVersion={latestAgentVersion}
-        saving={bulkUpdating}
-        onClose={() => {
-          if (!bulkUpdating) setBulkUpdateMode(null);
-        }}
-        onConfirm={handleBulkUpdateConfirm}
       />
 
       <ProFeaturePromoModal

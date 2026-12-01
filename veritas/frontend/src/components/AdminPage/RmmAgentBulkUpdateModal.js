@@ -2,89 +2,40 @@ import { useEffect, useMemo, useState } from "react";
 import { Icon } from "@iconify/react";
 import { Btn, Modal, ModalFooter } from "./AdminUi";
 import { interpolate } from "./adminRmmI18n";
-import { isRmmAgentVersionAtLeast } from "../EquipementPage/rmmMonitoringUtils";
+import { canRequestAgentUpdate } from "./rmmAgentUpdateState";
 import styles from "./AdminRmm.module.css";
-
-export function agentNeedsManualUpdate(agent, latestVersion) {
-  if (!agent || agent.update_requested_at) return false;
-  // Each platform has its own package: the agent's own target wins over the global hint.
-  const latest = agent.latest_agent_version || latestVersion;
-  if (!latest) return true;
-  const current = agent.agent_version;
-  if (!current) return true;
-  return !isRmmAgentVersionAtLeast(current, latest);
-}
 
 const WAVE_PRESETS = [5, 10, 25, 50];
 
+/**
+ * Confirms a remote update on a list of agents.
+ * mode: "selection" (checked rows) | "outdated" (behind, in the filtered list) | "failed" (retry).
+ * `agents` is the already-scoped list; only agents a request applies to are sent.
+ */
 export default function RmmAgentBulkUpdateModal({
   open,
   mode = "selection",
   copy,
   agents = [],
-  selectedIds = new Set(),
-  latestVersion = null,
   saving = false,
   onClose,
   onConfirm,
 }) {
-  const updateCopy = copy?.agents?.update || {};
-  const [clientId, setClientId] = useState("");
-  const [waveSize, setWaveSize] = useState(10);
+  const m = copy.modal;
+  const [wave, setWave] = useState(0); // 0 = all
 
   useEffect(() => {
-    if (!open) return;
-    setClientId("");
-    setWaveSize(10);
+    if (open) setWave(0);
   }, [open, mode]);
 
-  const companyOptions = useMemo(() => {
-    const map = new Map();
-    for (const agent of agents) {
-      if (!agent?.client_id) continue;
-      if (!map.has(agent.client_id)) {
-        map.set(agent.client_id, agent.client_name || String(agent.client_id));
-      }
-    }
-    return [...map.entries()]
-      .map(([id, name]) => ({ id, name }))
-      .sort((a, b) =>
-        String(a.name).localeCompare(String(b.name), undefined, { sensitivity: "base" }),
-      );
-  }, [agents]);
-
-  const outdatedPool = useMemo(() => {
-    let pool = agents.filter((agent) => agentNeedsManualUpdate(agent, latestVersion));
-    if (mode === "company" && clientId) {
-      pool = pool.filter((agent) => String(agent.client_id) === String(clientId));
-    }
-    if (mode === "selection") {
-      pool = agents.filter((agent) => selectedIds.has(agent.id));
-    }
-    return pool;
-  }, [agents, clientId, latestVersion, mode, selectedIds]);
-
-  const targets = useMemo(() => {
-    if (mode === "wave") {
-      return outdatedPool.slice(0, Math.max(1, Number(waveSize) || 10));
-    }
-    if (mode === "company") {
-      return outdatedPool;
-    }
-    return outdatedPool;
-  }, [mode, outdatedPool, waveSize]);
-
-  const title =
-    mode === "company"
-      ? updateCopy.byCompanyTitle || "Mettre à jour par entreprise"
-      : mode === "wave"
-        ? updateCopy.byWaveTitle || "Mettre à jour par vague"
-        : updateCopy.bySelectionTitle || "Mettre à jour la sélection";
-
-  const canConfirm = targets.length > 0 && (mode !== "company" || Boolean(clientId)) && !saving;
+  const eligible = useMemo(() => agents.filter(canRequestAgentUpdate), [agents]);
+  const targets = useMemo(() => (wave > 0 ? eligible.slice(0, wave) : eligible), [eligible, wave]);
 
   if (!open) return null;
 
+  const title =
+    mode === "outdated" ? m.outdatedTitle : mode === "failed" ? m.retryTitle : m.selectionTitle;
+  const scope = mode === "selection" ? m.scopeSelection : m.scopeFiltered;
   const handleClose = () => {
     if (!saving) onClose?.();
   };
@@ -95,122 +46,55 @@ export default function RmmAgentBulkUpdateModal({
       onClose={handleClose}
       title={title}
       icon="mdi:cloud-download-outline"
-      width="520px"
+      width="560px"
       footer={
         <ModalFooter
           onCancel={handleClose}
           onConfirm={() => onConfirm(targets)}
-          confirmLabel={interpolate(updateCopy.confirmLabel || "Lancer la mise à jour ({count})", {
-            count: String(targets.length),
-          })}
+          confirmLabel={interpolate(m.confirm, { count: String(targets.length) })}
           confirmVariant="primary"
-          confirmDisabled={!canConfirm}
+          confirmDisabled={targets.length === 0 || saving}
           confirmLoading={saving}
         />
       }
     >
       <div className={styles.bulkUpdateBody}>
-        {latestVersion ? (
-          <p className={styles.bulkUpdateHint}>
-            {interpolate(updateCopy.latestVersionHint || "Version cible : {version}", {
-              version: latestVersion,
-            })}
-          </p>
-        ) : null}
+        <p className={styles.bulkUpdateHint}>
+          {scope}{" "}
+          {interpolate(m.eligible, {
+            eligible: String(eligible.length),
+            total: String(agents.length),
+          })}
+        </p>
 
-        {mode === "company" ? (
-          <label className={styles.bulkUpdateField}>
-            <span>{updateCopy.companyLabel || "Entreprise"}</span>
-            <select
-              className={styles.bulkUpdateSelect}
-              value={clientId}
-              onChange={(e) => setClientId(e.target.value)}
-              disabled={saving}
-            >
-              <option value="">
-                {updateCopy.companyPlaceholder || "Sélectionner une entreprise"}
-              </option>
-              {companyOptions.map((opt) => (
-                <option key={opt.id} value={opt.id}>
-                  {opt.name}
-                </option>
-              ))}
-            </select>
-          </label>
-        ) : null}
-
-        {mode === "wave" ? (
+        {eligible.length > 1 ? (
           <div className={styles.bulkUpdateField}>
-            <span>{updateCopy.waveSizeLabel || "Taille de la vague"}</span>
+            <span>{m.wave}</span>
             <div className={styles.bulkUpdateWavePresets}>
-              {WAVE_PRESETS.map((size) => (
+              <Btn
+                variant={wave === 0 ? "primary" : "secondary"}
+                onClick={() => setWave(0)}
+                disabled={saving}
+              >
+                {interpolate(m.waveAll, { count: String(eligible.length) })}
+              </Btn>
+              {WAVE_PRESETS.filter((size) => size < eligible.length).map((size) => (
                 <Btn
                   key={size}
-                  variant={Number(waveSize) === size ? "primary" : "secondary"}
-                  onClick={() => setWaveSize(size)}
+                  variant={wave === size ? "primary" : "secondary"}
+                  onClick={() => setWave(size)}
                   disabled={saving}
                 >
-                  {size}
+                  {interpolate(m.waveFirst, { count: String(size) })}
                 </Btn>
               ))}
-              <input
-                type="number"
-                min={1}
-                max={500}
-                className={styles.bulkUpdateWaveInput}
-                value={waveSize}
-                onChange={(e) => setWaveSize(Math.max(1, Number(e.target.value) || 1))}
-                disabled={saving}
-                aria-label={updateCopy.waveSizeLabel || "Taille de la vague"}
-              />
             </div>
-            <p className={styles.bulkUpdateHint}>
-              {interpolate(
-                updateCopy.wavePoolHint ||
-                  "{eligible} agent(s) en retard (hors mises à jour déjà demandées).",
-                { eligible: String(outdatedPool.length) },
-              )}
-            </p>
+            {wave > 0 ? <p className={styles.bulkUpdateHint}>{m.waveHint}</p> : null}
           </div>
         ) : null}
 
-        {mode === "selection" ? (
-          <p className={styles.bulkUpdateHint}>
-            {interpolate(
-              updateCopy.selectionHint || "{count} agent(s) sélectionné(s) seront mis à jour.",
-              { count: String(targets.length) },
-            )}
-          </p>
-        ) : null}
-
-        {mode === "company" && clientId ? (
-          <p className={styles.bulkUpdateHint}>
-            {interpolate(
-              updateCopy.companyHint ||
-                "{count} agent(s) de cette entreprise seront mis à jour (versions en retard).",
-              { count: String(targets.length) },
-            )}
-          </p>
-        ) : null}
-
-        <div className={styles.bulkUpdateSummary}>
-          <Icon icon="mdi:information-outline" aria-hidden />
-          <span>
-            {interpolate(
-              updateCopy.summary || "{count} demande(s) de mise à jour seront envoyées.",
-              {
-                count: String(targets.length),
-              },
-            )}
-          </span>
-        </div>
-
         {targets.length === 0 ? (
-          <p className={styles.bulkUpdateEmpty}>
-            {mode === "company" && !clientId
-              ? updateCopy.pickCompany || "Choisissez une entreprise."
-              : updateCopy.noneEligible || "Aucun agent éligible à la mise à jour."}
-          </p>
+          <p className={styles.bulkUpdateEmpty}>{m.none}</p>
         ) : (
           <ul className={styles.bulkUpdatePreview}>
             {targets.slice(0, 8).map((agent) => (
@@ -220,21 +104,22 @@ export default function RmmAgentBulkUpdateModal({
                   {(agent.client_name || "—") +
                     " · " +
                     (agent.agent_version || "?") +
-                    (agent.latest_agent_version || latestVersion
-                      ? ` → ${agent.latest_agent_version || latestVersion}`
-                      : "")}
+                    (agent.latest_agent_version ? ` → ${agent.latest_agent_version}` : "")}
                 </span>
               </li>
             ))}
             {targets.length > 8 ? (
               <li className={styles.bulkUpdateMore}>
-                {interpolate(updateCopy.andMore || "… et {count} autre(s)", {
-                  count: String(targets.length - 8),
-                })}
+                {interpolate(m.andMore, { count: String(targets.length - 8) })}
               </li>
             ) : null}
           </ul>
         )}
+
+        <div className={styles.bulkUpdateSummary}>
+          <Icon icon="mdi:progress-check" aria-hidden />
+          <span>{m.tracking}</span>
+        </div>
       </div>
     </Modal>
   );

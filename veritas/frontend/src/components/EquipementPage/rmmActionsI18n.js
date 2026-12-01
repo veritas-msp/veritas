@@ -20,7 +20,8 @@ const COPY = {
       noPermission:
         "Vous pouvez consulter l'historique, mais pas lancer d'action (permission « RMM · actions à distance »).",
       tooOld:
-        "Cet agent est en version {version} : les actions à distance demandent la version {min} ou plus. Mettez l'agent à jour depuis le menu RMM.",
+        "Cet agent est en version {version} : les actions à distance demandent la version {min} ou plus.",
+      updateAgent: "Mettre à jour l'agent",
       offline:
         "Agent hors ligne : les actions partiront à son retour (elles expirent au bout de 24 h).",
     },
@@ -153,6 +154,25 @@ const COPY = {
       cancelled: "Action annulée",
     },
     common: { confirm: "Confirmer", cancel: "Annuler", close: "Fermer", seconds: "{n} s" },
+    tabHints: {
+      scripts: "Lancer un script de la bibliothèque ou un script libre",
+      services: "Démarrer, arrêter ou redémarrer un service",
+      processes: "Voir la charge et arrêter un processus",
+      updates: "Mises à jour du système d'exploitation",
+      software: "Installer ou désinstaller des logiciels",
+      history: "Toutes les actions lancées sur cette machine",
+    },
+    library: {
+      search: "Rechercher un script…",
+      empty: "Aucun script ne correspond.",
+      pick: "Choisissez un script dans la liste pour voir son contenu.",
+      timeout: "Délai max {n} s",
+    },
+    kpi: {
+      pending: "En attente",
+      security: "Sécurité",
+      lastScan: "Dernier inventaire",
+    },
   },
   en: {
     nav: "Actions",
@@ -171,8 +191,8 @@ const COPY = {
     banner: {
       noPermission:
         "You can view the history but not run actions (permission « RMM · remote actions »).",
-      tooOld:
-        "This agent runs {version}: remote actions need {min} or later. Update the agent from the RMM menu.",
+      tooOld: "This agent runs {version}: remote actions need {min} or later.",
+      updateAgent: "Update the agent",
       offline: "Agent offline: actions will run when it comes back (they expire after 24 h).",
     },
     power: {
@@ -301,6 +321,25 @@ const COPY = {
       cancelled: "Action cancelled",
     },
     common: { confirm: "Confirm", cancel: "Cancel", close: "Close", seconds: "{n} s" },
+    tabHints: {
+      scripts: "Run a library script or a one-off script",
+      services: "Start, stop or restart a service",
+      processes: "See the load and stop a process",
+      updates: "Operating system updates",
+      software: "Install or uninstall software",
+      history: "Every action run on this machine",
+    },
+    library: {
+      search: "Search scripts…",
+      empty: "No matching script.",
+      pick: "Pick a script from the list to see its content.",
+      timeout: "Timeout {n} s",
+    },
+    kpi: {
+      pending: "Pending",
+      security: "Security",
+      lastScan: "Last inventory",
+    },
   },
 };
 

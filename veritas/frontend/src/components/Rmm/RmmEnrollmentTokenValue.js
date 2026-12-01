@@ -3,9 +3,14 @@ import { toast } from "react-toastify";
 import SmartTooltip from "../SmartTooltip";
 import styles from "./RmmEnrollmentTokenValue.module.css";
 
+/** Short enrollment codes (`ABCD-EFGH-JKLM`) are meant to be read out and typed: never truncate them. */
+export function isShortEnrollmentCode(token) {
+  return /^[A-Z2-9]{4}-[A-Z2-9]{4}-[A-Z2-9]{4}$/.test(String(token || ""));
+}
+
 function formatTokenPreview(token, { full = false, compact = false } = {}) {
   if (!token) return "";
-  if (full) return token;
+  if (full || isShortEnrollmentCode(token)) return token;
   const max = compact ? 10 : 14;
   if (token.length <= max) return token;
   const head = compact ? 4 : 6;

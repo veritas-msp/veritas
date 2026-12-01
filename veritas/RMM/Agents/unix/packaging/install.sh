@@ -2,7 +2,10 @@
 # Veritas RMM agent — Linux / macOS installer.
 #
 #   curl -fsSL https://veritas.example.com/api/rmm/agent/install.sh | sudo sh -s -- \
-#        --url https://veritas.example.com/api --token <enrollment-token> [--family serveurs|ordinateurs]
+#        --url https://veritas.example.com/api --token <enrollment-code> [--family serveurs|ordinateurs]
+#
+#   <enrollment-code>: short code from Administration → RMM → Tokens (ABCD-EFGH-JKLM; case and
+#   dashes are ignored by the server). Legacy long tokens are still accepted.
 #
 # Downloads the agent for this OS/CPU (authorised by the enrollment token), verifies its SHA-256,
 # installs it under /opt/veritas-agent (Linux) or /Library/Veritas/Agent (macOS) and starts the

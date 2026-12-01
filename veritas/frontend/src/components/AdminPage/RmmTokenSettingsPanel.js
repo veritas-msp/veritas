@@ -8,7 +8,8 @@ import {
   fetchRmmTokenSettingsList,
   updateRmmTokenSettings,
 } from "../../api/rmm";
-import { Badge, Btn, Card, Field, FormGrid, Switch, Table } from "./AdminUi";
+import { Badge, Btn, Field, FormGrid, Switch, Table } from "./AdminUi";
+import SettingsSection from "./AdminGeneralSettingsSection";
 import { buildOverridesFromForm, COLLECTORS, formStateFromClientSettings } from "./rmmConstants";
 import { DEFAULT_METRICS, METRICS_FIELDS } from "./rmmMetricsStorageUtils";
 import { formatRmmDateTime, interpolate } from "./adminRmmI18n";
@@ -294,7 +295,11 @@ export default function RmmTokenSettingsPanel({
 
   return (
     <>
-      <Card title={ts.listTitle} description={ts.listDescription} fill>
+      <SettingsSection
+        title={ts.listTitle}
+        description={ts.listDescription}
+        icon="mdi:key-chain-variant"
+      >
         <Table
           columns={[
             {
@@ -338,9 +343,27 @@ export default function RmmTokenSettingsPanel({
           }))}
           emptyMessage={ts.emptyList}
         />
-      </Card>
+      </SettingsSection>
 
-      <Card title={ts.editorTitle} description={ts.editorDescription}>
+      <SettingsSection
+        title={ts.editorTitle}
+        description={ts.editorDescription}
+        icon="mdi:tune-variant"
+        action={
+          selectedTokenId && !loading ? (
+            <>
+              {form.useCustom ? (
+                <Btn variant="ghost" onClick={handleReset} disabled={saving}>
+                  {ts.resetToGlobal}
+                </Btn>
+              ) : null}
+              <Btn icon="mdi:content-save-outline" onClick={handleSave} disabled={saving}>
+                {saving ? copy.common.saving : copy.common.save}
+              </Btn>
+            </>
+          ) : null
+        }
+      >
         <FormGrid cols={2}>
           <Field label={ts.tokenField}>
             <select
@@ -442,23 +465,12 @@ export default function RmmTokenSettingsPanel({
                   />
                 )}
               />
-
-              <div className={styles.clientSettingsActions}>
-                <Btn onClick={handleSave} disabled={saving}>
-                  {saving ? copy.common.saving : copy.common.save}
-                </Btn>
-                {form.useCustom ? (
-                  <Btn variant="ghost" onClick={handleReset} disabled={saving}>
-                    {ts.resetToGlobal}
-                  </Btn>
-                ) : null}
-              </div>
             </>
           )
         ) : (
           <p className={styles.collectorsHint}>{ts.pickTokenHint}</p>
         )}
-      </Card>
+      </SettingsSection>
     </>
   );
 }

@@ -122,8 +122,26 @@ public sealed class AgentUpdater
             };
             _store.Save(config);
 
+            // Live stages for the console; the final outcome still comes with the next heartbeat.
+            Task Report(string stage, int? percent = null) =>
+                _api.ReportUpdateProgressAsync(config.ApiUrl, config.AgentSecret!, stage, percent, latestVersion, null, ct);
+
+            await Report("downloading", 0);
+            var lastReported = 0;
+            var pendingReport = Task.CompletedTask;
+            var downloadProgress = new InlineProgress(percent =>
+            {
+                // Every 20 % is enough to show movement without flooding the server.
+                if (percent < 100 && percent < lastReported + 20) return;
+                lastReported = percent;
+                // Chained so the stages reach the server in order, without slowing the download.
+                var previous = pendingReport;
+                var stage = percent >= 100 ? "verifying" : "downloading";
+                pendingReport = previous.ContinueWith(_ => Report(stage, percent), TaskScheduler.Default).Unwrap();
+            });
             await _api.DownloadPackageAsync(config.ApiUrl, config.AgentSecret!, _installer.PackageFormat,
-                expectedSha256 ?? config.LatestPackageSha256, packagePath, ct);
+                expectedSha256 ?? config.LatestPackageSha256, packagePath, ct, downloadProgress);
+            await pendingReport;
 
             var state = new PendingUpdateState
             {
@@ -134,8 +152,14 @@ public sealed class AgentUpdater
             };
             File.WriteAllText(PendingStatePath, JsonSerializer.Serialize(state, JsonOptions));
 
+            await Report("installing");
             var error = await _installer.InstallAsync(packagePath, latestVersion, ct);
-            if (error is not null)
+            if (error is null)
+            {
+                // Handed over to the installer: the service is about to stop and start again.
+                await Report("restarting");
+            }
+            else
             {
                 TryDelete(PendingStatePath);
                 var fresh = _store.Load();
@@ -219,6 +243,12 @@ public sealed class AgentUpdater
     {
         try { if (File.Exists(path)) File.Delete(path); } catch { /* ignore */ }
     }
+}
+
+/// <summary>IProgress that runs the callback on the reporting thread (Progress&lt;T&gt; posts it asynchronously).</summary>
+internal sealed class InlineProgress(Action<int> onReport) : IProgress<int>
+{
+    public void Report(int value) => onReport(value);
 }
 
 public static class VersionUtil

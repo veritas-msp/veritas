@@ -195,17 +195,34 @@
   line-height: 1.05;
 }
 
+/* Synthèse : la carte « Services monitorés » occupe toute la hauteur restante. */
+.panelTab.panelTabBoard {
+  height: 100%;
+}
+
 .panelTabBoard .boardStack {
   display: flex;
   flex-direction: column;
   gap: 0.85rem;
-  flex: 0 0 auto;
-  min-height: 0;
+  flex: 1 1 auto;
+  min-height: 16rem;
 }
 
 .panelTabBoard .boardStack > .section {
-  flex: 0 0 auto;
+  flex: 1 1 0;
   min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.panelTabBoard .boardStack > .section > .sectionHeader {
+  flex: 0 0 auto;
+}
+
+.panelTabBoard .boardStack > .section > .tableWrap {
+  flex: 1 1 0;
+  min-height: 0;
+  max-height: none;
 }
 
 .panelTabBoard .sectionHeader {

@@ -170,12 +170,41 @@ public sealed class AgentApiClient : IDisposable
     }
 
     /// <summary>
+    /// Tells the console where a self-update stands (downloading 40 %, installing…).
+    /// Best effort: one short attempt, never throws — the update must not depend on it.
+    /// </summary>
+    public async Task ReportUpdateProgressAsync(
+        string apiUrl, string agentSecret, string stage, int? percent, string targetVersion,
+        string? message, CancellationToken ct)
+    {
+        try
+        {
+            using var cts = CancellationTokenSource.CreateLinkedTokenSource(ct);
+            cts.CancelAfter(TimeSpan.FromSeconds(10));
+            var url = $"{NormalizeApiBase(apiUrl)}/rmm/agent/update-progress";
+            using var msg = new HttpRequestMessage(HttpMethod.Post, url)
+            {
+                Content = JsonContent.Create(new { stage, percent, targetVersion, message }, options: JsonOptions)
+            };
+            msg.Headers.Authorization = new AuthenticationHeaderValue("Bearer", agentSecret);
+            using var response = await _http.SendAsync(msg, cts.Token);
+            if (!response.IsSuccessStatusCode)
+                _logger.LogDebug("Update progress not recorded ({Status})", (int)response.StatusCode);
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException || !ct.IsCancellationRequested)
+        {
+            _logger.LogDebug(ex, "Update progress not sent");
+        }
+    }
+
+    /// <summary>
     /// Downloads this platform's agent package and checks its SHA-256 against the value
     /// announced by the server (header and/or heartbeat). Throws on mismatch.
+    /// <paramref name="progress"/> receives the downloaded percentage when the size is known.
     /// </summary>
     public async Task<string> DownloadPackageAsync(
         string apiUrl, string agentSecret, string packageFormat, string? expectedSha256,
-        string destinationPath, CancellationToken ct)
+        string destinationPath, CancellationToken ct, IProgress<int>? progress = null)
     {
         var url = $"{NormalizeApiBase(apiUrl)}/rmm/agent/update/{AgentInfo.Platform}/{AgentInfo.Arch}";
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
@@ -195,11 +224,24 @@ public sealed class AgentApiClient : IDisposable
         using (var sha = IncrementalHash.CreateHash(HashAlgorithmName.SHA256))
         {
             var buffer = new byte[81920];
+            var total = response.Content.Headers.ContentLength;
+            long received = 0;
+            var lastPercent = -1;
             int read;
             while ((read = await input.ReadAsync(buffer, ct)) > 0)
             {
                 sha.AppendData(buffer, 0, read);
                 await output.WriteAsync(buffer.AsMemory(0, read), ct);
+                received += read;
+                if (progress is not null && total is > 0)
+                {
+                    var percent = (int)Math.Min(100, received * 100 / total.Value);
+                    if (percent != lastPercent)
+                    {
+                        lastPercent = percent;
+                        progress.Report(percent);
+                    }
+                }
             }
             actual = Convert.ToHexString(sha.GetHashAndReset()).ToLowerInvariant();
         }
