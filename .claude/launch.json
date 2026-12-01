@@ -1,0 +1,54 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "backend",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "start",
+        "--prefix",
+        "veritas/backend"
+      ],
+      "port": 3001
+    },
+    {
+      "name": "frontend-preview",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "run",
+        "preview",
+        "--prefix",
+        "veritas/frontend"
+      ],
+      "port": 4173
+    },
+    {
+      "name": "frontend-old-build",
+      "runtimeExecutable": "npx",
+      "runtimeArgs": [
+        "--prefix",
+        "veritas/frontend",
+        "vite",
+        "preview",
+        "veritas/frontend",
+        "--outDir",
+        "build-old",
+        "--port",
+        "3000",
+        "--strictPort"
+      ],
+      "port": 3000,
+      "autoPort": false
+    },
+    {
+      "name": "frontend-dev",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "start",
+        "--prefix",
+        "veritas/frontend"
+      ],
+      "port": 3000
+    }
+  ]
+}

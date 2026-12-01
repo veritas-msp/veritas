@@ -261,6 +261,38 @@
   border-radius: 16px;
   overflow: hidden;
 }
+/* Phones and narrow tablets: the 240px section column left ~80px for the list.
+   Stack it: sections in a row on top, the list below with the full width. */
+@media (max-width: 900px) {
+  .mspFinderLayout.mspFinderLayout {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+
+  .mspFinderLayout :global([class*="finderSidebar"]) {
+    height: auto;
+    border-right: none;
+    border-bottom: 1px solid var(--msp-border-light);
+  }
+
+  .mspFinderLayout :global([class*="finderNavGroup"]) {
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+
+  .mspFinderLayout :global([class*="finderItemDesc"]) {
+    display: none;
+  }
+
+  /* Eight columns do not fit a phone: scroll the list sideways instead of crushing it. */
+  .mspFinderLayout table {
+    min-width: 720px;
+  }
+
+  .mspFinderLayout :global([class*="scrollViewport"]) {
+    overflow-x: auto;
+  }
+}
 
 .mspFinderLayout :global([class*="listBody"]),
 .mspFinderLayout :global([class*="listArea"]),

@@ -364,6 +364,7 @@ export default function CampaignsMspDashboard({
                             onSort={handleSort}
                           />
                           <SortableHeader
+                            className={styles.colWideName}
                             buttonClassName={styles.thBtn}
                             column="name"
                             label={campaignsCopy.table.name}
@@ -372,6 +373,7 @@ export default function CampaignsMspDashboard({
                             onSort={handleSort}
                           />
                           <SortableHeader
+                            className={styles.colWideType}
                             buttonClassName={styles.thBtn}
                             column="type"
                             label={campaignsCopy.table.type}
