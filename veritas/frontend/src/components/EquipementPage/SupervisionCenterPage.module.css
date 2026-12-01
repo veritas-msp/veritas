@@ -107,6 +107,16 @@
   }
 }
 
+/* « Activer le son » : bien visible tant que le navigateur bloque l'audio. */
+.soundUnlock {
+  cursor: pointer;
+  font: inherit;
+  color: light-dark(#b45309, color-mix(in srgb, #b45309 30%, var(--msp-text)));
+  border-color: rgba(245, 158, 11, 0.45);
+  background: rgba(245, 158, 11, 0.12);
+  animation: pollerLatePulse 2s ease-in-out infinite;
+}
+
 .pollerChipLabel {
   font-size: 0.8rem;
   font-weight: 600;

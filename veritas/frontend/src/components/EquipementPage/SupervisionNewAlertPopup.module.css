@@ -5,58 +5,61 @@
   z-index: 1200;
   display: flex;
   flex-direction: column;
-  gap: 0.75rem;
-  width: min(460px, calc(100vw - 2.5rem));
+  gap: 0.85rem;
+  width: min(500px, calc(100vw - 2.5rem));
   pointer-events: none;
 }
 
+/*
+ * Carte : entrée glissée, puis secousse (tremblement) ; une alerte critique tremble
+ * à nouveau au bout de quelques secondes. Halo de la couleur de la sévérité.
+ */
 .card {
   --tone: #d97706;
+  --tone-2: #f59e0b;
   position: relative;
-  display: flex;
-  align-items: flex-start;
-  gap: 0.85rem;
-  padding: 1rem 1rem 1.15rem;
-  border-radius: 16px;
-  border: 1px solid color-mix(in srgb, var(--tone) 45%, transparent);
-  border-left: 6px solid var(--tone);
-  background: var(--msp-surface, #fff);
+  border-radius: 20px;
+  border: 1px solid color-mix(in srgb, var(--tone) 40%, transparent);
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--tone) 10%, var(--msp-surface, #fff)) 0%,
+    var(--msp-surface, #fff) 55%
+  );
   box-shadow:
-    0 18px 40px -12px rgba(15, 28, 46, 0.35),
+    0 24px 48px -16px rgba(15, 28, 46, 0.45),
     0 0 0 4px color-mix(in srgb, var(--tone) 14%, transparent);
   color: var(--msp-text, #0f1c2e);
   overflow: hidden;
   pointer-events: auto;
   animation:
     popupIn 520ms cubic-bezier(0.22, 1.3, 0.36, 1) both,
-    popupGlow 1.6s ease-in-out 520ms 3;
+    popupShake 700ms cubic-bezier(0.36, 0.07, 0.19, 0.97) 520ms both,
+    popupGlow 1.6s ease-in-out 1.2s 3;
 }
 
 .critical {
   --tone: #dc2626;
+  --tone-2: #f97316;
+  animation:
+    popupIn 520ms cubic-bezier(0.22, 1.3, 0.36, 1) both,
+    popupShake 700ms cubic-bezier(0.36, 0.07, 0.19, 0.97) 520ms both,
+    popupShake 700ms cubic-bezier(0.36, 0.07, 0.19, 0.97) 4s both,
+    popupGlow 1.6s ease-in-out 1.2s 3;
 }
 
 .warning {
   --tone: #d97706;
-}
-
-.icon {
-  display: inline-flex;
-  flex-shrink: 0;
-  font-size: 2rem;
-  color: var(--tone);
-  animation: popupPulse 1.2s ease-in-out infinite;
+  --tone-2: #f59e0b;
 }
 
 .body {
   appearance: none;
   display: flex;
   flex-direction: column;
-  gap: 0.25rem;
-  min-width: 0;
-  flex: 1;
+  gap: 0.9rem;
+  width: 100%;
   margin: 0;
-  padding: 0;
+  padding: 1.15rem 3rem 1.35rem 1.2rem;
   border: 0;
   background: none;
   color: inherit;
@@ -65,34 +68,94 @@
   cursor: pointer;
 }
 
-.kicker {
+/* En-tête : icône, titre, sous-titre. */
+.head {
   display: flex;
   align-items: center;
-  gap: 0.5rem;
-  font-size: 0.8rem;
+  gap: 0.9rem;
+}
+
+.badge {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 3.4rem;
+  height: 3.4rem;
+  border-radius: 16px;
+  background: linear-gradient(145deg, var(--tone-2), var(--tone));
+  color: #fff;
+  font-size: 1.85rem;
+  box-shadow: 0 10px 22px -8px color-mix(in srgb, var(--tone) 70%, transparent);
+  animation: popupBadgeWobble 1.4s ease-in-out 1.2s infinite;
+}
+
+.badgeRing {
+  position: absolute;
+  inset: -6px;
+  border-radius: 20px;
+  border: 2px solid var(--tone);
+  opacity: 0;
+  animation: popupRing 1.4s ease-out infinite;
+}
+
+.headText {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  min-width: 0;
+}
+
+.kicker {
+  font-size: 1.35rem;
   font-weight: 800;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
+  letter-spacing: -0.01em;
+  line-height: 1.15;
   color: var(--tone);
 }
 
-.severity {
-  padding: 0.1rem 0.45rem;
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--tone) 14%, transparent);
-  font-size: 0.7rem;
-}
-
-.title {
-  font-size: 1.15rem;
+.subtitle {
+  font-size: 0.85rem;
   font-weight: 700;
-  line-height: 1.25;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--msp-muted, #5c6b82);
 }
 
-.where {
-  font-size: 0.92rem;
-  font-weight: 600;
+/* Périphérique et service : l'information à lire depuis l'autre bout de la pièce. */
+.fact {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  padding-left: 0.8rem;
+  border-left: 3px solid color-mix(in srgb, var(--tone) 45%, transparent);
+}
+
+.factLabel {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
   color: var(--msp-muted, #5c6b82);
+}
+
+.device {
+  font-size: 1.7rem;
+  font-weight: 800;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+
+.service {
+  font-size: 1.3rem;
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--tone);
+  overflow-wrap: anywhere;
 }
 
 .output {
@@ -100,20 +163,26 @@
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
+  padding: 0.55rem 0.7rem;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--msp-text, #0f1c2e) 5%, transparent);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   font-size: 0.82rem;
   color: var(--msp-muted, #5c6b82);
 }
 
 .close {
+  position: absolute;
+  top: 0.75rem;
+  right: 0.75rem;
   appearance: none;
   display: inline-flex;
-  flex-shrink: 0;
-  padding: 0.25rem;
+  padding: 0.35rem;
   border: 0;
-  border-radius: 8px;
+  border-radius: 10px;
   background: none;
   color: var(--msp-muted, #5c6b82);
-  font-size: 1.1rem;
+  font-size: 1.2rem;
   cursor: pointer;
 }
 
@@ -125,9 +194,9 @@
   position: absolute;
   left: 0;
   bottom: 0;
-  height: 4px;
+  height: 5px;
   width: 100%;
-  background: var(--tone);
+  background: linear-gradient(90deg, var(--tone), var(--tone-2));
   transform-origin: left;
   animation-name: popupTimer;
   animation-timing-function: linear;
@@ -136,19 +205,33 @@
 
 .more {
   align-self: flex-end;
-  padding: 0.35rem 0.75rem;
+  padding: 0.4rem 0.85rem;
   border-radius: 999px;
   background: var(--msp-surface, #fff);
   box-shadow: 0 8px 20px -10px rgba(15, 28, 46, 0.4);
-  font-size: 0.85rem;
+  font-size: 0.9rem;
   font-weight: 700;
   pointer-events: auto;
+}
+
+/* Sortie : la carte repart vers la droite en se réduisant. */
+.leaving {
+  animation: popupOut 360ms cubic-bezier(0.55, 0, 0.75, 0.2) forwards !important;
+}
+
+/* Critique : un éclair rouge sur les bords de l'écran (écran TV). */
+.flash {
+  position: fixed;
+  inset: 0;
+  z-index: 1190;
+  pointer-events: none;
+  animation: popupEdgeFlash 1.1s ease-out 2;
 }
 
 @keyframes popupIn {
   from {
     opacity: 0;
-    transform: translateX(40px) scale(0.92);
+    transform: translateX(60px) scale(0.9);
   }
   to {
     opacity: 1;
@@ -156,17 +239,62 @@
   }
 }
 
-@keyframes popupGlow {
-  50% {
-    box-shadow:
-      0 18px 40px -12px rgba(15, 28, 46, 0.35),
-      0 0 0 10px color-mix(in srgb, var(--tone) 22%, transparent);
+@keyframes popupShake {
+  10%,
+  90% {
+    transform: translateX(-2px) rotate(-0.4deg);
+  }
+  20%,
+  80% {
+    transform: translateX(4px) rotate(0.6deg);
+  }
+  30%,
+  50%,
+  70% {
+    transform: translateX(-7px) rotate(-1deg);
+  }
+  40%,
+  60% {
+    transform: translateX(7px) rotate(1deg);
+  }
+  100% {
+    transform: none;
   }
 }
 
-@keyframes popupPulse {
+@keyframes popupGlow {
   50% {
-    transform: scale(1.12);
+    box-shadow:
+      0 24px 48px -16px rgba(15, 28, 46, 0.45),
+      0 0 0 12px color-mix(in srgb, var(--tone) 22%, transparent);
+  }
+}
+
+@keyframes popupBadgeWobble {
+  0%,
+  60%,
+  100% {
+    transform: none;
+  }
+  70% {
+    transform: rotate(-12deg) scale(1.06);
+  }
+  80% {
+    transform: rotate(10deg) scale(1.06);
+  }
+  90% {
+    transform: rotate(-6deg);
+  }
+}
+
+@keyframes popupRing {
+  from {
+    opacity: 0.7;
+    transform: scale(0.85);
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.35);
   }
 }
 
@@ -179,9 +307,39 @@
   }
 }
 
+@keyframes popupOut {
+  to {
+    opacity: 0;
+    transform: translateX(80px) scale(0.9);
+  }
+}
+
+@keyframes popupEdgeFlash {
+  0% {
+    box-shadow: inset 0 0 0 0 rgba(220, 38, 38, 0);
+  }
+  30% {
+    box-shadow: inset 0 0 90px 18px rgba(220, 38, 38, 0.55);
+  }
+  100% {
+    box-shadow: inset 0 0 0 0 rgba(220, 38, 38, 0);
+  }
+}
+
+:global(html.dark) .card,
+:global(body.dark) .card {
+  box-shadow:
+    0 24px 48px -16px rgba(0, 0, 0, 0.7),
+    0 0 0 4px color-mix(in srgb, var(--tone) 22%, transparent);
+}
+
 @media (prefers-reduced-motion: reduce) {
   .card,
-  .icon {
-    animation: none;
+  .critical,
+  .badge,
+  .badgeRing,
+  .leaving,
+  .flash {
+    animation: none !important;
   }
 }

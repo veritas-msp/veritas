@@ -24,6 +24,10 @@ import { alertAgeMinutes, formatAge, isHandledBy } from "./supervisionViews";
 
 const FAMILY_BY_KEY = new Map(SUPERVISION_FAMILIES.map((f) => [f.key, f]));
 
+/** Durées des animations de la file (en phase avec SupervisionOpsQueue.module.css). */
+const ROW_ENTER_MS = 4200;
+const ROW_LEAVE_MS = 650;
+
 /** Clés `copy.coverage.families` (i18n) pour les familles du centre. */
 const FAMILY_COVERAGE_KEY = {
   ordinateurs: "Ordinateurs",
@@ -327,19 +331,24 @@ export default function SupervisionOpsQueue({
   const [mergeParentId, setMergeParentId] = useState(null);
   const enterTimersRef = useRef(new Map());
 
+  // Une ligne « arrive » seulement si l'alerte est nouvelle dans toute la file, pas quand
+  // on change de vue ou de filtre (sinon chaque clic rejouerait l'animation).
+  const universe = Array.isArray(selectionItems) && selectionItems.length ? selectionItems : items;
   useEffect(() => {
-    const nextIds = (Array.isArray(items) ? items : []).map((item) => item?.id).filter(Boolean);
+    const universeIds = (Array.isArray(universe) ? universe : [])
+      .map((item) => item?.id)
+      .filter(Boolean);
     if (!primedRef.current) {
-      knownIdsRef.current = new Set(nextIds);
+      knownIdsRef.current = new Set(universeIds);
       primedRef.current = true;
       return undefined;
     }
     if (!animateNewRows) {
-      knownIdsRef.current = new Set(nextIds);
+      knownIdsRef.current = new Set(universeIds);
       return undefined;
     }
-    const fresh = nextIds.filter((id) => !knownIdsRef.current.has(id));
-    nextIds.forEach((id) => knownIdsRef.current.add(id));
+    const fresh = universeIds.filter((id) => !knownIdsRef.current.has(id));
+    knownIdsRef.current = new Set(universeIds);
     if (!fresh.length) return undefined;
     setEnteringIds((prev) => {
       const merged = new Set(prev);
@@ -357,11 +366,11 @@ export default function SupervisionOpsQueue({
           return next;
         });
         enterTimersRef.current.delete(id);
-      }, 950);
+      }, ROW_ENTER_MS);
       enterTimersRef.current.set(id, timer);
     });
     return undefined;
-  }, [items, animateNewRows]);
+  }, [universe, animateNewRows]);
 
   useEffect(
     () => () => {
@@ -466,7 +475,51 @@ export default function SupervisionOpsQueue({
     [sortedItems, pageSize],
   );
   const totalPages = Math.max(1, mergePages.length || 1);
-  const pagedItems = mergePages[currentPage - 1] || mergePages[0] || [];
+  const pagedItems = useMemo(
+    () => mergePages[currentPage - 1] || mergePages[0] || [],
+    [mergePages, currentPage],
+  );
+
+  // Une alerte qui disparaît de la file (retour OK, pause, résolue ailleurs) s'efface en
+  // douceur à sa place au lieu de sauter. Pas pour un simple changement de vue ou de filtre.
+  const [leavingRows, setLeavingRows] = useState([]);
+  const prevPagedRef = useRef([]);
+  useEffect(() => {
+    const prev = prevPagedRef.current;
+    prevPagedRef.current = pagedItems;
+    if (!animateNewRows || !prev.length) return undefined;
+    const inUniverse = new Set(
+      (Array.isArray(universe) ? universe : []).map((item) => String(item?.id)),
+    );
+    const held = new Set((Array.isArray(undoHolds) ? undoHolds : []).map((h) => String(h?.id)));
+    const gone = prev
+      .map((item, index) => ({ item, index }))
+      .filter(({ item }) => item && !inUniverse.has(String(item.id)) && !held.has(String(item.id)));
+    if (!gone.length) return undefined;
+    const at = Date.now();
+    setLeavingRows((rows) => [...rows, ...gone.map((row) => ({ ...row, at }))]);
+    // Minuteur hors du cycle de l'effet : une mise à jour rapprochée ne doit pas l'annuler.
+    enterTimersRef.current.set(
+      `leave:${at}`,
+      setTimeout(() => {
+        setLeavingRows((rows) => rows.filter((row) => row.at !== at));
+        enterTimersRef.current.delete(`leave:${at}`);
+      }, ROW_LEAVE_MS),
+    );
+    return undefined;
+  }, [pagedItems, universe, undoHolds, animateNewRows]);
+  const displayRows = useMemo(() => {
+    if (!leavingRows.length) return pagedItems;
+    const present = new Set(pagedItems.map((item) => String(item.id)));
+    const out = [...pagedItems];
+    leavingRows
+      .filter((row) => !present.has(String(row.item.id)))
+      .sort((a, b) => a.index - b.index)
+      .forEach((row) => {
+        out.splice(Math.min(row.index, out.length), 0, { ...row.item, __leaving: true });
+      });
+    return out;
+  }, [pagedItems, leavingRows]);
   const itemById = useMemo(() => {
     const map = new Map();
     const source =
@@ -715,7 +768,9 @@ export default function SupervisionOpsQueue({
               >
                 {n2Views[id]}
                 <span
-                  className={`${styles.viewCount} ${id === "todo" && viewCounts.todo > 0 ? styles.viewCountAlert : ""}`}
+                  // Nouvelle clé à chaque changement : le compteur « saute » quand il bouge.
+                  key={`${id}:${viewCounts[id] || 0}`}
+                  className={`${styles.viewCount} ${styles.viewCountBump} ${id === "todo" && viewCounts.todo > 0 ? styles.viewCountAlert : ""}`}
                 >
                   {viewCounts[id] || 0}
                 </span>
@@ -848,7 +903,7 @@ export default function SupervisionOpsQueue({
                   </tr>
                 </thead>
                 <tbody>
-                  {pagedItems.map((item, index) => {
+                  {displayRows.map((item, index) => {
                     const wf = item.workflowStatus || "open";
                     const busy = busyId === item.id;
                     const severityLabel =
@@ -882,7 +937,7 @@ export default function SupervisionOpsQueue({
                     const isSelected = selectedIds.has(String(item.id));
                     const isChild = Boolean(item.isMergeChild);
                     const isParent = Boolean(item.isMergeParent) || Number(item.childCount) > 0;
-                    const nextItem = pagedItems[index + 1];
+                    const nextItem = displayRows[index + 1];
                     const nextIsOwnChild = Boolean(
                       nextItem?.isMergeChild &&
                       String(nextItem.parentAlertId || "") === String(item.alertId || ""),
@@ -892,7 +947,7 @@ export default function SupervisionOpsQueue({
                       nextItem?.isMergeChild &&
                       String(nextItem.parentAlertId || "") === String(item.parentAlertId || ""),
                     );
-                    const prevItem = pagedItems[index - 1];
+                    const prevItem = displayRows[index - 1];
                     const continuesFromPrev = Boolean(
                       isChild &&
                       prevItem &&
@@ -915,8 +970,9 @@ export default function SupervisionOpsQueue({
                     return (
                       <tr
                         key={item.id}
-                        className={`${styles.dataRow} ${styles.dataRowClickable} ${wf !== "open" ? styles.rowHandled : ""} ${enteringIds.has(item.id) ? styles.rowEnter : ""} ${isSelected ? styles.dataRowSelected : ""} ${isOpenInPanel ? styles.dataRowOpen : ""} ${isChild ? styles.rowMergeChild : ""} ${isParent ? styles.rowMergeParent : ""} ${inMergeBlock ? styles.rowMergeBlock : ""} ${mergeBlockStart ? styles.rowMergeStart : ""} ${mergeBlockEnd ? styles.rowMergeEnd : ""}`.trim()}
-                        onClick={() => onSelectItem?.(item)}
+                        className={`${styles.dataRow} ${styles.dataRowClickable} ${wf !== "open" ? styles.rowHandled : ""} ${enteringIds.has(item.id) ? `${styles.rowEnter} ${item.severity === "critical" ? styles.rowEnterCritical : ""}` : ""} ${item.__leaving ? styles.rowLeave : ""} ${isSelected ? styles.dataRowSelected : ""} ${isOpenInPanel ? styles.dataRowOpen : ""} ${isChild ? styles.rowMergeChild : ""} ${isParent ? styles.rowMergeParent : ""} ${inMergeBlock ? styles.rowMergeBlock : ""} ${mergeBlockStart ? styles.rowMergeStart : ""} ${mergeBlockEnd ? styles.rowMergeEnd : ""}`.trim()}
+                        onClick={item.__leaving ? undefined : () => onSelectItem?.(item)}
+                        aria-hidden={item.__leaving || undefined}
                         aria-selected={isOpenInPanel}
                       >
                         <td className={styles.selectCol} onClick={(e) => e.stopPropagation()}>
@@ -1095,7 +1151,7 @@ export default function SupervisionOpsQueue({
                             role="group"
                             aria-label={copy.actionsAria || "Actions"}
                           >
-                            {undoById.has(String(item.id)) ? (
+                            {item.__leaving ? null : undoById.has(String(item.id)) ? (
                               <button
                                 type="button"
                                 className={styles.undoBtn}

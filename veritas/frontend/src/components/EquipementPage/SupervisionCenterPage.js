@@ -70,6 +70,7 @@ import {
   syncFreshness,
 } from "./supervisionViews";
 import SupervisionNewAlertPopup from "./SupervisionNewAlertPopup";
+import { useSupervisionAlertSound } from "./useSupervisionAlertSound";
 
 /** File rafraîchie toutes les 30 s en plus du flux temps réel (écran TV sans interaction). */
 const QUEUE_REFRESH_MS = 30000;
@@ -123,9 +124,17 @@ export default function MonitoringCenterPage({
   const [fleetSyncCancelling, setFleetSyncCancelling] = useState(false);
   const [syncStatus, setSyncStatus] = useState(null);
   const [arrivals, setArrivals] = useState([]);
+  const {
+    enabled: soundEnabled,
+    blocked: soundBlocked,
+    play: playAlertSound,
+    toggle: toggleAlertSound,
+    preview: previewAlertSound,
+  } = useSupervisionAlertSound();
   const [nowMs, setNowMs] = useState(() => Date.now());
   const knownQueueIdsRef = useRef(null);
   const queueLoadedRef = useRef(false);
+  const historyLoadedRef = useRef(false);
   const fleetSyncRefreshAtRef = useRef(0);
   const undoTimersRef = useRef(new Map());
   const undoHoldsRef = useRef([]);
@@ -202,21 +211,35 @@ export default function MonitoringCenterPage({
   const severityCounts = useMemo(() => countQueueBySeverity(visibleQueue), [visibleQueue]);
   visibleQueueRef.current = visibleQueue;
   undoHoldsRef.current = undoHolds;
+  // Après le premier chargement, tout rechargement est silencieux : pas de squelette,
+  // pas d'écran d'erreur, la file reste à l'écran (écran TV, aucune interaction).
+  const lastAlertsJsonRef = useRef("");
   const loadActiveAlerts = useCallback(async (signal) => {
-    setAlertsLoading(true);
-    setAlertsError(null);
+    const silent = queueLoadedRef.current;
+    if (!silent) {
+      setAlertsLoading(true);
+      setAlertsError(null);
+    }
     try {
       const alerts = await fetchSupervisionAlertsActive({ signal });
       if (signal?.aborted) return;
+      const next = Array.isArray(alerts) ? alerts : [];
+      const json = JSON.stringify(next);
       queueLoadedRef.current = true;
-      setActiveAlerts(Array.isArray(alerts) ? alerts : []);
+      setAlertsError(null);
+      // Rien n'a changé : pas de nouveau rendu.
+      if (json === lastAlertsJsonRef.current) return;
+      lastAlertsJsonRef.current = json;
+      setActiveAlerts(next);
     } catch (err) {
       if (err?.name === "AbortError") return;
       console.error("Error loading supervision alerts:", err);
-      setActiveAlerts([]);
-      setAlertsError(err?.message || "Error loading alerts");
+      if (!silent) {
+        setActiveAlerts([]);
+        setAlertsError(err?.message || "Error loading alerts");
+      }
     } finally {
-      if (!signal?.aborted) setAlertsLoading(false);
+      if (!signal?.aborted && !silent) setAlertsLoading(false);
     }
   }, []);
   const loadExclusions = useCallback(async (signal) => {
@@ -265,11 +288,16 @@ export default function MonitoringCenterPage({
       ...arrived.map((item) => ({ key: `${item.id}:${at}`, item, at })),
       ...prev,
     ]);
-  }, [visibleQueue]);
-  const dismissArrival = useCallback(
-    (key) => setArrivals((prev) => prev.filter((entry) => entry.key !== key)),
-    [],
-  );
+    // Le son accompagne la popup ; une rafale ne le joue qu'une fois.
+    playAlertSound();
+  }, [visibleQueue, playAlertSound]);
+  // La carte joue son animation de sortie avant d'être retirée.
+  const dismissArrival = useCallback((key) => {
+    setArrivals((prev) =>
+      prev.map((entry) => (entry.key === key ? { ...entry, leaving: true } : entry)),
+    );
+    setTimeout(() => setArrivals((prev) => prev.filter((entry) => entry.key !== key)), 380);
+  }, []);
 
   const refreshLiveQueue = useCallback(async () => {
     const controller = createTrackedAbortController();
@@ -445,7 +473,8 @@ export default function MonitoringCenterPage({
 
   const refreshHistory = useCallback(
     async (signal) => {
-      if (!signal?.aborted) setHistoryLoading(true);
+      // Squelette seulement au premier chargement ; ensuite la liste se met à jour en place.
+      if (!signal?.aborted && !historyLoadedRef.current) setHistoryLoading(true);
       try {
         const alerts = await fetchSupervisionAlertsHistory({
           domain: "devices",
@@ -456,11 +485,12 @@ export default function MonitoringCenterPage({
           signal,
         });
         if (signal?.aborted) return;
+        historyLoadedRef.current = true;
         setHistoryAlerts(Array.isArray(alerts) ? alerts : []);
       } catch (err) {
         if (err?.name === "AbortError") return;
         console.error("Error loading supervision alert history:", err);
-        if (!signal?.aborted) setHistoryAlerts([]);
+        if (!signal?.aborted && !historyLoadedRef.current) setHistoryAlerts([]);
       } finally {
         if (!signal?.aborted) setHistoryLoading(false);
       }
@@ -510,6 +540,8 @@ export default function MonitoringCenterPage({
         loadActiveAlerts();
         return;
       }
+      // La file locale diverge du dernier instantané serveur : le prochain rechargement s'applique.
+      lastAlertsJsonRef.current = "";
       setActiveAlerts((prev) => {
         const next = Array.isArray(prev) ? [...prev] : [];
         const idx = next.findIndex((a) => a.queueItemId === alert.queueItemId);
@@ -550,9 +582,14 @@ export default function MonitoringCenterPage({
       onError: (err) => {
         console.warn("[supervision-alerts] stream:", err?.message || err);
       },
+      // Coupure réseau ou redémarrage du serveur : on rattrape sans recharger la page.
+      onReconnect: () => {
+        loadActiveAlerts();
+        loadExclusions();
+      },
     });
     return unsubscribe;
-  }, [applyAlertResult, refreshHistory, loadActiveAlerts]);
+  }, [applyAlertResult, refreshHistory, loadActiveAlerts, loadExclusions]);
   const dropUndoHold = useCallback((id) => {
     const key = String(id || "");
     const timer = undoTimersRef.current.get(key);
@@ -1230,6 +1267,29 @@ export default function MonitoringCenterPage({
           </button>
         </SmartTooltip>
       ) : null}
+      {soundEnabled && soundBlocked ? (
+        // Le navigateur bloque le son tant que personne n'a cliqué : un clic ici le débloque.
+        <button
+          type="button"
+          className={`${styles.pollerChip} ${styles.soundUnlock}`}
+          onClick={previewAlertSound}
+        >
+          <Icon icon="mdi:volume-off" aria-hidden />
+          <span className={styles.pollerChipLabel}>{n2.sound?.unlock || "Enable sound"}</span>
+        </button>
+      ) : (
+        <SmartTooltip content={soundEnabled ? n2.sound?.on : n2.sound?.off}>
+          <button
+            type="button"
+            className={`${kit.btnSquare} ${kit.btnSquareSecondary}`}
+            onClick={toggleAlertSound}
+            aria-pressed={soundEnabled}
+            aria-label={soundEnabled ? n2.sound?.on : n2.sound?.off}
+          >
+            <Icon icon={soundEnabled ? "mdi:volume-high" : "mdi:volume-off"} aria-hidden />
+          </button>
+        </SmartTooltip>
+      )}
       {checkmkIntegrationEnabled && syncStatus ? (
         <SmartTooltip
           content={pollerTooltip}
@@ -1332,7 +1392,7 @@ export default function MonitoringCenterPage({
     </div>
   );
 
-  const showBootLoader = loading && !activeAlerts.length;
+  const showBootLoader = loading && !queueLoadedRef.current;
   if (showBootLoader) {
     return <SupervisionCenterPageSkeleton label={pageCopy.loading} />;
   }

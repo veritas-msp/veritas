@@ -88,8 +88,15 @@ const COPY = {
       never: "Jamais synchronisé",
       justNow: "Synchro à l’instant",
     },
+    sound: {
+      on: "Son des nouvelles alertes : activé (cliquer pour couper)",
+      off: "Son des nouvelles alertes : coupé (cliquer pour activer)",
+      unlock: "Activer le son",
+    },
     newAlert: {
       title: "Nouvelle alerte !",
+      device: "Périphérique",
+      service: "Service",
       more: "+{count} autre(s)",
       close: "Fermer",
     },
@@ -175,8 +182,15 @@ const COPY = {
       never: "Never synced",
       justNow: "Synced just now",
     },
+    sound: {
+      on: "New alert sound: on (click to mute)",
+      off: "New alert sound: off (click to turn on)",
+      unlock: "Enable sound",
+    },
     newAlert: {
       title: "New alert!",
+      device: "Device",
+      service: "Service",
       more: "+{count} more",
       close: "Close",
     },
