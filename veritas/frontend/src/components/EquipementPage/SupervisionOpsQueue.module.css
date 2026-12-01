@@ -638,28 +638,91 @@
   background: rgba(245, 158, 11, 0.04);
 }
 
+/*
+ * Arrivée d'une alerte (≈ 4 s, durée ROW_ENTER_MS dans SupervisionOpsQueue.js) :
+ * la ligne glisse depuis la gauche, puis pulse trois fois dans la couleur de sa sévérité,
+ * pour rester repérable de loin sur un écran TV.
+ */
 .rowEnter {
-  animation: supervisionRowEnter 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+  --enter-tone: #d97706;
 }
 
-.rowEnter td:first-child {
-  box-shadow: inset 3px 0 0 var(--msp-accent, #2b5fab);
+.rowEnterCritical {
+  --enter-tone: #dc2626;
 }
 
-@keyframes supervisionRowEnter {
+.rowEnter > td {
+  animation:
+    supervisionRowSlideIn 0.6s cubic-bezier(0.22, 1.2, 0.36, 1) both,
+    supervisionRowPulse 1.2s ease-in-out 0.6s 3;
+}
+
+.rowEnter > td:first-child {
+  box-shadow: inset 5px 0 0 var(--enter-tone);
+}
+
+@keyframes supervisionRowSlideIn {
   from {
     opacity: 0;
-    transform: translateY(-10px);
-    background: color-mix(in srgb, var(--msp-accent, #2b5fab) 18%, transparent);
-  }
-  55% {
-    opacity: 1;
-    background: color-mix(in srgb, var(--msp-accent, #2b5fab) 8%, transparent);
+    transform: translateX(-28px);
+    background: color-mix(in srgb, var(--enter-tone) 28%, transparent);
   }
   to {
     opacity: 1;
-    transform: translateY(0);
+    transform: none;
+    background: color-mix(in srgb, var(--enter-tone) 14%, transparent);
+  }
+}
+
+@keyframes supervisionRowPulse {
+  0%,
+  100% {
+    background: color-mix(in srgb, var(--enter-tone) 6%, transparent);
+  }
+  50% {
+    background: color-mix(in srgb, var(--enter-tone) 22%, transparent);
+  }
+}
+
+.viewCountBump {
+  animation: supervisionCountBump 0.45s cubic-bezier(0.22, 1.6, 0.36, 1);
+}
+
+@keyframes supervisionCountBump {
+  from {
+    transform: scale(1.5);
+  }
+  to {
+    transform: none;
+  }
+}
+
+/* Départ d'une alerte (fermée, mise en pause…) : elle s'efface à sa place. */
+.rowLeave {
+  pointer-events: none;
+}
+
+.rowLeave > td {
+  animation: supervisionRowLeave 0.65s ease-in forwards;
+}
+
+@keyframes supervisionRowLeave {
+  from {
+    opacity: 1;
+    background: color-mix(in srgb, #16a34a 14%, transparent);
+  }
+  to {
+    opacity: 0;
+    transform: translateX(32px);
     background: transparent;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .viewCountBump,
+  .rowEnter > td,
+  .rowLeave > td {
+    animation: none;
   }
 }
 

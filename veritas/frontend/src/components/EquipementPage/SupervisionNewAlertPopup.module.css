@@ -185,3 +185,44 @@
     animation: none;
   }
 }
+
+/* Sortie : la carte repart vers la droite en se réduisant. */
+.leaving {
+  animation: popupOut 360ms cubic-bezier(0.55, 0, 0.75, 0.2) forwards !important;
+}
+
+@keyframes popupOut {
+  to {
+    opacity: 0;
+    transform: translateX(60px) scale(0.9);
+  }
+}
+
+/* Critique : un éclair rouge sur les bords de l'écran (écran TV). */
+.flash {
+  position: fixed;
+  inset: 0;
+  z-index: 1190;
+  pointer-events: none;
+  box-shadow: inset 0 0 0 0 rgba(220, 38, 38, 0);
+  animation: popupEdgeFlash 1.1s ease-out 2;
+}
+
+@keyframes popupEdgeFlash {
+  0% {
+    box-shadow: inset 0 0 0 0 rgba(220, 38, 38, 0);
+  }
+  30% {
+    box-shadow: inset 0 0 90px 18px rgba(220, 38, 38, 0.55);
+  }
+  100% {
+    box-shadow: inset 0 0 0 0 rgba(220, 38, 38, 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .leaving,
+  .flash {
+    animation: none !important;
+  }
+}

@@ -351,9 +351,14 @@ function sleep(ms) {
  * Live multi-user sync for supervision alert actions (SSE).
  * Reconnects automatically until unsubscribe() is called.
  */
-export function subscribeSupervisionAlertStream({ onEvent, onError } = {}) {
+/**
+ * Flux temps réel des alertes. Se reconnecte seul ; `onReconnect` est appelé quand le flux
+ * revient après une coupure, pour rattraper ce qui a pu être manqué entre-temps.
+ */
+export function subscribeSupervisionAlertStream({ onEvent, onError, onReconnect } = {}) {
   let cancelled = false;
   let controller = null;
+  let connectedOnce = false;
 
   const run = async () => {
     let delayMs = 1000;
@@ -373,6 +378,8 @@ export function subscribeSupervisionAlertStream({ onEvent, onError } = {}) {
         delayMs = 1000;
         const reader = res.body?.getReader();
         if (!reader) throw new Error("Stream not supported");
+        if (connectedOnce) onReconnect?.();
+        connectedOnce = true;
         const decoder = new TextDecoder();
         let buffer = "";
         while (!cancelled) {
