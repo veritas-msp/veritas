@@ -20,8 +20,6 @@ const SECTION_ICONS = {
   realtime: "mdi:lightning-bolt-outline",
   mapping: "mdi:link-variant",
   logs: "mdi:text-box-outline",
-  guide: "mdi:book-open-outline",
-  info: "mdi:information-outline",
 };
 
 const SYNC_INTERVAL_PRESETS = [2, 5, 15, 30, 60, 120, 360, 720, 1440];
@@ -178,7 +176,7 @@ export default function CheckmkIntegrationModal({
   const lot1Copy = useMemo(() => getCheckmkLot1Copy(locale), [locale]);
   const sections = useMemo(
     () =>
-      ["connection", "monitoring", "realtime", "mapping", "logs", "guide", "info"].map((id) => ({
+      ["connection", "monitoring", "realtime", "mapping", "logs"].map((id) => ({
         id,
         label:
           copy.sections[id]?.label ||
@@ -337,14 +335,6 @@ export default function CheckmkIntegrationModal({
             disabled={saving || testing}
             autoComplete="off"
           />
-          <button
-            type="button"
-            className={styles.guideLinkBtn}
-            onClick={() => setActiveSection("guide")}
-          >
-            <Icon icon="mdi:help-circle-outline" aria-hidden />
-            {copy.howToGetCredentials}
-          </button>
         </div>
         <div className={formStyles.field}>
           <label className={formStyles.label} htmlFor="checkmk-site">
@@ -592,43 +582,6 @@ export default function CheckmkIntegrationModal({
     </>
   );
 
-  const renderGuide = () => (
-    <>
-      <div className={formStyles.sectionHead}>
-        <h3 className={formStyles.sectionTitle}>{copy.guideTitle}</h3>
-        <p className={formStyles.sectionDesc}>{copy.guideDesc}</p>
-      </div>
-      <ol className={styles.guideSteps}>
-        {copy.guideSteps.map((step, index) => (
-          <li key={step.title} className={styles.guideStep}>
-            <span className={styles.guideStepNum} aria-hidden>
-              {index + 1}
-            </span>
-            <div className={styles.guideStepBody}>
-              <p className={styles.guideStepTitle}>{step.title}</p>
-              <p className={styles.guideStepDesc}>{step.desc}</p>
-            </div>
-          </li>
-        ))}
-      </ol>
-    </>
-  );
-
-  const renderInfo = () => (
-    <>
-      <div className={formStyles.sectionHead}>
-        <h3 className={formStyles.sectionTitle}>{copy.infoTitle}</h3>
-        <p className={formStyles.sectionDesc}>{copy.infoDesc}</p>
-      </div>
-      <ul className={styles.apiList}>
-        {copy.infoApis.map((item) => (
-          <li key={item}>{item}</li>
-        ))}
-      </ul>
-      <p className={formStyles.sectionDesc}>{copy.infoFooter}</p>
-    </>
-  );
-
   if (!open) return null;
 
   return createPortal(
@@ -692,11 +645,7 @@ export default function CheckmkIntegrationModal({
               ))}
             </nav>
             <div className={formStyles.content}>
-              {activeSection === "guide" ? (
-                renderGuide()
-              ) : activeSection === "info" ? (
-                renderInfo()
-              ) : activeSection === "monitoring" ? (
+              {activeSection === "monitoring" ? (
                 renderMonitoring()
               ) : activeSection === "logs" ? (
                 renderLogs()

@@ -5,6 +5,7 @@ import {
   fetchCheckmkWebhookSettings,
   rotateCheckmkWebhookSecret,
   saveCheckmkWebhookSettings,
+  testCheckmkWebhook,
 } from "../../api/checkmkAssistant";
 import { showError, showSuccess } from "../../utils/toast";
 import { CHECKMK_NOTIFY_SCRIPT } from "./checkmkLot1I18n";
@@ -34,8 +35,17 @@ function CopyButton({ value, copy }) {
   );
 }
 
+function formatWhen(value) {
+  if (!value) return "";
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "";
+  return date.toLocaleString(undefined, { dateStyle: "short", timeStyle: "medium" });
+}
+
 export default function CheckmkRealtimeSection({ copy }) {
   const [settings, setSettings] = useState(null);
+  const [testResult, setTestResult] = useState(null);
+  const [testing, setTesting] = useState(false);
   const [busy, setBusy] = useState(false);
   const [freshSecret, setFreshSecret] = useState(null);
   const [confirmRotate, setConfirmRotate] = useState(false);
@@ -43,13 +53,46 @@ export default function CheckmkRealtimeSection({ copy }) {
 
   useEffect(() => {
     let alive = true;
-    fetchCheckmkWebhookSettings()
-      .then((data) => alive && setSettings(data))
-      .catch(() => alive && showError(copy.loadError));
+    const load = () =>
+      fetchCheckmkWebhookSettings()
+        .then((data) => alive && setSettings(data))
+        .catch(() => alive && showError(copy.loadError));
+    load();
+    // « Dernier appel reçu » se met à jour pendant qu'on teste depuis Checkmk.
+    const timer = setInterval(() => {
+      if (document.visibilityState === "visible") {
+        fetchCheckmkWebhookSettings()
+          .then((data) => alive && setSettings(data))
+          .catch(() => {});
+      }
+    }, 10000);
     return () => {
       alive = false;
+      clearInterval(timer);
     };
   }, [copy.loadError]);
+
+  const runTest = async () => {
+    setTesting(true);
+    setTestResult(null);
+    try {
+      setTestResult(await testCheckmkWebhook());
+    } catch (err) {
+      setTestResult({ ok: false, reason: err.message });
+    } finally {
+      setTesting(false);
+    }
+  };
+  const wt = copy.webhookTest || {};
+  const testMessage = !testResult
+    ? null
+    : testResult.ok
+      ? wt.ok?.(testResult.ms)
+      : testResult.reason === "disabled"
+        ? wt.disabled
+        : testResult.reason === "no_secret"
+          ? wt.noSecret
+          : wt.failed?.(testResult.reason || testResult.status);
 
   const save = async (patch) => {
     setBusy(true);
@@ -170,6 +213,56 @@ export default function CheckmkRealtimeSection({ copy }) {
             <Icon icon="mdi:alert-outline" aria-hidden /> {copy.secretShownOnce}
           </p>
         ) : null}
+
+        <div className={styles.setup}>
+          <h4 className={styles.setupTitle}>{wt.title}</h4>
+          <div className={styles.testRow}>
+            <button
+              type="button"
+              className={formStyles.primaryBtn}
+              onClick={runTest}
+              disabled={testing || !settings}
+            >
+              <Icon
+                icon={testing ? "mdi:loading" : "mdi:connection"}
+                className={testing ? formStyles.spinning : ""}
+                aria-hidden
+              />
+              {testing ? wt.testing : wt.button}
+            </button>
+            {testMessage ? (
+              <span
+                className={`${styles.testResult} ${testResult?.ok ? styles.testOk : styles.testKo}`}
+                role="status"
+              >
+                <Icon icon={testResult?.ok ? "mdi:check-circle" : "mdi:alert-circle"} aria-hidden />
+                {testMessage}
+              </span>
+            ) : null}
+          </div>
+          <div className={styles.kv}>
+            <span className={styles.kvLabel}>{wt.lastTitle}</span>
+            {settings?.lastReceivedAt ? (
+              <span>
+                {wt.last?.({
+                  when: formatWhen(settings.lastReceivedAt),
+                  host: settings.lastHost,
+                  state: [settings.lastService, settings.lastState].filter(Boolean).join(" · "),
+                })}
+                {settings.lastStatus ? (
+                  <span className={styles.muted}>
+                    {" "}
+                    ({wt.statuses?.[settings.lastStatus] || settings.lastStatus})
+                  </span>
+                ) : null}
+              </span>
+            ) : (
+              <span className={styles.muted}>{wt.never}</span>
+            )}
+            <span className={styles.muted}>{wt.count?.(settings?.last24h || 0)}</span>
+          </div>
+          <p className={styles.muted}>{wt.fromCheckmk}</p>
+        </div>
 
         <div className={styles.setup}>
           <h4 className={styles.setupTitle}>{copy.setupTitle}</h4>
