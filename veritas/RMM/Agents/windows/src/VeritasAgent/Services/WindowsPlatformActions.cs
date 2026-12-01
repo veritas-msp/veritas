@@ -268,21 +268,31 @@ internal sealed class WindowsPlatformActions : IPlatformActions
 
     private static readonly string[] WingetCommon = ["--accept-source-agreements", "--disable-interactivity"];
 
+    /// <summary>
+    /// The community repository only: the Microsoft Store source (msstore) needs a signed-in user and
+    /// cannot install as SYSTEM, so its results ended in "no package found" (0x8A150014).
+    /// </summary>
+    private static readonly string[] WingetSource = ["--source", "winget"];
+
+    /// <summary>0x8A150010: no installer for the requested scope (the package only installs per user).</summary>
+    private const int WingetNoApplicableInstaller = unchecked((int)0x8A150010);
+
     public async Task<JobResult> SearchSoftwareAsync(string query, CancellationToken ct)
     {
         var winget = FindWinget();
         if (winget is null) return JobResult.Fail(WingetMissing);
-        var outcome = await ProcessRunner.RunAsync(winget, ["search", "--query", query, "--count", "40", .. WingetCommon],
+        var outcome = await ProcessRunner.RunAsync(winget, ["search", "--query", query, "--count", "40", .. WingetSource, .. WingetCommon],
             TimeSpan.FromSeconds(90), ct, environment: Utf8Env);
         if (outcome.TimedOut || outcome.StartError is not null)
             return JobResult.FromProcess(outcome, "winget search");
+        // Columns read by position: the headers are translated (Nom, ID, Version, Correspondance, Source…).
         var items = ParseWingetTable(outcome.Output)
             .Select(r => new Dictionary<string, object?>
             {
-                ["name"] = r.GetValueOrDefault("Name"),
-                ["id"] = r.GetValueOrDefault("Id"),
-                ["version"] = r.GetValueOrDefault("Version"),
-                ["source"] = r.GetValueOrDefault("Source") ?? "winget",
+                ["name"] = WingetCell(r, 0),
+                ["id"] = WingetCell(r, 1),
+                ["version"] = WingetCell(r, 2),
+                ["source"] = "winget",
                 ["manager"] = "winget"
             })
             .Where(r => !string.IsNullOrWhiteSpace(r["id"] as string))
@@ -294,9 +304,11 @@ internal sealed class WindowsPlatformActions : IPlatformActions
     {
         var winget = FindWinget();
         if (winget is null) return JobResult.Fail(WingetMissing);
-        var outcome = await ProcessRunner.RunAsync(winget,
-            ["install", "--id", id, "--exact", "--silent", "--scope", "machine", "--accept-package-agreements", .. WingetCommon],
-            timeout, ct, environment: Utf8Env);
+        string[] install = ["install", "--id", id, "--exact", "--silent", .. WingetSource, "--accept-package-agreements", .. WingetCommon];
+        var outcome = await ProcessRunner.RunAsync(winget, [.. install, "--scope", "machine"], timeout, ct, environment: Utf8Env);
+        // Some packages only ship a per-user installer: install it as is rather than fail.
+        if (outcome.ExitCode == WingetNoApplicableInstaller)
+            outcome = await ProcessRunner.RunAsync(winget, install, timeout, ct, environment: Utf8Env);
         // 0x8A15002B: already installed and up to date.
         return JobResult.FromProcess(outcome, "winget install", unchecked((int)0x8A15002B));
     }
@@ -353,7 +365,16 @@ internal sealed class WindowsPlatformActions : IPlatformActions
 
     private static readonly Dictionary<string, string> Utf8Env = new() { ["DOTNET_SYSTEM_CONSOLE_ALLOW_ANSI_COLOR_REDIRECTION"] = "0" };
 
-    /// <summary>Parses winget's fixed-width table using the header columns.</summary>
+    /// <summary>Value of the n-th column of a parsed winget row (whatever the header language).</summary>
+    private static string? WingetCell(Dictionary<string, string> row, int index)
+    {
+        if (!row.TryGetValue(WingetColumnKey(index), out var value)) return null;
+        return string.IsNullOrWhiteSpace(value) ? null : value;
+    }
+
+    private static string WingetColumnKey(int index) => "#" + index;
+
+    /// <summary>Parses winget's fixed-width table using the header columns (also keyed #0, #1…).</summary>
     internal static List<Dictionary<string, string>> ParseWingetTable(string output)
     {
         var rows = new List<Dictionary<string, string>>();
@@ -382,6 +403,7 @@ internal sealed class WindowsPlatformActions : IPlatformActions
                 if (s >= line.Length) break;
                 var e = c + 1 < names.Count ? Math.Min(names[c + 1].start, line.Length) : line.Length;
                 row[names[c].name] = line[s..e].Trim();
+                row[WingetColumnKey(c)] = row[names[c].name];
             }
             rows.Add(row);
         }
