@@ -800,6 +800,8 @@ export async function ensureSupervisionAlertsSeen(items = []) {
   }
 
   const client = await pool.connect();
+  // New or recurring alerts are pushed to open centres (TV wall) once committed.
+  const arrived = [];
   try {
     await client.query("BEGIN");
     for (const item of missing) {
@@ -834,6 +836,7 @@ export async function ensureSupervisionAlertsSeen(items = []) {
         note: null,
         meta: { source: "seen" },
       });
+      arrived.push({ row, action: "opened" });
     }
     for (const item of reopenable) {
       const current = existingById.get(item.queueItemId);
@@ -882,6 +885,7 @@ export async function ensureSupervisionAlertsSeen(items = []) {
           reason: current.deletedAt ? "restored_from_trash" : "issue_recurring",
         },
       });
+      arrived.push({ row, action: "reopen" });
     }
     for (const item of enrichable) {
       const current = existingById.get(item.queueItemId);
@@ -921,6 +925,16 @@ export async function ensureSupervisionAlertsSeen(items = []) {
     throw err;
   } finally {
     client.release();
+  }
+
+  for (const { row, action } of arrived) {
+    broadcastSupervisionAlertUpdate({
+      type: "alert",
+      action,
+      alert: mapAlert(row),
+      event: null,
+      actorUserId: null,
+    });
   }
 
   return listSupervisionAlertsByQueueItemIds(ids);
