@@ -8,7 +8,7 @@ const COPY = {
       in_progress: "En cours",
       all: "Toutes",
       deadlines: "Échéances",
-      maintenance: "En maintenance",
+      maintenance: "En pause",
     },
     severityAll: "Toutes sévérités",
     severity: { critical: "Critique", warning: "Avertissement", info: "Info" },
@@ -24,13 +24,15 @@ const COPY = {
     nobody: "Personne",
     me: "Moi",
     primary: {
-      take: "Prendre en charge",
+      take: "Je prends",
+      ticket: "Ticket",
       resolve: "Résoudre",
     },
     menu: {
       open: "Plus d’actions",
       details: "Voir le détail",
-      ticket: "Créer un ticket support",
+      ticket: "Créer un ticket",
+      pause: "Mettre en pause…",
       openTicket: "Ouvrir le ticket",
       resolve: "Résoudre",
       release: "Rendre l’alerte",
@@ -47,7 +49,7 @@ const COPY = {
     stale: "Données périmées",
     empty: {
       todo: ["Rien à traiter", "Aucune alerte en attente. Tout est sous contrôle."],
-      mine: ["Aucune alerte pour vous", "Prenez en charge une alerte depuis « À traiter »."],
+      mine: ["Aucune alerte pour vous", "Cliquez « Je prends » sur une alerte de « À traiter »."],
       in_progress: ["Rien en cours", "Aucune alerte n’est prise en charge pour le moment."],
       all: ["Tout est calme", "Aucune alerte active."],
       deadlines: ["Aucune échéance", "Aucun contrat ni licence n’arrive à échéance."],
@@ -74,7 +76,7 @@ const COPY = {
       status_linked: "Ticket ouvert",
     },
     maintenance: {
-      title: "En maintenance",
+      title: "En pause",
       close: "Fermer",
     },
     rulesLink: "Règles d’alerte",
@@ -88,7 +90,7 @@ const COPY = {
       in_progress: "In progress",
       all: "All",
       deadlines: "Deadlines",
-      maintenance: "In maintenance",
+      maintenance: "Paused",
     },
     severityAll: "All severities",
     severity: { critical: "Critical", warning: "Warning", info: "Info" },
@@ -103,11 +105,12 @@ const COPY = {
     sinceTitle: "Raised on {date}",
     nobody: "Nobody",
     me: "Me",
-    primary: { take: "Take it", resolve: "Resolve" },
+    primary: { take: "Take it", ticket: "Ticket", resolve: "Resolve" },
     menu: {
       open: "More actions",
       details: "View details",
-      ticket: "Create a support ticket",
+      ticket: "Create a ticket",
+      pause: "Pause…",
       openTicket: "Open the ticket",
       resolve: "Resolve",
       release: "Release the alert",
@@ -150,7 +153,7 @@ const COPY = {
       status_acked: "Handled",
       status_linked: "Ticket open",
     },
-    maintenance: { title: "In maintenance", close: "Close" },
+    maintenance: { title: "Paused", close: "Close" },
     rulesLink: "Alert rules",
     rulesHint: "Alert rules are set in Administration › Operations.",
   },
@@ -179,7 +182,7 @@ COPY.de = {
   age: { min: "Min.", h: "Std.", d: "T." },
   nobody: "Niemand",
   me: "Ich",
-  primary: { take: "Übernehmen", resolve: "Lösen" },
+  primary: { take: "Übernehmen", ticket: "Ticket", resolve: "Lösen" },
 };
 COPY.it = {
   ...COPY.en,
@@ -204,7 +207,7 @@ COPY.it = {
   age: { min: "min", h: "h", d: "g" },
   nobody: "Nessuno",
   me: "Io",
-  primary: { take: "Prendi in carico", resolve: "Risolvi" },
+  primary: { take: "Prendi in carico", ticket: "Ticket", resolve: "Risolvi" },
 };
 COPY.es = {
   ...COPY.en,
@@ -229,7 +232,7 @@ COPY.es = {
   age: { min: "min", h: "h", d: "d" },
   nobody: "Nadie",
   me: "Yo",
-  primary: { take: "Asumir", resolve: "Resolver" },
+  primary: { take: "Asumir", ticket: "Ticket", resolve: "Resolver" },
 };
 
 export function getSupervisionN2Copy(locale) {

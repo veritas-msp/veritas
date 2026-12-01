@@ -22,6 +22,11 @@ const CLOSE_REASONS = new Set(["resolved", "dismissed"]);
 const ALERT_REOPEN_COOLDOWN_MS = 5 * 60 * 1000;
 const CRITERION_LABEL_BY_KEY = new Map(SUPERVISION_ALERT_CRITERIA.map((c) => [c.key, c.label]));
 
+/** Alerts owned by the Checkmk reconcile: they open and close with the monitored state. */
+export function isMonitoringQueueItemId(queueItemId) {
+  return String(queueItemId || "").startsWith("mk:");
+}
+
 function msSince(value) {
   if (!value) return Number.POSITIVE_INFINITY;
   const t = new Date(value).getTime();
@@ -747,7 +752,13 @@ export async function ensureSupervisionAlertsSeen(items = []) {
     if (alert.deletedAt) {
       return msSince(alert.deletedAt) >= ALERT_REOPEN_COOLDOWN_MS;
     }
-    if (alert?.status === "closed" && alert?.closedReason === "resolved") {
+    // Supervision alerts (mk:…) never stay silenced for good: a pause is an exclusion with an
+    // end date, and while it runs the reconcile does not offer the alert here. Once offered
+    // again, the problem is still there → reopen, whether it was resolved or dismissed.
+    const reopensWhenSeen =
+      alert?.closedReason === "resolved" ||
+      (alert?.closedReason === "dismissed" && isMonitoringQueueItemId(item.queueItemId));
+    if (alert?.status === "closed" && reopensWhenSeen) {
       // Same issue coming back immediately after resolve/sync → keep it closed.
       if (
         sameAlertFingerprint(alert.meta, item.meta) &&

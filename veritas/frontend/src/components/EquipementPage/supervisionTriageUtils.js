@@ -19,6 +19,13 @@ export function endOfTodayIso() {
   return d.toISOString();
 }
 
+export function tomorrowAtIso(hour = 8) {
+  const d = new Date();
+  d.setDate(d.getDate() + 1);
+  d.setHours(hour, 0, 0, 0);
+  return d.toISOString();
+}
+
 export function minutesFromNowIso(minutes) {
   return new Date(Date.now() + Number(minutes) * 60 * 1000).toISOString();
 }
@@ -54,6 +61,8 @@ export function resolveExclusionUntil(optionId, customUntilLocal) {
       return { excludedUntil: daysFromNowIso(90), skipExclusion: false };
     case "tonight":
       return { excludedUntil: endOfTodayIso(), skipExclusion: false };
+    case "tomorrow8":
+      return { excludedUntil: tomorrowAtIso(8), skipExclusion: false };
     case "forever":
       return { excludedUntil: null, skipExclusion: false };
     case "custom": {
