@@ -281,7 +281,7 @@ export async function autoResolveRetiredSupervisionAlerts(alerts = []) {
   if (!ids.length) return 0;
   return autoResolveSupervisionAlertsByQueueItemIds(ids, {
     reason: "criterion_retired",
-    meta: { source: "criterion_retired", retiredCriterion: "missing_ip" },
+    meta: { source: "criterion_retired" },
   });
 }
 

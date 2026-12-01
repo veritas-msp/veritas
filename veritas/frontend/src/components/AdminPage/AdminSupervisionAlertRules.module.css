@@ -1,0 +1,170 @@
+.unsavedBar {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin-bottom: 0.75rem;
+  padding: 0.55rem 0.75rem;
+  border: 1px solid color-mix(in srgb, var(--msp-accent, #2b5fab) 35%, transparent);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--msp-accent, #2b5fab) 8%, var(--msp-surface, #fff));
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--msp-text, #0f1c2e);
+}
+
+.unsavedBar > span {
+  flex: 1;
+}
+
+.tableWrap {
+  overflow-x: auto;
+}
+
+.table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 0.85rem;
+}
+
+.table th {
+  padding: 0.5rem 0.75rem;
+  border-bottom: 1px solid var(--msp-border, #d7e0ec);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-align: left;
+  text-transform: uppercase;
+  color: var(--msp-muted, #5c6b82);
+  white-space: nowrap;
+}
+
+.table td {
+  padding: 0.45rem 0.75rem;
+  border-bottom: 1px solid var(--msp-border-light, #e9eef5);
+  vertical-align: middle;
+}
+
+.table .center {
+  text-align: center;
+}
+
+.table td.center > * {
+  display: inline-flex;
+}
+
+.familyCell {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-weight: 600;
+  white-space: nowrap;
+  color: var(--msp-text, #0f1c2e);
+}
+
+.familyCell :global(svg) {
+  font-size: 1.1rem;
+  color: var(--msp-muted, #5c6b82);
+}
+
+.rowOff .familyCell,
+.rowOff .rowLabel {
+  color: var(--msp-muted, #5c6b82);
+}
+
+.select {
+  width: 100%;
+  min-width: 180px;
+  height: 32px;
+  padding: 0 0.5rem;
+  border: 1px solid var(--msp-border, #d7e0ec);
+  border-radius: 8px;
+  background: var(--msp-surface, #fff);
+  color: var(--msp-text, #0f1c2e);
+  font: inherit;
+  font-size: 0.82rem;
+}
+
+.select:disabled {
+  opacity: 0.55;
+}
+
+.rows {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.85rem;
+  padding: 0.6rem 0.8rem;
+  border: 1px solid var(--msp-border, #d7e0ec);
+  border-radius: 12px;
+  background: var(--msp-surface-2, #f8fafc);
+}
+
+.rowText {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  min-width: 0;
+}
+
+.rowLabel {
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--msp-text, #0f1c2e);
+}
+
+.rowHint {
+  font-size: 0.76rem;
+  color: var(--msp-muted, #5c6b82);
+}
+
+.numberField {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  white-space: nowrap;
+}
+
+.number {
+  width: 5.5rem;
+  height: 32px;
+  padding: 0 0.5rem;
+  border: 1px solid var(--msp-border, #d7e0ec);
+  border-radius: 8px;
+  background: var(--msp-surface, #fff);
+  color: var(--msp-text, #0f1c2e);
+  font: inherit;
+  font-size: 0.85rem;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.number:disabled {
+  opacity: 0.55;
+}
+
+.unit {
+  font-size: 0.8rem;
+  color: var(--msp-muted, #5c6b82);
+}
+
+.blockForm {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(200px, 320px);
+  align-items: center;
+  gap: 0.75rem;
+  margin-top: 0.35rem;
+  padding: 0 0.2rem;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--msp-muted, #5c6b82);
+}
