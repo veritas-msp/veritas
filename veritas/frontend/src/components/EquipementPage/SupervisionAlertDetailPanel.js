@@ -2,7 +2,12 @@ import { Icon } from "@iconify/react";
 import { useMemo } from "react";
 
 import { interpolate } from "../../i18n/translate";
-import { buildAlertMenuEntries, initials, primaryAction } from "./supervisionAlertActions";
+import {
+  buildAlertMenuEntries,
+  initials,
+  primaryAction,
+  runPrimaryAction,
+} from "./supervisionAlertActions";
 import { isHandledBy } from "./supervisionViews";
 import styles from "./SupervisionAlertDetailPanel.module.css";
 
@@ -99,9 +104,7 @@ export default function SupervisionAlertDetailPanel({
           type="button"
           className={`${styles.primary} ${primary.kind === "take" ? styles.primaryTake : ""}`}
           disabled={busy}
-          onClick={() =>
-            primary.kind === "take" ? handlers.onAck?.(item) : handlers.onResolve?.(item)
-          }
+          onClick={() => runPrimaryAction(primary, item, handlers)}
         >
           <Icon icon={busy ? "mdi:loading" : primary.icon} aria-hidden />
           {primary.label}

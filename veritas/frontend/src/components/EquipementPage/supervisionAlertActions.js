@@ -1,5 +1,18 @@
 /** Actions d’une alerte (menu de ligne, panneau de détail, action principale). */
 
+/**
+ * Alerte tenue par la supervision (Checkmk) : elle se ferme d'elle-même quand le service
+ * repasse OK. Pas de « Résoudre » à la main ; pour la faire taire, on la met en pause.
+ */
+export function isMonitoringAlert(item) {
+  const id = String(item?.queueItemId || item?.alertState?.queueItemId || item?.id || "");
+  return id.startsWith("mk:");
+}
+
+function linkedTicketIdOf(item) {
+  return item?.linkedTicketId || item?.alertState?.linkedTicketId || null;
+}
+
 /** Entrées du menu d'une alerte selon son état (partagé avec le panneau de détail). */
 export function buildAlertMenuEntries(
   item,
@@ -9,7 +22,8 @@ export function buildAlertMenuEntries(
 ) {
   const wf = item?.workflowStatus || "open";
   const isChild = Boolean(item?.isMergeChild);
-  const linkedTicketId = item?.linkedTicketId || item?.alertState?.linkedTicketId || null;
+  const monitoring = isMonitoringAlert(item);
+  const linkedTicketId = linkedTicketIdOf(item);
   const canOpenDevice = Boolean(
     item?.equipment || item?.equipmentId || item?.alertState?.equipmentId,
   );
@@ -23,7 +37,8 @@ export function buildAlertMenuEntries(
       onClick: () => handlers.onSelect(item),
     });
   }
-  if (!isChild && wf === "acked") {
+  // Les 3 gestes du N2 : prendre (bouton principal), ticket, pause.
+  if (!isChild && !linkedTicketId) {
     entries.push({
       key: "ticket",
       icon: "mdi:ticket-outline",
@@ -40,7 +55,16 @@ export function buildAlertMenuEntries(
       onClick: () => handlers.onOpenTicket?.(item),
     });
   }
-  if (!isChild && (wf === "acked" || wf === "linked")) {
+  if (!isChild && monitoring && handlers.onMaintenance) {
+    entries.push({
+      key: "pause",
+      icon: "mdi:pause-circle-outline",
+      label: m.pause,
+      disabled: busy,
+      onClick: () => handlers.onMaintenance(item),
+    });
+  }
+  if (!isChild && !monitoring && (wf === "acked" || wf === "linked")) {
     entries.push({
       key: "resolve",
       icon: "mdi:check-circle-outline",
@@ -48,6 +72,8 @@ export function buildAlertMenuEntries(
       disabled: busy,
       onClick: () => handlers.onResolve?.(item),
     });
+  }
+  if (!isChild && wf === "acked") {
     entries.push({
       key: "release",
       icon: "mdi:account-arrow-left-outline",
@@ -56,6 +82,17 @@ export function buildAlertMenuEntries(
       onClick: () => handlers.onUnack?.(item),
     });
   }
+  if (!isChild && !monitoring && handlers.onIgnore) {
+    entries.push({
+      key: "ignore",
+      icon: "mdi:bell-off-outline",
+      label: m.ignore,
+      danger: true,
+      disabled: busy,
+      onClick: () => handlers.onIgnore(item),
+    });
+  }
+  // Le reste : consultation et outils.
   entries.push({ key: "sep1", separator: true });
   if (canOpenDevice) {
     entries.push({
@@ -89,24 +126,6 @@ export function buildAlertMenuEntries(
       onClick: () => handlers.onUnmerge?.(item),
     });
   }
-  entries.push({ key: "sep2", separator: true });
-  entries.push({
-    key: "maintenance",
-    icon: "mdi:traffic-cone",
-    label: m.maintenance,
-    disabled: busy,
-    onClick: () => handlers.onMaintenance?.(item),
-  });
-  if (!isChild) {
-    entries.push({
-      key: "ignore",
-      icon: "mdi:bell-off-outline",
-      label: m.ignore,
-      danger: true,
-      disabled: busy,
-      onClick: () => handlers.onIgnore?.(item),
-    });
-  }
   return entries.filter((entry, i, list) => {
     if (!entry.separator) return true;
     const prev = list[i - 1];
@@ -114,15 +133,32 @@ export function buildAlertMenuEntries(
   });
 }
 
-/** Action principale visible sur la ligne, selon l'état de l'alerte. */
+/**
+ * Action principale visible sur la ligne : la prochaine étape.
+ * À traiter → Je prends · pris sans ticket → Ticket · ticket lié → rien (la supervision ferme).
+ * Hors supervision (contrats, sauvegardes…), une alerte prise se résout à la main.
+ */
 export function primaryAction(item, n2) {
   const wf = item?.workflowStatus || "open";
   if (item?.isMergeChild) return null;
   if (wf === "open")
     return { kind: "take", label: n2.primary?.take, icon: "mdi:hand-back-right-outline" };
-  if (wf === "acked" || wf === "linked")
-    return { kind: "resolve", label: n2.primary?.resolve, icon: "mdi:check" };
+  if (!isMonitoringAlert(item)) {
+    if (wf === "acked" || wf === "linked")
+      return { kind: "resolve", label: n2.primary?.resolve, icon: "mdi:check" };
+    return null;
+  }
+  if (wf === "acked" && !linkedTicketIdOf(item))
+    return { kind: "ticket", label: n2.primary?.ticket, icon: "mdi:ticket-outline" };
   return null;
+}
+
+/** Lance l'action principale avec les handlers de la file ou du panneau. */
+export function runPrimaryAction(primary, item, handlers = {}) {
+  if (!primary || !item) return;
+  if (primary.kind === "take") handlers.onAck?.(item);
+  else if (primary.kind === "ticket") handlers.onTicketSupport?.(item);
+  else handlers.onResolve?.(item);
 }
 
 export function initials(name) {

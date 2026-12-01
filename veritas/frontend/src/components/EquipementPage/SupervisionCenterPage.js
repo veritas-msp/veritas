@@ -24,7 +24,7 @@ import SupervisionMaintenanceSidebar from "./SupervisionMaintenanceSidebar";
 import SupervisionAlertHistory from "./SupervisionAlertHistory";
 import SupervisionAlertDiagnosticModal from "./SupervisionAlertDiagnosticModal";
 import SupervisionIgnoreModal from "./SupervisionIgnoreModal";
-import SupervisionMaintenanceModal from "./SupervisionMaintenanceModal";
+import SupervisionPauseModal from "./SupervisionPauseModal";
 import { syncEquipmentCheckMKMonitoring } from "../../api/equipment";
 import { updateEquipmentAlertSuspension } from "../../api/equipmentMonitoringAlerts";
 import {
@@ -763,10 +763,14 @@ export default function MonitoringCenterPage({
       try {
         await upsertExclusionFromPayload(payload?.exclusion);
         if (payload?.dismissAlert) {
+          // Fermée pendant la pause ; le serveur la rouvre si le problème est toujours là à la fin.
           const result = await dismissSupervisionAlert(item, {
-            ignoreReason: "maintenance",
+            ignoreReason: payload?.ignoreReason || "maintenance",
             closureDetail: payload?.exclusion?.reason || null,
-            meta: { maintenance: true },
+            meta: {
+              maintenance: true,
+              pausedUntil: payload?.exclusion?.excludedUntil || null,
+            },
           });
           applyAlertResult(result);
           refreshHistory();
@@ -847,14 +851,7 @@ export default function MonitoringCenterPage({
   const handleTicketSupport = useCallback(
     async (item) => {
       if (!item?.id) return;
-      const wf = item?.workflowStatus || "open";
-      if (wf === "open") {
-        toast.info(
-          pageCopy.ops?.toasts?.ackRequiredTicket ||
-            "Prenez d’abord l’alerte en charge avant de créer un ticket.",
-        );
-        return;
-      }
+      // Créer le ticket vaut prise en charge : le lien pose aussi acked_at côté serveur.
       setAlertActionBusyId(item.id);
       try {
         const result = await createSupervisionSupportTicket(item, alertRules);
@@ -1447,10 +1444,9 @@ export default function MonitoringCenterPage({
           setIgnoreItem(null);
         }}
       />
-      <SupervisionMaintenanceModal
+      <SupervisionPauseModal
         open={Boolean(maintenanceItem)}
         item={maintenanceItem}
-        copy={pageCopy.ops}
         busy={triageModalBusy}
         onConfirm={handleConfirmMaintenance}
         onClose={() => {

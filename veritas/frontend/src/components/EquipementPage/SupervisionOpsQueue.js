@@ -14,7 +14,12 @@ import layout from "../EnterprisesPage/EnterprisesPage.module.css";
 import styles from "./SupervisionOpsQueue.module.css";
 import { ChevronLeftIcon, ChevronRightIcon } from "../Misc/Icons/AppIcons";
 import SupervisionRowMenu from "./SupervisionRowMenu";
-import { buildAlertMenuEntries, initials, primaryAction } from "./supervisionAlertActions";
+import {
+  buildAlertMenuEntries,
+  initials,
+  primaryAction,
+  runPrimaryAction,
+} from "./supervisionAlertActions";
 import { alertAgeMinutes, formatAge, isHandledBy } from "./supervisionViews";
 
 const FAMILY_BY_KEY = new Map(SUPERVISION_FAMILIES.map((f) => [f.key, f]));
@@ -639,6 +644,7 @@ export default function SupervisionOpsQueue({
   }, [undoHolds, items]);
   const menuHandlers = {
     onSelect: onSelectItem,
+    onAck,
     onTicketSupport,
     onOpenTicket: (item) => {
       const ticketId = item.linkedTicketId || item.alertState?.linkedTicketId;
@@ -904,11 +910,8 @@ export default function SupervisionOpsQueue({
                     const primary = primaryAction(item, n2);
                     const isOpenInPanel =
                       selectedId != null && String(selectedId) === String(item.id);
-                    const runPrimary = () => {
-                      if (!primary) return;
-                      if (primary.kind === "take") onAck?.(item);
-                      else onResolve?.(item);
-                    };
+                    const runPrimary = () =>
+                      runPrimaryAction(primary, item, { onAck, onResolve, onTicketSupport });
                     return (
                       <tr
                         key={item.id}

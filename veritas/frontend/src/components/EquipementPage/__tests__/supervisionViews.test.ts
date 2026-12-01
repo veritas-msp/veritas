@@ -72,20 +72,43 @@ describe("supervision views", () => {
 describe("alert actions", () => {
   const n2 = { primary: { take: "Prendre", resolve: "Résoudre" }, menu: {} };
 
-  it("offers to take an open alert and to resolve a handled one", () => {
+  const keys = (item: object, handlers = {}) =>
+    buildAlertMenuEntries(item, n2, handlers).map((entry: { key: string }) => entry.key);
+  const mkOpen = { ...open, id: "mk:1:eq:disk", queueItemId: "mk:1:eq:disk" };
+  const mkMine = { ...mine, id: "mk:1:eq:cpu", queueItemId: "mk:1:eq:cpu" };
+  const mkLinked = { ...mkMine, workflowStatus: "linked", linkedTicketId: "t1" };
+
+  it("offers to take an open alert, then a ticket for a supervision alert", () => {
     expect(primaryAction(open, n2)?.kind).toBe("take");
-    expect(primaryAction(mine, n2)?.kind).toBe("resolve");
+    expect(primaryAction(mkOpen, n2)?.kind).toBe("take");
+    expect(primaryAction(mkMine, n2)?.kind).toBe("ticket");
+    // Checkmk closes it when the service is OK again: nothing left to click.
+    expect(primaryAction(mkLinked, n2)).toBeNull();
     expect(primaryAction(child, n2)).toBeNull();
   });
 
-  it("only offers the support ticket once the alert is taken", () => {
-    const keys = (item: object) =>
-      buildAlertMenuEntries(item, n2, {}).map((entry: { key: string }) => entry.key);
-    expect(keys(open)).not.toContain("ticket");
-    expect(keys(mine)).toContain("ticket");
+  it("keeps manual resolve for alerts the supervision does not close", () => {
+    expect(primaryAction(mine, n2)?.kind).toBe("resolve");
+    expect(keys(mine)).toContain("resolve");
+    expect(keys(mkMine)).not.toContain("resolve");
+  });
+
+  it("offers a ticket without taking the alert first", () => {
+    expect(keys(open)).toContain("ticket");
+    expect(keys(mkOpen)).toContain("ticket");
+    expect(keys(mkLinked)).not.toContain("ticket");
+    expect(keys(mkLinked)).toContain("openTicket");
     expect(keys(mine)).toContain("release");
     expect(keys(child)).toContain("unmerge");
     expect(keys(child)).not.toContain("ignore");
+  });
+
+  it("silences supervision alerts only through a pause", () => {
+    const handlers = { onMaintenance: () => {}, onIgnore: () => {} };
+    expect(keys(mkOpen, handlers)).toContain("pause");
+    expect(keys(mkOpen, handlers)).not.toContain("ignore");
+    expect(keys(open, handlers)).toContain("ignore");
+    expect(keys(open, handlers)).not.toContain("pause");
   });
 
   it("never starts or ends the menu with a separator", () => {
