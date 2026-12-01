@@ -66,10 +66,30 @@ async function columnExists(tableName, columnName) {
   );
   return result.rows.length > 0;
 }
-export async function loadCheckmkMonitoringMap() {
-  const result =
-    await pool.query(`SELECT equipment_id::text, client_id, equipment_family, monitoring_data, host_details, last_synced_at
-     FROM v_b_equipment_checkmk_monitoring`);
+/** Valid UUID strings only, so a stray id never breaks the `::uuid[]` cast. */
+function uuidList(ids) {
+  if (!Array.isArray(ids) || !ids.length) return null;
+  const re = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+  return [...new Set(ids.map((id) => String(id).trim()).filter((id) => re.test(id)))];
+}
+
+export async function loadCheckmkMonitoringMap({ clientId = null, equipmentIds = null } = {}) {
+  const where = [];
+  const values = [];
+  if (clientId != null) {
+    values.push(Number(clientId));
+    where.push(`client_id = $${values.length}`);
+  }
+  if (equipmentIds) {
+    values.push(equipmentIds);
+    where.push(`equipment_id = ANY($${values.length}::uuid[])`);
+  }
+  const result = await pool.query(
+    `SELECT equipment_id::text, client_id, equipment_family, monitoring_data, host_details, last_synced_at
+     FROM v_b_equipment_checkmk_monitoring
+     ${where.length ? `WHERE ${where.join(" AND ")}` : ""}`,
+    values,
+  );
   const map = new Map();
   for (const row of result.rows) {
     const equipmentId = String(row.equipment_id);
@@ -88,9 +108,18 @@ export async function loadAgentLastSeenMap() {
   );
   return new Map(result.rows.map((r) => [r.agent_id, r.last_seen_at]));
 }
-export async function loadSupervisionEquipmentInventory({ clientId = null } = {}) {
+/**
+ * `equipmentIds` narrows every query to those rows (webhook: the one host that changed),
+ * instead of reading the whole fleet's monitoring snapshots.
+ */
+export async function loadSupervisionEquipmentInventory({
+  clientId = null,
+  equipmentIds = null,
+} = {}) {
+  const onlyIds = uuidList(equipmentIds);
+  if (onlyIds && !onlyIds.length) return [];
   const [checkmkMap, agentMap, mkSettings] = await Promise.all([
-    loadCheckmkMonitoringMap(),
+    loadCheckmkMonitoringMap({ clientId, equipmentIds: onlyIds }),
     loadAgentLastSeenMap(),
     getCheckmkMonitoringSettings(),
   ]);
@@ -106,6 +135,10 @@ export async function loadSupervisionEquipmentInventory({ clientId = null } = {}
     if (clientId != null) {
       values.push(Number(clientId));
       where += ` AND client_id = $${values.length}`;
+    }
+    if (onlyIds) {
+      values.push(onlyIds);
+      where += ` AND id = ANY($${values.length}::uuid[])`;
     }
     const result = await pool.query(
       `SELECT id, client_id, name, data${agentSelect}${ipSelect}
@@ -134,7 +167,8 @@ export async function loadSupervisionEquipmentInventory({ clientId = null } = {}
             mkRow.monitoring_data,
             mkRow.last_synced_at,
             mkRow.host_details || null,
-            { liveOnly: true },
+            // Feeds the alert scan (tickets): Checkmk downtimes are planned maintenance.
+            { liveOnly: true, ignoreDowntime: true },
           )
         : null;
       const syncStale = isCheckmkSyncStale(mkRow?.last_synced_at, mkSettings.staleAfterMs);

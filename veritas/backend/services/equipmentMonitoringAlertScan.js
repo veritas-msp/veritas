@@ -32,9 +32,9 @@ export async function runEquipmentMonitoringAlertScan({
     Array.isArray(equipmentIds) && equipmentIds.length
       ? new Set(equipmentIds.map((id) => String(id)))
       : null;
-  const inventory = (await loadSupervisionEquipmentInventory({ clientId })).filter(
-    (item) => !only || only.has(String(item.equipmentId)),
-  );
+  const inventory = (
+    await loadSupervisionEquipmentInventory({ clientId, equipmentIds: only ? [...only] : null })
+  ).filter((item) => !only || only.has(String(item.equipmentId)));
   let evaluated = 0;
   let created = 0;
   let resolved = 0;

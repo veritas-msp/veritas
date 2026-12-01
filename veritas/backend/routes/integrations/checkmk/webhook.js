@@ -6,7 +6,10 @@ import {
   getMonitoringAutomationConfig,
   saveMonitoringAutomationConfig,
 } from "../../../utils/monitoringAutomationConfig.js";
-import { recordMonitoringEvent } from "../../../services/monitoringEventQueue.js";
+import {
+  recordMonitoringEvent,
+  setMonitoringEventStatus,
+} from "../../../services/monitoringEventQueue.js";
 import { runEquipmentMonitoringAlertScan } from "../../../services/equipmentMonitoringAlertScan.js";
 import { listMappedCheckmkTargets } from "../../../services/checkmkFleetSync.js";
 import { buildSystemCheckmkReq, runEquipmentMonitoringSync } from "./equipmentMonitoringSync.js";
@@ -109,7 +112,7 @@ router.post("/webhook", async (req, res) => {
     const rawClientId = body.client_id || body.clientId || null;
     const clientId = rawClientId != null && rawClientId !== "" ? Number(rawClientId) : null;
     const state = String(body.state || body.status || body.NOTIFY_HOSTSTATE || "").toLowerCase();
-    await recordMonitoringEvent({
+    const event = await recordMonitoringEvent({
       source: "checkmk_webhook",
       eventType: "checkmk_alert",
       clientId: Number.isFinite(clientId) ? clientId : null,
@@ -118,12 +121,23 @@ router.post("/webhook", async (req, res) => {
     });
     // Answer Checkmk at once (its notification scripts time out), refresh in the background.
     res.status(202).json({ ok: true, accepted: true, host: hostName, state });
-    if (hostName) {
-      refreshHost(hostName, {
-        clientId: Number.isFinite(clientId) ? clientId : null,
-        triggerSync: webhook.triggerSync !== false,
-      }).catch((err) => console.error("[checkmk/webhook] refresh:", err?.message || err));
+    const closeEvent = (status) =>
+      setMonitoringEventStatus(event?.id, status).catch((err) =>
+        console.warn("[checkmk/webhook] event status:", err?.message || err),
+      );
+    if (!hostName) {
+      closeEvent("ignored");
+      return;
     }
+    refreshHost(hostName, {
+      clientId: Number.isFinite(clientId) ? clientId : null,
+      triggerSync: webhook.triggerSync !== false,
+    })
+      .then((result) => closeEvent(result?.matched ? "processed" : "ignored"))
+      .catch((err) => {
+        console.error("[checkmk/webhook] refresh:", err?.message || err);
+        closeEvent("failed");
+      });
   } catch (err) {
     console.error("[checkmk/webhook]", err.message);
     if (!res.headersSent) res.status(500).json({ error: "Webhook error" });

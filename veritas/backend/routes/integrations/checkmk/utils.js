@@ -339,7 +339,13 @@ export function normalizeCheckmkServiceItems(items) {
     const lastStateChange = data.last_state_change;
     const labels = data.labels || {};
     const performanceValue = extractPerformanceValue(performanceData, pluginOutput);
+    const downtimeDepth = Number(data.scheduled_downtime_depth);
     return {
+      inDowntime: Number.isFinite(downtimeDepth) ? downtimeDepth > 0 : undefined,
+      acknowledged:
+        data.acknowledged == null
+          ? undefined
+          : Boolean(Number(data.acknowledged)) || data.acknowledged === true,
       id,
       title,
       description,

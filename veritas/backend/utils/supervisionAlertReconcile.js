@@ -119,6 +119,7 @@ export function buildDesiredMonitoringAlerts({
 
   const summary = computeMonitoringSummary(monitoringData, lastSyncedAt, hostDetails, {
     liveOnly: true,
+    ignoreDowntime: true,
   });
   const stale = isCheckmkSyncStale(lastSyncedAt, mkSettings?.staleAfterMs);
   const live = listLiveFailingServices(monitoringData, hostDetails);
