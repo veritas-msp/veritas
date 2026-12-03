@@ -5,6 +5,16 @@
  */
 export const PATCH_NOTES = [
   {
+    version: "2.0.62",
+    date: "2026-12-03",
+    highlights: [
+      "Rapport d'intervention : envoi du PDF par e-mail depuis l'étape Validation, à un ou plusieurs destinataires (contacts de l'entreprise proposés), avec barre de progression et coche animée une fois l'envoi validé.",
+      "Pied de rapport : les icônes des réseaux sociaux ne sont plus blanches sur fond blanc ; la pastille et l'icône s'adaptent aux couleurs du branding.",
+      "Enregistrement dans le coffre-fort client : fin de l'erreur 413 sur les PDF de plus de 1 Mo (limite d'envoi du serveur web relevée à 60 Mo).",
+      "Signatures du rapport d'intervention : l'alerte affichée à la validation est de nouveau la bonne.",
+    ],
+  },
+  {
     version: "2.0.61",
     date: "2026-12-03",
     highlights: [

@@ -4,10 +4,14 @@ import { fetchReportBranding } from "../../api/reportBranding";
 import { resolveLoginAssetUrl } from "../../utils/loginBrandingUtils";
 import { REPORT_META } from "./exportRapportHtmlTemplate";
 import styles from "./ReportBrandingChrome.module.css";
+import { resolveSocialChipColors } from "./reportSocialColors";
 
 function buildChromeCssVars(branding) {
   const style = branding?.style || {};
+  const socialChip = resolveSocialChipColors(style);
   return {
+    "--vex-footer-social-bg": socialChip.bg,
+    "--vex-footer-social-fg": socialChip.fg,
     "--vex-font-sans":
       style.fontSans || '"Source Sans 3", "Segoe UI", Roboto, Helvetica, Arial, sans-serif',
     "--vex-font-serif": style.fontSerif || '"Source Serif 4", Georgia, "Times New Roman", serif',

@@ -3,7 +3,9 @@ import { createPortal } from "react-dom";
 import { Icon } from "@iconify/react";
 import SignatureCanvas from "react-signature-canvas";
 import { toast } from "react-toastify";
-import { fetchClientGeneral } from "../../../api/clients";
+import { fetchClientGeneral, fetchContacts } from "../../../api/clients";
+import { mapContactToPrimary } from "../../EnterprisesPage/enterpriseFormUtils";
+import ReportEmailModal from "../ReportEmailModal";
 import { deleteClientFile, getDownloadUrl } from "../../../api/clientFiles";
 import {
   fetchMonitoringDocuments,
@@ -144,6 +146,8 @@ export default function ReportInterventionBuilder({
   const [saving, setSaving] = useState(false);
   const [showOverwriteConfirm, setShowOverwriteConfirm] = useState(false);
   const [showSaveModal, setShowSaveModal] = useState(false);
+  const [showEmailModal, setShowEmailModal] = useState(false);
+  const [emailSuggestions, setEmailSuggestions] = useState([]);
   const [savedDocuments, setSavedDocuments] = useState([]);
   const [saveVisibleToClient, setSaveVisibleToClient] = useState(Boolean(initialVisibleToClient));
   const [vaultFileId, setVaultFileId] = useState(initialVaultFileId || null);
@@ -746,7 +750,7 @@ export default function ReportInterventionBuilder({
   const handleDownloadPdf = async () => {
     const payload = captureSignatures();
     if (!validateInterventionStep(SIGNATURE_STEP, payload)) {
-      toast.error(getStepAlert(2, payload));
+      toast.error(getStepAlert(SIGNATURE_STEP, payload));
       return;
     }
     if (!previewDocRef.current) {
@@ -765,6 +769,39 @@ export default function ReportInterventionBuilder({
       toast.error(err?.message || "Impossible de générer le PDF à partir de l'aperçu");
     }
   };
+
+  const reportFileBaseName = () =>
+    (saveName.trim() || "rapport-intervention").replace(/[\\/:*?"<>|]+/g, "-").trim();
+
+  // Envoi par e-mail depuis l'étape Validation : mêmes contrôles que le téléchargement.
+  const openEmailModal = () => {
+    const payload = captureSignatures();
+    if (!validateInterventionStep(SIGNATURE_STEP, payload)) {
+      toast.error(getStepAlert(SIGNATURE_STEP, payload));
+      return;
+    }
+    setShowEmailModal(true);
+    const clientId = client?.id ?? client?.uuid;
+    if (!clientId || emailSuggestions.length) return;
+    fetchContacts(clientId)
+      .then((list) => {
+        const seen = new Set();
+        const next = (Array.isArray(list) ? list : [])
+          .map((contact) => {
+            const mapped = mapContactToPrimary(contact);
+            const email = String(mapped.email || "")
+              .trim()
+              .toLowerCase();
+            const name = [mapped.prenom, mapped.nom].filter(Boolean).join(" ").trim();
+            return { email, label: name || email };
+          })
+          .filter((entry) => entry.email && !seen.has(entry.email) && seen.add(entry.email));
+        setEmailSuggestions(next);
+      })
+      .catch(() => {});
+  };
+
+  const buildEmailPdf = () => buildInterventionPdfBlob(null, reportFileBaseName());
 
   const handleSave = async (forceOverwrite = false) => {
     const payload = captureSignatures();
@@ -876,7 +913,7 @@ export default function ReportInterventionBuilder({
     }
     const payload = captureSignatures();
     if (!validateInterventionStep(SIGNATURE_STEP, payload)) {
-      toast.error(getStepAlert(2, payload));
+      toast.error(getStepAlert(SIGNATURE_STEP, payload));
       return;
     }
     if (payload.linkedTicketId || String(payload.numeroTicket || "").trim()) {
@@ -1528,6 +1565,8 @@ export default function ReportInterventionBuilder({
         modifyLabel={val.modify}
         saving={saving}
         onDownload={handleDownloadPdf}
+        sendEmailLabel={val.sendEmail}
+        onSendEmail={openEmailModal}
         onSave={openSaveModal}
         onModify={() => setStepIndex(0)}
       >
@@ -1765,6 +1804,16 @@ export default function ReportInterventionBuilder({
             onClose={() => {
               if (!saving) setShowOverwriteConfirm(false);
             }}
+          />
+
+          <ReportEmailModal
+            open={showEmailModal}
+            onClose={() => setShowEmailModal(false)}
+            buildPdf={buildEmailPdf}
+            fileName={`${reportFileBaseName()}.pdf`}
+            defaultSubject={`${val.title || "Rapport d'intervention"} · ${clientLabel}`}
+            defaultMessage={val.sendEmailMessage || ""}
+            suggestions={emailSuggestions}
           />
 
           <InterventionSaveModal

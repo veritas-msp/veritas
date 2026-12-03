@@ -218,11 +218,13 @@
   font-weight: 600;
 }
 
+/* Pastilles : fond dérivé du pied de page et icône contrastée (cf. reportSocialColors). */
 .footerSocialIcons .footerSocialItem {
   width: 2rem;
   height: 2rem;
   border-radius: 999px;
-  background: light-dark(#ecfdf5, var(--msp-surface));
+  background: var(--vex-footer-social-bg, #e7f1ef);
+  color: var(--vex-footer-social-fg, #115e59);
 }
 
 .footerSocialLinks .footerSocialItem:hover,
@@ -233,7 +235,8 @@
 .footerSocialBoth .footerSocialItem {
   padding: 0.3rem 0.65rem;
   border-radius: 999px;
-  background: light-dark(#ecfdf5, var(--msp-surface));
+  background: var(--vex-footer-social-bg, #e7f1ef);
+  color: var(--vex-footer-social-fg, #115e59);
 }
 
 .footerNote {

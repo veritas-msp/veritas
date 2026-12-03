@@ -15,7 +15,8 @@ export function ReportPreviewBlock({ title, children }) {
 
 /**
  * Étape finale commune aux builders de rapports (hors supervision) :
- * preview brandée + téléchargement PDF + enregistrement bibliothèque.
+ * preview brandée + téléchargement PDF + envoi par e-mail (optionnel) + enregistrement
+ * bibliothèque.
  */
 export default function ReportValidationLayout({
   previewRef,
@@ -40,6 +41,8 @@ export default function ReportValidationLayout({
   onDownloadPdf,
   onSave,
   onModify,
+  sendEmailLabel = "",
+  onSendEmail = null,
 }) {
   const handleDownload = onDownload || onDownloadPdf;
   return (
@@ -89,6 +92,17 @@ export default function ReportValidationLayout({
           <Icon icon="mdi:file-pdf-box" aria-hidden />
           {downloadLabel}
         </button>
+        {onSendEmail ? (
+          <button
+            type="button"
+            className={shellStyles.primaryBtn}
+            onClick={onSendEmail}
+            disabled={saving}
+          >
+            <Icon icon="mdi:email-fast-outline" aria-hidden />
+            {sendEmailLabel || "Envoyer par e-mail"}
+          </button>
+        ) : null}
         <button type="button" className={shellStyles.primaryBtn} disabled={saving} onClick={onSave}>
           <Icon icon="mdi:content-save-outline" aria-hidden />
           {saving ? "…" : saveLabel}

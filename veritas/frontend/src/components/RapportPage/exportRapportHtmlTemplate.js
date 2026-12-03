@@ -1,4 +1,5 @@
 import { resolveLoginAssetUrl } from "../../utils/loginBrandingUtils";
+import { resolveSocialChipColors } from "./reportSocialColors";
 import { buildExportContentStyles } from "./exportRapportContentStyles";
 
 export const REPORT_META = {
@@ -74,6 +75,7 @@ export function buildExportPrintStyles(branding = null) {
   const footerText = style.footerText || "#1e3a5f";
   const footerMuted = style.footerMuted || "#64748b";
   const footerLink = style.footerLink || "#115e59";
+  const socialChip = resolveSocialChipColors(style);
   const brandSize = style.brandSize || "0.72rem";
   const companySize = style.companySize || "1.05rem";
   const clientSize = style.clientSize || "2.1rem";
@@ -114,6 +116,8 @@ export function buildExportPrintStyles(branding = null) {
       --vex-footer-text: ${footerText};
       --vex-footer-muted: ${footerMuted};
       --vex-footer-link: ${footerLink};
+      --vex-footer-social-bg: ${socialChip.bg};
+      --vex-footer-social-fg: ${socialChip.fg};
       --vex-brand-size: ${brandSize};
       --vex-company-size: ${companySize};
       --vex-client-size: ${clientSize};
@@ -363,15 +367,14 @@ export function buildExportPrintStyles(branding = null) {
       width: 2rem;
       height: 2rem;
       border-radius: 999px;
-      border: 1px solid var(--vex-border);
-      background: var(--vex-footer-bg);
-      color: var(--vex-footer-muted);
+      background: var(--vex-footer-social-bg);
+      color: var(--vex-footer-social-fg);
     }
     .vex-footer-social--both a {
       padding: 0.3rem 0.65rem;
       border-radius: 999px;
-      border: 1px solid var(--vex-border);
-      background: var(--vex-footer-bg);
+      background: var(--vex-footer-social-bg);
+      color: var(--vex-footer-social-fg);
     }
     .vex-footer-note {
       margin: 0.95rem 0 0;
