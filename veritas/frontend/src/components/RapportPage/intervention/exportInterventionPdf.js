@@ -257,8 +257,9 @@ function drawRemarksBlock(doc, data, labels, y, margin, pageWidth, font) {
 export async function exportInterventionPdfFromElement(sourceEl, options = {}) {
   return exportBrandedReportPdfFromElement(sourceEl, {
     fileName: "rapport-intervention.pdf",
-    orientation: "landscape",
     ...options,
+    // Rapports toujours en portrait (téléchargement, e-mail, coffre-fort).
+    orientation: "portrait",
   });
 }
 

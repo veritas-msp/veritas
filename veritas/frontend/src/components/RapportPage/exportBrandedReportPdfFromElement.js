@@ -1,7 +1,6 @@
 import { jsPDF } from "jspdf";
 
 const PDF_CAPTURE_WIDTH_PORTRAIT = 794;
-const PDF_CAPTURE_WIDTH_LANDSCAPE = 1123;
 /** Seuil (mm) sous lequel on n'ajoute pas de page quasi vide. */
 const BLANK_PAGE_SLACK_MM = 3;
 /** Échelle html2canvas : 1.5 ≈ 144 dpi sur A4 — lisible sans canvas monstrueux. */
@@ -156,13 +155,11 @@ function canvasSliceToJpeg(source, sx, sy, sw, sh, quality) {
  * Découpe le canvas en bandes = 1 page PDF, JPEG compressé.
  * Évite d’embarquer une unique image PNG géante (cause des PDF à 100+ Mo).
  */
-function canvasToPdf(
-  sourceCanvas,
-  { asBlob, fileName, orientation = "portrait", jpegQuality = DEFAULT_JPEG_QUALITY } = {},
-) {
+function canvasToPdf(sourceCanvas, { asBlob, fileName, jpegQuality = DEFAULT_JPEG_QUALITY } = {}) {
   const canvas = trimCanvasBottom(sourceCanvas);
   const pdf = new jsPDF({
-    orientation: orientation === "landscape" ? "landscape" : "portrait",
+    // Tous les rapports PDF sont en portrait, quelle que soit l'option demandée.
+    orientation: "portrait",
     unit: "mm",
     format: "a4",
     compress: true,
@@ -694,7 +691,7 @@ export async function exportTaskReportPdfFromElement(
  * @param {{
  *   asBlob?: boolean,
  *   fileName?: string,
- *   orientation?: "portrait"|"landscape",
+ *   orientation?: "portrait"|"landscape", (ignoré : toujours portrait)
  *   scale?: number,
  *   jpegQuality?: number
  * }} [options]
@@ -704,7 +701,6 @@ export async function exportBrandedReportPdfFromElement(
   {
     asBlob = false,
     fileName = "rapport.pdf",
-    orientation = "portrait",
     scale = DEFAULT_CAPTURE_SCALE,
     jpegQuality = DEFAULT_JPEG_QUALITY,
   } = {},
@@ -712,8 +708,7 @@ export async function exportBrandedReportPdfFromElement(
   if (!sourceEl || typeof document === "undefined") {
     throw new Error("Preview element missing");
   }
-  const captureWidth =
-    orientation === "landscape" ? PDF_CAPTURE_WIDTH_LANDSCAPE : PDF_CAPTURE_WIDTH_PORTRAIT;
+  const captureWidth = PDF_CAPTURE_WIDTH_PORTRAIT;
   const captureScale = Math.min(2, Math.max(1, Number(scale) || DEFAULT_CAPTURE_SCALE));
   if (sourceEl.getAttribute("data-loading") === "true") {
     await new Promise((resolve) => {
@@ -780,7 +775,7 @@ export async function exportBrandedReportPdfFromElement(
         prepareCloneForPdf(el, captureWidth);
       },
     });
-    return canvasToPdf(canvas, { asBlob, fileName, orientation, jpegQuality });
+    return canvasToPdf(canvas, { asBlob, fileName, jpegQuality });
   } finally {
     wrap.remove();
   }

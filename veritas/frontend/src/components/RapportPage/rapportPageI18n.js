@@ -129,7 +129,7 @@ const RAPPORT_PAGE = {
       intervention: {
         title: "Rapport d'intervention",
         description:
-          "Fiche terrain mobile : client, opérations, matériel, photos et signatures — PDF paysage.",
+          "Fiche terrain mobile : client, opérations, matériel, photos et signatures — PDF portrait.",
       },
       cahierRecette: {
         title: "Cahier de recette",

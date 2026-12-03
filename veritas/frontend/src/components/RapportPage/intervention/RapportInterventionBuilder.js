@@ -1546,7 +1546,7 @@ export default function ReportInterventionBuilder({
     return (
       <ReportValidationLayout
         previewRef={previewDocRef}
-        previewClassName={styles.previewLandscape}
+        previewClassName={styles.previewPortrait}
         clientName={previewData.client || clientLabel}
         periodLabel={buildInterventionReportPeriod(previewData)}
         reportType="intervention"

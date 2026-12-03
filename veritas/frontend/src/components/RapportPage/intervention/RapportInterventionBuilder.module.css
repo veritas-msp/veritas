@@ -211,8 +211,9 @@
   cursor: pointer;
 }
 
-.previewLandscape {
-  max-width: 1100px;
+/* Aperçu au format du PDF : A4 portrait. */
+.previewPortrait {
+  max-width: 820px;
   width: 100%;
 }
 

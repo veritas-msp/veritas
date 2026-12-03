@@ -5,6 +5,14 @@
  */
 export const PATCH_NOTES = [
   {
+    version: "2.0.63",
+    date: "2026-12-03",
+    highlights: [
+      "Rapports PDF toujours en A4 portrait : téléchargement, envoi par e-mail et enregistrement dans le coffre-fort client (le rapport d'intervention sortait en paysage).",
+      "Étape Validation : l'aperçu du rapport d'intervention reprend la largeur d'une page portrait.",
+    ],
+  },
+  {
     version: "2.0.62",
     date: "2026-12-03",
     highlights: [
