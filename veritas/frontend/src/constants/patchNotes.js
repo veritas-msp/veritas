@@ -5,6 +5,13 @@
  */
 export const PATCH_NOTES = [
   {
+    version: "2.0.64",
+    date: "2026-12-03",
+    highlights: [
+      "Rapport d'intervention sur tablette en paysage : les tableaux « Opérations réalisées » et « Gestion de matériel » ont des champs et des boutons arrondis et espacés (statuts, dépôt / récupération, suppression) au lieu de cases carrées.",
+    ],
+  },
+  {
     version: "2.0.63",
     date: "2026-12-03",
     highlights: [
