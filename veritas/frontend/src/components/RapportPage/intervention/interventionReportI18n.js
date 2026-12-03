@@ -158,6 +158,7 @@ const INTERVENTION_REPORT = {
       title: "Photos",
       hint: "Ajoutez des photos prises sur site (caméra ou galerie).",
       add: "Ajouter des photos",
+      takePhoto: "Prendre une photo",
       remove: "Retirer",
       missing: "Aucune photo ajoutée.",
       count: "{count} photo(s)",

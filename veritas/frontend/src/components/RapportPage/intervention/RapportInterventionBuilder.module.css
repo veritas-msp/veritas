@@ -1609,3 +1609,294 @@
     border-top: 1px solid var(--msp-border-light, #e2e8f0);
   }
 }
+
+/* ── Photos : prise de vue directe sur tablette ─────────────────────────── */
+.photoButtons {
+  display: inline-flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.5rem;
+}
+
+.cameraBtn {
+  border-color: var(--msp-accent, #2b5fab);
+  background: var(--msp-accent-fill, var(--msp-accent));
+  color: var(--msp-on-accent, #fff);
+}
+
+.cameraBtn:hover:not(:disabled) {
+  border-color: var(--msp-accent, #2b5fab);
+  background: var(--msp-accent-fill, var(--msp-accent));
+  filter: brightness(1.06);
+}
+
+/*
+ * Tablette (et tout écran tactile) : le contenu suit le flux normal de la page et
+ * défile d'un bloc. Plus rien n'est forcé à tenir dans la hauteur de l'écran, ce qui
+ * écrasait les tableaux et faisait se chevaucher les sections.
+ */
+@media (max-width: 1100px), (hover: none) and (pointer: coarse) {
+  .builderMain .layout {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+    gap: 0.65rem;
+    padding: 0.65rem 0.85rem 0.85rem;
+    overflow: hidden;
+  }
+
+  /* Étapes : une barre horizontale au-dessus du formulaire au lieu d'une colonne. */
+  .builderMain .stepNav {
+    flex-direction: row;
+    flex-wrap: nowrap;
+    gap: 0.35rem;
+    height: auto;
+    padding: 0.35rem;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scrollbar-width: none;
+  }
+
+  .builderMain .stepNav::-webkit-scrollbar {
+    display: none;
+  }
+
+  .builderMain .stepNav > button {
+    flex: 1 0 auto;
+    width: auto;
+    min-height: 2.75rem;
+    justify-content: center;
+    padding: 0.4rem 0.75rem;
+  }
+
+  .builderMain .stepNav > button > span:last-child {
+    overflow: visible;
+  }
+
+  .builderMain .stepPanel {
+    height: 100%;
+    min-height: 0;
+  }
+
+  .formBody {
+    padding: 0.95rem 1rem 1.25rem;
+    overscroll-behavior: contain;
+  }
+
+  .formBody > *,
+  .builderMain .opsStack,
+  .opsMatColumns,
+  .opsMatPanel,
+  .opsMatPanel .tableScroll,
+  .remarksFill,
+  .remarksFill > :global(label),
+  .builderMain .formBody :global([class*="sectionCardFill"]),
+  .builderMain .formBody :global([class*="formStackFill"]) {
+    flex: 0 0 auto;
+    min-height: auto;
+    height: auto;
+  }
+
+  .opsMatColumns {
+    grid-template-rows: none;
+    gap: 1.75rem;
+  }
+
+  .photoSection {
+    padding-bottom: 0.5rem;
+  }
+
+  .photoGrid {
+    grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr));
+  }
+
+  .photoRemove {
+    width: 2.5rem;
+    height: 2.5rem;
+  }
+
+  /* Champs à 16 px : iPad et Android ne zooment plus la page à la saisie. */
+  .builderMain input:not([type="checkbox"]):not([type="radio"]),
+  .builderMain select,
+  .builderMain textarea {
+    font-size: 1rem;
+  }
+
+  .operationsRow,
+  .materialTableHead,
+  .materialRow {
+    min-height: 3rem;
+  }
+
+  .operationsHead,
+  .operationsRow {
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) 3rem 3rem 3rem 2.75rem;
+  }
+
+  .materialTableHead,
+  .materialRow {
+    grid-template-columns: 4rem minmax(0, 1fr) minmax(0, 1fr) 5rem 6.25rem 2.75rem;
+  }
+
+  .operationsRow .movementCellInput,
+  .materialRow .movementCellInput {
+    min-height: 3rem;
+  }
+
+  .statusBtn {
+    min-height: 3rem;
+    font-size: 0.78rem;
+  }
+
+  .signatureCanvas {
+    height: 200px;
+    touch-action: none;
+  }
+
+  .builderMain .stepActions {
+    padding: 0.7rem 1rem;
+  }
+
+  .builderMain .stepActions > button {
+    min-height: 2.9rem;
+    padding: 0 1.25rem;
+  }
+}
+
+/*
+ * Tablette en portrait : les tableaux deviennent des cartes. Chaque ligne affiche
+ * ses champs en entier au lieu d'être coupée ou de défiler de côté.
+ */
+@media (max-width: 900px) {
+  .tableScroll {
+    overflow: visible;
+    border: none;
+    background: transparent;
+  }
+
+  .operationsTable,
+  .materialTable {
+    min-width: 0;
+    gap: 0.65rem;
+    background: transparent;
+  }
+
+  .materialTable {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .operationsHead,
+  .materialTableHead {
+    display: none;
+  }
+
+  .tableEmpty {
+    border: 1px dashed var(--msp-border-light, #e2e8f0);
+    border-radius: 10px;
+  }
+
+  .operationsRow,
+  .materialRow,
+  .operationsRow:first-of-type {
+    gap: 0.5rem;
+    padding: 0.65rem;
+    border: 1px solid var(--msp-border-light, #e2e8f0);
+    border-radius: 12px;
+    background: var(--msp-surface, #fff);
+  }
+
+  .operationsRow {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) 3rem;
+    grid-template-areas:
+      "desc desc desc desc"
+      "obs obs obs obs"
+      "ok pending ko remove";
+  }
+
+  .operationsRow > :nth-child(1) {
+    grid-area: desc;
+  }
+
+  .operationsRow > :nth-child(2) {
+    grid-area: obs;
+  }
+
+  .operationsRow > :nth-child(3) {
+    grid-area: ok;
+  }
+
+  .operationsRow > :nth-child(4) {
+    grid-area: pending;
+  }
+
+  .operationsRow > :nth-child(5) {
+    grid-area: ko;
+  }
+
+  .operationsRow > :nth-child(6) {
+    grid-area: remove;
+  }
+
+  .materialRow {
+    grid-template-columns: 5.5rem minmax(0, 1fr) minmax(0, 1fr) 3rem;
+    grid-template-areas:
+      "qte ref ref remove"
+      "serial serial serial serial"
+      "depot depot recup recup";
+  }
+
+  .materialRow > :nth-child(1) {
+    grid-area: qte;
+  }
+
+  .materialRow > :nth-child(2) {
+    grid-area: ref;
+  }
+
+  .materialRow > :nth-child(3) {
+    grid-area: serial;
+  }
+
+  .materialRow > :nth-child(4) {
+    grid-area: depot;
+  }
+
+  .materialRow > :nth-child(5) {
+    grid-area: recup;
+  }
+
+  .materialRow > :nth-child(6) {
+    grid-area: remove;
+  }
+
+  .operationsRow .movementCellInput,
+  .materialRow .movementCellInput {
+    border: 1px solid var(--msp-border, #c5d0df);
+    border-radius: 10px;
+    background: var(--msp-surface, #fff);
+  }
+
+  .operationsRow .statusBtn,
+  .materialRow .statusBtn,
+  .operationsRow .movementRowRemove,
+  .materialRow .movementRowRemove {
+    border: 1px solid var(--msp-border-light, #e2e8f0);
+    border-radius: 10px;
+  }
+
+  .operationsRow .statusBtn,
+  .materialRow .statusBtn {
+    font-style: normal;
+  }
+}
+
+@media (max-width: 900px) {
+  :global(html.dark) .operationsRow,
+  :global(html.dark) .materialRow {
+    border-color: var(--msp-border, #2f4260);
+  }
+
+  :global(html.dark) .tableScroll {
+    background: transparent;
+  }
+}

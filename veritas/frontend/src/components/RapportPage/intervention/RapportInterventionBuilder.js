@@ -14,6 +14,7 @@ import {
 import { addTicketComment, fetchTickets } from "../../../api/tickets";
 import { useAuthContext } from "../../../contexts/AuthContext";
 import { useAppGeneralSettings, useAppLocale } from "../../../hooks/useAppGeneralSettings";
+import useMediaQuery from "../../../hooks/useMediaQuery";
 import { interpolate } from "../../../i18n/translate";
 import { getModalDropdownZIndex } from "../../../utils/dropdownPortal";
 import { uploadReportPdfToClientVault } from "../../../utils/uploadReportToClientVault";
@@ -154,6 +155,10 @@ export default function ReportInterventionBuilder({
   const clientSignRef = useRef(null);
   const previewDocRef = useRef(null);
   const photoInputRef = useRef(null);
+  // Tablette / téléphone : bouton dédié qui ouvre directement l'appareil photo.
+  const cameraInputRef = useRef(null);
+  const canUseCamera = useMediaQuery("(any-pointer: coarse)");
+  const formDataRef = useRef(null);
   const ticketPickerRef = useRef(null);
   const ticketAnchorRef = useRef(null);
   const ticketMenuRef = useRef(null);
@@ -417,6 +422,41 @@ export default function ReportInterventionBuilder({
       return "";
     }
   };
+
+  formDataRef.current = formData;
+
+  // Le canevas de signature se vide quand la fenêtre change de taille (rotation de la
+  // tablette, clavier virtuel) ou quand on revient sur l'étape : on redessine la
+  // signature déjà enregistrée, sans la déformer.
+  useEffect(() => {
+    if (stepIndex !== 2) return undefined;
+    const restore = () => {
+      const data = formDataRef.current || {};
+      [
+        [prestataireRef, data.signaturePrestataire],
+        [clientSignRef, data.signatureClient],
+      ].forEach(([ref, dataUrl]) => {
+        const pad = ref.current;
+        if (!pad || !dataUrl || !pad.isEmpty?.()) return;
+        const canvas = pad.getCanvas?.();
+        if (!canvas) return;
+        const image = new Image();
+        image.onload = () => {
+          const ratio = Math.max(window.devicePixelRatio || 1, 1);
+          const naturalW = image.naturalWidth / ratio;
+          const naturalH = image.naturalHeight / ratio;
+          if (!naturalW || !naturalH) return;
+          const scale = Math.min(1, canvas.offsetWidth / naturalW, canvas.offsetHeight / naturalH);
+          if (!pad.isEmpty?.()) return;
+          pad.fromDataURL(dataUrl, { width: naturalW * scale, height: naturalH * scale });
+        };
+        image.src = dataUrl;
+      });
+    };
+    restore();
+    window.addEventListener("resize", restore);
+    return () => window.removeEventListener("resize", restore);
+  }, [stepIndex]);
 
   const captureSignatures = () => ({
     ...formData,
@@ -1056,7 +1096,9 @@ export default function ReportInterventionBuilder({
   );
 
   const renderOperationsStep = () => (
-    <div className={`${formStyles.formStack} ${formStyles.formStackFill}`.trim()}>
+    <div
+      className={`${formStyles.formStack} ${formStyles.formStackFill} ${styles.opsStack}`.trim()}
+    >
       <div className={styles.opsMatColumns}>
         <section
           className={`${formStyles.sectionCard} ${formStyles.sectionCardFill} ${styles.opsMatPanel}`.trim()}
@@ -1219,18 +1261,21 @@ export default function ReportInterventionBuilder({
                       inputMode="numeric"
                       value={mov.qte || ""}
                       onChange={(e) => handleMovementChange(index, { qte: e.target.value })}
+                      placeholder={matCopy.qte}
                       aria-label={`${matCopy.qte} ${index + 1}`}
                     />
                     <input
                       className={styles.movementCellInput}
                       value={mov.reference || ""}
                       onChange={(e) => handleMovementChange(index, { reference: e.target.value })}
+                      placeholder={matCopy.reference}
                       aria-label={`${matCopy.reference} ${index + 1}`}
                     />
                     <input
                       className={styles.movementCellInput}
                       value={mov.serial || ""}
                       onChange={(e) => handleMovementChange(index, { serial: e.target.value })}
+                      placeholder={matCopy.serial}
                       aria-label={`${matCopy.serial} ${index + 1}`}
                     />
                     <button
@@ -1277,22 +1322,38 @@ export default function ReportInterventionBuilder({
         </section>
       </div>
 
-      <section className={formStyles.sectionCard}>
+      <section className={`${formStyles.sectionCard} ${styles.photoSection}`}>
         <header className={formStyles.sectionHead}>
           <div className={formStyles.sectionHeadRow}>
             <div style={{ minWidth: 0, flex: 1 }}>
               <h3 className={formStyles.sectionTitle}>{photosCopy.title}</h3>
               {photosCopy.hint ? <p className={formStyles.sectionHint}>{photosCopy.hint}</p> : null}
             </div>
-            <button
-              type="button"
-              className={formStyles.addBtn}
-              onClick={() => photoInputRef.current?.click()}
-              disabled={photos.length >= MAX_PHOTOS}
-            >
-              <Icon icon="mdi:camera-outline" aria-hidden />
-              {photosCopy.add}
-            </button>
+            <div className={styles.photoButtons}>
+              {canUseCamera ? (
+                <button
+                  type="button"
+                  className={`${formStyles.addBtn} ${styles.cameraBtn}`.trim()}
+                  onClick={() => cameraInputRef.current?.click()}
+                  disabled={photos.length >= MAX_PHOTOS}
+                >
+                  <Icon icon="mdi:camera-outline" aria-hidden />
+                  {photosCopy.takePhoto || photosCopy.add}
+                </button>
+              ) : null}
+              <button
+                type="button"
+                className={formStyles.addBtn}
+                onClick={() => photoInputRef.current?.click()}
+                disabled={photos.length >= MAX_PHOTOS}
+              >
+                <Icon
+                  icon={canUseCamera ? "mdi:image-multiple-outline" : "mdi:camera-outline"}
+                  aria-hidden
+                />
+                {photosCopy.add}
+              </button>
+            </div>
           </div>
         </header>
         <input
@@ -1302,6 +1363,16 @@ export default function ReportInterventionBuilder({
           multiple
           className={formStyles.srOnly}
           onChange={handlePhotoSelect}
+        />
+        <input
+          ref={cameraInputRef}
+          type="file"
+          accept="image/*"
+          capture="environment"
+          className={formStyles.srOnly}
+          onChange={handlePhotoSelect}
+          tabIndex={-1}
+          aria-hidden
         />
         {photos.length === 0 ? (
           <p className={formStyles.sectionHint}>{photosCopy.missing}</p>
@@ -1600,8 +1671,11 @@ export default function ReportInterventionBuilder({
             </div>
           </div>
 
-          <div className={shellStyles.layout}>
-            <aside className={shellStyles.stepNav} aria-label={pageCopy.wizard.stepNavAria}>
+          <div className={`${shellStyles.layout} ${styles.layout}`}>
+            <aside
+              className={`${shellStyles.stepNav} ${styles.stepNav}`}
+              aria-label={pageCopy.wizard.stepNavAria}
+            >
               {steps.map((label, index) => {
                 const isActive = index === stepIndex;
                 const isDone = index < stepIndex;
@@ -1628,7 +1702,7 @@ export default function ReportInterventionBuilder({
               })}
             </aside>
 
-            <section className={shellStyles.stepPanel}>
+            <section className={`${shellStyles.stepPanel} ${styles.stepPanel}`}>
               <div className={shellStyles.stepPanelHead}>
                 <h2 className={shellStyles.stepPanelTitle}>{currentStep}</h2>
                 <span className={shellStyles.stepPanelMeta}>
@@ -1641,7 +1715,7 @@ export default function ReportInterventionBuilder({
               </div>
 
               {stepIndex < 3 ? (
-                <div className={shellStyles.stepActions}>
+                <div className={`${shellStyles.stepActions} ${styles.stepActions}`}>
                   <button
                     type="button"
                     className={shellStyles.secondaryBtn}
@@ -1657,7 +1731,7 @@ export default function ReportInterventionBuilder({
                   </button>
                 </div>
               ) : (
-                <div className={shellStyles.stepActions}>
+                <div className={`${shellStyles.stepActions} ${styles.stepActions}`}>
                   <button type="button" className={shellStyles.secondaryBtn} onClick={onBack}>
                     {val.finish}
                   </button>

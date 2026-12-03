@@ -5,6 +5,18 @@
  */
 export const PATCH_NOTES = [
   {
+    version: "2.0.52",
+    date: "2026-12-03",
+    highlights: [
+      "Rapport d'intervention sur tablette : les étapes passent en barre en haut, le contenu défile d'un bloc sans sections qui se chevauchent, et les boutons Retour / Continuer restent visibles.",
+      "Opérations et matériel : en portrait, chaque ligne devient une carte lisible en entier (description, observations, statut en gros boutons). En paysage, tableaux pleine largeur avec des lignes plus hautes.",
+      "Photos : nouveau bouton « Prendre une photo » sur écran tactile, qui ouvre directement l'appareil photo. « Ajouter des photos » ouvre toujours la galerie.",
+      "Signatures : plus de perte à l'écran après une rotation de la tablette, l'ouverture du clavier ou un retour sur l'étape. Zone de signature plus grande.",
+      "Validation des rapports : sur écran étroit, l'aperçu défile et les boutons PDF / Enregistrer / Modifier restent en bas au lieu de sortir de l'écran.",
+      "Champs à 16 px sur tablette : l'iPad et Android ne zooment plus la page à la saisie.",
+    ],
+  },
+  {
     version: "2.0.51",
     date: "2026-12-03",
     highlights: [

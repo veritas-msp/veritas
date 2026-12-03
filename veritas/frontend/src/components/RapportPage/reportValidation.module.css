@@ -202,13 +202,39 @@
 }
 
 @media (max-width: 960px) {
+  /* L'aperçu défile, les actions restent visibles en bas (avant : poussées hors écran). */
   .validationLayout {
     grid-template-columns: 1fr;
+    grid-template-rows: minmax(0, 1fr) auto;
   }
 
   .actionsPanel {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 0.6rem;
+    padding: 0.8rem 1rem;
     border-left: none;
     border-top: 1px solid var(--msp-border-light, #e2e8f0);
+    overflow: visible;
+  }
+
+  .actionsTitle {
+    display: none;
+  }
+
+  .saveField {
+    flex: 1 1 100%;
+  }
+
+  .fieldInput {
+    min-height: 2.75rem;
+    font-size: 1rem;
+  }
+
+  .actionsPanel > button {
+    flex: 1 1 10rem;
+    min-height: 2.9rem;
   }
 }
 
