@@ -8447,6 +8447,64 @@ button.sidebarOptionIcon:hover {
 }
 
 /*
+ * Sourdine en responsive : le header s'empile et le badge « En sourdine » prenait une ligne
+ * à lui seul, en doublon du bandeau juste en dessous. On garde le bandeau, réduit à une
+ * ligne (titre, échéance, motif tronqué, bouton) ; l'explication reste sur grand écran.
+ */
+@media (max-width: 1200px) {
+  .enterpriseDetailPage .heroMuteBadge {
+    display: none;
+  }
+
+  .enterpriseDetailPage .heroMeta:not(:has(> :not(.heroMuteBadge))) {
+    display: none;
+  }
+
+  .muteBanner {
+    flex-wrap: nowrap;
+    gap: 0.5rem;
+    padding: 0.35rem 0.75rem 0.35rem 1rem;
+    white-space: nowrap;
+  }
+
+  .muteBannerTitle,
+  .muteBannerUntil {
+    flex-shrink: 0;
+  }
+
+  .muteBannerHint {
+    display: none;
+  }
+
+  .muteBannerReason {
+    flex: 1 1 auto;
+    max-width: none;
+  }
+
+  .muteBannerEnd {
+    flex-shrink: 0;
+    padding: 0.2rem 0.5rem;
+  }
+}
+
+@media (max-width: 640px) {
+  .muteBannerTitle {
+    display: none;
+  }
+
+  .muteBannerEnd {
+    padding: 0.25rem;
+    font-size: 0;
+    gap: 0;
+  }
+
+  .muteBannerEnd > svg {
+    width: 16px;
+    height: 16px;
+  }
+}
+
+/*
  * Colonne d'informations masquable : un onglet collé au bord droit de l'écran la plie
  * entièrement, le contenu prend alors toute la largeur (utile sur tablette).
  */

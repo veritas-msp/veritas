@@ -5,6 +5,13 @@
  */
 export const PATCH_NOTES = [
   {
+    version: "2.0.56",
+    date: "2026-12-03",
+    highlights: [
+      "Fiche entreprise en sourdine sur écran réduit : le badge « En sourdine » en double disparaît du header et le bandeau tient sur une seule ligne (échéance, motif, bouton « Réactiver »).",
+    ],
+  },
+  {
     version: "2.0.55",
     date: "2026-12-03",
     highlights: [

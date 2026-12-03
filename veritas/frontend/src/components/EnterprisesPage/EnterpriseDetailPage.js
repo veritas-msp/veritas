@@ -5323,6 +5323,7 @@ export default function ClientDetailPage({ onNavigate, clientData }) {
                   <button
                     type="button"
                     className={styles.muteBannerEnd}
+                    title={muteCopy.end || "Réactiver les alertes"}
                     onClick={handleUnmuteClient}
                     disabled={clientMute.busy}
                   >
