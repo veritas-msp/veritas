@@ -426,10 +426,12 @@ export function validateInterventionStep(stepIndex, data) {
       return operations.some((op) => String(op?.description || op?.label || "").trim());
     }
     case 2:
+      return true;
+    case 3:
       return (
         String(data.signatureClient || "").trim() && String(data.signaturePrestataire || "").trim()
       );
-    case 3:
+    case 4:
       return true;
     default:
       return true;
@@ -440,7 +442,7 @@ export function getInterventionStepValidationAlert(stepIndex, data, alerts) {
   if (validateInterventionStep(stepIndex, data)) return null;
   if (stepIndex === 0) return alerts.stepContext;
   if (stepIndex === 1) return alerts.stepOperations;
-  if (stepIndex === 2) {
+  if (stepIndex === 3) {
     if (!String(data.signaturePrestataire || "").trim()) return alerts.signatureTechRequired;
     if (!String(data.signatureClient || "").trim()) return alerts.signatureClientRequired;
     return alerts.signatureFields;

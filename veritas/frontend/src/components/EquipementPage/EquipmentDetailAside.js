@@ -168,6 +168,7 @@ export default function EquipmentDetailAside({
   alertsStatusLabel = "",
   variant = "full",
   fill = false,
+  drawer = null,
 }) {
   const s = enterpriseDetailStyles;
   const alertsTone =
@@ -654,8 +655,10 @@ export default function EquipmentDetailAside({
 
   return (
     <aside
-      className={`${s.asideStack} ${s.asidePanel}`}
+      id={drawer?.id}
+      className={`${s.asideStack} ${s.asidePanel} ${drawer?.className || ""}`.trim()}
       aria-label={aside.sidebarInfo || "Informations"}
+      hidden={drawer?.hidden || undefined}
     >
       <div className={s.rightSidebarContent}>
         {quickActionsSection}

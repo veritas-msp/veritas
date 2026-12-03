@@ -1206,6 +1206,30 @@
   min-height: 0;
 }
 
+.signaturesFill {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.signaturesFill .signatureGrid {
+  gap: 1.5rem;
+}
+
+/* Contexte : toujours deux champs par ligne pour gagner en hauteur (sauf téléphone). */
+@media (max-width: 900px) {
+  .builderMain .contextGrid,
+  .builderMain .dateRangeRow {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  .builderMain .contextGrid,
+  .builderMain .dateRangeRow {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
 .remarksFill {
   flex: 1 1 auto;
   min-height: 0;
@@ -1273,6 +1297,10 @@
   font-weight: 700;
   letter-spacing: 0.02em;
   border-left: 1px solid var(--msp-border-light, #e2e8f0);
+}
+
+.operationsHeadStatusWide {
+  grid-column: span 3;
 }
 
 .statusOk {
@@ -1690,14 +1718,18 @@
   .remarksFill,
   .remarksFill > :global(label),
   .builderMain .formBody :global([class*="sectionCardFill"]),
-  .builderMain .formBody :global([class*="formStackFill"]) {
-    flex: 0 0 auto;
+  .builderMain .formBody :global([class*="formStackFill"]),
+  .signaturesFill {
+    /* Grandit pour occuper toute la hauteur disponible, sans jamais rogner le contenu :
+       au-delà, c'est le corps du formulaire qui défile. */
+    flex: 1 0 auto;
     min-height: auto;
     height: auto;
   }
 
   .opsMatColumns {
-    grid-template-rows: none;
+    display: flex;
+    flex-direction: column;
     gap: 1.75rem;
   }
 
@@ -1748,7 +1780,7 @@
   }
 
   .signatureCanvas {
-    height: 200px;
+    height: 260px;
     touch-action: none;
   }
 
@@ -1898,5 +1930,119 @@
 
   :global(html.dark) .tableScroll {
     background: transparent;
+  }
+}
+
+/*
+ * Boutons de statut (OK / En attente / KO, dépôt / récupération) : un choix actif est
+ * franchement coloré, y compris en mode sombre où la règle de fond du thème écrasait
+ * la couleur active (le choix semblait ne pas se faire). Icône seule dans le tableau
+ * étroit, icône + libellé dès qu'il y a de la place (tablette).
+ */
+.statusBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  font-style: normal;
+  transition:
+    background-color 0.15s ease,
+    color 0.15s ease;
+}
+
+.statusBtn > svg {
+  flex: 0 0 auto;
+  font-size: 1.05rem;
+}
+
+.operationsRow .statusBtnLabel {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+:global(html) .statusBtn.statusBtnActiveOk,
+:global(html) .statusBtn.statusBtnActivePending,
+:global(html) .statusBtn.statusBtnActivePb {
+  color: #fff;
+}
+
+:global(html) .statusBtn.statusBtnActiveOk {
+  background: #16a34a;
+}
+
+:global(html) .statusBtn.statusBtnActivePending {
+  background: #d97706;
+}
+
+:global(html) .statusBtn.statusBtnActivePb {
+  background: #dc2626;
+}
+
+@media (hover: hover) {
+  :global(html) .statusBtn.statusBtnActiveOk:hover {
+    background: #15803d;
+  }
+
+  :global(html) .statusBtn.statusBtnActivePending:hover {
+    background: #b45309;
+  }
+
+  :global(html) .statusBtn.statusBtnActivePb:hover {
+    background: #b91c1c;
+  }
+}
+
+/* Écran tactile : pas d'état « survol » collant après un toucher. */
+@media (hover: none) {
+  .statusBtn:hover:not([aria-pressed="true"]) {
+    background: var(--msp-surface, #fff);
+  }
+}
+
+/*
+ * Tablette : « Opérations réalisées » et « Gestion du matériel » ne sont plus côte à
+ * côte mais l'une sous l'autre, chacune sur toute la largeur. Les statuts affichent
+ * leur libellé en clair.
+ */
+@media (max-width: 1100px), (hover: none) and (pointer: coarse) {
+  .opsMatColumns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .operationsHead,
+  .operationsRow {
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) repeat(3, 7.25rem) 3rem;
+  }
+
+  .materialTableHead,
+  .materialRow {
+    grid-template-columns: 5rem minmax(0, 1fr) minmax(0, 1fr) 7.5rem 8.5rem 3rem;
+  }
+
+  .operationsRow .statusBtnLabel {
+    position: static;
+    width: auto;
+    height: auto;
+    overflow: visible;
+    clip: auto;
+  }
+
+  .statusBtn {
+    font-size: 0.82rem;
+    font-weight: 600;
+  }
+}
+
+@media (max-width: 900px) {
+  .operationsRow {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) 3rem;
+  }
+
+  .materialRow {
+    grid-template-columns: 5.5rem minmax(0, 1fr) minmax(0, 1fr) 3rem;
   }
 }

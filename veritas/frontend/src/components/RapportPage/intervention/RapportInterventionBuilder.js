@@ -72,6 +72,10 @@ function resolveAbsoluteUrl(pathOrUrl) {
   }
 }
 
+// Étapes : 0 contexte, 1 opérations, 2 remarques, 3 signatures, 4 validation.
+const SIGNATURE_STEP = 3;
+const SIGNOFF_STEP = 4;
+
 function Field({ label, hint, children, full = false, required = false }) {
   return (
     <label className={`${formStyles.field} ${full ? formStyles.formGridFull : ""}`.trim()}>
@@ -236,7 +240,7 @@ export default function ReportInterventionBuilder({
       saveNameInitializedRef.current = true;
       return;
     }
-    if (stepIndex === 3 && !saveNameInitializedRef.current && !documentId) {
+    if (stepIndex === SIGNOFF_STEP && !saveNameInitializedRef.current && !documentId) {
       saveNameInitializedRef.current = true;
       setSaveName(
         buildDefaultSaveName(clientLabel, interventionCopy, {
@@ -247,7 +251,7 @@ export default function ReportInterventionBuilder({
   }, [stepIndex, clientLabel, documentName, documentId, interventionCopy]);
 
   useEffect(() => {
-    if (stepIndex !== 2 && stepIndex !== 3) return;
+    if (stepIndex !== SIGNATURE_STEP && stepIndex !== SIGNOFF_STEP) return;
     setFormData((prev) => ({
       ...prev,
       signatureDate: prev.signatureDate || new Date().toISOString().split("T")[0],
@@ -256,7 +260,7 @@ export default function ReportInterventionBuilder({
   }, [stepIndex]);
 
   useEffect(() => {
-    if (stepIndex !== 3) return undefined;
+    if (stepIndex !== SIGNOFF_STEP) return undefined;
     let cancelled = false;
     fetchMonitoringDocuments()
       .then((docs) => {
@@ -429,7 +433,7 @@ export default function ReportInterventionBuilder({
   // tablette, clavier virtuel) ou quand on revient sur l'étape : on redessine la
   // signature déjà enregistrée, sans la déformer.
   useEffect(() => {
-    if (stepIndex !== 2) return undefined;
+    if (stepIndex !== SIGNATURE_STEP) return undefined;
     const restore = () => {
       const data = formDataRef.current || {};
       [
@@ -479,8 +483,8 @@ export default function ReportInterventionBuilder({
     interventionCopy.alerts.stepReport;
 
   const goNext = () => {
-    const payload = stepIndex === 2 ? captureSignatures() : formData;
-    if (stepIndex === 2) setFormData(payload);
+    const payload = stepIndex === SIGNATURE_STEP ? captureSignatures() : formData;
+    if (stepIndex === SIGNATURE_STEP) setFormData(payload);
     if (!validateInterventionStep(stepIndex, payload)) {
       toast.error(getStepAlert(stepIndex, payload));
       return;
@@ -741,7 +745,7 @@ export default function ReportInterventionBuilder({
 
   const handleDownloadPdf = async () => {
     const payload = captureSignatures();
-    if (!validateInterventionStep(2, payload)) {
+    if (!validateInterventionStep(SIGNATURE_STEP, payload)) {
       toast.error(getStepAlert(2, payload));
       return;
     }
@@ -871,7 +875,7 @@ export default function ReportInterventionBuilder({
       return;
     }
     const payload = captureSignatures();
-    if (!validateInterventionStep(2, payload)) {
+    if (!validateInterventionStep(SIGNATURE_STEP, payload)) {
       toast.error(getStepAlert(2, payload));
       return;
     }
@@ -909,7 +913,7 @@ export default function ReportInterventionBuilder({
         <header className={formStyles.sectionHead}>
           <h3 className={formStyles.sectionTitle}>{ctx.sectionClient}</h3>
         </header>
-        <div className={formStyles.formGrid}>
+        <div className={`${formStyles.formGrid} ${styles.contextGrid}`}>
           <Field label={ctx.numeroClient}>
             <input
               className={formStyles.fieldInput}
@@ -948,7 +952,7 @@ export default function ReportInterventionBuilder({
         <header className={formStyles.sectionHead}>
           <h3 className={formStyles.sectionTitle}>{ctx.sectionDetails}</h3>
         </header>
-        <div className={formStyles.formGrid}>
+        <div className={`${formStyles.formGrid} ${styles.contextGrid}`}>
           <Field label={ctx.technicien} required>
             <input
               className={formStyles.fieldInput}
@@ -957,7 +961,7 @@ export default function ReportInterventionBuilder({
               onChange={handleChange}
             />
           </Field>
-          <Field label={ctx.numeroTicket} hint={ctx.ticketPickerHint} full>
+          <Field label={ctx.numeroTicket} hint={ctx.ticketPickerHint}>
             <div className={formStyles.ticketPickWrap} ref={ticketPickerRef}>
               <div
                 ref={ticketAnchorRef}
@@ -1130,25 +1134,10 @@ export default function ReportInterventionBuilder({
                   {opsCopy.observations}
                 </span>
                 <span
-                  className={`${styles.operationsHeadStatus} ${styles.statusOk}`}
+                  className={`${styles.operationsHeadStatus} ${styles.operationsHeadStatusWide}`}
                   role="columnheader"
-                  title={opsCopy.statusOk}
                 >
-                  OK
-                </span>
-                <span
-                  className={styles.operationsHeadStatus}
-                  role="columnheader"
-                  title={opsCopy.statusPending}
-                >
-                  ANL
-                </span>
-                <span
-                  className={`${styles.operationsHeadStatus} ${styles.statusPb}`}
-                  role="columnheader"
-                  title={opsCopy.statusKo}
-                >
-                  KO
+                  {opsCopy.status}
                 </span>
                 <span className={styles.operationsHeadStatus} role="columnheader" aria-hidden>
                   {" "}
@@ -1178,9 +1167,24 @@ export default function ReportInterventionBuilder({
                       aria-label={`${opsCopy.observations} ${index + 1}`}
                     />
                     {[
-                      { value: "ok", activeClass: styles.statusBtnActiveOk },
-                      { value: "pending", activeClass: styles.statusBtnActivePending },
-                      { value: "ko", activeClass: styles.statusBtnActivePb },
+                      {
+                        value: "ok",
+                        icon: "mdi:check-bold",
+                        label: opsCopy.statusOk,
+                        activeClass: styles.statusBtnActiveOk,
+                      },
+                      {
+                        value: "pending",
+                        icon: "mdi:clock-outline",
+                        label: opsCopy.statusPending,
+                        activeClass: styles.statusBtnActivePending,
+                      },
+                      {
+                        value: "ko",
+                        icon: "mdi:close-thick",
+                        label: opsCopy.statusKo,
+                        activeClass: styles.statusBtnActivePb,
+                      },
                     ].map((option) => (
                       <button
                         key={option.value}
@@ -1189,20 +1193,15 @@ export default function ReportInterventionBuilder({
                           op.status === option.value ? option.activeClass : ""
                         }`.trim()}
                         aria-pressed={op.status === option.value}
-                        aria-label={
-                          option.value === "ok"
-                            ? opsCopy.statusOk
-                            : option.value === "pending"
-                              ? opsCopy.statusPending
-                              : opsCopy.statusKo
-                        }
+                        title={option.label}
                         onClick={() =>
                           handleOperationChange(index, {
                             status: op.status === option.value ? "" : option.value,
                           })
                         }
                       >
-                        {option.value === "ok" ? "OK" : option.value === "pending" ? "ANL" : "KO"}
+                        <Icon icon={option.icon} aria-hidden />
+                        <span className={styles.statusBtnLabel}>{option.label}</span>
                       </button>
                     ))}
                     <button
@@ -1419,7 +1418,17 @@ export default function ReportInterventionBuilder({
             placeholder={rem.reservesPlaceholder}
           />
         </Field>
+      </section>
+    </div>
+  );
 
+  // Signatures : étape à part entre les remarques et la validation, avec de la place pour
+  // signer au doigt.
+  const renderSignaturesStep = () => (
+    <div className={`${formStyles.formStack} ${formStyles.formStackFill}`.trim()}>
+      <section
+        className={`${formStyles.sectionCard} ${formStyles.sectionCardFill} ${styles.signaturesFill}`.trim()}
+      >
         <div className={formStyles.softPanel}>
           <p className={formStyles.softPanelHint}>{rem.certifyHint}</p>
         </div>
@@ -1649,6 +1658,7 @@ export default function ReportInterventionBuilder({
     if (stepIndex === 0) return renderContextStep();
     if (stepIndex === 1) return renderOperationsStep();
     if (stepIndex === 2) return renderRemarksStep();
+    if (stepIndex === SIGNATURE_STEP) return renderSignaturesStep();
     return renderValidationStep();
   };
 
@@ -1710,11 +1720,11 @@ export default function ReportInterventionBuilder({
                 </span>
               </div>
 
-              <div className={stepIndex === 3 ? styles.validationBody : styles.formBody}>
+              <div className={stepIndex === SIGNOFF_STEP ? styles.validationBody : styles.formBody}>
                 {renderStepContent()}
               </div>
 
-              {stepIndex < 3 ? (
+              {stepIndex < SIGNOFF_STEP ? (
                 <div className={`${shellStyles.stepActions} ${styles.stepActions}`}>
                   <button
                     type="button"

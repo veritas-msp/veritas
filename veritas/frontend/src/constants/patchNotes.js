@@ -5,6 +5,17 @@
  */
 export const PATCH_NOTES = [
   {
+    version: "2.0.61",
+    date: "2026-12-03",
+    highlights: [
+      "Rapport d'intervention sur tablette : « Opérations réalisées » et « Gestion du matériel » sont l'une sous l'autre, sur toute la largeur, et chaque section occupe toute la hauteur disponible.",
+      "Statuts des opérations simplifiés : « OK », « En attente » (ex-« ANL ») et « KO » avec icône ; le choix actif est franchement coloré, y compris en mode sombre où il ne s'affichait pas.",
+      "Contexte : le numéro de ticket est à côté du technicien, deux champs par ligne.",
+      "Les signatures ont leur propre étape, entre « Remarques » et « Validation », avec des zones de signature plus grandes.",
+      "Fiche matériel sur tablette : la colonne d'informations devient un tiroir pliable à droite, comme sur les fiches entreprise et contact.",
+    ],
+  },
+  {
     version: "2.0.60",
     date: "2026-12-03",
     highlights: [

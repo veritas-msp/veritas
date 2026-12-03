@@ -65,6 +65,7 @@ import EquipmentDetailSpecsPanel from "./EquipmentDetailSpecsPanel";
 import EquipmentAlertsGlance from "./EquipmentAlertsGlance";
 import EquipmentOverviewDashboard from "./EquipmentOverviewDashboard";
 import EquipmentDetailAside from "./EquipmentDetailAside";
+import { InfoAsideToggle, useInfoAside } from "../EnterprisesPage/InfoAside";
 import { EnterpriseOverviewTabButton } from "../EnterprisesPage/EnterpriseFinderTabIcon";
 import {
   UiKitScrollFadeShell,
@@ -189,6 +190,8 @@ export default function EquipmentDetailPage({
     if (!resolvedEquipmentId) return null;
     return getDetailCache(DETAIL_CACHE_NS.equipment, resolvedEquipmentId);
   }, [resolvedEquipmentId]);
+  // Colonne d'informations : masquable sur grand écran, tiroir à droite sur tablette.
+  const infoAside = useInfoAside("veritas.equipmentDetail.infoPanelHidden");
   const [checkmkMappingModal, setCheckmkMappingModal] = useState(false);
   const [checkmkDebugModal, setCheckmkDebugModal] = useState(false);
   const [checkmkData, setCheckmkData] = useState(() => initialEquipmentCache?.checkmkData ?? null);
@@ -2699,7 +2702,10 @@ export default function EquipmentDetailPage({
       <div
         className={`${enterpriseDetailStyles.pageBody} ${enterpriseDetailStyles.pageBodyFill} ${styles.shell}`.trim()}
       >
-        <div className={`${enterpriseDetailStyles.pageGrid} ${styles.pageGridEquip}`.trim()}>
+        <div
+          className={`${enterpriseDetailStyles.pageGrid} ${styles.pageGridEquip} ${infoAside.gridClassName}`.trim()}
+        >
+          <InfoAsideToggle aside={infoAside} controls="equipment-info-panel" />
           <div
             className={`${enterpriseDetailStyles.mainColumn} ${enterpriseDetailStyles.mainColumnEquipmentFill} ${enterpriseDetailStyles.mainColumnFinder} ${styles.mainColumnEquip}`.trim()}
           >
@@ -3395,6 +3401,11 @@ export default function EquipmentDetailPage({
           </div>
 
           <EquipmentDetailAside
+            drawer={{
+              id: "equipment-info-panel",
+              className: infoAside.asideClassName,
+              hidden: infoAside.hidden,
+            }}
             equipment={equipmentWithRmmLive || equipment}
             formData={formData}
             clientSites={clientSites}

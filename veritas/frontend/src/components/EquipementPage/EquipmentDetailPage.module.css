@@ -6173,8 +6173,14 @@
   .equipmentDetailPage.equipmentDetailPage .mainContent > .historyTabLayout,
   .equipmentDetailPage.equipmentDetailPage .mainContent > .ficheOnlyStack,
   .equipmentDetailPage.equipmentDetailPage .mainContent > .ficheLayout,
-  .equipmentDetailPage.equipmentDetailPage .mainContent > .contentFadeUp > :global([class*="panel"]),
-  .equipmentDetailPage.equipmentDetailPage .mainContent > .contentFadeUp > :global([class*="RmmMonitoring"]),
+  .equipmentDetailPage.equipmentDetailPage
+    .mainContent
+    > .contentFadeUp
+    > :global([class*="panel"]),
+  .equipmentDetailPage.equipmentDetailPage
+    .mainContent
+    > .contentFadeUp
+    > :global([class*="RmmMonitoring"]),
   .equipmentDetailPage.equipmentDetailPage .mainContent > .contentFadeUp > :global([class*="root"]),
   .equipmentDetailPage.equipmentDetailPage .mainContent > .contentFadeUp > .dashboardSplit,
   .equipmentDetailPage.equipmentDetailPage .mainContent > .contentFadeUp > .activityStack,
@@ -6218,5 +6224,50 @@
     height: auto;
     max-height: none;
     overflow: visible;
+  }
+}
+
+/*
+ * Tablette (≤ 1200 px) : comme les fiches entreprise et contact, la colonne d'informations
+ * devient un tiroir à droite (InfoAside). La fiche reprend toute la largeur et toute la
+ * hauteur ; ce sont ses sections qui défilent, plus la page.
+ */
+@media (max-width: 1200px) {
+  .equipmentDetailPage.equipmentDetailPage .pageGridEquip {
+    flex: 1 1 auto;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr);
+    height: 100%;
+    min-height: 0;
+  }
+
+  .equipmentDetailPage.equipmentDetailPage .shell.shell {
+    overflow: hidden;
+  }
+
+  .equipmentDetailPage.equipmentDetailPage .shell .mainColumnEquip.mainColumnEquip {
+    height: 100%;
+    min-height: 0;
+    max-height: none;
+  }
+
+  .equipmentDetailPage.equipmentDetailPage .pageGridEquip > :global([class*="asideDrawer"]) {
+    /* !important : une règle plus haut force la colonne en « sticky » sur cette fiche. */
+    position: fixed !important;
+    top: 0 !important;
+    right: 0;
+    bottom: 0;
+    align-self: stretch !important;
+    height: auto !important;
+    max-height: none !important;
+    overflow-x: hidden;
+    overflow-y: auto;
+  }
+
+  :global(.withTabs)
+    .equipmentDetailPage.equipmentDetailPage
+    .pageGridEquip
+    > :global([class*="asideDrawer"]) {
+    top: var(--tabs-bar-height, 36px) !important;
   }
 }
