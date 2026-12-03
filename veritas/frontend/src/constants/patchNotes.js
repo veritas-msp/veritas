@@ -5,6 +5,53 @@
  */
 export const PATCH_NOTES = [
   {
+    version: "2.0.55",
+    date: "2026-12-03",
+    highlights: [
+      "Centre de supervision : le bouton « En pause » affiche un plot de maintenance, comme sur la fiche équipement.",
+      "Même icône pour l'action « Mettre en pause » d'une alerte et dans la fenêtre de mise en pause.",
+    ],
+  },
+  {
+    version: "2.0.54",
+    date: "2026-12-03",
+    highlights: [
+      "Fiche équipement en tablette portrait : chaque onglet défile au doigt au lieu d'être coupé (Informations matériel, Activité, Agent RMM, Supervision…).",
+      "Onglet Activité : la liste des événements liés garde une hauteur utilisable sous les statistiques.",
+      "La colonne d'infos (notes, actions) n'est plus écrasée sous le contenu : la page défile jusqu'à elle.",
+    ],
+  },
+  {
+    version: "2.0.53",
+    date: "2026-12-03",
+    highlights: [
+      "Analyse d'impact et cartographie : les éléments en haute disponibilité sont toujours reliés, avec des points qui circulent du principal vers le secondaire, dans la couleur de la paire.",
+      "Le lien HA est tracé en ligne droite entre les deux éléments, quelle que soit leur position, et n'est pas enregistré dans la carte.",
+      "« Liaisons proposées » ne suggère plus de relier les paires HA, puisque le lien est désormais automatique.",
+    ],
+  },
+  {
+    version: "2.0.52",
+    date: "2026-12-03",
+    highlights: [
+      "Rapport d'intervention sur tablette : les étapes passent en barre en haut, le contenu défile d'un bloc sans sections qui se chevauchent, et les boutons Retour / Continuer restent visibles.",
+      "Opérations et matériel : en portrait, chaque ligne devient une carte lisible en entier (description, observations, statut en gros boutons). En paysage, tableaux pleine largeur avec des lignes plus hautes.",
+      "Photos : nouveau bouton « Prendre une photo » sur écran tactile, qui ouvre directement l'appareil photo. « Ajouter des photos » ouvre toujours la galerie.",
+      "Signatures : plus de perte à l'écran après une rotation de la tablette, l'ouverture du clavier ou un retour sur l'étape. Zone de signature plus grande.",
+      "Validation des rapports : sur écran étroit, l'aperçu défile et les boutons PDF / Enregistrer / Modifier restent en bas au lieu de sortir de l'écran.",
+      "Champs à 16 px sur tablette : l'iPad et Android ne zooment plus la page à la saisie.",
+    ],
+  },
+  {
+    version: "2.0.51",
+    date: "2026-12-03",
+    highlights: [
+      "Fiche entreprise : un onglet sur le bord droit de l'écran masque ou affiche la colonne d'informations (contrat, sites, contacts…), pour donner toute la largeur au contenu. Le choix est mémorisé.",
+      "Cartographie et analyse d'impact sur tablette : glisser au doigt déplace la carte et pincer zoome, sans touche Ctrl. À la souris, la sélection au lasso reste inchangée.",
+      "Skins Olive, Miami et XP : les squelettes de chargement (accueil, synchro Microsoft 365, signets) prennent les gris du thème au lieu du blanc ou du bleu classique.",
+    ],
+  },
+  {
     version: "2.0.50",
     date: "2026-12-01",
     highlights: [

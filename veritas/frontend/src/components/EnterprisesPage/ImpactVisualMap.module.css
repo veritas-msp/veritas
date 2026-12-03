@@ -141,9 +141,27 @@
   stroke-dasharray: 5 4;
 }
 
+.linkHaTrack {
+  stroke-opacity: 0.28;
+}
+
+/* Paquets qui circulent du principal vers le secondaire (réplication HA). */
 .linkHa {
   stroke-linecap: round;
-  stroke-dasharray: 1 7;
+  stroke-dasharray: 2 10;
+  animation: impactHaFlow 0.9s linear infinite;
+}
+
+@keyframes impactHaFlow {
+  to {
+    stroke-dashoffset: -24;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .linkHa {
+    animation: none;
+  }
 }
 
 .dim {

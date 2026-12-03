@@ -6161,3 +6161,62 @@
     transition: none !important;
   }
 }
+
+/* Tablette portrait / petits écrans : le menu des sections passe au-dessus du contenu,
+   qui n'a plus toute la hauteur. Chaque onglet défile alors au doigt au lieu d'être coupé
+   (classe doublée : doit battre les règles « fill » d'ici et d'EnterpriseDetailPage qui imposent overflow: hidden). */
+@media (max-width: 900px), (max-width: 1100px) and (orientation: portrait) {
+  .equipmentDetailPage.equipmentDetailPage .mainContent > :global([class*="panel"]),
+  .equipmentDetailPage.equipmentDetailPage .mainContent > .dashboardSplit,
+  .equipmentDetailPage.equipmentDetailPage .mainContent > .activityStack,
+  .equipmentDetailPage.equipmentDetailPage .mainContent > .supervisionStack,
+  .equipmentDetailPage.equipmentDetailPage .mainContent > .historyTabLayout,
+  .equipmentDetailPage.equipmentDetailPage .mainContent > .ficheOnlyStack,
+  .equipmentDetailPage.equipmentDetailPage .mainContent > .ficheLayout,
+  .equipmentDetailPage.equipmentDetailPage .mainContent > .contentFadeUp > :global([class*="panel"]),
+  .equipmentDetailPage.equipmentDetailPage .mainContent > .contentFadeUp > :global([class*="RmmMonitoring"]),
+  .equipmentDetailPage.equipmentDetailPage .mainContent > .contentFadeUp > :global([class*="root"]),
+  .equipmentDetailPage.equipmentDetailPage .mainContent > .contentFadeUp > .dashboardSplit,
+  .equipmentDetailPage.equipmentDetailPage .mainContent > .contentFadeUp > .activityStack,
+  .equipmentDetailPage.equipmentDetailPage .mainContent > .contentFadeUp > .supervisionStack,
+  .equipmentDetailPage.equipmentDetailPage .mainContent > .contentFadeUp > .ficheLayout,
+  .equipmentDetailPage.equipmentDetailPage .mainContent > .contentFadeUp > .historyTabLayout,
+  .equipmentDetailPage.equipmentDetailPage .ficheLayout .ficheMainRow {
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+    touch-action: pan-y;
+  }
+
+  /* Activité : statistiques puis événements l'un sous l'autre, la carte défile ;
+     la liste d'événements garde une hauteur utilisable et défile elle-même. */
+  .equipmentDetailPage.equipmentDetailPage .activityUnifiedCard {
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .equipmentDetailPage.equipmentDetailPage .activityUnifiedCard > .activityEventsSection {
+    flex: 0 0 auto;
+    height: min(70dvh, 34rem);
+    min-height: 20rem;
+  }
+
+  /* Colonne d'infos empilée sous l'onglet : elle prend sa hauteur naturelle et la page
+     défile jusqu'à elle, au lieu d'être écrasée dans le reste de la hauteur d'écran. */
+  .equipmentDetailPage.equipmentDetailPage .pageGridEquip {
+    flex: 0 0 auto;
+    height: auto;
+    max-height: none;
+    grid-template-rows: auto auto;
+  }
+
+  .equipmentDetailPage.equipmentDetailPage .pageGridEquip > :global([class*="asideStack"]) {
+    position: static;
+    height: auto;
+    max-height: none;
+    overflow: visible;
+  }
+}

@@ -162,7 +162,7 @@ export default function SupervisionPauseModal({ open, item, busy = false, onConf
         <header className={formStyles.header}>
           <div className={formStyles.headerMain}>
             <div className={formStyles.headerIconWrap} aria-hidden>
-              <Icon icon="mdi:pause-circle-outline" width={22} height={22} />
+              <Icon icon="mdi:traffic-cone" width={22} height={22} />
             </div>
             <div className={formStyles.headerText}>
               <p className={formStyles.eyebrow}>{t.eyebrow}</p>
@@ -303,7 +303,7 @@ export default function SupervisionPauseModal({ open, item, busy = false, onConf
                   </>
                 ) : (
                   <>
-                    <Icon icon="mdi:pause" aria-hidden />
+                    <Icon icon="mdi:traffic-cone" aria-hidden />
                     {t.confirm}
                   </>
                 )}

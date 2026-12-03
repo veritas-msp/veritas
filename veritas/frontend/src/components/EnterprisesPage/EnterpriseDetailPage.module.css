@@ -8445,3 +8445,63 @@ button.sidebarOptionIcon:hover {
   border-color: rgba(251, 146, 60, 0.55);
   color: #fdba74;
 }
+
+/*
+ * Colonne d'informations masquable : un onglet collé au bord droit de l'écran la plie
+ * entièrement, le contenu prend alors toute la largeur (utile sur tablette).
+ */
+.pageGrid.pageGridAsideHidden {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.asideStack[hidden],
+.asidePanel[hidden] {
+  display: none !important;
+}
+
+.asideToggle {
+  position: fixed;
+  top: 50%;
+  right: 0;
+  z-index: 40;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.5rem;
+  height: 3.5rem;
+  padding: 0;
+  transform: translateY(-50%);
+  border: 1px solid var(--msp-border, #e2e8f0);
+  border-right: none;
+  border-radius: 10px 0 0 10px;
+  background: var(--msp-surface, #fff);
+  color: var(--msp-muted, #64748b);
+  box-shadow: -2px 4px 14px rgba(15, 28, 46, 0.12);
+  cursor: pointer;
+  font-size: 1.15rem;
+  transition:
+    width 0.15s ease,
+    color 0.15s ease,
+    background-color 0.15s ease;
+}
+
+.asideToggle:hover,
+.asideToggle:focus-visible {
+  width: 1.85rem;
+  color: var(--msp-accent, #2563eb);
+}
+
+.asideToggle:focus-visible {
+  outline: 2px solid var(--msp-accent, #2563eb);
+  outline-offset: 2px;
+}
+
+.asideToggleCollapsed {
+  color: var(--msp-accent, #2563eb);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .asideToggle {
+    transition: none;
+  }
+}

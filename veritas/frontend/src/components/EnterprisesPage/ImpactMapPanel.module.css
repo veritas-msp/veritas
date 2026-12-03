@@ -231,6 +231,26 @@
   stroke-dasharray: 5 4;
 }
 
+/* Lien HA : des paquets qui circulent du principal vers le secondaire (réplication). */
+.canvas :global(.react-flow__edge.impactEdgeHa path.react-flow__edge-path) {
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-dasharray: 2 9;
+  animation: impactHaFlow 0.9s linear infinite;
+}
+
+@keyframes impactHaFlow {
+  to {
+    stroke-dashoffset: -22;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .canvas :global(.react-flow__edge.impactEdgeHa path.react-flow__edge-path) {
+    animation: none;
+  }
+}
+
 .canvas :global(.react-flow__attribution) {
   display: none;
 }

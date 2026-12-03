@@ -3,6 +3,7 @@ import { Icon } from "@iconify/react";
 import { interpolate } from "../../i18n/translate";
 import { classifyNetworkLink, isRoutingNodeType, resolveImpactIcon } from "./impactMapModel";
 import styles from "./ImpactVisualMap.module.css";
+import useTouchOnlyPointer from "./useTouchOnlyPointer";
 
 const FAMILY_COLOR = {
   Internet: "#38bdf8",
@@ -374,6 +375,8 @@ export default function ImpactVisualMap({
   const [selectedIds, setSelectedIds] = useState(() => new Set());
   const [marquee, setMarquee] = useState(null);
   const [panKey, setPanKey] = useState(false);
+  const touchesRef = useRef(new Map());
+  const touchOnly = useTouchOnlyPointer();
   const [view, setView] = useState({ x: 40, y: 40, zoom: 1 });
   selectedRef.current = selectedIds;
   const model = useMemo(() => buildModel(nodes, edges), [edges, nodes]);
@@ -486,8 +489,38 @@ export default function ImpactVisualMap({
     families.push({ label, color: familyColor(node.data?.nodeType) });
   });
 
+  // Au doigt (tablette), pas de touche Ctrl : glisser sur le fond déplace la carte et
+  // pincer à deux doigts zoome. La souris garde la sélection au lasso.
+  const startTouchPan = (touch) => {
+    dragRef.current = { kind: "pan", x: touch.x, y: touch.y, view, touch: true, moved: false };
+  };
+
+  const startPinch = () => {
+    const [a, b] = [...touchesRef.current.values()];
+    const viewport = viewportRef.current;
+    if (!a || !b || !viewport) return;
+    const bounds = viewport.getBoundingClientRect();
+    const midX = (a.x + b.x) / 2 - bounds.left;
+    const midY = (a.y + b.y) / 2 - bounds.top;
+    dragRef.current = {
+      kind: "pinch",
+      dist: Math.max(1, Math.hypot(a.x - b.x, a.y - b.y)),
+      view,
+      worldX: (midX - view.x) / view.zoom,
+      worldY: (midY - view.y) / view.zoom,
+    };
+    setMarquee(null);
+  };
+
   const onPointerDown = (event) => {
     if (event.button !== 0) return;
+    if (event.pointerType === "touch") {
+      touchesRef.current.set(event.pointerId, { x: event.clientX, y: event.clientY });
+      event.currentTarget.setPointerCapture(event.pointerId);
+      if (touchesRef.current.size >= 2) startPinch();
+      else startTouchPan({ x: event.clientX, y: event.clientY });
+      return;
+    }
     if (event.ctrlKey) {
       dragRef.current = { kind: "pan", x: event.clientX, y: event.clientY, view };
       event.currentTarget.setPointerCapture(event.pointerId);
@@ -510,9 +543,28 @@ export default function ImpactVisualMap({
   };
 
   const onPointerMove = (event) => {
+    if (event.pointerType === "touch" && touchesRef.current.has(event.pointerId)) {
+      touchesRef.current.set(event.pointerId, { x: event.clientX, y: event.clientY });
+    }
     const drag = dragRef.current;
     if (!drag) return;
+    if (drag.kind === "pinch") {
+      const [a, b] = [...touchesRef.current.values()];
+      const viewport = viewportRef.current;
+      if (!a || !b || !viewport) return;
+      const bounds = viewport.getBoundingClientRect();
+      const midX = (a.x + b.x) / 2 - bounds.left;
+      const midY = (a.y + b.y) / 2 - bounds.top;
+      const ratio = Math.hypot(a.x - b.x, a.y - b.y) / drag.dist;
+      const zoom = Math.max(0.35, Math.min(2.2, drag.view.zoom * ratio));
+      setView({ zoom, x: midX - drag.worldX * zoom, y: midY - drag.worldY * zoom });
+      return;
+    }
     if (drag.kind === "pan") {
+      if (drag.touch && event.pointerId !== undefined && !touchesRef.current.has(event.pointerId)) {
+        return;
+      }
+      if (Math.hypot(event.clientX - drag.x, event.clientY - drag.y) > 6) drag.moved = true;
       setView({
         ...drag.view,
         x: drag.view.x + event.clientX - drag.x,
@@ -534,7 +586,27 @@ export default function ImpactVisualMap({
     setMarquee(rect);
   };
 
-  const onPointerUp = () => {
+  const onPointerUp = (event) => {
+    if (event?.pointerType === "touch") {
+      touchesRef.current.delete(event.pointerId);
+      const drag = dragRef.current;
+      if (drag?.kind === "pinch") {
+        // Un doigt reste posé : on reprend le déplacement depuis lui.
+        const [rest] = [...touchesRef.current.values()];
+        dragRef.current = null;
+        if (rest) {
+          dragRef.current = { kind: "pan", x: rest.x, y: rest.y, view, touch: true, moved: true };
+        }
+        return;
+      }
+      dragRef.current = null;
+      // Un simple toucher sur le fond désélectionne, comme un clic.
+      if (drag?.kind === "pan" && !drag.moved) {
+        setSelectedIds(new Set());
+        setFocusId("");
+      }
+      return;
+    }
     const drag = dragRef.current;
     dragRef.current = null;
     if (drag?.kind !== "select") return;
@@ -641,6 +713,7 @@ export default function ImpactVisualMap({
           onPointerDown={onPointerDown}
           onPointerMove={onPointerMove}
           onPointerUp={onPointerUp}
+          onPointerCancel={onPointerUp}
         >
           <div
             className={styles.world}
@@ -675,19 +748,43 @@ export default function ImpactVisualMap({
                 const b = byId.get(link.target);
                 if (!a || !b) return null;
                 const dim = focusLinks && !focusLinks.has(link.id);
-                const paint = link.ha
-                  ? { stroke: link.color || "#2dd4bf", strokeWidth: 2.4, strokeDasharray: "1 7" }
-                  : link.separated
-                    ? { stroke: "#fbbf24", strokeWidth: 1.7, strokeDasharray: "5 4" }
-                    : { stroke: "#7dd3fc", strokeWidth: 1.7 };
+                if (link.ha) {
+                  // Lien HA : trait de fond discret + paquets qui circulent du principal
+                  // vers le secondaire (réplication).
+                  const d = `M ${a.x} ${a.y} L ${b.x} ${b.y}`;
+                  const stroke = link.color || "#2dd4bf";
+                  return (
+                    <g key={link.id} opacity={dim ? 0.22 : 1}>
+                      <path
+                        d={d}
+                        fill="none"
+                        stroke={stroke}
+                        strokeWidth={2}
+                        strokeLinecap="round"
+                        className={styles.linkHaTrack}
+                      />
+                      <path
+                        d={d}
+                        fill="none"
+                        stroke={stroke}
+                        strokeWidth={3}
+                        strokeLinecap="round"
+                        className={`${styles.link} ${styles.linkHa}`}
+                      />
+                    </g>
+                  );
+                }
+                const paint = link.separated
+                  ? { stroke: "#fbbf24", strokeWidth: 1.7, strokeDasharray: "5 4" }
+                  : { stroke: "#7dd3fc", strokeWidth: 1.7 };
                 return (
                   <path
                     key={link.id}
-                    d={link.ha ? `M ${a.x} ${a.y} L ${b.x} ${b.y}` : curve(a, b)}
+                    d={curve(a, b)}
                     fill="none"
                     strokeLinecap="round"
                     opacity={dim ? 0.22 : 1}
-                    className={`${styles.link} ${link.ha ? styles.linkHa : ""} ${link.separated ? styles.linkSeparated : ""}`.trim()}
+                    className={`${styles.link} ${link.separated ? styles.linkSeparated : ""}`.trim()}
                     {...paint}
                   />
                 );
@@ -763,7 +860,7 @@ export default function ImpactVisualMap({
         <p className={styles.empty}>{copy.visualEmpty}</p>
       )}
       <p className={styles.gestureHint} data-impact-no-export>
-        {copy.panHint}
+        {touchOnly ? copy.panHintTouch : copy.panHint}
       </p>
       {families.length ? (
         <ul className={styles.legend} data-impact-export="legend">
