@@ -6843,6 +6843,17 @@ button.sidebarOptionIcon:hover {
   background: color-mix(in srgb, var(--msp-text, #1e2d42) 6%, #fff);
 }
 
+:global(html.dark) .sidebarContactSiteChip {
+  background: color-mix(in srgb, var(--msp-text, #e2e8f0) 10%, transparent);
+  color: var(--msp-text, #e2e8f0);
+}
+
+/* Mode sombre : le site principal gardait un fond blanc sous un texte clair. */
+:global(html.dark) .sidebarContactSiteChipPrimary {
+  background: color-mix(in srgb, var(--msp-text, #e2e8f0) 16%, transparent);
+  box-shadow: inset 2px 0 0 color-mix(in srgb, var(--msp-text, #e2e8f0) 55%, transparent);
+}
+
 .sidebarContactSiteChip > span:first-of-type {
   overflow: hidden;
   text-overflow: ellipsis;
@@ -8604,6 +8615,28 @@ button.sidebarOptionIcon:hover {
 
 .enterpriseDetailPage .asideStack.asideDrawer.asideClosing {
   animation: asideDrawerOut 0.2s ease-in forwards;
+}
+
+/* La barre d'onglets (fixe, tout en haut) passe devant : le tiroir commence sous elle. */
+:global(.withTabs) .enterpriseDetailPage .asideStack.asideDrawer,
+:global(.withTabs) .enterpriseDetailPage .pageBodyFill .asideStack.asideDrawer {
+  top: var(--tabs-bar-height, 36px);
+}
+
+:global(html[data-profile-preview="1"]) .enterpriseDetailPage .asideStack.asideDrawer,
+:global(html[data-agent-impersonation="1"]) .enterpriseDetailPage .asideStack.asideDrawer {
+  top: var(--profile-preview-banner-height, 40px);
+}
+
+:global(html[data-profile-preview="1"])
+  :global(.withTabs)
+  .enterpriseDetailPage
+  .asideStack.asideDrawer,
+:global(html[data-agent-impersonation="1"])
+  :global(.withTabs)
+  .enterpriseDetailPage
+  .asideStack.asideDrawer {
+  top: calc(var(--profile-preview-banner-height, 40px) + var(--tabs-bar-height, 36px));
 }
 
 /* Tiroir ouvert : le corps de page passe au-dessus du header collant (z-index 50). */

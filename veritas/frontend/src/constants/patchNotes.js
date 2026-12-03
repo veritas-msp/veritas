@@ -5,6 +5,14 @@
  */
 export const PATCH_NOTES = [
   {
+    version: "2.0.60",
+    date: "2026-12-03",
+    highlights: [
+      "Tablette : le tiroir d'informations des fiches commence sous la barre d'onglets au lieu de passer dessous.",
+      "Mode sombre : l'étiquette du site sur les cartes contact de la fiche entreprise est de nouveau lisible.",
+    ],
+  },
+  {
     version: "2.0.59",
     date: "2026-12-03",
     highlights: [
