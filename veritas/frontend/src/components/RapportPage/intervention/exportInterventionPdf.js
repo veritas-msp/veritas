@@ -355,6 +355,7 @@ export function exportInterventionPdf(
   y = drawOperationsSection(doc, data, labels, y, margin, pageWidth, font);
   y = drawRemarksBlock(doc, data, labels, y, margin, pageWidth, font);
 
+  doc.setProperties({ title: String(fileName).replace(/\.pdf$/i, ""), creator: "Veritas" });
   if (asBlob) return doc.output("blob");
   doc.save(fileName);
   return null;

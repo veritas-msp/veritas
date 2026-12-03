@@ -174,7 +174,7 @@ router.get("/:id/download", verifyJWT, requirePermission("documents.view"), asyn
     });
   }
 });
-router.get("/:id/preview", verifyJWT, requirePermission("documents.view"), async (req, res) => {
+router.get(["/:id/preview", "/:id/preview/:name"], verifyJWT, requirePermission("documents.view"), async (req, res) => {
   try {
     const result = await pool.query(
       `SELECT file_path, file_name, mime_type FROM v_b_equipment_files WHERE id = $1 AND is_deleted = FALSE`,
@@ -193,6 +193,7 @@ router.get("/:id/preview", verifyJWT, requirePermission("documents.view"), async
     res.setHeader("Content-Type", mime_type);
     res.setHeader("Content-Disposition", `inline; filename="${encodeURIComponent(file_name)}"`);
     allowAssetEmbedding(res);
+    if (req.method === "HEAD") return res.end();
     fs.createReadStream(fullPath).pipe(res);
   } catch (err) {
     console.error("[GET /equipment-files/:id/preview]", err.message);

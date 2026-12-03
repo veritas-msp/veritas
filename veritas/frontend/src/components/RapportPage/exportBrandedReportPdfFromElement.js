@@ -155,7 +155,27 @@ function canvasSliceToJpeg(source, sx, sy, sw, sh, quality) {
  * Découpe le canvas en bandes = 1 page PDF, JPEG compressé.
  * Évite d’embarquer une unique image PNG géante (cause des PDF à 100+ Mo).
  */
-function canvasToPdf(sourceCanvas, { asBlob, fileName, jpegQuality = DEFAULT_JPEG_QUALITY } = {}) {
+/**
+ * Titre du document dans les métadonnées : les visionneuses (aperçu du coffre-fort,
+ * lecteurs PDF) l'affichent à la place d'un nom de fichier ou d'un identifiant d'URL.
+ */
+function applyPdfTitle(pdf, { documentTitle, fileName } = {}) {
+  const title = String(documentTitle || fileName || "")
+    .replace(/\.pdf$/i, "")
+    .trim();
+  if (!title) return;
+  try {
+    pdf.setProperties({ title, creator: "Veritas" });
+    pdf.viewerPreferences?.({ DisplayDocTitle: true });
+  } catch {
+    // métadonnées facultatives
+  }
+}
+
+function canvasToPdf(
+  sourceCanvas,
+  { asBlob, fileName, documentTitle, jpegQuality = DEFAULT_JPEG_QUALITY } = {},
+) {
   const canvas = trimCanvasBottom(sourceCanvas);
   const pdf = new jsPDF({
     // Tous les rapports PDF sont en portrait, quelle que soit l'option demandée.
@@ -203,6 +223,7 @@ function canvasToPdf(sourceCanvas, { asBlob, fileName, jpegQuality = DEFAULT_JPE
     if (pageIndex > 80) break;
   }
 
+  applyPdfTitle(pdf, { documentTitle, fileName });
   if (asBlob) return pdf.output("blob");
   pdf.save(fileName);
   return null;
@@ -376,6 +397,7 @@ export async function exportTaskReportPdfFromElement(
   {
     asBlob = false,
     fileName = "rapport-taches.pdf",
+    documentTitle = "",
     scale = TASK_PDF_SCALE,
     jpegQuality = TASK_PDF_JPEG_QUALITY,
   } = {},
@@ -678,6 +700,7 @@ export async function exportTaskReportPdfFromElement(
       pdf.addImage(imgData, "JPEG", 0, 0, pdfWidth, pdfHeight, undefined, "MEDIUM");
     }
 
+    applyPdfTitle(pdf, { documentTitle, fileName });
     if (asBlob) return pdf.output("blob");
     pdf.save(fileName);
     return null;
@@ -701,6 +724,7 @@ export async function exportBrandedReportPdfFromElement(
   {
     asBlob = false,
     fileName = "rapport.pdf",
+    documentTitle = "",
     scale = DEFAULT_CAPTURE_SCALE,
     jpegQuality = DEFAULT_JPEG_QUALITY,
   } = {},
@@ -775,7 +799,7 @@ export async function exportBrandedReportPdfFromElement(
         prepareCloneForPdf(el, captureWidth);
       },
     });
-    return canvasToPdf(canvas, { asBlob, fileName, jpegQuality });
+    return canvasToPdf(canvas, { asBlob, fileName, documentTitle, jpegQuality });
   } finally {
     wrap.remove();
   }

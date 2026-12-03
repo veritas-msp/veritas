@@ -5,6 +5,15 @@
  */
 export const PATCH_NOTES = [
   {
+    version: "2.0.66",
+    date: "2026-12-03",
+    highlights: [
+      "Coffre-fort : l'aperçu d'un PDF affiche son nom au lieu d'un identifiant illisible, y compris pour les documents déjà enregistrés (coffre entreprise, portail client, documents du matériel).",
+      "Les rapports PDF générés portent désormais leur titre, affiché par les lecteurs PDF.",
+      "Enregistrement d'un rapport d'intervention : le message indique un PDF portrait (A4).",
+    ],
+  },
+  {
     version: "2.0.65",
     date: "2026-12-03",
     highlights: [

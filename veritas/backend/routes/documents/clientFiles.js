@@ -680,7 +680,7 @@ router.get(
   },
 );
 router.get(
-  "/:id/preview",
+  ["/:id/preview", "/:id/preview/:name"],
   verifyJWT,
   requireAnyPermission("documents.view", "clients_detail.vault"),
   async (req, res) => {
@@ -705,6 +705,7 @@ router.get(
       res.setHeader("Content-Type", mime_type || "application/octet-stream");
       res.setHeader("Content-Disposition", buildContentDisposition("inline", safeName));
       allowAssetEmbedding(res);
+      if (req.method === "HEAD") return res.end();
       fs.createReadStream(fullPath).pipe(res);
     } catch (err) {
       console.error("[GET /client-files/:id/preview]", err.message);

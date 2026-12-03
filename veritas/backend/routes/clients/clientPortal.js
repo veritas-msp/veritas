@@ -1586,7 +1586,7 @@ router.get("/vault-files/:id/download", [param("id").isUUID()], async (req, res)
     });
   }
 });
-router.get("/vault-files/:id/preview", [param("id").isUUID()], async (req, res) => {
+router.get(["/vault-files/:id/preview", "/vault-files/:id/preview/:name"], [param("id").isUUID()], async (req, res) => {
   const validationResponse = validationErrorOrNull(req, res);
   if (validationResponse) return;
   const ctx = await getPortalContext(req, res);
@@ -1608,6 +1608,7 @@ router.get("/vault-files/:id/preview", [param("id").isUUID()], async (req, res) 
     res.setHeader("Content-Type", file.mime_type || "application/octet-stream");
     res.setHeader("Content-Disposition", buildContentDisposition("inline", safeName));
     allowAssetEmbedding(res);
+    if (req.method === "HEAD") return res.end();
     fs.createReadStream(fullPath).pipe(res);
   } catch (err) {
     console.error("GET /client-portal/vault-files/:id/preview:", err);

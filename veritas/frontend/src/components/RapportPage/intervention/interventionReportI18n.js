@@ -36,7 +36,7 @@ const INTERVENTION_REPORT = {
       subtitle: "Confirmez l'enregistrement dans la bibliothèque.",
       documentLabel: "Document",
       vaultNote:
-        "Un PDF paysage sera généré et archivé dans le coffre-fort documentaire de l'entreprise.",
+        "Un PDF portrait (A4) sera généré et archivé dans le coffre-fort documentaire de l'entreprise.",
       ticketFollowUpLabel: "Ajouter un suivi sur le ticket",
       ticketFollowUpHint:
         "Poste un commentaire « rapport généré » avec le lien du PDF sur le ticket lié.",

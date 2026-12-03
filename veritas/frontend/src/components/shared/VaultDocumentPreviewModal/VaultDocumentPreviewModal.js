@@ -108,6 +108,18 @@ export default function VaultDocumentPreviewModal({
     setMediaUrl(null);
     (async () => {
       try {
+        if (isPdf) {
+          // PDF : la visionneuse du navigateur affiche le titre du document ou, à défaut, la
+          // fin de l'URL. Une URL blob donnait un identifiant illisible (« b33c0a4b-… ») en
+          // en-tête ; on charge donc l'aperçu directement, URL terminée par le nom du fichier,
+          // après avoir vérifié qu'il est disponible (pas de JSON d'erreur dans le cadre).
+          const frameUrl = `${String(previewUrl).replace(/\/+$/, "")}/${encodeURIComponent(fileName)}`;
+          const check = await fetch(frameUrl, { method: "HEAD", credentials: "include" });
+          const type = check.headers.get("content-type") || "";
+          if (!check.ok || /json|html/i.test(type)) throw new Error(`Preview failed (${check.status})`);
+          if (!cancelled) setMediaUrl(frameUrl);
+          return;
+        }
         const objectUrl = await fetchVaultMediaObjectUrl(previewUrl);
         if (cancelled) {
           URL.revokeObjectURL(objectUrl);
@@ -129,7 +141,7 @@ export default function VaultDocumentPreviewModal({
         mediaUrlRef.current = null;
       }
     };
-  }, [hasMediaPreview, previewUrl]);
+  }, [hasMediaPreview, isPdf, fileName, previewUrl]);
 
   const handleDownload = useCallback(
     async (event) => {
