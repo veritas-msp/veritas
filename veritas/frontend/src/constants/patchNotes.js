@@ -5,6 +5,15 @@
  */
 export const PATCH_NOTES = [
   {
+    version: "2.0.58",
+    date: "2026-12-03",
+    highlights: [
+      "Analyse d'impact au doigt : un élément ne se déplace qu'une fois sélectionné (toucher, puis glisser) ; glisser ou pincer par-dessus un élément non sélectionné déplace ou zoome la vue.",
+      "Groupes : déplaçables seulement une fois sélectionnés, sur tous les appareils ; le redimensionnement ne s'interrompt plus en cours de geste et les poignées sont plus grandes au doigt.",
+      "Nouveau bouton « Mode sélection » sur tablette pour entourer plusieurs éléments d'un glisser.",
+    ],
+  },
+  {
     version: "2.0.57",
     date: "2026-12-03",
     highlights: [

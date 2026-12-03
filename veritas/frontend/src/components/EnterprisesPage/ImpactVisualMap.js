@@ -933,7 +933,7 @@ export default function ImpactVisualMap({
         <p className={styles.empty}>{copy.visualEmpty}</p>
       )}
       <p className={styles.gestureHint} data-impact-no-export>
-        {touchOnly ? copy.panHintTouch : copy.panHint}
+        {touchOnly ? copy.visualPanHintTouch : copy.panHint}
       </p>
       {families.length ? (
         <ul className={styles.legend} data-impact-export="legend">

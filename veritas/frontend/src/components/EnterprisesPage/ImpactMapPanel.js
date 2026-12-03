@@ -162,6 +162,11 @@ function groupFill(color) {
 
 const ImpactGroupNode = memo(function ImpactGroupNode({ data, selected }) {
   const color = data.color || "#5b7cfa";
+  // Rappel stable : NodeResizer détruit et recrée son gestionnaire de geste dès que
+  // onResizeEnd change, ce qui annulait le redimensionnement en cours.
+  const onResizeRef = useRef(data.onResize);
+  onResizeRef.current = data.onResize;
+  const handleResizeEnd = useCallback((_, params) => onResizeRef.current?.(params), []);
   return (
     <div
       className={`${styles.groupBox} ${selected ? styles.groupBoxSelected : ""}`.trim()}
@@ -173,7 +178,7 @@ const ImpactGroupNode = memo(function ImpactGroupNode({ data, selected }) {
         minHeight={110}
         lineClassName={styles.groupResizeLine}
         handleClassName={styles.groupResizeHandle}
-        onResizeEnd={(_, params) => data.onResize?.(params)}
+        onResizeEnd={handleResizeEnd}
       />
       <Handle
         type="source"
@@ -360,6 +365,9 @@ function ImpactMapCanvas({
   // Tablette (écran tactile sans souris) : pas de touche Ctrl, glisser déplace donc la
   // carte au lieu de sélectionner. Avec une souris, la sélection au lasso reste.
   const touchOnly = useTouchOnlyPointer();
+  // Au doigt, le glisser déplace la vue ; ce mode le transforme en rectangle de sélection.
+  const [touchSelectMode, setTouchSelectMode] = useState(false);
+  const selectByDrag = !touchOnly || touchSelectMode;
   const [inventory, setInventory] = useState([]);
   const [alerts, setAlerts] = useState([]);
   const [summaries, setSummaries] = useState({});
@@ -880,8 +888,13 @@ function ImpactMapCanvas({
         node.data?.nodeType === "group"
           ? null
           : groups.find((group) => nodesInsideGroup(group, [node]).length) || null;
+      // Un élément ne se déplace qu'une fois sélectionné : au doigt pour tous, et partout
+      // pour les groupes. Non sélectionné, il laisse passer le glisser (déplacement de la
+      // vue) et le pincement (zoom), car React Flow bloque ces gestes sur un nœud déplaçable.
+      const dragOnlySelected = touchOnly || node.data?.nodeType === "group";
       return {
         ...node,
+        draggable: canEdit && (!dragOnlySelected || Boolean(node.selected)),
         className: className ? `${className} nokey` : "nokey",
         zIndex: node.data?.nodeType === "group" ? 0 : 2,
         hidden: hiddenIds.has(node.id),
@@ -915,6 +928,7 @@ function ImpactMapCanvas({
     impactIds,
     openSupervision,
     resizeGroup,
+    touchOnly,
     vmLinks,
   ]);
 
@@ -1888,8 +1902,26 @@ function ImpactMapCanvas({
             >
               <Icon icon={fullscreen ? "mdi:fullscreen-exit" : "mdi:fullscreen"} />
             </button>
+            {touchOnly ? (
+              <button
+                type="button"
+                className={`${styles.toolBtn} ${touchSelectMode ? styles.toolBtnActive : ""}`.trim()}
+                aria-label={copy.selectMode}
+                aria-pressed={touchSelectMode}
+                title={copy.selectMode}
+                onClick={() => setTouchSelectMode((current) => !current)}
+              >
+                <Icon icon="mdi:selection-drag" />
+              </button>
+            ) : null}
           </div>
-          <p className={styles.gestureHint}>{touchOnly ? copy.panHintTouch : copy.panHint}</p>
+          <p className={styles.gestureHint}>
+            {touchOnly
+              ? touchSelectMode
+                ? copy.selectHintTouch
+                : copy.panHintTouch
+              : copy.panHint}
+          </p>
           {!canEdit ? <span className={styles.readOnlyChip}>{copy.readOnly}</span> : null}
           {mapVlans.length ? (
             <div className={styles.vlanBar} role="toolbar" aria-label={copy.vlanFilterAria}>
@@ -1969,8 +2001,8 @@ function ImpactMapCanvas({
             nodesFocusable
             edgesFocusable
             deleteKeyCode={null}
-            panOnDrag={touchOnly}
-            selectionOnDrag={!touchOnly}
+            panOnDrag={!selectByDrag}
+            selectionOnDrag={selectByDrag}
             paneClickDistance={12}
             panActivationKeyCode="Control"
             selectionKeyCode={null}

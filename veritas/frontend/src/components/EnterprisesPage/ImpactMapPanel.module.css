@@ -1148,3 +1148,33 @@
   opacity: 0.5;
   cursor: default;
 }
+
+/* Gestes au doigt : le navigateur ne doit pas reprendre le geste (défilement de la page),
+   sinon il l'annule (pointercancel) en plein déplacement ou redimensionnement. */
+.canvas :global(.react-flow__node),
+.canvas :global(.react-flow__resize-control) {
+  touch-action: none;
+}
+
+@media (hover: none) and (pointer: coarse) {
+  .canvas :global(.react-flow__resize-control.handle).groupResizeHandle {
+    width: 18px;
+    height: 18px;
+    border-radius: 5px;
+    border-width: 2px;
+  }
+
+  .canvas :global(.react-flow__resize-control.line) {
+    border-width: 2px;
+  }
+
+  .canvas :global(.react-flow__resize-control.line.left),
+  .canvas :global(.react-flow__resize-control.line.right) {
+    width: 16px;
+  }
+
+  .canvas :global(.react-flow__resize-control.line.top),
+  .canvas :global(.react-flow__resize-control.line.bottom) {
+    height: 16px;
+  }
+}
