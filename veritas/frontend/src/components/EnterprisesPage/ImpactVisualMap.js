@@ -748,19 +748,43 @@ export default function ImpactVisualMap({
                 const b = byId.get(link.target);
                 if (!a || !b) return null;
                 const dim = focusLinks && !focusLinks.has(link.id);
-                const paint = link.ha
-                  ? { stroke: link.color || "#2dd4bf", strokeWidth: 2.4, strokeDasharray: "1 7" }
-                  : link.separated
-                    ? { stroke: "#fbbf24", strokeWidth: 1.7, strokeDasharray: "5 4" }
-                    : { stroke: "#7dd3fc", strokeWidth: 1.7 };
+                if (link.ha) {
+                  // Lien HA : trait de fond discret + paquets qui circulent du principal
+                  // vers le secondaire (réplication).
+                  const d = `M ${a.x} ${a.y} L ${b.x} ${b.y}`;
+                  const stroke = link.color || "#2dd4bf";
+                  return (
+                    <g key={link.id} opacity={dim ? 0.22 : 1}>
+                      <path
+                        d={d}
+                        fill="none"
+                        stroke={stroke}
+                        strokeWidth={2}
+                        strokeLinecap="round"
+                        className={styles.linkHaTrack}
+                      />
+                      <path
+                        d={d}
+                        fill="none"
+                        stroke={stroke}
+                        strokeWidth={3}
+                        strokeLinecap="round"
+                        className={`${styles.link} ${styles.linkHa}`}
+                      />
+                    </g>
+                  );
+                }
+                const paint = link.separated
+                  ? { stroke: "#fbbf24", strokeWidth: 1.7, strokeDasharray: "5 4" }
+                  : { stroke: "#7dd3fc", strokeWidth: 1.7 };
                 return (
                   <path
                     key={link.id}
-                    d={link.ha ? `M ${a.x} ${a.y} L ${b.x} ${b.y}` : curve(a, b)}
+                    d={curve(a, b)}
                     fill="none"
                     strokeLinecap="round"
                     opacity={dim ? 0.22 : 1}
-                    className={`${styles.link} ${link.ha ? styles.linkHa : ""} ${link.separated ? styles.linkSeparated : ""}`.trim()}
+                    className={`${styles.link} ${link.separated ? styles.linkSeparated : ""}`.trim()}
                     {...paint}
                   />
                 );

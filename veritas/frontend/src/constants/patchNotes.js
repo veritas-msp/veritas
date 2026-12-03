@@ -5,6 +5,15 @@
  */
 export const PATCH_NOTES = [
   {
+    version: "2.0.53",
+    date: "2026-12-03",
+    highlights: [
+      "Analyse d'impact et cartographie : les éléments en haute disponibilité sont toujours reliés, avec des points qui circulent du principal vers le secondaire, dans la couleur de la paire.",
+      "Le lien HA est tracé en ligne droite entre les deux éléments, quelle que soit leur position, et n'est pas enregistré dans la carte.",
+      "« Liaisons proposées » ne suggère plus de relier les paires HA, puisque le lien est désormais automatique.",
+    ],
+  },
+  {
     version: "2.0.52",
     date: "2026-12-03",
     highlights: [

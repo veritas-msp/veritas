@@ -152,20 +152,7 @@ export function suggestImpactLinks(nodes, edges) {
     });
   };
 
-  const byPair = new Map();
-  list.forEach((node) => {
-    const key = node.data?.ha?.pairKey;
-    if (!key) return;
-    const group = byPair.get(key) || [];
-    group.push(node);
-    byPair.set(key, group);
-  });
-  byPair.forEach((group) => {
-    const primary = group.find((node) => node.data?.ha?.role !== "Secondary") || group[0];
-    group.forEach((node) => {
-      if (node.id !== primary.id) push(primary, node, "ha");
-    });
-  });
+  // Les paires HA ne sont plus proposées : la carte les relie d'office (lien animé).
 
   const byName = new Map();
   list.forEach((node) => {

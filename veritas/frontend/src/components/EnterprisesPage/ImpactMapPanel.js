@@ -12,6 +12,8 @@ import {
   NodeResizer,
   useNodesState,
   useReactFlow,
+  useInternalNode,
+  BaseEdge,
 } from "@xyflow/react";
 import "@xyflow/react/dist/style.css";
 import { Icon } from "@iconify/react";
@@ -183,6 +185,26 @@ const ImpactGroupNode = memo(function ImpactGroupNode({ data, selected }) {
 });
 
 const nodeTypes = { impact: ImpactNode, impactGroup: ImpactGroupNode };
+
+function nodeCenter(node) {
+  const position = node?.internals?.positionAbsolute;
+  if (!position) return null;
+  return {
+    x: position.x + (node.measured?.width || node.width || 0) / 2,
+    y: position.y + (node.measured?.height || node.height || 0) / 2,
+  };
+}
+
+// Lien HA : ligne droite de centre à centre (elle passe sous les boîtes), quelle que
+// soit la position relative des deux éléments.
+const HaEdge = memo(function HaEdge({ id, source, target, style }) {
+  const from = nodeCenter(useInternalNode(source));
+  const to = nodeCenter(useInternalNode(target));
+  if (!from || !to) return null;
+  return <BaseEdge id={id} path={`M ${from.x} ${from.y} L ${to.x} ${to.y}`} style={style} />;
+});
+
+const edgeTypes = { ha: HaEdge };
 
 function dedupeInventory(items) {
   const seen = new Set();
@@ -880,25 +902,94 @@ function ImpactMapCanvas({
 
   const viewEdges = useMemo(() => {
     const byId = new Map(enrichedNodes.map((node) => [node.id, node]));
-    return edges.map((edge) => {
-      const hidden = hiddenIds.has(edge.source) || hiddenIds.has(edge.target);
-      const source = byId.get(edge.source);
-      const target = byId.get(edge.target);
-      const separated = classifyNetworkLink(source, target) === "separated";
-      const touches = !focusId || edge.source === focusId || edge.target === focusId;
-      let className = "";
-      let style = { fill: "none", stroke: "#b1b1b7", strokeWidth: 1.5 };
-      if (separated) {
-        className = "impactEdgeSeparated";
-        style = { fill: "none", stroke: "#b45309", strokeWidth: 1.8, strokeDasharray: "5 4" };
-      } else if (focusId && touches) {
-        className = "impactEdgeFocus";
-        style = { fill: "none", stroke: "#2b5fab", strokeWidth: 2.2 };
-      } else if (focusId) {
-        style = { fill: "none", stroke: "#b1b1b7", strokeWidth: 1.5, opacity: 0.16 };
-      }
-      return { ...edge, hidden, className: className ? `${className} nokey` : "nokey", style };
+    // Paires HA : un lien est toujours tracé entre l'élément principal et chaque
+    // secondaire, avec un trait animé (réplication). Ce lien n'est qu'affiché : il
+    // n'est pas enregistré dans la carte.
+    const haGroups = new Map();
+    enrichedNodes.forEach((node) => {
+      const key = node.data?.ha?.pairKey;
+      if (!key || node.data?.nodeType === "group") return;
+      const bucket = haGroups.get(key) || [];
+      bucket.push(node);
+      haGroups.set(key, bucket);
     });
+    const haPairs = new Map();
+    haGroups.forEach((peers) => {
+      if (peers.length < 2) return;
+      const primary = peers.find((peer) => peer.data?.ha?.role !== "Secondary") || peers[0];
+      peers.forEach((peer) => {
+        if (peer.id === primary.id) return;
+        haPairs.set(edgePairKey(primary.id, peer.id), {
+          source: primary.id,
+          target: peer.id,
+          color: primary.data?.ha?.color || peer.data?.ha?.color || HA_LINK_COLOR,
+        });
+      });
+    });
+    const haStyle = (pair, dimmed) => ({
+      fill: "none",
+      stroke: pair.color,
+      strokeWidth: 2.4,
+      ...(dimmed ? { opacity: 0.25 } : {}),
+    });
+    const linkedPairs = new Set();
+    const mapped = edges.map((edge) => {
+      const hidden = hiddenIds.has(edge.source) || hiddenIds.has(edge.target);
+      const touches = !focusId || edge.source === focusId || edge.target === focusId;
+      const pair = haPairs.get(edgePairKey(edge.source, edge.target));
+      if (pair) {
+        linkedPairs.add(edgePairKey(edge.source, edge.target));
+        return {
+          ...edge,
+          hidden,
+          type: "ha",
+          animated: true,
+          className: "impactEdgeHa nokey",
+          style: haStyle(pair, focusId && !touches),
+        };
+      }
+      return { edge, hidden, touches };
+    });
+    const haEdges = [];
+    haPairs.forEach((pair, key) => {
+      if (linkedPairs.has(key)) return;
+      const touches = !focusId || pair.source === focusId || pair.target === focusId;
+      haEdges.push({
+        id: `ha-${key}`,
+        source: pair.source,
+        target: pair.target,
+        type: "ha",
+        animated: true,
+        selectable: false,
+        deletable: false,
+        focusable: false,
+        hidden: hiddenIds.has(pair.source) || hiddenIds.has(pair.target),
+        className: "impactEdgeHa nokey",
+        style: haStyle(pair, focusId && !touches),
+        data: { ha: true },
+      });
+    });
+    return mapped
+      .map((entry) => {
+        if (!entry.edge) return entry;
+        const { edge, hidden, touches } = entry;
+        const source = byId.get(edge.source);
+        const target = byId.get(edge.target);
+        const separated = classifyNetworkLink(source, target) === "separated";
+        let className = "";
+        let style = { fill: "none", stroke: "#b1b1b7", strokeWidth: 1.5 };
+        if (separated) {
+          className = "impactEdgeSeparated";
+          style = { fill: "none", stroke: "#b45309", strokeWidth: 1.8, strokeDasharray: "5 4" };
+        } else if (focusId && touches) {
+          className = "impactEdgeFocus";
+          style = { fill: "none", stroke: "#2b5fab", strokeWidth: 2.2 };
+        } else if (focusId) {
+          style = { fill: "none", stroke: "#b1b1b7", strokeWidth: 1.5, opacity: 0.16 };
+        }
+        return { ...edge, hidden, className: className ? `${className} nokey` : "nokey", style };
+      })
+      .concat(haEdges);
   }, [edges, enrichedNodes, focusId, hiddenIds]);
 
   const placedKeys = useMemo(() => {
@@ -1685,6 +1776,7 @@ function ImpactMapCanvas({
             nodes={viewNodes}
             edges={viewEdges}
             nodeTypes={nodeTypes}
+            edgeTypes={edgeTypes}
             onNodesChange={onNodesChange}
             onEdgesChange={onEdgesChange}
             onConnect={onConnect}
@@ -2256,6 +2348,12 @@ function centerOf(element) {
     x: bounds.left + Math.min(bounds.width * 0.38, bounds.width - 40),
     y: bounds.top + bounds.height * 0.42,
   };
+}
+
+const HA_LINK_COLOR = "#14b8a6";
+
+function edgePairKey(left, right) {
+  return left < right ? `${left}|${right}` : `${right}|${left}`;
 }
 
 export default function ImpactMapPanel(props) {
