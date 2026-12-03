@@ -314,3 +314,12 @@
   border-radius: 0 !important;
   border-top: 3px dotted #2dd4bf;
 }
+
+/* Hôte → VM : trait pointillé (pas d'animation, pour le distinguer du lien HA). */
+.linkVm {
+  pointer-events: none;
+}
+
+.vmBadge {
+  margin-top: 2px;
+}

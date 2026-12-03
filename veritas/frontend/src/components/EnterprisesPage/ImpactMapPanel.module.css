@@ -1053,3 +1053,98 @@
     max-height: 38%;
   }
 }
+
+/* Machines virtuelles ↔ serveur hôte (panneau de détail). */
+.vmBlock {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--msp-border-light, #e2e8f0);
+}
+
+.vmBlock .listTitle {
+  margin: 0;
+}
+
+.vmBlock .muted {
+  margin: 0;
+}
+
+.vmSelect {
+  width: 100%;
+  min-height: 32px;
+  padding: 4px 8px;
+  border: 1px solid var(--msp-border, #cbd5e1);
+  border-radius: 8px;
+  background: var(--msp-surface, #fff);
+  color: var(--msp-text, #0f172a);
+  font: inherit;
+  font-size: 12px;
+}
+
+.vmList {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.vmList li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  font-size: 12px;
+}
+
+.vmList li > svg {
+  flex: 0 0 auto;
+  color: #8b5cf6;
+}
+
+.vmList .linkBtn {
+  flex: 1 1 auto;
+  width: auto;
+  min-width: 0;
+}
+
+.vmOffMap {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--msp-text, #0f172a);
+}
+
+.vmOffMap em {
+  font-style: normal;
+  color: var(--msp-text-muted, #64748b);
+}
+
+.vmIconBtn {
+  flex: 0 0 auto;
+  display: inline-grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--msp-text-muted, #64748b);
+  cursor: pointer;
+}
+
+.vmIconBtn:hover:not(:disabled) {
+  background: color-mix(in srgb, #8b5cf6 14%, transparent);
+  color: #7c3aed;
+}
+
+.vmIconBtn:disabled {
+  opacity: 0.5;
+  cursor: default;
+}

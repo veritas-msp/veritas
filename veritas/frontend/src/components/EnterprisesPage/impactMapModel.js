@@ -130,6 +130,43 @@ export function inventoryKey(kind, refId) {
 }
 
 /** HA réel : paire déclarée (pare-feu, serveur, stockage) ou lien internet principal + secours sur le même site. */
+export function isServerNodeType(nodeType) {
+  return nodeType === "Servers" || nodeType === "Serveurs";
+}
+
+function normalizeHostName(value) {
+  return String(value || "")
+    .trim()
+    .toLowerCase();
+}
+
+/**
+ * Machines virtuelles ↔ serveur hôte présents sur la carte. Une VM est rattachée par le
+ * champ « Serveur hôte » de sa fiche (nom du serveur), comparé au nom des serveurs posés.
+ * Renvoie hostOf (vm → hôte) et guestsOf (hôte → [vm]).
+ */
+export function buildVmHostLinks(nodes) {
+  const list = (Array.isArray(nodes) ? nodes : []).filter(
+    (node) => node?.data?.kind !== "manual" && isServerNodeType(node?.data?.nodeType),
+  );
+  const byName = new Map();
+  list.forEach((node) => {
+    const name = normalizeHostName(node.data?.label);
+    if (name && !byName.has(name)) byName.set(name, node);
+  });
+  const hostOf = new Map();
+  const guestsOf = new Map();
+  list.forEach((node) => {
+    const host = byName.get(normalizeHostName(node.data?.hostServerName));
+    if (!host || host.id === node.id) return;
+    hostOf.set(node.id, host.id);
+    const guests = guestsOf.get(host.id) || [];
+    guests.push(node.id);
+    guestsOf.set(host.id, guests);
+  });
+  return { hostOf, guestsOf };
+}
+
 export function buildHaIndex(items) {
   const rows = [];
   const internetRoles = new Map();

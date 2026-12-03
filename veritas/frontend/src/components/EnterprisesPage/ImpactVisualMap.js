@@ -3,6 +3,7 @@ import { Icon } from "@iconify/react";
 import { interpolate } from "../../i18n/translate";
 import { classifyNetworkLink, isRoutingNodeType, resolveImpactIcon } from "./impactMapModel";
 import styles from "./ImpactVisualMap.module.css";
+import ImpactVmBadge from "./ImpactVmBadge";
 import useTouchOnlyPointer from "./useTouchOnlyPointer";
 
 const FAMILY_COLOR = {
@@ -88,8 +89,31 @@ function buildModel(nodes, edges) {
   const primaryOf = (id) => anchors.get(id) || id;
   const links = [];
   const seen = new Set();
+  // Hôte → VM : les VM sont posées en éventail sous leur hôte (sauf secondaire HA).
+  const vmAnchors = new Map();
+  (Array.isArray(edges) ? edges : []).forEach((edge) => {
+    if (!edge.data?.vmHost || edge.hidden) return;
+    if (!ids.has(edge.source) || !ids.has(edge.target)) return;
+    if (anchors.has(edge.target) || anchors.has(edge.source)) return;
+    vmAnchors.set(edge.target, edge.source);
+  });
   (Array.isArray(edges) ? edges : []).forEach((edge) => {
     if (!ids.has(edge.source) || !ids.has(edge.target) || edge.hidden) return;
+    if (edge.data?.vmHost) {
+      const key = pairKey(edge.source, edge.target);
+      if (seen.has(key)) return;
+      seen.add(key);
+      links.push({
+        id: edge.id,
+        source: edge.source,
+        target: edge.target,
+        soft: false,
+        ha: false,
+        vm: true,
+        separated: false,
+      });
+      return;
+    }
     const sourceId = primaryOf(edge.source);
     const targetId = primaryOf(edge.target);
     if (sourceId === targetId) return;
@@ -127,17 +151,40 @@ function buildModel(nodes, edges) {
     bucket.push(node);
     grouped.set(key, bucket);
   });
-  return { list, links, grouped, anchors };
+  return { list, links, grouped, anchors, vmAnchors };
 }
 
-function pinHaPairs(bodies, byId, anchors) {
+function pinHaPairs(bodies, byId, haAnchors, vmAnchors = new Map()) {
   const groups = new Map();
-  anchors.forEach((primaryId, secondaryId) => {
+  haAnchors.forEach((primaryId, secondaryId) => {
     const ids = groups.get(primaryId) || [];
     ids.push(secondaryId);
     groups.set(primaryId, ids);
   });
+  const guests = new Map();
+  vmAnchors.forEach((hostId, vmId) => {
+    const ids = guests.get(hostId) || [];
+    ids.push(vmId);
+    guests.set(hostId, ids);
+  });
+  const anchors = new Map([...haAnchors, ...vmAnchors]);
   const place = () => {
+    guests.forEach((ids, hostId) => {
+      const host = byId.get(hostId);
+      if (!host) return;
+      const perRow = Math.min(ids.length, 4);
+      ids.forEach((vmId, index) => {
+        const vm = byId.get(vmId);
+        if (!vm) return;
+        const row = Math.floor(index / perRow);
+        const col = index % perRow;
+        const inRow = Math.min(perRow, ids.length - row * perRow);
+        vm.x = host.x + (col - (inRow - 1) / 2) * 118;
+        vm.y = host.y + 122 + row * 100;
+        vm.vx = 0;
+        vm.vy = 0;
+      });
+    });
     groups.forEach((ids, primaryId) => {
       const primary = byId.get(primaryId);
       if (!primary) return;
@@ -153,7 +200,11 @@ function pinHaPairs(bodies, byId, anchors) {
   };
   place();
   const pinned = new Set([...anchors.keys(), ...anchors.values()]);
-  const rootOf = (id) => anchors.get(id) || id;
+  const rootOf = (id) => {
+    let current = id;
+    for (let hop = 0; hop < 4 && anchors.has(current); hop += 1) current = anchors.get(current);
+    return current;
+  };
   const shiftGroup = (rootId, dx, dy) => {
     const primary = byId.get(rootId);
     if (primary) {
@@ -161,7 +212,7 @@ function pinHaPairs(bodies, byId, anchors) {
       primary.y += dy;
     }
     anchors.forEach((primaryId, secondaryId) => {
-      if (primaryId !== rootId) return;
+      if (rootOf(primaryId) !== rootId) return;
       const secondary = byId.get(secondaryId);
       if (!secondary) return;
       secondary.x += dx;
@@ -201,7 +252,7 @@ function pinHaPairs(bodies, byId, anchors) {
   }
 }
 
-function simulate(list, links, anchors = new Map()) {
+function simulate(list, links, anchors = new Map(), vmAnchors = new Map()) {
   const width = 1100;
   const height = 700;
   const keys = [...new Set(list.map(clusterKey))];
@@ -248,7 +299,7 @@ function simulate(list, links, anchors = new Map()) {
       }
     }
     springs.forEach((link) => {
-      if (link.ha) return;
+      if (link.ha || link.vm) return;
       const dx = link.b.x - link.a.x;
       const dy = link.b.y - link.a.y;
       const dist = Math.hypot(dx, dy) || 0.01;
@@ -286,9 +337,9 @@ function simulate(list, links, anchors = new Map()) {
         bodies[j].y += uy * shift;
       }
     }
-    pinHaPairs(bodies, byId, anchors);
+    pinHaPairs(bodies, byId, anchors, vmAnchors);
   }
-  pinHaPairs(bodies, byId, anchors);
+  pinHaPairs(bodies, byId, anchors, vmAnchors);
   return new Map(bodies.map((body) => [body.id, body]));
 }
 
@@ -382,7 +433,7 @@ export default function ImpactVisualMap({
   const model = useMemo(() => buildModel(nodes, edges), [edges, nodes]);
   const signature = `${model.list.map((node) => node.id).join("|")}::${model.links.map((link) => link.id).join("|")}`;
   const laidOut = useMemo(
-    () => simulate(model.list, model.links, model.anchors),
+    () => simulate(model.list, model.links, model.anchors, model.vmAnchors),
     // Relancer la simulation seulement quand le graphe change, pas à chaque rendu.
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [signature],
@@ -774,6 +825,22 @@ export default function ImpactVisualMap({
                     </g>
                   );
                 }
+                if (link.vm) {
+                  // Hôte → VM : trait pointillé violet, droit.
+                  return (
+                    <path
+                      key={link.id}
+                      d={`M ${a.x} ${a.y} L ${b.x} ${b.y}`}
+                      fill="none"
+                      stroke="#a78bfa"
+                      strokeWidth={2.2}
+                      strokeDasharray="1 6"
+                      strokeLinecap="round"
+                      opacity={dim ? 0.22 : 1}
+                      className={`${styles.link} ${styles.linkVm}`}
+                    />
+                  );
+                }
                 const paint = link.separated
                   ? { stroke: "#fbbf24", strokeWidth: 1.7, strokeDasharray: "5 4" }
                   : { stroke: "#7dd3fc", strokeWidth: 1.7 };
@@ -842,6 +909,12 @@ export default function ImpactVisualMap({
                     ) : null}
                   </span>
                   <span className={styles.label}>{node.data?.label || "—"}</span>
+                  <ImpactVmBadge
+                    host={node.data?.vmHost}
+                    guests={node.data?.vmGuests}
+                    copy={copy}
+                    className={styles.vmBadge}
+                  />
                   <span className={styles.meta}>
                     {[typeLabelFor(node), node.data?.subtitle].filter(Boolean).join(" · ")}
                   </span>

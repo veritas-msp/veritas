@@ -154,16 +154,7 @@ export function suggestImpactLinks(nodes, edges) {
 
   // Les paires HA ne sont plus proposées : la carte les relie d'office (lien animé).
 
-  const byName = new Map();
-  list.forEach((node) => {
-    const name = norm(node.data?.label);
-    if (name) byName.set(name, node);
-  });
-  list.forEach((node) => {
-    const hostName = norm(node.data?.hostServerName);
-    const host = hostName ? byName.get(hostName) : null;
-    if (host && host.id !== node.id) push(host, node, "host");
-  });
+  // Hôte → VM non plus : le lien est tracé d'office d'après le champ « Serveur hôte ».
 
   list.forEach((node) => {
     const gateway = normIp(node.data?.gateway);

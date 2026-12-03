@@ -25,3 +25,8 @@
   background: light-dark(#ffedd5, color-mix(in srgb, #ffedd5 12%, var(--msp-surface)));
   color: light-dark(#c2410c, color-mix(in srgb, #c2410c 30%, var(--msp-text)));
 }
+
+.vm {
+  background: light-dark(#ede9fe, color-mix(in srgb, #ede9fe 12%, var(--msp-surface)));
+  color: light-dark(#6d28d9, color-mix(in srgb, #a78bfa 70%, var(--msp-text)));
+}

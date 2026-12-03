@@ -5,6 +5,16 @@
  */
 export const PATCH_NOTES = [
   {
+    version: "2.0.57",
+    date: "2026-12-03",
+    highlights: [
+      "Analyse d'impact : un serveur hôte et ses machines virtuelles sont reliés automatiquement (trait pointillé violet), d'après le champ « Serveur hôte » de la fiche.",
+      "En sélectionnant un serveur, on choisit son hôte ou on rattache / détache ses VM ; une VM absente de la carte peut y être ajoutée sous son hôte.",
+      "Badges « VM » et « Hôte de n VM » sur les éléments ; si l'hôte tombe, ses VM apparaissent impactées.",
+      "Cartographie : les VM sont regroupées en éventail sous leur hôte, reliées par le même trait.",
+    ],
+  },
+  {
     version: "2.0.56",
     date: "2026-12-03",
     highlights: [

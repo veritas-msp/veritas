@@ -740,9 +740,14 @@ function resolveStandardTable(item) {
   return null;
 }
 
-async function patchStandardEquipment(item, { isActive, location }) {
+async function patchStandardEquipment(item, { isActive, location, hostServerName }) {
   const table = resolveStandardTable(item);
   if (!table || !isUuid(item.dbId) || item.clientId == null) return false;
+  if (hostServerName !== undefined && table !== STANDARD_TABLES.servers) {
+    const err = new Error("Host server only applies to servers");
+    err.code = "NOT_A_SERVER";
+    throw err;
+  }
   const sets = ["updated_at = NOW()"];
   const values = [];
   if (typeof isActive === "boolean") {
@@ -754,6 +759,21 @@ async function patchStandardEquipment(item, { isActive, location }) {
     sets.push(
       `data = jsonb_set(jsonb_set(jsonb_set(COALESCE(data, '{}'::jsonb), '{site}', to_jsonb($${values.length}::text), true), '{location}', to_jsonb($${values.length}::text), true), '{emplacement}', to_jsonb($${values.length}::text), true)`,
     );
+  }
+  if (hostServerName !== undefined) {
+    // Rattachement d'une VM à son serveur hôte (par nom, comme dans la fiche équipement).
+    // L'ancienne clé « serveurHote » est retirée pour ne pas contredire la nouvelle valeur.
+    values.push(String(hostServerName || "").trim());
+    const value = `to_jsonb($${values.length}::text)`;
+    // data peut déjà avoir été modifiée par le site ci-dessus : on enchaîne sur l'expression.
+    const locationIndex = sets.findIndex((entry) => entry.startsWith("data = "));
+    const base =
+      locationIndex >= 0
+        ? sets[locationIndex].slice("data = ".length)
+        : "COALESCE(data, '{}'::jsonb)";
+    const next = `data = jsonb_set((${base}) - 'serveurHote', '{hostServerName}', ${value}, true)`;
+    if (locationIndex >= 0) sets[locationIndex] = next;
+    else sets.push(next);
   }
   if (values.length === 0) return true;
   values.push(item.dbId, item.clientId);
@@ -898,11 +918,12 @@ export async function bulkUpdateEquipmentInventory({
   }
   const wantsActive = Object.prototype.hasOwnProperty.call(updates || {}, "isActive");
   const wantsLocation = Object.prototype.hasOwnProperty.call(updates || {}, "location");
+  const wantsHost = Object.prototype.hasOwnProperty.call(updates || {}, "hostServerName");
   const alertPatch = alertsPayloadFromMode(updates?.alerts);
   if (!normalized.length) {
     return { updated: 0, failed: [] };
   }
-  if (!wantsActive && !wantsLocation && !alertPatch) {
+  if (!wantsActive && !wantsLocation && !wantsHost && !alertPatch) {
     const err = new Error("No field selected");
     err.status = 400;
     throw err;
@@ -910,12 +931,17 @@ export async function bulkUpdateEquipmentInventory({
   const fieldPatch = {
     isActive: wantsActive ? Boolean(updates.isActive) : undefined,
     location: wantsLocation ? String(updates.location ?? "") : undefined,
+    hostServerName: wantsHost ? String(updates.hostServerName ?? "").slice(0, 200) : undefined,
   };
   let updated = 0;
   const failed = [];
   for (const item of normalized) {
     try {
-      if (wantsActive || wantsLocation) {
+      if (wantsActive || wantsLocation || wantsHost) {
+        if (wantsHost && (item.isCustom || item.type === "Videosurveillance")) {
+          failed.push({ id: item.id, error: "Host server only applies to servers" });
+          continue;
+        }
         const ok = await patchEquipmentFields(item, fieldPatch);
         if (!ok) {
           failed.push({ id: item.id, error: "Equipment not found" });

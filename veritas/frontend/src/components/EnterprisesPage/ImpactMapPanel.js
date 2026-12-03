@@ -21,6 +21,7 @@ import { useAppLocale } from "../../hooks/useAppLocale";
 import { interpolate } from "../../i18n/translate";
 import { getClientImpactMap, saveClientImpactMap } from "../../api/impactMap";
 import {
+  bulkUpdateEquipmentInventory,
   getEquipmentInventoryList,
   getClientHardwareEquipment,
   getEquipmentMonitoringSummaries,
@@ -47,6 +48,7 @@ import {
   impactFileSlug,
 } from "./impactMapExport";
 import ImpactHaBadge, { haTitle } from "./ImpactHaBadge";
+import ImpactVmBadge from "./ImpactVmBadge";
 import ImpactStatusMarks from "./ImpactStatusMarks";
 import { rememberSupervisionFocus } from "./supervisionFocus";
 import { resolveEquipmentRemoteAccessAction } from "../EquipementPage/equipmentDetailRemoteAccess";
@@ -64,12 +66,14 @@ import {
   IMPACT_FAMILY_ORDER,
   MANUAL_NODE_TYPES,
   buildHaIndex,
+  buildVmHostLinks,
   classifyNetworkLink,
   collectImpactIds,
   flowEdgeFromRecord,
   flowNodeFromRecord,
   inventoryKey,
   isManualNodeType,
+  isServerNodeType,
   nodesInsideGroup,
   normalizeInventoryRow,
   placeWithoutOverlap,
@@ -141,6 +145,7 @@ const ImpactNode = memo(function ImpactNode({ data, selected }) {
         copy={copy}
         onOpenAlert={data.onOpenAlert}
       />
+      <ImpactVmBadge host={data.vmHost} guests={data.vmGuests} copy={copy} />
       {data.ha ? <ImpactHaBadge ha={data.ha} copy={copy} /> : null}
       {!data.readOnly ? (
         <Handle type="source" position={Position.Right} className={styles.handle} isConnectable />
@@ -204,7 +209,8 @@ const HaEdge = memo(function HaEdge({ id, source, target, style }) {
   return <BaseEdge id={id} path={`M ${from.x} ${from.y} L ${to.x} ${to.y}`} style={style} />;
 });
 
-const edgeTypes = { ha: HaEdge };
+// Même tracé droit pour le lien hôte → VM.
+const edgeTypes = { ha: HaEdge, straight: HaEdge };
 
 function dedupeInventory(items) {
   const seen = new Set();
@@ -746,10 +752,13 @@ function ImpactMapCanvas({
       }),
     [catalog, haIndex, inventoryReady, nodes, signalIndex, siteOptions],
   );
+  const vmLinks = useMemo(() => buildVmHostLinks(enrichedNodes), [enrichedNodes]);
   const focusNode = enrichedNodes.find((node) => node.id === focusId) || null;
   const impactIds = useMemo(() => {
     if (!focusNode) return null;
     const ids = collectImpactIds(focusNode, enrichedNodes, edges);
+    // Un hôte qui tombe emporte ses machines virtuelles.
+    (vmLinks.guestsOf.get(focusNode.id) || []).forEach((id) => ids.add(id));
     const pairKey = focusNode.data?.ha?.pairKey;
     if (pairKey) {
       enrichedNodes.forEach((node) => {
@@ -765,7 +774,7 @@ function ImpactMapCanvas({
       });
     }
     return ids;
-  }, [edges, enrichedNodes, focusNode]);
+  }, [edges, enrichedNodes, focusNode, vmLinks]);
   const mapVlans = useMemo(() => {
     const ids = new Set();
     enrichedNodes.forEach((node) => (node.data?.vlans || []).forEach((id) => ids.add(id)));
@@ -849,6 +858,7 @@ function ImpactMapCanvas({
 
   const viewNodes = useMemo(() => {
     const groups = enrichedNodes.filter((node) => node.data?.nodeType === "group");
+    const labelById = new Map(enrichedNodes.map((node) => [node.id, node.data?.label || ""]));
     return enrichedNodes.map((node) => {
       let className = "";
       if (focusId && impactIds) {
@@ -880,6 +890,13 @@ function ImpactMapCanvas({
           ...node.data,
           readOnly: !canEdit,
           separated,
+          // Badge « VM » dès que la fiche nomme un hôte, même s'il n'est pas sur la carte.
+          vmHost: vmLinks.hostOf.has(node.id)
+            ? labelById.get(vmLinks.hostOf.get(node.id)) || ""
+            : isServerNodeType(node.data?.nodeType)
+              ? node.data?.hostServerName || ""
+              : "",
+          vmGuests: (vmLinks.guestsOf.get(node.id) || []).length,
           onOpenAlert: openSupervision,
           onResize: (params) => resizeGroup(node.id, params),
           containerGroup: container
@@ -898,6 +915,7 @@ function ImpactMapCanvas({
     impactIds,
     openSupervision,
     resizeGroup,
+    vmLinks,
   ]);
 
   const viewEdges = useMemo(() => {
@@ -926,6 +944,20 @@ function ImpactMapCanvas({
         });
       });
     });
+    // Hôte → VM : lien toujours tracé (affiché seulement, pas enregistré dans la carte).
+    const vmPairs = new Map();
+    vmLinks.hostOf.forEach((hostId, vmId) => {
+      const key = edgePairKey(hostId, vmId);
+      if (!haPairs.has(key)) vmPairs.set(key, { source: hostId, target: vmId });
+    });
+    const vmStyle = (dimmed) => ({
+      fill: "none",
+      stroke: VM_LINK_COLOR,
+      strokeWidth: 2,
+      strokeDasharray: "1 5",
+      strokeLinecap: "round",
+      ...(dimmed ? { opacity: 0.25 } : {}),
+    });
     const haStyle = (pair, dimmed) => ({
       fill: "none",
       stroke: pair.color,
@@ -946,6 +978,18 @@ function ImpactMapCanvas({
           animated: true,
           className: "impactEdgeHa nokey",
           style: haStyle(pair, focusId && !touches),
+        };
+      }
+      const vmPair = vmPairs.get(edgePairKey(edge.source, edge.target));
+      if (vmPair) {
+        linkedPairs.add(edgePairKey(edge.source, edge.target));
+        return {
+          ...edge,
+          hidden,
+          type: "straight",
+          className: "impactEdgeVm nokey",
+          style: vmStyle(focusId && !touches),
+          data: { ...(edge.data || {}), vmHost: true },
         };
       }
       return { edge, hidden, touches };
@@ -969,6 +1013,23 @@ function ImpactMapCanvas({
         data: { ha: true },
       });
     });
+    vmPairs.forEach((pair, key) => {
+      if (linkedPairs.has(key)) return;
+      const touches = !focusId || pair.source === focusId || pair.target === focusId;
+      haEdges.push({
+        id: `vm-${key}`,
+        source: pair.source,
+        target: pair.target,
+        type: "straight",
+        selectable: false,
+        deletable: false,
+        focusable: false,
+        hidden: hiddenIds.has(pair.source) || hiddenIds.has(pair.target),
+        className: "impactEdgeVm nokey",
+        style: vmStyle(focusId && !touches),
+        data: { vmHost: true },
+      });
+    });
     return mapped
       .map((entry) => {
         if (!entry.edge) return entry;
@@ -990,7 +1051,7 @@ function ImpactMapCanvas({
         return { ...edge, hidden, className: className ? `${className} nokey` : "nokey", style };
       })
       .concat(haEdges);
-  }, [edges, enrichedNodes, focusId, hiddenIds]);
+  }, [edges, enrichedNodes, focusId, hiddenIds, vmLinks]);
 
   const placedKeys = useMemo(() => {
     const keys = new Set();
@@ -1073,6 +1134,55 @@ function ImpactMapCanvas({
       scheduleSave();
     },
     [canEdit, scheduleSave, screenToFlowPosition, setNodes],
+  );
+
+  // Rattache (ou détache, hostName vide) une VM à un serveur hôte : écrit le champ
+  // « Serveur hôte » de sa fiche, puis la pose près de l'hôte si elle n'est pas sur la carte.
+  const [vmBusy, setVmBusy] = useState(false);
+  const assignVmHost = useCallback(
+    async (item, hostName, hostNodeId = null) => {
+      if (!canEdit || !item?.refId || !clientId) return;
+      setVmBusy(true);
+      try {
+        const result = await bulkUpdateEquipmentInventory({
+          items: [
+            {
+              id: item.refId,
+              dbId: item.refId,
+              clientId,
+              type: item.nodeType,
+              name: item.name,
+            },
+          ],
+          updates: { hostServerName: hostName || "" },
+        });
+        if (!result?.updated) throw new Error(result?.failed?.[0]?.error || "update failed");
+        setInventory((current) =>
+          current.map((entry) =>
+            entry.kind === item.kind && entry.refId === item.refId
+              ? { ...entry, hostServerName: hostName || "" }
+              : entry,
+          ),
+        );
+        const hostNode = hostNodeId
+          ? nodesRef.current.find((node) => node.id === hostNodeId)
+          : null;
+        if (hostNode) {
+          addEquipment(
+            item,
+            placeWithoutOverlap(
+              { x: hostNode.position.x, y: hostNode.position.y + 150 },
+              nodesRef.current,
+            ),
+          );
+        }
+      } catch {
+        showError(copy.vmSaveError);
+      } finally {
+        setVmBusy(false);
+      }
+    },
+    [addEquipment, canEdit, clientId, copy.vmSaveError],
   );
 
   const beginManual = useCallback(
@@ -1397,6 +1507,54 @@ function ImpactMapCanvas({
         .filter(Boolean)
     : [];
   const linkCount = upstream.length + downstream.length;
+  // Serveurs : hôte de la VM et VM hébergées (d'après la fiche, même hors carte).
+  const focusedIsServer = Boolean(
+    focused &&
+    focused.data.kind === "equipment" &&
+    !focused.data.missing &&
+    isServerNodeType(focused.data.nodeType),
+  );
+  const sameServerName = (left, right) =>
+    String(left || "")
+      .trim()
+      .toLowerCase() ===
+    String(right || "")
+      .trim()
+      .toLowerCase();
+  const serverItems = focusedIsServer
+    ? inventory
+        .filter((item) => isServerNodeType(item.nodeType) && item.refId !== focused.data.refId)
+        .sort(
+          (left, right) =>
+            Number(left.serverForm === "virtuel") - Number(right.serverForm === "virtuel") ||
+            left.name.localeCompare(right.name, locale),
+        )
+    : [];
+  const vmGuestItems = focusedIsServer
+    ? serverItems
+        .filter((item) => sameServerName(item.hostServerName, focused.data.label))
+        .sort((left, right) => left.name.localeCompare(right.name, locale))
+    : [];
+  const vmCandidates = focusedIsServer
+    ? serverItems
+        .filter((item) => !sameServerName(item.hostServerName, focused.data.label))
+        .sort(
+          (left, right) =>
+            Number(right.serverForm === "virtuel") - Number(left.serverForm === "virtuel") ||
+            left.name.localeCompare(right.name, locale),
+        )
+    : [];
+  const focusedHostName = focusedIsServer ? focusedItem?.hostServerName || "" : "";
+  const focusedHostOption = serverItems.find((item) => sameServerName(item.name, focusedHostName));
+  const showHostPicker =
+    focusedIsServer && (focused.data.serverForm !== "physique" || Boolean(focusedHostName));
+  const showGuests =
+    focusedIsServer && (focused.data.serverForm !== "virtuel" || vmGuestItems.length > 0);
+  const nodeIdForItem = (item) =>
+    viewNodes.find(
+      (node) =>
+        inventoryKey(node.data?.kind, node.data?.refId) === inventoryKey(item.kind, item.refId),
+    )?.id || null;
   const groupMembers =
     focused?.data?.nodeType === "group"
       ? nodesInsideGroup(
@@ -1988,6 +2146,126 @@ function ImpactMapCanvas({
                   <span>{haTitle(focused.data.ha, copy)}</span>
                 </p>
               ) : null}
+              {showHostPicker ? (
+                <div className={styles.vmBlock}>
+                  <label className={styles.listTitle} htmlFor="impact-vm-host">
+                    {copy.vmHostLabel}
+                  </label>
+                  {canEdit ? (
+                    <select
+                      id="impact-vm-host"
+                      className={styles.vmSelect}
+                      value={focusedHostOption ? focusedHostOption.refId : ""}
+                      disabled={vmBusy}
+                      onChange={(event) => {
+                        const host = serverItems.find((item) => item.refId === event.target.value);
+                        assignVmHost(focusedItem, host?.name || "");
+                      }}
+                    >
+                      <option value="">
+                        {focusedHostName && !focusedHostOption ? focusedHostName : copy.vmHostNone}
+                      </option>
+                      {serverItems.map((item) => (
+                        <option key={item.refId} value={item.refId}>
+                          {item.name}
+                        </option>
+                      ))}
+                    </select>
+                  ) : (
+                    <p className={styles.meta}>{focusedHostName || copy.vmHostNone}</p>
+                  )}
+                </div>
+              ) : null}
+              {showGuests ? (
+                <div className={styles.vmBlock}>
+                  <p className={styles.listTitle}>
+                    {copy.vmGuests}
+                    {vmGuestItems.length ? ` (${vmGuestItems.length})` : ""}
+                  </p>
+                  {vmGuestItems.length ? (
+                    <ul className={styles.vmList}>
+                      {vmGuestItems.map((item) => {
+                        const nodeId = nodeIdForItem(item);
+                        return (
+                          <li key={item.refId}>
+                            <Icon icon="mdi:cube-outline" aria-hidden />
+                            {nodeId ? (
+                              <button
+                                type="button"
+                                className={styles.linkBtn}
+                                onClick={() => selectNode(nodeId)}
+                              >
+                                {item.name}
+                              </button>
+                            ) : (
+                              <span className={styles.vmOffMap}>
+                                {item.name} <em>· {copy.vmNotOnMap}</em>
+                              </span>
+                            )}
+                            {canEdit && !nodeId ? (
+                              <button
+                                type="button"
+                                className={styles.vmIconBtn}
+                                title={copy.vmAddToMap}
+                                aria-label={copy.vmAddToMap}
+                                onClick={() =>
+                                  addEquipment(
+                                    item,
+                                    placeWithoutOverlap(
+                                      {
+                                        x: focused.position.x,
+                                        y: focused.position.y + 150,
+                                      },
+                                      nodesRef.current,
+                                    ),
+                                  )
+                                }
+                              >
+                                <Icon icon="mdi:plus" />
+                              </button>
+                            ) : null}
+                            {canEdit ? (
+                              <button
+                                type="button"
+                                className={styles.vmIconBtn}
+                                title={interpolate(copy.vmDetach, { name: item.name })}
+                                aria-label={interpolate(copy.vmDetach, { name: item.name })}
+                                disabled={vmBusy}
+                                onClick={() => assignVmHost(item, "")}
+                              >
+                                <Icon icon="mdi:link-variant-off" />
+                              </button>
+                            ) : null}
+                          </li>
+                        );
+                      })}
+                    </ul>
+                  ) : (
+                    <p className={styles.muted}>{copy.vmGuestsEmpty}</p>
+                  )}
+                  {canEdit && vmCandidates.length ? (
+                    <select
+                      className={styles.vmSelect}
+                      value=""
+                      disabled={vmBusy}
+                      aria-label={copy.vmAttach}
+                      onChange={(event) => {
+                        const vm = vmCandidates.find((item) => item.refId === event.target.value);
+                        if (vm) assignVmHost(vm, focused.data.label, focused.id);
+                      }}
+                    >
+                      <option value="">{copy.vmAttach}</option>
+                      {vmCandidates.map((item) => (
+                        <option key={item.refId} value={item.refId}>
+                          {item.name}
+                          {item.hostServerName ? ` (${item.hostServerName})` : ""}
+                        </option>
+                      ))}
+                    </select>
+                  ) : null}
+                  <p className={styles.muted}>{copy.vmHint}</p>
+                </div>
+              ) : null}
               {groupImpactText || impactText ? (
                 <p className={styles.impactSummary}>{groupImpactText || impactText}</p>
               ) : null}
@@ -2351,6 +2629,7 @@ function centerOf(element) {
 }
 
 const HA_LINK_COLOR = "#14b8a6";
+const VM_LINK_COLOR = "#8b5cf6";
 
 function edgePairKey(left, right) {
   return left < right ? `${left}|${right}` : `${right}|${left}`;
