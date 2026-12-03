@@ -5,6 +5,15 @@
  */
 export const PATCH_NOTES = [
   {
+    version: "2.0.54",
+    date: "2026-12-03",
+    highlights: [
+      "Fiche équipement en tablette portrait : chaque onglet défile au doigt au lieu d'être coupé (Informations matériel, Activité, Agent RMM, Supervision…).",
+      "Onglet Activité : la liste des événements liés garde une hauteur utilisable sous les statistiques.",
+      "La colonne d'infos (notes, actions) n'est plus écrasée sous le contenu : la page défile jusqu'à elle.",
+    ],
+  },
+  {
     version: "2.0.53",
     date: "2026-12-03",
     highlights: [
