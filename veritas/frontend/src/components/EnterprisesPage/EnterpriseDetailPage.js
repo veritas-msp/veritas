@@ -435,6 +435,8 @@ const isOpenTicket = (ticket) => {
 };
 
 /** Segmented Tous / Ouverts / Clos — pastille glissante comme les onglets UI Kit */
+const ENTERPRISE_INFO_PANEL_HIDDEN_KEY = "veritas.enterpriseDetail.infoPanelHidden";
+
 function SidebarSectionHeader({
   title,
   icon = null,
@@ -912,6 +914,26 @@ export default function ClientDetailPage({ onNavigate, clientData }) {
   const [overviewTab, setOverviewTab] = useState(() =>
     normalizeEnterpriseOverviewTab(initialPeripheralsUi?.overviewTab),
   );
+  // Colonne d'informations (contrat, sites, contacts…) : masquable pour donner toute la
+  // largeur au contenu, surtout sur tablette. Le choix est mémorisé sur l'appareil.
+  const [infoPanelHidden, setInfoPanelHidden] = useState(() => {
+    try {
+      return window.localStorage.getItem(ENTERPRISE_INFO_PANEL_HIDDEN_KEY) === "1";
+    } catch {
+      return false;
+    }
+  });
+  const toggleInfoPanel = useCallback(() => {
+    setInfoPanelHidden((prev) => {
+      const next = !prev;
+      try {
+        window.localStorage.setItem(ENTERPRISE_INFO_PANEL_HIDDEN_KEY, next ? "1" : "0");
+      } catch {
+        /* stockage indisponible : le choix vaut pour la session */
+      }
+      return next;
+    });
+  }, []);
   // Keep-alive des onglets lourds : montés une fois (hidden) pour éviter flash / re-fetch.
   const [mapTabMounted, setMapTabMounted] = useState(false);
   const [impactTabMounted, setImpactTabMounted] = useState(
@@ -5405,7 +5427,20 @@ export default function ClientDetailPage({ onNavigate, clientData }) {
       <div
         className={`${styles.pageBody} ${overviewTab === "vault" || overviewTab === "map" || overviewTab === "impact" || overviewTab === "cyber" || overviewTab === "backup" || overviewTab === "activity" || overviewTab === "events" || overviewTab === "logs" ? styles.pageBodyFill : ""}`.trim()}
       >
-        <div className={styles.pageGrid}>
+        <div
+          className={`${styles.pageGrid} ${infoPanelHidden ? styles.pageGridAsideHidden : ""}`.trim()}
+        >
+          <button
+            type="button"
+            className={`${styles.asideToggle} ${infoPanelHidden ? styles.asideToggleCollapsed : ""}`.trim()}
+            onClick={toggleInfoPanel}
+            aria-controls="enterprise-info-panel"
+            aria-expanded={!infoPanelHidden}
+            title={infoPanelHidden ? "Afficher les informations" : "Masquer les informations"}
+            aria-label={infoPanelHidden ? "Afficher les informations" : "Masquer les informations"}
+          >
+            <Icon icon={infoPanelHidden ? "mdi:chevron-left" : "mdi:chevron-right"} aria-hidden />
+          </button>
           <main
             className={`${styles.mainColumn} ${styles.mainColumnFinder} ${overviewTab === "vault" ? styles.mainColumnVault : ""} ${overviewTab === "map" || overviewTab === "impact" ? styles.mainColumnMap : ""} ${overviewTab === "cyber" || overviewTab === "backup" ? styles.mainColumnCyber : ""} ${overviewTab === "activity" || overviewTab === "events" || overviewTab === "logs" ? styles.mainColumnActivity : ""} ${overviewTab === "logs" ? styles.mainColumnLogs : ""}`.trim()}
           >
@@ -6817,8 +6852,10 @@ export default function ClientDetailPage({ onNavigate, clientData }) {
           </main>
 
           <aside
+            id="enterprise-info-panel"
             className={`${styles.asideStack} ${styles.asidePanel}`}
             aria-label={copy.sidebarInfo || "Informations"}
+            hidden={infoPanelHidden}
           >
             <div className={styles.rightSidebarContent}>
               <section

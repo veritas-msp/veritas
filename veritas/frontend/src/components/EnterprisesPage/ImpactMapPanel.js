@@ -77,6 +77,7 @@ import {
   vlansOverlap,
 } from "./impactMapModel";
 import styles from "./ImpactMapPanel.module.css";
+import useTouchOnlyPointer from "./useTouchOnlyPointer";
 
 const SAVE_DELAY_MS = 400;
 
@@ -328,6 +329,9 @@ function ImpactMapCanvas({
   const readyRef = useRef(false);
   const [nodes, setNodes, onNodesChange] = useNodesState([]);
   const [edges, setEdges, onEdgesChange] = useEdgesState([]);
+  // Tablette (écran tactile sans souris) : pas de touche Ctrl, glisser déplace donc la
+  // carte au lieu de sélectionner. Avec une souris, la sélection au lasso reste.
+  const touchOnly = useTouchOnlyPointer();
   const [inventory, setInventory] = useState([]);
   const [alerts, setAlerts] = useState([]);
   const [summaries, setSummaries] = useState({});
@@ -1636,7 +1640,7 @@ function ImpactMapCanvas({
               <Icon icon={fullscreen ? "mdi:fullscreen-exit" : "mdi:fullscreen"} />
             </button>
           </div>
-          <p className={styles.gestureHint}>{copy.panHint}</p>
+          <p className={styles.gestureHint}>{touchOnly ? copy.panHintTouch : copy.panHint}</p>
           {!canEdit ? <span className={styles.readOnlyChip}>{copy.readOnly}</span> : null}
           {mapVlans.length ? (
             <div className={styles.vlanBar} role="toolbar" aria-label={copy.vlanFilterAria}>
@@ -1715,8 +1719,8 @@ function ImpactMapCanvas({
             nodesFocusable
             edgesFocusable
             deleteKeyCode={null}
-            panOnDrag={false}
-            selectionOnDrag
+            panOnDrag={touchOnly}
+            selectionOnDrag={!touchOnly}
             paneClickDistance={12}
             panActivationKeyCode="Control"
             selectionKeyCode={null}

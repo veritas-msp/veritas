@@ -5,6 +5,15 @@
  */
 export const PATCH_NOTES = [
   {
+    version: "2.0.51",
+    date: "2026-12-03",
+    highlights: [
+      "Fiche entreprise : un onglet sur le bord droit de l'écran masque ou affiche la colonne d'informations (contrat, sites, contacts…), pour donner toute la largeur au contenu. Le choix est mémorisé.",
+      "Cartographie et analyse d'impact sur tablette : glisser au doigt déplace la carte et pincer zoome, sans touche Ctrl. À la souris, la sélection au lasso reste inchangée.",
+      "Skins Olive, Miami et XP : les squelettes de chargement (accueil, synchro Microsoft 365, signets) prennent les gris du thème au lieu du blanc ou du bleu classique.",
+    ],
+  },
+  {
     version: "2.0.50",
     date: "2026-12-01",
     highlights: [
