@@ -60,7 +60,7 @@ export function buildAlertMenuEntries(
   if (!isChild && monitoring && handlers.onMaintenance) {
     entries.push({
       key: "pause",
-      icon: "mdi:pause-circle-outline",
+      icon: "mdi:traffic-cone",
       label: m.pause,
       disabled: busy,
       onClick: () => handlers.onMaintenance(item),

@@ -5,6 +5,14 @@
  */
 export const PATCH_NOTES = [
   {
+    version: "2.0.55",
+    date: "2026-12-03",
+    highlights: [
+      "Centre de supervision : le bouton « En pause » affiche un plot de maintenance, comme sur la fiche équipement.",
+      "Même icône pour l'action « Mettre en pause » d'une alerte et dans la fenêtre de mise en pause.",
+    ],
+  },
+  {
     version: "2.0.54",
     date: "2026-12-03",
     highlights: [

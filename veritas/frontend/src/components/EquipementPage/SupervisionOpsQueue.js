@@ -781,7 +781,7 @@ export default function SupervisionOpsQueue({
                     aria-label={`${n2Views.maintenance} (${maintenanceCount || 0})`}
                     onClick={() => onToggleMaintenance?.()}
                   >
-                    <Icon icon="mdi:pause-circle-outline" aria-hidden />
+                    <Icon icon="mdi:traffic-cone" aria-hidden />
                     <span>{maintenanceCount || 0}</span>
                   </button>
                 </SmartTooltip>
