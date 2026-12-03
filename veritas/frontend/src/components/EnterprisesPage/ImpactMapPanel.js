@@ -1304,7 +1304,13 @@ function ImpactMapCanvas({
     if (event.button !== 0) return;
     const bounds = wrapperRef.current?.getBoundingClientRect();
     if (!bounds) return;
-    drawRef.current = { startX: event.clientX, startY: event.clientY, bounds };
+    drawRef.current = {
+      startX: event.clientX,
+      startY: event.clientY,
+      lastX: event.clientX,
+      lastY: event.clientY,
+      bounds,
+    };
     event.currentTarget.setPointerCapture(event.pointerId);
     setDrawBox({
       left: event.clientX - bounds.left,
@@ -1317,6 +1323,8 @@ function ImpactMapCanvas({
   const onDrawMove = (event) => {
     const drag = drawRef.current;
     if (!drag) return;
+    drag.lastX = event.clientX;
+    drag.lastY = event.clientY;
     setDrawBox({
       left: Math.min(drag.startX, event.clientX) - drag.bounds.left,
       top: Math.min(drag.startY, event.clientY) - drag.bounds.top,
@@ -1325,11 +1333,16 @@ function ImpactMapCanvas({
     });
   };
 
-  const onDrawUp = (event) => {
+  const onDrawUp = (pointerEvent) => {
     const drag = drawRef.current;
     drawRef.current = null;
     setDrawBox(null);
     if (!drag) return;
+    // Geste interrompu par le navigateur (pointercancel) : on garde le dernier point atteint.
+    const event =
+      pointerEvent?.type === "pointercancel"
+        ? { clientX: drag.lastX, clientY: drag.lastY }
+        : pointerEvent;
     if (Math.abs(event.clientX - drag.startX) < 36 || Math.abs(event.clientY - drag.startY) < 36)
       return;
     const origin = screenToFlowPosition({
@@ -1677,7 +1690,7 @@ function ImpactMapCanvas({
             .join(" · "),
         });
       } else {
-        downloadCanvasPng(canvas, `${fileBase}.png`);
+        await downloadCanvasPng(canvas, `${fileBase}.png`);
       }
     } catch {
       showError(copy.exportError);
@@ -2124,6 +2137,7 @@ function ImpactMapCanvas({
               onPointerDown={onDrawDown}
               onPointerMove={onDrawMove}
               onPointerUp={onDrawUp}
+              onPointerCancel={onDrawUp}
             >
               <p className={styles.drawHint}>{copy.drawGroupHint}</p>
               {drawBox ? (

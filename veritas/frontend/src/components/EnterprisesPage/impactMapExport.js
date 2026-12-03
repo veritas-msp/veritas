@@ -89,6 +89,73 @@ async function paintElement(element, { width, height, background }) {
   });
 }
 
+const EXPORT_SCALE = 2;
+const ANALYSIS_BACKGROUND = "#f6f8fb";
+
+// Liens de la carte : html2canvas ne sait pas peindre les tracés SVG de React Flow (ils
+// sortaient absents). On relève donc chaque tracé avec son style calculé pour le redessiner
+// nous-mêmes sur le canvas.
+function collectEdgePaths(viewport) {
+  return [...viewport.querySelectorAll(".react-flow__edge")]
+    .filter((edge) => getComputedStyle(edge).display !== "none")
+    .flatMap((edge) =>
+      [...edge.querySelectorAll("path")]
+        .filter((path) => !path.classList.contains("react-flow__edge-interaction"))
+        .map((path) => {
+          const style = getComputedStyle(path);
+          const dash = style.strokeDasharray;
+          return {
+            d: path.getAttribute("d") || "",
+            stroke: style.stroke,
+            width: parseFloat(style.strokeWidth) || 1.5,
+            dash:
+              dash && dash !== "none"
+                ? dash
+                    .split(/[ ,]+/)
+                    .map((part) => parseFloat(part))
+                    .filter((value) => Number.isFinite(value))
+                : [],
+            opacity:
+              (parseFloat(style.opacity) || 1) * (parseFloat(getComputedStyle(edge).opacity) || 1),
+          };
+        }),
+    )
+    .filter((path) => path.d && path.stroke && path.stroke !== "none");
+}
+
+function paintGrid(ctx, width, height) {
+  ctx.fillStyle = ANALYSIS_BACKGROUND;
+  ctx.fillRect(0, 0, width, height);
+  ctx.fillStyle = "rgba(148, 163, 184, 0.45)";
+  const step = 18 * EXPORT_SCALE;
+  for (let x = step / 2; x < width; x += step) {
+    for (let y = step / 2; y < height; y += step) {
+      ctx.beginPath();
+      ctx.arc(x, y, 1.1 * EXPORT_SCALE, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+}
+
+// Préparation de la copie. Repères « inset » (barre HA à gauche, anneau de sélection) : html2canvas les rend en
+// cadre épais sur les quatre côtés. Dans la copie, on les remplace par une vraie bordure.
+function flattenInsetShadows(root) {
+  root.querySelectorAll("*").forEach((element) => {
+    const computed = getComputedStyle(element);
+    // html2canvas mesure le texte un peu plus large que le navigateur : les libellés
+    // tronqués par ellipse perdaient leurs dernières lettres.
+    if (computed.textOverflow === "ellipsis") {
+      element.style.textOverflow = "clip";
+      element.style.overflow = "visible";
+    }
+    const shadow = computed.boxShadow;
+    if (!shadow || shadow === "none") return;
+    const ha = element.style.getPropertyValue("--ha");
+    element.style.boxShadow = "none";
+    if (ha && shadow.includes("inset")) element.style.borderLeft = `3px solid ${ha}`;
+  });
+}
+
 export async function captureAnalysisCanvas(wrapper, nodes) {
   const viewport = wrapper?.querySelector(".react-flow__viewport");
   const visible = (nodes || []).filter((node) => !node.hidden);
@@ -101,16 +168,13 @@ export async function captureAnalysisCanvas(wrapper, nodes) {
     1.35,
     0.14,
   );
-  const host = mountHost(ANALYSIS_WIDTH, "#f6f8fb");
+  const edgePaths = collectEdgePaths(viewport);
+  const host = mountHost(ANALYSIS_WIDTH, "transparent");
   host.style.height = `${ANALYSIS_HEIGHT}px`;
-  host.style.backgroundColor = "#f6f8fb";
-  host.style.backgroundImage =
-    "radial-gradient(circle, rgba(148, 163, 184, 0.45) 1px, transparent 1.2px)";
-  host.style.backgroundSize = "18px 18px";
   const clone = viewport.cloneNode(true);
   clone
     .querySelectorAll(
-      ".react-flow__resize-control, .react-flow__node-resizer, .react-flow__attribution, .react-flow__minimap",
+      ".react-flow__edges, .react-flow__edgelabel-renderer, .react-flow__connectionline, .react-flow__resize-control, .react-flow__node-resizer, .react-flow__attribution, .react-flow__minimap, .react-flow__handle",
     )
     .forEach((element) => element.remove());
   clone.style.transform = `translate(${fitted.x}px, ${fitted.y}px) scale(${fitted.zoom})`;
@@ -118,15 +182,47 @@ export async function captureAnalysisCanvas(wrapper, nodes) {
   clone.style.width = `${ANALYSIS_WIDTH}px`;
   clone.style.height = `${ANALYSIS_HEIGHT}px`;
   host.appendChild(clone);
+  let nodesCanvas;
   try {
-    return await paintElement(host, {
+    flattenInsetShadows(clone);
+    nodesCanvas = await paintElement(host, {
       width: ANALYSIS_WIDTH,
       height: ANALYSIS_HEIGHT,
-      background: "#f6f8fb",
+      background: null,
     });
   } finally {
     host.remove();
   }
+  const output = document.createElement("canvas");
+  output.width = ANALYSIS_WIDTH * EXPORT_SCALE;
+  output.height = ANALYSIS_HEIGHT * EXPORT_SCALE;
+  const ctx = output.getContext("2d");
+  paintGrid(ctx, output.width, output.height);
+  ctx.save();
+  ctx.setTransform(
+    EXPORT_SCALE * fitted.zoom,
+    0,
+    0,
+    EXPORT_SCALE * fitted.zoom,
+    EXPORT_SCALE * fitted.x,
+    EXPORT_SCALE * fitted.y,
+  );
+  ctx.lineCap = "round";
+  ctx.lineJoin = "round";
+  edgePaths.forEach((path) => {
+    try {
+      ctx.globalAlpha = path.opacity;
+      ctx.strokeStyle = path.stroke;
+      ctx.lineWidth = path.width;
+      ctx.setLineDash(path.dash);
+      ctx.stroke(new Path2D(path.d));
+    } catch {
+      /* tracé illisible : on l'ignore plutôt que de faire échouer l'export */
+    }
+  });
+  ctx.restore();
+  ctx.drawImage(nodesCanvas, 0, 0, output.width, output.height);
+  return output;
 }
 
 export async function captureVisualStage(stage) {
@@ -192,8 +288,25 @@ function saveLink(href, fileName) {
   link.remove();
 }
 
+// URL d'objet plutôt qu'une data URL : les navigateurs de tablette ignorent souvent le
+// téléchargement d'une très longue data URL.
+function saveBlob(blob, fileName) {
+  const url = URL.createObjectURL(blob);
+  saveLink(url, fileName);
+  window.setTimeout(() => URL.revokeObjectURL(url), 60000);
+}
+
 export function downloadCanvasPng(canvas, fileName) {
-  saveLink(canvas.toDataURL("image/png"), fileName);
+  return new Promise((resolve, reject) => {
+    canvas.toBlob((blob) => {
+      if (!blob) {
+        reject(new Error("png"));
+        return;
+      }
+      saveBlob(blob, fileName);
+      resolve();
+    }, "image/png");
+  });
 }
 
 export function downloadCanvasPdf(canvas, { fileName, title, subtitle }) {
@@ -227,7 +340,5 @@ export function downloadCanvasPdf(canvas, { fileName, title, subtitle }) {
   }
   const x = margin + (maxW - width) / 2;
   pdf.addImage(canvas.toDataURL("image/png"), "PNG", x, top, width, height, undefined, "FAST");
-  const url = URL.createObjectURL(pdf.output("blob"));
-  saveLink(url, fileName);
-  window.setTimeout(() => URL.revokeObjectURL(url), 4000);
+  saveBlob(pdf.output("blob"), fileName);
 }

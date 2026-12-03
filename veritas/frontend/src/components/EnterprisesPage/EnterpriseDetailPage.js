@@ -70,6 +70,7 @@ import StatusDot from "../shared/StatusDot/StatusDot";
 import ActivityStatusSegmented from "../shared/ActivityStatusSegmented/ActivityStatusSegmented";
 import PlanningEventModalBridge from "../PlanningPage/PlanningEventModalBridge";
 import { useEntitySubscription } from "../../hooks/useEntitySubscription";
+import { InfoAsideToggle, useInfoAside } from "./InfoAside";
 import SitesModal from "./SitesModal";
 import DomainsModal from "./DomainsModal";
 import DomainsConfigModal from "./DomainsConfigModal";
@@ -914,26 +915,9 @@ export default function ClientDetailPage({ onNavigate, clientData }) {
   const [overviewTab, setOverviewTab] = useState(() =>
     normalizeEnterpriseOverviewTab(initialPeripheralsUi?.overviewTab),
   );
-  // Colonne d'informations (contrat, sites, contacts…) : masquable pour donner toute la
-  // largeur au contenu, surtout sur tablette. Le choix est mémorisé sur l'appareil.
-  const [infoPanelHidden, setInfoPanelHidden] = useState(() => {
-    try {
-      return window.localStorage.getItem(ENTERPRISE_INFO_PANEL_HIDDEN_KEY) === "1";
-    } catch {
-      return false;
-    }
-  });
-  const toggleInfoPanel = useCallback(() => {
-    setInfoPanelHidden((prev) => {
-      const next = !prev;
-      try {
-        window.localStorage.setItem(ENTERPRISE_INFO_PANEL_HIDDEN_KEY, next ? "1" : "0");
-      } catch {
-        /* stockage indisponible : le choix vaut pour la session */
-      }
-      return next;
-    });
-  }, []);
+  // Colonne d'informations (contrat, sites, contacts…) : masquable sur grand écran, tiroir
+  // à droite sur tablette.
+  const infoAside = useInfoAside(ENTERPRISE_INFO_PANEL_HIDDEN_KEY);
   // Keep-alive des onglets lourds : montés une fois (hidden) pour éviter flash / re-fetch.
   const [mapTabMounted, setMapTabMounted] = useState(false);
   const [impactTabMounted, setImpactTabMounted] = useState(
@@ -5269,10 +5253,8 @@ export default function ClientDetailPage({ onNavigate, clientData }) {
                     <p className={styles.heroOnboardingHint}>{onboardingHint}</p>
                   ) : null}
                 </div>
-              </div>
-              <div className={styles.heroMeta} aria-label={copy.heroMetaAria}>
                 {isClientMuted ? (
-                  <span className={`${styles.heroMuteBadge} ${styles.heroMetaBlock}`.trim()}>
+                  <span className={styles.heroMuteBadge}>
                     <Icon icon="mdi:bell-off-outline" width={13} height={13} aria-hidden />
                     {muteCopy.badge || "En sourdine"}
                     {muteUntilLabel ? (
@@ -5280,6 +5262,8 @@ export default function ClientDetailPage({ onNavigate, clientData }) {
                     ) : null}
                   </span>
                 ) : null}
+              </div>
+              <div className={styles.heroMeta} aria-label={copy.heroMetaAria}>
                 {commercialLabel ? (
                   <span className={`${styles.heroMetaItem} ${styles.heroMetaBlock}`}>
                     <Icon icon="mdi:account-tie-outline" aria-hidden />
@@ -5428,20 +5412,8 @@ export default function ClientDetailPage({ onNavigate, clientData }) {
       <div
         className={`${styles.pageBody} ${overviewTab === "vault" || overviewTab === "map" || overviewTab === "impact" || overviewTab === "cyber" || overviewTab === "backup" || overviewTab === "activity" || overviewTab === "events" || overviewTab === "logs" ? styles.pageBodyFill : ""}`.trim()}
       >
-        <div
-          className={`${styles.pageGrid} ${infoPanelHidden ? styles.pageGridAsideHidden : ""}`.trim()}
-        >
-          <button
-            type="button"
-            className={`${styles.asideToggle} ${infoPanelHidden ? styles.asideToggleCollapsed : ""}`.trim()}
-            onClick={toggleInfoPanel}
-            aria-controls="enterprise-info-panel"
-            aria-expanded={!infoPanelHidden}
-            title={infoPanelHidden ? "Afficher les informations" : "Masquer les informations"}
-            aria-label={infoPanelHidden ? "Afficher les informations" : "Masquer les informations"}
-          >
-            <Icon icon={infoPanelHidden ? "mdi:chevron-left" : "mdi:chevron-right"} aria-hidden />
-          </button>
+        <div className={`${styles.pageGrid} ${infoAside.gridClassName}`.trim()}>
+          <InfoAsideToggle aside={infoAside} controls="enterprise-info-panel" />
           <main
             className={`${styles.mainColumn} ${styles.mainColumnFinder} ${overviewTab === "vault" ? styles.mainColumnVault : ""} ${overviewTab === "map" || overviewTab === "impact" ? styles.mainColumnMap : ""} ${overviewTab === "cyber" || overviewTab === "backup" ? styles.mainColumnCyber : ""} ${overviewTab === "activity" || overviewTab === "events" || overviewTab === "logs" ? styles.mainColumnActivity : ""} ${overviewTab === "logs" ? styles.mainColumnLogs : ""}`.trim()}
           >
@@ -6854,9 +6826,9 @@ export default function ClientDetailPage({ onNavigate, clientData }) {
 
           <aside
             id="enterprise-info-panel"
-            className={`${styles.asideStack} ${styles.asidePanel}`}
+            className={`${styles.asideStack} ${styles.asidePanel} ${infoAside.asideClassName}`.trim()}
             aria-label={copy.sidebarInfo || "Informations"}
-            hidden={infoPanelHidden}
+            hidden={infoAside.hidden}
           >
             <div className={styles.rightSidebarContent}>
               <section

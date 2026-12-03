@@ -8318,6 +8318,11 @@ button.sidebarOptionIcon:hover {
   white-space: nowrap;
 }
 
+/* Sur la ligne du nom de l'entreprise, poussé à droite. */
+.enterpriseDetailPage .heroMain > .heroMuteBadge {
+  margin-left: auto;
+}
+
 .heroMuteUntil {
   font-weight: 550;
   opacity: 0.92;
@@ -8447,16 +8452,12 @@ button.sidebarOptionIcon:hover {
 }
 
 /*
- * Sourdine en responsive : le header s'empile et le badge « En sourdine » prenait une ligne
- * à lui seul, en doublon du bandeau juste en dessous. On garde le bandeau, réduit à une
- * ligne (titre, échéance, motif tronqué, bouton) ; l'explication reste sur grand écran.
+ * Sourdine en responsive : le badge « En sourdine » reste sur la ligne du nom ; le bandeau
+ * est réduit à une ligne (titre, échéance, motif tronqué, bouton) ; l'explication reste sur
+ * grand écran.
  */
 @media (max-width: 1200px) {
-  .enterpriseDetailPage .heroMuteBadge {
-    display: none;
-  }
-
-  .enterpriseDetailPage .heroMeta:not(:has(> :not(.heroMuteBadge))) {
+  .enterpriseDetailPage .heroMeta:empty {
     display: none;
   }
 
@@ -8539,6 +8540,7 @@ button.sidebarOptionIcon:hover {
   font-size: 1.15rem;
   transition:
     width 0.15s ease,
+    right 0.22s cubic-bezier(0.22, 1, 0.36, 1),
     color 0.15s ease,
     background-color 0.15s ease;
 }
@@ -8560,6 +8562,156 @@ button.sidebarOptionIcon:hover {
 
 @media (prefers-reduced-motion: reduce) {
   .asideToggle {
+    transition: none;
+  }
+}
+
+/*
+ * Tablette (≤ 1200 px) : la colonne d'informations n'est plus empilée sous le contenu
+ * (moitié de hauteur chacun) ; c'est un tiroir qui glisse depuis la droite, par-dessus le
+ * contenu, ouvert et fermé par l'onglet du bord droit. Le contenu garde toute la largeur.
+ */
+.pageGrid.pageGridAsideDrawer {
+  grid-template-columns: minmax(0, 1fr);
+  /* Pas de contexte d'empilement ici : le tiroir doit passer au-dessus du header. */
+  z-index: auto;
+}
+
+.enterpriseDetailPage .asideStack.asideDrawer,
+.enterpriseDetailPage .pageBodyFill .asideStack.asideDrawer {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 60;
+  width: min(340px, 88vw);
+  height: auto;
+  /* La grille aligne ses enfants en haut : sans ça le tiroir se réduit à son contenu. */
+  align-self: stretch;
+  max-height: none;
+  margin: 0;
+  padding: 0.75rem 0.75rem 1.25rem;
+  box-sizing: border-box;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  background: var(--msp-page-bg, #e6edf6);
+  border-left: 1px solid var(--msp-border, #e2e8f0);
+  box-shadow: -16px 0 36px rgba(15, 28, 46, 0.22);
+  animation: asideDrawerIn 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.enterpriseDetailPage .asideStack.asideDrawer.asideClosing {
+  animation: asideDrawerOut 0.2s ease-in forwards;
+}
+
+/* Tiroir ouvert : le corps de page passe au-dessus du header collant (z-index 50). */
+.pageBody:has(.asideDrawer:not([hidden])) {
+  z-index: 55;
+}
+
+.asideDrawerBackdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 59;
+  background: rgba(15, 23, 42, 0.28);
+  animation: asideBackdropIn 0.22s ease-out;
+}
+
+.asideDrawerBackdrop.asideDrawerBackdropClosing {
+  animation: asideBackdropOut 0.2s ease-in forwards;
+}
+
+.asideToggle.asideToggleDrawerOpen {
+  z-index: 61;
+  right: min(340px, 88vw);
+}
+
+.asideToggle.asideToggleDrawerOpen.asideToggleClosing {
+  right: 0;
+}
+
+/* Grand écran : la colonne glisse en douceur quand on la plie / déplie. */
+.enterpriseDetailPage .asidePanel.asideAnimated:not(.asideDrawer) {
+  animation: asidePanelIn 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.enterpriseDetailPage .asidePanel.asideAnimated.asideClosing:not(.asideDrawer) {
+  animation: asidePanelOut 0.2s ease-in forwards;
+}
+
+@keyframes asidePanelIn {
+  from {
+    opacity: 0;
+    transform: translateX(28px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes asidePanelOut {
+  from {
+    opacity: 1;
+    transform: translateX(0);
+  }
+  to {
+    opacity: 0;
+    transform: translateX(28px);
+  }
+}
+
+@keyframes asideDrawerOut {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(100%);
+  }
+}
+
+@keyframes asideBackdropIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes asideBackdropOut {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes asideDrawerIn {
+  from {
+    transform: translateX(100%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+
+:global(html.dark) .enterpriseDetailPage .asideStack.asideDrawer {
+  background: var(--msp-page-bg, #0b1220);
+  box-shadow: -16px 0 36px rgba(0, 0, 0, 0.5);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .enterpriseDetailPage .asideStack.asideDrawer,
+  .enterpriseDetailPage .asidePanel.asideAnimated,
+  .asideDrawerBackdrop {
+    animation: none !important;
+  }
+
+  .asideToggle.asideToggleDrawerOpen {
     transition: none;
   }
 }

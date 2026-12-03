@@ -338,6 +338,8 @@
   inset: 0;
   z-index: 4;
   cursor: crosshair;
+  /* Au doigt, le navigateur ne doit pas reprendre le geste (sinon le tracé s'arrête). */
+  touch-action: none;
 }
 
 .drawHint {
@@ -886,6 +888,40 @@
   flex-direction: column;
   border-left: 1px solid var(--msp-border-light, #e2e8f0);
   background: var(--msp-surface, #fff);
+  overflow: hidden;
+  transition:
+    width 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+    flex-basis 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Contenu du volet : apparaît en fondu une fois le volet déplié. */
+.palette:not(.paletteCollapsed) .paletteHead h2,
+.palette:not(.paletteCollapsed) .search,
+.palette:not(.paletteCollapsed) .paletteBody {
+  animation: paletteContentIn 0.28s ease-out both;
+}
+
+@keyframes paletteContentIn {
+  from {
+    opacity: 0;
+    transform: translateX(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .palette {
+    transition: none;
+  }
+
+  .palette:not(.paletteCollapsed) .paletteHead h2,
+  .palette:not(.paletteCollapsed) .search,
+  .palette:not(.paletteCollapsed) .paletteBody {
+    animation: none;
+  }
 }
 
 .paletteCollapsed {

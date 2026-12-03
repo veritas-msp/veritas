@@ -5,6 +5,17 @@
  */
 export const PATCH_NOTES = [
   {
+    version: "2.0.59",
+    date: "2026-12-03",
+    highlights: [
+      "Fiches entreprise, contact et prestataire sur tablette : la colonne d'informations devient un tiroir qui se déplie depuis la droite par-dessus le contenu ; le contenu garde toute la largeur et toute la hauteur, chaque section défile normalement.",
+      "Animations à l'ouverture et à la fermeture des volets : colonne d'informations (pliable / dépliable) et volet « Ajouter un élément » de l'analyse d'impact.",
+      "Badge « En sourdine » sur la même ligne que le nom de l'entreprise, aligné à droite.",
+      "Export PNG et PDF de l'analyse d'impact réparés : liens, cadres de redondance et libellés complets ; téléchargement plus fiable sur tablette.",
+      "Tracé d'un groupe au doigt : le glisser ne s'interrompt plus en cours de geste.",
+    ],
+  },
+  {
     version: "2.0.58",
     date: "2026-12-03",
     highlights: [

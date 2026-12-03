@@ -16,6 +16,7 @@ import ActivityJournalPanel from "../shared/ActivityJournalPanel/ActivityJournal
 import { fetchTickets } from "../../api/tickets";
 import styles from "../EnterprisesPage/EnterpriseDetailPage.module.css";
 import contactStyles from "./ContactDetailPage.module.css";
+import { InfoAsideToggle, useInfoAside } from "../EnterprisesPage/InfoAside";
 import equipStyles from "../EquipementPage/EquipmentPage.module.css";
 import StatusDot from "../shared/StatusDot/StatusDot";
 import { useEntitySubscription } from "../../hooks/useEntitySubscription";
@@ -387,6 +388,8 @@ export default function ContactDetailPage({ onNavigate, contactData }) {
   const [shareAccessCreateOpen, setShareAccessCreateOpen] = useState(false);
   const [shareSearchQuery, setShareSearchQuery] = useState("");
   const [shareListFilter, setShareListFilter] = useState("ongoing");
+  // Colonne d'informations : masquable sur grand écran, tiroir à droite sur tablette.
+  const infoAside = useInfoAside("veritas.contactDetail.infoPanelHidden");
   const [overviewTab, setOverviewTab] = useState(() =>
     normalizeContactOverviewTab(initialContactUi?.overviewTab),
   );
@@ -1633,7 +1636,8 @@ export default function ContactDetailPage({ onNavigate, contactData }) {
       </header>
 
       <div className={`${styles.pageBody} ${styles.pageBodyFill}`.trim()}>
-        <div className={styles.pageGrid}>
+        <div className={`${styles.pageGrid} ${infoAside.gridClassName}`.trim()}>
+          <InfoAsideToggle aside={infoAside} controls="detail-info-panel" />
           <main
             className={`${styles.mainColumn} ${styles.mainColumnFinder} ${overviewTab === "activity" || overviewTab === "portal" || overviewTab === "share" || overviewTab === "logs" ? styles.mainColumnActivity : ""} ${overviewTab === "logs" ? styles.mainColumnLogs : ""}`.trim()}
           >
@@ -2314,8 +2318,10 @@ export default function ContactDetailPage({ onNavigate, contactData }) {
           </main>
 
           <aside
-            className={`${styles.asideStack} ${styles.asidePanel}`}
+            id="detail-info-panel"
+            className={`${styles.asideStack} ${styles.asidePanel} ${infoAside.asideClassName}`.trim()}
             aria-label={copy.sidebarInfo || "Informations"}
+            hidden={infoAside.hidden}
           >
             <div className={styles.rightSidebarContent}>
               <section
