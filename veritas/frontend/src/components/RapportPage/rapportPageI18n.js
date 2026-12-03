@@ -2,7 +2,7 @@ import { interpolate, normalizeLocale, pickLocaleMessages } from "../../i18n/tra
 import { REPORT_TYPE_DEFS } from "./reportTypeConstants";
 const WIZARD_STEPS = {
   supervisionEtat: ["Solutions", "Récapitulatif", "Synthèse"],
-  intervention: ["Contexte", "Opérations", "Remarques", "Signatures", "Validation"],
+  intervention: ["Contexte", "Opérations", "Matériel", "Remarques", "Signatures", "Validation"],
   cahierRecette: ["Périmètre projet", "Solutions & matériel", "Fonctionnement", "Recette"],
   activiteMensuelle: ["Période", "Tickets", "SLA", "Synthèse"],
   inventaireParc: ["Sites", "Équipements", "Licences", "Export"],
@@ -10,7 +10,7 @@ const WIZARD_STEPS = {
 };
 const WIZARD_STEPS_EN = {
   supervisionEtat: ["Solutions", "Recap", "Summary"],
-  intervention: ["Context", "Operations", "Remarks", "Signatures", "Sign-off"],
+  intervention: ["Context", "Operations", "Equipment", "Remarks", "Signatures", "Sign-off"],
   cahierRecette: ["Project scope", "Solutions & hardware", "Operation", "Acceptance"],
   activiteMensuelle: ["Period", "Tickets", "SLA", "Summary"],
   inventaireParc: ["Sites", "Assets", "Licences", "Export"],
@@ -18,7 +18,7 @@ const WIZARD_STEPS_EN = {
 };
 const WIZARD_STEPS_DE = {
   supervisionEtat: ["Lösungen", "Zusammenfassung", "Synthese"],
-  intervention: ["Kontext", "Vorgänge", "Bemerkungen", "Unterschriften", "Freigabe"],
+  intervention: ["Kontext", "Vorgänge", "Material", "Bemerkungen", "Unterschriften", "Freigabe"],
   cahierRecette: ["Projektumfang", "Lösungen & Hardware", "Betrieb", "Abnahme"],
   activiteMensuelle: ["Zeitraum", "Tickets", "SLA", "Zusammenfassung"],
   inventaireParc: ["Standorte", "Geräte", "Lizenzen", "Export"],
@@ -26,7 +26,7 @@ const WIZARD_STEPS_DE = {
 };
 const WIZARD_STEPS_IT = {
   supervisionEtat: ["Soluzioni", "Riepilogo", "Sintesi"],
-  intervention: ["Contesto", "Operazioni", "Osservazioni", "Firme", "Validazione"],
+  intervention: ["Contesto", "Operazioni", "Materiale", "Osservazioni", "Firme", "Validazione"],
   cahierRecette: ["Perimetro progetto", "Soluzioni & hardware", "Funzionamento", "Collaudo"],
   activiteMensuelle: ["Periodo", "Ticket", "SLA", "Sintesi"],
   inventaireParc: ["Sedi", "Dispositivi", "Licenze", "Export"],
@@ -34,7 +34,7 @@ const WIZARD_STEPS_IT = {
 };
 const WIZARD_STEPS_ES = {
   supervisionEtat: ["Soluciones", "Resumen", "Síntesis"],
-  intervention: ["Contexto", "Operaciones", "Observaciones", "Firmas", "Validación"],
+  intervention: ["Contexto", "Operaciones", "Material", "Observaciones", "Firmas", "Validación"],
   cahierRecette: ["Alcance del proyecto", "Soluciones y hardware", "Funcionamiento", "Recette"],
   activiteMensuelle: ["Periodo", "Tickets", "SLA", "Síntesis"],
   inventaireParc: ["Sitios", "Equipos", "Licencias", "Exportar"],

@@ -52,7 +52,11 @@ import {
 
 const TICKET_DROPDOWN_MAX_HEIGHT = 240;
 const TICKET_SUGGESTION_LIMIT = 40;
-const MAX_PHOTO_BYTES = 4 * 1024 * 1024;
+const MAX_PHOTO_BYTES = 15 * 1024 * 1024;
+// Photos réduites avant stockage (bord le plus long, qualité JPEG) : un cliché de 15 Mo
+// pèse quelques centaines de Ko dans le rapport, le PDF et la sauvegarde.
+const PHOTO_MAX_EDGE = 2200;
+const PHOTO_JPEG_QUALITY = 0.86;
 const MAX_PHOTOS = 8;
 
 function normalizeTicketList(payload) {
@@ -74,9 +78,39 @@ function resolveAbsoluteUrl(pathOrUrl) {
   }
 }
 
-// Étapes : 0 contexte, 1 opérations, 2 remarques, 3 signatures, 4 validation.
-const SIGNATURE_STEP = 3;
-const SIGNOFF_STEP = 4;
+// Étapes : 0 contexte, 1 opérations, 2 matériel, 3 remarques, 4 signatures, 5 validation.
+const SIGNATURE_STEP = 4;
+const SIGNOFF_STEP = 5;
+
+// Réduit une photo (bord le plus long ≤ PHOTO_MAX_EDGE, JPEG) ; garde l'original en cas d'échec.
+function downscalePhotoDataUrl(dataUrl) {
+  return new Promise((resolve) => {
+    const image = new Image();
+    image.onload = () => {
+      try {
+        const ratio = Math.min(
+          1,
+          PHOTO_MAX_EDGE / Math.max(image.naturalWidth, image.naturalHeight),
+        );
+        const width = Math.max(1, Math.round(image.naturalWidth * ratio));
+        const height = Math.max(1, Math.round(image.naturalHeight * ratio));
+        const canvas = document.createElement("canvas");
+        canvas.width = width;
+        canvas.height = height;
+        const ctx = canvas.getContext("2d");
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(0, 0, width, height);
+        ctx.drawImage(image, 0, 0, width, height);
+        const reduced = canvas.toDataURL("image/jpeg", PHOTO_JPEG_QUALITY);
+        resolve(reduced.length < dataUrl.length ? reduced : dataUrl);
+      } catch {
+        resolve(dataUrl);
+      }
+    };
+    image.onerror = () => resolve(dataUrl);
+    image.src = dataUrl;
+  });
+}
 
 function Field({ label, hint, children, full = false, required = false }) {
   return (
@@ -378,7 +412,9 @@ export default function ReportInterventionBuilder({
           }
           const reader = new FileReader();
           reader.onload = () => {
-            resolve(createPhotoItem(String(reader.result || ""), file.name || ""));
+            downscalePhotoDataUrl(String(reader.result || "")).then((dataUrl) =>
+              resolve(createPhotoItem(dataUrl, file.name || "")),
+            );
           };
           reader.onerror = () => {
             toast.error(interventionCopy.alerts.photoInvalid);
@@ -1136,227 +1172,121 @@ export default function ReportInterventionBuilder({
     </div>
   );
 
+  // Étape « Opérations » : opérations réalisées puis photos.
   const renderOperationsStep = () => (
     <div
       className={`${formStyles.formStack} ${formStyles.formStackFill} ${styles.opsStack}`.trim()}
     >
-      <div className={styles.opsMatColumns}>
-        <section
-          className={`${formStyles.sectionCard} ${formStyles.sectionCardFill} ${styles.opsMatPanel}`.trim()}
-        >
-          <header className={formStyles.sectionHead}>
-            <div className={formStyles.sectionHeadRow}>
-              <div style={{ minWidth: 0, flex: 1 }}>
-                <h3 className={formStyles.sectionTitle}>
-                  {opsCopy.title}
-                  <span className={formStyles.requiredMark} aria-hidden>
-                    *
-                  </span>
-                </h3>
-                {opsCopy.hint ? <p className={formStyles.sectionHint}>{opsCopy.hint}</p> : null}
-              </div>
-              <button type="button" className={formStyles.addBtn} onClick={addOperation}>
-                <Icon icon="mdi:plus" aria-hidden />
-                {opsCopy.add}
-              </button>
+      <section
+        className={`${formStyles.sectionCard} ${formStyles.sectionCardFill} ${styles.opsMatPanel}`.trim()}
+      >
+        <header className={formStyles.sectionHead}>
+          <div className={formStyles.sectionHeadRow}>
+            <div style={{ minWidth: 0, flex: 1 }}>
+              <h3 className={formStyles.sectionTitle}>
+                {opsCopy.title}
+                <span className={formStyles.requiredMark} aria-hidden>
+                  *
+                </span>
+              </h3>
+              {opsCopy.hint ? <p className={formStyles.sectionHint}>{opsCopy.hint}</p> : null}
             </div>
-          </header>
-          <div className={styles.tableScroll}>
-            <div className={styles.operationsTable} role="table" aria-label={opsCopy.title}>
-              <div className={styles.operationsHead} role="row">
-                <span className={styles.operationsHeadLabel} role="columnheader">
-                  {opsCopy.description}
-                </span>
-                <span className={styles.operationsHeadLabel} role="columnheader">
-                  {opsCopy.observations}
-                </span>
-                <span
-                  className={`${styles.operationsHeadStatus} ${styles.operationsHeadStatusWide}`}
-                  role="columnheader"
-                >
-                  {opsCopy.status}
-                </span>
-                <span className={styles.operationsHeadStatus} role="columnheader" aria-hidden>
-                  {" "}
-                </span>
-              </div>
-              {operations.length === 0 ? (
-                <p className={styles.tableEmpty}>{opsCopy.empty}</p>
-              ) : (
-                operations.map((op, index) => (
-                  <div key={op.id || `op-${index}`} className={styles.operationsRow} role="row">
-                    <input
-                      className={styles.movementCellInput}
-                      value={op.description || ""}
-                      onChange={(e) =>
-                        handleOperationChange(index, { description: e.target.value })
-                      }
-                      placeholder={opsCopy.descriptionPlaceholder}
-                      aria-label={`${opsCopy.description} ${index + 1}`}
-                    />
-                    <input
-                      className={styles.movementCellInput}
-                      value={op.observations || ""}
-                      onChange={(e) =>
-                        handleOperationChange(index, { observations: e.target.value })
-                      }
-                      placeholder={opsCopy.observationsPlaceholder}
-                      aria-label={`${opsCopy.observations} ${index + 1}`}
-                    />
-                    {[
-                      {
-                        value: "ok",
-                        icon: "mdi:check-bold",
-                        label: opsCopy.statusOk,
-                        activeClass: styles.statusBtnActiveOk,
-                      },
-                      {
-                        value: "pending",
-                        icon: "mdi:clock-outline",
-                        label: opsCopy.statusPending,
-                        activeClass: styles.statusBtnActivePending,
-                      },
-                      {
-                        value: "ko",
-                        icon: "mdi:close-thick",
-                        label: opsCopy.statusKo,
-                        activeClass: styles.statusBtnActivePb,
-                      },
-                    ].map((option) => (
-                      <button
-                        key={option.value}
-                        type="button"
-                        className={`${styles.statusBtn} ${
-                          op.status === option.value ? option.activeClass : ""
-                        }`.trim()}
-                        aria-pressed={op.status === option.value}
-                        title={option.label}
-                        onClick={() =>
-                          handleOperationChange(index, {
-                            status: op.status === option.value ? "" : option.value,
-                          })
-                        }
-                      >
-                        <Icon icon={option.icon} aria-hidden />
-                        <span className={styles.statusBtnLabel}>{option.label}</span>
-                      </button>
-                    ))}
-                    <button
-                      type="button"
-                      className={styles.movementRowRemove}
-                      onClick={() => removeOperation(index)}
-                      aria-label={opsCopy.remove}
-                    >
-                      <Icon icon="mdi:close" aria-hidden />
-                    </button>
-                  </div>
-                ))
-              )}
-            </div>
+            <button type="button" className={formStyles.addBtn} onClick={addOperation}>
+              <Icon icon="mdi:plus" aria-hidden />
+              {opsCopy.add}
+            </button>
           </div>
-        </section>
-
-        <section
-          className={`${formStyles.sectionCard} ${formStyles.sectionCardFill} ${styles.opsMatPanel}`.trim()}
-        >
-          <header className={formStyles.sectionHead}>
-            <div className={formStyles.sectionHeadRow}>
-              <div style={{ minWidth: 0, flex: 1 }}>
-                <h3 className={formStyles.sectionTitle}>{matCopy.title}</h3>
-                {matCopy.hint ? <p className={formStyles.sectionHint}>{matCopy.hint}</p> : null}
-              </div>
-              <button type="button" className={formStyles.addBtn} onClick={addMovement}>
-                <Icon icon="mdi:plus" aria-hidden />
-                {matCopy.add}
-              </button>
+        </header>
+        <div className={styles.tableScroll}>
+          <div className={styles.operationsTable} role="table" aria-label={opsCopy.title}>
+            <div className={styles.operationsHead} role="row">
+              <span className={styles.operationsHeadLabel} role="columnheader">
+                {opsCopy.description}
+              </span>
+              <span className={styles.operationsHeadLabel} role="columnheader">
+                {opsCopy.observations}
+              </span>
+              <span
+                className={`${styles.operationsHeadStatus} ${styles.operationsHeadStatusWide}`}
+                role="columnheader"
+              >
+                {opsCopy.status}
+              </span>
+              <span className={styles.operationsHeadStatus} role="columnheader" aria-hidden>
+                {" "}
+              </span>
             </div>
-          </header>
-          <div className={styles.tableScroll}>
-            <div
-              className={`${styles.movementTable} ${styles.materialTable}`}
-              role="table"
-              aria-label={matCopy.title}
-            >
-              <div className={styles.materialTableHead} role="row">
-                <span role="columnheader">{matCopy.qte}</span>
-                <span role="columnheader">{matCopy.reference}</span>
-                <span role="columnheader">{matCopy.serial}</span>
-                <span role="columnheader">{matCopy.depot}</span>
-                <span role="columnheader">{matCopy.recuperation}</span>
-                <span role="columnheader" aria-hidden>
-                  {" "}
-                </span>
-              </div>
-              {mouvements.length === 0 ? (
-                <p className={styles.tableEmpty}>{matCopy.empty}</p>
-              ) : (
-                mouvements.map((mov, index) => (
-                  <div key={mov.id || `mov-${index}`} className={styles.materialRow} role="row">
-                    <input
-                      className={styles.movementCellInput}
-                      inputMode="numeric"
-                      value={mov.qte || ""}
-                      onChange={(e) => handleMovementChange(index, { qte: e.target.value })}
-                      placeholder={matCopy.qte}
-                      aria-label={`${matCopy.qte} ${index + 1}`}
-                    />
-                    <input
-                      className={styles.movementCellInput}
-                      value={mov.reference || ""}
-                      onChange={(e) => handleMovementChange(index, { reference: e.target.value })}
-                      placeholder={matCopy.reference}
-                      aria-label={`${matCopy.reference} ${index + 1}`}
-                    />
-                    <input
-                      className={styles.movementCellInput}
-                      value={mov.serial || ""}
-                      onChange={(e) => handleMovementChange(index, { serial: e.target.value })}
-                      placeholder={matCopy.serial}
-                      aria-label={`${matCopy.serial} ${index + 1}`}
-                    />
+            {operations.length === 0 ? (
+              <p className={styles.tableEmpty}>{opsCopy.empty}</p>
+            ) : (
+              operations.map((op, index) => (
+                <div key={op.id || `op-${index}`} className={styles.operationsRow} role="row">
+                  <input
+                    className={styles.movementCellInput}
+                    value={op.description || ""}
+                    onChange={(e) => handleOperationChange(index, { description: e.target.value })}
+                    placeholder={opsCopy.descriptionPlaceholder}
+                    aria-label={`${opsCopy.description} ${index + 1}`}
+                  />
+                  <input
+                    className={styles.movementCellInput}
+                    value={op.observations || ""}
+                    onChange={(e) => handleOperationChange(index, { observations: e.target.value })}
+                    placeholder={opsCopy.observationsPlaceholder}
+                    aria-label={`${opsCopy.observations} ${index + 1}`}
+                  />
+                  {[
+                    {
+                      value: "ok",
+                      icon: "mdi:check-bold",
+                      label: opsCopy.statusOk,
+                      activeClass: styles.statusBtnActiveOk,
+                    },
+                    {
+                      value: "pending",
+                      icon: "mdi:clock-outline",
+                      label: opsCopy.statusPending,
+                      activeClass: styles.statusBtnActivePending,
+                    },
+                    {
+                      value: "ko",
+                      icon: "mdi:close-thick",
+                      label: opsCopy.statusKo,
+                      activeClass: styles.statusBtnActivePb,
+                    },
+                  ].map((option) => (
                     <button
+                      key={option.value}
                       type="button"
                       className={`${styles.statusBtn} ${
-                        mov.operation === "depot" ? styles.statusBtnActiveOk : ""
+                        op.status === option.value ? option.activeClass : ""
                       }`.trim()}
-                      aria-pressed={mov.operation === "depot"}
+                      aria-pressed={op.status === option.value}
+                      title={option.label}
                       onClick={() =>
-                        handleMovementChange(index, {
-                          operation: mov.operation === "depot" ? "" : "depot",
+                        handleOperationChange(index, {
+                          status: op.status === option.value ? "" : option.value,
                         })
                       }
                     >
-                      {matCopy.depot}
+                      <Icon icon={option.icon} aria-hidden />
+                      <span className={styles.statusBtnLabel}>{option.label}</span>
                     </button>
-                    <button
-                      type="button"
-                      className={`${styles.statusBtn} ${
-                        mov.operation === "recuperation" ? styles.statusBtnActivePb : ""
-                      }`.trim()}
-                      aria-pressed={mov.operation === "recuperation"}
-                      onClick={() =>
-                        handleMovementChange(index, {
-                          operation: mov.operation === "recuperation" ? "" : "recuperation",
-                        })
-                      }
-                    >
-                      {matCopy.recuperation}
-                    </button>
-                    <button
-                      type="button"
-                      className={styles.movementRowRemove}
-                      onClick={() => removeMovement(index)}
-                      aria-label={matCopy.remove}
-                    >
-                      <Icon icon="mdi:close" aria-hidden />
-                    </button>
-                  </div>
-                ))
-              )}
-            </div>
+                  ))}
+                  <button
+                    type="button"
+                    className={styles.movementRowRemove}
+                    onClick={() => removeOperation(index)}
+                    aria-label={opsCopy.remove}
+                  >
+                    <Icon icon="mdi:close" aria-hidden />
+                  </button>
+                </div>
+              ))
+            )}
           </div>
-        </section>
-      </div>
+        </div>
+      </section>
 
       <section className={`${formStyles.sectionCard} ${styles.photoSection}`}>
         <header className={formStyles.sectionHead}>
@@ -1434,6 +1364,114 @@ export default function ReportInterventionBuilder({
             </div>
           </>
         )}
+      </section>
+    </div>
+  );
+
+  // Étape « Matériel » : mouvements de matériel (dépôt / récupération), à part des opérations.
+  const renderMaterialStep = () => (
+    <div
+      className={`${formStyles.formStack} ${formStyles.formStackFill} ${styles.opsStack}`.trim()}
+    >
+      <section
+        className={`${formStyles.sectionCard} ${formStyles.sectionCardFill} ${styles.opsMatPanel}`.trim()}
+      >
+        <header className={formStyles.sectionHead}>
+          <div className={formStyles.sectionHeadRow}>
+            <div style={{ minWidth: 0, flex: 1 }}>
+              <h3 className={formStyles.sectionTitle}>{matCopy.title}</h3>
+              {matCopy.hint ? <p className={formStyles.sectionHint}>{matCopy.hint}</p> : null}
+            </div>
+            <button type="button" className={formStyles.addBtn} onClick={addMovement}>
+              <Icon icon="mdi:plus" aria-hidden />
+              {matCopy.add}
+            </button>
+          </div>
+        </header>
+        <div className={styles.tableScroll}>
+          <div
+            className={`${styles.movementTable} ${styles.materialTable}`}
+            role="table"
+            aria-label={matCopy.title}
+          >
+            <div className={styles.materialTableHead} role="row">
+              <span role="columnheader">{matCopy.qte}</span>
+              <span role="columnheader">{matCopy.reference}</span>
+              <span role="columnheader">{matCopy.serial}</span>
+              <span role="columnheader">{matCopy.depot}</span>
+              <span role="columnheader">{matCopy.recuperation}</span>
+              <span role="columnheader" aria-hidden>
+                {" "}
+              </span>
+            </div>
+            {mouvements.length === 0 ? (
+              <p className={styles.tableEmpty}>{matCopy.empty}</p>
+            ) : (
+              mouvements.map((mov, index) => (
+                <div key={mov.id || `mov-${index}`} className={styles.materialRow} role="row">
+                  <input
+                    className={styles.movementCellInput}
+                    inputMode="numeric"
+                    value={mov.qte || ""}
+                    onChange={(e) => handleMovementChange(index, { qte: e.target.value })}
+                    placeholder={matCopy.qte}
+                    aria-label={`${matCopy.qte} ${index + 1}`}
+                  />
+                  <input
+                    className={styles.movementCellInput}
+                    value={mov.reference || ""}
+                    onChange={(e) => handleMovementChange(index, { reference: e.target.value })}
+                    placeholder={matCopy.reference}
+                    aria-label={`${matCopy.reference} ${index + 1}`}
+                  />
+                  <input
+                    className={styles.movementCellInput}
+                    value={mov.serial || ""}
+                    onChange={(e) => handleMovementChange(index, { serial: e.target.value })}
+                    placeholder={matCopy.serial}
+                    aria-label={`${matCopy.serial} ${index + 1}`}
+                  />
+                  <button
+                    type="button"
+                    className={`${styles.statusBtn} ${
+                      mov.operation === "depot" ? styles.statusBtnActiveOk : ""
+                    }`.trim()}
+                    aria-pressed={mov.operation === "depot"}
+                    onClick={() =>
+                      handleMovementChange(index, {
+                        operation: mov.operation === "depot" ? "" : "depot",
+                      })
+                    }
+                  >
+                    {matCopy.depot}
+                  </button>
+                  <button
+                    type="button"
+                    className={`${styles.statusBtn} ${
+                      mov.operation === "recuperation" ? styles.statusBtnActivePb : ""
+                    }`.trim()}
+                    aria-pressed={mov.operation === "recuperation"}
+                    onClick={() =>
+                      handleMovementChange(index, {
+                        operation: mov.operation === "recuperation" ? "" : "recuperation",
+                      })
+                    }
+                  >
+                    {matCopy.recuperation}
+                  </button>
+                  <button
+                    type="button"
+                    className={styles.movementRowRemove}
+                    onClick={() => removeMovement(index)}
+                    aria-label={matCopy.remove}
+                  >
+                    <Icon icon="mdi:close" aria-hidden />
+                  </button>
+                </div>
+              ))
+            )}
+          </div>
+        </div>
       </section>
     </div>
   );
@@ -1696,7 +1734,8 @@ export default function ReportInterventionBuilder({
   const renderStepContent = () => {
     if (stepIndex === 0) return renderContextStep();
     if (stepIndex === 1) return renderOperationsStep();
-    if (stepIndex === 2) return renderRemarksStep();
+    if (stepIndex === 2) return renderMaterialStep();
+    if (stepIndex === 3) return renderRemarksStep();
     if (stepIndex === SIGNATURE_STEP) return renderSignaturesStep();
     return renderValidationStep();
   };

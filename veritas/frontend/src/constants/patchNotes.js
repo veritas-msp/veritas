@@ -5,6 +5,14 @@
  */
 export const PATCH_NOTES = [
   {
+    version: "2.0.65",
+    date: "2026-12-03",
+    highlights: [
+      "Rapport d'intervention : « Opérations » (avec les photos) et « Matériel » sont deux étapes distinctes ; le rapport compte désormais six étapes.",
+      "Photos jusqu'à 15 Mo chacune, réduites automatiquement pour garder un rapport et un PDF légers ; vignettes plus grandes à l'écran et dans l'aperçu.",
+    ],
+  },
+  {
     version: "2.0.64",
     date: "2026-12-03",
     highlights: [

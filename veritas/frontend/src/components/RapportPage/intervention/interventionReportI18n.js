@@ -26,7 +26,7 @@ const INTERVENTION_REPORT = {
       overwriteMessage: "Un document avec ce nom existe déjà. Voulez-vous l'écraser ?",
       overwriteConfirm: "Oui, écraser",
       overwriteCancel: "Annuler",
-      photoTooLarge: "Photo trop volumineuse (max. 4 Mo).",
+      photoTooLarge: "Photo trop volumineuse (max. 15 Mo).",
       photoInvalid: "Format de photo non supporté.",
       photoLimit: "Maximum 8 photos par rapport.",
     },
@@ -228,7 +228,7 @@ const INTERVENTION_REPORT = {
       overwriteMessage: "A document with this name already exists. Overwrite it?",
       overwriteConfirm: "Yes, overwrite",
       overwriteCancel: "Cancel",
-      photoTooLarge: "Photo too large (max 4 MB).",
+      photoTooLarge: "Photo too large (max 15 MB).",
       photoInvalid: "Unsupported photo format.",
     },
     saveModal: {
@@ -381,7 +381,7 @@ const INTERVENTION_REPORT = {
       overwriteMessage: "Ein Dokument mit diesem Namen existiert bereits. Überschreiben?",
       overwriteConfirm: "Ja, überschreiben",
       overwriteCancel: "Abbrechen",
-      photoTooLarge: "Foto zu groß (max. 4 MB).",
+      photoTooLarge: "Foto zu groß (max. 15 MB).",
       photoInvalid: "Nicht unterstütztes Fotoformat.",
     },
     saveModal: {
@@ -532,7 +532,7 @@ const INTERVENTION_REPORT = {
       overwriteMessage: "Esiste già un documento con questo nome. Sovrascrivere?",
       overwriteConfirm: "Sì, sovrascrivi",
       overwriteCancel: "Annulla",
-      photoTooLarge: "Foto troppo grande (max 4 MB).",
+      photoTooLarge: "Foto troppo grande (max 15 MB).",
       photoInvalid: "Formato foto non supportato.",
     },
     saveModal: {
@@ -681,7 +681,7 @@ const INTERVENTION_REPORT = {
       overwriteMessage: "Ya existe un documento con este nombre. ¿Sobrescribir?",
       overwriteConfirm: "Sí, sobrescribir",
       overwriteCancel: "Cancelar",
-      photoTooLarge: "Foto demasiado grande (máx. 4 MB).",
+      photoTooLarge: "Foto demasiado grande (máx. 15 MB).",
       photoInvalid: "Formato de foto no compatible.",
     },
     saveModal: {
