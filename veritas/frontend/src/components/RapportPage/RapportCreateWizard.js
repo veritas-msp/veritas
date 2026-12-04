@@ -1,32 +1,35 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Icon } from "@iconify/react";
-import {
-  BookTextIcon,
-  BriefcaseBusinessIcon,
-  CalendarDaysIcon,
-  FileTextIcon,
-  LaptopMinimalCheckIcon,
-  RadioIcon,
-  SearchIcon,
-} from "../Misc/Sidebar/lucideAnimated";
+import { FileTextIcon, RadioIcon } from "../Misc/Sidebar/lucideAnimated";
 import styles from "./RapportCreateWizard.module.css";
 
 const REPORT_TYPE_ANIMATED_ICONS = {
   "supervision-etat": RadioIcon,
-  intervention: BriefcaseBusinessIcon,
-  audit: SearchIcon,
-  "cahier-recette": BookTextIcon,
-  "activite-mensuelle": CalendarDaysIcon,
-  "inventaire-parc": LaptopMinimalCheckIcon,
 };
+
+/** Icône d'un type : animée pour les rapports natifs, celle du modèle pour les personnalisés. */
+function TypeGlyph({ type, iconRef, className, size }) {
+  if (type.kind === "custom") {
+    return (
+      <Icon
+        icon={type.icon || "mdi:file-document-edit-outline"}
+        className={className}
+        width={size}
+        height={size}
+        aria-hidden
+      />
+    );
+  }
+  const AnimatedIcon = REPORT_TYPE_ANIMATED_ICONS[type.id] || FileTextIcon;
+  return <AnimatedIcon ref={iconRef} className={className} size={size} />;
+}
 
 function getClientName(client, copy) {
   return client?.name || client?.nom || copy.create.getClientLabel(client?.id);
 }
 
-function ReportTypeCard({ type, index, comingSoon, selected, badgeSoon, onPick }) {
+function ReportTypeCard({ type, index, comingSoon, selected, badgeSoon, badgeKind, onPick }) {
   const iconRef = useRef(null);
-  const AnimatedIcon = REPORT_TYPE_ANIMATED_ICONS[type.id] || FileTextIcon;
 
   return (
     <button
@@ -42,13 +45,21 @@ function ReportTypeCard({ type, index, comingSoon, selected, badgeSoon, onPick }
       onMouseLeave={() => iconRef.current?.stopAnimation?.()}
     >
       <span className={styles.typeIcon} aria-hidden>
-        <AnimatedIcon ref={iconRef} className={styles.typeIconGlyph} size={28} />
+        <TypeGlyph type={type} iconRef={iconRef} className={styles.typeIconGlyph} size={28} />
       </span>
       <span className={styles.typeBody}>
         <span className={styles.typeTitle}>{type.title}</span>
         {type.description ? <span className={styles.typeDesc}>{type.description}</span> : null}
       </span>
-      {comingSoon ? <span className={styles.typeSoonBadge}>{badgeSoon}</span> : null}
+      {comingSoon ? (
+        <span className={styles.typeSoonBadge}>{badgeSoon}</span>
+      ) : badgeKind ? (
+        <span
+          className={`${styles.typeKindBadge} ${type.kind === "custom" ? styles.typeKindBadgeCustom : ""}`.trim()}
+        >
+          {badgeKind}
+        </span>
+      ) : null}
     </button>
   );
 }
@@ -213,6 +224,8 @@ export default function ReportCreateWizard({
   selectedReportTypeId,
   onSelectType,
   onStartReport,
+  kindCopy = null,
+  onOpenTemplatesAdmin = null,
 }) {
   const selectedType = reportTypes.find((type) => type.id === selectedReportTypeId) || null;
 
@@ -221,15 +234,44 @@ export default function ReportCreateWizard({
   }, [onStepChange, selectedReportTypeId, step]);
 
   const wizard = copy.wizard;
-  const SelectedTypeIcon = selectedType
-    ? REPORT_TYPE_ANIMATED_ICONS[selectedType.id] || FileTextIcon
-    : null;
+  const nativeTypes = reportTypes.filter((type) => type.kind !== "custom");
+  const customTypes = reportTypes.filter((type) => type.kind === "custom");
 
   const handlePickType = (type) => {
     if (type.comingSoon) return;
     onSelectType?.(type.id);
+    // Modèle sans champ « Entreprise » : pas d'étape de choix de l'entreprise.
+    if (type.needsClient === false) {
+      onStartReport(type.id, null);
+      return;
+    }
     onStepChange("client");
   };
+
+  const renderGroup = (types, { title, hint, badge, offset = 0 }) => (
+    <div className={styles.typeGroup}>
+      {kindCopy ? (
+        <div className={styles.typeGroupHead}>
+          <h3 className={styles.typeGroupTitle}>{title}</h3>
+          {hint ? <p className={styles.typeGroupHint}>{hint}</p> : null}
+        </div>
+      ) : null}
+      <div className={styles.typeGrid} role="list">
+        {types.map((type, index) => (
+          <ReportTypeCard
+            key={type.id}
+            type={type}
+            index={index + offset}
+            comingSoon={Boolean(type.comingSoon)}
+            selected={type.id === selectedReportTypeId}
+            badgeSoon={copy.create.badgeSoon}
+            badgeKind={badge}
+            onPick={handlePickType}
+          />
+        ))}
+      </div>
+    </div>
+  );
 
   const handlePickClient = (client) => {
     const clientId = String(client.id);
@@ -261,18 +303,43 @@ export default function ReportCreateWizard({
             {wizard.typeHint ? <p className={styles.typeHeroHint}>{wizard.typeHint}</p> : null}
           </header>
 
-          <div className={styles.typeGrid} role="list">
-            {reportTypes.map((type, index) => (
-              <ReportTypeCard
-                key={type.id}
-                type={type}
-                index={index}
-                comingSoon={Boolean(type.comingSoon)}
-                selected={type.id === selectedReportTypeId}
-                badgeSoon={copy.create.badgeSoon}
-                onPick={handlePickType}
-              />
-            ))}
+          <div className={styles.typeGroups}>
+            {renderGroup(nativeTypes, {
+              title: kindCopy?.nativeTitle,
+              hint: kindCopy?.nativeHint,
+              badge: kindCopy?.badgeNative,
+            })}
+            {kindCopy ? (
+              customTypes.length ? (
+                renderGroup(customTypes, {
+                  title: kindCopy.customTitle,
+                  hint: kindCopy.customHint,
+                  badge: kindCopy.badgeCustom,
+                  offset: nativeTypes.length,
+                })
+              ) : (
+                <div className={styles.typeGroup}>
+                  <div className={styles.typeGroupHead}>
+                    <h3 className={styles.typeGroupTitle}>{kindCopy.customTitle}</h3>
+                    <p className={styles.typeGroupHint}>{kindCopy.customHint}</p>
+                  </div>
+                  <div className={styles.typeGroupEmpty}>
+                    <Icon icon="mdi:file-document-edit-outline" aria-hidden />
+                    <span>{kindCopy.customEmpty}</span>
+                    {onOpenTemplatesAdmin ? (
+                      <button
+                        type="button"
+                        className={styles.typeGroupEmptyBtn}
+                        onClick={onOpenTemplatesAdmin}
+                      >
+                        <Icon icon="mdi:plus" aria-hidden />
+                        {kindCopy.customEmptyAdmin}
+                      </button>
+                    ) : null}
+                  </div>
+                </div>
+              )
+            ) : null}
           </div>
         </section>
       ) : null}
@@ -295,9 +362,9 @@ export default function ReportCreateWizard({
               />
             </h2>
             {wizard.clientHint ? <p className={styles.typeHeroHint}>{wizard.clientHint}</p> : null}
-            {selectedType && SelectedTypeIcon ? (
+            {selectedType ? (
               <span className={styles.clientChip}>
-                <SelectedTypeIcon className={styles.clientChipIcon} size={16} aria-hidden />
+                <TypeGlyph type={selectedType} className={styles.clientChipIcon} size={16} />
                 <span className={styles.clientChipName}>{selectedType.title}</span>
               </span>
             ) : null}

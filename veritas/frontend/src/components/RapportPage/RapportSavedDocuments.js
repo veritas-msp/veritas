@@ -39,7 +39,13 @@ function resolveAuthorLabel(doc) {
   return username || email || "—";
 }
 
-export default function RapportSavedDocuments({ copy, onEditDocument, refreshKey = 0 }) {
+export default function RapportSavedDocuments({
+  copy,
+  onEditDocument,
+  refreshKey = 0,
+  onCollapse = null,
+  collapseLabel = "Replier",
+}) {
   const common = useCommonCopy();
   const [docs, setDocs] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -85,7 +91,7 @@ export default function RapportSavedDocuments({ copy, onEditDocument, refreshKey
     if (!q) return docs;
     return docs.filter((doc) => {
       const typeId = resolveReportTypeIdFromDocument(doc);
-      const typeLabel = getReportTypeLabel(copy, typeId).toLowerCase();
+      const typeLabel = getReportTypeLabel(copy, typeId, doc).toLowerCase();
       const hay = [
         doc.name,
         doc.client_name,
@@ -138,6 +144,18 @@ export default function RapportSavedDocuments({ copy, onEditDocument, refreshKey
             {recentCopy.hint || "Rouvrir un rapport pour le corriger dans le builder."}
           </p>
         </div>
+        {onCollapse ? (
+          <button
+            type="button"
+            className={styles.collapseBtn}
+            onClick={onCollapse}
+            title={collapseLabel}
+            aria-label={collapseLabel}
+            aria-expanded="true"
+          >
+            <Icon icon="mdi:chevron-right" aria-hidden />
+          </button>
+        ) : null}
       </header>
 
       <div className={styles.toolbarWrap}>
@@ -195,7 +213,7 @@ export default function RapportSavedDocuments({ copy, onEditDocument, refreshKey
               <tbody>
                 {paged.map((doc) => {
                   const typeId = resolveReportTypeIdFromDocument(doc);
-                  const typeLabel = getReportTypeLabel(copy, typeId);
+                  const typeLabel = getReportTypeLabel(copy, typeId, doc);
                   const when = formatDocDate(doc.updated_at || doc.created_at, copy?.bcp47);
                   const author = resolveAuthorLabel(doc);
                   const reopenLabel = recentCopy.reopen || recentCopy.edit || "Rouvrir";

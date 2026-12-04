@@ -9,41 +9,27 @@ export const REPORT_TYPE_IDS = {
   AUDIT_SECURITE: "audit",
 };
 
+// Rapports natifs : générés à partir des données et intégrations Veritas.
+// Les autres rapports sont construits à partir des modèles personnalisés
+// (Administration › Rapports › Modèles). Intervention, audit, cahier de recette, etc. ont
+// été retirés : leurs identifiants restent connus pour reconnaître les anciens documents.
 export const REPORT_TYPE_DEFS = [
   {
     id: REPORT_TYPE_IDS.SUPERVISION_ETAT,
     icon: "mdi:radar",
     key: "supervisionEtat",
-  },
-  {
-    id: REPORT_TYPE_IDS.INTERVENTION,
-    icon: "mdi:toolbox-outline",
-    key: "intervention",
-  },
-  {
-    id: REPORT_TYPE_IDS.AUDIT,
-    icon: "mdi:clipboard-search-outline",
-    key: "audit",
-  },
-  {
-    id: REPORT_TYPE_IDS.CAHIER_RECETTE,
-    icon: "mdi:clipboard-check-outline",
-    key: "cahierRecette",
-    comingSoon: true,
-  },
-  {
-    id: REPORT_TYPE_IDS.ACTIVITE_MENSUELLE,
-    icon: "mdi:calendar-month-outline",
-    key: "activiteMensuelle",
-    comingSoon: true,
-  },
-  {
-    id: REPORT_TYPE_IDS.INVENTAIRE_PARC,
-    icon: "mdi:desktop-classic",
-    key: "inventaireParc",
-    comingSoon: true,
+    kind: "native",
   },
 ];
+
+/** Anciens types retirés (documents encore présents dans la bibliothèque). */
+export const LEGACY_REPORT_TYPE_IDS = new Set([
+  REPORT_TYPE_IDS.INTERVENTION,
+  REPORT_TYPE_IDS.AUDIT,
+  REPORT_TYPE_IDS.CAHIER_RECETTE,
+  REPORT_TYPE_IDS.ACTIVITE_MENSUELLE,
+  REPORT_TYPE_IDS.INVENTAIRE_PARC,
+]);
 
 export function normalizeReportTypeId(rawType) {
   const value = String(rawType || "")

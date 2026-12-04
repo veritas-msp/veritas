@@ -13,11 +13,19 @@ import cyberStyles from "../CybersecuritePage/CybersecuritePage.module.css";
 import ReportCreateWizard from "./RapportCreateWizard";
 import ReportBuilderPlaceholder from "./RapportBuilderPlaceholder";
 import SupervisionPeriodGate from "./SupervisionPeriodGate";
-import ReportInterventionBuilder from "./intervention/RapportInterventionBuilder";
-import AuditSubtypeGate from "./audit/AuditSubtypeGate";
-import RapportAuditBuilder from "./audit/RapportAuditBuilder";
+import CustomReportBuilder from "./custom/CustomReportBuilder";
+import { getCustomReportCopy } from "./custom/customReportI18n";
+import {
+  CUSTOM_REPORT_TYPE,
+  customReportTypeId,
+  normalizeTemplate,
+  templateHasClient,
+} from "./custom/customReportModel";
+import { fetchReportTemplates } from "../../api/reportTemplates";
+import { usePermissions } from "../../contexts/PermissionsContext";
 import RapportSavedDocuments from "./RapportSavedDocuments";
-import { REPORT_TYPE_IDS } from "./reportTypeConstants";
+import useMediaQuery from "../../hooks/useMediaQuery";
+import { LEGACY_REPORT_TYPE_IDS, REPORT_TYPE_IDS } from "./reportTypeConstants";
 import MonitoringSteps, {
   getEnabledMonitoringSteps,
   MODULE_LABELS,
@@ -139,10 +147,41 @@ export default function ReportPage({
   const [pageGuideOpen, setPageGuideOpen] = useState(false);
   const openPageGuide = useCallback(() => setPageGuideOpen(true), []);
   useRegisterPageGuide(openPageGuide);
-  const reportTypes = useMemo(
-    () => getReportTypes(pageCopy, pageCopy.localeCode || locale),
-    [pageCopy, locale],
+  const customCopy = useMemo(
+    () => getCustomReportCopy(pageCopy.localeCode || locale),
+    [pageCopy.localeCode, locale],
   );
+  const { can, isAdmin } = usePermissions() || {};
+  const canManageTemplates = Boolean(isAdmin || can?.("admin_panel.reports"));
+  // Modèles de rapports personnalisés (Administration › Rapports › Modèles).
+  const [reportTemplates, setReportTemplates] = useState([]);
+  useEffect(() => {
+    let cancelled = false;
+    fetchReportTemplates()
+      .then((list) => {
+        if (!cancelled) setReportTemplates((list || []).map(normalizeTemplate).filter(Boolean));
+      })
+      .catch(() => {
+        if (!cancelled) setReportTemplates([]);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+  const reportTypes = useMemo(() => {
+    const native = getReportTypes(pageCopy, pageCopy.localeCode || locale);
+    const custom = reportTemplates.map((template) => ({
+      id: customReportTypeId(template.id),
+      kind: "custom",
+      template,
+      icon: template.icon,
+      title: template.label,
+      description: template.description,
+      needsClient: templateHasClient(template),
+      steps: [],
+    }));
+    return [...native, ...custom];
+  }, [pageCopy, locale, reportTemplates]);
   const [clients, setClients] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -163,8 +202,6 @@ export default function ReportPage({
     [locale, selectedReportTypeId],
   );
   const [draftReport, setDraftReport] = useState(null);
-  const [launchDisclaimerOpen, setLaunchDisclaimerOpen] = useState(false);
-  const [pendingLaunchAction, setPendingLaunchAction] = useState(null);
   const [, setReportStartDate] = useState("");
   const [, setReportEndDate] = useState("");
   const builderSectionRef = useRef(null);
@@ -209,6 +246,25 @@ export default function ReportPage({
   const [editingVaultFileIds, setEditingVaultFileIds] = useState(null);
   const [editFrozenAt, setEditFrozenAt] = useState(null);
   const [savedDocsRefreshKey, setSavedDocsRefreshKey] = useState(0);
+  // Tablette : la colonne « Rapports enregistrés » se plie en un bandeau sur la droite
+  // pour laisser la place à l'assistant ; le choix est mémorisé sur l'appareil.
+  const savedDocsCompact = useMediaQuery("(max-width: 1200px)");
+  const [savedDocsCollapsed, setSavedDocsCollapsed] = useState(() => {
+    try {
+      return window.localStorage.getItem("veritas.reports.savedDocsCollapsed") !== "0";
+    } catch {
+      return true;
+    }
+  });
+  const toggleSavedDocs = useCallback((collapsed) => {
+    setSavedDocsCollapsed(collapsed);
+    try {
+      window.localStorage.setItem("veritas.reports.savedDocsCollapsed", collapsed ? "1" : "0");
+    } catch {
+      /* stockage indisponible */
+    }
+  }, []);
+  const savedDocsFolded = savedDocsCompact && savedDocsCollapsed;
   const [openingSavedReport, setOpeningSavedReport] = useState(false);
   const periodInsightsAbortRef = useRef(null);
   const pageParamsHandledRef = useRef(null);
@@ -302,49 +358,23 @@ export default function ReportPage({
     const resolvedTypeId = reportTypeId ?? selectedReportTypeId;
     const resolvedClientId = clientId != null ? String(clientId) : selectedClientId;
     const client = clients.find((entry) => String(entry.id) === resolvedClientId) || null;
-    if (!client || !resolvedTypeId || startingReportRef.current) return;
     const type = reportTypes.find((entry) => entry.id === resolvedTypeId);
-    if (!type || type.comingSoon) return;
+    if (!type || type.comingSoon || startingReportRef.current) return;
+    // Un modèle personnalisé sans champ « Entreprise » démarre sans client.
+    if (!client && type.needsClient !== false) return;
     startingReportRef.current = true;
-    setSelectedClientId(resolvedClientId);
+    setSelectedClientId(client ? resolvedClientId : "");
     setSelectedReportTypeId(resolvedTypeId);
     try {
-      const needsSites =
-        type.id === REPORT_TYPE_IDS.INTERVENTION || type.id === REPORT_TYPE_IDS.AUDIT;
-      const clientForDraft = needsSites ? await enrichBuilderClientWithSites(client) : client;
-      const nextDraft = {
+      setDraftReport({
         type,
-        client: clientForDraft,
+        client: type.needsClient === false ? null : client,
         documentId: null,
         initialData: null,
         documentName: "",
-        auditSubtypeId: type.id === REPORT_TYPE_IDS.AUDIT ? null : undefined,
-      };
-      if (type.id === REPORT_TYPE_IDS.INTERVENTION) {
-        setPendingLaunchAction({ kind: "draft", draft: nextDraft });
-        setLaunchDisclaimerOpen(true);
-        return;
-      }
-      setDraftReport(nextDraft);
+      });
     } finally {
       startingReportRef.current = false;
-    }
-  };
-  const handleLaunchDisclaimerClose = () => {
-    setLaunchDisclaimerOpen(false);
-    setPendingLaunchAction(null);
-  };
-  const handleLaunchDisclaimerConfirm = () => {
-    const action = pendingLaunchAction;
-    setLaunchDisclaimerOpen(false);
-    setPendingLaunchAction(null);
-    if (!action) return;
-    if (action.kind === "draft" && action.draft) {
-      setDraftReport(action.draft);
-      return;
-    }
-    if (action.kind === "auditSubtype" && action.subtypeId) {
-      setDraftReport((prev) => (prev ? { ...prev, auditSubtypeId: action.subtypeId } : prev));
     }
   };
   const loadPeriodInsights = async (client, startDate, endDate) => {
@@ -443,12 +473,18 @@ export default function ReportPage({
       setStartingSupervisionBuilder(false);
     }
   };
-  const handleBackFromDraftReport = () => {
+  const handleBackFromDraftReport = (options) => {
+    // Après un enregistrement, rien n'est perdu : pas d'alerte de sortie.
     const leavingStartedBuilder =
-      draftReport?.type?.id && draftReport.type.id !== REPORT_TYPE_IDS.SUPERVISION_ETAT;
+      !options?.saved &&
+      draftReport?.type?.id &&
+      draftReport.type.id !== REPORT_TYPE_IDS.SUPERVISION_ETAT;
     const leaveDraft = () => {
+      const fromType = reportTypes.find((entry) => entry.id === draftReport?.type?.id);
       setDraftReport(null);
-      setCreateWizardStep(selectedReportTypeId ? "client" : "type");
+      setCreateWizardStep(
+        selectedReportTypeId && fromType?.needsClient !== false ? "client" : "type",
+      );
     };
     if (leavingStartedBuilder) {
       requestLeaveBuilder(leaveDraft);
@@ -491,6 +527,53 @@ export default function ReportPage({
           return;
         }
         const typeId = resolveReportTypeIdFromDocument(doc);
+        if (LEGACY_REPORT_TYPE_IDS.has(typeId)) {
+          toast.info(customCopy.page.legacyRemoved);
+          return;
+        }
+
+        if (typeId === CUSTOM_REPORT_TYPE) {
+          const templateId = doc.config?.templateId || doc.data?.custom?.templateId;
+          const current = reportTypes.find(
+            (entry) => entry.kind === "custom" && entry.template.id === templateId,
+          );
+          const template = current?.template || normalizeTemplate(doc.config?.template);
+          if (!template) {
+            toast.error("Document de rapport introuvable ou incomplet.");
+            return;
+          }
+          if (!current) toast.info(customCopy.page.templateMissing);
+          const docClient = doc.config?.client || null;
+          const docClientId = docClient?.id ?? docClient?.uuid ?? null;
+          const knownClient = docClientId
+            ? clients.find(
+                (entry) =>
+                  String(entry.id) === String(docClientId) ||
+                  String(entry.uuid) === String(docClientId),
+              )
+            : null;
+          setDraftReport({
+            type: current || {
+              id: customReportTypeId(template.id),
+              kind: "custom",
+              template,
+              title: template.label,
+              needsClient: templateHasClient(template),
+            },
+            template,
+            client: docClientId
+              ? knownClient || { id: docClientId, name: docClient.name || doc.client_name || "" }
+              : null,
+            documentId: doc.id,
+            initialData: doc.data?.custom?.values || null,
+            documentName: doc.name || "",
+            vaultFileId: doc.config?.vaultFileId || null,
+            visibleToClient: Boolean(doc.config?.visibleToClient),
+          });
+          setCreateWizardStep("type");
+          return;
+        }
+
         const type = reportTypes.find((entry) => entry.id === typeId);
         if (!type || type.comingSoon) {
           toast.error("Ce type de rapport n’est pas éditable.");
@@ -512,40 +595,6 @@ export default function ReportPage({
         }
         if (!client) {
           toast.error("Client du rapport introuvable.");
-          return;
-        }
-
-        if (typeId === REPORT_TYPE_IDS.INTERVENTION) {
-          const clientForDraft = await enrichBuilderClientWithSites(client);
-          setDraftReport({
-            type,
-            client: clientForDraft,
-            documentId: doc.id,
-            initialData: doc.data?.intervention || doc.data || null,
-            documentName: doc.name || "",
-            vaultFileId: doc.config?.vaultFileId || null,
-            visibleToClient: Boolean(doc.config?.visibleToClient),
-            auditSubtypeId: undefined,
-          });
-          setCreateWizardStep("type");
-          return;
-        }
-
-        if (typeId === REPORT_TYPE_IDS.AUDIT) {
-          const clientForDraft = await enrichBuilderClientWithSites(client);
-          const auditPayload = doc.data?.audit || doc.data || null;
-          const subtypeId = auditPayload?.subtypeId || doc.config?.auditSubtype || null;
-          setDraftReport({
-            type,
-            client: clientForDraft,
-            documentId: doc.id,
-            initialData: auditPayload,
-            documentName: doc.name || "",
-            vaultFileId: doc.config?.vaultFileId || null,
-            visibleToClient: Boolean(doc.config?.visibleToClient),
-            auditSubtypeId: subtypeId,
-          });
-          setCreateWizardStep("type");
           return;
         }
 
@@ -638,7 +687,13 @@ export default function ReportPage({
         setOpeningSavedReport(false);
       }
     },
-    [openingSavedReport, reportTypes, clients, pageCopy.supervisionBuilder.editLegacyNoCache],
+    [
+      openingSavedReport,
+      reportTypes,
+      clients,
+      customCopy.page,
+      pageCopy.supervisionBuilder.editLegacyNoCache,
+    ],
   );
 
   useEffect(() => {
@@ -655,8 +710,6 @@ export default function ReportPage({
       setReportStartDate("");
       setReportEndDate("");
       setShowSaveModal(false);
-      setLaunchDisclaimerOpen(false);
-      setPendingLaunchAction(null);
       setSavedDocsRefreshKey((k) => k + 1);
       return;
     }
@@ -1546,11 +1599,7 @@ export default function ReportPage({
   };
   const isSupervisionBuilder = isSupervisionReportBuilderType(builderType) && builderClient;
   const isDraftWizard = Boolean(draftReport);
-  const isInterventionDraft =
-    isDraftWizard && draftReport?.type?.id === REPORT_TYPE_IDS.INTERVENTION;
-  const isAuditDraft = isDraftWizard && draftReport?.type?.id === REPORT_TYPE_IDS.AUDIT;
-  const isAuditGate = isAuditDraft && !draftReport?.auditSubtypeId;
-  const isAuditBuilder = isAuditDraft && Boolean(draftReport?.auditSubtypeId);
+  const isCustomDraft = isDraftWizard && draftReport?.type?.kind === "custom";
   const isSupervisionDraft =
     isDraftWizard && draftReport?.type?.id === REPORT_TYPE_IDS.SUPERVISION_ETAT;
   const builderCommentsPane = showBuilderCommentsPane ? (
@@ -1715,51 +1764,19 @@ export default function ReportPage({
               </div>
             </div>
           </div>
-        ) : isInterventionDraft ? (
-          <ReportInterventionBuilder
+        ) : isCustomDraft ? (
+          <CustomReportBuilder
+            key={`${draftReport.type.id}-${draftReport.documentId || "new"}`}
             copy={pageCopy}
-            reportType={draftReport.type}
+            template={draftReport.template || draftReport.type.template}
             client={draftReport.client}
-            initialData={draftReport.initialData}
+            initialValues={draftReport.initialData}
             documentId={draftReport.documentId}
             documentName={draftReport.documentName}
             initialVaultFileId={draftReport.vaultFileId || null}
             initialVisibleToClient={Boolean(draftReport.visibleToClient)}
+            onSaved={() => setSavedDocsRefreshKey((k) => k + 1)}
             onBack={handleBackFromDraftReport}
-          />
-        ) : isAuditGate ? (
-          <div className={cyberStyles.mspLayout}>
-            <div className={cyberStyles.mspMain}>
-              <AuditSubtypeGate
-                locale={pageCopy.localeCode || locale}
-                reportType={draftReport.type}
-                client={draftReport.client}
-                initialSubtypeId={draftReport.initialData?.subtypeId}
-                onBack={handleBackFromDraftReport}
-                onConfirm={({ subtypeId }) => {
-                  setPendingLaunchAction({ kind: "auditSubtype", subtypeId });
-                  setLaunchDisclaimerOpen(true);
-                }}
-              />
-            </div>
-          </div>
-        ) : isAuditBuilder ? (
-          <RapportAuditBuilder
-            copy={pageCopy}
-            reportType={draftReport.type}
-            client={draftReport.client}
-            subtypeId={draftReport.auditSubtypeId}
-            initialData={draftReport.initialData}
-            documentId={draftReport.documentId}
-            documentName={draftReport.documentName}
-            initialVaultFileId={draftReport.vaultFileId || null}
-            initialVisibleToClient={Boolean(draftReport.visibleToClient)}
-            onBack={handleBackFromDraftReport}
-            onChangeSubtype={() => {
-              setDraftReport((prev) =>
-                prev ? { ...prev, auditSubtypeId: null, initialData: null } : prev,
-              );
-            }}
           />
         ) : isSupervisionDraft ? (
           <div className={cyberStyles.mspLayout}>
@@ -1792,7 +1809,9 @@ export default function ReportPage({
                 <div className={`${layout.shell} ${layout.shellWide} ${layout.shellFull}`}>
                   <div className={styles.wizardFill}>
                     {error ? <div className={styles.alertError}>{error}</div> : null}
-                    <div className={styles.homeSplit}>
+                    <div
+                      className={`${styles.homeSplit} ${savedDocsCompact ? styles.homeSplitCompact : ""} ${savedDocsFolded ? styles.homeSplitFolded : ""}`}
+                    >
                       <div className={styles.homeMain}>
                         <ReportCreateWizard
                           copy={pageCopy}
@@ -1806,12 +1825,43 @@ export default function ReportPage({
                           selectedReportTypeId={selectedReportTypeId}
                           onSelectType={handleWizardSelectType}
                           onStartReport={handleStartDraftReport}
+                          kindCopy={customCopy.page}
+                          onOpenTemplatesAdmin={
+                            canManageTemplates
+                              ? () => onNavigate?.("Admin", { adminTab: "reports" })
+                              : null
+                          }
                         />
                       </div>
-                      <aside className={styles.homeSide}>
+                      {savedDocsFolded ? (
+                        <button
+                          type="button"
+                          className={styles.homeSideRail}
+                          onClick={() => toggleSavedDocs(false)}
+                          aria-expanded="false"
+                          title={pageCopy.recent?.expand || "Afficher les rapports enregistrés"}
+                          aria-label={pageCopy.recent?.expand || "Afficher les rapports enregistrés"}
+                        >
+                          <Icon icon="mdi:chevron-left" className={styles.homeSideRailChevron} aria-hidden />
+                          <Icon icon="mdi:file-document-multiple-outline" aria-hidden />
+                          <span className={styles.homeSideRailLabel}>
+                            {pageCopy.recent?.title || "Rapports enregistrés"}
+                          </span>
+                        </button>
+                      ) : null}
+                      {savedDocsCompact && !savedDocsCollapsed ? (
+                        <div
+                          className={styles.homeSideBackdrop}
+                          aria-hidden
+                          onClick={() => toggleSavedDocs(true)}
+                        />
+                      ) : null}
+                      <aside className={styles.homeSide} hidden={savedDocsFolded}>
                         <RapportSavedDocuments
                           copy={pageCopy}
                           refreshKey={savedDocsRefreshKey}
+                          onCollapse={savedDocsCompact ? () => toggleSavedDocs(true) : null}
+                          collapseLabel={pageCopy.recent?.collapse || "Replier les rapports enregistrés"}
                           onEditDocument={(doc) => {
                             void openSavedReport(doc);
                           }}
@@ -1851,16 +1901,6 @@ export default function ReportPage({
         icon="mdi:content-save-alert-outline"
         onClose={handleBuilderLeaveCancel}
         onConfirm={handleBuilderLeaveConfirm}
-      />
-      <ConfirmModal
-        open={launchDisclaimerOpen}
-        title={pageCopy.supervisionBuilder.unsavedTitle}
-        message={pageCopy.supervisionBuilder.unsavedMessage}
-        confirmLabel={pageCopy.supervisionBuilder.unsavedConfirm}
-        cancelLabel={pageCopy.supervisionBuilder.unsavedCancel || pageCopy.wizard?.back}
-        icon="mdi:content-save-alert-outline"
-        onClose={handleLaunchDisclaimerClose}
-        onConfirm={handleLaunchDisclaimerConfirm}
       />
     </>
   );

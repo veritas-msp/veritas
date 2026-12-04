@@ -6,10 +6,13 @@ import { interpolate } from "../../../i18n/translate";
 import { getReportSaveVisibilityCopy } from "../../shared/reportSaveVisibilityI18n";
 import { getTicketLinkLabel } from "../../TicketPage/ticketLinkUtils";
 import formStyles from "../../EnterprisesPage/EnterpriseFormModal.module.css";
-import styles from "./InterventionSaveModal.module.css";
+import styles from "./CustomReportSaveModal.module.css";
 import { CloseIcon } from "../../Misc/Icons/AppIcons";
 
-export default function InterventionSaveModal({
+// Confirmation d'enregistrement d'un rapport personnalisé (bibliothèque, coffre-fort, suivi ticket).
+export default function CustomReportSaveModal({
+  eyebrow = "",
+  hasClient = true,
   open,
   copy,
   clientLabel,
@@ -44,7 +47,7 @@ export default function InterventionSaveModal({
         onClick={(e) => e.stopPropagation()}
         role="dialog"
         aria-modal="true"
-        aria-labelledby="intervention-save-modal-title"
+        aria-labelledby="custom-report-save-modal-title"
       >
         <div className={formStyles.accentBar} aria-hidden />
 
@@ -54,8 +57,8 @@ export default function InterventionSaveModal({
               <Icon icon="mdi:content-save-outline" />
             </div>
             <div className={formStyles.headerText}>
-              <p className={formStyles.eyebrow}>{copy.eyebrow}</p>
-              <h2 className={formStyles.title} id="intervention-save-modal-title">
+              <p className={formStyles.eyebrow}>{eyebrow}</p>
+              <h2 className={formStyles.title} id="custom-report-save-modal-title">
                 {copy.title}
               </h2>
               <p className={formStyles.subtitle}>{copy.subtitle}</p>
@@ -86,31 +89,33 @@ export default function InterventionSaveModal({
 
           <p className={styles.note}>
             <Icon icon="mdi:safe-square-outline" className={styles.noteIcon} aria-hidden />
-            <span>{copy.vaultNote}</span>
+            <span>{hasClient ? copy.vaultNote : copy.noVaultNote}</span>
           </p>
 
-          <div className={styles.visibilityRow}>
-            <div className={styles.visibilityCopy}>
-              <span className={styles.visibilityLabel}>{visibilityCopy.label}</span>
-              <p className={styles.visibilityHint}>{visibilityCopy.hint}</p>
+          {hasClient ? (
+            <div className={styles.visibilityRow}>
+              <div className={styles.visibilityCopy}>
+                <span className={styles.visibilityLabel}>{visibilityCopy.label}</span>
+                <p className={styles.visibilityHint}>{visibilityCopy.hint}</p>
+              </div>
+              <button
+                type="button"
+                role="switch"
+                aria-checked={visibleToClient}
+                aria-label={visibilityCopy.label}
+                className={`${styles.switch} ${visibleToClient ? styles.switchOn : ""}`.trim()}
+                onClick={() => onVisibleToClientChange?.(!visibleToClient)}
+                disabled={saving}
+              >
+                <span className={styles.switchTrack}>
+                  <span className={styles.switchThumb} />
+                </span>
+                <span className={styles.switchState}>
+                  {visibleToClient ? visibilityCopy.on : visibilityCopy.off}
+                </span>
+              </button>
             </div>
-            <button
-              type="button"
-              role="switch"
-              aria-checked={visibleToClient}
-              aria-label={visibilityCopy.label}
-              className={`${styles.switch} ${visibleToClient ? styles.switchOn : ""}`.trim()}
-              onClick={() => onVisibleToClientChange?.(!visibleToClient)}
-              disabled={saving}
-            >
-              <span className={styles.switchTrack}>
-                <span className={styles.switchThumb} />
-              </span>
-              <span className={styles.switchState}>
-                {visibleToClient ? visibilityCopy.on : visibilityCopy.off}
-              </span>
-            </button>
-          </div>
+          ) : null}
 
           {showTicketFollowUp ? (
             <div

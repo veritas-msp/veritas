@@ -1,4 +1,5 @@
 import { REPORT_TYPE_IDS } from "./reportTypeConstants";
+import { CUSTOM_REPORT_TYPE } from "./custom/customReportModel";
 
 const EMPTY_SYNTHESIS = {
   supervision: null,
@@ -39,6 +40,7 @@ export function resolveReportTypeIdFromDocument(doc) {
     .trim()
     .toLowerCase();
 
+  if (raw === CUSTOM_REPORT_TYPE || data.custom || config.templateId) return CUSTOM_REPORT_TYPE;
   if (raw === REPORT_TYPE_IDS.INTERVENTION || raw.includes("intervention")) {
     return REPORT_TYPE_IDS.INTERVENTION;
   }

@@ -18,6 +18,8 @@ import AdminGeneralSettingsLoading from "./AdminGeneralSettingsLoading";
 import { useFinderNavIndicator } from "../UiKit";
 import { getAdminPanelCopy } from "./adminPanelI18n";
 import { AdminShellTab } from "./AdminPlatformShell";
+import ReportTemplatesAdmin from "./ReportTemplatesAdmin";
+import { getCustomReportCopy } from "../RapportPage/custom/customReportI18n";
 
 const REPORT_SIZE_PRESETS = {
   report_brand_size: { sm: "0.62", md: "0.72", lg: "0.88" },
@@ -60,6 +62,7 @@ function reportSizeSegmentOptions(copy) {
 
 /** 4 onglets, chacun regroupant les sections qui vont ensemble. */
 const REPORT_TABS = [
+  { key: "templates", icon: "mdi:file-document-edit-outline", sections: [] },
   {
     key: "identity",
     icon: "mdi:badge-account-horizontal-outline",
@@ -1399,16 +1402,17 @@ export default function AdminReports({ isCommunity = false }) {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [uploadingLogo, setUploadingLogo] = useState(null);
-  const [activeTab, setActiveTab] = useState("identity");
+  const [activeTab, setActiveTab] = useState("templates");
   const tabItems = useMemo(() => {
     const labels = {
+      templates: getCustomReportCopy(locale).admin.tab,
       identity: copy.tabIdentity,
       contact: copy.tabContact,
       layout: copy.tabLayout,
       appearance: copy.tabAppearance,
     };
     return REPORT_TABS.map(({ key, icon }) => ({ key, icon, label: labels[key] }));
-  }, [copy]);
+  }, [copy, locale]);
   const { trackRef: tabsRef, indicator: tabIndicator } = useFinderNavIndicator([activeTab, locale]);
   const activeSections = REPORT_TABS.find((tab) => tab.key === activeTab)?.sections || [];
   const showSection = (key) => activeSections.includes(key);
@@ -1569,13 +1573,17 @@ export default function AdminReports({ isCommunity = false }) {
               item={item}
               isActive={activeTab === item.key}
               onSelect={setActiveTab}
-              disabled={loading}
+              disabled={loading && item.key !== "templates"}
             />
           ))}
         </div>
 
         <div className={platform.shellBody}>
-          {loading ? (
+          {activeTab === "templates" ? (
+            <div className={platform.shellPane} key="pane-templates">
+              <ReportTemplatesAdmin />
+            </div>
+          ) : loading ? (
             <div className={platform.shellPane} key="pane-loading">
               <AdminGeneralSettingsLoading message={copy.loading} />
             </div>

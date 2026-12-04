@@ -1,0 +1,364 @@
+// Rapports personnalisés : catalogue des types de champs et modèle de données.
+// Un modèle (construit dans Administration > Rapports > Modèles) est une liste de sections ;
+// chaque section devient une étape du rapport, suivie d'une étape « Validation » automatique.
+
+export const CUSTOM_REPORT_TYPE = "custom";
+const CUSTOM_ID_PREFIX = "custom:";
+
+export function customReportTypeId(templateId) {
+  return `${CUSTOM_ID_PREFIX}${templateId}`;
+}
+
+export function isCustomReportTypeId(typeId) {
+  return String(typeId || "").startsWith(CUSTOM_ID_PREFIX);
+}
+
+export function templateIdFromTypeId(typeId) {
+  return isCustomReportTypeId(typeId) ? String(typeId).slice(CUSTOM_ID_PREFIX.length) : "";
+}
+
+export const FIELD_GROUPS = ["veritas", "input", "choice", "blocks"];
+
+/**
+ * type → groupe, icône, largeur par défaut.
+ * singleton : un seul champ de ce type par modèle (l'entreprise et le ticket pilotent
+ * l'archivage dans le coffre-fort et le suivi du ticket).
+ * requiresClient : champ alimenté par l'entreprise du rapport.
+ */
+export const FIELD_TYPE_DEFS = [
+  { type: "client", group: "veritas", icon: "mdi:domain", width: "half", singleton: true },
+  {
+    type: "site",
+    group: "veritas",
+    icon: "mdi:map-marker-outline",
+    width: "half",
+    requiresClient: true,
+  },
+  {
+    type: "contact",
+    group: "veritas",
+    icon: "mdi:account-box-outline",
+    width: "half",
+    requiresClient: true,
+  },
+  {
+    type: "ticket",
+    group: "veritas",
+    icon: "mdi:ticket-confirmation-outline",
+    width: "half",
+    singleton: true,
+    requiresClient: true,
+  },
+  { type: "technician", group: "veritas", icon: "mdi:account-hard-hat-outline", width: "half" },
+  { type: "text", group: "input", icon: "mdi:form-textbox", width: "half" },
+  { type: "textarea", group: "input", icon: "mdi:text-long", width: "full" },
+  { type: "number", group: "input", icon: "mdi:numeric", width: "half" },
+  { type: "date", group: "input", icon: "mdi:calendar-outline", width: "half" },
+  { type: "time", group: "input", icon: "mdi:clock-outline", width: "half" },
+  { type: "datetime", group: "input", icon: "mdi:calendar-clock-outline", width: "half" },
+  { type: "email", group: "input", icon: "mdi:email-outline", width: "half" },
+  { type: "phone", group: "input", icon: "mdi:phone-outline", width: "half" },
+  { type: "select", group: "choice", icon: "mdi:form-dropdown", width: "half", options: true },
+  { type: "radio", group: "choice", icon: "mdi:radiobox-marked", width: "full", options: true },
+  {
+    type: "multiselect",
+    group: "choice",
+    icon: "mdi:checkbox-multiple-marked-outline",
+    width: "full",
+    options: true,
+  },
+  { type: "yesno", group: "choice", icon: "mdi:toggle-switch-outline", width: "half" },
+  { type: "rating", group: "choice", icon: "mdi:star-outline", width: "half" },
+  { type: "operations", group: "blocks", icon: "mdi:clipboard-check-multiple-outline", width: "full" },
+  { type: "materials", group: "blocks", icon: "mdi:package-variant-closed", width: "full" },
+  { type: "checklist", group: "blocks", icon: "mdi:format-list-checks", width: "full" },
+  { type: "photos", group: "blocks", icon: "mdi:image-multiple-outline", width: "full" },
+  { type: "signature", group: "blocks", icon: "mdi:draw-pen", width: "half" },
+  { type: "info", group: "blocks", icon: "mdi:information-outline", width: "full" },
+];
+
+const DEF_BY_TYPE = Object.fromEntries(FIELD_TYPE_DEFS.map((def) => [def.type, def]));
+
+export function getFieldTypeDef(type) {
+  return DEF_BY_TYPE[type] || { type, group: "input", icon: "mdi:form-textbox", width: "full" };
+}
+
+export const OPERATION_STATUSES = ["ok", "pending", "ko"];
+export const MATERIAL_OPERATIONS = ["depot", "recuperation"];
+
+export function makeId(prefix) {
+  const random =
+    typeof crypto !== "undefined" && crypto.randomUUID
+      ? crypto.randomUUID().slice(0, 8)
+      : Math.random().toString(36).slice(2, 10);
+  return `${prefix}-${random}`;
+}
+
+function defaultConfig(type) {
+  switch (type) {
+    case "rating":
+      return { max: 5 };
+    case "photos":
+      return { maxPhotos: 8 };
+    case "operations":
+    case "checklist":
+      return { items: [] };
+    case "info":
+      return { text: "" };
+    case "date":
+    case "datetime":
+      return { defaultToday: true };
+    case "technician":
+      return { defaultCurrentUser: true };
+    case "signature":
+      return { signerLabel: "", showName: true };
+    case "ticket":
+      return { followUp: true };
+    default:
+      return {};
+  }
+}
+
+/** Nouveau champ prêt à l'emploi (libellé par défaut tiré du catalogue traduit). */
+export function createField(type, typeLabels = {}) {
+  const def = getFieldTypeDef(type);
+  return {
+    id: makeId("fld"),
+    type,
+    label: typeLabels[type] || type,
+    required: false,
+    help: "",
+    placeholder: "",
+    width: def.width || "full",
+    options: def.options ? [] : [],
+    config: defaultConfig(type),
+  };
+}
+
+export function createSection(title = "") {
+  return { id: makeId("sec"), title, description: "", fields: [] };
+}
+
+export function normalizeTemplate(raw) {
+  if (!raw || typeof raw !== "object") return null;
+  const sections = Array.isArray(raw.sections) ? raw.sections : [];
+  return {
+    id: String(raw.id || ""),
+    label: String(raw.label || ""),
+    description: String(raw.description || ""),
+    icon: String(raw.icon || "mdi:file-document-edit-outline"),
+    enabled: raw.enabled !== false,
+    sections: sections.map((section) => ({
+      id: String(section?.id || makeId("sec")),
+      title: String(section?.title || ""),
+      description: String(section?.description || ""),
+      fields: (Array.isArray(section?.fields) ? section.fields : [])
+        .filter((field) => field && DEF_BY_TYPE[field.type])
+        .map((field) => ({
+          id: String(field.id || makeId("fld")),
+          type: field.type,
+          label: String(field.label || field.type),
+          required: Boolean(field.required),
+          help: String(field.help || ""),
+          placeholder: String(field.placeholder || ""),
+          width: field.width === "half" ? "half" : "full",
+          options: Array.isArray(field.options) ? field.options.map(String) : [],
+          config: { ...defaultConfig(field.type), ...(field.config || {}) },
+        })),
+    })),
+  };
+}
+
+export function templateFields(template) {
+  return (template?.sections || []).flatMap((section) => section.fields || []);
+}
+
+export function findTemplateField(template, type) {
+  return templateFields(template).find((field) => field.type === type) || null;
+}
+
+/** Le rapport est-il rattaché à une entreprise (champ « Entreprise » présent) ? */
+export function templateHasClient(template) {
+  return Boolean(findTemplateField(template, "client"));
+}
+
+function todayIso() {
+  return new Date().toISOString().slice(0, 10);
+}
+
+function nowLocalDateTime() {
+  const now = new Date();
+  const pad = (n) => String(n).padStart(2, "0");
+  return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}T${pad(
+    now.getHours(),
+  )}:${pad(now.getMinutes())}`;
+}
+
+export function createOperationRow(description = "") {
+  return { id: makeId("op"), description, observations: "", status: "" };
+}
+
+export function createMaterialRow() {
+  return { id: makeId("mat"), qte: "1", reference: "", serial: "", operation: "" };
+}
+
+export function createChecklistRow(label = "") {
+  return { id: makeId("chk"), label, done: false };
+}
+
+function initialValueFor(field, { client, technicianName }) {
+  const config = field.config || {};
+  switch (field.type) {
+    case "client":
+      return client
+        ? { id: client.id ?? client.uuid ?? null, name: client.name || client.nom || "" }
+        : null;
+    case "technician":
+      return config.defaultCurrentUser !== false ? technicianName || "" : "";
+    case "date":
+      return config.defaultToday !== false ? todayIso() : "";
+    case "datetime":
+      return config.defaultToday !== false ? nowLocalDateTime() : "";
+    case "multiselect":
+      return [];
+    case "yesno":
+      return null;
+    case "rating":
+      return 0;
+    case "operations": {
+      const items = Array.isArray(config.items) ? config.items : [];
+      return items.length ? items.map((label) => createOperationRow(label)) : [createOperationRow()];
+    }
+    case "materials":
+      return [];
+    case "checklist":
+      return (Array.isArray(config.items) ? config.items : []).map((label) =>
+        createChecklistRow(label),
+      );
+    case "photos":
+      return [];
+    case "signature":
+      return { image: "", name: "" };
+    case "ticket":
+      return { id: null, number: "", followUp: config.followUp !== false };
+    case "contact":
+      return { id: null, name: "", email: "" };
+    case "info":
+      return null;
+    default:
+      return "";
+  }
+}
+
+export function buildInitialValues(template, context = {}) {
+  const values = {};
+  templateFields(template).forEach((field) => {
+    values[field.id] = initialValueFor(field, context);
+  });
+  return values;
+}
+
+/** Valeurs enregistrées par-dessus les valeurs initiales (champs ajoutés depuis : valeur par défaut). */
+export function mergeValues(initial, saved) {
+  if (!saved || typeof saved !== "object") return initial;
+  const next = { ...initial };
+  Object.keys(initial).forEach((key) => {
+    if (saved[key] !== undefined) next[key] = saved[key];
+  });
+  return next;
+}
+
+export function isFieldValueEmpty(field, value) {
+  switch (field.type) {
+    case "info":
+      return false;
+    case "client":
+      return !value || (!value.id && !String(value.name || "").trim());
+    case "contact":
+      return !value || !String(value.name || "").trim();
+    case "ticket":
+      return !value || (!value.id && !String(value.number || "").trim());
+    case "multiselect":
+      return !Array.isArray(value) || value.length === 0;
+    case "yesno":
+      return value !== true && value !== false;
+    case "rating":
+      return !Number(value);
+    case "operations":
+      return !(Array.isArray(value) && value.some((row) => String(row.description || "").trim()));
+    case "materials":
+      return !(
+        Array.isArray(value) &&
+        value.some((row) => String(row.reference || "").trim() || String(row.serial || "").trim())
+      );
+    case "checklist":
+      return !(Array.isArray(value) && value.some((row) => row.done));
+    case "photos":
+      return !Array.isArray(value) || value.length === 0;
+    case "signature":
+      return !value || !value.image;
+    default:
+      return !String(value ?? "").trim();
+  }
+}
+
+/** Premier champ obligatoire non rempli d'une section, ou null. */
+export function findMissingRequiredField(section, values) {
+  return (
+    (section?.fields || []).find(
+      (field) => field.required && isFieldValueEmpty(field, values?.[field.id]),
+    ) || null
+  );
+}
+
+export function isSectionComplete(section, values) {
+  return !findMissingRequiredField(section, values);
+}
+
+export function buildDefaultSaveName(templateLabel, clientLabel) {
+  const date = new Date().toLocaleDateString("fr-FR").replace(/\//g, "-");
+  const suffix = Math.random().toString(36).slice(2, 6).toUpperCase();
+  return [templateLabel, clientLabel, date, suffix].filter(Boolean).join(" · ");
+}
+
+/** Période affichée dans la bibliothèque : première date saisie, sinon aujourd'hui. */
+export function buildCustomReportPeriod(template, values) {
+  const dateField = templateFields(template).find(
+    (field) => (field.type === "date" || field.type === "datetime") && values?.[field.id],
+  );
+  const raw = dateField ? String(values[dateField.id]) : todayIso();
+  return raw.slice(0, 10);
+}
+
+export function serializeCustomSavePayload({ template, client, values }) {
+  const clientValue = values?.[findTemplateField(template, "client")?.id] || null;
+  const clientId = clientValue?.id ?? client?.id ?? client?.uuid ?? null;
+  const clientName = clientValue?.name || client?.name || client?.nom || "";
+  return {
+    config: {
+      reportType: CUSTOM_REPORT_TYPE,
+      templateId: template.id,
+      templateLabel: template.label,
+      templateIcon: template.icon,
+      // Copie du modèle : le rapport reste lisible même si le modèle change ensuite.
+      template,
+      client: clientId ? { id: clientId, name: clientName, nom: clientName } : null,
+    },
+    data: {
+      reportType: CUSTOM_REPORT_TYPE,
+      custom: { templateId: template.id, values },
+    },
+  };
+}
+
+export function isDuplicateSaveResult(result) {
+  if (!result || result.success !== false) return false;
+  const message = String(result.message || result.error || "").toLowerCase();
+  return (
+    message.includes("déjà enregistré") ||
+    message.includes("already exists") ||
+    message.includes("existiert bereits") ||
+    message.includes("esiste già") ||
+    message.includes("ya existe")
+  );
+}

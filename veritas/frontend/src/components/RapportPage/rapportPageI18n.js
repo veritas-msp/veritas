@@ -318,6 +318,8 @@ const RAPPORT_PAGE = {
       servicesLoading: "Chargement des services…",
     },
     recent: {
+      expand: "Afficher les rapports enregistrés",
+      collapse: "Replier les rapports enregistrés",
       title: "Rapports enregistrés",
       hint: "Rouvrir un rapport pour le corriger dans l’éditeur.",
       hintClient: "Rapports déjà générés pour cette entreprise.",
@@ -544,6 +546,8 @@ const RAPPORT_PAGE = {
       servicesLoading: "Loading services…",
     },
     recent: {
+      expand: "Show saved reports",
+      collapse: "Collapse saved reports",
       title: "Saved reports",
       hint: "Reopen a report to correct it in the editor.",
       hintClient: "Reports already generated for this company.",
@@ -775,6 +779,8 @@ const RAPPORT_PAGE = {
       servicesLoading: "Dienste werden geladen…",
     },
     recent: {
+      expand: "Gespeicherte Berichte anzeigen",
+      collapse: "Gespeicherte Berichte einklappen",
       title: "Gespeicherte Berichte",
       hint: "Bericht erneut öffnen, um ihn im Editor zu korrigieren.",
       hintClient: "Bereits erzeugte Berichte für dieses Unternehmen.",
@@ -1003,6 +1009,8 @@ const RAPPORT_PAGE = {
       servicesLoading: "Caricamento servizi…",
     },
     recent: {
+      expand: "Mostra i report salvati",
+      collapse: "Comprimi i report salvati",
       title: "Report salvati",
       hint: "Riapri un report per correggerlo nell’editor.",
       hintClient: "Report già generati per questa azienda.",
@@ -1231,6 +1239,8 @@ const RAPPORT_PAGE = {
       servicesLoading: "Cargando servicios…",
     },
     recent: {
+      expand: "Mostrar los informes guardados",
+      collapse: "Contraer los informes guardados",
       title: "Informes guardados",
       hint: "Reabra un informe para corregirlo en el editor.",
       hintClient: "Informes ya generados para esta empresa.",
@@ -1282,6 +1292,7 @@ export function getReportTypes(pageCopy, locale = "fr") {
       id: def.id,
       icon: def.icon,
       key: def.key,
+      kind: def.kind || "native",
       comingSoon: Boolean(def.comingSoon),
       title: labels.title || def.key,
       description: labels.description || "",
@@ -1289,7 +1300,8 @@ export function getReportTypes(pageCopy, locale = "fr") {
     };
   });
 }
-export function getReportTypeLabel(pageCopy, rawType) {
+export function getReportTypeLabel(pageCopy, rawType, doc = null) {
+  if (doc?.config?.templateLabel) return doc.config.templateLabel;
   const normalized = String(rawType || "")
     .trim()
     .toLowerCase();

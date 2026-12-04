@@ -5,6 +5,16 @@
  */
 export const PATCH_NOTES = [
   {
+    version: "2.0.67",
+    date: "2026-12-04",
+    highlights: [
+      "Rapports personnalisés : créez vos propres modèles dans Administration › Rapports › Modèles (sections, champs, signatures, entreprise, ticket lié, opérations, matériel, photos, check-list…), construits par glisser-déposer comme les formulaires du support.",
+      "Page Rapports : distinction entre rapports natifs (état de supervision) et rapports personnalisés ; chaque modèle se remplit étape par étape, avec aperçu, PDF, envoi par e-mail, archivage dans le coffre-fort et suivi sur le ticket lié.",
+      "Les anciens rapports d'intervention, d'audit et les types « bientôt disponibles » sont retirés ; les PDF déjà générés restent dans le coffre-fort.",
+      "Tablette : la colonne des rapports enregistrés se replie et se déplie.",
+    ],
+  },
+  {
     version: "2.0.66",
     date: "2026-12-03",
     highlights: [
