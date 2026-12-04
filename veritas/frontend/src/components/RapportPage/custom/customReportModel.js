@@ -132,11 +132,172 @@ export function createField(type, typeLabels = {}) {
     width: def.width || "full",
     options: def.options ? [] : [],
     config: defaultConfig(type),
+    visibleWhen: null,
   };
 }
 
 export function createSection(title = "") {
-  return { id: makeId("sec"), title, description: "", fields: [] };
+  return { id: makeId("sec"), title, description: "", visibleWhen: null, fields: [] };
+}
+
+// ---------------------------------------------------------------------------
+// Conditions d'affichage (« Afficher si ») sur les champs et les étapes.
+// visibleWhen = { match: "all" | "any", rules: [{ fieldId, operator, value }] } ou null.
+// Un champ ne peut dépendre que d'un champ placé avant lui dans le rapport.
+// ---------------------------------------------------------------------------
+export const CONDITION_OPERATORS = ["equals", "not_equals", "contains", "filled", "empty", "gt", "lt"];
+export const VALUELESS_OPERATORS = new Set(["filled", "empty"]);
+
+/** Types de champ utilisables comme source d'une condition. */
+export const CONDITION_SOURCE_TYPES = new Set([
+  "site",
+  "contact",
+  "ticket",
+  "technician",
+  "text",
+  "textarea",
+  "number",
+  "date",
+  "time",
+  "datetime",
+  "email",
+  "phone",
+  "select",
+  "radio",
+  "multiselect",
+  "yesno",
+  "rating",
+  "checklist",
+  "photos",
+  "signature",
+  "operations",
+  "materials",
+]);
+
+/** Opérateurs proposés selon le type du champ source. */
+export function conditionOperatorsFor(type) {
+  if (type === "yesno") return ["equals", "empty"];
+  if (type === "number" || type === "rating") return ["equals", "not_equals", "gt", "lt", "filled", "empty"];
+  if (type === "multiselect") return ["contains", "filled", "empty"];
+  if (type === "select" || type === "radio") return ["equals", "not_equals", "filled", "empty"];
+  if (["checklist", "photos", "signature", "operations", "materials", "contact", "ticket"].includes(type)) {
+    return ["filled", "empty"];
+  }
+  return ["equals", "not_equals", "contains", "filled", "empty"];
+}
+
+export function normalizeVisibleWhen(raw) {
+  if (!raw || typeof raw !== "object") return null;
+  const rules = (Array.isArray(raw.rules) ? raw.rules : [])
+    .map((rule) => ({
+      fieldId: String(rule?.fieldId || ""),
+      operator: CONDITION_OPERATORS.includes(rule?.operator) ? rule.operator : "equals",
+      value: rule?.value == null ? "" : String(rule.value),
+    }))
+    .filter((rule) => rule.fieldId);
+  return rules.length ? { match: raw.match === "any" ? "any" : "all", rules } : null;
+}
+
+/** Valeur comparable d'un champ (texte ou liste de textes). */
+function comparableValue(field, value) {
+  switch (field?.type) {
+    case "yesno":
+      return value === true ? "true" : value === false ? "false" : "";
+    case "multiselect":
+      return Array.isArray(value) ? value.map(String) : [];
+    case "contact":
+      return value?.name || "";
+    case "ticket":
+      return value?.id || value?.number ? String(value.number || value.id) : "";
+    case "rating":
+      return Number(value) ? String(value) : "";
+    default:
+      return value == null ? "" : String(value);
+  }
+}
+
+function evaluateRule(rule, field, value) {
+  if (!field) return true;
+  if (rule.operator === "filled") return !isFieldValueEmpty(field, value);
+  if (rule.operator === "empty") return isFieldValueEmpty(field, value);
+  const actual = comparableValue(field, value);
+  const expected = String(rule.value ?? "").trim().toLowerCase();
+  if (Array.isArray(actual)) {
+    const list = actual.map((v) => v.trim().toLowerCase());
+    if (rule.operator === "not_equals") return !list.includes(expected);
+    return list.includes(expected);
+  }
+  const text = String(actual).trim().toLowerCase();
+  switch (rule.operator) {
+    case "not_equals":
+      return text !== expected;
+    case "contains":
+      return expected ? text.includes(expected) : true;
+    case "gt":
+    case "lt": {
+      const a = Number(String(actual).replace(",", "."));
+      const b = Number(expected.replace(",", "."));
+      if (!Number.isFinite(a) || !Number.isFinite(b) || text === "") return false;
+      return rule.operator === "gt" ? a > b : a < b;
+    }
+    default:
+      return text === expected;
+  }
+}
+
+/** L'élément (champ ou étape) est-il affiché avec les valeurs actuelles ? */
+export function isVisible(visibleWhen, template, values) {
+  if (!visibleWhen?.rules?.length) return true;
+  const byId = Object.fromEntries(templateFields(template).map((f) => [f.id, f]));
+  const results = visibleWhen.rules.map((rule) =>
+    evaluateRule(rule, byId[rule.fieldId], values?.[rule.fieldId]),
+  );
+  return visibleWhen.match === "any" ? results.some(Boolean) : results.every(Boolean);
+}
+
+/** Sections affichées, chacune réduite à ses champs affichés (dépendances en cascade). */
+export function visibleSections(template, values) {
+  const hidden = new Set();
+  const effective = { ...(values || {}) };
+  const out = [];
+  (template?.sections || []).forEach((section) => {
+    // Un champ masqué compte comme vide pour les conditions qui suivent.
+    if (!isVisible(section.visibleWhen, template, effective)) {
+      section.fields.forEach((field) => {
+        hidden.add(field.id);
+        effective[field.id] = undefined;
+      });
+      return;
+    }
+    const fields = section.fields.filter((field) => {
+      const shown = isVisible(field.visibleWhen, template, effective);
+      if (!shown) {
+        hidden.add(field.id);
+        effective[field.id] = undefined;
+      }
+      return shown;
+    });
+    out.push({ ...section, fields });
+  });
+  return out;
+}
+
+/** Champs placés avant `targetId` (champ) ou avant la section `sectionId`, utilisables en condition. */
+export function conditionSourceFields(template, { fieldId = null, sectionId = null } = {}) {
+  const out = [];
+  for (const section of template?.sections || []) {
+    if (sectionId && section.id === sectionId) break;
+    let stop = false;
+    for (const field of section.fields) {
+      if (fieldId && field.id === fieldId) {
+        stop = true;
+        break;
+      }
+      if (CONDITION_SOURCE_TYPES.has(field.type)) out.push({ field, section });
+    }
+    if (stop) break;
+  }
+  return out;
 }
 
 export function normalizeTemplate(raw) {
@@ -152,6 +313,7 @@ export function normalizeTemplate(raw) {
       id: String(section?.id || makeId("sec")),
       title: String(section?.title || ""),
       description: String(section?.description || ""),
+      visibleWhen: normalizeVisibleWhen(section?.visibleWhen),
       fields: (Array.isArray(section?.fields) ? section.fields : [])
         .filter((field) => field && DEF_BY_TYPE[field.type])
         .map((field) => ({
@@ -164,6 +326,7 @@ export function normalizeTemplate(raw) {
           width: field.width === "half" ? "half" : "full",
           options: Array.isArray(field.options) ? field.options.map(String) : [],
           config: { ...defaultConfig(field.type), ...(field.config || {}) },
+          visibleWhen: normalizeVisibleWhen(field.visibleWhen),
         })),
     })),
   };
@@ -303,6 +466,7 @@ export function isFieldValueEmpty(field, value) {
 }
 
 /** Premier champ obligatoire non rempli d'une section, ou null. */
+/** `section` doit être une section déjà filtrée par visibleSections (champs masqués exclus). */
 export function findMissingRequiredField(section, values) {
   return (
     (section?.fields || []).find(

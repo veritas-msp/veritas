@@ -103,7 +103,55 @@ function cleanFieldConfig(type, raw) {
 }
 
 /** Normalise la structure envoyée par l'éditeur (types connus, tailles bornées). */
+const CONDITION_OPERATORS = new Set([
+  "equals",
+  "not_equals",
+  "contains",
+  "filled",
+  "empty",
+  "gt",
+  "lt",
+]);
+const MAX_CONDITION_RULES = 10;
+
+/** « Afficher si » : règles sur des champs du modèle ; null = toujours affiché. */
+function cleanVisibleWhen(raw) {
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return null;
+  const rules = (Array.isArray(raw.rules) ? raw.rules : [])
+    .slice(0, MAX_CONDITION_RULES)
+    .map((rule) => ({
+      fieldId: cleanText(rule?.fieldId, 80),
+      operator: CONDITION_OPERATORS.has(String(rule?.operator)) ? String(rule.operator) : "equals",
+      value: cleanText(rule?.value == null ? "" : String(rule.value), 200),
+    }))
+    .filter((rule) => rule.fieldId);
+  if (!rules.length) return null;
+  return { match: raw.match === "any" ? "any" : "all", rules };
+}
+
+/** Retire les règles qui pointent vers un champ absent ou vers le champ lui-même. */
+function pruneConditions(sections) {
+  const ids = new Set(sections.flatMap((section) => section.fields.map((field) => field.id)));
+  const prune = (visibleWhen, selfId = null) => {
+    if (!visibleWhen) return null;
+    const rules = visibleWhen.rules.filter((rule) => ids.has(rule.fieldId) && rule.fieldId !== selfId);
+    return rules.length ? { ...visibleWhen, rules } : null;
+  };
+  return sections.map((section) => ({
+    ...section,
+    visibleWhen: prune(section.visibleWhen),
+    fields: section.fields.map((field) => ({
+      ...field,
+      visibleWhen: prune(field.visibleWhen, field.id),
+    })),
+  }));
+}
+
 export function sanitizeTemplateSections(rawSections) {
+  return pruneConditions(sanitizeSectionsShape(rawSections));
+}
+
+function sanitizeSectionsShape(rawSections) {
   const sections = Array.isArray(rawSections) ? rawSections.slice(0, MAX_SECTIONS) : [];
   const usedFieldIds = new Set();
   const usedSingletons = new Set();
@@ -115,6 +163,7 @@ export function sanitizeTemplateSections(rawSections) {
       id: cleanId(section?.id, "sec"),
       title: cleanText(section?.title, 160) || `Section ${sectionIndex + 1}`,
       description: cleanText(section?.description, 600),
+      visibleWhen: cleanVisibleWhen(section?.visibleWhen),
       fields: fields
         .filter((field) => REPORT_FIELD_TYPES.has(String(field?.type || "")))
         .filter((field) => {
@@ -139,6 +188,7 @@ export function sanitizeTemplateSections(rawSections) {
             width: field.width === "half" ? "half" : "full",
             options: hasOptions ? cleanStringList(field.options, MAX_OPTIONS, 120) : [],
             config: cleanFieldConfig(type, field.config),
+            visibleWhen: cleanVisibleWhen(field.visibleWhen),
           };
         }),
     };

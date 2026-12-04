@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { createPortal } from "react-dom";
 import { Icon } from "@iconify/react";
 import { toast } from "react-toastify";
 import {
@@ -18,7 +19,10 @@ import {
   makeId,
   normalizeTemplate,
   templateFields,
+  templateHasClient,
+  conditionSourceFields,
 } from "../RapportPage/custom/customReportModel";
+import ReportConditionEditor from "./ReportConditionEditor";
 import { getCustomReportCopy } from "../RapportPage/custom/customReportI18n";
 import {
   Btn,
@@ -30,6 +34,11 @@ import {
   Textarea,
   SegmentField,
 } from "./AdminUi";
+import SettingsSection from "./AdminGeneralSettingsSection";
+import { UiKitButton } from "../UiKit";
+import layout from "../EnterprisesPage/EnterpriseFormModal.module.css";
+import tableStyles from "./AdminTickets.module.css";
+import builderStyles from "./SalesFormBuilder.module.css";
 import s from "./ReportTemplatesAdmin.module.css";
 
 const TEMPLATE_ICONS = [
@@ -80,14 +89,15 @@ export default function ReportTemplatesAdmin() {
   const t = copy.admin;
   const [templates, setTemplates] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [selectedId, setSelectedId] = useState(null);
   const [draft, setDraft] = useState(null);
   const [dirty, setDirty] = useState(false);
   const [saving, setSaving] = useState(false);
   const [activeSectionId, setActiveSectionId] = useState(null);
   const [selectedFieldId, setSelectedFieldId] = useState(null);
-  const [pendingSelect, setPendingSelect] = useState(undefined);
-  const [deleteOpen, setDeleteOpen] = useState(false);
+  // Étape dont on édite la condition d'affichage (panneau de droite).
+  const [conditionSectionId, setConditionSectionId] = useState(null);
+  const [discardOpen, setDiscardOpen] = useState(false);
+  const [deleteTarget, setDeleteTarget] = useState(null);
   const [dropTarget, setDropTarget] = useState(null);
 
   const load = useCallback(async () => {
@@ -104,29 +114,35 @@ export default function ReportTemplatesAdmin() {
     }
   }, [t.loadError]);
 
+  // Ouvre l'éditeur (modal) sur un modèle existant ou un brouillon non encore créé (id vide).
   const openTemplate = useCallback((template) => {
     const next = template ? normalizeTemplate(template) : null;
-    setSelectedId(next?.id || null);
     setDraft(next);
     setDirty(false);
     setActiveSectionId(next?.sections?.[0]?.id || null);
     setSelectedFieldId(null);
+    setConditionSectionId(null);
   }, []);
 
   useEffect(() => {
-    load().then((list) => {
-      if (list.length) openTemplate(list[0]);
-    });
-  }, [load, openTemplate]);
+    load();
+  }, [load]);
 
-  // Changer de modèle avec des modifications en cours : confirmation.
-  const requestSelect = (template) => {
-    if (template?.id === selectedId) return;
+  const closeEditor = () => {
+    setDraft(null);
+    setDirty(false);
+    setSelectedFieldId(null);
+    setConditionSectionId(null);
+  };
+
+  // Fermeture avec des modifications en cours : confirmation.
+  const requestClose = () => {
+    if (saving) return;
     if (dirty) {
-      setPendingSelect(template || null);
+      setDiscardOpen(true);
       return;
     }
-    openTemplate(template);
+    closeEditor();
   };
 
   const updateDraft = (updater) => {
@@ -292,44 +308,40 @@ export default function ReportTemplatesAdmin() {
     if (dropTarget !== key) setDropTarget(key);
   };
 
-  const handleNew = async () => {
-    if (dirty) {
-      setPendingSelect({ __new: true });
-      return;
-    }
-    await createAndOpen({
+  const handleNew = () => {
+    openTemplate({
+      id: "",
       label: t.untitled,
       description: "",
       icon: TEMPLATE_ICONS[0],
       enabled: true,
       sections: [createSection(t.sectionUntitled)],
     });
+    setDirty(true);
   };
 
-  const createAndOpen = async (payload) => {
-    setSaving(true);
-    try {
-      const created = normalizeTemplate(await createReportTemplate(payload));
-      setTemplates((prev) => [...prev, created]);
-      openTemplate(created);
-      return created;
-    } catch (err) {
-      toast.error(err.message || t.saveError);
-      return null;
-    } finally {
-      setSaving(false);
-    }
-  };
-
-  const handleDuplicate = async () => {
-    if (!draft) return;
-    const clone = normalizeTemplate(JSON.parse(JSON.stringify(draft)));
-    clone.sections = clone.sections.map((section) => ({
+  const handleDuplicate = async (template) => {
+    const source = normalizeTemplate(JSON.parse(JSON.stringify(template)));
+    source.sections = source.sections.map((section) => ({
       ...section,
       id: makeId("sec"),
       fields: section.fields.map((field) => ({ ...field, id: makeId("fld") })),
     }));
-    await createAndOpen({ ...toPayload(clone), label: `${draft.label} ${t.duplicateSuffix}` });
+    setSaving(true);
+    try {
+      const created = normalizeTemplate(
+        await createReportTemplate({
+          ...toPayload(source),
+          label: `${template.label} ${t.duplicateSuffix}`,
+        }),
+      );
+      setTemplates((prev) => [...prev, created]);
+      toast.success(t.saved);
+    } catch (err) {
+      toast.error(err.message || t.saveError);
+    } finally {
+      setSaving(false);
+    }
   };
 
   const handleSave = async () => {
@@ -340,11 +352,17 @@ export default function ReportTemplatesAdmin() {
     }
     setSaving(true);
     try {
-      const saved = normalizeTemplate(await updateReportTemplate(draft.id, toPayload(draft)));
-      setTemplates((prev) => prev.map((tpl) => (tpl.id === saved.id ? saved : tpl)));
-      setDraft(saved);
-      setDirty(false);
+      const isNew = !draft.id;
+      const saved = normalizeTemplate(
+        isNew
+          ? await createReportTemplate(toPayload(draft))
+          : await updateReportTemplate(draft.id, toPayload(draft)),
+      );
+      setTemplates((prev) =>
+        isNew ? [...prev, saved] : prev.map((tpl) => (tpl.id === saved.id ? saved : tpl)),
+      );
       toast.success(t.saved);
+      closeEditor();
     } catch (err) {
       toast.error(err.message || t.saveError);
     } finally {
@@ -353,37 +371,19 @@ export default function ReportTemplatesAdmin() {
   };
 
   const handleDelete = async () => {
-    if (!draft) return;
+    if (!deleteTarget) return;
     setSaving(true);
     try {
-      await deleteReportTemplate(draft.id);
-      const rest = templates.filter((tpl) => tpl.id !== draft.id);
-      setTemplates(rest);
-      openTemplate(rest[0] || null);
+      await deleteReportTemplate(deleteTarget.id);
+      setTemplates((prev) => prev.filter((tpl) => tpl.id !== deleteTarget.id));
+      if (draft?.id === deleteTarget.id) closeEditor();
       toast.success(t.deleted);
     } catch (err) {
       toast.error(err.message || t.saveError);
     } finally {
       setSaving(false);
-      setDeleteOpen(false);
+      setDeleteTarget(null);
     }
-  };
-
-  const confirmDiscard = async () => {
-    const target = pendingSelect;
-    setPendingSelect(undefined);
-    setDirty(false);
-    if (target?.__new) {
-      await createAndOpen({
-        label: t.untitled,
-        description: "",
-        icon: TEMPLATE_ICONS[0],
-        enabled: true,
-        sections: [createSection(t.sectionUntitled)],
-      });
-      return;
-    }
-    openTemplate(target);
   };
 
   const selectedField = fieldsInDraft.find((field) => field.id === selectedFieldId) || null;
@@ -464,6 +464,21 @@ export default function ReportTemplatesAdmin() {
                   />
                 </div>
                 <div className={s.sectionActions}>
+                  <span
+                    className={section.visibleWhen ? s.sectionConditionOn : undefined}
+                    onClick={(e) => e.stopPropagation()}
+                    role="presentation"
+                  >
+                    <BtnIcon
+                      icon="mdi:source-branch"
+                      title={t.conditions.sectionButton}
+                      onClick={() => {
+                        setActiveSectionId(section.id);
+                        setSelectedFieldId(null);
+                        setConditionSectionId(section.id);
+                      }}
+                    />
+                  </span>
                   <BtnIcon
                     icon="mdi:arrow-up"
                     title={t.moveUp}
@@ -505,6 +520,7 @@ export default function ReportTemplatesAdmin() {
                           event.stopPropagation();
                           setActiveSectionId(section.id);
                           setSelectedFieldId(field.id);
+                          setConditionSectionId(null);
                         }}
                       >
                         <Icon icon="mdi:drag-vertical" className={s.fieldGrip} aria-hidden />
@@ -514,7 +530,14 @@ export default function ReportTemplatesAdmin() {
                             {field.label}
                             {field.required ? <span className={s.requiredMark}>*</span> : null}
                           </span>
-                          <span className={s.fieldType}>{copy.fieldTypes[field.type]}</span>
+                          <span className={s.fieldType}>
+                            {copy.fieldTypes[field.type]}
+                            {field.visibleWhen ? (
+                              <span className={s.conditionBadge} title={t.conditions.badge}>
+                                <Icon icon="mdi:source-branch" aria-hidden />
+                              </span>
+                            ) : null}
+                          </span>
                         </span>
                         <span className={s.fieldRowActions}>
                           <BtnIcon
@@ -556,6 +579,32 @@ export default function ReportTemplatesAdmin() {
     const field = selectedField;
     const config = field?.config || {};
     const def = field ? getFieldTypeDef(field.type) : null;
+    const conditionSection =
+      !field && conditionSectionId
+        ? draft.sections.find((section) => section.id === conditionSectionId) || null
+        : null;
+    if (conditionSection) {
+      return (
+        <aside className={s.properties} aria-label={t.properties}>
+          <div className={s.columnHead}>
+            <h3 className={s.columnTitle}>{t.properties}</h3>
+            <p className={s.columnHint}>
+              <Icon icon="mdi:source-branch" aria-hidden />{" "}
+              {interpolate(t.conditions.sectionTitle, { title: conditionSection.title })}
+            </p>
+          </div>
+          <div className={s.propertiesScroll} key={conditionSection.id}>
+            <ReportConditionEditor
+              visibleWhen={conditionSection.visibleWhen}
+              sources={conditionSourceFields(draft, { sectionId: conditionSection.id })}
+              onChange={(visibleWhen) => updateSection(conditionSection.id, { visibleWhen })}
+              copy={copy}
+              hint={t.conditions.sectionHint}
+            />
+          </div>
+        </aside>
+      );
+    }
     return (
       <aside className={s.properties} aria-label={t.properties}>
         <div className={s.columnHead}>
@@ -705,6 +754,12 @@ export default function ReportTemplatesAdmin() {
                 />
               </Field>
             ) : null}
+            <ReportConditionEditor
+              visibleWhen={field.visibleWhen}
+              sources={conditionSourceFields(draft, { fieldId: field.id })}
+              onChange={(visibleWhen) => updateField(field.id, { visibleWhen })}
+              copy={copy}
+            />
             <Btn
               variant="danger"
               icon="mdi:trash-can-outline"
@@ -718,164 +773,260 @@ export default function ReportTemplatesAdmin() {
     );
   };
 
-  return (
-    <div className={s.root}>
-      <div className={s.layout}>
-        <aside className={s.list} aria-label={t.title}>
-          <div className={s.listHead}>
-            <div>
-              <h2 className={s.listTitle}>{t.title}</h2>
-              <p className={s.listIntro}>{t.intro}</p>
-            </div>
-            <Btn icon="mdi:plus" onClick={handleNew} disabled={saving}>
-              {t.newTemplate}
-            </Btn>
-          </div>
-          <div className={s.listScroll}>
-            {loading ? (
-              <p className={s.listEmpty}>…</p>
-            ) : templates.length === 0 ? (
-              <p className={s.listEmpty}>{t.emptyList}</p>
-            ) : (
-              templates.map((tpl) => {
-                const current = tpl.id === selectedId;
-                const fieldsCount = templateFields(current && draft ? draft : tpl).length;
-                const shown = current && draft ? draft : tpl;
-                return (
-                  <button
-                    key={tpl.id}
-                    type="button"
-                    className={`${s.listItem} ${current ? s.listItemActive : ""}`.trim()}
-                    onClick={() => requestSelect(tpl)}
-                  >
-                    <span className={s.listItemIcon}>
-                      <Icon icon={shown.icon} aria-hidden />
-                    </span>
-                    <span className={s.listItemText}>
-                      <span className={s.listItemLabel}>{shown.label || t.untitled}</span>
-                      <span className={s.listItemMeta}>
-                        {interpolate(t.stepsSummary, { count: shown.sections.length })} ·{" "}
-                        {interpolate(t.fieldCount, { count: fieldsCount })}
-                      </span>
-                    </span>
-                    <span
-                      className={`${s.statusDot} ${shown.enabled ? s.statusDotOn : ""}`.trim()}
-                      title={shown.enabled ? t.active : t.inactive}
-                    />
-                  </button>
-                );
-              })
-            )}
-          </div>
-        </aside>
+  const fieldTotal = draft ? templateFields(draft).length : 0;
 
-        {draft ? (
-          <div className={s.editor}>
-            <header className={s.editorHead}>
-              <div className={s.editorMeta}>
-                <div className={s.iconPicker} role="radiogroup" aria-label={t.icon}>
-                  {TEMPLATE_ICONS.map((icon) => (
-                    <button
-                      key={icon}
-                      type="button"
-                      role="radio"
-                      aria-checked={draft.icon === icon}
-                      className={`${s.iconChoice} ${draft.icon === icon ? s.iconChoiceActive : ""}`.trim()}
-                      onClick={() => updateDraft((prev) => ({ ...prev, icon }))}
-                    >
-                      <Icon icon={icon} aria-hidden />
-                    </button>
-                  ))}
+  const renderEditorModal = () =>
+    createPortal(
+      <div className={layout.overlay} onClick={requestClose} role="presentation">
+        <div
+          className={`${layout.shell} ${builderStyles.builderShellWide}`}
+          onClick={(e) => e.stopPropagation()}
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="report-template-modal-title"
+        >
+          <div className={layout.accentBar} aria-hidden />
+          <header className={layout.header}>
+            <div className={layout.headerMain}>
+              <div className={layout.headerIconWrap} aria-hidden>
+                <Icon icon={draft.icon || "mdi:file-document-edit-outline"} />
+              </div>
+              <div className={layout.headerText}>
+                <p className={layout.eyebrow}>{t.eyebrow}</p>
+                <h2 className={layout.title} id="report-template-modal-title">
+                  {draft.id ? draft.label || t.untitled : t.newTitle}
+                </h2>
+                <p className={layout.subtitle}>{draft.id ? t.editSubtitle : t.newSubtitle}</p>
+              </div>
+            </div>
+            <UiKitButton
+              type="button"
+              square
+              variant="secondary"
+              className={layout.closeBtn}
+              onClick={requestClose}
+              disabled={saving}
+              aria-label={t.close}
+              icon="mdi:close"
+            />
+          </header>
+
+          <div className={s.modalBody}>
+            <div className={s.editor}>
+              <div className={s.editorHead}>
+                <div className={s.editorMeta}>
+                  <div className={s.iconPicker} role="radiogroup" aria-label={t.icon}>
+                    {TEMPLATE_ICONS.map((icon) => (
+                      <button
+                        key={icon}
+                        type="button"
+                        role="radio"
+                        aria-checked={draft.icon === icon}
+                        className={`${s.iconChoice} ${draft.icon === icon ? s.iconChoiceActive : ""}`.trim()}
+                        onClick={() => updateDraft((prev) => ({ ...prev, icon }))}
+                      >
+                        <Icon icon={icon} aria-hidden />
+                      </button>
+                    ))}
+                  </div>
+                  <div className={s.editorFields}>
+                    <Field label={t.name}>
+                      <Input
+                        value={draft.label}
+                        onChange={(e) =>
+                          updateDraft((prev) => ({ ...prev, label: e.target.value }))
+                        }
+                        maxLength={160}
+                      />
+                    </Field>
+                    <Field label={t.description}>
+                      <Input
+                        value={draft.description}
+                        placeholder={t.descriptionPlaceholder}
+                        onChange={(e) =>
+                          updateDraft((prev) => ({ ...prev, description: e.target.value }))
+                        }
+                        maxLength={300}
+                      />
+                    </Field>
+                  </div>
                 </div>
-                <div className={s.editorFields}>
-                  <Field label={t.name}>
-                    <Input
-                      value={draft.label}
-                      onChange={(e) => updateDraft((prev) => ({ ...prev, label: e.target.value }))}
-                      maxLength={160}
-                    />
-                  </Field>
-                  <Field label={t.description}>
-                    <Input
-                      value={draft.description}
-                      placeholder={t.descriptionPlaceholder}
-                      onChange={(e) =>
-                        updateDraft((prev) => ({ ...prev, description: e.target.value }))
-                      }
-                      maxLength={300}
-                    />
-                  </Field>
+                <div className={s.editorActions}>
+                  <Switch
+                    checked={draft.enabled}
+                    onChange={(checked) => updateDraft((prev) => ({ ...prev, enabled: checked }))}
+                    label={t.enabled}
+                  />
                 </div>
               </div>
-              <div className={s.editorActions}>
-                <Switch
-                  checked={draft.enabled}
-                  onChange={(checked) => updateDraft((prev) => ({ ...prev, enabled: checked }))}
-                  label={t.enabled}
-                />
-                <div className={s.editorButtons}>
-                  {dirty ? <span className={s.unsaved}>{t.unsaved}</span> : null}
-                  <BtnIcon
-                    icon="mdi:content-copy"
-                    title={t.duplicate}
-                    onClick={handleDuplicate}
-                    disabled={saving}
-                  />
-                  <BtnIcon
-                    icon="mdi:trash-can-outline"
-                    variant="danger"
-                    title={t.delete}
-                    onClick={() => setDeleteOpen(true)}
-                    disabled={saving}
-                  />
-                  <Btn
-                    icon="mdi:content-save-outline"
-                    onClick={handleSave}
-                    disabled={saving || !dirty}
-                  >
-                    {saving ? t.saving : t.save}
-                  </Btn>
-                </div>
+              <div className={s.workspace}>
+                {renderPalette()}
+                {renderCanvas()}
+                {renderProperties()}
               </div>
-            </header>
-            <div className={s.workspace}>
-              {renderPalette()}
-              {renderCanvas()}
-              {renderProperties()}
             </div>
           </div>
-        ) : (
-          <div className={s.editorEmpty}>
-            <Icon icon="mdi:file-document-edit-outline" aria-hidden />
-            <p>{t.emptyEditor}</p>
-            <Btn icon="mdi:plus" onClick={handleNew} disabled={saving}>
-              {t.newTemplate}
-            </Btn>
-          </div>
-        )}
-      </div>
+
+          <footer className={layout.footer}>
+            <span className={layout.footerHint}>
+              {interpolate(t.stepsSummary, { count: draft.sections.length })} ·{" "}
+              {interpolate(t.fieldCount, { count: fieldTotal })} ·{" "}
+              {draft.enabled ? t.active : t.inactive}
+              {dirty && draft.id ? (
+                <>
+                  {" "}
+                  <span className={s.unsaved}>{t.unsaved}</span>
+                </>
+              ) : null}
+            </span>
+            <div className={layout.footerActions}>
+              <UiKitButton type="button" variant="secondary" onClick={requestClose} disabled={saving}>
+                {t.close}
+              </UiKitButton>
+              <UiKitButton
+                type="button"
+                variant="primary"
+                onClick={handleSave}
+                disabled={saving || (!dirty && Boolean(draft.id))}
+                icon={saving ? undefined : draft.id ? "mdi:content-save-outline" : "mdi:check"}
+              >
+                {saving ? t.saving : draft.id ? t.save : t.createTemplate}
+              </UiKitButton>
+            </div>
+          </footer>
+        </div>
+      </div>,
+      document.getElementById("modal-root") || document.body,
+    );
+
+  return (
+    <>
+      <SettingsSection
+        title={t.title}
+        description={t.intro}
+        icon="mdi:file-document-edit-outline"
+        action={
+          <Btn icon="mdi:plus" onClick={handleNew} disabled={saving}>
+            {t.newTemplate}
+          </Btn>
+        }
+      >
+        <div className={tableStyles.userTableWrapper}>
+          <table className={`${tableStyles.userTable} ${tableStyles.clientTable}`}>
+            <thead>
+              <tr>
+                <th>{t.colTemplate}</th>
+                <th>{t.colSteps}</th>
+                <th>{t.colFields}</th>
+                <th>{t.colClient}</th>
+                <th>{t.colActive}</th>
+                <th style={{ textAlign: "right" }}>{t.colActions}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {loading ? (
+                <tr>
+                  <td colSpan={6} className={s.tableEmpty}>
+                    …
+                  </td>
+                </tr>
+              ) : null}
+              {!loading && templates.length === 0 ? (
+                <tr>
+                  <td colSpan={6} className={s.tableEmpty}>
+                    {t.emptyList}
+                  </td>
+                </tr>
+              ) : null}
+              {!loading &&
+                templates.map((tpl) => (
+                  <tr
+                    key={tpl.id}
+                    className={`${tableStyles.userRow} ${s.tableRow}`}
+                    onClick={() => openTemplate(tpl)}
+                  >
+                    <td>
+                      <span className={s.tableName}>
+                        <Icon icon={tpl.icon} aria-hidden />
+                        <span className={s.tableNameText}>
+                          <strong>{tpl.label || t.untitled}</strong>
+                          {tpl.description ? <small>{tpl.description}</small> : null}
+                        </span>
+                      </span>
+                    </td>
+                    <td>{tpl.sections.length}</td>
+                    <td>{templateFields(tpl).length}</td>
+                    <td>{templateHasClient(tpl) ? t.yes : t.no}</td>
+                    <td>
+                      <span
+                        className={`${s.statusDot} ${tpl.enabled ? s.statusDotOn : ""}`.trim()}
+                        aria-hidden
+                      />{" "}
+                      {tpl.enabled ? t.yes : t.no}
+                    </td>
+                    <td style={{ textAlign: "right" }} onClick={(e) => e.stopPropagation()}>
+                      <div style={{ display: "inline-flex", gap: "0.25rem" }}>
+                        <button
+                          type="button"
+                          className={tableStyles.actionButton}
+                          title={t.edit}
+                          onClick={() => openTemplate(tpl)}
+                        >
+                          <Icon icon="mdi:pencil-outline" />
+                        </button>
+                        <button
+                          type="button"
+                          className={tableStyles.actionButton}
+                          title={t.duplicate}
+                          onClick={() => handleDuplicate(tpl)}
+                          disabled={saving}
+                        >
+                          <Icon icon="mdi:content-copy" />
+                        </button>
+                        <button
+                          type="button"
+                          className={`${tableStyles.actionButton} ${tableStyles.danger}`}
+                          title={t.delete}
+                          onClick={() => setDeleteTarget(tpl)}
+                          disabled={saving}
+                        >
+                          <Icon icon="mdi:delete-outline" />
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+            </tbody>
+          </table>
+        </div>
+      </SettingsSection>
+
+      {draft ? renderEditorModal() : null}
 
       <ConfirmModal
-        open={deleteOpen}
-        onClose={() => !saving && setDeleteOpen(false)}
+        open={Boolean(deleteTarget)}
+        onClose={() => !saving && setDeleteTarget(null)}
         onConfirm={handleDelete}
         title={t.deleteTitle}
-        message={interpolate(t.deleteMessage, { name: draft?.label || "" })}
+        message={interpolate(t.deleteMessage, { name: deleteTarget?.label || "" })}
         icon="mdi:trash-can-outline"
         confirmLabel={t.delete}
         confirmVariant="danger"
         confirmLoading={saving}
       />
       <ConfirmModal
-        open={pendingSelect !== undefined}
-        onClose={() => setPendingSelect(undefined)}
-        onConfirm={confirmDiscard}
+        open={discardOpen}
+        onClose={() => setDiscardOpen(false)}
+        onConfirm={() => {
+          setDiscardOpen(false);
+          closeEditor();
+        }}
         title={t.discardTitle}
         message={t.discardMessage}
         icon="mdi:alert-outline"
         confirmLabel={t.discardConfirm}
         confirmVariant="danger"
       />
-    </div>
+    </>
   );
 }

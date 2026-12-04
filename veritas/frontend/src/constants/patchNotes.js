@@ -5,6 +5,14 @@
  */
 export const PATCH_NOTES = [
   {
+    version: "2.0.68",
+    date: "2026-12-04",
+    highlights: [
+      "Modèles de rapports : la liste s'affiche en tableau et l'édition ou la création se fait dans une fenêtre, comme pour les formulaires support.",
+      "Affichage conditionnel : un champ ou une étape entière peut n'apparaître que selon la réponse à un champ précédent (égal, différent, contient, renseigné, vide, supérieur, inférieur). Les éléments masqués ne sont ni obligatoires ni repris dans le PDF.",
+    ],
+  },
+  {
     version: "2.0.67",
     date: "2026-12-04",
     highlights: [

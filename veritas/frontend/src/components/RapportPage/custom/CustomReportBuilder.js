@@ -38,6 +38,7 @@ import {
   mergeValues,
   serializeCustomSavePayload,
   templateFields,
+  visibleSections,
 } from "./customReportModel";
 
 function resolveTechnicianName(user) {
@@ -117,12 +118,6 @@ export default function CustomReportBuilder({
   );
   const b = copy.builder;
   const technicianName = useMemo(() => resolveTechnicianName(user), [user]);
-  const sections = useMemo(() => template?.sections || [], [template]);
-  const steps = useMemo(
-    () => [...sections.map((s, i) => s.title || `${i + 1}`), b.validationStep],
-    [sections, b.validationStep],
-  );
-  const validationIndex = sections.length;
   const fields = useMemo(() => templateFields(template), [template]);
   const clientField = useMemo(() => findTemplateField(template, "client"), [template]);
   const ticketField = useMemo(() => findTemplateField(template, "ticket"), [template]);
@@ -134,6 +129,14 @@ export default function CustomReportBuilder({
   const [values, setValues] = useState(() =>
     mergeValues(buildInitialValues(template, { client, technicianName }), initialValues),
   );
+  // Étapes et champs affichés selon les conditions « Afficher si » du modèle.
+  const sections = useMemo(() => visibleSections(template, values), [template, values]);
+  const shownTemplate = useMemo(() => ({ ...template, sections }), [template, sections]);
+  const steps = useMemo(
+    () => [...sections.map((s, i) => s.title || `${i + 1}`), b.validationStep],
+    [sections, b.validationStep],
+  );
+  const validationIndex = sections.length;
   const [sites, setSites] = useState([]);
   const [contacts, setContacts] = useState([]);
   const [contactsLoading, setContactsLoading] = useState(false);
@@ -244,6 +247,11 @@ export default function CustomReportBuilder({
       cancelled = true;
     };
   }, [stepIndex, validationIndex, documentId, template?.label, clientLabel]);
+
+  // Une étape masquée par une condition ne doit pas laisser l'index hors limites.
+  useEffect(() => {
+    if (stepIndex > validationIndex) setStepIndex(validationIndex);
+  }, [stepIndex, validationIndex]);
 
   const nameConflict = useMemo(() => {
     if (!saveName.trim()) return false;
@@ -541,7 +549,7 @@ export default function CustomReportBuilder({
       onSave={openSaveModal}
       onModify={() => setStepIndex(0)}
     >
-      <CustomReportPreview template={template} values={values} copy={copy} />
+      <CustomReportPreview template={shownTemplate} values={values} copy={copy} />
     </ReportValidationLayout>
   );
 
