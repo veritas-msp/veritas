@@ -90,7 +90,14 @@ function cleanFieldConfig(type, raw) {
   }
   if (type === "operations" || type === "checklist") {
     out.items = cleanStringList(config.items, 40, 200);
+    // free : saisie libre · fixed : liste imposée · mixed : imposée + ajouts.
+    out.listMode = ["free", "fixed", "mixed"].includes(config.listMode)
+      ? config.listMode
+      : out.items.length
+        ? "mixed"
+        : "free";
   }
+  if (type === "checklist") out.requireMode = config.requireMode === "all" ? "all" : "any";
   if (type === "info") out.text = cleanText(config.text, 4000);
   if (type === "date" || type === "datetime") out.defaultToday = config.defaultToday !== false;
   if (type === "technician") out.defaultCurrentUser = config.defaultCurrentUser !== false;

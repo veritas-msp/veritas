@@ -5,6 +5,15 @@
  */
 export const PATCH_NOTES = [
   {
+    version: "2.0.69",
+    date: "2026-12-04",
+    highlights: [
+      "Modèles de rapports : un bouton « * » sur chaque champ le rend obligatoire ou facultatif en un clic.",
+      "Listes de contrôle et opérations : liste libre, prédéfinie (éléments imposés, non modifiables) ou prédéfinie avec ajouts possibles.",
+      "Liste de contrôle obligatoire : au choix, au moins une case ou toutes les cases doivent être cochées.",
+    ],
+  },
+  {
     version: "2.0.68",
     date: "2026-12-04",
     highlights: [

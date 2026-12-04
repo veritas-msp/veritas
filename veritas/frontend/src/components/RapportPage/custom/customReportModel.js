@@ -101,8 +101,9 @@ function defaultConfig(type) {
     case "photos":
       return { maxPhotos: 8 };
     case "operations":
+      return { items: [], listMode: "free" };
     case "checklist":
-      return { items: [] };
+      return { items: [], listMode: "free", requireMode: "any" };
     case "info":
       return { text: "" };
     case "date":
@@ -357,16 +358,25 @@ function nowLocalDateTime() {
   )}:${pad(now.getMinutes())}`;
 }
 
-export function createOperationRow(description = "") {
-  return { id: makeId("op"), description, observations: "", status: "" };
+export const LIST_MODES = ["free", "fixed", "mixed"];
+
+/** Mode de liste d'un bloc opérations / check-list (ancien modèle : déduit des éléments). */
+export function listModeOf(field) {
+  const mode = field?.config?.listMode;
+  if (LIST_MODES.includes(mode)) return mode;
+  return (field?.config?.items || []).length ? "mixed" : "free";
+}
+
+export function createOperationRow(description = "", preset = false) {
+  return { id: makeId("op"), description, observations: "", status: "", preset };
 }
 
 export function createMaterialRow() {
   return { id: makeId("mat"), qte: "1", reference: "", serial: "", operation: "" };
 }
 
-export function createChecklistRow(label = "") {
-  return { id: makeId("chk"), label, done: false };
+export function createChecklistRow(label = "", preset = false) {
+  return { id: makeId("chk"), label, done: false, preset };
 }
 
 function initialValueFor(field, { client, technicianName }) {
@@ -389,14 +399,16 @@ function initialValueFor(field, { client, technicianName }) {
     case "rating":
       return 0;
     case "operations": {
-      const items = Array.isArray(config.items) ? config.items : [];
-      return items.length ? items.map((label) => createOperationRow(label)) : [createOperationRow()];
+      const items = listModeOf(field) === "free" ? [] : config.items || [];
+      return items.length
+        ? items.map((label) => createOperationRow(label, true))
+        : [createOperationRow()];
     }
     case "materials":
       return [];
     case "checklist":
-      return (Array.isArray(config.items) ? config.items : []).map((label) =>
-        createChecklistRow(label),
+      return (listModeOf(field) === "free" ? [] : config.items || []).map((label) =>
+        createChecklistRow(label, true),
       );
     case "photos":
       return [];
@@ -454,8 +466,16 @@ export function isFieldValueEmpty(field, value) {
         Array.isArray(value) &&
         value.some((row) => String(row.reference || "").trim() || String(row.serial || "").trim())
       );
-    case "checklist":
-      return !(Array.isArray(value) && value.some((row) => row.done));
+    case "checklist": {
+      const rows = (Array.isArray(value) ? value : []).filter((row) =>
+        String(row.label || "").trim(),
+      );
+      // « Toutes les cases » : chaque élément doit être coché.
+      if (field.config?.requireMode === "all") {
+        return !rows.length || rows.some((row) => !row.done);
+      }
+      return !rows.some((row) => row.done);
+    }
     case "photos":
       return !Array.isArray(value) || value.length === 0;
     case "signature":

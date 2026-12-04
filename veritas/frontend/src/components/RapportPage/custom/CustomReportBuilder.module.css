@@ -2320,3 +2320,22 @@
   font-size: 0.8rem;
   color: var(--msp-muted, #5c6b82);
 }
+
+/* Élément imposé par le modèle (liste prédéfinie) : libellé non modifiable. */
+.presetLabel {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-width: 0;
+  padding: 0 0.5rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--msp-text, #0f1c2e);
+  overflow-wrap: anywhere;
+}
+
+.presetLabel > svg {
+  flex: 0 0 auto;
+  color: var(--msp-muted, #5c6b82);
+  font-size: 0.85rem;
+}

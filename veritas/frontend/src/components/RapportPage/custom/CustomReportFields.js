@@ -13,6 +13,7 @@ import {
   createChecklistRow,
   createMaterialRow,
   createOperationRow,
+  listModeOf,
   makeId,
 } from "./customReportModel";
 
@@ -67,7 +68,8 @@ export function FieldShell({ field, children, block = false }) {
   );
 }
 
-function OperationsInput({ value, onChange, copy }) {
+function OperationsInput({ field, value, onChange, copy }) {
+  const mode = listModeOf(field);
   const rows = Array.isArray(value) ? value : [];
   const ops = copy.operations;
   const update = (index, patch) =>
@@ -108,13 +110,20 @@ function OperationsInput({ value, onChange, copy }) {
           ) : (
             rows.map((row, index) => (
               <div key={row.id || index} className={styles.operationsRow} role="row">
-                <input
-                  className={styles.movementCellInput}
-                  value={row.description || ""}
-                  onChange={(e) => update(index, { description: e.target.value })}
-                  placeholder={ops.descriptionPlaceholder}
-                  aria-label={`${ops.description} ${index + 1}`}
-                />
+                {row.preset ? (
+                  <span className={styles.presetLabel} title={row.description}>
+                    <Icon icon="mdi:lock-outline" aria-hidden />
+                    {row.description}
+                  </span>
+                ) : (
+                  <input
+                    className={styles.movementCellInput}
+                    value={row.description || ""}
+                    onChange={(e) => update(index, { description: e.target.value })}
+                    placeholder={ops.descriptionPlaceholder}
+                    aria-label={`${ops.description} ${index + 1}`}
+                  />
+                )}
                 <input
                   className={styles.movementCellInput}
                   value={row.observations || ""}
@@ -137,27 +146,33 @@ function OperationsInput({ value, onChange, copy }) {
                     <span className={styles.statusBtnLabel}>{option.label}</span>
                   </button>
                 ))}
-                <button
-                  type="button"
-                  className={styles.movementRowRemove}
-                  onClick={() => onChange(rows.filter((_, i) => i !== index))}
-                  aria-label={copy.common.remove}
-                >
-                  <Icon icon="mdi:close" aria-hidden />
-                </button>
+                {row.preset ? (
+                  <span aria-hidden />
+                ) : (
+                  <button
+                    type="button"
+                    className={styles.movementRowRemove}
+                    onClick={() => onChange(rows.filter((_, i) => i !== index))}
+                    aria-label={copy.common.remove}
+                  >
+                    <Icon icon="mdi:close" aria-hidden />
+                  </button>
+                )}
               </div>
             ))
           )}
         </div>
       </div>
-      <button
-        type="button"
-        className={formStyles.addBtn}
-        onClick={() => onChange([...rows, createOperationRow()])}
-      >
-        <Icon icon="mdi:plus" aria-hidden />
-        {ops.add}
-      </button>
+      {mode !== "fixed" ? (
+        <button
+          type="button"
+          className={formStyles.addBtn}
+          onClick={() => onChange([...rows, createOperationRow()])}
+        >
+          <Icon icon="mdi:plus" aria-hidden />
+          {ops.add}
+        </button>
+      ) : null}
     </div>
   );
 }
@@ -249,7 +264,8 @@ function MaterialsInput({ value, onChange, copy }) {
   );
 }
 
-function ChecklistInput({ value, onChange, copy }) {
+function ChecklistInput({ field, value, onChange, copy }) {
+  const mode = listModeOf(field);
   const rows = Array.isArray(value) ? value : [];
   const chk = copy.checklist;
   const update = (index, patch) =>
@@ -271,31 +287,41 @@ function ChecklistInput({ value, onChange, copy }) {
             >
               <Icon icon={row.done ? "mdi:check-bold" : "mdi:checkbox-blank-outline"} aria-hidden />
             </button>
-            <input
-              className={styles.movementCellInput}
-              value={row.label || ""}
-              placeholder={chk.placeholder}
-              onChange={(e) => update(index, { label: e.target.value })}
-            />
-            <button
-              type="button"
-              className={styles.movementRowRemove}
-              onClick={() => onChange(rows.filter((_, i) => i !== index))}
-              aria-label={copy.common.remove}
-            >
-              <Icon icon="mdi:close" aria-hidden />
-            </button>
+            {row.preset ? (
+              <span className={styles.presetLabel}>{row.label}</span>
+            ) : (
+              <input
+                className={styles.movementCellInput}
+                value={row.label || ""}
+                placeholder={chk.placeholder}
+                onChange={(e) => update(index, { label: e.target.value })}
+              />
+            )}
+            {row.preset ? (
+              <span aria-hidden />
+            ) : (
+              <button
+                type="button"
+                className={styles.movementRowRemove}
+                onClick={() => onChange(rows.filter((_, i) => i !== index))}
+                aria-label={copy.common.remove}
+              >
+                <Icon icon="mdi:close" aria-hidden />
+              </button>
+            )}
           </li>
         ))}
       </ul>
-      <button
-        type="button"
-        className={formStyles.addBtn}
-        onClick={() => onChange([...rows, createChecklistRow()])}
-      >
-        <Icon icon="mdi:plus" aria-hidden />
-        {chk.add}
-      </button>
+      {mode !== "fixed" ? (
+        <button
+          type="button"
+          className={formStyles.addBtn}
+          onClick={() => onChange([...rows, createChecklistRow()])}
+        >
+          <Icon icon="mdi:plus" aria-hidden />
+          {chk.add}
+        </button>
+      ) : null}
     </div>
   );
 }
@@ -909,7 +935,7 @@ export function CustomReportField({ field, value, onChange, copy, context }) {
     case "operations":
       return (
         <FieldShell field={field} block>
-          <OperationsInput value={value} onChange={onChange} copy={copy} />
+          <OperationsInput field={field} value={value} onChange={onChange} copy={copy} />
         </FieldShell>
       );
     case "materials":
@@ -921,7 +947,7 @@ export function CustomReportField({ field, value, onChange, copy, context }) {
     case "checklist":
       return (
         <FieldShell field={field} block>
-          <ChecklistInput value={value} onChange={onChange} copy={copy} />
+          <ChecklistInput field={field} value={value} onChange={onChange} copy={copy} />
         </FieldShell>
       );
     case "photos":

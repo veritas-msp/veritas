@@ -21,6 +21,7 @@ import {
   templateFields,
   templateHasClient,
   conditionSourceFields,
+  listModeOf,
 } from "../RapportPage/custom/customReportModel";
 import ReportConditionEditor from "./ReportConditionEditor";
 import { getCustomReportCopy } from "../RapportPage/custom/customReportI18n";
@@ -540,6 +541,21 @@ export default function ReportTemplatesAdmin() {
                           </span>
                         </span>
                         <span className={s.fieldRowActions}>
+                          {field.type !== "info" ? (
+                            <span
+                              className={field.required ? s.requiredToggleOn : s.requiredToggle}
+                              onClick={(e) => e.stopPropagation()}
+                              role="presentation"
+                            >
+                              <BtnIcon
+                                icon="mdi:asterisk"
+                                title={t.toggleRequired}
+                                onClick={() =>
+                                  updateField(field.id, { required: !field.required })
+                                }
+                              />
+                            </span>
+                          ) : null}
                           <BtnIcon
                             icon="mdi:arrow-up"
                             title={t.moveUp}
@@ -687,15 +703,41 @@ export default function ReportTemplatesAdmin() {
               </Field>
             ) : null}
             {field.type === "operations" || field.type === "checklist" ? (
-              <Field label={t.defaultItems} hint={t.defaultItemsHint}>
-                <Textarea
-                  rows={5}
-                  defaultValue={(config.items || []).join("\n")}
-                  onChange={(e) =>
-                    updateFieldConfig(field.id, { items: linesToList(e.target.value) })
-                  }
+              <>
+                <SegmentField
+                  label={t.listMode}
+                  hint={t.listModeHint[listModeOf(field)]}
+                  value={listModeOf(field)}
+                  onChange={(value) => updateFieldConfig(field.id, { listMode: value })}
+                  options={[
+                    { value: "free", label: t.listFree },
+                    { value: "fixed", label: t.listFixed },
+                    { value: "mixed", label: t.listMixed },
+                  ]}
                 />
-              </Field>
+                {listModeOf(field) !== "free" ? (
+                  <Field label={t.presetItems} hint={t.defaultItemsHint}>
+                    <Textarea
+                      rows={6}
+                      defaultValue={(config.items || []).join("\n")}
+                      onChange={(e) =>
+                        updateFieldConfig(field.id, { items: linesToList(e.target.value) })
+                      }
+                    />
+                  </Field>
+                ) : null}
+              </>
+            ) : null}
+            {field.type === "checklist" && field.required ? (
+              <SegmentField
+                label={t.requireMode}
+                value={config.requireMode === "all" ? "all" : "any"}
+                onChange={(value) => updateFieldConfig(field.id, { requireMode: value })}
+                options={[
+                  { value: "any", label: t.requireAny },
+                  { value: "all", label: t.requireAll },
+                ]}
+              />
             ) : null}
             {field.type === "info" ? (
               <Field label={t.infoText}>
