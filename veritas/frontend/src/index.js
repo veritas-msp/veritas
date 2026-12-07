@@ -9,20 +9,9 @@ import { installGlobalErrorReporting } from "./utils/errorReporting";
 installGlobalErrorReporting();
 
 // Pages load on demand. After a deployment, a tab still running the previous version
-// may request a chunk that no longer exists: reload once to pick up the new version.
-const CHUNK_RELOAD_KEY = "veritas:chunk-reload-at";
-window.addEventListener("vite:preloadError", (event) => {
-  let lastReload = 0;
-  try {
-    lastReload = Number(sessionStorage.getItem(CHUNK_RELOAD_KEY)) || 0;
-    if (Date.now() - lastReload < 10_000) return;
-    sessionStorage.setItem(CHUNK_RELOAD_KEY, String(Date.now()));
-  } catch {
-    // Storage unavailable: still reload once rather than leave a broken page.
-  }
-  event.preventDefault();
-  window.location.reload();
-});
+// may request a chunk that no longer exists: offer to load the new version (never an
+// automatic reload, which would lose a draft being typed).
+window.addEventListener("vite:preloadError", () => offerNewVersion(null));
 
 // Icons are bundled in their own file (≈200 kB compressed), loaded alongside the app and
 // registered before the first render: otherwise each icon would be fetched from the
@@ -40,9 +29,24 @@ iconsReady.finally(() => {
   );
 });
 
-// A new version installed by the service worker waits for the user: a toast offers to
-// load it (no automatic reload, so a draft being typed is never lost).
-function offerNewVersion(registration) {
+const APP_VERSION = import.meta.env.VITE_APP_VERSION;
+
+/** Version actually deployed on the server (version.json, emitted at build time). */
+async function fetchDeployedVersion() {
+  try {
+    const response = await fetch(`${import.meta.env.BASE_URL}version.json?t=${Date.now()}`, {
+      cache: "no-store",
+    });
+    if (!response.ok) return null;
+    const { version } = await response.json();
+    return typeof version === "string" ? version : null;
+  } catch {
+    return null;
+  }
+}
+
+// The toast only reloads on the user's click: a draft being typed is never lost.
+function showUpdateToast(registration) {
   const english = (document.documentElement.lang || "").startsWith("en");
   import("react-toastify").then(({ toast }) => {
     toast.info(
@@ -54,7 +58,7 @@ function offerNewVersion(registration) {
         autoClose: false,
         closeOnClick: true,
         onClick: () => {
-          const waiting = registration.waiting;
+          const waiting = registration?.waiting;
           if (!waiting) {
             window.location.reload();
             return;
@@ -62,15 +66,22 @@ function offerNewVersion(registration) {
           navigator.serviceWorker.addEventListener(
             "controllerchange",
             () => window.location.reload(),
-            {
-              once: true,
-            },
+            { once: true },
           );
           waiting.postMessage({ type: "SKIP_WAITING" });
         },
       },
     );
   });
+}
+
+// The service worker file changes with every build, even without a release (rebuild,
+// redeploy): its update alone does not mean a new version. The toast only shows when
+// the deployed version differs from the one running in this tab.
+async function offerNewVersion(registration) {
+  const deployed = await fetchDeployedVersion();
+  if (!deployed || deployed === APP_VERSION) return;
+  showUpdateToast(registration);
 }
 
 if (import.meta.env.MODE === "production") {

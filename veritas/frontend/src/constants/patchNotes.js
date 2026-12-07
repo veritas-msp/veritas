@@ -5,6 +5,14 @@
  */
 export const PATCH_NOTES = [
   {
+    version: "2.0.71",
+    date: "2026-12-07",
+    highlights: [
+      "La notification « Une nouvelle version de Veritas est disponible » ne s'affiche plus que lorsqu'une nouvelle version est réellement déployée.",
+      "Plus aucun rechargement automatique de la page : le chargement d'une nouvelle version se fait uniquement en cliquant sur la notification.",
+    ],
+  },
+  {
     version: "2.0.70",
     date: "2026-12-07",
     highlights: [

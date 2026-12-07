@@ -11,19 +11,33 @@ const { version: APP_VERSION } = JSON.parse(
 );
 
 // Browsers that installed the production service worker keep asking for it in
-// development too. Serve a worker that clears its caches and unregisters itself.
+// development too. Serve a worker that clears its caches and unregisters itself
+// (without reloading the open tabs: the next manual reload is served normally).
 const RESET_WORKER = `self.addEventListener("install", () => self.skipWaiting());
 self.addEventListener("activate", (event) => {
   event.waitUntil((async () => {
     const keys = await caches.keys();
     await Promise.all(keys.map((key) => caches.delete(key)));
     await self.clients.claim();
-    const windows = await self.clients.matchAll({ type: "window" });
-    windows.forEach((client) => client.navigate(client.url));
     await self.registration.unregister();
   })());
 });
 `;
+
+// version.json: the version actually deployed. Before offering "new version available",
+// the app compares it with its own version (a rebuild without a release changes the
+// service worker file, but not this version). Not precached (globPatterns: js/css/html).
+const emitVersionFile = {
+  name: "veritas:version-file",
+  apply: "build",
+  generateBundle() {
+    this.emitFile({
+      type: "asset",
+      fileName: "version.json",
+      source: JSON.stringify({ version: APP_VERSION }),
+    });
+  },
+};
 
 const resetServiceWorkerInDev = {
   name: "veritas:reset-service-worker",
@@ -86,6 +100,7 @@ export default defineConfig({
     iconBundlePlugin(),
     react(),
     resetServiceWorkerInDev,
+    emitVersionFile,
     VitePWA({
       strategies: "injectManifest",
       srcDir: "src",
