@@ -384,7 +384,7 @@ export default function AdminNotificationSounds() {
                     <option value={SOUND_BUILTIN}>{t.builtin}</option>
                     {BUILTIN_SOUNDS.map((sound) => (
                       <option key={sound.key} value={`${SOUND_BUILTIN_PREFIX}${sound.key}`}>
-                        {locale === "en" ? sound.en : sound.fr}
+                        {sound.label}
                       </option>
                     ))}
                   </optgroup>

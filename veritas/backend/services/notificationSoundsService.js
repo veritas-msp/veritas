@@ -24,27 +24,18 @@ export const SOUND_BUILTIN = "builtin";
 export const SOUND_NONE = "none";
 
 /**
- * Autres sons livrés avec le frontend (public/sounds/alerts/<clé>.wav), choisis sous la
- * forme « builtin:<clé> ». Même liste que BUILTIN_SOUNDS côté frontend.
+ * Autres sons livrés avec le frontend : les fichiers .wav de frontend/src/assets/alert-sounds,
+ * choisis sous la forme « builtin:<nom du fichier sans .wav> ». La liste vit côté frontend
+ * (un fichier retiré fait jouer le son par défaut) : on ne vérifie ici que la forme du nom.
  */
-export const BUILTIN_SOUND_KEYS = [
-  "carillon",
-  "cloche",
-  "double-bip",
-  "arpege",
-  "alarme",
-  "vibreur",
-  "goutte",
-  "xylophone",
-  "sonar",
-  "apaise",
-];
+// eslint-disable-next-line no-control-regex -- refuse les caractères de contrôle
+const BUILTIN_SOUND_CHOICE = /^builtin:[^/\\<>:"|?*\u0000-\u001f]{1,120}$/u;
 
 /** Valeur d'usage valide : son par défaut, silence, son livré ou id d'un son envoyé. */
 export function isValidSoundChoice(value, ids = null) {
   if (value === SOUND_BUILTIN || value === SOUND_NONE) return true;
   if (typeof value !== "string") return false;
-  if (value.startsWith("builtin:")) return BUILTIN_SOUND_KEYS.includes(value.slice(8));
+  if (value.startsWith("builtin:")) return BUILTIN_SOUND_CHOICE.test(value);
   return ids ? ids.has(value) : /^[0-9a-f-]{36}$/i.test(value);
 }
 

@@ -5,6 +5,15 @@
  */
 export const PATCH_NOTES = [
   {
+    version: "2.0.73",
+    date: "2026-12-07",
+    highlights: [
+      "Paramètres des alertes : nouveaux sons livrés (Alert, Hammond, Marimba, Retro, UwU, Wizz MSN…), choisis pour chaque événement du centre de supervision.",
+      "Les sons déposés dans le dossier des sons (MP3, WAV, OGG, M4A ou WebM) apparaissent automatiquement dans la liste, avec le nom du fichier.",
+      "Les dix sons générés de la version précédente sont retirés ; un son introuvable joue le son par défaut.",
+    ],
+  },
+  {
     version: "2.0.72",
     date: "2026-12-07",
     highlights: [

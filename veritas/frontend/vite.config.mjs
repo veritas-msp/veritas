@@ -2,7 +2,7 @@ import { defineConfig, transformWithOxc } from "vite";
 import react from "@vitejs/plugin-react";
 import { VitePWA } from "vite-plugin-pwa";
 import iconBundlePlugin from "./iconBundlePlugin.mjs";
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 import { createHash } from "node:crypto";
 import path from "node:path";
 
@@ -36,6 +36,50 @@ const emitVersionFile = {
       fileName: "version.json",
       source: JSON.stringify({ version: APP_VERSION }),
     });
+  },
+};
+
+// Sons d'alerte livrés : tous les fichiers audio de public/sounds (sauf le son par défaut),
+// exposés par le module « virtual:alert-sounds ». Déposer un fichier suffit : en dev la
+// page se recharge, en build la liste est figée.
+const ALERT_SOUNDS_DIR = path.join(import.meta.dirname, "public", "sounds");
+const ALERT_SOUND_EXT = /\.(mp3|wav|ogg|oga|m4a|webm)$/i;
+const DEFAULT_ALERT_SOUND = "supervision-alert.wav";
+const alertSoundsModule = {
+  name: "veritas:alert-sounds",
+  resolveId(id) {
+    return id === "virtual:alert-sounds" ? "\0virtual:alert-sounds" : null;
+  },
+  load(id) {
+    if (id !== "\0virtual:alert-sounds") return null;
+    let all = [];
+    try {
+      all = readdirSync(ALERT_SOUNDS_DIR)
+        .filter((file) => ALERT_SOUND_EXT.test(file))
+        .sort((a, b) =>
+          a
+            .replace(/\.[^.]+$/, "")
+            .localeCompare(b.replace(/\.[^.]+$/, ""), "fr", { numeric: true, sensitivity: "base" }),
+        );
+    } catch {
+      /* dossier absent : aucun son */
+    }
+    // Son par défaut : supervision-alert.wav, ou à défaut le premier fichier du dossier.
+    const defaultFile = all.includes(DEFAULT_ALERT_SOUND) ? DEFAULT_ALERT_SOUND : all[0] || null;
+    const files = all.filter((file) => file !== defaultFile);
+    return `export const defaultFile = ${JSON.stringify(defaultFile)};
+export default ${JSON.stringify(files)};`;
+  },
+  configureServer(server) {
+    server.watcher.add(ALERT_SOUNDS_DIR);
+    const refresh = (file) => {
+      if (!file.startsWith(ALERT_SOUNDS_DIR) || !ALERT_SOUND_EXT.test(file)) return;
+      const mod = server.moduleGraph.getModuleById("\0virtual:alert-sounds");
+      if (mod) server.moduleGraph.invalidateModule(mod);
+      server.ws.send({ type: "full-reload" });
+    };
+    server.watcher.on("add", refresh);
+    server.watcher.on("unlink", refresh);
   },
 };
 
@@ -100,6 +144,7 @@ export default defineConfig({
     iconBundlePlugin(),
     react(),
     resetServiceWorkerInDev,
+    alertSoundsModule,
     emitVersionFile,
     VitePWA({
       strategies: "injectManifest",

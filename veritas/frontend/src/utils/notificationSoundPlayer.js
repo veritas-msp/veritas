@@ -1,3 +1,5 @@
+import SOUND_FILES, { defaultFile as DEFAULT_SOUND_FILE } from "virtual:alert-sounds";
+
 import { notificationSoundFileUrl } from "../api/notificationSounds";
 
 export const SOUND_BUILTIN = "builtin";
@@ -5,28 +7,37 @@ export const SOUND_NONE = "none";
 
 const SOUNDS_BASE = `${import.meta.env.BASE_URL || "/"}sounds`;
 
-/** Son livré avec Veritas par défaut (frontend/public/sounds). */
-export const BUILTIN_SOUND_URL = `${SOUNDS_BASE}/supervision-alert.wav`;
+/**
+ * Son Veritas par défaut (frontend/public/sounds) : supervision-alert.wav, ou à défaut le
+ * premier fichier audio du dossier (vite.config.mjs).
+ */
+export const BUILTIN_SOUND_URL = `${SOUNDS_BASE}/${encodeURIComponent(
+  DEFAULT_SOUND_FILE || "supervision-alert.wav",
+)}`;
 
-/** Préfixe des autres sons livrés : « builtin:carillon », « builtin:vibreur »… */
+/** Préfixe des autres sons livrés : « builtin:<nom du fichier sans extension> ». */
 export const SOUND_BUILTIN_PREFIX = "builtin:";
 
 /**
- * Sons supplémentaires livrés avec Veritas (public/sounds/alerts), créés par
- * scripts/generate-alert-sounds.mjs : sons synthétisés, originaux.
+ * Sons livrés avec Veritas : chaque fichier audio (MP3, WAV, OGG, M4A, WebM) déposé dans
+ * frontend/public/sounds apparaît automatiquement dans Administration › Paramètres des
+ * alertes (liste fournie par vite.config.mjs). Son nom vient du nom du fichier, sans
+ * l'extension (« Wizz-perso.mp3 » → « Wizz perso »).
  */
-export const BUILTIN_SOUNDS = [
-  { key: "carillon", fr: "Carillon", en: "Door chime" },
-  { key: "cloche", fr: "Cloche douce", en: "Soft bell" },
-  { key: "double-bip", fr: "Double bip", en: "Double beep" },
-  { key: "arpege", fr: "Arpège montant", en: "Rising arpeggio" },
-  { key: "alarme", fr: "Alarme douce", en: "Gentle alarm" },
-  { key: "vibreur", fr: "Vibreur (bzz bzz)", en: "Buzzer (bzz bzz)" },
-  { key: "goutte", fr: "Goutte d’eau", en: "Water drop" },
-  { key: "xylophone", fr: "Xylophone", en: "Xylophone" },
-  { key: "sonar", fr: "Sonar", en: "Sonar" },
-  { key: "apaise", fr: "Retour au calme", en: "All clear" },
-];
+function labelFromKey(key) {
+  const text = key.replace(/[-_]+/g, " ").replace(/\s+/g, " ").trim();
+  return text ? text.charAt(0).toUpperCase() + text.slice(1) : key;
+}
+
+export const BUILTIN_SOUNDS = (() => {
+  const seen = new Set();
+  return SOUND_FILES.map((file) => {
+    const key = file.replace(/\.[^.]+$/, "");
+    return { key, label: labelFromKey(key), url: `${SOUNDS_BASE}/${encodeURIComponent(file)}` };
+  })
+    .filter((sound) => (seen.has(sound.key) ? false : seen.add(sound.key)))
+    .sort((a, b) => a.label.localeCompare(b.label, "fr", { sensitivity: "base", numeric: true }));
+})();
 
 /** Usages réglables dans Administration › Paramètres des alertes (ordre d'affichage). */
 export const SOUND_USAGE_KEYS = [
@@ -40,10 +51,9 @@ export function resolveSoundUrl(choice) {
   if (!choice || choice === SOUND_NONE) return null;
   if (choice === SOUND_BUILTIN) return BUILTIN_SOUND_URL;
   if (String(choice).startsWith(SOUND_BUILTIN_PREFIX)) {
+    // Fichier retiré depuis : on joue le son par défaut plutôt que rien.
     const key = String(choice).slice(SOUND_BUILTIN_PREFIX.length);
-    return BUILTIN_SOUNDS.some((sound) => sound.key === key)
-      ? `${SOUNDS_BASE}/alerts/${key}.wav`
-      : BUILTIN_SOUND_URL;
+    return BUILTIN_SOUNDS.find((sound) => sound.key === key)?.url || BUILTIN_SOUND_URL;
   }
   return notificationSoundFileUrl(choice);
 }
