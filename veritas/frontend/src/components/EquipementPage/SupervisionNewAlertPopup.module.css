@@ -13,27 +13,25 @@
 }
 
 /*
- * Carte centrée, sans dramatiser : fond clair, couleur de la sévérité sur le liseré et
- * l'icône seulement ; apparition en douceur puis une petite secousse, une seule fois.
+ * Carte centrée, calme : la couleur de la sévérité reste une touche (icône, en-tête à peine
+ * teinté, barre de temps). Titre et entreprise en tête, puis le périphérique en grand, le
+ * service et le détail du contrôle. L'animation d'apparition se choisit dans Administration ›
+ * Paramètres des alertes (alertPopupAnimations.module.css, fondu par défaut).
  */
 .card {
   --tone: #d97706;
   position: relative;
-  border-radius: 20px;
+  border-radius: 18px;
   border: 1px solid var(--msp-border, #d7e0ec);
-  border-top: 5px solid var(--tone);
   background: var(--msp-surface, #fff);
-  box-shadow: 0 24px 60px -18px rgba(15, 28, 46, 0.35);
+  box-shadow: 0 20px 50px -24px rgba(15, 28, 46, 0.3);
   color: var(--msp-text, #0f1c2e);
   overflow: hidden;
   pointer-events: auto;
-  animation:
-    popupIn 420ms cubic-bezier(0.22, 1, 0.36, 1) both,
-    popupShake 600ms ease-in-out 420ms both;
 }
 
 .critical {
-  --tone: #dc2626;
+  --tone: #c2410c;
 }
 
 .warning {
@@ -44,10 +42,9 @@
   appearance: none;
   display: flex;
   flex-direction: column;
-  gap: 0.9rem;
   width: 100%;
   margin: 0;
-  padding: 1.15rem 3rem 1.35rem 1.2rem;
+  padding: 0;
   border: 0;
   background: none;
   color: inherit;
@@ -56,11 +53,14 @@
   cursor: pointer;
 }
 
-/* En-tête : icône, titre, sous-titre. */
+/* En-tête : cloche, « Nouvelle alerte ! », pastille de sévérité. */
 .head {
   display: flex;
   align-items: center;
-  gap: 0.9rem;
+  gap: 0.7rem;
+  padding: 0.85rem 3.2rem 0.85rem 1.1rem;
+  background: color-mix(in srgb, var(--tone) 5%, var(--msp-surface, #fff));
+  border-bottom: 1px solid var(--msp-border, #e3e9f1);
 }
 
 .badge {
@@ -69,98 +69,113 @@
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  width: 3.2rem;
-  height: 3.2rem;
-  border-radius: 16px;
+  width: 2.6rem;
+  height: 2.6rem;
+  border-radius: 12px;
   background: color-mix(in srgb, var(--tone) 12%, var(--msp-surface, #fff));
   color: var(--tone);
-  font-size: 1.7rem;
+  font-size: 1.25rem;
 }
 
-.badgeRing {
-  position: absolute;
-  inset: -5px;
-  border-radius: 19px;
-  border: 2px solid var(--tone);
-  opacity: 0;
-  animation: popupRing 2.4s ease-out 0.4s 3;
+.kicker {
+  line-height: 1.2;
+  font-size: 1.2rem;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  color: var(--msp-text, #0f1c2e);
+}
+
+/* Contenu : icône dans une colonne fixe, pour que les textes soient alignés. */
+.content {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  padding: 1.1rem 1.3rem 1.35rem;
+}
+
+.device,
+.service {
+  display: grid;
+  grid-template-columns: 1.6rem 1fr;
+  align-items: center;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.device > svg,
+.service > svg {
+  width: 1.05rem;
+  height: 1.05rem;
+  color: var(--msp-muted, #5c6b82);
 }
 
 .headText {
   display: flex;
   flex-direction: column;
-  gap: 0.15rem;
+  gap: 0.1rem;
   min-width: 0;
 }
 
-.kicker {
-  font-size: 1.3rem;
-  font-weight: 800;
-  letter-spacing: -0.01em;
-  line-height: 1.15;
-  color: var(--msp-text, #0f1c2e);
-}
-
-.subtitle {
-  font-size: 0.85rem;
-  font-weight: 700;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-  color: var(--msp-muted, #5c6b82);
-}
-
-/* Périphérique et service : l'information à lire depuis l'autre bout de la pièce. */
-.fact {
-  display: flex;
-  flex-direction: column;
-  gap: 0.1rem;
-  padding-left: 0.8rem;
-  border-left: 3px solid color-mix(in srgb, var(--tone) 45%, transparent);
-}
-
-.factLabel {
+/* Entreprise : sous-titre de l'alerte. */
+.company {
   display: inline-flex;
   align-items: center;
   gap: 0.35rem;
-  font-size: 0.72rem;
+  min-width: 0;
+  font-size: 0.95rem;
   font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--msp-muted, #5c6b82);
+  color: var(--msp-text, #0f1c2e);
+  opacity: 0.75;
+  overflow-wrap: anywhere;
+}
+
+.company > svg {
+  flex: none;
+  width: 0.95rem;
+  height: 0.95rem;
 }
 
 .device {
-  font-size: 1.7rem;
+  font-size: 1.85rem;
   font-weight: 800;
+  letter-spacing: -0.015em;
   line-height: 1.15;
-  overflow-wrap: anywhere;
+  color: var(--msp-text, #0f1c2e);
+}
+
+.device > svg {
+  width: 1.2rem;
+  height: 1.2rem;
 }
 
 .service {
-  font-size: 1.3rem;
-  font-weight: 700;
-  line-height: 1.2;
+  font-size: 1.15rem;
+  font-weight: 600;
   color: var(--msp-text, #0f1c2e);
-  overflow-wrap: anywhere;
 }
 
+/* Détail du contrôle (sortie CheckMK) : l'information utile, affichée en entier. */
 .output {
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-  padding: 0.55rem 0.7rem;
+  margin-top: 0.4rem;
+  padding: 0.7rem 0.85rem;
   border-radius: 10px;
-  background: color-mix(in srgb, var(--msp-text, #0f1c2e) 5%, transparent);
+  border: 1px solid var(--msp-border, #e3e9f1);
+  background: var(--msp-surface-2, #f6f8fb);
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  font-size: 0.82rem;
-  color: var(--msp-muted, #5c6b82);
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.45;
+  color: var(--msp-text, #0f1c2e);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  max-height: 10.5em;
+  overflow-y: auto;
 }
 
 .close {
   position: absolute;
   top: 0.75rem;
-  right: 0.75rem;
+  right: 0.7rem;
   appearance: none;
   display: inline-flex;
   padding: 0.35rem;
@@ -168,7 +183,7 @@
   border-radius: 10px;
   background: none;
   color: var(--msp-muted, #5c6b82);
-  font-size: 1.2rem;
+  font-size: 1.15rem;
   cursor: pointer;
 }
 
@@ -180,9 +195,10 @@
   position: absolute;
   left: 0;
   bottom: 0;
-  height: 4px;
+  height: 3px;
   width: 100%;
-  background: color-mix(in srgb, var(--tone) 55%, transparent);
+  background: var(--tone);
+  opacity: 0.35;
   transform-origin: left;
   animation-name: popupTimer;
   animation-timing-function: linear;
@@ -205,42 +221,6 @@
   animation: popupOut 360ms cubic-bezier(0.55, 0, 0.75, 0.2) forwards !important;
 }
 
-@keyframes popupIn {
-  from {
-    opacity: 0;
-    transform: translateY(14px) scale(0.94);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-
-@keyframes popupShake {
-  20%,
-  60% {
-    transform: translateX(-4px) rotate(-0.4deg);
-  }
-  40%,
-  80% {
-    transform: translateX(4px) rotate(0.4deg);
-  }
-  100% {
-    transform: none;
-  }
-}
-
-@keyframes popupRing {
-  from {
-    opacity: 0.7;
-    transform: scale(0.85);
-  }
-  to {
-    opacity: 0;
-    transform: scale(1.35);
-  }
-}
-
 @keyframes popupTimer {
   from {
     transform: scaleX(1);
@@ -259,16 +239,13 @@
 
 :global(html.dark) .card,
 :global(body.dark) .card {
-  box-shadow:
-    0 24px 48px -16px rgba(0, 0, 0, 0.7),
-    0 0 0 4px color-mix(in srgb, var(--tone) 22%, transparent);
+  box-shadow: 0 24px 48px -16px rgba(0, 0, 0, 0.6);
 }
 
 @media (prefers-reduced-motion: reduce) {
   .card,
   .critical,
   .badge,
-  .badgeRing,
   .leaving {
     animation: none !important;
   }

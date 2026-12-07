@@ -61,6 +61,8 @@ async function refreshHost(hostName, { clientId = null, triggerSync = true } = {
   const entry = { again: false, promise: null };
   inFlight.set(key, entry);
   entry.promise = (async () => {
+    let created = 0;
+    let matched = 0;
     try {
       do {
         entry.again = false;
@@ -69,7 +71,7 @@ async function refreshHost(hostName, { clientId = null, triggerSync = true } = {
             hostKey(target.hostName) === key &&
             (clientId == null || Number(target.clientId) === Number(clientId)),
         );
-        if (!targets.length) return { matched: 0 };
+        if (!targets.length) return { matched: 0, created: 0 };
         const req = buildSystemCheckmkReq();
         for (const target of targets) {
           if (triggerSync) {
@@ -85,13 +87,15 @@ async function refreshHost(hostName, { clientId = null, triggerSync = true } = {
               console.warn(`[checkmk/webhook] sync ${target.hostName}:`, err?.message || err),
             );
           }
-          await runEquipmentMonitoringAlertScan({
+          const scan = await runEquipmentMonitoringAlertScan({
             clientId: target.clientId,
             equipmentIds: [target.equipmentId],
           });
+          created += Number(scan?.created) || 0;
         }
+        matched = targets.length;
       } while (entry.again);
-      return { matched: true };
+      return { matched, created };
     } finally {
       inFlight.delete(key);
     }
@@ -99,14 +103,43 @@ async function refreshHost(hostName, { clientId = null, triggerSync = true } = {
   return entry.promise;
 }
 
+/** What a call carried, without anything else the caller may have sent. */
+function webhookSummary(body = {}) {
+  return {
+    host_name: webhookHostName(body),
+    service: body.service ? String(body.service).slice(0, 200) : null,
+    state: body.state || body.status || body.NOTIFY_HOSTSTATE || null,
+    what: body.what ? String(body.what).slice(0, 20) : null,
+  };
+}
+
+/*
+ * Refused calls (webhook off, wrong secret) are kept too, so the admin can see that
+ * Checkmk does call but is turned away. The URL is public: at most one per minute.
+ */
+let lastRejectedAt = 0;
+function recordRejectedCall(body, reason) {
+  const now = Date.now();
+  if (now - lastRejectedAt < 60_000) return;
+  lastRejectedAt = now;
+  recordMonitoringEvent({
+    source: "checkmk_webhook",
+    eventType: "checkmk_alert",
+    payload: { ...webhookSummary(body), veritas_rejected: reason },
+    status: "rejected",
+  }).catch((err) => console.warn("[checkmk/webhook] rejected call:", err?.message || err));
+}
+
 router.post("/webhook", async (req, res) => {
   try {
     const config = await getMonitoringAutomationConfig();
     const webhook = config?.checkmkWebhook || {};
     if (webhook.enabled !== true) {
+      recordRejectedCall(req.body, "disabled");
       return res.status(403).json({ error: "Webhook disabled" });
     }
     if (!verifyWebhookSecret(req, webhook.secret)) {
+      recordRejectedCall(req.body, "secret");
       return res.status(401).json({ error: "Invalid webhook secret" });
     }
     const body = req.body || {};
@@ -123,10 +156,18 @@ router.post("/webhook", async (req, res) => {
     });
     // Answer Checkmk at once (its notification scripts time out), refresh in the background.
     res.status(202).json({ ok: true, accepted: true, host: hostName, state });
-    const closeEvent = (status) =>
-      setMonitoringEventStatus(event?.id, status).catch((err) =>
-        console.warn("[checkmk/webhook] event status:", err?.message || err),
-      );
+    const closeEvent = (status, result = null) =>
+      Promise.all([
+        setMonitoringEventStatus(event?.id, status),
+        result && event?.id
+          ? pool.query(
+              `UPDATE v_b_monitoring_events
+                  SET payload = COALESCE(payload, '{}'::jsonb) || jsonb_build_object('veritas_result', $2::jsonb)
+                WHERE id = $1`,
+              [event.id, JSON.stringify(result)],
+            )
+          : null,
+      ]).catch((err) => console.warn("[checkmk/webhook] event status:", err?.message || err));
     if (!hostName) {
       closeEvent("ignored");
       return;
@@ -135,7 +176,12 @@ router.post("/webhook", async (req, res) => {
       clientId: Number.isFinite(clientId) ? clientId : null,
       triggerSync: webhook.triggerSync !== false,
     })
-      .then((result) => closeEvent(result?.matched ? "processed" : "ignored"))
+      .then((result) =>
+        closeEvent(result?.matched ? "processed" : "ignored", {
+          equipments: Number(result?.matched) || 0,
+          created: Number(result?.created) || 0,
+        }),
+      )
       .catch((err) => {
         console.error("[checkmk/webhook] refresh:", err?.message || err);
         closeEvent("failed");
@@ -175,8 +221,33 @@ async function webhookActivity() {
           AND COALESCE(payload->>'veritas_test', '') <> 'true'
           AND created_at > NOW() - INTERVAL '24 hours'`,
     );
+    const recent = await pool.query(
+      `SELECT id, created_at, processed_at, status, payload
+         FROM v_b_monitoring_events
+        WHERE source = 'checkmk_webhook'
+          AND COALESCE(payload->>'veritas_test', '') <> 'true'
+        ORDER BY created_at DESC
+        LIMIT 30`,
+    );
     const row = last.rows[0];
     return {
+      recent: recent.rows.map((event) => {
+        const payload = event.payload || {};
+        const result = payload.veritas_result || {};
+        return {
+          id: event.id,
+          receivedAt: event.created_at,
+          processedAt: event.processed_at,
+          status: event.status,
+          host: webhookHostName(payload),
+          service: payload.service || null,
+          state: payload.state || payload.NOTIFY_HOSTSTATE || null,
+          what: payload.what || null,
+          rejected: payload.veritas_rejected || null,
+          equipments: result.equipments ?? null,
+          created: result.created ?? null,
+        };
+      }),
       lastReceivedAt: row?.created_at || null,
       lastHost: row ? webhookHostName(row.payload || {}) : null,
       lastState: row?.payload?.state || row?.payload?.NOTIFY_HOSTSTATE || null,
@@ -186,7 +257,7 @@ async function webhookActivity() {
     };
   } catch (err) {
     console.warn("[checkmk/webhook] activity:", err?.message || err);
-    return { lastReceivedAt: null, last24h: 0 };
+    return { lastReceivedAt: null, last24h: 0, recent: [] };
   }
 }
 

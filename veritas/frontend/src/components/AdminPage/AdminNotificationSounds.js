@@ -11,11 +11,19 @@ import {
 } from "../../api/notificationSounds";
 import { useAppLocale } from "../../hooks/useAppGeneralSettings";
 import {
+  BUILTIN_SOUNDS,
   SOUND_BUILTIN,
+  SOUND_BUILTIN_PREFIX,
   SOUND_NONE,
   SOUND_USAGE_KEYS,
   previewSound,
 } from "../../utils/notificationSoundPlayer";
+import {
+  ALERT_ANIMATIONS,
+  DEFAULT_ALERT_ANIMATION,
+  alertAnimationClass,
+  normalizeAlertAnimation,
+} from "../EquipementPage/alertPopupAnimations";
 import AdminPlatformShell from "./AdminPlatformShell";
 import SettingsSection from "./AdminGeneralSettingsSection";
 import { Btn, BtnIcon, ConfirmModal, Select } from "./AdminUi";
@@ -23,7 +31,24 @@ import s from "./AdminNotificationSounds.module.css";
 
 const COPY = {
   fr: {
-    loading: "Chargement des sons…",
+    loading: "Chargement des paramètres des alertes…",
+    animationTitle: "Animation de la popup « Nouvelle alerte »",
+    animationHint:
+      "Façon dont la popup apparaît sur le centre de supervision. Cliquez sur une animation pour la voir dans l’aperçu.",
+    animations: {
+      fade: { label: "Fondu (par défaut)", hint: "Apparaît doucement, sans mouvement brusque" },
+      slide: { label: "Glissement", hint: "Descend depuis le haut" },
+      zoom: { label: "Zoom", hint: "Grandit légèrement en apparaissant" },
+      none: { label: "Aucune", hint: "S’affiche directement" },
+      shake: { label: "Secousse", hint: "Apparaît puis tremble pour attirer l’œil" },
+    },
+    preview: "Aperçu",
+    replay: "Rejouer",
+    previewTitle: "Nouvelle alerte critique !",
+    previewCompany: "Entreprise exemple",
+    previewDevice: "SRV-DEMO",
+    previewService: "Filesystem C:/",
+    previewOutput: "CRIT - 97.4% used (195 of 200 GiB)",
     usagesTitle: "Son joué pour chaque événement",
     usagesHint:
       "Choisissez le son de chaque événement du centre de supervision. « Aucun son » le rend silencieux.",
@@ -42,12 +67,14 @@ const COPY = {
       },
     },
     builtin: "Son Veritas (par défaut)",
+    builtinGroup: "Sons Veritas",
+    customGroup: "Vos sons",
     none: "Aucun son",
     test: "Écouter",
     volume: "Volume",
     save: "Enregistrer",
     saving: "Enregistrement…",
-    saved: "Sons enregistrés",
+    saved: "Paramètres des alertes enregistrés",
     libraryTitle: "Bibliothèque de sons",
     libraryHint:
       "MP3, WAV, OGG, M4A ou WebM, 2 Mo maximum. Un son court (1 à 3 s) se remarque sans gêner.",
@@ -66,7 +93,24 @@ const COPY = {
     playError: "Lecture impossible : cliquez une fois sur la page puis réessayez.",
   },
   en: {
-    loading: "Loading sounds…",
+    loading: "Loading alert settings…",
+    animationTitle: "“New alert” popup animation",
+    animationHint:
+      "How the popup appears on the supervision centre. Click an animation to see it in the preview.",
+    animations: {
+      fade: { label: "Fade (default)", hint: "Appears gently, no sudden movement" },
+      slide: { label: "Slide", hint: "Comes down from the top" },
+      zoom: { label: "Zoom", hint: "Grows slightly as it appears" },
+      none: { label: "None", hint: "Shows up straight away" },
+      shake: { label: "Shake", hint: "Appears, then shakes to catch the eye" },
+    },
+    preview: "Preview",
+    replay: "Replay",
+    previewTitle: "New critical alert!",
+    previewCompany: "Sample company",
+    previewDevice: "SRV-DEMO",
+    previewService: "Filesystem C:/",
+    previewOutput: "CRIT - 97.4% used (195 of 200 GiB)",
     usagesTitle: "Sound played for each event",
     usagesHint: "Pick the sound for each supervision centre event. “No sound” keeps it silent.",
     usages: {
@@ -84,12 +128,14 @@ const COPY = {
       },
     },
     builtin: "Veritas sound (default)",
+    builtinGroup: "Veritas sounds",
+    customGroup: "Your sounds",
     none: "No sound",
     test: "Play",
     volume: "Volume",
     save: "Save",
     saving: "Saving…",
-    saved: "Sounds saved",
+    saved: "Alert settings saved",
     libraryTitle: "Sound library",
     libraryHint:
       "MP3, WAV, OGG, M4A or WebM, 2 MB max. A short sound (1–3 s) gets noticed without annoying.",
@@ -116,8 +162,9 @@ function formatSize(bytes) {
 }
 
 /**
- * Administration › Sons des alertes : bibliothèque de sons envoyés et choix du son
- * pour chaque événement du centre de supervision (nouvelle alerte critique, warning…).
+ * Administration › Paramètres des alertes : animation de la popup « Nouvelle alerte »,
+ * choix du son pour chaque événement du centre de supervision (nouvelle alerte critique,
+ * warning…) et bibliothèque de sons envoyés.
  */
 export default function AdminNotificationSounds() {
   const locale = useAppLocale();
@@ -126,6 +173,8 @@ export default function AdminNotificationSounds() {
   const [sounds, setSounds] = useState([]);
   const [usages, setUsages] = useState({});
   const [volume, setVolume] = useState(80);
+  const [animation, setAnimation] = useState(DEFAULT_ALERT_ANIMATION);
+  const [previewRun, setPreviewRun] = useState(0);
   const [dirty, setDirty] = useState(false);
   const [saving, setSaving] = useState(false);
   const [uploading, setUploading] = useState(false);
@@ -138,6 +187,7 @@ export default function AdminNotificationSounds() {
     if (!keepChoices) {
       setUsages(data?.usages || {});
       setVolume(Number.isFinite(Number(data?.volume)) ? Number(data.volume) : 80);
+      setAnimation(normalizeAlertAnimation(data?.animation));
       setDirty(false);
     }
   }, []);
@@ -159,7 +209,7 @@ export default function AdminNotificationSounds() {
   const save = async () => {
     setSaving(true);
     try {
-      apply(await saveNotificationSoundUsages({ usages, volume }));
+      apply(await saveNotificationSoundUsages({ usages, volume, animation }));
       toast.success(t.saved);
     } catch (err) {
       toast.error(err.message);
@@ -221,6 +271,20 @@ export default function AdminNotificationSounds() {
     }
   };
 
+  const chooseAnimation = (value) => {
+    if (value !== animation) {
+      setAnimation(value);
+      setDirty(true);
+    }
+    setPreviewRun((n) => n + 1);
+  };
+
+  const saveButton = (
+    <Btn icon="mdi:content-save-outline" onClick={save} disabled={saving || !dirty}>
+      {saving ? t.saving : t.save}
+    </Btn>
+  );
+
   const usageLabelsFor = (soundId) =>
     SOUND_USAGE_KEYS.filter((usage) => usages[usage] === soundId)
       .map((usage) => t.usages[usage]?.label || usage)
@@ -229,14 +293,81 @@ export default function AdminNotificationSounds() {
   return (
     <AdminPlatformShell loading={loading} loadingMessage={t.loading}>
       <SettingsSection
+        icon="mdi:animation-play-outline"
+        title={t.animationTitle}
+        description={t.animationHint}
+        action={saveButton}
+      >
+        <div className={s.animationLayout}>
+          <div className={s.animationOptions} role="radiogroup" aria-label={t.animationTitle}>
+            {ALERT_ANIMATIONS.map((value) => (
+              <button
+                key={value}
+                type="button"
+                role="radio"
+                aria-checked={animation === value}
+                className={`${s.animationOption} ${animation === value ? s.animationOptionActive : ""}`}
+                onClick={() => chooseAnimation(value)}
+              >
+                <Icon
+                  icon={animation === value ? "mdi:radiobox-marked" : "mdi:radiobox-blank"}
+                  aria-hidden
+                />
+                <span className={s.usageText}>
+                  <span className={s.usageLabel}>{t.animations[value]?.label}</span>
+                  <span className={s.usageHint}>{t.animations[value]?.hint}</span>
+                </span>
+              </button>
+            ))}
+          </div>
+          <div className={s.animationPreview}>
+            <div className={s.animationPreviewHead}>
+              <span className={s.usageLabel}>{t.preview}</span>
+              <Btn
+                icon="mdi:replay"
+                variant="secondary"
+                onClick={() => setPreviewRun((n) => n + 1)}
+              >
+                {t.replay}
+              </Btn>
+            </div>
+            <div className={s.animationStage}>
+              <div
+                key={`${animation}-${previewRun}`}
+                className={`${s.miniCard} ${alertAnimationClass(animation)}`}
+                aria-hidden
+              >
+                <span className={s.miniHead}>
+                  <span className={s.miniBadge}>
+                    <Icon icon="ph:bell-simple-fill" />
+                  </span>
+                  <span className={s.miniHeadText}>
+                    <strong>{t.previewTitle}</strong>
+                    <span>
+                      <Icon icon="ph:buildings-bold" /> {t.previewCompany}
+                    </span>
+                  </span>
+                </span>
+                <span className={s.miniBody}>
+                  <span className={s.miniDevice}>
+                    <Icon icon="ph:hard-drives-bold" /> {t.previewDevice}
+                  </span>
+                  <span className={s.miniService}>
+                    <Icon icon="ph:pulse-bold" /> {t.previewService}
+                  </span>
+                  <span className={s.miniOutput}>{t.previewOutput}</span>
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </SettingsSection>
+
+      <SettingsSection
         icon="mdi:bell-ring-outline"
         title={t.usagesTitle}
         description={t.usagesHint}
-        action={
-          <Btn icon="mdi:content-save-outline" onClick={save} disabled={saving || !dirty}>
-            {saving ? t.saving : t.save}
-          </Btn>
-        }
+        action={saveButton}
       >
         <div className={s.usages}>
           {SOUND_USAGE_KEYS.map((usage) => {
@@ -248,13 +379,24 @@ export default function AdminNotificationSounds() {
                   <span className={s.usageHint}>{t.usages[usage]?.hint}</span>
                 </div>
                 <Select value={value} onChange={(e) => setUsage(usage, e.target.value)}>
-                  <option value={SOUND_BUILTIN}>{t.builtin}</option>
                   <option value={SOUND_NONE}>{t.none}</option>
-                  {sounds.map((sound) => (
-                    <option key={sound.id} value={sound.id}>
-                      {sound.name}
-                    </option>
-                  ))}
+                  <optgroup label={t.builtinGroup}>
+                    <option value={SOUND_BUILTIN}>{t.builtin}</option>
+                    {BUILTIN_SOUNDS.map((sound) => (
+                      <option key={sound.key} value={`${SOUND_BUILTIN_PREFIX}${sound.key}`}>
+                        {locale === "en" ? sound.en : sound.fr}
+                      </option>
+                    ))}
+                  </optgroup>
+                  {sounds.length ? (
+                    <optgroup label={t.customGroup}>
+                      {sounds.map((sound) => (
+                        <option key={sound.id} value={sound.id}>
+                          {sound.name}
+                        </option>
+                      ))}
+                    </optgroup>
+                  ) : null}
                 </Select>
                 <BtnIcon
                   icon="mdi:play-circle-outline"

@@ -231,8 +231,8 @@ const ADMIN_PANEL_COPY = {
         description: "Alertes de supervision créées par famille de périphériques",
       },
       "notification-sounds": {
-        label: "Sons des alertes",
-        description: "Sons joués par le centre de supervision (nouvelle alerte, résolue…)",
+        label: "Paramètres des alertes",
+        description: "Sons et animation des alertes du centre de supervision",
       },
       injection: {
         label: "Injection de données",
@@ -370,8 +370,8 @@ const ADMIN_PANEL_COPY = {
         description: "Supervision alerts raised per device family",
       },
       "notification-sounds": {
-        label: "Alert sounds",
-        description: "Sounds played by the supervision centre (new alert, resolved…)",
+        label: "Alert settings",
+        description: "Sounds and animation of supervision centre alerts",
       },
       injection: {
         label: "Data injection",

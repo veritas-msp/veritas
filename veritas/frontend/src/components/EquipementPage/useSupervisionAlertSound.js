@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 
 import { fetchNotificationSounds } from "../../api/notificationSounds";
 import { BUILTIN_SOUND_URL, resolveSoundUrl } from "../../utils/notificationSoundPlayer";
+import { DEFAULT_ALERT_ANIMATION, normalizeAlertAnimation } from "./alertPopupAnimations";
 
 const STORAGE_KEY = "veritas.supervision.alertSound";
 /** Une rafale d'événements ne joue le son qu'une fois. */
@@ -27,7 +28,7 @@ function readEnabled() {
 }
 
 /**
- * Sons du centre de supervision (écran TV), réglés dans Administration › Sons des alertes :
+ * Sons du centre de supervision (écran TV), réglés dans Administration › Paramètres des alertes :
  * un son par usage (nouvelle alerte critique, warning, alerte résolue) et un volume.
  *
  * Les navigateurs bloquent le son tant que personne n'a interagi avec la page : `blocked`
@@ -42,6 +43,8 @@ export function useSupervisionAlertSound() {
     () => typeof navigator !== "undefined" && navigator.userActivation?.hasBeenActive === false,
   );
   const configRef = useRef(DEFAULT_CONFIG);
+  // Animation de la popup « Nouvelle alerte », réglée au même endroit que les sons.
+  const [animation, setAnimation] = useState(DEFAULT_ALERT_ANIMATION);
   const audiosRef = useRef(new Map());
   const lastPlayRef = useRef(new Map());
 
@@ -55,6 +58,7 @@ export function useSupervisionAlertSound() {
             usages: { ...DEFAULT_CONFIG.usages, ...data.usages },
             volume: Number.isFinite(Number(data.volume)) ? Number(data.volume) : 80,
           };
+          setAnimation(normalizeAlertAnimation(data.animation));
         })
         .catch(() => {
           /* hors ligne ou pas de droit : on garde le son Veritas */
@@ -154,5 +158,5 @@ export function useSupervisionAlertSound() {
     if (!enabled) preview();
   }, [enabled, preview]);
 
-  return { enabled, blocked, play, toggle, preview };
+  return { enabled, blocked, play, toggle, preview, animation };
 }

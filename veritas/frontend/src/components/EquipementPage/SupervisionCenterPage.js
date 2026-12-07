@@ -162,6 +162,7 @@ export default function MonitoringCenterPage({
     play: playAlertSound,
     toggle: toggleAlertSound,
     preview: previewAlertSound,
+    animation: alertAnimation,
   } = useSupervisionAlertSound();
   // Le flux temps réel ne se réabonne pas quand on coupe ou remet le son.
   const playSoundRef = useRef(playAlertSound);
@@ -1351,7 +1352,7 @@ export default function MonitoringCenterPage({
     {
       key: "sounds",
       icon: "mdi:music-note-outline",
-      label: tb.sounds || "Sons des alertes",
+      label: tb.sounds || "Paramètres des alertes",
       hidden: !canManageAlertRules,
       onClick: () => goToAdmin("notification-sounds"),
     },
@@ -1648,6 +1649,7 @@ export default function MonitoringCenterPage({
       <SupervisionNewAlertPopup
         arrivals={arrivals}
         n2={n2}
+        animation={alertAnimation}
         onDismiss={dismissArrival}
         onOpen={(item, key) => {
           dismissArrival(key);

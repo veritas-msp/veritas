@@ -7,17 +7,17 @@ import verifyJWT from "../../middleware/auth.js";
 import { requireAnyPermission } from "../../middleware/permissions.js";
 import { allowAssetEmbedding } from "../../middleware/securityHeaders.js";
 import {
+  ALERT_ANIMATIONS,
   ALLOWED_SOUND_TYPES,
   MAX_SOUND_BYTES,
   NOTIFICATION_SOUNDS_DIR,
-  SOUND_BUILTIN,
-  SOUND_NONE,
   SOUND_USAGES,
   addSound,
   decodeUploadName,
   deleteSound,
   ensureNotificationSoundsDir,
   getSoundFile,
+  isValidSoundChoice,
   publicSoundsConfig,
   readSoundsConfig,
   renameSound,
@@ -157,13 +157,11 @@ router.put(
   canManage,
   [
     body("volume").optional().isInt({ min: 0, max: 100 }),
+    body("animation").optional().isIn(ALERT_ANIMATIONS),
     body("usages").optional().isObject(),
     body("usages.*")
       .optional()
-      .custom(
-        (value) =>
-          value === SOUND_BUILTIN || value === SOUND_NONE || /^[0-9a-f-]{36}$/i.test(value),
-      ),
+      .custom((value) => isValidSoundChoice(value)),
   ],
   async (req, res) => {
     if (rejectInvalid(req, res)) return;
@@ -171,7 +169,11 @@ router.put(
       const usages = Object.fromEntries(
         Object.entries(req.body?.usages || {}).filter(([key]) => key in SOUND_USAGES),
       );
-      const config = await saveSoundUsages({ usages, volume: req.body?.volume });
+      const config = await saveSoundUsages({
+        usages,
+        volume: req.body?.volume,
+        animation: req.body?.animation,
+      });
       res.json(publicSoundsConfig(config));
     } catch (err) {
       console.error("[PUT /notification-sounds/usages]", err);

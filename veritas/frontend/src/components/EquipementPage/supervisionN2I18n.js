@@ -100,7 +100,7 @@ const COPY = {
       syncDoneHint: "Cliquer pour fermer",
       testAlert: "Lancer une alerte test",
       hardReload: "Recharger la page (vider le cache)",
-      sounds: "Sons des alertes",
+      sounds: "Paramètres des alertes",
     },
     testAlert: {
       badge: "TEST",
@@ -117,6 +117,12 @@ const COPY = {
     },
     newAlert: {
       title: "Nouvelle alerte !",
+      titleBySeverity: {
+        critical: "Nouvelle alerte critique !",
+        warning: "Nouvel avertissement !",
+        info: "Nouvelle information",
+      },
+      company: "Entreprise",
       device: "Périphérique",
       service: "Service",
       more: "+{count} autre(s)",
@@ -216,7 +222,7 @@ const COPY = {
       syncDoneHint: "Click to close",
       testAlert: "Trigger a test alert",
       hardReload: "Reload the page (clear cache)",
-      sounds: "Alert sounds",
+      sounds: "Alert settings",
     },
     testAlert: {
       badge: "TEST",
@@ -233,6 +239,12 @@ const COPY = {
     },
     newAlert: {
       title: "New alert!",
+      titleBySeverity: {
+        critical: "New critical alert!",
+        warning: "New warning!",
+        info: "New information",
+      },
+      company: "Company",
       device: "Device",
       service: "Service",
       more: "+{count} more",

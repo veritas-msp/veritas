@@ -3,7 +3,9 @@ import { useEffect } from "react";
 import { createPortal } from "react-dom";
 
 import { interpolate } from "../../i18n/translate";
+import { resolveQueueClientName } from "./supervisionQueueUtils";
 import styles from "./SupervisionNewAlertPopup.module.css";
+import { alertAnimationClass } from "./alertPopupAnimations";
 
 const VISIBLE_MS = 12000;
 
@@ -21,7 +23,14 @@ function serviceOf(item) {
  * dramatiser : fond clair, la couleur de la sévérité sur le liseré et l'icône seulement,
  * une légère secousse à l'arrivée. Les alertes en rafale s'empilent, chacune part après 12 s.
  */
-export default function SupervisionNewAlertPopup({ arrivals = [], n2, onDismiss, onOpen }) {
+export default function SupervisionNewAlertPopup({
+  arrivals = [],
+  n2,
+  animation,
+  onDismiss,
+  onOpen,
+}) {
+  const animationClass = alertAnimationClass(animation);
   const copy = n2?.newAlert || {};
   const shown = arrivals.slice(0, 3);
   const hidden = arrivals.length - shown.length;
@@ -44,47 +53,51 @@ export default function SupervisionNewAlertPopup({ arrivals = [], n2, onDismiss,
           const critical = item.severity === "critical";
           const device = deviceOf(item);
           const service = serviceOf(item);
-          const severityLabel = n2?.severity?.[item.severity] || item.severity;
-          const subtitle = [severityLabel, item.clientName].filter(Boolean).join(" · ");
+          const title =
+            copy.titleBySeverity?.[item.severity] ||
+            (critical ? "Nouvelle alerte critique !" : copy.title || "Nouvelle alerte !");
+          const company = resolveQueueClientName(item, item?.equipment, item?.alertState);
           return (
             <div
               key={key}
-              className={`${styles.card} ${critical ? styles.critical : styles.warning} ${leaving ? styles.leaving : ""}`}
+              className={`${styles.card} ${animationClass} ${critical ? styles.critical : styles.warning} ${leaving ? styles.leaving : ""}`}
               role="alert"
             >
               <button type="button" className={styles.body} onClick={() => onOpen?.(item, key)}>
                 <span className={styles.head}>
                   <span className={styles.badge} aria-hidden>
-                    <span className={styles.badgeRing} />
-                    <Icon icon={critical ? "ph:bell-ringing-fill" : "ph:bell-simple-fill"} />
+                    <Icon icon={"ph:bell-simple-fill"} />
                   </span>
                   <span className={styles.headText}>
-                    <span className={styles.kicker}>{copy.title || "Nouvelle alerte !"}</span>
-                    <span className={styles.subtitle}>{subtitle}</span>
+                    <span className={styles.kicker}>{title}</span>
+                    {company ? (
+                      <span className={styles.company} title={copy.company || "Entreprise"}>
+                        <Icon icon="ph:buildings-bold" aria-hidden />
+                        <span>{company}</span>
+                      </span>
+                    ) : null}
                   </span>
                 </span>
 
-                {device ? (
-                  <span className={styles.fact}>
-                    <span className={styles.factLabel}>
-                      <Icon icon="ph:hard-drives" aria-hidden />
-                      {copy.device || "Périphérique"}
+                <span className={styles.content}>
+                  {device ? (
+                    <span className={styles.device} title={copy.device || "Périphérique"}>
+                      <Icon icon="ph:hard-drives-bold" aria-hidden />
+                      <span>{device}</span>
                     </span>
-                    <span className={styles.device}>{device}</span>
-                  </span>
-                ) : null}
-                {service ? (
-                  <span className={styles.fact}>
-                    <span className={styles.factLabel}>
-                      <Icon icon="ph:pulse" aria-hidden />
-                      {copy.service || "Service"}
+                  ) : null}
+                  {service ? (
+                    <span className={styles.service} title={copy.service || "Service"}>
+                      <Icon icon="ph:pulse-bold" aria-hidden />
+                      <span>{service}</span>
                     </span>
-                    <span className={styles.service}>{service}</span>
-                  </span>
-                ) : null}
-                {item.pluginOutput ? (
-                  <span className={styles.output}>{item.pluginOutput}</span>
-                ) : null}
+                  ) : null}
+                  {item.pluginOutput ? (
+                    <span className={styles.output} title={item.pluginOutput}>
+                      {item.pluginOutput}
+                    </span>
+                  ) : null}
+                </span>
               </button>
               <button
                 type="button"

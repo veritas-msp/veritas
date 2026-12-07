@@ -205,6 +205,66 @@
   font-weight: 600;
 }
 
+/* Derniers appels du webhook. */
+.calls {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 10px;
+}
+
+.callsTable tbody tr {
+  cursor: default;
+}
+
+.callsTable td:first-child,
+.callsTable th:first-child {
+  width: auto;
+}
+
+.callWhen {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  color: var(--msp-text-muted, #64748b);
+}
+
+.callState {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 0 6px;
+  border-radius: 999px;
+  font-size: 0.68rem;
+  font-weight: 700;
+  background: var(--msp-surface-2, #f1f5f9);
+  color: var(--msp-text-muted, #64748b);
+}
+
+.callOutcome {
+  font-weight: 600;
+}
+
+.tone_ok {
+  color: light-dark(#15803d, #4ade80);
+}
+
+.tone_warn {
+  color: light-dark(#b45309, #fbbf24);
+}
+
+.tone_ko {
+  color: light-dark(#b91c1c, #f87171);
+}
+
+.tone_muted {
+  color: var(--msp-text-muted, #64748b);
+}
+
+.callState.tone_ok,
+.callState.tone_warn,
+.callState.tone_ko {
+  background: color-mix(in srgb, currentColor 12%, transparent);
+}
+
 .testOk {
   color: light-dark(#15803d, #4ade80);
 }

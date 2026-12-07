@@ -5,6 +5,16 @@
  */
 export const PATCH_NOTES = [
   {
+    version: "2.0.72",
+    date: "2026-12-07",
+    highlights: [
+      "Centre de supervision : popup « Nouvelle alerte » refaite et plus calme : « Nouvelle alerte critique ! » avec l'entreprise en sous-titre, puis le périphérique, le service et le détail du contrôle affiché en entier.",
+      "Administration › Paramètres des alertes (ex « Son des alertes ») : choix de l'animation de la popup (fondu par défaut, glissement, zoom, aucune, secousse).",
+      "Dix nouveaux sons d'alerte proposés par défaut, dont un « Vibreur ».",
+      "Checkmk › Synchronisation : liste des 30 derniers appels du webhook et ce que Veritas en a fait (alertes créées, hôte non relié, appel refusé…).",
+    ],
+  },
+  {
     version: "2.0.71",
     date: "2026-12-07",
     highlights: [

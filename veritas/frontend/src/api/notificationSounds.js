@@ -13,7 +13,10 @@ export function notificationSoundFileUrl(id) {
   return `${BASE}/${encodeURIComponent(id)}/file`;
 }
 
-/** { sounds: [{ id, name, fileName, size, … }], usages: { usage: soundId|"builtin"|"none" }, volume } */
+/**
+ * { sounds: [{ id, name, fileName, size, … }], usages: { usage: soundId|"builtin"|"none" },
+ *   volume, animation } — animation : popup « Nouvelle alerte » (fade, slide, zoom, none, shake).
+ */
 export async function fetchNotificationSounds({ signal } = {}) {
   const response = await fetch(BASE, { credentials: "include", signal });
   return handleJsonResponse(response, "Error loading sounds.");
@@ -45,12 +48,12 @@ export async function deleteNotificationSound(id) {
   return handleJsonResponse(response, "Error deleting sound.");
 }
 
-export async function saveNotificationSoundUsages({ usages, volume }) {
+export async function saveNotificationSoundUsages({ usages, volume, animation }) {
   const response = await fetch(`${BASE}/usages`, {
     method: "PUT",
     credentials: "include",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ usages, volume }),
+    body: JSON.stringify({ usages, volume, animation }),
   });
   return handleJsonResponse(response, "Error saving sound settings.");
 }

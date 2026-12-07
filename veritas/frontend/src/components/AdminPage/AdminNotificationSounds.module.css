@@ -129,3 +129,172 @@
     grid-column: 1 / -1;
   }
 }
+
+/* Animation de la popup « Nouvelle alerte » : choix à gauche, aperçu rejouable à droite. */
+.animationLayout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(280px, 380px);
+  gap: 1rem;
+  align-items: start;
+}
+
+@media (max-width: 900px) {
+  .animationLayout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.animationOptions {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.animationOption {
+  appearance: none;
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  width: 100%;
+  padding: 0.65rem 0.85rem;
+  border: 1px solid var(--msp-border, #d7e0ec);
+  border-radius: 12px;
+  background: var(--msp-surface-2, #f8fafc);
+  color: var(--msp-muted, #5c6b82);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    border-color 0.15s ease,
+    background 0.15s ease;
+}
+
+.animationOption > svg {
+  flex: none;
+  font-size: 1.15rem;
+}
+
+.animationOption:hover {
+  border-color: color-mix(in srgb, var(--msp-accent, #2b5fab) 45%, var(--msp-border, #d7e0ec));
+}
+
+.animationOptionActive {
+  border-color: var(--msp-accent, #2b5fab);
+  background: color-mix(in srgb, var(--msp-accent, #2b5fab) 7%, var(--msp-surface, #fff));
+  color: var(--msp-accent, #2b5fab);
+}
+
+.animationPreview {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.animationPreviewHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.animationStage {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 220px;
+  padding: 1.2rem;
+  border: 1px dashed var(--msp-border, #d7e0ec);
+  border-radius: 14px;
+  background: var(--msp-surface-2, #f8fafc);
+  overflow: hidden;
+}
+
+/* Réplique réduite de la popup du centre de supervision. */
+.miniCard {
+  --tone: #c2410c;
+  width: 100%;
+  max-width: 320px;
+  border: 1px solid var(--msp-border, #d7e0ec);
+  border-radius: 14px;
+  background: var(--msp-surface, #fff);
+  box-shadow: 0 16px 36px -20px rgba(15, 28, 46, 0.35);
+  color: var(--msp-text, #0f1c2e);
+  overflow: hidden;
+}
+
+.miniHead {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.6rem 0.8rem;
+  background: color-mix(in srgb, var(--tone) 5%, var(--msp-surface, #fff));
+  border-bottom: 1px solid var(--msp-border, #e3e9f1);
+}
+
+.miniBadge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 1.9rem;
+  height: 1.9rem;
+  border-radius: 9px;
+  background: color-mix(in srgb, var(--tone) 12%, var(--msp-surface, #fff));
+  color: var(--tone);
+}
+
+.miniHeadText {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  font-size: 0.88rem;
+}
+
+.miniHeadText > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  opacity: 0.75;
+}
+
+.miniBody {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding: 0.7rem 0.85rem 0.85rem;
+}
+
+.miniDevice,
+.miniService {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.miniDevice {
+  font-size: 1.15rem;
+  font-weight: 800;
+}
+
+.miniService {
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.miniDevice > svg,
+.miniService > svg {
+  color: var(--msp-muted, #5c6b82);
+}
+
+.miniOutput {
+  margin-top: 0.25rem;
+  padding: 0.4rem 0.55rem;
+  border: 1px solid var(--msp-border, #e3e9f1);
+  border-radius: 8px;
+  background: var(--msp-surface-2, #f6f8fb);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.72rem;
+  font-weight: 600;
+}

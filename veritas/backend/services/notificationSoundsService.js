@@ -1,10 +1,11 @@
 /**
- * Bibliothèque de sons de notification (Administration › Sons des alertes).
+ * Paramètres des alertes (Administration › Paramètres des alertes) : bibliothèque de sons
+ * de notification, son par usage, volume, et animation de la popup « Nouvelle alerte ».
  *
  * Les fichiers vivent dans uploads/notification-sounds ; la liste des sons, le son
  * choisi pour chaque usage et le volume tiennent dans un réglage JSON de v_b_settings
- * (pas de table dédiée). Un usage vaut « builtin » (le son livré avec Veritas),
- * « none » (silence) ou l'id d'un son envoyé.
+ * (pas de table dédiée). Un usage vaut « builtin » (le son Veritas par défaut),
+ * « builtin:<clé> » (un autre son livré), « none » (silence) ou l'id d'un son envoyé.
  */
 import crypto from "node:crypto";
 import fs from "node:fs";
@@ -22,12 +23,41 @@ const SETTING_LABEL = "Sons des alertes";
 export const SOUND_BUILTIN = "builtin";
 export const SOUND_NONE = "none";
 
+/**
+ * Autres sons livrés avec le frontend (public/sounds/alerts/<clé>.wav), choisis sous la
+ * forme « builtin:<clé> ». Même liste que BUILTIN_SOUNDS côté frontend.
+ */
+export const BUILTIN_SOUND_KEYS = [
+  "carillon",
+  "cloche",
+  "double-bip",
+  "arpege",
+  "alarme",
+  "vibreur",
+  "goutte",
+  "xylophone",
+  "sonar",
+  "apaise",
+];
+
+/** Valeur d'usage valide : son par défaut, silence, son livré ou id d'un son envoyé. */
+export function isValidSoundChoice(value, ids = null) {
+  if (value === SOUND_BUILTIN || value === SOUND_NONE) return true;
+  if (typeof value !== "string") return false;
+  if (value.startsWith("builtin:")) return BUILTIN_SOUND_KEYS.includes(value.slice(8));
+  return ids ? ids.has(value) : /^[0-9a-f-]{36}$/i.test(value);
+}
+
 /** Usages réglables, et ce qu'on joue tant que rien n'est choisi. */
 export const SOUND_USAGES = {
   supervision_new_critical: SOUND_BUILTIN,
   supervision_new_warning: SOUND_BUILTIN,
   supervision_resolved: SOUND_NONE,
 };
+
+/** Animation d'apparition de la popup « Nouvelle alerte » du centre de supervision. */
+export const ALERT_ANIMATIONS = ["fade", "slide", "zoom", "none", "shake"];
+export const DEFAULT_ALERT_ANIMATION = "fade";
 
 export const MAX_SOUNDS = 50;
 export const MAX_SOUND_BYTES = 2 * 1024 * 1024;
@@ -106,10 +136,12 @@ export function normalizeSoundsConfig(raw) {
   const rawUsages = source.usages && typeof source.usages === "object" ? source.usages : {};
   for (const [usage, fallback] of Object.entries(SOUND_USAGES)) {
     const value = rawUsages[usage];
-    usages[usage] =
-      value === SOUND_BUILTIN || value === SOUND_NONE || ids.has(value) ? value : fallback;
+    usages[usage] = isValidSoundChoice(value, ids) ? value : fallback;
   }
-  return { sounds, usages, volume: clampVolume(source.volume) };
+  const animation = ALERT_ANIMATIONS.includes(source.animation)
+    ? source.animation
+    : DEFAULT_ALERT_ANIMATION;
+  return { sounds, usages, volume: clampVolume(source.volume), animation };
 }
 
 export async function readSoundsConfig() {
@@ -150,6 +182,7 @@ export function publicSoundsConfig(config) {
     })),
     usages: config.usages,
     volume: config.volume,
+    animation: config.animation,
   };
 }
 
@@ -195,12 +228,13 @@ export async function deleteSound(id) {
   return saved;
 }
 
-export async function saveSoundUsages({ usages, volume }) {
+export async function saveSoundUsages({ usages, volume, animation }) {
   const config = await readSoundsConfig();
   return writeSoundsConfig({
     ...config,
     usages: { ...config.usages, ...(usages && typeof usages === "object" ? usages : {}) },
     volume: volume == null ? config.volume : volume,
+    animation: animation == null ? config.animation : animation,
   });
 }
 
