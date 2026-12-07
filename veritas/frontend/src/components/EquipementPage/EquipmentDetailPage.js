@@ -3298,7 +3298,10 @@ export default function EquipmentDetailPage({
 
                   {rightPanelTab === "actions" ? (
                     showRmmOperationsTab && rmmAgentId ? (
-                      <div key="rmm-actions" className={styles.contentFadeUp}>
+                      <div
+                        key="rmm-actions"
+                        className={`${styles.actionsPanelFill} ${styles.contentFadeUp}`}
+                      >
                         <RmmActionsPanel
                           agent={{
                             id: rmmAgentId,

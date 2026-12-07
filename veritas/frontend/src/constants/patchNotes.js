@@ -5,6 +5,15 @@
  */
 export const PATCH_NOTES = [
   {
+    version: "2.0.70",
+    date: "2026-12-07",
+    highlights: [
+      "Fiche équipement › Actions à distance : rendu à plat comme les autres sections (plus de cadre arrondi).",
+      "Les sous-sections (scripts, résultats, services, processus, mises à jour, logiciels, historique) occupent toute la hauteur disponible.",
+      "Scripts : liste à 40 % et contenu du script à 60 %, sur toute la hauteur.",
+    ],
+  },
+  {
     version: "2.0.69",
     date: "2026-12-04",
     highlights: [

@@ -2,13 +2,11 @@
   display: flex;
   flex-direction: column;
   gap: 14px;
+  flex: 1 1 auto;
   min-height: 0;
   height: 100%;
   box-sizing: border-box;
-  padding: 18px 20px;
-  border: 1px solid var(--msp-border);
-  border-radius: 14px;
-  background: var(--msp-surface);
+  /* Pas de cadre propre : même rendu à plat que les autres sections de la fiche. */
   container-type: inline-size;
   container-name: rmm-actions;
 }
@@ -120,13 +118,11 @@
   gap: 12px;
   min-width: 0;
   min-height: 0;
-  padding: 14px 16px;
+  padding: 0 0 0 16px;
   overflow-x: hidden;
   overflow-y: auto;
   overscroll-behavior: contain;
-  border: 1px solid var(--msp-border-light, var(--msp-border));
-  border-radius: 12px;
-  background: var(--msp-surface);
+  border-left: 1px solid var(--msp-border-light, var(--msp-border));
 }
 
 .bodyHead {
@@ -214,11 +210,13 @@
 
 /* ---- Script library ---- */
 
+/* Scripts : 40 % liste, 60 % contenu, sur toute la hauteur. */
 .library {
   display: grid;
-  grid-template-columns: minmax(220px, 300px) minmax(0, 1fr);
+  flex: 1 1 0;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
   gap: 12px;
-  min-height: 0;
+  min-height: 320px;
 }
 
 .libraryList {
@@ -226,6 +224,7 @@
   flex-direction: column;
   gap: 8px;
   min-width: 0;
+  min-height: 0;
 }
 
 .libraryList .search {
@@ -236,8 +235,9 @@
 .scriptList {
   display: flex;
   flex-direction: column;
+  flex: 1 1 0;
   gap: 2px;
-  max-height: 460px;
+  min-height: 0;
   margin: 0;
   padding: 0;
   overflow-y: auto;
@@ -289,14 +289,16 @@
   flex-direction: column;
   gap: 8px;
   min-width: 0;
+  min-height: 0;
   padding: 12px;
+  overflow-y: auto;
   border: 1px solid var(--msp-border-light, var(--msp-border));
   border-radius: 10px;
   background: var(--msp-surface-2, rgba(0, 0, 0, 0.02));
 }
 
 .libraryPreview .preCode {
-  max-height: 380px;
+  max-height: none;
 }
 
 .previewHead {
@@ -311,6 +313,7 @@
 @container rmm-actions (max-width: 900px) {
   .library {
     grid-template-columns: 1fr;
+    grid-template-rows: minmax(200px, 2fr) minmax(240px, 3fr);
   }
 
   .scriptList {
@@ -380,10 +383,13 @@
   color: var(--msp-text);
 }
 
+/* Chaque sous-section occupe toute la hauteur disponible ; les tableaux et listes s'étirent. */
 .stack {
   display: flex;
+  flex: 1 1 auto;
   flex-direction: column;
   gap: 12px;
+  min-height: 0;
 }
 
 .toolbar {
@@ -454,11 +460,23 @@
 
 /* The table's own frame scrolls, so its header stays in view (sticky). */
 .tableScroll {
-  border-radius: 10px;
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  min-height: 240px;
+}
+
+.tableScroll > :global([class*="tableSection"]) {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  min-height: 0;
 }
 
 .tableScroll :global([class*="tableWrap"]) {
-  max-height: 520px;
+  flex: 1 1 0;
+  min-height: 0;
+  max-height: none;
 }
 
 .tableScroll :global(thead th) {
