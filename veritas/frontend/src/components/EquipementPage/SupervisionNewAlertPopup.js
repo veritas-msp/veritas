@@ -14,6 +14,12 @@ function deviceOf(item) {
 }
 
 /** Le service en défaut ; à défaut, le titre de l'alerte (« Critical - Filesystem C:/ »). */
+/** Sortie du contrôle CheckMK (« CRIT - 97.4% used… »), où qu'elle soit rangée. */
+function outputOf(item) {
+  const meta = item?.alertState?.meta || item?.meta || {};
+  return item?.pluginOutput || meta.pluginOutput || meta.output || null;
+}
+
 function serviceOf(item) {
   return item?.serviceName || item?.alertState?.meta?.serviceName || item?.title || null;
 }
@@ -25,12 +31,14 @@ function serviceOf(item) {
  */
 export default function SupervisionNewAlertPopup({
   arrivals = [],
+  liveItems = [],
   n2,
   animation,
   onDismiss,
   onOpen,
 }) {
   const animationClass = alertAnimationClass(animation);
+  const liveById = new Map((Array.isArray(liveItems) ? liveItems : []).map((i) => [i.id, i]));
   const copy = n2?.newAlert || {};
   const shown = arrivals.slice(0, 3);
   const hidden = arrivals.length - shown.length;
@@ -49,7 +57,12 @@ export default function SupervisionNewAlertPopup({
   return createPortal(
     <>
       <div className={styles.stack} role="status" aria-live="assertive">
-        {shown.map(({ key, item, leaving }) => {
+        {shown.map(({ key, item: arrived, leaving }) => {
+          // L'alerte arrive parfois incomplète (flux temps réel) puis se complète au
+          // rechargement de la file : on affiche toujours sa version la plus récente.
+          const live = liveById.get(arrived.id);
+          const item = live ? { ...arrived, ...live } : arrived;
+          const output = outputOf(item);
           const critical = item.severity === "critical";
           const device = deviceOf(item);
           const service = serviceOf(item);
@@ -92,9 +105,9 @@ export default function SupervisionNewAlertPopup({
                       <span>{service}</span>
                     </span>
                   ) : null}
-                  {item.pluginOutput ? (
-                    <span className={styles.output} title={item.pluginOutput}>
-                      {item.pluginOutput}
+                  {output ? (
+                    <span className={styles.output} title={output}>
+                      {output}
                     </span>
                   ) : null}
                 </span>

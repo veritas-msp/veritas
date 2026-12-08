@@ -42,108 +42,6 @@ function formatWhen(value) {
   return date.toLocaleString(undefined, { dateStyle: "short", timeStyle: "medium" });
 }
 
-function formatTime(value) {
-  if (!value) return "";
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return "";
-  const sameDay = date.toDateString() === new Date().toDateString();
-  return sameDay
-    ? date.toLocaleTimeString(undefined, { timeStyle: "medium" })
-    : date.toLocaleString(undefined, { dateStyle: "short", timeStyle: "short" });
-}
-
-const STATE_TONE = {
-  CRITICAL: "ko",
-  CRIT: "ko",
-  DOWN: "ko",
-  UNREACHABLE: "ko",
-  WARNING: "warn",
-  WARN: "warn",
-  UNKNOWN: "warn",
-  OK: "ok",
-  UP: "ok",
-};
-
-/** Ce que Veritas a fait de l'appel, en clair. */
-function callOutcome(call, wt) {
-  const calls = wt.calls || {};
-  if (call.status === "rejected") {
-    return {
-      tone: "ko",
-      label: call.rejected === "disabled" ? calls.rejectedDisabled : calls.rejectedSecret,
-    };
-  }
-  if (call.status === "ignored") return { tone: "warn", label: calls.ignored };
-  if (call.status === "failed") return { tone: "ko", label: calls.failed };
-  if (call.status === "pending") return { tone: "muted", label: calls.pending };
-  if (call.created > 0) return { tone: "ok", label: calls.created?.(call.created) };
-  if (call.created === 0) return { tone: "muted", label: calls.noNewAlert };
-  return { tone: "ok", label: calls.processed };
-}
-
-function WebhookCalls({ calls = [], wt }) {
-  const c = wt.calls || {};
-  if (!calls.length) return null;
-  return (
-    <div className={styles.calls}>
-      <h4 className={styles.setupTitle}>{c.title}</h4>
-      <p className={styles.muted}>{c.hint}</p>
-      <div className={styles.tableWrap}>
-        <table className={`${styles.table} ${styles.callsTable}`}>
-          <thead>
-            <tr>
-              <th>{c.received}</th>
-              <th>{c.host}</th>
-              <th>{c.service}</th>
-              <th>{c.result}</th>
-            </tr>
-          </thead>
-          <tbody>
-            {calls.map((call) => {
-              const outcome = callOutcome(call, wt);
-              const state = String(call.state || "").toUpperCase();
-              const tone = STATE_TONE[state];
-              const seconds =
-                call.processedAt && call.receivedAt
-                  ? Math.max(
-                      0,
-                      Math.round((new Date(call.processedAt) - new Date(call.receivedAt)) / 1000),
-                    )
-                  : null;
-              return (
-                <tr key={call.id}>
-                  <td className={styles.callWhen} title={formatWhen(call.receivedAt)}>
-                    {formatTime(call.receivedAt)}
-                  </td>
-                  <td>
-                    <strong>{call.host || "?"}</strong>
-                  </td>
-                  <td>
-                    {call.service || (call.what === "HOST" ? c.hostState : "—")}
-                    {state ? (
-                      <span className={`${styles.callState} ${tone ? styles[`tone_${tone}`] : ""}`}>
-                        {state}
-                      </span>
-                    ) : null}
-                  </td>
-                  <td>
-                    <span className={`${styles.callOutcome} ${styles[`tone_${outcome.tone}`]}`}>
-                      {outcome.label}
-                    </span>
-                    {seconds != null && call.status !== "rejected" ? (
-                      <span className={styles.sub}>{c.took?.(seconds)}</span>
-                    ) : null}
-                  </td>
-                </tr>
-              );
-            })}
-          </tbody>
-        </table>
-      </div>
-    </div>
-  );
-}
-
 export default function CheckmkRealtimeSection({ copy, onEnabledChange }) {
   const onEnabledRef = useRef(onEnabledChange);
   onEnabledRef.current = onEnabledChange;
@@ -371,11 +269,10 @@ export default function CheckmkRealtimeSection({ copy, onEnabledChange }) {
             <span className={styles.muted}>{wt.count?.(settings?.last24h || 0)}</span>
           </div>
           <p className={styles.muted}>{wt.fromCheckmk}</p>
-          <WebhookCalls calls={settings?.recent} wt={wt} />
         </div>
 
-        <div className={styles.setup}>
-          <h4 className={styles.setupTitle}>{copy.setupTitle}</h4>
+        <details className={`${styles.setup} ${styles.setupDetails}`}>
+          <summary className={styles.setupTitle}>{copy.setupTitle}</summary>
           <ol className={styles.steps}>
             {copy.setupSteps.map((step) => (
               <li key={step}>{step}</li>
@@ -386,7 +283,7 @@ export default function CheckmkRealtimeSection({ copy, onEnabledChange }) {
             <CopyButton value={CHECKMK_NOTIFY_SCRIPT} copy={copy} />
           </div>
           <pre className={styles.script}>{CHECKMK_NOTIFY_SCRIPT}</pre>
-        </div>
+        </details>
       </div>
     </>
   );

@@ -12,10 +12,13 @@ import checkmkStyles from "./CheckmkIntegrationModal.module.css";
 import { CloseIcon } from "../Misc/Icons/AppIcons";
 import { getCheckmkLot1Copy } from "./checkmkLot1I18n";
 import CheckmkRealtimeSection from "./CheckmkRealtimeSection";
+import lot1Styles from "./CheckmkLot1.module.css";
+import CheckmkWebhookCalls, { formatDuration } from "./CheckmkWebhookCalls";
 import CheckmkMappingAssistant from "./CheckmkMappingAssistant";
 
 const SECTION_ICONS = {
   connection: "mdi:key-variant",
+  realtime: "mdi:lightning-bolt",
   sync: "mdi:sync",
   mapping: "mdi:link-variant",
   logs: "mdi:text-box-outline",
@@ -175,14 +178,10 @@ export default function CheckmkIntegrationModal({
   const lot1Copy = useMemo(() => getCheckmkLot1Copy(locale), [locale]);
   const sections = useMemo(
     () =>
-      ["connection", "sync", "mapping", "logs"].map((id) => ({
+      ["connection", "realtime", "sync", "mapping", "logs"].map((id) => ({
         id,
-        label:
-          copy.sections[id]?.label ||
-          lot1Copy.sections[id]?.label ||
-          copy.sections[id]?.description ||
-          id,
-        description: copy.sections[id]?.description || lot1Copy.sections[id]?.description,
+        label: lot1Copy.sections[id]?.label || copy.sections[id]?.label || id,
+        description: lot1Copy.sections[id]?.description || copy.sections[id]?.description,
         icon: SECTION_ICONS[id],
       })),
     [copy, lot1Copy],
@@ -198,6 +197,8 @@ export default function CheckmkIntegrationModal({
   const [syncLogs, setSyncLogs] = useState([]);
   const [logsLoading, setLogsLoading] = useState(false);
   const [logsRunning, setLogsRunning] = useState(false);
+  const [logsView, setLogsView] = useState("syncs");
+  const [openRunId, setOpenRunId] = useState(null);
   const intervalValue = parseSyncIntervalMinutes(syncIntervalMinutes);
   const intervalPresets =
     copy.syncIntervalPresets ||
@@ -225,6 +226,8 @@ export default function CheckmkIntegrationModal({
       setTestError(null);
       setShowTestModal(false);
       setSyncLogs([]);
+      setLogsView("syncs");
+      setOpenRunId(null);
     }
   }, [open]);
 
@@ -389,9 +392,7 @@ export default function CheckmkIntegrationModal({
 
   const renderMonitoring = () => (
     <>
-      <div
-        className={`${formStyles.sectionHead} ${checkmkStyles.sectionHead} ${checkmkStyles.subSectionHead}`}
-      >
+      <div className={`${formStyles.sectionHead} ${checkmkStyles.sectionHead}`}>
         <h3 className={checkmkStyles.sectionTitle}>{lot1Copy.backupTitle}</h3>
         <p className={checkmkStyles.sectionSubtitle}>{lot1Copy.backupDesc}</p>
       </div>
@@ -528,12 +529,80 @@ export default function CheckmkIntegrationModal({
     }
   };
 
-  const renderLogs = () => (
-    <>
-      <div className={`${formStyles.sectionHead} ${checkmkStyles.sectionHead}`}>
-        <h3 className={checkmkStyles.sectionTitle}>{copy.logsTitle}</h3>
-        <p className={checkmkStyles.sectionSubtitle}>{copy.logsDesc}</p>
+  const lg = lot1Copy.logs || {};
+
+  const renderRunDetail = (run) => {
+    const d = run.details || {};
+    const failures = Array.isArray(d.failures) ? d.failures : [];
+    const duration = formatDuration(run.startedAt, run.finishedAt, lg);
+    return (
+      <div className={checkmkStyles.logDetail}>
+        <dl className={lot1Styles.detailGrid}>
+          <dt>{lg.started}</dt>
+          <dd>{formatSyncRunTime(run.startedAt, locale)}</dd>
+          <dt>{lg.finished}</dt>
+          <dd>
+            {run.finishedAt ? formatSyncRunTime(run.finishedAt, locale) : lg.running}
+            {duration ? ` (${duration})` : ""}
+          </dd>
+          <dt>{lg.trigger}</dt>
+          <dd>{copy.logsTrigger?.[run.trigger] || run.trigger}</dd>
+          {d.syncMode ? (
+            <>
+              <dt>{lg.mode}</dt>
+              <dd>{d.syncMode}</dd>
+            </>
+          ) : null}
+          <dt>{lg.hosts}</dt>
+          <dd>{run.targetsTotal}</dd>
+          <dt>{lg.synced}</dt>
+          <dd>{run.synced}</dd>
+          <dt>{lg.skipped}</dt>
+          <dd>{run.skipped}</dd>
+          <dt>{lg.failed}</dt>
+          <dd>{run.failed}</dd>
+          <dt>{lg.alerts}</dt>
+          <dd>{lg.alertsValue?.(run.alertsCreated || 0, run.alertsResolved || 0)}</dd>
+          {d.syncIntervalMinutes ? (
+            <>
+              <dt>{lg.interval}</dt>
+              <dd>{lg.intervalValue?.(d.syncIntervalMinutes)}</dd>
+            </>
+          ) : null}
+        </dl>
+        {d.surveillanceSuspended ? (
+          <p className={lot1Styles.muted}>{lg.surveillanceSuspended}</p>
+        ) : null}
+        {run.failed > 0 ? (
+          <>
+            <h5 className={checkmkStyles.logDetailTitle}>
+              {lg.failuresTitle}
+              {failures.length < run.failed ? (
+                <span className={lot1Styles.muted}>
+                  {" "}
+                  · {lg.failuresCapped?.(failures.length, run.failed)}
+                </span>
+              ) : null}
+            </h5>
+            <ul className={checkmkStyles.failureList}>
+              {failures.map((f, index) => (
+                <li key={`${f.equipmentId || f.hostName}-${index}`}>
+                  <strong>{f.hostName || "?"}</strong>
+                  {f.family ? <span className={lot1Styles.muted}> · {f.family}</span> : null}
+                  <code>{f.error || "—"}</code>
+                </li>
+              ))}
+            </ul>
+          </>
+        ) : (
+          <p className={lot1Styles.muted}>{lg.noFailure}</p>
+        )}
       </div>
+    );
+  };
+
+  const renderSyncRuns = () => (
+    <>
       <div className={checkmkStyles.logsToolbar}>
         <button
           type="button"
@@ -568,40 +637,82 @@ export default function CheckmkIntegrationModal({
         <p className={formStyles.sectionDesc}>{copy.logsEmpty}</p>
       ) : (
         <ul className={checkmkStyles.logsList}>
-          {syncLogs.map((run) => (
-            <li key={run.id} className={checkmkStyles.logCard}>
-              <div className={checkmkStyles.logCardTop}>
-                <span className={`${checkmkStyles.logStatus} ${syncRunStatusClass(run.status)}`}>
-                  {copy.logsStatus?.[run.status] || run.status}
-                </span>
-                <span className={checkmkStyles.logTrigger}>
-                  {copy.logsTrigger?.[run.trigger] || run.trigger}
-                </span>
-                <time className={checkmkStyles.logTime} dateTime={run.startedAt || undefined}>
-                  {formatSyncRunTime(run.startedAt, locale)}
-                </time>
-              </div>
-              <p className={checkmkStyles.logMessage}>
-                {run.message ||
-                  copy.formatLogSummary?.(run) ||
-                  `${run.synced}/${run.targetsTotal} synced`}
-              </p>
-              <div className={checkmkStyles.logMeta}>
-                <span>
-                  {copy.formatLogCounts?.(run) ||
-                    `✓ ${run.synced} · ⏭ ${run.skipped} · ✕ ${run.failed}`}
-                </span>
-                {run.alertsCreated > 0 || run.alertsResolved > 0 ? (
-                  <span>
-                    {copy.formatLogAlerts?.(run) ||
-                      `alerts +${run.alertsCreated}/-${run.alertsResolved}`}
+          {syncLogs.map((run) => {
+            const isOpen = openRunId === run.id;
+            return (
+              <li
+                key={run.id}
+                className={`${checkmkStyles.logCard} ${isOpen ? checkmkStyles.logCardOpen : ""}`}
+              >
+                <button
+                  type="button"
+                  className={checkmkStyles.logCardButton}
+                  onClick={() => setOpenRunId(isOpen ? null : run.id)}
+                  aria-expanded={isOpen}
+                >
+                  <span className={checkmkStyles.logCardTop}>
+                    <span
+                      className={`${checkmkStyles.logStatus} ${syncRunStatusClass(run.status)}`}
+                    >
+                      {copy.logsStatus?.[run.status] || run.status}
+                    </span>
+                    <span className={checkmkStyles.logTrigger}>
+                      {copy.logsTrigger?.[run.trigger] || run.trigger}
+                    </span>
+                    <time className={checkmkStyles.logTime} dateTime={run.startedAt || undefined}>
+                      {formatSyncRunTime(run.startedAt, locale)}
+                    </time>
+                    <Icon
+                      icon={isOpen ? "mdi:chevron-up" : "mdi:chevron-down"}
+                      className={checkmkStyles.logChevron}
+                      aria-hidden
+                    />
                   </span>
-                ) : null}
-              </div>
-            </li>
-          ))}
+                  <span className={checkmkStyles.logMeta}>
+                    <span>
+                      {copy.formatLogCounts?.(run) ||
+                        `✓ ${run.synced} · ⏭ ${run.skipped} · ✕ ${run.failed}`}
+                    </span>
+                    <span>
+                      {copy.formatLogAlerts?.(run) ||
+                        `alerts +${run.alertsCreated}/-${run.alertsResolved}`}
+                    </span>
+                  </span>
+                </button>
+                {isOpen ? renderRunDetail(run) : null}
+              </li>
+            );
+          })}
         </ul>
       )}
+    </>
+  );
+
+  const renderLogs = () => (
+    <>
+      <div className={`${formStyles.sectionHead} ${checkmkStyles.sectionHead}`}>
+        <h3 className={checkmkStyles.sectionTitle}>{copy.logsTitle}</h3>
+        <p className={checkmkStyles.sectionSubtitle}>{copy.logsDesc}</p>
+      </div>
+      <div className={checkmkStyles.logsTabs} role="tablist">
+        {[
+          { id: "syncs", icon: "mdi:sync", label: lg.tabSyncs },
+          { id: "webhook", icon: "mdi:webhook", label: lg.tabWebhook },
+        ].map((tab) => (
+          <button
+            key={tab.id}
+            type="button"
+            role="tab"
+            aria-selected={logsView === tab.id}
+            className={`${checkmkStyles.logsTab} ${logsView === tab.id ? checkmkStyles.logsTabActive : ""}`}
+            onClick={() => setLogsView(tab.id)}
+          >
+            <Icon icon={tab.icon} aria-hidden />
+            {tab.label}
+          </button>
+        ))}
+      </div>
+      {logsView === "webhook" ? <CheckmkWebhookCalls copy={lot1Copy} /> : renderSyncRuns()}
     </>
   );
 
@@ -668,11 +779,12 @@ export default function CheckmkIntegrationModal({
               ))}
             </nav>
             <div className={formStyles.content}>
-              {activeSection === "sync" ? (
-                <>
-                  <CheckmkRealtimeSection copy={lot1Copy} onEnabledChange={handleWebhookEnabled} />
-                  {renderMonitoring()}
-                </>
+              {/* Monté même caché : l'état du webhook décide du conseil d'intervalle. */}
+              <div hidden={activeSection !== "realtime"}>
+                <CheckmkRealtimeSection copy={lot1Copy} onEnabledChange={handleWebhookEnabled} />
+              </div>
+              {activeSection === "realtime" ? null : activeSection === "sync" ? (
+                renderMonitoring()
               ) : activeSection === "logs" ? (
                 renderLogs()
               ) : activeSection === "mapping" ? (

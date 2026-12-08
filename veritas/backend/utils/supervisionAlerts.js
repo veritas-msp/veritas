@@ -927,17 +927,22 @@ export async function ensureSupervisionAlertsSeen(items = []) {
     client.release();
   }
 
+  // Relecture complète (nom de l'entreprise joint, etc.) : la popup « Nouvelle alerte » des
+  // écrans de supervision s'affiche avec ce qui arrive ici, avant tout rechargement.
+  const alerts = await listSupervisionAlertsByQueueItemIds(ids);
+  const byQueueItemId = new Map(alerts.map((alert) => [alert.queueItemId, alert]));
   for (const { row, action } of arrived) {
+    const mapped = mapAlert(row);
     broadcastSupervisionAlertUpdate({
       type: "alert",
       action,
-      alert: mapAlert(row),
+      alert: byQueueItemId.get(mapped.queueItemId) || mapped,
       event: null,
       actorUserId: null,
     });
   }
 
-  return listSupervisionAlertsByQueueItemIds(ids);
+  return alerts;
 }
 
 /** All persisted states (incl. closed) for the given queue item ids — used to hide dismissed/resolved alerts. */

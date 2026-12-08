@@ -315,7 +315,7 @@ async function executeCheckmkFleetSyncBody({
         }
       } catch (err) {
         failed += 1;
-        if (failures.length < 15) {
+        if (failures.length < 50) {
           failures.push({
             equipmentId: target.equipmentId,
             hostName: target.hostName,

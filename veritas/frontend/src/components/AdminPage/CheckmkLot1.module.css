@@ -214,7 +214,59 @@
 }
 
 .callsTable tbody tr {
+  cursor: pointer;
+}
+
+.callsTable tbody tr.callDetailRow {
   cursor: default;
+}
+
+.callsTable tbody tr.callDetailRow:hover td {
+  background: none;
+}
+
+.callRowOpen td {
+  background: color-mix(in srgb, var(--msp-accent, #2563eb) 6%, transparent);
+}
+
+.callChevron {
+  width: 1.5rem;
+  color: var(--msp-text-muted, #64748b);
+}
+
+.callDetailRow td {
+  padding: 10px 14px 14px;
+  background: var(--msp-surface-2, #f8fafc);
+}
+
+.callWhy {
+  margin: 0 0 8px;
+  font-weight: 600;
+}
+
+/* Détail « libellé : valeur » (synchro ou appel webhook). */
+.detailGrid {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 4px 16px;
+  margin: 0;
+  font-size: 0.8rem;
+}
+
+.detailGrid dt {
+  color: var(--msp-text-muted, #64748b);
+}
+
+.detailGrid dd {
+  margin: 0;
+  color: var(--msp-text, #0f172a);
+  overflow-wrap: anywhere;
+}
+
+/* Mise en place repliée par défaut. */
+.setupDetails > summary {
+  cursor: pointer;
+  list-style: revert;
 }
 
 .callsTable td:first-child,

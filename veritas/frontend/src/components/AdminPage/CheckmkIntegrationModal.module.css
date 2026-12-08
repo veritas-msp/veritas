@@ -254,7 +254,8 @@
 }
 
 .logCard {
-  padding: 0.75rem 0.9rem;
+  padding: 0;
+  overflow: hidden;
   border-radius: 10px;
   border: 1px solid var(--msp-border, #dde3ed);
   background: var(--msp-surface-2, #f8fafc);
@@ -323,6 +324,111 @@
   gap: 0.35rem 0.85rem;
   font-size: 0.75rem;
   color: var(--msp-muted, #5c6b82);
+}
+
+/* Une synchro se déplie au clic. */
+.logCardButton {
+  appearance: none;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  margin: 0;
+  padding: 0.7rem 0.9rem;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.logCardButton:hover {
+  background: color-mix(in srgb, var(--msp-accent, #2563eb) 5%, transparent);
+}
+
+.logCardOpen {
+  border-color: color-mix(in srgb, var(--msp-accent, #2563eb) 40%, var(--msp-border, #dde3ed));
+}
+
+.logChevron {
+  color: var(--msp-muted, #5c6b82);
+  font-size: 1.1rem;
+}
+
+.logDetail {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  padding: 0.75rem 0.9rem 0.9rem;
+  border-top: 1px solid var(--msp-border, #dde3ed);
+}
+
+.logDetailTitle {
+  margin: 0.2rem 0 0;
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.failureList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  font-size: 0.8rem;
+}
+
+.failureList li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.2rem 0.5rem;
+}
+
+.failureList code {
+  flex-basis: 100%;
+  padding: 0.3rem 0.5rem;
+  border-radius: 6px;
+  background: var(--msp-surface, #fff);
+  border: 1px solid var(--msp-border, #dde3ed);
+  font-size: 0.75rem;
+  color: light-dark(#991b1b, #fca5a5);
+  overflow-wrap: anywhere;
+}
+
+/* Logs : synchronisations ou appels webhook. */
+.logsTabs {
+  display: inline-flex;
+  align-self: flex-start;
+  gap: 0.25rem;
+  padding: 0.2rem;
+  margin-bottom: 0.9rem;
+  border-radius: 10px;
+  background: var(--msp-surface-2, #f1f5f9);
+  border: 1px solid var(--msp-border, #dde3ed);
+}
+
+.logsTab {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.4rem 0.85rem;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--msp-muted, #5c6b82);
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.logsTabActive {
+  background: var(--msp-surface, #fff);
+  color: var(--msp-text, #0f1c2e);
+  box-shadow: 0 1px 3px rgba(15, 28, 46, 0.12);
 }
 
 :global(html.dark) .logCard {

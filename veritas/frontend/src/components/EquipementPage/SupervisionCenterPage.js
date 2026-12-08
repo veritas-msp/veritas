@@ -1648,6 +1648,7 @@ export default function MonitoringCenterPage({
       />
       <SupervisionNewAlertPopup
         arrivals={arrivals}
+        liveItems={visibleQueue}
         n2={n2}
         animation={alertAnimation}
         onDismiss={dismissArrival}
