@@ -11,7 +11,6 @@ import {
   bulkActOnSupervisionAlerts,
   fetchSupervisionAlertEvents,
   purgeSupervisionAlert,
-  reopenSupervisionAlert,
   restoreSupervisionAlert,
   trashSupervisionAlert,
 } from "../../api/supervisionAlerts";
@@ -73,11 +72,6 @@ function statusBadgeClass(status) {
   if (status === "acked") return styles.statusAcked;
   if (status === "linked") return styles.statusLinked;
   return styles.statusOpen;
-}
-
-function canReopenAlert(alert) {
-  const status = String(alert?.status || "").toLowerCase();
-  return status === "closed" || status === "linked" || status === "acked";
 }
 
 function HistoryActionButton({ hint, icon, onClick, disabled = false, danger = false }) {
@@ -402,7 +396,6 @@ export default function SupervisionAlertHistory({
     }
   };
 
-  const handleReopen = (alert) => runRowAction(alert, reopenSupervisionAlert);
   const handleTrash = (alert) => runRowAction(alert, trashSupervisionAlert);
   const handleRestore = (alert) => runRowAction(alert, restoreSupervisionAlert);
   const handlePurge = async (alert) => {
@@ -676,7 +669,6 @@ export default function SupervisionAlertHistory({
                     ? copy.domains?.[alert.domain] || alert.domain
                     : null;
                   const expandHint = open ? hints.collapse || "Replier" : hints.expand || "Déplier";
-                  const reopenHint = hints.reopen || copy.reopen;
                   const display = historyAlertDisplay(alert);
                   const when = alertWhen(alert);
                   const isSelected = selectedIds.has(alert.id);
@@ -757,14 +749,6 @@ export default function SupervisionAlertHistory({
                               </>
                             ) : (
                               <>
-                                {canReopenAlert(alert) ? (
-                                  <HistoryActionButton
-                                    hint={reopenHint}
-                                    icon="mdi:restore"
-                                    disabled={busyId === alert.id}
-                                    onClick={() => handleReopen(alert)}
-                                  />
-                                ) : null}
                                 <HistoryActionButton
                                   hint={hints.trash || copy.trashHint || copy.trash}
                                   icon="mdi:delete-outline"
@@ -981,15 +965,6 @@ export default function SupervisionAlertHistory({
                   </>
                 ) : (
                   <>
-                    <button
-                      type="button"
-                      className={styles.bulkBtn}
-                      disabled={busyBulk}
-                      onClick={() => runBulkAction("reopen")}
-                    >
-                      <Icon icon="mdi:restore" aria-hidden />
-                      {copy.bulkReopen || copy.reopen || "Réouvrir"}
-                    </button>
                     <button
                       type="button"
                       className={styles.bulkBtn}

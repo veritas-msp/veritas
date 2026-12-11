@@ -5,6 +5,13 @@
  */
 export const PATCH_NOTES = [
   {
+    version: "2.0.96",
+    date: "2026-12-12",
+    highlights: [
+      "Historique des alertes : le bouton « Réouvrir » est retiré (sur chaque ligne et en sélection multiple). Une alerte se ferme uniquement de façon automatique, quand la supervision la voit revenue à la normale.",
+    ],
+  },
+  {
     version: "2.0.95",
     date: "2026-12-12",
     highlights: [
