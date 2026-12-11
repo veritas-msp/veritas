@@ -26,6 +26,9 @@ const CRITERION_LABEL_BY_KEY = new Map(SUPERVISION_ALERT_CRITERIA.map((c) => [c.
  * Alerts owned by a monitoring reconcile (Checkmk "mk:", Proxmox "pve:"): they open and
  * close with the monitored state.
  */
+/** An integration alert not seen by its sync for this long is shown as stale. */
+const INTEGRATION_STALE_MS = 2 * 60 * 60 * 1000;
+
 export function isMonitoringQueueItemId(queueItemId) {
   const id = String(queueItemId || "");
   return id.startsWith("mk:") || id.startsWith("pve:") || id.startsWith("virt:");
@@ -454,7 +457,15 @@ export async function enrichSupervisionAlertsLiveContext(alerts = []) {
     if (clientSuspended) muteStatus = "client_suspended";
     else if (eqSettings) muteStatus = resolveAlertStatusFromSettings(eqSettings);
     const lastSyncedAt = mk?.last_synced_at || alert.meta?.lastSyncedAt || null;
-    const stale = lastSyncedAt ? isCheckmkSyncStale(lastSyncedAt, mkSettings?.staleAfterMs) : true;
+    // Proxmox / Hyper-V / AWS / Azure alerts are refreshed by their own sync (every
+    // 30 min by default), not by Checkmk: stale when that sync has not seen them for 2 h.
+    const qid = String(alert.queueItemId || "");
+    const integrationAlert = qid.startsWith("pve:") || qid.startsWith("virt:");
+    const stale = integrationAlert
+      ? !alert.lastSeenAt || Date.now() - new Date(alert.lastSeenAt).getTime() > INTEGRATION_STALE_MS
+      : lastSyncedAt
+        ? isCheckmkSyncStale(lastSyncedAt, mkSettings?.staleAfterMs)
+        : true;
     const family = String(alert.meta?.family || ema?.equipment_family || "").trim() || null;
     const criterionKey = inferLifecycleCriterionKey(alert);
     const ruleEnabled =

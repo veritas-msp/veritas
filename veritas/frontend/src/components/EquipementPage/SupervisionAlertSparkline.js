@@ -1,6 +1,9 @@
 import { useEffect, useState } from "react";
 
-import { fetchCheckmkServiceSparkline } from "../../api/checkmkAssistant";
+import {
+  fetchCheckmkServiceSparkline,
+  fetchProxmoxAlertSparkline,
+} from "../../api/checkmkAssistant";
 import { formatMetricValue } from "./SupervisionAlertMetrics";
 import styles from "./SupervisionAlertSparkline.module.css";
 
@@ -10,11 +13,17 @@ const TTL_MS = 60 * 1000;
 const cache = new Map();
 
 /** One request per service and per minute, shared by every row that shows it. */
-function loadSparkline(host, service) {
-  const key = `${host}\u0000${service}`;
+function loadSparkline(host, service, queueItemId) {
+  // Proxmox storage alerts read the trend from Proxmox; the others from Checkmk.
+  const proxmox = String(queueItemId || "").startsWith("pve:");
+  const key = proxmox ? queueItemId : `${host}\u0000${service}`;
   const hit = cache.get(key);
   if (hit && Date.now() - hit.at < TTL_MS) return hit.promise;
-  const promise = fetchCheckmkServiceSparkline({ host, service }).catch(() => null);
+  const promise = (
+    proxmox
+      ? fetchProxmoxAlertSparkline(queueItemId)
+      : fetchCheckmkServiceSparkline({ host, service })
+  ).catch(() => null);
   cache.set(key, { at: Date.now(), promise });
   return promise;
 }
@@ -44,18 +53,18 @@ function buildPaths(points, warn) {
  * Last 6 hours of the metric behind a Checkmk alert, drawn small in the alert row,
  * with its current value and the warning threshold dashed.
  */
-export default function SupervisionAlertSparkline({ hostName, serviceName, label }) {
+export default function SupervisionAlertSparkline({ hostName, serviceName, queueItemId, label }) {
   const [data, setData] = useState(null);
 
   useEffect(() => {
     let cancelled = false;
-    loadSparkline(hostName, serviceName).then((result) => {
+    loadSparkline(hostName, serviceName, queueItemId).then((result) => {
       if (!cancelled) setData(result);
     });
     return () => {
       cancelled = true;
     };
-  }, [hostName, serviceName]);
+  }, [hostName, serviceName, queueItemId]);
 
   if (!data?.metric || !Array.isArray(data.points) || data.points.length < 2) return null;
   const level = levelOf(data);

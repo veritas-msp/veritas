@@ -1120,10 +1120,13 @@ export default function SupervisionOpsQueue({
                           </div>
                         </td>
                         <td className={styles.trendCell}>
-                          {item.hostName && item.serviceName && !isChild ? (
+                          {!isChild &&
+                          ((item.hostName && item.serviceName) ||
+                            /^pve:\d+:[^:]+:storage-/.test(String(item.queueItemId || ""))) ? (
                             <SupervisionAlertSparkline
                               hostName={item.hostName}
                               serviceName={item.serviceName}
+                              queueItemId={item.queueItemId}
                               label={item.serviceName}
                             />
                           ) : null}

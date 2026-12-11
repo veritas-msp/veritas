@@ -91,6 +91,15 @@ export async function fetchCheckmkServiceInsight({ host, service, hours = 24 }) 
 }
 
 /** Small 6-hour curve of the metric behind a Checkmk alert (alert rows). */
+/** Storage trend behind a Proxmox alert, same shape as the Checkmk sparkline. */
+export async function fetchProxmoxAlertSparkline(queueItemId) {
+  const params = new URLSearchParams({ queueItemId });
+  const response = await fetch(`${API_BASE_URL}/proxmox/alert-sparkline?${params}`, {
+    credentials: "include",
+  });
+  return handleResponse(response);
+}
+
 export async function fetchCheckmkServiceSparkline({ host, service }) {
   const params = new URLSearchParams({ host, service });
   const response = await fetch(`${API_BASE_URL}/checkmk/service-sparkline?${params}`, {

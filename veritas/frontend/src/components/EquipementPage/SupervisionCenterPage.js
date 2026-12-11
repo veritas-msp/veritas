@@ -1,3 +1,4 @@
+import { createPortal } from "react-dom";
 import { useSupervisionAlertRules } from "../../hooks/useSupervisionAlertRules";
 import MspEmptyState from "../Misc/MspEmptyState/MspEmptyState";
 import PageGuideTour from "../PageGuide/PageGuideTour";
@@ -1681,74 +1682,77 @@ export default function MonitoringCenterPage({
           setMaintenanceItem(null);
         }}
       />
-      {historyDrawerOpen ? (
-        <div className={styles.historyDrawerRoot}>
-          <button
-            type="button"
-            className={styles.historyDrawerOverlay}
-            aria-label={pageCopy.ops?.historyDrawerClose || "Fermer"}
-            onClick={() => setHistoryDrawerOpen(false)}
-          />
-          <aside
-            className={styles.historyDrawer}
-            role="dialog"
-            aria-label={pageCopy.ops?.historyDrawerTitle || "Historique"}
-          >
-            <div className={styles.historyDrawerHead}>
-              <strong>{pageCopy.ops?.historyDrawerTitle || "Historique"}</strong>
-              <div className={styles.historyDrawerHeadActions}>
-                <button
-                  type="button"
-                  className={styles.historyDrawerLink}
-                  onClick={() => {
-                    setHistorySearch(historyDrawerSearch);
-                    setHistoryStatus(historyDrawerStatus);
-                    setHistoryTrashMode(historyDrawerTrash);
-                    setActiveTab("history");
-                    setHistoryDrawerOpen(false);
-                  }}
-                >
-                  {pageCopy.ops?.historyDrawerOpenTab || "Ouvrir l'onglet Historique"}
-                </button>
-                <button
-                  type="button"
-                  className={styles.historyDrawerClose}
-                  onClick={() => setHistoryDrawerOpen(false)}
-                >
-                  {pageCopy.ops?.historyDrawerClose || "Fermer"}
-                </button>
-              </div>
-            </div>
-            <div className={styles.historyDrawerBody}>
-              <SupervisionAlertHistory
-                alerts={historyDrawerAlerts}
-                loading={historyDrawerLoading}
-                searchQuery={historyDrawerSearch}
-                statusFilter={historyDrawerStatus}
-                trashMode={historyDrawerTrash}
-                onSearchChange={setHistoryDrawerSearch}
-                onStatusFilter={setHistoryDrawerStatus}
-                onTrashModeChange={setHistoryDrawerTrash}
-                onChanged={() => {
-                  loadActiveAlerts();
-                  refreshHistory();
-                  refreshHistoryDrawer();
-                }}
-                onReopened={() => {
-                  loadActiveAlerts();
-                  refreshHistory();
-                  refreshHistoryDrawer();
-                }}
-                onOpenTicket={handleOpenLinkedTicket}
-                localeTag={localeTag}
-                copy={pageCopy.history}
-                showDomain={false}
-                toolbarActions={null}
+      {historyDrawerOpen && typeof document !== "undefined"
+        ? createPortal(
+            <div className={styles.historyDrawerRoot}>
+              <button
+                type="button"
+                className={styles.historyDrawerOverlay}
+                aria-label={pageCopy.ops?.historyDrawerClose || "Fermer"}
+                onClick={() => setHistoryDrawerOpen(false)}
               />
-            </div>
-          </aside>
-        </div>
-      ) : null}
+              <aside
+                className={styles.historyDrawer}
+                role="dialog"
+                aria-label={pageCopy.ops?.historyDrawerTitle || "Historique"}
+              >
+                <div className={styles.historyDrawerHead}>
+                  <strong>{pageCopy.ops?.historyDrawerTitle || "Historique"}</strong>
+                  <div className={styles.historyDrawerHeadActions}>
+                    <button
+                      type="button"
+                      className={styles.historyDrawerLink}
+                      onClick={() => {
+                        setHistorySearch(historyDrawerSearch);
+                        setHistoryStatus(historyDrawerStatus);
+                        setHistoryTrashMode(historyDrawerTrash);
+                        setActiveTab("history");
+                        setHistoryDrawerOpen(false);
+                      }}
+                    >
+                      {pageCopy.ops?.historyDrawerOpenTab || "Ouvrir l'onglet Historique"}
+                    </button>
+                    <button
+                      type="button"
+                      className={styles.historyDrawerClose}
+                      onClick={() => setHistoryDrawerOpen(false)}
+                    >
+                      {pageCopy.ops?.historyDrawerClose || "Fermer"}
+                    </button>
+                  </div>
+                </div>
+                <div className={styles.historyDrawerBody}>
+                  <SupervisionAlertHistory
+                    alerts={historyDrawerAlerts}
+                    loading={historyDrawerLoading}
+                    searchQuery={historyDrawerSearch}
+                    statusFilter={historyDrawerStatus}
+                    trashMode={historyDrawerTrash}
+                    onSearchChange={setHistoryDrawerSearch}
+                    onStatusFilter={setHistoryDrawerStatus}
+                    onTrashModeChange={setHistoryDrawerTrash}
+                    onChanged={() => {
+                      loadActiveAlerts();
+                      refreshHistory();
+                      refreshHistoryDrawer();
+                    }}
+                    onReopened={() => {
+                      loadActiveAlerts();
+                      refreshHistory();
+                      refreshHistoryDrawer();
+                    }}
+                    onOpenTicket={handleOpenLinkedTicket}
+                    localeTag={localeTag}
+                    copy={pageCopy.history}
+                    showDomain={false}
+                    toolbarActions={null}
+                  />
+                </div>
+              </aside>
+            </div>,
+            document.body,
+          )
+        : null}
       <PageGuideTour
         open={pageGuideOpen}
         steps={guideSteps}

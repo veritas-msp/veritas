@@ -5,6 +5,15 @@
  */
 export const PATCH_NOTES = [
   {
+    version: "2.0.93",
+    date: "2026-12-12",
+    highlights: [
+      "Centre de supervision : les alertes de stockage Proxmox ont leur courbe d'occupation sur 24 h dans la colonne Tendance.",
+      "Les alertes Proxmox, Hyper-V, AWS et Azure ne sont plus marquées « Données périmées » à tort : elles le deviennent seulement si leur synchronisation ne les a pas revues depuis 2 h.",
+      "Le volet Historique d'une alerte s'ouvre en entier par-dessus la page, en-tête et bouton Fermer compris.",
+    ],
+  },
+  {
     version: "2.0.92",
     date: "2026-12-12",
     highlights: [
