@@ -5,6 +5,13 @@
  */
 export const PATCH_NOTES = [
   {
+    version: "2.0.79",
+    date: "2026-12-11",
+    highlights: [
+      "Administration › Licence : page simplifiée. L'offre, le client, les agents, l'expiration et la clé en un coup d'œil ; « Changer de clé » et l'activation hors ligne deviennent de simples liens.",
+    ],
+  },
+  {
     version: "2.0.78",
     date: "2026-12-11",
     highlights: [
