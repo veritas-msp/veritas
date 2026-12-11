@@ -13,7 +13,8 @@ import { fetchClientsList } from "../../api/clients";
 import { interpolate } from "../../i18n/translate";
 import { useAppLocale } from "../../hooks/useAppGeneralSettings";
 import { showError, showSuccess } from "../../utils/toast";
-import { Badge, Btn, ConfirmModal, Input, Modal, Select, Switch } from "./AdminUi";
+import { Badge, Btn, ConfirmModal, Input, Modal, Switch } from "./AdminUi";
+import ClientSearchInput from "./ClientSearchInput";
 import { getProxmoxCopy } from "./proxmoxIntegrationI18n";
 import styles from "./ProxmoxIntegrationModal.module.css";
 
@@ -235,14 +236,13 @@ function ClusterForm({ copy, initial, clients, onCancel, onSaved }) {
           )}
           {field(
             f.client,
-            <Select value={form.clientId} onChange={(e) => set("clientId")(e.target.value)}>
-              <option value="">{f.chooseClient}</option>
-              {clients.map((c) => (
-                <option key={c.id} value={String(c.id)}>
-                  {c.name}
-                </option>
-              ))}
-            </Select>,
+            <ClientSearchInput
+              clients={clients}
+              value={form.clientId}
+              onChange={set("clientId")}
+              placeholder={f.searchClient}
+              noMatch={f.noClientMatch}
+            />,
           )}
           {field(
             f.url,

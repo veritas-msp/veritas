@@ -5,6 +5,13 @@
  */
 export const PATCH_NOTES = [
   {
+    version: "2.0.92",
+    date: "2026-12-12",
+    highlights: [
+      "Intégrations Proxmox, Hyper-V, AWS et Azure : l'entreprise se choisit en tapant son nom, avec suggestions (accents ignorés, navigation au clavier), au lieu d'une liste de toutes les entreprises.",
+    ],
+  },
+  {
     version: "2.0.91",
     date: "2026-12-12",
     highlights: [
