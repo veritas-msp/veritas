@@ -5,6 +5,16 @@
  */
 export const PATCH_NOTES = [
   {
+    version: "2.0.90",
+    date: "2026-12-11",
+    highlights: [
+      "Proxmox : un serveur déjà saisi sous un autre nom que sa VM est rattaché par son adresse IP au lieu d'être créé en double.",
+      "Proxmox : vCPU, RAM, stockage et système (Debian, Ubuntu, Linux, Windows…) sont remplis pour les nœuds, VM et conteneurs.",
+      "Proxmox : une valeur saisie à la main n'est jamais écrasée ; une valeur écrite par Proxmox suit les changements de la VM.",
+      "Proxmox : l'IP fixe inscrite dans la configuration est reprise, même pour une VM arrêtée.",
+    ],
+  },
+  {
     version: "2.0.89",
     date: "2026-12-11",
     highlights: [

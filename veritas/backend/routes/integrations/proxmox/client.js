@@ -113,6 +113,54 @@ export function pickGuestIp(payload) {
   );
 }
 
+const QEMU_OS = {
+  l26: "Linux",
+  l24: "Linux 2.4",
+  win11: "Windows 11 / Server 2022+",
+  win10: "Windows 10 / Server 2016-2019",
+  win8: "Windows 8 / Server 2012",
+  win7: "Windows 7 / Server 2008 R2",
+  wvista: "Windows Vista / Server 2008",
+  w2k8: "Windows Server 2008",
+  w2k3: "Windows Server 2003",
+  w2k: "Windows 2000",
+  wxp: "Windows XP",
+  solaris: "Solaris",
+};
+
+const LXC_OS = {
+  debian: "Debian",
+  ubuntu: "Ubuntu",
+  alpine: "Alpine Linux",
+  centos: "CentOS",
+  fedora: "Fedora",
+  archlinux: "Arch Linux",
+  opensuse: "openSUSE",
+  devuan: "Devuan",
+  gentoo: "Gentoo",
+  nixos: "NixOS",
+};
+
+/** Operating system label from a guest config's ostype. */
+export function guestOsLabel(type, ostype) {
+  const key = String(ostype || "").toLowerCase();
+  if (type === "lxc") {
+    const name = LXC_OS[key] || (key && key !== "unmanaged" ? key : "");
+    return name ? `${name} (LXC)` : "Conteneur LXC";
+  }
+  return QEMU_OS[key] || "Machine virtuelle";
+}
+
+/** Static IPv4 written in a guest config (LXC netX "ip=", cloud-init ipconfigX "ip="). */
+export function configStaticIp(config) {
+  for (const [key, value] of Object.entries(config || {})) {
+    if (!/^(net|ipconfig)\d+$/.test(key)) continue;
+    const m = String(value).match(/(?:^|,)ip=(\d{1,3}(?:\.\d{1,3}){3})/);
+    if (m) return m[1];
+  }
+  return null;
+}
+
 /** Enabled backup jobs that include a guest. */
 export function coveringJobs(guest, jobs) {
   const vmid = String(guest.vmid);
@@ -431,6 +479,26 @@ export async function readProxmoxInventory(client, { maxAgeHours = 48, lookupIps
     });
   }
 
+  // Guest config: operating system type, and a static IP even when the guest is stopped.
+  await mapLimit(
+    guests.filter((g) => onlineNodes.has(g.node)),
+    IP_LOOKUP_CONCURRENCY,
+    async (guest) => {
+      try {
+        const config = await client.get(
+          `/nodes/${encodeURIComponent(guest.node)}/${guest.type}/${guest.vmid}/config`,
+        );
+        guest.ostype = config?.ostype || null;
+        guest.configIp = configStaticIp(config);
+      } catch {
+        guest.ostype = null;
+        guest.configIp = null;
+      }
+      guest.osLabel = guestOsLabel(guest.type, guest.ostype);
+    },
+  );
+  for (const guest of guests) if (!guest.osLabel) guest.osLabel = guestOsLabel(guest.type, null);
+
   if (lookupIps) {
     const running = guests.filter((g) => g.status === "running" && onlineNodes.has(g.node));
     await mapLimit(running, IP_LOOKUP_CONCURRENCY, async (guest) => {
@@ -445,6 +513,7 @@ export async function readProxmoxInventory(client, { maxAgeHours = 48, lookupIps
       }
     });
   }
+  for (const guest of guests) if (!guest.ip && guest.configIp) guest.ip = guest.configIp;
 
   return {
     version: version?.version || null,

@@ -36,38 +36,85 @@ function formatAge(ms) {
   return `${Math.round(hours / 24)} days`;
 }
 
-function formatGb(bytes) {
-  const n = Number(bytes);
-  if (!Number.isFinite(n) || n <= 0) return null;
-  return `${Math.round((n / 1024 ** 3) * 10) / 10} GB`;
-}
-
 /**
  * Server rows to write for a cluster inventory. `existing` are the company's current
  * server rows ({ id, name, data }). A row is matched by its Proxmox reference first, then
  * by name (an existing server, e.g. already linked to Checkmk, keeps its id and fields).
  * Returns { updates: [{ id, name, data }], inserts: [{ name, data, ref }], refToId }.
  */
+/** Size in GiB as the server form stores it ("2", "31.5"): the table adds the unit. */
+export function toGiB(bytes) {
+  const n = Number(bytes);
+  if (!Number.isFinite(n) || n <= 0) return null;
+  return String(Math.round((n / 1024 ** 3) * 10) / 10);
+}
+
+/** Fields Proxmox may fill on a server row. */
+const SPEC_FIELDS = ["ip", "type", "systeme", "processeur", "memoire", "stockage"];
+
+/**
+ * Value to keep for one field: what the operator typed wins. Proxmox writes a field only
+ * when it is empty or still holds the value Proxmox wrote last time (recorded in
+ * data.proxmox.filled), so a VM given more RAM is followed but a hand-typed value is not
+ * overwritten.
+ */
+function mergeField(prev, key, next) {
+  const current = prev[key];
+  const filled = prev?.proxmox?.filled || {};
+  const legacyOwned =
+    prev?.proxmox && !prev.proxmox.filled && legacyProxmoxValue(key, current, prev.proxmox);
+  const owned = current === undefined || current === null || String(current).trim() === "";
+  if (owned || legacyOwned || (key in filled && String(filled[key]) === String(current))) {
+    return { value: next ?? (owned ? current : null), filled: next != null };
+  }
+  return { value: current, filled: false };
+}
+
+/** Values written by the first Proxmox import (2.0.87), before data.proxmox.filled existed. */
+function legacyProxmoxValue(key, value, proxmox) {
+  const v = String(value ?? "");
+  if (key === "memoire") return /^\d+(\.\d+)? GB$/.test(v);
+  if (key === "systeme") return v === "Conteneur LXC" || /^Proxmox VE/.test(v);
+  if (key === "type") return (v === "virtuel" || v === "physique") && Boolean(proxmox?.ref);
+  return false;
+}
+
+/**
+ * Server rows to write for a cluster inventory. `existing` are the company's current
+ * server rows ({ id, name, data }). A row is matched by its Proxmox reference first, then
+ * by name, then by IP address (an existing server keeps its id, Checkmk link and fields).
+ * Returns { updates: [{ id, name, data }], inserts: [{ name, data, ref }], refToId }.
+ */
 export function planServerImport({ clusterId, clusterName, inventory, existing, now }) {
   const byRef = new Map();
   const byName = new Map();
+  const byIp = new Map();
   for (const row of existing || []) {
     const ref = row?.data?.proxmox?.ref;
-    if (ref) byRef.set(ref, row);
+    if (ref) {
+      byRef.set(ref, row);
+      continue;
+    }
     const key = String(row?.name || row?.data?.name || "")
       .trim()
       .toLowerCase();
-    if (key && !ref && !byName.has(key)) byName.set(key, row);
+    if (key && !byName.has(key)) byName.set(key, row);
+    const ip = String(row?.data?.ip || "").trim();
+    if (ip && !byIp.has(ip)) byIp.set(ip, row);
   }
 
   const entries = [
     ...(inventory.nodes || []).map((n) => ({
       ref: nodeRef(clusterId, n.node),
       name: n.node,
-      ip: n.ip || null,
-      type: "physique",
-      systeme: inventory.version ? `Proxmox VE ${inventory.version}` : "Proxmox VE",
-      memoire: formatGb(n.maxmem),
+      spec: {
+        ip: n.ip || null,
+        type: "physique",
+        systeme: inventory.version ? `Proxmox VE ${inventory.version}` : "Proxmox VE",
+        processeur: n.maxcpu ? String(n.maxcpu) : null,
+        memoire: toGiB(n.maxmem),
+        stockage: null,
+      },
       proxmox: {
         kind: "node",
         node: n.node,
@@ -82,15 +129,20 @@ export function planServerImport({ clusterId, clusterName, inventory, existing, 
     ...(inventory.guests || []).map((g) => ({
       ref: guestRef(clusterId, g.vmid),
       name: g.name,
-      ip: g.ip || null,
-      type: "virtuel",
-      systeme: g.type === "lxc" ? "Conteneur LXC" : null,
-      memoire: formatGb(g.maxmem),
+      spec: {
+        ip: g.ip || null,
+        type: "virtuel",
+        systeme: g.osLabel || (g.type === "lxc" ? "Conteneur LXC" : "Machine virtuelle"),
+        processeur: g.maxcpu ? String(g.maxcpu) : null,
+        memoire: toGiB(g.maxmem),
+        stockage: toGiB(g.maxdisk),
+      },
       proxmox: {
         kind: g.type,
         vmid: g.vmid,
         node: g.node,
         status: g.status,
+        ostype: g.ostype || null,
         cpu: g.cpu,
         maxcpu: g.maxcpu,
         memPercent: g.memPercent,
@@ -112,21 +164,41 @@ export function planServerImport({ clusterId, clusterName, inventory, existing, 
   const inserts = [];
   const refToId = new Map();
   const seenRefs = new Set();
+  const usedIds = new Set();
+  const free = (row) => (row && !usedIds.has(String(row.id)) ? row : null);
   for (const entry of entries) {
     seenRefs.add(entry.ref);
-    const match = byRef.get(entry.ref) || byName.get(entry.name.trim().toLowerCase());
-    if (match) byName.delete(entry.name.trim().toLowerCase());
+    let matchedBy = null;
+    let match = free(byRef.get(entry.ref));
+    if (match) matchedBy = "ref";
+    if (!match) {
+      match = free(byName.get(entry.name.trim().toLowerCase()));
+      if (match) matchedBy = "name";
+    }
+    if (!match && entry.spec.ip) {
+      match = free(byIp.get(entry.spec.ip));
+      if (match) matchedBy = "ip";
+    }
+    if (match) usedIds.add(String(match.id));
+
     const prev = match?.data && typeof match.data === "object" ? match.data : {};
-    const data = {
-      ...prev,
-      name: prev.name || entry.name,
-      ip: prev.ip || entry.ip || prev.ip,
-      type: prev.type || entry.type,
-      systeme: prev.systeme || entry.systeme || prev.systeme,
-      memoire: prev.memoire || entry.memoire || prev.memoire,
-      proxmox: { ...entry.proxmox, ref: entry.ref, clusterId, clusterName, syncedAt: now },
+    const data = { ...prev, name: prev.name || entry.name };
+    const filled = {};
+    for (const key of SPEC_FIELDS) {
+      const { value, filled: wrote } = mergeField(prev, key, entry.spec[key]);
+      if (value === null || value === undefined || value === "") delete data[key];
+      else data[key] = value;
+      if (wrote) filled[key] = entry.spec[key];
+    }
+    data.proxmox = {
+      ...entry.proxmox,
+      ref: entry.ref,
+      clusterId,
+      clusterName,
+      syncedAt: now,
+      filled,
+      matchedBy: prev?.proxmox?.matchedBy || matchedBy || "created",
     };
-    for (const key of ["ip", "systeme", "memoire"]) if (data[key] == null) delete data[key];
     if (match) {
       updates.push({ id: match.id, name: match.name || entry.name, data });
       refToId.set(entry.ref, String(match.id));

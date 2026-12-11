@@ -13,6 +13,8 @@ import {
   jobIntervalHours,
   normalizeProxmoxUrl,
   parseVzdumpLog,
+  configStaticIp,
+  guestOsLabel,
   pickGuestIp,
   readProxmoxInventory,
 } from "../routes/integrations/proxmox/client.js";
@@ -70,6 +72,17 @@ describe("Proxmox client", () => {
     expect(isGuestCoveredByJobs(guest, [{ vmid: "101", enabled: 0 }])).toBe(false);
     expect(isGuestCoveredByJobs(guest, [{ all: 1, node: "pve2" }])).toBe(false);
     expect(isGuestCoveredByJobs(guest, [{ pool: "prod" }])).toBe(true);
+  });
+
+  it("lit l'OS et l'IP fixe dans la configuration d'une VM", () => {
+    expect(guestOsLabel("lxc", "debian")).toBe("Debian (LXC)");
+    expect(guestOsLabel("qemu", "l26")).toBe("Linux");
+    expect(guestOsLabel("qemu", null)).toBe("Machine virtuelle");
+    expect(
+      configStaticIp({ net0: "name=eth0,bridge=vmbr0,ip=192.168.1.25/24,gw=192.168.1.254" }),
+    ).toBe("192.168.1.25");
+    expect(configStaticIp({ ipconfig0: "ip=10.0.0.9/24" })).toBe("10.0.0.9");
+    expect(configStaticIp({ net0: "virtio=AA:BB,bridge=vmbr0,ip=dhcp" })).toBeNull();
   });
 
   it("déduit la fréquence d'un job de sauvegarde", () => {
@@ -136,6 +149,8 @@ describe("Proxmox client", () => {
       "/nodes/pve/tasks/UPID%3Apve%3A1/log": [
         { n: 1, t: "INFO: Finished Backup of VM 120 (00:00:30)" },
       ],
+      "/nodes/pve/lxc/120/config": { ostype: "debian" },
+      "/nodes/pve/qemu/130/config": { ostype: "l26" },
       "/nodes/pve/lxc/120/interfaces": [{ name: "eth0", inet: "192.168.1.186/24" }],
     };
     const client = {
@@ -206,8 +221,59 @@ describe("Proxmox sync", () => {
     expect(linked?.data.systeme).toBe("Conteneur LXC");
     expect(plan.inserts.map((i) => i.name)).toEqual(["pve", "win"]);
     expect(plan.inserts[0]?.data.systeme).toBe("Proxmox VE 8.3.2");
-    expect(plan.inserts[0]?.data.memoire).toBe("16 GB");
+    expect(plan.inserts[0]?.data.memoire).toBe("16");
     expect(plan.updates.find((u) => u.id === "b")?.data.proxmox.missing).toBe(true);
+  });
+
+  it("rattache par IP un serveur nommé autrement et suit les valeurs écrites par Proxmox", () => {
+    const inv = {
+      version: "9.2",
+      nodes: [],
+      guests: [
+        {
+          vmid: 300,
+          name: "ad01",
+          type: "qemu",
+          node: "pve",
+          status: "running",
+          ip: "10.0.0.5",
+          osLabel: "Windows 11 / Server 2022+",
+          maxcpu: 4,
+          maxmem: 8 * 1024 ** 3,
+          maxdisk: 100 * 1024 ** 3,
+        },
+      ],
+    };
+    const existing = [
+      { id: "s1", name: "SRV-AD01", data: { name: "SRV-AD01", ip: "10.0.0.5", memoire: "6" } },
+    ];
+    const first = planServerImport({
+      clusterId: 2,
+      clusterName: "c",
+      inventory: inv,
+      existing,
+      now: "t",
+    });
+    expect(first.inserts).toHaveLength(0);
+    const row = first.updates[0];
+    expect(row?.id).toBe("s1");
+    expect(row?.data.proxmox.matchedBy).toBe("ip");
+    expect(row?.data.memoire).toBe("6"); // typed by hand: kept
+    expect(row?.data.processeur).toBe("4");
+    expect(row?.data.stockage).toBe("100");
+    expect(row?.data.systeme).toBe("Windows 11 / Server 2022+");
+
+    // The VM gets 8 vCPU: the value Proxmox wrote follows, the hand-typed RAM still wins.
+    const inv2 = { ...inv, guests: [{ ...inv.guests[0], maxcpu: 8 }] };
+    const second = planServerImport({
+      clusterId: 2,
+      clusterName: "c",
+      inventory: inv2,
+      existing: [{ id: "s1", name: "SRV-AD01", data: row?.data }],
+      now: "t2",
+    });
+    expect(second.updates[0]?.data.processeur).toBe("8");
+    expect(second.updates[0]?.data.memoire).toBe("6");
   });
 
   it("produit les alertes nœud, stockage et sauvegarde", () => {
