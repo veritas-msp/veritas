@@ -72,8 +72,6 @@ const EXTRA = {
       refreshedOnline: "Licence confirmée par le serveur billing.",
       refreshStillOffline: "Billing n'a pas confirmé la licence. Le bail hors ligne reste utilisé.",
       offlineActivateSuccess: "Activation hors ligne appliquée. Rechargez l'application.",
-      leaseSecretMissingHint:
-        "Secret de bail absent sur ce backend (VERITAS_LICENSE_LEASE_SECRET). Le navigateur n'atteint peut-être pas la bonne instance.",
       status: {
         active: "Active",
         trialing: "Essai",
@@ -83,6 +81,9 @@ const EXTRA = {
         invalid: "Invalide",
         canceled: "Annulée",
         billing_unconfigured: "Billing non configuré",
+        instance_limit: "Limite d'instances atteinte",
+        instance_blocked: "Instance bloquée",
+        unsigned: "Réponse non signée",
         billing_unauthorized: "Secret billing refusé",
         network_error: "Erreur réseau",
         offline_lease: "Bail hors ligne",
@@ -107,6 +108,12 @@ const EXTRA = {
           "La réponse du serveur de licences n'est pas signée par Veritas. Elle est ignorée.",
         NETWORK:
           "Impossible de joindre le serveur billing. Le bail signé reste utilisé en attendant.",
+        instance_limit:
+          "Cette licence est déjà utilisée sur le nombre maximal d'instances. Libérez une instance ou contactez le support Veritas.",
+        instance_blocked:
+          "Cette instance a été bloquée pour cette licence. Contactez le support Veritas.",
+        unsigned:
+          "La réponse du serveur de licences n'est pas signée par Veritas : l'édition Pro reste désactivée.",
         billing_unauthorized: "Le serveur billing a refusé le secret de cette instance.",
         network_error: "Impossible de joindre le service de validation licence.",
         error: "Erreur lors de la validation de la licence.",
@@ -455,8 +462,6 @@ const EXTRA = {
       refreshStillOffline:
         "Billing did not confirm the license. The offline lease is still in use.",
       offlineActivateSuccess: "Offline activation applied. Reload the application.",
-      leaseSecretMissingHint:
-        "Offline lease secret missing on this backend (VERITAS_LICENSE_LEASE_SECRET). The browser may be hitting the wrong instance.",
       status: {
         active: "Active",
         trialing: "Trial",
@@ -466,6 +471,9 @@ const EXTRA = {
         invalid: "Invalid",
         canceled: "Canceled",
         billing_unconfigured: "Billing not configured",
+        instance_limit: "Instance limit reached",
+        instance_blocked: "Instance blocked",
+        unsigned: "Unsigned answer",
         billing_unauthorized: "Billing secret rejected",
         network_error: "Network error",
         offline_lease: "Offline lease",
@@ -488,6 +496,10 @@ const EXTRA = {
         UNAUTHORIZED: "The Veritas license server rejected this instance credential.",
         UNSIGNED: "The license server response is not signed by Veritas and was ignored.",
         NETWORK: "Unable to reach the billing server. The signed lease stays in use until then.",
+        instance_limit:
+          "This license is already in use on the maximum number of instances. Release an instance or contact Veritas support.",
+        instance_blocked: "This instance was blocked for this license. Contact Veritas support.",
+        unsigned: "The license server answer is not signed by Veritas: Pro stays disabled.",
         billing_unauthorized: "The billing server rejected this instance secret.",
         network_error: "Unable to reach the license validation service.",
         error: "An error occurred while validating the license.",
@@ -826,6 +838,9 @@ const EXTRA = {
         revoked: "Widerrufen",
         suspended: "Ausgesetzt",
         banned: "Gesperrt",
+        instance_limit: "Instanzlimit erreicht",
+        instance_blocked: "Instanz gesperrt",
+        unsigned: "Nicht signierte Antwort",
         billing_unauthorized: "Billing-Geheimnis abgelehnt",
         offline_lease: "Offline-Lease",
       },
@@ -846,6 +861,12 @@ const EXTRA = {
           "Die Antwort des Lizenzservers ist nicht von Veritas signiert und wurde ignoriert.",
         NETWORK:
           "Billing-Server nicht erreichbar. Die signierte Lease wird bis dahin weiter verwendet.",
+        instance_limit:
+          "Diese Lizenz wird bereits auf der maximalen Anzahl von Instanzen genutzt. Geben Sie eine Instanz frei oder wenden Sie sich an den Veritas-Support.",
+        instance_blocked:
+          "Diese Instanz wurde für diese Lizenz gesperrt. Wenden Sie sich an den Veritas-Support.",
+        unsigned:
+          "Die Antwort des Lizenzservers ist nicht von Veritas signiert: Pro bleibt deaktiviert.",
         billing_unauthorized: "Der Billing-Server hat das Geheimnis dieser Instanz abgelehnt.",
       },
       apiErrors: {
@@ -884,8 +905,6 @@ const EXTRA = {
       refreshStillOffline:
         "Billing hat die Lizenz nicht bestätigt. Die Offline-Lease wird weiter verwendet.",
       offlineActivateSuccess: "Offline-Aktivierung angewendet. Laden Sie die Anwendung neu.",
-      leaseSecretMissingHint:
-        "Lease-Geheimnis auf diesem Backend nicht vorhanden (VERITAS_LICENSE_LEASE_SECRET). Der Browser erreicht möglicherweise nicht die richtige Instanz.",
     },
     techNewsFeeds: {
       loadError: "Feeds konnten nicht geladen werden",
@@ -1234,6 +1253,9 @@ const EXTRA = {
         revoked: "Revocata",
         suspended: "Sospesa",
         banned: "Bannata",
+        instance_limit: "Limite di istanze raggiunto",
+        instance_blocked: "Istanza bloccata",
+        unsigned: "Risposta non firmata",
         billing_unauthorized: "Segreto billing rifiutato",
         offline_lease: "Lease offline",
       },
@@ -1255,6 +1277,12 @@ const EXTRA = {
           "La risposta del server delle licenze non è firmata da Veritas ed è stata ignorata.",
         NETWORK:
           "Impossibile raggiungere il server di billing. Nel frattempo si usa il lease firmato.",
+        instance_limit:
+          "Questa licenza è già in uso sul numero massimo di istanze. Libera un'istanza o contatta il supporto Veritas.",
+        instance_blocked:
+          "Questa istanza è stata bloccata per questa licenza. Contatta il supporto Veritas.",
+        unsigned:
+          "La risposta del server di licenze non è firmata da Veritas: Pro resta disattivato.",
         billing_unauthorized: "Il server di billing ha rifiutato il segreto di questa istanza.",
       },
       apiErrors: {
@@ -1292,8 +1320,6 @@ const EXTRA = {
       refreshStillOffline:
         "Il billing non ha confermato la licenza. Si continua a usare il lease offline.",
       offlineActivateSuccess: "Attivazione offline applicata. Ricarica l'applicazione.",
-      leaseSecretMissingHint:
-        "Segreto del lease assente su questo backend (VERITAS_LICENSE_LEASE_SECRET). Il browser potrebbe non raggiungere l'istanza corretta.",
     },
     techNewsFeeds: {
       loadError: "Impossibile caricare i feed",
@@ -1644,6 +1670,9 @@ const EXTRA = {
         revoked: "Revocada",
         suspended: "Suspendida",
         banned: "Bloqueada",
+        instance_limit: "Límite de instancias alcanzado",
+        instance_blocked: "Instancia bloqueada",
+        unsigned: "Respuesta sin firmar",
         billing_unauthorized: "Secreto de facturación rechazado",
         offline_lease: "Lease sin conexión",
       },
@@ -1665,6 +1694,12 @@ const EXTRA = {
           "La respuesta del servidor de licencias no está firmada por Veritas y se ha ignorado.",
         NETWORK:
           "No se puede contactar con el servidor de facturación. Mientras tanto se usa el lease firmado.",
+        instance_limit:
+          "Esta licencia ya se usa en el número máximo de instancias. Libere una instancia o contacte con el soporte de Veritas.",
+        instance_blocked:
+          "Esta instancia ha sido bloqueada para esta licencia. Contacte con el soporte de Veritas.",
+        unsigned:
+          "La respuesta del servidor de licencias no está firmada por Veritas: Pro sigue desactivado.",
         billing_unauthorized:
           "El servidor de facturación ha rechazado el secreto de esta instancia.",
       },
@@ -1704,8 +1739,6 @@ const EXTRA = {
       refreshStillOffline:
         "La facturación no ha confirmado la licencia. Se sigue usando el lease sin conexión.",
       offlineActivateSuccess: "Activación sin conexión aplicada. Recarga la aplicación.",
-      leaseSecretMissingHint:
-        "Falta el secreto del lease en este backend (VERITAS_LICENSE_LEASE_SECRET). Puede que el navegador no llegue a la instancia correcta.",
     },
     techNewsFeeds: {
       loadError: "No se pudieron cargar los feeds",

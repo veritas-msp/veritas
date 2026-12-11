@@ -2,11 +2,18 @@ import crypto from "crypto";
 import fs from "fs";
 import path from "path";
 import { fileURLToPath } from "url";
+import {
+  LICENSE_LEASE_ALG,
+  LICENSE_LEASE_ISSUER,
+  LICENSE_LEASE_PUBLIC_KEYS,
+  LICENSE_LEASE_VERSION,
+} from "../constants/licenseTrust.js";
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const LEASE_FILE_PATH = path.join(__dirname, "..", "uploads", ".license-lease");
 const SNAPSHOT_FILE_PATH = path.join(__dirname, "..", "uploads", ".license-snapshot");
 const INSTANCE_ID_PATH = path.join(__dirname, "..", "uploads", ".instance-id");
-const LEASE_VERSION = 1;
+const LEGACY_LEASE_VERSION = 1;
+const PUBLIC_KEYS = LICENSE_LEASE_PUBLIC_KEYS.map((pem) => crypto.createPublicKey(pem));
 const LICENSE_KEY_RE = /^VRT-PRO-(?:[A-F0-9]{4}-){3}[A-F0-9]{4}$/;
 
 function normalizeLicenseKey(raw) {
@@ -47,7 +54,9 @@ export function getLeaseSecretDiagnostics() {
     lengths[key] = trimmed.length;
   }
   return {
-    configured: Boolean(getLeaseSecret()),
+    // Signed (v2) leases need no secret; these only matter for v1 leases.
+    configured: true,
+    legacySecretConfigured: Boolean(getLeaseSecret()),
     present,
     lengths,
   };
@@ -65,24 +74,42 @@ function signPayload(payloadB64) {
   return crypto.createHmac("sha256", secret).update(payloadB64).digest("base64url");
 }
 
+/** Always true: v2 leases are checked with the pinned public key. */
 export function isLeaseVerifyConfigured() {
-  return Boolean(getLeaseSecret());
+  return true;
+}
+
+function verifyEd25519(payloadB64, sig) {
+  let signature;
+  try {
+    signature = Buffer.from(sig, "base64url");
+  } catch {
+    return false;
+  }
+  const data = Buffer.from(payloadB64);
+  return PUBLIC_KEYS.some((key) => {
+    try {
+      return crypto.verify(null, data, key, signature);
+    } catch {
+      return false;
+    }
+  });
 }
 
 /**
- * Verify the HMAC lease currently issued by veritas-billing (v1).
+ * Check a lease from the license server.
+ *   v2: Ed25519 signature against the pinned public key; bound to this instance when the
+ *       lease names one.
+ *   v1: legacy HMAC, only when a legacy secret is configured.
  * @param {string} token
- * @param {{ expectedKey?: string }} [options]
+ * @param {{ expectedKey?: string, ignoreInstance?: boolean }} [options]
+ * @returns {object|null} payload, or null when the lease must not be trusted
  */
-export function verifyLicenseLease(token, { expectedKey } = {}) {
+export function verifyLicenseLease(token, { expectedKey, ignoreInstance = false } = {}) {
   if (!token || typeof token !== "string") return null;
-  if (!getLeaseSecret()) return null;
-
   const parts = token.trim().split(".");
   if (parts.length !== 2) return null;
   const [payloadB64, sig] = parts;
-  const expectedSig = signPayload(payloadB64);
-  if (!expectedSig || expectedSig !== sig) return null;
 
   let payload;
   try {
@@ -90,11 +117,24 @@ export function verifyLicenseLease(token, { expectedKey } = {}) {
   } catch {
     return null;
   }
+  if (!payload || typeof payload !== "object") return null;
 
-  if (!payload || payload.v !== LEASE_VERSION) return null;
-  if (payload.iss !== "veritas-billing") return null;
+  if (payload.v === LICENSE_LEASE_VERSION) {
+    if (payload.alg !== LICENSE_LEASE_ALG || payload.iss !== LICENSE_LEASE_ISSUER) return null;
+    if (!verifyEd25519(payloadB64, sig)) return null;
+    if (payload.instanceId && !ignoreInstance && payload.instanceId !== getOrCreateInstanceId()) {
+      return null;
+    }
+  } else if (payload.v === LEGACY_LEASE_VERSION) {
+    const expectedSig = signPayload(payloadB64);
+    if (!expectedSig || expectedSig.length !== sig.length) return null;
+    if (!crypto.timingSafeEqual(Buffer.from(expectedSig), Buffer.from(sig))) return null;
+    if (payload.iss !== "veritas-billing") return null;
+  } else {
+    return null;
+  }
+
   if (!isValidLicenseKeyFormat(payload.licenseKey)) return null;
-
   const nowSec = Math.floor(Date.now() / 1000);
   if (!Number.isFinite(payload.exp) || payload.exp <= nowSec) return null;
   if (!Number.isFinite(payload.iat) || payload.iat > nowSec + 300) return null;
@@ -104,11 +144,7 @@ export function verifyLicenseLease(token, { expectedKey } = {}) {
     const want = normalizeLicenseKey(expectedKey);
     if (want && want !== key) return null;
   }
-
-  return {
-    ...payload,
-    licenseKey: key,
-  };
+  return { ...payload, licenseKey: key };
 }
 
 export function extractLeaseTokenFromDocument(raw) {

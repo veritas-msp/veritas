@@ -62,7 +62,7 @@ router.post(
         error: code,
         message:
           code === "LEASE_SECRET_MISSING"
-            ? "Configure VERITAS_LICENSE_LEASE_SECRET (same value as billing)."
+            ? "Offline activation is unavailable on this instance."
             : code === "INVALID_ACTIVATION_FILE"
               ? "Invalid offline activation file."
               : code === "LEASE_INVALID"

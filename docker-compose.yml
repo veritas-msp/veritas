@@ -31,8 +31,6 @@ services:
       VERITAS_EDITION: ${VERITAS_EDITION:-community}
       # Time zone of the backup schedule (cron) and of the logs.
       TZ: ${TZ:-Europe/Paris}
-      VERITAS_BILLING_LICENSE_SECRET: ${VERITAS_BILLING_LICENSE_SECRET:-}
-      VERITAS_LICENSE_LEASE_SECRET: ${VERITAS_LICENSE_LEASE_SECRET:-}
     volumes:
       - veritas-uploads:/app/uploads
       # Database backups: kept across image updates.

@@ -13,6 +13,8 @@ import OnboardingAgentsStep from "./OnboardingAgentsStep";
 import { useOnboardingSetup } from "./useOnboardingSetup";
 import { activateLicense, activateOfflineLicense, getLicenseStatus } from "../../api/license";
 import { showError } from "../../utils/toast";
+import { getAdminPagesExtra } from "../AdminPage/adminPagesI18nExtra";
+import { resolveLicenseApiError } from "../AdminPage/licensePageUtils";
 import {
   ONBOARDING_SAVE_STEP_KEYS,
   ONBOARDING_WIDE_CARD_KEYS,
@@ -220,7 +222,18 @@ export default function OnboardingWizard({ step, onStepChange, onComplete }) {
         setLicenseValid(true);
         requestStepChange(displayStep + 1);
       } catch (err) {
-        showError(err.message || forms.license.activateError);
+        showError(
+          resolveLicenseApiError(
+            err,
+            {
+              ...getAdminPagesExtra(locale).license,
+              ...(forms.license.activateError
+                ? { activateError: forms.license.activateError }
+                : {}),
+            },
+            "activateError",
+          ),
+        );
       } finally {
         setActivatingLicense(false);
       }

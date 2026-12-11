@@ -331,7 +331,7 @@ Flow: **Stripe checkout** → key `VRT-PRO-XXXX-XXXX-XXXX-XXXX` (billing) → **
 - [x] `GET /api/edition`: `license` field (public status, no full key)
 - [x] Cron: license re-check every 15 min
 - [x] `veritas/frontend`: admin **Pro License** tab (visible in Community)
-- [x] `.env.example` backend: `VERITAS_LICENSE_KEY`; billing URL and secret embedded in `constants/billing.js`
+- [x] `.env.example` backend: `VERITAS_LICENSE_KEY`; billing URL and public key embedded in `constants/billing.js` and `constants/licenseTrust.js`
 - [x] Marketing site: success page hint (Administration → Pro License)
 - [x] Script `node scripts/verify-phase5b.mjs`
 - [x] Billing super-admin `/admin`: key & customer management
@@ -342,8 +342,8 @@ Flow: **Stripe checkout** → key `VRT-PRO-XXXX-XXXX-XXXX-XXXX` (billing) → **
 
 | Service | Variables |
 |---------|-----------|
-| **veritas-billing** | `BILLING_LICENSE_API_SECRET` (must match `VERITAS_BILLING_LICENSE_SECRET` on the app) |
-| **veritas/backend** | `VERITAS_LICENSE_KEY` (client key, Administration → Pro License) + optional `VERITAS_BILLING_LICENSE_SECRET` |
+| **veritas-billing** | `BILLING_LICENSE_SIGNING_KEY` (Ed25519 private key; its public key is pinned in `veritas/backend/constants/licenseTrust.js`) |
+| **veritas/backend** | `VERITAS_LICENSE_KEY` only (client key, Administration → Pro License). No shared secret: every instance reaches the license server and verifies its signed leases. |
 
 Billing statuses considered **active**: `active`, `trialing`, `past_due`. Admin revocation: `suspended`, `revoked`, `banned`.
 

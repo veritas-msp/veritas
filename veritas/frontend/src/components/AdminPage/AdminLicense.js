@@ -349,13 +349,6 @@ export default function AdminLicense() {
               <p className={`${s.statusMessage} ${s.statusMessageError}`}>{billingProblem}</p>
             ) : null}
 
-            {info && !info.leaseSecretConfigured ? (
-              <p className={`${s.statusMessage} ${s.statusMessageError}`}>
-                {copy.leaseSecretMissingHint ||
-                  "Secret de bail hors ligne absent sur ce backend (VERITAS_LICENSE_LEASE_SECRET)."}
-              </p>
-            ) : null}
-
             {license?.devBypass ? (
               <p className={s.devHint}>
                 {interpolate(copy.devHint, {

@@ -5,6 +5,16 @@
  */
 export const PATCH_NOTES = [
   {
+    version: "2.0.78",
+    date: "2026-12-11",
+    highlights: [
+      "Licence Pro : une nouvelle instance contacte directement le serveur de licences Veritas. Plus aucun secret à copier dans le .env : il suffit de saisir la clé.",
+      "Licence Pro : les réponses du serveur de licences sont signées (Ed25519) et vérifiées par Veritas ; une réponse non signée ou un fichier d'activation modifié est refusé.",
+      "Licence Pro : chaque licence couvre un nombre d'instances défini ; le message indique clairement quand la limite est atteinte ou quand l'instance est bloquée.",
+      "Assistant de démarrage et Administration › Licence : la vraie raison d'un refus d'activation s'affiche au lieu d'un code d'erreur.",
+    ],
+  },
+  {
     version: "2.0.77",
     date: "2026-12-11",
     highlights: [

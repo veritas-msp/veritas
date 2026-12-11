@@ -84,11 +84,12 @@ export function getLicensedMspAgentLimit() {
 }
 
 function getBillingConfig() {
-  const secret = getVeritasBillingLicenseSecret();
   return {
     billingUrl: getVeritasBillingApiUrl(),
-    secret,
-    configured: Boolean(secret),
+    // Optional legacy secret, only for a license server older than signed leases.
+    secret: getVeritasBillingLicenseSecret(),
+    // Every instance can reach the official license server: nothing to configure.
+    configured: true,
   };
 }
 
@@ -125,12 +126,15 @@ function normalizeBillingPayload(data) {
       license.expiresAt ||
       body.expiresAt ||
       null,
+    // signedLease: Ed25519 (current server). lease: HMAC v1 (older server + legacy secret).
     lease:
-      typeof body.lease === "string"
-        ? body.lease
-        : typeof license.lease === "string"
-          ? license.lease
-          : null,
+      typeof body.signedLease === "string"
+        ? body.signedLease
+        : typeof body.lease === "string"
+          ? body.lease
+          : typeof license.lease === "string"
+            ? license.lease
+            : null,
     licenseRevision: body.licenseRevision || body.updatedAt || license.updatedAt || null,
     message: body.message || license.message || null,
     error: body.error || body.code || license.error || null,
@@ -290,29 +294,7 @@ export async function refreshProLicenseState() {
     };
     return cache;
   }
-  const { billingUrl, secret, configured } = billing;
-  if (!configured) {
-    const offline = applyOfflineLeaseToCache(
-      "Billing API secret is not configured (VERITAS_BILLING_LICENSE_SECRET).",
-      "BILLING_UNCONFIGURED",
-    );
-    if (offline) {
-      cache.billingErrorCode = "BILLING_UNCONFIGURED";
-      return cache;
-    }
-    cache = {
-      ...cache,
-      valid: false,
-      status: "billing_unconfigured",
-      ...emptyCacheFields(),
-      billingErrorCode: "BILLING_UNCONFIGURED",
-      billingUrl,
-      checkedAt: new Date().toISOString(),
-      checkedAtMs: Date.now(),
-      lastError: "Billing API secret is not configured (VERITAS_BILLING_LICENSE_SECRET).",
-    };
-    return cache;
-  }
+  const { billingUrl, secret } = billing;
   const timeoutMs = getBillingFetchTimeoutMs();
   const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
   const timer = controller ? setTimeout(() => controller.abort(), timeoutMs) : null;
@@ -321,7 +303,7 @@ export async function refreshProLicenseState() {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
-        "X-Veritas-License-Secret": secret,
+        ...(secret ? { "X-Veritas-License-Secret": secret } : {}),
       },
       body: JSON.stringify({
         licenseKey: key,
@@ -358,9 +340,19 @@ export async function refreshProLicenseState() {
     }
 
     const normalized = normalizeBillingPayload(data);
-    const valid = normalized.valid;
     const presented =
-      valid && normalized.lease ? verifyLicenseLease(normalized.lease, { expectedKey: key }) : null;
+      normalized.valid && normalized.lease
+        ? verifyLicenseLease(normalized.lease, { expectedKey: key })
+        : null;
+    // Pro only on a lease this instance can verify: a "valid: true" alone proves nothing.
+    if (normalized.valid && !presented) {
+      normalized.valid = false;
+      normalized.status = "unsigned";
+      normalized.error = "UNSIGNED";
+      normalized.message =
+        "The license server answer is not signed with the Veritas key: Pro stays disabled.";
+    }
+    const valid = normalized.valid;
     if (valid) {
       if (presented) storeLicenseLease(normalized.lease);
       storeLicenseSnapshot({
@@ -378,7 +370,11 @@ export async function refreshProLicenseState() {
       });
     } else {
       const code = String(normalized.error || normalized.status || "").toLowerCase();
-      if (/\b(revok|suspend|cancel|expired)\b/.test(code)) {
+      if (
+        /\b(revok|suspend|cancel|expired|banned|not_found|instance_limit|instance_blocked)\b/.test(
+          code,
+        )
+      ) {
         clearStoredLicenseLease();
       } else {
         const offline = applyOfflineLeaseToCache(
