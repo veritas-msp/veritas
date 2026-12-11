@@ -263,7 +263,8 @@ export function buildProxmoxAlerts({ cluster, inventory, refToId, clientName, no
     if (!severity) continue;
     push({
       ref: nodeRef(cluster.id, s.node),
-      key: `storage-${s.storage}`,
+      // The severity is part of the key: a warning that turns critical opens a new alert.
+      key: `storage-${s.storage}-${severity}`,
       severity,
       service: `Storage ${s.storage}`,
       output: `${s.usedPercent}% used (warn/crit at ${cluster.storageWarnPercent}%/${cluster.storageCritPercent}%)`,
@@ -277,7 +278,7 @@ export function buildProxmoxAlerts({ cluster, inventory, refToId, clientName, no
     if (g.backupStatus === "failed") {
       push({
         ref,
-        key: "backup",
+        key: "backup-failed",
         severity: "critical",
         service: "Proxmox backup",
         output:
@@ -289,7 +290,7 @@ export function buildProxmoxAlerts({ cluster, inventory, refToId, clientName, no
     } else if (g.backupStatus === "stale") {
       push({
         ref,
-        key: "backup",
+        key: "backup-stale",
         severity: "warning",
         service: "Proxmox backup",
         output: `Last backup ${formatAge(age)} ago (limit ${g.backupMaxAgeHours || cluster.backupMaxAgeHours} h)`,
@@ -298,7 +299,7 @@ export function buildProxmoxAlerts({ cluster, inventory, refToId, clientName, no
     } else if (g.backupStatus === "missing") {
       push({
         ref,
-        key: "backup",
+        key: "backup-missing",
         severity: "warning",
         service: "Proxmox backup",
         output: `${g.name} (${g.vmid}) is in a backup job but has no backup yet`,

@@ -5,6 +5,13 @@
  */
 export const PATCH_NOTES = [
   {
+    version: "2.0.89",
+    date: "2026-12-11",
+    highlights: [
+      "Proxmox : une sauvegarde en échec ou un stockage qui passe en critique ouvre une alerte critique au lieu de garder l'ancien avertissement.",
+    ],
+  },
+  {
     version: "2.0.88",
     date: "2026-12-11",
     highlights: [
