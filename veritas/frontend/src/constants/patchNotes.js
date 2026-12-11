@@ -5,6 +5,13 @@
  */
 export const PATCH_NOTES = [
   {
+    version: "2.0.82",
+    date: "2026-12-11",
+    highlights: [
+      "Checkmk 2.5 : états des hôtes et services de nouveau remontés dans les fiches équipement. Cette version refuse le filtre de site, que Veritas retire désormais de toutes ses requêtes.",
+    ],
+  },
+  {
     version: "2.0.81",
     date: "2026-12-11",
     highlights: [

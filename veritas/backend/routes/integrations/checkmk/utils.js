@@ -34,15 +34,53 @@ export async function resolveCheckMkVerifyTls() {
 }
 
 /** node-fetch wrapper: ignore self-signed CheckMK certs unless VERIFY_TLS is enabled. */
+// Checkmk 2.5 refuses the `site` query parameter on its status endpoints (400 "site:
+// Unknown field."). Once seen, it is left out of every later request.
+let siteParamUnsupported = false;
+
+/** For tests: forget that the Checkmk server refused the `site` parameter. */
+export function resetCheckmkSiteParamSupport() {
+  siteParamUnsupported = false;
+}
+
+function withoutSiteParam(href) {
+  try {
+    const parsed = new URL(href);
+    if (!parsed.searchParams.has("site")) return null;
+    parsed.searchParams.delete("site");
+    return parsed.toString();
+  } catch {
+    return null;
+  }
+}
+
+async function isSiteParamRefusal(response) {
+  if (response.status !== 400) return false;
+  const text = await response
+    .clone()
+    .text()
+    .catch(() => "");
+  return /"site"\s*:\s*\[\s*"Unknown field/.test(text);
+}
+
 export async function checkmkFetch(url, options = {}) {
   const { verifyTls: verifyTlsOption, ...rest } = options || {};
   const verifyTls =
     verifyTlsOption != null ? Boolean(verifyTlsOption) : await resolveCheckMkVerifyTls();
-  const href = String(url || "");
-  return fetch(href, {
-    ...rest,
-    agent: href.startsWith("https:") ? createCheckMkAgent(verifyTls) : undefined,
-  });
+  let href = String(url || "");
+  const send = (target) =>
+    fetch(target, {
+      ...rest,
+      agent: target.startsWith("https:") ? createCheckMkAgent(verifyTls) : undefined,
+    });
+  const stripped = withoutSiteParam(href);
+  if (siteParamUnsupported && stripped) href = stripped;
+  const response = await send(href);
+  if (stripped && !siteParamUnsupported && (await isSiteParamRefusal(response))) {
+    siteParamUnsupported = true;
+    return send(stripped);
+  }
+  return response;
 }
 
 export function extractPerformanceValue(performanceData, pluginOutput) {
