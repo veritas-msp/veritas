@@ -5,8 +5,11 @@ import App from "./App";
 import * as serviceWorkerRegistration from "./serviceWorkerRegistration";
 import AppErrorBoundary from "./components/Misc/ErrorBoundary/AppErrorBoundary";
 import { installGlobalErrorReporting } from "./utils/errorReporting";
+import { installDateInputYearLimit } from "./utils/dateInputValue";
 
 installGlobalErrorReporting();
+// Date fields: the year stops at 4 digits and the cursor moves on to the next part.
+installDateInputYearLimit();
 
 // Pages load on demand. After a deployment, a tab still running the previous version
 // may request a chunk that no longer exists: offer to load the new version (never an

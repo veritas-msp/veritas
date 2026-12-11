@@ -38,6 +38,7 @@ import { getEquipmentPickerLabel } from "./ticketEquipmentUtils";
 import API_BASE_URL from "../../config";
 import { interpolate } from "../../i18n/translate";
 import { archiveTicketFilesToVault } from "../../utils/archiveTicketFilesToVault";
+import { MAX_DATETIME_LOCAL } from "../../utils/dateInputValue";
 import TicketVaultArchiveOptions, {
   collectVaultArchiveEntries,
   createDefaultVaultFileOptions,
@@ -901,6 +902,7 @@ export default function SalesTasksPanel({
                     }
                   }}
                   disabled={saving}
+                  max={MAX_DATETIME_LOCAL}
                 />
               </div>
               <div className={layout.field}>
@@ -923,6 +925,7 @@ export default function SalesTasksPanel({
                   onChange={(e) => setEndLocal(e.target.value)}
                   disabled={saving || !rangeMode || !startLocal}
                   min={startLocal || undefined}
+                  max={MAX_DATETIME_LOCAL}
                 />
               </div>
             </div>

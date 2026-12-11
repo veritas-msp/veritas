@@ -5,6 +5,13 @@
  */
 export const PATCH_NOTES = [
   {
+    version: "2.0.74",
+    date: "2026-12-11",
+    highlights: [
+      "Champs de date dans toute l'application : l'année s'arrête à 4 chiffres et le curseur passe automatiquement au mois ou à l'heure (avant, on pouvait saisir jusqu'à 6 chiffres).",
+    ],
+  },
+  {
     version: "2.0.73",
     date: "2026-12-08",
     highlights: [
