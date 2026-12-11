@@ -468,6 +468,35 @@
   font-size: 0.78rem;
 }
 
+/* Ticket dont l'alerte de supervision est revenue OK : à vérifier puis fermer. */
+.alertResolvedBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.2rem;
+  flex-shrink: 0;
+  padding: 0.14rem 0.42rem;
+  border-radius: 999px;
+  background: rgba(22, 163, 74, 0.13);
+  border: 1px solid rgba(22, 163, 74, 0.3);
+  color: #15803d;
+  font-size: 0.62rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.alertResolvedBadge svg {
+  font-size: 0.78rem;
+}
+
+:global(html.dark) .alertResolvedBadge {
+  color: #4ade80;
+  background: rgba(74, 222, 128, 0.12);
+  border-color: rgba(74, 222, 128, 0.3);
+}
+
 .subjectTooltip {
   text-align: left;
   max-width: 340px;

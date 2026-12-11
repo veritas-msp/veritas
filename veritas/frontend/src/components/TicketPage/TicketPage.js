@@ -2276,6 +2276,32 @@ export default function TicketPage({ onNavigate, pageParams = null, onPageParams
                                                                     {pageCopy.table.majorBadge}
                                                                   </span>
                                                                 ) : null}
+                                                                {t.supervision_alert_state ===
+                                                                  "resolved" &&
+                                                                !["resolved", "closed"].includes(
+                                                                  String(
+                                                                    t.status || "",
+                                                                  ).toLowerCase(),
+                                                                ) ? (
+                                                                  <span
+                                                                    className={
+                                                                      styles.alertResolvedBadge
+                                                                    }
+                                                                    title={
+                                                                      pageCopy.table
+                                                                        .alertResolvedHint ||
+                                                                      "L'alerte de supervision liée est revenue à la normale."
+                                                                    }
+                                                                  >
+                                                                    <Icon
+                                                                      icon="mdi:check-circle-outline"
+                                                                      aria-hidden
+                                                                    />
+                                                                    {pageCopy.table
+                                                                      .alertResolvedBadge ||
+                                                                      "Alerte résolue"}
+                                                                  </span>
+                                                                ) : null}
                                                                 <span
                                                                   className={styles.subjectCellText}
                                                                 >

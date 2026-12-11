@@ -15,6 +15,12 @@ import {
   resolveAlertStatusFromSettings,
 } from "./equipmentMonitoringAlerts.js";
 import { isClientMonitoringAlertsSuspended } from "./clientMonitoringAlerts.js";
+import {
+  getTicketStatus,
+  isTicketOpenStatus,
+  noteTicketOfRecurringAlert,
+  noteTicketsOfResolvedAlerts,
+} from "./supervisionTicketFollowUp.js";
 
 const ACTIVE_STATUSES = new Set(["open", "acked", "linked"]);
 const CLOSE_REASONS = new Set(["resolved", "dismissed"]);
@@ -462,7 +468,8 @@ export async function enrichSupervisionAlertsLiveContext(alerts = []) {
     const qid = String(alert.queueItemId || "");
     const integrationAlert = qid.startsWith("pve:") || qid.startsWith("virt:");
     const stale = integrationAlert
-      ? !alert.lastSeenAt || Date.now() - new Date(alert.lastSeenAt).getTime() > INTEGRATION_STALE_MS
+      ? !alert.lastSeenAt ||
+        Date.now() - new Date(alert.lastSeenAt).getTime() > INTEGRATION_STALE_MS
       : lastSyncedAt
         ? isCheckmkSyncStale(lastSyncedAt, mkSettings?.staleAfterMs)
         : true;
@@ -634,6 +641,7 @@ export async function autoResolveSupervisionAlertsByQueueItemIds(
 
   const client = await pool.connect();
   let resolved = 0;
+  const resolvedRows = [];
   try {
     await client.query("BEGIN");
     const open = await client.query(
@@ -677,6 +685,7 @@ export async function autoResolveSupervisionAlertsByQueueItemIds(
         meta: { source: "auto_resolve", reason },
       });
       resolved += 1;
+      resolvedRows.push(next);
       broadcastSupervisionAlertUpdate({
         type: "alert",
         action: "resolved",
@@ -692,6 +701,8 @@ export async function autoResolveSupervisionAlertsByQueueItemIds(
   } finally {
     client.release();
   }
+  // Après le COMMIT : les tickets liés encore ouverts reçoivent une note.
+  if (resolvedRows.length) noteTicketsOfResolvedAlerts(resolvedRows).catch(() => {});
   return resolved;
 }
 
@@ -817,6 +828,7 @@ export async function ensureSupervisionAlertsSeen(items = []) {
   const client = await pool.connect();
   // New or recurring alerts are pushed to open centres (TV wall) once committed.
   const arrived = [];
+  const recurringOnTicket = [];
   try {
     await client.query("BEGIN");
     for (const item of missing) {
@@ -856,9 +868,14 @@ export async function ensureSupervisionAlertsSeen(items = []) {
     for (const item of reopenable) {
       const current = existingById.get(item.queueItemId);
       if (!current?.id) continue;
+      // Ticket encore ouvert : l'alerte revient dessus (statut « avec ticket »), pas de doublon.
+      const keepTicket =
+        Boolean(current.linkedTicketId) &&
+        isTicketOpenStatus(await getTicketStatus(current.linkedTicketId, client).catch(() => null));
       const updated = await client.query(
         `UPDATE v_b_supervision_alerts
-         SET status = 'open',
+         SET status = CASE WHEN $8::boolean THEN 'linked' ELSE 'open' END,
+             linked_ticket_id = CASE WHEN $8::boolean THEN linked_ticket_id ELSE NULL END,
              severity = COALESCE($2, severity),
              title = COALESCE($3, title),
              subtitle = COALESCE($4, subtitle),
@@ -884,10 +901,12 @@ export async function ensureSupervisionAlertsSeen(items = []) {
           item.label,
           JSON.stringify(item.meta || {}),
           item.raisedAt || null,
+          keepTicket,
         ],
       );
       const row = updated.rows[0];
       if (!row) continue;
+      if (keepTicket) recurringOnTicket.push(row);
       await insertEvent(client, {
         alertId: row.id,
         action: "reopened",
@@ -941,6 +960,8 @@ export async function ensureSupervisionAlertsSeen(items = []) {
   } finally {
     client.release();
   }
+
+  for (const row of recurringOnTicket) noteTicketOfRecurringAlert(row).catch(() => {});
 
   // Relecture complète (nom de l'entreprise joint, etc.) : la popup « Nouvelle alerte » des
   // écrans de supervision s'affiche avec ce qui arrive ici, avant tout rechargement.

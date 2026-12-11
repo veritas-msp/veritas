@@ -5,6 +5,15 @@
  */
 export const PATCH_NOTES = [
   {
+    version: "2.0.98",
+    date: "2026-12-12",
+    highlights: [
+      "Tickets liés à une alerte : quand l'alerte revient à la normale, une note interne est ajoutée au ticket et les techniciens assignés sont notifiés. Le ticket reste ouvert : c'est au technicien de vérifier puis de le fermer.",
+      "Liste des tickets : badge « Alerte résolue » sur les tickets ouverts dont l'alerte de supervision est revenue à la normale.",
+      "Si la même alerte revient alors que son ticket est encore ouvert, elle se rattache à ce ticket (pas de nouveau ticket) et une note « L'alerte est revenue » y est ajoutée.",
+    ],
+  },
+  {
     version: "2.0.97",
     date: "2026-12-12",
     highlights: [

@@ -61,6 +61,7 @@ export async function resolveTicketListSchema(pool, { isCommunityEdition = () =>
     hasEventsTicketId,
     hasValidationRequests,
     hasTicketTags,
+    hasSupervisionAlerts,
   ] = await Promise.all([
     columnExists(pool, "v_b_tickets", "requester_contact_id"),
     tableExists(pool, "v_b_ticket_assignees"),
@@ -74,6 +75,7 @@ export async function resolveTicketListSchema(pool, { isCommunityEdition = () =>
     columnExists(pool, "v_b_events", "ticket_id"),
     tableExists(pool, "v_b_ticket_validation_requests"),
     tableExists(pool, "v_b_ticket_tag_links"),
+    tableExists(pool, "v_b_supervision_alerts"),
   ]);
   schemaCache = {
     hasRequesterContact,
@@ -88,6 +90,7 @@ export async function resolveTicketListSchema(pool, { isCommunityEdition = () =>
     hasEventsTicketId,
     hasValidationRequests,
     hasTicketTags,
+    hasSupervisionAlerts,
     isCommunity: Boolean(isCommunityEdition()),
   };
   schemaCacheExpiresAt = now + SCHEMA_CACHE_TTL_MS;
@@ -167,6 +170,7 @@ function buildTicketListSelectSql(schema) {
     hasSalesFormData,
     hasEventsTicketId,
     hasTicketTags,
+    hasSupervisionAlerts,
   } = schema;
   const planningSelect = hasEventsTicketId
     ? `pe.id AS planning_event_id,
@@ -324,7 +328,18 @@ function buildTicketListSelectSql(schema) {
           }
           COALESCE((SELECT COUNT(*) FROM v_b_ticket_watchers w2 WHERE w2.ticket_id = t.id), 0) AS followers_count,
           ${hasTicketAssignees ? "COALESCE((SELECT COUNT(*) FROM v_b_ticket_assignees a2 WHERE a2.ticket_id = t.id), 0) AS assignees_count," : "0 AS assignees_count,"}
-          (SELECT COUNT(*) FROM v_b_ticket_comments cm WHERE cm.ticket_id = t.id) AS comments_count
+          (SELECT COUNT(*) FROM v_b_ticket_comments cm WHERE cm.ticket_id = t.id) AS comments_count,
+          ${
+            hasSupervisionAlerts
+              ? `(SELECT CASE
+                   WHEN COUNT(*) = 0 THEN NULL
+                   WHEN BOOL_OR(sa.status <> 'closed') THEN 'active'
+                   ELSE 'resolved'
+                 END
+                 FROM v_b_supervision_alerts sa
+                 WHERE sa.linked_ticket_id = t.id::text AND sa.deleted_at IS NULL) AS supervision_alert_state`
+              : "NULL AS supervision_alert_state"
+          }
          FROM v_b_tickets t
          LEFT JOIN v_b_clients c ON c.id = t.client_id
          LEFT JOIN v_b_users req_u ON req_u.id = t.requester_user_id
