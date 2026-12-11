@@ -128,6 +128,16 @@ export default function MonitoringCenterPage({
   const [maintenanceOpen, setMaintenanceOpen] = useState(false);
   const [undoHolds, setUndoHolds] = useState([]);
   const [historyDrawerOpen, setHistoryDrawerOpen] = useState(false);
+  // Le volet reste monté le temps de son animation de fermeture.
+  const [historyDrawerRendered, setHistoryDrawerRendered] = useState(false);
+  useEffect(() => {
+    if (historyDrawerOpen) {
+      setHistoryDrawerRendered(true);
+      return undefined;
+    }
+    const timer = setTimeout(() => setHistoryDrawerRendered(false), 260);
+    return () => clearTimeout(timer);
+  }, [historyDrawerOpen]);
   const [historyDrawerSearch, setHistoryDrawerSearch] = useState("");
   const [historyDrawerStatus, setHistoryDrawerStatus] = useState("all");
   const [historyDrawerTrash, setHistoryDrawerTrash] = useState(false);
@@ -1682,9 +1692,11 @@ export default function MonitoringCenterPage({
           setMaintenanceItem(null);
         }}
       />
-      {historyDrawerOpen && typeof document !== "undefined"
+      {(historyDrawerOpen || historyDrawerRendered) && typeof document !== "undefined"
         ? createPortal(
-            <div className={styles.historyDrawerRoot}>
+            <div
+              className={`${styles.historyDrawerRoot} ${historyDrawerOpen ? "" : styles.historyDrawerClosing}`.trim()}
+            >
               <button
                 type="button"
                 className={styles.historyDrawerOverlay}

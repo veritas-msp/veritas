@@ -5,6 +5,13 @@
  */
 export const PATCH_NOTES = [
   {
+    version: "2.0.95",
+    date: "2026-12-12",
+    highlights: [
+      "Centre de supervision : le volet Historique d'une alerte glisse depuis la droite à l'ouverture et repart de la même façon à la fermeture.",
+    ],
+  },
+  {
     version: "2.0.94",
     date: "2026-12-12",
     highlights: [
