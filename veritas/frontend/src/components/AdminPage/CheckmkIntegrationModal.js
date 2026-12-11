@@ -585,13 +585,22 @@ export default function CheckmkIntegrationModal({
               ) : null}
             </h5>
             <ul className={checkmkStyles.failureList}>
-              {failures.map((f, index) => (
-                <li key={`${f.equipmentId || f.hostName}-${index}`}>
-                  <strong>{f.hostName || "?"}</strong>
-                  {f.family ? <span className={lot1Styles.muted}> · {f.family}</span> : null}
-                  <code>{f.error || "—"}</code>
-                </li>
-              ))}
+              {failures.map((f, index) => {
+                const cause = f.code ? lg.failureCauses?.[f.code] : null;
+                return (
+                  <li key={`${f.equipmentId || f.hostName}-${index}`}>
+                    <strong>{f.hostName || "?"}</strong>
+                    {f.family ? <span className={lot1Styles.muted}> · {f.family}</span> : null}
+                    {cause ? (
+                      <span className={checkmkStyles.failureCause}>
+                        <span className={checkmkStyles.failureCauseLabel}>{cause.label}</span>
+                        {cause.fix}
+                      </span>
+                    ) : null}
+                    <code>{f.error || "—"}</code>
+                  </li>
+                );
+              })}
             </ul>
           </>
         ) : (

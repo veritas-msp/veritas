@@ -98,6 +98,32 @@ const COPY = {
       failuresTitle: "Hôtes en échec",
       failuresCapped: (shown, total) => `${shown} premiers sur ${total}`,
       noFailure: "Aucun échec.",
+      failureCauses: {
+        host_not_found: {
+          label: "Hôte introuvable dans Checkmk",
+          fix: "Il a été renommé, supprimé ou déplacé sur un autre site. Corrigez le nom d'hôte de l'équipement dans l'onglet Mapping, ou retirez son mapping.",
+        },
+        not_mapped: {
+          label: "Équipement plus relié",
+          fix: "L'équipement a été supprimé, changé de client ou démappé. Refaites son mapping ou retirez-le.",
+        },
+        checkmk_timeout: {
+          label: "Checkmk trop lent",
+          fix: "Checkmk n'a pas répondu à temps. Si c'est toujours le même hôte, il a sans doute beaucoup de services.",
+        },
+        host_timeout: {
+          label: "Délai dépassé",
+          fix: "La synchronisation de cet hôte a pris plus de 2 minutes. Si ça se répète, il a sans doute beaucoup de services.",
+        },
+        checkmk_unreachable: {
+          label: "Checkmk injoignable",
+          fix: "Veritas n'arrive pas à joindre Checkmk : vérifiez l'URL et la connexion dans l'onglet Connexion.",
+        },
+        checkmk_error: {
+          label: "Erreur renvoyée par Checkmk",
+          fix: "Checkmk a refusé la demande : vérifiez les droits du compte de l'onglet Connexion.",
+        },
+      },
       surveillanceSuspended: "Surveillance suspendue pendant cette synchro.",
       running: "En cours…",
       received: "Reçu",
@@ -250,6 +276,32 @@ const COPY = {
       failuresTitle: "Failed hosts",
       failuresCapped: (shown, total) => `first ${shown} of ${total}`,
       noFailure: "No failure.",
+      failureCauses: {
+        host_not_found: {
+          label: "Host not found in Checkmk",
+          fix: "It was renamed, deleted or moved to another site. Fix the equipment's host name in the Mapping tab, or remove its mapping.",
+        },
+        not_mapped: {
+          label: "Equipment no longer linked",
+          fix: "The equipment was deleted, moved to another client or unmapped. Map it again or remove it.",
+        },
+        checkmk_timeout: {
+          label: "Checkmk too slow",
+          fix: "Checkmk did not answer in time. If it is always the same host, it probably has many services.",
+        },
+        host_timeout: {
+          label: "Timed out",
+          fix: "Syncing this host took more than 2 minutes. If it happens again, it probably has many services.",
+        },
+        checkmk_unreachable: {
+          label: "Checkmk unreachable",
+          fix: "Veritas cannot reach Checkmk: check the URL and connection in the Connection tab.",
+        },
+        checkmk_error: {
+          label: "Error returned by Checkmk",
+          fix: "Checkmk refused the request: check the permissions of the account in the Connection tab.",
+        },
+      },
       surveillanceSuspended: "Monitoring was suspended during this sync.",
       running: "Running…",
       received: "Received",

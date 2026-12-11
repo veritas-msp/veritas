@@ -851,7 +851,68 @@ function resolveInternalAuthHeaders(req) {
   return headers;
 }
 
-async function internalCheckMKGet(req, path, query = {}, { timeoutMs = 25000 } = {}) {
+/**
+ * A failed sync of one host, with a code the admin logs turn into a cause and a fix:
+ * host_not_found, checkmk_timeout, checkmk_unreachable, checkmk_error, not_mapped.
+ */
+export class CheckmkSyncError extends Error {
+  constructor(code, message) {
+    super(message);
+    this.name = "CheckmkSyncError";
+    this.code = code;
+  }
+}
+
+/** Error for a failed host or services fetch, from what internalCheckMKGet recorded. */
+export function fetchFailureError(what, failure) {
+  if (failure?.status === 404) {
+    return new CheckmkSyncError(
+      "host_not_found",
+      `Host not found in CheckMK (${what}): renamed, deleted or on another site.`,
+    );
+  }
+  if (failure?.timeout) {
+    return new CheckmkSyncError(
+      "checkmk_timeout",
+      `CheckMK did not answer within ${Math.round(failure.timeoutMs / 1000)} s (${what}).`,
+    );
+  }
+  if (failure?.network) {
+    return new CheckmkSyncError(
+      "checkmk_unreachable",
+      `CheckMK unreachable (${what}): ${failure.message}`,
+    );
+  }
+  const detail = failure?.status
+    ? `HTTP ${failure.status}${failure.message ? ` - ${failure.message}` : ""}`
+    : "no data";
+  return new CheckmkSyncError("checkmk_error", `CheckMK error (${what}): ${detail}`);
+}
+
+/** Short reason from an API error body ({ error, details } or text). */
+function errorBodySummary(text) {
+  try {
+    const body = JSON.parse(text);
+    return [body?.error, body?.details].filter(Boolean).join(": ").slice(0, 200);
+  } catch {
+    return String(text || "").slice(0, 200);
+  }
+}
+
+/**
+ * GET on the Veritas CheckMK API. Returns null on failure; `failure`, when given, receives
+ * why (status, timeout, network error) so the caller can explain it.
+ * @param {any} req
+ * @param {string} path
+ * @param {Record<string, unknown>} [query]
+ * @param {{ timeoutMs?: number, failure?: Record<string, unknown> | null }} [options]
+ */
+export async function internalCheckMKGet(
+  req,
+  path,
+  query = {},
+  { timeoutMs = 25000, failure = null } = {},
+) {
   const url = new URL(`${INTERNAL_BASE}/api/checkmk${path}`);
   for (const [k, v] of Object.entries(query)) {
     if (v != null && v !== "") url.searchParams.set(k, String(v));
@@ -866,15 +927,18 @@ async function internalCheckMKGet(req, path, query = {}, { timeoutMs = 25000 } =
     if (!res.ok) {
       const text = await res.text().catch(() => "");
       console.warn(`[checkmk equipment-sync] ${path} → ${res.status}: ${text.slice(0, 150)}`);
+      if (failure) Object.assign(failure, { status: res.status, message: errorBodySummary(text) });
       return null;
     }
     return res.json();
   } catch (err) {
     if (err?.name === "AbortError") {
       console.warn(`[checkmk equipment-sync] ${path} → timeout after ${timeoutMs}ms`);
+      if (failure) Object.assign(failure, { timeout: true, timeoutMs });
       return null;
     }
     console.warn(`[checkmk equipment-sync] ${path} → ${err?.message || err}`);
+    if (failure) Object.assign(failure, { network: true, message: err?.message || String(err) });
     return null;
   } finally {
     clearTimeout(timer);
@@ -1008,20 +1072,21 @@ async function fetchAndMergeCheckMKData(
   // Fleet / supervision center: live status only (services + host). Keep historical
   // events/availability from previous syncs — those are for reports, not alert queue.
   if (fleetMode) {
+    const servicesFailure = {};
+    const hostFailure = {};
     const [services, hostDetails] = await Promise.all([
       internalCheckMKGet(req, `/services/${encodeURIComponent(hostName)}`, queryBase, {
         timeoutMs: 20000,
+        failure: servicesFailure,
       }),
       internalCheckMKGet(req, `/host/${encodeURIComponent(hostName)}`, queryBase, {
         timeoutMs: 20000,
+        failure: hostFailure,
       }),
     ]);
-    if (!services) {
-      throw new Error("CheckMK services refresh failed. Verify API connectivity and host mapping.");
-    }
-    if (!hostDetails) {
-      throw new Error("CheckMK host refresh failed. Verify API connectivity and host mapping.");
-    }
+    // The host answer comes first: an unknown host also makes the services call fail.
+    if (!hostDetails) throw fetchFailureError("host", hostFailure);
+    if (!services) throw fetchFailureError("services", servicesFailure);
     const prev = existingMonitoringData || {};
     return {
       monitoringData: {
@@ -1036,6 +1101,8 @@ async function fetchAndMergeCheckMKData(
     };
   }
 
+  const servicesFailure = {};
+  const hostFailure = {};
   const [
     services,
     events,
@@ -1046,17 +1113,24 @@ async function fetchAndMergeCheckMKData(
     avail3m,
     avail1y,
   ] = await Promise.all([
-    internalCheckMKGet(req, `/services/${encodeURIComponent(hostName)}`, {
-      ...queryBase,
-      start_time: eventsStartTime.toISOString(),
-      end_time: eventsEndTime.toISOString(),
-    }),
+    internalCheckMKGet(
+      req,
+      `/services/${encodeURIComponent(hostName)}`,
+      {
+        ...queryBase,
+        start_time: eventsStartTime.toISOString(),
+        end_time: eventsEndTime.toISOString(),
+      },
+      { failure: servicesFailure },
+    ),
     internalCheckMKGet(req, `/events-period/${encodeURIComponent(hostName)}`, {
       ...queryBase,
       start_time: eventsStartTime.toISOString(),
       end_time: eventsEndTime.toISOString(),
     }),
-    internalCheckMKGet(req, `/host/${encodeURIComponent(hostName)}`, queryBase),
+    internalCheckMKGet(req, `/host/${encodeURIComponent(hostName)}`, queryBase, {
+      failure: hostFailure,
+    }),
     internalCheckMKGet(req, `/host-events/${encodeURIComponent(hostName)}`, {
       ...queryBase,
       start_time: eventsStartTime.toISOString(),
@@ -1108,12 +1182,8 @@ async function fetchAndMergeCheckMKData(
     })(),
   ]);
 
-  if (fullRefresh && !services) {
-    throw new Error("CheckMK services refresh failed. Verify API connectivity and host mapping.");
-  }
-  if (fullRefresh && !hostDetails) {
-    throw new Error("CheckMK host refresh failed. Verify API connectivity and host mapping.");
-  }
+  if (fullRefresh && !hostDetails) throw fetchFailureError("host", hostFailure);
+  if (fullRefresh && !services) throw fetchFailureError("services", servicesFailure);
 
   const prev = existingMonitoringData || {};
   const incomingEvents = Array.isArray(events?.events) ? events.events : [];
@@ -1223,7 +1293,10 @@ export async function runEquipmentMonitoringSync(
   }
   const isMapped = await verifyEquipmentMapping(equipmentId, clientId, family, hostName);
   if (!isMapped) {
-    throw new Error("Equipment not found or not mapped to this CheckMK host.");
+    throw new CheckmkSyncError(
+      "not_mapped",
+      "Equipment not found or not mapped to this CheckMK host.",
+    );
   }
   const existing = await getStoredMonitoring(equipmentId);
   const mkSettings = mkSettingsArg || (await getCheckmkMonitoringSettings());

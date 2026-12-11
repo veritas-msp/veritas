@@ -39,7 +39,12 @@ function withTimeout(promise, ms, label) {
     promise,
     new Promise((_, reject) => {
       timer = setTimeout(
-        () => reject(new Error(`${label} : délai dépassé (${Math.round(ms / 1000)} s)`)),
+        () =>
+          reject(
+            Object.assign(new Error(`${label}: timed out after ${Math.round(ms / 1000)} s`), {
+              code: "host_timeout",
+            }),
+          ),
         ms,
       );
     }),
@@ -321,6 +326,7 @@ async function executeCheckmkFleetSyncBody({
             hostName: target.hostName,
             family: target.family,
             error: err?.message || String(err),
+            code: typeof err?.code === "string" ? err.code : null,
           });
         }
       } finally {

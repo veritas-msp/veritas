@@ -5,6 +5,13 @@
  */
 export const PATCH_NOTES = [
   {
+    version: "2.0.76",
+    date: "2026-12-11",
+    highlights: [
+      "Checkmk › Logs › Synchronisations : chaque hôte en échec affiche sa cause en clair (hôte introuvable, équipement plus relié, Checkmk lent ou injoignable, erreur Checkmk) et la correction à faire.",
+    ],
+  },
+  {
     version: "2.0.75",
     date: "2026-12-11",
     highlights: [

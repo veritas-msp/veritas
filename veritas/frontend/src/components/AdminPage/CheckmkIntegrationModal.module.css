@@ -397,6 +397,22 @@
   overflow-wrap: anywhere;
 }
 
+/* Cause d'un échec, en clair, avec la correction à faire. */
+.failureCause {
+  flex-basis: 100%;
+  color: var(--msp-text, #1f2937);
+  line-height: 1.4;
+}
+
+.failureCauseLabel {
+  font-weight: 600;
+  margin-right: 0.35rem;
+}
+
+.failureCauseLabel::after {
+  content: " :";
+}
+
 /* Logs : synchronisations ou appels webhook. */
 .logsTabs {
   display: inline-flex;
