@@ -87,6 +87,8 @@ const COPY = {
       period_6: "6 h",
       period_24: "24 h",
       period_168: "7 j",
+      moreMeasures: "Afficher les {count} autres mesures",
+      fewerMeasures: "Réduire la liste",
     },
     maintenance: {
       title: "En pause",
@@ -225,6 +227,8 @@ const COPY = {
       period_6: "6 h",
       period_24: "24 h",
       period_168: "7 d",
+      moreMeasures: "Show {count} more measurements",
+      fewerMeasures: "Show fewer",
     },
     maintenance: { title: "Paused", close: "Close" },
     rulesLink: "Alert rules",

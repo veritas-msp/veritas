@@ -15,6 +15,7 @@ import { interpolate } from "../../i18n/translate";
 import styles from "./SupervisionAlertMetrics.module.css";
 
 const PERIODS = [1, 6, 24, 168];
+const MEASURES_SHOWN = 8;
 const TECHNICAL =
   /^(execution_time|user_time|system_time|children_user_time|children_system_time|cmk_time_\w+)$/;
 
@@ -247,6 +248,7 @@ function MetricChart({ series, current, hours, localeTag, d }) {
  */
 export default function SupervisionAlertMetrics({ hostName, serviceName, localeTag, d }) {
   const [hours, setHours] = useState(24);
+  const [allMeasures, setAllMeasures] = useState(false);
   const [state, setState] = useState({ loading: true, data: null, error: null });
 
   useEffect(() => {
@@ -267,6 +269,15 @@ export default function SupervisionAlertMetrics({ hostName, serviceName, localeT
   const { loading, data, error } = state;
   const metrics = (data?.metrics || []).filter((m) => !TECHNICAL.test(m.name));
   const byName = new Map(metrics.map((m) => [m.name, m]));
+  // Graphed metrics and those with a threshold or a ceiling first, then the rest.
+  const graphedNames = new Set((data?.history || []).map((h) => h.metric));
+  const rank = (m) =>
+    (graphedNames.has(m.name) ? 0 : 2) + (m.warn !== null || m.crit !== null || m.max ? 0 : 1);
+  const ordered = metrics
+    .map((m, index) => ({ m, index }))
+    .sort((a, b) => rank(a.m) - rank(b.m) || a.index - b.index)
+    .map(({ m }) => m);
+  const shown = allMeasures ? ordered : ordered.slice(0, MEASURES_SHOWN);
 
   return (
     <>
@@ -308,7 +319,7 @@ export default function SupervisionAlertMetrics({ hostName, serviceName, localeT
         <section className={styles.section}>
           <h3>{d.measures}</h3>
           <ul className={styles.measures}>
-            {metrics.map((m) => {
+            {shown.map((m) => {
               const percent = gaugePercent(m);
               const level = levelOf(m);
               return (
@@ -329,6 +340,13 @@ export default function SupervisionAlertMetrics({ hostName, serviceName, localeT
               );
             })}
           </ul>
+          {ordered.length > MEASURES_SHOWN ? (
+            <button type="button" className={styles.more} onClick={() => setAllMeasures((v) => !v)}>
+              {allMeasures
+                ? d.fewerMeasures
+                : interpolate(d.moreMeasures, { count: String(ordered.length - MEASURES_SHOWN) })}
+            </button>
+          ) : null}
         </section>
       ) : null}
 

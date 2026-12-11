@@ -193,3 +193,19 @@
   font-size: 0.78rem;
   color: var(--msp-muted, #5c6b82);
 }
+
+.more {
+  align-self: flex-start;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--msp-accent, #2b5fab);
+  font: inherit;
+  font-size: 0.76rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.more:hover {
+  text-decoration: underline;
+}

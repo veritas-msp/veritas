@@ -5,6 +5,13 @@
  */
 export const PATCH_NOTES = [
   {
+    version: "2.0.84",
+    date: "2026-12-11",
+    highlights: [
+      "Volet d'alerte : les 8 mesures les plus utiles d'abord (celles du graphique et celles avec un seuil), les autres derrière « Afficher les autres mesures ».",
+    ],
+  },
+  {
     version: "2.0.83",
     date: "2026-12-11",
     highlights: [
