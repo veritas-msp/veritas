@@ -5,6 +5,14 @@
  */
 export const PATCH_NOTES = [
   {
+    version: "2.0.94",
+    date: "2026-12-12",
+    highlights: [
+      "Rapports : nouveau « Rapport de parc », proposé en premier. Choisissez une entreprise, cochez les matériels (par famille, avec filtre) et Veritas génère l'inventaire : aperçu, PDF, envoi par e-mail et enregistrement dans la bibliothèque et le coffre-fort.",
+      "Centre de supervision : le volet Historique est plus large et aéré ; le tableau tient dans le volet sans couper la colonne de droite.",
+    ],
+  },
+  {
     version: "2.0.93",
     date: "2026-12-12",
     highlights: [

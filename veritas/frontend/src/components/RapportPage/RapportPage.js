@@ -14,6 +14,7 @@ import ReportCreateWizard from "./RapportCreateWizard";
 import ReportBuilderPlaceholder from "./RapportBuilderPlaceholder";
 import SupervisionPeriodGate from "./SupervisionPeriodGate";
 import CustomReportBuilder from "./custom/CustomReportBuilder";
+import ParcReportBuilder from "./parc/ParcReportBuilder";
 import { getCustomReportCopy } from "./custom/customReportI18n";
 import {
   CUSTOM_REPORT_TYPE,
@@ -566,6 +567,35 @@ export default function ReportPage({
               : null,
             documentId: doc.id,
             initialData: doc.data?.custom?.values || null,
+            documentName: doc.name || "",
+            vaultFileId: doc.config?.vaultFileId || null,
+            visibleToClient: Boolean(doc.config?.visibleToClient),
+          });
+          setCreateWizardStep("type");
+          return;
+        }
+
+        if (typeId === REPORT_TYPE_IDS.RAPPORT_PARC) {
+          const parcType = reportTypes.find((entry) => entry.id === typeId);
+          const parcClientId = getDocumentClientId(doc);
+          const parcClient =
+            clients.find(
+              (entry) =>
+                String(entry.id) === String(parcClientId) ||
+                String(entry.uuid) === String(parcClientId),
+            ) ||
+            (parcClientId
+              ? { id: parcClientId, name: doc.client_name || doc.config?.client?.name || "" }
+              : null);
+          if (!parcType || !parcClient) {
+            toast.error("Client du rapport introuvable.");
+            return;
+          }
+          setDraftReport({
+            type: parcType,
+            client: parcClient,
+            documentId: doc.id,
+            initialData: doc.data?.parc || null,
             documentName: doc.name || "",
             vaultFileId: doc.config?.vaultFileId || null,
             visibleToClient: Boolean(doc.config?.visibleToClient),
@@ -1600,6 +1630,7 @@ export default function ReportPage({
   const isSupervisionBuilder = isSupervisionReportBuilderType(builderType) && builderClient;
   const isDraftWizard = Boolean(draftReport);
   const isCustomDraft = isDraftWizard && draftReport?.type?.kind === "custom";
+  const isParcDraft = isDraftWizard && draftReport?.type?.id === REPORT_TYPE_IDS.RAPPORT_PARC;
   const isSupervisionDraft =
     isDraftWizard && draftReport?.type?.id === REPORT_TYPE_IDS.SUPERVISION_ETAT;
   const builderCommentsPane = showBuilderCommentsPane ? (
@@ -1771,6 +1802,19 @@ export default function ReportPage({
             template={draftReport.template || draftReport.type.template}
             client={draftReport.client}
             initialValues={draftReport.initialData}
+            documentId={draftReport.documentId}
+            documentName={draftReport.documentName}
+            initialVaultFileId={draftReport.vaultFileId || null}
+            initialVisibleToClient={Boolean(draftReport.visibleToClient)}
+            onSaved={() => setSavedDocsRefreshKey((k) => k + 1)}
+            onBack={handleBackFromDraftReport}
+          />
+        ) : isParcDraft ? (
+          <ParcReportBuilder
+            key={`parc-${draftReport.client?.id}-${draftReport.documentId || "new"}`}
+            copy={pageCopy}
+            client={draftReport.client}
+            initialData={draftReport.initialData}
             documentId={draftReport.documentId}
             documentName={draftReport.documentName}
             initialVaultFileId={draftReport.vaultFileId || null}

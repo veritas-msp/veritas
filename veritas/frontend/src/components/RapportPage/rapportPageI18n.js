@@ -2,6 +2,7 @@ import { interpolate, normalizeLocale, pickLocaleMessages } from "../../i18n/tra
 import { REPORT_TYPE_DEFS } from "./reportTypeConstants";
 const WIZARD_STEPS = {
   supervisionEtat: ["Solutions", "Récapitulatif", "Synthèse"],
+  rapportParc: ["Matériels", "Validation"],
   intervention: ["Contexte", "Opérations", "Matériel", "Remarques", "Signatures", "Validation"],
   cahierRecette: ["Périmètre projet", "Solutions & matériel", "Fonctionnement", "Recette"],
   activiteMensuelle: ["Période", "Tickets", "SLA", "Synthèse"],
@@ -10,6 +11,7 @@ const WIZARD_STEPS = {
 };
 const WIZARD_STEPS_EN = {
   supervisionEtat: ["Solutions", "Recap", "Summary"],
+  rapportParc: ["Devices", "Validation"],
   intervention: ["Context", "Operations", "Equipment", "Remarks", "Signatures", "Sign-off"],
   cahierRecette: ["Project scope", "Solutions & hardware", "Operation", "Acceptance"],
   activiteMensuelle: ["Period", "Tickets", "SLA", "Summary"],
@@ -18,6 +20,7 @@ const WIZARD_STEPS_EN = {
 };
 const WIZARD_STEPS_DE = {
   supervisionEtat: ["Lösungen", "Zusammenfassung", "Synthese"],
+  rapportParc: ["Geräte", "Validation"],
   intervention: ["Kontext", "Vorgänge", "Material", "Bemerkungen", "Unterschriften", "Freigabe"],
   cahierRecette: ["Projektumfang", "Lösungen & Hardware", "Betrieb", "Abnahme"],
   activiteMensuelle: ["Zeitraum", "Tickets", "SLA", "Zusammenfassung"],
@@ -26,6 +29,7 @@ const WIZARD_STEPS_DE = {
 };
 const WIZARD_STEPS_IT = {
   supervisionEtat: ["Soluzioni", "Riepilogo", "Sintesi"],
+  rapportParc: ["Dispositivi", "Validation"],
   intervention: ["Contesto", "Operazioni", "Materiale", "Osservazioni", "Firme", "Validazione"],
   cahierRecette: ["Perimetro progetto", "Soluzioni & hardware", "Funzionamento", "Collaudo"],
   activiteMensuelle: ["Periodo", "Ticket", "SLA", "Sintesi"],
@@ -34,6 +38,7 @@ const WIZARD_STEPS_IT = {
 };
 const WIZARD_STEPS_ES = {
   supervisionEtat: ["Soluciones", "Resumen", "Síntesis"],
+  rapportParc: ["Equipos", "Validation"],
   intervention: ["Contexto", "Operaciones", "Material", "Observaciones", "Firmas", "Validación"],
   cahierRecette: ["Alcance del proyecto", "Soluciones y hardware", "Funcionamiento", "Recette"],
   activiteMensuelle: ["Periodo", "Tickets", "SLA", "Síntesis"],
@@ -121,6 +126,11 @@ const RAPPORT_PAGE = {
       getClientLabel: (id) => `Client #${id}`,
     },
     reportTypes: {
+      rapportParc: {
+        title: "Rapport de parc",
+        description:
+          "Choisissez une entreprise, cochez les matériels : Veritas génère l'inventaire en PDF.",
+      },
       supervisionEtat: {
         title: "État de supervision",
         description:
@@ -356,6 +366,10 @@ const RAPPORT_PAGE = {
       getClientLabel: (id) => `Client #${id}`,
     },
     reportTypes: {
+      rapportParc: {
+        title: "Fleet report",
+        description: "Pick a company, tick the devices: Veritas builds the inventory as a PDF.",
+      },
       supervisionEtat: {
         title: "Monitoring snapshot",
         description:
@@ -584,6 +598,10 @@ const RAPPORT_PAGE = {
       getClientLabel: (id) => `Kunde #${id}`,
     },
     reportTypes: {
+      rapportParc: {
+        title: "Bestandsbericht",
+        description: "Unternehmen wählen, Geräte ankreuzen: Veritas erstellt das Inventar als PDF.",
+      },
       supervisionEtat: {
         title: "Supervisionsstatus",
         description:
@@ -817,6 +835,11 @@ const RAPPORT_PAGE = {
       getClientLabel: (id) => `Cliente #${id}`,
     },
     reportTypes: {
+      rapportParc: {
+        title: "Report del parco",
+        description:
+          "Scegli un'azienda, seleziona i dispositivi: Veritas genera l'inventario in PDF.",
+      },
       supervisionEtat: {
         title: "Stato di supervisione",
         description:
@@ -1047,6 +1070,10 @@ const RAPPORT_PAGE = {
       getClientLabel: (id) => `Cliente #${id}`,
     },
     reportTypes: {
+      rapportParc: {
+        title: "Informe de parque",
+        description: "Elija una empresa, marque los equipos: Veritas genera el inventario en PDF.",
+      },
       supervisionEtat: {
         title: "Estado de supervisión",
         description:
@@ -1305,6 +1332,7 @@ export function getReportTypeLabel(pageCopy, rawType, doc = null) {
   const normalized = String(rawType || "")
     .trim()
     .toLowerCase();
+  if (normalized === "rapport-parc") return pageCopy.reportTypes.rapportParc?.title || rawType;
   if (normalized.includes("intervention")) return pageCopy.reportTypes.intervention.title;
   if (normalized.includes("recette")) return pageCopy.reportTypes.cahierRecette.title;
   if (

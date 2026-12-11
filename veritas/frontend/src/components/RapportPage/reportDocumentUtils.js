@@ -41,6 +41,7 @@ export function resolveReportTypeIdFromDocument(doc) {
     .toLowerCase();
 
   if (raw === CUSTOM_REPORT_TYPE || data.custom || config.templateId) return CUSTOM_REPORT_TYPE;
+  if (raw === REPORT_TYPE_IDS.RAPPORT_PARC || data.parc) return REPORT_TYPE_IDS.RAPPORT_PARC;
   if (raw === REPORT_TYPE_IDS.INTERVENTION || raw.includes("intervention")) {
     return REPORT_TYPE_IDS.INTERVENTION;
   }

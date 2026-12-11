@@ -4,6 +4,7 @@ export const REPORT_TYPE_IDS = {
   CAHIER_RECETTE: "cahier-recette",
   ACTIVITE_MENSUELLE: "activite-mensuelle",
   INVENTAIRE_PARC: "inventaire-parc",
+  RAPPORT_PARC: "rapport-parc",
   AUDIT: "audit",
   /** @deprecated alias — préférer AUDIT */
   AUDIT_SECURITE: "audit",
@@ -14,6 +15,12 @@ export const REPORT_TYPE_IDS = {
 // (Administration › Rapports › Modèles). Intervention, audit, cahier de recette, etc. ont
 // été retirés : leurs identifiants restent connus pour reconnaître les anciens documents.
 export const REPORT_TYPE_DEFS = [
+  {
+    id: REPORT_TYPE_IDS.RAPPORT_PARC,
+    icon: "mdi:clipboard-list-outline",
+    key: "rapportParc",
+    kind: "native",
+  },
   {
     id: REPORT_TYPE_IDS.SUPERVISION_ETAT,
     icon: "mdi:radar",
@@ -39,6 +46,7 @@ export function normalizeReportTypeId(rawType) {
   if (value === "monitoring" || value.includes("monitoring")) {
     return REPORT_TYPE_IDS.SUPERVISION_ETAT;
   }
+  if (value === REPORT_TYPE_IDS.RAPPORT_PARC) return REPORT_TYPE_IDS.RAPPORT_PARC;
   if (value.includes("intervention")) return REPORT_TYPE_IDS.INTERVENTION;
   if (value.includes("recette")) return REPORT_TYPE_IDS.CAHIER_RECETTE;
   if (value.includes("audit")) return REPORT_TYPE_IDS.AUDIT;
