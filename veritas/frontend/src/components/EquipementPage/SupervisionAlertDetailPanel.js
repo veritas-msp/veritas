@@ -9,6 +9,7 @@ import {
   runPrimaryAction,
 } from "./supervisionAlertActions";
 import { isHandledBy } from "./supervisionViews";
+import SupervisionAlertMetrics from "./SupervisionAlertMetrics";
 import styles from "./SupervisionAlertDetailPanel.module.css";
 
 function formatDate(value, localeTag) {
@@ -169,6 +170,16 @@ export default function SupervisionAlertDetailPanel({
           <h3>{d.output}</h3>
           <pre className={styles.output}>{item.pluginOutput}</pre>
         </section>
+      ) : null}
+
+      {item.hostName && item.serviceName ? (
+        <SupervisionAlertMetrics
+          key={`${item.hostName}|${item.serviceName}`}
+          hostName={item.hostName}
+          serviceName={item.serviceName}
+          localeTag={localeTag}
+          d={d}
+        />
       ) : null}
 
       <section className={styles.section}>

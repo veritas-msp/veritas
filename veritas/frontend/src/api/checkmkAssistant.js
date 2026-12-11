@@ -80,3 +80,12 @@ export function applyCheckmkMapping({ clientId, family, equipmentId, hostName, s
     checkmk_service_name: null,
   });
 }
+
+/** Live state, measurements and metric history of one Checkmk service (alert panel). */
+export async function fetchCheckmkServiceInsight({ host, service, hours = 24 }) {
+  const params = new URLSearchParams({ host, service, hours: String(hours) });
+  const response = await fetch(`${API_BASE_URL}/checkmk/service-insight?${params}`, {
+    credentials: "include",
+  });
+  return handleResponse(response);
+}

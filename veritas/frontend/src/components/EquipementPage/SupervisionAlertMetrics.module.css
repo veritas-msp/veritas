@@ -1,0 +1,195 @@
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--msp-border-light, #dbe3ee);
+}
+
+.section h3 {
+  margin: 0;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--msp-muted, #5c6b82);
+}
+
+.sectionHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.periods {
+  display: inline-flex;
+  padding: 2px;
+  border: 1px solid var(--msp-border, #dbe3ee);
+  border-radius: 8px;
+  background: var(--msp-surface-2, #f5f8fc);
+}
+
+.period {
+  padding: 0.15rem 0.5rem;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: var(--msp-muted, #5c6b82);
+  font: inherit;
+  font-size: 0.72rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.period:hover {
+  color: var(--msp-text, #0f1c2e);
+}
+
+.periodActive {
+  background: var(--msp-surface, #fff);
+  color: var(--msp-text, #0f1c2e);
+  box-shadow: 0 1px 2px rgb(15 28 46 / 12%);
+}
+
+.charts {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  transition: opacity 0.15s ease;
+}
+
+.loading {
+  opacity: 0.55;
+}
+
+.chartCard {
+  padding: 0.6rem 0.65rem 0.5rem;
+  border: 1px solid var(--msp-border-light, #dbe3ee);
+  border-radius: 10px;
+  background: var(--msp-surface-2, #f5f8fc);
+}
+
+.chartHead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.2rem;
+}
+
+.chartLabel {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--msp-text, #0f1c2e);
+}
+
+.chartValue {
+  font-size: 0.95rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.chart {
+  margin: 0 -0.2rem;
+}
+
+.thresholds {
+  margin: 0.25rem 0 0;
+  font-size: 0.7rem;
+  color: var(--msp-muted, #5c6b82);
+}
+
+.level_ok {
+  color: var(--msp-text, #0f1c2e);
+}
+
+.level_warn {
+  color: light-dark(#b45309, #fcd34d);
+}
+
+.level_crit {
+  color: light-dark(#b91c1c, #fca5a5);
+}
+
+.measures {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.measures li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: 0.75rem;
+  row-gap: 0.2rem;
+  padding: 0.35rem 0;
+  border-bottom: 1px solid var(--msp-border-light, #dbe3ee);
+}
+
+.measures li:last-child {
+  border-bottom: 0;
+}
+
+.measureLabel {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.78rem;
+  color: var(--msp-muted, #5c6b82);
+}
+
+.measureValue {
+  font-size: 0.8rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.gauge {
+  grid-column: 1 / -1;
+  height: 4px;
+  border-radius: 999px;
+  background: var(--msp-border-light, #dbe3ee);
+  overflow: hidden;
+}
+
+.gaugeFill {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--msp-accent, #2b5fab);
+}
+
+.gauge_warn {
+  background: #d97706;
+}
+
+.gauge_crit {
+  background: #dc2626;
+}
+
+.longOutput {
+  margin: 0;
+  max-height: 12rem;
+  overflow: auto;
+  padding: 0.55rem 0.65rem;
+  border-radius: 8px;
+  background: var(--msp-surface-2, #f5f8fc);
+  color: var(--msp-text, #0f1c2e);
+  font-family: ui-monospace, "Cascadia Mono", Consolas, monospace;
+  font-size: 0.72rem;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.muted {
+  margin: 0;
+  font-size: 0.78rem;
+  color: var(--msp-muted, #5c6b82);
+}

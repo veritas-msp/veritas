@@ -5,6 +5,14 @@
  */
 export const PATCH_NOTES = [
   {
+    version: "2.0.83",
+    date: "2026-12-11",
+    highlights: [
+      "Centre de supervision : le volet d'une alerte Checkmk affiche maintenant l'évolution des mesures du service (1 h, 6 h, 24 h ou 7 jours) avec les seuils d'alerte et critique en pointillés.",
+      "Le même volet liste toutes les mesures actuelles avec leur jauge (mémoire, disque, CPU…), et les détails complets renvoyés par Checkmk.",
+    ],
+  },
+  {
     version: "2.0.82",
     date: "2026-12-11",
     highlights: [
