@@ -5,6 +5,22 @@
  */
 export const PATCH_NOTES = [
   {
+    version: "2.0.77",
+    date: "2026-12-11",
+    highlights: [
+      "Collecte mail : nouveaux types de collecteur Microsoft 365, Google Workspace / Gmail, webhook HTTP et e-mail entrant poussé (SendGrid, Mailgun, Postmark, Brevo), en plus d'IMAP.",
+      "Tickets e-mail : la réponse publique d'un agent part par e-mail au client ; sa réponse revient dans le même ticket (texte cité retiré) et rouvre le ticket en attente.",
+      "Collecte mail › Filtrage : expéditeurs bloqués et autorisés, par adresse ou par domaine. Les messages d'expéditeurs bloqués ne créent plus de ticket.",
+      "Collecte mail › Quarantaine : réponses automatiques, échecs de remise, no-reply, newsletters et boucles sont retenus avec leur raison ; un clic crée le ticket, autorise ou bloque l'expéditeur.",
+      "Fin des boucles entre répondeurs : accusés de réception reconnus par leur objet, même objet répété arrêté, et un seul accusé de réception par adresse et par heure.",
+      "Ticket : « Bloquer l'expéditeur » (adresse ou domaine, quarantaine ou rejet, option spam) remplace « Ajouter aux exclusions ».",
+      "Sécurité : la configuration des collecteurs est réservée aux droits d'administration et leurs mots de passe ou clés ne sont plus jamais renvoyés au navigateur.",
+      "WhatsApp : stickers, vidéos et documents du client tous récupérés (100 Mo), vidéos et vocaux lisibles dans le ticket, envoi adapté aux limites de WhatsApp avec les fichiers refusés signalés.",
+      "Le guide « Bienvenue dans Veritas » ne s'affiche qu'une seule fois par compte, sur tous les navigateurs.",
+      "Après une mise à jour, un simple rechargement suffit : plus de page blanche nécessitant un rechargement forcé.",
+    ],
+  },
+  {
     version: "2.0.76",
     date: "2026-12-11",
     highlights: [

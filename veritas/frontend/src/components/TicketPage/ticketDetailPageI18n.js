@@ -139,6 +139,11 @@ const DETAIL_COPY = {
     whatsappDeliveryErrorWithDetail:
       "Commentaire enregistré, mais l'envoi WhatsApp a échoué : {error}",
     whatsappDeliveryError: "Commentaire enregistré, mais l'envoi WhatsApp a échoué.",
+    emailDeliverySent: "Réponse envoyée par e-mail à {to}",
+    emailDeliveryErrorWithDetail:
+      "Réponse enregistrée, mais l'e-mail au client n'est pas parti : {error}",
+    emailDeliveryError: "Réponse enregistrée, mais l'e-mail au client n'est pas parti.",
+    whatsappFilesSkipped: "Non envoyé sur WhatsApp : {files}",
     satisfactionStarsAria: "{rating} sur 5 étoiles",
     satisfactionAverage: "Moyenne",
     slaTitle: {
@@ -777,6 +782,10 @@ const DETAIL_COPY = {
     },
     whatsappDeliveryErrorWithDetail: "Comment saved, but WhatsApp delivery failed: {error}",
     whatsappDeliveryError: "Comment saved, but WhatsApp delivery failed.",
+    emailDeliverySent: "Reply emailed to {to}",
+    emailDeliveryErrorWithDetail: "Reply saved, but the email to the client was not sent: {error}",
+    emailDeliveryError: "Reply saved, but the email to the client was not sent.",
+    whatsappFilesSkipped: "Not sent on WhatsApp: {files}",
     satisfactionStarsAria: "{rating} out of 5 stars",
     satisfactionAverage: "Average",
     slaTitle: {
@@ -1294,6 +1303,22 @@ const DETAIL_COPY = {
     DETAIL_COPY[code] = JSON.parse(JSON.stringify(DETAIL_COPY.en));
   }
 });
+DETAIL_COPY.de.whatsappFilesSkipped = "Nicht über WhatsApp gesendet: {files}";
+DETAIL_COPY.it.whatsappFilesSkipped = "Non inviato su WhatsApp: {files}";
+DETAIL_COPY.es.whatsappFilesSkipped = "No enviado por WhatsApp: {files}";
+DETAIL_COPY.de.emailDeliverySent = "Antwort per E-Mail an {to} gesendet";
+DETAIL_COPY.it.emailDeliverySent = "Risposta inviata via e-mail a {to}";
+DETAIL_COPY.es.emailDeliverySent = "Respuesta enviada por correo a {to}";
+DETAIL_COPY.de.emailDeliveryErrorWithDetail =
+  "Antwort gespeichert, aber die E-Mail an den Kunden wurde nicht gesendet: {error}";
+DETAIL_COPY.it.emailDeliveryErrorWithDetail =
+  "Risposta salvata, ma l'e-mail al cliente non è partita: {error}";
+DETAIL_COPY.es.emailDeliveryErrorWithDetail =
+  "Respuesta guardada, pero el correo al cliente no se envió: {error}";
+DETAIL_COPY.de.emailDeliveryError =
+  "Antwort gespeichert, aber die E-Mail an den Kunden wurde nicht gesendet.";
+DETAIL_COPY.it.emailDeliveryError = "Risposta salvata, ma l'e-mail al cliente non è partita.";
+DETAIL_COPY.es.emailDeliveryError = "Respuesta guardada, pero el correo al cliente no se envió.";
 DETAIL_COPY.de.comment.createdLabel = "Erstellt:";
 DETAIL_COPY.de.comment.byLabel = "von";
 DETAIL_COPY.it.comment.createdLabel = "Creato:";
@@ -1701,6 +1726,17 @@ export function getTicketDetailCopy(locale) {
     formatRemoveEquipmentAria: (label) =>
       interpolate(t.rightPane.removeEquipmentAria, {
         label,
+      }),
+    formatEmailDeliverySent: (to) => interpolate(t.emailDeliverySent || "→ {to}", { to }),
+    formatEmailDeliveryError: (error) =>
+      error && t.emailDeliveryErrorWithDetail
+        ? interpolate(t.emailDeliveryErrorWithDetail, {
+            error,
+          })
+        : t.emailDeliveryError || t.whatsappDeliveryError,
+    formatWhatsappFilesSkipped: (skippedFiles = []) =>
+      interpolate(t.whatsappFilesSkipped, {
+        files: skippedFiles.map((item) => `${item.file} (${item.reason})`).join(", "),
       }),
     formatWhatsappDeliveryError: (error) =>
       error

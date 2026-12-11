@@ -228,6 +228,12 @@ export async function sendSystemNotification(
           subject,
           title,
           htmlContent,
+          // Automatic emails (RFC 3834): out-of-office and auto-responders must not answer them,
+          // which would otherwise loop with the acknowledgement of a new ticket.
+          headers: {
+            "Auto-Submitted": "auto-generated",
+            "X-Auto-Response-Suppress": "All",
+          },
         });
         sent += 1;
         logs.push({

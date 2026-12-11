@@ -1,4 +1,78 @@
+/** Where a collector's messages come from (see backend services/mailCollectorSources.js). */
+export const PUSH_COLLECTOR_TYPES = new Set(["webhook", "inbound_email"]);
+export function collectorType(collector = {}) {
+  const type = String(collector?.type || "imap").toLowerCase();
+  return ["imap", "microsoft365", "gmail", "webhook", "inbound_email"].includes(type)
+    ? type
+    : "imap";
+}
+/** Public URL a webhook / pushed-email collector receives on. */
+export function buildCollectorInboundUrl(apiBaseUrl, token) {
+  if (!token) return "";
+  const base = String(apiBaseUrl || "").replace(/\/+$/, "");
+  const absolute = /^https?:\/\//i.test(base)
+    ? base
+    : `${typeof window !== "undefined" ? window.location.origin : ""}${base}`;
+  return `${absolute}/inbound/${token}`;
+}
+/**
+ * True when the draft has what its type needs to connect. On edit, a blank IMAP password
+ * means "keep the stored one".
+ */
+export function collectorCredentialsReady(draft = {}, { isCreate = false } = {}) {
+  const type = collectorType(draft);
+  // A secret is there when typed, or already stored on the server (never sent back).
+  const has = (key) =>
+    Boolean(String(draft?.[key] || "").trim()) || Boolean(draft?.secretsSet?.[key]);
+  if (type === "microsoft365") {
+    return has("mailbox") && has("tenantId") && has("clientId") && has("clientSecret");
+  }
+  if (type === "gmail") {
+    if (!has("mailbox")) return false;
+    return draft.googleAuthMode === "oauth"
+      ? has("clientId") && has("clientSecret") && has("refreshToken")
+      : has("serviceAccountJson");
+  }
+  if (PUSH_COLLECTOR_TYPES.has(type)) return true;
+  return has("username") && has("server") && (has("password") || !isCreate);
+}
 export const COLLECTOR_PROVIDER_PRESETS = [
+  {
+    key: "m365-graph",
+    label: "Microsoft 365",
+    icon: "mdi:microsoft-office",
+    hint: "Recommended · Microsoft Graph API",
+    connectionTitle: "Microsoft 365",
+    connectionDescription: "Reads the mailbox through Microsoft Graph.",
+    defaults: { type: "microsoft365", inboxFolder: "Inbox" },
+  },
+  {
+    key: "gmail-api",
+    label: "Gmail / Google Workspace",
+    icon: "mdi:google",
+    hint: "Gmail API",
+    connectionTitle: "Gmail / Google Workspace",
+    connectionDescription: "Reads the mailbox through the Gmail API.",
+    defaults: { type: "gmail", inboxFolder: "INBOX" },
+  },
+  {
+    key: "webhook",
+    label: "Webhook / API",
+    icon: "mdi:webhook",
+    hint: "Forms, chatbot, monitoring",
+    connectionTitle: "Webhook / API",
+    connectionDescription: "Your tools post JSON to a secret URL.",
+    defaults: { type: "webhook", defaultAction: "create_ticket_support" },
+  },
+  {
+    key: "inbound-email",
+    label: "Pushed inbound email",
+    icon: "mdi:email-fast-outline",
+    hint: "Mailgun, SendGrid, Postmark, Brevo",
+    connectionTitle: "Pushed inbound email",
+    connectionDescription: "Your email provider pushes each message to a secret URL.",
+    defaults: { type: "inbound_email", defaultAction: "create_ticket_support" },
+  },
   {
     key: "imap-pop3",
     label: "IMAP / POP3",
@@ -187,13 +261,19 @@ export const COLLECTOR_FORM_SECTIONS = [
   },
 ];
 export function findCollectorProviderPreset(collector = {}) {
+  const type = collectorType(collector);
+  if (type !== "imap") {
+    const byType = COLLECTOR_PROVIDER_PRESETS.find((item) => item.defaults?.type === type);
+    if (byType) return byType;
+  }
   const server = String(collector?.server || "")
     .toLowerCase()
     .trim();
   const protocol = String(collector?.protocol || "imap")
     .toLowerCase()
     .trim();
-  if (!server) return COLLECTOR_PROVIDER_PRESETS[0];
+  const imapPresets = COLLECTOR_PROVIDER_PRESETS.filter((item) => !item.defaults?.type);
+  if (!server) return imapPresets[0];
   const match = COLLECTOR_PROVIDER_PRESETS.find(
     (item) =>
       !item.comingSoon &&
@@ -204,7 +284,7 @@ export function findCollectorProviderPreset(collector = {}) {
   const fuzzy = COLLECTOR_PROVIDER_PRESETS.find(
     (item) => String(item.defaults?.server || "").toLowerCase() === server,
   );
-  return fuzzy || COLLECTOR_PROVIDER_PRESETS[0];
+  return fuzzy || imapPresets[0];
 }
 export function normalizeCollectorStats(stats) {
   return {

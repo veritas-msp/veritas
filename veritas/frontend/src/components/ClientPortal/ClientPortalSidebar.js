@@ -184,6 +184,8 @@ export default function ClientPortalSidebar({
     start: startPortalGuide,
   } = useSidebarGuide(user?.id, {
     scope: "portal",
+    autoStartAllowed: !user?.impersonating,
+    pending: user?.welcome_guide_pending,
   });
   const showContextGuide = companies.length > 0 || Boolean(clientName) || sites.length > 0;
   const portalGuide = useMemo(

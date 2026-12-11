@@ -30,6 +30,7 @@ import {
   normalizeIngestionAction,
 } from "./mailIngestionRules.js";
 import {
+  buildEnvelopeFromRfc822,
   extractEmailContentFromRfc822,
   registerCidMapping,
   rewriteCidReferences,
@@ -40,6 +41,25 @@ import {
   notifyTicketCreatedAgents,
 } from "./systemNotificationService.js";
 import { notifyInAppTicketCommented, notifyInAppTicketCreated } from "./userNotificationService.js";
+import { trimQuotedReply } from "./emailReplyTrim.js";
+import {
+  addSenderRule,
+  loadQuarantinedMail,
+  loadScreeningContext,
+  claimQuarantinedMail,
+  claimAutoAckSlot,
+  unclaimQuarantinedMail,
+  markQuarantineHandled,
+  quarantineInboundMail,
+  screenInboundMail,
+} from "./mailScreening.js";
+import {
+  collectorConfigProblem,
+  fetchApiCollectorMessages,
+  normalizeCollectorSourceFields,
+  PUSH_COLLECTOR_TYPES,
+} from "./mailCollectorSources.js";
+import { reopenTicketOnClientReply, senderBelongsToTicket } from "./ticketEmailReply.js";
 export {
   findMatchingExclusionRule,
   getAllMatchingExclusionRules,
@@ -82,6 +102,7 @@ export function normalizeMailCollector(row, idx = 0) {
       ? Number(row.checkIntervalMinutes)
       : 5,
     ingestEnabled: row?.ingestEnabled !== false,
+    ...normalizeCollectorSourceFields(row),
     logs: Array.isArray(row?.logs)
       ? row.logs.map((log, logIdx) => ({
           id: String(log?.id || `collector-log-${Date.now()}-${idx}-${logIdx}`),
@@ -426,7 +447,13 @@ async function createTicketFromCollectorEmail({
   maxAttachmentBytes,
 }) {
   const safeSubject = String(subject || "").trim();
-  const normalizedTitle = stripReplyPrefix(safeSubject) || safeSubject || "New ticket from email";
+  // "[Ticket #12]" belongs to the old ticket's emails, not to the new ticket's title.
+  const normalizedTitle =
+    stripReplyPrefix(safeSubject)
+      .replace(/\s*\[Ticket #\d+\]\s*/gi, " ")
+      .trim() ||
+    safeSubject ||
+    "New ticket from email";
   const ticketDescription = buildIncomingEmailTicketContent({
     subject: safeSubject,
     body,
@@ -510,6 +537,8 @@ async function attachEmailToTicket({
   attachments = [],
   maxAttachmentBytes,
 }) {
+  // A reply quotes the whole thread: keep only what the client wrote this time.
+  ({ text: body, html: htmlBody } = trimQuotedReply({ text: body, html: htmlBody }));
   const content = buildIncomingEmailTicketContent({
     subject,
     body,
@@ -569,6 +598,7 @@ async function attachEmailToTicket({
     }
   }
   await pool.query(`UPDATE v_b_tickets SET updated_at = NOW() WHERE id = $1`, [ticketId]);
+  await reopenTicketOnClientReply(ticketId, "Réponse du client par e-mail").catch(() => {});
   return ticketNumber;
 }
 async function markMailSeen(client, messageUid) {
@@ -726,6 +756,7 @@ async function attachInboundMailToTicket({
     direction: "inbound",
   });
   stats.attached += 1;
+  stats.tickets?.push({ ticketNumber: ticketRow.ticket_number, action: "commented" });
   await finalizeAcceptedMail(collector, client, message.uid, mailCollectSettings, matchingRule);
   const detail = logDetail ? ` ${logDetail}` : "";
   await appendCollectorLogInConfig(
@@ -782,13 +813,18 @@ async function createInboundTicketAndRecord({
     mailContext,
     direction: "inbound",
   });
-  await notifyTicketCreatedAck(created.id).catch(() => {});
+  // One automatic acknowledgement per address and per hour, so two help desks
+  // acknowledging each other cannot loop.
+  if (await claimAutoAckSlot(mailContext?.fromAddress).catch(() => false)) {
+    await notifyTicketCreatedAck(created.id).catch(() => {});
+  }
   await notifyTicketCreatedAgents(created.id).catch(() => {});
   await notifyInAppTicketCreated({
     ticketId: created.id,
     createdByUserId: null,
   }).catch(() => {});
   stats.attached += 1;
+  stats.tickets?.push({ ticketNumber: created.ticket_number, action: "created" });
   await finalizeAcceptedMail(collector, client, message.uid, mailCollectSettings, matchingRule);
   await appendCollectorLogInConfig(
     collector.id,
@@ -889,8 +925,10 @@ async function handleThreadedTicketMail({
   const existingTicket = await resolveTicketFromEmailContext(mailContext, {
     extractTicketNumberFromSubject,
     threadLookupEnabled,
+    verifySender: senderBelongsToTicket,
   });
-  if (existingTicket?.id) {
+  // A closed ticket is not reopened by email: the client's new message starts a new ticket.
+  if (existingTicket?.id && String(existingTicket.status || "").toLowerCase() !== "closed") {
     const threadDetail =
       mailContext.isReply === "yes" ? "(discussion thread)" : "(ticket reference)";
     await attachInboundMailToTicket({
@@ -908,7 +946,9 @@ async function handleThreadedTicketMail({
     });
     return;
   }
-  if (mailContext.isReply === "yes" && threadLookupEnabled) {
+  // Reply to a closed ticket: a new ticket, rather than a refused "orphan" reply.
+  const replyToClosedTicket = Boolean(existingTicket?.id);
+  if (mailContext.isReply === "yes" && threadLookupEnabled && !replyToClosedTicket) {
     await handleOrphanReply({
       collector,
       matchingRule,
@@ -989,6 +1029,7 @@ async function processMatchedMail({
     const ticketRow = await resolveTicketFromEmailContext(mailContext, {
       extractTicketNumberFromSubject,
       threadLookupEnabled,
+      verifySender: senderBelongsToTicket,
     });
     if (!ticketRow?.id) {
       stats.ignored += 1;
@@ -1121,16 +1162,287 @@ export async function incrementCollectorStats(
   });
   await saveMailCollectorsRaw(nextCollectors);
 }
-async function processMessagesInMailbox(client, collector, exclusionRules, mailCollectSettings) {
-  const inboxFolder = String(collector?.inboxFolder || "INBOX").trim() || "INBOX";
-  const loginUser = String(collector?.username || "").trim();
+/**
+ * Handles a batch of raw emails, whatever brought them in (IMAP, Microsoft 365, Gmail, pushed
+ * email): rules, threading, ticket creation or comment. `mailbox` is what the collector can
+ * do on its source — `messageFlagsAdd(uid, flags)` and `messageMove(uid, folder)`, the IMAP
+ * calls; other sources map them to their own API, or do nothing.
+ * Each message: { uid, source (raw RFC 822), envelope? (IMAP envelope, read from source if absent) }.
+ */
+export async function ingestRawEmails({
+  collector,
+  mailbox,
+  messages = [],
+  exclusionRules,
+  mailCollectSettings,
+  // Release from quarantine: the admin already decided, no screening and no dedupe.
+  skipScreening = false,
+  skipDedupe = false,
+}) {
   const stats = {
     inspected: 0,
     attached: 0,
     ignored: 0,
-    fetched: 0,
+    quarantined: 0,
+    fetched: Array.isArray(messages) ? messages.length : 0,
     sampleRecipients: [],
+    /** @type {{ ticketNumber: any, action: string }[]} */
+    tickets: [],
   };
+  // Without a matching rule, a collector may still create a support ticket (webhooks, forms).
+  const defaultRule = collector?.defaultAction
+    ? normalizeExclusionRule({
+        id: `collector-default-${collector.id}`,
+        name: "Action par défaut du collecteur",
+        collectorId: collector.id,
+        action: collector.defaultAction,
+      })
+    : null;
+  const client = mailbox || NO_OP_MAILBOX;
+  const screening =
+    skipScreening || !messages?.length ? null : await loadScreeningContext().catch(() => null);
+  for (const message of Array.isArray(messages) ? messages : []) {
+    const envelope = message?.envelope || buildEnvelopeFromRfc822(message?.source);
+    let mailContext = buildMailContextFromEnvelope({ ...message, envelope });
+    const bodies = extractEmailBodiesFromRfc822(message?.source);
+    mailContext.body = bodies.text;
+    mailContext.htmlBody = bodies.html;
+    mailContext.attachments = Array.isArray(bodies.attachments) ? bodies.attachments : [];
+    mailContext = enrichMailContextWithThreadHeaders(mailContext, message?.source, envelope);
+    if (stats.sampleRecipients.length < 5) {
+      const recipients = [mailContext.toAddresses, mailContext.ccAddresses]
+        .filter(Boolean)
+        .join(" | ");
+      if (recipients) stats.sampleRecipients.push(recipients);
+    }
+    if (
+      !skipDedupe &&
+      mailCollectSettings.deduplicateByMessageId !== false &&
+      mailContext.messageId &&
+      (await isInboundEmailAlreadyProcessed(mailContext.messageId))
+    ) {
+      continue;
+    }
+    if (screening) {
+      const screened = await screenInboundMail({
+        mailContext,
+        source: message?.source,
+        settings: mailCollectSettings,
+        context: screening,
+      });
+      if (screened.verdict !== "accept") {
+        await holdOrRejectScreenedMail({
+          collector,
+          client,
+          message,
+          mailContext,
+          mailCollectSettings,
+          screened,
+          stats,
+        });
+        continue;
+      }
+    }
+    const matchingRule = findMatchingExclusionRule(exclusionRules, mailContext) || defaultRule;
+    if (!matchingRule) {
+      const unmatched = String(mailCollectSettings?.unmatchedBehavior || "leave")
+        .trim()
+        .toLowerCase();
+      if (unmatched === "mark_seen") {
+        await markMailSeen(client, message.uid);
+        await rememberProcessedInboundMail({
+          collector,
+          client,
+          message,
+          mailContext,
+          mailCollectSettings,
+        });
+      } else if (unmatched === "refuse") {
+        stats.ignored += 1;
+        await finalizeRejectedMail(collector, client, message.uid, mailCollectSettings);
+        await rememberProcessedInboundMail({
+          collector,
+          client,
+          message,
+          mailContext,
+          mailCollectSettings,
+        });
+      }
+      continue;
+    }
+    stats.inspected += 1;
+    await processMatchedMail({
+      collector,
+      matchingRule,
+      client,
+      message,
+      mailContext,
+      stats,
+      mailCollectSettings,
+    });
+  }
+  return stats;
+}
+
+/** Screening said no: keep the message in quarantine (or drop it), and never look at it again. */
+async function holdOrRejectScreenedMail({
+  collector,
+  client,
+  message,
+  mailContext,
+  mailCollectSettings,
+  screened,
+  stats,
+}) {
+  if (screened.verdict === "quarantine") {
+    await quarantineInboundMail({
+      collector,
+      mailContext,
+      source: message?.source,
+      reason: screened.reason,
+      detail: screened.detail,
+    });
+    stats.quarantined += 1;
+  } else {
+    stats.ignored += 1;
+  }
+  await finalizeRejectedMail(collector, client, message?.uid, mailCollectSettings);
+  await rememberProcessedInboundMail({
+    collector,
+    client,
+    message,
+    mailContext,
+    mailCollectSettings,
+  });
+  const subject = String(mailContext?.subject || "").slice(0, 80);
+  await appendCollectorLogInConfig(
+    collector?.id,
+    "warning",
+    `${screened.verdict === "quarantine" ? "Quarantined" : "Rejected"} (${screened.reason}${
+      screened.detail ? `: ${screened.detail}` : ""
+    }) from ${mailContext?.fromAddress || "?"}: "${subject}".`,
+  ).catch(() => {});
+}
+
+/**
+ * Admin releases a quarantined message: it goes through threading and ticket creation as if
+ * it had just arrived, without screening nor rules (it becomes or completes a support ticket).
+ */
+export async function releaseQuarantinedEmail(id, { user = null, allowSender = false } = {}) {
+  const row = await loadQuarantinedMail(id);
+  if (!row) return { error: "not_found" };
+  if (row.status !== "held") return { error: "already_handled" };
+  if (!row.raw_source) return { error: "no_source" };
+  const collectors = await loadMailCollectorsRaw().catch(() => []);
+  const stored = (Array.isArray(collectors) ? collectors : [])
+    .map((item, idx) => normalizeMailCollector(item, idx))
+    .find((item) => String(item.id) === String(row.collector_id));
+  const collector = {
+    ...(stored ||
+      normalizeMailCollector({ id: row.collector_id || "quarantine", type: "inbound_email" })),
+    defaultAction: "create_ticket_support",
+  };
+  if (!(await claimQuarantinedMail(id))) return { error: "already_handled" };
+  let stats;
+  try {
+    const { mailCollectSettings } = await loadCollectorIngestContext(collector.id);
+    stats = await ingestRawEmails({
+      collector,
+      mailbox: null,
+      messages: [{ uid: `quarantine-${id}`, source: row.raw_source }],
+      exclusionRules: [],
+      mailCollectSettings,
+      skipScreening: true,
+      skipDedupe: true,
+    });
+  } catch (err) {
+    await unclaimQuarantinedMail(id).catch(() => {});
+    throw err;
+  }
+  const ticketNumber = stats.tickets?.[0]?.ticketNumber ?? null;
+  await markQuarantineHandled(id, { status: "released", ticketNumber, user });
+  if (allowSender && row.from_address) {
+    await addSenderRule({
+      list: "allow",
+      matchType: "email",
+      value: row.from_address,
+      note: "Relâché depuis la quarantaine",
+      user,
+    }).catch(() => {});
+  }
+  return { ticketNumber, action: stats.tickets?.[0]?.action || null };
+}
+
+/** Mailbox actions for sources that have no mailbox to update (pushed email). */
+const NO_OP_MAILBOX = {
+  messageFlagsAdd: async () => {},
+  messageMove: async () => {
+    throw new Error("No folder on this source");
+  },
+};
+
+/** Rules and settings that apply to one collector. */
+export async function loadCollectorIngestContext(collectorId) {
+  const rawRules = await loadExclusionRulesRaw();
+  const exclusionRules = filterExclusionRulesForCollector(
+    (Array.isArray(rawRules) ? rawRules : []).map(normalizeExclusionRule),
+    collectorId,
+  );
+  const mailCollectSettings = normalizeMailCollectSettings(await loadMailCollectSettingsRaw());
+  return { exclusionRules, mailCollectSettings };
+}
+
+/** Microsoft 365 / Gmail: same handling as IMAP, the messages come from their API. */
+async function processApiMailbox(collector, exclusionRules, mailCollectSettings) {
+  const { mailbox, messages } = await fetchApiCollectorMessages(collector);
+  const stats = await ingestRawEmails({
+    collector,
+    mailbox,
+    messages,
+    exclusionRules,
+    mailCollectSettings,
+  });
+  return {
+    ...stats,
+    loginUser: collector.mailbox,
+    inboxFolder: collector.inboxFolder,
+    mailboxTotal: null,
+  };
+}
+
+/**
+ * Emails pushed to a webhook / inbound-email collector. Returns what happened to each one,
+ * so the caller can tell which ticket it landed in.
+ */
+export async function processPushedEmails(collectorInput, rawSources = []) {
+  await Promise.all([
+    ensureTicketEmailThreadSchema().catch(() => {}),
+    ensureMailCollectSettingsSchema().catch(() => {}),
+  ]);
+  const collector = normalizeMailCollector(collectorInput, 0);
+  const { exclusionRules, mailCollectSettings } = await loadCollectorIngestContext(collector.id);
+  const stats = await ingestRawEmails({
+    collector,
+    mailbox: null,
+    messages: (Array.isArray(rawSources) ? rawSources : []).map((source, index) => ({
+      uid: `push-${Date.now()}-${index}`,
+      source,
+    })),
+    exclusionRules,
+    mailCollectSettings,
+  });
+  await incrementCollectorStats(collector.id, stats).catch(() => {});
+  await appendCollectorLogInConfig(
+    collector.id,
+    "info",
+    `Received ${stats.fetched} message(s): ${stats.inspected} matched, ${stats.attached} attached, ${stats.quarantined} quarantined, ${stats.ignored} ignored.`,
+  ).catch(() => {});
+  return stats;
+}
+
+async function processMessagesInMailbox(client, collector, exclusionRules, mailCollectSettings) {
+  const inboxFolder = String(collector?.inboxFolder || "INBOX").trim() || "INBOX";
+  const loginUser = String(collector?.username || "").trim();
   const fetchQuery = collector.unreadOnly
     ? {
         seen: false,
@@ -1139,9 +1451,9 @@ async function processMessagesInMailbox(client, collector, exclusionRules, mailC
         all: true,
       };
   const lock = await client.getMailboxLock(inboxFolder);
+  let stats;
   try {
     const mailboxTotal = Number(client?.mailbox?.exists);
-    stats.mailboxTotal = Number.isFinite(mailboxTotal) ? mailboxTotal : null;
     const fetched = [];
     for await (const message of client.fetch(fetchQuery, {
       uid: true,
@@ -1150,69 +1462,14 @@ async function processMessagesInMailbox(client, collector, exclusionRules, mailC
     })) {
       fetched.push(message);
     }
-    stats.fetched = fetched.length;
-    for (const message of fetched) {
-      let mailContext = buildMailContextFromEnvelope(message);
-      const bodies = extractEmailBodiesFromRfc822(message?.source);
-      mailContext.body = bodies.text;
-      mailContext.htmlBody = bodies.html;
-      mailContext.attachments = Array.isArray(bodies.attachments) ? bodies.attachments : [];
-      mailContext = enrichMailContextWithThreadHeaders(
-        mailContext,
-        message?.source,
-        message?.envelope,
-      );
-      if (stats.sampleRecipients.length < 5) {
-        const recipients = [mailContext.toAddresses, mailContext.ccAddresses]
-          .filter(Boolean)
-          .join(" | ");
-        if (recipients) stats.sampleRecipients.push(recipients);
-      }
-      if (
-        mailCollectSettings.deduplicateByMessageId !== false &&
-        mailContext.messageId &&
-        (await isInboundEmailAlreadyProcessed(mailContext.messageId))
-      ) {
-        continue;
-      }
-      const matchingRule = findMatchingExclusionRule(exclusionRules, mailContext);
-      if (!matchingRule) {
-        const unmatched = String(mailCollectSettings?.unmatchedBehavior || "leave")
-          .trim()
-          .toLowerCase();
-        if (unmatched === "mark_seen") {
-          await markMailSeen(client, message.uid);
-          await rememberProcessedInboundMail({
-            collector,
-            client,
-            message,
-            mailContext,
-            mailCollectSettings,
-          });
-        } else if (unmatched === "refuse") {
-          stats.ignored += 1;
-          await finalizeRejectedMail(collector, client, message.uid, mailCollectSettings);
-          await rememberProcessedInboundMail({
-            collector,
-            client,
-            message,
-            mailContext,
-            mailCollectSettings,
-          });
-        }
-        continue;
-      }
-      stats.inspected += 1;
-      await processMatchedMail({
-        collector,
-        matchingRule,
-        client,
-        message,
-        mailContext,
-        stats,
-        mailCollectSettings,
-      });
-    }
+    stats = await ingestRawEmails({
+      collector,
+      mailbox: client,
+      messages: fetched,
+      exclusionRules,
+      mailCollectSettings,
+    });
+    stats.mailboxTotal = Number.isFinite(mailboxTotal) ? mailboxTotal : null;
   } finally {
     lock.release();
   }
@@ -1235,16 +1492,17 @@ export async function processMailCollector(collectorInput, { force = false } = {
       ignored: 0,
     };
   }
-  if (String(collector.protocol || "imap").toLowerCase() !== "imap") {
+  // Webhook and pushed email arrive on their own: nothing to poll.
+  if (PUSH_COLLECTOR_TYPES.has(collector.type)) {
     return {
       skipped: true,
-      reason: "unsupported_protocol",
+      reason: "push",
       inspected: 0,
       attached: 0,
       ignored: 0,
     };
   }
-  if (!collector.server || !collector.username || !collector.password) {
+  if (collectorConfigProblem(collector)) {
     return {
       skipped: true,
       reason: "incomplete_config",
@@ -1275,19 +1533,31 @@ export async function processMailCollector(collectorInput, { force = false } = {
     collector.id,
   );
   const mailCollectSettings = normalizeMailCollectSettings(await loadMailCollectSettingsRaw());
-  const stats = await withImapClient(collector, async (client) =>
-    processMessagesInMailbox(client, collector, exclusionRules, mailCollectSettings),
-  );
+  const stats =
+    collector.type === "imap"
+      ? await withImapClient(collector, async (client) =>
+          processMessagesInMailbox(client, collector, exclusionRules, mailCollectSettings),
+        )
+      : await processApiMailbox(collector, exclusionRules, mailCollectSettings);
   await incrementCollectorStats(collector.id, stats).catch(() => {});
   // Always log completed IMAP checks (including empty ones) so auto-poll is visible in the UI.
   const prefix = force ? "Manual check" : "Automatic check";
-  const loginUser = String(collector.username || stats.loginUser || "").trim() || "?";
+  const loginUser =
+    String(
+      (collector.type === "imap" ? collector.username : collector.mailbox) || stats.loginUser || "",
+    ).trim() || "?";
   const folder = String(collector.inboxFolder || stats.inboxFolder || "INBOX").trim() || "INBOX";
-  const host = String(collector.server || "").trim() || "?";
+  const host =
+    collector.type === "microsoft365"
+      ? "Microsoft 365"
+      : collector.type === "gmail"
+        ? "Gmail"
+        : String(collector.server || "").trim() || "?";
   const unreadOnly = collector.unreadOnly !== false;
-  const mailboxTotal = Number.isFinite(Number(stats.mailboxTotal))
-    ? Number(stats.mailboxTotal)
-    : null;
+  const mailboxTotal =
+    stats.mailboxTotal != null && Number.isFinite(Number(stats.mailboxTotal))
+      ? Number(stats.mailboxTotal)
+      : null;
   const sample =
     Array.isArray(stats.sampleRecipients) && stats.sampleRecipients.length
       ? ` Sample To/Cc: ${stats.sampleRecipients.slice(0, 3).join(" ; ")}`
@@ -1297,7 +1567,7 @@ export async function processMailCollector(collectorInput, { force = false } = {
   await appendCollectorLogInConfig(
     collector.id,
     "info",
-    `${prefix} as ${loginUser} @ ${host} / ${folder} (${scope}${mailboxInfo}): ${Number(stats.fetched) || 0} fetched, ${stats.inspected} matched, ${stats.attached} attached, ${stats.ignored} ignored.${sample}`,
+    `${prefix} as ${loginUser} @ ${host} / ${folder} (${scope}${mailboxInfo}): ${Number(stats.fetched) || 0} fetched, ${stats.inspected} matched, ${stats.attached} attached, ${stats.quarantined || 0} quarantined, ${stats.ignored} ignored.${sample}`,
   ).catch(() => {});
   return {
     ...stats,

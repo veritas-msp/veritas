@@ -551,17 +551,25 @@ router.post("/impersonate/stop", verifyJWT, async (req, res) => {
     });
   }
 });
+/** Set (per user, server side) once the welcome guide has been shown. */
+const WELCOME_GUIDE_SETTING_KEY = "welcome_guide_seen";
 router.get("/me", verifyJWT, async (req, res) => {
   try {
     const { rows } = await pool.query(
       `SELECT u.id, u.email, u.username, u.role, u.profile, u.client_id,
               COALESCE(u.mfa_enabled, false) AS mfa_enabled,
-              av.setting_value AS avatar_setting_raw
+              av.setting_value AS avatar_setting_raw,
+              -- The welcome guide plays once, on a new account's first sign-in. Accounts older
+              -- than two weeks predate this flag: they have already been welcomed.
+              (wg.user_id IS NULL
+                AND COALESCE(u.created_at, NOW()) > NOW() - INTERVAL '14 days') AS welcome_guide_pending
        FROM v_b_users u
        LEFT JOIN v_b_users_settings av
          ON av.user_id = u.id AND av.setting_key = $2
+       LEFT JOIN v_b_users_settings wg
+         ON wg.user_id = u.id AND wg.setting_key = $3
        WHERE u.id = $1`,
-      [req.user.id, USER_AVATAR_SETTING_KEY],
+      [req.user.id, USER_AVATAR_SETTING_KEY, WELCOME_GUIDE_SETTING_KEY],
     );
     if (!rows[0])
       return res.status(404).json({

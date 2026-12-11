@@ -6,8 +6,14 @@ import { getLocalizedCollectorProviders, interpolate } from "./adminMailCollectI
 import layout from "../EnterprisesPage/EnterpriseFormModal.module.css";
 import styles from "./CollectorFormModal.module.css";
 import { CloseIcon } from "../Misc/Icons/AppIcons";
+import CollectorSourceFields from "./CollectorSourceFields";
+import {
+  collectorCredentialsReady,
+  collectorType,
+  PUSH_COLLECTOR_TYPES,
+} from "./collectorConstants";
 
-const QUICK_PROVIDER_KEYS = ["imap-pop3", "gmail", "outlook-com", "o365", "ovh"];
+const QUICK_PROVIDER_KEYS = ["m365-graph", "gmail-api", "imap-pop3", "webhook", "inbound-email"];
 
 function looksLikeEmail(value) {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(value || "").trim());
@@ -72,11 +78,11 @@ export default function CollectorFormModal({
     setShowMoreProviders(Boolean(providerKey) && !QUICK_PROVIDER_KEYS.includes(providerKey));
   }, [open, isCreate, providerKey]);
 
-  const emailOrLogin = String(draft?.username || "").trim();
-  const hasPassword = Boolean(String(draft?.password || "").trim()) || !isCreate;
-  const hasServer = Boolean(String(draft?.server || "").trim());
-  const canSave = Boolean(providerKey && emailOrLogin && hasPassword && hasServer);
-  const credentialsReady = Boolean(emailOrLogin && hasServer && hasPassword);
+  const sourceType = collectorType(draft || {});
+  const isImap = sourceType === "imap";
+  const isPush = PUSH_COLLECTOR_TYPES.has(sourceType);
+  const credentialsReady = collectorCredentialsReady(draft || {}, { isCreate });
+  const canSave = Boolean(providerKey && credentialsReady);
 
   if (!open || !draft) return null;
 
@@ -203,124 +209,133 @@ export default function CollectorFormModal({
                   <h3 className={styles.simpleSectionTitle}>
                     {cf.accountTitle || cf.connectionDefaultTitle}
                   </h3>
-                  <div className={layout.fieldGrid2}>
-                    <div className={`${layout.field} ${layout.fieldFull}`}>
-                      <label
-                        className={`${layout.label} ${layout.labelRequired}`}
-                        htmlFor="collector-email"
-                      >
-                        {cf.emailLabel}
-                      </label>
-                      <input
-                        id="collector-email"
-                        type="text"
-                        className={layout.input}
-                        value={draft.username || ""}
-                        onChange={(e) => handleEmailChange(e.target.value)}
-                        placeholder={cf.emailPlaceholder}
-                        autoComplete="username"
-                        spellCheck={false}
-                        autoFocus={isCreate}
-                      />
-                      <p className={styles.fieldHint}>{cf.emailHint}</p>
-                    </div>
-
-                    <div className={`${layout.field} ${layout.fieldFull}`}>
-                      <label
-                        className={`${layout.label}${isCreate ? ` ${layout.labelRequired}` : ""}`}
-                        htmlFor="collector-password"
-                      >
-                        {cf.passwordLabel}
-                      </label>
-                      <input
-                        id="collector-password"
-                        type="password"
-                        className={layout.input}
-                        value={draft.password || ""}
-                        onChange={(e) => patchDraft({ password: e.target.value })}
-                        placeholder={isCreate ? cf.passwordPlaceholder : cf.passwordKeepPlaceholder}
-                        autoComplete="new-password"
-                      />
-                      <p className={styles.fieldHint}>
-                        {isCreate ? cf.passwordHint : cf.passwordKeepHint}
-                      </p>
-                    </div>
-
-                    {isCustomImap || !serverLocked ? (
+                  {!isImap ? (
+                    <CollectorSourceFields draft={draft} patchDraft={patchDraft} copy={copy} />
+                  ) : null}
+                  {isImap ? (
+                    <div className={layout.fieldGrid2}>
                       <div className={`${layout.field} ${layout.fieldFull}`}>
                         <label
                           className={`${layout.label} ${layout.labelRequired}`}
-                          htmlFor="collector-server"
+                          htmlFor="collector-email"
                         >
-                          {cf.serverLabel}
+                          {cf.emailLabel}
                         </label>
                         <input
-                          id="collector-server"
+                          id="collector-email"
                           type="text"
                           className={layout.input}
-                          value={draft.server || ""}
-                          onChange={(e) => patchDraft({ server: e.target.value })}
-                          placeholder={cf.serverPlaceholder}
+                          value={draft.username || ""}
+                          onChange={(e) => handleEmailChange(e.target.value)}
+                          placeholder={cf.emailPlaceholder}
+                          autoComplete="username"
+                          spellCheck={false}
+                          autoFocus={isCreate}
                         />
+                        <p className={styles.fieldHint}>{cf.emailHint}</p>
                       </div>
-                    ) : (
+
                       <div className={`${layout.field} ${layout.fieldFull}`}>
-                        <label className={layout.label} htmlFor="collector-server-ro">
-                          {cf.serverLabel}
+                        <label
+                          className={`${layout.label}${isCreate ? ` ${layout.labelRequired}` : ""}`}
+                          htmlFor="collector-password"
+                        >
+                          {cf.passwordLabel}
                         </label>
                         <input
-                          id="collector-server-ro"
-                          type="text"
+                          id="collector-password"
+                          type="password"
                           className={layout.input}
-                          value={draft.server || ""}
-                          readOnly
-                          disabled
+                          value={draft.password || ""}
+                          onChange={(e) => patchDraft({ password: e.target.value })}
+                          placeholder={
+                            isCreate ? cf.passwordPlaceholder : cf.passwordKeepPlaceholder
+                          }
+                          autoComplete="new-password"
                         />
                         <p className={styles.fieldHint}>
-                          {cf.serverPresetHint || cf.connectionDefaultDesc}
+                          {isCreate ? cf.passwordHint : cf.passwordKeepHint}
                         </p>
                       </div>
-                    )}
-                  </div>
 
-                  <div className={styles.actionsRow}>
-                    <button
-                      type="button"
-                      className={styles.secondaryBtn}
-                      onClick={onTestConnection}
-                      disabled={saving || testing || !credentialsReady}
-                    >
-                      {testing ? (
-                        <>
-                          <Icon icon="mdi:loading" className={layout.spinning} aria-hidden />
-                          {cf.testingConnection}
-                        </>
+                      {isCustomImap || !serverLocked ? (
+                        <div className={`${layout.field} ${layout.fieldFull}`}>
+                          <label
+                            className={`${layout.label} ${layout.labelRequired}`}
+                            htmlFor="collector-server"
+                          >
+                            {cf.serverLabel}
+                          </label>
+                          <input
+                            id="collector-server"
+                            type="text"
+                            className={layout.input}
+                            value={draft.server || ""}
+                            onChange={(e) => patchDraft({ server: e.target.value })}
+                            placeholder={cf.serverPlaceholder}
+                          />
+                        </div>
                       ) : (
-                        <>
-                          <Icon icon="mdi:connection" aria-hidden />
-                          {cf.testConnection}
-                        </>
+                        <div className={`${layout.field} ${layout.fieldFull}`}>
+                          <label className={layout.label} htmlFor="collector-server-ro">
+                            {cf.serverLabel}
+                          </label>
+                          <input
+                            id="collector-server-ro"
+                            type="text"
+                            className={layout.input}
+                            value={draft.server || ""}
+                            readOnly
+                            disabled
+                          />
+                          <p className={styles.fieldHint}>
+                            {cf.serverPresetHint || cf.connectionDefaultDesc}
+                          </p>
+                        </div>
                       )}
-                    </button>
-                    <button
-                      type="button"
-                      className={styles.secondaryBtn}
-                      onClick={onPeekMailbox}
-                      disabled={saving || testing || peeking || !credentialsReady}
-                    >
-                      {peeking ? (
-                        <>
-                          <Icon icon="mdi:loading" className={layout.spinning} aria-hidden />
-                          {cf.peekingMailbox}
-                        </>
-                      ) : (
-                        <>
-                          <Icon icon="mdi:email-search-outline" aria-hidden />
-                          {cf.peekMailbox}
-                        </>
-                      )}
-                    </button>
-                  </div>
+                    </div>
+                  ) : null}
+
+                  {isPush ? null : (
+                    <div className={styles.actionsRow}>
+                      <button
+                        type="button"
+                        className={styles.secondaryBtn}
+                        onClick={onTestConnection}
+                        disabled={saving || testing || !credentialsReady}
+                      >
+                        {testing ? (
+                          <>
+                            <Icon icon="mdi:loading" className={layout.spinning} aria-hidden />
+                            {cf.testingConnection}
+                          </>
+                        ) : (
+                          <>
+                            <Icon icon="mdi:connection" aria-hidden />
+                            {cf.testConnection}
+                          </>
+                        )}
+                      </button>
+                      <button
+                        type="button"
+                        className={styles.secondaryBtn}
+                        onClick={onPeekMailbox}
+                        disabled={saving || testing || peeking || !credentialsReady}
+                      >
+                        {peeking ? (
+                          <>
+                            <Icon icon="mdi:loading" className={layout.spinning} aria-hidden />
+                            {cf.peekingMailbox}
+                          </>
+                        ) : (
+                          <>
+                            <Icon icon="mdi:email-search-outline" aria-hidden />
+                            {cf.peekMailbox}
+                          </>
+                        )}
+                      </button>
+                    </div>
+                  )}
                 </section>
 
                 <button
@@ -362,125 +377,149 @@ export default function CollectorFormModal({
                         />
                       </div>
 
-                      <div className={layout.field}>
-                        <label className={layout.label} htmlFor="collector-inbox">
-                          {cf.inboxLabel}
-                        </label>
-                        <div className={`${styles.folderRow} ${styles.folderRowPeek}`}>
-                          <input
-                            id="collector-inbox"
-                            type="text"
-                            className={layout.input}
-                            value={draft.inboxFolder || ""}
-                            onChange={(e) => patchDraft({ inboxFolder: e.target.value })}
-                            placeholder={cf.inboxPlaceholder}
-                          />
-                          <button
-                            type="button"
-                            className={styles.browseBtn}
-                            title={copy.common.browseFolders}
-                            onClick={() => onBrowseFolders?.("inboxFolder")}
-                          >
-                            <Icon icon="mdi:folder-search-outline" />
-                          </button>
-                        </div>
-                      </div>
+                      {isPush ? null : (
+                        <>
+                          <div className={layout.field}>
+                            <label className={layout.label} htmlFor="collector-inbox">
+                              {cf.inboxLabel}
+                            </label>
+                            <div className={`${styles.folderRow} ${styles.folderRowPeek}`}>
+                              <input
+                                id="collector-inbox"
+                                type="text"
+                                className={layout.input}
+                                value={draft.inboxFolder || ""}
+                                onChange={(e) => patchDraft({ inboxFolder: e.target.value })}
+                                placeholder={cf.inboxPlaceholder}
+                              />
+                              <button
+                                type="button"
+                                className={styles.browseBtn}
+                                title={copy.common.browseFolders}
+                                onClick={() => onBrowseFolders?.("inboxFolder")}
+                              >
+                                <Icon icon="mdi:folder-search-outline" />
+                              </button>
+                            </div>
+                          </div>
 
-                      <div className={layout.field}>
-                        <label className={layout.label} htmlFor="collector-accepted">
-                          {cf.acceptedLabel}
-                        </label>
-                        <div className={styles.folderRow}>
-                          <input
-                            id="collector-accepted"
-                            type="text"
-                            className={layout.input}
-                            value={draft.acceptedFolder || ""}
-                            onChange={(e) => patchDraft({ acceptedFolder: e.target.value })}
-                            placeholder={cf.acceptedPlaceholder}
-                          />
-                          <button
-                            type="button"
-                            className={styles.browseBtn}
-                            title={copy.common.browseFolders}
-                            onClick={() => onBrowseFolders?.("acceptedFolder")}
-                          >
-                            <Icon icon="mdi:folder-search-outline" />
-                          </button>
-                        </div>
-                      </div>
+                          <div className={layout.field}>
+                            <label className={layout.label} htmlFor="collector-accepted">
+                              {cf.acceptedLabel}
+                            </label>
+                            <div className={styles.folderRow}>
+                              <input
+                                id="collector-accepted"
+                                type="text"
+                                className={layout.input}
+                                value={draft.acceptedFolder || ""}
+                                onChange={(e) => patchDraft({ acceptedFolder: e.target.value })}
+                                placeholder={cf.acceptedPlaceholder}
+                              />
+                              <button
+                                type="button"
+                                className={styles.browseBtn}
+                                title={copy.common.browseFolders}
+                                onClick={() => onBrowseFolders?.("acceptedFolder")}
+                              >
+                                <Icon icon="mdi:folder-search-outline" />
+                              </button>
+                            </div>
+                          </div>
 
-                      <div className={layout.field}>
-                        <label className={layout.label} htmlFor="collector-refused">
-                          {cf.refusedLabel}
-                        </label>
-                        <div className={styles.folderRow}>
-                          <input
-                            id="collector-refused"
-                            type="text"
-                            className={layout.input}
-                            value={draft.refusedFolder || ""}
-                            onChange={(e) => patchDraft({ refusedFolder: e.target.value })}
-                            placeholder={cf.refusedPlaceholder}
-                          />
-                          <button
-                            type="button"
-                            className={styles.browseBtn}
-                            title={copy.common.browseFolders}
-                            onClick={() => onBrowseFolders?.("refusedFolder")}
-                          >
-                            <Icon icon="mdi:folder-search-outline" />
-                          </button>
-                        </div>
-                      </div>
+                          <div className={layout.field}>
+                            <label className={layout.label} htmlFor="collector-refused">
+                              {cf.refusedLabel}
+                            </label>
+                            <div className={styles.folderRow}>
+                              <input
+                                id="collector-refused"
+                                type="text"
+                                className={layout.input}
+                                value={draft.refusedFolder || ""}
+                                onChange={(e) => patchDraft({ refusedFolder: e.target.value })}
+                                placeholder={cf.refusedPlaceholder}
+                              />
+                              <button
+                                type="button"
+                                className={styles.browseBtn}
+                                title={copy.common.browseFolders}
+                                onClick={() => onBrowseFolders?.("refusedFolder")}
+                              >
+                                <Icon icon="mdi:folder-search-outline" />
+                              </button>
+                            </div>
+                          </div>
+                        </>
+                      )}
 
-                      <div className={layout.field}>
-                        <label className={layout.label} htmlFor="collector-security">
-                          {cf.securityLabel}
-                        </label>
-                        <select
-                          id="collector-security"
-                          className={layout.input}
-                          value={draft.security || "tls"}
-                          onChange={(e) => patchDraft({ security: e.target.value })}
-                        >
-                          <option value="tls">{copy.securityOptions?.tls || "TLS"}</option>
-                          <option value="ssl">{copy.securityOptions?.ssl || "SSL"}</option>
-                          <option value="none">{copy.securityOptions?.none || "None"}</option>
-                        </select>
-                      </div>
+                      {isImap ? (
+                        <>
+                          <div className={layout.field}>
+                            <label className={layout.label} htmlFor="collector-security">
+                              {cf.securityLabel}
+                            </label>
+                            <select
+                              id="collector-security"
+                              className={layout.input}
+                              value={draft.security || "tls"}
+                              onChange={(e) => patchDraft({ security: e.target.value })}
+                            >
+                              <option value="tls">{copy.securityOptions?.tls || "TLS"}</option>
+                              <option value="ssl">{copy.securityOptions?.ssl || "SSL"}</option>
+                              <option value="none">{copy.securityOptions?.none || "None"}</option>
+                            </select>
+                          </div>
 
-                      <div className={layout.field}>
-                        <label className={layout.label} htmlFor="collector-port">
-                          {cf.portLabel}
-                        </label>
-                        <input
-                          id="collector-port"
-                          type="text"
-                          className={layout.input}
-                          value={draft.port || ""}
-                          onChange={(e) => patchDraft({ port: e.target.value })}
-                          placeholder={cf.portPlaceholder}
-                        />
-                      </div>
+                          <div className={layout.field}>
+                            <label className={layout.label} htmlFor="collector-port">
+                              {cf.portLabel}
+                            </label>
+                            <input
+                              id="collector-port"
+                              type="text"
+                              className={layout.input}
+                              value={draft.port || ""}
+                              onChange={(e) => patchDraft({ port: e.target.value })}
+                              placeholder={cf.portPlaceholder}
+                            />
+                          </div>
 
-                      <div className={layout.field}>
-                        <label className={layout.label} htmlFor="collector-cert">
-                          {cf.certLabel}
-                        </label>
-                        <select
-                          id="collector-cert"
-                          className={layout.input}
-                          value={draft.validateCertMode || "no-validate-cert"}
-                          onChange={(e) => patchDraft({ validateCertMode: e.target.value })}
-                        >
-                          <option value="no-validate-cert">{copy.certOptions.noValidate}</option>
-                          <option value="validate-cert">{copy.certOptions.validate}</option>
-                        </select>
-                      </div>
+                          <div className={layout.field}>
+                            <label className={layout.label} htmlFor="collector-cert">
+                              {cf.certLabel}
+                            </label>
+                            <select
+                              id="collector-cert"
+                              className={layout.input}
+                              value={draft.validateCertMode || "no-validate-cert"}
+                              onChange={(e) => patchDraft({ validateCertMode: e.target.value })}
+                            >
+                              <option value="no-validate-cert">
+                                {copy.certOptions.noValidate}
+                              </option>
+                              <option value="validate-cert">{copy.certOptions.validate}</option>
+                            </select>
+                          </div>
+                        </>
+                      ) : null}
                     </div>
 
                     <div className={styles.toggleGrid}>
+                      <div className={styles.toggleCard}>
+                        <div>
+                          <span className={styles.toggleCardLabel}>
+                            {cf.sources.defaultActionLabel}
+                          </span>
+                          <p className={styles.toggleCardHint}>{cf.sources.defaultActionHint}</p>
+                        </div>
+                        <Switch
+                          checked={draft.defaultAction === "create_ticket_support"}
+                          onChange={(on) =>
+                            patchDraft({ defaultAction: on ? "create_ticket_support" : "" })
+                          }
+                        />
+                      </div>
                       <div className={styles.toggleCard}>
                         <span className={styles.toggleCardLabel}>{cf.autoIngestLabel}</span>
                         <Switch
@@ -488,36 +527,40 @@ export default function CollectorFormModal({
                           onChange={(on) => patchDraft({ ingestEnabled: on })}
                         />
                       </div>
-                      <div className={styles.toggleCard}>
-                        <div>
-                          <span className={styles.toggleCardLabel}>{cf.unreadOnlyLabel}</span>
-                          <p className={styles.toggleCardHint}>{cf.unreadOnlyHint}</p>
+                      {isPush ? null : (
+                        <div className={styles.toggleCard}>
+                          <div>
+                            <span className={styles.toggleCardLabel}>{cf.unreadOnlyLabel}</span>
+                            <p className={styles.toggleCardHint}>{cf.unreadOnlyHint}</p>
+                          </div>
+                          <Switch
+                            checked={draft.unreadOnly !== false}
+                            onChange={(on) => patchDraft({ unreadOnly: on })}
+                          />
                         </div>
-                        <Switch
-                          checked={draft.unreadOnly !== false}
-                          onChange={(on) => patchDraft({ unreadOnly: on })}
-                        />
-                      </div>
+                      )}
                     </div>
 
-                    <div className={styles.rangeBlock}>
-                      <label className={layout.label} htmlFor="collector-interval">
-                        {cf.intervalLabel}
-                      </label>
-                      <input
-                        id="collector-interval"
-                        type="range"
-                        className={styles.rangeInput}
-                        min="1"
-                        max="120"
-                        step="1"
-                        value={intervalMinutes}
-                        onChange={(e) =>
-                          patchDraft({ checkIntervalMinutes: Number(e.target.value || 5) })
-                        }
-                      />
-                      <div className={styles.rangeHint}>{intervalHint}</div>
-                    </div>
+                    {isPush ? null : (
+                      <div className={styles.rangeBlock}>
+                        <label className={layout.label} htmlFor="collector-interval">
+                          {cf.intervalLabel}
+                        </label>
+                        <input
+                          id="collector-interval"
+                          type="range"
+                          className={styles.rangeInput}
+                          min="1"
+                          max="120"
+                          step="1"
+                          value={intervalMinutes}
+                          onChange={(e) =>
+                            patchDraft({ checkIntervalMinutes: Number(e.target.value || 5) })
+                          }
+                        />
+                        <div className={styles.rangeHint}>{intervalHint}</div>
+                      </div>
+                    )}
                   </section>
                 ) : null}
               </div>

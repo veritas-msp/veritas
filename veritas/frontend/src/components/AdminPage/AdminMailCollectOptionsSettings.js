@@ -19,11 +19,13 @@ import {
   getLocalizedOrphanReplyOptions,
   getLocalizedUnmatchedMailOptions,
 } from "./adminMailCollectI18n";
+import { getMailFilteringCopy } from "./mailFilteringI18n";
 
 export default function AdminMailCollectOptionsSettings() {
   const locale = useAppLocale();
   const copy = useMemo(() => getAdminMailCollectCopy(locale), [locale]);
   const opt = copy.options;
+  const screen = useMemo(() => getMailFilteringCopy(locale).screening, [locale]);
   const orphanOptions = useMemo(() => getLocalizedOrphanReplyOptions(copy), [copy]);
   const unmatchedOptions = useMemo(() => getLocalizedUnmatchedMailOptions(copy), [copy]);
   const orphanSegmentOptions = useMemo(
@@ -133,6 +135,22 @@ export default function AdminMailCollectOptionsSettings() {
               </FieldRow>
 
               <FieldRow
+                icon="mdi:email-arrow-right-outline"
+                label={opt.replyByEmail?.label || opt.threadReplies.label}
+                hint={opt.replyByEmail?.hint}
+                className={styles.compactRow}
+              >
+                <Switch
+                  checked={form.replyByEmailEnabled !== false}
+                  onChange={(on) =>
+                    patch({
+                      replyByEmailEnabled: on,
+                    })
+                  }
+                />
+              </FieldRow>
+
+              <FieldRow
                 icon="mdi:content-duplicate"
                 label={opt.deduplicate.label}
                 hint={opt.deduplicate.hint}
@@ -223,6 +241,56 @@ export default function AdminMailCollectOptionsSettings() {
                   }
                 />
               </FieldRow>
+            </FormGrid>
+          </section>
+
+          <section className={styles.group}>
+            <header className={styles.groupHeader}>
+              <h3 className={styles.groupTitle}>{screen.title}</h3>
+              <p className={styles.groupDesc}>{screen.description}</p>
+            </header>
+
+            <FormGrid cols={2}>
+              {[
+                ["screenAutoReplies", "mdi:email-sync-outline", screen.autoReplies],
+                ["screenSystemSenders", "mdi:robot-outline", screen.systemSenders],
+                ["screenBulkMail", "mdi:email-multiple-outline", screen.bulk],
+                ["loopProtectionEnabled", "mdi:sync-alert", screen.loop],
+              ].map(([key, icon, text]) => (
+                <FieldRow
+                  key={key}
+                  icon={icon}
+                  label={text.label}
+                  hint={text.hint}
+                  className={styles.compactRow}
+                >
+                  <Switch checked={form[key] !== false} onChange={(on) => patch({ [key]: on })} />
+                </FieldRow>
+              ))}
+            </FormGrid>
+            <FormGrid cols={2}>
+              <Field label={screen.loopMax.label}>
+                <div className={styles.stepperWrap}>
+                  <NumberStepper
+                    min={5}
+                    max={500}
+                    value={form.loopMaxPerSenderPerHour}
+                    onChange={(value) => patch({ loopMaxPerSenderPerHour: value })}
+                    ariaLabel={screen.loopMax.aria}
+                  />
+                </div>
+              </Field>
+              <Field label={screen.retention.label}>
+                <div className={styles.stepperWrap}>
+                  <NumberStepper
+                    min={1}
+                    max={365}
+                    value={form.quarantineRetentionDays}
+                    onChange={(value) => patch({ quarantineRetentionDays: value })}
+                    ariaLabel={screen.retention.aria}
+                  />
+                </div>
+              </Field>
             </FormGrid>
           </section>
 

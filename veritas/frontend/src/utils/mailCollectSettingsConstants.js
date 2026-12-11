@@ -1,5 +1,6 @@
 export const DEFAULT_MAIL_COLLECT_SETTINGS = {
   threadRepliesEnabled: true,
+  replyByEmailEnabled: true,
   orphanReplyBehavior: "refuse",
   deduplicateByMessageId: true,
   maxLogEntriesPerCollector: 300,
@@ -7,6 +8,13 @@ export const DEFAULT_MAIL_COLLECT_SETTINGS = {
   moveOnReject: true,
   markSeenAfterProcess: true,
   unmatchedBehavior: "leave",
+  // Automatic screening: these messages go to quarantine instead of becoming tickets.
+  screenAutoReplies: true,
+  screenSystemSenders: true,
+  screenBulkMail: true,
+  loopProtectionEnabled: true,
+  loopMaxPerSenderPerHour: 20,
+  quarantineRetentionDays: 30,
 };
 
 export const ORPHAN_REPLY_BEHAVIOR_OPTIONS = [
@@ -67,6 +75,7 @@ export function normalizeMailCollectSettings(input = {}) {
     .toLowerCase();
   return {
     threadRepliesEnabled: asBool(input?.threadRepliesEnabled, true),
+    replyByEmailEnabled: asBool(input?.replyByEmailEnabled, true),
     orphanReplyBehavior: ORPHAN_REPLY_BEHAVIORS.has(orphanReplyBehavior)
       ? orphanReplyBehavior
       : DEFAULT_MAIL_COLLECT_SETTINGS.orphanReplyBehavior,
@@ -80,5 +89,15 @@ export function normalizeMailCollectSettings(input = {}) {
     unmatchedBehavior: UNMATCHED_BEHAVIORS.has(unmatchedBehavior)
       ? unmatchedBehavior
       : DEFAULT_MAIL_COLLECT_SETTINGS.unmatchedBehavior,
+    screenAutoReplies: asBool(input?.screenAutoReplies, true),
+    screenSystemSenders: asBool(input?.screenSystemSenders, true),
+    screenBulkMail: asBool(input?.screenBulkMail, true),
+    loopProtectionEnabled: asBool(input?.loopProtectionEnabled, true),
+    loopMaxPerSenderPerHour: clampInt(input?.loopMaxPerSenderPerHour, 5, 500, 20),
+    quarantineRetentionDays: clampInt(input?.quarantineRetentionDays, 1, 365, 30),
   };
+}
+function clampInt(value, min, max, fallback) {
+  const number = Number(value);
+  return Number.isFinite(number) ? Math.min(max, Math.max(min, Math.round(number))) : fallback;
 }

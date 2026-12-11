@@ -108,6 +108,22 @@ import {
 } from "../../utils/ticketSla.js";
 import { loadSlaSettings } from "../../utils/slaSettingsStore.js";
 import { maybeSendWhatsAppReplyForComment } from "../../services/whatsappService.js";
+import { resolveTicketSenderEmail, sendTicketReplyEmail } from "../../services/ticketEmailReply.js";
+import {
+  addSenderRule,
+  emailDomain,
+  PUBLIC_EMAIL_DOMAINS,
+  SENDER_ACTIONS,
+  SENDER_MATCH_TYPES,
+} from "../../services/mailScreening.js";
+import {
+  collectorConfigProblem,
+  generateInboundToken,
+  listApiCollectorFolders,
+  peekApiCollectorMessages,
+  PUSH_COLLECTOR_TYPES,
+  testApiCollectorConnection,
+} from "../../services/mailCollectorSources.js";
 import { loadAuthorProfilesByUserIds } from "../../utils/userAvatar.js";
 import { requirePro } from "../../middleware/edition.js";
 import {
@@ -648,6 +664,64 @@ const normalizeNotificationSettings = (row) => ({
   inAppSettings: normalizeInAppSettings(row?.inAppSettings),
 });
 const normalizeTicketAutomationMailCollector = normalizeMailCollector;
+/** Collector secrets are write-only: the browser gets "" and a flag saying one is stored. */
+const COLLECTOR_SECRET_FIELDS = ["password", "clientSecret", "serviceAccountJson", "refreshToken"];
+function maskCollectorSecrets(collectors = [], { showInboundToken = false } = {}) {
+  return (Array.isArray(collectors) ? collectors : []).map((collector) => ({
+    ...collector,
+    ...Object.fromEntries(COLLECTOR_SECRET_FIELDS.map((field) => [field, ""])),
+    secretsSet: Object.fromEntries(
+      COLLECTOR_SECRET_FIELDS.map((field) => [
+        field,
+        Boolean(String(collector?.[field] || "").trim()),
+      ]),
+    ),
+    inboundToken: showInboundToken ? collector.inboundToken : "",
+  }));
+}
+async function maskConfigForUser(config, user) {
+  const canSeeCollectors = await userHasAnyPermission(user, [
+    "admin_panel.mail_collect",
+    "tickets.manage",
+  ]);
+  return {
+    ...config,
+    mailCollectors: maskCollectorSecrets(config.mailCollectors, {
+      showInboundToken: canSeeCollectors,
+    }),
+  };
+}
+const sameText = (a, b) =>
+  String(a || "")
+    .trim()
+    .toLowerCase() ===
+  String(b || "")
+    .trim()
+    .toLowerCase();
+/**
+ * API secrets left blank keep the stored ones, but only for the same identity: a new app,
+ * tenant or mailbox never inherits the previous secret.
+ */
+function keepStoredApiSecrets(next, prev) {
+  if (!prev || next.type !== prev.type) return {};
+  const sameApp = sameText(next.clientId, prev.clientId) && sameText(next.tenantId, prev.tenantId);
+  const sameMailbox = sameText(next.mailbox, prev.mailbox);
+  return {
+    clientSecret: next.clientSecret || (sameApp && sameMailbox ? prev.clientSecret : ""),
+    serviceAccountJson: next.serviceAccountJson || (sameMailbox ? prev.serviceAccountJson : ""),
+    refreshToken: next.refreshToken || (sameApp && sameMailbox ? prev.refreshToken : ""),
+  };
+}
+/** Why this collector cannot be read now, or "" when its credentials are complete. */
+function collectorCredentialError(collector) {
+  if (PUSH_COLLECTOR_TYPES.has(collector.type)) {
+    return "Ce collecteur reçoit ses messages par son URL : il n'y a rien à relever.";
+  }
+  if (collector.type === "imap" && !collector.password) {
+    return "Mot de passe requis pour cet identifiant IMAP (à ressaisir après un changement d'adresse).";
+  }
+  return collectorConfigProblem(collector);
+}
 function sameImapLogin(a = "", b = "") {
   return (
     String(a || "")
@@ -685,6 +759,8 @@ function resolveCollectorImapCredentials(
     server: String(incoming.server || "").trim() || stored.server,
     inboxFolder: String(incoming.inboxFolder || "").trim() || stored.inboxFolder || "INBOX",
     password: incomingPassword || (canReusePassword ? String(stored.password || "") : ""),
+    ...keepStoredApiSecrets(incoming, stored),
+    inboundToken: incoming.inboundToken || stored.inboundToken || "",
   };
 }
 function mergeMailCollectorsPreservingRuntime(incomingCollectors = [], currentCollectors = []) {
@@ -697,12 +773,17 @@ function mergeMailCollectorsPreservingRuntime(incomingCollectors = [], currentCo
   return (Array.isArray(incomingCollectors) ? incomingCollectors : []).map((row, idx) => {
     const next = normalizeMailCollector(row, idx);
     const prev = currentById.get(String(next.id));
+    if (PUSH_COLLECTOR_TYPES.has(next.type) && !next.inboundToken && !prev?.inboundToken) {
+      next.inboundToken = generateInboundToken();
+    }
     if (!prev) return next;
     const nextPassword = String(next.password || "").trim();
     const keepPassword =
       nextPassword || (sameImapLogin(next.username, prev.username) ? prev.password : "");
     return {
       ...next,
+      // Push collectors keep their URL secret across saves.
+      inboundToken: next.inboundToken || prev.inboundToken || "",
       // Never let an admin save wipe poller runtime state / history.
       lastCheckedAt: next.lastCheckedAt || prev.lastCheckedAt || "",
       logs: Array.isArray(next.logs) && next.logs.length > 0 ? next.logs : prev.logs || [],
@@ -713,6 +794,7 @@ function mergeMailCollectorsPreservingRuntime(incomingCollectors = [], currentCo
       },
       // Keep stored password only when the IMAP login did not change.
       password: keepPassword || "",
+      ...keepStoredApiSecrets(next, prev),
     };
   });
 }
@@ -919,11 +1001,29 @@ async function getTicketById(ticketId) {
     },
   );
 }
+/**
+ * Author of a message the client sent on WhatsApp, read from its first line
+ * ("[WhatsApp] Camille — 33612345678"): such comments have no Veritas user, and must not
+ * show up as written by an agent.
+ */
+export function whatsappCommentAuthor(content) {
+  const firstLine = String(content || "")
+    .trim()
+    .split("\n")[0];
+  if (!firstLine.startsWith("[WhatsApp]")) return null;
+  const label = firstLine.slice("[WhatsApp]".length).trim();
+  const name = label.split(" — ")[0].trim();
+  return name || "WhatsApp";
+}
 async function enrichCommentsWithAuthors(comments = []) {
   if (!Array.isArray(comments) || comments.length === 0) return [];
   const authorIds = comments.map((row) => row.author_user_id).filter(Boolean);
   const profiles = await loadAuthorProfilesByUserIds(authorIds);
   return comments.map((row) => {
+    if (!row.author_user_id) {
+      const whatsappAuthor = whatsappCommentAuthor(row.content);
+      if (whatsappAuthor) return { ...row, author_name: whatsappAuthor, author_role: "contact" };
+    }
     const profile = profiles.get(String(row.author_user_id));
     if (!profile) return row;
     return {
@@ -1176,28 +1276,40 @@ function normalizeEquipmentInfo(rawInfo) {
     ...withSite,
   };
 }
-router.get("/automation-config", verifyJWT, async (_req, res) => {
-  try {
-    const row = await loadTicketAutomationRawConfig();
-    const normalized = normalizeTicketAutomationConfig({
-      commentTemplates: row.commentTemplates,
-      macros: row.macros,
-      emailInboxes: row.emailInboxes,
-      exclusionRules: row.exclusionRules,
-      autoReplyRules: row.autoReplyRules,
-      autoReplyTemplate: row.autoReplyTemplate,
-      mailCollectors: row.mailCollectors,
-      mailCollectSettings: row.mailCollectSettings,
-      notificationSettings: row.notificationSettings,
-    });
-    return res.json(normalized);
-  } catch (err) {
-    console.error("GET /tickets/automation-config:", err);
-    return res.status(500).json({
-      error: "Error during loading tickand configuration.",
-    });
-  }
-});
+router.get(
+  "/automation-config",
+  verifyJWT,
+  requireAnyPermission(
+    "tickets.view",
+    "sales.view",
+    "tickets.manage",
+    "admin_panel.tickets",
+    "admin_panel.mail_collect",
+    "admin_panel.notifications",
+  ),
+  async (req, res) => {
+    try {
+      const row = await loadTicketAutomationRawConfig();
+      const normalized = normalizeTicketAutomationConfig({
+        commentTemplates: row.commentTemplates,
+        macros: row.macros,
+        emailInboxes: row.emailInboxes,
+        exclusionRules: row.exclusionRules,
+        autoReplyRules: row.autoReplyRules,
+        autoReplyTemplate: row.autoReplyTemplate,
+        mailCollectors: row.mailCollectors,
+        mailCollectSettings: row.mailCollectSettings,
+        notificationSettings: row.notificationSettings,
+      });
+      return res.json(await maskConfigForUser(normalized, req.user));
+    } catch (err) {
+      console.error("GET /tickets/automation-config:", err);
+      return res.status(500).json({
+        error: "Error during loading tickand configuration.",
+      });
+    }
+  },
+);
 router.put(
   "/automation-config",
   verifyJWT,
@@ -1267,7 +1379,7 @@ router.put(
         mailCollectSettings: normalized.mailCollectSettings,
         notificationSettings: normalizeNotificationSettings(normalized.notificationSettings),
       });
-      return res.json(normalized);
+      return res.json(await maskConfigForUser(normalized, req.user));
     } catch (err) {
       console.error("PUT /tickets/automation-config:", err);
       return res.status(500).json({
@@ -1279,6 +1391,7 @@ router.put(
 router.post(
   "/collectors/test-connection",
   verifyJWT,
+  requireAnyPermission("admin_panel.mail_collect", "tickets.manage"),
   [body("collector").isObject()],
   async (req, res) => {
     const validationResponse = validationErrorOrNull(req, res);
@@ -1292,12 +1405,16 @@ router.post(
       const collector = resolveCollectorImapCredentials(incoming, stored, {
         preferStoredIdentity: false,
       });
-      if (!collector.password) {
+      const configProblem = collectorCredentialError(collector);
+      if (configProblem) {
         return res.status(400).json({
           success: false,
-          error:
-            "Password required for this IMAP login (re-enter it after changing the email address).",
+          error: configProblem,
         });
+      }
+      if (collector.type !== "imap") {
+        const result = await testApiCollectorConnection(collector);
+        return res.json({ success: true, ...result });
       }
       const identity = await withImapClient(collector, async (client) => ({
         user: String(collector.username || "").trim(),
@@ -1318,46 +1435,56 @@ router.post(
     }
   },
 );
-router.post("/collectors/folders", verifyJWT, [body("collector").isObject()], async (req, res) => {
-  const validationResponse = validationErrorOrNull(req, res);
-  if (validationResponse) return;
-  try {
-    const incoming = normalizeTicketAutomationMailCollector(req.body?.collector || {}, 0);
-    const storedRows = await loadMailCollectorsRaw().catch(() => []);
-    const stored = (Array.isArray(storedRows) ? storedRows : [])
-      .map((row, idx) => normalizeMailCollector(row, idx))
-      .find((row) => String(row.id) === String(incoming.id));
-    const collector = resolveCollectorImapCredentials(incoming, stored, {
-      preferStoredIdentity: false,
-    });
-    if (!collector.password) {
+router.post(
+  "/collectors/folders",
+  verifyJWT,
+  requireAnyPermission("admin_panel.mail_collect", "tickets.manage"),
+  [body("collector").isObject()],
+  async (req, res) => {
+    const validationResponse = validationErrorOrNull(req, res);
+    if (validationResponse) return;
+    try {
+      const incoming = normalizeTicketAutomationMailCollector(req.body?.collector || {}, 0);
+      const storedRows = await loadMailCollectorsRaw().catch(() => []);
+      const stored = (Array.isArray(storedRows) ? storedRows : [])
+        .map((row, idx) => normalizeMailCollector(row, idx))
+        .find((row) => String(row.id) === String(incoming.id));
+      const collector = resolveCollectorImapCredentials(incoming, stored, {
+        preferStoredIdentity: false,
+      });
+      const configProblem = collectorCredentialError(collector);
+      if (configProblem) {
+        return res.status(400).json({
+          success: false,
+          error: configProblem,
+        });
+      }
+      const folders =
+        collector.type === "imap"
+          ? await withImapClient(collector, async (client) => {
+              const list = await client.list();
+              return (Array.isArray(list) ? list : [])
+                .map((item) => String(item?.path || "").trim())
+                .filter(Boolean)
+                .sort((a, b) => a.localeCompare(b, "fr"));
+            })
+          : await listApiCollectorFolders(collector);
+      return res.json({
+        success: true,
+        folders,
+      });
+    } catch (err) {
       return res.status(400).json({
         success: false,
-        error:
-          "Password required for this IMAP login (re-enter it after changing the email address).",
+        error: err?.message || "Unable to retrieve IMAP folders.",
       });
     }
-    const folders = await withImapClient(collector, async (client) => {
-      const list = await client.list();
-      return (Array.isArray(list) ? list : [])
-        .map((item) => String(item?.path || "").trim())
-        .filter(Boolean)
-        .sort((a, b) => a.localeCompare(b, "fr"));
-    });
-    return res.json({
-      success: true,
-      folders,
-    });
-  } catch (err) {
-    return res.status(400).json({
-      success: false,
-      error: err?.message || "Unable to retrieve IMAP folders.",
-    });
-  }
-});
+  },
+);
 router.post(
   "/collectors/peek-messages",
   verifyJWT,
+  requireAnyPermission("admin_panel.mail_collect", "tickets.manage"),
   [
     body("collector").isObject(),
     body("folder").optional().isString(),
@@ -1379,18 +1506,22 @@ router.post(
       const collector = resolveCollectorImapCredentials(incoming, stored, {
         preferStoredIdentity: false,
       });
-      if (!collector.password) {
+      const configProblem = collectorCredentialError(collector);
+      if (configProblem) {
         return res.status(400).json({
           success: false,
-          error:
-            "Password required for this IMAP login (re-enter it after changing the email address).",
+          error: configProblem,
         });
       }
-      const peek = await peekCollectorMailboxMessages(collector, {
+      const peekOptions = {
         folder: String(req.body?.folder || collector.inboxFolder || "INBOX"),
         limit: Number(req.body?.limit || 30),
         unreadOnly: req.body?.unreadOnly === true,
-      });
+      };
+      const peek =
+        collector.type === "imap"
+          ? await peekCollectorMailboxMessages(collector, peekOptions)
+          : await peekApiCollectorMessages(collector, peekOptions);
       return res.json({
         success: true,
         ...peek,
@@ -1406,6 +1537,7 @@ router.post(
 router.post(
   "/collectors/test-rules",
   verifyJWT,
+  requireAnyPermission("admin_panel.mail_collect", "tickets.manage"),
   [
     body("sample").isObject(),
     body("rules").optional().isArray(),
@@ -1778,6 +1910,7 @@ router.post(
 router.post(
   "/collectors/force-fetch",
   verifyJWT,
+  requireAnyPermission("admin_panel.mail_collect", "tickets.manage"),
   [body("collector").isObject()],
   async (req, res) => {
     const validationResponse = validationErrorOrNull(req, res);
@@ -1792,10 +1925,11 @@ router.post(
       const collector = resolveCollectorImapCredentials(incoming, stored, {
         preferStoredIdentity: Boolean(stored),
       });
-      if (!collector.password) {
+      const configProblem = collectorCredentialError(collector);
+      if (configProblem) {
         return res.status(400).json({
           success: false,
-          error: "Collector password is missing. Edit the collector and set the mailbox password.",
+          error: configProblem,
         });
       }
       const stats = await processMailCollector(collector, {
@@ -4732,6 +4866,81 @@ router.put(
     }
   },
 );
+/** Who sent this ticket in, for the "Block the sender" dialog. */
+router.get(
+  "/:id/sender",
+  verifyJWT,
+  requireAnyPermission("tickets_detail.exclude"),
+  [param("id").isUUID()],
+  async (req, res) => {
+    const validationResponse = validationErrorOrNull(req, res);
+    if (validationResponse) return;
+    try {
+      const email = await resolveTicketSenderEmail(req.params.id);
+      const domain = emailDomain(email);
+      return res.json({ email, domain, publicDomain: PUBLIC_EMAIL_DOMAINS.has(domain) });
+    } catch (err) {
+      console.error("GET /tickets/:id/sender:", err);
+      return res.status(500).json({ error: "Unable to read the sender." });
+    }
+  },
+);
+/**
+ * Blocks the ticket's sender (address or domain): their next emails go to quarantine or are
+ * rejected. With markSpam, the ticket goes to the trash too (needs the delete permission).
+ */
+router.post(
+  "/:id/block-sender",
+  verifyJWT,
+  requireAnyPermission("tickets_detail.exclude"),
+  [
+    param("id").isUUID(),
+    body("matchType").isIn(SENDER_MATCH_TYPES),
+    body("action").optional().isIn(SENDER_ACTIONS),
+    body("markSpam").optional().isBoolean(),
+  ],
+  async (req, res) => {
+    const validationResponse = validationErrorOrNull(req, res);
+    if (validationResponse) return;
+    try {
+      const { id } = req.params;
+      const markSpam = req.body?.markSpam === true;
+      if (markSpam && !(await userHasAnyPermission(req.user, ["tickets_detail.delete"]))) {
+        return res.status(403).json({
+          error: "You do not have permission to delete this ticket.",
+          code: "PERMISSION_DENIED",
+        });
+      }
+      const email = await resolveTicketSenderEmail(id);
+      if (!email) {
+        return res.status(400).json({ error: "Ce ticket n'a pas d'adresse d'expéditeur." });
+      }
+      const rule = await addSenderRule({
+        list: "block",
+        matchType: req.body.matchType,
+        value: email,
+        action: req.body.action || "quarantine",
+        note: `Bloqué depuis un ticket${markSpam ? " (spam)" : ""}`,
+        user: req.user,
+      });
+      if (markSpam) {
+        await softDeleteTicketById(id);
+        await logTicketActivity({
+          ticketId: id,
+          action: "deleted",
+          actorUserId: req.user?.id || null,
+        }).catch(() => {});
+      }
+      return res.json({ rule, deleted: markSpam });
+    } catch (err) {
+      const status = Number(err?.status) || 500;
+      if (status >= 500) console.error("POST /tickets/:id/block-sender:", err);
+      return res
+        .status(status)
+        .json({ error: status >= 500 ? "Unable to block the sender." : err.message });
+    }
+  },
+);
 router.delete(
   "/:id",
   verifyJWT,
@@ -5489,6 +5698,7 @@ router.post(
               attempted: false,
               skipped: true,
               reason: waResult.reason,
+              skippedFiles: waResult.skippedFiles || [],
             };
           } else {
             whatsappDelivery = {
@@ -5506,10 +5716,33 @@ router.post(
           };
         }
       }
+      // A public reply on a ticket that came in by email goes to the requester by email.
+      let emailDelivery = null;
+      if (!Boolean(req.body.isInternal)) {
+        try {
+          const mailResult = await sendTicketReplyEmail({
+            ticketId: id,
+            content,
+            attachments: attachmentsResult.rows,
+            authorUserId: req.user?.id || null,
+          });
+          emailDelivery = mailResult?.skipped
+            ? { attempted: false, skipped: true, reason: mailResult.reason }
+            : { attempted: true, success: true, to: mailResult?.to || null };
+        } catch (mailErr) {
+          console.error("Error sending ticket reply email:", mailErr);
+          emailDelivery = {
+            attempted: true,
+            success: false,
+            error: mailErr?.message || "Email send failed.",
+          };
+        }
+      }
       res.status(201).json({
         ...(await enrichCommentWithAuthor(createdComment)),
         attachments: attachmentsResult.rows,
         whatsappDelivery,
+        emailDelivery,
       });
     } catch (err) {
       if (err instanceof multer.MulterError) {

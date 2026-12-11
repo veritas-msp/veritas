@@ -37,6 +37,8 @@ const bodyParsers: Record<BodyLimitKind, BodyParsers> = {
 /** Which limit applies: a session counts only when its token verifies. */
 export function bodyLimitKind(req: Request): BodyLimitKind {
   if (/^\/(api\/)?rmm(\/|$)/.test(req.path)) return "agent";
+  // Pushed emails and webhooks may carry attachments.
+  if (/^\/api\/inbound\//.test(req.path)) return "agent";
   const token = readRequestToken(req);
   if (!token) return "anonymous";
   try {

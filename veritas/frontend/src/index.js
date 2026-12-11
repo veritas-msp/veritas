@@ -11,10 +11,25 @@ installGlobalErrorReporting();
 // Date fields: the year stops at 4 digits and the cursor moves on to the next part.
 installDateInputYearLimit();
 
-// Pages load on demand. After a deployment, a tab still running the previous version
-// may request a chunk that no longer exists: offer to load the new version (never an
-// automatic reload, which would lose a draft being typed).
-window.addEventListener("vite:preloadError", () => offerNewVersion(null));
+// Pages load on demand. After a deployment or a rebuild, a tab still running the previous
+// build may request a page file that no longer exists: the page being opened would stay
+// blank. Reload once onto the current build (the previous page is already left, nothing
+// is being typed in it); if that was already tried, offer the new version instead.
+window.addEventListener("vite:preloadError", (event) => {
+  let recentlyRecovered = false;
+  try {
+    recentlyRecovered =
+      Date.now() - Number(sessionStorage.getItem("veritas_boot_recovery") || 0) < 60000;
+  } catch {
+    recentlyRecovered = true;
+  }
+  if (!recentlyRecovered && typeof window.__veritasRecoverStaleBuild === "function") {
+    event.preventDefault();
+    window.__veritasRecoverStaleBuild();
+    return;
+  }
+  offerNewVersion(null);
+});
 
 // Icons are bundled in their own file (≈200 kB compressed), loaded alongside the app and
 // registered before the first render: otherwise each icon would be fetched from the

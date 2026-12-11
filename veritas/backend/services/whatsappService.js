@@ -23,23 +23,42 @@ const SETTINGS_KEYS = [
 const DEFAULT_API_VERSION = "v21.0";
 const MAX_WHATSAPP_TEXT_LENGTH = 4096;
 const MAX_WHATSAPP_CAPTION_LENGTH = 1024;
-const MAX_ATTACHMENT_BYTES = 15 * 1024 * 1024;
+/** What the client sends: WhatsApp itself caps documents at 100 MB. */
+const MAX_INBOUND_BYTES = 100 * 1024 * 1024;
+const MB = 1024 * 1024;
 const TICKET_UPLOAD_DIR = path.resolve(process.cwd(), "uploads", "tickets");
+/** Same file types as an agent can attach to a ticket, plus WhatsApp stickers and voice notes. */
 const ALLOWED_ATTACHMENT_EXTENSIONS = new Set([
   ".pdf",
   ".jpg",
   ".jpeg",
   ".png",
+  ".gif",
+  ".webp",
+  ".bmp",
+  ".heic",
   ".doc",
   ".docx",
-  ".csv",
+  ".odt",
+  ".rtf",
+  ".txt",
   ".xls",
   ".xlsx",
+  ".ods",
+  ".csv",
+  ".ppt",
+  ".pptx",
+  ".eml",
+  ".msg",
+  ".ics",
+  ".zip",
   ".mp4",
   ".3gp",
+  ".mov",
   ".mp3",
   ".mpeg",
   ".ogg",
+  ".opus",
   ".aac",
   ".amr",
   ".m4a",
@@ -48,14 +67,22 @@ const MIME_EXTENSION_MAP = {
   "image/jpeg": ".jpg",
   "image/jpg": ".jpg",
   "image/png": ".png",
+  "image/webp": ".webp",
+  "image/gif": ".gif",
+  "image/heic": ".heic",
   "application/pdf": ".pdf",
   "application/msword": ".doc",
   "application/vnd.openxmlformats-officedocument.wordprocessingml.document": ".docx",
+  "application/vnd.ms-powerpoint": ".ppt",
+  "application/vnd.openxmlformats-officedocument.presentationml.presentation": ".pptx",
+  "text/plain": ".txt",
   "text/csv": ".csv",
+  "application/zip": ".zip",
   "application/vnd.ms-excel": ".xls",
   "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": ".xlsx",
   "video/mp4": ".mp4",
   "video/3gpp": ".3gp",
+  "video/quicktime": ".mov",
   "audio/mpeg": ".mp3",
   "audio/mp4": ".m4a",
   "audio/aac": ".aac",
@@ -63,8 +90,35 @@ const MIME_EXTENSION_MAP = {
   "audio/ogg": ".ogg",
   "audio/ogg; codecs=opus": ".ogg",
 };
-const VIDEO_EXTENSIONS = new Set([".mp4", ".3gp"]);
-const AUDIO_EXTENSIONS = new Set([".mp3", ".mpeg", ".ogg", ".aac", ".amr", ".m4a"]);
+/**
+ * What WhatsApp accepts from us (Cloud API media limits). A file that is not a native image,
+ * video or audio for WhatsApp goes as a document when the format allows it.
+ */
+const OUTBOUND_NATIVE = {
+  image: { extensions: new Set([".jpg", ".jpeg", ".png"]), maxBytes: 5 * MB },
+  video: { extensions: new Set([".mp4", ".3gp"]), maxBytes: 16 * MB },
+  audio: {
+    extensions: new Set([".aac", ".amr", ".mp3", ".mpeg", ".m4a", ".ogg", ".opus"]),
+    maxBytes: 16 * MB,
+  },
+};
+const OUTBOUND_DOCUMENT_EXTENSIONS = new Set([
+  ".pdf",
+  ".doc",
+  ".docx",
+  ".xls",
+  ".xlsx",
+  ".ppt",
+  ".pptx",
+  ".txt",
+  ".csv",
+  ".jpg",
+  ".jpeg",
+  ".png",
+]);
+const OUTBOUND_DOCUMENT_MAX_BYTES = 100 * MB;
+const VIDEO_EXTENSIONS = new Set([".mp4", ".3gp", ".mov"]);
+const AUDIO_EXTENSIONS = new Set([".mp3", ".mpeg", ".ogg", ".opus", ".aac", ".amr", ".m4a"]);
 fs.mkdirSync(TICKET_UPLOAD_DIR, {
   recursive: true,
 });
@@ -129,6 +183,25 @@ function resolveOutboundMediaKind(mimeType, filename) {
   if (AUDIO_EXTENSIONS.has(ext)) return "audio";
   return "document";
 }
+/**
+ * How one agent attachment goes out on WhatsApp: as an image, video or audio when WhatsApp
+ * plays it natively, else as a document; { skip: reason } when WhatsApp cannot carry it.
+ */
+export function planOutboundMedia({ mimeType, fileName, size }) {
+  const ext = path.extname(String(fileName || "")).toLowerCase();
+  const kind = resolveOutboundMediaKind(mimeType, fileName);
+  const native = OUTBOUND_NATIVE[kind];
+  if (native && native.extensions.has(ext) && size <= native.maxBytes) return { kind };
+  if (OUTBOUND_DOCUMENT_EXTENSIONS.has(ext) && size <= OUTBOUND_DOCUMENT_MAX_BYTES) {
+    return { kind: "document" };
+  }
+  if (native && native.extensions.has(ext)) {
+    return { skip: `trop volumineux pour WhatsApp (${Math.round(native.maxBytes / MB)} Mo max)` };
+  }
+  if (size > OUTBOUND_DOCUMENT_MAX_BYTES)
+    return { skip: "trop volumineux pour WhatsApp (100 Mo max)" };
+  return { skip: `format ${ext || "inconnu"} non accepté par WhatsApp` };
+}
 function resolveTicketAttachmentAbsolutePath(filePath) {
   const normalized = String(filePath || "").trim();
   if (!normalized) return null;
@@ -162,22 +235,20 @@ export function verifyWebhookSignature(rawBody, signatureHeader, appSecret) {
     return false;
   }
 }
-async function isMessageAlreadyProcessed(waMessageId) {
-  if (!waMessageId) return false;
+/**
+ * Claims a WhatsApp message before handling it: false when it was already handled (Meta
+ * delivers some messages twice, sometimes at the same moment), so it never makes two tickets.
+ */
+async function claimMessage(waMessageId) {
+  if (!waMessageId) return true;
   const result = await pool.query(
-    "SELECT 1 FROM v_b_whatsapp_processed_messages WHERE wa_message_id = $1 LIMIT 1",
+    `INSERT INTO v_b_whatsapp_processed_messages (wa_message_id, processed_at)
+     VALUES ($1, NOW())
+     ON CONFLICT (wa_message_id) DO NOTHING
+     RETURNING wa_message_id`,
     [waMessageId],
   );
   return result.rows.length > 0;
-}
-async function markMessageProcessed(waMessageId) {
-  if (!waMessageId) return;
-  await pool.query(
-    `INSERT INTO v_b_whatsapp_processed_messages (wa_message_id, processed_at)
-     VALUES ($1, NOW())
-     ON CONFLICT (wa_message_id) DO NOTHING`,
-    [waMessageId],
-  );
 }
 async function resolveContactByPhone(waPhone) {
   const normalized = normalizeWaPhone(waPhone);
@@ -227,15 +298,24 @@ async function findOpenTicketForPhone(waPhone) {
   );
   return result.rows[0] || null;
 }
+/**
+ * Links a ticket to the WhatsApp number it talks to. Update then insert, rather than an
+ * ON CONFLICT: databases installed from the reference schema may lack the unique key on
+ * ticket_id, and the link must work there too.
+ */
 async function linkConversation({ waPhone, ticketId, contactName }) {
+  const updated = await pool.query(
+    `UPDATE v_b_whatsapp_conversations
+     SET wa_phone = $1,
+         wa_contact_name = COALESCE($3, wa_contact_name),
+         last_message_at = NOW()
+     WHERE ticket_id = $2`,
+    [waPhone, ticketId, contactName || null],
+  );
+  if (updated.rowCount > 0) return;
   await pool.query(
     `INSERT INTO v_b_whatsapp_conversations (wa_phone, ticket_id, wa_contact_name, last_message_at, created_at)
-     VALUES ($1, $2, $3, NOW(), NOW())
-     ON CONFLICT (ticket_id)
-     DO UPDATE SET
-       wa_phone = EXCLUDED.wa_phone,
-       wa_contact_name = COALESCE(EXCLUDED.wa_contact_name, v_b_whatsapp_conversations.wa_contact_name),
-       last_message_at = NOW()`,
+     VALUES ($1, $2, $3, NOW(), NOW())`,
     [waPhone, ticketId, contactName || null],
   );
 }
@@ -268,8 +348,8 @@ async function saveBufferAsTicketAttachment({ ticketId, commentId, buffer, mimeT
   if (!buffer || buffer.length === 0) {
     throw new Error("WhatsApp file is empty.");
   }
-  if (buffer.length > MAX_ATTACHMENT_BYTES) {
-    throw new Error("WhatsApp file is too large (maximum 15 MB).");
+  if (buffer.length > MAX_INBOUND_BYTES) {
+    throw new Error("WhatsApp file is too large (maximum 100 MB).");
   }
   const safeName = sanitizeDiskFilename(fileName, mimeType);
   const ext = path.extname(safeName).toLowerCase();
@@ -442,6 +522,14 @@ export function extractInboundMedia(message) {
       filename: `whatsapp-image-${Date.now()}.jpg`,
     };
   }
+  if (message.type === "sticker" && message.sticker?.id) {
+    return {
+      mediaId: message.sticker.id,
+      mimeType: message.sticker.mime_type || "image/webp",
+      type: "image",
+      filename: `whatsapp-sticker-${Date.now()}.webp`,
+    };
+  }
   if (message.type === "audio" && message.audio?.id) {
     return {
       mediaId: message.audio.id,
@@ -527,7 +615,7 @@ export async function processInboundWhatsAppMessage({
       skipped: true,
       reason: "missing_phone",
     };
-  if (await isMessageAlreadyProcessed(waMessageId)) {
+  if (!(await claimMessage(waMessageId))) {
     return {
       skipped: true,
       reason: "duplicate",
@@ -537,7 +625,6 @@ export async function processInboundWhatsAppMessage({
   const trimmedText = String(text || "").trim();
   const displayText = trimmedText || (media ? inboundMediaFallbackLabel(media.type) : "");
   if (!displayText && !media) {
-    await markMessageProcessed(waMessageId);
     return {
       skipped: true,
       reason: "unsupported_message_type",
@@ -569,7 +656,6 @@ export async function processInboundWhatsAppMessage({
       withComment: Boolean(media),
     });
     if (!created?.id) {
-      await markMessageProcessed(waMessageId);
       return {
         skipped: true,
         reason: "ticket_creation_failed",
@@ -580,20 +666,35 @@ export async function processInboundWhatsAppMessage({
     commentId = created.commentId || null;
     action = "created";
   }
+  let mediaError = null;
   if (media && ticketId) {
-    await downloadAndAttachWhatsAppMedia({
-      ticketId,
-      commentId,
-      media,
-      config,
-    });
+    try {
+      await downloadAndAttachWhatsAppMedia({
+        ticketId,
+        commentId,
+        media,
+        config,
+      });
+    } catch (err) {
+      // The message is kept: the agent sees that a file was sent and why it is missing.
+      mediaError = err?.message || "download failed";
+      console.warn("[whatsapp] Inbound media not saved:", mediaError);
+      if (commentId) {
+        await pool
+          .query(`UPDATE v_b_ticket_comments SET content = content || $2 WHERE id = $1`, [
+            commentId,
+            `\n\n⚠ Pièce jointe WhatsApp non récupérée (${media.type}) : ${mediaError}`,
+          ])
+          .catch(() => {});
+      }
+    }
   }
-  await markMessageProcessed(waMessageId);
   return {
     action,
     ticketId,
     ticketNumber,
     hasMedia: Boolean(media),
+    ...(mediaError ? { mediaError } : {}),
   };
 }
 export async function handleWhatsAppWebhookPayload(payload) {
@@ -611,14 +712,21 @@ export async function handleWhatsAppWebhookPayload(payload) {
         if (message?.type === "status") continue;
         const waPhone = normalizeWaPhone(message?.from);
         const text = extractMessageText(message);
-        const result = await processInboundWhatsAppMessage({
-          waPhone,
-          contactName,
-          text,
-          waMessageId: message?.id,
-          message,
-        });
-        results.push(result);
+        // One message that fails must not stop the others of the same delivery.
+        try {
+          results.push(
+            await processInboundWhatsAppMessage({
+              waPhone,
+              contactName,
+              text,
+              waMessageId: message?.id,
+              message,
+            }),
+          );
+        } catch (error) {
+          console.error("[whatsapp] Inbound message failed:", message?.id, error);
+          results.push({ failed: true, waMessageId: message?.id || null, error: error?.message });
+        }
       }
     }
   }
@@ -809,22 +917,22 @@ export async function maybeSendWhatsAppReplyForComment({
   const messagePrefix = plainText ? `${prefix}${plainText}` : prefix.trim();
   const fileRows = Array.isArray(attachments) ? attachments : [];
   const sent = [];
+  const skipped = [];
   let textDelivered = false;
   let captionDelivered = false;
   for (const attachment of fileRows) {
     const absolutePath = resolveTicketAttachmentAbsolutePath(attachment.file_path);
     if (!absolutePath || !fs.existsSync(absolutePath)) continue;
     const buffer = fs.readFileSync(absolutePath);
-    if (buffer.length > MAX_ATTACHMENT_BYTES) {
-      throw new Error(`File is too large for WhatsApp: ${attachment.file_name || "attachment"}`);
-    }
     const mimeType = attachment.mime_type || "application/octet-stream";
     const fileName = attachment.file_name || path.basename(absolutePath);
-    const ext = path.extname(String(fileName || "")).toLowerCase();
-    if (!ALLOWED_ATTACHMENT_EXTENSIONS.has(ext)) {
-      throw new Error(`File type cannot be sent through WhatsApp: ${fileName || ext}`);
+    const plan = planOutboundMedia({ mimeType, fileName, size: buffer.length });
+    if (plan.skip) {
+      // One file WhatsApp refuses must not block the reply nor the other files.
+      skipped.push({ file: fileName, reason: plan.skip });
+      continue;
     }
-    const mediaKind = resolveOutboundMediaKind(mimeType, fileName);
+    const mediaKind = plan.kind;
     const canCaption = mediaKind !== "audio";
     if (messagePrefix && !textDelivered && !captionDelivered && mediaKind === "audio") {
       await sendWhatsAppText({
@@ -870,11 +978,13 @@ export async function maybeSendWhatsAppReplyForComment({
     return {
       skipped: true,
       reason: "no_sendable_attachments",
+      skippedFiles: skipped,
     };
   }
   return {
     sent: true,
     items: sent,
+    skippedFiles: skipped,
   };
 }
 export async function testWhatsAppConnection() {

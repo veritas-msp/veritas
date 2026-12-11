@@ -174,39 +174,53 @@ export async function recordTicketEmailMessage({
   }
   return true;
 }
+/**
+ * Ticket an email belongs to. The thread headers (In-Reply-To / References pointing to an
+ * email of the ticket) come first: they cannot be faked by a subject. A ticket number in the
+ * subject only counts when `verifySender` accepts the sender for that ticket, so that
+ * "Order #4521" in a new email does not land in ticket #4521 of another client.
+ */
 export async function resolveTicketFromEmailContext(
   mailContext = {},
-  { extractTicketNumberFromSubject, threadLookupEnabled = true } = {},
+  { extractTicketNumberFromSubject, threadLookupEnabled = true, verifySender = null } = {},
 ) {
+  const referenceIds = collectReferenceMessageIds(mailContext);
+  if (threadLookupEnabled !== false && referenceIds.length > 0) {
+    const byThread = await pool.query(
+      `SELECT t.id, t.ticket_number, t.status
+       FROM v_b_ticket_email_messages m
+       JOIN v_b_tickets t ON t.id = m.ticket_id
+       WHERE m.message_id = ANY($1::text[])
+         AND COALESCE(t.is_deleted, FALSE) = FALSE
+       ORDER BY m.created_at DESC
+       LIMIT 1`,
+      [referenceIds],
+    );
+    if (byThread.rows?.[0]?.id) return byThread.rows[0];
+  }
   const ticketNumber =
     typeof extractTicketNumberFromSubject === "function"
       ? extractTicketNumberFromSubject(mailContext?.subject || "")
       : null;
-  if (ticketNumber) {
-    const byNumber = await pool.query(
-      `SELECT id, ticket_number
-       FROM v_b_tickets
-       WHERE ticket_number = $1
-         AND COALESCE(is_deleted, FALSE) = FALSE
-       ORDER BY created_at DESC
-       LIMIT 1`,
-      [ticketNumber],
-    );
-    if (byNumber.rows?.[0]?.id) return byNumber.rows[0];
-  }
-  const referenceIds = collectReferenceMessageIds(mailContext);
-  if (threadLookupEnabled === false || referenceIds.length === 0) return null;
-  const byThread = await pool.query(
-    `SELECT t.id, t.ticket_number
-     FROM v_b_ticket_email_messages m
-     JOIN v_b_tickets t ON t.id = m.ticket_id
-     WHERE m.message_id = ANY($1::text[])
-       AND COALESCE(t.is_deleted, FALSE) = FALSE
-     ORDER BY m.created_at DESC
+  if (!ticketNumber) return null;
+  const byNumber = await pool.query(
+    `SELECT id, ticket_number, status
+     FROM v_b_tickets
+     WHERE ticket_number = $1
+       AND COALESCE(is_deleted, FALSE) = FALSE
+     ORDER BY created_at DESC
      LIMIT 1`,
-    [referenceIds],
+    [ticketNumber],
   );
-  return byThread.rows?.[0] || null;
+  const ticket = byNumber.rows?.[0];
+  if (!ticket?.id) return null;
+  if (
+    typeof verifySender === "function" &&
+    !(await verifySender(ticket.id, mailContext?.fromAddress))
+  ) {
+    return null;
+  }
+  return ticket;
 }
 
 function normalizeEmailAddress(value) {

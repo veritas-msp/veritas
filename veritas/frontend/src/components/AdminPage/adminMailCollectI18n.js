@@ -119,6 +119,10 @@ const ADMIN_MAIL_COLLECT_COPY = {
           description: "Rétention des logs affichés sur chaque collecteur",
         },
       },
+      replyByEmail: {
+        label: "Envoyer les réponses des agents par e-mail",
+        hint: "Sur un ticket arrivé par e-mail, chaque réponse publique part chez le demandeur, dans le même fil. Sa réponse revient dans le ticket.",
+      },
       threadReplies: {
         label: "Rattacher les réponses au ticket existant",
         hint: "Si un client répond à un mail de ticket, Veritas ajoute un commentaire au ticket au lieu d'en créer un nouveau.",
@@ -217,6 +221,45 @@ const ADMIN_MAIL_COLLECT_COPY = {
       rulesTestFailed: "Test des règles impossible.",
     },
     collectorForm: {
+      sources: {
+        mailboxLabel: "Adresse de la boîte",
+        mailboxPlaceholder: "support@votre-domaine.fr",
+        mailboxHint:
+          "La boîte que les clients écrivent. Les réponses des agents repartent avec cette adresse en réponse.",
+        tenantIdLabel: "ID de l'annuaire (tenant)",
+        clientIdLabel: "ID d'application (client)",
+        clientSecretLabel: "Secret client",
+        m365Help:
+          "Dans Entra ID : Inscriptions d'applications › Nouvelle inscription, puis API autorisées › Microsoft Graph › Autorisations d'application › Mail.ReadWrite, et « Accorder le consentement administrateur ». Créez un secret dans Certificats et secrets.",
+        googleAuthLabel: "Connexion",
+        googleAuthServiceAccount: "Compte de service (Workspace)",
+        googleAuthOauth: "OAuth (Gmail personnel)",
+        serviceAccountLabel: "Clé JSON du compte de service",
+        serviceAccountPlaceholder:
+          "Collez le contenu du fichier .json téléchargé depuis Google Cloud",
+        gmailHelp:
+          "Google Cloud : activez l'API Gmail, créez un compte de service et sa clé JSON. Console d'administration Workspace › Sécurité › Contrôle des API › Délégation au niveau du domaine : autorisez son ID client pour https://www.googleapis.com/auth/gmail.modify.",
+        refreshTokenLabel: "Jeton de rafraîchissement (refresh token)",
+        oauthClientIdLabel: "ID client OAuth",
+        oauthClientSecretLabel: "Secret client OAuth",
+        folderHintGmail: "Libellé Gmail (INBOX pour la boîte de réception).",
+        urlTitle: "URL de réception",
+        urlPending: "L'URL secrète est créée à l'enregistrement du collecteur.",
+        urlHint: "Gardez-la secrète : toute personne qui la connaît peut créer des tickets.",
+        copyUrl: "Copier",
+        urlCopied: "URL copiée",
+        webhookHelp:
+          "Envoyez un POST JSON à cette URL. Champs : email (obligatoire), name, title, description, externalId ; threadId et ticketNumber pour compléter une demande existante ; fields pour des champs libres ; attachments [{ filename, contentType, contentBase64 }].",
+        inboundHelp:
+          "Mailgun : Routes › Forward vers cette URL. SendGrid : Inbound Parse (cochez « POST the raw, full MIME message »). Postmark : Inbound webhook. Brevo : Inbound parsing. Les pièces jointes Brevo ne sont pas récupérées.",
+        replyAddressLabel: "Adresse de réponse",
+        replyAddressPlaceholder: "support@votre-domaine.fr",
+        replyAddressHint:
+          "Adresse que le client voit en répondant aux e-mails des agents. Elle doit arriver dans un collecteur pour que la réponse revienne au ticket.",
+        defaultActionLabel: "Créer un ticket même sans règle",
+        defaultActionHint:
+          "Sans règle d'ingestion correspondante, le message crée un ticket support au lieu d'être laissé de côté.",
+      },
       eyebrow: "Collecte mail",
       createTitle: "Ajouter une adresse mail",
       editTitle: "Modifier {name}",
@@ -397,6 +440,34 @@ const ADMIN_MAIL_COLLECT_COPY = {
       runTest: "Lancer le test",
     },
     providers: {
+      "m365-graph": {
+        label: "Microsoft 365",
+        hint: "Recommandé · API Microsoft Graph",
+        connectionTitle: "Microsoft 365",
+        connectionDescription:
+          "Lit la boîte par l'API Microsoft Graph, sans mot de passe ni IMAP : une application Entra ID avec la permission Mail.ReadWrite (application) suffit.",
+      },
+      "gmail-api": {
+        label: "Gmail / Google Workspace",
+        hint: "API Gmail",
+        connectionTitle: "Gmail / Google Workspace",
+        connectionDescription:
+          "Lit la boîte par l'API Gmail : compte de service avec délégation au domaine (Workspace) ou jeton OAuth (Gmail perso).",
+      },
+      webhook: {
+        label: "Webhook / API",
+        hint: "Formulaires, chatbot, supervision",
+        connectionTitle: "Webhook / API",
+        connectionDescription:
+          "Vos outils envoient un JSON à une URL secrète : chaque envoi crée un ticket ou complète celui de la conversation.",
+      },
+      "inbound-email": {
+        label: "E-mail entrant poussé",
+        hint: "Mailgun, SendGrid, Postmark, Brevo",
+        connectionTitle: "E-mail entrant poussé",
+        connectionDescription:
+          "Votre fournisseur d'e-mail pousse chaque message reçu vers une URL secrète : pas de boîte à relever.",
+      },
       "imap-pop3": {
         label: "IMAP / POP3",
         hint: "Configuration manuelle",
@@ -697,6 +768,10 @@ const ADMIN_MAIL_COLLECT_COPY = {
           description: "Log retention shown on each collector",
         },
       },
+      replyByEmail: {
+        label: "Email agents' replies",
+        hint: "On a ticket that came in by email, every public reply goes to the requester in the same thread. Their answer comes back into the ticket.",
+      },
       threadReplies: {
         label: "Attach replies to the existing ticket",
         hint: "If a client replies to a ticket email, Veritas adds a comment instead of creating a new ticket.",
@@ -794,6 +869,44 @@ const ADMIN_MAIL_COLLECT_COPY = {
       rulesTestFailed: "Rule test failed.",
     },
     collectorForm: {
+      sources: {
+        mailboxLabel: "Mailbox address",
+        mailboxPlaceholder: "support@your-domain.com",
+        mailboxHint: "The mailbox clients write to. Agents' replies use it as the reply address.",
+        tenantIdLabel: "Directory (tenant) ID",
+        clientIdLabel: "Application (client) ID",
+        clientSecretLabel: "Client secret",
+        m365Help:
+          'In Entra ID: App registrations › New registration, then API permissions › Microsoft Graph › Application permissions › Mail.ReadWrite, and "Grant admin consent". Create a secret under Certificates & secrets.',
+        googleAuthLabel: "Sign-in",
+        googleAuthServiceAccount: "Service account (Workspace)",
+        googleAuthOauth: "OAuth (personal Gmail)",
+        serviceAccountLabel: "Service account JSON key",
+        serviceAccountPlaceholder:
+          "Paste the content of the .json file downloaded from Google Cloud",
+        gmailHelp:
+          "Google Cloud: enable the Gmail API, create a service account and its JSON key. Workspace Admin console › Security › API controls › Domain-wide delegation: allow its client ID for https://www.googleapis.com/auth/gmail.modify.",
+        refreshTokenLabel: "Refresh token",
+        oauthClientIdLabel: "OAuth client ID",
+        oauthClientSecretLabel: "OAuth client secret",
+        folderHintGmail: "Gmail label (INBOX for the inbox).",
+        urlTitle: "Receiving URL",
+        urlPending: "The secret URL is created when the collector is saved.",
+        urlHint: "Keep it secret: anyone who knows it can create tickets.",
+        copyUrl: "Copy",
+        urlCopied: "URL copied",
+        webhookHelp:
+          "Send a JSON POST to this URL. Fields: email (required), name, title, description, externalId; threadId and ticketNumber to add to an existing request; fields for free-form fields; attachments [{ filename, contentType, contentBase64 }].",
+        inboundHelp:
+          'Mailgun: Routes › Forward to this URL. SendGrid: Inbound Parse (tick "POST the raw, full MIME message"). Postmark: Inbound webhook. Brevo: Inbound parsing. Brevo attachments are not retrieved.',
+        replyAddressLabel: "Reply address",
+        replyAddressPlaceholder: "support@your-domain.com",
+        replyAddressHint:
+          "Address the client sees when replying to agents' emails. It must reach a collector for the reply to come back to the ticket.",
+        defaultActionLabel: "Create a ticket even without a rule",
+        defaultActionHint:
+          "With no matching ingestion rule, the message creates a support ticket instead of being left aside.",
+      },
       eyebrow: "Mail collection",
       createTitle: "Add an email address",
       editTitle: "Edit {name}",
@@ -971,6 +1084,34 @@ const ADMIN_MAIL_COLLECT_COPY = {
       runTest: "Run test",
     },
     providers: {
+      "m365-graph": {
+        label: "Microsoft 365",
+        hint: "Recommended · Microsoft Graph API",
+        connectionTitle: "Microsoft 365",
+        connectionDescription:
+          "Reads the mailbox through Microsoft Graph, with no password or IMAP: an Entra ID app with the Mail.ReadWrite (application) permission is enough.",
+      },
+      "gmail-api": {
+        label: "Gmail / Google Workspace",
+        hint: "Gmail API",
+        connectionTitle: "Gmail / Google Workspace",
+        connectionDescription:
+          "Reads the mailbox through the Gmail API: a service account with domain-wide delegation (Workspace) or an OAuth token (personal Gmail).",
+      },
+      webhook: {
+        label: "Webhook / API",
+        hint: "Forms, chatbot, monitoring",
+        connectionTitle: "Webhook / API",
+        connectionDescription:
+          "Your tools post JSON to a secret URL: each post creates a ticket or adds to the one of its conversation.",
+      },
+      "inbound-email": {
+        label: "Pushed inbound email",
+        hint: "Mailgun, SendGrid, Postmark, Brevo",
+        connectionTitle: "Pushed inbound email",
+        connectionDescription:
+          "Your email provider pushes each message it receives to a secret URL: no mailbox to poll.",
+      },
       "imap-pop3": {
         label: "IMAP / POP3",
         hint: "Manual setup",
@@ -1271,6 +1412,10 @@ const ADMIN_MAIL_COLLECT_COPY = {
           description: "Verhalten, wenn kein Regelkriterium zutrifft",
         },
       },
+      replyByEmail: {
+        label: "Antworten der Agenten per E-Mail senden",
+        hint: "Bei einem per E-Mail eingegangenen Ticket geht jede öffentliche Antwort im selben Verlauf an den Anfragenden. Seine Antwort kommt ins Ticket zurück.",
+      },
       threadReplies: {
         label: "Antworten als Kommentar zum Ticket hinzufügen",
         hint: "Beispiel: Der Kunde antwortet auf eine Ticket-Benachrichtigung. Veritas findet das Ticket und fügt die Antwort als Kommentar hinzu, statt ein neues Ticket zu erstellen.",
@@ -1356,6 +1501,45 @@ const ADMIN_MAIL_COLLECT_COPY = {
         "Geben Sie das Passwort erneut ein: Die IMAP-Kennung hat sich geändert",
     },
     collectorForm: {
+      sources: {
+        mailboxLabel: "Postfachadresse",
+        mailboxPlaceholder: "support@ihre-domain.de",
+        mailboxHint:
+          "Das Postfach, an das Kunden schreiben. Antworten der Agenten verwenden es als Antwortadresse.",
+        tenantIdLabel: "Verzeichnis-ID (Mandant)",
+        clientIdLabel: "Anwendungs-ID (Client)",
+        clientSecretLabel: "Geheimer Clientschlüssel",
+        m365Help:
+          "In Entra ID: App-Registrierungen › Neue Registrierung, dann API-Berechtigungen › Microsoft Graph › Anwendungsberechtigungen › Mail.ReadWrite und „Administratorzustimmung erteilen“. Erstellen Sie unter Zertifikate & Geheimnisse einen geheimen Schlüssel.",
+        googleAuthLabel: "Anmeldung",
+        googleAuthServiceAccount: "Dienstkonto (Workspace)",
+        googleAuthOauth: "OAuth (privates Gmail)",
+        serviceAccountLabel: "JSON-Schlüssel des Dienstkontos",
+        serviceAccountPlaceholder:
+          "Inhalt der aus Google Cloud heruntergeladenen .json-Datei einfügen",
+        gmailHelp:
+          "Google Cloud: Gmail API aktivieren, Dienstkonto und JSON-Schlüssel erstellen. Workspace-Admin-Konsole › Sicherheit › API-Steuerung › Domänenweite Delegierung: dessen Client-ID für https://www.googleapis.com/auth/gmail.modify zulassen.",
+        refreshTokenLabel: "Aktualisierungstoken (Refresh Token)",
+        oauthClientIdLabel: "OAuth-Client-ID",
+        oauthClientSecretLabel: "OAuth-Clientschlüssel",
+        folderHintGmail: "Gmail-Label (INBOX für den Posteingang).",
+        urlTitle: "Empfangs-URL",
+        urlPending: "Die geheime URL wird beim Speichern des Collectors erstellt.",
+        urlHint: "Geheim halten: Wer sie kennt, kann Tickets erstellen.",
+        copyUrl: "Kopieren",
+        urlCopied: "URL kopiert",
+        webhookHelp:
+          "Senden Sie einen JSON-POST an diese URL. Felder: email (Pflicht), name, title, description, externalId; threadId und ticketNumber, um eine bestehende Anfrage zu ergänzen; fields für freie Felder; attachments [{ filename, contentType, contentBase64 }].",
+        inboundHelp:
+          "Mailgun: Routes › Forward an diese URL. SendGrid: Inbound Parse („POST the raw, full MIME message“ ankreuzen). Postmark: Inbound-Webhook. Brevo: Inbound Parsing. Brevo-Anhänge werden nicht abgerufen.",
+        replyAddressLabel: "Antwortadresse",
+        replyAddressPlaceholder: "support@ihre-domain.de",
+        replyAddressHint:
+          "Adresse, die der Kunde beim Antworten auf Agenten-E-Mails sieht. Sie muss in einem Collector ankommen, damit die Antwort ins Ticket zurückkommt.",
+        defaultActionLabel: "Auch ohne Regel ein Ticket erstellen",
+        defaultActionHint:
+          "Ohne passende Eingangsregel erstellt die Nachricht ein Support-Ticket, statt liegen zu bleiben.",
+      },
       eyebrow: "Mail-Sammlung",
       createTitle: "Neuer Mail-Collector",
       editTitle: "{name} bearbeiten",
@@ -1521,6 +1705,34 @@ const ADMIN_MAIL_COLLECT_COPY = {
       runTest: "Test starten",
     },
     providers: {
+      "m365-graph": {
+        label: "Microsoft 365",
+        hint: "Empfohlen · Microsoft Graph API",
+        connectionTitle: "Microsoft 365",
+        connectionDescription:
+          "Liest das Postfach über Microsoft Graph, ohne Passwort oder IMAP: eine Entra-ID-App mit der Berechtigung Mail.ReadWrite (Anwendung) genügt.",
+      },
+      "gmail-api": {
+        label: "Gmail / Google Workspace",
+        hint: "Gmail API",
+        connectionTitle: "Gmail / Google Workspace",
+        connectionDescription:
+          "Liest das Postfach über die Gmail API: Dienstkonto mit domänenweiter Delegierung (Workspace) oder OAuth-Token (privates Gmail).",
+      },
+      webhook: {
+        label: "Webhook / API",
+        hint: "Formulare, Chatbot, Monitoring",
+        connectionTitle: "Webhook / API",
+        connectionDescription:
+          "Ihre Tools senden JSON an eine geheime URL: jede Sendung erstellt ein Ticket oder ergänzt das ihrer Konversation.",
+      },
+      "inbound-email": {
+        label: "Zugestellte eingehende E-Mail",
+        hint: "Mailgun, SendGrid, Postmark, Brevo",
+        connectionTitle: "Zugestellte eingehende E-Mail",
+        connectionDescription:
+          "Ihr E-Mail-Anbieter leitet jede empfangene Nachricht an eine geheime URL weiter: kein Postfach abzurufen.",
+      },
       "imap-pop3": {
         label: "IMAP / POP3",
         hint: "Manuelle Einrichtung",
@@ -1852,6 +2064,10 @@ const ADMIN_MAIL_COLLECT_COPY = {
           description: "Comportamento se nessun criterio di regola corrisponde",
         },
       },
+      replyByEmail: {
+        label: "Inviare le risposte degli agenti per e-mail",
+        hint: "Su un ticket arrivato per e-mail, ogni risposta pubblica va al richiedente nella stessa conversazione. La sua risposta torna nel ticket.",
+      },
       threadReplies: {
         label: "Aggiungere le risposte come commenti sul ticket",
         hint: "Esempio: il cliente risponde alla notifica di un ticket. Veritas trova quel ticket e aggiunge la risposta come commento, invece di creare un nuovo ticket.",
@@ -1937,6 +2153,45 @@ const ADMIN_MAIL_COLLECT_COPY = {
       passwordRequiredOnLoginChange: "Reinserisci la password: l'identificativo IMAP è cambiato",
     },
     collectorForm: {
+      sources: {
+        mailboxLabel: "Indirizzo della casella",
+        mailboxPlaceholder: "support@vostro-dominio.it",
+        mailboxHint:
+          "La casella a cui scrivono i clienti. Le risposte degli agenti la usano come indirizzo di risposta.",
+        tenantIdLabel: "ID directory (tenant)",
+        clientIdLabel: "ID applicazione (client)",
+        clientSecretLabel: "Segreto client",
+        m365Help:
+          'In Entra ID: Registrazioni app › Nuova registrazione, poi Autorizzazioni API › Microsoft Graph › Autorizzazioni applicazione › Mail.ReadWrite, e "Concedi consenso amministratore". Create un segreto in Certificati e segreti.',
+        googleAuthLabel: "Accesso",
+        googleAuthServiceAccount: "Account di servizio (Workspace)",
+        googleAuthOauth: "OAuth (Gmail personale)",
+        serviceAccountLabel: "Chiave JSON dell'account di servizio",
+        serviceAccountPlaceholder:
+          "Incollate il contenuto del file .json scaricato da Google Cloud",
+        gmailHelp:
+          "Google Cloud: attivate l'API Gmail, create un account di servizio e la sua chiave JSON. Console di amministrazione Workspace › Sicurezza › Controlli API › Delega a livello di dominio: autorizzate il suo ID client per https://www.googleapis.com/auth/gmail.modify.",
+        refreshTokenLabel: "Token di aggiornamento (refresh token)",
+        oauthClientIdLabel: "ID client OAuth",
+        oauthClientSecretLabel: "Segreto client OAuth",
+        folderHintGmail: "Etichetta Gmail (INBOX per la posta in arrivo).",
+        urlTitle: "URL di ricezione",
+        urlPending: "L'URL segreto viene creato al salvataggio del collettore.",
+        urlHint: "Tenetelo segreto: chiunque lo conosca può creare ticket.",
+        copyUrl: "Copia",
+        urlCopied: "URL copiato",
+        webhookHelp:
+          "Inviate un POST JSON a questo URL. Campi: email (obbligatorio), name, title, description, externalId; threadId e ticketNumber per completare una richiesta esistente; fields per campi liberi; attachments [{ filename, contentType, contentBase64 }].",
+        inboundHelp:
+          'Mailgun: Routes › Forward verso questo URL. SendGrid: Inbound Parse (spuntate "POST the raw, full MIME message"). Postmark: Inbound webhook. Brevo: Inbound parsing. Gli allegati Brevo non vengono recuperati.',
+        replyAddressLabel: "Indirizzo di risposta",
+        replyAddressPlaceholder: "support@vostro-dominio.it",
+        replyAddressHint:
+          "Indirizzo che il cliente vede rispondendo alle e-mail degli agenti. Deve arrivare in un collettore perché la risposta torni al ticket.",
+        defaultActionLabel: "Creare un ticket anche senza regola",
+        defaultActionHint:
+          "Senza una regola di acquisizione corrispondente, il messaggio crea un ticket di supporto invece di essere lasciato da parte.",
+      },
       eyebrow: "Raccolta mail",
       createTitle: "Nuovo collector mail",
       editTitle: "Modifica {name}",
@@ -2102,6 +2357,34 @@ const ADMIN_MAIL_COLLECT_COPY = {
       runTest: "Avvia test",
     },
     providers: {
+      "m365-graph": {
+        label: "Microsoft 365",
+        hint: "Consigliato · API Microsoft Graph",
+        connectionTitle: "Microsoft 365",
+        connectionDescription:
+          "Legge la casella tramite Microsoft Graph, senza password né IMAP: basta un'app Entra ID con l'autorizzazione Mail.ReadWrite (applicazione).",
+      },
+      "gmail-api": {
+        label: "Gmail / Google Workspace",
+        hint: "API Gmail",
+        connectionTitle: "Gmail / Google Workspace",
+        connectionDescription:
+          "Legge la casella tramite l'API Gmail: account di servizio con delega a livello di dominio (Workspace) o token OAuth (Gmail personale).",
+      },
+      webhook: {
+        label: "Webhook / API",
+        hint: "Moduli, chatbot, monitoraggio",
+        connectionTitle: "Webhook / API",
+        connectionDescription:
+          "I vostri strumenti inviano un JSON a un URL segreto: ogni invio crea un ticket o completa quello della sua conversazione.",
+      },
+      "inbound-email": {
+        label: "E-mail in arrivo inoltrata",
+        hint: "Mailgun, SendGrid, Postmark, Brevo",
+        connectionTitle: "E-mail in arrivo inoltrata",
+        connectionDescription:
+          "Il vostro provider e-mail inoltra ogni messaggio ricevuto a un URL segreto: nessuna casella da controllare.",
+      },
       "imap-pop3": {
         label: "IMAP / POP3",
         hint: "Configurazione manuale",
@@ -2433,6 +2716,10 @@ const ADMIN_MAIL_COLLECT_COPY = {
           description: "Comportamiento si ningún criterio de regla coincide",
         },
       },
+      replyByEmail: {
+        label: "Enviar las respuestas de los agentes por correo",
+        hint: "En un ticket llegado por correo, cada respuesta pública va al solicitante en el mismo hilo. Su respuesta vuelve al ticket.",
+      },
       threadReplies: {
         label: "Añadir las respuestas como comentarios en el ticket",
         hint: "Ejemplo: el cliente responde a la notificación de un ticket. Veritas encuentra ese ticket y añade la respuesta como comentario, en lugar de crear uno nuevo.",
@@ -2518,6 +2805,45 @@ const ADMIN_MAIL_COLLECT_COPY = {
         "Vuelve a introducir la contraseña: el identificador IMAP ha cambiado",
     },
     collectorForm: {
+      sources: {
+        mailboxLabel: "Dirección del buzón",
+        mailboxPlaceholder: "soporte@su-dominio.es",
+        mailboxHint:
+          "El buzón al que escriben los clientes. Las respuestas de los agentes lo usan como dirección de respuesta.",
+        tenantIdLabel: "ID del directorio (tenant)",
+        clientIdLabel: "ID de la aplicación (cliente)",
+        clientSecretLabel: "Secreto de cliente",
+        m365Help:
+          'En Entra ID: Registros de aplicaciones › Nuevo registro, luego Permisos de API › Microsoft Graph › Permisos de aplicación › Mail.ReadWrite, y "Conceder consentimiento de administrador". Cree un secreto en Certificados y secretos.',
+        googleAuthLabel: "Conexión",
+        googleAuthServiceAccount: "Cuenta de servicio (Workspace)",
+        googleAuthOauth: "OAuth (Gmail personal)",
+        serviceAccountLabel: "Clave JSON de la cuenta de servicio",
+        serviceAccountPlaceholder:
+          "Pegue el contenido del archivo .json descargado de Google Cloud",
+        gmailHelp:
+          "Google Cloud: active la API de Gmail, cree una cuenta de servicio y su clave JSON. Consola de administración de Workspace › Seguridad › Controles de API › Delegación de todo el dominio: autorice su ID de cliente para https://www.googleapis.com/auth/gmail.modify.",
+        refreshTokenLabel: "Token de actualización (refresh token)",
+        oauthClientIdLabel: "ID de cliente OAuth",
+        oauthClientSecretLabel: "Secreto de cliente OAuth",
+        folderHintGmail: "Etiqueta de Gmail (INBOX para la bandeja de entrada).",
+        urlTitle: "URL de recepción",
+        urlPending: "La URL secreta se crea al guardar el colector.",
+        urlHint: "Manténgala en secreto: cualquiera que la conozca puede crear tickets.",
+        copyUrl: "Copiar",
+        urlCopied: "URL copiada",
+        webhookHelp:
+          "Envíe un POST JSON a esta URL. Campos: email (obligatorio), name, title, description, externalId; threadId y ticketNumber para completar una solicitud existente; fields para campos libres; attachments [{ filename, contentType, contentBase64 }].",
+        inboundHelp:
+          'Mailgun: Routes › Forward a esta URL. SendGrid: Inbound Parse (marque "POST the raw, full MIME message"). Postmark: Inbound webhook. Brevo: Inbound parsing. Los adjuntos de Brevo no se recuperan.',
+        replyAddressLabel: "Dirección de respuesta",
+        replyAddressPlaceholder: "soporte@su-dominio.es",
+        replyAddressHint:
+          "Dirección que ve el cliente al responder a los correos de los agentes. Debe llegar a un colector para que la respuesta vuelva al ticket.",
+        defaultActionLabel: "Crear un ticket aunque no haya regla",
+        defaultActionHint:
+          "Sin una regla de ingesta que coincida, el mensaje crea un ticket de soporte en lugar de quedar apartado.",
+      },
       eyebrow: "Recogida de correo",
       createTitle: "Nuevo colector de correo",
       editTitle: "Editar {name}",
@@ -2683,6 +3009,34 @@ const ADMIN_MAIL_COLLECT_COPY = {
       runTest: "Iniciar prueba",
     },
     providers: {
+      "m365-graph": {
+        label: "Microsoft 365",
+        hint: "Recomendado · API Microsoft Graph",
+        connectionTitle: "Microsoft 365",
+        connectionDescription:
+          "Lee el buzón mediante Microsoft Graph, sin contraseña ni IMAP: basta una aplicación de Entra ID con el permiso Mail.ReadWrite (aplicación).",
+      },
+      "gmail-api": {
+        label: "Gmail / Google Workspace",
+        hint: "API de Gmail",
+        connectionTitle: "Gmail / Google Workspace",
+        connectionDescription:
+          "Lee el buzón mediante la API de Gmail: cuenta de servicio con delegación de todo el dominio (Workspace) o token OAuth (Gmail personal).",
+      },
+      webhook: {
+        label: "Webhook / API",
+        hint: "Formularios, chatbot, supervisión",
+        connectionTitle: "Webhook / API",
+        connectionDescription:
+          "Sus herramientas envían un JSON a una URL secreta: cada envío crea un ticket o completa el de su conversación.",
+      },
+      "inbound-email": {
+        label: "Correo entrante reenviado",
+        hint: "Mailgun, SendGrid, Postmark, Brevo",
+        connectionTitle: "Correo entrante reenviado",
+        connectionDescription:
+          "Su proveedor de correo reenvía cada mensaje recibido a una URL secreta: no hay buzón que consultar.",
+      },
       "imap-pop3": {
         label: "IMAP / POP3",
         hint: "Configuración manual",

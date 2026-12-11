@@ -2,6 +2,9 @@ import { useEffect, useMemo, useState } from "react";
 import AdminCollectorsSettings from "./AdminCollectorsSettings";
 import AdminEmailIngestionSettings from "./AdminEmailIngestionSettings";
 import AdminMailCollectOptionsSettings from "./AdminMailCollectOptionsSettings";
+import AdminMailSenderLists from "./AdminMailSenderLists";
+import AdminMailQuarantine from "./AdminMailQuarantine";
+import { getMailFilteringCopy } from "./mailFilteringI18n";
 import { useAppLocale } from "../../hooks/useAppGeneralSettings";
 import { getAdminMailCollectCopy } from "./adminMailCollectI18n";
 import AdminPlatformShell from "./AdminPlatformShell";
@@ -17,6 +20,14 @@ const HUB_VIEW_DEFS = [
     icon: "mdi:filter-variant",
   },
   {
+    key: "filtering",
+    icon: "mdi:shield-account-outline",
+  },
+  {
+    key: "quarantine",
+    icon: "mdi:email-lock-outline",
+  },
+  {
     key: "mail-collect-options",
     icon: "mdi:cog-outline",
   },
@@ -25,14 +36,15 @@ const HUB_VIEW_DEFS = [
 export default function AdminMailCollectPage({ isCommunity = false }) {
   const locale = useAppLocale();
   const copy = useMemo(() => getAdminMailCollectCopy(locale), [locale]);
+  const filteringCopy = useMemo(() => getMailFilteringCopy(locale), [locale]);
   const hubViews = useMemo(
     () =>
       HUB_VIEW_DEFS.map((def) => ({
         key: def.key,
-        label: copy.tabs[def.key],
+        label: copy.tabs[def.key] || filteringCopy.tabs[def.key],
         icon: def.icon,
       })),
-    [copy.tabs],
+    [copy.tabs, filteringCopy.tabs],
   );
   const [activeView, setActiveView] = useState("collectors");
   useEffect(() => {
@@ -59,6 +71,8 @@ export default function AdminMailCollectPage({ isCommunity = false }) {
         {activeView === "email-ingestion" ? (
           <AdminEmailIngestionSettings isCommunity={isCommunity} />
         ) : null}
+        {activeView === "filtering" ? <AdminMailSenderLists /> : null}
+        {activeView === "quarantine" ? <AdminMailQuarantine /> : null}
         {activeView === "mail-collect-options" ? <AdminMailCollectOptionsSettings /> : null}
       </div>
     </AdminPlatformShell>

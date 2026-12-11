@@ -1,15 +1,20 @@
 /* eslint-disable no-restricted-globals */
 import { clientsClaim } from "workbox-core";
 import { ExpirationPlugin } from "workbox-expiration";
-import { precacheAndRoute, createHandlerBoundToURL } from "workbox-precaching";
+import { precacheAndRoute, matchPrecache } from "workbox-precaching";
 import { registerRoute } from "workbox-routing";
-import { StaleWhileRevalidate } from "workbox-strategies";
+import { NetworkFirst, StaleWhileRevalidate } from "workbox-strategies";
 
 clientsClaim();
 
 precacheAndRoute(self.__WB_MANIFEST);
 
 const fileExtensionRegexp = new RegExp("/[^/?]+\\.[^/]+$");
+const NAVIGATION_STRATEGY = new NetworkFirst({
+  cacheName: "pages",
+  networkTimeoutSeconds: 5,
+  plugins: [new ExpirationPlugin({ maxEntries: 5 })],
+});
 registerRoute(
   ({ request, url }) => {
     if (request.mode !== "navigate") {
@@ -32,7 +37,17 @@ registerRoute(
     }
     return true;
   },
-  createHandlerBoundToURL(`${import.meta.env.BASE_URL}index.html`),
+  // The page comes from the server when it answers: it always lists the scripts that exist
+  // there now. The copy kept by the worker is only for when the server is unreachable;
+  // serving it first sent old script names after each build and blanked the page.
+  async (options) => {
+    try {
+      return await NAVIGATION_STRATEGY.handle(options);
+    } catch {
+      const shell = await matchPrecache(`${import.meta.env.BASE_URL}index.html`);
+      return shell || Response.error();
+    }
+  },
 );
 
 registerRoute(

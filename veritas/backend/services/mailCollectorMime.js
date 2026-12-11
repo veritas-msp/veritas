@@ -453,3 +453,69 @@ export function extractEmailContentFromRfc822(sourceValue) {
     attachments,
   };
 }
+
+/** Splits an address header ("Jane <j@x.com>, \"Doe, J\" <d@x.com>") into name/address pairs. */
+export function parseAddressList(value) {
+  const parts = [];
+  let current = "";
+  let inQuotes = false;
+  let inAngle = false;
+  for (const ch of String(value || "")) {
+    if (ch === '"') inQuotes = !inQuotes;
+    else if (ch === "<" && !inQuotes) inAngle = true;
+    else if (ch === ">" && !inQuotes) inAngle = false;
+    if (ch === "," && !inQuotes && !inAngle) {
+      parts.push(current);
+      current = "";
+    } else {
+      current += ch;
+    }
+  }
+  parts.push(current);
+  return parts
+    .map((part) => part.trim())
+    .filter(Boolean)
+    .map((part) => {
+      const angle = part.match(/^(.*)<([^>]+)>\s*$/);
+      const address = String(angle ? angle[2] : part)
+        .trim()
+        .replace(/^mailto:/i, "");
+      const name = angle
+        ? decodeMimeWords(angle[1].trim().replace(/^"|"$/g, "")).replace(/\\"/g, '"').trim()
+        : "";
+      return { name, address };
+    })
+    .filter((entry) => entry.address.includes("@"));
+}
+
+/**
+ * Envelope (subject, from, to, cc, reply-to) read from a raw email, in the shape IMAP gives
+ * it: collectors that only get the raw message (Microsoft 365, Gmail, pushed email) use it.
+ */
+export function buildEnvelopeFromRfc822(sourceValue) {
+  const raw = Buffer.isBuffer(sourceValue)
+    ? sourceValue.toString("latin1")
+    : String(sourceValue || "");
+  const { headers } = splitHeadersAndBody(raw.replace(/\r\n/g, "\n"));
+  const map = parseHeaderMap(headers);
+  return {
+    // Whitespace between two encoded words is not part of the text (RFC 2047).
+    subject: decodeMimeWords(String(map.subject || "").replace(/\?=\s+=\?/g, "?==?")),
+    from: parseAddressList(map.from),
+    to: parseAddressList(map.to),
+    cc: parseAddressList(map.cc),
+    replyTo: parseAddressList(map["reply-to"]),
+    messageId: String(map["message-id"] || "").trim(),
+    inReplyTo: String(map["in-reply-to"] || "").trim(),
+    date: map.date ? new Date(map.date) : null,
+  };
+}
+
+/** Top-level headers of a raw email, by lower-case name (repeated headers are joined). */
+export function readRfc822HeaderMap(sourceValue) {
+  const raw = Buffer.isBuffer(sourceValue)
+    ? sourceValue.toString("latin1")
+    : String(sourceValue || "");
+  const { headers } = splitHeadersAndBody(raw.replace(/\r\n/g, "\n"));
+  return parseHeaderMap(headers);
+}

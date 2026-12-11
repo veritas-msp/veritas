@@ -1,0 +1,33 @@
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.sender {
+  font-size: 0.9rem;
+  word-break: break-all;
+}
+
+.muted {
+  margin: 0;
+  color: var(--msp-muted-light);
+}
+
+.spamRow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+}
+
+.spamRow span {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.spamRow small {
+  color: var(--msp-muted-light);
+  font-size: 0.78rem;
+}

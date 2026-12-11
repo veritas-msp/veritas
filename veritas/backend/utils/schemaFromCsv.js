@@ -29,6 +29,7 @@ const TABLE_UNIQUE_KEYS = {
   v_b_client_tags: ["label"],
   v_b_contract_module_options: ["module_key"],
   v_b_equipment_monitoring_alerts: ["client_id", "equipment_id", "equipment_family"],
+  v_b_whatsapp_conversations: ["ticket_id"],
 };
 const RESERVED_COLUMNS = new Set(["end"]);
 function parseCsvLine(line) {

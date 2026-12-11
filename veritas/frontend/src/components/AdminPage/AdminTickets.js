@@ -17,7 +17,10 @@ import CollectorFoldersModal from "./CollectorFoldersModal";
 import CollectorMailboxPeekModal from "./CollectorMailboxPeekModal";
 import {
   COLLECTOR_PROVIDER_PRESETS,
+  collectorCredentialsReady,
+  collectorType,
   findCollectorProviderPreset,
+  PUSH_COLLECTOR_TYPES,
   formatCollectorStatPercent,
   resolveCollectorEmailStats,
 } from "./collectorConstants";
@@ -707,6 +710,17 @@ const buildDefaultCollector = () => ({
   unreadOnly: false,
   checkIntervalMinutes: 5,
   ingestEnabled: true,
+  type: "imap",
+  mailbox: "",
+  tenantId: "",
+  clientId: "",
+  clientSecret: "",
+  googleAuthMode: "service_account",
+  serviceAccountJson: "",
+  refreshToken: "",
+  inboundToken: "",
+  replyAddress: "",
+  defaultAction: "",
   lastCheckedAt: "",
   logs: [],
   stats: {
@@ -2805,6 +2819,9 @@ export default function AdminTickets({ isCommunity = false, restrictedView = nul
     const isManualImap = providerKey === "imap-pop3";
     setCollectorDraft((prev) => ({
       ...prev,
+      type: defaults.type || "imap",
+      defaultAction:
+        defaults.defaultAction !== undefined ? defaults.defaultAction : prev.defaultAction || "",
       protocol: defaults.protocol || prev.protocol || "imap",
       security: defaults.security || prev.security || "tls",
       validateCertMode: defaults.validateCertMode || prev.validateCertMode || "no-validate-cert",
@@ -2951,11 +2968,7 @@ export default function AdminTickets({ isCommunity = false, restrictedView = nul
     openModal = true,
   } = {}) => {
     const collector = resolveCollectorCredentials();
-    if (
-      !String(collector.username || "").trim() ||
-      !String(collector.server || "").trim() ||
-      !String(collector.password || "").trim()
-    ) {
+    if (!collectorCredentialsReady(collector, { isCreate: true })) {
       toast.error(mc.toast.emailRequired);
       return;
     }
@@ -3072,6 +3085,11 @@ export default function AdminTickets({ isCommunity = false, restrictedView = nul
     setFoldersModalOpen(false);
   };
   const saveCollectorFromModal = async () => {
+    const sourceType = collectorType(collectorDraft);
+    if (sourceType !== "imap") {
+      await saveSourceCollectorFromModal(sourceType);
+      return;
+    }
     const username = String(collectorDraft.username || "").trim();
     const server = String(collectorDraft.server || "").trim();
     const name = String(collectorDraft.name || username).trim();
@@ -3154,6 +3172,71 @@ export default function AdminTickets({ isCommunity = false, restrictedView = nul
       closeCollectorModal({
         force: true,
       });
+    } catch (error) {
+      toast.error(error?.message || mc.toast.collectorSaveError);
+    } finally {
+      setSavingCollector(false);
+    }
+  };
+  /** Microsoft 365, Gmail, webhook and pushed email: no IMAP login or password. */
+  const saveSourceCollectorFromModal = async (sourceType) => {
+    if (!collectorCredentialsReady(collectorDraft)) {
+      toast.error(mc.toast.emailRequired);
+      return;
+    }
+    const preset = findCollectorProviderPreset(collectorDraft);
+    const payload = {
+      ...buildDefaultCollector(),
+      ...collectorDraft,
+      id:
+        collectorModalMode === "edit" && editingCollectorId
+          ? editingCollectorId
+          : collectorDraft.id,
+      type: sourceType,
+      name:
+        String(collectorDraft.name || "").trim() ||
+        String(collectorDraft.mailbox || "").trim() ||
+        preset?.label ||
+        sourceType,
+      mailbox: String(collectorDraft.mailbox || "").trim(),
+      inboxFolder: String(collectorDraft.inboxFolder || "").trim() || "INBOX",
+      acceptedFolder: String(collectorDraft.acceptedFolder || "").trim(),
+      refusedFolder: String(collectorDraft.refusedFolder || "").trim(),
+    };
+    const nextCollectors = ensureUniqueCollectorIds(
+      collectorModalMode === "create"
+        ? [...mailCollectors, payload]
+        : mailCollectors.map((item) =>
+            item.id === editingCollectorId ? { ...item, ...payload } : item,
+          ),
+    );
+    setSavingCollector(true);
+    try {
+      await persist(
+        commentTemplates,
+        macros,
+        emailInboxes,
+        exclusionRules,
+        autoReplyRules,
+        autoReplyTemplate,
+        collectorModalMode === "create" ? mc.toast.collectorAdded : mc.toast.collectorUpdated,
+        nextCollectors,
+      );
+      // Reload so a new push collector shows the secret URL the server created.
+      const freshConfig = await fetchTicketAutomationConfig();
+      const freshCollectors = ensureUniqueCollectorIds(
+        Array.isArray(freshConfig?.mailCollectors) ? freshConfig.mailCollectors : nextCollectors,
+      );
+      setMailCollectors(freshCollectors);
+      const saved = freshCollectors.find((item) => String(item.id) === String(payload.id));
+      if (saved && PUSH_COLLECTOR_TYPES.has(sourceType) && collectorModalMode === "create") {
+        // Keep the modal open on the saved collector: its URL is what the admin needs next.
+        setCollectorModalMode("edit");
+        setEditingCollectorId(saved.id);
+        setCollectorDraft({ ...buildDefaultCollector(), ...saved, password: "" });
+        return;
+      }
+      closeCollectorModal({ force: true });
     } catch (error) {
       toast.error(error?.message || mc.toast.collectorSaveError);
     } finally {
@@ -4513,7 +4596,7 @@ export default function AdminTickets({ isCommunity = false, restrictedView = nul
                     >
                       <td>
                         <span className={styles.collectorName}>{collector.name || "-"}</span>
-                        {collector.username ? (
+                        {collector.username || collector.mailbox ? (
                           <div
                             className={styles.collectorServer}
                             style={{
@@ -4522,17 +4605,27 @@ export default function AdminTickets({ isCommunity = false, restrictedView = nul
                               opacity: 0.85,
                             }}
                           >
-                            {collector.username}
+                            {collectorType(collector) === "imap"
+                              ? collector.username
+                              : collector.mailbox}
                           </div>
                         ) : null}
                       </td>
                       <td>
-                        <span className={styles.collectorServer}>{collector.server || "-"}</span>
+                        <span className={styles.collectorServer}>
+                          {collectorType(collector) === "imap"
+                            ? collector.server || "-"
+                            : findCollectorProviderPreset(collector)?.label || "-"}
+                        </span>
                       </td>
                       <td>
                         <span className={s.badge}>
-                          {String(collector.protocol || "imap").toUpperCase()} /{" "}
-                          {String(collector.security || "tls").toUpperCase()}
+                          {collectorType(collector) === "imap"
+                            ? `${String(collector.protocol || "imap").toUpperCase()} / ${String(collector.security || "tls").toUpperCase()}`
+                            : collectorType(collector) === "microsoft365" ||
+                                collectorType(collector) === "gmail"
+                              ? "API"
+                              : "PUSH"}
                         </span>
                       </td>
                       <td>

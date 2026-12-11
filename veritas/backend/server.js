@@ -91,6 +91,8 @@ import office365Router from "./routes/integrations/office365.js";
 import unifiRouter from "./routes/integrations/unifi/index.js";
 import unifiClientRouter from "./routes/clients/unifi-client.js";
 import whatsappRouter from "./routes/integrations/whatsapp/index.js";
+import inboundRouter from "./routes/integrations/inbound/index.js";
+import mailFilterRouter from "./routes/utils/mailFilter.js";
 import office365ClientRouter from "./routes/clients/office365-client.js";
 import bitdefenderClientRouter from "./routes/clients/bitdefender-client.js";
 import mailinblackClientRouter from "./routes/clients/mailinblack-client.js";
@@ -328,6 +330,10 @@ app.use("/api/ovh", ovhRouter);
 app.use("/api/partner-center", requireProAuth, partnerCenterRouter);
 app.use("/api/office365", verifyJWT, office365Router);
 app.use("/api/whatsapp", requirePro, whatsappRouter);
+// Webhook and pushed-email collectors (secret token in the URL, no session).
+app.use("/api/inbound", inboundRouter);
+// Sender block / allow lists and quarantine of inbound emails.
+app.use("/api/mail-filter", mailFilterRouter);
 app.use("/api/ai", aiRouter);
 app.use("/api/client-office365", verifyJWT, office365ClientRouter);
 app.use("/api/client-bitdefender", bitdefenderClientRouter);
@@ -413,7 +419,18 @@ if (frontendBuildDir) {
   app.use(
     express.static(frontendBuildDir, {
       index: false,
-      maxAge: process.env.NODE_ENV === "production" ? "1d" : 0,
+      setHeaders(res, filePath) {
+        // Files under /static/ carry a content hash in their name: they never change.
+        // Everything else (index.html, service-worker.js, version.json, theme-init.js…)
+        // keeps its name across builds and must be checked on every load.
+        const hashed = filePath.split(path.sep).join("/").includes("/static/");
+        res.setHeader(
+          "Cache-Control",
+          hashed && process.env.NODE_ENV === "production"
+            ? "public, max-age=31536000, immutable"
+            : "no-cache",
+        );
+      },
     }),
   );
   app.get("/{*splat}", (req, res, next) => {
@@ -421,6 +438,12 @@ if (frontendBuildDir) {
     if (req.path.startsWith("/api") || req.path.startsWith("/uploads") || req.path === "/health") {
       return next();
     }
+    // A missing file (a script of a previous build…) is a 404, never the app page: served as
+    // a script, the HTML page left the screen blank until a hard refresh.
+    if (req.path.startsWith("/static/") || /\.[a-z0-9]{1,8}$/i.test(req.path)) {
+      return res.status(404).type("text/plain").send("Not found");
+    }
+    res.setHeader("Cache-Control", "no-cache");
     res.sendFile(path.join(frontendBuildDir, "index.html"), (err) => {
       if (err) next(err);
     });

@@ -4,7 +4,26 @@ import {
   normalizeMailCollector,
   processMailCollector,
 } from "./mailCollectorIngest.js";
-import { loadMailCollectorsRaw } from "./ticketAutomationConfigStore.js";
+import {
+  loadMailCollectSettingsRaw,
+  loadMailCollectorsRaw,
+} from "./ticketAutomationConfigStore.js";
+import { normalizeMailCollectSettings } from "./mailCollectSettings.js";
+import { purgeQuarantine } from "./mailScreening.js";
+
+const PURGE_EVERY_MS = 60 * 60 * 1000;
+let lastPurgeAt = 0;
+
+/** Quarantined emails are kept for the retention period set in Collecte mail › Paramètres. */
+async function purgeOldQuarantine() {
+  if (Date.now() - lastPurgeAt < PURGE_EVERY_MS) return;
+  lastPurgeAt = Date.now();
+  const settings = normalizeMailCollectSettings(
+    await loadMailCollectSettingsRaw().catch(() => ({})),
+  );
+  const removed = await purgeQuarantine(settings.quarantineRetentionDays);
+  if (removed) console.log(`[mail-collector-poller] Quarantine: ${removed} old message(s) purged.`);
+}
 
 /** Poll cadence: wake often, each collector still respects its own interval. */
 const TICK_MS = 30 * 1000;
@@ -27,6 +46,9 @@ export async function pollAllMailCollectors() {
     return;
   }
   setupSkipLogged = false;
+  await purgeOldQuarantine().catch((err) =>
+    console.warn("[mail-collector-poller] Quarantine purge failed:", err?.message || err),
+  );
 
   const rows = await loadMailCollectorsRaw();
   const collectors = (Array.isArray(rows) ? rows : []).map((row, idx) =>

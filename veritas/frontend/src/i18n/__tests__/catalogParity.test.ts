@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { getFormModalsRoot as getAdminFormModalsRoot } from "../../components/AdminPage/adminFormModalsI18n";
 import { getCheckmkIntegrationModalCopy } from "../../components/AdminPage/adminIntegrationModalsI18n";
 import { getAdminMailCollectCopy } from "../../components/AdminPage/adminMailCollectI18n";
+import { getMailFilteringCopy } from "../../components/AdminPage/mailFilteringI18n";
 import { getAdminNotificationCenterCopy } from "../../components/AdminPage/adminNotificationCenterI18n";
 import { getAdminPagesExtra } from "../../components/AdminPage/adminPagesI18nExtra";
 import { getAdminPanelCopy } from "../../components/AdminPage/adminPanelI18n";
@@ -36,6 +37,7 @@ function keyPaths(value: unknown, prefix = "", out: string[] = []): string[] {
 const CATALOGS: Record<string, (locale: string) => unknown> = {
   adminFormModals: getAdminFormModalsRoot,
   adminMailCollect: getAdminMailCollectCopy,
+  mailFiltering: getMailFilteringCopy,
   adminNotificationCenter: getAdminNotificationCenterCopy,
   adminPagesExtra: getAdminPagesExtra,
   adminPanel: getAdminPanelCopy,

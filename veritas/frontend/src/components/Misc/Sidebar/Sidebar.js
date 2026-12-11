@@ -152,6 +152,7 @@ export default function Sidebar({
     start: startSidebarGuide,
   } = useSidebarGuide(user?.id, {
     autoStartAllowed: sidebarGuideAutoStart,
+    pending: user?.welcome_guide_pending,
   });
   const [pageGuideAvailable, setPageGuideAvailable] = useState(() => hasRegisteredPageGuide());
   const [searchOpen, setSearchOpen] = useState(false);

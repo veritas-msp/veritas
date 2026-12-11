@@ -388,6 +388,25 @@ const normalizeMailCollector = (row, idx) => ({
     ? Number(row.checkIntervalMinutes)
     : 5,
   ingestEnabled: row?.ingestEnabled !== false,
+  // Non-IMAP sources (Microsoft 365, Gmail, webhook, pushed email).
+  type: String(row?.type || "imap").trim() || "imap",
+  mailbox: String(row?.mailbox || "").trim(),
+  tenantId: String(row?.tenantId || "").trim(),
+  clientId: String(row?.clientId || "").trim(),
+  clientSecret: String(row?.clientSecret || "").trim(),
+  googleAuthMode: row?.googleAuthMode === "oauth" ? "oauth" : "service_account",
+  serviceAccountJson: String(row?.serviceAccountJson || "").trim(),
+  refreshToken: String(row?.refreshToken || "").trim(),
+  inboundToken: String(row?.inboundToken || "").trim(),
+  // Secrets never come back from the server: only whether one is stored.
+  secretsSet:
+    row?.secretsSet && typeof row.secretsSet === "object"
+      ? Object.fromEntries(
+          Object.entries(row.secretsSet).map(([key, value]) => [key, Boolean(value)]),
+        )
+      : {},
+  replyAddress: String(row?.replyAddress || "").trim(),
+  defaultAction: row?.defaultAction === "create_ticket_support" ? "create_ticket_support" : "",
   lastCheckedAt: String(row?.lastCheckedAt || "").trim(),
   stats: {
     collected: Math.max(0, Number(row?.stats?.collected) || 0),

@@ -53,6 +53,7 @@ export function AuthProvider({ children }) {
             client_id: data.client_id ?? null,
             avatar: data.avatar || null,
             profile: data.profile || null,
+            welcome_guide_pending: data.welcome_guide_pending === true,
           });
           setUserRole(data.role);
           setMfaEnabled(Boolean(data.mfa_enabled));
@@ -92,6 +93,18 @@ export function AuthProvider({ children }) {
     setUserRole(role);
     setMfaEnabled(Boolean(mfa_enabled));
     setImpersonating(false);
+    // Whether this account still has to see the welcome guide (kept on the server).
+    fetch(`${API_BASE_URL}/auth/me`, { credentials: "include" })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (!data) return;
+        setUser((prev) =>
+          prev && prev.id === data.id
+            ? { ...prev, welcome_guide_pending: data.welcome_guide_pending === true }
+            : prev,
+        );
+      })
+      .catch(() => {});
     if (!mfa_enabled) {
       setMfaPromptAfterLogin(true);
     }
@@ -130,6 +143,7 @@ export function AuthProvider({ children }) {
       client_id: data.client_id ?? null,
       avatar: data.avatar || null,
       profile: data.profile || null,
+      welcome_guide_pending: data.welcome_guide_pending === true,
     });
     setUserRole(data.role);
     setMfaEnabled(Boolean(data.mfa_enabled));

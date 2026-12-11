@@ -16,7 +16,8 @@ import styles from "./TicketDetailPage.module.css";
 import fs from "./TicketCreatePage.module.css";
 import SmartTooltip from "../SmartTooltip";
 import UserAvatar from "../shared/UserAvatar/UserAvatar";
-import TicketExclusionModal from "./TicketExclusionModal";
+import TicketBlockSenderModal from "./TicketBlockSenderModal";
+import { getMailFilteringCopy } from "../AdminPage/mailFilteringI18n";
 import TicketSplitModal from "./TicketSplitModal";
 import TicketReminderModal from "./TicketReminderModal";
 import TicketValidationRequestModal from "./TicketValidationRequestModal";
@@ -120,7 +121,6 @@ import { useContractModuleOptions } from "../../hooks/useContractModuleOptions";
 import {
   fetchTicketAutomationConfig,
   getTicketAutomationConfig,
-  saveTicketAutomationConfig,
   subscribeTicketAutomationConfig,
 } from "../../utils/ticketAutomationStorage";
 import {
@@ -1192,9 +1192,22 @@ function buildLinkedTicketsFromComments(comments = []) {
 }
 const BACKEND_BASE_URL = String(API_BASE_URL || "").replace(/\/api\/?$/, "");
 function notifyWhatsAppDelivery(whatsappDelivery, copy) {
+  // Files WhatsApp cannot carry (format or size) are named, even when the text went out.
+  if (whatsappDelivery?.skippedFiles?.length) {
+    toast.warning(copy.formatWhatsappFilesSkipped(whatsappDelivery.skippedFiles));
+  }
   if (!whatsappDelivery?.attempted || whatsappDelivery.skipped) return;
   if (whatsappDelivery.success) return;
   toast.error(copy.formatWhatsappDeliveryError(whatsappDelivery.error));
+}
+/** Public reply on an email ticket: say where it went, or why it did not leave. */
+function notifyEmailDelivery(emailDelivery, copy) {
+  if (!emailDelivery?.attempted || emailDelivery.skipped) return;
+  if (emailDelivery.success) {
+    if (emailDelivery.to) toast.success(copy.formatEmailDeliverySent(emailDelivery.to));
+    return;
+  }
+  toast.error(copy.formatEmailDeliveryError(emailDelivery.error));
 }
 function normalizeHttpUrl(rawValue) {
   const raw = String(rawValue || "").trim();
@@ -1624,7 +1637,6 @@ export default function TicketDetailPage({ onNavigate, ticketData, onTicketNavFa
   const [historyExpanded, setHistoryExpanded] = useState(false);
   const [ticketOptionsMenuOpen, setTicketOptionsMenuOpen] = useState(false);
   const [exclusionModalOpen, setExclusionModalOpen] = useState(false);
-  const [savingExclusion, setSavingExclusion] = useState(false);
   const [splitModalOpen, setSplitModalOpen] = useState(false);
   const [savingSplit, setSavingSplit] = useState(false);
   const [submittingStatus, setSubmittingStatus] = useState("");
@@ -2361,6 +2373,7 @@ export default function TicketDetailPage({ onNavigate, ticketData, onTicketNavFa
         commentResult = await addTicketComment(ticketId, resolvedContent, draftInternal);
       }
       notifyWhatsAppDelivery(commentResult?.whatsappDelivery, copy);
+      notifyEmailDelivery(commentResult?.emailDelivery, copy);
       const creditOptions = {};
       if (targetStatus === "solved" && supportCredit?.eligible && consumeSupportCredit) {
         const defaultAmounts = buildDefaultResolveCreditAmounts(supportCredit?.packs || [], {
@@ -5230,6 +5243,7 @@ export default function TicketDetailPage({ onNavigate, ticketData, onTicketNavFa
           commentResult = await addTicketComment(ticketId, pendingContent, pendingReply.internal);
         }
         notifyWhatsAppDelivery(commentResult?.whatsappDelivery, copy);
+        notifyEmailDelivery(commentResult?.emailDelivery, copy);
         setCommentDraft("");
         if (commentEditorRef.current) commentEditorRef.current.innerHTML = "";
         setCommentInternal(false);
@@ -5676,36 +5690,10 @@ export default function TicketDetailPage({ onNavigate, ticketData, onTicketNavFa
     setExclusionModalOpen(true);
     setTicketOptionsMenuOpen(false);
   };
-  const closeExclusionModal = () => {
-    if (savingExclusion) return;
+  const closeExclusionModal = () => setExclusionModalOpen(false);
+  const handleSenderBlocked = ({ deleted }) => {
     setExclusionModalOpen(false);
-  };
-  const addCurrentTicketToExclusions = async (rule) => {
-    if (!ticket || !rule) return;
-    const criteria = Array.isArray(rule.criteria) ? rule.criteria : [];
-    const hasValue = criteria.some((criterion) => String(criterion?.value || "").trim());
-    if (!hasValue) {
-      toast.error(copy.toasts.exclusionValueRequired);
-      return;
-    }
-    setSavingExclusion(true);
-    try {
-      const currentConfig = await fetchTicketAutomationConfig();
-      const nextRules = Array.isArray(currentConfig?.exclusionRules)
-        ? [...currentConfig.exclusionRules]
-        : [];
-      nextRules.push(rule);
-      await saveTicketAutomationConfig({
-        ...currentConfig,
-        exclusionRules: nextRules,
-      });
-      toast.success(copy.toasts.exclusionAdded);
-      setExclusionModalOpen(false);
-    } catch (error) {
-      toast.error(error?.message || copy.toasts.exclusionError);
-    } finally {
-      setSavingExclusion(false);
-    }
+    if (deleted) onNavigate?.(ticketsListDocType, { viewMode: "trash" });
   };
   const openSplitModal = () => {
     if (!Array.isArray(availableLinkTargets) || availableLinkTargets.length === 0) {
@@ -6092,6 +6080,16 @@ export default function TicketDetailPage({ onNavigate, ticketData, onTicketNavFa
       );
     });
   };
+  /** "video" / "audio" for files the browser can play in the thread (WhatsApp media…). */
+  const playableMediaKind = (attachment) => {
+    const mime = String(attachment?.mime_type || "").toLowerCase();
+    const filename = String(attachment?.filename || attachment?.name || "").toLowerCase();
+    if (mime.startsWith("video/") || /\.(mp4|webm|mov|3gp)$/.test(filename)) return "video";
+    // AMR voice notes do not play in browsers: they stay a download link.
+    if (/amr/.test(mime) || filename.endsWith(".amr")) return null;
+    if (mime.startsWith("audio/") || /\.(mp3|m4a|aac|ogg|opus|wav)$/.test(filename)) return "audio";
+    return null;
+  };
   const isImageAttachment = (attachment) => {
     const mime = String(attachment?.mime_type || "").toLowerCase();
     if (mime.startsWith("image/")) return true;
@@ -6281,7 +6279,7 @@ export default function TicketDetailPage({ onNavigate, ticketData, onTicketNavFa
                         role="menuitem"
                         onClick={openExclusionModal}
                       >
-                        {copy.header.menuAddExclusion}
+                        {getMailFilteringCopy(locale).ticketBlock.menu}
                       </button>
                     ) : null}
                     {canSplit ? (
@@ -7635,6 +7633,36 @@ export default function TicketDetailPage({ onNavigate, ticketData, onTicketNavFa
                                           attachment.filename ||
                                           attachment.name ||
                                           copy.attachmentDefault;
+                                        const mediaKind = playableMediaKind(attachment);
+                                        if (mediaKind) {
+                                          const MediaTag = mediaKind;
+                                          return (
+                                            <div
+                                              key={attachment.id || attachmentUrl}
+                                              className={
+                                                mediaKind === "video"
+                                                  ? styles.attachmentVideo
+                                                  : styles.attachmentAudio
+                                              }
+                                            >
+                                              <MediaTag
+                                                src={attachmentUrl}
+                                                controls
+                                                preload="metadata"
+                                                aria-label={attachmentLabel}
+                                              />
+                                              <a
+                                                href={attachmentUrl}
+                                                target="_blank"
+                                                rel="noopener noreferrer"
+                                                className={styles.attachmentLink}
+                                              >
+                                                <Icon icon="mdi:paperclip" />
+                                                {attachmentLabel}
+                                              </a>
+                                            </div>
+                                          );
+                                        }
                                         if (isImageAttachment(attachment)) {
                                           return (
                                             <button
@@ -9237,13 +9265,12 @@ export default function TicketDetailPage({ onNavigate, ticketData, onTicketNavFa
           </div>
         )}
 
-        <TicketExclusionModal
+        <TicketBlockSenderModal
           open={exclusionModalOpen}
-          ticket={ticket}
-          requesterEmail={requesterEmail && requesterEmail !== "-" ? requesterEmail : ""}
-          saving={savingExclusion}
+          ticketId={ticket?.id}
+          canDelete={canDeleteTicket}
           onClose={closeExclusionModal}
-          onConfirm={addCurrentTicketToExclusions}
+          onDone={handleSenderBlocked}
         />
 
         <TicketSplitModal
