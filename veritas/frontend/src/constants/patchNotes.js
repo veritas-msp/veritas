@@ -5,6 +5,14 @@
  */
 export const PATCH_NOTES = [
   {
+    version: "2.0.97",
+    date: "2026-12-12",
+    highlights: [
+      "Historique des alertes : trié par défaut du plus récent au plus ancien.",
+      "L'onglet Historique prend toute la largeur, même si une alerte était sélectionnée dans la file.",
+    ],
+  },
+  {
     version: "2.0.96",
     date: "2026-12-12",
     highlights: [

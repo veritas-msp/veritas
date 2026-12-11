@@ -2338,6 +2338,13 @@
   max-width: 25rem;
 }
 
+/* Replié (onglet Historique, aucun panneau) : le panneau large ne doit pas garder sa place. */
+.opsSplitCollapsed .opsSide.opsSideWide {
+  flex-basis: 0;
+  width: 0;
+  max-width: 0;
+}
+
 /* ---- Actions de droite de la barre (une seule ligne) ---- */
 .toolbarCluster {
   display: inline-flex;

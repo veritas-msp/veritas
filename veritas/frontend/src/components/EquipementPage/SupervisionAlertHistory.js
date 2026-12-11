@@ -218,8 +218,9 @@ export default function SupervisionAlertHistory({
   const [selectedIds, setSelectedIds] = useState(() => new Set());
   const columns = copy.columns || {};
   const hints = copy.actionHints || {};
-  const [sortKey, setSortKey] = useState(null);
-  const [sortDir, setSortDir] = useState("asc");
+  // Par défaut : ordre chronologique, de la plus récente à la plus ancienne.
+  const [sortKey, setSortKey] = useState("when");
+  const [sortDir, setSortDir] = useState("desc");
   const [currentPage, setCurrentPage] = useState(1);
   const [pageSize, setPageSize] = useDefaultPageSize();
   const handleSort = (column) => {
@@ -227,8 +228,8 @@ export default function SupervisionAlertHistory({
       column,
       sortBy: sortKey,
       sortDirection: sortDir,
-      defaultSortBy: null,
-      defaultSortDirection: "asc",
+      defaultSortBy: "when",
+      defaultSortDirection: "desc",
       getFirstDirection: (col) => (col === "when" ? "desc" : "asc"),
     });
     setSortKey(next.sortBy);
@@ -277,6 +278,12 @@ export default function SupervisionAlertHistory({
           const ta = new Date(alertWhen(a) || 0).getTime();
           const tb = new Date(alertWhen(b) || 0).getTime();
           cmp = (Number.isNaN(ta) ? 0 : ta) - (Number.isNaN(tb) ? 0 : tb);
+          if (!cmp) {
+            // Même heure d'apparition : la plus récemment close passe devant.
+            const ca = new Date(a.closedAt || a.updatedAt || 0).getTime() || 0;
+            const cb = new Date(b.closedAt || b.updatedAt || 0).getTime() || 0;
+            cmp = ca - cb;
+          }
           break;
         }
         default:
