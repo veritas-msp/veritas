@@ -1022,11 +1022,10 @@ export async function listSupervisionAlertHistory({
   const where = [];
 
   const inTrash = trash === true || trash === "1" || trash === "true";
-  if (inTrash) {
-    where.push("a.deleted_at IS NOT NULL");
-  } else {
-    where.push("a.deleted_at IS NULL");
-  }
+  // La corbeille a été retirée : l'historique ne montre que les alertes non supprimées.
+  where.push("a.deleted_at IS NULL");
+  // Les échéances (contrats, licences) ne font plus partie du centre de supervision.
+  where.push("a.domain <> 'contracts'");
 
   const statusRaw = status == null ? "" : String(status).trim().toLowerCase();
   if (statusRaw && statusRaw !== "all" && statusRaw !== "*") {

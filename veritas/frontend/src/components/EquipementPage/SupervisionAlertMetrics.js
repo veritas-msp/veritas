@@ -145,8 +145,24 @@ function timeTick(hours, localeTag) {
   };
 }
 
+/**
+ * L'historique Checkmk peut venir dans une autre unité que la valeur courante (fs_used :
+ * octets dans le graphe, Mo dans les perf data). On ramène les points à l'unité courante
+ * quand l'écart vaut 1024 ou 1024², sinon l'axe affiche des « To » pour quelques Go.
+ */
+export function historyScale(points, currentValue) {
+  const last = points.length ? Number(points[points.length - 1][1]) : NaN;
+  const cur = Number(currentValue);
+  if (!Number.isFinite(last) || !Number.isFinite(cur) || last <= 0 || cur <= 0) return 1;
+  const exp = Math.log2(last / cur);
+  if (Math.abs(exp - 20) < 1.5) return 1 / 1048576;
+  if (Math.abs(exp - 10) < 1.5) return 1 / 1024;
+  return 1;
+}
+
 function MetricChart({ series, current, hours, localeTag, d, serviceName }) {
-  const data = series.points.map(([t, v]) => ({ t, v }));
+  const scale = historyScale(series.points, current?.value);
+  const data = series.points.map(([t, v]) => ({ t, v: v == null ? v : v * scale }));
   const level = current ? levelOf(current) : "ok";
   const format = (v) => formatMetricValue(series.metric, series.unit, v, serviceName);
   return (
@@ -200,7 +216,16 @@ function MetricChart({ series, current, hours, localeTag, d, serviceName }) {
                     timeStyle: "short",
                   })
                 }
-                contentStyle={{ fontSize: 12, borderRadius: 8 }}
+                contentStyle={{
+                  fontSize: 12,
+                  borderRadius: 8,
+                  background: "var(--msp-surface, #fff)",
+                  border: "1px solid var(--msp-border, #dbe3ee)",
+                  color: "var(--msp-text, #1c2b42)",
+                  boxShadow: "0 6px 18px rgba(0, 0, 0, 0.25)",
+                }}
+                labelStyle={{ color: "var(--msp-muted, #5c6b82)", marginBottom: 2 }}
+                itemStyle={{ color: "var(--msp-text, #1c2b42)", fontWeight: 650 }}
               />
               {series.warn !== null ? (
                 <ReferenceLine

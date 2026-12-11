@@ -6,7 +6,7 @@
  * leur propre vue et ne polluent pas la file.
  */
 
-export const SUPERVISION_VIEWS = ["todo", "mine", "in_progress", "all", "deadlines"];
+export const SUPERVISION_VIEWS = ["todo", "mine", "in_progress", "all"];
 
 export function isDeadlineItem(item) {
   return String(item?.domain || "").toLowerCase() === "contracts";
@@ -25,7 +25,6 @@ export function isHandledBy(item, userId) {
 }
 
 export function rootMatchesView(item, view, userId) {
-  if (view === "deadlines") return isDeadlineItem(item);
   if (isDeadlineItem(item)) return false;
   const wf = workflowOf(item);
   if (view === "todo") return wf === "open";
@@ -65,7 +64,7 @@ export function filterByView(items = [], universe = [], view = "todo", userId = 
  * @param {string | number | null} [userId]
  */
 export function countViews(items = [], userId = null) {
-  const counts = { todo: 0, mine: 0, in_progress: 0, all: 0, deadlines: 0 };
+  const counts = { todo: 0, mine: 0, in_progress: 0, all: 0 };
   for (const item of Array.isArray(items) ? items : []) {
     if (!item || item.muted || item.isMergeChild) continue;
     for (const view of SUPERVISION_VIEWS) {

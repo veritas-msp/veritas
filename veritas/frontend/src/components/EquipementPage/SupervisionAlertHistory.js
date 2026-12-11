@@ -554,20 +554,7 @@ export default function SupervisionAlertHistory({
               : null}
           </>
         }
-        extraActions={
-          <>
-            <button
-              type="button"
-              className={`${styles.trashToggle} ${trashMode ? styles.trashToggleActive : ""}`}
-              onClick={() => onTrashModeChange?.(!trashMode)}
-              aria-pressed={trashMode}
-            >
-              <Icon icon="mdi:delete-outline" aria-hidden />
-              <span>{copy.trash || "Corbeille"}</span>
-            </button>
-            {toolbarActions}
-          </>
-        }
+        extraActions={<>{toolbarActions}</>}
       />
 
       {loading ? (
@@ -598,30 +585,15 @@ export default function SupervisionAlertHistory({
           >
             <table className={styles.table}>
               <colgroup>
-                <col className={styles.colSelect} />
                 <col className={styles.colSev} />
                 <col className={styles.colAlert} />
                 <col className={styles.colStatus} />
                 <col className={styles.colCompany} />
                 {showDomain ? <col className={styles.colDomain} /> : null}
                 <col className={styles.colWhen} />
-                <col className={styles.colActions} />
               </colgroup>
               <thead>
                 <tr>
-                  <th className={styles.selectCol}>
-                    <input
-                      type="checkbox"
-                      className={styles.selectCheck}
-                      checked={allPageSelected}
-                      ref={(el) => {
-                        if (el) el.indeterminate = !allPageSelected && somePageSelected;
-                      }}
-                      onChange={(e) => toggleSelectPage(e.target.checked)}
-                      aria-label={copy.bulkSelectPage || "Sélectionner la page"}
-                      disabled={busyBulk || pageIds.length === 0}
-                    />
-                  </th>
                   <th className={styles.sevCol} aria-hidden />
                   <SortableHeader
                     column="alert"
@@ -665,7 +637,6 @@ export default function SupervisionAlertHistory({
                     onSort={handleSort}
                     sortAria={sortAriaFor(columns.when || "Date")}
                   />
-                  <th className={styles.actionsCol}>{columns.actions || "Actions"}</th>
                 </tr>
               </thead>
               <tbody>
@@ -685,18 +656,6 @@ export default function SupervisionAlertHistory({
                         className={`${styles.dataRow} ${open ? styles.dataRowOpen : ""} ${isSelected ? styles.dataRowSelected : ""}`}
                         onClick={() => setExpandedId(open ? null : alert.id)}
                       >
-                        <td className={styles.selectCol} onClick={(e) => e.stopPropagation()}>
-                          <input
-                            type="checkbox"
-                            className={styles.selectCheck}
-                            checked={isSelected}
-                            onChange={(e) => toggleSelectOne(alert.id, e.target.checked)}
-                            aria-label={interpolate(copy.bulkSelectRow || "Sélectionner {title}", {
-                              title: display.reason,
-                            })}
-                            disabled={busyBulk}
-                          />
-                        </td>
                         <td className={styles.sevCol}>
                           <span className={styles.leadingIcons}>
                             <span className={styles.expandIcon} title={expandHint} aria-hidden>
@@ -736,40 +695,10 @@ export default function SupervisionAlertHistory({
                         <td className={styles.whenCell}>
                           <time dateTime={when || undefined}>{formatWhen(when, localeTag)}</time>
                         </td>
-                        <td className={styles.actionsCol} onClick={(e) => e.stopPropagation()}>
-                          <div className={styles.rowActions} role="group">
-                            {trashMode ? (
-                              <>
-                                <HistoryActionButton
-                                  hint={hints.restore || copy.restoreHint || copy.restore}
-                                  icon="mdi:delete-restore"
-                                  disabled={busyId === alert.id}
-                                  onClick={() => handleRestore(alert)}
-                                />
-                                <HistoryActionButton
-                                  hint={hints.purge || copy.purgeHint || copy.purge}
-                                  icon="mdi:delete-forever-outline"
-                                  danger
-                                  disabled={busyId === alert.id}
-                                  onClick={() => handlePurge(alert)}
-                                />
-                              </>
-                            ) : (
-                              <>
-                                <HistoryActionButton
-                                  hint={hints.trash || copy.trashHint || copy.trash}
-                                  icon="mdi:delete-outline"
-                                  disabled={busyId === alert.id}
-                                  onClick={() => handleTrash(alert)}
-                                />
-                              </>
-                            )}
-                          </div>
-                        </td>
                       </tr>
                       {open ? (
                         <tr className={styles.detailRow}>
-                          <td colSpan={showDomain ? 8 : 7}>
+                          <td colSpan={showDomain ? 6 : 5}>
                             <div className={styles.detail}>
                               <div className={styles.detailHeader}>
                                 <span className={styles.timelineTitle}>
@@ -912,94 +841,6 @@ export default function SupervisionAlertHistory({
                     <ChevronRightIcon />
                   </button>
                 </SmartTooltip>
-              </div>
-            </div>
-          ) : null}
-          {selectedCount > 0 ? (
-            <div
-              className={styles.bulkBar}
-              role="region"
-              aria-label={copy.bulkAria || "Actions de masse"}
-            >
-              <span className={styles.bulkInfo}>
-                {interpolate(copy.bulkSelected || "{count} sélectionnée(s)", {
-                  count: String(selectedCount),
-                })}
-                {selectedCount < sortedAlerts.length ? (
-                  <button
-                    type="button"
-                    className={styles.bulkLink}
-                    onClick={selectAllFiltered}
-                    disabled={busyBulk}
-                  >
-                    {interpolate(copy.bulkSelectAll || "Tout sélectionner ({count})", {
-                      count: String(sortedAlerts.length),
-                    })}
-                  </button>
-                ) : null}
-              </span>
-              <div className={styles.bulkActions}>
-                {trashMode ? (
-                  <>
-                    <button
-                      type="button"
-                      className={styles.bulkBtn}
-                      disabled={busyBulk}
-                      onClick={() => runBulkAction("restore")}
-                    >
-                      <Icon icon="mdi:delete-restore" aria-hidden />
-                      {copy.bulkRestore || copy.restore || "Restaurer"}
-                    </button>
-                    <button
-                      type="button"
-                      className={`${styles.bulkBtn} ${styles.bulkBtnDanger}`}
-                      disabled={busyBulk}
-                      onClick={() =>
-                        runBulkAction("purge", {
-                          confirmMessage: interpolate(
-                            copy.bulkPurgeConfirm ||
-                              "Supprimer définitivement {count} alerte(s) ? Action irréversible.",
-                            {
-                              count: String(selectedCount),
-                            },
-                          ),
-                        })
-                      }
-                    >
-                      <Icon icon="mdi:delete-forever-outline" aria-hidden />
-                      {copy.bulkPurge || copy.purge || "Supprimer"}
-                    </button>
-                  </>
-                ) : (
-                  <>
-                    <button
-                      type="button"
-                      className={styles.bulkBtn}
-                      disabled={busyBulk}
-                      onClick={() =>
-                        runBulkAction("trash", {
-                          confirmMessage: interpolate(
-                            copy.bulkTrashConfirm || "Mettre {count} alerte(s) à la corbeille ?",
-                            {
-                              count: String(selectedCount),
-                            },
-                          ),
-                        })
-                      }
-                    >
-                      <Icon icon="mdi:delete-outline" aria-hidden />
-                      {copy.bulkTrash || copy.trashHint || "Corbeille"}
-                    </button>
-                  </>
-                )}
-                <button
-                  type="button"
-                  className={styles.bulkBtnGhost}
-                  disabled={busyBulk}
-                  onClick={clearSelection}
-                >
-                  {copy.bulkClear || "Effacer la sélection"}
-                </button>
               </div>
             </div>
           ) : null}

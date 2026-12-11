@@ -41,8 +41,6 @@ describe("supervision views", () => {
   it("keeps contract deadlines out of the work queue", () => {
     expect(rootMatchesView(deadline, "todo", ME)).toBe(false);
     expect(rootMatchesView(deadline, "all", ME)).toBe(false);
-    expect(rootMatchesView(deadline, "deadlines", ME)).toBe(true);
-    expect(rootMatchesView(open, "deadlines", ME)).toBe(false);
   });
 
   it("puts an alert in « Mes alertes » only when the current user handles it", () => {
@@ -53,7 +51,7 @@ describe("supervision views", () => {
   });
 
   it("counts one line per main alert", () => {
-    expect(countViews(all, ME)).toEqual({ todo: 1, mine: 1, in_progress: 2, all: 3, deadlines: 1 });
+    expect(countViews(all, ME)).toEqual({ todo: 1, mine: 1, in_progress: 2, all: 3 });
   });
 
   it("lets merged alerts follow their main alert", () => {
@@ -120,10 +118,15 @@ describe("alert actions", () => {
     expect(primaryAction(child, n2)).toBeNull();
   });
 
-  it("keeps manual resolve for alerts the supervision does not close", () => {
-    expect(primaryAction(mine, n2)?.kind).toBe("resolve");
-    expect(keys(mine)).toContain("resolve");
-    expect(keys(mkMine)).not.toContain("resolve");
+  it("never closes an alert by hand: no resolve, release, ignore or unmerge", () => {
+    const handlers = { onMaintenance: () => {}, onIgnore: () => {}, onResync: () => {} };
+    for (const item of [open, mine, mkOpen, mkMine, mkLinked, child]) {
+      const k = keys(item, handlers);
+      for (const removed of ["resolve", "release", "ignore", "unmerge", "resync"]) {
+        expect(k).not.toContain(removed);
+      }
+    }
+    expect(primaryAction(mine, n2)?.kind).not.toBe("resolve");
   });
 
   it("offers a ticket without taking the alert first", () => {
@@ -131,17 +134,11 @@ describe("alert actions", () => {
     expect(keys(mkOpen)).toContain("ticket");
     expect(keys(mkLinked)).not.toContain("ticket");
     expect(keys(mkLinked)).toContain("openTicket");
-    expect(keys(mine)).toContain("release");
-    expect(keys(child)).toContain("unmerge");
-    expect(keys(child)).not.toContain("ignore");
   });
 
   it("silences supervision alerts only through a pause", () => {
-    const handlers = { onMaintenance: () => {}, onIgnore: () => {} };
+    const handlers = { onMaintenance: () => {} };
     expect(keys(mkOpen, handlers)).toContain("pause");
-    expect(keys(mkOpen, handlers)).not.toContain("ignore");
-    expect(keys(open, handlers)).toContain("ignore");
-    expect(keys(open, handlers)).not.toContain("pause");
   });
 
   it("never starts or ends the menu with a separator", () => {

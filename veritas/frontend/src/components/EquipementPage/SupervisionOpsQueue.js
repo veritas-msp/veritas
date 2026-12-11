@@ -777,18 +777,6 @@ export default function SupervisionOpsQueue({
                     </button>
                   </SmartTooltip>
                 ))}
-                <SmartTooltip content={n2Views.deadlines}>
-                  <button
-                    type="button"
-                    className={`${styles.miniChip} ${view === "deadlines" ? styles.miniChipActive : ""}`}
-                    aria-pressed={view === "deadlines"}
-                    aria-label={`${n2Views.deadlines} (${viewCounts.deadlines || 0})`}
-                    onClick={() => onView?.(view === "deadlines" ? "todo" : "deadlines")}
-                  >
-                    <Icon icon="mdi:calendar-clock-outline" aria-hidden />
-                    <span>{viewCounts.deadlines || 0}</span>
-                  </button>
-                </SmartTooltip>
                 <SmartTooltip content={n2Views.maintenance}>
                   <button
                     type="button"
@@ -835,7 +823,7 @@ export default function SupervisionOpsQueue({
               <UiKitEmptyState
                 bare
                 className={styles.emptyStateFill}
-                icon={view === "deadlines" ? "mdi:calendar-check-outline" : "mdi:sleep"}
+                icon="mdi:sleep"
                 title={emptyCopy[0]}
                 text={emptyCopy[1]}
               />
@@ -849,7 +837,6 @@ export default function SupervisionOpsQueue({
             >
               <table className={styles.table}>
                 <colgroup>
-                  <col className={styles.colSelect} />
                   <col className={styles.colSeverity} />
                   <col className={styles.colAlert} />
                   <col className={styles.colTrend} />
@@ -860,19 +847,6 @@ export default function SupervisionOpsQueue({
                 </colgroup>
                 <thead>
                   <tr>
-                    <th className={styles.selectCol}>
-                      <input
-                        type="checkbox"
-                        className={styles.selectCheck}
-                        checked={pageAllSelected}
-                        disabled={pageSelectableIds.length === 0}
-                        ref={(el) => {
-                          if (el) el.indeterminate = pageSomeSelected && !pageAllSelected;
-                        }}
-                        onChange={toggleSelectPage}
-                        aria-label={mergeCopy.bulkSelectPage || "Select page"}
-                      />
-                    </th>
                     <SortableHeader
                       column="severity"
                       label={n2.columns?.severity}
@@ -987,28 +961,6 @@ export default function SupervisionOpsQueue({
                         aria-hidden={item.__leaving || undefined}
                         aria-selected={isOpenInPanel}
                       >
-                        <td className={styles.selectCol} onClick={(e) => e.stopPropagation()}>
-                          <input
-                            type="checkbox"
-                            className={styles.selectCheck}
-                            checked={!isChild && isSelected}
-                            disabled={isChild || item.isTest}
-                            onChange={() => toggleSelect(item)}
-                            title={
-                              isChild
-                                ? mergeCopy.childNotSelectable ||
-                                  "Alerte fusionnée : seule l’alerte principale est sélectionnable"
-                                : undefined
-                            }
-                            aria-label={
-                              isChild
-                                ? mergeCopy.childNotSelectable || "Alerte fusionnée"
-                                : interpolate(mergeCopy.bulkSelectRow || "Select {title}", {
-                                    title: item.title || item.id,
-                                  })
-                            }
-                          />
-                        </td>
                         <td className={styles.severityCell}>
                           <span
                             className={`${styles.sevPill} ${toneClass(item.tone, item.severity)}`}

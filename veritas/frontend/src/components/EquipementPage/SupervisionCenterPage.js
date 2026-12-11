@@ -1314,16 +1314,11 @@ export default function MonitoringCenterPage({
   const sidePanel = selectedItem ? "detail" : maintenanceOpen ? "maintenance" : null;
   const detailHandlers = {
     onAck: handleAckAlert,
-    onResolve: handleResolveAlert,
-    onUnack: handleUnackAlert,
     onTicketSupport: handleTicketSupport,
     onOpenTicket: (item) => handleOpenLinkedTicket(item),
     onOpenDevice: (item) => handleOpenQueueItem(item),
     onOpenHistory: openHistoryDrawer,
-    onResync: handleResyncHost,
-    onUnmerge: handleUnmergeAlert,
     onMaintenance: (item) => setMaintenanceItem(item),
-    onIgnore: (item) => setIgnoreItem(item),
   };
 
   const tb = n2.toolbar || {};
@@ -1558,14 +1553,7 @@ export default function MonitoringCenterPage({
                             onOpenTicket={handleOpenLinkedTicket}
                             onTicketSupport={handleTicketSupport}
                             onAck={handleAckAlert}
-                            onUnack={handleUnackAlert}
-                            onResolve={handleResolveAlert}
-                            onIgnore={(item) => setIgnoreItem(item)}
                             onMaintenance={(item) => setMaintenanceItem(item)}
-                            onMerge={handleMergeAlerts}
-                            onUnmerge={handleUnmergeAlert}
-                            onResync={handleResyncHost}
-                            onUndo={handleUndoHold}
                             onOpenHistory={openHistoryDrawer}
                             resyncBusyId={resyncBusyId}
                             busyId={alertActionBusyId}

@@ -21,7 +21,6 @@ import {
 } from "../../utils/supervisionAlerts.js";
 import { isCheckmkIntegrationEnabled } from "../../utils/checkmkIntegrationStatus.js";
 import { getCheckmkMonitoringSettings } from "../../utils/checkmkMonitoringSettings.js";
-import { reconcileContractSupervisionAlerts } from "../../utils/contractSupervisionReconcile.js";
 import { reconcileEquipmentLifecycleSupervisionAlerts } from "../../utils/equipmentLifecycleSupervisionReconcile.js";
 import {
   clearMonitoringExclusion,
@@ -32,6 +31,34 @@ import {
 import { listMutedClients } from "../../utils/clientMonitoringAlerts.js";
 
 const router = express.Router();
+
+/**
+ * Centre de supervision simplifié : une alerte se ferme uniquement d'elle-même (retour OK de
+ * la supervision). On peut la prendre en charge, la lier à un ticket, mettre le service ou le
+ * périphérique en maintenance — rien d'autre. Les anciennes actions répondent 410.
+ */
+function removedAction(_req, res) {
+  res.status(410).json({
+    error: "Action retirée : une alerte se ferme uniquement automatiquement.",
+    code: "ACTION_REMOVED",
+  });
+}
+router.post(
+  [
+    "/bulk",
+    "/merge",
+    "/unmerge",
+    "/item/:alertId/trash",
+    "/item/:alertId/restore",
+    "/:queueItemId/unack",
+    "/:queueItemId/resolve",
+    "/:queueItemId/dismiss",
+    "/:queueItemId/reopen",
+  ],
+  verifyJWT,
+  removedAction,
+);
+router.delete("/item/:alertId", verifyJWT, removedAction);
 
 function payloadFromBody(body = {}) {
   const clientName = String(
@@ -75,21 +102,19 @@ router.get(
         isCheckmkIntegrationEnabled(),
         getCheckmkMonitoringSettings(),
       ]);
-      await reconcileContractSupervisionAlerts().catch((err) => {
-        console.warn("[supervision-alerts] contract reconcile:", err?.message || err);
-      });
       await reconcileEquipmentLifecycleSupervisionAlerts().catch((err) => {
         console.warn("[supervision-alerts] lifecycle reconcile:", err?.message || err);
       });
-      const alerts = await listActiveSupervisionAlerts();
+      // Les échéances (contrats, licences) ne font plus partie du centre de supervision.
+      const alerts = (await listActiveSupervisionAlerts()).filter(
+        (alert) => String(alert.domain || "").toLowerCase() !== "contracts",
+      );
       const surveillanceSuspended = Boolean(mkSettings.surveillanceSuspended);
       const monitoringActive = Boolean(enabled && !surveillanceSuspended);
       const visible = (
         monitoringActive
           ? alerts
           : alerts.filter((alert) => {
-              const domain = String(alert.domain || "").toLowerCase();
-              if (domain === "contracts") return true;
               const key = String(alert.meta?.criterionKey || "").trim();
               return [
                 "warranty_expired",

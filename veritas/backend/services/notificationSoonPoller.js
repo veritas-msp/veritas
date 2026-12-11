@@ -1,5 +1,4 @@
 import { canRunAutoSchemaMigrations } from "../utils/setupState.js";
-import { reconcileContractSupervisionAlerts } from "../utils/contractSupervisionReconcile.js";
 import { reconcileEquipmentLifecycleSupervisionAlerts } from "../utils/equipmentLifecycleSupervisionReconcile.js";
 import { runNotificationSoonScheduler } from "./notificationDispatcher.js";
 
@@ -24,12 +23,6 @@ async function runTick() {
     }
     setupSkipLogged = false;
     await runNotificationSoonScheduler();
-    await reconcileContractSupervisionAlerts({ force: true }).catch((err) => {
-      console.warn(
-        "[notification-soon-poller] contract supervision reconcile:",
-        err?.message || err,
-      );
-    });
     await reconcileEquipmentLifecycleSupervisionAlerts({ force: true }).catch((err) => {
       console.warn(
         "[notification-soon-poller] lifecycle supervision reconcile:",

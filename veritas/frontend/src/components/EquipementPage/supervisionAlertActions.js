@@ -66,34 +66,6 @@ export function buildAlertMenuEntries(
       onClick: () => handlers.onMaintenance(item),
     });
   }
-  if (!isChild && !monitoring && (wf === "acked" || wf === "linked")) {
-    entries.push({
-      key: "resolve",
-      icon: "mdi:check-circle-outline",
-      label: m.resolve,
-      disabled: busy,
-      onClick: () => handlers.onResolve?.(item),
-    });
-  }
-  if (!isChild && wf === "acked") {
-    entries.push({
-      key: "release",
-      icon: "mdi:account-arrow-left-outline",
-      label: m.release,
-      disabled: busy,
-      onClick: () => handlers.onUnack?.(item),
-    });
-  }
-  if (!isChild && !monitoring && handlers.onIgnore) {
-    entries.push({
-      key: "ignore",
-      icon: "mdi:bell-off-outline",
-      label: m.ignore,
-      danger: true,
-      disabled: busy,
-      onClick: () => handlers.onIgnore(item),
-    });
-  }
   // Le reste : consultation et outils.
   entries.push({ key: "sep1", separator: true });
   if (canOpenDevice) {
@@ -110,24 +82,6 @@ export function buildAlertMenuEntries(
     label: m.history,
     onClick: () => handlers.onOpenHistory?.(item.title || ""),
   });
-  if (item?.hostName && handlers.onResync) {
-    entries.push({
-      key: "resync",
-      icon: "mdi:sync",
-      label: m.resync,
-      disabled: busy || resyncBusy,
-      onClick: () => handlers.onResync(item),
-    });
-  }
-  if (isChild) {
-    entries.push({
-      key: "unmerge",
-      icon: "mdi:source-branch-minus",
-      label: m.unmerge,
-      disabled: busy,
-      onClick: () => handlers.onUnmerge?.(item),
-    });
-  }
   return entries.filter((entry, i, list) => {
     if (!entry.separator) return true;
     const prev = list[i - 1];
@@ -137,19 +91,14 @@ export function buildAlertMenuEntries(
 
 /**
  * Action principale visible sur la ligne : la prochaine étape.
- * À traiter → Je prends · pris sans ticket → Ticket · ticket lié → rien (la supervision ferme).
- * Hors supervision (contrats, sauvegardes…), une alerte prise se résout à la main.
+ * À traiter → Je prends · pris sans ticket → Ticket · ticket lié → rien.
+ * Une alerte ne se ferme jamais à la main : seule la supervision la résout (retour OK).
  */
 export function primaryAction(item, n2) {
   const wf = item?.workflowStatus || "open";
   if (item?.isMergeChild || item?.isTest) return null;
   if (wf === "open")
     return { kind: "take", label: n2.primary?.take, icon: "mdi:hand-back-right-outline" };
-  if (!isMonitoringAlert(item)) {
-    if (wf === "acked" || wf === "linked")
-      return { kind: "resolve", label: n2.primary?.resolve, icon: "mdi:check" };
-    return null;
-  }
   if (wf === "acked" && !linkedTicketIdOf(item))
     return { kind: "ticket", label: n2.primary?.ticket, icon: "mdi:ticket-outline" };
   return null;

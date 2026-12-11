@@ -5,6 +5,16 @@
  */
 export const PATCH_NOTES = [
   {
+    version: "2.0.99",
+    date: "2026-12-12",
+    highlights: [
+      "Centre de supervision simplifié : une alerte se ferme uniquement automatiquement (retour OK de la supervision). On peut la prendre en charge, créer ou ouvrir son ticket, mettre le service ou le périphérique en maintenance, et consulter l'historique.",
+      "Retirés : la corbeille (mise à la corbeille, restauration, suppression), la résolution manuelle, « Ignorer », « Libérer », la fusion d'alertes, la relance de synchronisation depuis une alerte et la sélection multiple.",
+      "Retirées : les échéances (contrats et licences) ne sont plus des alertes du centre de supervision.",
+      "Graphiques d'une alerte : infobulles lisibles en thème sombre, et l'axe de l'espace disque n'affiche plus des « To » pour quelques Go.",
+    ],
+  },
+  {
     version: "2.0.98",
     date: "2026-12-12",
     highlights: [
