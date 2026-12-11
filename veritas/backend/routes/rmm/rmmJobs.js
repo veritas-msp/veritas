@@ -520,8 +520,9 @@ export function registerRmmJobRoutes(router, { verifyJWT, verifyAgentAuth, resol
           [req.agent.id],
         );
       }
-      // Listing jobs are high-frequency and read-only: keep the activity log for actions.
-      if (!["services.list", "processes.list", "software.search"].includes(job.kind)) {
+      // Listing jobs are high-frequency and read-only, and so are the inventories Veritas
+      // queues itself (Hyper-V): keep the activity log for actions.
+      if (!["services.list", "processes.list", "software.search"].includes(job.kind) && job.created_by !== "system:virt") {
         const agent = await resolveAgentEquipmentLogTarget(req.agent.id);
         if (agent) {
           await logJob(

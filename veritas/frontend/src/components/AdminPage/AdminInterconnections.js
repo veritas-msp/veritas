@@ -31,6 +31,7 @@ import CheckmkIntegrationModal from "./CheckmkIntegrationModal";
 import UnifiIntegrationModal from "./UnifiIntegrationModal";
 import HycuIntegrationModal from "./HycuIntegrationModal";
 import ProxmoxIntegrationModal from "./ProxmoxIntegrationModal";
+import VirtIntegrationModal, { VIRT_PROVIDERS } from "./VirtIntegrationModal";
 import WhatsappIntegrationModal from "./WhatsappIntegrationModal";
 import ui from "./AdminUi.module.css";
 import styles from "./AdminIntegrations.module.css";
@@ -237,6 +238,16 @@ export default function AdminInterconnections({ isCommunity = false }) {
       return { ...prev, INTEGRATION_PROXMOX_ENABLED: next };
     });
   }, []);
+  // Hyper-V, AWS and Azure cards are active while at least one connection exists.
+  const handleVirtConnectionsChange = useCallback((provider, count) => {
+    const key = `INTEGRATION_${provider.toUpperCase()}_ENABLED`;
+    const next = count > 0 ? "true" : "false";
+    setSettings((prev) => {
+      if (prev[key] === next) return prev;
+      updateSetting(key, next).catch(() => {});
+      return { ...prev, [key]: next };
+    });
+  }, []);
   const runTest = async (integration) => {
     setTesting(true);
     try {
@@ -419,6 +430,7 @@ export default function AdminInterconnections({ isCommunity = false }) {
           selected.id !== "checkmk" &&
           selected.id !== "hycu" &&
           selected.id !== "proxmox" &&
+          !VIRT_PROVIDERS.includes(selected.id) &&
           selected.id !== "whatsapp"
         }
         onClose={() => !saving && !testing && setSelected(null)}
@@ -607,6 +619,12 @@ export default function AdminInterconnections({ isCommunity = false }) {
         open={selected?.id === "proxmox"}
         onClose={() => setSelected(null)}
         onClustersChange={handleProxmoxClustersChange}
+      />
+
+      <VirtIntegrationModal
+        provider={VIRT_PROVIDERS.includes(selected?.id) ? selected.id : null}
+        onClose={() => setSelected(null)}
+        onConnectionsChange={handleVirtConnectionsChange}
       />
 
       <WhatsappIntegrationModal

@@ -7,6 +7,7 @@ export const INTEGRATIONS_CATALOG_I18N = {
       cloud: "Cloud & identité",
       dns: "DNS & domaines",
       monitoring: "Monitoring & supervision",
+      virtualization: "Virtualisation & cloud",
       email: "Notifications",
       backup: "Sauvegarde",
     },
@@ -145,6 +146,16 @@ export const INTEGRATIONS_CATALOG_I18N = {
       proxmox: {
         description: "Clusters Proxmox VE : nœuds, VM, conteneurs, stockages et sauvegardes.",
       },
+      hyperv: {
+        description:
+          "Hôtes Hyper-V lus par l'agent Veritas : VM, points de contrôle, réplication, sauvegardes et volumes.",
+      },
+      aws: {
+        description: "Instances EC2, volumes, contrôles d'état et sauvegardes AWS Backup.",
+      },
+      azure: {
+        description: "Machines virtuelles Azure, disques, état et sauvegardes Azure Backup.",
+      },
       acronis: {
         description: "Plans de protection et alertes Acronis.",
       },
@@ -201,6 +212,7 @@ export const INTEGRATIONS_CATALOG_I18N = {
       cloud: "Cloud & identity",
       dns: "DNS & domains",
       monitoring: "Monitoring & supervision",
+      virtualization: "Virtualization & cloud",
       email: "Notifications",
       backup: "Backup",
     },
@@ -338,6 +350,16 @@ export const INTEGRATIONS_CATALOG_I18N = {
       proxmox: {
         description: "Proxmox VE clusters — nodes, VMs, containers, storage and backups.",
       },
+      hyperv: {
+        description:
+          "Hyper-V hosts read by the Veritas agent: VMs, checkpoints, replication, backups and volumes.",
+      },
+      aws: {
+        description: "EC2 instances, volumes, status checks and AWS Backup jobs.",
+      },
+      azure: {
+        description: "Azure virtual machines, disks, power state and Azure Backup.",
+      },
       acronis: {
         description: "Acronis protection plans and alerts.",
       },
@@ -394,6 +416,7 @@ export const INTEGRATIONS_CATALOG_I18N = {
       cloud: "Cloud & Identität",
       dns: "DNS & Domains",
       monitoring: "Monitoring & Überwachung",
+      virtualization: "Virtualisierung & Cloud",
       email: "Notifications",
       backup: "Backup",
     },
@@ -531,6 +554,16 @@ export const INTEGRATIONS_CATALOG_I18N = {
       proxmox: {
         description: "Proxmox VE clusters — nodes, VMs, containers, storage and backups.",
       },
+      hyperv: {
+        description:
+          "Hyper-V-Hosts über den Veritas-Agenten: VMs, Prüfpunkte, Replikation, Sicherungen und Volumes.",
+      },
+      aws: {
+        description: "EC2-Instanzen, Volumes, Statusprüfungen und AWS-Backup-Jobs.",
+      },
+      azure: {
+        description: "Azure-VMs, Datenträger, Status und Azure Backup.",
+      },
       acronis: {
         description: "Plans de protection et alertes Acronis.",
       },
@@ -587,6 +620,7 @@ export const INTEGRATIONS_CATALOG_I18N = {
       cloud: "Cloud & identità",
       dns: "DNS & domini",
       monitoring: "Monitoraggio & supervisione",
+      virtualization: "Virtualizzazione & cloud",
       email: "Notifiche",
       backup: "Backup",
     },
@@ -724,6 +758,16 @@ export const INTEGRATIONS_CATALOG_I18N = {
       proxmox: {
         description: "Proxmox VE clusters — nodes, VMs, containers, storage and backups.",
       },
+      hyperv: {
+        description:
+          "Host Hyper-V letti dall'agente Veritas: VM, checkpoint, replica, backup e volumi.",
+      },
+      aws: {
+        description: "Istanze EC2, volumi, controlli di stato e job AWS Backup.",
+      },
+      azure: {
+        description: "Macchine virtuali Azure, dischi, stato e Azure Backup.",
+      },
       acronis: {
         description: "Plans de protection et alertes Acronis.",
       },
@@ -780,6 +824,7 @@ export const INTEGRATIONS_CATALOG_I18N = {
       cloud: "Cloud e identidad",
       dns: "DNS y dominios",
       monitoring: "Monitorización y supervisión",
+      virtualization: "Virtualización y nube",
       email: "Notificaciones",
       backup: "Copia de seguridad",
     },
@@ -916,6 +961,17 @@ export const INTEGRATIONS_CATALOG_I18N = {
       },
       proxmox: {
         description: "Proxmox VE clusters — nodes, VMs, containers, storage and backups.",
+      },
+      hyperv: {
+        description:
+          "Hosts Hyper-V leídos por el agente Veritas: VM, puntos de control, replicación, copias y volúmenes.",
+      },
+      aws: {
+        description:
+          "Instancias EC2, volúmenes, comprobaciones de estado y trabajos de AWS Backup.",
+      },
+      azure: {
+        description: "Máquinas virtuales de Azure, discos, estado y Azure Backup.",
       },
       acronis: {
         description: "Plans de protection et alertes Acronis.",

@@ -5,6 +5,17 @@
  */
 export const PATCH_NOTES = [
   {
+    version: "2.0.91",
+    date: "2026-12-12",
+    highlights: [
+      "Intégrations : nouvelle section « Virtualisation & cloud » avec Proxmox VE, Microsoft Hyper-V, Amazon Web Services et Microsoft Azure.",
+      "Hyper-V : l'agent Veritas installé sur l'hôte lit les VM, la réplication, les points de contrôle, la dernière sauvegarde VSS et les volumes, sans port à ouvrir ni mot de passe.",
+      "AWS : instances EC2 de plusieurs régions, volumes, contrôles d'état et sauvegardes AWS Backup, avec une clé IAM en lecture seule.",
+      "Azure : machines virtuelles d'un abonnement, tailles, disques, IP et sauvegardes Azure Backup, avec une application en rôle Lecteur.",
+      "Les machines sont importées comme serveurs (rattachées par nom puis par IP, sans écraser les valeurs saisies) et ouvrent des alertes : sauvegarde en échec ou trop ancienne, contrôle d'état en échec, volume plein, point de contrôle oublié.",
+    ],
+  },
+  {
     version: "2.0.90",
     date: "2026-12-11",
     highlights: [

@@ -7,6 +7,7 @@ import crypto from "crypto";
 import { pool } from "../../../database/db.js";
 import { createProxmoxClient, readProxmoxInventory } from "./client.js";
 import { getCluster, getClusterCredentials, saveSyncResult } from "./store.js";
+import { integrationRef } from "../virt/shared.js";
 
 const FAMILY = "servers";
 const running = new Map();
@@ -95,6 +96,8 @@ export function planServerImport({ clusterId, clusterName, inventory, existing, 
       byRef.set(ref, row);
       continue;
     }
+    // Linked to Hyper-V, AWS or Azure: not a candidate for a Proxmox match.
+    if (integrationRef(row)) continue;
     const key = String(row?.name || row?.data?.name || "")
       .trim()
       .toLowerCase();

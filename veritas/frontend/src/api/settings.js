@@ -112,6 +112,18 @@ const settingsMapping = {
     section: "proxmox",
     label: "Proxmox integration enabled",
   },
+  INTEGRATION_HYPERV_ENABLED: {
+    section: "hyperv",
+    label: "Hyper-V integration enabled",
+  },
+  INTEGRATION_AWS_ENABLED: {
+    section: "aws",
+    label: "AWS integration enabled",
+  },
+  INTEGRATION_AZURE_ENABLED: {
+    section: "azure",
+    label: "Azure integration enabled",
+  },
   INTEGRATION_HYCU_ENABLED: {
     section: "hycu",
     label: "HYCU integration enabled",

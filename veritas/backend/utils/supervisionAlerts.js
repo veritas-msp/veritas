@@ -28,7 +28,7 @@ const CRITERION_LABEL_BY_KEY = new Map(SUPERVISION_ALERT_CRITERIA.map((c) => [c.
  */
 export function isMonitoringQueueItemId(queueItemId) {
   const id = String(queueItemId || "");
-  return id.startsWith("mk:") || id.startsWith("pve:");
+  return id.startsWith("mk:") || id.startsWith("pve:") || id.startsWith("virt:");
 }
 
 function msSince(value) {
