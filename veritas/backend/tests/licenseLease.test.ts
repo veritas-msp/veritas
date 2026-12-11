@@ -48,11 +48,13 @@ beforeAll(async () => {
   instanceId = mod.getOrCreateInstanceId();
 });
 
+type LeasePayload = { licenseKey?: string; agentCount?: number };
+
 describe("verifyLicenseLease (signed v2)", () => {
   it("accepts a lease signed with the pinned key, without any secret configured", () => {
     delete process.env.VERITAS_LICENSE_LEASE_SECRET;
     delete process.env.VERITAS_BILLING_LICENSE_SECRET;
-    const payload = verifyLicenseLease(sign(lease()), { expectedKey: KEY });
+    const payload = verifyLicenseLease(sign(lease()), { expectedKey: KEY }) as LeasePayload | null;
     expect(payload?.licenseKey).toBe(KEY);
     expect(payload?.agentCount).toBe(25);
   });
@@ -91,7 +93,7 @@ describe("verifyLicenseLease (legacy v1 HMAC)", () => {
     delete process.env.VERITAS_LICENSE_LEASE_SECRET;
     expect(verifyLicenseLease(token)).toBeNull();
     process.env.VERITAS_LICENSE_LEASE_SECRET = "legacy";
-    expect(verifyLicenseLease(token)?.licenseKey).toBe(KEY);
+    expect((verifyLicenseLease(token) as LeasePayload | null)?.licenseKey).toBe(KEY);
     delete process.env.VERITAS_LICENSE_LEASE_SECRET;
   });
 });

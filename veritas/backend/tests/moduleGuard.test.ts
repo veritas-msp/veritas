@@ -129,4 +129,15 @@ describe("table des gardes", () => {
       }
     }
   });
+
+  it("laisse passer les appels internes de la synchro Checkmk", async () => {
+    const system = {
+      Authorization: `Bearer ${token({ id: 0, username: "system-checkmk", role: "system", purpose: null })}`,
+    };
+    expect((await request(app).get("/api/checkmk/host/srv1").set(system)).status).toBe(200);
+    const other = {
+      Authorization: `Bearer ${token({ id: 0, username: "someone", role: "system", purpose: null })}`,
+    };
+    expect((await request(app).get("/api/checkmk/host/srv1").set(other)).status).toBe(403);
+  });
 });

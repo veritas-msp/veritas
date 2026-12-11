@@ -5,6 +5,14 @@
  */
 export const PATCH_NOTES = [
   {
+    version: "2.0.81",
+    date: "2026-12-11",
+    highlights: [
+      "Checkmk : la synchronisation automatique des équipements fonctionne de nouveau. Ses appels internes n'étaient plus autorisés et chaque hôte finissait en échec.",
+      "Checkmk 2.5 : la lecture groupée des états fonctionne avec cette version, qui refuse le filtre de site. Veritas ne repasse plus hôte par hôte.",
+    ],
+  },
+  {
     version: "2.0.80",
     date: "2026-12-11",
     highlights: [

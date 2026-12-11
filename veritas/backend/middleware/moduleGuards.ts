@@ -210,6 +210,15 @@ function sessionUser(req: Request): SessionUser | null {
   }
 }
 
+function isInternalSystemToken(user: SessionUser): boolean {
+  const record = user as SessionUser & { username?: unknown };
+  return (
+    String(user.role || "").toLowerCase() === "system" &&
+    String(user.id) === "0" &&
+    record.username === "system-checkmk"
+  );
+}
+
 /** Legacy mounts without the /api prefix (server.js) share the /api guards. */
 const LEGACY_ALIASES = ["/teams", "/users", "/profiles", "/auth", "/maintenance"];
 
@@ -220,6 +229,9 @@ export async function moduleGuard(req: Request, res: Response, next: NextFunctio
   if (!guard) return next();
   const user = sessionUser(req);
   if (!user || String(user.role || "").toLowerCase() === "client") return next();
+  // Server-signed token of the Checkmk sync's own internal calls (system role, no user):
+  // it has no permission profile, the sync itself is already restricted.
+  if (isInternalSystemToken(user)) return next();
   const keys = READ_METHODS.has(req.method) ? guard.read : guard.write;
   if (keys === null) return next();
   try {
