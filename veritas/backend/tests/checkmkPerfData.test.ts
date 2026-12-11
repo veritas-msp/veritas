@@ -2,7 +2,9 @@ import { describe, expect, it } from "vitest";
 import {
   historyPoints,
   parsePerfData,
-  pickHostOverview,
+  pickAlertGraphMetrics,
+  pickFocusMetric,
+  downsamplePoints,
   pickGraphMetrics,
   thresholdState,
 } from "../utils/checkmkPerfData.js";
@@ -53,22 +55,25 @@ describe("perf_data Checkmk", () => {
     ]);
   });
 
-  it("choisit CPU, mémoire et disques pour la vue d'ensemble de l'hôte", () => {
-    const overview = pickHostOverview([
-      { description: "Uptime", state: 0, perf_data: "uptime=10" },
-      {
-        description: "Filesystem /",
-        state: 0,
-        perf_data: "fs_used=2798;6370;7167;0;7963 fs_used_percent=35.1;80;90;0;100",
-      },
-      { description: "CPU load", state: 0, perf_data: "load1=0.2;;;0;" },
-      { description: "CPU utilization", state: 0, perf_data: "util=2.27;;;0;" },
-      { description: "Memory", state: 1, perf_data: MEMORY },
+  it("centre le graphique sur la mesure en cause, selon le type d'alerte", () => {
+    const memory = parsePerfData(MEMORY);
+    expect(pickFocusMetric(memory, "Memory")?.name).toBe("mem_lnx_page_tables");
+    expect(pickAlertGraphMetrics(memory, "Memory").map((m) => m.name)).toEqual([
+      "mem_lnx_page_tables",
+      "mem_used_percent",
     ]);
-    expect(overview.map((o) => [o.kind, o.service, o.metric.name])).toEqual([
-      ["cpu", "CPU utilization", "util"],
-      ["memory", "Memory", "mem_used_percent"],
-      ["disk", "Filesystem /", "fs_used_percent"],
-    ]);
+    const cpu = parsePerfData("util=93.2;80;90;0; user=60;;;; execution_time=0.1");
+    expect(pickAlertGraphMetrics(cpu, "CPU utilization").map((m) => m.name)).toEqual(["util"]);
+    const disk = parsePerfData(
+      "fs_used=2798;6370;7167;0;7963 fs_free=5165;;;0; fs_used_percent=35.1;80;90;0;100",
+    );
+    expect(pickFocusMetric(disk, "Filesystem /")?.name).toBe("fs_used_percent");
+  });
+
+  it("réduit une longue série en gardant les pics", () => {
+    const points = Array.from({ length: 100 }, (_, i) => [i, i === 37 ? 99 : 1]);
+    const reduced = downsamplePoints(points, 10);
+    expect(reduced.length).toBeLessThanOrEqual(10);
+    expect(reduced.some((p: number[]) => p[1] === 99)).toBe(true);
   });
 });

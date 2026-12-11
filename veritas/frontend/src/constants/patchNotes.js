@@ -5,6 +5,15 @@
  */
 export const PATCH_NOTES = [
   {
+    version: "2.0.86",
+    date: "2026-12-11",
+    highlights: [
+      "Alertes Checkmk : chaque ligne de la liste affiche une mini-courbe des 6 dernières heures de la mesure en cause, avec sa valeur actuelle et le seuil d'alerte.",
+      "Volet d'alerte : le graphique suit le type d'alerte, CPU pour une alerte CPU, mémoire pour une alerte mémoire, disque pour une alerte disque, en commençant par la mesure qui dépasse son seuil.",
+      "Volet d'alerte : la vue d'ensemble de l'hôte est retirée.",
+    ],
+  },
+  {
     version: "2.0.85",
     date: "2026-12-11",
     highlights: [

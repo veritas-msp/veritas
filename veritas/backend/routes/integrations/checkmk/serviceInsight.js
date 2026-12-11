@@ -1,10 +1,11 @@
 import express from "express";
 import verifyJWT from "../../../middleware/auth.js";
 import {
+  downsamplePoints,
   historyPoints,
   parsePerfData,
-  pickGraphMetrics,
-  pickHostOverview,
+  pickAlertGraphMetrics,
+  pickFocusMetric,
 } from "../../../utils/checkmkPerfData.js";
 import { getCheckMKSettings, checkmkFetch } from "./utils.js";
 
@@ -106,7 +107,7 @@ router.get("/service-insight", verifyJWT, async (req, res) => {
       return res.status(404).json({ error: "Service not found", code: "SERVICE_NOT_FOUND" });
     }
     const metrics = parsePerfData(live.row.perf_data);
-    const graphed = pickGraphMetrics(metrics);
+    const graphed = pickAlertGraphMetrics(metrics, serviceName);
     const histories = await Promise.all(
       graphed.map((m) =>
         fetchMetricHistory(settings, headers, { hostName, serviceName, metric: m.name, hours }),
@@ -141,31 +142,24 @@ router.get("/service-insight", verifyJWT, async (req, res) => {
   }
 });
 
-/** All services of a host with their state and perf data. */
-async function fetchHostServices(settings, headers, hostName) {
-  const url = new URL(
-    `${settings.apiUrl}/objects/host/${encodeURIComponent(hostName)}/collections/services`,
-  );
-  for (const column of ["description", "state", "perf_data"]) {
-    url.searchParams.append("columns", column);
-  }
-  const res = await readJson(
-    await checkmkFetch(url.toString(), { headers, verifyTls: settings.verifyTls }),
-  );
-  if (!res.ok) return { error: res.body?.detail || res.body?.title || `HTTP ${res.status}` };
-  return { services: (res.body?.value || []).map((row) => row?.extensions || {}) };
-}
+const SPARK_TTL_MS = 60 * 1000;
+const sparkCache = new Map();
 
 /**
- * Overview of a host for the alert panel: CPU, memory and each filesystem, with the
- * current value, thresholds and history of one headline metric each.
- * GET /api/checkmk/host-overview?host=…&hours=24
+ * Small curve for an alert row: the metric the alert is about over the last 6 hours,
+ * reduced to about 48 points. Cached one minute per service: the list asks for every
+ * visible alert at once.
+ * GET /api/checkmk/service-sparkline?host=…&service=…
  */
-router.get("/host-overview", verifyJWT, async (req, res) => {
+router.get("/service-sparkline", verifyJWT, async (req, res) => {
   const hostName = String(req.query.host || "").trim();
-  const requestedHours = Number.parseInt(String(req.query.hours || "24"), 10);
-  const hours = ALLOWED_HOURS.has(requestedHours) ? requestedHours : 24;
-  if (!hostName) return res.status(400).json({ error: "host is required" });
+  const serviceName = String(req.query.service || "").trim();
+  if (!hostName || !serviceName) {
+    return res.status(400).json({ error: "host and service are required" });
+  }
+  const key = `${hostName}\u0000${serviceName}`;
+  const cached = sparkCache.get(key);
+  if (cached && Date.now() - cached.at < SPARK_TTL_MS) return res.json(cached.body);
   const settings = await getCheckMKSettings();
   if (!settings?.apiUrl || !settings?.username || !settings?.password) {
     return res.status(409).json({ error: "Checkmk is not configured", code: "NOT_CONFIGURED" });
@@ -175,37 +169,36 @@ router.get("/host-overview", verifyJWT, async (req, res) => {
     Authorization: `Bearer ${settings.username} ${settings.password}`,
   };
   try {
-    const live = await fetchHostServices(settings, headers, hostName);
+    const live = await fetchServiceRow(settings, headers, hostName, serviceName);
     if (live.error) return res.status(502).json({ error: live.error, code: "CHECKMK_ERROR" });
-    const picked = pickHostOverview(live.services);
-    const histories = await Promise.all(
-      picked.map((item) =>
-        fetchMetricHistory(settings, headers, {
-          hostName,
-          serviceName: item.service,
-          metric: item.metric.name,
-          hours,
-        }),
-      ),
-    );
-    res.json({
-      host: hostName,
-      hours,
-      items: picked.map((item, i) => ({
-        kind: item.kind,
-        service: item.service,
-        state: item.state,
-        metric: item.metric.name,
-        unit: item.metric.unit,
-        value: item.metric.value,
-        warn: item.metric.warn,
-        crit: item.metric.crit,
-        max: item.metric.max,
-        step: histories[i].step,
-        points: histories[i].points,
-        error: histories[i].error || null,
-      })),
-    });
+    if (!live.row) {
+      return res.status(404).json({ error: "Service not found", code: "SERVICE_NOT_FOUND" });
+    }
+    const metric = pickFocusMetric(parsePerfData(live.row.perf_data), serviceName);
+    let points = [];
+    if (metric) {
+      const history = await fetchMetricHistory(settings, headers, {
+        hostName,
+        serviceName,
+        metric: metric.name,
+        hours: 6,
+      });
+      points = downsamplePoints(history.points, 48);
+    }
+    const body = metric
+      ? {
+          metric: metric.name,
+          unit: metric.unit,
+          value: metric.value,
+          warn: metric.warn,
+          crit: metric.crit,
+          max: metric.max,
+          points,
+        }
+      : { metric: null, points: [] };
+    sparkCache.set(key, { at: Date.now(), body });
+    if (sparkCache.size > 500) sparkCache.delete(sparkCache.keys().next().value);
+    res.json(body);
   } catch (error) {
     res.status(502).json({
       error: `Checkmk unreachable: ${error?.message || error}`,

@@ -107,36 +107,73 @@ export function historyPoints(body) {
   return points;
 }
 
-const OVERVIEW = [
-  { kind: "cpu", service: /^CPU utili[sz]ation$/i, metrics: ["util"] },
-  { kind: "cpu", service: /^CPU load$/i, metrics: ["load1"] },
-  { kind: "memory", service: /^Memory$/i, metrics: ["mem_used_percent", "mem_used"] },
-  { kind: "disk", service: /^Filesystem /i, metrics: ["fs_used_percent", "fs_used"] },
+/** Headline metric of a service, by what it watches (CPU, memory, disk, network). */
+const HEADLINE = [
+  { service: /cpu utili[sz]ation|^cpu$/i, metrics: ["util", "user"] },
+  { service: /cpu load|load average/i, metrics: ["load1", "load5"] },
+  { service: /memory|^ram$|mem\b/i, metrics: ["mem_used_percent", "mem_used"] },
+  { service: /filesystem|disk|volume|^df/i, metrics: ["fs_used_percent", "fs_used"] },
+  { service: /^interface|nic|network/i, metrics: ["in", "out"] },
 ];
-const MAX_DISKS = 4;
 
 /**
- * Headline metric of the host's CPU, memory and filesystems, from its service list
- * ({ description, state, perf_data }). One CPU entry (utilisation before load), one
- * memory entry, then up to four filesystems, in that order.
+ * The metric an alert is about: the one furthest past its threshold, else the service's
+ * headline metric (CPU usage, memory used, disk used…), else the first useful one.
  */
-export function pickHostOverview(services) {
-  const picked = [];
-  const kinds = new Set();
-  let disks = 0;
-  for (const rule of OVERVIEW) {
-    for (const service of services || []) {
-      const description = String(service?.description || "");
-      if (!rule.service.test(description)) continue;
-      if (rule.kind !== "disk" && kinds.has(rule.kind)) continue;
-      if (rule.kind === "disk" && disks >= MAX_DISKS) continue;
-      const metrics = parsePerfData(service.perf_data);
-      const metric = rule.metrics.map((name) => metrics.find((m) => m.name === name)).find(Boolean);
-      if (!metric) continue;
-      picked.push({ kind: rule.kind, service: description, state: service.state ?? null, metric });
-      kinds.add(rule.kind);
-      if (rule.kind === "disk") disks += 1;
+export function pickFocusMetric(metrics, serviceName = "") {
+  const list = metrics || [];
+  let breached = null;
+  let worst = 0;
+  for (const m of list) {
+    const limit = m.crit ?? m.warn;
+    if (limit === null || limit === undefined || limit <= 0 || m.warn === null) continue;
+    if (m.value < m.warn) continue;
+    const ratio = m.value / limit;
+    if (ratio > worst) {
+      worst = ratio;
+      breached = m;
     }
   }
-  return picked;
+  if (breached) return breached;
+  for (const rule of HEADLINE) {
+    if (!rule.service.test(String(serviceName))) continue;
+    const found = rule.metrics.map((name) => list.find((m) => m.name === name)).find(Boolean);
+    if (found) return found;
+  }
+  return pickGraphMetrics(list, 1)[0] || null;
+}
+
+/**
+ * Metrics graphed in the alert panel: the focus metric first, then the service's
+ * headline metric when it differs, at most `limit`.
+ */
+export function pickAlertGraphMetrics(metrics, serviceName = "", limit = 2) {
+  const focus = pickFocusMetric(metrics, serviceName);
+  if (!focus) return [];
+  const picked = [focus];
+  for (const rule of HEADLINE) {
+    if (!rule.service.test(String(serviceName))) continue;
+    const headline = rule.metrics
+      .map((name) => (metrics || []).find((m) => m.name === name))
+      .find(Boolean);
+    if (headline && headline.name !== focus.name) picked.push(headline);
+    break;
+  }
+  for (const m of pickGraphMetrics(metrics, limit + 1)) {
+    if (picked.length >= limit) break;
+    if (!picked.some((p) => p.name === m.name) && m.warn !== null) picked.push(m);
+  }
+  return picked.slice(0, limit);
+}
+
+/** Keep about `max` points, each bucket reduced to its highest value. */
+export function downsamplePoints(points, max = 48) {
+  if (!Array.isArray(points) || points.length <= max) return points || [];
+  const size = Math.ceil(points.length / max);
+  const out = [];
+  for (let i = 0; i < points.length; i += size) {
+    const bucket = points.slice(i, i + size);
+    out.push(bucket.reduce((best, p) => (p[1] > best[1] ? p : best), bucket[0]));
+  }
+  return out;
 }

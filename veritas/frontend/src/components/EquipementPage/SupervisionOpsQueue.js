@@ -11,6 +11,7 @@ import { useCommonCopy } from "../../hooks/useCommonCopy";
 import { useDefaultPageSize } from "../../hooks/useDefaultPageSize";
 import { SUPERVISION_FAMILIES } from "./supervisionAlertRulesConfig";
 import layout from "../EnterprisesPage/EnterprisesPage.module.css";
+import SupervisionAlertSparkline from "./SupervisionAlertSparkline";
 import styles from "./SupervisionOpsQueue.module.css";
 import { ChevronLeftIcon, ChevronRightIcon } from "../Misc/Icons/AppIcons";
 import SupervisionRowMenu from "./SupervisionRowMenu";
@@ -1099,6 +1100,13 @@ export default function SupervisionOpsQueue({
                                 </span>
                               ) : null}
                             </div>
+                            {item.hostName && item.serviceName && !isChild ? (
+                              <SupervisionAlertSparkline
+                                hostName={item.hostName}
+                                serviceName={item.serviceName}
+                                label={item.serviceName}
+                              />
+                            ) : null}
                           </div>
                         </td>
                         <td className={styles.whenCell}>

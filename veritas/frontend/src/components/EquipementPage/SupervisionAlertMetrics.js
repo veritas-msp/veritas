@@ -10,7 +10,7 @@ import {
   YAxis,
 } from "recharts";
 
-import { fetchCheckmkHostOverview, fetchCheckmkServiceInsight } from "../../api/checkmkAssistant";
+import { fetchCheckmkServiceInsight } from "../../api/checkmkAssistant";
 import { interpolate } from "../../i18n/translate";
 import styles from "./SupervisionAlertMetrics.module.css";
 
@@ -246,78 +246,6 @@ function MetricChart({ series, current, hours, localeTag, d, serviceName }) {
   );
 }
 
-function overviewLabel(item, d) {
-  if (item.kind === "cpu") return d.overview_cpu;
-  if (item.kind === "memory") return d.overview_memory;
-  const name = String(item.service).replace(/^Filesystem\s+/i, "");
-  return interpolate(d.overview_disk, { name });
-}
-
-/** Small card: headline value of CPU, memory or a disk, with a sparkline. */
-function OverviewCard({ item, d }) {
-  const data = (item.points || []).map(([t, v]) => ({ t, v }));
-  const level = levelOf(item);
-  const format = (v) => formatMetricValue(item.metric, item.unit, v, item.service);
-  const percent = gaugePercent({
-    name: item.metric,
-    unit: item.unit,
-    value: item.value,
-    max: item.max,
-  });
-  return (
-    <div className={styles.overviewCard} title={item.service}>
-      <div className={styles.overviewHead}>
-        <span className={styles.overviewLabel}>{overviewLabel(item, d)}</span>
-        <span className={`${styles.overviewValue} ${styles[`level_${level}`]}`}>
-          {format(item.value)}
-        </span>
-      </div>
-      {data.length > 1 ? (
-        <ResponsiveContainer width="100%" height={42}>
-          <AreaChart data={data} margin={{ top: 4, right: 0, bottom: 0, left: 0 }}>
-            <YAxis
-              hide
-              domain={[0, percent !== null && /percent|^util$/.test(item.metric) ? 100 : "auto"]}
-            />
-            <XAxis hide dataKey="t" type="number" domain={["dataMin", "dataMax"]} />
-            {item.warn !== null ? (
-              <ReferenceLine y={item.warn} stroke="#d97706" strokeDasharray="3 3" />
-            ) : null}
-            <Area
-              type="monotone"
-              dataKey="v"
-              stroke={
-                level === "crit"
-                  ? "#dc2626"
-                  : level === "warn"
-                    ? "#d97706"
-                    : "var(--msp-accent, #2b5fab)"
-              }
-              strokeWidth={1.4}
-              fill={
-                level === "ok"
-                  ? "var(--msp-accent, #2b5fab)"
-                  : level === "warn"
-                    ? "#d97706"
-                    : "#dc2626"
-              }
-              fillOpacity={0.12}
-              isAnimationActive={false}
-            />
-          </AreaChart>
-        </ResponsiveContainer>
-      ) : percent !== null ? (
-        <span className={styles.gauge} aria-hidden>
-          <span
-            className={`${styles.gaugeFill} ${styles[`gauge_${level}`]}`}
-            style={{ width: `${percent}%` }}
-          />
-        </span>
-      ) : null}
-    </div>
-  );
-}
-
 /**
  * Measurements of the Checkmk service behind an alert: history graphs of the main
  * metrics (with their alert thresholds), every current value, and the long output.
@@ -325,22 +253,6 @@ function OverviewCard({ item, d }) {
 export default function SupervisionAlertMetrics({ hostName, serviceName, localeTag, d }) {
   const [hours, setHours] = useState(24);
   const [allMeasures, setAllMeasures] = useState(false);
-  const [overview, setOverview] = useState({ loading: true, data: null, error: null });
-
-  useEffect(() => {
-    let cancelled = false;
-    setOverview((prev) => ({ ...prev, loading: true, error: null }));
-    fetchCheckmkHostOverview({ host: hostName, hours })
-      .then((data) => {
-        if (!cancelled) setOverview({ loading: false, data, error: null });
-      })
-      .catch((error) => {
-        if (!cancelled) setOverview({ loading: false, data: null, error: error.message });
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, [hostName, hours]);
   const [state, setState] = useState({ loading: true, data: null, error: null });
 
   useEffect(() => {
@@ -375,8 +287,8 @@ export default function SupervisionAlertMetrics({ hostName, serviceName, localeT
     <>
       <section className={styles.section}>
         <div className={styles.sectionHead}>
-          <h3>{d.hostOverview}</h3>
-          <div className={styles.periods} role="group" aria-label={d.hostOverview}>
+          <h3>{d.trend}</h3>
+          <div className={styles.periods} role="group" aria-label={d.trend}>
             {PERIODS.map((p) => (
               <button
                 key={p}
@@ -390,24 +302,6 @@ export default function SupervisionAlertMetrics({ hostName, serviceName, localeT
             ))}
           </div>
         </div>
-        {overview.loading && !overview.data ? (
-          <p className={styles.muted}>{d.loadingMetrics}</p>
-        ) : null}
-        {overview.error ? (
-          <p className={styles.muted}>{interpolate(d.metricsError, { error: overview.error })}</p>
-        ) : null}
-        {overview.data && !overview.data.items?.length ? (
-          <p className={styles.muted}>{d.noOverview}</p>
-        ) : null}
-        <div className={`${styles.overviewGrid} ${overview.loading ? styles.loading : ""}`}>
-          {(overview.data?.items || []).map((item) => (
-            <OverviewCard key={item.service} item={item} d={d} />
-          ))}
-        </div>
-      </section>
-
-      <section className={styles.section}>
-        <h3>{interpolate("{trend} · {service}", { trend: d.trend, service: serviceName })}</h3>
         {loading && !data ? <p className={styles.muted}>{d.loadingMetrics}</p> : null}
         {error ? <p className={styles.muted}>{interpolate(d.metricsError, { error })}</p> : null}
         {data && !data.history?.length ? <p className={styles.muted}>{d.noMetrics}</p> : null}

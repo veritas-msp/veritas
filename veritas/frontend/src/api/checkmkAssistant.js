@@ -90,10 +90,10 @@ export async function fetchCheckmkServiceInsight({ host, service, hours = 24 }) 
   return handleResponse(response);
 }
 
-/** CPU, memory and filesystems of one Checkmk host, with history (alert panel). */
-export async function fetchCheckmkHostOverview({ host, hours = 24 }) {
-  const params = new URLSearchParams({ host, hours: String(hours) });
-  const response = await fetch(`${API_BASE_URL}/checkmk/host-overview?${params}`, {
+/** Small 6-hour curve of the metric behind a Checkmk alert (alert rows). */
+export async function fetchCheckmkServiceSparkline({ host, service }) {
+  const params = new URLSearchParams({ host, service });
+  const response = await fetch(`${API_BASE_URL}/checkmk/service-sparkline?${params}`, {
     credentials: "include",
   });
   return handleResponse(response);
