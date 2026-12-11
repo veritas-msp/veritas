@@ -16,7 +16,6 @@ import { getBackupModalCopy } from "../../components/EnterprisesPage/backupConfi
 import { getClientTagModalCopy } from "../../components/EnterprisesPage/clientTagModalI18n";
 import { getDomainsModalCopy } from "../../components/EnterprisesPage/domainsConfigModalI18n";
 import { getEnterpriseDetailCopy } from "../../components/EnterprisesPage/enterpriseDetailI18n";
-import { getAuditReportCopy } from "../../components/RapportPage/audit/auditReportI18n";
 import { getTabLabelsCopy } from "../tabLabelsI18n";
 
 const LOCALES = ["en", "de", "it", "es"] as const;
@@ -43,7 +42,6 @@ const CATALOGS: Record<string, (locale: string) => unknown> = {
   adminPermissions: getAdminPermissionsCopy,
   antispamModal: getAntispamModalCopy,
   antivirusModal: getAntivirusModalCopy,
-  auditReport: getAuditReportCopy,
   backupModal: getBackupModalCopy,
   checkmkIntegrationModal: getCheckmkIntegrationModalCopy,
   clientTagModal: getClientTagModalCopy,

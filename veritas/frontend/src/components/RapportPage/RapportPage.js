@@ -1840,9 +1840,15 @@ export default function ReportPage({
                           onClick={() => toggleSavedDocs(false)}
                           aria-expanded="false"
                           title={pageCopy.recent?.expand || "Afficher les rapports enregistrés"}
-                          aria-label={pageCopy.recent?.expand || "Afficher les rapports enregistrés"}
+                          aria-label={
+                            pageCopy.recent?.expand || "Afficher les rapports enregistrés"
+                          }
                         >
-                          <Icon icon="mdi:chevron-left" className={styles.homeSideRailChevron} aria-hidden />
+                          <Icon
+                            icon="mdi:chevron-left"
+                            className={styles.homeSideRailChevron}
+                            aria-hidden
+                          />
                           <Icon icon="mdi:file-document-multiple-outline" aria-hidden />
                           <span className={styles.homeSideRailLabel}>
                             {pageCopy.recent?.title || "Rapports enregistrés"}
@@ -1861,7 +1867,9 @@ export default function ReportPage({
                           copy={pageCopy}
                           refreshKey={savedDocsRefreshKey}
                           onCollapse={savedDocsCompact ? () => toggleSavedDocs(true) : null}
-                          collapseLabel={pageCopy.recent?.collapse || "Replier les rapports enregistrés"}
+                          collapseLabel={
+                            pageCopy.recent?.collapse || "Replier les rapports enregistrés"
+                          }
                           onEditDocument={(doc) => {
                             void openSavedReport(doc);
                           }}

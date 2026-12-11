@@ -174,34 +174,39 @@ router.get("/:id/download", verifyJWT, requirePermission("documents.view"), asyn
     });
   }
 });
-router.get(["/:id/preview", "/:id/preview/:name"], verifyJWT, requirePermission("documents.view"), async (req, res) => {
-  try {
-    const result = await pool.query(
-      `SELECT file_path, file_name, mime_type FROM v_b_equipment_files WHERE id = $1 AND is_deleted = FALSE`,
-      [req.params.id],
-    );
-    if (!result.rows.length)
-      return res.status(404).json({
-        error: "File not found.",
+router.get(
+  ["/:id/preview", "/:id/preview/:name"],
+  verifyJWT,
+  requirePermission("documents.view"),
+  async (req, res) => {
+    try {
+      const result = await pool.query(
+        `SELECT file_path, file_name, mime_type FROM v_b_equipment_files WHERE id = $1 AND is_deleted = FALSE`,
+        [req.params.id],
+      );
+      if (!result.rows.length)
+        return res.status(404).json({
+          error: "File not found.",
+        });
+      const { file_path, file_name, mime_type } = result.rows[0];
+      const fullPath = path.join(UPLOADS_DIR, file_path);
+      if (!fs.existsSync(fullPath))
+        return res.status(404).json({
+          error: "File missing on disk.",
+        });
+      res.setHeader("Content-Type", mime_type);
+      res.setHeader("Content-Disposition", `inline; filename="${encodeURIComponent(file_name)}"`);
+      allowAssetEmbedding(res);
+      if (req.method === "HEAD") return res.end();
+      fs.createReadStream(fullPath).pipe(res);
+    } catch (err) {
+      console.error("[GET /equipment-files/:id/preview]", err.message);
+      res.status(500).json({
+        error: "Error during preview.",
       });
-    const { file_path, file_name, mime_type } = result.rows[0];
-    const fullPath = path.join(UPLOADS_DIR, file_path);
-    if (!fs.existsSync(fullPath))
-      return res.status(404).json({
-        error: "File missing on disk.",
-      });
-    res.setHeader("Content-Type", mime_type);
-    res.setHeader("Content-Disposition", `inline; filename="${encodeURIComponent(file_name)}"`);
-    allowAssetEmbedding(res);
-    if (req.method === "HEAD") return res.end();
-    fs.createReadStream(fullPath).pipe(res);
-  } catch (err) {
-    console.error("[GET /equipment-files/:id/preview]", err.message);
-    res.status(500).json({
-      error: "Error during preview.",
-    });
-  }
-});
+    }
+  },
+);
 router.delete("/:id", verifyJWT, requirePermission("documents.delete"), async (req, res) => {
   try {
     const result = await pool.query(

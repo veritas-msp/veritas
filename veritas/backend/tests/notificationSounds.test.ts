@@ -11,6 +11,7 @@ const sound = { id: ID, name: "Sirène", fileName: "siren.mp3", storedName: "1_a
 describe("notification sounds", () => {
   it("defaults: built-in sound for new alerts, silence for resolved ones", () => {
     expect(normalizeSoundsConfig(null)).toEqual({
+      animation: "fade",
       sounds: [],
       usages: {
         supervision_new_critical: "builtin",

@@ -3,7 +3,14 @@ import { ReportPreviewBlock, reportValidationStyles as valStyles } from "../Repo
 import styles from "./CustomReportBuilder.module.css";
 import { getTicketLinkLabel } from "../../TicketPage/ticketLinkUtils";
 
-const BLOCK_TYPES = new Set(["operations", "materials", "checklist", "photos", "signature", "info"]);
+const BLOCK_TYPES = new Set([
+  "operations",
+  "materials",
+  "checklist",
+  "photos",
+  "signature",
+  "info",
+]);
 
 function formatDate(value, withTime = false) {
   if (!value) return "";
@@ -173,7 +180,12 @@ export default function CustomReportPreview({ template, values, copy }) {
       {(template?.sections || []).map((section) => {
         const groups = [];
         section.fields.forEach((field) => {
-          const kind = field.type === "signature" ? "signature" : BLOCK_TYPES.has(field.type) ? "block" : "simple";
+          const kind =
+            field.type === "signature"
+              ? "signature"
+              : BLOCK_TYPES.has(field.type)
+                ? "block"
+                : "simple";
           const last = groups[groups.length - 1];
           if (kind !== "block" && last?.kind === kind) last.fields.push(field);
           else groups.push({ kind, fields: [field] });

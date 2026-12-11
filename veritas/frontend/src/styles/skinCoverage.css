@@ -586,13 +586,15 @@ html:is([data-skin="olive"], [data-skin="miami"], [data-skin="xp"])
  * Squelettes : plusieurs pages forcent un dégradé blanc ou bleu classique.
  * Le scintillement reste, mais dans le gris du thème. Le classique n’est pas visé.
  */
-html:is([data-skin="olive"], [data-skin="miami"], [data-skin="xp"]) :is(#root, #modal-root) :is(
-  [class*="HomePageSkeleton_eventsCard__"],
-  [class*="HomePageSkeleton_ticketCard__"],
-  [class*="HomePageSkeleton_newsCard__"],
-  [class*="_o365SyncSkeletonCard__"],
-  [class*="_o365SyncSkeletonTable__"]
-) {
+html:is([data-skin="olive"], [data-skin="miami"], [data-skin="xp"])
+  :is(#root, #modal-root)
+  :is(
+    [class*="HomePageSkeleton_eventsCard__"],
+    [class*="HomePageSkeleton_ticketCard__"],
+    [class*="HomePageSkeleton_newsCard__"],
+    [class*="_o365SyncSkeletonCard__"],
+    [class*="_o365SyncSkeletonTable__"]
+  ) {
   background: var(--msp-surface) !important;
   background-color: var(--msp-surface) !important;
   border: 1px solid var(--msp-border) !important;
@@ -600,40 +602,46 @@ html:is([data-skin="olive"], [data-skin="miami"], [data-skin="xp"]) :is(#root, #
   color: var(--msp-text) !important;
 }
 
-html:is([data-skin="olive"], [data-skin="miami"], [data-skin="xp"]) :is(#root, #modal-root) :is(
-  [class*="HomePageSkeleton_eventsBody__"],
-  [class*="HomePageSkeleton_ticketTable__"],
-  [class*="HomePageSkeleton_toggle__"],
-  [class*="HomePageSkeleton_kpiPill__"],
-  [class*="_o365SyncSkeletonTableHeader__"]
-) {
+html:is([data-skin="olive"], [data-skin="miami"], [data-skin="xp"])
+  :is(#root, #modal-root)
+  :is(
+    [class*="HomePageSkeleton_eventsBody__"],
+    [class*="HomePageSkeleton_ticketTable__"],
+    [class*="HomePageSkeleton_toggle__"],
+    [class*="HomePageSkeleton_kpiPill__"],
+    [class*="_o365SyncSkeletonTableHeader__"]
+  ) {
   background: color-mix(in srgb, var(--msp-text) 8%, var(--msp-surface)) !important;
   background-color: color-mix(in srgb, var(--msp-text) 8%, var(--msp-surface)) !important;
   border-color: var(--msp-border) !important;
   box-shadow: none !important;
 }
 
-html:is([data-skin="olive"], [data-skin="miami"], [data-skin="xp"]) :is(#root, #modal-root) [class*="HomePageSkeleton_newsItem__"] {
+html:is([data-skin="olive"], [data-skin="miami"], [data-skin="xp"])
+  :is(#root, #modal-root)
+  [class*="HomePageSkeleton_newsItem__"] {
   box-shadow: none !important;
 }
 
-html:is([data-skin="olive"], [data-skin="miami"], [data-skin="xp"]) :is(#root, #modal-root) :is(
-  [class*="_bone__"],
-  [class*="Shimmer"],
-  [class*="_skeleton__"],
-  [class*="SkeletonBar"],
-  [class*="SkeletonValue"],
-  [class*="SkeletonLabel"],
-  [class*="SkeletonCell"],
-  [class*="SkeletonIcon"],
-  [class*="SkeletonLogo"],
-  [class*="SkeletonTitle"],
-  [class*="SkeletonHex"],
-  [class*="skeletonHex"],
-  [class*="skeletonPill"],
-  [class*="bookmarkSkeletonLine"],
-  [class*="bookmarkSkeletonRibbon"]
-) {
+html:is([data-skin="olive"], [data-skin="miami"], [data-skin="xp"])
+  :is(#root, #modal-root)
+  :is(
+    [class*="_bone__"],
+    [class*="Shimmer"],
+    [class*="_skeleton__"],
+    [class*="SkeletonBar"],
+    [class*="SkeletonValue"],
+    [class*="SkeletonLabel"],
+    [class*="SkeletonCell"],
+    [class*="SkeletonIcon"],
+    [class*="SkeletonLogo"],
+    [class*="SkeletonTitle"],
+    [class*="SkeletonHex"],
+    [class*="skeletonHex"],
+    [class*="skeletonPill"],
+    [class*="bookmarkSkeletonLine"],
+    [class*="bookmarkSkeletonRibbon"]
+  ) {
   background-image: linear-gradient(
     90deg,
     color-mix(in srgb, var(--msp-text) 12%, var(--msp-surface)) 25%,

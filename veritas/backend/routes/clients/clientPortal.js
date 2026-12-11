@@ -1586,37 +1586,41 @@ router.get("/vault-files/:id/download", [param("id").isUUID()], async (req, res)
     });
   }
 });
-router.get(["/vault-files/:id/preview", "/vault-files/:id/preview/:name"], [param("id").isUUID()], async (req, res) => {
-  const validationResponse = validationErrorOrNull(req, res);
-  if (validationResponse) return;
-  const ctx = await getPortalContext(req, res);
-  if (!ctx) return;
-  try {
-    const file = await getPortalVaultFileRecord(ctx.clientId, req.params.id);
-    if (!file)
-      return res.status(404).json({
-        error: "Document not found.",
+router.get(
+  ["/vault-files/:id/preview", "/vault-files/:id/preview/:name"],
+  [param("id").isUUID()],
+  async (req, res) => {
+    const validationResponse = validationErrorOrNull(req, res);
+    if (validationResponse) return;
+    const ctx = await getPortalContext(req, res);
+    if (!ctx) return;
+    try {
+      const file = await getPortalVaultFileRecord(ctx.clientId, req.params.id);
+      if (!file)
+        return res.status(404).json({
+          error: "Document not found.",
+        });
+      const fullPath = resolveClientFileDiskPath(file.file_path);
+      if (!fullPath)
+        return res.status(404).json({
+          error: "File missing on disk.",
+        });
+      const safeName = ensureFileNameExtension(repairStoredFilename(file.file_name), {
+        mimeType: file.mime_type,
       });
-    const fullPath = resolveClientFileDiskPath(file.file_path);
-    if (!fullPath)
-      return res.status(404).json({
-        error: "File missing on disk.",
+      res.setHeader("Content-Type", file.mime_type || "application/octet-stream");
+      res.setHeader("Content-Disposition", buildContentDisposition("inline", safeName));
+      allowAssetEmbedding(res);
+      if (req.method === "HEAD") return res.end();
+      fs.createReadStream(fullPath).pipe(res);
+    } catch (err) {
+      console.error("GET /client-portal/vault-files/:id/preview:", err);
+      res.status(500).json({
+        error: "Error during preview.",
       });
-    const safeName = ensureFileNameExtension(repairStoredFilename(file.file_name), {
-      mimeType: file.mime_type,
-    });
-    res.setHeader("Content-Type", file.mime_type || "application/octet-stream");
-    res.setHeader("Content-Disposition", buildContentDisposition("inline", safeName));
-    allowAssetEmbedding(res);
-    if (req.method === "HEAD") return res.end();
-    fs.createReadStream(fullPath).pipe(res);
-  } catch (err) {
-    console.error("GET /client-portal/vault-files/:id/preview:", err);
-    res.status(500).json({
-      error: "Error during preview.",
-    });
-  }
-});
+    }
+  },
+);
 router.get("/vault-secrets", async (req, res) => {
   const ctx = await getPortalContext(req, res);
   if (!ctx) return;

@@ -116,7 +116,8 @@ export default function VaultDocumentPreviewModal({
           const frameUrl = `${String(previewUrl).replace(/\/+$/, "")}/${encodeURIComponent(fileName)}`;
           const check = await fetch(frameUrl, { method: "HEAD", credentials: "include" });
           const type = check.headers.get("content-type") || "";
-          if (!check.ok || /json|html/i.test(type)) throw new Error(`Preview failed (${check.status})`);
+          if (!check.ok || /json|html/i.test(type))
+            throw new Error(`Preview failed (${check.status})`);
           if (!cancelled) setMediaUrl(frameUrl);
           return;
         }

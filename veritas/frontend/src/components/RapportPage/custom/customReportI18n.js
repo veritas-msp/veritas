@@ -117,8 +117,7 @@ const FR = {
     nameExists: "Un rapport porte déjà ce nom.",
     downloadPdf: "Télécharger le PDF",
     sendEmail: "Envoyer par e-mail",
-    sendEmailMessage:
-      "Bonjour,\n\nVeuillez trouver ci-joint le rapport.\n\nCordialement,",
+    sendEmailMessage: "Bonjour,\n\nVeuillez trouver ci-joint le rapport.\n\nCordialement,",
     saveLibrary: "Enregistrer dans la bibliothèque",
     modify: "Modifier",
     saveName: "Indiquez un nom de document.",
@@ -146,7 +145,8 @@ const FR = {
       "Un PDF portrait (A4) sera généré et archivé dans le coffre-fort documentaire de l'entreprise.",
     noVaultNote: "Rapport sans entreprise : il est enregistré dans la bibliothèque uniquement.",
     ticketFollowUpLabel: "Ajouter un suivi sur le ticket",
-    ticketFollowUpHint: "Poste un commentaire « rapport généré » avec le lien du PDF sur le ticket lié.",
+    ticketFollowUpHint:
+      "Poste un commentaire « rapport généré » avec le lien du PDF sur le ticket lié.",
     ticketFollowUpMissing: "Liez un ticket pour activer le suivi.",
     ticketFollowUpTicket: "Ticket lié : {ticket}",
     footerHint: "Bibliothèque agents + coffre entreprise",
@@ -178,7 +178,8 @@ const FR = {
       matchAny: "Au moins une",
       addRule: "Ajouter une condition",
       removeRule: "Retirer la condition",
-      noSources: "Aucun champ utilisable avant celui-ci : ajoutez d'abord le champ qui pilote l'affichage.",
+      noSources:
+        "Aucun champ utilisable avant celui-ci : ajoutez d'abord le champ qui pilote l'affichage.",
       field: "Champ",
       operator: "Condition",
       value: "Valeur",
@@ -416,10 +417,12 @@ const EN = {
     title: "Save the report",
     subtitle: "Confirm saving to the library.",
     documentLabel: "Document",
-    vaultNote: "A portrait (A4) PDF will be generated and archived in the company's document vault.",
+    vaultNote:
+      "A portrait (A4) PDF will be generated and archived in the company's document vault.",
     noVaultNote: "Report without a company: it is saved to the library only.",
     ticketFollowUpLabel: "Add a follow-up on the ticket",
-    ticketFollowUpHint: "Posts a “report generated” comment with the PDF link on the linked ticket.",
+    ticketFollowUpHint:
+      "Posts a “report generated” comment with the PDF link on the linked ticket.",
     ticketFollowUpMissing: "Link a ticket to enable the follow-up.",
     ticketFollowUpTicket: "Linked ticket: {ticket}",
     footerHint: "Agent library + company vault",
@@ -572,7 +575,12 @@ const EN = {
 };
 
 const DE = {
-  groups: { veritas: "Veritas-Daten", input: "Eingabe", choice: "Auswahl", blocks: "Berichtsblöcke" },
+  groups: {
+    veritas: "Veritas-Daten",
+    input: "Eingabe",
+    choice: "Auswahl",
+    blocks: "Berichtsblöcke",
+  },
   fieldTypes: {
     client: "Unternehmen",
     site: "Standort",
@@ -664,8 +672,7 @@ const DE = {
     nameExists: "Ein Bericht mit diesem Namen existiert bereits.",
     downloadPdf: "PDF herunterladen",
     sendEmail: "Per E-Mail senden",
-    sendEmailMessage:
-      "Guten Tag,\n\nanbei finden Sie den Bericht.\n\nMit freundlichen Grüßen",
+    sendEmailMessage: "Guten Tag,\n\nanbei finden Sie den Bericht.\n\nMit freundlichen Grüßen",
     saveLibrary: "In der Bibliothek speichern",
     modify: "Bearbeiten",
     saveName: "Geben Sie einen Dokumentnamen ein.",
@@ -689,10 +696,12 @@ const DE = {
     title: "Bericht speichern",
     subtitle: "Speichern in der Bibliothek bestätigen.",
     documentLabel: "Dokument",
-    vaultNote: "Ein PDF im Hochformat (A4) wird erstellt und im Dokumententresor des Unternehmens abgelegt.",
+    vaultNote:
+      "Ein PDF im Hochformat (A4) wird erstellt und im Dokumententresor des Unternehmens abgelegt.",
     noVaultNote: "Bericht ohne Unternehmen: Er wird nur in der Bibliothek gespeichert.",
     ticketFollowUpLabel: "Nachverfolgung im Ticket hinzufügen",
-    ticketFollowUpHint: "Postet einen Kommentar „Bericht erstellt“ mit dem PDF-Link im verknüpften Ticket.",
+    ticketFollowUpHint:
+      "Postet einen Kommentar „Bericht erstellt“ mit dem PDF-Link im verknüpften Ticket.",
     ticketFollowUpMissing: "Verknüpfen Sie ein Ticket, um die Nachverfolgung zu aktivieren.",
     ticketFollowUpTicket: "Verknüpftes Ticket: {ticket}",
     footerHint: "Agentenbibliothek + Unternehmenstresor",
@@ -711,7 +720,8 @@ const DE = {
     badgeCustom: "Benutzerdefiniert",
     legacyRemoved:
       "Dieser Berichtstyp wurde entfernt. Sein PDF bleibt im Tresor des Unternehmens verfügbar.",
-    templateMissing: "Die Vorlage dieses Berichts existiert nicht mehr; ihre letzte Version wird verwendet.",
+    templateMissing:
+      "Die Vorlage dieses Berichts existiert nicht mehr; ihre letzte Version wird verwendet.",
     noClientNeeded: "Diese Vorlage ist mit keinem Unternehmen verknüpft.",
   },
   admin: {
@@ -845,7 +855,12 @@ const DE = {
 };
 
 const IT = {
-  groups: { veritas: "Dati Veritas", input: "Inserimento", choice: "Scelte", blocks: "Blocchi del report" },
+  groups: {
+    veritas: "Dati Veritas",
+    input: "Inserimento",
+    choice: "Scelte",
+    blocks: "Blocchi del report",
+  },
   fieldTypes: {
     client: "Azienda",
     site: "Sede",
@@ -907,7 +922,11 @@ const IT = {
     add: "Aggiungi materiale",
     empty: "Nessun movimento di materiale.",
   },
-  checklist: { add: "Aggiungi un punto", placeholder: "Punto da controllare", empty: "Nessun punto." },
+  checklist: {
+    add: "Aggiungi un punto",
+    placeholder: "Punto da controllare",
+    empty: "Nessun punto.",
+  },
   photos: {
     add: "Importa",
     take: "Scatta una foto",
@@ -961,10 +980,12 @@ const IT = {
     title: "Salva il report",
     subtitle: "Conferma il salvataggio nella libreria.",
     documentLabel: "Documento",
-    vaultNote: "Verrà generato un PDF verticale (A4) archiviato nella cassaforte documentale dell'azienda.",
+    vaultNote:
+      "Verrà generato un PDF verticale (A4) archiviato nella cassaforte documentale dell'azienda.",
     noVaultNote: "Report senza azienda: viene salvato solo nella libreria.",
     ticketFollowUpLabel: "Aggiungi un follow-up sul ticket",
-    ticketFollowUpHint: "Pubblica un commento «report generato» con il link al PDF sul ticket collegato.",
+    ticketFollowUpHint:
+      "Pubblica un commento «report generato» con il link al PDF sul ticket collegato.",
     ticketFollowUpMissing: "Collega un ticket per attivare il follow-up.",
     ticketFollowUpTicket: "Ticket collegato: {ticket}",
     footerHint: "Libreria agenti + cassaforte azienda",
@@ -983,7 +1004,8 @@ const IT = {
     badgeCustom: "Personalizzato",
     legacyRemoved:
       "Questo tipo di report è stato rimosso. Il suo PDF resta disponibile nella cassaforte dell'azienda.",
-    templateMissing: "Il modello di questo report non esiste più; viene usata la sua ultima versione.",
+    templateMissing:
+      "Il modello di questo report non esiste più; viene usata la sua ultima versione.",
     noClientNeeded: "Questo modello non è collegato a nessuna azienda.",
   },
   admin: {
@@ -996,7 +1018,8 @@ const IT = {
       matchAny: "Almeno una",
       addRule: "Aggiungi una condizione",
       removeRule: "Rimuovi la condizione",
-      noSources: "Nessun campo utilizzabile prima di questo: aggiungi prima il campo che guida la visualizzazione.",
+      noSources:
+        "Nessun campo utilizzabile prima di questo: aggiungi prima il campo che guida la visualizzazione.",
       field: "Campo",
       operator: "Condizione",
       value: "Valore",
@@ -1117,7 +1140,12 @@ const IT = {
 };
 
 const ES = {
-  groups: { veritas: "Datos de Veritas", input: "Entrada", choice: "Opciones", blocks: "Bloques del informe" },
+  groups: {
+    veritas: "Datos de Veritas",
+    input: "Entrada",
+    choice: "Opciones",
+    blocks: "Bloques del informe",
+  },
   fieldTypes: {
     client: "Empresa",
     site: "Sede",
@@ -1233,10 +1261,12 @@ const ES = {
     title: "Guardar el informe",
     subtitle: "Confirme el guardado en la biblioteca.",
     documentLabel: "Documento",
-    vaultNote: "Se generará un PDF vertical (A4) archivado en la caja fuerte documental de la empresa.",
+    vaultNote:
+      "Se generará un PDF vertical (A4) archivado en la caja fuerte documental de la empresa.",
     noVaultNote: "Informe sin empresa: solo se guarda en la biblioteca.",
     ticketFollowUpLabel: "Añadir un seguimiento en el ticket",
-    ticketFollowUpHint: "Publica un comentario «informe generado» con el enlace al PDF en el ticket vinculado.",
+    ticketFollowUpHint:
+      "Publica un comentario «informe generado» con el enlace al PDF en el ticket vinculado.",
     ticketFollowUpMissing: "Vincule un ticket para activar el seguimiento.",
     ticketFollowUpTicket: "Ticket vinculado: {ticket}",
     footerHint: "Biblioteca de agentes + caja fuerte de la empresa",
@@ -1268,7 +1298,8 @@ const ES = {
       matchAny: "Al menos una",
       addRule: "Añadir una condición",
       removeRule: "Quitar la condición",
-      noSources: "Ningún campo utilizable antes de este: añada primero el campo que controla la visualización.",
+      noSources:
+        "Ningún campo utilizable antes de este: añada primero el campo que controla la visualización.",
       field: "Campo",
       operator: "Condición",
       value: "Valor",
@@ -1320,7 +1351,8 @@ const ES = {
     duplicateSuffix: "(copia)",
     delete: "Eliminar",
     deleteTitle: "¿Eliminar esta plantilla?",
-    deleteMessage: "La plantilla «{name}» se eliminará. Los informes guardados siguen siendo legibles.",
+    deleteMessage:
+      "La plantilla «{name}» se eliminará. Los informes guardados siguen siendo legibles.",
     save: "Guardar",
     saving: "Guardando…",
     saved: "Plantilla guardada.",

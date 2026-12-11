@@ -29,7 +29,10 @@ function downscalePhotoDataUrl(dataUrl) {
     const image = new Image();
     image.onload = () => {
       try {
-        const ratio = Math.min(1, PHOTO_MAX_EDGE / Math.max(image.naturalWidth, image.naturalHeight));
+        const ratio = Math.min(
+          1,
+          PHOTO_MAX_EDGE / Math.max(image.naturalWidth, image.naturalHeight),
+        );
         const width = Math.max(1, Math.round(image.naturalWidth * ratio));
         const height = Math.max(1, Math.round(image.naturalHeight * ratio));
         const canvas = document.createElement("canvas");
@@ -395,13 +398,14 @@ function PhotosInput({ field, value, onChange, copy }) {
           onClick={() => fileRef.current?.click()}
           disabled={photos.length >= max}
         >
-          <Icon icon={canUseCamera ? "mdi:image-multiple-outline" : "mdi:camera-outline"} aria-hidden />
+          <Icon
+            icon={canUseCamera ? "mdi:image-multiple-outline" : "mdi:camera-outline"}
+            aria-hidden
+          />
           {p.add}
         </button>
         <span className={formStyles.sectionHint}>
-          {photos.length
-            ? `${interpolate(p.count, { count: photos.length })} / ${max}`
-            : p.empty}
+          {photos.length ? `${interpolate(p.count, { count: photos.length })} / ${max}` : p.empty}
         </span>
       </div>
       <input
@@ -576,7 +580,8 @@ function TicketInput({ value, onChange, tickets, loading, hasClient, copy }) {
   useEffect(() => {
     if (!open) return undefined;
     const onDown = (event) => {
-      if (wrapRef.current?.contains(event.target) || menuRef.current?.contains(event.target)) return;
+      if (wrapRef.current?.contains(event.target) || menuRef.current?.contains(event.target))
+        return;
       setOpen(false);
     };
     document.addEventListener("pointerdown", onDown);
@@ -665,7 +670,12 @@ function TicketInput({ value, onChange, tickets, loading, hasClient, copy }) {
       </div>
       {open && menuStyle && typeof document !== "undefined"
         ? createPortal(
-            <div ref={menuRef} className={formStyles.ticketDropdown} style={menuStyle} role="listbox">
+            <div
+              ref={menuRef}
+              className={formStyles.ticketDropdown}
+              style={menuStyle}
+              role="listbox"
+            >
               {filtered.length === 0 ? (
                 <div className={formStyles.ticketDropdownEmpty}>
                   {loading ? tk.loading : !tickets.length ? tk.empty : tk.noMatch}
@@ -678,12 +688,16 @@ function TicketInput({ value, onChange, tickets, loading, hasClient, copy }) {
                     role="option"
                     aria-selected={String(current.id) === String(ticket.id)}
                     className={`${formStyles.ticketOption} ${idx === highlight ? formStyles.ticketOptionActive : ""} ${
-                      String(current.id) === String(ticket.id) ? formStyles.ticketOptionSelected : ""
+                      String(current.id) === String(ticket.id)
+                        ? formStyles.ticketOptionSelected
+                        : ""
                     }`.trim()}
                     onMouseEnter={() => setHighlight(idx)}
                     onClick={() => pick(ticket)}
                   >
-                    <span className={formStyles.ticketOptionLabel}>{getTicketLinkLabel(ticket)}</span>
+                    <span className={formStyles.ticketOptionLabel}>
+                      {getTicketLinkLabel(ticket)}
+                    </span>
                     {ticket.status ? (
                       <span className={formStyles.ticketOptionMeta}>{ticket.status}</span>
                     ) : null}
@@ -743,9 +757,7 @@ function ToggleGroup({ options, value, onChange, multiple = false }) {
               }
             }}
           >
-            {multiple ? (
-              <Icon icon={active ? "mdi:check" : "mdi:plus"} aria-hidden />
-            ) : null}
+            {multiple ? <Icon icon={active ? "mdi:check" : "mdi:plus"} aria-hidden /> : null}
             {option.label}
           </button>
         );
@@ -756,8 +768,13 @@ function ToggleGroup({ options, value, onChange, multiple = false }) {
 
 /** Champ de saisie d'un rapport personnalisé, selon son type. */
 export function CustomReportField({ field, value, onChange, copy, context }) {
-  const { sites = [], contacts = [], contactsLoading = false, tickets = [], ticketsLoading = false } =
-    context || {};
+  const {
+    sites = [],
+    contacts = [],
+    contactsLoading = false,
+    tickets = [],
+    ticketsLoading = false,
+  } = context || {};
   const hasClient = Boolean(context?.clientId);
   const inputProps = {
     className: formStyles.fieldInput,

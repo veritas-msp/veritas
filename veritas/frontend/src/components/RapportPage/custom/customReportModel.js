@@ -69,7 +69,12 @@ export const FIELD_TYPE_DEFS = [
   },
   { type: "yesno", group: "choice", icon: "mdi:toggle-switch-outline", width: "half" },
   { type: "rating", group: "choice", icon: "mdi:star-outline", width: "half" },
-  { type: "operations", group: "blocks", icon: "mdi:clipboard-check-multiple-outline", width: "full" },
+  {
+    type: "operations",
+    group: "blocks",
+    icon: "mdi:clipboard-check-multiple-outline",
+    width: "full",
+  },
   { type: "materials", group: "blocks", icon: "mdi:package-variant-closed", width: "full" },
   { type: "checklist", group: "blocks", icon: "mdi:format-list-checks", width: "full" },
   { type: "photos", group: "blocks", icon: "mdi:image-multiple-outline", width: "full" },
@@ -146,7 +151,15 @@ export function createSection(title = "") {
 // visibleWhen = { match: "all" | "any", rules: [{ fieldId, operator, value }] } ou null.
 // Un champ ne peut dépendre que d'un champ placé avant lui dans le rapport.
 // ---------------------------------------------------------------------------
-export const CONDITION_OPERATORS = ["equals", "not_equals", "contains", "filled", "empty", "gt", "lt"];
+export const CONDITION_OPERATORS = [
+  "equals",
+  "not_equals",
+  "contains",
+  "filled",
+  "empty",
+  "gt",
+  "lt",
+];
 export const VALUELESS_OPERATORS = new Set(["filled", "empty"]);
 
 /** Types de champ utilisables comme source d'une condition. */
@@ -178,10 +191,15 @@ export const CONDITION_SOURCE_TYPES = new Set([
 /** Opérateurs proposés selon le type du champ source. */
 export function conditionOperatorsFor(type) {
   if (type === "yesno") return ["equals", "empty"];
-  if (type === "number" || type === "rating") return ["equals", "not_equals", "gt", "lt", "filled", "empty"];
+  if (type === "number" || type === "rating")
+    return ["equals", "not_equals", "gt", "lt", "filled", "empty"];
   if (type === "multiselect") return ["contains", "filled", "empty"];
   if (type === "select" || type === "radio") return ["equals", "not_equals", "filled", "empty"];
-  if (["checklist", "photos", "signature", "operations", "materials", "contact", "ticket"].includes(type)) {
+  if (
+    ["checklist", "photos", "signature", "operations", "materials", "contact", "ticket"].includes(
+      type,
+    )
+  ) {
     return ["filled", "empty"];
   }
   return ["equals", "not_equals", "contains", "filled", "empty"];
@@ -222,7 +240,9 @@ function evaluateRule(rule, field, value) {
   if (rule.operator === "filled") return !isFieldValueEmpty(field, value);
   if (rule.operator === "empty") return isFieldValueEmpty(field, value);
   const actual = comparableValue(field, value);
-  const expected = String(rule.value ?? "").trim().toLowerCase();
+  const expected = String(rule.value ?? "")
+    .trim()
+    .toLowerCase();
   if (Array.isArray(actual)) {
     const list = actual.map((v) => v.trim().toLowerCase());
     if (rule.operator === "not_equals") return !list.includes(expected);

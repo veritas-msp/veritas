@@ -141,7 +141,9 @@ function pruneConditions(sections) {
   const ids = new Set(sections.flatMap((section) => section.fields.map((field) => field.id)));
   const prune = (visibleWhen, selfId = null) => {
     if (!visibleWhen) return null;
-    const rules = visibleWhen.rules.filter((rule) => ids.has(rule.fieldId) && rule.fieldId !== selfId);
+    const rules = visibleWhen.rules.filter(
+      (rule) => ids.has(rule.fieldId) && rule.fieldId !== selfId,
+    );
     return rules.length ? { ...visibleWhen, rules } : null;
   };
   return sections.map((section) => ({

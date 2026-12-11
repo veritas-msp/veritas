@@ -550,9 +550,7 @@ export default function ReportTemplatesAdmin() {
                               <BtnIcon
                                 icon="mdi:asterisk"
                                 title={t.toggleRequired}
-                                onClick={() =>
-                                  updateField(field.id, { required: !field.required })
-                                }
+                                onClick={() => updateField(field.id, { required: !field.required })}
                               />
                             </span>
                           ) : null}
@@ -922,7 +920,12 @@ export default function ReportTemplatesAdmin() {
               ) : null}
             </span>
             <div className={layout.footerActions}>
-              <UiKitButton type="button" variant="secondary" onClick={requestClose} disabled={saving}>
+              <UiKitButton
+                type="button"
+                variant="secondary"
+                onClick={requestClose}
+                disabled={saving}
+              >
                 {t.close}
               </UiKitButton>
               <UiKitButton

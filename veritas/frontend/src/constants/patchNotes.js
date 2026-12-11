@@ -5,6 +5,13 @@
  */
 export const PATCH_NOTES = [
   {
+    version: "2.0.75",
+    date: "2026-12-11",
+    highlights: [
+      "Qualité : tous les contrôles automatiques repassent au vert (tests de traduction et des sons d'alerte mis à jour, mise en forme du code harmonisée).",
+    ],
+  },
+  {
     version: "2.0.74",
     date: "2026-12-11",
     highlights: [
