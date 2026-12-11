@@ -1,14 +1,118 @@
 .layout {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 14px;
+  max-width: 760px;
 }
 
-.statusBar {
+.card {
+  display: flex;
+  flex-direction: column;
+  border-radius: 12px;
+  border: 1px solid var(--msp-border);
+  background: var(--msp-surface-2);
+  overflow: hidden;
+}
+
+.card > * {
+  margin-left: 18px;
+  margin-right: 18px;
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 18px 0 16px;
+}
+
+.planIcon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  font-size: 1.35rem;
+  color: var(--msp-muted-light);
+  background: var(--msp-surface-3);
+}
+
+.planIconPro {
+  color: var(--msp-accent);
+  background: color-mix(in srgb, var(--msp-accent) 14%, transparent);
+}
+
+.headText {
+  flex: 1;
+  min-width: 0;
+}
+
+.planName {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 8px;
+  font-size: 1.02rem;
+  font-weight: 650;
+  color: var(--msp-text);
+}
+
+.planMessage {
+  margin: 3px 0 0;
+  font-size: 0.82rem;
+  line-height: 1.45;
+  color: var(--msp-muted);
+}
+
+.facts {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin-top: 0;
+  margin-bottom: 0;
+  padding: 14px 0;
+  border-top: 1px solid var(--msp-border);
+}
+
+.fact {
+  margin: 0;
+  padding: 0 16px;
+  border-left: 1px solid var(--msp-border);
+  min-width: 0;
+}
+
+.fact:first-child {
+  padding-left: 0;
+  border-left: 0;
+}
+
+.fact dt {
+  margin: 0;
+  font-size: 0.7rem;
+  color: var(--msp-muted-light);
+}
+
+.fact dd {
+  margin: 3px 0 0;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--msp-text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@media (max-width: 640px) {
+  .facts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    row-gap: 12px;
+  }
+
+  .fact:nth-child(3) {
+    padding-left: 0;
+    border-left: 0;
+  }
 }
 
 .statusMessage {
@@ -33,36 +137,6 @@
   color: var(--msp-muted-light);
 }
 
-.facts {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-  gap: 8px;
-  margin: 0;
-}
-
-.fact {
-  margin: 0;
-  padding: 8px 10px;
-  border-radius: 8px;
-  border: 1px solid var(--msp-border);
-  background: var(--msp-surface-2);
-}
-
-.fact dt {
-  margin: 0;
-  font-size: 0.68rem;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  color: var(--msp-muted-light);
-}
-
-.fact dd {
-  margin: 2px 0 0;
-  font-size: 0.84rem;
-  color: var(--msp-text);
-  overflow-wrap: anywhere;
-}
-
 .devHint {
   margin: 0;
   font-size: 0.78rem;
@@ -78,11 +152,12 @@
 }
 
 .activateForm {
+  padding-bottom: 16px;
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
   align-items: center;
-  margin-top: 4px;
+  margin-top: 0;
 }
 
 .activateForm input {
@@ -90,52 +165,6 @@
   min-width: 0;
   font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
   letter-spacing: 0.02em;
-}
-
-.plan {
-  display: flex;
-  align-items: flex-start;
-  gap: 12px;
-  padding: 14px 16px;
-  border-radius: 10px;
-  border: 1px solid var(--msp-border);
-  background: var(--msp-surface-2);
-}
-
-.planPro {
-  border-color: color-mix(in srgb, var(--msp-accent) 35%, var(--msp-border));
-  background: color-mix(in srgb, var(--msp-accent) 7%, var(--msp-surface-2));
-}
-
-.planIcon {
-  flex-shrink: 0;
-  font-size: 1.6rem;
-  color: var(--msp-muted-light);
-}
-
-.planPro .planIcon {
-  color: var(--msp-accent);
-}
-
-.planText {
-  min-width: 0;
-}
-
-.planName {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-  font-size: 1rem;
-  font-weight: 650;
-  color: var(--msp-text);
-}
-
-.planMessage {
-  margin: 4px 0 0;
-  font-size: 0.82rem;
-  line-height: 1.45;
-  color: var(--msp-muted);
 }
 
 .mono {
@@ -148,7 +177,10 @@
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  padding-top: 4px;
+  margin: 0;
+  padding: 10px 18px;
+  border-top: 1px solid var(--msp-border);
+  background: var(--msp-surface);
 }
 
 .checked {
@@ -185,9 +217,9 @@
 .links {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px 18px;
-  padding: 0 4px;
-  font-size: 0.78rem;
+  gap: 6px 16px;
+  padding: 0 2px;
+  font-size: 0.76rem;
 }
 
 .links a {
@@ -203,4 +235,9 @@
 :global(html.dark) .statusMessageError {
   background: rgba(248, 113, 113, 0.1);
   border-color: rgba(248, 113, 113, 0.28);
+}
+
+.card > .statusMessageError,
+.card > .devHint {
+  margin-bottom: 14px;
 }

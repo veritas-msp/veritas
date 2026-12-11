@@ -169,163 +169,162 @@ export default function AdminLicense() {
 
   return (
     <AdminPlatformShell>
-      <SettingsSection
-        title={copy.title}
-        icon="mdi:key-variant"
-        action={
-          isValid ? (
-            <Btn
-              variant="secondary"
-              icon="mdi:refresh"
-              onClick={onRefresh}
-              disabled={refreshing || loading}
-            >
-              {refreshing ? copy.refreshing : copy.refresh}
-            </Btn>
-          ) : null
-        }
-      >
+      <SettingsSection title={copy.title} icon="mdi:key-variant">
         {loading ? (
           <AdminGeneralSettingsLoading message={adminCopy.loading} />
         ) : (
           <div className={s.layout}>
-            <div className={`${s.plan} ${isValid ? s.planPro : ""}`}>
-              <Icon
-                icon={isValid ? "mdi:shield-check" : "mdi:shield-outline"}
-                className={s.planIcon}
-                aria-hidden
-              />
-              <div className={s.planText}>
-                <div className={s.planName}>
-                  {isValid ? "Veritas Pro" : "Veritas Community"}
-                  <Badge variant={statusBadgeVariant(status, isValid)}>
-                    {isValid && !offline ? copy.status?.active || statusLabel : statusLabel}
-                  </Badge>
+            <div className={s.card}>
+              <div className={s.head}>
+                <span className={`${s.planIcon} ${isValid ? s.planIconPro : ""}`} aria-hidden>
+                  <Icon icon={isValid ? "mdi:shield-check" : "mdi:shield-outline"} />
+                </span>
+                <div className={s.headText}>
+                  <div className={s.planName}>
+                    {isValid ? "Veritas Pro" : "Veritas Community"}
+                    <Badge variant={statusBadgeVariant(status, isValid)}>
+                      {isValid && !offline ? copy.status?.active || statusLabel : statusLabel}
+                    </Badge>
+                  </div>
+                  <p className={s.planMessage}>
+                    {offline && leaseLabel
+                      ? interpolate(copy.leaseExpiresAt, { date: leaseLabel })
+                      : statusMessage}
+                  </p>
                 </div>
-                <p className={s.planMessage}>
-                  {offline && leaseLabel
-                    ? interpolate(copy.leaseExpiresAt, { date: leaseLabel })
-                    : statusMessage}
+                {isValid ? (
+                  <Btn
+                    variant="secondary"
+                    icon="mdi:refresh"
+                    onClick={onRefresh}
+                    disabled={refreshing || loading}
+                  >
+                    {refreshing ? copy.refreshing : copy.refresh}
+                  </Btn>
+                ) : null}
+              </div>
+
+              {isValid ? (
+                <dl className={s.facts}>
+                  <div className={s.fact}>
+                    <dt>{copy.fieldClient}</dt>
+                    <dd>{clientLabel || copy.noClient}</dd>
+                  </div>
+                  <div className={s.fact}>
+                    <dt>{copy.fieldAgents}</dt>
+                    <dd>{license?.agentCount ?? copy.noClient}</dd>
+                  </div>
+                  <div className={s.fact}>
+                    <dt>{copy.fieldExpiration}</dt>
+                    <dd>{expirationLabel || copy.noExpiration}</dd>
+                  </div>
+                  <div className={s.fact}>
+                    <dt>{copy.fieldKey}</dt>
+                    <dd className={s.mono}>{info?.keyHint || copy.noClient}</dd>
+                  </div>
+                </dl>
+              ) : null}
+
+              {billingProblem ? (
+                <p className={`${s.statusMessage} ${s.statusMessageError}`}>{billingProblem}</p>
+              ) : null}
+
+              {license?.devBypass ? (
+                <p className={s.devHint}>
+                  {interpolate(copy.devHint, {
+                    code: copy.devCode,
+                  })}
                 </p>
+              ) : null}
+
+              {showKeyForm ? (
+                <form onSubmit={onActivate} className={s.activateForm}>
+                  <Input
+                    value={licenseKey}
+                    onChange={(e) => setLicenseKey(e.target.value.toUpperCase())}
+                    placeholder={copy.keyPlaceholder}
+                    autoComplete="off"
+                    spellCheck={false}
+                    aria-label={copy.keyAria}
+                    autoFocus={changingKey}
+                  />
+                  <Btn
+                    type="submit"
+                    icon="mdi:key-variant"
+                    disabled={activating || offlineActivating}
+                  >
+                    {activating ? copy.activating : copy.activatePro}
+                  </Btn>
+                  {changingKey ? (
+                    <Btn
+                      type="button"
+                      variant="secondary"
+                      onClick={() => {
+                        setChangingKey(false);
+                        setLicenseKey("");
+                      }}
+                    >
+                      {copy.cancelChange}
+                    </Btn>
+                  ) : null}
+                </form>
+              ) : null}
+
+              <div className={s.footer}>
+                <span className={s.checked}>
+                  {checkedLabel ? interpolate(copy.checkedAt, { date: checkedLabel }) : null}
+                </span>
+                <span className={s.footerActions}>
+                  {isValid && !changingKey ? (
+                    <button
+                      type="button"
+                      className={s.linkBtn}
+                      onClick={() => setChangingKey(true)}
+                    >
+                      {copy.changeKey}
+                    </button>
+                  ) : null}
+                  <button
+                    type="button"
+                    className={s.linkBtn}
+                    disabled={offlineActivating || activating}
+                    onClick={() => offlineFileRef.current?.click()}
+                    title={copy.offlineImportHint}
+                  >
+                    {offlineActivating ? copy.offlineImporting : copy.offlineImport}
+                  </button>
+                  <input
+                    ref={offlineFileRef}
+                    type="file"
+                    accept="application/json,.json"
+                    onChange={onOfflineFile}
+                    disabled={offlineActivating || activating}
+                    hidden
+                  />
+                </span>
               </div>
             </div>
 
-            {isValid ? (
-              <dl className={s.facts}>
-                <div className={s.fact}>
-                  <dt>{copy.fieldClient}</dt>
-                  <dd>{clientLabel || copy.noClient}</dd>
-                </div>
-                <div className={s.fact}>
-                  <dt>{copy.fieldAgents}</dt>
-                  <dd>{license?.agentCount ?? copy.noClient}</dd>
-                </div>
-                <div className={s.fact}>
-                  <dt>{copy.fieldExpiration}</dt>
-                  <dd>{expirationLabel || copy.noExpiration}</dd>
-                </div>
-                <div className={s.fact}>
-                  <dt>{copy.fieldKey}</dt>
-                  <dd className={s.mono}>{info?.keyHint || copy.noClient}</dd>
-                </div>
-              </dl>
-            ) : null}
-
-            {billingProblem ? (
-              <p className={`${s.statusMessage} ${s.statusMessageError}`}>{billingProblem}</p>
-            ) : null}
-
-            {license?.devBypass ? (
-              <p className={s.devHint}>
-                {interpolate(copy.devHint, {
-                  code: copy.devCode,
+            {links.length ? (
+              <nav className={s.links} aria-label={copy.subscriptionTitle}>
+                {links.map((link) => {
+                  const external = link.href.startsWith("http");
+                  return (
+                    <a
+                      key={link.label}
+                      href={link.href}
+                      target={external ? "_blank" : undefined}
+                      rel={external ? "noopener noreferrer" : undefined}
+                    >
+                      {link.label}
+                    </a>
+                  );
                 })}
-              </p>
+              </nav>
             ) : null}
-
-            {showKeyForm ? (
-              <form onSubmit={onActivate} className={s.activateForm}>
-                <Input
-                  value={licenseKey}
-                  onChange={(e) => setLicenseKey(e.target.value.toUpperCase())}
-                  placeholder={copy.keyPlaceholder}
-                  autoComplete="off"
-                  spellCheck={false}
-                  aria-label={copy.keyAria}
-                  autoFocus={changingKey}
-                />
-                <Btn
-                  type="submit"
-                  icon="mdi:key-variant"
-                  disabled={activating || offlineActivating}
-                >
-                  {activating ? copy.activating : copy.activatePro}
-                </Btn>
-                {changingKey ? (
-                  <Btn
-                    type="button"
-                    variant="secondary"
-                    onClick={() => {
-                      setChangingKey(false);
-                      setLicenseKey("");
-                    }}
-                  >
-                    {copy.cancelChange}
-                  </Btn>
-                ) : null}
-              </form>
-            ) : null}
-
-            <div className={s.footer}>
-              <span className={s.checked}>
-                {checkedLabel ? interpolate(copy.checkedAt, { date: checkedLabel }) : null}
-              </span>
-              <span className={s.footerActions}>
-                {isValid && !changingKey ? (
-                  <button type="button" className={s.linkBtn} onClick={() => setChangingKey(true)}>
-                    {copy.changeKey}
-                  </button>
-                ) : null}
-                <button
-                  type="button"
-                  className={s.linkBtn}
-                  disabled={offlineActivating || activating}
-                  onClick={() => offlineFileRef.current?.click()}
-                  title={copy.offlineImportHint}
-                >
-                  {offlineActivating ? copy.offlineImporting : copy.offlineImport}
-                </button>
-                <input
-                  ref={offlineFileRef}
-                  type="file"
-                  accept="application/json,.json"
-                  onChange={onOfflineFile}
-                  disabled={offlineActivating || activating}
-                  hidden
-                />
-              </span>
-            </div>
           </div>
         )}
       </SettingsSection>
-
-      {links.length ? (
-        <nav className={s.links} aria-label={copy.subscriptionTitle}>
-          {links.map((link) => {
-            const external = link.href.startsWith("http");
-            return (
-              <a
-                key={link.label}
-                href={link.href}
-                target={external ? "_blank" : undefined}
-                rel={external ? "noopener noreferrer" : undefined}
-              >
-                {link.label}
-              </a>
-            );
-          })}
-        </nav>
-      ) : null}
     </AdminPlatformShell>
   );
 }

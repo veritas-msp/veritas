@@ -5,6 +5,13 @@
  */
 export const PATCH_NOTES = [
   {
+    version: "2.0.80",
+    date: "2026-12-11",
+    highlights: [
+      "Administration › Licence : une seule carte claire (offre, client, agents, expiration, clé) avec « Revérifier » à portée de main, qui ne s'étire plus sur toute la largeur de l'écran.",
+    ],
+  },
+  {
     version: "2.0.79",
     date: "2026-12-11",
     highlights: [
