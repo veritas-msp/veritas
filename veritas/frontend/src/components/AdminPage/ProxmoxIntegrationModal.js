@@ -13,7 +13,7 @@ import { fetchClientsList } from "../../api/clients";
 import { interpolate } from "../../i18n/translate";
 import { useAppLocale } from "../../hooks/useAppGeneralSettings";
 import { showError, showSuccess } from "../../utils/toast";
-import { Badge, Btn, ConfirmModal, Field, FormGrid, Input, Modal, Select, Switch } from "./AdminUi";
+import { Badge, Btn, ConfirmModal, Input, Modal, Select, Switch } from "./AdminUi";
 import { getProxmoxCopy } from "./proxmoxIntegrationI18n";
 import styles from "./ProxmoxIntegrationModal.module.css";
 
@@ -73,7 +73,7 @@ function statusVariant(status) {
 
 function Gauge({ percent }) {
   const n = Number(percent);
-  if (!Number.isFinite(n)) return <span className={styles.muted}>—</span>;
+  if (!Number.isFinite(n)) return null;
   const level = n >= 95 ? styles.gaugeCrit : n >= 85 ? styles.gaugeWarn : "";
   return (
     <span className={styles.gaugeWrap}>
@@ -86,6 +86,33 @@ function Gauge({ percent }) {
       <span className={styles.gaugeValue}>{formatPercent(n)}</span>
     </span>
   );
+}
+
+function StateDot({ state, copy }) {
+  const tone =
+    state === "running" || state === "online" || state === "available"
+      ? styles.dotOk
+      : state === "offline"
+        ? styles.dotCrit
+        : styles.dotIdle;
+  return (
+    <span className={styles.state}>
+      <span className={`${styles.dot} ${tone}`} aria-hidden />
+      {copy.states[state] || state}
+    </span>
+  );
+}
+
+function timeAgo(value, copy) {
+  if (!value) return null;
+  const ms = Date.now() - new Date(value).getTime();
+  if (!Number.isFinite(ms)) return null;
+  const min = Math.round(ms / 60000);
+  if (min < 2) return copy.ago.now;
+  if (min < 60) return interpolate(copy.ago.minutes, { n: String(min) });
+  const h = Math.round(min / 60);
+  if (h < 48) return interpolate(copy.ago.hours, { n: String(h) });
+  return interpolate(copy.ago.days, { n: String(Math.round(h / 24)) });
 }
 
 function ClusterForm({ copy, initial, clients, onCancel, onSaved }) {
@@ -159,21 +186,55 @@ function ClusterForm({ copy, initial, clients, onCancel, onSaved }) {
     }
   };
 
+  const option = (key, label, desc) => (
+    <div className={styles.optionRow}>
+      <div className={styles.optionText}>
+        <span className={styles.optionLabel}>{label}</span>
+        <span className={styles.optionDesc}>{desc}</span>
+      </div>
+      <Switch checked={Boolean(form[key])} onChange={set(key)} />
+    </div>
+  );
+
+  const field = (label, control, wide = false) => (
+    <label className={`${styles.field} ${wide ? styles.fieldWide : ""}`}>
+      <span className={styles.fieldLabel}>{label}</span>
+      {control}
+    </label>
+  );
+
+  const unitInput = (key, unit, max) => (
+    <span className={styles.unitInput}>
+      <Input
+        type="number"
+        min={1}
+        max={max}
+        value={form[key]}
+        onChange={(e) => set(key)(e.target.value)}
+      />
+      <span className={styles.unit}>{unit}</span>
+    </span>
+  );
+
   return (
-    <div className={styles.formLayout}>
-      <div className={styles.formMain}>
-        <h4 className={styles.formTitle}>
-          {editing ? interpolate(f.editTitle, { name: initial.name }) : f.newTitle}
-        </h4>
-        <FormGrid cols={2}>
-          <Field label={f.name}>
+    <div className={styles.form}>
+      <h4 className={styles.formTitle}>
+        {editing ? interpolate(f.editTitle, { name: initial.name }) : f.newTitle}
+      </h4>
+
+      <section className={styles.formSection}>
+        <p className={styles.sectionLabel}>{f.sectionConnection}</p>
+        <div className={styles.fieldGrid}>
+          {field(
+            f.name,
             <Input
               value={form.name}
               placeholder={f.namePlaceholder}
               onChange={(e) => set("name")(e.target.value)}
-            />
-          </Field>
-          <Field label={f.client} hint={f.clientHint}>
+            />,
+          )}
+          {field(
+            f.client,
             <Select value={form.clientId} onChange={(e) => set("clientId")(e.target.value)}>
               <option value="">{f.chooseClient}</option>
               {clients.map((c) => (
@@ -181,98 +242,89 @@ function ClusterForm({ copy, initial, clients, onCancel, onSaved }) {
                   {c.name}
                 </option>
               ))}
-            </Select>
-          </Field>
-          <Field label={f.url} hint={f.urlHint} spanFull>
+            </Select>,
+          )}
+          {field(
+            f.url,
             <Input
               value={form.apiUrl}
               placeholder="https://192.168.1.10:8006"
               onChange={(e) => set("apiUrl")(e.target.value)}
-            />
-          </Field>
-          <Field label={f.tokenId} hint={f.tokenIdHint}>
-            <Input value={form.tokenId} onChange={(e) => set("tokenId")(e.target.value)} />
-          </Field>
-          <Field label={f.secret} hint={editing ? f.secretKeep : null}>
+            />,
+            true,
+          )}
+          {field(
+            f.tokenId,
+            <Input
+              value={form.tokenId}
+              placeholder="veritas@pve!veritas"
+              onChange={(e) => set("tokenId")(e.target.value)}
+            />,
+          )}
+          {field(
+            f.secret,
             <Input
               type="password"
               autoComplete="new-password"
               value={form.tokenSecret}
-              placeholder={editing && initial.hasSecret ? "••••••••" : ""}
+              placeholder={editing && initial.hasSecret ? f.secretKeep : ""}
               onChange={(e) => set("tokenSecret")(e.target.value)}
-            />
-          </Field>
-        </FormGrid>
-        <div className={styles.switches}>
-          <Switch checked={form.verifyTls} onChange={set("verifyTls")} label={f.verifyTls} />
-          <Switch
-            checked={form.importServers}
-            onChange={set("importServers")}
-            label={f.importServers}
-          />
-          <Switch checked={form.enabled} onChange={set("enabled")} label={f.enabled} />
+            />,
+          )}
         </div>
+        <details className={styles.guide}>
+          <summary>
+            <Icon icon="mdi:help-circle-outline" aria-hidden />
+            {f.guideToggle}
+          </summary>
+          <p>{copy.guide.intro}</p>
+          <pre className={styles.code}>{GUIDE_COMMANDS.join("\n")}</pre>
+          <p className={styles.muted}>{copy.guide.note}</p>
+        </details>
+      </section>
+
+      <section className={styles.formSection}>
+        <p className={styles.sectionLabel}>{f.sectionOptions}</p>
+        <div className={styles.options}>
+          {option("importServers", f.importServers, f.importServersDesc)}
+          {option("enabled", f.enabled, f.enabledDesc)}
+          {option("verifyTls", f.verifyTls, f.verifyTlsDesc)}
+        </div>
+      </section>
+
+      <section className={styles.formSection}>
         <p className={styles.sectionLabel}>{f.thresholds}</p>
-        <FormGrid cols={3}>
-          <Field label={f.backupMaxAge}>
-            <Input
-              type="number"
-              min={1}
-              value={form.backupMaxAgeHours}
-              onChange={(e) => set("backupMaxAgeHours")(e.target.value)}
-            />
-          </Field>
-          <Field label={f.storageWarn}>
-            <Input
-              type="number"
-              min={1}
-              max={100}
-              value={form.storageWarnPercent}
-              onChange={(e) => set("storageWarnPercent")(e.target.value)}
-            />
-          </Field>
-          <Field label={f.storageCrit}>
-            <Input
-              type="number"
-              min={1}
-              max={100}
-              value={form.storageCritPercent}
-              onChange={(e) => set("storageCritPercent")(e.target.value)}
-            />
-          </Field>
-        </FormGrid>
-        {testResult ? (
-          <p className={`${styles.testResult} ${testResult.ok ? styles.testOk : styles.testFail}`}>
-            <Icon icon={testResult.ok ? "mdi:check-circle" : "mdi:alert-circle"} aria-hidden />
-            {testResult.text}
-          </p>
-        ) : null}
-        <div className={styles.formActions}>
-          <Btn
-            variant="secondary"
-            icon="mdi:lan-connect"
-            onClick={runTest}
-            disabled={testing || saving}
-          >
-            {testing ? copy.testing : copy.test}
-          </Btn>
-          <span className={styles.spacer} />
-          <Btn variant="ghost" onClick={onCancel} disabled={saving}>
-            {copy.back}
-          </Btn>
-          <Btn onClick={save} disabled={saving || testing}>
-            {saving ? copy.saving : copy.save}
-          </Btn>
+        <div className={styles.thresholdGrid}>
+          {field(f.backupMaxAgeShort, unitInput("backupMaxAgeHours", f.hours))}
+          {field(f.storageWarnShort, unitInput("storageWarnPercent", "%", 100))}
+          {field(f.storageCritShort, unitInput("storageCritPercent", "%", 100))}
         </div>
-      </div>
-      <aside className={styles.guide}>
-        <p className={styles.guideTitle}>
-          <Icon icon="mdi:book-open-outline" aria-hidden /> {copy.guide.title}
+      </section>
+
+      {testResult ? (
+        <p className={`${styles.testResult} ${testResult.ok ? styles.testOk : styles.testFail}`}>
+          <Icon icon={testResult.ok ? "mdi:check-circle" : "mdi:alert-circle"} aria-hidden />
+          {testResult.text}
         </p>
-        <p>{copy.guide.intro}</p>
-        <pre className={styles.code}>{GUIDE_COMMANDS.join("\n")}</pre>
-        <p className={styles.muted}>{copy.guide.note}</p>
-      </aside>
+      ) : null}
+
+      <div className={styles.formActions}>
+        <Btn
+          variant="secondary"
+          icon="mdi:lan-connect"
+          onClick={runTest}
+          disabled={testing || saving}
+        >
+          {testing ? copy.testing : copy.test}
+        </Btn>
+        <span className={styles.spacer} />
+        <Btn variant="ghost" onClick={onCancel} disabled={saving}>
+          {copy.back}
+        </Btn>
+        <Btn onClick={save} disabled={saving || testing}>
+          {saving ? copy.saving : copy.save}
+        </Btn>
+      </div>
     </div>
   );
 }
@@ -299,27 +351,42 @@ function InventoryView({ copy, cluster, localeTag, onBack }) {
 
   const inv = state.inventory;
   const c = copy.col;
-  const tabs = ["guests", "nodes", "storages", "backups"];
-  const uncovered = (inv?.guests || []).filter((g) => g.backupStatus === "uncovered");
+  const guests = inv?.guests || [];
+  const uncovered = guests.filter((g) => g.backupStatus === "uncovered");
+  const backupOk = guests.filter((g) => g.backupStatus === "ok").length;
+  const backupProblems = guests.filter((g) =>
+    ["failed", "stale", "missing"].includes(g.backupStatus),
+  ).length;
+  const tabs = [
+    ["guests", guests.length],
+    ["nodes", inv?.nodes?.length || 0],
+    ["storages", inv?.storages?.length || 0],
+    ["backups", inv?.backupJobs?.length || 0],
+  ];
 
   return (
     <div className={styles.inventory}>
       <div className={styles.inventoryHead}>
-        <Btn variant="ghost" size="sm" icon="mdi:arrow-left" onClick={onBack}>
-          {copy.back}
-        </Btn>
-        <h4 className={styles.formTitle}>
-          {cluster.name}
-          {inv?.version ? <span className={styles.muted}> · Proxmox VE {inv.version}</span> : null}
-        </h4>
+        <button type="button" className={styles.backBtn} onClick={onBack} aria-label={copy.back}>
+          <Icon icon="mdi:arrow-left" aria-hidden />
+        </button>
+        <div className={styles.inventoryTitle}>
+          <h4 className={styles.formTitle}>{cluster.name}</h4>
+          <p className={styles.muted}>
+            {inv?.version ? `Proxmox VE ${inv.version}` : null}
+            {inv ? ` · ${formatDate(inv.readAt, localeTag)}` : null}
+          </p>
+        </div>
       </div>
+
       {state.loading ? <p className={styles.muted}>…</p> : null}
       {state.error ? <p className={styles.testFail}>{state.error}</p> : null}
       {!state.loading && !inv ? <p className={styles.muted}>{copy.noInventory}</p> : null}
+
       {inv ? (
         <>
           <div className={styles.tabs} role="tablist">
-            {tabs.map((key) => (
+            {tabs.map(([key, count]) => (
               <button
                 key={key}
                 type="button"
@@ -329,176 +396,269 @@ function InventoryView({ copy, cluster, localeTag, onBack }) {
                 onClick={() => setTab(key)}
               >
                 {copy.tabs[key]}
-                <span className={styles.tabCount}>
-                  {key === "nodes"
-                    ? inv.nodes.length
-                    : key === "guests"
-                      ? inv.guests.length
-                      : key === "storages"
-                        ? inv.storages.length
-                        : inv.backupJobs.length}
-                </span>
+                <span className={styles.tabCount}>{count}</span>
               </button>
             ))}
           </div>
 
-          {tab === "nodes" ? (
-            <table className={styles.table}>
-              <thead>
-                <tr>
-                  <th>{c.name}</th>
-                  <th>{c.status}</th>
-                  <th>{c.ip}</th>
-                  <th>{c.cpu}</th>
-                  <th>{c.memory}</th>
-                </tr>
-              </thead>
-              <tbody>
-                {inv.nodes.map((n) => (
-                  <tr key={n.node}>
-                    <td className={styles.strong}>{n.node}</td>
-                    <td>
-                      <Badge variant={statusVariant(n.status)}>{n.status}</Badge>
-                    </td>
-                    <td>{n.ip || "—"}</td>
-                    <td>
-                      <Gauge percent={n.cpu !== null ? n.cpu * 100 : null} />
-                      <span className={styles.muted}> {n.maxcpu} vCPU</span>
-                    </td>
-                    <td>
-                      <Gauge percent={n.memPercent} />
-                      <span className={styles.muted}> {formatBytes(n.maxmem)}</span>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          ) : null}
-
           {tab === "guests" ? (
-            <table className={styles.table}>
-              <thead>
-                <tr>
-                  <th>{c.name}</th>
-                  <th>{c.status}</th>
-                  <th>{c.node}</th>
-                  <th>{c.ip}</th>
-                  <th>{c.memory}</th>
-                  <th>{c.backup}</th>
-                </tr>
-              </thead>
-              <tbody>
-                {inv.guests.map((g) => (
-                  <tr key={g.vmid}>
-                    <td>
-                      <span className={styles.strong}>{g.name}</span>
-                      <span className={styles.muted}>
-                        {" "}
-                        {g.type === "lxc" ? "CT" : "VM"} {g.vmid}
-                      </span>
-                    </td>
-                    <td>
-                      <Badge variant={statusVariant(g.status)}>{g.status}</Badge>
-                    </td>
-                    <td>{g.node}</td>
-                    <td>{g.ip || "—"}</td>
-                    <td>
-                      {g.status === "running" ? <Gauge percent={g.memPercent} /> : null}
-                      <span className={styles.muted}> {formatBytes(g.maxmem)}</span>
-                    </td>
-                    <td>
-                      <Badge variant={statusVariant(g.backupStatus)}>
-                        {copy.backupStatus[g.backupStatus] || g.backupStatus}
-                      </Badge>
-                      <span className={styles.muted}> {formatDate(g.lastBackupAt, localeTag)}</span>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          ) : null}
-
-          {tab === "storages" ? (
-            <table className={styles.table}>
-              <thead>
-                <tr>
-                  <th>{c.storage}</th>
-                  <th>{c.node}</th>
-                  <th>{c.type}</th>
-                  <th>{c.status}</th>
-                  <th>{c.used}</th>
-                </tr>
-              </thead>
-              <tbody>
-                {inv.storages.map((s) => (
-                  <tr key={`${s.node}-${s.storage}`}>
-                    <td className={styles.strong}>
-                      {s.storage}
-                      {s.shared ? <span className={styles.muted}> ({copy.shared})</span> : null}
-                    </td>
-                    <td>{s.node}</td>
-                    <td>{s.type || "—"}</td>
-                    <td>
-                      <Badge variant={statusVariant(s.status)}>{s.status}</Badge>
-                    </td>
-                    <td>
-                      <Gauge percent={s.usedPercent} />
-                      <span className={styles.muted}>
-                        {" "}
-                        {formatBytes(s.used)} / {formatBytes(s.total)}
-                      </span>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          ) : null}
-
-          {tab === "backups" ? (
             <>
+              <p className={styles.summary}>
+                {interpolate(copy.summaryGuests, {
+                  running: String(guests.filter((g) => g.status === "running").length),
+                  total: String(guests.length),
+                })}
+                <span className={styles.summarySep} aria-hidden />
+                {interpolate(copy.summaryBackups, {
+                  ok: String(backupOk),
+                  problems: String(backupProblems),
+                  uncovered: String(uncovered.length),
+                })}
+              </p>
+              <div className={styles.tableWrap}>
+                <table className={styles.table}>
+                  <colgroup>
+                    <col style={{ width: "24%" }} />
+                    <col style={{ width: "13%" }} />
+                    <col style={{ width: "15%" }} />
+                    <col style={{ width: "24%" }} />
+                    <col style={{ width: "24%" }} />
+                  </colgroup>
+                  <thead>
+                    <tr>
+                      <th>{c.name}</th>
+                      <th>{c.status}</th>
+                      <th>{c.ip}</th>
+                      <th>{c.memory}</th>
+                      <th>{c.backup}</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {guests.map((g) => (
+                      <tr key={g.vmid}>
+                        <td>
+                          <span className={styles.nameCell}>
+                            <span className={styles.kind}>{g.type === "lxc" ? "CT" : "VM"}</span>
+                            <span className={styles.nameText}>
+                              <span className={styles.strong}>{g.name}</span>
+                              <span className={styles.sub}>
+                                {g.vmid} · {g.node}
+                              </span>
+                            </span>
+                          </span>
+                        </td>
+                        <td>
+                          <StateDot state={g.status} copy={copy} />
+                        </td>
+                        <td className={styles.mono}>
+                          {g.ip || <span className={styles.dim}>—</span>}
+                        </td>
+                        <td>
+                          <span className={styles.metric}>
+                            {g.status === "running" ? (
+                              <Gauge percent={g.memPercent} />
+                            ) : (
+                              <span className={styles.gaugeWrap} />
+                            )}
+                            <span className={styles.sub}>{formatBytes(g.maxmem)}</span>
+                          </span>
+                        </td>
+                        <td>
+                          <span
+                            className={styles.backupCell}
+                            title={g.lastBackupError || undefined}
+                          >
+                            <Badge variant={statusVariant(g.backupStatus)}>
+                              {copy.backupStatus[g.backupStatus] || g.backupStatus}
+                            </Badge>
+                            {g.lastBackupAt ? (
+                              <span
+                                className={styles.sub}
+                                title={formatDate(g.lastBackupAt, localeTag)}
+                              >
+                                {timeAgo(g.lastBackupAt, copy)}
+                              </span>
+                            ) : null}
+                          </span>
+                          {g.lastBackupError ? (
+                            <span className={styles.errorText}>{g.lastBackupError}</span>
+                          ) : null}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </>
+          ) : null}
+
+          {tab === "nodes" ? (
+            <div className={styles.tableWrap}>
               <table className={styles.table}>
+                <colgroup>
+                  <col style={{ width: "24%" }} />
+                  <col style={{ width: "16%" }} />
+                  <col style={{ width: "18%" }} />
+                  <col style={{ width: "21%" }} />
+                  <col style={{ width: "21%" }} />
+                </colgroup>
                 <thead>
                   <tr>
-                    <th>{c.job}</th>
-                    <th>{c.schedule}</th>
-                    <th>{c.storage}</th>
-                    <th>{c.selection}</th>
+                    <th>{c.name}</th>
+                    <th>{c.status}</th>
+                    <th>{c.ip}</th>
+                    <th>{c.cpu}</th>
+                    <th>{c.memory}</th>
                   </tr>
                 </thead>
                 <tbody>
-                  {inv.backupJobs.map((job) => (
-                    <tr key={job.id}>
-                      <td className={styles.strong}>
-                        {job.comment || job.id}
-                        {!job.enabled ? (
-                          <span className={styles.muted}> ({copy.disabled})</span>
-                        ) : null}
+                  {inv.nodes.map((n) => (
+                    <tr key={n.node}>
+                      <td className={styles.strong}>{n.node}</td>
+                      <td>
+                        <StateDot state={n.status} copy={copy} />
                       </td>
-                      <td>{job.schedule || "—"}</td>
-                      <td>{job.storage || "—"}</td>
-                      <td>{job.selection === "all" ? copy.allGuests : job.selection || "—"}</td>
+                      <td className={styles.mono}>
+                        {n.ip || <span className={styles.dim}>—</span>}
+                      </td>
+                      <td>
+                        <span className={styles.metric}>
+                          <Gauge percent={n.cpu !== null ? n.cpu * 100 : null} />
+                          <span className={styles.sub}>{n.maxcpu} vCPU</span>
+                        </span>
+                      </td>
+                      <td>
+                        <span className={styles.metric}>
+                          <Gauge percent={n.memPercent} />
+                          <span className={styles.sub}>{formatBytes(n.maxmem)}</span>
+                        </span>
+                      </td>
                     </tr>
                   ))}
                 </tbody>
               </table>
+            </div>
+          ) : null}
+
+          {tab === "storages" ? (
+            <div className={styles.tableWrap}>
+              <table className={styles.table}>
+                <colgroup>
+                  <col style={{ width: "20%" }} />
+                  <col style={{ width: "14%" }} />
+                  <col style={{ width: "14%" }} />
+                  <col style={{ width: "16%" }} />
+                  <col style={{ width: "18%" }} />
+                  <col style={{ width: "18%" }} />
+                </colgroup>
+                <thead>
+                  <tr>
+                    <th>{c.storage}</th>
+                    <th>{c.node}</th>
+                    <th>{c.type}</th>
+                    <th>{c.status}</th>
+                    <th>{c.used}</th>
+                    <th className={styles.right}>{copy.capacity}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {inv.storages.map((st) => (
+                    <tr key={`${st.node}-${st.storage}`}>
+                      <td>
+                        <span className={styles.strong}>{st.storage}</span>
+                        {st.shared ? <span className={styles.sub}> · {copy.shared}</span> : null}
+                      </td>
+                      <td>{st.node}</td>
+                      <td>
+                        <span className={styles.typePill}>{st.type || "—"}</span>
+                      </td>
+                      <td>
+                        <StateDot state={st.status} copy={copy} />
+                      </td>
+                      <td>
+                        <Gauge percent={st.usedPercent} />
+                      </td>
+                      <td className={`${styles.right} ${styles.mono}`}>
+                        {formatBytes(st.used)}{" "}
+                        <span className={styles.dim}>/ {formatBytes(st.total)}</span>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          ) : null}
+
+          {tab === "backups" ? (
+            <>
+              <div className={styles.tableWrap}>
+                <table className={styles.table}>
+                  <colgroup>
+                    <col style={{ width: "30%" }} />
+                    <col style={{ width: "18%" }} />
+                    <col style={{ width: "16%" }} />
+                    <col style={{ width: "36%" }} />
+                  </colgroup>
+                  <thead>
+                    <tr>
+                      <th>{c.job}</th>
+                      <th>{c.schedule}</th>
+                      <th>{c.storage}</th>
+                      <th>{c.selection}</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {inv.backupJobs.map((job) => (
+                      <tr key={job.id}>
+                        <td>
+                          <span className={styles.strong}>{job.comment || job.id}</span>
+                          {!job.enabled ? (
+                            <span className={styles.sub}> · {copy.disabled}</span>
+                          ) : null}
+                        </td>
+                        <td className={styles.mono}>{job.schedule || "—"}</td>
+                        <td>{job.storage || "—"}</td>
+                        <td className={styles.wrapText}>
+                          {job.selection === "all"
+                            ? copy.allGuests
+                            : String(job.selection || "—")
+                                .split(",")
+                                .map((id) => {
+                                  const g = guests.find((x) => String(x.vmid) === id.trim());
+                                  return g ? `${g.name} (${id.trim()})` : id.trim();
+                                })
+                                .join(", ")}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
               {uncovered.length ? (
-                <p className={styles.callout}>
+                <div className={styles.callout}>
                   <Icon icon="mdi:shield-alert-outline" aria-hidden />
-                  <span>
-                    <strong>{copy.notBackedUp} :</strong>{" "}
-                    {uncovered.map((g) => `${g.name} (${g.vmid})`).join(", ")}
-                  </span>
-                </p>
+                  <div>
+                    <strong>{copy.notBackedUp}</strong>
+                    <div className={styles.chips}>
+                      {uncovered.map((g) => (
+                        <span key={g.vmid} className={styles.chip}>
+                          {g.name} <span className={styles.dim}>{g.vmid}</span>
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                </div>
               ) : null}
               {inv.failedTasks?.length ? (
                 <>
                   <p className={styles.sectionLabel}>{copy.failedTasks}</p>
                   <ul className={styles.bullets}>
-                    {inv.failedTasks.map((t, i) => (
+                    {inv.failedTasks.slice(0, 5).map((t, i) => (
                       <li key={`${t.node}-${t.endedAt}-${i}`}>
-                        <span className={styles.muted}>{formatDate(t.endedAt, localeTag)}</span>{" "}
-                        {t.node}
-                        {t.vmid ? ` · ${t.vmid}` : ""} — {t.status}
+                        <span className={styles.mono}>{formatDate(t.endedAt, localeTag)}</span>
+                        <span className={styles.dim}> · {t.node}</span>
+                        {t.vmid ? <span className={styles.dim}> · {t.vmid}</span> : null} —{" "}
+                        {t.status}
                       </li>
                     ))}
                   </ul>

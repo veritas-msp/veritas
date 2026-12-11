@@ -10,7 +10,9 @@ vi.mock("../routes/integrations/proxmox/store.js", () => ({
 import {
   guestBackupStatus,
   isGuestCoveredByJobs,
+  jobIntervalHours,
   normalizeProxmoxUrl,
+  parseVzdumpLog,
   pickGuestIp,
   readProxmoxInventory,
 } from "../routes/integrations/proxmox/client.js";
@@ -70,6 +72,24 @@ describe("Proxmox client", () => {
     expect(isGuestCoveredByJobs(guest, [{ pool: "prod" }])).toBe(true);
   });
 
+  it("déduit la fréquence d'un job de sauvegarde", () => {
+    expect(jobIntervalHours("sun01:00")).toBe(168);
+    expect(jobIntervalHours("mon..fri 21:00")).toBe(34);
+    expect(jobIntervalHours("21:00")).toBe(24);
+    expect(jobIntervalHours("sat,sun 02:30")).toBe(84);
+    expect(jobIntervalHours("weekly")).toBe(168);
+  });
+
+  it("lit le résultat par VM dans le journal d'une tâche de sauvegarde", () => {
+    const results = parseVzdumpLog([
+      { n: 1, t: "INFO: Starting Backup of VM 203 (lxc)" },
+      { n: 2, t: "INFO: Finished Backup of VM 203 (00:01:12)" },
+      { n: 3, t: "ERROR: Backup of VM 207 failed - no space left on device" },
+    ]);
+    expect(results.get(203)).toEqual({ ok: true, error: null });
+    expect(results.get(207)).toEqual({ ok: false, error: "no space left on device" });
+  });
+
   it("calcule l'état de sauvegarde d'une VM", () => {
     const recent = new Date(NOW - 5 * HOUR).toISOString();
     const old = new Date(NOW - 72 * HOUR).toISOString();
@@ -109,14 +129,25 @@ describe("Proxmox client", () => {
           maxdisk: 100,
         },
       ],
-      "/nodes/pve/storage/local/content": [{ vmid: 120, ctime, size: 1000 }],
-      "/nodes/pve/tasks": [],
+      "/nodes/pve/storage/local/content": [],
+      "/nodes/pve/tasks": [
+        { upid: "UPID:pve:1", status: "OK", starttime: ctime - 60, endtime: ctime, id: "" },
+      ],
+      "/nodes/pve/tasks/UPID%3Apve%3A1/log": [
+        { n: 1, t: "INFO: Finished Backup of VM 120 (00:00:30)" },
+      ],
       "/nodes/pve/lxc/120/interfaces": [{ name: "eth0", inet: "192.168.1.186/24" }],
     };
     const client = {
       get: vi.fn(async (path: string) => {
-        if (!(path in routes)) throw new Error(`unexpected ${path}`);
-        return routes[path];
+        const key =
+          path in routes
+            ? path
+            : decodeURIComponent(path) in routes
+              ? decodeURIComponent(path)
+              : path.replace(/:/g, "%3A");
+        if (!(key in routes)) throw new Error(`unexpected ${path}`);
+        return routes[key];
       }),
     };
     // eslint-disable-next-line @typescript-eslint/no-explicit-any

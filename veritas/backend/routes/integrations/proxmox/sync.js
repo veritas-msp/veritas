@@ -101,6 +101,7 @@ export function planServerImport({ clusterId, clusterName, inventory, existing, 
         lastBackupAt: g.lastBackupAt,
         lastBackupSize: g.lastBackupSize,
         lastBackupStorage: g.lastBackupStorage,
+        lastBackupError: g.lastBackupError,
         backupCovered: g.backupCovered,
         backupStatus: g.backupStatus,
       },
@@ -279,7 +280,10 @@ export function buildProxmoxAlerts({ cluster, inventory, refToId, clientName, no
         key: "backup",
         severity: "critical",
         service: "Proxmox backup",
-        output: `The last backup of ${g.name} (${g.vmid}) failed`,
+        output:
+          g.lastBackupError && g.lastBackupError !== "failed"
+            ? `The last backup of ${g.name} (${g.vmid}) failed: ${g.lastBackupError}`
+            : `The last backup of ${g.name} (${g.vmid}) failed`,
         equipmentName: g.name,
       });
     } else if (g.backupStatus === "stale") {
@@ -288,7 +292,7 @@ export function buildProxmoxAlerts({ cluster, inventory, refToId, clientName, no
         key: "backup",
         severity: "warning",
         service: "Proxmox backup",
-        output: `Last backup ${formatAge(age)} ago (limit ${cluster.backupMaxAgeHours} h)`,
+        output: `Last backup ${formatAge(age)} ago (limit ${g.backupMaxAgeHours || cluster.backupMaxAgeHours} h)`,
         equipmentName: g.name,
       });
     } else if (g.backupStatus === "missing") {

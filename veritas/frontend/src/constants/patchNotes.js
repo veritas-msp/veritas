@@ -5,6 +5,16 @@
  */
 export const PATCH_NOTES = [
   {
+    version: "2.0.88",
+    date: "2026-12-11",
+    highlights: [
+      "Proxmox : les sauvegardes sont lues dans les journaux des tâches, VM par VM, avec le message d'erreur en cas d'échec. Le rôle en lecture seule suffit.",
+      "Proxmox : la limite d'âge d'une sauvegarde suit le rythme du job (un job hebdomadaire laisse 8 jours).",
+      "Proxmox : formulaire de connexion réorganisé en sections alignées, guide du jeton repliable.",
+      "Proxmox : inventaire revu, colonnes alignées, états traduits, dates de sauvegarde relatives et VM hors job regroupées.",
+    ],
+  },
+  {
     version: "2.0.87",
     date: "2026-12-11",
     highlights: [

@@ -7,6 +7,7 @@ import fetch from "node-fetch";
 
 const REQUEST_TIMEOUT_MS = 15_000;
 const IP_LOOKUP_CONCURRENCY = 4;
+const TASK_LOGS_PER_NODE = 12;
 
 export function normalizeProxmoxUrl(raw) {
   let url = String(raw || "").trim();
@@ -112,9 +113,10 @@ export function pickGuestIp(payload) {
   );
 }
 
-/** Is a guest covered by an enabled backup job? */
-export function isGuestCoveredByJobs(guest, jobs) {
+/** Enabled backup jobs that include a guest. */
+export function coveringJobs(guest, jobs) {
   const vmid = String(guest.vmid);
+  const out = [];
   for (const job of jobs || []) {
     if (job?.enabled === 0 || job?.enabled === "0" || job?.enabled === false) continue;
     if (job.node && guest.node && job.node !== guest.node) continue;
@@ -122,16 +124,73 @@ export function isGuestCoveredByJobs(guest, jobs) {
       .split(/[\s,]+/)
       .filter(Boolean);
     if (Number(job.all) === 1 || job.all === true) {
-      if (!excluded.includes(vmid)) return true;
+      if (!excluded.includes(vmid)) out.push(job);
       continue;
     }
-    if (job.pool && guest.pool && job.pool === guest.pool) return true;
+    if (job.pool && guest.pool && job.pool === guest.pool) {
+      out.push(job);
+      continue;
+    }
     const ids = String(job.vmid || "")
       .split(/[\s,]+/)
       .filter(Boolean);
-    if (ids.includes(vmid)) return true;
+    if (ids.includes(vmid)) out.push(job);
   }
-  return false;
+  return out;
+}
+
+/** Is a guest covered by an enabled backup job? */
+export function isGuestCoveredByJobs(guest, jobs) {
+  return coveringJobs(guest, jobs).length > 0;
+}
+
+const WEEKDAYS = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"];
+
+/**
+ * Approximate hours between two runs of a Proxmox calendar event ("sun 01:00",
+ * "mon..fri 21:00", "daily", "21:00"…). Unknown shapes count as daily.
+ */
+export function jobIntervalHours(schedule) {
+  const s = String(schedule || "")
+    .trim()
+    .toLowerCase();
+  if (!s) return 24;
+  if (s === "hourly") return 1;
+  if (s === "weekly") return 168;
+  if (s === "monthly") return 24 * 31;
+  if (s === "yearly" || s === "annually") return 24 * 366;
+  const days = new Set();
+  for (const m of s.matchAll(
+    /(mon|tue|wed|thu|fri|sat|sun)(?:\.\.(mon|tue|wed|thu|fri|sat|sun))?/g,
+  )) {
+    const from = WEEKDAYS.indexOf(m[1]);
+    const to = m[2] ? WEEKDAYS.indexOf(m[2]) : from;
+    for (let i = from; ; i = (i + 1) % 7) {
+      days.add(i);
+      if (i === to) break;
+    }
+  }
+  if (days.size) return Math.round(168 / days.size);
+  return 24;
+}
+
+/**
+ * Per-guest outcome of a vzdump task log: "Finished Backup of VM 203" is a success,
+ * "ERROR: Backup of VM 100 failed - …" a failure.
+ */
+export function parseVzdumpLog(lines) {
+  const results = new Map();
+  for (const entry of lines || []) {
+    const text = String(entry?.t ?? entry ?? "");
+    let m = text.match(/Finished Backup of VM (\d+)/i);
+    if (m) {
+      results.set(Number(m[1]), { ok: true, error: null });
+      continue;
+    }
+    m = text.match(/Backup of VM (\d+) failed\s*-?\s*(.*)$/i);
+    if (m) results.set(Number(m[1]), { ok: false, error: m[2] || null });
+  }
+  return results;
 }
 
 /**
@@ -287,8 +346,11 @@ export async function readProxmoxInventory(client, { maxAgeHours = 48, lookupIps
     }
   });
 
-  // Recent vzdump tasks per node: failures attributed to a guest when the task names it.
-  const lastTaskByVmid = new Map();
+  // Recent vzdump tasks per node. A job backing up several guests is one task: its log
+  // says which guest succeeded or failed. Logs are readable with Sys.Audit (PVEAuditor),
+  // unlike the backup files themselves, which need VM.Backup.
+  const lastResultByVmid = new Map();
+  const lastSuccessByVmid = new Map();
   const failedTasks = [];
   await mapLimit([...onlineNodes], IP_LOOKUP_CONCURRENCY, async (node) => {
     const tasks = await soft(
@@ -296,36 +358,76 @@ export async function readProxmoxInventory(client, { maxAgeHours = 48, lookupIps
       client.get(`/nodes/${encodeURIComponent(node)}/tasks`, { typefilter: "vzdump", limit: 50 }),
       [],
     );
-    for (const task of tasks || []) {
-      const endMs = (toNumber(task.endtime) || toNumber(task.starttime) || 0) * 1000;
-      const failed = taskFailed(task.status);
-      if (failed) {
+    const finished = (tasks || [])
+      .filter((t) => t?.status && t?.upid)
+      .map((t) => ({ ...t, endMs: (toNumber(t.endtime) || toNumber(t.starttime) || 0) * 1000 }))
+      .sort((x, y) => y.endMs - x.endMs);
+    for (const task of finished) {
+      if (taskFailed(task.status)) {
         failedTasks.push({
           node,
           vmid: task.id ? Number(task.id) || null : null,
           status: String(task.status),
-          endedAt: endMs ? new Date(endMs).toISOString() : null,
+          endedAt: task.endMs ? new Date(task.endMs).toISOString() : null,
         });
       }
-      const vmid = Number(task.id);
-      if (!vmid || !task.status) continue;
-      const prev = lastTaskByVmid.get(vmid);
-      if (!prev || endMs > prev.endMs) lastTaskByVmid.set(vmid, { endMs, failed });
     }
+    const logged = finished.slice(0, TASK_LOGS_PER_NODE);
+    await mapLimit(logged, 2, async (task) => {
+      const lines = await soft(
+        `backup log ${task.upid}`,
+        client.get(
+          `/nodes/${encodeURIComponent(node)}/tasks/${encodeURIComponent(task.upid)}/log`,
+          {
+            limit: 5000,
+          },
+        ),
+        [],
+      );
+      let results = parseVzdumpLog(lines);
+      // A single-guest task with an unreadable log still names its guest.
+      if (!results.size && Number(task.id)) {
+        results = new Map([[Number(task.id), { ok: !taskFailed(task.status), error: null }]]);
+      }
+      for (const [vmid, result] of results) {
+        const prev = lastResultByVmid.get(vmid);
+        if (!prev || task.endMs > prev.endMs) {
+          lastResultByVmid.set(vmid, {
+            endMs: task.endMs,
+            failed: !result.ok,
+            error: result.error,
+          });
+        }
+        if (result.ok && task.endMs > (lastSuccessByVmid.get(vmid) || 0)) {
+          lastSuccessByVmid.set(vmid, task.endMs);
+        }
+      }
+    });
   });
   failedTasks.sort((a, b) => String(b.endedAt).localeCompare(String(a.endedAt)));
 
   for (const guest of guests) {
     const backup = lastBackup.get(guest.vmid);
-    guest.lastBackupAt = backup ? new Date(backup.ctime * 1000).toISOString() : null;
+    const fileMs = backup ? backup.ctime * 1000 : 0;
+    const logMs = lastSuccessByVmid.get(guest.vmid) || 0;
+    const lastMs = Math.max(fileMs, logMs);
+    guest.lastBackupAt = lastMs ? new Date(lastMs).toISOString() : null;
     guest.lastBackupSize = backup?.size ?? null;
     guest.lastBackupStorage = backup?.storage ?? null;
-    guest.backupCovered = isGuestCoveredByJobs(guest, jobs);
+    const jobsForGuest = coveringJobs(guest, jobs);
+    guest.backupCovered = jobsForGuest.length > 0;
+    // A weekly job leaves a week between backups: the limit follows the job's rhythm.
+    const interval = jobsForGuest.length
+      ? Math.min(...jobsForGuest.map((j) => jobIntervalHours(j.schedule || j.starttime)))
+      : 0;
+    guest.backupMaxAgeHours = Math.max(maxAgeHours, interval ? interval + 24 : 0);
+    const lastResult = lastResultByVmid.get(guest.vmid) || null;
+    guest.lastBackupError = lastResult?.failed ? lastResult.error || "failed" : null;
     guest.backupStatus = guestBackupStatus({
       covered: guest.backupCovered,
       lastBackupAt: guest.lastBackupAt,
-      lastTask: lastTaskByVmid.get(guest.vmid),
-      maxAgeHours,
+      lastTask: lastResult,
+      maxAgeHours: guest.backupMaxAgeHours,
     });
   }
 
