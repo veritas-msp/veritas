@@ -84,6 +84,8 @@ import monitoringAutomationRouter from "./routes/supervision/monitoringAutomatio
 import supervisionAlertsRouter from "./routes/supervision/alerts.js";
 import supervisionParkSnapshotsRouter from "./routes/supervision/parkSnapshots.js";
 import checkmkRouter from "./routes/integrations/checkmk.js";
+import proxmoxRouter from "./routes/integrations/proxmox/index.js";
+import { startProxmoxSyncPoller, stopProxmoxSyncPoller } from "./services/proxmoxSyncPoller.js";
 import hycuRouter from "./routes/integrations/hycu.js";
 import ovhRouter from "./routes/integrations/ovh.js";
 import partnerCenterRouter from "./routes/integrations/partnerCenter.js";
@@ -324,6 +326,7 @@ app.use("/api/supervision/alerts", supervisionAlertsRouter);
 app.use("/api/supervision/park-snapshots", supervisionParkSnapshotsRouter);
 app.use("/api/checkmk", checkmkRouter);
 app.use("/api/hycu", hycuRouter);
+app.use("/api/proxmox", requireProAuth, proxmoxRouter);
 app.use("/api/unifi", requireProAuth, unifiRouter);
 app.use("/api/client-unifi", requireProAuth, unifiClientRouter);
 app.use("/api/ovh", ovhRouter);
@@ -502,6 +505,11 @@ const server = app.listen(PORT, "0.0.0.0", () => {
   } catch (err) {
     console.error("[monitoring-alert-poller] Failed to start:", err?.message || err);
   }
+  try {
+    startProxmoxSyncPoller();
+  } catch (err) {
+    console.error("[proxmox-sync] Failed to start:", err?.message || err);
+  }
   startBackupScheduler();
 });
 // Last resort: unhandled errors answer JSON without leaking the stack trace.
@@ -528,6 +536,7 @@ async function shutdown(signal) {
     stopKpiReportPoller,
     stopNotificationSoonPoller,
     stopMonitoringAlertPoller,
+    stopProxmoxSyncPoller,
     stopBackupScheduler,
   ]) {
     try {

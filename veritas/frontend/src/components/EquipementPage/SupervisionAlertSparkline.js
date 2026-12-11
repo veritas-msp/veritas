@@ -4,8 +4,8 @@ import { fetchCheckmkServiceSparkline } from "../../api/checkmkAssistant";
 import { formatMetricValue } from "./SupervisionAlertMetrics";
 import styles from "./SupervisionAlertSparkline.module.css";
 
-const WIDTH = 92;
-const HEIGHT = 28;
+const WIDTH = 80;
+const HEIGHT = 26;
 const TTL_MS = 60 * 1000;
 const cache = new Map();
 

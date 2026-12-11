@@ -1,0 +1,222 @@
+import { describe, expect, it, vi } from "vitest";
+
+vi.mock("../database/db.js", () => ({ pool: { query: vi.fn(), connect: vi.fn() } }));
+vi.mock("../routes/integrations/proxmox/store.js", () => ({
+  getCluster: vi.fn(),
+  getClusterCredentials: vi.fn(),
+  saveSyncResult: vi.fn(),
+}));
+
+import {
+  guestBackupStatus,
+  isGuestCoveredByJobs,
+  normalizeProxmoxUrl,
+  pickGuestIp,
+  readProxmoxInventory,
+} from "../routes/integrations/proxmox/client.js";
+import {
+  buildProxmoxAlerts,
+  guestRef,
+  nodeRef,
+  planServerImport,
+} from "../routes/integrations/proxmox/sync.js";
+
+const HOUR = 3600_000;
+const NOW = Date.parse("2026-12-11T12:00:00Z");
+
+describe("Proxmox client", () => {
+  it("normalise l'URL de l'API", () => {
+    expect(normalizeProxmoxUrl("192.168.1.10")).toBe("https://192.168.1.10:8006");
+    expect(normalizeProxmoxUrl("https://pve.example.com/api2/json/")).toBe(
+      "https://pve.example.com",
+    );
+    expect(normalizeProxmoxUrl("https://10.0.0.2:8006")).toBe("https://10.0.0.2:8006");
+  });
+
+  it("trouve l'IPv4 d'un conteneur et d'une VM", () => {
+    expect(
+      pickGuestIp([
+        { name: "lo", inet: "127.0.0.1/8" },
+        { name: "eth0", inet: "192.168.1.186/24" },
+      ]),
+    ).toBe("192.168.1.186");
+    expect(
+      pickGuestIp({
+        result: [
+          {
+            name: "lo",
+            "ip-addresses": [{ "ip-address": "127.0.0.1", "ip-address-type": "ipv4" }],
+          },
+          {
+            name: "ens18",
+            "ip-addresses": [
+              { "ip-address": "fe80::1", "ip-address-type": "ipv6" },
+              { "ip-address": "10.0.0.5", "ip-address-type": "ipv4" },
+            ],
+          },
+        ],
+      }),
+    ).toBe("10.0.0.5");
+    expect(pickGuestIp(null)).toBeNull();
+  });
+
+  it("sait si une VM est couverte par un job de sauvegarde", () => {
+    const guest = { vmid: 101, node: "pve1", pool: "prod" };
+    expect(isGuestCoveredByJobs(guest, [{ all: 1, enabled: 1 }])).toBe(true);
+    expect(isGuestCoveredByJobs(guest, [{ all: 1, exclude: "100,101" }])).toBe(false);
+    expect(isGuestCoveredByJobs(guest, [{ vmid: "100,101" }])).toBe(true);
+    expect(isGuestCoveredByJobs(guest, [{ vmid: "101", enabled: 0 }])).toBe(false);
+    expect(isGuestCoveredByJobs(guest, [{ all: 1, node: "pve2" }])).toBe(false);
+    expect(isGuestCoveredByJobs(guest, [{ pool: "prod" }])).toBe(true);
+  });
+
+  it("calcule l'état de sauvegarde d'une VM", () => {
+    const recent = new Date(NOW - 5 * HOUR).toISOString();
+    const old = new Date(NOW - 72 * HOUR).toISOString();
+    const base = { maxAgeHours: 48, now: NOW };
+    expect(guestBackupStatus({ ...base, covered: true, lastBackupAt: recent })).toBe("ok");
+    expect(guestBackupStatus({ ...base, covered: true, lastBackupAt: old })).toBe("stale");
+    expect(guestBackupStatus({ ...base, covered: true, lastBackupAt: null })).toBe("missing");
+    expect(guestBackupStatus({ ...base, covered: false, lastBackupAt: null })).toBe("uncovered");
+    expect(
+      guestBackupStatus({
+        ...base,
+        covered: true,
+        lastBackupAt: old,
+        lastTask: { failed: true, endMs: NOW - HOUR },
+      }),
+    ).toBe("failed");
+  });
+
+  it("lit un cluster complet avec un faux client", async () => {
+    const ctime = Math.floor((Date.now() - 3 * HOUR) / 1000);
+    const routes: Record<string, unknown> = {
+      "/version": { version: "8.3.2" },
+      "/cluster/status": [{ type: "node", name: "pve", ip: "192.168.1.2" }],
+      "/cluster/backup": [{ id: "daily", all: 1, storage: "local", enabled: 1 }],
+      "/cluster/resources": [
+        { type: "node", node: "pve", status: "online", cpu: 0.1, maxcpu: 8, mem: 4, maxmem: 16 },
+        { type: "lxc", vmid: 120, name: "veritas", node: "pve", status: "running", maxmem: 2 },
+        { type: "qemu", vmid: 130, name: "win", node: "pve", status: "stopped" },
+        { type: "qemu", vmid: 9000, name: "tpl", node: "pve", template: 1 },
+        {
+          type: "storage",
+          storage: "local",
+          node: "pve",
+          status: "available",
+          content: "iso,backup,vztmpl",
+          disk: 90,
+          maxdisk: 100,
+        },
+      ],
+      "/nodes/pve/storage/local/content": [{ vmid: 120, ctime, size: 1000 }],
+      "/nodes/pve/tasks": [],
+      "/nodes/pve/lxc/120/interfaces": [{ name: "eth0", inet: "192.168.1.186/24" }],
+    };
+    const client = {
+      get: vi.fn(async (path: string) => {
+        if (!(path in routes)) throw new Error(`unexpected ${path}`);
+        return routes[path];
+      }),
+    };
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const inv: any = await readProxmoxInventory(client, { maxAgeHours: 48 });
+    expect(inv.version).toBe("8.3.2");
+    expect(inv.nodes).toHaveLength(1);
+    expect(inv.nodes[0].ip).toBe("192.168.1.2");
+    expect(inv.guests.map((g: { vmid: number }) => g.vmid)).toEqual([120, 130]);
+    const [ct, vm] = inv.guests;
+    expect(ct.ip).toBe("192.168.1.186");
+    expect(ct.backupStatus).toBe("ok");
+    expect(vm.backupStatus).toBe("missing");
+    expect(inv.storages[0].usedPercent).toBe(90);
+    expect(inv.warnings).toEqual([]);
+  });
+});
+
+describe("Proxmox sync", () => {
+  const inventory = {
+    version: "8.3.2",
+    nodes: [{ node: "pve", status: "online", ip: "192.168.1.2", maxmem: 16 * 1024 ** 3 }],
+    guests: [
+      {
+        vmid: 120,
+        name: "veritas",
+        type: "lxc",
+        node: "pve",
+        status: "running",
+        ip: "192.168.1.186",
+      },
+      { vmid: 130, name: "win", type: "qemu", node: "pve", status: "stopped", ip: null },
+    ],
+    storages: [],
+  };
+
+  it("relie les serveurs existants par nom et ajoute les autres", () => {
+    const existing = [
+      {
+        id: "a",
+        name: "veritas",
+        data: { name: "veritas", ip: "192.168.1.186", checkmk_host_name: "veritas" },
+      },
+      { id: "b", name: "old", data: { proxmox: { ref: guestRef(1, 999) } } },
+    ];
+    const plan = planServerImport({
+      clusterId: 1,
+      clusterName: "lab",
+      inventory,
+      existing,
+      now: "t",
+    });
+    expect(plan.refToId.get(guestRef(1, 120))).toBe("a");
+    const linked = plan.updates.find((u) => u.id === "a");
+    expect(linked?.data.checkmk_host_name).toBe("veritas");
+    expect(linked?.data.proxmox.vmid).toBe(120);
+    expect(linked?.data.systeme).toBe("Conteneur LXC");
+    expect(plan.inserts.map((i) => i.name)).toEqual(["pve", "win"]);
+    expect(plan.inserts[0]?.data.systeme).toBe("Proxmox VE 8.3.2");
+    expect(plan.inserts[0]?.data.memoire).toBe("16 GB");
+    expect(plan.updates.find((u) => u.id === "b")?.data.proxmox.missing).toBe(true);
+  });
+
+  it("produit les alertes nœud, stockage et sauvegarde", () => {
+    const cluster = {
+      id: 1,
+      clientId: 7,
+      backupMaxAgeHours: 48,
+      storageWarnPercent: 85,
+      storageCritPercent: 95,
+    };
+    const refToId = new Map([
+      [nodeRef(1, "pve"), "n1"],
+      [guestRef(1, 120), "g1"],
+      [guestRef(1, 130), "g2"],
+    ]);
+    const alerts = buildProxmoxAlerts({
+      cluster,
+      refToId,
+      clientName: "ACME",
+      now: NOW,
+      inventory: {
+        nodes: [{ node: "pve", status: "offline" }],
+        storages: [{ storage: "local", node: "pve", usedPercent: 90, shared: false }],
+        guests: [
+          {
+            vmid: 120,
+            name: "veritas",
+            backupStatus: "stale",
+            lastBackupAt: new Date(NOW - 72 * HOUR).toISOString(),
+          },
+          { vmid: 130, name: "win", backupStatus: "uncovered", lastBackupAt: null },
+        ],
+      },
+    });
+    expect(alerts.map((a) => [a.equipmentId, a.severity, a.title])).toEqual([
+      ["n1", "critical", "Critical - Proxmox node"],
+      ["n1", "warning", "Warning - Storage local"],
+      ["g1", "warning", "Warning - Proxmox backup"],
+    ]);
+    expect(alerts[2]?.meta.pluginOutput).toBe("Last backup 3 days ago (limit 48 h)");
+    expect(alerts.every((a) => a.queueItemId.startsWith("pve:1:"))).toBe(true);
+  });
+});

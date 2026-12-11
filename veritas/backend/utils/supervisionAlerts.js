@@ -22,9 +22,13 @@ const CLOSE_REASONS = new Set(["resolved", "dismissed"]);
 const ALERT_REOPEN_COOLDOWN_MS = 5 * 60 * 1000;
 const CRITERION_LABEL_BY_KEY = new Map(SUPERVISION_ALERT_CRITERIA.map((c) => [c.key, c.label]));
 
-/** Alerts owned by the Checkmk reconcile: they open and close with the monitored state. */
+/**
+ * Alerts owned by a monitoring reconcile (Checkmk "mk:", Proxmox "pve:"): they open and
+ * close with the monitored state.
+ */
 export function isMonitoringQueueItemId(queueItemId) {
-  return String(queueItemId || "").startsWith("mk:");
+  const id = String(queueItemId || "");
+  return id.startsWith("mk:") || id.startsWith("pve:");
 }
 
 function msSince(value) {

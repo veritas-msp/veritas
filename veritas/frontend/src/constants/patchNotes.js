@@ -5,6 +5,17 @@
  */
 export const PATCH_NOTES = [
   {
+    version: "2.0.87",
+    date: "2026-12-11",
+    highlights: [
+      "Nouvelle intégration Proxmox VE : connexion par jeton API en lecture seule, un ou plusieurs clusters, chacun rattaché à une entreprise.",
+      "Proxmox : les nœuds, VM et conteneurs deviennent des serveurs de l'entreprise (rattachés par nom aux serveurs existants), avec IP, mémoire et état de sauvegarde.",
+      "Proxmox : inventaire des nœuds, VM, stockages et jobs de sauvegarde, et synchronisation automatique toutes les 30 minutes.",
+      "Proxmox : alertes dans le centre de supervision pour un nœud hors ligne, un stockage trop plein et une sauvegarde en échec, trop ancienne ou jamais faite.",
+      "Alertes : nouvelle colonne Tendance avec la mini-courbe, et le message de la supervision en deuxième ligne au lieu du nom du service répété.",
+    ],
+  },
+  {
     version: "2.0.86",
     date: "2026-12-11",
     highlights: [

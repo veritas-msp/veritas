@@ -108,6 +108,10 @@ const settingsMapping = {
     section: "checkmk",
     label: "Check MK surveillance suspended",
   },
+  INTEGRATION_PROXMOX_ENABLED: {
+    section: "proxmox",
+    label: "Proxmox integration enabled",
+  },
   INTEGRATION_HYCU_ENABLED: {
     section: "hycu",
     label: "HYCU integration enabled",

@@ -248,6 +248,21 @@ function selectionSharesClient(items = []) {
   return Boolean(first) && keys.every((key) => key === first);
 }
 
+/**
+ * Second line of an alert row: the monitoring message when the service name is already
+ * in the title ("Warning - Memory" → "Page tables: 13.5%…"), else the service name.
+ */
+function alertDetailLine(item) {
+  const service = String(item.serviceName || "").trim();
+  const output = String(item.pluginOutput || "")
+    .replace(/\((!!?|\?)\)/g, "")
+    .replace(/\s+/g, " ")
+    .trim();
+  const title = String(item.title || "").toLowerCase();
+  if (output && (!service || title.includes(service.toLowerCase()))) return output;
+  return service || output || null;
+}
+
 export default function SupervisionOpsQueue({
   items = [],
   /** File complète (hors filtre) pour garder une sélection quand un filtre masque des lignes. */
@@ -837,6 +852,7 @@ export default function SupervisionOpsQueue({
                   <col className={styles.colSelect} />
                   <col className={styles.colSeverity} />
                   <col className={styles.colAlert} />
+                  <col className={styles.colTrend} />
                   <col className={styles.colWhen} />
                   <col className={styles.colOwner} />
                   <col className={styles.colTicket} />
@@ -873,6 +889,7 @@ export default function SupervisionOpsQueue({
                       onSort={handleSort}
                       sortAria={sortAriaFor(n2.columns?.alert)}
                     />
+                    <th className={styles.trendHead}>{n2.columns?.trend || "Trend"}</th>
                     <SortableHeader
                       column="when"
                       label={n2.columns?.since}
@@ -916,7 +933,7 @@ export default function SupervisionOpsQueue({
                       (coverageKey && copy.coverage?.families?.[coverageKey]) ||
                       familyMeta?.label ||
                       null;
-                    const detailLine = item.serviceName || item.pluginOutput || null;
+                    const detailLine = alertDetailLine(item);
                     const linkedTicketId =
                       item.linkedTicketId || item.alertState?.linkedTicketId || null;
                     const linkedTicketNumber =
@@ -1100,14 +1117,16 @@ export default function SupervisionOpsQueue({
                                 </span>
                               ) : null}
                             </div>
-                            {item.hostName && item.serviceName && !isChild ? (
-                              <SupervisionAlertSparkline
-                                hostName={item.hostName}
-                                serviceName={item.serviceName}
-                                label={item.serviceName}
-                              />
-                            ) : null}
                           </div>
+                        </td>
+                        <td className={styles.trendCell}>
+                          {item.hostName && item.serviceName && !isChild ? (
+                            <SupervisionAlertSparkline
+                              hostName={item.hostName}
+                              serviceName={item.serviceName}
+                              label={item.serviceName}
+                            />
+                          ) : null}
                         </td>
                         <td className={styles.whenCell}>
                           <time

@@ -142,6 +142,9 @@ export const INTEGRATIONS_CATALOG_I18N = {
       hycu: {
         description: "HYCU R-Cloud Hybrid — jobs de sauvegarde et statuts.",
       },
+      proxmox: {
+        description: "Clusters Proxmox VE : nœuds, VM, conteneurs, stockages et sauvegardes.",
+      },
       acronis: {
         description: "Plans de protection et alertes Acronis.",
       },
@@ -331,6 +334,9 @@ export const INTEGRATIONS_CATALOG_I18N = {
       },
       hycu: {
         description: "HYCU R-Cloud Hybrid — backup jobs and statuses.",
+      },
+      proxmox: {
+        description: "Proxmox VE clusters — nodes, VMs, containers, storage and backups.",
       },
       acronis: {
         description: "Acronis protection plans and alerts.",
@@ -522,6 +528,9 @@ export const INTEGRATIONS_CATALOG_I18N = {
       hycu: {
         description: "HYCU R-Cloud Hybrid — jobs de sauvegarde et statuts.",
       },
+      proxmox: {
+        description: "Proxmox VE clusters — nodes, VMs, containers, storage and backups.",
+      },
       acronis: {
         description: "Plans de protection et alertes Acronis.",
       },
@@ -712,6 +721,9 @@ export const INTEGRATIONS_CATALOG_I18N = {
       hycu: {
         description: "HYCU R-Cloud Hybrid — jobs de sauvegarde et statuts.",
       },
+      proxmox: {
+        description: "Proxmox VE clusters — nodes, VMs, containers, storage and backups.",
+      },
       acronis: {
         description: "Plans de protection et alertes Acronis.",
       },
@@ -901,6 +913,9 @@ export const INTEGRATIONS_CATALOG_I18N = {
       },
       hycu: {
         description: "HYCU R-Cloud Hybrid — jobs de sauvegarde et statuts.",
+      },
+      proxmox: {
+        description: "Proxmox VE clusters — nodes, VMs, containers, storage and backups.",
       },
       acronis: {
         description: "Plans de protection et alertes Acronis.",

@@ -151,6 +151,16 @@ export const INTEGRATIONS_CATALOG = [
     ],
   },
   {
+    id: "proxmox",
+    name: "Proxmox VE",
+    category: "monitoring",
+    status: AVAILABLE,
+    icon: "simple-icons:proxmox",
+    iconColor: "#E57000",
+    description: "Proxmox VE clusters — nodes, VMs, containers, storage and backups.",
+    enabledKey: "INTEGRATION_PROXMOX_ENABLED",
+  },
+  {
     id: "prtg",
     name: "PRTG",
     category: "monitoring",

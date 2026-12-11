@@ -483,6 +483,10 @@
   width: 8.5rem;
 }
 
+.colTrend {
+  width: 9.5rem;
+}
+
 .colWhen {
   width: 5.5rem;
 }
@@ -2057,4 +2061,13 @@
   font-size: 0.62rem;
   font-weight: 800;
   letter-spacing: 0.06em;
+}
+
+.trendHead {
+  text-align: left;
+}
+
+.table tbody td.trendCell {
+  padding-right: 0.75rem;
+  vertical-align: middle;
 }

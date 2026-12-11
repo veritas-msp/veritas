@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { Icon } from "@iconify/react";
 import { fetchSettings, updateSetting } from "../../api/settings";
 import API_BASE_URL from "../../config";
@@ -30,6 +30,7 @@ import AiIntegrationModal from "./AiIntegrationModal";
 import CheckmkIntegrationModal from "./CheckmkIntegrationModal";
 import UnifiIntegrationModal from "./UnifiIntegrationModal";
 import HycuIntegrationModal from "./HycuIntegrationModal";
+import ProxmoxIntegrationModal from "./ProxmoxIntegrationModal";
 import WhatsappIntegrationModal from "./WhatsappIntegrationModal";
 import ui from "./AdminUi.module.css";
 import styles from "./AdminIntegrations.module.css";
@@ -227,6 +228,15 @@ export default function AdminInterconnections({ isCommunity = false }) {
       setSaving(false);
     }
   };
+  // The Proxmox card is active while at least one cluster is connected.
+  const handleProxmoxClustersChange = useCallback((count) => {
+    const next = count > 0 ? "true" : "false";
+    setSettings((prev) => {
+      if (prev.INTEGRATION_PROXMOX_ENABLED === next) return prev;
+      updateSetting("INTEGRATION_PROXMOX_ENABLED", next).catch(() => {});
+      return { ...prev, INTEGRATION_PROXMOX_ENABLED: next };
+    });
+  }, []);
   const runTest = async (integration) => {
     setTesting(true);
     try {
@@ -408,6 +418,7 @@ export default function AdminInterconnections({ isCommunity = false }) {
           selected.id !== "ai" &&
           selected.id !== "checkmk" &&
           selected.id !== "hycu" &&
+          selected.id !== "proxmox" &&
           selected.id !== "whatsapp"
         }
         onClose={() => !saving && !testing && setSelected(null)}
@@ -590,6 +601,12 @@ export default function AdminInterconnections({ isCommunity = false }) {
         onClose={() => !saving && setSelected(null)}
         onSave={handleSave}
         saving={saving}
+      />
+
+      <ProxmoxIntegrationModal
+        open={selected?.id === "proxmox"}
+        onClose={() => setSelected(null)}
+        onClustersChange={handleProxmoxClustersChange}
       />
 
       <WhatsappIntegrationModal
