@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   historyPoints,
   parsePerfData,
+  pickHostOverview,
   pickGraphMetrics,
   thresholdState,
 } from "../utils/checkmkPerfData.js";
@@ -49,6 +50,25 @@ describe("perf_data Checkmk", () => {
     expect(points).toEqual([
       [start + 60, 2],
       [start + 120, 3],
+    ]);
+  });
+
+  it("choisit CPU, mémoire et disques pour la vue d'ensemble de l'hôte", () => {
+    const overview = pickHostOverview([
+      { description: "Uptime", state: 0, perf_data: "uptime=10" },
+      {
+        description: "Filesystem /",
+        state: 0,
+        perf_data: "fs_used=2798;6370;7167;0;7963 fs_used_percent=35.1;80;90;0;100",
+      },
+      { description: "CPU load", state: 0, perf_data: "load1=0.2;;;0;" },
+      { description: "CPU utilization", state: 0, perf_data: "util=2.27;;;0;" },
+      { description: "Memory", state: 1, perf_data: MEMORY },
+    ]);
+    expect(overview.map((o) => [o.kind, o.service, o.metric.name])).toEqual([
+      ["cpu", "CPU utilization", "util"],
+      ["memory", "Memory", "mem_used_percent"],
+      ["disk", "Filesystem /", "fs_used_percent"],
     ]);
   });
 });

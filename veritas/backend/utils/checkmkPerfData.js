@@ -106,3 +106,37 @@ export function historyPoints(body) {
   });
   return points;
 }
+
+const OVERVIEW = [
+  { kind: "cpu", service: /^CPU utili[sz]ation$/i, metrics: ["util"] },
+  { kind: "cpu", service: /^CPU load$/i, metrics: ["load1"] },
+  { kind: "memory", service: /^Memory$/i, metrics: ["mem_used_percent", "mem_used"] },
+  { kind: "disk", service: /^Filesystem /i, metrics: ["fs_used_percent", "fs_used"] },
+];
+const MAX_DISKS = 4;
+
+/**
+ * Headline metric of the host's CPU, memory and filesystems, from its service list
+ * ({ description, state, perf_data }). One CPU entry (utilisation before load), one
+ * memory entry, then up to four filesystems, in that order.
+ */
+export function pickHostOverview(services) {
+  const picked = [];
+  const kinds = new Set();
+  let disks = 0;
+  for (const rule of OVERVIEW) {
+    for (const service of services || []) {
+      const description = String(service?.description || "");
+      if (!rule.service.test(description)) continue;
+      if (rule.kind !== "disk" && kinds.has(rule.kind)) continue;
+      if (rule.kind === "disk" && disks >= MAX_DISKS) continue;
+      const metrics = parsePerfData(service.perf_data);
+      const metric = rule.metrics.map((name) => metrics.find((m) => m.name === name)).find(Boolean);
+      if (!metric) continue;
+      picked.push({ kind: rule.kind, service: description, state: service.state ?? null, metric });
+      kinds.add(rule.kind);
+      if (rule.kind === "disk") disks += 1;
+    }
+  }
+  return picked;
+}

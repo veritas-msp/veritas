@@ -172,16 +172,6 @@ export default function SupervisionAlertDetailPanel({
         </section>
       ) : null}
 
-      {item.hostName && item.serviceName ? (
-        <SupervisionAlertMetrics
-          key={`${item.hostName}|${item.serviceName}`}
-          hostName={item.hostName}
-          serviceName={item.serviceName}
-          localeTag={localeTag}
-          d={d}
-        />
-      ) : null}
-
       <section className={styles.section}>
         <h3>{d.actions}</h3>
         <div className={styles.actions}>
@@ -201,6 +191,16 @@ export default function SupervisionAlertDetailPanel({
             ))}
         </div>
       </section>
+
+      {item.hostName && item.serviceName ? (
+        <SupervisionAlertMetrics
+          key={`${item.hostName}|${item.serviceName}`}
+          hostName={item.hostName}
+          serviceName={item.serviceName}
+          localeTag={localeTag}
+          d={d}
+        />
+      ) : null}
 
       {canOpenDevice ? (
         <section className={styles.section}>

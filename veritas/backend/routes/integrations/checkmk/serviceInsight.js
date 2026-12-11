@@ -1,6 +1,11 @@
 import express from "express";
 import verifyJWT from "../../../middleware/auth.js";
-import { historyPoints, parsePerfData, pickGraphMetrics } from "../../../utils/checkmkPerfData.js";
+import {
+  historyPoints,
+  parsePerfData,
+  pickGraphMetrics,
+  pickHostOverview,
+} from "../../../utils/checkmkPerfData.js";
 import { getCheckMKSettings, checkmkFetch } from "./utils.js";
 
 const router = express.Router();
@@ -123,6 +128,79 @@ router.get("/service-insight", verifyJWT, async (req, res) => {
         warn: m.warn,
         crit: m.crit,
         max: m.max,
+        step: histories[i].step,
+        points: histories[i].points,
+        error: histories[i].error || null,
+      })),
+    });
+  } catch (error) {
+    res.status(502).json({
+      error: `Checkmk unreachable: ${error?.message || error}`,
+      code: "CHECKMK_UNREACHABLE",
+    });
+  }
+});
+
+/** All services of a host with their state and perf data. */
+async function fetchHostServices(settings, headers, hostName) {
+  const url = new URL(
+    `${settings.apiUrl}/objects/host/${encodeURIComponent(hostName)}/collections/services`,
+  );
+  for (const column of ["description", "state", "perf_data"]) {
+    url.searchParams.append("columns", column);
+  }
+  const res = await readJson(
+    await checkmkFetch(url.toString(), { headers, verifyTls: settings.verifyTls }),
+  );
+  if (!res.ok) return { error: res.body?.detail || res.body?.title || `HTTP ${res.status}` };
+  return { services: (res.body?.value || []).map((row) => row?.extensions || {}) };
+}
+
+/**
+ * Overview of a host for the alert panel: CPU, memory and each filesystem, with the
+ * current value, thresholds and history of one headline metric each.
+ * GET /api/checkmk/host-overview?host=…&hours=24
+ */
+router.get("/host-overview", verifyJWT, async (req, res) => {
+  const hostName = String(req.query.host || "").trim();
+  const requestedHours = Number.parseInt(String(req.query.hours || "24"), 10);
+  const hours = ALLOWED_HOURS.has(requestedHours) ? requestedHours : 24;
+  if (!hostName) return res.status(400).json({ error: "host is required" });
+  const settings = await getCheckMKSettings();
+  if (!settings?.apiUrl || !settings?.username || !settings?.password) {
+    return res.status(409).json({ error: "Checkmk is not configured", code: "NOT_CONFIGURED" });
+  }
+  const headers = {
+    Accept: "application/json",
+    Authorization: `Bearer ${settings.username} ${settings.password}`,
+  };
+  try {
+    const live = await fetchHostServices(settings, headers, hostName);
+    if (live.error) return res.status(502).json({ error: live.error, code: "CHECKMK_ERROR" });
+    const picked = pickHostOverview(live.services);
+    const histories = await Promise.all(
+      picked.map((item) =>
+        fetchMetricHistory(settings, headers, {
+          hostName,
+          serviceName: item.service,
+          metric: item.metric.name,
+          hours,
+        }),
+      ),
+    );
+    res.json({
+      host: hostName,
+      hours,
+      items: picked.map((item, i) => ({
+        kind: item.kind,
+        service: item.service,
+        state: item.state,
+        metric: item.metric.name,
+        unit: item.metric.unit,
+        value: item.metric.value,
+        warn: item.metric.warn,
+        crit: item.metric.crit,
+        max: item.metric.max,
         step: histories[i].step,
         points: histories[i].points,
         error: histories[i].error || null,

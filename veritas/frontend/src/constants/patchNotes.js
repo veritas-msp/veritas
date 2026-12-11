@@ -5,6 +5,15 @@
  */
 export const PATCH_NOTES = [
   {
+    version: "2.0.85",
+    date: "2026-12-11",
+    highlights: [
+      "Volet d'alerte : les actions remontent juste sous le message de la supervision.",
+      "Volet d'alerte : nouvelle vue d'ensemble de l'hôte avec processeur, mémoire et chaque disque, leur valeur actuelle et leur courbe sur la période choisie.",
+      "Volet d'alerte : les compteurs du service Memory (active, cached…) s'affichent en Mo au lieu d'octets bruts.",
+    ],
+  },
+  {
     version: "2.0.84",
     date: "2026-12-11",
     highlights: [

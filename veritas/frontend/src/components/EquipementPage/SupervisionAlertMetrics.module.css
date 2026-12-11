@@ -209,3 +209,45 @@
 .more:hover {
   text-decoration: underline;
 }
+
+.overviewGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.5rem;
+  transition: opacity 0.15s ease;
+}
+
+.overviewCard {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  min-width: 0;
+  padding: 0.5rem 0.55rem 0.4rem;
+  border: 1px solid var(--msp-border-light, #dbe3ee);
+  border-radius: 10px;
+  background: var(--msp-surface-2, #f5f8fc);
+}
+
+.overviewHead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.4rem;
+}
+
+.overviewLabel {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.74rem;
+  color: var(--msp-muted, #5c6b82);
+}
+
+.overviewValue {
+  flex-shrink: 0;
+  white-space: nowrap;
+  font-size: 0.86rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
