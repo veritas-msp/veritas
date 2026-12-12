@@ -5,6 +5,16 @@
  */
 export const PATCH_NOTES = [
   {
+    version: "2.1.9",
+    date: "2026-12-12",
+    highlights: [
+      "Centre de supervision : chaque ligne d’alerte n’a plus que deux icônes, « Créer un suivi » et « Ouvrir le périphérique ». Le menu « … » et le bouton Suivi sont retirés, la colonne Suivi suffit.",
+      "Le volet de l’alerte retrouve toutes ses informations : hôte, adresse IP, alertes fusionnées, actions (ticket, pause, historique), message de la supervision, évolution avec ses graphiques et alertes précédentes.",
+      "La colonne Tendance reste affichée quand le volet est ouvert ; une alerte sans courbe affiche un tiret.",
+      "Fenêtre Suivi revue : statut et temps passé sur une ligne, saisie avec durées en un clic (5 min, 15 min, 30 min, 1 h) et journal regroupé par jour, où les notes ressortent et les événements automatiques restent discrets.",
+    ],
+  },
+  {
     version: "2.1.8",
     date: "2026-12-12",
     highlights: [

@@ -14,14 +14,8 @@ import layout from "../EnterprisesPage/EnterprisesPage.module.css";
 import SupervisionAlertSparkline from "./SupervisionAlertSparkline";
 import styles from "./SupervisionOpsQueue.module.css";
 import { ChevronLeftIcon, ChevronRightIcon } from "../Misc/Icons/AppIcons";
-import SupervisionRowMenu from "./SupervisionRowMenu";
 import { SkeletonBone } from "../Misc/Skeleton/PageSkeleton";
-import {
-  buildAlertMenuEntries,
-  initials,
-  primaryAction,
-  runPrimaryAction,
-} from "./supervisionAlertActions";
+import { initials, primaryAction, runPrimaryAction } from "./supervisionAlertActions";
 import { alertAgeMinutes, formatAge, isHandledBy } from "./supervisionViews";
 
 const FAMILY_BY_KEY = new Map(SUPERVISION_FAMILIES.map((f) => [f.key, f]));
@@ -314,7 +308,7 @@ function QueueSkeletonRows({ count = 8 }) {
       </td>
       <td className={styles.actionsCol}>
         <div className={styles.rowActions}>
-          <SkeletonBone style={{ width: "6rem", height: "1.875rem", borderRadius: "8px" }} />
+          <SkeletonBone style={{ width: "1.875rem", height: "1.875rem", borderRadius: "8px" }} />
           <SkeletonBone style={{ width: "1.875rem", height: "1.875rem", borderRadius: "8px" }} />
         </div>
       </td>
@@ -386,7 +380,6 @@ export default function SupervisionOpsQueue({
   const knownIdsRef = useRef(new Set());
   const primedRef = useRef(false);
   const [enteringIds, setEnteringIds] = useState(() => new Set());
-  const [menuState, setMenuState] = useState(null);
   const [nowMs, setNowMs] = useState(() => Date.now());
   useEffect(() => {
     const timer = setInterval(() => setNowMs(Date.now()), 60000);
@@ -775,7 +768,6 @@ export default function SupervisionOpsQueue({
     onMaintenance,
     onIgnore,
   };
-  const menuItem = menuState ? itemById.get(String(menuState.id)) : null;
   const emptyCopy = n2.empty?.[view] || n2.empty?.all || [copy.emptyTitle, copy.emptyText];
 
   return (
@@ -890,7 +882,7 @@ export default function SupervisionOpsQueue({
                 <colgroup>
                   <col className={styles.colSeverity} />
                   <col className={styles.colAlert} />
-                  {compact ? null : <col className={styles.colTrend} />}
+                  <col className={styles.colTrend} />
                   <col className={styles.colWhen} />
                   <col className={styles.colOwner} />
                   <col className={styles.colTicket} />
@@ -914,9 +906,7 @@ export default function SupervisionOpsQueue({
                       onSort={handleSort}
                       sortAria={sortAriaFor(n2.columns?.alert)}
                     />
-                    {compact ? null : (
-                      <th className={styles.trendHead}>{n2.columns?.trend || "Trend"}</th>
-                    )}
+                    <th className={styles.trendHead}>{n2.columns?.trend || "Trend"}</th>
                     <SortableHeader
                       column="when"
                       label={n2.columns?.since}
@@ -1155,20 +1145,21 @@ export default function SupervisionOpsQueue({
                               </div>
                             </div>
                           </td>
-                          {compact ? null : (
-                            <td className={styles.trendCell}>
-                              {!isChild &&
-                              ((item.hostName && item.serviceName) ||
-                                /^pve:\d+:[^:]+:storage-/.test(String(item.queueItemId || ""))) ? (
-                                <SupervisionAlertSparkline
-                                  hostName={item.hostName}
-                                  serviceName={item.serviceName}
-                                  queueItemId={item.queueItemId}
-                                  label={item.serviceName}
-                                />
-                              ) : null}
-                            </td>
-                          )}
+                          <td className={styles.trendCell}>
+                            {!isChild &&
+                            ((item.hostName && item.serviceName) ||
+                              /^pve:\d+:[^:]+:storage-/.test(String(item.queueItemId || ""))) ? (
+                              <SupervisionAlertSparkline
+                                hostName={item.hostName}
+                                serviceName={item.serviceName}
+                                queueItemId={item.queueItemId}
+                                label={item.serviceName}
+                                fallback={<span className={styles.trendNone}>—</span>}
+                              />
+                            ) : isChild ? null : (
+                              <span className={styles.trendNone}>—</span>
+                            )}
+                          </td>
                           <td className={styles.whenCell}>
                             <time
                               dateTime={whenRaw || undefined}
@@ -1260,39 +1251,34 @@ export default function SupervisionOpsQueue({
                                 </button>
                               ) : (
                                 <>
-                                  {primary ? (
-                                    <button
-                                      type="button"
-                                      className={`${styles.primaryAction} ${primary.kind === "take" ? styles.primaryActionTake : ""}`}
-                                      disabled={busy}
-                                      onClick={runPrimary}
-                                    >
-                                      <Icon
-                                        icon={busy ? "mdi:loading" : primary.icon}
-                                        aria-hidden
-                                      />
-                                      {primary.label}
-                                    </button>
+                                  {primary?.kind === "take" ? (
+                                    <SmartTooltip content={primary.label}>
+                                      <button
+                                        type="button"
+                                        className={`${styles.iconAction} ${styles.iconActionTake}`}
+                                        disabled={busy}
+                                        aria-label={primary.label}
+                                        onClick={runPrimary}
+                                      >
+                                        <Icon
+                                          icon={busy ? "mdi:loading" : primary.icon}
+                                          aria-hidden
+                                        />
+                                      </button>
+                                    </SmartTooltip>
                                   ) : null}
-                                  {item.isTest ? null : (
-                                    <button
-                                      type="button"
-                                      className={styles.menuBtn}
-                                      aria-label={n2.menu?.open}
-                                      title={n2.menu?.open}
-                                      aria-haspopup="menu"
-                                      aria-expanded={menuState?.id === item.id}
-                                      disabled={busy}
-                                      onClick={(e) => {
-                                        const anchor = e.currentTarget;
-                                        setMenuState((prev) =>
-                                          prev?.id === item.id ? null : { id: item.id, anchor },
-                                        );
-                                      }}
-                                    >
-                                      <Icon icon="mdi:dots-horizontal" aria-hidden />
-                                    </button>
-                                  )}
+                                  {canOpenDevice && !isChild ? (
+                                    <SmartTooltip content={n2.menu?.device}>
+                                      <button
+                                        type="button"
+                                        className={styles.iconAction}
+                                        aria-label={n2.menu?.device}
+                                        onClick={() => onOpenItem?.(item)}
+                                      >
+                                        <Icon icon="mdi:open-in-new" aria-hidden />
+                                      </button>
+                                    </SmartTooltip>
+                                  ) : null}
                                 </>
                               )}
                             </div>
@@ -1303,16 +1289,6 @@ export default function SupervisionOpsQueue({
                 </tbody>
               </table>
             </UiKitScrollFadeShell>
-            {menuItem && menuState?.anchor ? (
-              <SupervisionRowMenu
-                anchor={menuState.anchor}
-                entries={buildAlertMenuEntries(menuItem, n2, menuHandlers, {
-                  busy: busyId === menuItem.id,
-                  resyncBusy: resyncBusyId === menuItem.id,
-                })}
-                onClose={() => setMenuState(null)}
-              />
-            ) : null}
             {selectedIds.size > 0 ? (
               <div
                 className={styles.bulkBar}

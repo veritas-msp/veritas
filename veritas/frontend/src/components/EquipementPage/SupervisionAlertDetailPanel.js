@@ -10,6 +10,7 @@ import {
 } from "./supervisionAlertActions";
 import { isHandledBy } from "./supervisionViews";
 import SupervisionAlertMetrics from "./SupervisionAlertMetrics";
+import SupervisionAlertSparkline from "./SupervisionAlertSparkline";
 import { alertLifecycle } from "./SupervisionInterventionSection";
 import styles from "./SupervisionAlertDetailPanel.module.css";
 
@@ -79,6 +80,8 @@ export default function SupervisionAlertDetailPanel({
   const entries = buildAlertMenuEntries(item, n2, handlers, { busy, resyncBusy }).filter(
     (entry) => entry.key !== "details" && entry.key !== "followup",
   );
+  const actionEntries = entries.filter((entry) => !entry.separator && entry.key !== "follow");
+  const proxmoxTrend = /^pve:\d+:[^:]+:storage-/.test(String(item.queueItemId || ""));
   const interventionId = item.intervention?.id || item.interventionId || null;
   const life = alertLifecycle({ status: "open", recoveringSince: item.recoveringSince });
 
@@ -116,6 +119,10 @@ export default function SupervisionAlertDetailPanel({
           <Icon icon="mdi:close" aria-hidden />
         </button>
       </header>
+      <h2 className={styles.title}>{item.title}</h2>
+      {deviceName || item.clientName ? (
+        <p className={styles.where}>{[deviceName, item.clientName].filter(Boolean).join(" · ")}</p>
+      ) : null}
       {primary ? (
         <button
           type="button"
@@ -133,7 +140,12 @@ export default function SupervisionAlertDetailPanel({
       ) : null}
 
       <dl className={styles.facts}>
-        <Fact label={d.status}>{w?.alertState?.[life] || d.status_open}</Fact>
+        <Fact label={d.status}>
+          {w?.alertState?.[life] || d.status_open}
+          {item.occurrences > 1
+            ? ` · ${interpolate(n2.occurrencesHint || "{count}", { count: String(item.occurrences) })}`
+            : ""}
+        </Fact>
         <Fact label={d.owner}>
           {owner ? (
             <span className={styles.owner}>
@@ -164,6 +176,8 @@ export default function SupervisionAlertDetailPanel({
         </Fact>
         <Fact label={d.company}>{item.clientName}</Fact>
         <Fact label={d.service}>{item.serviceName}</Fact>
+        <Fact label={d.host}>{item.hostName !== deviceName ? item.hostName : null}</Fact>
+        <Fact label={d.ip}>{item.ip}</Fact>
         <Fact label={d.ticket}>
           {linkedTicketId && !interventionId ? (
             <button
@@ -176,13 +190,18 @@ export default function SupervisionAlertDetailPanel({
           ) : null}
         </Fact>
         <Fact label={d.lastSync}>{formatDate(item.lastSyncedAt, localeTag)}</Fact>
+        <Fact label={d.merged}>
+          {Number(item.childCount) > 0
+            ? interpolate(n2.merged || "+{count}", { count: String(item.childCount) })
+            : null}
+        </Fact>
       </dl>
 
-      {entries.some((entry) => !entry.separator) ? (
-        <div className={styles.actions}>
-          {entries
-            .filter((entry) => !entry.separator && entry.key !== "device" && entry.key !== "follow")
-            .map((entry) => (
+      {actionEntries.length ? (
+        <section className={styles.section}>
+          <h3>{d.actions}</h3>
+          <div className={styles.actions}>
+            {actionEntries.map((entry) => (
               <button
                 key={entry.key}
                 type="button"
@@ -194,7 +213,8 @@ export default function SupervisionAlertDetailPanel({
                 {entry.label}
               </button>
             ))}
-        </div>
+          </div>
+        </section>
       ) : null}
 
       {item.pluginOutput ? (
@@ -212,20 +232,33 @@ export default function SupervisionAlertDetailPanel({
           localeTag={localeTag}
           d={d}
         />
+      ) : proxmoxTrend ? (
+        <section className={styles.section}>
+          <h3>{d.trend}</h3>
+          <SupervisionAlertSparkline
+            queueItemId={item.queueItemId}
+            label={item.title}
+            fallback={<p className={styles.muted}>{d.noMetrics}</p>}
+          />
+        </section>
       ) : null}
 
-      {previous.length ? (
+      {canOpenDevice ? (
         <section className={styles.section}>
           <h3>{d.previous}</h3>
-          <ul className={styles.previous}>
-            {previous.map((alert) => (
-              <li key={alert.id}>
-                <span className={`${styles.dot} ${severityClass(alert.severity)}`} aria-hidden />
-                <span className={styles.previousTitle}>{alert.title}</span>
-                <time>{formatDate(alert.closedAt || alert.updatedAt, localeTag)}</time>
-              </li>
-            ))}
-          </ul>
+          {previous.length ? (
+            <ul className={styles.previous}>
+              {previous.map((alert) => (
+                <li key={alert.id}>
+                  <span className={`${styles.dot} ${severityClass(alert.severity)}`} aria-hidden />
+                  <span className={styles.previousTitle}>{alert.title}</span>
+                  <time>{formatDate(alert.closedAt || alert.updatedAt, localeTag)}</time>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className={styles.muted}>{d.noPrevious}</p>
+          )}
         </section>
       ) : null}
     </aside>

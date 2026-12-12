@@ -501,11 +501,15 @@
 }
 
 .colActions {
-  width: 12.5rem;
+  width: 5.5rem;
 }
 
 .tableCompact {
   min-width: 900px;
+}
+
+.tableCompact .colTrend {
+  width: 8.5rem;
 }
 
 .table thead th {
@@ -1983,6 +1987,42 @@
   cursor: progress;
 }
 
+.iconAction {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 1px solid var(--msp-border, #c5d0de);
+  border-radius: 8px;
+  background: var(--msp-surface, #fff);
+  color: var(--msp-muted, #5c6b82);
+  font-size: 1rem;
+  cursor: pointer;
+}
+
+.iconAction:hover:not(:disabled) {
+  color: var(--msp-text, #0f1c2e);
+  border-color: var(--msp-accent, #2b5fab);
+}
+
+.iconActionTake {
+  border-color: transparent;
+  background: var(--msp-accent-fill, var(--msp-accent, #2b5fab));
+  color: var(--msp-on-accent, #fff);
+}
+
+.iconActionTake:hover:not(:disabled) {
+  color: var(--msp-on-accent, #fff);
+  border-color: transparent;
+  filter: brightness(1.07);
+}
+
+.iconAction:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+
 .menuBtn {
   display: grid;
   place-items: center;
@@ -2075,6 +2115,11 @@
 .table tbody td.trendCell {
   padding-right: 0.75rem;
   vertical-align: middle;
+}
+
+.trendNone {
+  color: var(--msp-muted, #5c6b82);
+  opacity: 0.6;
 }
 
 /* Suivi : intervention en cours sur l'alerte (numéro, journal, suites). */

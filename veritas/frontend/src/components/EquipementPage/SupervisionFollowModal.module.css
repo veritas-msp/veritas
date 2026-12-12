@@ -1,6 +1,6 @@
 /* Fenêtre « Suivi » : un peu plus large que la pause, le journal peut être long. */
 .shell {
-  width: min(620px, calc(100% - 2rem));
+  width: min(660px, calc(100% - 2rem));
 }
 
 .content {

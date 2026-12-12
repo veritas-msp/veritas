@@ -11,11 +11,52 @@ import { interpolate } from "../../i18n/translate";
 import { initials } from "./supervisionAlertActions";
 import styles from "./SupervisionIntervention.module.css";
 
-function formatDate(value, localeTag) {
+const QUICK_MINUTES = [5, 15, 30, 60];
+
+function formatTime(value, localeTag) {
   if (!value) return null;
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return null;
-  return date.toLocaleString(localeTag || undefined, { dateStyle: "short", timeStyle: "short" });
+  return date.toLocaleTimeString(localeTag || undefined, { hour: "2-digit", minute: "2-digit" });
+}
+
+function dayKey(date) {
+  return `${date.getFullYear()}-${date.getMonth()}-${date.getDate()}`;
+}
+
+/** Regroupe le journal (déjà du plus récent au plus ancien) par jour. */
+function groupEntriesByDay(entries, localeTag, w) {
+  const today = new Date();
+  const yesterday = new Date(today);
+  yesterday.setDate(today.getDate() - 1);
+  const groups = [];
+  for (const entry of entries) {
+    const date = new Date(entry.createdAt);
+    const valid = !Number.isNaN(date.getTime());
+    const key = valid ? dayKey(date) : "unknown";
+    let group = groups[groups.length - 1];
+    if (!group || group.key !== key) {
+      let label = "";
+      if (valid) {
+        if (key === dayKey(today)) label = w.today || "";
+        else if (key === dayKey(yesterday)) label = w.yesterday || "";
+        if (!label) label = date.toLocaleDateString(localeTag || undefined, { dateStyle: "long" });
+      }
+      group = { key, label, entries: [] };
+      groups.push(group);
+    }
+    group.entries.push(entry);
+  }
+  return groups;
+}
+
+function systemIcon(body = "") {
+  const text = String(body).toLowerCase();
+  if (/attente|waiting/.test(text)) return "mdi:pause-circle-outline";
+  if (/repri|resum|rouvert|reopen/.test(text)) return "mdi:play-circle-outline";
+  if (/clos|ferm|closed|résolu|resolved/.test(text)) return "mdi:check-circle-outline";
+  if (/prise en charge|pris|took|assign/.test(text)) return "mdi:account-check-outline";
+  return "mdi:information-outline";
 }
 
 export function formatMinutes(total) {
@@ -143,42 +184,83 @@ export default function SupervisionInterventionSection({
   };
 
   const patch = (body) => run(() => updateSupervisionIntervention(intervention.id, body));
+  const minutesValue = Number(minutes) || 0;
+  const canAdd = !busy && (note.trim() || minutesValue > 0);
+  const groups = groupEntriesByDay([...entries].reverse(), localeTag, w);
+
+  const actionButton = (icon, label, onClick, title) => (
+    <button
+      type="button"
+      className={styles.btnGhost}
+      disabled={busy}
+      title={title}
+      onClick={onClick}
+    >
+      <Icon icon={icon} aria-hidden />
+      {label}
+    </button>
+  );
 
   return (
     <>
-      <section className={`${styles.section} ${styles.interventionCard}`}>
-        <div className={styles.interventionHead}>
-          <p className={styles.interventionMeta}>
-            {intervention.assigneeName ? (
-              <span className={styles.owner}>
-                <span className={styles.avatar} aria-hidden>
-                  {initials(intervention.assigneeName)}
-                </span>
-                {intervention.assigneeName}
+      <section className={`${styles.section} ${styles.statusBar}`}>
+        <div className={styles.statusMain}>
+          {intervention.assigneeName ? (
+            <span className={styles.avatarLg} aria-hidden>
+              {initials(intervention.assigneeName)}
+            </span>
+          ) : (
+            <span className={`${styles.avatarLg} ${styles.avatarEmpty}`} aria-hidden>
+              <Icon icon="mdi:account-question-outline" />
+            </span>
+          )}
+          <div className={styles.statusText}>
+            <span className={styles.statusName}>
+              {intervention.assigneeName || w.noAssignee}
+              <span className={`${styles.statusPill} ${styles[`status_${status}`] || ""}`}>
+                {w.status?.[status] || status}
               </span>
-            ) : (
-              <span>{w.noAssignee}</span>
-            )}
+            </span>
             {intervention.minutesSpent > 0 ? (
-              <span>
+              <span className={styles.statusSub}>
                 <Icon icon="mdi:clock-outline" aria-hidden />
-                {formatMinutes(intervention.minutesSpent)}
+                {interpolate(w.totalTime || "{time}", {
+                  time: formatMinutes(intervention.minutesSpent),
+                })}
               </span>
             ) : null}
-          </p>
-          <span className={`${styles.statusPill} ${styles[`status_${status}`] || ""}`}>
-            {w.status?.[status] || status}
-          </span>
+          </div>
         </div>
-        {status === "waiting" && intervention.waitingReason ? (
-          <p className={styles.waitingReason}>
-            <Icon icon="mdi:timer-sand" aria-hidden />
-            {intervention.waitingReason}
-          </p>
-        ) : null}
+        {waitOpen ? null : (
+          <div className={styles.statusActions}>
+            {!isMine && status !== "closed"
+              ? actionButton("mdi:account-arrow-left-outline", w.takeOver, () =>
+                  patch({ assignToMe: true }),
+                )
+              : null}
+            {status === "open"
+              ? actionButton(
+                  "mdi:pause-circle-outline",
+                  w.wait,
+                  () => setWaitOpen(true),
+                  w.waitHint,
+                )
+              : null}
+            {status === "waiting"
+              ? actionButton("mdi:play-circle-outline", w.resume, () => patch({ status: "open" }))
+              : null}
+            {status === "closed"
+              ? actionButton("mdi:restore", w.reopen, () => patch({ status: "open" }))
+              : activeAlerts === 0
+                ? actionButton("mdi:check-circle-outline", w.close, () =>
+                    patch({ status: "closed" }),
+                  )
+                : null}
+          </div>
+        )}
         {waitOpen ? (
           <form
-            className={styles.inlineForm}
+            className={`${styles.inlineForm} ${styles.statusFull}`}
             onSubmit={async (e) => {
               e.preventDefault();
               await patch({ status: "waiting", waitingReason: waitReason.trim() || null });
@@ -200,67 +282,15 @@ export default function SupervisionInterventionSection({
               {w.cancel}
             </button>
           </form>
-        ) : (
-          <div className={styles.buttonRow}>
-            {!isMine && status !== "closed" ? (
-              <button
-                type="button"
-                className={styles.btnGhost}
-                disabled={busy}
-                onClick={() => patch({ assignToMe: true })}
-              >
-                <Icon icon="mdi:account-arrow-left-outline" aria-hidden />
-                {w.takeOver}
-              </button>
-            ) : null}
-            {status === "open" ? (
-              <button
-                type="button"
-                className={styles.btnGhost}
-                disabled={busy}
-                title={w.waitHint}
-                onClick={() => setWaitOpen(true)}
-              >
-                <Icon icon="mdi:pause-circle-outline" aria-hidden />
-                {w.wait}
-              </button>
-            ) : null}
-            {status === "waiting" ? (
-              <button
-                type="button"
-                className={styles.btnGhost}
-                disabled={busy}
-                onClick={() => patch({ status: "open" })}
-              >
-                <Icon icon="mdi:play-circle-outline" aria-hidden />
-                {w.resume}
-              </button>
-            ) : null}
-            {status === "closed" ? (
-              <button
-                type="button"
-                className={styles.btnGhost}
-                disabled={busy}
-                onClick={() => patch({ status: "open" })}
-              >
-                <Icon icon="mdi:restore" aria-hidden />
-                {w.reopen}
-              </button>
-            ) : activeAlerts === 0 ? (
-              <button
-                type="button"
-                className={styles.btnGhost}
-                disabled={busy}
-                onClick={() => patch({ status: "closed" })}
-              >
-                <Icon icon="mdi:check-circle-outline" aria-hidden />
-                {w.close}
-              </button>
-            ) : null}
-          </div>
-        )}
+        ) : null}
+        {status === "waiting" && intervention.waitingReason && !waitOpen ? (
+          <p className={`${styles.waitingReason} ${styles.statusFull}`}>
+            <Icon icon="mdi:timer-sand" aria-hidden />
+            {intervention.waitingReason}
+          </p>
+        ) : null}
         {alerts.length > 1 || alerts.some((a) => a.status === "closed") ? (
-          <>
+          <div className={styles.statusFull}>
             <h4 className={styles.subTitle}>{w.alerts}</h4>
             <ul className={styles.alertList}>
               {alerts.map((alert) => {
@@ -274,14 +304,14 @@ export default function SupervisionInterventionSection({
                 );
               })}
             </ul>
-          </>
+          </div>
         ) : null}
       </section>
 
       {status !== "closed" ? (
         <section className={styles.section}>
           <h3>{w.noteTitle || w.journal}</h3>
-          <form className={styles.entryForm} onSubmit={addEntry}>
+          <form className={styles.composer} onSubmit={addEntry}>
             <textarea
               ref={noteRef}
               rows={3}
@@ -292,25 +322,36 @@ export default function SupervisionInterventionSection({
                 if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) addEntry(e);
               }}
             />
-            <div className={styles.entryControls}>
-              <label className={styles.minutes} title={w.minutesLabel}>
-                <Icon icon="mdi:clock-outline" aria-hidden />
-                <input
-                  type="number"
-                  min="0"
-                  step="5"
-                  value={minutes}
-                  placeholder="0"
-                  aria-label={w.minutesLabel}
-                  onChange={(e) => setMinutes(e.target.value)}
-                />
-                <span>{w.minutes}</span>
-              </label>
-              <button
-                type="submit"
-                className={styles.btnPrimary}
-                disabled={busy || (!note.trim() && !(Number(minutes) > 0))}
-              >
+            <div className={styles.composerBar}>
+              <div className={styles.timePicker} role="group" aria-label={w.minutesLabel}>
+                <Icon icon="mdi:clock-outline" aria-hidden className={styles.timeIcon} />
+                {QUICK_MINUTES.map((value) => (
+                  <button
+                    key={value}
+                    type="button"
+                    className={`${styles.timeChip} ${minutesValue === value ? styles.timeChipActive : ""}`}
+                    aria-pressed={minutesValue === value}
+                    onClick={() => setMinutes(minutesValue === value ? "" : String(value))}
+                  >
+                    {formatMinutes(value)}
+                  </button>
+                ))}
+                <label className={styles.timeCustom}>
+                  <input
+                    type="number"
+                    min="0"
+                    step="5"
+                    value={minutes}
+                    placeholder="—"
+                    aria-label={w.minutesLabel}
+                    onChange={(e) => setMinutes(e.target.value)}
+                  />
+                  <span>{w.minutes}</span>
+                </label>
+              </div>
+              <span className={styles.composerHint}>{w.submitHint}</span>
+              <button type="submit" className={styles.btnPrimary} disabled={!canAdd}>
+                <Icon icon="mdi:send-outline" aria-hidden />
                 {w.add}
               </button>
             </div>
@@ -319,42 +360,66 @@ export default function SupervisionInterventionSection({
       ) : null}
 
       <section className={styles.section}>
-        <h3>{w.journal}</h3>
-        {entries.length ? (
-          <ol className={styles.timeline}>
-            {[...entries].reverse().map((entry) => (
-              <li
-                key={entry.id}
-                className={`${styles.entry} ${entry.kind === "system" ? styles.entrySystem : ""}`}
-              >
-                <span className={styles.entryDot} aria-hidden>
-                  <Icon
-                    icon={
-                      entry.kind === "system"
-                        ? "mdi:robot-outline"
-                        : entry.kind === "action"
-                          ? "mdi:wrench-outline"
-                          : "mdi:note-text-outline"
-                    }
-                  />
-                </span>
-                <div className={styles.entryBody}>
-                  {entry.body ? <p>{entry.body}</p> : null}
-                  <span className={styles.entryMeta}>
-                    {[
-                      entry.authorName,
-                      formatDate(entry.createdAt, localeTag),
-                      entry.minutes ? formatMinutes(entry.minutes) : null,
-                    ]
-                      .filter(Boolean)
-                      .join(" · ")}
-                  </span>
-                </div>
-              </li>
+        <div className={styles.sectionHead}>
+          <h3>{w.journal}</h3>
+          {entries.length ? (
+            <span className={styles.muted}>
+              {interpolate(w.entryCount || "{count}", { count: String(entries.length) })}
+            </span>
+          ) : null}
+        </div>
+        {groups.length ? (
+          <div className={styles.journal}>
+            {groups.map((group) => (
+              <div key={group.key} className={styles.dayGroup}>
+                <p className={styles.dayLabel}>{group.label}</p>
+                <ol className={styles.timeline}>
+                  {group.entries.map((entry) =>
+                    entry.kind === "system" ? (
+                      <li key={entry.id} className={styles.eventRow}>
+                        <span className={styles.eventIcon} aria-hidden>
+                          <Icon icon={systemIcon(entry.body)} />
+                        </span>
+                        <span className={styles.eventText}>
+                          {entry.body}
+                          {entry.authorName ? (
+                            <span className={styles.eventBy}> · {entry.authorName}</span>
+                          ) : null}
+                        </span>
+                        <time className={styles.eventTime}>
+                          {formatTime(entry.createdAt, localeTag)}
+                        </time>
+                      </li>
+                    ) : (
+                      <li key={entry.id} className={styles.noteRow}>
+                        <span className={styles.avatar} aria-hidden>
+                          {initials(entry.authorName || "?")}
+                        </span>
+                        <div className={styles.noteCard}>
+                          <div className={styles.noteHead}>
+                            <strong>{entry.authorName}</strong>
+                            <time>{formatTime(entry.createdAt, localeTag)}</time>
+                            {entry.minutes ? (
+                              <span className={styles.minutesBadge}>
+                                <Icon icon="mdi:clock-outline" aria-hidden />
+                                {formatMinutes(entry.minutes)}
+                              </span>
+                            ) : null}
+                          </div>
+                          {entry.body ? <p>{entry.body}</p> : null}
+                        </div>
+                      </li>
+                    ),
+                  )}
+                </ol>
+              </div>
             ))}
-          </ol>
+          </div>
         ) : (
-          <p className={styles.muted}>{w.journalEmpty}</p>
+          <p className={styles.journalEmpty}>
+            <Icon icon="mdi:notebook-outline" aria-hidden />
+            {w.journalEmpty}
+          </p>
         )}
       </section>
     </>

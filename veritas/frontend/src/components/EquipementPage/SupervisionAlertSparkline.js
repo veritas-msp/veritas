@@ -53,20 +53,32 @@ function buildPaths(points, warn) {
  * Last 6 hours of the metric behind a Checkmk alert, drawn small in the alert row,
  * with its current value and the warning threshold dashed.
  */
-export default function SupervisionAlertSparkline({ hostName, serviceName, queueItemId, label }) {
+export default function SupervisionAlertSparkline({
+  hostName,
+  serviceName,
+  queueItemId,
+  label,
+  /** Affiché quand il n'y a pas de courbe (une fois le chargement fini). */
+  fallback = null,
+}) {
   const [data, setData] = useState(null);
+  const [loaded, setLoaded] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
     loadSparkline(hostName, serviceName, queueItemId).then((result) => {
-      if (!cancelled) setData(result);
+      if (cancelled) return;
+      setData(result);
+      setLoaded(true);
     });
     return () => {
       cancelled = true;
     };
   }, [hostName, serviceName, queueItemId]);
 
-  if (!data?.metric || !Array.isArray(data.points) || data.points.length < 2) return null;
+  if (!data?.metric || !Array.isArray(data.points) || data.points.length < 2) {
+    return loaded ? fallback : null;
+  }
   const level = levelOf(data);
   const { line, area, warnY } = buildPaths(data.points, data.warn);
   const value = formatMetricValue(data.metric, data.unit, data.value, serviceName);
