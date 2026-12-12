@@ -5,6 +5,16 @@
  */
 export const PATCH_NOTES = [
   {
+    version: "2.1.6",
+    date: "2026-12-12",
+    highlights: [
+      "Centre de supervision simplifié : les onglets Alertes, Suites et Historique sont dans la carte, et les alertes forment une seule liste (celles à prendre en tête, filtre « Les miennes »).",
+      "Sur une alerte prise, deux boutons clairs : « Noter » ouvre directement la note, « Suite » propose tâche, devis, ticket client ou à surveiller.",
+      "Panneau de l’alerte réorganisé : l’intervention en une ligne, puis Noter, Et ensuite ? (suites suggérées et 4 choix) et le journal.",
+      "Colonne Suivi en clair (« 1 note », « 2 suites ») et titre d’alerte toujours lisible quand le panneau est ouvert.",
+    ],
+  },
+  {
     version: "2.1.5",
     date: "2026-12-12",
     highlights: [

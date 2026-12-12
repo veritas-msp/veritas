@@ -72,6 +72,8 @@ export function SupervisionFollowupsTab({
   localeTag,
   refreshKey = 0,
   className = "",
+  /** Onglets du centre, en tête de la barre. */
+  leading = null,
   toolbarActions = null,
   onOpenOrigin,
   onOpenTicket,
@@ -144,6 +146,7 @@ export function SupervisionFollowupsTab({
   return (
     <div className={`${className} ${styles.board}`}>
       <div className={styles.boardToolbar}>
+        {leading}
         <input
           type="search"
           className={styles.search}
@@ -299,6 +302,8 @@ export function SupervisionHistoryTab({
   refreshKey = 0,
   initialQuery = "",
   className = "",
+  /** Onglets du centre, en tête de la barre. */
+  leading = null,
   toolbarActions = null,
   onOpenTicket,
   onCreateFollowup,
@@ -360,6 +365,7 @@ export function SupervisionHistoryTab({
   return (
     <div className={`${className} ${styles.board}`}>
       <div className={styles.boardToolbar}>
+        {leading}
         <div className={styles.segmented} role="tablist">
           {["alerts", "followups"].map((m) => (
             <button

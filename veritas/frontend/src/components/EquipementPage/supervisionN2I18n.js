@@ -6,6 +6,7 @@ const COPY = {
       todo: "À prendre",
       in_progress: "En cours",
       mine: "Les miennes",
+      mineHint: "N’afficher que les alertes que j’ai prises",
       deadlines: "Échéances",
       maintenance: "En pause",
     },
@@ -25,12 +26,20 @@ const COPY = {
       "L'outil de supervision ne signale plus le problème. L'alerte se résoudra seule si elle ne revient pas pendant la période d'observation.",
     occurrencesHint: "Cette alerte est apparue {count} fois",
     followWaiting: "En attente",
+    followNote: "{count} note",
+    followNotes: "{count} notes",
+    followSuite: "{count} suite",
+    followSuites: "{count} suites",
     sinceTitle: "Levée le {date}",
     nobody: "Personne",
     me: "Moi",
     primary: {
       take: "Je prends",
       journal: "Journal",
+      note: "Noter",
+      followup: "Suite",
+      noteHint: "Noter ce que vous avez constaté ou fait",
+      followupHint: "Créer une suite : tâche, devis, ticket client, à surveiller",
       ticket: "Ticket",
       resolve: "Résoudre",
     },
@@ -57,7 +66,10 @@ const COPY = {
     stale: "Données périmées",
     empty: {
       todo: ["Rien à prendre", "Aucune alerte sans intervenant. Tout est sous contrôle."],
-      mine: ["Aucune intervention pour vous", "Cliquez « Je prends » sur une alerte de « À prendre »."],
+      mine: [
+        "Aucune intervention pour vous",
+        "Cliquez « Je prends » sur une alerte de « À prendre ».",
+      ],
       in_progress: ["Rien en cours", "Aucune intervention ouverte pour le moment."],
       all: ["Tout est calme", "Aucune alerte active."],
       deadlines: ["Aucune échéance", "Aucun contrat ni licence n’arrive à échéance."],
@@ -158,6 +170,7 @@ const COPY = {
       todo: "To take",
       in_progress: "In progress",
       mine: "Mine",
+      mineHint: "Only show the alerts I took",
       deadlines: "Deadlines",
       maintenance: "Paused",
     },
@@ -177,10 +190,23 @@ const COPY = {
       "The monitoring tool no longer reports the problem. The alert will resolve on its own if it does not come back during the observation period.",
     occurrencesHint: "This alert has occurred {count} times",
     followWaiting: "Waiting",
+    followNote: "{count} note",
+    followNotes: "{count} notes",
+    followSuite: "{count} follow-up",
+    followSuites: "{count} follow-ups",
     sinceTitle: "Raised on {date}",
     nobody: "Nobody",
     me: "Me",
-    primary: { take: "Take it", journal: "Log", ticket: "Ticket", resolve: "Resolve" },
+    primary: {
+      take: "Take it",
+      journal: "Log",
+      note: "Note",
+      followup: "Follow-up",
+      noteHint: "Write down what you found or did",
+      followupHint: "Create a follow-up: task, quote, client ticket, watch",
+      ticket: "Ticket",
+      resolve: "Resolve",
+    },
     menu: {
       open: "More actions",
       details: "View details",
@@ -322,7 +348,13 @@ COPY.de = {
   age: { min: "Min.", h: "Std.", d: "T." },
   nobody: "Niemand",
   me: "Ich",
-  primary: { take: "Übernehmen", ticket: "Ticket", resolve: "Lösen" },
+  primary: {
+    ...COPY.en.primary,
+    take: "Übernehmen",
+    note: "Notiz",
+    followup: "Folgeaufgabe",
+    resolve: "Lösen",
+  },
 };
 COPY.it = {
   ...COPY.en,
@@ -348,7 +380,13 @@ COPY.it = {
   age: { min: "min", h: "h", d: "g" },
   nobody: "Nessuno",
   me: "Io",
-  primary: { take: "Prendi in carico", ticket: "Ticket", resolve: "Risolvi" },
+  primary: {
+    ...COPY.en.primary,
+    take: "Prendi in carico",
+    note: "Annota",
+    followup: "Seguito",
+    resolve: "Risolvi",
+  },
 };
 COPY.es = {
   ...COPY.en,
@@ -374,7 +412,13 @@ COPY.es = {
   age: { min: "min", h: "h", d: "d" },
   nobody: "Nadie",
   me: "Yo",
-  primary: { take: "Asumir", ticket: "Ticket", resolve: "Resolver" },
+  primary: {
+    ...COPY.en.primary,
+    take: "Asumir",
+    note: "Anotar",
+    followup: "Seguimiento",
+    resolve: "Resolver",
+  },
 };
 
 export function getSupervisionN2Copy(locale) {

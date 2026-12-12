@@ -85,8 +85,8 @@ export function buildAlertMenuEntries(item, n2, handlers, { busy = false } = {})
 
 /**
  * Action principale visible sur la ligne : la prochaine étape.
- * À prendre → « Je prends » · en cours → « Journal » (ouvre l'intervention).
- * Une alerte ne se ferme jamais à la main : seul l'outil de supervision la résout.
+ * À prendre → « Je prends » · prise → « Noter » (ouvre la note de l'intervention) ; la ligne
+ * propose aussi « Suite ». Une alerte ne se ferme jamais à la main : l'outil la résout.
  */
 export function primaryAction(item, n2) {
   const wf = item?.workflowStatus || "open";
@@ -94,9 +94,9 @@ export function primaryAction(item, n2) {
   if (wf === "open")
     return { kind: "take", label: n2.primary?.take, icon: "mdi:hand-back-right-outline" };
   return {
-    kind: "journal",
-    label: n2.primary?.journal || "Journal",
-    icon: "mdi:notebook-edit-outline",
+    kind: "note",
+    label: n2.primary?.note || "Noter",
+    icon: "mdi:pencil-outline",
   };
 }
 
@@ -104,7 +104,7 @@ export function primaryAction(item, n2) {
 export function runPrimaryAction(primary, item, handlers = {}) {
   if (!primary || !item) return;
   if (primary.kind === "take") handlers.onAck?.(item);
-  else if (primary.kind === "journal") handlers.onSelect?.(item);
+  else if (primary.kind === "note") (handlers.onNote || handlers.onSelect)?.(item);
 }
 
 export function initials(name) {

@@ -276,6 +276,70 @@
 }
 
 /* Suites */
+/* En-tête compact de l'intervention : intervenant · temps passé. */
+.interventionMeta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem 0.9rem;
+  margin: 0;
+  font-size: 0.8rem;
+  color: var(--msp-muted, #5c6b82);
+}
+
+.interventionMeta > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+/* « Et ensuite ? » : les quatre suites possibles, toujours visibles. */
+.kindGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.4rem;
+}
+
+.kindTile {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  padding: 0.5rem 0.6rem;
+  border: 1px solid var(--msp-border, #dbe3ee);
+  border-radius: 10px;
+  background: var(--msp-surface, #fff);
+  color: var(--msp-text, #0f1c2e);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    border-color 0.15s ease,
+    background 0.15s ease;
+}
+
+.kindTile:hover {
+  border-color: var(--msp-accent, #2b5fab);
+  background: color-mix(in srgb, var(--msp-accent, #2b5fab) 6%, var(--msp-surface, #fff));
+}
+
+.kindTileText {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  min-width: 0;
+}
+
+.kindTileText strong {
+  font-size: 0.8rem;
+  font-weight: 650;
+}
+
+.kindTileText span {
+  font-size: 0.7rem;
+  line-height: 1.3;
+  color: var(--msp-muted, #5c6b82);
+}
+
 .suggestions {
   display: flex;
   flex-wrap: wrap;
@@ -611,6 +675,19 @@
 .mainTabActive {
   background: color-mix(in srgb, var(--msp-accent, #2b5fab) 14%, transparent);
   color: var(--msp-accent-strong, var(--msp-accent, #2b5fab));
+}
+
+/* Onglets placés dans la barre d'outils de la carte : même hauteur que les champs. */
+.mainTabsCompact {
+  flex-shrink: 0;
+  padding: 2px;
+  gap: 0.15rem;
+}
+
+.mainTabsCompact .mainTab {
+  min-height: 28px;
+  padding: 0 0.65rem;
+  font-size: 0.8rem;
 }
 
 .tabCount {

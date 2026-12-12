@@ -10,7 +10,8 @@ export const FOLLOWUP_KIND_ICONS = {
   watch: "mdi:eye-outline",
 };
 
-const KINDS = ["task", "quote", "client_ticket", "watch"];
+export const FOLLOWUP_KINDS = ["task", "quote", "client_ticket", "watch"];
+const KINDS = FOLLOWUP_KINDS;
 
 function pad(n) {
   return String(n).padStart(2, "0");

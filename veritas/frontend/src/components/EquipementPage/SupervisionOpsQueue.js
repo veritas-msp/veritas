@@ -22,7 +22,7 @@ import {
   primaryAction,
   runPrimaryAction,
 } from "./supervisionAlertActions";
-import { SUPERVISION_VIEWS, alertAgeMinutes, formatAge, isHandledBy } from "./supervisionViews";
+import { alertAgeMinutes, formatAge, isHandledBy } from "./supervisionViews";
 
 const FAMILY_BY_KEY = new Map(SUPERVISION_FAMILIES.map((f) => [f.key, f]));
 
@@ -329,9 +329,15 @@ export default function SupervisionOpsQueue({
   undoHolds = [],
   kpi = {},
   severityFilter = "all",
-  view = "todo",
+  view = "all",
   viewCounts = {},
-  onView,
+  /** Filtre « Les miennes » (une seule liste sinon, les alertes à prendre en tête). */
+  mineOnly = false,
+  onToggleMine,
+  /** Onglets du centre (Alertes · Suites · Historique), en tête de la barre. */
+  leading = null,
+  /** Panneau latéral ouvert : moins de place, la colonne Tendance s'efface. */
+  compact = false,
   maintenanceCount = 0,
   maintenanceOpen = false,
   onToggleMaintenance,
@@ -347,6 +353,8 @@ export default function SupervisionOpsQueue({
   onOpenHistory,
   onTicketSupport,
   onAck,
+  onNote,
+  onFollowup,
   onUnack,
   onResolve,
   onIgnore,
@@ -722,7 +730,6 @@ export default function SupervisionOpsQueue({
       label,
     });
   const n2Views = n2.views || {};
-  const viewTabs = SUPERVISION_VIEWS;
   const severityChips = [
     {
       id: "critical",
@@ -755,6 +762,7 @@ export default function SupervisionOpsQueue({
   const menuHandlers = {
     onSelect: onSelectItem,
     onAck,
+    onFollowup,
     onTicketSupport,
     onOpenTicket: (item) => {
       const ticketId = item.linkedTicketId || item.alertState?.linkedTicketId;
@@ -791,6 +799,7 @@ export default function SupervisionOpsQueue({
         <div data-guide="supervision-filters">
           <UiKitCrmListToolbar
             className={styles.oneLineToolbar}
+            leading={leading}
             searchValue={searchQuery}
             onSearchChange={(value) => onSearchChange?.(value)}
             onSearchClear={() => onSearchChange?.("")}
@@ -800,27 +809,19 @@ export default function SupervisionOpsQueue({
             filtersAriaLabel={n2Views.aria}
             filters={
               <div className={styles.filtersRow} data-guide="supervision-kpis">
-                <div className={styles.segmented} role="tablist" aria-label={n2Views.aria}>
-                  {viewTabs.map((id) => (
-                    <button
-                      key={id}
-                      type="button"
-                      role="tab"
-                      aria-selected={view === id}
-                      className={`${styles.segment} ${view === id ? styles.segmentActive : ""}`}
-                      onClick={() => onView?.(id)}
-                    >
-                      {n2Views[id]}
-                      <span
-                        // Nouvelle clé à chaque changement : le compteur « saute » quand il bouge.
-                        key={`${id}:${viewCounts[id] || 0}`}
-                        className={`${styles.viewCount} ${styles.viewCountBump} ${id === "todo" && viewCounts.todo > 0 ? styles.viewCountAlert : ""}`}
-                      >
-                        {viewCounts[id] || 0}
-                      </span>
-                    </button>
-                  ))}
-                </div>
+                <SmartTooltip content={n2Views.mineHint || n2Views.mine}>
+                  <button
+                    type="button"
+                    className={`${styles.miniChip} ${mineOnly ? styles.miniChipActive : ""}`}
+                    aria-pressed={mineOnly}
+                    aria-label={`${n2Views.mine} (${viewCounts.mine || 0})`}
+                    onClick={() => onToggleMine?.()}
+                  >
+                    <Icon icon="mdi:account-outline" aria-hidden />
+                    <span>{n2Views.mine}</span>
+                    <span>{viewCounts.mine || 0}</span>
+                  </button>
+                </SmartTooltip>
                 <span className={styles.filtersSep} aria-hidden />
                 {severityChips.map((chip) => (
                   <SmartTooltip key={chip.id} content={chip.label}>
@@ -896,11 +897,11 @@ export default function SupervisionOpsQueue({
               className={styles.tableWrap}
               deps={[pagedItems.length, sortKey, sortDir, view, severityFilter, searchQuery]}
             >
-              <table className={styles.table}>
+              <table className={`${styles.table} ${compact ? styles.tableCompact : ""}`}>
                 <colgroup>
                   <col className={styles.colSeverity} />
                   <col className={styles.colAlert} />
-                  <col className={styles.colTrend} />
+                  {compact ? null : <col className={styles.colTrend} />}
                   <col className={styles.colWhen} />
                   <col className={styles.colOwner} />
                   <col className={styles.colTicket} />
@@ -924,7 +925,9 @@ export default function SupervisionOpsQueue({
                       onSort={handleSort}
                       sortAria={sortAriaFor(n2.columns?.alert)}
                     />
-                    <th className={styles.trendHead}>{n2.columns?.trend || "Trend"}</th>
+                    {compact ? null : (
+                      <th className={styles.trendHead}>{n2.columns?.trend || "Trend"}</th>
+                    )}
                     <SortableHeader
                       column="when"
                       label={n2.columns?.since}
@@ -1014,7 +1017,7 @@ export default function SupervisionOpsQueue({
                       const isOpenInPanel =
                         selectedId != null && String(selectedId) === String(item.id);
                       const runPrimary = () =>
-                        runPrimaryAction(primary, item, { onAck, onSelect: onSelectItem });
+                        runPrimaryAction(primary, item, { onAck, onNote, onSelect: onSelectItem });
                       return (
                         <tr
                           key={item.id}
@@ -1159,18 +1162,20 @@ export default function SupervisionOpsQueue({
                               </div>
                             </div>
                           </td>
-                          <td className={styles.trendCell}>
-                            {!isChild &&
-                            ((item.hostName && item.serviceName) ||
-                              /^pve:\d+:[^:]+:storage-/.test(String(item.queueItemId || ""))) ? (
-                              <SupervisionAlertSparkline
-                                hostName={item.hostName}
-                                serviceName={item.serviceName}
-                                queueItemId={item.queueItemId}
-                                label={item.serviceName}
-                              />
-                            ) : null}
-                          </td>
+                          {compact ? null : (
+                            <td className={styles.trendCell}>
+                              {!isChild &&
+                              ((item.hostName && item.serviceName) ||
+                                /^pve:\d+:[^:]+:storage-/.test(String(item.queueItemId || ""))) ? (
+                                <SupervisionAlertSparkline
+                                  hostName={item.hostName}
+                                  serviceName={item.serviceName}
+                                  queueItemId={item.queueItemId}
+                                  label={item.serviceName}
+                                />
+                              ) : null}
+                            </td>
+                          )}
                           <td className={styles.whenCell}>
                             <time
                               dateTime={whenRaw || undefined}
@@ -1204,22 +1209,25 @@ export default function SupervisionOpsQueue({
                                 className={`${styles.followCell} ${item.intervention.status === "waiting" ? styles.followWaiting : ""}`}
                                 title={item.intervention.lastEntry || undefined}
                               >
-                                <span className={styles.followNumber}>
-                                  #{item.intervention.number}
-                                </span>
                                 {item.intervention.status === "waiting" ? (
                                   <span className={styles.followTag}>{n2.followWaiting}</span>
                                 ) : null}
-                                {item.intervention.entryCount > 0 ? (
-                                  <span className={styles.followStat}>
-                                    <Icon icon="mdi:note-text-outline" aria-hidden />
-                                    {item.intervention.entryCount}
-                                  </span>
-                                ) : null}
+                                <span className={styles.followStat}>
+                                  {interpolate(
+                                    (item.intervention.entryCount || 0) > 1
+                                      ? n2.followNotes || "{count} notes"
+                                      : n2.followNote || "{count} note",
+                                    { count: String(item.intervention.entryCount || 0) },
+                                  )}
+                                </span>
                                 {item.intervention.openFollowups > 0 ? (
                                   <span className={styles.followStat}>
-                                    <Icon icon="mdi:arrow-right-bold-box-outline" aria-hidden />
-                                    {item.intervention.openFollowups}
+                                    {interpolate(
+                                      item.intervention.openFollowups > 1
+                                        ? n2.followSuites || "{count} suites"
+                                        : n2.followSuite || "{count} suite",
+                                      { count: String(item.intervention.openFollowups) },
+                                    )}
                                   </span>
                                 ) : null}
                               </span>
@@ -1269,6 +1277,19 @@ export default function SupervisionOpsQueue({
                                       />
                                       {primary.label}
                                     </button>
+                                  ) : null}
+                                  {primary?.kind === "note" && onFollowup ? (
+                                    <SmartTooltip content={n2.primary?.followupHint}>
+                                      <button
+                                        type="button"
+                                        className={styles.primaryAction}
+                                        disabled={busy}
+                                        onClick={() => onFollowup(item)}
+                                      >
+                                        <Icon icon="mdi:arrow-right-bold-box-outline" aria-hidden />
+                                        {n2.primary?.followup || "Suite"}
+                                      </button>
+                                    </SmartTooltip>
                                   ) : null}
                                   {item.isTest ? null : (
                                     <button

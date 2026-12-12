@@ -1,9 +1,10 @@
 /**
  * Vues de l'onglet « Alertes » du centre de supervision.
  *
- *  - À prendre : l'outil alerte et personne n'intervient.
+ *  - Toutes (vue par défaut) : une seule liste, les alertes à prendre en tête.
+ *  - À prendre : l'outil alerte et personne n'intervient (compteur de l'onglet).
  *  - En cours : une intervention est ouverte (l'alerte peut être en observation).
- *  - Les miennes : interventions dont je suis l'intervenant.
+ *  - Les miennes : interventions dont je suis l'intervenant (filtre de la barre).
  *
  * Les échéances de contrats / licences ne sont pas des pannes : elles n'apparaissent pas ici.
  */
@@ -31,6 +32,7 @@ export function isHandledBy(item, userId) {
 export function rootMatchesView(item, view, userId) {
   if (isDeadlineItem(item)) return false;
   const wf = workflowOf(item);
+  if (view === "all") return true;
   if (view === "todo") return wf === "open";
   if (view === "in_progress") return wf === "acked";
   if (view === "mine") return isHandledBy(item, userId);

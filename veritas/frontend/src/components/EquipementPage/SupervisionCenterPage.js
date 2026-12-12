@@ -117,7 +117,11 @@ export default function MonitoringCenterPage({
   const [opsSearchQuery, setOpsSearchQuery] = useState(
     () => consumeSupervisionFocus()?.query || "",
   );
-  const [triageView, setTriageView] = useState("todo");
+  // Une seule liste (les alertes à prendre en tête) ; « Les miennes » la restreint.
+  const [mineOnly, setMineOnly] = useState(false);
+  const triageView = mineOnly ? "mine" : "all";
+  // « Noter » sur une ligne : le panneau s’ouvre, curseur dans la note.
+  const [focusNoteKey, setFocusNoteKey] = useState(0);
   const [selectedItemId, setSelectedItemId] = useState(null);
   const [maintenanceOpen, setMaintenanceOpen] = useState(false);
   // Onglet Historique ouvert depuis « Historique de cette alerte » : recherche pré-remplie.
@@ -706,6 +710,12 @@ export default function MonitoringCenterPage({
     [applyAlertResult, pageCopy.ops?.toasts, wcopy.toasts],
   );
   const handleAckAlert = useCallback((item) => takeAlert(item), [takeAlert]);
+  const handleNoteFromRow = useCallback((item) => {
+    if (!item?.id) return;
+    setMaintenanceOpen(false);
+    setSelectedItemId(item.id);
+    setFocusNoteKey((key) => key + 1);
+  }, []);
   /** « Créer une suite… » : prend l'alerte si besoin, puis ouvre le formulaire de suite. */
   const handleFollowupFromMenu = useCallback(
     async (item) => {
@@ -1215,6 +1225,51 @@ export default function MonitoringCenterPage({
     </div>
   );
 
+  // Onglets du centre, en tête de la barre de chaque vue (dans la carte).
+  const tabsNode = (
+    <div
+      className={`${wstyles.mainTabs} ${wstyles.mainTabsCompact}`}
+      role="tablist"
+      aria-label={wcopy.tabs?.aria}
+      data-guide="supervision-tabs"
+    >
+      {[
+        {
+          id: "operations",
+          label: wcopy.tabs?.alerts,
+          count: viewCounts.todo,
+          alert: viewCounts.todo > 0,
+        },
+        {
+          id: "followups",
+          label: wcopy.tabs?.followups,
+          count: followupCounts.open,
+          alert: followupCounts.overdue > 0,
+        },
+        { id: "history", label: wcopy.tabs?.history, count: null },
+      ].map((tab) => (
+        <button
+          key={tab.id}
+          type="button"
+          role="tab"
+          aria-selected={activeTab === tab.id}
+          className={`${wstyles.mainTab} ${activeTab === tab.id ? wstyles.mainTabActive : ""}`}
+          onClick={() => {
+            if (tab.id === "history") setHistoryQuery("");
+            setActiveTab(tab.id);
+          }}
+        >
+          {tab.label}
+          {tab.count != null ? (
+            <span className={`${wstyles.tabCount} ${tab.alert ? wstyles.tabCountAlert : ""}`}>
+              {tab.count}
+            </span>
+          ) : null}
+        </button>
+      ))}
+    </div>
+  );
+
   // Premier chargement : la vraie page s'affiche, seules les lignes de la file sont en skeleton.
   const showBootLoader = loading && !queueLoadedRef.current;
   return (
@@ -1228,53 +1283,6 @@ export default function MonitoringCenterPage({
             <div
               className={`${layout.shell} ${layout.shellWide} ${layout.shellFull} ${styles.contentShell}`}
             >
-              {!error ? (
-                <div className={styles.workflowTabsRow}>
-                  <div
-                    className={wstyles.mainTabs}
-                    role="tablist"
-                    aria-label={wcopy.tabs?.aria}
-                    data-guide="supervision-tabs"
-                  >
-                    {[
-                      {
-                        id: "operations",
-                        label: wcopy.tabs?.alerts,
-                        count: viewCounts.todo,
-                        alert: viewCounts.todo > 0,
-                      },
-                      {
-                        id: "followups",
-                        label: wcopy.tabs?.followups,
-                        count: followupCounts.open,
-                        alert: followupCounts.overdue > 0,
-                      },
-                      { id: "history", label: wcopy.tabs?.history, count: null },
-                    ].map((tab) => (
-                      <button
-                        key={tab.id}
-                        type="button"
-                        role="tab"
-                        aria-selected={activeTab === tab.id}
-                        className={`${wstyles.mainTab} ${activeTab === tab.id ? wstyles.mainTabActive : ""}`}
-                        onClick={() => {
-                          if (tab.id === "history") setHistoryQuery("");
-                          setActiveTab(tab.id);
-                        }}
-                      >
-                        {tab.label}
-                        {tab.count != null ? (
-                          <span
-                            className={`${wstyles.tabCount} ${tab.alert ? wstyles.tabCountAlert : ""}`}
-                          >
-                            {tab.count}
-                          </span>
-                        ) : null}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              ) : null}
               {activeTab === "operations" && !error ? (
                 <div
                   className={`${dashStyles.dashboard} ${styles.dashboard}`}
@@ -1293,7 +1301,10 @@ export default function MonitoringCenterPage({
                           severityFilter={opsSeverityFilter}
                           view={triageView}
                           viewCounts={viewCounts}
-                          onView={setTriageView}
+                          mineOnly={mineOnly}
+                          onToggleMine={() => setMineOnly((value) => !value)}
+                          leading={tabsNode}
+                          compact={Boolean(sidePanel)}
                           maintenanceCount={exclusions.length + mutedClients.length}
                           maintenanceOpen={sidePanel === "maintenance"}
                           onToggleMaintenance={() => {
@@ -1315,6 +1326,7 @@ export default function MonitoringCenterPage({
                           onOpenItem={handleOpenQueueItem}
                           onOpenTicket={handleOpenLinkedTicket}
                           onAck={handleAckAlert}
+                          onNote={handleNoteFromRow}
                           onFollowup={handleFollowupFromMenu}
                           onMaintenance={(item) => setMaintenanceItem(item)}
                           onOpenHistory={openHistoryDrawer}
@@ -1345,6 +1357,7 @@ export default function MonitoringCenterPage({
                             handlers={detailHandlers}
                             refreshKey={workflowRefreshKey}
                             openFollowupForm={openFollowupKey}
+                            focusNote={focusNoteKey}
                             onClose={() => setSelectedItemId(null)}
                           />
                         ) : sidePanel === "maintenance" ? (
@@ -1370,6 +1383,7 @@ export default function MonitoringCenterPage({
                   data-guide="supervision-followups"
                 >
                   <SupervisionFollowupsTab
+                    leading={tabsNode}
                     copy={wcopy}
                     localeTag={localeTag}
                     refreshKey={workflowRefreshKey}
@@ -1386,6 +1400,7 @@ export default function MonitoringCenterPage({
                   data-guide="supervision-history"
                 >
                   <SupervisionHistoryTab
+                    leading={tabsNode}
                     copy={wcopy}
                     localeTag={localeTag}
                     currentUserId={currentUserId}

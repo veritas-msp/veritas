@@ -4,6 +4,7 @@ import {
   detectNewArrivals,
   filterByView,
   formatAge,
+  isDeadlineItem,
   isHandledBy,
   rootMatchesView,
   syncFreshness,
@@ -71,6 +72,11 @@ describe("supervision views", () => {
     expect(filterByView(all, all, "todo", ME).map((item) => item.id)).toEqual(["1"]);
   });
 
+  it("shows every live alert in one list, without contract deadlines", () => {
+    const ids = filterByView(all, all, "all", ME).map((item) => item.id);
+    expect(ids).toEqual(all.filter((item) => !isDeadlineItem(item)).map((item) => item.id));
+  });
+
   it("formats ages briefly", () => {
     expect(formatAge(null)).toBe("—");
     expect(formatAge(0)).toBe("1 min");
@@ -120,11 +126,11 @@ describe("alert actions", () => {
   const mkMine = { ...mine, id: "mk:1:eq:cpu", queueItemId: "mk:1:eq:cpu" };
   const mkLinked = { ...mkMine, workflowStatus: "linked", linkedTicketId: "t1" };
 
-  it("offers to take an open alert, then its log once taken", () => {
+  it("offers to take an open alert, then to write a note once taken", () => {
     expect(primaryAction(open, n2)?.kind).toBe("take");
     expect(primaryAction(mkOpen, n2)?.kind).toBe("take");
-    expect(primaryAction(mkMine, n2)?.kind).toBe("journal");
-    expect(primaryAction(mkLinked, n2)?.kind).toBe("journal");
+    expect(primaryAction(mkMine, n2)?.kind).toBe("note");
+    expect(primaryAction(mkLinked, n2)?.kind).toBe("note");
     expect(primaryAction(child, n2)).toBeNull();
   });
 

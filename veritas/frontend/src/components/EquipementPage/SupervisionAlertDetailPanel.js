@@ -52,6 +52,7 @@ export default function SupervisionAlertDetailPanel({
   handlers = {},
   refreshKey = 0,
   openFollowupForm = 0,
+  focusNote = 0,
   onClose,
 }) {
   const d = n2.detail || {};
@@ -122,6 +123,21 @@ export default function SupervisionAlertDetailPanel({
         <p className={styles.muted}>{w?.intervention?.takeHint}</p>
       ) : null}
 
+      {interventionId && w ? (
+        <SupervisionInterventionSection
+          interventionId={interventionId}
+          copy={w}
+          localeTag={localeTag}
+          currentUserId={currentUserId}
+          refreshKey={refreshKey}
+          openFollowupForm={openFollowupForm}
+          focusNote={focusNote}
+          onCreateFollowup={(payload, detail) => handlers.onCreateFollowup?.(payload, item, detail)}
+          onOpenTicket={handlers.onOpenFollowupTicket}
+          onChanged={handlers.onInterventionChanged}
+        />
+      ) : null}
+
       <dl className={styles.facts}>
         <Fact label={d.status}>
           {w?.alertState?.[life] || d[`status_${wf}`] || wf}
@@ -179,20 +195,6 @@ export default function SupervisionAlertDetailPanel({
             : null}
         </Fact>
       </dl>
-
-      {interventionId && w ? (
-        <SupervisionInterventionSection
-          interventionId={interventionId}
-          copy={w}
-          localeTag={localeTag}
-          currentUserId={currentUserId}
-          refreshKey={refreshKey}
-          openFollowupForm={openFollowupForm}
-          onCreateFollowup={(payload, detail) => handlers.onCreateFollowup?.(payload, item, detail)}
-          onOpenTicket={handlers.onOpenFollowupTicket}
-          onChanged={handlers.onInterventionChanged}
-        />
-      ) : null}
 
       {item.pluginOutput ? (
         <section className={styles.section}>

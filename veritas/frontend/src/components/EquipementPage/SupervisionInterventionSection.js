@@ -9,7 +9,10 @@ import {
   updateSupervisionIntervention,
 } from "../../api/supervisionAlerts";
 import { interpolate } from "../../i18n/translate";
-import SupervisionFollowupForm, { FOLLOWUP_KIND_ICONS } from "./SupervisionFollowupForm";
+import SupervisionFollowupForm, {
+  FOLLOWUP_KIND_ICONS,
+  FOLLOWUP_KINDS,
+} from "./SupervisionFollowupForm";
 import { initials } from "./supervisionAlertActions";
 import styles from "./SupervisionIntervention.module.css";
 
@@ -125,6 +128,8 @@ export default function SupervisionInterventionSection({
   currentUserId,
   refreshKey = 0,
   openFollowupForm = 0,
+  /** Change à chaque « Noter » sur la ligne : curseur dans la note. */
+  focusNote = 0,
   onCreateFollowup,
   onOpenTicket,
   onChanged,
@@ -136,11 +141,12 @@ export default function SupervisionInterventionSection({
   const [busy, setBusy] = useState(false);
   const [note, setNote] = useState("");
   const [minutes, setMinutes] = useState("");
-  const [entryKind, setEntryKind] = useState("action");
   const [waitOpen, setWaitOpen] = useState(false);
   const [waitReason, setWaitReason] = useState("");
   const [form, setForm] = useState(null);
   const loadedFor = useRef(null);
+  const noteRef = useRef(null);
+  const followupRef = useRef(null);
 
   const load = useCallback(
     async (signal) => {
@@ -168,8 +174,21 @@ export default function SupervisionInterventionSection({
 
   // « Créer une suite… » depuis le menu de la ligne : le formulaire s'ouvre directement.
   useEffect(() => {
-    if (openFollowupForm) setForm({ kind: "task", dueInHours: 24 });
+    if (!openFollowupForm) return;
+    setForm(null);
+    // Le panneau vient de s'ouvrir : on montre les choix de suite.
+    requestAnimationFrame(() =>
+      followupRef.current?.scrollIntoView({ block: "nearest", behavior: "smooth" }),
+    );
   }, [openFollowupForm]);
+
+  useEffect(() => {
+    if (!focusNote || !detail) return;
+    requestAnimationFrame(() => {
+      noteRef.current?.scrollIntoView({ block: "nearest", behavior: "smooth" });
+      noteRef.current?.focus();
+    });
+  }, [focusNote, detail]);
 
   const run = async (fn, successMsg) => {
     setBusy(true);
@@ -214,7 +233,7 @@ export default function SupervisionInterventionSection({
         addSupervisionInterventionEntry(intervention.id, {
           body: note.trim(),
           minutes: mins,
-          kind: entryKind,
+          kind: mins > 0 ? "action" : "note",
         }),
       copy.toasts?.entryAdded,
     );
@@ -242,6 +261,8 @@ export default function SupervisionInterventionSection({
   const closeFollowup = (followup, nextStatus = "done") =>
     run(() => updateSupervisionFollowup(followup.id, { status: nextStatus }), f.closed);
 
+  const startFollowup = (kind) => setForm({ kind, dueInHours: kind === "watch" ? 72 : 24 });
+
   return (
     <>
       <section className={`${styles.section} ${styles.interventionCard}`}>
@@ -253,26 +274,31 @@ export default function SupervisionInterventionSection({
             {w.status?.[status] || status}
           </span>
         </div>
-        <dl className={styles.facts}>
-          <dt>{w.assignee}</dt>
-          <dd>
-            {intervention.assigneeName ? (
-              <span className={styles.owner}>
-                <span className={styles.avatar} aria-hidden>
-                  {initials(intervention.assigneeName)}
-                </span>
-                {intervention.assigneeName}
+        <p className={styles.interventionMeta}>
+          {intervention.assigneeName ? (
+            <span className={styles.owner}>
+              <span className={styles.avatar} aria-hidden>
+                {initials(intervention.assigneeName)}
               </span>
-            ) : (
-              w.noAssignee
-            )}
-          </dd>
-          <dt>{w.timeSpent}</dt>
-          <dd>{formatMinutes(intervention.minutesSpent)}</dd>
-        </dl>
-        <p className={styles.hint}>
-          {status === "waiting" ? w.waitingHint : status === "open" ? w.autoCloseHint : null}
+              {intervention.assigneeName}
+            </span>
+          ) : (
+            <span>{w.noAssignee}</span>
+          )}
+          {intervention.minutesSpent > 0 ? (
+            <span>
+              <Icon icon="mdi:clock-outline" aria-hidden />
+              {formatMinutes(intervention.minutesSpent)}
+            </span>
+          ) : null}
         </p>
+        {status === "waiting" ? <p className={styles.hint}>{w.waitingHint}</p> : null}
+        {status === "waiting" && intervention.waitingReason ? (
+          <p className={styles.waitingReason}>
+            <Icon icon="mdi:timer-sand" aria-hidden />
+            {intervention.waitingReason}
+          </p>
+        ) : null}
         {waitOpen ? (
           <form
             className={styles.inlineForm}
@@ -315,6 +341,7 @@ export default function SupervisionInterventionSection({
                 type="button"
                 className={styles.btnGhost}
                 disabled={busy}
+                title={w.waitHint}
                 onClick={() => setWaitOpen(true)}
               >
                 <Icon icon="mdi:pause-circle-outline" aria-hidden />
@@ -332,18 +359,7 @@ export default function SupervisionInterventionSection({
                 {w.resume}
               </button>
             ) : null}
-            {status !== "closed" ? (
-              <button
-                type="button"
-                className={styles.btnGhost}
-                disabled={busy || activeAlerts > 0}
-                title={activeAlerts > 0 ? w.closeBlocked : undefined}
-                onClick={() => patch({ status: "closed" })}
-              >
-                <Icon icon="mdi:check-circle-outline" aria-hidden />
-                {w.close}
-              </button>
-            ) : (
+            {status === "closed" ? (
               <button
                 type="button"
                 className={styles.btnGhost}
@@ -353,15 +369,19 @@ export default function SupervisionInterventionSection({
                 <Icon icon="mdi:restore" aria-hidden />
                 {w.reopen}
               </button>
-            )}
+            ) : activeAlerts === 0 ? (
+              <button
+                type="button"
+                className={styles.btnGhost}
+                disabled={busy}
+                onClick={() => patch({ status: "closed" })}
+              >
+                <Icon icon="mdi:check-circle-outline" aria-hidden />
+                {w.close}
+              </button>
+            ) : null}
           </div>
         )}
-        {status === "waiting" && intervention.waitingReason ? (
-          <p className={styles.waitingReason}>
-            <Icon icon="mdi:timer-sand" aria-hidden />
-            {intervention.waitingReason}
-          </p>
-        ) : null}
         {alerts.length > 1 || alerts.some((a) => a.status === "closed") ? (
           <>
             <h4 className={styles.subTitle}>{w.alerts}</h4>
@@ -381,20 +401,48 @@ export default function SupervisionInterventionSection({
         ) : null}
       </section>
 
-      <section className={styles.section}>
-        <div className={styles.sectionHead}>
-          <h3>{f.title}</h3>
-          {!form ? (
-            <button
-              type="button"
-              className={styles.linkBtn}
-              onClick={() => setForm({ kind: "task", dueInHours: 24 })}
-            >
-              <Icon icon="mdi:plus" aria-hidden />
-              {f.add}
-            </button>
-          ) : null}
-        </div>
+      {status !== "closed" ? (
+        <section className={styles.section}>
+          <h3>{w.noteTitle || w.journal}</h3>
+          <form className={styles.entryForm} onSubmit={addEntry}>
+            <textarea
+              ref={noteRef}
+              rows={3}
+              value={note}
+              placeholder={w.notePlaceholder}
+              onChange={(e) => setNote(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) addEntry(e);
+              }}
+            />
+            <div className={styles.entryControls}>
+              <label className={styles.minutes} title={w.minutesLabel}>
+                <Icon icon="mdi:clock-outline" aria-hidden />
+                <input
+                  type="number"
+                  min="0"
+                  step="5"
+                  value={minutes}
+                  placeholder="0"
+                  aria-label={w.minutesLabel}
+                  onChange={(e) => setMinutes(e.target.value)}
+                />
+                <span>{w.minutes}</span>
+              </label>
+              <button
+                type="submit"
+                className={styles.btnPrimary}
+                disabled={busy || (!note.trim() && !(Number(minutes) > 0))}
+              >
+                {w.add}
+              </button>
+            </div>
+          </form>
+        </section>
+      ) : null}
+
+      <section className={styles.section} ref={followupRef}>
+        <h3>{f.nextTitle || f.title}</h3>
         {form ? (
           <SupervisionFollowupForm
             key={form.playbookKey || form.kind}
@@ -404,32 +452,55 @@ export default function SupervisionInterventionSection({
             onSubmit={submitFollowup}
             onCancel={() => setForm(null)}
           />
-        ) : suggestions.length ? (
-          <div className={styles.suggestions}>
-            <span className={styles.suggestionsLabel}>{f.suggestions}</span>
-            {suggestions.map((s) => (
-              <button
-                key={s.key}
-                type="button"
-                className={styles.suggestion}
-                title={s.description || s.title}
-                onClick={() =>
-                  setForm({
-                    kind: s.kind,
-                    title: s.title,
-                    description: s.description,
-                    dueInHours: s.dueInHours,
-                    playbookKey: s.key,
-                    alertId: s.alertId,
-                  })
-                }
-              >
-                <Icon icon={FOLLOWUP_KIND_ICONS[s.kind]} aria-hidden />
-                {s.title}
-              </button>
-            ))}
-          </div>
-        ) : null}
+        ) : (
+          <>
+            {suggestions.length ? (
+              <div className={styles.suggestions}>
+                <span className={styles.suggestionsLabel}>{f.suggestions}</span>
+                {suggestions.map((s) => (
+                  <button
+                    key={s.key}
+                    type="button"
+                    className={styles.suggestion}
+                    title={s.description || s.title}
+                    onClick={() =>
+                      setForm({
+                        kind: s.kind,
+                        title: s.title,
+                        description: s.description,
+                        dueInHours: s.dueInHours,
+                        playbookKey: s.key,
+                        alertId: s.alertId,
+                      })
+                    }
+                  >
+                    <Icon icon={FOLLOWUP_KIND_ICONS[s.kind]} aria-hidden />
+                    {s.title}
+                  </button>
+                ))}
+              </div>
+            ) : null}
+            <div className={styles.kindGrid}>
+              {FOLLOWUP_KINDS.map((k) => (
+                <button
+                  key={k}
+                  type="button"
+                  className={styles.kindTile}
+                  title={f.kindHints?.[k]}
+                  onClick={() => startFollowup(k)}
+                >
+                  <span className={`${styles.kindIcon} ${styles[`kind_${k}`] || ""}`} aria-hidden>
+                    <Icon icon={FOLLOWUP_KIND_ICONS[k]} />
+                  </span>
+                  <span className={styles.kindTileText}>
+                    <strong>{f.kinds?.[k]}</strong>
+                    <span>{f.kindHints?.[k]}</span>
+                  </span>
+                </button>
+              ))}
+            </div>
+          </>
+        )}
         {followups.length ? (
           <ul className={styles.followupList}>
             {followups.map((followup) => (
@@ -445,59 +516,11 @@ export default function SupervisionInterventionSection({
               />
             ))}
           </ul>
-        ) : !form && !suggestions.length ? (
-          <p className={styles.muted}>{f.empty}</p>
         ) : null}
       </section>
 
       <section className={styles.section}>
         <h3>{w.journal}</h3>
-        {status !== "closed" ? (
-          <form className={styles.entryForm} onSubmit={addEntry}>
-            <textarea
-              rows={2}
-              value={note}
-              placeholder={w.notePlaceholder}
-              onChange={(e) => setNote(e.target.value)}
-              onKeyDown={(e) => {
-                if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) addEntry(e);
-              }}
-            />
-            <div className={styles.entryControls}>
-              <div className={styles.segmented}>
-                {["action", "note"].map((k) => (
-                  <button
-                    key={k}
-                    type="button"
-                    className={`${styles.segment} ${entryKind === k ? styles.segmentActive : ""}`}
-                    onClick={() => setEntryKind(k)}
-                  >
-                    {k === "action" ? w.kindAction : w.kindNote}
-                  </button>
-                ))}
-              </div>
-              <label className={styles.minutes} title={w.minutesLabel}>
-                <Icon icon="mdi:clock-outline" aria-hidden />
-                <input
-                  type="number"
-                  min="0"
-                  step="5"
-                  value={minutes}
-                  aria-label={w.minutesLabel}
-                  onChange={(e) => setMinutes(e.target.value)}
-                />
-                <span>{w.minutes}</span>
-              </label>
-              <button
-                type="submit"
-                className={styles.btnPrimary}
-                disabled={busy || (!note.trim() && !(Number(minutes) > 0))}
-              >
-                {w.add}
-              </button>
-            </div>
-          </form>
-        ) : null}
         {entries.length ? (
           <ol className={styles.timeline}>
             {[...entries].reverse().map((entry) => (
