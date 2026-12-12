@@ -93,6 +93,10 @@ import supervisionParkSnapshotsRouter from "./routes/supervision/parkSnapshots.j
 import checkmkRouter from "./routes/integrations/checkmk.js";
 import proxmoxRouter from "./routes/integrations/proxmox/index.js";
 import { startProxmoxSyncPoller, stopProxmoxSyncPoller } from "./services/proxmoxSyncPoller.js";
+import {
+  startIntegrationAlertsPoller,
+  stopIntegrationAlertsPoller,
+} from "./services/integrationAlertsPoller.js";
 import virtRouter from "./routes/integrations/virt/index.js";
 import { startVirtSyncPoller, stopVirtSyncPoller } from "./services/virtSyncPoller.js";
 import hycuRouter from "./routes/integrations/hycu.js";
@@ -549,6 +553,7 @@ const server = app.listen(PORT, "0.0.0.0", () => {
   }
   try {
     startProxmoxSyncPoller();
+    startIntegrationAlertsPoller();
   } catch (err) {
     console.error("[proxmox-sync] Failed to start:", err?.message || err);
   }
@@ -584,6 +589,7 @@ async function shutdown(signal) {
     stopNotificationSoonPoller,
     stopMonitoringAlertPoller,
     stopProxmoxSyncPoller,
+    stopIntegrationAlertsPoller,
     stopVirtSyncPoller,
     stopBackupScheduler,
   ]) {

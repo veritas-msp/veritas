@@ -51,9 +51,17 @@ const CRITERION_LABEL_BY_KEY = new Map(SUPERVISION_ALERT_CRITERIA.map((c) => [c.
 /** An integration alert not seen by its sync for this long is shown as stale. */
 const INTEGRATION_STALE_MS = 2 * 60 * 60 * 1000;
 
+/** Préfixes des alertes tenues par une synchro d'intégration (Proxmox, virtualisation, sources tierces). */
+export const INTEGRATION_QUEUE_PREFIXES = ["pve:", "virt:", "bd:", "hycu:", "unifi:", "mib:", "ovh:"];
+
+export function isIntegrationQueueItemId(queueItemId) {
+  const id = String(queueItemId || "");
+  return INTEGRATION_QUEUE_PREFIXES.some((prefix) => id.startsWith(prefix));
+}
+
 export function isMonitoringQueueItemId(queueItemId) {
   const id = String(queueItemId || "");
-  return id.startsWith("mk:") || id.startsWith("pve:") || id.startsWith("virt:");
+  return id.startsWith("mk:") || isIntegrationQueueItemId(id);
 }
 
 function msSince(value) {
@@ -537,10 +545,13 @@ export async function enrichSupervisionAlertsLiveContext(alerts = []) {
     // Proxmox / Hyper-V / AWS / Azure alerts are refreshed by their own sync (every
     // 30 min by default), not by Checkmk: stale when that sync has not seen them for 2 h.
     const qid = String(alert.queueItemId || "");
-    const integrationAlert = qid.startsWith("pve:") || qid.startsWith("virt:");
+    const integrationAlert = isIntegrationQueueItemId(qid);
     const stale = integrationAlert
       ? !alert.lastSeenAt ||
-        Date.now() - new Date(alert.lastSeenAt).getTime() > INTEGRATION_STALE_MS
+        Date.now() - new Date(alert.lastSeenAt).getTime() >
+          (Number(alert.meta?.staleAfterMinutes) > 0
+            ? Number(alert.meta.staleAfterMinutes) * 60 * 1000
+            : INTEGRATION_STALE_MS)
       : lastSyncedAt
         ? isCheckmkSyncStale(lastSyncedAt, mkSettings?.staleAfterMs)
         : true;

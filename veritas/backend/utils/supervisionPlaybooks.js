@@ -170,8 +170,97 @@ export function suggestFollowupsForAlert(alert = {}) {
     ]);
   }
 
+  // Sources tierces (Bitdefender, UniFi, Mailinblack, OVH) : critères posés par
+  // utils/integrationAlerts/*.
+  if (criterion === "antivirus_threat") {
+    add([
+      {
+        key: "av_isolate_scan",
+        kind: "task",
+        title: `Isoler et analyser - ${ctx.equipment}`,
+        description:
+          "Isoler le poste du réseau si besoin, lancer une analyse complète depuis GravityZone, " +
+          "vérifier la quarantaine et l'origine de la menace.\n" +
+          (ctx.output ? `Remontée : ${ctx.output}` : ""),
+        dueInHours: 2,
+      },
+      {
+        key: "av_client",
+        kind: "client_ticket",
+        title: `Prévenir le client : menace sur ${ctx.equipment}`,
+        description: "",
+        dueInHours: null,
+      },
+    ]);
+  } else if (criterion === "antivirus_outdated" || criterion === "antivirus_offline") {
+    add([
+      {
+        key: "av_agent_check",
+        kind: "task",
+        title: `Remettre à jour l'agent Bitdefender - ${ctx.equipment}`,
+        description:
+          "Vérifier que le poste est allumé et joignable, forcer la mise à jour des signatures " +
+          "ou réinstaller l'agent.",
+        dueInHours: 24,
+      },
+      {
+        key: "av_watch",
+        kind: "watch",
+        title: `Vérifier la remontée GravityZone - ${ctx.equipment}`,
+        description: "",
+        dueInHours: 24,
+      },
+    ]);
+  } else if (criterion === "license_expiring" || criterion === "license_overuse") {
+    add([
+      {
+        key: "license_quote",
+        kind: "quote",
+        title:
+          criterion === "license_overuse"
+            ? `Devis licences supplémentaires - ${ctx.equipment}`
+            : `Devis renouvellement de licence - ${ctx.equipment}`,
+        description:
+          `${ctx.client ? `Client : ${ctx.client}\n` : ""}` +
+          `${ctx.service}\n${ctx.output}`.trim(),
+        dueInHours: 72,
+      },
+    ]);
+  } else if (criterion === "domain_expiring") {
+    add([
+      {
+        key: "domain_renew",
+        kind: "task",
+        title: `Renouveler le domaine ${ctx.equipment}`,
+        description:
+          "Renouveler le domaine chez OVH (ou activer le renouvellement automatique) et " +
+          `vérifier le moyen de paiement.\n${ctx.output}`,
+        dueInHours: 48,
+      },
+      {
+        key: "domain_quote",
+        kind: "quote",
+        title: `Devis renouvellement du domaine ${ctx.equipment}`,
+        description: `${ctx.client ? `Client : ${ctx.client}\n` : ""}${ctx.output}`,
+        dueInHours: 72,
+      },
+    ]);
+  } else if (criterion === "antispam_down") {
+    add([
+      {
+        key: "antispam_check",
+        kind: "task",
+        title: `Rétablir la protection Mailinblack - ${ctx.equipment}`,
+        description: `Vérifier le contrat et la configuration MX du client.\n${ctx.output}`,
+        dueInHours: 4,
+      },
+    ]);
+  }
+
   const hostDown =
-    ctx.meta.serviceKey === "__host_down__" || /host\s*down/i.test(ctx.haystack || "");
+    ctx.meta.serviceKey === "__host_down__" ||
+    criterion === "device_offline" ||
+    /host\s*down/i.test(ctx.haystack || "");
   if (hostDown) {
     add([
       {
