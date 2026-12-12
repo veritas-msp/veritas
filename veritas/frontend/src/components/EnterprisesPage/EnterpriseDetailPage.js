@@ -156,6 +156,7 @@ import {
 import styles from "./EnterpriseDetailPage.module.css";
 import equipStyles from "../EquipementPage/EquipmentPage.module.css";
 import { useContractModuleOptions } from "../../hooks/useContractModuleOptions";
+import SmartTooltip from "../SmartTooltip";
 import {
   formatClientSlaRows,
   parseClientSla,
@@ -6995,12 +6996,15 @@ export default function ClientDetailPage({ onNavigate, clientData }) {
                             <ul className={styles.sidebarContractIconRow}>
                               {activeContractModules.map((mod) => (
                                 <li key={mod.moduleKey}>
-                                  <span
+                                  <SmartTooltip
+                                    content={mod.label}
                                     className={styles.sidebarContractIconChip}
+                                    data-tooltip-position="top"
                                     aria-label={mod.label}
+                                    tabIndex={0}
                                   >
                                     <Icon icon={mod.icon || "mdi:puzzle-outline"} aria-hidden />
-                                  </span>
+                                  </SmartTooltip>
                                 </li>
                               ))}
                             </ul>

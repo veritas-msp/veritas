@@ -7,6 +7,7 @@ import SortableHeader from "../Misc/SortableHeader/SortableHeader";
 import styles from "./EnterprisesPage.module.css";
 import { UiKitEmptyState, UiKitScrollFadeShell, uiKitLayoutsStyles as kit } from "../UiKit";
 import { Icon } from "@iconify/react";
+import SmartTooltip from "../SmartTooltip";
 import StatusDot from "../shared/StatusDot/StatusDot";
 import ClientModal from "../AdminPage/ClientSkeleton/ClientModal";
 import TicketColumnsModal from "../TicketPage/TicketColumnsModal";
@@ -1268,7 +1269,41 @@ export default function EnterprisesPage({ onNavigate, pageParams, onPageParamsCo
                                               return (
                                                 <td key={columnId} className={styles.colModules}>
                                                   {activeModules.length > 0 ? (
-                                                    <div className={styles.tableModules}>
+                                                    <SmartTooltip
+                                                      as="div"
+                                                      className={styles.tableModules}
+                                                      tooltipClassName={styles.modulesTooltip}
+                                                      data-tooltip-position="top-start"
+                                                      content={
+                                                        <div className={styles.modulesTooltipBody}>
+                                                          <span
+                                                            className={styles.modulesTooltipTitle}
+                                                          >
+                                                            {copy.export?.headers
+                                                              ?.contractOptions || "Options"}{" "}
+                                                            ({activeModules.length})
+                                                          </span>
+                                                          <ul className={styles.modulesTooltipList}>
+                                                            {activeModules.map((key) => (
+                                                              <li key={key}>
+                                                                <Icon
+                                                                  icon={
+                                                                    contractModules.find(
+                                                                      (mod) =>
+                                                                        mod.moduleKey === key,
+                                                                    )?.icon || "mdi:puzzle-outline"
+                                                                  }
+                                                                  aria-hidden
+                                                                />
+                                                                <span>
+                                                                  {resolveModuleLabel(key)}
+                                                                </span>
+                                                              </li>
+                                                            ))}
+                                                          </ul>
+                                                        </div>
+                                                      }
+                                                    >
                                                       {visibleModules.map((key) => (
                                                         <span
                                                           key={key}
@@ -1284,7 +1319,7 @@ export default function EnterprisesPage({ onNavigate, pageParams, onPageParamsCo
                                                           +{hiddenCount}
                                                         </span>
                                                       ) : null}
-                                                    </div>
+                                                    </SmartTooltip>
                                                   ) : (
                                                     <span className={styles.moduleTag}>
                                                       {copy.noModuleOptions}
