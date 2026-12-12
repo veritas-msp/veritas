@@ -1168,3 +1168,31 @@
 .loadMore {
   align-self: center;
 }
+
+/* Historique : lignes en fondu échelonné, détail déplié qui glisse en place. */
+.rowFade > td {
+  animation: supervisionHistoryRowFade 0.3s ease-out both;
+  animation-delay: calc(var(--row-i, 0) * 24ms);
+}
+
+.expand > td {
+  animation: supervisionHistoryRowFade 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes supervisionHistoryRowFade {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rowFade > td,
+  .expand > td {
+    animation: none !important;
+  }
+}

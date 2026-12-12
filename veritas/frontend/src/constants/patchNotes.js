@@ -5,6 +5,14 @@
  */
 export const PATCH_NOTES = [
   {
+    version: "2.1.12",
+    date: "2026-12-12",
+    highlights: [
+      "Centre de supervision : plus de saut visuel en passant d’Alertes à Historique, les deux onglets ont désormais les mêmes marges.",
+      "Animations : fondu au changement d’onglet, lignes d’alertes et d’historique qui apparaissent en cascade, sections du volet en léger décalage et détail de l’historique qui glisse en place. Elles sont désactivées si le système demande de réduire les mouvements.",
+    ],
+  },
+  {
     version: "2.1.11",
     date: "2026-12-12",
     highlights: [

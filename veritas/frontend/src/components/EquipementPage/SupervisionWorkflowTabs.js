@@ -111,13 +111,14 @@ export function SupervisionHistoryTab({
             </tr>
           </thead>
           <tbody>
-            {alerts.map((alert) => {
+            {alerts.map((alert, index) => {
               const isOpen = openId === alert.id;
               const it = alert.intervention;
               return (
                 <Fragment key={alert.id}>
                   <tr
-                    className={`${styles.rowClickable} ${isOpen ? styles.rowOpen : ""}`}
+                    style={{ "--row-i": Math.min(index, 14) }}
+                    className={`${styles.rowClickable} ${styles.rowFade} ${isOpen ? styles.rowOpen : ""}`}
                     onClick={() => setOpenId(isOpen ? null : alert.id)}
                   >
                     <td>

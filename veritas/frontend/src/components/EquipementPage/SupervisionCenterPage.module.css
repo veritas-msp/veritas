@@ -2471,5 +2471,28 @@
 }
 
 .workflowPanel {
-  padding: 1rem;
+  /* Même padding que la carte Alertes (SupervisionOpsQueue) : pas de saut en changeant d'onglet. */
+  padding: 0.55rem 0.75rem 0.75rem;
+}
+
+/* Changement d'onglet Alertes / Historique : le contenu apparaît en fondu. */
+.tabFadeIn {
+  animation: supervisionTabFadeIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes supervisionTabFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tabFadeIn {
+    animation: none !important;
+  }
 }

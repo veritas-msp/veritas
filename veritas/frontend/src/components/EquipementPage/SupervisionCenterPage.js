@@ -1207,7 +1207,7 @@ export default function MonitoringCenterPage({
             >
               {activeTab === "operations" && !error ? (
                 <div
-                  className={`${dashStyles.dashboard} ${styles.dashboard}`}
+                  className={`${dashStyles.dashboard} ${styles.dashboard} ${styles.tabFadeIn}`}
                   data-guide="supervision-ops"
                 >
                   <div className={`${cyberStyles.tabContent} ${styles.content}`}>
@@ -1303,7 +1303,7 @@ export default function MonitoringCenterPage({
               ) : null}
               {activeTab === "history" && !error ? (
                 <div
-                  className={`${layout.panelCard} ${styles.workflowPanel}`}
+                  className={`${layout.panelCard} ${styles.workflowPanel} ${styles.tabFadeIn}`}
                   data-guide="supervision-history"
                 >
                   <SupervisionHistoryTab

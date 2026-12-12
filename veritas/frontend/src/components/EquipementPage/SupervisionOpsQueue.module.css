@@ -582,6 +582,24 @@
   transition: background 0.12s;
 }
 
+/* Affichage de la liste (chargement, filtre, page) : chaque ligne apparaît en fondu, en
+   cascade (--row-i = rang, plafonné). Placé avant .rowEnter, qui reprend la main. */
+.dataRowFade > td {
+  animation: supervisionRowFade 0.32s ease-out both;
+  animation-delay: calc(var(--row-i, 0) * 28ms);
+}
+
+@keyframes supervisionRowFade {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
 .dataRow:hover {
   background: color-mix(in srgb, var(--msp-accent) 4%, transparent);
 }
@@ -732,6 +750,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .dataRowFade > td,
   .viewCountBump,
   .rowEnter > td,
   .rowLeave > td {
