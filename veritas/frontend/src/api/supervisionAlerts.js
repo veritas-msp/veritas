@@ -76,6 +76,18 @@ export async function fetchSupervisionAlertsHistory(params = {}) {
   return data?.alerts || [];
 }
 
+/** Une page de l'historique et le nombre total d'alertes du filtre. */
+export async function fetchSupervisionAlertsHistoryPage(params = {}) {
+  const { signal, ...query } = params || {};
+  const response = await authFetch(
+    withApiQuery(`${API_BASE_URL}/supervision/alerts/history`, query),
+    { signal },
+  );
+  const data = await handleResponse(response);
+  const alerts = Array.isArray(data?.alerts) ? data.alerts : [];
+  return { alerts, total: Number(data?.total) || alerts.length };
+}
+
 export async function fetchEquipmentRecentAlerts(equipmentId, params = {}) {
   const id = String(equipmentId || "").trim();
   if (!id) return [];

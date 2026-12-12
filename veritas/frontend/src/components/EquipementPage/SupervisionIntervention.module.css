@@ -1196,3 +1196,20 @@
     animation: none !important;
   }
 }
+
+/* Pagination de l'historique : collée en bas de la carte, comme la liste des alertes. */
+.paginationBar {
+  flex-shrink: 0;
+  margin-top: auto;
+  padding-top: 0.35rem;
+}
+.board:has(> .paginationBar) {
+  flex: 1 1 auto;
+}
+
+/* La liste défile dans la carte : la barre de pagination reste toujours visible. */
+.tableScroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+}

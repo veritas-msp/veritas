@@ -1,11 +1,16 @@
 import { Fragment, useEffect, useState } from "react";
 import { toast } from "react-toastify";
 
-import { fetchSupervisionAlertsHistory } from "../../api/supervisionAlerts";
+import { fetchSupervisionAlertsHistoryPage } from "../../api/supervisionAlerts";
+import SmartTooltip from "../SmartTooltip";
+import { formatPageInfo } from "../../i18n/commonI18n";
+import { useAppLocale } from "../../hooks/useAppGeneralSettings";
+import { useCommonCopy } from "../../hooks/useCommonCopy";
+import { useDefaultPageSize } from "../../hooks/useDefaultPageSize";
+import { ChevronLeftIcon, ChevronRightIcon } from "../Misc/Icons/AppIcons";
+import layout from "../EnterprisesPage/EnterprisesPage.module.css";
 import SupervisionInterventionSection, { formatMinutes } from "./SupervisionInterventionSection";
 import styles from "./SupervisionIntervention.module.css";
-
-const PAGE = 100;
 
 function formatDate(value, localeTag) {
   if (!value) return "—";
@@ -55,24 +60,39 @@ export function SupervisionHistoryTab({
   const h = copy.history || {};
   const [search, setSearch] = useState(initialQuery);
   const [alerts, setAlerts] = useState([]);
-  const [limit, setLimit] = useState(PAGE);
+  const [total, setTotal] = useState(0);
+  const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useDefaultPageSize();
+  const common = useCommonCopy();
+  const locale = useAppLocale();
+  const totalPages = Math.max(1, Math.ceil(total / pageSize));
   const [loading, setLoading] = useState(true);
   const [openId, setOpenId] = useState(null);
   const query = useDebounced(search);
 
   useEffect(() => setSearch(initialQuery), [initialQuery]);
+  // Nouvelle recherche ou autre taille de page : retour à la première page.
+  useEffect(() => setPage(1), [query, pageSize]);
 
   useEffect(() => {
     const controller = new AbortController();
     const run = async () => {
       try {
-        const list = await fetchSupervisionAlertsHistory({
+        const result = await fetchSupervisionAlertsHistoryPage({
           status: "closed",
           q: query || undefined,
-          limit,
+          limit: pageSize,
+          offset: (page - 1) * pageSize,
           signal: controller.signal,
         });
-        if (!controller.signal.aborted) setAlerts(list);
+        if (controller.signal.aborted) return;
+        setAlerts(result.alerts);
+        setTotal(result.total);
+        setOpenId(null);
+        // La page a disparu (alertes supprimées entre-temps) : on revient à la dernière.
+        if (!result.alerts.length && page > 1) {
+          setPage(Math.max(1, Math.ceil(result.total / pageSize)));
+        }
       } catch (err) {
         if (err?.name !== "AbortError") toast.error(err?.message || copy.toasts?.error);
       } finally {
@@ -81,7 +101,7 @@ export function SupervisionHistoryTab({
     };
     run();
     return () => controller.abort();
-  }, [query, limit, refreshKey, copy.toasts?.error]);
+  }, [query, page, pageSize, refreshKey, copy.toasts?.error]);
 
   return (
     <div className={`${className} ${styles.board}`}>
@@ -100,95 +120,136 @@ export function SupervisionHistoryTab({
       {loading ? null : !alerts.length ? (
         <Empty lines={h.emptyAlerts} />
       ) : (
-        <table className={styles.table}>
-          <thead>
-            <tr>
-              <th>{h.columns?.alert}</th>
-              <th>{h.columns?.opened}</th>
-              <th>{h.columns?.resolved}</th>
-              <th>{h.columns?.duration}</th>
-              <th>{h.columns?.intervention}</th>
-            </tr>
-          </thead>
-          <tbody>
-            {alerts.map((alert, index) => {
-              const isOpen = openId === alert.id;
-              const it = alert.intervention;
-              return (
-                <Fragment key={alert.id}>
-                  <tr
-                    style={{ "--row-i": Math.min(index, 14) }}
-                    className={`${styles.rowClickable} ${styles.rowFade} ${isOpen ? styles.rowOpen : ""}`}
-                    onClick={() => setOpenId(isOpen ? null : alert.id)}
-                  >
-                    <td>
-                      <span className={styles.cellStack}>
-                        <span className={styles.cellMain}>{alert.title}</span>
-                        <span className={styles.cellSub}>
-                          {[alert.meta?.equipmentName || alert.subtitle, alert.clientName]
-                            .filter(Boolean)
-                            .join(" · ")}
-                        </span>
-                      </span>
-                    </td>
-                    <td>{formatDate(alert.meta?.checkmkAlertAt || alert.createdAt, localeTag)}</td>
-                    <td>{formatDate(alert.closedAt, localeTag)}</td>
-                    <td>
-                      {durationBetween(
-                        alert.meta?.checkmkAlertAt || alert.createdAt,
-                        alert.closedAt,
-                      )}
-                    </td>
-                    <td>
-                      {it ? (
+        <div className={styles.tableScroll}>
+          <table className={styles.table}>
+            <thead>
+              <tr>
+                <th>{h.columns?.alert}</th>
+                <th>{h.columns?.opened}</th>
+                <th>{h.columns?.resolved}</th>
+                <th>{h.columns?.duration}</th>
+                <th>{h.columns?.intervention}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {alerts.map((alert, index) => {
+                const isOpen = openId === alert.id;
+                const it = alert.intervention;
+                return (
+                  <Fragment key={alert.id}>
+                    <tr
+                      style={{ "--row-i": Math.min(index, 14) }}
+                      className={`${styles.rowClickable} ${styles.rowFade} ${isOpen ? styles.rowOpen : ""}`}
+                      onClick={() => setOpenId(isOpen ? null : alert.id)}
+                    >
+                      <td>
                         <span className={styles.cellStack}>
-                          <span className={styles.cellMain}>
-                            #{it.number}
-                            {it.assigneeName ? ` · ${it.assigneeName}` : ""}
+                          <span className={styles.cellMain}>{alert.title}</span>
+                          <span className={styles.cellSub}>
+                            {[alert.meta?.equipmentName || alert.subtitle, alert.clientName]
+                              .filter(Boolean)
+                              .join(" · ")}
                           </span>
-                          {it.minutesSpent ? (
-                            <span className={styles.cellSub}>{formatMinutes(it.minutesSpent)}</span>
-                          ) : null}
                         </span>
-                      ) : (
-                        <span className={styles.cellSub}>{h.noIntervention}</span>
-                      )}
-                    </td>
-                  </tr>
-                  {isOpen ? (
-                    <tr className={styles.expand}>
-                      <td colSpan={5}>
-                        {alert.interventionId ? (
-                          <div className={styles.expandGrid}>
-                            <SupervisionInterventionSection
-                              interventionId={alert.interventionId}
-                              copy={copy}
-                              localeTag={localeTag}
-                              currentUserId={currentUserId}
-                            />
-                          </div>
-                        ) : alert.meta?.pluginOutput ? (
-                          <p className={styles.muted}>{alert.meta.pluginOutput}</p>
+                      </td>
+                      <td>
+                        {formatDate(alert.meta?.checkmkAlertAt || alert.createdAt, localeTag)}
+                      </td>
+                      <td>{formatDate(alert.closedAt, localeTag)}</td>
+                      <td>
+                        {durationBetween(
+                          alert.meta?.checkmkAlertAt || alert.createdAt,
+                          alert.closedAt,
+                        )}
+                      </td>
+                      <td>
+                        {it ? (
+                          <span className={styles.cellStack}>
+                            <span className={styles.cellMain}>
+                              #{it.number}
+                              {it.assigneeName ? ` · ${it.assigneeName}` : ""}
+                            </span>
+                            {it.minutesSpent ? (
+                              <span className={styles.cellSub}>
+                                {formatMinutes(it.minutesSpent)}
+                              </span>
+                            ) : null}
+                          </span>
                         ) : (
-                          <p className={styles.muted}>{h.noIntervention}</p>
+                          <span className={styles.cellSub}>{h.noIntervention}</span>
                         )}
                       </td>
                     </tr>
-                  ) : null}
-                </Fragment>
-              );
-            })}
-          </tbody>
-        </table>
+                    {isOpen ? (
+                      <tr className={styles.expand}>
+                        <td colSpan={5}>
+                          {alert.interventionId ? (
+                            <div className={styles.expandGrid}>
+                              <SupervisionInterventionSection
+                                interventionId={alert.interventionId}
+                                copy={copy}
+                                localeTag={localeTag}
+                                currentUserId={currentUserId}
+                              />
+                            </div>
+                          ) : alert.meta?.pluginOutput ? (
+                            <p className={styles.muted}>{alert.meta.pluginOutput}</p>
+                          ) : (
+                            <p className={styles.muted}>{h.noIntervention}</p>
+                          )}
+                        </td>
+                      </tr>
+                    ) : null}
+                  </Fragment>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
       )}
-      {alerts.length >= limit ? (
-        <button
-          type="button"
-          className={`${styles.btnGhost} ${styles.loadMore}`}
-          onClick={() => setLimit((n) => n + PAGE)}
-        >
-          {h.loadMore}
-        </button>
+      {!loading && total > 0 ? (
+        <div className={`${layout.pagination} ${styles.paginationBar}`}>
+          <div className={layout.paginationLeft}>
+            <span className={layout.paginationLabel}>{common.perPage}</span>
+            <select
+              className={layout.paginationSelect}
+              value={pageSize}
+              onChange={(e) => setPageSize(Number(e.target.value))}
+            >
+              <option value={10}>10</option>
+              <option value={25}>25</option>
+              <option value={50}>50</option>
+              <option value={100}>100</option>
+            </select>
+          </div>
+          <div className={layout.paginationRight}>
+            <SmartTooltip content={common.prevPage}>
+              <button
+                type="button"
+                className={layout.pageBtn}
+                onClick={() => setPage((p) => Math.max(1, p - 1))}
+                disabled={page <= 1}
+                aria-label={common.prevPage}
+              >
+                <ChevronLeftIcon />
+              </button>
+            </SmartTooltip>
+            <span className={layout.paginationInfo}>
+              {formatPageInfo(locale, page, totalPages)}
+            </span>
+            <SmartTooltip content={common.nextPage}>
+              <button
+                type="button"
+                className={layout.pageBtn}
+                onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+                disabled={page >= totalPages}
+                aria-label={common.nextPage}
+              >
+                <ChevronRightIcon />
+              </button>
+            </SmartTooltip>
+          </div>
+        </div>
       ) : null}
     </div>
   );

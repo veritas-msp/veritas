@@ -327,7 +327,35 @@ export default function SupervisionAlertMetrics({ hostName, serviceName, localeT
             ))}
           </div>
         </div>
-        {loading && !data ? <p className={styles.muted}>{d.loadingMetrics}</p> : null}
+        {loading ? (
+          // Premier chargement : graphique fantôme animé. Changement de période : barre fine.
+          !data ? (
+            <div className={styles.metricsLoading} role="status" aria-live="polite">
+              {[0, 1].map((i) => (
+                <div key={i} className={styles.skeletonCard} aria-hidden>
+                  <span className={styles.skeletonTitle} />
+                  <svg
+                    className={styles.skeletonChart}
+                    viewBox="0 0 200 48"
+                    preserveAspectRatio="none"
+                  >
+                    <path
+                      className={styles.skeletonLine}
+                      pathLength="1"
+                      d="M0 34 L20 30 L38 36 L58 22 L76 26 L96 14 L116 24 L134 18 L154 28 L172 20 L200 24"
+                    />
+                  </svg>
+                </div>
+              ))}
+              <span className={styles.loadingLabel}>
+                <span className={styles.spinner} aria-hidden />
+                {d.loadingMetrics}
+              </span>
+            </div>
+          ) : (
+            <span className={styles.progressBar} role="status" aria-label={d.loadingMetrics} />
+          )
+        ) : null}
         {error ? <p className={styles.muted}>{interpolate(d.metricsError, { error })}</p> : null}
         {data && !data.history?.length ? <p className={styles.muted}>{d.noMetrics}</p> : null}
         <div className={`${styles.charts} ${loading ? styles.loading : ""}`}>

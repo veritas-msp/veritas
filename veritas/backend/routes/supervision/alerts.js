@@ -188,7 +188,7 @@ router.get(
         clientId: req.query.clientId || req.query.client_id || null,
         trash: req.query.trash === "1" || req.query.trash === "true" || req.query.trash === true,
       });
-      res.json({ alerts });
+      res.json({ alerts, total: alerts.total ?? alerts.length });
     } catch (err) {
       console.error("[supervision-alerts] GET /history:", err.message);
       res.status(500).json({ error: "Server error" });

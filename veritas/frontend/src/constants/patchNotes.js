@@ -5,6 +5,14 @@
  */
 export const PATCH_NOTES = [
   {
+    version: "2.1.13",
+    date: "2026-12-12",
+    highlights: [
+      "Centre de supervision : l’onglet Historique est paginé (10, 25, 50 ou 100 par page, Précédent / Suivant). Seule la page affichée est chargée et la barre reste en bas de la carte.",
+      "Volet d’alerte : le chargement des mesures est animé (graphiques fantômes au premier chargement, barre fine au changement de période).",
+    ],
+  },
+  {
     version: "2.1.12",
     date: "2026-12-12",
     highlights: [

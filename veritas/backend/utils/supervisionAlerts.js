@@ -53,7 +53,15 @@ const CRITERION_LABEL_BY_KEY = new Map(SUPERVISION_ALERT_CRITERIA.map((c) => [c.
 const INTEGRATION_STALE_MS = 2 * 60 * 60 * 1000;
 
 /** Préfixes des alertes tenues par une synchro d'intégration (Proxmox, virtualisation, sources tierces). */
-export const INTEGRATION_QUEUE_PREFIXES = ["pve:", "virt:", "bd:", "hycu:", "unifi:", "mib:", "ovh:"];
+export const INTEGRATION_QUEUE_PREFIXES = [
+  "pve:",
+  "virt:",
+  "bd:",
+  "hycu:",
+  "unifi:",
+  "mib:",
+  "ovh:",
+];
 
 export function isIntegrationQueueItemId(queueItemId) {
   const id = String(queueItemId || "");
@@ -1306,7 +1314,7 @@ export async function listSupervisionAlertHistory({
   params.push(off);
 
   const result = await pool.query(
-    `SELECT ${ALERT_SELECT_WITH_ACTORS}
+    `SELECT ${ALERT_SELECT_WITH_ACTORS}, COUNT(*) OVER () AS history_total
      FROM v_b_supervision_alerts a
      ${ALERT_ACTOR_JOINS}
      LEFT JOIN v_b_clients_m_custom_equipment ce
@@ -1320,7 +1328,13 @@ export async function listSupervisionAlertHistory({
      LIMIT $${params.length - 1} OFFSET $${params.length}`,
     params,
   );
-  return attachInterventions(await attachLinkedTicketNumbers(result.rows.map(mapAlert)));
+  const alerts = await attachInterventions(
+    await attachLinkedTicketNumbers(result.rows.map(mapAlert)),
+  );
+  // Nombre total d'alertes du filtre, pour la pagination de l'onglet Historique.
+  // Page vide (offset au-delà de la fin) : total inconnu, on renvoie le décalage.
+  const total = result.rows.length ? Number(result.rows[0].history_total) || 0 : off;
+  return Object.assign(alerts, { total });
 }
 
 function inferCriterionSeverity(criterionKey) {
