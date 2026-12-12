@@ -111,7 +111,7 @@
 }
 .templateActive {
   border-color: var(--msp-accent, #2b5fab);
-  background: var(--msp-accent-soft, rgba(43, 95, 171, 0.1));
+  background: color-mix(in srgb, var(--msp-accent, #2b5fab) 14%, transparent);
 }
 .input {
   width: 100%;
@@ -146,7 +146,7 @@
 }
 .chipOn {
   border-color: var(--msp-accent, #2b5fab);
-  background: var(--msp-accent-soft, rgba(43, 95, 171, 0.12));
+  background: color-mix(in srgb, var(--msp-accent, #2b5fab) 14%, transparent);
   color: var(--msp-text, #1c2b42);
 }
 .check {

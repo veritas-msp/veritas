@@ -351,20 +351,22 @@ export function buildFindings(data = {}, hub = {}, locale = "fr") {
     const noBackup = (cy.gaps?.list || []).filter((g) => g.missing.includes("backup"));
     const noAv = (cy.gaps?.list || []).filter((g) => g.missing.includes("antivirus"));
     if (noBackup.length || noAv.length) {
-      const names = [...new Set([...noBackup, ...noAv].map((g) => g.client))].slice(0, 4);
+      const exposed = [...new Set([...noBackup, ...noAv].map((g) => g.client))];
+      const names = exposed.slice(0, 4);
+      const more = exposed.length > names.length ? "…" : "";
       out.push(
         finding(
           "cyber",
           "critical",
           T(
             locale,
-            `${n(cy.gaps?.count)} entreprise(s) sans protection de base`,
-            `${n(cy.gaps?.count)} company(ies) without basic protection`,
+            `${exposed.length} entreprise(s) sans sauvegarde ou sans antivirus`,
+            `${exposed.length} company(ies) without backup or antivirus`,
           ),
           T(
             locale,
-            `${noBackup.length} sans sauvegarde, ${noAv.length} sans antivirus référencé : ${names.join(", ")}${n(cy.gaps?.count) > names.length ? "…" : ""}.`,
-            `${noBackup.length} without backup, ${noAv.length} without antivirus on record: ${names.join(", ")}${n(cy.gaps?.count) > names.length ? "…" : ""}.`,
+            `${noBackup.length} sans sauvegarde, ${noAv.length} sans antivirus référencé : ${names.join(", ")}${more}.`,
+            `${noBackup.length} without backup, ${noAv.length} without antivirus on record: ${names.join(", ")}${more}.`,
           ),
           T(
             locale,

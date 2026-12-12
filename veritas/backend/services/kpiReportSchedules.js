@@ -82,6 +82,7 @@ export async function buildKpiReportBundle({
   contactId,
   categories,
   locale = "fr",
+  scopeLabel = "",
 } = {}) {
   const selected = normalizeCategories(categories);
   const data = await fetchAnalyticsDashboard({
@@ -94,7 +95,8 @@ export async function buildKpiReportBundle({
   });
   const labels = getKpiReportLabels(locale);
   const organizationName = await getOrganizationName();
-  const label = periodLabel(data.period, labels, data.since, data.until);
+  const baseLabel = periodLabel(data.period, labels, data.since, data.until);
+  const label = scopeLabel ? `${baseLabel} · ${scopeLabel}` : baseLabel;
   const pdf = await generateKpiReportPdf({
     data,
     labels,
@@ -123,6 +125,7 @@ export async function sendKpiReportEmail({
   contactId,
   categories,
   locale = "fr",
+  scopeLabel = "",
 } = {}) {
   const emails = parseRecipientList(recipients).filter(isValidEmail);
   if (!emails.length) {
@@ -139,6 +142,7 @@ export async function sendKpiReportEmail({
     contactId,
     categories,
     locale,
+    scopeLabel,
   });
   const subject = String(bundle.labels.mailSubject || "KPI").replace(
     "{period}",
@@ -180,6 +184,10 @@ function mapScheduleRow(row) {
     lastSentAt: row.last_sent_at,
     nextRunAt: row.next_run_at,
     lastError: row.last_error,
+    clientId: row.client_id == null ? null : String(row.client_id),
+    clientName: row.client_name || null,
+    agentId: row.agent_id || null,
+    agentName: row.agent_name || null,
     createdAt: row.created_at,
     updatedAt: row.updated_at,
   };
@@ -211,7 +219,21 @@ function normalizeSchedulePayload(body = {}, existing = {}) {
   const monthday = Math.min(28, Math.max(1, Number(body.monthday ?? existing.monthday) || 1));
   const sendHour = Math.min(23, Math.max(0, Number(body.sendHour ?? existing.sendHour) || 8));
   const enabled = body.enabled == null ? existing.enabled !== false : Boolean(body.enabled);
+  // Cible : toute l'activité, une entreprise ou un agent (jamais les deux).
+  const pick = (key) =>
+    Object.prototype.hasOwnProperty.call(body, key) ? body[key] : existing[key];
+  const rawClient = pick("clientId");
+  const rawAgent = pick("agentId");
+  const clientId =
+    rawClient != null && String(rawClient).trim() !== "" && Number.isFinite(Number(rawClient))
+      ? Number(rawClient)
+      : null;
+  const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+  const agentId =
+    !clientId && rawAgent && uuid.test(String(rawAgent).trim()) ? String(rawAgent).trim() : null;
   return {
+    clientId,
+    agentId,
     name,
     recipients: recipients.join(", "),
     categories,
@@ -232,11 +254,28 @@ function normalizeSchedulePayload(body = {}, existing = {}) {
   };
 }
 
+const SCHEDULE_SELECT = `SELECT s.*, c.name AS client_name,
+       COALESCE(NULLIF(TRIM(u.username), ''), u.email) AS agent_name
+  FROM v_b_kpi_report_schedules s
+  LEFT JOIN v_b_clients c ON c.id = s.client_id
+  LEFT JOIN v_b_users u ON u.id = s.agent_id`;
+
+async function readSchedule(id) {
+  const result = await pool.query(`${SCHEDULE_SELECT} WHERE s.id = $1`, [id]);
+  return result.rows[0] ? mapScheduleRow(result.rows[0]) : null;
+}
+
+function scheduleScope(schedule) {
+  return {
+    clientId: schedule.clientId || null,
+    agentId: schedule.agentId || null,
+    scopeLabel: schedule.clientName || schedule.agentName || "",
+  };
+}
+
 export async function listKpiReportSchedules() {
   await ensureKpiReportSchedulesSchema();
-  const result = await pool.query(
-    `SELECT * FROM v_b_kpi_report_schedules ORDER BY created_at DESC`,
-  );
+  const result = await pool.query(`${SCHEDULE_SELECT} ORDER BY s.created_at DESC`);
   return result.rows.map(mapScheduleRow);
 }
 
@@ -245,9 +284,9 @@ export async function createKpiReportSchedule(body, userId) {
   const payload = normalizeSchedulePayload(body);
   const result = await pool.query(
     `INSERT INTO v_b_kpi_report_schedules
-      (created_by, name, recipients, categories, period_preset, frequency, weekday, monthday, send_hour, enabled, next_run_at)
-     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)
-     RETURNING *`,
+      (created_by, name, recipients, categories, period_preset, frequency, weekday, monthday, send_hour, enabled, next_run_at, client_id, agent_id)
+     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13)
+     RETURNING id`,
     [
       userId || null,
       payload.name,
@@ -260,27 +299,29 @@ export async function createKpiReportSchedule(body, userId) {
       payload.sendHour,
       payload.enabled,
       payload.nextRunAt,
+      payload.clientId,
+      payload.agentId,
     ],
   );
-  return mapScheduleRow(result.rows[0]);
+  return readSchedule(result.rows[0].id);
 }
 
 export async function updateKpiReportSchedule(id, body) {
   await ensureKpiReportSchedulesSchema();
-  const current = await pool.query(`SELECT * FROM v_b_kpi_report_schedules WHERE id = $1`, [id]);
-  if (!current.rows[0]) {
+  const current = await readSchedule(id);
+  if (!current) {
     const err = new Error("Schedule not found.");
     err.code = "NOT_FOUND";
     throw err;
   }
-  const payload = normalizeSchedulePayload(body, mapScheduleRow(current.rows[0]));
-  const result = await pool.query(
+  const payload = normalizeSchedulePayload(body, current);
+  await pool.query(
     `UPDATE v_b_kpi_report_schedules
      SET name = $2, recipients = $3, categories = $4, period_preset = $5, frequency = $6,
          weekday = $7, monthday = $8, send_hour = $9, enabled = $10, next_run_at = $11,
-         last_error = NULL, updated_at = NOW()
+         client_id = $12, agent_id = $13, last_error = NULL, updated_at = NOW()
      WHERE id = $1
-     RETURNING *`,
+     RETURNING id`,
     [
       id,
       payload.name,
@@ -293,9 +334,11 @@ export async function updateKpiReportSchedule(id, body) {
       payload.sendHour,
       payload.enabled,
       payload.nextRunAt,
+      payload.clientId,
+      payload.agentId,
     ],
   );
-  return mapScheduleRow(result.rows[0]);
+  return readSchedule(id);
 }
 
 export async function deleteKpiReportSchedule(id) {
@@ -316,25 +359,25 @@ export async function deleteKpiReportSchedule(id) {
 
 export async function testKpiReportSchedule(id) {
   await ensureKpiReportSchedulesSchema();
-  const current = await pool.query(`SELECT * FROM v_b_kpi_report_schedules WHERE id = $1`, [id]);
-  if (!current.rows[0]) {
+  const schedule = await readSchedule(id);
+  if (!schedule) {
     const err = new Error("Schedule not found.");
     err.code = "NOT_FOUND";
     throw err;
   }
-  const schedule = mapScheduleRow(current.rows[0]);
   return sendKpiReportEmail({
     recipients: schedule.recipients,
     period: schedule.periodPreset,
     categories: schedule.categories,
+    ...scheduleScope(schedule),
   });
 }
 
 export async function runDueKpiReportSchedules() {
   await ensureKpiReportSchedulesSchema();
-  const due = await pool.query(`SELECT * FROM v_b_kpi_report_schedules
-     WHERE enabled = TRUE AND next_run_at IS NOT NULL AND next_run_at <= NOW()
-     ORDER BY next_run_at ASC
+  const due = await pool.query(`${SCHEDULE_SELECT}
+     WHERE s.enabled = TRUE AND s.next_run_at IS NOT NULL AND s.next_run_at <= NOW()
+     ORDER BY s.next_run_at ASC
      LIMIT 10`);
   const results = [];
   for (const row of due.rows) {
@@ -344,6 +387,7 @@ export async function runDueKpiReportSchedules() {
         recipients: schedule.recipients,
         period: schedule.periodPreset,
         categories: schedule.categories,
+        ...scheduleScope(schedule),
       });
       const nextRunAt = computeNextRun({
         frequency: schedule.frequency,

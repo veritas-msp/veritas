@@ -21,7 +21,7 @@ const TEMPLATE_ICON = {
   technical: "mdi:wrench-outline",
 };
 const TEMPLATE_DEFAULTS = {
-  executive: { showFindings: true, showCharts: true, showComparison: true, showDetails: false },
+  executive: { showFindings: true, showCharts: false, showComparison: true, showDetails: false },
   client: { showFindings: true, showCharts: true, showComparison: true, showDetails: true },
   technical: { showFindings: true, showCharts: true, showComparison: true, showDetails: true },
 };

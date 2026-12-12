@@ -572,6 +572,7 @@ export default function DashboardPage() {
         open={scheduleOpen}
         copy={copy}
         formatters={formatters}
+        locale={locale}
         onClose={() => setScheduleOpen(false)}
       />
       <DashboardDistributionModal

@@ -167,7 +167,7 @@ const FR = {
     templates: {
       executive: {
         label: "Synthèse de direction",
-        hint: "Score, points clés et recommandations, en 2 pages.",
+        hint: "Score, 5 priorités et recommandations : l'essentiel, sans le détail.",
       },
       client: {
         label: "Revue de service client",
@@ -296,7 +296,7 @@ const EN = {
     templates: {
       executive: {
         label: "Executive summary",
-        hint: "Score, key points and recommendations, in 2 pages.",
+        hint: "Score, top 5 priorities and recommendations: the essentials only.",
       },
       client: {
         label: "Customer service review",

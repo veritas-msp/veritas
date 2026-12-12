@@ -75,7 +75,7 @@
   width: 1.9rem;
   height: 1.9rem;
   border-radius: 9px;
-  background: var(--msp-accent-soft, rgba(43, 95, 171, 0.12));
+  background: color-mix(in srgb, var(--msp-accent, #2b5fab) 14%, transparent);
   color: var(--msp-accent);
   font-size: 1.05rem;
   flex-shrink: 0;
@@ -263,7 +263,7 @@
   padding: 1.25rem 1.5rem;
   background: linear-gradient(
     135deg,
-    var(--msp-accent-soft, rgba(43, 95, 171, 0.1)),
+    color-mix(in srgb, var(--msp-accent, #2b5fab) 18%, var(--msp-surface)),
     var(--msp-surface) 60%
   );
   border: 1px solid var(--msp-border);

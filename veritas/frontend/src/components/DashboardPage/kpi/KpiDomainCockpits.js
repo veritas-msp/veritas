@@ -453,6 +453,8 @@ export function KpiSupervisionCockpit({ hub, t, localeTag, locale }) {
           <TrendChart
             rows={availRows}
             keys={["availability"]}
+            yDomain={[(min) => Math.max(0, Math.floor(min - 1)), 100]}
+            ySuffix=" %"
             names={{ availability: ts.availability }}
             colors={["#16a34a"]}
             bucket="week"

@@ -140,7 +140,7 @@ describe("KPI findings", () => {
     expect(titles).toContain("Demandes en hausse de 40 %");
     expect(titles).toContain("prestation(s) ouvertes depuis plus de 90 jours");
     expect(titles).toContain("forfait(s) de crédits");
-    expect(titles).toContain("sans protection de base");
+    expect(titles).toContain("1 entreprise(s) sans sauvegarde ou sans antivirus");
     expect(titles).toContain("certificat(s) expiré(s)");
     expect(titles).toContain("hors garantie");
     expect(titles).toContain("alerte(s) critique(s) en cours");

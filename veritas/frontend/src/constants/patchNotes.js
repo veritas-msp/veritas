@@ -5,6 +5,17 @@
  */
 export const PATCH_NOTES = [
   {
+    version: "2.1.1",
+    date: "2026-12-12",
+    highlights: [
+      "Tableau de bord KPI : les rapports programmés peuvent viser toute l'activité, une entreprise ou un agent. Le PDF et l'objet du mail indiquent la cible.",
+      "Programmations : un clic sur une programmation l'ouvre en modification (formulaire ramené à l'écran, carte mise en évidence), et un bouton la met en pause ou la réactive.",
+      "Générateur de rapport : la synthèse de direction va à l'essentiel (5 priorités, sans graphiques par défaut).",
+      "Graphiques du tableau de bord : axes, graduations et infobulles affichés ; échelle de disponibilité resserrée.",
+      "Cybersécurité : le point « sans protection de base » ne compte plus que les entreprises sans sauvegarde ou sans antivirus.",
+    ],
+  },
+  {
     version: "2.1.0",
     date: "2026-12-12",
     highlights: [

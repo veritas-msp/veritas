@@ -45,12 +45,19 @@ function quoteIdent(value) {
   return `"${String(value).replace(/"/g, '""')}"`;
 }
 
+/** Ciblage par entreprise ou par agent (patch 20261212_kpi_report_schedule_scope). */
+async function ensureScopeColumns(client) {
+  await client.query(`ALTER TABLE ${TABLE_NAME} ADD COLUMN IF NOT EXISTS client_id BIGINT`);
+  await client.query(`ALTER TABLE ${TABLE_NAME} ADD COLUMN IF NOT EXISTS agent_id UUID`);
+}
+
 export async function ensureKpiReportSchedulesSchema() {
   if (ensured) return;
   if (!(await canRunAutoSchemaMigrations())) return;
   const client = await pool.connect();
   try {
     if (await tableExists(client, TABLE_NAME)) {
+      await ensureScopeColumns(client);
       ensured = true;
       return;
     }
@@ -83,6 +90,7 @@ export async function ensureKpiReportSchedulesSchema() {
     if (!(await tableExists(client, TABLE_NAME))) {
       throw new Error("Table v_b_kpi_report_schedules missing after migration");
     }
+    await ensureScopeColumns(client);
     ensured = true;
   } catch (err) {
     console.error("[kpi-report-schedules] Migration failed:", err?.message || err);

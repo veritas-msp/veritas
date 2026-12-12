@@ -2011,3 +2011,48 @@
     flex-direction: column;
   }
 }
+
+.scheduleTargets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-bottom: 0.45rem;
+}
+.scheduleTarget {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.4rem 0.75rem;
+  border: 1px solid var(--msp-border);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--msp-text);
+  font: inherit;
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.scheduleTargetOn {
+  border-color: var(--msp-accent);
+  background: color-mix(in srgb, var(--msp-accent) 16%, transparent);
+}
+.scheduleTargetLine {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-weight: 600;
+  color: var(--msp-text) !important;
+}
+.scheduleTargetLine em {
+  color: var(--msp-accent);
+  font-style: normal;
+}
+.scheduleCardClickable {
+  cursor: pointer;
+  flex: 1;
+  min-width: 0;
+}
+.scheduleCardEditing {
+  border-color: var(--msp-accent) !important;
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--msp-accent) 25%, transparent);
+}

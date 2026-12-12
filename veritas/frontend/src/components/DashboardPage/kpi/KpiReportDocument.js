@@ -175,10 +175,15 @@ export default function KpiReportDocument({
   const s = hub?.supervision;
   const r = hub?.reports;
   const visibleFindings = findings.filter((f) => sections.includes(f.domain));
-  const issues = visibleFindings.filter((f) => f.level === "critical" || f.level === "warning");
-  const infos = visibleFindings.filter((f) => f.level === "info");
-  const strengths = visibleFindings.filter((f) => f.level === "good");
-  const nextSteps = [...new Set(issues.map((f) => f.action).filter(Boolean))].slice(0, 8);
+  const concise = template === "executive";
+  const allIssues = visibleFindings.filter((f) => f.level === "critical" || f.level === "warning");
+  const issues = concise ? allIssues.slice(0, 5) : allIssues;
+  const infos = concise ? [] : visibleFindings.filter((f) => f.level === "info");
+  const strengths = visibleFindings.filter((f) => f.level === "good").slice(0, concise ? 3 : 10);
+  const nextSteps = [...new Set(allIssues.map((f) => f.action).filter(Boolean))].slice(
+    0,
+    concise ? 5 : 8,
+  );
   const has = (d) => sections.includes(d);
   const levelText = (score) => {
     const lvl = scoreLevel(score);

@@ -130,7 +130,7 @@ export function ScoreRing({ score, size = 64, stroke = 7 }) {
         ? "#d97706"
         : level === "critical"
           ? "#dc2626"
-          : "var(--msp-border)";
+          : "#8a99ad";
   return (
     <div className={styles.scoreRing} style={{ width: size, height: size }}>
       <svg width={size} height={size} aria-hidden>
@@ -139,7 +139,7 @@ export function ScoreRing({ score, size = 64, stroke = 7 }) {
           cy={size / 2}
           r={r}
           fill="none"
-          stroke="var(--msp-surface-3, rgba(127,127,127,0.18))"
+          stroke="rgba(138,153,173,0.25)"
           strokeWidth={stroke}
         />
         <circle
@@ -226,7 +226,7 @@ function ChartTip({ active, payload, label, labelFormatter, names }) {
   );
 }
 
-const SERIES_COLORS = ["var(--msp-accent, #2b5fab)", "#16a34a", "#dc2626", "#d97706"];
+const SERIES_COLORS = ["#3b82f6", "#16a34a", "#dc2626", "#d97706"];
 
 export function TrendChart({
   rows,
@@ -240,35 +240,41 @@ export function TrendChart({
   bars = false,
   colors = SERIES_COLORS,
   width,
+  yDomain,
+  ySuffix = "",
 }) {
   if (!rows?.length) return <Empty>{emptyLabel}</Empty>;
   const fmt = (v) => bucketLabel(v, bucket, localeTag);
-  const common = (
-    <>
-      <CartesianGrid vertical={false} stroke="var(--msp-border, #dbe3ee)" strokeOpacity={0.6} />
-      <XAxis
-        dataKey="bucket"
-        tickFormatter={fmt}
-        tick={{ fontSize: 10, fill: "var(--msp-muted, #5c6b82)" }}
-        tickLine={false}
-        axisLine={false}
-        minTickGap={18}
+  // Recharts 2 ne parcourt pas les fragments : les enfants communs sont passés en tableau.
+  const common = [
+    <CartesianGrid key="grid" vertical={false} stroke="#8a99ad" strokeOpacity={0.25} />,
+    <XAxis
+      key="x"
+      dataKey="bucket"
+      tickFormatter={fmt}
+      tick={{ fontSize: 10, fill: "#8a99ad" }}
+      tickLine={false}
+      axisLine={false}
+      minTickGap={18}
+    />,
+    <YAxis
+      key="y"
+      allowDecimals={false}
+      domain={yDomain}
+      tickFormatter={(v) => `${v}${ySuffix}`}
+      width={ySuffix ? 46 : 30}
+      tick={{ fontSize: 10, fill: "#8a99ad" }}
+      tickLine={false}
+      axisLine={false}
+    />,
+    width ? null : (
+      <Tooltip
+        key="tip"
+        content={<ChartTip labelFormatter={fmt} names={names} />}
+        cursor={{ fill: "rgba(127,127,127,0.08)" }}
       />
-      <YAxis
-        allowDecimals={false}
-        width={30}
-        tick={{ fontSize: 10, fill: "var(--msp-muted, #5c6b82)" }}
-        tickLine={false}
-        axisLine={false}
-      />
-      {width ? null : (
-        <Tooltip
-          content={<ChartTip labelFormatter={fmt} names={names} />}
-          cursor={{ fill: "rgba(127,127,127,0.08)" }}
-        />
-      )}
-    </>
-  );
+    ),
+  ];
   const chart = bars ? (
     <BarChart
       data={rows}
