@@ -1578,7 +1578,9 @@ export default function AdminReports({ isCommunity = false }) {
           ))}
         </div>
 
-        <div className={platform.shellBody}>
+        <div
+          className={`${platform.shellBody}${activeTab !== "templates" && !loading ? ` ${platform.shellBodyFlush}` : ""}`}
+        >
           {activeTab === "templates" ? (
             <div className={platform.shellPane} key="pane-templates">
               <ReportTemplatesAdmin />
@@ -1588,9 +1590,9 @@ export default function AdminReports({ isCommunity = false }) {
               <AdminGeneralSettingsLoading message={copy.loading} />
             </div>
           ) : (
-            <div className={platform.shellPane} key={`pane-${activeTab}`}>
+            <div className={platform.shellPane} key="pane-settings">
               <div className={s.workspace}>
-                <div className={s.editor}>
+                <div className={`${s.editor} ${platform.paneFadeIn}`} key={`editor-${activeTab}`}>
                   {showSection("identity") ? (
                     <SettingsSection
                       title={copy.identity}

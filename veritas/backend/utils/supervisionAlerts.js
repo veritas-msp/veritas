@@ -21,11 +21,27 @@ import {
   noteTicketOfRecurringAlert,
   noteTicketsOfResolvedAlerts,
 } from "./supervisionTicketFollowUp.js";
+import {
+  interventionForNewAlert,
+  interventionForRecurringAlert,
+  mapInterventionsById,
+  onSupervisionAlertsClosed,
+} from "./supervisionInterventions.js";
 
 const ACTIVE_STATUSES = new Set(["open", "acked", "linked"]);
 const CLOSE_REASONS = new Set(["resolved", "dismissed"]);
 /** Avoid reopening the same resolved alert when a sync runs again too soon. */
 const ALERT_REOPEN_COOLDOWN_MS = 5 * 60 * 1000;
+/**
+ * Période d'observation : l'outil ne signale plus le problème, l'alerte passe « en
+ * observation » et ne se résout qu'après ce délai sans rechute (anti-clignotement).
+ */
+export const ALERT_OBSERVATION_MS = (() => {
+  const minutes = Number(process.env.SUPERVISION_OBSERVATION_MINUTES);
+  return (Number.isFinite(minutes) && minutes >= 0 ? minutes : 10) * 60 * 1000;
+})();
+/** Raisons de fermeture qui ne passent pas par l'observation. */
+const IMMEDIATE_RESOLVE_REASONS = new Set(["criterion_retired"]);
 const CRITERION_LABEL_BY_KEY = new Map(SUPERVISION_ALERT_CRITERIA.map((c) => [c.key, c.label]));
 
 /**
@@ -180,9 +196,41 @@ function mapAlert(row) {
     deletedAt: row.deleted_at || null,
     deletedBy: row.deleted_by || null,
     lastSeenAt: row.last_seen_at,
+    interventionId: row.intervention_id || null,
+    recoveringSince: row.recovering_since || null,
+    occurrences: Number(row.occurrences) || 1,
     createdAt: row.created_at,
     updatedAt: row.updated_at,
   };
+}
+
+/** Joint le résumé de l'intervention (intervenant, journal, suites) à chaque alerte. */
+async function attachInterventions(alerts = []) {
+  const list = Array.isArray(alerts) ? alerts : [];
+  const ids = list.map((alert) => alert?.interventionId).filter(Boolean);
+  if (!ids.length) return list.map((alert) => ({ ...alert, intervention: null }));
+  const byId = await mapInterventionsById(ids).catch(() => new Map());
+  return list.map((alert) => ({
+    ...alert,
+    intervention: alert?.interventionId ? byId.get(String(alert.interventionId)) || null : null,
+  }));
+}
+
+/** Alertes rattachées à des interventions (actives ou résolues). */
+export async function listSupervisionAlertsByInterventionIds(interventionIds = []) {
+  await ensureSupervisionAlertsSchema();
+  const ids = [...new Set((interventionIds || []).map((id) => String(id || "")).filter(Boolean))];
+  if (!ids.length) return [];
+  const result = await pool.query(
+    `SELECT ${ALERT_SELECT_WITH_ACTORS}
+     FROM v_b_supervision_alerts a
+     ${ALERT_ACTOR_JOINS}
+     WHERE a.intervention_id = ANY($1::uuid[])
+       AND a.deleted_at IS NULL
+     ORDER BY CASE WHEN a.status = 'closed' THEN 1 ELSE 0 END, a.created_at DESC`,
+    [ids],
+  );
+  return result.rows.map(mapAlert);
 }
 
 /** Enrichit une liste d’alertes mappées avec parent / nombre d’enfants (actifs). */
@@ -300,6 +348,9 @@ export async function autoResolveRetiredSupervisionAlerts(alerts = []) {
 
 export async function listActiveSupervisionAlerts() {
   await ensureSupervisionAlertsSchema();
+  await closeObservedSupervisionAlerts().catch((err) =>
+    console.warn("[supervision-alerts] observation sweep:", err?.message || err),
+  );
   const result = await pool.query(
     `SELECT ${ALERT_SELECT_WITH_ACTORS}
      FROM v_b_supervision_alerts a
@@ -322,7 +373,27 @@ export async function listActiveSupervisionAlerts() {
   }
   const active = mapped.filter((a) => !isRetiredCentreAlert(a));
   const enriched = await enrichSupervisionAlertsLiveContext(active);
-  return attachMergeRelations(enriched);
+  return attachInterventions(attachMergeRelations(enriched));
+}
+
+/**
+ * Ferme les alertes restées « en observation » assez longtemps sans rechute. Appelée à chaque
+ * lecture de la file et par le poller, pour ne pas attendre la synchro suivante.
+ */
+export async function closeObservedSupervisionAlerts() {
+  if (!ALERT_OBSERVATION_MS) return 0;
+  const result = await pool.query(
+    `SELECT queue_item_id FROM v_b_supervision_alerts
+      WHERE recovering_since IS NOT NULL
+        AND recovering_since < NOW() - ($1::bigint * INTERVAL '1 millisecond')
+        AND status = ANY($2::text[])
+        AND deleted_at IS NULL
+      LIMIT 500`,
+    [ALERT_OBSERVATION_MS, ["open", "acked", "linked"]],
+  );
+  const ids = result.rows.map((row) => row.queue_item_id);
+  if (!ids.length) return 0;
+  return autoResolveSupervisionAlertsByQueueItemIds(ids, { reason: "observation_elapsed" });
 }
 
 function inferLifecycleCriterionKey(alert) {
@@ -627,7 +698,7 @@ export async function listOpenSupervisionAlertsForEquipment(equipmentId) {
  */
 export async function autoResolveSupervisionAlertsByQueueItemIds(
   queueItemIds = [],
-  { reason = "monitoring_ok", meta = {} } = {},
+  { reason = "monitoring_ok", meta = {}, immediate = false } = {},
 ) {
   await ensureSupervisionAlertsSchema();
   const ids = [
@@ -651,10 +722,42 @@ export async function autoResolveSupervisionAlertsByQueueItemIds(
           AND deleted_at IS NULL`,
       [ids, ["open", "acked", "linked"]],
     );
+    const recovering = [];
     for (const row of open.rows) {
+      const observe =
+        !immediate &&
+        ALERT_OBSERVATION_MS > 0 &&
+        !IMMEDIATE_RESOLVE_REASONS.has(reason) &&
+        isMonitoringQueueItemId(row.queue_item_id);
+      if (observe) {
+        if (!row.recovering_since) {
+          const marked = await client.query(
+            `UPDATE v_b_supervision_alerts
+                SET recovering_since = NOW(), updated_at = NOW()
+              WHERE id = $1::uuid
+              RETURNING *`,
+            [row.id],
+          );
+          if (marked.rows[0]) {
+            await insertEvent(client, {
+              alertId: row.id,
+              action: "recovering",
+              actorUserId: null,
+              oldStatus: row.status,
+              newStatus: row.status,
+              note: `En observation (${reason})`,
+              meta: { source: "auto_resolve", reason },
+            });
+            recovering.push(marked.rows[0]);
+          }
+          continue;
+        }
+        if (msSince(row.recovering_since) < ALERT_OBSERVATION_MS) continue;
+      }
       const updated = await client.query(
         `UPDATE v_b_supervision_alerts
             SET status = 'closed',
+                recovering_since = NULL,
                 closed_at = NOW(),
                 closed_by = NULL,
                 closed_reason = 'resolved',
@@ -695,14 +798,27 @@ export async function autoResolveSupervisionAlertsByQueueItemIds(
       });
     }
     await client.query("COMMIT");
+    for (const row of recovering) {
+      broadcastSupervisionAlertUpdate({
+        type: "alert",
+        action: "recovering",
+        alert: mapAlert(row),
+        event: null,
+        actorUserId: null,
+      });
+    }
   } catch (err) {
     await client.query("ROLLBACK");
     throw err;
   } finally {
     client.release();
   }
-  // Après le COMMIT : les tickets liés encore ouverts reçoivent une note.
-  if (resolvedRows.length) noteTicketsOfResolvedAlerts(resolvedRows).catch(() => {});
+  // Après le COMMIT : les tickets liés encore ouverts reçoivent une note, et les interventions
+  // dont plus aucune alerte n'est active se ferment.
+  if (resolvedRows.length) {
+    noteTicketsOfResolvedAlerts(resolvedRows).catch(() => {});
+    await onSupervisionAlertsClosed(resolvedRows).catch(() => {});
+  }
   return resolved;
 }
 
@@ -799,6 +915,8 @@ export async function ensureSupervisionAlertsSeen(items = []) {
   const enrichable = normalized.filter((item) => {
     const alert = existingById.get(item.queueItemId);
     if (!alert || alert.deletedAt || !ACTIVE_STATUSES.has(alert.status)) return false;
+    // L'outil signale de nouveau le problème pendant l'observation : l'alerte reste active.
+    if (alert.recoveringSince) return true;
     const incomingAlertAt = String(item.raisedAt || item.meta?.checkmkAlertAt || "").trim();
     const existingAlertAt = String(alert.meta?.checkmkAlertAt || "").trim();
     const alertAtChanged = Boolean(incomingAlertAt && incomingAlertAt !== existingAlertAt);
@@ -829,6 +947,7 @@ export async function ensureSupervisionAlertsSeen(items = []) {
   // New or recurring alerts are pushed to open centres (TV wall) once committed.
   const arrived = [];
   const recurringOnTicket = [];
+  const relapsed = [];
   try {
     await client.query("BEGIN");
     for (const item of missing) {
@@ -852,7 +971,7 @@ export async function ensureSupervisionAlertsSeen(items = []) {
           item.raisedAt || null,
         ],
       );
-      const row = insert.rows[0];
+      let row = insert.rows[0];
       if (!row) continue;
       await insertEvent(client, {
         alertId: row.id,
@@ -863,18 +982,45 @@ export async function ensureSupervisionAlertsSeen(items = []) {
         note: null,
         meta: { source: "seen" },
       });
+      // Équipement déjà en intervention : la nouvelle alerte la rejoint.
+      const joined = await interventionForNewAlert(client, row);
+      if (joined) {
+        const attached = await client.query(
+          `UPDATE v_b_supervision_alerts
+              SET status = 'acked', intervention_id = $2, acked_at = NOW(), acked_by = $3,
+                  updated_at = NOW()
+            WHERE id = $1
+            RETURNING *`,
+          [row.id, joined.id, joined.assigneeUserId || null],
+        );
+        row = attached.rows[0] || row;
+      }
       arrived.push({ row, action: "opened" });
     }
     for (const item of reopenable) {
       const current = existingById.get(item.queueItemId);
       if (!current?.id) continue;
-      // Ticket encore ouvert : l'alerte revient dessus (statut « avec ticket »), pas de doublon.
+      // L'alerte revient : elle retrouve son intervention si elle est encore ouverte ou close
+      // depuis moins de 24 h (rouverte), sinon celle ouverte sur l'équipement, sinon « à prendre ».
+      const hold = current.deletedAt
+        ? null
+        : await interventionForRecurringAlert(client, {
+            intervention_id: current.interventionId,
+            equipment_id: current.equipmentId,
+            title: item.title || current.title,
+            label: current.label,
+            meta: current.meta,
+          });
       const keepTicket =
+        Boolean(hold) &&
         Boolean(current.linkedTicketId) &&
         isTicketOpenStatus(await getTicketStatus(current.linkedTicketId, client).catch(() => null));
       const updated = await client.query(
         `UPDATE v_b_supervision_alerts
-         SET status = CASE WHEN $8::boolean THEN 'linked' ELSE 'open' END,
+         SET status = CASE WHEN $9::uuid IS NOT NULL THEN 'acked' ELSE 'open' END,
+             intervention_id = $9::uuid,
+             occurrences = COALESCE(occurrences, 1) + 1,
+             recovering_since = NULL,
              linked_ticket_id = CASE WHEN $8::boolean THEN linked_ticket_id ELSE NULL END,
              severity = COALESCE($2, severity),
              title = COALESCE($3, title),
@@ -885,8 +1031,8 @@ export async function ensureSupervisionAlertsSeen(items = []) {
              closed_at = NULL,
              closed_by = NULL,
              closed_reason = NULL,
-             acked_at = NULL,
-             acked_by = NULL,
+             acked_at = CASE WHEN $9::uuid IS NOT NULL THEN NOW() ELSE NULL END,
+             acked_by = CASE WHEN $9::uuid IS NOT NULL THEN $10::uuid ELSE NULL END,
              deleted_at = NULL,
              deleted_by = NULL,
              last_seen_at = NOW(),
@@ -902,6 +1048,8 @@ export async function ensureSupervisionAlertsSeen(items = []) {
           JSON.stringify(item.meta || {}),
           item.raisedAt || null,
           keepTicket,
+          hold?.id || null,
+          hold?.assigneeUserId || null,
         ],
       );
       const row = updated.rows[0];
@@ -912,11 +1060,13 @@ export async function ensureSupervisionAlertsSeen(items = []) {
         action: "reopened",
         actorUserId: null,
         oldStatus: current.status,
-        newStatus: "open",
+        newStatus: row.status,
         note: null,
         meta: {
           source: "seen",
           reason: current.deletedAt ? "restored_from_trash" : "issue_recurring",
+          interventionId: hold?.id || null,
+          interventionReopened: Boolean(hold?.reopened),
         },
       });
       arrived.push({ row, action: "reopen" });
@@ -924,6 +1074,18 @@ export async function ensureSupervisionAlertsSeen(items = []) {
     for (const item of enrichable) {
       const current = existingById.get(item.queueItemId);
       if (!current?.id) continue;
+      if (current.recoveringSince) {
+        await insertEvent(client, {
+          alertId: current.id,
+          action: "relapsed",
+          actorUserId: null,
+          oldStatus: current.status,
+          newStatus: current.status,
+          note: "Signalée de nouveau pendant l'observation",
+          meta: { source: "seen" },
+        });
+        relapsed.push(current.queueItemId);
+      }
       const nextTitle = isRicherAlertText(item.title, current.title) ? item.title : current.title;
       const nextLabel = isRicherAlertText(item.label, current.label) ? item.label : current.label;
       const nextSubtitle = isRicherAlertText(item.subtitle, current.subtitle)
@@ -937,6 +1099,7 @@ export async function ensureSupervisionAlertsSeen(items = []) {
              severity = COALESCE($5, severity),
              meta = COALESCE(meta, '{}'::jsonb) || COALESCE($6::jsonb, '{}'::jsonb),
              created_at = COALESCE($8::timestamptz, created_at),
+             recovering_since = NULL,
              last_seen_at = NOW(),
              updated_at = NOW()
          WHERE id = $1::uuid
@@ -967,6 +1130,18 @@ export async function ensureSupervisionAlertsSeen(items = []) {
   // écrans de supervision s'affiche avec ce qui arrive ici, avant tout rechargement.
   const alerts = await listSupervisionAlertsByQueueItemIds(ids);
   const byQueueItemId = new Map(alerts.map((alert) => [alert.queueItemId, alert]));
+  for (const queueItemId of relapsed) {
+    const alert = byQueueItemId.get(queueItemId);
+    if (alert) {
+      broadcastSupervisionAlertUpdate({
+        type: "alert",
+        action: "relapsed",
+        alert,
+        event: null,
+        actorUserId: null,
+      });
+    }
+  }
   for (const { row, action } of arrived) {
     const mapped = mapAlert(row);
     broadcastSupervisionAlertUpdate({
@@ -1124,7 +1299,7 @@ export async function listSupervisionAlertHistory({
      LIMIT $${params.length - 1} OFFSET $${params.length}`,
     params,
   );
-  return attachLinkedTicketNumbers(result.rows.map(mapAlert));
+  return attachInterventions(await attachLinkedTicketNumbers(result.rows.map(mapAlert)));
 }
 
 function inferCriterionSeverity(criterionKey) {
@@ -1715,564 +1890,6 @@ export function broadcastSupervisionAlertHeartbeat() {
     type: "heartbeat",
     at: new Date().toISOString(),
   });
-}
-
-async function getAlertRowById(alertId) {
-  const result = await pool.query(
-    `SELECT ${ALERT_SELECT_WITH_ACTORS}
-     FROM v_b_supervision_alerts a
-     ${ALERT_ACTOR_JOINS}
-     WHERE a.id = $1::uuid
-     LIMIT 1`,
-    [alertId],
-  );
-  return result.rows[0] || null;
-}
-
-export async function trashSupervisionAlert({ alertId, queueItemId, actorUserId }) {
-  await ensureSupervisionAlertsSchema();
-  let row = null;
-  if (alertId) {
-    row = await getAlertRowById(alertId);
-  } else if (queueItemId) {
-    const result = await pool.query(
-      `SELECT ${ALERT_SELECT_WITH_ACTORS}
-       FROM v_b_supervision_alerts a
-       ${ALERT_ACTOR_JOINS}
-       WHERE a.queue_item_id = $1
-       LIMIT 1`,
-      [queueItemId],
-    );
-    row = result.rows[0] || null;
-  }
-  if (!row) throw new Error("Alert not found");
-  if (row.deleted_at) {
-    return { alert: mapAlert(row) };
-  }
-  const updated = await pool.query(
-    `UPDATE v_b_supervision_alerts
-     SET deleted_at = NOW(),
-         deleted_by = $2,
-         updated_at = NOW()
-     WHERE id = $1::uuid
-     RETURNING id`,
-    [row.id, actorUserId || null],
-  );
-  if (!updated.rows[0]) throw new Error("Alert not found");
-  await pool.query(
-    `INSERT INTO v_b_supervision_alert_events
-      (alert_id, action, actor_user_id, old_status, new_status, note, meta)
-     VALUES ($1, 'trashed', $2, $3, $3, NULL, '{}'::jsonb)`,
-    [row.id, actorUserId || null, row.status],
-  );
-  const fresh = await getAlertRowById(row.id);
-  const alert = mapAlert(fresh);
-  broadcastSupervisionAlertUpdate({
-    type: "alert",
-    action: "trashed",
-    alert,
-    actorUserId: actorUserId || null,
-  });
-  return { alert };
-}
-
-export async function restoreSupervisionAlert({ alertId, queueItemId, actorUserId }) {
-  await ensureSupervisionAlertsSchema();
-  let row = null;
-  if (alertId) {
-    row = await getAlertRowById(alertId);
-  } else if (queueItemId) {
-    const result = await pool.query(
-      `SELECT ${ALERT_SELECT_WITH_ACTORS}
-       FROM v_b_supervision_alerts a
-       ${ALERT_ACTOR_JOINS}
-       WHERE a.queue_item_id = $1
-       LIMIT 1`,
-      [queueItemId],
-    );
-    row = result.rows[0] || null;
-  }
-  if (!row) throw new Error("Alert not found");
-  if (!row.deleted_at) {
-    return { alert: mapAlert(row) };
-  }
-  await pool.query(
-    `UPDATE v_b_supervision_alerts
-     SET deleted_at = NULL,
-         deleted_by = NULL,
-         updated_at = NOW()
-     WHERE id = $1::uuid`,
-    [row.id],
-  );
-  await pool.query(
-    `INSERT INTO v_b_supervision_alert_events
-      (alert_id, action, actor_user_id, old_status, new_status, note, meta)
-     VALUES ($1, 'restored', $2, $3, $3, NULL, '{}'::jsonb)`,
-    [row.id, actorUserId || null, row.status],
-  );
-  const fresh = await getAlertRowById(row.id);
-  const alert = mapAlert(fresh);
-  broadcastSupervisionAlertUpdate({
-    type: "alert",
-    action: "restored",
-    alert,
-    actorUserId: actorUserId || null,
-  });
-  return { alert };
-}
-
-export async function purgeSupervisionAlert({ alertId, queueItemId, actorUserId }) {
-  await ensureSupervisionAlertsSchema();
-  let row = null;
-  if (alertId) {
-    row = await getAlertRowById(alertId);
-  } else if (queueItemId) {
-    const result = await pool.query(
-      `SELECT ${ALERT_SELECT_WITH_ACTORS}
-       FROM v_b_supervision_alerts a
-       ${ALERT_ACTOR_JOINS}
-       WHERE a.queue_item_id = $1
-       LIMIT 1`,
-      [queueItemId],
-    );
-    row = result.rows[0] || null;
-  }
-  if (!row) throw new Error("Alert not found");
-  if (!row.deleted_at) {
-    throw new Error("Only trashed alerts can be permanently deleted");
-  }
-  const alert = mapAlert(row);
-  await pool.query(`DELETE FROM v_b_supervision_alerts WHERE id = $1::uuid`, [row.id]);
-  broadcastSupervisionAlertUpdate({
-    type: "alert",
-    action: "purged",
-    alert: { ...alert, purged: true },
-    actorUserId: actorUserId || null,
-  });
-  return { alert: { ...alert, purged: true } };
-}
-
-const BULK_ACTIONS = new Set(["trash", "restore", "purge", "reopen"]);
-const BULK_MAX_IDS = 200;
-
-function normalizeBulkAlertIds(alertIds = []) {
-  return [
-    ...new Set(
-      (Array.isArray(alertIds) ? alertIds : [])
-        .map((id) => String(id || "").trim())
-        .filter(Boolean),
-    ),
-  ].slice(0, BULK_MAX_IDS);
-}
-
-async function loadAlertRowWithActors(client, alertId) {
-  const result = await client.query(
-    `SELECT ${ALERT_SELECT_WITH_ACTORS}
-     FROM v_b_supervision_alerts a
-     ${ALERT_ACTOR_JOINS}
-     WHERE a.id = $1
-     LIMIT 1`,
-    [alertId],
-  );
-  return result.rows[0] || null;
-}
-
-/**
- * Fusionne plusieurs alertes enfants sur une alerte parente.
- * Si le parent a un ticket, les enfants sont aussi liés à ce ticket.
- */
-export async function mergeSupervisionAlerts({
-  parentAlertId = null,
-  parentQueueItemId = null,
-  childAlertIds = [],
-  childQueueItemIds = [],
-  actorUserId = null,
-} = {}) {
-  await ensureSupervisionAlertsSchema();
-  const client = await pool.connect();
-  try {
-    await client.query("BEGIN");
-
-    let parentRow = null;
-    if (parentAlertId && isUuid(String(parentAlertId))) {
-      parentRow = await loadAlertRowWithActors(client, String(parentAlertId).trim());
-    } else if (parentQueueItemId) {
-      const byQueue = await client.query(
-        `SELECT ${ALERT_SELECT_WITH_ACTORS}
-         FROM v_b_supervision_alerts a
-         ${ALERT_ACTOR_JOINS}
-         WHERE a.queue_item_id = $1 AND a.deleted_at IS NULL
-         LIMIT 1`,
-        [String(parentQueueItemId).trim()],
-      );
-      parentRow = byQueue.rows[0] || null;
-    }
-    if (!parentRow) {
-      const err = new Error("Parent alert not found");
-      err.status = 404;
-      throw err;
-    }
-    if (parentRow.parent_alert_id) {
-      const err = new Error("Cannot merge onto a child alert — pick the root parent");
-      err.status = 400;
-      throw err;
-    }
-    if (!ACTIVE_STATUSES.has(String(parentRow.status || ""))) {
-      const err = new Error("Parent alert must be active");
-      err.status = 400;
-      throw err;
-    }
-
-    const childIdSet = new Set(
-      (Array.isArray(childAlertIds) ? childAlertIds : [])
-        .map((id) => String(id || "").trim())
-        .filter((id) => isUuid(id) && id !== String(parentRow.id)),
-    );
-    const childQueueIds = [
-      ...new Set(
-        (Array.isArray(childQueueItemIds) ? childQueueItemIds : [])
-          .map((id) => String(id || "").trim())
-          .filter(Boolean),
-      ),
-    ];
-    if (childQueueIds.length) {
-      const byQueue = await client.query(
-        `SELECT id FROM v_b_supervision_alerts
-          WHERE queue_item_id = ANY($1) AND deleted_at IS NULL`,
-        [childQueueIds],
-      );
-      byQueue.rows.forEach((row) => {
-        if (String(row.id) !== String(parentRow.id)) childIdSet.add(String(row.id));
-      });
-    }
-    if (!childIdSet.size) {
-      const err = new Error("childAlertIds required");
-      err.status = 400;
-      throw err;
-    }
-
-    const childRowsResult = await client.query(
-      `SELECT ${ALERT_SELECT_WITH_ACTORS}
-       FROM v_b_supervision_alerts a
-       ${ALERT_ACTOR_JOINS}
-       WHERE a.id = ANY($1::uuid[])
-         AND a.deleted_at IS NULL`,
-      [[...childIdSet]],
-    );
-    if (!childRowsResult.rows.length) {
-      const err = new Error("Child alerts not found");
-      err.status = 404;
-      throw err;
-    }
-
-    const existingChildren = await client.query(
-      `SELECT id FROM v_b_supervision_alerts
-        WHERE parent_alert_id = ANY($1::uuid[])
-          AND deleted_at IS NULL
-          AND status = ANY($2)`,
-      [[...childIdSet], ["open", "acked", "linked"]],
-    );
-    if (existingChildren.rows.length) {
-      const err = new Error("Cannot merge an alert that already has children — unmerge them first");
-      err.status = 400;
-      throw err;
-    }
-
-    const parentTicketId = parentRow.linked_ticket_id ? String(parentRow.linked_ticket_id) : null;
-    const parentTicketKind = parentRow.linked_ticket_kind || null;
-    const parentTicketNumber =
-      parentRow.meta &&
-      typeof parentRow.meta === "object" &&
-      parentRow.meta.linkedTicketNumber != null
-        ? String(parentRow.meta.linkedTicketNumber).trim() || null
-        : null;
-    const now = new Date();
-    const mergedChildren = [];
-
-    const parentClientKey = parentRow.client_id == null ? "" : String(parentRow.client_id).trim();
-    if (!parentClientKey) {
-      const err = new Error("Parent alert must belong to a client");
-      err.status = 400;
-      throw err;
-    }
-
-    for (const child of childRowsResult.rows) {
-      if (!ACTIVE_STATUSES.has(String(child.status || ""))) {
-        const err = new Error(`Child alert ${child.queue_item_id} is not active`);
-        err.status = 400;
-        throw err;
-      }
-      const childClientKey = child.client_id == null ? "" : String(child.client_id).trim();
-      if (childClientKey !== parentClientKey) {
-        const err = new Error("Alerts must belong to the same client");
-        err.status = 400;
-        throw err;
-      }
-      if (String(child.parent_alert_id || "") === String(parentRow.id)) {
-        mergedChildren.push(mapAlert(child));
-        continue;
-      }
-
-      const childMeta = child.meta && typeof child.meta === "object" ? { ...child.meta } : {};
-      // Ticket de la principale : il remplace celui déjà lié sur l’enfant.
-      if (parentTicketId) {
-        if (parentTicketNumber) childMeta.linkedTicketNumber = parentTicketNumber;
-        else delete childMeta.linkedTicketNumber;
-      }
-
-      // Sans ticket parent, une alerte ouverte passe « en cours ». Avec ticket, elle devient liée.
-      const nextStatus = parentTicketId
-        ? "linked"
-        : child.status === "open"
-          ? "acked"
-          : child.status;
-      // linked_ticket_id / linked_event_id sont VARCHAR en base — ne pas caster en uuid (COALESCE uuid/varchar).
-      const patchValues = [
-        parentRow.id,
-        actorUserId || null,
-        nextStatus,
-        parentTicketId,
-        parentTicketKind,
-        JSON.stringify(childMeta),
-        child.id,
-      ];
-      const updated = await client.query(
-        `UPDATE v_b_supervision_alerts SET
-           parent_alert_id = $1,
-           merged_at = NOW(),
-           merged_by = $2,
-           status = $3,
-           acked_at = COALESCE(acked_at, NOW()),
-           acked_by = COALESCE(acked_by, $2),
-           linked_ticket_id = CASE WHEN $4::varchar IS NOT NULL THEN $4::varchar ELSE linked_ticket_id END,
-           linked_ticket_kind = CASE WHEN $4::varchar IS NOT NULL THEN $5::varchar ELSE linked_ticket_kind END,
-           meta = $6::jsonb,
-           updated_at = NOW()
-         WHERE id = $7
-         RETURNING *`,
-        patchValues,
-      );
-      const updatedRow = updated.rows[0];
-      await insertEvent(client, {
-        alertId: updatedRow.id,
-        action: "merged",
-        actorUserId,
-        oldStatus: child.status,
-        newStatus: updatedRow.status,
-        note: null,
-        meta: {
-          parentAlertId: parentRow.id,
-          parentQueueItemId: parentRow.queue_item_id,
-          linkedTicketId: parentTicketId,
-          linkedTicketKind: parentTicketKind,
-          linkedTicketNumber: parentTicketNumber,
-        },
-      });
-      const enrichedChild = await loadAlertRowWithActors(client, updatedRow.id);
-      mergedChildren.push(mapAlert(enrichedChild || updatedRow));
-    }
-
-    await insertEvent(client, {
-      alertId: parentRow.id,
-      action: "merge_parent",
-      actorUserId,
-      oldStatus: parentRow.status,
-      newStatus: parentRow.status,
-      note: null,
-      meta: {
-        childAlertIds: mergedChildren.map((c) => c.id),
-        childCount: mergedChildren.length,
-      },
-    });
-
-    await client.query("COMMIT");
-
-    const parentAlert = attachMergeRelations([
-      {
-        ...mapAlert(parentRow),
-        childCount: mergedChildren.length,
-      },
-      ...mergedChildren,
-    ]).find((a) => String(a.id) === String(parentRow.id));
-
-    for (const child of mergedChildren) {
-      broadcastSupervisionAlertUpdate({
-        type: "alert",
-        action: "merged",
-        alert: {
-          ...child,
-          parentAlertId: parentRow.id,
-          parentQueueItemId: parentRow.queue_item_id,
-        },
-        actorUserId: actorUserId || null,
-      });
-    }
-    broadcastSupervisionAlertUpdate({
-      type: "alert",
-      action: "merge_parent",
-      alert: parentAlert || mapAlert(parentRow),
-      actorUserId: actorUserId || null,
-    });
-
-    return {
-      parent: parentAlert || mapAlert(parentRow),
-      children: attachMergeRelations(
-        mergedChildren.map((c) => ({
-          ...c,
-          parentAlertId: parentRow.id,
-          parentQueueItemId: parentRow.queue_item_id,
-          parentTitle: sanitizeSupervisionAlertTitle(parentRow.title),
-        })),
-      ),
-      mergedAt: now.toISOString(),
-    };
-  } catch (err) {
-    await client.query("ROLLBACK");
-    throw err;
-  } finally {
-    client.release();
-  }
-}
-
-/** Détache une alerte enfant de son parent. */
-export async function unmergeSupervisionAlert({
-  alertId = null,
-  queueItemId = null,
-  actorUserId = null,
-} = {}) {
-  await ensureSupervisionAlertsSchema();
-  const client = await pool.connect();
-  try {
-    await client.query("BEGIN");
-    let row = null;
-    if (alertId && isUuid(String(alertId))) {
-      row = await loadAlertRowWithActors(client, String(alertId).trim());
-    } else if (queueItemId) {
-      const byQueue = await client.query(
-        `SELECT ${ALERT_SELECT_WITH_ACTORS}
-         FROM v_b_supervision_alerts a
-         ${ALERT_ACTOR_JOINS}
-         WHERE a.queue_item_id = $1 AND a.deleted_at IS NULL
-         LIMIT 1`,
-        [String(queueItemId).trim()],
-      );
-      row = byQueue.rows[0] || null;
-    }
-    if (!row) {
-      const err = new Error("Alert not found");
-      err.status = 404;
-      throw err;
-    }
-    if (!row.parent_alert_id) {
-      const err = new Error("Alert is not merged");
-      err.status = 400;
-      throw err;
-    }
-    const parentId = row.parent_alert_id;
-    const oldStatus = row.status;
-    // Détacher ne rend ni l’ancien statut ni l’ancien ticket : seul le lien de fusion saute.
-    const updated = await client.query(
-      `UPDATE v_b_supervision_alerts SET
-         parent_alert_id = NULL,
-         merged_at = NULL,
-         merged_by = NULL,
-         updated_at = NOW()
-       WHERE id = $1
-       RETURNING *`,
-      [row.id],
-    );
-    await insertEvent(client, {
-      alertId: row.id,
-      action: "unmerged",
-      actorUserId,
-      oldStatus,
-      newStatus: updated.rows[0]?.status || oldStatus,
-      note: null,
-      meta: { previousParentAlertId: parentId },
-    });
-    const enriched = await loadAlertRowWithActors(client, row.id);
-    await client.query("COMMIT");
-    const alert = mapAlert(enriched || updated.rows[0]);
-    broadcastSupervisionAlertUpdate({
-      type: "alert",
-      action: "unmerged",
-      alert,
-      actorUserId: actorUserId || null,
-    });
-    return { alert };
-  } catch (err) {
-    await client.query("ROLLBACK");
-    throw err;
-  } finally {
-    client.release();
-  }
-}
-
-/**
- * Actions de masse sur l'historique / corbeille.
- * action: trash | restore | purge | reopen
- */
-export async function bulkActOnSupervisionAlerts({
-  action,
-  alertIds = [],
-  actorUserId = null,
-} = {}) {
-  const act = String(action || "")
-    .trim()
-    .toLowerCase();
-  if (!BULK_ACTIONS.has(act)) {
-    const err = new Error(`Unknown bulk action: ${action}`);
-    err.status = 400;
-    throw err;
-  }
-  const ids = normalizeBulkAlertIds(alertIds);
-  if (!ids.length) {
-    const err = new Error("alertIds required");
-    err.status = 400;
-    throw err;
-  }
-
-  let ok = 0;
-  let failed = 0;
-  const errors = [];
-
-  for (const alertId of ids) {
-    try {
-      if (act === "trash") {
-        await trashSupervisionAlert({ alertId, actorUserId });
-      } else if (act === "restore") {
-        await restoreSupervisionAlert({ alertId, actorUserId });
-      } else if (act === "purge") {
-        await purgeSupervisionAlert({ alertId, actorUserId });
-      } else if (act === "reopen") {
-        const row = await getAlertRowById(alertId);
-        if (!row) throw new Error("Alert not found");
-        await upsertAndActOnSupervisionAlert({
-          queueItemId: row.queue_item_id,
-          domain: row.domain,
-          action: "reopen",
-          actorUserId,
-        });
-      }
-      ok += 1;
-    } catch (err) {
-      failed += 1;
-      if (errors.length < 8) {
-        errors.push({ alertId, error: err?.message || "Error" });
-      }
-    }
-  }
-
-  if (ok > 0) {
-    broadcastSupervisionAlertUpdate({
-      type: "bulk",
-      action: act,
-      count: ok,
-      actorUserId: actorUserId || null,
-    });
-  }
-
-  return { action: act, requested: ids.length, ok, failed, errors };
 }
 
 export { ACTIVE_STATUSES };

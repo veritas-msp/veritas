@@ -49,6 +49,46 @@
         "veritas/frontend"
       ],
       "port": 3000
+    },
+    {
+      "name": "frontend-dev-alt",
+      "runtimeExecutable": "cmd",
+      "runtimeArgs": [
+        "/c",
+        "set REACT_APP_API_BASE_URL=http://localhost:3002&& npx --prefix veritas/frontend vite veritas/frontend --port 3010 --strictPort --bypass-lock"
+      ],
+      "port": 3010,
+      "autoPort": false
+    },
+    {
+      "name": "backend-alt",
+      "runtimeExecutable": "cmd",
+      "runtimeArgs": [
+        "/c",
+        "set PORT=3002&& set ALLOWED_ORIGINS=http://localhost:3010&& npm start --prefix veritas/backend"
+      ],
+      "port": 3002,
+      "autoPort": false
+    },
+    {
+      "name": "backend-alt2",
+      "runtimeExecutable": "cmd",
+      "runtimeArgs": [
+        "/c",
+        "set PORT=3004&& set ALLOWED_ORIGINS=http://localhost:3014&& npm start --prefix veritas/backend"
+      ],
+      "port": 3004,
+      "autoPort": false
+    },
+    {
+      "name": "frontend-dev-alt2",
+      "runtimeExecutable": "cmd",
+      "runtimeArgs": [
+        "/c",
+        "set REACT_APP_API_BASE_URL=http://localhost:3004&& npx --prefix veritas/frontend vite veritas/frontend --port 3014 --strictPort --bypass-lock"
+      ],
+      "port": 3014,
+      "autoPort": false
     }
   ]
 }

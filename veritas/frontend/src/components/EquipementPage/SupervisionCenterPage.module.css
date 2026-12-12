@@ -2462,3 +2462,14 @@
     display: inline;
   }
 }
+
+/* Onglets Alertes / Suites / Historique */
+.workflowTabsRow {
+  display: flex;
+  align-items: center;
+  margin-bottom: 0.75rem;
+}
+
+.workflowPanel {
+  padding: 1rem;
+}

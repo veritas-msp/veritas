@@ -58,16 +58,6 @@ const RMM_TAB_KEYS = [
     icon: "mdi:download-outline",
   },
   {
-    key: "settings",
-    icon: "mdi:cog-outline",
-  },
-  {
-    key: "tokenSettings",
-    icon: "mdi:key-chain-variant",
-    proOnly: true,
-    promoKey: "adminRmmTokenSettings",
-  },
-  {
     key: "tokens",
     icon: "mdi:key-outline",
   },
@@ -82,6 +72,16 @@ const RMM_TAB_KEYS = [
   {
     key: "consumptions",
     icon: "mdi:chart-box-outline",
+  },
+  {
+    key: "settings",
+    icon: "mdi:cog-outline",
+  },
+  {
+    key: "tokenSettings",
+    icon: "mdi:key-chain-variant",
+    proOnly: true,
+    promoKey: "adminRmmTokenSettings",
   },
 ];
 const DEPLOY_PLATFORM_META = {

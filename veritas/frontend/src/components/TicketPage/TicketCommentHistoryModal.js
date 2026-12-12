@@ -188,9 +188,10 @@ export default function TicketCommentHistoryModal({ open, ticketId, commentId, c
                       ? copy.comment.historySubtitleSingle
                       : copy.comment.historySubtitle,
                     {
-                    count: versions.length,
-                    date: formatDate(state.data.created_at),
-                  })}
+                      count: versions.length,
+                      date: formatDate(state.data.created_at),
+                    },
+                  )}
                 </p>
               ) : null}
             </div>

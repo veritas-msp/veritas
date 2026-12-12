@@ -41,6 +41,5 @@ export function groupLocalizedIntegrationsByCategory(catalog, categories, locale
           return collator.compare(a.name, b.name);
         }),
     }))
-    .filter((section) => section.items.length > 0)
-    .sort((a, b) => collator.compare(a.label, b.label));
+    .filter((section) => section.items.length > 0);
 }

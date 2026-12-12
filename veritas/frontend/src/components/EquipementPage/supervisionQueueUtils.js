@@ -187,9 +187,14 @@ export function buildQueueItemsFromSupervisionAlerts(alerts = [], labels = {}) {
         alertAt: raisedAt,
         notifiedAt: raisedAt,
         sortTime: Number.isFinite(raisedMs) ? raisedMs : null,
-        workflowStatus: alert.status || "open",
+        // « linked » (ancien ticket lié) = en cours, comme une alerte prise.
+        workflowStatus: alert.status === "linked" ? "acked" : alert.status || "open",
         alertState: alert,
-        handledByName: alert.ackedByName || null,
+        intervention: alert.intervention || null,
+        interventionId: alert.interventionId || alert.intervention?.id || null,
+        recoveringSince: alert.recoveringSince || null,
+        occurrences: Number(alert.occurrences) || 1,
+        handledByName: alert.intervention?.assigneeName || alert.ackedByName || null,
         linkedTicketKind: alert.linkedTicketKind || null,
         linkedTicketId: alert.linkedTicketId || null,
         linkedTicketNumber: alert.linkedTicketNumber || alert.meta?.linkedTicketNumber || null,
@@ -537,7 +542,7 @@ export function buildSupervisionSupportTicketPrefill(item, rules = null) {
  * One-click support ticket from a supervision alert.
  * @returns {{ ticket, alert, prefill } | { needsManual: true, prefill, reason }}
  */
-export async function createSupervisionSupportTicket(item, rules = null) {
+export async function createSupervisionSupportTicket(item, rules = null, { link = true } = {}) {
   const prefill = buildSupervisionSupportTicketPrefill(item, rules);
   if (!prefill?.supportFormId) {
     return { needsManual: true, prefill, reason: "support_form_required" };
@@ -699,6 +704,8 @@ export async function createSupervisionSupportTicket(item, rules = null) {
 
   const ticketId = created?.id || created?.ticketId || null;
   const ticketNumber = created?.ticket_number || created?.ticketNumber || created?.number || null;
+  // Depuis une suite « ticket client », c'est la suite qui garde le lien vers le ticket.
+  if (!link) return { ticket: created, ticketId, ticketNumber, alert: null, prefill };
   const linkResult = await linkSupervisionAlert(item, {
     linkedTicketKind: "support",
     linkedTicketId: ticketId,

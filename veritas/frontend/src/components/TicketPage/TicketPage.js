@@ -27,7 +27,7 @@ import { CSS } from "@dnd-kit/utilities";
 import { toast } from "react-toastify";
 import layout from "../EnterprisesPage/EnterprisesPage.module.css";
 import styles from "./TicketPage.module.css";
-import PageSkeleton from "../Misc/Skeleton/PageSkeleton";
+import CrmListTableSkeleton from "../Misc/Skeleton/CrmListTableSkeleton";
 import SortIcon from "../Misc/SortableHeader/SortIcon";
 import SmartTooltip from "../SmartTooltip";
 import {
@@ -113,6 +113,19 @@ const VIEW_SECTION_KEYS = ["public", "assigned", "private"];
 const PAGE_SCOPE = "ticket";
 const VIEWS_PANE_COLLAPSED_KEY = "veritas_ticket_views_collapsed";
 const VIEWS_SECTIONS_COLLAPSED_KEY = "veritas_ticket_views_sections_collapsed";
+/** Forme des cellules skeleton, calquée sur le rendu réel de chaque colonne. */
+const TICKET_SKELETON_CELL_KINDS = Object.freeze({
+  ticket_number: "num",
+  channel: "icon",
+  type: "text",
+  tags: "badge",
+  status: "pill",
+  priority: "iconBox",
+  sla: "pill",
+  created_at: "datetime",
+  updated_at: "datetime",
+});
+
 const TICKET_COLUMN_WIDTHS_KEY = "veritas_ticket_table_column_widths_v1";
 /** Largeurs de départ (px) ; la place en trop est répartie entre les colonnes. */
 const TICKET_COLUMN_DEFAULT_WIDTHS = Object.freeze({
@@ -2003,9 +2016,7 @@ export default function TicketPage({ onNavigate, pageParams = null, onPageParams
                       />
                     ) : (
                       <>
-                        {loading ? (
-                          <PageSkeleton variant="list" rows={8} label={pageCopy.loadingTickets} />
-                        ) : (
+                        {
                           <div className={layout.listBody}>
                             <div className={layout.listArea}>
                               <div
@@ -2037,7 +2048,7 @@ export default function TicketPage({ onNavigate, pageParams = null, onPageParams
                                   }
                                 />
 
-                                {totalCount === 0 && !refreshing ? (
+                                {!loading && totalCount === 0 && !refreshing ? (
                                   <div className={layout.emptyStateInCard}>
                                     <UiKitEmptyState
                                       bare
@@ -2085,6 +2096,8 @@ export default function TicketPage({ onNavigate, pageParams = null, onPageParams
                                       >
                                         <table
                                           className={`${tableKit.table} ${tableKit.tableList} ${styles.table} ${styles.tableResizable} ${isResizingColumns ? styles.isResizing : ""}`.trim()}
+                                          aria-busy={loading || undefined}
+                                          aria-label={loading ? pageCopy.loadingTickets : undefined}
                                         >
                                           <colgroup>
                                             <col className={styles.checkboxCell} />
@@ -2146,7 +2159,19 @@ export default function TicketPage({ onNavigate, pageParams = null, onPageParams
                                             </tr>
                                           </thead>
                                           <tbody>
-                                            {tickets.length === 0 && refreshing ? (
+                                            {loading ? (
+                                              <CrmListTableSkeleton
+                                                preset="generic"
+                                                columns={tableColumns}
+                                                rows={pageSize || 25}
+                                                showCheckbox
+                                                checkboxClassName={styles.checkboxCell}
+                                                cellKinds={TICKET_SKELETON_CELL_KINDS}
+                                                trailingCells={viewMode === "trash" ? 1 : 0}
+                                                showFavorite={false}
+                                                showChevron={false}
+                                              />
+                                            ) : tickets.length === 0 && refreshing ? (
                                               <tr>
                                                 <td colSpan={tableColSpan} className={styles.empty}>
                                                   {pageCopy.table.loading}
@@ -2618,7 +2643,7 @@ export default function TicketPage({ onNavigate, pageParams = null, onPageParams
                                       </UiKitTable>
                                     </div>
 
-                                    {totalCount > 0 ? (
+                                    {totalCount > 0 || loading ? (
                                       <div
                                         className={`${layout.pagination} ${layout.paginationEmbedded}`}
                                       >
@@ -2630,6 +2655,7 @@ export default function TicketPage({ onNavigate, pageParams = null, onPageParams
                                             className={layout.paginationSelect}
                                             value={pageSize}
                                             onChange={(e) => setPageSize(Number(e.target.value))}
+                                            disabled={loading}
                                           >
                                             <option value={10}>10</option>
                                             <option value={25}>25</option>
@@ -2637,16 +2663,18 @@ export default function TicketPage({ onNavigate, pageParams = null, onPageParams
                                             <option value={100}>100</option>
                                           </select>
                                           <span className={layout.paginationInfo}>
-                                            {interpolate(
-                                              commonCopy.rangeInfo || "{start}–{end} / {total}",
-                                              {
-                                                start: String((currentPage - 1) * pageSize + 1),
-                                                end: String(
-                                                  Math.min(currentPage * pageSize, totalCount),
-                                                ),
-                                                total: String(totalCount),
-                                              },
-                                            )}
+                                            {loading
+                                              ? "—"
+                                              : interpolate(
+                                                  commonCopy.rangeInfo || "{start}–{end} / {total}",
+                                                  {
+                                                    start: String((currentPage - 1) * pageSize + 1),
+                                                    end: String(
+                                                      Math.min(currentPage * pageSize, totalCount),
+                                                    ),
+                                                    total: String(totalCount),
+                                                  },
+                                                )}
                                           </span>
                                         </div>
                                         <div className={layout.paginationRight}>
@@ -2656,13 +2684,15 @@ export default function TicketPage({ onNavigate, pageParams = null, onPageParams
                                             onClick={() =>
                                               setCurrentPage((prev) => Math.max(1, prev - 1))
                                             }
-                                            disabled={currentPage <= 1}
+                                            disabled={loading || currentPage <= 1}
                                             aria-label={commonCopy.prevPage}
                                           >
                                             <ChevronLeftIcon />
                                           </button>
                                           <span className={layout.paginationInfo}>
-                                            {formatPageInfo(locale, currentPage, totalPages)}
+                                            {loading
+                                              ? "—"
+                                              : formatPageInfo(locale, currentPage, totalPages)}
                                           </span>
                                           <button
                                             type="button"
@@ -2672,7 +2702,7 @@ export default function TicketPage({ onNavigate, pageParams = null, onPageParams
                                                 Math.min(totalPages, prev + 1),
                                               )
                                             }
-                                            disabled={currentPage >= totalPages}
+                                            disabled={loading || currentPage >= totalPages}
                                             aria-label={commonCopy.nextPage}
                                           >
                                             <ChevronRightIcon />
@@ -2755,7 +2785,7 @@ export default function TicketPage({ onNavigate, pageParams = null, onPageParams
                               </div>
                             )}
                           </div>
-                        )}
+                        }
                       </>
                     )}
                   </div>

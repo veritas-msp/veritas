@@ -40,18 +40,29 @@ const all = [open, mine, other, deadline, child];
 describe("supervision views", () => {
   it("keeps contract deadlines out of the work queue", () => {
     expect(rootMatchesView(deadline, "todo", ME)).toBe(false);
-    expect(rootMatchesView(deadline, "all", ME)).toBe(false);
+    expect(rootMatchesView(deadline, "in_progress", ME)).toBe(false);
   });
 
-  it("puts an alert in « Mes alertes » only when the current user handles it", () => {
+  it("puts an alert in « Les miennes » only when the current user handles it", () => {
     expect(isHandledBy(mine, ME)).toBe(true);
     expect(isHandledBy(other, ME)).toBe(false);
     expect(isHandledBy(open, ME)).toBe(false);
     expect(isHandledBy(mine, null)).toBe(false);
   });
 
+  it("uses the intervention assignee when there is one", () => {
+    const takenOver = { ...mine, intervention: { assigneeUserId: "user-2" } };
+    expect(isHandledBy(takenOver, ME)).toBe(false);
+    expect(isHandledBy(takenOver, "user-2")).toBe(true);
+  });
+
+  it("treats a legacy ticket link as in progress", () => {
+    expect(rootMatchesView(other, "in_progress", ME)).toBe(true);
+    expect(rootMatchesView(other, "todo", ME)).toBe(false);
+  });
+
   it("counts one line per main alert", () => {
-    expect(countViews(all, ME)).toEqual({ todo: 1, mine: 1, in_progress: 2, all: 3 });
+    expect(countViews(all, ME)).toEqual({ todo: 1, mine: 1, in_progress: 2 });
   });
 
   it("lets merged alerts follow their main alert", () => {
@@ -109,12 +120,11 @@ describe("alert actions", () => {
   const mkMine = { ...mine, id: "mk:1:eq:cpu", queueItemId: "mk:1:eq:cpu" };
   const mkLinked = { ...mkMine, workflowStatus: "linked", linkedTicketId: "t1" };
 
-  it("offers to take an open alert, then a ticket for a supervision alert", () => {
+  it("offers to take an open alert, then its log once taken", () => {
     expect(primaryAction(open, n2)?.kind).toBe("take");
     expect(primaryAction(mkOpen, n2)?.kind).toBe("take");
-    expect(primaryAction(mkMine, n2)?.kind).toBe("ticket");
-    // Checkmk closes it when the service is OK again: nothing left to click.
-    expect(primaryAction(mkLinked, n2)).toBeNull();
+    expect(primaryAction(mkMine, n2)?.kind).toBe("journal");
+    expect(primaryAction(mkLinked, n2)?.kind).toBe("journal");
     expect(primaryAction(child, n2)).toBeNull();
   });
 
@@ -122,17 +132,17 @@ describe("alert actions", () => {
     const handlers = { onMaintenance: () => {}, onIgnore: () => {}, onResync: () => {} };
     for (const item of [open, mine, mkOpen, mkMine, mkLinked, child]) {
       const k = keys(item, handlers);
-      for (const removed of ["resolve", "release", "ignore", "unmerge", "resync"]) {
+      for (const removed of ["resolve", "release", "ignore", "unmerge", "resync", "ticket"]) {
         expect(k).not.toContain(removed);
       }
     }
     expect(primaryAction(mine, n2)?.kind).not.toBe("resolve");
   });
 
-  it("offers a ticket without taking the alert first", () => {
-    expect(keys(open)).toContain("ticket");
-    expect(keys(mkOpen)).toContain("ticket");
-    expect(keys(mkLinked)).not.toContain("ticket");
+  it("creates follow-ups from the menu, and still opens a legacy ticket", () => {
+    const handlers = { onFollowup: () => {} };
+    expect(keys(open, handlers)).toContain("followup");
+    expect(keys(child, handlers)).not.toContain("followup");
     expect(keys(mkLinked)).toContain("openTicket");
   });
 

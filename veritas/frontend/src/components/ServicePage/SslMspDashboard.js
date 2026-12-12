@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { Icon } from "@iconify/react";
 import { useAppFormatters } from "../../hooks/useAppGeneralSettings";
-import MspDashboardSkeleton from "../Misc/Skeleton/MspDashboardSkeleton";
+import CrmListTableSkeleton from "../Misc/Skeleton/CrmListTableSkeleton";
 import SmartTooltip from "../SmartTooltip";
 import {
   UiKitCrmListToolbar,
@@ -127,9 +127,7 @@ export default function SslMspDashboard({
   const statusFilterItems = copy.statusFilters || [];
   return (
     <div className={styles.dashboard}>
-      {loading ? (
-        <MspDashboardSkeleton rows={8} chipCount={0} columnCount={6} label={copy.loading} />
-      ) : (
+      {
         <div className={layout.listBody}>
           <div className={layout.listArea}>
             <div className={layout.panelCard}>
@@ -184,7 +182,7 @@ export default function SslMspDashboard({
                 }
               />
 
-              {sortedRows.length === 0 ? (
+              {!loading && sortedRows.length === 0 ? (
                 <div className={layout.emptyStateInCard}>
                   <UiKitEmptyState
                     bare
@@ -206,7 +204,11 @@ export default function SslMspDashboard({
                       sortDirection,
                     ]}
                   >
-                    <table className={styles.table}>
+                    <table
+                      className={styles.table}
+                      aria-busy={loading || undefined}
+                      aria-label={loading ? copy.loading : undefined}
+                    >
                       <thead>
                         <tr>
                           <SortableHeader
@@ -264,20 +266,39 @@ export default function SslMspDashboard({
                         </tr>
                       </thead>
                       <tbody>
-                        {paginatedRows.map((row) => (
-                          <FleetTableRow
-                            key={row.id}
-                            row={row}
-                            onOpen={onOpenClient}
-                            getStatusMeta={copy.getStatusMeta}
-                            formatDate={formatDisplayDate}
-                            formatDateTime={formatDisplayDateTime}
-                            onMiddleClick={(e, item) => {
-                              e.preventDefault();
-                              onOpenClient?.(item);
+                        {loading ? (
+                          <CrmListTableSkeleton
+                            preset="generic"
+                            columns={["name", "host", "status", "issuer", "expiry", "sync", "open"]}
+                            rows={pageSize || 8}
+                            rowClassName={styles.tableRow}
+                            cellClassNames={{
+                              name: styles.cellName,
+                              issuer: styles.cellMuted,
+                              expiry: styles.cellExpiry,
+                              sync: styles.cellMuted,
+                              open: styles.rowOpenCell,
                             }}
+                            cellKinds={{ expiry: "date", sync: "datetime", open: "icon" }}
+                            showFavorite={false}
+                            showChevron={false}
                           />
-                        ))}
+                        ) : null}
+                        {!loading &&
+                          paginatedRows.map((row) => (
+                            <FleetTableRow
+                              key={row.id}
+                              row={row}
+                              onOpen={onOpenClient}
+                              getStatusMeta={copy.getStatusMeta}
+                              formatDate={formatDisplayDate}
+                              formatDateTime={formatDisplayDateTime}
+                              onMiddleClick={(e, item) => {
+                                e.preventDefault();
+                                onOpenClient?.(item);
+                              }}
+                            />
+                          ))}
                       </tbody>
                     </table>
                   </UiKitScrollFadeShell>
@@ -324,7 +345,7 @@ export default function SslMspDashboard({
             </div>
           </div>
         </div>
-      )}
+      }
     </div>
   );
 }

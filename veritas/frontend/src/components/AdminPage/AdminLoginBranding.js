@@ -718,15 +718,18 @@ export default function AdminLoginBranding({ isCommunity = false }) {
           disabled={loading}
         />
 
-        <div className={gs.shellBody}>
+        <div className={`${gs.shellBody}${loading ? "" : ` ${gs.shellBodyFlush}`}`}>
           {loading ? (
             <div className={gs.shellPane} key="pane-loading">
               <AdminGeneralSettingsLoading message={copy.loading} />
             </div>
           ) : (
-            <div className={gs.shellPane} key={`pane-${activeSide}-${resolvedSection}`}>
+            <div className={`${gs.shellPane} ${gs.shellPaneStatic}`} key="pane-editor">
               <div className={s.workspace}>
-                <div className={s.editor}>
+                <div
+                  className={`${s.editor} ${gs.paneFadeIn}`}
+                  key={`editor-${activeSide}-${resolvedSection}`}
+                >
                   {resolvedSection === "general" ? (
                     <SettingsSection
                       title={copy.enabledLabel}

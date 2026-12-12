@@ -8,6 +8,7 @@ import { isCheckmkIntegrationEnabled } from "../utils/checkmkIntegrationStatus.j
 import { getCheckmkMonitoringSettings } from "../utils/checkmkMonitoringSettings.js";
 import { getLatestFinishedCheckmkSyncRun } from "../utils/checkmkSyncRuns.js";
 import { isCheckmkFleetSyncRunning, runCheckmkFleetSync } from "./checkmkFleetSync.js";
+import { closeObservedSupervisionAlerts } from "../utils/supervisionAlerts.js";
 
 const TICK_MS = 60 * 1000;
 const FIRST_RUN_DELAY_MS = 45 * 1000;
@@ -65,6 +66,12 @@ async function runTick() {
       return;
     }
     setupSkipLogged = false;
+
+    // Alertes « en observation » depuis assez longtemps sans rechute : résolues sans attendre
+    // la synchro suivante (toutes intégrations confondues).
+    await closeObservedSupervisionAlerts().catch((err) =>
+      console.warn("[monitoring-alert-poller] observation sweep:", err?.message || err),
+    );
 
     const decision = await shouldRunPollerNow();
     if (!decision.run) return;

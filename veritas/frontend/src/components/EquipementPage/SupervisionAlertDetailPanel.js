@@ -10,6 +10,7 @@ import {
 } from "./supervisionAlertActions";
 import { isHandledBy } from "./supervisionViews";
 import SupervisionAlertMetrics from "./SupervisionAlertMetrics";
+import SupervisionInterventionSection, { alertLifecycle } from "./SupervisionInterventionSection";
 import styles from "./SupervisionAlertDetailPanel.module.css";
 
 function formatDate(value, localeTag) {
@@ -36,18 +37,21 @@ function Fact({ label, children }) {
 }
 
 /**
- * Détail d'une alerte, ouvert au clic sur une ligne : tout ce qu'il faut pour décider
- * (où, quoi, depuis quand, qui s'en occupe) et les actions avec leur libellé.
+ * Détail d'une alerte, ouvert au clic sur une ligne : ce que dit l'outil (où, quoi, depuis
+ * quand), puis l'intervention (journal, suites) ou « Je prends » si personne n'intervient.
  */
 export default function SupervisionAlertDetailPanel({
   item,
   n2,
+  w,
   localeTag,
   currentUserId,
   history = [],
   busy = false,
   resyncBusy = false,
   handlers = {},
+  refreshKey = 0,
+  openFollowupForm = 0,
   onClose,
 }) {
   const d = n2.detail || {};
@@ -78,8 +82,10 @@ export default function SupervisionAlertDetailPanel({
   );
   const primary = primaryAction(item, n2);
   const entries = buildAlertMenuEntries(item, n2, handlers, { busy, resyncBusy }).filter(
-    (entry) => entry.key !== "details",
+    (entry) => entry.key !== "details" && entry.key !== "followup",
   );
+  const interventionId = item.intervention?.id || item.interventionId || null;
+  const life = alertLifecycle({ status: "open", recoveringSince: item.recoveringSince });
 
   return (
     <aside className={styles.panel} aria-label={item.title}>
@@ -100,7 +106,7 @@ export default function SupervisionAlertDetailPanel({
       <h2 className={styles.title}>{item.title}</h2>
       <p className={styles.where}>{[deviceName, item.clientName].filter(Boolean).join(" · ")}</p>
 
-      {primary ? (
+      {primary && primary.kind === "take" ? (
         <button
           type="button"
           className={`${styles.primary} ${primary.kind === "take" ? styles.primaryTake : ""}`}
@@ -112,10 +118,19 @@ export default function SupervisionAlertDetailPanel({
         </button>
       ) : null}
 
+      {primary && primary.kind === "take" ? (
+        <p className={styles.muted}>{w?.intervention?.takeHint}</p>
+      ) : null}
+
       <dl className={styles.facts}>
-        <Fact label={d.status}>{d[`status_${wf}`] || wf}</Fact>
+        <Fact label={d.status}>
+          {w?.alertState?.[life] || d[`status_${wf}`] || wf}
+          {item.occurrences > 1
+            ? ` · ${interpolate(n2.occurrencesHint || "{count}", { count: String(item.occurrences) })}`
+            : ""}
+        </Fact>
         <Fact label={d.owner}>
-          {owner ? (
+          {interventionId ? null : owner ? (
             <span className={styles.owner}>
               <span className={styles.avatar} aria-hidden>
                 {initials(owner)}
@@ -127,7 +142,7 @@ export default function SupervisionAlertDetailPanel({
           )}
         </Fact>
         <Fact label={d.ticket}>
-          {linkedTicketId ? (
+          {linkedTicketId && !interventionId ? (
             <button
               type="button"
               className={styles.link}
@@ -164,6 +179,20 @@ export default function SupervisionAlertDetailPanel({
             : null}
         </Fact>
       </dl>
+
+      {interventionId && w ? (
+        <SupervisionInterventionSection
+          interventionId={interventionId}
+          copy={w}
+          localeTag={localeTag}
+          currentUserId={currentUserId}
+          refreshKey={refreshKey}
+          openFollowupForm={openFollowupForm}
+          onCreateFollowup={(payload, detail) => handlers.onCreateFollowup?.(payload, item, detail)}
+          onOpenTicket={handlers.onOpenFollowupTicket}
+          onChanged={handlers.onInterventionChanged}
+        />
+      ) : null}
 
       {item.pluginOutput ? (
         <section className={styles.section}>

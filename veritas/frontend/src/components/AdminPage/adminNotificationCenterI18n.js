@@ -5,7 +5,7 @@ const ADMIN_NOTIFICATION_CENTER_COPY = {
     tabs: {
       system: "Système",
       catalog: "Règles",
-      templates: "Templates",
+      templates: "Modèles",
       connectors: "Connecteurs",
       logs: "Journal",
     },

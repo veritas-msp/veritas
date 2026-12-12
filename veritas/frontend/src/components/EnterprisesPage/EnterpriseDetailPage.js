@@ -5015,12 +5015,11 @@ export default function ClientDetailPage({ onNavigate, clientData }) {
         <CrmDetailPageSkeleton
           loadingAria="Chargement…"
           titleHint={titleHint}
-          showTitleIcon
-          tabCount={7}
-          secondaryCount={6}
+          tabCount={8}
+          secondaryCount={11}
           body="map"
-          showAside
           asideSections={7}
+          asideActionCount={6}
         />
       );
     }

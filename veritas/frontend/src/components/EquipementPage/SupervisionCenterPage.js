@@ -1,8 +1,6 @@
-import { createPortal } from "react-dom";
 import { useSupervisionAlertRules } from "../../hooks/useSupervisionAlertRules";
 import MspEmptyState from "../Misc/MspEmptyState/MspEmptyState";
 import PageGuideTour from "../PageGuide/PageGuideTour";
-import SupervisionCenterPageSkeleton from "./SupervisionCenterPageSkeleton";
 import { getSupervisionCenterGuideSteps } from "../PageGuide/supervisionCenterGuideSteps";
 import { useRegisterPageGuide } from "../../hooks/useRegisterPageGuide";
 import { useAuthContext } from "../../contexts/AuthContext";
@@ -22,30 +20,26 @@ import {
 import { interpolate } from "../../i18n/translate";
 import SupervisionOpsQueue from "./SupervisionOpsQueue";
 import SupervisionMaintenanceSidebar from "./SupervisionMaintenanceSidebar";
-import SupervisionAlertHistory from "./SupervisionAlertHistory";
-import SupervisionAlertDiagnosticModal from "./SupervisionAlertDiagnosticModal";
-import SupervisionIgnoreModal from "./SupervisionIgnoreModal";
 import SupervisionPauseModal from "./SupervisionPauseModal";
+import { SupervisionFollowupsTab, SupervisionHistoryTab } from "./SupervisionWorkflowTabs";
+import { getSupervisionWorkflowCopy } from "./supervisionWorkflowI18n";
+import wstyles from "./SupervisionIntervention.module.css";
 import { syncEquipmentCheckMKMonitoring } from "../../api/equipment";
 import {
   updateClientAlertPolicy,
   updateEquipmentAlertSuspension,
 } from "../../api/equipmentMonitoringAlerts";
 import {
-  ackSupervisionAlert,
-  unackSupervisionAlert,
   createSupervisionExclusion,
+  createSupervisionFollowup,
   deleteSupervisionExclusion,
-  dismissSupervisionAlert,
   fetchSupervisionAlertsActive,
   fetchSupervisionAlertsHistory,
   fetchSupervisionExclusions,
+  fetchSupervisionFollowupCounts,
   fetchMutedClients,
-  mergeSupervisionAlerts,
-  reopenSupervisionAlert,
-  resolveSupervisionAlert,
   subscribeSupervisionAlertStream,
-  unmergeSupervisionAlert,
+  takeSupervisionAlert,
 } from "../../api/supervisionAlerts";
 import { toast } from "react-toastify";
 import { createTrackedAbortController } from "../../utils/pageLoadAbort";
@@ -126,37 +120,19 @@ export default function MonitoringCenterPage({
   const [triageView, setTriageView] = useState("todo");
   const [selectedItemId, setSelectedItemId] = useState(null);
   const [maintenanceOpen, setMaintenanceOpen] = useState(false);
-  const [undoHolds, setUndoHolds] = useState([]);
-  const [historyDrawerOpen, setHistoryDrawerOpen] = useState(false);
-  // Le volet reste monté le temps de son animation de fermeture.
-  const [historyDrawerRendered, setHistoryDrawerRendered] = useState(false);
-  useEffect(() => {
-    if (historyDrawerOpen) {
-      setHistoryDrawerRendered(true);
-      return undefined;
-    }
-    const timer = setTimeout(() => setHistoryDrawerRendered(false), 260);
-    return () => clearTimeout(timer);
-  }, [historyDrawerOpen]);
-  const [historyDrawerSearch, setHistoryDrawerSearch] = useState("");
-  const [historyDrawerStatus, setHistoryDrawerStatus] = useState("all");
-  const [historyDrawerTrash, setHistoryDrawerTrash] = useState(false);
-  const [historyDrawerAlerts, setHistoryDrawerAlerts] = useState([]);
-  const [historyDrawerLoading, setHistoryDrawerLoading] = useState(false);
+  // Onglet Historique ouvert depuis « Historique de cette alerte » : recherche pré-remplie.
+  const [historyQuery, setHistoryQuery] = useState("");
+  // Interventions et suites modifiées (flux temps réel) : les vues concernées se rechargent.
+  const [workflowRefreshKey, setWorkflowRefreshKey] = useState(0);
+  const [openFollowupKey, setOpenFollowupKey] = useState(0);
+  const [followupCounts, setFollowupCounts] = useState({ open: 0, overdue: 0, mine: 0 });
   const [exclusions, setExclusions] = useState([]);
   const [mutedClients, setMutedClients] = useState([]);
   const [resyncBusyId, setResyncBusyId] = useState(null);
-  const [diagnoseAlertId, setDiagnoseAlertId] = useState(null);
-  const [ignoreItem, setIgnoreItem] = useState(null);
   const [maintenanceItem, setMaintenanceItem] = useState(null);
   const [triageModalBusy, setTriageModalBusy] = useState(false);
   const [alertActionBusyId, setAlertActionBusyId] = useState(null);
-  const [mergeBusy, setMergeBusy] = useState(false);
   const [historyAlerts, setHistoryAlerts] = useState([]);
-  const [historyLoading, setHistoryLoading] = useState(false);
-  const [historySearch, setHistorySearch] = useState("");
-  const [historyStatus, setHistoryStatus] = useState("all");
-  const [historyTrashMode, setHistoryTrashMode] = useState(false);
   const [pageGuideOpen, setPageGuideOpen] = useState(false);
   const [fleetSyncActive, setFleetSyncActive] = useState(false);
   const [fleetSyncExpanded, setFleetSyncExpanded] = useState(false);
@@ -183,8 +159,6 @@ export default function MonitoringCenterPage({
   const queueLoadedRef = useRef(false);
   const historyLoadedRef = useRef(false);
   const fleetSyncRefreshAtRef = useRef(0);
-  const undoTimersRef = useRef(new Map());
-  const undoHoldsRef = useRef([]);
   const visibleQueueRef = useRef([]);
   const openPageGuide = useCallback(() => setPageGuideOpen(true), []);
   useRegisterPageGuide(openPageGuide);
@@ -199,6 +173,7 @@ export default function MonitoringCenterPage({
   const locale = useAppLocale();
   const localeTag = getLocaleTag(locale);
   const pageCopy = useMemo(() => getSupervisionCenterCopy(locale), [locale]);
+  const wcopy = useMemo(() => getSupervisionWorkflowCopy(locale), [locale]);
   const n2 = useMemo(() => getSupervisionN2Copy(locale), [locale]);
   const guideSteps = useMemo(
     () =>
@@ -259,7 +234,6 @@ export default function MonitoringCenterPage({
   }, [visibleQueue, opsSeverityFilter, opsSearchQuery, triageView, currentUserId]);
   const severityCounts = useMemo(() => countQueueBySeverity(visibleQueue), [visibleQueue]);
   visibleQueueRef.current = visibleQueue;
-  undoHoldsRef.current = undoHolds;
   // Après le premier chargement, tout rechargement est silencieux : pas de squelette,
   // pas d'écran d'erreur, la file reste à l'écran (écran TV, aucune interaction).
   const lastAlertsJsonRef = useRef("");
@@ -561,32 +535,34 @@ export default function MonitoringCenterPage({
     refreshSyncStatus();
   }, [fleetSyncProgress?.isTerminal, refreshSyncStatus]);
 
-  const refreshHistory = useCallback(
-    async (signal) => {
-      // Squelette seulement au premier chargement ; ensuite la liste se met à jour en place.
-      if (!signal?.aborted && !historyLoadedRef.current) setHistoryLoading(true);
-      try {
-        const alerts = await fetchSupervisionAlertsHistory({
-          domain: "devices",
-          status: historyTrashMode || historyStatus === "all" ? undefined : historyStatus,
-          q: historySearch || undefined,
-          trash: historyTrashMode ? "1" : undefined,
-          limit: 150,
-          signal,
-        });
-        if (signal?.aborted) return;
-        historyLoadedRef.current = true;
-        setHistoryAlerts(Array.isArray(alerts) ? alerts : []);
-      } catch (err) {
-        if (err?.name === "AbortError") return;
-        console.error("Error loading supervision alert history:", err);
-        if (!signal?.aborted && !historyLoadedRef.current) setHistoryAlerts([]);
-      } finally {
-        if (!signal?.aborted) setHistoryLoading(false);
-      }
-    },
-    [historyStatus, historySearch, historyTrashMode],
-  );
+  // Dernières alertes résolues : « Alertes précédentes sur ce périphérique » dans le détail.
+  const refreshHistory = useCallback(async (signal) => {
+    try {
+      const alerts = await fetchSupervisionAlertsHistory({
+        domain: "devices",
+        status: "closed",
+        limit: 150,
+        signal,
+      });
+      if (signal?.aborted) return;
+      historyLoadedRef.current = true;
+      setHistoryAlerts(Array.isArray(alerts) ? alerts : []);
+    } catch (err) {
+      if (err?.name === "AbortError") return;
+      console.error("Error loading supervision alert history:", err);
+    }
+  }, []);
+  const loadFollowupCounts = useCallback(async () => {
+    try {
+      const counts = await fetchSupervisionFollowupCounts();
+      if (counts) setFollowupCounts(counts);
+    } catch {
+      /* compteur indicatif */
+    }
+  }, []);
+  useEffect(() => {
+    loadFollowupCounts();
+  }, [loadFollowupCounts, workflowRefreshKey]);
 
   const handleFleetSyncFinished = useCallback(
     (run, meta = {}) => {
@@ -639,8 +615,15 @@ export default function MonitoringCenterPage({
           if (idx >= 0) next.splice(idx, 1);
           return next;
         }
-        if (idx >= 0) next[idx] = alert;
-        else next.unshift(alert);
+        // Les événements temps réel n'emportent pas toujours le résumé d'intervention.
+        const merged =
+          idx >= 0 &&
+          !("intervention" in alert) &&
+          alert.interventionId === next[idx].interventionId
+            ? { ...alert, intervention: next[idx].intervention }
+            : alert;
+        if (idx >= 0) next[idx] = merged;
+        else next.unshift(merged);
         return next;
       });
     },
@@ -653,6 +636,11 @@ export default function MonitoringCenterPage({
         if (payload?.type === "client_mute") {
           loadActiveAlerts();
           loadExclusions();
+          return;
+        }
+        if (payload?.type === "intervention" || payload?.type === "followup") {
+          setWorkflowRefreshKey((key) => key + 1);
+          if (payload.type === "intervention") loadActiveAlerts();
           return;
         }
         if (payload?.type !== "alert" || !payload.alert) return;
@@ -690,108 +678,47 @@ export default function MonitoringCenterPage({
     });
     return unsubscribe;
   }, [applyAlertResult, refreshHistory, loadActiveAlerts, loadExclusions]);
-  const dropUndoHold = useCallback((id) => {
-    const key = String(id || "");
-    const timer = undoTimersRef.current.get(key);
-    if (timer) clearTimeout(timer);
-    undoTimersRef.current.delete(key);
-    setUndoHolds((prev) => prev.filter((hold) => String(hold.id) !== key));
-  }, []);
-  const collectUndoFamily = useCallback((item) => {
-    if (!item?.id) return [];
-    const id = String(item.id);
-    const alertId = item.alertId ? String(item.alertId) : "";
-    const family = [item];
-    if (alertId) {
-      (visibleQueueRef.current || []).forEach((row) => {
-        if (row?.isMergeChild && String(row.parentAlertId) === alertId && String(row.id) !== id) {
-          family.push(row);
-        }
-      });
-    }
-    return family;
-  }, []);
-  const scheduleUndoHold = useCallback((item, kind, family) => {
-    if (!item?.id) return;
-    const id = String(item.id);
-    const previous = undoTimersRef.current.get(id);
-    if (previous) clearTimeout(previous);
-    const members = Array.isArray(family) && family.length ? family : [item];
-    const timer = setTimeout(() => {
-      undoTimersRef.current.delete(id);
-      setUndoHolds((prev) => prev.filter((hold) => String(hold.id) !== id));
-    }, 6000);
-    undoTimersRef.current.set(id, timer);
-    setUndoHolds((prev) => [
-      ...prev.filter((hold) => String(hold.id) !== id),
-      { id, item, kind, family: members },
-    ]);
-  }, []);
-  useEffect(
-    () => () => {
-      undoTimersRef.current.forEach((timer) => clearTimeout(timer));
-      undoTimersRef.current.clear();
-    },
-    [],
-  );
-  const handleUndoHold = useCallback(
-    async (item) => {
-      const id = String(item?.id || "");
-      const hold = undoHoldsRef.current.find((row) => String(row.id) === id);
-      dropUndoHold(id);
-      const family = hold?.family?.length ? hold.family : item ? [item] : [];
-      if (!family.length) return;
-      try {
-        for (let index = 0; index < family.length; index += 1) {
-          try {
-            const result = await reopenSupervisionAlert(family[index]);
-            applyAlertResult(result);
-          } catch (err) {
-            if (index === 0) throw err;
-          }
-        }
-        toast.success(pageCopy.ops?.toasts?.reopened || "Alerte rétablie dans la file");
-        refreshHistory();
-        loadActiveAlerts();
-      } catch (err) {
-        toast.error(err?.message || pageCopy.ops?.toasts?.actionFailed || "Error");
-        loadActiveAlerts();
-      }
-    },
-    [applyAlertResult, dropUndoHold, loadActiveAlerts, pageCopy.ops?.toasts, refreshHistory],
-  );
-  const runAlertAction = useCallback(
-    async (item, actionFn, successKey) => {
-      if (!item?.id) return;
+  /**
+   * « Je prends » : l'alerte rejoint une intervention (celle déjà ouverte sur l'équipement,
+   * sinon une nouvelle) et le panneau s'ouvre sur son journal.
+   */
+  const takeAlert = useCallback(
+    async (item, { select = true } = {}) => {
+      if (!item?.id || item.isTest) return null;
       setAlertActionBusyId(item.id);
-      const undoFamily =
-        successKey === "resolved" || successKey === "dismissed" ? collectUndoFamily(item) : null;
       try {
-        const result = await actionFn(item);
-        if (undoFamily) {
-          scheduleUndoHold(item, successKey === "resolved" ? "resolved" : "dismissed", undoFamily);
-        }
+        const result = await takeSupervisionAlert(item);
         applyAlertResult(result);
-        const msg = pageCopy.ops?.toasts?.[successKey];
-        if (msg) toast.success(msg);
-        if (successKey === "resolved" || successKey === "dismissed") {
-          refreshHistory();
+        toast.success(result?.created ? wcopy.toasts?.taken : wcopy.toasts?.joined);
+        if (select) {
+          setMaintenanceOpen(false);
+          setSelectedItemId(item.id);
         }
+        setWorkflowRefreshKey((key) => key + 1);
+        return result;
       } catch (err) {
         toast.error(err?.message || pageCopy.ops?.toasts?.actionFailed || "Error");
+        return null;
       } finally {
         setAlertActionBusyId(null);
       }
     },
-    [applyAlertResult, collectUndoFamily, pageCopy.ops, refreshHistory, scheduleUndoHold],
+    [applyAlertResult, pageCopy.ops?.toasts, wcopy.toasts],
   );
-  const handleAckAlert = useCallback(
-    (item) => runAlertAction(item, (i) => ackSupervisionAlert(i), "acked"),
-    [runAlertAction],
-  );
-  const handleUnackAlert = useCallback(
-    (item) => runAlertAction(item, (i) => unackSupervisionAlert(i), "unacked"),
-    [runAlertAction],
+  const handleAckAlert = useCallback((item) => takeAlert(item), [takeAlert]);
+  /** « Créer une suite… » : prend l'alerte si besoin, puis ouvre le formulaire de suite. */
+  const handleFollowupFromMenu = useCallback(
+    async (item) => {
+      if (!item?.id) return;
+      if (!item.intervention && (item.workflowStatus || "open") === "open") {
+        const taken = await takeAlert(item);
+        if (!taken) return;
+      }
+      setMaintenanceOpen(false);
+      setSelectedItemId(item.id);
+      setOpenFollowupKey((key) => key + 1);
+    },
+    [takeAlert],
   );
 
   const resolveMuteFamily = useCallback((item) => {
@@ -828,20 +755,6 @@ export default function MonitoringCenterPage({
       await updateEquipmentAlertSuspension(clientId, equipmentId, body);
     },
     [pageCopy.ops?.toasts?.muteFail, resolveMuteFamily],
-  );
-
-  const handleResolveAlert = useCallback(
-    (item) => {
-      const wf = item?.workflowStatus || "open";
-      if (wf === "open") {
-        toast.info(
-          pageCopy.ops?.toasts?.ackRequiredResolve || "Prenez d’abord l’alerte en charge.",
-        );
-        return;
-      }
-      return runAlertAction(item, (i) => resolveSupervisionAlert(i), "resolved");
-    },
-    [pageCopy.ops?.toasts, runAlertAction],
   );
 
   const upsertExclusionFromPayload = useCallback(
@@ -888,48 +801,6 @@ export default function MonitoringCenterPage({
     [applyEquipmentMute, pageCopy.ops?.toasts?.exclusionFail],
   );
 
-  const handleConfirmIgnore = useCallback(
-    async (payload) => {
-      const item = ignoreItem;
-      if (!item) return;
-      setTriageModalBusy(true);
-      setAlertActionBusyId(item.id);
-      const undoFamily = collectUndoFamily(item);
-      try {
-        if (payload?.exclusion) {
-          await upsertExclusionFromPayload(payload.exclusion);
-        }
-        const result = await dismissSupervisionAlert(item, {
-          ignoreReason: payload?.ignoreReason,
-          closureDetail: payload?.closureDetail,
-        });
-        scheduleUndoHold(item, "dismissed", undoFamily);
-        applyAlertResult(result);
-        toast.success(
-          pageCopy.ops?.toasts?.ignored || pageCopy.ops?.toasts?.dismissed || "Ignored",
-        );
-        refreshHistory();
-        await loadExclusions();
-        setIgnoreItem(null);
-      } catch (err) {
-        toast.error(err?.message || pageCopy.ops?.toasts?.actionFailed || "Error");
-      } finally {
-        setTriageModalBusy(false);
-        setAlertActionBusyId(null);
-      }
-    },
-    [
-      applyAlertResult,
-      collectUndoFamily,
-      ignoreItem,
-      loadExclusions,
-      pageCopy.ops?.toasts,
-      refreshHistory,
-      scheduleUndoHold,
-      upsertExclusionFromPayload,
-    ],
-  );
-
   const handleConfirmMaintenance = useCallback(
     async (payload) => {
       const item = maintenanceItem;
@@ -937,20 +808,9 @@ export default function MonitoringCenterPage({
       setTriageModalBusy(true);
       setAlertActionBusyId(item.id);
       try {
+        // La pause exclut le service (ou l'équipement) : à la synchro suivante l'outil ne le
+        // remonte plus et l'alerte se résout ; elle revient si le problème est là à la fin.
         await upsertExclusionFromPayload(payload?.exclusion);
-        if (payload?.dismissAlert) {
-          // Fermée pendant la pause ; le serveur la rouvre si le problème est toujours là à la fin.
-          const result = await dismissSupervisionAlert(item, {
-            ignoreReason: payload?.ignoreReason || "maintenance",
-            closureDetail: payload?.exclusion?.reason || null,
-            meta: {
-              maintenance: true,
-              pausedUntil: payload?.exclusion?.excludedUntil || null,
-            },
-          });
-          applyAlertResult(result);
-          refreshHistory();
-        }
         toast.success(pageCopy.ops?.toasts?.maintenanceOk || "Maintenance recorded");
         await loadExclusions();
         setMaintenanceItem(null);
@@ -961,14 +821,7 @@ export default function MonitoringCenterPage({
         setAlertActionBusyId(null);
       }
     },
-    [
-      applyAlertResult,
-      loadExclusions,
-      maintenanceItem,
-      pageCopy.ops?.toasts,
-      refreshHistory,
-      upsertExclusionFromPayload,
-    ],
+    [loadExclusions, maintenanceItem, pageCopy.ops?.toasts, upsertExclusionFromPayload],
   );
 
   const handleEndExclusion = useCallback(
@@ -1039,133 +892,46 @@ export default function MonitoringCenterPage({
     [loadActiveAlerts, pageCopy.ops?.toasts, resolveMuteFamily],
   );
 
-  const handleTicketSupport = useCallback(
-    async (item) => {
-      if (!item?.id) return;
-      // Créer le ticket vaut prise en charge : le lien pose aussi acked_at côté serveur.
-      setAlertActionBusyId(item.id);
-      try {
-        const result = await createSupervisionSupportTicket(item, alertRules);
+  /**
+   * Nouvelle suite d'une intervention. « Ticket client » crée aussi le ticket (formulaire de
+   * support de la règle d'alerte) et la suite garde le lien ; si le formulaire demande des
+   * champs, la suite est créée et le formulaire de ticket s'ouvre.
+   */
+  const handleCreateFollowup = useCallback(
+    async (payload, item = null) => {
+      let ticketFields = {};
+      let manualPrefill = null;
+      if (payload.kind === "client_ticket" && item && !item.isTest) {
+        const result = await createSupervisionSupportTicket(item, alertRules, { link: false });
         if (result?.needsManual) {
-          if (
-            result.reason === "support_form_required" ||
-            result.reason === "support_form_unavailable"
-          ) {
-            toast.error(
-              pageCopy.ops?.toasts?.supportFormRequired ||
-                "Configure a support form in the alert rule before creating a ticket.",
-            );
-            return;
-          }
-          if (result.reason === "required_fields") {
-            toast.info(
-              pageCopy.ops?.toasts?.ticketNeedsForm ||
-                "Complétez le formulaire pour créer le ticket.",
-            );
-            onNavigate?.("TicketCreate", result.prefill);
-            return;
-          }
-          onNavigate?.("TicketCreate", result.prefill);
-          return;
+          manualPrefill = result.prefill || null;
+        } else if (result?.ticketId) {
+          ticketFields = {
+            linkedTicketId: result.ticketId,
+            linkedTicketNumber: result.ticketNumber != null ? String(result.ticketNumber) : null,
+          };
         }
-        if (result?.alert) applyAlertResult(result);
-        const ticket = result?.ticket;
-        const ticketId = ticket?.id || ticket?.ticketId;
-        const ticketNumber = ticket?.ticketNumber || ticket?.ticket_number || ticket?.number;
-        const title = ticket?.title || item?.title || "";
-        const createdMsg = interpolate(
-          pageCopy.ops?.toasts?.ticketCreated || "Ticket #{number} créé",
-          {
-            number: ticketNumber || "—",
-          },
-        );
-        const openLabel = pageCopy.ops?.toasts?.openTicket || "Ouvrir";
-        toast.success(
-          <span
-            style={{
-              display: "inline-flex",
-              alignItems: "center",
-              gap: "0.5rem",
-              flexWrap: "wrap",
-            }}
-          >
-            <span>{createdMsg}</span>
-            {ticketId ? (
-              <button
-                type="button"
-                onClick={() => onNavigate?.("TicketDetail", { ticketId, ticketNumber, title })}
-                style={{
-                  background: "none",
-                  border: "none",
-                  padding: 0,
-                  color: "inherit",
-                  textDecoration: "underline",
-                  cursor: "pointer",
-                  fontWeight: 700,
-                }}
-              >
-                {ticketNumber ? `#${ticketNumber}` : openLabel}
-              </button>
-            ) : null}
-          </span>,
-          { autoClose: 8000 },
-        );
-      } catch (err) {
-        toast.error(err?.message || pageCopy.ops?.toasts?.actionFailed || "Error");
-      } finally {
-        setAlertActionBusyId(null);
       }
-    },
-    [alertRules, applyAlertResult, onNavigate, pageCopy.ops?.toasts],
-  );
-
-  const handleMergeAlerts = useCallback(
-    async ({ parent, children }) => {
-      if (!parent || !Array.isArray(children) || !children.length || mergeBusy) return;
-      setMergeBusy(true);
-      try {
-        const result = await mergeSupervisionAlerts({
-          parentAlertId: parent.alertId || null,
-          parentQueueItemId: parent.queueItemId || parent.id || null,
-          childAlertIds: children.map((item) => item.alertId).filter(Boolean),
-          childQueueItemIds: children.map((item) => item.queueItemId || item.id).filter(Boolean),
-        });
-        if (result?.parent) applyAlertResult({ alert: result.parent });
-        (result?.children || []).forEach((alert) => applyAlertResult({ alert }));
-        await loadActiveAlerts();
+      await createSupervisionFollowup({
+        ...payload,
+        alertId: payload.alertId || item?.alertId || null,
+        ...ticketFields,
+      });
+      setWorkflowRefreshKey((key) => key + 1);
+      if (ticketFields.linkedTicketId) {
         toast.success(
-          interpolate(pageCopy.ops?.toasts?.merged || "{count} alert(s) merged", {
-            count: String(result?.children?.length || children.length),
+          interpolate(wcopy.followups?.ticketCreated || "#{number}", {
+            number: ticketFields.linkedTicketNumber || "—",
           }),
         );
-      } catch (err) {
-        toast.error(err?.message || pageCopy.ops?.toasts?.mergeFailed || "Merge failed");
-      } finally {
-        setMergeBusy(false);
+      } else if (manualPrefill) {
+        toast.info(wcopy.followups?.ticketNeedsForm);
+        onNavigate?.("TicketCreate", manualPrefill);
+      } else {
+        toast.success(wcopy.followups?.created);
       }
     },
-    [applyAlertResult, loadActiveAlerts, mergeBusy, pageCopy.ops?.toasts],
-  );
-
-  const handleUnmergeAlert = useCallback(
-    async (item) => {
-      if (!item?.alertId && !item?.queueItemId && !item?.id) return;
-      setAlertActionBusyId(item.id);
-      try {
-        const result = await unmergeSupervisionAlert({
-          alertId: item.alertId || null,
-          queueItemId: item.queueItemId || item.id || null,
-        });
-        if (result?.alert) applyAlertResult(result);
-        await loadActiveAlerts();
-        toast.success(pageCopy.ops?.toasts?.unmerged || "Unmerged");
-      } catch (err) {
-        toast.error(err?.message || pageCopy.ops?.toasts?.unmergeFailed || "Unmerge failed");
-      } finally {
-        setAlertActionBusyId(null);
-      }
-    },
-    [applyAlertResult, loadActiveAlerts, pageCopy.ops?.toasts],
+    [alertRules, onNavigate, wcopy.followups],
   );
 
   const handleOpenQueueItem = useCallback(
@@ -1185,48 +951,32 @@ export default function MonitoringCenterPage({
     },
     [onEquipmentOpen],
   );
-  const refreshHistoryDrawer = useCallback(
-    async (signal) => {
-      setHistoryDrawerLoading(true);
-      try {
-        const alerts = await fetchSupervisionAlertsHistory({
-          domain: "devices",
-          status:
-            historyDrawerTrash || historyDrawerStatus === "all" ? undefined : historyDrawerStatus,
-          q: historyDrawerSearch || undefined,
-          trash: historyDrawerTrash ? "1" : undefined,
-          limit: 150,
-          signal,
-        });
-        if (signal?.aborted) return;
-        setHistoryDrawerAlerts(Array.isArray(alerts) ? alerts : []);
-      } catch (err) {
-        if (err?.name === "AbortError") return;
-        setHistoryDrawerAlerts([]);
-      } finally {
-        if (!signal?.aborted) setHistoryDrawerLoading(false);
-      }
-    },
-    [historyDrawerSearch, historyDrawerStatus, historyDrawerTrash],
-  );
-  useEffect(() => {
-    if (!historyDrawerOpen) return undefined;
-    const controller = createTrackedAbortController();
-    const timer = setTimeout(() => refreshHistoryDrawer(controller.signal), 200);
-    return () => {
-      clearTimeout(timer);
-      controller.abort();
-    };
-  }, [historyDrawerOpen, refreshHistoryDrawer]);
-  useEffect(() => {
-    if (activeTab !== "operations") setHistoryDrawerOpen(false);
-  }, [activeTab]);
+  /** « Historique de cette alerte » : l'onglet Historique, filtré sur l'alerte. */
   const openHistoryDrawer = useCallback((query) => {
-    setHistoryDrawerSearch(typeof query === "string" ? query : "");
-    setHistoryDrawerStatus("all");
-    setHistoryDrawerTrash(false);
-    setHistoryDrawerOpen(true);
+    setHistoryQuery(typeof query === "string" ? query : "");
+    setSelectedItemId(null);
+    setActiveTab("history");
   }, []);
+  /** Origine d'une suite : l'alerte si elle est encore active, sinon l'historique. */
+  const openFollowupOrigin = useCallback(
+    (followup) => {
+      const live = visibleQueueRef.current.find(
+        (item) =>
+          (followup.interventionId &&
+            String(item.intervention?.id || item.interventionId || "") ===
+              String(followup.interventionId)) ||
+          (followup.alertId && String(item.alertId) === String(followup.alertId)),
+      );
+      if (live) {
+        setActiveTab("operations");
+        setMaintenanceOpen(false);
+        setSelectedItemId(live.id);
+        return;
+      }
+      openHistoryDrawer(followup.alertTitle || followup.title || "");
+    },
+    [openHistoryDrawer],
+  );
   const handleOpenLinkedTicket = useCallback(
     (item, payload = {}) => {
       const ticketId = payload.ticketId || item?.linkedTicketId || item?.alertState?.linkedTicketId;
@@ -1256,15 +1006,6 @@ export default function MonitoringCenterPage({
     },
     [onNavigate],
   );
-  const visibleTabs = useMemo(() => {
-    // Alert rules live in Administration (Operations > Alert rules).
-    return (pageCopy.tabs || []).filter((tab) => tab.id !== "settings");
-  }, [pageCopy.tabs]);
-  const tabBadges = {
-    operations: viewCounts.todo,
-    history: historyAlerts.length,
-    settings: 0,
-  };
   const pollerTooltip = useMemo(() => {
     if (!checkmkIntegrationEnabled || !syncStatus) return "";
     const poller = pageCopy.fleetSync?.poller || {};
@@ -1314,11 +1055,13 @@ export default function MonitoringCenterPage({
   const sidePanel = selectedItem ? "detail" : maintenanceOpen ? "maintenance" : null;
   const detailHandlers = {
     onAck: handleAckAlert,
-    onTicketSupport: handleTicketSupport,
     onOpenTicket: (item) => handleOpenLinkedTicket(item),
     onOpenDevice: (item) => handleOpenQueueItem(item),
     onOpenHistory: openHistoryDrawer,
     onMaintenance: (item) => setMaintenanceItem(item),
+    onCreateFollowup: (payload, item) => handleCreateFollowup(payload, item),
+    onOpenFollowupTicket: (followup) => handleOpenLinkedTicket(followup),
+    onInterventionChanged: () => loadActiveAlerts(),
   };
 
   const tb = n2.toolbar || {};
@@ -1370,28 +1113,6 @@ export default function MonitoringCenterPage({
    */
   const pageToolbarActions = (
     <div className={styles.toolbarCluster} data-guide="supervision-hero">
-      <SmartTooltip
-        content={
-          activeTab === "history" ? tb.backToAlerts || "Alertes" : tb.history || "Historique"
-        }
-      >
-        <button
-          type="button"
-          className={`${kit.btnSquare} ${kit.btnSquareSecondary} ${activeTab === "history" ? styles.squareActive : ""}`}
-          aria-pressed={activeTab === "history"}
-          aria-label={
-            activeTab === "history" ? tb.backToAlerts || "Alertes" : tb.history || "Historique"
-          }
-          onClick={() => setActiveTab(activeTab === "history" ? "operations" : "history")}
-          data-guide="supervision-tabs"
-        >
-          <Icon
-            icon={activeTab === "history" ? "mdi:format-list-bulleted" : "mdi:history"}
-            aria-hidden
-          />
-        </button>
-      </SmartTooltip>
-
       {checkmkIntegrationEnabled ? (
         <SmartTooltip
           content={
@@ -1494,10 +1215,8 @@ export default function MonitoringCenterPage({
     </div>
   );
 
+  // Premier chargement : la vraie page s'affiche, seules les lignes de la file sont en skeleton.
   const showBootLoader = loading && !queueLoadedRef.current;
-  if (showBootLoader) {
-    return <SupervisionCenterPageSkeleton label={pageCopy.loading} />;
-  }
   return (
     <div className={`${cyberStyles.mspPage} ${layout.page} msp-page-grid`}>
       <div className={cyberStyles.mspLayout}>
@@ -1509,102 +1228,123 @@ export default function MonitoringCenterPage({
             <div
               className={`${layout.shell} ${layout.shellWide} ${layout.shellFull} ${styles.contentShell}`}
             >
-              {(activeTab === "operations" || activeTab === "history") && !error ? (
+              {!error ? (
+                <div className={styles.workflowTabsRow}>
+                  <div
+                    className={wstyles.mainTabs}
+                    role="tablist"
+                    aria-label={wcopy.tabs?.aria}
+                    data-guide="supervision-tabs"
+                  >
+                    {[
+                      {
+                        id: "operations",
+                        label: wcopy.tabs?.alerts,
+                        count: viewCounts.todo,
+                        alert: viewCounts.todo > 0,
+                      },
+                      {
+                        id: "followups",
+                        label: wcopy.tabs?.followups,
+                        count: followupCounts.open,
+                        alert: followupCounts.overdue > 0,
+                      },
+                      { id: "history", label: wcopy.tabs?.history, count: null },
+                    ].map((tab) => (
+                      <button
+                        key={tab.id}
+                        type="button"
+                        role="tab"
+                        aria-selected={activeTab === tab.id}
+                        className={`${wstyles.mainTab} ${activeTab === tab.id ? wstyles.mainTabActive : ""}`}
+                        onClick={() => {
+                          if (tab.id === "history") setHistoryQuery("");
+                          setActiveTab(tab.id);
+                        }}
+                      >
+                        {tab.label}
+                        {tab.count != null ? (
+                          <span
+                            className={`${wstyles.tabCount} ${tab.alert ? wstyles.tabCountAlert : ""}`}
+                          >
+                            {tab.count}
+                          </span>
+                        ) : null}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              ) : null}
+              {activeTab === "operations" && !error ? (
                 <div
                   className={`${dashStyles.dashboard} ${styles.dashboard}`}
-                  data-guide={
-                    activeTab === "operations" ? "supervision-ops" : "supervision-history"
-                  }
+                  data-guide="supervision-ops"
                 >
                   <div className={`${cyberStyles.tabContent} ${styles.content}`}>
                     <div
-                      className={`${styles.opsSplit} ${activeTab === "history" || !sidePanel ? styles.opsSplitCollapsed : ""}`}
+                      className={`${styles.opsSplit} ${!sidePanel ? styles.opsSplitCollapsed : ""}`}
                     >
                       <div className={styles.opsMain}>
-                        {activeTab === "operations" ? (
-                          <SupervisionOpsQueue
-                            items={filteredQueue}
-                            selectionItems={visibleQueue}
-                            undoHolds={undoHolds}
-                            kpi={severityCounts}
-                            severityFilter={opsSeverityFilter}
-                            view={triageView}
-                            viewCounts={viewCounts}
-                            onView={setTriageView}
-                            maintenanceCount={exclusions.length + mutedClients.length}
-                            maintenanceOpen={sidePanel === "maintenance"}
-                            onToggleMaintenance={() => {
-                              setSelectedItemId(null);
-                              setMaintenanceOpen((open) => !open);
-                            }}
-                            selectedId={selectedItem?.id ?? null}
-                            onSelectItem={(item) => {
-                              setMaintenanceOpen(false);
-                              setSelectedItemId((id) =>
-                                String(id) === String(item.id) ? null : item.id,
-                              );
-                            }}
-                            currentUserId={currentUserId}
-                            n2={n2}
-                            searchQuery={opsSearchQuery}
-                            onSeverityFilter={setOpsSeverityFilter}
-                            onSearchChange={setOpsSearchQuery}
-                            onOpenItem={handleOpenQueueItem}
-                            onOpenTicket={handleOpenLinkedTicket}
-                            onTicketSupport={handleTicketSupport}
-                            onAck={handleAckAlert}
-                            onMaintenance={(item) => setMaintenanceItem(item)}
-                            onOpenHistory={openHistoryDrawer}
-                            resyncBusyId={resyncBusyId}
-                            busyId={alertActionBusyId}
-                            mergeBusy={mergeBusy}
-                            localeTag={localeTag}
-                            copy={pageCopy.ops}
-                            animateNewRows
-                            toolbarActions={pageToolbarActions}
-                            toolbarMenuItems={toolbarMenuItems}
-                          />
-                        ) : (
-                          <SupervisionAlertHistory
-                            alerts={historyAlerts}
-                            loading={historyLoading}
-                            searchQuery={historySearch}
-                            statusFilter={historyStatus}
-                            trashMode={historyTrashMode}
-                            onSearchChange={setHistorySearch}
-                            onStatusFilter={setHistoryStatus}
-                            onTrashModeChange={setHistoryTrashMode}
-                            onChanged={() => {
-                              loadActiveAlerts();
-                              refreshHistory();
-                            }}
-                            onReopened={() => {
-                              loadActiveAlerts();
-                              refreshHistory();
-                            }}
-                            onOpenTicket={handleOpenLinkedTicket}
-                            localeTag={localeTag}
-                            copy={pageCopy.history}
-                            showDomain={false}
-                            toolbarActions={pageToolbarActions}
-                          />
-                        )}
+                        <SupervisionOpsQueue
+                          loading={showBootLoader}
+                          items={filteredQueue}
+                          selectionItems={visibleQueue}
+                          kpi={severityCounts}
+                          severityFilter={opsSeverityFilter}
+                          view={triageView}
+                          viewCounts={viewCounts}
+                          onView={setTriageView}
+                          maintenanceCount={exclusions.length + mutedClients.length}
+                          maintenanceOpen={sidePanel === "maintenance"}
+                          onToggleMaintenance={() => {
+                            setSelectedItemId(null);
+                            setMaintenanceOpen((open) => !open);
+                          }}
+                          selectedId={selectedItem?.id ?? null}
+                          onSelectItem={(item) => {
+                            setMaintenanceOpen(false);
+                            setSelectedItemId((id) =>
+                              String(id) === String(item.id) ? null : item.id,
+                            );
+                          }}
+                          currentUserId={currentUserId}
+                          n2={n2}
+                          searchQuery={opsSearchQuery}
+                          onSeverityFilter={setOpsSeverityFilter}
+                          onSearchChange={setOpsSearchQuery}
+                          onOpenItem={handleOpenQueueItem}
+                          onOpenTicket={handleOpenLinkedTicket}
+                          onAck={handleAckAlert}
+                          onFollowup={handleFollowupFromMenu}
+                          onMaintenance={(item) => setMaintenanceItem(item)}
+                          onOpenHistory={openHistoryDrawer}
+                          resyncBusyId={resyncBusyId}
+                          busyId={alertActionBusyId}
+                          localeTag={localeTag}
+                          copy={pageCopy.ops}
+                          animateNewRows
+                          toolbarActions={pageToolbarActions}
+                          toolbarMenuItems={toolbarMenuItems}
+                        />
                       </div>
                       <div
                         className={`${styles.opsSide} ${sidePanel === "detail" ? styles.opsSideWide : ""}`}
-                        aria-hidden={activeTab !== "operations" || !sidePanel}
+                        aria-hidden={!sidePanel}
                       >
                         {sidePanel === "detail" ? (
                           <SupervisionAlertDetailPanel
                             key={selectedItem.id}
                             item={selectedItem}
                             n2={n2}
+                            w={wcopy}
                             localeTag={localeTag}
                             currentUserId={currentUserId}
                             history={historyAlerts}
                             busy={alertActionBusyId === selectedItem.id}
                             resyncBusy={resyncBusyId === selectedItem.id}
                             handlers={detailHandlers}
+                            refreshKey={workflowRefreshKey}
+                            openFollowupForm={openFollowupKey}
                             onClose={() => setSelectedItemId(null)}
                           />
                         ) : sidePanel === "maintenance" ? (
@@ -1624,6 +1364,39 @@ export default function MonitoringCenterPage({
                   </div>
                 </div>
               ) : null}
+              {activeTab === "followups" && !error ? (
+                <div
+                  className={`${layout.panelCard} ${styles.workflowPanel}`}
+                  data-guide="supervision-followups"
+                >
+                  <SupervisionFollowupsTab
+                    copy={wcopy}
+                    localeTag={localeTag}
+                    refreshKey={workflowRefreshKey}
+                    toolbarActions={pageToolbarActions}
+                    onOpenOrigin={openFollowupOrigin}
+                    onOpenTicket={(followup) => handleOpenLinkedTicket(followup)}
+                    onChanged={() => setWorkflowRefreshKey((key) => key + 1)}
+                  />
+                </div>
+              ) : null}
+              {activeTab === "history" && !error ? (
+                <div
+                  className={`${layout.panelCard} ${styles.workflowPanel}`}
+                  data-guide="supervision-history"
+                >
+                  <SupervisionHistoryTab
+                    copy={wcopy}
+                    localeTag={localeTag}
+                    currentUserId={currentUserId}
+                    refreshKey={workflowRefreshKey}
+                    initialQuery={historyQuery}
+                    toolbarActions={pageToolbarActions}
+                    onOpenTicket={(followup) => handleOpenLinkedTicket(followup)}
+                    onCreateFollowup={(payload) => handleCreateFollowup(payload, null)}
+                  />
+                </div>
+              ) : null}
 
               {error ? (
                 <div className={styles.panel}>
@@ -1638,13 +1411,6 @@ export default function MonitoringCenterPage({
           </main>
         </div>
       </div>
-      <SupervisionAlertDiagnosticModal
-        open={Boolean(diagnoseAlertId)}
-        alertId={diagnoseAlertId}
-        locale={locale}
-        copy={pageCopy.ops?.diagnose}
-        onClose={() => setDiagnoseAlertId(null)}
-      />
       <SupervisionNewAlertPopup
         arrivals={arrivals}
         liveItems={visibleQueue}
@@ -1659,17 +1425,6 @@ export default function MonitoringCenterPage({
           setSelectedItemId(item.id);
         }}
       />
-      <SupervisionIgnoreModal
-        open={Boolean(ignoreItem)}
-        item={ignoreItem}
-        copy={pageCopy.ops}
-        busy={triageModalBusy}
-        onConfirm={handleConfirmIgnore}
-        onClose={() => {
-          if (triageModalBusy) return;
-          setIgnoreItem(null);
-        }}
-      />
       <SupervisionPauseModal
         open={Boolean(maintenanceItem)}
         item={maintenanceItem}
@@ -1680,79 +1435,6 @@ export default function MonitoringCenterPage({
           setMaintenanceItem(null);
         }}
       />
-      {(historyDrawerOpen || historyDrawerRendered) && typeof document !== "undefined"
-        ? createPortal(
-            <div
-              className={`${styles.historyDrawerRoot} ${historyDrawerOpen ? "" : styles.historyDrawerClosing}`.trim()}
-            >
-              <button
-                type="button"
-                className={styles.historyDrawerOverlay}
-                aria-label={pageCopy.ops?.historyDrawerClose || "Fermer"}
-                onClick={() => setHistoryDrawerOpen(false)}
-              />
-              <aside
-                className={styles.historyDrawer}
-                role="dialog"
-                aria-label={pageCopy.ops?.historyDrawerTitle || "Historique"}
-              >
-                <div className={styles.historyDrawerHead}>
-                  <strong>{pageCopy.ops?.historyDrawerTitle || "Historique"}</strong>
-                  <div className={styles.historyDrawerHeadActions}>
-                    <button
-                      type="button"
-                      className={styles.historyDrawerLink}
-                      onClick={() => {
-                        setHistorySearch(historyDrawerSearch);
-                        setHistoryStatus(historyDrawerStatus);
-                        setHistoryTrashMode(historyDrawerTrash);
-                        setActiveTab("history");
-                        setHistoryDrawerOpen(false);
-                      }}
-                    >
-                      {pageCopy.ops?.historyDrawerOpenTab || "Ouvrir l'onglet Historique"}
-                    </button>
-                    <button
-                      type="button"
-                      className={styles.historyDrawerClose}
-                      onClick={() => setHistoryDrawerOpen(false)}
-                    >
-                      {pageCopy.ops?.historyDrawerClose || "Fermer"}
-                    </button>
-                  </div>
-                </div>
-                <div className={styles.historyDrawerBody}>
-                  <SupervisionAlertHistory
-                    alerts={historyDrawerAlerts}
-                    loading={historyDrawerLoading}
-                    searchQuery={historyDrawerSearch}
-                    statusFilter={historyDrawerStatus}
-                    trashMode={historyDrawerTrash}
-                    onSearchChange={setHistoryDrawerSearch}
-                    onStatusFilter={setHistoryDrawerStatus}
-                    onTrashModeChange={setHistoryDrawerTrash}
-                    onChanged={() => {
-                      loadActiveAlerts();
-                      refreshHistory();
-                      refreshHistoryDrawer();
-                    }}
-                    onReopened={() => {
-                      loadActiveAlerts();
-                      refreshHistory();
-                      refreshHistoryDrawer();
-                    }}
-                    onOpenTicket={handleOpenLinkedTicket}
-                    localeTag={localeTag}
-                    copy={pageCopy.history}
-                    showDomain={false}
-                    toolbarActions={null}
-                  />
-                </div>
-              </aside>
-            </div>,
-            document.body,
-          )
-        : null}
       <PageGuideTour
         open={pageGuideOpen}
         steps={guideSteps}

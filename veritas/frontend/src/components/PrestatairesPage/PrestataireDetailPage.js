@@ -560,12 +560,15 @@ export default function PrestataireDetailPage({ onNavigate, prestataireData }) {
         className={`${styles.prestataireDetailPage} ${localStyles.prestataireDetailPage}`}
         loadingAria={copy.loading || "Chargement…"}
         titleHint={prestataireData?.nom || ""}
-        showTitleIcon
+        showTitleStatus
+        titleMinHeight={13}
+        metaCount={2}
         tabCount={2}
         secondaryCount={2}
         body="activity"
-        showAside
-        asideSections={2}
+        asideSections={3}
+        asideTitleCount
+        asideHeaderActions={[true, false, true]}
         asideActionCount={4}
       />
     );

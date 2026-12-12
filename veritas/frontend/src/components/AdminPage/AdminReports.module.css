@@ -27,6 +27,8 @@
   min-height: 0;
   overflow-x: hidden;
   overflow-y: auto;
+  padding-top: 0.85rem;
+  box-sizing: border-box;
   border-right: 1px solid var(--msp-border-light, #e2e8f0);
 }
 

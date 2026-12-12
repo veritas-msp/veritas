@@ -91,29 +91,25 @@
 
 .grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-  gap: 0.75rem;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 0.65rem;
 }
 
+/* Carte compacte : logo à gauche, nom + statut puis description. */
 .card {
-  position: relative;
   display: flex;
-  flex-direction: column;
-  align-items: stretch;
-  gap: 0.65rem;
-  min-height: 9.5rem;
-  padding: 1rem;
-  border-radius: 14px;
+  align-items: flex-start;
+  gap: 0.85rem;
+  padding: 0.9rem 1rem;
+  border-radius: 12px;
   border: 1px solid var(--msp-border, #dde3ed);
   background: var(--msp-surface, #fff);
   text-align: left;
   font-family: inherit;
   cursor: pointer;
   transition:
-    border-color 0.18s ease,
-    box-shadow 0.18s ease,
-    transform 0.18s ease,
-    background 0.18s ease;
+    border-color 0.15s ease,
+    box-shadow 0.15s ease;
 }
 
 .card:focus-visible {
@@ -124,68 +120,29 @@
 
 .cardInteractive:hover {
   border-color: var(--msp-accent, #2b5fab);
-  box-shadow: 0 10px 24px color-mix(in srgb, var(--msp-accent) 12%, transparent);
-  transform: translateY(-2px);
-}
-
-.cardInteractive:hover .cardAction {
-  opacity: 1;
-  transform: translateY(0);
-}
-
-.cardInteractive:hover .cardDesc {
-  color: var(--msp-text, #0f1c2e);
+  box-shadow: 0 6px 16px color-mix(in srgb, var(--msp-accent) 10%, transparent);
 }
 
 .cardComingSoon {
-  cursor: not-allowed;
-  opacity: 0.62;
-  background: repeating-linear-gradient(
-    -45deg,
-    var(--msp-surface-2, #f8fafc),
-    var(--msp-surface-2, #f8fafc) 10px,
-    #f1f5f9 10px,
-    #f1f5f9 20px
-  );
+  cursor: default;
+  background: var(--msp-surface-2, #f8fafc);
   border-style: dashed;
-  border-color: #cbd5e1;
-  filter: grayscale(0.55);
-  box-shadow: none;
-  transform: none;
-}
-
-.cardComingSoon:hover,
-.cardComingSoon:focus-visible {
-  border-color: #cbd5e1;
-  box-shadow: none;
-  transform: none;
 }
 
 .cardComingSoon .logoWrap,
-.cardComingSoon .logoIcon,
 .cardComingSoon .cardName,
 .cardComingSoon .cardDesc {
-  opacity: 0.85;
+  opacity: 0.6;
 }
 
-.proBadgeWrap {
-  position: absolute;
-  bottom: 0.75rem;
-  right: 0.75rem;
-  z-index: 2;
-}
-
-.cardHeader {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 0.65rem;
+.cardComingSoon .logoWrap {
+  filter: grayscale(1);
 }
 
 .logoWrap {
-  width: 3.25rem;
-  height: 3.25rem;
-  border-radius: 12px;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 10px;
   border: 1px solid var(--msp-border, #dde3ed);
   background: var(--msp-surface-2, #f8fafc);
   display: flex;
@@ -195,7 +152,7 @@
 }
 
 .logoIcon {
-  font-size: 1.55rem;
+  font-size: 1.3rem;
   color: var(--msp-accent, #2b5fab);
 }
 
@@ -209,57 +166,34 @@
 }
 
 .logoImg {
-  width: 1.85rem;
-  height: 1.85rem;
+  width: 1.5rem;
+  height: 1.5rem;
   object-fit: contain;
-}
-
-.badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.25rem;
-  padding: 0.2rem 0.5rem;
-  border-radius: 999px;
-  font-size: 0.64rem;
-  font-weight: 700;
-  letter-spacing: 0.02em;
-  text-transform: uppercase;
-  white-space: nowrap;
-  line-height: 1.2;
-  flex-shrink: 0;
-}
-
-.badgeActive {
-  background: #ecfdf5;
-  color: #15803d;
-  border: 1px solid #bbf7d0;
-}
-
-.badgeInactive {
-  background: #f1f5f9;
-  color: #64748b;
-  border: 1px solid #e2e8f0;
-}
-
-.badgeSoon {
-  background: #e2e8f0;
-  color: #475569;
-  border: 1px solid #cbd5e1;
 }
 
 .cardBody {
   display: flex;
   flex-direction: column;
-  gap: 0.35rem;
+  gap: 0.2rem;
   flex: 1;
   min-width: 0;
 }
 
+.cardTitleRow {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 0;
+}
+
 .cardName {
-  font-size: 0.9rem;
+  font-size: 0.88rem;
   font-weight: 700;
   color: var(--msp-text, #0f1c2e);
   line-height: 1.3;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .cardDesc {
@@ -271,39 +205,31 @@
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
-  transition: color 0.15s ease;
 }
 
-.cardAction {
+.badge {
   display: inline-flex;
   align-items: center;
-  gap: 0.3rem;
-  margin-top: auto;
-  padding-top: 0.15rem;
-  font-size: 0.72rem;
+  margin-left: auto;
+  padding: 0.12rem 0.45rem;
+  border-radius: 999px;
+  font-size: 0.66rem;
   font-weight: 600;
-  color: var(--msp-accent, #2b5fab);
-  opacity: 0;
-  transform: translateY(4px);
-  transition:
-    opacity 0.15s ease,
-    transform 0.15s ease;
-  pointer-events: none;
+  white-space: nowrap;
+  line-height: 1.3;
+  flex-shrink: 0;
 }
 
-.cardActionIcon {
-  font-size: 0.95rem;
+.badgeActive {
+  background: #ecfdf5;
+  color: #15803d;
+  border: 1px solid #bbf7d0;
 }
 
-.cardSoonHint {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.3rem;
-  margin-top: auto;
-  padding-top: 0.15rem;
-  font-size: 0.72rem;
-  font-weight: 600;
+.badgeSoon {
+  background: #f1f5f9;
   color: #64748b;
+  border: 1px solid #e2e8f0;
 }
 
 .modalDesc {
@@ -364,13 +290,6 @@
   font-size: 0.88rem;
 }
 
-@media (max-width: 720px) {
-  .cardAction {
-    opacity: 1;
-    transform: none;
-  }
-}
-
 :global(html.dark) .card {
   background: var(--msp-surface);
   border-color: var(--msp-border);
@@ -386,15 +305,7 @@
 }
 
 :global(html.dark) .cardComingSoon {
-  background: repeating-linear-gradient(
-    -45deg,
-    var(--msp-surface),
-    var(--msp-surface) 10px,
-    var(--msp-surface-2) 10px,
-    var(--msp-surface-2) 20px
-  );
-  border-color: var(--msp-muted-light, #475569);
-  opacity: 0.55;
+  background: var(--msp-surface-2);
 }
 
 :global(html.dark) .filterBtn {
@@ -420,12 +331,6 @@
   border-color: rgba(74, 222, 128, 0.25);
 }
 
-:global(html.dark) .badgeInactive {
-  background: var(--msp-surface-3);
-  color: var(--msp-muted);
-  border-color: var(--msp-border);
-}
-
 :global(html.dark) .badgeSoon {
   background: var(--msp-surface-3);
   color: var(--msp-muted);
@@ -434,14 +339,6 @@
 
 :global(html.dark) .sectionIcon {
   color: var(--msp-accent);
-}
-
-:global(html.dark) .cardAction {
-  color: var(--msp-accent);
-}
-
-:global(html.dark) .cardSoonHint {
-  color: var(--msp-muted);
 }
 
 :global(html.dark) .modalDesc {

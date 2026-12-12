@@ -10,7 +10,10 @@ import { useAppLocale } from "../../hooks/useAppGeneralSettings";
 import { useCommonCopy } from "../../hooks/useCommonCopy";
 import { interpolate } from "../../i18n/translate";
 import { useTablePagination } from "../AdminPage/useTablePagination";
-import PageSkeleton from "../Misc/Skeleton/PageSkeleton";
+import CrmListTableSkeleton, {
+  tableSkeletonClasses as skc,
+} from "../Misc/Skeleton/CrmListTableSkeleton";
+import { SkeletonBone } from "../Misc/Skeleton/PageSkeleton";
 import { cycleSortState } from "../Misc/SortableHeader/cycleSortState";
 import SmartTooltip from "../SmartTooltip";
 import EquipmentBrandIcon from "../EquipementPage/constants/EquipmentBrandIcon";
@@ -42,6 +45,46 @@ import {
   writeEquipmentInventoryCache,
 } from "../../utils/equipmentInventoryDataCache";
 import useSystemFamilyExtensions from "../../hooks/useSystemFamilyExtensions";
+
+/** Forme des cellules skeleton, calquée sur le rendu réel de chaque colonne. */
+const INVENTORY_SKELETON_CELL_KINDS = Object.freeze({
+  tags: "badge",
+  rmm: "dot",
+  alerts: "dot",
+  supervision: "dot",
+  alertsMonth: "badge",
+});
+
+function renderInventorySkeletonCell(columnId, { delay }) {
+  const style = { animationDelay: delay };
+  if (columnId === "__brand") {
+    return <SkeletonBone className={`${skc.icon} ${styles.brandIcon}`} style={style} />;
+  }
+  if (columnId === "__actions") {
+    // Bouton « Actions » rond de 28px, aligné à droite comme InventoryEquipmentActions.
+    return (
+      <span className={`${skc.cell} ${skc.cellEnd}`}>
+        <span className={skc.iconBox}>
+          <SkeletonBone className={skc.fav} style={style} />
+        </span>
+      </span>
+    );
+  }
+  return undefined;
+}
+
+/** Largeurs typiques : le tableau est en largeur auto, des os en % s'écraseraient. */
+const INVENTORY_SKELETON_CELL_WIDTHS = Object.freeze({
+  company: "5.6rem",
+  name: "6.2rem",
+  type: "3.6rem",
+  os: "6rem",
+  ip: "5.4rem",
+  serial: "4rem",
+  site: "3.4rem",
+  status: "2.4rem",
+  agentVersion: "3.6rem",
+});
 
 function InventoryDeviceIcon({ item, className }) {
   if (item?.isCustom && item.familyIcon) {
@@ -1707,9 +1750,7 @@ export default function EquipmentInventoryPage({ onNavigate }) {
                 </aside>
 
                 <div className={styles.mainColumn}>
-                  {loading ? (
-                    <PageSkeleton variant="list" rows={8} label={copy.loading} />
-                  ) : (
+                  {
                     <div className={layout.listBody}>
                       <div className={layout.listArea}>
                         <div className={layout.panelCard}>
@@ -1749,7 +1790,7 @@ export default function EquipmentInventoryPage({ onNavigate }) {
                             />
                           </div>
 
-                          {filtered.length === 0 ? (
+                          {!loading && filtered.length === 0 ? (
                             <div className={layout.emptyStateInCard} data-guide="inventory-table">
                               <UiKitEmptyState
                                 bare
@@ -1771,7 +1812,12 @@ export default function EquipmentInventoryPage({ onNavigate }) {
                                   tableColumns.join("|"),
                                 ]}
                               >
-                                <table className={styles.table} data-guide="inventory-table">
+                                <table
+                                  className={styles.table}
+                                  data-guide="inventory-table"
+                                  aria-busy={loading || undefined}
+                                  aria-label={loading ? copy.loading : undefined}
+                                >
                                   <thead>
                                     <tr>
                                       {canBulkEdit ? (
@@ -1794,85 +1840,112 @@ export default function EquipmentInventoryPage({ onNavigate }) {
                                     </tr>
                                   </thead>
                                   <tbody>
-                                    {paginatedItems.map((item) => {
-                                      const isSelected = selectedIds.has(item.id);
-                                      const alertMeta = alertStatusMeta(item, copy);
-                                      const supervisionMeta = supervisionStatusMeta(item, copy);
-                                      const rmmMeta = rmmStatusMeta(item, copy);
-                                      const monthCount = Number(item.alertsLastMonth) || 0;
-                                      const monthTitle = copy.formatAlertsMonthBreakdown
-                                        ? copy.formatAlertsMonthBreakdown(
-                                            item.alertsNativeLastMonth,
-                                            item.alertsSupervisionLastMonth,
-                                          )
-                                        : copy.alertsMonthHint;
-                                      return (
-                                        <tr
-                                          key={item.id}
-                                          className={isSelected ? styles.selectedRow : undefined}
-                                          onClick={() => openItem(item)}
-                                          onMouseDown={(e) => {
-                                            if (e.button === 1) openItemInBackground(e, item);
-                                          }}
-                                          onAuxClick={(e) => {
-                                            if (e.button === 1) openItemInBackground(e, item);
-                                          }}
-                                          onKeyDown={(e) => {
-                                            if (e.key === "Enter" || e.key === " ") {
-                                              e.preventDefault();
-                                              openItem(item);
-                                            }
-                                          }}
-                                          role="button"
-                                          tabIndex={0}
-                                        >
-                                          {canBulkEdit ? (
-                                            <td
-                                              className={styles.checkboxCell}
-                                              onClick={(e) => e.stopPropagation()}
-                                            >
-                                              <input
-                                                type="checkbox"
-                                                className={styles.rowCheckbox}
-                                                checked={isSelected}
-                                                onChange={(e) =>
-                                                  toggleItemSelection(item.id, e.target.checked)
-                                                }
-                                                aria-label={copy.formatBulkSelectRow(item.name)}
+                                    {loading ? (
+                                      <CrmListTableSkeleton
+                                        preset="generic"
+                                        columns={["__brand", ...tableColumns, "__actions"]}
+                                        rows={pageSize || 25}
+                                        showCheckbox={canBulkEdit}
+                                        checkboxClassName={styles.checkboxCell}
+                                        cellClassNames={{
+                                          __brand: styles.brandCol,
+                                          __actions: styles.actionsCol,
+                                          name: layout.colCompany,
+                                          company: styles.companyCell,
+                                          tags: styles.tagsCell,
+                                          rmm: styles.dotCol,
+                                          alerts: styles.dotCol,
+                                          supervision: styles.dotCol,
+                                          agentVersion: styles.versionCol,
+                                          alertsMonth: styles.countCol,
+                                        }}
+                                        cellKinds={INVENTORY_SKELETON_CELL_KINDS}
+                                        cellWidths={INVENTORY_SKELETON_CELL_WIDTHS}
+                                        renderContent={renderInventorySkeletonCell}
+                                        showFavorite={false}
+                                        showChevron={false}
+                                      />
+                                    ) : null}
+                                    {!loading &&
+                                      paginatedItems.map((item) => {
+                                        const isSelected = selectedIds.has(item.id);
+                                        const alertMeta = alertStatusMeta(item, copy);
+                                        const supervisionMeta = supervisionStatusMeta(item, copy);
+                                        const rmmMeta = rmmStatusMeta(item, copy);
+                                        const monthCount = Number(item.alertsLastMonth) || 0;
+                                        const monthTitle = copy.formatAlertsMonthBreakdown
+                                          ? copy.formatAlertsMonthBreakdown(
+                                              item.alertsNativeLastMonth,
+                                              item.alertsSupervisionLastMonth,
+                                            )
+                                          : copy.alertsMonthHint;
+                                        return (
+                                          <tr
+                                            key={item.id}
+                                            className={isSelected ? styles.selectedRow : undefined}
+                                            onClick={() => openItem(item)}
+                                            onMouseDown={(e) => {
+                                              if (e.button === 1) openItemInBackground(e, item);
+                                            }}
+                                            onAuxClick={(e) => {
+                                              if (e.button === 1) openItemInBackground(e, item);
+                                            }}
+                                            onKeyDown={(e) => {
+                                              if (e.key === "Enter" || e.key === " ") {
+                                                e.preventDefault();
+                                                openItem(item);
+                                              }
+                                            }}
+                                            role="button"
+                                            tabIndex={0}
+                                          >
+                                            {canBulkEdit ? (
+                                              <td
+                                                className={styles.checkboxCell}
+                                                onClick={(e) => e.stopPropagation()}
+                                              >
+                                                <input
+                                                  type="checkbox"
+                                                  className={styles.rowCheckbox}
+                                                  checked={isSelected}
+                                                  onChange={(e) =>
+                                                    toggleItemSelection(item.id, e.target.checked)
+                                                  }
+                                                  aria-label={copy.formatBulkSelectRow(item.name)}
+                                                />
+                                              </td>
+                                            ) : null}
+                                            <td className={styles.brandCol}>
+                                              <InventoryDeviceIcon
+                                                item={item}
+                                                className={styles.brandIcon}
                                               />
                                             </td>
-                                          ) : null}
-                                          <td className={styles.brandCol}>
-                                            <InventoryDeviceIcon
-                                              item={item}
-                                              className={styles.brandIcon}
-                                            />
-                                          </td>
-                                          {tableColumns.map((columnId) =>
-                                            renderColumnCell(item, columnId, {
-                                              alertMeta,
-                                              supervisionMeta,
-                                              rmmMeta,
-                                              monthTitle,
-                                              monthCount,
-                                            }),
-                                          )}
-                                          <td
-                                            className={styles.actionsCol}
-                                            onClick={(e) => e.stopPropagation()}
-                                          >
-                                            <InventoryEquipmentActions
-                                              equipment={item}
-                                              locale={locale}
-                                              menuKey={item.id}
-                                              openMenuKey={openMenuKey}
-                                              onOpenChange={setOpenMenuKey}
-                                              onOpen={openItem}
-                                            />
-                                          </td>
-                                        </tr>
-                                      );
-                                    })}
+                                            {tableColumns.map((columnId) =>
+                                              renderColumnCell(item, columnId, {
+                                                alertMeta,
+                                                supervisionMeta,
+                                                rmmMeta,
+                                                monthTitle,
+                                                monthCount,
+                                              }),
+                                            )}
+                                            <td
+                                              className={styles.actionsCol}
+                                              onClick={(e) => e.stopPropagation()}
+                                            >
+                                              <InventoryEquipmentActions
+                                                equipment={item}
+                                                locale={locale}
+                                                menuKey={item.id}
+                                                openMenuKey={openMenuKey}
+                                                onOpenChange={setOpenMenuKey}
+                                                onOpen={openItem}
+                                              />
+                                            </td>
+                                          </tr>
+                                        );
+                                      })}
                                   </tbody>
                                 </table>
                               </UiKitScrollFadeShell>
@@ -1884,6 +1957,7 @@ export default function EquipmentInventoryPage({ onNavigate }) {
                                     className={layout.paginationSelect}
                                     value={pageSize}
                                     onChange={(e) => setPageSize(Number(e.target.value))}
+                                    disabled={loading}
                                   >
                                     <option value={10}>10</option>
                                     <option value={25}>25</option>
@@ -1891,11 +1965,13 @@ export default function EquipmentInventoryPage({ onNavigate }) {
                                     <option value={100}>100</option>
                                   </select>
                                   <span className={layout.paginationInfo}>
-                                    {interpolate(common.rangeInfo || "{start}–{end} / {total}", {
-                                      start: String((page - 1) * pageSize + 1),
-                                      end: String(Math.min(page * pageSize, filtered.length)),
-                                      total: String(filtered.length),
-                                    })}
+                                    {loading
+                                      ? "—"
+                                      : interpolate(common.rangeInfo || "{start}–{end} / {total}", {
+                                          start: String((page - 1) * pageSize + 1),
+                                          end: String(Math.min(page * pageSize, filtered.length)),
+                                          total: String(filtered.length),
+                                        })}
                                   </span>
                                 </div>
                                 <div className={layout.paginationRight}>
@@ -1904,21 +1980,21 @@ export default function EquipmentInventoryPage({ onNavigate }) {
                                       type="button"
                                       className={layout.pageBtn}
                                       onClick={() => setPage(Math.max(1, page - 1))}
-                                      disabled={page <= 1}
+                                      disabled={loading || page <= 1}
                                       aria-label={copy.prevPage}
                                     >
                                       <Icon icon="mdi:chevron-left" width={16} aria-hidden />
                                     </button>
                                   </SmartTooltip>
                                   <span className={layout.paginationInfo}>
-                                    {copy.formatPageInfo(page, totalPages)}
+                                    {loading ? "—" : copy.formatPageInfo(page, totalPages)}
                                   </span>
                                   <SmartTooltip content={copy.nextPage}>
                                     <button
                                       type="button"
                                       className={layout.pageBtn}
                                       onClick={() => setPage(Math.min(totalPages, page + 1))}
-                                      disabled={page >= totalPages}
+                                      disabled={loading || page >= totalPages}
                                       aria-label={copy.nextPage}
                                     >
                                       <Icon icon="mdi:chevron-right" width={16} aria-hidden />
@@ -1967,7 +2043,7 @@ export default function EquipmentInventoryPage({ onNavigate }) {
                         </div>
                       ) : null}
                     </div>
-                  )}
+                  }
                 </div>
               </div>
             </div>

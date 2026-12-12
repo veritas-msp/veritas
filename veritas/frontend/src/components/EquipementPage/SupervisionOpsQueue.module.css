@@ -2071,3 +2071,43 @@
   padding-right: 0.75rem;
   vertical-align: middle;
 }
+
+/* Suivi : intervention en cours sur l'alerte (numéro, journal, suites). */
+.recoveringBadge {
+  gap: 0.2rem;
+  background: color-mix(in srgb, #0d9488 15%, transparent);
+  color: light-dark(#0f766e, #5eead4);
+}
+
+.followCell {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.76rem;
+  white-space: nowrap;
+}
+
+.followNumber {
+  font-weight: 700;
+  color: var(--msp-accent-strong, var(--msp-accent, #2b5fab));
+}
+
+.followTag {
+  padding: 0.05rem 0.38rem;
+  border-radius: 999px;
+  font-size: 0.62rem;
+  font-weight: 700;
+  background: color-mix(in srgb, #d97706 16%, transparent);
+  color: light-dark(#92400e, #fcd34d);
+}
+
+.followStat {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.15rem;
+  color: var(--msp-muted, #5c6b82);
+}
+
+.followWaiting .followNumber {
+  color: light-dark(#92400e, #fcd34d);
+}

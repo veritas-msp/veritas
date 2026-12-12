@@ -10,15 +10,10 @@ import {
   listSupervisionAlertHistory,
   getSupervisionAlertDiagnostic,
   listSupervisionAlertsByQueueItemIds,
-  bulkActOnSupervisionAlerts,
-  mergeSupervisionAlerts,
-  purgeSupervisionAlert,
   removeSupervisionAlertStreamClient,
-  restoreSupervisionAlert,
-  trashSupervisionAlert,
-  unmergeSupervisionAlert,
   upsertAndActOnSupervisionAlert,
 } from "../../utils/supervisionAlerts.js";
+import { takeSupervisionAlert } from "../../utils/supervisionInterventions.js";
 import { isCheckmkIntegrationEnabled } from "../../utils/checkmkIntegrationStatus.js";
 import { getCheckmkMonitoringSettings } from "../../utils/checkmkMonitoringSettings.js";
 import { reconcileEquipmentLifecycleSupervisionAlerts } from "../../utils/equipmentLifecycleSupervisionReconcile.js";
@@ -33,9 +28,10 @@ import { listMutedClients } from "../../utils/clientMonitoringAlerts.js";
 const router = express.Router();
 
 /**
- * Centre de supervision simplifié : une alerte se ferme uniquement d'elle-même (retour OK de
- * la supervision). On peut la prendre en charge, la lier à un ticket, mettre le service ou le
- * périphérique en maintenance — rien d'autre. Les anciennes actions répondent 410.
+ * Centre de supervision : une alerte appartient à l'outil de supervision, elle s'ouvre et se
+ * résout d'elle-même (après une période d'observation). On la prend (« Je prends » crée ou
+ * rejoint une intervention) ou on la met en pause. Les anciennes actions (résoudre, ignorer,
+ * corbeille, fusion) répondent 410.
  */
 function removedAction(_req, res) {
   res.status(410).json({
@@ -378,142 +374,6 @@ router.get(
   },
 );
 
-router.post(
-  "/bulk",
-  verifyJWT,
-  requireAnyPermission("supervision.manage", "supervision.view"),
-  async (req, res) => {
-    try {
-      const result = await bulkActOnSupervisionAlerts({
-        action: req.body?.action,
-        alertIds: req.body?.alertIds || req.body?.ids,
-        actorUserId: req.user?.id || null,
-      });
-      res.json(result);
-    } catch (err) {
-      console.error("[supervision-alerts] POST bulk:", err.message);
-      const status =
-        err.status && err.status >= 400 && err.status < 600
-          ? err.status
-          : /required|Unknown bulk/i.test(err.message)
-            ? 400
-            : 500;
-      res.status(status).json({ error: err.message || "Server error" });
-    }
-  },
-);
-
-router.post(
-  "/merge",
-  verifyJWT,
-  requireAnyPermission("supervision.manage", "supervision.view"),
-  async (req, res) => {
-    try {
-      const body = req.body || {};
-      const result = await mergeSupervisionAlerts({
-        parentAlertId: body.parentAlertId || body.parent_alert_id || null,
-        parentQueueItemId: body.parentQueueItemId || body.parent_queue_item_id || null,
-        childAlertIds: body.childAlertIds || body.child_alert_ids || body.alertIds || [],
-        childQueueItemIds: body.childQueueItemIds || body.child_queue_item_ids || [],
-        actorUserId: req.user?.id || null,
-      });
-      res.json(result);
-    } catch (err) {
-      console.error("[supervision-alerts] POST merge:", err.message);
-      const status =
-        err.status && err.status >= 400 && err.status < 600
-          ? err.status
-          : /required|Cannot merge|not found|not active/i.test(err.message)
-            ? 400
-            : 500;
-      res.status(status).json({ error: err.message || "Server error" });
-    }
-  },
-);
-
-router.post(
-  "/unmerge",
-  verifyJWT,
-  requireAnyPermission("supervision.manage", "supervision.view"),
-  async (req, res) => {
-    try {
-      const body = req.body || {};
-      const result = await unmergeSupervisionAlert({
-        alertId: body.alertId || body.alert_id || body.id || null,
-        queueItemId: body.queueItemId || body.queue_item_id || null,
-        actorUserId: req.user?.id || null,
-      });
-      res.json(result);
-    } catch (err) {
-      console.error("[supervision-alerts] POST unmerge:", err.message);
-      const status =
-        err.status && err.status >= 400 && err.status < 600
-          ? err.status
-          : /not found|not merged/i.test(err.message)
-            ? 400
-            : 500;
-      res.status(status).json({ error: err.message || "Server error" });
-    }
-  },
-);
-
-router.post(
-  "/item/:alertId/trash",
-  verifyJWT,
-  requireAnyPermission("supervision.manage", "supervision.view"),
-  async (req, res) => {
-    try {
-      const result = await trashSupervisionAlert({
-        alertId: req.params.alertId,
-        actorUserId: req.user?.id || null,
-      });
-      res.json(result);
-    } catch (err) {
-      console.error("[supervision-alerts] POST trash:", err.message);
-      const status = /not found/i.test(err.message) ? 404 : 500;
-      res.status(status).json({ error: err.message || "Server error" });
-    }
-  },
-);
-
-router.post(
-  "/item/:alertId/restore",
-  verifyJWT,
-  requireAnyPermission("supervision.manage", "supervision.view"),
-  async (req, res) => {
-    try {
-      const result = await restoreSupervisionAlert({
-        alertId: req.params.alertId,
-        actorUserId: req.user?.id || null,
-      });
-      res.json(result);
-    } catch (err) {
-      console.error("[supervision-alerts] POST restore:", err.message);
-      const status = /not found/i.test(err.message) ? 404 : 500;
-      res.status(status).json({ error: err.message || "Server error" });
-    }
-  },
-);
-
-router.delete(
-  "/item/:alertId",
-  verifyJWT,
-  requireAnyPermission("supervision.manage", "supervision.view"),
-  async (req, res) => {
-    try {
-      const result = await purgeSupervisionAlert({
-        alertId: req.params.alertId,
-        actorUserId: req.user?.id || null,
-      });
-      res.json(result);
-    } catch (err) {
-      console.error("[supervision-alerts] DELETE purge:", err.message);
-      const status = /not found|Only trashed/i.test(err.message) ? 400 : 500;
-      res.status(status).json({ error: err.message || "Server error" });
-    }
-  },
-);
-
 router.get(
   "/:alertId/events",
   verifyJWT,
@@ -553,17 +413,37 @@ async function handleAction(req, res, action) {
   }
 }
 
+/** « Je prends » : l'alerte rejoint une intervention (créée si besoin). */
+async function handleTake(req, res) {
+  try {
+    const queueItemId = req.params.queueItemId;
+    const actorUserId = req.user?.id || null;
+    let result;
+    try {
+      result = await takeSupervisionAlert({ queueItemId, actorUserId, note: req.body?.note });
+    } catch (err) {
+      // Alerte encore jamais enregistrée (vue en direct) : on l'enregistre puis on la prend.
+      if (err.status !== 404 || !req.body?.domain) throw err;
+      await upsertAndActOnSupervisionAlert({
+        ...payloadFromBody(req.body),
+        queueItemId,
+        action: "note",
+        actorUserId,
+      });
+      result = await takeSupervisionAlert({ queueItemId, actorUserId, note: req.body?.note });
+    }
+    res.json(result);
+  } catch (err) {
+    console.error("[supervision-alerts] POST take:", err.message);
+    const status = err.status && err.status >= 400 && err.status < 600 ? err.status : 500;
+    res.status(status).json({ error: err.message || "Server error" });
+  }
+}
 router.post(
-  "/:queueItemId/ack",
+  ["/:queueItemId/take", "/:queueItemId/ack"],
   verifyJWT,
   requireAnyPermission("supervision.manage", "supervision.view"),
-  (req, res) => handleAction(req, res, "ack"),
-);
-router.post(
-  "/:queueItemId/unack",
-  verifyJWT,
-  requireAnyPermission("supervision.manage", "supervision.view"),
-  (req, res) => handleAction(req, res, "unack"),
+  handleTake,
 );
 router.post(
   "/:queueItemId/link",
@@ -571,23 +451,4 @@ router.post(
   requireAnyPermission("supervision.manage", "supervision.view"),
   (req, res) => handleAction(req, res, "link"),
 );
-router.post(
-  "/:queueItemId/resolve",
-  verifyJWT,
-  requireAnyPermission("supervision.manage", "supervision.view"),
-  (req, res) => handleAction(req, res, "resolve"),
-);
-router.post(
-  "/:queueItemId/dismiss",
-  verifyJWT,
-  requireAnyPermission("supervision.manage", "supervision.view"),
-  (req, res) => handleAction(req, res, "dismiss"),
-);
-router.post(
-  "/:queueItemId/reopen",
-  verifyJWT,
-  requireAnyPermission("supervision.manage", "supervision.view"),
-  (req, res) => handleAction(req, res, "reopen"),
-);
-
 export default router;

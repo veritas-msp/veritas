@@ -9,7 +9,6 @@ import { getHomePageCopy } from "./homePageI18n";
 import PageGuideTour from "../PageGuide/PageGuideTour";
 import { getHomePageGuideSteps } from "../PageGuide/homePageGuideSteps";
 import { useRegisterPageGuide } from "../../hooks/useRegisterPageGuide";
-import HomePageSkeleton from "./HomePageSkeleton";
 import { UiKitAlert, UiKitButton, UiKitHomeShell } from "../UiKit";
 import styles from "./HomePage.module.css";
 import { createTrackedAbortController } from "../../utils/pageLoadAbort";
@@ -122,9 +121,7 @@ export default function HomePage({ onNavigate, isCommunity = false }) {
     const showDashboardSkeleton = loading && !dashboard;
     return (
       <div className={styles.pageWrapper}>
-        {showDashboardSkeleton ? (
-          <HomePageSkeleton label={copy.loading} showNews />
-        ) : (
+        {
           <UiKitHomeShell
             top={
               <>
@@ -140,12 +137,13 @@ export default function HomePage({ onNavigate, isCommunity = false }) {
                   showSalesTickets={showSalesTickets}
                   showEvents={showEvents}
                   onNavigate={navigate}
+                  loading={showDashboardSkeleton}
                 />
               </>
             }
             bottom={news}
           />
-        )}
+        }
         <PageGuideTour
           open={pageGuideOpen}
           steps={homeGuideSteps}
@@ -174,6 +172,7 @@ export default function HomePage({ onNavigate, isCommunity = false }) {
               showSalesTickets={false}
               showEvents={false}
               onNavigate={navigate}
+              loading={loading && !dashboard}
             />
           </>
         }

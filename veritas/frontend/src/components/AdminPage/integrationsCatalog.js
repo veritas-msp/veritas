@@ -1,28 +1,9 @@
+// Ordre d'affichage du catalogue admin : IA, infrastructure, sécurité, puis services.
 export const INTEGRATION_CATEGORIES = [
   {
     id: "ai",
     label: "Support tickets",
     icon: "mdi:robot-outline",
-  },
-  {
-    id: "email-security",
-    label: "Antispam & email protection",
-    icon: "mdi:email-search-outline",
-  },
-  {
-    id: "endpoint-security",
-    label: "Antivirus, EDR & XDR",
-    icon: "mdi:shield-bug-outline",
-  },
-  {
-    id: "cloud",
-    label: "Cloud & identity",
-    icon: "mdi:microsoft-azure",
-  },
-  {
-    id: "dns",
-    label: "DNS & domains",
-    icon: "mdi:web",
   },
   {
     id: "monitoring",
@@ -35,14 +16,34 @@ export const INTEGRATION_CATEGORIES = [
     icon: "mdi:server-network",
   },
   {
-    id: "email",
-    label: "Notifications",
-    icon: "mdi:email-outline",
-  },
-  {
     id: "backup",
     label: "Backup",
     icon: "mdi:backup-restore",
+  },
+  {
+    id: "endpoint-security",
+    label: "Antivirus, EDR & XDR",
+    icon: "mdi:shield-bug-outline",
+  },
+  {
+    id: "email-security",
+    label: "Antispam & email protection",
+    icon: "mdi:email-search-outline",
+  },
+  {
+    id: "cloud",
+    label: "Cloud & identity",
+    icon: "mdi:microsoft-azure",
+  },
+  {
+    id: "dns",
+    label: "DNS & domains",
+    icon: "mdi:web",
+  },
+  {
+    id: "email",
+    label: "Notifications",
+    icon: "mdi:email-outline",
   },
 ];
 const AVAILABLE = "available";
@@ -699,6 +700,29 @@ export const INTEGRATIONS_CATALOG = [
     description: "Acronis protection plans and alerts.",
   },
 ];
+// Les fiches entreprise ont besoin de tous les éditeurs (listes antivirus, antispam, DNS),
+// mais le catalogue admin ne montre qu'un ou deux connecteurs « bientôt » par section.
+export const CATALOG_COMING_SOON_SHOWCASE = new Set([
+  "zabbix",
+  "prtg",
+  "veeam",
+  "acronis",
+  "sentinelone",
+  "defender-endpoint",
+  "vade",
+  "defender-office365",
+  "azure-ad",
+  "google-workspace",
+  "cloudflare",
+  "gandi",
+  "teams",
+  "slack",
+]);
+export function isShownInAdminCatalog(integration) {
+  if (!integration) return false;
+  if (integration.status !== COMING_SOON) return true;
+  return CATALOG_COMING_SOON_SHOWCASE.has(integration.id);
+}
 export const AVAILABLE_INTEGRATIONS = INTEGRATIONS_CATALOG.filter(
   (item) => item.status === AVAILABLE,
 );

@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { Icon } from "@iconify/react";
 import { toast } from "react-toastify";
 import { useAppFormatters } from "../../hooks/useAppGeneralSettings";
-import MspDashboardSkeleton from "../Misc/Skeleton/MspDashboardSkeleton";
+import CrmListTableSkeleton from "../Misc/Skeleton/CrmListTableSkeleton";
 import ConfirmModal from "../Misc/ConfirmModal/ConfirmModal";
 import SmartTooltip from "../SmartTooltip";
 import {
@@ -288,9 +288,7 @@ export default function AntispamMspDashboard({
   const statusFilterItems = copy.statusFilters || [];
   return (
     <div className={styles.dashboard}>
-      {loading ? (
-        <MspDashboardSkeleton rows={8} chipCount={4} columnCount={8} label={as.loading} />
-      ) : (
+      {
         <div className={layout.listBody}>
           <div className={layout.listArea}>
             <div className={layout.panelCard}>
@@ -347,7 +345,7 @@ export default function AntispamMspDashboard({
                 }
               />
 
-              {filteredRows.length === 0 ? (
+              {!loading && filteredRows.length === 0 ? (
                 <div className={layout.emptyStateInCard}>
                   <UiKitEmptyState
                     bare
@@ -369,7 +367,11 @@ export default function AntispamMspDashboard({
                       sortDirection,
                     ]}
                   >
-                    <table className={styles.table}>
+                    <table
+                      className={styles.table}
+                      aria-busy={loading || undefined}
+                      aria-label={loading ? as.loading : undefined}
+                    >
                       <thead>
                         <tr>
                           <th className={styles.checkboxCell}>
@@ -445,25 +447,64 @@ export default function AntispamMspDashboard({
                         </tr>
                       </thead>
                       <tbody>
-                        {paginatedRows.map((row) => (
-                          <FleetTableRow
-                            key={fleetRowKey(row)}
-                            row={row}
-                            selected={selectedIds.has(fleetRowKey(row))}
-                            selectLabel={copy.formatBulkSelectRow(row.clientName)}
-                            onToggleSelect={toggleItem}
-                            onOpen={onOpenSolution}
-                            getStatusMeta={copy.getStatusMeta}
-                            formatDate={formatDisplayDate}
-                            formatDateTime={formatDisplayDateTime}
-                            onMiddleClick={(e, item) => {
-                              e.preventDefault();
-                              onOpenSolution?.(item, {
-                                background: true,
-                              });
+                        {loading ? (
+                          <CrmListTableSkeleton
+                            preset="generic"
+                            columns={[
+                              "name",
+                              "solution",
+                              "status",
+                              "a",
+                              "b",
+                              "expiry",
+                              "sync",
+                              "open",
+                            ]}
+                            rows={pageSize || 8}
+                            rowClassName={styles.tableRow}
+                            showCheckbox
+                            checkboxClassName={styles.checkboxCell}
+                            cellClassNames={{
+                              name: styles.cellName,
+                              a: styles.cellMuted,
+                              b: styles.cellMuted,
+                              expiry: styles.cellExpiry,
+                              sync: styles.cellMuted,
+                              open: styles.rowOpenCell,
                             }}
+                            cellKinds={{
+                              solution: "avatarText",
+                              status: "dotStart",
+                              a: "num",
+                              b: "num",
+                              expiry: "date",
+                              sync: "datetime",
+                              open: "icon",
+                            }}
+                            showFavorite={false}
+                            showChevron={false}
                           />
-                        ))}
+                        ) : null}
+                        {!loading &&
+                          paginatedRows.map((row) => (
+                            <FleetTableRow
+                              key={fleetRowKey(row)}
+                              row={row}
+                              selected={selectedIds.has(fleetRowKey(row))}
+                              selectLabel={copy.formatBulkSelectRow(row.clientName)}
+                              onToggleSelect={toggleItem}
+                              onOpen={onOpenSolution}
+                              getStatusMeta={copy.getStatusMeta}
+                              formatDate={formatDisplayDate}
+                              formatDateTime={formatDisplayDateTime}
+                              onMiddleClick={(e, item) => {
+                                e.preventDefault();
+                                onOpenSolution?.(item, {
+                                  background: true,
+                                });
+                              }}
+                            />
+                          ))}
                       </tbody>
                     </table>
                   </UiKitScrollFadeShell>
@@ -523,7 +564,7 @@ export default function AntispamMspDashboard({
             />
           ) : null}
         </div>
-      )}
+      }
       <ConfirmModal
         open={deleteOpen}
         variant="danger"

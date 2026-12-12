@@ -1,7 +1,7 @@
 export const INTEGRATIONS_CATALOG_I18N = {
   fr: {
     categories: {
-      ai: "Tickets support",
+      ai: "Intelligence artificielle",
       "email-security": "Antispam & protection mail",
       "endpoint-security": "Antivirus, EDR & XDR",
       cloud: "Cloud & identité",
@@ -206,7 +206,7 @@ export const INTEGRATIONS_CATALOG_I18N = {
   },
   en: {
     categories: {
-      ai: "Support tickets",
+      ai: "Artificial intelligence",
       "email-security": "Antispam & email protection",
       "endpoint-security": "Antivirus, EDR & XDR",
       cloud: "Cloud & identity",
@@ -410,7 +410,7 @@ export const INTEGRATIONS_CATALOG_I18N = {
   },
   de: {
     categories: {
-      ai: "Support-Tickets",
+      ai: "Künstliche Intelligenz",
       "email-security": "Antispam & E-Mail-Schutz",
       "endpoint-security": "Antivirus, EDR & XDR",
       cloud: "Cloud & Identität",
@@ -614,7 +614,7 @@ export const INTEGRATIONS_CATALOG_I18N = {
   },
   it: {
     categories: {
-      ai: "Ticket di supporto",
+      ai: "Intelligenza artificiale",
       "email-security": "Antispam & protezione email",
       "endpoint-security": "Antivirus, EDR & XDR",
       cloud: "Cloud & identità",
@@ -818,7 +818,7 @@ export const INTEGRATIONS_CATALOG_I18N = {
   },
   es: {
     categories: {
-      ai: "Tickets de soporte",
+      ai: "Inteligencia artificial",
       "email-security": "Antispam y protección de correo",
       "endpoint-security": "Antivirus, EDR y XDR",
       cloud: "Cloud e identidad",

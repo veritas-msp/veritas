@@ -47,6 +47,33 @@
   flex-direction: column;
 }
 
+/* Entrée de section : même mouvement que le panneau d'administration. */
+.mainPane {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  animation: kbPaneIn var(--msp-duration-slow, 320ms) var(--msp-ease, cubic-bezier(0.22, 1, 0.36, 1)) both;
+}
+
+.mainPane > * {
+  flex: 1;
+  min-height: 0;
+  min-width: 0;
+}
+
+@keyframes kbPaneIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
 .flexSpacer {
   flex: 1;
 }
@@ -256,6 +283,10 @@
   font: inherit;
   font-size: 0.875rem;
   cursor: pointer;
+  transition:
+    background-color 0.15s ease,
+    color 0.15s ease,
+    border-color 0.15s ease;
 }
 
 .searchTrigger span {
@@ -338,6 +369,10 @@
   font-size: 0.875rem;
   text-align: left;
   cursor: pointer;
+  transition:
+    background-color 0.15s ease,
+    color 0.15s ease,
+    border-color 0.15s ease;
 }
 
 .navItem span {
@@ -410,6 +445,10 @@
   font-size: 0.875rem;
   cursor: pointer;
   user-select: none;
+  transition:
+    background-color 0.15s ease,
+    color 0.15s ease,
+    border-color 0.15s ease;
 }
 
 .treeRow:hover {
@@ -444,10 +483,33 @@
   color: var(--kb-muted);
   cursor: pointer;
   flex-shrink: 0;
+  transition:
+    background-color 0.15s ease,
+    color 0.15s ease,
+    border-color 0.15s ease;
 }
 
 .treeChevron:hover {
   background: var(--kb-hover);
+}
+
+.chevronIcon {
+  transition: transform 0.18s var(--msp-ease, cubic-bezier(0.22, 1, 0.36, 1));
+}
+
+.chevronIconOpen {
+  transform: rotate(90deg);
+}
+
+.treeChildren {
+  animation: kbTreeIn 0.18s var(--msp-ease, cubic-bezier(0.22, 1, 0.36, 1)) both;
+}
+
+@keyframes kbTreeIn {
+  from {
+    opacity: 0;
+    transform: translateY(-3px);
+  }
 }
 
 .treeChevronHidden {
@@ -887,6 +949,7 @@
 
 .docSkeleton {
   flex: 1;
+  animation: kbFadeIn 0.2s ease both;
   padding: 4rem clamp(1.2rem, 8vw, 7rem);
 }
 
@@ -964,6 +1027,7 @@
   min-height: 0;
   display: flex;
   flex-direction: column;
+  animation: kbFadeIn 0.22s ease both;
 }
 
 .docHeader {
@@ -2695,5 +2759,24 @@
   .docPage {
     overflow: visible;
     height: auto;
+  }
+}
+
+@keyframes kbFadeIn {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mainPane,
+  .treeChildren,
+  .docSkeleton,
+  .docPage {
+    animation: none !important;
+  }
+
+  .chevronIcon {
+    transition: none;
   }
 }

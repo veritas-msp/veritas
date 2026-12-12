@@ -33,7 +33,7 @@ const SERVER_TABS = [
   { key: "smtp", icon: "mdi:email-fast-outline", permission: "admin_panel.general" },
 ];
 
-/** Administration → Plateforme → Serveur & données : base, sauvegardes, envoi SMTP. */
+/** Administration → Plateforme → Serveur & sauvegardes : base, sauvegardes, envoi SMTP. */
 export default function AdminServerSettings() {
   const locale = useAppLocale();
   const copy = useMemo(() => getServerSettingsCopy(locale), [locale]);

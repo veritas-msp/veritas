@@ -1,5 +1,6 @@
 import { Icon } from "@iconify/react";
 import styles from "../uiKitHome.module.css";
+import { SkeletonBone } from "../../Misc/Skeleton/PageSkeleton";
 
 function formatNumber(value) {
   if (value == null || value === "") return "-";
@@ -43,16 +44,33 @@ function KpiSegButton({ card, onNavigate }) {
   );
 }
 
-function KpiPillButton({ card, onNavigate }) {
+function KpiPillButton({ card, onNavigate, loading = false }) {
   return (
     <button
       type="button"
       role="listitem"
       className={styles.kpiPill}
       onClick={() => onNavigate?.(card.viewId ? { viewId: card.viewId } : null)}
-      aria-label={`${card.label}: ${formatNumber(card.value)}`}
+      aria-label={loading ? card.label : `${card.label}: ${formatNumber(card.value)}`}
+      disabled={loading || undefined}
     >
-      <span className={styles.kpiPillValue}>{formatNumber(card.value)}</span>
+      <span className={styles.kpiPillValue}>
+        {loading ? (
+          <>
+            <SkeletonBone
+              style={{
+                display: "inline-block",
+                verticalAlign: "middle",
+                width: "0.8em",
+                height: "0.8em",
+              }}
+            />
+            {"\u200b"}
+          </>
+        ) : (
+          formatNumber(card.value)
+        )}
+      </span>
       <span className={styles.kpiPillLabel}>{card.label}</span>
     </button>
   );
@@ -80,6 +98,8 @@ export default function UiKitKpiStrip({
   onNavigate,
   variant = "segments",
   className = "",
+  /** pills : libellés réels, valeurs en skeleton. */
+  loading = false,
 }) {
   if (variant === "pills") {
     const list = Array.isArray(cards) ? cards : [];
@@ -96,6 +116,7 @@ export default function UiKitKpiStrip({
           <KpiPillButton
             key={card.key}
             card={card}
+            loading={loading}
             onNavigate={onNavigate || onSupportClick || onSalesClick}
           />
         ))}

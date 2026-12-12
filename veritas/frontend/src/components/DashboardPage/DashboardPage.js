@@ -17,7 +17,7 @@ import DashboardExportModal from "./DashboardExportModal";
 import DashboardScheduleModal from "./DashboardScheduleModal";
 import AiBriefingPanel from "../Misc/AiBriefingPanel/AiBriefingPanel";
 import { generateDashboardBriefingAi } from "../../api/ai";
-import PageSkeleton from "../Misc/Skeleton/PageSkeleton";
+import DashboardSkeleton from "./DashboardSkeleton";
 import layout from "../EnterprisesPage/EnterprisesPage.module.css";
 import { uiKitLayoutsStyles as kit } from "../UiKit";
 import mspStyles from "../CybersecuritePage/CybersecuritePage.module.css";
@@ -451,7 +451,7 @@ export default function DashboardPage() {
                 </div>
               </div>
               <div className={styles.tabContent} role="tabpanel" data-guide="kpi-content">
-                {loading ? <PageSkeleton variant="panels" panels={3} label={copy.loading} /> : null}
+                {loading ? <DashboardSkeleton activeTab={activeTab} label={copy.loading} /> : null}
                 {proRequired && (
                   <div className={styles.proBanner}>
                     <Icon icon="mdi:lock-outline" aria-hidden />

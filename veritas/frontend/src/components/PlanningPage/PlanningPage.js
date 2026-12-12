@@ -8,7 +8,7 @@ import {
   useFinderNavIndicator,
 } from "../UiKit";
 import ActivityStatusSegmented from "../shared/ActivityStatusSegmented/ActivityStatusSegmented";
-import PageSkeleton from "../Misc/Skeleton/PageSkeleton";
+import { SkeletonBone } from "../Misc/Skeleton/PageSkeleton";
 import { Calendar, momentLocalizer } from "react-big-calendar";
 import withDragAndDrop from "react-big-calendar/lib/addons/dragAndDrop";
 import moment from "moment";
@@ -2908,9 +2908,7 @@ export default function PlanningPage({ onNavigate, planningParams }) {
                 <div
                   className={`${finderKit.finderContent} ${styles.planningFinderContent} ${view === "week" || view === "day" || view === "agenda" || view === "month" ? styles.mainColumnFill : ""}`.trim()}
                 >
-                  {loading ? (
-                    <PageSkeleton variant="panels" panels={2} label={planningCopy.loading} />
-                  ) : (
+                  {
                     <div className={`${styles.planningPanelCard} ${styles.planningFinderPanel}`}>
                       <header className={styles.planningHeader}>
                         <UiKitCrmListToolbar
@@ -2959,13 +2957,31 @@ export default function PlanningPage({ onNavigate, planningParams }) {
                               : null
                           }
                         />
-                        <PlanningToolbar />
+                        {/* Masqué (place conservée) tant que la vue préférée n'est pas connue. */}
+                        <div
+                          style={{
+                            display: "contents",
+                            visibility: planningPreferencesLoaded ? undefined : "hidden",
+                          }}
+                          aria-hidden={planningPreferencesLoaded ? undefined : true}
+                        >
+                          <PlanningToolbar />
+                        </div>
                       </header>
 
                       <div
                         className={`${styles.calendarBody} ${mainContentEnter ? styles.planningContentEnter : styles.planningContentPending} ${view === "month" ? styles.calendarBodyMonth : ""} ${view === "month" && monthsShown === 1 ? styles.calendarBodyMonthSingle : ""} ${view === "week" ? styles.calendarBodyWeek : ""} ${view === "day" ? styles.calendarBodyDay : ""} ${view === "agenda" ? styles.calendarBodyAgenda : ""}`}
                       >
-                        {view === "month" ? (
+                        {loading ? (
+                          <div
+                            className={styles.calendarSkeleton}
+                            role="status"
+                            aria-busy="true"
+                            aria-label={planningCopy.loading}
+                          >
+                            <SkeletonBone className={styles.calendarSkeletonBone} />
+                          </div>
+                        ) : view === "month" ? (
                           <PlanningMultiMonthView
                             currentDate={currentDate}
                             monthsShown={monthsShown}
@@ -3035,7 +3051,7 @@ export default function PlanningPage({ onNavigate, planningParams }) {
                         ) : null}
                       </div>
                     </div>
-                  )}
+                  }
                 </div>
               </div>
             </div>

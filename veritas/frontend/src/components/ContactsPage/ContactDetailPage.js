@@ -1508,13 +1508,15 @@ export default function ContactDetailPage({ onNavigate, contactData }) {
         className={contactStyles.contactDetailPage}
         loadingAria={copy.loading || "Chargement…"}
         titleHint={titleHint}
-        showTitleIcon
+        showTitleStatus
+        metaCount={2}
         tabCount={4}
         secondaryCount={2}
         body="activity"
-        showAside
         asideSections={3}
-        asideActionCount={5}
+        asideTitleCount
+        asideHeaderActions={[true, true, true]}
+        asideActionCount={6}
       />
     );
   }

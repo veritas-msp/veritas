@@ -183,7 +183,7 @@ function ticketSortValue(ticket, key) {
   }
 }
 
-function HomeTicketsTable({ tickets, localeTag, copy, onOpenTicket, family }) {
+function HomeTicketsTable({ tickets, localeTag, copy, onOpenTicket, family, loading = false }) {
   const cols = copy?.ticketsTable || {};
   const pinMajor = useCallback(
     (ticket) => family === "support" && Boolean(ticket?.isMajorIncident),
@@ -195,6 +195,7 @@ function HomeTicketsTable({ tickets, localeTag, copy, onOpenTicket, family }) {
       label: cols.number || "N°",
       defaultDirection: "desc",
       className: `${tableStyles.tableColNum} ${homeStyles.colNum}`,
+      skeleton: "num",
     };
     const title = {
       key: "title",
@@ -219,12 +220,14 @@ function HomeTicketsTable({ tickets, localeTag, copy, onOpenTicket, family }) {
       label: cols.created || "Créé",
       defaultDirection: "desc",
       className: `${homeStyles.colDate} ${homeStyles.colCreated}`,
+      skeleton: "date",
     };
     const modified = {
       key: "modified",
       label: cols.modified || "Modifié",
       defaultDirection: "desc",
       className: homeStyles.colDate,
+      skeleton: "date",
     };
     if (family === "sales") {
       return [
@@ -252,6 +255,7 @@ function HomeTicketsTable({ tickets, localeTag, copy, onOpenTicket, family }) {
         label: cols.priority || "Priorité",
         defaultDirection: "asc",
         className: homeStyles.colPriority,
+        skeleton: "icon",
       },
       {
         key: "sla",
@@ -274,6 +278,8 @@ function HomeTicketsTable({ tickets, localeTag, copy, onOpenTicket, family }) {
       sortByLabel={copy?.tableSort?.sortBy || "Trier par {column}"}
       emptyIcon="mdi:ticket-outline"
       emptyLabel={copy?.empty?.tickets || "Aucun ticket ne vous est assigné"}
+      loading={loading}
+      loadingLabel={copy?.loading}
       renderRow={(ticket) => {
         const title = truncateText(ticket.title || copy?.noTitle || "Sans titre", 72);
         const client = ticket.clientName || copy?.noClient || "—";
@@ -386,6 +392,7 @@ function TicketBlock({
   sectionKey,
   actions = null,
   motionClass = "",
+  loading = false,
 }) {
   return (
     <UiKitStackBlock
@@ -400,6 +407,7 @@ function TicketBlock({
           cards={cards}
           ariaLabel={ariaLabel}
           onNavigate={(params) => navigateDoc?.(params)}
+          loading={loading}
         />
       }
     >
@@ -409,6 +417,7 @@ function TicketBlock({
         copy={copy}
         family={family}
         onOpenTicket={onOpenTicket}
+        loading={loading}
       />
     </UiKitStackBlock>
   );
@@ -425,6 +434,8 @@ export default function HomeSupervisionSection({
   showSalesTickets = true,
   showEvents = true,
   userName = "",
+  /** Données d'accueil en cours de chargement : structure réelle, valeurs en skeleton. */
+  loading = false,
 }) {
   const localeTag = getLocaleTag(locale);
   const labels = copy?.panels?.supervision || {};
@@ -509,6 +520,7 @@ export default function HomeSupervisionSection({
             icon="mdi:calendar-month-outline"
             showHint
             selectable
+            loading={loading}
             onOpen={() => onNavigate?.("Planning")}
           />
         ) : null
@@ -533,6 +545,7 @@ export default function HomeSupervisionSection({
             }
             navigateDoc={(params) => onNavigate?.(activePage, params)}
             onOpenTicket={openTicket}
+            loading={loading}
             actions={
               canToggleFamilies ? (
                 <button

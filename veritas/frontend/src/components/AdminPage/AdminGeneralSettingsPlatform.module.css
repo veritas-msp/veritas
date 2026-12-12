@@ -172,6 +172,22 @@
   text-align: center;
 }
 
+/* Éditeur + aperçu : l'aperçu monte jusqu'aux onglets (pas de bande vide au-dessus). */
+.tabs + .shellBody.shellBodyFlush {
+  padding-top: 0;
+}
+
+/* Volet fixe : seul le contenu qui change (l'éditeur) rejoue le fondu, l'aperçu reste en place. */
+.shellPaneStatic {
+  opacity: 1;
+  animation: none;
+}
+
+.paneFadeIn {
+  animation: settingsPaneIn var(--msp-duration-slow, 320ms)
+    var(--msp-ease, cubic-bezier(0.22, 1, 0.36, 1)) both;
+}
+
 @keyframes settingsSpin {
   to {
     transform: rotate(360deg);

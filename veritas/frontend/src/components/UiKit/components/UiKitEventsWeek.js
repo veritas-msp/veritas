@@ -4,6 +4,7 @@ import { getLocaleTag } from "../../../i18n/locales";
 import { interpolate } from "../../../i18n/translate";
 import UiKitArticleModal from "./UiKitArticleModal";
 import styles from "../uiKitHome.module.css";
+import { SkeletonBone } from "../../Misc/Skeleton/PageSkeleton";
 
 const DEFAULT_DAYS = 7;
 
@@ -97,6 +98,8 @@ export default function UiKitEventsWeek({
   showHint = false,
   selectable = false,
   className = "",
+  /** Chargement : semaine réelle, zone détail en skeleton. */
+  loading = false,
 }) {
   const labels = copy?.panels?.events || {};
   const localeTag = getLocaleTag(locale);
@@ -202,7 +205,36 @@ export default function UiKitEventsWeek({
           className={`${styles.eventsCalBody}${selected.count ? ` ${styles.eventsCalBodyList}` : ""}`}
         >
           <div key={selected.key} className={styles.eventsCalBodyMotion}>
-            {selected.count ? (
+            {loading ? (
+              <div className={styles.eventsCalEmpty} aria-hidden>
+                <SkeletonBone
+                  className={styles.eventsCalHintIcon}
+                  style={{ width: "1.25rem", height: "1.25rem", borderRadius: "6px" }}
+                />
+                <span className={styles.eventsCalHintCount}>
+                  <SkeletonBone
+                    style={{
+                      display: "inline-block",
+                      verticalAlign: "middle",
+                      width: "5.5rem",
+                      height: "0.7rem",
+                    }}
+                  />
+                  {"\u200b"}
+                </span>
+                <span className={styles.eventsCalHintDate}>
+                  <SkeletonBone
+                    style={{
+                      display: "inline-block",
+                      verticalAlign: "middle",
+                      width: "2.4rem",
+                      height: "0.6rem",
+                    }}
+                  />
+                  {"\u200b"}
+                </span>
+              </div>
+            ) : selected.count ? (
               <ul className={styles.eventsCalList}>
                 {selected.events.map((event) => {
                   const clock = formatEventClock(event, localeTag);

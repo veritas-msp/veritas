@@ -27,9 +27,29 @@
   flex-shrink: 0;
 }
 
+.inlineBone {
+  display: inline-block;
+  vertical-align: middle;
+  border-radius: 4px;
+}
+
+/* Groupe « précédent · position · suivant » (ticketNavGroup). */
+.headerNavGroup {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-right: 6px;
+}
+
+.headerNavPos {
+  width: 51px;
+  height: 0.75rem;
+  border-radius: 4px;
+}
+
 .familyIcon {
-  width: 28px;
-  height: 28px;
+  width: 32px;
+  height: 32px;
   border-radius: 8px;
   flex-shrink: 0;
 }
@@ -54,59 +74,32 @@
   flex-shrink: 0;
 }
 
-.sectionHead {
-  width: 7rem;
-  height: 0.75rem;
-  border-radius: 4px;
-  margin: 0.85rem 0.95rem 0.55rem;
-}
-
-.fieldStack {
-  display: flex;
-  flex-direction: column;
-  gap: 0.75rem;
-  padding: 0 0.95rem 1rem;
-}
-
-.fieldLabel {
-  width: 4.5rem;
-  height: 0.65rem;
-  border-radius: 4px;
-}
-
+/* Même encombrement que .contactInputWrap / .select (34px). */
 .fieldInput {
   width: 100%;
-  height: 2.15rem;
+  height: 34px;
   border-radius: 10px;
 }
 
-.centerTabs {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 0.35rem;
-  padding: 0.35rem;
-  border: 1px solid var(--msp-border, #c5d0de);
-  border-radius: 14px;
-  background: var(--msp-surface-2, #f4f6fa);
-  flex-shrink: 0;
-}
-
-.centerTab {
-  height: 2.2rem;
+/* Barre des canaux (channelIconBar, 38px). */
+.channelBar {
+  width: 100%;
+  height: 38px;
   border-radius: 10px;
 }
 
-.centerPanel {
-  flex: 1;
-  min-height: 0;
-  border: 1px solid var(--msp-border-light, #e8edf4);
-  border-radius: 14px;
-  background: var(--msp-surface, #fff);
-  padding: 0.75rem;
-  display: flex;
-  flex-direction: column;
-  gap: 0.75rem;
-  overflow: hidden;
+/* Barre de réponse repliée : résumé + bouton de mode (28px). */
+.replySummary {
+  width: 9rem;
+  height: 1.45rem;
+  border-radius: 6px;
+}
+
+.replyModeBtn {
+  width: 8.25rem;
+  height: 28px;
+  margin-left: auto;
+  border-radius: 10px;
 }
 
 .chatBubbleRow {
@@ -140,53 +133,45 @@
   height: 6.5rem;
 }
 
-.replyBox {
-  margin-top: auto;
-  width: 100%;
-  height: 5.5rem;
-  border-radius: 12px;
+/* Même taille que .sidebarActionBtn (34px). */
+.railBtn {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
   flex-shrink: 0;
 }
 
-.rightSection {
-  display: flex;
-  flex-direction: column;
-  gap: 0.55rem;
-  padding: 0.9rem 0.95rem;
-}
-
-.rightLine {
-  width: 100%;
-  height: 0.75rem;
-  border-radius: 4px;
-}
-
-.rightLineShort {
-  width: 62%;
-}
-
-.railBtn {
-  width: 2.25rem;
-  height: 2.25rem;
-  border-radius: 9px;
-}
-
-.footerBar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  min-height: 56px;
+.footerMacroIcon {
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
+  flex-shrink: 0;
 }
 
 .footerBtn {
-  width: 8.5rem;
-  height: 2.15rem;
+  width: 136px;
+  height: 34px;
   border-radius: 10px;
+}
+
+.footerBtnSm {
+  width: 80px;
+}
+
+.footerActions {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
 }
 
 .footerBtnWide {
   width: 11rem;
+  height: 36px;
+}
+
+.footerBtnSubmit {
+  width: 13rem;
+  height: 36px;
 }
 
 :global(html.dark) .bone {
@@ -199,14 +184,84 @@
   background-size: 200% 100%;
 }
 
-:global(html.dark) .centerTabs,
-:global(html.dark) .centerPanel {
-  border-color: var(--msp-border, #2a3a55);
-  background: var(--msp-surface, #1a2540);
-}
-
 @media (prefers-reduced-motion: reduce) {
   .bone {
     animation: none;
   }
+}
+
+/* ── Variante prestation ── */
+.badgePillSm {
+  width: 76px;
+  height: 21px;
+  border-radius: 999px;
+  flex-shrink: 0;
+}
+
+.badgePillWide {
+  width: 105px;
+}
+
+.centerTabIcon {
+  width: 1.2rem;
+  height: 1.2rem;
+  border-radius: 4px;
+  flex-shrink: 0;
+}
+
+.replyControls {
+  flex: 0 1 348px;
+  min-width: 0;
+  height: 34px;
+  border-radius: 10px;
+}
+
+.editorFill {
+  width: 100%;
+  height: 122px;
+  border-radius: 6px;
+}
+
+.footerBtnValidation,
+.footerBtnSend,
+.footerBtnSquare,
+.reportBtn {
+  height: 36px;
+}
+
+.footerBtnValidation {
+  width: 194px;
+}
+
+.footerBtnSend {
+  width: 148px;
+}
+
+.footerBtnSquare {
+  width: 36px;
+}
+
+.fillBone {
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+}
+
+.sectionCount {
+  display: inline-block;
+  width: 22px;
+  height: 22px;
+  border-radius: 999px;
+  vertical-align: middle;
+}
+
+.contextBody {
+  width: 100%;
+  height: 127px;
+  border-radius: 10px;
+}
+
+.reportBtn {
+  flex: 1 1 0;
+  min-width: 0;
 }

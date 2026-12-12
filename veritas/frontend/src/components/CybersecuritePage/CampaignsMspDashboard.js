@@ -4,7 +4,7 @@ import { toast } from "react-toastify";
 import { useAppFormatters } from "../../hooks/useAppGeneralSettings";
 import { deleteCampaign, updateClientCampaign } from "../../api/campaigns";
 import API_BASE_URL from "../../config";
-import MspDashboardSkeleton from "../Misc/Skeleton/MspDashboardSkeleton";
+import CrmListTableSkeleton from "../Misc/Skeleton/CrmListTableSkeleton";
 import ConfirmModal from "../Misc/ConfirmModal/ConfirmModal";
 import {
   UiKitCrmListToolbar,
@@ -257,14 +257,7 @@ export default function CampaignsMspDashboard({
   const statusFilterItems = copy.campaignStatusFilters || [];
   return (
     <div className={styles.dashboard}>
-      {loading ? (
-        <MspDashboardSkeleton
-          rows={8}
-          chipCount={0}
-          columnCount={8}
-          label={campaignsCopy.loading}
-        />
-      ) : (
+      {
         <div className={layout.listBody}>
           <div className={layout.listArea}>
             <div className={layout.panelCard}>
@@ -308,7 +301,7 @@ export default function CampaignsMspDashboard({
                 }
               />
 
-              {filteredRows.length === 0 ? (
+              {!loading && filteredRows.length === 0 ? (
                 <div className={layout.emptyStateInCard}>
                   <UiKitEmptyState
                     bare
@@ -343,7 +336,11 @@ export default function CampaignsMspDashboard({
                       sortDirection,
                     ]}
                   >
-                    <table className={`${tableKit.table} ${tableKit.tableList} ${styles.table}`}>
+                    <table
+                      className={`${tableKit.table} ${tableKit.tableList} ${styles.table}`}
+                      aria-busy={loading || undefined}
+                      aria-label={loading ? campaignsCopy.loading : undefined}
+                    >
                       <thead>
                         <tr>
                           <th className={styles.checkboxCell}>
@@ -428,76 +425,106 @@ export default function CampaignsMspDashboard({
                         </tr>
                       </thead>
                       <tbody>
-                        {paginatedRows.map((campaign) => {
-                          const statusMeta = copy.getCampaignStatusMeta(campaign.status);
-                          const openRow = () => onViewCampaign?.(campaign);
-                          const isSelected = selectedIds.has(campaign.id);
-                          return (
-                            <tr
-                              key={campaign.id}
-                              className={`${styles.tableRow} ${isSelected ? styles.selectedRow : ""}`}
-                              onClick={openRow}
-                              onMouseDown={(e) => {
-                                if (e.button === 1) {
-                                  e.preventDefault();
-                                  onViewCampaign?.(campaign, {
-                                    background: true,
-                                  });
-                                }
-                              }}
-                              onKeyDown={(e) => {
-                                if (e.key === "Enter" || e.key === " ") {
-                                  e.preventDefault();
-                                  openRow();
-                                }
-                              }}
-                              role="button"
-                              tabIndex={0}
-                            >
-                              <td
-                                className={styles.checkboxCell}
-                                onClick={(e) => e.stopPropagation()}
-                                onMouseDown={(e) => e.stopPropagation()}
+                        {loading ? (
+                          <CrmListTableSkeleton
+                            preset="generic"
+                            columns={["client", "name", "a", "status", "b", "c", "d", "e", "open"]}
+                            rows={pageSize || 8}
+                            rowClassName={styles.tableRow}
+                            showCheckbox
+                            checkboxClassName={styles.checkboxCell}
+                            cellClassNames={{
+                              client: styles.cellName,
+                              a: styles.cellMuted,
+                              b: styles.cellMuted,
+                              c: styles.cellMuted,
+                              d: styles.cellMuted,
+                              e: styles.cellMuted,
+                              open: styles.rowOpenCell,
+                            }}
+                            cellKinds={{ b: "date", c: "num", d: "num", e: "num", open: "icon" }}
+                            showFavorite={false}
+                            showChevron={false}
+                          />
+                        ) : null}
+                        {!loading &&
+                          paginatedRows.map((campaign) => {
+                            const statusMeta = copy.getCampaignStatusMeta(campaign.status);
+                            const openRow = () => onViewCampaign?.(campaign);
+                            const isSelected = selectedIds.has(campaign.id);
+                            return (
+                              <tr
+                                key={campaign.id}
+                                className={`${styles.tableRow} ${isSelected ? styles.selectedRow : ""}`}
+                                onClick={openRow}
+                                onMouseDown={(e) => {
+                                  if (e.button === 1) {
+                                    e.preventDefault();
+                                    onViewCampaign?.(campaign, {
+                                      background: true,
+                                    });
+                                  }
+                                }}
+                                onKeyDown={(e) => {
+                                  if (e.key === "Enter" || e.key === " ") {
+                                    e.preventDefault();
+                                    openRow();
+                                  }
+                                }}
+                                role="button"
+                                tabIndex={0}
                               >
-                                <input
-                                  type="checkbox"
-                                  className={styles.rowCheckbox}
-                                  checked={isSelected}
-                                  onChange={(e) => toggleItem(campaign.id, e.target.checked)}
+                                <td
+                                  className={styles.checkboxCell}
                                   onClick={(e) => e.stopPropagation()}
-                                  aria-label={copy.formatBulkSelectRow(
-                                    campaign.name || campaign.client_name,
+                                  onMouseDown={(e) => e.stopPropagation()}
+                                >
+                                  <input
+                                    type="checkbox"
+                                    className={styles.rowCheckbox}
+                                    checked={isSelected}
+                                    onChange={(e) => toggleItem(campaign.id, e.target.checked)}
+                                    onClick={(e) => e.stopPropagation()}
+                                    aria-label={copy.formatBulkSelectRow(
+                                      campaign.name || campaign.client_name,
+                                    )}
+                                  />
+                                </td>
+                                <td className={styles.cellName}>
+                                  {formatClientDisplay(
+                                    campaign.client_name || `Client ${campaign.client_id}`,
                                   )}
-                                />
-                              </td>
-                              <td className={styles.cellName}>
-                                {formatClientDisplay(
-                                  campaign.client_name || `Client ${campaign.client_id}`,
-                                )}
-                              </td>
-                              <td>{campaign.name || "-"}</td>
-                              <td className={styles.cellMuted}>
-                                {copy.getCampaignTypeLabel(campaign.type) || campaign.type || "-"}
-                              </td>
-                              <td>{statusMeta.label}</td>
-                              <td className={styles.cellMuted}>
-                                {formatDisplayDate(campaign.start_date)}
-                              </td>
-                              <td className={styles.cellMuted}>
-                                {formatDisplayDate(campaign.end_date)}
-                              </td>
-                              <td className={styles.cellMuted}>
-                                {Math.max(0, Math.min(100, Number(campaign.global_progress) || 0))}%
-                              </td>
-                              <td className={styles.cellMuted}>
-                                {formatDisplayDate(campaign.created_at)}
-                              </td>
-                              <td className={styles.rowOpenCell} aria-hidden>
-                                <Icon icon="mdi:chevron-right" className={styles.rowOpenChevron} />
-                              </td>
-                            </tr>
-                          );
-                        })}
+                                </td>
+                                <td>{campaign.name || "-"}</td>
+                                <td className={styles.cellMuted}>
+                                  {copy.getCampaignTypeLabel(campaign.type) || campaign.type || "-"}
+                                </td>
+                                <td>{statusMeta.label}</td>
+                                <td className={styles.cellMuted}>
+                                  {formatDisplayDate(campaign.start_date)}
+                                </td>
+                                <td className={styles.cellMuted}>
+                                  {formatDisplayDate(campaign.end_date)}
+                                </td>
+                                <td className={styles.cellMuted}>
+                                  {Math.max(
+                                    0,
+                                    Math.min(100, Number(campaign.global_progress) || 0),
+                                  )}
+                                  %
+                                </td>
+                                <td className={styles.cellMuted}>
+                                  {formatDisplayDate(campaign.created_at)}
+                                </td>
+                                <td className={styles.rowOpenCell} aria-hidden>
+                                  <Icon
+                                    icon="mdi:chevron-right"
+                                    className={styles.rowOpenChevron}
+                                  />
+                                </td>
+                              </tr>
+                            );
+                          })}
                       </tbody>
                     </table>
                   </UiKitTable>
@@ -558,7 +585,7 @@ export default function CampaignsMspDashboard({
             />
           ) : null}
         </div>
-      )}
+      }
       <CyberBulkEditModal
         open={editOpen}
         kind="campaigns"

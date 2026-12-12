@@ -3,7 +3,7 @@ import { Icon } from "@iconify/react";
 import { toast } from "react-toastify";
 import API_BASE_URL from "../../config";
 import { useAppFormatters } from "../../hooks/useAppGeneralSettings";
-import MspDashboardSkeleton from "../Misc/Skeleton/MspDashboardSkeleton";
+import CrmListTableSkeleton from "../Misc/Skeleton/CrmListTableSkeleton";
 import ConfirmModal from "../Misc/ConfirmModal/ConfirmModal";
 import SmartTooltip from "../SmartTooltip";
 import {
@@ -328,14 +328,7 @@ export default function BackupMspDashboard({
 
   return (
     <div className={styles.dashboard}>
-      {loading ? (
-        <MspDashboardSkeleton
-          rows={8}
-          chipCount={4}
-          columnCount={9}
-          label={backup.loadingInstances || backup.loading}
-        />
-      ) : (
+      {
         <div className={layout.listBody}>
           <div className={layout.listArea}>
             <div className={layout.panelCard}>
@@ -372,7 +365,7 @@ export default function BackupMspDashboard({
                 }
               />
 
-              {sortedRows.length === 0 ? (
+              {!loading && sortedRows.length === 0 ? (
                 <div className={layout.emptyStateInCard}>
                   <UiKitEmptyState
                     bare
@@ -387,7 +380,11 @@ export default function BackupMspDashboard({
                     className={`${layout.dataTableWrap} ${styles.tableScroll}`}
                     deps={[paginatedRows.length, pageSize, search, sortBy, sortDirection]}
                   >
-                    <table className={styles.table}>
+                    <table
+                      className={styles.table}
+                      aria-busy={loading || undefined}
+                      aria-label={loading ? backup.loadingInstances || backup.loading : undefined}
+                    >
                       <thead>
                         <tr>
                           <th className={styles.checkboxCell}>
@@ -471,21 +468,60 @@ export default function BackupMspDashboard({
                         </tr>
                       </thead>
                       <tbody>
-                        {paginatedRows.map((row) => {
-                          const rowKey = fleetRowKey(row);
-                          return (
-                            <InstanceTableRow
-                              key={rowKey}
-                              row={row}
-                              selected={selectedIds.has(rowKey)}
-                              selectLabel={copy.formatBulkSelectRow(
-                                row.instanceName || row.clientName || "",
-                              )}
-                              onToggleSelect={toggleItem}
-                              onOpen={openInstanceDetail}
-                            />
-                          );
-                        })}
+                        {loading ? (
+                          <CrmListTableSkeleton
+                            preset="generic"
+                            columns={[
+                              "client",
+                              "instance",
+                              "solution",
+                              "server",
+                              "version",
+                              "jobs",
+                              "monitored",
+                              "issues",
+                              "open",
+                            ]}
+                            rows={pageSize || 8}
+                            rowClassName={styles.tableRow}
+                            showCheckbox
+                            checkboxClassName={styles.checkboxCell}
+                            cellClassNames={{
+                              client: styles.cellName,
+                              server: styles.cellMuted,
+                              version: styles.cellMuted,
+                              jobs: styles.cellName,
+                              monitored: styles.cellName,
+                              issues: styles.cellName,
+                              open: styles.rowOpenCell,
+                            }}
+                            cellKinds={{
+                              solution: "avatarText",
+                              jobs: "num",
+                              monitored: "num",
+                              issues: "num",
+                              open: "icon",
+                            }}
+                            showFavorite={false}
+                            showChevron={false}
+                          />
+                        ) : null}
+                        {!loading &&
+                          paginatedRows.map((row) => {
+                            const rowKey = fleetRowKey(row);
+                            return (
+                              <InstanceTableRow
+                                key={rowKey}
+                                row={row}
+                                selected={selectedIds.has(rowKey)}
+                                selectLabel={copy.formatBulkSelectRow(
+                                  row.instanceName || row.clientName || "",
+                                )}
+                                onToggleSelect={toggleItem}
+                                onOpen={openInstanceDetail}
+                              />
+                            );
+                          })}
                       </tbody>
                     </table>
                   </UiKitScrollFadeShell>
@@ -545,7 +581,7 @@ export default function BackupMspDashboard({
             />
           ) : null}
         </div>
-      )}
+      }
       <ConfirmModal
         open={deleteOpen}
         variant="danger"

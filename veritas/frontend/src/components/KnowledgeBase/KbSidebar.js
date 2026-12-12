@@ -210,7 +210,7 @@ export default function KbSidebar({
             }}
             tabIndex={-1}
           >
-            <Icon icon={open ? "mdi:chevron-down" : "mdi:chevron-right"} width={16} />
+            <Icon icon="mdi:chevron-right" width={16} className={`${styles.chevronIcon} ${open ? styles.chevronIconOpen : ""}`} />
           </button>
           <span className={styles.treeIcon}>
             <KbIcon icon={doc.icon} emojiMap={emojiMap} size={16} />
@@ -232,7 +232,9 @@ export default function KbSidebar({
             </button>
           ) : null}
         </div>
-        {open && hasChildren ? doc.children.map((child) => renderDoc(child, depth + 1)) : null}
+        {open && hasChildren ? (
+          <div className={styles.treeChildren}>{doc.children.map((child) => renderDoc(child, depth + 1))}</div>
+        ) : null}
       </div>
     );
   };
@@ -268,7 +270,7 @@ export default function KbSidebar({
             }}
             tabIndex={-1}
           >
-            <Icon icon={open ? "mdi:chevron-down" : "mdi:chevron-right"} width={16} />
+            <Icon icon="mdi:chevron-right" width={16} className={`${styles.chevronIcon} ${open ? styles.chevronIconOpen : ""}`} />
           </button>
           <span className={styles.treeIcon} style={{ color }}>
             <KbIcon icon={col.icon} emojiMap={emojiMap} fallback={open ? "mdi:folder-open" : "mdi:folder"} size={16} color={color} />
@@ -304,7 +306,7 @@ export default function KbSidebar({
           ) : null}
         </div>
         {open ? (
-          <>
+          <div className={styles.treeChildren}>
             {col.children.map((child) => renderCollection(child, depth + 1))}
             {col.documents.map((doc) => renderDoc(doc, depth + 1))}
             {!col.documents.length && !col.children.length ? (
@@ -312,7 +314,7 @@ export default function KbSidebar({
                 {copy.emptyCollection}
               </div>
             ) : null}
-          </>
+          </div>
         ) : null}
       </div>
     );
@@ -430,14 +432,16 @@ export default function KbSidebar({
                 {...dropProps({ kind: "root" }, true)}
               >
                 <span className={styles.treeChevron}>
-                  <Icon icon={expanded.has("__root") ? "mdi:chevron-down" : "mdi:chevron-right"} width={16} />
+                  <Icon icon="mdi:chevron-right" width={16} className={`${styles.chevronIcon} ${expanded.has("__root") ? styles.chevronIconOpen : ""}`} />
                 </span>
                 <span className={styles.treeIcon}>
                   <Icon icon="mdi:folder-outline" width={16} />
                 </span>
                 <span className={styles.treeLabel}>{copy.noCollection}</span>
               </div>
-              {expanded.has("__root") ? tree.rootDocs.map((doc) => renderDoc(doc, 1)) : null}
+              {expanded.has("__root") ? (
+                <div className={styles.treeChildren}>{tree.rootDocs.map((doc) => renderDoc(doc, 1))}</div>
+              ) : null}
             </div>
           ) : null}
         </section>

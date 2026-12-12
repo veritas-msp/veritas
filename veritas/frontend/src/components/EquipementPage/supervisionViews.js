@@ -1,26 +1,30 @@
 /**
- * Vues de travail du centre de supervision (file des techniciens niveau 2).
+ * Vues de l'onglet « Alertes » du centre de supervision.
  *
- * Une vue s'applique à l'alerte principale : les alertes fusionnées suivent leur
- * principale. Les échéances de contrats / licences ne sont pas des pannes : elles ont
- * leur propre vue et ne polluent pas la file.
+ *  - À prendre : l'outil alerte et personne n'intervient.
+ *  - En cours : une intervention est ouverte (l'alerte peut être en observation).
+ *  - Les miennes : interventions dont je suis l'intervenant.
+ *
+ * Les échéances de contrats / licences ne sont pas des pannes : elles n'apparaissent pas ici.
  */
 
-export const SUPERVISION_VIEWS = ["todo", "mine", "in_progress", "all"];
+export const SUPERVISION_VIEWS = ["todo", "in_progress", "mine"];
 
 export function isDeadlineItem(item) {
   return String(item?.domain || "").toLowerCase() === "contracts";
 }
 
 function workflowOf(item) {
-  return item?.workflowStatus || "open";
+  const wf = item?.workflowStatus || "open";
+  // « linked » (ancien ticket lié) = en cours.
+  return wf === "linked" ? "acked" : wf;
 }
 
 export function isHandledBy(item, userId) {
   if (userId == null || userId === "") return false;
-  const wf = workflowOf(item);
-  if (wf !== "acked" && wf !== "linked") return false;
-  const owner = item?.alertState?.ackedBy ?? item?.ackedBy ?? null;
+  if (workflowOf(item) !== "acked") return false;
+  const owner =
+    item?.intervention?.assigneeUserId ?? item?.alertState?.ackedBy ?? item?.ackedBy ?? null;
   return owner != null && String(owner) === String(userId);
 }
 
@@ -28,7 +32,7 @@ export function rootMatchesView(item, view, userId) {
   if (isDeadlineItem(item)) return false;
   const wf = workflowOf(item);
   if (view === "todo") return wf === "open";
-  if (view === "in_progress") return wf === "acked" || wf === "linked";
+  if (view === "in_progress") return wf === "acked";
   if (view === "mine") return isHandledBy(item, userId);
   return true;
 }
@@ -64,7 +68,7 @@ export function filterByView(items = [], universe = [], view = "todo", userId = 
  * @param {string | number | null} [userId]
  */
 export function countViews(items = [], userId = null) {
-  const counts = { todo: 0, mine: 0, in_progress: 0, all: 0 };
+  const counts = { todo: 0, in_progress: 0, mine: 0 };
   for (const item of Array.isArray(items) ? items : []) {
     if (!item || item.muted || item.isMergeChild) continue;
     for (const view of SUPERVISION_VIEWS) {

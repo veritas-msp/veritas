@@ -2,6 +2,7 @@ import { useCallback, useMemo, useState } from "react";
 import UiKitEmptyState from "./UiKitEmptyState";
 import UiKitSortIcon from "./UiKitSortIcon";
 import UiKitTable, { uiKitTableStyles as tableStyles } from "./UiKitTable";
+import CrmListTableSkeleton from "../../Misc/Skeleton/CrmListTableSkeleton";
 
 function defaultCompare(a, b, key, direction, getValue) {
   const va = getValue(a, key);
@@ -34,6 +35,10 @@ export default function UiKitDataTable({
   inset = true,
   className = "",
   pinFirst = null,
+  /** Chargement : vrais en-têtes + lignes skeleton (col.skeleton = type de cellule). */
+  loading = false,
+  skeletonRows = 6,
+  loadingLabel,
 }) {
   const [sort, setSort] = useState(
     () => initialSort || { key: columns[0]?.key, direction: columns[0]?.defaultDirection || "asc" },
@@ -82,14 +87,18 @@ export default function UiKitDataTable({
         inset={inset}
         deps={[sortedRows.length, sort.key, sort.direction]}
         empty={
-          !sortedRows.length ? (
+          !loading && !sortedRows.length ? (
             <div className={tableStyles.tableEmpty}>
               <UiKitEmptyState bare={inset} icon={emptyIcon} text={emptyLabel} />
             </div>
           ) : null
         }
       >
-        <table className={tableStyles.table}>
+        <table
+          className={tableStyles.table}
+          aria-busy={loading || undefined}
+          aria-label={loading ? loadingLabel : undefined}
+        >
           <thead>
             <tr>
               {columns.map((col) => {
@@ -125,7 +134,20 @@ export default function UiKitDataTable({
               })}
             </tr>
           </thead>
-          {sortedRows.length ? (
+          {loading ? (
+            <tbody>
+              <CrmListTableSkeleton
+                preset="generic"
+                columns={columns.map((col) => col.key)}
+                rows={skeletonRows}
+                rowClassName={tableStyles.tableRowClickable}
+                cellClassNames={Object.fromEntries(columns.map((col) => [col.key, col.className]))}
+                cellKinds={Object.fromEntries(columns.map((col) => [col.key, col.skeleton]))}
+                showFavorite={false}
+                showChevron={false}
+              />
+            </tbody>
+          ) : sortedRows.length ? (
             <tbody>
               {sortedRows.map((row, index) => {
                 const rendered = renderRow?.(row, index);

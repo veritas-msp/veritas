@@ -7,7 +7,7 @@ import { getIconPath } from "../../utils/assetHelper";
 import {
   integrationIconStyle,
   isIntegrationProLocked,
-  integrationShowsProBadge,
+  isShownInAdminCatalog,
 } from "./integrationsCatalog";
 import {
   groupLocalizedIntegrationsByCategory,
@@ -15,7 +15,6 @@ import {
 } from "./integrationsCatalogI18n";
 import { formatIntegrationSectionCount, getAdminIntegrationsCopy } from "./adminIntegrationsI18n";
 import { interpolate } from "../../i18n/translate";
-import ProFeatureBadge from "../Misc/ProFeature/ProFeatureBadge";
 import ProFeaturePromoModal from "../Misc/ProFeature/ProFeaturePromoModal";
 import { buildIntegrationProPromo } from "../Misc/ProFeature/proFeaturePromoI18n";
 import { useAppLocale } from "../../hooks/useAppGeneralSettings";
@@ -38,7 +37,6 @@ import styles from "./AdminIntegrations.module.css";
 const FILTER_ALL = "all";
 const FILTER_ACTIVE = "active";
 const FILTER_AVAILABLE = "available";
-const FILTER_SOON = "soon";
 const isTrue = (value) => `${value ?? ""}`.toLowerCase() === "true";
 const isFalse = (value) => `${value ?? ""}`.toLowerCase() === "false";
 const AI_TICKET_FEATURE_KEYS = {
@@ -50,67 +48,37 @@ function aiFeatureOn(value) {
   if (value === undefined || value === null || `${value}`.trim() === "") return true;
   return isTrue(value);
 }
-function IntegrationCard({
-  item,
-  active,
-  onClick,
-  getImageSrc,
-  isCommunity = false,
-  badges,
-  labels,
-}) {
+function IntegrationCard({ item, active, onClick, getImageSrc, badges, labels }) {
   const comingSoon = item.status === "comingSoon";
-  const showProBadge = integrationShowsProBadge(item, isCommunity);
-  const interactive = !comingSoon;
-  const statusClass = comingSoon
-    ? styles.badgeSoon
-    : active
-      ? styles.badgeActive
-      : styles.badgeInactive;
-  const statusLabel = comingSoon ? badges.soon : active ? badges.active : badges.inactive;
+  const statusLabel = comingSoon ? badges.soon : active ? badges.active : null;
   return (
     <button
       type="button"
-      className={[styles.card, interactive ? styles.cardInteractive : styles.cardComingSoon]
-        .filter(Boolean)
-        .join(" ")}
-      onClick={() => interactive && onClick(item)}
+      className={`${styles.card} ${comingSoon ? styles.cardComingSoon : styles.cardInteractive}`}
+      onClick={() => !comingSoon && onClick(item)}
       disabled={comingSoon}
       aria-disabled={comingSoon || undefined}
       title={comingSoon ? labels.soonHint : item.description || undefined}
     >
-      {showProBadge ? (
-        <span className={styles.proBadgeWrap}>
-          <ProFeatureBadge variant="inline" />
-        </span>
-      ) : null}
-      <div className={styles.cardHeader}>
-        <div className={styles.logoWrap} style={integrationIconStyle(item.iconColor)}>
-          {item.image && getImageSrc ? (
-            <img src={getImageSrc(item.image)} alt="" className={styles.logoImg} />
-          ) : (
-            <Icon icon={item.icon || "mdi:connection"} className={styles.logoIcon} />
-          )}
-        </div>
-        <span className={`${styles.badge} ${statusClass}`}>
-          {comingSoon ? <Icon icon="mdi:clock-outline" aria-hidden width={12} height={12} /> : null}
-          {statusLabel}
-        </span>
+      <div className={styles.logoWrap} style={integrationIconStyle(item.iconColor)}>
+        {item.image && getImageSrc ? (
+          <img src={getImageSrc(item.image)} alt="" className={styles.logoImg} />
+        ) : (
+          <Icon icon={item.icon || "mdi:connection"} className={styles.logoIcon} />
+        )}
       </div>
       <div className={styles.cardBody}>
-        <span className={styles.cardName}>{item.name}</span>
+        <div className={styles.cardTitleRow}>
+          <span className={styles.cardName}>{item.name}</span>
+          {statusLabel ? (
+            <span
+              className={`${styles.badge} ${comingSoon ? styles.badgeSoon : styles.badgeActive}`}
+            >
+              {statusLabel}
+            </span>
+          ) : null}
+        </div>
         <p className={styles.cardDesc}>{item.description}</p>
-        {comingSoon ? (
-          <span className={styles.cardSoonHint}>
-            <Icon icon="mdi:lock-outline" aria-hidden width={14} height={14} />
-            {labels.soonHint}
-          </span>
-        ) : (
-          <span className={styles.cardAction}>
-            {labels.openConfig}
-            <Icon icon="mdi:arrow-right" className={styles.cardActionIcon} aria-hidden />
-          </span>
-        )}
       </div>
     </button>
   );
@@ -153,10 +121,10 @@ export default function AdminInterconnections({ isCommunity = false }) {
   const filteredCatalog = useMemo(() => {
     const q = search.trim().toLowerCase();
     return catalog.filter((item) => {
+      if (!isShownInAdminCatalog(item)) return false;
       if (filter === FILTER_ACTIVE && (item.status !== "available" || !integrationEnabled(item)))
         return false;
       if (filter === FILTER_AVAILABLE && item.status !== "available") return false;
-      if (filter === FILTER_SOON && item.status !== "comingSoon") return false;
       if (!q) return true;
       return [item.name, item.description, item.category]
         .filter(Boolean)
@@ -339,13 +307,8 @@ export default function AdminInterconnections({ isCommunity = false }) {
       id: FILTER_AVAILABLE,
       label: copy.filters.available,
     },
-    {
-      id: FILTER_SOON,
-      label: copy.filters.soon,
-    },
   ];
   const cardLabels = {
-    openConfig: copy.card.openConfig,
     soonHint: copy.card.soonHint,
   };
 
@@ -405,7 +368,6 @@ export default function AdminInterconnections({ isCommunity = false }) {
                             active={integrationEnabled(item)}
                             onClick={handleCardClick}
                             getImageSrc={getIconPath}
-                            isCommunity={isCommunity}
                             badges={copy.badges}
                             labels={cardLabels}
                           />

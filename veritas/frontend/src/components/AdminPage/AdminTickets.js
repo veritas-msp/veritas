@@ -817,7 +817,7 @@ export default function AdminTickets({ isCommunity = false, restrictedView = nul
     () => (restrictedView ? [restrictedView] : ticketAdminViews.map((view) => view.key)),
     [restrictedView, ticketAdminViews],
   );
-  const [activeView, setActiveView] = useState(restrictedView || "templates");
+  const [activeView, setActiveView] = useState(restrictedView || "support-forms");
   useEffect(() => {
     if (restrictedView) {
       setActiveView(restrictedView);

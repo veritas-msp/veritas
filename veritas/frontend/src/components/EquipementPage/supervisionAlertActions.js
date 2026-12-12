@@ -14,15 +14,9 @@ function linkedTicketIdOf(item) {
 }
 
 /** Entrées du menu d'une alerte selon son état (partagé avec le panneau de détail). */
-export function buildAlertMenuEntries(
-  item,
-  n2,
-  handlers,
-  { busy = false, resyncBusy = false } = {},
-) {
+export function buildAlertMenuEntries(item, n2, handlers, { busy = false } = {}) {
   // Alerte de démonstration : rien à faire dessus, aucun appel au serveur.
   if (item?.isTest) return [];
-  const wf = item?.workflowStatus || "open";
   const isChild = Boolean(item?.isMergeChild);
   const monitoring = isMonitoringAlert(item);
   const linkedTicketId = linkedTicketIdOf(item);
@@ -35,18 +29,18 @@ export function buildAlertMenuEntries(
     entries.push({
       key: "details",
       icon: "mdi:card-text-outline",
-      label: m.details,
+      label: item?.intervention ? m.journal || m.details : m.details,
       onClick: () => handlers.onSelect(item),
     });
   }
-  // Les 3 gestes du N2 : prendre (bouton principal), ticket, pause.
-  if (!isChild && !linkedTicketId) {
+  // Les suites (tâche, devis, ticket client, surveillance) se créent depuis l'intervention.
+  if (!isChild && handlers.onFollowup) {
     entries.push({
-      key: "ticket",
-      icon: "mdi:ticket-outline",
-      label: m.ticket,
+      key: "followup",
+      icon: "mdi:arrow-right-bold-box-outline",
+      label: m.followup || "Créer une suite…",
       disabled: busy,
-      onClick: () => handlers.onTicketSupport?.(item),
+      onClick: () => handlers.onFollowup(item),
     });
   }
   if (linkedTicketId) {
@@ -66,7 +60,7 @@ export function buildAlertMenuEntries(
       onClick: () => handlers.onMaintenance(item),
     });
   }
-  // Le reste : consultation et outils.
+  // Le reste : consultation.
   entries.push({ key: "sep1", separator: true });
   if (canOpenDevice) {
     entries.push({
@@ -91,25 +85,26 @@ export function buildAlertMenuEntries(
 
 /**
  * Action principale visible sur la ligne : la prochaine étape.
- * À traiter → Je prends · pris sans ticket → Ticket · ticket lié → rien.
- * Une alerte ne se ferme jamais à la main : seule la supervision la résout (retour OK).
+ * À prendre → « Je prends » · en cours → « Journal » (ouvre l'intervention).
+ * Une alerte ne se ferme jamais à la main : seul l'outil de supervision la résout.
  */
 export function primaryAction(item, n2) {
   const wf = item?.workflowStatus || "open";
   if (item?.isMergeChild || item?.isTest) return null;
   if (wf === "open")
     return { kind: "take", label: n2.primary?.take, icon: "mdi:hand-back-right-outline" };
-  if (wf === "acked" && !linkedTicketIdOf(item))
-    return { kind: "ticket", label: n2.primary?.ticket, icon: "mdi:ticket-outline" };
-  return null;
+  return {
+    kind: "journal",
+    label: n2.primary?.journal || "Journal",
+    icon: "mdi:notebook-edit-outline",
+  };
 }
 
 /** Lance l'action principale avec les handlers de la file ou du panneau. */
 export function runPrimaryAction(primary, item, handlers = {}) {
   if (!primary || !item) return;
   if (primary.kind === "take") handlers.onAck?.(item);
-  else if (primary.kind === "ticket") handlers.onTicketSupport?.(item);
-  else handlers.onResolve?.(item);
+  else if (primary.kind === "journal") handlers.onSelect?.(item);
 }
 
 export function initials(name) {

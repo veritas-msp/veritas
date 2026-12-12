@@ -24,13 +24,54 @@ import PageGuideTour from "../PageGuide/PageGuideTour";
 import { getDocumentsHubGuide } from "../PageGuide/documentsHubGuideSteps";
 import { useRegisterPageGuide } from "../../hooks/useRegisterPageGuide";
 import DocumentsBulkEditModal from "./DocumentsBulkEditModal";
-import PageSkeleton from "../Misc/Skeleton/PageSkeleton";
+import CrmListTableSkeleton, {
+  tableSkeletonClasses as skc,
+} from "../Misc/Skeleton/CrmListTableSkeleton";
+import { SkeletonBone } from "../Misc/Skeleton/PageSkeleton";
 import SortableHeader from "../Misc/SortableHeader/SortableHeader";
 import styles from "./DocumentsHubPage.module.css";
 import { UiKitCrmListToolbar, UiKitEmptyState, UiKitScrollFadeShell } from "../UiKit";
 import { createTrackedAbortController } from "../../utils/pageLoadAbort";
 import { downloadVaultFileFromUrl } from "../../utils/vaultFileDownload";
 import { cycleSortState } from "../Misc/SortableHeader/cycleSortState";
+
+const DOCUMENT_SKELETON_COLUMNS = [
+  "file",
+  "company",
+  "category",
+  "visibility",
+  "date",
+  "size",
+  "actions",
+];
+
+/** Cellules skeleton dessinées avec les classes réelles (icône 36px, actions 32px). */
+function renderDocumentSkeletonCell(columnId, { delay, width }) {
+  const style = { animationDelay: delay };
+  if (columnId === "file") {
+    return (
+      <span className={styles.fileCell}>
+        <span className={styles.fileIconWrap}>
+          <SkeletonBone className={skc.icon} style={style} />
+        </span>
+        <SkeletonBone className={skc.text} style={{ ...style, width }} />
+      </span>
+    );
+  }
+  if (columnId === "actions") {
+    return (
+      <div className={styles.rowActions}>
+        {[0, 1, 2].map((index) => (
+          <span key={index} className={styles.iconAction}>
+            <SkeletonBone className={skc.icon} style={style} />
+          </span>
+        ))}
+      </div>
+    );
+  }
+  return undefined;
+}
+
 const IMAGE_MIMES = new Set(["image/jpeg", "image/png", "image/gif", "image/webp"]);
 function formatSize(bytes, locale) {
   const value = Number(bytes);
@@ -462,9 +503,7 @@ export default function DocumentsHubPage() {
                       />
                     </div>
 
-                    {loading ? (
-                      <PageSkeleton variant="list" rows={8} label={copy.loading} />
-                    ) : filtered.length === 0 ? (
+                    {!loading && filtered.length === 0 ? (
                       <div className={layout.emptyStateInCard} data-guide="docs-table">
                         <UiKitEmptyState
                           bare
@@ -480,7 +519,11 @@ export default function DocumentsHubPage() {
                             className={layout.dataTableWrap}
                             deps={[sorted.length, sortBy, sortDirection, search, categoryFilter]}
                           >
-                            <table className={styles.table}>
+                            <table
+                              className={styles.table}
+                              aria-busy={loading || undefined}
+                              aria-label={loading ? copy.loading : undefined}
+                            >
                               <thead>
                                 <tr>
                                   {canBulkSelect ? (
@@ -613,125 +656,146 @@ export default function DocumentsHubPage() {
                                 </tr>
                               </thead>
                               <tbody>
-                                {sorted.map((file) => {
-                                  const isSelected = selectedIds.has(file.id);
-                                  return (
-                                    <tr
-                                      key={file.id}
-                                      className={isSelected ? styles.selectedRow : undefined}
-                                    >
-                                      {canBulkSelect ? (
-                                        <td
-                                          className={styles.checkboxCell}
-                                          onClick={(e) => e.stopPropagation()}
-                                        >
-                                          <input
-                                            type="checkbox"
-                                            className={styles.rowCheckbox}
-                                            checked={isSelected}
-                                            disabled={busy}
-                                            onChange={(e) => toggleItem(file.id, e.target.checked)}
+                                {loading ? (
+                                  <CrmListTableSkeleton
+                                    preset="generic"
+                                    columns={DOCUMENT_SKELETON_COLUMNS}
+                                    rows={8}
+                                    showCheckbox={canBulkSelect}
+                                    checkboxClassName={styles.checkboxCell}
+                                    cellClassNames={{
+                                      company: styles.companyCell,
+                                      date: styles.mutedCell,
+                                      size: styles.mutedCell,
+                                    }}
+                                    cellKinds={{ visibility: "icon", date: "date", size: "num" }}
+                                    renderContent={renderDocumentSkeletonCell}
+                                    showFavorite={false}
+                                    showChevron={false}
+                                  />
+                                ) : null}
+                                {!loading &&
+                                  sorted.map((file) => {
+                                    const isSelected = selectedIds.has(file.id);
+                                    return (
+                                      <tr
+                                        key={file.id}
+                                        className={isSelected ? styles.selectedRow : undefined}
+                                      >
+                                        {canBulkSelect ? (
+                                          <td
+                                            className={styles.checkboxCell}
                                             onClick={(e) => e.stopPropagation()}
-                                            aria-label={copy.formatBulkSelectRow(file.file_name)}
-                                          />
-                                        </td>
-                                      ) : null}
-                                      <td>
-                                        <button
-                                          type="button"
-                                          className={styles.fileCell}
-                                          onClick={() => setPreviewFile(file)}
-                                        >
-                                          <span className={styles.fileIconWrap}>
-                                            {IMAGE_MIMES.has(file.mime_type) ? (
-                                              <img
-                                                src={getPreviewUrl(file.id)}
-                                                alt=""
-                                                className={styles.fileThumb}
-                                              />
-                                            ) : (
-                                              <Icon
-                                                icon={fileIcon(file.mime_type)}
-                                                className={styles.fileIcon}
-                                              />
-                                            )}
-                                          </span>
-                                          <span className={styles.fileMeta}>
-                                            <span className={styles.fileName}>
-                                              {file.file_name}
-                                            </span>
-                                            {file.description ? (
-                                              <span className={styles.fileDesc}>
-                                                {file.description}
-                                              </span>
-                                            ) : null}
-                                          </span>
-                                        </button>
-                                      </td>
-                                      <td className={styles.companyCell}>
-                                        {file.client_name || "-"}
-                                      </td>
-                                      <td>{categoryLabel(file.category)}</td>
-                                      <td>
-                                        {file.visible_to_client ? (
-                                          <span
-                                            className={styles.visibilityIcon}
-                                            title={copy.visiblePortal}
-                                            aria-label={copy.visiblePortal}
                                           >
-                                            <Icon icon="mdi:eye-outline" aria-hidden />
-                                          </span>
-                                        ) : (
-                                          <span
-                                            className={styles.visibilityIcon}
-                                            title={copy.notSharedTitle}
-                                            aria-label={copy.notSharedTitle}
-                                          >
-                                            <Icon icon="mdi:eye-off-outline" aria-hidden />
-                                          </span>
-                                        )}
-                                      </td>
-                                      <td className={styles.mutedCell}>
-                                        {formatDate(file.created_at, locale)}
-                                      </td>
-                                      <td className={styles.mutedCell}>
-                                        {formatSize(file.size_bytes, locale)}
-                                      </td>
-                                      <td>
-                                        <div className={styles.rowActions}>
+                                            <input
+                                              type="checkbox"
+                                              className={styles.rowCheckbox}
+                                              checked={isSelected}
+                                              disabled={busy}
+                                              onChange={(e) =>
+                                                toggleItem(file.id, e.target.checked)
+                                              }
+                                              onClick={(e) => e.stopPropagation()}
+                                              aria-label={copy.formatBulkSelectRow(file.file_name)}
+                                            />
+                                          </td>
+                                        ) : null}
+                                        <td>
                                           <button
                                             type="button"
-                                            className={styles.iconAction}
-                                            title={copy.download}
-                                            onClick={() => handleDownload(file)}
+                                            className={styles.fileCell}
+                                            onClick={() => setPreviewFile(file)}
                                           >
-                                            <Icon icon="mdi:download-outline" />
+                                            <span className={styles.fileIconWrap}>
+                                              {IMAGE_MIMES.has(file.mime_type) ? (
+                                                <img
+                                                  src={getPreviewUrl(file.id)}
+                                                  alt=""
+                                                  className={styles.fileThumb}
+                                                />
+                                              ) : (
+                                                <Icon
+                                                  icon={fileIcon(file.mime_type)}
+                                                  className={styles.fileIcon}
+                                                />
+                                              )}
+                                            </span>
+                                            <span className={styles.fileMeta}>
+                                              <span className={styles.fileName}>
+                                                {file.file_name}
+                                              </span>
+                                              {file.description ? (
+                                                <span className={styles.fileDesc}>
+                                                  {file.description}
+                                                </span>
+                                              ) : null}
+                                            </span>
                                           </button>
-                                          {canEdit ? (
+                                        </td>
+                                        <td className={styles.companyCell}>
+                                          {file.client_name || "-"}
+                                        </td>
+                                        <td>{categoryLabel(file.category)}</td>
+                                        <td>
+                                          {file.visible_to_client ? (
+                                            <span
+                                              className={styles.visibilityIcon}
+                                              title={copy.visiblePortal}
+                                              aria-label={copy.visiblePortal}
+                                            >
+                                              <Icon icon="mdi:eye-outline" aria-hidden />
+                                            </span>
+                                          ) : (
+                                            <span
+                                              className={styles.visibilityIcon}
+                                              title={copy.notSharedTitle}
+                                              aria-label={copy.notSharedTitle}
+                                            >
+                                              <Icon icon="mdi:eye-off-outline" aria-hidden />
+                                            </span>
+                                          )}
+                                        </td>
+                                        <td className={styles.mutedCell}>
+                                          {formatDate(file.created_at, locale)}
+                                        </td>
+                                        <td className={styles.mutedCell}>
+                                          {formatSize(file.size_bytes, locale)}
+                                        </td>
+                                        <td>
+                                          <div className={styles.rowActions}>
                                             <button
                                               type="button"
                                               className={styles.iconAction}
-                                              title={copy.edit}
-                                              onClick={() => handleRowEdit(file)}
+                                              title={copy.download}
+                                              onClick={() => handleDownload(file)}
                                             >
-                                              <Icon icon="mdi:pencil-outline" />
+                                              <Icon icon="mdi:download-outline" />
                                             </button>
-                                          ) : null}
-                                          {canDelete ? (
-                                            <button
-                                              type="button"
-                                              className={`${styles.iconAction} ${styles.iconActionDanger}`}
-                                              title={copy.delete}
-                                              onClick={() => handleDelete(file)}
-                                            >
-                                              <Icon icon="mdi:delete-outline" />
-                                            </button>
-                                          ) : null}
-                                        </div>
-                                      </td>
-                                    </tr>
-                                  );
-                                })}
+                                            {canEdit ? (
+                                              <button
+                                                type="button"
+                                                className={styles.iconAction}
+                                                title={copy.edit}
+                                                onClick={() => handleRowEdit(file)}
+                                              >
+                                                <Icon icon="mdi:pencil-outline" />
+                                              </button>
+                                            ) : null}
+                                            {canDelete ? (
+                                              <button
+                                                type="button"
+                                                className={`${styles.iconAction} ${styles.iconActionDanger}`}
+                                                title={copy.delete}
+                                                onClick={() => handleDelete(file)}
+                                              >
+                                                <Icon icon="mdi:delete-outline" />
+                                              </button>
+                                            ) : null}
+                                          </div>
+                                        </td>
+                                      </tr>
+                                    );
+                                  })}
                               </tbody>
                             </table>
                           </UiKitScrollFadeShell>

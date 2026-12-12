@@ -28,7 +28,7 @@ import { CSS } from "@dnd-kit/utilities";
 import { toast } from "react-toastify";
 import layout from "../EnterprisesPage/EnterprisesPage.module.css";
 import styles from "./TicketPage.module.css";
-import PageSkeleton from "../Misc/Skeleton/PageSkeleton";
+import CrmListTableSkeleton from "../Misc/Skeleton/CrmListTableSkeleton";
 import SortIcon from "../Misc/SortableHeader/SortIcon";
 import SmartTooltip from "../SmartTooltip";
 import {
@@ -90,6 +90,16 @@ import useResizableTableColumns from "../../hooks/useResizableTableColumns";
 import ResizableTableHeaderCell from "./ResizableTableHeaderCell";
 import { AddIcon, ChevronLeftIcon, ChevronRightIcon } from "../Misc/Icons/AppIcons";
 import { saveTicketNavList } from "../../utils/ticketNavList";
+
+/** Forme des cellules skeleton, calquée sur le rendu réel de chaque colonne. */
+const SALES_SKELETON_CELL_KINDS = Object.freeze({
+  ticket_number: "num",
+  tags: "badge",
+  status: "pill",
+  progress: "progress",
+  created_at: "datetime",
+  updated_at: "datetime",
+});
 
 const VIEW_SECTION_KEYS = ["public", "assigned", "private"];
 const VIEWS_PANE_COLLAPSED_KEY = "veritas_ticket_sales_views_collapsed";
@@ -1825,9 +1835,7 @@ export default function TicketSalesPage({ onNavigate, pageParams = null, onPageP
 
                 <div className={styles.viewsFinderContent}>
                   <div className={styles.viewsFinderMain}>
-                    {loading ? (
-                      <PageSkeleton variant="list" rows={8} label={pageCopy.loading} />
-                    ) : (
+                    {
                       <div className={layout.listBody}>
                         <div className={layout.listArea}>
                           <div
@@ -1859,7 +1867,7 @@ export default function TicketSalesPage({ onNavigate, pageParams = null, onPageP
                               }
                             />
 
-                            {totalCount === 0 && !refreshing ? (
+                            {!loading && totalCount === 0 && !refreshing ? (
                               <div className={layout.emptyStateInCard}>
                                 <UiKitEmptyState
                                   bare
@@ -1907,6 +1915,8 @@ export default function TicketSalesPage({ onNavigate, pageParams = null, onPageP
                                   >
                                     <table
                                       className={`${tableKit.table} ${tableKit.tableList} ${styles.table} ${styles.tableResizable} ${isResizingColumns ? styles.isResizing : ""}`.trim()}
+                                      aria-busy={loading || undefined}
+                                      aria-label={loading ? pageCopy.loading : undefined}
                                     >
                                       <colgroup>
                                         <col className={styles.checkboxCell} />
@@ -1970,321 +1980,339 @@ export default function TicketSalesPage({ onNavigate, pageParams = null, onPageP
                                         </tr>
                                       </thead>
                                       <tbody>
-                                        {paginatedTickets.map((t) => {
-                                          const ticketStatus = normalizeStatus(t.status);
-                                          const isSelected = selectedIds.has(t.id);
-                                          const progressPct = resolveProgressPercent(t);
-                                          return (
-                                            <tr
-                                              key={t.id}
-                                              className={
-                                                isSelected ? styles.selectedRow : undefined
-                                              }
-                                              onClick={() => openTicket(t)}
-                                              onContextMenu={(e) => openTicketContextMenu(e, t)}
-                                              onAuxClick={(e) => {
-                                                if (e.button === 1) {
-                                                  e.preventDefault();
-                                                  openTicket(t, true);
+                                        {loading ? (
+                                          <CrmListTableSkeleton
+                                            preset="generic"
+                                            columns={tableColumns}
+                                            rows={pageSize || 25}
+                                            showCheckbox
+                                            checkboxClassName={styles.checkboxCell}
+                                            cellKinds={SALES_SKELETON_CELL_KINDS}
+                                            showFavorite={false}
+                                            showChevron={false}
+                                          />
+                                        ) : null}
+                                        {!loading &&
+                                          paginatedTickets.map((t) => {
+                                            const ticketStatus = normalizeStatus(t.status);
+                                            const isSelected = selectedIds.has(t.id);
+                                            const progressPct = resolveProgressPercent(t);
+                                            return (
+                                              <tr
+                                                key={t.id}
+                                                className={
+                                                  isSelected ? styles.selectedRow : undefined
                                                 }
-                                              }}
-                                            >
-                                              <td
-                                                className={styles.checkboxCell}
-                                                onClick={(e) => e.stopPropagation()}
-                                              >
-                                                <input
-                                                  type="checkbox"
-                                                  className={styles.rowCheckbox}
-                                                  checked={isSelected}
-                                                  onChange={(e) =>
-                                                    toggleTicketSelection(t.id, e.target.checked)
+                                                onClick={() => openTicket(t)}
+                                                onContextMenu={(e) => openTicketContextMenu(e, t)}
+                                                onAuxClick={(e) => {
+                                                  if (e.button === 1) {
+                                                    e.preventDefault();
+                                                    openTicket(t, true);
                                                   }
-                                                  aria-label={pageCopy.formatSelectOne(
-                                                    t.ticket_number || t.id,
-                                                  )}
-                                                />
-                                              </td>
-                                              {tableColumns.map((columnId) => {
-                                                if (columnId === "ticket_number") {
-                                                  return (
-                                                    <td key={columnId}>
-                                                      #{t.ticket_number || "-"}
-                                                    </td>
-                                                  );
-                                                }
-                                                if (columnId === "title") {
-                                                  return (
-                                                    <td key={columnId}>
-                                                      <SmartTooltip
-                                                        as="span"
-                                                        className={styles.subjectCellWrap}
-                                                        content={buildTicketSubjectTooltip(
-                                                          t,
-                                                          {
-                                                            kindLabel: getTicketKindLabel(t),
-                                                            statusLabel:
-                                                              pageCopy.getStatusBadge(
-                                                                ticketStatus,
-                                                              ) || t.status,
-                                                            category: getCategoryLabel(
-                                                              t.category,
-                                                              categoryLabels,
-                                                              pageCopy.toCategorize,
-                                                            ),
-                                                            clientLabel: resolveClientLabel(t),
-                                                            requesterLabel: resolveContactLabel(
-                                                              resolveRequesterContactId(t),
-                                                              resolveRequesterFallback(t),
-                                                            ),
-                                                            commentsCount:
-                                                              Number(t.comments_count ?? 0) || null,
-                                                          },
-                                                          pageCopy,
+                                                }}
+                                              >
+                                                <td
+                                                  className={styles.checkboxCell}
+                                                  onClick={(e) => e.stopPropagation()}
+                                                >
+                                                  <input
+                                                    type="checkbox"
+                                                    className={styles.rowCheckbox}
+                                                    checked={isSelected}
+                                                    onChange={(e) =>
+                                                      toggleTicketSelection(t.id, e.target.checked)
+                                                    }
+                                                    aria-label={pageCopy.formatSelectOne(
+                                                      t.ticket_number || t.id,
+                                                    )}
+                                                  />
+                                                </td>
+                                                {tableColumns.map((columnId) => {
+                                                  if (columnId === "ticket_number") {
+                                                    return (
+                                                      <td key={columnId}>
+                                                        #{t.ticket_number || "-"}
+                                                      </td>
+                                                    );
+                                                  }
+                                                  if (columnId === "title") {
+                                                    return (
+                                                      <td key={columnId}>
+                                                        <SmartTooltip
+                                                          as="span"
+                                                          className={styles.subjectCellWrap}
+                                                          content={buildTicketSubjectTooltip(
+                                                            t,
+                                                            {
+                                                              kindLabel: getTicketKindLabel(t),
+                                                              statusLabel:
+                                                                pageCopy.getStatusBadge(
+                                                                  ticketStatus,
+                                                                ) || t.status,
+                                                              category: getCategoryLabel(
+                                                                t.category,
+                                                                categoryLabels,
+                                                                pageCopy.toCategorize,
+                                                              ),
+                                                              clientLabel: resolveClientLabel(t),
+                                                              requesterLabel: resolveContactLabel(
+                                                                resolveRequesterContactId(t),
+                                                                resolveRequesterFallback(t),
+                                                              ),
+                                                              commentsCount:
+                                                                Number(t.comments_count ?? 0) ||
+                                                                null,
+                                                            },
+                                                            pageCopy,
+                                                          )}
+                                                        >
+                                                          <span className={styles.subjectCell}>
+                                                            <span
+                                                              className={styles.subjectCellText}
+                                                            >
+                                                              {t.title}
+                                                            </span>
+                                                          </span>
+                                                        </SmartTooltip>
+                                                      </td>
+                                                    );
+                                                  }
+                                                  if (columnId === "type") {
+                                                    return (
+                                                      <td key={columnId}>
+                                                        {getTicketKindLabel(t)}
+                                                      </td>
+                                                    );
+                                                  }
+                                                  if (columnId === "category") {
+                                                    return (
+                                                      <td key={columnId}>
+                                                        {getCategoryLabel(
+                                                          t.category,
+                                                          categoryLabels,
+                                                          pageCopy.toCategorize,
                                                         )}
-                                                      >
-                                                        <span className={styles.subjectCell}>
-                                                          <span className={styles.subjectCellText}>
-                                                            {t.title}
+                                                      </td>
+                                                    );
+                                                  }
+                                                  if (columnId === "client") {
+                                                    const clientLabel = resolveClientLabel(t);
+                                                    return (
+                                                      <td key={columnId}>
+                                                        <span
+                                                          className={styles.clientCell}
+                                                          title={
+                                                            clientLabel !== "-"
+                                                              ? clientLabel
+                                                              : undefined
+                                                          }
+                                                        >
+                                                          <span className={styles.cellEllipsis}>
+                                                            {resolveClientId(t) ? (
+                                                              <button
+                                                                type="button"
+                                                                className={styles.linkCellBtn}
+                                                                onClick={(e) => {
+                                                                  e.stopPropagation();
+                                                                  onNavigate?.("ContratDetail", {
+                                                                    clientId: resolveClientId(t),
+                                                                    name: clientLabel,
+                                                                  });
+                                                                }}
+                                                              >
+                                                                {clientLabel}
+                                                              </button>
+                                                            ) : (
+                                                              clientLabel
+                                                            )}
                                                           </span>
                                                         </span>
-                                                      </SmartTooltip>
-                                                    </td>
-                                                  );
-                                                }
-                                                if (columnId === "type") {
-                                                  return (
-                                                    <td key={columnId}>{getTicketKindLabel(t)}</td>
-                                                  );
-                                                }
-                                                if (columnId === "category") {
-                                                  return (
-                                                    <td key={columnId}>
-                                                      {getCategoryLabel(
-                                                        t.category,
-                                                        categoryLabels,
-                                                        pageCopy.toCategorize,
-                                                      )}
-                                                    </td>
-                                                  );
-                                                }
-                                                if (columnId === "client") {
-                                                  const clientLabel = resolveClientLabel(t);
-                                                  return (
-                                                    <td key={columnId}>
-                                                      <span
-                                                        className={styles.clientCell}
-                                                        title={
-                                                          clientLabel !== "-"
-                                                            ? clientLabel
-                                                            : undefined
-                                                        }
-                                                      >
-                                                        <span className={styles.cellEllipsis}>
-                                                          {resolveClientId(t) ? (
-                                                            <button
-                                                              type="button"
-                                                              className={styles.linkCellBtn}
-                                                              onClick={(e) => {
-                                                                e.stopPropagation();
-                                                                onNavigate?.("ContratDetail", {
-                                                                  clientId: resolveClientId(t),
-                                                                  name: clientLabel,
-                                                                });
-                                                              }}
-                                                            >
-                                                              {clientLabel}
-                                                            </button>
-                                                          ) : (
-                                                            clientLabel
-                                                          )}
-                                                        </span>
-                                                      </span>
-                                                    </td>
-                                                  );
-                                                }
-                                                if (columnId === "requester") {
-                                                  const requesterLabel = resolveContactLabel(
-                                                    resolveRequesterContactId(t),
-                                                    resolveRequesterFallback(t),
-                                                  );
-                                                  return (
-                                                    <td key={columnId}>
-                                                      <span
-                                                        className={styles.requesterCell}
-                                                        title={
-                                                          requesterLabel !== "-"
-                                                            ? requesterLabel
-                                                            : undefined
-                                                        }
-                                                      >
-                                                        <span className={styles.cellEllipsis}>
-                                                          {resolveRequesterContactId(t) ? (
-                                                            <button
-                                                              type="button"
-                                                              className={styles.linkCellBtn}
-                                                              onClick={(e) => {
-                                                                e.stopPropagation();
-                                                                onNavigate?.("ContactDetail", {
-                                                                  contactId:
-                                                                    resolveRequesterContactId(t),
-                                                                });
-                                                              }}
-                                                            >
-                                                              {requesterLabel}
-                                                            </button>
-                                                          ) : (
-                                                            requesterLabel
-                                                          )}
-                                                        </span>
-                                                      </span>
-                                                    </td>
-                                                  );
-                                                }
-                                                if (columnId === "assigned") {
-                                                  return (
-                                                    <td key={columnId}>
-                                                      {resolveAssigneesLabel(t)}
-                                                    </td>
-                                                  );
-                                                }
-                                                if (columnId === "tags") {
-                                                  const tags = resolveTicketTags(t);
-                                                  const visibleTags = tags.slice(0, 3);
-                                                  const hiddenTagCount = Math.max(
-                                                    0,
-                                                    tags.length - visibleTags.length,
-                                                  );
-                                                  return (
-                                                    <td key={columnId} className={styles.colTags}>
-                                                      {tags.length > 0 ? (
-                                                        <div
-                                                          className={styles.tableTags}
-                                                          aria-label={pageCopy.table.tags}
+                                                      </td>
+                                                    );
+                                                  }
+                                                  if (columnId === "requester") {
+                                                    const requesterLabel = resolveContactLabel(
+                                                      resolveRequesterContactId(t),
+                                                      resolveRequesterFallback(t),
+                                                    );
+                                                    return (
+                                                      <td key={columnId}>
+                                                        <span
+                                                          className={styles.requesterCell}
+                                                          title={
+                                                            requesterLabel !== "-"
+                                                              ? requesterLabel
+                                                              : undefined
+                                                          }
                                                         >
-                                                          {visibleTags.map((tag) => (
-                                                            <span
-                                                              key={tag.id}
-                                                              className={styles.ticketTagChip}
-                                                              style={{
-                                                                backgroundColor: `${tag.color}18`,
-                                                                borderColor: `${tag.color}55`,
-                                                                color: tag.color,
-                                                                "--tag-color": tag.color,
-                                                              }}
-                                                            >
-                                                              {tag.label}
-                                                            </span>
-                                                          ))}
-                                                          {hiddenTagCount > 0 ? (
-                                                            <span className={styles.tagMore}>
-                                                              +{hiddenTagCount}
-                                                            </span>
-                                                          ) : null}
-                                                        </div>
-                                                      ) : (
-                                                        <span className={styles.colEmpty}>-</span>
-                                                      )}
-                                                    </td>
-                                                  );
-                                                }
-                                                if (columnId === "status") {
-                                                  return (
-                                                    <td key={columnId}>
-                                                      <span className={styles.statusBadge}>
-                                                        {pageCopy.getStatusBadge(ticketStatus) ||
-                                                          t.status}
-                                                      </span>
-                                                    </td>
-                                                  );
-                                                }
-                                                if (columnId === "tasks") {
-                                                  return (
-                                                    <td key={columnId}>{formatTasksRecap(t)}</td>
-                                                  );
-                                                }
-                                                if (columnId === "progress") {
-                                                  return (
-                                                    <td key={columnId}>
-                                                      <div
-                                                        className={styles.progressCell}
-                                                        title={formatProgressLabel(t)}
-                                                      >
+                                                          <span className={styles.cellEllipsis}>
+                                                            {resolveRequesterContactId(t) ? (
+                                                              <button
+                                                                type="button"
+                                                                className={styles.linkCellBtn}
+                                                                onClick={(e) => {
+                                                                  e.stopPropagation();
+                                                                  onNavigate?.("ContactDetail", {
+                                                                    contactId:
+                                                                      resolveRequesterContactId(t),
+                                                                  });
+                                                                }}
+                                                              >
+                                                                {requesterLabel}
+                                                              </button>
+                                                            ) : (
+                                                              requesterLabel
+                                                            )}
+                                                          </span>
+                                                        </span>
+                                                      </td>
+                                                    );
+                                                  }
+                                                  if (columnId === "assigned") {
+                                                    return (
+                                                      <td key={columnId}>
+                                                        {resolveAssigneesLabel(t)}
+                                                      </td>
+                                                    );
+                                                  }
+                                                  if (columnId === "tags") {
+                                                    const tags = resolveTicketTags(t);
+                                                    const visibleTags = tags.slice(0, 3);
+                                                    const hiddenTagCount = Math.max(
+                                                      0,
+                                                      tags.length - visibleTags.length,
+                                                    );
+                                                    return (
+                                                      <td key={columnId} className={styles.colTags}>
+                                                        {tags.length > 0 ? (
+                                                          <div
+                                                            className={styles.tableTags}
+                                                            aria-label={pageCopy.table.tags}
+                                                          >
+                                                            {visibleTags.map((tag) => (
+                                                              <span
+                                                                key={tag.id}
+                                                                className={styles.ticketTagChip}
+                                                                style={{
+                                                                  backgroundColor: `${tag.color}18`,
+                                                                  borderColor: `${tag.color}55`,
+                                                                  color: tag.color,
+                                                                  "--tag-color": tag.color,
+                                                                }}
+                                                              >
+                                                                {tag.label}
+                                                              </span>
+                                                            ))}
+                                                            {hiddenTagCount > 0 ? (
+                                                              <span className={styles.tagMore}>
+                                                                +{hiddenTagCount}
+                                                              </span>
+                                                            ) : null}
+                                                          </div>
+                                                        ) : (
+                                                          <span className={styles.colEmpty}>-</span>
+                                                        )}
+                                                      </td>
+                                                    );
+                                                  }
+                                                  if (columnId === "status") {
+                                                    return (
+                                                      <td key={columnId}>
+                                                        <span className={styles.statusBadge}>
+                                                          {pageCopy.getStatusBadge(ticketStatus) ||
+                                                            t.status}
+                                                        </span>
+                                                      </td>
+                                                    );
+                                                  }
+                                                  if (columnId === "tasks") {
+                                                    return (
+                                                      <td key={columnId}>{formatTasksRecap(t)}</td>
+                                                    );
+                                                  }
+                                                  if (columnId === "progress") {
+                                                    return (
+                                                      <td key={columnId}>
                                                         <div
-                                                          className={styles.progressTrack}
-                                                          aria-hidden
+                                                          className={styles.progressCell}
+                                                          title={formatProgressLabel(t)}
                                                         >
                                                           <div
-                                                            className={styles.progressFill}
-                                                            style={{
-                                                              width: `${progressPct == null ? 0 : progressPct}%`,
-                                                            }}
-                                                          />
+                                                            className={styles.progressTrack}
+                                                            aria-hidden
+                                                          >
+                                                            <div
+                                                              className={styles.progressFill}
+                                                              style={{
+                                                                width: `${progressPct == null ? 0 : progressPct}%`,
+                                                              }}
+                                                            />
+                                                          </div>
+                                                          <span className={styles.progressLabel}>
+                                                            {formatProgressLabel(t)}
+                                                          </span>
                                                         </div>
-                                                        <span className={styles.progressLabel}>
-                                                          {formatProgressLabel(t)}
-                                                        </span>
-                                                      </div>
-                                                    </td>
-                                                  );
-                                                }
-                                                if (columnId === "created_at") {
-                                                  return (
-                                                    <td key={columnId}>
-                                                      {pageCopy.formatDateTime(t.created_at)}
-                                                    </td>
-                                                  );
-                                                }
-                                                if (columnId === "updated_at") {
-                                                  return (
-                                                    <td key={columnId}>
-                                                      {pageCopy.formatDateTime(t.updated_at)}
-                                                    </td>
-                                                  );
-                                                }
-                                                return <td key={columnId}>-</td>;
-                                              })}
-                                              {viewMode === "trash" && (
-                                                <td>
-                                                  <div className={styles.actionRow}>
-                                                    <button
-                                                      type="button"
-                                                      className={styles.rowActionBtn}
-                                                      title={pageCopy.table.restoreTitle}
-                                                      onClick={(e) => {
-                                                        e.stopPropagation();
-                                                        handleRestoreTicket(t.id);
-                                                      }}
-                                                    >
-                                                      <Icon icon="mdi:restore" />
-                                                      {pageCopy.table.restore}
-                                                    </button>
-                                                    {canHardPurge && (
+                                                      </td>
+                                                    );
+                                                  }
+                                                  if (columnId === "created_at") {
+                                                    return (
+                                                      <td key={columnId}>
+                                                        {pageCopy.formatDateTime(t.created_at)}
+                                                      </td>
+                                                    );
+                                                  }
+                                                  if (columnId === "updated_at") {
+                                                    return (
+                                                      <td key={columnId}>
+                                                        {pageCopy.formatDateTime(t.updated_at)}
+                                                      </td>
+                                                    );
+                                                  }
+                                                  return <td key={columnId}>-</td>;
+                                                })}
+                                                {viewMode === "trash" && (
+                                                  <td>
+                                                    <div className={styles.actionRow}>
                                                       <button
                                                         type="button"
-                                                        className={`${styles.rowActionBtn} ${styles.rowActionDanger}`}
-                                                        title={pageCopy.table.purgeTitle}
+                                                        className={styles.rowActionBtn}
+                                                        title={pageCopy.table.restoreTitle}
                                                         onClick={(e) => {
                                                           e.stopPropagation();
-                                                          handlePermanentDelete(t.id);
+                                                          handleRestoreTicket(t.id);
                                                         }}
                                                       >
-                                                        <Icon icon="mdi:delete-forever-outline" />
-                                                        {pageCopy.table.purge}
+                                                        <Icon icon="mdi:restore" />
+                                                        {pageCopy.table.restore}
                                                       </button>
-                                                    )}
-                                                  </div>
-                                                </td>
-                                              )}
-                                            </tr>
-                                          );
-                                        })}
+                                                      {canHardPurge && (
+                                                        <button
+                                                          type="button"
+                                                          className={`${styles.rowActionBtn} ${styles.rowActionDanger}`}
+                                                          title={pageCopy.table.purgeTitle}
+                                                          onClick={(e) => {
+                                                            e.stopPropagation();
+                                                            handlePermanentDelete(t.id);
+                                                          }}
+                                                        >
+                                                          <Icon icon="mdi:delete-forever-outline" />
+                                                          {pageCopy.table.purge}
+                                                        </button>
+                                                      )}
+                                                    </div>
+                                                  </td>
+                                                )}
+                                              </tr>
+                                            );
+                                          })}
                                       </tbody>
                                     </table>
                                   </UiKitTable>
                                 </div>
 
-                                {totalCount > 0 ? (
+                                {totalCount > 0 || loading ? (
                                   <div
                                     className={`${layout.pagination} ${layout.paginationEmbedded}`}
                                   >
@@ -2296,6 +2324,7 @@ export default function TicketSalesPage({ onNavigate, pageParams = null, onPageP
                                         className={layout.paginationSelect}
                                         value={pageSize}
                                         onChange={(e) => setPageSize(Number(e.target.value))}
+                                        disabled={loading}
                                       >
                                         <option value={10}>10</option>
                                         <option value={25}>25</option>
@@ -2303,16 +2332,18 @@ export default function TicketSalesPage({ onNavigate, pageParams = null, onPageP
                                         <option value={100}>100</option>
                                       </select>
                                       <span className={layout.paginationInfo}>
-                                        {interpolate(
-                                          commonCopy.rangeInfo || "{start}–{end} / {total}",
-                                          {
-                                            start: String((currentPage - 1) * pageSize + 1),
-                                            end: String(
-                                              Math.min(currentPage * pageSize, totalCount),
-                                            ),
-                                            total: String(totalCount),
-                                          },
-                                        )}
+                                        {loading
+                                          ? "—"
+                                          : interpolate(
+                                              commonCopy.rangeInfo || "{start}–{end} / {total}",
+                                              {
+                                                start: String((currentPage - 1) * pageSize + 1),
+                                                end: String(
+                                                  Math.min(currentPage * pageSize, totalCount),
+                                                ),
+                                                total: String(totalCount),
+                                              },
+                                            )}
                                       </span>
                                     </div>
                                     <div className={layout.paginationRight}>
@@ -2322,13 +2353,15 @@ export default function TicketSalesPage({ onNavigate, pageParams = null, onPageP
                                         onClick={() =>
                                           setCurrentPage((prev) => Math.max(1, prev - 1))
                                         }
-                                        disabled={currentPage <= 1}
+                                        disabled={loading || currentPage <= 1}
                                         aria-label={pageCopy.pagination.prev}
                                       >
                                         <ChevronLeftIcon />
                                       </button>
                                       <span className={layout.paginationInfo}>
-                                        {pageCopy.formatPagination(currentPage, totalPages)}
+                                        {loading
+                                          ? "—"
+                                          : pageCopy.formatPagination(currentPage, totalPages)}
                                       </span>
                                       <button
                                         type="button"
@@ -2336,7 +2369,7 @@ export default function TicketSalesPage({ onNavigate, pageParams = null, onPageP
                                         onClick={() =>
                                           setCurrentPage((prev) => Math.min(totalPages, prev + 1))
                                         }
-                                        disabled={currentPage >= totalPages}
+                                        disabled={loading || currentPage >= totalPages}
                                         aria-label={pageCopy.pagination.next}
                                       >
                                         <ChevronRightIcon />
@@ -2415,7 +2448,7 @@ export default function TicketSalesPage({ onNavigate, pageParams = null, onPageP
                           </div>
                         )}
                       </div>
-                    )}
+                    }
                   </div>
                 </div>
               </div>

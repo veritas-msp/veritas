@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { Icon } from "@iconify/react";
 import { useAppFormatters } from "../../hooks/useAppGeneralSettings";
-import MspDashboardSkeleton from "../Misc/Skeleton/MspDashboardSkeleton";
+import CrmListTableSkeleton from "../Misc/Skeleton/CrmListTableSkeleton";
 import SmartTooltip from "../SmartTooltip";
 import {
   UiKitCrmListToolbar,
@@ -188,16 +188,7 @@ export default function MicrosoftTenantMspDashboard({
   const statusLabels = copy.status || {};
   return (
     <div className={styles.dashboard}>
-      {loading ? (
-        <MspDashboardSkeleton
-          rows={8}
-          chipCount={0}
-          columnCount={6}
-          showKpis
-          kpiCount={4}
-          label={copy.loading}
-        />
-      ) : (
+      {
         <div className={layout.listBody}>
           <div className={layout.listArea}>
             <div className={layout.panelCard}>
@@ -258,7 +249,7 @@ export default function MicrosoftTenantMspDashboard({
                 }
               />
 
-              {filteredRows.length === 0 ? (
+              {!loading && filteredRows.length === 0 ? (
                 <div className={layout.emptyStateInCard}>
                   <UiKitEmptyState
                     bare
@@ -280,7 +271,11 @@ export default function MicrosoftTenantMspDashboard({
                       sortDirection,
                     ]}
                   >
-                    <table className={styles.table}>
+                    <table
+                      className={styles.table}
+                      aria-busy={loading || undefined}
+                      aria-label={loading ? copy.loading : undefined}
+                    >
                       <thead>
                         <tr>
                           <SortableHeader
@@ -338,21 +333,55 @@ export default function MicrosoftTenantMspDashboard({
                         </tr>
                       </thead>
                       <tbody>
-                        {paginatedRows.map((row, index) => (
-                          <FleetTableRow
-                            key={`${row.clientId}-${index}`}
-                            row={row}
-                            onOpen={onOpenTenant}
-                            statusLabel={statusLabels[row.status] || row.status || "-"}
-                            formatDateTime={formatDisplayDateTime}
-                            onMiddleClick={(e, item) => {
-                              e.preventDefault();
-                              onOpenTenant?.(item, {
-                                background: true,
-                              });
+                        {loading ? (
+                          <CrmListTableSkeleton
+                            preset="generic"
+                            columns={[
+                              "name",
+                              "status",
+                              "users",
+                              "licenses",
+                              "score",
+                              "sync",
+                              "open",
+                            ]}
+                            rows={pageSize || 8}
+                            rowClassName={styles.tableRow}
+                            cellClassNames={{
+                              name: styles.cellName,
+                              users: styles.cellMuted,
+                              licenses: styles.cellMuted,
+                              score: styles.cellMuted,
+                              sync: styles.cellMuted,
+                              open: styles.rowOpenCell,
                             }}
+                            cellKinds={{
+                              users: "num",
+                              licenses: "num",
+                              score: "num",
+                              sync: "datetime",
+                              open: "icon",
+                            }}
+                            showFavorite={false}
+                            showChevron={false}
                           />
-                        ))}
+                        ) : null}
+                        {!loading &&
+                          paginatedRows.map((row, index) => (
+                            <FleetTableRow
+                              key={`${row.clientId}-${index}`}
+                              row={row}
+                              onOpen={onOpenTenant}
+                              statusLabel={statusLabels[row.status] || row.status || "-"}
+                              formatDateTime={formatDisplayDateTime}
+                              onMiddleClick={(e, item) => {
+                                e.preventDefault();
+                                onOpenTenant?.(item, {
+                                  background: true,
+                                });
+                              }}
+                            />
+                          ))}
                       </tbody>
                     </table>
                   </UiKitScrollFadeShell>
@@ -399,7 +428,7 @@ export default function MicrosoftTenantMspDashboard({
             </div>
           </div>
         </div>
-      )}
+      }
     </div>
   );
 }

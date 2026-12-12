@@ -330,6 +330,9 @@ export default function KnowledgeWorkspace({ onNavigate }) {
     );
   }
 
+  // Rejoue l'animation d'entrée à chaque changement de section ou de document.
+  const paneKey = articleId ? `doc:${articleId}` : `${view.kind}:${view.id || ""}`;
+
   return (
     <div className={styles.workspace}>
       <KbSidebar
@@ -355,7 +358,11 @@ export default function KnowledgeWorkspace({ onNavigate }) {
         onEmojis={() => setEmojiOpen(true)}
         onTreeChanged={onTreeChanged}
       />
-      <main className={styles.main}>{main}</main>
+      <main className={styles.main}>
+        <div key={paneKey} className={styles.mainPane}>
+          {main}
+        </div>
+      </main>
 
       <input ref={importRef} type="file" accept=".md,.markdown,.txt,text/markdown" multiple hidden onChange={importMarkdown} />
 

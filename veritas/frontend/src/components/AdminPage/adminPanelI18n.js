@@ -1,139 +1,78 @@
 import { createLocaleGetter } from "../../i18n/translate";
+// Ordre pensé pour l'utilisateur : réglages globaux, équipe, clients, support,
+// communication, supervision, données, puis plateforme technique.
 export const ADMIN_NAV_STRUCTURE = [
   {
     id: "general",
     icon: "mdi:cog-outline",
     items: [
-      {
-        key: "general",
-        icon: "mdi:cog-outline",
-      },
-      {
-        key: "login-branding",
-        icon: "mdi:palette-outline",
-      },
-      {
-        key: "reports",
-        icon: "mdi:file-document-outline",
-      },
-      {
-        key: "tech-news-feeds",
-        icon: "mdi:rss",
-      },
+      { key: "general", icon: "mdi:cog-outline" },
+      { key: "login-branding", icon: "mdi:palette-outline" },
+      { key: "reports", icon: "mdi:file-document-outline" },
     ],
   },
   {
     id: "organization",
     icon: "mdi:account-group-outline",
     items: [
-      {
-        key: "users",
-        icon: "mdi:account-group-outline",
-      },
-      {
-        key: "permissions",
-        icon: "mdi:shield-key-outline",
-      },
+      { key: "users", icon: "mdi:account-group-outline" },
+      { key: "permissions", icon: "mdi:shield-key-outline" },
     ],
   },
   {
     id: "clients",
     icon: "mdi:office-building-outline",
     items: [
-      {
-        key: "clients",
-        icon: "mdi:office-building-outline",
-      },
-      {
-        key: "client-portal",
-        icon: "mdi:monitor-dashboard",
-      },
-      {
-        key: "fiche-config",
-        icon: "mdi:tune-variant",
-      },
-      {
-        key: "sla",
-        icon: "mdi:timer-cog-outline",
-      },
-      {
-        key: "support-credits",
-        icon: "mdi:ticket-confirmation-outline",
-      },
+      { key: "clients", icon: "mdi:office-building-outline" },
+      { key: "fiche-config", icon: "mdi:tune-variant" },
+      { key: "client-portal", icon: "mdi:monitor-dashboard" },
     ],
   },
   {
     id: "tickets",
     icon: "mdi:ticket-outline",
     items: [
-      {
-        key: "tickets",
-        icon: "mdi:ticket-outline",
-      },
-      {
-        key: "service-settings",
-        icon: "mdi:briefcase-edit-outline",
-      },
-      {
-        key: "mail-collect",
-        icon: "mdi:email-outline",
-      },
-      {
-        key: "notifications",
-        icon: "mdi:bell-badge-outline",
-      },
+      { key: "tickets", icon: "mdi:ticket-outline" },
+      { key: "service-settings", icon: "mdi:briefcase-edit-outline" },
+      { key: "sla", icon: "mdi:timer-cog-outline" },
+      { key: "support-credits", icon: "mdi:ticket-confirmation-outline" },
+      { key: "mail-collect", icon: "mdi:email-outline" },
     ],
   },
   {
-    id: "operations",
-    icon: "mdi:hammer-wrench",
+    id: "communication",
+    icon: "mdi:bullhorn-outline",
     items: [
-      {
-        key: "injection",
-        icon: "mdi:database-import-outline",
-      },
-      {
-        key: "equipment-purge",
-        icon: "mdi:delete-sweep-outline",
-      },
-      {
-        key: "supervision-alerts",
-        icon: "mdi:bell-cog-outline",
-      },
-      {
-        key: "notification-sounds",
-        icon: "mdi:bell-ring-outline",
-      },
-      {
-        key: "maintenance",
-        icon: "mdi:bullhorn-outline",
-      },
+      { key: "notifications", icon: "mdi:bell-badge-outline" },
+      { key: "maintenance", icon: "mdi:bullhorn-outline" },
+      { key: "tech-news-feeds", icon: "mdi:rss" },
+    ],
+  },
+  {
+    id: "supervision",
+    icon: "mdi:monitor-eye",
+    items: [
+      { key: "rmm", icon: "mdi:laptop-account" },
+      { key: "supervision-alerts", icon: "mdi:bell-cog-outline" },
+      { key: "notification-sounds", icon: "mdi:bell-ring-outline" },
+    ],
+  },
+  {
+    id: "data",
+    icon: "mdi:database-cog-outline",
+    items: [
+      { key: "integrations", icon: "mdi:link-variant" },
+      { key: "injection", icon: "mdi:database-import-outline" },
+      { key: "equipment-purge", icon: "mdi:delete-sweep-outline" },
     ],
   },
   {
     id: "platform",
     icon: "mdi:server-outline",
     items: [
-      {
-        key: "updates",
-        icon: "mdi:arrow-up-bold-circle-outline",
-      },
-      {
-        key: "server",
-        icon: "mdi:server-outline",
-      },
-      {
-        key: "rmm",
-        icon: "mdi:laptop-account",
-      },
-      {
-        key: "integrations",
-        icon: "mdi:link-variant",
-      },
-      {
-        key: "license",
-        icon: "mdi:key-variant",
-      },
+      { key: "server", icon: "mdi:server-outline" },
+      { key: "updates", icon: "mdi:arrow-up-bold-circle-outline" },
+      { key: "license", icon: "mdi:key-variant" },
     ],
   },
 ];
@@ -143,9 +82,10 @@ const ADMIN_PANEL_COPY = {
       general: "Général",
       organization: "Organisation",
       clients: "Clients",
-      tickets: "Tickets",
-      notifications: "Notifications",
-      operations: "Exploitation",
+      tickets: "Support & prestations",
+      communication: "Communication",
+      supervision: "Supervision",
+      data: "Intégrations & données",
       platform: "Plateforme",
       account: "Compte",
     },
@@ -160,11 +100,11 @@ const ADMIN_PANEL_COPY = {
       },
       reports: {
         label: "Rapports",
-        description: "En-tête et pied de page globaux de tous les rapports",
+        description: "Modèles, identité, coordonnées, en-tête et pied de page",
       },
       "tech-news-feeds": {
         label: "Fil tech & cybersécurité",
-        description: "Sources RSS affichées à l'accueil",
+        description: "Sources RSS du fil d'actualités de l'accueil",
       },
       users: {
         label: "Collaborateurs",
@@ -212,7 +152,7 @@ const ADMIN_PANEL_COPY = {
       },
       tickets: {
         label: "Paramètres support",
-        description: "Templates, macros, solutions, formulaires, catégories et vues",
+        description: "Formulaires, catégories, vues, modèles, macros et solutions",
       },
       "service-settings": {
         label: "Paramètres prestations",
@@ -224,15 +164,15 @@ const ADMIN_PANEL_COPY = {
       },
       notifications: {
         label: "Notifications",
-        description: "In-app, email, intégrations, templates et journal d'envoi",
+        description: "In-app, email, intégrations, modèles et journal d'envoi",
       },
       maintenance: {
         label: "Message de maintenance",
         description: "Bandeau affiché aux utilisateurs",
       },
       "supervision-alerts": {
-        label: "Alertes par famille",
-        description: "Alertes de supervision créées par famille de périphériques",
+        label: "Règles d'alerte",
+        description: "Alertes créées par famille de périphériques (Checkmk, RMM, échéances)",
       },
       "notification-sounds": {
         label: "Sons des alertes",
@@ -248,7 +188,7 @@ const ADMIN_PANEL_COPY = {
       },
       rmm: {
         label: "RMM · Agents",
-        description: "Postes supervisés et enrôlement",
+        description: "Déploiement, enrôlement, scripts et consommations",
       },
       "supervision-alert-rules": {
         label: "Seuils par type de périphérique",
@@ -271,7 +211,7 @@ const ADMIN_PANEL_COPY = {
         description: "Activation et abonnement Veritas",
       },
       server: {
-        label: "Serveur & données",
+        label: "Serveur & sauvegardes",
         description: "Base de données, sauvegardes et envoi des e-mails",
       },
     },
@@ -286,9 +226,10 @@ const ADMIN_PANEL_COPY = {
       general: "General",
       organization: "Organization",
       clients: "Clients",
-      tickets: "Tickets",
-      notifications: "Notifications",
-      operations: "Operations",
+      tickets: "Support & services",
+      communication: "Communication",
+      supervision: "Monitoring",
+      data: "Integrations & data",
       platform: "Platform",
       account: "Account",
     },
@@ -303,7 +244,7 @@ const ADMIN_PANEL_COPY = {
       },
       reports: {
         label: "Reports",
-        description: "Global header and footer for all reports",
+        description: "Templates, branding, contact details, header and footer",
       },
       "tech-news-feeds": {
         label: "Tech & security feed",
@@ -355,7 +296,7 @@ const ADMIN_PANEL_COPY = {
       },
       tickets: {
         label: "Support settings",
-        description: "Templates, macros, solutions, forms, categories, and views",
+        description: "Forms, categories, views, templates, macros and solutions",
       },
       "service-settings": {
         label: "Service settings",
@@ -391,7 +332,7 @@ const ADMIN_PANEL_COPY = {
       },
       rmm: {
         label: "RMM · Agents",
-        description: "Supervised endpoints and enrollment",
+        description: "Deployment, enrollment, scripts and usage",
       },
       "supervision-alert-rules": {
         label: "Alert rules",
@@ -414,7 +355,7 @@ const ADMIN_PANEL_COPY = {
         description: "Veritas activation and subscription",
       },
       server: {
-        label: "Server & data",
+        label: "Server & backups",
         description: "Database, backups and outgoing email",
       },
     },
@@ -429,9 +370,10 @@ const ADMIN_PANEL_COPY = {
       general: "Allgemein",
       organization: "Organisation",
       clients: "Kunden",
-      tickets: "Tickets",
-      notifications: "Benachrichtigungen",
-      operations: "Betrieb",
+      tickets: "Support & Leistungen",
+      communication: "Kommunikation",
+      supervision: "Überwachung",
+      data: "Integrationen & Daten",
       platform: "Plattform",
       account: "Konto",
     },
@@ -446,7 +388,7 @@ const ADMIN_PANEL_COPY = {
       },
       reports: {
         label: "Berichte",
-        description: "Globale Kopf- und Fußzeile für alle Berichte",
+        description: "Vorlagen, Branding, Kontaktdaten, Kopf- und Fußzeile",
       },
       "tech-news-feeds": {
         label: "Tech- & Security-Feed",
@@ -499,7 +441,7 @@ const ADMIN_PANEL_COPY = {
       },
       tickets: {
         label: "Support-Einstellungen",
-        description: "Vorlagen, Makros, Lösungen, Formulare, Kategorien und Ansichten",
+        description: "Formulare, Kategorien, Ansichten, Vorlagen, Makros und Lösungen",
       },
       "service-settings": {
         label: "Service-Einstellungen",
@@ -562,7 +504,7 @@ const ADMIN_PANEL_COPY = {
         description: "Veritas-Aktivierung und Abonnement",
       },
       server: {
-        label: "Server & Daten",
+        label: "Server & Sicherungen",
         description: "Datenbank, Sicherungen und E-Mail-Versand",
       },
     },
@@ -577,9 +519,10 @@ const ADMIN_PANEL_COPY = {
       general: "Generale",
       organization: "Organizzazione",
       clients: "Clienti",
-      tickets: "Ticket",
-      notifications: "Notifiche",
-      operations: "Operazioni",
+      tickets: "Supporto e servizi",
+      communication: "Comunicazione",
+      supervision: "Supervisione",
+      data: "Integrazioni e dati",
       platform: "Piattaforma",
       account: "Account",
     },
@@ -594,7 +537,7 @@ const ADMIN_PANEL_COPY = {
       },
       reports: {
         label: "Rapporti",
-        description: "Intestazione e piè di pagina globali di tutti i rapporti",
+        description: "Modelli, identità, recapiti, intestazione e piè di pagina",
       },
       "tech-news-feeds": {
         label: "Feed tech e sicurezza",
@@ -646,7 +589,7 @@ const ADMIN_PANEL_COPY = {
       },
       tickets: {
         label: "Impostazioni supporto",
-        description: "Template, macro, soluzioni, moduli, categorie e viste",
+        description: "Moduli, categorie, viste, modelli, macro e soluzioni",
       },
       "service-settings": {
         label: "Impostazioni servizi",
@@ -709,7 +652,7 @@ const ADMIN_PANEL_COPY = {
         description: "Attivazione e abbonamento Veritas",
       },
       server: {
-        label: "Server e dati",
+        label: "Server e backup",
         description: "Database, backup e invio email",
       },
     },
@@ -724,9 +667,10 @@ const ADMIN_PANEL_COPY = {
       general: "General",
       organization: "Organización",
       clients: "Clientes",
-      tickets: "Tickets",
-      notifications: "Notificaciones",
-      operations: "Operaciones",
+      tickets: "Soporte y servicios",
+      communication: "Comunicación",
+      supervision: "Supervisión",
+      data: "Integraciones y datos",
       platform: "Plataforma",
       account: "Cuenta",
     },
@@ -741,7 +685,7 @@ const ADMIN_PANEL_COPY = {
       },
       reports: {
         label: "Informes",
-        description: "Encabezado y pie de página globales de todos los informes",
+        description: "Plantillas, identidad, datos de contacto, encabezado y pie",
       },
       "tech-news-feeds": {
         label: "Feed tech y ciberseguridad",
@@ -793,7 +737,7 @@ const ADMIN_PANEL_COPY = {
       },
       tickets: {
         label: "Ajustes de soporte",
-        description: "Plantillas, macros, soluciones, formularios, categorías y vistas",
+        description: "Formularios, categorías, vistas, plantillas, macros y soluciones",
       },
       "service-settings": {
         label: "Ajustes de servicios",
@@ -856,7 +800,7 @@ const ADMIN_PANEL_COPY = {
         description: "Activación y suscripción Veritas",
       },
       server: {
-        label: "Servidor y datos",
+        label: "Servidor y copias",
         description: "Base de datos, copias de seguridad y envío de correos",
       },
     },

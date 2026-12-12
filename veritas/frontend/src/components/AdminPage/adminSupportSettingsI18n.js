@@ -1,12 +1,12 @@
 import { createLocaleGetter, interpolate } from "../../i18n/translate";
 import { SUPPORT_SETTINGS_MODALS } from "./adminSupportSettingsModalsI18n";
 const TAB_KEYS = [
-  "templates",
-  "macros",
-  "solution-catalog",
   "support-forms",
   "categories",
   "ticket-views",
+  "templates",
+  "macros",
+  "solution-catalog",
 ];
 const VIEW_META_KEYS = [
   "templates",
@@ -36,7 +36,7 @@ const ITIL_SECTION_FORM_SECTION_ICONS = {
 const SUPPORT_SETTINGS_COPY = {
   fr: {
     tabs: {
-      templates: "Templates",
+      templates: "Modèles",
       macros: "Macros",
       categories: "Catégories",
       "solution-catalog": "Solutions",
@@ -1020,7 +1020,7 @@ const SUPPORT_SETTINGS_COPY = {
   },
   de: {
     tabs: {
-      templates: "Templates",
+      templates: "Vorlagen",
       macros: "Makros",
       categories: "Kategorien",
       "solution-catalog": "Lösungen",
@@ -1513,7 +1513,7 @@ const SUPPORT_SETTINGS_COPY = {
   },
   it: {
     tabs: {
-      templates: "Template",
+      templates: "Modelli",
       macros: "Macro",
       categories: "Categorie",
       "solution-catalog": "Soluzioni",

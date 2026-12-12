@@ -687,7 +687,19 @@
 }
 
 .mainColumnFill .planningPanelCard .calendarBody,
-.mainColumnFill .planningFinderPanel .calendarBody {
+.mainColumnFill .planningFinderPanel /* Chargement : la zone calendrier garde ses dimensions, le bandeau reste réel. */
+.calendarSkeleton {
+  display: flex;
+  height: 100%;
+  min-height: 18rem;
+}
+
+.calendarSkeletonBone {
+  flex: 1 1 auto;
+  border-radius: 12px;
+}
+
+.calendarBody {
   flex: 1 1 0;
   min-height: 0;
 }
