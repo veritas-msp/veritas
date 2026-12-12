@@ -126,11 +126,11 @@ describe("alert actions", () => {
   const mkMine = { ...mine, id: "mk:1:eq:cpu", queueItemId: "mk:1:eq:cpu" };
   const mkLinked = { ...mkMine, workflowStatus: "linked", linkedTicketId: "t1" };
 
-  it("offers to take an open alert, then to write a note once taken", () => {
+  it("offers to take an open alert, then its follow-up once created", () => {
     expect(primaryAction(open, n2)?.kind).toBe("take");
     expect(primaryAction(mkOpen, n2)?.kind).toBe("take");
-    expect(primaryAction(mkMine, n2)?.kind).toBe("note");
-    expect(primaryAction(mkLinked, n2)?.kind).toBe("note");
+    expect(primaryAction(mkMine, n2)?.kind).toBe("follow");
+    expect(primaryAction(mkLinked, n2)?.kind).toBe("follow");
     expect(primaryAction(child, n2)).toBeNull();
   });
 
@@ -145,10 +145,12 @@ describe("alert actions", () => {
     expect(primaryAction(mine, n2)?.kind).not.toBe("resolve");
   });
 
-  it("creates follow-ups from the menu, and still opens a legacy ticket", () => {
-    const handlers = { onFollowup: () => {} };
-    expect(keys(open, handlers)).toContain("followup");
-    expect(keys(child, handlers)).not.toContain("followup");
+  it("opens the follow-up of an alert that has one, and still opens a legacy ticket", () => {
+    const handlers = { onOpenFollow: () => {} };
+    const followed = { ...mine, intervention: { id: "i1", number: 1 } };
+    expect(keys(followed, handlers)).toContain("follow");
+    expect(keys(open, handlers)).not.toContain("follow");
+    expect(keys(child, handlers)).not.toContain("follow");
     expect(keys(mkLinked)).toContain("openTicket");
   });
 

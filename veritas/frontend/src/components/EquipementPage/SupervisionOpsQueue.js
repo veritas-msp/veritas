@@ -353,8 +353,8 @@ export default function SupervisionOpsQueue({
   onOpenHistory,
   onTicketSupport,
   onAck,
-  onNote,
-  onFollowup,
+  /** Ouvre la fenêtre « Suivi » de l'alerte (notes, actions). */
+  onOpenFollow,
   onUnack,
   onResolve,
   onIgnore,
@@ -457,20 +457,19 @@ export default function SupervisionOpsQueue({
     setSortDir(next.sortDirection);
   };
   const sortedItems = useMemo(() => {
+    const whenMs = (item) => {
+      const raw =
+        item.notifiedAt ||
+        item.alertAt ||
+        item.alertState?.meta?.checkmkAlertAt ||
+        item.alertState?.createdAt;
+      if (raw == null || raw === "") return 0;
+      const ms = typeof raw === "number" ? raw : new Date(raw).getTime();
+      return Number.isNaN(ms) ? 0 : ms;
+    };
+    // Par défaut : la plus récente en haut (les alertes fusionnées suivent leur principale).
     if (!sortKey) {
-      const byAlertId = new Map();
-      items.forEach((item) => {
-        if (item?.alertId) byAlertId.set(String(item.alertId), item);
-      });
-      const bucket = (item) => {
-        const parent = item?.isMergeChild ? byAlertId.get(String(item.parentAlertId || "")) : null;
-        const root = parent || item;
-        const wf = root?.workflowStatus || "open";
-        if (wf === "open" && root?.severity === "critical") return 0;
-        if (wf === "open") return 1;
-        return 2;
-      };
-      return stabilizeMergeGroups([...items].sort((a, b) => bucket(a) - bucket(b)));
+      return stabilizeMergeGroups([...items].sort((a, b) => whenMs(b) - whenMs(a)));
     }
     const factor = sortDir === "asc" ? 1 : -1;
     const severityRank = {
@@ -484,16 +483,6 @@ export default function SupervisionOpsQueue({
       linked: 2,
     };
     const text = (value) => String(value || "").toLowerCase();
-    const whenMs = (item) => {
-      const raw =
-        item.notifiedAt ||
-        item.alertAt ||
-        item.alertState?.meta?.checkmkAlertAt ||
-        item.alertState?.createdAt;
-      if (raw == null || raw === "") return 0;
-      const ms = typeof raw === "number" ? raw : new Date(raw).getTime();
-      return Number.isNaN(ms) ? 0 : ms;
-    };
     const sorted = [...items].sort((a, b) => {
       let cmp = 0;
       switch (sortKey) {
@@ -762,7 +751,7 @@ export default function SupervisionOpsQueue({
   const menuHandlers = {
     onSelect: onSelectItem,
     onAck,
-    onFollowup,
+    onOpenFollow,
     onTicketSupport,
     onOpenTicket: (item) => {
       const ticketId = item.linkedTicketId || item.alertState?.linkedTicketId;
@@ -1017,7 +1006,11 @@ export default function SupervisionOpsQueue({
                       const isOpenInPanel =
                         selectedId != null && String(selectedId) === String(item.id);
                       const runPrimary = () =>
-                        runPrimaryAction(primary, item, { onAck, onNote, onSelect: onSelectItem });
+                        runPrimaryAction(primary, item, {
+                          onAck,
+                          onOpenFollow,
+                          onSelect: onSelectItem,
+                        });
                       return (
                         <tr
                           key={item.id}
@@ -1205,32 +1198,35 @@ export default function SupervisionOpsQueue({
                           </td>
                           <td className={styles.ticketCell}>
                             {item.intervention ? (
-                              <span
-                                className={`${styles.followCell} ${item.intervention.status === "waiting" ? styles.followWaiting : ""}`}
-                                title={item.intervention.lastEntry || undefined}
+                              <SmartTooltip
+                                content={
+                                  item.intervention.lastEntry ||
+                                  interpolate(n2.followOpen || "#{number}", {
+                                    number: String(item.intervention.number ?? ""),
+                                  })
+                                }
                               >
-                                {item.intervention.status === "waiting" ? (
-                                  <span className={styles.followTag}>{n2.followWaiting}</span>
-                                ) : null}
-                                <span className={styles.followStat}>
-                                  {interpolate(
-                                    (item.intervention.entryCount || 0) > 1
-                                      ? n2.followNotes || "{count} notes"
-                                      : n2.followNote || "{count} note",
-                                    { count: String(item.intervention.entryCount || 0) },
-                                  )}
-                                </span>
-                                {item.intervention.openFollowups > 0 ? (
-                                  <span className={styles.followStat}>
-                                    {interpolate(
-                                      item.intervention.openFollowups > 1
-                                        ? n2.followSuites || "{count} suites"
-                                        : n2.followSuite || "{count} suite",
-                                      { count: String(item.intervention.openFollowups) },
-                                    )}
-                                  </span>
-                                ) : null}
-                              </span>
+                                <button
+                                  type="button"
+                                  className={`${styles.followBadgeBtn} ${item.intervention.status === "waiting" ? styles.followWaiting : ""}`}
+                                  aria-label={interpolate(n2.followCountAria || "{count}", {
+                                    count: String(item.intervention.entryCount || 0),
+                                  })}
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    onOpenFollow?.(item);
+                                  }}
+                                >
+                                  <Icon icon="mdi:clipboard-text-outline" aria-hidden />
+                                  {item.intervention.entryCount > 0 ? (
+                                    <span className={styles.followBadge}>
+                                      {item.intervention.entryCount > 99
+                                        ? "99+"
+                                        : item.intervention.entryCount}
+                                    </span>
+                                  ) : null}
+                                </button>
+                              </SmartTooltip>
                             ) : linkedTicketId ? (
                               <button
                                 type="button"
@@ -1277,19 +1273,6 @@ export default function SupervisionOpsQueue({
                                       />
                                       {primary.label}
                                     </button>
-                                  ) : null}
-                                  {primary?.kind === "note" && onFollowup ? (
-                                    <SmartTooltip content={n2.primary?.followupHint}>
-                                      <button
-                                        type="button"
-                                        className={styles.primaryAction}
-                                        disabled={busy}
-                                        onClick={() => onFollowup(item)}
-                                      >
-                                        <Icon icon="mdi:arrow-right-bold-box-outline" aria-hidden />
-                                        {n2.primary?.followup || "Suite"}
-                                      </button>
-                                    </SmartTooltip>
                                   ) : null}
                                   {item.isTest ? null : (
                                     <button

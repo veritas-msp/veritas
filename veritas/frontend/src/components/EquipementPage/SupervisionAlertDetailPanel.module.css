@@ -19,6 +19,21 @@
   justify-content: space-between;
 }
 
+.headPills {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.statePill {
+  padding: 0.1rem 0.5rem;
+  border-radius: 999px;
+  font-size: 0.7rem;
+  font-weight: 650;
+  background: var(--msp-surface-2, #eef2f8);
+  color: var(--msp-muted, #5c6b82);
+}
+
 .close {
   display: grid;
   place-items: center;
@@ -192,19 +207,21 @@
   word-break: break-word;
 }
 
+/* Actions secondaires en une rangée de petits boutons (pause, historique…). */
 .actions {
   display: flex;
-  flex-direction: column;
-  gap: 0.15rem;
+  flex-wrap: wrap;
+  gap: 0.35rem;
 }
 
 .action {
-  display: flex;
+  display: inline-flex;
   align-items: center;
-  gap: 0.55rem;
-  width: 100%;
-  padding: 0.45rem 0.55rem;
-  border: none;
+  gap: 0.35rem;
+  width: auto;
+  padding: 0.3rem 0.6rem;
+  border: 1px solid var(--msp-border, #dbe3ee);
+  font-size: 0.76rem;
   border-radius: 8px;
   background: transparent;
   color: var(--msp-text, #0f1c2e);

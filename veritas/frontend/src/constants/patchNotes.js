@@ -5,6 +5,16 @@
  */
 export const PATCH_NOTES = [
   {
+    version: "2.1.7",
+    date: "2026-12-12",
+    highlights: [
+      "Centre de supervision : « Créer un suivi » depuis une alerte ouvre une fenêtre dédiée où l’on note ce que l’on a constaté ou fait, avec le temps passé. Les notes ne sont plus dans l’alerte.",
+      "Colonne Suivi : une pastille indique le nombre de notes du suivi ; un clic ouvre sa fenêtre.",
+      "Les suites (tâche, devis, ticket client, à surveiller) sont retirées : onglets Alertes et Historique seulement.",
+      "Panneau de l’alerte allégé : plus de titre ni d’explications, seulement les infos utiles ; les alertes les plus récentes s’affichent en premier et la colonne Tendance n’est plus rognée.",
+    ],
+  },
+  {
     version: "2.1.6",
     date: "2026-12-12",
     highlights: [

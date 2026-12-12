@@ -302,7 +302,7 @@
 
 .kindTile {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   gap: 0.5rem;
   padding: 0.5rem 0.6rem;
   border: 1px solid var(--msp-border, #dbe3ee);
@@ -323,21 +323,9 @@
 }
 
 .kindTileText {
-  display: flex;
-  flex-direction: column;
-  gap: 0.1rem;
   min-width: 0;
-}
-
-.kindTileText strong {
   font-size: 0.8rem;
   font-weight: 650;
-}
-
-.kindTileText span {
-  font-size: 0.7rem;
-  line-height: 1.3;
-  color: var(--msp-muted, #5c6b82);
 }
 
 .suggestions {

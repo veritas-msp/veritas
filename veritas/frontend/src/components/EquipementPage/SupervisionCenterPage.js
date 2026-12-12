@@ -1,4 +1,3 @@
-import { useSupervisionAlertRules } from "../../hooks/useSupervisionAlertRules";
 import MspEmptyState from "../Misc/MspEmptyState/MspEmptyState";
 import PageGuideTour from "../PageGuide/PageGuideTour";
 import { getSupervisionCenterGuideSteps } from "../PageGuide/supervisionCenterGuideSteps";
@@ -15,13 +14,13 @@ import {
   expandMergeBranches,
   matchesSupervisionAlertSearch,
   countQueueBySeverity,
-  createSupervisionSupportTicket,
 } from "./supervisionQueueUtils";
 import { interpolate } from "../../i18n/translate";
 import SupervisionOpsQueue from "./SupervisionOpsQueue";
 import SupervisionMaintenanceSidebar from "./SupervisionMaintenanceSidebar";
 import SupervisionPauseModal from "./SupervisionPauseModal";
-import { SupervisionFollowupsTab, SupervisionHistoryTab } from "./SupervisionWorkflowTabs";
+import { SupervisionHistoryTab } from "./SupervisionWorkflowTabs";
+import SupervisionFollowModal from "./SupervisionFollowModal";
 import { getSupervisionWorkflowCopy } from "./supervisionWorkflowI18n";
 import wstyles from "./SupervisionIntervention.module.css";
 import { syncEquipmentCheckMKMonitoring } from "../../api/equipment";
@@ -31,12 +30,10 @@ import {
 } from "../../api/equipmentMonitoringAlerts";
 import {
   createSupervisionExclusion,
-  createSupervisionFollowup,
   deleteSupervisionExclusion,
   fetchSupervisionAlertsActive,
   fetchSupervisionAlertsHistory,
   fetchSupervisionExclusions,
-  fetchSupervisionFollowupCounts,
   fetchMutedClients,
   subscribeSupervisionAlertStream,
   takeSupervisionAlert,
@@ -120,16 +117,14 @@ export default function MonitoringCenterPage({
   // Une seule liste (les alertes à prendre en tête) ; « Les miennes » la restreint.
   const [mineOnly, setMineOnly] = useState(false);
   const triageView = mineOnly ? "mine" : "all";
-  // « Noter » sur une ligne : le panneau s’ouvre, curseur dans la note.
-  const [focusNoteKey, setFocusNoteKey] = useState(0);
+  // Fenêtre « Suivi » ouverte (notes et actions d'une alerte), hors du panneau de l'alerte.
+  const [follow, setFollow] = useState(null);
   const [selectedItemId, setSelectedItemId] = useState(null);
   const [maintenanceOpen, setMaintenanceOpen] = useState(false);
   // Onglet Historique ouvert depuis « Historique de cette alerte » : recherche pré-remplie.
   const [historyQuery, setHistoryQuery] = useState("");
   // Interventions et suites modifiées (flux temps réel) : les vues concernées se rechargent.
   const [workflowRefreshKey, setWorkflowRefreshKey] = useState(0);
-  const [openFollowupKey, setOpenFollowupKey] = useState(0);
-  const [followupCounts, setFollowupCounts] = useState({ open: 0, overdue: 0, mine: 0 });
   const [exclusions, setExclusions] = useState([]);
   const [mutedClients, setMutedClients] = useState([]);
   const [resyncBusyId, setResyncBusyId] = useState(null);
@@ -190,7 +185,6 @@ export default function MonitoringCenterPage({
       ),
     [locale],
   );
-  const { rules: alertRules } = useSupervisionAlertRules();
   const { enabled: checkmkFromHook } = useCheckMKIntegrationEnabled();
   const checkmkIntegrationEnabled = checkmkProp ?? checkmkFromHook;
   const loading = alertsLoading || parentLoading;
@@ -556,18 +550,6 @@ export default function MonitoringCenterPage({
       console.error("Error loading supervision alert history:", err);
     }
   }, []);
-  const loadFollowupCounts = useCallback(async () => {
-    try {
-      const counts = await fetchSupervisionFollowupCounts();
-      if (counts) setFollowupCounts(counts);
-    } catch {
-      /* compteur indicatif */
-    }
-  }, []);
-  useEffect(() => {
-    loadFollowupCounts();
-  }, [loadFollowupCounts, workflowRefreshKey]);
-
   const handleFleetSyncFinished = useCallback(
     (run, meta = {}) => {
       refreshLiveQueue();
@@ -682,9 +664,23 @@ export default function MonitoringCenterPage({
     });
     return unsubscribe;
   }, [applyAlertResult, refreshHistory, loadActiveAlerts, loadExclusions]);
+  /** Ouvre la fenêtre « Suivi » d'une alerte. */
+  const openFollow = useCallback((item, intervention = null) => {
+    const it = intervention || item?.intervention || null;
+    const interventionId = it?.id || item?.interventionId || null;
+    if (!interventionId) return;
+    setFollow({
+      interventionId,
+      number: it?.number ?? null,
+      title: item?.title || "",
+      deviceName:
+        item?.equipment?.name || item?.alertState?.meta?.equipmentName || item?.hostName || null,
+      clientName: item?.clientName || null,
+    });
+  }, []);
   /**
-   * « Je prends » : l'alerte rejoint une intervention (celle déjà ouverte sur l'équipement,
-   * sinon une nouvelle) et le panneau s'ouvre sur son journal.
+   * « Créer un suivi » : l'alerte rejoint un suivi (celui déjà ouvert sur l'équipement, sinon
+   * un nouveau) et sa fenêtre s'ouvre pour y noter ce que l'on fait.
    */
   const takeAlert = useCallback(
     async (item, { select = true } = {}) => {
@@ -694,10 +690,7 @@ export default function MonitoringCenterPage({
         const result = await takeSupervisionAlert(item);
         applyAlertResult(result);
         toast.success(result?.created ? wcopy.toasts?.taken : wcopy.toasts?.joined);
-        if (select) {
-          setMaintenanceOpen(false);
-          setSelectedItemId(item.id);
-        }
+        if (select) openFollow(item, result?.intervention || null);
         setWorkflowRefreshKey((key) => key + 1);
         return result;
       } catch (err) {
@@ -707,30 +700,9 @@ export default function MonitoringCenterPage({
         setAlertActionBusyId(null);
       }
     },
-    [applyAlertResult, pageCopy.ops?.toasts, wcopy.toasts],
+    [applyAlertResult, openFollow, pageCopy.ops?.toasts, wcopy.toasts],
   );
   const handleAckAlert = useCallback((item) => takeAlert(item), [takeAlert]);
-  const handleNoteFromRow = useCallback((item) => {
-    if (!item?.id) return;
-    setMaintenanceOpen(false);
-    setSelectedItemId(item.id);
-    setFocusNoteKey((key) => key + 1);
-  }, []);
-  /** « Créer une suite… » : prend l'alerte si besoin, puis ouvre le formulaire de suite. */
-  const handleFollowupFromMenu = useCallback(
-    async (item) => {
-      if (!item?.id) return;
-      if (!item.intervention && (item.workflowStatus || "open") === "open") {
-        const taken = await takeAlert(item);
-        if (!taken) return;
-      }
-      setMaintenanceOpen(false);
-      setSelectedItemId(item.id);
-      setOpenFollowupKey((key) => key + 1);
-    },
-    [takeAlert],
-  );
-
   const resolveMuteFamily = useCallback((item) => {
     return item?.family || item?.alertState?.meta?.family || item?.equipment?.family || null;
   }, []);
@@ -902,48 +874,6 @@ export default function MonitoringCenterPage({
     [loadActiveAlerts, pageCopy.ops?.toasts, resolveMuteFamily],
   );
 
-  /**
-   * Nouvelle suite d'une intervention. « Ticket client » crée aussi le ticket (formulaire de
-   * support de la règle d'alerte) et la suite garde le lien ; si le formulaire demande des
-   * champs, la suite est créée et le formulaire de ticket s'ouvre.
-   */
-  const handleCreateFollowup = useCallback(
-    async (payload, item = null) => {
-      let ticketFields = {};
-      let manualPrefill = null;
-      if (payload.kind === "client_ticket" && item && !item.isTest) {
-        const result = await createSupervisionSupportTicket(item, alertRules, { link: false });
-        if (result?.needsManual) {
-          manualPrefill = result.prefill || null;
-        } else if (result?.ticketId) {
-          ticketFields = {
-            linkedTicketId: result.ticketId,
-            linkedTicketNumber: result.ticketNumber != null ? String(result.ticketNumber) : null,
-          };
-        }
-      }
-      await createSupervisionFollowup({
-        ...payload,
-        alertId: payload.alertId || item?.alertId || null,
-        ...ticketFields,
-      });
-      setWorkflowRefreshKey((key) => key + 1);
-      if (ticketFields.linkedTicketId) {
-        toast.success(
-          interpolate(wcopy.followups?.ticketCreated || "#{number}", {
-            number: ticketFields.linkedTicketNumber || "—",
-          }),
-        );
-      } else if (manualPrefill) {
-        toast.info(wcopy.followups?.ticketNeedsForm);
-        onNavigate?.("TicketCreate", manualPrefill);
-      } else {
-        toast.success(wcopy.followups?.created);
-      }
-    },
-    [alertRules, onNavigate, wcopy.followups],
-  );
-
   const handleOpenQueueItem = useCallback(
     (item, options = {}) => {
       const equipment =
@@ -967,26 +897,6 @@ export default function MonitoringCenterPage({
     setSelectedItemId(null);
     setActiveTab("history");
   }, []);
-  /** Origine d'une suite : l'alerte si elle est encore active, sinon l'historique. */
-  const openFollowupOrigin = useCallback(
-    (followup) => {
-      const live = visibleQueueRef.current.find(
-        (item) =>
-          (followup.interventionId &&
-            String(item.intervention?.id || item.interventionId || "") ===
-              String(followup.interventionId)) ||
-          (followup.alertId && String(item.alertId) === String(followup.alertId)),
-      );
-      if (live) {
-        setActiveTab("operations");
-        setMaintenanceOpen(false);
-        setSelectedItemId(live.id);
-        return;
-      }
-      openHistoryDrawer(followup.alertTitle || followup.title || "");
-    },
-    [openHistoryDrawer],
-  );
   const handleOpenLinkedTicket = useCallback(
     (item, payload = {}) => {
       const ticketId = payload.ticketId || item?.linkedTicketId || item?.alertState?.linkedTicketId;
@@ -1069,8 +979,7 @@ export default function MonitoringCenterPage({
     onOpenDevice: (item) => handleOpenQueueItem(item),
     onOpenHistory: openHistoryDrawer,
     onMaintenance: (item) => setMaintenanceItem(item),
-    onCreateFollowup: (payload, item) => handleCreateFollowup(payload, item),
-    onOpenFollowupTicket: (followup) => handleOpenLinkedTicket(followup),
+    onOpenFollow: (item) => openFollow(item),
     onInterventionChanged: () => loadActiveAlerts(),
   };
 
@@ -1240,12 +1149,6 @@ export default function MonitoringCenterPage({
           count: viewCounts.todo,
           alert: viewCounts.todo > 0,
         },
-        {
-          id: "followups",
-          label: wcopy.tabs?.followups,
-          count: followupCounts.open,
-          alert: followupCounts.overdue > 0,
-        },
         { id: "history", label: wcopy.tabs?.history, count: null },
       ].map((tab) => (
         <button
@@ -1326,8 +1229,7 @@ export default function MonitoringCenterPage({
                           onOpenItem={handleOpenQueueItem}
                           onOpenTicket={handleOpenLinkedTicket}
                           onAck={handleAckAlert}
-                          onNote={handleNoteFromRow}
-                          onFollowup={handleFollowupFromMenu}
+                          onOpenFollow={(item) => openFollow(item)}
                           onMaintenance={(item) => setMaintenanceItem(item)}
                           onOpenHistory={openHistoryDrawer}
                           resyncBusyId={resyncBusyId}
@@ -1355,9 +1257,6 @@ export default function MonitoringCenterPage({
                             busy={alertActionBusyId === selectedItem.id}
                             resyncBusy={resyncBusyId === selectedItem.id}
                             handlers={detailHandlers}
-                            refreshKey={workflowRefreshKey}
-                            openFollowupForm={openFollowupKey}
-                            focusNote={focusNoteKey}
                             onClose={() => setSelectedItemId(null)}
                           />
                         ) : sidePanel === "maintenance" ? (
@@ -1377,23 +1276,6 @@ export default function MonitoringCenterPage({
                   </div>
                 </div>
               ) : null}
-              {activeTab === "followups" && !error ? (
-                <div
-                  className={`${layout.panelCard} ${styles.workflowPanel}`}
-                  data-guide="supervision-followups"
-                >
-                  <SupervisionFollowupsTab
-                    leading={tabsNode}
-                    copy={wcopy}
-                    localeTag={localeTag}
-                    refreshKey={workflowRefreshKey}
-                    toolbarActions={pageToolbarActions}
-                    onOpenOrigin={openFollowupOrigin}
-                    onOpenTicket={(followup) => handleOpenLinkedTicket(followup)}
-                    onChanged={() => setWorkflowRefreshKey((key) => key + 1)}
-                  />
-                </div>
-              ) : null}
               {activeTab === "history" && !error ? (
                 <div
                   className={`${layout.panelCard} ${styles.workflowPanel}`}
@@ -1407,8 +1289,6 @@ export default function MonitoringCenterPage({
                     refreshKey={workflowRefreshKey}
                     initialQuery={historyQuery}
                     toolbarActions={pageToolbarActions}
-                    onOpenTicket={(followup) => handleOpenLinkedTicket(followup)}
-                    onCreateFollowup={(payload) => handleCreateFollowup(payload, null)}
                   />
                 </div>
               ) : null}
@@ -1439,6 +1319,15 @@ export default function MonitoringCenterPage({
           setMaintenanceOpen(false);
           setSelectedItemId(item.id);
         }}
+      />
+      <SupervisionFollowModal
+        follow={follow}
+        copy={wcopy}
+        localeTag={localeTag}
+        currentUserId={currentUserId}
+        refreshKey={workflowRefreshKey}
+        onChanged={() => loadActiveAlerts()}
+        onClose={() => setFollow(null)}
       />
       <SupervisionPauseModal
         open={Boolean(maintenanceItem)}

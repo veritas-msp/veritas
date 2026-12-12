@@ -10,7 +10,7 @@ import {
 } from "./supervisionAlertActions";
 import { isHandledBy } from "./supervisionViews";
 import SupervisionAlertMetrics from "./SupervisionAlertMetrics";
-import SupervisionInterventionSection, { alertLifecycle } from "./SupervisionInterventionSection";
+import { alertLifecycle } from "./SupervisionInterventionSection";
 import styles from "./SupervisionAlertDetailPanel.module.css";
 
 function formatDate(value, localeTag) {
@@ -18,12 +18,6 @@ function formatDate(value, localeTag) {
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return null;
   return date.toLocaleString(localeTag || undefined, { dateStyle: "short", timeStyle: "short" });
-}
-
-function severityClass(severity) {
-  if (severity === "critical") return styles.sevCritical;
-  if (severity === "warning") return styles.sevWarning;
-  return styles.sevInfo;
 }
 
 function Fact({ label, children }) {
@@ -34,6 +28,12 @@ function Fact({ label, children }) {
       <dd>{children}</dd>
     </div>
   );
+}
+
+function severityClass(severity) {
+  if (severity === "critical") return styles.sevCritical;
+  if (severity === "warning") return styles.sevWarning;
+  return styles.sevInfo;
 }
 
 /**
@@ -50,9 +50,6 @@ export default function SupervisionAlertDetailPanel({
   busy = false,
   resyncBusy = false,
   handlers = {},
-  refreshKey = 0,
-  openFollowupForm = 0,
-  focusNote = 0,
   onClose,
 }) {
   const d = n2.detail || {};
@@ -65,9 +62,6 @@ export default function SupervisionAlertDetailPanel({
   }, [history, item]);
 
   if (!item) return null;
-  const wf = item.workflowStatus || "open";
-  const owner = item.handledByName || item.alertState?.ackedByName || null;
-  const ownerIsMe = isHandledBy(item, currentUserId);
   const ticketNumber =
     item.linkedTicketNumber ||
     item.alertState?.linkedTicketNumber ||
@@ -88,11 +82,29 @@ export default function SupervisionAlertDetailPanel({
   const interventionId = item.intervention?.id || item.interventionId || null;
   const life = alertLifecycle({ status: "open", recoveringSince: item.recoveringSince });
 
+  const owner = item.handledByName || item.alertState?.ackedByName || null;
+  const ownerIsMe = isHandledBy(item, currentUserId);
+
   return (
     <aside className={styles.panel} aria-label={item.title}>
       <header className={styles.head}>
-        <span className={`${styles.sevPill} ${severityClass(item.severity)}`}>
-          {n2.severity?.[item.severity] || item.severity}
+        <span className={styles.headPills}>
+          <span className={`${styles.sevPill} ${severityClass(item.severity)}`}>
+            {n2.severity?.[item.severity] || item.severity}
+          </span>
+          {life === "recovering" ? (
+            <span className={styles.statePill}>{w?.alertState?.recovering}</span>
+          ) : null}
+          {item.occurrences > 1 ? (
+            <span
+              className={styles.statePill}
+              title={interpolate(n2.occurrencesHint || "{count}", {
+                count: String(item.occurrences),
+              })}
+            >
+              ×{item.occurrences}
+            </span>
+          ) : null}
         </span>
         <button
           type="button"
@@ -104,10 +116,7 @@ export default function SupervisionAlertDetailPanel({
           <Icon icon="mdi:close" aria-hidden />
         </button>
       </header>
-      <h2 className={styles.title}>{item.title}</h2>
-      <p className={styles.where}>{[deviceName, item.clientName].filter(Boolean).join(" · ")}</p>
-
-      {primary && primary.kind === "take" ? (
+      {primary ? (
         <button
           type="button"
           className={`${styles.primary} ${primary.kind === "take" ? styles.primaryTake : ""}`}
@@ -115,38 +124,18 @@ export default function SupervisionAlertDetailPanel({
           onClick={() => runPrimaryAction(primary, item, handlers)}
         >
           <Icon icon={busy ? "mdi:loading" : primary.icon} aria-hidden />
-          {primary.label}
+          {primary.kind === "follow" && item.intervention?.number != null
+            ? interpolate(n2.followOpen || "#{number}", {
+                number: String(item.intervention.number),
+              })
+            : primary.label}
         </button>
       ) : null}
 
-      {primary && primary.kind === "take" ? (
-        <p className={styles.muted}>{w?.intervention?.takeHint}</p>
-      ) : null}
-
-      {interventionId && w ? (
-        <SupervisionInterventionSection
-          interventionId={interventionId}
-          copy={w}
-          localeTag={localeTag}
-          currentUserId={currentUserId}
-          refreshKey={refreshKey}
-          openFollowupForm={openFollowupForm}
-          focusNote={focusNote}
-          onCreateFollowup={(payload, detail) => handlers.onCreateFollowup?.(payload, item, detail)}
-          onOpenTicket={handlers.onOpenFollowupTicket}
-          onChanged={handlers.onInterventionChanged}
-        />
-      ) : null}
-
       <dl className={styles.facts}>
-        <Fact label={d.status}>
-          {w?.alertState?.[life] || d[`status_${wf}`] || wf}
-          {item.occurrences > 1
-            ? ` · ${interpolate(n2.occurrencesHint || "{count}", { count: String(item.occurrences) })}`
-            : ""}
-        </Fact>
+        <Fact label={d.status}>{w?.alertState?.[life] || d.status_open}</Fact>
         <Fact label={d.owner}>
-          {interventionId ? null : owner ? (
+          {owner ? (
             <span className={styles.owner}>
               <span className={styles.avatar} aria-hidden>
                 {initials(owner)}
@@ -156,17 +145,6 @@ export default function SupervisionAlertDetailPanel({
           ) : (
             n2.nobody
           )}
-        </Fact>
-        <Fact label={d.ticket}>
-          {linkedTicketId && !interventionId ? (
-            <button
-              type="button"
-              className={styles.link}
-              onClick={() => handlers.onOpenTicket?.(item)}
-            >
-              {ticketNumber ? `#${ticketNumber}` : n2.menu?.openTicket}
-            </button>
-          ) : null}
         </Fact>
         <Fact label={d.raised}>{raised}</Fact>
         <Fact label={d.device}>
@@ -186,28 +164,24 @@ export default function SupervisionAlertDetailPanel({
         </Fact>
         <Fact label={d.company}>{item.clientName}</Fact>
         <Fact label={d.service}>{item.serviceName}</Fact>
-        <Fact label={d.host}>{item.hostName !== deviceName ? item.hostName : null}</Fact>
-        <Fact label={d.ip}>{item.ip}</Fact>
-        <Fact label={d.lastSync}>{formatDate(item.lastSyncedAt, localeTag)}</Fact>
-        <Fact label={d.merged}>
-          {Number(item.childCount) > 0
-            ? interpolate(n2.merged || "+{count}", { count: String(item.childCount) })
-            : null}
+        <Fact label={d.ticket}>
+          {linkedTicketId && !interventionId ? (
+            <button
+              type="button"
+              className={styles.link}
+              onClick={() => handlers.onOpenTicket?.(item)}
+            >
+              {ticketNumber ? `#${ticketNumber}` : n2.menu?.openTicket}
+            </button>
+          ) : null}
         </Fact>
+        <Fact label={d.lastSync}>{formatDate(item.lastSyncedAt, localeTag)}</Fact>
       </dl>
 
-      {item.pluginOutput ? (
-        <section className={styles.section}>
-          <h3>{d.output}</h3>
-          <pre className={styles.output}>{item.pluginOutput}</pre>
-        </section>
-      ) : null}
-
-      <section className={styles.section}>
-        <h3>{d.actions}</h3>
+      {entries.some((entry) => !entry.separator) ? (
         <div className={styles.actions}>
           {entries
-            .filter((entry) => !entry.separator)
+            .filter((entry) => !entry.separator && entry.key !== "device" && entry.key !== "follow")
             .map((entry) => (
               <button
                 key={entry.key}
@@ -221,7 +195,14 @@ export default function SupervisionAlertDetailPanel({
               </button>
             ))}
         </div>
-      </section>
+      ) : null}
+
+      {item.pluginOutput ? (
+        <section className={styles.section}>
+          <h3>{d.output}</h3>
+          <pre className={styles.output}>{item.pluginOutput}</pre>
+        </section>
+      ) : null}
 
       {item.hostName && item.serviceName ? (
         <SupervisionAlertMetrics
@@ -233,22 +214,18 @@ export default function SupervisionAlertDetailPanel({
         />
       ) : null}
 
-      {canOpenDevice ? (
+      {previous.length ? (
         <section className={styles.section}>
           <h3>{d.previous}</h3>
-          {previous.length ? (
-            <ul className={styles.previous}>
-              {previous.map((alert) => (
-                <li key={alert.id}>
-                  <span className={`${styles.dot} ${severityClass(alert.severity)}`} aria-hidden />
-                  <span className={styles.previousTitle}>{alert.title}</span>
-                  <time>{formatDate(alert.closedAt || alert.updatedAt, localeTag)}</time>
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <p className={styles.muted}>{d.noPrevious}</p>
-          )}
+          <ul className={styles.previous}>
+            {previous.map((alert) => (
+              <li key={alert.id}>
+                <span className={`${styles.dot} ${severityClass(alert.severity)}`} aria-hidden />
+                <span className={styles.previousTitle}>{alert.title}</span>
+                <time>{formatDate(alert.closedAt || alert.updatedAt, localeTag)}</time>
+              </li>
+            ))}
+          </ul>
         </section>
       ) : null}
     </aside>

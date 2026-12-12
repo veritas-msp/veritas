@@ -4,7 +4,6 @@ const COPY = {
     tabs: {
       aria: "Sections du centre de supervision",
       alerts: "Alertes",
-      followups: "Suites",
       history: "Historique",
     },
     alertState: {
@@ -13,7 +12,8 @@ const COPY = {
       resolved: "Résolue",
     },
     intervention: {
-      title: "Intervention #{number}",
+      title: "Suivi #{number}",
+      closeWindow: "Fermer",
       notTaken: "Personne n'intervient sur cette alerte.",
       takeHint:
         "« Je prends » ouvre une intervention : vous y notez vos actions et lancez les suites (tri, devis, ticket client…). Elle se ferme d'elle-même quand l'outil de supervision ne signale plus le problème.",
@@ -116,16 +116,16 @@ const COPY = {
         opened: "Apparue",
         resolved: "Résolue",
         duration: "Durée",
-        intervention: "Intervention",
+        intervention: "Suivi",
         closed: "Close le",
       },
-      noIntervention: "Sans intervention",
+      noIntervention: "Sans suivi",
       followupCount: "{count} suite(s)",
       loadMore: "Afficher plus",
     },
     toasts: {
-      taken: "Intervention ouverte",
-      joined: "Alerte rattachée à l'intervention en cours",
+      taken: "Suivi créé",
+      joined: "Alerte rattachée au suivi en cours",
       entryAdded: "Ajouté au journal",
       updated: "Intervention mise à jour",
       error: "Action impossible",
@@ -135,7 +135,6 @@ const COPY = {
     tabs: {
       aria: "Monitoring centre sections",
       alerts: "Alerts",
-      followups: "Follow-ups",
       history: "History",
     },
     alertState: {
@@ -144,7 +143,8 @@ const COPY = {
       resolved: "Resolved",
     },
     intervention: {
-      title: "Intervention #{number}",
+      title: "Follow-up #{number}",
+      closeWindow: "Close",
       notTaken: "Nobody is working on this alert.",
       takeHint:
         "“Take it” opens an intervention: log your actions there and start follow-ups (clean-up, quote, client ticket…). It closes on its own when the monitoring tool no longer reports the problem.",
@@ -237,16 +237,16 @@ const COPY = {
         opened: "Raised",
         resolved: "Resolved",
         duration: "Duration",
-        intervention: "Intervention",
+        intervention: "Follow-up",
         closed: "Closed on",
       },
-      noIntervention: "No intervention",
+      noIntervention: "No follow-up",
       followupCount: "{count} follow-up(s)",
       loadMore: "Show more",
     },
     toasts: {
-      taken: "Intervention opened",
-      joined: "Alert attached to the ongoing intervention",
+      taken: "Follow-up created",
+      joined: "Alert attached to the ongoing follow-up",
       entryAdded: "Added to the log",
       updated: "Intervention updated",
       error: "Action failed",

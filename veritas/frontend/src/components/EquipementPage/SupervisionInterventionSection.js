@@ -5,14 +5,9 @@ import { toast } from "react-toastify";
 import {
   addSupervisionInterventionEntry,
   fetchSupervisionIntervention,
-  updateSupervisionFollowup,
   updateSupervisionIntervention,
 } from "../../api/supervisionAlerts";
 import { interpolate } from "../../i18n/translate";
-import SupervisionFollowupForm, {
-  FOLLOWUP_KIND_ICONS,
-  FOLLOWUP_KINDS,
-} from "./SupervisionFollowupForm";
 import { initials } from "./supervisionAlertActions";
 import styles from "./SupervisionIntervention.module.css";
 
@@ -38,88 +33,9 @@ export function alertLifecycle(alert) {
   return "active";
 }
 
-/** Une suite dans une liste (panneau d'intervention). */
-export function FollowupRow({ followup, copy, localeTag, busy, onDone, onReopen, onOpenTicket }) {
-  const f = copy.followups || {};
-  const open = followup.status === "open";
-  const copyText = async () => {
-    try {
-      await navigator.clipboard.writeText(
-        [followup.title, followup.description].filter(Boolean).join("\n\n"),
-      );
-      toast.success(f.copied);
-    } catch {
-      /* presse-papiers indisponible */
-    }
-  };
-  return (
-    <li className={`${styles.followup} ${open ? "" : styles.followupClosed}`}>
-      <span className={`${styles.kindIcon} ${styles[`kind_${followup.kind}`] || ""}`} aria-hidden>
-        <Icon icon={FOLLOWUP_KIND_ICONS[followup.kind] || "mdi:circle-small"} />
-      </span>
-      <div className={styles.followupBody}>
-        <span className={styles.followupTitle}>{followup.title}</span>
-        <span className={styles.followupMeta}>
-          <span>{f.kinds?.[followup.kind]}</span>
-          {open && followup.dueAt ? (
-            <span className={followup.overdue ? styles.overdue : ""}>
-              {followup.overdue
-                ? f.overdue
-                : interpolate(f.due || "{date}", {
-                    date: formatDate(followup.dueAt, localeTag),
-                  })}
-            </span>
-          ) : null}
-          {!open ? <span>{f.status?.[followup.status]}</span> : null}
-          {followup.linkedTicketId ? (
-            <button
-              type="button"
-              className={styles.linkBtn}
-              onClick={() => onOpenTicket?.(followup)}
-            >
-              {interpolate(f.openTicket || "#{number}", {
-                number: followup.linkedTicketNumber || "—",
-              })}
-            </button>
-          ) : null}
-        </span>
-      </div>
-      <div className={styles.followupActions}>
-        {followup.kind === "quote" && followup.description ? (
-          <button type="button" className={styles.iconBtn} title={f.copy} onClick={copyText}>
-            <Icon icon="mdi:content-copy" aria-hidden />
-          </button>
-        ) : null}
-        {open ? (
-          <button
-            type="button"
-            className={styles.doneBtn}
-            disabled={busy}
-            onClick={() => onDone?.(followup)}
-            title={f.done}
-          >
-            <Icon icon="mdi:check" aria-hidden />
-            {f.done}
-          </button>
-        ) : onReopen ? (
-          <button
-            type="button"
-            className={styles.iconBtn}
-            disabled={busy}
-            title={f.reopen}
-            onClick={() => onReopen(followup)}
-          >
-            <Icon icon="mdi:restore" aria-hidden />
-          </button>
-        ) : null}
-      </div>
-    </li>
-  );
-}
-
 /**
- * Intervention d'une alerte dans le panneau de détail : état, intervenant, alertes,
- * journal (notes, actions, temps passé) et suites (avec les suggestions du playbook).
+ * Suivi d'une alerte : intervenant, état, notes et actions (avec le temps passé), journal.
+ * Affiché dans la fenêtre « Suivi » et dans l'historique.
  */
 export default function SupervisionInterventionSection({
   interventionId,
@@ -127,15 +43,11 @@ export default function SupervisionInterventionSection({
   localeTag,
   currentUserId,
   refreshKey = 0,
-  openFollowupForm = 0,
-  /** Change à chaque « Noter » sur la ligne : curseur dans la note. */
-  focusNote = 0,
-  onCreateFollowup,
-  onOpenTicket,
+  /** Curseur dans la note dès l'ouverture (fenêtre « Suivi »). */
+  autoFocusNote = false,
   onChanged,
 }) {
   const w = copy.intervention || {};
-  const f = copy.followups || {};
   const [detail, setDetail] = useState(null);
   const [error, setError] = useState(null);
   const [busy, setBusy] = useState(false);
@@ -143,10 +55,9 @@ export default function SupervisionInterventionSection({
   const [minutes, setMinutes] = useState("");
   const [waitOpen, setWaitOpen] = useState(false);
   const [waitReason, setWaitReason] = useState("");
-  const [form, setForm] = useState(null);
   const loadedFor = useRef(null);
   const noteRef = useRef(null);
-  const followupRef = useRef(null);
+  const focusedRef = useRef(false);
 
   const load = useCallback(
     async (signal) => {
@@ -172,23 +83,11 @@ export default function SupervisionInterventionSection({
     return () => controller.abort();
   }, [load, interventionId, refreshKey]);
 
-  // « Créer une suite… » depuis le menu de la ligne : le formulaire s'ouvre directement.
   useEffect(() => {
-    if (!openFollowupForm) return;
-    setForm(null);
-    // Le panneau vient de s'ouvrir : on montre les choix de suite.
-    requestAnimationFrame(() =>
-      followupRef.current?.scrollIntoView({ block: "nearest", behavior: "smooth" }),
-    );
-  }, [openFollowupForm]);
-
-  useEffect(() => {
-    if (!focusNote || !detail) return;
-    requestAnimationFrame(() => {
-      noteRef.current?.scrollIntoView({ block: "nearest", behavior: "smooth" });
-      noteRef.current?.focus();
-    });
-  }, [focusNote, detail]);
+    if (!autoFocusNote || !detail || focusedRef.current) return;
+    focusedRef.current = true;
+    requestAnimationFrame(() => noteRef.current?.focus());
+  }, [autoFocusNote, detail]);
 
   const run = async (fn, successMsg) => {
     setBusy(true);
@@ -217,7 +116,7 @@ export default function SupervisionInterventionSection({
     );
   }
 
-  const { intervention, alerts = [], entries = [], followups = [], suggestions = [] } = detail;
+  const { intervention, alerts = [], entries = [] } = detail;
   const status = intervention.status;
   const isMine =
     intervention.assigneeUserId != null &&
@@ -245,54 +144,32 @@ export default function SupervisionInterventionSection({
 
   const patch = (body) => run(() => updateSupervisionIntervention(intervention.id, body));
 
-  const submitFollowup = async (payload) => {
-    setBusy(true);
-    try {
-      await onCreateFollowup?.({ ...payload, interventionId: intervention.id }, detail);
-      setForm(null);
-      await load();
-    } catch (err) {
-      toast.error(err?.message || copy.toasts?.error);
-    } finally {
-      setBusy(false);
-    }
-  };
-
-  const closeFollowup = (followup, nextStatus = "done") =>
-    run(() => updateSupervisionFollowup(followup.id, { status: nextStatus }), f.closed);
-
-  const startFollowup = (kind) => setForm({ kind, dueInHours: kind === "watch" ? 72 : 24 });
-
   return (
     <>
       <section className={`${styles.section} ${styles.interventionCard}`}>
         <div className={styles.interventionHead}>
-          <h3 className={styles.interventionTitle}>
-            {interpolate(w.title || "#{number}", { number: String(intervention.number ?? "") })}
-          </h3>
+          <p className={styles.interventionMeta}>
+            {intervention.assigneeName ? (
+              <span className={styles.owner}>
+                <span className={styles.avatar} aria-hidden>
+                  {initials(intervention.assigneeName)}
+                </span>
+                {intervention.assigneeName}
+              </span>
+            ) : (
+              <span>{w.noAssignee}</span>
+            )}
+            {intervention.minutesSpent > 0 ? (
+              <span>
+                <Icon icon="mdi:clock-outline" aria-hidden />
+                {formatMinutes(intervention.minutesSpent)}
+              </span>
+            ) : null}
+          </p>
           <span className={`${styles.statusPill} ${styles[`status_${status}`] || ""}`}>
             {w.status?.[status] || status}
           </span>
         </div>
-        <p className={styles.interventionMeta}>
-          {intervention.assigneeName ? (
-            <span className={styles.owner}>
-              <span className={styles.avatar} aria-hidden>
-                {initials(intervention.assigneeName)}
-              </span>
-              {intervention.assigneeName}
-            </span>
-          ) : (
-            <span>{w.noAssignee}</span>
-          )}
-          {intervention.minutesSpent > 0 ? (
-            <span>
-              <Icon icon="mdi:clock-outline" aria-hidden />
-              {formatMinutes(intervention.minutesSpent)}
-            </span>
-          ) : null}
-        </p>
-        {status === "waiting" ? <p className={styles.hint}>{w.waitingHint}</p> : null}
         {status === "waiting" && intervention.waitingReason ? (
           <p className={styles.waitingReason}>
             <Icon icon="mdi:timer-sand" aria-hidden />
@@ -320,7 +197,7 @@ export default function SupervisionInterventionSection({
               {w.waitConfirm}
             </button>
             <button type="button" className={styles.btnGhost} onClick={() => setWaitOpen(false)}>
-              {f.cancel}
+              {w.cancel}
             </button>
           </form>
         ) : (
@@ -440,84 +317,6 @@ export default function SupervisionInterventionSection({
           </form>
         </section>
       ) : null}
-
-      <section className={styles.section} ref={followupRef}>
-        <h3>{f.nextTitle || f.title}</h3>
-        {form ? (
-          <SupervisionFollowupForm
-            key={form.playbookKey || form.kind}
-            copy={copy}
-            initial={form}
-            busy={busy}
-            onSubmit={submitFollowup}
-            onCancel={() => setForm(null)}
-          />
-        ) : (
-          <>
-            {suggestions.length ? (
-              <div className={styles.suggestions}>
-                <span className={styles.suggestionsLabel}>{f.suggestions}</span>
-                {suggestions.map((s) => (
-                  <button
-                    key={s.key}
-                    type="button"
-                    className={styles.suggestion}
-                    title={s.description || s.title}
-                    onClick={() =>
-                      setForm({
-                        kind: s.kind,
-                        title: s.title,
-                        description: s.description,
-                        dueInHours: s.dueInHours,
-                        playbookKey: s.key,
-                        alertId: s.alertId,
-                      })
-                    }
-                  >
-                    <Icon icon={FOLLOWUP_KIND_ICONS[s.kind]} aria-hidden />
-                    {s.title}
-                  </button>
-                ))}
-              </div>
-            ) : null}
-            <div className={styles.kindGrid}>
-              {FOLLOWUP_KINDS.map((k) => (
-                <button
-                  key={k}
-                  type="button"
-                  className={styles.kindTile}
-                  title={f.kindHints?.[k]}
-                  onClick={() => startFollowup(k)}
-                >
-                  <span className={`${styles.kindIcon} ${styles[`kind_${k}`] || ""}`} aria-hidden>
-                    <Icon icon={FOLLOWUP_KIND_ICONS[k]} />
-                  </span>
-                  <span className={styles.kindTileText}>
-                    <strong>{f.kinds?.[k]}</strong>
-                    <span>{f.kindHints?.[k]}</span>
-                  </span>
-                </button>
-              ))}
-            </div>
-          </>
-        )}
-        {followups.length ? (
-          <ul className={styles.followupList}>
-            {followups.map((followup) => (
-              <FollowupRow
-                key={followup.id}
-                followup={followup}
-                copy={copy}
-                localeTag={localeTag}
-                busy={busy}
-                onDone={(fu) => closeFollowup(fu, "done")}
-                onReopen={(fu) => closeFollowup(fu, "open")}
-                onOpenTicket={onOpenTicket}
-              />
-            ))}
-          </ul>
-        ) : null}
-      </section>
 
       <section className={styles.section}>
         <h3>{w.journal}</h3>

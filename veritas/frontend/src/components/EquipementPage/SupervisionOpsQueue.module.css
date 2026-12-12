@@ -329,10 +329,10 @@
   padding-top: 0.35rem;
 }
 
-/* Colonnes fixes ≈ 770 px : la colonne Alerte garde toujours au moins ~250 px (défilement sinon). */
+/* Colonnes fixes ≈ 810 px : la colonne Alerte garde toujours au moins ~250 px (défilement sinon). */
 .table {
   width: 100%;
-  min-width: 1020px;
+  min-width: 1060px;
   table-layout: fixed;
   border-collapse: separate;
   border-spacing: 0;
@@ -485,7 +485,7 @@
 }
 
 .colTrend {
-  width: 8rem;
+  width: 10.5rem;
 }
 
 .colWhen {
@@ -2084,36 +2084,43 @@
   color: light-dark(#0f766e, #5eead4);
 }
 
-.followCell {
-  display: inline-flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 0.1rem;
-  font-size: 0.76rem;
-  white-space: nowrap;
-}
-
-.followNumber {
-  font-weight: 700;
+/* Colonne Suivi : icône du suivi + pastille « notification » du nombre de notes. */
+.followBadgeBtn {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  width: 32px;
+  height: 30px;
+  padding: 0;
+  border: 1px solid var(--msp-border, #c5d0de);
+  border-radius: 8px;
+  background: var(--msp-surface, #fff);
   color: var(--msp-accent-strong, var(--msp-accent, #2b5fab));
+  font-size: 1.05rem;
+  cursor: pointer;
 }
 
-.followTag {
-  padding: 0.05rem 0.38rem;
+.followBadgeBtn:hover {
+  border-color: var(--msp-accent, #2b5fab);
+}
+
+.followBadge {
+  position: absolute;
+  top: -7px;
+  right: -9px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
   border-radius: 999px;
-  font-size: 0.62rem;
+  background: #dc2626;
+  color: #fff;
+  font-size: 0.66rem;
   font-weight: 700;
-  background: color-mix(in srgb, #d97706 16%, transparent);
-  color: light-dark(#92400e, #fcd34d);
+  line-height: 18px;
+  text-align: center;
+  box-shadow: 0 0 0 2px var(--msp-surface, #fff);
 }
 
-.followStat {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.15rem;
-  color: var(--msp-muted, #5c6b82);
-}
-
-.followWaiting .followNumber {
+.followWaiting {
   color: light-dark(#92400e, #fcd34d);
 }

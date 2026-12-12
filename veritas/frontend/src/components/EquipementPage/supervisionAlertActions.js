@@ -33,14 +33,13 @@ export function buildAlertMenuEntries(item, n2, handlers, { busy = false } = {})
       onClick: () => handlers.onSelect(item),
     });
   }
-  // Les suites (tâche, devis, ticket client, surveillance) se créent depuis l'intervention.
-  if (!isChild && handlers.onFollowup) {
+  // Le suivi (notes, actions) s'ouvre dans sa fenêtre, pas dans l'alerte.
+  if (!isChild && item?.intervention && handlers.onOpenFollow) {
     entries.push({
-      key: "followup",
-      icon: "mdi:arrow-right-bold-box-outline",
-      label: m.followup || "Créer une suite…",
-      disabled: busy,
-      onClick: () => handlers.onFollowup(item),
+      key: "follow",
+      icon: "mdi:clipboard-text-outline",
+      label: m.follow || "Ouvrir le suivi",
+      onClick: () => handlers.onOpenFollow(item),
     });
   }
   if (linkedTicketId) {
@@ -85,18 +84,22 @@ export function buildAlertMenuEntries(item, n2, handlers, { busy = false } = {})
 
 /**
  * Action principale visible sur la ligne : la prochaine étape.
- * À prendre → « Je prends » · prise → « Noter » (ouvre la note de l'intervention) ; la ligne
- * propose aussi « Suite ». Une alerte ne se ferme jamais à la main : l'outil la résout.
+ * Sans suivi → « Créer un suivi » · avec suivi → « Suivi » (ouvre sa fenêtre).
+ * Une alerte ne se ferme jamais à la main : seul l'outil de supervision la résout.
  */
 export function primaryAction(item, n2) {
   const wf = item?.workflowStatus || "open";
   if (item?.isMergeChild || item?.isTest) return null;
   if (wf === "open")
-    return { kind: "take", label: n2.primary?.take, icon: "mdi:hand-back-right-outline" };
+    return {
+      kind: "take",
+      label: n2.primary?.take || "Créer un suivi",
+      icon: "mdi:clipboard-plus-outline",
+    };
   return {
-    kind: "note",
-    label: n2.primary?.note || "Noter",
-    icon: "mdi:pencil-outline",
+    kind: "follow",
+    label: n2.primary?.follow || "Suivi",
+    icon: "mdi:clipboard-text-outline",
   };
 }
 
@@ -104,7 +107,7 @@ export function primaryAction(item, n2) {
 export function runPrimaryAction(primary, item, handlers = {}) {
   if (!primary || !item) return;
   if (primary.kind === "take") handlers.onAck?.(item);
-  else if (primary.kind === "note") (handlers.onNote || handlers.onSelect)?.(item);
+  else if (primary.kind === "follow") (handlers.onOpenFollow || handlers.onSelect)?.(item);
 }
 
 export function initials(name) {

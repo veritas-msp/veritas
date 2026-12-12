@@ -279,13 +279,17 @@ export default function SupervisionAlertMetrics({ hostName, serviceName, localeT
   const [hours, setHours] = useState(24);
   const [allMeasures, setAllMeasures] = useState(false);
   const [state, setState] = useState({ loading: true, data: null, error: null });
+  // Pas de courbe (service sans mesure, outil injoignable) : la section n'apparaît pas.
+  const [hasHistory, setHasHistory] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
     setState((prev) => ({ ...prev, loading: true, error: null }));
     fetchCheckmkServiceInsight({ host: hostName, service: serviceName, hours })
       .then((data) => {
-        if (!cancelled) setState({ loading: false, data, error: null });
+        if (cancelled) return;
+        setState({ loading: false, data, error: null });
+        if (data?.history?.length) setHasHistory(true);
       })
       .catch((error) => {
         if (!cancelled) setState({ loading: false, data: null, error: error.message });
@@ -295,7 +299,7 @@ export default function SupervisionAlertMetrics({ hostName, serviceName, localeT
     };
   }, [hostName, serviceName, hours]);
 
-  const { loading, data, error } = state;
+  const { loading, data } = state;
   const metrics = (data?.metrics || []).filter((m) => !TECHNICAL.test(m.name));
   const byName = new Map(metrics.map((m) => [m.name, m]));
   // Graphed metrics and those with a threshold or a ceiling first, then the rest.
@@ -310,40 +314,40 @@ export default function SupervisionAlertMetrics({ hostName, serviceName, localeT
 
   return (
     <>
-      <section className={styles.section}>
-        <div className={styles.sectionHead}>
-          <h3>{d.trend}</h3>
-          <div className={styles.periods} role="group" aria-label={d.trend}>
-            {PERIODS.map((p) => (
-              <button
-                key={p}
-                type="button"
-                className={`${styles.period} ${p === hours ? styles.periodActive : ""}`}
-                aria-pressed={p === hours}
-                onClick={() => setHours(p)}
-              >
-                {d[`period_${p}`]}
-              </button>
+      {hasHistory ? (
+        <section className={styles.section}>
+          <div className={styles.sectionHead}>
+            <h3>{d.trend}</h3>
+            <div className={styles.periods} role="group" aria-label={d.trend}>
+              {PERIODS.map((p) => (
+                <button
+                  key={p}
+                  type="button"
+                  className={`${styles.period} ${p === hours ? styles.periodActive : ""}`}
+                  aria-pressed={p === hours}
+                  onClick={() => setHours(p)}
+                >
+                  {d[`period_${p}`]}
+                </button>
+              ))}
+            </div>
+          </div>
+          {data && !data.history?.length ? <p className={styles.muted}>{d.noMetrics}</p> : null}
+          <div className={`${styles.charts} ${loading ? styles.loading : ""}`}>
+            {(data?.history || []).map((series) => (
+              <MetricChart
+                key={series.metric}
+                series={series}
+                current={byName.get(series.metric)}
+                hours={data.hours}
+                localeTag={localeTag}
+                d={d}
+                serviceName={serviceName}
+              />
             ))}
           </div>
-        </div>
-        {loading && !data ? <p className={styles.muted}>{d.loadingMetrics}</p> : null}
-        {error ? <p className={styles.muted}>{interpolate(d.metricsError, { error })}</p> : null}
-        {data && !data.history?.length ? <p className={styles.muted}>{d.noMetrics}</p> : null}
-        <div className={`${styles.charts} ${loading ? styles.loading : ""}`}>
-          {(data?.history || []).map((series) => (
-            <MetricChart
-              key={series.metric}
-              series={series}
-              current={byName.get(series.metric)}
-              hours={data.hours}
-              localeTag={localeTag}
-              d={d}
-              serviceName={serviceName}
-            />
-          ))}
-        </div>
-      </section>
+        </section>
+      ) : null}
 
       {metrics.length ? (
         <section className={styles.section}>
