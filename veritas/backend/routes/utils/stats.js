@@ -11,6 +11,7 @@ import { loadSlaSettings } from "../../utils/slaSettingsStore.js";
 import { fetchMonitorableEquipmentStats } from "../../utils/monitorableEquipmentStats.js";
 import { getEditionPayload, isCommunity } from "../../utils/edition.js";
 import { fetchAnalyticsDashboard } from "../../services/dashboardAnalyticsService.js";
+import { fetchKpiHub } from "../../services/kpiHubService.js";
 import {
   buildKpiReportBundle,
   sendKpiReportEmail,
@@ -1295,6 +1296,33 @@ router.get("/analytics-dashboard", verifyJWT, async (req, res) => {
     res.status(500).json({
       error: "Error loading KPI dashboard",
     });
+  }
+});
+/** Indicateurs prestations, cybersécurité, supervision et rapports du tableau de bord KPI. */
+router.get("/kpi-hub", verifyJWT, async (req, res) => {
+  if (isCommunity()) {
+    return res.status(403).json({
+      error: "KPI dashboard reserved for Veritas Pro",
+      code: "PRO_FEATURE_REQUIRED",
+    });
+  }
+  try {
+    const period = String(req.query.period || "").trim() || null;
+    const startAt = String(req.query.startAt || req.query.from || "").trim() || null;
+    const endAt = String(req.query.endAt || req.query.to || "").trim() || null;
+    const payload = await fetchKpiHub({
+      period: startAt || endAt ? null : period || "365d",
+      startAt,
+      endAt,
+      clientId: String(req.query.clientId || "").trim() || null,
+    });
+    res.json(payload);
+  } catch (err) {
+    if (err?.code === "INVALID_DATE_RANGE") {
+      return res.status(400).json({ error: err.message, code: err.code });
+    }
+    console.error("kpi-hub", err);
+    res.status(500).json({ error: "Error loading KPI indicators" });
   }
 });
 function analyticsQueryFromReq(req) {

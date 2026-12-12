@@ -66,6 +66,8 @@ router.post(
         name: req.body?.name,
         parentId: req.body?.parentId,
         icon: req.body?.icon,
+        color: req.body?.color,
+        description: req.body?.description,
       });
       res.status(201).json({ folder });
     } catch (err) {
@@ -104,6 +106,8 @@ router.patch(
         name: req.body?.name,
         parentId: req.body?.parentId,
         icon: req.body?.icon,
+        color: req.body?.color,
+        description: req.body?.description,
         sortOrder: req.body?.sortOrder,
         inheritSharing: req.body?.inheritSharing,
         visibleToAgents: req.body?.visibleToAgents,

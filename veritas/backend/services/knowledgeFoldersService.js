@@ -30,6 +30,8 @@ function mapFolderRow(row, extras = {}) {
     parentId: row.parent_id || null,
     name: row.name || "",
     icon: row.icon || null,
+    color: row.color || null,
+    description: row.description || "",
     inheritSharing: row.inherit_sharing !== false,
     visibleToAgents: row.visible_to_agents !== false,
     visibleToAllClients: row.visible_to_all_clients === true,
@@ -326,7 +328,12 @@ async function nextSortOrder(parentId) {
   return Number(rows[0]?.next) || 0;
 }
 
-export async function createKnowledgeFolder({ name, parentId, icon } = {}) {
+function normalizeFolderColor(raw) {
+  const value = String(raw || "").trim();
+  return /^#[0-9a-f]{6}$/i.test(value) ? value.toLowerCase() : null;
+}
+
+export async function createKnowledgeFolder({ name, parentId, icon, color, description } = {}) {
   await ensureKnowledgeArticlesSchema();
   const title = String(name || "").trim();
   if (!title) {
@@ -343,10 +350,17 @@ export async function createKnowledgeFolder({ name, parentId, icon } = {}) {
   const iconName = normalizeKnowledgeIcon(icon);
   const sortOrder = await nextSortOrder(parent);
   const { rows } = await pool.query(
-    `INSERT INTO v_b_knowledge_folders (name, parent_id, sort_order, icon)
-     VALUES ($1, $2, $3, $4)
+    `INSERT INTO v_b_knowledge_folders (name, parent_id, sort_order, icon, color, description)
+     VALUES ($1, $2, $3, $4, $5, $6)
      RETURNING *`,
-    [title.slice(0, 120), parent, sortOrder, iconName],
+    [
+      title.slice(0, 120),
+      parent,
+      sortOrder,
+      iconName,
+      normalizeFolderColor(color),
+      String(description || "").trim().slice(0, 2000) || null,
+    ],
   );
   return mapFolderRow(rows[0], { clientIds: [], contactIds: [], clients: [], contacts: [] });
 }
@@ -388,6 +402,11 @@ export async function updateKnowledgeFolder(folderId, patch = {}) {
       ? Boolean(patch.visibleToAllContacts)
       : existing.visibleToAllContacts;
   const icon = patch.icon !== undefined ? normalizeKnowledgeIcon(patch.icon) : existing.icon;
+  const color = patch.color !== undefined ? normalizeFolderColor(patch.color) : existing.color;
+  const description =
+    patch.description !== undefined
+      ? String(patch.description || "").trim().slice(0, 2000) || null
+      : existing.description || null;
   let sortOrder = existing.sortOrder;
   if (patch.sortOrder != null && Number.isFinite(Number(patch.sortOrder))) {
     sortOrder = Number(patch.sortOrder);
@@ -404,6 +423,8 @@ export async function updateKnowledgeFolder(folderId, patch = {}) {
             visible_to_all_contacts = $7,
             icon = $8,
             sort_order = $9,
+            color = $10,
+            description = $11,
             updated_at = NOW()
       WHERE id = $1
       RETURNING *`,
@@ -417,6 +438,8 @@ export async function updateKnowledgeFolder(folderId, patch = {}) {
       visibleToAllContacts,
       icon,
       sortOrder,
+      color,
+      description,
     ],
   );
   if (

@@ -84,10 +84,11 @@ const AdminPanel = lazy(() => import("../components/AdminPage/AdminPanel"));
 const ReportBugForm = lazy(() => import("../components/Misc/ReportBugForm/ReportBugForm"));
 const UserProfile = lazy(() => import("../components/Misc/UserProfile/UserProfile"));
 const PatchNotesPage = lazy(() => import("../components/PatchNotesPage/PatchNotesPage"));
+const UpdatePage = lazy(() => import("../components/UpdatePage/UpdatePage"));
 const UiKitPage = lazy(() => import("../components/UiKit/UiKitPage"));
 const DashboardPage = lazy(() => import("../components/DashboardPage/DashboardPage"));
 const DocumentsHubPage = lazy(() => import("../components/DocumentsHubPage/DocumentsHubPage"));
-const KnowledgeBasePage = lazy(() => import("../components/KnowledgeBasePage/KnowledgeBasePage"));
+const KnowledgeBasePage = lazy(() => import("../components/KnowledgeBase/KnowledgeWorkspace"));
 const EquipmentInventoryPage = lazy(
   () => import("../components/EquipmentInventoryPage/EquipmentInventoryPage"),
 );
@@ -1735,6 +1736,8 @@ export default function MainApp() {
         return <ReportBugForm />;
       case "User":
         return <UserProfile user={user} onNavigate={handleDocSelect} />;
+      case "Update":
+        return <UpdatePage />;
       case "PatchNotes":
         return <PatchNotesPage />;
       case "UiKit":

@@ -42,6 +42,23 @@ export async function fetchAnalyticsDashboard(periodFilter, scopeFilter, options
   }
   return res.json();
 }
+/** Prestations, cybersécurité, supervision et rapports (même période et même entreprise). */
+export async function fetchKpiHub(periodFilter, scopeFilter, options = {}) {
+  const params = buildPeriodQueryParams(periodFilter);
+  if (scopeFilter?.clientId) params.set("clientId", String(scopeFilter.clientId));
+  const res = await fetch(`${API_BASE_URL}/stats/kpi-hub?${params}`, {
+    credentials: "include",
+    cache: "no-store",
+    signal: options.signal,
+  });
+  if (!res.ok) {
+    const body = await res.json().catch(() => ({}));
+    const err = new Error(body.error || "Error loading KPIs");
+    err.code = body.code;
+    throw err;
+  }
+  return res.json();
+}
 export async function downloadKpiReportPdf(periodFilter, scopeFilter, { categories, locale } = {}) {
   const params = buildDashboardParams(periodFilter, scopeFilter, {
     categories,

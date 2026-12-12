@@ -27,6 +27,7 @@ import {
   SearchIcon,
   ShieldCheckIcon,
   SlidersHorizontalIcon,
+  SquareArrowUpIcon,
   SunIcon,
   UserIcon,
   UsersIcon,
@@ -117,6 +118,7 @@ export default function Sidebar({
   const { canAny, isAdmin, refresh: refreshPermissions } = usePermissions();
   const { refreshSession, patchUser } = useAuthContext() || {};
   const showAdminMenu = canAccessAdminPanel(canAny, isAdmin);
+  const showUpdateMenu = isAdmin || canAny(["admin_panel.maintenance"]);
   const [showMenu, setShowMenu] = useState(false);
   const [userMenuOpen, setUserMenuOpen] = useState(false);
   const [userMenuFixedStyle, setUserMenuFixedStyle] = useState(null);
@@ -1279,7 +1281,7 @@ export default function Sidebar({
                         >
                           <button
                             type="button"
-                            className={`${styles.userAvatarButton} ${userMenuOpen ? styles.userAvatarButtonOpen : ""} ${["MyDocs", "ReportBug", "Admin", "User", "PatchNotes"].includes(current) ? styles.userAvatarButtonActive : ""}`}
+                            className={`${styles.userAvatarButton} ${userMenuOpen ? styles.userAvatarButtonOpen : ""} ${["MyDocs", "ReportBug", "Admin", "User", "Update", "PatchNotes"].includes(current) ? styles.userAvatarButtonActive : ""}`}
                             onClick={toggleUserMenu}
                             onMouseEnter={() => userIconRef.current?.startAnimation?.()}
                             onMouseLeave={() => userIconRef.current?.stopAnimation?.()}
@@ -1297,7 +1299,7 @@ export default function Sidebar({
                       ) : (
                         <button
                           type="button"
-                          className={`${styles.userAvatarButton} ${userMenuOpen ? styles.userAvatarButtonOpen : ""} ${["MyDocs", "ReportBug", "Admin", "User", "PatchNotes"].includes(current) ? styles.userAvatarButtonActive : ""}`}
+                          className={`${styles.userAvatarButton} ${userMenuOpen ? styles.userAvatarButtonOpen : ""} ${["MyDocs", "ReportBug", "Admin", "User", "Update", "PatchNotes"].includes(current) ? styles.userAvatarButtonActive : ""}`}
                           onClick={toggleUserMenu}
                           onMouseEnter={() => userIconRef.current?.startAnimation?.()}
                           onMouseLeave={() => userIconRef.current?.stopAnimation?.()}
@@ -1430,6 +1432,15 @@ export default function Sidebar({
 
                           <div className={styles.userMenuDivider} role="separator" />
 
+                          {showUpdateMenu ? (
+                            <AccountMenuButton
+                              icon={SquareArrowUpIcon}
+                              className={`${styles.userMenuItem} ${current === "Update" ? styles.userMenuItemActive : ""}`}
+                              onClick={() => runUserMenuAction(() => onSelect("Update"))}
+                            >
+                              {copy.account.update}
+                            </AccountMenuButton>
+                          ) : null}
                           <AccountMenuButton
                             icon={BookTextIcon}
                             className={`${styles.userMenuItem} ${current === "PatchNotes" ? styles.userMenuItemActive : ""}`}

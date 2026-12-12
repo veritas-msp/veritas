@@ -222,6 +222,8 @@ export function buildAgentPath(docType, data = null, options = {}) {
       return "/support";
     case "User":
       return "/account";
+    case "Update":
+      return "/update";
     case "PatchNotes":
       return "/patch-notes";
     case "UiKit":
@@ -604,6 +606,14 @@ export function parseAgentPath(pathname, search = "") {
       re: /^\/account$/,
       run: () => ({
         docType: "User",
+        data: null,
+        adminTab: null,
+      }),
+    },
+    {
+      re: /^\/update$/,
+      run: () => ({
+        docType: "Update",
         data: null,
         adminTab: null,
       }),

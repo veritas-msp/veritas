@@ -41,6 +41,8 @@ import knowledgeFoldersRouter from "./routes/knowledgeBase/knowledgeFolders.js";
 import knowledgeCategoriesRouter from "./routes/knowledgeBase/knowledgeCategories.js";
 import knowledgeEmojisRouter from "./routes/knowledgeBase/knowledgeEmojis.js";
 import publicKnowledgeRouter from "./routes/knowledgeBase/publicKnowledge.js";
+import knowledgeWorkspaceRouter from "./routes/knowledgeBase/knowledgeWorkspace.js";
+import { flushCollabRooms } from "./services/knowledgeCollabHub.js";
 import publicSupportFormsRouter from "./routes/publicSupportForms.js";
 import settingsRoutes from "./routes/config/settings.js";
 import generalSettingsRoutes from "./routes/config/generalSettings.js";
@@ -53,6 +55,7 @@ import contractModuleOptionsRoutes from "./routes/config/contractModuleOptions.j
 import planningEventTypesRoutes from "./routes/config/planningEventTypes.js";
 import equipmentFamiliesRoutes from "./routes/config/equipmentFamilies.js";
 import maintenanceRoutes from "./routes/config/maintenance.js";
+import updaterRoutes from "./routes/config/updater.js";
 import setupRoutes from "./routes/config/setup.js";
 import editionRoutes from "./routes/config/edition.js";
 import licenseRoutes from "./routes/config/license.js";
@@ -292,6 +295,7 @@ app.use("/api/client-portal-users", clientPortalUsersRouter);
 app.use("/api/public/knowledge", publicKnowledgeRouter);
 app.use("/api/public/support-forms", publicSupportFormsRouter);
 app.use("/api/knowledge-articles", knowledgeArticlesRouter);
+app.use("/api/knowledge", knowledgeWorkspaceRouter);
 app.use("/api/knowledge-folders", knowledgeFoldersRouter);
 app.use("/api/knowledge-categories", knowledgeCategoriesRouter);
 app.use("/api/knowledge-emojis", knowledgeEmojisRouter);
@@ -306,6 +310,7 @@ app.use("/api/contract-module-options", requireProAuth, contractModuleOptionsRou
 app.use("/api/planning-event-types", requireProAuth, planningEventTypesRoutes);
 app.use("/api/equipment-families", equipmentFamiliesRoutes);
 app.use("/api/maintenance", maintenanceRoutes);
+app.use("/api/updater", updaterRoutes);
 app.use("/api/stats", statsRoutes);
 app.use("/api/tech-news", techNewsRoutes);
 app.use("/api/email", requireProAuth, emailRoutes);
@@ -552,6 +557,7 @@ async function shutdown(signal) {
       stop();
     } catch {}
   }
+  await flushCollabRooms().catch(() => {});
   await new Promise((resolve) => {
     server.close(resolve);
     server.closeIdleConnections?.();

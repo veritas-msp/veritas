@@ -94,7 +94,7 @@ function mapRevisionRow(row) {
   };
 }
 
-async function insertArticleRevision(article, { editorUserId, changeKind } = {}) {
+export async function insertArticleRevision(article, { editorUserId, changeKind } = {}) {
   if (!article?.id) return null;
   const kind = ["created", "saved", "published", "unpublished", "restored"].includes(changeKind)
     ? changeKind
@@ -196,6 +196,10 @@ function mapArticleRow(row, extras = {}) {
     updatedAt: row.updated_at,
     folderId: row.folder_id || null,
     folderName: row.folder_name || extras.folderName || null,
+    parentId: row.parent_id || null,
+    contentMarkdown: row.content_markdown || "",
+    fullWidth: row.full_width === true,
+    isTemplate: row.is_template === true,
     sortOrder: Number(row.sort_order) || 0,
     icon: row.icon || null,
     clientIds: extras.clientIds || [],

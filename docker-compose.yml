@@ -35,6 +35,8 @@ services:
       - veritas-uploads:/app/uploads
       # Database backups: kept across image updates.
       - veritas-backups:/app/backups
+      # Shared with veritas-updater: update requests, status and log (menu « Mise à jour »).
+      - veritas-updater:/updater
       # Prebuilt Windows agent MSI (same host). Build on Windows → copy into this tree.
       - ./veritas/RMM:/RMM:ro
     depends_on:
@@ -67,7 +69,27 @@ services:
         condition: service_started
     restart: unless-stopped
 
+  # Runs « git pull » + « docker compose up -d --build » on request from the web UI
+  # (account menu → Mise à jour). It needs the Docker socket and the checkout mounted
+  # at the same absolute path as on the host, so compose bind mounts still resolve.
+  veritas-updater:
+    build:
+      context: ./veritas/updater
+    environment:
+      VERITAS_REPO_DIR: ${VERITAS_HOST_DIR:-${PWD}}
+      VERITAS_UPDATE_SERVICES: veritas-backend veritas-frontend
+      # Automatic "is there a new version?" check, in seconds (0 = only on demand).
+      VERITAS_UPDATE_CHECK_INTERVAL: ${VERITAS_UPDATE_CHECK_INTERVAL:-21600}
+      TZ: ${TZ:-Europe/Paris}
+    working_dir: ${VERITAS_HOST_DIR:-${PWD}}
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - ${VERITAS_HOST_DIR:-${PWD}}:${VERITAS_HOST_DIR:-${PWD}}
+      - veritas-updater:/updater
+    restart: unless-stopped
+
 volumes:
   veritas-db:
   veritas-uploads:
   veritas-backups:
+  veritas-updater:
