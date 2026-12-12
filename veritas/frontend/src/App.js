@@ -1,4 +1,5 @@
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
+import AppBootSkeleton from "./components/Misc/Skeleton/AppBootSkeleton";
 import PageSkeleton from "./components/Misc/Skeleton/PageSkeleton";
 import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
 import { ToastContainer } from "react-toastify";
@@ -40,9 +41,7 @@ const PublicKnowledgeArticlePage = lazy(
 );
 const PublicSupportFormPage = lazy(() => import("./components/TicketPage/PublicSupportFormPage"));
 const ClientDevicesPage = lazy(() => import("./components/ClientPortal/ClientDevicesPage"));
-const ClientSupervisionPage = lazy(
-  () => import("./components/ClientPortal/ClientSupervisionPage"),
-);
+const ClientSupervisionPage = lazy(() => import("./components/ClientPortal/ClientSupervisionPage"));
 const ClientServicesPage = lazy(() => import("./components/ClientPortal/ClientServicesPage"));
 const ClientCybersecurityPage = lazy(
   () => import("./components/ClientPortal/ClientCybersecurityPage"),
@@ -105,6 +104,17 @@ function GlobalMaintenanceTicker({ maintenanceStatus, isTickerHoverZone }) {
     </div>
   );
 }
+
+/** Pages de l'agent : silhouette de l'appli. Connexion, portail client, pages publiques : panneaux. */
+const NON_AGENT_PREFIXES = ["/login", "/reset-password", "/setup", "/client", "/kb/", "/public/"];
+function RouteLoadingFallback() {
+  const path = typeof window !== "undefined" ? window.location.pathname : "/";
+  const isAgentPage = !NON_AGENT_PREFIXES.some(
+    (prefix) => path === prefix || path.startsWith(prefix),
+  );
+  return isAgentPage ? <AppBootSkeleton /> : <PageSkeleton variant="panels" />;
+}
+
 export default function App() {
   const [maintenanceStatus, setMaintenanceStatus] = useState({
     enabled: false,
@@ -189,7 +199,7 @@ export default function App() {
             )}
             <Router>
               <SetupGate>
-                <Suspense fallback={<PageSkeleton variant="panels" />}>
+                <Suspense fallback={<RouteLoadingFallback />}>
                   <Routes>
                     <Route path="/setup" element={<SetupPage />} />
                     <Route path="/kb/:token" element={<PublicKnowledgeArticlePage />} />

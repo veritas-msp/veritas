@@ -5,6 +5,13 @@
  */
 export const PATCH_NOTES = [
   {
+    version: "2.1.14",
+    date: "2026-12-12",
+    highlights: [
+      "Rechargement de la page : un seul écran de chargement, à la forme de l’appli (menu à gauche, carte à droite), au lieu de blocs gris plein écran suivis d’une roue. La page réelle prend sa place sans saut.",
+    ],
+  },
+  {
     version: "2.1.13",
     date: "2026-12-12",
     highlights: [
