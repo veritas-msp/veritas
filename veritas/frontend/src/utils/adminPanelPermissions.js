@@ -30,6 +30,7 @@ export const ADMIN_NAV_PERMISSION_BY_KEY = {
   license: "admin_panel.license",
   updates: "admin_panel.maintenance",
   server: "admin_panel.general",
+  smtp: "admin_panel.general",
 };
 
 export const ADMIN_PANEL_PERMISSION_KEYS = [...new Set(Object.values(ADMIN_NAV_PERMISSION_BY_KEY))];

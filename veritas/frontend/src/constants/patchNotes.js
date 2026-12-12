@@ -5,6 +5,15 @@
  */
 export const PATCH_NOTES = [
   {
+    version: "2.1.11",
+    date: "2026-12-12",
+    highlights: [
+      "Administration : menu réorganisé. Tout ce qui touche aux e-mails (envoi SMTP, collecte des e-mails, notifications) est regroupé dans « Messagerie & notifications ».",
+      "« Envoi des e-mails » devient une page à part entière (serveur SMTP, identifiants, expéditeur, e-mail de test) ; « Serveur & sauvegardes » ne garde que la base de données et les sauvegardes.",
+      "La section « Organisation » est renommée « Équipe & accès ». Les adresses des pages ne changent pas, les anciens liens continuent de fonctionner.",
+    ],
+  },
+  {
     version: "2.1.10",
     date: "2026-12-12",
     highlights: [

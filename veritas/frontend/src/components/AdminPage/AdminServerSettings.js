@@ -4,24 +4,23 @@ import { useAppLocale } from "../../hooks/useAppGeneralSettings";
 import { createLocaleGetter } from "../../i18n/translate";
 import AdminPlatformShell from "./AdminPlatformShell";
 import AdminGeneralSettingsDatabase from "./AdminGeneralSettingsDatabase";
-import AdminGeneralSettingsSmtp from "./AdminGeneralSettingsSmtp";
 import AdminBackups from "./AdminBackups";
 
 const SERVER_SETTINGS_COPY = {
   fr: {
-    tabs: { database: "Base de données", backups: "Sauvegardes", smtp: "Envoi des e-mails" },
+    tabs: { database: "Base de données", backups: "Sauvegardes" },
   },
   en: {
-    tabs: { database: "Database", backups: "Backups", smtp: "Outgoing email" },
+    tabs: { database: "Database", backups: "Backups" },
   },
   de: {
-    tabs: { database: "Datenbank", backups: "Sicherungen", smtp: "E-Mail-Versand" },
+    tabs: { database: "Datenbank", backups: "Sicherungen" },
   },
   it: {
-    tabs: { database: "Database", backups: "Backup", smtp: "Invio email" },
+    tabs: { database: "Database", backups: "Backup" },
   },
   es: {
-    tabs: { database: "Base de datos", backups: "Copias de seguridad", smtp: "Envío de correos" },
+    tabs: { database: "Base de datos", backups: "Copias de seguridad" },
   },
 };
 
@@ -30,10 +29,12 @@ export const getServerSettingsCopy = createLocaleGetter(SERVER_SETTINGS_COPY);
 const SERVER_TABS = [
   { key: "database", icon: "mdi:database-outline", permission: "admin_panel.general" },
   { key: "backups", icon: "mdi:backup-restore", permission: "admin_panel.maintenance" },
-  { key: "smtp", icon: "mdi:email-fast-outline", permission: "admin_panel.general" },
 ];
 
-/** Administration → Plateforme → Serveur & sauvegardes : base, sauvegardes, envoi SMTP. */
+/**
+ * Administration → Plateforme → Serveur & sauvegardes : base de données et sauvegardes.
+ * L'envoi des e-mails (SMTP) a sa propre page dans « Messagerie & notifications ».
+ */
 export default function AdminServerSettings() {
   const locale = useAppLocale();
   const copy = useMemo(() => getServerSettingsCopy(locale), [locale]);
@@ -66,7 +67,6 @@ export default function AdminServerSettings() {
     <AdminPlatformShell tabs={tabs} activeTab={activeTab} onTabChange={setActiveTab}>
       {(tab) => {
         if (tab === "backups") return <AdminBackups />;
-        if (tab === "smtp") return <AdminGeneralSettingsSmtp />;
         return <AdminGeneralSettingsDatabase />;
       }}
     </AdminPlatformShell>

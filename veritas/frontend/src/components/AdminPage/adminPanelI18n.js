@@ -1,6 +1,9 @@
 import { createLocaleGetter } from "../../i18n/translate";
 // Ordre pensé pour l'utilisateur : réglages globaux, équipe, clients, support,
-// communication, supervision, données, puis plateforme technique.
+// messagerie & notifications, supervision, données, puis plateforme technique.
+// Tout ce qui touche aux e-mails (envoi SMTP, collecte, notifications) est regroupé
+// dans « Messagerie & notifications ». Les clés (= routes /admin/<clé>) restent stables :
+// déplacer un menu ne change pas son URL.
 export const ADMIN_NAV_STRUCTURE = [
   {
     id: "general",
@@ -9,6 +12,7 @@ export const ADMIN_NAV_STRUCTURE = [
       { key: "general", icon: "mdi:cog-outline" },
       { key: "login-branding", icon: "mdi:palette-outline" },
       { key: "reports", icon: "mdi:file-document-outline" },
+      { key: "tech-news-feeds", icon: "mdi:rss" },
     ],
   },
   {
@@ -36,16 +40,16 @@ export const ADMIN_NAV_STRUCTURE = [
       { key: "service-settings", icon: "mdi:briefcase-edit-outline" },
       { key: "sla", icon: "mdi:timer-cog-outline" },
       { key: "support-credits", icon: "mdi:ticket-confirmation-outline" },
-      { key: "mail-collect", icon: "mdi:email-outline" },
     ],
   },
   {
     id: "communication",
-    icon: "mdi:bullhorn-outline",
+    icon: "mdi:email-multiple-outline",
     items: [
+      { key: "smtp", icon: "mdi:email-fast-outline" },
+      { key: "mail-collect", icon: "mdi:email-outline" },
       { key: "notifications", icon: "mdi:bell-badge-outline" },
       { key: "maintenance", icon: "mdi:bullhorn-outline" },
-      { key: "tech-news-feeds", icon: "mdi:rss" },
     ],
   },
   {
@@ -80,10 +84,10 @@ const ADMIN_PANEL_COPY = {
   fr: {
     sections: {
       general: "Général",
-      organization: "Organisation",
+      organization: "Équipe & accès",
       clients: "Clients",
       tickets: "Support & prestations",
-      communication: "Communication",
+      communication: "Messagerie & notifications",
       supervision: "Supervision",
       data: "Intégrations & données",
       platform: "Plateforme",
@@ -212,7 +216,11 @@ const ADMIN_PANEL_COPY = {
       },
       server: {
         label: "Serveur & sauvegardes",
-        description: "Base de données, sauvegardes et envoi des e-mails",
+        description: "Base de données et sauvegardes",
+      },
+      smtp: {
+        label: "Envoi des e-mails",
+        description: "Serveur SMTP, identifiants, expéditeur et e-mail de test",
       },
     },
     searchPlaceholder: "Rechercher un menu…",
@@ -224,10 +232,10 @@ const ADMIN_PANEL_COPY = {
   en: {
     sections: {
       general: "General",
-      organization: "Organization",
+      organization: "Team & access",
       clients: "Clients",
       tickets: "Support & services",
-      communication: "Communication",
+      communication: "Email & notifications",
       supervision: "Monitoring",
       data: "Integrations & data",
       platform: "Platform",
@@ -356,7 +364,11 @@ const ADMIN_PANEL_COPY = {
       },
       server: {
         label: "Server & backups",
-        description: "Database, backups and outgoing email",
+        description: "Database and backups",
+      },
+      smtp: {
+        label: "Outgoing email",
+        description: "SMTP server, credentials, sender and test email",
       },
     },
     searchPlaceholder: "Search menu…",
@@ -368,10 +380,10 @@ const ADMIN_PANEL_COPY = {
   de: {
     sections: {
       general: "Allgemein",
-      organization: "Organisation",
+      organization: "Team & Zugriff",
       clients: "Kunden",
       tickets: "Support & Leistungen",
-      communication: "Kommunikation",
+      communication: "E-Mail & Benachrichtigungen",
       supervision: "Überwachung",
       data: "Integrationen & Daten",
       platform: "Plattform",
@@ -505,7 +517,11 @@ const ADMIN_PANEL_COPY = {
       },
       server: {
         label: "Server & Sicherungen",
-        description: "Datenbank, Sicherungen und E-Mail-Versand",
+        description: "Datenbank und Sicherungen",
+      },
+      smtp: {
+        label: "E-Mail-Versand",
+        description: "SMTP-Server, Zugangsdaten, Absender und Test-E-Mail",
       },
     },
     searchPlaceholder: "Menü suchen…",
@@ -517,10 +533,10 @@ const ADMIN_PANEL_COPY = {
   it: {
     sections: {
       general: "Generale",
-      organization: "Organizzazione",
+      organization: "Team e accessi",
       clients: "Clienti",
       tickets: "Supporto e servizi",
-      communication: "Comunicazione",
+      communication: "Email e notifiche",
       supervision: "Supervisione",
       data: "Integrazioni e dati",
       platform: "Piattaforma",
@@ -653,7 +669,11 @@ const ADMIN_PANEL_COPY = {
       },
       server: {
         label: "Server e backup",
-        description: "Database, backup e invio email",
+        description: "Database e backup",
+      },
+      smtp: {
+        label: "Invio email",
+        description: "Server SMTP, credenziali, mittente ed email di prova",
       },
     },
     searchPlaceholder: "Cerca un menu…",
@@ -665,10 +685,10 @@ const ADMIN_PANEL_COPY = {
   es: {
     sections: {
       general: "General",
-      organization: "Organización",
+      organization: "Equipo y accesos",
       clients: "Clientes",
       tickets: "Soporte y servicios",
-      communication: "Comunicación",
+      communication: "Correo y notificaciones",
       supervision: "Supervisión",
       data: "Integraciones y datos",
       platform: "Plataforma",
@@ -801,7 +821,11 @@ const ADMIN_PANEL_COPY = {
       },
       server: {
         label: "Servidor y copias",
-        description: "Base de datos, copias de seguridad y envío de correos",
+        description: "Base de datos y copias de seguridad",
+      },
+      smtp: {
+        label: "Envío de correos",
+        description: "Servidor SMTP, credenciales, remitente y correo de prueba",
       },
     },
     searchPlaceholder: "Buscar un menú…",

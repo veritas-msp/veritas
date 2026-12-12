@@ -23,6 +23,7 @@ import AdminInterconnections from "./AdminInterconnections";
 import AdminRmm from "./AdminRmm";
 import AdminMaintenance from "./AdminMaintenance";
 import AdminServerSettings from "./AdminServerSettings";
+import AdminSmtpSettings from "./AdminSmtpSettings";
 import AdminClientPortal from "./AdminClientPortal";
 import AdminLicense from "./AdminLicense";
 import UpdatePage from "../UpdatePage/UpdatePage";
@@ -62,6 +63,7 @@ const TAB_COMPONENTS = {
   tickets: AdminTickets,
   sla: AdminSlaSettings,
   "service-settings": AdminServiceSettingsPage,
+  smtp: AdminSmtpSettings,
   "mail-collect": AdminMailCollectPage,
   "notifications-inapp": AdminNotificationsHub,
   notifications: AdminNotificationsHub,
@@ -473,7 +475,9 @@ export default function AdminPanel({
       onRouteTabChange?.("permissions");
       return;
     }
-    if (routeTab === "backups" || routeTab === "smtp" || routeTab === "database") {
+    // Anciens liens vers les onglets de Serveur & sauvegardes. « smtp » est désormais
+    // une page à part entière (Messagerie & notifications) et se résout directement.
+    if (routeTab === "backups" || routeTab === "database") {
       try {
         sessionStorage.setItem("veritas_admin_server_view", routeTab);
       } catch {}
