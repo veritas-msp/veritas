@@ -166,11 +166,16 @@ export function FindingList({ findings, domainLabels, emptyLabel, limit }) {
   return (
     <div className={styles.findings}>
       {list.map((f, i) => (
-        <div key={`${f.domain}-${i}`} className={`${styles.finding} ${styles[`finding_${f.level}`]}`}>
+        <div
+          key={`${f.domain}-${i}`}
+          className={`${styles.finding} ${styles[`finding_${f.level}`]}`}
+        >
           <Icon icon={LEVEL_ICON[f.level]} className={styles.findingIcon} aria-hidden />
           <div className={styles.findingTitle}>
             {f.title}
-            {domainLabels ? <span className={styles.findingDomain}>{domainLabels[f.domain]}</span> : null}
+            {domainLabels ? (
+              <span className={styles.findingDomain}>{domainLabels[f.domain]}</span>
+            ) : null}
           </div>
           {f.detail ? <div className={styles.findingDetail}>{f.detail}</div> : null}
           {f.action ? (
@@ -188,7 +193,8 @@ export function FindingList({ findings, domainLabels, emptyLabel, limit }) {
 export function bucketLabel(value, bucket, localeTag) {
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return String(value);
-  if (bucket === "month") return date.toLocaleDateString(localeTag, { month: "short", year: "2-digit" });
+  if (bucket === "month")
+    return date.toLocaleDateString(localeTag, { month: "short", year: "2-digit" });
   return date.toLocaleDateString(localeTag, { day: "2-digit", month: "short" });
 }
 
@@ -256,12 +262,20 @@ export function TrendChart({
         axisLine={false}
       />
       {width ? null : (
-        <Tooltip content={<ChartTip labelFormatter={fmt} names={names} />} cursor={{ fill: "rgba(127,127,127,0.08)" }} />
+        <Tooltip
+          content={<ChartTip labelFormatter={fmt} names={names} />}
+          cursor={{ fill: "rgba(127,127,127,0.08)" }}
+        />
       )}
     </>
   );
   const chart = bars ? (
-    <BarChart data={rows} width={width} height={height} margin={{ top: 6, right: 6, left: 0, bottom: 0 }}>
+    <BarChart
+      data={rows}
+      width={width}
+      height={height}
+      margin={{ top: 6, right: 6, left: 0, bottom: 0 }}
+    >
       {common}
       {keys.map((k, i) => (
         <Bar
@@ -276,7 +290,12 @@ export function TrendChart({
       ))}
     </BarChart>
   ) : (
-    <AreaChart data={rows} width={width} height={height} margin={{ top: 6, right: 6, left: 0, bottom: 0 }}>
+    <AreaChart
+      data={rows}
+      width={width}
+      height={height}
+      margin={{ top: 6, right: 6, left: 0, bottom: 0 }}
+    >
       {common}
       {keys.map((k, i) => (
         <Area
@@ -310,7 +329,10 @@ export function Stat({ label, value }) {
 }
 
 export function HourHeatmap({ rows }) {
-  const counts = Array.from({ length: 24 }, (_, h) => Number(rows?.find((r) => r.hour === h)?.value) || 0);
+  const counts = Array.from(
+    { length: 24 },
+    (_, h) => Number(rows?.find((r) => r.hour === h)?.value) || 0,
+  );
   const max = Math.max(...counts, 1);
   return (
     <div>

@@ -5,6 +5,19 @@
  */
 export const PATCH_NOTES = [
   {
+    version: "2.1.0",
+    date: "2026-12-12",
+    highlights: [
+      "Base de connaissances entièrement refaite, dans l'esprit d'Outline : plusieurs agents peuvent écrire en même temps dans le même document, avec les curseurs et la présence de chacun.",
+      "Éditeur au style Markdown : raccourcis au fil de la frappe (#, -, >, ```, [ ]), menu « / » pour insérer un bloc, « @ » ou « [[ » pour lier un document, import et export en .md.",
+      "Documents imbriqués à volonté dans des collections (couleur, icône, description), réorganisables par glisser-déposer.",
+      "Discussions sur un passage du texte (Ctrl+Alt+M), favoris, modèles, recherche Ctrl+K, sommaire, « Référencé dans » et historique regroupé par tranche de 10 minutes.",
+      "Le portail client, le partage aux entreprises et contacts et les liens publics fonctionnent comme avant.",
+      "Menu « Mise à jour » (compte, administrateurs) : vérifie la dernière version et met Veritas à jour depuis l'interface. Un point signale qu'une mise à jour est disponible.",
+      "Tableau de bord KPI : santé globale par domaine, points d'attention, cockpits Prestations, Cybersécurité, Supervision et Rapports, et génération d'un rapport PDF.",
+    ],
+  },
+  {
     version: "2.0.99",
     date: "2026-12-12",
     highlights: [

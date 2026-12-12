@@ -65,6 +65,7 @@ import {
   SIDEBAR_RAIL_COLLAPSED_EVENT,
 } from "../../../utils/sidebarLayoutPreferences";
 import { buildAgentPath } from "../../../navigation/agentRoutes";
+import { useUpdateAvailable } from "../../../hooks/useUpdateAvailable";
 function normalizeProfileLabel(profile) {
   if (profile == null) return "";
   return String(profile).replace(/\s+$/, "").trim();
@@ -119,6 +120,7 @@ export default function Sidebar({
   const { refreshSession, patchUser } = useAuthContext() || {};
   const showAdminMenu = canAccessAdminPanel(canAny, isAdmin);
   const showUpdateMenu = isAdmin || canAny(["admin_panel.maintenance"]);
+  const updateAvailable = useUpdateAvailable(showUpdateMenu);
   const [showMenu, setShowMenu] = useState(false);
   const [userMenuOpen, setUserMenuOpen] = useState(false);
   const [userMenuFixedStyle, setUserMenuFixedStyle] = useState(null);
@@ -1287,13 +1289,20 @@ export default function Sidebar({
                             onMouseLeave={() => userIconRef.current?.stopAnimation?.()}
                             aria-expanded={userMenuOpen}
                             aria-haspopup="menu"
-                            aria-label={copy.account.menuAria}
+                            aria-label={
+                              updateAvailable
+                                ? `${copy.account.menuAria} · ${copy.account.updateAvailable}`
+                                : copy.account.menuAria
+                            }
                           >
                             <UserIcon
                               ref={userIconRef}
                               className={styles.userAvatarIcon}
                               size={20}
                             />
+                            {updateAvailable ? (
+                              <span className={styles.updateDot} aria-hidden />
+                            ) : null}
                           </button>
                         </SidebarTooltip>
                       ) : (
@@ -1305,9 +1314,16 @@ export default function Sidebar({
                           onMouseLeave={() => userIconRef.current?.stopAnimation?.()}
                           aria-expanded={userMenuOpen}
                           aria-haspopup="menu"
-                          aria-label={copy.account.menuAria}
+                          aria-label={
+                            updateAvailable
+                              ? `${copy.account.menuAria} · ${copy.account.updateAvailable}`
+                              : copy.account.menuAria
+                          }
                         >
                           <UserIcon ref={userIconRef} className={styles.userAvatarIcon} size={20} />
+                          {updateAvailable ? (
+                            <span className={styles.updateDot} aria-hidden />
+                          ) : null}
                         </button>
                       )}
                       {isMobile ? (
@@ -1437,8 +1453,16 @@ export default function Sidebar({
                               icon={SquareArrowUpIcon}
                               className={`${styles.userMenuItem} ${current === "Update" ? styles.userMenuItemActive : ""}`}
                               onClick={() => runUserMenuAction(() => onSelect("Update"))}
+                              title={updateAvailable ? copy.account.updateAvailable : undefined}
                             >
-                              {copy.account.update}
+                              <span className={styles.userMenuItemLabel}>
+                                {copy.account.update}
+                              </span>
+                              {updateAvailable ? (
+                                <span className={styles.updateMenuBadge}>
+                                  {copy.account.updateNew}
+                                </span>
+                              ) : null}
                             </AccountMenuButton>
                           ) : null}
                           <AccountMenuButton

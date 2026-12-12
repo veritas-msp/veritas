@@ -58,7 +58,9 @@ export function KpiPrestationsCockpit({ hub, t, localeTag }) {
           delta={p.deltas?.avgLeadDays}
           invert
           deltaLabel={t.vsPrevious}
-          foot={fill(tp.leadFoot, { m: p.current?.medianLeadDays != null ? `${p.current.medianLeadDays} ${tp.days}` : "—" })}
+          foot={fill(tp.leadFoot, {
+            m: p.current?.medianLeadDays != null ? `${p.current.medianLeadDays} ${tp.days}` : "—",
+          })}
         />
         <KpiTile
           icon="mdi:format-list-checks"
@@ -137,7 +139,10 @@ export function KpiPrestationsCockpit({ hub, t, localeTag }) {
           {p.credits ? (
             <>
               <Stat label={tp.creditsUsed} value={fmtNumber(p.credits.used, localeTag)} />
-              <Stat label={tp.creditsTickets} value={fmtNumber(p.credits.ticketsCharged, localeTag)} />
+              <Stat
+                label={tp.creditsTickets}
+                value={fmtNumber(p.credits.ticketsCharged, localeTag)}
+              />
               <Stat
                 label={tp.creditsLeft}
                 value={
@@ -155,7 +160,10 @@ export function KpiPrestationsCockpit({ hub, t, localeTag }) {
             <>
               <SectionHead icon="mdi:calendar-check-outline" title={tp.planning} />
               <Stat label={tp.planningEvents} value={fmtNumber(p.planning.events, localeTag)} />
-              <Stat label={tp.planningHours} value={`${fmtNumber(p.planning.hours, localeTag)} h`} />
+              <Stat
+                label={tp.planningHours}
+                value={`${fmtNumber(p.planning.hours, localeTag)} h`}
+              />
             </>
           ) : null}
         </Card>
@@ -182,10 +190,14 @@ function ExpiryCard({ icon, title, item, tc, t }) {
                   <tr key={`${row.name}-${row.client}`}>
                     <td>
                       {row.name}
-                      {row.client ? <span className={styles.findingDomain}>{row.client}</span> : null}
+                      {row.client ? (
+                        <span className={styles.findingDomain}>{row.client}</span>
+                      ) : null}
                     </td>
                     <td className={styles.num}>
-                      {row.days < 0 ? fill(tc.agoDays, { n: -row.days }) : fill(tc.inDays, { n: row.days })}
+                      {row.days < 0
+                        ? fill(tc.agoDays, { n: -row.days })
+                        : fill(tc.inDays, { n: row.days })}
                     </td>
                   </tr>
                 ))}
@@ -224,7 +236,15 @@ export function KpiCyberCockpit({ hub, t, localeTag }) {
           label={tc.backups}
           value={pctLabel(b.successRate)}
           foot={fill(tc.backupsFoot, { ok: b.ok || 0, total: b.total || 0 })}
-          level={b.total ? (b.successRate >= 95 ? "good" : b.successRate >= 80 ? "warning" : "critical") : undefined}
+          level={
+            b.total
+              ? b.successRate >= 95
+                ? "good"
+                : b.successRate >= 80
+                  ? "warning"
+                  : "critical"
+              : undefined
+          }
         />
         <KpiTile
           icon="mdi:database-alert-outline"
@@ -265,9 +285,13 @@ export function KpiCyberCockpit({ hub, t, localeTag }) {
                         <tr key={`${w.name}-${w.client}`}>
                           <td>
                             {w.name}
-                            {w.client ? <span className={styles.findingDomain}>{w.client}</span> : null}
+                            {w.client ? (
+                              <span className={styles.findingDomain}>{w.client}</span>
+                            ) : null}
                           </td>
-                          <td className={styles.num}>{w.hours == null ? tc.never : `${w.hours} ${tc.hours}`}</td>
+                          <td className={styles.num}>
+                            {w.hours == null ? tc.never : `${w.hours} ${tc.hours}`}
+                          </td>
                         </tr>
                       ))}
                     </tbody>
@@ -286,10 +310,16 @@ export function KpiCyberCockpit({ hub, t, localeTag }) {
                 <div key={row.key} className={styles.barRow}>
                   <span className={styles.barLabel}>{tc.coverageKeys[row.key] || row.key}</span>
                   <span className={styles.barValue}>
-                    {row.value} % <span className={styles.cardNote}>({row.covered}/{row.total})</span>
+                    {row.value} %{" "}
+                    <span className={styles.cardNote}>
+                      ({row.covered}/{row.total})
+                    </span>
                   </span>
                   <span className={styles.barTrack}>
-                    <span className={styles.barFill} style={{ width: `${Math.max(2, row.value)}%` }} />
+                    <span
+                      className={styles.barFill}
+                      style={{ width: `${Math.max(2, row.value)}%` }}
+                    />
                   </span>
                 </div>
               ))}
@@ -315,7 +345,13 @@ export function KpiCyberCockpit({ hub, t, localeTag }) {
         </Card>
       </div>
       <div className={styles.grid3}>
-        <ExpiryCard icon="mdi:certificate-outline" title={tc.certificates} item={c.certificates} tc={tc} t={t} />
+        <ExpiryCard
+          icon="mdi:certificate-outline"
+          title={tc.certificates}
+          item={c.certificates}
+          tc={tc}
+          t={t}
+        />
         <ExpiryCard icon="mdi:web" title={tc.domains} item={c.domains} tc={tc} t={t} />
         <Card icon="mdi:school-outline" title={tc.campaigns}>
           {c.campaigns ? (
@@ -445,7 +481,11 @@ export function KpiSupervisionCockpit({ hub, t, localeTag, locale }) {
       </div>
       <div className={styles.grid3}>
         <Card icon="mdi:domain" title={ts.byClient}>
-          <BarList items={s.byClient} emptyLabel={t.empty} secondary={{ field: "critical", label: ts.crit }} />
+          <BarList
+            items={s.byClient}
+            emptyLabel={t.empty}
+            secondary={{ field: "critical", label: ts.crit }}
+          />
         </Card>
         <Card icon="mdi:source-branch" title={ts.bySource}>
           <BarList items={s.bySource} emptyLabel={t.empty} />
@@ -491,7 +531,11 @@ export function KpiReportsCockpit({ hub, t, localeTag, formatDate }) {
           delta={r.deltas?.created}
           deltaLabel={t.vsPrevious}
         />
-        <KpiTile icon="mdi:folder-file-outline" label={tr.total} value={fmtNumber(r.current?.total, localeTag)} />
+        <KpiTile
+          icon="mdi:folder-file-outline"
+          label={tr.total}
+          value={fmtNumber(r.current?.total, localeTag)}
+        />
         <KpiTile
           icon="mdi:account-eye-outline"
           label={tr.shared}

@@ -15,7 +15,8 @@ const FR = {
     reports: "Rapports",
   },
   empty: "Aucune donnée sur la période",
-  hubError: "Les indicateurs prestations, cybersécurité, supervision et rapports n'ont pas pu être chargés.",
+  hubError:
+    "Les indicateurs prestations, cybersécurité, supervision et rapports n'ont pas pu être chargés.",
   vsPrevious: "par rapport à la période précédente",
   overview: {
     healthTitle: "Santé globale",
@@ -82,12 +83,22 @@ const FR = {
     expiring: "Expirations < 30 j",
     expiringFoot: "certificats et domaines",
     backupState: "État des sauvegardes",
-    states: { ok: "À jour (< 26 h)", late: "En retard (26–72 h)", stale: "Bloquées (> 72 h)", never: "Jamais passées" },
+    states: {
+      ok: "À jour (< 26 h)",
+      late: "En retard (26–72 h)",
+      stale: "Bloquées (> 72 h)",
+      never: "Jamais passées",
+    },
     worst: "Sauvegardes à surveiller",
     hours: "h",
     never: "jamais",
     coverage: "Couverture des protections",
-    coverageKeys: { antivirus: "Antivirus", antispam: "Antispam", backup: "Sauvegarde", o365: "Microsoft 365" },
+    coverageKeys: {
+      antivirus: "Antivirus",
+      antispam: "Antispam",
+      backup: "Sauvegarde",
+      o365: "Microsoft 365",
+    },
     gapsTitle: "Protections manquantes",
     missing: { antivirus: "antivirus", backup: "sauvegarde", antispam: "antispam" },
     certificates: "Certificats SSL",
@@ -154,9 +165,18 @@ const FR = {
     subtitle: "Un rapport mis en forme à vos couleurs, avec analyse et recommandations.",
     template: "Modèle",
     templates: {
-      executive: { label: "Synthèse de direction", hint: "Score, points clés et recommandations, en 2 pages." },
-      client: { label: "Revue de service client", hint: "Ce qui a été fait pour l'entreprise et ce qui est prévu." },
-      technical: { label: "Rapport technique complet", hint: "Tous les indicateurs détaillés, domaine par domaine." },
+      executive: {
+        label: "Synthèse de direction",
+        hint: "Score, points clés et recommandations, en 2 pages.",
+      },
+      client: {
+        label: "Revue de service client",
+        hint: "Ce qui a été fait pour l'entreprise et ce qui est prévu.",
+      },
+      technical: {
+        label: "Rapport technique complet",
+        hint: "Tous les indicateurs détaillés, domaine par domaine.",
+      },
     },
     docTitle: "Titre du rapport",
     defaultTitles: {
@@ -173,7 +193,8 @@ const FR = {
     comment: "Mot d'introduction",
     commentPlaceholder: "Facultatif : un message personnel en tête du rapport.",
     scopeAll: "Toutes les entreprises",
-    clientHint: "Choisissez une entreprise dans le filtre du tableau de bord pour une revue client.",
+    clientHint:
+      "Choisissez une entreprise dans le filtre du tableau de bord pour une revue client.",
     preview: "Aperçu",
     download: "Télécharger le PDF",
     print: "Imprimer",
@@ -182,6 +203,10 @@ const FR = {
     pdfReady: "Rapport PDF téléchargé.",
     pdfError: "Le PDF n'a pas pu être généré.",
     label: "Rapport KPI",
+    archive: "Archiver dans le coffre de l'entreprise",
+    archived: "Rapport archivé dans le coffre de l'entreprise.",
+    archiveError: "L'archivage dans le coffre a échoué.",
+    pages: "page(s)",
   },
   doc: {
     summary: "Synthèse",
@@ -219,8 +244,21 @@ const FR = {
 
 const EN = {
   ...FR,
-  tabs: { overview: "Overview", prestations: "Projects", cyber: "Cybersecurity", supervision: "Monitoring", reports: "Reports" },
-  domains: { support: "Support", prestations: "Projects", cyber: "Cybersecurity", parc: "IT fleet", supervision: "Monitoring", reports: "Reports" },
+  tabs: {
+    overview: "Overview",
+    prestations: "Projects",
+    cyber: "Cybersecurity",
+    supervision: "Monitoring",
+    reports: "Reports",
+  },
+  domains: {
+    support: "Support",
+    prestations: "Projects",
+    cyber: "Cybersecurity",
+    parc: "IT fleet",
+    supervision: "Monitoring",
+    reports: "Reports",
+  },
   empty: "No data for this period",
   hubError: "Project, cybersecurity, monitoring and report indicators could not be loaded.",
   vsPrevious: "vs previous period",
@@ -256,12 +294,25 @@ const EN = {
     subtitle: "A report in your branding, with analysis and recommendations.",
     template: "Template",
     templates: {
-      executive: { label: "Executive summary", hint: "Score, key points and recommendations, in 2 pages." },
-      client: { label: "Customer service review", hint: "What was done for the company and what is planned." },
-      technical: { label: "Full technical report", hint: "Every detailed indicator, domain by domain." },
+      executive: {
+        label: "Executive summary",
+        hint: "Score, key points and recommendations, in 2 pages.",
+      },
+      client: {
+        label: "Customer service review",
+        hint: "What was done for the company and what is planned.",
+      },
+      technical: {
+        label: "Full technical report",
+        hint: "Every detailed indicator, domain by domain.",
+      },
     },
     docTitle: "Report title",
-    defaultTitles: { executive: "Indicators summary", client: "Service review", technical: "Technical activity report" },
+    defaultTitles: {
+      executive: "Indicators summary",
+      client: "Service review",
+      technical: "Technical activity report",
+    },
     sections: "Sections",
     options: "Options",
     optFindings: "Analysis and recommendations",
@@ -280,6 +331,10 @@ const EN = {
     pdfReady: "PDF report downloaded.",
     pdfError: "The PDF could not be generated.",
     label: "KPI report",
+    archive: "Archive in the company vault",
+    archived: "Report archived in the company vault.",
+    archiveError: "Archiving in the vault failed.",
+    pages: "page(s)",
   },
   doc: {
     ...FR.doc,
@@ -317,7 +372,11 @@ const EN = {
 };
 
 export function getKpiHubCopy(locale) {
-  return String(locale || "fr").toLowerCase().startsWith("fr") ? FR : EN;
+  return String(locale || "fr")
+    .toLowerCase()
+    .startsWith("fr")
+    ? FR
+    : EN;
 }
 
 export function fill(template, values) {

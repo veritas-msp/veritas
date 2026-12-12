@@ -2,7 +2,12 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Icon } from "@iconify/react";
 import { toast } from "react-toastify";
-import { downloadKpiReportPdf, emailKpiReport, fetchAnalyticsDashboard } from "../../api/dashboard";
+import {
+  downloadKpiReportPdf,
+  emailKpiReport,
+  fetchAnalyticsDashboard,
+  fetchKpiHub,
+} from "../../api/dashboard";
 import { useAppFormatters, useAppLocale } from "../../hooks/useAppGeneralSettings";
 import { getDashboardPageCopy } from "./dashboardPageI18n";
 import DashboardPeriodModal from "./DashboardPeriodModal";
@@ -29,20 +34,35 @@ import DashboardDevicesCockpit from "./DashboardDevicesCockpit";
 import DashboardEnterpriseCockpit from "./DashboardEnterpriseCockpit";
 import DashboardKnowledgeCockpit from "./DashboardKnowledgeCockpit";
 import styles from "./DashboardPage.module.css";
+import KpiOverview from "./kpi/KpiOverview";
+import {
+  KpiCyberCockpit,
+  KpiPrestationsCockpit,
+  KpiReportsCockpit,
+  KpiSupervisionCockpit,
+} from "./kpi/KpiDomainCockpits";
+import KpiReportStudio from "./kpi/KpiReportStudio";
+import { buildFindings, buildHeadline, computeDomainScores } from "./kpi/kpiInsights";
+import { getKpiHubCopy } from "./kpi/kpiHubI18n";
 import { createTrackedAbortController } from "../../utils/pageLoadAbort";
 import PageGuideTour from "../PageGuide/PageGuideTour";
 import { getDashboardGuide } from "../PageGuide/dashboardGuideSteps";
 import { useRegisterPageGuide } from "../../hooks/useRegisterPageGuide";
 
 const DASHBOARD_TABS = [
+  { key: "overview", icon: "mdi:view-dashboard-outline" },
   {
     key: "support",
     icon: "mdi:headset",
   },
+  { key: "prestations", icon: "mdi:briefcase-outline" },
+  { key: "cyber", icon: "mdi:shield-lock-outline" },
   {
     key: "devices",
     icon: "mdi:devices",
   },
+  { key: "supervision", icon: "mdi:monitor-eye" },
+  { key: "reports", icon: "mdi:file-chart-outline" },
   {
     key: "enterprise",
     icon: "mdi:domain",
@@ -57,6 +77,7 @@ export default function DashboardPage() {
   const locale = useAppLocale();
   const formatters = useAppFormatters();
   const copy = useMemo(() => getDashboardPageCopy(locale), [locale]);
+  const hubCopy = useMemo(() => getKpiHubCopy(locale), [locale]);
   const [pageGuideOpen, setPageGuideOpen] = useState(false);
   const openPageGuide = useCallback(() => setPageGuideOpen(true), []);
   useRegisterPageGuide(openPageGuide);
@@ -67,7 +88,9 @@ export default function DashboardPage() {
       }),
     [locale],
   );
-  const [activeTab, setActiveTab] = useState("support");
+  const [activeTab, setActiveTab] = useState("overview");
+  const [hub, setHub] = useState(null);
+  const [studioOpen, setStudioOpen] = useState(false);
   const [periodFilter, setPeriodFilter] = useState(DEFAULT_PERIOD_FILTER);
   const [scopeFilter, setScopeFilter] = useState(DEFAULT_SCOPE_FILTER);
   const [periodModalOpen, setPeriodModalOpen] = useState(false);
@@ -103,11 +126,19 @@ export default function DashboardPage() {
       setError(null);
       setProRequired(false);
       try {
-        const payload = await fetchAnalyticsDashboard(period, scope, {
-          signal: controller.signal,
-        });
+        const [payload, hubPayload] = await Promise.all([
+          fetchAnalyticsDashboard(period, scope, {
+            signal: controller.signal,
+          }),
+          fetchKpiHub(period, scope, { signal: controller.signal }).catch((err) => {
+            if (err?.name === "AbortError") throw err;
+            console.warn("KPI hub:", err);
+            return { error: true };
+          }),
+        ]);
         if (controller.signal.aborted) return;
         setData(payload);
+        setHub(hubPayload);
       } catch (err) {
         if (err?.name === "AbortError") return;
         if (err?.code === "PRO_FEATURE_REQUIRED") {
@@ -170,6 +201,16 @@ export default function DashboardPage() {
     formatters,
     scopeActive,
   ]);
+  const hubData = useMemo(() => (hub?.error ? {} : hub || {}), [hub]);
+  const scores = useMemo(() => computeDomainScores(data || {}, hubData), [data, hubData]);
+  const findings = useMemo(
+    () => buildFindings(data || {}, hubData, locale),
+    [data, hubData, locale],
+  );
+  const headline = useMemo(
+    () => buildHeadline(scores, findings, locale),
+    [scores, findings, locale],
+  );
   const enterprise = data?.enterprise || data?.crm || {};
   const devices = data?.devices || data?.infrastructure || {};
   const triggerPdfDownload = async (categories) => {
@@ -206,6 +247,40 @@ export default function DashboardPage() {
   }, [loading, data, generatedLabel, copy.loading, copy.subtitle]);
   const renderTabContent = () => {
     if (!data) return null;
+    const hubProps = {
+      hub: hub?.error
+        ? {
+            prestations: { error: true },
+            cyber: { error: true },
+            supervision: { error: true },
+            reports: { error: true },
+          }
+        : hub,
+      t: hubCopy,
+      localeTag: locale,
+      locale,
+    };
+    if (activeTab === "overview") {
+      return (
+        <KpiOverview
+          data={data}
+          hub={hubData}
+          scores={scores}
+          findings={findings}
+          headline={headline}
+          t={hubCopy}
+          locale={locale}
+          onOpenTab={setActiveTab}
+          onGenerate={() => setStudioOpen(true)}
+        />
+      );
+    }
+    if (activeTab === "prestations") return <KpiPrestationsCockpit {...hubProps} />;
+    if (activeTab === "cyber") return <KpiCyberCockpit {...hubProps} />;
+    if (activeTab === "supervision") return <KpiSupervisionCockpit {...hubProps} />;
+    if (activeTab === "reports") {
+      return <KpiReportsCockpit {...hubProps} formatDate={(d) => formatters.formatDateTime(d)} />;
+    }
     if (activeTab === "support") {
       return <DashboardSupportCockpit data={data} copy={copy} locale={locale} />;
     }
@@ -260,7 +335,7 @@ export default function DashboardPage() {
                       onClick={() => setActiveTab(key)}
                     >
                       <Icon icon={icon} className={mspStyles.mspTabIcon} aria-hidden />
-                      {copy.tabs[key]}
+                      {copy.tabs[key] || hubCopy.tabs[key]}
                     </button>
                   ))}
                 </div>
@@ -289,6 +364,17 @@ export default function DashboardPage() {
                     <Icon icon="mdi:calendar-range" aria-hidden />
                     <span className={styles.periodOpenLabel}>{periodLabel}</span>
                   </button>
+                  <SmartTooltip content={hubCopy.overview.generate}>
+                    <button
+                      type="button"
+                      className={`${kit.btnSquare} ${kit.btnSquareSecondary}`}
+                      onClick={() => setStudioOpen(true)}
+                      disabled={!data}
+                      aria-label={hubCopy.overview.generate}
+                    >
+                      <Icon icon="mdi:file-document-edit-outline" aria-hidden />
+                    </button>
+                  </SmartTooltip>
                   <div
                     className={styles.exportMenuWrap}
                     ref={exportMenuRef}
@@ -382,7 +468,7 @@ export default function DashboardPage() {
                   <AnimatePresence mode="wait">
                     <motion.div
                       key={`${activeTab}-${periodFilterKey}-${scopeFilterKey}`}
-                      className={`${styles.tabStack} ${activeTab === "support" || activeTab === "devices" || activeTab === "enterprise" || activeTab === "knowledge" ? styles.tabStackFill : ""}`}
+                      className={`${styles.tabStack} ${styles.tabStackFill}`}
                       initial={{
                         opacity: 0,
                         y: 6,
@@ -455,10 +541,33 @@ export default function DashboardPage() {
         open={Boolean(exportModal)}
         mode={exportModal || "email"}
         copy={copy}
-        defaultCategories={[activeTab]}
+        defaultCategories={
+          ["support", "devices", "enterprise", "knowledge"].includes(activeTab)
+            ? [activeTab]
+            : ["support"]
+        }
         onClose={() => setExportModal(null)}
         onSubmit={handleExportSubmit}
       />
+      {studioOpen && data ? (
+        <KpiReportStudio
+          open
+          onClose={() => setStudioOpen(false)}
+          data={data}
+          hub={hubData}
+          scores={scores}
+          findings={findings}
+          headline={headline}
+          t={hubCopy}
+          locale={locale}
+          localeTag={locale}
+          periodText={
+            data.since
+              ? formatters.formatDateRange(data.since, data.until || data.generatedAt)
+              : periodLabel
+          }
+        />
+      ) : null}
       <DashboardScheduleModal
         open={scheduleOpen}
         copy={copy}

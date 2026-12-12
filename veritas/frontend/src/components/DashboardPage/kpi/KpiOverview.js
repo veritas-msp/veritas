@@ -32,7 +32,10 @@ export function domainLines(domain, data, hub, t, locale) {
   switch (domain) {
     case "support":
       return [
-        fill(L.supportTickets, { n: support.volume?.created ?? 0, sla: pctText(support.sla?.metPct) }),
+        fill(L.supportTickets, {
+          n: support.volume?.created ?? 0,
+          sla: pctText(support.sla?.metPct),
+        }),
         fill(L.supportBacklog, {
           n: support.volume?.backlog?.total ?? 0,
           fr: formatHoursValue(support.timing?.firstResponse?.median, locale),
@@ -148,7 +151,10 @@ export default function KpiOverview({
           </button>
         ))}
       </div>
-      <div className={styles.grid2} style={{ gridTemplateColumns: "minmax(0, 2fr) minmax(0, 1fr)" }}>
+      <div
+        className={styles.grid2}
+        style={{ gridTemplateColumns: "minmax(0, 2fr) minmax(0, 1fr)" }}
+      >
         <Card icon="mdi:target" title={to.findingsTitle} note={issues.length || null}>
           <FindingList findings={issues} domainLabels={t.domains} emptyLabel={to.findingsEmpty} />
         </Card>

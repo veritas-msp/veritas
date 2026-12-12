@@ -7,14 +7,7 @@
  * Fonctions pures, sans dépendance React : testées dans __tests__/kpiInsights.test.js.
  */
 
-export const KPI_DOMAINS = [
-  "support",
-  "prestations",
-  "cyber",
-  "parc",
-  "supervision",
-  "reports",
-];
+export const KPI_DOMAINS = ["support", "prestations", "cyber", "parc", "supervision", "reports"];
 
 export const LEVEL_ORDER = { critical: 0, warning: 1, info: 2, good: 3 };
 
@@ -104,13 +97,9 @@ export function computeDomainScores(data = {}, hub = {}) {
   const cy = hub?.cyber;
   if (cy?.available) {
     const coverage = (cy.coverage || []).filter((c) => ["antivirus", "backup"].includes(c.key));
-    const coveragePct = coverage.length
-      ? avg(coverage.map((c) => pct(c.covered, c.total)))
-      : null;
+    const coveragePct = coverage.length ? avg(coverage.map((c) => pct(c.covered, c.total))) : null;
     const expiring = (item) =>
-      item && item.total > 0
-        ? clamp(100 - n(item.expired) * 40 - n(item.within30) * 15)
-        : null;
+      item && item.total > 0 ? clamp(100 - n(item.expired) * 40 - n(item.within30) * 15) : null;
     scores.cyber = avg([
       cy.backups?.total ? cy.backups.successRate : null,
       coveragePct,
@@ -148,8 +137,7 @@ export function computeDomainScores(data = {}, hub = {}) {
   const re = hub?.reports;
   if (re?.available && re.clientsWithout) {
     const clients = n(hub?.cyber?.coverage?.[0]?.total);
-    scores.reports =
-      clients > 0 ? clamp(100 - (n(re.clientsWithout.count) / clients) * 100) : null;
+    scores.reports = clients > 0 ? clamp(100 - (n(re.clientsWithout.count) / clients) * 100) : null;
   } else scores.reports = null;
 
   const values = KPI_DOMAINS.map((k) => scores[k]).filter((v) => has(v));
@@ -177,7 +165,11 @@ export function buildFindings(data = {}, hub = {}, locale = "fr") {
         finding(
           "support",
           sla.metPct < 75 ? "critical" : "warning",
-          T(locale, `SLA respecté sur ${sla.metPct} % des tickets`, `SLA met on ${sla.metPct}% of tickets`),
+          T(
+            locale,
+            `SLA respecté sur ${sla.metPct} % des tickets`,
+            `SLA met on ${sla.metPct}% of tickets`,
+          ),
           T(
             locale,
             `${n(sla.breachedCount)} ticket(s) hors délai${top ? `, dont le plus grand nombre chez ${top.name || top.label || top.client}` : ""}.`,
@@ -195,7 +187,11 @@ export function buildFindings(data = {}, hub = {}, locale = "fr") {
         finding(
           "support",
           "good",
-          T(locale, `SLA tenu : ${sla.metPct} % des tickets dans les délais`, `SLA held: ${sla.metPct}% on time`),
+          T(
+            locale,
+            `SLA tenu : ${sla.metPct} % des tickets dans les délais`,
+            `SLA held: ${sla.metPct}% on time`,
+          ),
         ),
       );
     }
@@ -229,7 +225,11 @@ export function buildFindings(data = {}, hub = {}, locale = "fr") {
       finding(
         "support",
         "warning",
-        T(locale, `${support.volume.reopenRate} % de tickets réouverts`, `${support.volume.reopenRate}% of tickets reopened`),
+        T(
+          locale,
+          `${support.volume.reopenRate} % de tickets réouverts`,
+          `${support.volume.reopenRate}% of tickets reopened`,
+        ),
         T(locale, "Des résolutions ne tiennent pas dans le temps.", "Some fixes do not last."),
         T(
           locale,
@@ -246,9 +246,21 @@ export function buildFindings(data = {}, hub = {}, locale = "fr") {
         "support",
         "info",
         createdDelta > 0
-          ? T(locale, `Demandes en hausse de ${Math.round(createdDelta)} %`, `Requests up ${Math.round(createdDelta)}%`)
-          : T(locale, `Demandes en baisse de ${Math.abs(Math.round(createdDelta))} %`, `Requests down ${Math.abs(Math.round(createdDelta))}%`),
-        T(locale, "Par rapport à la période précédente de même durée.", "Compared with the previous period of the same length."),
+          ? T(
+              locale,
+              `Demandes en hausse de ${Math.round(createdDelta)} %`,
+              `Requests up ${Math.round(createdDelta)}%`,
+            )
+          : T(
+              locale,
+              `Demandes en baisse de ${Math.abs(Math.round(createdDelta))} %`,
+              `Requests down ${Math.abs(Math.round(createdDelta))}%`,
+            ),
+        T(
+          locale,
+          "Par rapport à la période précédente de même durée.",
+          "Compared with the previous period of the same length.",
+        ),
         createdDelta > 0
           ? T(
               locale,
@@ -270,9 +282,17 @@ export function buildFindings(data = {}, hub = {}, locale = "fr") {
         finding(
           "prestations",
           "warning",
-          T(locale, `${late} prestation(s) ouvertes depuis plus de 90 jours`, `${late} project(s) open for more than 90 days`),
+          T(
+            locale,
+            `${late} prestation(s) ouvertes depuis plus de 90 jours`,
+            `${late} project(s) open for more than 90 days`,
+          ),
           first
-            ? T(locale, `La plus ancienne : ${first.title || first.number} (${first.client}), ${first.ageDays} j.`, `Oldest: ${first.title || first.number} (${first.client}), ${first.ageDays} d.`)
+            ? T(
+                locale,
+                `La plus ancienne : ${first.title || first.number} (${first.client}), ${first.ageDays} j.`,
+                `Oldest: ${first.title || first.number} (${first.client}), ${first.ageDays} d.`,
+              )
             : "",
           T(
             locale,
@@ -297,7 +317,11 @@ export function buildFindings(data = {}, hub = {}, locale = "fr") {
             `${n(pr.credits.remaining)} crédit(s) restant(s) sur ${n(pr.credits.initial)}.`,
             `${n(pr.credits.remaining)} credit(s) left out of ${n(pr.credits.initial)}.`,
           ),
-          T(locale, "Proposer un renouvellement avant épuisement.", "Offer a renewal before they run out."),
+          T(
+            locale,
+            "Proposer un renouvellement avant épuisement.",
+            "Offer a renewal before they run out.",
+          ),
         ),
       );
     }
@@ -306,8 +330,16 @@ export function buildFindings(data = {}, hub = {}, locale = "fr") {
         finding(
           "prestations",
           "info",
-          T(locale, `Tâches des prestations en cours : ${pr.tasks.percent} % faites`, `Open project tasks: ${pr.tasks.percent}% done`),
-          T(locale, `${n(pr.tasks.done)} sur ${n(pr.tasks.total)}.`, `${n(pr.tasks.done)} of ${n(pr.tasks.total)}.`),
+          T(
+            locale,
+            `Tâches des prestations en cours : ${pr.tasks.percent} % faites`,
+            `Open project tasks: ${pr.tasks.percent}% done`,
+          ),
+          T(
+            locale,
+            `${n(pr.tasks.done)} sur ${n(pr.tasks.total)}.`,
+            `${n(pr.tasks.done)} of ${n(pr.tasks.total)}.`,
+          ),
         ),
       );
     }
@@ -357,7 +389,11 @@ export function buildFindings(data = {}, hub = {}, locale = "fr") {
             .slice(0, 3)
             .map((w) => `${w.name}${w.client ? ` (${w.client})` : ""}`)
             .join(", "),
-          T(locale, "Contrôler les jobs et lancer une restauration test.", "Check the jobs and run a test restore."),
+          T(
+            locale,
+            "Contrôler les jobs et lancer une restauration test.",
+            "Check the jobs and run a test restore.",
+          ),
         ),
       );
     } else if (n(b.total) > 0 && n(b.successRate) === 100) {
@@ -365,7 +401,11 @@ export function buildFindings(data = {}, hub = {}, locale = "fr") {
         finding(
           "cyber",
           "good",
-          T(locale, `Toutes les sauvegardes sont à jour (${n(b.total)})`, `All backups are up to date (${n(b.total)})`),
+          T(
+            locale,
+            `Toutes les sauvegardes sont à jour (${n(b.total)})`,
+            `All backups are up to date (${n(b.total)})`,
+          ),
         ),
       );
     }
@@ -399,15 +439,31 @@ export function buildFindings(data = {}, hub = {}, locale = "fr") {
             "cyber",
             n(item.expired) > 0 ? "critical" : "warning",
             n(item.expired) > 0
-              ? T(locale, `${n(item.expired)} ${label} expiré(s)`, `${n(item.expired)} ${label} expired`)
-              : T(locale, `${n(item.within30)} ${label} expirent sous 30 jours`, `${n(item.within30)} ${label} expire within 30 days`),
+              ? T(
+                  locale,
+                  `${n(item.expired)} ${label} expiré(s)`,
+                  `${n(item.expired)} ${label} expired`,
+                )
+              : T(
+                  locale,
+                  `${n(item.within30)} ${label} expirent sous 30 jours`,
+                  `${n(item.within30)} ${label} expire within 30 days`,
+                ),
             (item.soonest || [])
               .slice(0, 3)
               .map((x) => `${x.name}${x.client ? ` (${x.client})` : ""}`)
               .join(", "),
             key === "certificates"
-              ? T(locale, "Renouveler avant expiration pour éviter les alertes navigateur et les coupures de service.", "Renew before expiry to avoid browser warnings and outages.")
-              : T(locale, "Renouveler le domaine : son expiration coupe site et messagerie.", "Renew the domain: if it expires, website and mail go down."),
+              ? T(
+                  locale,
+                  "Renouveler avant expiration pour éviter les alertes navigateur et les coupures de service.",
+                  "Renew before expiry to avoid browser warnings and outages.",
+                )
+              : T(
+                  locale,
+                  "Renouveler le domaine : son expiration coupe site et messagerie.",
+                  "Renew the domain: if it expires, website and mail go down.",
+                ),
           ),
         );
       }
@@ -425,8 +481,16 @@ export function buildFindings(data = {}, hub = {}, locale = "fr") {
           "parc",
           expired > 0 ? "warning" : "info",
           expired > 0
-            ? T(locale, `${expired} équipement(s) hors garantie`, `${expired} device(s) out of warranty`)
-            : T(locale, `${n(life.warrantySoon)} garantie(s) arrivent à échéance`, `${n(life.warrantySoon)} warranty(ies) ending soon`),
+            ? T(
+                locale,
+                `${expired} équipement(s) hors garantie`,
+                `${expired} device(s) out of warranty`,
+              )
+            : T(
+                locale,
+                `${n(life.warrantySoon)} garantie(s) arrivent à échéance`,
+                `${n(life.warrantySoon)} warranty(ies) ending soon`,
+              ),
           T(
             locale,
             `Renouvellements à prévoir : ${n(devices.renewalHorizon?.months6)} sous 6 mois, ${n(devices.renewalHorizon?.months12)} sous 12 mois.`,
@@ -446,9 +510,21 @@ export function buildFindings(data = {}, hub = {}, locale = "fr") {
         finding(
           "parc",
           share >= 30 ? "warning" : "info",
-          T(locale, `${n(ov.unsupervised)} équipement(s) non supervisé(s)`, `${n(ov.unsupervised)} unmonitored device(s)`),
-          T(locale, `${share} % du parc échappe à la supervision.`, `${share}% of the fleet is not monitored.`),
-          T(locale, "Associer ces équipements à un hôte Checkmk ou installer l'agent.", "Link these devices to a Checkmk host or install the agent."),
+          T(
+            locale,
+            `${n(ov.unsupervised)} équipement(s) non supervisé(s)`,
+            `${n(ov.unsupervised)} unmonitored device(s)`,
+          ),
+          T(
+            locale,
+            `${share} % du parc échappe à la supervision.`,
+            `${share}% of the fleet is not monitored.`,
+          ),
+          T(
+            locale,
+            "Associer ces équipements à un hôte Checkmk ou installer l'agent.",
+            "Link these devices to a Checkmk host or install the agent.",
+          ),
         ),
       );
     }
@@ -464,7 +540,11 @@ export function buildFindings(data = {}, hub = {}, locale = "fr") {
             `${n(sys.storageOver80)} storage(s) above 80%${n(sys.raidDegraded) ? `, ${n(sys.raidDegraded)} degraded RAID` : ""}`,
           ),
           "",
-          T(locale, "Planifier une extension ou un nettoyage avant saturation.", "Plan an extension or a clean-up before it fills up."),
+          T(
+            locale,
+            "Planifier une extension ou un nettoyage avant saturation.",
+            "Plan an extension or a clean-up before it fills up.",
+          ),
         ),
       );
     }
@@ -478,13 +558,21 @@ export function buildFindings(data = {}, hub = {}, locale = "fr") {
         finding(
           "supervision",
           "critical",
-          T(locale, `${n(su.active.critical)} alerte(s) critique(s) en cours`, `${n(su.active.critical)} critical alert(s) open`),
+          T(
+            locale,
+            `${n(su.active.critical)} alerte(s) critique(s) en cours`,
+            `${n(su.active.critical)} critical alert(s) open`,
+          ),
           T(
             locale,
             `${n(su.active.total)} alerte(s) actives au total, la plus ancienne depuis ${formatMinutes(n(su.active.oldestHours) * 60, locale)}.`,
             `${n(su.active.total)} active alert(s) in total, the oldest for ${formatMinutes(n(su.active.oldestHours) * 60, locale)}.`,
           ),
-          T(locale, "Prendre en charge et ouvrir un ticket si une intervention est nécessaire.", "Take them and open a ticket if work is needed."),
+          T(
+            locale,
+            "Prendre en charge et ouvrir un ticket si une intervention est nécessaire.",
+            "Take them and open a ticket if work is needed.",
+          ),
         ),
       );
     }
@@ -498,12 +586,24 @@ export function buildFindings(data = {}, hub = {}, locale = "fr") {
             `Prise en charge des alertes en ${formatMinutes(su.current.mttaMinutes, locale)} en moyenne`,
             `Alerts taken in ${formatMinutes(su.current.mttaMinutes, locale)} on average`,
           ),
-          T(locale, "Le délai entre l'apparition d'une alerte et sa prise en charge.", "Time between an alert appearing and someone taking it."),
-          T(locale, "Activer les notifications d'alerte critique et organiser une astreinte.", "Turn on critical alert notifications and set up an on-call rota."),
+          T(
+            locale,
+            "Le délai entre l'apparition d'une alerte et sa prise en charge.",
+            "Time between an alert appearing and someone taking it.",
+          ),
+          T(
+            locale,
+            "Activer les notifications d'alerte critique et organiser une astreinte.",
+            "Turn on critical alert notifications and set up an on-call rota.",
+          ),
         ),
       );
     }
-    if (has(su.current?.mttrMedianMinutes) && n(su.current.resolved) >= 3 && su.current.mttrMedianMinutes <= 15) {
+    if (
+      has(su.current?.mttrMedianMinutes) &&
+      n(su.current.resolved) >= 3 &&
+      su.current.mttrMedianMinutes <= 15
+    ) {
       out.push(
         finding(
           "supervision",
@@ -513,7 +613,11 @@ export function buildFindings(data = {}, hub = {}, locale = "fr") {
             `Retour à la normale en ${formatMinutes(su.current.mttrMedianMinutes, locale)} (médiane)`,
             `Back to normal in ${formatMinutes(su.current.mttrMedianMinutes, locale)} (median)`,
           ),
-          T(locale, `${n(su.current.resolved)} alerte(s) résolue(s) sur la période.`, `${n(su.current.resolved)} alert(s) resolved in the period.`),
+          T(
+            locale,
+            `${n(su.current.resolved)} alerte(s) résolue(s) sur la période.`,
+            `${n(su.current.resolved)} alert(s) resolved in the period.`,
+          ),
         ),
       );
     }
@@ -528,7 +632,11 @@ export function buildFindings(data = {}, hub = {}, locale = "fr") {
             `« ${top.key} » génère ${pct(top.value, su.current.created)} % des alertes`,
             `"${top.key}" raises ${pct(top.value, su.current.created)}% of alerts`,
           ),
-          T(locale, `${n(top.value)} alerte(s) sur ${n(su.current.created)}.`, `${n(top.value)} alert(s) out of ${n(su.current.created)}.`),
+          T(
+            locale,
+            `${n(top.value)} alerte(s) sur ${n(su.current.created)}.`,
+            `${n(top.value)} alert(s) out of ${n(su.current.created)}.`,
+          ),
           T(
             locale,
             "Corriger la cause ou ajuster les seuils : un service trop bavard masque les vraies alertes.",
@@ -547,8 +655,16 @@ export function buildFindings(data = {}, hub = {}, locale = "fr") {
             `${n(su.maintenance.indefinite)} maintenance(s) sans date de fin`,
             `${n(su.maintenance.indefinite)} maintenance(s) with no end date`,
           ),
-          T(locale, "Ces équipements ou services ne remontent plus aucune alerte.", "These devices or services no longer raise any alert."),
-          T(locale, "Lever la maintenance ou lui donner une échéance.", "End the maintenance or give it an end date."),
+          T(
+            locale,
+            "Ces équipements ou services ne remontent plus aucune alerte.",
+            "These devices or services no longer raise any alert.",
+          ),
+          T(
+            locale,
+            "Lever la maintenance ou lui donner une échéance.",
+            "End the maintenance or give it an end date.",
+          ),
         ),
       );
     }
@@ -557,8 +673,17 @@ export function buildFindings(data = {}, hub = {}, locale = "fr") {
         finding(
           "supervision",
           su.availability.latest < 95 ? "critical" : "warning",
-          T(locale, `Disponibilité du parc : ${su.availability.latest} %`, `Fleet availability: ${su.availability.latest}%`),
+          T(
+            locale,
+            `Disponibilité du parc : ${su.availability.latest} %`,
+            `Fleet availability: ${su.availability.latest}%`,
+          ),
           T(locale, "Dernière mesure hebdomadaire.", "Latest weekly measure."),
+          T(
+            locale,
+            "Partir des équipements les plus en alerte : une panne récurrente se corrige à la source (matériel, redondance, seuils).",
+            "Start from the devices with the most alerts: a recurring outage is fixed at its source (hardware, redundancy, thresholds).",
+          ),
         ),
       );
     }
@@ -595,13 +720,21 @@ export function buildHeadline(scores, findings, locale = "fr") {
   const warning = findings.filter((f) => f.level === "warning").length;
   const level = scoreLevel(scores.global);
   if (level === "none") {
-    return T(locale, "Pas encore assez de données sur cette période.", "Not enough data for this period yet.");
+    return T(
+      locale,
+      "Pas encore assez de données sur cette période.",
+      "Not enough data for this period yet.",
+    );
   }
   const base =
     level === "good"
       ? T(locale, "Situation saine", "Healthy situation")
       : level === "warning"
-        ? T(locale, "Situation sous contrôle, avec des points à traiter", "Under control, with points to address")
+        ? T(
+            locale,
+            "Situation sous contrôle, avec des points à traiter",
+            "Under control, with points to address",
+          )
         : T(locale, "Situation qui demande une action rapide", "Situation that needs quick action");
   if (!critical && !warning) return `${base}.`;
   return T(

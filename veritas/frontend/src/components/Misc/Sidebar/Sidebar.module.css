@@ -1865,3 +1865,57 @@
 .sidebarHorizontal .sidebarNavScroll > div {
   display: contents;
 }
+
+/* « Mise à jour disponible » (admins only): dot on the account avatar, badge in the menu. */
+.userAvatarButton {
+  position: relative;
+}
+
+.updateDot {
+  position: absolute;
+  top: -3px;
+  right: -3px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #ef4444;
+  box-shadow: 0 0 0 2px var(--sb-badge-ring, #fff);
+  pointer-events: none;
+  animation: updateDotPulse 2s ease-out infinite;
+}
+
+@keyframes updateDotPulse {
+  0% {
+    box-shadow:
+      0 0 0 2px var(--sb-badge-ring, #fff),
+      0 0 0 2px rgba(239, 68, 68, 0.5);
+  }
+  70% {
+    box-shadow:
+      0 0 0 2px var(--sb-badge-ring, #fff),
+      0 0 0 8px rgba(239, 68, 68, 0);
+  }
+  100% {
+    box-shadow:
+      0 0 0 2px var(--sb-badge-ring, #fff),
+      0 0 0 2px rgba(239, 68, 68, 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .updateDot {
+    animation: none;
+  }
+}
+
+.updateMenuBadge {
+  margin-left: auto;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #ef4444;
+  color: #fff;
+  font-size: 0.7rem;
+  font-weight: 700;
+  line-height: 1.4;
+  flex-shrink: 0;
+}

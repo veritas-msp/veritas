@@ -4,6 +4,7 @@ import { toast } from "react-toastify";
 import { VERITAS_VERSION } from "../../constants/version";
 import { useAppLocale } from "../../hooks/useAppGeneralSettings";
 import { checkForUpdates, getUpdaterStatus, startUpdate } from "../../api/updater";
+import { publishUpdaterState } from "../../hooks/useUpdateAvailable";
 import layout from "../EnterprisesPage/EnterprisesPage.module.css";
 import account from "../Misc/AccountPage/AccountPage.module.css";
 import MspPageHero from "../Misc/MspPageHero/MspPageHero";
@@ -115,6 +116,7 @@ export default function UpdatePage() {
     try {
       const next = await getUpdaterStatus();
       setState(next);
+      publishUpdaterState(next);
       setUnreachable(false);
       return next;
     } catch (err) {
