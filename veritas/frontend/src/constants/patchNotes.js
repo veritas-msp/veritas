@@ -5,6 +5,17 @@
  */
 export const PATCH_NOTES = [
   {
+    version: "2.1.4",
+    date: "2026-12-12",
+    highlights: [
+      "Centre de supervision repensé en trois onglets : Alertes (À prendre, En cours, Les miennes), Suites et Historique.",
+      "« Je prends » ouvre une intervention : journal des actions, temps passé ; elle se ferme seule quand toutes ses alertes sont résolues et se rouvre si l’alerte revient.",
+      "Une alerte qui disparaît passe 10 minutes « en observation » avant de se résoudre : fini les alertes qui clignotent.",
+      "Suites suggérées selon l’alerte : faire du tri, demander un devis (disques, licences, domaine), prévenir le client, surveiller.",
+      "Nouvelles sources dans le centre : Bitdefender, HYCU, UniFi, Mailinblack et OVH, relevées en tâche de fond avec un nombre d’appels limité.",
+    ],
+  },
+  {
     version: "2.1.3",
     date: "2026-12-12",
     highlights: [
