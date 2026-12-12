@@ -5,6 +5,14 @@
  */
 export const PATCH_NOTES = [
   {
+    version: "2.1.5",
+    date: "2026-12-12",
+    highlights: [
+      "Entreprises : survoler la colonne Modules affiche toutes les options du contrat, avec leur icône.",
+      "Fiche entreprise : survoler une icône d’option du contrat affiche son nom.",
+    ],
+  },
+  {
     version: "2.1.4",
     date: "2026-12-12",
     highlights: [
