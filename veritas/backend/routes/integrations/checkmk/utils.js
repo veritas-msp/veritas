@@ -1,6 +1,6 @@
 import https from "https";
 import fetch from "node-fetch";
-import { getSettingsMap } from "../../../utils/settingsHelper.js";
+import { getSettingsMap, restoreMaskedSecrets } from "../../../utils/settingsHelper.js";
 
 const CHECKMK_FETCH_TIMEOUT_MS = 30_000;
 
@@ -293,6 +293,10 @@ export async function getCheckMKSettings() {
 }
 
 export async function getCheckMKCredentialsFromRequest(req) {
+  await restoreMaskedSecrets(req.body, {
+    CHECKMK_PASSWORD: "CHECKMK_PASSWORD",
+    password: "CHECKMK_PASSWORD",
+  });
   const bodyUrl = (req.body?.CHECKMK_API_URL || req.body?.apiUrl || "").trim();
   const bodyUsername = (req.body?.CHECKMK_USERNAME || req.body?.username || "").trim();
   const bodyPassword = (req.body?.CHECKMK_PASSWORD || req.body?.password || "").trim();

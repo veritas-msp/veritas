@@ -1311,3 +1311,10 @@ export async function clearPrivateTicketTableColumns(pageScope = "ticket") {
   );
   return handleJsonResponse(response, "Error resetting private columns");
 }
+export async function fetchTicketCommentRevisions(ticketId, commentId) {
+  const response = await fetch(
+    `${API_BASE_URL}/tickets/${ticketId}/comments/${commentId}/revisions`,
+    { credentials: "include" },
+  );
+  return handleJsonResponse(response, "Error retrieving message history");
+}

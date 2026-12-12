@@ -259,6 +259,27 @@ const DETAIL_COPY = {
     },
     comment: {
       editedMark: " · modifié",
+      editedAt: "modifié à {time}",
+      editedOn: "modifié le {date}",
+      historyOpenTitle: "Voir l'historique des modifications",
+      historyTitle: "Historique du message",
+      historySubtitle: "{count} versions · publié le {date}",
+      historySubtitleSingle: "1 version · publié le {date}",
+      historyLoading: "Chargement de l'historique…",
+      historyError: "Impossible de charger l'historique.",
+      historyVersion: "Version {n}",
+      historyOriginal: "Original",
+      historyCurrent: "Actuelle",
+      historyReplacedAt: "Remplacée le {date}",
+      historyVisibilityPrivate: "Privé",
+      historyMadePrivate: "Passé en réponse privée",
+      historyMadePublic: "Passé en réponse publique",
+      historyViewDiff: "Modifications",
+      historyViewContent: "Contenu",
+      historyEmpty: "(message vide)",
+      historyIncomplete:
+        "Ce message a été modifié avant la mise en place de l'historique : les versions précédentes ne sont pas disponibles.",
+      historyClose: "Fermer",
       createdLabel: "Créé :",
       byLabel: "par",
       privateTitle: "Réponse privée",
@@ -901,6 +922,27 @@ const DETAIL_COPY = {
     },
     comment: {
       editedMark: " · edited",
+      editedAt: "edited at {time}",
+      editedOn: "edited on {date}",
+      historyOpenTitle: "View edit history",
+      historyTitle: "Message history",
+      historySubtitle: "{count} versions · posted on {date}",
+      historySubtitleSingle: "1 version · posted on {date}",
+      historyLoading: "Loading history…",
+      historyError: "Unable to load the history.",
+      historyVersion: "Version {n}",
+      historyOriginal: "Original",
+      historyCurrent: "Current",
+      historyReplacedAt: "Replaced on {date}",
+      historyVisibilityPrivate: "Private",
+      historyMadePrivate: "Switched to private reply",
+      historyMadePublic: "Switched to public reply",
+      historyViewDiff: "Changes",
+      historyViewContent: "Content",
+      historyEmpty: "(empty message)",
+      historyIncomplete:
+        "This message was edited before history tracking was enabled: earlier versions are not available.",
+      historyClose: "Close",
       createdLabel: "Created:",
       byLabel: "by",
       privateTitle: "Private reply",
@@ -1593,6 +1635,12 @@ export function getTicketDetailCopy(locale) {
         hour: "2-digit",
         minute: "2-digit",
       });
+    },
+    formatTime: (value) => {
+      if (!value) return t.fallbackDash;
+      const d = new Date(value);
+      if (Number.isNaN(d.getTime())) return t.fallbackDash;
+      return d.toLocaleTimeString(bcp47, { hour: "2-digit", minute: "2-digit" });
     },
     formatDurationMs: (ms) => {
       if (ms == null || Number.isNaN(ms) || ms < 0) return t.fallbackEmDash;

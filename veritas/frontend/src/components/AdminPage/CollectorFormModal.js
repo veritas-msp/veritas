@@ -492,7 +492,7 @@ export default function CollectorFormModal({
                             <select
                               id="collector-cert"
                               className={layout.input}
-                              value={draft.validateCertMode || "no-validate-cert"}
+                              value={draft.validateCertMode || "validate-cert"}
                               onChange={(e) => patchDraft({ validateCertMode: e.target.value })}
                             >
                               <option value="no-validate-cert">

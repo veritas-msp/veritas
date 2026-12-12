@@ -2,7 +2,8 @@ import express from "express";
 import fetch from "node-fetch";
 import nodemailer from "nodemailer";
 import { pool } from "../../database/db.js";
-import { getSettingsMap } from "../../utils/settingsHelper.js";
+import { getSettingsMap, restoreMaskedSecrets } from "../../utils/settingsHelper.js";
+import { unmaskSecretValue } from "../../utils/settingsSecrets.js";
 import { getAppVersion, APP_NAME } from "../../utils/version.js";
 import { requireSetupOrAdmin } from "../../middleware/setupGuard.js";
 import {
@@ -313,6 +314,10 @@ router.get("/unifi-status", async (req, res) => {
 });
 router.post("/unifi-test", async (req, res) => {
   try {
+    await restoreMaskedSecrets(req.body, {
+      UNIFI_SITE_MANAGER_API_KEY: "UNIFI_SITE_MANAGER_API_KEY",
+      UNIFI_API_KEY: "UNIFI_API_KEY",
+    });
     const UNIFI_API_KEY = req.body?.UNIFI_SITE_MANAGER_API_KEY || req.body?.UNIFI_API_KEY;
     if (!UNIFI_API_KEY) {
       return res.status(400).json({
@@ -383,6 +388,7 @@ router.post("/unifi-test", async (req, res) => {
 });
 router.post("/github-test", async (req, res) => {
   try {
+    await restoreMaskedSecrets(req.body, { GITHUB_TOKEN: "GITHUB_TOKEN" });
     const { GITHUB_TOKEN, GITHUB_REPO_FRONT, GITHUB_REPO_BACK } = req.body;
     if (!GITHUB_TOKEN) {
       return res.status(400).json({
@@ -469,7 +475,12 @@ router.post("/email-test", async (req, res) => {
       });
     }
     const smtpUser = SMTP_USER || settingsMap.SMTP_USER || process.env.SMTP_USER || "";
-    const smtpPass = SMTP_PASS || settingsMap.SMTP_PASS || process.env.SMTP_PASS || "";
+    // The admin form sends back the GET /api/settings mask when the password was not retyped.
+    const smtpPass =
+      unmaskSecretValue(SMTP_PASS || "", settingsMap.SMTP_PASS || "") ||
+      settingsMap.SMTP_PASS ||
+      process.env.SMTP_PASS ||
+      "";
     const smtpPort = parseInt(SMTP_PORT, 10);
     const transporter = nodemailer.createTransport({
       host: SMTP_HOST,

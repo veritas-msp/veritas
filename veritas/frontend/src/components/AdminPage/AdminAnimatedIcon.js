@@ -55,6 +55,7 @@ export const ADMIN_NAV_ANIMATED = {
   integrations: PlugIcon,
   license: VaultIcon,
   server: ServerIcon,
+  updates: CloudUploadIcon,
 };
 
 /** Titres de sections du menu admin */

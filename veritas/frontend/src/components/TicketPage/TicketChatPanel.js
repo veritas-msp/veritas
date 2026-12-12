@@ -42,6 +42,7 @@ import TicketInsertLinkModal, {
   restoreEditorSelection,
 } from "./TicketInsertLinkModal";
 import TicketImageLightbox from "./TicketImageLightbox";
+import TicketCommentHistoryModal, { getCommentEditedLabel } from "./TicketCommentHistoryModal";
 import TicketMentionMenu from "./TicketMentionMenu";
 import {
   buildMentionCandidates,
@@ -205,6 +206,8 @@ export default function TicketChatPanel({
   const [overlayComments, setOverlayComments] = useState([]);
   const [justSentCommentIds, setJustSentCommentIds] = useState([]);
   const [metaOpenCommentKey, setMetaOpenCommentKey] = useState(null);
+  const [historyCommentId, setHistoryCommentId] = useState(null);
+  const closeCommentHistory = useCallback(() => setHistoryCommentId(null), []);
   const toggleCommentMeta = useCallback((event) => {
     const key = event?.currentTarget?.dataset?.metaKey;
     if (!key) return;
@@ -1027,14 +1030,27 @@ export default function TicketChatPanel({
                         <span className={styles.commentMetaSep} aria-hidden>
                           ·
                         </span>
-                        <span className={styles.commentMetaTime}>
-                          {formatDateTime?.(comment.created_at || comment.createdAt)}
-                          {isCommentEdited(comment) ? (
-                            <span className={styles.commentEditedMark}>
-                              {copy.comment.editedMark}
-                            </span>
-                          ) : null}
-                        </span>
+                        <time
+                          className={styles.commentMetaTime}
+                          dateTime={comment.created_at || comment.createdAt || undefined}
+                        >
+                          {(formatDateTime || copy.formatDateTime)(
+                            comment.created_at || comment.createdAt,
+                          )}
+                        </time>
+                        {isCommentEdited(comment) ? (
+                          <SmartTooltip content={copy.comment.historyOpenTitle}>
+                            <button
+                              type="button"
+                              className={styles.commentEditedBtn}
+                              onClick={() => setHistoryCommentId(comment.id)}
+                              aria-label={`${getCommentEditedLabel(comment, copy)} – ${copy.comment.historyOpenTitle}`}
+                            >
+                              <Icon icon="mdi:history" aria-hidden />
+                              {getCommentEditedLabel(comment, copy)}
+                            </button>
+                          </SmartTooltip>
+                        ) : null}
                         {internal ? (
                           <span
                             className={styles.commentInternal}
@@ -1587,6 +1603,13 @@ export default function TicketChatPanel({
         alt={imageLightbox?.alt || ""}
         onClose={closeImageLightbox}
         closeAria={copy.comment?.lightboxCloseAria || "Fermer"}
+      />
+      <TicketCommentHistoryModal
+        open={Boolean(historyCommentId)}
+        ticketId={ticketId}
+        commentId={historyCommentId}
+        copy={copy}
+        onClose={closeCommentHistory}
       />
     </div>
   );

@@ -370,8 +370,7 @@ const normalizeMailCollector = (row, idx) => ({
   server: String(row?.server || "").trim(),
   protocol: String(row?.protocol || "imap").trim() || "imap",
   security: String(row?.security || "ssl").trim() || "ssl",
-  validateCertMode:
-    String(row?.validateCertMode || "no-validate-cert").trim() || "no-validate-cert",
+  validateCertMode: String(row?.validateCertMode || "validate-cert").trim() || "validate-cert",
   inboxFolder: String(row?.inboxFolder || "INBOX").trim() || "INBOX",
   port: String(row?.port || "").trim(),
   username: String(row?.username || "").trim(),

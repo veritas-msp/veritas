@@ -5,6 +5,17 @@
  */
 export const PATCH_NOTES = [
   {
+    version: "2.1.3",
+    date: "2026-12-12",
+    highlights: [
+      "Base de connaissances ouverte aux profils standards : lecture pour Lecture, rédaction pour Agent et Collaborateur, suppression pour Superviseur.",
+      "Sessions limitées à 7 jours après la connexion ; un changement de mot de passe ferme les autres sessions.",
+      "Réglages : les mots de passe et clés ne sont plus renvoyés en clair à l’interface (affichés masqués, conservés si on ne les retape pas).",
+      "Collecte mail : secrets chiffrés, certificat IMAP vérifié par défaut, et les journaux n’écrasent plus une modification en cours.",
+      "Mise à jour déplacée dans Administration › Plateforme ; Patch notes accessible à tous depuis une 4ᵉ icône en bas du menu.",
+    ],
+  },
+  {
     version: "2.1.2",
     date: "2026-12-12",
     highlights: [

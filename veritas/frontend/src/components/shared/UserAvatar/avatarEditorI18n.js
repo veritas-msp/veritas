@@ -2,8 +2,9 @@ import { createLocaleGetter } from "../../../i18n/translate";
 const AVATAR_EDITOR_COPY = {
   fr: {
     currentLabel: "Photo affichée dans le chat support",
-    currentHint: "Choisissez un avatar prédéfini ou importez votre photo (max. 2 Mo).",
-    upload: "Importer une image",
+    currentHint: "Cliquez sur la photo ou déposez une image (JPG, PNG, WebP · 2 Mo max.), ou choisissez un avatar.",
+    upload: "Changer la photo",
+    remove: "Retirer la photo",
     reset: "Réinitialiser",
     toast: {
       presetUpdated: "Avatar mis à jour",
@@ -18,8 +19,9 @@ const AVATAR_EDITOR_COPY = {
   },
   en: {
     currentLabel: "Photo shown in support chat",
-    currentHint: "Choose a preset avatar or upload your photo (max. 2 MB).",
-    upload: "Upload an image",
+    currentHint: "Click the photo or drop an image (JPG, PNG, WebP · max. 2 MB), or pick an avatar.",
+    upload: "Change photo",
+    remove: "Remove photo",
     reset: "Reset",
     toast: {
       presetUpdated: "Avatar updated",
@@ -34,8 +36,9 @@ const AVATAR_EDITOR_COPY = {
   },
   de: {
     currentLabel: "Foto im Support-Chat angezeigt",
-    currentHint: "Wählen Sie einen vordefinierten Avatar oder laden Sie Ihr Foto hoch (max. 2 MB).",
-    upload: "Bild hochladen",
+    currentHint: "Klicken Sie auf das Foto oder ziehen Sie ein Bild hierher (JPG, PNG, WebP · max. 2 MB) oder wählen Sie einen Avatar.",
+    upload: "Foto ändern",
+    remove: "Foto entfernen",
     reset: "Zurücksetzen",
     toast: {
       presetUpdated: "Avatar aktualisiert",
@@ -50,8 +53,9 @@ const AVATAR_EDITOR_COPY = {
   },
   it: {
     currentLabel: "Foto mostrata nella chat di supporto",
-    currentHint: "Scegli un avatar predefinito o carica la tua foto (max. 2 MB).",
-    upload: "Carica un'immagine",
+    currentHint: "Clicca sulla foto o trascina un'immagine (JPG, PNG, WebP · max. 2 MB), oppure scegli un avatar.",
+    upload: "Cambia foto",
+    remove: "Rimuovi foto",
     reset: "Reimposta",
     toast: {
       presetUpdated: "Avatar aggiornato",
@@ -66,8 +70,9 @@ const AVATAR_EDITOR_COPY = {
   },
   es: {
     currentLabel: "Foto mostrada en el chat de soporte",
-    currentHint: "Elija un avatar predefinido o suba su foto (máx. 2 MB).",
-    upload: "Subir una imagen",
+    currentHint: "Haga clic en la foto o suelte una imagen (JPG, PNG, WebP · máx. 2 MB), o elija un avatar.",
+    upload: "Cambiar foto",
+    remove: "Quitar foto",
     reset: "Restablecer",
     toast: {
       presetUpdated: "Avatar actualizado",

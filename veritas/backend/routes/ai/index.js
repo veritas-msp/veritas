@@ -25,7 +25,7 @@ import {
   TICKET_ENRICH_MODE_IDS,
 } from "../../services/llmClient.js";
 import { getCriterionLabel } from "../../services/monitoringTicketAssignment.js";
-import { encryptSettingValue } from "../../utils/settingsHelper.js";
+import { encryptSettingValue, restoreMaskedSecrets } from "../../utils/settingsHelper.js";
 import {
   briefingPersistErrorIgnored,
   insertAiBriefing,
@@ -116,7 +116,7 @@ router.get("/status", async (req, res) => {
 });
 router.post("/test", requirePermission("admin_panel.ai"), async (req, res) => {
   try {
-    const body = req.body || {};
+    const body = await restoreMaskedSecrets({ ...(req.body || {}) }, { apiKey: "AI_API_KEY" });
     const saved = await getAiConfig();
     const provider =
       body.provider != null && String(body.provider).trim() !== ""

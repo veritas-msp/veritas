@@ -2,6 +2,7 @@
 import { pool } from "../../database/db.js";
 import fetch from "node-fetch";
 import verifyJWT from "../../middleware/auth.js";
+import { restoreMaskedSecrets } from "../../utils/settingsHelper.js";
 import {
   resolveBitdefenderCredentials,
   getGlobalBitdefenderConfigStatus,
@@ -9,6 +10,10 @@ import {
 const router = express.Router();
 router.use(verifyJWT);
 async function getCredentialsFromRequest(req) {
+  await restoreMaskedSecrets(req.body, {
+    BITDEFENDER_API_KEY: "BITDEFENDER_API_KEY",
+    apiKey: "BITDEFENDER_API_KEY",
+  });
   const bodyUrl = (req.body?.BITDEFENDER_API_URL || req.body?.apiUrl || "").trim();
   const bodyKey = (req.body?.BITDEFENDER_API_KEY || req.body?.apiKey || "").trim();
   if (bodyUrl && bodyKey) {
@@ -516,7 +521,7 @@ router.post("/test", async (req, res) => {
       message: "Successfully connected to Bitdefender GravityZone API",
       tenant: {
         apiUrl,
-        apiKeyPreview: `${apiKey.substring(0, 8)}…`,
+        apiKeyPreview: `${apiKey.substring(0, 2)}…`,
         accountsCount: accounts.length,
         companiesCount: companies.length,
         companies: companies.map((c) => ({
@@ -536,7 +541,7 @@ router.post("/test", async (req, res) => {
       },
       bitdefenderInfo: {
         apiUrl,
-        apiKey: `${apiKey.substring(0, 8)}…`,
+        apiKey: `${apiKey.substring(0, 2)}…`,
         companiesAvailable: companies.length,
       },
     });

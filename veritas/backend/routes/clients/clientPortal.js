@@ -64,6 +64,7 @@ import {
   buildImpersonationClientPayload,
   setSessionCookie,
   signSessionToken,
+  sessionAuthTime,
 } from "../../utils/authSession.js";
 import { contactBelongsToClient, pickHomeClientId } from "../../services/contactClientLinks.js";
 import { listClientCustomEquipment, listEquipmentFamilies } from "../../utils/equipmentFamilies.js";
@@ -2108,7 +2109,7 @@ router.post("/switch-company", [body("clientId").notEmpty()], async (req, res) =
           }),
         }
       : buildSessionPayload(updated);
-    const token = signSessionToken(tokenPayload);
+    const token = signSessionToken({ ...tokenPayload, auth_time: sessionAuthTime(req.user) });
     setSessionCookie(req, res, token);
     return res.json({
       client_id: updated.client_id,

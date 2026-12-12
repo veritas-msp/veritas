@@ -2972,7 +2972,7 @@
     animation: none;
   }
 
-  .commentHeader {
+  .commentHeaderRight {
     transition: none;
   }
 }
@@ -3208,44 +3208,72 @@
 
 .commentHeader {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   justify-content: space-between;
   gap: 0.5rem;
-  max-height: 0;
-  opacity: 0;
-  overflow: hidden;
-  margin: 0;
-  pointer-events: none;
-  transition:
-    opacity 0.16s ease,
-    max-height 0.16s ease,
-    margin 0.16s ease;
+  min-height: 1.35rem;
+  margin: 0 0 0.2rem;
 }
 
-.commentItem:hover .commentHeader,
-.commentItemMetaOpen .commentHeader,
-.commentItem:focus-within .commentHeader {
-  max-height: 2.75rem;
+/* Horodatage toujours visible ; seules les actions (modifier, supprimer) apparaissent au survol. */
+.commentHeaderRight {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.14s ease;
+}
+
+.commentItem:hover .commentHeaderRight,
+.commentItemMetaOpen .commentHeaderRight,
+.commentItem:focus-within .commentHeaderRight,
+.commentHeaderRight:has(.commentNotificationBadge) {
   opacity: 1;
-  margin-bottom: 0.25rem;
   pointer-events: auto;
 }
 
 @media (hover: none) {
-  .commentItem:hover .commentHeader {
-    max-height: 0;
+  .commentItem:hover .commentHeaderRight {
     opacity: 0;
-    margin-bottom: 0;
     pointer-events: none;
   }
 
-  .commentItemMetaOpen .commentHeader,
-  .commentItem:focus-within .commentHeader {
-    max-height: 2.75rem;
+  .commentItemMetaOpen .commentHeaderRight,
+  .commentItem:focus-within .commentHeaderRight,
+  .commentHeaderRight:has(.commentNotificationBadge) {
     opacity: 1;
-    margin-bottom: 0.25rem;
     pointer-events: auto;
   }
+}
+
+.commentEditedBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.2rem;
+  margin: 0;
+  padding: 0 0.3rem;
+  border: none;
+  border-radius: 5px;
+  background: transparent;
+  font: inherit;
+  font-size: 0.72rem;
+  font-style: italic;
+  font-weight: 500;
+  color: var(--msp-muted-light, #8b9bb5);
+  cursor: pointer;
+  white-space: nowrap;
+  transition:
+    color 0.14s ease,
+    background 0.14s ease;
+}
+
+.commentEditedBtn svg {
+  font-size: 0.85rem;
+}
+
+.commentEditedBtn:hover,
+.commentEditedBtn:focus-visible {
+  color: var(--msp-accent, #2b5fab);
+  background: color-mix(in srgb, var(--msp-accent, #2b5fab) 10%, transparent);
+  outline: none;
 }
 
 .commentHeaderMain {
@@ -3261,7 +3289,6 @@
   align-items: center;
   gap: 0.35rem;
   flex-shrink: 0;
-  padding-top: 0.1rem;
 }
 
 .commentAvatar {

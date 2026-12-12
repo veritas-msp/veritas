@@ -84,7 +84,7 @@ export const COLLECTOR_PROVIDER_PRESETS = [
     defaults: {
       protocol: "imap",
       security: "tls",
-      validateCertMode: "no-validate-cert",
+      validateCertMode: "validate-cert",
       server: "",
       port: "",
       inboxFolder: "INBOX",

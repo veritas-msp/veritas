@@ -1,5 +1,6 @@
 import express from "express";
 import verifyJWT from "../../../middleware/auth.js";
+import { restoreMaskedSecrets } from "../../../utils/settingsHelper.js";
 import { UI_API_BASE, fetchUiApi, extractUiList, listCarrierSubscribers } from "./utils.js";
 
 const router = express.Router();
@@ -15,6 +16,19 @@ router.post("/test", verifyJWT, async (req, res) => {
     const api = String(req.body?.api || "site-manager")
       .trim()
       .toLowerCase();
+    const maskedKeySetting =
+      api === "network"
+        ? "UNIFI_NETWORK_API_KEY"
+        : api === "carrier-fabric"
+          ? "UNIFI_CARRIER_FABRIC_API_KEY"
+          : ["UNIFI_SITE_MANAGER_API_KEY", "UNIFI_API_KEY"];
+    await restoreMaskedSecrets(req.body, {
+      apiKey: maskedKeySetting,
+      UNIFI_SITE_MANAGER_API_KEY: ["UNIFI_SITE_MANAGER_API_KEY", "UNIFI_API_KEY"],
+      UNIFI_NETWORK_API_KEY: "UNIFI_NETWORK_API_KEY",
+      UNIFI_CARRIER_FABRIC_API_KEY: "UNIFI_CARRIER_FABRIC_API_KEY",
+      UNIFI_API_KEY: "UNIFI_API_KEY",
+    });
     const apiKey = String(
       req.body?.apiKey ||
         req.body?.UNIFI_SITE_MANAGER_API_KEY ||

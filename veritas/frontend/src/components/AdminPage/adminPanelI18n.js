@@ -115,6 +115,10 @@ export const ADMIN_NAV_STRUCTURE = [
     icon: "mdi:server-outline",
     items: [
       {
+        key: "updates",
+        icon: "mdi:arrow-up-bold-circle-outline",
+      },
+      {
         key: "server",
         icon: "mdi:server-outline",
       },
@@ -258,6 +262,10 @@ const ADMIN_PANEL_COPY = {
         label: "IA · Copilote",
         description: "Quotas, fonctionnalités et journal d'usage",
       },
+      updates: {
+        label: "Mise à jour",
+        description: "Version installée, mises à jour et journal",
+      },
       license: {
         label: "Licence Pro",
         description: "Activation et abonnement Veritas",
@@ -396,6 +404,10 @@ const ADMIN_PANEL_COPY = {
       ai: {
         label: "AI · Copilot",
         description: "Quotas, features and usage journal",
+      },
+      updates: {
+        label: "Updates",
+        description: "Installed version, updates and log",
       },
       license: {
         label: "Pro license",
@@ -541,6 +553,10 @@ const ADMIN_PANEL_COPY = {
         label: "KI · Copilot",
         description: "Kontingente, Funktionen und Nutzungsprotokoll",
       },
+      updates: {
+        label: "Aktualisierung",
+        description: "Installierte Version, Updates und Protokoll",
+      },
       license: {
         label: "Pro-Lizenz",
         description: "Veritas-Aktivierung und Abonnement",
@@ -684,6 +700,10 @@ const ADMIN_PANEL_COPY = {
         label: "IA · Copilota",
         description: "Quote, funzionalità e diario d'uso",
       },
+      updates: {
+        label: "Aggiornamenti",
+        description: "Versione installata, aggiornamenti e registro",
+      },
       license: {
         label: "Licenza Pro",
         description: "Attivazione e abbonamento Veritas",
@@ -826,6 +846,10 @@ const ADMIN_PANEL_COPY = {
       ai: {
         label: "IA · Copiloto",
         description: "Cuotas, funciones y diario de uso",
+      },
+      updates: {
+        label: "Actualizaciones",
+        description: "Versión instalada, actualizaciones y registro",
       },
       license: {
         label: "Licencia Pro",

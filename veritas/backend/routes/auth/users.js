@@ -34,6 +34,7 @@ import {
 } from "../../utils/userProfiles.js";
 import {
   buildSessionPayload,
+  isImpersonationPayload,
   setSessionCookie,
   signSessionToken,
 } from "../../utils/authSession.js";
@@ -596,6 +597,10 @@ router.patch(
     try {
       const hash = await bcrypt.hash(newPassword, 10);
       await pool.query("UPDATE v_b_users SET password_hash = $1 WHERE id = $2", [hash, id]);
+      // The change ends every session opened before it; keep the one that made it.
+      if (String(id) === String(req.user.id) && !isImpersonationPayload(req.user)) {
+        setSessionCookie(req, res, signSessionToken(buildSessionPayload(req.user)));
+      }
       res.json({
         success: true,
       });

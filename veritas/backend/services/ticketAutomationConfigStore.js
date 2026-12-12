@@ -1,4 +1,9 @@
 import { pool } from "../database/db.js";
+import {
+  collectorsHavePlainSecrets,
+  decryptCollectorSecrets,
+  encryptCollectorSecrets,
+} from "./mailCollectorSecrets.js";
 const SINGLETON_ID = 1;
 const TABLES = {
   commentTemplates: "v_b_ticket_comment_templates_config",
@@ -289,7 +294,7 @@ export async function loadTicketAutomationRawConfig() {
     exclusionRules,
     autoReplyRules,
     autoReplyTemplate: String(autoReplyTemplateValue || ""),
-    mailCollectors,
+    mailCollectors: decryptCollectorSecrets(mailCollectors),
     mailCollectSettings,
     notificationSettings: {
       ...eventConfig,
@@ -324,10 +329,15 @@ export async function saveTicketAutomationRawConfig(config = {}) {
       Array.isArray(config?.autoReplyRules) ? config.autoReplyRules : [],
     ),
     writeJsonTable(TABLES.autoReplyTemplate, String(config?.autoReplyTemplate || "")),
-    writeJsonTable(
-      TABLES.mailCollectors,
-      Array.isArray(config?.mailCollectors) ? config.mailCollectors : [],
-    ),
+    // Collectors are left alone when absent: they are saved with updateMailCollectorsLocked.
+    config?.mailCollectors === undefined
+      ? null
+      : writeJsonTable(
+          TABLES.mailCollectors,
+          encryptCollectorSecrets(
+            Array.isArray(config.mailCollectors) ? config.mailCollectors : [],
+          ),
+        ),
     writeJsonTable(
       TABLES.mailCollectSettings,
       config?.mailCollectSettings &&
@@ -355,11 +365,87 @@ export async function saveTicketAutomationRawConfig(config = {}) {
 export async function loadExclusionRulesRaw() {
   return readJsonTable(TABLES.exclusionRules, []);
 }
+/** Collectors with their secrets decrypted (legacy plain-text secrets are returned as is). */
 export async function loadMailCollectorsRaw() {
-  return readJsonTable(TABLES.mailCollectors, []);
+  return decryptCollectorSecrets(await readJsonTable(TABLES.mailCollectors, []));
 }
 export async function saveMailCollectorsRaw(collectors = []) {
-  await writeJsonTable(TABLES.mailCollectors, Array.isArray(collectors) ? collectors : []);
+  await writeJsonTable(
+    TABLES.mailCollectors,
+    encryptCollectorSecrets(Array.isArray(collectors) ? collectors : []),
+  );
+}
+/**
+ * Read-modify-write of the collectors under a row lock, so an admin save and the poller's
+ * status writes (logs, last check, counters) cannot overwrite each other.
+ * `mutator(rows)` returns the new array, or null/undefined to leave the row untouched.
+ * With `withSecrets: false` the mutator gets the stored rows (secrets still encrypted), which
+ * is all status updates need. Secrets are always encrypted on the way out.
+ * Returns the array as the mutator saw it (or produced it).
+ */
+export async function updateMailCollectorsLocked(mutator, { withSecrets = true } = {}) {
+  const table = TABLES.mailCollectors;
+  const client = await pool.connect();
+  let started = false;
+  try {
+    await client.query("BEGIN");
+    started = true;
+    let current;
+    try {
+      const result = await client.query(`SELECT data FROM ${table} WHERE id = $1 FOR UPDATE`, [
+        SINGLETON_ID,
+      ]);
+      current = Array.isArray(result.rows?.[0]?.data) ? result.rows[0].data : [];
+    } catch (err) {
+      if (err?.code !== "42P01" && err?.code !== "42703") throw err;
+      // Split table missing (very old schema): fall back to the unlocked path.
+      await client.query("ROLLBACK").catch(() => {});
+      started = false;
+      const rows = withSecrets ? await loadMailCollectorsRaw() : await readJsonTable(table, []);
+      const next = await mutator(rows);
+      if (next == null) return rows;
+      await saveMailCollectorsRaw(next);
+      return next;
+    }
+    const input = withSecrets ? decryptCollectorSecrets(current) : current;
+    const next = await mutator(input);
+    if (next == null) {
+      await client.query("ROLLBACK");
+      started = false;
+      return input;
+    }
+    await client.query(
+      `INSERT INTO ${table} (id, data, created_at, updated_at)
+       VALUES ($1, $2::jsonb, NOW(), NOW())
+       ON CONFLICT (id) DO UPDATE SET data = EXCLUDED.data, updated_at = NOW()`,
+      [SINGLETON_ID, JSON.stringify(encryptCollectorSecrets(Array.isArray(next) ? next : []))],
+    );
+    await client.query("COMMIT");
+    started = false;
+    return next;
+  } catch (err) {
+    if (started) await client.query("ROLLBACK").catch(() => {});
+    throw err;
+  } finally {
+    client.release();
+  }
+}
+/**
+ * Encrypts collector secrets still stored in plain text (data saved before encryption at
+ * rest). Idempotent: writes nothing when every secret is already encrypted.
+ * Returns true when a migration was written.
+ */
+export async function migrateMailCollectorSecretsAtRest() {
+  let migrated = false;
+  await updateMailCollectorsLocked(
+    (rows) => {
+      if (!collectorsHavePlainSecrets(rows)) return null;
+      migrated = true;
+      return rows;
+    },
+    { withSecrets: false },
+  );
+  return migrated;
 }
 export async function loadMailCollectSettingsRaw() {
   return readJsonTable(TABLES.mailCollectSettings, {});

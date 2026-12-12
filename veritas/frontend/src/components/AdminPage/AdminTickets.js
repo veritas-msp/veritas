@@ -700,7 +700,7 @@ const buildDefaultCollector = () => ({
   server: "",
   protocol: "imap",
   security: "tls",
-  validateCertMode: "no-validate-cert",
+  validateCertMode: "validate-cert",
   inboxFolder: "INBOX",
   port: "",
   username: "",
@@ -2824,7 +2824,7 @@ export default function AdminTickets({ isCommunity = false, restrictedView = nul
         defaults.defaultAction !== undefined ? defaults.defaultAction : prev.defaultAction || "",
       protocol: defaults.protocol || prev.protocol || "imap",
       security: defaults.security || prev.security || "tls",
-      validateCertMode: defaults.validateCertMode || prev.validateCertMode || "no-validate-cert",
+      validateCertMode: defaults.validateCertMode || prev.validateCertMode || "validate-cert",
       // IMAP manuel : on conserve le serveur déjà saisi. Presets cloud : on applique le host.
       server: isManualImap
         ? prev.server || defaults.server || ""

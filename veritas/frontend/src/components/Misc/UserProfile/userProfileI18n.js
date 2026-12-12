@@ -63,7 +63,7 @@ const USER_PROFILE_COPY = {
     },
     sections: {
       identity: {
-        title: "Identité",
+        title: "Connexion",
         description: "Pseudo de connexion, e-mail et mot de passe",
       },
       photo: {
@@ -72,7 +72,8 @@ const USER_PROFILE_COPY = {
       },
       security: {
         title: "Sécurité",
-        description: "Authentification à deux facteurs (MFA)",
+        description: "Protégez l'accès à votre compte",
+        mfaLabel: "Double authentification (MFA)",
       },
       locale: {
         title: "Langue",
@@ -265,6 +266,7 @@ const USER_PROFILE_COPY = {
     activity: {
       created: "Compte créé",
       lastLogin: "Dernière connexion",
+      never: "Jamais",
     },
     modals: {
       username: {
@@ -394,7 +396,7 @@ const USER_PROFILE_COPY = {
     },
     sections: {
       identity: {
-        title: "Identity",
+        title: "Sign-in",
         description: "Login nickname, email and password",
       },
       photo: {
@@ -403,7 +405,8 @@ const USER_PROFILE_COPY = {
       },
       security: {
         title: "Security",
-        description: "Two-factor authentication (MFA)",
+        description: "Protect access to your account",
+        mfaLabel: "Two-factor authentication (MFA)",
       },
       locale: {
         title: "Language",
@@ -590,6 +593,7 @@ const USER_PROFILE_COPY = {
     activity: {
       created: "Account created",
       lastLogin: "Last login",
+      never: "Never",
     },
     modals: {
       username: {
@@ -719,7 +723,7 @@ const USER_PROFILE_COPY = {
     },
     sections: {
       identity: {
-        title: "Identität",
+        title: "Anmeldung",
         description: "Anmeldename, E-Mail und Passwort",
       },
       photo: {
@@ -728,7 +732,8 @@ const USER_PROFILE_COPY = {
       },
       security: {
         title: "Sicherheit",
-        description: "Zwei-Faktor-Authentifizierung (MFA)",
+        description: "Schützen Sie den Zugang zu Ihrem Konto",
+        mfaLabel: "Zwei-Faktor-Authentifizierung (MFA)",
       },
       locale: {
         title: "Sprache",
@@ -916,6 +921,7 @@ const USER_PROFILE_COPY = {
     activity: {
       created: "Konto erstellt",
       lastLogin: "Letzte Anmeldung",
+      never: "Nie",
     },
     modals: {
       username: {
@@ -1046,7 +1052,7 @@ const USER_PROFILE_COPY = {
     },
     sections: {
       identity: {
-        title: "Identità",
+        title: "Accesso",
         description: "Nickname di accesso, e-mail e password",
       },
       photo: {
@@ -1055,7 +1061,8 @@ const USER_PROFILE_COPY = {
       },
       security: {
         title: "Sicurezza",
-        description: "Autenticazione a due fattori (MFA)",
+        description: "Proteggi l'accesso al tuo account",
+        mfaLabel: "Autenticazione a due fattori (MFA)",
       },
       locale: {
         title: "Lingua",
@@ -1243,6 +1250,7 @@ const USER_PROFILE_COPY = {
     activity: {
       created: "Account creato",
       lastLogin: "Ultimo accesso",
+      never: "Mai",
     },
     modals: {
       username: {
@@ -1372,7 +1380,7 @@ const USER_PROFILE_COPY = {
     },
     sections: {
       identity: {
-        title: "Identidad",
+        title: "Acceso",
         description: "Apodo de acceso, correo y contraseña",
       },
       photo: {
@@ -1381,7 +1389,8 @@ const USER_PROFILE_COPY = {
       },
       security: {
         title: "Seguridad",
-        description: "Autenticación de dos factores (MFA)",
+        description: "Proteja el acceso a su cuenta",
+        mfaLabel: "Autenticación de dos factores (MFA)",
       },
       locale: {
         title: "Idioma",
@@ -1570,6 +1579,7 @@ const USER_PROFILE_COPY = {
     activity: {
       created: "Cuenta creada",
       lastLogin: "Último acceso",
+      never: "Nunca",
     },
     modals: {
       username: {

@@ -7,7 +7,7 @@ import {
   loadExclusionRulesRaw,
   loadMailCollectorsRaw,
   loadMailCollectSettingsRaw,
-  saveMailCollectorsRaw,
+  updateMailCollectorsLocked,
 } from "./ticketAutomationConfigStore.js";
 import { normalizeMailCollectSettings } from "./mailCollectSettings.js";
 import {
@@ -82,8 +82,8 @@ export function normalizeMailCollector(row, idx = 0) {
     server: String(row?.server || "").trim(),
     protocol: String(row?.protocol || "imap").trim() || "imap",
     security: String(row?.security || "ssl").trim() || "ssl",
-    validateCertMode:
-      String(row?.validateCertMode || "no-validate-cert").trim() || "no-validate-cert",
+    // Certificates are verified unless the collector explicitly opts out (self-signed server).
+    validateCertMode: String(row?.validateCertMode || "validate-cert").trim() || "validate-cert",
     inboxFolder: String(row?.inboxFolder || "INBOX").trim() || "INBOX",
     port: String(row?.port || "").trim(),
     username: String(row?.username || "").trim(),
@@ -117,7 +117,7 @@ export function normalizeMailCollector(row, idx = 0) {
 }
 export function buildImapClientConfig(collector = {}) {
   const security = String(collector?.security || "ssl").toLowerCase();
-  const validateCertMode = String(collector?.validateCertMode || "no-validate-cert").toLowerCase();
+  const validateCertMode = String(collector?.validateCertMode || "validate-cert").toLowerCase();
   const parsedPort = Number(collector?.port);
   const hasCustomPort = Number.isFinite(parsedPort) && parsedPort > 0;
   const rejectUnauthorized = validateCertMode !== "no-validate-cert";
@@ -1103,56 +1103,55 @@ export function filterExclusionRulesForCollector(rules = [], collectorId = "") {
     return ruleCollectorId === normalizedCollectorId;
   });
 }
+/**
+ * Runtime status (logs, last check, counters) lives on the collector rows but is written
+ * under a row lock and only touches those fields of the one collector: the user-edited
+ * configuration around it is never rewritten from a stale copy.
+ */
+async function updateCollectorStatus(collectorId, patchRow) {
+  if (!collectorId) return;
+  await updateMailCollectorsLocked(
+    (rows) => {
+      let found = false;
+      const next = rows.map((row) => {
+        if (!row || typeof row !== "object" || String(row.id) !== String(collectorId)) return row;
+        found = true;
+        return { ...row, ...patchRow(row) };
+      });
+      return found ? next : null;
+    },
+    { withSecrets: false },
+  );
+}
 export async function appendCollectorLogInConfig(collectorId, level, message) {
   if (!collectorId) return;
-  const [existingCollectors, rawSettings] = await Promise.all([
-    loadMailCollectorsRaw(),
-    loadMailCollectSettingsRaw(),
-  ]);
-  const mailCollectSettings = normalizeMailCollectSettings(rawSettings);
+  const mailCollectSettings = normalizeMailCollectSettings(await loadMailCollectSettingsRaw());
   const maxLogs = mailCollectSettings.maxLogEntriesPerCollector;
-  const nextCollectors = existingCollectors.map((collector, idx) => {
-    const normalized = normalizeMailCollector(collector, idx);
-    if (String(normalized.id) !== String(collectorId)) return normalized;
-    const nextLog = {
-      id: `collector-log-${Date.now()}-${Math.random().toString(16).slice(2, 8)}`,
-      level: String(level || "info"),
-      message: String(message || ""),
-      createdAt: new Date().toISOString(),
-    };
-    return {
-      ...normalized,
-      logs: [nextLog, ...(Array.isArray(normalized.logs) ? normalized.logs : [])].slice(0, maxLogs),
-      lastCheckedAt: new Date().toISOString(),
-    };
-  });
-  await saveMailCollectorsRaw(nextCollectors);
+  const now = new Date().toISOString();
+  const nextLog = {
+    id: `collector-log-${Date.now()}-${Math.random().toString(16).slice(2, 8)}`,
+    level: String(level || "info"),
+    message: String(message || ""),
+    createdAt: now,
+  };
+  await updateCollectorStatus(collectorId, (row) => ({
+    logs: [nextLog, ...(Array.isArray(row.logs) ? row.logs : [])].slice(0, maxLogs),
+    lastCheckedAt: now,
+  }));
 }
 export async function touchCollectorLastCheckedAt(collectorId) {
-  if (!collectorId) return;
-  const existingCollectors = await loadMailCollectorsRaw();
-  const nextCollectors = existingCollectors.map((collector, idx) => {
-    const normalized = normalizeMailCollector(collector, idx);
-    if (String(normalized.id) !== String(collectorId)) return normalized;
-    return {
-      ...normalized,
-      lastCheckedAt: new Date().toISOString(),
-    };
-  });
-  await saveMailCollectorsRaw(nextCollectors);
+  await updateCollectorStatus(collectorId, () => ({
+    lastCheckedAt: new Date().toISOString(),
+  }));
 }
 export async function incrementCollectorStats(
   collectorId,
   { inspected = 0, attached = 0, ignored = 0 } = {},
 ) {
   if (!collectorId || (inspected === 0 && attached === 0 && ignored === 0)) return;
-  const existingCollectors = await loadMailCollectorsRaw();
-  const nextCollectors = existingCollectors.map((collector, idx) => {
-    const normalized = normalizeMailCollector(collector, idx);
-    if (String(normalized.id) !== String(collectorId)) return normalized;
-    const prev = normalizeCollectorStats(normalized.stats);
+  await updateCollectorStatus(collectorId, (row) => {
+    const prev = normalizeCollectorStats(row.stats);
     return {
-      ...normalized,
       stats: {
         collected: prev.collected + inspected,
         validated: prev.validated + attached,
@@ -1160,7 +1159,6 @@ export async function incrementCollectorStats(
       },
     };
   });
-  await saveMailCollectorsRaw(nextCollectors);
 }
 /**
  * Handles a batch of raw emails, whatever brought them in (IMAP, Microsoft 365, Gmail, pushed

@@ -27,7 +27,6 @@ import {
   SearchIcon,
   ShieldCheckIcon,
   SlidersHorizontalIcon,
-  SquareArrowUpIcon,
   SunIcon,
   UserIcon,
   UsersIcon,
@@ -147,6 +146,7 @@ export default function Sidebar({
   const helpIconRef = useRef(null);
   const userIconRef = useRef(null);
   const dotsIconRef = useRef(null);
+  const patchNotesIconRef = useRef(null);
   const closeUserMenu = useCallback(() => {
     setUserMenuOpen(false);
     setProfilesMenuOpen(false);
@@ -1286,6 +1286,45 @@ export default function Sidebar({
                     rootClassName={styles.notificationBellRoot}
                   />
 
+                  {showIconTooltip ? (
+                    <SidebarTooltip
+                      as="span"
+                      content={copy.account.patchNotes}
+                      className={styles.moreMenuTooltipHost}
+                    >
+                      <button
+                        type="button"
+                        className={`${styles.squareBtn} ${current === "PatchNotes" ? styles.squareBtnActive : ""}`}
+                        onClick={() => onSelect("PatchNotes")}
+                        aria-label={copy.account.patchNotes}
+                        onMouseEnter={() => patchNotesIconRef.current?.startAnimation?.()}
+                        onMouseLeave={() => patchNotesIconRef.current?.stopAnimation?.()}
+                      >
+                        <BookTextIcon
+                          ref={patchNotesIconRef}
+                          className={styles.squareBtnIcon}
+                          size={18}
+                        />
+                      </button>
+                    </SidebarTooltip>
+                  ) : (
+                    <button
+                      type="button"
+                      className={`${styles.squareBtn} ${current === "PatchNotes" ? styles.squareBtnActive : ""}`}
+                      onClick={() => onSelect("PatchNotes")}
+                      aria-label={copy.account.patchNotes}
+                      title={copy.account.patchNotes}
+                      onMouseEnter={() => patchNotesIconRef.current?.startAnimation?.()}
+                      onMouseLeave={() => patchNotesIconRef.current?.stopAnimation?.()}
+                    >
+                      <BookTextIcon
+                        ref={patchNotesIconRef}
+                        className={styles.squareBtnIcon}
+                        size={18}
+                      />
+                    </button>
+                  )}
+
                   <div
                     className={styles.userSection}
                     ref={userMenuRef}
@@ -1303,7 +1342,7 @@ export default function Sidebar({
                         >
                           <button
                             type="button"
-                            className={`${styles.userAvatarButton} ${userMenuOpen ? styles.userAvatarButtonOpen : ""} ${["MyDocs", "ReportBug", "Admin", "User", "Update", "PatchNotes"].includes(current) ? styles.userAvatarButtonActive : ""}`}
+                            className={`${styles.userAvatarButton} ${userMenuOpen ? styles.userAvatarButtonOpen : ""} ${["MyDocs", "ReportBug", "Admin", "User", "Update"].includes(current) ? styles.userAvatarButtonActive : ""}`}
                             onClick={toggleUserMenu}
                             onMouseEnter={() => userIconRef.current?.startAnimation?.()}
                             onMouseLeave={() => userIconRef.current?.stopAnimation?.()}
@@ -1328,7 +1367,7 @@ export default function Sidebar({
                       ) : (
                         <button
                           type="button"
-                          className={`${styles.userAvatarButton} ${userMenuOpen ? styles.userAvatarButtonOpen : ""} ${["MyDocs", "ReportBug", "Admin", "User", "Update", "PatchNotes"].includes(current) ? styles.userAvatarButtonActive : ""}`}
+                          className={`${styles.userAvatarButton} ${userMenuOpen ? styles.userAvatarButtonOpen : ""} ${["MyDocs", "ReportBug", "Admin", "User", "Update"].includes(current) ? styles.userAvatarButtonActive : ""}`}
                           onClick={toggleUserMenu}
                           onMouseEnter={() => userIconRef.current?.startAnimation?.()}
                           onMouseLeave={() => userIconRef.current?.stopAnimation?.()}
@@ -1468,30 +1507,6 @@ export default function Sidebar({
 
                           <div className={styles.userMenuDivider} role="separator" />
 
-                          {showUpdateMenu ? (
-                            <AccountMenuButton
-                              icon={SquareArrowUpIcon}
-                              className={`${styles.userMenuItem} ${current === "Update" ? styles.userMenuItemActive : ""}`}
-                              onClick={() => runUserMenuAction(() => onSelect("Update"))}
-                              title={updateAvailable ? copy.account.updateAvailable : undefined}
-                            >
-                              <span className={styles.userMenuItemLabel}>
-                                {copy.account.update}
-                              </span>
-                              {updateAvailable ? (
-                                <span className={styles.updateMenuBadge}>
-                                  {copy.account.updateNew}
-                                </span>
-                              ) : null}
-                            </AccountMenuButton>
-                          ) : null}
-                          <AccountMenuButton
-                            icon={BookTextIcon}
-                            className={`${styles.userMenuItem} ${current === "PatchNotes" ? styles.userMenuItemActive : ""}`}
-                            onClick={() => runUserMenuAction(() => onSelect("PatchNotes"))}
-                          >
-                            {copy.account.patchNotes}
-                          </AccountMenuButton>
                           <AccountMenuButton
                             icon={BugIcon}
                             className={`${styles.userMenuItem} ${current === "ReportBug" ? styles.userMenuItemActive : ""}`}

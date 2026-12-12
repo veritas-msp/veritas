@@ -28,6 +28,7 @@ export const ADMIN_NAV_PERMISSION_BY_KEY = {
   rmm: "admin_panel.rmm",
   integrations: "admin_panel.integrations",
   license: "admin_panel.license",
+  updates: "admin_panel.maintenance",
   server: "admin_panel.general",
 };
 

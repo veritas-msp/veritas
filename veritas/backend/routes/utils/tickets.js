@@ -56,6 +56,7 @@ import {
   loadTicketAutomationRawConfig,
   saveNotificationLogsRaw,
   saveTicketAutomationRawConfig,
+  updateMailCollectorsLocked,
 } from "../../services/ticketAutomationConfigStore.js";
 import {
   resolveClientIdForTicket,
@@ -166,6 +167,10 @@ import {
 } from "../../services/ticketActivityService.js";
 import { TICKET_REQUESTER_EMAIL_SQL } from "../../services/ticketEmailThread.js";
 import { isAdminLevelProfile } from "../../config/permissionPresets.js";
+import {
+  listTicketCommentRevisions,
+  recordTicketCommentRevision,
+} from "../../services/ticketCommentRevisions.js";
 const router = express.Router();
 router.use(verifyJWT);
 const TICKET_UPLOAD_DIR = path.resolve(process.cwd(), "uploads", "tickets");
@@ -784,14 +789,11 @@ function mergeMailCollectorsPreservingRuntime(incomingCollectors = [], currentCo
       ...next,
       // Push collectors keep their URL secret across saves.
       inboundToken: next.inboundToken || prev.inboundToken || "",
-      // Never let an admin save wipe poller runtime state / history.
-      lastCheckedAt: next.lastCheckedAt || prev.lastCheckedAt || "",
-      logs: Array.isArray(next.logs) && next.logs.length > 0 ? next.logs : prev.logs || [],
-      stats: {
-        collected: Math.max(Number(next.stats?.collected) || 0, Number(prev.stats?.collected) || 0),
-        validated: Math.max(Number(next.stats?.validated) || 0, Number(prev.stats?.validated) || 0),
-        ignored: Math.max(Number(next.stats?.ignored) || 0, Number(prev.stats?.ignored) || 0),
-      },
+      // Runtime state (last check, logs, counters) is owned by the poller: the stored values
+      // win over the copy the browser sends back, which may be stale.
+      lastCheckedAt: prev.lastCheckedAt || "",
+      logs: Array.isArray(prev.logs) ? prev.logs : [],
+      stats: prev.stats,
       // Keep stored password only when the IMAP login did not change.
       password: keepPassword || "",
       ...keepStoredApiSecrets(next, prev),
@@ -1356,8 +1358,11 @@ router.put(
         };
       }
       const normalized = normalizeTicketAutomationConfig(payload);
+      // Only agents who manage tickets edit collectors; an absent list leaves them as they are.
+      const updateCollectors = canManage && Array.isArray(payload?.mailCollectors);
+      const incomingCollectors = normalized.mailCollectors;
       normalized.mailCollectors = mergeMailCollectorsPreservingRuntime(
-        normalized.mailCollectors,
+        incomingCollectors,
         current.mailCollectors,
       );
       try {
@@ -1375,10 +1380,19 @@ router.put(
         exclusionRules: normalized.exclusionRules,
         autoReplyRules: normalized.autoReplyRules,
         autoReplyTemplate: normalized.autoReplyTemplate,
-        mailCollectors: normalized.mailCollectors,
+        // Collectors are written below under a row lock, merged with the latest stored state.
         mailCollectSettings: normalized.mailCollectSettings,
         notificationSettings: normalizeNotificationSettings(normalized.notificationSettings),
       });
+      if (updateCollectors) {
+        normalized.mailCollectors = await updateMailCollectorsLocked((stored) =>
+          mergeMailCollectorsPreservingRuntime(incomingCollectors, stored),
+        );
+      } else {
+        normalized.mailCollectors = (
+          Array.isArray(current.mailCollectors) ? current.mailCollectors : []
+        ).map(normalizeMailCollector);
+      }
       return res.json(await maskConfigForUser(normalized, req.user));
     } catch (err) {
       console.error("PUT /tickets/automation-config:", err);
@@ -5928,6 +5942,13 @@ router.patch(
           [commentId, id, idsToDelete],
         );
       }
+      if (
+        content !== String(existing.content || "").trim() ||
+        nextIsInternal !== Boolean(existing.is_internal) ||
+        idsToDelete.length > 0
+      ) {
+        await recordTicketCommentRevision(existing, { editedByUserId: userId });
+      }
       const updateResult = await pool.query(
         `UPDATE v_b_ticket_comments
          SET content = $1, is_internal = $2, updated_at = NOW()
@@ -5955,6 +5976,29 @@ router.patch(
       console.error("Error updating de commentaire ticket:", err);
       res.status(500).json({
         error: "Error updating comment",
+      });
+    }
+  },
+);
+router.get(
+  "/:id/comments/:commentId/revisions",
+  verifyJWT,
+  [param("id").isUUID(), param("commentId").isUUID()],
+  async (req, res) => {
+    const validationResponse = validationErrorOrNull(req, res);
+    if (validationResponse) return;
+    try {
+      const history = await listTicketCommentRevisions(req.params.id, req.params.commentId);
+      if (!history) {
+        return res.status(404).json({
+          error: "Comment not found",
+        });
+      }
+      res.json(history);
+    } catch (err) {
+      console.error("Error fetching ticket comment revisions:", err);
+      res.status(500).json({
+        error: "Error retrieving message history",
       });
     }
   },

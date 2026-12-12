@@ -1,39 +1,103 @@
 .editor {
-  display: grid;
-  gap: 1rem;
-}
-
-.currentRow {
   display: flex;
   align-items: center;
-  gap: 1rem;
+  gap: 1.25rem;
 }
 
-.currentMeta {
+.body {
   display: grid;
-  gap: 0.2rem;
+  gap: 0.6rem;
+  min-width: 0;
+  flex: 1;
+}
+
+.uploadInput {
+  display: none;
+}
+
+/* Avatar cliquable : survol / focus / dépôt => calque caméra */
+.avatarButton {
+  position: relative;
+  flex-shrink: 0;
+  padding: 0;
+  border: none;
+  border-radius: 999px;
+  background: transparent;
+  cursor: pointer;
+  outline: none;
+  box-shadow: 0 0 0 3px var(--msp-surface, #fff), 0 0 0 4px var(--msp-border, #e2e8f0);
+  transition: box-shadow 0.15s;
+}
+
+.avatarButton:hover:not(:disabled),
+.avatarButton:focus-visible,
+.avatarButtonDrag {
+  box-shadow: 0 0 0 3px var(--msp-surface, #fff), 0 0 0 5px var(--msp-accent, #2b5fab);
+}
+
+.avatarButton:disabled {
+  cursor: progress;
+}
+
+.avatar {
+  display: flex;
+}
+
+.avatarOverlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  background: rgb(15 28 46 / 0.5);
+  color: #fff;
+  font-size: 1.5rem;
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+
+.avatarButton:hover .avatarOverlay,
+.avatarButton:focus-visible .avatarOverlay,
+.avatarButtonDrag .avatarOverlay,
+.avatarButtonBusy .avatarOverlay {
+  opacity: 1;
+}
+
+.spin {
+  animation: avatarEditorSpin 0.8s linear infinite;
+}
+
+@keyframes avatarEditorSpin {
+  to {
+    transform: rotate(360deg);
+  }
 }
 
 .currentLabel {
-  font-size: 0.82rem;
-  color: var(--msp-muted, #64748b);
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--msp-text, #1e293b);
 }
 
 .currentHint {
-  font-size: 0.78rem;
-  color: var(--msp-muted-light, #8b9bb5);
+  font-size: 0.76rem;
+  color: var(--msp-muted, #64748b);
+  line-height: 1.35;
 }
 
-.presetGrid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(56px, 1fr));
-  gap: 0.55rem;
+.presetRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
 }
 
 .presetBtn {
+  display: inline-flex;
   border: 2px solid transparent;
   border-radius: 999px;
-  padding: 2px;
+  padding: 1px;
   background: transparent;
   cursor: pointer;
   transition:
@@ -41,51 +105,51 @@
     transform 0.15s;
 }
 
-.presetBtn:hover {
+.presetBtn:hover:not(:disabled) {
   transform: translateY(-1px);
+}
+
+.presetBtn:focus-visible {
+  outline: none;
+  border-color: var(--msp-accent, #2b5fab);
 }
 
 .presetBtnActive {
   border-color: var(--msp-accent, #2b5fab);
 }
 
-.uploadRow {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.6rem;
-  align-items: center;
-}
-
-.uploadInput {
-  display: none;
-}
-
-.uploadBtn,
 .clearBtn {
   display: inline-flex;
   align-items: center;
-  gap: 0.35rem;
-  border: 1px solid var(--msp-border, #e2e8f0);
-  border-radius: 8px;
-  background: var(--msp-surface, #fff);
-  color: var(--msp-text, #1e293b);
-  padding: 0.45rem 0.75rem;
-  font-size: 0.84rem;
+  gap: 0.25rem;
+  margin-left: 0.35rem;
+  border: none;
+  background: transparent;
+  padding: 0.3rem 0.4rem;
+  border-radius: 6px;
+  font-size: 0.78rem;
+  color: var(--msp-muted, #64748b);
   cursor: pointer;
 }
 
-.uploadBtn:hover,
-.clearBtn:hover {
-  border-color: var(--msp-accent, #2b5fab);
-  color: var(--msp-accent, #2b5fab);
-}
-
-.clearBtn {
+.clearBtn:hover:not(:disabled) {
   color: light-dark(#b91c1c, color-mix(in srgb, #b91c1c 30%, var(--msp-text)));
-  border-color: #fecaca;
+  background: color-mix(in srgb, #b91c1c 8%, transparent);
 }
 
-.clearBtn:hover {
-  color: light-dark(#991b1b, color-mix(in srgb, #991b1b 30%, var(--msp-text)));
-  border-color: #fca5a5;
+@media (max-width: 560px) {
+  .editor {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .avatarButton,
+  .avatarOverlay,
+  .presetBtn,
+  .spin {
+    animation: none !important;
+    transition: none !important;
+  }
 }

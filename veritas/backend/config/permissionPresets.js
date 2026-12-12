@@ -37,15 +37,16 @@ function readerKeys() {
       g.group !== "admin_panel" &&
       isViewAction(a) &&
       g.group !== "vault" &&
-      g.group !== "tabs" &&
-      g.group !== "knowledge_base",
+      g.group !== "tabs",
   );
 }
 
 function collaboratorKeys() {
   const set = keysWhere((g, a) => {
     if (g.adminOnly || g.group === "admin_panel") return false;
-    if (g.group === "vault" || g.group === "tabs" || g.group === "knowledge_base") return false;
+    if (g.group === "vault" || g.group === "tabs") return false;
+    // Collaborative knowledge base: everyone who works may write, only supervisors delete.
+    if (g.group === "knowledge_base") return a.action !== "delete";
     if (["view", "create", "edit", "export"].includes(a.action)) return true;
     if (
       DETAIL_WORK_GROUPS.has(g.group) &&
@@ -89,7 +90,8 @@ function collaboratorKeys() {
 function agentKeys() {
   const set = keysWhere((g, a) => {
     if (g.adminOnly || g.group === "admin_panel") return false;
-    if (g.group === "tabs" || g.group === "knowledge_base") return false;
+    if (g.group === "tabs") return false;
+    if (g.group === "knowledge_base") return a.action !== "delete";
     if (a.action === "manage" && g.group === "tickets") return false;
     if (["all_customer_feedback", "random_mode"].includes(a.action)) return false;
     if (a.action === "credits") return false;
@@ -114,6 +116,7 @@ function supervisorKeys() {
   set.add("sales.manage_views");
   set.add("clients_detail.credits");
   set.add("tabs.open_restricted");
+  set.add("knowledge_base.delete");
   return enforcePermissionDependencies(set);
 }
 

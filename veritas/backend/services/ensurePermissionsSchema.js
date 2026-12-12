@@ -121,6 +121,44 @@ async function migrateToBoundedRights(client) {
     [BOUNDED_RIGHTS_MARKER],
   );
 }
+const KB_PRESETS_MARKER = "permissions_knowledge_base_presets_v1";
+/**
+ * One-shot: the standard profiles (Lecture, Collaborateur, Agent, Superviseur) had no access
+ * to the knowledge base. Now that it is collaborative, add once the rights their preset gives
+ * (view, plus create/edit, plus delete for supervisors) and the page access. Nothing is removed,
+ * and later admin edits are kept since the marker prevents a second run.
+ */
+async function migrateKnowledgeBasePresets(client) {
+  if (!(await tableExists(client, "v_b_settings"))) return;
+  const done = await client.query(`SELECT 1 FROM v_b_settings WHERE key = $1`, [KB_PRESETS_MARKER]);
+  if (done.rowCount > 0) return;
+  const { rows } = await client.query(`SELECT name FROM v_b_users_profiles`);
+  for (const { name } of rows) {
+    if (isAdminLevelProfile(name)) continue;
+    const kbKeys = [...(getPresetForProfile(name) || [])].filter((k) =>
+      k.startsWith("knowledge_base."),
+    );
+    if (kbKeys.length === 0) continue;
+    await client.query(
+      `UPDATE v_b_users_profiles SET knowledge_base_enabled = TRUE WHERE name = $1`,
+      [name],
+    );
+    await client.query(
+      `UPDATE v_b_profile_permissions SET allowed = TRUE
+        WHERE profile_name = $1 AND permission_key = ANY($2::text[])`,
+      [name, kbKeys],
+    );
+    console.log(
+      `[permissions] Profile "${name}" given knowledge base access (${kbKeys.join(", ")}).`,
+    );
+  }
+  await client.query(
+    `INSERT INTO v_b_settings (key, value, section, label)
+     VALUES ($1, '1', 'system', 'Knowledge base rights for standard profiles')
+     ON CONFLICT (key) DO NOTHING`,
+    [KB_PRESETS_MARKER],
+  );
+}
 export async function ensurePermissionsSchema() {
   if (!(await canRunAutoSchemaMigrations())) return;
   const client = await pool.connect();
@@ -153,6 +191,7 @@ export async function ensurePermissionsSchema() {
     }
     ensuredCatalogSize = ALL_PERMISSION_KEYS.length;
     await migrateToBoundedRights(client);
+    await migrateKnowledgeBasePresets(client);
   } catch (err) {
     console.error("[permissions] Automatic migration failed:", err.message);
   } finally {

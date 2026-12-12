@@ -28,6 +28,8 @@ import {
   setImpersonatorCookie,
   setSessionCookie,
   signSessionToken,
+  sessionAuthTime,
+  sessionMaxLifetimeMs,
 } from "../../utils/authSession.js";
 import { isSuperAdminPresetProfile } from "../../config/permissionPresets.js";
 import {
@@ -375,36 +377,55 @@ router.post("/activate-portal", resetPasswordRateLimit, async (req, res) => {
   }
 });
 router.post("/refresh", verifyJWT, async (req, res) => {
+  const endSession = (error) => {
+    clearSessionCookie(req, res);
+    clearImpersonatorCookie(req, res);
+    return res.status(401).json({ error });
+  };
   try {
     const { rows } = await pool.query(
-      `SELECT id, email, role, profile, client_id, COALESCE(is_active, true) AS is_active
+      `SELECT id, email, role, profile, client_id, COALESCE(is_active, true) AS is_active,
+              sessions_valid_after
        FROM v_b_users WHERE id = $1`,
       [req.user.id],
     );
     const user = rows[0];
-    if (!user || user.is_active === false) {
-      clearSessionCookie(req, res);
-      clearImpersonatorCookie(req, res);
-      return res.status(401).json({
-        error: "Invalid Session.",
-      });
+    if (!user || user.is_active === false) return endSession("Invalid Session.");
+    const authTime = sessionAuthTime(req.user);
+    // Sliding refresh is bounded: past the maximum lifetime the user signs in again.
+    if (Date.now() - authTime * 1000 > sessionMaxLifetimeMs()) {
+      return endSession("Session expired, please sign in again");
+    }
+    // A password change ends the sessions opened before it.
+    const validAfter = user.sessions_valid_after ? new Date(user.sessions_valid_after) : null;
+    if (validAfter && authTime < Math.floor(validAfter.getTime() / 1000)) {
+      return endSession("Session expired, please sign in again");
     }
     let token;
     if (isImpersonationPayload(req.user) && req.cookies?.impersonator_token) {
-      const impersonator = {
-        id: req.user.impersonated_by,
-        email: req.user.impersonated_by_email,
-      };
-      if (
+      // The impersonator must still be allowed to impersonate.
+      const { rows: actorRows } = await pool.query(
+        `SELECT id, email, role, profile, COALESCE(is_active, true) AS is_active
+         FROM v_b_users WHERE id = $1`,
+        [req.user.impersonated_by],
+      );
+      const actor = actorRows[0];
+      const isAgentImpersonation =
         req.user.purpose === "agent_impersonation" ||
-        String(user.role || "").toLowerCase() !== "client"
-      ) {
-        token = signSessionToken(buildImpersonationAgentPayload(user, impersonator));
-      } else {
-        token = signSessionToken(buildImpersonationClientPayload(user, impersonator));
-      }
+        String(user.role || "").toLowerCase() !== "client";
+      const actorAllowed =
+        actor &&
+        actor.is_active !== false &&
+        String(actor.role || "").toLowerCase() !== "client" &&
+        (!isAgentImpersonation || isSuperAdminPresetProfile(actor.profile));
+      if (!actorAllowed) return endSession("Impersonation ended.");
+      const impersonator = { id: actor.id, email: actor.email };
+      const payload = isAgentImpersonation
+        ? buildImpersonationAgentPayload(user, impersonator)
+        : buildImpersonationClientPayload(user, impersonator);
+      token = signSessionToken({ ...payload, auth_time: authTime });
     } else {
-      token = signSessionToken(buildSessionPayload(user));
+      token = signSessionToken({ ...buildSessionPayload(user), auth_time: authTime });
     }
     setSessionCookie(req, res, token);
     return res.status(204).send();
@@ -533,7 +554,11 @@ router.post("/impersonate/stop", verifyJWT, async (req, res) => {
         error: "Agent session expired. Sign in again.",
       });
     }
-    const token = signSessionToken(buildSessionPayload(agent));
+    // Back to the agent's own session: keep its original sign-in time.
+    const token = signSessionToken({
+      ...buildSessionPayload(agent),
+      auth_time: sessionAuthTime(decoded),
+    });
     setSessionCookie(req, res, token);
     clearImpersonatorCookie(req, res);
     res.json({

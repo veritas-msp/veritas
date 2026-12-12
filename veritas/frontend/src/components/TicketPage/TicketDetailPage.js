@@ -26,6 +26,7 @@ import TicketResolveModal from "./TicketResolveModal";
 import TicketReopenModal from "./TicketReopenModal";
 import TicketConfirmModal from "./TicketConfirmModal";
 import TicketImageLightbox from "./TicketImageLightbox";
+import TicketCommentHistoryModal, { getCommentEditedLabel } from "./TicketCommentHistoryModal";
 import TicketInsertLinkModal, {
   captureEditorSelection,
   insertLinkHtml,
@@ -1705,6 +1706,8 @@ export default function TicketDetailPage({ onNavigate, ticketData, onTicketNavFa
   const [showTimelineScrollTop, setShowTimelineScrollTop] = useState(false);
   const [justSentCommentIds, setJustSentCommentIds] = useState([]);
   const [metaOpenCommentKey, setMetaOpenCommentKey] = useState(null);
+  const [historyCommentId, setHistoryCommentId] = useState(null);
+  const closeCommentHistory = useCallback(() => setHistoryCommentId(null), []);
   const justSentTimersRef = useRef(new Map());
   const toggleCommentMeta = useCallback((event) => {
     const key = event?.currentTarget?.dataset?.metaKey;
@@ -7405,14 +7408,25 @@ export default function TicketDetailPage({ onNavigate, ticketData, onTicketNavFa
                                     <span className={styles.commentMetaSep} aria-hidden>
                                       ·
                                     </span>
-                                    <span className={styles.commentMetaTime}>
+                                    <time
+                                      className={styles.commentMetaTime}
+                                      dateTime={comment.created_at || undefined}
+                                    >
                                       {copy.formatDateTime(comment.created_at)}
-                                      {isCommentEdited(comment) ? (
-                                        <span className={styles.commentEditedMark}>
-                                          {copy.comment.editedMark}
-                                        </span>
-                                      ) : null}
-                                    </span>
+                                    </time>
+                                    {isCommentEdited(comment) ? (
+                                      <SmartTooltip content={copy.comment.historyOpenTitle}>
+                                        <button
+                                          type="button"
+                                          className={styles.commentEditedBtn}
+                                          onClick={() => setHistoryCommentId(comment.id)}
+                                          aria-label={`${getCommentEditedLabel(comment, copy)} – ${copy.comment.historyOpenTitle}`}
+                                        >
+                                          <Icon icon="mdi:history" aria-hidden />
+                                          {getCommentEditedLabel(comment, copy)}
+                                        </button>
+                                      </SmartTooltip>
+                                    ) : null}
                                     {comment.is_internal ? (
                                       <span
                                         className={styles.commentInternal}
@@ -9958,6 +9972,13 @@ export default function TicketDetailPage({ onNavigate, ticketData, onTicketNavFa
         alt={imageLightbox?.alt || ""}
         onClose={closeImageLightbox}
         closeAria={copy.comment?.lightboxCloseAria || "Fermer"}
+      />
+      <TicketCommentHistoryModal
+        open={Boolean(historyCommentId)}
+        ticketId={ticketId}
+        commentId={historyCommentId}
+        copy={copy}
+        onClose={closeCommentHistory}
       />
     </div>
   );

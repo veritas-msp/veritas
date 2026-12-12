@@ -7,6 +7,7 @@ import {
 import {
   loadMailCollectSettingsRaw,
   loadMailCollectorsRaw,
+  migrateMailCollectorSecretsAtRest,
 } from "./ticketAutomationConfigStore.js";
 import { normalizeMailCollectSettings } from "./mailCollectSettings.js";
 import { purgeQuarantine } from "./mailScreening.js";
@@ -34,6 +35,23 @@ let firstRunTimer = null;
 let tickInFlight = false;
 let setupSkipLogged = false;
 let tickCount = 0;
+let secretsMigrated = false;
+
+/** Once per process: encrypt collector secrets still stored in plain text (idempotent). */
+async function migrateSecretsOnce() {
+  if (secretsMigrated) return;
+  try {
+    if (await migrateMailCollectorSecretsAtRest()) {
+      console.log("[mail-collector-poller] Collector secrets encrypted at rest.");
+    }
+    secretsMigrated = true;
+  } catch (err) {
+    console.warn(
+      "[mail-collector-poller] Secret encryption migration failed:",
+      err?.message || err,
+    );
+  }
+}
 
 export async function pollAllMailCollectors() {
   if (!String(process.env.DATABASE_URL || "").trim()) return;
@@ -46,6 +64,7 @@ export async function pollAllMailCollectors() {
     return;
   }
   setupSkipLogged = false;
+  await migrateSecretsOnce();
   await purgeOldQuarantine().catch((err) =>
     console.warn("[mail-collector-poller] Quarantine purge failed:", err?.message || err),
   );

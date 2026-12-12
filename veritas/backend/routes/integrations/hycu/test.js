@@ -1,5 +1,6 @@
 import express from "express";
 import verifyJWT from "../../../middleware/auth.js";
+import { restoreMaskedSecrets } from "../../../utils/settingsHelper.js";
 import {
   authenticateHycu,
   getHycuCredentialsFromRequest,
@@ -11,6 +12,12 @@ const router = express.Router();
 
 router.post("/test", verifyJWT, async (req, res) => {
   try {
+    await restoreMaskedSecrets(req.body, {
+      HYCU_API_KEY: "HYCU_API_KEY",
+      apiKey: "HYCU_API_KEY",
+      HYCU_PASSWORD: "HYCU_PASSWORD",
+      password: "HYCU_PASSWORD",
+    });
     const fromBody = getHycuCredentialsFromRequest(req);
     const hasBodyCreds =
       Boolean(fromBody.apiUrl) &&

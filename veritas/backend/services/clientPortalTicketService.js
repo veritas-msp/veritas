@@ -29,6 +29,7 @@ import { isCommunity } from "../utils/edition.js";
 import { SUPPORT_TICKET_SQL, SUPPORT_TICKET_SQL_PLAIN } from "../utils/ticketEditionGuard.js";
 import { isPortalSupervisor, normalizePortalTicketRole } from "../utils/portalTicketRole.js";
 import { ensurePortalTicketRoleSchema } from "./ensurePortalTicketRoleSchema.js";
+import { recordTicketCommentRevision } from "./ticketCommentRevisions.js";
 import {
   applyFormTicketTargets,
   loadFormFieldMetaByKey,
@@ -1172,6 +1173,9 @@ export async function updatePortalTicketComment({
   if (trimmed && isSystemComment(trimmed)) {
     const err = new Error("INVALID_CONTENT");
     throw err;
+  }
+  if (trimmed !== String(existing.content || "").trim()) {
+    await recordTicketCommentRevision(existing, { editedByUserId: userId });
   }
   const updateResult = await pool.query(
     `UPDATE v_b_ticket_comments

@@ -2,7 +2,7 @@ import express from "express";
 import { pool } from "../../database/db.js";
 import verifyJWT from "../../middleware/auth.js";
 import crypto from "crypto";
-import { getSettingsMap } from "../../utils/settingsHelper.js";
+import { getSettingsMap, restoreMaskedSecrets } from "../../utils/settingsHelper.js";
 const router = express.Router();
 router.use(verifyJWT);
 async function getOvhSettings() {
@@ -22,6 +22,12 @@ async function getOvhSettings() {
   }
 }
 async function getOvhCredentialsFromRequest(req) {
+  await restoreMaskedSecrets(req.body, {
+    OVH_APPLICATION_SECRET: "OVH_APPLICATION_SECRET",
+    applicationSecret: "OVH_APPLICATION_SECRET",
+    OVH_CONSUMER_KEY: "OVH_CONSUMER_KEY",
+    consumerKey: "OVH_CONSUMER_KEY",
+  });
   const bodyKey = (req.body?.OVH_APPLICATION_KEY || req.body?.applicationKey || "").trim();
   const bodySecret = (req.body?.OVH_APPLICATION_SECRET || req.body?.applicationSecret || "").trim();
   const bodyConsumer = (req.body?.OVH_CONSUMER_KEY || req.body?.consumerKey || "").trim();

@@ -1,5 +1,6 @@
 import { ensureProfilesSchema } from "./ensureProfilesSchema.js";
 import { ensureUserProfilesSchema } from "./ensureUserProfilesSchema.js";
+import { ensureSessionRevocationSchema } from "./ensureSessionRevocationSchema.js";
 import { ensureTeamsSchema } from "./ensureTeamsSchema.js";
 import { ensureSslSchema } from "./ensureSslSchema.js";
 import { ensureTicketViewsSchema } from "./ensureTicketViewsSchema.js";
@@ -8,6 +9,7 @@ import { ensureUserNotificationsSchema } from "./ensureUserNotificationsSchema.j
 import { ensureTicketEmailThreadSchema } from "./ensureTicketEmailThreadSchema.js";
 import { ensureTicketSideConversationsSchema } from "./ensureTicketSideConversationsSchema.js";
 import { ensureTicketCommentUpdatedAtSchema } from "./ensureTicketCommentUpdatedAtSchema.js";
+import { ensureTicketCommentRevisionsSchema } from "./ensureTicketCommentRevisionsSchema.js";
 import { ensureMailCollectSettingsSchema } from "./ensureMailCollectSettingsSchema.js";
 import { ensureIntegrationTenantsSchema } from "./ensureIntegrationTenantsSchema.js";
 import { ensureClientVaultSecretsSchema } from "./ensureClientVaultSecretsSchema.js";
@@ -38,6 +40,7 @@ import { runIncrementalAvrilMigrations } from "../utils/incrementalAvrilMigratio
 export async function runPostSetupSchemaMigrations() {
   await ensureProfilesSchema();
   await ensureUserProfilesSchema();
+  await ensureSessionRevocationSchema();
   await ensurePermissionsSchema();
   await ensureTeamsSchema();
   await ensureSslSchema();
@@ -50,6 +53,7 @@ export async function runPostSetupSchemaMigrations() {
   await ensureTicketEmailThreadSchema();
   await ensureTicketSideConversationsSchema();
   await ensureTicketCommentUpdatedAtSchema();
+  await ensureTicketCommentRevisionsSchema();
   await ensureMailCollectSettingsSchema();
   await ensureIntegrationTenantsSchema();
   await ensureClientVaultSecretsSchema();

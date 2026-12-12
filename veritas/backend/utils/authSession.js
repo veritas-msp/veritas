@@ -12,8 +12,34 @@ export function cookieOptions(req) {
     maxAge: SESSION_MAX_AGE_MS,
   };
 }
+/**
+ * A session can be refreshed for at most this long after the login that opened it; the
+ * user then signs in again. Override with SESSION_MAX_LIFETIME_HOURS (default 7 days).
+ */
+const DEFAULT_SESSION_MAX_LIFETIME_HOURS = 7 * 24;
+export function sessionMaxLifetimeMs() {
+  const hours = Number(process.env.SESSION_MAX_LIFETIME_HOURS);
+  const value = Number.isFinite(hours) && hours > 0 ? hours : DEFAULT_SESSION_MAX_LIFETIME_HOURS;
+  return value * 60 * 60 * 1000;
+}
+/** When the session behind this token was opened (seconds since epoch). */
+export function sessionAuthTime(user) {
+  const authTime = Number(user?.auth_time);
+  if (Number.isFinite(authTime) && authTime > 0) return authTime;
+  // Tokens issued before auth_time existed: count from their own issue time.
+  const issuedAt = Number(user?.iat);
+  return Number.isFinite(issuedAt) && issuedAt > 0 ? issuedAt : Math.floor(Date.now() / 1000);
+}
+/**
+ * Signs a session token. auth_time (when the user actually signed in) is set on new
+ * sessions and must be carried over by /refresh so that it never moves forward.
+ */
 export function signSessionToken(payload, expiresIn = SESSION_JWT_EXPIRES_IN) {
-  return jwt.sign(payload, getJwtSecret(), {
+  const claims = { ...payload };
+  delete claims.iat;
+  delete claims.exp;
+  if (!claims.auth_time) claims.auth_time = Math.floor(Date.now() / 1000);
+  return jwt.sign(claims, getJwtSecret(), {
     expiresIn,
     algorithm: "HS256",
   });
