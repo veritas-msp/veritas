@@ -393,9 +393,15 @@ async function reconcileAlerts(cluster, desired) {
   const { areMonitoringAlertsEnabled, getEquipmentAlertSettings } =
     await import("../../../utils/equipmentMonitoringAlerts.js");
 
+  const { getSupervisionAlertRules, isSupervisionFamilyMonitored } =
+    await import("../../../utils/supervisionAlertRules.js");
+
   let wanted = desired;
   const policy = await getClientMonitoringAlertPolicy(cluster.clientId).catch(() => null);
   if (policy && isClientMonitoringAlertsSuspended(policy)) wanted = [];
+  // Serveurs non surveillés (Règles d'alerte) : rien à ouvrir, les alertes ouvertes se résolvent.
+  const rules = await getSupervisionAlertRules().catch(() => null);
+  if (rules && !isSupervisionFamilyMonitored(FAMILY, rules)) wanted = [];
   if (wanted.length) {
     const muted = new Set();
     for (const equipmentId of new Set(wanted.map((a) => a.equipmentId))) {

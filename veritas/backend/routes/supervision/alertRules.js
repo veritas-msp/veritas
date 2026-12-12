@@ -5,10 +5,34 @@ import {
   buildDefaultSupervisionAlertRules,
   getSupervisionAlertRules,
   getSupervisionAlertRulesPayload,
+  listUnmonitoredSupervisionFamilies,
   saveSupervisionAlertRules,
 } from "../../utils/supervisionAlertRules.js";
+import { pool } from "../../database/db.js";
+import { autoResolveSupervisionAlertsByQueueItemIds } from "../../utils/supervisionAlerts.js";
 import { reconcileEquipmentLifecycleSupervisionAlerts } from "../../utils/equipmentLifecycleSupervisionReconcile.js";
 const router = express.Router();
+
+/**
+ * Type de matériel qu'on ne surveille plus : ses alertes ouvertes se ferment tout de suite,
+ * quelle que soit leur source (sans attendre la prochaine synchro de chaque outil).
+ */
+async function resolveAlertsOfUnmonitoredFamilies(rules) {
+  const families = listUnmonitoredSupervisionFamilies(rules);
+  if (!families.length) return 0;
+  const { rows } = await pool.query(
+    `SELECT queue_item_id FROM v_b_supervision_alerts
+      WHERE status = ANY($1::text[])
+        AND deleted_at IS NULL
+        AND LOWER(COALESCE(meta->>'family', '')) = ANY($2::text[])`,
+    [["open", "acked", "linked"], families],
+  );
+  if (!rows.length) return 0;
+  return autoResolveSupervisionAlertsByQueueItemIds(
+    rows.map((row) => row.queue_item_id),
+    { reason: "family_unmonitored", immediate: true },
+  );
+}
 router.get(
   "/",
   verifyJWT,
@@ -40,6 +64,9 @@ router.put(
         });
       }
       const saved = await saveSupervisionAlertRules(incoming);
+      resolveAlertsOfUnmonitoredFamilies(saved).catch((err) => {
+        console.warn("[supervision-alert-rules] unmonitored families:", err?.message || err);
+      });
       reconcileEquipmentLifecycleSupervisionAlerts({ force: true }).catch((err) => {
         console.warn(
           "[supervision-alert-rules] lifecycle reconcile after save:",

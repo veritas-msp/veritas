@@ -1,5 +1,5 @@
 import { Icon } from "@iconify/react";
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 
 import { interpolate } from "../../i18n/translate";
 import {
@@ -11,6 +11,7 @@ import {
 import { isHandledBy } from "./supervisionViews";
 import SupervisionAlertMetrics from "./SupervisionAlertMetrics";
 import SupervisionAlertSparkline from "./SupervisionAlertSparkline";
+import SupervisionAlertHistorySection from "./SupervisionAlertHistorySection";
 import { alertLifecycle } from "./SupervisionInterventionSection";
 import styles from "./SupervisionAlertDetailPanel.module.css";
 
@@ -48,12 +49,16 @@ export default function SupervisionAlertDetailPanel({
   localeTag,
   currentUserId,
   history = [],
+  /** Doublons rattachés à cette alerte (même sujet signalé par Veritas). */
+  mergedAlerts = [],
   busy = false,
   resyncBusy = false,
   handlers = {},
   onClose,
 }) {
   const d = n2.detail || {};
+  // « Historique de cette alerte » s'ouvre ici, dans le volet, sans quitter la file.
+  const [historyOpen, setHistoryOpen] = useState(false);
   const previous = useMemo(() => {
     const equipmentId = item?.equipmentId || item?.alertState?.equipmentId;
     if (!equipmentId) return [];
@@ -201,20 +206,33 @@ export default function SupervisionAlertDetailPanel({
         <section className={styles.section}>
           <h3>{d.actions}</h3>
           <div className={styles.actions}>
-            {actionEntries.map((entry) => (
-              <button
-                key={entry.key}
-                type="button"
-                className={`${styles.action} ${entry.danger ? styles.actionDanger : ""}`}
-                disabled={entry.disabled}
-                onClick={entry.onClick}
-              >
-                <Icon icon={entry.icon} aria-hidden />
-                {entry.label}
-              </button>
-            ))}
+            {actionEntries.map((entry) => {
+              const isHistory = entry.key === "history";
+              return (
+                <button
+                  key={entry.key}
+                  type="button"
+                  className={`${styles.action} ${entry.danger ? styles.actionDanger : ""} ${isHistory && historyOpen ? styles.actionActive : ""}`}
+                  disabled={entry.disabled}
+                  aria-pressed={isHistory ? historyOpen : undefined}
+                  onClick={isHistory ? () => setHistoryOpen((open) => !open) : entry.onClick}
+                >
+                  <Icon icon={entry.icon} aria-hidden />
+                  {entry.label}
+                </button>
+              );
+            })}
           </div>
         </section>
+      ) : null}
+
+      {historyOpen ? (
+        <SupervisionAlertHistorySection
+          item={item}
+          d={d}
+          localeTag={localeTag}
+          onOpenFullHistory={() => handlers.onOpenHistory?.(item.title || "")}
+        />
       ) : null}
 
       {item.pluginOutput ? (
@@ -240,6 +258,21 @@ export default function SupervisionAlertDetailPanel({
             label={item.title}
             fallback={<p className={styles.muted}>{d.noMetrics}</p>}
           />
+        </section>
+      ) : null}
+
+      {mergedAlerts.length ? (
+        <section className={styles.section}>
+          <h3>{d.duplicates}</h3>
+          <p className={styles.muted}>{d.duplicatesHint}</p>
+          <ul className={styles.previous}>
+            {mergedAlerts.map((child) => (
+              <li key={child.id}>
+                <span className={`${styles.dot} ${severityClass(child.severity)}`} aria-hidden />
+                <span className={styles.previousTitle}>{child.title}</span>
+              </li>
+            ))}
+          </ul>
         </section>
       ) : null}
 

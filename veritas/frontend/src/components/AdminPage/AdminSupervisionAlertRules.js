@@ -11,7 +11,9 @@ import {
 } from "../../hooks/useSupervisionAlertRules";
 import {
   SUPERVISION_FAMILIES,
+  isFamilyMonitored,
   normalizeRulesTree,
+  setFamilyMonitored,
 } from "../EquipementPage/supervisionAlertRulesConfig";
 import { getSupervisionAlertRulesCopy } from "../EquipementPage/supervisionAlertRulesPanelI18n";
 import {
@@ -39,6 +41,11 @@ const COPY = {
     saving: "Enregistrement…",
     saved: "Règles enregistrées",
     unsaved: "Modifications non enregistrées",
+    familiesTitle: "Types de matériel surveillés",
+    familiesHint:
+      "Coupez un type pour ne plus recevoir aucune de ses alertes, quelle que soit la source (Checkmk, intégrations, échéances). Ses alertes ouvertes se ferment à l'enregistrement ; ses réglages ci-dessous sont gardés pour quand vous le rallumez.",
+    monitored: "Surveillé",
+    notMonitored: "Non surveillé",
     checkmkTitle: "Supervision Checkmk",
     checkmkHint:
       "Quels équipements créent des alertes. Les seuils (disque, CPU…) et les états se règlent dans Checkmk : Veritas suit Checkmk. Critique donne un ticket de priorité haute, warning un ticket normal.",
@@ -87,6 +94,11 @@ const COPY = {
     saving: "Saving…",
     saved: "Rules saved",
     unsaved: "Unsaved changes",
+    familiesTitle: "Monitored device types",
+    familiesHint:
+      "Turn a type off to stop all of its alerts, whatever the source (Checkmk, integrations, deadlines). Its open alerts close when you save; its settings below are kept for when you turn it back on.",
+    monitored: "Monitored",
+    notMonitored: "Not monitored",
     checkmkTitle: "Checkmk monitoring",
     checkmkHint:
       "Which devices raise alerts. Thresholds (disk, CPU…) and states are set in Checkmk: Veritas follows Checkmk. Critical gives a high priority ticket, warning a normal one.",
@@ -171,7 +183,14 @@ function NumberField({ value, unit, onChange, disabled, min, max }) {
  * Administration › Règles d'alerte, en 3 blocs simples (Checkmk, agents RMM, échéances).
  * Même stockage qu'avant : chaque réglage écrit les critères correspondants.
  */
-export default function AdminSupervisionAlertRules() {
+/** Sans la coque de l'administration : pour la fenêtre ouverte depuis le centre de supervision. */
+function EmbeddedShell({ loading, loadingMessage, children }) {
+  if (loading) return <p className={s.embeddedLoading}>{loadingMessage}</p>;
+  return <div className={s.embedded}>{children}</div>;
+}
+
+export default function AdminSupervisionAlertRules({ embedded = false, onSaved } = {}) {
+  const Shell = embedded ? EmbeddedShell : AdminPlatformShell;
   const locale = useAppLocale();
   const t = COPY[locale] || (String(locale).startsWith("fr") ? COPY.fr : COPY.en);
   const familyCopy = useMemo(() => getSupervisionAlertRulesCopy(locale), [locale]);
@@ -206,6 +225,7 @@ export default function AdminSupervisionAlertRules() {
       applyRules?.(saved);
       setDraft(saved);
       toast.success(t.saved);
+      onSaved?.(saved);
     } catch (err) {
       toast.error(err?.message || "Error");
     } finally {
@@ -220,7 +240,7 @@ export default function AdminSupervisionAlertRules() {
   );
 
   return (
-    <AdminPlatformShell loading={loading && !rules} loadingMessage={t.loading}>
+    <Shell loading={loading && !rules} loadingMessage={t.loading}>
       {dirty ? (
         <div className={s.unsavedBar} role="status">
           <Icon icon="mdi:circle-edit-outline" aria-hidden />
@@ -228,6 +248,37 @@ export default function AdminSupervisionAlertRules() {
           {saveButton}
         </div>
       ) : null}
+
+      <SettingsSection icon="mdi:devices" title={t.familiesTitle} description={t.familiesHint}>
+        <div className={s.familyGrid}>
+          {SUPERVISION_FAMILIES.map((family) => {
+            const on = isFamilyMonitored(draft, family.key);
+            return (
+              <label
+                key={family.key}
+                className={`${s.familyToggle} ${on ? "" : s.familyToggleOff}`}
+              >
+                <Icon
+                  icon={family.icon || "mdi:devices"}
+                  className={s.familyToggleIcon}
+                  aria-hidden
+                />
+                <span className={s.familyToggleText}>
+                  <span className={s.familyToggleLabel}>{familyLabel(family.key)}</span>
+                  <span className={s.familyToggleState}>{on ? t.monitored : t.notMonitored}</span>
+                </span>
+                <Switch
+                  checked={on}
+                  disabled={saving}
+                  onChange={(value) =>
+                    setDraft((prev) => setFamilyMonitored(prev, family.key, value))
+                  }
+                />
+              </label>
+            );
+          })}
+        </div>
+      </SettingsSection>
 
       <SettingsSection icon="mdi:radar" title={t.checkmkTitle} description={t.checkmkHint}>
         <div className={s.tableWrap}>
@@ -246,18 +297,22 @@ export default function AdminSupervisionAlertRules() {
             <tbody>
               {CHECKMK_FAMILIES.map((family) => {
                 const famIcon = SUPERVISION_FAMILIES.find((f) => f.key === family)?.icon;
-                const alertsOn = isAnyEnabled(draft, ["monitor_critical"], [family]);
+                const watched = isFamilyMonitored(draft, family);
+                const alertsOn = watched && isAnyEnabled(draft, ["monitor_critical"], [family]);
                 return (
                   <tr key={family} className={alertsOn ? "" : s.rowOff}>
-                    <td className={s.familyCell}>
-                      <Icon icon={famIcon || "mdi:devices"} aria-hidden />
-                      {familyLabel(family)}
+                    <td>
+                      <span className={s.familyCell}>
+                        <Icon icon={famIcon || "mdi:devices"} aria-hidden />
+                        {familyLabel(family)}
+                        {watched ? null : <span className={s.offTag}>{t.notMonitored}</span>}
+                      </span>
                     </td>
                     {CHECKMK_COLUMNS.map((col) => (
                       <td key={col} className={s.center}>
                         <Switch
-                          checked={isAnyEnabled(draft, [col], [family])}
-                          disabled={saving || (col !== "monitor_critical" && !alertsOn)}
+                          checked={watched && isAnyEnabled(draft, [col], [family])}
+                          disabled={saving || !watched || (col !== "monitor_critical" && !alertsOn)}
                           onChange={(on) =>
                             setDraft((prev) => setEnabled(prev, [col], on, [family]))
                           }
@@ -375,6 +430,6 @@ export default function AdminSupervisionAlertRules() {
           </label>
         </div>
       </SettingsSection>
-    </AdminPlatformShell>
+    </Shell>
   );
 }

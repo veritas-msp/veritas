@@ -488,6 +488,9 @@ function mergeStoredRules(stored) {
           : defaults[family.key][criterion.key];
       merged[family.key][criterion.key] = normalizeRuleValue(raw, criterion.key);
     }
+    // « Surveiller ce type de matériel » : coupé, la famille ne crée plus aucune alerte
+    // (toutes sources) ; ses règles détaillées gardent leur réglage pour la réactivation.
+    merged[family.key][FAMILY_MONITORED_KEY] = inputFamily[FAMILY_MONITORED_KEY] !== false;
   }
   return merged;
 }
@@ -497,7 +500,20 @@ export function getSupervisionCriterionRule(familyKey, criterionKey, rules) {
   const raw = rules?.[family]?.[criterion];
   return normalizeRuleValue(raw, criterion);
 }
+/** Clé réservée, dans chaque famille, de l'interrupteur « Surveiller ce type de matériel ». */
+export const FAMILY_MONITORED_KEY = "__monitored";
+export function isSupervisionFamilyMonitored(familyKey, rules) {
+  const family = String(familyKey || "").toLowerCase();
+  return rules?.[family]?.[FAMILY_MONITORED_KEY] !== false;
+}
+/** Familles dont la surveillance est coupée. */
+export function listUnmonitoredSupervisionFamilies(rules) {
+  return SUPERVISION_FAMILIES.map((f) => f.key).filter(
+    (key) => !isSupervisionFamilyMonitored(key, rules),
+  );
+}
 export function isSupervisionCriterionEnabled(familyKey, criterionKey, rules) {
+  if (!isSupervisionFamilyMonitored(familyKey, rules)) return false;
   return getSupervisionCriterionRule(familyKey, criterionKey, rules).enabled;
 }
 /**

@@ -459,8 +459,23 @@ export function normalizeRulesTree(
         criterion.key,
       );
     }
+    merged[familyKey][FAMILY_MONITORED_KEY] = inputFamily[FAMILY_MONITORED_KEY] !== false;
   }
   return merged;
+}
+
+/** Clé réservée de l'interrupteur « Surveiller ce type de matériel » (une par famille). */
+export const FAMILY_MONITORED_KEY = "__monitored";
+
+export function isFamilyMonitored(rules, familyKey) {
+  return rules?.[familyKey]?.[FAMILY_MONITORED_KEY] !== false;
+}
+
+export function setFamilyMonitored(rules, familyKey, monitored) {
+  return {
+    ...(rules || {}),
+    [familyKey]: { ...(rules?.[familyKey] || {}), [FAMILY_MONITORED_KEY]: Boolean(monitored) },
+  };
 }
 
 export function buildDefaultMonitoringAlertRules() {

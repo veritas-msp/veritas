@@ -5,6 +5,17 @@
  */
 export const PATCH_NOTES = [
   {
+    version: "2.1.10",
+    date: "2026-12-12",
+    highlights: [
+      "Règles d’alerte : nouvelle section « Types de matériel surveillés ». Un type coupé (par exemple Alimentation pour les onduleurs) ne crée plus aucune alerte, quelle que soit la source, et ses alertes ouvertes se ferment à l’enregistrement ; ses réglages sont gardés.",
+      "Doublons évités : quand un outil (Checkmk, intégrations) et Veritas signalent le même sujet sur un même périphérique (batterie, licence, garantie, disque, hors ligne, mises à jour), une seule alerte reste dans la file ; l’autre est rattachée et visible dans son volet.",
+      "Centre de supervision : « Règles d’alerte » s’ouvre dans une fenêtre, sans quitter les alertes.",
+      "« Historique de cette alerte » s’affiche dans le volet : journal de cette fois-ci et fois précédentes sur le périphérique. Le volet reste ouvert en revenant de l’historique complet.",
+      "Corrections : le lien vers les règles d’alerte n’ouvre plus les paramètres généraux, et les lignes du tableau Checkmk ne sont plus coupées.",
+    ],
+  },
+  {
     version: "2.1.9",
     date: "2026-12-12",
     highlights: [

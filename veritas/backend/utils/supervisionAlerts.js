@@ -1,4 +1,5 @@
 import { pool } from "../database/db.js";
+import { dedupeSupervisionAlertsForEquipment } from "./supervisionAlertDedup.js";
 import { listCheckmkHistoryItems } from "../routes/integrations/checkmk/equipmentMonitoringSync.js";
 import { ensureSupervisionAlertsSchema } from "../services/ensureSupervisionAlertsSchema.js";
 import { formatMonitorIssueLabel } from "./monitorIssueLabel.js";
@@ -829,6 +830,10 @@ export async function autoResolveSupervisionAlertsByQueueItemIds(
   if (resolvedRows.length) {
     noteTicketsOfResolvedAlerts(resolvedRows).catch(() => {});
     await onSupervisionAlertsClosed(resolvedRows).catch(() => {});
+    // Une alerte mesurée fermée libère les doublons de Veritas qui lui étaient rattachés.
+    await dedupeSupervisionAlertsForEquipment(resolvedRows.map((row) => row.equipment_id)).catch(
+      (err) => console.warn("[supervision-alerts] dedupe:", err?.message || err),
+    );
   }
   return resolved;
 }
@@ -1136,6 +1141,11 @@ export async function ensureSupervisionAlertsSeen(items = []) {
   }
 
   for (const row of recurringOnTicket) noteTicketOfRecurringAlert(row).catch(() => {});
+
+  // Même sujet remonté par un outil et par Veritas sur ce périphérique : une seule alerte.
+  await dedupeSupervisionAlertsForEquipment(normalized.map((item) => item.equipmentId)).catch(
+    (err) => console.warn("[supervision-alerts] dedupe:", err?.message || err),
+  );
 
   // Relecture complète (nom de l'entreprise joint, etc.) : la popup « Nouvelle alerte » des
   // écrans de supervision s'affiche avec ce qui arrive ici, avant tout rechargement.

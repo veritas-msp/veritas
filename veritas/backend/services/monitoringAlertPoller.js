@@ -9,6 +9,7 @@ import { getCheckmkMonitoringSettings } from "../utils/checkmkMonitoringSettings
 import { getLatestFinishedCheckmkSyncRun } from "../utils/checkmkSyncRuns.js";
 import { isCheckmkFleetSyncRunning, runCheckmkFleetSync } from "./checkmkFleetSync.js";
 import { closeObservedSupervisionAlerts } from "../utils/supervisionAlerts.js";
+import { dedupeAllSupervisionAlerts } from "../utils/supervisionAlertDedup.js";
 
 const TICK_MS = 60 * 1000;
 const FIRST_RUN_DELAY_MS = 45 * 1000;
@@ -71,6 +72,10 @@ async function runTick() {
     // la synchro suivante (toutes intégrations confondues).
     await closeObservedSupervisionAlerts().catch((err) =>
       console.warn("[monitoring-alert-poller] observation sweep:", err?.message || err),
+    );
+    // Doublons outil / Veritas sur un même périphérique (y compris ceux d'avant la fusion auto).
+    await dedupeAllSupervisionAlerts().catch((err) =>
+      console.warn("[monitoring-alert-poller] dedupe:", err?.message || err),
     );
 
     const decision = await shouldRunPollerNow();

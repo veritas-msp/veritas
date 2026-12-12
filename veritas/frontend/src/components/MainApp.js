@@ -746,6 +746,11 @@ export default function MainApp() {
         abortInFlightPageLoads();
       }
       setCurrentDocType(type);
+      // Page d'administration demandée (lien « Règles d'alerte »…) : l'URL poussée par
+      // l'app elle-même n'est pas relue, on transmet donc l'onglet directement.
+      if (type === "Admin" && (data?.adminTab || data?.tab)) {
+        setAdminTab(data.adminTab || data.tab);
+      }
     }
     if (options.openAsTab && isListTabDocType(type)) {
       const normalizedData = data?._listTab

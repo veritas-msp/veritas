@@ -78,8 +78,17 @@ async function filterMuted(clientId, alerts) {
     await import("../clientMonitoringAlerts.js");
   const { areMonitoringAlertsEnabled, getEquipmentAlertSettings } =
     await import("../equipmentMonitoringAlerts.js");
+  const { getSupervisionAlertRules, isSupervisionFamilyMonitored } =
+    await import("../supervisionAlertRules.js");
   const policy = await getClientMonitoringAlertPolicy(clientId).catch(() => null);
   if (policy && isClientMonitoringAlertsSuspended(policy)) return [];
+  // Type de matériel non surveillé (Règles d'alerte) : aucune alerte, quelle que soit la source.
+  const rules = await getSupervisionAlertRules().catch(() => null);
+  if (rules) {
+    alerts = alerts.filter(
+      (alert) => !alert.meta?.family || isSupervisionFamilyMonitored(alert.meta.family, rules),
+    );
+  }
   const muted = new Set();
   const byEquipment = new Map();
   for (const alert of alerts) {

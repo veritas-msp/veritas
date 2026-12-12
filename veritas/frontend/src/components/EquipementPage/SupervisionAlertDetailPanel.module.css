@@ -306,3 +306,66 @@
 .dot.sevInfo {
   background: var(--msp-accent, #2b5fab);
 }
+
+/* Historique de l'alerte, dans le volet */
+.sectionHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.subTitle {
+  margin: 0.2rem 0 0;
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: var(--msp-text, #0f1c2e);
+}
+
+.timeline {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  margin: 0;
+  padding: 0 0 0 0.1rem;
+  list-style: none;
+  font-size: 0.78rem;
+}
+
+.timeline li {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.timeline li > svg {
+  flex-shrink: 0;
+  font-size: 0.95rem;
+  color: var(--msp-muted, #5c6b82);
+}
+
+.timelineText {
+  flex: 1;
+  min-width: 0;
+  color: var(--msp-text, #0f1c2e);
+}
+
+.timelineBy {
+  color: var(--msp-muted, #5c6b82);
+}
+
+.timeline time {
+  flex-shrink: 0;
+  font-size: 0.72rem;
+  color: var(--msp-muted, #5c6b82);
+}
+
+.actionActive {
+  border-color: var(--msp-accent, #2b5fab) !important;
+  color: var(--msp-accent-strong, var(--msp-accent, #2b5fab)) !important;
+}
+.sectionHead .link {
+  font-size: 0.72rem;
+  font-weight: 600;
+}

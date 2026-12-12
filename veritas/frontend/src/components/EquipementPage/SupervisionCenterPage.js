@@ -21,6 +21,7 @@ import SupervisionMaintenanceSidebar from "./SupervisionMaintenanceSidebar";
 import SupervisionPauseModal from "./SupervisionPauseModal";
 import { SupervisionHistoryTab } from "./SupervisionWorkflowTabs";
 import SupervisionFollowModal from "./SupervisionFollowModal";
+import SupervisionRulesModal from "./SupervisionRulesModal";
 import { getSupervisionWorkflowCopy } from "./supervisionWorkflowI18n";
 import wstyles from "./SupervisionIntervention.module.css";
 import { syncEquipmentCheckMKMonitoring } from "../../api/equipment";
@@ -119,6 +120,7 @@ export default function MonitoringCenterPage({
   const triageView = mineOnly ? "mine" : "all";
   // Fenêtre « Suivi » ouverte (notes et actions d'une alerte), hors du panneau de l'alerte.
   const [follow, setFollow] = useState(null);
+  const [rulesOpen, setRulesOpen] = useState(false);
   const [selectedItemId, setSelectedItemId] = useState(null);
   const [maintenanceOpen, setMaintenanceOpen] = useState(false);
   // Onglet Historique ouvert depuis « Historique de cette alerte » : recherche pré-remplie.
@@ -198,7 +200,23 @@ export default function MonitoringCenterPage({
       ),
     [activeAlerts, testAlerts, pageCopy.priority?.noName],
   );
-  const visibleQueue = useMemo(() => enrichedQueue.filter((item) => !item.muted), [enrichedQueue]);
+  const allVisibleQueue = useMemo(
+    () => enrichedQueue.filter((item) => !item.muted),
+    [enrichedQueue],
+  );
+  // Doublons rattachés automatiquement (même sujet signalé par un outil et par Veritas) :
+  // hors de la file, lisibles dans le volet de l'alerte principale.
+  const visibleQueue = useMemo(() => {
+    const present = new Set(allVisibleQueue.map((item) => String(item.alertId || "")));
+    return allVisibleQueue.filter(
+      (item) =>
+        !(
+          item.isMergeChild &&
+          item.alertState?.meta?.autoMerged &&
+          present.has(String(item.parentAlertId || ""))
+        ),
+    );
+  }, [allVisibleQueue]);
   const currentUserId = user?.id ?? null;
   const viewCounts = useMemo(
     () => countViews(visibleQueue, currentUserId),
@@ -894,7 +912,7 @@ export default function MonitoringCenterPage({
   /** « Historique de cette alerte » : l'onglet Historique, filtré sur l'alerte. */
   const openHistoryDrawer = useCallback((query) => {
     setHistoryQuery(typeof query === "string" ? query : "");
-    setSelectedItemId(null);
+    // Le volet reste ouvert : en revenant sur les alertes, on retrouve l'alerte consultée.
     setActiveTab("history");
   }, []);
   const handleOpenLinkedTicket = useCallback(
@@ -995,7 +1013,8 @@ export default function MonitoringCenterPage({
     } catch {
       /* stockage indisponible : l'administration s'ouvre sur sa première section */
     }
-    onNavigate?.("Admin");
+    // L'adresse porte aussi la page (/admin/<page>) : c'est elle qui fait foi à l'arrivée.
+    onNavigate?.("Admin", { tab });
   };
   const toolbarMenuItems = [
     {
@@ -1015,7 +1034,7 @@ export default function MonitoringCenterPage({
       icon: "mdi:bell-cog-outline",
       label: n2.rulesLink,
       hidden: !canManageAlertRules,
-      onClick: () => goToAdmin("supervision-alerts"),
+      onClick: () => setRulesOpen(true),
     },
     {
       key: "sounds",
@@ -1254,6 +1273,12 @@ export default function MonitoringCenterPage({
                             localeTag={localeTag}
                             currentUserId={currentUserId}
                             history={historyAlerts}
+                            mergedAlerts={allVisibleQueue.filter(
+                              (child) =>
+                                child.isMergeChild &&
+                                selectedItem.alertId &&
+                                String(child.parentAlertId) === String(selectedItem.alertId),
+                            )}
                             busy={alertActionBusyId === selectedItem.id}
                             resyncBusy={resyncBusyId === selectedItem.id}
                             handlers={detailHandlers}
@@ -1319,6 +1344,17 @@ export default function MonitoringCenterPage({
           setMaintenanceOpen(false);
           setSelectedItemId(item.id);
         }}
+      />
+      <SupervisionRulesModal
+        open={rulesOpen}
+        title={n2.rulesLink}
+        subtitle={n2.rulesSubtitle}
+        closeLabel={n2.rulesClose}
+        onSaved={() => {
+          // Le serveur ferme les alertes des types non surveillés juste après l'enregistrement.
+          window.setTimeout(() => loadActiveAlerts(), 1500);
+        }}
+        onClose={() => setRulesOpen(false)}
       />
       <SupervisionFollowModal
         follow={follow}
