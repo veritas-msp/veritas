@@ -23,7 +23,7 @@ import {
 } from "../KnowledgeBasePage/knowledgeArticleHelpers";
 import { KNOWLEDGE_ARTICLE_HTML_CONFIG } from "../KnowledgeBasePage/knowledgeEditorNodes";
 import kbStyles from "../KnowledgeBasePage/knowledgeBase.module.css";
-import MspPageHero from "../Misc/MspPageHero/MspPageHero";
+import { PortalHeader, portalKitStyles as kitStyles } from "./kit/PortalKit";
 import portalStyles from "./ClientDashboard.module.css";
 import pageStyles from "./ClientPortalPages.module.css";
 import { askConfirm } from "../Misc/PromptDialog/askText";
@@ -307,10 +307,8 @@ export default function ClientKnowledgeArticlePage() {
 
   return (
     <div className={`${portalStyles.mainScrollFill} ${portalStyles.portalPage}`}>
-      <div className={`${portalStyles.mainContent} ${portalStyles.portalShell}`}>
-        <MspPageHero
-          className={pageStyles.portalPageHero}
-          eyebrow={t.eyebrow}
+      <div className={`${portalStyles.mainContent} ${portalStyles.portalShell} ${kitStyles.page}`}>
+        <PortalHeader
           title={article?.title || t.pageTitle}
           subtitle={article?.category || t.subtitle}
           icon="mdi:book-open-page-variant-outline"

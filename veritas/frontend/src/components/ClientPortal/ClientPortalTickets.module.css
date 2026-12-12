@@ -963,3 +963,34 @@
   height: auto;
   border-radius: 8px;
 }
+
+/* Bandeau « votre réponse est attendue » au-dessus de la zone de réponse. */
+.awaitingBanner {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.65rem;
+  margin-bottom: 0.65rem;
+  padding: 0.65rem 0.85rem;
+  border: 1px solid color-mix(in srgb, var(--msp-warn) 40%, transparent);
+  border-radius: var(--msp-radius-sm, 8px);
+  background: color-mix(in srgb, var(--msp-warn) 10%, var(--msp-surface));
+  color: var(--msp-text);
+  font-size: 0.84rem;
+}
+
+.awaitingBanner > svg {
+  flex-shrink: 0;
+  margin-top: 0.1rem;
+  font-size: 1.2rem;
+  color: var(--msp-warn);
+}
+
+.awaitingBanner > div {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+}
+
+.awaitingBanner span {
+  color: var(--msp-muted);
+}

@@ -199,6 +199,7 @@ export default function ClientPortalLayout() {
         switching={switching}
         onSwitchCompany={handleSwitchCompany}
         actionRequiredCount={actionRequiredCount}
+        supervisionAlertCount={scopedDashboard?.supervision?.active || 0}
         onLogout={handleLogout}
         onCollapseChange={setMainRailCollapsed}
       />

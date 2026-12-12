@@ -36,7 +36,7 @@ import portalTable from "./ClientPortalTable.module.css";
 import pageStyles from "./ClientPortalPages.module.css";
 import contactStyles from "../ContactsPage/ContactDetailPage.module.css";
 import formStyles from "../EnterprisesPage/EnterpriseFormModal.module.css";
-import MspPageHero from "../Misc/MspPageHero/MspPageHero";
+import { PortalHeader, portalKitStyles as kitStyles } from "./kit/PortalKit";
 import ThemeAppearancePicker from "../Misc/ThemeAppearance/ThemeAppearancePicker";
 import { getThemeAppearanceCopy } from "../Misc/ThemeAppearance/themeAppearanceI18n";
 function normalizePhone(value) {
@@ -269,10 +269,8 @@ export default function ClientProfilePage() {
   };
   return (
     <div className={`${portalLayout.mainScrollFill} ${portalLayout.portalPage}`}>
-      <div className={`${portalLayout.portalShell} ${ticketStyles.ticketShell}`}>
-        <MspPageHero
-          className={pageStyles.portalPageHero}
-          eyebrow={t.eyebrow}
+      <div className={`${portalLayout.portalShell} ${ticketStyles.ticketShell} ${kitStyles.page}`}>
+        <PortalHeader
           title={t.pageTitle}
           subtitle={loading ? copy.common.loading : displayName}
           icon="mdi:account-circle-outline"

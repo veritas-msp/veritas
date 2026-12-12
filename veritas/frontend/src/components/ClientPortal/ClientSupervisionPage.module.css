@@ -1,0 +1,205 @@
+/* Page « Supervision » du portail client : liste des alertes et état de leur traitement. */
+
+.list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.row {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr) minmax(0, 1.25fr);
+  gap: 0.75rem 1.25rem;
+  align-items: center;
+  padding: 0.85rem 1rem 0.85rem 1.25rem;
+  border-bottom: 1px solid var(--msp-border-light);
+}
+
+.row:last-child {
+  border-bottom: none;
+}
+
+.row:hover {
+  background: var(--msp-surface-2);
+}
+
+.severityBar {
+  position: absolute;
+  left: 0;
+  top: 0.6rem;
+  bottom: 0.6rem;
+  width: 3px;
+  border-radius: 0 3px 3px 0;
+  background: var(--msp-border);
+}
+
+.sev_critical {
+  background: var(--msp-danger);
+}
+
+.sev_warning {
+  background: var(--msp-warn);
+}
+
+.sev_info {
+  background: var(--msp-accent);
+}
+
+.rowMain {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  min-width: 0;
+}
+
+.rowTitleLine {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 0;
+  flex-wrap: wrap;
+}
+
+.rowTitle {
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: var(--msp-text);
+  overflow-wrap: anywhere;
+}
+
+.rowSub {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem 1rem;
+  font-size: 0.8rem;
+  color: var(--msp-muted);
+}
+
+.rowEquipment,
+.rowMeta,
+.rowLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+.rowEquipment {
+  color: var(--msp-text);
+  font-weight: 500;
+}
+
+.rowMeta {
+  font-size: 0.78rem;
+  color: var(--msp-muted);
+}
+
+.rowLink {
+  color: var(--msp-accent);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.rowLink:hover {
+  text-decoration: underline;
+}
+
+.rowStatus {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.3rem;
+  min-width: 0;
+}
+
+.statusHint {
+  font-size: 0.76rem;
+  line-height: 1.35;
+  color: var(--msp-muted);
+}
+
+/* Étapes : détectée → prise en charge → résolue */
+.steps {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.steps li {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.2rem;
+  text-align: center;
+  min-width: 0;
+}
+
+/* Trait entre deux étapes */
+.steps li + li::before {
+  content: "";
+  position: absolute;
+  top: 5px;
+  right: 50%;
+  width: 100%;
+  height: 2px;
+  background: var(--msp-border-light);
+}
+
+.steps li.stepDone + li.stepDone::before {
+  background: var(--msp-success);
+}
+
+.stepDot {
+  position: relative;
+  z-index: 1;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  border: 2px solid var(--msp-border);
+  background: var(--msp-surface);
+}
+
+.stepDone .stepDot {
+  border-color: var(--msp-success);
+  background: var(--msp-success);
+}
+
+.stepLabel {
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: var(--msp-muted);
+}
+
+.stepDone .stepLabel {
+  color: var(--msp-text);
+}
+
+.stepDate {
+  font-size: 0.66rem;
+  color: var(--msp-muted);
+  white-space: nowrap;
+}
+
+.stepTodo .stepDate {
+  display: none;
+}
+
+@media (max-width: 1100px) {
+  .row {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+
+  .steps {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 640px) {
+  .row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

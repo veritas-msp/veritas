@@ -6,7 +6,7 @@ import { useAppLocale } from "../../hooks/useAppGeneralSettings";
 import { fetchPortalKnowledgeArticles } from "../../api/knowledgeBase";
 import { getClientPortalCopy } from "./clientPortalI18n";
 import { highlightPlain } from "../KnowledgeBasePage/knowledgeArticleHelpers";
-import MspPageHero from "../Misc/MspPageHero/MspPageHero";
+import { PortalHeader, PortalState, portalKitStyles as kitStyles } from "./kit/PortalKit";
 import portalStyles from "./ClientDashboard.module.css";
 import pageStyles from "./ClientPortalPages.module.css";
 
@@ -104,10 +104,8 @@ export default function ClientKnowledgeBasePage() {
 
   return (
     <div className={`${portalStyles.mainScrollFill} ${portalStyles.portalPage}`}>
-      <div className={`${portalStyles.mainContent} ${portalStyles.portalShell}`}>
-        <MspPageHero
-          className={pageStyles.portalPageHero}
-          eyebrow={t.eyebrow}
+      <div className={`${portalStyles.mainContent} ${portalStyles.portalShell} ${kitStyles.page}`}>
+        <PortalHeader
           title={t.pageTitle}
           subtitle={t.subtitle}
           icon="mdi:book-open-page-variant-outline"
@@ -155,19 +153,14 @@ export default function ClientKnowledgeBasePage() {
             </button>
           </div>
           {loading ? (
-            <p className={portalStyles.empty}>{t.loading}</p>
+            <PortalState kind="loading" text={t.loading} />
           ) : visibleArticles.length === 0 ? (
-            <div className={portalStyles.emptyState}>
-              <Icon
-                icon="mdi:book-open-blank-variant"
-                className={portalStyles.emptyStateIcon}
-                aria-hidden
-              />
-              <p className={portalStyles.emptyStateTitle}>
-                {search ? t.emptyFiltered : t.emptyTitle}
-              </p>
-              <p className={portalStyles.empty}>{t.emptyHint}</p>
-            </div>
+            <PortalState
+              kind="empty"
+              icon="mdi:book-open-blank-variant"
+              title={search ? t.emptyFiltered : t.emptyTitle}
+              text={t.emptyHint}
+            />
           ) : (
             <ul className={pageStyles.list}>
               {visibleArticles.map((article) => {

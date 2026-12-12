@@ -5,6 +5,17 @@
  */
 export const PATCH_NOTES = [
   {
+    version: "2.1.8",
+    date: "2026-12-12",
+    highlights: [
+      "Portail client : nouvelle section Supervision. Le client voit les alertes de ses équipements avec leur gravité et leur état (détectée, prise en charge, résolue), sans les notes de l’équipe ni les détails techniques.",
+      "Les alertes en cours apparaissent aussi sur le tableau de bord du portail et dans une colonne Alertes de la liste des équipements.",
+      "Toutes les pages du portail sont refaites sur une même mise en page : tableau de bord, tickets, équipements, services, cybersécurité, contrat, base de connaissances, coffre-fort et profil.",
+      "Tickets du portail : liste triable avec recherche, statut dans l’en-tête de la fiche et bandeau quand une réponse du client est attendue.",
+      "Données corrigées : nombre de tickets ouverts exact, options du contrat de nouveau visibles, totaux d’équipements cohérents, inventaire brut des postes et message interne de cybersécurité plus envoyés au client.",
+    ],
+  },
+  {
     version: "2.1.7",
     date: "2026-12-12",
     highlights: [

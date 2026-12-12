@@ -1,192 +1,298 @@
 import { useMemo } from "react";
-import { useOutletContext, Link } from "react-router-dom";
+import { Link, useOutletContext } from "react-router-dom";
 import { Icon } from "@iconify/react";
 import { useAppLocale } from "../../hooks/useAppGeneralSettings";
-import styles from "./ClientDashboard.module.css";
-import layout from "../EnterprisesPage/EnterprisesPage.module.css";
-import pageStyles from "./ClientPortalPages.module.css";
-import portalStyles from "./ClientPortalTickets.module.css";
-import MspPageHero from "../Misc/MspPageHero/MspPageHero";
+import { interpolate } from "../../i18n/translate";
 import { getClientPortalCopy } from "./clientPortalI18n";
+import {
+  PORTAL_STATUS_ICON,
+  PORTAL_STATUS_TONE,
+  getPortalSupervisionCopy,
+  portalAlertTitle,
+} from "./clientPortalSupervisionI18n";
 import { getPortalTicketActionRequiredBadge } from "./clientPortalTicketUi";
+import {
+  PortalBadge,
+  PortalFacts,
+  PortalPage,
+  PortalSection,
+  PortalSectionLink,
+  PortalState,
+  PortalStats,
+  portalKitStyles as kit,
+} from "./kit/PortalKit";
+import styles from "./ClientDashboardPage.module.css";
+
+/** Ton de la pastille d'un ticket selon son statut. */
+export function portalTicketTone(status) {
+  const s = String(status || "").toLowerCase();
+  if (s === "resolved") return "success";
+  if (s === "closed") return "neutral";
+  if (s === "pending") return "warn";
+  return "accent";
+}
+
+function TicketStatus({ ticket, copy }) {
+  const action = getPortalTicketActionRequiredBadge(ticket, copy);
+  if (action) return <PortalBadge tone="warn">{action.label}</PortalBadge>;
+  return (
+    <PortalBadge tone={portalTicketTone(ticket.status)}>
+      {copy.getTicketStatus(ticket.status)}
+    </PortalBadge>
+  );
+}
 
 export default function ClientDashboard() {
   const { scopedDashboard, dashboard: rawDashboard } = useOutletContext() || {};
   const data = scopedDashboard || rawDashboard;
   const locale = useAppLocale();
   const copy = useMemo(() => getClientPortalCopy(locale), [locale]);
+  const sup = useMemo(() => getPortalSupervisionCopy(locale), [locale]);
   const t = copy.dashboard;
 
-  if (!data) return null;
+  if (!data) {
+    return (
+      <PortalPage icon="mdi:view-dashboard-outline" title={t.pageTitle}>
+        <PortalState kind="loading" text={copy.common.loading} />
+      </PortalPage>
+    );
+  }
 
-  const { stats, tickets, actionRequiredTickets, pendingValidationTickets } = data;
-  const actionRequiredRows = actionRequiredTickets?.length
-    ? actionRequiredTickets
-    : pendingValidationTickets || [];
-  const actionRequiredCount =
-    stats.actionRequiredCount ?? stats.pendingValidationCount ?? actionRequiredRows.length ?? 0;
-  const healthPct = stats.totalEquipment
-    ? Math.round((stats.activeEquipment / stats.totalEquipment) * 100)
-    : 100;
-  const kpiItems = [
-    {
-      key: "devices",
-      to: "/client/devices",
-      icon: "mdi:devices",
-      value: stats.totalEquipment ?? 0,
-      label: t.kpiDevices,
-      tone: "blue",
-    },
-    {
-      key: "active",
-      to: "/client/devices",
-      icon: "mdi:check-circle-outline",
-      value: stats.activeEquipment ?? 0,
-      label: t.kpiActive,
-      tone: "green",
-    },
-    {
-      key: "tickets",
-      to: "/client/tickets",
-      icon: "mdi:ticket-outline",
-      value: stats.openTickets ?? 0,
-      label: t.kpiTickets,
-      tone: stats.openTickets > 0 ? "orange" : "green",
-    },
-    {
-      key: "vault",
-      to: "/client/documents",
-      icon: "mdi:file-document-outline",
-      value: stats.vaultFileCount ?? 0,
-      label: t.kpiVault,
-      tone: "violet",
-    },
-  ];
+  const stats = data.stats || {};
+  const supervision = data.supervision || { active: 0, critical: 0, state: "ok", alerts: [] };
+  const actionRows = data.actionRequiredTickets || [];
+  const actionCount = stats.actionRequiredCount ?? actionRows.length;
+  const tickets = (data.tickets || []).slice(0, 6);
+  const alerts = (supervision.alerts || []).slice(0, 4);
+  const contract = data.contrat || {};
+  const healthTone =
+    supervision.state === "critical"
+      ? "danger"
+      : supervision.state === "warning"
+        ? "warn"
+        : "success";
+  const healthLabel = supervision.active
+    ? interpolate(supervision.active > 1 ? sup.dashboard.alertsMany : sup.dashboard.alertsOne, {
+        count: String(supervision.active),
+      })
+    : sup.dashboard.ok;
 
   return (
-    <div className={`${styles.mainScrollFill} ${styles.portalPage}`}>
-      <div className={`${styles.mainContent} ${styles.portalShell}`}>
-        <MspPageHero
-          className={pageStyles.portalPageHero}
-          eyebrow={t.eyebrow}
-          title={t.pageTitle}
-          icon="mdi:view-dashboard-outline"
-          actions={
-            <span className={styles.healthBadge}>
-              <span
-                className={styles.healthDot}
-                style={{
-                  background: healthPct >= 80 ? "#16a34a" : healthPct >= 50 ? "#f59e0b" : "#dc2626",
-                }}
-              />
-              {t.healthBadge.replace("{pct}", String(healthPct))}
-            </span>
-          }
-        />
+    <PortalPage
+      icon="mdi:view-dashboard-outline"
+      title={t.pageTitle}
+      subtitle={data.client?.name}
+      actions={
+        <Link to="/client/supervision" className={styles.healthLink}>
+          <PortalBadge
+            tone={healthTone}
+            icon={supervision.active ? "mdi:bell-ring-outline" : "mdi:shield-check-outline"}
+          >
+            {healthLabel}
+          </PortalBadge>
+        </Link>
+      }
+    >
+      <PortalStats
+        items={[
+          {
+            key: "supervision",
+            to: "/client/supervision",
+            icon: supervision.active ? "mdi:bell-ring-outline" : "mdi:shield-check-outline",
+            value: supervision.active || 0,
+            label: sup.stats.active,
+            tone: healthTone,
+          },
+          {
+            key: "tickets",
+            to: "/client/tickets",
+            icon: "mdi:ticket-outline",
+            value: stats.openTickets ?? 0,
+            label: t.kpiTickets,
+            tone: actionCount > 0 ? "warn" : "accent",
+            hint: actionCount > 0 ? copy.formatActionRequiredTitle(actionCount) : null,
+          },
+          {
+            key: "devices",
+            to: "/client/devices",
+            icon: "mdi:devices",
+            value: stats.totalEquipment ?? 0,
+            label: t.kpiDevices,
+            tone: "neutral",
+          },
+          {
+            key: "vault",
+            to: "/client/documents",
+            icon: "mdi:file-document-outline",
+            value: stats.vaultFileCount ?? 0,
+            label: t.kpiVault,
+            tone: "neutral",
+          },
+        ]}
+      />
 
-        <div className={pageStyles.kpiRowFamily}>
-          {kpiItems.map((item) => (
-            <Link key={item.key} to={item.to} className={layout.kpiCard}>
-              <div
-                className={`${layout.kpiIconWrap} ${layout[`kpiIcon_${item.tone}`] || layout.kpiIcon_blue}`}
-              >
-                <Icon icon={item.icon} aria-hidden />
-              </div>
-              <div className={layout.kpiBody}>
-                <span className={layout.kpiValue}>{item.value}</span>
-                <span className={layout.kpiLabel}>{item.label}</span>
-              </div>
-            </Link>
-          ))}
-        </div>
-
-        {actionRequiredCount > 0 ? (
-          <section className={styles.actionRequiredPanel}>
-            <div className={styles.actionRequiredHeader}>
-              <Icon icon="mdi:clipboard-check-outline" aria-hidden />
-              <div>
-                <h2 className={styles.actionRequiredTitle}>
-                  {copy.formatActionRequiredTitle(actionRequiredCount)}
-                </h2>
-                <p className={styles.actionRequiredDesc}>{t.actionRequiredDesc}</p>
-              </div>
-            </div>
-            <ul className={styles.actionRequiredList}>
-              {actionRequiredRows.map((ticket) => (
-                <li key={ticket.id}>
-                  <Link to={`/client/tickets/${ticket.id}`} className={styles.actionRequiredLink}>
-                    <span className={styles.actionRequiredTicketTitle}>{ticket.title}</span>
-                    {ticket.resolutionValidation?.autoCloseAt ? (
-                      <span className={styles.actionRequiredMeta}>
-                        {copy.formatAutoCloseAt(
-                          copy.formatPortalDateTime(ticket.resolutionValidation.autoCloseAt),
-                        )}
-                      </span>
-                    ) : copy.isTicketPendingClientResponse(ticket) ? (
-                      <span className={styles.actionRequiredMeta}>{t.pendingYourResponse}</span>
+      {actionCount > 0 ? (
+        <PortalSection
+          title={copy.formatActionRequiredTitle(actionCount)}
+          icon="mdi:clipboard-check-outline"
+          description={t.actionRequiredDesc}
+          action={<PortalSectionLink to="/client/tickets">{t.seeInSupport}</PortalSectionLink>}
+          className={styles.attention}
+          flush
+        >
+          <ul className={styles.linkList}>
+            {actionRows.map((ticket) => (
+              <li key={ticket.id}>
+                <Link to={`/client/tickets/${ticket.id}`} className={styles.linkRow}>
+                  <span className={styles.linkTitle}>
+                    {ticket.ticket_number ? (
+                      <span className={kit.muted}>#{ticket.ticket_number} </span>
                     ) : null}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-            <Link to="/client/tickets" className={styles.actionRequiredCta}>
-              {t.seeInSupport}
-              <Icon icon="mdi:arrow-right" aria-hidden />
-            </Link>
-          </section>
-        ) : null}
+                    {ticket.title}
+                  </span>
+                  <span className={styles.linkMeta}>
+                    {ticket.resolutionValidation?.autoCloseAt
+                      ? copy.formatAutoCloseAt(
+                          copy.formatPortalDateTime(ticket.resolutionValidation.autoCloseAt),
+                        )
+                      : copy.isTicketPendingClientResponse(ticket)
+                        ? t.pendingYourResponse
+                        : null}
+                  </span>
+                  <Icon icon="mdi:chevron-right" aria-hidden className={styles.chevron} />
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </PortalSection>
+      ) : null}
 
-        <section className={styles.panel}>
-          <div className={styles.panelHeader}>
-            <span className={styles.panelTitle}>{t.recentTicketsTitle}</span>
-            <Link to="/client/tickets" className={portalStyles.panelLink}>
-              {t.seeAll}
-            </Link>
-          </div>
-          {!(tickets || []).length ? (
-            <p className={styles.empty}>{t.noTickets}</p>
+      <div className={kit.gridMain}>
+        <PortalSection
+          title={t.recentTicketsTitle}
+          icon="mdi:ticket-outline"
+          action={<PortalSectionLink to="/client/tickets">{t.seeAll}</PortalSectionLink>}
+          flush
+        >
+          {!tickets.length ? (
+            <PortalState kind="empty" icon="mdi:ticket-outline" text={t.noTickets} />
           ) : (
-            <table className={styles.table}>
-              <thead>
-                <tr>
-                  <th>{t.tableSubject}</th>
-                  <th>{t.tableStatus}</th>
-                  <th>{t.tablePriority}</th>
-                </tr>
-              </thead>
-              <tbody>
-                {tickets.slice(0, 5).map((ticket) => (
-                  <tr key={ticket.id}>
-                    <td>
-                      <Link to={`/client/tickets/${ticket.id}`} className={portalStyles.tableLink}>
-                        {ticket.title}
-                      </Link>
-                    </td>
-                    <td>
-                      {(() => {
-                        const actionBadge = getPortalTicketActionRequiredBadge(ticket, copy);
-                        if (actionBadge) {
-                          return (
-                            <span className={portalStyles.validationPendingBadge}>
-                              {actionBadge.label}
-                            </span>
-                          );
-                        }
-                        return (
-                          <span className={styles.badge}>
-                            {copy.getTicketStatus(ticket.status)}
-                          </span>
-                        );
-                      })()}
-                    </td>
-                    <td>{copy.getTicketPriority(ticket.priority)}</td>
+            <div className={kit.tableScroll}>
+              <table className={kit.table}>
+                <thead>
+                  <tr>
+                    <th>{t.tableSubject}</th>
+                    <th>{t.tableStatus}</th>
+                    <th>{t.tablePriority}</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody>
+                  {tickets.map((ticket) => (
+                    <tr key={ticket.id}>
+                      <td>
+                        <Link to={`/client/tickets/${ticket.id}`} className={kit.tableLink}>
+                          {ticket.title}
+                        </Link>
+                        <div className={styles.cellSub}>
+                          {ticket.ticket_number ? `#${ticket.ticket_number} · ` : ""}
+                          {copy.formatPortalDate(ticket.updated_at || ticket.created_at)}
+                        </div>
+                      </td>
+                      <td>
+                        <TicketStatus ticket={ticket} copy={copy} />
+                      </td>
+                      <td className={kit.muted}>{copy.getTicketPriority(ticket.priority)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           )}
-        </section>
+        </PortalSection>
+
+        <div className={kit.stack}>
+          <PortalSection
+            title={sup.dashboard.title}
+            icon="mdi:radar"
+            action={
+              <PortalSectionLink to="/client/supervision">{sup.dashboard.seeAll}</PortalSectionLink>
+            }
+            flush
+          >
+            {!alerts.length ? (
+              <PortalState
+                kind="empty"
+                icon="mdi:shield-check-outline"
+                title={sup.allGood}
+                text={sup.allGoodText}
+              />
+            ) : (
+              <ul className={styles.alertList}>
+                {alerts.map((alert) => (
+                  <li key={alert.id} className={styles.alertRow}>
+                    <span
+                      className={`${styles.sevDot} ${styles[`sev_${alert.severity}`] || ""}`}
+                      title={sup.severity[alert.severity]}
+                      aria-label={sup.severity[alert.severity]}
+                    />
+                    <span className={styles.alertMain}>
+                      <span className={styles.alertTitle}>{portalAlertTitle(alert, sup)}</span>
+                      {alert.equipmentName ? (
+                        <span className={styles.cellSub}>{alert.equipmentName}</span>
+                      ) : null}
+                    </span>
+                    <PortalBadge
+                      tone={PORTAL_STATUS_TONE[alert.status] || "neutral"}
+                      icon={PORTAL_STATUS_ICON[alert.status]}
+                    >
+                      {sup.status[alert.status]}
+                    </PortalBadge>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </PortalSection>
+
+          <PortalSection
+            title={t.contractPanelTitle}
+            icon="mdi:file-sign"
+            action={<PortalSectionLink to="/client/contract">{t.seeAll}</PortalSectionLink>}
+          >
+            <PortalFacts
+              rows={[
+                {
+                  key: "status",
+                  label: copy.layout.contractStatus,
+                  value: (
+                    <PortalBadge tone={contract.suspendu ? "danger" : "success"}>
+                      {contract.suspendu
+                        ? copy.layout.contractSuspended
+                        : copy.layout.contractActive}
+                    </PortalBadge>
+                  ),
+                },
+                {
+                  key: "end",
+                  label: copy.layout.contractExpiration,
+                  value: contract.expiration ? copy.formatPortalDate(contract.expiration) : null,
+                },
+                {
+                  key: "referent",
+                  label: t.referentPanelTitle,
+                  value: data.commercial?.name ? (
+                    <span className={styles.referent}>
+                      {data.commercial.name}
+                      {data.commercial.email ? (
+                        <a href={`mailto:${data.commercial.email}`}>{data.commercial.email}</a>
+                      ) : null}
+                    </span>
+                  ) : null,
+                },
+              ]}
+            />
+          </PortalSection>
+        </div>
       </div>
-    </div>
+    </PortalPage>
   );
 }

@@ -44,6 +44,37 @@ export function collectPortalEquipmentItems(dashboard) {
   return items;
 }
 
+/** Identifiants des équipements d'un tableau de bord (déjà filtré par site). */
+export function portalEquipmentIdsForSite(scopedDashboard) {
+  const ids = new Set();
+  for (const item of collectPortalEquipmentItems(scopedDashboard)) {
+    const id = item?.id ?? item?.dbId ?? item?.item_key;
+    if (id != null) ids.add(String(id));
+  }
+  return ids;
+}
+
+/** Synthèse des alertes limitée aux équipements du site choisi. */
+function scopeSupervision(supervision, ids) {
+  if (!supervision) return supervision;
+  const alerts = (supervision.alerts || []).filter(
+    (alert) => !alert.equipmentId || ids.has(String(alert.equipmentId)),
+  );
+  const count = (severity) => alerts.filter((alert) => alert.severity === severity).length;
+  const critical = count("critical");
+  const warning = count("warning");
+  return {
+    ...supervision,
+    alerts,
+    active: alerts.length,
+    critical,
+    warning,
+    info: count("info"),
+    inProgress: alerts.filter((alert) => alert.status !== "detected").length,
+    state: critical ? "critical" : warning ? "warning" : "ok",
+  };
+}
+
 export function getPortalEquipmentSiteById(dashboard) {
   const map = new Map();
   for (const item of collectPortalEquipmentItems(dashboard)) {
@@ -124,11 +155,13 @@ export function filterPortalDashboardBySite(dashboard, siteFilter) {
   const openTickets = tickets.filter(
     (ticket) => !["resolved", "closed"].includes(String(ticket.status || "").toLowerCase()),
   ).length;
+  const scoped = { computers, infrastructure, cloudServices };
   return {
     ...dashboard,
     computers,
     infrastructure,
     cloudServices,
+    supervision: scopeSupervision(dashboard.supervision, portalEquipmentIdsForSite(scoped)),
     tickets,
     actionRequiredTickets,
     pendingValidationTickets: actionRequiredTickets,

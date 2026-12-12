@@ -416,6 +416,25 @@ export async function countPortalTicketsPendingClientResponse(clientId, scope = 
   );
   return Number(rows[0]?.total) || 0;
 }
+/** Tickets encore ouverts (ni résolus ni clos), sur tout l'historique visible du contact. */
+export async function countPortalTicketsOpen(clientId, scope = {}) {
+  const softDelete = buildPortalTicketSoftDeleteClauses("t");
+  const softDeleteClauses = await softDelete.clauses();
+  const params = [clientId];
+  const where = [
+    "t.client_id = $1",
+    "LOWER(COALESCE(t.status, '')) NOT IN ('resolved', 'closed')",
+    ...softDeleteClauses,
+  ];
+  await appendPortalTicketScope(where, params, scope, "t");
+  const { rows } = await pool.query(
+    `SELECT COUNT(*)::int AS total
+     FROM v_b_tickets t
+     WHERE ${where.join(" AND ")}`,
+    params,
+  );
+  return Number(rows[0]?.total) || 0;
+}
 export async function countPortalTicketsActionRequired(clientId, scope = {}) {
   const [validationCount, pendingCount] = await Promise.all([
     countPortalTicketsPendingValidation(clientId, scope),

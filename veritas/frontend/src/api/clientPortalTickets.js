@@ -124,6 +124,14 @@ export async function fetchPortalDashboard() {
   });
   return handleJsonResponse(response, "Error loading dashboard.");
 }
+/** Alertes de supervision de l'entreprise (en cours et résolues), état du traitement seulement. */
+export async function fetchPortalSupervision({ signal } = {}) {
+  const response = await fetch(`${API_BASE_URL}/client-portal/supervision`, {
+    credentials: "include",
+    signal,
+  });
+  return handleJsonResponse(response, "Error loading monitoring alerts.");
+}
 export async function fetchPortalCompanies() {
   const response = await fetch(`${API_BASE_URL}/client-portal/companies`, {
     credentials: "include",
@@ -142,4 +150,12 @@ export async function switchPortalCompany(clientId) {
     }),
   });
   return handleJsonResponse(response, "Error switching company.");
+}
+
+export async function fetchPortalContractModules({ signal } = {}) {
+  const response = await fetch(`${API_BASE_URL}/client-portal/contract-modules`, {
+    credentials: "include",
+    signal,
+  });
+  return handleJsonResponse(response, "Error loading contract options.");
 }

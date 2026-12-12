@@ -31,8 +31,16 @@ import {
   getPortalExportType,
   getPortalTableColumns,
 } from "./portalEquipmentTables";
-import portalStyles from "./ClientDashboard.module.css";
-import tableStyles from "./ClientPortalTable.module.css";
+import { UiKitButton } from "../UiKit";
+import { PORTAL_STATUS_TONE } from "./clientPortalSupervisionI18n";
+import {
+  PortalBadge,
+  PortalSection,
+  PortalState,
+  PortalTable,
+  PortalToolbar,
+  portalKitStyles as kit,
+} from "./kit/PortalKit";
 import styles from "./ClientDevicesListTab.module.css";
 import { CloseIcon, ColumnsIcon } from "../Misc/Icons/AppIcons";
 
@@ -142,7 +150,7 @@ function toBrandEquipment(item, familyKey) {
 
 function StateDot({ active, onLabel, offLabel, warn = false, warnLabel = null }) {
   const label = warn ? warnLabel || offLabel : active ? onLabel : offLabel;
-  const color = warn ? "#f59e0b" : active ? "#22c55e" : "#94a3b8";
+  const color = warn ? "var(--msp-warn)" : active ? "var(--msp-success)" : "var(--msp-muted)";
   return (
     <SmartTooltip content={label}>
       <Icon icon="mdi:circle" width={12} height={12} style={{ color }} aria-label={label} />
@@ -358,117 +366,82 @@ function ColumnsModal({
   );
 }
 
-function EquipmentTable({ familyKey, items, columns, copy, locale, customFields = [] }) {
-  if (!items.length) {
-    return <p className={styles.emptyCategory}>{copy.noItemsInCategory}</p>;
-  }
+function sortValue(item, key) {
+  const value = getPortalEquipmentField(item, key);
+  if (typeof value === "boolean") return value ? 1 : 0;
+  if (value == null) return "";
+  return typeof value === "number" ? value : String(value).toLowerCase();
+}
+
+/** Pastille des alertes en cours d'un équipement (renvoie vers la supervision). */
+function AlertCell({ alerts, alertCopy }) {
+  if (!alerts?.length) return <span className={kit.muted}>—</span>;
+  const worst = alerts.some((a) => a.severity === "critical")
+    ? "danger"
+    : alerts.some((a) => a.severity === "warning")
+      ? "warn"
+      : "accent";
+  const handled = alerts.every((a) => a.status !== "detected");
+  const label = interpolate(
+    alerts.length > 1 ? alertCopy.devices.alertsMany : alertCopy.devices.alertsOne,
+    { count: String(alerts.length) },
+  );
+  const tooltip = alerts
+    .map((a) => `${a.title || alertCopy.kind?.[a.kind] || ""} · ${alertCopy.status[a.status]}`)
+    .join("\n");
   return (
-    <div className={tableStyles.tablePanel}>
-      <div className={tableStyles.tableScroll}>
-        <table className={`${tableStyles.table} ${styles.deviceTable}`}>
-          <thead>
-            <tr>
-              {columns.map((colKey) => (
-                <th key={colKey}>
-                  {getPortalColumnLabel(locale, familyKey, colKey, copy, customFields)}
-                </th>
-              ))}
-            </tr>
-          </thead>
-          <tbody>
-            {items.map((item) => (
-              <tr key={item.id}>
-                {columns.map((colKey) => {
-                  if (colKey === "name") {
-                    return (
-                      <td key={colKey}>
-                        <NameCell item={item} familyKey={familyKey} />
-                      </td>
-                    );
-                  }
-                  if (colKey === "systeme") {
-                    return (
-                      <td key={colKey}>
-                        <OsCell item={item} />
-                      </td>
-                    );
-                  }
-                  if (colKey === "activeStatus") {
-                    return (
-                      <td key={colKey} className={styles.stateCell}>
-                        <StatusDot
-                          active={getPortalEquipmentField(item, "activeStatus")}
-                          copy={copy}
-                        />
-                      </td>
-                    );
-                  }
-                  if (colKey === "monitoring" || colKey === "agentStatus") {
-                    return (
-                      <td key={colKey} className={styles.stateCell}>
-                        <SupervisionDot item={item} copy={copy} columnKey={colKey} />
-                      </td>
-                    );
-                  }
-                  return (
-                    <td key={colKey}>
-                      {formatPortalFieldDisplay(
-                        item,
-                        colKey,
-                        copy,
-                        customFields.find((field) => (field?.fieldKey || field?.key) === colKey),
-                      )}
-                    </td>
-                  );
-                })}
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-    </div>
+    <SmartTooltip content={tooltip}>
+      <a href="/client/supervision" className={styles.alertLink}>
+        <PortalBadge
+          tone={handled ? PORTAL_STATUS_TONE.in_progress : worst}
+          icon={handled ? "mdi:account-wrench-outline" : "mdi:bell-ring-outline"}
+        >
+          {label}
+        </PortalBadge>
+      </a>
+    </SmartTooltip>
   );
 }
 
-export default function ClientDevicesListTab({ categories, activeFamilyKey, onExport }) {
+export default function ClientDevicesListTab({ category, alertIndex, alertCopy }) {
   const locale = useAppLocale();
   const copy = useMemo(() => getClientPortalCopy(locale), [locale]);
   const t = copy.devices;
-  const activeCategory = useMemo(
-    () => categories.find((cat) => cat.key === activeFamilyKey) || categories[0] || null,
-    [categories, activeFamilyKey],
+  const customFields = useMemo(
+    () => (Array.isArray(category?.fields) ? category.fields : []),
+    [category],
   );
-  const customFields = Array.isArray(activeCategory?.fields) ? activeCategory.fields : null;
   const defaultColumns = useMemo(
-    () => (activeCategory ? getPortalTableColumns(activeCategory.key, customFields || []) : []),
-    [activeCategory, customFields],
+    () => (category ? getPortalTableColumns(category.key, customFields) : []),
+    [category, customFields],
   );
   const availableColumns = useMemo(
-    () =>
-      activeCategory ? getPortalAvailableTableColumns(activeCategory.key, customFields || []) : [],
-    [activeCategory, customFields],
+    () => (category ? getPortalAvailableTableColumns(category.key, customFields) : []),
+    [category, customFields],
   );
   const [visibleColumns, setVisibleColumns] = useState(defaultColumns);
   const [columnsModalOpen, setColumnsModalOpen] = useState(false);
+  const [search, setSearch] = useState("");
 
   useEffect(() => {
-    if (!activeCategory) {
+    if (!category) {
       setVisibleColumns([]);
       return;
     }
-    const allowed = getPortalAvailableTableColumns(activeCategory.key, activeCategory.fields || []);
+    const allowed = getPortalAvailableTableColumns(category.key, category.fields || []);
     setVisibleColumns(
       readStoredColumns(
-        activeCategory.key,
+        category.key,
         allowed,
-        getPortalTableColumns(activeCategory.key, activeCategory.fields || []),
+        getPortalTableColumns(category.key, category.fields || []),
       ),
     );
     setColumnsModalOpen(false);
-  }, [activeCategory?.key]);
+    setSearch("");
+  }, [category?.key]);
 
   const applyColumns = (nextKeys) => {
-    if (!activeCategory) return;
+    if (!category) return;
     const allowed = new Set(availableColumns);
     const ordered = [];
     const seen = new Set();
@@ -482,78 +455,152 @@ export default function ClientDevicesListTab({ categories, activeFamilyKey, onEx
       : allowed.has("name")
         ? ["name"]
         : availableColumns.slice(0, 1);
-    writeStoredColumns(activeCategory.key, safe);
+    writeStoredColumns(category.key, safe);
     setVisibleColumns(safe);
   };
 
-  if (!categories.length) {
-    return (
-      <div className={portalStyles.emptyState}>
-        <Icon icon="mdi:devices" className={portalStyles.emptyStateIcon} aria-hidden />
-        <p className={portalStyles.emptyStateTitle}>{t.emptyTitle}</p>
-        <p className={portalStyles.empty}>{t.emptyDesc}</p>
-      </div>
+  const items = useMemo(() => {
+    const list = category?.items || [];
+    const query = search.trim().toLowerCase();
+    if (!query) return list;
+    return list.filter((item) =>
+      [
+        getPortalEquipmentField(item, "name"),
+        item.hostname,
+        item.ip,
+        item.numeroSerie,
+        item.modele,
+        item.marque,
+        item.manufacturer,
+        item.site,
+        item.location,
+      ]
+        .filter(Boolean)
+        .join(" ")
+        .toLowerCase()
+        .includes(query),
     );
-  }
+  }, [category, search]);
 
-  if (!activeCategory) return null;
+  if (!category) return null;
 
-  const displayedColumns = visibleColumns.filter((key) => availableColumns.includes(key));
+  const displayed = visibleColumns.filter((key) => availableColumns.includes(key));
+  const columnKeys = displayed.length ? displayed : ["name"];
+  const hasAlerts = (category.items || []).some((item) => alertIndex?.has(String(item.id)));
+  const columns = [
+    ...columnKeys.map((key) => ({
+      key,
+      label: getPortalColumnLabel(locale, category.key, key, t, customFields),
+      className:
+        key === "activeStatus" || key === "monitoring" || key === "agentStatus"
+          ? kit.cellCenter
+          : undefined,
+    })),
+    hasAlerts ? { key: "__alerts", label: t.tableAlerts } : null,
+  ].filter(Boolean);
+
+  const renderCell = (item, colKey) => {
+    if (colKey === "name") {
+      return (
+        <td key={colKey}>
+          <NameCell item={item} familyKey={category.key} />
+        </td>
+      );
+    }
+    if (colKey === "systeme") {
+      return (
+        <td key={colKey}>
+          <OsCell item={item} />
+        </td>
+      );
+    }
+    if (colKey === "activeStatus") {
+      return (
+        <td key={colKey} className={kit.cellCenter}>
+          <StatusDot active={getPortalEquipmentField(item, "activeStatus")} copy={t} />
+        </td>
+      );
+    }
+    if (colKey === "monitoring" || colKey === "agentStatus") {
+      return (
+        <td key={colKey} className={kit.cellCenter}>
+          <SupervisionDot item={item} copy={t} columnKey={colKey} />
+        </td>
+      );
+    }
+    return (
+      <td key={colKey}>
+        {formatPortalFieldDisplay(
+          item,
+          colKey,
+          t,
+          customFields.find((field) => (field?.fieldKey || field?.key) === colKey),
+        )}
+      </td>
+    );
+  };
 
   return (
-    <div className={styles.root}>
-      <section className={portalStyles.panel}>
-        <div className={portalStyles.panelHeader}>
-          <span className={portalStyles.panelTitle}>
-            <Icon icon={activeCategory.icon} aria-hidden />
-            {activeCategory.label}
-          </span>
-          <div className={styles.panelActions}>
-            <span className={portalStyles.panelCount}>{activeCategory.count}</span>
-            <button
-              type="button"
-              className={styles.toolBtn}
-              onClick={() => setColumnsModalOpen(true)}
-              title={t.columnsBtn}
-              aria-label={t.columnsBtn}
-            >
-              <ColumnsIcon aria-hidden />
-              <span className={styles.toolBtnLabel}>{t.columnsBtn}</span>
-            </button>
-            <button
-              type="button"
-              className={styles.exportBtn}
-              onClick={() => onExport?.(activeCategory, displayedColumns)}
-              disabled={!activeCategory.items?.length}
-            >
-              <Icon icon="mdi:file-delimited-outline" aria-hidden />
-              {t.exportCsv}
-            </button>
-          </div>
-        </div>
-        <EquipmentTable
-          familyKey={activeCategory.key}
-          items={activeCategory.items}
-          columns={displayedColumns.length ? displayedColumns : ["name"]}
-          copy={t}
-          locale={locale}
-          customFields={customFields || []}
-        />
-      </section>
+    <>
+      <PortalSection
+        title={category.label}
+        icon={category.icon}
+        meta={<span className={kit.toolbarMeta}>{category.count}</span>}
+        flush
+      >
+        <PortalToolbar search={search} onSearch={setSearch} placeholder={t.searchDevices}>
+          <UiKitButton onClick={() => setColumnsModalOpen(true)} aria-label={t.columnsBtn}>
+            <ColumnsIcon aria-hidden />
+            {t.columnsBtn}
+          </UiKitButton>
+        </PortalToolbar>
+        {!category.items?.length ? (
+          <PortalState kind="empty" icon={category.icon} text={t.noItemsInCategory} />
+        ) : !items.length ? (
+          <PortalState kind="empty" icon="mdi:magnify" text={t.noMatch} />
+        ) : (
+          <PortalTable
+            columns={columns}
+            rows={items}
+            initialSort={{ key: columnKeys[0], direction: "asc" }}
+            sortRows={(rows, key, direction) => {
+              const factor = direction === "desc" ? -1 : 1;
+              const value = (row) =>
+                key === "__alerts"
+                  ? (alertIndex?.get(String(row.id)) || []).length
+                  : sortValue(row, key);
+              return rows.sort((a, b) => {
+                const va = value(a);
+                const vb = value(b);
+                if (typeof va === "number" && typeof vb === "number") return (va - vb) * factor;
+                return String(va).localeCompare(String(vb), undefined, { numeric: true }) * factor;
+              });
+            }}
+            renderCells={(item) => [
+              ...columnKeys.map((key) => renderCell(item, key)),
+              hasAlerts ? (
+                <td key="__alerts">
+                  <AlertCell alerts={alertIndex?.get(String(item.id))} alertCopy={alertCopy} />
+                </td>
+              ) : null,
+            ]}
+          />
+        )}
+      </PortalSection>
 
       <ColumnsModal
         open={columnsModalOpen}
-        familyKey={activeCategory.key}
+        familyKey={category.key}
         availableColumns={availableColumns}
-        visibleColumns={displayedColumns.length ? displayedColumns : ["name"]}
+        visibleColumns={columnKeys}
         defaultColumns={defaultColumns}
         onChange={applyColumns}
         onClose={() => setColumnsModalOpen(false)}
         copy={t}
         locale={locale}
         devicesCopy={t}
-        customFields={customFields || []}
+        customFields={customFields}
       />
-    </div>
+    </>
   );
 }

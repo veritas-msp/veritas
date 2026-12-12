@@ -13,6 +13,7 @@ import {
   FileTextIcon,
   LaptopMinimalCheckIcon,
   MoonIcon,
+  RadioIcon,
   ShieldCheckIcon,
   SunIcon,
   TicketIcon,
@@ -66,6 +67,12 @@ const NAV_ITEMS = [
     Icon: TicketIcon,
     labelKey: "navSupport",
     badgeKey: "actionRequired",
+  },
+  {
+    to: "/client/supervision",
+    Icon: RadioIcon,
+    labelKey: "navSupervision",
+    badgeKey: "supervision",
   },
   {
     to: "/client/devices",
@@ -169,6 +176,7 @@ export default function ClientPortalSidebar({
   switching = false,
   onSwitchCompany,
   actionRequiredCount,
+  supervisionAlertCount = 0,
   onLogout,
   onCollapseChange,
 }) {
@@ -700,7 +708,13 @@ export default function ClientPortalSidebar({
                   showTooltip={showIconTooltip}
                   isCollapsed={isCollapsed}
                   isMobile={isMobile}
-                  badge={item.badgeKey === "actionRequired" ? actionRequiredCount : 0}
+                  badge={
+                    item.badgeKey === "actionRequired"
+                      ? actionRequiredCount
+                      : item.badgeKey === "supervision"
+                        ? supervisionAlertCount
+                        : 0
+                  }
                   onNavigate={closeMobileMenu}
                 />
               ))}

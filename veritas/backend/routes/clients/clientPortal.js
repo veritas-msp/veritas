@@ -11,6 +11,7 @@ import {
   updatePortalTicketComment,
   assertPortalTicketVisible,
   countPortalTicketsActionRequired,
+  countPortalTicketsOpen,
   createPortalTicket,
   getPortalTicketDetail,
   getPortalUserContext,
@@ -39,6 +40,10 @@ import {
   requestPortalVaultSecretRevocation,
 } from "../../services/clientVaultSecretService.js";
 import { normalizePortalTicketRole } from "../../utils/portalTicketRole.js";
+import {
+  listPortalSupervisionAlerts,
+  summarizePortalAlerts,
+} from "../../utils/clientPortalSupervision.js";
 import { transformClientModulesToFrontend } from "../../utils/transformClientModules.js";
 import {
   expandCloudServiceRows,
@@ -83,6 +88,7 @@ import {
   upsertArticleRating,
 } from "../../services/knowledgeArticleFeedbackService.js";
 import { allowAssetEmbedding } from "../../middleware/securityHeaders.js";
+import { listContractModuleOptions } from "../../utils/contractModuleOptions.js";
 import { normalizeVisibilityRules } from "../../services/salesFormConditions.js";
 import {
   loadPortalAudienceByFormIds,
@@ -665,6 +671,85 @@ async function fetchPortalCustomFamilies(clientId) {
     throw err;
   }
 }
+/**
+ * Inventaire d'un poste réduit à ce que le portail affiche (fiche et statistiques du parc).
+ * L'inventaire RMM brut (logiciels, sessions, partages, services, réseau…) et les
+ * identifiants techniques (agent, hôte Checkmk) ne partent jamais vers le client.
+ */
+const PORTAL_COMPUTER_DATA_KEYS = [
+  "nom",
+  "type",
+  "source",
+  "site",
+  "location",
+  "emplacement",
+  "marque",
+  "modele",
+  "numeroSerie",
+  "processeur",
+  "memoire",
+  "systeme",
+  "os",
+  "hostname",
+  "netbios",
+  "domaine",
+  "domain",
+  "ip",
+  "adresseMac",
+  "mac",
+  "vlan",
+  "expirationGarantie",
+  "purchaseDate",
+  "hardware",
+  "storage",
+  "disks",
+  "agentVersion",
+  "agentOnline",
+  "collectedAt",
+  "lastInventoryAt",
+  "inventoryMode",
+];
+function pickPortalComputerData(data) {
+  const src = data && typeof data === "object" && !Array.isArray(data) ? data : {};
+  const out = {};
+  for (const key of PORTAL_COMPUTER_DATA_KEYS) {
+    if (src[key] != null && src[key] !== "") out[key] = src[key];
+  }
+  const security = src.security && typeof src.security === "object" ? src.security : null;
+  if (security) {
+    const kept = {};
+    for (const key of ["bitlocker", "bitLocker", "defender"]) {
+      if (security[key] != null) kept[key] = security[key];
+    }
+    if (Object.keys(kept).length) out.security = kept;
+  }
+  for (const key of ["bitlocker", "bitLocker", "defender"]) {
+    if (src[key] != null) out[key] = src[key];
+  }
+  const updates = src.updates && typeof src.updates === "object" ? src.updates : null;
+  if (updates) {
+    const pendingCount =
+      updates.pendingCount ?? (Array.isArray(updates.pending) ? updates.pending.length : null);
+    if (pendingCount != null) out.updates = { pendingCount };
+  }
+  return out;
+}
+function sanitizePortalComputer(item) {
+  const data = pickPortalComputerData(item?.data);
+  const agentManaged = Boolean(item?.agent_id || item?.agentId || data.source === "rmm");
+  return {
+    ...data,
+    id: item.id,
+    nom: item.nom,
+    name: item.nom,
+    is_active: item.is_active,
+    agentManaged,
+    monitored: Boolean(agentManaged || item?.checkmk_host_name),
+    data,
+    created_at: item.created_at ?? null,
+    updated_at: item.updated_at ?? null,
+  };
+}
 async function fetchClientComputersForPortal(clientId) {
   const table = "v_b_clients_m_ordinateurs";
   try {
@@ -702,7 +787,7 @@ async function fetchClientComputersForPortal(clientId) {
       },
       {},
     );
-    return transformed.equipements?.Ordinateurs || [];
+    return (transformed.equipements?.Ordinateurs || []).map(sanitizePortalComputer);
   } catch (err) {
     if (err.code === "42P01") return [];
     throw err;
@@ -833,6 +918,43 @@ router.get("/equipment/:equipmentId/notes", [param("equipmentId").isUUID()], asy
     });
   }
 });
+/** Alertes de supervision de l'entreprise : état du traitement seulement, jamais les notes. */
+router.get("/supervision", async (req, res) => {
+  const ctx = await getPortalContext(req, res);
+  if (!ctx) return;
+  try {
+    const [active, resolved] = await Promise.all([
+      listPortalSupervisionAlerts(ctx.clientId, { scope: "active" }),
+      listPortalSupervisionAlerts(ctx.clientId, { scope: "resolved" }),
+    ]);
+    res.json({ summary: summarizePortalAlerts(active), active, resolved });
+  } catch (err) {
+    console.error("/client-portal/supervision:", err);
+    res.status(500).json({ error: "Server error." });
+  }
+});
+// Catalogue des options de contrat (libellés et icônes seulement) pour la page « Contrat ».
+// /api/contract-module-options est réservé à l'équipe : le portail a sa propre route.
+router.get("/contract-modules", async (req, res) => {
+  const ctx = await getPortalContext(req, res);
+  if (!ctx) return;
+  try {
+    const modules = await listContractModuleOptions({ includeDisabled: false });
+    res.json({
+      modules: modules.map((m) => ({
+        moduleKey: m.moduleKey,
+        label: m.label,
+        icon: m.icon,
+        enabled: m.enabled,
+        sortOrder: m.sortOrder,
+      })),
+    });
+  } catch (err) {
+    console.error("GET /client-portal/contract-modules", err);
+    res.status(500).json({ error: "Server error." });
+  }
+});
+
 router.get("/dashboard", async (req, res) => {
   const ctx = await getPortalContext(req, res);
   if (!ctx) return;
@@ -896,7 +1018,17 @@ router.get("/dashboard", async (req, res) => {
     } catch (err) {
       if (err.code !== "42P01") throw err;
     }
-    const openTickets = tickets.filter((t) => !["resolved", "closed"].includes(t.status)).length;
+    let openTickets = 0;
+    try {
+      openTickets = await countPortalTicketsOpen(clientId, scope);
+    } catch (err) {
+      if (err.code !== "42P01") throw err;
+    }
+    const activeAlerts = await listPortalSupervisionAlerts(clientId, { scope: "active" });
+    const supervision = {
+      ...summarizePortalAlerts(activeAlerts),
+      alerts: activeAlerts.slice(0, 100),
+    };
     res.json({
       client: mapClientForPortal(client),
       contrat: {
@@ -939,6 +1071,7 @@ router.get("/dashboard", async (req, res) => {
       actionRequiredTickets,
       pendingValidationTickets: actionRequiredTickets,
       files,
+      supervision,
       portalRole: ctx.portalRole,
     });
   } catch (err) {

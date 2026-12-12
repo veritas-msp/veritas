@@ -139,3 +139,22 @@
 :global(html.dark) .optionChipActive .optionChipDot {
   background: #4ade80;
 }
+
+.inactiveRow {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+}
+
+.inactiveLabel {
+  font-size: 0.75rem;
+  color: var(--msp-muted);
+}
+
+.inactiveRow .optionChip {
+  box-shadow: none;
+  border-style: dashed;
+  padding: 5px 10px;
+  font-size: 0.75rem;
+}

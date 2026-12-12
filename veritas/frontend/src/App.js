@@ -40,6 +40,9 @@ const PublicKnowledgeArticlePage = lazy(
 );
 const PublicSupportFormPage = lazy(() => import("./components/TicketPage/PublicSupportFormPage"));
 const ClientDevicesPage = lazy(() => import("./components/ClientPortal/ClientDevicesPage"));
+const ClientSupervisionPage = lazy(
+  () => import("./components/ClientPortal/ClientSupervisionPage"),
+);
 const ClientServicesPage = lazy(() => import("./components/ClientPortal/ClientServicesPage"));
 const ClientCybersecurityPage = lazy(
   () => import("./components/ClientPortal/ClientCybersecurityPage"),
@@ -203,6 +206,7 @@ export default function App() {
                       <Route path="tickets" element={<ClientTicketListPage />} />
                       <Route path="tickets/new" element={<ClientTicketCreatePage />} />
                       <Route path="tickets/:ticketId" element={<ClientTicketDetailPage />} />
+                      <Route path="supervision" element={<ClientSupervisionPage />} />
                       <Route path="devices" element={<ClientDevicesPage />} />
                       <Route path="services" element={<ClientServicesPage />} />
                       <Route path="cybersecurity" element={<ClientCybersecurityPage />} />

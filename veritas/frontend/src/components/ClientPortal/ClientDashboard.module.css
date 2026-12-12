@@ -50,7 +50,8 @@
   --portal-theme-option-active-bg: color-mix(in srgb, var(--msp-accent) 35%, transparent);
   --portal-theme-option-active-border: color-mix(in srgb, var(--msp-accent) 65%, transparent);
   --portal-theme-option-active-text: #ffffff;
-  --msp-accent: var(--portal-accent-text);
+  /* --msp-accent n'est PAS redéfini ici : --portal-accent-text en dépend (sinon boucle,
+     et toute couleur d'accent du portail devient invalide en thème clair). */
   --msp-accent-dark: #1a3d75;
   --msp-accent-soft: var(--portal-accent-soft);
   --msp-bg: var(--portal-bg);
@@ -100,6 +101,7 @@
   --portal-accent: #5a9de0;
   --portal-accent-soft: rgba(90, 157, 224, 0.18);
   --portal-accent-text: #5a9de0;
+  --msp-accent: var(--portal-accent-text);
   --portal-hover: rgba(255, 255, 255, 0.06);
   --portal-hover-strong: rgba(255, 255, 255, 0.08);
   --portal-badge-bg: var(--msp-surface-3, #283858);

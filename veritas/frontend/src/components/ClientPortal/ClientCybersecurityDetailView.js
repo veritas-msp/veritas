@@ -131,7 +131,7 @@ function PortalAntivirusView({ items, copy, formatDate }) {
   ];
 
   if (!hasApi) {
-    return <ManualSolutionCard title={copy.antivirusTitle} facts={facts} hint={copy.manualHint} />;
+    return <ManualSolutionCard title={copy.antivirusTitle} facts={facts} />;
   }
 
   return (
@@ -230,7 +230,7 @@ function PortalAntispamView({ items, copy, formatDate }) {
   ];
 
   if (!hasApi) {
-    return <ManualSolutionCard title={copy.antispamTitle} facts={facts} hint={copy.manualHint} />;
+    return <ManualSolutionCard title={copy.antispamTitle} facts={facts} />;
   }
 
   return (

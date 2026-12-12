@@ -48,7 +48,7 @@ import {
   serializeContactSlots,
 } from "./clientPortalTicketCreateUtils";
 import pageStyles from "./ClientPortalPages.module.css";
-import MspPageHero from "../Misc/MspPageHero/MspPageHero";
+import { PortalHeader } from "./kit/PortalKit";
 import TicketCreateWizard from "../TicketPage/TicketCreateWizard";
 import { CloseIcon } from "../Misc/Icons/AppIcons";
 const TIP_ICONS = [
@@ -1009,10 +1009,8 @@ export default function ClientTicketCreatePage() {
         className={`${portalLayout.portalShell} ${isWizardPicker ? pageStyles.portalWizardShell : ""}`.trim()}
       >
         {!isWizardPicker ? (
-          <MspPageHero
-            className={pageStyles.portalPageHero}
-            eyebrow={tc.eyebrow}
-            title={tc.pageTitle}
+          <PortalHeader
+                        title={tc.pageTitle}
             subtitle={tc.pageSubtitle}
             icon="mingcute:ticket-fill"
             actions={
