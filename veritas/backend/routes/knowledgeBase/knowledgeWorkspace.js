@@ -369,7 +369,12 @@ router.post(
 router.post(
   "/docs/:id/collab/awareness",
   requirePermission("knowledge_base.view"),
-  [param("id").isUUID(), body("connId").isUUID(), body("update").isString()],
+  // Presence is a few hundred bytes of base64: cap it so a viewer cannot flood the room.
+  [
+    param("id").isUUID(),
+    body("connId").isUUID(),
+    body("update").isString().isLength({ max: 16_384 }),
+  ],
   async (req, res) => {
     if (invalid(req, res)) return;
     try {

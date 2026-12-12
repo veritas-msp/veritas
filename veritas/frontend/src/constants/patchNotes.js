@@ -5,6 +5,18 @@
  */
 export const PATCH_NOTES = [
   {
+    version: "2.1.2",
+    date: "2026-12-12",
+    highlights: [
+      "Sécurité : contrôle des droits renforcé (adresses en majuscules, test de webhook réservé aux administrateurs des notifications, accès au portail d’un contact réservé au droit Portail).",
+      "Sécurité : seuls les pièces jointes de tickets et les avatars restent accessibles par lien direct ; les autres fichiers passent par des accès contrôlés.",
+      "Intégrations : délais d’expiration sur l’IA, les webhooks, Checkmk et Microsoft 365 pour ne plus bloquer l’interface.",
+      "Menu latéral regroupé en sections titrées (Clients, Activité, Services managés, Pilotage) et libellés clarifiés.",
+      "Nouvel onglet repensé : recherche immédiate, éléments récents et créations rapides.",
+      "Ticket : l’historique des événements ne renvoie plus d’erreur à l’ouverture.",
+    ],
+  },
+  {
     version: "2.1.1",
     date: "2026-12-12",
     highlights: [

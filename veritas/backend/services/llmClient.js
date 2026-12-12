@@ -8,6 +8,26 @@ import {
   mapPriorityScoreToTicketPriority,
 } from "../utils/aiSettings.js";
 import { assertAiQuotaAvailable, recordAiUsage } from "./aiUsageService.js";
+const AI_REQUEST_TIMEOUT_MS = 60_000;
+function aiRequestSignal(callerSignal) {
+  const timeout = AbortSignal.timeout(AI_REQUEST_TIMEOUT_MS);
+  return callerSignal ? AbortSignal.any([callerSignal, timeout]) : timeout;
+}
+async function fetchAi(url, options = {}) {
+  const { signal: callerSignal, ...rest } = options;
+  const signal = aiRequestSignal(callerSignal);
+  try {
+    return await fetch(url, { ...rest, signal });
+  } catch (error) {
+    if (signal.aborted && !callerSignal?.aborted) {
+      const err = new Error(`AI provider did not respond within ${AI_REQUEST_TIMEOUT_MS / 1000} s`);
+      err.code = "AI_PROVIDER_ERROR";
+      err.cause = error;
+      throw err;
+    }
+    throw error;
+  }
+}
 const AI_LOCALES = {
   fr: {
     code: "fr",
@@ -108,7 +128,7 @@ async function callOpenAiCompatible({
       type: "json_object",
     };
   }
-  const response = await fetch(`${root}/chat/completions`, {
+  const response = await fetchAi(`${root}/chat/completions`, {
     method: "POST",
     headers: {
       Authorization: `Bearer ${apiKey}`,
@@ -129,7 +149,7 @@ async function callOpenAiCompatible({
   };
 }
 async function callAnthropic({ apiKey, model, system, user, temperature = 0.3, maxTokens = 1200 }) {
-  const response = await fetch("https://api.anthropic.com/v1/messages", {
+  const response = await fetchAi("https://api.anthropic.com/v1/messages", {
     method: "POST",
     headers: {
       "x-api-key": apiKey,
@@ -749,7 +769,7 @@ export async function testAiConnection({ provider, apiKey, model } = {}) {
   const resolvedModel =
     String(model || "").trim() || getDefaultModelForProvider(normalizedProvider);
   if (normalizedProvider === "anthropic") {
-    const response = await fetch("https://api.anthropic.com/v1/messages", {
+    const response = await fetchAi("https://api.anthropic.com/v1/messages", {
       method: "POST",
       headers: {
         "x-api-key": key,
@@ -775,7 +795,7 @@ export async function testAiConnection({ provider, apiKey, model } = {}) {
     }
   } else {
     const baseUrl = AI_PROVIDER_BASE_URLS[normalizedProvider];
-    const response = await fetch(`${baseUrl}/models`, {
+    const response = await fetchAi(`${baseUrl}/models`, {
       method: "GET",
       headers: {
         Authorization: `Bearer ${key}`,

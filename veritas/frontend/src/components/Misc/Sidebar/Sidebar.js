@@ -91,6 +91,15 @@ function AccountMenuButton({ icon: IconComponent, children, ...props }) {
     </button>
   );
 }
+/** Small section heading, shown only when the sidebar is expanded (labels visible). */
+function SectionTitle({ show, children }) {
+  if (!show) return null;
+  return (
+    <div className={styles.sectionTitle} aria-hidden>
+      {children}
+    </div>
+  );
+}
 function SectionDivider({ show, isCollapsed }) {
   if (!show) return null;
   return (
@@ -282,6 +291,7 @@ export default function Sidebar({
   const showIconTooltip = isCollapsed || isMobile || isHorizontalDesktop;
   /* Libellés toujours montés en vertical : révélés par clip pendant l’animation de largeur */
   const showSidebarLabels = !isHorizontalDesktop;
+  const showSectionTitles = !isCollapsed && !isHorizontalDesktop;
   const profileLabel = normalizeProfileLabel(profile);
   const switchableProfiles = useMemo(() => {
     const list = Array.isArray(assignedProfiles)
@@ -660,6 +670,7 @@ export default function Sidebar({
                       overflow: "hidden",
                     }}
                   >
+                    <SectionTitle show={showSectionTitles}>{copy.sections.crm}</SectionTitle>
                     <div className={styles.navList} role="list">
                       <LayoutGroup id="sidebar-crm">
                         <AnimatePresence initial={false} mode="popLayout">
@@ -719,6 +730,7 @@ export default function Sidebar({
               </AnimatePresence>
               <SectionDivider
                 show={
+                  !showSectionTitles &&
                   showCrmSection &&
                   (showExploitationSection || showManagedSection || showPilotageSection)
                 }
@@ -750,6 +762,9 @@ export default function Sidebar({
                       overflow: "hidden",
                     }}
                   >
+                    <SectionTitle show={showSectionTitles}>
+                      {copy.sections.exploitation}
+                    </SectionTitle>
                     <div className={styles.navList} role="list">
                       <LayoutGroup id="sidebar-exploitation">
                         <AnimatePresence initial={false} mode="popLayout">
@@ -808,7 +823,11 @@ export default function Sidebar({
                 )}
               </AnimatePresence>
               <SectionDivider
-                show={showExploitationSection && (showManagedSection || showPilotageSection)}
+                show={
+                  !showSectionTitles &&
+                  showExploitationSection &&
+                  (showManagedSection || showPilotageSection)
+                }
                 isCollapsed={isCollapsed}
               />
 
@@ -838,6 +857,7 @@ export default function Sidebar({
                       overflow: "hidden",
                     }}
                   >
+                    <SectionTitle show={showSectionTitles}>{copy.sections.managed}</SectionTitle>
                     <div className={styles.navList} role="list">
                       <LayoutGroup id="sidebar-managed">
                         <AnimatePresence initial={false} mode="popLayout">
@@ -859,26 +879,6 @@ export default function Sidebar({
                                 />
                               }
                               label={showSidebarLabels ? copy.nav.supervision : null}
-                            />
-                          )}
-                          {!!access["Campaigns"] && (
-                            <SidebarAccessNavItem
-                              key="Campaigns"
-                              itemKey="Campaigns"
-                              href={buildAgentPath("Campaigns")}
-                              showTooltip={showIconTooltip}
-                              tooltip={copy.nav.campaigns}
-                              className={`${styles.navItem} ${current === "Campaigns" || current === "CampaignDetail" ? styles.active : ""}`}
-                              onClick={() => {
-                                onSelect("Campaigns");
-                                if (isMobile) setShowMenu(false);
-                              }}
-                              icon={
-                                <AudioLinesIcon
-                                  className={`${styles.itemIcon} ${styles.itemIconCyber}`}
-                                />
-                              }
-                              label={showSidebarLabels ? copy.nav.campaigns : null}
                             />
                           )}
                           {!!access["EquipmentInventory"] && (
@@ -941,6 +941,26 @@ export default function Sidebar({
                               label={showSidebarLabels ? copy.nav.cloud : null}
                             />
                           )}
+                          {!!access["Campaigns"] && (
+                            <SidebarAccessNavItem
+                              key="Campaigns"
+                              itemKey="Campaigns"
+                              href={buildAgentPath("Campaigns")}
+                              showTooltip={showIconTooltip}
+                              tooltip={copy.nav.campaigns}
+                              className={`${styles.navItem} ${current === "Campaigns" || current === "CampaignDetail" ? styles.active : ""}`}
+                              onClick={() => {
+                                onSelect("Campaigns");
+                                if (isMobile) setShowMenu(false);
+                              }}
+                              icon={
+                                <AudioLinesIcon
+                                  className={`${styles.itemIcon} ${styles.itemIconCyber}`}
+                                />
+                              }
+                              label={showSidebarLabels ? copy.nav.campaigns : null}
+                            />
+                          )}
                         </AnimatePresence>
                       </LayoutGroup>
                     </div>
@@ -948,7 +968,7 @@ export default function Sidebar({
                 )}
               </AnimatePresence>
               <SectionDivider
-                show={showManagedSection && showPilotageSection}
+                show={!showSectionTitles && showManagedSection && showPilotageSection}
                 isCollapsed={isCollapsed}
               />
 
@@ -978,6 +998,7 @@ export default function Sidebar({
                       overflow: "hidden",
                     }}
                   >
+                    <SectionTitle show={showSectionTitles}>{copy.sections.pilotage}</SectionTitle>
                     <div className={styles.navList} role="list">
                       <LayoutGroup id="sidebar-pilotage-access">
                         <AnimatePresence initial={false} mode="popLayout">
@@ -995,6 +1016,22 @@ export default function Sidebar({
                               }}
                               icon={<ChartColumnIncreasingIcon className={styles.itemIcon} />}
                               label={showSidebarLabels ? copy.nav.dashboard : null}
+                            />
+                          )}
+                          {!!access["Mon"] && !isCommunity && (
+                            <SidebarAccessNavItem
+                              key="Report"
+                              itemKey="Report"
+                              href={buildAgentPath("Report")}
+                              showTooltip={showIconTooltip}
+                              tooltip={copy.nav.reports}
+                              className={`${styles.navItem} ${current === "Report" ? styles.active : ""}`}
+                              onClick={() => {
+                                onSelect("Report");
+                                if (isMobile) setShowMenu(false);
+                              }}
+                              icon={<FileTextIcon className={styles.itemIcon} />}
+                              label={showSidebarLabels ? copy.nav.reports : null}
                             />
                           )}
                           {!!access["KnowledgeBase"] && (
@@ -1060,23 +1097,6 @@ export default function Sidebar({
                               />
                             );
                           })}
-
-                          {!!access["Mon"] && !isCommunity && (
-                            <SidebarAccessNavItem
-                              key="Report"
-                              itemKey="Report"
-                              href={buildAgentPath("Report")}
-                              showTooltip={showIconTooltip}
-                              tooltip={copy.nav.reports}
-                              className={`${styles.navItem} ${current === "Report" ? styles.active : ""}`}
-                              onClick={() => {
-                                onSelect("Report");
-                                if (isMobile) setShowMenu(false);
-                              }}
-                              icon={<FileTextIcon className={styles.itemIcon} />}
-                              label={showSidebarLabels ? copy.nav.reports : null}
-                            />
-                          )}
                         </AnimatePresence>
                       </LayoutGroup>
                     </div>

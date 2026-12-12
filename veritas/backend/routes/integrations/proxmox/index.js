@@ -153,47 +153,52 @@ function slugKey(value) {
  * in the shape of the Checkmk sparkline: { metric, unit, value, warn, crit, points }.
  * GET /api/proxmox/alert-sparkline?queueItemId=…
  */
-router.get("/alert-sparkline", verifyJWT, async (req, res) => {
-  const queueItemId = String(req.query.queueItemId || "");
-  const m = queueItemId.match(/^pve:(\d+):([^:]+):(storage-.+)$/);
-  if (!m) return res.json({ metric: null, points: [] });
-  const cached = sparkCache.get(queueItemId);
-  if (cached && Date.now() - cached.at < SPARK_TTL_MS) return res.json(cached.body);
-  try {
-    const id = Number(m[1]);
-    const [cluster, inventory] = await Promise.all([getCluster(id), getClusterInventory(id)]);
-    const node = (inventory?.nodes || []).find((n) => String(n.equipmentId) === m[2]);
-    const storage = (inventory?.storages || []).find(
-      (st) =>
-        st.node === node?.node &&
-        ["warning", "critical"].some((sev) => slugKey(`storage-${st.storage}-${sev}`) === m[3]),
-    );
-    if (!cluster || !node || !storage) return res.json({ metric: null, points: [] });
-    const client = createProxmoxClient(await getClusterCredentials(id));
-    const rows = await client.get(
-      `/nodes/${encodeURIComponent(node.node)}/storage/${encodeURIComponent(storage.storage)}/rrddata`,
-      { timeframe: "day", cf: "AVERAGE" },
-    );
-    const points = downsamplePoints(
-      (Array.isArray(rows) ? rows : [])
-        .filter((r) => Number(r.total) > 0 && Number.isFinite(Number(r.used)))
-        .map((r) => [Number(r.time), Math.round((Number(r.used) / Number(r.total)) * 1000) / 10]),
-      48,
-    );
-    const body = {
-      metric: "storage_used_percent",
-      unit: "%",
-      value: points.length ? points[points.length - 1][1] : storage.usedPercent ?? null,
-      warn: cluster.storageWarnPercent,
-      crit: cluster.storageCritPercent,
-      points,
-    };
-    sparkCache.set(queueItemId, { at: Date.now(), body });
-    if (sparkCache.size > 300) sparkCache.delete(sparkCache.keys().next().value);
-    res.json(body);
-  } catch (error) {
-    res.status(502).json({ error: error?.message || "Proxmox unreachable" });
-  }
-});
+router.get(
+  "/alert-sparkline",
+  verifyJWT,
+  requireAnyPermission("supervision.view", "supervision.manage"),
+  async (req, res) => {
+    const queueItemId = String(req.query.queueItemId || "");
+    const m = queueItemId.match(/^pve:(\d+):([^:]+):(storage-.+)$/);
+    if (!m) return res.json({ metric: null, points: [] });
+    const cached = sparkCache.get(queueItemId);
+    if (cached && Date.now() - cached.at < SPARK_TTL_MS) return res.json(cached.body);
+    try {
+      const id = Number(m[1]);
+      const [cluster, inventory] = await Promise.all([getCluster(id), getClusterInventory(id)]);
+      const node = (inventory?.nodes || []).find((n) => String(n.equipmentId) === m[2]);
+      const storage = (inventory?.storages || []).find(
+        (st) =>
+          st.node === node?.node &&
+          ["warning", "critical"].some((sev) => slugKey(`storage-${st.storage}-${sev}`) === m[3]),
+      );
+      if (!cluster || !node || !storage) return res.json({ metric: null, points: [] });
+      const client = createProxmoxClient(await getClusterCredentials(id));
+      const rows = await client.get(
+        `/nodes/${encodeURIComponent(node.node)}/storage/${encodeURIComponent(storage.storage)}/rrddata`,
+        { timeframe: "day", cf: "AVERAGE" },
+      );
+      const points = downsamplePoints(
+        (Array.isArray(rows) ? rows : [])
+          .filter((r) => Number(r.total) > 0 && Number.isFinite(Number(r.used)))
+          .map((r) => [Number(r.time), Math.round((Number(r.used) / Number(r.total)) * 1000) / 10]),
+        48,
+      );
+      const body = {
+        metric: "storage_used_percent",
+        unit: "%",
+        value: points.length ? points[points.length - 1][1] : (storage.usedPercent ?? null),
+        warn: cluster.storageWarnPercent,
+        crit: cluster.storageCritPercent,
+        points,
+      };
+      sparkCache.set(queueItemId, { at: Date.now(), body });
+      if (sparkCache.size > 300) sparkCache.delete(sparkCache.keys().next().value);
+      res.json(body);
+    } catch (error) {
+      res.status(502).json({ error: error?.message || "Proxmox unreachable" });
+    }
+  },
+);
 
 export default router;

@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Icon } from "@iconify/react";
 import { toast } from "react-toastify";
 import { VERITAS_VERSION } from "../../constants/version";
+import { PATCH_NOTES } from "../../constants/patchNotes";
 import { useAppLocale } from "../../hooks/useAppGeneralSettings";
 import { checkForUpdates, getUpdaterStatus, startUpdate } from "../../api/updater";
 import { publishUpdaterState } from "../../hooks/useUpdateAvailable";
@@ -9,7 +10,7 @@ import layout from "../EnterprisesPage/EnterprisesPage.module.css";
 import account from "../Misc/AccountPage/AccountPage.module.css";
 import MspPageHero from "../Misc/MspPageHero/MspPageHero";
 import mspStyles from "../CybersecuritePage/CybersecuritePage.module.css";
-import { Badge, Btn, ConfirmModal } from "../AdminPage/AdminUi";
+import { Btn, ConfirmModal } from "../AdminPage/AdminUi";
 import { getUpdatePageCopy } from "./updatePageI18n";
 import styles from "./UpdatePage.module.css";
 
@@ -27,7 +28,59 @@ function formatDateTime(value, locale) {
 }
 
 const shortCommit = (commit) => (commit ? String(commit).slice(0, 7) : "");
-const fill = (text, count) => String(text).replace("{count}", String(count));
+const fill = (text, value, token = "{count}") => String(text).replace(token, String(value));
+
+/** "2026-12-12" (patch notes) or an ISO timestamp (git) → localized day. */
+function formatDay(value, locale) {
+  if (!value) return null;
+  const d = new Date(/^\d{4}-\d{2}-\d{2}$/.test(value) ? `${value}T12:00:00` : value);
+  if (Number.isNaN(d.getTime())) return String(value);
+  return d.toLocaleDateString(locale || undefined, {
+    year: "numeric",
+    month: "long",
+    day: "numeric",
+  });
+}
+
+function CommitRef({ commit, href }) {
+  if (!commit) return null;
+  const label = <code className={styles.commitRef}>{shortCommit(commit)}</code>;
+  return href ? (
+    <a href={href} target="_blank" rel="noopener noreferrer" className={styles.commitLink}>
+      {label}
+    </a>
+  ) : (
+    label
+  );
+}
+
+function ReleaseList({ releases, locale, t }) {
+  return (
+    <div className={styles.releases}>
+      {releases.map((entry) => (
+        <article key={entry.version} className={styles.release}>
+          <header className={styles.releaseHeader}>
+            <h3 className={styles.releaseVersion}>v{entry.version}</h3>
+            {entry.date ? (
+              <time className={styles.meta} dateTime={entry.date}>
+                {formatDay(entry.date, locale)}
+              </time>
+            ) : null}
+          </header>
+          {entry.highlights?.length ? (
+            <ul className={styles.highlights}>
+              {entry.highlights.map((item, index) => (
+                <li key={`${entry.version}-${index}`}>{item}</li>
+              ))}
+            </ul>
+          ) : (
+            <p className={styles.hint}>{t.noNotes}</p>
+          )}
+        </article>
+      ))}
+    </div>
+  );
+}
 
 function StepList({ status, t }) {
   const current = status?.step || "";
@@ -202,6 +255,39 @@ export default function UpdatePage() {
     info.current.version !== VERITAS_VERSION;
   const checking = status?.state === "checking" || state?.pending?.action === "check";
 
+  // Release notes (patchNotes.js on GitHub) of the versions the update brings.
+  const upcoming = Array.isArray(state?.releases?.upcoming) ? state.releases.upcoming : [];
+  const latestRelease = state?.releases?.latest || null;
+  const installedNote = PATCH_NOTES.find((n) => n.version === installedVersion) || null;
+  const installedDate = installedNote?.date || info?.current?.date || null;
+  const latestDate =
+    (latestRelease && latestRelease.version === remoteVersion ? latestRelease.date : null) ||
+    info?.remote?.date ||
+    null;
+  const repoUrl = state?.repoUrl || null;
+  const commitUrl = (commit) => (repoUrl && commit ? `${repoUrl}/commit/${commit}` : null);
+  const githubUrl =
+    repoUrl && behind > 0 && info?.current?.commit && info?.remote?.commit
+      ? `${repoUrl}/compare/${info.current.commit}...${info.remote.commit}`
+      : repoUrl;
+
+  const commitList = (
+    <>
+      <ul className={styles.commits}>
+        {commits.slice(0, MAX_LISTED_CHANGES).map((c) => (
+          <li key={c.commit}>
+            <CommitRef commit={c.commit} href={commitUrl(c.commit)} />
+            <span className={styles.commitSubject}>{c.subject}</span>
+            {c.date ? <span className={styles.meta}>{formatDay(c.date, locale)}</span> : null}
+          </li>
+        ))}
+      </ul>
+      {commits.length > MAX_LISTED_CHANGES ? (
+        <p className={styles.hint}>{fill(t.changesMore, commits.length - MAX_LISTED_CHANGES)}</p>
+      ) : null}
+    </>
+  );
+
   return (
     <div className={`${mspStyles.mspPage} ${layout.page}`}>
       <div className={mspStyles.mspLayout}>
@@ -253,23 +339,51 @@ export default function UpdatePage() {
                         <div className={styles.versionCard}>
                           <span className={styles.label}>{t.installed}</span>
                           <strong className={styles.value}>v{installedVersion}</strong>
-                          <span className={styles.meta}>{shortCommit(info?.current?.commit)}</span>
+                          <span className={styles.meta}>
+                            {installedDate
+                              ? fill(t.releasedOn, formatDay(installedDate, locale), "{date}")
+                              : null}
+                            {installedDate && info?.current?.commit ? " · " : null}
+                            <CommitRef
+                              commit={info?.current?.commit}
+                              href={commitUrl(info?.current?.commit)}
+                            />
+                          </span>
                         </div>
                         <Icon icon="mdi:arrow-right" className={styles.arrow} aria-hidden />
-                        <div className={styles.versionCard}>
+                        <div
+                          className={`${styles.versionCard} ${behind > 0 ? styles.versionCardNew : ""}`}
+                        >
                           <span className={styles.label}>{t.available}</span>
                           <strong className={styles.value}>
                             {remoteVersion ? `v${remoteVersion}` : "—"}
                           </strong>
-                          <span className={styles.meta}>{shortCommit(info?.remote?.commit)}</span>
+                          <span className={styles.meta}>
+                            {latestDate
+                              ? fill(t.releasedOn, formatDay(latestDate, locale), "{date}")
+                              : null}
+                            {latestDate && info?.remote?.commit ? " · " : null}
+                            <CommitRef
+                              commit={info?.remote?.commit}
+                              href={commitUrl(info?.remote?.commit)}
+                            />
+                          </span>
                         </div>
                       </div>
 
                       <div className={styles.summary}>
                         {behind > 0 ? (
-                          <Badge variant="warn">{fill(t.behind, behind)}</Badge>
+                          <span className={`${styles.statusPill} ${styles.statusPill_warn}`}>
+                            <Icon icon="mdi:arrow-up-bold-circle-outline" aria-hidden />
+                            {upcoming.length > 0
+                              ? fill(t.newVersions, upcoming.length)
+                              : fill(t.behind, behind)}
+                          </span>
                         ) : info?.remote ? (
-                          <Badge variant="success">{t.upToDate}</Badge>
+                          <span className={`${styles.statusPill} ${styles.statusPill_ok}`}>
+                            <Icon icon="mdi:check-circle-outline" aria-hidden />
+                            {t.upToDate}
+                          </span>
                         ) : null}
                         <span className={styles.meta}>
                           {t.branch} <code>{info?.branch || "—"}</code> · {t.lastCheck}{" "}
@@ -303,36 +417,65 @@ export default function UpdatePage() {
                         >
                           {checking ? t.checking : t.check}
                         </Btn>
-                        <Btn
-                          icon={running ? "mdi:loading" : "mdi:download"}
-                          onClick={() => setConfirmOpen(true)}
-                          disabled={busy || !state.available || behind === 0}
-                        >
-                          {running ? t.updating : t.update}
-                        </Btn>
+                        {behind > 0 || running ? (
+                          <Btn
+                            icon={running ? "mdi:loading" : "mdi:download"}
+                            onClick={() => setConfirmOpen(true)}
+                            disabled={busy || !state.available}
+                          >
+                            {running ? t.updating : t.update}
+                          </Btn>
+                        ) : null}
+                        {githubUrl ? (
+                          <a
+                            className={styles.linkBtn}
+                            href={githubUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                          >
+                            <Icon icon="mdi:github" aria-hidden />
+                            {behind > 0 ? t.compareOnGithub : t.viewOnGithub}
+                            <Icon
+                              icon="mdi:open-in-new"
+                              className={styles.linkBtnExt}
+                              aria-hidden
+                            />
+                          </a>
+                        ) : null}
                       </div>
                     </div>
                   </section>
 
-                  {commits.length > 0 ? (
+                  {behind > 0 && upcoming.length > 0 ? (
+                    <section className={account.sectionPanel}>
+                      <div className={account.sectionHeader}>
+                        <h2 className={account.sectionTitle}>{t.releaseTitle}</h2>
+                        <p className={account.sectionDesc}>{t.releaseDesc}</p>
+                      </div>
+                      <div className={account.sectionBody}>
+                        <ReleaseList releases={upcoming} locale={locale} t={t} />
+                        {commits.length > 0 ? (
+                          <details className={styles.details}>
+                            <summary>{fill(t.commitsDetails, commits.length)}</summary>
+                            {commitList}
+                          </details>
+                        ) : null}
+                      </div>
+                    </section>
+                  ) : behind > 0 && commits.length > 0 ? (
                     <section className={account.sectionPanel}>
                       <div className={account.sectionHeader}>
                         <h2 className={account.sectionTitle}>{t.changesTitle}</h2>
                       </div>
+                      <div className={account.sectionBody}>{commitList}</div>
+                    </section>
+                  ) : installedNote ? (
+                    <section className={account.sectionPanel}>
+                      <div className={account.sectionHeader}>
+                        <h2 className={account.sectionTitle}>{t.installedNotesTitle}</h2>
+                      </div>
                       <div className={account.sectionBody}>
-                        <ul className={styles.commits}>
-                          {commits.slice(0, MAX_LISTED_CHANGES).map((c) => (
-                            <li key={c.commit}>
-                              <code className={styles.meta}>{shortCommit(c.commit)}</code>
-                              <span>{c.subject}</span>
-                            </li>
-                          ))}
-                        </ul>
-                        {commits.length > MAX_LISTED_CHANGES ? (
-                          <p className={styles.hint}>
-                            {fill(t.changesMore, commits.length - MAX_LISTED_CHANGES)}
-                          </p>
-                        ) : null}
+                        <ReleaseList releases={[installedNote]} locale={locale} t={t} />
                       </div>
                     </section>
                   ) : null}
@@ -343,11 +486,17 @@ export default function UpdatePage() {
                         <h2 className={account.sectionTitle}>
                           {t.progressTitle}{" "}
                           {status?.state === "success" ? (
-                            <Badge variant="success">{t.stateSuccess}</Badge>
+                            <span className={`${styles.statusPill} ${styles.statusPill_ok}`}>
+                              {t.stateSuccess}
+                            </span>
                           ) : status?.state === "error" ? (
-                            <Badge variant="warn">{t.stateError}</Badge>
+                            <span className={`${styles.statusPill} ${styles.statusPill_error}`}>
+                              {t.stateError}
+                            </span>
                           ) : (
-                            <Badge>{t.stateRunning}</Badge>
+                            <span className={`${styles.statusPill} ${styles.statusPill_info}`}>
+                              {t.stateRunning}
+                            </span>
                           )}
                         </h2>
                         {status?.finishedAt ? (

@@ -1601,6 +1601,8 @@ router.post(
 router.post(
   "/notifications/webhooks/test",
   verifyJWT,
+  // Sends a request to any URL: reserved to those who configure notifications (SSRF).
+  requireAnyPermission("admin_panel.notifications"),
   [body("channel").isString(), body("url").isString()],
   async (req, res) => {
     const validationResponse = validationErrorOrNull(req, res);
@@ -1664,6 +1666,8 @@ router.post(
           "Content-Type": "application/json",
         },
         body: JSON.stringify(payload),
+        redirect: "manual",
+        signal: AbortSignal.timeout(10_000),
       });
       if (!response.ok) {
         return res.status(400).json({

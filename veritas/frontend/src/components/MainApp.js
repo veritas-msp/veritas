@@ -44,6 +44,7 @@ import { getRapportPageCopy } from "./RapportPage/rapportPageI18n";
 import ProfilePreviewBanner from "./Misc/ProfilePreviewBanner/ProfilePreviewBanner";
 import AgentImpersonationBanner from "./Misc/AgentImpersonationBanner/AgentImpersonationBanner";
 import { boundPageAccessByPermissions } from "../utils/pageAccess";
+import { recordRecentItem } from "../utils/recentItemsStorage";
 
 const HomePage = lazy(() => import("../components/HomePage/HomePage"));
 const EquipmentPage = lazy(() => import("../components/EquipementPage/EquipmentPage"));
@@ -1206,6 +1207,16 @@ export default function MainApp() {
       return sorted;
     });
   }, [appLocale]);
+  // Historique « Récents » de la page Ouvrir un onglet : on note la fiche active
+  // dès que son titre réel est connu (pas le libellé provisoire « Ticket… »).
+  useEffect(() => {
+    if (!activeTabId) return;
+    const activeTab = tabs.find((tab) => tab.id === activeTabId);
+    if (!activeTab || isPlaceholderDetailTabTitle(activeTab.type, activeTab.title, appLocale)) {
+      return;
+    }
+    recordRecentItem(activeTab);
+  }, [activeTabId, tabs, appLocale]);
   useEffect(() => {
     window.refreshDraftStatus = refreshDraftStatus;
   }, [refreshDraftStatus]);
@@ -1750,6 +1761,7 @@ export default function MainApp() {
             access={access}
             isCommunity={isCommunity}
             userRole={userRole}
+            openTabs={tabs}
           />
         );
       default:
@@ -1759,7 +1771,18 @@ export default function MainApp() {
   const showTabsBar = tabs.length > 0 || currentDocType === "TabLauncher";
 
   const sidebarCurrent = useMemo(() => {
-    if (currentDocType === "KnowledgeBaseArticle") return "KnowledgeBase";
+    // Detail pages highlight their parent menu entry.
+    const SIDEBAR_PARENT = {
+      KnowledgeBaseArticle: "KnowledgeBase",
+      KnowledgeBaseEditor: "KnowledgeBase",
+      EquipmentDetail: "Hardware",
+      JobDetail: "Hardware",
+      ComputerFleetStats: "Hardware",
+      MonitoringDetail: "Report",
+      Rapport: "Report",
+      Mon: "Report",
+    };
+    if (SIDEBAR_PARENT[currentDocType]) return SIDEBAR_PARENT[currentDocType];
     if (currentDocType === "TicketSalesDetail") return "TicketSales";
     if (currentDocType !== "TicketDetail") return currentDocType;
     const family =

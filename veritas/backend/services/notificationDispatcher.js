@@ -7,6 +7,7 @@ import {
 } from "./ticketAutomationConfigStore.js";
 const WEBHOOK_CHANNELS = new Set(["webhook", "teams", "slack"]);
 const MAX_LOGS = 500;
+const WEBHOOK_TIMEOUT_MS = 10_000;
 let clientsColumnsCache = null;
 function normalizeTeamsThemeColor(value) {
   const raw = String(value || "").trim();
@@ -610,13 +611,25 @@ async function sendWebhookMessage({ channel, url, message, context = {} }) {
       timestamp: new Date().toISOString(),
     };
   }
-  const response = await fetch(String(url), {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify(payload),
-  });
+  const signal = AbortSignal.timeout(WEBHOOK_TIMEOUT_MS);
+  let response;
+  try {
+    response = await fetch(String(url), {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(payload),
+      signal,
+    });
+  } catch (error) {
+    if (signal.aborted) {
+      throw new Error(`Webhook did not respond within ${WEBHOOK_TIMEOUT_MS / 1000} s`, {
+        cause: error,
+      });
+    }
+    throw error;
+  }
   if (!response.ok) {
     throw new Error(`Webhook responded with ${response.status}`);
   }

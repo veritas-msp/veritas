@@ -1643,6 +1643,12 @@ router.post("/vault-secrets/:id/reveal", [param("id").isUUID()], async (req, res
   if (validationResponse) return;
   const ctx = await getPortalContext(req, res);
   if (!ctx) return;
+  // An agent viewing the portal as this contact must not decrypt the client's secrets.
+  if (isImpersonationPayload(req.user)) {
+    return res
+      .status(403)
+      .json({ error: "Secrets cannot be revealed while impersonating a contact." });
+  }
   try {
     const revealed = await revealPortalVaultSecret(ctx.contactId, req.params.id);
     res.json(revealed);

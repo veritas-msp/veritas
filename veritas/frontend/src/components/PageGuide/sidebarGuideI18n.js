@@ -15,11 +15,11 @@ const SIDEBAR_GUIDE_COPY = {
         "Revenez à tout moment sur le tableau de bord d'accueil en cliquant sur le logo Veritas.",
     },
     crm: {
-      title: "CRM",
+      title: "Clients",
       content: "Gérez vos entreprises sous contrat et vos contacts depuis cette section.",
     },
     exploitation: {
-      title: "Exploitation",
+      title: "Activité",
       content:
         "Tickets de support, prestations et planning : tout le quotidien opérationnel est ici.",
     },
@@ -29,7 +29,7 @@ const SIDEBAR_GUIDE_COPY = {
     },
     pilotage: {
       title: "Pilotage",
-      content: "KPI, documents et rapports pour suivre l'activité et partager avec vos clients.",
+      content: "KPI et rapports pour suivre l'activité, base de connaissances et documents pour partager le savoir.",
     },
     utilities: {
       title: "Réglages rapides",

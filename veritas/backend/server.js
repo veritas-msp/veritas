@@ -237,7 +237,28 @@ app.use(
   },
   express.static("uploads/email-assets"),
 );
-app.use("/uploads", verifyJWT, restrictPortalAccountsOnUploads, express.static("uploads"));
+// Only ticket attachments and avatars are linked directly. Everything else in uploads/
+// (client and equipment files, knowledge assets, campaign reports, updater leftovers…)
+// goes through permission-checked API routes and must not be reachable here.
+const DIRECT_UPLOAD_FOLDERS = ["/tickets/", "/avatars/"];
+app.use(
+  "/uploads",
+  verifyJWT,
+  restrictPortalAccountsOnUploads,
+  (req, res, next) => {
+    let requested;
+    try {
+      requested = decodeURIComponent(req.path).replace(/\\/g, "/").toLowerCase();
+    } catch {
+      return res.status(400).end();
+    }
+    // "/tickets/../updates/…" would otherwise escape the allowed folder inside uploads/.
+    if (requested.split("/").includes("..")) return res.status(404).end();
+    if (DIRECT_UPLOAD_FOLDERS.some((folder) => requested.startsWith(folder))) return next();
+    return res.status(404).end();
+  },
+  express.static("uploads"),
+);
 await initDBConnection();
 if (await canRunAutoSchemaMigrations()) {
   try {
@@ -349,6 +370,13 @@ app.use("/api/ai", aiRouter);
 app.use("/api/client-office365", verifyJWT, office365ClientRouter);
 app.use("/api/client-bitdefender", bitdefenderClientRouter);
 app.use("/api/client-mailinblack", mailinblackClientRouter);
+// Legacy mounts without /api: apply the same portal-account filter as /api, with the full
+// path (e.g. a client calling GET /users/active must be refused like GET /api/users/active).
+app.use(["/maintenance", "/users", "/profiles", "/teams"], (req, res, next) => {
+  const scoped = Object.create(req);
+  Object.defineProperty(scoped, "path", { value: `${req.baseUrl}${req.path}` });
+  return restrictPortalAccountsToPortalApi(scoped, res, next);
+});
 app.use("/maintenance", maintenanceRoutes);
 app.use("/auth", authRoutes);
 app.use("/users", userRoutes);

@@ -7,6 +7,17 @@ import { createMicrosoftAuthError, isMicrosoftAuthError } from "../../utils/micr
 import { ensureAzureMfaSchema } from "../../services/ensureAzureMfaSchema.js";
 const router = express.Router();
 let tokenCache = {};
+const MICROSOFT_REQUEST_TIMEOUT_MS = 30_000;
+function microsoftTimeoutError(label, error) {
+  return new Error(`${label} did not respond within ${MICROSOFT_REQUEST_TIMEOUT_MS / 1000} s`, {
+    cause: error,
+  });
+}
+function invalidateCachedGraphToken(accessToken) {
+  for (const [tenantId, entry] of Object.entries(tokenCache)) {
+    if (entry?.token === accessToken) delete tokenCache[tenantId];
+  }
+}
 const mfaRefreshInFlight = new Map();
 export async function getOffice365Settings() {
   try {
@@ -85,13 +96,21 @@ export async function getMicrosoftGraphToken(tenantId, clientId, clientSecret) {
       client_secret: clientSecret,
       grant_type: "client_credentials",
     });
-    const response = await fetch(tokenUrl, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/x-www-form-urlencoded",
-      },
-      body: params.toString(),
-    });
+    const signal = AbortSignal.timeout(MICROSOFT_REQUEST_TIMEOUT_MS);
+    let response;
+    try {
+      response = await fetch(tokenUrl, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/x-www-form-urlencoded",
+        },
+        body: params.toString(),
+        signal,
+      });
+    } catch (fetchError) {
+      if (signal.aborted) throw microsoftTimeoutError("Microsoft login", fetchError);
+      throw fetchError;
+    }
     if (!response.ok) {
       const errorText = await response.text();
       throw createMicrosoftAuthError(response.status, errorText);
@@ -541,14 +560,25 @@ async function callMicrosoftGraph(endpoint, accessToken, options = {}) {
   let nextLink = graphUrl;
   const makeRequestWithRetry = async (url, retryCount = 0) => {
     try {
-      const response = await fetch(url, {
-        method: "GET",
-        headers: {
-          Authorization: `Bearer ${accessToken}`,
-          "Content-Type": isReport ? "text/csv" : "application/json",
-          Accept: isReport ? "text/csv" : "application/json",
-        },
-      });
+      const signal = AbortSignal.timeout(MICROSOFT_REQUEST_TIMEOUT_MS);
+      let response;
+      try {
+        response = await fetch(url, {
+          method: "GET",
+          headers: {
+            Authorization: `Bearer ${accessToken}`,
+            "Content-Type": isReport ? "text/csv" : "application/json",
+            Accept: isReport ? "text/csv" : "application/json",
+          },
+          signal,
+        });
+      } catch (fetchError) {
+        if (signal.aborted) throw microsoftTimeoutError("Microsoft Graph", fetchError);
+        throw fetchError;
+      }
+      if (response.status === 401) {
+        invalidateCachedGraphToken(accessToken);
+      }
       if (!response.ok) {
         const errorText = await response.text();
         let errorMessage = `Microsoft Graph API error: ${response.status}`;

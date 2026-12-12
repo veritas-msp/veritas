@@ -114,8 +114,16 @@ write_info() {
   if [ "$behind" -gt 0 ] 2>/dev/null; then
     g log --max-count=100 --format='%H%x09%cI%x09%s' "HEAD..$upstream" 2>/dev/null >"$commits_file" || true
   fi
+  # Release notes of the version on GitHub, read by the backend to show what it brings.
+  notes_file="$STATE_DIR/remote-patch-notes.js"
+  if [ -n "$remote" ] && g show "$upstream:veritas/frontend/src/constants/patchNotes.js" >"$notes_file.tmp" 2>/dev/null; then
+    mv -f "$notes_file.tmp" "$notes_file"
+  else
+    rm -f "$notes_file.tmp" "$notes_file"
+  fi
+  origin_url="$(g remote get-url origin 2>/dev/null | sed -E 's#^(https?://)[^/@]*@#\1#' || true)"
   write_json "$INFO_FILE" \
-    --arg checkedAt "$(now_iso)" --arg branch "$branch" \
+    --arg checkedAt "$(now_iso)" --arg branch "$branch" --arg originUrl "$origin_url" \
     --arg head "$head" --arg headVersion "$(version_at HEAD)" \
     --arg headDate "$head_date" --arg headSubject "$head_subject" \
     --arg remote "$remote" --arg remoteVersion "$( [ -n "$remote" ] && version_at "$upstream")" \
@@ -123,7 +131,7 @@ write_info() {
     --argjson behind "${behind:-0}" --argjson ahead "${ahead:-0}" \
     --arg dirty "$dirty" --arg error "$1" \
     --rawfile commits "$commits_file" \
-    '{checkedAt:$checkedAt, branch:$branch,
+    '{checkedAt:$checkedAt, branch:$branch, originUrl:$originUrl,
       current:{commit:$head, version:$headVersion, date:$headDate, subject:$headSubject},
       remote:(if $remote == "" then null else {commit:$remote, version:$remoteVersion, date:$remoteDate} end),
       behind:$behind, ahead:$ahead,
@@ -203,6 +211,26 @@ run_update() {
   write_info ""
   log "Mise à jour terminée."
   set_status "success" "update" "$request_id" "done" "" "$started" "$(now_iso)" "$from" "$to"
+  rebuild_self_if_changed "$from" "$to"
+}
+
+# The updater cannot recreate its own container (it would be killed half-way), so when
+# veritas/updater changed, a throwaway container built from the same image does it.
+rebuild_self_if_changed() {
+  [ -n "$1" ] && [ -n "$2" ] && [ "$1" != "$2" ] || return 0
+  if g diff --quiet "$1" "$2" -- veritas/updater docker-compose.yml 2>/dev/null; then
+    return 0
+  fi
+  image="$(docker inspect "$(hostname)" --format '{{ .Config.Image }}' 2>/dev/null || true)"
+  [ -n "$image" ] && [ -n "$PROJECT" ] || return 0
+  log "→ Le service de mise à jour lui-même a changé : il va être reconstruit et redémarré."
+  docker run -d --rm --name "${PROJECT}-updater-selfupdate-$$" \
+    -v /var/run/docker.sock:/var/run/docker.sock \
+    -v "$REPO_DIR:$REPO_DIR" -w "$REPO_DIR" \
+    -e "VERITAS_HOST_DIR=$REPO_DIR" \
+    --entrypoint sh "$image" \
+    -c "sleep 5 && docker compose -p '$PROJECT' up -d --build --no-deps veritas-updater" \
+    >>"$LOG_FILE" 2>&1 || log "Reconstruction du service de mise à jour impossible : lancez « docker compose up -d --build veritas-updater »."
 }
 
 # ── startup checks ──────────────────────────────────────────────────────────

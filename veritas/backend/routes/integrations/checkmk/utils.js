@@ -2,6 +2,8 @@ import https from "https";
 import fetch from "node-fetch";
 import { getSettingsMap } from "../../../utils/settingsHelper.js";
 
+const CHECKMK_FETCH_TIMEOUT_MS = 30_000;
+
 export function parseCheckMkVerifyTls(value, fallback = false) {
   const raw = `${value ?? ""}`.trim().toLowerCase();
   if (!raw) return fallback;
@@ -71,6 +73,7 @@ export async function checkmkFetch(url, options = {}) {
   const send = (target) =>
     fetch(target, {
       ...rest,
+      signal: rest.signal || AbortSignal.timeout(CHECKMK_FETCH_TIMEOUT_MS),
       agent: target.startsWith("https:") ? createCheckMkAgent(verifyTls) : undefined,
     });
   const stripped = withoutSiteParam(href);

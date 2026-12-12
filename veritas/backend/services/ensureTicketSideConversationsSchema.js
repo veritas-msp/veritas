@@ -3,6 +3,7 @@ import path from "path";
 import { fileURLToPath } from "url";
 import { pool } from "../database/db.js";
 import { canRunAutoSchemaMigrations } from "../utils/setupState.js";
+import { adaptMigrationSql } from "../utils/migrationSql.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const root = path.join(__dirname, "..");
@@ -44,7 +45,9 @@ export async function ensureTicketSideConversationsSchema() {
         console.warn("[ticket-side-conversations] Migration file not found:", MIGRATION_FILE);
         return;
       }
-      await client.query(fs.readFileSync(filePath, "utf8"));
+      const userResult = await client.query("SELECT current_user");
+      const dbUser = userResult.rows[0]?.current_user || "postgres";
+      await client.query(adaptMigrationSql(fs.readFileSync(filePath, "utf8"), dbUser));
     }
     ensured =
       (await tableExists(client, "v_b_ticket_side_conversations")) &&

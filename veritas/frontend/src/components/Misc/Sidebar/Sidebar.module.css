@@ -1919,3 +1919,30 @@
   line-height: 1.4;
   flex-shrink: 0;
 }
+
+/* Section heading (expanded sidebar only). */
+.sectionTitle {
+  padding: 6px 14px 1px;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--sb-section-title, var(--msp-text-muted, #8a94a6));
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  user-select: none;
+}
+
+/* Short screens: the heading falls back to a thin divider so every entry stays visible. */
+@media (max-height: 960px) {
+  .sectionTitle {
+    width: 42%;
+    max-width: 4.5rem;
+    height: 0;
+    margin: var(--sb-sep-margin-y, 4px) auto;
+    padding: 0;
+    border-top: 1px solid var(--sb-separator);
+    font-size: 0;
+  }
+}

@@ -153,8 +153,19 @@ router.get("/", verifyJWT, requirePermission("planning.view"), async (req, res) 
       if (!schema.hasTicketId) {
         return res.json([]);
       }
-      where.push(`e.ticket_id = $${i++}`);
-      values.push(String(req.query.ticketId));
+      // The ticket page may pass the ticket number (/tickets/6) instead of its UUID.
+      const rawTicketId = String(req.query.ticketId).trim();
+      if (/^\d+$/.test(rawTicketId)) {
+        where.push(`e.ticket_id = (SELECT id FROM v_b_tickets WHERE ticket_number = $${i++})`);
+        values.push(rawTicketId);
+      } else if (
+        /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(rawTicketId)
+      ) {
+        where.push(`e.ticket_id = $${i++}`);
+        values.push(rawTicketId);
+      } else {
+        return res.json([]);
+      }
     }
     if (req.query.equipmentId !== undefined && req.query.equipmentId !== "") {
       where.push(`e.equipment_id::text = $${i++}`);

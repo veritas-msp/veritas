@@ -227,11 +227,11 @@ const ADMIN_PANEL_COPY = {
         description: "Bandeau affiché aux utilisateurs",
       },
       "supervision-alerts": {
-        label: "Règles d’alerte",
+        label: "Alertes par famille",
         description: "Alertes de supervision créées par famille de périphériques",
       },
       "notification-sounds": {
-        label: "Paramètres des alertes",
+        label: "Sons des alertes",
         description: "Sons et animation des alertes du centre de supervision",
       },
       injection: {
@@ -247,7 +247,7 @@ const ADMIN_PANEL_COPY = {
         description: "Postes supervisés et enrôlement",
       },
       "supervision-alert-rules": {
-        label: "Règles d’alerte",
+        label: "Seuils par type de périphérique",
         description: "Critères par type de périphérique (CheckMK, RMM…)",
       },
       integrations: {
@@ -370,7 +370,7 @@ const ADMIN_PANEL_COPY = {
         description: "Supervision alerts raised per device family",
       },
       "notification-sounds": {
-        label: "Alert settings",
+        label: "Alert sounds",
         description: "Sounds and animation of supervision centre alerts",
       },
       injection: {

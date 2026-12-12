@@ -25,7 +25,7 @@ import { useCommonCopy } from "../../../hooks/useCommonCopy";
 import { interpolate } from "../../../i18n/translate";
 import styles from "./TabsBar.module.css";
 import { CloseIcon } from "../Icons/AppIcons";
-function getTabIcon(type, tabData) {
+export function getTabIcon(type, tabData) {
   switch (type) {
     case "Contrat":
       return "mdi:office-building-outline";

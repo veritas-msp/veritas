@@ -223,7 +223,9 @@ function isInternalSystemToken(user: SessionUser): boolean {
 const LEGACY_ALIASES = ["/teams", "/users", "/profiles", "/auth", "/maintenance"];
 
 export async function moduleGuard(req: Request, res: Response, next: NextFunction) {
-  let url = req.originalUrl.split("?")[0] ?? "";
+  // Express matches routes case-insensitively: compare in lower case so /API/Email/... cannot
+  // slip past a guard declared for /api/email.
+  let url = (req.originalUrl.split("?")[0] ?? "").toLowerCase();
   if (LEGACY_ALIASES.some((a) => url === a || url.startsWith(`${a}/`))) url = `/api${url}`;
   const guard = findGuard(url);
   if (!guard) return next();

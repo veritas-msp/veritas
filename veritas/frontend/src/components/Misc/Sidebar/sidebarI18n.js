@@ -3,8 +3,8 @@ const SIDEBAR_COPY = {
   fr: {
     home: "Accueil",
     sections: {
-      crm: "CRM",
-      exploitation: "Exploitation",
+      crm: "Clients",
+      exploitation: "Activité",
       managed: "Services managés",
       pilotage: "Pilotage",
       modules: "Modules",
@@ -13,7 +13,7 @@ const SIDEBAR_COPY = {
     },
     nav: {
       enterprises: "Entreprises",
-      contact: "Contact",
+      contact: "Contacts",
       prestataire: "Prestataires",
       support: "Support",
       sales: "Prestations",
@@ -64,7 +64,7 @@ const SIDEBAR_COPY = {
       updateNew: "Nouveau",
       patchNotes: "Patch notes",
       admin: "Administration",
-      support: "Support",
+      support: "Signaler un problème",
       profilesSection: "Profils",
       switchProfile: "Basculer vers {profile}",
       profileSwitchError: "Impossible de changer de profil.",
@@ -74,10 +74,10 @@ const SIDEBAR_COPY = {
   en: {
     home: "Home",
     sections: {
-      crm: "CRM",
-      exploitation: "Operations",
+      crm: "Customers",
+      exploitation: "Activity",
       managed: "Managed services",
-      pilotage: "Management",
+      pilotage: "Insights",
       modules: "Modules",
       appearance: "Appearance",
       notifications: "Notifications",
@@ -90,7 +90,7 @@ const SIDEBAR_COPY = {
       sales: "Services",
       planning: "Scheduling",
       dashboard: "KPI Dashboard",
-      supervision: "Monitoring center",
+      supervision: "Supervision center",
       campaigns: "Campaigns",
       inventory: "Hardware",
       cyber: "Cybersecurity",
@@ -135,7 +135,7 @@ const SIDEBAR_COPY = {
       updateNew: "New",
       patchNotes: "Patch notes",
       admin: "Administration",
-      support: "Support",
+      support: "Report a problem",
       profilesSection: "Profiles",
       switchProfile: "Switch to {profile}",
       profileSwitchError: "Unable to switch profile.",
@@ -145,7 +145,7 @@ const SIDEBAR_COPY = {
   de: {
     home: "Startseite",
     sections: {
-      crm: "CRM",
+      crm: "Kunden",
       exploitation: "Betrieb",
       managed: "Managed Services",
       pilotage: "Steuerung",
@@ -206,7 +206,7 @@ const SIDEBAR_COPY = {
       updateNew: "Neu",
       patchNotes: "Patch notes",
       admin: "Administration",
-      support: "Support",
+      support: "Problem melden",
       profilesSection: "Profile",
       switchProfile: "Zu {profile} wechseln",
       profileSwitchError: "Profilwechsel nicht möglich.",
@@ -216,7 +216,7 @@ const SIDEBAR_COPY = {
   it: {
     home: "Home",
     sections: {
-      crm: "CRM",
+      crm: "Clienti",
       exploitation: "Operazioni",
       managed: "Servizi gestiti",
       pilotage: "Pilotaggio",
@@ -277,7 +277,7 @@ const SIDEBAR_COPY = {
       updateNew: "Nuovo",
       patchNotes: "Patch notes",
       admin: "Amministrazione",
-      support: "Supporto",
+      support: "Segnala un problema",
       profilesSection: "Profili",
       switchProfile: "Passa a {profile}",
       profileSwitchError: "Impossibile cambiare profilo.",
@@ -287,7 +287,7 @@ const SIDEBAR_COPY = {
   es: {
     home: "Inicio",
     sections: {
-      crm: "CRM",
+      crm: "Clientes",
       exploitation: "Operaciones",
       managed: "Servicios gestionados",
       pilotage: "Pilotaje",
@@ -348,7 +348,7 @@ const SIDEBAR_COPY = {
       updateNew: "Nuevo",
       patchNotes: "Patch notes",
       admin: "Administración",
-      support: "Soporte",
+      support: "Informar de un problema",
       profilesSection: "Perfiles",
       switchProfile: "Cambiar a {profile}",
       profileSwitchError: "No se puede cambiar de perfil.",
