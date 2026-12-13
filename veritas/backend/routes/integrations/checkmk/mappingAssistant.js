@@ -12,9 +12,14 @@ import {
   rankHostsForEquipment,
   suggestCheckmkMappings,
 } from "../../../utils/integrations/checkmkMappingSuggestions.js";
+import {
+  resolveCheckmkMappingFamily,
+  resolveCheckmkMappingTable,
+} from "../../../utils/supervision/checkmkMappableFamilies.js";
 
 const router = express.Router();
 
+/** Familles parcourues par l'assistant global (postes et familles personnalisées exclus : trop de bruit). */
 const FAMILY_TABLES = {
   servers: "v_b_clients_m_servers",
   stockage: "v_b_clients_m_stockage",
@@ -37,9 +42,9 @@ async function tableColumns(table) {
 }
 
 /** Every active equipment of the monitored families, mapped or not. */
-async function loadEquipmentForMapping() {
+async function loadEquipmentForMapping(familyTables = FAMILY_TABLES) {
   const out = [];
-  for (const [family, table] of Object.entries(FAMILY_TABLES)) {
+  for (const [family, table] of Object.entries(familyTables)) {
     try {
       const columns = await tableColumns(table);
       if (!columns.size) continue;
@@ -152,13 +157,17 @@ router.get(
   verifyJWT,
   requireAnyPermission("admin_panel.integrations", "clients_detail.devices"),
   async (req, res) => {
-    const family = String(req.query.family || "").trim();
+    const family = resolveCheckmkMappingFamily(req.query.family);
     const equipmentId = String(req.query.equipmentId || "").trim();
-    if (!FAMILY_TABLES[family] || !equipmentId) {
+    if (!family || !equipmentId) {
       return res.status(400).json({ error: "family and equipmentId are required" });
     }
     try {
-      const [hosts, equipment] = await Promise.all([loadCheckmkHosts(), loadEquipmentForMapping()]);
+      const familyTables = { ...FAMILY_TABLES, [family]: resolveCheckmkMappingTable(family) };
+      const [hosts, equipment] = await Promise.all([
+        loadCheckmkHosts(),
+        loadEquipmentForMapping(familyTables),
+      ]);
       res.json(rankHostsForEquipment({ hosts, equipment, target: { family, equipmentId } }));
     } catch (err) {
       console.error("[checkmk mapping-assistant/equipment]", err?.message || err);

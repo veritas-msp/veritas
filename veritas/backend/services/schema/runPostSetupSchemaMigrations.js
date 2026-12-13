@@ -21,6 +21,7 @@ import { ensureSupervisionAlertsSchema } from "./ensureSupervisionAlertsSchema.j
 import { ensureEquipmentMonitoringExclusionsSchema } from "./ensureEquipmentMonitoringExclusionsSchema.js";
 import { ensureSupervisionAlertRulesSchema } from "./ensureSupervisionAlertRulesSchema.js";
 import { ensureCheckmkSyncRunsSchema } from "./ensureCheckmkSyncRunsSchema.js";
+import { ensureCheckmkMappingColumnsSchema } from "./ensureCheckmkMappingColumnsSchema.js";
 import { ensurePermissionsSchema } from "./ensurePermissionsSchema.js";
 import { ensureSalesTicketCategoriesSchema } from "./ensureSalesTicketCategoriesSchema.js";
 import { ensureContactClientLinksSchema } from "./ensureContactClientLinksSchema.js";
@@ -65,6 +66,7 @@ export async function runPostSetupSchemaMigrations() {
   await ensureEquipmentMonitoringExclusionsSchema();
   await ensureSupervisionAlertRulesSchema();
   await ensureCheckmkSyncRunsSchema();
+  await ensureCheckmkMappingColumnsSchema();
   await ensureSalesTicketCategoriesSchema();
   await ensureContactClientLinksSchema();
   await ensureContactSiteLinksSchema();
@@ -92,6 +94,7 @@ export async function runPostSetupSchemaMigrations() {
   await ensurePortalLoginEventsSchema();
   await ensureSupervisionAlertRulesSchema();
   await ensureCheckmkSyncRunsSchema();
+  await ensureCheckmkMappingColumnsSchema();
   // After incremental patches: older installs get v_b_rmm_agents from them.
   await ensureRmmAgentPlatformSchema();
   await ensureRmmJobsSchema();

@@ -116,7 +116,10 @@ export function normalizeCheckMKEquipmentType(type) {
 
 export function isCheckMKMappableType(type) {
   const normalized = normalizeCheckMKEquipmentType(type);
+  // Postes (fixes, portables…) et familles personnalisées se mappent comme le reste du parc.
+  if (/^custom:/i.test(normalized)) return true;
   return [
+    "Ordinateurs",
     "Servers",
     "NAS",
     "Storage",

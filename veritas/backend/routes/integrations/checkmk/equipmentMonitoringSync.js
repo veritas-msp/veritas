@@ -6,6 +6,7 @@ import verifyJWT, { getJwtSecret } from "../../../middleware/auth.js";
 import { evaluateMonitoringAlert } from "../../../services/supervision/equipmentMonitoringAlertDispatcher.js";
 import { getCheckmkMonitoringSettings } from "../../../utils/integrations/checkmkMonitoringSettings.js";
 import { mergeHostStatus } from "./bulkLiveStatus.js";
+import { resolveCheckmkMappingTable } from "../../../utils/supervision/checkmkMappableFamilies.js";
 const router = express.Router();
 const TABLE = "v_b_equipment_checkmk_monitoring";
 const DEFAULT_SYNC_MIN_INTERVAL_MS = 30 * 60 * 1000;
@@ -804,18 +805,6 @@ function buildCheckmkEvolutionSeries(monitoringRows, { days = 7 } = {}) {
 }
 
 const INTERNAL_BASE = `http://127.0.0.1:${process.env.PORT || 3001}`;
-const EQUIPMENT_FAMILY_TABLES = {
-  servers: "v_b_clients_m_servers",
-  stockage: "v_b_clients_m_stockage",
-  nas: "v_b_clients_m_stockage",
-  firewall: "v_b_clients_m_firewall",
-  switch: "v_b_clients_m_switch",
-  wifi: "v_b_clients_m_wifi",
-  alimentation: "v_b_clients_m_alimentation",
-  routeur: "v_b_clients_m_routeur",
-  toip: "v_b_clients_m_toip",
-  internet: "v_b_clients_m_internet",
-};
 
 /** Synthetic request for background fleet sync (no user session). */
 export function buildSystemCheckmkReq() {
@@ -1017,7 +1006,7 @@ async function getStoredMonitoring(equipmentId) {
   return r.rows[0] || null;
 }
 async function verifyEquipmentMapping(equipmentId, clientId, family, hostName) {
-  const table = EQUIPMENT_FAMILY_TABLES[family];
+  const table = resolveCheckmkMappingTable(family);
   if (!table) return false;
   try {
     const r = await pool.query(

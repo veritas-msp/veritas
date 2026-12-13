@@ -16,6 +16,7 @@ import {
   syncEquipmentCheckMKMonitoring,
   equipmentTypeToFamily,
   fetchEquipmentTagsBatch,
+  canMapCheckmkEquipment,
 } from "../../api/equipment/equipment";
 import CheckMKMonitoringStatusBadge, {
   isCheckMKMappableType,
@@ -3582,7 +3583,7 @@ const EquipmentPage = forwardRef(function EquipmentPage(
     );
   };
   const openCheckMKMapping = (equipment) => {
-    if (!checkmkIntegrationEnabled) return;
+    if (!checkmkIntegrationEnabled || !canMapCheckmkEquipment(equipment)) return;
     setMappingModalEquipment(equipment);
   };
   const buildEmbeddedEquipmentMenuItems = (equipment, displayType) => {
@@ -3598,7 +3599,7 @@ const EquipmentPage = forwardRef(function EquipmentPage(
         onClick: () => openEditEquipmentModal(equipment, displayType),
       });
     }
-    if (checkmkIntegrationEnabled) {
+    if (checkmkIntegrationEnabled && canMapCheckmkEquipment(equipment)) {
       items.push({
         id: "checkmk",
         icon: "simple-icons:checkmk",
@@ -5486,31 +5487,33 @@ const EquipmentPage = forwardRef(function EquipmentPage(
                                                 >
                                                   <div className={styles.mappingActions}>
                                                     <div className={styles.mappingActionsGroup}>
-                                                      <button
-                                                        type="button"
-                                                        className={`${styles.mappingActionButton} ${isMapped ? styles.mappingActionButtonActive : ""}`}
-                                                        title={
-                                                          isMapped
-                                                            ? interpolate(
-                                                                actions.checkmkMappedClick,
-                                                                {
-                                                                  host: mapping.checkmk_host_name,
-                                                                },
-                                                              )
-                                                            : actions.checkmkMapClick
-                                                        }
-                                                        aria-label={actions.checkmkMap}
-                                                        onClick={(e) => {
-                                                          e.stopPropagation();
-                                                          setMappingModalEquipment(equipment);
-                                                        }}
-                                                      >
-                                                        <Icon
-                                                          icon="simple-icons:checkmk"
-                                                          width={16}
-                                                          height={16}
-                                                        />
-                                                      </button>
+                                                      {canMapCheckmkEquipment(equipment) ? (
+                                                        <button
+                                                          type="button"
+                                                          className={`${styles.mappingActionButton} ${isMapped ? styles.mappingActionButtonActive : ""}`}
+                                                          title={
+                                                            isMapped
+                                                              ? interpolate(
+                                                                  actions.checkmkMappedClick,
+                                                                  {
+                                                                    host: mapping.checkmk_host_name,
+                                                                  },
+                                                                )
+                                                              : actions.checkmkMapClick
+                                                          }
+                                                          aria-label={actions.checkmkMap}
+                                                          onClick={(e) => {
+                                                            e.stopPropagation();
+                                                            setMappingModalEquipment(equipment);
+                                                          }}
+                                                        >
+                                                          <Icon
+                                                            icon="simple-icons:checkmk"
+                                                            width={16}
+                                                            height={16}
+                                                          />
+                                                        </button>
+                                                      ) : null}
                                                       {renderQuickConnectButton(equipment, type)}
                                                       {renderUnifiApiButton(equipment)}
                                                       {renderRemoteAccessButton(equipment)}
@@ -6252,31 +6255,33 @@ const EquipmentPage = forwardRef(function EquipmentPage(
                                         <div className={styles.cardFooterActions}>
                                           <div className={styles.mappingActions}>
                                             <div className={styles.mappingActionsGroup}>
-                                              <button
-                                                type="button"
-                                                className={`${styles.mappingActionButton} ${equipment.checkmkMapping && equipment.checkmkMapping.checkmk_host_name && equipment.checkmkMapping.is_active !== false ? styles.mappingActionButtonActive : ""}`}
-                                                title={
-                                                  equipment.checkmkMapping &&
-                                                  equipment.checkmkMapping.checkmk_host_name &&
-                                                  equipment.checkmkMapping.is_active !== false
-                                                    ? interpolate(actions.checkmkMappedClick, {
-                                                        host: equipment.checkmkMapping
-                                                          .checkmk_host_name,
-                                                      })
-                                                    : actions.checkmkMapClick
-                                                }
-                                                aria-label={actions.checkmkMap}
-                                                onClick={(e) => {
-                                                  e.stopPropagation();
-                                                  setMappingModalEquipment(equipment);
-                                                }}
-                                              >
-                                                <Icon
-                                                  icon="simple-icons:checkmk"
-                                                  width={16}
-                                                  height={16}
-                                                />
-                                              </button>
+                                              {canMapCheckmkEquipment(equipment) ? (
+                                                <button
+                                                  type="button"
+                                                  className={`${styles.mappingActionButton} ${equipment.checkmkMapping && equipment.checkmkMapping.checkmk_host_name && equipment.checkmkMapping.is_active !== false ? styles.mappingActionButtonActive : ""}`}
+                                                  title={
+                                                    equipment.checkmkMapping &&
+                                                    equipment.checkmkMapping.checkmk_host_name &&
+                                                    equipment.checkmkMapping.is_active !== false
+                                                      ? interpolate(actions.checkmkMappedClick, {
+                                                          host: equipment.checkmkMapping
+                                                            .checkmk_host_name,
+                                                        })
+                                                      : actions.checkmkMapClick
+                                                  }
+                                                  aria-label={actions.checkmkMap}
+                                                  onClick={(e) => {
+                                                    e.stopPropagation();
+                                                    setMappingModalEquipment(equipment);
+                                                  }}
+                                                >
+                                                  <Icon
+                                                    icon="simple-icons:checkmk"
+                                                    width={16}
+                                                    height={16}
+                                                  />
+                                                </button>
+                                              ) : null}
                                               {renderQuickConnectButton(equipment, type)}
                                               {renderUnifiApiButton(equipment)}
                                               {renderRemoteAccessButton(equipment)}
