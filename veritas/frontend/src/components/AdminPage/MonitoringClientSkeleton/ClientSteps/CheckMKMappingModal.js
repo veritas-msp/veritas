@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
 import { toast } from "react-toastify";
 import API_BASE_URL from "../../../../config";
-import ConfirmationModal from "../../../Misc/ConfirmationModal/ConfirmationModal";
+import ConfirmModal from "../../../Misc/ConfirmModal/ConfirmModal";
 import adminStyles from "../../AdminPanel.module.css";
 import { CheckIcon, CloseIcon, RefreshIcon, SearchIcon } from "../../../Misc/Icons/AppIcons";
 const CheckMKMappingModal = ({
@@ -797,15 +797,16 @@ const CheckMKMappingModal = ({
       </motion.div>
 
       {}
-      <ConfirmationModal
-        isOpen={showDeleteConfirm}
+      <ConfirmModal
+        open={showDeleteConfirm}
         onClose={() => setShowDeleteConfirm(false)}
         onConfirm={confirmDelete}
         title="Delete mapping"
         message="Are you sure you want to delete this Check MK mapping?"
-        confirmText="Delete"
-        cancelText="Cancel"
-        confirmColor="#ef4444"
+        confirmLabel="Delete"
+        cancelLabel="Cancel"
+        variant="danger"
+        icon="mdi:delete-outline"
       />
     </div>
   );
