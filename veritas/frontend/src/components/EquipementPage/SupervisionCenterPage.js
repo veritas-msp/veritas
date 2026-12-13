@@ -24,7 +24,6 @@ import SupervisionFollowModal from "./SupervisionFollowModal";
 import SupervisionRulesModal from "./SupervisionRulesModal";
 import { getSupervisionWorkflowCopy } from "./supervisionWorkflowI18n";
 import wstyles from "./SupervisionIntervention.module.css";
-import { syncEquipmentCheckMKMonitoring } from "../../api/equipment";
 import {
   updateClientAlertPolicy,
   updateEquipmentAlertSuspension,
@@ -33,7 +32,6 @@ import {
   createSupervisionExclusion,
   deleteSupervisionExclusion,
   fetchSupervisionAlertsActive,
-  fetchSupervisionAlertsHistory,
   fetchSupervisionExclusions,
   fetchMutedClients,
   subscribeSupervisionAlertStream,
@@ -50,13 +48,9 @@ import cyberStyles from "../CybersecuritePage/CybersecuritePage.module.css";
 import layout from "../EnterprisesPage/EnterprisesPage.module.css";
 import dashStyles from "../CybersecuritePage/AntivirusMspDashboard.module.css";
 import styles from "./SupervisionCenterPage.module.css";
-import SupervisionFleetSyncModal, { getFleetSyncProgress } from "./SupervisionFleetSyncModal";
+import SupervisionFleetSyncModal from "./SupervisionFleetSyncModal";
+import { useCheckmkFleetSync } from "./useCheckmkFleetSync";
 import { consumeSupervisionFocus } from "../EnterprisesPage/supervisionFocus";
-import {
-  cancelCheckmkFleetSync,
-  fetchActiveCheckmkSyncRun,
-  fetchCheckmkSyncStatus,
-} from "../../api/checkmkSyncLogs";
 import SupervisionAlertDetailPanel from "./SupervisionAlertDetailPanel";
 import { getSupervisionN2Copy } from "./supervisionN2I18n";
 import {
@@ -96,6 +90,8 @@ async function hardReloadPage() {
 
 /** File rafraîchie toutes les 30 s en plus du flux temps réel (écran TV sans interaction). */
 const QUEUE_REFRESH_MS = 30000;
+/** Avec le flux temps réel branché, le rechargement complet de la file s'espace. */
+const QUEUE_REFRESH_LIVE_MS = 120000;
 
 export default function MonitoringCenterPage({
   loading: parentLoading = false,
@@ -129,18 +125,12 @@ export default function MonitoringCenterPage({
   const [workflowRefreshKey, setWorkflowRefreshKey] = useState(0);
   const [exclusions, setExclusions] = useState([]);
   const [mutedClients, setMutedClients] = useState([]);
-  const [resyncBusyId, setResyncBusyId] = useState(null);
   const [maintenanceItem, setMaintenanceItem] = useState(null);
   const [triageModalBusy, setTriageModalBusy] = useState(false);
   const [alertActionBusyId, setAlertActionBusyId] = useState(null);
-  const [historyAlerts, setHistoryAlerts] = useState([]);
+  // Incrémenté quand une alerte se ferme ou se rouvre : le volet recharge l'historique.
+  const [historyVersion, setHistoryVersion] = useState(0);
   const [pageGuideOpen, setPageGuideOpen] = useState(false);
-  const [fleetSyncActive, setFleetSyncActive] = useState(false);
-  const [fleetSyncExpanded, setFleetSyncExpanded] = useState(false);
-  const [fleetSyncStartKey, setFleetSyncStartKey] = useState(0);
-  const [fleetSyncProgress, setFleetSyncProgress] = useState(null);
-  const [fleetSyncCancelling, setFleetSyncCancelling] = useState(false);
-  const [syncStatus, setSyncStatus] = useState(null);
   const [arrivals, setArrivals] = useState([]);
   // Alertes de démonstration (« Lancer une alerte test ») : locales, jamais envoyées au serveur.
   const [testAlerts, setTestAlerts] = useState([]);
@@ -158,8 +148,8 @@ export default function MonitoringCenterPage({
   const [nowMs, setNowMs] = useState(() => Date.now());
   const knownQueueIdsRef = useRef(null);
   const queueLoadedRef = useRef(false);
-  const historyLoadedRef = useRef(false);
-  const fleetSyncRefreshAtRef = useRef(0);
+  const lastQueueLoadRef = useRef(0);
+  const streamLiveRef = useRef(false);
   const visibleQueueRef = useRef([]);
   const openPageGuide = useCallback(() => setPageGuideOpen(true), []);
   useRegisterPageGuide(openPageGuide);
@@ -171,6 +161,8 @@ export default function MonitoringCenterPage({
     isAdminOrSuperAdminProfile(user?.profile) ||
     can("supervision.manage") ||
     can("admin_panel.supervision_alerts");
+  // Prendre, mettre en pause, noter un suivi : « gérer ». Avec « voir », on consulte seulement.
+  const canActOnAlerts = Boolean(realIsAdmin) || Boolean(isAdmin) || can("supervision.manage");
   const locale = useAppLocale();
   const localeTag = getLocaleTag(locale);
   const pageCopy = useMemo(() => getSupervisionCenterCopy(locale), [locale]);
@@ -254,6 +246,7 @@ export default function MonitoringCenterPage({
   // pas d'écran d'erreur, la file reste à l'écran (écran TV, aucune interaction).
   const lastAlertsJsonRef = useRef("");
   const loadActiveAlerts = useCallback(async (signal) => {
+    lastQueueLoadRef.current = Date.now();
     const silent = queueLoadedRef.current;
     if (!silent) {
       setAlertsLoading(true);
@@ -305,6 +298,11 @@ export default function MonitoringCenterPage({
     const interval = setInterval(() => {
       if (document.visibilityState !== "visible") return;
       if (controller.signal.aborted) return;
+      // Flux temps réel branché : il apporte déjà chaque changement, le rechargement complet
+      // n'est plus qu'un filet de sécurité (toutes les 2 min au lieu de 30 s).
+      if (streamLiveRef.current && Date.now() - lastQueueLoadRef.current < QUEUE_REFRESH_LIVE_MS) {
+        return;
+      }
       loadActiveAlerts(controller.signal);
       loadExclusions(controller.signal);
     }, QUEUE_REFRESH_MS);
@@ -390,219 +388,20 @@ export default function MonitoringCenterPage({
     }
   }, [loadActiveAlerts, loadExclusions]);
 
-  const handleFleetSyncProgress = useCallback(
-    (progress) => {
-      setFleetSyncProgress(progress);
-      if (progress?.cancelling) setFleetSyncCancelling(true);
-      const running = Boolean(progress?.starting || progress?.run?.status === "running");
-      if (!running) return;
-      const now = Date.now();
-      if (now - fleetSyncRefreshAtRef.current < 2500) return;
-      fleetSyncRefreshAtRef.current = now;
-      refreshLiveQueue();
-    },
-    [refreshLiveQueue],
-  );
-
-  const startFleetSync = useCallback(() => {
-    setFleetSyncStartKey((key) => key + 1);
-    setFleetSyncActive(true);
-    setFleetSyncExpanded(true);
-    setFleetSyncProgress(null);
-    setFleetSyncCancelling(false);
-    fleetSyncRefreshAtRef.current = 0;
-    setActiveTab("operations");
-  }, []);
-
-  const attachFleetSync = useCallback(
-    (run, { expand = false } = {}) => {
-      if (!run?.id) return;
-      setFleetSyncActive(true);
-      if (expand) setFleetSyncExpanded(true);
-      setFleetSyncCancelling(Boolean(run?.details?.cancelRequested));
-      const progress = getFleetSyncProgress(run);
-      setFleetSyncProgress({
-        run,
-        starting: false,
-        error: null,
-        statusLabel: pageCopy.fleetSync?.status?.[run.status] || run.status,
-        ...progress,
-        currentHost: run?.details?.currentHost || null,
-        startedBy: run?.details?.startedBy || null,
-        isTerminal: run.status !== "running",
-      });
-    },
-    [pageCopy.fleetSync],
-  );
-
-  const refreshSyncStatus = useCallback(async () => {
-    if (!checkmkIntegrationEnabled) {
-      setSyncStatus(null);
-      return;
-    }
-    try {
-      const data = await fetchCheckmkSyncStatus();
-      setSyncStatus(data);
-    } catch {
-      /* ignore */
-    }
-  }, [checkmkIntegrationEnabled]);
-
-  const dismissFleetSync = useCallback(() => {
-    setFleetSyncActive(false);
-    setFleetSyncExpanded(false);
-    setFleetSyncProgress(null);
-    setFleetSyncCancelling(false);
-    refreshSyncStatus();
-  }, [refreshSyncStatus]);
-
-  const stopFleetSync = useCallback(async () => {
-    const runId = fleetSyncProgress?.run?.id;
-    if (!runId || fleetSyncCancelling) return;
-    setFleetSyncCancelling(true);
-    try {
-      await cancelCheckmkFleetSync(runId, {
-        cancelledBy: user?.username || user?.email || undefined,
-      });
-    } catch (err) {
-      setFleetSyncCancelling(false);
-      toast.error(
-        err?.message ||
-          pageCopy.fleetSync?.cancelError ||
-          "Impossible d'arreter la synchronisation.",
-      );
-    }
-  }, [
-    fleetSyncProgress?.run?.id,
-    fleetSyncCancelling,
-    user?.username,
-    user?.email,
-    pageCopy.fleetSync?.cancelError,
-  ]);
-
-  useEffect(() => {
-    if (!checkmkIntegrationEnabled) return undefined;
-    let cancelled = false;
-    const pollActive = async () => {
-      try {
-        const data = await fetchActiveCheckmkSyncRun();
-        if (cancelled) return;
-        const run = data?.run;
-        if (run?.status === "running") {
-          if (!fleetSyncActive) {
-            attachFleetSync(run, { expand: false });
-          } else if (!fleetSyncProgress?.run?.id || fleetSyncProgress.run.id === run.id) {
-            // Keep header fresh when modal is minimized / another agent views the page.
-            if (!fleetSyncExpanded) {
-              const progress = getFleetSyncProgress(run);
-              setFleetSyncProgress((prev) => ({
-                ...(prev || {}),
-                run,
-                starting: false,
-                error: null,
-                statusLabel: pageCopy.fleetSync?.status?.running || "Synchronisation en cours...",
-                ...progress,
-                currentHost: run?.details?.currentHost || null,
-                startedBy: run?.details?.startedBy || prev?.startedBy || null,
-                cancelling: Boolean(run?.details?.cancelRequested) || prev?.cancelling,
-                isTerminal: false,
-              }));
-              if (run?.details?.cancelRequested) setFleetSyncCancelling(true);
-            }
-          }
-        }
-      } catch {
-        /* ignore poll errors */
-      }
-    };
-    pollActive();
-    const interval = setInterval(() => {
-      if (document.visibilityState !== "visible") return;
-      pollActive();
-    }, 2500);
-    return () => {
-      cancelled = true;
-      clearInterval(interval);
-    };
-  }, [
-    checkmkIntegrationEnabled,
-    fleetSyncActive,
-    fleetSyncExpanded,
-    fleetSyncProgress?.run?.id,
-    attachFleetSync,
-    pageCopy.fleetSync?.status?.running,
-  ]);
-
-  useEffect(() => {
-    if (!checkmkIntegrationEnabled) {
-      setSyncStatus(null);
-      return undefined;
-    }
-    refreshSyncStatus();
-    const interval = setInterval(() => {
-      if (document.visibilityState !== "visible") return;
-      refreshSyncStatus();
-    }, 30000);
-    return () => clearInterval(interval);
-  }, [checkmkIntegrationEnabled, refreshSyncStatus]);
-
-  useEffect(() => {
-    if (!fleetSyncProgress?.isTerminal) return;
-    refreshSyncStatus();
-  }, [fleetSyncProgress?.isTerminal, refreshSyncStatus]);
-
-  // Dernières alertes résolues : « Alertes précédentes sur ce périphérique » dans le détail.
-  const refreshHistory = useCallback(async (signal) => {
-    try {
-      const alerts = await fetchSupervisionAlertsHistory({
-        domain: "devices",
-        status: "closed",
-        limit: 150,
-        signal,
-      });
-      if (signal?.aborted) return;
-      historyLoadedRef.current = true;
-      setHistoryAlerts(Array.isArray(alerts) ? alerts : []);
-    } catch (err) {
-      if (err?.name === "AbortError") return;
-      console.error("Error loading supervision alert history:", err);
-    }
-  }, []);
-  const handleFleetSyncFinished = useCallback(
-    (run, meta = {}) => {
-      refreshLiveQueue();
-      refreshHistory();
-      setFleetSyncCancelling(false);
-      const copy = pageCopy.fleetSync || {};
-      if (meta?.error) {
-        toast.error(meta.error);
-        return;
-      }
-      const status = run?.status;
-      const failures = Array.isArray(run?.details?.failures) ? run.details.failures : [];
-      const failureHint = failures
-        .slice(0, 3)
-        .map((item) => item?.hostName || item?.error)
-        .filter(Boolean)
-        .join(", ");
-      if (status === "success") toast.success(copy.status?.success || "Synchronisation terminee");
-      else if (status === "partial") {
-        const base = copy.status?.partial || "Terminee avec des erreurs partielles";
-        toast.warn(failureHint ? `${base} · ${failureHint}` : base);
-      } else if (status === "cancelled")
-        toast.info(copy.status?.cancelled || "Synchronisation arretee");
-      else if (status === "error") {
-        const base = copy.status?.error || "Echec de la synchronisation";
-        toast.error(failureHint ? `${base} · ${failureHint}` : base);
-      }
-    },
-    [refreshLiveQueue, refreshHistory, pageCopy.fleetSync],
-  );
-  useEffect(() => {
-    const controller = createTrackedAbortController();
-    refreshHistory(controller.signal);
-    return () => controller.abort();
-  }, [refreshHistory]);
+  const refreshHistory = useCallback(() => setHistoryVersion((v) => v + 1), []);
+  const showOperationsTab = useCallback(() => setActiveTab("operations"), []);
+  const refreshAfterFleetSync = useCallback(() => {
+    refreshLiveQueue();
+    refreshHistory();
+  }, [refreshLiveQueue, refreshHistory]);
+  const fleetSync = useCheckmkFleetSync({
+    enabled: checkmkIntegrationEnabled,
+    copy: pageCopy.fleetSync,
+    onQueueRefresh: refreshLiveQueue,
+    onFinished: refreshAfterFleetSync,
+    onStart: showOperationsTab,
+  });
+  const { syncStatus, progress: fleetSyncProgress } = fleetSync;
   const applyAlertResult = useCallback(
     (result) => {
       const alert = result?.alert || result;
@@ -636,6 +435,12 @@ export default function MonitoringCenterPage({
   useEffect(() => {
     const unsubscribe = subscribeSupervisionAlertStream({
       onEvent: (payload) => {
+        // Message trop gros pour passer entre serveurs : on recharge la file entière.
+        if (payload?.type === "resync") {
+          loadActiveAlerts();
+          refreshHistory();
+          return;
+        }
         // Entreprise mise en sourdine ou réactivée : ses alertes disparaissent ou reviennent.
         if (payload?.type === "client_mute") {
           loadActiveAlerts();
@@ -674,13 +479,22 @@ export default function MonitoringCenterPage({
       onError: (err) => {
         console.warn("[supervision-alerts] stream:", err?.message || err);
       },
+      onOpen: () => {
+        streamLiveRef.current = true;
+      },
+      onClose: () => {
+        streamLiveRef.current = false;
+      },
       // Coupure réseau ou redémarrage du serveur : on rattrape sans recharger la page.
       onReconnect: () => {
         loadActiveAlerts();
         loadExclusions();
       },
     });
-    return unsubscribe;
+    return () => {
+      streamLiveRef.current = false;
+      unsubscribe();
+    };
   }, [applyAlertResult, refreshHistory, loadActiveAlerts, loadExclusions]);
   /** Ouvre la fenêtre « Suivi » d'une alerte. */
   const openFollow = useCallback((item, intervention = null) => {
@@ -862,36 +676,6 @@ export default function MonitoringCenterPage({
     [loadActiveAlerts, loadExclusions, pageCopy.ops?.toasts],
   );
 
-  const handleResyncHost = useCallback(
-    async (item) => {
-      const equipmentId = item?.equipmentId || item?.equipment?.id;
-      const clientId = item?.clientId;
-      const family = resolveMuteFamily(item);
-      const hostName = item?.hostName || item?.alertState?.meta?.hostName;
-      if (!equipmentId || !clientId || !family || !hostName) {
-        toast.error(pageCopy.ops?.toasts?.resyncFail || "Resync impossible");
-        return;
-      }
-      setResyncBusyId(item.id);
-      try {
-        await syncEquipmentCheckMKMonitoring({
-          equipmentId,
-          clientId,
-          family,
-          hostName,
-          force: true,
-        });
-        await loadActiveAlerts();
-        toast.success(pageCopy.ops?.toasts?.resyncOk || "OK");
-      } catch (err) {
-        toast.error(err?.message || pageCopy.ops?.toasts?.resyncFail || "Resync impossible");
-      } finally {
-        setResyncBusyId(null);
-      }
-    },
-    [loadActiveAlerts, pageCopy.ops?.toasts, resolveMuteFamily],
-  );
-
   const handleOpenQueueItem = useCallback(
     (item, options = {}) => {
       const equipment =
@@ -992,20 +776,18 @@ export default function MonitoringCenterPage({
   );
   const sidePanel = selectedItem ? "detail" : maintenanceOpen ? "maintenance" : null;
   const detailHandlers = {
-    onAck: handleAckAlert,
+    onAck: canActOnAlerts ? handleAckAlert : undefined,
     onOpenTicket: (item) => handleOpenLinkedTicket(item),
     onOpenDevice: (item) => handleOpenQueueItem(item),
     onOpenHistory: openHistoryDrawer,
-    onMaintenance: (item) => setMaintenanceItem(item),
+    onMaintenance: canActOnAlerts ? (item) => setMaintenanceItem(item) : undefined,
     onOpenFollow: (item) => openFollow(item),
     onInterventionChanged: () => loadActiveAlerts(),
   };
 
   const tb = n2.toolbar || {};
-  const syncRunning = Boolean(
-    fleetSyncActive && !fleetSyncProgress?.isTerminal && !fleetSyncProgress?.error,
-  );
-  const syncFinished = Boolean(fleetSyncActive && !syncRunning);
+  const syncRunning = fleetSync.running;
+  const syncFinished = fleetSync.finished;
   const goToAdmin = (tab) => {
     // Lu par AdminPanel à l'ouverture : arrive directement sur la bonne page.
     try {
@@ -1078,9 +860,9 @@ export default function MonitoringCenterPage({
             }`}
             aria-label={syncRunning ? tb.syncRunningHint : syncLabel}
             onClick={() => {
-              if (syncRunning) setFleetSyncExpanded(true);
-              else if (syncFinished) dismissFleetSync();
-              else startFleetSync();
+              if (syncRunning) fleetSync.setExpanded(true);
+              else if (syncFinished) fleetSync.dismiss();
+              else fleetSync.start();
             }}
           >
             <Icon
@@ -1247,11 +1029,12 @@ export default function MonitoringCenterPage({
                           onSearchChange={setOpsSearchQuery}
                           onOpenItem={handleOpenQueueItem}
                           onOpenTicket={handleOpenLinkedTicket}
-                          onAck={handleAckAlert}
+                          onAck={canActOnAlerts ? handleAckAlert : undefined}
                           onOpenFollow={(item) => openFollow(item)}
-                          onMaintenance={(item) => setMaintenanceItem(item)}
+                          onMaintenance={
+                            canActOnAlerts ? (item) => setMaintenanceItem(item) : undefined
+                          }
                           onOpenHistory={openHistoryDrawer}
-                          resyncBusyId={resyncBusyId}
                           busyId={alertActionBusyId}
                           localeTag={localeTag}
                           copy={pageCopy.ops}
@@ -1272,7 +1055,7 @@ export default function MonitoringCenterPage({
                             w={wcopy}
                             localeTag={localeTag}
                             currentUserId={currentUserId}
-                            history={historyAlerts}
+                            historyVersion={historyVersion}
                             mergedAlerts={allVisibleQueue.filter(
                               (child) =>
                                 child.isMergeChild &&
@@ -1280,7 +1063,6 @@ export default function MonitoringCenterPage({
                                 String(child.parentAlertId) === String(selectedItem.alertId),
                             )}
                             busy={alertActionBusyId === selectedItem.id}
-                            resyncBusy={resyncBusyId === selectedItem.id}
                             handlers={detailHandlers}
                             onClose={() => setSelectedItemId(null)}
                           />
@@ -1288,11 +1070,11 @@ export default function MonitoringCenterPage({
                           <SupervisionMaintenanceSidebar
                             exclusions={exclusions}
                             mutedClients={mutedClients}
-                            onUnmuteClient={handleUnmuteClient}
+                            onUnmuteClient={canActOnAlerts ? handleUnmuteClient : undefined}
                             localeTag={localeTag}
                             copy={pageCopy.ops?.maintenanceSidebar || {}}
                             onOpenDevice={onEquipmentOpen}
-                            onEndExclusion={handleEndExclusion}
+                            onEndExclusion={canActOnAlerts ? handleEndExclusion : undefined}
                             onClose={() => setMaintenanceOpen(false)}
                           />
                         ) : null}
@@ -1362,6 +1144,7 @@ export default function MonitoringCenterPage({
         localeTag={localeTag}
         currentUserId={currentUserId}
         refreshKey={workflowRefreshKey}
+        readOnly={!canActOnAlerts}
         onChanged={() => loadActiveAlerts()}
         onClose={() => setFollow(null)}
       />
@@ -1383,16 +1166,16 @@ export default function MonitoringCenterPage({
         onClose={() => setPageGuideOpen(false)}
       />
       <SupervisionFleetSyncModal
-        active={fleetSyncActive}
-        expanded={fleetSyncExpanded}
-        startKey={fleetSyncStartKey}
+        active={fleetSync.active}
+        expanded={fleetSync.expanded}
+        startKey={fleetSync.startKey}
         startedBy={user?.username || user?.email || null}
         copy={pageCopy.fleetSync || {}}
-        onMinimize={() => setFleetSyncExpanded(false)}
-        onExpand={() => setFleetSyncExpanded(true)}
-        onDismiss={dismissFleetSync}
-        onRunChange={handleFleetSyncProgress}
-        onFinished={handleFleetSyncFinished}
+        onMinimize={() => fleetSync.setExpanded(false)}
+        onExpand={() => fleetSync.setExpanded(true)}
+        onDismiss={fleetSync.dismiss}
+        onRunChange={fleetSync.handleProgress}
+        onFinished={fleetSync.handleFinished}
       />
     </div>
   );

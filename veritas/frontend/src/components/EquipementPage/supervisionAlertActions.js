@@ -87,15 +87,18 @@ export function buildAlertMenuEntries(item, n2, handlers, { busy = false } = {})
  * Sans suivi → « Créer un suivi » · avec suivi → « Suivi » (ouvre sa fenêtre).
  * Une alerte ne se ferme jamais à la main : seul l'outil de supervision la résout.
  */
-export function primaryAction(item, n2) {
+export function primaryAction(item, n2, { canTake = true } = {}) {
   const wf = item?.workflowStatus || "open";
   if (item?.isMergeChild || item?.isTest) return null;
-  if (wf === "open")
+  if (wf === "open") {
+    // Lecture seule : rien à lancer tant que personne n'a pris l'alerte.
+    if (!canTake) return null;
     return {
       kind: "take",
       label: n2.primary?.take || "Créer un suivi",
       icon: "mdi:clipboard-plus-outline",
     };
+  }
   return {
     kind: "follow",
     label: n2.primary?.follow || "Suivi",

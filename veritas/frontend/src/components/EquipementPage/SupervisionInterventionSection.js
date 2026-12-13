@@ -86,6 +86,8 @@ export default function SupervisionInterventionSection({
   refreshKey = 0,
   /** Curseur dans la note dès l'ouverture (fenêtre « Suivi »). */
   autoFocusNote = false,
+  /** Lecture seule : ni reprise, ni attente, ni note. */
+  readOnly = false,
   onChanged,
 }) {
   const w = copy.intervention || {};
@@ -231,7 +233,7 @@ export default function SupervisionInterventionSection({
             ) : null}
           </div>
         </div>
-        {waitOpen ? null : (
+        {waitOpen || readOnly ? null : (
           <div className={styles.statusActions}>
             {!isMine && status !== "closed"
               ? actionButton("mdi:account-arrow-left-outline", w.takeOver, () =>
@@ -308,7 +310,7 @@ export default function SupervisionInterventionSection({
         ) : null}
       </section>
 
-      {status !== "closed" ? (
+      {status !== "closed" && !readOnly ? (
         <section className={styles.section}>
           <h3>{w.noteTitle || w.journal}</h3>
           <form className={styles.composer} onSubmit={addEntry}>

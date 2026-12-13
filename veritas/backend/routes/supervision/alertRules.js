@@ -1,6 +1,7 @@
 import express from "express";
 import verifyJWT from "../../middleware/auth.js";
-import { requirePermission, requireAnyPermission } from "../../middleware/permissions.js";
+import { requireAnyPermission } from "../../middleware/permissions.js";
+import { sendRouteError } from "../../utils/routeErrors.js";
 import {
   buildDefaultSupervisionAlertRules,
   getSupervisionAlertRules,
@@ -75,15 +76,16 @@ router.put(
       });
       res.json(getSupervisionAlertRulesPayload(saved));
     } catch (err) {
-      console.error("[supervision-alert-rules] PUT:", err.message);
-      const status = err.status && err.status >= 400 && err.status < 600 ? err.status : 500;
-      res.status(status).json({
-        error: err.message || "Server error",
-      });
+      sendRouteError(res, "[supervision-alert-rules] PUT", err);
     }
   },
 );
-router.get("/defaults", verifyJWT, requirePermission("supervision.view"), (_req, res) => {
-  res.json(getSupervisionAlertRulesPayload(buildDefaultSupervisionAlertRules()));
-});
+router.get(
+  "/defaults",
+  verifyJWT,
+  requireAnyPermission("supervision.view", "supervision.manage", "admin_panel.supervision_alerts"),
+  (_req, res) => {
+    res.json(getSupervisionAlertRulesPayload(buildDefaultSupervisionAlertRules()));
+  },
+);
 export default router;

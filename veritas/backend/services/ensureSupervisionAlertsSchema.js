@@ -11,6 +11,8 @@ const MIGRATION_FILE = "schema/patches/20260801_supervision_alerts.sql";
 const TRASH_MIGRATION_FILE = "schema/patches/20261001_supervision_alerts_trash.sql";
 const MERGE_MIGRATION_FILE = "schema/patches/20261123_supervision_alerts_merge.sql";
 const INTERVENTIONS_MIGRATION_FILE = "schema/patches/20261212_supervision_interventions.sql";
+const HISTORY_INDEXES_MIGRATION_FILE =
+  "schema/patches/20261213_supervision_alerts_history_indexes.sql";
 let ensured = false;
 
 async function tableExists(client, tableName) {
@@ -114,6 +116,7 @@ export async function ensureSupervisionAlertsSchema() {
       await runPatch(client, TRASH_MIGRATION_FILE);
       await runPatch(client, MERGE_MIGRATION_FILE);
       await runPatch(client, INTERVENTIONS_MIGRATION_FILE);
+      await runPatch(client, HISTORY_INDEXES_MIGRATION_FILE);
       await migrateHandledAlertsToInterventions(client);
     }
     ensured = true;

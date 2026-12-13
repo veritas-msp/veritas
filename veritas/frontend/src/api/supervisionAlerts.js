@@ -1,5 +1,4 @@
 import API_BASE_URL, { withApiQuery } from "../config";
-import { getEquipmentDbId } from "../utils/equipmentIdentity";
 import { createTrackedAbortController } from "../utils/pageLoadAbort";
 
 async function handleResponse(response) {
@@ -50,20 +49,6 @@ export async function fetchSupervisionAlertStates(queueItemIds = [], { signal } 
   return data?.alerts || [];
 }
 
-export async function ensureSupervisionAlertsSeen(items = [], { signal } = {}) {
-  const payload = (Array.isArray(items) ? items : [])
-    .map((item) => itemPayload(item))
-    .filter((item) => item.queueItemId && item.domain);
-  if (!payload.length) return [];
-  const response = await authFetch(`${API_BASE_URL}/supervision/alerts/seen`, {
-    method: "POST",
-    body: JSON.stringify({ items: payload }),
-    signal,
-  });
-  const data = await handleResponse(response);
-  return data?.alerts || [];
-}
-
 export async function fetchSupervisionAlertsHistory(params = {}) {
   const { signal, ...query } = params || {};
   const response = await authFetch(
@@ -106,44 +91,6 @@ export async function fetchSupervisionAlertEvents(alertId) {
   return data?.events || [];
 }
 
-function itemPayload(item, extra = {}) {
-  const clientName = String(
-    item.clientName ||
-      item.equipment?.clientName ||
-      item.agent?.client_name ||
-      item.agent?.equipment?.clientName ||
-      "",
-  ).trim();
-  return {
-    queueItemId: item.queueItemId || item.id,
-    domain: item.domain,
-    severity: item.severity,
-    clientId: item.clientId ?? item.equipment?.clientId ?? item.agent?.client_id ?? null,
-    clientName: clientName || null,
-    equipmentId:
-      getEquipmentDbId(item.equipment) ||
-      getEquipmentDbId(item.agent?.equipment) ||
-      item.equipmentId ||
-      null,
-    refKey:
-      item.job?.id ||
-      item.contract?.id ||
-      item.agent?.id ||
-      item.equipment?.id ||
-      item.refKey ||
-      null,
-    title: item.title,
-    subtitle: item.subtitle,
-    label: item.label,
-    meta: {
-      tone: item.tone,
-      ticketSubject: item.ticketSubject,
-      ...(clientName ? { clientName } : {}),
-    },
-    ...extra,
-  };
-}
-
 async function postAction(queueItemId, action, payload) {
   const response = await authFetch(
     `${API_BASE_URL}/supervision/alerts/${encodeURIComponent(queueItemId)}/${action}`,
@@ -157,7 +104,15 @@ async function postAction(queueItemId, action, payload) {
 
 export async function linkSupervisionAlert(item, link = {}) {
   const qid = item.queueItemId || item.id;
-  return postAction(qid, "link", itemPayload(item, link));
+  // Seul le lien est envoyé : l'alerte elle-même appartient à l'outil de supervision.
+  const { linkedTicketId, linkedTicketKind, linkedEventId, note, meta } = link || {};
+  return postAction(qid, "link", {
+    linkedTicketId: linkedTicketId ?? null,
+    linkedTicketKind: linkedTicketKind ?? null,
+    linkedEventId: linkedEventId ?? null,
+    note: note ?? null,
+    linkedTicketNumber: meta?.linkedTicketNumber ?? null,
+  });
 }
 
 export async function fetchSupervisionExclusions(params = {}) {
@@ -250,7 +205,13 @@ function sleep(ms) {
  * Flux temps réel des alertes. Se reconnecte seul ; `onReconnect` est appelé quand le flux
  * revient après une coupure, pour rattraper ce qui a pu être manqué entre-temps.
  */
-export function subscribeSupervisionAlertStream({ onEvent, onError, onReconnect } = {}) {
+export function subscribeSupervisionAlertStream({
+  onEvent,
+  onError,
+  onReconnect,
+  onOpen,
+  onClose,
+} = {}) {
   let cancelled = false;
   let controller = null;
   let connectedOnce = false;
@@ -275,6 +236,7 @@ export function subscribeSupervisionAlertStream({ onEvent, onError, onReconnect 
         if (!reader) throw new Error("Stream not supported");
         if (connectedOnce) onReconnect?.();
         connectedOnce = true;
+        onOpen?.();
         const decoder = new TextDecoder();
         let buffer = "";
         while (!cancelled) {
@@ -297,8 +259,14 @@ export function subscribeSupervisionAlertStream({ onEvent, onError, onReconnect 
             }
           }
         }
+        // Fin propre du flux (redémarrage du serveur) : on attend un peu avant de se reconnecter.
+        if (!cancelled) {
+          onClose?.();
+          await sleep(delayMs);
+        }
       } catch (err) {
         if (cancelled || err?.name === "AbortError") break;
+        onClose?.();
         onError?.(err);
         await sleep(delayMs);
         delayMs = Math.min(delayMs * 2, 15000);
@@ -327,7 +295,7 @@ async function sendJson(path, method, body) {
 /** « Je prends » : l'alerte rejoint une intervention (créée si besoin). */
 export async function takeSupervisionAlert(item, note) {
   const qid = item.queueItemId || item.id;
-  return postAction(qid, "take", itemPayload(item, { note }));
+  return postAction(qid, "take", { note: note ?? null });
 }
 
 export async function fetchSupervisionIntervention(id, { signal } = {}) {

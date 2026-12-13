@@ -1,6 +1,7 @@
 import express from "express";
 import verifyJWT from "../../middleware/auth.js";
 import { requirePermission } from "../../middleware/permissions.js";
+import { sendRouteError } from "../../utils/routeErrors.js";
 import {
   getMonitoringAutomationConfig,
   saveMonitoringAutomationConfig,
@@ -196,10 +197,7 @@ router.post("/events", verifyJWT, requirePermission("supervision.manage"), async
       event,
     });
   } catch (err) {
-    const status = err.statusCode || 500;
-    res.status(status).json({
-      error: err.message || "Server error",
-    });
+    sendRouteError(res, "[monitoring-automation] POST events", err);
   }
 });
 router.get(

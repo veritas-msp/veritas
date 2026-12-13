@@ -5,6 +5,16 @@
  */
 export const PATCH_NOTES = [
   {
+    version: "2.1.15",
+    date: "2026-12-13",
+    highlights: [
+      "Centre de supervision : le droit « voir » ne permet plus que la consultation. Prendre une alerte, lier un ticket, mettre en pause ou agir sur un suivi demande désormais le droit « gérer », renommé « Traiter les alertes et gérer les règles ». Les collaborateurs qui traitaient des alertes doivent recevoir ce droit.",
+      "Volet d’alerte : la liste des alertes précédentes vient de l’équipement lui-même, au lieu d’être tirée des 150 dernières alertes du parc.",
+      "Fiabilité : temps réel partagé entre plusieurs serveurs, file d’alertes rechargée moins souvent quand le temps réel fonctionne, recherche de l’historique plus rapide (nouveaux index) et erreurs internes masquées.",
+      "Nettoyage : anciennes actions retirées supprimées, accents corrigés dans les messages de synchronisation Checkmk.",
+    ],
+  },
+  {
     version: "2.1.14",
     date: "2026-12-12",
     highlights: [

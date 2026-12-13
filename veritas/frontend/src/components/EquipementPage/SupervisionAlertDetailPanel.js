@@ -1,6 +1,7 @@
 import { Icon } from "@iconify/react";
-import { useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 
+import { fetchSupervisionAlertsHistory } from "../../api/supervisionAlerts";
 import { interpolate } from "../../i18n/translate";
 import {
   buildAlertMenuEntries,
@@ -48,24 +49,46 @@ export default function SupervisionAlertDetailPanel({
   w,
   localeTag,
   currentUserId,
-  history = [],
+  /** Change quand une alerte se ferme ou se rouvre : l'historique du volet se recharge. */
+  historyVersion = 0,
   /** Doublons rattachés à cette alerte (même sujet signalé par Veritas). */
   mergedAlerts = [],
   busy = false,
-  resyncBusy = false,
   handlers = {},
   onClose,
 }) {
   const d = n2.detail || {};
   // « Historique de cette alerte » s'ouvre ici, dans le volet, sans quitter la file.
   const [historyOpen, setHistoryOpen] = useState(false);
-  const previous = useMemo(() => {
-    const equipmentId = item?.equipmentId || item?.alertState?.equipmentId;
-    if (!equipmentId) return [];
-    return (Array.isArray(history) ? history : [])
-      .filter((alert) => String(alert.equipmentId || "") === String(equipmentId))
-      .slice(0, 5);
-  }, [history, item]);
+  // Alertes déjà fermées sur ce même équipement, demandées au serveur pour cet équipement
+  // (et pas filtrées dans les dernières alertes de tout le parc, qui en oubliaient).
+  const equipmentId = item?.equipmentId || item?.alertState?.equipmentId || null;
+  const [previous, setPrevious] = useState([]);
+  const [previousLoading, setPreviousLoading] = useState(false);
+  useEffect(() => {
+    if (!equipmentId) {
+      setPrevious([]);
+      return undefined;
+    }
+    const controller = new AbortController();
+    setPreviousLoading(true);
+    fetchSupervisionAlertsHistory({
+      equipmentId,
+      status: "closed",
+      limit: 5,
+      signal: controller.signal,
+    })
+      .then((alerts) => {
+        if (!controller.signal.aborted) setPrevious(Array.isArray(alerts) ? alerts : []);
+      })
+      .catch((err) => {
+        if (err?.name !== "AbortError") setPrevious([]);
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) setPreviousLoading(false);
+      });
+    return () => controller.abort();
+  }, [equipmentId, historyVersion]);
 
   if (!item) return null;
   const ticketNumber =
@@ -81,8 +104,8 @@ export default function SupervisionAlertDetailPanel({
     item.notifiedAt || item.alertAt || item.alertState?.createdAt,
     localeTag,
   );
-  const primary = primaryAction(item, n2);
-  const entries = buildAlertMenuEntries(item, n2, handlers, { busy, resyncBusy }).filter(
+  const primary = primaryAction(item, n2, { canTake: Boolean(handlers.onAck) });
+  const entries = buildAlertMenuEntries(item, n2, handlers, { busy }).filter(
     (entry) => entry.key !== "details" && entry.key !== "followup",
   );
   const actionEntries = entries.filter((entry) => !entry.separator && entry.key !== "follow");
@@ -279,7 +302,9 @@ export default function SupervisionAlertDetailPanel({
       {canOpenDevice ? (
         <section className={styles.section}>
           <h3>{d.previous}</h3>
-          {previous.length ? (
+          {previousLoading && !previous.length ? (
+            <p className={styles.muted}>{d.previousLoading || "…"}</p>
+          ) : previous.length ? (
             <ul className={styles.previous}>
               {previous.map((alert) => (
                 <li key={alert.id}>

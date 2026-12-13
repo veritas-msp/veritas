@@ -154,35 +154,6 @@ function stabilizeMergeGroups(list = []) {
   return out;
 }
 
-function pickDefaultMergeParent(selectedItems = [], candidates = []) {
-  const selected = Array.isArray(selectedItems)
-    ? selectedItems.filter((item) => !item?.isMergeChild)
-    : [];
-  const pool = selected.length
-    ? selected
-    : Array.isArray(candidates)
-      ? candidates.filter((item) => !item?.isMergeChild)
-      : [];
-  if (!pool.length) return null;
-  const withTicket = pool.find((item) => item.linkedTicketId || item.workflowStatus === "linked");
-  if (withTicket) return withTicket;
-  const acked = pool.find((item) => item.workflowStatus === "acked");
-  if (acked) return acked;
-  return pool[0];
-}
-
-function formatMergeParentOption(item) {
-  const title = String(item?.title || item?.id || "").trim() || "—";
-  const device = String(resolveDeviceName(item) || "").trim();
-  const deviceLabel = device && device !== "—" ? device : "";
-  const parts = [];
-  if (item?.linkedTicketNumber) parts.push(`#${item.linkedTicketNumber}`);
-  else if (item?.linkedTicketId) parts.push("Ticket");
-  if (deviceLabel) parts.push(deviceLabel);
-  parts.push(title);
-  return parts.join(" · ");
-}
-
 function chunkPreservingMergeGroups(items = [], pageSize = 25) {
   const groups = [];
   let bucket = [];
@@ -219,28 +190,6 @@ function chunkPreservingMergeGroups(items = [], pageSize = 25) {
   }
   if (page.length) pages.push(page);
   return pages.length ? pages : [[]];
-}
-
-function isExistingMergeParent(item) {
-  return (
-    Boolean(item) &&
-    !item.isMergeChild &&
-    (Boolean(item.isMergeParent) || Number(item.childCount) > 0)
-  );
-}
-
-function mergeClientKey(item) {
-  const raw = item?.clientId ?? item?.equipment?.clientId ?? null;
-  const key = raw == null ? "" : String(raw).trim();
-  return key;
-}
-
-/** Fusion autorisée seulement si toutes les alertes ont le même client (plusieurs périphériques possibles). */
-function selectionSharesClient(items = []) {
-  if (!items.length) return true;
-  const keys = items.map(mergeClientKey);
-  const first = keys[0];
-  return Boolean(first) && keys.every((key) => key === first);
 }
 
 /**
@@ -318,9 +267,8 @@ function QueueSkeletonRows({ count = 8 }) {
 
 export default function SupervisionOpsQueue({
   items = [],
-  /** File complète (hors filtre) pour garder une sélection quand un filtre masque des lignes. */
+  /** File complète (hors filtre) : une ligne n'« arrive » que si elle est nouvelle dans toute la file. */
   selectionItems = null,
-  undoHolds = [],
   kpi = {},
   severityFilter = "all",
   view = "all",
@@ -345,21 +293,11 @@ export default function SupervisionOpsQueue({
   onOpenItem,
   onOpenTicket,
   onOpenHistory,
-  onTicketSupport,
   onAck,
   /** Ouvre la fenêtre « Suivi » de l'alerte (notes, actions). */
   onOpenFollow,
-  onUnack,
-  onResolve,
-  onIgnore,
   onMaintenance,
-  onMerge,
-  onUnmerge,
-  onResync,
-  onUndo,
-  resyncBusyId = null,
   busyId = null,
-  mergeBusy = false,
   localeTag,
   copy,
   animateNewRows = false,
@@ -385,8 +323,6 @@ export default function SupervisionOpsQueue({
     const timer = setInterval(() => setNowMs(Date.now()), 60000);
     return () => clearInterval(timer);
   }, []);
-  const [selectedIds, setSelectedIds] = useState(() => new Set());
-  const [mergeParentId, setMergeParentId] = useState(null);
   const enterTimersRef = useRef(new Map());
 
   // Une ligne « arrive » seulement si l'alerte est nouvelle dans toute la file, pas quand
@@ -538,10 +474,9 @@ export default function SupervisionOpsQueue({
     const inUniverse = new Set(
       (Array.isArray(universe) ? universe : []).map((item) => String(item?.id)),
     );
-    const held = new Set((Array.isArray(undoHolds) ? undoHolds : []).map((h) => String(h?.id)));
     const gone = prev
       .map((item, index) => ({ item, index }))
-      .filter(({ item }) => item && !inUniverse.has(String(item.id)) && !held.has(String(item.id)));
+      .filter(({ item }) => item && !inUniverse.has(String(item.id)));
     if (!gone.length) return undefined;
     const at = Date.now();
     setLeavingRows((rows) => [...rows, ...gone.map((row) => ({ ...row, at }))]);
@@ -554,7 +489,7 @@ export default function SupervisionOpsQueue({
       }, ROW_LEAVE_MS),
     );
     return undefined;
-  }, [pagedItems, universe, undoHolds, animateNewRows]);
+  }, [pagedItems, universe, animateNewRows]);
   const displayRows = useMemo(() => {
     if (!leavingRows.length) return pagedItems;
     const present = new Set(pagedItems.map((item) => String(item.id)));
@@ -567,146 +502,12 @@ export default function SupervisionOpsQueue({
       });
     return out;
   }, [pagedItems, leavingRows]);
-  const itemById = useMemo(() => {
-    const map = new Map();
-    const source =
-      Array.isArray(selectionItems) && selectionItems.length ? selectionItems : sortedItems;
-    source.forEach((item) => map.set(String(item.id), item));
-    sortedItems.forEach((item) => map.set(String(item.id), item));
-    return map;
-  }, [selectionItems, sortedItems]);
-  const selectedItems = useMemo(
-    () => [...selectedIds].map((id) => itemById.get(String(id))).filter(Boolean),
-    [selectedIds, itemById],
-  );
-  const selectedRoots = useMemo(
-    () => selectedItems.filter((item) => item && !item.isMergeChild),
-    [selectedItems],
-  );
-  const existingParents = useMemo(
-    () => selectedRoots.filter((item) => isExistingMergeParent(item)),
-    [selectedRoots],
-  );
-  // Cible bornée à la sélection : uniquement des alertes principales, pas toute la file.
-  const mergeParentCandidates = useMemo(() => {
-    const pool = existingParents.length >= 1 ? existingParents : selectedRoots;
-    const byId = new Map();
-    pool.forEach((item) => {
-      if (!item || item.isMergeChild) return;
-      const key = String(item.id || item.queueItemId || "");
-      if (!key || byId.has(key)) return;
-      byId.set(key, item);
-    });
-    return [...byId.values()].sort((a, b) => {
-      const aTicket = a.linkedTicketId || a.workflowStatus === "linked" ? 0 : 1;
-      const bTicket = b.linkedTicketId || b.workflowStatus === "linked" ? 0 : 1;
-      if (aTicket !== bTicket) return aTicket - bTicket;
-      const aAck = a.workflowStatus === "acked" || a.workflowStatus === "linked" ? 0 : 1;
-      const bAck = b.workflowStatus === "acked" || b.workflowStatus === "linked" ? 0 : 1;
-      if (aAck !== bAck) return aAck - bAck;
-      return String(a.title || "").localeCompare(String(b.title || ""), undefined, {
-        sensitivity: "base",
-      });
-    });
-  }, [existingParents, selectedRoots]);
-  const mergeBlocked = existingParents.length > 1;
-  const mergeClientBlocked = selectedRoots.length >= 2 && !selectionSharesClient(selectedRoots);
-  const canMergeSelection =
-    !mergeBlocked &&
-    !mergeClientBlocked &&
-    selectedRoots.length >= 2 &&
-    mergeParentCandidates.length >= 1 &&
-    Boolean(mergeParentId) &&
-    selectedIds.has(String(mergeParentId)) &&
-    selectedRoots.some((item) => String(item.id) !== String(mergeParentId));
-
   useEffect(() => {
     setCurrentPage(1);
   }, [searchQuery, severityFilter, view, sortKey, sortDir, pageSize]);
   useEffect(() => {
     if (currentPage > totalPages) setCurrentPage(totalPages);
   }, [currentPage, totalPages]);
-  useEffect(() => {
-    const source =
-      Array.isArray(selectionItems) && selectionItems.length ? selectionItems : sortedItems;
-    const valid = new Set(
-      source.filter((item) => !item?.isMergeChild).map((item) => String(item.id)),
-    );
-    setSelectedIds((prev) => {
-      const next = new Set([...prev].filter((id) => valid.has(String(id))));
-      return next.size === prev.size ? prev : next;
-    });
-  }, [selectionItems, sortedItems]);
-  useEffect(() => {
-    if (selectedRoots.length === 0) {
-      setMergeParentId(null);
-      return;
-    }
-    const stillValid = mergeParentCandidates.some(
-      (item) => String(item.id) === String(mergeParentId),
-    );
-    if (stillValid) return;
-    const def = pickDefaultMergeParent(selectedRoots, mergeParentCandidates);
-    setMergeParentId(def?.id || null);
-  }, [selectedRoots, mergeParentCandidates, mergeParentId]);
-
-  const toggleSelect = (item) => {
-    if (!item || item.isMergeChild) return;
-    const id = String(item.id);
-    setSelectedIds((prev) => {
-      const next = new Set(prev);
-      if (next.has(id)) next.delete(id);
-      else next.add(id);
-      return next;
-    });
-  };
-  const pageSelectableIds = pagedItems
-    .filter((item) => !item?.isMergeChild)
-    .map((item) => String(item.id));
-  const toggleSelectPage = () => {
-    const pageIds = pageSelectableIds;
-    const allSelected = pageIds.length > 0 && pageIds.every((id) => selectedIds.has(id));
-    setSelectedIds((prev) => {
-      const next = new Set(prev);
-      if (allSelected) pageIds.forEach((id) => next.delete(id));
-      else pageIds.forEach((id) => next.add(id));
-      return next;
-    });
-  };
-  const clearSelection = () => {
-    setSelectedIds(new Set());
-    setMergeParentId(null);
-  };
-  const collectMergeChildren = (parent) =>
-    selectedRoots.filter((item) => {
-      if (!parent || String(item.id) === String(parent.id)) return false;
-      if (isExistingMergeParent(item)) return false;
-      if (mergeClientKey(item) !== mergeClientKey(parent)) return false;
-      return true;
-    });
-  const runMerge = async (parent) => {
-    if (!parent || parent.isMergeChild || mergeBusy) return;
-    if (!selectedIds.has(String(parent.id))) return;
-    const children = collectMergeChildren(parent);
-    if (!children.length) return;
-    if (!selectionSharesClient([parent, ...children])) return;
-    try {
-      await onMerge?.({ parent, children });
-      clearSelection();
-    } catch {
-      /* toasts handled by parent */
-    }
-  };
-  const handleMergeClick = async () => {
-    if (!canMergeSelection || mergeBusy) return;
-    const parent =
-      mergeParentCandidates.find((item) => String(item.id) === String(mergeParentId)) ||
-      pickDefaultMergeParent(selectedRoots, mergeParentCandidates);
-    await runMerge(parent);
-  };
-  const pageAllSelected =
-    pageSelectableIds.length > 0 && pageSelectableIds.every((id) => selectedIds.has(id));
-  const pageSomeSelected = pageSelectableIds.some((id) => selectedIds.has(id));
   const sortAriaFor = (label) =>
     interpolate(copy.sortBy || "Trier par {label}", {
       label,
@@ -728,24 +529,10 @@ export default function SupervisionOpsQueue({
       kpiTone: "amber",
     },
   ];
-  const undoById = useMemo(() => {
-    const map = new Map();
-    (Array.isArray(undoHolds) ? undoHolds : []).forEach((hold) => {
-      if (hold?.id) map.set(String(hold.id), hold);
-    });
-    return map;
-  }, [undoHolds]);
-  const ghostRows = useMemo(() => {
-    const visible = new Set((Array.isArray(items) ? items : []).map((item) => String(item.id)));
-    return (Array.isArray(undoHolds) ? undoHolds : [])
-      .filter((hold) => hold?.item && !visible.has(String(hold.id)))
-      .map((hold) => hold.item);
-  }, [undoHolds, items]);
   const menuHandlers = {
     onSelect: onSelectItem,
     onAck,
     onOpenFollow,
-    onTicketSupport,
     onOpenTicket: (item) => {
       const ticketId = item.linkedTicketId || item.alertState?.linkedTicketId;
       if (!ticketId) return;
@@ -759,14 +546,9 @@ export default function SupervisionOpsQueue({
         kind: item.linkedTicketKind || item.alertState?.linkedTicketKind || null,
       });
     },
-    onResolve,
-    onUnack,
     onOpenDevice: (item) => onOpenItem?.(item),
     onOpenHistory,
-    onResync,
-    onUnmerge,
     onMaintenance,
-    onIgnore,
   };
   const emptyCopy = n2.empty?.[view] || n2.empty?.all || [copy.emptyTitle, copy.emptyText];
 
@@ -840,38 +622,16 @@ export default function SupervisionOpsQueue({
           />
         </div>
 
-        {ghostRows.length ? (
-          <div className={styles.undoStrip} role="status">
-            {ghostRows.map((item) => {
-              const hold = undoById.get(String(item.id));
-              const label =
-                hold?.kind === "dismissed"
-                  ? copy.undo?.dismissed || "Ignorée"
-                  : copy.undo?.resolved || "Résolue";
-              return (
-                <div key={item.id} className={styles.undoStripRow}>
-                  <span className={styles.undoStripTitle}>{item.title}</span>
-                  <span className={styles.undoStripLabel}>{label}</span>
-                  <button type="button" className={styles.undoBtn} onClick={() => onUndo?.(item)}>
-                    {copy.undo?.action || "Annuler"}
-                  </button>
-                </div>
-              );
-            })}
-          </div>
-        ) : null}
         {!loading && items.length === 0 ? (
-          ghostRows.length === 0 ? (
-            <div className={styles.emptyWrap} data-guide="supervision-queue">
-              <UiKitEmptyState
-                bare
-                className={styles.emptyStateFill}
-                icon="mdi:sleep"
-                title={emptyCopy[0]}
-                text={emptyCopy[1]}
-              />
-            </div>
-          ) : null
+          <div className={styles.emptyWrap} data-guide="supervision-queue">
+            <UiKitEmptyState
+              bare
+              className={styles.emptyStateFill}
+              icon="mdi:sleep"
+              title={emptyCopy[0]}
+              text={emptyCopy[1]}
+            />
+          </div>
         ) : (
           <>
             <UiKitScrollFadeShell
@@ -963,7 +723,6 @@ export default function SupervisionOpsQueue({
                       const canOpenDevice = Boolean(
                         item.equipment || item.equipmentId || item.alertState?.equipmentId,
                       );
-                      const isSelected = selectedIds.has(String(item.id));
                       const isChild = Boolean(item.isMergeChild);
                       const isParent = Boolean(item.isMergeParent) || Number(item.childCount) > 0;
                       const nextItem = displayRows[index + 1];
@@ -992,7 +751,7 @@ export default function SupervisionOpsQueue({
                       const mergeBlockStart =
                         showParentRail || (showChildRail && !continuesFromPrev);
                       const mergeBlockEnd = showChildRail && !childContinues;
-                      const primary = primaryAction(item, n2);
+                      const primary = primaryAction(item, n2, { canTake: Boolean(onAck) });
                       const isOpenInPanel =
                         selectedId != null && String(selectedId) === String(item.id);
                       const runPrimary = () =>
@@ -1005,7 +764,7 @@ export default function SupervisionOpsQueue({
                         <tr
                           key={item.id}
                           style={{ "--row-i": Math.min(index, 14) }}
-                          className={`${styles.dataRow} ${styles.dataRowFade} ${styles.dataRowClickable} ${wf !== "open" ? styles.rowHandled : ""} ${enteringIds.has(item.id) ? `${styles.rowEnter} ${item.severity === "critical" ? styles.rowEnterCritical : ""}` : ""} ${item.__leaving ? styles.rowLeave : ""} ${isSelected ? styles.dataRowSelected : ""} ${isOpenInPanel ? styles.dataRowOpen : ""} ${isChild ? styles.rowMergeChild : ""} ${isParent ? styles.rowMergeParent : ""} ${inMergeBlock ? styles.rowMergeBlock : ""} ${mergeBlockStart ? styles.rowMergeStart : ""} ${mergeBlockEnd ? styles.rowMergeEnd : ""}`.trim()}
+                          className={`${styles.dataRow} ${styles.dataRowFade} ${styles.dataRowClickable} ${wf !== "open" ? styles.rowHandled : ""} ${enteringIds.has(item.id) ? `${styles.rowEnter} ${item.severity === "critical" ? styles.rowEnterCritical : ""}` : ""} ${item.__leaving ? styles.rowLeave : ""} ${isOpenInPanel ? styles.dataRowOpen : ""} ${isChild ? styles.rowMergeChild : ""} ${isParent ? styles.rowMergeParent : ""} ${inMergeBlock ? styles.rowMergeBlock : ""} ${mergeBlockStart ? styles.rowMergeStart : ""} ${mergeBlockEnd ? styles.rowMergeEnd : ""}`.trim()}
                           onClick={
                             item.__leaving || item.isTest ? undefined : () => onSelectItem?.(item)
                           }
@@ -1242,15 +1001,7 @@ export default function SupervisionOpsQueue({
                               role="group"
                               aria-label={copy.actionsAria || "Actions"}
                             >
-                              {item.__leaving ? null : undoById.has(String(item.id)) ? (
-                                <button
-                                  type="button"
-                                  className={styles.undoBtn}
-                                  onClick={() => onUndo?.(item)}
-                                >
-                                  {n2.menu?.undo || copy.undo?.action || "Annuler"}
-                                </button>
-                              ) : (
+                              {item.__leaving ? null : (
                                 <>
                                   {primary?.kind === "take" ? (
                                     <SmartTooltip content={primary.label}>
@@ -1290,64 +1041,6 @@ export default function SupervisionOpsQueue({
                 </tbody>
               </table>
             </UiKitScrollFadeShell>
-            {selectedIds.size > 0 ? (
-              <div
-                className={styles.bulkBar}
-                role="region"
-                aria-label={mergeCopy.bulkAria || "Merge selection"}
-              >
-                <div className={styles.bulkInfo}>
-                  <span>
-                    {interpolate(mergeCopy.bulkSelected || "{count} selected", {
-                      count: String(selectedIds.size),
-                    })}
-                  </span>
-                  <button type="button" className={styles.bulkLink} onClick={clearSelection}>
-                    {mergeCopy.bulkClear || "Clear"}
-                  </button>
-                  {selectedRoots.length >= 2 && mergeParentCandidates.length > 0 ? (
-                    <label className={styles.mergeParentPick}>
-                      <span>{mergeCopy.parentLabel || "Merge onto"}</span>
-                      <select
-                        value={mergeParentId || ""}
-                        onChange={(e) => setMergeParentId(e.target.value || null)}
-                        disabled={mergeBusy || mergeBlocked}
-                      >
-                        {mergeParentCandidates.map((item) => (
-                          <option key={item.id} value={item.id}>
-                            {formatMergeParentOption(item)}
-                          </option>
-                        ))}
-                      </select>
-                    </label>
-                  ) : null}
-                  {mergeBlocked ? (
-                    <span className={styles.bulkHint}>
-                      {mergeCopy.multipleParents ||
-                        "Une seule alerte déjà parente peut recevoir la fusion."}
-                    </span>
-                  ) : null}
-                  {mergeClientBlocked ? (
-                    <span className={styles.bulkHint}>
-                      {mergeCopy.differentClients ||
-                        "La fusion est limitée aux alertes d’un même client."}
-                    </span>
-                  ) : null}
-                </div>
-                <div className={styles.bulkActions}>
-                  <button
-                    type="button"
-                    className={styles.bulkBtn}
-                    disabled={!canMergeSelection || mergeBusy}
-                    onClick={handleMergeClick}
-                    title={mergeCopy.mergeHint || ""}
-                  >
-                    <Icon icon={mergeBusy ? "mdi:loading" : "mdi:source-merge"} aria-hidden />
-                    {mergeBusy ? mergeCopy.merging || "Merging…" : mergeCopy.merge || "Merge"}
-                  </button>
-                </div>
-              </div>
-            ) : null}
             {loading || sortedItems.length > 0 ? (
               <div className={`${layout.pagination} ${styles.paginationBar}`}>
                 <div className={layout.paginationLeft}>

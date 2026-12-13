@@ -19,6 +19,8 @@ export default function SupervisionFollowModal({
   localeTag,
   currentUserId,
   refreshKey = 0,
+  /** Droit « voir » seulement : on lit le suivi sans rien y changer. */
+  readOnly = false,
   onChanged,
   onClose,
 }) {
@@ -80,7 +82,8 @@ export default function SupervisionFollowModal({
               localeTag={localeTag}
               currentUserId={currentUserId}
               refreshKey={refreshKey}
-              autoFocusNote
+              autoFocusNote={!readOnly}
+              readOnly={readOnly}
               onChanged={onChanged}
             />
           </div>

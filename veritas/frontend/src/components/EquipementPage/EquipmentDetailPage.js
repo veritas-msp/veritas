@@ -868,11 +868,14 @@ export default function EquipmentDetailPage({
   /** Lecture du statut maintenance : id + client suffisent (comme la liste parc). */
   const canLoadMaintenance = Boolean(equipmentDbId && equipmentClientId);
   /** Démarrer une maintenance : famille + RMM / CheckMK requis. */
+  // Mettre en maintenance ou la lever : droit « gérer » du centre de supervision.
+  const canManageSupervision =
+    Boolean(realIsAdmin) || Boolean(isAdmin) || can("supervision.manage");
   const canStartMaintenance = Boolean(
-    canLoadMaintenance && maintenanceFamily && hasSupervisedMonitoring,
+    canManageSupervision && canLoadMaintenance && maintenanceFamily && hasSupervisedMonitoring,
   );
   const inMaintenance = Boolean(activeMaintenance);
-  const showMaintenanceControl = canStartMaintenance || inMaintenance;
+  const showMaintenanceControl = canStartMaintenance || (inMaintenance && canManageSupervision);
 
   const loadActiveMaintenance = useCallback(async () => {
     if (!canLoadMaintenance) {

@@ -1,4 +1,5 @@
 import { pool } from "../database/db.js";
+import { broadcastSupervisionAlertUpdate } from "./supervisionAlertStream.js";
 import { dedupeSupervisionAlertsForEquipment } from "./supervisionAlertDedup.js";
 import { listCheckmkHistoryItems } from "../routes/integrations/checkmk/equipmentMonitoringSync.js";
 import { ensureSupervisionAlertsSchema } from "../services/ensureSupervisionAlertsSchema.js";
@@ -159,6 +160,19 @@ const ALERT_SELECT_WITH_ACTORS = `
   COALESCE(NULLIF(TRIM(ack_u.username), ''), NULLIF(TRIM(ack_u.email), '')) AS acked_by_name,
   COALESCE(NULLIF(TRIM(cls_u.username), ''), NULLIF(TRIM(cls_u.email), '')) AS closed_by_name
 `;
+
+/** Texte où chercher dans l'historique (alerte, client, intervenants, équipement, Checkmk). */
+const HISTORY_SEARCH_TEXT = `LOWER(CONCAT_WS(' ',
+  a.title, a.subtitle, a.label, a.queue_item_id, a.equipment_id, a.ref_key, a.note,
+  a.severity, a.status, a.linked_ticket_id::text, a.linked_ticket_kind,
+  c.name, ack_u.username, ack_u.email, cls_u.username, cls_u.email,
+  a.meta->>'clientName', a.meta->>'equipmentName', a.meta->>'hostName',
+  a.meta->>'serviceName', a.meta->>'serviceKey', a.meta->>'pluginOutput',
+  a.meta->>'criterionKey', a.meta->>'family', a.meta->>'fingerprint', a.meta->>'ip',
+  ce.name, ce.item_key, ce.data->>'ip', ce.data->>'nom', ce.data->>'name',
+  ce.data->>'numeroSerie', ce.data->>'serial', ce.data->>'adresseMac', ce.data->>'mac',
+  ce.data->>'modele', ce.data->>'model', mk.checkmk_host_name, mk.checkmk_site
+))`;
 
 const ALERT_ACTOR_JOINS = `
   LEFT JOIN v_b_clients c ON c.id = a.client_id
@@ -1257,65 +1271,23 @@ export async function listSupervisionAlertHistory({
     params.push(Number(clientId));
     where.push(`a.client_id = $${params.length}`);
   }
+  // Recherche : chaque mot (2 caractères minimum, 6 mots au plus) doit apparaître quelque part
+  // dans l'alerte, son client, ses intervenants ou son équipement. Une seule chaîne par ligne au
+  // lieu d'une quarantaine de comparaisons.
   const searchTokens = String(query || "")
     .trim()
     .toLowerCase()
     .split(/\s+/)
-    .filter(Boolean);
+    .filter((token) => token.length >= 2)
+    .slice(0, 6);
   for (const token of searchTokens) {
-    params.push(`%${token}%`);
-    const p = `$${params.length}`;
-    where.push(
-      `(LOWER(COALESCE(a.title, '')) LIKE ${p}
-        OR LOWER(COALESCE(a.subtitle, '')) LIKE ${p}
-        OR LOWER(COALESCE(a.label, '')) LIKE ${p}
-        OR LOWER(COALESCE(a.queue_item_id, '')) LIKE ${p}
-        OR LOWER(COALESCE(a.equipment_id, '')) LIKE ${p}
-        OR LOWER(COALESCE(a.ref_key, '')) LIKE ${p}
-        OR LOWER(COALESCE(a.note, '')) LIKE ${p}
-        OR LOWER(COALESCE(a.severity, '')) LIKE ${p}
-        OR LOWER(COALESCE(a.status, '')) LIKE ${p}
-        OR LOWER(COALESCE(a.linked_ticket_id::text, '')) LIKE ${p}
-        OR LOWER(COALESCE(a.linked_ticket_kind, '')) LIKE ${p}
-        OR LOWER(COALESCE(c.name, '')) LIKE ${p}
-        OR LOWER(COALESCE(ack_u.username, '')) LIKE ${p}
-        OR LOWER(COALESCE(ack_u.email, '')) LIKE ${p}
-        OR LOWER(COALESCE(cls_u.username, '')) LIKE ${p}
-        OR LOWER(COALESCE(cls_u.email, '')) LIKE ${p}
-        OR LOWER(COALESCE(a.meta->>'clientName', '')) LIKE ${p}
-        OR LOWER(COALESCE(a.meta->>'equipmentName', '')) LIKE ${p}
-        OR LOWER(COALESCE(a.meta->>'hostName', '')) LIKE ${p}
-        OR LOWER(COALESCE(a.meta->>'serviceName', '')) LIKE ${p}
-        OR LOWER(COALESCE(a.meta->>'serviceKey', '')) LIKE ${p}
-        OR LOWER(COALESCE(a.meta->>'pluginOutput', '')) LIKE ${p}
-        OR LOWER(COALESCE(a.meta->>'criterionKey', '')) LIKE ${p}
-        OR LOWER(COALESCE(a.meta->>'family', '')) LIKE ${p}
-        OR LOWER(COALESCE(a.meta->>'fingerprint', '')) LIKE ${p}
-        OR LOWER(COALESCE(a.meta->>'ip', '')) LIKE ${p}
-        OR LOWER(COALESCE(ce.data->>'ip', '')) LIKE ${p}
-        OR LOWER(COALESCE(ce.data->>'nom', '')) LIKE ${p}
-        OR LOWER(COALESCE(ce.data->>'name', '')) LIKE ${p}
-        OR LOWER(COALESCE(ce.name, '')) LIKE ${p}
-        OR LOWER(COALESCE(ce.item_key, '')) LIKE ${p}
-        OR LOWER(COALESCE(ce.data->>'numeroSerie', '')) LIKE ${p}
-        OR LOWER(COALESCE(ce.data->>'serial', '')) LIKE ${p}
-        OR LOWER(COALESCE(ce.data->>'adresseMac', '')) LIKE ${p}
-        OR LOWER(COALESCE(ce.data->>'mac', '')) LIKE ${p}
-        OR LOWER(COALESCE(ce.data->>'modele', '')) LIKE ${p}
-        OR LOWER(COALESCE(ce.data->>'model', '')) LIKE ${p}
-        OR LOWER(COALESCE(mk.checkmk_host_name, '')) LIKE ${p}
-        OR LOWER(COALESCE(mk.checkmk_site, '')) LIKE ${p})`,
-    );
+    params.push(`%${token.replace(/[\\%_]/g, (ch) => `\\${ch}`)}%`);
+    where.push(`${HISTORY_SEARCH_TEXT} LIKE $${params.length}`);
   }
 
   const lim = Math.min(Math.max(Number(limit) || 100, 1), 500);
   const off = Math.max(Number(offset) || 0, 0);
-  params.push(lim);
-  params.push(off);
-
-  const result = await pool.query(
-    `SELECT ${ALERT_SELECT_WITH_ACTORS}, COUNT(*) OVER () AS history_total
-     FROM v_b_supervision_alerts a
+  const fromSql = `FROM v_b_supervision_alerts a
      ${ALERT_ACTOR_JOINS}
      LEFT JOIN v_b_clients_m_custom_equipment ce
        ON a.equipment_id IS NOT NULL
@@ -1323,17 +1295,25 @@ export async function listSupervisionAlertHistory({
      LEFT JOIN v_b_equipment_checkmk_monitoring mk
        ON a.equipment_id IS NOT NULL
       AND mk.equipment_id::text = TRIM(a.equipment_id)
-     WHERE ${where.length ? where.join(" AND ") : "TRUE"}
+     WHERE ${where.join(" AND ")}`;
+
+  const result = await pool.query(
+    `SELECT ${ALERT_SELECT_WITH_ACTORS}
+     ${fromSql}
      ORDER BY COALESCE(a.deleted_at, a.closed_at, a.updated_at, a.created_at) DESC
-     LIMIT $${params.length - 1} OFFSET $${params.length}`,
-    params,
+     LIMIT $${params.length + 1} OFFSET $${params.length + 2}`,
+    [...params, lim, off],
   );
+  // Nombre total du filtre, pour la pagination : compté à part (sans construire les lignes),
+  // et seulement quand la page ne suffit pas à le connaître.
+  let total = off + result.rows.length;
+  if (result.rows.length === lim || (off > 0 && result.rows.length === 0)) {
+    const counted = await pool.query(`SELECT COUNT(*)::int AS n ${fromSql}`, params);
+    total = Number(counted.rows[0]?.n) || 0;
+  }
   const alerts = await attachInterventions(
     await attachLinkedTicketNumbers(result.rows.map(mapAlert)),
   );
-  // Nombre total d'alertes du filtre, pour la pagination de l'onglet Historique.
-  // Page vide (offset au-delà de la fin) : total inconnu, on renvoie le décalage.
-  const total = result.rows.length ? Number(result.rows[0].history_total) || 0 : off;
   return Object.assign(alerts, { total });
 }
 
@@ -1597,6 +1577,7 @@ export async function upsertAndActOnSupervisionAlert({
   linkedTicketKind,
   linkedEventId,
   closedReason,
+  createIfMissing = true,
 }) {
   await ensureSupervisionAlertsSchema();
   if (!queueItemId) throw new Error("queueItemId required");
@@ -1606,6 +1587,11 @@ export async function upsertAndActOnSupervisionAlert({
   try {
     await client.query("BEGIN");
     let row = await getAlertByQueueItemId(client, queueItemId);
+    if (!row && !createIfMissing) {
+      const err = new Error("Alert not found");
+      err.status = 404;
+      throw err;
+    }
     const now = new Date();
     const resolvedDomain = domain || row?.domain || null;
     if (!resolvedDomain) throw new Error("domain required");
@@ -1899,32 +1885,12 @@ export async function upsertAndActOnSupervisionAlert({
   }
 }
 
-const streamClients = new Set();
-
-export function addSupervisionAlertStreamClient(res) {
-  streamClients.add(res);
-}
-
-export function removeSupervisionAlertStreamClient(res) {
-  streamClients.delete(res);
-}
-
-export function broadcastSupervisionAlertUpdate(payload) {
-  const data = `data: ${JSON.stringify(payload)}\n\n`;
-  for (const client of streamClients) {
-    try {
-      client.write(data);
-    } catch {
-      streamClients.delete(client);
-    }
-  }
-}
-
-export function broadcastSupervisionAlertHeartbeat() {
-  broadcastSupervisionAlertUpdate({
-    type: "heartbeat",
-    at: new Date().toISOString(),
-  });
-}
+// Flux temps réel : voir supervisionAlertStream.js (réexporté pour les appelants existants).
+export {
+  addSupervisionAlertStreamClient,
+  broadcastSupervisionAlertHeartbeat,
+  broadcastSupervisionAlertUpdate,
+  removeSupervisionAlertStreamClient,
+} from "./supervisionAlertStream.js";
 
 export { ACTIVE_STATUSES };

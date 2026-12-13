@@ -13,7 +13,7 @@ import {
 } from "../../utils/supervisionInterventions.js";
 
 const canView = requireAnyPermission("supervision.view", "supervision.manage");
-const canAct = requireAnyPermission("supervision.manage", "supervision.view");
+const canAct = requireAnyPermission("supervision.manage");
 
 function sendError(res, label, err) {
   console.error(`[supervision] ${label}:`, err?.message || err);

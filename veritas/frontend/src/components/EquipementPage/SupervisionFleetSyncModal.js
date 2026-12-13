@@ -162,7 +162,7 @@ export default function SupervisionFleetSyncModal({
         if (cancelled || pollAbortRef.current !== token) return;
         handledStartKeyRef.current = startKey;
         if (started?.skipped && started.reason === "integration_disabled") {
-          setError(labels().integrationDisabled || "Integration CheckMK desactivee.");
+          setError(labels().integrationDisabled || "Intégration CheckMK désactivée.");
           setStarting(false);
           return;
         }
