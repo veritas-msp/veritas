@@ -128,7 +128,7 @@ export default function KpiOverview({
           </button>
         </div>
       </section>
-      <div className={styles.grid3}>
+      <div className={`${styles.grid3} ${styles.domainGrid}`}>
         {KPI_DOMAINS.map((domain) => (
           <button
             key={domain}

@@ -577,6 +577,8 @@ export default function EquipmentInventoryPage({ onNavigate }) {
   const [selectedTags, setSelectedTags] = useState(() => new Set(savedUi.selectedTags));
   const [statusFilter, setStatusFilter] = useState(() => savedUi.statusFilter);
   const [openFilterSection, setOpenFilterSection] = useState(() => savedUi.openFilterSection);
+  // Écrans compacts (≤ 1100px) : facettes repliées par défaut pour laisser la place au tableau.
+  const [compactFiltersOpen, setCompactFiltersOpen] = useState(false);
   const [facetQuery, setFacetQuery] = useState(() => savedUi.facetQuery);
   const [sort, setSort] = useState(() => ({ key: savedUi.sortKey, dir: savedUi.sortDir }));
   const [openMenuKey, setOpenMenuKey] = useState(null);
@@ -1569,7 +1571,7 @@ export default function EquipmentInventoryPage({ onNavigate }) {
             >
               <div className={styles.viewsLayout}>
                 <aside
-                  className={styles.filtersPane}
+                  className={`${styles.filtersPane}${compactFiltersOpen ? "" : ` ${styles.filtersPaneFolded}`}`}
                   aria-label={copy.filters?.aria || "Filters"}
                   data-guide="inventory-filters"
                 >
@@ -1589,6 +1591,23 @@ export default function EquipmentInventoryPage({ onNavigate }) {
                         aria-hidden={!hasFilters}
                       >
                         {copy.filters?.clearAll || "Reset"}
+                      </button>
+                      <button
+                        type="button"
+                        className={`${styles.filtersFoldBtn}${hasFilters ? ` ${styles.filtersFoldBtnActive}` : ""}`}
+                        onClick={() => setCompactFiltersOpen((open) => !open)}
+                        aria-expanded={compactFiltersOpen}
+                      >
+                        <Icon icon="mdi:tune-variant" width={16} height={16} aria-hidden />
+                        {compactFiltersOpen
+                          ? copy.filters?.hideFilters || "Hide filters"
+                          : copy.filters?.showFilters || "Show filters"}
+                        <Icon
+                          icon={compactFiltersOpen ? "mdi:chevron-up" : "mdi:chevron-down"}
+                          width={16}
+                          height={16}
+                          aria-hidden
+                        />
                       </button>
                     </div>
 

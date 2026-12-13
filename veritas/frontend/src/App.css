@@ -15,6 +15,8 @@ body,
   --sidebar-rail-width: 64px;
   --sidebar-flyout-gap: 8px;
   --sidebar-expanded-width: 200px;
+  /* Barre d'app des écrans compacts (< 1024 px), voir Sidebar.module.css */
+  --compact-topbar-height: 52px;
 }
 
 body {
@@ -235,6 +237,7 @@ html:not([data-skin="olive"]):not([data-skin="miami"]):not([data-skin="xp"]).dar
 }
 
 @media screen and (max-width: 1023px) {
+  /* Tablette et téléphone : barre d'app en haut, menu en tiroir. */
   .contentWrapper,
   .contentWrapper.sidebarCollapsed,
   .contentWrapper.withTabs,
@@ -242,8 +245,8 @@ html:not([data-skin="olive"]):not([data-skin="miami"]):not([data-skin="xp"]).dar
   html[data-sidebar-layout="horizontal"] .contentWrapper.sidebarCollapsed,
   html[data-sidebar-layout="horizontal"] .contentWrapper.withTabs {
     margin-left: 0;
-    top: 0;
-    height: 100vh;
+    top: var(--compact-topbar-height, 52px);
+    height: auto;
   }
 
   html[data-profile-preview="1"] .contentWrapper,
@@ -254,8 +257,31 @@ html:not([data-skin="olive"]):not([data-skin="miami"]):not([data-skin="xp"]).dar
   html[data-profile-preview="1"][data-sidebar-layout="horizontal"] .contentWrapper.withTabs,
   html[data-agent-impersonation="1"][data-sidebar-layout="horizontal"] .contentWrapper,
   html[data-agent-impersonation="1"][data-sidebar-layout="horizontal"] .contentWrapper.withTabs {
-    top: var(--profile-preview-banner-height, 40px);
-    height: calc(100vh - var(--profile-preview-banner-height, 40px));
+    top: calc(var(--profile-preview-banner-height, 40px) + var(--compact-topbar-height, 52px));
+    height: auto;
+  }
+
+  .contentWrapper > * {
+    /* Pas de gouttière réservée : les barres de défilement tactiles sont superposées. */
+    scrollbar-gutter: auto;
+  }
+}
+
+/* Tablette : la barre d'onglets reste visible sous la barre d'app. */
+@media screen and (min-width: 768px) and (max-width: 1023px) {
+  .contentWrapper.withTabs,
+  html[data-sidebar-layout="horizontal"] .contentWrapper.withTabs {
+    top: calc(var(--compact-topbar-height, 52px) + var(--tabs-bar-height, 36px));
+  }
+
+  html[data-profile-preview="1"] .contentWrapper.withTabs,
+  html[data-agent-impersonation="1"] .contentWrapper.withTabs,
+  html[data-profile-preview="1"][data-sidebar-layout="horizontal"] .contentWrapper.withTabs,
+  html[data-agent-impersonation="1"][data-sidebar-layout="horizontal"] .contentWrapper.withTabs {
+    top: calc(
+      var(--profile-preview-banner-height, 40px) + var(--compact-topbar-height, 52px) +
+        var(--tabs-bar-height, 36px)
+    );
   }
 }
 

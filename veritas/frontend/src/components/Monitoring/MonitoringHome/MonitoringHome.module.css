@@ -774,10 +774,42 @@
   flex-shrink: 0;
 }
 
+/* Écrans compacts : la colonne de contenu se contracte au lieu de pousser la page hors écran. */
+@media (max-width: 1023px) {
+  .pageWrapper > .sidebar {
+    flex-shrink: 0;
+  }
+
+  .pageWrapper > .sidebar + * {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow-y: auto;
+  }
+}
+
 @media (max-width: 768px) {
   .tableHeader {
     flex-direction: column;
     align-items: flex-start;
+    padding: 1rem;
+  }
+
+  .tableHeader > * {
+    flex-wrap: wrap;
+    max-width: 100%;
+    row-gap: 0.6rem;
+  }
+
+  .tablesContainer {
+    padding: 1rem;
+  }
+
+  .statsCards {
+    grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  }
+
+  .reportsTableWrapper {
+    overflow-x: auto;
   }
 
   .tableActions {

@@ -5001,9 +5001,140 @@
   font-weight: 600;
 }
 
+/* ≤ 1200 px : les quatre colonnes ne tiennent plus. La page défile, la conversation
+   garde une hauteur dédiée, propriétés et volet latéral passent dessous. */
 @media (max-width: 1200px) {
+  :global(.contentWrapper) > .ticketDetailPage.ticketDetailPage {
+    overflow-x: hidden;
+    overflow-y: auto;
+  }
+
+  .ticketDetailPage > .shell {
+    flex: 0 0 auto;
+    height: auto;
+    min-height: 100%;
+    overflow: visible;
+  }
+
+  .workspace {
+    flex: 0 0 auto;
+  }
+
   .layout {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-areas:
+      "center center"
+      "left rail"
+      "left right";
+    grid-template-rows: auto auto 1fr;
+    align-items: start;
+    overflow: visible;
+  }
+
+  .centerPane {
+    grid-area: center;
+    height: clamp(26rem, 68vh, 46rem);
+  }
+
+  .leftPane {
+    grid-area: left;
+  }
+
+  .rightPane {
+    grid-area: right;
+  }
+
+  .leftPane,
+  .rightPane {
+    height: auto;
+    max-height: none;
+    overflow: visible;
+  }
+
+  .rightSidebar {
+    grid-area: rail;
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    align-self: start;
+    padding: 0.4rem 0.5rem;
+  }
+
+  .sidebarSeparator {
+    width: 1px;
+    height: 22px;
+    margin: 0 0.1rem;
+  }
+
+  /* Le bouton d'envoi reste à portée pendant la saisie de la réponse. */
+  .footerBar {
+    position: sticky;
+    bottom: 0;
+    z-index: 6;
+  }
+}
+
+@media (max-width: 767px) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      "center"
+      "left"
+      "rail"
+      "right";
+    grid-template-rows: none;
+  }
+
+  .centerPane {
+    height: clamp(24rem, 70vh, 40rem);
+  }
+
+  /* En-tête : le sujet passe sur deux lignes plutôt que d'être réduit à « Caiss… ». */
+  .ticketHeaderBar .ticketHeroTrack {
+    flex-wrap: wrap;
+    row-gap: 0.3rem;
+  }
+
+  .ticketHeaderBar .ticketHeroLead {
+    flex: 1 1 100%;
+    order: 3;
+  }
+
+  .ticketHeroTrack > .ticketHeroSep {
+    display: none;
+  }
+
+  .ticketHeroTitle {
+    white-space: normal;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+  }
+
+  /* Barre d'envoi : les actions passent à la ligne au lieu d'être coupées. */
+  .footerBar {
+    flex-wrap: wrap;
+  }
+
+  .footerLeft,
+  .footerRight {
+    flex: 1 1 100%;
+  }
+
+  .footerRight {
+    flex-wrap: wrap;
+  }
+
+  .footerSubmitWrap {
+    flex-shrink: 1;
+    max-width: 100%;
+    align-items: stretch;
+  }
+
+  .footerSubmitActions {
+    flex-wrap: wrap;
+    justify-content: flex-end;
   }
 }
 

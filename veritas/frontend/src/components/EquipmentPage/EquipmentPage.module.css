@@ -4113,3 +4113,27 @@
 :global(html.dark) .hardwarePageEmbedded .emptyTableCell {
   color: var(--msp-muted, var(--text-muted));
 }
+
+/* Téléphone : la recherche des onglets de fiche se rétrécit et les filtres passent à la ligne. */
+@media (max-width: 767px) {
+  .embeddedFilterBar {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .embeddedSearchWrap {
+    flex: 1 1 100%;
+    flex-wrap: wrap;
+    min-width: 0;
+    max-width: 100%;
+    margin-left: 0;
+    row-gap: 0.45rem;
+  }
+
+  .embeddedSearchBox {
+    flex: 1 1 10rem;
+    width: auto;
+    min-width: 0;
+    max-width: none;
+  }
+}

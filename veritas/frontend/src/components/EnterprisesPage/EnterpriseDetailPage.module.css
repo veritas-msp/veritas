@@ -8835,3 +8835,80 @@ button.sidebarOptionIcon:hover {
   opacity: 0.6;
   cursor: default;
 }
+
+/* —— Téléphone : sections et familles en rangées défilantes au-dessus du contenu —— */
+@media (max-width: 767px) {
+  .enterpriseFinderLayout {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+
+  .enterpriseFinderSidebar {
+    height: auto;
+    border-right: none;
+    border-bottom: 1px solid var(--msp-border-light, #e8edf5);
+  }
+
+  .enterpriseFinderSidebar :global([class*="finderNavIndicator"]),
+  .enterpriseFinderSidebar :global([class*="scrollFade"]),
+  .enterpriseFinderSidebar :global([class*="finderSecTitle"]) {
+    display: none;
+  }
+
+  .enterpriseFinderSidebar :global([class*="finderPrimary"]),
+  .enterpriseFinderSidebar :global([class*="finderSecNav"]) {
+    flex-direction: row;
+    flex-wrap: nowrap;
+    gap: 0.25rem;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scrollbar-width: none;
+  }
+
+  .enterpriseFinderSidebar :global([class*="finderPrimary"]) {
+    padding: 0.45rem 0.5rem 0.3rem;
+  }
+
+  .enterpriseFinderSidebar :global([class*="finderNavGroup"]) {
+    flex-direction: row;
+    flex-wrap: nowrap;
+    gap: 0.25rem;
+    width: max-content;
+  }
+
+  .enterpriseFinderSidebar :global([class*="finderPrimary"]) > button,
+  .enterpriseFinderSidebar :global([class*="finderNavGroup"]) > button,
+  .enterpriseFinderSidebar :global([class*="finderSecNav"]) > button {
+    flex: 0 0 auto;
+    width: auto;
+    white-space: nowrap;
+  }
+
+  .enterpriseFinderSidebar :global([class*="finderItemActive"]),
+  .enterpriseFinderSidebar :global([class*="finderSecItemActive"]) {
+    background: var(--msp-accent-soft, rgba(43, 95, 171, 0.12));
+  }
+
+  .enterpriseFinderSidebar .finderSecondaryShell,
+  .enterpriseFinderSidebar :global([class*="finderSecondaryShell"]) {
+    flex: 0 0 auto;
+    height: auto;
+    min-height: 0;
+    max-height: none;
+  }
+
+  .enterpriseFinderSidebar :global([class*="scrollViewport"]) {
+    overflow: visible;
+  }
+
+  .enterpriseFinderSidebar
+    :global([class*="finderSecondary"]):not(:global([class*="finderSecondaryShell"])) {
+    padding: 0 0.5rem 0.45rem;
+  }
+
+  .enterpriseFinderSidebar :global([class*="finderTypeNavHost"]),
+  .enterpriseFinderSidebar :global([class*="finderSecPanel"]) {
+    height: auto;
+    min-width: 0;
+  }
+}

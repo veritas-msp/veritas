@@ -18,6 +18,12 @@
   composes: grid;
   --cols: 3;
 }
+/* Grand écran : les six domaines tiennent sur une seule ligne. */
+@media (min-width: 1800px) {
+  .domainGrid {
+    --cols: 6;
+  }
+}
 @media (max-width: 1200px) {
   .grid {
     --cols: 2 !important;

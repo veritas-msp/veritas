@@ -317,6 +317,11 @@
 }
 
 @media (max-width: 1023px) {
+  /* Disposition fixe : le nom prend la place restante (un % gonflerait les petites colonnes). */
+  .colContactName {
+    width: auto;
+  }
+
   .colContactEnterprise {
     width: 8rem;
   }
@@ -366,7 +371,18 @@
   }
 
   .colContactStatus {
-    width: 3rem;
+    width: 2.75rem;
+  }
+
+  .colContactGender,
+  .colContactTickets,
+  .colContactFavorite,
+  .colContactCheckbox {
+    display: none !important;
+  }
+
+  .colContactActions {
+    width: 4.75rem;
   }
 
   .contactTags {

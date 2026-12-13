@@ -99,6 +99,55 @@ function SectionTitle({ show, children }) {
     </div>
   );
 }
+/** Libellé de la page courante pour la barre d'app compacte (tablette, téléphone). */
+const COMPACT_TITLE_NAV_KEY = {
+  Contrat: "enterprises",
+  ContratDetail: "enterprises",
+  Contact: "contact",
+  ContactDetail: "contact",
+  Prestataire: "prestataire",
+  PrestataireDetail: "prestataire",
+  Ticket: "support",
+  TicketCreate: "support",
+  TicketDetail: "support",
+  TicketSales: "sales",
+  TicketSalesCreate: "sales",
+  TicketSalesDetail: "sales",
+  Planning: "planning",
+  Dashboard: "dashboard",
+  Hardware: "supervision",
+  Equipment: "supervision",
+  EquipmentDetail: "supervision",
+  JobDetail: "supervision",
+  ComputerFleetStats: "supervision",
+  Campaigns: "campaigns",
+  CampaignDetail: "campaigns",
+  EquipmentInventory: "inventory",
+  Cybersecurite: "cyber",
+  AntivirusDetail: "cyber",
+  AntispamDetail: "cyber",
+  InstanceDetail: "cyber",
+  Service: "cloud",
+  TenantDetail: "cloud",
+  Report: "reports",
+  Rapport: "reports",
+  Mon: "reports",
+  MonitoringDetail: "reports",
+  DocumentsHub: "documents",
+  KnowledgeBase: "knowledgeBase",
+  KnowledgeBaseArticle: "knowledgeBase",
+  KnowledgeBaseEditor: "knowledgeBase",
+};
+function getCompactPageTitle(current, copy) {
+  const navKey = COMPACT_TITLE_NAV_KEY[current];
+  if (navKey && copy.nav?.[navKey]) return copy.nav[navKey];
+  if (current === "Admin") return copy.account?.admin || "Administration";
+  if (current === "User") return copy.account?.myAccount || "Mon compte";
+  if (current === "Update") return copy.account?.update || "Mise à jour";
+  if (current === "PatchNotes") return copy.account?.patchNotes || "Patch notes";
+  if (current === "ReportBug") return copy.account?.support || "Support";
+  return copy.home || "Veritas";
+}
 function SectionDivider({ show, isCollapsed }) {
   if (!show) return null;
   return (
@@ -288,7 +337,9 @@ export default function Sidebar({
       document.removeEventListener("keydown", onKeyDown);
     };
   }, [moreMenuOpen, closeMoreMenu]);
-  const showIconTooltip = isCollapsed || isMobile || isHorizontalDesktop;
+  // Tiroir compact : libellés visibles, pas d'infobulle au survol (écran tactile).
+  const showIconTooltip = !isMobile && (isCollapsed || isHorizontalDesktop);
+  const compactPageTitle = useMemo(() => getCompactPageTitle(current, copy), [current, copy]);
   /* Libellés toujours montés en vertical : révélés par clip pendant l’animation de largeur */
   const showSidebarLabels = !isHorizontalDesktop;
   const showSectionTitles = !isCollapsed && !isHorizontalDesktop;
@@ -542,16 +593,40 @@ export default function Sidebar({
   return (
     <>
       {}
-      {isMobile && !showMenu && (
-        <button
-          type="button"
-          className={styles.burgerButton}
-          onClick={() => setShowMenu(true)}
-          aria-expanded={false}
-          aria-label={copy.chrome?.openMenu || "Ouvrir le menu"}
-        >
-          ☰
-        </button>
+      {isMobile && (
+        <header className={styles.compactTopBar} data-compact-topbar="1">
+          <button
+            type="button"
+            className={styles.compactTopBarBtn}
+            onClick={() => setShowMenu(true)}
+            aria-expanded={showMenu}
+            aria-label={copy.chrome?.openMenu || "Ouvrir le menu"}
+          >
+            <Icon icon="mdi:menu" width={24} height={24} aria-hidden />
+          </button>
+          <a
+            href={buildAgentPath("Home") || "/"}
+            className={styles.compactTopBarBrand}
+            onClick={(e) => {
+              if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey) return;
+              e.preventDefault();
+              onSelect("Home");
+            }}
+          >
+            <span className={styles.brandMark} aria-hidden>
+              V
+            </span>
+            <span className={styles.compactTopBarTitle}>{compactPageTitle}</span>
+          </a>
+          <button
+            type="button"
+            className={styles.compactTopBarBtn}
+            onClick={openSearch}
+            aria-label={copy.search?.aria || "Recherche globale"}
+          >
+            <Icon icon="mdi:magnify" width={24} height={24} aria-hidden />
+          </button>
+        </header>
       )}
 
       {}
@@ -636,6 +711,16 @@ export default function Sidebar({
                     {showSidebarLabels ? <span className={styles.logoText}>Veritas</span> : null}
                   </a>
                 )}
+                {isMobile ? (
+                  <button
+                    type="button"
+                    className={styles.drawerCloseBtn}
+                    onClick={() => setShowMenu(false)}
+                    aria-label={copy.chrome?.closeMenu || "Fermer le menu"}
+                  >
+                    <Icon icon="mdi:close" width={22} height={22} aria-hidden />
+                  </button>
+                ) : null}
               </div>
             </div>
 
