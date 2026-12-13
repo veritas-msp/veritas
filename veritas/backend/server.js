@@ -101,6 +101,10 @@ import {
   startIntegrationAlertsPoller,
   stopIntegrationAlertsPoller,
 } from "./services/supervision/integrationAlertsPoller.js";
+import {
+  startMfaCampaignPoller,
+  stopMfaCampaignPoller,
+} from "./services/integrations/mfaCampaignPoller.js";
 import virtRouter from "./routes/integrations/virt/index.js";
 import { startVirtSyncPoller, stopVirtSyncPoller } from "./services/integrations/virtSyncPoller.js";
 import hycuRouter from "./routes/integrations/hycu.js";
@@ -567,6 +571,11 @@ const server = app.listen(PORT, "0.0.0.0", () => {
   } catch (err) {
     console.error("[virt-sync] Failed to start:", err?.message || err);
   }
+  try {
+    startMfaCampaignPoller();
+  } catch (err) {
+    console.error("[mfa-campaign-poller] Failed to start:", err?.message || err);
+  }
   startBackupScheduler();
 });
 // Last resort: unhandled errors answer JSON without leaking the stack trace.
@@ -596,6 +605,7 @@ async function shutdown(signal) {
     stopProxmoxSyncPoller,
     stopIntegrationAlertsPoller,
     stopVirtSyncPoller,
+    stopMfaCampaignPoller,
     stopBackupScheduler,
   ]) {
     try {

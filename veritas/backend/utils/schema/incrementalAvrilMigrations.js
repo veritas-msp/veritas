@@ -644,6 +644,13 @@ async function buildIncrementalAvrilMigrationPlan(client = pool) {
   ) {
     plan.push("20261013_campaign_step_schedule.sql");
   }
+  if (
+    (await tableExists(client, "v_b_clients_c_campaign")) &&
+    (!(await columnExists(client, "v_b_clients_c_campaign", "config")) ||
+      !(await tableExists(client, "v_b_clients_c_campaign_events")))
+  ) {
+    plan.push("20261215_mfa_campaigns_v2.sql");
+  }
   return [...new Set(plan)];
 }
 export const INCREMENTAL_TABLE_CHECKS = [

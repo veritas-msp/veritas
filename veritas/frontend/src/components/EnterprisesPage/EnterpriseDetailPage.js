@@ -55,7 +55,7 @@ import {
 } from "../../utils/clients/enterprisePeripheralsUiState";
 import { repairRmmTextEncoding } from "../../utils/equipment/rmmTextEncoding";
 import { fetchUsers, fetchActiveUsers } from "../../api/platform/users";
-import { getClientCampaigns, createClientCampaign } from "../../api/campaigns";
+import { getClientCampaigns } from "../../api/campaigns";
 import { fetchTickets } from "../../api/tickets/tickets";
 import { fetchEvents } from "../../api/planning/events";
 import {
@@ -221,9 +221,8 @@ import AntispamConfigModal from "./solutions/AntispamConfigModal";
 import AntispamSolutionPickerModal from "./solutions/AntispamSolutionPickerModal";
 import MicrosoftTenantConfigModal from "./solutions/MicrosoftTenantConfigModal";
 import MicrosoftTenantSolutionPickerModal from "./solutions/MicrosoftTenantSolutionPickerModal";
-import CampaignFormModal from "../CybersecurityPage/CampaignFormModal";
+import CampaignWizard from "../CampaignsPage/CampaignWizard";
 import CampaignPickerModal from "./solutions/CampaignPickerModal";
-import { getCybersecuritePageCopy } from "../CybersecurityPage/cybersecuritePageI18n";
 import ContextMenu from "../Misc/ContextMenu/ContextMenu";
 import ConfirmModal from "../Misc/ConfirmModal/ConfirmModal";
 import { getEnterpriseConfigModalsCopy } from "./solutions/enterpriseConfigModalsI18n";
@@ -660,7 +659,6 @@ export default function ClientDetailPage({ onNavigate, clientData }) {
   const common = useCommonCopy();
   const copy = useMemo(() => getEnterpriseDetailCopy(locale), [locale]);
   const vaultCopy = useMemo(() => getEnterpriseVaultCopy(locale), [locale]);
-  const campaignsCopy = useMemo(() => getCybersecuritePageCopy(locale).campaigns, [locale]);
   const catalogTypes = usePlanningEventTypes();
   const eventTypeLabels = useMemo(() => {
     const base = getEventTypeLabels(locale) || {};
@@ -871,20 +869,6 @@ export default function ClientDetailPage({ onNavigate, clientData }) {
   const [campaigns, setCampaigns] = useState([]);
   const [showCampaignModal, setShowCampaignModal] = useState(false);
   const [campaignPickerOpen, setCampaignPickerOpen] = useState(false);
-  const [savingCampaign, setSavingCampaign] = useState(false);
-  const [campaignFormData, setCampaignFormData] = useState({
-    client_id: "",
-    name: "",
-    type: "microsoft_security",
-    provider: "microsoft",
-    tenant_id: "",
-    azure_credential_id: "",
-    status: "en_preparation",
-    start_date: "",
-    end_date: "",
-    global_progress: 0,
-    description: "",
-  });
   const [supportTickets, setSupportTickets] = useState(() =>
     Array.isArray(initialCachedEnterprise?.supportTickets)
       ? initialCachedEnterprise.supportTickets
@@ -2781,30 +2765,10 @@ export default function ClientDetailPage({ onNavigate, clientData }) {
     },
     [onNavigate, isCommunity, client?.id],
   );
-  const buildDefaultCampaignForm = useCallback(() => {
-    const today = new Date();
-    const end = new Date(today);
-    end.setMonth(end.getMonth() + 1);
-    const toInputDate = (d) => d.toISOString().slice(0, 10);
-    return {
-      client_id: client?.id || "",
-      name: "",
-      type: "microsoft_security",
-      provider: "microsoft",
-      tenant_id: "",
-      azure_credential_id: "",
-      status: "en_preparation",
-      start_date: toInputDate(today),
-      end_date: toInputDate(end),
-      global_progress: 0,
-      description: "",
-    };
-  }, [client?.id]);
   const handleOpenCreateCampaign = useCallback(() => {
     if (isCommunity || !client?.id || !canManageCampaigns) return;
-    setCampaignFormData(buildDefaultCampaignForm());
     setShowCampaignModal(true);
-  }, [isCommunity, client?.id, canManageCampaigns, buildDefaultCampaignForm]);
+  }, [isCommunity, client?.id, canManageCampaigns]);
   const closeServiceBrickMenu = useCallback(() => setServiceBrickMenu(null), []);
   const openServiceBrickMenu = useCallback((brick, event) => {
     if (!brick?.type || !SERVICE_BRICK_MENU_TYPES.has(brick.type)) return;
@@ -3214,48 +3178,19 @@ export default function ClientDetailPage({ onNavigate, clientData }) {
       },
     ];
   }, [copy.serviceBrickMenu, handleServiceBrickEdit, requestServiceBrickDelete, serviceBrickMenu]);
-  const handleSubmitCampaign = async (e) => {
-    e?.preventDefault?.();
+  const handleCampaignCreated = async (newCampaign) => {
+    setShowCampaignModal(false);
     if (!client?.id) return;
-    if (
-      !campaignFormData.client_id ||
-      !String(campaignFormData.name || "").trim() ||
-      !campaignFormData.type
-    ) {
-      toast.error(campaignsCopy.toasts.requiredFields);
-      return;
-    }
-    if (
-      campaignFormData.type === "microsoft_security" &&
-      (!campaignFormData.tenant_id || !campaignFormData.azure_credential_id)
-    ) {
-      toast.error(campaignsCopy.toasts.needMicrosoftTenant);
-      return;
-    }
-    try {
-      setSavingCampaign(true);
-      const newCampaign = await createClientCampaign(client.id, {
-        ...campaignFormData,
+    await loadCampaigns(client.id);
+    if (onNavigate && newCampaign?.id) {
+      onNavigate("CampaignDetail", {
+        id: newCampaign.id,
+        campaignId: newCampaign.id,
         client_id: client.id,
-        type: "microsoft_security",
-        locale,
+        client_name:
+          newCampaign.client_name || client.name || formData?.name || `Client ${client.id}`,
+        name: newCampaign.name,
       });
-      toast.success(campaignsCopy.toasts.created);
-      setShowCampaignModal(false);
-      setCampaignFormData(buildDefaultCampaignForm());
-      await loadCampaigns(client.id);
-      if (onNavigate && newCampaign) {
-        onNavigate("CampaignDetail", {
-          ...newCampaign,
-          client_id: client.id,
-          client_name: client.name || formData?.name || `Client ${client.id}`,
-        });
-      }
-    } catch (error) {
-      console.error("Error creating campaign:", error);
-      toast.error(error?.message || campaignsCopy.toasts.saveError);
-    } finally {
-      setSavingCampaign(false);
     }
   };
   const campaignSourceList = useMemo(
@@ -9273,23 +9208,14 @@ export default function ClientDetailPage({ onNavigate, clientData }) {
         />
       ) : null}
 
-      <CampaignFormModal
-        open={showCampaignModal}
-        onClose={() => {
-          if (savingCampaign) return;
-          setShowCampaignModal(false);
-        }}
-        clients={client ? [client] : []}
-        formData={campaignFormData}
-        onFormDataChange={setCampaignFormData}
-        onSubmit={handleSubmitCampaign}
-        saving={savingCampaign}
-        copy={campaignsCopy}
-        getCampaignTypeLabel={(type) =>
-          campaignsCopy.types?.[type] || getCampaignTypeLabel(type, locale)
-        }
-        lockClient
-      />
+      {client?.id && canManageCampaigns && !isCommunity ? (
+        <CampaignWizard
+          open={showCampaignModal}
+          onClose={() => setShowCampaignModal(false)}
+          lockedClient={{ id: client.id, name: client.name || formData?.name }}
+          onCreated={handleCampaignCreated}
+        />
+      ) : null}
     </div>
   );
 }

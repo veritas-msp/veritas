@@ -52,11 +52,15 @@ const EquipmentDetailPage = lazy(() => import("./EquipmentPage/detail/EquipmentD
 const JobDetailPage = lazy(() => import("./EquipmentPage/supervision/JobDetailPage"));
 const CybersecuritePage = lazy(() => import("./CybersecurityPage/CybersecuritePage"));
 const CampaignsPage = lazy(() => import("../components/CampaignsPage/CampaignsPage"));
-const CampaignDetailPage = lazy(() => import("./CybersecurityPage/CampaignDetailPage"));
-const AntivirusDetailPage = lazy(() => import("./CybersecurityPage/AntivirusDetailPage"));
-const AntispamDetailPage = lazy(() => import("./CybersecurityPage/AntispamDetailPage"));
+const CampaignDetailPage = lazy(() => import("./CampaignsPage/campaignDetail/CampaignDetailPage"));
+const AntivirusDetailPage = lazy(
+  () => import("./CybersecurityPage/antivirusDetail/AntivirusDetailPage"),
+);
+const AntispamDetailPage = lazy(
+  () => import("./CybersecurityPage/antispamDetail/AntispamDetailPage"),
+);
 const InstanceDetailPage = lazy(() => import("./CybersecurityPage/InstanceDetailPage"));
-const TenantDetailPage = lazy(() => import("../components/ServicePage/TenantDetailPage"));
+const TenantDetailPage = lazy(() => import("./ServicePage/tenantDetail/TenantDetailPage"));
 const ServicePage = lazy(() => import("../components/ServicePage/ServicePage"));
 const PlanningPage = lazy(() => import("../components/PlanningPage/PlanningPage"));
 const TicketPage = lazy(() => import("../components/TicketPage/TicketPage"));
