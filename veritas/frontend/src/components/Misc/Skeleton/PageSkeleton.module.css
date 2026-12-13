@@ -38,19 +38,37 @@
   flex: 1 1 0;
 }
 
-/* —— Listes CRM : miroir panelCard + tableSearchBar + dataTable + pagination —— */
+/* —— Listes CRM : miroir .page > .shellFull > .panelCard (EnterprisesPage) —— */
+.crmPage {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  box-sizing: border-box;
+  padding: 0.85rem 1.25rem 1.25rem;
+  background: #e6edf6;
+}
+
+/* Comme la vraie .page : battre App.css `.contentWrapper > *` (gouttière de scrollbar). */
+:global(.contentWrapper) > .crmPage {
+  overflow: hidden;
+  scrollbar-gutter: auto;
+}
+
 .crmCard {
   flex: 1 1 auto;
   min-height: 0;
   display: flex;
   flex-direction: column;
-  gap: 0.75rem;
-  padding: 0.85rem 1rem 0.85rem;
+  gap: var(--crm-section-toolbar-gap, 0.65rem);
+  padding: var(--crm-section-content-pad, 0.55rem 0.75rem 0.75rem);
   overflow: hidden;
-  border: 1px solid var(--msp-border, #e2e8f0);
-  border-radius: 16px;
-  background: var(--msp-surface, #fff);
-  box-shadow: var(--msp-shadow-panel, 0 1px 2px rgba(15, 23, 42, 0.04));
+  border-radius: 14px;
+  background: #fdfdff;
+  box-shadow:
+    0 1px 2px rgba(15, 28, 46, 0.04),
+    0 6px 16px rgba(15, 28, 46, 0.05);
 }
 
 .crmToolbar {
@@ -388,7 +406,16 @@
   }
 }
 
-:global(html.dark) .crmCard,
+:global(html.dark) .crmPage,
+:global(body.dark) .crmPage {
+  background: var(--msp-page-bg, #02050a);
+}
+
+:global(html.dark) .crmCard {
+  background: var(--msp-surface, #1f2d4a);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+}
+
 :global(html.dark) .crmTableWrap {
   background: var(--msp-surface, #1a2230);
   border-color: var(--msp-border, #2a3548);

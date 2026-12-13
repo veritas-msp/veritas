@@ -231,14 +231,15 @@
   color: var(--msp-muted, #8fa8c4);
 }
 
+/* À regarder, sans dramatiser : contour et chiffre ambre, pas de fond rouge sur l'écran mural. */
 .kpi_alert {
-  border-color: color-mix(in srgb, light-dark(#c0364d, #e8607a) 55%, transparent);
-  background: color-mix(in srgb, light-dark(#c0364d, #e8607a) 12%, var(--msp-surface, #13223a));
+  border-color: color-mix(in srgb, light-dark(#b7791f, #f0c36b) 45%, transparent);
 }
 
 .kpi_alert :global(svg),
-.kpi_alert strong {
-  color: light-dark(#c0364d, #f28b9b);
+.kpi_alert strong,
+.kpi_watch strong {
+  color: light-dark(#b7791f, #f0c36b);
 }
 
 .kpi_ok :global(svg) {

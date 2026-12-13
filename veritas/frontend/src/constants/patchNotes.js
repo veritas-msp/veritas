@@ -5,6 +5,16 @@
  */
 export const PATCH_NOTES = [
   {
+    version: "2.1.27",
+    date: "2026-12-13",
+    highlights: [
+      "Centre de supervision : le bandeau « Clients prioritaires » défile en boucle quand il y a plusieurs clients ou que le texte déborde (pause au survol, fixe si « réduire les animations » est activé) ; vitesse réglable dans Administration → Règles d’alerte → Affichage.",
+      "Couleurs plus apaisées : bandeau et badges prioritaires en lavande, tuiles de l’écran TV en ambre sans fond rouge.",
+      "Chargement des listes (entreprises, contacts…) : le squelette affiché pendant le chargement a désormais les mêmes marges que la page, plus de saut à l’arrivée des données.",
+      "Réorganisation du code par domaine (backend et frontend) pour s’y retrouver plus facilement, sans changement de fonctionnement.",
+    ],
+  },
+  {
     version: "2.1.26",
     date: "2026-12-13",
     highlights: [

@@ -28,3 +28,22 @@ export async function updateSupervisionAlertRules(rules) {
   });
   return handleResponse(response);
 }
+/** Affichage du centre : `{ priorityBannerSpeed }` en px/s (0 = bandeau fixe). */
+export async function fetchSupervisionDisplaySettings({ signal } = {}) {
+  const response = await fetch(`${API_BASE_URL}/supervision/alert-rules/display`, {
+    credentials: "include",
+    signal,
+  });
+  return handleResponse(response);
+}
+export async function updateSupervisionDisplaySettings(settings) {
+  const response = await fetch(`${API_BASE_URL}/supervision/alert-rules/display`, {
+    method: "PUT",
+    credentials: "include",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify(settings),
+  });
+  return handleResponse(response);
+}

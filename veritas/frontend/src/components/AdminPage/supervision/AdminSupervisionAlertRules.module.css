@@ -109,6 +109,11 @@
   background: var(--msp-surface-2, #f8fafc);
 }
 
+/* Ligne de réglage sans interrupteur (ex. vitesse du bandeau). */
+.rowNoSwitch {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+
 .rowText {
   display: flex;
   flex-direction: column;
