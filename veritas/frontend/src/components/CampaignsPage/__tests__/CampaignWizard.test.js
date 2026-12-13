@@ -30,6 +30,9 @@ vi.mock("../../../hooks/useAppGeneralSettings", () => ({
   }),
 }));
 vi.mock("../../../utils/toast", () => ({ showSuccess: vi.fn(), showError: vi.fn() }));
+// Icônes : le chargement asynchrone d'Iconify finit parfois après la fin du test
+// (« window is not defined » en CI). Le test n'en a pas besoin.
+vi.mock("@iconify/react", () => ({ Icon: () => null }));
 
 const { default: CampaignWizard } = await import("../CampaignWizard");
 
