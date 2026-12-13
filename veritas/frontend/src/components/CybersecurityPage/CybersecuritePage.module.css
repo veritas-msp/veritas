@@ -280,6 +280,32 @@
     flex-wrap: wrap;
   }
 
+  /* Sections en rangée d'onglets défilante plutôt qu'en liste verticale. */
+  .mspFinderLayout :global([class*="finderPrimary"]) {
+    flex-direction: row;
+    gap: 0.25rem;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scrollbar-width: none;
+    padding: 0.45rem 0.5rem;
+  }
+
+  .mspFinderLayout :global([class*="finderNavGroup"]) {
+    flex-wrap: nowrap;
+    gap: 0.25rem;
+    width: max-content;
+  }
+
+  .mspFinderLayout
+    :global([class*="finderPrimary"])
+    :global([class*="finderItem"]):not(:global([class*="finderItemIcon"])):not(
+      :global([class*="finderItemLabel"])
+    ):not(:global([class*="finderItemDesc"])) {
+    flex: 0 0 auto;
+    width: auto;
+    white-space: nowrap;
+  }
+
   .mspFinderLayout :global([class*="finderItemDesc"]) {
     display: none;
   }

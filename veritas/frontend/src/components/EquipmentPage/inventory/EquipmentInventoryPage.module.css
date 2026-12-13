@@ -770,9 +770,43 @@
   background: rgba(90, 157, 224, 0.16) !important;
 }
 
+.filtersFoldBtn {
+  display: none;
+}
+
 @media (max-width: 1100px) {
   .viewsLayout {
     grid-template-columns: 1fr;
+  }
+
+  .filtersFoldBtn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    min-height: 2.25rem;
+    margin-left: auto;
+    padding: 0.3rem 0.7rem;
+    border: 1px solid var(--msp-border-light, #e8edf5);
+    border-radius: 999px;
+    background: var(--msp-surface, #fff);
+    color: var(--msp-text, #1e2d42);
+    font: inherit;
+    font-size: 0.8rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .filtersFoldBtnActive {
+    border-color: color-mix(in srgb, var(--msp-accent, #2b5fab) 45%, transparent);
+    color: var(--msp-accent, #2b5fab);
+  }
+
+  .filtersPaneFolded > :not(.filtersTop) {
+    display: none;
+  }
+
+  .filtersTopRow {
+    align-items: center;
   }
 
   .filtersPane {

@@ -499,3 +499,70 @@
     padding: 0.45rem 0.9rem 1rem;
   }
 }
+
+/* Téléphone : navigation en rangée d'onglets défilante au-dessus du contenu. */
+@media (max-width: 767px) {
+  .solutionFinderLayout {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+
+  .solutionFinderLayout > :global([class*="finderSidebar"]) {
+    height: auto;
+    border-right: none;
+    border-bottom: 1px solid var(--msp-border-light, #e8edf5);
+  }
+
+  .solutionFinderLayout > :global([class*="finderSidebar"]) :global([class*="finderNavIndicator"]),
+  .solutionFinderLayout
+    > :global([class*="finderSidebar"])
+    :global([class*="finderNavGroupTitle"]) {
+    display: none;
+  }
+
+  .solutionFinderLayout > :global([class*="finderSidebar"]) :global([class*="finderPrimary"]) {
+    flex-direction: row;
+    flex-wrap: nowrap;
+    gap: 0.25rem;
+    padding: 0.45rem 0.5rem;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scrollbar-width: none;
+  }
+
+  .solutionFinderLayout > :global([class*="finderSidebar"]) :global([class*="finderNavGroup"]) {
+    flex-direction: row;
+    flex-wrap: nowrap;
+    gap: 0.25rem;
+    width: max-content;
+    margin: 0;
+    padding: 0;
+    border: none;
+  }
+
+  .solutionFinderLayout
+    > :global([class*="finderSidebar"])
+    :global([class*="finderNavGroup"])
+    + :global([class*="finderNavGroup"]) {
+    margin-left: 0.25rem;
+    padding-left: 0.5rem;
+    border-left: 1px solid var(--msp-border-light, #e8edf5);
+  }
+
+  .solutionFinderLayout
+    > :global([class*="finderSidebar"])
+    :global([class*="finderNavGroup"])
+    > button {
+    flex: 0 0 auto;
+    width: auto;
+    white-space: nowrap;
+  }
+
+  .solutionFinderLayout > :global([class*="finderSidebar"]) :global([class*="finderItemActive"]) {
+    background: var(--msp-accent-soft, rgba(43, 95, 171, 0.12));
+  }
+
+  .solutionFinderLayout > :global([class*="finderSidebar"]) .viewsFooterHint {
+    display: none;
+  }
+}

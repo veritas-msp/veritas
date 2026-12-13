@@ -622,6 +622,19 @@
   margin-right: auto;
 }
 
+/* Grands écrans : accueil, collections et listes s'élargissent (plus de cartes par ligne). */
+@media (min-width: 1600px) {
+  .viewPage > * {
+    max-width: 1320px;
+  }
+}
+
+@media (min-width: 2200px) {
+  .viewPage > * {
+    max-width: 1680px;
+  }
+}
+
 .viewHeader {
   display: flex;
   align-items: center;
@@ -2739,6 +2752,55 @@
 }
 
 /* ───────── Impression ───────── */
+
+/* Téléphone : le panneau de navigation s'ouvre par-dessus la page au lieu de l'écraser. */
+.sidebarBackdrop {
+  display: none;
+}
+
+@media (max-width: 767px) {
+  .workspace {
+    position: relative;
+    grid-template-columns: 52px minmax(0, 1fr);
+    min-height: 0;
+  }
+
+  .main {
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  .sidebar:not(.sidebarCollapsed) {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 30;
+    width: min(300px, 86%);
+    box-shadow: 12px 0 30px rgba(15, 23, 42, 0.18);
+  }
+
+  .statRow {
+    width: 100%;
+  }
+
+  .stat {
+    flex: 1 1 0;
+    min-width: 0;
+    padding: 0.55rem 0.65rem;
+  }
+
+  .sidebarBackdrop {
+    display: block;
+    position: absolute;
+    inset: 0;
+    z-index: 25;
+    padding: 0;
+    border: 0;
+    background: rgba(15, 23, 42, 0.32);
+    cursor: pointer;
+  }
+}
 
 @media print {
   .sidebar,

@@ -3,6 +3,8 @@ import { useLocation } from "react-router-dom";
 import { Icon } from "@iconify/react";
 import { toast } from "react-toastify";
 import { useAppLocale } from "../../hooks/useAppGeneralSettings";
+import { useBreakpoint } from "../../hooks/useBreakpoint";
+import { readBreakpointFlags } from "../../layout/breakpoints";
 import { useCan } from "../../contexts/PermissionsContext";
 import { useAuthContext } from "../../contexts/AuthContext";
 import { interpolate } from "../../i18n/translate";
@@ -57,8 +59,10 @@ export default function KnowledgeWorkspace({ onNavigate }) {
   const [home, setHome] = useState(null);
   const [emojis, setEmojis] = useState([]);
   const [view, setViewState] = useState(lastView);
+  const { isPhone } = useBreakpoint();
+  // Téléphone : le panneau s'ouvre par-dessus la page, donc replié au départ.
   const [collapsed, setCollapsed] = useState(
-    () => localStorage.getItem("kb.sidebar") === "collapsed",
+    () => readBreakpointFlags().isPhone || localStorage.getItem("kb.sidebar") === "collapsed",
   );
   const [searchOpen, setSearchOpen] = useState(false);
   const [collectionDialog, setCollectionDialog] = useState(null);
@@ -106,8 +110,15 @@ export default function KnowledgeWorkspace({ onNavigate }) {
   }, [articleId, view.kind]);
 
   useEffect(() => {
+    // La préférence mémorisée est celle des grands écrans : le téléphone ne l'écrase pas.
+    if (isPhone) return;
     localStorage.setItem("kb.sidebar", collapsed ? "collapsed" : "open");
-  }, [collapsed]);
+  }, [collapsed, isPhone]);
+
+  // Téléphone : ouvrir un document ou une vue referme le panneau superposé.
+  useEffect(() => {
+    if (isPhone) setCollapsed(true);
+  }, [isPhone, articleId, view]);
 
   const tree = useMemo(() => buildKbTree(raw?.collections || [], raw?.documents || []), [raw]);
   const emojiMap = useMemo(() => buildEmojiMap(emojis), [emojis]);
@@ -427,6 +438,14 @@ export default function KnowledgeWorkspace({ onNavigate }) {
         onEmojis={() => setEmojiOpen(true)}
         onTreeChanged={onTreeChanged}
       />
+      {isPhone && !collapsed ? (
+        <button
+          type="button"
+          className={styles.sidebarBackdrop}
+          onClick={() => setCollapsed(true)}
+          aria-label={copy.collapseSidebar}
+        />
+      ) : null}
       <main className={styles.main}>
         <div key={paneKey} className={styles.mainPane}>
           {main}

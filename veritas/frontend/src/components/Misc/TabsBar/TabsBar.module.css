@@ -34,7 +34,24 @@
   top: calc(var(--profile-preview-banner-height, 40px) + var(--sidebar-top-height, 56px));
 }
 
+/* Tablette : sous la barre d'app compacte. Téléphone : masquée (place trop rare). */
 @media screen and (max-width: 1023px) {
+  .tabsBar,
+  .tabsBar.sidebarCollapsed,
+  .tabsBar.sidebarTop {
+    left: 0;
+    top: var(--compact-topbar-height, 52px);
+  }
+
+  :global(html[data-profile-preview="1"]) .tabsBar,
+  :global(html[data-agent-impersonation="1"]) .tabsBar,
+  :global(html[data-profile-preview="1"]) .tabsBar.sidebarTop,
+  :global(html[data-agent-impersonation="1"]) .tabsBar.sidebarTop {
+    top: calc(var(--profile-preview-banner-height, 40px) + var(--compact-topbar-height, 52px));
+  }
+}
+
+@media screen and (max-width: 767px) {
   .tabsBar,
   .tabsBar.sidebarCollapsed,
   .tabsBar.sidebarTop {

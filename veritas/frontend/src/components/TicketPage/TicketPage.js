@@ -102,6 +102,7 @@ import {
 import ActivityStatusSegmented from "../shared/ActivityStatusSegmented/ActivityStatusSegmented";
 import useResizableTableColumns from "../../hooks/useResizableTableColumns";
 import ResizableTableHeaderCell from "./ResizableTableHeaderCell";
+import usePhoneTicketColumns from "./usePhoneTicketColumns";
 import { saveTicketNavList } from "../../utils/tickets/ticketNavList";
 import { AddIcon, ChevronLeftIcon, ChevronRightIcon } from "../Misc/Icons/AppIcons";
 const VIEW_SECTION_KEYS = ["public", "assigned", "private"];
@@ -454,7 +455,6 @@ export default function TicketPage({ onNavigate, pageParams = null, onPageParams
     () => filterColumnsForEdition(visibleTableColumns, { isCommunity }),
     [visibleTableColumns, isCommunity],
   );
-  const tableColSpan = tableColumns.length + 1 + (viewMode === "trash" ? 1 : 0);
   const {
     isResizing: isResizingColumns,
     getColumnStyle,
@@ -464,6 +464,12 @@ export default function TicketPage({ onNavigate, pageParams = null, onPageParams
     storageKey: TICKET_COLUMN_WIDTHS_KEY,
     defaultWidths: TICKET_COLUMN_DEFAULT_WIDTHS,
   });
+  const { displayColumns, getDisplayColumnStyle, showSelectionColumn } = usePhoneTicketColumns(
+    tableColumns,
+    getColumnStyle,
+  );
+  const tableColSpan =
+    displayColumns.length + (showSelectionColumn ? 1 : 0) + (viewMode === "trash" ? 1 : 0);
   const getTableColumnLabel = useCallback(
     (columnId) => {
       const labelMap = {
@@ -2065,7 +2071,7 @@ export default function TicketPage({ onNavigate, pageParams = null, onPageParams
                                         deps={[
                                           tickets.length,
                                           pageSize,
-                                          tableColumns.join("|"),
+                                          displayColumns.join("|"),
                                           viewMode,
                                           activeViewId,
                                         ]}
@@ -2076,28 +2082,32 @@ export default function TicketPage({ onNavigate, pageParams = null, onPageParams
                                           aria-label={loading ? pageCopy.loadingTickets : undefined}
                                         >
                                           <colgroup>
-                                            <col className={styles.checkboxCell} />
-                                            {tableColumns.map((columnId) => (
+                                            {showSelectionColumn ? (
+                                              <col className={styles.checkboxCell} />
+                                            ) : null}
+                                            {displayColumns.map((columnId) => (
                                               <col
                                                 key={columnId}
-                                                style={getColumnStyle(columnId)}
+                                                style={getDisplayColumnStyle(columnId)}
                                               />
                                             ))}
                                             {viewMode === "trash" ? <col /> : null}
                                           </colgroup>
                                           <thead>
                                             <tr>
-                                              <th className={styles.checkboxCell}>
-                                                <input
-                                                  type="checkbox"
-                                                  className={styles.rowCheckbox}
-                                                  checked={allOnPageSelected}
-                                                  onChange={toggleSelectAllOnPage}
-                                                  onClick={(e) => e.stopPropagation()}
-                                                  aria-label={pageCopy.table.selectAll}
-                                                />
-                                              </th>
-                                              {tableColumns.map((columnId) => {
+                                              {showSelectionColumn ? (
+                                                <th className={styles.checkboxCell}>
+                                                  <input
+                                                    type="checkbox"
+                                                    className={styles.rowCheckbox}
+                                                    checked={allOnPageSelected}
+                                                    onChange={toggleSelectAllOnPage}
+                                                    onClick={(e) => e.stopPropagation()}
+                                                    aria-label={pageCopy.table.selectAll}
+                                                  />
+                                                </th>
+                                              ) : null}
+                                              {displayColumns.map((columnId) => {
                                                 const sortKey =
                                                   TICKET_TABLE_COLUMN_SORT_KEYS[columnId] ||
                                                   columnId;
@@ -2112,7 +2122,7 @@ export default function TicketPage({ onNavigate, pageParams = null, onPageParams
                                                   <ResizableTableHeaderCell
                                                     key={columnId}
                                                     onClick={() => handleSort(sortKey)}
-                                                    style={getColumnStyle(columnId)}
+                                                    style={getDisplayColumnStyle(columnId)}
                                                     resizeLabel={resizeLabel}
                                                     onResizeStart={(event) =>
                                                       beginColumnResize(event, columnId)
@@ -2138,9 +2148,9 @@ export default function TicketPage({ onNavigate, pageParams = null, onPageParams
                                             {loading ? (
                                               <CrmListTableSkeleton
                                                 preset="generic"
-                                                columns={tableColumns}
+                                                columns={displayColumns}
                                                 rows={pageSize || 25}
-                                                showCheckbox
+                                                showCheckbox={showSelectionColumn}
                                                 checkboxClassName={styles.checkboxCell}
                                                 cellKinds={TICKET_SKELETON_CELL_KINDS}
                                                 trailingCells={viewMode === "trash" ? 1 : 0}
@@ -2182,26 +2192,28 @@ export default function TicketPage({ onNavigate, pageParams = null, onPageParams
                                                       }
                                                     }}
                                                   >
-                                                    <td
-                                                      className={styles.checkboxCell}
-                                                      onClick={(e) => e.stopPropagation()}
-                                                    >
-                                                      <input
-                                                        type="checkbox"
-                                                        className={styles.rowCheckbox}
-                                                        checked={isSelected}
-                                                        onChange={(e) =>
-                                                          toggleTicketSelection(
-                                                            t.id,
-                                                            e.target.checked,
-                                                          )
-                                                        }
-                                                        aria-label={pageCopy.formatSelectTicketAria(
-                                                          t.ticket_number || t.id,
-                                                        )}
-                                                      />
-                                                    </td>
-                                                    {tableColumns.map((columnId) => {
+                                                    {showSelectionColumn ? (
+                                                      <td
+                                                        className={styles.checkboxCell}
+                                                        onClick={(e) => e.stopPropagation()}
+                                                      >
+                                                        <input
+                                                          type="checkbox"
+                                                          className={styles.rowCheckbox}
+                                                          checked={isSelected}
+                                                          onChange={(e) =>
+                                                            toggleTicketSelection(
+                                                              t.id,
+                                                              e.target.checked,
+                                                            )
+                                                          }
+                                                          aria-label={pageCopy.formatSelectTicketAria(
+                                                            t.ticket_number || t.id,
+                                                          )}
+                                                        />
+                                                      </td>
+                                                    ) : null}
+                                                    {displayColumns.map((columnId) => {
                                                       if (columnId === "ticket_number") {
                                                         return (
                                                           <td key={columnId}>

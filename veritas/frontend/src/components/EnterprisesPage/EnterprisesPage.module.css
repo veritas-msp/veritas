@@ -2227,6 +2227,12 @@
     width: 1.75rem;
   }
 
+  /* Tableau à disposition fixe : la colonne « Entreprise » prend tout le reste,
+     sinon la place libérée gonfle Statut et N° client. */
+  .colCompany {
+    width: auto;
+  }
+
   .colCompanyStatus {
     width: 3.25rem;
   }
@@ -2241,7 +2247,7 @@
   }
 
   .colClientNumber {
-    width: 4rem;
+    width: 5.25rem;
   }
 
   .dataTable thead th,
@@ -2256,6 +2262,29 @@
     gap: 0.65rem;
   }
 
+  /* Barre d'outils des listes : les actions passent sous la recherche quand elles ne tiennent plus. */
+  .tableSearchBar {
+    flex-wrap: wrap;
+    row-gap: 0.5rem;
+  }
+
+  .tableSearchBar [class*="embeddedSearchBox"],
+  .tableSearchBar .searchWrap {
+    min-width: 10rem;
+  }
+
+  .tableSearchBar .toolbarActions {
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    row-gap: 0.5rem;
+  }
+
+  .toolbarGroupedActions {
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    row-gap: 0.4rem;
+  }
+
   .toolbar {
     padding: 0;
   }
@@ -2266,12 +2295,12 @@
   }
 
   .colClientNumber {
-    width: 3.75rem;
+    width: 4.75rem;
     font-size: 0.75rem;
   }
 
   .colCompanyStatus {
-    width: 3rem;
+    width: 2.75rem;
   }
 
   .dataTable thead th,
