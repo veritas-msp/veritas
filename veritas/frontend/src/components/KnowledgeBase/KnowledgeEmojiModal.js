@@ -15,6 +15,7 @@ import formStyles from "../EnterprisesPage/EnterpriseFormModal.module.css";
 import styles from "./knowledgeBase.module.css";
 import { CloseIcon } from "../Misc/Icons/AppIcons";
 import { askConfirm } from "../Misc/PromptDialog/askText";
+import UiKitSlidingIndicator from "../UiKit/components/UiKitSlidingIndicator";
 
 const SECTION_META = {
   custom: { icon: "mdi:star-outline" },
@@ -241,6 +242,7 @@ export default function KnowledgeEmojiModal({
 
         <div className={formStyles.body}>
           <nav className={formStyles.nav} aria-label={copy.emojiNavAria || title}>
+            <UiKitSlidingIndicator variant="none" className={formStyles.navIndicator} />
             {navSections.map((section) => {
               const meta = sectionCopy(copy, section.id);
               return (

@@ -1071,6 +1071,21 @@
   box-shadow: var(--msp-shadow);
 }
 
+/* Pastille de la vue active (UiKitSlidingIndicator). Les boutons ont un fond plein au
+   repos : la pastille passe au-dessus d'eux (translucide, sans capter les clics) pour que
+   le glissement reste visible d'un bouton à l'autre. */
+.rightSidebar > .sidebarActionIndicator {
+  z-index: 1;
+  border: 1px solid var(--msp-accent, #2b5fab);
+  background: var(--msp-accent-soft, rgba(43, 95, 171, 0.12));
+  box-shadow: var(--msp-shadow);
+}
+
+:global(html.dark) .rightSidebar > .sidebarActionIndicator {
+  border-color: var(--msp-accent, #5a8fd4);
+  background: color-mix(in srgb, var(--msp-accent) 12%, transparent);
+}
+
 .sidebarSeparator {
   display: block;
   width: 22px;

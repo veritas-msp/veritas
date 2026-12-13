@@ -46,17 +46,17 @@ html[data-skin="olive"][data-mode="light"] * {
   --msp-text: #eef3e4 !important;
   --msp-muted: #e0e6d8 !important;
   --msp-text-muted: #e0e6d8 !important;
-  --msp-muted-light: #b4bfa6 !important;
+  --msp-muted-light: #cdd5c1 !important;
   --msp-accent: #e6cc62 !important;
   --msp-accent-dark: #f3dc86 !important;
-  --msp-accent-soft: rgba(230, 204, 98, 0.2) !important;
+  --msp-accent-soft: #48492f !important;
   --msp-on-accent: #1c1a10 !important;
-  --msp-success: #c6de78 !important;
-  --msp-success-soft: rgba(198, 222, 120, 0.18) !important;
+  --msp-success: #d4ea8a !important;
+  --msp-success-soft: #3f4a2e !important;
   --msp-warn: #e6cc62 !important;
-  --msp-warn-soft: rgba(230, 204, 98, 0.18) !important;
-  --msp-danger: #e08a78 !important;
-  --msp-danger-soft: rgba(224, 138, 120, 0.18) !important;
+  --msp-warn-soft: #48492f !important;
+  --msp-danger: #ffb7a6 !important;
+  --msp-danger-soft: #4f3e33 !important;
   --msp-radius: 2px !important;
   --msp-radius-sm: 0px !important;
   --msp-radius-md: 2px !important;
@@ -125,7 +125,7 @@ html[data-skin="olive"][data-mode="dark"] * {
   --msp-text: #dce3d0 !important;
   --msp-muted: #a4af98 !important;
   --msp-text-muted: #a4af98 !important;
-  --msp-muted-light: #828d7a !important;
+  --msp-muted-light: #919c88 !important;
   --msp-accent: #d4c15a !important;
   --msp-accent-dark: #e8d48a !important;
   --msp-accent-soft: rgba(212, 193, 90, 0.16) !important;
@@ -207,7 +207,8 @@ html[data-skin="olive"] ::selection {
 }
 
 html[data-skin="olive"][data-mode="light"] [data-sidebar-guide="sidebar-root"],
-html[data-skin="olive"][data-mode="light"] [data-portal-guide="sidebar-root"] {
+html[data-skin="olive"][data-mode="light"] [data-portal-guide="sidebar-root"],
+html[data-skin="olive"][data-mode="light"] [data-compact-topbar] {
   --sb-bg: #4e5c42 !important;
   --sb-border: #3a4432 !important;
   --sb-text: #eef3e4 !important;
@@ -239,7 +240,8 @@ html[data-skin="olive"][data-mode="light"] [data-portal-guide="sidebar-root"] {
 }
 
 html[data-skin="olive"][data-mode="dark"] [data-sidebar-guide="sidebar-root"],
-html[data-skin="olive"][data-mode="dark"] [data-portal-guide="sidebar-root"] {
+html[data-skin="olive"][data-mode="dark"] [data-portal-guide="sidebar-root"],
+html[data-skin="olive"][data-mode="dark"] [data-compact-topbar] {
   --sb-bg: #141814 !important;
   --sb-border: #3a4232 !important;
   --sb-text: #dce3d0 !important;
@@ -520,14 +522,13 @@ html[data-skin="olive"]
   border-radius: 0 !important;
 }
 
-html:is([data-skin="olive"], [data-skin="miami"], [data-skin="xp"])
-  :is([class*="_page__"], [class*="_pageWrapper__"], [class*="_mspPage__"]) {
+html[data-skinned] :is([class*="_page__"], [class*="_pageWrapper__"], [class*="_mspPage__"]) {
   background: var(--msp-page-bg) !important;
   background-color: var(--msp-page-bg) !important;
   color: var(--msp-text) !important;
 }
 
-html:is([data-skin="olive"], [data-skin="miami"], [data-skin="xp"])
+html[data-skinned]
   :is(
     [class*="_panelCard__"],
     [class*="_dataTableWrap__"],
@@ -544,64 +545,50 @@ html:is([data-skin="olive"], [data-skin="miami"], [data-skin="xp"])
   box-shadow: none !important;
 }
 
-html:is([data-skin="olive"], [data-skin="miami"], [data-skin="xp"]) .contentWrapper table th,
-html:is([data-skin="olive"], [data-skin="miami"], [data-skin="xp"]) .contentWrapper table td {
+html[data-skinned] .contentWrapper table th,
+html[data-skinned] .contentWrapper table td {
   background: var(--msp-surface-2) !important;
   background-color: var(--msp-surface-2) !important;
   border-color: color-mix(in srgb, var(--msp-border) 65%, transparent) !important;
 }
 
-html:is([data-skin="olive"], [data-skin="miami"], [data-skin="xp"]) .contentWrapper table thead th {
+html[data-skinned] .contentWrapper table thead th {
   color: var(--msp-muted) !important;
 }
 
-html:is([data-skin="olive"], [data-skin="miami"], [data-skin="xp"])
-  .contentWrapper
-  table
-  tbody
-  tr:hover
-  > td,
-html:is([data-skin="olive"], [data-skin="miami"], [data-skin="xp"])
-  .contentWrapper
-  table
-  tbody
-  tr:focus-visible
-  > td {
+html[data-skinned] .contentWrapper table tbody tr:hover > td,
+html[data-skinned] .contentWrapper table tbody tr:focus-visible > td {
   background: var(--msp-surface-3) !important;
   background-color: var(--msp-surface-3) !important;
 }
 
-html:is([data-skin="olive"], [data-skin="miami"], [data-skin="xp"]) [class*="_selectedRow__"] > td,
-html:is([data-skin="olive"], [data-skin="miami"], [data-skin="xp"]) [class*="_selectedRow__"] td {
+html[data-skinned] [class*="_selectedRow__"] > td,
+html[data-skinned] [class*="_selectedRow__"] td {
   background: var(--msp-accent-soft) !important;
   background-color: var(--msp-accent-soft) !important;
 }
 
-html:is([data-skin="olive"], [data-skin="miami"], [data-skin="xp"])
-  :is([class*="_primaryBtn__"], [class*="btnPrimary"]) {
+html[data-skinned] :is([class*="_primaryBtn__"], [class*="btnPrimary"]) {
   color: var(--msp-on-accent) !important;
 }
 
-html:is([data-skin="olive"], [data-skin="miami"], [data-skin="xp"])
-  [class*="_statusChipActive__"]
-  [class*="_statusChipIcon__"] {
+html[data-skinned] [class*="_statusChipActive__"] [class*="_statusChipIcon__"] {
   background: var(--msp-accent-fill, var(--msp-accent)) !important;
   color: var(--msp-on-accent) !important;
 }
 
-html:is([data-skin="olive"], [data-skin="miami"], [data-skin="xp"])
-  :is([class*="_pageBtn__"], [class*="_chip__"], [class*="_bulkBtn__"]):hover {
+html[data-skinned] :is([class*="_pageBtn__"], [class*="_chip__"], [class*="_bulkBtn__"]):hover {
   border-color: var(--msp-accent) !important;
   color: var(--msp-accent) !important;
 }
 
 /* Les rapports exportés restent sur la palette document. */
-html:is([data-skin="olive"], [data-skin="miami"], [data-skin="xp"]) [data-report-export],
-html:is([data-skin="olive"], [data-skin="miami"], [data-skin="xp"]) [data-report-export] *,
-html:is([data-skin="olive"], [data-skin="miami"], [data-skin="xp"]) [data-report-pdf-capture],
-html:is([data-skin="olive"], [data-skin="miami"], [data-skin="xp"]) [data-report-pdf-capture] *,
-html:is([data-skin="olive"], [data-skin="miami"], [data-skin="xp"]) [data-vex-report],
-html:is([data-skin="olive"], [data-skin="miami"], [data-skin="xp"]) [data-vex-report] * {
+html[data-skinned] [data-report-export],
+html[data-skinned] [data-report-export] *,
+html[data-skinned] [data-report-pdf-capture],
+html[data-skinned] [data-report-pdf-capture] *,
+html[data-skinned] [data-vex-report],
+html[data-skinned] [data-vex-report] * {
   --bg-primary: #ffffff !important;
   --bg-secondary: #f3f5f8 !important;
   --bg-tertiary: #e8edf3 !important;
@@ -627,19 +614,15 @@ html:is([data-skin="olive"], [data-skin="miami"], [data-skin="xp"]) [data-vex-re
   --app-font: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif !important;
 }
 
-html:is([data-skin="olive"], [data-skin="miami"], [data-skin="xp"]) [data-report-export] input,
-html:is([data-skin="olive"], [data-skin="miami"], [data-skin="xp"]) [data-report-export] textarea,
-html:is([data-skin="olive"], [data-skin="miami"], [data-skin="xp"]) [data-report-export] select,
-html:is([data-skin="olive"], [data-skin="miami"], [data-skin="xp"]) [data-report-pdf-capture] input,
-html:is([data-skin="olive"], [data-skin="miami"], [data-skin="xp"])
-  [data-report-pdf-capture]
-  textarea,
-html:is([data-skin="olive"], [data-skin="miami"], [data-skin="xp"])
-  [data-report-pdf-capture]
-  select,
-html:is([data-skin="olive"], [data-skin="miami"], [data-skin="xp"]) [data-vex-report] input,
-html:is([data-skin="olive"], [data-skin="miami"], [data-skin="xp"]) [data-vex-report] textarea,
-html:is([data-skin="olive"], [data-skin="miami"], [data-skin="xp"]) [data-vex-report] select {
+html[data-skinned] [data-report-export] input,
+html[data-skinned] [data-report-export] textarea,
+html[data-skinned] [data-report-export] select,
+html[data-skinned] [data-report-pdf-capture] input,
+html[data-skinned] [data-report-pdf-capture] textarea,
+html[data-skinned] [data-report-pdf-capture] select,
+html[data-skinned] [data-vex-report] input,
+html[data-skinned] [data-vex-report] textarea,
+html[data-skinned] [data-vex-report] select {
   background-color: #ffffff;
   color: #0f172a;
   border-color: #d0dae8;

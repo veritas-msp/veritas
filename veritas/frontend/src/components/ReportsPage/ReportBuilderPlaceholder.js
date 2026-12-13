@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 import { Icon } from "@iconify/react";
+import UiKitSlidingIndicator from "../UiKit/components/UiKitSlidingIndicator";
 import styles from "./ReportBuilderPlaceholder.module.css";
 export default function ReportBuilderPlaceholder({ copy, reportType, client, onBack }) {
   const steps = useMemo(() => reportType?.steps || [], [reportType?.steps]);
@@ -31,6 +32,7 @@ export default function ReportBuilderPlaceholder({ copy, reportType, client, onB
 
       <div className={styles.layout}>
         <aside className={styles.stepNav} aria-label={copy.wizard.stepNavAria}>
+          <UiKitSlidingIndicator variant="none" className={styles.stepNavIndicator} />
           {steps.map((label, index) => {
             const isActive = index === stepIndex;
             const isDone = index < stepIndex;
@@ -39,6 +41,7 @@ export default function ReportBuilderPlaceholder({ copy, reportType, client, onB
                 key={label}
                 type="button"
                 className={`${styles.stepNavItem} ${isActive ? styles.stepNavItemActive : ""} ${isDone ? styles.stepNavItemDone : ""}`}
+                aria-current={isActive ? "step" : undefined}
                 onClick={() => setStepIndex(index)}
               >
                 <span className={styles.stepNavIndex}>{index + 1}</span>

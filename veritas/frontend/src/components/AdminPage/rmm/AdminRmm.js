@@ -42,6 +42,7 @@ import {
 import RmmConsumptionsPanel from "./RmmConsumptionsPanel";
 import { DEFAULT_METRICS } from "./rmmMetricsStorageUtils";
 import styles from "./AdminRmm.module.css";
+import UiKitSlidingIndicator from "../../UiKit/components/UiKitSlidingIndicator";
 import { useAppLocale } from "../../../hooks/useAppGeneralSettings";
 import { getAdminModalCopy } from "../adminModalsI18n";
 import {
@@ -692,6 +693,7 @@ export default function AdminRmm({ isCommunity = false }) {
                 role="tablist"
                 aria-label={copy.tokens.viewAria}
               >
+                <UiKitSlidingIndicator variant="none" className={styles.tokenViewIndicator} />
                 <button
                   type="button"
                   role="tab"

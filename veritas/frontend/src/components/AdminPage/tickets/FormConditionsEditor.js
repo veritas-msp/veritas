@@ -1,6 +1,7 @@
 import { Icon } from "@iconify/react";
 import layout from "../../EnterprisesPage/EnterpriseFormModal.module.css";
 import modalStyles from "./SalesFormModal.module.css";
+import UiKitSlidingIndicator from "../../UiKit/components/UiKitSlidingIndicator";
 import {
   OPTION_BASED_FIELD_TYPES,
   buildConditionFieldOptions,
@@ -127,6 +128,11 @@ function ConditionJoinToggle({ value, onChange }) {
   const join = value === "or" ? "or" : "and";
   return (
     <div className={modalStyles.conditionJoin} role="group" aria-label="Logic between conditions">
+      <UiKitSlidingIndicator
+        variant="none"
+        selector='[aria-pressed="true"]'
+        className={modalStyles.conditionJoinIndicator}
+      />
       <button
         type="button"
         className={`${modalStyles.conditionJoinBtn} ${join === "and" ? modalStyles.conditionJoinBtnActive : ""}`}

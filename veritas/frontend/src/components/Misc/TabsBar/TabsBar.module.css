@@ -113,6 +113,15 @@
   z-index: 1;
 }
 
+/* Onglet actif dessiné par UiKitSlidingIndicator : même fond, bordure et trait que
+   .tab.active, qui glissent vers l'onglet choisi. */
+.tabIndicator {
+  background-color: var(--msp-page-bg, #d0d9e6);
+  border: 1px solid var(--msp-border, #c5d0df);
+  border-bottom: none;
+  box-shadow: inset 0 -2px 0 var(--msp-accent, #2b5fab);
+}
+
 .tabIcon {
   flex-shrink: 0;
   color: var(--msp-muted-light, #8b9bb5);
@@ -430,6 +439,12 @@
 }
 
 :global(html.dark) .tab.active {
+  background-color: var(--msp-page-bg, #060a10);
+  border-color: var(--msp-border, #2f4260);
+  box-shadow: inset 0 -2px 0 var(--msp-accent, #4a8fd4);
+}
+
+:global(html.dark) .tabIndicator {
   background-color: var(--msp-page-bg, #060a10);
   border-color: var(--msp-border, #2f4260);
   box-shadow: inset 0 -2px 0 var(--msp-accent, #4a8fd4);

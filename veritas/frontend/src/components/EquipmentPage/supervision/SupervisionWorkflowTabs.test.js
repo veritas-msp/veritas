@@ -47,6 +47,7 @@ const copy = {
       resolved: "Résolue",
       duration: "Durée",
       intervention: "Suivi",
+      details: "Détail",
     },
     noIntervention: "Sans suivi",
   },
@@ -61,12 +62,67 @@ describe("SupervisionHistoryTab", () => {
     );
     await waitFor(() => expect(screen.getByText("Critical - Proxmox backup")).toBeTruthy());
     const headers = screen.getAllByRole("columnheader").map((th) => th.textContent);
-    expect(headers.slice(0, 3)).toEqual(["Alerte", "Périphérique", "Entreprise"]);
+    // Le chevron d'ouverture de la ligne, puis l'alerte, le périphérique et l'entreprise.
+    expect(headers.slice(0, 4)).toEqual(["Détail", "Alerte", "Périphérique", "Entreprise"]);
     expect(screen.getByText("The last backup failed")).toBeTruthy();
 
-    fireEvent.click(screen.getByRole("button", { name: "nextcloud" }));
-    expect(onOpenDevice).toHaveBeenCalledWith(expect.objectContaining({ id: "a1" }));
-    fireEvent.click(screen.getByRole("button", { name: "Veritas MSP" }));
-    expect(onOpenClient).toHaveBeenCalledWith(expect.objectContaining({ clientId: 7 }));
+    fireEvent.click(screen.getByRole("link", { name: "nextcloud" }));
+    expect(onOpenDevice).toHaveBeenCalledWith(expect.objectContaining({ id: "a1" }), undefined);
+    fireEvent.click(screen.getByRole("link", { name: "Veritas MSP" }));
+    expect(onOpenClient).toHaveBeenCalledWith(expect.objectContaining({ clientId: 7 }), undefined);
+  });
+
+  it("links to the device and company pages, leaving modified clicks to the browser", async () => {
+    const onOpenDevice = vi.fn();
+    const onOpenClient = vi.fn();
+    render(
+      <SupervisionHistoryTab copy={copy} onOpenDevice={onOpenDevice} onOpenClient={onOpenClient} />,
+    );
+    const device = await screen.findByRole("link", { name: "nextcloud" });
+    const company = screen.getByRole("link", { name: "Veritas MSP" });
+    expect(device.getAttribute("href")).toBe(
+      "/supervision/items?id=eq-1&clientId=7&name=nextcloud",
+    );
+    expect(company.getAttribute("href")).toBe("/enterprises/7");
+    const toggle = screen.getByRole("button", { name: /Critical - Proxmox backup/ });
+    // jsdom ne sait pas ouvrir une autre page : les clics laissés au navigateur restent ici.
+    device.setAttribute("href", "#device");
+    company.setAttribute("href", "#company");
+
+    // Ctrl + clic : le navigateur ouvre le lien dans un de ses onglets, la ligne ne bouge pas.
+    const ctrlClick = new MouseEvent("click", { bubbles: true, cancelable: true, ctrlKey: true });
+    device.dispatchEvent(ctrlClick);
+    expect(ctrlClick.defaultPrevented).toBe(false);
+    expect(onOpenDevice).not.toHaveBeenCalled();
+
+    // Clic du milieu : nouvel onglet Veritas en arrière-plan, comme ailleurs dans l'application.
+    const middleDown = new MouseEvent("mousedown", { bubbles: true, cancelable: true, button: 1 });
+    company.dispatchEvent(middleDown);
+    expect(middleDown.defaultPrevented).toBe(true);
+    const middleClick = new MouseEvent("auxclick", { bubbles: true, cancelable: true, button: 1 });
+    company.dispatchEvent(middleClick);
+    expect(middleClick.defaultPrevented).toBe(true);
+    expect(onOpenClient).toHaveBeenCalledTimes(1);
+    expect(onOpenClient.mock.calls[0][1]).toEqual({ background: true });
+    expect(toggle.getAttribute("aria-expanded")).toBe("false");
+
+    // Clic simple : navigation dans l'application, sans suivre le lien.
+    const plainClick = new MouseEvent("click", { bubbles: true, cancelable: true });
+    device.dispatchEvent(plainClick);
+    expect(plainClick.defaultPrevented).toBe(true);
+    expect(onOpenDevice).toHaveBeenCalledTimes(1);
+    expect(toggle.getAttribute("aria-expanded")).toBe("false");
+  });
+
+  it("expands a row from its chevron and says so", async () => {
+    render(<SupervisionHistoryTab copy={copy} />);
+    const toggle = await screen.findByRole("button", { name: /Critical - Proxmox backup/ });
+    expect(toggle.getAttribute("aria-expanded")).toBe("false");
+    fireEvent.click(toggle);
+    expect(toggle.getAttribute("aria-expanded")).toBe("true");
+    const region = document.getElementById(toggle.getAttribute("aria-controls"));
+    expect(region?.textContent).toContain("The last backup failed");
+    fireEvent.click(toggle);
+    expect(toggle.getAttribute("aria-expanded")).toBe("false");
   });
 });

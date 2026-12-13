@@ -993,6 +993,12 @@
   box-shadow: 0 1px 2px rgba(15, 28, 46, 0.08);
 }
 
+/* Pastille glissante (UiKitSlidingIndicator) : même rendu que .periodBtnActive. */
+.periodIndicator {
+  background: var(--msp-surface);
+  box-shadow: 0 1px 2px rgba(15, 28, 46, 0.08);
+}
+
 .powerDisclaimer {
   margin: 0 0 0.75rem;
   font-size: 0.76rem;

@@ -2119,6 +2119,13 @@
   border-color: #12b388;
 }
 
+/* Pastille glissante tableau / cartes (UiKitSlidingIndicator) : même rendu que
+   .viewModeButton.active. */
+.viewModeIndicator {
+  background-color: #15d1a0;
+  border: 1px solid #15d1a0;
+}
+
 .tableWrapper {
   overflow: auto;
   border: 1px solid var(--border-primary, #2a2a4a);

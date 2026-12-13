@@ -83,6 +83,11 @@
   margin-bottom: 0;
 }
 
+/* Conteneur de la liste : repère de la pastille glissante (UiKitSlidingIndicator). */
+.navTrack {
+  flex-shrink: 0;
+}
+
 .navLink:hover,
 .navLink:focus,
 .navLink:visited {

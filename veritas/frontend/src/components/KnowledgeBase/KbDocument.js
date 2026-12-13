@@ -48,6 +48,7 @@ import {
   safeFileName,
   userColor,
 } from "./kbUtils";
+import UiKitSlidingIndicator from "../UiKit/components/UiKitSlidingIndicator";
 import styles from "./kb.module.css";
 
 const EMPTY_DOC = { type: "doc", content: [{ type: "paragraph" }] };
@@ -887,6 +888,12 @@ export default function KbDocument({
         {panel ? (
           <aside className={styles.sidePanel}>
             <div className={styles.sidePanelTabs}>
+              <UiKitSlidingIndicator
+                activeClassName={styles.sideTabActive}
+                variant="none"
+                matchRadius={false}
+                className={styles.sideTabIndicator}
+              />
               {[
                 ["comments", "mdi:comment-text-multiple-outline", copy.comments],
                 ["history", "mdi:history", copy.history],

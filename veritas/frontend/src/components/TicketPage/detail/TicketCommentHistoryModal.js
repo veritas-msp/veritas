@@ -5,6 +5,7 @@ import { fetchTicketCommentRevisions } from "../../../api/tickets/tickets";
 import { interpolate } from "../../../i18n/translate";
 import { toRichPreviewHtml } from "../../../utils/sanitizeHtml";
 import { CloseIcon } from "../../Misc/Icons/AppIcons";
+import UiKitSlidingIndicator from "../../UiKit/components/UiKitSlidingIndicator";
 import styles from "./TicketCommentHistoryModal.module.css";
 
 const BLOCK_TAGS = new Set(["P", "DIV", "LI", "BR", "TR", "H1", "H2", "H3", "H4", "BLOCKQUOTE"]);
@@ -198,6 +199,7 @@ export default function TicketCommentHistoryModal({ open, ticketId, commentId, c
           </div>
           {hasEdits ? (
             <div className={styles.viewToggle} role="tablist">
+              <UiKitSlidingIndicator variant="none" className={styles.viewToggleIndicator} />
               <button
                 type="button"
                 role="tab"

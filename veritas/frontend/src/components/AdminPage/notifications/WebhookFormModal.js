@@ -12,6 +12,7 @@ import layout from "../../EnterprisesPage/EnterpriseFormModal.module.css";
 import formStyles from "../mail/IngestionRuleFormModal.module.css";
 import styles from "./WebhookFormModal.module.css";
 import { CloseIcon } from "../../Misc/Icons/AppIcons";
+import UiKitSlidingIndicator from "../../UiKit/components/UiKitSlidingIndicator";
 export default function WebhookFormModal({
   open,
   mode = "create",
@@ -241,6 +242,7 @@ export default function WebhookFormModal({
 
         <div className={layout.body}>
           <nav className={layout.nav} aria-label={modalCopy.sectionsAria}>
+            <UiKitSlidingIndicator variant="none" className={layout.navIndicator} />
             {formSections.map((section) => (
               <button
                 key={section.id}

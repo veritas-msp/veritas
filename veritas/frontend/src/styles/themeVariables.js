@@ -64,6 +64,13 @@ const CLASSIC_DARK = {
   "--msp-accent-fill": "#3573c4",
   "--msp-on-accent": "#ffffff",
   "--msp-accent-soft": "rgba(90, 157, 224, 0.18)",
+  // Statuts éclaircis pour le fond marine (les valeurs par défaut sont pensées pour le clair).
+  "--msp-success": "#5cc99a",
+  "--msp-success-soft": "rgba(92, 201, 154, 0.16)",
+  "--msp-warn": "#e8a85c",
+  "--msp-warn-soft": "rgba(232, 168, 92, 0.16)",
+  "--msp-danger": "#f08c8c",
+  "--msp-danger-soft": "rgba(240, 140, 140, 0.16)",
   // Aliases used by some components.
   "--msp-accent-dark": "#2c5fa6",
   "--msp-accent-hover": "#2c5fa6",
@@ -104,19 +111,21 @@ const OLIVE_LIGHT = {
   "--msp-text": "#eef3e4",
   "--msp-muted": "#e0e6d8",
   "--msp-text-muted": "#e0e6d8",
-  "--msp-muted-light": "#b4bfa6",
+  "--msp-muted-light": "#cdd5c1",
   "--msp-accent": "#e6cc62",
   // Accent used as a background (buttons, badges): text on it uses --msp-on-accent.
   "--msp-accent-fill": "#e6cc62",
   "--msp-accent-dark": "#f3dc86",
-  "--msp-accent-soft": "rgba(230, 204, 98, 0.2)",
+  // Olive clair : fonds teintés sombres, pour que l'accent et les statuts restent lisibles
+  // sur le vert moyen.
+  "--msp-accent-soft": "#48492f",
   "--msp-on-accent": "#1c1a10",
-  "--msp-success": "#c6de78",
-  "--msp-success-soft": "rgba(198, 222, 120, 0.18)",
+  "--msp-success": "#d4ea8a",
+  "--msp-success-soft": "#3f4a2e",
   "--msp-warn": "#e6cc62",
-  "--msp-warn-soft": "rgba(230, 204, 98, 0.18)",
-  "--msp-danger": "#e08a78",
-  "--msp-danger-soft": "rgba(224, 138, 120, 0.18)",
+  "--msp-warn-soft": "#48492f",
+  "--msp-danger": "#ffb7a6",
+  "--msp-danger-soft": "#4f3e33",
   "--msp-radius": "2px",
   "--msp-radius-sm": "0px",
   "--msp-radius-md": "2px",
@@ -183,7 +192,7 @@ const OLIVE_DARK = {
   "--msp-text": "#dce3d0",
   "--msp-muted": "#a4af98",
   "--msp-text-muted": "#a4af98",
-  "--msp-muted-light": "#828d7a",
+  "--msp-muted-light": "#919c88",
   "--msp-accent": "#d4c15a",
   // Accent used as a background (buttons, badges): text on it uses --msp-on-accent.
   "--msp-accent-fill": "#d4c15a",
@@ -265,13 +274,13 @@ const MIAMI_LIGHT = {
   "--msp-muted": "#914f6d",
   "--msp-text-muted": "#914f6d",
   "--msp-muted-light": "#a17188",
-  "--msp-accent": "#eb2b86",
+  "--msp-accent": "#d1146f",
   // Accent used as a background (buttons, badges): text on it uses --msp-on-accent.
-  "--msp-accent-fill": "#ff2f92",
-  "--msp-accent-dark": "#ff6b3d",
+  "--msp-accent-fill": "#d1146f",
+  "--msp-accent-dark": "#d34413",
   "--msp-accent-soft": "rgba(255, 47, 146, 0.14)",
-  "--msp-on-accent": "#3a1028",
-  "--msp-success": "#0f9d8a",
+  "--msp-on-accent": "#ffffff",
+  "--msp-success": "#0b7d6e",
   "--msp-success-soft": "rgba(15, 157, 138, 0.16)",
   "--msp-warn": "#f97316",
   "--msp-warn-soft": "rgba(249, 115, 22, 0.16)",
@@ -555,6 +564,481 @@ const XP_DARK = {
   "--msp-border-strong": "#5a5a5a",
 };
 
+/*
+ * Thèmes « palette » : une seule apparence chacun (clair ou sombre), décrite une fois ici.
+ * Les jetons et la barre latérale en sont générés (voir buildPaletteSkinCss) ; l'habillage
+ * commun (fond, champs, barres de défilement, toasts…) est dans styles/paletteSkins.css.
+ */
+function hexToRgb(hex) {
+  const value = hex.replace("#", "");
+  const full =
+    value.length === 3
+      ? value
+          .split("")
+          .map((c) => c + c)
+          .join("")
+      : value;
+  const n = parseInt(full, 16);
+  return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+}
+
+function alpha(hex, a) {
+  return `rgba(${hexToRgb(hex).join(", ")}, ${a})`;
+}
+
+const SYSTEM_FONT = '"Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif';
+
+const PALETTE_SKINS = {
+  nord: {
+    mode: "dark",
+    font: SYSTEM_FONT,
+    page: "#2e3440",
+    surface: "#3b4252",
+    surface2: "#343b49",
+    surface3: "#434c5e",
+    surfaceMuted: "#2b303b",
+    border: "#4c566a",
+    borderLight: "#434c5e",
+    text: "#eceff4",
+    textSecondary: "#d8dee9",
+    muted: "#b3bccb",
+    mutedLight: "#9ea7b8",
+    accent: "#88c0d0",
+    accentFill: "#88c0d0",
+    accentHover: "#8fbcbb",
+    accentStrong: "#a9d6e2",
+    onAccent: "#2e3440",
+    success: "#a3be8c",
+    warn: "#ebcb8b",
+    danger: "#ee939b",
+    radius: "8px",
+    radiusSm: "6px",
+    radiusBtn: "6px",
+    radiusInput: "6px",
+    shadow: "0 1px 2px rgba(0, 0, 0, 0.25)",
+    shadowSm: "none",
+    shadowLg: "0 16px 40px rgba(0, 0, 0, 0.45)",
+    shadowColor: "rgba(0, 0, 0, 0.4)",
+    calendarFilter: "invert(0.9)",
+    overlay: "rgba(20, 24, 31, 0.7)",
+    selection: ["#5e81ac", "#eceff4"],
+    input: ["#2b303b", "#4c566a"],
+    scroll: ["#4c566a", "#5e81ac"],
+    sb: {
+      bg: "#272c36",
+      border: "#3b4252",
+      text: "#eceff4",
+      muted: "#a7b1c2",
+      mutedLight: "#7b8598",
+      item: "#d8dee9",
+      itemHover: "#eceff4",
+      active: "#88c0d0",
+      activeText: "#88c0d0",
+      btnBg: "#3b4252",
+      btnBorder: "#4c566a",
+      separator: "#3b4252",
+      mark: ["#88c0d0", "#2e3440"],
+    },
+  },
+  solarized: {
+    mode: "light",
+    font: SYSTEM_FONT,
+    page: "#eee8d5",
+    surface: "#fdf6e3",
+    surface2: "#f6efdc",
+    surface3: "#e9e1c9",
+    surfaceMuted: "#f3ecd8",
+    border: "#d6cdb4",
+    borderLight: "#e5dcc4",
+    text: "#073642",
+    textSecondary: "#2f4b53",
+    muted: "#586e75",
+    mutedLight: "#657b83",
+    accent: "#1f6fae",
+    accentFill: "#1f6fae",
+    accentHover: "#195d93",
+    accentStrong: "#145a8f",
+    onAccent: "#ffffff",
+    success: "#5b7300",
+    warn: "#8a6500",
+    danger: "#c42b28",
+    radius: "6px",
+    radiusSm: "4px",
+    radiusBtn: "4px",
+    radiusInput: "4px",
+    shadow: "0 1px 2px rgba(7, 54, 66, 0.08)",
+    shadowSm: "none",
+    shadowLg: "0 14px 32px rgba(7, 54, 66, 0.18)",
+    shadowColor: "rgba(7, 54, 66, 0.14)",
+    calendarFilter: "none",
+    overlay: "rgba(0, 43, 54, 0.45)",
+    selection: ["#b9d7ee", "#073642"],
+    input: ["#fffbf0", "#d6cdb4"],
+    scroll: ["#c9bf9f", "#93a1a1"],
+    sb: {
+      bg: "#073642",
+      border: "#002b36",
+      text: "#eee8d5",
+      muted: "#93a1a1",
+      mutedLight: "#6f8587",
+      item: "#c9d1cf",
+      itemHover: "#fdf6e3",
+      active: "#2aa198",
+      activeText: "#6fd6cc",
+      btnBg: "#0b4250",
+      btnBorder: "#1b5563",
+      separator: "rgba(147, 161, 161, 0.22)",
+      mark: ["#b58900", "#002b36"],
+    },
+  },
+  matrix: {
+    mode: "dark",
+    font: SYSTEM_FONT,
+    headingFont: '"Cascadia Mono", Consolas, "Lucida Console", monospace',
+    page: "#050805",
+    surface: "#0b120c",
+    surface2: "#081009",
+    surface3: "#122016",
+    surfaceMuted: "#070b07",
+    border: "#1d3b24",
+    borderLight: "#142a19",
+    text: "#cfeccf",
+    textSecondary: "#a8d8ab",
+    muted: "#86ba8d",
+    mutedLight: "#5d8c66",
+    accent: "#46e27a",
+    accentFill: "#2fbf5f",
+    accentHover: "#6cf59a",
+    accentStrong: "#8dffb0",
+    onAccent: "#021006",
+    success: "#46e27a",
+    warn: "#d8e05a",
+    danger: "#ff6b6b",
+    radius: "2px",
+    radiusSm: "0px",
+    radiusBtn: "2px",
+    radiusInput: "2px",
+    shadow: "none",
+    shadowSm: "none",
+    shadowLg: "0 0 32px rgba(70, 226, 122, 0.12)",
+    shadowColor: "rgba(0, 0, 0, 0.6)",
+    calendarFilter: "invert(0.85)",
+    overlay: "rgba(0, 0, 0, 0.78)",
+    selection: ["#46e27a", "#021006"],
+    input: ["#040704", "#1d3b24"],
+    scroll: ["#1d3b24", "#46e27a"],
+    sb: {
+      bg: "#030503",
+      border: "#12301a",
+      text: "#cfeccf",
+      muted: "#7fb487",
+      mutedLight: "#4f7a57",
+      item: "#a8d8ab",
+      itemHover: "#dfffe3",
+      active: "#46e27a",
+      activeText: "#6cf59a",
+      btnBg: "#0b120c",
+      btnBorder: "#1d3b24",
+      separator: "#12301a",
+      mark: ["#46e27a", "#021006"],
+    },
+  },
+  arrakis: {
+    mode: "light",
+    font: SYSTEM_FONT,
+    headingFont: '"Palatino Linotype", "Book Antiqua", Georgia, serif',
+    page: "#e8dcc4",
+    surface: "#f7f0e1",
+    surface2: "#f1e7d3",
+    surface3: "#e4d5b8",
+    surfaceMuted: "#efe5d1",
+    border: "#cdb68f",
+    borderLight: "#ddcaa6",
+    text: "#2a1c0c",
+    textSecondary: "#4a3520",
+    muted: "#6e5533",
+    mutedLight: "#76603f",
+    accent: "#9c4416",
+    accentFill: "#a9481a",
+    accentHover: "#8a3a10",
+    accentStrong: "#7a330e",
+    onAccent: "#fff8ec",
+    success: "#557a1f",
+    warn: "#8a560b",
+    danger: "#b0281f",
+    radius: "10px",
+    radiusSm: "6px",
+    radiusBtn: "8px",
+    radiusInput: "8px",
+    shadow: "0 1px 2px rgba(58, 42, 24, 0.1)",
+    shadowSm: "none",
+    shadowLg: "0 16px 36px rgba(58, 42, 24, 0.22)",
+    shadowColor: "rgba(58, 42, 24, 0.16)",
+    calendarFilter: "none",
+    overlay: "rgba(42, 28, 12, 0.45)",
+    selection: ["#e6b07a", "#2a1c0c"],
+    input: ["#fffaf0", "#cdb68f"],
+    scroll: ["#cdb68f", "#b4501a"],
+    sb: {
+      bg: "#3a2a18",
+      border: "#2a1d0f",
+      text: "#f1e4c8",
+      muted: "#c9b48e",
+      mutedLight: "#9c8762",
+      item: "#e6d6b6",
+      itemHover: "#fff4dd",
+      active: "#e27a34",
+      activeText: "#f0a060",
+      btnBg: "#4a3720",
+      btnBorder: "#5c4428",
+      separator: "rgba(241, 228, 200, 0.14)",
+      mark: ["#e27a34", "#2a1c0c"],
+    },
+  },
+  br2049: {
+    mode: "dark",
+    font: '"Bahnschrift", "DIN Alternate", "Segoe UI", system-ui, sans-serif',
+    page: "#160f0a",
+    surface: "#21160e",
+    surface2: "#1b120b",
+    surface3: "#2e2015",
+    surfaceMuted: "#130d08",
+    border: "#4a3322",
+    borderLight: "#33241a",
+    text: "#f4e3cf",
+    textSecondary: "#e0c7aa",
+    muted: "#c3a283",
+    mutedLight: "#957657",
+    accent: "#ff9f45",
+    accentFill: "#f28c28",
+    accentHover: "#ffb46b",
+    accentStrong: "#ffc58a",
+    onAccent: "#1a0e05",
+    success: "#9ccf6a",
+    warn: "#ffd166",
+    danger: "#ff6f61",
+    radius: "4px",
+    radiusSm: "2px",
+    radiusBtn: "3px",
+    radiusInput: "3px",
+    shadow: "0 1px 2px rgba(0, 0, 0, 0.35)",
+    shadowSm: "none",
+    shadowLg: "0 18px 44px rgba(0, 0, 0, 0.5)",
+    shadowColor: "rgba(0, 0, 0, 0.5)",
+    calendarFilter: "invert(0.85) sepia(0.4)",
+    overlay: "rgba(10, 6, 3, 0.74)",
+    selection: ["#ff9f45", "#1a0e05"],
+    input: ["#130d08", "#4a3322"],
+    scroll: ["#4a3322", "#ff9f45"],
+    sb: {
+      bg: "#100a06",
+      border: "#2e2015",
+      text: "#f4e3cf",
+      muted: "#b08e6e",
+      mutedLight: "#7f654c",
+      item: "#e0c7aa",
+      itemHover: "#fff1e0",
+      active: "#ff9f45",
+      activeText: "#ffb46b",
+      btnBg: "#21160e",
+      btnBorder: "#4a3322",
+      separator: "#2e2015",
+      mark: ["#ff9f45", "#1a0e05"],
+    },
+  },
+};
+
+function buildPaletteTokens(d) {
+  const softAlpha = 0.14;
+  return {
+    "--bg-primary": d.page,
+    "--bg-secondary": d.surface2,
+    "--bg-tertiary": d.surface3,
+    "--bg-sidebar": d.sb.bg,
+    "--text-primary": d.text,
+    "--text-secondary": d.textSecondary,
+    "--text-muted": d.muted,
+    "--text-inverted": d.onAccent,
+    "--border-primary": d.border,
+    "--border-secondary": d.borderLight,
+    "--accent-primary": d.accent,
+    "--accent-secondary": d.accentHover,
+    "--shadow-color": d.shadowColor,
+    "--accent-primary-alpha": alpha(d.accent, 0.2),
+    "--accent-primary-faded": alpha(d.accent, 0.12),
+    "--accent-primary-rgb": hexToRgb(d.accent).join(", "),
+    "--calendar-picker-filter": d.calendarFilter,
+    "--msp-bg": d.page,
+    "--msp-page-bg": d.page,
+    "--msp-surface": d.surface,
+    "--msp-surface-2": d.surface2,
+    "--msp-surface-3": d.surface3,
+    "--msp-surface-muted": d.surfaceMuted,
+    "--msp-border": d.border,
+    "--msp-border-light": d.borderLight,
+    "--msp-text": d.text,
+    "--msp-muted": d.muted,
+    "--msp-text-muted": d.muted,
+    "--msp-muted-light": d.mutedLight,
+    "--msp-accent": d.accent,
+    "--msp-accent-fill": d.accentFill,
+    "--msp-accent-dark": d.accentHover,
+    "--msp-accent-soft": alpha(d.accent, softAlpha),
+    "--msp-accent-strong": d.accentStrong,
+    "--msp-on-accent": d.onAccent,
+    "--msp-success": d.success,
+    "--msp-success-soft": alpha(d.success, 0.16),
+    "--msp-warn": d.warn,
+    "--msp-warn-soft": alpha(d.warn, 0.18),
+    "--msp-danger": d.danger,
+    "--msp-danger-soft": alpha(d.danger, 0.16),
+    "--msp-radius": d.radius,
+    "--msp-radius-sm": d.radiusSm,
+    "--msp-radius-md": d.radius,
+    "--msp-radius-btn": d.radiusBtn,
+    "--msp-shadow": d.shadow,
+    "--msp-shadow-sm": d.shadowSm,
+    "--msp-shadow-lg": d.shadowLg,
+    "--msp-shadow-panel": "none",
+    "--msp-kpi-active-bg": `linear-gradient(180deg, ${d.surface3} 0%, ${d.surface} 100%)`,
+    "--msp-font": d.font,
+    "--app-font": d.font,
+    "--msp-input-s-radius": d.radiusInput,
+    "--msp-input-m-radius": d.radiusInput,
+    "--msp-input-l-radius": d.radiusInput,
+    "--msp-input-xl-radius": d.radiusInput,
+    "--portal-bg": d.page,
+    "--portal-sidebar-bg": d.sb.bg,
+    "--portal-surface": d.surface,
+    "--portal-surface-alt": d.surface2,
+    "--portal-border": d.border,
+    "--portal-border-light": d.borderLight,
+    "--portal-text": d.text,
+    "--portal-text-secondary": d.textSecondary,
+    "--portal-text-muted": d.muted,
+    "--portal-accent": d.accent,
+    "--portal-accent-soft": alpha(d.accent, softAlpha),
+    "--portal-accent-text": d.accentStrong,
+    "--portal-hover": alpha(d.accent, 0.08),
+    "--portal-hover-strong": alpha(d.accent, 0.16),
+    "--portal-badge-bg": d.surface3,
+    "--portal-theme-option-bg": d.surface2,
+    "--portal-theme-option-border": d.border,
+    "--portal-theme-option-text": d.muted,
+    "--portal-theme-option-active-bg": alpha(d.accent, softAlpha),
+    "--portal-theme-option-active-border": d.accent,
+    "--portal-theme-option-active-text": d.text,
+    "--msp-accent-hover": d.accentHover,
+    "--msp-primary": d.accent,
+    "--msp-text-secondary": d.muted,
+    "--msp-border-strong": d.border,
+    // Habillage commun, lu par styles/paletteSkins.css.
+    "--skin-heading-font": d.headingFont || d.font,
+    "--skin-overlay": d.overlay,
+    "--skin-selection-bg": d.selection[0],
+    "--skin-selection-text": d.selection[1],
+    "--skin-input-bg": d.input[0],
+    "--skin-input-border": d.input[1],
+    "--skin-scroll-thumb": d.scroll[0],
+    "--skin-scroll-thumb-hover": d.scroll[1],
+  };
+}
+
+const PALETTE_TOKENS = Object.fromEntries(
+  Object.entries(PALETTE_SKINS).map(([id, def]) => [id, buildPaletteTokens(def)]),
+);
+
+// La barre d'app mobile (tablette, téléphone) prend les couleurs de la barre latérale.
+const SIDEBAR_ROOTS =
+  ':is([data-sidebar-guide="sidebar-root"], [data-portal-guide="sidebar-root"], [data-compact-topbar])';
+
+/*
+ * Les pages redéfinissent --msp-* localement : comme Olive, Miami et XP, les jetons sont
+ * réappliqués en !important sur chaque élément. La barre latérale reçoit ses --sb-*.
+ */
+function buildPaletteSkinCss(id) {
+  const def = PALETTE_SKINS[id];
+  const tokens = PALETTE_TOKENS[id];
+  const sb = def.sb;
+  const tokenLines = Object.entries(tokens)
+    .map(([key, value]) => `  ${key}: ${value} !important;`)
+    .join("\n");
+  const sidebar = {
+    "--sb-bg": sb.bg,
+    "--sb-border": sb.border,
+    "--sb-text": sb.text,
+    "--sb-muted": sb.muted,
+    "--sb-muted-light": sb.mutedLight,
+    "--sb-item": sb.item,
+    "--sb-item-hover": sb.itemHover,
+    "--sb-hover-bg": alpha(sb.active, 0.1),
+    "--sb-active-bg": alpha(sb.active, 0.18),
+    "--sb-active-text": sb.activeText,
+    "--sb-separator": sb.separator,
+    "--sb-btn-bg": sb.btnBg,
+    "--sb-btn-border": sb.btnBorder,
+    "--sb-glow-1": "transparent",
+    "--sb-glow-2": "transparent",
+    "--sb-shadow": "none",
+    "--sb-upgrade-bg": alpha(sb.active, 0.14),
+    "--sb-upgrade-border": alpha(sb.active, 0.45),
+    "--sb-upgrade-color": sb.activeText,
+    "--sb-upgrade-hover-bg": alpha(sb.active, 0.22),
+    "--sb-upgrade-hover-border": sb.active,
+    "--sb-active-btn-bg": alpha(sb.active, 0.18),
+    "--sb-active-btn-border": sb.active,
+    "--sb-active-btn-color": sb.activeText,
+    "--sb-active-btn-shadow": "none",
+    "--sb-icon-accent": sb.mark[0],
+    "--sb-mark-bg": sb.mark[0],
+    "--sb-mark-color": sb.mark[1],
+    "--sb-badge-ring": sb.bg,
+  };
+  const sidebarLines = Object.entries(sidebar)
+    .map(([key, value]) => `  ${key}: ${value} !important;`)
+    .join("\n");
+  return [
+    `html[data-skin="${id}"],\nhtml[data-skin="${id}"] * {\n${tokenLines}\n}`,
+    `html[data-skin="${id}"] ${SIDEBAR_ROOTS} {\n${sidebarLines}\n  background: ${sb.bg} !important;\n  border-color: ${sb.border} !important;\n  color: ${sb.text};\n  box-shadow: none !important;\n}`,
+  ].join("\n\n");
+}
+
+const PALETTE_STYLE_ID = "veritas-palette-skin";
+
+function applyPaletteSkinStyle(skin) {
+  if (typeof document === "undefined") return;
+  let style = document.getElementById(PALETTE_STYLE_ID);
+  if (!PALETTE_SKINS[skin]) {
+    if (style) {
+      style.textContent = "";
+      delete style.dataset.skin;
+    }
+    return;
+  }
+  if (!style) {
+    style = document.createElement("style");
+    style.id = PALETTE_STYLE_ID;
+    document.head.appendChild(style);
+  }
+  if (style.dataset.skin !== skin) {
+    style.textContent = buildPaletteSkinCss(skin);
+    style.dataset.skin = skin;
+  }
+}
+
+/** Aperçu (barre, page, carte, trait, accent) affiché dans le sélecteur de thème. */
+export function getPaletteSkinPreview(skin) {
+  const def = PALETTE_SKINS[skin];
+  if (!def) return null;
+  return {
+    page: def.page,
+    side: def.sb.bg,
+    card: def.surface,
+    line: def.border,
+    accent: def.accent,
+  };
+}
+
 const THEME_VARIABLES = {
   classic: {
     light: CLASSIC_LIGHT,
@@ -572,6 +1056,9 @@ const THEME_VARIABLES = {
     light: XP_LIGHT,
     dark: XP_DARK,
   },
+  ...Object.fromEntries(
+    Object.entries(PALETTE_TOKENS).map(([id, tokens]) => [id, { light: tokens, dark: tokens }]),
+  ),
 };
 
 const MANAGED_KEYS = [
@@ -582,16 +1069,27 @@ const MANAGED_KEYS = [
   ),
 ];
 
-const SKINS = ["classic", "olive", "miami", "xp"];
+export const SKINS = ["classic", "olive", "miami", "xp", ...Object.keys(PALETTE_SKINS)];
+const LEGACY_SKINS = ["steam", "military"];
+
+/** Vrai pour les identifiants de skin connus, anciens noms d'Olive compris. */
+export function isKnownSkin(skin) {
+  return SKINS.includes(skin) || LEGACY_SKINS.includes(skin);
+}
 
 export function normalizeSkin(skin) {
-  if (skin === "steam" || skin === "military") return "olive";
+  if (LEGACY_SKINS.includes(skin)) return "olive";
   return SKINS.includes(skin) ? skin : "classic";
 }
 
+/** Mode imposé par un thème à apparence unique (Nord, Matrix…), sinon null. */
+export function getFixedSkinMode(skin) {
+  return PALETTE_SKINS[skin]?.mode || null;
+}
+
 function resolveThemePalette(theme, skin = "classic") {
-  const mode = theme === "dark" ? "dark" : "light";
   const resolvedSkin = normalizeSkin(skin);
+  const mode = getFixedSkinMode(resolvedSkin) || (theme === "dark" ? "dark" : "light");
   return {
     mode,
     skin: resolvedSkin,
@@ -602,7 +1100,7 @@ function resolveThemePalette(theme, skin = "classic") {
 export function applyThemeToRoot(theme, skin) {
   const root = document.documentElement;
   let requestedSkin = skin;
-  if (!SKINS.includes(requestedSkin) && requestedSkin !== "steam" && requestedSkin !== "military") {
+  if (!isKnownSkin(requestedSkin)) {
     try {
       requestedSkin = localStorage.getItem("theme_skin");
     } catch {
@@ -616,11 +1114,13 @@ export function applyThemeToRoot(theme, skin) {
   root.classList.add(resolvedSkin === "olive" ? "dark" : mode);
   root.dataset.mode = mode;
   root.dataset.skin = resolvedSkin;
-  root.style.colorScheme =
-    resolvedSkin === "olive" ||
-    ((resolvedSkin === "miami" || resolvedSkin === "xp") && mode === "dark")
-      ? "dark"
-      : mode;
+  // Tout thème autre que Classique : les règles communes de couverture visent [data-skinned].
+  if (resolvedSkin === "classic") delete root.dataset.skinned;
+  else root.dataset.skinned = "";
+  if (PALETTE_SKINS[resolvedSkin]) root.dataset.paletteSkin = "";
+  else delete root.dataset.paletteSkin;
+  applyPaletteSkinStyle(resolvedSkin);
+  root.style.colorScheme = resolvedSkin === "olive" ? "dark" : mode;
   MANAGED_KEYS.forEach((property) => {
     const value = palette[property];
     if (value == null) root.style.removeProperty(property);

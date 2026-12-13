@@ -83,6 +83,7 @@ import {
   vlansOverlap,
 } from "./impactMapModel";
 import styles from "./ImpactMapPanel.module.css";
+import UiKitSlidingIndicator from "../../UiKit/components/UiKitSlidingIndicator";
 import useTouchOnlyPointer from "../useTouchOnlyPointer";
 
 const SAVE_DELAY_MS = 400;
@@ -1783,6 +1784,7 @@ function ImpactMapCanvas({
     >
       <div className={styles.viewBar}>
         <div className={styles.viewSwitch} role="tablist" aria-label={copy.viewSwitchAria}>
+          <UiKitSlidingIndicator variant="none" className={styles.viewIndicator} />
           <button
             type="button"
             role="tab"

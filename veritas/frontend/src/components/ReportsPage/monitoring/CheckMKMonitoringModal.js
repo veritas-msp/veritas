@@ -14,6 +14,7 @@ import { useCheckMKIntegrationEnabled } from "../../../hooks/useCheckMKIntegrati
 import { getCheckmkMapping, getCheckmkSite } from "./checkmkReportCacheUtils";
 import styles from "./CheckMKMonitoringModal.module.css";
 import { CloseIcon } from "../../Misc/Icons/AppIcons";
+import UiKitSlidingIndicator from "../../UiKit/components/UiKitSlidingIndicator";
 
 const FALLBACK_SYNC_MIN_INTERVAL_MS = 30 * 60 * 1000;
 const REPORT_MODULE_TO_FAMILY = {
@@ -371,6 +372,7 @@ export default function CheckMKMonitoringModal({
 
         <div className={formStyles.body}>
           <nav className={formStyles.nav} aria-label="Sections supervision">
+            <UiKitSlidingIndicator variant="none" className={formStyles.navIndicator} />
             {SECTIONS.map((section) => (
               <button
                 key={section.id}

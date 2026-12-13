@@ -1,0 +1,93 @@
+/*
+ * Indicateur glissant partagé (UiKitSlidingIndicator).
+ *
+ * Le conteneur du menu (parent direct de l'indicateur) reçoit `data-slide-track` :
+ * il devient le repère de positionnement et un contexte d'empilement, pour que la
+ * pastille passe au-dessus de son fond mais sous les entrées. Sélecteurs à
+ * spécificité nulle : un menu qui fixe déjà sa position (sticky…) la garde.
+ */
+:global(:where([data-slide-track])) {
+  position: relative;
+  isolation: isolate;
+}
+
+/*
+ * Tant que la pastille est posée, l'entrée active perd son fond statique : c'est la
+ * pastille qui le dessine, sinon le surlignage apparaîtrait deux fois. Les thèmes
+ * (olive, miami, xp) forcent certains fonds en !important avec un id dans le
+ * sélecteur, d'où cette spécificité. Le contour et l'ombre restent au focus clavier.
+ */
+:global
+  html
+  :is(#root, #modal-root, body)
+  [data-slide-track][data-slide-ready]
+  [data-slide-active] {
+  background: transparent !important;
+  background-color: transparent !important;
+  background-image: none !important;
+}
+
+:global
+  html
+  :is(#root, #modal-root, body)
+  [data-slide-track][data-slide-ready="all"]
+  [data-slide-active]:not(:focus-visible) {
+  border-color: transparent !important;
+  box-shadow: none !important;
+}
+
+.indicator {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: -1;
+  box-sizing: border-box;
+  width: 0;
+  height: 0;
+  margin: 0;
+  padding: 0;
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    transform var(--slide-duration, 220ms) var(--slide-ease, cubic-bezier(0.22, 1, 0.36, 1)),
+    width var(--slide-duration, 220ms) var(--slide-ease, cubic-bezier(0.22, 1, 0.36, 1)),
+    height var(--slide-duration, 220ms) var(--slide-ease, cubic-bezier(0.22, 1, 0.36, 1));
+  will-change: transform, width, height;
+}
+
+/* Apparences par défaut, à spécificité nulle : la classe propre au menu l'emporte. */
+:where(.indicator) {
+  border: 0 solid transparent;
+  border-radius: var(--msp-radius-btn, 8px);
+  background: transparent;
+}
+
+/* Pastille d'accent douce (navs latérales, finder). */
+:where(.accent) {
+  background: var(--msp-accent-soft);
+}
+
+/* Pastille « surface » des contrôles segmentés (fond blanc + ombre légère). */
+:where(.surface) {
+  background: var(--msp-surface, #fff);
+  box-shadow:
+    0 1px 2px rgba(15, 28, 46, 0.08),
+    0 1px 1px rgba(15, 28, 46, 0.04);
+}
+
+/* Aplat d'accent (boutons actifs pleins). */
+:where(.solid) {
+  background: var(--msp-accent-fill, var(--msp-accent));
+}
+
+/* Soulignement d'onglet. */
+:where(.underline) {
+  border-bottom: 2px solid var(--msp-accent);
+  border-radius: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .indicator {
+    transition: none !important;
+  }
+}

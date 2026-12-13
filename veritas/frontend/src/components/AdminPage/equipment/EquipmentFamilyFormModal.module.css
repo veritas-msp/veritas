@@ -106,6 +106,12 @@
   font-weight: 600;
 }
 
+/* Pastille glissante (UiKitSlidingIndicator) : même rendu que .navItemActive. */
+.navIndicator {
+  background: color-mix(in srgb, var(--msp-accent) 8%, transparent);
+  border: 1px solid color-mix(in srgb, var(--msp-accent) 18%, transparent);
+}
+
 .navDot {
   width: 6px;
   height: 6px;

@@ -46,6 +46,7 @@ import macroModalStyles from "../tickets/MacroFormModal.module.css";
 import viewStyles from "../../TicketPage/TicketViewModal.module.css";
 import styles from "./IngestionRuleFormModal.module.css";
 import { CloseIcon } from "../../Misc/Icons/AppIcons";
+import UiKitSlidingIndicator from "../../UiKit/components/UiKitSlidingIndicator";
 function buildDefaultMailFilterRule(options = {}) {
   return {
     ...buildDefaultRule(options),
@@ -551,6 +552,7 @@ export default function IngestionRuleFormModal({
 
         <div className={layout.body}>
           <nav className={layout.nav} aria-label={irf.sectionsAria}>
+            <UiKitSlidingIndicator variant="none" className={layout.navIndicator} />
             {formSections.map((section) => (
               <button
                 key={section.id}

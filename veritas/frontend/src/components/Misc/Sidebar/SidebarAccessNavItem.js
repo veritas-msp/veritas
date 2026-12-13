@@ -43,6 +43,9 @@ const SidebarAccessNavItem = React.forwardRef(function SidebarAccessNavItem(
     React.isValidElement(icon) && icon.type?.lucideAnimated
       ? React.cloneElement(icon, { ref: iconRef })
       : icon;
+  const isActive = String(className || "")
+    .split(/\s+/)
+    .includes(styles.active);
   const handleClick = (event) => {
     if (href && shouldUseSpaNavigation(event)) {
       event.preventDefault();
@@ -61,6 +64,7 @@ const SidebarAccessNavItem = React.forwardRef(function SidebarAccessNavItem(
     className,
     onClick: handleClick,
     title: tooltip || undefined,
+    "aria-current": isActive ? "page" : undefined,
     style: {
       listStyle: "none",
       transformOrigin: "center left",

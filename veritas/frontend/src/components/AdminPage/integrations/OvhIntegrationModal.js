@@ -13,6 +13,7 @@ import OvhApiGuide, {
   OVH_TOKEN_URL_DOMAIN,
 } from "../../EnterprisesPage/solutions/integrationGuides/OvhApiGuide";
 import { CloseIcon } from "../../Misc/Icons/AppIcons";
+import UiKitSlidingIndicator from "../../UiKit/components/UiKitSlidingIndicator";
 const SECTION_ICONS = {
   connection: "mdi:key-variant",
   guide: "mdi:book-open-outline",
@@ -416,6 +417,7 @@ export default function OvhIntegrationModal({
 
             <div className={formStyles.body}>
               <nav className={formStyles.nav} aria-label={copy.configNavAria}>
+                <UiKitSlidingIndicator variant="none" className={formStyles.navIndicator} />
                 {sections.map((section) => (
                   <button
                     key={section.id}

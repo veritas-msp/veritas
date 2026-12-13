@@ -173,6 +173,13 @@
   box-shadow: var(--msp-shadow-sm);
 }
 
+/* Carte de l'étape courante (UiKitSlidingIndicator) : glisse d'une étape à l'autre. */
+.stepIndicator {
+  background: var(--msp-surface);
+  border: 1px solid var(--msp-border-light);
+  box-shadow: var(--msp-shadow-sm);
+}
+
 .stepBullet {
   display: grid;
   place-items: center;

@@ -3,6 +3,7 @@ import { createPortal } from "react-dom";
 import { Icon } from "@iconify/react";
 import { toast } from "react-toastify";
 import { UiKitButton } from "../../UiKit";
+import UiKitSlidingIndicator from "../../UiKit/components/UiKitSlidingIndicator";
 import {
   DndContext,
   DragOverlay,
@@ -1546,6 +1547,7 @@ export default function SalesFormModal({
         </header>
 
         <div className={modalStyles.visibilityTabs} role="tablist">
+          <UiKitSlidingIndicator variant="none" className={modalStyles.visibilityTabIndicator} />
           {tabs.map((tab) => (
             <button
               key={tab.id}
@@ -1836,6 +1838,8 @@ export default function SalesFormModal({
 
             <div className={`${layout.body} ${builderStyles.builderBody}`}>
               <nav className={builderStyles.builderNav} aria-label="Builder modes">
+                {/* Pastille accent douce, comme .builderNavBtnActive. */}
+                <UiKitSlidingIndicator variant="accent" />
                 {BUILDER_MODES.map((mode) => (
                   <button
                     key={mode.id}

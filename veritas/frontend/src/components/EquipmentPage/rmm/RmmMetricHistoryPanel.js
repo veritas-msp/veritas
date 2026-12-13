@@ -14,6 +14,7 @@ import { getRmmInventoryFromEquipment } from "./rmmMonitoringUtils";
 import { RMM_METRIC_PERIOD_OPTIONS } from "./rmmMetricDashboardUtils";
 import RmmMetricDashboard from "./RmmMetricDashboard";
 import styles from "./RmmMetricHistoryPanel.module.css";
+import UiKitSlidingIndicator from "../../UiKit/components/UiKitSlidingIndicator";
 const PERIOD_OPTIONS = RMM_METRIC_PERIOD_OPTIONS;
 function formatChartDay(value) {
   if (!value) return "";
@@ -212,6 +213,11 @@ export default function RmmMetricHistoryPanel({ agent, active = true, embedded =
         </div>
 
         <div className={styles.periodGroup} role="group" aria-label="Period">
+          <UiKitSlidingIndicator
+            activeClassName={styles.periodBtnActive}
+            variant="none"
+            className={styles.periodIndicator}
+          />
           {PERIOD_OPTIONS.map((option) => (
             <button
               key={option.days}

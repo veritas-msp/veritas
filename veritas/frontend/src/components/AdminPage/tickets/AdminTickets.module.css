@@ -472,6 +472,12 @@
   border-color: var(--msp-accent) !important;
 }
 
+/* Pastille glissante (UiKitSlidingIndicator) : même rendu que .varsNavBtnActive. */
+.varsNavIndicator {
+  background: var(--msp-accent-soft);
+  border: 1px solid var(--msp-accent);
+}
+
 .varsGroups {
   display: grid;
   gap: 0.7rem;

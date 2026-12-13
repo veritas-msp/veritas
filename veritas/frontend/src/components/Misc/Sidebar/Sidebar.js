@@ -5,6 +5,7 @@ import styles from "./Sidebar.module.css";
 import { DOCUMENTS_CONFIG } from "../../../utils/constants";
 import SidebarTooltip from "./SidebarTooltip";
 import SidebarAccessNavItem from "./SidebarAccessNavItem";
+import UiKitSlidingIndicator from "../../UiKit/components/UiKitSlidingIndicator";
 import { Icon } from "@iconify/react";
 import {
   AudioLinesIcon,
@@ -729,7 +730,12 @@ export default function Sidebar({
             </div>
 
             <div className={styles.sidebarNavScroll}>
-              {}
+              {/* Pastille de l'entrée active : glisse d'une page à l'autre, toutes sections. */}
+              <UiKitSlidingIndicator
+                activeClassName={styles.active}
+                variant="none"
+                className={styles.navIndicator}
+              />
               <AnimatePresence initial={false}>
                 {showCrmSection && (
                   <motion.div

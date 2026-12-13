@@ -734,3 +734,14 @@
   box-sizing: border-box;
   margin-top: 0.25rem;
 }
+
+/* Pastille de la vue active (UiKitSlidingIndicator) : même fond et ombre que le bouton actif. */
+.viewSwitchIndicator {
+  background: #ffffff;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.viewSwitchIndicatorDark {
+  background: #1e1e3f;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}

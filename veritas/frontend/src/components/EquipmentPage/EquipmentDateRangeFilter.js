@@ -1,5 +1,6 @@
 import { Icon } from "@iconify/react";
 import styles from "./detail/EquipmentDetailPage.module.css";
+import UiKitSlidingIndicator from "../UiKit/components/UiKitSlidingIndicator";
 import { EQUIPMENT_ACTIVITY_PRESETS, toDateInputValue } from "./detail/equipmentActivityUtils";
 export default function EquipmentDateRangeFilter({
   copy,
@@ -17,6 +18,11 @@ export default function EquipmentDateRangeFilter({
   return (
     <div className={styles.activityFilterBar}>
       <div className={styles.activityPresetGroup} role="group" aria-label={copy?.dateRange?.aria}>
+        <UiKitSlidingIndicator
+          activeClassName={styles.activityPresetBtnActive}
+          variant="none"
+          className={styles.activityPresetIndicator}
+        />
         {presets.map((row) => (
           <button
             key={row.value}

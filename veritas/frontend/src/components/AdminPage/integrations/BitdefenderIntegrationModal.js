@@ -12,6 +12,7 @@ import {
 import formStyles from "../../EnterprisesPage/EnterpriseFormModal.module.css";
 import styles from "./BitdefenderIntegrationModal.module.css";
 import { CloseIcon } from "../../Misc/Icons/AppIcons";
+import UiKitSlidingIndicator from "../../UiKit/components/UiKitSlidingIndicator";
 const DEFAULT_API_URL = "https://cloudgz.gravityzone.bitdefender.com/api";
 const GRAVITYZONE_ACCOUNT_URL = "https://cloudgz.gravityzone.bitdefender.com/#!/my-account";
 const SECTION_ICONS = {
@@ -279,6 +280,7 @@ function BitdefenderTestResultModal({ result, error, onClose, copy, locale }) {
 
         <div className={formStyles.body}>
           <nav className={formStyles.nav} aria-label={copy.testNavAria}>
+            <UiKitSlidingIndicator variant="none" className={formStyles.navIndicator} />
             {navSections.map((section) => (
               <button
                 key={section.id}
@@ -568,6 +570,7 @@ export default function BitdefenderIntegrationModal({
 
           <div className={formStyles.body}>
             <nav className={formStyles.nav} aria-label={copy.configNavAria}>
+              <UiKitSlidingIndicator variant="none" className={formStyles.navIndicator} />
               {sections.map((section) => (
                 <button
                   key={section.id}

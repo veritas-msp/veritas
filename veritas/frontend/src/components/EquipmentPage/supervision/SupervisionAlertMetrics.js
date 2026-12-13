@@ -12,6 +12,7 @@ import {
 
 import { fetchCheckmkServiceInsight } from "../../../api/supervision/checkmkAssistant";
 import { interpolate } from "../../../i18n/translate";
+import { UiKitSlidingIndicator } from "../../UiKit";
 import styles from "./SupervisionAlertMetrics.module.css";
 
 const PERIODS = [1, 6, 24, 168];
@@ -314,6 +315,11 @@ export default function SupervisionAlertMetrics({ hostName, serviceName, localeT
         <div className={styles.sectionHead}>
           <h3>{d.trend}</h3>
           <div className={styles.periods} role="group" aria-label={d.trend}>
+            <UiKitSlidingIndicator
+              variant="none"
+              selector='[aria-pressed="true"]'
+              className={styles.periodIndicator}
+            />
             {PERIODS.map((p) => (
               <button
                 key={p}

@@ -381,6 +381,8 @@ function LoginPreview({ side, form, copy, onCanvasPosChange, embedded = false })
           ref={leftRef}
           className={`${s.previewLeft}${isCanvas ? ` ${s.previewLeftCanvas}` : ""}`}
           style={panelStyle}
+          // Aperçu de la page de connexion : ses couleurs sont celles choisies ici, pas celles du thème.
+          data-skin-keep=""
         >
           {isCanvas ? (
             <>

@@ -63,6 +63,12 @@
   box-shadow: 0 1px 3px rgba(15, 28, 46, 0.08);
 }
 
+/* Pastille de l'onglet actif (UiKitSlidingIndicator) : glisse d'un onglet à l'autre. */
+.tabIndicator {
+  background: var(--msp-surface, var(--portal-surface, #fff));
+  box-shadow: 0 1px 3px rgba(15, 28, 46, 0.08);
+}
+
 .tabIcon {
   font-size: 1.05rem;
   flex-shrink: 0;
@@ -102,6 +108,11 @@
 }
 
 :global(html.dark) .tabActive {
+  background: var(--msp-surface, #1f2d4a);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+}
+
+:global(html.dark) .tabIndicator {
   background: var(--msp-surface, #1f2d4a);
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
 }

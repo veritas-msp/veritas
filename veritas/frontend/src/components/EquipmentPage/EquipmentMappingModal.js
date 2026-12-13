@@ -18,6 +18,7 @@ import checkmkStyles from "../AdminPage/integrations/CheckmkIntegrationModal.mod
 import { getEquipmentMappingModalCopy, interpolate } from "./equipmentMappingModalI18n";
 import styles from "./EquipmentMappingModal.module.css";
 import { CloseIcon } from "../Misc/Icons/AppIcons";
+import UiKitSlidingIndicator from "../UiKit/components/UiKitSlidingIndicator";
 
 const CATEGORY_ORDER = [
   "Serveurs",
@@ -755,6 +756,7 @@ export default function EquipmentMappingModal({
 
           <div className={formStyles.body}>
             <nav className={formStyles.nav} aria-label={copy.navAria}>
+              <UiKitSlidingIndicator variant="none" className={formStyles.navIndicator} />
               {sections.map((section) => (
                 <button
                   key={section.id}

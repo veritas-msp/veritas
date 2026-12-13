@@ -46,6 +46,7 @@ import {
 import { resolveEquipmentActivityRange } from "./detail/equipmentActivityUtils";
 import EquipmentEmptyState from "./EquipmentEmptyState";
 import styles from "./EquipmentOverviewDashboard.module.css";
+import UiKitSlidingIndicator from "../UiKit/components/UiKitSlidingIndicator";
 
 const SERVICE_COLORS = {
   ok: "#22c55e",
@@ -708,6 +709,7 @@ export default function EquipmentOverviewDashboard({
           role="tablist"
           aria-label={ov.paneAria || "Vue d'ensemble"}
         >
+          <UiKitSlidingIndicator variant="none" className={styles.paneSwitchIndicator} />
           {allowSupervision ? (
             <button
               type="button"

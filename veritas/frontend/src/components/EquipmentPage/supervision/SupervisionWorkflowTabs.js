@@ -7,11 +7,105 @@ import { formatPageInfo } from "../../../i18n/commonI18n";
 import { useAppLocale } from "../../../hooks/useAppGeneralSettings";
 import { useCommonCopy } from "../../../hooks/useCommonCopy";
 import { useDefaultPageSize } from "../../../hooks/useDefaultPageSize";
+import { buildAgentPath } from "../../../navigation/agentRoutes";
 import { usePersistedUiState } from "../../../utils/persistedUiState";
 import { ChevronLeftIcon, ChevronRightIcon } from "../../Misc/Icons/AppIcons";
 import layout from "../../EnterprisesPage/EnterprisesPage.module.css";
 import SupervisionInterventionSection, { formatMinutes } from "./SupervisionInterventionSection";
 import styles from "./SupervisionIntervention.module.css";
+
+/** Colonnes du tableau d'historique, chevron compris (largeur de la ligne dépliée). */
+const HISTORY_COLUMNS = 8;
+/** Durée de l'ouverture / fermeture de la ligne dépliée (identique au CSS). */
+const EXPAND_MS = 260;
+
+/**
+ * Un clic gauche simple navigue dans l'application ; Ctrl/Cmd/Maj + clic laissent le
+ * navigateur ouvrir le lien dans un onglet du navigateur.
+ */
+function isPlainLeftClick(event) {
+  if (event.defaultPrevented) return false;
+  if (event.button !== 0) return false;
+  return !(event.metaKey || event.ctrlKey || event.shiftKey || event.altKey);
+}
+
+function prefersReducedMotion() {
+  return (
+    typeof window !== "undefined" &&
+    typeof window.matchMedia === "function" &&
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches
+  );
+}
+
+/**
+ * Lien vers une fiche (périphérique, entreprise) dans une cellule cliquable, sans déplier
+ * ni replier la ligne qui le contient. Comme partout dans l'application, le clic du milieu
+ * ouvre la fiche dans un nouvel onglet Veritas, en arrière-plan.
+ */
+function CellLink({ href, onOpen, children }) {
+  return (
+    <a
+      href={href}
+      className={styles.cellLink}
+      onClick={(e) => {
+        e.stopPropagation();
+        if (!isPlainLeftClick(e)) return;
+        e.preventDefault();
+        onOpen();
+      }}
+      onMouseDown={(e) => {
+        // Sans cela, Windows lance le défilement automatique et le clic du milieu se perd.
+        if (e.button === 1) e.preventDefault();
+      }}
+      onAuxClick={(e) => {
+        e.stopPropagation();
+        if (e.button !== 1) return;
+        e.preventDefault();
+        onOpen({ background: true });
+      }}
+    >
+      {children}
+    </a>
+  );
+}
+
+/**
+ * Ligne dépliée de l'historique : reste montée le temps de se refermer, pour que
+ * l'ouverture comme la fermeture glissent (hauteur animée en CSS).
+ */
+function HistoryExpandRow({ id, open, children }) {
+  const [mounted, setMounted] = useState(open);
+  const [shown, setShown] = useState(open);
+  const revealRef = useRef(null);
+  useEffect(() => {
+    if (open) {
+      setMounted(true);
+      return undefined;
+    }
+    setShown(false);
+    const timer = setTimeout(() => setMounted(false), prefersReducedMotion() ? 0 : EXPAND_MS);
+    return () => clearTimeout(timer);
+  }, [open]);
+  useEffect(() => {
+    if (!open || !mounted || shown) return;
+    // La ligne vient d'être posée fermée : on fait calculer cette hauteur nulle au
+    // navigateur avant de l'ouvrir, sinon il n'y a rien à animer.
+    revealRef.current?.getBoundingClientRect();
+    setShown(true);
+  }, [open, mounted, shown]);
+  if (!mounted) return null;
+  return (
+    <tr className={`${styles.expand} ${shown ? styles.expandShown : ""}`}>
+      <td colSpan={HISTORY_COLUMNS}>
+        <div className={styles.expandReveal} id={id} ref={revealRef}>
+          <div className={styles.expandClip}>
+            <div className={styles.expandBody}>{children}</div>
+          </div>
+        </div>
+      </td>
+    </tr>
+  );
+}
 
 function formatDate(value, localeTag) {
   if (!value) return "—";
@@ -172,9 +266,12 @@ export function SupervisionHistoryTab({
         <Empty lines={h.emptyAlerts} />
       ) : (
         <div className={styles.tableScroll}>
-          <table className={styles.table}>
+          <table className={`${styles.table} ${styles.historyTable}`}>
             <thead>
               <tr>
+                <th className={styles.toggleCol}>
+                  <span className={layout.srOnly}>{h.columns?.details}</span>
+                </th>
                 <th>{h.columns?.alert}</th>
                 <th>{h.columns?.device}</th>
                 <th>{h.columns?.company}</th>
@@ -190,13 +287,30 @@ export function SupervisionHistoryTab({
                 const it = alert.intervention;
                 const deviceName = alert.meta?.equipmentName || alert.meta?.hostName || null;
                 const description = alertDescription(alert);
+                const detailId = `supervision-history-detail-${alert.id}`;
+                const toggle = () => setOpenId(isOpen ? null : alert.id);
                 return (
                   <Fragment key={alert.id}>
                     <tr
                       style={{ "--row-i": Math.min(index, 14) }}
                       className={`${styles.rowClickable} ${styles.rowFade} ${isOpen ? styles.rowOpen : ""}`}
-                      onClick={() => setOpenId(isOpen ? null : alert.id)}
+                      onClick={toggle}
                     >
+                      <td className={styles.toggleCol}>
+                        <button
+                          type="button"
+                          className={styles.rowToggle}
+                          aria-expanded={isOpen}
+                          aria-controls={isOpen ? detailId : undefined}
+                          aria-label={`${h.columns?.details || ""} · ${alert.title}`}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            toggle();
+                          }}
+                        >
+                          <ChevronRightIcon className={styles.rowChevron} />
+                        </button>
+                      </td>
                       <td className={styles.alertCol}>
                         <span className={styles.cellStack}>
                           <span className={styles.cellMain}>{alert.title}</span>
@@ -210,22 +324,16 @@ export function SupervisionHistoryTab({
                       <td className={styles.cellLinkCol}>
                         {deviceName ? (
                           alert.equipmentId && onOpenDevice ? (
-                            <button
-                              type="button"
-                              className={styles.cellLink}
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                onOpenDevice(alert);
-                              }}
-                              onAuxClick={(e) => {
-                                if (e.button !== 1) return;
-                                e.preventDefault();
-                                e.stopPropagation();
-                                onOpenDevice(alert, { background: true });
-                              }}
+                            <CellLink
+                              href={buildAgentPath("EquipmentDetail", {
+                                id: alert.equipmentId,
+                                clientId: alert.clientId,
+                                name: deviceName,
+                              })}
+                              onOpen={(options) => onOpenDevice(alert, options)}
                             >
                               {deviceName}
-                            </button>
+                            </CellLink>
                           ) : (
                             <span className={styles.cellPlain}>{deviceName}</span>
                           )
@@ -236,22 +344,12 @@ export function SupervisionHistoryTab({
                       <td className={styles.cellLinkCol}>
                         {alert.clientName ? (
                           alert.clientId && onOpenClient ? (
-                            <button
-                              type="button"
-                              className={styles.cellLink}
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                onOpenClient(alert);
-                              }}
-                              onAuxClick={(e) => {
-                                if (e.button !== 1) return;
-                                e.preventDefault();
-                                e.stopPropagation();
-                                onOpenClient(alert, { background: true });
-                              }}
+                            <CellLink
+                              href={buildAgentPath("ContratDetail", { clientId: alert.clientId })}
+                              onOpen={(options) => onOpenClient(alert, options)}
                             >
                               {alert.clientName}
-                            </button>
+                            </CellLink>
                           ) : (
                             <span className={styles.cellPlain}>{alert.clientName}</span>
                           )
@@ -287,26 +385,21 @@ export function SupervisionHistoryTab({
                         )}
                       </td>
                     </tr>
-                    {isOpen ? (
-                      <tr className={styles.expand}>
-                        <td colSpan={7}>
-                          {alert.interventionId ? (
-                            <div className={styles.expandGrid}>
-                              <SupervisionInterventionSection
-                                interventionId={alert.interventionId}
-                                copy={copy}
-                                localeTag={localeTag}
-                                currentUserId={currentUserId}
-                              />
-                            </div>
-                          ) : alert.meta?.pluginOutput ? (
-                            <p className={styles.muted}>{alert.meta.pluginOutput}</p>
-                          ) : (
-                            <p className={styles.muted}>{h.noIntervention}</p>
-                          )}
-                        </td>
-                      </tr>
-                    ) : null}
+                    <HistoryExpandRow id={detailId} open={isOpen}>
+                      {alert.interventionId ? (
+                        <SupervisionInterventionSection
+                          interventionId={alert.interventionId}
+                          copy={copy}
+                          localeTag={localeTag}
+                          currentUserId={currentUserId}
+                          inline
+                        />
+                      ) : alert.meta?.pluginOutput ? (
+                        <pre className={styles.expandOutput}>{alert.meta.pluginOutput}</pre>
+                      ) : (
+                        <p className={styles.muted}>{h.noIntervention}</p>
+                      )}
+                    </HistoryExpandRow>
                   </Fragment>
                 );
               })}

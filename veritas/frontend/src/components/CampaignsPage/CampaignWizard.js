@@ -32,6 +32,7 @@ import {
 } from "./campaignModel";
 import { getCampaignWizardCopy } from "./campaignWizardI18n";
 import styles from "./CampaignWizard.module.css";
+import UiKitSlidingIndicator from "../UiKit/components/UiKitSlidingIndicator";
 
 const cx = (...parts) => parts.filter(Boolean).join(" ");
 
@@ -1299,6 +1300,8 @@ export default function CampaignWizard({
 
         <div className={styles.main}>
           <nav className={styles.stepper} aria-label={copy.stepsLabel}>
+            {/* Étape courante : la carte glisse d'une étape à l'autre (défile avec la liste). */}
+            <UiKitSlidingIndicator variant="none" className={styles.stepIndicator} />
             <ol>
               {WIZARD_STEPS.map((id, index) => {
                 const done = index < stepIndex && stepValid(id);

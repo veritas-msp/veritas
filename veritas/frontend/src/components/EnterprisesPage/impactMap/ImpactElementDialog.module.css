@@ -205,7 +205,7 @@
 
 .save {
   border: 0;
-  background: var(--msp-accent, #2b5fab);
+  background: var(--msp-accent-fill, var(--msp-accent, #2b5fab));
   color: var(--msp-on-accent, #fff);
 }
 

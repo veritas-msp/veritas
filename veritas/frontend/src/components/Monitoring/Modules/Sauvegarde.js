@@ -3,6 +3,7 @@ import Icon from "@mdi/react";
 import { mdiNas, mdiServerNetworkOutline, mdiHarddisk, mdiVhs } from "@mdi/js";
 import { Icon as IconifyIcon } from "@iconify/react";
 import styles from "./Sauvegarde.module.css";
+import UiKitSlidingIndicator from "../../UiKit/components/UiKitSlidingIndicator";
 import { useTheme } from "../../../hooks/useTheme";
 import API_BASE_URL, { withApiQuery } from "../../../config";
 import { toast } from "react-toastify";
@@ -1650,7 +1651,15 @@ const Backup = ({ config, setConfig, data, setData, onSyncAllCheckMKReady }) => 
                 flexWrap: "wrap",
               }}
             >
+              <UiKitSlidingIndicator
+                variant="none"
+                selector='[aria-pressed="true"]'
+                className={
+                  theme === "dark" ? styles.viewSwitchIndicatorDark : styles.viewSwitchIndicator
+                }
+              />
               <button
+                aria-pressed={activeTab === "dashboard" || !activeTab}
                 onClick={() => setActiveTab("dashboard")}
                 title="Dashboard"
                 style={{
@@ -1717,6 +1726,7 @@ const Backup = ({ config, setConfig, data, setData, onSyncAllCheckMKReady }) => 
                 }
                 return (
                   <button
+                    aria-pressed={activeTab === `instance-${index}`}
                     key={`instance-${index}`}
                     onClick={() => setActiveTab(`instance-${index}`)}
                     title={instance.nom || `${instance.logiciel} #${index + 1}`}

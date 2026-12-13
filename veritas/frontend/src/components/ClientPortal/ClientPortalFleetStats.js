@@ -15,6 +15,7 @@ import {
 import EquipmentFamilyStatsView from "../EnterprisesPage/stats/EquipmentFamilyStatsView";
 import { getClientPortalCopy } from "./clientPortalI18n";
 import styles from "./ClientPortalFleetStats.module.css";
+import UiKitSlidingIndicator from "../UiKit/components/UiKitSlidingIndicator";
 const LOCALE_MAP = {
   fr: "en-US",
   en: "en-US",
@@ -492,6 +493,7 @@ export default function ClientPortalFleetStats({
               role="tablist"
               aria-label={fleet.powerPeriodAria}
             >
+              <UiKitSlidingIndicator variant="none" className={fleetStyles.periodIndicator} />
               <button
                 type="button"
                 role="tab"

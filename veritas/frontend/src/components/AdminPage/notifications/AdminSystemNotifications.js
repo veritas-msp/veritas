@@ -31,6 +31,7 @@ import { renderNotificationTemplate } from "../../../utils/notifications/notific
 import { getAdminNotificationCenterCopy, interpolate } from "./adminNotificationCenterI18n";
 import { CloseIcon } from "../../Misc/Icons/AppIcons";
 import { askTextInEditor } from "../../Misc/PromptDialog/askText";
+import UiKitSlidingIndicator from "../../UiKit/components/UiKitSlidingIndicator";
 
 function persist(nextSettings) {
   const current = getTicketAutomationConfig();
@@ -943,6 +944,7 @@ export default function AdminSystemNotifications() {
 
                 <div className={layout.body}>
                   <nav className={layout.nav} aria-label={editorCopy.sectionsAria}>
+                    <UiKitSlidingIndicator variant="none" className={layout.navIndicator} />
                     {sections.map((section) => (
                       <button
                         key={section.id}

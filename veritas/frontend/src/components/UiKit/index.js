@@ -33,4 +33,5 @@ export {
 } from "./components/UiKitField";
 export { default as uiKitFormsStyles } from "./uiKitForms.module.css";
 export { default as useFinderNavIndicator } from "./hooks/useFinderNavIndicator";
+export { default as UiKitSlidingIndicator } from "./components/UiKitSlidingIndicator";
 export { default as UiKitModalNavSectionButton } from "./components/UiKitModalNavSectionButton";

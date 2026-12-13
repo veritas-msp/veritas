@@ -201,6 +201,11 @@
   color: var(--msp-accent);
 }
 
+/* Pastille de l'onglet actif (UiKitSlidingIndicator) : glisse d'un onglet à l'autre. */
+.tabIndicator {
+  background: var(--msp-accent-soft);
+}
+
 .tabCount {
   min-width: 1.25rem;
   padding: 0 0.35rem;
@@ -213,8 +218,8 @@
 }
 
 .tabActive .tabCount {
-  background: var(--msp-accent);
-  color: #fff;
+  background: var(--msp-accent-fill, var(--msp-accent));
+  color: var(--msp-on-accent, #fff);
 }
 
 /* ── États ── */

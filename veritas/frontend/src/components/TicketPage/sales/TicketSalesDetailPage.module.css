@@ -234,6 +234,13 @@
   opacity: 1;
 }
 
+/* Pastille de l'onglet actif (UiKitSlidingIndicator) : glisse d'un onglet à l'autre. */
+.centerTabIndicator {
+  background: var(--msp-surface, #fff);
+  border: 1px solid color-mix(in srgb, var(--msp-accent) 18%, transparent);
+  box-shadow: 0 1px 3px rgba(15, 28, 46, 0.08);
+}
+
 .centerTabActive:hover {
   color: var(--msp-accent, #2b5fab);
   background: var(--msp-surface, #fff);
@@ -380,6 +387,11 @@
 
 :global(html.dark) .centerTabActive {
   color: color-mix(in srgb, var(--msp-accent) 55%, var(--msp-text));
+  background: var(--msp-surface, #1a2540);
+  border-color: color-mix(in srgb, var(--msp-accent) 28%, transparent);
+}
+
+:global(html.dark) .centerTabIndicator {
   background: var(--msp-surface, #1a2540);
   border-color: color-mix(in srgb, var(--msp-accent) 28%, transparent);
 }

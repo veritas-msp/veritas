@@ -402,6 +402,14 @@
   box-shadow: 0 2px 8px rgba(15, 28, 46, 0.06);
 }
 
+/* Pastille glissante des navs de section (UiKitSlidingIndicator) : même rendu que
+   .navItemActive, qu'elle remplace pendant qu'elle est posée. */
+.navIndicator {
+  background: var(--msp-surface, #fff);
+  border: 1px solid color-mix(in srgb, var(--msp-accent) 22%, transparent);
+  box-shadow: 0 2px 8px rgba(15, 28, 46, 0.06);
+}
+
 .navItemIcon {
   font-size: 1.05rem;
   color: var(--msp-muted-light, #8b9bb5);

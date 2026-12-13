@@ -12,6 +12,7 @@ import { getSupportCreditFormSections, interpolate } from "./adminSupportCredits
 import styles from "./SupportCreditPackModal.module.css";
 import NumberStepperInput from "../../Misc/NumberStepperInput/NumberStepperInput";
 import { CloseIcon } from "../../Misc/Icons/AppIcons";
+import UiKitSlidingIndicator from "../../UiKit/components/UiKitSlidingIndicator";
 const EMPTY_FORM = {
   clientId: "",
   amount: "",
@@ -608,6 +609,7 @@ export default function SupportCreditPackModal({
 
         <div className={layout.body}>
           <nav className={layout.nav} aria-label={modalCopy.sectionsAria}>
+            <UiKitSlidingIndicator variant="none" className={layout.navIndicator} />
             {formSections.map((section) => (
               <button
                 key={section.id}

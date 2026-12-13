@@ -1,6 +1,7 @@
 import React, { useState, useCallback, useRef, useEffect, useMemo } from "react";
 import { useTheme } from "../../../hooks/useTheme";
 import styles from "./FirewallRegles.module.css";
+import UiKitSlidingIndicator from "../../UiKit/components/UiKitSlidingIndicator";
 import { Icon as IconifyIcon } from "@iconify/react";
 import { toast } from "react-toastify";
 import {
@@ -1125,7 +1126,15 @@ const FirewallRegles = ({ config, data, setData, onCSVImportReady }) => {
                 pointerEvents: "auto",
               }}
             >
+              <UiKitSlidingIndicator
+                variant="none"
+                selector='[aria-pressed="true"]'
+                className={
+                  theme === "dark" ? styles.viewSwitchIndicatorDark : styles.viewSwitchIndicator
+                }
+              />
               <button
+                aria-pressed={activeView === "dashboard" || !activeView}
                 onClick={() => setActiveView("dashboard")}
                 title="Dashboard"
                 style={{
@@ -1182,6 +1191,7 @@ const FirewallRegles = ({ config, data, setData, onCSVImportReady }) => {
                 </span>
               </button>
               <button
+                aria-pressed={activeView === "filtrage"}
                 onClick={() => setActiveView("filtrage")}
                 title="Filtering"
                 style={{
@@ -1235,6 +1245,7 @@ const FirewallRegles = ({ config, data, setData, onCSVImportReady }) => {
                 </span>
               </button>
               <button
+                aria-pressed={activeView === "nat"}
                 onClick={() => setActiveView("nat")}
                 title="NAT"
                 style={{
@@ -1288,6 +1299,7 @@ const FirewallRegles = ({ config, data, setData, onCSVImportReady }) => {
                 </span>
               </button>
               <button
+                aria-pressed={activeView === "objets"}
                 onClick={() => setActiveView("objets")}
                 title="Objets"
                 style={{

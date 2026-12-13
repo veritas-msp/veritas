@@ -22,6 +22,7 @@ import CheckMKMonitoringStatusBadge, {
   isCheckMKMappableType,
 } from "./integrations/CheckMKMonitoringStatusBadge";
 import styles from "./EquipmentPage.module.css";
+import UiKitSlidingIndicator from "../UiKit/components/UiKitSlidingIndicator";
 
 import { Icon } from "@iconify/react";
 import { toast } from "react-toastify";
@@ -4880,6 +4881,11 @@ const EquipmentPage = forwardRef(function EquipmentPage(
                               ) : null}
                               {!embedded ? (
                                 <div className={styles.tableHeaderActions}>
+                                  <UiKitSlidingIndicator
+                                    activeClassName={styles.active}
+                                    variant="none"
+                                    className={styles.viewModeIndicator}
+                                  />
                                   <SmartTooltip as="span" content="Export to CSV">
                                     <button
                                       className={styles.exportButton}

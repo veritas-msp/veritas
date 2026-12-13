@@ -1,6 +1,7 @@
 import { useMemo, useRef } from "react";
 import { Icon } from "@iconify/react";
 import { UiKitAlert, UiKitButton } from "../UiKit";
+import UiKitSlidingIndicator from "../UiKit/components/UiKitSlidingIndicator";
 import { useAppLocale } from "../../hooks/useAppGeneralSettings";
 import { getIntegrationDetailCopy } from "./integrationDetailI18n";
 import styles from "./integrationDetail.module.css";
@@ -20,6 +21,7 @@ function Tabs({ tabs, activeTab, onTabChange, ariaLabel }) {
   };
   return (
     <div className={styles.tabs} role="tablist" aria-label={ariaLabel}>
+      <UiKitSlidingIndicator variant="none" matchRadius={false} className={styles.tabIndicator} />
       {tabs.map((tab, index) => {
         const active = tab.id === activeTab;
         return (

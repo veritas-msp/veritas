@@ -45,7 +45,7 @@ import { useCheckMKIntegrationEnabled } from "../../../hooks/useCheckMKIntegrati
 import { Icon } from "@iconify/react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import SmartTooltip from "../../SmartTooltip";
-import { uiKitLayoutsStyles as kit } from "../../UiKit";
+import { UiKitSlidingIndicator, uiKitLayoutsStyles as kit } from "../../UiKit";
 import cyberStyles from "../../CybersecurityPage/CybersecuritePage.module.css";
 import layout from "../../EnterprisesPage/EnterprisesPage.module.css";
 import dashStyles from "../../CybersecurityPage/AntivirusMspDashboard.module.css";
@@ -1033,6 +1033,11 @@ export default function MonitoringCenterPage({
       aria-label={wcopy.tabs?.aria}
       data-guide="supervision-tabs"
     >
+      <UiKitSlidingIndicator
+        variant="none"
+        memoryKey="supervision-center-tabs"
+        className={wstyles.mainTabIndicator}
+      />
       {[
         {
           id: "operations",

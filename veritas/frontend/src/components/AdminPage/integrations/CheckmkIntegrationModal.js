@@ -18,6 +18,7 @@ import CheckmkRealtimeSection from "./CheckmkRealtimeSection";
 import lot1Styles from "./CheckmkLot1.module.css";
 import CheckmkWebhookCalls, { formatDuration } from "./CheckmkWebhookCalls";
 import CheckmkMappingAssistant from "./CheckmkMappingAssistant";
+import UiKitSlidingIndicator from "../../UiKit/components/UiKitSlidingIndicator";
 
 const SECTION_ICONS = {
   connection: "mdi:key-variant",
@@ -707,6 +708,7 @@ export default function CheckmkIntegrationModal({
         <p className={checkmkStyles.sectionSubtitle}>{copy.logsDesc}</p>
       </div>
       <div className={checkmkStyles.logsTabs} role="tablist">
+        <UiKitSlidingIndicator variant="none" className={checkmkStyles.logsTabIndicator} />
         {[
           { id: "syncs", icon: "mdi:sync", label: lg.tabSyncs },
           { id: "webhook", icon: "mdi:webhook", label: lg.tabWebhook },
@@ -774,6 +776,7 @@ export default function CheckmkIntegrationModal({
 
           <div className={formStyles.body}>
             <nav className={formStyles.nav} aria-label={copy.configNavAria}>
+              <UiKitSlidingIndicator variant="none" className={formStyles.navIndicator} />
               {sections.map((section) => (
                 <button
                   key={section.id}

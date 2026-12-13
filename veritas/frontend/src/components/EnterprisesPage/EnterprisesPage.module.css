@@ -2426,7 +2426,7 @@
 }
 
 :global(html.dark) .page .statusChipActive .statusChipIcon {
-  background: var(--msp-accent, #5a8fd4);
+  background: var(--msp-accent-fill, var(--msp-accent, #5a8fd4));
   color: var(--msp-on-accent, #fff);
 }
 

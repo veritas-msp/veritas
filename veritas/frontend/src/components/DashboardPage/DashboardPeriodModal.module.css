@@ -53,6 +53,16 @@
   box-shadow: 0 1px 4px rgba(0, 0, 0, 0.28);
 }
 
+/* Pastille glissante (UiKitSlidingIndicator) : même rendu que .modeBtnActive. */
+.modeIndicator {
+  background: var(--msp-surface);
+  box-shadow: 0 1px 3px rgba(15, 28, 46, 0.08);
+}
+
+:global(html.dark) .modeIndicator {
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.28);
+}
+
 .section {
   display: flex;
   flex-direction: column;

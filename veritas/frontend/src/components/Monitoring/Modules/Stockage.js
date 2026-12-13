@@ -4,6 +4,7 @@ import Icon from "@mdi/react";
 import { mdiNas, mdiServerNetworkOutline, mdiHarddisk, mdiVhs } from "@mdi/js";
 import { Icon as IconifyIcon } from "@iconify/react";
 import styles from "./Stockage.module.css";
+import UiKitSlidingIndicator from "../../UiKit/components/UiKitSlidingIndicator";
 import commonStyles from "./ModuleCommon.module.css";
 import API_BASE_URL from "../../../config";
 import { getCheckMKReportPeriodData } from "../../../api/supervision/checkmkReportPeriod";
@@ -2400,6 +2401,11 @@ const Storage = ({ config, setConfig, data, setData, onSyncAllCheckMKReady }) =>
                           <div className={styles.footerButtonsContainer}>
                             {}
                             <div className={styles.viewTabsContainer}>
+                              <UiKitSlidingIndicator
+                                variant="none"
+                                activeClassName={styles.viewTabButtonActive}
+                                className={styles.viewTabIndicator}
+                              />
                               {hasWarningOrCritical(storage.nom) && (
                                 <AlertCircleIcon className={styles.problemIcon} />
                               )}

@@ -7,9 +7,15 @@ import { getTicketViewConstantsCopy } from "../../i18n/ticketViewConstantsI18n";
 import { getTicketViewModalCopy } from "./ticketViewModalI18n";
 import macroModalStyles from "../AdminPage/tickets/MacroFormModal.module.css";
 import styles from "./TicketViewModal.module.css";
+import UiKitSlidingIndicator from "../UiKit/components/UiKitSlidingIndicator";
 function ConnectorToggle({ value, onChange, connectors, ariaLabel }) {
   return (
     <div className={styles.filterConnectorRow} role="group" aria-label={ariaLabel}>
+      <UiKitSlidingIndicator
+        selector='[aria-pressed="true"]'
+        variant="none"
+        className={styles.filterConnectorIndicator}
+      />
       {connectors.map((opt) => (
         <button
           key={opt.value}

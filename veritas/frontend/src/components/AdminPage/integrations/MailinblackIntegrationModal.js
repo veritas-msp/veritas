@@ -13,6 +13,7 @@ import MailinblackApiUrlField from "../../Mailinblack/MailinblackApiUrlField";
 import formStyles from "../../EnterprisesPage/EnterpriseFormModal.module.css";
 import styles from "./BitdefenderIntegrationModal.module.css";
 import { CloseIcon } from "../../Misc/Icons/AppIcons";
+import UiKitSlidingIndicator from "../../UiKit/components/UiKitSlidingIndicator";
 const DEFAULT_API_URL = MAILINBLACK_PARTNER_API_URL;
 const PARTNER_PORTAL_URL = MAILINBLACK_PARTNER_API_URL;
 const SECTION_ICONS = {
@@ -444,6 +445,7 @@ export default function MailinblackIntegrationModal({
 
             <div className={formStyles.body}>
               <nav className={formStyles.nav} aria-label={copy.configNavAria}>
+                <UiKitSlidingIndicator variant="none" className={formStyles.navIndicator} />
                 {sections.map((section) => (
                   <button
                     key={section.id}

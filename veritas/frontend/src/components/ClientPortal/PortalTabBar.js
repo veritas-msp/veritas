@@ -1,5 +1,6 @@
 import { Icon } from "@iconify/react";
 import styles from "./ClientPortalPages.module.css";
+import UiKitSlidingIndicator from "../UiKit/components/UiKitSlidingIndicator";
 
 export default function PortalTabBar({
   items = [],
@@ -11,6 +12,7 @@ export default function PortalTabBar({
   if (!items.length) return null;
   return (
     <div className={`${styles.tabBar} ${className}`.trim()} role="tablist" aria-label={ariaLabel}>
+      <UiKitSlidingIndicator variant="none" className={styles.tabIndicator} />
       {items.map((item) => {
         const active = activeKey === item.key;
         return (

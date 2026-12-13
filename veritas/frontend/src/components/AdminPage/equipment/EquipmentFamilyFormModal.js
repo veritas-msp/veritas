@@ -37,6 +37,7 @@ import { getSystemFamilyBuiltinFields } from "./systemFamilyBuiltinFields";
 import layout from "../../EnterprisesPage/EnterpriseFormModal.module.css";
 import styles from "./EquipmentFamilyFormModal.module.css";
 import { AddIcon, CloseIcon, DragHandleIcon } from "../../Misc/Icons/AppIcons";
+import UiKitSlidingIndicator from "../../UiKit/components/UiKitSlidingIndicator";
 
 function SortableFieldRow({ field, index, fieldTypes, adminCopy, modalCopy, onUpdate, onRemove }) {
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
@@ -509,6 +510,11 @@ export default function EquipmentFamilyFormModal({
 
         <div className={styles.body}>
           <nav className={styles.nav}>
+            <UiKitSlidingIndicator
+              variant="none"
+              activeClassName={styles.navItemActive}
+              className={styles.navIndicator}
+            />
             {visibleSections.map((section) => (
               <button
                 key={section.id}

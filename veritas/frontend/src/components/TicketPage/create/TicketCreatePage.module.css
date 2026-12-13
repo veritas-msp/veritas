@@ -2943,6 +2943,24 @@ button.switch:disabled {
   color: #1d4ed8;
 }
 
+/* Thèmes habillés : les statuts suivent les couleurs du thème. */
+:global(html[data-skinned]) :is(.contractFactRow dd.contractFact_active, .contractFact_active) {
+  color: var(--msp-success);
+}
+
+:global(html[data-skinned]) :is(.contractFactRow dd.contractFact_expiring, .contractFact_expiring) {
+  color: var(--msp-warn);
+}
+
+:global(html[data-skinned])
+  :is(.contractFactRow dd.contractFact_expired, .contractFact_expired, .contractFactWarn) {
+  color: var(--msp-danger);
+}
+
+:global(html[data-skinned]) :is(.contractFactRow dd.contractFact_pending, .contractFact_pending) {
+  color: var(--msp-accent);
+}
+
 .contractFactRow dd.contractFact_unknown,
 .contractFactRow dd.contractFactEmpty {
   color: var(--msp-muted, #5c6b82);

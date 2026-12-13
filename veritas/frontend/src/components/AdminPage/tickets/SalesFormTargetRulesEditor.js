@@ -2,6 +2,7 @@ import { Icon } from "@iconify/react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import layout from "../../EnterprisesPage/EnterpriseFormModal.module.css";
 import modalStyles from "./SalesFormModal.module.css";
+import UiKitSlidingIndicator from "../../UiKit/components/UiKitSlidingIndicator";
 import MultiSuggestPicker from "./MultiSuggestPicker";
 import {
   getSalesFormTemplateVariables,
@@ -898,6 +899,7 @@ export default function SalesFormTargetRulesEditor({
         {selectedRule ? (
           <>
             <div className={modalStyles.targetTabs} role="tablist">
+              <UiKitSlidingIndicator variant="underline" />
               {TARGET_TABS.map((tab) => (
                 <button
                   key={tab.id}

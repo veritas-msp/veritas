@@ -8,6 +8,7 @@ import { useAppLocale } from "../../../hooks/useAppGeneralSettings";
 import { interpolate } from "../../../i18n/translate";
 import layout from "../../EnterprisesPage/EnterpriseFormModal.module.css";
 import { CloseIcon } from "../../Misc/Icons/AppIcons";
+import UiKitSlidingIndicator from "../../UiKit/components/UiKitSlidingIndicator";
 export default function TeamFormModal({
   open,
   mode = "create",
@@ -160,6 +161,7 @@ export default function TeamFormModal({
 
         <div className={layout.body}>
           <nav className={layout.nav} aria-label={modalCopy.sectionsAria}>
+            <UiKitSlidingIndicator variant="none" className={layout.navIndicator} />
             {formSections.map((section) => (
               <button
                 key={section.id}
