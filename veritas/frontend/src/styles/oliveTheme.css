@@ -512,6 +512,14 @@ html[data-skin="olive"]
   border-radius: 999px !important;
 }
 
+/* Cellules de tableau : aucun arrondi. Les 2px de la règle ci-dessus, appliqués à chaque
+   en-tête, dessinaient de petites encoches entre les colonnes de la barre d'en-tête. */
+html[data-skin="olive"]
+  :where(body)
+  :is(th, td):not(:is([data-report-export] *, [data-report-pdf-capture] *, [data-vex-report] *)) {
+  border-radius: 0 !important;
+}
+
 html:is([data-skin="olive"], [data-skin="miami"], [data-skin="xp"])
   :is([class*="_page__"], [class*="_pageWrapper__"], [class*="_mspPage__"]) {
   background: var(--msp-page-bg) !important;

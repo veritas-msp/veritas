@@ -810,7 +810,7 @@ export default function SupervisionOpsQueue({
   return (
     <>
       <div
-        className={`${layout.panelCard} ${styles.root} ${tvMode ? styles.tvMode : ""}`}
+        className={`${tvMode ? "" : layout.panelCard} ${styles.root} ${tvMode ? styles.tvMode : ""}`}
         data-guide="supervision-queue"
       >
         {/*

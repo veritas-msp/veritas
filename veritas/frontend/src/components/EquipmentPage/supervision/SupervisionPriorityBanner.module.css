@@ -9,7 +9,8 @@
   padding: 0.5rem 0.85rem;
   border-radius: 12px;
   border: 1px solid color-mix(in srgb, var(--priority-tone) 28%, transparent);
-  background: color-mix(in srgb, var(--priority-tone) 7%, var(--msp-surface, #fff));
+  /* Pas de fond propre : le bandeau laisse voir celui de la page (ou de l'écran TV). */
+  background: transparent;
   font-size: 0.82rem;
   line-height: 1.3;
 }

@@ -2287,9 +2287,21 @@
 }
 
 /* ---- Mode TV : lisible à quelques mètres ---- */
+/* Juste la table : pas de carte (panelCard retiré côté JS) ni de cadre autour, elle se pose
+   directement sur le fond de l'écran mural. Les skins olive / miami / XP forcent le fond et la
+   bordure des conteneurs à défilement en !important, d'où le !important ici. */
 .tvMode {
   flex: 1 1 auto;
   min-height: 0;
+  overflow: hidden;
+}
+
+.root.tvMode .tableWrap {
+  --fade-surface: var(--msp-bg, #0b1626);
+  border: none !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
 }
 
 .tvMode .table thead th {
