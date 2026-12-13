@@ -89,6 +89,13 @@ export default function AdminNotificationCatalog() {
     return sourceOptions
       .map((source) => {
         const elements = source.elements.filter((element) => {
+          // Un événement que Veritas n'émet jamais n'a rien à faire ici : sa règle ne partirait pas.
+          if (
+            !isDispatchWiredEvent(source.key, element.key) &&
+            !isInAppOnlyEvent(source.key, element.key)
+          ) {
+            return false;
+          }
           if (!needle) return true;
           return `${source.label} ${element.label} ${source.key} ${element.key}`
             .toLowerCase()

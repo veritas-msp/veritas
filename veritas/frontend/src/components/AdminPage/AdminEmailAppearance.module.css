@@ -14,6 +14,20 @@
   overflow-y: auto;
 }
 
+/* Les sections gardent leur hauteur naturelle : c'est la colonne entière qui défile.
+   (Sélecteur renforcé : la coquille des paramètres étire une section seule dans le volet.) */
+.layout.layout .form.form > *,
+.layout.layout .form.form > * > * {
+  flex: 0 0 auto;
+  min-height: auto;
+  max-height: none;
+  overflow: visible;
+}
+
+.layout .form > .footerBar {
+  margin-top: auto;
+}
+
 .footerBar {
   display: flex;
   flex-wrap: wrap;

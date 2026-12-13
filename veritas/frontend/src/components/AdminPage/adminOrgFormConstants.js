@@ -24,6 +24,8 @@ export function buildDefaultAgentDraft(defaultProfile = "") {
     username: "",
     password: "",
     password2: "",
+    // Par défaut, l'agent choisit son mot de passe depuis l'e-mail d'invitation.
+    sendInvite: true,
     profile: defaultProfile,
     profiles: defaultProfile ? [defaultProfile] : [],
   };

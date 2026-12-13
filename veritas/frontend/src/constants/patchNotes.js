@@ -5,6 +5,15 @@
  */
 export const PATCH_NOTES = [
   {
+    version: "2.1.24",
+    date: "2026-12-13",
+    highlights: [
+      "Administration → E-mails réunit tout ce que Veritas envoie : Modèles (rangés par thème : compte et accès, tickets, abonnements, échanges…), Apparence avec aperçu en direct, Règles personnalisées et Textes réutilisables.",
+      "Nouvel agent : « Envoyer une invitation par e-mail » (cochée par défaut) ; l’agent choisit lui-même son mot de passe via un lien valable 72 h.",
+      "Notifications ne garde que les connecteurs (Teams, webhooks) et le journal d’envoi ; les règles personnalisées ne proposent plus d’événements qui ne se déclenchent jamais.",
+    ],
+  },
+  {
     version: "2.1.23",
     date: "2026-12-13",
     highlights: [

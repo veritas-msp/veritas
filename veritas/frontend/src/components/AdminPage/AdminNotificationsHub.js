@@ -1,34 +1,14 @@
 import { useEffect, useMemo, useState } from "react";
 import ProFeaturePromoModal from "../Misc/ProFeature/ProFeaturePromoModal";
 import { useAppLocale } from "../../hooks/useAppGeneralSettings";
-import AdminSystemNotifications from "./AdminSystemNotifications";
-import AdminNotificationCatalog from "./AdminNotificationCatalog";
-import AdminNotificationTemplates from "./AdminNotificationTemplates";
 import AdminNotificationLogs from "./AdminNotificationLogs";
 import AdminWebhooksSettings from "./AdminWebhooksSettings";
 import { getAdminNotificationCenterCopy } from "./adminNotificationCenterI18n";
 import AdminPlatformShell from "./AdminPlatformShell";
 import hubStyles from "./AdminNotificationsHub.module.css";
 
+// Les e-mails (modèles, règles, textes réutilisables) ont leur page : Administration › E-mails.
 const HUB_VIEW_DEFS = [
-  {
-    key: "system",
-    icon: "mdi:email-edit-outline",
-    promoKey: "adminNotifications",
-    proOnly: false,
-  },
-  {
-    key: "catalog",
-    icon: "mdi:tune-variant",
-    promoKey: "adminNotifications",
-    proOnly: false,
-  },
-  {
-    key: "templates",
-    icon: "mdi:file-document-edit-outline",
-    promoKey: "adminNotifications",
-    proOnly: false,
-  },
   {
     key: "connectors",
     icon: "mdi:link-variant",
@@ -44,23 +24,14 @@ const HUB_VIEW_DEFS = [
 ];
 
 function normalizeHubView(view) {
-  if (view === "webhooks") return "connectors";
-  if (view === "events" || view === "inapp") return "system";
-  if (
-    view === "templates" ||
-    view === "connectors" ||
-    view === "logs" ||
-    view === "catalog" ||
-    view === "system"
-  )
-    return view;
-  return "system";
+  if (view === "logs") return "logs";
+  return "connectors";
 }
 
 export default function AdminNotificationsHub({ isCommunity = false }) {
   const locale = useAppLocale();
   const hubCopy = useMemo(() => getAdminNotificationCenterCopy(locale), [locale]);
-  const [activeView, setActiveView] = useState("system");
+  const [activeView, setActiveView] = useState("connectors");
   const [proPromoFeature, setProPromoFeature] = useState(null);
   const views = useMemo(
     () =>
@@ -105,13 +76,10 @@ export default function AdminNotificationsHub({ isCommunity = false }) {
         tabs={tabs}
         activeTab={activeView}
         onTabChange={handleViewChange}
-        tabsAriaLabel={hubCopy.tabs.system}
+        tabsAriaLabel={hubCopy.tabs.connectors}
         fill
       >
         <div className={hubStyles.panel} data-page-fill>
-          {activeView === "system" ? <AdminSystemNotifications /> : null}
-          {activeView === "catalog" ? <AdminNotificationCatalog /> : null}
-          {activeView === "templates" ? <AdminNotificationTemplates /> : null}
           {activeView === "connectors" ? <AdminWebhooksSettings isCommunity={isCommunity} /> : null}
           {activeView === "logs" ? <AdminNotificationLogs /> : null}
         </div>

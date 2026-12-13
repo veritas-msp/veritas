@@ -196,9 +196,9 @@ const ADMIN_NOTIFICATION_CENTER_COPY = {
       },
     },
     catalog: {
-      title: "Actions de l'application",
+      title: "Règles personnalisées",
       description:
-        "Pour chaque action, activez les canaux, éditez le template et consultez le journal.",
+        "Des envois en plus des modèles : à des adresses choisies, vers Teams ou un webhook, ou limités à une entreprise. Les e-mails habituels (tickets, comptes…) se règlent dans l'onglet Modèles.",
       searchPlaceholder: "Rechercher une action…",
       emptySearch: "Aucune action ne correspond à « {query} ».",
       masterOn: "Active",
@@ -227,8 +227,9 @@ const ADMIN_NOTIFICATION_CENTER_COPY = {
       },
     },
     templates: {
-      title: "Templates de notification",
-      description: "Messages réutilisables avec variables {{…}} pour l'email et les intégrations.",
+      title: "Textes réutilisables",
+      description:
+        "Messages avec variables {{…}} à réutiliser dans les règles personnalisées (e-mail, Teams, webhook).",
       add: "Nouveau template",
       save: "Enregistrer",
       cancel: "Annuler",
@@ -488,8 +489,9 @@ const ADMIN_NOTIFICATION_CENTER_COPY = {
       },
     },
     catalog: {
-      title: "Application actions",
-      description: "For each action, enable channels, edit the template and review the send log.",
+      title: "Custom rules",
+      description:
+        "Extra sends on top of the templates: to chosen addresses, to Teams or a webhook, or limited to one company. The usual e-mails (tickets, accounts…) are set in the Templates tab.",
       searchPlaceholder: "Search an action…",
       emptySearch: "No action matches “{query}”.",
       masterOn: "On",
@@ -518,7 +520,7 @@ const ADMIN_NOTIFICATION_CENTER_COPY = {
       },
     },
     templates: {
-      title: "Notification templates",
+      title: "Reusable texts",
       description: "Reusable messages with {{…}} variables for email and integrations.",
       add: "New template",
       save: "Save",

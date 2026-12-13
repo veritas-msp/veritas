@@ -16,7 +16,7 @@ import {
 import { useAuthContext } from "../../contexts/AuthContext";
 import { useVeritasEdition } from "../../hooks/useVeritasEdition";
 import { useCommonCopy } from "../../hooks/useCommonCopy";
-import { useAdminCommonCopy, useAdminUsersCopy } from "../../hooks/useAdminCopy";
+import { useAdminCommonCopy, useAdminModalCopy, useAdminUsersCopy } from "../../hooks/useAdminCopy";
 import { useAppFormatters, useAppLocale } from "../../hooks/useAppGeneralSettings";
 import { interpolate as formatMessage } from "../../i18n/translate";
 import { getCommunityMspAgentsLimit } from "../../config/edition";
@@ -249,6 +249,7 @@ export default function AdminUsers({
 }) {
   const locale = useAppLocale();
   const copy = useAdminUsersCopy();
+  const agentFormCopy = useAdminModalCopy("agentForm");
   const adminCopy = useAdminCommonCopy();
   const commonCopy = useCommonCopy();
   const { formatDate } = useAppFormatters();
@@ -439,8 +440,10 @@ export default function AdminUsers({
   const handleCreateUser = async () => {
     if (!agentDraft.email || !agentDraft.email.includes("@"))
       return toast.error(copy.toast.invalidEmail);
-    if (agentDraft.password.length < 6) return toast.error(copy.toast.passwordTooShort);
-    if (agentDraft.password !== agentDraft.password2)
+    const inviting = agentDraft.sendInvite === true;
+    if (!inviting && agentDraft.password.length < 6)
+      return toast.error(copy.toast.passwordTooShort);
+    if (!inviting && agentDraft.password !== agentDraft.password2)
       return toast.error(copy.toast.passwordMismatch);
     const assigned =
       Array.isArray(agentDraft.profiles) && agentDraft.profiles.length
@@ -451,15 +454,21 @@ export default function AdminUsers({
     if (!assigned.length) return toast.error(copy.toast.selectProfile);
     setCreatingAgent(true);
     try {
-      await createUser({
+      const created = await createUser({
         email: agentDraft.email,
         username: agentDraft.username,
-        password: agentDraft.password,
+        password: inviting ? undefined : agentDraft.password,
+        sendInvite: inviting,
         profile: agentDraft.profile || assigned[0] || resolveAgentProfileName(profiles),
         profiles: assigned,
         is_active: newActive,
       });
       toast.success(copy.toast.userCreated);
+      if (inviting && created?.inviteError) {
+        toast.warning(interpolate(agentFormCopy.inviteFailed, { error: created.inviteError }));
+      } else if (inviting) {
+        toast.info(interpolate(agentFormCopy.inviteSent, { email: agentDraft.email }));
+      }
       setShowModal(false);
       setAgentDraft(buildDefaultAgentDraft(resolveAgentProfileName(profiles)));
       loadUsers();

@@ -27,6 +27,7 @@ import AdminSmtpSettings from "./AdminSmtpSettings";
 import AdminClientPortal from "./AdminClientPortal";
 import AdminLicense from "./AdminLicense";
 import UpdatePage from "../UpdatePage/UpdatePage";
+import AdminEmailsHub from "./AdminEmailsHub";
 import { useUpdateAvailable } from "../../hooks/useUpdateAvailable";
 import AdminTeams from "./AdminTeams";
 import AdminSlaSettings from "./AdminSlaSettings";
@@ -68,6 +69,7 @@ const TAB_COMPONENTS = {
   "mail-collect": AdminMailCollectPage,
   "notifications-inapp": AdminNotificationsHub,
   notifications: AdminNotificationsHub,
+  emails: AdminEmailsHub,
   integrations: AdminInterconnections,
   rmm: AdminRmm,
   injection: AdminInjection,
@@ -127,10 +129,10 @@ function resolveLegacyNavigation(parsed) {
     };
   if (fromTickets("notifications")) {
     return {
-      tab: "notifications",
+      tab: "emails",
       hub: {
-        hub: "notifications",
-        view: "system",
+        hub: "emails",
+        view: "templates",
       },
     };
   }
@@ -207,12 +209,12 @@ function resolveLegacyNavigation(parsed) {
       },
     };
   }
-  if (tab === "notifications-inapp" || tab === "notifications") {
+  if (tab === "notifications-inapp") {
     return {
-      tab: "notifications",
+      tab: "emails",
       hub: {
-        hub: "notifications",
-        view: "system",
+        hub: "emails",
+        view: "templates",
       },
     };
   }

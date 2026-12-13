@@ -61,7 +61,7 @@ export default function AgentFormModal({
     const password2 = String(draft?.password2 || "");
     const securityValid = isEdit
       ? (!password && !password2) || (password.length >= 6 && password === password2)
-      : password.length >= 6 && password === password2;
+      : draft?.sendInvite || (password.length >= 6 && password === password2);
     return {
       identity: Boolean(
         String(draft?.email || "")
@@ -135,50 +135,75 @@ export default function AgentFormModal({
             <div className={layout.sectionHead}>
               <h3 className={layout.sectionTitle}>{modalCopy.securityTitle}</h3>
             </div>
-            <div className={layout.fieldGrid2}>
-              <div className={layout.field}>
-                <label
-                  className={`${layout.label} ${isEdit ? "" : layout.labelRequired}`}
-                  htmlFor="agent-password"
-                >
-                  {modalCopy.passwordLabel}
-                </label>
-                <input
-                  id="agent-password"
-                  type="password"
-                  className={layout.input}
-                  value={draft.password || ""}
-                  onChange={(e) =>
-                    patchDraft({
-                      password: e.target.value,
-                    })
-                  }
-                  placeholder={
-                    isEdit ? modalCopy.passwordPlaceholderEdit : modalCopy.passwordPlaceholderCreate
-                  }
-                />
+            {!isEdit ? (
+              <label className={layout.field} style={{ marginBottom: "1rem" }}>
+                <span style={{ display: "flex", alignItems: "flex-start", gap: "0.6rem" }}>
+                  <input
+                    type="checkbox"
+                    checked={Boolean(draft.sendInvite)}
+                    onChange={(e) =>
+                      patchDraft({
+                        sendInvite: e.target.checked,
+                      })
+                    }
+                    style={{ marginTop: "0.2rem" }}
+                  />
+                  <span>
+                    <strong>{modalCopy.sendInviteLabel}</strong>
+                    <br />
+                    <small>{modalCopy.sendInviteHint}</small>
+                  </span>
+                </span>
+              </label>
+            ) : null}
+            {isEdit || !draft.sendInvite ? (
+              <div className={layout.fieldGrid2}>
+                <div className={layout.field}>
+                  <label
+                    className={`${layout.label} ${isEdit ? "" : layout.labelRequired}`}
+                    htmlFor="agent-password"
+                  >
+                    {modalCopy.passwordLabel}
+                  </label>
+                  <input
+                    id="agent-password"
+                    type="password"
+                    className={layout.input}
+                    value={draft.password || ""}
+                    onChange={(e) =>
+                      patchDraft({
+                        password: e.target.value,
+                      })
+                    }
+                    placeholder={
+                      isEdit
+                        ? modalCopy.passwordPlaceholderEdit
+                        : modalCopy.passwordPlaceholderCreate
+                    }
+                  />
+                </div>
+                <div className={layout.field}>
+                  <label
+                    className={`${layout.label} ${isEdit ? "" : layout.labelRequired}`}
+                    htmlFor="agent-password2"
+                  >
+                    {modalCopy.passwordConfirmLabel}
+                  </label>
+                  <input
+                    id="agent-password2"
+                    type="password"
+                    className={layout.input}
+                    value={draft.password2 || ""}
+                    onChange={(e) =>
+                      patchDraft({
+                        password2: e.target.value,
+                      })
+                    }
+                    placeholder={modalCopy.passwordConfirmPlaceholder}
+                  />
+                </div>
               </div>
-              <div className={layout.field}>
-                <label
-                  className={`${layout.label} ${isEdit ? "" : layout.labelRequired}`}
-                  htmlFor="agent-password2"
-                >
-                  {modalCopy.passwordConfirmLabel}
-                </label>
-                <input
-                  id="agent-password2"
-                  type="password"
-                  className={layout.input}
-                  value={draft.password2 || ""}
-                  onChange={(e) =>
-                    patchDraft({
-                      password2: e.target.value,
-                    })
-                  }
-                  placeholder={modalCopy.passwordConfirmPlaceholder}
-                />
-              </div>
-            </div>
+            ) : null}
           </>
         );
       case "access": {
