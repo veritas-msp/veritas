@@ -1,0 +1,246 @@
+/* Mode TV : calque plein écran, lisible à quelques mètres. */
+.tv {
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  padding: 1.25rem 1.5rem 1.5rem;
+  background: var(--msp-bg, #0b1626);
+  color: var(--msp-text, #e8edf5);
+  overflow: hidden;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  flex-wrap: wrap;
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-size: 1.45rem;
+  font-weight: 750;
+  letter-spacing: 0.01em;
+}
+
+.brand :global(svg) {
+  color: var(--msp-accent, #4a7fd4);
+  font-size: 1.7rem;
+}
+
+.counts {
+  display: flex;
+  gap: 0.75rem;
+}
+
+.count {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.45rem 1rem;
+  border-radius: 14px;
+  font-size: 1.05rem;
+  font-weight: 600;
+}
+
+.count strong {
+  font-size: 1.9rem;
+  font-weight: 800;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.count :global(svg) {
+  font-size: 1.5rem;
+}
+
+.countCritical {
+  background: color-mix(in srgb, light-dark(#c0364d, #e8607a) 18%, transparent);
+  color: light-dark(#c0364d, #f28b9b);
+}
+
+.countWarning {
+  background: color-mix(in srgb, light-dark(#c96a26, #e8894a) 18%, transparent);
+  color: light-dark(#b45a1c, #f2a46b);
+}
+
+.countZero {
+  opacity: 0.45;
+}
+
+.meta {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+  margin-left: auto;
+}
+
+.sync {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 1rem;
+  color: var(--msp-muted, #8fa8c4);
+}
+
+.syncLate {
+  color: light-dark(#b45a1c, #f2a46b);
+}
+
+.clock {
+  font-size: 2rem;
+  font-weight: 750;
+  font-variant-numeric: tabular-nums;
+}
+
+.exit {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border: 1px solid var(--msp-border, #2a3b55);
+  border-radius: 10px;
+  background: transparent;
+  color: var(--msp-muted, #8fa8c4);
+  font-size: 1.4rem;
+  cursor: pointer;
+}
+
+.exit:hover {
+  color: var(--msp-text, #e8edf5);
+  border-color: var(--msp-accent, #4a7fd4);
+}
+
+.body {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.allClear {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  color: var(--msp-muted, #8fa8c4);
+  font-size: 1.3rem;
+}
+
+.allClear :global(svg) {
+  font-size: 6rem;
+  color: light-dark(#15803d, #4ade80);
+}
+
+.allClear strong {
+  font-size: 2.4rem;
+  color: var(--msp-text, #e8edf5);
+}
+
+/* Indicateurs : « Maintenant » (à faire) puis « 24 dernières heures » (tendance). */
+.kpiBands {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 4fr);
+  gap: 1rem;
+}
+
+@media (max-width: 1200px) {
+  .kpiBands {
+    grid-template-columns: 1fr;
+  }
+}
+
+.kpiBand {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  min-width: 0;
+}
+
+.kpiBandTitle {
+  margin: 0;
+  font-size: 0.82rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--msp-muted, #8fa8c4);
+}
+
+.kpis {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 0.75rem;
+}
+
+.kpiHint {
+  font-style: normal;
+  opacity: 0.85;
+}
+
+.kpi {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-areas:
+    "icon label"
+    "value value";
+  column-gap: 0.45rem;
+  row-gap: 0.2rem;
+  align-items: center;
+  min-width: 0;
+  padding: 0.7rem 0.9rem 0.75rem;
+  border: 1px solid var(--msp-border, #2a3b55);
+  border-radius: 14px;
+  background: var(--msp-surface, #13223a);
+}
+
+.kpi :global(svg) {
+  grid-area: icon;
+  font-size: 1.1rem;
+  color: var(--msp-muted, #8fa8c4);
+}
+
+.kpi strong {
+  grid-area: value;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 2.2rem;
+  font-weight: 800;
+  line-height: 1.05;
+  font-variant-numeric: tabular-nums;
+}
+
+.kpi span {
+  grid-area: label;
+  min-width: 0;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-height: 1.2;
+  font-size: 0.92rem;
+  color: var(--msp-muted, #8fa8c4);
+}
+
+.kpi_alert {
+  border-color: color-mix(in srgb, light-dark(#c0364d, #e8607a) 55%, transparent);
+  background: color-mix(in srgb, light-dark(#c0364d, #e8607a) 12%, var(--msp-surface, #13223a));
+}
+
+.kpi_alert :global(svg),
+.kpi_alert strong {
+  color: light-dark(#c0364d, #f28b9b);
+}
+
+.kpi_ok :global(svg) {
+  color: light-dark(#15803d, #4ade80);
+}

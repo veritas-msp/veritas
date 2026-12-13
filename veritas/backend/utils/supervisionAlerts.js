@@ -17,6 +17,8 @@ import {
   resolveAlertStatusFromSettings,
 } from "./equipmentMonitoringAlerts.js";
 import { isClientMonitoringAlertsSuspended } from "./clientMonitoringAlerts.js";
+import { loadActivePrioritiesByClientIds, toAlertPriority } from "./clientPriority.js";
+import { notifyPriorityAlertsArrivedInBackground } from "../services/supervisionPriorityNotifier.js";
 import {
   getTicketStatus,
   isTicketOpenStatus,
@@ -474,6 +476,8 @@ export async function enrichSupervisionAlertsLiveContext(alerts = []) {
     ...new Set(list.map((a) => String(a.linkedTicketId || "").trim()).filter(isUuid)),
   ];
 
+  // Période de priorité du client (vendanges…) : à part, pour ne pas dépendre du correctif.
+  const prioritiesPromise = loadActivePrioritiesByClientIds(clientIds).catch(() => new Map());
   const [mkSettings, rules, mkRes, emaRes, clientRes, eqRes, ticketNumberById] = await Promise.all([
     getCheckmkMonitoringSettings().catch(() => null),
     getSupervisionAlertRules().catch(() => null),
@@ -546,6 +550,7 @@ export async function enrichSupervisionAlertsLiveContext(alerts = []) {
     emaByEqClient.set(`${row.client_id}:${row.equipment_id}`, row);
   }
   const clientById = new Map((clientRes.rows || []).map((row) => [Number(row.id), row]));
+  const prioritiesByClient = await prioritiesPromise;
   const eqById = new Map((eqRes.rows || []).map((row) => [String(row.id), row]));
 
   return list.map((alert) => {
@@ -614,6 +619,7 @@ export async function enrichSupervisionAlertsLiveContext(alerts = []) {
         eqSettings?.suspendedUntil || clientRow?.monitoring_alerts_suspended_until || null,
       muteReason:
         eqSettings?.suspensionReason || clientRow?.monitoring_alerts_suspension_reason || null,
+      clientPriority: toAlertPriority(prioritiesByClient.get(String(alert.clientId))),
       family,
       ruleEnabled,
       eqAlertsEnabled: eqSettings == null ? true : eqSettings.alertsEnabled !== false,
@@ -1185,16 +1191,20 @@ export async function ensureSupervisionAlertsSeen(items = []) {
       });
     }
   }
+  const opened = [];
   for (const { row, action } of arrived) {
     const mapped = mapAlert(row);
+    const alert = byQueueItemId.get(mapped.queueItemId) || mapped;
     broadcastSupervisionAlertUpdate({
       type: "alert",
       action,
-      alert: byQueueItemId.get(mapped.queueItemId) || mapped,
+      alert,
       event: null,
       actorUserId: null,
     });
+    if (action === "opened") opened.push(alert);
   }
+  if (opened.length) notifyPriorityAlertsArrivedInBackground(opened);
 
   return alerts;
 }
@@ -1583,6 +1593,8 @@ export async function upsertAndActOnSupervisionAlert({
   if (!queueItemId) throw new Error("queueItemId required");
   if (!action) throw new Error("action required");
 
+  // Nouvelle alerte : l'équipe est prévenue si le client est en période de priorité.
+  let createdNow = false;
   const client = await pool.connect();
   try {
     await client.query("BEGIN");
@@ -1623,6 +1635,7 @@ export async function upsertAndActOnSupervisionAlert({
         ],
       );
       row = insert.rows[0];
+      createdNow = true;
       await insertEvent(client, {
         alertId: row.id,
         action: "opened",
@@ -1836,6 +1849,7 @@ export async function upsertAndActOnSupervisionAlert({
       event: result.event,
       actorUserId: actorUserId || null,
     });
+    if (createdNow) notifyPriorityAlertsArrivedInBackground([result.alert]);
 
     // Cascade link / resolve / dismiss to merged children (outside the parent transaction).
     if ((action === "link" || action === "resolve" || action === "dismiss") && mappedAlert?.id) {

@@ -8748,3 +8748,90 @@ button.sidebarOptionIcon:hover {
     transition: none;
   }
 }
+
+/* ---- Période de priorité (vendanges…) : bandeau sous l'en-tête ---- */
+.priorityBanner {
+  --priority-tone: light-dark(#b42343, #f28b9b);
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem 0.75rem;
+  width: 100%;
+  padding: 0.45rem 0.85rem 0.5rem 1.25rem;
+  box-sizing: border-box;
+  border-top: 1px solid color-mix(in srgb, var(--priority-tone) 30%, transparent);
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--priority-tone) 15%, transparent) 0%,
+    color-mix(in srgb, var(--priority-tone) 7%, transparent) 55%,
+    color-mix(in srgb, var(--priority-tone) 3%, transparent) 100%
+  );
+  color: var(--msp-text, #1f2937);
+  font-size: 0.78rem;
+  line-height: 1.3;
+}
+
+.priorityBannerUpcoming {
+  --priority-tone: var(--msp-accent, #4a7fd4);
+}
+
+.priorityBanner > svg {
+  flex-shrink: 0;
+  color: var(--priority-tone);
+}
+
+.priorityBannerTitle {
+  font-weight: 700;
+  color: var(--priority-tone);
+}
+
+.priorityBannerDates {
+  font-weight: 600;
+}
+
+.priorityBannerInstructions {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.4rem;
+  min-width: 0;
+  max-width: min(36rem, 100%);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.priorityBannerLabel {
+  flex-shrink: 0;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: var(--priority-tone);
+}
+
+.priorityBannerEdit {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  margin-left: auto;
+  padding: 0.25rem 0.6rem;
+  border-radius: 6px;
+  border: 1px solid color-mix(in srgb, var(--priority-tone) 45%, transparent);
+  background: var(--msp-surface, #fff);
+  color: var(--priority-tone);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.priorityBannerEdit:hover:not(:disabled) {
+  background: var(--priority-tone);
+  color: #fff;
+}
+
+.priorityBannerEdit:disabled {
+  opacity: 0.6;
+  cursor: default;
+}

@@ -246,6 +246,12 @@ export async function buildIncrementalAvrilMigrationPlan(client = pool) {
   ) {
     plan.push("20260719_client_monitoring_alerts_suspension.sql");
   }
+  if (
+    (await tableExists(client, "v_b_clients")) &&
+    !(await columnExists(client, "v_b_clients", "priority_ends_on"))
+  ) {
+    plan.push("20261213_client_priority_period.sql");
+  }
   if (!(await tableExists(client, "v_b_ai_usage"))) {
     plan.push("20260719_ai_usage.sql");
   }

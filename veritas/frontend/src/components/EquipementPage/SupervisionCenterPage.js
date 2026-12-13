@@ -17,6 +17,8 @@ import {
 } from "./supervisionQueueUtils";
 import { interpolate } from "../../i18n/translate";
 import SupervisionOpsQueue from "./SupervisionOpsQueue";
+import SupervisionTvView from "./SupervisionTvView";
+import SupervisionPriorityBanner, { useActiveClientPriorities } from "./SupervisionPriorityBanner";
 import SupervisionMaintenanceSidebar from "./SupervisionMaintenanceSidebar";
 import SupervisionPauseModal from "./SupervisionPauseModal";
 import { SupervisionHistoryTab } from "./SupervisionWorkflowTabs";
@@ -124,6 +126,9 @@ export default function MonitoringCenterPage({
   // Interventions et suites modifiées (flux temps réel) : les vues concernées se rechargent.
   const [workflowRefreshKey, setWorkflowRefreshKey] = useState(0);
   const [exclusions, setExclusions] = useState([]);
+  // Période de priorité modifiée sur une fiche entreprise (reçue en direct) : bandeau à jour.
+  const [priorityRefreshKey, setPriorityRefreshKey] = useState(0);
+  const activePriorities = useActiveClientPriorities(priorityRefreshKey);
   const [mutedClients, setMutedClients] = useState([]);
   const [maintenanceItem, setMaintenanceItem] = useState(null);
   const [triageModalBusy, setTriageModalBusy] = useState(false);
@@ -445,6 +450,12 @@ export default function MonitoringCenterPage({
         if (payload?.type === "client_mute") {
           loadActiveAlerts();
           loadExclusions();
+          return;
+        }
+        // Période de priorité posée ou retirée : tri, badges et bandeau suivent.
+        if (payload?.type === "client_priority") {
+          loadActiveAlerts();
+          setPriorityRefreshKey((key) => key + 1);
           return;
         }
         if (payload?.type === "intervention" || payload?.type === "followup") {
@@ -787,6 +798,8 @@ export default function MonitoringCenterPage({
     [visibleQueue, selectedItemId],
   );
   const sidePanel = selectedItem ? "detail" : maintenanceOpen ? "maintenance" : null;
+  const [tvMode, setTvMode] = useState(false);
+  const exitTvMode = useCallback(() => setTvMode(false), []);
   const detailHandlers = {
     onAck: canActOnAlerts ? handleAckAlert : undefined,
     onOpenTicket: (item) => handleOpenLinkedTicket(item),
@@ -916,6 +929,21 @@ export default function MonitoringCenterPage({
         </SmartTooltip>
       ) : null}
 
+      <SmartTooltip content={n2.tv?.openHint || n2.tv?.open}>
+        <button
+          type="button"
+          className={`${kit.btnSquare} ${kit.btnSquareSecondary}`}
+          onClick={() => {
+            setSelectedItemId(null);
+            setMaintenanceOpen(false);
+            setTvMode(true);
+          }}
+          aria-label={n2.tv?.open || "Mode TV"}
+        >
+          <Icon icon="mdi:television" aria-hidden />
+        </button>
+      </SmartTooltip>
+
       <SmartTooltip
         content={
           soundEnabled && soundBlocked
@@ -986,6 +1014,44 @@ export default function MonitoringCenterPage({
     </div>
   );
 
+  const tvNode = tvMode ? (
+    <SupervisionTvView
+      copy={n2.tv}
+      title={n2.tv?.title || pageCopy.pageTitle}
+      counts={severityCounts}
+      syncLabel={checkmkIntegrationEnabled && syncStatus ? syncLabel : ""}
+      syncLate={freshness.state === "late"}
+      empty={!filteredQueue.length}
+      items={filteredQueue}
+      ageUnits={n2.age}
+      localeTag={localeTag}
+      onExit={exitTvMode}
+      priorityBanner={
+        <SupervisionPriorityBanner
+          tv
+          priorities={activePriorities}
+          copy={n2.priority}
+          localeTag={localeTag}
+        />
+      }
+    >
+      <SupervisionOpsQueue
+        tvMode
+        items={filteredQueue}
+        selectionItems={visibleQueue}
+        kpi={severityCounts}
+        severityFilter={opsSeverityFilter}
+        view={triageView}
+        currentUserId={currentUserId}
+        n2={n2}
+        searchQuery={opsSearchQuery}
+        localeTag={localeTag}
+        copy={pageCopy.ops}
+        animateNewRows
+      />
+    </SupervisionTvView>
+  ) : null;
+
   // Premier chargement : la vraie page s'affiche, seules les lignes de la file sont en skeleton.
   const showBootLoader = loading && !queueLoadedRef.current;
   return (
@@ -996,6 +1062,7 @@ export default function MonitoringCenterPage({
             className={`${cyberStyles.mspContent} ${cyberStyles.mspContentList} ${layout.contentNoHero}`}
           >
             <h1 className={layout.srOnly}>{pageCopy.pageTitle}</h1>
+            {tvNode}
             <div
               className={`${layout.shell} ${layout.shellWide} ${layout.shellFull} ${styles.contentShell}`}
             >
@@ -1005,6 +1072,12 @@ export default function MonitoringCenterPage({
                   data-guide="supervision-ops"
                 >
                   <div className={`${cyberStyles.tabContent} ${styles.content}`}>
+                    <SupervisionPriorityBanner
+                      priorities={activePriorities}
+                      copy={n2.priority}
+                      localeTag={localeTag}
+                      onOpenClient={onNavigate ? handleOpenClient : undefined}
+                    />
                     <div
                       className={`${styles.opsSplit} ${!sidePanel ? styles.opsSplitCollapsed : ""}`}
                     >

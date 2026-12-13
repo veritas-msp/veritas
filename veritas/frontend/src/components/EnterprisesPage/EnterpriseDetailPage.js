@@ -4,6 +4,8 @@ import { useParams, useNavigate } from "react-router-dom";
 import { Icon, loadIcons } from "@iconify/react";
 import { toast } from "react-toastify";
 import useClientAlertMute from "./useClientAlertMute";
+import useClientPriority from "./useClientPriority";
+import ClientPriorityModal from "./ClientPriorityModal";
 import SupervisionMaintenanceModal from "../EquipementPage/SupervisionMaintenanceModal";
 import {
   updateClient,
@@ -708,6 +710,8 @@ export default function ClientDetailPage({ onNavigate, clientData }) {
   const clientMute = useClientAlertMute(client?.id || resolvedClientId);
   const [muteModalOpen, setMuteModalOpen] = useState(false);
   const canMuteClient = canEditClient || can("supervision.manage");
+  const clientPriority = useClientPriority(client?.id || resolvedClientId);
+  const [priorityModalOpen, setPriorityModalOpen] = useState(false);
   const [generatingReversibility, setGeneratingReversibility] = useState(false);
   const [deletingClient, setDeletingClient] = useState(false);
   const [deleteClientModalOpen, setDeleteClientModalOpen] = useState(false);
@@ -5060,6 +5064,33 @@ export default function ClientDetailPage({ onNavigate, clientData }) {
       toast.error(err?.message || muteCopy.toastError || "Erreur");
     }
   };
+  const priorityCopy = copy.priority || {};
+  const formatPriorityDate = (iso) => {
+    if (!iso) return "";
+    const [y, m, d] = String(iso).split("-").map(Number);
+    const date = new Date(y, (m || 1) - 1, d || 1);
+    return Number.isNaN(date.getTime())
+      ? iso
+      : date.toLocaleDateString(locale || undefined, { day: "2-digit", month: "2-digit" });
+  };
+  const handleSavePriority = async (payload) => {
+    try {
+      await clientPriority.save(payload);
+      setPriorityModalOpen(false);
+      toast.success(priorityCopy.toastSaved || "Période de priorité enregistrée");
+    } catch (err) {
+      toast.error(priorityCopy.errors?.[err?.message] || err?.message || "Erreur");
+    }
+  };
+  const handleClearPriority = async () => {
+    try {
+      await clientPriority.clear();
+      setPriorityModalOpen(false);
+      toast.success(priorityCopy.toastCleared || "Priorité retirée");
+    } catch (err) {
+      toast.error(err?.message || "Erreur");
+    }
+  };
   const handleConfirmMuteClient = async ({ exclusion }) => {
     try {
       await clientMute.mute({
@@ -5313,6 +5344,51 @@ export default function ClientDetailPage({ onNavigate, clientData }) {
                   >
                     <Icon icon="mdi:bell-ring-outline" width={14} height={14} aria-hidden />
                     {muteCopy.end || "Réactiver les alertes"}
+                  </button>
+                ) : null}
+              </div>
+            ) : null}
+            {clientPriority.active || clientPriority.upcoming ? (
+              <div
+                className={`${styles.priorityBanner} ${clientPriority.upcoming ? styles.priorityBannerUpcoming : ""}`}
+                role="status"
+              >
+                <Icon icon="mdi:flag-variant" width={16} height={16} aria-hidden />
+                <strong className={styles.priorityBannerTitle}>
+                  {clientPriority.active
+                    ? interpolate(priorityCopy.bannerActive || "Client prioritaire · {reason}", {
+                        reason: clientPriority.priority?.reason || "",
+                      })
+                    : interpolate(priorityCopy.bannerUpcoming || "Priorité prévue · {reason}", {
+                        reason: clientPriority.priority?.reason || "",
+                      })}
+                </strong>
+                <span className={styles.priorityBannerDates}>
+                  {interpolate(priorityCopy.range || "du {start} au {end}", {
+                    start: formatPriorityDate(clientPriority.priority?.startsOn),
+                    end: formatPriorityDate(clientPriority.priority?.endsOn),
+                  })}
+                </span>
+                {clientPriority.priority?.instructions ? (
+                  <span
+                    className={styles.priorityBannerInstructions}
+                    title={clientPriority.priority.instructions}
+                  >
+                    <span className={styles.priorityBannerLabel}>
+                      {priorityCopy.instructionsLabel || "Consigne"}
+                    </span>
+                    {clientPriority.priority.instructions}
+                  </span>
+                ) : null}
+                {canMuteClient ? (
+                  <button
+                    type="button"
+                    className={styles.priorityBannerEdit}
+                    onClick={() => setPriorityModalOpen(true)}
+                    disabled={clientPriority.busy}
+                  >
+                    <Icon icon="mdi:pencil-outline" width={14} height={14} aria-hidden />
+                    {priorityCopy.editShort || "Modifier"}
                   </button>
                 ) : null}
               </div>
@@ -6896,6 +6972,23 @@ export default function ClientDetailPage({ onNavigate, clientData }) {
                       }
                     />
                   ) : null}
+                  {canMuteClient && client?.id ? (
+                    <EnterpriseQuickActionButton
+                      actionId="priority"
+                      iconify={
+                        clientPriority.configured ? "mdi:flag-variant" : "mdi:flag-variant-outline"
+                      }
+                      className={`${styles.sidebarActionIconBtn} ${clientPriority.active ? styles.sidebarActionIconBtnActive : ""}`}
+                      onClick={() => setPriorityModalOpen(true)}
+                      disabled={clientPriority.busy}
+                      aria-pressed={clientPriority.active}
+                      aria-label={
+                        clientPriority.configured
+                          ? priorityCopy.edit || "Modifier la période de priorité"
+                          : priorityCopy.start || "Définir une période de priorité"
+                      }
+                    />
+                  ) : null}
                   {canReversibility ? (
                     <EnterpriseQuickActionButton
                       actionId="export"
@@ -7895,6 +7988,15 @@ export default function ClientDetailPage({ onNavigate, clientData }) {
         </div>
       </div>
 
+      <ClientPriorityModal
+        open={priorityModalOpen}
+        copy={priorityCopy.modal || {}}
+        priority={clientPriority.priority}
+        busy={clientPriority.busy}
+        onSave={handleSavePriority}
+        onClear={handleClearPriority}
+        onClose={() => setPriorityModalOpen(false)}
+      />
       <SupervisionMaintenanceModal
         open={muteModalOpen}
         item={client?.id ? { id: `client-mute-${client.id}` } : null}

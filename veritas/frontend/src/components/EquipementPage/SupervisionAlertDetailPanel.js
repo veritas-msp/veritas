@@ -151,6 +151,18 @@ export default function SupervisionAlertDetailPanel({
       {deviceName || item.clientName ? (
         <p className={styles.where}>{[deviceName, item.clientName].filter(Boolean).join(" · ")}</p>
       ) : null}
+      {item.clientPriority ? (
+        <div className={styles.priority} role="note">
+          <Icon icon="mdi:flag-variant" aria-hidden />
+          <div>
+            <strong>
+              {n2.priority?.badge || "Prioritaire"}
+              {item.clientPriority.reason ? ` · ${item.clientPriority.reason}` : ""}
+            </strong>
+            {item.clientPriority.instructions ? <p>{item.clientPriority.instructions}</p> : null}
+          </div>
+        </div>
+      ) : null}
       {primary ? (
         <button
           type="button"

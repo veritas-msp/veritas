@@ -5,6 +5,18 @@
  */
 export const PATCH_NOTES = [
   {
+    version: "2.1.20",
+    date: "2026-12-13",
+    highlights: [
+      "Période de priorité client : sur la fiche entreprise (bouton drapeau), indiquez du … au …, un motif (« Vendanges ») et une consigne pour l’équipe. Pendant la période, un bandeau le rappelle en tête de fiche.",
+      "Centre de supervision : les alertes d’un client prioritaire passent en tête de file avec un badge « Prioritaire », la consigne s’affiche dans le détail de l’alerte et un bandeau liste les clients prioritaires du moment.",
+      "Chaque nouvelle alerte d’un client prioritaire est notifiée dans la cloche à toute l’équipe de supervision, avec la consigne : l’info ne dépend plus de qui était là le matin.",
+      "Mode TV : bouton télévision dans le centre de supervision. Plein écran, gros caractères, défilement automatique, l’écran reste allumé. Indicateurs « Maintenant » (à prendre, attente max, en cours) et « 24 dernières heures » (alertes, résolues, délais médians de prise en charge et de résolution), plus les clients prioritaires.",
+      "Alertes regroupées par équipement : quand un même matériel a plusieurs alertes, une seule ligne les résume (nombre, pire sévérité, intervenants) et se déplie au clic.",
+      "Correction : avec plusieurs fiches entreprise ouvertes sur un écran étroit, la barre d’onglets pouvait faire planter l’appli.",
+    ],
+  },
+  {
     version: "2.1.19",
     date: "2026-12-13",
     highlights: [

@@ -14,6 +14,13 @@ import {
   getClientMonitoringAlertPolicy,
   setClientMonitoringAlertSuspension,
 } from "../../utils/clientMonitoringAlerts.js";
+import {
+  clearClientPriority,
+  getClientPriority,
+  listActiveClientPriorities,
+  parsePriorityInput,
+  setClientPriority,
+} from "../../utils/clientPriority.js";
 import { requireAnyPermission } from "../../middleware/permissions.js";
 import { broadcastSupervisionAlertUpdate } from "../../utils/supervisionAlerts.js";
 import { refreshClientMonitoring } from "../../services/clientMonitoringRefresh.js";
@@ -118,6 +125,78 @@ router.put(
       res.status(500).json({
         error: "Server error",
       });
+    }
+  },
+);
+/** Le centre de supervision recharge ses alertes : tri, badge et bandeau suivent aussitôt. */
+function announceClientPriority(clientId) {
+  broadcastSupervisionAlertUpdate({
+    type: "client_priority",
+    clientId,
+    at: new Date().toISOString(),
+  });
+}
+/** Clients en période de priorité aujourd'hui (bandeau du centre et du mode TV). */
+router.get(
+  "/client-priorities/active",
+  verifyJWT,
+  requireAnyPermission("supervision.view", "supervision.manage"),
+  async (_req, res) => {
+    try {
+      res.json({ priorities: await listActiveClientPriorities() });
+    } catch (err) {
+      console.error("[equipment-monitoring-alerts] GET client-priorities/active:", err.message);
+      res.status(500).json({ error: "Server error" });
+    }
+  },
+);
+router.get("/client-priority/:clientId", verifyJWT, async (req, res) => {
+  try {
+    const clientId = Number(req.params.clientId);
+    if (!clientId) return res.status(400).json({ error: "clientId required" });
+    const priority = await getClientPriority(clientId);
+    if (!priority) return res.status(404).json({ error: "Client not found" });
+    res.json({ priority });
+  } catch (err) {
+    console.error("[equipment-monitoring-alerts] GET client-priority:", err.message);
+    res.status(500).json({ error: "Server error" });
+  }
+});
+router.put(
+  "/client-priority/:clientId",
+  verifyJWT,
+  requireAnyPermission("supervision.manage", "clients.edit"),
+  async (req, res) => {
+    try {
+      const clientId = Number(req.params.clientId);
+      if (!clientId) return res.status(400).json({ error: "clientId required" });
+      const parsed = parsePriorityInput(req.body || {});
+      if (parsed.error) return res.status(400).json({ error: parsed.error });
+      const priority = await setClientPriority(clientId, parsed.value, req.user?.id);
+      if (!priority) return res.status(404).json({ error: "Client not found" });
+      announceClientPriority(clientId);
+      res.json({ priority });
+    } catch (err) {
+      console.error("[equipment-monitoring-alerts] PUT client-priority:", err.message);
+      res.status(500).json({ error: "Server error" });
+    }
+  },
+);
+router.delete(
+  "/client-priority/:clientId",
+  verifyJWT,
+  requireAnyPermission("supervision.manage", "clients.edit"),
+  async (req, res) => {
+    try {
+      const clientId = Number(req.params.clientId);
+      if (!clientId) return res.status(400).json({ error: "clientId required" });
+      const priority = await clearClientPriority(clientId, req.user?.id);
+      if (!priority) return res.status(404).json({ error: "Client not found" });
+      announceClientPriority(clientId);
+      res.json({ priority });
+    } catch (err) {
+      console.error("[equipment-monitoring-alerts] DELETE client-priority:", err.message);
+      res.status(500).json({ error: "Server error" });
     }
   },
 );

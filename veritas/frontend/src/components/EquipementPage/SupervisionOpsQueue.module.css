@@ -1908,6 +1908,54 @@
   opacity: 0.7;
 }
 
+/* Équipement à plusieurs alertes : une ligne, dépliable. */
+.groupDevice {
+  font-size: 0.86rem;
+  font-weight: 700;
+}
+
+.groupCount {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.05rem 0.45rem;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--msp-accent, #2b5fab) 16%, transparent);
+  color: var(--msp-accent-strong, var(--msp-accent, #2b5fab));
+  font-size: 0.68rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.groupToggle :global(svg) {
+  transition: transform 0.2s ease;
+}
+
+.groupRowOpen .groupToggle :global(svg) {
+  transform: rotate(180deg);
+}
+
+/* Alertes d'un équipement déplié : en retrait, reliées par un filet. */
+.rowInGroup > td {
+  background: color-mix(in srgb, var(--msp-surface-2, #f4f7fb) 55%, transparent);
+}
+
+.rowInGroup > td.alertCell {
+  padding-left: 1.1rem;
+  box-shadow: inset 2px 0 0 color-mix(in srgb, var(--msp-accent, #2b5fab) 45%, transparent);
+}
+
+.rowInGroup .sevTile {
+  width: 1.45rem;
+  height: 1.45rem;
+  font-size: 0.9rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .groupToggle :global(svg) {
+    transition: none;
+  }
+}
+
 /* Tuile de sévérité : icône seule, la couleur suffit (libellé en infobulle). */
 .sevTile {
   display: inline-grid;
@@ -2216,4 +2264,93 @@
 
 .followWaiting {
   color: var(--sev-warning);
+}
+
+/* ---- Mode TV : lisible à quelques mètres ---- */
+.tvMode {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.tvMode .table thead th {
+  font-size: 0.85rem;
+}
+
+.tvMode .colSeverity {
+  width: 4rem;
+}
+
+.tvMode .colTrend {
+  width: 13rem;
+}
+
+.tvMode .colWhen {
+  width: 7rem;
+}
+
+.tvMode .colOwner {
+  width: 11rem;
+}
+
+.tvMode .table tbody td {
+  padding-top: 0.85rem;
+  padding-bottom: 0.85rem;
+}
+
+.tvMode .sevTile {
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 11px;
+  font-size: 1.5rem;
+}
+
+.tvMode .rowTitle,
+.tvMode .groupDevice {
+  font-size: 1.3rem;
+}
+
+.tvMode .alertDetail {
+  font-size: 1.08rem;
+}
+
+.tvMode .alertWhere {
+  font-size: 0.98rem;
+}
+
+.tvMode .groupCount {
+  font-size: 0.85rem;
+}
+
+.tvMode .whenCell,
+.tvMode .whenCell time,
+.tvMode .ownerName {
+  font-size: 1.1rem;
+}
+
+/* Rien à cliquer sur un écran mural : pas de survol, pas de main. */
+.tvMode .dataRowClickable {
+  cursor: default;
+}
+
+/* Client en période de priorité (vendanges…) : se voit d'un coup d'œil dans la file. */
+.priorityBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  max-width: 16rem;
+  padding: 0.08rem 0.45rem;
+  border-radius: 6px;
+  background: color-mix(in srgb, light-dark(#b42343, #f28b9b) 15%, transparent);
+  color: light-dark(#b42343, #f28b9b);
+  font-size: 0.7rem;
+  font-weight: 750;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  flex-shrink: 0;
+}
+
+.tvMode .priorityBadge {
+  font-size: 0.9rem;
+  max-width: 22rem;
 }

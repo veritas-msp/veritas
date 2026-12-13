@@ -99,3 +99,39 @@ export async function updateClientAlertPolicy(clientId, payload) {
   );
   return handleResponse(response);
 }
+/** Période de priorité d'une entreprise (ex. vendanges) : dates, motif et consigne. */
+export async function fetchClientPriority(clientId, { signal } = {}) {
+  const response = await fetch(
+    `${API_BASE_URL}/equipment-monitoring-alerts/client-priority/${encodeURIComponent(clientId)}`,
+    { credentials: "include", headers: { "Content-Type": "application/json" }, signal },
+  );
+  return handleResponse(response);
+}
+export async function saveClientPriority(clientId, payload) {
+  const response = await fetch(
+    `${API_BASE_URL}/equipment-monitoring-alerts/client-priority/${encodeURIComponent(clientId)}`,
+    {
+      method: "PUT",
+      credentials: "include",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    },
+  );
+  return handleResponse(response);
+}
+export async function clearClientPriority(clientId) {
+  const response = await fetch(
+    `${API_BASE_URL}/equipment-monitoring-alerts/client-priority/${encodeURIComponent(clientId)}`,
+    { method: "DELETE", credentials: "include", headers: { "Content-Type": "application/json" } },
+  );
+  return handleResponse(response);
+}
+/** Entreprises en période de priorité aujourd'hui. */
+export async function fetchActiveClientPriorities({ signal } = {}) {
+  const response = await fetch(
+    `${API_BASE_URL}/equipment-monitoring-alerts/client-priorities/active`,
+    { credentials: "include", headers: { "Content-Type": "application/json" }, signal },
+  );
+  const data = await handleResponse(response);
+  return Array.isArray(data?.priorities) ? data.priorities : [];
+}

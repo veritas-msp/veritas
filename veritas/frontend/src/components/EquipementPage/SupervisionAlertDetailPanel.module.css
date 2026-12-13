@@ -404,3 +404,33 @@
     animation: none !important;
   }
 }
+
+/* Client en période de priorité : motif et consigne, juste sous le titre. */
+.priority {
+  display: flex;
+  gap: 0.55rem;
+  align-items: flex-start;
+  margin: 0.2rem 0 0.4rem;
+  padding: 0.6rem 0.75rem;
+  border-radius: 10px;
+  border: 1px solid color-mix(in srgb, light-dark(#b42343, #f28b9b) 35%, transparent);
+  background: color-mix(in srgb, light-dark(#b42343, #f28b9b) 10%, transparent);
+  font-size: 0.85rem;
+  line-height: 1.35;
+}
+
+.priority > svg {
+  flex-shrink: 0;
+  margin-top: 0.1rem;
+  font-size: 1.05rem;
+  color: light-dark(#b42343, #f28b9b);
+}
+
+.priority strong {
+  color: light-dark(#b42343, #f28b9b);
+}
+
+.priority p {
+  margin: 0.2rem 0 0;
+  white-space: pre-wrap;
+}

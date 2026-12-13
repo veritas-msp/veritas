@@ -204,6 +204,11 @@ export default function NotificationBell({
       await markRead(notification.id);
     }
     setOpen(false);
+    // Alerte d'un client prioritaire : direction le centre de supervision.
+    if (notification?.type === "supervision_priority_alert" && onNavigate) {
+      onNavigate("Hardware", {});
+      return;
+    }
     if (notification?.ticketId && onNavigate) {
       let family = String(notification.payload?.ticketFamily || "").toLowerCase();
       let ticketNumber =

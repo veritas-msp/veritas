@@ -184,6 +184,8 @@ export function buildQueueItemsFromSupervisionAlerts(alerts = [], labels = {}) {
         pluginOutput: alert?.meta?.pluginOutput || null,
         ticketSubject: [equipmentName, title].filter(Boolean).join(" — "),
         priority: SEVERITY_RANK[severity] ?? 9,
+        // Client en période de priorité (vendanges…) : motif, consigne, date de fin.
+        clientPriority: alert.clientPriority || null,
         alertAt: raisedAt,
         notifiedAt: raisedAt,
         sortTime: Number.isFinite(raisedMs) ? raisedMs : null,
@@ -236,14 +238,20 @@ export function buildQueueItemsFromSupervisionAlerts(alerts = [], labels = {}) {
     const prev = rootSortMeta.get(key);
     const sev = SEVERITY_RANK[item.severity] ?? 9;
     const time = item.sortTime ?? Number.POSITIVE_INFINITY;
-    if (!prev || sev < prev.sev || (sev === prev.sev && time < prev.time)) {
-      rootSortMeta.set(key, { sev, time, priority: item.priority ?? 9 });
+    const boost = item.clientPriority ? 0 : 1;
+    if (
+      !prev ||
+      boost < prev.boost ||
+      (boost === prev.boost && (sev < prev.sev || (sev === prev.sev && time < prev.time)))
+    ) {
+      rootSortMeta.set(key, { boost, sev, time, priority: item.priority ?? 9 });
     }
   }
   for (const item of items) {
     const key = mergeRootKey(item);
     if (rootSortMeta.has(key)) continue;
     rootSortMeta.set(key, {
+      boost: item.clientPriority ? 0 : 1,
       sev: SEVERITY_RANK[item.severity] ?? 9,
       time: item.sortTime ?? Number.POSITIVE_INFINITY,
       priority: item.priority ?? 9,
@@ -253,8 +261,11 @@ export function buildQueueItemsFromSupervisionAlerts(alerts = [], labels = {}) {
   return items.sort((a, b) => {
     const ka = mergeRootKey(a);
     const kb = mergeRootKey(b);
-    const ra = rootSortMeta.get(ka) || { sev: 9, time: Number.POSITIVE_INFINITY, priority: 9 };
-    const rb = rootSortMeta.get(kb) || { sev: 9, time: Number.POSITIVE_INFINITY, priority: 9 };
+    const fallback = { boost: 1, sev: 9, time: Number.POSITIVE_INFINITY, priority: 9 };
+    const ra = rootSortMeta.get(ka) || fallback;
+    const rb = rootSortMeta.get(kb) || fallback;
+    // Clients en période de priorité d'abord, puis sévérité, puis ancienneté.
+    if (ra.boost !== rb.boost) return ra.boost - rb.boost;
     if (ra.sev !== rb.sev) return ra.sev - rb.sev;
     if (ra.time !== rb.time) return ra.time - rb.time;
     if (ka !== kb) return ka.localeCompare(kb);
