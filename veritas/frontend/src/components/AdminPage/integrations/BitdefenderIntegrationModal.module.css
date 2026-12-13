@@ -133,31 +133,6 @@
   word-break: break-all;
 }
 
-.guideTip {
-  display: flex;
-  align-items: flex-start;
-  gap: 0.65rem;
-  margin-top: 1.25rem;
-  padding: 0.85rem 1rem;
-  border-radius: 10px;
-  border: 1px solid color-mix(in srgb, var(--msp-accent) 15%, transparent);
-  background: color-mix(in srgb, var(--msp-accent) 5%, transparent);
-  font-size: 0.8125rem;
-  color: var(--msp-muted, #5c6b82);
-  line-height: 1.45;
-}
-
-.guideTip p {
-  margin: 0;
-}
-
-.guideTipIcon {
-  font-size: 1.15rem;
-  color: var(--msp-accent, #2b5fab);
-  flex-shrink: 0;
-  margin-top: 0.05rem;
-}
-
 .testResultShell {
   width: min(840px, 100%);
   max-height: min(88vh, 760px);

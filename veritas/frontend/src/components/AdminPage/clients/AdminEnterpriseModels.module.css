@@ -217,12 +217,6 @@
   background: var(--msp-surface-3);
 }
 
-.actionPlaceholder {
-  display: inline-block;
-  width: 32px;
-  height: 32px;
-}
-
 .muted {
   color: var(--msp-muted-light);
   font-size: 0.8rem;

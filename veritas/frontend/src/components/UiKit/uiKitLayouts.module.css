@@ -22,15 +22,6 @@
   }
 }
 
-@keyframes uikitFinderSecReveal {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
-}
-
 @keyframes uikitSearchFocusIn {
   0% {
     box-shadow:
@@ -49,36 +40,9 @@
   }
 }
 
-@keyframes uikitFadeSlideIn {
-  from {
-    opacity: 0;
-    transform: translateY(6px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
 /* Fade contenu au changement de section / vue */
-.contentFadeUp {
-  animation: uikitFadeSlideIn var(--msp-duration) var(--msp-ease) both;
-}
 
 /* —— Finder layout —— */
-.finderLayout {
-  display: grid;
-  grid-template-columns: minmax(13.5rem, 15rem) minmax(0, 1fr);
-  gap: 0;
-  flex: 1 1 auto;
-  min-height: 0;
-  height: 100%;
-  overflow: hidden;
-  border: 1px solid var(--msp-border-light);
-  border-radius: var(--msp-radius);
-  background: var(--msp-surface);
-  box-shadow: none;
-}
 
 .finderSidebar {
   display: flex;
@@ -103,29 +67,6 @@
 }
 
 /* Groupes de sections (modales longues) : titre + séparateur */
-.finderNavGroup {
-  display: flex;
-  flex-direction: column;
-  gap: 0.2rem;
-  min-width: 0;
-}
-
-.finderNavGroup + .finderNavGroup {
-  margin-top: 0.4rem;
-  padding-top: 0.5rem;
-  border-top: 1px solid var(--msp-border-light);
-}
-
-.finderNavGroupTitle {
-  margin: 0 0 0.1rem;
-  padding: 0 0.7rem;
-  font-size: 0.62rem;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--msp-muted);
-  line-height: 1.3;
-}
 
 .finderNavIndicator {
   position: absolute;
@@ -150,12 +91,6 @@
 }
 
 /* Secondaire : même largeur que le hover des items */
-.finderSecNavAnimated > .finderNavIndicator,
-.finderSecondaryAnimated > .finderNavIndicator {
-  left: 0;
-  right: 0;
-  border-radius: var(--finder-nav-radius, 8px);
-}
 
 .finderPrimaryAnimated .finderItemActive,
 .finderPrimaryAnimated .finderItemActive:hover {
@@ -232,302 +167,7 @@
   animation: uikitNavLabelIn var(--msp-duration-fast) var(--msp-ease) both;
 }
 
-.finderSecondaryShell {
-  --finder-nav-min-h: 2.35rem;
-  --finder-nav-pad-y: 0.5rem;
-  --finder-nav-pad-x: 0.7rem;
-  --finder-nav-radius: 8px;
-  --finder-nav-gap: 0.55rem;
-  --finder-nav-icon: 1.1rem;
-  --finder-nav-label: 0.82rem;
-  --finder-nav-label-weight: 500;
-  --finder-nav-list-gap: 0.2rem;
-  --finder-nav-shell-pad-x: 0.55rem;
-  --fade-surface: color-mix(in srgb, var(--msp-surface-2) 88%, var(--msp-surface));
-  --fade-radius: 0;
-  flex: 1 1 auto;
-  min-height: 0;
-  border-top: 1px solid var(--msp-border-light);
-}
-
-.finderSecondary {
-  position: relative;
-  padding: 0.65rem var(--finder-nav-shell-pad-x, 0.55rem) 1.35rem;
-  display: flex;
-  flex-direction: column;
-  gap: var(--finder-nav-list-gap, 0.2rem);
-}
-
-.finderSecTitle {
-  margin: 0 0 0.55rem;
-  padding: 0 var(--finder-nav-pad-x, 0.5rem);
-  font-size: 0.65rem;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--msp-muted);
-  box-sizing: border-box;
-}
-
-.finderSecTitleRow {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.35rem;
-  margin: 0 0 0.55rem;
-  padding: 0 var(--finder-nav-pad-x, 0.5rem);
-  box-sizing: border-box;
-}
-
-.finderSecTitleRow .finderSecTitle {
-  margin: 0;
-  padding: 0;
-  min-width: 0;
-}
-
-.finderSecNav {
-  display: flex;
-  flex-direction: column;
-  gap: var(--finder-nav-list-gap, 0.12rem);
-}
-
-.finderSecondaryShellHidden {
-  display: none !important;
-}
-
-.finderSecReveal {
-  opacity: 0;
-}
-
-.finderSecRevealActive {
-  /* Opacity seule : un translate GPU laissait le texte flou (Windows / sous-pixels) */
-  animation: uikitFinderSecReveal var(--msp-duration-slow, 320ms)
-    var(--msp-ease, cubic-bezier(0.22, 1, 0.36, 1)) both;
-}
-
-.finderSecPanel {
-  min-width: 0;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .finderSecReveal {
-    opacity: 1;
-  }
-
-  .finderSecRevealActive {
-    animation: none;
-  }
-}
-
-.finderSecondaryAnimated {
-  position: relative;
-}
-
-.finderSecondaryAnimated .finderSecItemActive,
-.finderSecondaryAnimated .finderSecItemActive:hover:not(:disabled) {
-  background: transparent;
-}
-
-.finderSecNavAnimated {
-  position: relative;
-}
-
-.finderSecNavAnimated .finderSecItemActive,
-.finderSecNavAnimated .finderSecItemActive:hover:not(:disabled) {
-  background: transparent;
-}
-
-.finderSecGroup {
-  display: flex;
-  flex-direction: column;
-  gap: var(--finder-nav-list-gap, 0.12rem);
-  min-width: 0;
-}
-
-.finderSecGroup + .finderSecGroup {
-  margin-top: 0.55rem;
-}
-
-.finderSecGroupTitle {
-  margin: 0;
-  padding: 0.15rem var(--finder-nav-pad-x, 0.5rem) 0.05rem;
-  font-size: 0.62rem;
-  font-weight: 700;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-  color: var(--msp-muted-light);
-}
-
-.finderSecItem {
-  appearance: none;
-  position: relative;
-  z-index: 1;
-  display: flex;
-  align-items: center;
-  gap: var(--finder-nav-gap, 0.55rem);
-  width: 100%;
-  margin: 0;
-  padding: var(--finder-nav-pad-y, 0.5rem) var(--finder-nav-pad-x, 0.7rem);
-  min-height: var(--finder-nav-min-h, 2.35rem);
-  border: 1px solid transparent;
-  border-radius: var(--finder-nav-radius, 8px);
-  background: transparent;
-  color: var(--msp-muted);
-  font: inherit;
-  font-size: var(--finder-nav-label, 0.82rem);
-  font-weight: var(--finder-nav-label-weight, 500);
-  text-align: left;
-  cursor: pointer;
-  box-sizing: border-box;
-  transition:
-    background var(--msp-duration-fast) var(--msp-ease),
-    color var(--msp-duration-fast) var(--msp-ease);
-}
-
-.finderSecItem:hover:not(:disabled) {
-  background: color-mix(in srgb, var(--msp-surface) 80%, transparent);
-  color: var(--msp-text);
-}
-
-.finderSecItemActive,
-.finderSecItemActive:hover:not(:disabled) {
-  background: var(--msp-accent-soft);
-  color: var(--msp-accent);
-}
-
-.finderSecItemIcon {
-  font-size: var(--finder-nav-icon, 1.1rem);
-  width: var(--finder-nav-icon, 1.1rem);
-  height: var(--finder-nav-icon, 1.1rem);
-  display: block;
-  flex-shrink: 0;
-  opacity: 0.85;
-  transition:
-    color var(--msp-duration-fast) var(--msp-ease),
-    opacity var(--msp-duration-fast) var(--msp-ease),
-    transform var(--msp-duration) var(--msp-ease-spring);
-}
-
-.finderSecItemActive .finderSecItemIcon {
-  opacity: 1;
-  color: var(--msp-accent);
-}
-
-.finderSecItemLabel {
-  flex: 1 1 auto;
-  min-width: 0;
-  line-height: 1.3;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.finderSecMeta {
-  display: inline-flex;
-  flex: 0 0 auto;
-  align-items: center;
-  gap: 0.35rem;
-  margin-left: auto;
-}
-
-.finderSecCount {
-  box-sizing: border-box;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 1.25rem;
-  height: 1.25rem;
-  min-width: 1.25rem;
-  padding: 0;
-  aspect-ratio: 1;
-  border-radius: 5px;
-  font-size: 0.6rem;
-  font-weight: 650;
-  font-variant-numeric: tabular-nums;
-  line-height: 1;
-  background: color-mix(in srgb, currentColor 12%, transparent);
-  color: inherit;
-  opacity: 0.9;
-}
-
-.finderSecItemActive .finderSecCount {
-  background: color-mix(in srgb, var(--msp-accent) 16%, transparent);
-  opacity: 1;
-}
-
-.finderSecSoon {
-  font-size: 0.62rem;
-  font-weight: 650;
-  letter-spacing: 0.02em;
-  color: var(--msp-muted-light);
-  white-space: nowrap;
-}
-
-.finderSecItemDimmed,
-.finderSecItemDimmed:hover {
-  cursor: not-allowed;
-  color: var(--msp-muted-light);
-  background: transparent;
-  border-color: transparent;
-  opacity: 0.55;
-  filter: grayscale(0.25);
-}
-
-.finderSecItemDimmed .finderSecItemIcon,
-.finderSecItemDimmed .finderSecItemLabel,
-.finderSecItemDimmed .finderSecCount {
-  color: var(--msp-muted-light);
-}
-
-.finderContent {
-  min-width: 0;
-  min-height: 0;
-  height: 100%;
-  overflow: hidden;
-  display: flex;
-  flex-direction: column;
-  background: var(--msp-surface);
-}
-
-.finderTypeNavHost {
-  display: flex;
-  flex-direction: column;
-  min-height: 0;
-  min-width: 0;
-}
-
-.finderTypeNavHost > * {
-  width: 100%;
-  min-width: 0;
-}
-
-.finderVaultAddBtn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 1.5rem;
-  height: 1.5rem;
-  padding: 0;
-  border: 0;
-  border-radius: 999px;
-  background: transparent;
-  color: var(--msp-accent);
-  cursor: pointer;
-  flex-shrink: 0;
-}
-
-.finderVaultAddBtn:hover {
-  background: var(--msp-accent-soft);
-}
-
 /* —— Toolbar recherche —— */
-.inputsToolbar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.55rem;
-  width: 100%;
-}
 
 .searchBox {
   display: flex;
@@ -550,12 +190,6 @@
     box-shadow var(--msp-duration) var(--msp-ease),
     transform var(--msp-duration) var(--msp-ease-spring),
     background var(--msp-duration) var(--msp-ease);
-}
-
-.searchBoxFluid {
-  width: 100%;
-  max-width: none;
-  min-width: 0;
 }
 
 .searchBox:hover {
@@ -642,15 +276,6 @@
   background: var(--msp-accent-soft);
 }
 
-.searchActions {
-  display: flex;
-  align-items: center;
-  gap: 0.45rem;
-  flex: 1 1 auto;
-  min-width: 0;
-  justify-content: flex-end;
-}
-
 /* —— Boutons carrés toolbar —— */
 .btnSquare {
   display: inline-flex;
@@ -713,110 +338,6 @@
 }
 
 /* —— Pagination —— */
-.pagination {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  padding: 0.15rem 0.15rem 0;
-  flex-shrink: 0;
-  flex-wrap: nowrap;
-  overflow-x: auto;
-  background: transparent;
-  border: none;
-  scrollbar-width: thin;
-  scrollbar-color: var(--msp-scrollbar-thumb) var(--msp-scrollbar-track);
-}
-
-.paginationLeft,
-.paginationRight {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  flex-shrink: 0;
-}
-
-.paginationLabel,
-.paginationInfo {
-  font-size: 0.8125rem;
-  color: var(--msp-muted);
-  white-space: nowrap;
-}
-
-.paginationSelect {
-  flex-shrink: 0;
-  height: var(--msp-btn-h);
-  max-width: 240px;
-  padding: 0 1.4rem 0 0.55rem;
-  border: 1px solid var(--msp-border);
-  border-radius: var(--msp-radius-btn);
-  background: var(--msp-surface);
-  color: var(--msp-muted);
-  font-size: 0.8125rem;
-  font-family: inherit;
-  font-weight: 650;
-  cursor: pointer;
-  transition:
-    border-color var(--msp-duration-fast) var(--msp-ease),
-    background var(--msp-duration-fast) var(--msp-ease),
-    color var(--msp-duration-fast) var(--msp-ease);
-}
-
-.paginationSelect:hover {
-  border-color: color-mix(in srgb, var(--msp-accent) 45%, var(--msp-border));
-  color: var(--msp-accent);
-  background: var(--msp-accent-soft);
-}
-
-.paginationSelect:focus {
-  outline: none;
-  border-color: var(--msp-accent);
-  box-shadow: 0 0 0 3px var(--msp-accent-soft);
-}
-
-.pageBtn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: var(--msp-btn-square);
-  height: var(--msp-btn-square);
-  min-width: var(--msp-btn-square);
-  min-height: var(--msp-btn-square);
-  padding: 0;
-  border: 1px solid var(--msp-border);
-  border-radius: var(--msp-radius-btn);
-  background: var(--msp-surface);
-  color: var(--msp-muted);
-  font-size: 0.95rem;
-  line-height: 0;
-  cursor: pointer;
-  flex-shrink: 0;
-  transition:
-    background var(--msp-duration-fast) var(--msp-ease),
-    border-color var(--msp-duration-fast) var(--msp-ease),
-    color var(--msp-duration-fast) var(--msp-ease),
-    transform var(--msp-duration-fast) var(--msp-ease-spring);
-}
-
-.pageBtn:hover:not(:disabled) {
-  border-color: color-mix(in srgb, var(--msp-accent) 45%, var(--msp-border));
-  color: var(--msp-accent);
-  background: var(--msp-accent-soft);
-}
-
-.pageBtn:active:not(:disabled) {
-  transform: scale(0.9);
-}
-
-.pageBtn:disabled {
-  opacity: 0.45;
-  cursor: not-allowed;
-}
-
-.pageBtn:focus-visible {
-  outline: 2px solid var(--msp-accent);
-  outline-offset: 2px;
-}
 
 /* —— Finder riche + pages réglages (Mon compte, etc.) —— */
 .finderItemStack {
@@ -850,128 +371,15 @@
   white-space: normal;
 }
 
-.settingsGrid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 1.35rem 1.5rem;
-  align-items: start;
-}
-
 /* Blocs plats dans la carte globale — pas de cartes imbriquées */
-.settingsGrid > section {
-  height: auto;
-  background: transparent;
-  border: none;
-  border-radius: 0;
-  box-shadow: none;
-  overflow: visible;
-  animation: settingsBlockIn var(--msp-duration, 240ms)
-    var(--msp-ease, cubic-bezier(0.22, 1, 0.36, 1)) both;
-}
-
-.settingsGrid > section:nth-child(1) {
-  animation-delay: 0ms;
-}
-.settingsGrid > section:nth-child(2) {
-  animation-delay: 45ms;
-}
-.settingsGrid > section:nth-child(3) {
-  animation-delay: 90ms;
-}
-.settingsGrid > section:nth-child(4) {
-  animation-delay: 135ms;
-}
-.settingsGrid > section:nth-child(5) {
-  animation-delay: 180ms;
-}
-.settingsGrid > section:nth-child(n + 6) {
-  animation-delay: 210ms;
-}
-
-@keyframes settingsBlockIn {
-  from {
-    opacity: 0;
-    transform: translateY(8px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-.settingsPanelFull {
-  grid-column: 1 / -1;
-}
-
-@media (max-width: 900px) {
-  .settingsGrid {
-    grid-template-columns: 1fr;
-  }
-}
-
-.settingsPage {
-  display: flex;
-  flex-direction: column;
-  height: 100%;
-  min-height: 0;
-  overflow: hidden;
-  background: var(--msp-page-bg, #e6edf6);
-}
 
 /* Même inset que l’accueil (.pageLayout) / shell MSP */
-.settingsPageBody {
-  flex: 1;
-  min-height: 0;
-  padding: 1.25rem;
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
-  box-sizing: border-box;
-}
-
-.settingsAlertWrap {
-  padding: 1rem 1.25rem 0;
-}
 
 /* Pad contenu aligné sur le padding de la nav finder (colonne gauche) */
-.settingsContentPad {
-  padding: 0.7rem 0.85rem 0.85rem;
-  box-sizing: border-box;
-  min-height: 100%;
-  display: flex;
-  flex-direction: column;
-}
 
 /* Évite la scrollbar page (comme .mspPage / accueil) */
-:global(.contentWrapper) > .settingsPage {
-  overflow: hidden;
-  scrollbar-gutter: auto;
-}
-
-@media (max-width: 900px) {
-  .finderLayout.settingsFinder {
-    grid-template-columns: 1fr;
-    grid-template-rows: auto minmax(0, 1fr);
-  }
-
-  .settingsFinder .finderSidebar {
-    height: auto;
-    border-right: none;
-    border-bottom: 1px solid var(--msp-border-light);
-  }
-
-  .settingsFinder .finderItemDesc {
-    display: none;
-  }
-}
 
 /* Une seule carte globale — mêmes fonds que EnterpriseDetailPage (sidebar / contenu) */
-.settingsFinder {
-  grid-template-columns: minmax(15rem, 17.5rem) minmax(0, 1fr);
-  border-color: var(--msp-border-light);
-  background: var(--msp-surface);
-  box-shadow: none;
-}
 
 /* Colonne gauche : surface-2 (comme enterpriseFinderSidebar) */
 .settingsSidebar {
@@ -980,22 +388,6 @@
 }
 
 /* Zone droite : surface (comme enterpriseFinderContent) */
-.settingsFinder .finderContent {
-  background: var(--msp-surface, #fff);
-}
-
-.settingsScroll {
-  --fade-surface: var(--msp-surface, #fff);
-  --fade-radius: 0;
-  flex: 1 1 auto;
-  min-height: 0;
-}
-
-:global(html.dark) .settingsFinder,
-:global(body.dark) .settingsFinder {
-  border-color: var(--msp-border, #2a3a55);
-  background: var(--msp-surface, #1a2540);
-}
 
 :global(html.dark) .settingsSidebar,
 :global(body.dark) .settingsSidebar {
@@ -1003,41 +395,7 @@
   border-right-color: var(--msp-border, #2a3a55);
 }
 
-:global(html.dark) .settingsFinder .finderContent,
-:global(body.dark) .settingsFinder .finderContent {
-  background: var(--msp-surface, #1a2540);
-}
-
-:global(html.dark) .settingsScroll,
-:global(body.dark) .settingsScroll {
-  --fade-surface: var(--msp-surface, #1a2540);
-}
-
-:global(html.dark) .settingsGrid > section,
-:global(body.dark) .settingsGrid > section {
-  background: transparent;
-  border: none;
-  box-shadow: none;
-}
-
-.settingsHeroWrap {
-  flex-shrink: 0;
-  padding: 1.25rem 1.25rem 1rem;
-}
-
-.settingsHeroWrap :global(header) {
-  background: var(--msp-surface);
-  border-color: var(--msp-border-light);
-  color: var(--msp-text);
-}
-
-.settingsStateBody {
-  justify-content: center;
-}
-
 @media (prefers-reduced-motion: reduce) {
-  .contentFadeUp,
-  .settingsGrid > section,
   .finderItemActive .finderItemIcon,
   .finderItemActive .finderItemLabel,
   .finderNavIndicator,

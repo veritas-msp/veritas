@@ -157,13 +157,6 @@
   box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
 }
 
-.dropdownHeaderMain {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  min-width: 0;
-}
-
 .unreadPill {
   display: inline-flex;
   align-items: center;
@@ -180,15 +173,6 @@
   font-size: 0.95rem;
   font-weight: 700;
   color: var(--msp-text, #0f172a);
-}
-
-.markAllBtn {
-  border: none;
-  background: transparent;
-  color: var(--msp-primary, #2563eb);
-  font-size: 0.78rem;
-  font-weight: 600;
-  cursor: pointer;
 }
 
 .list {
@@ -253,20 +237,6 @@
 .loadMoreBtn:disabled {
   opacity: 0.6;
   cursor: wait;
-}
-
-.item {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 4px;
-  width: 100%;
-  padding: 12px 16px;
-  border: none;
-  border-bottom: 1px solid rgba(15, 23, 42, 0.05);
-  background: transparent;
-  text-align: left;
-  cursor: pointer;
 }
 
 .itemRow {
@@ -343,10 +313,6 @@
   to {
     transform: rotate(360deg);
   }
-}
-
-.item:last-child {
-  border-bottom: none;
 }
 
 .itemUnread {
@@ -494,10 +460,6 @@
 :global(.dark) .unreadPill {
   background: color-mix(in srgb, var(--msp-accent) 18%, transparent);
   color: color-mix(in srgb, var(--msp-accent) 55%, var(--msp-text));
-}
-
-:global(.dark) .item {
-  border-bottom-color: rgba(255, 255, 255, 0.06);
 }
 
 :global(.dark) .itemRow {

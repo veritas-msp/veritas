@@ -207,22 +207,6 @@
   line-height: 1.5;
 }
 
-.tabLink {
-  padding: 0;
-  border: none;
-  background: none;
-  color: var(--msp-accent);
-  font: inherit;
-  font-weight: 600;
-  cursor: pointer;
-  text-decoration: underline;
-  text-underline-offset: 2px;
-}
-
-.tabLink:hover {
-  color: var(--msp-text);
-}
-
 .settingsLayout {
   flex: 1;
   min-height: 0;
@@ -501,51 +485,13 @@
   color: var(--msp-text);
 }
 
-.clientSettingsActions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-top: 1rem;
-  padding-top: 1rem;
-  border-top: 1px solid var(--msp-border);
-}
-
-.tokensToolbar,
-.agentsToolbar {
+.tokensToolbar {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
   margin-bottom: 12px;
   flex-wrap: wrap;
-}
-
-.agentsToolbar {
-  justify-content: flex-start;
-}
-
-.agentsToolbarMain {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  flex: 1;
-  min-width: 0;
-  flex-wrap: wrap;
-}
-
-.agentsToolbarActions {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  flex-wrap: wrap;
-  margin-left: auto;
-}
-
-.agentsSearch {
-  flex: 1;
-  width: 100%;
-  max-width: 420px;
-  min-width: 200px;
 }
 
 .agentSelectCell {
@@ -587,26 +533,11 @@
   color: var(--msp-text, #0f1c2e);
 }
 
-.bulkUpdateSelect,
-.bulkUpdateWaveInput {
-  font: inherit;
-  font-weight: 500;
-  padding: 0.55rem 0.7rem;
-  border: 1px solid var(--msp-border, #dde3ed);
-  border-radius: 10px;
-  background: var(--msp-surface, #fff);
-  color: var(--msp-text, #0f1c2e);
-}
-
 .bulkUpdateWavePresets {
   display: flex;
   flex-wrap: wrap;
   gap: 0.4rem;
   align-items: center;
-}
-
-.bulkUpdateWaveInput {
-  width: 5rem;
 }
 
 .bulkUpdateSummary {
@@ -727,16 +658,6 @@
   display: inline-flex;
   align-items: center;
   gap: 4px;
-}
-
-.agentsTableLayout {
-  flex: 1;
-  min-height: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  padding: 8px 6px 16px;
-  box-sizing: border-box;
 }
 
 .metricsStoragePanels {
@@ -879,107 +800,6 @@
   }
 }
 
-.agentsCostInsights {
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-}
-
-.agentsCostToolbar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 10px;
-}
-
-.agentsCostToolbarLabel {
-  font-size: 0.78rem;
-  color: var(--msp-muted);
-}
-
-.agentsCostChips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-
-.costInsightChip {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 0.35rem 0.65rem;
-  border-radius: 999px;
-  border: 1px solid var(--msp-border);
-  background: var(--msp-surface-2);
-  color: var(--msp-text);
-  font-size: 0.78rem;
-  font-weight: 600;
-  cursor: help;
-  transition:
-    border-color 0.15s,
-    background 0.15s;
-}
-
-.costInsightChip:hover {
-  border-color: color-mix(in srgb, var(--msp-accent) 40%, var(--msp-border));
-  background: color-mix(in srgb, var(--msp-accent) 6%, var(--msp-surface-2));
-}
-
-.costInsightChipInfo {
-  font-size: 0.95rem;
-  color: var(--msp-muted);
-}
-
-.costTooltipShell {
-  max-width: min(520px, calc(100vw - 24px)) !important;
-  text-align: left !important;
-  padding: 0 !important;
-}
-
-.costTooltipBody {
-  padding: 12px 14px;
-  max-height: min(70vh, 420px);
-  overflow: auto;
-}
-
-.costTooltipTitle {
-  margin: 0 0 4px;
-  font-size: 0.82rem;
-  font-weight: 700;
-  color: var(--msp-text);
-}
-
-.costTooltipSubtitle {
-  margin: 0 0 10px;
-  font-size: 0.72rem;
-  line-height: 1.45;
-  color: var(--msp-muted);
-}
-
-.costTooltipTable {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 0.74rem;
-}
-
-.costTooltipTable th,
-.costTooltipTable td {
-  padding: 6px 8px;
-  border-bottom: 1px solid var(--msp-border);
-  vertical-align: top;
-  text-align: left;
-}
-
-.costTooltipTable th {
-  font-weight: 600;
-  color: var(--msp-muted);
-  background: var(--msp-surface-2);
-}
-
-.costTooltipTable tbody tr:last-child td {
-  border-bottom: none;
-}
-
 .costTooltipMetric {
   display: block;
   font-weight: 600;
@@ -1000,32 +820,11 @@
   color: var(--msp-accent);
 }
 
-.agentsStorageProjection {
-  border: 1px solid var(--msp-border);
-  border-radius: 12px;
-  background: var(--msp-surface-2);
-  padding: 12px 14px;
-}
-
 .agentsStorageProjectionHead {
   display: flex;
   align-items: flex-start;
   gap: 10px;
   margin-bottom: 10px;
-  color: var(--msp-muted);
-}
-
-.agentsStorageProjectionTitle {
-  margin: 0 0 4px;
-  font-size: 0.82rem;
-  font-weight: 700;
-  color: var(--msp-text);
-}
-
-.agentsStorageProjectionHint {
-  margin: 0;
-  font-size: 0.72rem;
-  line-height: 1.45;
   color: var(--msp-muted);
 }
 
@@ -1073,13 +872,6 @@
   font-size: 0.68rem;
   line-height: 1.45;
   color: var(--msp-muted-light);
-}
-
-@media (max-width: 720px) {
-  .agentsCostToolbar {
-    flex-direction: column;
-    align-items: flex-start;
-  }
 }
 
 .consumptionsLayout {
@@ -1444,20 +1236,6 @@
   display: flex;
   flex-direction: column;
   gap: 8px;
-}
-
-.fleetProgressHead {
-  display: flex;
-  justify-content: space-between;
-  gap: 10px;
-  flex-wrap: wrap;
-  font-size: 0.78rem;
-  color: var(--msp-muted);
-}
-
-.fleetProgressHead strong {
-  color: var(--msp-accent);
-  font-weight: 700;
 }
 
 .fleetFiltered {

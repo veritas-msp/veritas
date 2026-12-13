@@ -45,11 +45,6 @@
   margin-left: 2rem;
 }
 
-.separator {
-  color: var(--text-secondary);
-  opacity: 0.6;
-}
-
 .internetGrid {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
@@ -79,16 +74,6 @@
   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
 }
 
-.dark .internetCard {
-  background-color: #1e1e3f;
-  border: 1px solid #3a3a5a;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
-}
-
-.dark .internetCard:hover {
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
-}
-
 .cardHeader {
   display: flex;
   justify-content: space-between;
@@ -102,25 +87,6 @@
   gap: 0.75rem;
   flex: 1;
   min-width: 0;
-}
-
-.commentToggleButton {
-  background: var(--bg-primary);
-  border: 2px solid var(--border-secondary);
-  border-radius: 8px;
-  padding: 0.35rem;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  color: light-dark(#6b7280, color-mix(in srgb, #6b7280 30%, var(--msp-text)));
-  font-size: 0.75rem;
-  transition: all 0.2s ease;
-}
-
-.commentToggleButton:hover {
-  border-color: var(--border-primary);
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
 }
 
 .editButton {
@@ -153,12 +119,6 @@
   border-radius: 8px;
   border: 2px dashed #d1d5db;
   transition: all 0.3s ease;
-}
-
-.dark .emptyState {
-  background: #1e1e3f;
-  color: var(--msp-muted, #9ca3af);
-  border-color: #4a4a6a;
 }
 
 @keyframes fadeIn {
@@ -246,22 +206,6 @@
   white-space: nowrap;
 }
 
-.internetDetailsContainer {
-  width: 100%;
-  padding-bottom: 0.75rem;
-  border-bottom: 1px solid light-dark(#f3f4f6, var(--msp-border));
-}
-
-.internetDetailsLine {
-  font-size: 13px;
-  color: light-dark(#6b7280, color-mix(in srgb, #6b7280 30%, var(--msp-text)));
-  margin: 0;
-  line-height: 1.5;
-  display: flex;
-  align-items: center;
-  width: 100%;
-}
-
 .connectionMeta {
   font-size: 0.7rem;
   font-weight: inherit;
@@ -271,20 +215,6 @@
   gap: 0.5rem;
   position: relative;
   top: 2px;
-}
-
-.internetDetails {
-  font-size: 14px;
-  color: light-dark(#6b7280, color-mix(in srgb, #6b7280 30%, var(--msp-text)));
-  margin: 0;
-  line-height: 1.4;
-}
-
-.physicalInfo {
-  font-size: 0.875rem;
-  color: var(--text-secondary);
-  margin: 0;
-  line-height: 1.5;
 }
 
 .internetType {
@@ -311,26 +241,6 @@
   color: var(--text-primary);
   position: relative;
   top: 1px;
-}
-
-.connectionCategory {
-  font-size: 10px;
-  font-weight: 600;
-  padding: 3px 8px;
-  border-radius: 999px;
-  text-transform: uppercase;
-  letter-spacing: 0.4px;
-  white-space: nowrap;
-}
-
-.connectionCategoryPrimary {
-  background-color: light-dark(#dcfce7, color-mix(in srgb, #dcfce7 12%, var(--msp-surface)));
-  color: light-dark(#166534, color-mix(in srgb, #166534 30%, var(--msp-text)));
-}
-
-.connectionCategoryBackup {
-  background-color: light-dark(#fee2e2, color-mix(in srgb, #fee2e2 12%, var(--msp-surface)));
-  color: light-dark(#b91c1c, color-mix(in srgb, #b91c1c 30%, var(--msp-text)));
 }
 
 .editModalHeader {
@@ -539,10 +449,6 @@
   .internetName {
     font-size: 15px;
   }
-
-  .internetDetails {
-    font-size: 13px;
-  }
 }
 
 @media (max-width: 480px) {
@@ -553,9 +459,5 @@
 
   .internetName {
     font-size: 14px;
-  }
-
-  .internetDetails {
-    font-size: 12px;
   }
 }

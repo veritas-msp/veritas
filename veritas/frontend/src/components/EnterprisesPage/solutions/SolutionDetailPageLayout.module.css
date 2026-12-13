@@ -159,28 +159,6 @@
   margin-bottom: 0.1rem;
 }
 
-.solutionSubtitle {
-  margin-top: 0.15rem;
-  font-size: 0.78rem;
-  color: var(--msp-muted, #5c6b82);
-  min-width: 0;
-}
-
-.solutionSubtitle :global(button) {
-  appearance: none;
-  border: none;
-  background: transparent;
-  color: var(--msp-accent, #2b5fab);
-  font: inherit;
-  font-weight: 600;
-  padding: 0;
-  cursor: pointer;
-}
-
-.solutionSubtitle :global(button):hover {
-  text-decoration: underline;
-}
-
 .solutionHeroActions {
   display: inline-flex;
   align-items: center;

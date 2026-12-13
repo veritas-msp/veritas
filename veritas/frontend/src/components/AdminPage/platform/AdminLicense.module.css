@@ -130,13 +130,6 @@
   background: rgba(220, 38, 38, 0.08);
 }
 
-.metaLine {
-  margin: 0;
-  font-size: 0.78rem;
-  line-height: 1.4;
-  color: var(--msp-muted-light);
-}
-
 .devHint {
   margin: 0;
   font-size: 0.78rem;

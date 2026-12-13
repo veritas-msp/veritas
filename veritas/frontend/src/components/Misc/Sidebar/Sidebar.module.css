@@ -302,17 +302,6 @@
   justify-content: center;
 }
 
-.utilitiesSep {
-  flex-shrink: 0;
-  display: block;
-  width: 22px;
-  height: 1px;
-  margin: 2px 0;
-  border: none;
-  border-radius: 1px;
-  background: var(--sb-separator);
-}
-
 .sidebarTooltipHost {
   display: block;
   width: 100%;
@@ -366,14 +355,6 @@
   width: auto;
 }
 
-.logoIcon {
-  display: none;
-}
-
-.logoIconSvg {
-  display: none;
-}
-
 .logoText {
   font-size: 1.1rem;
   font-weight: 700;
@@ -414,23 +395,6 @@
   box-sizing: border-box;
 }
 
-.sectionTitleButton {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  width: 100%;
-  background: none;
-  border: none;
-  cursor: pointer;
-  padding: 0;
-  margin: 0;
-  transition: opacity 0.2s ease;
-}
-
-.sectionTitleButton:hover {
-  opacity: 0.7;
-}
-
 .sectionTitle {
   font-size: 0.68rem;
   font-weight: 700;
@@ -441,19 +405,6 @@
   padding-left: 4px;
   flex: 1;
   text-align: left;
-}
-
-.sectionChevron {
-  font-size: 16px;
-  color: var(--sb-muted-light);
-  margin-right: 4px;
-  transition:
-    transform 0.2s ease,
-    color 0.2s ease;
-}
-
-.sectionTitleButton:hover .sectionChevron {
-  color: var(--sb-icon-accent, var(--msp-accent, #2b5fab));
 }
 
 .navList {
@@ -751,12 +702,6 @@
   overflow: visible;
 }
 
-.helpBtnLabel {
-  font-size: 1.05rem;
-  font-weight: 700;
-  line-height: 1;
-}
-
 .notificationBellRoot {
   display: inline-flex;
   align-items: center;
@@ -767,88 +712,6 @@
   padding: 0;
   flex-shrink: 0;
   box-sizing: border-box;
-}
-
-.themeSection {
-  margin-top: auto;
-  padding-top: 8px;
-}
-
-.notificationsSection {
-  padding-top: 8px;
-  display: flex;
-  flex-direction: column;
-  align-items: stretch;
-}
-
-.sidebarCollapsed .notificationsSection {
-  align-items: center;
-}
-
-.themeToggleCollapsed {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 100%;
-  padding: 12px;
-  margin-bottom: 4px;
-  border: none;
-  border-radius: 8px;
-  background: var(--sb-btn-bg);
-  color: var(--sb-item);
-  cursor: pointer;
-  transition:
-    background 0.15s,
-    color 0.15s;
-}
-
-.themeToggleCollapsed:hover {
-  background: var(--sb-hover-bg);
-  color: var(--sb-item-hover);
-}
-
-.themeToggleRow {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 6px;
-  padding: 0 2px 4px;
-}
-
-.themeOption {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  padding: 8px 10px;
-  border: 1px solid var(--sb-btn-border);
-  border-radius: 8px;
-  background: var(--sb-btn-bg);
-  color: var(--sb-muted);
-  font-size: 0.78rem;
-  font-weight: 600;
-  cursor: pointer;
-  transition:
-    background 0.15s,
-    border-color 0.15s,
-    color 0.15s,
-    box-shadow 0.15s;
-}
-
-.themeOption:hover {
-  background: var(--sb-hover-bg);
-  color: var(--sb-item-hover);
-}
-
-.themeOptionActive {
-  background: var(--sb-active-btn-bg);
-  border-color: var(--sb-active-btn-border);
-  color: var(--sb-active-btn-color);
-  box-shadow: var(--sb-active-btn-shadow);
-}
-
-.themeOptionIcon {
-  font-size: 1rem;
-  flex-shrink: 0;
 }
 
 .userSection {
@@ -1293,12 +1156,6 @@
   align-self: center;
 }
 
-.sidebar:not(.sidebarCollapsed) .utilitiesSep {
-  width: 1px;
-  height: 22px;
-  margin: 0 2px;
-}
-
 .overlay {
   position: fixed;
   top: 0;
@@ -1348,9 +1205,7 @@
   color: var(--msp-on-accent, #fff);
 }
 
-.sidebarCollapsed .sectionTitle,
-.sidebarCollapsed .sectionTitleButton,
-.sidebarCollapsed .sectionChevron {
+.sidebarCollapsed .sectionTitle {
   display: none;
 }
 
@@ -1786,12 +1641,6 @@
   height: 36px;
 }
 
-.sidebar.sidebarHorizontal .utilitiesSep {
-  width: 1px;
-  height: 22px;
-  margin: 0 0.15rem;
-}
-
 .sidebar.sidebarHorizontal .notificationBellRoot {
   display: inline-flex;
   align-items: center;
@@ -1907,18 +1756,6 @@
   .updateDot {
     animation: none;
   }
-}
-
-.updateMenuBadge {
-  margin-left: auto;
-  padding: 2px 8px;
-  border-radius: 999px;
-  background: #ef4444;
-  color: #fff;
-  font-size: 0.7rem;
-  font-weight: 700;
-  line-height: 1.4;
-  flex-shrink: 0;
 }
 
 /* Section heading (expanded sidebar only). */

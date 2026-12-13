@@ -12,25 +12,6 @@
   grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 
-.detailsRow {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.75rem;
-  align-items: start;
-}
-
-.salesFields {
-  display: flex;
-  flex-direction: column;
-  gap: 0.85rem;
-}
-
-.projectManagerField {
-  display: flex;
-  flex-direction: column;
-  gap: 0.35rem;
-}
-
 .targetRuleList {
   margin: 0.45rem 0 0;
   padding: 0;
@@ -76,10 +57,6 @@
   }
 
   .formTypeGrid {
-    grid-template-columns: 1fr;
-  }
-
-  .detailsRow {
     grid-template-columns: 1fr;
   }
 }

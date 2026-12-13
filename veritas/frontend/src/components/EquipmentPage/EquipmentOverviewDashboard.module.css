@@ -263,14 +263,6 @@
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
-.split {
-  display: grid;
-  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
-  gap: 1.15rem;
-  align-items: start;
-  min-width: 0;
-}
-
 .column {
   display: flex;
   flex-direction: column;
@@ -299,32 +291,6 @@
   height: auto;
 }
 
-.columnHead {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
-  margin: 0 0 0.15rem;
-  padding: 0 0.15rem;
-  font-size: 0.72rem;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--msp-muted, #64748b);
-}
-
-.columnHeadIcon {
-  font-size: 1.05rem;
-  color: var(--msp-accent, #2b5fab);
-  flex-shrink: 0;
-}
-
-.grid {
-  display: grid;
-  grid-template-columns: repeat(12, minmax(0, 1fr));
-  gap: 1rem;
-  min-width: 0;
-}
-
 .columnGrid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -342,22 +308,6 @@
   background: var(--msp-surface, #fff);
   box-shadow: 0 1px 2px rgba(15, 28, 46, 0.04);
   overflow: hidden;
-}
-
-.span8 {
-  grid-column: span 8;
-}
-
-.span4 {
-  grid-column: span 4;
-}
-
-.span6 {
-  grid-column: span 6;
-}
-
-.span3 {
-  grid-column: span 3;
 }
 
 .spanFull {
@@ -475,13 +425,6 @@
   color: var(--msp-muted, #64748b);
 }
 
-.ringsRow {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 0.75rem;
-  min-width: 0;
-}
-
 .ringBlock {
   display: flex;
   flex-direction: column;
@@ -587,45 +530,6 @@
 .driveBarFill {
   height: 100%;
   border-radius: inherit;
-}
-
-.netStats {
-  display: flex;
-  flex-direction: column;
-  gap: 0.35rem;
-  min-width: 0;
-}
-
-.netStat {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  gap: 0.45rem;
-  align-items: baseline;
-  font-size: 0.72rem;
-  min-width: 0;
-  padding: 0;
-  border: none;
-  border-radius: 0;
-  background: transparent;
-}
-
-.netStatLabel {
-  color: var(--msp-muted, #64748b);
-  font-weight: 650;
-  text-transform: uppercase;
-  letter-spacing: 0.03em;
-  white-space: nowrap;
-}
-
-.netStatValue {
-  font-size: 0.78rem;
-  font-weight: 700;
-  color: var(--msp-text, #0f172a);
-  font-variant-numeric: tabular-nums;
-  text-align: right;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 
 .tableWrap {
@@ -789,34 +693,6 @@
   color: var(--msp-muted, #64748b);
 }
 
-.emptyState {
-  flex: 1 1 auto;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 0.55rem;
-  padding: 1.5rem 0.75rem;
-  text-align: center;
-  min-height: 8rem;
-}
-
-.emptyStateIcon {
-  font-size: 1.85rem;
-  color: var(--msp-muted, #64748b);
-  opacity: 0.5;
-  flex-shrink: 0;
-}
-
-.emptyStateText {
-  margin: 0;
-  font-size: 0.82rem;
-  font-weight: 550;
-  color: var(--msp-muted, #64748b);
-  max-width: 22rem;
-  line-height: 1.45;
-}
-
 .availHero {
   display: flex;
   flex-direction: column;
@@ -852,61 +728,31 @@
 }
 
 @media (max-width: 1200px) {
-  .split {
-    grid-template-columns: 1fr;
-  }
-
-  .span8,
-  .span4,
-  .span6,
-  .span3,
   .spanFull {
     grid-column: span 12;
   }
 
-  .grid {
-    grid-template-columns: 1fr;
-  }
-
   .columnGrid,
   .paneGrid,
   .supervisionGrid {
     grid-template-columns: 1fr;
-  }
-
-  .span3:nth-child(n) {
-    grid-column: span 12;
   }
 }
 
 @media (min-width: 901px) and (max-width: 1200px) {
-  .grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
   .columnGrid,
   .paneGrid,
   .supervisionGrid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  .span8,
-  .span4,
-  .span6,
-  .span3 {
-    grid-column: span 1;
-  }
-
-  .span8,
   .spanFull {
     grid-column: span 2;
   }
 }
 
 @media (max-width: 640px) {
-  .ringsRow,
   .donutLayout,
-  .netStats,
   .columnGrid,
   .paneGrid,
   .supervisionGrid {

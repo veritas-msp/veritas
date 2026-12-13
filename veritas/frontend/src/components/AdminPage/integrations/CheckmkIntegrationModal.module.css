@@ -311,13 +311,6 @@
   color: var(--msp-muted, #5c6b82);
 }
 
-.logMessage {
-  margin: 0 0 0.35rem;
-  font-size: 0.84rem;
-  color: var(--msp-text, #0f1c2e);
-  line-height: 1.4;
-}
-
 .logMeta {
   display: flex;
   flex-wrap: wrap;
@@ -453,11 +446,6 @@
 }
 
 /* Section Synchronisation : la synchro de secours suit le webhook dans la même page. */
-.subSectionHead {
-  margin-top: 1.75rem;
-  padding-top: 1.25rem;
-  border-top: 1px solid var(--msp-border-light, #eef2f7);
-}
 
 .backupAdvice {
   display: flex;

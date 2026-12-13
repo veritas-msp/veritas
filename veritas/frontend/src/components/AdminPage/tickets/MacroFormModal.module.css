@@ -4,11 +4,6 @@
   max-height: min(92vh, 900px);
 }
 
-.actionsPanel {
-  display: grid;
-  gap: 0.65rem;
-}
-
 .actionsLayout {
   display: grid;
   grid-template-columns: minmax(280px, 400px) minmax(0, 1fr);
@@ -121,26 +116,6 @@
   box-shadow: 0 0 0 1px var(--msp-accent-soft, rgba(43, 95, 171, 0.15));
 }
 
-.actionStep {
-  flex-shrink: 0;
-  width: 1.35rem;
-  height: 1.35rem;
-  border-radius: 999px;
-  background: var(--msp-accent-soft, rgba(43, 95, 171, 0.12));
-  color: var(--msp-accent, #2b5fab);
-  font-size: 0.68rem;
-  font-weight: 700;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  margin-top: 0.05rem;
-}
-
-.actionListItemActive .actionStep {
-  background: var(--msp-accent-fill, var(--msp-accent));
-  color: var(--msp-on-accent, #fff);
-}
-
 .actionListIcon {
   flex-shrink: 0;
   font-size: 0.9rem;
@@ -179,17 +154,6 @@
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-}
-
-.actionListSummary {
-  font-size: 0.78rem;
-  font-weight: 500;
-  line-height: 1.35;
-  color: var(--msp-text, #0f1c2e);
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
 }
 
 .actionListTools {
@@ -269,116 +233,6 @@
   margin: 0 0 0.75rem;
   font-size: 0.8125rem;
   color: var(--msp-muted, #64748b);
-}
-
-.actionCard {
-  border: 1px solid var(--msp-border, #eef2f7);
-  border-radius: 12px;
-  padding: 0.8rem;
-  background: var(--msp-surface-2, #f8fafc);
-}
-
-.actionCardHeader {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 0.5rem;
-  color: var(--msp-text, #0f1c2e);
-}
-
-.actionCardTitle {
-  font-weight: 600;
-  font-size: 0.875rem;
-}
-
-.actionCardTools {
-  display: flex;
-  align-items: center;
-  gap: 0.45rem;
-  margin-left: auto;
-}
-
-.moveButtons {
-  display: inline-flex;
-  flex-direction: column;
-  gap: 0.2rem;
-  align-items: stretch;
-}
-
-.moveBtn {
-  min-width: 32px;
-  padding: 0.18rem 0.42rem;
-  border: 1px solid var(--msp-border, #dde3ed);
-  border-radius: 8px;
-  background: var(--msp-surface, #fff);
-  color: var(--msp-text, #0f1c2e);
-  font-size: 0.75rem;
-  cursor: pointer;
-  transition:
-    background 0.12s,
-    border-color 0.12s;
-}
-
-.moveBtn:hover:not(:disabled) {
-  background: var(--msp-surface-3, #eef2f7);
-  border-color: var(--msp-accent, #2b5fab);
-}
-
-.moveBtn:disabled {
-  opacity: 0.4;
-  cursor: not-allowed;
-}
-
-.removeBtn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 36px;
-  height: 36px;
-  padding: 0;
-  border: 1px solid transparent;
-  border-radius: 8px;
-  background: transparent;
-  color: var(--msp-muted, #64748b);
-  cursor: pointer;
-  transition:
-    background 0.12s,
-    color 0.12s,
-    border-color 0.12s;
-}
-
-.removeBtn:hover {
-  background: rgba(248, 113, 113, 0.1);
-  color: #f87171;
-  border-color: rgba(248, 113, 113, 0.3);
-}
-
-.agentChip {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.35rem;
-  padding: 0.25rem 0.55rem;
-  border-radius: 999px;
-  background: var(--msp-surface-3, #eef2f7);
-  border: 1px solid var(--msp-border, #dde3ed);
-  font-size: 0.85rem;
-  color: var(--msp-text, #0f1c2e);
-}
-
-.agentChipRemove {
-  border: none;
-  background: transparent;
-  cursor: pointer;
-  padding: 0;
-  color: var(--msp-muted, #64748b);
-  line-height: 1;
-}
-
-.agentChips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.35rem;
-  margin-bottom: 0.45rem;
 }
 
 .fieldGrid2 {

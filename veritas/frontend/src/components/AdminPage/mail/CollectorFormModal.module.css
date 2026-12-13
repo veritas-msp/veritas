@@ -126,275 +126,9 @@
   padding: 1.25rem 1.6rem 1.15rem;
 }
 
-.stepPane {
-  flex: 1 1 auto;
-  min-height: 0;
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
-  opacity: 0;
-  animation: collectorStepIn 280ms cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-
-.stepScroll {
-  flex: 1 1 auto;
-  min-height: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 0.85rem;
-  overflow-x: hidden;
-  overflow-y: auto;
-  padding-right: 0.15rem;
-}
-
-@keyframes collectorStepIn {
-  from {
-    opacity: 0;
-    transform: translateY(6px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
 /* —— Stepper —— */
 
-.stepper {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 0.35rem;
-  padding: 0.7rem 1.15rem;
-  border-bottom: 1px solid var(--msp-border-light, #eef2f7);
-  background: var(--msp-surface-2, #f8fafc);
-  flex-shrink: 0;
-}
-
-.step {
-  appearance: none;
-  display: flex;
-  align-items: center;
-  gap: 0.55rem;
-  min-width: 0;
-  padding: 0.45rem 0.55rem;
-  border: 1px solid transparent;
-  border-radius: 10px;
-  background: transparent;
-  color: var(--msp-muted, #5c6b82);
-  cursor: pointer;
-  text-align: left;
-  transition:
-    background 0.15s,
-    border-color 0.15s,
-    color 0.15s;
-}
-
-.step:hover:not(:disabled):not(.stepActive) {
-  background: var(--msp-surface, #fff);
-  border-color: var(--msp-border-light, #eef2f7);
-}
-
-.step:disabled {
-  cursor: not-allowed;
-  opacity: 0.42;
-}
-
-.stepIndex {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 1.55rem;
-  height: 1.55rem;
-  border-radius: 999px;
-  border: 1.5px solid var(--msp-border, #dde3ed);
-  background: var(--msp-surface, #fff);
-  font-size: 0.7rem;
-  font-weight: 750;
-  flex-shrink: 0;
-  transition:
-    background 0.15s,
-    border-color 0.15s,
-    color 0.15s;
-}
-
-.stepLabel {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 0.05rem;
-  min-width: 0;
-}
-
-.stepTitle {
-  font-size: 0.78rem;
-  font-weight: 700;
-  line-height: 1.2;
-  color: inherit;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  max-width: 100%;
-}
-
-.stepHint {
-  font-size: 0.65rem;
-  font-weight: 500;
-  line-height: 1.25;
-  color: var(--msp-muted-light, #8b9bb5);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  max-width: 100%;
-}
-
-.stepActive {
-  color: var(--msp-text, #0f1c2e);
-  background: var(--msp-surface, #fff);
-  border-color: var(--msp-border, #dde3ed);
-  box-shadow: 0 1px 2px rgba(15, 28, 46, 0.04);
-}
-
-.stepActive .stepIndex {
-  border-color: var(--msp-accent, #2b5fab);
-  background: var(--msp-accent-fill, var(--msp-accent));
-  color: var(--msp-on-accent, #fff);
-}
-
-.stepDone .stepIndex {
-  border-color: color-mix(in srgb, var(--msp-accent, #2b5fab) 45%, #22c55e);
-  background: color-mix(in srgb, var(--msp-accent-soft, rgba(43, 95, 171, 0.1)) 65%, #ecfdf5);
-  color: var(--msp-accent, #2b5fab);
-}
-
-.stepConnector {
-  display: none;
-}
-
 /* —— Providers —— */
-
-.providerList {
-  display: flex;
-  flex-direction: column;
-  gap: 0.45rem;
-}
-
-.providerCard {
-  position: relative;
-  display: flex;
-  align-items: center;
-  gap: 0.8rem;
-  width: 100%;
-  padding: 0.8rem 0.9rem;
-  border: 1px solid var(--msp-border, #dde3ed);
-  border-radius: 12px;
-  background: var(--msp-surface, #fff);
-  text-align: left;
-  cursor: pointer;
-  transition:
-    border-color 0.15s,
-    background 0.15s,
-    box-shadow 0.15s;
-}
-
-.providerCard:hover:not(:disabled) {
-  border-color: color-mix(in srgb, var(--msp-accent, #2b5fab) 35%, var(--msp-border, #dde3ed));
-  background: color-mix(
-    in srgb,
-    var(--msp-accent-soft, rgba(43, 95, 171, 0.06)) 55%,
-    var(--msp-surface, #fff)
-  );
-}
-
-.providerCardActive {
-  border-color: var(--msp-accent, #2b5fab);
-  background: color-mix(
-    in srgb,
-    var(--msp-accent-soft, rgba(43, 95, 171, 0.1)) 70%,
-    var(--msp-surface, #fff)
-  );
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--msp-accent, #2b5fab) 35%, transparent);
-}
-
-.providerCard:disabled {
-  opacity: 0.55;
-  cursor: not-allowed;
-}
-
-.providerIconWrap {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 2.35rem;
-  height: 2.35rem;
-  border-radius: 10px;
-  background: var(--msp-accent-soft, rgba(43, 95, 171, 0.12));
-  color: var(--msp-accent, #2b5fab);
-  font-size: 1.15rem;
-  flex-shrink: 0;
-}
-
-.providerCardActive .providerIconWrap {
-  background: var(--msp-accent-fill, var(--msp-accent));
-  color: var(--msp-on-accent, #fff);
-}
-
-.providerText {
-  display: flex;
-  flex-direction: column;
-  gap: 0.1rem;
-  min-width: 0;
-  flex: 1;
-}
-
-.providerLabel {
-  font-size: 0.88rem;
-  font-weight: 700;
-  color: var(--msp-text, #0f1c2e);
-}
-
-.providerHint {
-  font-size: 0.74rem;
-  color: var(--msp-muted, #5c6b82);
-  line-height: 1.35;
-}
-
-.providerCheck {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 1.3rem;
-  height: 1.3rem;
-  border-radius: 999px;
-  background: var(--msp-accent-fill, var(--msp-accent));
-  color: var(--msp-on-accent, #fff);
-  font-size: 0.8rem;
-  flex-shrink: 0;
-  opacity: 0;
-  transform: scale(0.85);
-  transition:
-    opacity 0.12s,
-    transform 0.12s;
-}
-
-.providerCardActive .providerCheck {
-  opacity: 1;
-  transform: scale(1);
-}
-
-.comingSoonBadge {
-  position: absolute;
-  top: 0.5rem;
-  right: 0.6rem;
-  padding: 0.1rem 0.4rem;
-  border-radius: 999px;
-  background: var(--msp-surface-2, #f1f5f9);
-  border: 1px solid var(--msp-border, #dde3ed);
-  font-size: 0.58rem;
-  font-weight: 750;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  color: var(--msp-muted, #5c6b82);
-}
 
 .moreProvidersBtn {
   appearance: none;
@@ -423,50 +157,6 @@
 }
 
 /* —— Connexion / résumé —— */
-
-.summaryBar {
-  display: flex;
-  align-items: center;
-  gap: 0.7rem;
-  margin: 0 0 1rem;
-  padding: 0.7rem 0.85rem;
-  border-radius: 10px;
-  border: 1px solid var(--msp-border-light, #eef2f7);
-  background: var(--msp-surface-2, #f8fafc);
-}
-
-.summaryBarIcon {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 1.85rem;
-  height: 1.85rem;
-  border-radius: 8px;
-  background: var(--msp-accent-soft, rgba(43, 95, 171, 0.12));
-  color: var(--msp-accent, #2b5fab);
-  font-size: 0.95rem;
-  flex-shrink: 0;
-}
-
-.summaryBarText {
-  min-width: 0;
-  flex: 1;
-}
-
-.summaryBarLabel {
-  display: block;
-  font-size: 0.72rem;
-  font-weight: 700;
-  color: var(--msp-text, #0f1c2e);
-}
-
-.summaryBarValue {
-  display: block;
-  margin-top: 0.1rem;
-  font-size: 0.76rem;
-  color: var(--msp-muted, #5c6b82);
-  word-break: break-word;
-}
 
 .fieldHint {
   margin: 0.3rem 0 0;
@@ -548,32 +238,6 @@
   font-size: 0.72rem;
   color: var(--msp-muted, #5c6b82);
   line-height: 1.4;
-}
-
-.block {
-  margin-top: 0.25rem;
-  padding: 0.9rem;
-  border-radius: 12px;
-  border: 1px solid var(--msp-border-light, #eef2f7);
-  background: var(--msp-surface, #fff);
-}
-
-.block + .block {
-  margin-top: 0.65rem;
-}
-
-.blockTitle {
-  margin: 0 0 0.3rem;
-  font-size: 0.82rem;
-  font-weight: 750;
-  color: var(--msp-text, #0f1c2e);
-}
-
-.blockHint {
-  margin: 0 0 0.75rem;
-  font-size: 0.72rem;
-  line-height: 1.4;
-  color: var(--msp-muted, #5c6b82);
 }
 
 .folderRow {
@@ -689,26 +353,11 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  .stepper {
-    grid-template-columns: 1fr;
-    gap: 0.25rem;
-  }
-
-  .stepHint {
-    display: none;
-  }
-
   .toggleGrid {
     grid-template-columns: 1fr;
   }
 }
 
-:global(html.dark) .stepActive,
-:global(body.dark) .stepActive,
-:global(html.dark) .providerCard,
-:global(body.dark) .providerCard,
-:global(html.dark) .block,
-:global(body.dark) .block,
 :global(html.dark) .secondaryBtn,
 :global(body.dark) .secondaryBtn,
 :global(html.dark) .browseBtn,
@@ -717,10 +366,6 @@
   border-color: var(--msp-border);
 }
 
-:global(html.dark) .stepper,
-:global(body.dark) .stepper,
-:global(html.dark) .summaryBar,
-:global(body.dark) .summaryBar,
 :global(html.dark) .statusCard,
 :global(body.dark) .statusCard,
 :global(html.dark) .toggleCard,

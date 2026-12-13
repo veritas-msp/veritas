@@ -686,7 +686,6 @@
   align-items: stretch;
 }
 
-.customProductRow .input,
 .customProductRow input {
   flex: 1;
   min-width: 0;
@@ -781,16 +780,6 @@
   grid-template-columns: minmax(0, 1fr) auto;
   gap: 0.55rem;
   align-items: center;
-}
-
-.hintBanner {
-  margin-bottom: 0.85rem;
-  padding: 0.65rem 0.8rem;
-  border-radius: 10px;
-  background: color-mix(in srgb, var(--msp-accent) 6%, transparent);
-  border: 1px solid color-mix(in srgb, var(--msp-accent) 15%, transparent);
-  color: var(--msp-accent, #2b5fab);
-  font-size: 0.78rem;
 }
 
 .loadingWrap {
@@ -953,12 +942,6 @@
 :global(html.dark) .moduleChipActive {
   border-color: #15d1a0;
   background: rgba(21, 209, 160, 0.12);
-}
-
-:global(html.dark) .hintBanner {
-  background: color-mix(in srgb, var(--msp-accent) 16%, transparent);
-  border-color: rgba(74, 127, 212, 0.35);
-  color: color-mix(in srgb, var(--msp-accent) 55%, var(--msp-text));
 }
 
 :global(html.dark) .errorBanner {

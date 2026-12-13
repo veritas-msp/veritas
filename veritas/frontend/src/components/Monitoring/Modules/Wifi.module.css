@@ -47,15 +47,6 @@
   padding-bottom: 1rem;
 }
 
-.dark .wifiCard {
-  background-color: #1e1e3f;
-  border: 1px solid #3a3a5a;
-}
-
-.dark .wifiCard:hover {
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
-}
-
 .cardHeader {
   display: flex;
   justify-content: space-between;
@@ -90,10 +81,6 @@
   align-items: center;
 }
 
-.dark .wifiName {
-  color: #f9fafb;
-}
-
 .wifiType {
   display: flex;
   flex-direction: row;
@@ -107,10 +94,6 @@
   flex-direction: row;
   gap: 0.35rem;
   align-items: center;
-}
-
-.flexAuto {
-  flex: 0 0 auto;
 }
 
 .syncButton {
@@ -139,28 +122,6 @@
   opacity: 0.5;
 }
 
-.syncButtonAttention {
-  border-color: #f59e0b !important;
-  color: #f59e0b !important;
-  animation: syncPulse 1s ease-in-out infinite;
-}
-
-.syncButtonAttention:disabled {
-  animation: none;
-}
-
-@keyframes syncPulse {
-  0% {
-    box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.35);
-  }
-  70% {
-    box-shadow: 0 0 0 10px rgba(245, 158, 11, 0);
-  }
-  100% {
-    box-shadow: 0 0 0 0 rgba(245, 158, 11, 0);
-  }
-}
-
 .wifiMetaFlex {
   display: flex;
   align-items: center;
@@ -168,10 +129,6 @@
   gap: 0.35rem;
   margin-top: 0.35rem;
   flex-wrap: wrap;
-}
-
-.flexOne {
-  flex: 1;
 }
 
 .loadingWrapper {
@@ -481,24 +438,6 @@
   opacity: 0.6;
 }
 
-.scoreTooltipContainer {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  cursor: help;
-}
-
-.scoreTooltipIcon {
-  margin-left: 0.35rem;
-  color: var(--text-secondary, #6b7280);
-  font-size: 0.9rem;
-  transition: color 0.2s ease;
-}
-
-.scoreTooltipIcon:hover {
-  color: var(--primary-color, #3b82f6);
-}
-
 .scoreLetterWrapper {
   cursor: pointer;
   outline: none;
@@ -523,12 +462,6 @@
   border-radius: 8px;
   border: 2px dashed #d1d5db;
   transition: all 0.3s ease;
-}
-
-.dark .emptyState {
-  background: #1e1e3f;
-  color: var(--msp-muted, #9ca3af);
-  border-color: #4a4a6a;
 }
 
 @media (max-width: 1200px) {

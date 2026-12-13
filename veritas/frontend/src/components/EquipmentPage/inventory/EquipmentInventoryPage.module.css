@@ -300,48 +300,6 @@
   letter-spacing: 0.04em;
 }
 
-.facetSearchWrap {
-  position: relative;
-  display: flex;
-  align-items: center;
-  flex-shrink: 0;
-}
-
-.facetSearchIcon {
-  position: absolute;
-  left: 0.55rem;
-  color: var(--msp-muted-light, #8b9bb5);
-  font-size: 0.9rem;
-  pointer-events: none;
-}
-
-.facetSearchInput {
-  width: 100%;
-  border: 1px solid var(--msp-border, #e2e8f0);
-  border-radius: 10px;
-  background: var(--msp-surface-2, #f8fafc);
-  color: var(--msp-text, #0f1c2e);
-  padding: 0.42rem 1.75rem 0.42rem 1.85rem;
-  font-size: 0.78rem;
-}
-
-.facetSearchInput:focus {
-  outline: none;
-  border-color: var(--msp-accent, #2b5fab);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--msp-accent) 12%, transparent);
-}
-
-.facetSearchClear {
-  position: absolute;
-  right: 0.35rem;
-  border: none;
-  background: transparent;
-  color: var(--msp-muted, #5c6b82);
-  cursor: pointer;
-  display: inline-flex;
-  padding: 0.25rem;
-}
-
 .facetList {
   flex: 1;
   min-height: 0;

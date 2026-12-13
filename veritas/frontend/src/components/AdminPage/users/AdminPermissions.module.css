@@ -1,16 +1,3 @@
-.pageFill {
-  display: flex;
-  flex-direction: column;
-  flex: 1;
-  min-height: 0;
-  height: 100%;
-  overflow: hidden;
-}
-
-.pageFill :global(.cardFill) {
-  min-height: 0;
-}
-
 .communityHint {
   flex-shrink: 0;
   margin: 0 0 12px;
