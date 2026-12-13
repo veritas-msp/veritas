@@ -15,7 +15,7 @@ vi.mock("../database/db.js", () => ({
   pool: { query, connect: vi.fn(() => Promise.resolve(listenClient)) },
 }));
 
-const stream = await import("../utils/supervisionAlertStream.js");
+const stream = await import("../utils/supervision/supervisionAlertStream.js");
 const { sendRouteError } = await import("../utils/routeErrors.js");
 
 function fakeRes() {

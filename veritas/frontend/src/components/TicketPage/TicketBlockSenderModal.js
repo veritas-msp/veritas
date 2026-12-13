@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { toast } from "react-toastify";
-import { blockTicketSender, fetchTicketSender } from "../../api/mailFilter";
+import { blockTicketSender, fetchTicketSender } from "../../api/integrations/mailFilter";
 import { useAppLocale } from "../../hooks/useAppGeneralSettings";
 import { ChoiceGroup, Field, Modal, ModalFooter, Switch } from "../AdminPage/AdminUi";
 import { getMailFilteringCopy, interpolate } from "../AdminPage/mailFilteringI18n";

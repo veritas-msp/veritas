@@ -13,7 +13,7 @@ import {
   getPortalVaultPreviewUrl,
   revealPortalVaultSecret,
   requestPortalVaultSecretRevocation,
-} from "../../api/clientPortalVault";
+} from "../../api/portal/clientPortalVault";
 import portalLayout from "./ClientDashboard.module.css";
 import layout from "../EnterprisesPage/EnterprisesPage.module.css";
 import ticketStyles from "../TicketPage/TicketPage.module.css";
@@ -24,7 +24,7 @@ import VaultDocumentPreviewModal from "../shared/VaultDocumentPreviewModal/Vault
 import ClientVaultSecretDeleteModal from "./ClientVaultSecretDeleteModal";
 import { PortalHeader, PortalTabs, portalKitStyles as kitStyles } from "./kit/PortalKit";
 import { getClientPortalCopy } from "./clientPortalI18n";
-import { downloadVaultFileFromUrl } from "../../utils/vaultFileDownload";
+import { downloadVaultFileFromUrl } from "../../utils/clients/vaultFileDownload";
 import { CloseIcon } from "../Misc/Icons/AppIcons";
 const IMAGE_MIMES = new Set(["image/jpeg", "image/png", "image/gif", "image/webp"]);
 export default function ClientVaultPage() {

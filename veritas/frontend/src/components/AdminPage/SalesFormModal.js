@@ -28,10 +28,10 @@ import {
   updateSalesFormField,
   updateSupportForm,
   updateSupportFormField,
-} from "../../api/tickets";
-import { fetchClientsList, fetchContactsList } from "../../api/clients";
-import { fetchUsers } from "../../api/users";
-import { fetchTeams } from "../../api/teams";
+} from "../../api/tickets/tickets";
+import { fetchClientsList, fetchContactsList } from "../../api/clients/clients";
+import { fetchUsers } from "../../api/platform/users";
+import { fetchTeams } from "../../api/platform/teams";
 import API_BASE_URL from "../../config";
 import layout from "../EnterprisesPage/EnterpriseFormModal.module.css";
 import pageLayout from "../EnterprisesPage/EnterprisesPage.module.css";
@@ -59,8 +59,8 @@ import {
   isContactField,
   isFileField,
   reorderSalesFormFields,
-} from "../../utils/salesFormFieldTypes";
-import { normalizeVisibilityRules } from "../../utils/salesFormConditions";
+} from "../../utils/tickets/salesFormFieldTypes";
+import { normalizeVisibilityRules } from "../../utils/tickets/salesFormConditions";
 import { useAppLocale } from "../../hooks/useAppGeneralSettings";
 import { useCommonCopy } from "../../hooks/useCommonCopy";
 import { interpolate } from "../../i18n/translate";

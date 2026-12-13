@@ -4,7 +4,7 @@ import {
   clearClientPriority,
   fetchClientPriority,
   saveClientPriority,
-} from "../../api/equipmentMonitoringAlerts";
+} from "../../api/equipment/equipmentMonitoringAlerts";
 
 /**
  * Période de priorité d'une entreprise (ex. vendanges) : lecture, enregistrement, retrait.

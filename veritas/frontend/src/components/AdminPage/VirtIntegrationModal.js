@@ -9,8 +9,8 @@ import {
   syncVirtConnection,
   testVirtConnection,
   updateVirtConnection,
-} from "../../api/virt";
-import { fetchClientsList } from "../../api/clients";
+} from "../../api/supervision/virt";
+import { fetchClientsList } from "../../api/clients/clients";
 import { interpolate } from "../../i18n/translate";
 import { useAppLocale } from "../../hooks/useAppGeneralSettings";
 import { showError, showSuccess } from "../../utils/toast";

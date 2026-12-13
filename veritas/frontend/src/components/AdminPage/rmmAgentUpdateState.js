@@ -1,4 +1,4 @@
-import { isRmmAgentVersionAtLeast } from "../EquipementPage/rmmMonitoringUtils";
+import { isRmmAgentVersionAtLeast } from "../EquipmentPage/rmmMonitoringUtils";
 
 /**
  * Remote update lifecycle of one agent, as the console shows it:

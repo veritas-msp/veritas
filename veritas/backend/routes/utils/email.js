@@ -1,6 +1,6 @@
 import express from "express";
 import multer from "multer";
-import { sendMail } from "../../utils/sendMail.js";
+import { sendMail } from "../../utils/mail/sendMail.js";
 import verifyJWT from "../../middleware/auth.js";
 const router = express.Router();
 router.use(verifyJWT);

@@ -10,9 +10,9 @@ const {
   inboundRequestToRawEmails,
   normalizeCollectorSourceFields,
   webhookPayloadToFields,
-} = await import("../services/mailCollectorSources.js");
+} = await import("../services/mail/mailCollectorSources.js");
 const { buildEnvelopeFromRfc822, extractEmailContentFromRfc822 } =
-  await import("../services/mailCollectorMime.js");
+  await import("../services/mail/mailCollectorMime.js");
 
 function jsonResponse(data: unknown, status = 200) {
   return { ok: status < 400, status, text: async () => JSON.stringify(data) };

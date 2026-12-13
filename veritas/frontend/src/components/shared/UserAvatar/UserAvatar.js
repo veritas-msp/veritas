@@ -1,4 +1,4 @@
-import { getUserInitials, resolveUserAvatarSrc } from "../../../utils/userAvatarUtils";
+import { getUserInitials, resolveUserAvatarSrc } from "../../../utils/auth/userAvatarUtils";
 import styles from "./UserAvatar.module.css";
 const SIZE_CLASS = {
   32: styles.size32,

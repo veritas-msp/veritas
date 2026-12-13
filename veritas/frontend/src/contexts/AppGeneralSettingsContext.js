@@ -1,5 +1,5 @@
 import { createContext, useContext, useEffect, useMemo, useState } from "react";
-import { fetchGeneralSettings } from "../api/generalSettings";
+import { fetchGeneralSettings } from "../api/platform/generalSettings";
 import {
   applyDocumentLocale,
   LOCALE_STORAGE_KEY,

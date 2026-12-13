@@ -7,10 +7,10 @@ import {
   fetchQuarantine,
   PUBLIC_EMAIL_DOMAINS,
   releaseQuarantined,
-} from "../../api/mailFilter";
+} from "../../api/integrations/mailFilter";
 import { useAppLocale } from "../../hooks/useAppGeneralSettings";
-import { getTicketAutomationConfig } from "../../utils/ticketAutomationStorage";
-import { normalizeMailCollectSettings } from "../../utils/mailCollectSettingsConstants";
+import { getTicketAutomationConfig } from "../../utils/tickets/ticketAutomationStorage";
+import { normalizeMailCollectSettings } from "../../utils/tickets/mailCollectSettingsConstants";
 import { Badge, BtnIcon, Card, ChoiceGroup, Table, Toolbar } from "./AdminUi";
 import { getMailFilteringCopy, interpolate } from "./mailFilteringI18n";
 import styles from "./AdminMailFiltering.module.css";

@@ -4,19 +4,19 @@ import { describe, expect, it, vi } from "vitest";
 // eslint-disable-next-line @typescript-eslint/no-explicit-any -- mock / module JS non typé
 const query = vi.fn(async (..._args: unknown[]): Promise<any> => ({ rows: [], rowCount: 0 }));
 vi.mock("../database/db.js", () => ({ pool: { query: (...args: unknown[]) => query(...args) } }));
-vi.mock("../services/ensureSupervisionAlertRulesSchema.js", () => ({
+vi.mock("../services/schema/ensureSupervisionAlertRulesSchema.js", () => ({
   ensureSupervisionAlertRulesSchema: vi.fn(async () => true),
 }));
 
 const { topicOfAlert, isMeasuredQueueItemId, dedupeSupervisionAlertsForEquipment } =
-  await import("../utils/supervisionAlertDedup.js");
+  await import("../utils/supervision/supervisionAlertDedup.js");
 const {
   buildDefaultSupervisionAlertRules,
   isSupervisionCriterionEnabled,
   isSupervisionFamilyMonitored,
   listUnmonitoredSupervisionFamilies,
   saveSupervisionAlertRules,
-} = await import("../utils/supervisionAlertRules.js");
+} = await import("../utils/supervision/supervisionAlertRules.js");
 
 describe("dédoublonnage outil / Veritas", () => {
   it("distingue les alertes mesurées des alertes de Veritas", () => {

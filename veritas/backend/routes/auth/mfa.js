@@ -5,19 +5,19 @@ import {
   buildSessionPayload,
   setSessionCookie,
   signSessionToken,
-} from "../../utils/authSession.js";
+} from "../../utils/auth/authSession.js";
 import {
   generateMfaSecret,
   buildOtpAuthUrl,
   generateQrDataUrl,
   verifyTotp,
-} from "../../utils/mfa.js";
+} from "../../utils/auth/mfa.js";
 import { mfaLoginRateLimit } from "../../middleware/rateLimit.js";
 import {
   PORTAL_LOGIN_STATUS,
   recordPortalLoginEvent,
   touchPortalLastLogin,
-} from "../../utils/portalLoginEvents.js";
+} from "../../utils/portal/portalLoginEvents.js";
 const router = express.Router();
 async function getUserMfa(userId) {
   const { rows } = await pool.query(

@@ -4,18 +4,18 @@ const query = vi.fn();
 vi.mock("../database/db.js", () => ({ pool: { query: (...args: unknown[]) => query(...args) } }));
 
 const hasPermission = vi.fn(async (..._args: unknown[]) => true);
-vi.mock("../services/permissionService.ts", () => ({
+vi.mock("../services/auth/permissionService.ts", () => ({
   userHasAnyPermission: (...args: unknown[]) => hasPermission(...args),
 }));
-vi.mock("../services/userNotificationService.js", () => ({
+vi.mock("../services/notifications/userNotificationService.js", () => ({
   loadUserInAppPreferences: async (userId: string) =>
     userId === "u-off" ? { events: { supervision_priority_alert: { enabled: false } } } : {},
 }));
 
 const { isPriorityActive, mapClientPriorityRow, parsePriorityInput, toAlertPriority } =
-  await import("../utils/clientPriority.js");
+  await import("../utils/clients/clientPriority.js");
 const { buildPriorityAlertNotification, notifyPriorityAlertsArrived } =
-  await import("../services/supervisionPriorityNotifier.js");
+  await import("../services/supervision/supervisionPriorityNotifier.js");
 
 const isoDay = (offsetDays: number) => {
   const d = new Date();

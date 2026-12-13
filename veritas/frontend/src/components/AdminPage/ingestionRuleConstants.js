@@ -1,4 +1,4 @@
-import { buildEmptyFilterRoot } from "../../utils/ticketViewFilterTree";
+import { buildEmptyFilterRoot } from "../../utils/tickets/ticketViewFilterTree";
 export const RULE_ACTION_OPTIONS = [
   {
     value: "create_ticket_support",
@@ -43,4 +43,4 @@ export const buildDefaultExclusionRule = () => ({
   archiveOnMatch: true,
   enabled: true,
 });
-export { normalizeIngestionAction } from "../../utils/mailIngestionRules";
+export { normalizeIngestionAction } from "../../utils/tickets/mailIngestionRules";

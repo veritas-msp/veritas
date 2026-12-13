@@ -16,7 +16,7 @@ import {
   subscribeToastPosition,
 } from "../../utils/toastPosition";
 import { getAvatarPath } from "../../utils/assetHelper";
-import { PRESET_AVATARS } from "../../utils/userAvatarUtils";
+import { PRESET_AVATARS } from "../../utils/auth/userAvatarUtils";
 import UserAvatar from "../shared/UserAvatar/UserAvatar";
 import UiKitEventsWeek from "./components/UiKitEventsWeek";
 import UiKitKpiStrip from "./components/UiKitKpiStrip";

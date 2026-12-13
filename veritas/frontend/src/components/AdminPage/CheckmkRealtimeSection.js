@@ -6,7 +6,7 @@ import {
   rotateCheckmkWebhookSecret,
   saveCheckmkWebhookSettings,
   testCheckmkWebhook,
-} from "../../api/checkmkAssistant";
+} from "../../api/supervision/checkmkAssistant";
 import { showError, showSuccess } from "../../utils/toast";
 import { CHECKMK_NOTIFY_SCRIPT } from "./checkmkLot1I18n";
 import formStyles from "../EnterprisesPage/EnterpriseFormModal.module.css";

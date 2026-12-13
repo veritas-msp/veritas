@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 
 vi.mock("../database/db.js", () => ({ pool: { query: vi.fn() } }));
 
-const { compactQueryParams } = await import("../services/dashboardAnalyticsService.js");
+const { compactQueryParams } = await import("../services/reporting/dashboardAnalyticsService.js");
 
 describe("compactQueryParams", () => {
   it("keeps only the values a query cites, renumbered in order", () => {

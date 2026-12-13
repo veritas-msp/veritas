@@ -1,6 +1,6 @@
 import { pool } from "../../database/db.js";
 import verifyJWT from "../../middleware/auth.js";
-import { listMembershipsForContact } from "../../services/contactClientLinks.js";
+import { listMembershipsForContact } from "../../services/clients/contactClientLinks.js";
 const TAG_COLORS = ["#2b5fab", "#16a34a", "#d97706", "#7c3aed", "#dc2626", "#0891b2"];
 function parseContactId(raw) {
   const id = Number(raw);

@@ -1,14 +1,14 @@
 import { Children, cloneElement, isValidElement, useMemo } from "react";
 import useSystemFamilyExtensions from "../../hooks/useSystemFamilyExtensions";
-import { buildExtensionDistributions } from "../../utils/systemFamilyExtensions";
+import { buildExtensionDistributions } from "../../utils/equipment/systemFamilyExtensions";
 import { Icon } from "@iconify/react";
 import { useAppLocale } from "../../hooks/useAppGeneralSettings";
 import { interpolate } from "../../i18n/translate";
 import {
   buildEquipmentFamilyStats,
   familyShowsWarrantyStats,
-} from "../../utils/equipmentFamilyStats";
-import { getEquipmentFamilyStatsCopy } from "../../utils/equipmentFamilyStatsI18n";
+} from "../../utils/equipment/equipmentFamilyStats";
+import { getEquipmentFamilyStatsCopy } from "../../utils/equipment/equipmentFamilyStatsI18n";
 import {
   KpiCard,
   StatsPieChart,

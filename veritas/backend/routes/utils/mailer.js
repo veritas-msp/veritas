@@ -1,5 +1,5 @@
 import nodemailer from "nodemailer";
-import { getSettingsMap } from "../../utils/settingsHelper.js";
+import { getSettingsMap } from "../../utils/platform/settingsHelper.js";
 const isProduction = () => process.env.NODE_ENV === "production";
 async function getSMTPSettings() {
   try {

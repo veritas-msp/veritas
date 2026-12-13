@@ -2,7 +2,7 @@ import express from "express";
 import { body, param, validationResult } from "express-validator";
 import { pool } from "../../database/db.js";
 import verifyJWT from "../../middleware/auth.js";
-import { ensureSalesTicketCategoriesSchema } from "../../services/ensureSalesTicketCategoriesSchema.js";
+import { ensureSalesTicketCategoriesSchema } from "../../services/schema/ensureSalesTicketCategoriesSchema.js";
 
 const router = express.Router();
 router.use(verifyJWT);

@@ -4,8 +4,8 @@ import modalStyles from "./SalesFormModal.module.css";
 import {
   OPTION_BASED_FIELD_TYPES,
   buildConditionFieldOptions,
-} from "../../utils/salesFormFieldTypes";
-import { deriveVisibilityMatchMode } from "../../utils/salesFormConditions";
+} from "../../utils/tickets/salesFormFieldTypes";
+import { deriveVisibilityMatchMode } from "../../utils/tickets/salesFormConditions";
 const OPERATOR_OPTIONS = [
   {
     value: "equals",

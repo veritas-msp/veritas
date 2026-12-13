@@ -1,6 +1,6 @@
 import express from "express";
 import verifyJWT from "../../../middleware/auth.js";
-import { isHycuIntegrationEnabled } from "../../../utils/hycuIntegrationStatus.js";
+import { isHycuIntegrationEnabled } from "../../../utils/integrations/hycuIntegrationStatus.js";
 
 const router = express.Router();
 

@@ -1,6 +1,6 @@
 import { useMemo } from "react";
 import { Icon } from "@iconify/react";
-import { WEEKDAY_ORDER } from "../../utils/slaSettingsUtils";
+import { WEEKDAY_ORDER } from "../../utils/tickets/slaSettingsUtils";
 import styles from "./OnboardingWizard.module.css";
 export default function OnboardingHoursForm({
   labels,

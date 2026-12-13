@@ -1,6 +1,6 @@
 import express from "express";
 import verifyJWT from "../../../middleware/auth.js";
-import { restoreMaskedSecrets } from "../../../utils/settingsHelper.js";
+import { restoreMaskedSecrets } from "../../../utils/platform/settingsHelper.js";
 import {
   authenticateHycu,
   getHycuCredentialsFromRequest,

@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Icon } from "@iconify/react";
-import { setupSetupAdminMfa, verifySetupAdminMfa } from "../../api/setup";
+import { setupSetupAdminMfa, verifySetupAdminMfa } from "../../api/platform/setup";
 import { showError } from "../../utils/toast";
 import styles from "./SetupMfaStep.module.css";
 export default function SetupMfaStep({

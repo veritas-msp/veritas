@@ -1,7 +1,7 @@
 import { useState, useEffect, useMemo, useRef, useCallback } from "react";
-import { fetchPrestatairesList } from "../../api/prestataires";
-import { fetchClientsList } from "../../api/clients";
-import { fetchTicketTableColumns } from "../../api/tickets";
+import { fetchPrestatairesList } from "../../api/clients/prestataires";
+import { fetchClientsList } from "../../api/clients/clients";
+import { fetchTicketTableColumns } from "../../api/tickets/tickets";
 import { toast } from "react-toastify";
 import layout from "../EnterprisesPage/EnterprisesPage.module.css";
 import styles from "./PrestatairePage.module.css";
@@ -20,7 +20,7 @@ import { formatPageInfo } from "../../i18n/commonI18n";
 import { getPrestatairePageCopy, normalizePrestataireStatusKey } from "./prestatairePageI18n";
 import { interpolate } from "../../i18n/translate";
 import { UiKitEmptyState, UiKitScrollFadeShell, uiKitLayoutsStyles as kit } from "../UiKit";
-import mspStyles from "../CybersecuritePage/CybersecuritePage.module.css";
+import mspStyles from "../CybersecurityPage/CybersecuritePage.module.css";
 import { useBreakpoint } from "../../hooks/useBreakpoint";
 import { usePermissions } from "../../contexts/PermissionsContext";
 import { createTrackedAbortController } from "../../utils/pageLoadAbort";
@@ -34,7 +34,7 @@ import {
   PRESTATAIRES_COLUMN_LABEL_KEYS,
   normalizeTicketTableColumns,
   pinColumnLeft,
-} from "../../utils/ticketTableColumns";
+} from "../../utils/tickets/ticketTableColumns";
 
 const PRESTATAIRES_PAGE_SCOPE = "prestataires";
 

@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Icon } from "@iconify/react";
-import { fetchKnowledgeArticles } from "../../api/knowledgeBase";
+import { fetchKnowledgeArticles } from "../../api/knowledge/knowledgeBase";
 import heroStyles from "../EnterprisesPage/EnterpriseDetailPage.module.css";
 import fs from "./TicketCreatePage.module.css";
 import styles from "./TicketDetailPage.module.css";

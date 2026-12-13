@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Icon } from "@iconify/react";
 import { ANTISPAM_OVERVIEW_SECTIONS } from "./antispamOverviewSections";
-import { fetchMailinblackDashboard } from "../../api/clientMailinblack";
+import { fetchMailinblackDashboard } from "../../api/integrations/clientMailinblack";
 import {
   formatAntispamSolutionSummary,
   persistAntispamEventLog,

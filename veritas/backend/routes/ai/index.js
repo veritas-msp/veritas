@@ -2,13 +2,13 @@ import express from "express";
 import verifyJWT from "../../middleware/auth.js";
 import { requireAnyPermission, requirePermission } from "../../middleware/permissions.js";
 import { pool } from "../../database/db.js";
-import { getAiConfig, AI_FEATURE_LIMIT_KEYS } from "../../utils/aiSettings.js";
+import { getAiConfig, AI_FEATURE_LIMIT_KEYS } from "../../utils/ai/aiSettings.js";
 import {
   getAiCallsUsedTodayTotal,
   getAiFeatureUsageToday,
   getAiUsageBreakdownToday,
   listAiUsage,
-} from "../../services/aiUsageService.js";
+} from "../../services/ai/aiUsageService.js";
 import {
   correctTicketDraft,
   enrichAlertRunbook,
@@ -23,14 +23,14 @@ import {
   suggestTicketResolve,
   testAiConnection,
   TICKET_ENRICH_MODE_IDS,
-} from "../../services/llmClient.js";
-import { getCriterionLabel } from "../../services/monitoringTicketAssignment.js";
-import { encryptSettingValue, restoreMaskedSecrets } from "../../utils/settingsHelper.js";
+} from "../../services/ai/llmClient.js";
+import { getCriterionLabel } from "../../services/supervision/monitoringTicketAssignment.js";
+import { encryptSettingValue, restoreMaskedSecrets } from "../../utils/platform/settingsHelper.js";
 import {
   briefingPersistErrorIgnored,
   insertAiBriefing,
   listAiBriefings,
-} from "../../services/aiBriefingStore.js";
+} from "../../services/ai/aiBriefingStore.js";
 const router = express.Router();
 const AI_BRIEFING_FEATURES = new Set([
   "dashboardBriefing",

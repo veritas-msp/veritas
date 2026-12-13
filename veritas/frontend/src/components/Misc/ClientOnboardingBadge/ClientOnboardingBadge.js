@@ -1,4 +1,4 @@
-import { getClientOnboardingInfo } from "../../../utils/clientOnboarding";
+import { getClientOnboardingInfo } from "../../../utils/clients/clientOnboarding";
 import styles from "./ClientOnboardingBadge.module.css";
 
 export default function ClientOnboardingBadge({

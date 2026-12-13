@@ -2,22 +2,22 @@ import express from "express";
 import bcrypt from "bcrypt";
 import crypto from "crypto";
 import { pool } from "../../database/db.js";
-import { sendSystemNotification } from "../../services/systemNotificationService.js";
-import { getPrimaryFrontendBaseUrl } from "../../utils/envFile.js";
+import { sendSystemNotification } from "../../services/notifications/systemNotificationService.js";
+import { getPrimaryFrontendBaseUrl } from "../../utils/platform/envFile.js";
 import verifyJWT, { verifyToken } from "../../middleware/auth.js";
 import mfaRoutes from "./mfa.js";
 import {
   validateStrongPassword,
   validatePortalPassword,
   PORTAL_PASSWORD_MIN_LENGTH,
-} from "../../utils/passwordPolicy.js";
-import { normalizePortal } from "../../utils/authPortal.js";
+} from "../../utils/auth/passwordPolicy.js";
+import { normalizePortal } from "../../utils/portal/authPortal.js";
 import {
   completePortalSignup,
   describePortalSignup,
   PortalSignupError,
-} from "../../utils/portalSignup.js";
-import { attachUserAvatar, USER_AVATAR_SETTING_KEY } from "../../utils/userAvatar.js";
+} from "../../utils/portal/portalSignup.js";
+import { attachUserAvatar, USER_AVATAR_SETTING_KEY } from "../../utils/auth/userAvatar.js";
 import {
   loginRateLimit,
   forgotPasswordRateLimit,
@@ -35,13 +35,13 @@ import {
   signSessionToken,
   sessionAuthTime,
   sessionMaxLifetimeMs,
-} from "../../utils/authSession.js";
+} from "../../utils/auth/authSession.js";
 import { isSuperAdminPresetProfile } from "../../config/permissionPresets.js";
 import {
   PORTAL_LOGIN_STATUS,
   recordPortalLoginEvent,
   touchPortalLastLogin,
-} from "../../utils/portalLoginEvents.js";
+} from "../../utils/portal/portalLoginEvents.js";
 const router = express.Router();
 const PORTAL_PASSWORD_ERROR = `Password too weak: at least ${PORTAL_PASSWORD_MIN_LENGTH} characters, with at least one letter and one digit.`;
 router.use("/mfa", mfaRoutes);

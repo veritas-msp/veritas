@@ -2,15 +2,15 @@ import express from "express";
 import { body, param, query, validationResult } from "express-validator";
 import { pool } from "../../database/db.js";
 import verifyJWT from "../../middleware/auth.js";
-import { normalizeRules, validateViewRules } from "../../services/ticketViewRules.js";
-import { ensureTicketViewsSchema } from "../../services/ensureTicketViewsSchema.js";
+import { normalizeRules, validateViewRules } from "../../services/tickets/ticketViewRules.js";
+import { ensureTicketViewsSchema } from "../../services/schema/ensureTicketViewsSchema.js";
 import {
   countTickets,
   countTicketsByStatus,
   resolveTicketListSchema,
-} from "../../services/ticketPagedListService.js";
-import { resolveBuiltinViewRules } from "../../utils/builtinTicketViews.js";
-import { isCommunity } from "../../utils/edition.js";
+} from "../../services/tickets/ticketPagedListService.js";
+import { resolveBuiltinViewRules } from "../../utils/tickets/builtinTicketViews.js";
+import { isCommunity } from "../../utils/platform/edition.js";
 import {
   loadAssignmentsByViewIds,
   syncViewAssignments,
@@ -19,14 +19,14 @@ import {
   hasAssignmentTargets,
   userCanAccessAssignedView,
   mapViewAssignments,
-} from "../../services/ticketViewAssignments.js";
+} from "../../services/tickets/ticketViewAssignments.js";
 import {
   listMergedBuiltinViews,
   upsertBuiltinOverride,
   deleteBuiltinOverride,
   ensureBuiltinOverridesTable,
-} from "../../services/ticketViewBuiltinOverrides.js";
-import { userHasAnyPermission } from "../../services/permissionService.ts";
+} from "../../services/tickets/ticketViewBuiltinOverrides.js";
+import { userHasAnyPermission } from "../../services/auth/permissionService.ts";
 import { isAdminLevelProfile } from "../../config/permissionPresets.js";
 const router = express.Router();
 router.use(verifyJWT);

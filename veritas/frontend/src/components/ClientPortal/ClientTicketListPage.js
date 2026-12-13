@@ -3,7 +3,7 @@ import { useNavigate, useOutletContext } from "react-router-dom";
 import { Icon } from "@iconify/react";
 import { UiKitButton } from "../UiKit";
 import { useAppLocale } from "../../hooks/useAppGeneralSettings";
-import { fetchPortalTickets } from "../../api/clientPortalTickets";
+import { fetchPortalTickets } from "../../api/portal/clientPortalTickets";
 import { getClientPortalCopy } from "./clientPortalI18n";
 import {
   getPortalPriorityVisual,

@@ -5,7 +5,7 @@ import { createPortal } from "react-dom";
 import {
   fetchClientPortalBranding,
   saveClientPortalBranding,
-} from "../../api/clientPortalBranding";
+} from "../../api/portal/clientPortalBranding";
 import { UiKitButton } from "../UiKit";
 import formStyles from "./EnterpriseFormModal.module.css";
 import styles from "./ClientPortalBrandingModal.module.css";

@@ -2,7 +2,7 @@ import express from "express";
 import { pool } from "../../database/db.js";
 import verifyJWT from "../../middleware/auth.js";
 import { requirePermission } from "../../middleware/permissions.js";
-import { dispatchNotificationEvent } from "../../services/notificationDispatcher.js";
+import { dispatchNotificationEvent } from "../../services/notifications/notificationDispatcher.js";
 import {
   PORTAL_USER_JOIN,
   PORTAL_USER_SELECT,
@@ -15,35 +15,38 @@ import {
   deletePortalUserForContact,
   resetPortalPassword,
   getPortalUserByContactId,
-} from "../../utils/contactPortal.js";
+} from "../../utils/portal/contactPortal.js";
 import {
   registerContactMetaRoutes,
   fetchTagsByContactIdMap,
   attachContactTags,
   fetchTagsForContactId,
 } from "./contactMeta.js";
-import { normalizeContactSexe } from "../../utils/contactSexe.js";
+import { normalizeContactSexe } from "../../utils/clients/contactSexe.js";
 import {
   normalizeContactCommunications,
   syncLegacyContactFields,
   validateContactCommunications,
-} from "../../utils/contactCommunications.js";
-import { isCommunity, COMMUNITY_LIMITS } from "../../utils/edition.js";
+} from "../../utils/clients/contactCommunications.js";
+import { isCommunity, COMMUNITY_LIMITS } from "../../utils/platform/edition.js";
 import {
   assertCommunityClientPortalLimit,
   assertCommunityContactsLimit,
   getActiveClientPortalCount,
   sendCommunityLimitError,
-} from "../../utils/communityLimits.js";
+} from "../../utils/platform/communityLimits.js";
 import {
   buildImpersonationClientPayload,
   IMPERSONATOR_COOKIE,
   setImpersonatorCookie,
   setSessionCookie,
   signSessionToken,
-} from "../../utils/authSession.js";
-import { validatePortalPassword, PORTAL_PASSWORD_MIN_LENGTH } from "../../utils/passwordPolicy.js";
-import { userHasAllPermissions } from "../../services/permissionService.ts";
+} from "../../utils/auth/authSession.js";
+import {
+  validatePortalPassword,
+  PORTAL_PASSWORD_MIN_LENGTH,
+} from "../../utils/auth/passwordPolicy.js";
+import { userHasAllPermissions } from "../../services/auth/permissionService.ts";
 import {
   addMembership,
   attachMembershipsToContacts,
@@ -54,12 +57,12 @@ import {
   setPrimaryForClient,
   sqlContactLinkedToClientAsync,
   syncHomeClientId,
-} from "../../services/contactClientLinks.js";
-import { attachOrphanTicketsToContact } from "../../services/ticketEmailThread.js";
-import { normalizePortalTicketRole } from "../../utils/portalTicketRole.js";
-import { SUPPORT_TICKET_SQL } from "../../utils/ticketEditionGuard.js";
-import { listPortalLoginEventsForContact } from "../../utils/portalLoginEvents.js";
-import { invitePortalUser, PortalSignupError } from "../../utils/portalSignup.js";
+} from "../../services/clients/contactClientLinks.js";
+import { attachOrphanTicketsToContact } from "../../services/tickets/ticketEmailThread.js";
+import { normalizePortalTicketRole } from "../../utils/portal/portalTicketRole.js";
+import { SUPPORT_TICKET_SQL } from "../../utils/tickets/ticketEditionGuard.js";
+import { listPortalLoginEventsForContact } from "../../utils/portal/portalLoginEvents.js";
+import { invitePortalUser, PortalSignupError } from "../../utils/portal/portalSignup.js";
 const PORTAL_PASSWORD_ERROR = `Password too weak: at least ${PORTAL_PASSWORD_MIN_LENGTH} characters, with at least one letter and one digit.`;
 const router = express.Router();
 router.use(verifyJWT);

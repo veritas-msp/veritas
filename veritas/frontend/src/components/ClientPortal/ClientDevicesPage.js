@@ -4,7 +4,7 @@ import { useAppLocale } from "../../hooks/useAppGeneralSettings";
 import { UiKitButton } from "../UiKit";
 import ClientPortalFleetStats from "./ClientPortalFleetStats";
 import ClientDevicesListTab from "./ClientDevicesListTab";
-import EquipmentCsvExportModal from "../EquipementPage/EquipmentCsvExportModal";
+import EquipmentCsvExportModal from "../EquipmentPage/EquipmentCsvExportModal";
 import { getClientPortalCopy } from "./clientPortalI18n";
 import { getPortalSupervisionCopy } from "./clientPortalSupervisionI18n";
 import { mapPortalComputers, usePortalDashboard } from "./usePortalDashboard";

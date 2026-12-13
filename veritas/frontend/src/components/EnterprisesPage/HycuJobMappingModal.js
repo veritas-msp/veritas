@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 import { Icon } from "@iconify/react";
 import API_BASE_URL from "../../config";
-import { updateEquipmentHycuMapping } from "../../api/equipment";
+import { updateEquipmentHycuMapping } from "../../api/equipment/equipment";
 import { showError, showSuccess } from "../../utils/toast";
 import { useAppLocale } from "../../hooks/useAppGeneralSettings";
 import formStyles from "./EnterpriseFormModal.module.css";

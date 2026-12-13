@@ -2,14 +2,14 @@ import express from "express";
 import { pool } from "../../database/db.js";
 import verifyJWT from "../../middleware/auth.js";
 import { requirePermission } from "../../middleware/permissions.js";
-import { decryptSetting } from "../../utils/settingsHelper.js";
+import { decryptSetting } from "../../utils/platform/settingsHelper.js";
 import {
   DEFAULT_SLA_SETTINGS,
   SLA_SETTINGS_KEY,
   SLA_SETTINGS_SECTION,
   normalizeSlaSettings,
-} from "../../utils/slaSettings.js";
-import { invalidateSlaSettingsCache } from "../../utils/slaSettingsStore.js";
+} from "../../utils/tickets/slaSettings.js";
+import { invalidateSlaSettingsCache } from "../../utils/tickets/slaSettingsStore.js";
 const router = express.Router();
 async function readSlaSettingsFromDb() {
   try {

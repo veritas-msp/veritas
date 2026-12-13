@@ -1,5 +1,5 @@
 import { createLocaleGetter } from "../../i18n/translate";
-import { normalizeProfileName } from "../../utils/profileProtection";
+import { normalizeProfileName } from "../../utils/auth/profileProtection";
 
 const PROFILE_I18N = {
   fr: {

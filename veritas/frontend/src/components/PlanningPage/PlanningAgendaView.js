@@ -4,7 +4,7 @@ import moment from "moment";
 import SmartTooltip from "../SmartTooltip";
 import { getPlanningEventColors } from "./planningAgentColors";
 import { getPlanningEventTypeIcon, getPlanningEventTypeKey } from "./planningEventTypes";
-import { getTicketTypeSupportLabel } from "../../utils/ticketReminderEvent";
+import { getTicketTypeSupportLabel } from "../../utils/tickets/ticketReminderEvent";
 import { buildAgendaDayGroups, getAgendaWeekRange } from "./planningAgendaLayout";
 import pageStyles from "./PlanningPage.module.css";
 import styles from "./PlanningAgendaView.module.css";

@@ -10,8 +10,13 @@ import {
   deleteKnowledgeFolder,
   fetchKnowledgeArticle,
   fetchKnowledgeEmojis,
-} from "../../api/knowledgeBase";
-import { createKbDocument, fetchKbHome, fetchKbTree, searchKb } from "../../api/knowledgeWorkspace";
+} from "../../api/knowledge/knowledgeBase";
+import {
+  createKbDocument,
+  fetchKbHome,
+  fetchKbTree,
+  searchKb,
+} from "../../api/knowledge/knowledgeWorkspace";
 import ConfirmModal from "../Misc/ConfirmModal/ConfirmModal";
 import KnowledgeEmojiModal from "./KnowledgeEmojiModal";
 import { getKnowledgeBaseCopy } from "./knowledgeBaseI18n";

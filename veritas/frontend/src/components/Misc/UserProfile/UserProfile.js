@@ -1,18 +1,23 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Icon } from "@iconify/react";
 import { toast } from "react-toastify";
-import { fetchCurrentUser, resetPassword, updateEmail, updateUsername } from "../../../api/users";
-import { saveUserSetting } from "../../../api/userSettings";
+import {
+  fetchCurrentUser,
+  resetPassword,
+  updateEmail,
+  updateUsername,
+} from "../../../api/platform/users";
+import { saveUserSetting } from "../../../api/platform/userSettings";
 import {
   fetchNotificationPreferences,
   saveNotificationPreferences,
-} from "../../../api/notifications";
+} from "../../../api/notifications/notifications";
 import {
   fetchSubscriptions,
   removeSubscription,
   saveSubscription,
-} from "../../../api/subscriptions";
-import { disableMfa, setupMfa, verifyMfa } from "../../../api/mfa";
+} from "../../../api/clients/subscriptions";
+import { disableMfa, setupMfa, verifyMfa } from "../../../api/platform/mfa";
 import { useAuthContext } from "../../../contexts/AuthContext";
 import { setUserLocaleOverride, useAppLocale } from "../../../hooks/useAppGeneralSettings";
 import { APP_LOCALES } from "../../../i18n/locales";
@@ -22,11 +27,11 @@ import {
   DEFAULT_TICKET_CHAT_UI_SETTINGS,
   TICKET_CHAT_UI_SETTINGS_KEY,
   normalizeTicketChatUiSettings,
-} from "../../../utils/ticketChatUiSettings";
+} from "../../../utils/tickets/ticketChatUiSettings";
 import {
   DEFAULT_USER_IN_APP_PREFERENCES,
   normalizeUserInAppPreferences,
-} from "../../../utils/inAppNotificationSettings";
+} from "../../../utils/notifications/inAppNotificationSettings";
 import { Modal, ModalFooter, ModalForm, Switch, ChoiceGroup } from "../../AdminPage/AdminUi";
 import {
   UiKitAlert,

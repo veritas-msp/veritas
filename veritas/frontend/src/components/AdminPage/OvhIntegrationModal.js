@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 import { Icon } from "@iconify/react";
-import { testOvhConnection } from "../../api/clientOvh";
+import { testOvhConnection } from "../../api/integrations/clientOvh";
 import { showError } from "../../utils/toast";
 import { useAppLocale } from "../../hooks/useAppGeneralSettings";
 import { getOvhIntegrationModalCopy } from "./adminIntegrationModalsI18n";

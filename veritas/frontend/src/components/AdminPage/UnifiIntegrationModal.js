@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 import { Icon } from "@iconify/react";
-import { testUnifiConnection } from "../../api/integrationConnectionTests";
+import { testUnifiConnection } from "../../api/integrations/integrationConnectionTests";
 import { showError } from "../../utils/toast";
 import { useAppLocale } from "../../hooks/useAppGeneralSettings";
 import { getUnifiIntegrationModalCopy } from "./adminIntegrationModalsI18n";

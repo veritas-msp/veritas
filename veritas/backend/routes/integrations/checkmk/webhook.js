@@ -7,13 +7,13 @@ import { requirePermission } from "../../../middleware/permissions.js";
 import {
   getMonitoringAutomationConfig,
   saveMonitoringAutomationConfig,
-} from "../../../utils/monitoringAutomationConfig.js";
+} from "../../../utils/supervision/monitoringAutomationConfig.js";
 import {
   recordMonitoringEvent,
   setMonitoringEventStatus,
-} from "../../../services/monitoringEventQueue.js";
-import { runEquipmentMonitoringAlertScan } from "../../../services/equipmentMonitoringAlertScan.js";
-import { listMappedCheckmkTargets } from "../../../services/checkmkFleetSync.js";
+} from "../../../services/supervision/monitoringEventQueue.js";
+import { runEquipmentMonitoringAlertScan } from "../../../services/supervision/equipmentMonitoringAlertScan.js";
+import { listMappedCheckmkTargets } from "../../../services/integrations/checkmkFleetSync.js";
 import { buildSystemCheckmkReq, runEquipmentMonitoringSync } from "./equipmentMonitoringSync.js";
 import { hostKey } from "./bulkLiveStatus.js";
 

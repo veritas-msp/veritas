@@ -1,17 +1,17 @@
 import express from "express";
 import verifyJWT from "../../middleware/auth.js";
-import { restoreMaskedSecrets } from "../../utils/settingsHelper.js";
+import { restoreMaskedSecrets } from "../../utils/platform/settingsHelper.js";
 import {
   resolveMailinblackCredentials,
   getGlobalMailinblackConfigStatus,
-} from "../../utils/mailinblackCredentials.js";
+} from "../../utils/integrations/mailinblackCredentials.js";
 import {
   mailinblackProtectCheck,
   mailinblackListCustomers,
   mailinblackGetCustomer,
   mailinblackBuildDashboard,
   formatMailinblackSyncPayload,
-} from "../../utils/mailinblackApi.js";
+} from "../../utils/integrations/mailinblackApi.js";
 const router = express.Router();
 router.use(verifyJWT);
 function buildInlineCredentials(req) {

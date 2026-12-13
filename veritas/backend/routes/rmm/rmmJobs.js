@@ -1,9 +1,9 @@
 import { pool } from "../../database/db.js";
 import { requireAnyPermission } from "../../middleware/permissions.js";
-import { ensureRmmJobsSchema } from "../../services/ensureRmmJobsSchema.js";
-import { addRmmScriptPresets } from "../../utils/rmmScriptPresets.js";
-import { isAgentVersionOlderThan, normalizePlatform } from "../../utils/rmmAgentPackage.js";
-import { logRmmAgentEquipmentActivity } from "../../utils/rmmEquipmentLog.js";
+import { ensureRmmJobsSchema } from "../../services/schema/ensureRmmJobsSchema.js";
+import { addRmmScriptPresets } from "../../utils/rmm/rmmScriptPresets.js";
+import { isAgentVersionOlderThan, normalizePlatform } from "../../utils/rmm/rmmAgentPackage.js";
+import { logRmmAgentEquipmentActivity } from "../../utils/rmm/rmmEquipmentLog.js";
 
 /**
  * Remote actions on RMM agents ("jobs"): run a script, reboot, control services and

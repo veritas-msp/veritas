@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 import { Icon } from "@iconify/react";
-import { fetchTicketCommentRevisions } from "../../api/tickets";
+import { fetchTicketCommentRevisions } from "../../api/tickets/tickets";
 import { interpolate } from "../../i18n/translate";
 import { toRichPreviewHtml } from "../../utils/sanitizeHtml";
 import { CloseIcon } from "../Misc/Icons/AppIcons";

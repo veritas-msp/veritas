@@ -1,9 +1,13 @@
 import { useMemo, useRef, useState } from "react";
 import { Icon } from "@iconify/react";
 import { toast } from "react-toastify";
-import { clearUserAvatar, saveUserAvatarPreset, uploadUserAvatar } from "../../../api/users";
+import {
+  clearUserAvatar,
+  saveUserAvatarPreset,
+  uploadUserAvatar,
+} from "../../../api/platform/users";
 import { useAppLocale } from "../../../hooks/useAppGeneralSettings";
-import { PRESET_AVATARS } from "../../../utils/userAvatarUtils";
+import { PRESET_AVATARS } from "../../../utils/auth/userAvatarUtils";
 import { getAvatarPath } from "../../../utils/assetHelper";
 import { getAvatarEditorCopy } from "./avatarEditorI18n";
 import UserAvatar from "./UserAvatar";

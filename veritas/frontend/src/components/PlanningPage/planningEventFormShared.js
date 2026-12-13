@@ -1,5 +1,5 @@
 import moment from "moment";
-import { fetchClientsList, fetchClientModules } from "../../api/clients";
+import { fetchClientsList, fetchClientModules } from "../../api/clients/clients";
 /** Clés modules (FR) + alias UI (EN) — aligné sur equipements client / COMMUNITY_HARDWARE_FAMILIES. */
 const INFRASTRUCTURE_TYPES = [
   "Serveurs",

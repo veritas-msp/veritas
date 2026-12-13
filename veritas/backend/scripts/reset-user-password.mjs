@@ -11,7 +11,7 @@
 import readline from "node:readline";
 import bcrypt from "bcrypt";
 import { closeDBConnections, initDBConnection, pool } from "../database/db.js";
-import { validateStrongPassword } from "../utils/passwordPolicy.js";
+import { validateStrongPassword } from "../utils/auth/passwordPolicy.js";
 
 function askHidden(question) {
   return new Promise((resolve) => {

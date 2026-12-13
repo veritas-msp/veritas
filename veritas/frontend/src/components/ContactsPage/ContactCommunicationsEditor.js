@@ -5,7 +5,7 @@ import {
   enforcePrimaryCommunications,
   setPrimaryCommunication,
   sortCommunicationsByType,
-} from "../../utils/contactCommunications";
+} from "../../utils/clients/contactCommunications";
 import { useAppLocale } from "../../hooks/useAppGeneralSettings";
 import {
   getContactCommunicationTypes,

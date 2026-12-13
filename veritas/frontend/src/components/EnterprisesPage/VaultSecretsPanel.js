@@ -8,11 +8,11 @@ import {
   deleteArchivedVaultSecret,
   fetchVaultSecrets,
   revokeVaultSecret,
-} from "../../api/vaultSecrets";
+} from "../../api/clients/vaultSecrets";
 import { useAppFormatters, useAppLocale } from "../../hooks/useAppGeneralSettings";
 import { useVeritasEdition } from "../../hooks/useVeritasEdition";
 import { useCommonCopy } from "../../hooks/useCommonCopy";
-import { generateVaultPassword } from "../../utils/generateVaultPassword";
+import { generateVaultPassword } from "../../utils/clients/generateVaultPassword";
 import {
   getVaultSecretAvailabilityLabel,
   getVaultSecretsCopy,

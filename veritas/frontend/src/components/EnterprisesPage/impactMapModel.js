@@ -1,9 +1,9 @@
-import { parseVlanList } from "../EquipementPage/vlanUtils";
+import { parseVlanList } from "../EquipmentPage/vlanUtils";
 import {
   getEquipmentHaPairColor,
   getEquipmentHaPairKey,
   getEquipmentHaState,
-} from "../EquipementPage/equipmentHaUtils";
+} from "../EquipmentPage/equipmentHaUtils";
 import { getInfraTypeIcon } from "./infraMapUtils";
 
 export const MANUAL_NODE_TYPES = [

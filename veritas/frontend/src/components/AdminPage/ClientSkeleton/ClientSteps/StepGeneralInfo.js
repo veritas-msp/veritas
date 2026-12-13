@@ -4,7 +4,7 @@ import { Icon } from "@iconify/react";
 import styles from "./StepGeneral.module.css";
 import ActivitySectorSelect from "../../../Misc/ActivitySectorSelect";
 import SiretInput from "../../../Misc/SiretInput";
-import { LEGAL_IDENTIFIER_LABEL } from "../../../../utils/siret";
+import { LEGAL_IDENTIFIER_LABEL } from "../../../../utils/clients/siret";
 import { BuildingIcon, CloseIcon } from "../../../Misc/Icons/AppIcons";
 const StepGeneralInfo = ({ form, setForm }) => {
   const [newSiteName, setNewSiteName] = useState("");

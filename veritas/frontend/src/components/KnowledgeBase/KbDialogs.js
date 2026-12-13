@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Icon } from "@iconify/react";
 import { toast } from "react-toastify";
-import { fetchClientsList, fetchContactsList } from "../../api/clients";
+import { fetchClientsList, fetchContactsList } from "../../api/clients/clients";
 import {
   fetchKnowledgeTagCatalog,
   publishKnowledgeArticle,
@@ -12,7 +12,7 @@ import {
   updateKnowledgeFolder,
   createKnowledgeFolder,
   fetchKnowledgeFolder,
-} from "../../api/knowledgeBase";
+} from "../../api/knowledge/knowledgeBase";
 import KnowledgeShareForm from "./KnowledgeShareForm";
 import { STANDARD_EMOJI_SECTIONS } from "./knowledgeStandardEmojis";
 import { COLLECTION_COLORS, KbIcon, displayTitle } from "./kbUtils";

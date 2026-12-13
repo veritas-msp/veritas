@@ -1,9 +1,9 @@
-import { normalizeClientSites, getSiteLocationValue } from "../../utils/clientSites";
+import { normalizeClientSites, getSiteLocationValue } from "../../utils/clients/clientSites";
 import {
   filterBySite,
   getItemSiteValue,
   normalizeSiteFilterValue,
-} from "../../utils/siteFilterUtils";
+} from "../../utils/clients/siteFilterUtils";
 
 const SITE_STORAGE_PREFIX = "veritas_portal_site:";
 

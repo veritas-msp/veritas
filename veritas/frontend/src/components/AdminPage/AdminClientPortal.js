@@ -6,7 +6,7 @@ import {
   setClientPortalUserActive,
   resetClientPortalUserPassword,
   deleteClientPortalUser,
-} from "../../api/contactPortal";
+} from "../../api/portal/contactPortal";
 import { useVeritasEdition } from "../../hooks/useVeritasEdition";
 import { getCommunityClientPortalLimit } from "../../config/edition";
 import ProFeatureBadge from "../Misc/ProFeature/ProFeatureBadge";

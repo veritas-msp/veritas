@@ -3,8 +3,8 @@ import { pool } from "../database/db.js";
 import {
   INCREMENTAL_TABLE_CHECKS,
   verifyIncrementalTables,
-} from "../utils/incrementalAvrilMigrations.js";
-import { runPostSetupSchemaMigrations } from "../services/runPostSetupSchemaMigrations.js";
+} from "../utils/schema/incrementalAvrilMigrations.js";
+import { runPostSetupSchemaMigrations } from "../services/schema/runPostSetupSchemaMigrations.js";
 dotenv.config({ quiet: true });
 async function tableExists(name) {
   const { rows } = await pool.query(`SELECT to_regclass($1) AS reg`, [`public.${name}`]);

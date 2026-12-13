@@ -221,7 +221,7 @@ REACT_APP_VERITAS_EDITION=community
 
 ### Phase 2 checklist
 
-- [x] `utils/edition.js`: read `VERITAS_EDITION`, default `community`, `/api/edition` payload
+- [x] `utils/platform/edition.js`: read `VERITAS_EDITION`, default `community`, `/api/edition` payload
 - [x] `middleware/edition.js`: `requirePro` (403 + `PRO_FEATURE_REQUIRED`) and `requireProAuth` (JWT + Pro)
 - [x] `GET /api/edition`: public endpoint
 - [x] Pro mounts in `server.js`: §5.2 prefixes protected by `requirePro*`
@@ -254,8 +254,8 @@ Expected behavior:
 
 ### Phase 3 checklist
 
-- [x] `utils/communityLimits.js`: MSP, portal, company, contact, RMM quotas + `COMMUNITY_*` codes
-- [x] `utils/ticketEditionGuard.js`: exclude professional services / deployment tickets
+- [x] `utils/platform/communityLimits.js`: MSP, portal, company, contact, RMM quotas + `COMMUNITY_*` codes
+- [x] `utils/tickets/ticketEditionGuard.js`: exclude professional services / deployment tickets
 - [x] Limit routes: `users`, `clients`, `contacts`, `rmm` (create / reactivate)
 - [x] SLA disabled: no `buildSlaInfoForTicket` in Community (`routes/utils/tickets.js`)
 - [x] `GET /api/stats/home-kpis` → `403` in Community; lightweight `home-dashboard` (§2.6)
@@ -326,7 +326,7 @@ Flow: **Stripe checkout** → key `VRT-PRO-XXXX-XXXX-XXXX-XXXX` (billing) → **
 
 - [x] `veritas-billing`: `POST /api/license/validate` (secret `BILLING_LICENSE_API_SECRET`)
 - [x] `veritas/backend/constants/billing.js`: billing URL + secret via env (`VERITAS_BILLING_*`)
-- [x] `veritas/backend/utils/proLicense.js`: cache, refresh, dev bypass
+- [x] `veritas/backend/utils/platform/proLicense.js`: cache, refresh, dev bypass
 - [x] `veritas/backend/routes/config/license.js`: `GET/POST /api/license`, `POST /api/license/refresh` (admin JWT)
 - [x] `GET /api/edition`: `license` field (public status, no full key)
 - [x] Cron: license re-check every 15 min

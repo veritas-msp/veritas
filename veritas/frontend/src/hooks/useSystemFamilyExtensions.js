@@ -1,6 +1,9 @@
 import { useCallback, useEffect, useState } from "react";
-import { fetchEquipmentMapStyle, fetchSystemFamilyExtensions } from "../api/equipmentFamilies";
-import { canonicalizeSystemFamilyKey } from "../utils/systemFamilyExtensions";
+import {
+  fetchEquipmentMapStyle,
+  fetchSystemFamilyExtensions,
+} from "../api/equipment/equipmentFamilies";
+import { canonicalizeSystemFamilyKey } from "../utils/equipment/systemFamilyExtensions";
 import { DEFAULT_TILE_SHAPE, normalizeTileShape } from "../components/EnterprisesPage/tileShapes";
 
 let cachedMap = null;

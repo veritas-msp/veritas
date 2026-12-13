@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { getUpdaterStatus } from "../api/updater";
+import { getUpdaterStatus } from "../api/platform/updater";
 
 /** Fired by the « Mise à jour » page whenever it reads a fresh updater state. */
 const UPDATER_STATE_EVENT = "veritas:updater-state";

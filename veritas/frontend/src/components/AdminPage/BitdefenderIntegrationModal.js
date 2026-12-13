@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 import { Icon } from "@iconify/react";
-import { testGlobalBitdefenderIntegration } from "../../api/bitdefenderIntegration";
+import { testGlobalBitdefenderIntegration } from "../../api/integrations/bitdefenderIntegration";
 import { showError } from "../../utils/toast";
 import { useAppLocale } from "../../hooks/useAppGeneralSettings";
 import {

@@ -10,9 +10,13 @@ import {
   useSensors,
 } from "@dnd-kit/core";
 import { sortableKeyboardCoordinates } from "@dnd-kit/sortable";
-import { createTicketView, resetBuiltinTicketView, updateTicketView } from "../../api/tickets";
-import { fetchUsers } from "../../api/users";
-import { fetchTeams } from "../../api/teams";
+import {
+  createTicketView,
+  resetBuiltinTicketView,
+  updateTicketView,
+} from "../../api/tickets/tickets";
+import { fetchUsers } from "../../api/platform/users";
+import { fetchTeams } from "../../api/platform/teams";
 import API_BASE_URL from "../../config";
 import {
   getTicketViewFieldOptions,
@@ -22,7 +26,7 @@ import {
   getTicketViewOperatorOptions,
   buildDefaultTicketView,
   normalizeTicketViewRules,
-} from "../../utils/ticketViewConstants";
+} from "../../utils/tickets/ticketViewConstants";
 import { getTicketViewConstantsCopy } from "../../i18n/ticketViewConstantsI18n";
 import { useAppLocale } from "../../hooks/useAppGeneralSettings";
 import { useCommonCopy } from "../../hooks/useCommonCopy";
@@ -42,7 +46,7 @@ import {
   removeNodeFromTree,
   setNodeConnector,
   updateNodeInTree,
-} from "../../utils/ticketViewFilterTree";
+} from "../../utils/tickets/ticketViewFilterTree";
 import TicketViewFilterBuilder from "./TicketViewFilterBuilder";
 import IconPicker from "../AdminPage/IconPicker";
 import { ENTERPRISE_ICON_CHOICES } from "../EnterprisesPage/enterpriseIconChoices";

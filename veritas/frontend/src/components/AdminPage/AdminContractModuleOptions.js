@@ -9,7 +9,7 @@ import {
   fetchContractModuleOptionsAdmin,
   resetContractModuleOptions,
   updateContractModuleOption,
-} from "../../api/contractModuleOptions";
+} from "../../api/clients/contractModuleOptions";
 import ContractModuleOptionFormModal from "./ContractModuleOptionFormModal";
 import {
   buildContractModuleOptionDraftFromModule,

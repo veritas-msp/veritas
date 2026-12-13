@@ -3,18 +3,18 @@ import { body, param, query, validationResult } from "express-validator";
 import { pool } from "../../database/db.js";
 import verifyJWT from "../../middleware/auth.js";
 import { requirePermission, requireAnyPermission } from "../../middleware/permissions.js";
-import { userHasAnyPermission } from "../../services/permissionService.ts";
+import { userHasAnyPermission } from "../../services/auth/permissionService.ts";
 import fs from "fs";
 import path from "path";
 import multer from "multer";
-import { dispatchNotificationEvent } from "../../services/notificationDispatcher.js";
+import { dispatchNotificationEvent } from "../../services/notifications/notificationDispatcher.js";
 import {
   notifyTicketAssignedUsers,
   notifyTicketChangeEmails,
   notifyTicketCommented,
   notifyTicketCreatedAck,
   notifyTicketCreatedAgents,
-} from "../../services/systemNotificationService.js";
+} from "../../services/notifications/systemNotificationService.js";
 import {
   notifyInAppTicketAssigned,
   notifyInAppTicketCommented,
@@ -22,33 +22,33 @@ import {
   notifyInAppTicketMentioned,
   notifyInAppTicketStatusChanged,
   normalizeInAppSettings,
-} from "../../services/userNotificationService.js";
-import { extractTicketMentionsFromHtml } from "../../utils/ticketMentions.js";
+} from "../../services/notifications/userNotificationService.js";
+import { extractTicketMentionsFromHtml } from "../../utils/tickets/ticketMentions.js";
 import {
   getTicketSatisfaction,
   listTicketSatisfactions,
   countTicketSatisfactions,
   enrichTicketRowsWithSatisfaction,
-} from "../../services/ticketSatisfactionService.js";
+} from "../../services/tickets/ticketSatisfactionService.js";
 import {
   applyImportedTicketResolution,
   ensureTicketStatusMatchesValidation,
   getTicketResolutionValidation,
   markResolutionValidationReopened,
   resolveTicketWithClientValidation,
-} from "../../services/ticketResolutionValidationService.js";
+} from "../../services/tickets/ticketResolutionValidationService.js";
 import {
   createTicketValidationRequest,
   listTicketValidationRequests,
   respondTicketValidationRequest,
   updateTicketValidationRequest,
-} from "../../services/ticketValidationRequestService.js";
+} from "../../services/tickets/ticketValidationRequestService.js";
 import {
   listSolutionCatalog,
   createSolutionCatalogEntry,
   updateSolutionCatalogEntry,
   deleteSolutionCatalogEntry,
-} from "../../services/ticketSolutionCatalogService.js";
+} from "../../services/tickets/ticketSolutionCatalogService.js";
 import {
   loadExclusionRulesRaw,
   loadMailCollectorsRaw,
@@ -57,7 +57,7 @@ import {
   saveNotificationLogsRaw,
   saveTicketAutomationRawConfig,
   updateMailCollectorsLocked,
-} from "../../services/ticketAutomationConfigStore.js";
+} from "../../services/tickets/ticketAutomationConfigStore.js";
 import {
   resolveClientIdForTicket,
   getTicketCreditStatus,
@@ -65,10 +65,10 @@ import {
   resolveSalesTicketType,
   consumeCreditsOnTicket,
   refundCreditsOnTicket,
-} from "../../services/supportCredits.js";
+} from "../../services/tickets/supportCredits.js";
 import ticketViewsRoutes from "./ticketViewsRoutes.js";
 import ticketSideConversationsRoutes from "./ticketSideConversationsRoutes.js";
-import { upsertUserSetting } from "../../utils/userSettingsStore.js";
+import { upsertUserSetting } from "../../utils/auth/userSettingsStore.js";
 import {
   loadPublicTicketTableColumns,
   savePublicTicketTableColumns,
@@ -78,7 +78,7 @@ import {
   normalizeTicketTableColumnsPageScope,
   getPrivateTicketTableColumnsSettingKey,
   DEFAULT_TICKET_TABLE_COLUMNS_BY_SCOPE,
-} from "../../utils/ticketTableColumns.js";
+} from "../../utils/tickets/ticketTableColumns.js";
 import salesFormsRoutes from "./salesFormsRoutes.js";
 import supportFormsRoutes from "./supportFormsRoutes.js";
 import salesTicketCategoriesRoutes from "./salesTicketCategoriesRoutes.js";
@@ -92,7 +92,7 @@ import {
   normalizeTicketTargets,
   resolveAssigneeUserIds,
   resolveMatchingRules,
-} from "../../services/salesFormTicketTargets.js";
+} from "../../services/tickets/salesFormTicketTargets.js";
 import {
   resolveClientIdFromRequesterContact,
   shouldSyncTicketPlanningEvents,
@@ -106,17 +106,20 @@ import {
   maybeRecordTakeoverSla,
   persistTicketSlaInfoIfMissing,
   resolveTicketSlaInfo,
-} from "../../utils/ticketSla.js";
-import { loadSlaSettings } from "../../utils/slaSettingsStore.js";
-import { maybeSendWhatsAppReplyForComment } from "../../services/whatsappService.js";
-import { resolveTicketSenderEmail, sendTicketReplyEmail } from "../../services/ticketEmailReply.js";
+} from "../../utils/tickets/ticketSla.js";
+import { loadSlaSettings } from "../../utils/tickets/slaSettingsStore.js";
+import { maybeSendWhatsAppReplyForComment } from "../../services/mail/whatsappService.js";
+import {
+  resolveTicketSenderEmail,
+  sendTicketReplyEmail,
+} from "../../services/tickets/ticketEmailReply.js";
 import {
   addSenderRule,
   emailDomain,
   PUBLIC_EMAIL_DOMAINS,
   SENDER_ACTIONS,
   SENDER_MATCH_TYPES,
-} from "../../services/mailScreening.js";
+} from "../../services/mail/mailScreening.js";
 import {
   collectorConfigProblem,
   generateInboundToken,
@@ -124,8 +127,8 @@ import {
   peekApiCollectorMessages,
   PUSH_COLLECTOR_TYPES,
   testApiCollectorConnection,
-} from "../../services/mailCollectorSources.js";
-import { loadAuthorProfilesByUserIds } from "../../utils/userAvatar.js";
+} from "../../services/mail/mailCollectorSources.js";
+import { loadAuthorProfilesByUserIds } from "../../utils/auth/userAvatar.js";
 import { requirePro } from "../../middleware/edition.js";
 import {
   appendCommunityTicketFilters,
@@ -135,12 +138,12 @@ import {
   rejectCommunitySalesTicketCreate,
   rejectCommunitySalesTicketUpdate,
   sendProSalesTicketError,
-} from "../../utils/ticketEditionGuard.js";
-import { isCommunity } from "../../utils/edition.js";
+} from "../../utils/tickets/ticketEditionGuard.js";
+import { isCommunity } from "../../utils/platform/edition.js";
 import {
   assertCommunityTicketAutomationLimits,
   sendCommunityLimitError,
-} from "../../utils/communityLimits.js";
+} from "../../utils/platform/communityLimits.js";
 import {
   appendCollectorLogInConfig,
   filterExclusionRulesForCollector,
@@ -148,29 +151,29 @@ import {
   peekCollectorMailboxMessages,
   processMailCollector,
   withImapClient,
-} from "../../services/mailCollectorIngest.js";
-import { normalizeMailCollectSettings } from "../../services/mailCollectSettings.js";
+} from "../../services/mail/mailCollectorIngest.js";
+import { normalizeMailCollectSettings } from "../../services/mail/mailCollectSettings.js";
 import {
   getAllMatchingExclusionRules,
   normalizeExclusionRule,
-} from "../../services/mailIngestionRules.js";
+} from "../../services/mail/mailIngestionRules.js";
 import {
   searchTicketsPaged,
   TICKET_SEARCH_MAX_LIMIT,
   resolveTicketListSchema,
-} from "../../services/ticketPagedListService.js";
+} from "../../services/tickets/ticketPagedListService.js";
 import {
   logTicketActivity,
   logTicketFieldChanges,
   logSalesFormFieldChanges,
   listTicketActivity,
-} from "../../services/ticketActivityService.js";
-import { TICKET_REQUESTER_EMAIL_SQL } from "../../services/ticketEmailThread.js";
+} from "../../services/tickets/ticketActivityService.js";
+import { TICKET_REQUESTER_EMAIL_SQL } from "../../services/tickets/ticketEmailThread.js";
 import { isAdminLevelProfile } from "../../config/permissionPresets.js";
 import {
   listTicketCommentRevisions,
   recordTicketCommentRevision,
-} from "../../services/ticketCommentRevisions.js";
+} from "../../services/tickets/ticketCommentRevisions.js";
 const router = express.Router();
 router.use(verifyJWT);
 const TICKET_UPLOAD_DIR = path.resolve(process.cwd(), "uploads", "tickets");

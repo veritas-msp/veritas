@@ -2,7 +2,7 @@ import express from "express";
 import { pool } from "../../database/db.js";
 import verifyJWT from "../../middleware/auth.js";
 import fetch from "node-fetch";
-import { getSettingsMap } from "../../utils/settingsHelper.js";
+import { getSettingsMap } from "../../utils/platform/settingsHelper.js";
 const router = express.Router();
 router.use(verifyJWT);
 const GRAPH_API_URL = "https://graph.microsoft.com/beta";

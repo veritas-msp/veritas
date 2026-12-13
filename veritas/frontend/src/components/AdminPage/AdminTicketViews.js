@@ -1,8 +1,11 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Icon } from "@iconify/react";
 import { toast } from "react-toastify";
-import { fetchAdminTicketViews, deleteTicketView } from "../../api/tickets";
-import { describeViewCriteria, describeViewAssignments } from "../../utils/ticketViewConstants";
+import { fetchAdminTicketViews, deleteTicketView } from "../../api/tickets/tickets";
+import {
+  describeViewCriteria,
+  describeViewAssignments,
+} from "../../utils/tickets/ticketViewConstants";
 import TicketViewModal from "../TicketPage/TicketViewModal";
 import { Btn, ConfirmModal, Pagination } from "./AdminUi";
 import SettingsSection from "./AdminGeneralSettingsSection";

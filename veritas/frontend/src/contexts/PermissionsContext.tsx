@@ -1,12 +1,12 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import type { ReactNode } from "react";
-import { fetchMyPermissions, fetchProfilePermissions } from "../api/permissions";
+import { fetchMyPermissions, fetchProfilePermissions } from "../api/platform/permissions";
 import { useAuthContext } from "./AuthContext";
-import { setHasPermission } from "../utils/permissionKeys";
+import { setHasPermission } from "../utils/auth/permissionKeys";
 import {
   isSuperAdminProtectedProfile,
   isAdminOrSuperAdminProfile,
-} from "../utils/profileProtection";
+} from "../utils/auth/profileProtection";
 
 export interface PermissionsContextValue {
   /** Rights in force: the user's, or the previewed profile's. */

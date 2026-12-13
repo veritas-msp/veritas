@@ -4,7 +4,7 @@ import { getEquipmentInventoryGuide } from "../PageGuide/equipmentInventoryGuide
 import { useRegisterPageGuide } from "../../hooks/useRegisterPageGuide";
 import { Icon } from "@iconify/react";
 import { toast } from "react-toastify";
-import { getEquipmentInventoryList, fetchEquipmentTagsBatch } from "../../api/equipment";
+import { getEquipmentInventoryList, fetchEquipmentTagsBatch } from "../../api/equipment/equipment";
 import { getLocalizedEquipmentTypeLabel } from "../../i18n/equipmentFamilyLabels";
 import { useAppLocale } from "../../hooks/useAppGeneralSettings";
 import { useCommonCopy } from "../../hooks/useCommonCopy";
@@ -16,9 +16,9 @@ import CrmListTableSkeleton, {
 import { SkeletonBone } from "../Misc/Skeleton/PageSkeleton";
 import { cycleSortState } from "../Misc/SortableHeader/cycleSortState";
 import SmartTooltip from "../SmartTooltip";
-import EquipmentBrandIcon from "../EquipementPage/constants/EquipmentBrandIcon";
-import { toDateInputValue } from "../EquipementPage/constants/firewallLicenceUtils";
-import cyberStyles from "../CybersecuritePage/CybersecuritePage.module.css";
+import EquipmentBrandIcon from "../EquipmentPage/constants/EquipmentBrandIcon";
+import { toDateInputValue } from "../EquipmentPage/constants/firewallLicenceUtils";
+import cyberStyles from "../CybersecurityPage/CybersecuritePage.module.css";
 import layout from "../EnterprisesPage/EnterprisesPage.module.css";
 import { getTagChipStyle } from "../EnterprisesPage/clientTagColors";
 import { getEquipmentInventoryPageCopy } from "./equipmentInventoryPageI18n";
@@ -38,12 +38,12 @@ import {
   getEquipmentInventoryUiDefaults,
   readEquipmentInventoryUi,
   writeEquipmentInventoryUi,
-} from "../../utils/equipmentInventoryUiState";
+} from "../../utils/equipment/equipmentInventoryUiState";
 import {
   invalidateEquipmentInventoryCache,
   readEquipmentInventoryCache,
   writeEquipmentInventoryCache,
-} from "../../utils/equipmentInventoryDataCache";
+} from "../../utils/equipment/equipmentInventoryDataCache";
 import useSystemFamilyExtensions from "../../hooks/useSystemFamilyExtensions";
 
 /** Forme des cellules skeleton, calquée sur le rendu réel de chaque colonne. */

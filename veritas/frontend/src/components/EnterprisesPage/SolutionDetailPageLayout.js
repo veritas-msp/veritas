@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useState } from "react";
 import { Icon } from "@iconify/react";
-import mspStyles from "../CybersecuritePage/CybersecuritePage.module.css";
+import mspStyles from "../CybersecurityPage/CybersecuritePage.module.css";
 import layout from "./EnterprisesPage.module.css";
 import enterpriseStyles from "./EnterpriseDetailPage.module.css";
 import { uiKitLayoutsStyles as finderKit, useFinderNavIndicator } from "../UiKit";

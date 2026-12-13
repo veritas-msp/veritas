@@ -2,7 +2,7 @@ import express from "express";
 import { body, param, query, validationResult } from "express-validator";
 import verifyJWT from "../../middleware/auth.js";
 import { requireAnyPermission } from "../../middleware/permissions.js";
-import { releaseQuarantinedEmail } from "../../services/mailCollectorIngest.js";
+import { releaseQuarantinedEmail } from "../../services/mail/mailCollectorIngest.js";
 import {
   addSenderRule,
   countHeldQuarantine,
@@ -14,7 +14,7 @@ import {
   SENDER_ACTIONS,
   SENDER_LISTS,
   SENDER_MATCH_TYPES,
-} from "../../services/mailScreening.js";
+} from "../../services/mail/mailScreening.js";
 
 /**
  * Administration › Collecte mail › Filtrage and Quarantaine.

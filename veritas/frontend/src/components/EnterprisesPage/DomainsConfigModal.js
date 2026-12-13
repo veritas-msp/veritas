@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Icon } from "@iconify/react";
-import { fetchClientModules } from "../../api/clients";
-import { fetchSettings } from "../../api/settings";
-import { getGlobalOvhStatus } from "../../api/clientOvh";
+import { fetchClientModules } from "../../api/clients/clients";
+import { fetchSettings } from "../../api/platform/settings";
+import { getGlobalOvhStatus } from "../../api/integrations/clientOvh";
 import { showError, showSuccess } from "../../utils/toast";
 import { settingsToMap } from "../AdminPage/integrationsCatalog";
 import ConfirmModal from "../Misc/ConfirmModal/ConfirmModal";
@@ -33,7 +33,7 @@ import DomainAddChoiceModal from "./DomainAddChoiceModal";
 import DomainAddManualModal from "./DomainAddManualModal";
 import DomainAddIntegrationModal from "./DomainAddIntegrationModal";
 import { UiKitButton, uiKitLayoutsStyles as kit } from "../UiKit";
-import EquipmentHoverIcon, { SECTION_ANIMATED } from "../EquipementPage/EquipmentHoverIcon";
+import EquipmentHoverIcon, { SECTION_ANIMATED } from "../EquipmentPage/EquipmentHoverIcon";
 
 const EMPTY_MANUAL_FORM = {
   nom: "",

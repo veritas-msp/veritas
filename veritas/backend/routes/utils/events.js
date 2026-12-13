@@ -7,9 +7,9 @@ import {
   normalizePlanningEventDateInput,
   comparePlanningEventDates,
 } from "./planningEventDateTime.js";
-import { ensureEventsSchema } from "../../services/ensureEventsSchema.js";
+import { ensureEventsSchema } from "../../services/schema/ensureEventsSchema.js";
 import { isValidPlanningEventType } from "../../utils/planningEventTypes.js";
-import { notifyPlanningEventAssigned } from "../../services/systemNotificationService.js";
+import { notifyPlanningEventAssigned } from "../../services/notifications/systemNotificationService.js";
 const router = express.Router();
 router.use(verifyJWT);
 async function assertValidEventType(type, { optional = false, enabledOnly = true } = {}) {

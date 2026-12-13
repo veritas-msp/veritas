@@ -6,7 +6,7 @@ import { getMfaUserForUser, getMfaMethods, userHasMfa, userIsAdmin } from "../mf
 import {
   MonitoringStepTableWrap,
   MonitoringPagedBlock,
-} from "../../RapportPage/monitoring/MonitoringStepLayout";
+} from "../../ReportsPage/monitoring/MonitoringStepLayout";
 import { ChevronLeftIcon, ChevronRightIcon } from "../../Misc/Icons/AppIcons";
 function isLikelyServiceAccountFromUser(user) {
   const name = (user.name || user.displayName || "").toString();

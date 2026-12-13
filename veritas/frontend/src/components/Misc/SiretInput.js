@@ -1,6 +1,6 @@
 import { useMemo } from "react";
 import { useAppLocale } from "../../hooks/useAppGeneralSettings";
-import { getLegalIdentifierCopy, normalizeLegalIdentifier } from "../../utils/siret";
+import { getLegalIdentifierCopy, normalizeLegalIdentifier } from "../../utils/clients/siret";
 
 export default function SiretInput({ id, value, onChange, className, placeholder, ...props }) {
   const locale = useAppLocale();

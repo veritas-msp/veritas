@@ -2,8 +2,8 @@ import express from "express";
 import multer from "multer";
 import { pool } from "../../database/db.js";
 import verifyJWT from "../../middleware/auth.js";
-import { sendMail } from "../../utils/sendMail.js";
-import { getSettingsMap } from "../../utils/settingsHelper.js";
+import { sendMail } from "../../utils/mail/sendMail.js";
+import { getSettingsMap } from "../../utils/platform/settingsHelper.js";
 const router = express.Router();
 const REQUEST_TYPES = new Set(["bug", "improvement", "question"]);
 const TYPE_LABELS = {

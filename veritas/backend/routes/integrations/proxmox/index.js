@@ -17,7 +17,7 @@ import {
   updateCluster,
 } from "./store.js";
 import { runProxmoxClusterSync } from "./sync.js";
-import { downsamplePoints } from "../../../utils/checkmkPerfData.js";
+import { downsamplePoints } from "../../../utils/integrations/checkmkPerfData.js";
 
 const router = express.Router();
 const canManage = requireAnyPermission("admin_panel.integrations");

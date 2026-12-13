@@ -8,7 +8,7 @@ import {
   PortalBrandingError,
   mapPortalBrandingRow,
   normalizePortalBrandingInput,
-} from "../../utils/clientPortalBranding.js";
+} from "../../utils/portal/clientPortalBranding.js";
 
 /** Réglages du portail d'une entreprise, côté agents : /api/clients/:id/portal-branding */
 const router = express.Router();

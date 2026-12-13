@@ -1,12 +1,12 @@
 import express from "express";
 import { pool } from "../../database/db.js";
 import verifyJWT from "../../middleware/auth.js";
-import { encrypt } from "../../utils/encryption.js";
+import { encrypt } from "../../utils/auth/encryption.js";
 import {
   resolveMailinblackCredentials,
   getGlobalMailinblackConfigStatus,
-} from "../../utils/mailinblackCredentials.js";
-import { mailinblackProtectCheck } from "../../utils/mailinblackApi.js";
+} from "../../utils/integrations/mailinblackCredentials.js";
+import { mailinblackProtectCheck } from "../../utils/integrations/mailinblackApi.js";
 const router = express.Router();
 router.use(verifyJWT);
 router.get("/global-status", async (_req, res) => {

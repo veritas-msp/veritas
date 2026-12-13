@@ -5,7 +5,7 @@ import multer from "multer";
 import { fileURLToPath } from "url";
 import { body, param, query, validationResult } from "express-validator";
 import verifyJWT from "../../middleware/auth.js";
-import { sendMail } from "../../utils/sendMail.js";
+import { sendMail } from "../../utils/mail/sendMail.js";
 import { requirePermission } from "../../middleware/permissions.js";
 import { veritasTemplate } from "./mailer.js";
 import {
@@ -15,11 +15,11 @@ import {
   normalizeEmailAppearance,
   saveEmailAppearance,
   defaultEmailFooter,
-} from "../../utils/emailAppearance.js";
+} from "../../utils/mail/emailAppearance.js";
 import {
   getSystemNotificationCatalogPayload,
   renderSystemTemplate,
-} from "../../services/systemNotificationCatalog.js";
+} from "../../services/notifications/systemNotificationCatalog.js";
 import {
   createTestUserNotification,
   getUnreadNotificationCount,
@@ -30,7 +30,7 @@ import {
   archiveNotification,
   archiveAllNotifications,
   saveUserInAppPreferences,
-} from "../../services/userNotificationService.js";
+} from "../../services/notifications/userNotificationService.js";
 
 const router = express.Router();
 const __dirname = path.dirname(fileURLToPath(import.meta.url));

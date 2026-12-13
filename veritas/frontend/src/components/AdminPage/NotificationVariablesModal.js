@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Icon } from "@iconify/react";
-import { getVisibleNotificationVariableGroups } from "../../utils/notificationVariables";
+import { getVisibleNotificationVariableGroups } from "../../utils/notifications/notificationVariables";
 import layout from "../EnterprisesPage/EnterpriseFormModal.module.css";
 import styles from "./NotificationVariablesModal.module.css";
 import { CloseIcon } from "../Misc/Icons/AppIcons";

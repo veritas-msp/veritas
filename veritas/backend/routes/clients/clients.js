@@ -1,70 +1,70 @@
 import express from "express";
 import { randomUUID } from "crypto";
 import { pool } from "../../database/db.js";
-import { transformClientModulesToFrontend } from "../../utils/transformClientModules.js";
+import { transformClientModulesToFrontend } from "../../utils/clients/transformClientModules.js";
 import {
   buildEquipmentLogQuery,
   logEquipmentCreated,
   logEquipmentDeleted,
   logEquipmentUpdated,
-} from "../../utils/equipmentLogs.js";
+} from "../../utils/equipment/equipmentLogs.js";
 import {
   checkSslCertificate,
   isSslCheckStale,
   parseSslTarget,
   resolveSslCheckIntervalHours,
-} from "../../utils/sslCertificateChecker.js";
+} from "../../utils/integrations/sslCertificateChecker.js";
 import verifyJWT from "../../middleware/auth.js";
-import { dispatchNotificationEvent } from "../../services/notificationDispatcher.js";
+import { dispatchNotificationEvent } from "../../services/notifications/notificationDispatcher.js";
 import {
   assertCommunityClientsLimit,
   assertCommunitySitesLimit,
   assertCommunityContactsLimit,
   sendCommunityLimitError,
-} from "../../utils/communityLimits.js";
+} from "../../utils/platform/communityLimits.js";
 import { registerClientMetaRoutes } from "./clientMeta.js";
 import {
   attachDeletionSummary,
   fetchDeletionSummaryByClientId,
   forceDeleteClientWithLinkedItems,
   getClientDeletionStatus,
-} from "../../utils/clientDeletionGuard.js";
+} from "../../utils/clients/clientDeletionGuard.js";
 import {
   createClientCustomEquipment,
   deleteClientCustomEquipment,
   listClientCustomEquipment,
   listEquipmentFamilies,
   updateClientCustomEquipment,
-} from "../../utils/equipmentFamilies.js";
-import { isCommunity } from "../../utils/edition.js";
-import { loadActivePrioritiesByClientIds } from "../../utils/clientPriority.js";
+} from "../../utils/equipment/equipmentFamilies.js";
+import { isCommunity } from "../../utils/platform/edition.js";
+import { loadActivePrioritiesByClientIds } from "../../utils/clients/clientPriority.js";
 import { requireProForClientInfra } from "../../middleware/clientInfraRoutes.js";
 import { requirePermission, requireAnyPermission } from "../../middleware/permissions.js";
 import {
   attachEquipmentCounts,
   fetchEquipmentCountsByClientId,
-} from "../../utils/equipmentCountsByClient.js";
-import { fetchEquipmentPurgeList } from "../../utils/equipmentPurgeList.js";
+} from "../../utils/equipment/equipmentCountsByClient.js";
+import { fetchEquipmentPurgeList } from "../../utils/equipment/equipmentPurgeList.js";
 import {
   fetchEquipmentInventoryList,
   bulkUpdateEquipmentInventory,
-} from "../../utils/equipmentInventoryList.js";
-import { fetchEquipmentFleetList } from "../../utils/equipmentFleetList.js";
-import { fetchMonitorableEquipmentStats } from "../../utils/monitorableEquipmentStats.js";
-import { userHasAllPermissions } from "../../services/permissionService.ts";
+} from "../../utils/equipment/equipmentInventoryList.js";
+import { fetchEquipmentFleetList } from "../../utils/equipment/equipmentFleetList.js";
+import { fetchMonitorableEquipmentStats } from "../../utils/supervision/monitorableEquipmentStats.js";
+import { userHasAllPermissions } from "../../services/auth/permissionService.ts";
 import {
   addMembership,
   fetchPrimaryContactNamesByClientId,
   sqlContactLinkedToClientAsync,
   attachMembershipsToContacts,
-} from "../../services/contactClientLinks.js";
-import { propagateClientSiteRenames } from "../../services/propagateClientSiteRenames.js";
-import { pruneOrphanSiteLinksForClient } from "../../services/contactSiteLinks.js";
+} from "../../services/clients/contactClientLinks.js";
+import { propagateClientSiteRenames } from "../../services/clients/propagateClientSiteRenames.js";
+import { pruneOrphanSiteLinksForClient } from "../../services/clients/contactSiteLinks.js";
 import {
   enableMonitoringAlertsForEquipment,
   SUPERVISION_SCAN_FAMILIES,
-} from "../../utils/equipmentInventoryScan.js";
-import { resolveEquipmentFamilyKey } from "../../utils/equipmentMonitoringAlerts.js";
+} from "../../utils/equipment/equipmentInventoryScan.js";
+import { resolveEquipmentFamilyKey } from "../../utils/supervision/equipmentMonitoringAlerts.js";
 import { registerImpactMapRoutes } from "./impactMap.js";
 const router = express.Router();
 router.use(requireProForClientInfra);

@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 import { Icon } from "@iconify/react";
-import { testHycuConnection } from "../../api/integrationConnectionTests";
+import { testHycuConnection } from "../../api/integrations/integrationConnectionTests";
 import { showError } from "../../utils/toast";
 import { useAppLocale } from "../../hooks/useAppGeneralSettings";
 import { getHycuIntegrationModalCopy } from "./adminIntegrationModalsI18n";

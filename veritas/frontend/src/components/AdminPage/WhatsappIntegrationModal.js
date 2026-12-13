@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 import { Icon } from "@iconify/react";
 import API_BASE_URL from "../../config";
-import { testWhatsappConnection } from "../../api/integrationConnectionTests";
+import { testWhatsappConnection } from "../../api/integrations/integrationConnectionTests";
 import { showError } from "../../utils/toast";
 import { useAppLocale } from "../../hooks/useAppGeneralSettings";
 import { getWhatsappIntegrationModalCopy } from "./adminIntegrationModalsI18n";

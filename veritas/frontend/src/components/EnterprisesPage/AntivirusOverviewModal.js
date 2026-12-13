@@ -6,7 +6,7 @@ import {
   fetchGravityZoneDashboard,
   fetchBitdefenderStatistics,
   fetchBitdefenderEnrichedEndpoints,
-} from "../../api/clientBitdefender";
+} from "../../api/integrations/clientBitdefender";
 import {
   persistAntivirusEventLog,
   syncAndPersistAntivirusSolution,
@@ -29,7 +29,7 @@ import {
 } from "./StatsDashboardWidgets";
 import SolutionOverviewDataTable from "./SolutionOverviewDataTable";
 import SolutionHistoryPane from "./SolutionHistoryPane";
-import { getOsIconName } from "../EquipementPage/osIconUtils";
+import { getOsIconName } from "../EquipmentPage/osIconUtils";
 import { CloseIcon } from "../Misc/Icons/AppIcons";
 
 function formatDate(value) {

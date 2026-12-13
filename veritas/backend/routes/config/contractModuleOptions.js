@@ -8,7 +8,7 @@ import {
   listContractModuleOptions,
   resetContractModuleOptions,
   updateContractModuleOption,
-} from "../../utils/contractModuleOptions.js";
+} from "../../utils/clients/contractModuleOptions.js";
 const router = express.Router();
 router.use(verifyJWT);
 function handleError(res, err, context) {

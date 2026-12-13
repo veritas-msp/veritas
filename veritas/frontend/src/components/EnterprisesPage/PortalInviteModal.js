@@ -2,7 +2,7 @@ import { Icon } from "@iconify/react";
 import { useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 
-import { sendPortalInvitation } from "../../api/portalInvitations";
+import { sendPortalInvitation } from "../../api/portal/portalInvitations";
 import { UiKitButton, uiKitLayoutsStyles as kit } from "../UiKit";
 import formStyles from "./EnterpriseFormModal.module.css";
 import styles from "./PortalInviteModal.module.css";

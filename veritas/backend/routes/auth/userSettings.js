@@ -5,8 +5,8 @@ import {
   USER_AVATAR_SETTING_KEY,
   validatePresetAvatarId,
   upsertUserAvatarSetting,
-} from "../../utils/userAvatar.js";
-import { upsertUserSetting } from "../../utils/userSettingsStore.js";
+} from "../../utils/auth/userAvatar.js";
+import { upsertUserSetting } from "../../utils/auth/userSettingsStore.js";
 const router = express.Router();
 router.get("/:key", verifyJWT, async (req, res) => {
   try {

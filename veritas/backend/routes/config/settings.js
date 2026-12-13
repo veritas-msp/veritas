@@ -1,11 +1,11 @@
 import express from "express";
 import { pool } from "../../database/db.js";
-import { decryptSetting, encryptSettingValue } from "../../utils/settingsHelper.js";
+import { decryptSetting, encryptSettingValue } from "../../utils/platform/settingsHelper.js";
 import {
   isWritableSettingKey,
   maskSettingValue,
   resolveSettingWrite,
-} from "../../utils/settingsSecrets.js";
+} from "../../utils/auth/settingsSecrets.js";
 import verifyJWT from "../../middleware/auth.js";
 import { requirePermission } from "../../middleware/permissions.js";
 const router = express.Router();

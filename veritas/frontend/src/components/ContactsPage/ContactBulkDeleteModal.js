@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 import { Icon } from "@iconify/react";
-import { bulkUpdateContacts } from "../../api/clients";
+import { bulkUpdateContacts } from "../../api/clients/clients";
 import { useAppLocale } from "../../hooks/useAppGeneralSettings";
 import { getContactPageCopy } from "./contactPageI18n";
 import styles from "../EnterprisesPage/EnterpriseDeleteModal.module.css";

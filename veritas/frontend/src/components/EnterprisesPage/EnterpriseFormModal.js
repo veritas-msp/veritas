@@ -3,15 +3,15 @@ import { createPortal } from "react-dom";
 import { Icon } from "@iconify/react";
 import { toast } from "react-toastify";
 import ActivitySectorSelect from "../Misc/ActivitySectorSelect";
-import { fetchActiveUsers, createUser } from "../../api/users";
-import { normalizeLegalIdentifier } from "../../utils/siret";
+import { fetchActiveUsers, createUser } from "../../api/platform/users";
+import { normalizeLegalIdentifier } from "../../utils/clients/siret";
 import {
   fetchContactsList,
   addContact,
   updateContact,
   addContactMembership,
   setContactPrimaryForClient,
-} from "../../api/clients";
+} from "../../api/clients/clients";
 import API_BASE_URL from "../../config";
 import AgentFormModal from "../AdminPage/AgentFormModal";
 import SmartTooltip from "../SmartTooltip";
@@ -29,8 +29,8 @@ import {
   getSiteDisplayName,
   getSiteId,
   normalizeClientSites,
-} from "../../utils/clientSites";
-import { createDefaultClientSla } from "../../utils/ticketSlaUtils";
+} from "../../utils/clients/clientSites";
+import { createDefaultClientSla } from "../../utils/tickets/ticketSlaUtils";
 import ContactFormModal from "../ContactsPage/ContactFormModal";
 import ProFeaturePromoModal from "../Misc/ProFeature/ProFeaturePromoModal";
 import MultiSuggestPicker from "../AdminPage/MultiSuggestPicker";
@@ -40,7 +40,7 @@ import {
   normalizeContactCommunications,
   primaryContactToFormInitial,
   buildContactApiPayload,
-} from "../../utils/contactCommunications";
+} from "../../utils/clients/contactCommunications";
 import {
   emptyPrimaryContact,
   formatPrimaryContactLabel,

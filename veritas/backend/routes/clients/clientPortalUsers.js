@@ -2,11 +2,14 @@ import express from "express";
 import { pool } from "../../database/db.js";
 import verifyJWT from "../../middleware/auth.js";
 import { requirePermission } from "../../middleware/permissions.js";
-import { deletePortalUserForContact, resetPortalPassword } from "../../utils/contactPortal.js";
+import {
+  deletePortalUserForContact,
+  resetPortalPassword,
+} from "../../utils/portal/contactPortal.js";
 import {
   assertCommunityClientPortalLimit,
   sendCommunityLimitError,
-} from "../../utils/communityLimits.js";
+} from "../../utils/platform/communityLimits.js";
 const router = express.Router();
 router.get("/", verifyJWT, requirePermission("admin_panel.client_portal"), async (_req, res) => {
   try {

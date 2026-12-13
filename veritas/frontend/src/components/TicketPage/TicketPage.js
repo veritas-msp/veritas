@@ -34,9 +34,9 @@ import {
   bulkUpdateTickets,
   updateTicketView,
   fetchTicketTableColumns,
-} from "../../api/tickets";
-import { fetchUsers } from "../../api/users";
-import { fetchClientsList, fetchContactsList } from "../../api/clients";
+} from "../../api/tickets/tickets";
+import { fetchUsers } from "../../api/platform/users";
+import { fetchClientsList, fetchContactsList } from "../../api/clients/clients";
 import { useAuthContext } from "../../contexts/AuthContext";
 import { usePermissions } from "../../contexts/PermissionsContext";
 import { useVeritasEdition } from "../../hooks/useVeritasEdition";
@@ -50,8 +50,8 @@ import {
   applyBuiltinViewOverrides,
   DEFAULT_TICKET_VIEW_ID,
   canUserEditTicketView,
-} from "../../utils/ticketViewConstants";
-import { usePersistedTicketViewId } from "../../utils/ticketLastViewStorage";
+} from "../../utils/tickets/ticketViewConstants";
+import { usePersistedTicketViewId } from "../../utils/tickets/ticketLastViewStorage";
 import TicketViewModal from "./TicketViewModal";
 import TicketColumnsModal from "./TicketColumnsModal";
 import { buildTicketSubjectTooltip } from "./ticketSubjectTooltip";
@@ -59,7 +59,7 @@ import {
   DEFAULT_TICKET_TABLE_COLUMNS,
   TICKET_TABLE_COLUMN_SORT_KEYS,
   filterColumnsForEdition,
-} from "../../utils/ticketTableColumns";
+} from "../../utils/tickets/ticketTableColumns";
 import TicketBulkActionModal from "./TicketBulkActionModal";
 import TicketConfirmModal from "./TicketConfirmModal";
 import playModeStyles from "./ticketPlayMode.module.css";
@@ -68,8 +68,11 @@ import {
   navigateToRandomTicket,
   setTicketPlayModeEnabled,
 } from "./ticketPlayModeUtils";
-import { getTicketSlaDisplay } from "../../utils/ticketSlaUtils";
-import { ensureSlaSettingsLoaded, getCachedSlaSettings } from "../../utils/slaSettingsCache";
+import { getTicketSlaDisplay } from "../../utils/tickets/ticketSlaUtils";
+import {
+  ensureSlaSettingsLoaded,
+  getCachedSlaSettings,
+} from "../../utils/tickets/slaSettingsCache";
 import ClientOnboardingBadge from "../Misc/ClientOnboardingBadge/ClientOnboardingBadge";
 import {
   TICKET_SATISFACTION_VIEWS,
@@ -77,12 +80,12 @@ import {
   isTicketSatisfactionViewId,
   resolveTicketSatisfactionScope,
   localizeTicketSatisfactionViews,
-} from "../../utils/ticketSatisfactionViewConstants";
+} from "../../utils/tickets/ticketSatisfactionViewConstants";
 import TicketSatisfactionsPanel from "./TicketSatisfactionsPanel";
 import { getTicketPageCopy } from "./ticketPageI18n";
 import { formatTicketCategoryDisplay } from "./ticketCategoryDisplay";
 import ContextMenu from "../Misc/ContextMenu/ContextMenu";
-import mspStyles from "../CybersecuritePage/CybersecuritePage.module.css";
+import mspStyles from "../CybersecurityPage/CybersecuritePage.module.css";
 import { createTrackedAbortController } from "../../utils/pageLoadAbort";
 import { buildAgentPath } from "../../navigation/agentRoutes";
 import { cycleSortState } from "../Misc/SortableHeader/cycleSortState";
@@ -99,7 +102,7 @@ import {
 import ActivityStatusSegmented from "../shared/ActivityStatusSegmented/ActivityStatusSegmented";
 import useResizableTableColumns from "../../hooks/useResizableTableColumns";
 import ResizableTableHeaderCell from "./ResizableTableHeaderCell";
-import { saveTicketNavList } from "../../utils/ticketNavList";
+import { saveTicketNavList } from "../../utils/tickets/ticketNavList";
 import { AddIcon, ChevronLeftIcon, ChevronRightIcon } from "../Misc/Icons/AppIcons";
 const VIEW_SECTION_KEYS = ["public", "assigned", "private"];
 const PAGE_SCOPE = "ticket";

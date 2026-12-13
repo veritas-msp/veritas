@@ -3,7 +3,7 @@ import { Link, useSearchParams } from "react-router-dom";
 import { Icon } from "@iconify/react";
 import { toast } from "react-toastify";
 import { useAppLocale } from "../../hooks/useAppGeneralSettings";
-import { fetchPortalKnowledgeArticles } from "../../api/knowledgeBase";
+import { fetchPortalKnowledgeArticles } from "../../api/knowledge/knowledgeBase";
 import { getClientPortalCopy } from "./clientPortalI18n";
 import { highlightPlain } from "../KnowledgeBase/knowledgeArticleHelpers";
 import { PortalHeader, PortalState, portalKitStyles as kitStyles } from "./kit/PortalKit";

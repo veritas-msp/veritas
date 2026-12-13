@@ -2,7 +2,7 @@ import express from "express";
 import { pool } from "../../database/db.js";
 import verifyJWT from "../../middleware/auth.js";
 import crypto from "crypto";
-import { getSettingsMap, restoreMaskedSecrets } from "../../utils/settingsHelper.js";
+import { getSettingsMap, restoreMaskedSecrets } from "../../utils/platform/settingsHelper.js";
 const router = express.Router();
 router.use(verifyJWT);
 async function getOvhSettings() {

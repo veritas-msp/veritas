@@ -12,7 +12,7 @@ import {
   kbCollabUrl,
   postKbCollabAwareness,
   postKbCollabUpdate,
-} from "../../api/knowledgeWorkspace";
+} from "../../api/knowledge/knowledgeWorkspace";
 
 const toB64 = (bytes) => {
   let binary = "";

@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 const api = vi.hoisted(() => ({ status: null as unknown }));
 
-vi.mock("../../../api/license", () => ({
+vi.mock("../../../api/platform/license", () => ({
   getLicenseStatus: vi.fn(async () => api.status),
   refreshLicenseStatus: vi.fn(async () => api.status),
   activateLicense: vi.fn(),

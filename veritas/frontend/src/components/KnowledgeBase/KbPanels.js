@@ -5,8 +5,12 @@ import { interpolate } from "../../i18n/translate";
 import {
   deleteKnowledgeArticleComment,
   fetchKnowledgeArticleRevisions,
-} from "../../api/knowledgeBase";
-import { createKbThread, deleteKbThread, updateKbThread } from "../../api/knowledgeWorkspace";
+} from "../../api/knowledge/knowledgeBase";
+import {
+  createKbThread,
+  deleteKbThread,
+  updateKbThread,
+} from "../../api/knowledge/knowledgeWorkspace";
 import {
   KbIcon,
   displayTitle,

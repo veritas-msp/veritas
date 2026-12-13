@@ -1,5 +1,5 @@
-import { resolveClientIdForContact } from "../../services/contactClientLinks.js";
-import { resolveEventsSchema } from "../../services/ensureEventsSchema.js";
+import { resolveClientIdForContact } from "../../services/clients/contactClientLinks.js";
+import { resolveEventsSchema } from "../../services/schema/ensureEventsSchema.js";
 import { pool } from "../../database/db.js";
 
 export async function resolveClientIdFromRequesterContact(contactId, preferredClientId = null) {

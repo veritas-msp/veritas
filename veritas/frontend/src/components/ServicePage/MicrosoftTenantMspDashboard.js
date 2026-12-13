@@ -10,7 +10,7 @@ import {
   uiKitLayoutsStyles as kit,
 } from "../UiKit";
 import layout from "../EnterprisesPage/EnterprisesPage.module.css";
-import styles from "../CybersecuritePage/AntivirusMspDashboard.module.css";
+import styles from "../CybersecurityPage/AntivirusMspDashboard.module.css";
 import {
   buildMicrosoftTenantFleetStats,
   formatMicrosoftGlobalScore,

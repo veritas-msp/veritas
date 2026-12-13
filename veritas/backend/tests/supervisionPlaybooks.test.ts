@@ -1,5 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { parseStorageUsage, suggestFollowupsForAlert } from "../utils/supervisionPlaybooks.js";
+import {
+  parseStorageUsage,
+  suggestFollowupsForAlert,
+} from "../utils/supervision/supervisionPlaybooks.js";
 
 describe("supervision playbooks", () => {
   it("reads disk usage from common plugin outputs", () => {

@@ -11,7 +11,7 @@ import { authenticateCheckMK, checkmkFetch, getCheckMKSettings } from "./utils.j
 import {
   rankHostsForEquipment,
   suggestCheckmkMappings,
-} from "../../../utils/checkmkMappingSuggestions.js";
+} from "../../../utils/integrations/checkmkMappingSuggestions.js";
 
 const router = express.Router();
 

@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 import { Icon } from "@iconify/react";
-import { bulkUpdatePrestataires } from "../../api/prestataires";
+import { bulkUpdatePrestataires } from "../../api/clients/prestataires";
 import { useAppLocale } from "../../hooks/useAppGeneralSettings";
 import { getPrestatairePageCopy } from "./prestatairePageI18n";
 import styles from "../EnterprisesPage/EnterpriseDeleteModal.module.css";

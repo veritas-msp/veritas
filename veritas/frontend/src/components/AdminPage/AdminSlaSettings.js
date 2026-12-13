@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { toast } from "react-toastify";
 import { Icon } from "@iconify/react";
-import { fetchSlaSettings, updateSlaSettings } from "../../api/slaSettings";
+import { fetchSlaSettings, updateSlaSettings } from "../../api/tickets/slaSettings";
 import { getTimezoneOptions } from "../../i18n/timezoneOptions";
 import { useCommonCopy } from "../../hooks/useCommonCopy";
 import { useAdminCommonCopy } from "../../hooks/useAdminCopy";
@@ -10,15 +10,15 @@ import {
   DEFAULT_SLA_SETTINGS,
   SLA_TIME_MODES,
   createDefaultWeekSchedule,
-} from "../../utils/slaSettingsUtils";
+} from "../../utils/tickets/slaSettingsUtils";
 import {
   DEFAULT_WEEKLY_WORKED_HOURS,
   MAX_WEEKLY_WORKED_HOURS,
   MIN_WEEKLY_WORKED_HOURS,
   formatWeeklyHoursDistribution,
   normalizeWeeklyWorkedHours,
-} from "../../utils/slaWorkweekUtils";
-import { setCachedSlaSettings } from "../../utils/slaSettingsCache";
+} from "../../utils/tickets/slaWorkweekUtils";
+import { setCachedSlaSettings } from "../../utils/tickets/slaSettingsCache";
 import { interpolate } from "../../i18n/translate";
 import {
   formatWeekScheduleSummaryLocalized,

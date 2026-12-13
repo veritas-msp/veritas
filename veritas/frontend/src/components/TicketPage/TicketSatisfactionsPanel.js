@@ -7,7 +7,7 @@ import {
   uiKitTableStyles as tableKit,
 } from "../UiKit";
 import { toast } from "react-toastify";
-import { fetchTicketSatisfied } from "../../api/tickets";
+import { fetchTicketSatisfied } from "../../api/tickets/tickets";
 import layout from "../EnterprisesPage/EnterprisesPage.module.css";
 import SortIcon from "../Misc/SortableHeader/SortIcon";
 import styles from "./TicketPage.module.css";
@@ -16,13 +16,13 @@ import { interpolate } from "../../i18n/translate";
 import {
   computeSatisfactionAverage,
   resolveDisplayRatings,
-} from "../../utils/ticketSatisfactionCriteria";
+} from "../../utils/tickets/ticketSatisfactionCriteria";
 import { getTicketSatisfactionCriteria } from "../../i18n/ticketSatisfactionCriteriaI18n";
 import {
   formatSatisfactionDate,
   getSatisfactionSentiment,
   getSatisfactionSentimentFilters,
-} from "../../utils/ticketSatisfactionUi";
+} from "../../utils/tickets/ticketSatisfactionUi";
 import { getTicketPageCopy } from "./ticketPageI18n";
 import { cycleSortState } from "../Misc/SortableHeader/cycleSortState";
 import { ChevronLeftIcon, ChevronRightIcon } from "../Misc/Icons/AppIcons";

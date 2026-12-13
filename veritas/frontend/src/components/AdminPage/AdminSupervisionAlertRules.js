@@ -2,8 +2,8 @@ import { Icon } from "@iconify/react";
 import { useEffect, useMemo, useState } from "react";
 import { toast } from "react-toastify";
 
-import { updateSupervisionAlertRules } from "../../api/supervisionAlertRules";
-import { fetchSupportForms } from "../../api/tickets";
+import { updateSupervisionAlertRules } from "../../api/supervision/supervisionAlertRules";
+import { fetchSupportForms } from "../../api/tickets/tickets";
 import { useAppLocale } from "../../hooks/useAppGeneralSettings";
 import {
   invalidateSupervisionAlertRulesCache,
@@ -14,8 +14,8 @@ import {
   isFamilyMonitored,
   normalizeRulesTree,
   setFamilyMonitored,
-} from "../EquipementPage/supervisionAlertRulesConfig";
-import { getSupervisionAlertRulesCopy } from "../EquipementPage/supervisionAlertRulesPanelI18n";
+} from "../EquipmentPage/supervisionAlertRulesConfig";
+import { getSupervisionAlertRulesCopy } from "../EquipmentPage/supervisionAlertRulesPanelI18n";
 import {
   BLOCK_CRITERIA,
   CHECKMK_COLUMNS,
@@ -28,7 +28,7 @@ import {
   setEnabled,
   setForm,
   setParam,
-} from "../EquipementPage/supervisionAlertRulesSimple";
+} from "../EquipmentPage/supervisionAlertRulesSimple";
 import AdminPlatformShell from "./AdminPlatformShell";
 import SettingsSection from "./AdminGeneralSettingsSection";
 import { Btn, Switch } from "./AdminUi";

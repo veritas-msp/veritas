@@ -6,7 +6,10 @@ import { isProOnlyDocType } from "../../../config/edition";
 import { TAB_LAUNCHER_SECTIONS, getTabLauncherCopy } from "../../TabLauncher/tabLauncherI18n";
 import { buildAdminNavSections, flattenNavItems } from "../../AdminPage/adminPanelI18n";
 import { usePermissions } from "../../../contexts/PermissionsContext";
-import { canAccessAdminNavKey, canAccessAdminPanel } from "../../../utils/adminPanelPermissions";
+import {
+  canAccessAdminNavKey,
+  canAccessAdminPanel,
+} from "../../../utils/auth/adminPanelPermissions";
 import { RESULT_TYPE_ICONS, RESULT_TYPE_ORDER } from "./globalSearchI18n";
 
 export const GLOBAL_SEARCH_MIN_QUERY = 2;

@@ -3,7 +3,7 @@ import { Icon } from "@iconify/react";
 import SmartTooltip from "../../SmartTooltip";
 import kit from "../uiKitLayouts.module.css";
 import layout from "../../EnterprisesPage/EnterprisesPage.module.css";
-import equipStyles from "../../EquipementPage/EquipmentPage.module.css";
+import equipStyles from "../../EquipmentPage/EquipmentPage.module.css";
 
 /**
  * Barre d’outils liste CRM — même structure que Entreprises / Contacts / Prestataires.

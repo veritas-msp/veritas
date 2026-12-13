@@ -1,6 +1,6 @@
 import express from "express";
-import { getEditionPayload } from "../../utils/edition.js";
-import { ensureFreshLicense } from "../../utils/proLicense.js";
+import { getEditionPayload } from "../../utils/platform/edition.js";
+import { ensureFreshLicense } from "../../utils/platform/proLicense.js";
 const router = express.Router();
 router.get("/", async (_req, res) => {
   try {

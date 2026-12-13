@@ -13,7 +13,7 @@ import path from "node:path";
 import bcrypt from "bcrypt";
 import { closeDBConnections, initDBConnection, pool } from "../database/db.js";
 import { SUPER_ADMIN_PROFILE_NAME } from "../config/permissionPresets.js";
-import { replaceUserProfiles } from "../utils/userProfiles.js";
+import { replaceUserProfiles } from "../utils/auth/userProfiles.js";
 
 const OUT_FILE = path.resolve(import.meta.dirname, "..", "..", "e2e", ".auth", "local-admin.json");
 

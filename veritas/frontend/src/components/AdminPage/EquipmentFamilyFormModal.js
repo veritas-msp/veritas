@@ -32,7 +32,7 @@ import {
   isEquipmentLayoutField,
   normalizeEquipmentFieldOptions,
   reorderEquipmentFields,
-} from "../../utils/equipmentFamilyFieldUtils";
+} from "../../utils/equipment/equipmentFamilyFieldUtils";
 import { getSystemFamilyBuiltinFields } from "./systemFamilyBuiltinFields";
 import layout from "../EnterprisesPage/EnterpriseFormModal.module.css";
 import styles from "./EquipmentFamilyFormModal.module.css";

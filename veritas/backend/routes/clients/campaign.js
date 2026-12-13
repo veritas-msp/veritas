@@ -3,23 +3,23 @@ import { pool } from "../../database/db.js";
 import verifyJWT from "../../middleware/auth.js";
 import { requirePermission, requireAnyPermission } from "../../middleware/permissions.js";
 import { requirePro } from "../../middleware/edition.js";
-import { generateCampaignReportPDF } from "../../utils/pdfGenerator.js";
+import { generateCampaignReportPDF } from "../../utils/reporting/pdfGenerator.js";
 import path from "path";
 import { fileURLToPath } from "url";
 import fs from "fs";
-import { dispatchNotificationEvent } from "../../services/notificationDispatcher.js";
+import { dispatchNotificationEvent } from "../../services/notifications/notificationDispatcher.js";
 import { resolveFileUploadedBy } from "../../utils/fileUploadedBy.js";
 import {
   ensureVisibleToClientColumn,
   hasVisibleToClientColumn,
   parseVisibleToClient,
-} from "../../utils/clientFilesVisibility.js";
+} from "../../utils/clients/clientFilesVisibility.js";
 import {
   buildCampaignSnapshotInsertPayload,
   buildRichSnapshotComparison,
   collectClientMfaSnapshot,
   formatStoredSnapshot,
-} from "../../services/campaignMfaSnapshotService.js";
+} from "../../services/integrations/campaignMfaSnapshotService.js";
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const CAMPAIGN_REPORTS_DIR = path.join(__dirname, "..", "..", "uploads", "campaign-reports");

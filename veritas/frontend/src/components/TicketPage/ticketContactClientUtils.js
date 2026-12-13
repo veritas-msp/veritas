@@ -1,4 +1,8 @@
-import { getSiteDisplayName, getSiteId, normalizeClientSites } from "../../utils/clientSites";
+import {
+  getSiteDisplayName,
+  getSiteId,
+  normalizeClientSites,
+} from "../../utils/clients/clientSites";
 
 export function getContactClientOptions(contact, clients = []) {
   const linked = Array.isArray(contact?.clients) ? contact.clients : [];

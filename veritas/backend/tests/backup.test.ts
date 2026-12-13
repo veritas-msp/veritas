@@ -55,7 +55,7 @@ describe("rétention des sauvegardes", () => {
     vi.stubEnv("VERITAS_BACKUPS_DIR", dir);
     vi.resetModules();
     vi.doMock("../database/db.js", () => ({ pool: { query: vi.fn() } }));
-    const { pruneAutomaticBackups } = await import("../services/databaseBackup.ts");
+    const { pruneAutomaticBackups } = await import("../services/platform/databaseBackup.ts");
     const now = new Date("2026-11-29T03:00:00Z");
     const daysAgo = (n: number) => new Date(now.getTime() - n * 86_400_000);
     const files: [string, Date][] = [
@@ -84,7 +84,7 @@ describe("rétention des sauvegardes", () => {
 describe("planificateur", () => {
   beforeEach(async () => {
     vi.resetModules();
-    vi.doMock("../services/databaseBackup.ts", () => ({
+    vi.doMock("../services/platform/databaseBackup.ts", () => ({
       readBackupPlan: async () => backup.plan,
       createBackup: backup.createBackup,
       pruneAutomaticBackups: backup.pruneAutomaticBackups,
@@ -96,7 +96,7 @@ describe("planificateur", () => {
   });
 
   it("sauvegarde à l'heure prévue, une seule fois par minute, puis applique la rétention", async () => {
-    const { runScheduledBackupIfDue } = await import("../services/backupScheduler.ts");
+    const { runScheduledBackupIfDue } = await import("../services/platform/backupScheduler.ts");
     expect(await runScheduledBackupIfDue(at("2026-11-29T01:59:00"))).toBe(false);
     expect(await runScheduledBackupIfDue(at("2026-11-29T02:00:05"))).toBe(true);
     expect(await runScheduledBackupIfDue(at("2026-11-29T02:00:35"))).toBe(false);
@@ -107,7 +107,7 @@ describe("planificateur", () => {
 
   it("ne fait rien quand le plan est désactivé", async () => {
     backup.plan = { ...backup.plan, enabled: false };
-    const { runScheduledBackupIfDue } = await import("../services/backupScheduler.ts");
+    const { runScheduledBackupIfDue } = await import("../services/platform/backupScheduler.ts");
     expect(await runScheduledBackupIfDue(at("2026-11-29T02:00:00"))).toBe(false);
     expect(backup.createBackup).not.toHaveBeenCalled();
   });
@@ -115,7 +115,7 @@ describe("planificateur", () => {
   it("un échec est journalisé sans arrêter le planificateur", async () => {
     backup.createBackup.mockRejectedValueOnce(new Error("pg_dump is not installed"));
     const error = vi.spyOn(console, "error").mockImplementation(() => {});
-    const { runScheduledBackupIfDue } = await import("../services/backupScheduler.ts");
+    const { runScheduledBackupIfDue } = await import("../services/platform/backupScheduler.ts");
     expect(await runScheduledBackupIfDue(at("2026-11-29T02:00:00"))).toBe(true);
     expect(error).toHaveBeenCalledWith(
       "[backup] Scheduled backup failed:",

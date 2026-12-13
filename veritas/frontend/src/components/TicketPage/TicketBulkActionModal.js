@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
-import { bulkUpdateTickets } from "../../api/tickets";
+import { bulkUpdateTickets } from "../../api/tickets/tickets";
 import { useAppLocale } from "../../hooks/useAppGeneralSettings";
 import { useCommonCopy } from "../../hooks/useCommonCopy";
 import { getTicketPageCopy } from "./ticketPageI18n";

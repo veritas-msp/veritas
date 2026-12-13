@@ -1,6 +1,6 @@
 import https from "https";
 import fetch from "node-fetch";
-import { getSettingsMap, restoreMaskedSecrets } from "../../../utils/settingsHelper.js";
+import { getSettingsMap, restoreMaskedSecrets } from "../../../utils/platform/settingsHelper.js";
 
 const CHECKMK_FETCH_TIMEOUT_MS = 30_000;
 

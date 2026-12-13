@@ -7,7 +7,7 @@ import {
   getSubscription,
   listSubscriptions,
   upsertSubscription,
-} from "../../services/entitySubscriptionService.js";
+} from "../../services/notifications/entitySubscriptionService.js";
 
 const router = express.Router();
 

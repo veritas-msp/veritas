@@ -1,8 +1,12 @@
 import { useEffect, useMemo, useState } from "react";
 import { Icon } from "@iconify/react";
-import { fetchActiveUsers } from "../../api/users";
-import { fetchClientsList, fetchContactsList } from "../../api/clients";
-import { normalizeClientSites, getSiteDisplayName, getSiteId } from "../../utils/clientSites";
+import { fetchActiveUsers } from "../../api/platform/users";
+import { fetchClientsList, fetchContactsList } from "../../api/clients/clients";
+import {
+  normalizeClientSites,
+  getSiteDisplayName,
+  getSiteId,
+} from "../../utils/clients/clientSites";
 import { DEFAULT_SCOPE_FILTER, parseScopeFilter } from "./dashboardScopeUtils";
 import styles from "./DashboardScopeFilter.module.css";
 function getUserLabel(user) {

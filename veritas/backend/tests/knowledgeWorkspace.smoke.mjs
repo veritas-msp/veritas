@@ -4,12 +4,12 @@
 import assert from "node:assert/strict";
 import * as Y from "yjs";
 import { pool } from "../database/db.js";
-import { ensureKnowledgeArticlesSchema } from "../services/ensureKnowledgeArticlesSchema.js";
+import { ensureKnowledgeArticlesSchema } from "../services/schema/ensureKnowledgeArticlesSchema.js";
 import {
   getKnowledgeArticle,
   listKnowledgeArticleRevisions,
   permanentlyDeleteKnowledgeArticle,
-} from "../services/knowledgeArticlesService.js";
+} from "../services/knowledge/knowledgeArticlesService.js";
 import {
   createDocumentThread,
   createWorkspaceDocument,
@@ -27,13 +27,13 @@ import {
   setDocumentStar,
   trashWorkspaceDocument,
   duplicateWorkspaceDocument,
-} from "../services/knowledgeWorkspaceService.js";
+} from "../services/knowledge/knowledgeWorkspaceService.js";
 import {
   applyCollabUpdate,
   flushCollabRooms,
   joinCollabRoom,
   resetCollabDoc,
-} from "../services/knowledgeCollabHub.js";
+} from "../services/knowledge/knowledgeCollabHub.js";
 
 const created = [];
 const step = (label) => console.log(`✓ ${label}`);

@@ -7,14 +7,14 @@ import express from "express";
 import { body, param, query, validationResult } from "express-validator";
 import verifyJWT from "../../middleware/auth.js";
 import { requireAnyPermission, requirePermission } from "../../middleware/permissions.js";
-import { userHasAnyPermission } from "../../services/permissionService.ts";
-import { getKnowledgeArticle } from "../../services/knowledgeArticlesService.js";
+import { userHasAnyPermission } from "../../services/auth/permissionService.ts";
+import { getKnowledgeArticle } from "../../services/knowledge/knowledgeArticlesService.js";
 import {
   applyCollabUpdate,
   joinCollabRoom,
   notifyCollabMeta,
   relayCollabAwareness,
-} from "../../services/knowledgeCollabHub.js";
+} from "../../services/knowledge/knowledgeCollabHub.js";
 import {
   createDocumentThread,
   createWorkspaceDocument,
@@ -35,7 +35,7 @@ import {
   trashWorkspaceDocument,
   updateDocumentSettings,
   updateDocumentThread,
-} from "../../services/knowledgeWorkspaceService.js";
+} from "../../services/knowledge/knowledgeWorkspaceService.js";
 
 const router = express.Router();
 router.use(verifyJWT);

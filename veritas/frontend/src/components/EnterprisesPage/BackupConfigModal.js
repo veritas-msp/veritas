@@ -7,8 +7,8 @@ import { useAppLocale } from "../../hooks/useAppGeneralSettings";
 import { useCommonCopy } from "../../hooks/useCommonCopy";
 import { getEnterpriseConfigModalsCopy } from "./enterpriseConfigModalsI18n";
 import { interpolate } from "../../i18n/translate";
-import { fetchClientModules, saveClientModules } from "../../api/clients";
-import { getClientHardwareEquipment } from "../../api/equipment";
+import { fetchClientModules, saveClientModules } from "../../api/clients/clients";
+import { getClientHardwareEquipment } from "../../api/equipment/equipment";
 import { getIconPath } from "../../utils/assetHelper";
 import {
   UiKitButton,
@@ -36,10 +36,10 @@ import {
   productSeedDefaultJob,
   resolveBrandIdForProduct,
 } from "./backupSoftwareCatalog";
-import { getStorageTypeLabel, normalizeStorageType } from "../EquipementPage/equipmentFormConfig";
+import { getStorageTypeLabel, normalizeStorageType } from "../EquipmentPage/equipmentFormConfig";
 import BackupSoftwarePicker from "./BackupSoftwarePicker";
 import MultiSuggestPicker from "../AdminPage/MultiSuggestPicker";
-import EquipmentMappingModal from "../EquipementPage/EquipmentMappingModal";
+import EquipmentMappingModal from "../EquipmentPage/EquipmentMappingModal";
 import HycuJobMappingModal from "./HycuJobMappingModal";
 
 const STORAGE_DEST_PREFIX = {

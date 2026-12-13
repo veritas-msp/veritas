@@ -6,8 +6,8 @@ import { useDefaultPageSize } from "../../hooks/useDefaultPageSize";
 import SmartTooltip from "../SmartTooltip";
 import SortIcon from "../Misc/SortableHeader/SortIcon";
 import { UiKitEmptyState, UiKitTable, uiKitTableStyles as tableKit } from "../UiKit";
-import { MonitoringStepSearchBar } from "../RapportPage/monitoring/MonitoringStepLayout";
-import equipStyles from "../EquipementPage/EquipmentPage.module.css";
+import { MonitoringStepSearchBar } from "../ReportsPage/monitoring/MonitoringStepLayout";
+import equipStyles from "../EquipmentPage/EquipmentPage.module.css";
 import styles from "./AntivirusOverviewModal.module.css";
 import { ChevronLeftIcon, ChevronRightIcon } from "../Misc/Icons/AppIcons";
 

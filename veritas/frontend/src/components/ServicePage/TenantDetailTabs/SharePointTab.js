@@ -7,7 +7,7 @@ import {
   MonitoringStepSearchBar,
   MonitoringStepTableWrap,
   MonitoringPagedBlock,
-} from "../../RapportPage/monitoring/MonitoringStepLayout";
+} from "../../ReportsPage/monitoring/MonitoringStepLayout";
 import {
   ChevronLeftIcon,
   ChevronRightIcon,

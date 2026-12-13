@@ -7,7 +7,7 @@ import { useCommonCopy } from "../../hooks/useCommonCopy";
 import { useVeritasEdition } from "../../hooks/useVeritasEdition";
 import { getCommunitySitesLimit } from "../../config/edition";
 import { interpolate } from "../../i18n/translate";
-import { buildSiteAddress, getSiteDisplayName } from "../../utils/clientSites";
+import { buildSiteAddress, getSiteDisplayName } from "../../utils/clients/clientSites";
 import { getSitesModalCopy } from "./sitesModalI18n";
 import {
   buildSitesCsvPreview,

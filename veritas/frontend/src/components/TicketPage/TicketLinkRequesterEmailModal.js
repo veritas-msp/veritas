@@ -1,13 +1,13 @@
 import { useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 import { Icon } from "@iconify/react";
-import { updateContact } from "../../api/clients";
+import { updateContact } from "../../api/clients/clients";
 import {
   createCommunicationEntry,
   enforcePrimaryCommunications,
   normalizeContactCommunications,
   syncLegacyContactFields,
-} from "../../utils/contactCommunications";
+} from "../../utils/clients/contactCommunications";
 import { useCommonCopy } from "../../hooks/useCommonCopy";
 import styles from "./TicketLinkRequesterEmailModal.module.css";
 import { CloseIcon } from "../Misc/Icons/AppIcons";

@@ -18,12 +18,12 @@ import styles from "./NotificationEventFormModal.module.css";
 import {
   sendNotificationEmailPreview,
   uploadNotificationEmailAsset,
-} from "../../api/notificationEmailPreview";
+} from "../../api/notifications/notificationEmailPreview";
 import { sanitizeHtml, toRichPreviewHtml } from "../../utils/sanitizeHtml";
 import {
   renderNotificationTemplate,
   wrapVeritasEmailPreview,
-} from "../../utils/notificationEmailPreview";
+} from "../../utils/notifications/notificationEmailPreview";
 import { CloseIcon } from "../Misc/Icons/AppIcons";
 import { askTextInEditor } from "../Misc/PromptDialog/askText";
 import { useAppLocale } from "../../hooks/useAppGeneralSettings";

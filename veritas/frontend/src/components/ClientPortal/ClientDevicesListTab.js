@@ -20,8 +20,8 @@ import { CSS } from "@dnd-kit/utilities";
 import { useAppLocale } from "../../hooks/useAppGeneralSettings";
 import { interpolate } from "../../i18n/translate";
 import SmartTooltip from "../SmartTooltip";
-import EquipmentBrandIcon from "../EquipementPage/constants/EquipmentBrandIcon";
-import { getOsIconName, repairOsLabel } from "../EquipementPage/osIconUtils";
+import EquipmentBrandIcon from "../EquipmentPage/constants/EquipmentBrandIcon";
+import { getOsIconName, repairOsLabel } from "../EquipmentPage/osIconUtils";
 import { getClientPortalCopy } from "./clientPortalI18n";
 import {
   formatPortalFieldDisplay,

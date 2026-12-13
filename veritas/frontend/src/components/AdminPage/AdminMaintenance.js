@@ -1,6 +1,6 @@
 import { useMemo, useState, useEffect, useRef } from "react";
 import { toast } from "react-toastify";
-import { getMaintenanceStatus, toggleMaintenance } from "../../api/maintenance";
+import { getMaintenanceStatus, toggleMaintenance } from "../../api/platform/maintenance";
 import { useCommonCopy } from "../../hooks/useCommonCopy";
 import { useAdminCommonCopy, useAdminPageCopy } from "../../hooks/useAdminCopy";
 import { Field, Textarea, Btn, Switch, FormGrid, Select, NumberStepper } from "./AdminUi";

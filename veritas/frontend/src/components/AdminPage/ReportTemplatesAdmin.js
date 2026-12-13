@@ -7,7 +7,7 @@ import {
   deleteReportTemplate,
   fetchReportTemplates,
   updateReportTemplate,
-} from "../../api/reportTemplates";
+} from "../../api/reporting/reportTemplates";
 import { useAppLocale } from "../../hooks/useAppGeneralSettings";
 import { interpolate } from "../../i18n/translate";
 import {
@@ -22,9 +22,9 @@ import {
   templateHasClient,
   conditionSourceFields,
   listModeOf,
-} from "../RapportPage/custom/customReportModel";
+} from "../ReportsPage/custom/customReportModel";
 import ReportConditionEditor from "./ReportConditionEditor";
-import { getCustomReportCopy } from "../RapportPage/custom/customReportI18n";
+import { getCustomReportCopy } from "../ReportsPage/custom/customReportI18n";
 import {
   Btn,
   BtnIcon,

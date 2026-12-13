@@ -1,4 +1,4 @@
-import { fetchClientsList } from "../../api/clients";
+import { fetchClientsList } from "../../api/clients/clients";
 export const ADMIN_CLIENTS_LIST_CACHE_KEY = "admin_panel_clients_list_v5";
 const ADMIN_CLIENTS_LIST_CACHE_SCHEMA = 2;
 const ADMIN_CLIENTS_LIST_CACHE_TTL_MS = 5 * 60 * 1000;

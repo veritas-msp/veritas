@@ -387,14 +387,14 @@ export function buildProxmoxAlerts({ cluster, inventory, refToId, clientName, no
 
 async function reconcileAlerts(cluster, desired) {
   const { autoResolveSupervisionAlertsByQueueItemIds, ensureSupervisionAlertsSeen } =
-    await import("../../../utils/supervisionAlerts.js");
+    await import("../../../utils/supervision/supervisionAlerts.js");
   const { getClientMonitoringAlertPolicy, isClientMonitoringAlertsSuspended } =
-    await import("../../../utils/clientMonitoringAlerts.js");
+    await import("../../../utils/supervision/clientMonitoringAlerts.js");
   const { areMonitoringAlertsEnabled, getEquipmentAlertSettings } =
-    await import("../../../utils/equipmentMonitoringAlerts.js");
+    await import("../../../utils/supervision/equipmentMonitoringAlerts.js");
 
   const { getSupervisionAlertRules, isSupervisionFamilyMonitored } =
-    await import("../../../utils/supervisionAlertRules.js");
+    await import("../../../utils/supervision/supervisionAlertRules.js");
 
   let wanted = desired;
   const policy = await getClientMonitoringAlertPolicy(cluster.clientId).catch(() => null);

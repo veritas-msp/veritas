@@ -2,7 +2,7 @@ import { createPortal } from "react-dom";
 import { Icon } from "@iconify/react";
 import { useCommonCopy } from "../../hooks/useCommonCopy";
 import { UiKitButton, uiKitLayoutsStyles as kit } from "../UiKit";
-import pickerStyles from "../EquipementPage/EquipmentAddFlowModal.module.css";
+import pickerStyles from "../EquipmentPage/EquipmentAddFlowModal.module.css";
 import layout from "./EnterpriseFormModal.module.css";
 import dnsStyles from "./DomainsConfigModal.module.css";
 import styles from "./ChoicePairModal.module.css";

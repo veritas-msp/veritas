@@ -12,18 +12,18 @@ import {
   listSupervisionAlertsByQueueItemIds,
   removeSupervisionAlertStreamClient,
   upsertAndActOnSupervisionAlert,
-} from "../../utils/supervisionAlerts.js";
-import { takeSupervisionAlert } from "../../utils/supervisionInterventions.js";
-import { isCheckmkIntegrationEnabled } from "../../utils/checkmkIntegrationStatus.js";
-import { getCheckmkMonitoringSettings } from "../../utils/checkmkMonitoringSettings.js";
-import { reconcileEquipmentLifecycleSupervisionAlerts } from "../../utils/equipmentLifecycleSupervisionReconcile.js";
+} from "../../utils/supervision/supervisionAlerts.js";
+import { takeSupervisionAlert } from "../../utils/supervision/supervisionInterventions.js";
+import { isCheckmkIntegrationEnabled } from "../../utils/integrations/checkmkIntegrationStatus.js";
+import { getCheckmkMonitoringSettings } from "../../utils/integrations/checkmkMonitoringSettings.js";
+import { reconcileEquipmentLifecycleSupervisionAlerts } from "../../utils/supervision/equipmentLifecycleSupervisionReconcile.js";
 import {
   clearMonitoringExclusion,
   listActiveMonitoringExclusions,
   listEquipmentMonitoringExclusionHistory,
   upsertMonitoringExclusion,
-} from "../../utils/equipmentMonitoringExclusions.js";
-import { listMutedClients } from "../../utils/clientMonitoringAlerts.js";
+} from "../../utils/supervision/equipmentMonitoringExclusions.js";
+import { listMutedClients } from "../../utils/supervision/clientMonitoringAlerts.js";
 
 const router = express.Router();
 

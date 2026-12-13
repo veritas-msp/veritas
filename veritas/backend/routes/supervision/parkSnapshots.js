@@ -7,7 +7,7 @@ import {
   getParkAvailabilityTrend,
   listParkSnapshots,
   upsertParkSnapshot,
-} from "../../utils/supervisionParkSnapshots.js";
+} from "../../utils/supervision/supervisionParkSnapshots.js";
 
 const router = express.Router();
 

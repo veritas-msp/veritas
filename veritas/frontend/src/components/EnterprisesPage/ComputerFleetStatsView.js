@@ -1,13 +1,13 @@
 import { useMemo, useState } from "react";
 import { Icon } from "@iconify/react";
-import { buildComputerFleetStats, POWER_PROFILES } from "../../utils/computerFleetStats";
+import { buildComputerFleetStats, POWER_PROFILES } from "../../utils/equipment/computerFleetStats";
 import {
   StatsPieChart,
   StatsDistributionBars,
   statsDashboardStyles as shared,
 } from "./StatsDashboardWidgets";
 import useSystemFamilyExtensions from "../../hooks/useSystemFamilyExtensions";
-import { buildExtensionDistributions } from "../../utils/systemFamilyExtensions";
+import { buildExtensionDistributions } from "../../utils/equipment/systemFamilyExtensions";
 import SmartTooltip from "../SmartTooltip";
 import dash from "./ComputerFleetStatsView.module.css";
 

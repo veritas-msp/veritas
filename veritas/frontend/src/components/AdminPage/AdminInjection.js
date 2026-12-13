@@ -6,8 +6,11 @@ import AdminPlatformShell from "./AdminPlatformShell";
 import SettingsSection from "./AdminGeneralSettingsSection";
 import adminUi from "./AdminUi.module.css";
 import { useAppLocale } from "../../hooks/useAppGeneralSettings";
-import { fetchClientsList } from "../../api/clients";
-import { fetchEquipmentFamilies, fetchSystemFamilyExtensions } from "../../api/equipmentFamilies";
+import { fetchClientsList } from "../../api/clients/clients";
+import {
+  fetchEquipmentFamilies,
+  fetchSystemFamilyExtensions,
+} from "../../api/equipment/equipmentFamilies";
 import { getAdminInjectionCopy } from "./adminInjectionI18n";
 import {
   buildEquipmentFamilyCsvTemplate,

@@ -1,4 +1,7 @@
-import { resolveKnowledgeAssetUrl, resolveKnowledgeEmojiUrl } from "../../api/knowledgeBase";
+import {
+  resolveKnowledgeAssetUrl,
+  resolveKnowledgeEmojiUrl,
+} from "../../api/knowledge/knowledgeBase";
 
 const SHORTCODE_RE = /:([a-z0-9][a-z0-9_-]{1,31}):/gi;
 

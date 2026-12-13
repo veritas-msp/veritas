@@ -7,7 +7,7 @@ import { createListTabData } from "../../navigation/tabTypes";
 import { isAgentPathAllowed } from "../../navigation/agentRoutes";
 import { getTabLauncherCopy, TAB_LAUNCHER_SECTIONS } from "./tabLauncherI18n";
 import { usePermissions } from "../../contexts/PermissionsContext";
-import { canAccessAdminPanel } from "../../utils/adminPanelPermissions";
+import { canAccessAdminPanel } from "../../utils/auth/adminPanelPermissions";
 import { interpolate } from "../../i18n/translate";
 import { getTabLabelsCopy } from "../../i18n/tabLabelsI18n";
 import { getTabIcon } from "../Misc/TabsBar/TabsBar";

@@ -10,7 +10,7 @@ import {
   listSupervisionInterventions,
   updateSupervisionFollowup,
   updateSupervisionIntervention,
-} from "../../utils/supervisionInterventions.js";
+} from "../../utils/supervision/supervisionInterventions.js";
 
 const canView = requireAnyPermission("supervision.view", "supervision.manage");
 const canAct = requireAnyPermission("supervision.manage");

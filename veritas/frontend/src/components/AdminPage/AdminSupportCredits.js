@@ -11,8 +11,8 @@ import {
   deleteSupportCreditPack,
   fetchAllSupportCreditPacks,
   fetchClientsList,
-} from "../../api/clients";
-import { getClientNameWithoutCode } from "../../utils/clientDisplay";
+} from "../../api/clients/clients";
+import { getClientNameWithoutCode } from "../../utils/clients/clientDisplay";
 import { useAppLocale } from "../../hooks/useAppGeneralSettings";
 import { getAdminDeleteConfirmsCopy } from "./adminModalsI18n";
 import { useAdminSupportCreditsCopy } from "../../hooks/useAdminCopy";

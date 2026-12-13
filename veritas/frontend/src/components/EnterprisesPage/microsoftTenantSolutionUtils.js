@@ -1,7 +1,7 @@
 import {
   deleteClientOffice365Credentials,
   unwrapOffice365CredentialsList,
-} from "../../api/clientOffice365";
+} from "../../api/integrations/clientOffice365";
 export function normalizeMicrosoftTenantCredentials(credentials) {
   if (!credentials) return null;
   const id = credentials.id ?? credentials.credentialId ?? credentials.azureCredentialId ?? null;

@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 import { Icon } from "@iconify/react";
-import { createEquipment } from "../../api/equipment";
-import { fetchUnifiDevices, getClientUnifiLink } from "../../api/unifi";
+import { createEquipment } from "../../api/equipment/equipment";
+import { fetchUnifiDevices, getClientUnifiLink } from "../../api/integrations/unifi";
 import { showError, showSuccess } from "../../utils/toast";
 import { useAppLocale } from "../../hooks/useAppGeneralSettings";
 import formStyles from "./EnterpriseFormModal.module.css";

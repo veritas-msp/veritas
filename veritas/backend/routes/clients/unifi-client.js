@@ -1,9 +1,9 @@
 import express from "express";
 import { pool } from "../../database/db.js";
 import verifyJWT from "../../middleware/auth.js";
-import { encrypt, decrypt } from "../../utils/encryption.js";
-import { getUnifiConfigStatus } from "../../utils/unifiIntegrationStatus.js";
-import { ensureIntegrationTenantsSchema } from "../../services/ensureIntegrationTenantsSchema.js";
+import { encrypt, decrypt } from "../../utils/auth/encryption.js";
+import { getUnifiConfigStatus } from "../../utils/integrations/unifiIntegrationStatus.js";
+import { ensureIntegrationTenantsSchema } from "../../services/schema/ensureIntegrationTenantsSchema.js";
 import {
   fetchLocalNetworkDevices,
   testLocalNetworkConnection,

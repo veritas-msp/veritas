@@ -6,7 +6,7 @@ import {
   activateOfflineLicense,
   getLicenseStatus,
   refreshLicenseStatus,
-} from "../../api/license";
+} from "../../api/platform/license";
 import { getVeritasCommercialLinks } from "../../config/commercial";
 import { useAdminCommonCopy, useAdminPageCopy } from "../../hooks/useAdminCopy";
 import { useAppLocale } from "../../hooks/useAppGeneralSettings";

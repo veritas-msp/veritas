@@ -5,7 +5,7 @@ vi.mock("../database/db.js", () => ({ pool: { query: vi.fn() } }));
 const { buildAnyOfQuery, chunkHostNames, fetchBulkLiveStatus, mergeHostStatus } =
   await import("../routes/integrations/checkmk/bulkLiveStatus.js");
 const { suggestCheckmkMappings, rankHostsForEquipment, normalizeIp } =
-  await import("../utils/checkmkMappingSuggestions.js");
+  await import("../utils/integrations/checkmkMappingSuggestions.js");
 const { verifyWebhookSecret, webhookHostName } =
   await import("../routes/integrations/checkmk/webhook.js");
 

@@ -3,7 +3,10 @@ import { createPortal } from "react-dom";
 import { Icon } from "@iconify/react";
 import API_BASE_URL from "../../config";
 import { sanitizeHtml, TICKET_COMMENT_CONFIG } from "../../utils/sanitizeHtml";
-import { buildIncomingEmailPreview, contentLooksLikeHtml } from "../../utils/incomingEmailContent";
+import {
+  buildIncomingEmailPreview,
+  contentLooksLikeHtml,
+} from "../../utils/tickets/incomingEmailContent";
 import styles from "./TicketDetailPage.module.css";
 import { CloseIcon } from "../Misc/Icons/AppIcons";
 

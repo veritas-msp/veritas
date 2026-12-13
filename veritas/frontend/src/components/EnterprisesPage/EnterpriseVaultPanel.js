@@ -32,7 +32,7 @@ import {
   updateClientFile,
   updateClientFileFolder,
   uploadClientFile,
-} from "../../api/clientFiles";
+} from "../../api/clients/clientFiles";
 import { useAppLocale } from "../../hooks/useAppGeneralSettings";
 import { useVeritasEdition } from "../../hooks/useVeritasEdition";
 import { useCommonCopy } from "../../hooks/useCommonCopy";
@@ -44,21 +44,21 @@ import { cycleSortState } from "../Misc/SortableHeader/cycleSortState";
 import { getEnterpriseVaultCopy } from "./enterpriseVaultI18n";
 import VaultDocumentPreviewModal from "../shared/VaultDocumentPreviewModal/VaultDocumentPreviewModal";
 import { repairFilenameEncoding } from "../../utils/repairFilenameEncoding";
-import { downloadVaultFileFromUrl } from "../../utils/vaultFileDownload";
-import { isVeritasInternalVaultFile } from "../../utils/uploadReportToClientVault";
-import { fetchTicketTableColumns } from "../../api/tickets";
+import { downloadVaultFileFromUrl } from "../../utils/clients/vaultFileDownload";
+import { isVeritasInternalVaultFile } from "../../utils/clients/uploadReportToClientVault";
+import { fetchTicketTableColumns } from "../../api/tickets/tickets";
 import {
   fetchMonitoringDocumentByVaultFileId,
   fetchMonitoringDocuments,
-} from "../../api/monitoringDocuments";
+} from "../../api/supervision/monitoringDocuments";
 import {
   DEFAULT_ENTERPRISE_VAULT_TABLE_COLUMNS,
   normalizeTicketTableColumns,
-} from "../../utils/ticketTableColumns";
+} from "../../utils/tickets/ticketTableColumns";
 import { usePermissions } from "../../contexts/PermissionsContext";
 import { UiKitButton, uiKitLayoutsStyles as kit, useFinderNavIndicator } from "../UiKit";
 import formStyles from "./EnterpriseFormModal.module.css";
-import equipStyles from "../EquipementPage/EquipmentPage.module.css";
+import equipStyles from "../EquipmentPage/EquipmentPage.module.css";
 import styles from "./EnterpriseVaultPanel.module.css";
 import { CloseIcon } from "../Misc/Icons/AppIcons";
 

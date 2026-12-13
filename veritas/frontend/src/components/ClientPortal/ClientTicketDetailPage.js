@@ -14,7 +14,7 @@ import {
   updatePortalTicketSatisfaction,
   updatePortalTicketComment,
   validatePortalTicketResolution,
-} from "../../api/clientPortalTickets";
+} from "../../api/portal/clientPortalTickets";
 import portalLayout from "./ClientDashboard.module.css";
 import layout from "../EnterprisesPage/EnterprisesPage.module.css";
 import tdStyles from "../TicketPage/TicketDetailPage.module.css";
@@ -29,9 +29,9 @@ import {
   createEmptySatisfactionRatings,
   isSatisfactionComplete,
   resolveDisplayRatings,
-} from "../../utils/ticketSatisfactionCriteria";
+} from "../../utils/tickets/ticketSatisfactionCriteria";
 import { toRichPreviewHtml } from "../../utils/sanitizeHtml";
-import { isIncomingEmailContent } from "../../utils/incomingEmailContent";
+import { isIncomingEmailContent } from "../../utils/tickets/incomingEmailContent";
 import IncomingEmailMessage from "../TicketPage/IncomingEmailMessage";
 const BACKEND_BASE_URL = String(API_BASE_URL || "").replace(/\/api\/?$/, "");
 function toAbsoluteAttachmentUrl(rawPath) {

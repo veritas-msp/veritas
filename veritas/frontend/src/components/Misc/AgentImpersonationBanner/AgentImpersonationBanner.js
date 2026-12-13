@@ -4,7 +4,7 @@ import { Icon } from "@iconify/react";
 import { toast } from "react-toastify";
 import { useAuthContext } from "../../../contexts/AuthContext";
 import { useAppLocale } from "../../../hooks/useAppGeneralSettings";
-import { stopUserImpersonation } from "../../../api/users";
+import { stopUserImpersonation } from "../../../api/platform/users";
 import { getAdminUsersCopy } from "../../AdminPage/adminUsersI18n";
 import styles from "./AgentImpersonationBanner.module.css";
 

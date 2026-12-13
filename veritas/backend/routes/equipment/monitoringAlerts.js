@@ -7,23 +7,23 @@ import {
   isAlertSuspensionActive,
   resolveEquipmentFamilyKey,
   getEquipmentAlertSettings,
-} from "../../utils/equipmentMonitoringAlerts.js";
-import { enableMonitoringAlertsForClient } from "../../utils/equipmentInventoryScan.js";
+} from "../../utils/supervision/equipmentMonitoringAlerts.js";
+import { enableMonitoringAlertsForClient } from "../../utils/equipment/equipmentInventoryScan.js";
 import {
   clearClientMonitoringAlertSuspension,
   getClientMonitoringAlertPolicy,
   setClientMonitoringAlertSuspension,
-} from "../../utils/clientMonitoringAlerts.js";
+} from "../../utils/supervision/clientMonitoringAlerts.js";
 import {
   clearClientPriority,
   getClientPriority,
   listActiveClientPriorities,
   parsePriorityInput,
   setClientPriority,
-} from "../../utils/clientPriority.js";
+} from "../../utils/clients/clientPriority.js";
 import { requireAnyPermission } from "../../middleware/permissions.js";
-import { broadcastSupervisionAlertUpdate } from "../../utils/supervisionAlerts.js";
-import { refreshClientMonitoring } from "../../services/clientMonitoringRefresh.js";
+import { broadcastSupervisionAlertUpdate } from "../../utils/supervision/supervisionAlerts.js";
+import { refreshClientMonitoring } from "../../services/supervision/clientMonitoringRefresh.js";
 const router = express.Router();
 /** Le centre de supervision masque ou réaffiche aussitôt les alertes de l'entreprise. */
 function announceClientMute(clientId, suspended) {

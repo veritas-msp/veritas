@@ -7,7 +7,7 @@ import {
   getSupportCreditSummary,
   listAllSupportCreditPacks,
   updateCreditPack,
-} from "../../services/supportCredits.js";
+} from "../../services/tickets/supportCredits.js";
 const TAG_COLORS = ["#2b5fab", "#16a34a", "#d97706", "#7c3aed", "#dc2626", "#0891b2"];
 async function resolveClientId(rawId) {
   const result = await pool.query("SELECT id FROM v_b_clients WHERE id::text = $1 LIMIT 1", [

@@ -7,7 +7,7 @@ import exclusionStyles from "./TicketExclusionModal.module.css";
 import modalStyles from "./TicketResolveModal.module.css";
 import SuggestionAutocomplete from "../shared/SuggestionAutocomplete/SuggestionAutocomplete";
 import ProFeatureBadge from "../Misc/ProFeature/ProFeatureBadge";
-import { fetchSolutionCatalog } from "../../api/tickets";
+import { fetchSolutionCatalog } from "../../api/tickets/tickets";
 import { interpolate } from "../../i18n/translate";
 import {
   getCanonicalSolutionCatalogLabel,

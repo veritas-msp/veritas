@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Icon } from "@iconify/react";
 import { toast } from "react-toastify";
-import { deleteClient } from "../../api/clients";
-import { getClientNameWithoutCode, getClientNumber } from "../../utils/clientDisplay";
+import { deleteClient } from "../../api/clients/clients";
+import { getClientNameWithoutCode, getClientNumber } from "../../utils/clients/clientDisplay";
 import {
   loadAdminClientsListCached,
   ADMIN_CLIENTS_LIST_CACHE_KEY,

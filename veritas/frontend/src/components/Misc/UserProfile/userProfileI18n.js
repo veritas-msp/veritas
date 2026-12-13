@@ -3,7 +3,7 @@ import { getLocaleTag } from "../../../i18n/locales";
 import {
   IN_APP_EVENT_GROUPS,
   IN_APP_EVENT_OPTIONS,
-} from "../../../utils/inAppNotificationSettings";
+} from "../../../utils/notifications/inAppNotificationSettings";
 const USER_PROFILE_COPY = {
   fr: {
     loading: "Chargement de votre compte…",

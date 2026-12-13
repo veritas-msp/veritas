@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Icon } from "@iconify/react";
-import { buildOpenStreetMapUrl, buildOsmEmbedUrl } from "../../utils/clientSites";
+import { buildOpenStreetMapUrl, buildOsmEmbedUrl } from "../../utils/clients/clientSites";
 import { useAppLocale } from "../../hooks/useAppGeneralSettings";
 import { interpolate } from "../../i18n/translate";
 import { getSitesModalCopy } from "./sitesModalI18n";

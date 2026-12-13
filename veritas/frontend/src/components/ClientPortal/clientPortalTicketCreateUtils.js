@@ -1,4 +1,4 @@
-import { mapClientHardwareEquipment } from "../../api/equipment";
+import { mapClientHardwareEquipment } from "../../api/equipment/equipment";
 export function getTodayDateString() {
   const today = new Date();
   const yyyy = today.getFullYear();

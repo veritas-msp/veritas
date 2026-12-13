@@ -1,6 +1,6 @@
 import pkg from "pg";
 import dotenv from "dotenv";
-import { decrypt } from "../utils/encryption.js";
+import { decrypt } from "../utils/auth/encryption.js";
 dotenv.config({ quiet: true });
 const { Pool } = pkg;
 /** @type {import("pg").Pool} */

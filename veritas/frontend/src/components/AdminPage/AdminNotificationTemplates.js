@@ -10,7 +10,7 @@ import {
   fetchTicketAutomationConfig,
   getTicketAutomationConfig,
   saveTicketAutomationConfig,
-} from "../../utils/ticketAutomationStorage";
+} from "../../utils/tickets/ticketAutomationStorage";
 import { getAdminNotificationCenterCopy } from "./adminNotificationCenterI18n";
 import {
   NOTIFICATION_SOURCE_OPTIONS,

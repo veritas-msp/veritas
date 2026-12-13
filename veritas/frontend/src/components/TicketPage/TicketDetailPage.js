@@ -37,8 +37,8 @@ import TicketAiRunbookPanel from "./TicketAiRunbookPanel";
 import TicketEmojiPicker from "./TicketEmojiPicker";
 import TicketAiEnrichMenu from "./TicketAiEnrichMenu";
 import TicketTagSuggestField from "./TicketTagSuggestField";
-import { createEvent, updateEvent, deleteEvent, fetchEvents } from "../../api/events";
-import { buildReminderEventPayload } from "../../utils/ticketReminderEvent";
+import { createEvent, updateEvent, deleteEvent, fetchEvents } from "../../api/planning/events";
+import { buildReminderEventPayload } from "../../utils/tickets/ticketReminderEvent";
 import {
   addTicketAssignee,
   addTicketAssigneeTeam,
@@ -71,7 +71,7 @@ import {
   updateTicketStatus,
   updateTicketValidationRequest,
   resolveTicketWithValidation,
-} from "../../api/tickets";
+} from "../../api/tickets/tickets";
 import {
   fetchAiStatus,
   suggestTicketReplyAi,
@@ -90,15 +90,21 @@ import {
   filterAttachmentsNotInlinedInHtml,
   htmlContainsInlineImage,
   rewriteInlineUploadPlaceholders,
-} from "../../utils/ticketEditorImages";
-import { contentLooksLikeHtml, isIncomingEmailContent } from "../../utils/incomingEmailContent";
-import { isChatOutboundComment, isClientResponseComment } from "../../utils/ticketChatLayout";
+} from "../../utils/tickets/ticketEditorImages";
+import {
+  contentLooksLikeHtml,
+  isIncomingEmailContent,
+} from "../../utils/tickets/incomingEmailContent";
+import {
+  isChatOutboundComment,
+  isClientResponseComment,
+} from "../../utils/tickets/ticketChatLayout";
 import IncomingEmailMessage from "./IncomingEmailMessage";
 import TicketDetailPageSkeleton from "./TicketDetailPageSkeleton";
 import ContactFormModal from "../ContactsPage/ContactFormModal";
 import TicketLinkRequesterEmailModal from "./TicketLinkRequesterEmailModal";
-import { fetchActiveUsers, fetchCurrentUser } from "../../api/users";
-import { fetchTeamsForPlanning } from "../../api/teams";
+import { fetchActiveUsers, fetchCurrentUser } from "../../api/platform/users";
+import { fetchTeamsForPlanning } from "../../api/platform/teams";
 import TicketMentionMenu from "./TicketMentionMenu";
 import {
   buildMentionCandidates,
@@ -112,8 +118,8 @@ import {
   fetchContactsList,
   fetchClientModules,
   fetchClientSupportCredits,
-} from "../../api/clients";
-import { fetchPrestataires } from "../../api/prestataires";
+} from "../../api/clients/clients";
+import { fetchPrestataires } from "../../api/clients/prestataires";
 import { useAuthContext } from "../../contexts/AuthContext";
 import { usePermissions } from "../../contexts/PermissionsContext";
 import { useNotifications, emitNotificationsUpdated } from "../../hooks/useNotifications";
@@ -123,17 +129,20 @@ import {
   fetchTicketAutomationConfig,
   getTicketAutomationConfig,
   subscribeTicketAutomationConfig,
-} from "../../utils/ticketAutomationStorage";
+} from "../../utils/tickets/ticketAutomationStorage";
 import {
   DEFAULT_TICKET_CHAT_UI_SETTINGS,
   normalizeTicketChatUiSettings,
-} from "../../utils/ticketChatUiSettings";
+} from "../../utils/tickets/ticketChatUiSettings";
 import {
   formatClientSlaRows,
   getTicketSlaDisplay,
   parseClientSla,
-} from "../../utils/ticketSlaUtils";
-import { ensureSlaSettingsLoaded, getCachedSlaSettings } from "../../utils/slaSettingsCache";
+} from "../../utils/tickets/ticketSlaUtils";
+import {
+  ensureSlaSettingsLoaded,
+  getCachedSlaSettings,
+} from "../../utils/tickets/slaSettingsCache";
 import { useAppLocale } from "../../hooks/useAppGeneralSettings";
 import { getTicketDetailCopy } from "./ticketDetailPageI18n";
 import { getTicketSalesCreatePageCopy } from "./ticketSalesCreatePageI18n";
@@ -146,18 +155,18 @@ import TicketVaultArchiveOptions, {
   getAttachmentFileKey,
 } from "./TicketVaultArchiveOptions";
 import { getTicketVaultArchiveCopy } from "./ticketVaultArchiveI18n";
-import { archiveTicketFilesToVault } from "../../utils/archiveTicketFilesToVault";
+import { archiveTicketFilesToVault } from "../../utils/tickets/archiveTicketFilesToVault";
 import {
   isSalesTicket,
   buildSalesFormFieldEntries,
   buildSalesFormFieldLabelMap,
   buildSalesFormFieldTypeMap,
   enrichSalesFormLinkedEntries,
-} from "../../utils/salesTicketUtils";
+} from "../../utils/tickets/salesTicketUtils";
 import {
   extractSupportFormSubjectTitle,
   pickTicketDisplayTitle,
-} from "../../utils/supportFormTicketContent";
+} from "../../utils/tickets/supportFormTicketContent";
 import {
   formatLinkedEquipmentEventLabel,
   getEquipmentPickerLabel,
@@ -177,7 +186,7 @@ import {
 import {
   computeSatisfactionAverage,
   resolveDisplayRatings,
-} from "../../utils/ticketSatisfactionCriteria";
+} from "../../utils/tickets/ticketSatisfactionCriteria";
 import { getTicketSatisfactionCriteria } from "../../i18n/ticketSatisfactionCriteriaI18n";
 import { createTrackedAbortController } from "../../utils/pageLoadAbort";
 import TicketKnowledgeSuggestions from "./TicketKnowledgeSuggestions";
@@ -186,7 +195,7 @@ import SuggestionAutocomplete from "../shared/SuggestionAutocomplete/SuggestionA
 import { ATTACHMENT_ACCEPT } from "./ticketAttachmentAccept";
 import { AddIcon, CloseIcon } from "../Misc/Icons/AppIcons";
 import { askConfirm } from "../Misc/PromptDialog/askText";
-import { getTicketNavNeighbors } from "../../utils/ticketNavList";
+import { getTicketNavNeighbors } from "../../utils/tickets/ticketNavList";
 const CONTRACT_FACT_STATUS_CLASS = {
   active: fs.contractFact_active,
   expiring: fs.contractFact_expiring,

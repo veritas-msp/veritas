@@ -5,13 +5,13 @@ import {
   buildDefaultOptionsObject,
   DEFAULT_CONTRACT_MODULES,
   listContractModuleOptions,
-} from "../../utils/contractModuleOptions.js";
-import { enrichTicketWithSla } from "../../utils/ticketSla.js";
-import { loadSlaSettings } from "../../utils/slaSettingsStore.js";
-import { fetchMonitorableEquipmentStats } from "../../utils/monitorableEquipmentStats.js";
-import { getEditionPayload, isCommunity } from "../../utils/edition.js";
-import { fetchAnalyticsDashboard } from "../../services/dashboardAnalyticsService.js";
-import { fetchKpiHub } from "../../services/kpiHubService.js";
+} from "../../utils/clients/contractModuleOptions.js";
+import { enrichTicketWithSla } from "../../utils/tickets/ticketSla.js";
+import { loadSlaSettings } from "../../utils/tickets/slaSettingsStore.js";
+import { fetchMonitorableEquipmentStats } from "../../utils/supervision/monitorableEquipmentStats.js";
+import { getEditionPayload, isCommunity } from "../../utils/platform/edition.js";
+import { fetchAnalyticsDashboard } from "../../services/reporting/dashboardAnalyticsService.js";
+import { fetchKpiHub } from "../../services/reporting/kpiHubService.js";
 import {
   buildKpiReportBundle,
   sendKpiReportEmail,
@@ -20,8 +20,8 @@ import {
   updateKpiReportSchedule,
   deleteKpiReportSchedule,
   testKpiReportSchedule,
-} from "../../services/kpiReportSchedules.js";
-import { isSalesTicket } from "../../services/supportCredits.js";
+} from "../../services/reporting/kpiReportSchedules.js";
+import { isSalesTicket } from "../../services/tickets/supportCredits.js";
 const router = express.Router();
 router.use(verifyJWT);
 const HOME_LIST_LIMIT = 5;

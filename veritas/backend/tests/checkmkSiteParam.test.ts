@@ -16,7 +16,7 @@ vi.mock("node-fetch", async () => {
     }),
   };
 });
-vi.mock("../utils/settingsHelper.js", () => ({ getSettingsMap: vi.fn(async () => ({})) }));
+vi.mock("../utils/platform/settingsHelper.js", () => ({ getSettingsMap: vi.fn(async () => ({})) }));
 
 const { checkmkFetch, resetCheckmkSiteParamSupport } =
   await import("../routes/integrations/checkmk/utils.js");

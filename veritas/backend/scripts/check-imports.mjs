@@ -18,7 +18,7 @@ function collect(dir) {
     if (entry.name.startsWith(".")) continue;
     const full = path.join(dir, entry.name);
     if (entry.isDirectory()) {
-      if (!SKIP_DIRS.has(entry.name)) files.push(...collect(full));
+      if (!(dir === backendDir && SKIP_DIRS.has(entry.name))) files.push(...collect(full));
     } else if (
       /\.(m?js|ts)$/.test(entry.name) &&
       !entry.name.endsWith(".d.ts") &&

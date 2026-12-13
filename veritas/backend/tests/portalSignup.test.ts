@@ -5,7 +5,7 @@ import {
   normalizeInviteEmail,
   readPortalSignupToken,
   validateSignupInput,
-} from "../utils/portalSignup.js";
+} from "../utils/portal/portalSignup.js";
 
 const codeOf = (fn: () => unknown) => {
   try {

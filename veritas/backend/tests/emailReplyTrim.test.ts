@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { REPLY_ABOVE_MARKER, trimQuotedHtml, trimQuotedText } from "../services/emailReplyTrim.js";
+import {
+  REPLY_ABOVE_MARKER,
+  trimQuotedHtml,
+  trimQuotedText,
+} from "../services/mail/emailReplyTrim.js";
 
 describe("a client's email reply keeps only what they wrote", () => {
   it("cuts at the Veritas marker", () => {

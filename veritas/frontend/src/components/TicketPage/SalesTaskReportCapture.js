@@ -1,5 +1,5 @@
 import { createPortal } from "react-dom";
-import ReportBrandingChrome from "../RapportPage/ReportBrandingChrome";
+import ReportBrandingChrome from "../ReportsPage/ReportBrandingChrome";
 import { interpolate } from "../../i18n/translate";
 import styles from "./SalesTaskReportCapture.module.css";
 

@@ -7,7 +7,7 @@ import {
   MonitoringStepSearchBar,
   MonitoringStepTableWrap,
   MonitoringPagedBlock,
-} from "../../RapportPage/monitoring/MonitoringStepLayout";
+} from "../../ReportsPage/monitoring/MonitoringStepLayout";
 import { GiftIcon, SortAscIcon, SortDescIcon, SortIcon } from "../../Misc/Icons/AppIcons";
 
 export default function LicensesTab({ licences, dashboardMetrics, theme, embedded = false }) {

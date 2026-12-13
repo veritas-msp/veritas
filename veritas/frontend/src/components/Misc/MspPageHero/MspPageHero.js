@@ -1,5 +1,5 @@
 import { Icon } from "@iconify/react";
-import cyberStyles from "../../CybersecuritePage/CybersecuritePage.module.css";
+import cyberStyles from "../../CybersecurityPage/CybersecuritePage.module.css";
 export default function MspPageHero({
   eyebrow,
   title,

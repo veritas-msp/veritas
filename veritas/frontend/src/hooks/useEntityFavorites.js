@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { getUserSetting, saveUserSetting } from "../api/userSettings";
+import { getUserSetting, saveUserSetting } from "../api/platform/userSettings";
 import { useAuthContext } from "../contexts/AuthContext";
 
 function normalizeFavoriteIds(value) {

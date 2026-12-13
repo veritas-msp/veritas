@@ -7,7 +7,7 @@ import {
   downsamplePoints,
   pickGraphMetrics,
   thresholdState,
-} from "../utils/checkmkPerfData.js";
+} from "../utils/integrations/checkmkPerfData.js";
 
 const MEMORY =
   "mem_lnx_page_tables=145821696;85899345.92;171798691.84;0;1073741824 mem_used=156315648;;;0;1073741824 mem_used_percent=14.558029;;;0; swap_used=53248;;;0;536870912";

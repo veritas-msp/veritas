@@ -19,23 +19,23 @@ import "@xyflow/react/dist/style.css";
 import { Icon } from "@iconify/react";
 import { useAppLocale } from "../../hooks/useAppLocale";
 import { interpolate } from "../../i18n/translate";
-import { getClientImpactMap, saveClientImpactMap } from "../../api/impactMap";
+import { getClientImpactMap, saveClientImpactMap } from "../../api/clients/impactMap";
 import {
   bulkUpdateEquipmentInventory,
   getEquipmentInventoryList,
   getClientHardwareEquipment,
   getEquipmentMonitoringSummaries,
-} from "../../api/equipment";
-import { fetchSupervisionAlertsActive } from "../../api/supervisionAlerts";
-import { fetchClientCustomEquipment } from "../../api/clients";
+} from "../../api/equipment/equipment";
+import { fetchSupervisionAlertsActive } from "../../api/supervision/supervisionAlerts";
+import { fetchClientCustomEquipment } from "../../api/clients/clients";
 import { getInfraMapCopy } from "./infraMapI18n";
-import { matchesSiteFilter } from "../../utils/siteFilterUtils";
+import { matchesSiteFilter } from "../../utils/clients/siteFilterUtils";
 import {
   buildSiteAddress,
   getSiteDisplayName,
   getSiteId,
   normalizeClientSites,
-} from "../../utils/clientSites";
+} from "../../utils/clients/clientSites";
 import ImpactElementDialog from "./ImpactElementDialog";
 import ConfirmModal from "../Misc/ConfirmModal/ConfirmModal";
 import { showError } from "../../utils/toast";
@@ -51,13 +51,13 @@ import ImpactHaBadge, { haTitle } from "./ImpactHaBadge";
 import ImpactVmBadge from "./ImpactVmBadge";
 import ImpactStatusMarks from "./ImpactStatusMarks";
 import { rememberSupervisionFocus } from "./supervisionFocus";
-import { resolveEquipmentRemoteAccessAction } from "../EquipementPage/equipmentDetailRemoteAccess";
-import { getEquipmentPageCopy } from "../EquipementPage/equipmentPageI18n";
+import { resolveEquipmentRemoteAccessAction } from "../EquipmentPage/equipmentDetailRemoteAccess";
+import { getEquipmentPageCopy } from "../EquipmentPage/equipmentPageI18n";
 import {
   getQuickConnectValue,
   hasQuickConnectConfigured,
   openQuickConnectUrl,
-} from "../EquipementPage/synologyEquipmentUtils";
+} from "../EquipmentPage/synologyEquipmentUtils";
 import { buildSignalIndex, describeImpact, suggestImpactLinks } from "./impactSignals";
 import { getImpactMapCopy } from "./impactMapI18n";
 import { arrangeSelection } from "./impactArrange";

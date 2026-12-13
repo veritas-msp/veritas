@@ -1,10 +1,10 @@
-import { EQUIPMENT_MODULE_LABELS } from "../EquipementPage/equipmentFormConfig";
+import { EQUIPMENT_MODULE_LABELS } from "../EquipmentPage/equipmentFormConfig";
 import { HARDWARE_TYPE_ORDER } from "../EnterprisesPage/infraHoneycombLayout";
 import { INFRA_TYPE_ICONS } from "../EnterprisesPage/infraMapUtils";
 import {
   buildEquipmentFieldOptionsText,
   ensureEquipmentFieldClientIds,
-} from "../../utils/equipmentFamilyFieldUtils";
+} from "../../utils/equipment/equipmentFamilyFieldUtils";
 
 export function slugifyEquipmentFieldKey(value) {
   return String(value || "")

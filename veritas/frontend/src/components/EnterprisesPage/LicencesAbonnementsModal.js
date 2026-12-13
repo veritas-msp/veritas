@@ -3,13 +3,17 @@ import { createPortal } from "react-dom";
 import { toast } from "react-toastify";
 import { useAppLocale } from "../../hooks/useAppGeneralSettings";
 import { useCommonCopy } from "../../hooks/useCommonCopy";
-import { addClientLicence, updateClientLicence, deleteClientLicence } from "../../api/clients";
+import {
+  addClientLicence,
+  updateClientLicence,
+  deleteClientLicence,
+} from "../../api/clients/clients";
 import layout from "./EnterpriseFormModal.module.css";
 import styles from "./LicencesAbonnementsModal.module.css";
 import { getLicencesModalCopy } from "./licencesAbonnementsModalI18n";
 import ConfirmModal from "../Misc/ConfirmModal/ConfirmModal";
 import { UiKitButton, uiKitLayoutsStyles as kit } from "../UiKit";
-import EquipmentHoverIcon, { SECTION_ANIMATED } from "../EquipementPage/EquipmentHoverIcon";
+import EquipmentHoverIcon, { SECTION_ANIMATED } from "../EquipmentPage/EquipmentHoverIcon";
 
 const EMPTY_FORM = {
   nom: "",

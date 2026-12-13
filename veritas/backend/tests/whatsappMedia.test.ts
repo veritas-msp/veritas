@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { extractInboundMedia, planOutboundMedia } from "../services/whatsappService.js";
+import { extractInboundMedia, planOutboundMedia } from "../services/mail/whatsappService.js";
 
 const MB = 1024 * 1024;
 

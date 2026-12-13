@@ -1,11 +1,11 @@
 import { Fragment, useCallback, useEffect, useMemo, useState } from "react";
 import { Icon } from "@iconify/react";
 import { toast } from "react-toastify";
-import { fetchPermissionsMatrix } from "../../api/permissions";
+import { fetchPermissionsMatrix } from "../../api/platform/permissions";
 import { getAdminPermissionsCopy, getLocalizedProfileName } from "./adminPermissionsI18n";
 import { useAppLocale } from "../../hooks/useAppGeneralSettings";
 import { usePermissions } from "../../contexts/PermissionsContext";
-import { isSuperAdminProtectedProfile } from "../../utils/profileProtection";
+import { isSuperAdminProtectedProfile } from "../../utils/auth/profileProtection";
 import s from "./ProfilePermissionsEditor.module.css";
 import AdminGeneralSettingsLoading from "./AdminGeneralSettingsLoading";
 

@@ -1,9 +1,9 @@
-import { fetchClientModules, saveClientModules } from "../../api/clients";
+import { fetchClientModules, saveClientModules } from "../../api/clients/clients";
 import {
   deleteClientMailinblackTenant,
   fetchMailinblackDashboard,
   syncMailinblackCustomer,
-} from "../../api/clientMailinblack";
+} from "../../api/integrations/clientMailinblack";
 import { getAntispamProvider, inferProviderIdFromSolution } from "./antispamFormConfig";
 import { buildAntispamEventLogUpdate, normalizeAntispamEventLog } from "./antispamEventLogUtils";
 function resolveAntispamProviderId(item) {

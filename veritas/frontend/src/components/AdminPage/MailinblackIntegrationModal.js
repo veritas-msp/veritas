@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 import { Icon } from "@iconify/react";
-import { testGlobalMailinblackIntegration } from "../../api/mailinblackIntegration";
+import { testGlobalMailinblackIntegration } from "../../api/integrations/mailinblackIntegration";
 import { showError } from "../../utils/toast";
 import { useAppLocale } from "../../hooks/useAppGeneralSettings";
 import { getMailinblackIntegrationModalCopy } from "./adminIntegrationModalsI18n";

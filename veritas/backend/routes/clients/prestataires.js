@@ -4,8 +4,8 @@ import verifyJWT from "../../middleware/auth.js";
 import { requirePermission, requireAnyPermission } from "../../middleware/permissions.js";
 // Prestataire pickers on client and ticket pages read the list without the Prestataires page.
 const READ_PRESTATAIRE_LIST = ["prestataires.view", "clients.view", "tickets.view", "sales.view"];
-import { userHasAllPermissions } from "../../services/permissionService.ts";
-import { ensurePrestatairesSchema } from "../../services/ensurePrestatairesSchema.js";
+import { userHasAllPermissions } from "../../services/auth/permissionService.ts";
+import { ensurePrestatairesSchema } from "../../services/schema/ensurePrestatairesSchema.js";
 
 const router = express.Router();
 router.use(verifyJWT);

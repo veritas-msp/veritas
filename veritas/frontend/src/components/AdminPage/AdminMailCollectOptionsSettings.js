@@ -4,11 +4,11 @@ import {
   fetchTicketAutomationConfig,
   getTicketAutomationConfig,
   saveTicketAutomationConfig,
-} from "../../utils/ticketAutomationStorage";
+} from "../../utils/tickets/ticketAutomationStorage";
 import {
   DEFAULT_MAIL_COLLECT_SETTINGS,
   normalizeMailCollectSettings,
-} from "../../utils/mailCollectSettingsConstants";
+} from "../../utils/tickets/mailCollectSettingsConstants";
 import { Field, Btn, Switch, ChoiceGroup, FieldRow, NumberStepper, FormGrid } from "./AdminUi";
 import SettingsSection from "./AdminGeneralSettingsSection";
 import AdminGeneralSettingsLoading from "./AdminGeneralSettingsLoading";

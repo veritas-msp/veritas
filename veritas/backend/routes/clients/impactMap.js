@@ -1,6 +1,6 @@
 import { pool } from "../../database/db.js";
 import { requireAnyPermission } from "../../middleware/permissions.js";
-import { hasClientImpactMapTable } from "../../services/ensureClientImpactMapSchema.js";
+import { hasClientImpactMapTable } from "../../services/schema/ensureClientImpactMapSchema.js";
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const KINDS = new Set(["equipment", "custom_equipment", "manual"]);

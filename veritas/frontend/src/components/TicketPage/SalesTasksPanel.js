@@ -37,7 +37,7 @@ import { PLANNING_EVENT_TYPES } from "../PlanningPage/planningEventTypes";
 import { getEquipmentPickerLabel } from "./ticketEquipmentUtils";
 import API_BASE_URL from "../../config";
 import { interpolate } from "../../i18n/translate";
-import { archiveTicketFilesToVault } from "../../utils/archiveTicketFilesToVault";
+import { archiveTicketFilesToVault } from "../../utils/tickets/archiveTicketFilesToVault";
 import { MAX_DATETIME_LOCAL } from "../../utils/dateInputValue";
 import TicketVaultArchiveOptions, {
   collectVaultArchiveEntries,
