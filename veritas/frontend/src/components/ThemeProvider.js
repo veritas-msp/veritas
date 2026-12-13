@@ -21,7 +21,7 @@ export function ThemeProvider({ children }) {
   const [adminThemeSetting, setAdminThemeSetting] = useState("light");
 
   useEffect(() => {
-    const authPaths = ["/login", "/reset-password"];
+    const authPaths = ["/login", "/portail", "/portail/activation", "/reset-password"];
     const isAuthRoute = authPaths.includes(window.location.pathname);
     try {
       localStorage.setItem(THEME_STORAGE_KEY, theme);
@@ -33,7 +33,13 @@ export function ThemeProvider({ children }) {
   useEffect(() => {
     // Sans session (connexion, mot de passe oublié, installation), l'appel renvoie 401 :
     // le thème mémorisé dans le navigateur suffit.
-    const anonymousPaths = ["/login", "/reset-password", "/setup"];
+    const anonymousPaths = [
+      "/login",
+      "/portail",
+      "/portail/activation",
+      "/reset-password",
+      "/setup",
+    ];
     if (anonymousPaths.includes(window.location.pathname)) return undefined;
     let cancelled = false;
     getUserSetting(APP_UI_THEME_KEY)

@@ -672,3 +672,401 @@
   --text-secondary: #4a5a70 !important;
   color-scheme: light !important;
 }
+
+/* ── Barre de la page choisie : adresse + activation ── */
+.sideBar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 24px;
+  padding: 10px 16px;
+  border-bottom: 1px solid var(--msp-border-light, #e3e8ef);
+}
+
+.sideBarUrl {
+  flex: 1 1 420px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  min-width: 0;
+}
+
+.sideBarLabel {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--msp-muted, #5b6b80);
+}
+
+.sideBarCode {
+  font-size: 0.82rem;
+  padding: 3px 8px;
+  border-radius: 6px;
+  background: var(--msp-surface-2, #eef3f8);
+  color: var(--msp-text, #0a1422);
+  user-select: all;
+}
+
+.sideBarHint {
+  flex-basis: 100%;
+  font-size: 0.76rem;
+  color: var(--msp-muted, #5b6b80);
+}
+
+.sideBarSwitch {
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+}
+
+.sideBarSwitch .sideBarHint {
+  flex-basis: auto;
+}
+
+.editorDisabled > * {
+  opacity: 0.6;
+}
+
+.canvasNotice {
+  margin: 0 0 12px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  font-size: 0.8rem;
+  background: var(--msp-accent-soft, #e8f0fb);
+  color: var(--msp-text, #0a1422);
+}
+
+/* ── Galerie de modèles ── */
+.templateGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(168px, 1fr));
+  gap: 12px;
+}
+
+.templateCard {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px 8px 10px;
+  border-radius: 12px;
+  border: 1.5px solid var(--msp-border-light, #dfe5ee);
+  background: var(--msp-surface, #fff);
+  text-align: left;
+  cursor: pointer;
+  transition:
+    border-color 0.15s ease,
+    box-shadow 0.15s ease,
+    transform 0.15s ease;
+}
+
+.templateCard:hover {
+  border-color: var(--msp-border, #9aabc0);
+  transform: translateY(-1px);
+}
+
+.templateCard:focus-visible {
+  outline: 2px solid var(--msp-accent, #2b5fab);
+  outline-offset: 2px;
+}
+
+.templateCardActive {
+  border-color: var(--msp-accent, #2b5fab);
+  box-shadow: 0 0 0 3px var(--msp-accent-soft, rgba(43, 95, 171, 0.18));
+}
+
+.templateName {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.86rem;
+  font-weight: 650;
+  color: var(--msp-text, #0a1422);
+}
+
+.templateName svg {
+  color: var(--msp-accent, #2b5fab);
+}
+
+.templateDesc {
+  font-size: 0.74rem;
+  line-height: 1.35;
+  color: var(--msp-muted, #5b6b80);
+}
+
+/* Vignette : toujours en couleurs « page imprimée », comme l'aperçu. */
+.thumb {
+  position: relative;
+  display: flex;
+  height: 92px;
+  border-radius: 8px;
+  overflow: hidden;
+  border: 1px solid rgba(10, 20, 34, 0.08);
+}
+
+.thumbPanel {
+  flex: 0 0 52%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 0 10px;
+}
+
+.thumbRight {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.thumbText {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.thumbText b,
+.thumbText em {
+  display: block;
+  height: 5px;
+  border-radius: 3px;
+  background: rgba(255, 255, 255, 0.85);
+}
+
+.thumbText b:first-child {
+  width: 70%;
+}
+
+.thumbText b:nth-child(2) {
+  width: 52%;
+}
+
+.thumbText em {
+  width: 80%;
+  height: 3px;
+  background: rgba(255, 255, 255, 0.5);
+}
+
+.thumbCard {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  width: 46px;
+  height: 52px;
+  padding: 5px;
+  border-radius: 5px;
+  background: #fff;
+  box-shadow: 0 2px 6px rgba(10, 20, 34, 0.18);
+  box-sizing: border-box;
+}
+
+.thumbCard i {
+  display: block;
+  height: 7px;
+  border-radius: 2px;
+}
+
+.thumbLogo {
+  width: 16px;
+  height: 6px;
+  border-radius: 3px;
+}
+
+.thumb_split_right {
+  flex-direction: row-reverse;
+}
+
+.thumb_split_half .thumbPanel {
+  flex-basis: 50%;
+}
+
+.thumb_centered .thumbPanel,
+.thumb_overlay .thumbPanel,
+.thumb_glass .thumbPanel {
+  position: absolute;
+  inset: 0;
+}
+
+.thumb_centered .thumbText,
+.thumb_glass .thumbText {
+  display: none;
+}
+
+.thumb_centered .thumbRight,
+.thumb_overlay .thumbRight,
+.thumb_glass .thumbRight {
+  position: relative;
+  background: transparent !important;
+}
+
+.thumb_overlay .thumbPanel {
+  padding-right: 55%;
+}
+
+.thumb_overlay .thumbRight {
+  align-items: flex-end;
+  padding-right: 12px;
+}
+
+.thumb_glass .thumbCard {
+  background: rgba(255, 255, 255, 0.55);
+  backdrop-filter: blur(3px);
+  border: 1px solid rgba(255, 255, 255, 0.7);
+}
+
+.thumb_top_band {
+  flex-direction: column;
+}
+
+.thumb_top_band .thumbPanel {
+  flex: 0 0 40%;
+  align-items: center;
+}
+
+.thumb_top_band .thumbText {
+  align-items: center;
+  width: 60%;
+}
+
+.thumb_top_band .thumbText em {
+  display: none;
+}
+
+.thumb_top_band .thumbRight {
+  justify-content: flex-start;
+}
+
+.thumb_top_band .thumbCard {
+  margin-top: -16px;
+  height: 44px;
+}
+
+/* ── Aperçu selon le modèle ── */
+.frame_split_right {
+  grid-template-columns: 0.9fr 1.1fr;
+}
+
+.frame_split_right .previewLeft {
+  order: 2;
+}
+
+.frame_split_half {
+  grid-template-columns: 1fr 1fr;
+}
+
+.frame_centered,
+.frame_overlay,
+.frame_glass {
+  position: relative;
+  grid-template-columns: 1fr;
+}
+
+.frame_centered .previewLeft,
+.frame_overlay .previewLeft,
+.frame_glass .previewLeft {
+  position: absolute;
+  inset: 0;
+}
+
+.frame_centered .previewRight,
+.frame_overlay .previewRight,
+.frame_glass .previewRight {
+  position: relative;
+  z-index: 1;
+  background: transparent !important;
+}
+
+.frame_centered .previewHeadline,
+.frame_centered .previewSub,
+.frame_centered .previewFeatures,
+.frame_centered .previewHtml,
+.frame_glass .previewHeadline,
+.frame_glass .previewSub,
+.frame_glass .previewFeatures,
+.frame_glass .previewHtml {
+  display: none;
+}
+
+.frame_overlay .previewLeft {
+  padding-right: 52%;
+}
+
+.frame_overlay .previewRight {
+  justify-content: flex-end;
+  padding-right: 6%;
+}
+
+.frame_glass .previewCard {
+  background: rgba(255, 255, 255, 0.72);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.6);
+}
+
+.frame_top_band {
+  grid-template-columns: 1fr;
+  grid-template-rows: auto 1fr;
+}
+
+.frame_top_band .previewLeft {
+  height: auto;
+  min-height: 0;
+  padding-bottom: 64px;
+  text-align: center;
+  align-items: center;
+}
+
+.frame_top_band .previewFeatures {
+  display: none;
+}
+
+.frame_top_band .previewRight {
+  align-items: flex-start;
+}
+
+.frame_top_band .previewCard {
+  margin-top: -56px;
+  position: relative;
+  z-index: 1;
+}
+
+.frame_minimal {
+  grid-template-columns: 1fr;
+}
+
+.frame_minimal .previewLeft {
+  display: none;
+}
+
+.frame_minimal .previewRight {
+  flex-direction: column;
+  gap: 12px;
+}
+
+.previewMinimalBrand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 700;
+  color: #0a1422;
+}
+
+.previewMinimalBrand img {
+  max-height: 26px;
+  max-width: 120px;
+  object-fit: contain;
+}
+
+.previewMinimalIcon {
+  display: inline-grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
+  background: #0f1c2e;
+  color: #fff;
+  font-size: 0.75rem;
+}

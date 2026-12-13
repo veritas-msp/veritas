@@ -11,7 +11,7 @@ import {
   validatePortalPassword,
   PORTAL_PASSWORD_MIN_LENGTH,
 } from "../../utils/passwordPolicy.js";
-import { normalizePortal, getPortalAccessError } from "../../utils/authPortal.js";
+import { normalizePortal } from "../../utils/authPortal.js";
 import { attachUserAvatar, USER_AVATAR_SETTING_KEY } from "../../utils/userAvatar.js";
 import {
   loginRateLimit,
@@ -79,6 +79,7 @@ router.post("/login", loginRateLimit, async (req, res) => {
   if (!email || !password) {
     return res.status(400).json({
       error: "Email and password required.",
+      code: "MISSING_FIELDS",
     });
   }
   try {
@@ -86,12 +87,14 @@ router.post("/login", loginRateLimit, async (req, res) => {
     if (!user) {
       return res.status(401).json({
         error: "Invalid credentials.",
+        code: "INVALID_CREDENTIALS",
       });
     }
     if (user.password_pending && isClientRole(user.role)) {
       await logClientPortalAttempt(req, user, PORTAL_LOGIN_STATUS.PENDING, "password_pending");
       return res.status(403).json({
         error: "Account not activated. Use the link received by email to set your password.",
+        code: "ACCOUNT_PENDING",
         passwordPending: true,
       });
     }
@@ -101,23 +104,18 @@ router.post("/login", loginRateLimit, async (req, res) => {
       }
       return res.status(401).json({
         error: "Invalid credentials.",
+        code: "INVALID_CREDENTIALS",
       });
     }
-    const portalError = getPortalAccessError(portal, user.role);
-    if (portalError) {
-      if (isClientRole(user.role)) {
-        await logClientPortalAttempt(req, user, PORTAL_LOGIN_STATUS.FAILURE, "wrong_portal");
-      }
-      return res.status(403).json({
-        error: portalError,
-      });
-    }
+    // Une seule page de connexion : le compte décide où l'on arrive (agent → appli,
+    // contact client → portail). L'adresse utilisée (/login ou /portail) ne sert qu'à l'habillage.
     if (user.is_active === false) {
       if (isClientRole(user.role)) {
         await logClientPortalAttempt(req, user, PORTAL_LOGIN_STATUS.BLOCKED, "account_disabled");
       }
       return res.status(403).json({
         error: "This account is disabled. Contact your provider.",
+        code: "ACCOUNT_DISABLED",
       });
     }
     let effectiveRole = user.role;

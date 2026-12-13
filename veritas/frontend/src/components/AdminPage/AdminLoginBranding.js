@@ -114,13 +114,56 @@ const EMPTY_SIDE = {
 };
 
 const SECTION_TABS = [
-  { key: "general", icon: "mdi:toggle-switch-outline" },
-  { key: "content", icon: "mdi:text-box-outline" },
-  { key: "media", icon: "mdi:palette-outline" },
-  { key: "typography", icon: "mdi:format-font" },
-  { key: "layout", icon: "mdi:page-layout-sidebar-left" },
-  { key: "html", icon: "mdi:code-tags" },
+  { key: "template", icon: "mdi:view-dashboard-outline" },
+  { key: "identity", icon: "mdi:palette-outline" },
+  { key: "texts", icon: "mdi:text-box-outline" },
+  { key: "advanced", icon: "mdi:tune-variant" },
 ];
+
+/** Adresse publique de chaque page de connexion. */
+const SIDE_PATHS = { agent: "/login", client: "/portail" };
+
+/** Modèles dont le volet de droite (couleur / image) reste visible. */
+const LAYOUTS_WITH_RIGHT_PANEL = new Set([
+  "split_left",
+  "split_right",
+  "split_half",
+  "top_band",
+  "minimal",
+]);
+
+/** Vignette schématique d'un modèle, aux couleurs de la page. */
+function TemplateThumb({ layout, colors }) {
+  const panel = { background: `linear-gradient(160deg, ${colors.start}, ${colors.end})` };
+  const right = { background: colors.right };
+  const card = (
+    <span className={s.thumbCard}>
+      <i style={{ background: colors.accent }} />
+    </span>
+  );
+  const text = (
+    <span className={s.thumbText}>
+      <b />
+      <b />
+      <em />
+    </span>
+  );
+  return (
+    <span className={`${s.thumb} ${s[`thumb_${layout}`] || ""}`} aria-hidden>
+      {layout === "minimal" ? null : (
+        <span className={s.thumbPanel} style={panel}>
+          {text}
+        </span>
+      )}
+      <span className={s.thumbRight} style={right}>
+        {layout === "minimal" ? (
+          <span className={s.thumbLogo} style={{ background: colors.accent }} />
+        ) : null}
+        {card}
+      </span>
+    </span>
+  );
+}
 
 function ColorField({ label, hint, value, onChange, fallback }) {
   const display = value || fallback || "#000000";
@@ -331,7 +374,9 @@ function LoginPreview({ side, form, copy, onCanvasPosChange, embedded = false })
           ) : null}
         </p>
       ) : null}
-      <div className={s.previewFrame}>
+      <div
+        className={`${s.previewFrame}${!isCanvas ? ` ${s[`frame_${form.pageLayout}`] || ""}` : ""}`}
+      >
         <aside
           ref={leftRef}
           className={`${s.previewLeft}${isCanvas ? ` ${s.previewLeftCanvas}` : ""}`}
@@ -466,7 +511,6 @@ function LoginPreview({ side, form, copy, onCanvasPosChange, embedded = false })
               tabIndex={0}
               title={copy.canvasDragHint || "Drag to move"}
             >
-              <div className={s.previewToggle} />
               <div className={s.previewField} />
               <div className={s.previewField} />
               <button type="button" className={s.previewBtn} style={{ background: accent }}>
@@ -474,14 +518,25 @@ function LoginPreview({ side, form, copy, onCanvasPosChange, embedded = false })
               </button>
             </div>
           ) : (
-            <div className={s.previewCard}>
-              <div className={s.previewToggle} />
-              <div className={s.previewField} />
-              <div className={s.previewField} />
-              <button type="button" className={s.previewBtn} style={{ background: accent }}>
-                {copy.previewButton}
-              </button>
-            </div>
+            <>
+              {form.pageLayout === "minimal" ? (
+                <div className={s.previewMinimalBrand}>
+                  {logoUrl ? (
+                    <img src={logoUrl} alt="" />
+                  ) : (
+                    <span className={s.previewMinimalIcon}>V</span>
+                  )}
+                  <span>{brandName || "Veritas"}</span>
+                </div>
+              ) : null}
+              <div className={s.previewCard}>
+                <div className={s.previewField} />
+                <div className={s.previewField} />
+                <button type="button" className={s.previewBtn} style={{ background: accent }}>
+                  {copy.previewButton}
+                </button>
+              </div>
+            </>
           )}
         </div>
       </div>
@@ -493,7 +548,7 @@ export default function AdminLoginBranding({ isCommunity = false }) {
   const copy = useAdminPageCopy("loginBranding");
   const common = useCommonCopy();
   const [activeSide, setActiveSide] = useState("agent");
-  const [activeSection, setActiveSection] = useState("general");
+  const [activeSection, setActiveSection] = useState("template");
   const [forms, setForms] = useState({
     agent: { ...EMPTY_SIDE },
     client: { ...EMPTY_SIDE },
@@ -532,33 +587,24 @@ export default function AdminLoginBranding({ isCommunity = false }) {
     },
   };
   const opt = { ...FALLBACK_OPTIONS, ...(copy.options || {}) };
+  const simple = copy.simple || {};
   const sideTabs = useMemo(
     () =>
       LOGIN_SIDES.map((side) => ({
         key: side,
-        label: copy.tabs[side],
+        label: simple.tabs?.[side] || copy.tabs[side],
         icon: side === "agent" ? "mdi:account-tie-outline" : "mdi:domain",
         proOnly: isCommunity,
       })),
-    [copy.tabs, isCommunity],
+    [copy.tabs, simple.tabs, isCommunity],
   );
-  const sectionTabs = useMemo(() => {
-    const labels = {
-      general: copy.generalTab || "Général",
-      content: copy.contentTitle || "Contenu",
-      html: copy.htmlTitle || "HTML",
-      layout: copy.layoutTitle || "Mise en page",
-      typography: copy.typoTitle || "Typographie",
-      media: copy.colorsTitle || copy.visualTitle || "Médias",
-    };
-    return SECTION_TABS.map((tab) => ({ ...tab, label: labels[tab.key] }));
-  }, [copy]);
-  const resolvedSection = useMemo(() => {
-    if (activeSection === "appearance" || activeSection === "visual") return "media";
-    if (activeSection === "typo") return "typography";
-    if (SECTION_TABS.some((tab) => tab.key === activeSection)) return activeSection;
-    return "general";
-  }, [activeSection]);
+  const sectionTabs = useMemo(
+    () => SECTION_TABS.map((tab) => ({ ...tab, label: simple.sections?.[tab.key] || tab.key })),
+    [simple.sections],
+  );
+  const resolvedSection = SECTION_TABS.some((tab) => tab.key === activeSection)
+    ? activeSection
+    : "template";
   const load = useCallback(async () => {
     if (isCommunity) {
       setLoading(false);
@@ -700,6 +746,29 @@ export default function AdminLoginBranding({ isCommunity = false }) {
     );
   }
 
+  const pageUrl = `${window.location.origin}${SIDE_PATHS[activeSide]}`;
+  const copyPageUrl = async () => {
+    try {
+      await navigator.clipboard.writeText(pageUrl);
+      toast.success(simple.linkCopied || "OK");
+    } catch {
+      toast.error(pageUrl);
+    }
+  };
+  const thumbColors = {
+    start: form.bgColorStart || defaults.bgColorStart,
+    end: form.bgColorEnd || defaults.bgColorEnd,
+    accent: form.accentColor || defaults.accentColor,
+    right: form.rightBgColor || defaults.rightBgColor,
+  };
+  const pickTemplate = (layout) => {
+    setForms((prev) => ({
+      ...prev,
+      [activeSide]: { ...prev[activeSide], pageLayout: layout, layoutMode: "flow" },
+    }));
+  };
+  const showRightPanelFields = LAYOUTS_WITH_RIGHT_PANEL.has(form.pageLayout);
+
   return (
     <Page>
       <div className={gs.shell} data-page-fill>
@@ -710,6 +779,37 @@ export default function AdminLoginBranding({ isCommunity = false }) {
           ariaLabel={sideTabs.map((tab) => tab.label).join(" / ")}
           disabled={loading}
         />
+        {!loading ? (
+          <div className={s.sideBar}>
+            <div className={s.sideBarUrl}>
+              <span className={s.sideBarLabel}>{simple.pageUrl}</span>
+              <code className={s.sideBarCode}>{pageUrl}</code>
+              <Btn variant="ghost" icon="mdi:content-copy" onClick={copyPageUrl}>
+                {simple.copyLink}
+              </Btn>
+              <Btn
+                variant="ghost"
+                icon="mdi:open-in-new"
+                onClick={() => window.open(pageUrl, "_blank", "noopener")}
+              >
+                {simple.openPage}
+              </Btn>
+              <span className={s.sideBarHint}>
+                {activeSide === "client" ? simple.clientUrlHint : simple.agentUrlHint}
+              </span>
+            </div>
+            <div className={s.sideBarSwitch}>
+              <Switch
+                checked={form.enabled}
+                onChange={(checked) => setField("enabled", checked)}
+                label={copy.enabledLabel}
+              />
+              {!form.enabled ? (
+                <span className={s.sideBarHint}>{simple.enabledHintShort}</span>
+              ) : null}
+            </div>
+          </div>
+        ) : null}
         <AnimatedTabs
           items={sectionTabs}
           active={resolvedSection}
@@ -727,51 +827,186 @@ export default function AdminLoginBranding({ isCommunity = false }) {
             <div className={`${gs.shellPane} ${gs.shellPaneStatic}`} key="pane-editor">
               <div className={s.workspace}>
                 <div
-                  className={`${s.editor} ${gs.paneFadeIn}`}
+                  className={`${s.editor} ${gs.paneFadeIn}${form.enabled ? "" : ` ${s.editorDisabled}`}`}
                   key={`editor-${activeSide}-${resolvedSection}`}
                 >
-                  {resolvedSection === "general" ? (
+                  {resolvedSection === "template" ? (
                     <SettingsSection
-                      title={copy.enabledLabel}
-                      description={copy.enabledHint}
-                      icon="mdi:toggle-switch-outline"
+                      title={simple.templateTitle}
+                      description={simple.templateDescription}
+                      icon="mdi:view-dashboard-outline"
                     >
-                      <div className={s.enabledBlock}>
-                        <Switch
-                          checked={form.enabled}
-                          onChange={(checked) => setField("enabled", checked)}
-                          label={copy.enabledLabel}
-                        />
+                      {form.layoutMode === "canvas" ? (
+                        <p className={s.canvasNotice}>{simple.canvasActive}</p>
+                      ) : null}
+                      <div
+                        className={s.templateGrid}
+                        role="radiogroup"
+                        aria-label={simple.templateTitle}
+                      >
+                        {LOGIN_TYPO_OPTIONS.pageLayout.map((layout) => {
+                          const [name, desc] = simple.templates?.[layout] || [layout, ""];
+                          const selected =
+                            form.layoutMode !== "canvas" && form.pageLayout === layout;
+                          return (
+                            <button
+                              key={layout}
+                              type="button"
+                              role="radio"
+                              aria-checked={selected}
+                              className={`${s.templateCard}${selected ? ` ${s.templateCardActive}` : ""}`}
+                              onClick={() => pickTemplate(layout)}
+                            >
+                              <TemplateThumb layout={layout} colors={thumbColors} />
+                              <span className={s.templateName}>
+                                {name}
+                                {selected ? <Icon icon="mdi:check-circle" aria-hidden /> : null}
+                              </span>
+                              <span className={s.templateDesc}>{desc}</span>
+                            </button>
+                          );
+                        })}
                       </div>
                     </SettingsSection>
                   ) : null}
 
-                  {resolvedSection === "content" ? (
+                  {resolvedSection === "identity" ? (
+                    <>
+                      <SettingsSection
+                        title={simple.identityTitle}
+                        description={simple.identityDescription}
+                        icon="mdi:palette-outline"
+                      >
+                        <FormGrid cols={1}>
+                          <Field label={copy.brandNameLabel} hint={copy.blankFieldHint}>
+                            <Input
+                              value={form.brandName}
+                              onChange={(e) => setField("brandName", e.target.value)}
+                              placeholder="Veritas"
+                            />
+                          </Field>
+                          <AssetUploadField
+                            label={copy.logoLabel}
+                            hint={copy.logoHint}
+                            path={form.logoPath}
+                            uploading={uploading === "logo"}
+                            chooseLabel={copy.chooseFile}
+                            removeLabel={copy.removeFile}
+                            previewBackground={
+                              form.logoPath && form.logoTransparent
+                                ? form.logoBgColor || defaults.logoBgColor
+                                : undefined
+                            }
+                            onUpload={(file) => handleUpload("logo", file)}
+                            onDelete={() => handleDeleteAsset("logo")}
+                          />
+                          {form.logoPath ? (
+                            <div className={s.switchRow}>
+                              <Switch
+                                checked={form.logoTransparent}
+                                onChange={(checked) => setField("logoTransparent", checked)}
+                                label={copy.logoTransparentSwitch}
+                              />
+                            </div>
+                          ) : null}
+                          {form.logoPath && form.logoTransparent ? (
+                            <ColorField
+                              label={copy.logoBgLabel}
+                              hint={copy.logoBgHint}
+                              value={form.logoBgColor}
+                              fallback={defaults.logoBgColor}
+                              onChange={(value) => setField("logoBgColor", value)}
+                            />
+                          ) : null}
+                          <ColorField
+                            label={copy.accentLabel}
+                            value={form.accentColor}
+                            fallback={defaults.accentColor}
+                            onChange={(value) => setField("accentColor", value)}
+                          />
+                        </FormGrid>
+                      </SettingsSection>
+                      <SettingsSection
+                        title={simple.backgroundTitle}
+                        description={simple.backgroundDescription}
+                        icon="mdi:image-outline"
+                      >
+                        <FormGrid cols={2}>
+                          <ColorField
+                            label={copy.bgStartLabel}
+                            value={form.bgColorStart}
+                            fallback={defaults.bgColorStart}
+                            onChange={(value) => setField("bgColorStart", value)}
+                          />
+                          <ColorField
+                            label={copy.bgEndLabel}
+                            value={form.bgColorEnd}
+                            fallback={defaults.bgColorEnd}
+                            onChange={(value) => setField("bgColorEnd", value)}
+                          />
+                        </FormGrid>
+                        <AssetUploadField
+                          label={copy.bgImageLabel}
+                          hint={copy.bgImageHint}
+                          path={form.bgImagePath}
+                          uploading={uploading === "background"}
+                          chooseLabel={copy.chooseFile}
+                          removeLabel={copy.removeFile}
+                          onUpload={(file) => handleUpload("background", file)}
+                          onDelete={() => handleDeleteAsset("background")}
+                        />
+                        {showRightPanelFields ? (
+                          <FormGrid cols={1}>
+                            <ColorField
+                              label={copy.rightBgLabel}
+                              value={form.rightBgColor}
+                              fallback={defaults.rightBgColor}
+                              onChange={(value) => setField("rightBgColor", value)}
+                            />
+                            <AssetUploadField
+                              label={copy.rightBgImageLabel}
+                              hint={copy.rightBgImageHint}
+                              path={form.rightBgImagePath}
+                              uploading={uploading === "right-background"}
+                              chooseLabel={copy.chooseFile}
+                              removeLabel={copy.removeFile}
+                              onUpload={(file) => handleUpload("right-background", file)}
+                              onDelete={() => handleDeleteAsset("right-background")}
+                            />
+                          </FormGrid>
+                        ) : null}
+                      </SettingsSection>
+                    </>
+                  ) : null}
+
+                  {resolvedSection === "texts" ? (
                     <SettingsSection
-                      title={copy.contentTitle || "Contenu"}
-                      description={copy.contentDescription || copy.description}
+                      title={simple.textsTitle}
+                      description={simple.textsDescription}
                       icon="mdi:text-box-outline"
                     >
                       <FormGrid cols={1}>
-                        <Field label={copy.headline1Label} hint={copy.blankFieldHint}>
-                          <Input
-                            value={form.headlineLine1}
-                            onChange={(e) => setField("headlineLine1", e.target.value)}
-                            placeholder={copy.previewHeadline1}
-                          />
-                        </Field>
-                        <Field label={copy.headline2Label} hint={copy.blankFieldHint}>
-                          <Input
-                            value={form.headlineLine2}
-                            onChange={(e) => setField("headlineLine2", e.target.value)}
-                            placeholder={copy.previewHeadline2}
-                          />
-                        </Field>
-                        <Field label={copy.subLabel} hint={copy.blankFieldHint}>
+                        <FormGrid cols={2}>
+                          <Field label={copy.headline1Label}>
+                            <Input
+                              value={form.headlineLine1}
+                              onChange={(e) => setField("headlineLine1", e.target.value)}
+                              placeholder={copy.previewHeadline1}
+                            />
+                          </Field>
+                          <Field label={copy.headline2Label}>
+                            <Input
+                              value={form.headlineLine2}
+                              onChange={(e) => setField("headlineLine2", e.target.value)}
+                              placeholder={copy.previewHeadline2}
+                            />
+                          </Field>
+                        </FormGrid>
+                        <Field label={copy.subLabel}>
                           <Textarea
                             value={form.sub}
                             onChange={(e) => setField("sub", e.target.value)}
-                            rows={3}
+                            rows={2}
                             placeholder={copy.previewSub}
                           />
                         </Field>
@@ -779,18 +1014,11 @@ export default function AdminLoginBranding({ isCommunity = false }) {
                           <Textarea
                             value={form.features}
                             onChange={(e) => setField("features", e.target.value)}
-                            rows={5}
+                            rows={4}
                             placeholder={copy.featuresPlaceholder}
                           />
                         </Field>
-                        <Field label={copy.brandNameLabel} hint={copy.blankFieldHint}>
-                          <Input
-                            value={form.brandName}
-                            onChange={(e) => setField("brandName", e.target.value)}
-                            placeholder="Veritas"
-                          />
-                        </Field>
-                        <Field label={copy.footerLabel} hint={copy.blankFieldHint}>
+                        <Field label={copy.footerLabel}>
                           <Input
                             value={form.footerText}
                             onChange={(e) => setField("footerText", e.target.value)}
@@ -801,68 +1029,42 @@ export default function AdminLoginBranding({ isCommunity = false }) {
                     </SettingsSection>
                   ) : null}
 
-                  {resolvedSection === "html" ? (
-                    <SettingsSection
-                      title={copy.htmlTitle || "HTML"}
-                      description={copy.htmlDescription}
-                      icon="mdi:code-tags"
-                    >
-                      <FormGrid cols={1}>
-                        {form.layoutMode !== "canvas" ? (
+                  {resolvedSection === "advanced" ? (
+                    <>
+                      <SettingsSection title={simple.typoTitle} icon="mdi:format-font">
+                        <FormGrid cols={2}>
                           <SelectField
-                            label={copy.htmlPositionLabel}
-                            hint={copy.htmlPositionHint}
-                            value={form.htmlPosition}
-                            onChange={(v) => setField("htmlPosition", v)}
-                            options={LOGIN_TYPO_OPTIONS.htmlPosition}
-                            optionLabels={opt.htmlPosition}
+                            label={copy.fontFamilyLabel}
+                            value={form.fontFamily}
+                            onChange={(v) => setField("fontFamily", v)}
+                            options={LOGIN_TYPO_OPTIONS.fontFamily}
+                            optionLabels={opt.fontFamily}
                           />
-                        ) : null}
-                        <Field label={copy.htmlBlockLabel} hint={copy.htmlBlockHint}>
-                          <Textarea
-                            value={form.htmlBlock}
-                            onChange={(e) => setField("htmlBlock", e.target.value)}
-                            rows={8}
-                            placeholder={copy.htmlBlockPlaceholder}
-                            className={s.codeArea}
+                          <SelectField
+                            label={copy.headlineWeightLabel}
+                            value={form.headlineWeight}
+                            onChange={(v) => setField("headlineWeight", v)}
+                            options={LOGIN_TYPO_OPTIONS.headlineWeight}
+                            optionLabels={opt.weight}
                           />
-                        </Field>
-                        <Field label={copy.formHtmlLabel} hint={copy.formHtmlHint}>
-                          <Textarea
-                            value={form.formHtml}
-                            onChange={(e) => setField("formHtml", e.target.value)}
-                            rows={6}
-                            placeholder={copy.formHtmlPlaceholder}
-                            className={s.codeArea}
+                          <SegmentField
+                            label={copy.headlineSizeLabel}
+                            value={form.headlineSize}
+                            onChange={(v) => setField("headlineSize", v)}
+                            options={sizeSegmentOptions(LOGIN_TYPO_OPTIONS.headlineSize, opt.size)}
                           />
-                        </Field>
-                      </FormGrid>
-                    </SettingsSection>
-                  ) : null}
+                          <SegmentField
+                            label={copy.subSizeLabel}
+                            value={form.subSize}
+                            onChange={(v) => setField("subSize", v)}
+                            options={sizeSegmentOptions(LOGIN_TYPO_OPTIONS.subSize, opt.size)}
+                          />
+                        </FormGrid>
+                      </SettingsSection>
 
-                  {resolvedSection === "layout" ? (
-                    <SettingsSection
-                      title={copy.layoutTitle}
-                      description={copy.layoutDescription}
-                      icon="mdi:page-layout-sidebar-left"
-                    >
-                      <FormGrid cols={1}>
-                        <SegmentField
-                          label={copy.layoutModeLabel || "Layout mode"}
-                          hint={copy.layoutModeHint}
-                          value={form.layoutMode || "flow"}
-                          onChange={(v) => setField("layoutMode", v)}
-                          options={labeledSegmentOptions(
-                            LOGIN_TYPO_OPTIONS.layoutMode,
-                            opt.layoutMode,
-                            {
-                              flow: "mdi:view-sequential-outline",
-                              canvas: "mdi:cursor-move",
-                            },
-                          )}
-                        />
-                        {form.layoutMode !== "canvas" ? (
-                          <>
+                      {form.layoutMode !== "canvas" ? (
+                        <SettingsSection title={simple.alignTitle} icon="mdi:format-align-left">
+                          <FormGrid cols={3}>
                             <SegmentField
                               label={copy.contentAlignLabel}
                               value={form.contentAlign}
@@ -878,18 +1080,17 @@ export default function AdminLoginBranding({ isCommunity = false }) {
                             />
                             <SegmentField
                               label={copy.contentValignLabel}
-                              hint={copy.contentValignHint}
                               value={form.contentValign}
                               onChange={(v) => setField("contentValign", v)}
-                              options={labeledSegmentOptions(
-                                LOGIN_TYPO_OPTIONS.contentValign,
-                                opt.valign,
-                                {
+                              options={LOGIN_TYPO_OPTIONS.contentValign.map((value) => ({
+                                value,
+                                icon: {
                                   top: "mdi:align-vertical-top",
                                   center: "mdi:align-vertical-center",
                                   bottom: "mdi:align-vertical-bottom",
-                                },
-                              )}
+                                }[value],
+                                title: opt.valign?.[value] || value,
+                              }))}
                             />
                             <SegmentField
                               label={copy.logoAlignLabel}
@@ -904,20 +1105,67 @@ export default function AdminLoginBranding({ isCommunity = false }) {
                                 },
                               )}
                             />
-                          </>
-                        ) : (
+                          </FormGrid>
+                        </SettingsSection>
+                      ) : null}
+
+                      <SettingsSection
+                        title={simple.htmlTitle}
+                        description={copy.htmlDescription}
+                        icon="mdi:code-tags"
+                      >
+                        <FormGrid cols={1}>
+                          {form.layoutMode !== "canvas" ? (
+                            <SelectField
+                              label={copy.htmlPositionLabel}
+                              value={form.htmlPosition}
+                              onChange={(v) => setField("htmlPosition", v)}
+                              options={LOGIN_TYPO_OPTIONS.htmlPosition}
+                              optionLabels={opt.htmlPosition}
+                            />
+                          ) : null}
+                          <Field label={copy.htmlBlockLabel} hint={copy.htmlBlockHint}>
+                            <Textarea
+                              value={form.htmlBlock}
+                              onChange={(e) => setField("htmlBlock", e.target.value)}
+                              rows={5}
+                              placeholder={copy.htmlBlockPlaceholder}
+                              className={s.codeArea}
+                            />
+                          </Field>
+                          <Field label={copy.formHtmlLabel} hint={copy.formHtmlHint}>
+                            <Textarea
+                              value={form.formHtml}
+                              onChange={(e) => setField("formHtml", e.target.value)}
+                              rows={4}
+                              placeholder={copy.formHtmlPlaceholder}
+                              className={s.codeArea}
+                            />
+                          </Field>
+                        </FormGrid>
+                      </SettingsSection>
+
+                      <SettingsSection title={simple.canvasTitle} icon="mdi:cursor-move">
+                        <div className={s.switchRow}>
+                          <Switch
+                            checked={form.layoutMode === "canvas"}
+                            onChange={(checked) =>
+                              setField("layoutMode", checked ? "canvas" : "flow")
+                            }
+                            label={simple.canvasSwitch}
+                          />
+                        </div>
+                        {form.layoutMode === "canvas" ? (
                           <>
-                            <p className={adminUi.adminMutedText} style={{ margin: "0 0 8px" }}>
-                              {copy.canvasHint ||
-                                "Coordinates are percentages of each panel (0–95). Drag elements in the live preview."}
-                            </p>
+                            <p className={adminUi.adminMutedText}>{copy.canvasHint}</p>
                             <div className={s.canvasGrid}>
                               {LOGIN_CANVAS_ELEMENTS.map((key) => {
                                 const pos = normalizeCanvasPositions(form.canvasPositions)[key];
-                                const label = opt.canvasElements?.[key] || key;
                                 return (
                                   <div key={key} className={s.canvasRow}>
-                                    <span className={s.canvasRowLabel}>{label}</span>
+                                    <span className={s.canvasRowLabel}>
+                                      {opt.canvasElements?.[key] || key}
+                                    </span>
                                     <label className={s.canvasAxis}>
                                       <span>X</span>
                                       <Input
@@ -952,210 +1200,13 @@ export default function AdminLoginBranding({ isCommunity = false }) {
                                   setField("canvasPositions", { ...DEFAULT_CANVAS_POSITIONS })
                                 }
                               >
-                                {copy.canvasReset || "Reset positions"}
+                                {copy.canvasReset}
                               </Btn>
                             </div>
                           </>
-                        )}
-                      </FormGrid>
-                    </SettingsSection>
-                  ) : null}
-
-                  {resolvedSection === "typography" ? (
-                    <SettingsSection
-                      title={copy.typoTitle}
-                      description={copy.typoDescription}
-                      icon="mdi:format-font"
-                    >
-                      <FormGrid cols={1}>
-                        <SelectField
-                          label={copy.fontFamilyLabel}
-                          value={form.fontFamily}
-                          onChange={(v) => setField("fontFamily", v)}
-                          options={LOGIN_TYPO_OPTIONS.fontFamily}
-                          optionLabels={opt.fontFamily}
-                        />
-                        <SegmentField
-                          label={copy.brandNameSizeLabel}
-                          value={form.brandNameSize}
-                          onChange={(v) => setField("brandNameSize", v)}
-                          options={sizeSegmentOptions(LOGIN_TYPO_OPTIONS.brandNameSize, opt.size)}
-                        />
-                        <SegmentField
-                          label={copy.headlineSizeLabel}
-                          value={form.headlineSize}
-                          onChange={(v) => setField("headlineSize", v)}
-                          options={sizeSegmentOptions(LOGIN_TYPO_OPTIONS.headlineSize, opt.size)}
-                        />
-                        <SegmentField
-                          label={copy.headlineWeightLabel}
-                          value={form.headlineWeight}
-                          onChange={(v) => setField("headlineWeight", v)}
-                          options={labeledSegmentOptions(
-                            LOGIN_TYPO_OPTIONS.headlineWeight,
-                            opt.weight,
-                          )}
-                        />
-                        <SegmentField
-                          label={copy.headlineTrackingLabel}
-                          value={form.headlineTracking}
-                          onChange={(v) => setField("headlineTracking", v)}
-                          options={[
-                            {
-                              value: "tight",
-                              icon: "mdi:arrow-collapse-horizontal",
-                              title: opt.tracking?.tight || "Serré",
-                            },
-                            {
-                              value: "normal",
-                              icon: "mdi:minus",
-                              title: opt.tracking?.normal || "Normal",
-                            },
-                            {
-                              value: "wide",
-                              icon: "mdi:arrow-expand-horizontal",
-                              title: opt.tracking?.wide || "Large",
-                            },
-                          ]}
-                        />
-                        <SegmentField
-                          label={copy.subSizeLabel}
-                          value={form.subSize}
-                          onChange={(v) => setField("subSize", v)}
-                          options={sizeSegmentOptions(LOGIN_TYPO_OPTIONS.subSize, opt.size)}
-                        />
-                        <SegmentField
-                          label={copy.subWeightLabel}
-                          value={form.subWeight}
-                          onChange={(v) => setField("subWeight", v)}
-                          options={labeledSegmentOptions(LOGIN_TYPO_OPTIONS.subWeight, opt.weight)}
-                        />
-                        <SegmentField
-                          label={copy.subLineHeightLabel}
-                          value={form.subLineHeight}
-                          onChange={(v) => setField("subLineHeight", v)}
-                          options={[
-                            {
-                              value: "tight",
-                              icon: "mdi:arrow-collapse-vertical",
-                              title: opt.lineHeight?.tight || "Serré",
-                            },
-                            {
-                              value: "normal",
-                              icon: "mdi:minus",
-                              title: opt.lineHeight?.normal || "Normal",
-                            },
-                            {
-                              value: "relaxed",
-                              icon: "mdi:arrow-expand-vertical",
-                              title: opt.lineHeight?.relaxed || "Aéré",
-                            },
-                          ]}
-                        />
-                        <SegmentField
-                          label={copy.featuresSizeLabel}
-                          value={form.featuresSize}
-                          onChange={(v) => setField("featuresSize", v)}
-                          options={sizeSegmentOptions(LOGIN_TYPO_OPTIONS.featuresSize, opt.size)}
-                        />
-                      </FormGrid>
-                    </SettingsSection>
-                  ) : null}
-
-                  {resolvedSection === "media" ? (
-                    <SettingsSection
-                      title={copy.colorsTitle || copy.visualTitle || "Médias"}
-                      description={copy.visualDescription}
-                      icon="mdi:palette-outline"
-                    >
-                      <FormGrid cols={1}>
-                        <ColorField
-                          label={copy.bgStartLabel}
-                          value={form.bgColorStart}
-                          fallback={defaults.bgColorStart}
-                          onChange={(value) => setField("bgColorStart", value)}
-                        />
-                        <ColorField
-                          label={copy.bgEndLabel}
-                          value={form.bgColorEnd}
-                          fallback={defaults.bgColorEnd}
-                          onChange={(value) => setField("bgColorEnd", value)}
-                        />
-                        <ColorField
-                          label={copy.accentLabel}
-                          value={form.accentColor}
-                          fallback={defaults.accentColor}
-                          onChange={(value) => setField("accentColor", value)}
-                        />
-                        <ColorField
-                          label={copy.rightBgLabel}
-                          value={form.rightBgColor}
-                          fallback={defaults.rightBgColor}
-                          onChange={(value) => setField("rightBgColor", value)}
-                        />
-                      </FormGrid>
-
-                      <div className={s.visualAssetsStack}>
-                        <AssetUploadField
-                          label={copy.logoLabel}
-                          hint={copy.logoHint}
-                          path={form.logoPath}
-                          uploading={uploading === "logo"}
-                          chooseLabel={copy.chooseFile}
-                          removeLabel={copy.removeFile}
-                          previewBackground={
-                            form.logoPath && form.logoTransparent
-                              ? form.logoBgColor || defaults.logoBgColor
-                              : undefined
-                          }
-                          onUpload={(file) => handleUpload("logo", file)}
-                          onDelete={() => handleDeleteAsset("logo")}
-                        />
-                        <AssetUploadField
-                          label={copy.bgImageLabel}
-                          hint={copy.bgImageHint}
-                          path={form.bgImagePath}
-                          uploading={uploading === "background"}
-                          chooseLabel={copy.chooseFile}
-                          removeLabel={copy.removeFile}
-                          onUpload={(file) => handleUpload("background", file)}
-                          onDelete={() => handleDeleteAsset("background")}
-                        />
-                        <AssetUploadField
-                          label={copy.rightBgImageLabel}
-                          hint={copy.rightBgImageHint}
-                          path={form.rightBgImagePath}
-                          uploading={uploading === "right-background"}
-                          chooseLabel={copy.chooseFile}
-                          removeLabel={copy.removeFile}
-                          onUpload={(file) => handleUpload("right-background", file)}
-                          onDelete={() => handleDeleteAsset("right-background")}
-                        />
-                      </div>
-
-                      {form.logoPath ? (
-                        <div className={s.switchBlock}>
-                          <Field label={copy.logoTransparentLabel} hint={copy.logoTransparentHint}>
-                            <div className={s.switchRow}>
-                              <Switch
-                                checked={form.logoTransparent}
-                                onChange={(checked) => setField("logoTransparent", checked)}
-                                label={copy.logoTransparentSwitch}
-                              />
-                            </div>
-                          </Field>
-                          {form.logoTransparent ? (
-                            <ColorField
-                              label={copy.logoBgLabel}
-                              hint={copy.logoBgHint}
-                              value={form.logoBgColor}
-                              fallback={defaults.logoBgColor}
-                              onChange={(value) => setField("logoBgColor", value)}
-                            />
-                          ) : null}
-                        </div>
-                      ) : null}
-                    </SettingsSection>
+                        ) : null}
+                      </SettingsSection>
+                    </>
                   ) : null}
                 </div>
 

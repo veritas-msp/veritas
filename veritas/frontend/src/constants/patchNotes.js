@@ -5,6 +5,18 @@
  */
 export const PATCH_NOTES = [
   {
+    version: "2.1.21",
+    date: "2026-12-13",
+    highlights: [
+      "Connexion : plus de choix « Agent / Espace client » avant de se connecter. On saisit son email et son mot de passe, et chacun arrive au bon endroit (appli pour l’équipe, portail pour les clients).",
+      "Portail client : adresse dédiée /portail, avec l’habillage client, à donner à vos clients. Un client déconnecté y revient automatiquement.",
+      "Invitation au portail : le lien reçu par le contact ouvre désormais la page « Activer mon compte » (/portail/activation) ; il choisit son mot de passe et arrive connecté sur son portail. Ce lien ne menait jusqu’ici à aucune page.",
+      "Messages d’erreur de connexion en français (identifiants incorrects, compte désactivé, compte pas encore activé, code MFA, trop de tentatives).",
+      "Administration → Page de connexion simplifiée : 4 onglets (Modèle, Identité, Textes, Avancé), l’adresse de chaque page avec boutons Copier et Ouvrir, et l’interrupteur d’activation en haut.",
+      "8 modèles de page au choix, avec vignette et aperçu : Classique, Inversé, Moitié-moitié, Carte centrée, Plein écran, Verre, Bandeau et Minimal.",
+    ],
+  },
+  {
     version: "2.1.20",
     date: "2026-12-13",
     highlights: [

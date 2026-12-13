@@ -2,6 +2,14 @@ import { useEffect, useState } from "react";
 import { showError } from "../utils/toast";
 import API_BASE_URL from "../config";
 import { validateMfaLogin } from "../api/mfa";
+import { useAppLocale } from "../contexts/AppGeneralSettingsContext";
+import { getAuthCopy } from "../components/Authentication/authI18n";
+
+/** Message d'erreur de connexion dans la langue de l'appli (code renvoyé par le serveur). */
+function loginErrorMessage(locale, code, fallback) {
+  const messages = getAuthCopy(locale)?.loginErrors || {};
+  return (code && messages[code]) || fallback;
+}
 export function useLogin(onLogin) {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -9,6 +17,7 @@ export function useLogin(onLogin) {
   const [showPassword, setShowPassword] = useState(false);
   const [rememberMe, setRememberMe] = useState(false);
   const [mfaPending, setMfaPending] = useState(null);
+  const locale = useAppLocale();
   useEffect(() => {
     const saved = localStorage.getItem("rememberedEmail");
     if (saved) {
@@ -50,11 +59,16 @@ export function useLogin(onLogin) {
       if (!res.ok) {
         if (res.status === 429 || data.code === "RATE_LIMITED") {
           throw new Error(
-            data.error ||
-              "Too many login attempts. Wait one minute or restart the backend in development.",
+            loginErrorMessage(
+              locale,
+              "RATE_LIMITED",
+              data.error || "Too many login attempts. Wait one minute.",
+            ),
           );
         }
-        throw new Error(data.error || `HTTP error ${res.status}`);
+        throw new Error(
+          loginErrorMessage(locale, data.code, data.error || `HTTP error ${res.status}`),
+        );
       }
       await minDelay;
       if (data.mfaRequired) {
@@ -85,7 +99,7 @@ export function useLogin(onLogin) {
       });
     } catch (err) {
       await minDelay;
-      showError(err.message);
+      showError(loginErrorMessage(locale, err.code, err.message));
     } finally {
       setLoading(false);
     }

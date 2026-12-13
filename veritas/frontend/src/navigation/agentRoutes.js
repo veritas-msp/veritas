@@ -675,6 +675,7 @@ export function getSafeReturnPath(pathname, search = "") {
   if (!path.startsWith("/")) return "/";
   if (
     path.startsWith("/login") ||
+    path.startsWith("/portail") ||
     path.startsWith("/reset-password") ||
     path.startsWith("/setup")
   ) {

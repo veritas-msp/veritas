@@ -6,6 +6,10 @@ const AUTH_COPY = {
         title: "Connexion",
         sub: "Accédez à votre espace de gestion.",
       },
+      loginClient: {
+        title: "Espace client",
+        sub: "Connectez-vous pour suivre vos tickets, équipements et documents.",
+      },
       forgot: {
         title: "Mot de passe oublié",
         sub: "Saisissez votre email. Un lien de réinitialisation vous sera envoyé, pour un compte agent ou portail client.",
@@ -65,6 +69,15 @@ const AUTH_COPY = {
       checkingSetup: "Vérification de l'installation…",
       checkingService: "Vérification de la disponibilité du service…",
     },
+    loginErrors: {
+      INVALID_CREDENTIALS: "Email ou mot de passe incorrect.",
+      ACCOUNT_PENDING:
+        "Compte pas encore activé : utilisez le lien reçu par email pour choisir votre mot de passe.",
+      ACCOUNT_DISABLED: "Ce compte est désactivé. Contactez votre prestataire.",
+      INVALID_MFA_CODE: "Code incorrect. Vérifiez votre application d'authentification.",
+      MISSING_FIELDS: "Saisissez votre email et votre mot de passe.",
+      RATE_LIMITED: "Trop de tentatives. Patientez une minute avant de réessayer.",
+    },
     toasts: {
       forgotSuccess: "Si ce compte existe, un email a été envoyé.",
       forgotError: "Erreur lors de l'envoi du mail.",
@@ -92,6 +105,16 @@ const AUTH_COPY = {
       submit: "Réinitialiser",
       saving: "Enregistrement...",
     },
+    activate: {
+      headline: "Bienvenue sur votre espace client",
+      headlineSub: "Choisissez votre mot de passe pour activer votre accès.",
+      title: "Activer mon compte",
+      sub: "Au moins 10 caractères, avec au moins une lettre et un chiffre.",
+      tooWeak:
+        "Mot de passe trop faible : au moins 10 caractères, avec au moins une lettre et un chiffre.",
+      success: "Compte activé. Bienvenue !",
+      submit: "Activer mon compte",
+    },
     outage: {
       title: "Maintenance en cours",
       lead: "Veritas est temporairement indisponible. Notre équipe technique travaille activement à la résolution du problème.",
@@ -108,6 +131,10 @@ const AUTH_COPY = {
       login: {
         title: "Sign in",
         sub: "Access your management workspace.",
+      },
+      loginClient: {
+        title: "Client portal",
+        sub: "Sign in to follow your tickets, equipment and documents.",
       },
       forgot: {
         title: "Forgot password",
@@ -168,6 +195,15 @@ const AUTH_COPY = {
       checkingSetup: "Checking installation…",
       checkingService: "Checking service availability…",
     },
+    loginErrors: {
+      INVALID_CREDENTIALS: "Incorrect email or password.",
+      ACCOUNT_PENDING:
+        "Account not activated yet: use the link received by email to choose your password.",
+      ACCOUNT_DISABLED: "This account is disabled. Contact your provider.",
+      INVALID_MFA_CODE: "Incorrect code. Check your authenticator app.",
+      MISSING_FIELDS: "Enter your email and password.",
+      RATE_LIMITED: "Too many attempts. Wait a minute before trying again.",
+    },
     toasts: {
       forgotSuccess: "If this account exists, an email has been sent.",
       forgotError: "Error sending the email.",
@@ -195,6 +231,15 @@ const AUTH_COPY = {
       submit: "Reset password",
       saving: "Saving...",
     },
+    activate: {
+      headline: "Welcome to your client portal",
+      headlineSub: "Choose your password to activate your access.",
+      title: "Activate my account",
+      sub: "At least 10 characters, including a letter and a number.",
+      tooWeak: "Password too weak: at least 10 characters, including a letter and a number.",
+      success: "Account activated. Welcome!",
+      submit: "Activate my account",
+    },
     outage: {
       title: "Maintenance in progress",
       lead: "Veritas is temporarily unavailable. Our technical team is actively working to resolve the issue.",
@@ -211,6 +256,10 @@ const AUTH_COPY = {
       login: {
         title: "Anmeldung",
         sub: "Greifen Sie auf Ihren Verwaltungsbereich zu.",
+      },
+      loginClient: {
+        title: "Kundenportal",
+        sub: "Melden Sie sich an, um Tickets, Geräte und Dokumente zu verfolgen.",
       },
       forgot: {
         title: "Passwort vergessen",
@@ -271,6 +320,15 @@ const AUTH_COPY = {
       checkingSetup: "Installation wird geprüft…",
       checkingService: "Verfügbarkeit des Dienstes wird geprüft…",
     },
+    loginErrors: {
+      INVALID_CREDENTIALS: "E-Mail oder Passwort ist falsch.",
+      ACCOUNT_PENDING:
+        "Konto noch nicht aktiviert: Verwenden Sie den Link aus der E-Mail, um Ihr Passwort festzulegen.",
+      ACCOUNT_DISABLED: "Dieses Konto ist deaktiviert. Wenden Sie sich an Ihren Dienstleister.",
+      INVALID_MFA_CODE: "Falscher Code. Prüfen Sie Ihre Authenticator-App.",
+      MISSING_FIELDS: "Geben Sie E-Mail und Passwort ein.",
+      RATE_LIMITED: "Zu viele Versuche. Warten Sie eine Minute.",
+    },
     toasts: {
       forgotSuccess: "Falls dieses Konto existiert, wurde eine E-Mail gesendet.",
       forgotError: "Fehler beim Senden der E-Mail.",
@@ -298,6 +356,15 @@ const AUTH_COPY = {
       submit: "Zurücksetzen",
       saving: "Speichern...",
     },
+    activate: {
+      headline: "Willkommen in Ihrem Kundenportal",
+      headlineSub: "Wählen Sie Ihr Passwort, um Ihren Zugang zu aktivieren.",
+      title: "Konto aktivieren",
+      sub: "Mindestens 10 Zeichen, mit mindestens einem Buchstaben und einer Ziffer.",
+      tooWeak: "Passwort zu schwach: mindestens 10 Zeichen, mit einem Buchstaben und einer Ziffer.",
+      success: "Konto aktiviert. Willkommen!",
+      submit: "Konto aktivieren",
+    },
     outage: {
       title: "Wartung läuft",
       lead: "Veritas ist vorübergehend nicht verfügbar. Unser technisches Team arbeitet aktiv an der Behebung.",
@@ -314,6 +381,10 @@ const AUTH_COPY = {
       login: {
         title: "Accesso",
         sub: "Accedi al tuo spazio di gestione.",
+      },
+      loginClient: {
+        title: "Portale clienti",
+        sub: "Accedi per seguire ticket, apparecchiature e documenti.",
       },
       forgot: {
         title: "Password dimenticata",
@@ -374,6 +445,15 @@ const AUTH_COPY = {
       checkingSetup: "Verifica dell'installazione…",
       checkingService: "Verifica della disponibilità del servizio…",
     },
+    loginErrors: {
+      INVALID_CREDENTIALS: "Email o password errati.",
+      ACCOUNT_PENDING:
+        "Account non ancora attivato: usa il link ricevuto via email per scegliere la password.",
+      ACCOUNT_DISABLED: "Questo account è disattivato. Contatta il tuo fornitore.",
+      INVALID_MFA_CODE: "Codice errato. Controlla la tua app di autenticazione.",
+      MISSING_FIELDS: "Inserisci email e password.",
+      RATE_LIMITED: "Troppi tentativi. Attendi un minuto.",
+    },
     toasts: {
       forgotSuccess: "Se l'account esiste, è stata inviata un'email.",
       forgotError: "Errore durante l'invio dell'email.",
@@ -401,6 +481,15 @@ const AUTH_COPY = {
       submit: "Reimpostare",
       saving: "Salvataggio...",
     },
+    activate: {
+      headline: "Benvenuto nel tuo portale clienti",
+      headlineSub: "Scegli la password per attivare il tuo accesso.",
+      title: "Attiva il mio account",
+      sub: "Almeno 10 caratteri, con almeno una lettera e un numero.",
+      tooWeak: "Password troppo debole: almeno 10 caratteri, con una lettera e un numero.",
+      success: "Account attivato. Benvenuto!",
+      submit: "Attiva il mio account",
+    },
     outage: {
       title: "Manutenzione in corso",
       lead: "Veritas è temporaneamente non disponibile. Il nostro team tecnico sta lavorando per risolvere il problema.",
@@ -417,6 +506,10 @@ const AUTH_COPY = {
       login: {
         title: "Iniciar sesión",
         sub: "Acceda a su espacio de gestión.",
+      },
+      loginClient: {
+        title: "Portal cliente",
+        sub: "Inicie sesión para seguir sus tickets, equipos y documentos.",
       },
       forgot: {
         title: "Contraseña olvidada",
@@ -477,6 +570,15 @@ const AUTH_COPY = {
       checkingSetup: "Comprobando la instalación…",
       checkingService: "Comprobando la disponibilidad del servicio…",
     },
+    loginErrors: {
+      INVALID_CREDENTIALS: "Correo o contraseña incorrectos.",
+      ACCOUNT_PENDING:
+        "Cuenta aún no activada: use el enlace recibido por correo para elegir su contraseña.",
+      ACCOUNT_DISABLED: "Esta cuenta está desactivada. Contacte con su proveedor.",
+      INVALID_MFA_CODE: "Código incorrecto. Revise su aplicación de autenticación.",
+      MISSING_FIELDS: "Introduzca su correo y contraseña.",
+      RATE_LIMITED: "Demasiados intentos. Espere un minuto.",
+    },
     toasts: {
       forgotSuccess: "Si la cuenta existe, se ha enviado un correo.",
       forgotError: "Error al enviar el correo.",
@@ -503,6 +605,15 @@ const AUTH_COPY = {
       confirmPassword: "Confirmar contraseña",
       submit: "Restablecer",
       saving: "Guardando...",
+    },
+    activate: {
+      headline: "Bienvenido a su portal cliente",
+      headlineSub: "Elija su contraseña para activar su acceso.",
+      title: "Activar mi cuenta",
+      sub: "Al menos 10 caracteres, con al menos una letra y un número.",
+      tooWeak: "Contraseña demasiado débil: al menos 10 caracteres, con una letra y un número.",
+      success: "Cuenta activada. ¡Bienvenido!",
+      submit: "Activar mi cuenta",
     },
     outage: {
       title: "Mantenimiento en curso",

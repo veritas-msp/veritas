@@ -19,7 +19,7 @@ export function buildPortalInviteLink(userId, email, passwordHash) {
     },
     "72h",
   );
-  return `${getPrimaryFrontendBaseUrl()}/activate-portal#token=${token}`;
+  return `${getPrimaryFrontendBaseUrl()}/portail/activation#token=${token}`;
 }
 export async function sendPortalInviteEmail({ userId, email, contactName, passwordHash }) {
   const activateLink = buildPortalInviteLink(userId, email, passwordHash);

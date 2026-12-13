@@ -106,7 +106,15 @@ function GlobalMaintenanceTicker({ maintenanceStatus, isTickerHoverZone }) {
 }
 
 /** Pages de l'agent : silhouette de l'appli. Connexion, portail client, pages publiques : panneaux. */
-const NON_AGENT_PREFIXES = ["/login", "/reset-password", "/setup", "/client", "/kb/", "/public/"];
+const NON_AGENT_PREFIXES = [
+  "/login",
+  "/portail",
+  "/reset-password",
+  "/setup",
+  "/client",
+  "/kb/",
+  "/public/",
+];
 function RouteLoadingFallback() {
   const path = typeof window !== "undefined" ? window.location.pathname : "/";
   const isAgentPage = !NON_AGENT_PREFIXES.some(
@@ -238,7 +246,9 @@ export default function App() {
                       }
                     />
                     <Route path="/login" element={<AuthPage />} />
+                    <Route path="/portail" element={<AuthPage />} />
                     <Route path="/reset-password" element={<ResetPassword />} />
+                    <Route path="/portail/activation" element={<ResetPassword mode="activate" />} />
                   </Routes>
                 </Suspense>
               </SetupGate>

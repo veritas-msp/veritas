@@ -20,7 +20,11 @@ export async function verifyMfa(code) {
     }),
   });
   const data = await res.json();
-  if (!res.ok) throw new Error(data.error || "Invalid code");
+  if (!res.ok) {
+    const err = new Error(data.error || "Invalid code");
+    err.code = data.code;
+    throw err;
+  }
   return data;
 }
 export async function disableMfa(code) {
@@ -51,6 +55,10 @@ export async function validateMfaLogin(mfaToken, code) {
     }),
   });
   const data = await res.json();
-  if (!res.ok) throw new Error(data.error || "Invalid code");
+  if (!res.ok) {
+    const err = new Error(data.error || "Invalid code");
+    err.code = data.code;
+    throw err;
+  }
   return data;
 }

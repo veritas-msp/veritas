@@ -151,6 +151,8 @@ export function AuthProvider({ children }) {
     return data;
   }
   async function logout() {
+    // Un contact client retrouve la page de connexion de son portail.
+    const backToPortal = userRole === "client" && !impersonating;
     await fetch(`${API_BASE_URL}/auth/logout`, {
       method: "POST",
       credentials: "include",
@@ -161,7 +163,7 @@ export function AuthProvider({ children }) {
     setImpersonating(false);
     setMfaPromptAfterLogin(false);
     setShowMfaPrompt(false);
-    window.location.href = "/login";
+    window.location.href = backToPortal ? "/portail" : "/login";
   }
   return (
     <AuthContext.Provider

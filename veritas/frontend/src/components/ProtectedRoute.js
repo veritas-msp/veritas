@@ -35,7 +35,7 @@ export default function ProtectedRoute({ children, requiredRole }) {
   if (!user) {
     return (
       <Navigate
-        to="/login"
+        to={requiredRole === "client" ? "/portail" : "/login"}
         replace
         state={{
           from: getSafeReturnPath(location.pathname, location.search),

@@ -17,6 +17,16 @@ export const LOGIN_TYPO_OPTIONS = {
   logoAlign: ["left", "center"],
   htmlPosition: ["after_sub", "after_features", "bottom", "before_headline"],
   layoutMode: ["flow", "canvas"],
+  pageLayout: [
+    "split_left",
+    "split_right",
+    "split_half",
+    "centered",
+    "overlay",
+    "glass",
+    "top_band",
+    "minimal",
+  ],
   fontFamily: ["default", "geometric", "humanist", "slab", "mono"],
   headlineSize: ["sm", "md", "lg", "xl"],
   headlineWeight: ["400", "500", "600", "700", "800"],
@@ -45,6 +55,7 @@ export const LOGIN_TYPO_DEFAULTS = {
   logoAlign: "left",
   htmlPosition: "after_features",
   layoutMode: "flow",
+  pageLayout: "split_left",
   fontFamily: "default",
   headlineSize: "md",
   headlineWeight: "700",
@@ -206,6 +217,11 @@ export function flatToSideForm(settings = {}, side) {
       LOGIN_TYPO_OPTIONS.layoutMode,
       LOGIN_TYPO_DEFAULTS.layoutMode,
     ),
+    pageLayout: pickEnum(
+      settings[`${prefix}page_layout`],
+      LOGIN_TYPO_OPTIONS.pageLayout,
+      LOGIN_TYPO_DEFAULTS.pageLayout,
+    ),
     canvasPositions: normalizeCanvasPositions(settings[`${prefix}canvas_positions`]),
     fontFamily: pickEnum(
       settings[`${prefix}font_family`],
@@ -304,6 +320,11 @@ export function sideFormToFlat(side, form = {}) {
       form.layoutMode,
       LOGIN_TYPO_OPTIONS.layoutMode,
       LOGIN_TYPO_DEFAULTS.layoutMode,
+    ),
+    [`${prefix}page_layout`]: pickEnum(
+      form.pageLayout,
+      LOGIN_TYPO_OPTIONS.pageLayout,
+      LOGIN_TYPO_DEFAULTS.pageLayout,
     ),
     [`${prefix}canvas_positions`]: JSON.stringify(normalizeCanvasPositions(form.canvasPositions)),
     [`${prefix}font_family`]: pickEnum(
@@ -417,6 +438,11 @@ export function mergeBrandingWithAuthCopy(brandingSide, authPanel, side) {
         brandingSide.layoutMode,
         LOGIN_TYPO_OPTIONS.layoutMode,
         LOGIN_TYPO_DEFAULTS.layoutMode,
+      ),
+      pageLayout: pickEnum(
+        brandingSide.pageLayout,
+        LOGIN_TYPO_OPTIONS.pageLayout,
+        LOGIN_TYPO_DEFAULTS.pageLayout,
       ),
       fontFamily: pickEnum(
         brandingSide.fontFamily,

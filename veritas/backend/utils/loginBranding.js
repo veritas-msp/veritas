@@ -24,6 +24,7 @@ const SIDE_FIELDS = [
   "logo_align",
   "html_position",
   "layout_mode",
+  "page_layout",
   "canvas_positions",
   // Typography
   "font_family",
@@ -48,6 +49,17 @@ const ENUMS = {
   logo_align: new Set(["left", "center"]),
   html_position: new Set(["after_sub", "after_features", "bottom", "before_headline"]),
   layout_mode: new Set(["flow", "canvas"]),
+  // Modèle de page (mise en page globale) : voir PAGE_LAYOUT_CLASS dans AuthPage.js.
+  page_layout: new Set([
+    "split_left",
+    "split_right",
+    "split_half",
+    "centered",
+    "overlay",
+    "glass",
+    "top_band",
+    "minimal",
+  ]),
   font_family: new Set(["default", "geometric", "humanist", "slab", "mono"]),
   headline_size: new Set(["sm", "md", "lg", "xl"]),
   headline_weight: new Set(["400", "500", "600", "700", "800"]),
@@ -65,6 +77,7 @@ const ENUM_DEFAULTS = {
   logo_align: "left",
   html_position: "after_features",
   layout_mode: "flow",
+  page_layout: "split_left",
   font_family: "default",
   headline_size: "md",
   headline_weight: "700",
@@ -231,6 +244,7 @@ function normalizeSideSettings(input = {}, side) {
     logoAlign: normalizeEnum(input[`${prefix}logo_align`], "logo_align"),
     htmlPosition: normalizeEnum(input[`${prefix}html_position`], "html_position"),
     layoutMode: normalizeEnum(input[`${prefix}layout_mode`], "layout_mode"),
+    pageLayout: normalizeEnum(input[`${prefix}page_layout`], "page_layout"),
     canvasPositions: normalizeCanvasPositions(input[`${prefix}canvas_positions`]),
     fontFamily: normalizeEnum(input[`${prefix}font_family`], "font_family"),
     headlineSize: normalizeEnum(input[`${prefix}headline_size`], "headline_size"),
@@ -273,6 +287,7 @@ export function normalizeLoginBrandingFlat(input = {}) {
     out[`${prefix}logo_align`] = normalized.logoAlign;
     out[`${prefix}html_position`] = normalized.htmlPosition;
     out[`${prefix}layout_mode`] = normalized.layoutMode;
+    out[`${prefix}page_layout`] = normalized.pageLayout;
     out[`${prefix}canvas_positions`] = JSON.stringify(normalized.canvasPositions);
     out[`${prefix}font_family`] = normalized.fontFamily;
     out[`${prefix}headline_size`] = normalized.headlineSize;
