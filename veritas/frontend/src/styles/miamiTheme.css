@@ -45,11 +45,11 @@ html[data-skin="miami"].light * {
   --msp-muted: #914f6d !important;
   --msp-text-muted: #914f6d !important;
   --msp-muted-light: #a17188 !important;
-  --msp-accent: #eb2b86 !important;
-  --msp-accent-dark: #ff6b3d !important;
+  --msp-accent: #d1146f !important;
+  --msp-accent-dark: #d34413 !important;
   --msp-accent-soft: rgba(255, 47, 146, 0.14) !important;
-  --msp-on-accent: #3a1028 !important;
-  --msp-success: #0f9d8a !important;
+  --msp-on-accent: #ffffff !important;
+  --msp-success: #0b7d6e !important;
   --msp-success-soft: rgba(15, 157, 138, 0.16) !important;
   --msp-warn: #f97316 !important;
   --msp-warn-soft: rgba(249, 115, 22, 0.16) !important;
@@ -211,7 +211,8 @@ html[data-skin="miami"].dark ::selection {
 }
 
 html[data-skin="miami"].light [data-sidebar-guide="sidebar-root"],
-html[data-skin="miami"].light [data-portal-guide="sidebar-root"] {
+html[data-skin="miami"].light [data-portal-guide="sidebar-root"],
+html[data-skin="miami"].light [data-compact-topbar] {
   --sb-bg: #ffe3f2 !important;
   --sb-border: #f0b4ce !important;
   --sb-text: #3a1230 !important;
@@ -221,7 +222,7 @@ html[data-skin="miami"].light [data-portal-guide="sidebar-root"] {
   --sb-item-hover: #3a1230 !important;
   --sb-hover-bg: rgba(255, 47, 146, 0.1) !important;
   --sb-active-bg: rgba(0, 183, 199, 0.16) !important;
-  --sb-active-text: #d41274 !important;
+  --sb-active-text: #b20f60 !important;
   --sb-separator: #f8d5e4 !important;
   --sb-btn-bg: #fff7fb !important;
   --sb-btn-border: #f0b4ce !important;
@@ -230,7 +231,7 @@ html[data-skin="miami"].light [data-portal-guide="sidebar-root"] {
   --sb-shadow: none !important;
   --sb-active-btn-bg: rgba(255, 47, 146, 0.14) !important;
   --sb-active-btn-border: #ff2f92 !important;
-  --sb-active-btn-color: #d41274 !important;
+  --sb-active-btn-color: #b20f60 !important;
   --sb-active-btn-shadow: none !important;
   --sb-icon-accent: #ff2f92 !important;
   --sb-mark-bg: #ff2f92 !important;
@@ -243,7 +244,8 @@ html[data-skin="miami"].light [data-portal-guide="sidebar-root"] {
 }
 
 html[data-skin="miami"].dark [data-sidebar-guide="sidebar-root"],
-html[data-skin="miami"].dark [data-portal-guide="sidebar-root"] {
+html[data-skin="miami"].dark [data-portal-guide="sidebar-root"],
+html[data-skin="miami"].dark [data-compact-topbar] {
   --sb-bg: #0c0610 !important;
   --sb-border: #6b2d78 !important;
   --sb-text: #ffe6f6 !important;

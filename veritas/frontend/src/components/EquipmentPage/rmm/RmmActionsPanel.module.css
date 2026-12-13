@@ -62,6 +62,12 @@
   background: color-mix(in srgb, var(--msp-accent) 9%, transparent);
 }
 
+/* Pastille glissante (UiKitSlidingIndicator) : même rendu que .railItemActive. */
+.railIndicator {
+  border: 1px solid color-mix(in srgb, var(--msp-accent) 30%, transparent);
+  background: color-mix(in srgb, var(--msp-accent) 9%, transparent);
+}
+
 .railIcon {
   flex-shrink: 0;
   font-size: 19px;

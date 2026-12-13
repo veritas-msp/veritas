@@ -20,6 +20,7 @@ import { exportBrandedReportPdfFromElement } from "../exportBrandedReportPdfFrom
 import ReportEmailModal from "../ReportEmailModal";
 import ReportValidationLayout, { ReportPreviewBlock } from "../ReportValidationLayout";
 import shellStyles from "../ReportBuilderPlaceholder.module.css";
+import UiKitSlidingIndicator from "../../UiKit/components/UiKitSlidingIndicator";
 import CustomReportSaveModal from "../custom/CustomReportSaveModal";
 import customStyles from "../custom/CustomReportBuilder.module.css";
 import { getCustomReportCopy } from "../custom/customReportI18n";
@@ -442,11 +443,13 @@ export default function ParcReportBuilder({
               className={`${shellStyles.stepNav} ${customStyles.stepNav}`}
               aria-label={pageCopy.wizard.stepNavAria}
             >
+              <UiKitSlidingIndicator variant="none" className={shellStyles.stepNavIndicator} />
               {steps.map((label, index) => (
                 <button
                   key={label}
                   type="button"
                   className={`${shellStyles.stepNavItem} ${index === stepIndex ? shellStyles.stepNavItemActive : ""} ${index < stepIndex ? shellStyles.stepNavItemDone : ""}`}
+                  aria-current={index === stepIndex ? "step" : undefined}
                   onClick={() => (index === 0 ? setStepIndex(0) : goGenerate())}
                 >
                   <span className={shellStyles.stepNavIndex}>{index + 1}</span>

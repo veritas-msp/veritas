@@ -368,6 +368,47 @@
   border-bottom-width: 3px;
 }
 
+/*
+ * Cadre du module / du site actif (UiKitSlidingIndicator) : il glisse d'une tuile à
+ * l'autre au-dessus des tuiles opaques. Tant qu'il est posé, la tuile active garde
+ * l'aspect des autres (bordure fine, liseré de catégorie) : c'est le cadre qui la
+ * distingue, sans saut statique.
+ */
+.moduleNav > .moduleFrameIndicator,
+.moduleButtonsRow > .siteFrameIndicator {
+  z-index: 2;
+  border: 2px solid #4b5563;
+  border-radius: 8px;
+  background: transparent;
+}
+
+/* Le liseré de catégorie de la tuile reste visible sous le cadre. */
+.moduleNav > .moduleFrameIndicator {
+  border-bottom: 0;
+}
+
+.moduleNav[data-slide-ready] .moduleBtn.active,
+.moduleButtonsRow[data-slide-ready] .sitePill.active {
+  border-color: light-dark(#e5e7eb, var(--msp-border));
+  border-width: 1px;
+}
+
+.moduleNav[data-slide-ready] .moduleBtn.infrastructure.active {
+  border-bottom: 3px solid #3b82f6;
+}
+
+.moduleNav[data-slide-ready] .moduleBtn.cybersecurite.active {
+  border-bottom: 3px solid #ef4444;
+}
+
+.moduleNav[data-slide-ready] .moduleBtn.services.active {
+  border-bottom: 3px solid #8b5cf6;
+}
+
+.moduleNav[data-slide-ready] .moduleBtn.summary.active {
+  border-bottom: 3px solid #6b7280;
+}
+
 .groupLabel {
   font-size: 0.7rem;
   font-weight: 700;

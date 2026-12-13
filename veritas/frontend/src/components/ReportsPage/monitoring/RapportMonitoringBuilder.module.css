@@ -2758,6 +2758,12 @@
   border: 1px solid rgba(21, 209, 160, 0.3);
 }
 
+/* Onglet actif dessiné par UiKitSlidingIndicator : la teinte verte glisse d'un onglet à l'autre. */
+.o365TabIndicator {
+  background-color: rgba(21, 209, 160, 0.08);
+  border: 1px solid rgba(21, 209, 160, 0.3);
+}
+
 .o365DetailBlock {
   margin-top: 0.5rem;
   padding: 0;

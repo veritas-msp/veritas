@@ -26,6 +26,7 @@ import {
 } from "../../AdminPage/AdminUi";
 import { getRmmActionsCopy } from "./rmmActionsI18n";
 import styles from "./RmmActionsPanel.module.css";
+import UiKitSlidingIndicator from "../../UiKit/components/UiKitSlidingIndicator";
 
 const MIN_AGENT_VERSION_FOR_ACTIONS = "1.2.0";
 const FINAL = new Set(["succeeded", "failed", "cancelled", "expired", "lost"]);
@@ -1565,6 +1566,7 @@ export default function RmmActionsPanel({
 
       <div className={styles.workspace}>
         <nav className={styles.rail} role="tablist" aria-label={copy.title}>
+          <UiKitSlidingIndicator variant="none" className={styles.railIndicator} />
           {tabs.map((t) => (
             <button
               key={t.key}

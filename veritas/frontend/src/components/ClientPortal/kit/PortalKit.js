@@ -13,6 +13,7 @@ import { useMemo, useState } from "react";
 import { Icon } from "@iconify/react";
 import { Link } from "react-router-dom";
 import { UiKitAlert, UiKitEmptyState, UiKitPageHero, UiKitPanel, UiKitSortIcon } from "../../UiKit";
+import UiKitSlidingIndicator from "../../UiKit/components/UiKitSlidingIndicator";
 import styles from "./portalKit.module.css";
 
 export function PortalPage({
@@ -140,6 +141,7 @@ export function PortalStats({ items = [], ariaLabel }) {
 export function PortalTabs({ items = [], value, onChange, ariaLabel }) {
   return (
     <div className={styles.tabs} role="tablist" aria-label={ariaLabel}>
+      <UiKitSlidingIndicator variant="none" className={styles.tabIndicator} />
       {items.map((tab) => {
         const active = tab.key === value;
         return (

@@ -52,6 +52,7 @@ import {
   isAllowedTicketAttachmentExtension,
 } from "../detail/ticketAttachmentAccept";
 import { CloseIcon } from "../../Misc/Icons/AppIcons";
+import UiKitSlidingIndicator from "../../UiKit/components/UiKitSlidingIndicator";
 
 const MAX_ATTACHMENT_BYTES = MAX_TICKET_ATTACHMENT_BYTES;
 
@@ -1293,6 +1294,7 @@ export default function SalesTasksPanel({
             <form className={styles.taskModalForm} onSubmit={handleSubmit}>
               <div className={layout.body}>
                 <nav className={layout.nav} aria-label={modalCopy.sectionsAria || copy.title}>
+                  <UiKitSlidingIndicator variant="none" className={layout.navIndicator} />
                   {formSections.map((section) => (
                     <button
                       key={section.id}

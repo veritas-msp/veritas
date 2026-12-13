@@ -34,6 +34,7 @@ import DashboardDevicesCockpit from "./DashboardDevicesCockpit";
 import DashboardEnterpriseCockpit from "./DashboardEnterpriseCockpit";
 import DashboardKnowledgeCockpit from "./DashboardKnowledgeCockpit";
 import styles from "./DashboardPage.module.css";
+import UiKitSlidingIndicator from "../UiKit/components/UiKitSlidingIndicator";
 import KpiOverview from "./kpi/KpiOverview";
 import {
   KpiCyberCockpit,
@@ -331,6 +332,7 @@ export default function DashboardPage() {
                   aria-label={copy.tabsAria}
                   data-guide="kpi-tabs"
                 >
+                  <UiKitSlidingIndicator variant="none" className={mspStyles.mspTabIndicator} />
                   {DASHBOARD_TABS.map(({ key, icon }) => (
                     <button
                       key={key}

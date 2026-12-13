@@ -110,6 +110,18 @@
   font-weight: 600;
 }
 
+/* Pastille glissante (UiKitSlidingIndicator) : même rendu que .periodBtnActive. Les
+   pastilles inactives deviennent transparentes (la barre est déjà sur la surface)
+   pour laisser voir la pastille quand elle passe dessous. */
+.periodIndicator {
+  border: 1px solid var(--msp-accent, #2b5fab);
+  background: color-mix(in srgb, var(--msp-accent) 10%, transparent);
+}
+
+.periodGroup[data-slide-ready] .periodBtn {
+  background: transparent;
+}
+
 .dashboardBody {
   padding: 0;
   background: transparent;

@@ -19,6 +19,7 @@ import ClientSearchInput from "../clients/ClientSearchInput";
 import { getVirtCopy } from "./virtIntegrationI18n";
 import styles from "./ProxmoxIntegrationModal.module.css";
 import extra from "./VirtIntegrationModal.module.css";
+import UiKitSlidingIndicator from "../../UiKit/components/UiKitSlidingIndicator";
 
 export const VIRT_PROVIDERS = ["hyperv", "aws", "azure"];
 
@@ -506,6 +507,8 @@ function InventoryView({ provider, copy, connection, localeTag, onBack }) {
       {inv ? (
         <>
           <div className={styles.tabs} role="tablist">
+            {/* Soulignement d'accent qui glisse d'un onglet à l'autre. */}
+            <UiKitSlidingIndicator variant="underline" />
             {tabs.map(([key, count]) => (
               <button
                 key={key}

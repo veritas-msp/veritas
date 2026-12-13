@@ -7,6 +7,7 @@ import { getEquipmentDbId } from "../../../utils/equipment/equipmentIdentity";
 import { formatEquipmentDetailRelative } from "../detail/equipmentDetailPageI18n";
 import { useAppLocale } from "../../../hooks/useAppGeneralSettings";
 import styles from "./CheckMKMonitoringPanel.module.css";
+import UiKitSlidingIndicator from "../../UiKit/components/UiKitSlidingIndicator";
 import equipmentStyles from "../EquipmentPage.module.css";
 import EquipmentEmptyState from "../EquipmentEmptyState";
 import {
@@ -572,6 +573,11 @@ export default function CheckMKMonitoringPanel({
           {loadingAvailability ? "…" : availUp != null ? `${Math.round(availUp)}%` : "—"}
         </span>
         <div className={styles.kpiPeriodRow} role="group" aria-label="Période de disponibilité">
+          <UiKitSlidingIndicator
+            activeClassName={styles.periodPillActive}
+            variant="none"
+            className={styles.periodPillIndicator}
+          />
           {CHECKMK_AVAILABILITY_PERIOD_OPTIONS.map(({ value, label }) => (
             <button
               key={value}
@@ -822,6 +828,11 @@ export default function CheckMKMonitoringPanel({
                   Événements
                 </h3>
                 <div className={styles.rightTabs}>
+                  <UiKitSlidingIndicator
+                    activeClassName={styles.rightTabActive}
+                    variant="none"
+                    className={styles.rightTabIndicator}
+                  />
                   <button
                     type="button"
                     className={`${styles.rightTab} ${eventsSource === "centre" ? styles.rightTabActive : ""}`}
@@ -885,6 +896,11 @@ export default function CheckMKMonitoringPanel({
                     </div>
                     <div className={equipmentStyles.embeddedSearchActions}>
                       <div className={styles.rightTabs}>
+                        <UiKitSlidingIndicator
+                          activeClassName={styles.rightTabActive}
+                          variant="none"
+                          className={styles.rightTabIndicator}
+                        />
                         <button
                           type="button"
                           className={`${styles.rightTab} ${eventsSource === "centre" ? styles.rightTabActive : ""}`}
@@ -913,6 +929,11 @@ export default function CheckMKMonitoringPanel({
             )}
 
             <div className={`${styles.periodBar}${isReport ? ` ${styles.periodBarReport}` : ""}`}>
+              <UiKitSlidingIndicator
+                activeClassName={styles.periodPillActive}
+                variant="none"
+                className={styles.periodPillIndicator}
+              />
               {CHECKMK_DATE_FILTER_OPTIONS.map(({ value, shortLabel, label }) => (
                 <button
                   key={value}

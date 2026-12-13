@@ -17,6 +17,7 @@ import { Badge, Btn, ConfirmModal, Input, Modal, Switch } from "../AdminUi";
 import ClientSearchInput from "../clients/ClientSearchInput";
 import { getProxmoxCopy } from "./proxmoxIntegrationI18n";
 import styles from "./ProxmoxIntegrationModal.module.css";
+import UiKitSlidingIndicator from "../../UiKit/components/UiKitSlidingIndicator";
 
 const GUIDE_COMMANDS = [
   'pveum user add veritas@pve --comment "Veritas (lecture seule)"',
@@ -386,6 +387,8 @@ function InventoryView({ copy, cluster, localeTag, onBack }) {
       {inv ? (
         <>
           <div className={styles.tabs} role="tablist">
+            {/* Soulignement d'accent qui glisse d'un onglet à l'autre. */}
+            <UiKitSlidingIndicator variant="underline" />
             {tabs.map(([key, count]) => (
               <button
                 key={key}

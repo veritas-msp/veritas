@@ -125,6 +125,12 @@
   box-shadow: 0 1px 4px rgba(15, 28, 46, 0.08);
 }
 
+/* Pastille de la source active (UiKitSlidingIndicator) : glisse entre Actifs et Corbeille. */
+.sourceIndicator {
+  background: light-dark(#fff, var(--msp-surface));
+  box-shadow: 0 1px 4px rgba(15, 28, 46, 0.08);
+}
+
 @media (max-width: 820px) {
   .identityRow {
     grid-template-columns: 1fr;
@@ -494,6 +500,12 @@
   background: var(--msp-accent-soft, rgba(43, 95, 171, 0.12));
   border-color: var(--msp-accent, #2b5fab);
   color: var(--msp-accent, #2b5fab);
+}
+
+/* Pastille du connecteur actif (UiKitSlidingIndicator) : glisse entre ET et OU. */
+.filterConnectorIndicator {
+  background: var(--msp-accent-soft, rgba(43, 95, 171, 0.12));
+  border: 1px solid var(--msp-accent, #2b5fab);
 }
 
 .filterGroupRow {

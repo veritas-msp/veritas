@@ -33,6 +33,7 @@ import {
   getLocalizedNotificationSources,
   getNotificationEventCopy,
 } from "./notificationEventI18n";
+import UiKitSlidingIndicator from "../../UiKit/components/UiKitSlidingIndicator";
 function EmailChipField({
   emails,
   inputValue,
@@ -993,6 +994,7 @@ export default function NotificationEventFormModal({
 
         <div className={layout.body}>
           <nav className={layout.nav} aria-label={t.sectionsAria}>
+            <UiKitSlidingIndicator variant="none" className={layout.navIndicator} />
             {formSections.map((section) => (
               <button
                 key={section.id}

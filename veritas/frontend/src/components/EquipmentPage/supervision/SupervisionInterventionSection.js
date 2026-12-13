@@ -90,6 +90,8 @@ export default function SupervisionInterventionSection({
   readOnly = false,
   /** Deux colonnes (fenêtre « Suivi ») : infos et note à gauche, journal à droite. */
   columns = false,
+  /** Ligne dépliée de l'historique : mêmes deux colonnes, à la hauteur du contenu. */
+  inline = false,
   onChanged,
 }) {
   const w = copy.intervention || {};
@@ -153,11 +155,11 @@ export default function SupervisionInterventionSection({
   if (!interventionId) return null;
   if (!detail) {
     return (
-      <section className={styles.section}>
+      <div className={styles.group}>
         <p className={styles.muted}>
           {error ? interpolate(w.loadError || "{error}", { error }) : w.loading}
         </p>
-      </section>
+      </div>
     );
   }
 
@@ -207,64 +209,66 @@ export default function SupervisionInterventionSection({
 
   const info = (
     <>
-      <section className={`${styles.section} ${styles.statusBar}`}>
-        <div className={styles.statusMain}>
-          {intervention.assigneeName ? (
-            <span className={styles.avatarLg} aria-hidden>
-              {initials(intervention.assigneeName)}
-            </span>
-          ) : (
-            <span className={`${styles.avatarLg} ${styles.avatarEmpty}`} aria-hidden>
-              <Icon icon="mdi:account-question-outline" />
-            </span>
-          )}
-          <div className={styles.statusText}>
-            <span className={styles.statusName}>
-              {intervention.assigneeName || w.noAssignee}
-              <span className={`${styles.statusPill} ${styles[`status_${status}`] || ""}`}>
-                {w.status?.[status] || status}
+      <div className={styles.summary}>
+        <div className={styles.summaryHead}>
+          <div className={styles.statusMain}>
+            {intervention.assigneeName ? (
+              <span className={styles.avatarLg} aria-hidden>
+                {initials(intervention.assigneeName)}
               </span>
-            </span>
-            {intervention.minutesSpent > 0 ? (
-              <span className={styles.statusSub}>
-                <Icon icon="mdi:clock-outline" aria-hidden />
-                {interpolate(w.totalTime || "{time}", {
-                  time: formatMinutes(intervention.minutesSpent),
-                })}
+            ) : (
+              <span className={`${styles.avatarLg} ${styles.avatarEmpty}`} aria-hidden>
+                <Icon icon="mdi:account-question-outline" />
               </span>
-            ) : null}
+            )}
+            <div className={styles.statusText}>
+              <span className={styles.statusName}>
+                {intervention.assigneeName || w.noAssignee}
+                <span className={`${styles.statusPill} ${styles[`status_${status}`] || ""}`}>
+                  {w.status?.[status] || status}
+                </span>
+              </span>
+              {intervention.minutesSpent > 0 ? (
+                <span className={styles.statusSub}>
+                  <Icon icon="mdi:clock-outline" aria-hidden />
+                  {interpolate(w.totalTime || "{time}", {
+                    time: formatMinutes(intervention.minutesSpent),
+                  })}
+                </span>
+              ) : null}
+            </div>
           </div>
-        </div>
-        {waitOpen || readOnly ? null : (
-          <div className={styles.statusActions}>
-            {!isMine && status !== "closed"
-              ? actionButton("mdi:account-arrow-left-outline", w.takeOver, () =>
-                  patch({ assignToMe: true }),
-                )
-              : null}
-            {status === "open"
-              ? actionButton(
-                  "mdi:pause-circle-outline",
-                  w.wait,
-                  () => setWaitOpen(true),
-                  w.waitHint,
-                )
-              : null}
-            {status === "waiting"
-              ? actionButton("mdi:play-circle-outline", w.resume, () => patch({ status: "open" }))
-              : null}
-            {status === "closed"
-              ? actionButton("mdi:restore", w.reopen, () => patch({ status: "open" }))
-              : activeAlerts === 0
-                ? actionButton("mdi:check-circle-outline", w.close, () =>
-                    patch({ status: "closed" }),
+          {waitOpen || readOnly ? null : (
+            <div className={styles.statusActions}>
+              {!isMine && status !== "closed"
+                ? actionButton("mdi:account-arrow-left-outline", w.takeOver, () =>
+                    patch({ assignToMe: true }),
                   )
                 : null}
-          </div>
-        )}
+              {status === "open"
+                ? actionButton(
+                    "mdi:pause-circle-outline",
+                    w.wait,
+                    () => setWaitOpen(true),
+                    w.waitHint,
+                  )
+                : null}
+              {status === "waiting"
+                ? actionButton("mdi:play-circle-outline", w.resume, () => patch({ status: "open" }))
+                : null}
+              {status === "closed"
+                ? actionButton("mdi:restore", w.reopen, () => patch({ status: "open" }))
+                : activeAlerts === 0
+                  ? actionButton("mdi:check-circle-outline", w.close, () =>
+                      patch({ status: "closed" }),
+                    )
+                  : null}
+            </div>
+          )}
+        </div>
         {waitOpen ? (
           <form
-            className={`${styles.inlineForm} ${styles.statusFull}`}
+            className={styles.inlineForm}
             onSubmit={async (e) => {
               e.preventDefault();
               await patch({ status: "waiting", waitingReason: waitReason.trim() || null });
@@ -288,13 +292,13 @@ export default function SupervisionInterventionSection({
           </form>
         ) : null}
         {status === "waiting" && intervention.waitingReason && !waitOpen ? (
-          <p className={`${styles.waitingReason} ${styles.statusFull}`}>
+          <p className={styles.waitingReason}>
             <Icon icon="mdi:timer-sand" aria-hidden />
-            {intervention.waitingReason}
+            <span>{intervention.waitingReason}</span>
           </p>
         ) : null}
         {alerts.length > 1 || alerts.some((a) => a.status === "closed") ? (
-          <div className={styles.statusFull}>
+          <div className={styles.alertsGroup}>
             <h4 className={styles.subTitle}>{w.alerts}</h4>
             <ul className={styles.alertList}>
               {alerts.map((alert) => {
@@ -310,17 +314,22 @@ export default function SupervisionInterventionSection({
             </ul>
           </div>
         ) : null}
-      </section>
+      </div>
 
       {status !== "closed" && !readOnly ? (
-        <section className={styles.section}>
-          <h3>{w.noteTitle || w.journal}</h3>
+        <div className={styles.group}>
+          <div className={styles.groupHead}>
+            <h3 className={styles.groupTitle}>{w.noteTitle || w.journal}</h3>
+            <span className={styles.composerHint}>{w.submitHint}</span>
+          </div>
           <form className={styles.composer} onSubmit={addEntry}>
             <textarea
               ref={noteRef}
+              className={styles.noteInput}
               rows={3}
               value={note}
               placeholder={w.notePlaceholder}
+              aria-label={w.noteTitle || w.journal}
               onChange={(e) => setNote(e.target.value)}
               onKeyDown={(e) => {
                 if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) addEntry(e);
@@ -353,24 +362,23 @@ export default function SupervisionInterventionSection({
                   <span>{w.minutes}</span>
                 </label>
               </div>
-              <span className={styles.composerHint}>{w.submitHint}</span>
               <button type="submit" className={styles.btnPrimary} disabled={!canAdd}>
                 <Icon icon="mdi:send-outline" aria-hidden />
                 {w.add}
               </button>
             </div>
           </form>
-        </section>
+        </div>
       ) : null}
     </>
   );
 
   const journal = (
-    <section className={styles.section}>
-      <div className={styles.sectionHead}>
-        <h3>{w.journal}</h3>
+    <div className={`${styles.group} ${styles.journalGroup}`}>
+      <div className={styles.groupHead}>
+        <h3 className={styles.groupTitle}>{w.journal}</h3>
         {entries.length ? (
-          <span className={styles.muted}>
+          <span className={styles.groupCount}>
             {interpolate(w.entryCount || "{count}", { count: String(entries.length) })}
           </span>
         ) : null}
@@ -383,7 +391,7 @@ export default function SupervisionInterventionSection({
               <ol className={styles.timeline}>
                 {group.entries.map((entry) =>
                   entry.kind === "system" ? (
-                    <li key={entry.id} className={styles.eventRow}>
+                    <li key={entry.id} className={`${styles.entryRow} ${styles.eventRow}`}>
                       <span className={styles.eventIcon} aria-hidden>
                         <Icon icon={systemIcon(entry.body)} />
                       </span>
@@ -393,19 +401,18 @@ export default function SupervisionInterventionSection({
                           <span className={styles.eventBy}> · {entry.authorName}</span>
                         ) : null}
                       </span>
-                      <time className={styles.eventTime}>
+                      <time className={styles.entryTime}>
                         {formatTime(entry.createdAt, localeTag)}
                       </time>
                     </li>
                   ) : (
-                    <li key={entry.id} className={styles.noteRow}>
+                    <li key={entry.id} className={`${styles.entryRow} ${styles.noteRow}`}>
                       <span className={styles.avatar} aria-hidden>
                         {initials(entry.authorName || "?")}
                       </span>
-                      <div className={styles.noteCard}>
+                      <div className={styles.noteBody}>
                         <div className={styles.noteHead}>
                           <strong>{entry.authorName}</strong>
-                          <time>{formatTime(entry.createdAt, localeTag)}</time>
                           {entry.minutes ? (
                             <span className={styles.minutesBadge}>
                               <Icon icon="mdi:clock-outline" aria-hidden />
@@ -415,6 +422,9 @@ export default function SupervisionInterventionSection({
                         </div>
                         {entry.body ? <p>{entry.body}</p> : null}
                       </div>
+                      <time className={styles.entryTime}>
+                        {formatTime(entry.createdAt, localeTag)}
+                      </time>
                     </li>
                   ),
                 )}
@@ -428,12 +438,12 @@ export default function SupervisionInterventionSection({
           {w.journalEmpty}
         </p>
       )}
-    </section>
+    </div>
   );
 
-  if (columns) {
+  if (columns || inline) {
     return (
-      <div className={styles.columns}>
+      <div className={`${styles.columns} ${inline ? styles.columnsInline : ""}`}>
         <div className={styles.columnInfo}>{info}</div>
         <div className={styles.columnJournal}>{journal}</div>
       </div>

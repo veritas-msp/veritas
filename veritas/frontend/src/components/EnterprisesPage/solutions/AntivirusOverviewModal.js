@@ -31,6 +31,7 @@ import SolutionOverviewDataTable from "./SolutionOverviewDataTable";
 import SolutionHistoryPane from "./SolutionHistoryPane";
 import { getOsIconName } from "../../EquipmentPage/form/osIconUtils";
 import { CloseIcon } from "../../Misc/Icons/AppIcons";
+import UiKitSlidingIndicator from "../../UiKit/components/UiKitSlidingIndicator";
 
 function formatDate(value) {
   if (!value) return "-";
@@ -979,6 +980,7 @@ export function AntivirusOverviewPanel({
 
       <div className={formStyles.body}>
         <nav className={formStyles.nav} aria-label="Sections GravityZone">
+          <UiKitSlidingIndicator variant="none" className={formStyles.navIndicator} />
           {navEntries.map((entry) =>
             entry.type === "group" ? (
               <div key={entry.key} className={styles.navGroupLabel}>

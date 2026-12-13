@@ -13,6 +13,7 @@ import playModeStyles from "../ticketPlayMode.module.css";
 import layout from "../../EnterprisesPage/EnterprisesPage.module.css";
 import heroStyles from "../../EnterprisesPage/EnterpriseDetailPage.module.css";
 import styles from "./TicketDetailPage.module.css";
+import UiKitSlidingIndicator from "../../UiKit/components/UiKitSlidingIndicator";
 import fs from "../create/TicketCreatePage.module.css";
 import SmartTooltip from "../../SmartTooltip";
 import UserAvatar from "../../shared/UserAvatar/UserAvatar";
@@ -8961,6 +8962,13 @@ export default function TicketDetailPage({ onNavigate, ticketData, onTicketNavFa
               </aside>
 
               <aside className={styles.rightSidebar}>
+                {/* Vue active du panneau droit : la pastille glisse entre Contexte, Runbook et
+                    Historique (le bouton Supprimer n'a pas d'aria-pressed, il est ignoré). */}
+                <UiKitSlidingIndicator
+                  selector='[aria-pressed="true"]'
+                  variant="none"
+                  className={styles.sidebarActionIndicator}
+                />
                 <button
                   type="button"
                   className={`${styles.sidebarActionBtn} ${rightPaneView === "context" ? styles.sidebarActionBtnActive : ""}`.trim()}

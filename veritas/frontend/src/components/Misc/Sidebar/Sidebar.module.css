@@ -547,6 +547,12 @@
   box-shadow: none;
 }
 
+/* Pastille de l'entrée active (UiKitSlidingIndicator) : elle remplace le fond statique
+   de .navItem.active et glisse d'une entrée à l'autre, plié, déplié ou en barre. */
+.navIndicator {
+  background: var(--sb-active-bg);
+}
+
 .sidebarCollapsed .navItem.active,
 .sidebarCollapsed .navItem:hover {
   transform: none;

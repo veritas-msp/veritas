@@ -1,25 +1,35 @@
-/* Intervention, journal et suites du centre de supervision. */
+/* Intervention, journal et suites du centre de supervision.
+   Les blocs sont des <div> aux noms neutres (group, summary…) : les skins Olive, Miami et XP
+   repeignent les <section> et les classes en « section__ », « Card__ », « Panel__ »… et
+   dessinaient des cadres dans les cadres. */
 
-.section {
+.group {
   display: flex;
   flex-direction: column;
-  gap: 0.55rem;
+  gap: 0.6rem;
+  min-width: 0;
 }
 
-.section h3 {
+.groupHead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.groupTitle {
   margin: 0;
-  font-size: 0.78rem;
+  font-size: 0.68rem;
   font-weight: 700;
-  letter-spacing: 0.02em;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--msp-muted, #5c6b82);
 }
 
-.sectionHead {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.5rem;
+.groupCount {
+  font-size: 0.72rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--msp-muted, #5c6b82);
 }
 
 .muted,
@@ -630,26 +640,30 @@
   color: var(--msp-muted, #5c6b82);
 }
 
-/* Suivi : bandeau d'état, saisie, journal par jour */
-.statusBar {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 0.65rem 0.75rem;
-  padding: 0.7rem 0.8rem;
-  border: 1px solid var(--msp-border-light, #dbe3ee);
-  border-radius: 12px;
-  background: var(--msp-surface-2, #f5f8fc);
+/* Suivi : intervenant et état, saisie, journal par jour.
+   Pas de cadre dans le cadre : des groupes espacés et des traits fins.
+   --iv-bg : fond derrière le fil du journal (pastilles opaques posées sur le trait),
+   --iv-line : traits de séparation. */
+.summary {
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+  min-width: 0;
 }
 
-.statusFull {
-  grid-column: 1 / -1;
+/* Intervenant, puis ses actions sur leur propre ligne : même disposition quelle que soit
+   la largeur. */
+.summaryHead {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.6rem;
 }
 
 .statusMain {
   display: flex;
   align-items: center;
-  gap: 0.6rem;
+  gap: 0.65rem;
   min-width: 0;
 }
 
@@ -662,12 +676,12 @@
   border-radius: 50%;
   font-size: 0.75rem;
   font-weight: 700;
-  background: color-mix(in srgb, var(--msp-accent, #2b5fab) 18%, transparent);
+  background: color-mix(in srgb, var(--msp-accent, #2b5fab) 20%, var(--iv-bg, transparent));
   color: var(--msp-accent-strong, var(--msp-accent, #2b5fab));
 }
 
 .avatarEmpty {
-  background: var(--msp-surface, #fff);
+  background: color-mix(in srgb, var(--msp-muted, #5c6b82) 14%, transparent);
   color: var(--msp-muted, #5c6b82);
   font-size: 1rem;
 }
@@ -684,7 +698,7 @@
   align-items: center;
   flex-wrap: wrap;
   gap: 0.45rem;
-  font-size: 0.86rem;
+  font-size: 0.88rem;
   font-weight: 650;
   color: var(--msp-text, #0f1c2e);
 }
@@ -694,62 +708,78 @@
   align-items: center;
   gap: 0.25rem;
   font-size: 0.74rem;
+  font-variant-numeric: tabular-nums;
   color: var(--msp-muted, #5c6b82);
 }
 
 .statusActions {
   display: flex;
   flex-wrap: wrap;
-  justify-content: flex-end;
   gap: 0.35rem;
 }
 
-.statusBar .waitingReason {
-  padding: 0.4rem 0.6rem;
-  border-radius: 8px;
-  background: color-mix(in srgb, #d97706 12%, transparent);
+/* Motif d'attente : une ligne teintée, sans contour. */
+.summary .waitingReason {
+  align-items: flex-start;
+  gap: 0.45rem;
+  padding: 0.45rem 0.65rem;
+  border-radius: var(--msp-radius-sm, 8px);
+  background: color-mix(in srgb, #d97706 11%, transparent);
+  line-height: 1.4;
 }
 
+.summary .waitingReason > svg {
+  flex-shrink: 0;
+  margin-top: 0.1rem;
+}
+
+.alertsGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.alertsGroup .subTitle {
+  margin: 0;
+}
+
+/* Saisie : le champ, puis une ligne d'options (temps passé) et le bouton. */
 .composer {
   display: flex;
   flex-direction: column;
-  border: 1px solid var(--msp-border, #dbe3ee);
-  border-radius: 12px;
-  background: var(--msp-surface, #fff);
-  overflow: hidden;
-  transition:
-    border-color 0.15s ease,
-    box-shadow 0.15s ease;
+  gap: 0.5rem;
 }
 
-.composer:focus-within {
-  border-color: var(--msp-accent, #2b5fab);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--msp-accent, #2b5fab) 18%, transparent);
-}
-
-.composer textarea {
+.noteInput {
+  display: block;
   width: 100%;
   box-sizing: border-box;
-  min-height: 4.5rem;
-  padding: 0.65rem 0.75rem;
-  border: none;
-  outline: none;
-  background: transparent;
+  min-height: 4.75rem;
+  padding: 0.55rem 0.7rem;
+  border: 1px solid var(--msp-border, #dbe3ee);
+  border-radius: var(--msp-radius-sm, 8px);
+  background: var(--msp-surface, #fff);
   color: var(--msp-text, #0f1c2e);
   font: inherit;
   font-size: 0.84rem;
   line-height: 1.45;
   resize: vertical;
+  transition:
+    border-color 0.15s ease,
+    box-shadow 0.15s ease;
+}
+
+.noteInput:focus {
+  outline: none;
+  border-color: var(--msp-accent, #2b5fab);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--msp-accent, #2b5fab) 18%, transparent);
 }
 
 .composerBar {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.5rem;
-  padding: 0.45rem 0.55rem 0.45rem 0.75rem;
-  border-top: 1px solid var(--msp-border-light, #dbe3ee);
-  background: var(--msp-surface-2, #f5f8fc);
+  gap: 0.5rem 0.75rem;
 }
 
 .composerBar .btnPrimary {
@@ -757,7 +787,7 @@
 }
 
 .composerHint {
-  font-size: 0.68rem;
+  font-size: 0.7rem;
   color: var(--msp-muted, #5c6b82);
 }
 
@@ -774,23 +804,30 @@
 }
 
 .timeChip {
-  min-height: 24px;
-  padding: 0 0.5rem;
+  min-height: 26px;
+  padding: 0 0.55rem;
   border: 1px solid var(--msp-border, #dbe3ee);
   border-radius: 999px;
-  background: var(--msp-surface, #fff);
+  background: transparent;
   color: var(--msp-muted, #5c6b82);
   font: inherit;
   font-size: 0.72rem;
   font-weight: 600;
+  font-variant-numeric: tabular-nums;
   cursor: pointer;
+  transition:
+    color 0.15s ease,
+    border-color 0.15s ease,
+    background-color 0.15s ease;
 }
 
 .timeChip:hover {
+  border-color: color-mix(in srgb, var(--msp-accent, #2b5fab) 55%, var(--msp-border, #dbe3ee));
   color: var(--msp-text, #0f1c2e);
 }
 
-.timeChipActive {
+.timeChipActive,
+.timeChipActive:hover {
   border-color: var(--msp-accent, #2b5fab);
   background: color-mix(in srgb, var(--msp-accent, #2b5fab) 15%, transparent);
   color: var(--msp-accent-strong, var(--msp-accent, #2b5fab));
@@ -799,14 +836,16 @@
 .timeCustom {
   display: inline-flex;
   align-items: center;
-  gap: 0.2rem;
+  gap: 0.25rem;
+  margin-left: 0.15rem;
   font-size: 0.72rem;
   color: var(--msp-muted, #5c6b82);
 }
 
 .timeCustom input {
   width: 3.4rem;
-  min-height: 24px;
+  min-height: 26px;
+  box-sizing: border-box;
   padding: 0 0.35rem;
   border: 1px solid var(--msp-border, #dbe3ee);
   border-radius: 999px;
@@ -817,16 +856,18 @@
   text-align: center;
 }
 
+/* Journal : un fil vertical, une pastille par entrée, l'heure alignée à droite. */
 .journal {
+  --iv-marker: 1.5rem;
   display: flex;
   flex-direction: column;
-  gap: 0.85rem;
+  gap: 1rem;
 }
 
 .dayGroup {
   display: flex;
   flex-direction: column;
-  gap: 0.45rem;
+  gap: 0.6rem;
 }
 
 .dayLabel {
@@ -843,53 +884,57 @@
   content: "";
   flex: 1;
   height: 1px;
-  background: var(--msp-border-light, #dbe3ee);
+  background: var(--iv-line, var(--msp-border-light, #dbe3ee));
 }
 
 .journal .timeline {
   position: relative;
-  gap: 0.4rem;
+  gap: 0.8rem;
 }
 
 .journal .timeline::before {
   content: "";
   position: absolute;
-  top: 0.4rem;
-  bottom: 0.4rem;
-  left: calc(0.675rem - 1px);
-  width: 2px;
-  border-radius: 2px;
-  background: var(--msp-border-light, #dbe3ee);
+  top: 0.5rem;
+  bottom: 0.5rem;
+  left: calc(var(--iv-marker) / 2 - 0.5px);
+  width: 1px;
+  background: var(--iv-line, var(--msp-border-light, #dbe3ee));
 }
 
-.noteRow,
-.eventRow {
+.entryRow {
   position: relative;
-  display: flex;
-  gap: 0.55rem;
+  display: grid;
+  grid-template-columns: var(--iv-marker) minmax(0, 1fr) auto;
+  align-items: start;
+  column-gap: 0.65rem;
+}
+
+.entryTime {
+  font-size: 0.7rem;
+  line-height: var(--iv-marker);
+  font-variant-numeric: tabular-nums;
+  color: var(--msp-muted, #5c6b82);
 }
 
 .noteRow .avatar {
-  margin-top: 0.3rem;
-  box-shadow: 0 0 0 3px var(--msp-surface, #fff);
+  width: var(--iv-marker);
+  height: var(--iv-marker);
+  font-size: 0.6rem;
+  background: color-mix(in srgb, var(--msp-accent, #2b5fab) 20%, var(--iv-bg, transparent));
 }
 
-.noteCard {
-  flex: 1;
+.noteBody {
   min-width: 0;
-  padding: 0.5rem 0.7rem;
-  border: 1px solid var(--msp-border-light, #dbe3ee);
-  border-radius: 10px;
-  background: var(--msp-surface-2, #f5f8fc);
 }
 
 .noteHead {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 0.45rem;
-  font-size: 0.72rem;
-  color: var(--msp-muted, #5c6b82);
+  gap: 0.2rem 0.5rem;
+  min-height: var(--iv-marker);
+  font-size: 0.76rem;
 }
 
 .noteHead strong {
@@ -901,45 +946,44 @@
   display: inline-flex;
   align-items: center;
   gap: 0.2rem;
-  margin-left: auto;
   padding: 0.05rem 0.45rem;
   border-radius: 999px;
+  font-size: 0.68rem;
   font-weight: 650;
+  font-variant-numeric: tabular-nums;
   background: color-mix(in srgb, var(--msp-accent, #2b5fab) 13%, transparent);
   color: var(--msp-accent-strong, var(--msp-accent, #2b5fab));
 }
 
-.noteCard p {
-  margin: 0.25rem 0 0;
+.noteBody p {
+  margin: 0.1rem 0 0;
   font-size: 0.83rem;
-  line-height: 1.45;
+  line-height: 1.5;
   color: var(--msp-text, #0f1c2e);
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
 
 .eventRow {
-  align-items: center;
-  min-height: 1.35rem;
-  font-size: 0.74rem;
+  font-size: 0.76rem;
   color: var(--msp-muted, #5c6b82);
 }
 
 .eventIcon {
   display: inline-grid;
   place-items: center;
-  width: 1.35rem;
-  height: 1.35rem;
-  flex-shrink: 0;
+  width: var(--iv-marker);
+  height: var(--iv-marker);
   border-radius: 50%;
-  font-size: 0.78rem;
-  background: var(--msp-surface-2, #f1f4f9);
-  box-shadow: 0 0 0 3px var(--msp-surface, #fff);
+  font-size: 0.85rem;
+  background: color-mix(in srgb, var(--msp-muted, #5c6b82) 14%, var(--iv-bg, transparent));
+  color: var(--msp-muted, #5c6b82);
 }
 
 .eventText {
-  flex: 1;
   min-width: 0;
+  padding-top: calc((var(--iv-marker) - 1.4em) / 2);
+  line-height: 1.4;
   overflow-wrap: anywhere;
 }
 
@@ -947,20 +991,11 @@
   opacity: 0.8;
 }
 
-.eventTime {
-  flex-shrink: 0;
-  font-variant-numeric: tabular-nums;
-}
-
 .journalEmpty {
   display: flex;
   align-items: center;
-  justify-content: center;
   gap: 0.4rem;
   margin: 0;
-  padding: 1rem;
-  border: 1px dashed var(--msp-border, #dbe3ee);
-  border-radius: 10px;
   font-size: 0.78rem;
   color: var(--msp-muted, #5c6b82);
 }
@@ -998,6 +1033,12 @@
 .mainTabActive {
   background: color-mix(in srgb, var(--msp-accent, #2b5fab) 14%, transparent);
   color: var(--msp-accent-strong, var(--msp-accent, #2b5fab));
+}
+
+/* Pastille glissante des onglets : même teinte que l'onglet actif. */
+.mainTabIndicator {
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--msp-accent, #2b5fab) 14%, transparent);
 }
 
 /* Onglets placés dans la barre d'outils de la carte : même hauteur que les champs. */
@@ -1110,10 +1151,6 @@
   background: var(--msp-surface-2, #f5f8fc);
 }
 
-.rowOpen td {
-  background: color-mix(in srgb, var(--msp-accent, #2b5fab) 6%, transparent);
-}
-
 .cellTitle {
   display: flex;
   align-items: center;
@@ -1160,16 +1197,16 @@
   text-overflow: ellipsis;
 }
 
+/* Vrai lien (clic du milieu, Ctrl + clic : nouvel onglet du navigateur). */
 .cellLink {
-  appearance: none;
+  display: inline-block;
   max-width: 100%;
-  padding: 0;
-  border: none;
-  background: none;
+  vertical-align: bottom;
   color: var(--msp-accent, #2b5fab);
   font: inherit;
   font-weight: 650;
   text-align: left;
+  text-decoration: none;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -1181,25 +1218,120 @@
   text-underline-offset: 0.12em;
 }
 
+.cellLink:focus-visible {
+  outline: 2px solid var(--msp-accent, #2b5fab);
+  outline-offset: 1px;
+}
+
 .cellPlain {
   font-weight: 600;
 }
 
-.expand td {
-  padding: 0.75rem 1rem 1rem;
-  background: var(--msp-surface-2, #f8fafd);
+/* Historique dépliable : chevron en tête de ligne, détail dans un encart aligné sur le
+   texte de la colonne « Alerte ». La ligne ouverte et son détail partagent la surface
+   secondaire du thème : celle que les skins Olive, Miami et XP donnent déjà aux cellules.
+   L'encart porte lui-même ce fond, opaque : le survol des lignes, que ces skins imposent
+   à toutes les cellules, ne le fait pas clignoter. */
+.historyTable {
+  --hist-pad-x: 0.6rem;
+  --hist-toggle: 1.5rem;
+  --hist-well-bg: var(--msp-surface-2, #f5f8fc);
 }
 
-.expandGrid {
+.table .toggleCol {
+  width: var(--hist-toggle);
+  padding-right: 0;
+}
+
+.rowToggle {
+  display: inline-grid;
+  place-items: center;
+  width: var(--hist-toggle);
+  height: var(--hist-toggle);
+  padding: 0;
+  border: none;
+  border-radius: var(--msp-radius-sm, 6px);
+  background: transparent;
+  color: var(--msp-muted, #5c6b82);
+  vertical-align: middle;
+  cursor: pointer;
+  transition:
+    color 0.15s ease,
+    background-color 0.15s ease;
+}
+
+.rowToggle:hover {
+  background: color-mix(in srgb, var(--msp-text, #0f1c2e) 8%, transparent);
+  color: var(--msp-text, #0f1c2e);
+}
+
+.rowToggle:focus-visible {
+  outline: 2px solid var(--msp-accent, #2b5fab);
+  outline-offset: 1px;
+}
+
+.rowChevron {
+  width: 1.15rem;
+  height: 1.15rem;
+  transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.rowOpen .rowToggle {
+  color: var(--msp-accent-strong, var(--msp-accent, #2b5fab));
+}
+
+.rowOpen .rowChevron {
+  transform: rotate(90deg);
+}
+
+.rowOpen td {
+  background: var(--hist-well-bg);
+}
+
+.table .expand > td {
+  padding: 0;
+  border-bottom: 1px solid var(--msp-border-light, #eef2f8);
+  background: var(--hist-well-bg);
+  cursor: default;
+}
+
+.table .expand:not(.expandShown) > td {
+  border-bottom-color: transparent;
+}
+
+/* Ouverture / fermeture : la hauteur glisse de 0 à celle du contenu (EXPAND_MS en JS). */
+.expandReveal {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: 1.25rem;
+  background: var(--hist-well-bg);
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition:
+    grid-template-rows 0.26s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.2s ease;
 }
 
-@media (max-width: 900px) {
-  .expandGrid {
-    grid-template-columns: 1fr;
-  }
+.expandShown .expandReveal {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+
+.expandClip {
+  min-height: 0;
+  overflow: hidden;
+}
+
+.expandBody {
+  padding: 0.35rem var(--hist-pad-x) 1.15rem calc(var(--hist-pad-x) * 2 + var(--hist-toggle));
+}
+
+.expandOutput {
+  margin: 0;
+  color: var(--msp-text, #0f1c2e);
+  font-family: ui-monospace, "Cascadia Mono", Consolas, monospace;
+  font-size: 0.76rem;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
 }
 
 .empty {
@@ -1219,14 +1351,10 @@
   align-self: center;
 }
 
-/* Historique : lignes en fondu échelonné, détail déplié qui glisse en place. */
+/* Historique : lignes en fondu échelonné. */
 .rowFade > td {
   animation: supervisionHistoryRowFade 0.3s ease-out both;
   animation-delay: calc(var(--row-i, 0) * 24ms);
-}
-
-.expand > td {
-  animation: supervisionHistoryRowFade 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 @keyframes supervisionHistoryRowFade {
@@ -1241,9 +1369,12 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .rowFade > td,
-  .expand > td {
+  .rowFade > td {
     animation: none !important;
+  }
+  .rowChevron,
+  .expandReveal {
+    transition: none;
   }
 }
 
@@ -1268,6 +1399,8 @@
    le journal reste visible pendant qu'on écrit une note.
    (Sélecteur renforcé : la fenêtre force « display: flex » sur son unique enfant.) */
 .columns.columns.columns {
+  --iv-bg: var(--msp-surface, #fff);
+  --iv-line: var(--msp-border-light, #dbe3ee);
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
   gap: 1.5rem;
@@ -1285,9 +1418,40 @@
   padding-right: 0.25rem;
 }
 
+/* Colonne de gauche : intervenant, puis la saisie, séparés par un trait fin. */
+.columnInfo > * + * {
+  padding-top: 1rem;
+  border-top: 1px solid var(--iv-line);
+}
+
 .columnJournal {
   padding-left: 1.5rem;
-  border-left: 1px solid var(--msp-border-light, rgba(148, 163, 184, 0.25));
+  border-left: 1px solid var(--iv-line);
+}
+
+/* Ligne dépliée de l'historique : mêmes colonnes, à la hauteur du contenu ; seul le
+   journal défile au-delà d'une vingtaine de lignes. */
+.columns.columnsInline.columnsInline {
+  --iv-bg: var(--hist-well-bg, var(--msp-surface, #fff));
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+  gap: 1.75rem;
+  height: auto;
+}
+
+.columnsInline .columnInfo,
+.columnsInline .columnJournal {
+  overflow: visible;
+  padding-right: 0;
+}
+
+.columnsInline .columnJournal {
+  padding-left: 1.75rem;
+}
+
+.columnsInline .journal {
+  max-height: 24rem;
+  overflow-y: auto;
+  padding-right: 0.35rem;
 }
 
 @media (max-width: 860px) {
@@ -1299,8 +1463,11 @@
   .columnJournal {
     overflow: visible;
   }
-  .columnJournal {
+  .columnJournal,
+  .columnsInline .columnJournal {
+    padding-top: 1rem;
     padding-left: 0;
+    border-top: 1px solid var(--iv-line);
     border-left: 0;
   }
 }

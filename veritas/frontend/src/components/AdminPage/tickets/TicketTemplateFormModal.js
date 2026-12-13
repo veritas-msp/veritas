@@ -10,6 +10,7 @@ import { getTemplateFormSections } from "./adminSupportSettingsI18n";
 import { useAppLocale } from "../../../hooks/useAppGeneralSettings";
 import { interpolate } from "../../../i18n/translate";
 import { CloseIcon } from "../../Misc/Icons/AppIcons";
+import UiKitSlidingIndicator from "../../UiKit/components/UiKitSlidingIndicator";
 
 function cleanTemplateHtml(html) {
   return String(html || "").replace(/\soutline:\s*[^;"']+;?/gi, "");
@@ -158,6 +159,7 @@ export default function TicketTemplateFormModal({
             <div className={styles.editorShell}>
               <div className={styles.toolbar}>
                 <div className={styles.modeToggle} role="group" aria-label={m.toolbarViewAria}>
+                  <UiKitSlidingIndicator selector='[aria-pressed="true"]' />
                   <button
                     type="button"
                     className={`${styles.modeBtn} ${!isSourceMode ? styles.modeBtnActive : ""}`}
@@ -436,6 +438,7 @@ export default function TicketTemplateFormModal({
 
         <div className={layout.body}>
           <nav className={layout.nav} aria-label={m.sectionsAria}>
+            <UiKitSlidingIndicator variant="none" className={layout.navIndicator} />
             {templateFormSections.map((section) => (
               <button
                 key={section.id}

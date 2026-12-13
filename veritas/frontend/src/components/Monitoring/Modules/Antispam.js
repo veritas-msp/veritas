@@ -11,6 +11,7 @@ import {
   CartesianGrid,
 } from "recharts";
 import styles from "./Antispam.module.css";
+import UiKitSlidingIndicator from "../../UiKit/components/UiKitSlidingIndicator";
 import { useTheme } from "../../../hooks/useTheme";
 import API_BASE_URL from "../../../config";
 import { toast } from "react-toastify";
@@ -916,7 +917,15 @@ const Antispam = ({ config, setConfig, data, setData, onCSVImportReady }) => {
                   pointerEvents: "auto",
                 }}
               >
+                <UiKitSlidingIndicator
+                  variant="none"
+                  selector='[aria-pressed="true"]'
+                  className={
+                    theme === "dark" ? styles.viewSwitchIndicatorDark : styles.viewSwitchIndicator
+                  }
+                />
                 <button
+                  aria-pressed={viewMode === "dashboard" || !viewMode}
                   onClick={() => setViewMode("dashboard")}
                   title="Dashboard"
                   style={{
@@ -971,6 +980,7 @@ const Antispam = ({ config, setConfig, data, setData, onCSVImportReady }) => {
                   </span>
                 </button>
                 <button
+                  aria-pressed={viewMode === "utilisateurs"}
                   onClick={() => {
                     setViewMode("utilisateurs");
                     setUsersPagination(1);

@@ -6,6 +6,7 @@ import styles from "./AdminTickets.module.css";
 import ui from "../AdminUi.module.css";
 import s from "../users/AdminUsers.module.css";
 import { uiKitLayoutsStyles as kit } from "../../UiKit";
+import UiKitSlidingIndicator from "../../UiKit/components/UiKitSlidingIndicator";
 import { Btn, ConfirmModal, EntityStatus, Badge, Pagination } from "../AdminUi";
 import AdminPlatformShell from "../AdminPlatformShell";
 import SettingsSection from "../platform/AdminGeneralSettingsSection";
@@ -6097,6 +6098,11 @@ export default function AdminTickets({ isCommunity = false, restrictedView = nul
                 </div>
                 <div className={styles.varsLayout}>
                   <div className={styles.varsNav}>
+                    <UiKitSlidingIndicator
+                      variant="none"
+                      activeClassName={styles.varsNavBtnActive}
+                      className={styles.varsNavIndicator}
+                    />
                     {visibleMessageVariableGroups.map((group) => (
                       <button
                         key={`menu-${group.label}`}

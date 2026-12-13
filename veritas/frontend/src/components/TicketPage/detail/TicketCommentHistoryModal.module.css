@@ -124,6 +124,11 @@
   color: var(--msp-accent, #2b5fab);
 }
 
+/* Pastille de la vue active (UiKitSlidingIndicator) : glisse entre Diff et Contenu. */
+.viewToggleIndicator {
+  background: color-mix(in srgb, var(--msp-accent, #2b5fab) 12%, transparent);
+}
+
 .closeBtn {
   display: inline-flex;
   align-items: center;

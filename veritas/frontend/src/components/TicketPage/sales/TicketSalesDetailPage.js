@@ -72,6 +72,7 @@ import td from "../detail/TicketDetailPage.module.css";
 import fs from "../create/TicketCreatePage.module.css";
 import heroStyles from "../../EnterprisesPage/EnterpriseDetailPage.module.css";
 import styles from "./TicketSalesDetailPage.module.css";
+import UiKitSlidingIndicator from "../../UiKit/components/UiKitSlidingIndicator";
 import TicketDetailPageSkeleton from "../detail/TicketDetailPageSkeleton";
 import SalesTaskReportCapture from "./SalesTaskReportCapture";
 import { fetchReportBranding } from "../../../api/reporting/reportBranding";
@@ -2978,6 +2979,7 @@ export default function TicketSalesDetailPage({ onNavigate, ticketData }) {
                   role="tablist"
                   aria-label={copy.centerTabs.aria}
                 >
+                  <UiKitSlidingIndicator variant="none" className={styles.centerTabIndicator} />
                   <button
                     type="button"
                     role="tab"

@@ -1,5 +1,10 @@
 import { createContext, useState, useEffect, useMemo, useCallback } from "react";
-import { applyThemeToRoot, normalizeSkin } from "../styles/themeVariables";
+import {
+  applyThemeToRoot,
+  getFixedSkinMode,
+  isKnownSkin,
+  normalizeSkin,
+} from "../styles/themeVariables";
 import { getUserSetting, saveUserSetting } from "../api/platform/userSettings";
 import {
   APP_UI_THEME_KEY,
@@ -55,7 +60,7 @@ export function ThemeProvider({ children }) {
         if (!parsed) return;
         markUserThemeChoice();
         setSkinState(parsed.skin);
-        setThemeState(parsed.mode);
+        setThemeState(getFixedSkinMode(parsed.skin) || parsed.mode);
       })
       .catch(() => {});
     return () => {
@@ -71,13 +76,13 @@ export function ThemeProvider({ children }) {
       setAdminThemeSetting(event.detail || "light");
     };
     const onThemeApplied = (event) => {
-      const nextTheme = event.detail?.theme;
-      const nextSkin = event.detail?.skin;
+      const nextSkin = isKnownSkin(event.detail?.skin) ? normalizeSkin(event.detail.skin) : null;
+      const nextTheme = getFixedSkinMode(nextSkin) || event.detail?.theme;
       if (nextTheme === "dark" || nextTheme === "light") {
         setThemeState(nextTheme);
       }
-      if (["classic", "olive", "miami", "xp", "steam", "military"].includes(nextSkin)) {
-        setSkinState(normalizeSkin(nextSkin));
+      if (nextSkin) {
+        setSkinState(nextSkin);
       }
     };
     window.addEventListener("appGeneralSettingsUpdated", onSettingsUpdated);
@@ -110,9 +115,14 @@ export function ThemeProvider({ children }) {
   const setThemeWithUserChoice = useCallback(
     (nextTheme) => {
       const mode = nextTheme === "dark" ? "dark" : "light";
+      // Un thème à apparence unique (Nord, Solarized…) n'a pas d'autre mode : basculer
+      // clair / sombre depuis lui ramène au thème Classique dans le mode demandé.
+      const fixedMode = getFixedSkinMode(skin);
+      const nextSkin = fixedMode && fixedMode !== mode ? "classic" : skin;
       markUserThemeChoice();
+      if (nextSkin !== skin) setSkinState(nextSkin);
       setThemeState(mode);
-      persistAppearance(mode, skin);
+      persistAppearance(mode, nextSkin);
     },
     [persistAppearance, skin],
   );
@@ -123,8 +133,8 @@ export function ThemeProvider({ children }) {
 
   const setAppearance = useCallback(
     async (nextSkin, nextMode) => {
-      const mode = nextMode === "dark" ? "dark" : "light";
       const resolvedSkin = normalizeSkin(nextSkin);
+      const mode = getFixedSkinMode(resolvedSkin) || (nextMode === "dark" ? "dark" : "light");
       const previousSkin = skin;
       const previousMode = theme;
       markUserThemeChoice();

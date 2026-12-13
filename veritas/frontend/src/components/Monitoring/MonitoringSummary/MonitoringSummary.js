@@ -32,6 +32,7 @@ import { toast } from "react-toastify";
 import { exportMonitoringAsZIP, generateZIPBlob } from "./exportMonitoringUtils";
 import { uploadReportArchiveToClientVault } from "../../../utils/clients/uploadReportToClientVault";
 import ReportSaveVisibilitySwitch from "../../shared/ReportSaveVisibilitySwitch";
+import UiKitSlidingIndicator from "../../UiKit/components/UiKitSlidingIndicator";
 import {
   REPORT_OPTIONS,
   fallbackModulesByReport,
@@ -821,6 +822,11 @@ function MonitoringSummary({ config, data, onBack, resetFormData, onActionsReady
             </p>
           </div>
           <div className={styles.reportSelector}>
+            <UiKitSlidingIndicator
+              variant="none"
+              selector='[aria-pressed="true"]'
+              className={styles.reportPillIndicator}
+            />
             {REPORT_OPTIONS.map((option) => {
               const hasContent = {
                 infrastructure: infrastructureModules.length > 0,
@@ -832,6 +838,7 @@ function MonitoringSummary({ config, data, onBack, resetFormData, onActionsReady
                   key={option.id}
                   data-variant={option.id}
                   className={`${styles.reportPill} ${selectedReport === option.id ? styles.reportPillActive : ""} ${!hasContent ? styles.reportPillDisabled : ""}`}
+                  aria-pressed={selectedReport === option.id}
                   onClick={() => hasContent && setSelectedReport(option.id)}
                   disabled={!hasContent}
                   title={!hasContent ? `No ${option.label.toLowerCase()} module available` : ""}

@@ -5,6 +5,7 @@ import { motion } from "framer-motion";
 import { Icon } from "@iconify/react";
 import sidebarStyles from "../Misc/Sidebar/Sidebar.module.css";
 import SidebarTooltip from "../Misc/Sidebar/SidebarTooltip";
+import UiKitSlidingIndicator from "../UiKit/components/UiKitSlidingIndicator";
 import {
   BookTextIcon,
   ChartColumnIncreasingIcon,
@@ -722,26 +723,30 @@ export default function ClientPortalSidebar({
               }
             />
 
-            <ul className={sidebarStyles.navList} data-portal-guide="nav">
-              {NAV_ITEMS.map((item) => (
-                <PortalNavItem
-                  key={item.to}
-                  item={item}
-                  t={t}
-                  showTooltip={showIconTooltip}
-                  isCollapsed={isCollapsed}
-                  isMobile={isMobile}
-                  badge={
-                    item.badgeKey === "actionRequired"
-                      ? actionRequiredCount
-                      : item.badgeKey === "supervision"
-                        ? supervisionAlertCount
-                        : 0
-                  }
-                  onNavigate={closeMobileMenu}
-                />
-              ))}
-            </ul>
+            <div className={portalStyles.navTrack}>
+              {/* Pastille de la page active : glisse d'une entrée à l'autre (aria-current). */}
+              <UiKitSlidingIndicator variant="none" className={sidebarStyles.navIndicator} />
+              <ul className={sidebarStyles.navList} data-portal-guide="nav">
+                {NAV_ITEMS.map((item) => (
+                  <PortalNavItem
+                    key={item.to}
+                    item={item}
+                    t={t}
+                    showTooltip={showIconTooltip}
+                    isCollapsed={isCollapsed}
+                    isMobile={isMobile}
+                    badge={
+                      item.badgeKey === "actionRequired"
+                        ? actionRequiredCount
+                        : item.badgeKey === "supervision"
+                          ? supervisionAlertCount
+                          : 0
+                    }
+                    onNavigate={closeMobileMenu}
+                  />
+                ))}
+              </ul>
+            </div>
 
             <div className={portalStyles.navSpacer} aria-hidden />
 

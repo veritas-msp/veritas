@@ -9,6 +9,7 @@ import formStyles from "../../EnterprisesPage/EnterpriseFormModal.module.css";
 import styles from "./BitdefenderIntegrationModal.module.css";
 import aiStyles from "./AiIntegrationModal.module.css";
 import { CloseIcon } from "../../Misc/Icons/AppIcons";
+import UiKitSlidingIndicator from "../../UiKit/components/UiKitSlidingIndicator";
 
 const AI_PROVIDERS = [
   {
@@ -444,6 +445,7 @@ export default function AiIntegrationModal({
 
           <div className={formStyles.body}>
             <nav className={formStyles.nav} aria-label={copy.configNavAria}>
+              <UiKitSlidingIndicator variant="none" className={formStyles.navIndicator} />
               {sections.map((section) => (
                 <button
                   key={section.id}

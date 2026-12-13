@@ -714,6 +714,14 @@
   font-weight: 600;
 }
 
+/* Étape active dessinée par UiKitSlidingIndicator (rapports personnalisé, parc,
+   placeholder) : même carte blanche bordée d'accent, qui glisse d'une étape à l'autre. */
+.stepNavIndicator {
+  background: var(--msp-surface, #fff);
+  border: 1px solid color-mix(in srgb, var(--msp-accent) 22%, transparent);
+  box-shadow: 0 1px 4px rgba(15, 28, 46, 0.05);
+}
+
 /* Indicateur glissant (finder) : l’actif ne double pas le fond */
 .stepNavAnimated .stepNavItemActive,
 .stepNavAnimated .stepNavItemActive:hover {
@@ -1074,6 +1082,12 @@
   border-color: color-mix(in srgb, var(--msp-accent) 35%, transparent);
   box-shadow: none;
   color: var(--msp-text, #e8edf5);
+}
+
+:global(html.dark) .stepNavIndicator {
+  background: color-mix(in srgb, var(--msp-accent, #5a9de0) 14%, var(--msp-surface, #1a2540));
+  border-color: color-mix(in srgb, var(--msp-accent) 35%, transparent);
+  box-shadow: none;
 }
 
 :global(html.dark) .stepNavAnimated .stepNavItemActive,

@@ -1,0 +1,120 @@
+/*
+ * Thèmes « palette » : Nord, Solarized, Matrix, Arrakis et 2049.
+ * Leurs jetons (--msp-*, --skin-*) et leur barre latérale sont générés depuis
+ * styles/themeVariables.js. Cette feuille n'utilise que ces jetons : elle habille
+ * de la même façon tous les thèmes palette, chacun avec ses propres couleurs.
+ * La couverture commune aux thèmes (pages, cadres, tableaux…) est dans skinCoverage.css.
+ */
+
+html[data-palette-skin] {
+  accent-color: var(--msp-accent);
+  scrollbar-color: var(--skin-scroll-thumb) transparent;
+}
+
+html[data-palette-skin],
+html[data-palette-skin] body,
+html[data-palette-skin] #root,
+html[data-palette-skin] .contentWrapper,
+html[data-palette-skin] .contentWrapper > * {
+  background-color: var(--msp-page-bg) !important;
+  color: var(--msp-text);
+}
+
+html[data-palette-skin] ::selection {
+  background: var(--skin-selection-bg);
+  color: var(--skin-selection-text);
+}
+
+/* Titres : police de caractère du thème (Matrix, Arrakis), la police du texte sinon. */
+html[data-palette-skin] :is(#root, #modal-root) :is(h1, h2, h3) {
+  font-family: var(--skin-heading-font);
+}
+
+/* Fenêtres et voiles */
+html[data-palette-skin] [role="presentation"]:has([role="dialog"]) {
+  background-color: var(--skin-overlay) !important;
+  backdrop-filter: blur(6px) !important;
+}
+
+html[data-palette-skin]
+  :is(#root, #modal-root)
+  :is([class*="overlay__"], [class*="Overlay__"], [class*="backdrop__"], [class*="Backdrop__"]) {
+  background-color: var(--skin-overlay) !important;
+}
+
+html[data-palette-skin] [role="dialog"] {
+  border-radius: var(--msp-radius);
+}
+
+/* Champs de saisie */
+html[data-palette-skin]
+  :is(#root, #modal-root)
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):not(
+    [type="file"]
+  ),
+html[data-palette-skin] :is(#root, #modal-root) textarea,
+html[data-palette-skin] :is(#root, #modal-root) select {
+  background-color: var(--skin-input-bg) !important;
+  color: var(--msp-text) !important;
+  border-color: var(--skin-input-border) !important;
+  border-radius: var(--msp-input-m-radius) !important;
+  box-shadow: none !important;
+}
+
+html[data-palette-skin]
+  :is(#root, #modal-root)
+  :is(
+    input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+    textarea,
+    select
+  ):focus {
+  border-color: var(--msp-accent) !important;
+}
+
+html[data-palette-skin] input::placeholder,
+html[data-palette-skin] textarea::placeholder {
+  color: var(--msp-muted-light);
+}
+
+/* Barres de défilement */
+html[data-palette-skin]::-webkit-scrollbar-thumb,
+html[data-palette-skin] *::-webkit-scrollbar-thumb {
+  background: var(--skin-scroll-thumb);
+  border-radius: 999px;
+}
+
+html[data-palette-skin]::-webkit-scrollbar-thumb:hover,
+html[data-palette-skin] *::-webkit-scrollbar-thumb:hover {
+  background: var(--skin-scroll-thumb-hover);
+}
+
+/* Notifications */
+html[data-palette-skin] .Toastify__toast {
+  background: var(--msp-surface) !important;
+  color: var(--msp-text) !important;
+  border: 1px solid var(--msp-border);
+  border-radius: var(--msp-radius);
+  box-shadow: var(--msp-shadow-lg);
+}
+
+html[data-palette-skin] .Toastify__toast-body,
+html[data-palette-skin] .Toastify__close-button {
+  color: var(--msp-text);
+}
+
+html[data-palette-skin] .Toastify__progress-bar {
+  background: var(--msp-accent);
+}
+
+html[data-palette-skin] .Toastify__progress-bar--success {
+  background: var(--msp-success);
+}
+
+html[data-palette-skin] .Toastify__progress-bar--error {
+  background: var(--msp-danger);
+}
+
+/* Matrix : une lueur discrète sur les titres, comme un écran à phosphore. */
+html[data-skin="matrix"] :is(#root, #modal-root) :is(h1, h2) {
+  text-shadow: 0 0 10px rgba(70, 226, 122, 0.22);
+}

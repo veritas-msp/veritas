@@ -135,7 +135,7 @@
 .btnPrimary,
 .btnPrimarySm {
   border: 1px solid var(--kb-accent);
-  background: var(--kb-accent);
+  background: var(--msp-accent-fill, var(--kb-accent));
   color: var(--msp-on-accent, #fff);
 }
 
@@ -215,7 +215,7 @@
   height: 15px;
   padding: 0 3px;
   border-radius: 999px;
-  background: var(--kb-accent);
+  background: var(--msp-accent-fill, var(--kb-accent));
   color: var(--msp-on-accent, #fff);
   font-size: 0.62rem;
   font-weight: 700;
@@ -330,7 +330,7 @@
   gap: 0.35rem;
   height: 34px;
   border: 0;
-  background: var(--kb-accent);
+  background: var(--msp-accent-fill, var(--kb-accent));
   color: var(--msp-on-accent, #fff);
   font: inherit;
   font-weight: 650;
@@ -1096,6 +1096,12 @@
   color: color-mix(in srgb, #b26b00 85%, var(--kb-text));
 }
 
+/* Thèmes habillés : l'ambre « brouillon » suit la couleur d'avertissement du thème. */
+:global(html[data-skinned]) :is(.badgeDraft, .badgeDraftSm) {
+  background: var(--msp-warn-soft);
+  color: color-mix(in srgb, var(--msp-warn) 62%, var(--msp-text));
+}
+
 .badgeTemplate,
 .badgeTemplateSm,
 .pill {
@@ -1536,6 +1542,11 @@
 .sideTabActive {
   border-bottom-color: var(--kb-accent);
   color: var(--kb-text);
+}
+
+/* Soulignement de l'onglet actif (UiKitSlidingIndicator) : glisse d'un onglet à l'autre. */
+.sideTabIndicator {
+  border-bottom: 2px solid var(--kb-accent);
 }
 
 .panelScroll {

@@ -44,6 +44,7 @@ import BackupSoftwarePicker from "./BackupSoftwarePicker";
 import MultiSuggestPicker from "../../AdminPage/tickets/MultiSuggestPicker";
 import EquipmentMappingModal from "../../EquipmentPage/EquipmentMappingModal";
 import HycuJobMappingModal from "./HycuJobMappingModal";
+import UiKitSlidingIndicator from "../../UiKit/components/UiKitSlidingIndicator";
 
 const STORAGE_DEST_PREFIX = {
   nas: "NAS",
@@ -2117,6 +2118,7 @@ export default function BackupConfigModal({
                 </aside>
               ) : focusedMode ? null : (
                 <nav className={layout.nav} aria-label={copy.navAria}>
+                  <UiKitSlidingIndicator variant="none" className={layout.navIndicator} />
                   {navSections.map((section) => {
                     let badge = null;
                     if (section.id === "instances") badge = instances.length;

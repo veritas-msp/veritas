@@ -62,6 +62,18 @@
   color: var(--msp-on-accent, #fff);
 }
 
+/* Aplat d'accent glissant (UiKitSlidingIndicator) : même rendu que .paneSwitchBtnActive.
+   Le texte change de couleur au rythme de la pastille. */
+.paneSwitchIndicator {
+  background: var(--msp-accent-fill, var(--msp-accent));
+}
+
+.paneSwitch[data-slide-ready] .paneSwitchBtn {
+  transition:
+    background 0.15s,
+    color var(--msp-duration, 240ms) var(--msp-ease, ease-out);
+}
+
 .paneGrid {
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }

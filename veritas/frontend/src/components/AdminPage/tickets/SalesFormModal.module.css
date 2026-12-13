@@ -131,6 +131,14 @@
   box-shadow: 0 1px 2px rgba(15, 28, 46, 0.04);
 }
 
+/* Pastille glissante (UiKitSlidingIndicator) : même rendu que .visibilityTabActive. */
+.visibilityTabIndicator {
+  background: var(--msp-surface, #fff);
+  border: 1px solid
+    color-mix(in srgb, var(--msp-accent, #2b5fab) 28%, var(--msp-border-light, #eef2f7));
+  box-shadow: 0 1px 2px rgba(15, 28, 46, 0.04);
+}
+
 .visibilityTabBadge {
   margin-left: auto;
   padding: 0.12rem 0.4rem;
@@ -550,6 +558,12 @@
   background: var(--msp-accent-soft, rgba(43, 95, 171, 0.12));
   border-color: var(--msp-accent, #2b5fab);
   color: var(--msp-accent, #2b5fab);
+}
+
+/* Pastille glissante (UiKitSlidingIndicator) : même rendu que .conditionJoinBtnActive. */
+.conditionJoinIndicator {
+  background: var(--msp-accent-soft, rgba(43, 95, 171, 0.12));
+  border: 1px solid var(--msp-accent, #2b5fab);
 }
 
 .conditionHint {

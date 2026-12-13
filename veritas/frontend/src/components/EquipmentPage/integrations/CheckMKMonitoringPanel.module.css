@@ -416,6 +416,21 @@
   background: var(--msp-accent-soft);
 }
 
+/* Pastille glissante (UiKitSlidingIndicator) : même rendu que .rightTabActive. Les
+   pastilles sont opaques : l'indicateur passe au-dessus des inactives, sous l'active. */
+.rightTabs > .rightTabIndicator {
+  z-index: 0;
+  border: 1px solid var(--msp-accent);
+  background: var(--msp-accent-soft);
+}
+
+.rightTabs [data-slide-active] {
+  position: relative;
+  z-index: 1;
+  /* Fond effacé sans fondu : la pastille qui arrive reste visible dessous. */
+  transition-property: color;
+}
+
 .compactList {
   list-style: none;
   margin: 0;
@@ -734,6 +749,29 @@
   background: var(--msp-accent-fill, var(--msp-accent));
   border-color: var(--msp-accent);
   color: var(--msp-on-accent, #fff);
+}
+
+/* Aplat glissant (UiKitSlidingIndicator) : même rendu que .periodPillActive. Il passe
+   au-dessus des pastilles inactives (opaques), sous l'active ; le texte change de
+   couleur au rythme de la pastille. */
+:is(.periodBar, .kpiPeriodRow) > .periodPillIndicator {
+  z-index: 0;
+  border: 1px solid var(--msp-accent);
+  background: var(--msp-accent-fill, var(--msp-accent));
+}
+
+:is(.periodBar, .kpiPeriodRow)[data-slide-ready] .periodPill {
+  transition:
+    background 0.15s,
+    border-color 0.15s,
+    color var(--msp-duration, 240ms) var(--msp-ease, ease-out);
+}
+
+/* Fond effacé sans fondu : la pastille qui arrive reste visible dessous. */
+:is(.periodBar, .kpiPeriodRow)[data-slide-ready] [data-slide-active] {
+  position: relative;
+  z-index: 1;
+  transition-property: color;
 }
 
 .tableWrap {

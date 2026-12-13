@@ -13,6 +13,7 @@ import { interpolate } from "../../i18n/translate";
 import { fetchTicket } from "../../api/tickets/tickets";
 import { isSalesTicket } from "../../utils/tickets/salesTicketUtils";
 import styles from "./NotificationBell.module.css";
+import UiKitSlidingIndicator from "../UiKit/components/UiKitSlidingIndicator";
 import { SIDEBAR_FLYOUT_GAP_PX } from "../../utils/sidebarFlyoutPosition";
 function NotificationItem({
   item,
@@ -317,6 +318,11 @@ export default function NotificationBell({
               <div className={styles.dropdownHeaderTop}>
                 <span className={styles.dropdownTitle}>{copy.title}</span>
                 <div className={styles.viewToggle} role="group" aria-label={copy.filterAria}>
+                  <UiKitSlidingIndicator
+                    selector='[aria-pressed="true"]'
+                    variant="none"
+                    className={styles.viewToggleIndicator}
+                  />
                   <button
                     type="button"
                     className={`${styles.viewToggleBtn} ${!showArchived ? styles.viewToggleBtnActive : ""}`.trim()}

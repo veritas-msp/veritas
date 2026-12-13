@@ -13,6 +13,7 @@ import useSystemFamilyExtensions from "../../../hooks/useSystemFamilyExtensions"
 import { buildExtensionDistributions } from "../../../utils/equipment/systemFamilyExtensions";
 import SmartTooltip from "../../SmartTooltip";
 import dash from "./ComputerFleetStatsView.module.css";
+import UiKitSlidingIndicator from "../../UiKit/components/UiKitSlidingIndicator";
 
 function Score({ label, value, sub, tone }) {
   return (
@@ -330,6 +331,7 @@ export default function ComputerFleetStatsView({ computers = [] }) {
                 </SmartTooltip>
               </div>
               <div className={dash.toggle} role="tablist" aria-label="Période">
+                <UiKitSlidingIndicator variant="none" className={dash.toggleIndicator} />
                 <button
                   type="button"
                   role="tab"

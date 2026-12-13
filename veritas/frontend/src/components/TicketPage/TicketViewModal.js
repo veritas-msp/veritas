@@ -59,6 +59,7 @@ import {
 } from "../UiKit";
 import layout from "../EnterprisesPage/EnterpriseFormModal.module.css";
 import styles from "./TicketViewModal.module.css";
+import UiKitSlidingIndicator from "../UiKit/components/UiKitSlidingIndicator";
 
 const EMPTY_ARRAY = [];
 const TICKET_VIEW_ICON_CHOICES = Array.from(
@@ -855,9 +856,15 @@ export default function TicketViewModal({
           {modalCopy.sourceLabel}
         </label>
         <div className={styles.sourceToggle} role="group" aria-label={modalCopy.sourceLabel}>
+          <UiKitSlidingIndicator
+            selector='[aria-pressed="true"]'
+            variant="none"
+            className={styles.sourceIndicator}
+          />
           <button
             type="button"
             className={`${styles.sourceBtn} ${form.rules.viewMode !== "trash" ? styles.sourceBtnActive : ""}`.trim()}
+            aria-pressed={form.rules.viewMode !== "trash"}
             onClick={() => patchRules({ viewMode: "active" })}
           >
             {modalCopy.sourceActive}
@@ -865,6 +872,7 @@ export default function TicketViewModal({
           <button
             type="button"
             className={`${styles.sourceBtn} ${form.rules.viewMode === "trash" ? styles.sourceBtnActive : ""}`.trim()}
+            aria-pressed={form.rules.viewMode === "trash"}
             onClick={() => patchRules({ viewMode: "trash" })}
           >
             {modalCopy.sourceTrash}

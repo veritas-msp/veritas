@@ -277,7 +277,7 @@ export default function SupervisionAlertDetailPanel({
                   onClick={isHistory ? () => setHistoryOpen((open) => !open) : entry.onClick}
                 >
                   <Icon icon={entry.icon} aria-hidden />
-                  {entry.label}
+                  <span className={styles.actionLabel}>{entry.label}</span>
                 </button>
               );
             })}

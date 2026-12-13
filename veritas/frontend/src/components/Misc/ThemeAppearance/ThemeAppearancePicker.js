@@ -2,9 +2,11 @@ import { useMemo, useState } from "react";
 import { toast } from "react-toastify";
 import { useAppLocale } from "../../../hooks/useAppLocale";
 import { useTheme } from "../../../hooks/useTheme";
+import { getFixedSkinMode, getPaletteSkinPreview } from "../../../styles/themeVariables";
 import { getThemeAppearanceCopy } from "./themeAppearanceI18n";
 import s from "./ThemeAppearancePicker.module.css";
 
+/* Aperçus des thèmes à deux modes ; ceux des thèmes palette viennent de themeVariables. */
 const PREVIEWS = {
   "classic-light": {
     page: "#e8f1fa",
@@ -64,79 +66,40 @@ const PREVIEWS = {
   },
 };
 
+/*
+ * Une tuile par famille de thème. Classique, Olive, Miami et Windows XP existent en clair
+ * et en sombre (sélecteur dans la tuile) ; les thèmes palette n'ont qu'une apparence.
+ */
+const FAMILIES = [
+  { skin: "classic", copyKey: "classic", dual: true },
+  { skin: "olive", copyKey: "olive", dual: true },
+  { skin: "miami", copyKey: "miami", dual: true },
+  { skin: "xp", copyKey: "xp", dual: true },
+  { skin: "nord", copyKey: "nord" },
+  { skin: "solarized", copyKey: "solarized" },
+  { skin: "matrix", copyKey: "matrix" },
+  { skin: "arrakis", copyKey: "arrakis" },
+  { skin: "br2049", copyKey: "br2049" },
+];
+
+const MODE_KEYS = { light: "Light", dark: "Dark" };
+
+function previewFor(skin, mode) {
+  return PREVIEWS[`${skin}-${mode}`] || getPaletteSkinPreview(skin);
+}
+
 export default function ThemeAppearancePicker() {
   const locale = useAppLocale();
   const copy = useMemo(() => getThemeAppearanceCopy(locale), [locale]);
   const { theme, skin, setAppearance } = useTheme();
   const [saving, setSaving] = useState(false);
-  const options = useMemo(
-    () => [
-      {
-        id: "classic-light",
-        skin: "classic",
-        mode: "light",
-        label: copy.classicLight,
-        description: copy.classicLightDesc,
-      },
-      {
-        id: "classic-dark",
-        skin: "classic",
-        mode: "dark",
-        label: copy.classicDark,
-        description: copy.classicDarkDesc,
-      },
-      {
-        id: "olive-light",
-        skin: "olive",
-        mode: "light",
-        label: copy.oliveLight,
-        description: copy.oliveLightDesc,
-      },
-      {
-        id: "olive-dark",
-        skin: "olive",
-        mode: "dark",
-        label: copy.oliveDark,
-        description: copy.oliveDarkDesc,
-      },
-      {
-        id: "miami-light",
-        skin: "miami",
-        mode: "light",
-        label: copy.miamiLight,
-        description: copy.miamiLightDesc,
-      },
-      {
-        id: "miami-dark",
-        skin: "miami",
-        mode: "dark",
-        label: copy.miamiDark,
-        description: copy.miamiDarkDesc,
-      },
-      {
-        id: "xp-light",
-        skin: "xp",
-        mode: "light",
-        label: copy.xpLight,
-        description: copy.xpLightDesc,
-      },
-      {
-        id: "xp-dark",
-        skin: "xp",
-        mode: "dark",
-        label: copy.xpDark,
-        description: copy.xpDarkDesc,
-      },
-    ],
-    [copy],
-  );
 
-  const select = async (option) => {
+  const select = async (nextSkin, nextMode) => {
     if (saving) return;
-    if (skin === option.skin && theme === option.mode) return;
+    if (skin === nextSkin && theme === nextMode) return;
     setSaving(true);
     try {
-      await setAppearance(option.skin, option.mode);
+      await setAppearance(nextSkin, nextMode);
       toast.success(copy.saved);
     } catch {
       toast.error(copy.error);
@@ -146,34 +109,81 @@ export default function ThemeAppearancePicker() {
   };
 
   return (
-    <div className={s.list} role="radiogroup" aria-label={copy.label} data-theme-picker="column">
-      {options.map((option) => {
-        const active = skin === option.skin && theme === option.mode;
-        const preview = PREVIEWS[option.id];
-        return (
-          <button
-            key={option.id}
-            type="button"
-            role="radio"
-            aria-checked={active}
-            className={`${s.row} ${active ? s.rowActive : ""}`}
-            disabled={saving}
-            onClick={() => select(option)}
-          >
-            <span className={s.swatch} style={{ background: preview.page }} aria-hidden>
-              <span className={s.side} style={{ background: preview.side }} />
-              <span className={s.main} style={{ background: preview.card }}>
-                <span className={s.line} style={{ background: preview.accent }} />
-              </span>
-            </span>
-            <span className={s.text}>
-              <span className={s.title}>{option.label}</span>
-              <span className={s.desc}>{option.description}</span>
-            </span>
-            <span className={s.mark} aria-hidden />
-          </button>
-        );
-      })}
+    <div className={s.picker}>
+      <div className={s.grid} role="radiogroup" aria-label={copy.label} data-theme-picker="grid">
+        {FAMILIES.map((family) => {
+          const familyActive = skin === family.skin;
+          const fixedMode = getFixedSkinMode(family.skin);
+          // Mode montré : celui du thème actif s'il s'agit de cette famille, sinon le mode
+          // courant de l'utilisateur (une famille à deux modes s'ouvre dans ce mode-là).
+          const shownMode =
+            fixedMode || (familyActive ? theme : theme === "dark" ? "dark" : "light");
+          const preview = previewFor(family.skin, shownMode);
+          const name = family.dual ? copy[`${family.copyKey}Name`] : copy[family.copyKey];
+          const blurb = family.dual
+            ? copy[`${family.copyKey}${MODE_KEYS[shownMode]}Desc`]
+            : copy[`${family.copyKey}Desc`];
+          const variantLabel = (mode) =>
+            family.dual ? copy[`${family.copyKey}${MODE_KEYS[mode]}`] : name;
+          return (
+            <div key={family.skin} className={`${s.tile} ${familyActive ? s.tileActive : ""}`}>
+              <button
+                type="button"
+                role="radio"
+                aria-checked={familyActive && (!family.dual || theme === shownMode)}
+                aria-label={variantLabel(shownMode)}
+                className={s.tileMain}
+                disabled={saving}
+                onClick={() => select(family.skin, shownMode)}
+                title={blurb}
+              >
+                <span className={s.mini} style={{ background: preview.page }} aria-hidden>
+                  <span className={s.miniSide} style={{ background: preview.side }}>
+                    <span style={{ background: preview.accent }} />
+                    <span style={{ background: preview.line }} />
+                    <span style={{ background: preview.line }} />
+                  </span>
+                  <span
+                    className={s.miniSheet}
+                    style={{ background: preview.card, borderColor: preview.line }}
+                  >
+                    <span className={s.miniTitle} style={{ background: preview.line }} />
+                    <span className={s.miniAccent} style={{ background: preview.accent }} />
+                  </span>
+                </span>
+                <span className={s.name}>{name}</span>
+                <span className={s.blurb}>{blurb}</span>
+              </button>
+              <div className={s.modes}>
+                {family.dual ? (
+                  ["light", "dark"].map((mode) => {
+                    const on = familyActive && theme === mode;
+                    return (
+                      <button
+                        key={mode}
+                        type="button"
+                        role="radio"
+                        aria-checked={on}
+                        aria-label={variantLabel(mode)}
+                        className={`${s.modeOption} ${on ? s.modeOptionOn : ""}`}
+                        disabled={saving}
+                        onClick={() => select(family.skin, mode)}
+                      >
+                        {mode === "dark" ? copy.modeDark : copy.modeLight}
+                      </button>
+                    );
+                  })
+                ) : (
+                  <span className={s.modeTag}>
+                    {fixedMode === "dark" ? copy.modeDark : copy.modeLight}
+                  </span>
+                )}
+                <span className={s.tick} aria-hidden />
+              </div>
+            </div>
+          );
+        })}
+      </div>
       {saving ? <span className={s.status}>{copy.saving}</span> : null}
     </div>
   );

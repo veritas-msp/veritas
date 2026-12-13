@@ -24,6 +24,7 @@ import { getMacroFormSections } from "./adminSupportSettingsI18n";
 import { useAppLocale } from "../../../hooks/useAppGeneralSettings";
 import { interpolate } from "../../../i18n/translate";
 import { CloseIcon } from "../../Misc/Icons/AppIcons";
+import UiKitSlidingIndicator from "../../UiKit/components/UiKitSlidingIndicator";
 export const MACRO_ACTION_ICONS = {
   set_field: "mdi:form-select",
   add_comment: "mdi:comment-text-outline",
@@ -372,6 +373,7 @@ export default function MacroFormModal({
 
         <div className={layout.body}>
           <nav className={layout.nav} aria-label={m.sectionsAria}>
+            <UiKitSlidingIndicator variant="none" className={layout.navIndicator} />
             {macroFormSections.map((section) => (
               <button
                 key={section.id}

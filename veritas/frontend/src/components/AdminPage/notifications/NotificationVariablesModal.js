@@ -5,6 +5,7 @@ import { getVisibleNotificationVariableGroups } from "../../../utils/notificatio
 import layout from "../../EnterprisesPage/EnterpriseFormModal.module.css";
 import styles from "./NotificationVariablesModal.module.css";
 import { CloseIcon } from "../../Misc/Icons/AppIcons";
+import UiKitSlidingIndicator from "../../UiKit/components/UiKitSlidingIndicator";
 
 export default function NotificationVariablesModal({
   open,
@@ -70,6 +71,8 @@ export default function NotificationVariablesModal({
         </header>
         <div className={styles.body}>
           <nav className={styles.nav}>
+            {/* Pastille accent douce, comme .navBtnActive. */}
+            <UiKitSlidingIndicator variant="accent" activeClassName={styles.navBtnActive} />
             {groups.map((group) => (
               <button
                 key={group.label}

@@ -15,6 +15,7 @@ import { getClientMfaDetails } from "../../../../api/integrations/clientOffice36
 import { buildMicrosoftTenantDetailNavigationPayload } from "../../../EnterprisesPage/solutions/microsoftTenantSolutionUtils";
 import TenantDetailPage from "../../../ServicePage/TenantDetailPage";
 import styles from "../RapportMonitoringBuilder.module.css";
+import UiKitSlidingIndicator from "../../../UiKit/components/UiKitSlidingIndicator";
 import {
   MonitoringStepShell,
   MonitoringStepHeader,
@@ -948,6 +949,11 @@ function Office365LegacyStep({
         countLabel={o365Subtitle}
         footer={
           <div className={styles.o365TabsContainer}>
+            <UiKitSlidingIndicator
+              activeClassName={styles.o365TabButtonActive}
+              variant="none"
+              className={styles.o365TabIndicator}
+            />
             {tabs.map((tab) => (
               <button
                 key={tab.id}

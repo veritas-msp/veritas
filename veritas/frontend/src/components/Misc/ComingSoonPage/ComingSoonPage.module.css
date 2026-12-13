@@ -48,7 +48,7 @@
   margin-top: 0.25rem;
   padding: 0.55rem 1rem;
   border-radius: 999px;
-  background: var(--msp-accent, #2b5fab);
+  background: var(--msp-accent-fill, var(--msp-accent, #2b5fab));
   color: var(--msp-on-accent, #fff);
   font-size: 0.88rem;
   font-weight: 600;

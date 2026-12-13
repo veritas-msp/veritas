@@ -21,6 +21,7 @@ import { exportBrandedReportPdfFromElement } from "../exportBrandedReportPdfFrom
 import ReportEmailModal from "../ReportEmailModal";
 import ReportValidationLayout from "../ReportValidationLayout";
 import shellStyles from "../ReportBuilderPlaceholder.module.css";
+import UiKitSlidingIndicator from "../../UiKit/components/UiKitSlidingIndicator";
 import formStyles from "../reportBuilderForm.module.css";
 import CustomReportPreview from "./CustomReportPreview";
 import { CustomReportField } from "./CustomReportFields";
@@ -582,6 +583,7 @@ export default function CustomReportBuilder({
               className={`${shellStyles.stepNav} ${styles.stepNav}`}
               aria-label={pageCopy.wizard.stepNavAria}
             >
+              <UiKitSlidingIndicator variant="none" className={shellStyles.stepNavIndicator} />
               {steps.map((label, index) => {
                 const isActive = index === stepIndex;
                 const isDone = index < stepIndex;
@@ -593,6 +595,7 @@ export default function CustomReportBuilder({
                     key={`${index}-${label}`}
                     type="button"
                     className={`${shellStyles.stepNavItem} ${isActive ? shellStyles.stepNavItemActive : ""} ${isDone ? shellStyles.stepNavItemDone : ""}`}
+                    aria-current={isActive ? "step" : undefined}
                     onClick={() => reachable && setStepIndex(index)}
                     disabled={!reachable}
                   >

@@ -440,6 +440,12 @@
   box-shadow: 0 1px 3px rgba(15, 28, 46, 0.12);
 }
 
+/* Pastille glissante (UiKitSlidingIndicator) : même rendu que .logsTabActive. */
+.logsTabIndicator {
+  background: var(--msp-surface, #fff);
+  box-shadow: 0 1px 3px rgba(15, 28, 46, 0.12);
+}
+
 :global(html.dark) .logCard {
   background: rgba(255, 255, 255, 0.03);
   border-color: rgba(255, 255, 255, 0.08);

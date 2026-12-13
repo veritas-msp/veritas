@@ -202,7 +202,7 @@
 .brandIcon {
   width: 38px;
   height: 38px;
-  background: var(--msp-accent, #2b5fab);
+  background: var(--msp-accent-fill, var(--msp-accent, #2b5fab));
   border-radius: 8px;
   display: flex;
   align-items: center;

@@ -111,8 +111,8 @@
 
 .iconChoiceActive {
   border-color: var(--msp-accent, #2b5fab);
-  background: var(--msp-accent, #2b5fab);
-  color: #fff;
+  background: var(--msp-accent-fill, var(--msp-accent, #2b5fab));
+  color: var(--msp-on-accent, #fff);
 }
 
 .editorActions {
@@ -307,8 +307,8 @@
   height: 1.75rem;
   margin-top: 0.15rem;
   border-radius: 50%;
-  background: var(--msp-accent, #2b5fab);
-  color: #fff;
+  background: var(--msp-accent-fill, var(--msp-accent, #2b5fab));
+  color: var(--msp-on-accent, #fff);
   font-size: 0.78rem;
   font-weight: 700;
 }

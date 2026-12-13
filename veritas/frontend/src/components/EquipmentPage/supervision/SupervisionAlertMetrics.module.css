@@ -52,6 +52,12 @@
   box-shadow: 0 1px 2px rgb(15 28 46 / 12%);
 }
 
+.periodIndicator {
+  border-radius: 6px;
+  background: var(--msp-surface, #fff);
+  box-shadow: 0 1px 2px rgb(15 28 46 / 12%);
+}
+
 .charts {
   display: flex;
   flex-direction: column;

@@ -1,4 +1,4 @@
-import { applyThemeToRoot, normalizeSkin } from "../styles/themeVariables";
+import { applyThemeToRoot, isKnownSkin, normalizeSkin } from "../styles/themeVariables";
 export const THEME_STORAGE_KEY = "theme";
 export const THEME_SKIN_KEY = "theme_skin";
 const THEME_USER_CHOICE_KEY = "theme_user_choice";
@@ -26,19 +26,14 @@ export function normalizeAppearance(value) {
     const [skinPart, modePart] = value.split(/[-:]/);
     const skin = normalizeSkin(skinPart);
     const mode = modePart === "dark" || modePart === "light" ? modePart : null;
-    if (skinPart && !["classic", "olive", "miami", "xp", "steam", "military"].includes(skinPart))
-      return null;
+    if (skinPart && !isKnownSkin(skinPart)) return null;
     if (!skin || !mode) return null;
     return { skin, mode };
   }
   if (typeof value === "object") {
     const skin = normalizeSkin(value.skin);
     const mode = value.mode === "dark" || value.mode === "light" ? value.mode : null;
-    if (
-      value.skin &&
-      !["classic", "olive", "miami", "xp", "steam", "military"].includes(value.skin)
-    )
-      return null;
+    if (value.skin && !isKnownSkin(value.skin)) return null;
     if (!skin || !mode) return null;
     return { skin, mode };
   }

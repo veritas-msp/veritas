@@ -210,7 +210,8 @@ html[data-skin="xp"].dark ::selection {
 }
 
 html[data-skin="xp"].light [data-sidebar-guide="sidebar-root"],
-html[data-skin="xp"].light [data-portal-guide="sidebar-root"] {
+html[data-skin="xp"].light [data-portal-guide="sidebar-root"],
+html[data-skin="xp"].light [data-compact-topbar] {
   --sb-bg: #245edc !important;
   --sb-border: #0a246a !important;
   --sb-text: #ffffff !important;
@@ -242,7 +243,8 @@ html[data-skin="xp"].light [data-portal-guide="sidebar-root"] {
 }
 
 html[data-skin="xp"].dark [data-sidebar-guide="sidebar-root"],
-html[data-skin="xp"].dark [data-portal-guide="sidebar-root"] {
+html[data-skin="xp"].dark [data-portal-guide="sidebar-root"],
+html[data-skin="xp"].dark [data-compact-topbar] {
   --sb-bg: #0a246a !important;
   --sb-border: #06163f !important;
   --sb-text: #f2f2f2 !important;
@@ -408,4 +410,11 @@ html[data-skin="xp"].dark .ql-editor {
   border-color: #5a5a5a !important;
   background: #222222 !important;
   color: #f2f2f2 !important;
+}
+
+/* Carte d'indicateur sélectionnée : dégradé bleu XP, texte blanc comme une sélection Windows. */
+html[data-skin="xp"]
+  [class*="_kpiCardActive__"]
+  :is([class*="_kpiValue__"], [class*="_kpiLabel__"], [class*="_kpiBody__"]) {
+  color: #ffffff !important;
 }

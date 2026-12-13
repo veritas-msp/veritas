@@ -13,6 +13,7 @@ import {
 } from "./dashboardWidgets";
 import { buildDistributionItems } from "./DashboardCharts";
 import styles from "./DashboardPage.module.css";
+import UiKitSlidingIndicator from "../UiKit/components/UiKitSlidingIndicator";
 
 const NAV = [
   {
@@ -471,6 +472,7 @@ export default function DashboardSupportCockpit({ data, copy, locale }) {
             role="tablist"
             aria-label={cockpitCopy.volumeByPeriodTitle}
           >
+            <UiKitSlidingIndicator variant="none" className={styles.chartTabIndicator} />
             {VOLUME_TABS.map((tab) => (
               <button
                 key={tab}
@@ -802,6 +804,11 @@ export default function DashboardSupportCockpit({ data, copy, locale }) {
   return (
     <div className={styles.cockpitLayout}>
       <aside className={styles.cockpitNav} aria-label={cockpitCopy.navAria}>
+        <UiKitSlidingIndicator
+          activeClassName={styles.cockpitNavItemActive}
+          variant="none"
+          className={styles.cockpitNavIndicator}
+        />
         {NAV.map((item) => (
           <button
             key={item.key}

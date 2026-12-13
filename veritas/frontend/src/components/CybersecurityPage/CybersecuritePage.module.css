@@ -569,6 +569,12 @@
   box-shadow: 0 1px 3px rgba(15, 28, 46, 0.08);
 }
 
+/* Pastille glissante des onglets (UiKitSlidingIndicator) : même rendu que .mspTabActive. */
+.mspTabIndicator {
+  background: var(--msp-surface);
+  box-shadow: 0 1px 3px rgba(15, 28, 46, 0.08);
+}
+
 .mspTabProLocked {
   opacity: 0.72;
 }

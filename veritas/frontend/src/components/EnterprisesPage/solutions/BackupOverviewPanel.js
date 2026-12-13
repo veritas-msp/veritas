@@ -4,6 +4,7 @@ import equipStyles from "../../EquipmentPage/EquipmentPage.module.css";
 import CyberBrickItemsTable from "./CyberBrickItemsTable";
 import BackupAddChoiceModal from "./BackupAddChoiceModal";
 import mapStyles from "../impactMap/InfrastructureMap.module.css";
+import UiKitSlidingIndicator from "../../UiKit/components/UiKitSlidingIndicator";
 import { CloseIcon } from "../../Misc/Icons/AppIcons";
 
 function formatDateTime(value) {
@@ -120,6 +121,7 @@ export default function BackupOverviewPanel({
             role="tablist"
             aria-label="Affichage de la sauvegarde"
           >
+            <UiKitSlidingIndicator variant="none" className={mapStyles.backupViewIndicator} />
             <button
               type="button"
               role="tab"

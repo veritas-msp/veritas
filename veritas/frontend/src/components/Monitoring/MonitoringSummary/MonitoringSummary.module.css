@@ -1029,6 +1029,17 @@
   color: #ffffff;
 }
 
+/* Pastille du rapport sélectionné (UiKitSlidingIndicator) : même aplat que .reportPillActive. */
+.reportPillIndicator {
+  border: 1px solid #111827;
+  background: #111827;
+}
+
+.dark .reportPillIndicator {
+  border-color: #f9fafb;
+  background: #f9fafb;
+}
+
 .reportPillDisabled {
   opacity: 0.5;
   cursor: not-allowed;

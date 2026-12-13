@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef, useCallback, useMemo } from "react"
 
 import { Icon as IconifyIcon } from "@iconify/react";
 import styles from "./Firewalls.module.css";
+import UiKitSlidingIndicator from "../../UiKit/components/UiKitSlidingIndicator";
 import SmartTooltip from "../../SmartTooltip";
 import API_BASE_URL from "../../../config";
 import { getCheckMKReportPeriodData } from "../../../api/supervision/checkmkReportPeriod";
@@ -2299,6 +2300,11 @@ const Firewalls = ({ config, setConfig, data, setData, onSyncAllCheckMKReady }) 
                           >
                             {}
                             <div className={styles.viewTabsContainer}>
+                              <UiKitSlidingIndicator
+                                variant="none"
+                                activeClassName={styles.viewTabButtonActive}
+                                className={styles.viewTabIndicator}
+                              />
                               {hasProblems(firewall.nom) && (
                                 <AlertCircleIcon
                                   style={{

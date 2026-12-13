@@ -30,6 +30,7 @@ import AntispamOverviewCharts from "./AntispamOverviewCharts";
 import SolutionOverviewDataTable from "./SolutionOverviewDataTable";
 import SolutionHistoryPane from "./SolutionHistoryPane";
 import { CloseIcon } from "../../Misc/Icons/AppIcons";
+import UiKitSlidingIndicator from "../../UiKit/components/UiKitSlidingIndicator";
 function formatDate(value) {
   if (value == null || value === "" || value === 0 || value === "0") return "-";
   try {
@@ -938,6 +939,7 @@ export function AntispamOverviewPanel({
 
       <div className={formStyles.body}>
         <nav className={formStyles.nav} aria-label="Sections overview antispam">
+          <UiKitSlidingIndicator variant="none" className={formStyles.navIndicator} />
           {navEntries.map((entry) =>
             entry.type === "group" ? (
               <div key={entry.key} className={styles.navGroupLabel}>

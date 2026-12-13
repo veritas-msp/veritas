@@ -24,6 +24,7 @@ import { useAppLocale } from "../../../hooks/useAppGeneralSettings";
 import { useCommonCopy } from "../../../hooks/useCommonCopy";
 import { interpolate } from "../../../i18n/translate";
 import styles from "./TabsBar.module.css";
+import UiKitSlidingIndicator from "../../UiKit/components/UiKitSlidingIndicator";
 import { CloseIcon } from "../Icons/AppIcons";
 export function getTabIcon(type, tabData) {
   switch (type) {
@@ -631,6 +632,9 @@ export default function TabsBar({
           strategy={horizontalListSortingStrategy}
         >
           <div ref={tabsContainerRef} className={styles.tabsContainer}>
+            {/* Onglet actif : le fond « page » et le trait d'accent glissent d'un onglet à
+                l'autre. Hors SortableContext items, il ne se déplace pas au glisser-déposer. */}
+            <UiKitSlidingIndicator variant="none" className={styles.tabIndicator} />
             {renderTabs()}
           </div>
         </SortableContext>

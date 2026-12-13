@@ -5878,6 +5878,22 @@
   color: var(--msp-accent);
 }
 
+/* Pastille glissante des périodes (UiKitSlidingIndicator, EquipmentDateRangeFilter) :
+   même rendu que .activityPresetBtnActive. Les boutons sont opaques : l'indicateur
+   passe au-dessus des inactifs, sous l'actif. */
+.activityPresetGroup > .activityPresetIndicator {
+  z-index: 0;
+  border: 1px solid var(--msp-accent);
+  background: var(--msp-accent-soft, rgba(43, 95, 171, 0.1));
+}
+
+.activityPresetGroup [data-slide-active] {
+  position: relative;
+  z-index: 1;
+  /* Fond effacé sans fondu : la pastille qui arrive reste visible dessous. */
+  transition-property: color;
+}
+
 .activityCustomRange {
   display: inline-flex;
   flex-wrap: nowrap;

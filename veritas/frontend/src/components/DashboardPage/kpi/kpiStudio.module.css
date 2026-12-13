@@ -178,8 +178,8 @@
 }
 .primary {
   border: none;
-  background: var(--msp-accent, #2b5fab);
-  color: #fff;
+  background: var(--msp-accent-fill, var(--msp-accent, #2b5fab));
+  color: var(--msp-on-accent, #fff);
 }
 .secondary {
   border: 1px solid var(--msp-border, #dbe3ee);

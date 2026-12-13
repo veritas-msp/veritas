@@ -2,6 +2,7 @@ import { useMemo, useState } from "react";
 import { Icon } from "@iconify/react";
 import layout from "../../EnterprisesPage/EnterpriseFormModal.module.css";
 import builderStyles from "./SalesFormBuilder.module.css";
+import UiKitSlidingIndicator from "../../UiKit/components/UiKitSlidingIndicator";
 import FormConditionsEditor from "./FormConditionsEditor";
 import MultiSuggestPicker from "./MultiSuggestPicker";
 import {
@@ -137,6 +138,7 @@ export default function SalesFormFieldPropertiesPanel({
       </div>
 
       <div className={builderStyles.propsTabs}>
+        <UiKitSlidingIndicator variant="underline" activeClassName={builderStyles.propsTabActive} />
         <button
           type="button"
           className={`${builderStyles.propsTab} ${activeTab === "properties" ? builderStyles.propsTabActive : ""}`}
