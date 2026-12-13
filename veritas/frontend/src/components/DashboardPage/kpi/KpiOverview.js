@@ -110,15 +110,15 @@ export default function KpiOverview({
           <p className={styles.heroText}>{headline}</p>
           <div className={styles.heroCounts}>
             <span className={styles.countChip}>
-              <Icon icon="mdi:alert-octagon" className={styles.level_critical} aria-hidden />
+              <Icon icon="mdi:alert-circle-outline" className={styles.level_critical} aria-hidden />
               {count("critical")} {to.critical}
             </span>
             <span className={styles.countChip}>
-              <Icon icon="mdi:alert" className={styles.level_warning} aria-hidden />
+              <Icon icon="mdi:eye-outline" className={styles.level_warning} aria-hidden />
               {count("warning")} {to.warning}
             </span>
             <span className={styles.countChip}>
-              <Icon icon="mdi:check-circle" className={styles.level_good} aria-hidden />
+              <Icon icon="mdi:check-circle-outline" className={styles.level_good} aria-hidden />
               {count("good")} {to.good}
             </span>
           </div>

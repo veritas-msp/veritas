@@ -611,7 +611,7 @@ export default function KpiReportDocument({
                   warning: row.warning,
                 }))}
                 keys={["critical", "warning"]}
-                colors={["#dc2626", "#d97706"]}
+                colors={["#c98a2b", "#d9c79a"]}
                 bucket={s.trend.bucket}
                 localeTag={localeTag}
                 bars

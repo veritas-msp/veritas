@@ -73,6 +73,12 @@ const DASHBOARD_TABS = [
   },
 ];
 
+/**
+ * Onglets qui défilent dans leur propre colonne (cockpitMain) : le conteneur ne doit pas
+ * défiler en plus. Les autres (vue d'ensemble, prestations…) défilent dans tabStack.
+ */
+const SELF_SCROLLING_TABS = new Set(["support", "devices", "enterprise", "knowledge"]);
+
 export default function DashboardPage() {
   const locale = useAppLocale();
   const formatters = useAppFormatters();
@@ -468,7 +474,7 @@ export default function DashboardPage() {
                   <AnimatePresence mode="wait">
                     <motion.div
                       key={`${activeTab}-${periodFilterKey}-${scopeFilterKey}`}
-                      className={`${styles.tabStack} ${styles.tabStackFill}`}
+                      className={`${styles.tabStack} ${SELF_SCROLLING_TABS.has(activeTab) ? styles.tabStackFill : ""}`}
                       initial={{
                         opacity: 0,
                         y: 6,
