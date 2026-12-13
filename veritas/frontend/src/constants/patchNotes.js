@@ -5,6 +5,19 @@
  */
 export const PATCH_NOTES = [
   {
+    version: "2.1.28",
+    date: "2026-12-13",
+    highlights: [
+      "Téléphone et tablette : barre supérieure fixe (menu, titre de la page, recherche) et menu latéral plus large avec libellés ; les fiches entreprise, contact, prestataire, matériel et tenant Microsoft 365 affichent leurs sections en onglets défilants ; les listes de tickets et de prestations se limitent à l’ID, au sujet et au statut sur téléphone.",
+      "Grand écran : les six domaines du tableau de bord KPI tiennent sur une ligne et la base de connaissances s’élargit ; l’inventaire replie ses filtres sur les écrans étroits.",
+      "Tableau de bord KPI : couleurs apaisées (ambre, sable, vert doux) et défilement des onglets réparé.",
+      "Supervision : un ordinateur, un portable ou un équipement personnalisé peut désormais être relié à Checkmk ; lignes d’alerte plus compactes et mieux séparées.",
+      "Tickets : la fenêtre « Modifier l’alerte » reprend le gabarit commun des fenêtres.",
+      "Base de connaissances : marges alignées sur les autres pages et indicateur qui glisse d’une section à l’autre.",
+      "Allègement du code : styles inutilisés retirés, sans changement visible.",
+    ],
+  },
+  {
     version: "2.1.27",
     date: "2026-12-13",
     highlights: [
