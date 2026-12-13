@@ -692,29 +692,6 @@
   display: block;
 }
 
-.visibilityModes {
-  display: flex;
-  gap: 0.35rem;
-  flex-wrap: wrap;
-}
-
-.visibilityModeBtn {
-  flex: 1;
-  min-width: 0;
-  padding: 0.45rem 0.55rem;
-  border: 1px solid var(--msp-border-light, #eef2f7);
-  border-radius: 8px;
-  background: var(--msp-surface-2, #f8fafc);
-  font-size: 0.78rem;
-  cursor: pointer;
-}
-
-.visibilityModeBtnActive {
-  border-color: var(--msp-accent);
-  background: var(--msp-accent-soft, rgba(59, 130, 246, 0.1));
-  color: var(--msp-accent);
-}
-
 @media (max-width: 1100px) {
   .palette {
     width: 180px;

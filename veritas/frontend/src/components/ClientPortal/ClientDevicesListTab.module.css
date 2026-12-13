@@ -1,74 +1,3 @@
-.root {
-  display: flex;
-  flex-direction: column;
-  flex: 1 0 auto;
-  min-height: 0;
-  gap: 16px;
-}
-
-.panelActions {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  flex-wrap: wrap;
-}
-
-.exportBtn,
-.toolBtn {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 6px 10px;
-  border-radius: var(--msp-radius-sm, 10px);
-  border: 1px solid var(--msp-border, var(--portal-border, #e4e8ee));
-  background: var(--msp-surface, var(--portal-surface, #fff));
-  color: var(--msp-text, var(--portal-text, #1a2332));
-  font-size: 0.78rem;
-  font-weight: 600;
-  font-family: inherit;
-  cursor: pointer;
-}
-
-.exportBtn:hover:not(:disabled),
-.toolBtn:hover:not(:disabled) {
-  border-color: var(--msp-accent, #2b5fab);
-}
-
-.exportBtn:disabled,
-.toolBtn:disabled {
-  opacity: 0.45;
-  cursor: not-allowed;
-}
-
-.toolBtnLabel {
-  display: inline;
-}
-
-table.deviceTable {
-  min-width: 720px;
-}
-
-@media (max-width: 767px) {
-  .panelActions {
-    width: 100%;
-  }
-
-  .toolBtn,
-  .exportBtn {
-    flex: 1 1 auto;
-    justify-content: center;
-    min-height: 2.5rem;
-  }
-
-  .toolBtnLabel {
-    display: inline;
-  }
-
-  table.deviceTable {
-    min-width: 640px;
-  }
-}
-
 .nameCell,
 .osCell {
   display: inline-flex;
@@ -106,11 +35,6 @@ table.deviceTable {
 .osIcon {
   flex-shrink: 0;
   color: var(--msp-muted, #5c6b82);
-}
-
-.stateCell {
-  text-align: center;
-  width: 4.5rem;
 }
 
 .emptyCategory {
@@ -351,13 +275,6 @@ table.deviceTable {
   filter: brightness(1.05);
 }
 
-:global(html.dark) .exportBtn,
-:global(html.dark) .toolBtn {
-  background: var(--msp-surface, #1f2d4a);
-  border-color: var(--msp-border, #3d5478);
-  color: var(--msp-text, #f0f4fa);
-}
-
 :global(html.dark) .modalContent {
   background: var(--msp-surface, #1f2d4a);
   border-color: var(--msp-border, #3d5478);
@@ -385,12 +302,6 @@ table.deviceTable {
 :global(html.dark) .dragHandle:hover {
   background: rgba(255, 255, 255, 0.08);
   color: var(--msp-text, #f0f4fa);
-}
-
-@media (max-width: 640px) {
-  .toolBtnLabel {
-    display: none;
-  }
 }
 
 .alertLink {

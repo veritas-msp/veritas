@@ -4,12 +4,6 @@
   gap: 0.85rem;
 }
 
-.settingsStack {
-  display: flex;
-  flex-direction: column;
-  gap: 1.35rem;
-}
-
 .settingsPanelTwoCol {
   width: min(1100px, 100%);
   margin: 0 auto;
@@ -92,49 +86,6 @@
   display: flex;
   flex-direction: column;
   gap: 0.5rem;
-}
-
-.inlineActive {
-  display: inline-flex;
-  align-items: flex-start;
-  gap: 0.55rem;
-  margin: 0;
-  padding: 0.7rem 0.85rem;
-  border: 1px solid var(--msp-border-light, #eef2f7);
-  border-radius: 10px;
-  background: var(--msp-surface-2, #f8fafc);
-  font-size: 0.84rem;
-  font-weight: 600;
-  color: var(--msp-text, #0f1c2e);
-  text-transform: none;
-  letter-spacing: normal;
-  cursor: pointer;
-  width: 100%;
-  box-sizing: border-box;
-}
-
-.inlineActiveOn {
-  border-color: color-mix(
-    in srgb,
-    var(--msp-accent, #2b5fab) 45%,
-    var(--msp-border-light, #eef2f7)
-  );
-  background: color-mix(in srgb, var(--msp-accent, #2b5fab) 8%, var(--msp-surface-2, #f8fafc));
-}
-
-.inlineActive input {
-  width: 1rem;
-  height: 1rem;
-  margin: 0.15rem 0 0;
-  flex: 0 0 auto;
-  accent-color: var(--msp-accent, #2b5fab);
-}
-
-.inlineActive span {
-  display: flex;
-  flex-direction: column;
-  gap: 0.2rem;
-  min-width: 0;
 }
 
 .visibilityTabs {
@@ -290,69 +241,11 @@
   align-items: center;
 }
 
-.publicUrlRow .input {
-  flex: 1;
-  min-width: 0;
-}
-
-.sectionDivider {
-  height: 1px;
-  margin: 0;
-  border: 0;
-  background: var(--msp-border-light, #eef2f7);
-}
-
-.suggestGrid {
-  display: grid;
-  gap: 1rem;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-  margin-top: 0.35rem;
-}
-
 .suggestStack {
   display: flex;
   flex-direction: column;
   gap: 0.85rem;
   margin-top: 0.35rem;
-}
-
-.assignmentPanel {
-  display: grid;
-  gap: 1rem;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-  margin-top: 0.65rem;
-}
-
-.assignmentList {
-  max-height: 9rem;
-  overflow: auto;
-  margin-top: 0.5rem;
-  border: 1px solid var(--msp-border-light, #eef2f7);
-  border-radius: 10px;
-  padding: 0.5rem 0.65rem;
-}
-
-.assignmentItem {
-  display: flex;
-  gap: 0.45rem;
-  font-size: 0.82rem;
-  padding: 0.25rem 0;
-  align-items: center;
-}
-
-.fieldRow {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.75rem;
-  padding: 0.65rem 0;
-  border-bottom: 1px solid var(--msp-border-light, #eef2f7);
-}
-
-.fieldRowMeta {
-  font-size: 0.78rem;
-  color: var(--msp-muted);
-  margin-top: 0.15rem;
 }
 
 .hint {
@@ -366,16 +259,6 @@
   display: flex;
   gap: 0.5rem;
   flex-wrap: wrap;
-}
-
-.fieldsEditor {
-  margin-top: 1.25rem;
-}
-
-.fieldsActions {
-  display: flex;
-  gap: 0.65rem;
-  margin-top: 1rem;
 }
 
 .targetRulesPage {
@@ -620,10 +503,6 @@
   gap: 0.15rem;
 }
 
-.targetPropsGrid {
-  margin-top: 0.35rem;
-}
-
 .conditionRow {
   display: grid;
   grid-template-columns: minmax(120px, 1.2fr) minmax(110px, 0.9fr) minmax(120px, 1fr) auto;
@@ -745,7 +624,6 @@
   margin-bottom: 0.35rem;
 }
 
-.templateFieldHead .label,
 .templateFieldHead label {
   margin-bottom: 0;
 }

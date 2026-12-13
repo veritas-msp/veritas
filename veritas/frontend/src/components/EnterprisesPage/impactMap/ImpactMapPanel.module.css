@@ -626,8 +626,7 @@
   color: var(--msp-text, #0f172a);
 }
 
-.empty p,
-.statusHint {
+.empty p {
   margin: 6px 0 0;
   font-size: 13px;
   line-height: 1.45;

@@ -150,12 +150,6 @@
   line-height: 1.45;
 }
 
-.fieldGrid2 {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 1rem;
-}
-
 .fieldFull {
   grid-column: 1 / -1;
 }
@@ -404,27 +398,6 @@
   padding: 0.2rem 0;
 }
 
-.criteriaSection {
-  margin-top: 1.25rem;
-  padding-top: 1.25rem;
-  border-top: 1px solid var(--msp-border, #eef2f7);
-}
-
-.criteriaHeader {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.75rem;
-  margin-bottom: 0.85rem;
-}
-
-.criteriaTitle {
-  font-size: 0.875rem;
-  font-weight: 700;
-  color: var(--msp-text, #0f1c2e);
-}
-
-.addRuleBtn,
 .addRuleBtnSecondary {
   display: inline-flex;
   align-items: center;
@@ -439,16 +412,6 @@
     filter 0.15s,
     background 0.15s,
     border-color 0.15s;
-}
-
-.addRuleBtn {
-  border: none;
-  background: var(--msp-accent-fill, var(--msp-accent));
-  color: var(--msp-on-accent, #fff);
-}
-
-.addRuleBtn:hover {
-  filter: brightness(1.05);
 }
 
 .addRuleBtnSecondary {
@@ -557,64 +520,6 @@
   gap: 0.5rem;
 }
 
-.criteriaList {
-  display: flex;
-  flex-direction: column;
-  gap: 0.65rem;
-}
-
-.criterionCard {
-  border: 1px solid var(--msp-border, #eef2f7);
-  border-radius: 12px;
-  background: var(--msp-surface-2, #f8fafc);
-  overflow: hidden;
-}
-
-.criterionCardHead {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.5rem;
-  padding: 0.55rem 0.75rem;
-  border-bottom: 1px solid var(--msp-border-light, #eef2f7);
-  background: var(--msp-surface, #fff);
-}
-
-.criterionIndex {
-  font-size: 0.72rem;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  color: var(--msp-muted-light, #8b9bb5);
-}
-
-.criterionRemove {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 28px;
-  height: 28px;
-  padding: 0;
-  border: none;
-  border-radius: 8px;
-  background: transparent;
-  color: var(--msp-muted-light, #8b9bb5);
-  cursor: pointer;
-  font-size: 0.75rem;
-}
-
-.criterionRemove:hover {
-  background: rgba(220, 38, 38, 0.1);
-  color: light-dark(#dc2626, color-mix(in srgb, #dc2626 30%, var(--msp-text)));
-}
-
-.criterionFields {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.75rem;
-  padding: 0.85rem;
-}
-
 .errorBox {
   display: flex;
   align-items: flex-start;
@@ -655,8 +560,6 @@
     border-radius: 18px 18px 0 0;
   }
 
-  .fieldGrid2,
-  .criterionFields,
   .criterionEditorGrid {
     grid-template-columns: 1fr;
   }

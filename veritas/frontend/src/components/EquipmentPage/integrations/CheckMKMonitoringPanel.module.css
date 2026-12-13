@@ -47,65 +47,6 @@
   overflow: hidden;
 }
 
-.header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.75rem;
-  margin-bottom: 0;
-  padding: 0.85rem 1.05rem;
-  border: 1px solid var(--msp-border-light, #e2e8f0);
-  border-radius: 14px;
-  background: var(--msp-surface);
-  box-shadow: 0 1px 2px rgba(15, 28, 46, 0.04);
-  flex-wrap: wrap;
-}
-
-.panelTab .header {
-  margin-bottom: 0;
-}
-
-.titleBlock {
-  flex: 1;
-  min-width: 200px;
-}
-
-.title {
-  display: inline-flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 0.4rem;
-  font-size: 0.72rem;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--msp-muted);
-  margin: 0 0 0.35rem;
-  min-width: 0;
-}
-
-.titleIcon {
-  color: var(--msp-accent);
-  font-size: 1rem;
-  opacity: 0.9;
-  flex-shrink: 0;
-}
-
-.alias {
-  color: var(--msp-muted-light);
-  font-weight: 500;
-  font-size: 0.78rem;
-  text-transform: none;
-  letter-spacing: normal;
-}
-
-.metaRow {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.4rem;
-  align-items: center;
-}
-
 .hostStateBadge {
   display: inline-flex;
   align-items: center;
@@ -116,16 +57,6 @@
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.03em;
-}
-
-.labelChip {
-  display: inline-flex;
-  padding: 0.12rem 0.45rem;
-  border-radius: var(--msp-radius-sm, 10px);
-  border: 1px solid var(--msp-border-light, var(--msp-border));
-  color: var(--msp-muted);
-  font-size: 0.7rem;
-  background: var(--msp-surface);
 }
 
 .ipText {
@@ -292,7 +223,6 @@
   overflow: auto;
 }
 
-.reportTable th .thContent,
 .reportTable th span {
   display: inline-flex;
   align-items: center;
@@ -315,18 +245,6 @@
 
 .panelReport .filterPills {
   flex-wrap: nowrap;
-}
-
-.infoCard {
-  flex-shrink: 0;
-  border: 1px solid var(--msp-border-light, var(--msp-border));
-  border-radius: var(--msp-radius-sm, 10px);
-  background: var(--msp-surface-2);
-  padding: 0.65rem 0.85rem 0.7rem;
-}
-
-.infoCardTop {
-  margin-bottom: 0.55rem;
 }
 
 /* Header Main : identité hôte + KPI séparés */
@@ -424,33 +342,6 @@
   opacity: 0.8;
 }
 
-.infoBar {
-  flex-shrink: 0;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.45rem 1rem;
-  padding: 0.35rem 0.15rem 0.55rem;
-  border-bottom: 1px solid var(--msp-border-light, var(--msp-border));
-}
-
-.infoBarHost {
-  display: inline-flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.35rem 0.5rem;
-  min-width: 0;
-}
-
-.titleHost {
-  color: var(--msp-text);
-  text-transform: none;
-  letter-spacing: normal;
-  font-size: 0.88rem;
-  font-weight: 700;
-}
-
 .kpiGrid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -467,44 +358,6 @@
   border: 1px solid var(--msp-border-light, #e2e8f0);
   border-radius: 10px;
   background: var(--msp-surface-2, #f7f9fc);
-}
-
-.kpiStrip {
-  display: inline-flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.35rem 0.65rem;
-  min-width: 0;
-}
-
-.kpiChip {
-  background: var(--msp-surface);
-  border: 1px solid var(--msp-border-light, var(--msp-border));
-  border-radius: 8px;
-  padding: 0.4rem 0.55rem;
-  display: flex;
-  flex-direction: column;
-  gap: 0.1rem;
-  min-width: 0;
-}
-
-.kpiChip .kpiValue {
-  font-size: 1.05rem;
-}
-
-.kpiInline {
-  display: inline-flex;
-  align-items: baseline;
-  gap: 0.3rem;
-  min-width: 0;
-  white-space: nowrap;
-}
-
-.kpiSep {
-  width: 1px;
-  height: 1.1rem;
-  background: var(--msp-border-light, var(--msp-border));
-  flex-shrink: 0;
 }
 
 .kpiPeriodRow {
@@ -561,22 +414,6 @@
   border-color: var(--msp-accent);
   color: var(--msp-accent);
   background: var(--msp-accent-soft);
-}
-
-.liveProblemsBlock {
-  padding: 0.45rem 0.65rem 0.25rem;
-  border-bottom: 1px solid var(--msp-border-light, var(--msp-border));
-  background: rgba(239, 68, 68, 0.05);
-}
-
-.liveProblemsTitle {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.35rem;
-  font-size: 0.68rem;
-  font-weight: 700;
-  color: #ef4444;
-  margin-bottom: 0.35rem;
 }
 
 .compactList {
@@ -673,27 +510,7 @@
   white-space: nowrap;
 }
 
-.compactEmpty {
-  padding: 0.85rem;
-  font-size: 0.75rem;
-  color: var(--msp-muted);
-  line-height: 1.4;
-}
-
 @media (max-width: 1100px) {
-  .infoBar {
-    flex-direction: column;
-    align-items: flex-start;
-  }
-
-  .kpiStrip {
-    width: 100%;
-  }
-
-  .kpiSep {
-    display: none;
-  }
-
   .hostIdentity {
     flex-wrap: wrap;
   }
@@ -718,10 +535,6 @@
   }
 }
 
-.hostInfoSection {
-  display: none;
-}
-
 .kpiLabel {
   font-size: 0.65rem;
   text-transform: uppercase;
@@ -739,10 +552,6 @@
   letter-spacing: -0.02em;
 }
 
-.kpiInline .kpiValue {
-  font-size: 0.92rem;
-}
-
 .kpiCard .kpiValue {
   font-size: 1.15rem;
 }
@@ -755,18 +564,6 @@
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-}
-
-.kpiTrendUp {
-  color: #ef4444;
-}
-
-.kpiTrendDown {
-  color: #13ba8e;
-}
-
-.kpiTrendFlat {
-  color: var(--msp-muted-light);
 }
 
 .kpiValueGood {
@@ -783,13 +580,6 @@
 
 .kpiValueAccent {
   color: var(--msp-accent);
-}
-
-.gridLayout,
-.sectionsStack {
-  display: flex;
-  flex-direction: column;
-  gap: 0.85rem;
 }
 
 .section {
@@ -919,13 +709,6 @@
   align-items: center;
 }
 
-.periodBarLabel {
-  font-size: 0.72rem;
-  color: var(--msp-muted);
-  margin-right: 0.25rem;
-  font-weight: 600;
-}
-
 .periodPill {
   padding: 0.12rem 0.4rem;
   font-size: 0.65rem;
@@ -951,114 +734,6 @@
   background: var(--msp-accent-fill, var(--msp-accent));
   border-color: var(--msp-accent);
   color: var(--msp-on-accent, #fff);
-}
-
-.calendarFilterBar {
-  padding: 0.55rem 0.85rem 0.65rem;
-  background: var(--msp-surface-2);
-  border-bottom: 1px solid var(--msp-border-light, var(--msp-border));
-  display: flex;
-  flex-direction: column;
-  gap: 0.55rem;
-}
-
-.calendarFilterRow {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.45rem;
-}
-
-.monthInput {
-  padding: 0.28rem 0.55rem;
-  font-size: 0.8rem;
-  border-radius: var(--msp-radius-sm, 10px);
-  border: 1px solid var(--msp-border);
-  background: var(--msp-surface);
-  color: var(--msp-text);
-  color-scheme: light dark;
-  cursor: pointer;
-}
-
-.monthInput:focus {
-  outline: none;
-  border-color: var(--msp-accent);
-  box-shadow: 0 0 0 2px var(--msp-accent-soft);
-}
-
-.calendarClearBtn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 28px;
-  height: 28px;
-  border: 1px solid var(--msp-border);
-  border-radius: var(--msp-radius-sm, 10px);
-  background: var(--msp-surface);
-  color: var(--msp-muted);
-  cursor: pointer;
-}
-
-.calendarClearBtn:hover {
-  border-color: #ef4444;
-  color: #ef4444;
-  background: color-mix(in srgb, #ef4444 10%, var(--msp-surface));
-}
-
-.calendarActiveLabel {
-  font-size: 0.78rem;
-  font-weight: 600;
-  color: var(--msp-accent);
-}
-
-.calendarMonthChips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.3rem;
-  align-items: center;
-}
-
-.calendarChipsHint {
-  font-size: 0.68rem;
-  color: var(--msp-muted-light);
-  margin-right: 0.15rem;
-}
-
-.calendarMonthChip {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.35rem;
-  padding: 0.22rem 0.5rem;
-  font-size: 0.7rem;
-  font-weight: 600;
-  border-radius: 999px;
-  border: 1px solid var(--msp-border);
-  background: var(--msp-surface);
-  color: var(--msp-muted);
-  cursor: pointer;
-  transition:
-    background 0.15s,
-    border-color 0.15s,
-    color 0.15s;
-}
-
-.calendarMonthChip:hover {
-  border-color: var(--msp-accent);
-  color: var(--msp-text);
-}
-
-.calendarMonthChipActive {
-  background: var(--msp-accent-soft);
-  border-color: var(--msp-accent);
-  color: var(--msp-accent);
-}
-
-.calendarMonthChipCount {
-  font-size: 0.62rem;
-  padding: 0.05rem 0.35rem;
-  border-radius: 999px;
-  background: var(--msp-surface-3, var(--msp-surface-2));
-  color: inherit;
 }
 
 .tableWrap {
@@ -1152,51 +827,11 @@
   font-variant-numeric: tabular-nums;
 }
 
-.openBtn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 28px;
-  height: 28px;
-  border: none;
-  border-radius: var(--msp-radius-sm, 10px);
-  background: transparent;
-  color: var(--msp-muted);
-  cursor: pointer;
-  transition:
-    background 0.15s,
-    color 0.15s;
-}
-
-.openBtn:hover {
-  background: var(--msp-accent-soft);
-  color: var(--msp-accent);
-}
-
 .emptyMsg {
   padding: 2rem 1rem;
   text-align: center;
   color: var(--msp-muted);
   font-size: 0.85rem;
-}
-
-.emptyIcon {
-  font-size: 2.25rem;
-  color: var(--msp-accent);
-  margin-bottom: 0.75rem;
-}
-
-.emptyTitle {
-  margin: 0 0 0.5rem;
-  color: var(--msp-text);
-  font-size: 0.95rem;
-  font-weight: 700;
-}
-
-.emptyText {
-  margin: 0 0 1rem;
-  font-size: 0.82rem;
-  color: var(--msp-muted);
 }
 
 .mapCta {
@@ -1296,8 +931,6 @@
   height: 320px;
 }
 
-:global(html.dark) .header,
-:global(body.dark) .header,
 :global(html.dark) .section,
 :global(body.dark) .section {
   background: var(--msp-surface, #1a2540);

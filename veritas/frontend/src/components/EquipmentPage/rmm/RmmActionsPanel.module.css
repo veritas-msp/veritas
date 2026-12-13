@@ -583,21 +583,6 @@
   }
 }
 
-.updatesHead {
-  display: flex;
-  align-items: flex-start;
-  gap: 10px;
-  font-size: 14px;
-  color: var(--msp-text);
-}
-
-.updatesIcon {
-  flex-shrink: 0;
-  margin-top: 2px;
-  font-size: 22px;
-  color: var(--msp-accent);
-}
-
 .sectionTitle {
   margin: 6px 0 0;
   font-size: 13px;
@@ -621,28 +606,6 @@
 .sectionHeader .search {
   flex: 0 1 300px;
   min-width: 180px;
-}
-
-.updateList {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  max-height: 360px;
-  margin: 0;
-  padding: 0;
-  overflow: auto;
-  list-style: none;
-  font-size: 12.5px;
-  color: var(--msp-text);
-}
-
-.updateList li {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px;
-  padding: 4px 0;
-  border-bottom: 1px solid var(--msp-border-light, var(--msp-border));
 }
 
 /* ---------- Scripts: list with a view button, code in a large modal, live runs ---------- */

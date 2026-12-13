@@ -63,53 +63,6 @@
   flex-shrink: 0;
 }
 
-.statusDot {
-  flex-shrink: 0;
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 8px;
-  margin-top: 0.25rem;
-  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.8);
-}
-
-.statusDot.excellent {
-  background-color: #10b981;
-  color: #10b981;
-}
-
-.statusDot.good {
-  background-color: #22c55e;
-  color: #22c55e;
-}
-
-.statusDot.poor {
-  background-color: #eab308;
-  color: #eab308;
-}
-
-.statusDot.warning {
-  background-color: #f59e0b;
-  color: #f59e0b;
-}
-
-.statusDot.critical {
-  background-color: #ef4444;
-  color: #ef4444;
-}
-
-.statusDot.unknown {
-  background-color: #6b7280;
-  color: #6b7280;
-}
-
-.dark .statusDot {
-  box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.3);
-}
-
 .nddInfo {
   display: flex;
   flex-direction: column;
@@ -192,42 +145,6 @@
   color: var(--msp-muted, #9ca3af);
 }
 
-.nddDetailsContainer {
-  width: 100%;
-  padding-bottom: 0.75rem;
-  border-bottom: 1px solid #f3f4f6;
-}
-
-.dark .nddDetailsContainer {
-  border-bottom-color: var(--msp-border, #374151);
-}
-
-.nddDetailsLine {
-  font-size: 13px;
-  color: #6b7280;
-  margin: 0;
-  line-height: 1.5;
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  width: 100%;
-  justify-content: flex-start;
-}
-
-.dark .nddDetailsLine {
-  color: var(--msp-muted, #9ca3af);
-}
-
-.nddInfoIcon {
-  font-size: 1rem;
-  color: #d1d5db;
-  flex-shrink: 0;
-}
-
-.dark .nddInfoIcon {
-  color: #6b7280;
-}
-
 @keyframes spin {
   from {
     transform: rotate(0deg);
@@ -235,44 +152,6 @@
   to {
     transform: rotate(360deg);
   }
-}
-
-.roleLabel {
-  font-size: 10px;
-  font-weight: 600;
-  padding: 3px 8px;
-  border-radius: 4px;
-  text-transform: uppercase;
-  letter-spacing: 0.4px;
-  white-space: nowrap;
-  max-width: 120px;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
-}
-
-.dark .roleLabel {
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
-}
-
-.registrarLabel {
-  font-size: 10px;
-  font-weight: 500;
-  padding: 3px 8px;
-  border-radius: 4px;
-  background-color: #f3f4f6;
-  color: #6b7280;
-  white-space: nowrap;
-  max-width: 120px;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  border: 1px solid #e5e7eb;
-}
-
-.dark .registrarLabel {
-  background-color: #4a4a6a;
-  color: #d1d5db;
-  border-color: #6b7280;
 }
 
 .commentTextarea {
@@ -375,20 +254,8 @@
     width: 100%;
   }
 
-  .nddType {
-    align-self: flex-start;
-  }
-
   .nddName {
     font-size: 15px;
-  }
-
-  .nddDetails {
-    font-size: 13px;
-  }
-
-  .commentInput {
-    min-height: 60px;
   }
 }
 
@@ -404,14 +271,5 @@
 
   .nddName {
     font-size: 14px;
-  }
-
-  .nddDetails {
-    font-size: 12px;
-  }
-
-  .commentInput {
-    font-size: 13px;
-    min-height: 50px;
   }
 }

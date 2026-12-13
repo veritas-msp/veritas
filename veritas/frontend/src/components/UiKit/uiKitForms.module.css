@@ -38,7 +38,6 @@
 }
 
 .input,
-.select,
 .textarea {
   width: 100%;
   border: 1px solid var(--msp-border);
@@ -64,16 +63,13 @@
 }
 
 .input:hover:not(:disabled),
-.select:hover:not(:disabled),
 .textarea:hover:not(:disabled) {
   border-color: color-mix(in srgb, var(--msp-accent) 35%, var(--msp-border));
 }
 
 .input:focus,
-.select:focus,
 .textarea:focus,
 .input:focus-visible,
-.select:focus-visible,
 .textarea:focus-visible {
   outline: none;
   border-color: color-mix(in srgb, var(--msp-accent) 70%, var(--msp-border));
@@ -82,7 +78,6 @@
 }
 
 .input:disabled,
-.select:disabled,
 .textarea:disabled {
   opacity: 0.55;
   cursor: not-allowed;

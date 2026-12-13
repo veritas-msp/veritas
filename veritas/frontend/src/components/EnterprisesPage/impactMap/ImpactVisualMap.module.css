@@ -131,11 +131,6 @@
   stroke-linecap: round;
 }
 
-.linkSoft {
-  stroke: rgba(125, 211, 252, 0.38);
-  stroke-width: 1.2;
-}
-
 .linkSeparated {
   stroke: #fbbf24;
   stroke-dasharray: 5 4;
@@ -296,16 +291,11 @@
   display: inline-block;
 }
 
-.legendLink,
-.legendSoft {
+.legendLink {
   width: 16px !important;
   height: 0 !important;
   border-radius: 0 !important;
   border-top: 2px solid #7dd3fc;
-}
-
-.legendSoft {
-  border-top-color: rgba(125, 211, 252, 0.45);
 }
 
 .legendHa {

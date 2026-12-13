@@ -4,35 +4,6 @@
   isolation: isolate;
 }
 
-.heroTicketSlot {
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  min-width: 0;
-  flex: 1 1 12rem;
-  height: 100%;
-  max-height: 100%;
-  overflow: visible;
-}
-
-.heroTicketSlot > * {
-  display: flex;
-  align-items: center;
-  width: 100%;
-  min-width: 0;
-  height: 100%;
-  max-height: 100%;
-  overflow: visible;
-}
-
-.panelHint {
-  flex: 0 0 auto;
-  margin: 0 0 0.75rem;
-  font-size: 0.78rem;
-  line-height: 1.4;
-  color: var(--msp-muted, #5c6b82);
-}
-
 .sidebarNotes {
   margin: 0;
   font-size: 0.82rem;
@@ -40,18 +11,6 @@
   color: var(--msp-text, #0f172a);
   white-space: pre-wrap;
   word-break: break-word;
-}
-
-.coordValueLink {
-  font-size: 0.84rem;
-  font-weight: 600;
-  color: var(--msp-accent, #2b5fab);
-  text-decoration: none;
-  word-break: break-word;
-}
-
-.coordValueLink:hover {
-  text-decoration: underline;
 }
 
 .sidebarCommSection {

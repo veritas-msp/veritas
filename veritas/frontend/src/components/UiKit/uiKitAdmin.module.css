@@ -1,15 +1,4 @@
 /* —— Menu administration (AdminPanel) —— */
-.adminMenuDemo {
-  display: grid;
-  grid-template-columns: minmax(15rem, 16.25rem) minmax(0, 1fr);
-  gap: 0;
-  height: 28rem;
-  border: 1px solid var(--msp-border-light);
-  border-radius: var(--msp-radius);
-  background: var(--msp-surface);
-  box-shadow: var(--msp-shadow-sm);
-  overflow: hidden;
-}
 
 .adminMenu {
   display: flex;
@@ -318,25 +307,6 @@
 
 .adminNavSubItem {
   padding: 0.45rem 0.55rem;
-}
-
-.adminMenuContent {
-  padding: 1.25rem 1.35rem;
-  background: var(--msp-bg);
-  min-height: 0;
-}
-
-.adminMenuContentTitle {
-  margin: 0 0 0.25rem;
-  font-size: 0.95rem;
-  font-weight: 700;
-  color: var(--msp-text);
-}
-
-.adminMenuContentHint {
-  margin: 0;
-  font-size: 0.8rem;
-  color: var(--msp-muted);
 }
 
 /* —— Pro lock (AdminPanel) —— */

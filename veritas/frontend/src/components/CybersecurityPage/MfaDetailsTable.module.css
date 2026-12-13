@@ -28,14 +28,6 @@
   flex: 0 0 auto;
 }
 
-.tableSectionHeaderRow {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 1rem;
-  flex-wrap: wrap;
-}
-
 .tableSectionTitle {
   margin: 0;
   font-size: 0.95rem;
@@ -74,12 +66,6 @@
 .cardIcon {
   font-size: 1.5rem;
   color: var(--msp-accent, #2b5fab);
-}
-
-.headerActions {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
 }
 
 .serviceAccountsRow {
@@ -311,18 +297,6 @@
   padding: 0 0.5rem;
 }
 
-.tableControlsRow {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  margin-top: 1rem;
-}
-
-.tableControlsCenter {
-  display: flex;
-  justify-content: center;
-}
-
 .tableContainer {
   overflow-x: auto;
   margin-top: 0;
@@ -444,21 +418,6 @@
   min-width: 150px;
 }
 
-.registrationCell {
-  width: 120px;
-  text-align: center;
-  font-size: 0.85rem;
-  color: var(--msp-muted, #5c6b82);
-}
-
-.registrationCell span {
-  font-weight: 500;
-}
-
-.noDate {
-  color: var(--msp-muted, #5c6b82);
-}
-
 .accountCell {
   width: 80px;
   text-align: center;
@@ -560,15 +519,6 @@
   .userCell {
     min-width: 120px;
     max-width: 150px;
-  }
-
-  .methodsList {
-    gap: 0.25rem;
-  }
-
-  .methodIcon {
-    width: 20px;
-    height: 20px;
   }
 }
 

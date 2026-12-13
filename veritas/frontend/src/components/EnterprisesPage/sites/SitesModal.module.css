@@ -88,12 +88,6 @@
   color: var(--msp-text, #0f1c2e);
 }
 
-.subtitle {
-  margin: 0.15rem 0 0;
-  font-size: 0.76rem;
-  color: var(--msp-muted, #5c6b82);
-}
-
 .closeBtn {
   flex-shrink: 0 !important;
   width: 2.15rem !important;
@@ -281,59 +275,6 @@
   justify-content: flex-end;
 }
 
-.refreshProgress {
-  margin: 0.55rem 0.7rem 0.15rem;
-  padding: 0.55rem 0.65rem;
-  border-radius: 10px;
-  border: 1px solid color-mix(in srgb, var(--msp-accent) 18%, transparent);
-  background: var(--msp-accent-soft, rgba(43, 95, 171, 0.08));
-  flex-shrink: 0;
-}
-
-.refreshProgressMeta {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.5rem;
-}
-
-.refreshProgressTitle {
-  font-size: 0.72rem;
-  font-weight: 700;
-  color: var(--msp-accent, #2b5fab);
-}
-
-.refreshProgressCount {
-  font-size: 0.72rem;
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-  color: var(--msp-text, #0f1c2e);
-}
-
-.refreshProgressTrack {
-  margin-top: 0.4rem;
-  height: 5px;
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--msp-accent) 14%, transparent);
-  overflow: hidden;
-}
-
-.refreshProgressFill {
-  height: 100%;
-  border-radius: inherit;
-  background: var(--msp-accent-fill, var(--msp-accent));
-  transition: width 0.25s ease;
-}
-
-.refreshProgressName {
-  margin: 0.35rem 0 0;
-  font-size: 0.74rem;
-  color: var(--msp-muted, #5c6b82);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
 .listTitle {
   font-size: 0.78rem;
   font-weight: 700;
@@ -342,7 +283,6 @@
   letter-spacing: 0.04em;
 }
 
-.addBtn,
 .iconBtn {
   display: inline-flex;
   align-items: center;
@@ -396,20 +336,17 @@
   pointer-events: none;
 }
 
-.addBtn:hover,
 .iconBtn:hover:not(:disabled) {
   border-color: var(--msp-accent, #2b5fab);
   background: var(--msp-accent-soft, rgba(43, 95, 171, 0.08));
   color: var(--msp-accent, #2b5fab);
 }
 
-.addBtn:disabled,
 .iconBtn:disabled {
   opacity: 0.45;
   cursor: not-allowed;
 }
 
-.addBtn:disabled:hover,
 .iconBtn:disabled:hover {
   border-color: var(--msp-border, #dde3ed);
   background: var(--msp-surface, #fff);
@@ -839,44 +776,6 @@
 
 .fieldFull {
   grid-column: 1 / -1;
-}
-
-.label {
-  font-size: 0.68rem;
-  font-weight: 600;
-  color: var(--msp-muted, #5c6b82);
-}
-
-.labelRequired::after {
-  content: " *";
-  color: light-dark(#dc2626, color-mix(in srgb, #dc2626 30%, var(--msp-text)));
-}
-
-.input {
-  width: 100%;
-  padding: 0.42rem 0.55rem;
-  border: 1px solid var(--msp-border, #dde3ed);
-  border-radius: 8px;
-  background: var(--msp-surface, #fff);
-  font-size: 0.8rem;
-  color: var(--msp-text, #0f1c2e);
-}
-
-.shell input.input:hover:not(:disabled),
-.shell select.input:hover:not(:disabled),
-.shell textarea.input:hover:not(:disabled) {
-  border-color: color-mix(in srgb, var(--msp-accent) 35%, transparent);
-}
-
-.shell input.input:focus,
-.shell input.input:focus-visible,
-.shell select.input:focus,
-.shell select.input:focus-visible,
-.shell textarea.input:focus,
-.shell textarea.input:focus-visible {
-  outline: none;
-  border-color: var(--msp-accent, #2b5fab);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--msp-accent) 12%, transparent);
 }
 
 .fieldSwitch {

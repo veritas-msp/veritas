@@ -312,17 +312,6 @@
   color: var(--msp-muted, #5c6b82);
 }
 
-.adminOnly {
-  margin: 0 0 0.75rem;
-  padding: 0.55rem 0.7rem;
-  border-radius: 10px;
-  border: 1px solid color-mix(in srgb, var(--msp-accent) 18%, transparent);
-  background: color-mix(in srgb, var(--msp-accent) 8%, transparent);
-  font-size: 0.8rem;
-  color: var(--msp-accent, #2b5fab);
-  line-height: 1.4;
-}
-
 .listHead {
   display: flex;
   align-items: baseline;
@@ -641,12 +630,6 @@
 }
 
 :global(html.dark) .statusActive {
-  color: #7eb3e8;
-}
-
-:global(html.dark) .adminOnly {
-  background: color-mix(in srgb, var(--msp-accent) 12%, transparent);
-  border-color: color-mix(in srgb, var(--msp-accent) 22%, transparent);
   color: #7eb3e8;
 }
 

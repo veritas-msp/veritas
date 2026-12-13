@@ -280,20 +280,6 @@
   overscroll-behavior: contain;
 }
 
-.asidePanel {
-  flex: 1 1 auto;
-  width: 100%;
-  max-width: none;
-  min-height: 0;
-}
-
-.progressContainer {
-  display: flex;
-  align-items: center;
-  gap: 0.65rem;
-  padding: 0.35rem 0.85rem 0.75rem;
-}
-
 .overviewStack {
   display: flex;
   flex-direction: column;
@@ -428,8 +414,7 @@
   color: var(--msp-muted, #5c6b82);
 }
 
-.textLinkBtn,
-.collapseToggle {
+.textLinkBtn {
   font: inherit;
   cursor: pointer;
 }
@@ -445,60 +430,6 @@
 
 .textLinkBtn:hover {
   text-decoration: underline;
-}
-
-.collapseToggle {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
-  width: 100%;
-  margin: 0;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  color: var(--msp-text, #0f1c2e);
-  font-size: 0.8rem;
-  font-weight: 700;
-  text-align: left;
-}
-
-.metaGrid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.45rem 0.75rem;
-}
-
-.metaItem {
-  display: flex;
-  flex-direction: column;
-  gap: 0.12rem;
-  min-width: 0;
-}
-
-.metaItemWide {
-  grid-column: 1 / -1;
-}
-
-.metaLabel {
-  font-size: 0.65rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  color: var(--msp-muted-light, #8b9bb5);
-}
-
-.metaValue,
-.metaValueMuted {
-  font-size: 0.78rem;
-  font-weight: 600;
-  color: var(--msp-text, #0f1c2e);
-  line-height: 1.35;
-  word-break: break-word;
-}
-
-.metaValueMuted {
-  color: var(--msp-muted, #5c6b82);
-  font-weight: 500;
 }
 
 .progressBlock {
@@ -621,62 +552,6 @@
   color: var(--msp-accent, #2b5fab);
 }
 
-.lifecycleBtn,
-.lifecycleBtnSecondary {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
-  height: 2.625rem;
-  padding: 0 0.9rem;
-  border-radius: 12px;
-  font-size: 0.8125rem;
-  font-weight: 600;
-  cursor: pointer;
-  transition:
-    background 0.15s,
-    border-color 0.15s,
-    color 0.15s,
-    opacity 0.15s,
-    box-shadow 0.15s;
-  white-space: nowrap;
-}
-
-.lifecycleBtn {
-  border: 1px solid var(--msp-accent, #2b5fab);
-  background: var(--msp-accent-fill, var(--msp-accent));
-  color: var(--msp-on-accent, #fff);
-}
-
-.lifecycleBtn:hover:not(:disabled) {
-  background: var(--msp-accent-dark, #1a3d75);
-  border-color: var(--msp-accent-dark, #1a3d75);
-}
-
-.lifecycleBtnSecondary {
-  border: 1px solid var(--msp-border, #c5d0df);
-  background: var(--msp-surface-2, #f7f9fc);
-  color: var(--msp-text, #0f1c2e);
-}
-
-.lifecycleBtnSecondary:hover:not(:disabled) {
-  border-color: var(--msp-accent, #2b5fab);
-  color: var(--msp-accent, #2b5fab);
-  background: var(--msp-accent-soft, rgba(43, 95, 171, 0.1));
-}
-
-.lifecycleBtn:disabled,
-.lifecycleBtnSecondary:disabled {
-  opacity: 0.45;
-  cursor: not-allowed;
-}
-
-.lastSyncMeta {
-  font-size: 0.75rem;
-  font-weight: 500;
-  color: var(--msp-muted, #5c6b82);
-  white-space: nowrap;
-}
-
 @media (max-width: 1280px) {
   .workspace {
     grid-template-columns: minmax(200px, 240px) minmax(0, 1fr);
@@ -739,45 +614,12 @@
     overflow: visible !important;
   }
 
-  .metaGrid {
-    grid-template-columns: 1fr;
-  }
-
   .overviewKpiGrid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
 /* Legacy / modal helpers */
-.pageBodyFull {
-  max-width: none !important;
-  width: 100%;
-  margin: 0 !important;
-  padding: 1.35rem 1.75rem 2.5rem;
-  box-sizing: border-box;
-}
-
-.pageGridFull {
-  display: grid;
-  grid-template-columns: minmax(0, 1.4fr) minmax(280px, 1fr) 320px;
-  gap: 1.5rem;
-  align-items: start;
-  width: 100%;
-}
-
-.pageGridTwoCol {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 320px;
-  gap: 1.5rem;
-  align-items: start;
-  width: 100%;
-}
-
-.colCenter {
-  display: flex;
-  flex-direction: column;
-  gap: 1.5rem;
-}
 
 .loading,
 .error {

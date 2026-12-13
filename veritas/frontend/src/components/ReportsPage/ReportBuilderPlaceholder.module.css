@@ -91,13 +91,6 @@
   flex-shrink: 0;
 }
 
-.heroHint {
-  margin: 0.4rem 0 0;
-  font-size: 0.78rem;
-  line-height: 1.4;
-  color: var(--msp-muted, #5c6b82);
-}
-
 .heroActions {
   display: inline-flex;
   align-items: center;
@@ -108,7 +101,6 @@
 }
 
 .heroBtn,
-.heroBtnPrimary,
 .heroIconBtn {
   display: inline-flex;
   align-items: center;
@@ -126,8 +118,7 @@
     box-shadow 0.15s ease;
 }
 
-.heroBtn,
-.heroBtnPrimary {
+.heroBtn {
   min-height: 40px;
   padding: 0 0.9rem;
   border-radius: 10px;
@@ -183,57 +174,12 @@
   color: var(--msp-accent, #2b5fab);
 }
 
-.heroBtnActive {
-  border-color: var(--msp-accent, #2b5fab);
-  background: var(--msp-accent-soft, rgba(43, 95, 171, 0.1));
-  color: var(--msp-accent, #2b5fab);
-}
-
-.heroBtnPrimary {
-  border: 1px solid var(--msp-accent, #2b5fab);
-  background: var(--msp-accent-fill, var(--msp-accent));
-  color: var(--msp-on-accent, #fff);
-}
-
-.heroBtnPrimary:hover:not(:disabled) {
-  filter: brightness(1.06);
-}
-
 .heroBtn:disabled,
-.heroBtnPrimary:disabled,
 .heroIconBtn:disabled {
   opacity: 0.45;
   cursor: not-allowed;
   transform: none;
   box-shadow: none;
-}
-
-.heroBtnBadge {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 1.15rem;
-  height: 1.15rem;
-  padding: 0 0.28rem;
-  border-radius: 999px;
-  background: var(--msp-accent-fill, var(--msp-accent));
-  color: var(--msp-on-accent, #fff);
-  font-size: 0.65rem;
-  font-weight: 700;
-}
-
-.heroBtnActive .heroBtnBadge {
-  background: var(--msp-accent-dark, #1a3d75);
-}
-
-.heroSpin {
-  animation: spin 1s linear infinite;
-}
-
-@keyframes spin {
-  to {
-    transform: rotate(360deg);
-  }
 }
 
 .builderBody {
@@ -361,13 +307,6 @@
   font-size: 0.72rem;
   font-weight: 700;
   flex-shrink: 0;
-}
-
-.commentsPaneLead {
-  margin: 0.7rem 1rem 0;
-  font-size: 0.78rem;
-  line-height: 1.45;
-  color: var(--msp-muted, #5c6b82);
 }
 
 .commentsPaneComposerWrap {
@@ -643,12 +582,6 @@
   background: transparent;
 }
 
-.commentsPaneHint {
-  font-size: 0.72rem;
-  line-height: 1.4;
-  color: var(--msp-muted, #5c6b82);
-}
-
 .commentsPaneTextarea {
   width: 100%;
   resize: vertical;
@@ -920,51 +853,6 @@
   }
 }
 
-.headerRow {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 1rem;
-  width: 100%;
-}
-
-.headerActions {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
-  flex-shrink: 0;
-  padding-top: 0.15rem;
-}
-
-.headerActionBtn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 2.15rem;
-  height: 2.15rem;
-  border-radius: 10px;
-  border: 1px solid var(--msp-border, #c5d0df);
-  background: var(--msp-surface, #fff);
-  color: var(--msp-muted, #5c6b82);
-  cursor: pointer;
-}
-
-.headerActionBtn:hover:not(:disabled) {
-  border-color: var(--msp-accent, #2b5fab);
-  color: var(--msp-accent, #2b5fab);
-}
-
-.headerActionBtnActive {
-  border-color: var(--msp-accent, #2b5fab);
-  background: var(--msp-accent-soft, rgba(43, 95, 171, 0.1));
-  color: var(--msp-accent, #2b5fab);
-}
-
-.headerActionBtn:disabled {
-  opacity: 0.4;
-  cursor: not-allowed;
-}
-
 .stepPanelHead {
   display: flex;
   align-items: center;
@@ -1168,8 +1056,7 @@
 
 :global(html.dark) .builderToolbarSubtitle,
 :global(html.dark) .headerSubtitle,
-:global(html.dark) .stepPanelMeta,
-:global(html.dark) .heroHint {
+:global(html.dark) .stepPanelMeta {
   color: var(--msp-muted, #9aabbf);
 }
 

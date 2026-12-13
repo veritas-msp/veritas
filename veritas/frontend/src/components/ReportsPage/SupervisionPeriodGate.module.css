@@ -93,13 +93,6 @@
   user-select: none;
 }
 
-.heroHint {
-  margin: 0;
-  font-size: 0.86rem;
-  line-height: 1.45;
-  color: var(--msp-muted, #5c6b82);
-}
-
 .heroChips {
   display: flex;
   flex-wrap: wrap;
@@ -469,20 +462,6 @@
 .topicUnavailable .topicLabel {
   color: #94a3b8;
   font-weight: 600;
-}
-
-.topicIconGlyph {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 1.4rem;
-  height: 1.4rem;
-  color: inherit;
-  line-height: 0;
-}
-
-.topicIconGlyph svg {
-  display: block;
 }
 
 .topicLabel {

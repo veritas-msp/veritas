@@ -4,10 +4,6 @@
   gap: 1.75rem;
 }
 
-.compactForm {
-  gap: 1.25rem;
-}
-
 .introBlock {
   display: flex;
   align-items: flex-start;
@@ -39,13 +35,6 @@
   padding-top: 0.4rem;
 }
 
-.introTitle {
-  margin: 0;
-  font-size: 0.98rem;
-  font-weight: 600;
-  color: light-dark(#111827, color-mix(in srgb, #111827 30%, var(--msp-text)));
-}
-
 .introText {
   margin: 0;
   font-size: 0.85rem;
@@ -57,13 +46,6 @@
   height: 1px;
   width: 100%;
   background-color: #15d1a0;
-}
-
-.title {
-  font-size: 1.1rem;
-  font-weight: 600;
-  color: var(--text-primary);
-  margin: 0;
 }
 
 .formSection {
@@ -129,12 +111,6 @@
   gap: 0.5rem;
 }
 
-.fieldIcon {
-  width: 14px;
-  height: 14px;
-  color: #13ba8e;
-}
-
 .formField input,
 .formField select {
   padding: 0.625rem 0.875rem;
@@ -165,20 +141,6 @@
   background-color: var(--bg-tertiary, #1e1e3f);
   color: var(--text-muted, #9ca3af);
   cursor: not-allowed;
-}
-
-.fieldHelp {
-  color: var(--text-secondary);
-  font-size: 0.8rem;
-  line-height: 1.4;
-  margin-top: 0.25rem;
-}
-
-.sectionTitle {
-  font-size: 1.1rem;
-  font-weight: 600;
-  color: var(--text-primary);
-  margin: 0 0 0.5rem 0;
 }
 
 .sectionDescription {
@@ -311,25 +273,6 @@
   text-transform: uppercase;
   letter-spacing: 0.05em;
   text-align: center;
-}
-
-.optionsIntro {
-  display: flex;
-  align-items: flex-start;
-  gap: 0.5rem;
-  font-size: 0.85rem;
-  color: var(--text-secondary, #9ca3af);
-}
-
-.optionsIntroIcon {
-  color: #15d1a0;
-  font-size: 1.2rem;
-  margin-top: 0.1rem;
-}
-
-.optionsIntroText {
-  margin: 0;
-  line-height: 1.4;
 }
 
 .moduleItem {
