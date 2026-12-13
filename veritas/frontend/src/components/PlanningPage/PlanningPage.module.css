@@ -334,6 +334,10 @@
   border-bottom: none;
 }
 
+.teamFilterRow .filterItemLabel {
+  font-weight: 650;
+}
+
 .teamFilterIcon {
   width: 1.15rem;
   height: 1.15rem;

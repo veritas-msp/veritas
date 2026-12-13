@@ -322,6 +322,9 @@
   gap: 0.35rem;
   flex-wrap: wrap;
 }
+.adminNavItemProBadge {
+  flex-shrink: 0;
+}
 /* Pastille « à voir » sur une entrée (ex. Mise à jour disponible), comme sur le bouton compte. */
 .adminNavItemDot {
   flex-shrink: 0;
