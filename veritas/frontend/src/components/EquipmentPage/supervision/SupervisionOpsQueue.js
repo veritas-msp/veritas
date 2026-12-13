@@ -216,7 +216,7 @@ function QueueSkeletonRows({ count = 8 }) {
   return Array.from({ length: count }, (_, index) => (
     <tr key={`skeleton-${index}`} className={styles.dataRow} aria-hidden>
       <td className={styles.severityCell}>
-        <SkeletonBone style={{ width: "1.75rem", height: "1.75rem", borderRadius: "8px" }} />
+        <SkeletonBone style={{ width: "1.6rem", height: "1.6rem", borderRadius: "8px" }} />
       </td>
       <td className={styles.alertCell}>
         <div className={styles.alertBody}>
@@ -234,23 +234,27 @@ function QueueSkeletonRows({ count = 8 }) {
                 {"\u200b"}
               </span>
             </span>
-            <span className={styles.alertDetail}>
-              <SkeletonBone
-                style={{
-                  display: "inline-block",
-                  verticalAlign: "middle",
-                  width: `${[16, 12, 18, 10][index % 4]}rem`,
-                  height: "0.65rem",
-                }}
-              />
-            </span>
-            <span className={styles.alertWhere}>
-              <span className={styles.familyIcon}>
+            <span className={styles.alertSub}>
+              <span className={styles.alertWhere}>
+                <span className={styles.familyIcon}>
+                  <SkeletonBone
+                    style={{ width: "1.05rem", height: "1.05rem", borderRadius: "5px" }}
+                  />
+                </span>
                 <SkeletonBone
-                  style={{ width: "1.05rem", height: "1.05rem", borderRadius: "5px" }}
+                  style={{ width: `${[5.5, 7, 6][index % 3]}rem`, height: "0.65rem" }}
                 />
               </span>
-              <SkeletonBone style={{ width: `${[5.5, 7, 6][index % 3]}rem`, height: "0.65rem" }} />
+              <span className={styles.alertDetail}>
+                <SkeletonBone
+                  style={{
+                    display: "inline-block",
+                    verticalAlign: "middle",
+                    width: `${[16, 12, 18, 10][index % 4]}rem`,
+                    height: "0.65rem",
+                  }}
+                />
+              </span>
             </span>
           </div>
         </div>
@@ -724,33 +728,35 @@ export default function SupervisionOpsQueue({
                   n2={n2}
                 />
               </span>
-              <span className={styles.alertDetail} title={titles.join(" · ")}>
-                {titles.join(" · ")}
-              </span>
-              <span className={styles.alertWhere}>
-                <span className={styles.familyIcon} aria-hidden>
-                  <Icon icon={familyMeta?.icon || alertRowIcon(lead)} />
+              <span className={styles.alertSub}>
+                <span className={styles.alertWhere}>
+                  <span className={styles.familyIcon} aria-hidden>
+                    <Icon icon={familyMeta?.icon || alertRowIcon(lead)} />
+                  </span>
+                  {lead.clientName && lead.clientId && onOpenClient ? (
+                    <button
+                      type="button"
+                      className={`${styles.deviceLink} ${styles.clientLink}`}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        onOpenClient(lead);
+                      }}
+                      onAuxClick={(e) => {
+                        if (e.button !== 1) return;
+                        e.preventDefault();
+                        e.stopPropagation();
+                        onOpenClient(lead, { background: true });
+                      }}
+                    >
+                      {lead.clientName}
+                    </button>
+                  ) : lead.clientName ? (
+                    <span className={styles.alertClient}>{lead.clientName}</span>
+                  ) : null}
                 </span>
-                {lead.clientName && lead.clientId && onOpenClient ? (
-                  <button
-                    type="button"
-                    className={`${styles.deviceLink} ${styles.clientLink}`}
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      onOpenClient(lead);
-                    }}
-                    onAuxClick={(e) => {
-                      if (e.button !== 1) return;
-                      e.preventDefault();
-                      e.stopPropagation();
-                      onOpenClient(lead, { background: true });
-                    }}
-                  >
-                    {lead.clientName}
-                  </button>
-                ) : lead.clientName ? (
-                  <span className={styles.alertClient}>{lead.clientName}</span>
-                ) : null}
+                <span className={styles.alertDetail} title={titles.join(" · ")}>
+                  {titles.join(" · ")}
+                </span>
               </span>
             </div>
           </div>
@@ -1129,82 +1135,80 @@ export default function SupervisionOpsQueue({
                                     </span>
                                   ) : null}
                                 </span>
-                                {/* Toujours présente (vide au besoin) : toutes les lignes ont la même hauteur. */}
-                                {detailLine && detailLine !== item.title ? (
-                                  <span
-                                    className={styles.alertDetail}
-                                    title={item.pluginOutput || detailLine}
-                                  >
-                                    {detailLine}
-                                  </span>
-                                ) : (
-                                  <span className={styles.alertDetail} aria-hidden>
-                                    {"\u00a0"}
-                                  </span>
-                                )}
-                                {inGroup ? null : (
-                                  <span className={styles.alertWhere}>
-                                    <span
-                                      className={styles.familyIcon}
-                                      title={familyLabel || undefined}
-                                      aria-hidden
-                                    >
-                                      <Icon icon={familyMeta?.icon || alertRowIcon(item)} />
-                                    </span>
-                                    {canOpenDevice && deviceName && onOpenItem ? (
-                                      <button
-                                        type="button"
-                                        className={styles.deviceLink}
-                                        onClick={(e) => {
-                                          e.stopPropagation();
-                                          onOpenItem?.(item);
-                                        }}
-                                        onAuxClick={(e) => {
-                                          if (e.button !== 1) return;
-                                          e.preventDefault();
-                                          e.stopPropagation();
-                                          onOpenItem?.(item, { background: true });
-                                        }}
+                                {/* Une seule ligne sous le titre : où (hôte · entreprise), puis le message de la sonde. */}
+                                <span className={styles.alertSub}>
+                                  {inGroup ? null : (
+                                    <span className={styles.alertWhere}>
+                                      <span
+                                        className={styles.familyIcon}
+                                        title={familyLabel || undefined}
+                                        aria-hidden
                                       >
-                                        {deviceName}
-                                      </button>
-                                    ) : deviceName ? (
-                                      <span className={styles.deviceName}>{deviceName}</span>
-                                    ) : null}
-                                    {item.clientName && item.clientId && onOpenClient ? (
-                                      <>
-                                        <span className={styles.whereSep} aria-hidden>
-                                          ·
-                                        </span>
+                                        <Icon icon={familyMeta?.icon || alertRowIcon(item)} />
+                                      </span>
+                                      {canOpenDevice && deviceName && onOpenItem ? (
                                         <button
                                           type="button"
-                                          className={`${styles.deviceLink} ${styles.clientLink}`}
+                                          className={styles.deviceLink}
                                           onClick={(e) => {
                                             e.stopPropagation();
-                                            onOpenClient(item);
+                                            onOpenItem?.(item);
                                           }}
                                           onAuxClick={(e) => {
                                             if (e.button !== 1) return;
                                             e.preventDefault();
                                             e.stopPropagation();
-                                            onOpenClient(item, { background: true });
+                                            onOpenItem?.(item, { background: true });
                                           }}
                                         >
-                                          {item.clientName}
+                                          {deviceName}
                                         </button>
-                                      </>
-                                    ) : item.clientName ? (
-                                      <>
-                                        <span className={styles.whereSep} aria-hidden>
-                                          ·
-                                        </span>
-                                        <span className={styles.alertClient}>
-                                          {item.clientName}
-                                        </span>
-                                      </>
-                                    ) : null}
-                                  </span>
-                                )}
+                                      ) : deviceName ? (
+                                        <span className={styles.deviceName}>{deviceName}</span>
+                                      ) : null}
+                                      {item.clientName && item.clientId && onOpenClient ? (
+                                        <>
+                                          <span className={styles.whereSep} aria-hidden>
+                                            ·
+                                          </span>
+                                          <button
+                                            type="button"
+                                            className={`${styles.deviceLink} ${styles.clientLink}`}
+                                            onClick={(e) => {
+                                              e.stopPropagation();
+                                              onOpenClient(item);
+                                            }}
+                                            onAuxClick={(e) => {
+                                              if (e.button !== 1) return;
+                                              e.preventDefault();
+                                              e.stopPropagation();
+                                              onOpenClient(item, { background: true });
+                                            }}
+                                          >
+                                            {item.clientName}
+                                          </button>
+                                        </>
+                                      ) : item.clientName ? (
+                                        <>
+                                          <span className={styles.whereSep} aria-hidden>
+                                            ·
+                                          </span>
+                                          <span className={styles.alertClient}>
+                                            {item.clientName}
+                                          </span>
+                                        </>
+                                      ) : null}
+                                    </span>
+                                  )}
+                                  {detailLine && detailLine !== item.title ? (
+                                    <span
+                                      className={styles.alertDetail}
+                                      title={item.pluginOutput || detailLine}
+                                    >
+                                      {detailLine}
+                                    </span>
+                                  ) : null}
+                                </span>
                               </div>
                             </div>
                           </td>
