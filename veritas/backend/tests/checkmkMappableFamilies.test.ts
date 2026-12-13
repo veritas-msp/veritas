@@ -31,14 +31,16 @@ describe("checkmkMappableFamilies", () => {
 });
 
 describe("evaluateEquipmentSupervisionCriteria – ordinateur mappé sur Checkmk", () => {
-  const keys = (criteria) => criteria.map((c) => c.key);
+  const keys = (criteria: Array<{ key: string }>) => criteria.map((c) => c.key);
+  // Le paramètre JS est inféré comme `null` (valeur par défaut) : on force le type du résumé Checkmk.
+  const mkSummary = (status: string) => ({ status }) as never;
 
   it("remonte un état critique Checkmk pour un portable", () => {
     const criteria = evaluateEquipmentSupervisionCriteria({
       equipmentFamily: "ordinateurs",
       data: { type: "laptop", checkmk_host_name: "pc-01" },
       isMkMapped: true,
-      checkmkSummary: { status: "critical" },
+      checkmkSummary: mkSummary("critical"),
     });
     expect(keys(criteria)).toContain("monitor_critical");
   });
@@ -48,7 +50,7 @@ describe("evaluateEquipmentSupervisionCriteria – ordinateur mappé sur Checkmk
       equipmentFamily: "ordinateurs",
       data: { type: "laptop" },
       isMkMapped: false,
-      checkmkSummary: { status: "critical" },
+      checkmkSummary: mkSummary("critical"),
     });
     expect(keys(criteria)).not.toContain("monitor_critical");
   });
@@ -58,7 +60,7 @@ describe("evaluateEquipmentSupervisionCriteria – ordinateur mappé sur Checkmk
       equipmentFamily: "servers",
       data: { checkmk_host_name: "srv-01" },
       isMkMapped: true,
-      checkmkSummary: { status: "warning" },
+      checkmkSummary: mkSummary("warning"),
     });
     expect(keys(criteria)).toContain("monitor_warning");
   });
