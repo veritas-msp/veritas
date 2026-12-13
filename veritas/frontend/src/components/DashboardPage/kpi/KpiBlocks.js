@@ -13,11 +13,12 @@ import {
 import { scoreLevel } from "./kpiInsights";
 import styles from "./kpi.module.css";
 
+// Icônes en contour, sans octogone « stop » : on signale sans alarmer.
 const LEVEL_ICON = {
-  critical: "mdi:alert-octagon",
-  warning: "mdi:alert",
-  info: "mdi:information",
-  good: "mdi:check-circle",
+  critical: "mdi:alert-circle-outline",
+  warning: "mdi:eye-outline",
+  info: "mdi:information-outline",
+  good: "mdi:check-circle-outline",
 };
 
 export function fmtNumber(value, locale = "fr-FR") {
@@ -123,16 +124,11 @@ export function ScoreRing({ score, size = 64, stroke = 7 }) {
   const r = (size - stroke) / 2;
   const c = 2 * Math.PI * r;
   const value = Number.isFinite(Number(score)) ? Number(score) : 0;
-  const color =
-    level === "good"
-      ? "#16a34a"
-      : level === "warning"
-        ? "#d97706"
-        : level === "critical"
-          ? "#dc2626"
-          : "#8a99ad";
   return (
-    <div className={styles.scoreRing} style={{ width: size, height: size }}>
+    <div
+      className={`${styles.scoreRing} ${styles[`level_${level}`] || ""}`}
+      style={{ width: size, height: size }}
+    >
       <svg width={size} height={size} aria-hidden>
         <circle
           cx={size / 2}
@@ -147,7 +143,7 @@ export function ScoreRing({ score, size = 64, stroke = 7 }) {
           cy={size / 2}
           r={r}
           fill="none"
-          stroke={color}
+          stroke="currentColor"
           strokeWidth={stroke}
           strokeLinecap="round"
           strokeDasharray={`${(value / 100) * c} ${c}`}
@@ -226,7 +222,7 @@ function ChartTip({ active, payload, label, labelFormatter, names }) {
   );
 }
 
-const SERIES_COLORS = ["#3b82f6", "#16a34a", "#dc2626", "#d97706"];
+const SERIES_COLORS = ["#3b82f6", "#2f855a", "#c98a2b", "#8a7a52"];
 
 export function TrendChart({
   rows,

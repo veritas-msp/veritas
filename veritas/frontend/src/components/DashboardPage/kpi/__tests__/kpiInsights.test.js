@@ -164,7 +164,7 @@ describe("KPI findings", () => {
 
   it("sums the situation up in one sentence", () => {
     const scores = computeDomainScores(data, hub);
-    expect(buildHeadline(scores, findings, "fr")).toMatch(/point\(s\) critique\(s\)/);
+    expect(buildHeadline(scores, findings, "fr")).toMatch(/point\(s\) prioritaire\(s\)/);
     expect(buildHeadline({ global: null }, [], "fr")).toMatch(/Pas encore assez/);
   });
 });

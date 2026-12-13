@@ -1,3 +1,17 @@
+/*
+ * Palette apaisée (comme le centre de supervision) : pas de rouge vif.
+ * Prioritaire = ambre, à surveiller = sable, sain = vert doux.
+ */
+.stack,
+.tile,
+.finding,
+.scoreRing,
+.countChip {
+  --kpi-urgent: light-dark(#b7791f, #f0c36b);
+  --kpi-watch: light-dark(#8a7a52, #d9c79a);
+  --kpi-good: light-dark(#2f855a, #86cfa5);
+}
+
 .stack {
   display: flex;
   flex-direction: column;
@@ -102,19 +116,19 @@
   font-size: 0.76rem;
 }
 .tile_critical {
-  border-color: rgba(220, 38, 38, 0.45);
+  border-color: color-mix(in srgb, var(--kpi-urgent) 40%, var(--msp-border));
 }
 .tile_critical .tileIcon {
-  background: rgba(220, 38, 38, 0.12);
-  color: #dc2626;
+  background: color-mix(in srgb, var(--kpi-urgent) 14%, transparent);
+  color: var(--kpi-urgent);
 }
 .tile_warning .tileIcon {
-  background: rgba(217, 119, 6, 0.14);
-  color: #d97706;
+  background: color-mix(in srgb, var(--kpi-watch) 16%, transparent);
+  color: var(--kpi-watch);
 }
 .tile_good .tileIcon {
-  background: rgba(22, 163, 74, 0.13);
-  color: #16a34a;
+  background: color-mix(in srgb, var(--kpi-good) 14%, transparent);
+  color: var(--kpi-good);
 }
 
 .delta {
@@ -128,12 +142,12 @@
   background: var(--msp-surface-2, rgba(127, 127, 127, 0.1));
 }
 .delta_up {
-  color: #16a34a;
-  background: rgba(22, 163, 74, 0.12);
+  color: var(--kpi-good, #2f855a);
+  background: color-mix(in srgb, var(--kpi-good, #2f855a) 12%, transparent);
 }
 .delta_down {
-  color: #dc2626;
-  background: rgba(220, 38, 38, 0.12);
+  color: var(--kpi-urgent, #b7791f);
+  background: color-mix(in srgb, var(--kpi-urgent, #b7791f) 12%, transparent);
 }
 .delta_flat {
   color: var(--msp-muted);
@@ -206,7 +220,7 @@
 }
 .barValue small {
   margin-left: 0.3rem;
-  color: #dc2626;
+  color: light-dark(#b7791f, #f0c36b);
   font-weight: 600;
 }
 .barTrack {
@@ -242,13 +256,13 @@
   font-variant-numeric: tabular-nums;
 }
 .level_good {
-  color: #16a34a;
+  color: var(--kpi-good);
 }
 .level_warning {
-  color: #d97706;
+  color: var(--kpi-watch);
 }
 .level_critical {
-  color: #dc2626;
+  color: var(--kpi-urgent);
 }
 .level_none {
   color: var(--msp-muted);
@@ -360,20 +374,20 @@
   padding: 0.7rem 0.85rem;
   border-radius: 11px;
   border: 1px solid var(--msp-border);
-  border-left-width: 4px;
+  border-left-width: 3px;
   background: var(--msp-surface);
 }
 .finding_critical {
-  border-left-color: #dc2626;
+  border-left-color: color-mix(in srgb, var(--kpi-urgent) 75%, transparent);
 }
 .finding_warning {
-  border-left-color: #d97706;
+  border-left-color: color-mix(in srgb, var(--kpi-watch) 70%, transparent);
 }
 .finding_info {
-  border-left-color: var(--msp-accent);
+  border-left-color: color-mix(in srgb, var(--msp-accent) 60%, transparent);
 }
 .finding_good {
-  border-left-color: #16a34a;
+  border-left-color: color-mix(in srgb, var(--kpi-good) 70%, transparent);
 }
 .findingIcon {
   grid-row: span 3;
@@ -381,20 +395,20 @@
   margin-top: 0.05rem;
 }
 .finding_critical .findingIcon {
-  color: #dc2626;
+  color: var(--kpi-urgent);
 }
 .finding_warning .findingIcon {
-  color: #d97706;
+  color: var(--kpi-watch);
 }
 .finding_info .findingIcon {
   color: var(--msp-accent);
 }
 .finding_good .findingIcon {
-  color: #16a34a;
+  color: var(--kpi-good);
 }
 .findingTitle {
   color: var(--msp-text);
-  font-weight: 700;
+  font-weight: 650;
   font-size: 0.85rem;
 }
 .findingDomain {

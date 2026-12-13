@@ -433,7 +433,7 @@ export function KpiSupervisionCockpit({ hub, t, localeTag, locale }) {
             rows={trendRows}
             keys={["critical", "warning"]}
             names={{ critical: ts.criticalSeries, warning: ts.warningSeries }}
-            colors={["#dc2626", "#d97706"]}
+            colors={["#c98a2b", "#d9c79a"]}
             bucket={s.trend?.bucket}
             localeTag={localeTag}
             emptyLabel={t.empty}

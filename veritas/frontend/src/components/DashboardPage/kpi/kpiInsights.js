@@ -734,14 +734,14 @@ export function buildHeadline(scores, findings, locale = "fr") {
       : level === "warning"
         ? T(
             locale,
-            "Situation sous contrôle, avec des points à traiter",
-            "Under control, with points to address",
+            "Situation sous contrôle, avec quelques points à suivre",
+            "Under control, with a few points to follow",
           )
-        : T(locale, "Situation qui demande une action rapide", "Situation that needs quick action");
+        : T(locale, "Quelques sujets à traiter en priorité", "A few topics to handle first");
   if (!critical && !warning) return `${base}.`;
   return T(
     locale,
-    `${base} : ${critical} point(s) critique(s) et ${warning} point(s) de vigilance.`,
-    `${base}: ${critical} critical point(s) and ${warning} point(s) to watch.`,
+    `${base} : ${critical} point(s) prioritaire(s) et ${warning} à surveiller.`,
+    `${base}: ${critical} priority point(s) and ${warning} to watch.`,
   );
 }
