@@ -13,9 +13,9 @@ import {
 } from "../../api/knowledgeBase";
 import { createKbDocument, fetchKbHome, fetchKbTree, searchKb } from "../../api/knowledgeWorkspace";
 import ConfirmModal from "../Misc/ConfirmModal/ConfirmModal";
-import KnowledgeEmojiModal from "../KnowledgeBasePage/KnowledgeEmojiModal";
-import { getKnowledgeBaseCopy } from "../KnowledgeBasePage/knowledgeBaseI18n";
-import { buildEmojiMap } from "../KnowledgeBasePage/knowledgeEmojiHelpers";
+import KnowledgeEmojiModal from "./KnowledgeEmojiModal";
+import { getKnowledgeBaseCopy } from "./knowledgeBaseI18n";
+import { buildEmojiMap } from "./knowledgeEmojiHelpers";
 import KbDocument from "./KbDocument";
 import KbSidebar from "./KbSidebar";
 import { KbCollectionDialog, KbMenuItem, KbPopover } from "./KbDialogs";

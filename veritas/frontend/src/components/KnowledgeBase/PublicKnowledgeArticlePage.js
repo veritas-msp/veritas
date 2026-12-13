@@ -9,15 +9,15 @@ import {
 } from "../../api/knowledgeBase";
 import { useAppLocale } from "../../hooks/useAppGeneralSettings";
 import { sanitizeHtml } from "../../utils/sanitizeHtml";
-import { extractHeadings, withHeadingIds } from "../KnowledgeBasePage/knowledgeArticleHelpers";
+import { extractHeadings, withHeadingIds } from "./knowledgeArticleHelpers";
 import {
   buildEmojiMap,
   expandEmojiShortcodesInHtml,
   renderEmojiShortcodes,
-} from "../KnowledgeBasePage/knowledgeEmojiHelpers";
-import { KNOWLEDGE_ARTICLE_HTML_CONFIG } from "../KnowledgeBasePage/knowledgeEditorNodes";
-import { getKnowledgeBaseCopy } from "../KnowledgeBasePage/knowledgeBaseI18n";
-import kbStyles from "../KnowledgeBasePage/knowledgeBase.module.css";
+} from "./knowledgeEmojiHelpers";
+import { KNOWLEDGE_ARTICLE_HTML_CONFIG } from "./knowledgeEditorNodes";
+import { getKnowledgeBaseCopy } from "./knowledgeBaseI18n";
+import kbStyles from "./knowledgeBase.module.css";
 import styles from "./PublicKnowledgeArticlePage.module.css";
 
 function formatDate(value, locale) {

@@ -5,7 +5,7 @@ import { toast } from "react-toastify";
 import { useAppLocale } from "../../hooks/useAppGeneralSettings";
 import { fetchPortalKnowledgeArticles } from "../../api/knowledgeBase";
 import { getClientPortalCopy } from "./clientPortalI18n";
-import { highlightPlain } from "../KnowledgeBasePage/knowledgeArticleHelpers";
+import { highlightPlain } from "../KnowledgeBase/knowledgeArticleHelpers";
 import { PortalHeader, PortalState, portalKitStyles as kitStyles } from "./kit/PortalKit";
 import portalStyles from "./ClientDashboard.module.css";
 import pageStyles from "./ClientPortalPages.module.css";

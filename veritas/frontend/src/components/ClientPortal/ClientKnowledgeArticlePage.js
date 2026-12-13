@@ -20,9 +20,9 @@ import {
   extractHeadings,
   highlightHtml,
   withHeadingIds,
-} from "../KnowledgeBasePage/knowledgeArticleHelpers";
-import { KNOWLEDGE_ARTICLE_HTML_CONFIG } from "../KnowledgeBasePage/knowledgeEditorNodes";
-import kbStyles from "../KnowledgeBasePage/knowledgeBase.module.css";
+} from "../KnowledgeBase/knowledgeArticleHelpers";
+import { KNOWLEDGE_ARTICLE_HTML_CONFIG } from "../KnowledgeBase/knowledgeEditorNodes";
+import kbStyles from "../KnowledgeBase/knowledgeBase.module.css";
 import { PortalHeader, portalKitStyles as kitStyles } from "./kit/PortalKit";
 import portalStyles from "./ClientDashboard.module.css";
 import pageStyles from "./ClientPortalPages.module.css";

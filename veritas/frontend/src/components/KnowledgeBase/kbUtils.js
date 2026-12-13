@@ -1,6 +1,6 @@
 import { createElement } from "react";
 import { Icon } from "@iconify/react";
-import { resolveKnowledgeIcon } from "../KnowledgeBasePage/knowledgeStandardEmojis";
+import { resolveKnowledgeIcon } from "./knowledgeStandardEmojis";
 
 export const COLLECTION_COLORS = [
   "#4e5bf2",

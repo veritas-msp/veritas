@@ -11,7 +11,7 @@ import TaskItem from "@tiptap/extension-task-item";
 import Highlight from "@tiptap/extension-highlight";
 import Underline from "@tiptap/extension-underline";
 import { Markdown } from "tiptap-markdown";
-import { Callout } from "../KnowledgeBasePage/knowledgeEditorNodes";
+import { Callout } from "./knowledgeEditorNodes";
 
 /**
  * Converts a Markdown file into a document: title from the first "# " heading

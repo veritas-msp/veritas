@@ -13,8 +13,8 @@ import {
   createKnowledgeFolder,
   fetchKnowledgeFolder,
 } from "../../api/knowledgeBase";
-import KnowledgeShareForm from "../KnowledgeBasePage/KnowledgeShareForm";
-import { STANDARD_EMOJI_SECTIONS } from "../KnowledgeBasePage/knowledgeStandardEmojis";
+import KnowledgeShareForm from "./KnowledgeShareForm";
+import { STANDARD_EMOJI_SECTIONS } from "./knowledgeStandardEmojis";
 import { COLLECTION_COLORS, KbIcon, displayTitle } from "./kbUtils";
 import styles from "./kb.module.css";
 
