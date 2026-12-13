@@ -81,7 +81,7 @@ import {
   resolveTicketSatisfactionScope,
   localizeTicketSatisfactionViews,
 } from "../../utils/tickets/ticketSatisfactionViewConstants";
-import TicketSatisfactionsPanel from "./TicketSatisfactionsPanel";
+import TicketSatisfactionsPanel from "./detail/TicketSatisfactionsPanel";
 import { getTicketPageCopy } from "./ticketPageI18n";
 import { formatTicketCategoryDisplay } from "./ticketCategoryDisplay";
 import ContextMenu from "../Misc/ContextMenu/ContextMenu";

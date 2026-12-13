@@ -1,5 +1,5 @@
-import EquipmentHaCell from "../../EquipmentPage/EquipmentHaCell";
-import { buildHaPairColorMap } from "../../EquipmentPage/equipmentHaUtils";
+import EquipmentHaCell from "../../EquipmentPage/detail/EquipmentHaCell";
+import { buildHaPairColorMap } from "../../EquipmentPage/detail/equipmentHaUtils";
 import equipmentStyles from "../../EquipmentPage/EquipmentPage.module.css";
 
 const HA_COPY = {

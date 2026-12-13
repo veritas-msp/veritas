@@ -2,12 +2,12 @@ import { useState, useMemo } from "react";
 import { Icon } from "@iconify/react";
 import equipmentStyles from "../../../EquipmentPage/EquipmentPage.module.css";
 import styles from "../RapportMonitoringBuilder.module.css";
-import { AntivirusOverviewPanel } from "../../../EnterprisesPage/AntivirusOverviewModal";
-import SolutionDetailPageLayout from "../../../EnterprisesPage/SolutionDetailPageLayout";
+import { AntivirusOverviewPanel } from "../../../EnterprisesPage/solutions/AntivirusOverviewModal";
+import SolutionDetailPageLayout from "../../../EnterprisesPage/solutions/SolutionDetailPageLayout";
 import {
   formatAntivirusEndpointType,
   normalizeAntivirusItem,
-} from "../../../EnterprisesPage/antivirusSolutionUtils";
+} from "../../../EnterprisesPage/solutions/antivirusSolutionUtils";
 import {
   MonitoringStepShell,
   MonitoringStepSubsectionHeader,

@@ -7,12 +7,12 @@ import {
   getWorstDiskUsage,
   sanitizeRmmInventoryText,
   getSecuritySummary,
-} from "../../components/EquipmentPage/rmmMonitoringUtils";
+} from "../../components/EquipmentPage/rmm/rmmMonitoringUtils";
 import {
   canonicalizeComputerType,
   getComputerTypeLabel,
   inferComputerTypeFromInventory,
-} from "../../components/EquipmentPage/equipmentFormConfig";
+} from "../../components/EquipmentPage/form/equipmentFormConfig";
 import { repairRmmTextEncoding } from "./rmmTextEncoding";
 import { fetchClientModules, fetchClientCustomEquipment } from "../../api/clients/clients";
 import { mapClientHardwareEquipment } from "../../api/equipment/equipment";

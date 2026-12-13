@@ -9,7 +9,7 @@ import { UiKitEmptyState, UiKitScrollFadeShell, uiKitLayoutsStyles as kit } from
 import { Icon } from "@iconify/react";
 import SmartTooltip from "../SmartTooltip";
 import StatusDot from "../shared/StatusDot/StatusDot";
-import ClientModal from "../AdminPage/ClientSkeleton/ClientModal";
+import ClientModal from "../AdminPage/clients/ClientSkeleton/ClientModal";
 import TicketColumnsModal from "../TicketPage/TicketColumnsModal";
 import EnterpriseBulkEditModal from "./EnterpriseBulkEditModal";
 import { useContractModuleOptions } from "../../hooks/useContractModuleOptions";

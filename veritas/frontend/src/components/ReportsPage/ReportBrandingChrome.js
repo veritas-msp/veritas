@@ -2,7 +2,7 @@ import { forwardRef, useEffect, useMemo, useState } from "react";
 import { Icon } from "@iconify/react";
 import { fetchReportBranding } from "../../api/reporting/reportBranding";
 import { resolveLoginAssetUrl } from "../../utils/auth/loginBrandingUtils";
-import { REPORT_META } from "./exportRapportHtmlTemplate";
+import { REPORT_META } from "./exportReportHtmlTemplate";
 import styles from "./ReportBrandingChrome.module.css";
 import { resolveSocialChipColors } from "./reportSocialColors";
 

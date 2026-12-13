@@ -11,16 +11,16 @@ import {
   resolveAlimentationDeploymentType,
   resolveToipDeploymentType,
   readEquipmentIsActive,
-} from "../../components/EquipmentPage/equipmentFormConfig";
+} from "../../components/EquipmentPage/form/equipmentFormConfig";
 import { repairRmmTextEncoding } from "../../utils/equipment/rmmTextEncoding";
 import {
   resolveAssignedSsidIds,
   serializeAssignedSsidsForPersistence,
-} from "../../components/EquipmentPage/wifiApSsidUtils";
+} from "../../components/EquipmentPage/form/wifiApSsidUtils";
 import {
   applySharedEquipmentFields,
   buildSharedEquipmentFormData,
-} from "../../components/EquipmentPage/sharedEquipmentFields";
+} from "../../components/EquipmentPage/form/sharedEquipmentFields";
 import { applySystemExtensionFields } from "../../utils/equipment/systemFamilyExtensions";
 import { normalizeStorageRoles } from "../../components/EquipmentPage/constants/storageRoleOptions";
 export const getClientEquipmentTotal = async (clientId, options = {}) => {

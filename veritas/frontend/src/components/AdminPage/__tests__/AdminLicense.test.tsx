@@ -16,7 +16,7 @@ vi.mock("../AdminPlatformShell", () => ({
 }));
 vi.mock("react-toastify", () => ({ toast: { success: vi.fn(), error: vi.fn(), warn: vi.fn() } }));
 
-const { default: AdminLicense } = await import("../AdminLicense");
+const { default: AdminLicense } = await import("../platform/AdminLicense");
 
 afterEach(cleanup);
 

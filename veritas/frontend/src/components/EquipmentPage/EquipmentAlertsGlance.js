@@ -3,8 +3,11 @@ import { Icon } from "@iconify/react";
 import { fetchEquipmentRecentAlerts } from "../../api/supervision/supervisionAlerts";
 import { useAppLocale } from "../../hooks/useAppGeneralSettings";
 import { getEquipmentDbId } from "../../utils/equipment/equipmentIdentity";
-import { formatEquipmentDetailRelative, getEquipmentDetailCopy } from "./equipmentDetailPageI18n";
-import { getSupervisionAlertRulesCopy } from "./supervisionAlertRulesPanelI18n";
+import {
+  formatEquipmentDetailRelative,
+  getEquipmentDetailCopy,
+} from "./detail/equipmentDetailPageI18n";
+import { getSupervisionAlertRulesCopy } from "./supervision/supervisionAlertRulesPanelI18n";
 import styles from "./EquipmentAlertsGlance.module.css";
 import EquipmentEmptyState from "./EquipmentEmptyState";
 

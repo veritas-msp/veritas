@@ -23,7 +23,7 @@ import { useEntitySubscription } from "../../hooks/useEntitySubscription";
 import { getContactSexeIcon, normalizeContactSexe } from "../../utils/clients/contactSexe";
 import API_BASE_URL from "../../config";
 import ContactPortalSection from "./ContactPortalSection";
-import VaultSecretsPanel from "../EnterprisesPage/VaultSecretsPanel";
+import VaultSecretsPanel from "../EnterprisesPage/vault/VaultSecretsPanel";
 import ContactFormModal from "./ContactFormModal";
 import ContactCompanyModal from "./ContactCompanyModal";
 import ContactDeleteModal from "./ContactDeleteModal";
@@ -42,7 +42,7 @@ import {
 } from "../UiKit";
 import { formatTableDate } from "../../utils/tableDateFormat";
 import { getTicketSlaDisplay } from "../../utils/tickets/ticketSlaUtils";
-import { formatRelativeFrench } from "../EquipmentPage/checkmkMonitoringUtils";
+import { formatRelativeFrench } from "../EquipmentPage/integrations/checkmkMonitoringUtils";
 import { useVeritasEdition } from "../../hooks/useVeritasEdition";
 import { usePermissions } from "../../contexts/PermissionsContext";
 import { useAppLocale } from "../../hooks/useAppGeneralSettings";

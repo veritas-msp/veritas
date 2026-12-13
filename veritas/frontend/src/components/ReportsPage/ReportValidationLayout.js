@@ -1,7 +1,7 @@
 import { Icon } from "@iconify/react";
 import ReportBrandingChrome from "./ReportBrandingChrome";
 import formStyles from "./reportBuilderForm.module.css";
-import shellStyles from "./RapportBuilderPlaceholder.module.css";
+import shellStyles from "./ReportBuilderPlaceholder.module.css";
 import styles from "./reportValidation.module.css";
 
 export function ReportPreviewBlock({ title, children }) {

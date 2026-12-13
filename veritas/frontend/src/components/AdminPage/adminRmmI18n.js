@@ -1,8 +1,8 @@
 import { createLocaleGetter, interpolate } from "../../i18n/translate";
-import { COLLECTOR_GROUPS, COLLECTORS } from "./rmmConstants";
-import { METRICS_FIELDS } from "./rmmMetricsStorageUtils";
-import { RMM_DURATION_UNITS } from "./rmmDurationUtils";
-import { RMM_TOKEN_FORM_SECTIONS } from "./rmmTokenConstants";
+import { COLLECTOR_GROUPS, COLLECTORS } from "./rmm/rmmConstants";
+import { METRICS_FIELDS } from "./rmm/rmmMetricsStorageUtils";
+import { RMM_DURATION_UNITS } from "./rmm/rmmDurationUtils";
+import { RMM_TOKEN_FORM_SECTIONS } from "./rmm/rmmTokenConstants";
 const ADMIN_RMM_COPY = {
   fr: {
     common: {

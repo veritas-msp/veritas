@@ -15,7 +15,7 @@ import StatusDot from "../shared/StatusDot/StatusDot";
 import {
   bulkRemoveAntivirusSolutions,
   syncAndPersistAntivirusSolution,
-} from "../EnterprisesPage/antivirusSolutionUtils";
+} from "../EnterprisesPage/solutions/antivirusSolutionUtils";
 import layout from "../EnterprisesPage/EnterprisesPage.module.css";
 import styles from "./AntivirusMspDashboard.module.css";
 import MspSolutionCell from "./MspSolutionCell";

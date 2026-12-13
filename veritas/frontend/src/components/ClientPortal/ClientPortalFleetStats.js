@@ -11,8 +11,8 @@ import {
   StatsDistributionBars,
   StatsDashboardBody,
   statsDashboardStyles as fleetStyles,
-} from "../EnterprisesPage/StatsDashboardWidgets";
-import EquipmentFamilyStatsView from "../EnterprisesPage/EquipmentFamilyStatsView";
+} from "../EnterprisesPage/stats/StatsDashboardWidgets";
+import EquipmentFamilyStatsView from "../EnterprisesPage/stats/EquipmentFamilyStatsView";
 import { getClientPortalCopy } from "./clientPortalI18n";
 import styles from "./ClientPortalFleetStats.module.css";
 const LOCALE_MAP = {

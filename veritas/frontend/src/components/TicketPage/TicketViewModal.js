@@ -50,7 +50,7 @@ import {
 import TicketViewFilterBuilder from "./TicketViewFilterBuilder";
 import IconPicker from "../AdminPage/IconPicker";
 import { ENTERPRISE_ICON_CHOICES } from "../EnterprisesPage/enterpriseIconChoices";
-import macroModalStyles from "../AdminPage/MacroFormModal.module.css";
+import macroModalStyles from "../AdminPage/tickets/MacroFormModal.module.css";
 import {
   UiKitButton,
   UiKitModalNavSectionButton,

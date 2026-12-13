@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { historyScale } from "../SupervisionAlertMetrics";
+import { historyScale } from "../supervision/SupervisionAlertMetrics";
 
 describe("alert metric history", () => {
   it("brings a byte history back to the MB unit of the current value", () => {

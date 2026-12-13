@@ -9,10 +9,10 @@ import {
   normalizeServerType,
   normalizeStorageType,
   EQUIPMENT_MODULE_ICONS,
-} from "./equipmentFormConfig";
-import { EQUIPMENT_FORM_FIELDS, getFormFields } from "./equipmentFormFieldsI18n";
-import { getEquipmentFormOptionsCopy } from "./equipmentFormOptionsI18n";
-import { HARDWARE_TYPE_ORDER } from "../EnterprisesPage/infraHoneycombLayout";
+} from "./form/equipmentFormConfig";
+import { EQUIPMENT_FORM_FIELDS, getFormFields } from "./form/equipmentFormFieldsI18n";
+import { getEquipmentFormOptionsCopy } from "./form/equipmentFormOptionsI18n";
+import { HARDWARE_TYPE_ORDER } from "../EnterprisesPage/impactMap/infraHoneycombLayout";
 export { groupEquipmentFormSections };
 export { getFormFields };
 const MODULE_KEYS = [...HARDWARE_TYPE_ORDER];

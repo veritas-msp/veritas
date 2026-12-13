@@ -13,17 +13,17 @@ import {
   setContactPrimaryForClient,
 } from "../../api/clients/clients";
 import API_BASE_URL from "../../config";
-import AgentFormModal from "../AdminPage/AgentFormModal";
+import AgentFormModal from "../AdminPage/users/AgentFormModal";
 import SmartTooltip from "../SmartTooltip";
 import {
   buildDefaultAgentDraft,
   resolveAgentProfileName,
-} from "../AdminPage/adminOrgFormConstants";
+} from "../AdminPage/clients/adminOrgFormConstants";
 import { getEnterpriseFormModalCopy } from "./enterpriseFormModalI18n";
 import { useAppLocale } from "../../hooks/useAppGeneralSettings";
 import { localizeContractModules } from "../../i18n/contractModuleLabels";
-import SitesModal from "./SitesModal";
-import SiteMapPreview from "./SiteMapPreview";
+import SitesModal from "./sites/SitesModal";
+import SiteMapPreview from "./sites/SiteMapPreview";
 import {
   buildSiteAddress,
   getSiteDisplayName,
@@ -33,7 +33,7 @@ import {
 import { createDefaultClientSla } from "../../utils/tickets/ticketSlaUtils";
 import ContactFormModal from "../ContactsPage/ContactFormModal";
 import ProFeaturePromoModal from "../Misc/ProFeature/ProFeaturePromoModal";
-import MultiSuggestPicker from "../AdminPage/MultiSuggestPicker";
+import MultiSuggestPicker from "../AdminPage/tickets/MultiSuggestPicker";
 import IconPicker from "../AdminPage/IconPicker";
 import {
   getPrimaryCommunicationValue,

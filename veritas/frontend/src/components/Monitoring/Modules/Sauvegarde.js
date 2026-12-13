@@ -14,7 +14,7 @@ import {
   formatServeurLieLabel,
   jobHasServeurLie,
   normalizeServeurLieList,
-} from "../../EnterprisesPage/backupJobUtils";
+} from "../../EnterprisesPage/solutions/backupJobUtils";
 import {
   AlertCircleIcon,
   CheckCircleIcon,

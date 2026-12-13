@@ -1,14 +1,14 @@
 import { useEffect, useMemo } from "react";
 import { Icon } from "@iconify/react";
-import { AntispamOverviewPanel } from "../EnterprisesPage/AntispamOverviewModal";
-import { getAntispamProvider } from "../EnterprisesPage/antispamFormConfig";
+import { AntispamOverviewPanel } from "../EnterprisesPage/solutions/AntispamOverviewModal";
+import { getAntispamProvider } from "../EnterprisesPage/solutions/antispamFormConfig";
 import {
   buildAntispamDetailNavigationPayload,
   formatAntispamSolutionSummary,
   getAntispamSolutionModeLabel,
   isManualAntispamSolution,
   normalizeAntispamItem,
-} from "../EnterprisesPage/antispamSolutionUtils";
+} from "../EnterprisesPage/solutions/antispamSolutionUtils";
 import { useAppFormatters } from "../../hooks/useAppGeneralSettings";
 import { ANTISPAM_STATUS_META, computeAntispamExpirationStatus } from "./antispamMspUtils";
 import styles from "./AntispamDetailPage.module.css";

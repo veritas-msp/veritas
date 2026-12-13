@@ -1,6 +1,6 @@
 import { Icon } from "@iconify/react";
-import styles from "./EquipmentDetailPage.module.css";
-import { EQUIPMENT_ACTIVITY_PRESETS, toDateInputValue } from "./equipmentActivityUtils";
+import styles from "./detail/EquipmentDetailPage.module.css";
+import { EQUIPMENT_ACTIVITY_PRESETS, toDateInputValue } from "./detail/equipmentActivityUtils";
 export default function EquipmentDateRangeFilter({
   copy,
   preset,

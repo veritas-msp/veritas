@@ -10,7 +10,7 @@ import {
 import {
   formatMicrosoftTenantSummary,
   normalizeMicrosoftTenantCredentials,
-} from "../EnterprisesPage/microsoftTenantSolutionUtils";
+} from "../EnterprisesPage/solutions/microsoftTenantSolutionUtils";
 import {
   UiKitButton,
   UiKitModalNavSectionButton,

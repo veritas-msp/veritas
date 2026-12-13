@@ -7,7 +7,7 @@ import API_BASE_URL from "../../config";
 import {
   buildDefaultAgentDraft,
   resolveAgentProfileName,
-} from "../AdminPage/adminOrgFormConstants";
+} from "../AdminPage/clients/adminOrgFormConstants";
 import ProFeatureBadge from "../Misc/ProFeature/ProFeatureBadge";
 import styles from "./OnboardingWizard.module.css";
 const AVATAR_GRADIENTS = [

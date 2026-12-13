@@ -3,7 +3,7 @@ import { fetchSupervisionAlertRules } from "../api/supervision/supervisionAlertR
 import {
   buildDefaultMonitoringAlertRules,
   normalizeRulesTree,
-} from "../components/EquipmentPage/supervisionAlertRulesConfig";
+} from "../components/EquipmentPage/supervision/supervisionAlertRulesConfig";
 
 let sharedRules = null;
 let sharedCatalog = null;

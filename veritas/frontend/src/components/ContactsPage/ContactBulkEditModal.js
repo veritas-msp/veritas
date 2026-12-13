@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 import { bulkUpdateContacts } from "../../api/clients/clients";
-import MultiSuggestPicker from "../AdminPage/MultiSuggestPicker";
+import MultiSuggestPicker from "../AdminPage/tickets/MultiSuggestPicker";
 import { useAppLocale } from "../../hooks/useAppGeneralSettings";
 import { useCommonCopy } from "../../hooks/useCommonCopy";
 import { getContactPageCopy } from "./contactPageI18n";

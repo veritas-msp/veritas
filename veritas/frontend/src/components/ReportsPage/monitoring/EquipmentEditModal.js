@@ -1,1 +1,1 @@
-export { default } from "../../EquipmentPage/EquipmentFormModal";
+export { default } from "../../EquipmentPage/form/EquipmentFormModal";

@@ -19,7 +19,7 @@ import SalesFormFieldsRenderer, {
   buildDynamicFieldLines,
   filterVisibleFields,
   validateDynamicFields,
-} from "../TicketPage/SalesFormFieldsRenderer";
+} from "../TicketPage/sales/SalesFormFieldsRenderer";
 import {
   findFormClientFieldKey,
   findFormEquipmentFieldKeys,
@@ -34,7 +34,7 @@ import { getTicketLinkLabel, getTicketLinkSearchText } from "../TicketPage/ticke
 import portalLayout from "./ClientDashboard.module.css";
 import layout from "../EnterprisesPage/EnterprisesPage.module.css";
 import account from "../Misc/AccountPage/AccountPage.module.css";
-import s from "../TicketPage/TicketCreatePage.module.css";
+import s from "../TicketPage/create/TicketCreatePage.module.css";
 import { getClientPortalCopy } from "./clientPortalI18n";
 import { filterPortalTicketsBySite, getPortalEquipmentSiteById } from "./portalSiteFilter";
 import {
@@ -49,7 +49,7 @@ import {
 } from "./clientPortalTicketCreateUtils";
 import pageStyles from "./ClientPortalPages.module.css";
 import { PortalHeader } from "./kit/PortalKit";
-import TicketCreateWizard from "../TicketPage/TicketCreateWizard";
+import TicketCreateWizard from "../TicketPage/create/TicketCreateWizard";
 import { CloseIcon } from "../Misc/Icons/AppIcons";
 const TIP_ICONS = [
   "mdi:text-box-search-outline",

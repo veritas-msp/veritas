@@ -5,7 +5,7 @@ import {
   normalizeServeurLieList,
   pickBackupJobDestination,
   pickBackupJobType,
-} from "../../../EnterprisesPage/backupJobUtils";
+} from "../../../EnterprisesPage/solutions/backupJobUtils";
 import {
   getBackupJobStatus,
   getBackupJobStatusLabel,

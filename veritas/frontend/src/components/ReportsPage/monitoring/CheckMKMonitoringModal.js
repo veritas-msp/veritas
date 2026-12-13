@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Icon } from "@iconify/react";
-import CheckMKMonitoringPanel from "../../EquipmentPage/CheckMKMonitoringPanel";
+import CheckMKMonitoringPanel from "../../EquipmentPage/integrations/CheckMKMonitoringPanel";
 import formStyles from "../../EnterprisesPage/EnterpriseFormModal.module.css";
-import checkmkStyles from "../../AdminPage/CheckmkIntegrationModal.module.css";
+import checkmkStyles from "../../AdminPage/integrations/CheckmkIntegrationModal.module.css";
 import {
   equipmentTypeToFamily,
   getCheckMKAvailability,

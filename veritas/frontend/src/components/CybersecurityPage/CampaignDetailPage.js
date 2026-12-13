@@ -29,8 +29,8 @@ import { invalidateCampaignsPageCache } from "../CampaignsPage/campaignsPageCach
 import MicrosoftSecurityStats from "./MicrosoftSecurityStats";
 import CampaignAdoptionStats from "./CampaignAdoptionStats";
 import CampaignManagementPanel from "./CampaignManagementPanel";
-import EnterpriseVaultPanel from "../EnterprisesPage/EnterpriseVaultPanel";
-import { getEnterpriseVaultCopy } from "../EnterprisesPage/enterpriseVaultI18n";
+import EnterpriseVaultPanel from "../EnterprisesPage/vault/EnterpriseVaultPanel";
+import { getEnterpriseVaultCopy } from "../EnterprisesPage/vault/enterpriseVaultI18n";
 import { EnterpriseQuickActionButton } from "../EnterprisesPage/EnterpriseFinderTabIcon";
 import ReportSyncProgressModal from "../ReportsPage/monitoring/ReportSyncProgressModal";
 import {
@@ -41,8 +41,8 @@ import {
 import API_BASE_URL from "../../config.js";
 import styles from "./CampaignDetailPage.module.css";
 import enterpriseStyles from "../EnterprisesPage/EnterpriseDetailPage.module.css";
-import ticketStyles from "../TicketPage/TicketDetailPage.module.css";
-import ticketFs from "../TicketPage/TicketCreatePage.module.css";
+import ticketStyles from "../TicketPage/detail/TicketDetailPage.module.css";
+import ticketFs from "../TicketPage/create/TicketCreatePage.module.css";
 import StatusDot from "../shared/StatusDot/StatusDot";
 import SmartTooltip from "../SmartTooltip";
 import { useAppLocale } from "../../hooks/useAppGeneralSettings";

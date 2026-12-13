@@ -29,7 +29,7 @@ import {
   buildBackupInstanceFleetFromClients,
   filterBackupFleetRows,
   sortBackupFleetRows,
-} from "../EquipmentPage/backupMspUtils";
+} from "../EquipmentPage/supervision/backupMspUtils";
 import SortableHeader from "../Misc/SortableHeader/SortableHeader";
 import { cycleSortState } from "../Misc/SortableHeader/cycleSortState";
 import { ChevronLeftIcon, ChevronRightIcon } from "../Misc/Icons/AppIcons";

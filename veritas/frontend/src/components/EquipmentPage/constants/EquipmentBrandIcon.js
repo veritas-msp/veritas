@@ -4,7 +4,7 @@ import {
   canonicalizeComputerType,
   getComputerTypeIcon,
   normalizeServerType,
-} from "../equipmentFormConfig";
+} from "../form/equipmentFormConfig";
 import FirewallBrandIcon from "./FirewallBrandIcon";
 import { getEquipmentFirewallBrandId, resolveFirewallBrandId } from "./firewallBrandIconMap";
 import RouterBrandIcon, { getEquipmentRouterBrandId } from "./routerBrandIconMap";

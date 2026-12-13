@@ -37,7 +37,7 @@ import {
   interpolate,
 } from "./prestataireDetailI18n";
 import { getTicketStatusLabel } from "../EnterprisesPage/enterpriseDetailI18n";
-import { formatRelativeFrench } from "../EquipmentPage/checkmkMonitoringUtils";
+import { formatRelativeFrench } from "../EquipmentPage/integrations/checkmkMonitoringUtils";
 import { isSalesTicket } from "../../utils/tickets/salesTicketUtils";
 import { createTrackedAbortController } from "../../utils/pageLoadAbort";
 import {

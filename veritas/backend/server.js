@@ -68,16 +68,16 @@ import {
   restrictPortalAccountsOnUploads,
   restrictPortalAccountsToPortalApi,
 } from "./middleware/portalScope.js";
-import statsRoutes from "./routes/utils/stats.js";
-import techNewsRoutes from "./routes/utils/techNews.js";
-import emailRoutes from "./routes/utils/email.js";
-import testsRoutes from "./routes/utils/tests.js";
-import supportReportRoutes from "./routes/utils/supportReport.js";
-import eventsRoutes from "./routes/utils/events.js";
-import ticketsRoutes from "./routes/utils/tickets.js";
-import notificationsRoutes from "./routes/utils/notifications.js";
-import subscriptionsRoutes from "./routes/utils/subscriptions.js";
-import globalSearchRoutes from "./routes/utils/globalSearch.js";
+import statsRoutes from "./routes/reporting/stats.js";
+import techNewsRoutes from "./routes/techNews/techNews.js";
+import emailRoutes from "./routes/mail/email.js";
+import testsRoutes from "./routes/config/connectionTests.js";
+import supportReportRoutes from "./routes/reporting/supportReport.js";
+import eventsRoutes from "./routes/planning/events.js";
+import ticketsRoutes from "./routes/tickets/tickets.js";
+import notificationsRoutes from "./routes/notifications/notifications.js";
+import subscriptionsRoutes from "./routes/notifications/subscriptions.js";
+import globalSearchRoutes from "./routes/search/globalSearch.js";
 import bitdefenderRouter from "./routes/integrations/bitdefender.js";
 import mailinblackRouter from "./routes/integrations/mailinblack.js";
 import rmmRouter from "./routes/rmm/rmm.js";
@@ -111,7 +111,7 @@ import unifiRouter from "./routes/integrations/unifi/index.js";
 import unifiClientRouter from "./routes/clients/unifi-client.js";
 import whatsappRouter from "./routes/integrations/whatsapp/index.js";
 import inboundRouter from "./routes/integrations/inbound/index.js";
-import mailFilterRouter from "./routes/utils/mailFilter.js";
+import mailFilterRouter from "./routes/mail/mailFilter.js";
 import office365ClientRouter from "./routes/clients/office365-client.js";
 import bitdefenderClientRouter from "./routes/clients/bitdefender-client.js";
 import mailinblackClientRouter from "./routes/clients/mailinblack-client.js";

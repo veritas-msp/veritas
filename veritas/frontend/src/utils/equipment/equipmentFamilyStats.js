@@ -7,13 +7,13 @@ import {
 import {
   getRmmInventoryFromEquipment,
   isRmmManagedEquipment,
-} from "../../components/EquipmentPage/rmmMonitoringUtils";
+} from "../../components/EquipmentPage/rmm/rmmMonitoringUtils";
 import {
   getWifiSsidById,
   isInternalSsidToken,
   normalizeWifiSsidCatalog,
   resolveAssignedSsidIds,
-} from "../../components/EquipmentPage/wifiApSsidUtils";
+} from "../../components/EquipmentPage/form/wifiApSsidUtils";
 
 const FLEET_FAMILY_CANON = {
   Ordinateurs: "computers",

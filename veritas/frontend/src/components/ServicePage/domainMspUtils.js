@@ -1,4 +1,7 @@
-import { getDnsProvider, inferProviderIdFromDomain } from "../EnterprisesPage/dnsFormConfig";
+import {
+  getDnsProvider,
+  inferProviderIdFromDomain,
+} from "../EnterprisesPage/solutions/dnsFormConfig";
 function computeDomainExpirationStatus(expiration) {
   if (!expiration) return "actif";
   const expirationDate = new Date(expiration);

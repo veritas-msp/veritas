@@ -1,13 +1,13 @@
 import {
   inferProviderIdFromSolution,
   getAntivirusProvider,
-} from "../EnterprisesPage/antivirusFormConfig";
+} from "../EnterprisesPage/solutions/antivirusFormConfig";
 import {
   formatAntivirusSolutionSummary,
   getAntivirusSolutionModeLabel,
   canonicalizeAntivirusMappingMode,
   listConfiguredAntivirusSolutions,
-} from "../EnterprisesPage/antivirusSolutionUtils";
+} from "../EnterprisesPage/solutions/antivirusSolutionUtils";
 export const ANTIVIRUS_STATUS_META = {
   actif: {
     label: "Active",

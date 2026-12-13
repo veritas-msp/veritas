@@ -12,12 +12,12 @@ import {
 } from "recharts";
 import { toast } from "react-toastify";
 import API_BASE_URL from "../../../../config";
-import { AntispamOverviewPanel } from "../../../EnterprisesPage/AntispamOverviewModal";
-import SolutionDetailPageLayout from "../../../EnterprisesPage/SolutionDetailPageLayout";
+import { AntispamOverviewPanel } from "../../../EnterprisesPage/solutions/AntispamOverviewModal";
+import SolutionDetailPageLayout from "../../../EnterprisesPage/solutions/SolutionDetailPageLayout";
 import {
   isManualAntispamSolution,
   normalizeAntispamItem,
-} from "../../../EnterprisesPage/antispamSolutionUtils";
+} from "../../../EnterprisesPage/solutions/antispamSolutionUtils";
 import styles from "../RapportMonitoringBuilder.module.css";
 import {
   MonitoringStepShell,

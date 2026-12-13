@@ -19,12 +19,12 @@ import {
   buildAntispamFleetFromClients,
   buildAntispamDetailNavigationPayload,
   syncAndPersistAntispamSolution,
-} from "../EnterprisesPage/antispamSolutionUtils";
+} from "../EnterprisesPage/solutions/antispamSolutionUtils";
 import {
   buildAntivirusDetailNavigationPayload,
   syncAndPersistAntivirusSolution,
-} from "../EnterprisesPage/antivirusSolutionUtils";
-import { buildBackupInstanceDetailPayload } from "../EquipmentPage/backupMspUtils";
+} from "../EnterprisesPage/solutions/antivirusSolutionUtils";
+import { buildBackupInstanceDetailPayload } from "../EquipmentPage/supervision/backupMspUtils";
 import { getCybersecuritePageCopy } from "./cybersecuritePageI18n";
 import { createTrackedAbortController } from "../../utils/pageLoadAbort";
 import API_BASE_URL from "../../config";

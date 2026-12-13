@@ -4,7 +4,10 @@ import {
   fetchSystemFamilyExtensions,
 } from "../api/equipment/equipmentFamilies";
 import { canonicalizeSystemFamilyKey } from "../utils/equipment/systemFamilyExtensions";
-import { DEFAULT_TILE_SHAPE, normalizeTileShape } from "../components/EnterprisesPage/tileShapes";
+import {
+  DEFAULT_TILE_SHAPE,
+  normalizeTileShape,
+} from "../components/EnterprisesPage/impactMap/tileShapes";
 
 let cachedMap = null;
 let cachedLayouts = null;

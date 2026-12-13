@@ -2,7 +2,7 @@ import { Icon } from "@iconify/react";
 import InfrastructureEquipmentTable from "../InfrastructureEquipmentTable";
 import equipmentStyles from "../../../EquipmentPage/EquipmentPage.module.css";
 import { formatInternetIpDisplay } from "../internetIpUtils";
-import { formatInternetDebitDisplay } from "../../../EquipmentPage/internetConnectionUtils";
+import { formatInternetDebitDisplay } from "../../../EquipmentPage/form/internetConnectionUtils";
 import { buildHaColumn } from "../reportHaColumn";
 function getInternetConnectionIcon(item) {
   const type = (item?.type || "").toLowerCase();

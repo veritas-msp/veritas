@@ -8,7 +8,7 @@ import { getCheckMKReportPeriodData } from "../../../api/supervision/checkmkRepo
 import { toast } from "react-toastify";
 import { scoreToLetter, scoreToColor, letterToScore } from "../../../utils/gradeUtils";
 import LetterScale from "../common/LetterScale";
-import CheckMKMappingModal from "../../AdminPage/MonitoringClientSkeleton/ClientSteps/CheckMKMappingModal";
+import CheckMKMappingModal from "../../AdminPage/supervision/MonitoringClientSkeleton/ClientSteps/CheckMKMappingModal";
 import { useTheme } from "../../../hooks/useTheme";
 import { AlertCircleIcon, LinkIcon, RefreshIcon } from "../../Misc/Icons/AppIcons";
 

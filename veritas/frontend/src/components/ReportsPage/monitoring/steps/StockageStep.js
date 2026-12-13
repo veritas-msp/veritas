@@ -7,7 +7,10 @@ import {
   getExpirationStatus,
   getExpirationStatusColor,
 } from "../../../EquipmentPage/constants/firewallLicenceUtils";
-import { formatCapacityHint, sanitizeDiskCapacity } from "../../../EquipmentPage/storageDiskUtils";
+import {
+  formatCapacityHint,
+  sanitizeDiskCapacity,
+} from "../../../EquipmentPage/form/storageDiskUtils";
 import { buildHaColumn } from "../reportHaColumn";
 function parseCapacityGb(raw) {
   const digits = sanitizeDiskCapacity(raw);
