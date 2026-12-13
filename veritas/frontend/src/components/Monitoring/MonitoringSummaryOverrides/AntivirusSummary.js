@@ -1,4 +1,3 @@
-import React from "react";
 import { useTheme } from "../../../hooks/useTheme";
 import styles from "./AntivirusSummary.module.css";
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, Cell } from "recharts";

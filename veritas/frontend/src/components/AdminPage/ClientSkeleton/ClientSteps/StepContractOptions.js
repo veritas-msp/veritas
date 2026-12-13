@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef } from "react";
 import { Icon } from "@iconify/react";
 import styles from "./StepGeneral.module.css";
 import { fetchActiveUsers } from "../../../../api/users";

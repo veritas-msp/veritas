@@ -1,4 +1,4 @@
-import React, { useMemo } from "react";
+import { useMemo } from "react";
 import { Icon } from "@iconify/react";
 import { interpolate } from "../../i18n/translate";
 import {

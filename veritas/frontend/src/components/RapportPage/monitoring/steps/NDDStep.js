@@ -1,4 +1,3 @@
-import React from "react";
 import { Icon } from "@iconify/react";
 import InfrastructureEquipmentTable from "../InfrastructureEquipmentTable";
 import { formatTableDate } from "../../../../utils/tableDateFormat";

@@ -1,2 +1,5 @@
 # Keep shell scripts LF for Linux containers / CI (even on Windows checkouts)
 *.sh text eol=lf
+
+# Les hooks git sont des scripts shell : toujours en LF.
+.githooks/* text eol=lf

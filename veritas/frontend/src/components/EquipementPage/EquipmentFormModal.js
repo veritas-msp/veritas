@@ -1,7 +1,12 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Icon } from "@iconify/react";
-import { createEquipment, updateEquipment, deleteEquipment } from "../../api/equipment";
+import {
+  createEquipment,
+  updateEquipment,
+  deleteEquipment,
+  mapClientHardwareEquipment,
+} from "../../api/equipment";
 import { updateClient } from "../../api/clients";
 import { toast } from "react-toastify";
 import {
@@ -66,7 +71,6 @@ import { buildExtensionFormValues } from "../../utils/systemFamilyExtensions";
 import UnifiSiteLinkModal from "../EnterprisesPage/UnifiSiteLinkModal";
 import UnifiImportModal from "../EnterprisesPage/UnifiImportModal";
 import { getClientUnifiGlobalStatus, getClientUnifiLink } from "../../api/unifi";
-import { mapClientHardwareEquipment } from "../../api/equipment";
 
 function EquipmentNavSectionButton({
   section,

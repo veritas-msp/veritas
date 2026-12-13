@@ -1,4 +1,3 @@
-import React from "react";
 import { Icon } from "@iconify/react";
 import {
   SERVER_REMOTE_ACCESS_SOLUTIONS,

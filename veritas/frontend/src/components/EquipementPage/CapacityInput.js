@@ -1,4 +1,3 @@
-import React from "react";
 import { formatCapacityHint, sanitizeDiskCapacity } from "./storageDiskUtils";
 import { interpolate } from "../../i18n/translate";
 import styles from "./CapacityInput.module.css";

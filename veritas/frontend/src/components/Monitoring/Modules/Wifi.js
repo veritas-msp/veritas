@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useCallback, useRef } from "react";
+import { useEffect, useState, useCallback, useRef } from "react";
 
 import { Icon as IconifyIcon } from "@iconify/react";
 import styles from "./Wifi.module.css";

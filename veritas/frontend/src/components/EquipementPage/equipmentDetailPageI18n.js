@@ -1,7 +1,7 @@
 import { createLocaleGetter, interpolate } from "../../i18n/translate";
-import { getEquipmentModuleLabel } from "./equipmentModalsI18n";
+import { getEquipmentModuleLabel, localizeFormSection } from "./equipmentModalsI18n";
 import { getFormFields } from "./equipmentFormFieldsI18n";
-import { localizeFormSection } from "./equipmentModalsI18n";
+
 import {
   canonicalizeComputerType,
   normalizeServerType,

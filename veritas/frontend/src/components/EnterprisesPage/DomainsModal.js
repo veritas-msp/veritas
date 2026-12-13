@@ -1,4 +1,3 @@
-import React from "react";
 import { Icon } from "@iconify/react";
 import { formatRenewalModeLabel } from "./domainSolutionUtils";
 import styles from "./DomainsModal.module.css";

@@ -15,6 +15,12 @@ describe("boundPageAccessByPermissions", () => {
     expect(access.Contrat).toBe(false);
   });
 
+  it("ouvre le centre de supervision avec le seul droit « voir la supervision »", () => {
+    const access = boundPageAccessByPermissions(allOn, canOnly("supervision.view"));
+    expect(access.Hardware).toBe(true);
+    expect(boundPageAccessByPermissions(allOn, canOnly("infrastructure.view")).Hardware).toBe(true);
+  });
+
   it("ne réaffiche jamais une page dont l'accès est coupé", () => {
     const access = boundPageAccessByPermissions({ ...allOn, Ticket: false }, () => true);
     expect(access.Ticket).toBe(false);

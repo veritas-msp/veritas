@@ -1,4 +1,4 @@
-import React, { useRef } from "react";
+import { useRef } from "react";
 import { Icon } from "@iconify/react";
 import { COMPUTER_TYPE_OPTIONS, canonicalizeComputerType } from "./equipmentFormConfig";
 import { localizeTypeOptions } from "./equipmentModalsI18n";

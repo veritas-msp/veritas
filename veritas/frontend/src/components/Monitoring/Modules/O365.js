@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback, useRef } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import { Icon as IconifyIcon } from "@iconify/react";
 import { useTheme } from "../../../hooks/useTheme";
 import styles from "./O365.module.css";

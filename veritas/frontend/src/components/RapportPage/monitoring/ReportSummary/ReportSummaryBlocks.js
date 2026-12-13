@@ -1,4 +1,3 @@
-import React from "react";
 import { Icon as IconifyIcon } from "@iconify/react";
 import infraStyles from "./ReportSummaryInfrastructure.module.css";
 

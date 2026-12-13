@@ -1,4 +1,3 @@
-import React from "react";
 import layout from "./EnterpriseDetailPage.module.css";
 import { uiKitLayoutsStyles as finderKit } from "../UiKit";
 import sk from "./CrmDetailPageSkeleton.module.css";

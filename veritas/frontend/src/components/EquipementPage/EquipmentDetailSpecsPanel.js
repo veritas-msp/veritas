@@ -1,4 +1,4 @@
-import React, { useMemo } from "react";
+import { useMemo } from "react";
 import { Icon } from "@iconify/react";
 import SiteMapPreview from "../EnterprisesPage/SiteMapPreview";
 import {

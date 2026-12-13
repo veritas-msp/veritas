@@ -1,4 +1,3 @@
-import React from "react";
 import styles from "../O365.module.css";
 import TeamsTabBase from "../../../ServicePage/TenantDetailTabs/TeamsTab";
 export default function TeamsTab({

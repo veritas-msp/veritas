@@ -1,4 +1,4 @@
-import React, { useMemo } from "react";
+import { useMemo } from "react";
 import asStyles from "./AntispamConfigModal.module.css";
 import ManagedSolutionPickerModal from "./ManagedSolutionPickerModal";
 import { getAntispamProvider } from "./antispamFormConfig";

@@ -1,4 +1,3 @@
-import React from "react";
 import styles from "../O365.module.css";
 import LicensesTabBase from "../../../ServicePage/TenantDetailTabs/LicencesTab";
 export default function LicensesTab({ licences, dashboardMetrics, theme, renderCommentSection }) {

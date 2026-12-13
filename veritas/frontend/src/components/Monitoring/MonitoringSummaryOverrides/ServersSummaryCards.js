@@ -1,4 +1,4 @@
-import React, { useMemo } from "react";
+import { useMemo } from "react";
 import { useTheme } from "../../../hooks/useTheme";
 import Icon from "@mdi/react";
 import { Icon as IconifyIcon } from "@iconify/react";

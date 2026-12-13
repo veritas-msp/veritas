@@ -1,5 +1,5 @@
 import { useState, useEffect, useLayoutEffect, useRef, useMemo, useCallback } from "react";
-import React from "react";
+
 import { Icon } from "@iconify/react";
 import { toast } from "react-toastify";
 import ReactDOM from "react-dom";

@@ -1,4 +1,3 @@
-import React from "react";
 import RoleTagsSelect from "./RoleTagsSelect";
 import { normalizeStorageRoles } from "./constants/storageRoleOptions";
 import { SERVER_CATALOG } from "./constants/equipmentCatalog";

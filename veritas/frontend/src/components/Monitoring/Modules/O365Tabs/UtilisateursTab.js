@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import { useState, useEffect } from "react";
 import styles from "../O365.module.css";
 import { getLicenseDisplayName, getSortedUsers, formatDate } from "./utils";
 export default function UsersTab({

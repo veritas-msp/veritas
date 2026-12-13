@@ -1,4 +1,3 @@
-import React from "react";
 import { Icon } from "@iconify/react";
 import { SERVER_BRAND_META } from "./equipmentCatalog";
 import { ROUTER_BRAND_ICON_MAP, getRouterBrandIconDef } from "./routerBrandIconMap";

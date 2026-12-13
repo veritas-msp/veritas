@@ -28,7 +28,7 @@ export const SOUND_NONE = "none";
  * choisis sous la forme « builtin:<nom du fichier sans .wav> ». La liste vit côté frontend
  * (un fichier retiré fait jouer le son par défaut) : on ne vérifie ici que la forme du nom.
  */
-// eslint-disable-next-line no-control-regex -- refuse les caractères de contrôle
+
 const BUILTIN_SOUND_CHOICE = /^builtin:[^/\\<>:"|?*\u0000-\u001f]{1,120}$/u;
 
 /** Valeur d'usage valide : son par défaut, silence, son livré ou id d'un son envoyé. */

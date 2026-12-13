@@ -2,9 +2,11 @@
 /** Page key → shown or not (from the profile's "Accès pages"). */
 export type PageAccess = Record<string, boolean>;
 
-export const PAGE_VIEW_PERMISSION: Record<string, string> = {
+/** Page key → view permission(s); any one of them opens the page (same rule as the server). */
+export const PAGE_VIEW_PERMISSION: Record<string, string | string[]> = {
   Dashboard: "dashboard.view",
-  Hardware: "infrastructure.view",
+  // Centre de supervision : le parc (infrastructure) ou la supervision seule suffit.
+  Hardware: ["infrastructure.view", "supervision.view"],
   Campaigns: "campaigns.view",
   EquipmentInventory: "equipment_inventory.view",
   KnowledgeBase: "knowledge_base.view",
@@ -27,7 +29,10 @@ export function boundPageAccessByPermissions(
 ): PageAccess {
   const bounded = { ...access };
   for (const [key, viewPermission] of Object.entries(PAGE_VIEW_PERMISSION)) {
-    if (bounded[key] !== false && !can(viewPermission)) bounded[key] = false;
+    const anyOf = Array.isArray(viewPermission) ? viewPermission : [viewPermission];
+    if (bounded[key] !== false && !anyOf.some((permission) => can(permission))) {
+      bounded[key] = false;
+    }
   }
   return bounded;
 }

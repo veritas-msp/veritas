@@ -1,4 +1,3 @@
-import React from "react";
 import { getAssetPath } from "../../../utils/assetHelper";
 import { FIREWALL_BRAND_META } from "./equipmentCatalog";
 import formStyles from "../../EnterprisesPage/EnterpriseFormModal.module.css";

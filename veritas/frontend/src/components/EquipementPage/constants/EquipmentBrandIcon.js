@@ -1,4 +1,3 @@
-import React from "react";
 import { Icon } from "@iconify/react";
 import { getIconPath } from "../../../utils/assetHelper";
 import {

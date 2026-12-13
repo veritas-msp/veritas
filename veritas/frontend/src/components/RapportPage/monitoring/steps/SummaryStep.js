@@ -1,4 +1,4 @@
-import React, { useEffect, useLayoutEffect, useMemo, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useState } from "react";
 import { fetchClientSupportCredits } from "../../../../api/clients";
 import { isDateWithinPeriod } from "../supervisionReportBuilder";
 import { buildSummarySnapshot } from "./summaryData";

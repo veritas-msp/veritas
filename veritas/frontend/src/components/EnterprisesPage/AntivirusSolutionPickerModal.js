@@ -1,4 +1,4 @@
-import React, { useMemo } from "react";
+import { useMemo } from "react";
 import avStyles from "./AntivirusConfigModal.module.css";
 import ManagedSolutionPickerModal from "./ManagedSolutionPickerModal";
 import { getAntivirusProvider } from "./antivirusFormConfig";

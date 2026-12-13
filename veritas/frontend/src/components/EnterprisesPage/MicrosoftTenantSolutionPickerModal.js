@@ -1,4 +1,4 @@
-import React, { useMemo } from "react";
+import { useMemo } from "react";
 import msStyles from "./MicrosoftTenantConfigModal.module.css";
 import ManagedSolutionPickerModal from "./ManagedSolutionPickerModal";
 import { formatMicrosoftTenantSummary } from "./microsoftTenantSolutionUtils";

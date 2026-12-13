@@ -1,4 +1,4 @@
-﻿import React, { useMemo, useState, useEffect } from "react";
+﻿import { useMemo, useState, useEffect } from "react";
 import API_BASE_URL from "../../../config";
 import { sanitizeRemediationHtml } from "../../../utils/sanitizeHtml";
 import styles from "../TenantDetailPage.module.css";

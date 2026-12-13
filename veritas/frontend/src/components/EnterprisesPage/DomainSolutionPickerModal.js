@@ -1,4 +1,4 @@
-import React, { useCallback, useMemo, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import dnsStyles from "./DomainsConfigModal.module.css";
 import pickerStyles from "./AntivirusSolutionPickerModal.module.css";
 import ManagedSolutionPickerModal from "./ManagedSolutionPickerModal";

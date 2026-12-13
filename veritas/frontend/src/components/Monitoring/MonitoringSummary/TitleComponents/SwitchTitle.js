@@ -1,4 +1,3 @@
-import React from "react";
 import styles from "../MonitoringSummary.module.css";
 import { EthernetIcon } from "../../../Misc/Icons/AppIcons";
 export default function SwitchTitle() {

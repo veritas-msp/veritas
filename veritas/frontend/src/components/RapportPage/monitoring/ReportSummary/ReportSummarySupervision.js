@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { Icon as IconifyIcon } from "@iconify/react";
 import { SUMMARY_HEALTH_META } from "../steps/summaryData";
 import ReportSynthesisEditor from "./ReportSynthesisEditor";

@@ -21,6 +21,8 @@ import type { Account, Accounts } from "./lib/instance.ts";
 
 export const SUPPORT_PROFILE = "E2E Support";
 const SUPPORT_EMAIL = "e2e-support@veritas.test";
+export const VIEWER_PROFILE = "E2E Supervision lecture";
+const VIEWER_EMAIL = "e2e-viewer@veritas.test";
 
 async function install(): Promise<Account> {
   const admin: Account = {
@@ -58,38 +60,59 @@ function adminFromEnv(): Account {
   return { email, password, totpSecret: process.env.E2E_ADMIN_TOTP_SECRET || undefined };
 }
 
-async function ensureSupportUser(cookie: string, edition: string): Promise<Account> {
-  const profile = encodeURIComponent(SUPPORT_PROFILE);
-  // Custom profiles are a Pro feature: Community uses the built-in "Agent" profile.
-  if (edition !== "pro") return ensureUser(cookie, "Agent");
-  await api("POST", "/api/profiles", {
-    cookie,
-    body: { name: SUPPORT_PROFILE, label: "Profil de test E2E" },
-  });
-  // Only the Support page, and only the right to view tickets.
+/** (Re)creates a custom profile limited to one page flag and the given permissions (Pro). */
+async function ensureProfile(
+  cookie: string,
+  name: string,
+  pageFlag: string,
+  permissions: Record<string, boolean>,
+): Promise<void> {
+  const profile = encodeURIComponent(name);
+  await api("POST", "/api/profiles", { cookie, body: { name, label: "Profil de test E2E" } });
   const flags = await api("GET", `/api/profiles/${profile}`, { cookie });
   const pageFlags = Object.keys(flags.data || {}).filter((k) => k.endsWith("_enabled"));
   await api("PATCH", `/api/profiles/${profile}`, {
     cookie,
-    body: Object.fromEntries(pageFlags.map((k) => [k, k === "tickets_enabled"])),
+    body: Object.fromEntries(pageFlags.map((k) => [k, k === pageFlag])),
   });
   const saved = await api("PUT", `/api/permissions/profiles/${profile}`, {
     cookie,
-    body: { permissions: { "tickets.view": true } },
+    body: { permissions },
   });
-  if (saved.status !== 200) throw new Error(`Saving the E2E profile failed: ${saved.status}`);
-  return ensureUser(cookie, SUPPORT_PROFILE);
+  if (saved.status !== 200) throw new Error(`Saving the profile ${name} failed: ${saved.status}`);
+}
+
+async function ensureSupportUser(cookie: string, edition: string): Promise<Account> {
+  // Custom profiles are a Pro feature: Community uses the built-in "Agent" profile.
+  if (edition !== "pro") return ensureUser(cookie, "Agent", SUPPORT_EMAIL, "e2e-support");
+  // Only the Support page, and only the right to view tickets.
+  await ensureProfile(cookie, SUPPORT_PROFILE, "tickets_enabled", { "tickets.view": true });
+  return ensureUser(cookie, SUPPORT_PROFILE, SUPPORT_EMAIL, "e2e-support");
+}
+
+/** Pro: a collaborator who may look at the supervision centre but act on nothing. */
+async function ensureViewerUser(cookie: string, edition: string): Promise<Account | undefined> {
+  if (edition !== "pro") return undefined;
+  await ensureProfile(cookie, VIEWER_PROFILE, "infrastructure_enabled", {
+    "supervision.view": true,
+  });
+  return ensureUser(cookie, VIEWER_PROFILE, VIEWER_EMAIL, "e2e-viewer");
 }
 
 /** Creates the E2E collaborator with that profile, or resets it from a previous run. */
-async function ensureUser(cookie: string, profileName: string): Promise<Account> {
-  const support: Account = { email: SUPPORT_EMAIL, password: randomPassword() };
+async function ensureUser(
+  cookie: string,
+  profileName: string,
+  email: string,
+  username: string,
+): Promise<Account> {
+  const support: Account = { email, password: randomPassword() };
   const created = await api("POST", "/api/users", {
     cookie,
     body: {
       email: support.email,
       password: support.password,
-      username: "e2e-support",
+      username,
       profile: profileName,
       profiles: [profileName],
     },
@@ -99,7 +122,7 @@ async function ensureUser(cookie: string, profileName: string): Promise<Account>
     const users = await api<any[]>("GET", "/api/users", { cookie });
     const list = Array.isArray(users.data) ? users.data : (users.data as any)?.users || [];
     const existing = list.find((u: any) => u.email === support.email);
-    if (!existing) throw new Error(`Creating the E2E support user failed: ${created.status}`);
+    if (!existing) throw new Error(`Creating the E2E user ${email} failed: ${created.status}`);
     await api("PATCH", `/api/users/${existing.id}`, {
       cookie,
       body: { profile: profileName, profiles: [profileName], is_active: true },
@@ -109,7 +132,7 @@ async function ensureUser(cookie: string, profileName: string): Promise<Account>
       body: { newPassword: support.password },
     });
     if (pwd.status !== 200)
-      throw new Error(`Resetting the E2E support password failed: ${pwd.status}`);
+      throw new Error(`Resetting the E2E password of ${email} failed: ${pwd.status}`);
   }
   return support;
 }
@@ -126,9 +149,10 @@ export default async function globalSetup(): Promise<void> {
   });
   const edition = String((await api("GET", "/api/edition")).data?.edition || "community");
   const support = await ensureSupportUser(cookie, edition);
+  const viewer = await ensureViewerUser(cookie, edition);
 
   fs.mkdirSync(AUTH_DIR, { recursive: true });
-  const accounts: Accounts = { admin, support, edition };
+  const accounts: Accounts = { admin, support, viewer, edition };
   fs.writeFileSync(ACCOUNTS_FILE, JSON.stringify(accounts, null, 2));
   const { hostname } = new URL(BASE_URL);
   fs.writeFileSync(

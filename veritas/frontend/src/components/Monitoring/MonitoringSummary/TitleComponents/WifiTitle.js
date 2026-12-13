@@ -1,4 +1,3 @@
-import React from "react";
 import styles from "../MonitoringSummary.module.css";
 import Icon from "@mdi/react";
 import { mdiWifiMarker } from "@mdi/js";

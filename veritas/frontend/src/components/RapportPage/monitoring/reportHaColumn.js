@@ -1,4 +1,3 @@
-import React from "react";
 import EquipmentHaCell from "../../EquipementPage/EquipmentHaCell";
 import { buildHaPairColorMap } from "../../EquipementPage/equipmentHaUtils";
 import equipmentStyles from "../../EquipementPage/EquipmentPage.module.css";

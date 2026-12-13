@@ -1,4 +1,3 @@
-import React from "react";
 import { Icon } from "@iconify/react";
 import { getFirewallBrandIconDef } from "./firewallBrandIconMap";
 export default function FirewallBrandIcon({ brand, className }) {

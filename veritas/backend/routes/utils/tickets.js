@@ -281,7 +281,7 @@ function isTicketClosedStatus(status) {
 }
 function isTicketLockedForEdits(ticketRow) {
   if (!ticketRow) return true;
-  if (Boolean(ticketRow.is_deleted)) return true;
+  if (ticketRow.is_deleted) return true;
   return isTicketClosedStatus(ticketRow.status);
 }
 const FIRST_TAKEOVER_AT_SQL = `(SELECT h.created_at
@@ -5623,7 +5623,7 @@ router.post(
         }
       }
       await pool.query("UPDATE v_b_tickets SET updated_at = NOW() WHERE id = $1", [id]);
-      if (!Boolean(req.body.isInternal) && (await hasTicketColumn("sla_info"))) {
+      if (!req.body.isInternal && (await hasTicketColumn("sla_info"))) {
         await ensureTicketSlaInfoStored(id);
       }
       const attachmentsResult = await pool.query(
@@ -5700,7 +5700,7 @@ router.post(
         },
       }).catch(() => {});
       let whatsappDelivery = null;
-      if (!Boolean(req.body.isInternal)) {
+      if (!req.body.isInternal) {
         whatsappDelivery = {
           attempted: false,
         };
@@ -5736,7 +5736,7 @@ router.post(
       }
       // A public reply on a ticket that came in by email goes to the requester by email.
       let emailDelivery = null;
-      if (!Boolean(req.body.isInternal)) {
+      if (!req.body.isInternal) {
         try {
           const mailResult = await sendTicketReplyEmail({
             ticketId: id,

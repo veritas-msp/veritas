@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Icon as IconifyIcon } from "@iconify/react";
 import { getLicenseDisplayName, isFreeLicense } from "../../../ServicePage/TenantDetailTabs/utils";
 import { getClientMfaDetails } from "../../../../api/clientOffice365";

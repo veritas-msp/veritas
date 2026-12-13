@@ -2,7 +2,7 @@ import { useState, useEffect, useLayoutEffect, useMemo, useRef, useCallback } fr
 import PageGuideTour from "../PageGuide/PageGuideTour";
 import { getCybersecuriteGuide } from "../PageGuide/cybersecuriteGuideSteps";
 import { useRegisterPageGuide } from "../../hooks/useRegisterPageGuide";
-import React from "react";
+
 import { Icon } from "@iconify/react";
 import { toast } from "react-toastify";
 import { fetchCyberPageData, fetchClientsList } from "../../api/clients";

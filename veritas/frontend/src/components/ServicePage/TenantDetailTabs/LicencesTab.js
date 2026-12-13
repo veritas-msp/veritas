@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from "react";
+import { useState, useMemo } from "react";
 import SmartTooltip from "../../SmartTooltip";
 import styles from "../TenantDetailPage.module.css";
 import { getLicenseDisplayName, isFreeLicense } from "./utils";

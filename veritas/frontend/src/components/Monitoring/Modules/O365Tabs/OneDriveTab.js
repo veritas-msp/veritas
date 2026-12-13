@@ -1,4 +1,3 @@
-import React from "react";
 import styles from "../O365.module.css";
 import OneDriveTabBase from "../../../ServicePage/TenantDetailTabs/OneDriveTab";
 export default function OneDriveTab({

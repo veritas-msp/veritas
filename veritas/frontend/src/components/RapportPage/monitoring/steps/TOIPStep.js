@@ -1,4 +1,3 @@
-import React from "react";
 import InfrastructureEquipmentTable from "../InfrastructureEquipmentTable";
 export default function TOIPStep({
   client,

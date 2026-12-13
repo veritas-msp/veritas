@@ -1,5 +1,5 @@
 import { useState, useMemo } from "react";
-import React from "react";
+
 import { Icon } from "@iconify/react";
 import { toast } from "react-toastify";
 import API_BASE_URL from "../../config";

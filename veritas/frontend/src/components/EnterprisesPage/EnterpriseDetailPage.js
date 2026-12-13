@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useLayoutEffect, useMemo, useRef, useCallback } from "react";
+import { useState, useEffect, useLayoutEffect, useMemo, useRef, useCallback } from "react";
 import { createPortal } from "react-dom";
 import { useParams, useNavigate } from "react-router-dom";
 import { Icon, loadIcons } from "@iconify/react";
@@ -41,7 +41,7 @@ import { listClientMailinblackTenants } from "../../api/clientMailinblack";
 import { listClientOffice365Credentials } from "../../api/clientOffice365";
 import { getGlobalOvhStatus } from "../../api/clientOvh";
 import { getClientEquipmentTotal, mapClientHardwareEquipment } from "../../api/equipment";
-import { filterCustomFamilyMap } from "../../utils/siteFilterUtils";
+import { filterCustomFamilyMap, filterBySite } from "../../utils/siteFilterUtils";
 import {
   readEnterprisePeripheralsUi,
   writeEnterprisePeripheralsUi,
@@ -207,7 +207,7 @@ import HycuJobMappingModal from "./HycuJobMappingModal";
 import { useCheckMKIntegrationEnabled } from "../../hooks/useCheckMKIntegrationEnabled";
 import { getEquipmentPageCopy } from "../EquipementPage/equipmentPageI18n";
 import { getBackupModalCopy } from "./backupConfigModalI18n";
-import { filterBySite } from "../../utils/siteFilterUtils";
+
 import mapStyles from "./InfrastructureMap.module.css";
 import AntivirusSolutionPickerModal from "./AntivirusSolutionPickerModal";
 import AntispamConfigModal from "./AntispamConfigModal";
@@ -698,7 +698,7 @@ export default function ClientDetailPage({ onNavigate, clientData }) {
   const initialPeripheralsUi = useMemo(
     () => readEnterprisePeripheralsUi(resolvedClientId),
     // Restore once per mount for this client id
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+
     [resolvedClientId],
   );
   const [client, setClient] = useState(() => initialCachedEnterprise?.client || null);

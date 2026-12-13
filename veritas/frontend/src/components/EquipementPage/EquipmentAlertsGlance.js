@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Icon } from "@iconify/react";
 import { fetchEquipmentRecentAlerts } from "../../api/supervisionAlerts";
 import { useAppLocale } from "../../hooks/useAppGeneralSettings";

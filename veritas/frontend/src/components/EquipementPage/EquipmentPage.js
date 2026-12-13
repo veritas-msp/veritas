@@ -74,7 +74,13 @@ import {
 import EquipmentFormModal from "./EquipmentFormModal";
 import { formatInternetDebitDisplay } from "./internetConnectionUtils";
 import { formatServerVcpuLabel } from "./serverSpecUtils";
-import { formatDateFr, toDateInputValue } from "./constants/firewallLicenceUtils";
+import {
+  formatDateFr,
+  toDateInputValue,
+  getExpirationStatus,
+  getExpirationStatusColor,
+  getMaintenanceLicenseExpiration,
+} from "./constants/firewallLicenceUtils";
 import EmbeddedEquipmentActionsMenu from "./EmbeddedEquipmentActionsMenu";
 import SupervisionCenterPage from "./SupervisionCenterPage";
 import {
@@ -137,11 +143,7 @@ import {
   getDefaultCsvExportKeys,
 } from "./equipmentCsvExportFields";
 import { writeEnterprisePeripheralsUi } from "../../utils/enterprisePeripheralsUiState";
-import {
-  getExpirationStatus,
-  getExpirationStatusColor,
-  getMaintenanceLicenseExpiration,
-} from "./constants/firewallLicenceUtils";
+
 import { createTrackedAbortController } from "../../utils/pageLoadAbort";
 import { invalidateEquipmentInventoryCache } from "../../utils/equipmentInventoryDataCache";
 import useSystemFamilyExtensions from "../../hooks/useSystemFamilyExtensions";

@@ -1,4 +1,3 @@
-import React from "react";
 import ManagedSolutionPickerModal from "./ManagedSolutionPickerModal";
 import { getCampaignStatusLabel, getCampaignTypeLabel } from "./enterpriseDetailI18n";
 import { interpolate } from "../../i18n/translate";

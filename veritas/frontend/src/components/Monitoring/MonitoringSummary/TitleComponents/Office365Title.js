@@ -1,4 +1,4 @@
-import React, { useMemo } from "react";
+import { useMemo } from "react";
 import { useTheme } from "../../../../hooks/useTheme";
 import { scoreToLetter } from "../../../../utils/gradeUtils";
 import LetterScale from "../../common/LetterScale";

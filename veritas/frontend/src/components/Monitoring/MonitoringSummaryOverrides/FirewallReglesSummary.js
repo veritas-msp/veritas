@@ -1,4 +1,3 @@
-import React from "react";
 import { useTheme } from "../../../hooks/useTheme";
 import styles from "./FirewallsSummary.module.css";
 import { getIconPath } from "../../../utils/assetHelper";

@@ -2,7 +2,7 @@ import { useState, useEffect, useLayoutEffect, useMemo, useRef, useCallback } fr
 import PageGuideTour from "../PageGuide/PageGuideTour";
 import { getServicePageGuide } from "../PageGuide/servicePageGuideSteps";
 import { useRegisterPageGuide } from "../../hooks/useRegisterPageGuide";
-import React from "react";
+
 import { Icon } from "@iconify/react";
 import { toast } from "react-toastify";
 import { fetchClientsList } from "../../api/clients";

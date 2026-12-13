@@ -163,7 +163,6 @@ export default function useFinderNavIndicator(deps = []) {
       // fontsReady is a promise; no cancel needed
       void fontsReady;
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- depsKey agrège les deps
   }, [depsKey, trackEl]);
 
   return { trackRef, indicator };

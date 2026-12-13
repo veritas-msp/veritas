@@ -1,4 +1,3 @@
-import React from "react";
 import { Icon } from "@iconify/react";
 import styles from "./EquipmentDetailPage.module.css";
 import { EQUIPMENT_ACTIVITY_PRESETS, toDateInputValue } from "./equipmentActivityUtils";

@@ -1,4 +1,3 @@
-import React from "react";
 import { Icon } from "@iconify/react";
 import { interpolate } from "../../i18n/translate";
 import styles from "./ImpactStatusMarks.module.css";

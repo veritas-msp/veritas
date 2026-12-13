@@ -5,6 +5,15 @@
  */
 export const PATCH_NOTES = [
   {
+    version: "2.1.19",
+    date: "2026-12-13",
+    highlights: [
+      "Droits : un profil qui n’a que « voir la supervision » accède de nouveau au centre de supervision (la page était masquée de son menu).",
+      "Fiabilité : nouveau test de bout en bout qui vérifie qu’un profil en lecture seule consulte la supervision sans pouvoir agir.",
+      "Maintenance : mise en forme automatique à chaque commit et contrôles du CI rejoués avant chaque envoi ; 239 avertissements de code en moins.",
+    ],
+  },
+  {
     version: "2.1.18",
     date: "2026-12-13",
     highlights: [

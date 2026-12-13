@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import { Icon } from "@iconify/react";
 import styles from "../RapportBuilderPlaceholder.module.css";
 

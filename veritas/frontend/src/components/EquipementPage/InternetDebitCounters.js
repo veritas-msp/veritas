@@ -1,4 +1,3 @@
-import React from "react";
 import { Icon } from "@iconify/react";
 import { parseInternetDebitMbps } from "./internetConnectionUtils";
 import styles from "./InternetDebitCounters.module.css";

@@ -1,12 +1,4 @@
-import React, {
-  useEffect,
-  useLayoutEffect,
-  useMemo,
-  useRef,
-  useState,
-  lazy,
-  Suspense,
-} from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, lazy, Suspense } from "react";
 import { Icon } from "@iconify/react";
 import styles from "./RapportMonitoringBuilder.module.css";
 import shellStyles from "../RapportBuilderPlaceholder.module.css";

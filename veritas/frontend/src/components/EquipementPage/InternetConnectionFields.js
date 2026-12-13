@@ -1,4 +1,3 @@
-import React from "react";
 import { Icon } from "@iconify/react";
 import { INTERNET_CATEGORIE_OPTIONS } from "./equipmentFormConfig";
 import { INTERNET_DEBIT_PRESETS, INTERNET_DEBIT_QUICK } from "./internetConnectionUtils";

@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useEffect, useLayoutEffect, useRef, useCallback } from "react";
+import { useState, useMemo, useEffect, useLayoutEffect, useRef, useCallback } from "react";
 import { Icon } from "@iconify/react";
 import layout from "../EnterprisesPage/EnterprisesPage.module.css";
 import {

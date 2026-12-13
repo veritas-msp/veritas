@@ -26,8 +26,11 @@ import {
   sortCommunicationsByType,
   syncLegacyContactFields,
 } from "../../utils/contactCommunications";
-import { getCommunicationTypeDefLocalized } from "../ContactsPage/contactFormModalI18n";
-import { validateContactCommunicationsLocalized } from "../ContactsPage/contactFormModalI18n";
+import {
+  getCommunicationTypeDefLocalized,
+  validateContactCommunicationsLocalized,
+} from "../ContactsPage/contactFormModalI18n";
+
 import { getClientPortalCopy } from "./clientPortalI18n";
 import portalLayout from "./ClientDashboard.module.css";
 import layout from "../EnterprisesPage/EnterprisesPage.module.css";

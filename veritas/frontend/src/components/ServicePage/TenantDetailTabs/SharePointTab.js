@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import { useState } from "react";
 import { Icon } from "@iconify/react";
 import { toast } from "react-toastify";
 import styles from "../TenantDetailPage.module.css";

@@ -1,4 +1,3 @@
-import React from "react";
 import { Icon } from "@iconify/react";
 import layout from "../EnterprisesPage/EnterprisesPage.module.css";
 import heroStyles from "../EnterprisesPage/EnterpriseDetailPage.module.css";

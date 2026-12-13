@@ -1,4 +1,3 @@
-import React from "react";
 import styles from "../O365.module.css";
 import SharePointTabBase from "../../../ServicePage/TenantDetailTabs/SharePointTab";
 export default function SharePointTab({

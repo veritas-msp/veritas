@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback, useMemo } from "react";
-import React from "react";
+
 import { Icon } from "@iconify/react";
 import { getClientMfaDetails } from "../../api/clientOffice365";
 import styles from "./MfaDetailsTable.module.css";

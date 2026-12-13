@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Icon } from "@iconify/react";
 import { toast } from "react-toastify";
@@ -58,7 +58,11 @@ import {
   normalizeExclusionFilterRoot,
   validateMailFilterRoot,
 } from "../../utils/mailIngestionRules";
-import { isCommunityEdition } from "../../config/edition";
+import {
+  isCommunityEdition,
+  getCommunityTicketMacrosLimit,
+  getCommunityTicketTemplatesLimit,
+} from "../../config/edition";
 import { fetchUsers } from "../../api/users";
 import { fetchSettings } from "../../api/settings";
 import { fetchClientsList } from "../../api/clients";
@@ -86,10 +90,7 @@ import { normalizeMailCollectSettings } from "../../utils/mailCollectSettingsCon
 import ProFeatureBadge from "../Misc/ProFeature/ProFeatureBadge";
 import CommunityFeatureBadge from "../Misc/ProFeature/CommunityFeatureBadge";
 import { useVeritasEdition } from "../../hooks/useVeritasEdition";
-import {
-  getCommunityTicketMacrosLimit,
-  getCommunityTicketTemplatesLimit,
-} from "../../config/edition";
+
 import {
   buildDefaultMacroAction,
   normalizeMacroActionForEditor,

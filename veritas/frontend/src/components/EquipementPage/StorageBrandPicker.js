@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Icon } from "@iconify/react";
 import { FIREWALL_MODEL_OTHER, buildStorageBrandTiles } from "./constants/equipmentCatalog";
 import StorageBrandIcon from "./constants/storageBrandIconMap";

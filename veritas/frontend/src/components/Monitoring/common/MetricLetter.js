@@ -1,4 +1,3 @@
-import React from "react";
 import { letterToBackground, percentageToLetter } from "../../../utils/gradeUtils";
 const MetricLetter = ({
   value,

@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Icon } from "@iconify/react";
 import { interpolate } from "../../i18n/translate";
 import { classifyNetworkLink, isRoutingNodeType, resolveImpactIcon } from "./impactMapModel";

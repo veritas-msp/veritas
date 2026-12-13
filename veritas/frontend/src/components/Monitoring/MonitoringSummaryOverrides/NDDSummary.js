@@ -1,4 +1,4 @@
-import React, { useMemo } from "react";
+import { useMemo } from "react";
 import { useTheme } from "../../../hooks/useTheme";
 import styles from "./NDDSummary.module.css";
 import { GlobeIcon } from "../../Misc/Icons/AppIcons";

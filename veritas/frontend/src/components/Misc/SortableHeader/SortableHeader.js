@@ -1,4 +1,3 @@
-import React from "react";
 import SortIcon from "./SortIcon";
 import styles from "./SortableHeader.module.css";
 

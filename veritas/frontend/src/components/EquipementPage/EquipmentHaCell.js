@@ -1,4 +1,3 @@
-import React from "react";
 import { getEquipmentHaState } from "./equipmentHaUtils";
 import styles from "./EquipmentPage.module.css";
 export default function EquipmentHaCell({ equipment, copy = {} }) {

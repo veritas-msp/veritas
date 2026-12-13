@@ -1,4 +1,3 @@
-import React from "react";
 import { Icon } from "@iconify/react";
 import { STORAGE_BRAND_META } from "./equipmentCatalog";
 import { SERVER_BRAND_ICON_MAP, getServerBrandIconDef } from "./serverBrandIconMap";

@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { Icon } from "@iconify/react";
 import { fetchMonitoringDocuments } from "../../api/monitoringDocuments";
 import { useCommonCopy } from "../../hooks/useCommonCopy";

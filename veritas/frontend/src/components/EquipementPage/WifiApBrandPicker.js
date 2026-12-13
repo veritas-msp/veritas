@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Icon } from "@iconify/react";
 import { FIREWALL_MODEL_OTHER, buildWifiApBrandTiles } from "./constants/equipmentCatalog";
 import WifiApBrandIcon from "./constants/wifiApBrandIconMap";

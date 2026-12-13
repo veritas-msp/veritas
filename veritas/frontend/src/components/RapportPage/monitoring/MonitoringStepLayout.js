@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Icon } from "@iconify/react";
 import equipmentStyles from "../../EquipementPage/EquipmentPage.module.css";
 import { useTablePagination } from "../../AdminPage/useTablePagination";

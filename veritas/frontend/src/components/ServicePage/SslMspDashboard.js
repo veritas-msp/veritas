@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Icon } from "@iconify/react";
 import { useAppFormatters } from "../../hooks/useAppGeneralSettings";
 import CrmListTableSkeleton from "../Misc/Skeleton/CrmListTableSkeleton";
