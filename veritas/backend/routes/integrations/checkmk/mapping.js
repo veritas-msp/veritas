@@ -15,6 +15,8 @@ const EQUIPMENT_MAPPING_SOURCES = [
   { type: "TOIP", table: "v_b_clients_m_toip", family: "toip" },
   { type: "Sauvegarde", table: "v_b_clients_m_save", family: "sauvegarde" },
   { type: "Internet", table: "v_b_clients_m_internet", family: "internet" },
+  { type: "Ordinateurs", table: "v_b_clients_m_ordinateurs", family: "ordinateurs" },
+  { type: "Custom", table: "v_b_clients_m_custom_equipment", family: "custom" },
 ];
 
 const TYPE_ALIASES = {

@@ -1846,12 +1846,26 @@ const EQUIPMENT_TYPE_TO_FAMILY = {
   save: "save",
   Internet: "internet",
   internet: "internet",
+  Ordinateurs: "ordinateurs",
+  Ordinateur: "ordinateurs",
+  Computers: "ordinateurs",
+  ordinateurs: "ordinateurs",
 };
 const CHECKMK_MAPPING_FAMILIES = new Set(Object.values(EQUIPMENT_TYPE_TO_FAMILY));
 
+/** Message affiché quand un matériel ne peut pas être relié à un hôte Checkmk. */
+export const CHECKMK_MAPPING_UNSUPPORTED_MESSAGE =
+  "Ce type de matériel ne peut pas être relié à un hôte Checkmk.";
+
+/**
+ * Famille de la route de mapping Checkmk pour un type de matériel (`servers`,
+ * `ordinateurs`, `custom`…), ou null s'il ne peut pas être mappé.
+ */
 export function resolveCheckMKMappingFamily(equipmentType) {
   const raw = String(equipmentType || "").trim();
   if (!raw) return null;
+  // Familles personnalisées (« Custom:projector ») : une seule table côté backend.
+  if (/^custom:/i.test(raw)) return "custom";
   const normalizedType = normalizeEquipmentApiType(raw);
   return (
     EQUIPMENT_TYPE_TO_FAMILY[raw] ||
@@ -1859,6 +1873,11 @@ export function resolveCheckMKMappingFamily(equipmentType) {
     EQUIPMENT_TYPE_TO_FAMILY[raw === "NAS" ? "Stockage" : raw] ||
     (CHECKMK_MAPPING_FAMILIES.has(raw.toLowerCase()) ? raw.toLowerCase() : null)
   );
+}
+
+/** Vrai si ce matériel peut être relié à un hôte Checkmk (sinon on masque l'option). */
+export function canMapCheckmkEquipment(equipment) {
+  return Boolean(resolveCheckMKMappingFamily(equipment?.type || equipment?.rawData?.type));
 }
 
 export const updateEquipmentCheckMKMapping = async (
@@ -1869,7 +1888,7 @@ export const updateEquipmentCheckMKMapping = async (
 ) => {
   const family = resolveCheckMKMappingFamily(equipmentType);
   if (!family) {
-    throw new Error(`Unsupported equipment type for mapping: ${equipmentType}`);
+    throw new Error(CHECKMK_MAPPING_UNSUPPORTED_MESSAGE);
   }
   const response = await fetch(
     `${API_BASE_URL}/clients/modules/${clientId}/${family}/checkmk-mapping`,
@@ -1888,7 +1907,9 @@ export const updateEquipmentCheckMKMapping = async (
   );
   if (!response.ok) {
     const err = await response.json().catch(() => ({}));
-    throw new Error(err.error || `Error ${response.status}`);
+    throw new Error(
+      err.error || `Impossible d'enregistrer le mapping Checkmk (erreur ${response.status}).`,
+    );
   }
   return response.json();
 };
@@ -2012,6 +2033,7 @@ export const equipmentTypeToFamily = (type) => {
     TOIP: "toip",
     toip: "toip",
   };
+  if (/^custom:/i.test(String(type || ""))) return "custom";
   return map[type] || null;
 };
 export const getEquipmentCheckMKMonitoring = async (

@@ -65,6 +65,11 @@ import {
   SUPERVISION_SCAN_FAMILIES,
 } from "../../utils/equipment/equipmentInventoryScan.js";
 import { resolveEquipmentFamilyKey } from "../../utils/supervision/equipmentMonitoringAlerts.js";
+import {
+  resolveCheckmkMappingFamily,
+  resolveCheckmkMappingTable,
+} from "../../utils/supervision/checkmkMappableFamilies.js";
+import { ensureCheckmkMappingColumnsSchema } from "../../services/schema/ensureCheckmkMappingColumnsSchema.js";
 import { registerImpactMapRoutes } from "./impactMap.js";
 const router = express.Router();
 router.use(requireProForClientInfra);
@@ -4613,16 +4618,23 @@ modulesRouter.patch(
       const { clientId, family } = req.params;
       const { equipmentName, equipment_id, checkmk_host_name, checkmk_site, checkmk_service_name } =
         req.body || {};
-      const table = resolveTable(family);
+      const table = resolveCheckmkMappingTable(family);
       if (!table)
         return res.status(400).json({
-          error: "Famille inconnue",
+          error: "Ce type de matériel ne peut pas être relié à un hôte Checkmk.",
         });
-      if ((!equipmentName || !String(equipmentName).trim()) && !equipment_id) {
+      // Les familles personnalisées partagent une table : seule l'id désigne la bonne ligne.
+      if (resolveCheckmkMappingFamily(family) === "custom" && !equipment_id) {
         return res.status(400).json({
-          error: "equipmentName ou equipment_id required",
+          error: "Identifiant du matériel manquant : rechargez la fiche puis réessayez.",
         });
       }
+      if ((!equipmentName || !String(equipmentName).trim()) && !equipment_id) {
+        return res.status(400).json({
+          error: "Matériel introuvable : rechargez la fiche puis réessayez.",
+        });
+      }
+      await ensureCheckmkMappingColumnsSchema();
       const hostName =
         checkmk_host_name && String(checkmk_host_name).trim()
           ? String(checkmk_host_name).trim()
@@ -4711,15 +4723,11 @@ modulesRouter.patch(
         );
       }
       if (result.rows.length === 0) {
-        if (equipmentIdVal) {
-          return res.status(404).json({
-            error: "Equipment not found",
-            details: `No row with client_id=${clientId} and id=${equipmentIdVal} in ${table}`,
-          });
-        }
         return res.status(404).json({
-          error: "Equipment not found",
-          details: `No row with client_id=${clientId} and name="${nameVal}" in ${table}`,
+          error: "Matériel introuvable pour ce client : rechargez la fiche puis réessayez.",
+          details: equipmentIdVal
+            ? `No row with client_id=${clientId} and id=${equipmentIdVal} in ${table}`
+            : `No row with client_id=${clientId} and name="${nameVal}" in ${table}`,
         });
       }
       const mapping = result.rows[0];
@@ -4774,7 +4782,7 @@ modulesRouter.patch(
     } catch (err) {
       console.error("Error PATCH checkmk-mapping:", err);
       res.status(500).json({
-        error: "Error updating CheckMK mapping",
+        error: "Impossible d'enregistrer le mapping Checkmk. Réessayez dans un instant.",
       });
     }
   },

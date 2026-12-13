@@ -2,17 +2,7 @@ import {
   getExpirationStatus,
   getMaintenanceLicenceExpiration,
 } from "../equipment/equipmentExpirationUtils.js";
-const CHECKMK_MAPPABLE_FAMILIES = new Set([
-  "servers",
-  "stockage",
-  "firewall",
-  "switch",
-  "wifi",
-  "routeur",
-  "internet",
-  "toip",
-  "alimentation",
-]);
+import { isCheckmkMappableFamily } from "./checkmkMappableFamilies.js";
 const WARRANTY_FAMILIES = new Set([
   "firewall",
   "servers",
@@ -120,6 +110,14 @@ export function evaluateEquipmentSupervisionCriteria({
     batterySoonDays: thresholds?.batterySoonDays ?? 30,
   };
   const mkStatus = checkmkSummary?.status || "no_data";
+  if (isCheckmkMappableFamily(family) && isMkMapped && monitored) {
+    if (mkStatus === "critical") pushCriterion(criteria, "monitor_critical", checkmkSummary);
+    else if (mkStatus === "warning") pushCriterion(criteria, "monitor_warning", checkmkSummary);
+    // Un poste suivi par l'agent RMM signale déjà son absence via « agent_offline ».
+    else if (mkStatus === "no_data" && !(family === "ordinateurs" && isRmmManaged(d, agentId)))
+      pushCriterion(criteria, "no_data");
+    // Pas de critère « unmapped » : ne pas être relié à Checkmk n'est pas une panne.
+  }
   if (family === "ordinateurs") {
     if (isRmmManaged(d, agentId)) {
       if (isAgentOfflineForAlert(d, lastSeenAt, t.offlineAlertThresholdMinutes)) {
@@ -139,14 +137,6 @@ export function evaluateEquipmentSupervisionCriteria({
       }
     }
     return criteria;
-  }
-  if (CHECKMK_MAPPABLE_FAMILIES.has(family)) {
-    if (isMkMapped && monitored) {
-      if (mkStatus === "critical") pushCriterion(criteria, "monitor_critical", checkmkSummary);
-      else if (mkStatus === "warning") pushCriterion(criteria, "monitor_warning", checkmkSummary);
-      else if (mkStatus === "no_data") pushCriterion(criteria, "no_data");
-    }
-    // Pas de critère « unmapped » : ne pas être relié à Checkmk n'est pas une panne.
   }
   if (!monitored) {
     return criteria;

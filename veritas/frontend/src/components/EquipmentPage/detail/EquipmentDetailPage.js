@@ -16,6 +16,7 @@ import {
   getEquipmentLogs,
   purgeEquipmentLogs,
   equipmentTypeToFamily,
+  canMapCheckmkEquipment,
   getEquipmentCheckMKMonitoring,
   syncEquipmentCheckMKMonitoring,
   fetchEquipmentTags,
@@ -2408,7 +2409,12 @@ export default function EquipmentDetailPage({
   const maintenanceReason = String(activeMaintenance?.reason || "").trim();
   const maintenanceReasonLabel = copy.hero.maintenanceReasonLabel || "Motif";
   const showQuickConnectHero = Boolean(isSynologyNasStorage && formData.quickConnect);
-  const showCheckmkHeroMenu = Boolean(checkmkIntegrationEnabled && equipment?.type !== "Internet");
+  // Pas de mapping Checkmk pour un type que le backend ne sait pas relier à un hôte.
+  const showCheckmkHeroMenu = Boolean(
+    checkmkIntegrationEnabled &&
+    equipment?.type !== "Internet" &&
+    canMapCheckmkEquipment(equipment),
+  );
   const showRmmHeroMenu = Boolean(rmmManaged && rmmAgentId);
   const heroIcon = getFleetFamilyIcon(
     equipment?.type,

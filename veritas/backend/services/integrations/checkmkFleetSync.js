@@ -17,18 +17,7 @@ import {
   getCheckMKSettings,
 } from "../../routes/integrations/checkmk/utils.js";
 import { fetchBulkLiveStatus, hostKey } from "../../routes/integrations/checkmk/bulkLiveStatus.js";
-
-const EQUIPMENT_FAMILY_TABLES = {
-  servers: "v_b_clients_m_servers",
-  stockage: "v_b_clients_m_stockage",
-  firewall: "v_b_clients_m_firewall",
-  switch: "v_b_clients_m_switch",
-  wifi: "v_b_clients_m_wifi",
-  alimentation: "v_b_clients_m_alimentation",
-  routeur: "v_b_clients_m_routeur",
-  toip: "v_b_clients_m_toip",
-  internet: "v_b_clients_m_internet",
-};
+import { CHECKMK_EQUIPMENT_SYNC_TABLES } from "../../utils/supervision/checkmkMappableFamilies.js";
 
 const CONCURRENCY = 4;
 const PROGRESS_FLUSH_MS = 1500;
@@ -149,7 +138,7 @@ async function queryMappedFromTable(family, table) {
 
 export async function listMappedCheckmkTargets() {
   const targets = [];
-  for (const [family, table] of Object.entries(EQUIPMENT_FAMILY_TABLES)) {
+  for (const [family, table] of Object.entries(CHECKMK_EQUIPMENT_SYNC_TABLES)) {
     const rows = await queryMappedFromTable(family, table);
     targets.push(...rows);
   }
