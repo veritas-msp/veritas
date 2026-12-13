@@ -42,10 +42,7 @@ export default function TicketReminderModal({
   return createPortal(
     <div className={layout.overlay} onClick={onClose} role="presentation">
       <div
-        className={layout.shell}
-        style={{
-          maxWidth: "min(520px, 100%)",
-        }}
+        className={`${layout.shell} ${layout.shellCompact}`}
         onClick={(e) => e.stopPropagation()}
         role="dialog"
         aria-modal="true"
@@ -77,8 +74,10 @@ export default function TicketReminderModal({
         </header>
 
         <form className={styles.form} onSubmit={handleSubmit}>
-          <div className={`${layout.content} ${styles.formContent}`}>
-            <div className={exclusionStyles.ticketContextCard}>
+          <div className={`${layout.content} ${layout.fieldStack}`}>
+            <div
+              className={`${exclusionStyles.ticketContextCard} ${exclusionStyles.ticketContextCardFlush}`}
+            >
               <div className={exclusionStyles.ticketContextIcon} aria-hidden>
                 <Icon icon="mdi:ticket-confirmation-outline" />
               </div>
@@ -170,7 +169,6 @@ export default function TicketReminderModal({
               </label>
               <textarea
                 id="reminder-note"
-                className={layout.input}
                 rows={4}
                 value={form.note}
                 onChange={(e) =>
@@ -181,40 +179,46 @@ export default function TicketReminderModal({
                 }
                 placeholder={copy.notePlaceholder}
                 disabled={saving || deleting}
-                style={{
-                  resize: "vertical",
-                  minHeight: "5.5rem",
-                }}
+                className={`${layout.input} ${styles.noteInput}`}
               />
             </div>
           </div>
 
-          <footer className={styles.footer}>
-            <div className={styles.footerActions}>
-              {isEditing ? (
+          <footer className={layout.footer}>
+            {isEditing ? (
+              <div className={layout.footerDeleteWrap}>
                 <button
                   type="button"
-                  className={`${layout.ghostBtn} ${styles.footerBtn} ${styles.deleteBtn}`}
+                  className={layout.dangerBtn}
                   onClick={() => onDelete?.()}
                   disabled={saving || deleting}
                 >
                   <TrashIcon />
                   {deleting ? copy.busy : copy.delete}
                 </button>
-              ) : null}
+              </div>
+            ) : null}
+            <div className={layout.footerActions}>
               <button
                 type="button"
-                className={`${layout.ghostBtn} ${styles.footerBtn}`}
+                className={layout.ghostBtn}
                 onClick={onClose}
                 disabled={saving || deleting}
               >
                 {copy.cancel}
               </button>
-              <button
-                type="submit"
-                className={`${layout.primaryBtn} ${styles.footerBtn} ${styles.footerBtnPrimary}`}
-                disabled={saving || deleting}
-              >
+              <button type="submit" className={layout.primaryBtn} disabled={saving || deleting}>
+                <Icon
+                  icon={
+                    saving
+                      ? "mdi:loading"
+                      : isEditing
+                        ? "mdi:content-save-outline"
+                        : "mdi:bell-plus-outline"
+                  }
+                  className={saving ? layout.spinning : undefined}
+                  aria-hidden
+                />
                 {saving ? copy.busy : isEditing ? copy.save : copy.create}
               </button>
             </div>
