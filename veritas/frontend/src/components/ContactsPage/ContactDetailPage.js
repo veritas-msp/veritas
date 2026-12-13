@@ -852,6 +852,7 @@ export default function ContactDetailPage({ onNavigate, contactData }) {
       clientsListControllerRef.current?.abort();
       activityControllerRef.current?.abort();
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- loadContactData is recreated every render; reload only when the contact id changes
   }, [urlContactId, contactData?.contactId, contactData?.id]);
   useEffect(() => {
     setProFeaturePromoHandler((featureKey) => setProPromoFeature(featureKey));
@@ -975,6 +976,7 @@ export default function ContactDetailPage({ onNavigate, contactData }) {
   useEffect(() => {
     if (!contact?.client_id) return;
     ensureClientsLoaded();
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- ensureClientsLoaded is recreated every render; run only when client_id changes
   }, [contact?.client_id]);
   const handleAddContactTag = async ({ label, color }) => {
     const trimmed = String(label || "").trim();

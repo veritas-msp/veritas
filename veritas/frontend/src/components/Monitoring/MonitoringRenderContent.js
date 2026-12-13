@@ -270,7 +270,7 @@ const MonitoringRenderContent = ({
         localStorage.removeItem("editDocumentData");
       }
     }
-  }, []);
+  }, [setConfig, setData]);
   const [showResetModal, setShowResetModal] = useState(false);
   const [showQuitModal, setShowQuitModal] = useState(false);
   const [goToSummaryDirectly, setGoToSummaryDirectly] = useState(false);

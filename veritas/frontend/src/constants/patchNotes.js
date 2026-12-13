@@ -508,12 +508,6 @@ export const PATCH_NOTES = [
       "Checkmk : onglet « Temps réel » dédié au webhook, séparé de « Synchronisation », et textes raccourcis.",
       "Checkmk › Logs : vue Synchronisations ou Webhook ; un clic sur une ligne montre le détail (hôtes en échec avec leur erreur, résultat expliqué de chaque appel webhook).",
       "Centre de supervision : la popup d'une vraie alerte affiche bien l'entreprise.",
-    ],
-  },
-  {
-    version: "2.0.73",
-    date: "2026-12-07",
-    highlights: [
       "Paramètres des alertes : nouveaux sons livrés (Alert, Hammond, Marimba, Retro, UwU, Wizz MSN…), choisis pour chaque événement du centre de supervision.",
       "Les sons déposés dans le dossier des sons (MP3, WAV, OGG, M4A ou WebM) apparaissent automatiquement dans la liste, avec le nom du fichier.",
       "Les dix sons générés de la version précédente sont retirés ; un son introuvable joue le son par défaut.",

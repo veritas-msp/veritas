@@ -191,7 +191,7 @@ function useFixedAnchorRect(open, anchorRef) {
       top: openUp ? undefined : rect.bottom - 1,
       bottom: openUp ? window.innerHeight - rect.top + 1 : undefined,
     });
-  }, []);
+  }, [anchorRef]);
   useLayoutEffect(() => {
     if (!open) {
       setCoords(null);
@@ -358,6 +358,7 @@ export default function ClientTicketCreatePage() {
         .then(setPortalDashboard)
         .catch(() => toast.error(tc.loadDashboardError));
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- fetch the dashboard only when outletDashboard changes
   }, [outletDashboard]);
   useEffect(() => {
     setLoadingTickets(true);
@@ -615,7 +616,7 @@ export default function ClientTicketCreatePage() {
         toast.error(error.message || tc.invalidAttachment);
       }
     },
-    [applySelectedAttachments, hasFileDrag, resetPageDragState],
+    [applySelectedAttachments, hasFileDrag, resetPageDragState, tc.invalidAttachment],
   );
   useEffect(() => {
     window.addEventListener("dragend", resetPageDragState);

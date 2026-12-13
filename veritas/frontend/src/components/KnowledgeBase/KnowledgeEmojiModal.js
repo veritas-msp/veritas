@@ -80,6 +80,7 @@ export default function KnowledgeEmojiModal({
     setRenamingId(null);
     setActiveSection(pickMode ? "smileys" : "custom");
     load();
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- reload only when the modal opens or pickMode changes; load is not memoized
   }, [open, pickMode]);
 
   const navSections = useMemo(() => {

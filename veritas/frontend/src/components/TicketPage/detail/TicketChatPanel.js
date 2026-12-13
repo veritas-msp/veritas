@@ -615,6 +615,7 @@ export default function TicketChatPanel({
     if (!editingCommentId || !commentEditEditorRef.current) return;
     commentEditEditorRef.current.innerHTML = editingCommentDraft;
     commentEditEditorRef.current.focus();
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- sync the draft into the editor only when editing starts, not on each keystroke
   }, [editingCommentId]);
 
   const handleReplyDragOver = (event) => {

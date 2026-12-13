@@ -32,7 +32,7 @@ export default function SupervisionMaintenanceModal({
   onConfirm,
   onClose,
 }) {
-  const t = copy?.maintenanceModal || {};
+  const t = useMemo(() => copy?.maintenanceModal || {}, [copy?.maintenanceModal]);
   const [scope, setScope] = useState(deviceOnly ? "device" : "service");
   const [durationId, setDurationId] = useState(defaultDurationId);
   const [customUntilLocal, setCustomUntilLocal] = useState(defaultCustomUntil);

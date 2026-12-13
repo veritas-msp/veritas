@@ -101,6 +101,7 @@ export default function ClientPortalLayout() {
     reloadPortal()
       .catch(() => showError(t.loadError))
       .finally(() => setLoading(false));
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- load the portal once on mount
   }, []);
 
   const companyOptions = useMemo(

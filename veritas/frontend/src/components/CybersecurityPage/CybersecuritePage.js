@@ -129,6 +129,7 @@ export default function CybersecuritePage({ onNavigate, cybersecuriteParams }) {
       abortInFlightTabFetches();
       abortFleetSync();
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- load clients once on mount
   }, []);
   useEffect(() => {
     if (skipInitialTabFetchRef.current) {
@@ -145,6 +146,7 @@ export default function CybersecuritePage({ onNavigate, cybersecuriteParams }) {
     return () => {
       abortInFlightTabFetches();
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- loadClients is recreated every render; run only when activeTab changes
   }, [activeTab]);
   const loadClients = async ({ withModules = true, force = false, skipCache = false } = {}) => {
     if (clientsLoadPromiseRef.current) {

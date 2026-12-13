@@ -92,6 +92,7 @@ const Antispam = ({ config, setConfig, data, setData, onCSVImportReady }) => {
       comment: "",
     };
     setData(initializedData);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- setData from parent is an inline arrow, not memoized
   }, [staticData, antispam]);
   const handleChange = (key, value) => {
     setData({
@@ -797,6 +798,7 @@ const Antispam = ({ config, setConfig, data, setData, onCSVImportReady }) => {
       };
       arrayBufferReader.readAsArrayBuffer(file);
     },
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- parseCSV is a local helper recreated on every render
     [antispam, setData],
   );
   const handleFileSelect = useCallback(
@@ -817,6 +819,7 @@ const Antispam = ({ config, setConfig, data, setData, onCSVImportReady }) => {
         triggerCSVImport,
       });
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- register the CSV import trigger once on mount; onCSVImportReady from parent is not memoized
   }, []);
   if (!staticData || Object.keys(staticData).length === 0) {
     return (

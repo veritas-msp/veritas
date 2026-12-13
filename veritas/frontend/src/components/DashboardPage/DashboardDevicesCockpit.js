@@ -192,7 +192,7 @@ export default function DashboardDevicesCockpit({ data, copy, locale, scopeHint 
   const lifecycle = cockpit.lifecycle || {};
   const renewal = cockpit.renewalHorizon || {};
   const familyActivity = cockpit.familyActivity || {};
-  const familyRows = familyActivity.families || [];
+  const familyRows = useMemo(() => familyActivity.families || [], [familyActivity.families]);
   const selectedFamily = useMemo(
     () => familyRows.find((row) => String(row.key) === String(selectedFamilyKey)) || null,
     [familyRows, selectedFamilyKey],

@@ -432,6 +432,7 @@ export default function PrestatairePage({ onNavigate, pageParams, onPageParamsCo
     return () => {
       cancelled = true;
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- ensureClientsLoaded is recreated every render; run only when pageParams change
   }, [pageParams, onPageParamsConsumed]);
 
   const handleModalClose = () => {
@@ -487,6 +488,7 @@ export default function PrestatairePage({ onNavigate, pageParams, onPageParamsCo
       filtered = filtered.filter((p) => matchesSearch(p, searchQuery));
     }
     return filtered;
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- matchesSearch is recreated every render and only reads pageCopy, already listed
   }, [prestataires, searchQuery, pageCopy]);
 
   const statusCounts = useMemo(() => {
@@ -536,6 +538,7 @@ export default function PrestatairePage({ onNavigate, pageParams, onPageParamsCo
       return 0;
     });
     return filtered;
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- matchesSearch is recreated every render and only reads pageCopy, already listed
   }, [prestataires, searchQuery, statusFilters, sortBy, sortOrder, pageCopy, isFavorite]);
 
   const {

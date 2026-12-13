@@ -86,7 +86,10 @@ const getServerLetterFromStatus = (status) => {
 };
 const ServersTopology = ({ config, data, selectedSites = [] }) => {
   const { theme } = useTheme();
-  const serveurs = config?.client?.equipements?.Serveurs || [];
+  const serveurs = useMemo(
+    () => config?.client?.equipements?.Serveurs || [],
+    [config?.client?.equipements?.Serveurs],
+  );
   const serversData = data?.serveurs || {};
   const svgRef = useRef(null);
   const containerRef = useRef(null);

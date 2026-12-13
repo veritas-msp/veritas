@@ -471,7 +471,7 @@ function useFixedAnchorRect(open, anchorRef) {
       top: openUp ? undefined : rect.bottom - 1,
       bottom: openUp ? window.innerHeight - rect.top + 1 : undefined,
     });
-  }, []);
+  }, [anchorRef]);
   useLayoutEffect(() => {
     if (!open) {
       setCoords(null);
@@ -1309,6 +1309,8 @@ export default function TicketCreatePage({ onNavigate, initialData }) {
     initialData?.description,
     initialData?.equipmentId,
     initialData?.clientId,
+    initialData?.lockSupportForm,
+    initialData?.prefillSource,
   ]);
 
   useEffect(() => {
@@ -1841,13 +1843,7 @@ export default function TicketCreatePage({ onNavigate, initialData }) {
         block: "center",
       });
     });
-  }, [
-    s.inputError,
-    s.contactInputWrapError,
-    s.fieldShellError,
-    s.attachmentDropZoneError,
-    s.availabilitySlotBarError,
-  ]);
+  }, []);
   const handleOpenConfirm = () => {
     try {
       setFormError("");

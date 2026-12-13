@@ -93,6 +93,7 @@ export default function IngestionRuleFormModal({
     if (!open) return;
     setActiveSection("general");
     setSelectedFilterNodeId(findFirstRuleId(normalizeExclusionFilterRoot(draft || {})));
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- reset selection only when the modal opens or draft id changes
   }, [open, draft?.id]);
   const patchFilterRoot = useCallback(
     (nextRoot) => {

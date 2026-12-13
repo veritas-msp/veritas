@@ -104,10 +104,7 @@ export function AppGeneralSettingsProvider({ children }) {
       window.removeEventListener("appLocaleChanged", onLocaleChanged);
     };
   }, []);
-  const defaultPageSize = useMemo(
-    () => parseDefaultPageSize(settings),
-    [settings.app_default_page_size],
-  );
+  const defaultPageSize = useMemo(() => parseDefaultPageSize(settings), [settings]);
   const value = useMemo(
     () => ({
       settings,

@@ -358,6 +358,7 @@ export default function OvhIntegrationModal({
     if (activeSection === "guide") return renderGuide();
     if (activeSection === "info") return renderInfo();
     return renderConnection();
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- render helpers are recreated every render; the values they read are listed
   }, [
     activeSection,
     enabled,

@@ -49,6 +49,7 @@ export default function AntispamTitle({ data, config }) {
   };
   const calculatedScore = useMemo(() => {
     return calculateGlobalScore();
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- calculateGlobalScore is a local helper recreated on every render; its inputs are listed
   }, [data]);
   const manualScore = data?.manualHealthScore;
   const finalScore = manualScore !== undefined ? manualScore : calculatedScore;

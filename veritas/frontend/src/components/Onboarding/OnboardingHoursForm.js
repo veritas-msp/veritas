@@ -9,7 +9,7 @@ export default function OnboardingHoursForm({
   onApplyWeekdaysTemplate,
   disabled,
 }) {
-  const weekdayLabels = labels.weekdays || {};
+  const weekdayLabels = useMemo(() => labels.weekdays || {}, [labels.weekdays]);
   const scheduleSummary = useMemo(() => {
     const openDays = weekSchedule.filter((row) => row.enabled);
     if (!openDays.length) return labels.scheduleSummaryNone;

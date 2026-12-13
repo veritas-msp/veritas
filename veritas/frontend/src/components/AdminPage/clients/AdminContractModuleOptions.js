@@ -46,6 +46,7 @@ export default function AdminContractModuleOptions({ embedded = false }) {
     } finally {
       setLoading(false);
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- keep load stable so a locale change does not refetch
   }, []);
   useEffect(() => {
     load();

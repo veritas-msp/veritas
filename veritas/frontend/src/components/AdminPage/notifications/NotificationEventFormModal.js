@@ -201,7 +201,7 @@ export default function NotificationEventFormModal({
       channel: channelOk,
       content: contentOk,
     };
-  }, [draft, selectedChannels, usesMail, usesWebhook, usesInApp, runtimeChannels]);
+  }, [draft, usesMail, usesWebhook, usesInApp, runtimeChannels]);
   const emailPreviewDoc = useMemo(() => {
     if (!showEmailPreview || !draft) return "";
     const body = String(draft.customMessage || "");

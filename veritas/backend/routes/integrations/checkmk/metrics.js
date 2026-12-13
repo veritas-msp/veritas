@@ -71,7 +71,6 @@ router.get("/metrics/:clientId", verifyJWT, async (req, res) => {
         type: "single_metric",
         metric_id: metric,
       };
-      let success = false;
       for (const endpointUrl of possibleEndpoints) {
         try {
           const response = await checkmkFetch(endpointUrl, {
@@ -102,7 +101,6 @@ router.get("/metrics/:clientId", verifyJWT, async (req, res) => {
                     results[reduceType] =
                       reduceType === "min" ? Math.min(...values) : Math.max(...values);
                   }
-                  success = true;
                   break;
                 }
               }

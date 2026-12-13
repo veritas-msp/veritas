@@ -407,7 +407,10 @@ const renderPieChart = (ok, warn, crit, size = 32) => {
 };
 const FirewallsSummary = ({ data, config, selectedSites = [] }) => {
   const { theme } = useTheme();
-  const firewalls = config?.client?.equipements?.Firewalls || [];
+  const firewalls = useMemo(
+    () => config?.client?.equipements?.Firewalls || [],
+    [config?.client?.equipements?.Firewalls],
+  );
   const firewallsData = data || {};
   const filteredFirewalls = useMemo(() => {
     if (selectedSites && selectedSites.length > 0) {

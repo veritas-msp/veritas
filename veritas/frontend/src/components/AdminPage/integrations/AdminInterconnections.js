@@ -110,6 +110,7 @@ export default function AdminInterconnections({ isCommunity = false }) {
       })
       .catch(() => showError(copy.toast.loadError))
       .finally(() => setLoading(false));
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- fetch settings only on mount
   }, []);
   const integrationEnabled = (integration) => {
     if (!integration?.enabledKey) return false;
@@ -130,6 +131,7 @@ export default function AdminInterconnections({ isCommunity = false }) {
         .filter(Boolean)
         .some((value) => String(value).toLowerCase().includes(q));
     });
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- integrationEnabled is recreated every render; settings it reads is listed
   }, [search, filter, settings, catalog]);
   const sections = useMemo(
     () => groupLocalizedIntegrationsByCategory(filteredCatalog, categories, locale),

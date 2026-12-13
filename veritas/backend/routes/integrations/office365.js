@@ -619,37 +619,33 @@ async function callMicrosoftGraph(endpoint, accessToken, options = {}) {
       throw error;
     }
   };
-  try {
-    do {
-      const response = await makeRequestWithRetry(nextLink);
-      if (isReport) {
-        const csvText = await response.text();
-        const parsedData = parseCSV(csvText);
-        if (getAllPages) {
-          allData = allData.concat(parsedData);
-        } else {
-          return {
-            value: parsedData,
-          };
-        }
-        break;
+  do {
+    const response = await makeRequestWithRetry(nextLink);
+    if (isReport) {
+      const csvText = await response.text();
+      const parsedData = parseCSV(csvText);
+      if (getAllPages) {
+        allData = allData.concat(parsedData);
       } else {
-        const data = await response.json();
-        if (getAllPages && data && typeof data === "object") {
-          const pageValues = Array.isArray(data.value) ? data.value : [];
-          allData = allData.concat(pageValues);
-          nextLink = data["@odata.nextLink"] || null;
-        } else {
-          return data;
-        }
+        return {
+          value: parsedData,
+        };
       }
-    } while (nextLink && getAllPages && !isReport);
-    return {
-      value: allData,
-    };
-  } catch (error) {
-    throw error;
-  }
+      break;
+    } else {
+      const data = await response.json();
+      if (getAllPages && data && typeof data === "object") {
+        const pageValues = Array.isArray(data.value) ? data.value : [];
+        allData = allData.concat(pageValues);
+        nextLink = data["@odata.nextLink"] || null;
+      } else {
+        return data;
+      }
+    }
+  } while (nextLink && getAllPages && !isReport);
+  return {
+    value: allData,
+  };
 }
 
 const GRAPH_MFA_METHOD_MAP = {
@@ -2194,7 +2190,6 @@ router.get("/teams", verifyJWT, async (req, res) => {
     ]);
     let totalTeams = 0;
     let activeUsers = new Set();
-    let totalMessages = 0;
     let totalMeetings = 0;
     let totalCalls = 0;
     let totalCallDuration = 0;
@@ -2266,7 +2261,6 @@ router.get("/teams", verifyJWT, async (req, res) => {
         reportPeriod =
           teamsActivity.value[0]["Report Period"] || teamsActivity.value[0]["ReportPeriod"] || null;
       }
-      let entriesMatchingPeriod = 0;
       teamsActivity.value.forEach((user) => {
         const userPrincipalName =
           user["User Principal Name"] ||
@@ -2302,9 +2296,6 @@ router.get("/teams", verifyJWT, async (req, res) => {
               matchesMonitoringPeriod = false;
             }
           }
-        }
-        if (matchesMonitoringPeriod) {
-          entriesMatchingPeriod++;
         }
         const teamChatMessageCount = parseNumber(
           user["Team Chat Message Count"] ||
@@ -2450,7 +2441,6 @@ router.get("/teams", verifyJWT, async (req, res) => {
         urgentMessages += urgentMessagesCount;
         postMessages += postMessagesCount;
         replyMessages += replyMessagesCount;
-        totalMessages += teamChatMessageCount + privateChatMessageCount;
         totalMeetings += meetingCount;
         meetingsOrganized += meetingsOrganizedCount;
         meetingsAttended += meetingsAttendedCount;
@@ -2476,8 +2466,6 @@ router.get("/teams", verifyJWT, async (req, res) => {
           }
         }
       });
-      if (startDate && endDate) {
-      }
     }
     if (callRecords && callRecords.value && callRecords.value.length > 0) {
       let filteredCalls = callRecords.value;
@@ -2526,9 +2514,6 @@ router.get("/teams", verifyJWT, async (req, res) => {
         }
         totalCallDuration += callDurationSeconds;
       });
-    } else {
-      if (totalCalls === 0) {
-      }
     }
     const effectiveCallCount = totalCalls > 0 ? totalCalls : callCountFromActivity;
     const effectiveCallDuration =
@@ -2698,7 +2683,6 @@ router.get("/onedrive", verifyJWT, async (req, res) => {
     let totalSharedFiles = 0;
     let totalExternalShares = 0;
     let usersNearQuota = [];
-    let totalStorage = 0;
     if (onedriveUsage && onedriveUsage.value) {
       onedriveUsage.value.forEach((account) => {
         const storageUsed = parseInt(
@@ -2719,7 +2703,6 @@ router.get("/onedrive", verifyJWT, async (req, res) => {
           "";
         totalStorageUsed += storageUsed;
         totalFiles += fileCount;
-        totalStorage += storageUsed;
         const quotaBytes = 1024 * 1024 * 1024 * 1024;
         const usagePercent = (storageUsed / quotaBytes) * 100;
         if (usagePercent >= 90) {
@@ -3546,7 +3529,6 @@ router.get("/security", verifyJWT, async (req, res) => {
           score.vendorInformation?.provider === "Microsoft365Defender" ||
           score.vendorInformation?.provider === "Microsoft Defender for Office 365",
       );
-      let entraIDScoreId = null;
       if (entraIDScores.length > 0) {
         const latestEntraScore = entraIDScores.sort((a, b) => {
           const dateA = new Date(
@@ -3557,7 +3539,6 @@ router.get("/security", verifyJWT, async (req, res) => {
           );
           return dateB - dateA;
         })[0];
-        entraIDScoreId = latestEntraScore.id;
         secureScoreData = {
           currentScore: latestEntraScore.currentScore || 0,
           maxScore: latestEntraScore.maxScore || 0,
@@ -3575,7 +3556,6 @@ router.get("/security", verifyJWT, async (req, res) => {
           provider: "Entra ID",
           id: latestEntraScore.id,
         };
-      } else {
       }
       if (defenderScores.length > 0) {
         const latestDefenderScore = defenderScores.sort((a, b) => {
@@ -5129,7 +5109,6 @@ async function fetchTeamsDataInternal(accessToken, startDate, endDate, period = 
     ]);
     let totalTeams = 0;
     let activeUsers = new Set();
-    let totalMessages = 0;
     let totalMeetings = 0;
     let totalCalls = 0;
     let totalCallDuration = 0;
@@ -5381,7 +5360,6 @@ async function fetchTeamsDataInternal(accessToken, startDate, endDate, period = 
         urgentMessages += urgentMessagesCount;
         postMessages += postMessagesCount;
         replyMessages += replyMessagesCount;
-        totalMessages += teamChatMessageCount + privateChatMessageCount;
         totalMeetings += meetingCount;
         meetingsOrganized += meetingsOrganizedCount;
         meetingsAttended += meetingsAttendedCount;
@@ -5655,7 +5633,6 @@ async function fetchOneDriveDataInternal(accessToken, startDate, endDate, period
     let totalSharedFiles = 0;
     let totalExternalShares = 0;
     let usersNearQuota = [];
-    let totalStorage = 0;
     if (onedriveUsage && onedriveUsage.value) {
       onedriveUsage.value.forEach((account) => {
         const storageUsed = parseInt(
@@ -5676,7 +5653,6 @@ async function fetchOneDriveDataInternal(accessToken, startDate, endDate, period
           "";
         totalStorageUsed += storageUsed;
         totalFiles += fileCount;
-        totalStorage += storageUsed;
         const quotaBytes = 1024 * 1024 * 1024 * 1024;
         const usagePercent = (storageUsed / quotaBytes) * 100;
         if (usagePercent >= 90) {

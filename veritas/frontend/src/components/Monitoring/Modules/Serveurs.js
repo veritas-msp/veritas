@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef, useCallback } from "react";
+import React, { useState, useEffect, useRef, useCallback, useMemo } from "react";
 
 import { Icon as IconifyIcon } from "@iconify/react";
 import styles from "./Serveurs.module.css";
@@ -251,7 +251,10 @@ const MultiSelectDropdown = ({ options, selectedValues, onChange, placeholder })
   );
 };
 const Servers = ({ config, setConfig, data, setData, onSyncAllCheckMKReady }) => {
-  const serveurs = config?.client?.equipements?.Serveurs || [];
+  const serveurs = useMemo(
+    () => config?.client?.equipements?.Serveurs || [],
+    [config?.client?.equipements?.Serveurs],
+  );
   const roleOptions = SERVER_ROLE_OPTIONS;
   const [checkmkMappings, setCheckmkMappings] = useState({});
   const [checkmkData, setCheckmkData] = useState({});
@@ -1536,6 +1539,7 @@ const Servers = ({ config, setConfig, data, setData, onSyncAllCheckMKReady }) =>
     } catch (error) {
       toast.error(`Error during synchronization`, toastOptions);
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- loadCheckMKData is a plain function recreated on every render
   }, [serveurs, checkmkMappings]);
   useEffect(() => {
     syncAllCheckMKRef.current = syncAllCheckMK;
@@ -1651,7 +1655,7 @@ const Servers = ({ config, setConfig, data, setData, onSyncAllCheckMKReady }) =>
     };
     loadServersFromDb();
     return () => controller.abort();
-  }, [config?.client?.id]);
+  }, [config?.client?.id, setConfig]);
   useEffect(() => {
     if (serveurs.length > 0) {
       setSyncMode((prev) => {

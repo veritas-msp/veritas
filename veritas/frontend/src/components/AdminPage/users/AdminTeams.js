@@ -68,6 +68,7 @@ export default function AdminTeams({ embedded = false }) {
     } finally {
       setLoading(false);
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- keep loadTeams stable so a locale change does not refetch
   }, []);
   const loadAgents = useCallback(async () => {
     try {
@@ -92,6 +93,7 @@ export default function AdminTeams({ embedded = false }) {
     } finally {
       setDetailLoading(false);
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- keep loadTeamDetail stable so a locale change does not refetch
   }, []);
   useEffect(() => {
     loadTeams();

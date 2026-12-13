@@ -1097,7 +1097,6 @@ router.get("/home-dashboard", verifyJWT, async (req, res) => {
       modules[key] = 0;
     }
     const contractAlerts = [];
-    let contractsExpiringSoon = 0;
     let contractsExpiringWindow = 0;
     for (const client of clientsRows.rows) {
       const options = parseJsonField(client.options, {});
@@ -1115,7 +1114,6 @@ router.get("/home-dashboard", verifyJWT, async (req, res) => {
       }
       const alertStatus = contractAlertStatus(contrat.expiration, Boolean(contrat.suspendu));
       if (alertStatus) {
-        if (alertStatus === "expiring") contractsExpiringSoon += 1;
         contractAlerts.push({
           id: client.id,
           name: client.name,

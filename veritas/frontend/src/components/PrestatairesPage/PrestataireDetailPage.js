@@ -396,6 +396,7 @@ export default function PrestataireDetailPage({ onNavigate, prestataireData }) {
       activityControllerRef.current?.abort();
       clientsListControllerRef.current?.abort();
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- loaders are recreated every render; reload only when the prestataire id changes
   }, [urlPrestataireId, prestataireData?.prestataireId, prestataireData?.id]);
 
   const ensureClientsLoaded = async () => {

@@ -145,7 +145,7 @@ function extensionFromMime(mimeType) {
 }
 function sanitizeDiskFilename(name, mimeType) {
   const base = String(name || "whatsapp-file")
-    .replace(/[^\w.\-]+/g, "_")
+    .replace(/[^\w.-]+/g, "_")
     .slice(0, 120);
   const ext = path.extname(base).toLowerCase();
   if (ext && ALLOWED_ATTACHMENT_EXTENSIONS.has(ext)) return base;

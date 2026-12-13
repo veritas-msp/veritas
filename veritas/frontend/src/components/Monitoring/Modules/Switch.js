@@ -1,4 +1,4 @@
-import { useEffect, useState, useCallback, useRef } from "react";
+import { useEffect, useState, useCallback, useRef, useMemo } from "react";
 
 import { Icon as IconifyIcon } from "@iconify/react";
 import styles from "./Switch.module.css";
@@ -18,7 +18,10 @@ const toastOptions = {
 const defaultServices = ["CPU", "RAM", "TRAFIC", "UPTIME"];
 const Switch = ({ config, setConfig, data, setData, onSyncAllCheckMKReady }) => {
   const { theme } = useTheme();
-  const switchList = config?.client?.equipements?.Switch || [];
+  const switchList = useMemo(
+    () => config?.client?.equipements?.Switch || [],
+    [config?.client?.equipements?.Switch],
+  );
   const [checkmkMappings, setCheckmkMappings] = useState({});
   const [checkmkData, setCheckmkData] = useState({});
   const [loadingCheckMK, setLoadingCheckMK] = useState({});
@@ -108,7 +111,7 @@ const Switch = ({ config, setConfig, data, setData, onSyncAllCheckMKReady }) => 
     };
     loadSwitchFromDb();
     return () => controller.abort();
-  }, [config?.client?.id]);
+  }, [config?.client?.id, setConfig]);
   const updateComment = (switchName, comment) => {
     const updated = {
       ...data,
@@ -700,6 +703,7 @@ const Switch = ({ config, setConfig, data, setData, onSyncAllCheckMKReady }) => 
     } catch (error) {
       toast.error(`Error during synchronization`, toastOptions);
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- loadCheckMKData is a plain function recreated on every render
   }, [switchList, checkmkMappings]);
   useEffect(() => {
     syncAllCheckMKRef.current = syncAllCheckMK;

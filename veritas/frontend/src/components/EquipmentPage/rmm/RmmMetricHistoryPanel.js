@@ -68,6 +68,7 @@ export default function RmmMetricHistoryPanel({ agent, active = true, embedded =
     const list = listAgentDrives(agent);
     const options = list.length ? list : [normalizeDriveLabel(agent?.disk_drive) || "C:"];
     return options.slice(0, 3).join("|");
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- recompute the drive key only when the agent id or disk drive changes
   }, [agent?.id, agent?.disk_drive]);
   const [metric, setMetric] = useState("cpu_usage_pct");
   const [drive, setDrive] = useState(defaultDrive);

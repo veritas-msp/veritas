@@ -420,7 +420,7 @@ export default function EquipmentOverviewDashboard({
 }) {
   const locale = useAppLocale();
   const copy = useMemo(() => getEquipmentDetailCopy(locale), [locale]);
-  const ov = copy.overview || {};
+  const ov = useMemo(() => copy.overview || {}, [copy]);
   const glance = copy.alertsGlance || {};
   const [lifecycleFeed, setLifecycleFeed] = useState([]);
   const [loadingLifecycle, setLoadingLifecycle] = useState(true);
@@ -489,7 +489,10 @@ export default function EquipmentOverviewDashboard({
   const network = inventory.network || {};
   const adapters = Array.isArray(network.adapters) ? network.adapters : [];
 
-  const services = checkmkData?.services?.services || [];
+  const services = useMemo(
+    () => checkmkData?.services?.services || [],
+    [checkmkData?.services?.services],
+  );
   const serviceCounts = useMemo(
     () => ({
       ok: services.filter((s) => (s.state ?? 3) === 0).length,

@@ -376,6 +376,7 @@ export default function AdminUsers({
   };
   useEffect(() => {
     loadUsers();
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- load only on mount; loadUsers is recreated every render
   }, []);
   const loadProfiles = async () => {
     setProfilesLoading(true);
@@ -414,6 +415,7 @@ export default function AdminUsers({
   useEffect(() => {
     loadProfiles();
     loadTeams();
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- load only on mount; loadProfiles is recreated every render
   }, []);
   useEffect(() => {
     setProfilesPage(1);

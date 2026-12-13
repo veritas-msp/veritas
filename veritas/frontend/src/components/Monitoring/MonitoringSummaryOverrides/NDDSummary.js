@@ -4,7 +4,10 @@ import styles from "./NDDSummary.module.css";
 import { GlobeIcon } from "../../Misc/Icons/AppIcons";
 const NDDSummary = ({ data, config }) => {
   const { theme } = useTheme();
-  const domaines = config?.client?.equipements?.NDD || [];
+  const domaines = useMemo(
+    () => config?.client?.equipements?.NDD || [],
+    [config?.client?.equipements?.NDD],
+  );
   const getDomainInfo = (domain) => {
     const info = [];
     if (domain.expiration) {

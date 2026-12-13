@@ -784,6 +784,7 @@ const FirewallRegles = ({ config, data, setData, onCSVImportReady }) => {
       };
       reader.readAsText(file, "UTF-8");
     },
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- analyzeWebTraffic is a local helper recreated on every render
     [updateData],
   );
   const handleFileSelect = useCallback(
@@ -805,6 +806,7 @@ const FirewallRegles = ({ config, data, setData, onCSVImportReady }) => {
         triggerCSVImport,
       });
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- register the CSV import trigger once on mount; onCSVImportReady from parent is not memoized
   }, []);
   const getSeparatorColorStyle = (colorHex) => {
     if (!colorHex || colorHex.length < 6) return {};

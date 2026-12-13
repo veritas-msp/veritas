@@ -59,7 +59,10 @@ export function SalesCreditDebitFields({
     [supportCredit?.packs],
   );
   const balance = Number(supportCredit?.balance || 0);
-  const currentPacks = Array.isArray(currentSource?.packs) ? currentSource.packs : [];
+  const currentPacks = useMemo(
+    () => (Array.isArray(currentSource?.packs) ? currentSource.packs : []),
+    [currentSource?.packs],
+  );
   const currentTotal = Number(currentSource?.total) || 0;
   const [perPackAmount, setPerPackAmount] = useState(1);
   const plannedTotal = useMemo(

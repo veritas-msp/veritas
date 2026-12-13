@@ -90,6 +90,7 @@ const CheckMKMappingModal = ({
       await loadCheckMKHosts();
     };
     loadData();
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- reload only when the modal opens or the mapped equipment changes
   }, [isOpen, clientId, equipmentName, equipmentType, requireService]);
   useEffect(() => {
     if (currentMapping && currentMapping.checkmk_service_name && checkmkServices.length > 0) {
@@ -103,6 +104,7 @@ const CheckMKMappingModal = ({
         setSelectedService(mappingServiceName);
       }
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- sync only when services or mapping change, not when the user picks a service
   }, [checkmkServices, currentMapping]);
   const loadCheckMKHosts = async () => {
     setLoadingHosts(true);

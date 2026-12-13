@@ -148,6 +148,7 @@ export default function SecuriteTab({
     return () => {
       cancelled = true;
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- refetch recommendations only when clientId changes
   }, [clientId]);
   const sortedSecureRecommendations = useMemo(() => {
     if (!secureRecommendations.length) return [];

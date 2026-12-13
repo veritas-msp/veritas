@@ -39,6 +39,7 @@ export default function SetupMfaStep({
     return () => {
       cancelled = true;
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- onSetupTokenInvalid from parent is not memoized; must not re-run MFA setup
   }, [onLoadingChange, setupToken]);
   const handleVerify = async (e) => {
     e.preventDefault();

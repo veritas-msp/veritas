@@ -11,7 +11,7 @@ export function useCrmListPagination(
   setCurrentPage,
   resetPageWhen = [],
 ) {
-  const list = Array.isArray(items) ? items : [];
+  const list = useMemo(() => (Array.isArray(items) ? items : []), [items]);
   const totalPages = Math.max(1, Math.ceil(list.length / pageSize) || 1);
   const effectivePage =
     list.length === 0 ? Math.max(1, currentPage) : Math.min(Math.max(1, currentPage), totalPages);

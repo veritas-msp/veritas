@@ -70,7 +70,7 @@ const Internet = ({ config, setConfig, data, setData }) => {
     };
     loadInternetFromDb();
     return () => controller.abort();
-  }, [config?.client?.id]);
+  }, [config?.client?.id, setConfig]);
   const saveConnection = async (connectionId, connectionData) => {
     const clientId = config?.client?.id;
     if (!clientId) {

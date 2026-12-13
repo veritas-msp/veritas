@@ -35,7 +35,10 @@ export default function RoleTagsSelect({
   const wrapperRef = useRef(null);
   const controlRef = useRef(null);
   const dropdownRef = useRef(null);
-  const selectedValues = Array.isArray(value) ? value : value ? [value] : [];
+  const selectedValues = useMemo(
+    () => (Array.isArray(value) ? value : value ? [value] : []),
+    [value],
+  );
   const roleGroups = useMemo(() => {
     if (Array.isArray(groups) && groups.length > 0) {
       return groups.map((group) => ({

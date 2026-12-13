@@ -63,6 +63,7 @@ export default function CampaignAdoptionStats({
     } else if (campaign && clientId) {
       loadStats();
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- loadStats is recreated every render
   }, [propsStats, campaign, clientId]);
 
   const loadStats = async () => {

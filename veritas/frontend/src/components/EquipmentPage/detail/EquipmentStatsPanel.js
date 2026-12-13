@@ -19,7 +19,7 @@ export default function EquipmentStatsPanel({
   onCustomEndChange,
   embedded = false,
 }) {
-  const stats = activity?.stats || {};
+  const stats = useMemo(() => activity?.stats || {}, [activity?.stats]);
   const ticketKpis = useMemo(
     () => [
       {

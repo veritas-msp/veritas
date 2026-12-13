@@ -493,6 +493,7 @@ export default function MonitoringSteps({
       onSyncCheckMK,
       syncingEquipmentKey,
     }),
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- handlers are plain functions recreated on every render; memoizing them would defeat this useMemo
     [
       reportPeriod,
       onOpenComments,

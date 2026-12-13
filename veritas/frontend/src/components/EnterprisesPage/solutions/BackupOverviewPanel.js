@@ -36,8 +36,8 @@ export default function BackupOverviewPanel({
   const [search, setSearch] = useState("");
   const [choiceOpen, setChoiceOpen] = useState(false);
   const [view, setView] = useState("jobs");
-  const instanceList = Array.isArray(instances) ? instances : [];
-  const jobList = Array.isArray(jobs) ? jobs : [];
+  const instanceList = useMemo(() => (Array.isArray(instances) ? instances : []), [instances]);
+  const jobList = useMemo(() => (Array.isArray(jobs) ? jobs : []), [jobs]);
   const canAddAnything = Boolean(onAddInstance || onAddJob);
 
   const jobSearchLabel =

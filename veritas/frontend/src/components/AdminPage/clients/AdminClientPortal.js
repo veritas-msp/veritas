@@ -55,6 +55,7 @@ export default function AdminClientPortal({ isCommunity = false }) {
   };
   useEffect(() => {
     load();
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- load only on mount; load is recreated every render
   }, []);
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();

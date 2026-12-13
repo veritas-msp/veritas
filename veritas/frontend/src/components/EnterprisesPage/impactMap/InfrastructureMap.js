@@ -90,7 +90,7 @@ function CyberIntegrationDashboard({
   onNavigate,
 }) {
   const preview = copy.preview || {};
-  const items = Array.isArray(brick?.items) ? brick.items : [];
+  const items = useMemo(() => (Array.isArray(brick?.items) ? brick.items : []), [brick?.items]);
   const [selectedKey, setSelectedKey] = useState(() => (items[0] ? solutionKey(items[0], 0) : ""));
 
   useEffect(() => {

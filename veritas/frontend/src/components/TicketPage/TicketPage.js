@@ -568,7 +568,7 @@ export default function TicketPage({ onNavigate, pageParams = null, onPageParams
     if (!ticketViews.some((view) => String(view.id) === String(activeViewId))) {
       setActiveViewId(DEFAULT_TICKET_VIEW_ID);
     }
-  }, [ticketViews, activeViewId, builtinTicketViews, viewsLoaded]);
+  }, [ticketViews, activeViewId, builtinTicketViews, viewsLoaded, setActiveViewId]);
   useEffect(() => {
     if (!canAllCustomerFeedback && activeViewId === TICKET_SATISFACTION_VIEW_IDS.ALL) {
       setActiveViewId(
@@ -577,7 +577,7 @@ export default function TicketPage({ onNavigate, pageParams = null, onPageParams
     } else if (!canCustomerFeedback && activeViewId === TICKET_SATISFACTION_VIEW_IDS.MINE) {
       setActiveViewId(DEFAULT_TICKET_VIEW_ID);
     }
-  }, [canAllCustomerFeedback, canCustomerFeedback, activeViewId]);
+  }, [canAllCustomerFeedback, canCustomerFeedback, activeViewId, setActiveViewId]);
   useEffect(() => {
     if (!canTrash && viewMode === "trash") {
       setViewMode("active");
@@ -591,6 +591,7 @@ export default function TicketPage({ onNavigate, pageParams = null, onPageParams
     if (nextViewMode === "trash" && canTrash) setViewMode("trash");
     else if (nextViewMode === "active") setViewMode("active");
     onPageParamsConsumed?.();
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- apply pageParams only when they change
   }, [pageParams, onPageParamsConsumed, canTrash]);
   const loadViewCounts = useCallback(async (signal) => {
     try {
@@ -746,6 +747,7 @@ export default function TicketPage({ onNavigate, pageParams = null, onPageParams
         setRefreshing(false);
       }
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- activeView.id and activeViewRulesKey intentionally retrigger the reload when the view changes
   }, [
     bootReady,
     activeView?.id,
@@ -1273,6 +1275,7 @@ export default function TicketPage({ onNavigate, pageParams = null, onPageParams
       }
     }
     return items;
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- menu handlers are plain functions; the menu rebuilds on the listed state
   }, [
     contextMenu?.ticket,
     pageCopy.contextMenu,
@@ -1399,7 +1402,7 @@ export default function TicketPage({ onNavigate, pageParams = null, onPageParams
         setViewsOrderSaving(false);
       }
     },
-    [customViewsOrder, persistCustomViewsOrder],
+    [customViewsOrder, persistCustomViewsOrder, pageCopy.toasts.reorderViews],
   );
   const renderViewItem = (view, { reorderMode = false } = {}) => {
     const isActive = String(activeViewId) === String(view.id);

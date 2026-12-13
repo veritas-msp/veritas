@@ -68,7 +68,7 @@ export const portalAttachmentUpload = multer({
     destination: (_req, _file, cb) => cb(null, TICKET_UPLOAD_DIR),
     filename: (_req, file, cb) => {
       const safeName = String(file.originalname || "attachment")
-        .replace(/[^\w.\-]+/g, "_")
+        .replace(/[^\w.-]+/g, "_")
         .slice(0, 120);
       cb(null, `${Date.now()}-${safeName}`);
     },

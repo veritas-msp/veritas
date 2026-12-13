@@ -1329,6 +1329,7 @@ export default function MainApp() {
       setProfile(null);
       setAssignedProfiles([]);
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- fetch the profile only when user changes; fetchProfile is not memoized
   }, [user]);
   useEffect(() => {
     window.updateTabTitle = (type, data, title) => {

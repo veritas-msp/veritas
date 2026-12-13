@@ -182,11 +182,13 @@ export default function MfaDetailsTable({
     if (onUpdate) {
       onUpdate();
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- loadMfaDetails is recreated every render
   }, [onUpdate]);
   useEffect(() => {
     if (clientId) {
       loadMfaDetails();
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- loadMfaDetails is recreated every render; reload only when clientId changes
   }, [clientId]);
   useEffect(() => {
     if (onSyncComplete) {

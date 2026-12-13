@@ -3,14 +3,6 @@ import { pool } from "../../database/db.js";
 import verifyJWT from "../../middleware/auth.js";
 import { encrypt, decrypt } from "../../utils/auth/encryption.js";
 import { dispatchNotificationEvent } from "../../services/notifications/notificationDispatcher.js";
-let getClientOffice365Credentials, getOffice365Settings, getMicrosoftGraphToken;
-(async () => {
-  const office365Module = await import("../integrations/office365.js");
-  getClientOffice365Credentials =
-    office365Module.getClientOffice365Credentials || (async () => null);
-  getOffice365Settings = office365Module.getOffice365Settings || (async () => null);
-  getMicrosoftGraphToken = office365Module.getMicrosoftGraphToken;
-})();
 const router = express.Router();
 router.use(verifyJWT);
 router.post("/test-credentials", async (req, res) => {
@@ -39,10 +31,8 @@ router.post("/test-credentials", async (req, res) => {
     });
     if (!tokenResponse.ok) {
       let errorMessage = `Microsoft authentication error (${tokenResponse.status})`;
-      let microsoftError = null;
       try {
         const errorData = await tokenResponse.json();
-        microsoftError = errorData;
         if (errorData.error_description) {
           errorMessage = `${errorData.error_description}`;
         } else if (errorData.error) {

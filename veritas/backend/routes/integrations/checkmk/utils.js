@@ -322,47 +322,43 @@ export async function getCheckMKCredentialsFromRequest(req) {
   };
 }
 export async function authenticateCheckMK(apiUrl, username, password, verifyTls) {
+  if (!apiUrl || !username || !password) {
+    throw new Error("URL, username and password required");
+  }
+  const authHeader = `Bearer ${username} ${password}`;
+  const testUrl = `${apiUrl}/version`;
+  const tls = verifyTls != null ? Boolean(verifyTls) : await resolveCheckMkVerifyTls();
+  let testResponse;
   try {
-    if (!apiUrl || !username || !password) {
-      throw new Error("URL, username and password required");
-    }
-    const authHeader = `Bearer ${username} ${password}`;
-    const testUrl = `${apiUrl}/version`;
-    const tls = verifyTls != null ? Boolean(verifyTls) : await resolveCheckMkVerifyTls();
-    let testResponse;
-    try {
-      testResponse = await checkmkFetch(testUrl, {
-        method: "GET",
-        headers: {
-          Accept: "application/json",
-          Authorization: authHeader,
-        },
-        verifyTls: tls,
-      });
-    } catch (fetchError) {
-      throw new Error(`Unable to connect to Check MK: ${fetchError.message}`);
-    }
-    if (testResponse.ok || testResponse.status === 404) {
-      return {
-        auth_token: authHeader,
-        auth_type: "bearer",
-        auth_header: authHeader,
-      };
-    }
-    if (testResponse.status === 401 || testResponse.status === 403) {
-      const errorText = await testResponse.text().catch(() => "");
-      throw new Error(
-        `Invalid Check MK credentials (${testResponse.status}): ${errorText.substring(0, 200)}`,
-      );
-    }
+    testResponse = await checkmkFetch(testUrl, {
+      method: "GET",
+      headers: {
+        Accept: "application/json",
+        Authorization: authHeader,
+      },
+      verifyTls: tls,
+    });
+  } catch (fetchError) {
+    throw new Error(`Unable to connect to Check MK: ${fetchError.message}`);
+  }
+  if (testResponse.ok || testResponse.status === 404) {
     return {
       auth_token: authHeader,
       auth_type: "bearer",
       auth_header: authHeader,
     };
-  } catch (error) {
-    throw error;
   }
+  if (testResponse.status === 401 || testResponse.status === 403) {
+    const errorText = await testResponse.text().catch(() => "");
+    throw new Error(
+      `Invalid Check MK credentials (${testResponse.status}): ${errorText.substring(0, 200)}`,
+    );
+  }
+  return {
+    auth_token: authHeader,
+    auth_type: "bearer",
+    auth_header: authHeader,
+  };
 }
 /** Normalise Checkmk service rows (REST `domain-types/service/collections/all`). */
 export function normalizeCheckmkServiceItems(items) {
@@ -716,7 +712,6 @@ export async function getHostStateHistory(
       return null;
     }
     let events = [];
-    let lastError;
     for (const endpoint of possibleEndpoints) {
       try {
         let url = endpoint;
@@ -740,13 +735,9 @@ export async function getHostStateHistory(
           events = data.value || data.items || data.events || data || [];
           break;
         } else if (response.status !== 404) {
-          const errorText = await response.text();
-          lastError = `Error ${response.status}: ${errorText}`;
           continue;
         }
-        lastError = `404 - Endpoint not found: ${endpoint}`;
       } catch (fetchError) {
-        lastError = fetchError.message;
         continue;
       }
     }

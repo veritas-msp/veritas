@@ -407,7 +407,7 @@ export function AntivirusOverviewPanel({
       abortRef.current?.abort();
     };
   }, [companyId]);
-  const sections = dashboard?.sections || {};
+  const sections = useMemo(() => dashboard?.sections || {}, [dashboard?.sections]);
   const companyName =
     sections.company?.data?.name ||
     antivirusItem?.companyName ||

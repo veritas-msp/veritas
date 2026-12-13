@@ -104,7 +104,7 @@ export function persistBootSecrets(overrides = {}) {
     fs.mkdirSync(path.dirname(BOOT_SECRETS_PATH), {
       recursive: true,
     });
-    const escape = (value) => String(value).replace(/'/g, `'\"'\"'`);
+    const escape = (value) => String(value).replace(/'/g, `'"'"'`);
     const lines = [
       `export JWT_SECRET='${escape(jwtSecret)}'`,
       `export ENCRYPTION_KEY='${escape(encryptionKey)}'`,

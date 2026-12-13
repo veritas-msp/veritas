@@ -63,6 +63,7 @@ export default function AdminLicense() {
   };
   useEffect(() => {
     load();
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- load only on mount; load is recreated every render
   }, []);
   const license = info?.license;
   const isValid = Boolean(license?.valid);

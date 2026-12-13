@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback, useRef } from "react";
+import { useState, useEffect, useCallback, useRef, useMemo } from "react";
 import { Icon as IconifyIcon } from "@iconify/react";
 import styles from "./Antivirus.module.css";
 import commonStyles from "./ModuleCommon.module.css";
@@ -25,8 +25,11 @@ const toastOptions = {
 };
 const Antivirus = ({ config, setConfig, data, setData, onSyncAllCheckMKReady }) => {
   const { theme } = useTheme();
-  const staticData = config?.client?.equipements?.Antivirus || {};
-  const antivirus = data || {};
+  const staticData = useMemo(
+    () => config?.client?.equipements?.Antivirus || {},
+    [config?.client?.equipements?.Antivirus],
+  );
+  const antivirus = useMemo(() => data || {}, [data]);
   useEffect(() => {
     if (!config?.client?.id || !setConfig) return;
     const controller = new AbortController();
@@ -119,7 +122,7 @@ const Antivirus = ({ config, setConfig, data, setData, onSyncAllCheckMKReady }) 
     };
     loadAntivirusFromDb();
     return () => controller.abort();
-  }, [config?.client?.id]);
+  }, [config?.client?.id, setConfig]);
   const hasData = useCallback(() => {
     if (!staticData || typeof staticData !== "object" || Object.keys(staticData).length === 0) {
       return false;
@@ -491,6 +494,7 @@ const Antivirus = ({ config, setConfig, data, setData, onSyncAllCheckMKReady }) 
         return null;
       }
     },
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- getReportPeriod is a local helper recreated on every render
     [config],
   );
   const loadEnrichedEndpoints = useCallback(async (companyId) => {
@@ -970,6 +974,7 @@ const Antivirus = ({ config, setConfig, data, setData, onSyncAllCheckMKReady }) 
         }, 100);
       }
     },
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- setData from parent is not memoized; keep the callback stable
     [staticData, loadStatistics],
   );
   const syncAllBitDefender = useCallback(async () => {

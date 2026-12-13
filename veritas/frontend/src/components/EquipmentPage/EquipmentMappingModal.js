@@ -144,6 +144,7 @@ export default function EquipmentMappingModal({
     setSearchTerm("");
     setCategoryFilter(null);
     setActiveSection("host");
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- reset form only when the modal opens or the equipment changes
   }, [isOpen, equipment?.clientId, equipment?.name, equipment?.id]);
 
   useEffect(() => {

@@ -290,6 +290,7 @@ export default function CampaignDetailPage({ onNavigate, campaignData }) {
     } else {
       setError(detailCopy.noCampaignData);
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- loaders are recreated every render; run only when campaignData changes
   }, [campaignData, detailCopy.noCampaignData]);
   useEffect(() => {
     return () => {

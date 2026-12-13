@@ -288,6 +288,7 @@ export default function DocumentsHubPage() {
         label: categoryLabel(cat),
       })),
     ],
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- categoryLabel only reads copy.categories, which is listed
     [copy.filterCategory, copy.categories],
   );
   const categoryFilterLabel = useMemo(() => {

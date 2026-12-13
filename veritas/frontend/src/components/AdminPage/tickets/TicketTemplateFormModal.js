@@ -68,6 +68,7 @@ export default function TicketTemplateFormModal({
     )
       return;
     templateEditorRef.current.innerHTML = cleanTemplateHtml(draft?.content);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- seed editor content on section/mode change, not on every keystroke
   }, [open, activeSection, editorMode, templateEditorRef]);
 
   if (!open || !draft) return null;

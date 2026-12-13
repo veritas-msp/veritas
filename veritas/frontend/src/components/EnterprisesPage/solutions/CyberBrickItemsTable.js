@@ -621,7 +621,7 @@ export default function CyberBrickItemsTable({
   const [fadeTopOffset, setFadeTopOffset] = useState(0);
   const scrollRef = useRef(null);
   const theadRef = useRef(null);
-  const list = Array.isArray(items) ? items : [];
+  const list = useMemo(() => (Array.isArray(items) ? items : []), [items]);
 
   useEffect(() => {
     if (!columns.some((col) => col.key === sortBy)) {

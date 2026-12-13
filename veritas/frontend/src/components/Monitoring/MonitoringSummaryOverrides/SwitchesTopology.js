@@ -86,7 +86,10 @@ const getSwitchLetterFromStatus = (status) => {
 };
 const SwitchesTopology = ({ config, data, selectedSites = [] }) => {
   const { theme } = useTheme();
-  const switches = config?.client?.equipements?.Switch || [];
+  const switches = useMemo(
+    () => config?.client?.equipements?.Switch || [],
+    [config?.client?.equipements?.Switch],
+  );
   const switchesData = data?.switchs || data?.switches || {};
   const svgRef = useRef(null);
   const containerRef = useRef(null);

@@ -295,6 +295,7 @@ export default function AdminTechNewsFeeds() {
         ),
       },
     ],
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- toggleEnabled is recreated every render; adding it would defeat the memo
     [activeTab, adminCopy, categoryLabel, copy.localeColumn],
   );
 

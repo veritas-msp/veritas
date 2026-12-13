@@ -60,6 +60,7 @@ export default function AdminNotificationTemplates() {
   useEffect(() => {
     if (!draft || !editorRef.current) return;
     editorRef.current.innerHTML = String(draft.content || "");
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- seed editor content only when switching to another draft
   }, [draft?.id]);
   const openCreate = () => {
     setMode("create");

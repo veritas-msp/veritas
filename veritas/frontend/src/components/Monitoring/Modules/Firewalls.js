@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef, useCallback } from "react";
+import React, { useState, useEffect, useRef, useCallback, useMemo } from "react";
 
 import { Icon as IconifyIcon } from "@iconify/react";
 import styles from "./Firewalls.module.css";
@@ -29,7 +29,10 @@ const availableModules = [
 ];
 const Firewalls = ({ config, setConfig, data, setData, onSyncAllCheckMKReady }) => {
   const { theme } = useTheme();
-  const firewallList = config?.client?.equipements?.Firewalls || [];
+  const firewallList = useMemo(
+    () => config?.client?.equipements?.Firewalls || [],
+    [config?.client?.equipements?.Firewalls],
+  );
   const [checkmkMappings, setCheckmkMappings] = useState({});
   const [checkmkData, setCheckmkData] = useState({});
   const [loadingCheckMK, setLoadingCheckMK] = useState({});
@@ -1121,6 +1124,7 @@ const Firewalls = ({ config, setConfig, data, setData, onSyncAllCheckMKReady }) 
     } catch (error) {
       toast.error(`Error during synchronization`, toastOptions);
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- loadCheckMKData is a plain function recreated on every render
   }, [firewallList, checkmkMappings]);
   useEffect(() => {
     syncAllCheckMKRef.current = syncAllCheckMK;
@@ -1232,8 +1236,9 @@ const Firewalls = ({ config, setConfig, data, setData, onSyncAllCheckMKReady }) 
     hasRestoredDataRef.current = key;
   }, [data, firewallList]);
   useEffect(() => {
+    const animationTimers = animationTimersRef.current;
     return () => {
-      Object.keys(animationTimersRef.current).forEach((firewallName) => {
+      Object.keys(animationTimers).forEach((firewallName) => {
         clearAnimationTimers(firewallName);
       });
     };

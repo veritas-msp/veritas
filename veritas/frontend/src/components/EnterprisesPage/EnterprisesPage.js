@@ -303,6 +303,7 @@ export default function EnterprisesPage({ onNavigate, pageParams, onPageParamsCo
       clearInterval(pollInterval);
       window.removeEventListener("refreshEnterprises", handleRefreshEnterprises);
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- set up loading, polling and listeners once on mount
   }, []);
   const loadClients = async (options = {}) => {
     const silent = options.silent === true;
@@ -511,7 +512,7 @@ export default function EnterprisesPage({ onNavigate, pageParams, onPageParamsCo
       );
     }
     return base;
-  }, [clients, searchQuery, statusFilters, companyStatusFilters, matchesSearch]);
+  }, [clients, searchQuery, statusFilters, companyStatusFilters, matchesSearch, getContractStatus]);
   const filteredAndSortedClients = useMemo(() => {
     const filtered = [...kpiFilteredClients];
     filtered.sort((a, b) => {
@@ -579,7 +580,7 @@ export default function EnterprisesPage({ onNavigate, pageParams, onPageParamsCo
       return 0;
     });
     return filtered;
-  }, [kpiFilteredClients, sortBy, sortOrder, copy, isFavorite]);
+  }, [kpiFilteredClients, sortBy, sortOrder, isFavorite, getContractStatus]);
   const {
     paginatedItems: paginatedClients,
     totalPages,
