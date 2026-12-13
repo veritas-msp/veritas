@@ -2,20 +2,20 @@
 import { pool } from "../../database/db.js";
 import bcrypt from "bcrypt";
 import { createHash, randomBytes, randomUUID } from "crypto";
-import { sendSystemNotification } from "../../services/systemNotificationService.js";
-import { getPrimaryFrontendBaseUrl } from "../../utils/envFile.js";
+import { sendSystemNotification } from "../../services/notifications/systemNotificationService.js";
+import { getPrimaryFrontendBaseUrl } from "../../utils/platform/envFile.js";
 import { body, param, validationResult } from "express-validator";
 import multer from "multer";
 import path from "path";
 import verifyJWT from "../../middleware/auth.js";
 import { requirePermission } from "../../middleware/permissions.js";
-import { userHasAllPermissions } from "../../services/permissionService.ts";
+import { userHasAllPermissions } from "../../services/auth/permissionService.ts";
 import { isAdminLevelProfile } from "../../config/permissionPresets.js";
 import {
   assertCommunityClientPortalLimit,
   assertMspAgentLimit,
   sendCommunityLimitError,
-} from "../../utils/communityLimits.js";
+} from "../../utils/platform/communityLimits.js";
 import {
   USER_AVATAR_SETTING_KEY,
   attachUserAvatar,
@@ -23,8 +23,8 @@ import {
   ensureAvatarUploadDir,
   upsertUserAvatarSetting,
   validatePresetAvatarId,
-} from "../../utils/userAvatar.js";
-import { findPortalUserByEmail } from "../../utils/contactPortal.js";
+} from "../../utils/auth/userAvatar.js";
+import { findPortalUserByEmail } from "../../utils/portal/contactPortal.js";
 import {
   attachProfilesToUser,
   ensureUserHasProfile,
@@ -33,13 +33,13 @@ import {
   normalizeProfileList,
   replaceUserProfiles,
   userHasAssignedProfile,
-} from "../../utils/userProfiles.js";
+} from "../../utils/auth/userProfiles.js";
 import {
   buildSessionPayload,
   isImpersonationPayload,
   setSessionCookie,
   signSessionToken,
-} from "../../utils/authSession.js";
+} from "../../utils/auth/authSession.js";
 const router = express.Router();
 router.use(verifyJWT);
 const DEFAULT_USER_PROFILE = "Agent";

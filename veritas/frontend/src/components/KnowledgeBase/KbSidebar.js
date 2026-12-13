@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useState } from "react";
 import { Icon } from "@iconify/react";
 import { toast } from "react-toastify";
-import { reorderKnowledgeFolders } from "../../api/knowledgeBase";
-import { moveKbDocument } from "../../api/knowledgeWorkspace";
+import { reorderKnowledgeFolders } from "../../api/knowledge/knowledgeBase";
+import { moveKbDocument } from "../../api/knowledge/knowledgeWorkspace";
 import { KbMenuItem, KbPopover } from "./KbDialogs";
 import { KbIcon, collectionColor, displayTitle } from "./kbUtils";
 import styles from "./kb.module.css";

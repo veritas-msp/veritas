@@ -13,18 +13,18 @@ import {
   getPortalStatusFromContact,
   fetchClientPortalUsage,
   fetchContactPortalLogins,
-} from "../../api/contactPortal";
+} from "../../api/portal/contactPortal";
 import { useAppFormatters, useAppLocale } from "../../hooks/useAppGeneralSettings";
 import { useVeritasEdition } from "../../hooks/useVeritasEdition";
 import { getCommunityClientPortalLimit } from "../../config/edition";
-import { normalizeContactCommunications } from "../../utils/contactCommunications";
+import { normalizeContactCommunications } from "../../utils/clients/contactCommunications";
 import { getContactDetailCopy, interpolate } from "./contactDetailI18n";
 import ProFeatureBadge from "../Misc/ProFeature/ProFeatureBadge";
 import ContactPortalPasswordModal from "./ContactPortalPasswordModal";
 import ContactPortalRevokeModal from "./ContactPortalRevokeModal";
 import PortalImpersonationOverlay from "./PortalImpersonationOverlay";
 import { UiKitEmptyState } from "../UiKit";
-import EquipmentHoverIcon, { QUICK_ACTION_ANIMATED } from "../EquipementPage/EquipmentHoverIcon";
+import EquipmentHoverIcon, { QUICK_ACTION_ANIMATED } from "../EquipmentPage/EquipmentHoverIcon";
 import detailStyles from "../EnterprisesPage/EnterpriseDetailPage.module.css";
 import s from "./ContactPortalSection.module.css";
 

@@ -3,9 +3,9 @@ import { Icon } from "@iconify/react";
 import { toast } from "react-toastify";
 import { useAuthContext } from "../../contexts/AuthContext";
 import { useAppLocale } from "../../hooks/useAppGeneralSettings";
-import { fetchCurrentUser, resetPassword, updateUsername } from "../../api/users";
-import { setupMfa, verifyMfa } from "../../api/mfa";
-import { fetchPortalContact, updatePortalContact } from "../../api/clientPortalProfile";
+import { fetchCurrentUser, resetPassword, updateUsername } from "../../api/platform/users";
+import { setupMfa, verifyMfa } from "../../api/platform/mfa";
+import { fetchPortalContact, updatePortalContact } from "../../api/portal/clientPortalProfile";
 import AvatarEditor from "../shared/UserAvatar/AvatarEditor";
 import UserAvatar from "../shared/UserAvatar/UserAvatar";
 import ContactCommunicationsEditor from "../ContactsPage/ContactCommunicationsEditor";
@@ -25,7 +25,7 @@ import {
   normalizeContactCommunications,
   sortCommunicationsByType,
   syncLegacyContactFields,
-} from "../../utils/contactCommunications";
+} from "../../utils/clients/contactCommunications";
 import {
   getCommunicationTypeDefLocalized,
   validateContactCommunicationsLocalized,

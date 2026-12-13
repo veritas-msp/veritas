@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 import { Icon } from "@iconify/react";
-import { fetchOvhDomains } from "../../api/clientOvh";
+import { fetchOvhDomains } from "../../api/integrations/clientOvh";
 import { getIconPath } from "../../utils/assetHelper";
 import { integrationIconStyle, isIntegrationProLocked } from "../AdminPage/integrationsCatalog";
 import { notifyProFeature } from "../Misc/ProFeature/proFeatureUtils";

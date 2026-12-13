@@ -1,10 +1,10 @@
-import { fetchClientModules, saveClientModules } from "../../api/clients";
+import { fetchClientModules, saveClientModules } from "../../api/clients/clients";
 import {
   syncBitdefenderCompany,
   fetchGravityZoneDashboard,
   fetchBitdefenderStatistics,
   fetchBitdefenderEnrichedEndpoints,
-} from "../../api/clientBitdefender";
+} from "../../api/integrations/clientBitdefender";
 import { getAntivirusProvider, inferProviderIdFromSolution } from "./antivirusFormConfig";
 import { buildAntivirusEventLogUpdate, normalizeAntivirusEventLog } from "./antivirusEventLogUtils";
 const DEFAULT_SOLUTION_NAME = "GravityZone BitDefender";

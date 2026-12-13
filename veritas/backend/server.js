@@ -16,10 +16,10 @@ if (process.env.NODE_ENV !== "production") {
   resetRateLimitBuckets();
 }
 import { pool, initDBConnection, closeDBConnections } from "./database/db.js";
-import { runPostSetupSchemaMigrations } from "./services/runPostSetupSchemaMigrations.js";
+import { runPostSetupSchemaMigrations } from "./services/schema/runPostSetupSchemaMigrations.js";
 import authRoutes from "./routes/auth/auth.js";
 import clientErrorsRouter from "./routes/clientErrors.ts";
-import { startBackupScheduler, stopBackupScheduler } from "./services/backupScheduler.ts";
+import { startBackupScheduler, stopBackupScheduler } from "./services/platform/backupScheduler.ts";
 import userRoutes from "./routes/auth/users.js";
 import profilesRouter from "./routes/auth/profiles.js";
 import permissionsRouter from "./routes/config/permissions.js";
@@ -43,7 +43,7 @@ import knowledgeCategoriesRouter from "./routes/knowledgeBase/knowledgeCategorie
 import knowledgeEmojisRouter from "./routes/knowledgeBase/knowledgeEmojis.js";
 import publicKnowledgeRouter from "./routes/knowledgeBase/publicKnowledge.js";
 import knowledgeWorkspaceRouter from "./routes/knowledgeBase/knowledgeWorkspace.js";
-import { flushCollabRooms } from "./services/knowledgeCollabHub.js";
+import { flushCollabRooms } from "./services/knowledge/knowledgeCollabHub.js";
 import publicSupportFormsRouter from "./routes/publicSupportForms.js";
 import settingsRoutes from "./routes/config/settings.js";
 import generalSettingsRoutes from "./routes/config/generalSettings.js";
@@ -61,8 +61,8 @@ import setupRoutes from "./routes/config/setup.js";
 import editionRoutes from "./routes/config/edition.js";
 import licenseRoutes from "./routes/config/license.js";
 import { requirePro, requireProAuth } from "./middleware/edition.js";
-import { getEditionPayload } from "./utils/edition.js";
-import { refreshProLicenseState, getLicenseCacheMaxAgeMs } from "./utils/proLicense.js";
+import { getEditionPayload } from "./utils/platform/edition.js";
+import { refreshProLicenseState, getLicenseCacheMaxAgeMs } from "./utils/platform/proLicense.js";
 import verifyJWT from "./middleware/auth.js";
 import {
   restrictPortalAccountsOnUploads,
@@ -93,13 +93,16 @@ import {
 import supervisionParkSnapshotsRouter from "./routes/supervision/parkSnapshots.js";
 import checkmkRouter from "./routes/integrations/checkmk.js";
 import proxmoxRouter from "./routes/integrations/proxmox/index.js";
-import { startProxmoxSyncPoller, stopProxmoxSyncPoller } from "./services/proxmoxSyncPoller.js";
+import {
+  startProxmoxSyncPoller,
+  stopProxmoxSyncPoller,
+} from "./services/integrations/proxmoxSyncPoller.js";
 import {
   startIntegrationAlertsPoller,
   stopIntegrationAlertsPoller,
-} from "./services/integrationAlertsPoller.js";
+} from "./services/supervision/integrationAlertsPoller.js";
 import virtRouter from "./routes/integrations/virt/index.js";
-import { startVirtSyncPoller, stopVirtSyncPoller } from "./services/virtSyncPoller.js";
+import { startVirtSyncPoller, stopVirtSyncPoller } from "./services/integrations/virtSyncPoller.js";
 import hycuRouter from "./routes/integrations/hycu.js";
 import ovhRouter from "./routes/integrations/ovh.js";
 import partnerCenterRouter from "./routes/integrations/partnerCenter.js";
@@ -119,21 +122,21 @@ import {
   canRunAutoSchemaMigrations,
   isSetupMarkedComplete,
   markSetupComplete,
-} from "./utils/setupState.js";
+} from "./utils/platform/setupState.js";
 import {
   startMailCollectorPoller,
   stopMailCollectorPoller,
-} from "./services/mailCollectorPoller.js";
-import { startKpiReportPoller, stopKpiReportPoller } from "./services/kpiReportPoller.js";
+} from "./services/mail/mailCollectorPoller.js";
+import { startKpiReportPoller, stopKpiReportPoller } from "./services/reporting/kpiReportPoller.js";
 import {
   startMonitoringAlertPoller,
   stopMonitoringAlertPoller,
-} from "./services/monitoringAlertPoller.js";
-import { closeStaleCheckmkSyncRuns } from "./utils/checkmkSyncRuns.js";
+} from "./services/supervision/monitoringAlertPoller.js";
+import { closeStaleCheckmkSyncRuns } from "./utils/integrations/checkmkSyncRuns.js";
 import {
   startNotificationSoonPoller,
   stopNotificationSoonPoller,
-} from "./services/notificationSoonPoller.js";
+} from "./services/notifications/notificationSoonPoller.js";
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 function resolveFrontendBuildDir() {
   const fromEnv = (process.env.FRONTEND_BUILD_DIR || "").trim();

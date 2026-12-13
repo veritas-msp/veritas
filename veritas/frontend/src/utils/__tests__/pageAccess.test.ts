@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { PAGE_VIEW_PERMISSION, boundPageAccessByPermissions } from "../pageAccess";
+import { PAGE_VIEW_PERMISSION, boundPageAccessByPermissions } from "../auth/pageAccess";
 
 const allOn = Object.fromEntries(Object.keys(PAGE_VIEW_PERMISSION).map((k) => [k, true]));
 const canOnly =

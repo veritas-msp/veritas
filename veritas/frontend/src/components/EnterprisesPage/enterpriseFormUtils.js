@@ -1,7 +1,7 @@
 import {
   getPrimaryCommunicationValue,
   normalizeContactCommunications,
-} from "../../utils/contactCommunications";
+} from "../../utils/clients/contactCommunications";
 export function splitClientAddress(address) {
   if (!address) {
     return {

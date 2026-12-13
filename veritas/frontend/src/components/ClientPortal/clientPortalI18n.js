@@ -1,6 +1,6 @@
 import { TICKET_SATISFACTION_CRITERION_KEYS } from "../../i18n/ticketSatisfactionCriteriaI18n";
 import { interpolate, normalizeLocale, pickLocaleMessages } from "../../i18n/translate";
-import { VAULT_CATEGORIES } from "../../api/clientPortalVault";
+import { VAULT_CATEGORIES } from "../../api/portal/clientPortalVault";
 import copyDe from "./clientPortalI18n.de.js";
 import copyEn from "./clientPortalI18n.en.js";
 import copyEs from "./clientPortalI18n.es.js";

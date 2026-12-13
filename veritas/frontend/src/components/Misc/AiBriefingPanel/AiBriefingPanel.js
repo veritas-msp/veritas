@@ -4,7 +4,7 @@ import { Icon } from "@iconify/react";
 import { toast } from "react-toastify";
 import { fetchAiBriefings, fetchAiStatus } from "../../../api/ai";
 import { useAppLocale } from "../../../hooks/useAppGeneralSettings";
-import { getUserSetting } from "../../../api/userSettings";
+import { getUserSetting } from "../../../api/platform/userSettings";
 import modalLayout from "../../EnterprisesPage/EnterpriseFormModal.module.css";
 import styles from "./AiBriefingPanel.module.css";
 import { CloseIcon } from "../Icons/AppIcons";

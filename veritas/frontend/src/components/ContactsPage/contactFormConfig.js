@@ -1,8 +1,8 @@
-import { normalizeContactSexe } from "../../utils/contactSexe";
+import { normalizeContactSexe } from "../../utils/clients/contactSexe";
 import {
   normalizeContactCommunications,
   serializeCommunicationsForCompare,
-} from "../../utils/contactCommunications";
+} from "../../utils/clients/contactCommunications";
 const DEFAULT_CONTACT_FORM = {
   nom: "",
   prenom: "",

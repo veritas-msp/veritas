@@ -9,13 +9,13 @@ import {
   addTicketCommentWithAttachments,
   addLinkedTicket,
   updateTicket,
-} from "../../api/tickets";
+} from "../../api/tickets/tickets";
 import {
   resolveMatchingRules,
   describeMatchingRulesSummary,
-} from "../../utils/salesFormTargetRules";
-import { fetchClientsList, fetchContactsList } from "../../api/clients";
-import { fetchActiveUsers } from "../../api/users";
+} from "../../utils/tickets/salesFormTargetRules";
+import { fetchClientsList, fetchContactsList } from "../../api/clients/clients";
+import { fetchActiveUsers } from "../../api/platform/users";
 import { useAuthContext } from "../../contexts/AuthContext";
 import { useAppLocale } from "../../hooks/useAppGeneralSettings";
 import { getTicketSalesCreatePageCopy } from "./ticketSalesCreatePageI18n";
@@ -26,10 +26,10 @@ import {
   serializeEquipmentInfo,
 } from "./ticketEquipmentUtils";
 import { getTicketLinkLabel, getTicketLinkSearchText } from "./ticketLinkUtils";
-import { findFormEquipmentFieldKeys, isFileField } from "../../utils/salesFormFieldTypes";
+import { findFormEquipmentFieldKeys, isFileField } from "../../utils/tickets/salesFormFieldTypes";
 import { getModalDropdownZIndex } from "../../utils/dropdownPortal";
 import MspPageHero from "../Misc/MspPageHero/MspPageHero";
-import mspStyles from "../CybersecuritePage/CybersecuritePage.module.css";
+import mspStyles from "../CybersecurityPage/CybersecuritePage.module.css";
 import layout from "../EnterprisesPage/EnterprisesPage.module.css";
 import account from "../Misc/AccountPage/AccountPage.module.css";
 import s from "./TicketCreatePage.module.css";

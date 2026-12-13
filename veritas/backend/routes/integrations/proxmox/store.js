@@ -1,7 +1,7 @@
 /** Proxmox clusters stored in v_b_proxmox_clusters (token secret encrypted at rest). */
 import { pool } from "../../../database/db.js";
-import { decrypt, encrypt } from "../../../utils/encryption.js";
-import { ensureProxmoxSchema } from "../../../services/ensureProxmoxSchema.js";
+import { decrypt, encrypt } from "../../../utils/auth/encryption.js";
+import { ensureProxmoxSchema } from "../../../services/schema/ensureProxmoxSchema.js";
 import { normalizeProxmoxUrl } from "./client.js";
 
 const PUBLIC_COLUMNS = `c.id, c.name, c.api_url, c.token_id, c.verify_tls, c.client_id, c.import_servers,

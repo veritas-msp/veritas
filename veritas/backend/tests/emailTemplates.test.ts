@@ -3,13 +3,13 @@ import {
   getSystemNotificationCatalogPayload,
   normalizeSystemNotifications,
   renderSystemTemplate,
-} from "../services/systemNotificationCatalog.js";
+} from "../services/notifications/systemNotificationCatalog.js";
 import { veritasTemplate } from "../routes/utils/mailer.js";
 import {
   normalizeEmailAppearance,
   resolveEmailAppearance,
   sanitizeEmailHtmlFragment,
-} from "../utils/emailAppearance.js";
+} from "../utils/mail/emailAppearance.js";
 
 describe("e-mail templates", () => {
   it("escapes inserted values in e-mail bodies, but keeps {{{raw}}} HTML", () => {

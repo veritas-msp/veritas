@@ -4,13 +4,13 @@ import { toast } from "react-toastify";
 import { Pagination } from "./AdminUi";
 import SettingsSection from "./AdminGeneralSettingsSection";
 import { useTablePagination } from "./useTablePagination";
-import { fetchClientsList } from "../../api/clients";
+import { fetchClientsList } from "../../api/clients/clients";
 import API_BASE_URL from "../../config";
 import { useAppLocale } from "../../hooks/useAppGeneralSettings";
 import {
   fetchTicketAutomationConfig,
   getTicketAutomationConfig,
-} from "../../utils/ticketAutomationStorage";
+} from "../../utils/tickets/ticketAutomationStorage";
 import { getAdminNotificationCenterCopy } from "./adminNotificationCenterI18n";
 import { getElementOption, getSourceOption } from "./notificationEventConstants";
 import catalogStyles from "./AdminNotificationCatalog.module.css";

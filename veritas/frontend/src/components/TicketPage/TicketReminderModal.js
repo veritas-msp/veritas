@@ -4,7 +4,7 @@ import { Icon } from "@iconify/react";
 import layout from "../EnterprisesPage/EnterpriseFormModal.module.css";
 import exclusionStyles from "./TicketExclusionModal.module.css";
 import styles from "./TicketReminderModal.module.css";
-import { buildReminderFormDefaults } from "../../utils/ticketReminderEvent";
+import { buildReminderFormDefaults } from "../../utils/tickets/ticketReminderEvent";
 import { useAppLocale } from "../../hooks/useAppGeneralSettings";
 import { getTicketReminderModalCopy } from "./ticketReminderModalI18n";
 import { CloseIcon, TrashIcon } from "../Misc/Icons/AppIcons";

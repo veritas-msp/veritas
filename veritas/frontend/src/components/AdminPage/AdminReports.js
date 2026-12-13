@@ -6,10 +6,10 @@ import {
   fetchReportBrandingAdmin,
   updateReportBranding,
   uploadReportBrandingAsset,
-} from "../../api/reportBranding";
+} from "../../api/reporting/reportBranding";
 import { useAppLocale } from "../../hooks/useAppGeneralSettings";
 import { createLocaleGetter } from "../../i18n/translate";
-import { resolveLoginAssetUrl } from "../../utils/loginBrandingUtils";
+import { resolveLoginAssetUrl } from "../../utils/auth/loginBrandingUtils";
 import { Page, Field, Input, Textarea, Btn, FormGrid, Switch, SegmentField } from "./AdminUi";
 import s from "./AdminReports.module.css";
 import platform from "./AdminGeneralSettingsPlatform.module.css";
@@ -19,7 +19,7 @@ import { useFinderNavIndicator } from "../UiKit";
 import { getAdminPanelCopy } from "./adminPanelI18n";
 import { AdminShellTab } from "./AdminPlatformShell";
 import ReportTemplatesAdmin from "./ReportTemplatesAdmin";
-import { getCustomReportCopy } from "../RapportPage/custom/customReportI18n";
+import { getCustomReportCopy } from "../ReportsPage/custom/customReportI18n";
 
 const REPORT_SIZE_PRESETS = {
   report_brand_size: { sm: "0.62", md: "0.72", lg: "0.88" },

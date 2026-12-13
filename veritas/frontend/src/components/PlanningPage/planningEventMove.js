@@ -1,5 +1,5 @@
 import moment from "moment";
-import { formatPlanningDateTime } from "../../utils/planningDateTime";
+import { formatPlanningDateTime } from "../../utils/planning/planningDateTime";
 export const PLANNING_EVENT_DRAG_MIME = "application/x-veritas-planning-event-id";
 const EVENT_META_MARKER = "<!--VERITAS_EVENT_META:";
 function safeEncodeMeta(obj) {

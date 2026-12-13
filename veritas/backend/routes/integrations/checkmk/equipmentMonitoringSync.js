@@ -3,8 +3,8 @@ import fetch from "node-fetch";
 import jwt from "jsonwebtoken";
 import { pool } from "../../../database/db.js";
 import verifyJWT, { getJwtSecret } from "../../../middleware/auth.js";
-import { evaluateMonitoringAlert } from "../../../services/equipmentMonitoringAlertDispatcher.js";
-import { getCheckmkMonitoringSettings } from "../../../utils/checkmkMonitoringSettings.js";
+import { evaluateMonitoringAlert } from "../../../services/supervision/equipmentMonitoringAlertDispatcher.js";
+import { getCheckmkMonitoringSettings } from "../../../utils/integrations/checkmkMonitoringSettings.js";
 import { mergeHostStatus } from "./bulkLiveStatus.js";
 const router = express.Router();
 const TABLE = "v_b_equipment_checkmk_monitoring";
@@ -1327,7 +1327,7 @@ export async function runEquipmentMonitoringSync(
       if (!mkSettings.surveillanceSuspended) {
         try {
           const { reconcileEquipmentSupervisionAlerts } =
-            await import("../../../utils/supervisionAlertReconcile.js");
+            await import("../../../utils/supervision/supervisionAlertReconcile.js");
           alertReconcile = await reconcileEquipmentSupervisionAlerts({
             clientId,
             equipmentId,
@@ -1444,7 +1444,7 @@ export async function runEquipmentMonitoringSync(
   if (!mkSettings.surveillanceSuspended) {
     try {
       const { reconcileEquipmentSupervisionAlerts } =
-        await import("../../../utils/supervisionAlertReconcile.js");
+        await import("../../../utils/supervision/supervisionAlertReconcile.js");
       alertReconcile = await reconcileEquipmentSupervisionAlerts({
         clientId,
         equipmentId,

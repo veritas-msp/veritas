@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import * as front from "../permissionKeys";
+import * as front from "../auth/permissionKeys";
 import * as back from "../../../../backend/config/permissionCatalog.js";
 
 describe("miroir frontend des alias de droits", () => {

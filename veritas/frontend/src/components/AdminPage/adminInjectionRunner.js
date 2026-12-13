@@ -14,13 +14,13 @@ import {
   updateClient,
   updateClientCustomEquipment,
   updateClientModuleItem,
-} from "../../api/clients";
-import { deleteClientFile, uploadClientFile } from "../../api/clientFiles";
-import { createTicket, permanentlyDeleteTicket } from "../../api/tickets";
-import { fetchUsers } from "../../api/users";
+} from "../../api/clients/clients";
+import { deleteClientFile, uploadClientFile } from "../../api/clients/clientFiles";
+import { createTicket, permanentlyDeleteTicket } from "../../api/tickets/tickets";
+import { fetchUsers } from "../../api/platform/users";
 import { interpolate } from "../../i18n/translate";
-import { canonicalizeComputerType } from "../EquipementPage/equipmentFormConfig";
-import { toDateInputValue } from "../EquipementPage/constants/firewallLicenceUtils";
+import { canonicalizeComputerType } from "../EquipmentPage/equipmentFormConfig";
+import { toDateInputValue } from "../EquipmentPage/constants/firewallLicenceUtils";
 import { slugifyEquipmentFieldKey } from "./equipmentFamilyConstants";
 import {
   EQUIPMENT_MATCH_KEY_DEFAULT,

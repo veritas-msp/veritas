@@ -3,7 +3,7 @@ import {
   getWhatsAppConfig,
   handleWhatsAppWebhookPayload,
   verifyWebhookSignature,
-} from "../../../services/whatsappService.js";
+} from "../../../services/mail/whatsappService.js";
 const router = express.Router();
 router.get("/", async (req, res) => {
   try {

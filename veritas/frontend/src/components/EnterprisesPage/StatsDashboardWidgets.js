@@ -3,7 +3,7 @@ import { createPortal } from "react-dom";
 import { Icon } from "@iconify/react";
 import { useAppLocale } from "../../hooks/useAppGeneralSettings";
 import { interpolate } from "../../i18n/translate";
-import { getEquipmentFamilyStatsCopy } from "../../utils/equipmentFamilyStatsI18n";
+import { getEquipmentFamilyStatsCopy } from "../../utils/equipment/equipmentFamilyStatsI18n";
 import SortIcon from "../Misc/SortableHeader/SortIcon";
 import styles from "./ComputerFleetStats.module.css";
 import { cycleSortState } from "../Misc/SortableHeader/cycleSortState";

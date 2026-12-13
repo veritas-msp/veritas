@@ -5,9 +5,9 @@ import {
   saveClientModules,
   addContact,
   updateContact,
-} from "../../../api/clients";
+} from "../../../api/clients/clients";
 import { showError, showSuccess } from "../../../utils/toast";
-import { buildContactApiPayload } from "../../../utils/contactCommunications";
+import { buildContactApiPayload } from "../../../utils/clients/contactCommunications";
 import MultiStepModal from "../../Misc/Modal/MultiStepModal";
 import StepGeneralInfo from "./ClientSteps/StepGeneralInfo";
 import StepContractOptions from "./ClientSteps/StepContractOptions";
@@ -18,10 +18,13 @@ import { useAppLocale } from "../../../hooks/useAppGeneralSettings";
 import { buildEmptyModulesMap, normalizeClientOptions } from "../../../constants/contractModules";
 import { localizeContractModules } from "../../../i18n/contractModuleLabels";
 import { getEnterpriseFormModalCopy } from "../../EnterprisesPage/enterpriseFormModalI18n";
-import { normalizeClientSlaInContrat, createDefaultClientSla } from "../../../utils/ticketSlaUtils";
-import { normalizeLegalIdentifier } from "../../../utils/siret";
-import { getClientNumber } from "../../../utils/clientDisplay";
-import { buildClientAddressFromSites } from "../../../utils/clientSites";
+import {
+  normalizeClientSlaInContrat,
+  createDefaultClientSla,
+} from "../../../utils/tickets/ticketSlaUtils";
+import { normalizeLegalIdentifier } from "../../../utils/clients/siret";
+import { getClientNumber } from "../../../utils/clients/clientDisplay";
+import { buildClientAddressFromSites } from "../../../utils/clients/clientSites";
 const splitAddress = (address) => {
   if (!address) {
     return {

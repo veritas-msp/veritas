@@ -2,7 +2,7 @@ import { useMemo, useState, useEffect, useCallback, useRef } from "react";
 import { useAuthContext } from "../../contexts/AuthContext";
 import { useAppLocale } from "../../hooks/useAppGeneralSettings";
 import { useProfileAccess } from "../../hooks/useProfileAccess";
-import { fetchHomeDashboard } from "../../api/stats";
+import { fetchHomeDashboard } from "../../api/reporting/stats";
 import HomeTechNewsColumn from "./HomeTechNewsColumn";
 import HomeSupervisionSection from "./HomeSupervisionSection";
 import { getHomePageCopy } from "./homePageI18n";

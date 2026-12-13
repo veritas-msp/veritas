@@ -4,7 +4,7 @@ import EquipmentHoverIcon, {
   OVERVIEW_TAB_ANIMATED,
   CATEGORY_ANIMATED,
   QUICK_ACTION_ANIMATED,
-} from "../EquipementPage/EquipmentHoverIcon";
+} from "../EquipmentPage/EquipmentHoverIcon";
 
 /** Onglet principal (Infrastructure, Cyber…) avec icône animée au hover. */
 export function EnterpriseOverviewTabButton({

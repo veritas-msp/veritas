@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef } from "react";
 import { Icon } from "@iconify/react";
 import styles from "./StepGeneral.module.css";
-import { fetchActiveUsers } from "../../../../api/users";
+import { fetchActiveUsers } from "../../../../api/platform/users";
 import { useContractModuleOptions } from "../../../../hooks/useContractModuleOptions";
 const StepContractOptions = ({ form, setForm }) => {
   const { enabledModules } = useContractModuleOptions();

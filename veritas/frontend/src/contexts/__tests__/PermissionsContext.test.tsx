@@ -1,6 +1,6 @@
 import { act, cleanup, render, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { MyPermissions, PermissionGrants } from "../../api/permissions";
+import type { MyPermissions, PermissionGrants } from "../../api/platform/permissions";
 import type { PermissionsContextValue } from "../PermissionsContext";
 import type { AuthContextValue, AuthUser } from "../../types/auth";
 
@@ -11,7 +11,7 @@ const api = vi.hoisted(() => ({
 }));
 
 vi.mock("../AuthContext", () => ({ useAuthContext: () => auth.value }));
-vi.mock("../../api/permissions", () => ({
+vi.mock("../../api/platform/permissions", () => ({
   fetchMyPermissions: vi.fn(async () => api.me),
   fetchProfilePermissions: vi.fn(async (name: string) => ({
     permissions: api.profiles[name] || {},

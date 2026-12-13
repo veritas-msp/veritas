@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { Icon } from "@iconify/react";
-import equipStyles from "../EquipementPage/EquipmentPage.module.css";
+import equipStyles from "../EquipmentPage/EquipmentPage.module.css";
 import CyberBrickItemsTable from "./CyberBrickItemsTable";
 import BackupAddChoiceModal from "./BackupAddChoiceModal";
 import mapStyles from "./InfrastructureMap.module.css";

@@ -6,8 +6,8 @@ import {
   addClientCustomEquipment,
   deleteClientCustomEquipment,
   updateClientCustomEquipment,
-} from "../../api/clients";
-import { getSiteLocationValue, normalizeClientSites } from "../../utils/clientSites";
+} from "../../api/clients/clients";
+import { getSiteLocationValue, normalizeClientSites } from "../../utils/clients/clientSites";
 import ModalDiscardConfirm from "../Misc/ModalDiscardConfirm";
 import { useModalCloseGuard } from "../../hooks/useModalCloseGuard";
 import styles from "./EnterpriseFormModal.module.css";
@@ -18,23 +18,23 @@ import {
   getSharedEquipmentFieldDefs,
   getSharedEquipmentFieldLabel,
   mergeCustomEquipmentFamilyFields,
-} from "../EquipementPage/sharedEquipmentFields";
-import { getFormFields, getEquipmentModalsCopy } from "../EquipementPage/equipmentModalsI18n";
-import FormNumberStepper from "../EquipementPage/FormNumberStepper";
-import SiteSuggestInput from "../EquipementPage/SiteSuggestInput";
+} from "../EquipmentPage/sharedEquipmentFields";
+import { getFormFields, getEquipmentModalsCopy } from "../EquipmentPage/equipmentModalsI18n";
+import FormNumberStepper from "../EquipmentPage/FormNumberStepper";
+import SiteSuggestInput from "../EquipmentPage/SiteSuggestInput";
 import EquipmentSectionNavIcon, {
   useSectionIconHover,
-} from "../EquipementPage/EquipmentSectionNavIcon";
+} from "../EquipmentPage/EquipmentSectionNavIcon";
 import {
   getEquipmentFieldSelectOptions,
   groupEquipmentFieldsBySection,
   isEquipmentLayoutField,
-} from "../../utils/equipmentFamilyFieldUtils";
+} from "../../utils/equipment/equipmentFamilyFieldUtils";
 import {
   buildAvailableSites,
   groupEquipmentFormSections,
   readEquipmentIsActive,
-} from "../EquipementPage/equipmentFormConfig";
+} from "../EquipmentPage/equipmentFormConfig";
 import { UiKitButton, uiKitLayoutsStyles as kit, useFinderNavIndicator } from "../UiKit";
 import { askConfirm } from "../Misc/PromptDialog/askText";
 

@@ -6,7 +6,7 @@ import {
   getFieldTypeLabel,
   PALETTE_FIELD_TYPES,
   PALETTE_GROUPS,
-} from "../../utils/salesFormFieldTypes";
+} from "../../utils/tickets/salesFormFieldTypes";
 import { useAppLocale } from "../../hooks/useAppGeneralSettings";
 import {
   BriefcaseBusinessIcon,
@@ -22,7 +22,7 @@ import {
   UsersIcon,
 } from "../Misc/Sidebar/lucideAnimated";
 
-export { PALETTE_FIELD_TYPES } from "../../utils/salesFormFieldTypes";
+export { PALETTE_FIELD_TYPES } from "../../utils/tickets/salesFormFieldTypes";
 
 const PALETTE_ANIMATED_ICONS = {
   section: FileTextIcon,

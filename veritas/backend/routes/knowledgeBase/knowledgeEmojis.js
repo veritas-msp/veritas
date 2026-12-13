@@ -14,7 +14,7 @@ import {
   KNOWLEDGE_EMOJIS_DIR,
   listKnowledgeEmojis,
   renameKnowledgeEmoji,
-} from "../../services/knowledgeEmojisService.js";
+} from "../../services/knowledge/knowledgeEmojisService.js";
 
 const router = express.Router();
 ensureKnowledgeEmojisDir();

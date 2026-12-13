@@ -401,11 +401,11 @@ export function buildVirtAlerts({ connection, inventory, refToId, now = Date.now
 /** Open the wanted alerts, resolve the connection's other open ones. */
 export async function reconcileVirtAlerts(connection, desired) {
   const { autoResolveSupervisionAlertsByQueueItemIds, ensureSupervisionAlertsSeen } =
-    await import("../../../utils/supervisionAlerts.js");
+    await import("../../../utils/supervision/supervisionAlerts.js");
   const { getClientMonitoringAlertPolicy, isClientMonitoringAlertsSuspended } =
-    await import("../../../utils/clientMonitoringAlerts.js");
+    await import("../../../utils/supervision/clientMonitoringAlerts.js");
   const { areMonitoringAlertsEnabled, getEquipmentAlertSettings } =
-    await import("../../../utils/equipmentMonitoringAlerts.js");
+    await import("../../../utils/supervision/equipmentMonitoringAlerts.js");
 
   let wanted = desired;
   const policy = await getClientMonitoringAlertPolicy(connection.clientId).catch(() => null);

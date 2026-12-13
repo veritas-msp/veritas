@@ -5,14 +5,14 @@ import { createFailureLimiter, createRateLimiter } from "../../../middleware/rat
 import {
   normalizeMailCollector,
   processPushedEmails,
-} from "../../../services/mailCollectorIngest.js";
+} from "../../../services/mail/mailCollectorIngest.js";
 import {
   buildRawEmailFromFields,
   inboundRequestToRawEmails,
   PUSH_COLLECTOR_TYPES,
   webhookPayloadToFields,
-} from "../../../services/mailCollectorSources.js";
-import { loadMailCollectorsRaw } from "../../../services/ticketAutomationConfigStore.js";
+} from "../../../services/mail/mailCollectorSources.js";
+import { loadMailCollectorsRaw } from "../../../services/tickets/ticketAutomationConfigStore.js";
 
 /**
  * Public entry of push collectors: POST /api/inbound/<token>.

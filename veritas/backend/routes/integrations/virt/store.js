@@ -4,8 +4,8 @@
  * secret) is encrypted at rest and never returned to the browser.
  */
 import { pool } from "../../../database/db.js";
-import { decrypt, encrypt } from "../../../utils/encryption.js";
-import { ensureVirtSchema } from "../../../services/ensureVirtSchema.js";
+import { decrypt, encrypt } from "../../../utils/auth/encryption.js";
+import { ensureVirtSchema } from "../../../services/schema/ensureVirtSchema.js";
 
 export const PROVIDERS = ["hyperv", "aws", "azure"];
 

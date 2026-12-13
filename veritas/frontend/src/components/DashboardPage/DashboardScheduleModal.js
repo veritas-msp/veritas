@@ -8,9 +8,9 @@ import {
   fetchKpiReportSchedules,
   testKpiReportSchedule,
   updateKpiReportSchedule,
-} from "../../api/dashboard";
-import { fetchActiveUsers } from "../../api/users";
-import { fetchClientsList } from "../../api/clients";
+} from "../../api/reporting/dashboard";
+import { fetchActiveUsers } from "../../api/platform/users";
+import { fetchClientsList } from "../../api/clients/clients";
 import ConfirmModal from "../Misc/ConfirmModal/ConfirmModal";
 import modalLayout from "../EnterprisesPage/EnterpriseFormModal.module.css";
 import periodStyles from "./DashboardPeriodModal.module.css";

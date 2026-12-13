@@ -8,8 +8,8 @@ import {
   getPublicKnowledgeArticle,
   getPublicKnowledgeAsset,
   KNOWLEDGE_ASSETS_DIR,
-} from "../../services/knowledgeArticlesService.js";
-import { listKnowledgeEmojis } from "../../services/knowledgeEmojisService.js";
+} from "../../services/knowledge/knowledgeArticlesService.js";
+import { listKnowledgeEmojis } from "../../services/knowledge/knowledgeEmojisService.js";
 
 const TOKEN = param("token")
   .isString()

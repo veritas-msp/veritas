@@ -3,7 +3,7 @@ import express from "express";
 import { pool } from "../../database/db.js";
 import verifyJWT from "../../middleware/auth.js";
 import { requirePermission } from "../../middleware/permissions.js";
-import { ensureReportTemplatesSchema } from "../../services/ensureReportTemplatesSchema.js";
+import { ensureReportTemplatesSchema } from "../../services/schema/ensureReportTemplatesSchema.js";
 
 // Modèles de rapports personnalisés : étapes (sections) et champs, construits dans
 // Administration > Rapports > Modèles, puis remplis depuis la page Rapports.

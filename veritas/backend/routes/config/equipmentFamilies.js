@@ -14,7 +14,7 @@ import {
   updateEquipmentFamily,
   upsertEquipmentMapStyle,
   upsertSystemFamilyLayouts,
-} from "../../utils/equipmentFamilies.js";
+} from "../../utils/equipment/equipmentFamilies.js";
 const router = express.Router();
 router.use(verifyJWT);
 function handleError(res, err, context) {

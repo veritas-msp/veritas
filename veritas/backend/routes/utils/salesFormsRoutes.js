@@ -9,12 +9,12 @@ import {
   mapFormAssignments,
   syncFormAssignments,
   userCanAccessForm,
-} from "../../services/salesFormAssignments.js";
+} from "../../services/tickets/salesFormAssignments.js";
 import {
   normalizeTicketTargetsConfig,
   parseTicketTargetsFromRow,
-} from "../../services/salesFormTicketTargets.js";
-import { normalizeVisibilityRules } from "../../services/salesFormConditions.js";
+} from "../../services/tickets/salesFormTicketTargets.js";
+import { normalizeVisibilityRules } from "../../services/tickets/salesFormConditions.js";
 import { isAdminLevelProfile } from "../../config/permissionPresets.js";
 const router = express.Router();
 router.use(verifyJWT);

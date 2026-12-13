@@ -3,7 +3,7 @@ import { body, param, validationResult } from "express-validator";
 import { pool } from "../../database/db.js";
 import verifyJWT from "../../middleware/auth.js";
 import { requirePermission } from "../../middleware/permissions.js";
-import { ensureTeamsSchema } from "../../services/ensureTeamsSchema.js";
+import { ensureTeamsSchema } from "../../services/schema/ensureTeamsSchema.js";
 const router = express.Router();
 const AGENTS_WHERE = `COALESCE(u.role, '') <> 'client'`;
 function validationErrorOrNull(req, res) {

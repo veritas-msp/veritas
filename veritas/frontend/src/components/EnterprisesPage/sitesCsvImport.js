@@ -1,5 +1,5 @@
 import Papa from "papaparse";
-import { createEmptySite, getSiteLocationValue } from "../../utils/clientSites";
+import { createEmptySite, getSiteLocationValue } from "../../utils/clients/clientSites";
 import { readCsvFileAsText } from "../../utils/csvTextEncoding";
 
 const HEADER_ALIASES = {

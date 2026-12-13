@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { toast } from "react-toastify";
-import { fetchClientsList } from "../../api/clients";
+import { fetchClientsList } from "../../api/clients/clients";
 import {
   createRmmEnrollmentToken,
   updateRmmEnrollmentToken,

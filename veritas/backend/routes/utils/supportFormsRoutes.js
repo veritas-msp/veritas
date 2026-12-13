@@ -3,7 +3,7 @@ import { body, param, query, validationResult } from "express-validator";
 import { pool } from "../../database/db.js";
 import verifyJWT from "../../middleware/auth.js";
 import { requirePermission } from "../../middleware/permissions.js";
-import { userHasAnyPermission } from "../../services/permissionService.ts";
+import { userHasAnyPermission } from "../../services/auth/permissionService.ts";
 import {
   getUserTeamIds,
   hasAssignmentTargets,
@@ -15,12 +15,12 @@ import {
   syncFormAssignments,
   syncFormPortalAudience,
   userCanAccessForm,
-} from "../../services/supportFormAssignments.js";
+} from "../../services/tickets/supportFormAssignments.js";
 import {
   normalizeTicketTargetsConfig,
   parseTicketTargetsFromRow,
-} from "../../services/salesFormTicketTargets.js";
-import { normalizeVisibilityRules } from "../../services/salesFormConditions.js";
+} from "../../services/tickets/salesFormTicketTargets.js";
+import { normalizeVisibilityRules } from "../../services/tickets/salesFormConditions.js";
 const router = express.Router();
 router.use(verifyJWT);
 const MANAGE_SUPPORT_FORMS_PERMISSION = "admin_panel.tickets";

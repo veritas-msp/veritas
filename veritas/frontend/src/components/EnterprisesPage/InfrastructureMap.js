@@ -2,8 +2,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Icon } from "@iconify/react";
 import { useAppLocale } from "../../hooks/useAppGeneralSettings";
 import { getInfraMapCopy } from "./infraMapI18n";
-import { getCybersecuritePageCopy } from "../CybersecuritePage/cybersecuritePageI18n";
-import { filterBySite, matchesSiteFilter } from "../../utils/siteFilterUtils";
+import { getCybersecuritePageCopy } from "../CybersecurityPage/cybersecuritePageI18n";
+import { filterBySite, matchesSiteFilter } from "../../utils/clients/siteFilterUtils";
 import { buildInfraBrickGroups } from "./infraHoneycombLayout";
 import { getInfraTypeIcon } from "./infraMapUtils";
 import { AntivirusOverviewPanel } from "./AntivirusOverviewModal";
@@ -14,16 +14,16 @@ import CyberBrickItemsTable, {
   isCyberBrickTableType,
 } from "./CyberBrickItemsTable";
 import BackupOverviewPanel from "./BackupOverviewPanel";
-import EquipmentHoverIcon, { CYBER_BRICK_ANIMATED } from "../EquipementPage/EquipmentHoverIcon";
+import EquipmentHoverIcon, { CYBER_BRICK_ANIMATED } from "../EquipmentPage/EquipmentHoverIcon";
 import { isOvhManagedDomain } from "./domainSolutionUtils";
-import CyberBulkBar from "../CybersecuritePage/CyberBulkBar";
-import { useCyberBulkSelection } from "../CybersecuritePage/useCyberBulkSelection";
+import CyberBulkBar from "../CybersecurityPage/CyberBulkBar";
+import { useCyberBulkSelection } from "../CybersecurityPage/useCyberBulkSelection";
 import ConfirmModal from "../Misc/ConfirmModal/ConfirmModal";
 import SslBulkIntervalModal from "./SslBulkIntervalModal";
-import { updateClientSslCertificate } from "../../api/clients";
+import { updateClientSslCertificate } from "../../api/clients/clients";
 import { useCommonCopy } from "../../hooks/useCommonCopy";
 import { showError, showSuccess } from "../../utils/toast";
-import equipStyles from "../EquipementPage/EquipmentPage.module.css";
+import equipStyles from "../EquipmentPage/EquipmentPage.module.css";
 import styles from "./InfrastructureMap.module.css";
 
 const SELECTABLE_SERVICE_TABLE_TYPES = new Set(["NDD", "CertificatsSSL", "LicensesAbonnements"]);

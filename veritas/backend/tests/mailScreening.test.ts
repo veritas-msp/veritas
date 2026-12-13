@@ -6,7 +6,7 @@ import {
   loopSubjectKey,
   normalizeSenderValue,
   senderRuleMatches,
-} from "../services/mailScreening.js";
+} from "../services/mail/mailScreening.js";
 
 describe("sender rules match exactly, never by substring", () => {
   const domainRule = { matchType: "domain", value: "spam.fr" };

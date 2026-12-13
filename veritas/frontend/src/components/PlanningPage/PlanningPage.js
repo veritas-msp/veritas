@@ -43,20 +43,20 @@ import {
   getPlanningEventId,
   isPlanningEventDraggable,
 } from "./planningEventMove";
-import { resolvePlanningEventClientId } from "../../utils/ticketReminderEvent";
+import { resolvePlanningEventClientId } from "../../utils/tickets/ticketReminderEvent";
 import {
   formatPlanningDateTime,
   parsePlanningDateTime,
   planningMoment,
-} from "../../utils/planningDateTime";
-import { syncSalesPmTaskFromPlanningEvent } from "../../utils/salesTaskPlanningEvent";
+} from "../../utils/planning/planningDateTime";
+import { syncSalesPmTaskFromPlanningEvent } from "../../utils/tickets/salesTaskPlanningEvent";
 import SmartTooltip from "../SmartTooltip";
-import { createEvent, fetchEvents, updateEvent, deleteEvent } from "../../api/events";
+import { createEvent, fetchEvents, updateEvent, deleteEvent } from "../../api/planning/events";
 import { getAllCampaigns } from "../../api/campaigns";
-import { fetchClientsList, fetchClientModules } from "../../api/clients";
-import { fetchUsers } from "../../api/users";
-import { getUserSetting, saveUserSetting } from "../../api/userSettings";
-import { fetchTeamsForPlanning } from "../../api/teams";
+import { fetchClientsList, fetchClientModules } from "../../api/clients/clients";
+import { fetchUsers } from "../../api/platform/users";
+import { getUserSetting, saveUserSetting } from "../../api/platform/userSettings";
+import { fetchTeamsForPlanning } from "../../api/platform/teams";
 import { useAuthContext } from "../../contexts/AuthContext";
 import { usePermissions } from "../../contexts/PermissionsContext";
 import { useAppLocale } from "../../hooks/useAppGeneralSettings";
@@ -66,7 +66,7 @@ import { getPlanningEventHoverCardCopy } from "./planningEventHoverCardI18n";
 import { usePlanningEventTypes } from "./usePlanningEventTypes";
 import { toast } from "react-toastify";
 import API_BASE_URL from "../../config";
-import mspStyles from "../CybersecuritePage/CybersecuritePage.module.css";
+import mspStyles from "../CybersecurityPage/CybersecuritePage.module.css";
 import { createTrackedAbortController } from "../../utils/pageLoadAbort";
 import {
   resolveEnterpriseIcon,

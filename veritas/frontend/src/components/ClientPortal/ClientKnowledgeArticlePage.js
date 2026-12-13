@@ -13,7 +13,7 @@ import {
   resolveKnowledgeHtml,
   togglePortalKnowledgeFavorite,
   updatePortalKnowledgeComment,
-} from "../../api/knowledgeBase";
+} from "../../api/knowledge/knowledgeBase";
 import { getClientPortalCopy } from "./clientPortalI18n";
 import { sanitizeHtml } from "../../utils/sanitizeHtml";
 import {

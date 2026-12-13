@@ -3,7 +3,7 @@ import { body, param, validationResult } from "express-validator";
 import verifyJWT from "../../middleware/auth.js";
 import { requirePermission } from "../../middleware/permissions.js";
 import { requirePro } from "../../middleware/edition.js";
-import { getTechNewsFeed, clearTechNewsCache } from "../../utils/techNewsFeed.js";
+import { getTechNewsFeed, clearTechNewsCache } from "../../utils/techNews/techNewsFeed.js";
 import {
   ALLOWED_REACTION_EMOJIS,
   addReactionStreamClient,
@@ -12,7 +12,7 @@ import {
   getReactionsForArticles,
   removeReactionStreamClient,
   toggleTechNewsReaction,
-} from "../../utils/techNewsReactions.js";
+} from "../../utils/techNews/techNewsReactions.js";
 import {
   ALLOWED_FEED_CATEGORIES,
   ALLOWED_FEED_LOCALES,
@@ -22,7 +22,7 @@ import {
   listTechNewsFeeds,
   resetTechNewsFeeds,
   updateTechNewsFeed,
-} from "../../utils/techNewsFeedsConfig.js";
+} from "../../utils/techNews/techNewsFeedsConfig.js";
 const router = express.Router();
 function handleFeedError(res, err, context) {
   console.error(context, err);

@@ -1,7 +1,7 @@
 import { useState, useEffect, useMemo, useCallback } from "react";
 import { toast } from "react-toastify";
 import { usePermissions } from "../../contexts/PermissionsContext";
-import { canAccessAdminPanel, canAccessAdminNavKey } from "../../utils/adminPanelPermissions";
+import { canAccessAdminPanel, canAccessAdminNavKey } from "../../utils/auth/adminPanelPermissions";
 import { COMMUNITY_ADMIN_KEYS } from "../../config/edition";
 import ProFeatureBadge from "../Misc/ProFeature/ProFeatureBadge";
 import ProFeaturePromoModal from "../Misc/ProFeature/ProFeaturePromoModal";

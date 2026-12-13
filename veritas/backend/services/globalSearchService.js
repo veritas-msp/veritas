@@ -1,9 +1,9 @@
 import { pool } from "../database/db.js";
-import { userHasAnyPermission } from "./permissionService.ts";
-import { isCommunity } from "../utils/edition.js";
-import { SALES_TICKET_MATCH_SQL, SUPPORT_TICKET_SQL } from "../utils/ticketEditionGuard.js";
-import { PURGE_HARDWARE_FAMILIES } from "../utils/equipmentPurgeList.js";
-import { listKnowledgeArticles } from "./knowledgeArticlesService.js";
+import { userHasAnyPermission } from "./auth/permissionService.ts";
+import { isCommunity } from "../utils/platform/edition.js";
+import { SALES_TICKET_MATCH_SQL, SUPPORT_TICKET_SQL } from "../utils/tickets/ticketEditionGuard.js";
+import { PURGE_HARDWARE_FAMILIES } from "../utils/equipment/equipmentPurgeList.js";
+import { listKnowledgeArticles } from "./knowledge/knowledgeArticlesService.js";
 
 const PER_TYPE_LIMIT = 8;
 const MIN_QUERY_LENGTH = 2;

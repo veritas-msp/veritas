@@ -15,7 +15,7 @@ import {
   isContactField,
   isFileField,
   isLayoutField,
-} from "../../utils/salesFormFieldTypes";
+} from "../../utils/tickets/salesFormFieldTypes";
 import { useAppLocale } from "../../hooks/useAppGeneralSettings";
 
 function getContactPropsCopy(locale = "fr") {

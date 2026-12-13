@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Icon } from "@iconify/react";
 import { toast } from "react-toastify";
-import { fetchUsers } from "../../api/users";
+import { fetchUsers } from "../../api/platform/users";
 import {
   fetchTeams,
   fetchTeam,
@@ -11,7 +11,7 @@ import {
   addTeamMember,
   updateTeamMember,
   removeTeamMember,
-} from "../../api/teams";
+} from "../../api/platform/teams";
 import { useAdminCommonCopy, useAdminPageCopy } from "../../hooks/useAdminCopy";
 import { interpolate } from "../../i18n/translate";
 import {

@@ -27,10 +27,10 @@ import {
   saveMonitoringDocument,
   fetchMonitoringDocuments,
   deleteMonitoringDocument,
-} from "../../../api/monitoringDocuments";
+} from "../../../api/supervision/monitoringDocuments";
 import { toast } from "react-toastify";
 import { exportMonitoringAsZIP, generateZIPBlob } from "./exportMonitoringUtils";
-import { uploadReportArchiveToClientVault } from "../../../utils/uploadReportToClientVault";
+import { uploadReportArchiveToClientVault } from "../../../utils/clients/uploadReportToClientVault";
 import ReportSaveVisibilitySwitch from "../../shared/ReportSaveVisibilitySwitch";
 import {
   REPORT_OPTIONS,

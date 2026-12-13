@@ -7,7 +7,7 @@ import {
   getUpdaterState,
   requestUpdaterAction,
   UpdaterError,
-} from "../../services/updaterService.js";
+} from "../../services/platform/updaterService.js";
 
 const router = express.Router();
 const guard = [verifyJWT, requirePermission("admin_panel.maintenance")];

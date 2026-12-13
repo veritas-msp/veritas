@@ -18,7 +18,7 @@ import {
 } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { getTabTooltip } from "../../../utils/tabLabels";
-import { getFleetFamilyIcon } from "../../../utils/equipmentFamilyStats";
+import { getFleetFamilyIcon } from "../../../utils/equipment/equipmentFamilyStats";
 import { groupTabsIntoFolders, shouldUseFolderMode } from "../../../utils/tabSort";
 import { useAppLocale } from "../../../hooks/useAppGeneralSettings";
 import { useCommonCopy } from "../../../hooks/useCommonCopy";

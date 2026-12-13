@@ -1,6 +1,6 @@
-import { fetchClientModules } from "../../api/clients";
-import { mapClientHardwareEquipment } from "../../api/equipment";
-import { getEquipmentModuleLabel } from "../EquipementPage/equipmentModalsI18n";
+import { fetchClientModules } from "../../api/clients/clients";
+import { mapClientHardwareEquipment } from "../../api/equipment/equipment";
+import { getEquipmentModuleLabel } from "../EquipmentPage/equipmentModalsI18n";
 const STORAGE_TYPE_KEYS = new Set(["NAS", "SAN", "Storage"]);
 const EQUIPMENT_TYPE_ALIASES = {
   "borne wifi": "BorneWifi",

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Icon } from "@iconify/react";
-import { fetchSettings, updateSetting } from "../../api/settings";
+import { fetchSettings, updateSetting } from "../../api/platform/settings";
 import API_BASE_URL from "../../config";
 import { showError, showSuccess } from "../../utils/toast";
 import { getIconPath } from "../../utils/assetHelper";

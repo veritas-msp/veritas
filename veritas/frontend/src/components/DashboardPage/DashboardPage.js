@@ -7,7 +7,7 @@ import {
   emailKpiReport,
   fetchAnalyticsDashboard,
   fetchKpiHub,
-} from "../../api/dashboard";
+} from "../../api/reporting/dashboard";
 import { useAppFormatters, useAppLocale } from "../../hooks/useAppGeneralSettings";
 import { getDashboardPageCopy } from "./dashboardPageI18n";
 import DashboardPeriodModal from "./DashboardPeriodModal";
@@ -20,7 +20,7 @@ import { generateDashboardBriefingAi } from "../../api/ai";
 import DashboardSkeleton from "./DashboardSkeleton";
 import layout from "../EnterprisesPage/EnterprisesPage.module.css";
 import { uiKitLayoutsStyles as kit } from "../UiKit";
-import mspStyles from "../CybersecuritePage/CybersecuritePage.module.css";
+import mspStyles from "../CybersecurityPage/CybersecuritePage.module.css";
 import SmartTooltip from "../SmartTooltip";
 import { DEFAULT_PERIOD_FILTER, getPeriodFilterLabel } from "./dashboardPeriodUtils";
 import {

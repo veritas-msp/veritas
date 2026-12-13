@@ -55,9 +55,9 @@ import GlobalSearchPalette, {
 } from "../GlobalSearch/GlobalSearchPalette";
 import { usePermissions } from "../../../contexts/PermissionsContext";
 import { useAuthContext } from "../../../contexts/AuthContext";
-import { switchActiveProfile } from "../../../api/users";
+import { switchActiveProfile } from "../../../api/platform/users";
 import { toast } from "react-toastify";
-import { canAccessAdminPanel } from "../../../utils/adminPanelPermissions";
+import { canAccessAdminPanel } from "../../../utils/auth/adminPanelPermissions";
 import {
   applySidebarRailCollapsedPreference,
   readStoredSidebarRailCollapsed,

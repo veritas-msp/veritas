@@ -6,8 +6,8 @@ import {
   deleteSupportForm,
   fetchSalesForms,
   fetchSupportForms,
-} from "../../api/tickets";
-import { describeTicketTargetsSummary } from "../../utils/salesFormTargetRules";
+} from "../../api/tickets/tickets";
+import { describeTicketTargetsSummary } from "../../utils/tickets/salesFormTargetRules";
 import { Btn } from "./AdminUi";
 import SettingsSection from "./AdminGeneralSettingsSection";
 import SalesFormModal from "./SalesFormModal";

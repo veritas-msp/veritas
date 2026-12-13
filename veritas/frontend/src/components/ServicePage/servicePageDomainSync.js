@@ -1,4 +1,4 @@
-import { getGlobalOvhStatus, syncOvhDomains } from "../../api/clientOvh";
+import { getGlobalOvhStatus, syncOvhDomains } from "../../api/integrations/clientOvh";
 
 const DOMAIN_INTEGRATION_SYNCS = [
   {

@@ -1,5 +1,5 @@
 import { useRef } from "react";
-import EquipmentHoverIcon from "../EquipementPage/EquipmentHoverIcon";
+import EquipmentHoverIcon from "../EquipmentPage/EquipmentHoverIcon";
 import {
   BellIcon,
   BookTextIcon,

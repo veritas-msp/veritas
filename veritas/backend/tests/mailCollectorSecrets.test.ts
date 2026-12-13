@@ -32,11 +32,11 @@ const {
   encryptCollectorSecret,
   encryptCollectorSecrets,
   isEncryptedCollectorSecret,
-} = await import("../services/mailCollectorSecrets.js");
+} = await import("../services/mail/mailCollectorSecrets.js");
 const { loadMailCollectorsRaw, migrateMailCollectorSecretsAtRest, updateMailCollectorsLocked } =
-  await import("../services/ticketAutomationConfigStore.js");
+  await import("../services/tickets/ticketAutomationConfigStore.js");
 const { appendCollectorLogInConfig, buildImapClientConfig, incrementCollectorStats } =
-  await import("../services/mailCollectorIngest.js");
+  await import("../services/mail/mailCollectorIngest.js");
 
 beforeEach(() => {
   db.collectors = [];

@@ -10,7 +10,7 @@ import {
   listKnowledgeFolders,
   reorderKnowledgeFolders,
   updateKnowledgeFolder,
-} from "../../services/knowledgeFoldersService.js";
+} from "../../services/knowledge/knowledgeFoldersService.js";
 
 const router = express.Router();
 router.use(verifyJWT);

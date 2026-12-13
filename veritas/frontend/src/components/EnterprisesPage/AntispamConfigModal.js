@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Icon } from "@iconify/react";
-import { fetchClientModules, saveClientModules } from "../../api/clients";
+import { fetchClientModules, saveClientModules } from "../../api/clients/clients";
 import { UiKitButton } from "../UiKit";
-import { fetchSettings } from "../../api/settings";
+import { fetchSettings } from "../../api/platform/settings";
 import {
   createClientMailinblackTenant,
   fetchMailinblackCustomers,
@@ -14,7 +14,7 @@ import {
   testClientMailinblackTenant,
   testMailinblackCredentials,
   updateClientMailinblackTenant,
-} from "../../api/clientMailinblack";
+} from "../../api/integrations/clientMailinblack";
 import { showError, showSuccess } from "../../utils/toast";
 import { getIconPath } from "../../utils/assetHelper";
 import {
@@ -45,7 +45,7 @@ import {
 import formStyles from "./EnterpriseFormModal.module.css";
 import avStyles from "./AntivirusConfigModal.module.css";
 import asStyles from "./AntispamConfigModal.module.css";
-import pickerStyles from "../EquipementPage/EquipmentAddFlowModal.module.css";
+import pickerStyles from "../EquipmentPage/EquipmentAddFlowModal.module.css";
 import MailinblackApiGuide from "./integrationGuides/MailinblackApiGuide";
 import MailinblackApiUrlField from "../Mailinblack/MailinblackApiUrlField";
 import SolutionTenantChoiceModal from "./SolutionTenantChoiceModal";

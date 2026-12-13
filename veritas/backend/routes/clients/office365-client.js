@@ -1,8 +1,8 @@
 import express from "express";
 import { pool } from "../../database/db.js";
 import verifyJWT from "../../middleware/auth.js";
-import { encrypt, decrypt } from "../../utils/encryption.js";
-import { dispatchNotificationEvent } from "../../services/notificationDispatcher.js";
+import { encrypt, decrypt } from "../../utils/auth/encryption.js";
+import { dispatchNotificationEvent } from "../../services/notifications/notificationDispatcher.js";
 let getClientOffice365Credentials, getOffice365Settings, getMicrosoftGraphToken;
 (async () => {
   const office365Module = await import("../integrations/office365.js");

@@ -2,18 +2,18 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { Icon } from "@iconify/react";
 import { toast } from "react-toastify";
 import { useAppLocale } from "../../hooks/useAppGeneralSettings";
-import { loadClientEquipmentForFleetStats } from "../../utils/computerFleetStats";
+import { loadClientEquipmentForFleetStats } from "../../utils/equipment/computerFleetStats";
 import {
   canonicalizeFleetFamily,
   getFleetFamilyIcon,
   isComputerFleetFamily,
-} from "../../utils/equipmentFamilyStats";
-import { getEquipmentFamilyStatsCopy } from "../../utils/equipmentFamilyStatsI18n";
+} from "../../utils/equipment/equipmentFamilyStats";
+import { getEquipmentFamilyStatsCopy } from "../../utils/equipment/equipmentFamilyStatsI18n";
 import MspPageHero from "../Misc/MspPageHero/MspPageHero";
 import SmartTooltip from "../SmartTooltip";
 import ComputerFleetStatsView from "./ComputerFleetStatsView";
 import EquipmentFamilyStatsView from "./EquipmentFamilyStatsView";
-import cyberStyles from "../CybersecuritePage/CybersecuritePage.module.css";
+import cyberStyles from "../CybersecurityPage/CybersecuritePage.module.css";
 import layout from "./EnterprisesPage.module.css";
 import solutionStyles from "./SolutionDetailPageLayout.module.css";
 import pageStyles from "./ComputerFleetStatsPage.module.css";

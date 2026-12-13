@@ -8,8 +8,8 @@ import {
   syncProxmoxCluster,
   testProxmoxConnection,
   updateProxmoxCluster,
-} from "../../api/proxmox";
-import { fetchClientsList } from "../../api/clients";
+} from "../../api/supervision/proxmox";
+import { fetchClientsList } from "../../api/clients/clients";
 import { interpolate } from "../../i18n/translate";
 import { useAppLocale } from "../../hooks/useAppGeneralSettings";
 import { showError, showSuccess } from "../../utils/toast";

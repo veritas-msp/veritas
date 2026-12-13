@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Icon } from "@iconify/react";
 import { useAppLocale } from "../../hooks/useAppGeneralSettings";
-import { fetchPortalContractModules } from "../../api/clientPortalTickets";
+import { fetchPortalContractModules } from "../../api/portal/clientPortalTickets";
 import { FALLBACK_CONTRACT_MODULES } from "../../constants/contractModules";
 import { getClientPortalCopy } from "./clientPortalI18n";
 import { usePortalDashboard, mapPortalComputers } from "./usePortalDashboard";

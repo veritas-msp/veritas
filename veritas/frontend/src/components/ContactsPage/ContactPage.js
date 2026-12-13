@@ -1,6 +1,6 @@
 import { useState, useEffect, useMemo, useRef, useCallback } from "react";
-import { fetchContactsList, fetchClientsList } from "../../api/clients";
-import { fetchTicketTableColumns } from "../../api/tickets";
+import { fetchContactsList, fetchClientsList } from "../../api/clients/clients";
+import { fetchTicketTableColumns } from "../../api/tickets/tickets";
 import { toast } from "react-toastify";
 import layout from "../EnterprisesPage/EnterprisesPage.module.css";
 import styles from "./ContactPage.module.css";
@@ -19,20 +19,20 @@ import { formatPageInfo } from "../../i18n/commonI18n";
 import { getContactPageCopy, normalizeContactStatusKey } from "./contactPageI18n";
 import { getContactSexeLabelLocalized } from "./contactFormModalI18n";
 import { interpolate } from "../../i18n/translate";
-import { getPortalStatusFromContact } from "../../api/contactPortal";
-import { normalizeContactSexe } from "../../utils/contactSexe";
-import { getPrimaryCommunicationValue } from "../../utils/contactCommunications";
+import { getPortalStatusFromContact } from "../../api/portal/contactPortal";
+import { normalizeContactSexe } from "../../utils/clients/contactSexe";
+import { getPrimaryCommunicationValue } from "../../utils/clients/contactCommunications";
 import {
   CONTACTS_COLUMN_LABEL_KEYS,
   DEFAULT_CONTACTS_TABLE_COLUMNS,
   TICKET_TABLE_COLUMN_SORT_KEYS,
   normalizeTicketTableColumns,
   pinColumnLeft,
-} from "../../utils/ticketTableColumns";
+} from "../../utils/tickets/ticketTableColumns";
 import CrmListTableSkeleton from "../Misc/Skeleton/CrmListTableSkeleton";
 import SortableHeader from "../Misc/SortableHeader/SortableHeader";
 import { UiKitEmptyState, UiKitScrollFadeShell, uiKitLayoutsStyles as kit } from "../UiKit";
-import mspStyles from "../CybersecuritePage/CybersecuritePage.module.css";
+import mspStyles from "../CybersecurityPage/CybersecuritePage.module.css";
 import { useBreakpoint } from "../../hooks/useBreakpoint";
 import { usePermissions } from "../../contexts/PermissionsContext";
 import { createTrackedAbortController } from "../../utils/pageLoadAbort";

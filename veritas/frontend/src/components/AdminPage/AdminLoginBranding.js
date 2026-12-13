@@ -8,7 +8,7 @@ import {
   fetchLoginBrandingAdmin,
   updateLoginBranding,
   uploadLoginBrandingAsset,
-} from "../../api/loginBranding";
+} from "../../api/platform/loginBranding";
 import { sanitizeLoginBrandingHtml } from "../../utils/sanitizeHtml";
 import {
   DEFAULT_CANVAS_POSITIONS,
@@ -25,7 +25,7 @@ import {
   resolveBrandingText,
   resolveLoginAssetUrl,
   sideFormToFlat,
-} from "../../utils/loginBrandingUtils";
+} from "../../utils/auth/loginBrandingUtils";
 import { Page, Field, Input, Textarea, Btn, Switch, FormGrid, SegmentField } from "./AdminUi";
 import adminUi from "./AdminUi.module.css";
 import s from "./AdminLoginBranding.module.css";

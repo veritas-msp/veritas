@@ -8,10 +8,10 @@ import {
   getSupervisionAlertRulesPayload,
   listUnmonitoredSupervisionFamilies,
   saveSupervisionAlertRules,
-} from "../../utils/supervisionAlertRules.js";
+} from "../../utils/supervision/supervisionAlertRules.js";
 import { pool } from "../../database/db.js";
-import { autoResolveSupervisionAlertsByQueueItemIds } from "../../utils/supervisionAlerts.js";
-import { reconcileEquipmentLifecycleSupervisionAlerts } from "../../utils/equipmentLifecycleSupervisionReconcile.js";
+import { autoResolveSupervisionAlertsByQueueItemIds } from "../../utils/supervision/supervisionAlerts.js";
+import { reconcileEquipmentLifecycleSupervisionAlerts } from "../../utils/supervision/equipmentLifecycleSupervisionReconcile.js";
 const router = express.Router();
 
 /**

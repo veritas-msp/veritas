@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { toast } from "react-toastify";
-import { fetchGeneralSettings, updateGeneralSettings } from "../../api/generalSettings";
+import { fetchGeneralSettings, updateGeneralSettings } from "../../api/platform/generalSettings";
 import { APP_LOCALES, PAGE_SIZE_OPTIONS } from "../../i18n/locales";
 import {
   getLocalizedDateFormatOptions,

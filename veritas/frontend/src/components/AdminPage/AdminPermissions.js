@@ -1,6 +1,6 @@
 import { useCallback, useMemo, useRef, useState } from "react";
 import { toast } from "react-toastify";
-import { updatePermissionsMatrix } from "../../api/permissions";
+import { updatePermissionsMatrix } from "../../api/platform/permissions";
 import { useVeritasEdition } from "../../hooks/useVeritasEdition";
 import { useAdminCommonCopy } from "../../hooks/useAdminCopy";
 import { useAppLocale } from "../../hooks/useAppGeneralSettings";

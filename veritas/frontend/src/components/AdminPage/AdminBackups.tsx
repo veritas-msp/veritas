@@ -9,8 +9,8 @@ import {
   listBackups,
   restoreBackup,
   saveBackupPlan,
-} from "../../api/backups";
-import type { BackupFile, BackupPlan } from "../../api/backups";
+} from "../../api/platform/backups";
+import type { BackupFile, BackupPlan } from "../../api/platform/backups";
 import { useAppLocale } from "../../hooks/useAppGeneralSettings";
 import { getBackupsCopy } from "./adminBackupsI18n";
 import {

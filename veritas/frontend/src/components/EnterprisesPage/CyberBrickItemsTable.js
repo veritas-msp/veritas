@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Icon } from "@iconify/react";
-import equipStyles from "../EquipementPage/EquipmentPage.module.css";
-import EmbeddedEquipmentActionsMenu from "../EquipementPage/EmbeddedEquipmentActionsMenu";
+import equipStyles from "../EquipmentPage/EquipmentPage.module.css";
+import EmbeddedEquipmentActionsMenu from "../EquipmentPage/EmbeddedEquipmentActionsMenu";
 import SortIcon from "../Misc/SortableHeader/SortIcon";
 import { cycleSortState } from "../Misc/SortableHeader/cycleSortState";
 import { getLicenseDisplayName } from "../ServicePage/TenantDetailTabs/utils";

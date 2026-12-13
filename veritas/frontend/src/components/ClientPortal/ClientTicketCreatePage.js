@@ -9,7 +9,7 @@ import {
   fetchPortalDashboard,
   fetchPortalTickets,
   fetchPortalSupportForms,
-} from "../../api/clientPortalTickets";
+} from "../../api/portal/clientPortalTickets";
 import { useAuthContext } from "../../contexts/AuthContext";
 import { useAppLocale } from "../../hooks/useAppGeneralSettings";
 import { interpolate } from "../../i18n/translate";
@@ -24,12 +24,12 @@ import {
   findFormClientFieldKey,
   findFormEquipmentFieldKeys,
   isFileField,
-} from "../../utils/salesFormFieldTypes";
+} from "../../utils/tickets/salesFormFieldTypes";
 import {
   collectSupportFormFiles,
   resolveTicketContentFromSupportForm,
-} from "../../utils/supportFormTicketContent";
-import { filterBySite, getItemSiteValue } from "../../utils/siteFilterUtils";
+} from "../../utils/tickets/supportFormTicketContent";
+import { filterBySite, getItemSiteValue } from "../../utils/clients/siteFilterUtils";
 import { getTicketLinkLabel, getTicketLinkSearchText } from "../TicketPage/ticketLinkUtils";
 import portalLayout from "./ClientDashboard.module.css";
 import layout from "../EnterprisesPage/EnterprisesPage.module.css";

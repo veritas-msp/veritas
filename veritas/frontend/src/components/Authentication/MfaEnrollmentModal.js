@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { Icon } from "@iconify/react";
-import { setupMfa, verifyMfa } from "../../api/mfa";
+import { setupMfa, verifyMfa } from "../../api/platform/mfa";
 import { showError, showSuccess } from "../../utils/toast";
 import { useAppLocale } from "../../hooks/useAppGeneralSettings";
 import { getMfaEnrollmentCopy } from "./mfaEnrollmentI18n";

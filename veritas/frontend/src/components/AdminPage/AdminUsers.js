@@ -12,7 +12,7 @@ import {
   resetPassword,
   buildUserUpdatePayload,
   impersonateUser,
-} from "../../api/users";
+} from "../../api/platform/users";
 import { useAuthContext } from "../../contexts/AuthContext";
 import { useVeritasEdition } from "../../hooks/useVeritasEdition";
 import { useCommonCopy } from "../../hooks/useCommonCopy";
@@ -58,8 +58,11 @@ import {
   getLocalizedProfileName,
   getLocalizedProfileLabel,
 } from "./adminPermissionsI18n";
-import { normalizeProfileName, isSuperAdminProtectedProfile } from "../../utils/profileProtection";
-import { fetchTeams } from "../../api/teams";
+import {
+  normalizeProfileName,
+  isSuperAdminProtectedProfile,
+} from "../../utils/auth/profileProtection";
+import { fetchTeams } from "../../api/platform/teams";
 import {
   AudioLinesIcon,
   BookTextIcon,

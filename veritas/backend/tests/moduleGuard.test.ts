@@ -4,7 +4,7 @@ import request from "supertest";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 // The guard asks permissionService; here a user's rights are simply listed in the token.
-vi.mock("../services/permissionService.ts", () => ({
+vi.mock("../services/auth/permissionService.ts", () => ({
   // Vitest may call the mock without arguments while loading the module.
   userHasAnyPermission: vi.fn(async (user?: { grants?: string[] }, keys?: string[]) =>
     (keys ?? []).some((k) => (user?.grants ?? []).includes(k)),
@@ -12,7 +12,7 @@ vi.mock("../services/permissionService.ts", () => ({
 }));
 
 const { moduleGuard, MODULE_GUARDS } = await import("../middleware/moduleGuards.ts");
-const { userHasAnyPermission } = await import("../services/permissionService.ts");
+const { userHasAnyPermission } = await import("../services/auth/permissionService.ts");
 
 const app = express();
 app.use(moduleGuard);

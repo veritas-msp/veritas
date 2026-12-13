@@ -35,29 +35,27 @@ import {
   routeToMainAppState,
   isAgentPathAllowed,
 } from "../navigation/agentRoutes";
-import { canAccessAdminPanel } from "../utils/adminPanelPermissions";
-import { getEquipmentListKey } from "../utils/equipmentIdentity";
+import { canAccessAdminPanel } from "../utils/auth/adminPanelPermissions";
+import { getEquipmentListKey } from "../utils/equipment/equipmentIdentity";
 import { toast } from "react-toastify";
 import { getAdminInjectionCopy } from "./AdminPage/adminInjectionI18n";
 import ConfirmModal from "./Misc/ConfirmModal/ConfirmModal";
-import { getRapportPageCopy } from "./RapportPage/rapportPageI18n";
+import { getRapportPageCopy } from "./ReportsPage/rapportPageI18n";
 import ProfilePreviewBanner from "./Misc/ProfilePreviewBanner/ProfilePreviewBanner";
 import AgentImpersonationBanner from "./Misc/AgentImpersonationBanner/AgentImpersonationBanner";
-import { boundPageAccessByPermissions } from "../utils/pageAccess";
+import { boundPageAccessByPermissions } from "../utils/auth/pageAccess";
 import { recordRecentItem } from "../utils/recentItemsStorage";
 
 const HomePage = lazy(() => import("../components/HomePage/HomePage"));
-const EquipmentPage = lazy(() => import("../components/EquipementPage/EquipmentPage"));
-const EquipmentDetailPage = lazy(() => import("../components/EquipementPage/EquipmentDetailPage"));
-const JobDetailPage = lazy(() => import("../components/EquipementPage/JobDetailPage"));
-const CybersecuritePage = lazy(() => import("../components/CybersecuritePage/CybersecuritePage"));
+const EquipmentPage = lazy(() => import("./EquipmentPage/EquipmentPage"));
+const EquipmentDetailPage = lazy(() => import("./EquipmentPage/EquipmentDetailPage"));
+const JobDetailPage = lazy(() => import("./EquipmentPage/JobDetailPage"));
+const CybersecuritePage = lazy(() => import("./CybersecurityPage/CybersecuritePage"));
 const CampaignsPage = lazy(() => import("../components/CampaignsPage/CampaignsPage"));
-const CampaignDetailPage = lazy(() => import("../components/CybersecuritePage/CampaignDetailPage"));
-const AntivirusDetailPage = lazy(
-  () => import("../components/CybersecuritePage/AntivirusDetailPage"),
-);
-const AntispamDetailPage = lazy(() => import("../components/CybersecuritePage/AntispamDetailPage"));
-const InstanceDetailPage = lazy(() => import("../components/CybersecuritePage/InstanceDetailPage"));
+const CampaignDetailPage = lazy(() => import("./CybersecurityPage/CampaignDetailPage"));
+const AntivirusDetailPage = lazy(() => import("./CybersecurityPage/AntivirusDetailPage"));
+const AntispamDetailPage = lazy(() => import("./CybersecurityPage/AntispamDetailPage"));
+const InstanceDetailPage = lazy(() => import("./CybersecurityPage/InstanceDetailPage"));
 const TenantDetailPage = lazy(() => import("../components/ServicePage/TenantDetailPage"));
 const ServicePage = lazy(() => import("../components/ServicePage/ServicePage"));
 const PlanningPage = lazy(() => import("../components/PlanningPage/PlanningPage"));
@@ -80,7 +78,7 @@ const PrestatairePage = lazy(() => import("../components/PrestatairesPage/Presta
 const PrestataireDetailPage = lazy(
   () => import("../components/PrestatairesPage/PrestataireDetailPage"),
 );
-const RapportPage = lazy(() => import("../components/RapportPage/RapportPage"));
+const RapportPage = lazy(() => import("./ReportsPage/RapportPage"));
 const AdminPanel = lazy(() => import("../components/AdminPage/AdminPanel"));
 const ReportBugForm = lazy(() => import("../components/Misc/ReportBugForm/ReportBugForm"));
 const UserProfile = lazy(() => import("../components/Misc/UserProfile/UserProfile"));

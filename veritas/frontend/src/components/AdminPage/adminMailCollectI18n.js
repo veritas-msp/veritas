@@ -6,11 +6,11 @@ import {
   MAIL_CRITERION_OPERATOR_OPTIONS,
   normalizeExclusionFilterRoot,
   normalizeIngestionAction,
-} from "../../utils/mailIngestionRules";
+} from "../../utils/tickets/mailIngestionRules";
 import {
   ORPHAN_REPLY_BEHAVIOR_OPTIONS,
   UNMATCHED_BEHAVIOR_OPTIONS,
-} from "../../utils/mailCollectSettingsConstants";
+} from "../../utils/tickets/mailCollectSettingsConstants";
 const ADMIN_MAIL_COLLECT_COPY = {
   fr: {
     tabs: {

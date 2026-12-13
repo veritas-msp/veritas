@@ -7,10 +7,10 @@ import {
   getCheckboxFieldCopy,
   isLayoutField,
   sortSalesFormFields,
-} from "../../utils/salesFormFieldTypes";
+} from "../../utils/tickets/salesFormFieldTypes";
 import { useAppLocale } from "../../hooks/useAppGeneralSettings";
 import builderStyles from "./SalesFormBuilder.module.css";
-import { describeVisibilityRules } from "../../utils/salesFormConditions";
+import { describeVisibilityRules } from "../../utils/tickets/salesFormConditions";
 import adminStyles from "./AdminTickets.module.css";
 import { PlusIcon, SquarePenIcon } from "../Misc/Sidebar/lucideAnimated";
 function FieldPreview({ field }) {

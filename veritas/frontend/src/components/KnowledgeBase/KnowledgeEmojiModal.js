@@ -8,7 +8,7 @@ import {
   fetchKnowledgeEmojis,
   renameKnowledgeEmoji,
   resolveKnowledgeEmojiUrl,
-} from "../../api/knowledgeBase";
+} from "../../api/knowledge/knowledgeBase";
 import { normalizeEmojiName } from "./knowledgeEmojiHelpers";
 import { STANDARD_EMOJI_SECTIONS } from "./knowledgeStandardEmojis";
 import formStyles from "../EnterprisesPage/EnterpriseFormModal.module.css";

@@ -4,7 +4,7 @@ import {
   resolveCarrierApiKey,
   resolveNetworkApiKey,
   resolveSiteManagerApiKey,
-} from "../../../utils/unifiIntegrationStatus.js";
+} from "../../../utils/integrations/unifiIntegrationStatus.js";
 
 export const UI_API_BASE = "https://api.ui.com";
 

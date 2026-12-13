@@ -1,8 +1,11 @@
 import { useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 import { Icon } from "@iconify/react";
-import { testCheckmkConnection } from "../../api/integrationConnectionTests";
-import { fetchCheckmkSyncLogs, triggerCheckmkFleetSync } from "../../api/checkmkSyncLogs";
+import { testCheckmkConnection } from "../../api/integrations/integrationConnectionTests";
+import {
+  fetchCheckmkSyncLogs,
+  triggerCheckmkFleetSync,
+} from "../../api/supervision/checkmkSyncLogs";
 import { showError, showSuccess } from "../../utils/toast";
 import { useAppLocale } from "../../hooks/useAppGeneralSettings";
 import { getCheckmkIntegrationModalCopy } from "./adminIntegrationModalsI18n";

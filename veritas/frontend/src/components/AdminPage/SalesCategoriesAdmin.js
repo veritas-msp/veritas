@@ -10,7 +10,7 @@ import {
   fetchSalesTicketCategorySections,
   updateSalesTicketCategory,
   updateSalesTicketCategorySection,
-} from "../../api/tickets";
+} from "../../api/tickets/tickets";
 import { useAppLocale } from "../../hooks/useAppGeneralSettings";
 import { useCommonCopy } from "../../hooks/useCommonCopy";
 import { interpolate } from "../../i18n/translate";

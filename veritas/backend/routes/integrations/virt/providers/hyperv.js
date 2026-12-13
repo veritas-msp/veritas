@@ -4,8 +4,8 @@
  * the job's output. Nothing is opened on the network and no Windows password is stored.
  */
 import { pool } from "../../../../database/db.js";
-import { ensureRmmJobsSchema } from "../../../../services/ensureRmmJobsSchema.js";
-import { isAgentVersionOlderThan } from "../../../../utils/rmmAgentPackage.js";
+import { ensureRmmJobsSchema } from "../../../../services/schema/ensureRmmJobsSchema.js";
+import { isAgentVersionOlderThan } from "../../../../utils/rmm/rmmAgentPackage.js";
 import { backupStatusOf } from "../shared.js";
 import { HYPERV_SCRIPT } from "./hypervScript.ps1.js";
 

@@ -2,9 +2,9 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Icon } from "@iconify/react";
 import { toast } from "react-toastify";
-import ReportBrandingChrome from "../../RapportPage/ReportBrandingChrome";
-import { exportBrandedReportPdfFromElement } from "../../RapportPage/exportBrandedReportPdfFromElement";
-import { uploadReportPdfToClientVault } from "../../../utils/uploadReportToClientVault";
+import ReportBrandingChrome from "../../ReportsPage/ReportBrandingChrome";
+import { exportBrandedReportPdfFromElement } from "../../ReportsPage/exportBrandedReportPdfFromElement";
+import { uploadReportPdfToClientVault } from "../../../utils/clients/uploadReportToClientVault";
 import KpiReportDocument, {
   PAGE_HEIGHT_PX,
   PAGE_WIDTH_PX,

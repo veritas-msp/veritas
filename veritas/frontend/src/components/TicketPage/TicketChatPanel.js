@@ -9,7 +9,7 @@ import {
   respondTicketValidationRequest,
   updateTicketComment,
   updateTicketValidationRequest,
-} from "../../api/tickets";
+} from "../../api/tickets/tickets";
 import API_BASE_URL from "../../config";
 import { useAuthContext } from "../../contexts/AuthContext";
 import { usePermissions } from "../../contexts/PermissionsContext";
@@ -19,10 +19,10 @@ import { emitNotificationsUpdated } from "../../hooks/useNotifications";
 import { interpolate } from "../../i18n/translate";
 import { normalizeTicketCommentContent, toRichPreviewHtml } from "../../utils/sanitizeHtml";
 import IncomingEmailMessage from "./IncomingEmailMessage";
-import { isIncomingEmailContent } from "../../utils/incomingEmailContent";
-import { isChatOutboundComment } from "../../utils/ticketChatLayout";
-import { archiveTicketFilesToVault } from "../../utils/archiveTicketFilesToVault";
-import { getTicketAutomationConfig } from "../../utils/ticketAutomationStorage";
+import { isIncomingEmailContent } from "../../utils/tickets/incomingEmailContent";
+import { isChatOutboundComment } from "../../utils/tickets/ticketChatLayout";
+import { archiveTicketFilesToVault } from "../../utils/tickets/archiveTicketFilesToVault";
+import { getTicketAutomationConfig } from "../../utils/tickets/ticketAutomationStorage";
 import UserAvatar from "../shared/UserAvatar/UserAvatar";
 import SmartTooltip from "../SmartTooltip";
 import { getTicketDetailCopy } from "./ticketDetailPageI18n";
@@ -56,7 +56,7 @@ import {
   filterAttachmentsNotInlinedInHtml,
   htmlContainsInlineImage,
   rewriteInlineUploadPlaceholders,
-} from "../../utils/ticketEditorImages";
+} from "../../utils/tickets/ticketEditorImages";
 import styles from "./TicketDetailPage.module.css";
 import { ATTACHMENT_ACCEPT } from "./ticketAttachmentAccept";
 import { askConfirm } from "../Misc/PromptDialog/askText";

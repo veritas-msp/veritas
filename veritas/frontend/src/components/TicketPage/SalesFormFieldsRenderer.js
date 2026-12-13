@@ -2,7 +2,7 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } fr
 import { createPortal } from "react-dom";
 import { Icon } from "@iconify/react";
 import s from "./TicketCreatePage.module.css";
-import { fieldIsVisible, filterVisibleFields } from "../../utils/salesFormConditions";
+import { fieldIsVisible, filterVisibleFields } from "../../utils/tickets/salesFormConditions";
 import {
   SHELL_FIELD_TYPES,
   formatFileFieldAccept,
@@ -18,7 +18,7 @@ import {
   validateSalesFormFile,
   filterEquipmentsForClientScope,
   resolveFormScopedClientId,
-} from "../../utils/salesFormFieldTypes";
+} from "../../utils/tickets/salesFormFieldTypes";
 import { getEquipmentPickerLabel } from "./ticketEquipmentUtils";
 import { getModalDropdownZIndex } from "../../utils/dropdownPortal";
 import { useAppLocale } from "../../hooks/useAppGeneralSettings";

@@ -39,11 +39,11 @@ function lease(overrides: Record<string, unknown> = {}) {
   };
 }
 
-let verifyLicenseLease: typeof import("../utils/licenseLease.js").verifyLicenseLease;
+let verifyLicenseLease: typeof import("../utils/platform/licenseLease.js").verifyLicenseLease;
 let instanceId: string;
 
 beforeAll(async () => {
-  const mod = await import("../utils/licenseLease.js");
+  const mod = await import("../utils/platform/licenseLease.js");
   verifyLicenseLease = mod.verifyLicenseLease;
   instanceId = mod.getOrCreateInstanceId();
 });

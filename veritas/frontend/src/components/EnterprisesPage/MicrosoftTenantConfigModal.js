@@ -9,7 +9,7 @@ import {
   testClientOffice365Connection,
   testOffice365ConnectionWithCredentials,
   unwrapOffice365CredentialsList,
-} from "../../api/clientOffice365";
+} from "../../api/integrations/clientOffice365";
 import { UiKitButton, uiKitLayoutsStyles as kit } from "../UiKit";
 import { showError, showSuccess } from "../../utils/toast";
 import ConfirmModal from "../Misc/ConfirmModal/ConfirmModal";

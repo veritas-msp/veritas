@@ -6,11 +6,11 @@ import {
   fetchEmailAppearance,
   renderEmailPreview,
   saveEmailAppearance,
-} from "../../api/emailSettings";
+} from "../../api/notifications/emailSettings";
 import {
   sendNotificationEmailPreview,
   uploadNotificationEmailAsset,
-} from "../../api/notificationEmailPreview";
+} from "../../api/notifications/notificationEmailPreview";
 import SettingsSection from "./AdminGeneralSettingsSection";
 import AdminGeneralSettingsLoading from "./AdminGeneralSettingsLoading";
 import { Btn, Field, FormGrid, Input, Textarea } from "./AdminUi";

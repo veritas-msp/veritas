@@ -6,7 +6,7 @@ import {
   downloadVaultFileFromUrl,
   ensureVaultDownloadFileName,
   fetchVaultMediaObjectUrl,
-} from "../../../utils/vaultFileDownload";
+} from "../../../utils/clients/vaultFileDownload";
 import styles from "./VaultDocumentPreviewModal.module.css";
 import { CloseIcon } from "../../Misc/Icons/AppIcons";
 

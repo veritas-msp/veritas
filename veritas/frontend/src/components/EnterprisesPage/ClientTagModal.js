@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 import { Icon } from "@iconify/react";
-import { fetchTagCatalog } from "../../api/clients";
-import { fetchEquipmentTagCatalog } from "../../api/equipment";
+import { fetchTagCatalog } from "../../api/clients/clients";
+import { fetchEquipmentTagCatalog } from "../../api/equipment/equipment";
 import { useAppLocale } from "../../hooks/useAppGeneralSettings";
 import { interpolate } from "../../i18n/translate";
 import { uiKitLayoutsStyles as kit } from "../UiKit";

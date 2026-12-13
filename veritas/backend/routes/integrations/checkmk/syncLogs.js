@@ -4,14 +4,14 @@ import {
   listCheckmkSyncRuns,
   getCheckmkSyncRun,
   getLatestRunningCheckmkSyncRun,
-} from "../../../utils/checkmkSyncRuns.js";
+} from "../../../utils/integrations/checkmkSyncRuns.js";
 import {
   beginCheckmkFleetSync,
   runCheckmkFleetSync,
   cancelCheckmkFleetSync,
   isCheckmkFleetSyncRunning,
-} from "../../../services/checkmkFleetSync.js";
-import { getMonitoringAlertPollerStatus } from "../../../services/monitoringAlertPoller.js";
+} from "../../../services/integrations/checkmkFleetSync.js";
+import { getMonitoringAlertPollerStatus } from "../../../services/supervision/monitoringAlertPoller.js";
 
 const router = express.Router();
 

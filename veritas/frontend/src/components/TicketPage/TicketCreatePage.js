@@ -11,10 +11,14 @@ import {
   addTicketAssignee,
   addTicketWatcher,
   addTicketCommentWithAttachments,
-} from "../../api/tickets";
-import { fetchClientsList, fetchContactsList, fetchClientSupportCredits } from "../../api/clients";
-import { fetchUsers } from "../../api/users";
-import { fetchTeams } from "../../api/teams";
+} from "../../api/tickets/tickets";
+import {
+  fetchClientsList,
+  fetchContactsList,
+  fetchClientSupportCredits,
+} from "../../api/clients/clients";
+import { fetchUsers } from "../../api/platform/users";
+import { fetchTeams } from "../../api/platform/teams";
 import { useAuthContext } from "../../contexts/AuthContext";
 import { useAppLocale } from "../../hooks/useAppGeneralSettings";
 import { useContractModuleOptions } from "../../hooks/useContractModuleOptions";
@@ -33,20 +37,20 @@ import {
   getTicketLinkSearchText,
 } from "./ticketLinkUtils";
 import { getContactClientOptions, getContactSiteOptions } from "./ticketContactClientUtils";
-import { formatClientSlaRows, parseClientSla } from "../../utils/ticketSlaUtils";
+import { formatClientSlaRows, parseClientSla } from "../../utils/tickets/ticketSlaUtils";
 import {
   isFileField,
   findFormEquipmentFieldKeys,
   findFormClientFieldKey,
   findFormSiteFieldKeys,
   resolveFormScopedClientId,
-} from "../../utils/salesFormFieldTypes";
+} from "../../utils/tickets/salesFormFieldTypes";
 import {
   collectSupportFormFiles,
   findFormDescriptionField,
   findFormSubjectField,
   resolveTicketContentFromSupportForm,
-} from "../../utils/supportFormTicketContent";
+} from "../../utils/tickets/supportFormTicketContent";
 import { formatTicketCategoryDisplay, resolveCategoryFromFormSlug } from "./ticketCategoryDisplay";
 import ContactFormModal from "../ContactsPage/ContactFormModal";
 import SmartTooltip from "../SmartTooltip";
@@ -59,7 +63,7 @@ import SalesFormFieldsRenderer, {
 import layout from "../EnterprisesPage/EnterprisesPage.module.css";
 import account from "../Misc/AccountPage/AccountPage.module.css";
 import MspPageHero from "../Misc/MspPageHero/MspPageHero";
-import mspStyles from "../CybersecuritePage/CybersecuritePage.module.css";
+import mspStyles from "../CybersecurityPage/CybersecuritePage.module.css";
 import s from "./TicketCreatePage.module.css";
 import { CloseIcon } from "../Misc/Icons/AppIcons";
 const TICKET_KIND_KEYS = ["incident", "demande", "probleme", "changement"];

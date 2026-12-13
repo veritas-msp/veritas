@@ -6,7 +6,7 @@ import commonStyles from "./ModuleCommon.module.css";
 import { toast } from "react-toastify";
 import API_BASE_URL from "../../../config";
 import { getIconPath } from "../../../utils/assetHelper";
-import { getClientMfaDetails } from "../../../api/clientOffice365";
+import { getClientMfaDetails } from "../../../api/integrations/clientOffice365";
 import { normalizeMfaList } from "../../ServicePage/mfaDetailsUtils";
 import DashboardTab from "./O365Tabs/DashboardTab";
 import LicensesTab from "./O365Tabs/LicencesTab";

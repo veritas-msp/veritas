@@ -13,7 +13,7 @@
 import type { NextFunction, Request, Response } from "express";
 import { readRequestToken, verifyToken, isSessionPurpose } from "./auth.js";
 import type { SessionUser } from "../types/session.ts";
-import { userHasAnyPermission } from "../services/permissionService.ts";
+import { userHasAnyPermission } from "../services/auth/permissionService.ts";
 
 const CLIENT_EDIT = [
   "clients.create",

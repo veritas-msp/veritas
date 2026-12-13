@@ -1,6 +1,6 @@
 import { isBackupJobActive, normalizeServeurLieList } from "./backupJobUtils";
 import { inventoryKey } from "./impactMapModel";
-import { getRmmAgentStatusKey } from "../EquipementPage/rmmMonitoringUtils";
+import { getRmmAgentStatusKey } from "../EquipmentPage/rmmMonitoringUtils";
 
 const AGENT_TYPES = new Set(["Servers", "Serveurs", "Ordinateurs"]);
 

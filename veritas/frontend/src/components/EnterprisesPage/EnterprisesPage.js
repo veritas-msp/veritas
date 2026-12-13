@@ -20,21 +20,21 @@ import { useAppFormatters, useAppLocale } from "../../hooks/useAppGeneralSetting
 import { getEnterprisesPageCopy } from "./enterprisesPageI18n";
 import { normalizeCompanyStatusKey } from "./enterpriseFormUtils";
 import { getLocalizedModuleLabel } from "../../i18n/contractModuleLabels";
-import { getClientOnboardingInfo } from "../../utils/clientOnboarding";
+import { getClientOnboardingInfo } from "../../utils/clients/clientOnboarding";
 import { buildEmptyModulesMap, getAllActiveModuleKeys } from "../../constants/contractModules";
 import {
   formatClientTabLabel,
   getClientNumber,
   getClientNameWithoutCode,
-} from "../../utils/clientDisplay";
-import { fetchTicketTableColumns } from "../../api/tickets";
+} from "../../utils/clients/clientDisplay";
+import { fetchTicketTableColumns } from "../../api/tickets/tickets";
 import {
   DEFAULT_ENTERPRISES_TABLE_COLUMNS,
   TICKET_TABLE_COLUMN_SORT_KEYS,
   normalizeTicketTableColumns,
   pinColumnLeft,
-} from "../../utils/ticketTableColumns";
-import mspStyles from "../CybersecuritePage/CybersecuritePage.module.css";
+} from "../../utils/tickets/ticketTableColumns";
+import mspStyles from "../CybersecurityPage/CybersecuritePage.module.css";
 import { useBreakpoint } from "../../hooks/useBreakpoint";
 import { usePermissions } from "../../contexts/PermissionsContext";
 import { createTrackedAbortController } from "../../utils/pageLoadAbort";

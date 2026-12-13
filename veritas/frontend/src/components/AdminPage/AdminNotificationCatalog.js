@@ -6,18 +6,18 @@ import NotificationEventFormModal from "./NotificationEventFormModal";
 import { getLocalizedNotificationSources, getNotificationEventCopy } from "./notificationEventI18n";
 import NotificationVariablesModal from "./NotificationVariablesModal";
 import styles from "./AdminNotificationCatalog.module.css";
-import { fetchClientsList } from "../../api/clients";
+import { fetchClientsList } from "../../api/clients/clients";
 import { useAppLocale } from "../../hooks/useAppGeneralSettings";
 import {
   DEFAULT_IN_APP_SETTINGS,
   IN_APP_EVENT_OPTIONS,
   normalizeInAppSettings,
-} from "../../utils/inAppNotificationSettings";
+} from "../../utils/notifications/inAppNotificationSettings";
 import {
   fetchTicketAutomationConfig,
   getTicketAutomationConfig,
   saveTicketAutomationConfig,
-} from "../../utils/ticketAutomationStorage";
+} from "../../utils/tickets/ticketAutomationStorage";
 import { getAdminNotificationCenterCopy, interpolate } from "./adminNotificationCenterI18n";
 import {
   buildDefaultNotificationEvent,

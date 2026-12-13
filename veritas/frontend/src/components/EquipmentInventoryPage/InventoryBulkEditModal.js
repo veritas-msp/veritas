@@ -1,12 +1,12 @@
 import { useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
-import { bulkUpdateEquipmentInventory } from "../../api/equipment";
+import { bulkUpdateEquipmentInventory } from "../../api/equipment/equipment";
 import { useAppLocale } from "../../hooks/useAppGeneralSettings";
 import { useCommonCopy } from "../../hooks/useCommonCopy";
 import {
   getAlertDurationOptions,
   getEquipmentDetailCopy,
-} from "../EquipementPage/equipmentDetailPageI18n";
+} from "../EquipmentPage/equipmentDetailPageI18n";
 import { getEquipmentInventoryPageCopy } from "./equipmentInventoryPageI18n";
 import styles from "../EnterprisesPage/EnterpriseBulkEditModal.module.css";
 import { CloseIcon } from "../Misc/Icons/AppIcons";

@@ -21,9 +21,9 @@ import {
   getProfilePermissions,
   invalidateProfilePermissions,
   sanitizeGrantedPermissions,
-} from "../../services/permissionService.ts";
-import { ensurePermissionsSchema } from "../../services/ensurePermissionsSchema.js";
-import { isCommunity } from "../../utils/edition.js";
+} from "../../services/auth/permissionService.ts";
+import { ensurePermissionsSchema } from "../../services/schema/ensurePermissionsSchema.js";
+import { isCommunity } from "../../utils/platform/edition.js";
 
 const router = express.Router();
 router.use(verifyJWT);

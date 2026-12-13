@@ -7,8 +7,8 @@ import verifyJWT from "../../middleware/auth.js";
 import { requirePermission } from "../../middleware/permissions.js";
 import { requirePro } from "../../middleware/edition.js";
 import { pool, isDatabaseConfigured } from "../../database/db.js";
-import { decryptSetting } from "../../utils/settingsHelper.js";
-import { isPro } from "../../utils/edition.js";
+import { decryptSetting } from "../../utils/platform/settingsHelper.js";
+import { isPro } from "../../utils/platform/edition.js";
 import {
   DEFAULT_LOGIN_BRANDING,
   LOGIN_BRANDING_LABELS,
@@ -16,7 +16,7 @@ import {
   LOGIN_SIDES,
   buildPublicLoginBranding,
   normalizeLoginBrandingFlat,
-} from "../../utils/loginBranding.js";
+} from "../../utils/platform/loginBranding.js";
 const router = express.Router();
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const LOGIN_BRANDING_UPLOAD_ROOT = path.join(__dirname, "..", "..", "uploads", "login-branding");

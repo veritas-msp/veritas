@@ -7,11 +7,11 @@ import { useAppLocale } from "../../hooks/useAppGeneralSettings";
 import {
   groupNotificationsByPriority,
   groupArchivedNotifications,
-} from "../../utils/notificationGroups";
+} from "../../utils/notifications/notificationGroups";
 import { getNotificationBellCopy, formatNotificationRelativeTime } from "./notificationBellI18n";
 import { interpolate } from "../../i18n/translate";
-import { fetchTicket } from "../../api/tickets";
-import { isSalesTicket } from "../../utils/salesTicketUtils";
+import { fetchTicket } from "../../api/tickets/tickets";
+import { isSalesTicket } from "../../utils/tickets/salesTicketUtils";
 import styles from "./NotificationBell.module.css";
 import { SIDEBAR_FLYOUT_GAP_PX } from "../../utils/sidebarFlyoutPosition";
 function NotificationItem({

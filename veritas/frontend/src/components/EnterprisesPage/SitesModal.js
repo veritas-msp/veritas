@@ -41,7 +41,7 @@ import {
   assignClientSitesOrder,
   siteHasCoordinates,
   siteMatchesQuery,
-} from "../../utils/clientSites";
+} from "../../utils/clients/clientSites";
 import { UiKitField, UiKitInput, UiKitButton } from "../UiKit";
 import { CloudUploadIcon, PlusIcon, RefreshCCWIcon } from "../Misc/Sidebar/lucideAnimated";
 import styles from "./SitesModal.module.css";

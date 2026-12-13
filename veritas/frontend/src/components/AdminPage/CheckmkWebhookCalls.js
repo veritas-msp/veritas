@@ -1,6 +1,6 @@
 import { Fragment, useCallback, useEffect, useState } from "react";
 import { Icon } from "@iconify/react";
-import { fetchCheckmkWebhookSettings } from "../../api/checkmkAssistant";
+import { fetchCheckmkWebhookSettings } from "../../api/supervision/checkmkAssistant";
 import formStyles from "../EnterprisesPage/EnterpriseFormModal.module.css";
 import styles from "./CheckmkLot1.module.css";
 

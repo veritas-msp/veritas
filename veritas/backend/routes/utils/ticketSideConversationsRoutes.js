@@ -9,8 +9,8 @@ import {
   replySideConversation,
   updateSideConversationStatus,
   RECIPIENT_TYPES,
-} from "../../services/ticketSideConversations.js";
-import { ensureTicketSideConversationsSchema } from "../../services/ensureTicketSideConversationsSchema.js";
+} from "../../services/tickets/ticketSideConversations.js";
+import { ensureTicketSideConversationsSchema } from "../../services/schema/ensureTicketSideConversationsSchema.js";
 
 const router = express.Router({ mergeParams: true });
 

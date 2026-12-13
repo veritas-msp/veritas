@@ -4,26 +4,26 @@ import { interpolate } from "../../i18n/translate";
 import {
   getEquipmentPageCopy,
   getEquipmentRemoteAccessLabel,
-} from "../EquipementPage/equipmentPageI18n";
+} from "../EquipmentPage/equipmentPageI18n";
 import {
   EQUIPMENT_REMOTE_ACTION_ICON,
   getRemoteAccessUrl,
   hasRemoteAccessConfigured,
   openRemoteAccess,
   supportsRemoteAccess,
-} from "../EquipementPage/equipmentRemoteAccessUtils";
+} from "../EquipmentPage/equipmentRemoteAccessUtils";
 import {
   getServerRemoteAccessSolutionDef,
   hasServerRemoteAccessConfigured,
   openServerRemoteAccess,
   readServerRemoteAccess,
-} from "../EquipementPage/constants/serverRemoteAccessUtils";
+} from "../EquipmentPage/constants/serverRemoteAccessUtils";
 import {
   getQuickConnectValue,
   hasQuickConnectConfigured,
   isSynologyStorage,
   openQuickConnectUrl,
-} from "../EquipementPage/synologyEquipmentUtils";
+} from "../EquipmentPage/synologyEquipmentUtils";
 import styles from "./TicketDetailPage.module.css";
 
 function canShowServerRemote(equipment) {

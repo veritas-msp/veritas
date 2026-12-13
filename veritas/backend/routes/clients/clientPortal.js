@@ -21,13 +21,13 @@ import {
   submitPortalTicketSatisfaction,
   updatePortalTicketSatisfaction,
   submitPortalResolutionValidation,
-} from "../../services/clientPortalTicketService.js";
+} from "../../services/portal/clientPortalTicketService.js";
 import {
   countPortalVaultFiles,
   getPortalVaultFileRecord,
   listPortalVaultFiles,
   resolveClientFileDiskPath,
-} from "../../services/clientPortalVaultService.js";
+} from "../../services/portal/clientPortalVaultService.js";
 import { repairStoredFilename } from "../../utils/multerFilename.js";
 import {
   buildContentDisposition,
@@ -38,13 +38,13 @@ import {
   listPortalVaultSecrets,
   revealPortalVaultSecret,
   requestPortalVaultSecretRevocation,
-} from "../../services/clientVaultSecretService.js";
-import { normalizePortalTicketRole } from "../../utils/portalTicketRole.js";
+} from "../../services/clients/clientVaultSecretService.js";
+import { normalizePortalTicketRole } from "../../utils/portal/portalTicketRole.js";
 import {
   listPortalSupervisionAlerts,
   summarizePortalAlerts,
-} from "../../utils/clientPortalSupervision.js";
-import { transformClientModulesToFrontend } from "../../utils/transformClientModules.js";
+} from "../../utils/portal/clientPortalSupervision.js";
+import { transformClientModulesToFrontend } from "../../utils/clients/transformClientModules.js";
 import {
   expandCloudServiceRows,
   attachSaveBackupFields,
@@ -52,17 +52,17 @@ import {
   fetchPortalMfaDetails,
   fetchPortalSecureScoreRecommendations,
   snapshotHasRecommendations,
-} from "../../utils/portalCloudServices.js";
+} from "../../utils/portal/portalCloudServices.js";
 import {
   normalizeContactCommunications,
   syncLegacyContactFields,
   validateContactCommunications,
-} from "../../utils/contactCommunications.js";
+} from "../../utils/clients/contactCommunications.js";
 import {
   syncPortalUserFromContact,
   switchPortalCompany,
   listPortalCompaniesForContact,
-} from "../../utils/contactPortal.js";
+} from "../../utils/portal/contactPortal.js";
 import {
   buildSessionPayload,
   isImpersonationPayload,
@@ -70,39 +70,45 @@ import {
   setSessionCookie,
   signSessionToken,
   sessionAuthTime,
-} from "../../utils/authSession.js";
+} from "../../utils/auth/authSession.js";
 import {
   PORTAL_BRANDING_COLUMNS,
   mapPortalBrandingForPortal,
-} from "../../utils/clientPortalBranding.js";
+} from "../../utils/portal/clientPortalBranding.js";
 import {
   contactBelongsToClient,
   hasContactClientLinksTable,
   pickHomeClientId,
-} from "../../services/contactClientLinks.js";
-import { listClientCustomEquipment, listEquipmentFamilies } from "../../utils/equipmentFamilies.js";
+} from "../../services/clients/contactClientLinks.js";
+import {
+  listClientCustomEquipment,
+  listEquipmentFamilies,
+} from "../../utils/equipment/equipmentFamilies.js";
 import {
   getKnowledgeAsset,
   getPortalKnowledgeArticle,
   KNOWLEDGE_ASSETS_DIR,
   listPortalKnowledgeArticles,
   portalCanAccessAsset,
-} from "../../services/knowledgeArticlesService.js";
-import { toggleFavorite, upsertHelpful } from "../../services/knowledgeArticleExtrasService.js";
+} from "../../services/knowledge/knowledgeArticlesService.js";
+import {
+  toggleFavorite,
+  upsertHelpful,
+} from "../../services/knowledge/knowledgeArticleExtrasService.js";
 import {
   addArticleComment,
   deleteArticleComment,
   updateArticleComment,
   upsertArticleRating,
-} from "../../services/knowledgeArticleFeedbackService.js";
+} from "../../services/knowledge/knowledgeArticleFeedbackService.js";
 import { allowAssetEmbedding } from "../../middleware/securityHeaders.js";
-import { listContractModuleOptions } from "../../utils/contractModuleOptions.js";
-import { normalizeVisibilityRules } from "../../services/salesFormConditions.js";
+import { listContractModuleOptions } from "../../utils/clients/contractModuleOptions.js";
+import { normalizeVisibilityRules } from "../../services/tickets/salesFormConditions.js";
 import {
   loadPortalAudienceByFormIds,
   mapFormPortalAudience,
   portalUserCanAccessForm,
-} from "../../services/supportFormAssignments.js";
+} from "../../services/tickets/supportFormAssignments.js";
 const router = express.Router();
 router.use(verifyJWT, requireRole("client"));
 const INFRA_TABLES = [

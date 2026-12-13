@@ -1,4 +1,4 @@
-import { getTicketTypeIcon } from "../../utils/ticketReminderEvent";
+import { getTicketTypeIcon } from "../../utils/tickets/ticketReminderEvent";
 import { mapPlanningEventTypeToUi } from "../AdminPage/planningEventTypeConstants";
 
 export const PLANNING_EVENT_TYPES = [

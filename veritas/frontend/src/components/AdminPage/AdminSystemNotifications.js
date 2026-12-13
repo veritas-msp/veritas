@@ -12,22 +12,22 @@ import { getNotificationEventCopy } from "./notificationEventI18n";
 import {
   sendNotificationEmailPreview,
   uploadNotificationEmailAsset,
-} from "../../api/notificationEmailPreview";
+} from "../../api/notifications/notificationEmailPreview";
 import {
   DEFAULT_IN_APP_SETTINGS,
   normalizeInAppSettings,
-} from "../../utils/inAppNotificationSettings";
+} from "../../utils/notifications/inAppNotificationSettings";
 import {
   normalizeSystemNotificationsWithCatalog,
   renderEmailPreview,
   useSystemNotificationCatalog,
-} from "../../api/emailSettings";
+} from "../../api/notifications/emailSettings";
 import {
   fetchTicketAutomationConfig,
   getTicketAutomationConfig,
   saveTicketAutomationConfig,
-} from "../../utils/ticketAutomationStorage";
-import { renderNotificationTemplate } from "../../utils/notificationEmailPreview";
+} from "../../utils/tickets/ticketAutomationStorage";
+import { renderNotificationTemplate } from "../../utils/notifications/notificationEmailPreview";
 import { getAdminNotificationCenterCopy, interpolate } from "./adminNotificationCenterI18n";
 import { CloseIcon } from "../Misc/Icons/AppIcons";
 import { askTextInEditor } from "../Misc/PromptDialog/askText";

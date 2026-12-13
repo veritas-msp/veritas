@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Icon } from "@iconify/react";
-import { fetchClientModules, saveClientModules } from "../../api/clients";
+import { fetchClientModules, saveClientModules } from "../../api/clients/clients";
 import { UiKitButton } from "../UiKit";
-import { fetchSettings } from "../../api/settings";
+import { fetchSettings } from "../../api/platform/settings";
 import {
   createClientBitdefenderTenant,
   fetchBitdefenderCompanies,
@@ -12,7 +12,7 @@ import {
   syncBitdefenderCompany,
   testBitdefenderCredentials,
   testClientBitdefenderTenant,
-} from "../../api/clientBitdefender";
+} from "../../api/integrations/clientBitdefender";
 import { showError, showSuccess } from "../../utils/toast";
 import { getModalDropdownZIndex } from "../../utils/dropdownPortal";
 import { getIconPath } from "../../utils/assetHelper";
@@ -43,7 +43,7 @@ import {
 } from "./antivirusSolutionUtils";
 import formStyles from "./EnterpriseFormModal.module.css";
 import avStyles from "./AntivirusConfigModal.module.css";
-import pickerStyles from "../EquipementPage/EquipmentAddFlowModal.module.css";
+import pickerStyles from "../EquipmentPage/EquipmentAddFlowModal.module.css";
 import BitdefenderApiGuide from "./integrationGuides/BitdefenderApiGuide";
 import SolutionTenantChoiceModal from "./SolutionTenantChoiceModal";
 const SOLUTION_NAME = "GravityZone BitDefender";

@@ -1,5 +1,5 @@
 import { ONBOARDING_VERSION } from "./onboardingContent";
-import { updateGeneralSettings } from "../../api/generalSettings";
+import { updateGeneralSettings } from "../../api/platform/generalSettings";
 
 /** Instance-scoped key (once per deployment / browser). */
 function getOnboardingStorageKey() {

@@ -9,7 +9,7 @@ import {
   getClientUnifiGlobalStatus,
   getClientUnifiLink,
   saveClientUnifiLink,
-} from "../../api/unifi";
+} from "../../api/integrations/unifi";
 import { showError, showSuccess } from "../../utils/toast";
 import { useAppLocale } from "../../hooks/useAppGeneralSettings";
 import formStyles from "./EnterpriseFormModal.module.css";

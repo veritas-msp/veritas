@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { Icon } from "@iconify/react";
-import { buildOsmEmbedUrl } from "../../utils/clientSites";
+import { buildOsmEmbedUrl } from "../../utils/clients/clientSites";
 import { useAppLocale } from "../../hooks/useAppGeneralSettings";
 import { interpolate } from "../../i18n/translate";
 import { getSitesModalCopy } from "./sitesModalI18n";

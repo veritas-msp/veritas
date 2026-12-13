@@ -2,32 +2,32 @@ import { useMemo } from "react";
 import { Icon } from "@iconify/react";
 import { toast } from "react-toastify";
 import { interpolate } from "../../i18n/translate";
-import EmbeddedEquipmentActionsMenu from "../EquipementPage/EmbeddedEquipmentActionsMenu";
+import EmbeddedEquipmentActionsMenu from "../EquipmentPage/EmbeddedEquipmentActionsMenu";
 import {
   getEquipmentPageCopy,
   getEquipmentRemoteAccessLabel,
-} from "../EquipementPage/equipmentPageI18n";
+} from "../EquipmentPage/equipmentPageI18n";
 import {
   supportsRemoteAccess,
   hasRemoteAccessConfigured,
   getRemoteAccessUrl,
   openRemoteAccess,
   EQUIPMENT_REMOTE_ACTION_ICON,
-} from "../EquipementPage/equipmentRemoteAccessUtils";
+} from "../EquipmentPage/equipmentRemoteAccessUtils";
 import {
   getServerRemoteAccessActionIcon,
   getServerRemoteAccessSolutionDef,
   hasServerRemoteAccessConfigured,
   openServerRemoteAccess,
   readServerRemoteAccess,
-} from "../EquipementPage/constants/serverRemoteAccessUtils";
+} from "../EquipmentPage/constants/serverRemoteAccessUtils";
 import {
   isSynologyStorage,
   hasQuickConnectConfigured,
   getQuickConnectValue,
   openQuickConnectUrl,
-} from "../EquipementPage/synologyEquipmentUtils";
-import eq from "../EquipementPage/EquipmentPage.module.css";
+} from "../EquipmentPage/synologyEquipmentUtils";
+import eq from "../EquipmentPage/EquipmentPage.module.css";
 
 function canShowServerRemoteButton(equipment) {
   const type = String(equipment?.type || "").toLowerCase();

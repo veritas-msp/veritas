@@ -8,7 +8,7 @@ import {
   renameNotificationSound,
   saveNotificationSoundUsages,
   uploadNotificationSound,
-} from "../../api/notificationSounds";
+} from "../../api/notifications/notificationSounds";
 import { useAppLocale } from "../../hooks/useAppGeneralSettings";
 import {
   BUILTIN_SOUNDS,
@@ -17,13 +17,13 @@ import {
   SOUND_NONE,
   SOUND_USAGE_KEYS,
   previewSound,
-} from "../../utils/notificationSoundPlayer";
+} from "../../utils/notifications/notificationSoundPlayer";
 import {
   ALERT_ANIMATIONS,
   DEFAULT_ALERT_ANIMATION,
   alertAnimationClass,
   normalizeAlertAnimation,
-} from "../EquipementPage/alertPopupAnimations";
+} from "../EquipmentPage/alertPopupAnimations";
 import AdminPlatformShell from "./AdminPlatformShell";
 import SettingsSection from "./AdminGeneralSettingsSection";
 import { Btn, BtnIcon, ConfirmModal, Select } from "./AdminUi";

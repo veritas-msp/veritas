@@ -1,15 +1,15 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "react-toastify";
 import { getAllCampaigns, createClientCampaign, updateClientCampaign } from "../../api/campaigns";
-import { fetchClientsList } from "../../api/clients";
+import { fetchClientsList } from "../../api/clients/clients";
 import { useAppLocale } from "../../hooks/useAppGeneralSettings";
 import { useVeritasEdition } from "../../hooks/useVeritasEdition";
 import { createTrackedAbortController } from "../../utils/pageLoadAbort";
-import CampaignsMspDashboard from "../CybersecuritePage/CampaignsMspDashboard";
-import CampaignFormModal from "../CybersecuritePage/CampaignFormModal";
-import { getCybersecuritePageCopy } from "../CybersecuritePage/cybersecuritePageI18n";
+import CampaignsMspDashboard from "../CybersecurityPage/CampaignsMspDashboard";
+import CampaignFormModal from "../CybersecurityPage/CampaignFormModal";
+import { getCybersecuritePageCopy } from "../CybersecurityPage/cybersecuritePageI18n";
 import ProFeaturePromoModal from "../Misc/ProFeature/ProFeaturePromoModal";
-import styles from "../CybersecuritePage/CybersecuritePage.module.css";
+import styles from "../CybersecurityPage/CybersecuritePage.module.css";
 import layout from "../EnterprisesPage/EnterprisesPage.module.css";
 import {
   invalidateCampaignsPageCache,

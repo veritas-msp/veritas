@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import API_BASE_URL from "../../config";
-import { fetchUsers } from "../../api/users";
-import { fetchTeams } from "../../api/teams";
+import { fetchUsers } from "../../api/platform/users";
+import { fetchTeams } from "../../api/platform/teams";
 import AdminPlatformShell from "./AdminPlatformShell";
 import SalesFormsAdmin from "./SalesFormsAdmin";
 import SalesCategoriesAdmin from "./SalesCategoriesAdmin";

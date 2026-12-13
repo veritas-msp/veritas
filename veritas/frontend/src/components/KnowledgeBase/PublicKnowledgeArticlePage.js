@@ -6,7 +6,7 @@ import {
   fetchPublicKnowledgeEmojis,
   resolveKnowledgeEmojiUrl,
   resolveKnowledgeHtml,
-} from "../../api/knowledgeBase";
+} from "../../api/knowledge/knowledgeBase";
 import { useAppLocale } from "../../hooks/useAppGeneralSettings";
 import { sanitizeHtml } from "../../utils/sanitizeHtml";
 import { extractHeadings, withHeadingIds } from "./knowledgeArticleHelpers";

@@ -25,7 +25,7 @@ import {
 import {
   MAIL_CRITERION_FIELD_ICONS,
   normalizeExclusionFilterRoot,
-} from "../../utils/mailIngestionRules";
+} from "../../utils/tickets/mailIngestionRules";
 import {
   addGroupToGroup,
   addRuleToGroup,
@@ -39,7 +39,7 @@ import {
   removeNodeFromTree,
   setNodeConnector,
   updateNodeInTree,
-} from "../../utils/ticketViewFilterTree";
+} from "../../utils/tickets/ticketViewFilterTree";
 import TicketViewFilterBuilder from "../TicketPage/TicketViewFilterBuilder";
 import layout from "../EnterprisesPage/EnterpriseFormModal.module.css";
 import macroModalStyles from "./MacroFormModal.module.css";

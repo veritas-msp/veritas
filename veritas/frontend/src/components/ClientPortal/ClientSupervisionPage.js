@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link, useOutletContext } from "react-router-dom";
 import { Icon } from "@iconify/react";
-import { fetchPortalSupervision } from "../../api/clientPortalTickets";
+import { fetchPortalSupervision } from "../../api/portal/clientPortalTickets";
 import { useAppLocale } from "../../hooks/useAppGeneralSettings";
 import { interpolate } from "../../i18n/translate";
 import { UiKitButton } from "../UiKit";

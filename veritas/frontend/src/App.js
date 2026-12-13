@@ -9,7 +9,7 @@ import "./styles/common/toastifyOverrides.css";
 import { AuthProvider } from "./contexts/AuthContext";
 import { PermissionsProvider } from "./contexts/PermissionsContext";
 import { ThemeProvider } from "./components/ThemeProvider";
-import { getMaintenanceStatus } from "./api/maintenance";
+import { getMaintenanceStatus } from "./api/platform/maintenance";
 import AuthPage from "./components/Authentication/AuthPage";
 import ProtectedRoute from "./components/ProtectedRoute";
 import SetupGate from "./components/Setup/SetupGate";

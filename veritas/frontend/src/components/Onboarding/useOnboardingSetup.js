@@ -1,13 +1,13 @@
 import { useCallback, useEffect, useState } from "react";
-import { fetchGeneralSettings, updateGeneralSettings } from "../../api/generalSettings";
-import { fetchSlaSettings, updateSlaSettings } from "../../api/slaSettings";
+import { fetchGeneralSettings, updateGeneralSettings } from "../../api/platform/generalSettings";
+import { fetchSlaSettings, updateSlaSettings } from "../../api/tickets/slaSettings";
 import { showError } from "../../utils/toast";
 import {
   ONBOARDING_SETUP_EMPTY,
   buildOnboardingSetupDraft,
   cloneWeekSchedule,
 } from "./onboardingSetupShared";
-import { DEFAULT_SLA_SETTINGS } from "../../utils/slaSettingsUtils";
+import { DEFAULT_SLA_SETTINGS } from "../../utils/tickets/slaSettingsUtils";
 async function loadOnboardingSetupData() {
   const [generalResult, slaResult] = await Promise.allSettled([
     fetchGeneralSettings(),

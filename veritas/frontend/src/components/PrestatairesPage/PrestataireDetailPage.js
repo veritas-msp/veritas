@@ -8,15 +8,15 @@ import {
   deletePrestataire,
   getPrestataireLogs,
   purgePrestataireLogs,
-} from "../../api/prestataires";
+} from "../../api/clients/prestataires";
 import ActivityJournalPanel from "../shared/ActivityJournalPanel/ActivityJournalPanel";
-import { fetchClientsList } from "../../api/clients";
+import { fetchClientsList } from "../../api/clients/clients";
 import styles from "../EnterprisesPage/EnterpriseDetailPage.module.css";
-import equipStyles from "../EquipementPage/EquipmentPage.module.css";
+import equipStyles from "../EquipmentPage/EquipmentPage.module.css";
 import localStyles from "./PrestataireDetailPage.module.css";
 import { InfoAsideToggle, useInfoAside } from "../EnterprisesPage/InfoAside";
 import StatusDot from "../shared/StatusDot/StatusDot";
-import { getClientNumber, getClientNameWithoutCode } from "../../utils/clientDisplay";
+import { getClientNumber, getClientNameWithoutCode } from "../../utils/clients/clientDisplay";
 import PrestataireFormModal from "./PrestataireFormModal";
 import {
   EnterpriseOverviewTabButton,
@@ -37,8 +37,8 @@ import {
   interpolate,
 } from "./prestataireDetailI18n";
 import { getTicketStatusLabel } from "../EnterprisesPage/enterpriseDetailI18n";
-import { formatRelativeFrench } from "../EquipementPage/checkmkMonitoringUtils";
-import { isSalesTicket } from "../../utils/salesTicketUtils";
+import { formatRelativeFrench } from "../EquipmentPage/checkmkMonitoringUtils";
+import { isSalesTicket } from "../../utils/tickets/salesTicketUtils";
 import { createTrackedAbortController } from "../../utils/pageLoadAbort";
 import {
   DETAIL_CACHE_NS,

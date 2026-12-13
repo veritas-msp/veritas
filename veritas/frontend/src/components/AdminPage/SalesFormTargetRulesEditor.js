@@ -7,11 +7,11 @@ import {
   getSalesFormTemplateVariables,
   insertTemplateToken,
   prettifySalesFormTemplate,
-} from "../../utils/salesFormTicketTemplates";
+} from "../../utils/tickets/salesFormTicketTemplates";
 import {
   OPTION_BASED_FIELD_TYPES,
   buildConditionFieldOptions,
-} from "../../utils/salesFormFieldTypes";
+} from "../../utils/tickets/salesFormFieldTypes";
 import { useAppLocale } from "../../hooks/useAppGeneralSettings";
 
 const TARGET_TABS = [

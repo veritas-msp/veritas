@@ -19,8 +19,8 @@ import {
   deleteClientOffice365Credentials,
   listClientOffice365Credentials,
   unwrapOffice365CredentialsList,
-} from "../../api/clientOffice365";
-import { fetchClientModules, updateClient } from "../../api/clients";
+} from "../../api/integrations/clientOffice365";
+import { fetchClientModules, updateClient } from "../../api/clients/clients";
 import { useAppLocale } from "../../hooks/useAppGeneralSettings";
 import { getEnterpriseConfigModalsCopy } from "../EnterprisesPage/enterpriseConfigModalsI18n";
 import { interpolate } from "../../i18n/translate";

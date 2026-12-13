@@ -19,10 +19,10 @@ import {
   refundTicketSupportCredits,
   uploadTicketTaskAttachments,
   deleteTicketAttachment,
-} from "../../api/tickets";
-import { fetchClientsList, fetchContactsList } from "../../api/clients";
-import { fetchActiveUsers } from "../../api/users";
-import { fetchTeamsForPlanning } from "../../api/teams";
+} from "../../api/tickets/tickets";
+import { fetchClientsList, fetchContactsList } from "../../api/clients/clients";
+import { fetchActiveUsers } from "../../api/platform/users";
+import { fetchTeamsForPlanning } from "../../api/platform/teams";
 import { useAppLocale } from "../../hooks/useAppGeneralSettings";
 import { usePermissions } from "../../contexts/PermissionsContext";
 import { useAuthContext } from "../../contexts/AuthContext";
@@ -35,15 +35,15 @@ import {
   buildSalesFormFieldTypeMap,
   enrichSalesFormLinkedEntries,
   computeSalesTaskStats,
-} from "../../utils/salesTicketUtils";
-import { fetchSlaSettings } from "../../api/slaSettings";
-import { normalizeSlaSettings } from "../../utils/slaSettingsUtils";
-import { getStandardWorkdayHours } from "../../utils/slaWorkweekUtils";
-import { setCachedSlaSettings } from "../../utils/slaSettingsCache";
+} from "../../utils/tickets/salesTicketUtils";
+import { fetchSlaSettings } from "../../api/tickets/slaSettings";
+import { normalizeSlaSettings } from "../../utils/tickets/slaSettingsUtils";
+import { getStandardWorkdayHours } from "../../utils/tickets/slaWorkweekUtils";
+import { setCachedSlaSettings } from "../../utils/tickets/slaSettingsCache";
 import {
   reconcileSalesTaskPlanningEvent,
   deleteSalesTaskPlanningEvents,
-} from "../../utils/salesTaskPlanningEvent";
+} from "../../utils/tickets/salesTaskPlanningEvent";
 import { interpolate } from "../../i18n/translate";
 import SmartTooltip from "../SmartTooltip";
 import { getTicketDetailCopy } from "./ticketDetailPageI18n";
@@ -67,19 +67,19 @@ import SalesFormFieldsRenderer, {
   filterVisibleFields,
   validateDynamicFields,
 } from "./SalesFormFieldsRenderer";
-import { isFileField, isLayoutField } from "../../utils/salesFormFieldTypes";
+import { isFileField, isLayoutField } from "../../utils/tickets/salesFormFieldTypes";
 import td from "./TicketDetailPage.module.css";
 import fs from "./TicketCreatePage.module.css";
 import heroStyles from "../EnterprisesPage/EnterpriseDetailPage.module.css";
 import styles from "./TicketSalesDetailPage.module.css";
 import TicketDetailPageSkeleton from "./TicketDetailPageSkeleton";
 import SalesTaskReportCapture from "./SalesTaskReportCapture";
-import { fetchReportBranding } from "../../api/reportBranding";
-import { exportTaskReportPdfFromElement } from "../RapportPage/exportBrandedReportPdfFromElement";
+import { fetchReportBranding } from "../../api/reporting/reportBranding";
+import { exportTaskReportPdfFromElement } from "../ReportsPage/exportBrandedReportPdfFromElement";
 import {
   buildSalesTaskReportModel,
   downloadSalesTasksCsv,
-} from "../../utils/salesTaskReportExport";
+} from "../../utils/tickets/salesTaskReportExport";
 import { usePlanningEventTypes } from "../PlanningPage/usePlanningEventTypes";
 import { getPlanningEventFormCopy } from "../PlanningPage/planningEventFormI18n";
 import { AddIcon, CloseIcon } from "../Misc/Icons/AppIcons";

@@ -6,13 +6,13 @@ import { useForceLightTheme } from "../../hooks/useForceLightTheme";
 import { useAppLocale } from "../../hooks/useAppGeneralSettings";
 import MaintenanceBanner from "../Misc/MaintenanceBanner/MaintenanceBanner";
 import SystemOutagePage from "./SystemOutagePage";
-import { getMaintenanceStatus } from "../../api/maintenance";
-import { getSetupStatus } from "../../api/setup";
+import { getMaintenanceStatus } from "../../api/platform/maintenance";
+import { getSetupStatus } from "../../api/platform/setup";
 import { showSuccess, showError } from "../../utils/toast";
 import { interpolate } from "../../i18n/translate";
 import { getAuthCopy } from "./authI18n";
 import API_BASE_URL from "../../config";
-import { fetchLoginBranding } from "../../api/loginBranding";
+import { fetchLoginBranding } from "../../api/platform/loginBranding";
 import {
   buildLoginBrandingStyleVars,
   buildLoginRightPanelStyle,
@@ -20,7 +20,7 @@ import {
   mergeBrandingWithAuthCopy,
   canvasElementStyle,
   normalizeCanvasPositions,
-} from "../../utils/loginBrandingUtils";
+} from "../../utils/auth/loginBrandingUtils";
 import { sanitizeLoginBrandingHtml } from "../../utils/sanitizeHtml";
 import AppVersion from "../Misc/AppVersion";
 import EditionBadge from "../Misc/EditionBadge";

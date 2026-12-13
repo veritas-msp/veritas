@@ -11,16 +11,16 @@ import {
   removeContactMembership,
   fetchContactLogs,
   purgeContactLogs,
-} from "../../api/clients";
+} from "../../api/clients/clients";
 import ActivityJournalPanel from "../shared/ActivityJournalPanel/ActivityJournalPanel";
-import { fetchTickets } from "../../api/tickets";
+import { fetchTickets } from "../../api/tickets/tickets";
 import styles from "../EnterprisesPage/EnterpriseDetailPage.module.css";
 import contactStyles from "./ContactDetailPage.module.css";
 import { InfoAsideToggle, useInfoAside } from "../EnterprisesPage/InfoAside";
-import equipStyles from "../EquipementPage/EquipmentPage.module.css";
+import equipStyles from "../EquipmentPage/EquipmentPage.module.css";
 import StatusDot from "../shared/StatusDot/StatusDot";
 import { useEntitySubscription } from "../../hooks/useEntitySubscription";
-import { getContactSexeIcon, normalizeContactSexe } from "../../utils/contactSexe";
+import { getContactSexeIcon, normalizeContactSexe } from "../../utils/clients/contactSexe";
 import API_BASE_URL from "../../config";
 import ContactPortalSection from "./ContactPortalSection";
 import VaultSecretsPanel from "../EnterprisesPage/VaultSecretsPanel";
@@ -41,8 +41,8 @@ import {
   useFinderNavIndicator,
 } from "../UiKit";
 import { formatTableDate } from "../../utils/tableDateFormat";
-import { getTicketSlaDisplay } from "../../utils/ticketSlaUtils";
-import { formatRelativeFrench } from "../EquipementPage/checkmkMonitoringUtils";
+import { getTicketSlaDisplay } from "../../utils/tickets/ticketSlaUtils";
+import { formatRelativeFrench } from "../EquipmentPage/checkmkMonitoringUtils";
 import { useVeritasEdition } from "../../hooks/useVeritasEdition";
 import { usePermissions } from "../../contexts/PermissionsContext";
 import { useAppLocale } from "../../hooks/useAppGeneralSettings";
@@ -56,13 +56,13 @@ import { getTicketStatusLabel } from "../EnterprisesPage/enterpriseDetailI18n";
 import { getContactSexeLabelLocalized } from "./contactFormModalI18n";
 import ProFeatureLock from "../Misc/ProFeature/ProFeatureLock";
 import ProFeatureBadge from "../Misc/ProFeature/ProFeatureBadge";
-import { isSalesTicket } from "../../utils/salesTicketUtils";
+import { isSalesTicket } from "../../utils/tickets/salesTicketUtils";
 import ProFeaturePromoModal from "../Misc/ProFeature/ProFeaturePromoModal";
 import { setProFeaturePromoHandler } from "../Misc/ProFeature/proFeatureUtils";
 import {
   normalizeContactCommunications,
   sortCommunicationsByType,
-} from "../../utils/contactCommunications";
+} from "../../utils/clients/contactCommunications";
 import PageGuideTour from "../PageGuide/PageGuideTour";
 import { getContactDetailGuideSteps } from "../PageGuide/contactDetailGuideSteps";
 import { useRegisterPageGuide } from "../../hooks/useRegisterPageGuide";
@@ -81,9 +81,9 @@ import {
   writeContactDetailUi,
   writeContactDetailUiScroll,
   flushContactDetailUiScroll,
-} from "../../utils/contactDetailUiState";
+} from "../../utils/clients/contactDetailUiState";
 import CrmDetailPageSkeleton from "../EnterprisesPage/CrmDetailPageSkeleton";
-import { getSiteDisplayName, normalizeClientSites } from "../../utils/clientSites";
+import { getSiteDisplayName, normalizeClientSites } from "../../utils/clients/clientSites";
 import { AddIcon, ChevronLeftIcon, ChevronRightIcon, CloseIcon } from "../Misc/Icons/AppIcons";
 
 function resolveInitialContactCache(contactId, contactData) {

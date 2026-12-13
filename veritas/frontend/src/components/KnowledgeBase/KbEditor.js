@@ -19,7 +19,7 @@ import { ySyncPluginKey } from "y-prosemirror";
 import { Icon } from "@iconify/react";
 import { toast } from "react-toastify";
 import { interpolate } from "../../i18n/translate";
-import { resolveKnowledgeAssetUrl, uploadKnowledgeAsset } from "../../api/knowledgeBase";
+import { resolveKnowledgeAssetUrl, uploadKnowledgeAsset } from "../../api/knowledge/knowledgeBase";
 import { KNOWLEDGE_EDITOR_NODES, toVideoEmbedSrc } from "./knowledgeEditorNodes";
 import { CommentMark, KbImage, KbShortcuts } from "./kbEditorExtensions";
 import { KbIcon, displayTitle } from "./kbUtils";

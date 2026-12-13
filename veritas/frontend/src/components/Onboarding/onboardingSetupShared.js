@@ -1,4 +1,7 @@
-import { DEFAULT_SLA_SETTINGS, createDefaultWeekSchedule } from "../../utils/slaSettingsUtils";
+import {
+  DEFAULT_SLA_SETTINGS,
+  createDefaultWeekSchedule,
+} from "../../utils/tickets/slaSettingsUtils";
 export const ONBOARDING_SETUP_EMPTY = {
   app_organization_name: "",
   app_support_email: "",

@@ -2,11 +2,11 @@ import express from "express";
 import fetch from "node-fetch";
 import nodemailer from "nodemailer";
 import { veritasTemplate } from "./mailer.js";
-import { getEmailAppearance } from "../../utils/emailAppearance.js";
+import { getEmailAppearance } from "../../utils/mail/emailAppearance.js";
 import { pool } from "../../database/db.js";
-import { getSettingsMap, restoreMaskedSecrets } from "../../utils/settingsHelper.js";
-import { unmaskSecretValue } from "../../utils/settingsSecrets.js";
-import { getAppVersion, APP_NAME } from "../../utils/version.js";
+import { getSettingsMap, restoreMaskedSecrets } from "../../utils/platform/settingsHelper.js";
+import { unmaskSecretValue } from "../../utils/auth/settingsSecrets.js";
+import { getAppVersion, APP_NAME } from "../../utils/platform/version.js";
 import { requireSetupOrAdmin } from "../../middleware/setupGuard.js";
 import {
   applyDatabaseConfiguration,
@@ -14,8 +14,8 @@ import {
   loadCurrentDatabaseSettings,
   normalizeDatabaseConfig,
   resolveDatabaseCredentials,
-} from "../../utils/databaseConfigStore.js";
-import { verifyVeritasConformance } from "../../utils/verifyVeritasDatabase.js";
+} from "../../utils/schema/databaseConfigStore.js";
+import { verifyVeritasConformance } from "../../utils/schema/verifyVeritasDatabase.js";
 const router = express.Router();
 router.get("/status", (req, res) => {
   if (process.env.NODE_ENV === "production") {

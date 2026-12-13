@@ -1,6 +1,6 @@
 import EquipmentSectionNavIcon, {
   useSectionIconHover,
-} from "../../EquipementPage/EquipmentSectionNavIcon";
+} from "../../EquipmentPage/EquipmentSectionNavIcon";
 
 /** Bouton de section pour nav Finder des modales (Planning, Campagnes…). */
 export default function UiKitModalNavSectionButton({

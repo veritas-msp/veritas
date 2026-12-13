@@ -6,7 +6,7 @@ import {
   parsePerfData,
   pickAlertGraphMetrics,
   pickFocusMetric,
-} from "../../../utils/checkmkPerfData.js";
+} from "../../../utils/integrations/checkmkPerfData.js";
 import { getCheckMKSettings, checkmkFetch } from "./utils.js";
 
 const router = express.Router();

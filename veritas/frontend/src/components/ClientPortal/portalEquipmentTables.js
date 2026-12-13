@@ -1,10 +1,10 @@
-import { getEquipmentColumnLabel } from "../EquipementPage/equipmentPageI18n";
+import { getEquipmentColumnLabel } from "../EquipmentPage/equipmentPageI18n";
 import {
   getDefaultCsvExportKeys,
   getCsvExportFieldLabel,
   getCsvExportKeysForType,
   CSV_EXPORT_EXCLUDED_KEYS,
-} from "../EquipementPage/equipmentCsvExportFields";
+} from "../EquipmentPage/equipmentCsvExportFields";
 
 const PORTAL_TYPE_TO_EXPORT = {
   workstations: "Ordinateurs",

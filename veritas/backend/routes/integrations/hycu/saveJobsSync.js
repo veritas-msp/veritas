@@ -2,7 +2,7 @@ import express from "express";
 import { pool } from "../../../database/db.js";
 import verifyJWT from "../../../middleware/auth.js";
 import { authenticateHycu, fetchHycuJobDetail, getHycuSettingsFromStore } from "./utils.js";
-import { isHycuIntegrationEnabled } from "../../../utils/hycuIntegrationStatus.js";
+import { isHycuIntegrationEnabled } from "../../../utils/integrations/hycuIntegrationStatus.js";
 
 const router = express.Router();
 const SAVE_TABLE = "v_b_clients_m_save";

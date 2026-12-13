@@ -35,9 +35,9 @@ import {
   fetchTicketViewCounts,
   updateTicketView,
   fetchTicketTableColumns,
-} from "../../api/tickets";
-import { fetchUsers } from "../../api/users";
-import { fetchClientsList, fetchContactsList } from "../../api/clients";
+} from "../../api/tickets/tickets";
+import { fetchUsers } from "../../api/platform/users";
+import { fetchClientsList, fetchContactsList } from "../../api/clients/clients";
 import { useAuthContext } from "../../contexts/AuthContext";
 import { usePermissions } from "../../contexts/PermissionsContext";
 import TicketBulkActionModal from "./TicketBulkActionModal";
@@ -50,20 +50,20 @@ import {
   applyBuiltinViewOverrides,
   DEFAULT_TICKET_VIEW_ID,
   canUserEditTicketView,
-} from "../../utils/ticketViewConstants";
-import { usePersistedTicketViewId } from "../../utils/ticketLastViewStorage";
+} from "../../utils/tickets/ticketViewConstants";
+import { usePersistedTicketViewId } from "../../utils/tickets/ticketLastViewStorage";
 import {
   DEFAULT_TICKET_SALES_TABLE_COLUMNS,
   TICKET_TABLE_COLUMN_SORT_KEYS,
   filterColumnsForEdition,
-} from "../../utils/ticketTableColumns";
+} from "../../utils/tickets/ticketTableColumns";
 import { useAppLocale } from "../../hooks/useAppGeneralSettings";
 import { useCommonCopy } from "../../hooks/useCommonCopy";
 import { formatSalesBulkLabel, getTicketSalesPageCopy, interpolate } from "./ticketSalesPageI18n";
 import { getTicketPageCopy } from "./ticketPageI18n";
 import { formatTicketCategoryDisplay } from "./ticketCategoryDisplay";
 import ContextMenu from "../Misc/ContextMenu/ContextMenu";
-import mspStyles from "../CybersecuritePage/CybersecuritePage.module.css";
+import mspStyles from "../CybersecurityPage/CybersecuritePage.module.css";
 import { createTrackedAbortController } from "../../utils/pageLoadAbort";
 import { buildAgentPath } from "../../navigation/agentRoutes";
 import { cycleSortState } from "../Misc/SortableHeader/cycleSortState";
@@ -81,7 +81,7 @@ import ActivityStatusSegmented from "../shared/ActivityStatusSegmented/ActivityS
 import useResizableTableColumns from "../../hooks/useResizableTableColumns";
 import ResizableTableHeaderCell from "./ResizableTableHeaderCell";
 import { AddIcon, ChevronLeftIcon, ChevronRightIcon } from "../Misc/Icons/AppIcons";
-import { saveTicketNavList } from "../../utils/ticketNavList";
+import { saveTicketNavList } from "../../utils/tickets/ticketNavList";
 
 /** Forme des cellules skeleton, calquée sur le rendu réel de chaque colonne. */
 const SALES_SKELETON_CELL_KINDS = Object.freeze({

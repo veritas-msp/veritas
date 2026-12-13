@@ -10,7 +10,7 @@ import {
   fetchSystemFamilyExtensions,
   updateEquipmentFamily,
   updateSystemFamilyExtensions,
-} from "../../api/equipmentFamilies";
+} from "../../api/equipment/equipmentFamilies";
 import EquipmentFamilyFormModal from "./EquipmentFamilyFormModal";
 import {
   buildDefaultEquipmentFamilyDraft,
@@ -18,7 +18,7 @@ import {
   getDefaultEquipmentFamilies,
   uniqueEquipmentFieldKeys,
 } from "./equipmentFamilyConstants";
-import { normalizeEquipmentFieldOptions } from "../../utils/equipmentFamilyFieldUtils";
+import { normalizeEquipmentFieldOptions } from "../../utils/equipment/equipmentFamilyFieldUtils";
 import { getDefaultHoneycombSlot } from "../EnterprisesPage/infraHoneycombLayout";
 import { Btn, ConfirmModal, Switch, Table, Toolbar } from "./AdminUi";
 import AdminPlatformShell from "./AdminPlatformShell";

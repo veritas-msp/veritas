@@ -4,12 +4,12 @@ import { Icon as IconifyIcon } from "@iconify/react";
 import styles from "./Serveurs.module.css";
 import commonStyles from "./ModuleCommon.module.css";
 import API_BASE_URL from "../../../config";
-import { getCheckMKReportPeriodData } from "../../../api/checkmkReportPeriod";
+import { getCheckMKReportPeriodData } from "../../../api/supervision/checkmkReportPeriod";
 import { toast } from "react-toastify";
 import { scoreToLetter, scoreToColor, letterToScore } from "../../../utils/gradeUtils";
 import LetterScale from "../common/LetterScale";
 import CheckMKMappingModal from "../../AdminPage/MonitoringClientSkeleton/ClientSteps/CheckMKMappingModal";
-import { SERVER_ROLE_OPTIONS } from "../../EquipementPage/constants/serverRoleOptions";
+import { SERVER_ROLE_OPTIONS } from "../../EquipmentPage/constants/serverRoleOptions";
 import {
   AlertCircleIcon,
   CubeIcon,

@@ -1,5 +1,5 @@
 import { Icon } from "@iconify/react";
-import { getTicketDescriptionPreview } from "../../utils/incomingEmailContent";
+import { getTicketDescriptionPreview } from "../../utils/tickets/incomingEmailContent";
 import styles from "./TicketPage.module.css";
 
 export function buildTicketSubjectTooltip(ticket, labels, copy) {

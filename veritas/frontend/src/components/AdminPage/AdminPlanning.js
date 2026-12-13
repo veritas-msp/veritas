@@ -7,7 +7,7 @@ import {
   fetchPlanningEventTypes,
   resetPlanningEventTypes,
   updatePlanningEventType,
-} from "../../api/planningEventTypes";
+} from "../../api/planning/planningEventTypes";
 import { useAdminCommonCopy } from "../../hooks/useAdminCopy";
 import { useAppLocale } from "../../hooks/useAppGeneralSettings";
 import { interpolate } from "../../i18n/translate";

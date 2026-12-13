@@ -8,8 +8,8 @@ import {
   fetchPortalCompanies,
   fetchPortalDashboard,
   switchPortalCompany,
-} from "../../api/clientPortalTickets";
-import { stopPortalImpersonation } from "../../api/contactPortal";
+} from "../../api/portal/clientPortalTickets";
+import { stopPortalImpersonation } from "../../api/portal/contactPortal";
 import { showError } from "../../utils/toast";
 import ClientPortalSidebar from "./ClientPortalSidebar";
 import { getClientPortalCopy } from "./clientPortalI18n";

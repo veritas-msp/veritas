@@ -7,8 +7,8 @@ import {
   deleteArchivedAgentVaultSecret,
   listAgentVaultSecrets,
   revokeAgentVaultSecret,
-} from "../../services/clientVaultSecretService.js";
-import { notifyVaultAccessShared } from "../../services/systemNotificationService.js";
+} from "../../services/clients/clientVaultSecretService.js";
+import { notifyVaultAccessShared } from "../../services/notifications/systemNotificationService.js";
 const router = express.Router();
 function requireAgent(req, res, next) {
   const role = String(req.user?.role || "").toLowerCase();

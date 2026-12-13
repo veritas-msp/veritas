@@ -8,33 +8,33 @@ import {
   getSetupStatus,
   markSetupComplete,
   persistSetupCompletion,
-} from "../../utils/setupState.js";
-import { writeEnvFile, writeFrontendEnvFile } from "../../utils/envFile.js";
-import { getEdition } from "../../utils/edition.js";
+} from "../../utils/platform/setupState.js";
+import { writeEnvFile, writeFrontendEnvFile } from "../../utils/platform/envFile.js";
+import { getEdition } from "../../utils/platform/edition.js";
 import {
   getMigrationProgress,
   runNextPendingMigration,
   runPendingMigrations,
-} from "../../utils/runMigrations.js";
+} from "../../utils/schema/runMigrations.js";
 import { requireSetupBeforeAccounts, requireSetupIncomplete } from "../../middleware/setupGuard.js";
 import { setupRateLimit, setupMigrateRateLimit } from "../../middleware/rateLimit.js";
 import { reconfigureBootstrapPool } from "../../database/db.js";
 import { pool } from "../../database/db.js";
-import { runPostSetupSchemaMigrations } from "../../services/runPostSetupSchemaMigrations.js";
+import { runPostSetupSchemaMigrations } from "../../services/schema/runPostSetupSchemaMigrations.js";
 import {
   buildDatabaseUrl,
   parseDatabaseUrl,
   saveDatabaseSettings,
-} from "../../utils/databaseConfigStore.js";
-import { validateStrongPassword } from "../../utils/passwordPolicy.js";
+} from "../../utils/schema/databaseConfigStore.js";
+import { validateStrongPassword } from "../../utils/auth/passwordPolicy.js";
 import { verifyToken } from "../../middleware/auth.js";
-import { signSessionToken } from "../../utils/authSession.js";
+import { signSessionToken } from "../../utils/auth/authSession.js";
 import {
   generateMfaSecret,
   buildOtpAuthUrl,
   generateQrDataUrl,
   verifyTotp,
-} from "../../utils/mfa.js";
+} from "../../utils/auth/mfa.js";
 const router = express.Router();
 router.use((req, res, next) => {
   const isMigrate = req.path === "/migrate" || req.path.startsWith("/migrations/");

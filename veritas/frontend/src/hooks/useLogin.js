@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { showError } from "../utils/toast";
 import API_BASE_URL from "../config";
-import { validateMfaLogin } from "../api/mfa";
+import { validateMfaLogin } from "../api/platform/mfa";
 import { useAppLocale } from "../contexts/AppGeneralSettingsContext";
 import { getAuthCopy } from "../components/Authentication/authI18n";
 

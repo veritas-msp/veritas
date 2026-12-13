@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import {
   mapPortalBrandingForPortal,
   normalizePortalBrandingInput,
-} from "../utils/clientPortalBranding.js";
+} from "../utils/portal/clientPortalBranding.js";
 
 const codeOf = (fn: () => unknown) => {
   try {

@@ -6,7 +6,7 @@ import { body, param, query, validationResult } from "express-validator";
 import verifyJWT from "../../middleware/auth.js";
 import { requireAnyPermission, requirePermission } from "../../middleware/permissions.js";
 import { allowAssetEmbedding } from "../../middleware/securityHeaders.js";
-import { userHasAnyPermission } from "../../services/permissionService.ts";
+import { userHasAnyPermission } from "../../services/auth/permissionService.ts";
 import {
   addKnowledgeAsset,
   createKnowledgeArticle,
@@ -31,10 +31,10 @@ import {
   setArticlePublicLink,
   unpublishKnowledgeArticle,
   updateKnowledgeArticle,
-} from "../../services/knowledgeArticlesService.js";
-import { deleteArticleComment } from "../../services/knowledgeArticleFeedbackService.js";
-import { listSearchMisses } from "../../services/knowledgeArticleExtrasService.js";
-import { notifyCollabMeta, resetCollabDoc } from "../../services/knowledgeCollabHub.js";
+} from "../../services/knowledge/knowledgeArticlesService.js";
+import { deleteArticleComment } from "../../services/knowledge/knowledgeArticleFeedbackService.js";
+import { listSearchMisses } from "../../services/knowledge/knowledgeArticleExtrasService.js";
+import { notifyCollabMeta, resetCollabDoc } from "../../services/knowledge/knowledgeCollabHub.js";
 
 const router = express.Router();
 router.use(verifyJWT);

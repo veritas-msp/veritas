@@ -2,11 +2,11 @@
 import { pool } from "../../database/db.js";
 import fetch from "node-fetch";
 import verifyJWT from "../../middleware/auth.js";
-import { restoreMaskedSecrets } from "../../utils/settingsHelper.js";
+import { restoreMaskedSecrets } from "../../utils/platform/settingsHelper.js";
 import {
   resolveBitdefenderCredentials,
   getGlobalBitdefenderConfigStatus,
-} from "../../utils/bitdefenderCredentials.js";
+} from "../../utils/integrations/bitdefenderCredentials.js";
 const router = express.Router();
 router.use(verifyJWT);
 async function getCredentialsFromRequest(req) {

@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef, useMemo, useCallback } from "react";
 import { toast } from "react-toastify";
-import { fetchClients } from "../../api/clientsMonitoring";
+import { fetchClients } from "../../api/supervision/clientsMonitoring";
 import { useMonitoringContext } from "../../contexts/MonitoringContext";
 import MonitoringSummary from "./MonitoringSummary/MonitoringSummary";
 import MonitoringHome from "./MonitoringHome/MonitoringHome";

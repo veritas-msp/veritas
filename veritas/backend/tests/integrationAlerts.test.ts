@@ -3,14 +3,14 @@ import {
   buildIntegrationAlert,
   daysUntil,
   expirySeverity,
-} from "../utils/integrationAlerts/reconcile.js";
-import * as bitdefender from "../utils/integrationAlerts/bitdefender.js";
-import * as hycu from "../utils/integrationAlerts/hycu.js";
-import * as unifi from "../utils/integrationAlerts/unifi.js";
-import * as mailinblack from "../utils/integrationAlerts/mailinblack.js";
-import * as ovh from "../utils/integrationAlerts/ovh.js";
-import { isMonitoringQueueItemId } from "../utils/supervisionAlerts.js";
-import { suggestFollowupsForAlert } from "../utils/supervisionPlaybooks.js";
+} from "../utils/supervision/integrationAlerts/reconcile.js";
+import * as bitdefender from "../utils/supervision/integrationAlerts/bitdefender.js";
+import * as hycu from "../utils/supervision/integrationAlerts/hycu.js";
+import * as unifi from "../utils/supervision/integrationAlerts/unifi.js";
+import * as mailinblack from "../utils/supervision/integrationAlerts/mailinblack.js";
+import * as ovh from "../utils/supervision/integrationAlerts/ovh.js";
+import { isMonitoringQueueItemId } from "../utils/supervision/supervisionAlerts.js";
+import { suggestFollowupsForAlert } from "../utils/supervision/supervisionPlaybooks.js";
 
 /**
  * Les modules sont en JS : leurs paramètres par défaut (`endpoints = []`…) donnent des

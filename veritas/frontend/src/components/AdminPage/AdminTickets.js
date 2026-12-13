@@ -52,20 +52,20 @@ import {
   parseEmailTags,
 } from "./notificationEventConstants";
 import AdminTicketViews from "./AdminTicketViews";
-import { fetchTeams } from "../../api/teams";
+import { fetchTeams } from "../../api/platform/teams";
 import { buildDefaultExclusionRule, normalizeIngestionAction } from "./ingestionRuleConstants";
 import {
   normalizeExclusionFilterRoot,
   validateMailFilterRoot,
-} from "../../utils/mailIngestionRules";
+} from "../../utils/tickets/mailIngestionRules";
 import {
   isCommunityEdition,
   getCommunityTicketMacrosLimit,
   getCommunityTicketTemplatesLimit,
 } from "../../config/edition";
-import { fetchUsers } from "../../api/users";
-import { fetchSettings } from "../../api/settings";
-import { fetchClientsList } from "../../api/clients";
+import { fetchUsers } from "../../api/platform/users";
+import { fetchSettings } from "../../api/platform/settings";
+import { fetchClientsList } from "../../api/clients/clients";
 import {
   createTicketCategorySection,
   createTicketCategory,
@@ -79,14 +79,14 @@ import {
   createSolutionCatalogEntry,
   updateSolutionCatalogEntry,
   deleteSolutionCatalogEntry,
-} from "../../api/tickets";
+} from "../../api/tickets/tickets";
 import API_BASE_URL from "../../config";
 import {
   fetchTicketAutomationConfig,
   getTicketAutomationConfig,
   saveTicketAutomationConfig,
-} from "../../utils/ticketAutomationStorage";
-import { normalizeMailCollectSettings } from "../../utils/mailCollectSettingsConstants";
+} from "../../utils/tickets/ticketAutomationStorage";
+import { normalizeMailCollectSettings } from "../../utils/tickets/mailCollectSettingsConstants";
 import ProFeatureBadge from "../Misc/ProFeature/ProFeatureBadge";
 import CommunityFeatureBadge from "../Misc/ProFeature/CommunityFeatureBadge";
 import { useVeritasEdition } from "../../hooks/useVeritasEdition";
@@ -94,7 +94,7 @@ import { useVeritasEdition } from "../../hooks/useVeritasEdition";
 import {
   buildDefaultMacroAction,
   normalizeMacroActionForEditor,
-} from "../../utils/macroActionUtils";
+} from "../../utils/tickets/macroActionUtils";
 import { useAppLocale } from "../../hooks/useAppGeneralSettings";
 import { getAdminDeleteConfirmsCopy } from "./adminModalsI18n";
 import {

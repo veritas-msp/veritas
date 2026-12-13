@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useOutletContext } from "react-router-dom";
-import { mapClientHardwareEquipment } from "../../api/equipment";
-import { fetchPortalDashboard } from "../../api/clientPortalTickets";
+import { mapClientHardwareEquipment } from "../../api/equipment/equipment";
+import { fetchPortalDashboard } from "../../api/portal/clientPortalTickets";
 import { filterPortalDashboardBySite } from "./portalSiteFilter";
 export function usePortalDashboard() {
   const outletContext = useOutletContext() || {};

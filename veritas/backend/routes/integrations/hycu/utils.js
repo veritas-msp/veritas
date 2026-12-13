@@ -1,6 +1,6 @@
 import https from "https";
 import fetch from "node-fetch";
-import { getSettingsMap } from "../../../utils/settingsHelper.js";
+import { getSettingsMap } from "../../../utils/platform/settingsHelper.js";
 
 const HYCU_SETTING_KEYS = [
   "HYCU_API_URL",

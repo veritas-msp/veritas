@@ -10,8 +10,8 @@ const {
   maskSettingValue,
   resolveSettingWrite,
   unmaskSecretValue,
-} = await import("../utils/settingsSecrets.js");
-const { restoreMaskedSecrets } = await import("../utils/settingsHelper.js");
+} = await import("../utils/auth/settingsSecrets.js");
+const { restoreMaskedSecrets } = await import("../utils/platform/settingsHelper.js");
 
 describe("settings secrets", () => {
   beforeEach(() => query.mockReset());

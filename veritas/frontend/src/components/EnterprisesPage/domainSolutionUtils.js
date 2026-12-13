@@ -1,5 +1,9 @@
-import { deleteClientModuleItem, fetchClientModules, saveClientModules } from "../../api/clients";
-import { fetchOvhDomains, fetchOvhDomainDetails } from "../../api/clientOvh";
+import {
+  deleteClientModuleItem,
+  fetchClientModules,
+  saveClientModules,
+} from "../../api/clients/clients";
+import { fetchOvhDomains, fetchOvhDomainDetails } from "../../api/integrations/clientOvh";
 import { getDnsProvider, inferProviderIdFromDomain } from "./dnsFormConfig";
 function formatDateForStorage(raw) {
   if (!raw) return "";

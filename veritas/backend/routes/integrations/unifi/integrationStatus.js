@@ -3,7 +3,7 @@ import verifyJWT from "../../../middleware/auth.js";
 import {
   getUnifiConfigStatus,
   isUnifiIntegrationEnabled,
-} from "../../../utils/unifiIntegrationStatus.js";
+} from "../../../utils/integrations/unifiIntegrationStatus.js";
 import { getUnifiApiKeys, fetchUiApi } from "./utils.js";
 
 const router = express.Router();

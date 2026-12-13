@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useState } from "react";
-import { fetchSupervisionAlertRules } from "../api/supervisionAlertRules";
+import { fetchSupervisionAlertRules } from "../api/supervision/supervisionAlertRules";
 import {
   buildDefaultMonitoringAlertRules,
   normalizeRulesTree,
-} from "../components/EquipementPage/supervisionAlertRulesConfig";
+} from "../components/EquipmentPage/supervisionAlertRulesConfig";
 
 let sharedRules = null;
 let sharedCatalog = null;

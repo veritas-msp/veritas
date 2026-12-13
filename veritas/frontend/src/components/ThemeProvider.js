@@ -1,6 +1,6 @@
 import { createContext, useState, useEffect, useMemo, useCallback } from "react";
 import { applyThemeToRoot, normalizeSkin } from "../styles/themeVariables";
-import { getUserSetting, saveUserSetting } from "../api/userSettings";
+import { getUserSetting, saveUserSetting } from "../api/platform/userSettings";
 import {
   APP_UI_THEME_KEY,
   applyAdminDefaultThemeIfAllowed,

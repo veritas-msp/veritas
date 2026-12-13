@@ -2,9 +2,12 @@ import express from "express";
 import { pool } from "../../database/db.js";
 import verifyJWT from "../../middleware/auth.js";
 import fetch from "node-fetch";
-import { getSettingsMap } from "../../utils/settingsHelper.js";
-import { createMicrosoftAuthError, isMicrosoftAuthError } from "../../utils/microsoftAuthErrors.js";
-import { ensureAzureMfaSchema } from "../../services/ensureAzureMfaSchema.js";
+import { getSettingsMap } from "../../utils/platform/settingsHelper.js";
+import {
+  createMicrosoftAuthError,
+  isMicrosoftAuthError,
+} from "../../utils/auth/microsoftAuthErrors.js";
+import { ensureAzureMfaSchema } from "../../services/schema/ensureAzureMfaSchema.js";
 const router = express.Router();
 let tokenCache = {};
 const MICROSOFT_REQUEST_TIMEOUT_MS = 30_000;
@@ -60,7 +63,7 @@ export async function getClientOffice365Credentials(clientId, selector = null) {
       return null;
     }
     const cred = result.rows[0];
-    const { decrypt } = await import("../../utils/encryption.js");
+    const { decrypt } = await import("../../utils/auth/encryption.js");
     const clientSecret = decrypt(cred.client_secret_encrypted, cred.iv, cred.auth_tag);
     return {
       id: cred.id,

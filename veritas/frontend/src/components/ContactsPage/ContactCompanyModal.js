@@ -3,7 +3,7 @@ import { createPortal } from "react-dom";
 import { Icon } from "@iconify/react";
 import { useAppLocale } from "../../hooks/useAppGeneralSettings";
 import { interpolate } from "../../i18n/translate";
-import { getClientNameWithoutCode, getClientNumber } from "../../utils/clientDisplay";
+import { getClientNameWithoutCode, getClientNumber } from "../../utils/clients/clientDisplay";
 import { getContactDetailCopy } from "./contactDetailI18n";
 import formStyles from "../EnterprisesPage/EnterpriseFormModal.module.css";
 import styles from "./ContactCompanyModal.module.css";

@@ -8,14 +8,14 @@ import {
   addClientSslCertificate,
   updateClientSslCertificate,
   deleteClientSslCertificate,
-} from "../../api/clients";
+} from "../../api/clients/clients";
 import layout from "./EnterpriseFormModal.module.css";
 import styles from "./SslCertificatesModal.module.css";
 import NumberStepperInput from "../Misc/NumberStepperInput/NumberStepperInput";
 import ConfirmModal from "../Misc/ConfirmModal/ConfirmModal";
 import { getSslHostLabel, parseSslTarget } from "./sslCertificateUtils";
 import { UiKitButton, uiKitLayoutsStyles as kit } from "../UiKit";
-import EquipmentHoverIcon, { SECTION_ANIMATED } from "../EquipementPage/EquipmentHoverIcon";
+import EquipmentHoverIcon, { SECTION_ANIMATED } from "../EquipmentPage/EquipmentHoverIcon";
 
 const EMPTY_FORM = {
   host: "",

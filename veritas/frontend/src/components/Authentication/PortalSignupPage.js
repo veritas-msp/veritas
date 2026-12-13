@@ -4,7 +4,7 @@ import { showError, showSuccess } from "../../utils/toast";
 import { useForceLightTheme } from "../../hooks/useForceLightTheme";
 import { useAppLocale } from "../../hooks/useAppGeneralSettings";
 import { interpolate } from "../../i18n/translate";
-import { checkPortalSignup, completePortalSignup } from "../../api/portalInvitations";
+import { checkPortalSignup, completePortalSignup } from "../../api/portal/portalInvitations";
 import { getAuthCopy } from "./authI18n";
 import styles from "./AuthPage.module.css";
 

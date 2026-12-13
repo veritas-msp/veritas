@@ -1,7 +1,10 @@
 import { describe, expect, it } from "vitest";
 
-import { normalizePortal } from "../utils/authPortal.js";
-import { buildLoginBrandingPayload, normalizeLoginBrandingFlat } from "../utils/loginBranding.js";
+import { normalizePortal } from "../utils/portal/authPortal.js";
+import {
+  buildLoginBrandingPayload,
+  normalizeLoginBrandingFlat,
+} from "../utils/platform/loginBranding.js";
 
 describe("connexion unique agents / portail client", () => {
   it("ramène toute valeur inconnue à la page agents", () => {

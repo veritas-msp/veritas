@@ -2,7 +2,7 @@ import { Icon } from "@iconify/react";
 import {
   VALUELESS_OPERATORS,
   conditionOperatorsFor,
-} from "../RapportPage/custom/customReportModel";
+} from "../ReportsPage/custom/customReportModel";
 import { BtnIcon, Input, SegmentField, Select, Switch } from "./AdminUi";
 import s from "./ReportTemplatesAdmin.module.css";
 

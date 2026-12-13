@@ -9,11 +9,11 @@ import {
   getDownloadUrl,
   bulkUpdateClientFiles,
   bulkDeleteClientFiles,
-} from "../../api/clientFiles";
-import cyberStyles from "../CybersecuritePage/CybersecuritePage.module.css";
+} from "../../api/clients/clientFiles";
+import cyberStyles from "../CybersecurityPage/CybersecuritePage.module.css";
 import layout from "../EnterprisesPage/EnterprisesPage.module.css";
-import CyberBulkBar from "../CybersecuritePage/CyberBulkBar";
-import { useCyberBulkSelection } from "../CybersecuritePage/useCyberBulkSelection";
+import CyberBulkBar from "../CybersecurityPage/CyberBulkBar";
+import { useCyberBulkSelection } from "../CybersecurityPage/useCyberBulkSelection";
 import VaultDocumentPreviewModal from "../shared/VaultDocumentPreviewModal/VaultDocumentPreviewModal";
 import ConfirmModal from "../Misc/ConfirmModal/ConfirmModal";
 import { useAppLocale } from "../../hooks/useAppGeneralSettings";
@@ -32,7 +32,7 @@ import SortableHeader from "../Misc/SortableHeader/SortableHeader";
 import styles from "./DocumentsHubPage.module.css";
 import { UiKitCrmListToolbar, UiKitEmptyState, UiKitScrollFadeShell } from "../UiKit";
 import { createTrackedAbortController } from "../../utils/pageLoadAbort";
-import { downloadVaultFileFromUrl } from "../../utils/vaultFileDownload";
+import { downloadVaultFileFromUrl } from "../../utils/clients/vaultFileDownload";
 import { cycleSortState } from "../Misc/SortableHeader/cycleSortState";
 
 const DOCUMENT_SKELETON_COLUMNS = [

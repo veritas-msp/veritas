@@ -1,6 +1,9 @@
 import { useMemo, useState } from "react";
 import { Icon } from "@iconify/react";
-import { applyCheckmkMapping, fetchCheckmkMappingAssistant } from "../../api/checkmkAssistant";
+import {
+  applyCheckmkMapping,
+  fetchCheckmkMappingAssistant,
+} from "../../api/supervision/checkmkAssistant";
 import { showError, showSuccess } from "../../utils/toast";
 import formStyles from "../EnterprisesPage/EnterpriseFormModal.module.css";
 import checkmkStyles from "./CheckmkIntegrationModal.module.css";

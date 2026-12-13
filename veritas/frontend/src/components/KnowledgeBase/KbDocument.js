@@ -12,7 +12,7 @@ import {
   restoreKnowledgeArticleRevision,
   toStoredKnowledgeHtml,
   toStoredKnowledgeJson,
-} from "../../api/knowledgeBase";
+} from "../../api/knowledge/knowledgeBase";
 import {
   duplicateKbDocument,
   fetchKbDocMeta,
@@ -23,7 +23,7 @@ import {
   setKbStar,
   trashKbDocument,
   updateKbDocSettings,
-} from "../../api/knowledgeWorkspace";
+} from "../../api/knowledge/knowledgeWorkspace";
 import ConfirmModal from "../Misc/ConfirmModal/ConfirmModal";
 import { KNOWLEDGE_ARTICLE_HTML_CONFIG } from "./knowledgeEditorNodes";
 import KbEditor from "./KbEditor";

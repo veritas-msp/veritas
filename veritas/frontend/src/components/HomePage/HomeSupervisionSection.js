@@ -2,7 +2,7 @@ import { useCallback, useMemo, useState } from "react";
 import { Icon } from "@iconify/react";
 import { getLocaleTag } from "../../i18n/locales";
 import { interpolate } from "../../i18n/translate";
-import { isSalesTicket } from "../../utils/salesTicketUtils";
+import { isSalesTicket } from "../../utils/tickets/salesTicketUtils";
 import {
   UiKitDataTable,
   UiKitEventsWeek,

@@ -3,7 +3,7 @@ import styles from "../TenantDetailPage.module.css";
 import {
   MonitoringStepTableWrap,
   MonitoringPagedBlock,
-} from "../../RapportPage/monitoring/MonitoringStepLayout";
+} from "../../ReportsPage/monitoring/MonitoringStepLayout";
 
 export default function OneDriveTab({ onedriveData, theme, embedded = false }) {
   const kpiCards = useMemo(() => {

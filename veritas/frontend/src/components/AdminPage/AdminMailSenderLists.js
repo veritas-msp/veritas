@@ -1,6 +1,10 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { toast } from "react-toastify";
-import { addSenderRule, deleteSenderRule, fetchSenderRules } from "../../api/mailFilter";
+import {
+  addSenderRule,
+  deleteSenderRule,
+  fetchSenderRules,
+} from "../../api/integrations/mailFilter";
 import { useAppLocale } from "../../hooks/useAppGeneralSettings";
 import { Badge, Btn, BtnIcon, Card, Input, Select, Table } from "./AdminUi";
 import { getMailFilteringCopy } from "./mailFilteringI18n";

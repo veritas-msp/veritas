@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { fetchTicketTags } from "../../api/tickets";
+import { fetchTicketTags } from "../../api/tickets/tickets";
 import { getModalDropdownZIndex } from "../../utils/dropdownPortal";
 import heroStyles from "../EnterprisesPage/EnterpriseDetailPage.module.css";
 import createStyles from "./TicketCreatePage.module.css";

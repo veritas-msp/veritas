@@ -8,7 +8,7 @@ import useClientPriority from "./useClientPriority";
 import ClientPriorityModal from "./ClientPriorityModal";
 import PortalInviteModal from "./PortalInviteModal";
 import ClientPortalBrandingModal from "./ClientPortalBrandingModal";
-import SupervisionMaintenanceModal from "../EquipementPage/SupervisionMaintenanceModal";
+import SupervisionMaintenanceModal from "../EquipmentPage/SupervisionMaintenanceModal";
 import {
   updateClient,
   saveClientModules,
@@ -39,36 +39,36 @@ import {
   fetchClientSupportCredits,
   fetchClientDeletionCheck,
   resolveClientCustomFamilyMap,
-} from "../../api/clients";
+} from "../../api/clients/clients";
 import ActivityJournalPanel from "../shared/ActivityJournalPanel/ActivityJournalPanel";
-import { listClientMailinblackTenants } from "../../api/clientMailinblack";
-import { listClientOffice365Credentials } from "../../api/clientOffice365";
-import { getGlobalOvhStatus } from "../../api/clientOvh";
-import { getClientEquipmentTotal, mapClientHardwareEquipment } from "../../api/equipment";
-import { filterCustomFamilyMap, filterBySite } from "../../utils/siteFilterUtils";
+import { listClientMailinblackTenants } from "../../api/integrations/clientMailinblack";
+import { listClientOffice365Credentials } from "../../api/integrations/clientOffice365";
+import { getGlobalOvhStatus } from "../../api/integrations/clientOvh";
+import { getClientEquipmentTotal, mapClientHardwareEquipment } from "../../api/equipment/equipment";
+import { filterCustomFamilyMap, filterBySite } from "../../utils/clients/siteFilterUtils";
 import {
   readEnterprisePeripheralsUi,
   writeEnterprisePeripheralsUi,
   writeEnterprisePeripheralsUiScroll,
   flushEnterprisePeripheralsUiScroll,
   normalizeEnterpriseOverviewTab,
-} from "../../utils/enterprisePeripheralsUiState";
-import { repairRmmTextEncoding } from "../../utils/rmmTextEncoding";
-import { fetchUsers, fetchActiveUsers } from "../../api/users";
+} from "../../utils/clients/enterprisePeripheralsUiState";
+import { repairRmmTextEncoding } from "../../utils/equipment/rmmTextEncoding";
+import { fetchUsers, fetchActiveUsers } from "../../api/platform/users";
 import { getClientCampaigns, createClientCampaign } from "../../api/campaigns";
-import { fetchTickets } from "../../api/tickets";
-import { fetchEvents } from "../../api/events";
+import { fetchTickets } from "../../api/tickets/tickets";
+import { fetchEvents } from "../../api/planning/events";
 import {
   filterRecentEvents,
   filterUpcomingEvents,
   isRecentEvent,
   isUpcomingEvent,
-} from "../../utils/eventFilters";
+} from "../../utils/planning/eventFilters";
 import { parseEventDescription } from "../PlanningPage/planningEventFormShared";
 import { usePlanningEventTypes } from "../PlanningPage/usePlanningEventTypes";
 import { getPlanningEventTypesList } from "../PlanningPage/planningEventTypes";
-import { getClientNumber, getClientNameWithoutCode } from "../../utils/clientDisplay";
-import { getClientOnboardingInfo } from "../../utils/clientOnboarding";
+import { getClientNumber, getClientNameWithoutCode } from "../../utils/clients/clientDisplay";
+import { getClientOnboardingInfo } from "../../utils/clients/clientOnboarding";
 import API_BASE_URL from "../../config";
 import StatusDot from "../shared/StatusDot/StatusDot";
 import ActivityStatusSegmented from "../shared/ActivityStatusSegmented/ActivityStatusSegmented";
@@ -80,7 +80,7 @@ import DomainsModal from "./DomainsModal";
 import DomainsConfigModal from "./DomainsConfigModal";
 import UnifiSiteLinkModal from "./UnifiSiteLinkModal";
 import UnifiImportModal from "./UnifiImportModal";
-import { getClientUnifiGlobalStatus, getClientUnifiLink } from "../../api/unifi";
+import { getClientUnifiGlobalStatus, getClientUnifiLink } from "../../api/integrations/unifi";
 import DomainSolutionPickerModal from "./DomainSolutionPickerModal";
 import DomainOverviewModal from "./DomainOverviewModal";
 import SslCertificatesModal from "./SslCertificatesModal";
@@ -100,7 +100,7 @@ import {
   addPrestataireMembership,
   fetchPrestataires,
   fetchPrestatairesList,
-} from "../../api/prestataires";
+} from "../../api/clients/prestataires";
 import { exportReversibilityFolder } from "./exportReversibilityDossier";
 import EnterpriseVaultPanel from "./EnterpriseVaultPanel";
 import { getEnterpriseVaultCopy } from "./enterpriseVaultI18n";
@@ -128,16 +128,16 @@ import {
   normalizeClientSites,
   serializeSitesForCompare,
   siteMatchesQuery,
-} from "../../utils/clientSites";
+} from "../../utils/clients/clientSites";
 import { normalizeServeurLieList, pickBackupJobType } from "./backupJobUtils";
 import SiteMapPreview from "./SiteMapPreview";
-import { normalizeLegalIdentifier } from "../../utils/siret";
+import { normalizeLegalIdentifier } from "../../utils/clients/siret";
 import {
   normalizeContactCommunications,
   getCommunicationTypeDef,
   buildContactApiPayload,
-} from "../../utils/contactCommunications";
-import EquipmentPage from "../EquipementPage/EquipmentPage";
+} from "../../utils/clients/contactCommunications";
+import EquipmentPage from "../EquipmentPage/EquipmentPage";
 import InfrastructureMap from "./InfrastructureMap";
 import ImpactMapPanel from "./ImpactMapPanel";
 import { INFRA_BRICK_GROUPS, buildInfraBrickGroups } from "./infraHoneycombLayout";
@@ -158,7 +158,7 @@ import {
   useFinderNavIndicator,
 } from "../UiKit";
 import styles from "./EnterpriseDetailPage.module.css";
-import equipStyles from "../EquipementPage/EquipmentPage.module.css";
+import equipStyles from "../EquipmentPage/EquipmentPage.module.css";
 import { useContractModuleOptions } from "../../hooks/useContractModuleOptions";
 import SmartTooltip from "../SmartTooltip";
 import {
@@ -167,12 +167,12 @@ import {
   getTicketSlaDisplay,
   getTicketSlaSortValue,
   SLA_PRIORITY_LABELS,
-} from "../../utils/ticketSlaUtils";
+} from "../../utils/tickets/ticketSlaUtils";
 import SortIcon from "../Misc/SortableHeader/SortIcon";
 import { cycleSortState } from "../Misc/SortableHeader/cycleSortState";
 import { normalizeClientOptions } from "../../constants/contractModules";
 import { formatTableDate, formatTableDateTime } from "../../utils/tableDateFormat";
-import { formatRelativeFrench } from "../EquipementPage/checkmkMonitoringUtils";
+import { formatRelativeFrench } from "../EquipmentPage/checkmkMonitoringUtils";
 import { useAuthContext } from "../../contexts/AuthContext";
 import { usePermissions } from "../../contexts/PermissionsContext";
 import { useAppLocale } from "../../hooks/useAppGeneralSettings";
@@ -201,15 +201,15 @@ import ProFeatureBadge from "../Misc/ProFeature/ProFeatureBadge";
 import ProFeatureLock from "../Misc/ProFeature/ProFeatureLock";
 import ProFeaturePromoModal from "../Misc/ProFeature/ProFeaturePromoModal";
 import { notifyProFeature, setProFeaturePromoHandler } from "../Misc/ProFeature/proFeatureUtils";
-import { isSalesTicket } from "../../utils/salesTicketUtils";
+import { isSalesTicket } from "../../utils/tickets/salesTicketUtils";
 import SupportCreditPackModal from "../AdminPage/SupportCreditPackModal";
 import AntivirusConfigModal from "./AntivirusConfigModal";
 import BackupConfigModal from "./BackupConfigModal";
 import BackupOverviewPanel from "./BackupOverviewPanel";
-import EquipmentMappingModal from "../EquipementPage/EquipmentMappingModal";
+import EquipmentMappingModal from "../EquipmentPage/EquipmentMappingModal";
 import HycuJobMappingModal from "./HycuJobMappingModal";
 import { useCheckMKIntegrationEnabled } from "../../hooks/useCheckMKIntegrationEnabled";
-import { getEquipmentPageCopy } from "../EquipementPage/equipmentPageI18n";
+import { getEquipmentPageCopy } from "../EquipmentPage/equipmentPageI18n";
 import { getBackupModalCopy } from "./backupConfigModalI18n";
 
 import mapStyles from "./InfrastructureMap.module.css";
@@ -218,9 +218,9 @@ import AntispamConfigModal from "./AntispamConfigModal";
 import AntispamSolutionPickerModal from "./AntispamSolutionPickerModal";
 import MicrosoftTenantConfigModal from "./MicrosoftTenantConfigModal";
 import MicrosoftTenantSolutionPickerModal from "./MicrosoftTenantSolutionPickerModal";
-import CampaignFormModal from "../CybersecuritePage/CampaignFormModal";
+import CampaignFormModal from "../CybersecurityPage/CampaignFormModal";
 import CampaignPickerModal from "./CampaignPickerModal";
-import { getCybersecuritePageCopy } from "../CybersecuritePage/cybersecuritePageI18n";
+import { getCybersecuritePageCopy } from "../CybersecurityPage/cybersecuritePageI18n";
 import ContextMenu from "../Misc/ContextMenu/ContextMenu";
 import ConfirmModal from "../Misc/ConfirmModal/ConfirmModal";
 import { getEnterpriseConfigModalsCopy } from "./enterpriseConfigModalsI18n";
@@ -252,7 +252,7 @@ import {
   removeMonitoredDomain,
   reorderMonitoredDomains,
 } from "./domainSolutionUtils";
-import { buildBackupInstanceDetailPayload } from "../EquipementPage/backupMspUtils";
+import { buildBackupInstanceDetailPayload } from "../EquipmentPage/backupMspUtils";
 import PageGuideTour from "../PageGuide/PageGuideTour";
 import { getEnterpriseDetailGuideSteps } from "../PageGuide/enterpriseDetailGuideSteps";
 import { useRegisterPageGuide } from "../../hooks/useRegisterPageGuide";
@@ -264,7 +264,7 @@ import {
   setDetailCache,
 } from "../../utils/detailPageCache";
 import { getListCache, LIST_CACHE_NS } from "../../utils/listPageCache";
-import { invalidateEquipmentInventoryCache } from "../../utils/equipmentInventoryDataCache";
+import { invalidateEquipmentInventoryCache } from "../../utils/equipment/equipmentInventoryDataCache";
 import {
   AddIcon,
   ArrowLeftIcon,

@@ -1,6 +1,10 @@
 import { useCallback, useEffect, useState } from "react";
 import { toast } from "react-toastify";
-import { fetchSubscription, removeSubscription, saveSubscription } from "../api/subscriptions";
+import {
+  fetchSubscription,
+  removeSubscription,
+  saveSubscription,
+} from "../api/clients/subscriptions";
 import { useAuthContext } from "../contexts/AuthContext";
 
 export function useEntitySubscription(entityType, entityId, { labels } = {}) {
