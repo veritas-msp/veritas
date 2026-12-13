@@ -202,7 +202,7 @@ const SmartTooltip = ({
       }
       setVisible(false);
     }, delay);
-  }, [interactive, isPopoverTrigger, isInteractiveSurface]);
+  }, [isPopoverTrigger, isInteractiveSurface]);
   const handleMouseEnter = () => {
     if (isPopoverTrigger) return;
     triggerHoveredRef.current = true;

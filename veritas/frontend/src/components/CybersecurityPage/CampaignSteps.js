@@ -219,6 +219,7 @@ export default function CampaignSteps({
       loadSteps();
       loadUsers();
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- loaders are recreated every render; run only when campaign id or clientId changes
   }, [campaign?.id, clientId]);
   const loadUsers = async () => {
     try {

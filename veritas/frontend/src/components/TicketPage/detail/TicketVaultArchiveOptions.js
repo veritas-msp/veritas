@@ -70,7 +70,7 @@ export default function TicketVaultArchiveOptions({
 }) {
   const locale = useAppLocale();
   const copy = useMemo(() => copyProp || getTicketVaultArchiveCopy(locale), [copyProp, locale]);
-  const list = Array.isArray(files) ? files : [];
+  const list = useMemo(() => (Array.isArray(files) ? files : []), [files]);
   const [expandedKey, setExpandedKey] = useState(null);
 
   const rows = useMemo(

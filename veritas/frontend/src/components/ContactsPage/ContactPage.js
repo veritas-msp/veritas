@@ -454,6 +454,7 @@ export default function ContactPage({ onNavigate, pageParams, onPageParamsConsum
     return () => {
       cancelled = true;
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- ensureClientsLoaded is recreated every render; run only when pageParams change
   }, [pageParams, onPageParamsConsumed]);
   const handleContactModalClose = () => {
     setShowContactModal(false);

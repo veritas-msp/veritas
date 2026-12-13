@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Icon } from "@iconify/react";
 import { toast } from "react-toastify";
 import { correctTicketTextAi, fetchAiStatus } from "../../../../api/ai";
@@ -51,7 +51,7 @@ export default function ReportSynthesisEditor({
   const canAiSuggest = can("tickets_detail.ai_suggest");
   const detailCopy = getTicketDetailCopy(locale) || {};
   const copy = detailCopy.reply || {};
-  const toasts = detailCopy.toasts || {};
+  const toasts = useMemo(() => detailCopy.toasts || {}, [detailCopy.toasts]);
 
   const [aiEnabled, setAiEnabled] = useState(false);
   const [aiLoading, setAiLoading] = useState(false);

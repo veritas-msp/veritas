@@ -156,7 +156,7 @@ const Storage = ({ config, setConfig, data, setData, onSyncAllCheckMKReady }) =>
     };
     loadStorageFromDb();
     return () => controller.abort();
-  }, [config?.client?.id]);
+  }, [config?.client?.id, setConfig]);
   const nasList = config?.client?.equipements?.NAS || [];
   const sanList = config?.client?.equipements?.SAN || [];
   const allStorageList = [
@@ -582,6 +582,7 @@ const Storage = ({ config, setConfig, data, setData, onSyncAllCheckMKReady }) =>
     } catch (error) {
       toast.error(`Error during synchronization`, toastOptions);
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- loadCheckMKData is a plain function recreated on every render
   }, [config?.client?.equipements?.NAS, checkmkMappings]);
   useEffect(() => {
     syncAllCheckMKRef.current = syncAllCheckMK;

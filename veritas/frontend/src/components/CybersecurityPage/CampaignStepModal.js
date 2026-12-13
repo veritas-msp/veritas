@@ -106,7 +106,7 @@ export default function CampaignStepModal({
   const locale = useAppLocale();
   const localCopy = useMemo(() => getCampaignDetailCopy(locale), [locale]);
   const detailCopy = copy || localCopy;
-  const stepModal = detailCopy.stepModal || {};
+  const stepModal = useMemo(() => detailCopy.stepModal || {}, [detailCopy.stepModal]);
   const isAdd = mode === "add" || mode === "create";
 
   const [activeSection, setActiveSection] = useState("general");

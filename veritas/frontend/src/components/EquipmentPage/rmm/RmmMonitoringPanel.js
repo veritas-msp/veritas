@@ -337,7 +337,7 @@ export default function RmmMonitoringPanel({
     return formatRmmExpectedCollectionLabel(equipment, heartbeatMinutes, {
       withAbsolute: false,
     });
-  }, [equipment, syncPending, lastInventoryAt, heartbeatMinutes]);
+  }, [equipment, syncPending, heartbeatMinutes]);
   const agentVersion = getRmmAgentVersion(equipment);
   const panelHeader = (
     <PanelHeader

@@ -1160,11 +1160,13 @@ export default function AdminTickets({ isCommunity = false, restrictedView = nul
     return () => {
       isMounted = false;
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- load automation config only on mount
   }, []);
   useEffect(() => {
     loadTicketCategoriesAdmin();
     loadTicketCategorySectionsAdmin();
     loadSolutionCatalogAdmin();
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- load catalogs only on mount; loaders are recreated every render
   }, []);
   useEffect(() => {
     let isMounted = true;
@@ -2422,6 +2424,7 @@ export default function AdminTickets({ isCommunity = false, restrictedView = nul
   useEffect(() => {
     if (!showCustomNotificationModal || !customNotificationEditorRef.current) return;
     customNotificationEditorRef.current.innerHTML = String(customNotificationDraft.message || "");
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- seed editor content only when the modal opens
   }, [showCustomNotificationModal]);
   const totalNotificationLogs = (notificationSettings?.logs || []).length;
   const notificationLogsTotalPages = Math.max(

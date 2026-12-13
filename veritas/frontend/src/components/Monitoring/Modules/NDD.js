@@ -78,9 +78,11 @@ const NDD = ({ config, setConfig, data, setData, onSyncAllCheckMKReady }) => {
     };
     loadNDDFromDb();
     return () => controller.abort();
-  }, [currentClientId]);
-  const domaines =
-    domainesFromDb.length > 0 ? domainesFromDb : config?.client?.equipements?.NDD || [];
+  }, [currentClientId, setConfig]);
+  const domaines = useMemo(
+    () => (domainesFromDb.length > 0 ? domainesFromDb : config?.client?.equipements?.NDD || []),
+    [domainesFromDb, config?.client?.equipements?.NDD],
+  );
   const getDomainInfo = (domain) => {
     const info = [];
     if (domain.expiration) {
@@ -197,6 +199,7 @@ const NDD = ({ config, setConfig, data, setData, onSyncAllCheckMKReady }) => {
         };
       }
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- only the domain count is compared; avoid re-notifying on every list identity change
   }, [domaines?.length, isLoading]);
   const expirationGroups = useMemo(() => {
     if (!domaines || domaines.length === 0) {

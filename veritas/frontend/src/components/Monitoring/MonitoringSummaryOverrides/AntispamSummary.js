@@ -159,6 +159,7 @@ const AntispamSummary = ({ data, config }) => {
         total: 0,
       },
     );
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- filterStatsByReportPeriod is a local helper recreated on every render; its inputs are listed
   }, [statsData, config]);
   const threatRate =
     totals.total > 0
@@ -182,6 +183,7 @@ const AntispamSummary = ({ data, config }) => {
       const dateB = new Date(b.period);
       return dateA - dateB;
     });
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- local helpers recreated on every render; their inputs are listed
   }, [statsData, statsViewMode, config]);
   const chartData = useMemo(() => {
     if (displayData.length === 0) return [];

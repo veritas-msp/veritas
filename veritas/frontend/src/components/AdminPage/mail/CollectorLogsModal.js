@@ -51,7 +51,7 @@ export default function CollectorLogsModal({
 }) {
   const cl = copy.collectorLogs;
   const displayName = collectorName || copy.common.collectorFallback;
-  const rows = Array.isArray(logs) ? logs : [];
+  const rows = useMemo(() => (Array.isArray(logs) ? logs : []), [logs]);
   const sortedLogs = useMemo(
     () =>
       [...rows].sort((a, b) => {

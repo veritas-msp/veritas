@@ -900,6 +900,7 @@ export default function PlanningPage({ onNavigate, planningParams }) {
     };
     loadEvents();
     return () => controller.abort();
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- load events once on mount
   }, []);
   const infrastructureTypes = [
     "Serveurs",
@@ -1131,6 +1132,7 @@ export default function PlanningPage({ onNavigate, planningParams }) {
       setCybersecurities([]);
       setServices([]);
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- type lists are constant arrays recreated each render; noName is a fallback label only
   }, [selectedClient, clients, equipmentMappings]);
   useEffect(() => {
     if (!eventModalOpen) {
@@ -1212,7 +1214,7 @@ export default function PlanningPage({ onNavigate, planningParams }) {
           _campaignData: c,
         };
       });
-  }, [campaigns, clients]);
+  }, [campaigns, clients, planningCopy.defaults.cyberCampaign]);
   const allEvents = useMemo(() => [...events, ...campaignEvents], [events, campaignEvents]);
   const displayEvents = useMemo(() => {
     let filtered = [...allEvents];
@@ -1856,7 +1858,7 @@ export default function PlanningPage({ onNavigate, planningParams }) {
         grouped[item.group].push(item);
       });
     return grouped;
-  }, [linkableItems, linkedSearch, linkedTypeFilter]);
+  }, [linkableItems, linkedSearch, linkedTypeFilter, locale]);
   const toggleLinkedItem = (itemId) => {
     setSelectedLinkedItems((prev) => {
       const exists = prev.includes(itemId);

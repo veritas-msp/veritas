@@ -167,6 +167,7 @@ export default function ServicePage({ onNavigate, serviceParams }) {
     if (activeTab === "microsoft") {
       loadO365DataForClients();
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- loaders are recreated every render; run only when activeTab or clients change
   }, [activeTab, clients]);
   useEffect(() => {
     return () => {

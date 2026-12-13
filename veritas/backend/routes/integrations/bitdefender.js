@@ -577,16 +577,6 @@ router.get("/statistics/:companyId", async (req, res) => {
         error: credErr.message,
       });
     }
-    let startTimestamp = null;
-    let endTimestamp = null;
-    if (startDate) {
-      const start = new Date(startDate);
-      startTimestamp = Math.floor(start.getTime() / 1000);
-    }
-    if (endDate) {
-      const end = new Date(endDate);
-      endTimestamp = Math.floor(end.getTime() / 1000);
-    }
     let allEndpoints = [];
     try {
       let currentPage = 1;

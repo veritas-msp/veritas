@@ -49,6 +49,7 @@ export default function BackupTitle({ data, config }) {
   };
   const healthScore = useMemo(() => {
     return calculateGlobalBackupHealthScore();
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- calculateGlobalBackupHealthScore is a local helper recreated on every render; its inputs are listed
   }, [data, config]);
   const healthScoreValue = healthScore?.score ?? null;
   const manualScore = data?.manualHealthScore;

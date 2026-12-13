@@ -1957,6 +1957,7 @@ export default function TicketDetailPage({ onNavigate, ticketData, onTicketNavFa
     setHistoryExpanded(false);
     loadDetail();
     return () => detailAbortRef.current?.abort();
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- reload only when ticketId changes; loadDetail is not memoized
   }, [ticketId]);
   // Notifications / deep-links can open a prestation ticket on /tickets — bounce to /sales.
   useEffect(() => {
@@ -2076,8 +2077,10 @@ export default function TicketDetailPage({ onNavigate, ticketData, onTicketNavFa
         if (showSpinner) setRefreshingHistory(false);
       }
     },
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- hydrateTicketCommentsWithAttachments is not memoized; refresh is keyed on ticketId
     [ticketId],
   );
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- updateTicketLive is not memoized; callbacks using it accept the per-render identity
   const updateTicketLive = async (patch, { successMessage = "" } = {}) => {
     if (!ticketId) return;
     const ticketClosed = String(ticket?.status || "").toLowerCase() === "closed";
@@ -2316,6 +2319,7 @@ export default function TicketDetailPage({ onNavigate, ticketData, onTicketNavFa
     } catch (_) {
       // silent background sync
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- hydrateTicketCommentsWithAttachments is not memoized; sync is keyed on ticketId
   }, [ticketId]);
   const submitConversationUpdate = async (targetStatus) => {
     if (!ticketId) return;
@@ -2507,17 +2511,7 @@ export default function TicketDetailPage({ onNavigate, ticketData, onTicketNavFa
       setResolvePendingReply(false);
     }
     setResolveModalOpen(true);
-  }, [
-    attachmentFiles,
-    commentDraft,
-    commentInternal,
-    copy,
-    supportCredit?.balance,
-    supportCredit?.consumed,
-    supportCredit?.eligible,
-    vaultOptionsByKey,
-    isPro,
-  ]);
+  }, [attachmentFiles, commentDraft, commentInternal, copy, vaultOptionsByKey, isPro]);
   const availableSubmitActions = useMemo(
     () =>
       (Array.isArray(copy.submitActions) ? copy.submitActions : []).filter(
@@ -4098,6 +4092,7 @@ export default function TicketDetailPage({ onNavigate, ticketData, onTicketNavFa
         resolveContactLabel,
         resolveClientLabel,
       ),
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- label resolvers are plain functions; their inputs (users, contacts, clients) are listed
     [ticket, users, contacts, clients, copy, locale],
   );
   const breadcrumbClientId = useMemo(() => {
@@ -4344,7 +4339,13 @@ export default function TicketDetailPage({ onNavigate, ticketData, onTicketNavFa
     if (ticketSlaView.phase === "resolution") return copy.slaTitle.resolution;
     if (ticketSlaView.phase === "closed") return copy.slaTitle.closed;
     return copy.slaTitle.default;
-  }, [ticketSlaView.phase]);
+  }, [
+    ticketSlaView.phase,
+    copy.slaTitle.firstResponse,
+    copy.slaTitle.resolution,
+    copy.slaTitle.closed,
+    copy.slaTitle.default,
+  ]);
   const ticketTakeoverStat = useMemo(() => computeTicketTakeoverStat(ticket), [ticket]);
   const ticketTakeoverLabel = useMemo(() => {
     if (!ticketTakeoverStat) return copy.fallbackEmDash;
@@ -4386,9 +4387,11 @@ export default function TicketDetailPage({ onNavigate, ticketData, onTicketNavFa
       requesterDisplayName && requesterDisplayName !== "-" ? requesterDisplayName : "",
     );
   }, [requesterDisplayName]);
+  const assigneeUserIdsKey = assigneeUserIds.join(",");
+  const assigneeTeamIdsKey = assigneeTeamIds.join(",");
   useEffect(() => {
     setAssigneeSearch("");
-  }, [assigneeUserIds.join(","), assigneeTeamIds.join(",")]);
+  }, [assigneeUserIdsKey, assigneeTeamIdsKey]);
   const watcherUserIds = useMemo(
     () => (ticket?.watchers || []).map((w) => String(w.user_id)),
     [ticket?.watchers],
@@ -4461,6 +4464,7 @@ export default function TicketDetailPage({ onNavigate, ticketData, onTicketNavFa
       ),
     [filteredCategoryOptions, copy],
   );
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- selectRequester is not memoized; callbacks using it accept the per-render identity
   const selectRequester = async (contact) => {
     const fullName = `${contact?.prenom || ""} ${contact?.nom || ""}`.trim();
     setRequesterSearch(fullName || contact?.email || "");
@@ -5129,6 +5133,7 @@ export default function TicketDetailPage({ onNavigate, ticketData, onTicketNavFa
     if (!editingCommentId || !commentEditEditorRef.current) return;
     commentEditEditorRef.current.innerHTML = editingCommentDraft;
     commentEditEditorRef.current.focus();
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- sync the draft into the editor only when editing starts, not on each keystroke
   }, [editingCommentId]);
   const requesterInteractions = useMemo(() => {
     if (!ticket) return [];
@@ -5497,6 +5502,7 @@ export default function TicketDetailPage({ onNavigate, ticketData, onTicketNavFa
       window.cancelAnimationFrame(rafId);
       timeoutIds.forEach((id) => window.clearTimeout(id));
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- re-scroll only on ticket switch or load end, not on every ticket update
   }, [ticketId, loading, scrollTimelineToBottom]);
   useLayoutEffect(() => {
     if (loading || !ticket) return;
@@ -6114,6 +6120,7 @@ export default function TicketDetailPage({ onNavigate, ticketData, onTicketNavFa
   const descriptionAttachments = useMemo(() => {
     const all = Array.isArray(ticket?.attachments) ? ticket.attachments : [];
     return all.map(normalizeAttachment).filter((item) => item && !item.comment_id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- normalizeAttachment is a pure helper recreated each render
   }, [ticket?.attachments]);
   const ticketTopBar = (
     <header className={`${styles.ticketChromeBar} ${styles.ticketHeaderBar}`}>

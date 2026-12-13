@@ -460,6 +460,7 @@ export default function InstanceDetailPage({ instanceData, onNavigate, onUpdate 
         ),
       },
     ],
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- handleOpenJob is recreated every render; rebuild columns only when copy or formatter changes
     [copy, formatDateTime],
   );
 

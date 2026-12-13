@@ -47,7 +47,7 @@ function displayNameFromRow(row) {
   if (!email) return "User";
   const local = email.split("@")[0] || email;
   return local
-    .split(/[._+\-]+/)
+    .split(/[._+-]+/)
     .filter(Boolean)
     .map((p) => p.charAt(0).toUpperCase() + p.slice(1).toLowerCase())
     .join(" ");

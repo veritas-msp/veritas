@@ -284,7 +284,7 @@ function resolveMaxMailAttachmentBytes(collector) {
 function sanitizeMailAttachmentFilename(name, mimeType) {
   const base =
     String(name || "email-file")
-      .replace(/[^\w.\-]+/g, "_")
+      .replace(/[^\w.-]+/g, "_")
       .slice(0, 120) || "email-file";
   const ext = path.extname(base).toLowerCase();
   const mime = String(mimeType || "")

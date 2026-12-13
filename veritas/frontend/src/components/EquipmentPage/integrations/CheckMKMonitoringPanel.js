@@ -170,7 +170,10 @@ export default function CheckMKMonitoringPanel({
     layout === "tab" || isReport
       ? `${styles.panel} ${styles.panelTab}${isReport ? ` ${styles.panelReport}` : ""}`
       : styles.panel;
-  const services = checkmkData?.services?.services || [];
+  const services = useMemo(
+    () => checkmkData?.services?.services || [],
+    [checkmkData?.services?.services],
+  );
 
   const allEvents = useMemo(() => {
     const primary = checkmkData?.events?.events || [];
@@ -184,9 +187,14 @@ export default function CheckMKMonitoringPanel({
     return [...map.values()];
   }, [checkmkData]);
 
-  const allNotifications =
-    checkmkData?.notifications?.notifications || checkmkData?.notifications?.events || [];
-  const availabilityByPeriod = checkmkData?.availabilityByPeriod || {};
+  const allNotifications = useMemo(
+    () => checkmkData?.notifications?.notifications || checkmkData?.notifications?.events || [],
+    [checkmkData?.notifications],
+  );
+  const availabilityByPeriod = useMemo(
+    () => checkmkData?.availabilityByPeriod || {},
+    [checkmkData?.availabilityByPeriod],
+  );
   const kpis = useMemo(
     () =>
       computeCheckMKKpis({

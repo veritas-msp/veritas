@@ -224,6 +224,7 @@ export default function MicrosoftSecurityStats({
   }, []);
   const handleMfaUpdate = useCallback(() => {
     loadMfaUserData();
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- loadMfaUserData is recreated every render
   }, []);
   useEffect(() => {
     if (propsStats) {
@@ -242,12 +243,14 @@ export default function MicrosoftSecurityStats({
         setLastSyncDate(new Date(storedSyncDate));
       }
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- loaders are recreated every render; run only when stats, campaign or clientId change
   }, [propsStats, campaign, clientId]);
   useEffect(() => {
     if (refreshTrigger != null && refreshTrigger > 0 && clientId) {
       loadMfaUserData();
       loadSnapshotUsers();
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- reload only when refreshTrigger changes
   }, [refreshTrigger]);
   const loadSnapshotUsers = async () => {
     if (!clientId) {

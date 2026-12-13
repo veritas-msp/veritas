@@ -141,7 +141,7 @@ export default function TeamsTab({ teamsData, theme, embedded = false }) {
       : {
           total: typeof rawCalls === "number" ? rawCalls : 0,
         };
-  const allTeams = teamsData?.teams?.teamsList || [];
+  const allTeams = useMemo(() => teamsData?.teams?.teamsList || [], [teamsData?.teams?.teamsList]);
   const sortedTeams = useMemo(() => {
     const filtered = allTeams.filter((team) => {
       const name = (team.displayName || team.name || "").toLowerCase();

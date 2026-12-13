@@ -237,6 +237,7 @@ export default function ClientTicketDetailPage() {
   };
   useEffect(() => {
     loadTicket();
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- loadTicket is recreated every render; reload only when ticketId changes
   }, [ticketId]);
   useEffect(() => {
     const el = timelineRef.current;

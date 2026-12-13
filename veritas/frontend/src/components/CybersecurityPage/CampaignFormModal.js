@@ -80,7 +80,7 @@ export default function CampaignFormModal({
   const enterpriseAutocompleteRef = useRef(null);
   const credentialsRequestRef = useRef(0);
   const clientList = useMemo(() => (Array.isArray(clients) ? clients : []), [clients]);
-  const modalCopy = copy?.modal || {};
+  const modalCopy = useMemo(() => copy?.modal || {}, [copy?.modal]);
   const sections = useMemo(
     () => [
       {
@@ -224,6 +224,7 @@ export default function CampaignFormModal({
     return () => {
       cancelled = true;
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- credential fields are written by this effect; refetch only when open, client or mode changes
   }, [open, formData?.client_id, isEditing, onFormDataChange]);
   const patchForm = (patch) => {
     onFormDataChange?.((prev) => ({

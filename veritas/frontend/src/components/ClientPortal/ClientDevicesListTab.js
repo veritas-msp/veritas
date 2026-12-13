@@ -247,6 +247,7 @@ function ColumnsModal({
   useEffect(() => {
     if (!open) return;
     setColumnOrder(buildColumnEditorOrder(visibleColumns, availableColumns));
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- resync column order only when the modal opens or the family changes
   }, [open, familyKey]);
 
   if (!open) return null;
@@ -438,6 +439,7 @@ export default function ClientDevicesListTab({ category, alertIndex, alertCopy }
     );
     setColumnsModalOpen(false);
     setSearch("");
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- reset columns only when the category key changes
   }, [category?.key]);
 
   const applyColumns = (nextKeys) => {

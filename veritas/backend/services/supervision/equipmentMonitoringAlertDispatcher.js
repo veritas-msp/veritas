@@ -203,16 +203,13 @@ async function createCriterionAlertTicket({
     "monitoring",
     clientId,
   ];
-  let paramIndex = vals.length + 1;
   if (hasEquipmentInfo) {
     cols.push("equipment_info");
     vals.push(JSON.stringify(equipmentInfo));
-    paramIndex += 1;
   }
   if (hasMonitoringMeta) {
     cols.push("monitoring_meta");
     vals.push(JSON.stringify(monitoringMeta));
-    paramIndex += 1;
   }
   const placeholders = vals.map((_, i) => `$${i + 1}`);
   const result = await pool.query(

@@ -106,7 +106,7 @@ export default function InfrastructureEquipmentTable({
   totalCountLabel = null,
 }) {
   const [search, setSearch] = useState("");
-  const safeEquipments = Array.isArray(equipments) ? equipments : [];
+  const safeEquipments = useMemo(() => (Array.isArray(equipments) ? equipments : []), [equipments]);
   const filteredEquipments = useMemo(() => {
     if (!search.trim()) {
       return safeEquipments;

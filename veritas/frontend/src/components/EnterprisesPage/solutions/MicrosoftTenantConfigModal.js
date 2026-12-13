@@ -152,6 +152,7 @@ export default function MicrosoftTenantConfigModal({
 
   useEffect(() => {
     loadCredentials();
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- reload only when client or initial tenant changes, not on editing state changes
   }, [client?.id, initialEditingTenant?.id, initialEditingTenant?.tenantId]);
 
   const patchForm = (key, value) => setForm((prev) => ({ ...prev, [key]: value }));

@@ -184,7 +184,7 @@ function ticketSortValue(ticket, key) {
 }
 
 function HomeTicketsTable({ tickets, localeTag, copy, onOpenTicket, family, loading = false }) {
-  const cols = copy?.ticketsTable || {};
+  const cols = useMemo(() => copy?.ticketsTable || {}, [copy?.ticketsTable]);
   const pinMajor = useCallback(
     (ticket) => family === "support" && Boolean(ticket?.isMajorIncident),
     [family],
@@ -439,7 +439,7 @@ export default function HomeSupervisionSection({
 }) {
   const localeTag = getLocaleTag(locale);
   const labels = copy?.panels?.supervision || {};
-  const ticketLabels = copy?.panels?.tickets || {};
+  const ticketLabels = useMemo(() => copy?.panels?.tickets || {}, [copy?.panels?.tickets]);
   const eventsLabels = copy?.panels?.events || {};
 
   const supportTicketKpiCards = useMemo(

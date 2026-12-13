@@ -333,9 +333,7 @@ async function getAllPartnersFromAPI() {
   }
   try {
     testedEndpoints.push("Microsoft Graph /organization");
-    const orgResponse = await callGraphApi("/organization");
-    if (orgResponse.value && Array.isArray(orgResponse.value) && orgResponse.value.length > 0) {
-    }
+    await callGraphApi("/organization");
   } catch (orgError) {
     errors.push({
       endpoint: "Microsoft Graph /organization",
@@ -693,32 +691,58 @@ function normalizePartners(partners) {
   });
 }
 async function syncPartners() {
-  try {
-    const apiResult = await getAllPartnersFromAPI();
-    const apiPartners = apiResult.partners || [];
-    const source = apiResult.source;
-    const errorInfo = apiResult.errorInfo;
-    const testedEndpoints = apiResult.testedEndpoints || apiResult.errorInfo?.testedEndpoints || [];
-    const dbResult = await pool.query("SELECT * FROM v_b_s_ms_partner");
-    const dbPartners = dbResult.rows;
-    const dbPartnersMap = new Map(dbPartners.map((p) => [p.partner_id, p]));
-    const stats = {
-      created: 0,
-      updated: 0,
-      deleted: 0,
-      unchanged: 0,
-    };
-    const apiPartnersMap = new Map(apiPartners.map((p) => [p.partner_id, p]));
-    for (const apiPartner of apiPartners) {
-      const dbPartner = dbPartnersMap.get(apiPartner.partner_id);
-      if (!dbPartner) {
-        await pool.query(
-          `INSERT INTO v_b_s_ms_partner 
+  const apiResult = await getAllPartnersFromAPI();
+  const apiPartners = apiResult.partners || [];
+  const source = apiResult.source;
+  const errorInfo = apiResult.errorInfo;
+  const testedEndpoints = apiResult.testedEndpoints || apiResult.errorInfo?.testedEndpoints || [];
+  const dbResult = await pool.query("SELECT * FROM v_b_s_ms_partner");
+  const dbPartners = dbResult.rows;
+  const dbPartnersMap = new Map(dbPartners.map((p) => [p.partner_id, p]));
+  const stats = {
+    created: 0,
+    updated: 0,
+    deleted: 0,
+    unchanged: 0,
+  };
+  const apiPartnersMap = new Map(apiPartners.map((p) => [p.partner_id, p]));
+  for (const apiPartner of apiPartners) {
+    const dbPartner = dbPartnersMap.get(apiPartner.partner_id);
+    if (!dbPartner) {
+      await pool.query(
+        `INSERT INTO v_b_s_ms_partner 
            (partner_id, company_name, domain, relationship_to_partner, mpn_id, 
             location_country, location_city, status, raw_data, last_synced_at)
            VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, NOW())`,
+        [
+          apiPartner.partner_id,
+          apiPartner.company_name,
+          apiPartner.domain,
+          apiPartner.relationship_to_partner,
+          apiPartner.mpn_id,
+          apiPartner.location_country,
+          apiPartner.location_city,
+          apiPartner.status,
+          JSON.stringify(apiPartner.raw_data),
+        ],
+      );
+      stats.created++;
+    } else {
+      const hasChanges =
+        dbPartner.company_name !== apiPartner.company_name ||
+        dbPartner.domain !== apiPartner.domain ||
+        dbPartner.status !== apiPartner.status ||
+        dbPartner.mpn_id !== apiPartner.mpn_id ||
+        dbPartner.location_country !== apiPartner.location_country ||
+        dbPartner.location_city !== apiPartner.location_city;
+      if (hasChanges) {
+        await pool.query(
+          `UPDATE v_b_s_ms_partner 
+             SET company_name = $1, domain = $2, relationship_to_partner = $3,
+                 mpn_id = $4, location_country = $5, location_city = $6,
+                 status = $7, raw_data = $8, updated_at = NOW(), last_synced_at = NOW()
+             WHERE partner_id = $9`,
           [
-            apiPartner.partner_id,
             apiPartner.company_name,
             apiPartner.domain,
             apiPartner.relationship_to_partner,
@@ -727,85 +751,50 @@ async function syncPartners() {
             apiPartner.location_city,
             apiPartner.status,
             JSON.stringify(apiPartner.raw_data),
+            apiPartner.partner_id,
           ],
         );
-        stats.created++;
+        stats.updated++;
       } else {
-        const hasChanges =
-          dbPartner.company_name !== apiPartner.company_name ||
-          dbPartner.domain !== apiPartner.domain ||
-          dbPartner.status !== apiPartner.status ||
-          dbPartner.mpn_id !== apiPartner.mpn_id ||
-          dbPartner.location_country !== apiPartner.location_country ||
-          dbPartner.location_city !== apiPartner.location_city;
-        if (hasChanges) {
-          await pool.query(
-            `UPDATE v_b_s_ms_partner 
-             SET company_name = $1, domain = $2, relationship_to_partner = $3,
-                 mpn_id = $4, location_country = $5, location_city = $6,
-                 status = $7, raw_data = $8, updated_at = NOW(), last_synced_at = NOW()
-             WHERE partner_id = $9`,
-            [
-              apiPartner.company_name,
-              apiPartner.domain,
-              apiPartner.relationship_to_partner,
-              apiPartner.mpn_id,
-              apiPartner.location_country,
-              apiPartner.location_city,
-              apiPartner.status,
-              JSON.stringify(apiPartner.raw_data),
-              apiPartner.partner_id,
-            ],
-          );
-          stats.updated++;
-        } else {
-          await pool.query(
-            "UPDATE v_b_s_ms_partner SET last_synced_at = NOW() WHERE partner_id = $1",
-            [apiPartner.partner_id],
-          );
-          stats.unchanged++;
-        }
-      }
-    }
-    for (const dbPartner of dbPartnersMap.values()) {
-      if (!apiPartnersMap.has(dbPartner.partner_id)) {
         await pool.query(
-          "UPDATE v_b_s_ms_partner SET status = $1, updated_at = NOW() WHERE partner_id = $2",
-          ["inactive", dbPartner.partner_id],
+          "UPDATE v_b_s_ms_partner SET last_synced_at = NOW() WHERE partner_id = $1",
+          [apiPartner.partner_id],
         );
-        stats.deleted++;
+        stats.unchanged++;
       }
     }
-    let warning = null;
-    let diagnosticMessage = null;
-    if (apiPartners.length === 0) {
-      warning = "No partner found in l\\'API.\\n\\n";
-      if (errorInfo) {
-        warning += `Source tested: ${source || "unknown"}\\n\\n`;
-        if (errorInfo.testedEndpoints && errorInfo.testedEndpoints.length > 0) {
-          warning += "Endpoints tested:\\n";
-          errorInfo.testedEndpoints.forEach((endpoint) => {
-            warning += `- ${endpoint}\n`;
-          });
-          warning += "\n";
-        }
-        if (errorInfo.errors && errorInfo.errors.length > 0) {
-          warning += "Errors encountered:\\n";
-          errorInfo.errors.forEach((err) => {
-            warning += `- ${err.endpoint}: ${err.status} - ${err.message || "No message"}\\n`;
-          });
-          warning += "\n";
-        }
-        if (errorInfo.suggestion) {
-          warning += errorInfo.suggestion;
-        } else {
-          warning +=
-            "The customers you see in Partner Center probably require " +
-            "App+User authentication (application + signed-in user) " +
-            "rather than App-only authentication (client_credentials only).\\n\\n" +
-            "To retrieve your CSP customers, you need to implement App+User authentication " +
-            "with the OAuth 2.0 Authorization Code flow.";
-        }
+  }
+  for (const dbPartner of dbPartnersMap.values()) {
+    if (!apiPartnersMap.has(dbPartner.partner_id)) {
+      await pool.query(
+        "UPDATE v_b_s_ms_partner SET status = $1, updated_at = NOW() WHERE partner_id = $2",
+        ["inactive", dbPartner.partner_id],
+      );
+      stats.deleted++;
+    }
+  }
+  let warning = null;
+  let diagnosticMessage = null;
+  if (apiPartners.length === 0) {
+    warning = "No partner found in l\\'API.\\n\\n";
+    if (errorInfo) {
+      warning += `Source tested: ${source || "unknown"}\\n\\n`;
+      if (errorInfo.testedEndpoints && errorInfo.testedEndpoints.length > 0) {
+        warning += "Endpoints tested:\\n";
+        errorInfo.testedEndpoints.forEach((endpoint) => {
+          warning += `- ${endpoint}\n`;
+        });
+        warning += "\n";
+      }
+      if (errorInfo.errors && errorInfo.errors.length > 0) {
+        warning += "Errors encountered:\\n";
+        errorInfo.errors.forEach((err) => {
+          warning += `- ${err.endpoint}: ${err.status} - ${err.message || "No message"}\\n`;
+        });
+        warning += "\n";
+      }
+      if (errorInfo.suggestion) {
+        warning += errorInfo.suggestion;
       } else {
         warning +=
           "The customers you see in Partner Center probably require " +
@@ -814,26 +803,31 @@ async function syncPartners() {
           "To retrieve your CSP customers, you need to implement App+User authentication " +
           "with the OAuth 2.0 Authorization Code flow.";
       }
-      diagnosticMessage = {
-        source: source,
-        errorInfo: errorInfo,
-        testedEndpoints: testedEndpoints,
-        suggestion: errorInfo?.suggestion || "Check permissions and configuration application",
-      };
+    } else {
+      warning +=
+        "The customers you see in Partner Center probably require " +
+        "App+User authentication (application + signed-in user) " +
+        "rather than App-only authentication (client_credentials only).\\n\\n" +
+        "To retrieve your CSP customers, you need to implement App+User authentication " +
+        "with the OAuth 2.0 Authorization Code flow.";
     }
-    return {
-      success: true,
-      stats,
-      total: apiPartners.length,
+    diagnosticMessage = {
       source: source,
-      warning: warning,
-      diagnostic: diagnosticMessage,
-      testedEndpoints: testedEndpoints,
       errorInfo: errorInfo,
+      testedEndpoints: testedEndpoints,
+      suggestion: errorInfo?.suggestion || "Check permissions and configuration application",
     };
-  } catch (error) {
-    throw error;
   }
+  return {
+    success: true,
+    stats,
+    total: apiPartners.length,
+    source: source,
+    warning: warning,
+    diagnostic: diagnosticMessage,
+    testedEndpoints: testedEndpoints,
+    errorInfo: errorInfo,
+  };
 }
 async function getApplicationInfo(clientId) {
   try {

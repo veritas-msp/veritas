@@ -31,6 +31,7 @@ const StepContractOptions = ({ form, setForm }) => {
       }
     };
     loadUsers();
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- load users once on mount with the initial commercial
   }, []);
   useEffect(() => {
     const handleClickOutside = (e) => {

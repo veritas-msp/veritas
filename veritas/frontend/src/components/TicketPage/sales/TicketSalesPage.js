@@ -558,7 +558,7 @@ export default function TicketSalesPage({ onNavigate, pageParams = null, onPageP
     if (!ticketViews.some((view) => String(view.id) === String(activeViewId))) {
       setActiveViewId(DEFAULT_TICKET_VIEW_ID);
     }
-  }, [ticketViews, activeViewId, builtinTicketViews, viewsLoaded]);
+  }, [ticketViews, activeViewId, builtinTicketViews, viewsLoaded, setActiveViewId]);
   useEffect(() => {
     const viewId = String(pageParams?.viewId || "").trim();
     const nextViewMode = String(pageParams?.viewMode || "").trim();
@@ -567,6 +567,7 @@ export default function TicketSalesPage({ onNavigate, pageParams = null, onPageP
     if (nextViewMode === "trash" && canTrash) setViewMode("trash");
     else if (nextViewMode === "active") setViewMode("active");
     onPageParamsConsumed?.();
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- apply pageParams only when they change
   }, [pageParams, onPageParamsConsumed, canTrash]);
   const categoryLabels = useMemo(
     () =>
@@ -694,6 +695,7 @@ export default function TicketSalesPage({ onNavigate, pageParams = null, onPageP
         ...extra,
       };
     },
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- activeViewRulesKey intentionally retriggers the search payload when view rules change
     [
       activeView?.rules,
       activeViewRulesKey,
@@ -1411,6 +1413,7 @@ export default function TicketSalesPage({ onNavigate, pageParams = null, onPageP
       }
     }
     return items;
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- menu handlers are plain functions; the menu rebuilds on the listed state
   }, [
     contextMenu?.ticket,
     pageCopy.contextMenu,

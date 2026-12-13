@@ -179,6 +179,7 @@ export default function TenantDetailPage({
       abortControllerRef.current.abort();
     }
     abortControllerRef.current = createTrackedAbortController();
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- reset only when the tenant identity changes
   }, [tenantData?.clientId, tenantData?.azureCredentialId, tenantData?.tenantId]);
 
   useEffect(() => {
@@ -193,6 +194,7 @@ export default function TenantDetailPage({
     if (targetKey && targetKey === tenantTargetKey(tenantData)) {
       loadStoredTenantData();
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- load stored data only when the tenant identity changes
   }, [
     detailData?.clientId,
     detailData?.azureCredentialId,
@@ -431,8 +433,11 @@ export default function TenantDetailPage({
     }
   };
 
-  const licences = statistics?.licences || statistics?.licenses || [];
-  const users = statistics?.users || [];
+  const licences = useMemo(
+    () => statistics?.licences || statistics?.licenses || [],
+    [statistics?.licences, statistics?.licenses],
+  );
+  const users = useMemo(() => statistics?.users || [], [statistics?.users]);
 
   const dashboardMetrics = useMemo(() => {
     if (!users || users.length === 0) return null;

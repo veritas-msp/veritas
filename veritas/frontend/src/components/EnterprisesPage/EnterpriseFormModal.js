@@ -182,6 +182,7 @@ export default function EnterpriseFormModal({
     if (primary?.nom?.trim()) {
       setContactSearch(formatPrimaryContactLabel(primary));
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- re-sync the label only when primary contact fields change
   }, [
     open,
     form?.primaryContact?.id,
@@ -482,7 +483,7 @@ export default function EnterpriseFormModal({
     } finally {
       setLoadingAgentProfiles(false);
     }
-  }, [agentProfiles.length, copy.toasts.agentProfilesLoadError]);
+  }, [agentProfiles, copy.toasts.agentProfilesLoadError]);
   const openCreateAgentModal = useCallback(async () => {
     const profiles = await loadAgentProfiles();
     const defaultProfile = resolveAgentProfileName(profiles);

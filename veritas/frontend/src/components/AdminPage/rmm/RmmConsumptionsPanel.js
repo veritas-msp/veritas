@@ -57,7 +57,7 @@ export default function RmmConsumptionsPanel({
   const c = copy.consumptions;
   const heartbeatMinutes = settings?.heartbeatIntervalMinutes ?? 5;
   const metrics = settings?.metrics ?? DEFAULT_METRICS;
-  const collectors = settings?.collectors ?? {};
+  const collectors = useMemo(() => settings?.collectors ?? {}, [settings?.collectors]);
   const avgDisks = metricsStorage?.stats?.avgDisksPerAgent ?? 3;
   const activeAgents = Math.max(0, Number(agentCount) || 0);
   const storageStats = metricsStorage?.stats ?? null;

@@ -180,7 +180,7 @@ export default function CustomEquipmentModal({
   const configCopy = useMemo(() => getEnterpriseConfigModalsCopy(locale), [locale]);
   const copy = useMemo(() => getEquipmentModalsCopy(locale), [locale]);
   const formCopy = copy.form || {};
-  const sectionCopy = copy.sections || {};
+  const sectionCopy = useMemo(() => copy.sections || {}, [copy.sections]);
   const formFields = useMemo(() => getFormFields(locale).fields || {}, [locale]);
   const [activeSection, setActiveSection] = useState("identity");
   const [form, setForm] = useState(() =>

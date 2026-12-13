@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback, useRef } from "react";
+import { useState, useEffect, useCallback, useRef, useMemo } from "react";
 import { Icon as IconifyIcon } from "@iconify/react";
 import { useTheme } from "../../../hooks/useTheme";
 import styles from "./O365.module.css";
@@ -32,7 +32,7 @@ const DASHBOARD_METRIC_KEYS = [
 const easeOutCubic = (t) => 1 - Math.pow(1 - t, 3);
 const O365 = ({ config, data, setData }) => {
   const { theme } = useTheme();
-  const o365 = data || {};
+  const o365 = useMemo(() => data || {}, [data]);
   const clientId = config?.client?.id;
   const isBrowser = typeof window !== "undefined";
   useEffect(() => {

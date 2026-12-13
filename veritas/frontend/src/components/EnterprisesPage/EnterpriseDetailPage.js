@@ -1558,6 +1558,7 @@ export default function ClientDetailPage({ onNavigate, clientData }) {
     window.dispatchEvent(new Event("refreshEnterprises"));
   };
   useEffect(() => {
+    const logsController = logsControllerRef.current;
     isMountedRef.current = true;
     const controller = createTrackedAbortController();
     loadControllerRef.current?.abort();
@@ -1568,8 +1569,9 @@ export default function ClientDetailPage({ onNavigate, clientData }) {
       controller.abort();
       contactsControllerRef.current?.abort();
       prestatairesControllerRef.current?.abort();
-      logsControllerRef.current?.abort();
+      logsController?.abort();
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- loadClientData is recreated every render; reload only when the client id changes
   }, [urlClientId, clientData?.clientId, clientData?.client?.id]);
   useEffect(() => {
     const id = client?.id ?? null;
@@ -1797,6 +1799,7 @@ export default function ClientDetailPage({ onNavigate, clientData }) {
       modulesData,
       customFamilies: families,
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- loadTotalEquipment is recreated every render
   }, [client?.id]);
   useEffect(() => {
     if (!client?.id) return undefined;
@@ -1821,6 +1824,7 @@ export default function ClientDetailPage({ onNavigate, clientData }) {
     setLoadingContacts(false);
     prestatairesControllerRef.current?.abort();
     setLoadingPrestataires(false);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- loaders are recreated every render; reload only when client id changes
   }, [client?.id]);
   useEffect(() => {
     setEquipmentSearchQuery("");
@@ -1896,6 +1900,7 @@ export default function ClientDetailPage({ onNavigate, clientData }) {
         });
       }
     },
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- buildFormDataFromClient is recreated every render
     [getContractModules],
   );
   const writeEnterpriseCache = useCallback((clientId, snapshot = {}) => {
@@ -2766,13 +2771,16 @@ export default function ClientDetailPage({ onNavigate, clientData }) {
         : undefined,
     );
   };
-  const handleOpenCampaign = (campaign) => {
-    if (!campaign?.id || !onNavigate || isCommunity) return;
-    onNavigate("CampaignDetail", {
-      ...campaign,
-      client_id: campaign.client_id || client?.id,
-    });
-  };
+  const handleOpenCampaign = useCallback(
+    (campaign) => {
+      if (!campaign?.id || !onNavigate || isCommunity) return;
+      onNavigate("CampaignDetail", {
+        ...campaign,
+        client_id: campaign.client_id || client?.id,
+      });
+    },
+    [onNavigate, isCommunity, client?.id],
+  );
   const buildDefaultCampaignForm = useCallback(() => {
     const today = new Date();
     const end = new Date(today);
@@ -2792,11 +2800,11 @@ export default function ClientDetailPage({ onNavigate, clientData }) {
       description: "",
     };
   }, [client?.id]);
-  const handleOpenCreateCampaign = () => {
+  const handleOpenCreateCampaign = useCallback(() => {
     if (isCommunity || !client?.id || !canManageCampaigns) return;
     setCampaignFormData(buildDefaultCampaignForm());
     setShowCampaignModal(true);
-  };
+  }, [isCommunity, client?.id, canManageCampaigns, buildDefaultCampaignForm]);
   const closeServiceBrickMenu = useCallback(() => setServiceBrickMenu(null), []);
   const openServiceBrickMenu = useCallback((brick, event) => {
     if (!brick?.type || !SERVICE_BRICK_MENU_TYPES.has(brick.type)) return;
@@ -2962,6 +2970,7 @@ export default function ClientDetailPage({ onNavigate, clientData }) {
       }
     },
     [
+      handleOpenCampaign,
       backupInstances,
       campaigns,
       client,
@@ -3060,14 +3069,12 @@ export default function ClientDetailPage({ onNavigate, clientData }) {
       }
     },
     [
+      copy.toast?.googleWorkspaceSoon,
+      handleOpenCreateCampaign,
       canManageCampaigns,
       client?.id,
-      configuredAntivirusSolutions.length,
-      configuredAntispamSolutions.length,
-      configuredDomains.length,
       configuredMicrosoftTenants.length,
       copy.proFeatures,
-      globalOvhConfigured,
       openSslModal,
       openLicencesModal,
       isCommunity,
@@ -3874,7 +3881,7 @@ export default function ClientDetailPage({ onNavigate, clientData }) {
     } catch (error) {
       console.error("Error reloading support credits:", error);
     }
-  }, [client?.id]);
+  }, [client?.id, patchEnterpriseExtras]);
   const supportCreditPackSeed = useMemo(
     () => (client?.id ? { client_id: client.id } : null),
     [client?.id],
@@ -4309,6 +4316,7 @@ export default function ClientDetailPage({ onNavigate, clientData }) {
       }
     },
     [
+      writeEnterpriseCache,
       canEditClient,
       client?.id,
       copy.toast.saveError,

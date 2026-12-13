@@ -481,7 +481,7 @@ export function AntispamOverviewPanel({
       abortRef.current?.abort();
     };
   }, [customerId]);
-  const sections = dashboard?.sections || {};
+  const sections = useMemo(() => dashboard?.sections || {}, [dashboard?.sections]);
   const customerName =
     sections.customer?.data?.name ||
     antispamItem?.customerName ||

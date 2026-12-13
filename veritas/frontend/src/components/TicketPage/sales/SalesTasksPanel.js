@@ -296,7 +296,10 @@ export default function SalesTasksPanel({
 
   const canManageCredits = Boolean(supportCredit?.eligible && creditCopy);
   const fieldsCopy = creditCopy || {};
-  const sourceBalances = supportCredit?.sourceBalances || {};
+  const sourceBalances = useMemo(
+    () => supportCredit?.sourceBalances || {},
+    [supportCredit?.sourceBalances],
+  );
 
   const userOptions = useMemo(
     () =>
@@ -322,7 +325,7 @@ export default function SalesTasksPanel({
   );
 
   const isEditing = Boolean(editingTask?.id);
-  const modalCopy = copy.modal || {};
+  const modalCopy = useMemo(() => copy.modal || {}, [copy.modal]);
 
   const resetCreditForm = (alreadyDebited = false) => {
     setCreditEnabled(false);
@@ -421,6 +424,7 @@ export default function SalesTasksPanel({
       document.removeEventListener("keydown", onKeyDown);
       document.body.style.overflow = previousOverflow;
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- resetForm is not memoized; the listener only depends on open/saving
   }, [open, saving]);
 
   useEffect(() => {

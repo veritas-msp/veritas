@@ -2,16 +2,6 @@ import { pool } from "../../database/db.js";
 import { ensureSupervisionAlertRulesSchema } from "../../services/schema/ensureSupervisionAlertRulesSchema.js";
 const SINGLETON_ID = 1;
 const SEVERITIES = new Set(["low", "normal", "high", "urgent"]);
-/** Critères monitoring du centre (réconciliation après sync CheckMK). */
-const CENTRE_MONITORING_CRITERION_KEYS = ["monitor_critical", "monitor_warning", "no_data"];
-/** Critères contrats / licences du centre. */
-const CENTRE_CONTRACT_CRITERION_KEYS = [
-  "contract_expired",
-  "contract_expiring",
-  "contract_suspended",
-  "license_expired",
-  "license_expiring",
-];
 /** Garantie, licence de maintenance et batterie (par famille de périphérique). */
 export const CENTRE_LIFECYCLE_CRITERION_KEYS = [
   "warranty_expired",
@@ -20,12 +10,6 @@ export const CENTRE_LIFECYCLE_CRITERION_KEYS = [
   "maintenance_soon",
   "battery_expired",
   "battery_soon",
-];
-/** Tous les critères exposés dans le panneau « règles du centre ». */
-const CENTRE_CRITERION_KEYS = [
-  ...CENTRE_MONITORING_CRITERION_KEYS,
-  ...CENTRE_LIFECYCLE_CRITERION_KEYS,
-  ...CENTRE_CONTRACT_CRITERION_KEYS,
 ];
 /** Critères retirés : plus évalués, plus créés, alertes ouvertes auto-résolues. */
 // « unmapped » : un équipement pas encore relié à Checkmk est une tâche de configuration

@@ -476,6 +476,7 @@ export default function SupportStep({ client, reportPeriod = {} }) {
     const map = countMap(createdInPeriod, (t) => categoryLabel(t.category));
     const list = mapToSortedList(map);
     return list.length ? list : [{ key: "Non catégorisé", count: 0 }];
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- categoryLabel only reads categoryNames, which is listed
   }, [createdInPeriod, categoryNames]);
 
   const byType = useMemo(() => {
@@ -540,6 +541,7 @@ export default function SupportStep({ client, reportPeriod = {} }) {
         .toLowerCase();
       return haystack.includes(q);
     });
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- categoryLabel only reads categoryNames, which is listed
   }, [createdInPeriod, ticketSearch, categoryNames]);
 
   const periodLabel =

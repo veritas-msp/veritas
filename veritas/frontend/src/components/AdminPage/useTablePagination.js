@@ -7,13 +7,14 @@ export function useTablePagination(
   const [page, setPage] = useState(() => Math.max(1, Math.floor(Number(initialPage) || 1)));
   const [pageSize, setPageSize] = useState(initialPageSize);
   const skipNextResetRef = useRef(true);
-  const list = Array.isArray(items) ? items : [];
+  const list = useMemo(() => (Array.isArray(items) ? items : []), [items]);
   useEffect(() => {
     if (skipNextResetRef.current) {
       skipNextResetRef.current = false;
       return;
     }
     setPage(1);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- resetDeps is a caller-provided dependency list
   }, [...resetDeps, pageSize]);
   const totalPages = Math.max(1, Math.ceil(list.length / pageSize));
   const currentPage = list.length === 0 ? page : Math.min(page, totalPages);
