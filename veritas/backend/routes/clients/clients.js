@@ -37,6 +37,7 @@ import {
   updateClientCustomEquipment,
 } from "../../utils/equipmentFamilies.js";
 import { isCommunity } from "../../utils/edition.js";
+import { loadActivePrioritiesByClientIds } from "../../utils/clientPriority.js";
 import { requireProForClientInfra } from "../../middleware/clientInfraRoutes.js";
 import { requirePermission, requireAnyPermission } from "../../middleware/permissions.js";
 import {
@@ -169,20 +170,34 @@ const attachPrimaryContacts = (clients, primaryContactsByClientId = {}) =>
     primaryContactName: primaryContactsByClientId[String(client.id)] || null,
   }));
 const enrichClientsListPayload = async (clients) => {
-  const [countsByClientId, tagsByClientId, deletionByClientId, primaryContactsByClientId] =
-    await Promise.all([
-      fetchEquipmentCountsByClientId(),
-      fetchTagsByClientId(),
-      fetchDeletionSummaryByClientId(),
-      fetchPrimaryContactsByClientId(),
-    ]);
+  const [
+    countsByClientId,
+    tagsByClientId,
+    deletionByClientId,
+    primaryContactsByClientId,
+    prioritiesByClientId,
+  ] = await Promise.all([
+    fetchEquipmentCountsByClientId(),
+    fetchTagsByClientId(),
+    fetchDeletionSummaryByClientId(),
+    fetchPrimaryContactsByClientId(),
+    loadActivePrioritiesByClientIds(clients.map((client) => client.id)).catch(() => new Map()),
+  ]);
   return attachDeletionSummary(
     attachPrimaryContacts(
       attachClientTags(attachEquipmentCounts(clients, countsByClientId), tagsByClientId),
       primaryContactsByClientId,
     ),
     deletionByClientId,
-  );
+  ).map((client) => {
+    const priority = prioritiesByClientId.get(String(client.id));
+    return {
+      ...client,
+      activePriority: priority
+        ? { reason: priority.reason, startsOn: priority.startsOn, endsOn: priority.endsOn }
+        : null,
+    };
+  });
 };
 const invalidateClientsListCache = () => {};
 function firstCheckmkString(...values) {

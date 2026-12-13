@@ -85,3 +85,10 @@ button.name:hover {
 div.banner.banner {
   flex: 0 0 auto;
 }
+
+/* Le conteneur de la file n'a pas d'espacement entre ses enfants : sans marge, le bandeau
+   colle à la carte des alertes. Même écart que celui entre la file et le volet latéral.
+   Le mode TV gère déjà l'écart. */
+div.banner.banner:not(.bannerTv) {
+  margin-bottom: 0.85rem;
+}

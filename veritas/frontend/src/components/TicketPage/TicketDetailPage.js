@@ -2559,12 +2559,6 @@ export default function TicketDetailPage({ onNavigate, ticketData, onTicketNavFa
       setLoadingRandom(false);
     }
   };
-  const handleDisablePlayMode = () => {
-    if (!playMode) return;
-    setTicketPlayModeEnabled(false);
-    setPlayMode(false);
-    toast.info(copy.toasts.playModeDisabled);
-  };
   const runEditorCommand = (command, value = null) => {
     if (!commentEditorRef.current) return;
     commentEditorRef.current.focus();
@@ -6301,19 +6295,6 @@ export default function TicketDetailPage({ onNavigate, ticketData, onTicketNavFa
               : null}
           </div>
         ) : null}
-        {playMode && showRandomMode ? (
-          <button
-            type="button"
-            className={playModeStyles.playModeBanner}
-            onClick={handleDisablePlayMode}
-            title={copy.playMode.disableTooltip}
-            aria-label={copy.playMode.disableAria}
-          >
-            <Icon icon="mdi:dice-5" aria-hidden />
-            {copy.playMode.banner}
-            <Icon icon="mdi:close" className={playModeStyles.playModeBannerClose} aria-hidden />
-          </button>
-        ) : null}
         <SmartTooltip
           content={
             isCommunity
@@ -6350,7 +6331,7 @@ export default function TicketDetailPage({ onNavigate, ticketData, onTicketNavFa
             type="button"
             className={`${styles.ticketHeaderIconBtn} ${playMode ? playModeStyles.diceBtnActive : ""}`}
             onClick={handleRandomTicketClick}
-            disabled={loadingRandom || isReadOnly || !ticket}
+            disabled={loadingRandom || (!playMode && (isReadOnly || !ticket))}
             title={playMode ? copy.playMode.disableTooltip : copy.playMode.tooltip}
             aria-label={playMode ? copy.playMode.disableAria : copy.playMode.aria}
             aria-pressed={playMode}

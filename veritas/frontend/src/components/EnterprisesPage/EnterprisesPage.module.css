@@ -1563,6 +1563,22 @@
   min-width: 0;
 }
 
+.priorityBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.2rem;
+  flex-shrink: 0;
+  padding: 0.12rem 0.45rem;
+  border-radius: 999px;
+  background: rgba(220, 38, 38, 0.12);
+  color: #b91c1c;
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
 .onboardingBadge {
   display: inline-flex;
   align-items: center;
@@ -2472,6 +2488,11 @@
 :global(html.dark) .dataTable tbody td.expiryDate_suspended,
 :global(html.dark) .expiryDate.expiryDate_suspended {
   color: #fbbf24;
+}
+
+:global(html.dark) .priorityBadge {
+  background: rgba(248, 113, 113, 0.16);
+  color: #fca5a5;
 }
 
 :global(html.dark) .onboardingBadge {

@@ -5063,7 +5063,6 @@
 :global(html.dark) .replyBox,
 :global(html.dark) .sideConversationModal,
 :global(html.dark) .sideChatPopup,
-:global(html.dark) .ticketOptionsMenu,
 :global(html.dark) .ticketActionModalCard,
 :global(html.dark) .editor :global(.ticket-mention),
 :global(html.dark) .commentBody :global(.ticket-mention),
@@ -5073,6 +5072,8 @@
   color: color-mix(in srgb, var(--msp-accent) 55%, var(--msp-text));
 }
 
+:global(html.dark) .ticketOptionsMenu,
+:global(body.dark) .ticketOptionsMenu,
 :global(html.dark) .mentionMenu,
 :global(body.dark) .mentionMenu {
   background: var(--msp-surface-3, #1e293b);

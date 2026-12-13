@@ -1684,12 +1684,6 @@ export default function TicketPage({ onNavigate, pageParams = null, onPageParams
       setLoadingRandom(false);
     }
   };
-  const handleDisablePlayMode = () => {
-    if (!playMode) return;
-    setTicketPlayModeEnabled(false);
-    setPlayMode(false);
-    toast.info(pageCopy.playModeDisabled);
-  };
   const viewModeOptions = useMemo(
     () => [
       { id: "active", label: pageCopy.viewModeActive },
@@ -1726,25 +1720,12 @@ export default function TicketPage({ onNavigate, pageParams = null, onPageParams
           ariaLabel={pageCopy.viewModeAria || pageCopy.trashSwitchAria || "Mode d'affichage"}
         />
       ) : null}
-      {playMode && canRandomMode ? (
-        <button
-          type="button"
-          className={playModeStyles.playModeBanner}
-          onClick={handleDisablePlayMode}
-          title={pageCopy.playModeDisableTooltip}
-          aria-label={pageCopy.playModeDisableAria}
-        >
-          <Icon icon="mdi:dice-5" aria-hidden />
-          {pageCopy.playModeBanner}
-          <Icon icon="mdi:close" className={playModeStyles.playModeBannerClose} aria-hidden />
-        </button>
-      ) : null}
       {canRandomMode ? (
         <button
           type="button"
           className={`${kit.btnSquare} ${kit.btnSquareSecondary} ${playMode ? playModeStyles.diceBtnActive : ""}`.trim()}
           onClick={handleRandomTicketClick}
-          disabled={loadingRandom || viewMode === "trash"}
+          disabled={loadingRandom || (!playMode && viewMode === "trash")}
           title={playMode ? pageCopy.playModeDisableTooltip : pageCopy.playModeTooltip}
           aria-label={playMode ? pageCopy.playModeDisableAria : pageCopy.playModeAria}
           aria-pressed={playMode}

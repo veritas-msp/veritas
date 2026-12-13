@@ -5,6 +5,16 @@
  */
 export const PATCH_NOTES = [
   {
+    version: "2.1.26",
+    date: "2026-12-13",
+    highlights: [
+      "Liste des entreprises : un badge « Prioritaire » signale les clients en période prioritaire (motif et date de fin au survol).",
+      "Tickets : le bandeau du mode jeu disparaît ; le bouton « ticket au hasard » reste utilisable en mode jeu, même sur un ticket en lecture seule ou depuis la corbeille.",
+      "Centre de supervision : le bandeau de priorité ne colle plus à la carte des alertes ; le menu d’options d’un ticket s’affiche correctement en thème sombre.",
+      "Ménage du code : environ 12 000 lignes de code mort et 4 dépendances inutilisées retirées, une seule fenêtre de confirmation dans toute l’application (corrige la fermeture de celle de suppression d’un mapping Check MK).",
+    ],
+  },
+  {
     version: "2.1.25",
     date: "2026-12-13",
     highlights: [

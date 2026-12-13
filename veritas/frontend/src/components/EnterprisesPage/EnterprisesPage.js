@@ -472,6 +472,7 @@ export default function EnterprisesPage({ onNavigate, pageParams, onPageParamsCo
           );
           if (activeModuleKeys.length === 0) values.push(copy.noModuleOptions);
           if (getClientOnboardingInfo(client)) values.push(copy.onboardingBadge);
+          if (client.activePriority) values.push(copy.priorityBadge);
           return;
         }
         if (columnId === "expiration") {
@@ -1217,6 +1218,25 @@ export default function EnterprisesPage({ onNavigate, pageParams, onPageParamsCo
                                                         client.name ||
                                                         "-"}
                                                     </span>
+                                                    {client.activePriority ? (
+                                                      <span
+                                                        className={styles.priorityBadge}
+                                                        title={copy.priorityTooltip
+                                                          .replace(
+                                                            "{reason}",
+                                                            client.activePriority.reason || "",
+                                                          )
+                                                          .replace(
+                                                            "{date}",
+                                                            formatters.formatDate(
+                                                              client.activePriority.endsOn,
+                                                            ),
+                                                          )}
+                                                      >
+                                                        <Icon icon="mdi:flag-variant" aria-hidden />
+                                                        {copy.priorityBadge}
+                                                      </span>
+                                                    ) : null}
                                                     {onboarding ? (
                                                       <span className={styles.onboardingBadge}>
                                                         {copy.onboardingBadge}
