@@ -5,6 +5,18 @@
  */
 export const PATCH_NOTES = [
   {
+    version: "2.1.29",
+    date: "2026-12-13",
+    highlights: [
+      "Campagnes MFA refaites de zéro : cadrage en 5 étapes (objectifs, mode d’obligation, méthodes, périmètre), diagnostic Microsoft Graph en lecture seule avec exclusions justifiées, instantané figé au lancement puis relevé quotidien et courbe de progression.",
+      "Suivi de campagne : points d’attention calculés (administrateurs sans second facteur, accès conditionnel en rapport seul, protocoles hérités, SMS autorisé…), plan d’action, e-mails ciblés et journal.",
+      "Clôture et rapport : instantané final, bilan avec décisions et prochaines étapes, rapport détaillé aux couleurs du MSP à exporter en PDF, publier dans les documents du client ou envoyer par e-mail.",
+      "Pages Antivirus, Antispam et Tenant Microsoft 365 reprises sur un socle commun : indicateurs, tableaux filtrables et fiche de détail.",
+      "Nouvelles autorisations Microsoft Graph utilisées (Policy.Read.All, UserAuthenticationMethod.Read.All, AuditLog.Read.All, SecurityEvents.Read.All, Directory.Read.All) : sans elles, le bloc concerné s’affiche « indisponible ».",
+      "Centre de supervision : en mode TV, la file d’alertes s’affiche sans carte ni cadre autour ; le bandeau des clients prioritaires n’a plus de fond blanc ; thème olive : en-têtes de tableau sans arrondi.",
+    ],
+  },
+  {
     version: "2.1.28",
     date: "2026-12-13",
     highlights: [
