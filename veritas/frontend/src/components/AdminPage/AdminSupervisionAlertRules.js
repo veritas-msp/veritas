@@ -2,9 +2,17 @@ import { Icon } from "@iconify/react";
 import { useEffect, useMemo, useState } from "react";
 import { toast } from "react-toastify";
 
-import { updateSupervisionAlertRules } from "../../api/supervision/supervisionAlertRules";
+import {
+  fetchSupervisionDisplaySettings,
+  updateSupervisionAlertRules,
+  updateSupervisionDisplaySettings,
+} from "../../api/supervision/supervisionAlertRules";
 import { fetchSupportForms } from "../../api/tickets/tickets";
 import { useAppLocale } from "../../hooks/useAppGeneralSettings";
+import {
+  DEFAULT_PRIORITY_BANNER_SPEED,
+  publishSupervisionDisplaySettings,
+} from "../../hooks/useSupervisionDisplaySettings";
 import {
   invalidateSupervisionAlertRulesCache,
   useSupervisionAlertRules,
@@ -87,6 +95,20 @@ const COPY = {
     },
     daysBefore: "jours avant",
     blockForm: "Formulaire de ticket du bloc",
+    displayTitle: "Affichage",
+    displayHint:
+      "Le bandeau « Clients prioritaires » du centre de supervision et de l'écran mural défile en continu quand il y a plusieurs clients ou que le texte est trop long.",
+    bannerSpeed: "Vitesse de défilement du bandeau",
+    bannerSpeedHint: "Fixe : le bandeau ne bouge pas (il passe à la ligne si besoin).",
+    speeds: {
+      0: "Fixe (pas de défilement)",
+      20: "Très lente",
+      30: "Lente",
+      40: "Normale",
+      60: "Rapide",
+      90: "Très rapide",
+    },
+    speedCustom: "{value} px/s",
   },
   en: {
     loading: "Loading rules…",
@@ -140,6 +162,20 @@ const COPY = {
     },
     daysBefore: "days before",
     blockForm: "Ticket form for this block",
+    displayTitle: "Display",
+    displayHint:
+      "The “Priority clients” banner of the supervision centre and the wall screen scrolls continuously when there are several clients or the text is too long.",
+    bannerSpeed: "Banner scroll speed",
+    bannerSpeedHint: "Static: the banner does not move (it wraps if needed).",
+    speeds: {
+      0: "Static (no scrolling)",
+      20: "Very slow",
+      30: "Slow",
+      40: "Normal",
+      60: "Fast",
+      90: "Very fast",
+    },
+    speedCustom: "{value} px/s",
   },
 };
 
@@ -156,6 +192,27 @@ function FormSelect({ value, forms, t, onChange, disabled }) {
       {forms.map((form) => (
         <option key={form.id} value={String(form.id)}>
           {form.label || form.key}
+        </option>
+      ))}
+    </select>
+  );
+}
+
+const SPEED_PRESETS = [0, 20, 30, 40, 60, 90];
+
+function SpeedSelect({ value, t, onChange, disabled }) {
+  const current = Number.isFinite(Number(value)) ? Number(value) : DEFAULT_PRIORITY_BANNER_SPEED;
+  const options = SPEED_PRESETS.includes(current) ? SPEED_PRESETS : [...SPEED_PRESETS, current];
+  return (
+    <select
+      className={s.select}
+      value={String(current)}
+      disabled={disabled}
+      onChange={(e) => onChange(Number(e.target.value))}
+    >
+      {options.map((speed) => (
+        <option key={speed} value={String(speed)}>
+          {t.speeds[speed] || t.speedCustom.replace("{value}", String(speed))}
         </option>
       ))}
     </select>
@@ -204,28 +261,59 @@ export default function AdminSupervisionAlertRules({ embedded = false, onSaved }
   const [draft, setDraft] = useState(baseline);
   const [forms, setForms] = useState([]);
   const [saving, setSaving] = useState(false);
+  // Affichage (vitesse du bandeau) : stocké à part des règles, enregistré avec elles.
+  const [displayBaseline, setDisplayBaseline] = useState(null);
+  const [displayDraft, setDisplayDraft] = useState(null);
 
   useEffect(() => setDraft(baseline), [baseline]);
+  useEffect(() => {
+    const controller = new AbortController();
+    fetchSupervisionDisplaySettings({ signal: controller.signal })
+      .then((data) => {
+        setDisplayBaseline(data);
+        setDisplayDraft(data);
+      })
+      .catch(() => {
+        const fallback = { priorityBannerSpeed: DEFAULT_PRIORITY_BANNER_SPEED };
+        setDisplayBaseline(fallback);
+        setDisplayDraft(fallback);
+      });
+    return () => controller.abort();
+  }, []);
   useEffect(() => {
     fetchSupportForms({ includeDisabled: false })
       .then((rows) => setForms(Array.isArray(rows) ? rows.filter((f) => f?.enabled !== false) : []))
       .catch(() => setForms([]));
   }, []);
 
-  const dirty = JSON.stringify(draft) !== JSON.stringify(baseline);
+  const rulesDirty = JSON.stringify(draft) !== JSON.stringify(baseline);
+  const displayDirty =
+    displayDraft != null &&
+    displayDraft.priorityBannerSpeed !== displayBaseline?.priorityBannerSpeed;
+  const dirty = rulesDirty || displayDirty;
   const familyLabel = (key) =>
     familyCopy.getFamilyLabel(key, SUPERVISION_FAMILIES.find((f) => f.key === key)?.label || key);
 
   const save = async () => {
     setSaving(true);
     try {
-      const data = await updateSupervisionAlertRules(normalizeRulesTree(draft, criteria, families));
-      const saved = normalizeRulesTree(data.rules, criteria, families);
-      invalidateSupervisionAlertRulesCache();
-      applyRules?.(saved);
-      setDraft(saved);
+      if (displayDirty) {
+        const savedDisplay = await updateSupervisionDisplaySettings(displayDraft);
+        setDisplayBaseline(savedDisplay);
+        setDisplayDraft(savedDisplay);
+        publishSupervisionDisplaySettings(savedDisplay);
+      }
+      if (rulesDirty) {
+        const data = await updateSupervisionAlertRules(
+          normalizeRulesTree(draft, criteria, families),
+        );
+        const saved = normalizeRulesTree(data.rules, criteria, families);
+        invalidateSupervisionAlertRulesCache();
+        applyRules?.(saved);
+        setDraft(saved);
+        onSaved?.(saved);
+      }
       toast.success(t.saved);
-      onSaved?.(saved);
     } catch (err) {
       toast.error(err?.message || "Error");
     } finally {
@@ -428,6 +516,25 @@ export default function AdminSupervisionAlertRules({ embedded = false, onSaved }
               }
             />
           </label>
+        </div>
+      </SettingsSection>
+
+      <SettingsSection icon="mdi:television" title={t.displayTitle} description={t.displayHint}>
+        <div className={s.rows}>
+          <div className={`${s.row} ${s.rowNoSwitch}`}>
+            <span className={s.rowText}>
+              <span className={s.rowLabel}>{t.bannerSpeed}</span>
+              <span className={s.rowHint}>{t.bannerSpeedHint}</span>
+            </span>
+            <SpeedSelect
+              value={displayDraft?.priorityBannerSpeed}
+              t={t}
+              disabled={saving || !displayDraft}
+              onChange={(value) =>
+                setDisplayDraft((prev) => ({ ...prev, priorityBannerSpeed: value }))
+              }
+            />
+          </div>
         </div>
       </SettingsSection>
     </Shell>

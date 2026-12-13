@@ -9,6 +9,10 @@ import {
   listUnmonitoredSupervisionFamilies,
   saveSupervisionAlertRules,
 } from "../../utils/supervision/supervisionAlertRules.js";
+import {
+  getSupervisionDisplaySettings,
+  saveSupervisionDisplaySettings,
+} from "../../utils/supervision/supervisionDisplaySettings.js";
 import { pool } from "../../database/db.js";
 import { autoResolveSupervisionAlertsByQueueItemIds } from "../../utils/supervision/supervisionAlerts.js";
 import { reconcileEquipmentLifecycleSupervisionAlerts } from "../../utils/supervision/equipmentLifecycleSupervisionReconcile.js";
@@ -86,6 +90,31 @@ router.get(
   requireAnyPermission("supervision.view", "supervision.manage", "admin_panel.supervision_alerts"),
   (_req, res) => {
     res.json(getSupervisionAlertRulesPayload(buildDefaultSupervisionAlertRules()));
+  },
+);
+/** Affichage du centre (vitesse du bandeau « clients prioritaires », écran mural compris). */
+router.get(
+  "/display",
+  verifyJWT,
+  requireAnyPermission("supervision.view", "supervision.manage", "admin_panel.supervision_alerts"),
+  async (_req, res) => {
+    try {
+      res.json(await getSupervisionDisplaySettings());
+    } catch (err) {
+      sendRouteError(res, "[supervision-alert-rules] GET display", err);
+    }
+  },
+);
+router.put(
+  "/display",
+  verifyJWT,
+  requireAnyPermission("supervision.manage", "admin_panel.supervision_alerts"),
+  async (req, res) => {
+    try {
+      res.json(await saveSupervisionDisplaySettings(req.body || {}));
+    } catch (err) {
+      sendRouteError(res, "[supervision-alert-rules] PUT display", err);
+    }
   },
 );
 export default router;

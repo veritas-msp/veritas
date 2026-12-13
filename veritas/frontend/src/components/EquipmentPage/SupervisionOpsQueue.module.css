@@ -2340,8 +2340,9 @@
   max-width: 16rem;
   padding: 0.08rem 0.45rem;
   border-radius: 6px;
-  background: color-mix(in srgb, light-dark(#b42343, #f28b9b) 15%, transparent);
-  color: light-dark(#b42343, #f28b9b);
+  /* Lavande, comme le bandeau : distinct des sévérités, sans alarmer. */
+  background: color-mix(in srgb, light-dark(#5b45a8, #b9a8f2) 14%, transparent);
+  color: light-dark(#5b45a8, #b9a8f2);
   font-size: 0.7rem;
   font-weight: 750;
   white-space: nowrap;

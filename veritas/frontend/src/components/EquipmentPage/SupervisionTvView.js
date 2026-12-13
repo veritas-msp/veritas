@@ -197,7 +197,8 @@ export default function SupervisionTvView({
       value: day ? age(day.pickupMedianMinutes) : "—",
       label: k.pickup || "Délai de prise en charge",
       title: k.medianHint,
-      tone: day?.pickupMedianMinutes >= 30 ? "alert" : "neutral",
+      // Tendance sur 24 h : une indication, pas une alarme.
+      tone: day?.pickupMedianMinutes >= 30 ? "watch" : "neutral",
     },
     {
       key: "resolve",
