@@ -234,6 +234,16 @@ function QueueSkeletonRows({ count = 8 }) {
                 {"\u200b"}
               </span>
             </span>
+            <span className={styles.alertDetail}>
+              <SkeletonBone
+                style={{
+                  display: "inline-block",
+                  verticalAlign: "middle",
+                  width: `${[16, 12, 18, 10][index % 4]}rem`,
+                  height: "0.65rem",
+                }}
+              />
+            </span>
             <span className={styles.alertWhere}>
               <span className={styles.familyIcon}>
                 <SkeletonBone
@@ -1119,6 +1129,7 @@ export default function SupervisionOpsQueue({
                                     </span>
                                   ) : null}
                                 </span>
+                                {/* Toujours présente (vide au besoin) : toutes les lignes ont la même hauteur. */}
                                 {detailLine && detailLine !== item.title ? (
                                   <span
                                     className={styles.alertDetail}
@@ -1126,7 +1137,11 @@ export default function SupervisionOpsQueue({
                                   >
                                     {detailLine}
                                   </span>
-                                ) : null}
+                                ) : (
+                                  <span className={styles.alertDetail} aria-hidden>
+                                    {"\u00a0"}
+                                  </span>
+                                )}
                                 {inGroup ? null : (
                                   <span className={styles.alertWhere}>
                                     <span
