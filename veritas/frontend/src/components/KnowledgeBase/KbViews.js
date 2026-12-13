@@ -8,6 +8,7 @@ import ConfirmModal from "../Misc/ConfirmModal/ConfirmModal";
 import { KbModal } from "./KbDialogs";
 import { KbIcon, collectionColor, displayTitle, formatRelative } from "./kbUtils";
 import styles from "./kb.module.css";
+import { KbTabBar } from "./KbSlidingIndicator";
 
 function escapeRegExp(value) {
   return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
@@ -134,7 +135,12 @@ export function KbHome({ home, user, copy, locale, emojiMap, onOpenDoc, onCreate
       ) : null}
 
       <section className={styles.viewSection}>
-        <div className={styles.tabs}>
+        <KbTabBar
+          activeKey={tab}
+          className={`${styles.tabs} ${styles.tabsSliding}`}
+          indicatorClassName={styles.tabIndicator}
+          instantClassName={styles.indicatorInstant}
+        >
           {[
             ["updated", copy.recentUpdated],
             ...(perms.canEdit ? [["drafts", copy.myDrafts]] : []),
@@ -144,6 +150,7 @@ export function KbHome({ home, user, copy, locale, emojiMap, onOpenDoc, onCreate
               key={id}
               type="button"
               className={`${styles.tab} ${tab === id ? styles.tabActive : ""}`}
+              aria-current={tab === id ? "true" : undefined}
               onClick={() => setTab(id)}
             >
               {label}
@@ -159,7 +166,7 @@ export function KbHome({ home, user, copy, locale, emojiMap, onOpenDoc, onCreate
               {copy.newDoc}
             </button>
           ) : null}
-        </div>
+        </KbTabBar>
         {list.length ? (
           <div className={styles.docList}>
             {list.map((doc) => (
@@ -290,7 +297,12 @@ export function KbCollectionView({
       ) : null}
 
       <section className={styles.viewSection}>
-        <div className={styles.tabs}>
+        <KbTabBar
+          activeKey={sort}
+          className={`${styles.tabs} ${styles.tabsSliding}`}
+          indicatorClassName={styles.tabIndicator}
+          instantClassName={styles.indicatorInstant}
+        >
           {[
             ["manual", copy.collectionDocs],
             ["recent", copy.collectionRecent],
@@ -300,12 +312,13 @@ export function KbCollectionView({
               key={id}
               type="button"
               className={`${styles.tab} ${sort === id ? styles.tabActive : ""}`}
+              aria-current={sort === id ? "true" : undefined}
               onClick={() => setSort(id)}
             >
               {label}
             </button>
           ))}
-        </div>
+        </KbTabBar>
         {docs.length ? (
           <div className={styles.docList}>
             {docs.map((doc) => {

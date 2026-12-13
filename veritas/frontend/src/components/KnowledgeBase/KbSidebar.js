@@ -6,6 +6,7 @@ import { moveKbDocument } from "../../api/knowledge/knowledgeWorkspace";
 import { KbMenuItem, KbPopover } from "./KbDialogs";
 import { KbIcon, collectionColor, displayTitle } from "./kbUtils";
 import styles from "./kb.module.css";
+import KbSlidingIndicator, { useKbSlidingIndicator } from "./KbSlidingIndicator";
 
 const EXPANDED_KEY = "kb.expanded";
 
@@ -65,6 +66,11 @@ export default function KbSidebar({
   onEmojis,
   onTreeChanged,
 }) {
+  const { trackRef: navTrackRef, indicator: navIndicator } = useKbSlidingIndicator([
+    activeDocId,
+    activeView?.kind,
+    activeView?.id,
+  ]);
   const [expanded, toggle] = useExpanded();
   const [drag, setDrag] = useState(null);
   const [drop, setDrop] = useState(null);
@@ -386,17 +392,21 @@ export default function KbSidebar({
     );
   }
 
-  const navItem = (kind, icon, label, count) => (
-    <button
-      type="button"
-      className={`${styles.navItem} ${!activeDocId && activeView?.kind === kind ? styles.navItemActive : ""}`}
-      onClick={() => onOpenView({ kind })}
-    >
-      <Icon icon={icon} width={18} />
-      <span>{label}</span>
-      {count ? <span className={styles.navCount}>{count}</span> : null}
-    </button>
-  );
+  const navItem = (kind, icon, label, count) => {
+    const active = !activeDocId && activeView?.kind === kind;
+    return (
+      <button
+        type="button"
+        className={`${styles.navItem} ${active ? styles.navItemActive : ""}`}
+        aria-current={active ? "page" : undefined}
+        onClick={() => onOpenView({ kind })}
+      >
+        <Icon icon={icon} width={18} />
+        <span>{label}</span>
+        {count ? <span className={styles.navCount}>{count}</span> : null}
+      </button>
+    );
+  };
 
   return (
     <aside className={styles.sidebar}>
@@ -438,7 +448,12 @@ export default function KbSidebar({
         </div>
       ) : null}
 
-      <nav className={styles.nav}>
+      <nav className={`${styles.nav} ${styles.navSliding}`} ref={navTrackRef}>
+        <KbSlidingIndicator
+          indicator={navIndicator}
+          className={styles.navIndicator}
+          instantClassName={styles.indicatorInstant}
+        />
         {navItem("home", "mdi:home-outline", copy.home)}
         {navItem("starred", "mdi:star-outline", copy.starred, starred.length)}
         {perms.canEdit ? navItem("drafts", "mdi:file-document-edit-outline", copy.drafts) : null}
