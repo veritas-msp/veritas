@@ -1,4 +1,9 @@
 .root {
+  /* Teintes de sévérité accordées au thème bleu nuit (corail et ambre doux, pas de jaune vif). */
+  --sev-critical: light-dark(#c0364d, #f28b9b);
+  --sev-critical-bg: color-mix(in srgb, light-dark(#c0364d, #e8607a) 16%, transparent);
+  --sev-warning: light-dark(#b45a1c, #f2a46b);
+  --sev-warning-bg: color-mix(in srgb, light-dark(#c96a26, #e8894a) 16%, transparent);
   display: flex;
   flex-direction: column;
   gap: 0.75rem;
@@ -477,7 +482,7 @@
 }
 
 .colSeverity {
-  width: 7.5rem;
+  width: 3rem;
 }
 
 .colStatus {
@@ -501,7 +506,7 @@
 }
 
 .colActions {
-  width: 5.5rem;
+  width: 5rem;
 }
 
 .tableCompact {
@@ -666,20 +671,16 @@
 }
 
 .rowHandled {
-  background: rgba(245, 158, 11, 0.04);
+  background: none;
 }
 
 /*
  * Arrivée d'une alerte (≈ 4 s, durée ROW_ENTER_MS dans SupervisionOpsQueue.js) :
- * la ligne glisse depuis la gauche, puis pulse trois fois dans la couleur de sa sévérité,
- * pour rester repérable de loin sur un écran TV.
+ * la ligne glisse depuis la gauche, puis pulse trois fois dans la teinte d'accent de l'appli
+ * (jamais la couleur de sévérité : celle-ci reste portée par l'icône).
  */
 .rowEnter {
-  --enter-tone: #d97706;
-}
-
-.rowEnterCritical {
-  --enter-tone: #dc2626;
+  --enter-tone: var(--msp-accent, #2b5fab);
 }
 
 .rowEnter > td {
@@ -997,13 +998,13 @@
 }
 
 .sevCritical {
-  background: rgba(239, 68, 68, 0.16);
-  color: #f87171;
+  background: var(--sev-critical-bg);
+  color: var(--sev-critical);
 }
 
 .sevWarning {
-  background: rgba(245, 158, 11, 0.16);
-  color: #fbbf24;
+  background: var(--sev-warning-bg);
+  color: var(--sev-warning);
 }
 
 .sevInfo {
@@ -1706,7 +1707,7 @@
 }
 
 :global(html:not(.dark)) .rowHandled {
-  background: rgba(180, 83, 9, 0.05);
+  background: none;
 }
 
 /* ---- File de travail niveau 2 ---- */
@@ -1814,11 +1815,11 @@
 }
 
 .miniChip_critical {
-  --chip-tone: light-dark(#b91c1c, #fca5a5);
+  --chip-tone: var(--sev-critical);
 }
 
 .miniChip_warning {
-  --chip-tone: light-dark(#b45309, #fcd34d);
+  --chip-tone: var(--sev-warning);
 }
 
 .miniChipActive,
@@ -1895,11 +1896,31 @@
 .alertWhere {
   display: flex;
   align-items: center;
-  gap: 0.4rem;
+  gap: 0.35rem;
   min-width: 0;
-  margin-top: 0.15rem;
+  margin-top: 0.25rem;
   font-size: 0.76rem;
   color: var(--msp-muted, #5c6b82);
+}
+
+.whereSep {
+  flex-shrink: 0;
+  opacity: 0.7;
+}
+
+/* Tuile de sévérité : icône seule, la couleur suffit (libellé en infobulle). */
+.sevTile {
+  display: inline-grid;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 8px;
+  font-size: 1.05rem;
+  line-height: 1;
+}
+
+.sevTile :global(svg) {
+  display: block;
 }
 
 .alertWhere .familyIcon {
@@ -1914,19 +1935,27 @@
   white-space: nowrap;
 }
 
-.alertClient::before {
-  content: "·";
-  margin-right: 0.4rem;
+.deviceLink.clientLink {
+  min-width: 0;
+  flex: 0 1 auto;
+  color: inherit;
+  font-weight: 550;
 }
 
+.deviceLink.clientLink:hover {
+  color: var(--msp-accent, #2b5fab);
+}
+
+/* Le message de la sonde est ce qu'on lit en premier après le titre. */
 .alertDetail {
   display: block;
-  margin-top: 0.1rem;
+  margin-top: 0.15rem;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-size: 0.72rem;
-  color: var(--msp-muted, #5c6b82);
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: color-mix(in srgb, var(--msp-text, #e8edf5) 82%, transparent);
 }
 
 .whenCell time {
@@ -2186,5 +2215,5 @@
 }
 
 .followWaiting {
-  color: light-dark(#92400e, #fcd34d);
+  color: var(--sev-warning);
 }

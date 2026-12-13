@@ -95,7 +95,7 @@ function formatWhen(value, localeTag) {
   }
 }
 
-function SortableHeader({ column, label, sortKey, sortDir, onSort, sortAria }) {
+function SortableHeader({ column, label, sortKey, sortDir, onSort, sortAria, labelIcon }) {
   const active = sortKey === column;
   const ariaSort = active ? (sortDir === "asc" ? "ascending" : "descending") : "none";
   return (
@@ -105,8 +105,9 @@ function SortableHeader({ column, label, sortKey, sortDir, onSort, sortAria }) {
         className={styles.sortBtn}
         onClick={() => onSort?.(column)}
         aria-label={sortAria || label}
+        title={labelIcon ? label : undefined}
       >
-        <span>{label}</span>
+        {labelIcon ? <Icon icon={labelIcon} aria-hidden /> : <span>{label}</span>}
         <Icon
           icon={
             active
@@ -203,8 +204,21 @@ function alertDetailLine(item) {
     .replace(/\s+/g, " ")
     .trim();
   const title = String(item.title || "").toLowerCase();
-  if (output && (!service || title.includes(service.toLowerCase()))) return output;
+  const serviceInTitle = Boolean(service) && title.includes(service.toLowerCase());
+  if (output && (!service || serviceInTitle)) return output;
+  // Sans message, le nom du service déjà présent dans le titre n'apporte rien.
+  if (serviceInTitle) return null;
   return service || output || null;
+}
+
+/** La sévérité est portée par l'icône : on retire « Warning - », « Critical - »… du titre. */
+const SEVERITY_TITLE_PREFIX =
+  /^\s*(warning|warn|critical|crit|unknown|unkn|info|avertissement|critique|inconnu)\s*[-–:]\s*/i;
+
+function displayTitle(item) {
+  const raw = String(item?.title || "");
+  const stripped = raw.replace(SEVERITY_TITLE_PREFIX, "").trim();
+  return stripped || raw;
 }
 
 /** Lignes skeleton dessinées avec les classes réelles des cellules de la file. */
@@ -212,7 +226,7 @@ function QueueSkeletonRows({ count = 8 }) {
   return Array.from({ length: count }, (_, index) => (
     <tr key={`skeleton-${index}`} className={styles.dataRow} aria-hidden>
       <td className={styles.severityCell}>
-        <SkeletonBone style={{ width: "4.6rem", height: "1.3rem", borderRadius: "999px" }} />
+        <SkeletonBone style={{ width: "1.75rem", height: "1.75rem", borderRadius: "8px" }} />
       </td>
       <td className={styles.alertCell}>
         <div className={styles.alertBody}>
@@ -252,12 +266,8 @@ function QueueSkeletonRows({ count = 8 }) {
       <td>
         <SkeletonBone style={{ width: "4.5rem", height: "0.7rem" }} />
       </td>
-      <td>
-        <SkeletonBone style={{ width: "2.5rem", height: "0.7rem" }} />
-      </td>
       <td className={styles.actionsCol}>
         <div className={styles.rowActions}>
-          <SkeletonBone style={{ width: "1.875rem", height: "1.875rem", borderRadius: "8px" }} />
           <SkeletonBone style={{ width: "1.875rem", height: "1.875rem", borderRadius: "8px" }} />
         </div>
       </td>
@@ -291,6 +301,8 @@ export default function SupervisionOpsQueue({
   onSeverityFilter,
   onSearchChange,
   onOpenItem,
+  /** Ouvre la fiche de l'entreprise de l'alerte. */
+  onOpenClient,
   onOpenTicket,
   onOpenHistory,
   onAck,
@@ -645,7 +657,6 @@ export default function SupervisionOpsQueue({
                   <col className={styles.colTrend} />
                   <col className={styles.colWhen} />
                   <col className={styles.colOwner} />
-                  <col className={styles.colTicket} />
                   <col className={styles.colActions} />
                 </colgroup>
                 <thead>
@@ -657,6 +668,7 @@ export default function SupervisionOpsQueue({
                       sortDir={sortDir}
                       onSort={handleSort}
                       sortAria={sortAriaFor(n2.columns?.severity)}
+                      labelIcon="mdi:alert-circle-outline"
                     />
                     <SortableHeader
                       column="alert"
@@ -683,7 +695,6 @@ export default function SupervisionOpsQueue({
                       onSort={handleSort}
                       sortAria={sortAriaFor(n2.columns?.owner)}
                     />
-                    <th>{n2.columns?.ticket}</th>
                     <th className={styles.actionsCol}>
                       <span className={layout.srOnly}>{columns.actions || "Actions"}</span>
                     </th>
@@ -764,7 +775,7 @@ export default function SupervisionOpsQueue({
                         <tr
                           key={item.id}
                           style={{ "--row-i": Math.min(index, 14) }}
-                          className={`${styles.dataRow} ${styles.dataRowFade} ${styles.dataRowClickable} ${wf !== "open" ? styles.rowHandled : ""} ${enteringIds.has(item.id) ? `${styles.rowEnter} ${item.severity === "critical" ? styles.rowEnterCritical : ""}` : ""} ${item.__leaving ? styles.rowLeave : ""} ${isOpenInPanel ? styles.dataRowOpen : ""} ${isChild ? styles.rowMergeChild : ""} ${isParent ? styles.rowMergeParent : ""} ${inMergeBlock ? styles.rowMergeBlock : ""} ${mergeBlockStart ? styles.rowMergeStart : ""} ${mergeBlockEnd ? styles.rowMergeEnd : ""}`.trim()}
+                          className={`${styles.dataRow} ${styles.dataRowFade} ${styles.dataRowClickable} ${wf !== "open" ? styles.rowHandled : ""} ${enteringIds.has(item.id) ? `${styles.rowEnter}` : ""} ${item.__leaving ? styles.rowLeave : ""} ${isOpenInPanel ? styles.dataRowOpen : ""} ${isChild ? styles.rowMergeChild : ""} ${isParent ? styles.rowMergeParent : ""} ${inMergeBlock ? styles.rowMergeBlock : ""} ${mergeBlockStart ? styles.rowMergeStart : ""} ${mergeBlockEnd ? styles.rowMergeEnd : ""}`.trim()}
                           onClick={
                             item.__leaving || item.isTest ? undefined : () => onSelectItem?.(item)
                           }
@@ -773,10 +784,12 @@ export default function SupervisionOpsQueue({
                         >
                           <td className={styles.severityCell}>
                             <span
-                              className={`${styles.sevPill} ${toneClass(item.tone, item.severity)}`}
+                              className={`${styles.sevTile} ${toneClass(item.tone, item.severity)}`}
+                              title={severityLabel || undefined}
+                              role="img"
+                              aria-label={severityLabel || undefined}
                             >
                               <Icon icon={alertRowIcon(item)} aria-hidden />
-                              {severityLabel}
                             </span>
                           </td>
                           <td className={styles.alertCell}>
@@ -791,7 +804,9 @@ export default function SupervisionOpsQueue({
                               ) : null}
                               <div className={styles.alertBodyMain}>
                                 <span className={styles.rowTitleRow}>
-                                  <span className={styles.rowTitle}>{item.title}</span>
+                                  <span className={styles.rowTitle} title={item.title || undefined}>
+                                    {displayTitle(item)}
+                                  </span>
                                   {item.isTest ? (
                                     <span className={styles.testBadge}>
                                       {n2.testAlert?.badge || "TEST"}
@@ -862,6 +877,14 @@ export default function SupervisionOpsQueue({
                                     </span>
                                   ) : null}
                                 </span>
+                                {detailLine && detailLine !== item.title ? (
+                                  <span
+                                    className={styles.alertDetail}
+                                    title={item.pluginOutput || detailLine}
+                                  >
+                                    {detailLine}
+                                  </span>
+                                ) : null}
                                 <span className={styles.alertWhere}>
                                   <span
                                     className={styles.familyIcon}
@@ -890,18 +913,37 @@ export default function SupervisionOpsQueue({
                                   ) : deviceName ? (
                                     <span className={styles.deviceName}>{deviceName}</span>
                                   ) : null}
-                                  {item.clientName ? (
-                                    <span className={styles.alertClient}>{item.clientName}</span>
+                                  {item.clientName && item.clientId && onOpenClient ? (
+                                    <>
+                                      <span className={styles.whereSep} aria-hidden>
+                                        ·
+                                      </span>
+                                      <button
+                                        type="button"
+                                        className={`${styles.deviceLink} ${styles.clientLink}`}
+                                        onClick={(e) => {
+                                          e.stopPropagation();
+                                          onOpenClient(item);
+                                        }}
+                                        onAuxClick={(e) => {
+                                          if (e.button !== 1) return;
+                                          e.preventDefault();
+                                          e.stopPropagation();
+                                          onOpenClient(item, { background: true });
+                                        }}
+                                      >
+                                        {item.clientName}
+                                      </button>
+                                    </>
+                                  ) : item.clientName ? (
+                                    <>
+                                      <span className={styles.whereSep} aria-hidden>
+                                        ·
+                                      </span>
+                                      <span className={styles.alertClient}>{item.clientName}</span>
+                                    </>
                                   ) : null}
                                 </span>
-                                {detailLine && detailLine !== item.title ? (
-                                  <span
-                                    className={styles.alertDetail}
-                                    title={item.pluginOutput || detailLine}
-                                  >
-                                    {detailLine}
-                                  </span>
-                                ) : null}
                               </div>
                             </div>
                           </td>
@@ -947,92 +989,71 @@ export default function SupervisionOpsQueue({
                               <span className={styles.ownerNone}>—</span>
                             )}
                           </td>
-                          <td className={styles.ticketCell}>
-                            {item.intervention ? (
-                              <SmartTooltip
-                                content={
-                                  item.intervention.lastEntry ||
-                                  interpolate(n2.followOpen || "#{number}", {
-                                    number: String(item.intervention.number ?? ""),
-                                  })
-                                }
-                              >
-                                <button
-                                  type="button"
-                                  className={`${styles.followBadgeBtn} ${item.intervention.status === "waiting" ? styles.followWaiting : ""}`}
-                                  aria-label={interpolate(n2.followCountAria || "{count}", {
-                                    count: String(item.intervention.entryCount || 0),
-                                  })}
-                                  onClick={(e) => {
-                                    e.stopPropagation();
-                                    onOpenFollow?.(item);
-                                  }}
-                                >
-                                  <Icon icon="mdi:clipboard-text-outline" aria-hidden />
-                                  {item.intervention.entryCount > 0 ? (
-                                    <span className={styles.followBadge}>
-                                      {item.intervention.entryCount > 99
-                                        ? "99+"
-                                        : item.intervention.entryCount}
-                                    </span>
-                                  ) : null}
-                                </button>
-                              </SmartTooltip>
-                            ) : linkedTicketId ? (
-                              <button
-                                type="button"
-                                className={styles.ticketLink}
-                                onClick={(e) => {
-                                  e.stopPropagation();
-                                  menuHandlers.onOpenTicket(item);
-                                }}
-                              >
-                                {linkedTicketNumber
-                                  ? `#${linkedTicketNumber}`
-                                  : n2.menu?.openTicket}
-                              </button>
-                            ) : (
-                              <span className={styles.ownerNone}>—</span>
-                            )}
-                          </td>
                           <td className={styles.actionsCol} onClick={(e) => e.stopPropagation()}>
                             <div
                               className={styles.rowActions}
                               role="group"
                               aria-label={copy.actionsAria || "Actions"}
                             >
-                              {item.__leaving ? null : (
-                                <>
-                                  {primary?.kind === "take" ? (
-                                    <SmartTooltip content={primary.label}>
-                                      <button
-                                        type="button"
-                                        className={`${styles.iconAction} ${styles.iconActionTake}`}
-                                        disabled={busy}
-                                        aria-label={primary.label}
-                                        onClick={runPrimary}
-                                      >
-                                        <Icon
-                                          icon={busy ? "mdi:loading" : primary.icon}
-                                          aria-hidden
-                                        />
-                                      </button>
-                                    </SmartTooltip>
-                                  ) : null}
-                                  {canOpenDevice && !isChild ? (
-                                    <SmartTooltip content={n2.menu?.device}>
-                                      <button
-                                        type="button"
-                                        className={styles.iconAction}
-                                        aria-label={n2.menu?.device}
-                                        onClick={() => onOpenItem?.(item)}
-                                      >
-                                        <Icon icon="mdi:open-in-new" aria-hidden />
-                                      </button>
-                                    </SmartTooltip>
-                                  ) : null}
-                                </>
-                              )}
+                              {item.__leaving || isChild ? null : item.intervention ? (
+                                // Suivi en cours : il remplace le bouton « Créer un suivi ».
+                                <SmartTooltip
+                                  content={
+                                    item.intervention.lastEntry ||
+                                    interpolate(n2.followOpen || "#{number}", {
+                                      number: String(item.intervention.number ?? ""),
+                                    })
+                                  }
+                                >
+                                  <button
+                                    type="button"
+                                    className={`${styles.iconAction} ${styles.followBadgeBtn} ${item.intervention.status === "waiting" ? styles.followWaiting : ""}`}
+                                    aria-label={interpolate(n2.followCountAria || "{count}", {
+                                      count: String(item.intervention.entryCount || 0),
+                                    })}
+                                    onClick={() => onOpenFollow?.(item)}
+                                  >
+                                    <Icon icon="mdi:clipboard-text-outline" aria-hidden />
+                                    {item.intervention.entryCount > 0 ? (
+                                      <span className={styles.followBadge}>
+                                        {item.intervention.entryCount > 99
+                                          ? "99+"
+                                          : item.intervention.entryCount}
+                                      </span>
+                                    ) : null}
+                                  </button>
+                                </SmartTooltip>
+                              ) : primary?.kind === "take" ? (
+                                <SmartTooltip content={primary.label}>
+                                  <button
+                                    type="button"
+                                    className={`${styles.iconAction} ${styles.iconActionTake}`}
+                                    disabled={busy}
+                                    aria-label={primary.label}
+                                    onClick={runPrimary}
+                                  >
+                                    <Icon icon={busy ? "mdi:loading" : primary.icon} aria-hidden />
+                                  </button>
+                                </SmartTooltip>
+                              ) : null}
+                              {!item.__leaving && linkedTicketId ? (
+                                <SmartTooltip
+                                  content={
+                                    linkedTicketNumber
+                                      ? `${n2.menu?.openTicket || "Ticket"} #${linkedTicketNumber}`
+                                      : n2.menu?.openTicket
+                                  }
+                                >
+                                  <button
+                                    type="button"
+                                    className={styles.iconAction}
+                                    aria-label={n2.menu?.openTicket}
+                                    onClick={() => menuHandlers.onOpenTicket(item)}
+                                  >
+                                    <Icon icon="mdi:ticket-outline" aria-hidden />
+                                  </button>
+                                </SmartTooltip>
+                              ) : null}
                             </div>
                           </td>
                         </tr>

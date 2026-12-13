@@ -119,6 +119,8 @@ const COPY = {
       emptyFollowups: ["Aucune suite close", "Les suites terminées apparaîtront ici."],
       columns: {
         alert: "Alerte",
+        device: "Périphérique",
+        company: "Entreprise",
         opened: "Apparue",
         resolved: "Résolue",
         duration: "Durée",
@@ -246,6 +248,8 @@ const COPY = {
       emptyFollowups: ["No closed follow-up", "Closed follow-ups will show here."],
       columns: {
         alert: "Alert",
+        device: "Device",
+        company: "Company",
         opened: "Raised",
         resolved: "Resolved",
         duration: "Duration",

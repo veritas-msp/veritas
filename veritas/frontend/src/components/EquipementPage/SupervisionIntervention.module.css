@@ -1135,6 +1135,54 @@
   color: var(--msp-muted, #5c6b82);
 }
 
+/* Historique : l'alerte prend la place, périphérique et entreprise en colonnes. */
+.alertCol {
+  width: 40%;
+  max-width: 0;
+}
+
+.cellDescription {
+  margin-top: 0.15rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: color-mix(in srgb, var(--msp-text, #0f1c2e) 82%, transparent);
+}
+
+.cellLinkCol {
+  max-width: 14rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cellLink {
+  appearance: none;
+  max-width: 100%;
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--msp-accent, #2b5fab);
+  font: inherit;
+  font-weight: 650;
+  text-align: left;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  cursor: pointer;
+}
+
+.cellLink:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.12em;
+}
+
+.cellPlain {
+  font-weight: 600;
+}
+
 .expand td {
   padding: 0.75rem 1rem 1rem;
   background: var(--msp-surface-2, #f8fafd);

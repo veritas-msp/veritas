@@ -5,6 +5,17 @@
  */
 export const PATCH_NOTES = [
   {
+    version: "2.1.17",
+    date: "2026-12-13",
+    highlights: [
+      "Centre de supervision : lignes d’alerte plus lisibles. La sévérité n’est plus qu’une icône colorée (corail pour critique, ambre pour avertissement, plus de jaune), le titre perd « Warning - » / « Critical - » et le message de la sonde s’affiche juste dessous, en plus grand.",
+      "Le matériel et l’entreprise de chaque alerte sont des liens vers leur fiche (clic molette : onglet en arrière-plan).",
+      "Actions regroupées à droite : la colonne Suivi disparaît, le bouton « Créer un suivi » est remplacé par le suivi une fois créé, et un ticket lié s’ajoute à côté.",
+      "Les lignes n’ont plus de fond coloré selon la sévérité ; une nouvelle alerte clignote en bleu à son arrivée.",
+      "Historique : colonnes Alerte (avec sa description), Périphérique et Entreprise, ces deux dernières cliquables.",
+    ],
+  },
+  {
     version: "2.1.16",
     date: "2026-12-13",
     highlights: [

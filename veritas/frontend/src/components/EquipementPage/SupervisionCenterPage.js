@@ -693,6 +693,18 @@ export default function MonitoringCenterPage({
     },
     [onEquipmentOpen],
   );
+  /** Fiche de l'entreprise de l'alerte (clic du milieu : onglet en arrière-plan). */
+  const handleOpenClient = useCallback(
+    (item, options = {}) => {
+      if (!item?.clientId) return;
+      onNavigate?.(
+        "ContratDetail",
+        { clientId: item.clientId, name: item.clientName || "" },
+        options.background ? { background: true } : undefined,
+      );
+    },
+    [onNavigate],
+  );
   /** « Historique de cette alerte » : l'onglet Historique, filtré sur l'alerte. */
   const openHistoryDrawer = useCallback((query) => {
     setHistoryQuery(typeof query === "string" ? query : "");
@@ -1028,6 +1040,7 @@ export default function MonitoringCenterPage({
                           onSeverityFilter={setOpsSeverityFilter}
                           onSearchChange={setOpsSearchQuery}
                           onOpenItem={handleOpenQueueItem}
+                          onOpenClient={onNavigate ? handleOpenClient : undefined}
                           onOpenTicket={handleOpenLinkedTicket}
                           onAck={canActOnAlerts ? handleAckAlert : undefined}
                           onOpenFollow={(item) => openFollow(item)}
@@ -1096,6 +1109,17 @@ export default function MonitoringCenterPage({
                     refreshKey={workflowRefreshKey}
                     initialQuery={historyQuery}
                     toolbarActions={pageToolbarActions}
+                    onOpenDevice={(alert, options) =>
+                      handleOpenQueueItem(
+                        {
+                          equipmentId: alert.equipmentId,
+                          clientId: alert.clientId,
+                          equipmentName: alert.meta?.equipmentName || null,
+                        },
+                        options,
+                      )
+                    }
+                    onOpenClient={onNavigate ? handleOpenClient : undefined}
                   />
                 </div>
               ) : null}

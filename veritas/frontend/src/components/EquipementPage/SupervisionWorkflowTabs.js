@@ -26,6 +26,20 @@ function durationBetween(from, to) {
   return formatMinutes((b - a) / 60000);
 }
 
+/** Ce qui s'est passé : le message de la sonde, à défaut le sous-titre de l'alerte. */
+function alertDescription(alert) {
+  const output = String(alert?.meta?.pluginOutput || "")
+    .replace(/\((!!?|\?)\)/g, "")
+    .replace(/\s+/g, " ")
+    .trim();
+  if (output) return output;
+  const subtitle = String(alert?.subtitle || "").trim();
+  const equipment = String(alert?.meta?.equipmentName || "").trim();
+  // Le sous-titre n'est souvent que le nom de l'équipement, déjà dans sa colonne.
+  if (!subtitle || subtitle === equipment || subtitle === alert?.title) return null;
+  return subtitle;
+}
+
 function useDebounced(value, ms = 250) {
   const [debounced, setDebounced] = useState(value);
   useEffect(() => {
@@ -56,6 +70,9 @@ export function SupervisionHistoryTab({
   /** Onglets du centre, en tête de la barre. */
   leading = null,
   toolbarActions = null,
+  /** Ouvre la fiche du périphérique / de l'entreprise (clic du milieu : arrière-plan). */
+  onOpenDevice = null,
+  onOpenClient = null,
 }) {
   const h = copy.history || {};
   const [search, setSearch] = useState(initialQuery);
@@ -125,6 +142,8 @@ export function SupervisionHistoryTab({
             <thead>
               <tr>
                 <th>{h.columns?.alert}</th>
+                <th>{h.columns?.device}</th>
+                <th>{h.columns?.company}</th>
                 <th>{h.columns?.opened}</th>
                 <th>{h.columns?.resolved}</th>
                 <th>{h.columns?.duration}</th>
@@ -135,6 +154,8 @@ export function SupervisionHistoryTab({
               {alerts.map((alert, index) => {
                 const isOpen = openId === alert.id;
                 const it = alert.intervention;
+                const deviceName = alert.meta?.equipmentName || alert.meta?.hostName || null;
+                const description = alertDescription(alert);
                 return (
                   <Fragment key={alert.id}>
                     <tr
@@ -142,15 +163,67 @@ export function SupervisionHistoryTab({
                       className={`${styles.rowClickable} ${styles.rowFade} ${isOpen ? styles.rowOpen : ""}`}
                       onClick={() => setOpenId(isOpen ? null : alert.id)}
                     >
-                      <td>
+                      <td className={styles.alertCol}>
                         <span className={styles.cellStack}>
                           <span className={styles.cellMain}>{alert.title}</span>
-                          <span className={styles.cellSub}>
-                            {[alert.meta?.equipmentName || alert.subtitle, alert.clientName]
-                              .filter(Boolean)
-                              .join(" · ")}
-                          </span>
+                          {description ? (
+                            <span className={styles.cellDescription} title={description}>
+                              {description}
+                            </span>
+                          ) : null}
                         </span>
+                      </td>
+                      <td className={styles.cellLinkCol}>
+                        {deviceName ? (
+                          alert.equipmentId && onOpenDevice ? (
+                            <button
+                              type="button"
+                              className={styles.cellLink}
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                onOpenDevice(alert);
+                              }}
+                              onAuxClick={(e) => {
+                                if (e.button !== 1) return;
+                                e.preventDefault();
+                                e.stopPropagation();
+                                onOpenDevice(alert, { background: true });
+                              }}
+                            >
+                              {deviceName}
+                            </button>
+                          ) : (
+                            <span className={styles.cellPlain}>{deviceName}</span>
+                          )
+                        ) : (
+                          <span className={styles.cellSub}>—</span>
+                        )}
+                      </td>
+                      <td className={styles.cellLinkCol}>
+                        {alert.clientName ? (
+                          alert.clientId && onOpenClient ? (
+                            <button
+                              type="button"
+                              className={styles.cellLink}
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                onOpenClient(alert);
+                              }}
+                              onAuxClick={(e) => {
+                                if (e.button !== 1) return;
+                                e.preventDefault();
+                                e.stopPropagation();
+                                onOpenClient(alert, { background: true });
+                              }}
+                            >
+                              {alert.clientName}
+                            </button>
+                          ) : (
+                            <span className={styles.cellPlain}>{alert.clientName}</span>
+                          )
+                        ) : (
+                          <span className={styles.cellSub}>—</span>
+                        )}
                       </td>
                       <td>
                         {formatDate(alert.meta?.checkmkAlertAt || alert.createdAt, localeTag)}
@@ -182,7 +255,7 @@ export function SupervisionHistoryTab({
                     </tr>
                     {isOpen ? (
                       <tr className={styles.expand}>
-                        <td colSpan={5}>
+                        <td colSpan={7}>
                           {alert.interventionId ? (
                             <div className={styles.expandGrid}>
                               <SupervisionInterventionSection
