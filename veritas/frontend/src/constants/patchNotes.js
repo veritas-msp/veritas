@@ -5,6 +5,13 @@
  */
 export const PATCH_NOTES = [
   {
+    version: "2.1.16",
+    date: "2026-12-13",
+    highlights: [
+      "Menu de gauche : quand une mise à jour est disponible, le bouton compte affiche de nouveau un petit rond rouge dans son coin, au lieu d’un cadre rouge autour du bouton.",
+    ],
+  },
+  {
     version: "2.1.15",
     date: "2026-12-13",
     highlights: [
