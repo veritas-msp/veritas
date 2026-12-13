@@ -5,6 +5,18 @@
  */
 export const PATCH_NOTES = [
   {
+    version: "2.1.30",
+    date: "2026-12-13",
+    highlights: [
+      "Apparence : les thèmes s’affichent en grille de tuiles avec aperçu, et le choix Clair / Sombre se fait directement sur la tuile.",
+      "Cinq nouveaux thèmes : Nord, Solarized, Matrix, Arrakis et 2049.",
+      "Revue de toutes les pages dans tous les thèmes : cadres et cartes rétablis, barre supérieure mobile aux couleurs du thème, plus aucun bloc resté en bleu marine (Planning…) dans les thèmes sombres, contrastes corrigés sur les boutons pleins, pastilles et libellés.",
+      "Menus : la sélection glisse désormais d’un élément à l’autre dans la barre latérale et dans environ 80 menus, onglets et sélecteurs de l’application.",
+      "Centre de supervision : dans le panneau d’une alerte, une action par ligne sur toute la largeur.",
+      "Historique de supervision : un chevron indique les alertes dépliables et la ligne dépliée est refaite (suivi à gauche, journal à droite). Un clic molette sur le périphérique ou l’entreprise les ouvre dans un nouvel onglet Veritas.",
+    ],
+  },
+  {
     version: "2.1.29",
     date: "2026-12-13",
     highlights: [
