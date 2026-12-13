@@ -3,7 +3,7 @@ import {
   getIntegrationById,
   isIntegrationConfigured,
 } from "../AdminPage/integrationsCatalog";
-export const ANTIVIRUS_MANUAL_PROVIDER = {
+const ANTIVIRUS_MANUAL_PROVIDER = {
   id: "manual",
   integrationId: null,
   label: "Autre solution",
@@ -15,7 +15,7 @@ export const ANTIVIRUS_MANUAL_PROVIDER = {
   supportsGlobal: false,
   supportsDedicated: false,
 };
-export function catalogIntegrationToAntivirusProvider(integration) {
+function catalogIntegrationToAntivirusProvider(integration) {
   return {
     id: integration.id,
     integrationId: integration.id,
@@ -35,7 +35,7 @@ export function catalogIntegrationToAntivirusProvider(integration) {
 export function getAntivirusProviderOptions() {
   return getEndpointSecurityIntegrations().map(catalogIntegrationToAntivirusProvider);
 }
-export const ANTIVIRUS_PROVIDERS = getAntivirusProviderOptions();
+const ANTIVIRUS_PROVIDERS = getAntivirusProviderOptions();
 export function getAntivirusProvider(providerId) {
   if (providerId === "manual") return ANTIVIRUS_MANUAL_PROVIDER;
   return getAntivirusProviderOptions().find((provider) => provider.id === providerId) || null;
@@ -66,7 +66,7 @@ export function inferProviderIdFromSolution(solution) {
   if (match) return match.id;
   return "manual";
 }
-export function buildAntivirusNavSections({
+function buildAntivirusNavSections({
   selectedProviderId,
   globalConfigured = false,
   visibleTenantMode = null,
@@ -123,7 +123,7 @@ export function buildAntivirusNavSections({
   }
   return sections;
 }
-export const ANTIVIRUS_FORM_SECTIONS = buildAntivirusNavSections({
+const ANTIVIRUS_FORM_SECTIONS = buildAntivirusNavSections({
   selectedProviderId: "bitdefender",
   globalConfigured: true,
 });

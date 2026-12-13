@@ -34,7 +34,7 @@ import {
 
 const router = express.Router();
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-export const EMAIL_ASSETS_UPLOAD_ROOT = path.join(__dirname, "..", "..", "uploads", "email-assets");
+const EMAIL_ASSETS_UPLOAD_ROOT = path.join(__dirname, "..", "..", "uploads", "email-assets");
 fs.mkdirSync(EMAIL_ASSETS_UPLOAD_ROOT, {
   recursive: true,
 });

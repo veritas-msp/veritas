@@ -1474,4 +1474,4 @@ export function getBackupModalCopy(locale) {
     resolveOptionLabel,
   };
 }
-export { SOFTWARE_TYPES, SOFTWARE_ICONS, ACTIVE_BACKUP_MODULE_KEYS, supportsJobs };
+export { ACTIVE_BACKUP_MODULE_KEYS, supportsJobs };

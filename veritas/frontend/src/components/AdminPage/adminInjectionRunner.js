@@ -263,7 +263,7 @@ function resolveTicketAssignees(row, userIndex, messages) {
   return { ok: true, ids };
 }
 
-export const CSV_TEMPLATES = {
+const CSV_TEMPLATES = {
   companies:
     [
       "client_number",

@@ -18,7 +18,7 @@ export function sumEquipmentCounts(client) {
   if (!counts || typeof counts !== "object") return 0;
   return EQUIPMENT_COUNT_KEYS.reduce((sum, key) => sum + (Number(counts[key]) || 0), 0);
 }
-export function hasDeletionMetadata(client) {
+function hasDeletionMetadata(client) {
   if (!client) return false;
   return (
     client.deletion !== undefined ||

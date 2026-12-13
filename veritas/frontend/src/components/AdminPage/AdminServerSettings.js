@@ -24,7 +24,7 @@ const SERVER_SETTINGS_COPY = {
   },
 };
 
-export const getServerSettingsCopy = createLocaleGetter(SERVER_SETTINGS_COPY);
+const getServerSettingsCopy = createLocaleGetter(SERVER_SETTINGS_COPY);
 
 const SERVER_TABS = [
   { key: "database", icon: "mdi:database-outline", permission: "admin_panel.general" },

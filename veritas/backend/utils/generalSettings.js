@@ -15,10 +15,10 @@ export const GENERAL_SETTING_KEYS = {
   onboardingCompleted: "app_onboarding_completed",
 };
 export const ALLOWED_LOCALES = ["fr", "en", "de", "it", "es"];
-export const ALLOWED_DATE_FORMATS = ["dd/mm/yyyy", "mm/dd/yyyy", "yyyy-mm-dd"];
-export const ALLOWED_THEMES = ["light", "dark", "system"];
-export const ALLOWED_PAGE_SIZES = ["25", "50", "100"];
-export const ALLOWED_EMPLOYEE_RANGES = ["1-10", "11-50", "51-200", "201-500", "501-1000", "1001+"];
+const ALLOWED_DATE_FORMATS = ["dd/mm/yyyy", "mm/dd/yyyy", "yyyy-mm-dd"];
+const ALLOWED_THEMES = ["light", "dark", "system"];
+const ALLOWED_PAGE_SIZES = ["25", "50", "100"];
+const ALLOWED_EMPLOYEE_RANGES = ["1-10", "11-50", "51-200", "201-500", "501-1000", "1001+"];
 export const DEFAULT_GENERAL_SETTINGS = {
   [GENERAL_SETTING_KEYS.defaultLocale]: "fr",
   [GENERAL_SETTING_KEYS.timezone]: "Europe/Paris",

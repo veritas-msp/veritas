@@ -1,4 +1,4 @@
-export const AGENT_FORM_SECTIONS = [
+const AGENT_FORM_SECTIONS = [
   {
     id: "identity",
     label: "Identity",
@@ -30,13 +30,13 @@ export function buildDefaultAgentDraft(defaultProfile = "") {
     profiles: defaultProfile ? [defaultProfile] : [],
   };
 }
-export const AGENT_EDIT_MFA_SECTION = {
+const AGENT_EDIT_MFA_SECTION = {
   id: "mfa",
   label: "MFA",
   description: "Authentication",
   icon: "mdi:shield-key-outline",
 };
-export const AGENT_EDIT_FORM_SECTIONS = [...AGENT_FORM_SECTIONS, AGENT_EDIT_MFA_SECTION];
+const AGENT_EDIT_FORM_SECTIONS = [...AGENT_FORM_SECTIONS, AGENT_EDIT_MFA_SECTION];
 export function buildAgentDraftFromUser(user = {}) {
   const profiles =
     Array.isArray(user.profiles) && user.profiles.length
@@ -60,7 +60,7 @@ export function buildAgentDraftFromUser(user = {}) {
     mfa_pending_setup: !!user.mfa_pending_setup,
   };
 }
-export const DEFAULT_AGENT_PROFILE_NAME = "Agent";
+const DEFAULT_AGENT_PROFILE_NAME = "Agent";
 export function resolveAgentProfileName(profilesList = []) {
   const agentProfile = profilesList.find(
     (profile) =>
@@ -69,20 +69,6 @@ export function resolveAgentProfileName(profilesList = []) {
   );
   return agentProfile?.name || DEFAULT_AGENT_PROFILE_NAME;
 }
-export const PROFILE_FORM_SECTIONS = [
-  {
-    id: "general",
-    label: "General",
-    description: "Identifier and label",
-    icon: "mdi:information-outline",
-  },
-  {
-    id: "inheritance",
-    label: "Inheritance",
-    description: "Parent profile",
-    icon: "mdi:source-branch",
-  },
-];
 export function buildDefaultProfileDraft() {
   return {
     name: "",
@@ -90,20 +76,6 @@ export function buildDefaultProfileDraft() {
     parentProfile: "",
   };
 }
-export const TEAM_FORM_SECTIONS = [
-  {
-    id: "general",
-    label: "General",
-    description: "Name and description",
-    icon: "mdi:information-outline",
-  },
-  {
-    id: "status",
-    label: "Status",
-    description: "Availability",
-    icon: "mdi:toggle-switch-outline",
-  },
-];
 export function buildDefaultTeamDraft() {
   return {
     name: "",

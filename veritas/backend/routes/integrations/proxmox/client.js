@@ -24,7 +24,7 @@ export function normalizeProxmoxUrl(raw) {
   }
 }
 
-export function proxmoxAuthHeader(tokenId, secret) {
+function proxmoxAuthHeader(tokenId, secret) {
   return `PVEAPIToken=${String(tokenId || "").trim()}=${String(secret || "").trim()}`;
 }
 
@@ -162,7 +162,7 @@ export function configStaticIp(config) {
 }
 
 /** Enabled backup jobs that include a guest. */
-export function coveringJobs(guest, jobs) {
+function coveringJobs(guest, jobs) {
   const vmid = String(guest.vmid);
   const out = [];
   for (const job of jobs || []) {

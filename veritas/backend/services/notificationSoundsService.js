@@ -20,8 +20,8 @@ const SETTING_KEY = "notification_sounds";
 const SETTING_SECTION = "notification_sounds";
 const SETTING_LABEL = "Sons des alertes";
 
-export const SOUND_BUILTIN = "builtin";
-export const SOUND_NONE = "none";
+const SOUND_BUILTIN = "builtin";
+const SOUND_NONE = "none";
 
 /**
  * Autres sons livrés avec le frontend : les fichiers .wav de frontend/src/assets/alert-sounds,
@@ -48,9 +48,9 @@ export const SOUND_USAGES = {
 
 /** Animation d'apparition de la popup « Nouvelle alerte » du centre de supervision. */
 export const ALERT_ANIMATIONS = ["fade", "slide", "zoom", "none", "shake"];
-export const DEFAULT_ALERT_ANIMATION = "fade";
+const DEFAULT_ALERT_ANIMATION = "fade";
 
-export const MAX_SOUNDS = 50;
+const MAX_SOUNDS = 50;
 export const MAX_SOUND_BYTES = 2 * 1024 * 1024;
 export const ALLOWED_SOUND_TYPES = {
   ".mp3": "audio/mpeg",

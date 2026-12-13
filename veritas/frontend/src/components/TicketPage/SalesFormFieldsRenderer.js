@@ -1128,4 +1128,4 @@ export default function SalesFormFieldsRenderer({
     </div>
   );
 }
-export { filterVisibleFields, fieldIsVisible };
+export { filterVisibleFields };

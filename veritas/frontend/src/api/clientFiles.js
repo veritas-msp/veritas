@@ -90,11 +90,6 @@ export async function updateClientFileFolder(id, { name, parentId, visibleToClie
   return data.folder;
 }
 
-/** @deprecated Prefer updateClientFileFolder */
-export async function renameClientFileFolder(id, name) {
-  return updateClientFileFolder(id, { name });
-}
-
 export async function deleteClientFileFolder(id) {
   const res = await fetch(`${BASE}/folders/${id}`, {
     method: "DELETE",
@@ -171,11 +166,6 @@ export async function updateClientFile(
     throw new Error(err.error || `Error ${res.status}`);
   }
   return res.json();
-}
-export async function updateClientFileDescription(id, description) {
-  return updateClientFile(id, {
-    description,
-  });
 }
 export async function bulkUpdateClientFiles(files, fields) {
   const rows = [];

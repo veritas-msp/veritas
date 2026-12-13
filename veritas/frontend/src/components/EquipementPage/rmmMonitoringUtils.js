@@ -1,7 +1,6 @@
 import { repairRmmInventoryTextFields, repairRmmTextEncoding } from "../../utils/rmmTextEncoding";
-export const DEFAULT_OFFLINE_THRESHOLD_MINUTES = 15;
-export const DEFAULT_OFFLINE_ALERT_THRESHOLD_HOURS = 48;
-export { repairRmmTextEncoding };
+const DEFAULT_OFFLINE_THRESHOLD_MINUTES = 15;
+const DEFAULT_OFFLINE_ALERT_THRESHOLD_HOURS = 48;
 export function getRmmInventoryFromEquipment(equipment) {
   const raw = equipment?.rawData;
   if (!raw || typeof raw !== "object") return {};
@@ -70,11 +69,11 @@ export function isRmmAgentVersionAtLeast(version, minVersion) {
   }
   return true;
 }
-export const RMM_COMMAND_POLL_MIN_VERSION = "1.0.10";
+const RMM_COMMAND_POLL_MIN_VERSION = "1.0.10";
 export function agentSupportsImmediateFullSync(equipment) {
   return isRmmAgentVersionAtLeast(getRmmAgentVersion(equipment), RMM_COMMAND_POLL_MIN_VERSION);
 }
-export const DEFAULT_RMM_HEARTBEAT_INTERVAL_MINUTES = 5;
+const DEFAULT_RMM_HEARTBEAT_INTERVAL_MINUTES = 5;
 /** Effective heartbeat interval (override / agent settings), clamped 1–1440. */
 export function resolveRmmHeartbeatIntervalMinutes(equipment, overrideMinutes) {
   const candidates = [
@@ -161,7 +160,7 @@ export function getRmmAgentStatusKey(equipment, offlineThresholdMinutes) {
   if (online === false) return "offline";
   return "unknown";
 }
-export function getRmmLastSeenAgeMs(equipment) {
+function getRmmLastSeenAgeMs(equipment) {
   const lastAt = getRmmLastInventoryAt(equipment);
   if (!lastAt) return null;
   const ageMs = Date.now() - new Date(lastAt).getTime();
@@ -225,7 +224,7 @@ export function formatStorageGB(value) {
   if (rounded == null) return null;
   return rounded.toFixed(2).replace(/\.?0+$/, "");
 }
-export function formatDiskUsage(freeGB, sizeGB) {
+function formatDiskUsage(freeGB, sizeGB) {
   if (sizeGB == null || sizeGB <= 0) return null;
   const total = roundStorageGB(sizeGB);
   const used = roundStorageGB(Math.max(0, Number(sizeGB) - Number(freeGB ?? 0)));
@@ -237,7 +236,7 @@ export function formatDiskUsage(freeGB, sizeGB) {
     pct,
   };
 }
-export function formatHotfixId(hotfix) {
+function formatHotfixId(hotfix) {
   if (hotfix == null || hotfix === "") return null;
   if (typeof hotfix === "string" || typeof hotfix === "number") return String(hotfix);
   if (typeof hotfix === "object") {
@@ -245,7 +244,7 @@ export function formatHotfixId(hotfix) {
   }
   return null;
 }
-export function formatKbId(value) {
+function formatKbId(value) {
   if (value == null || value === "") return null;
   const raw = String(value).trim();
   if (!raw) return null;
@@ -291,7 +290,7 @@ function parseHotfixDate(value) {
   if (!Number.isNaN(parsed.getTime())) return parsed;
   return null;
 }
-export function formatHotfixInstalledOn(value) {
+function formatHotfixInstalledOn(value) {
   const date = parseHotfixDate(value);
   if (!date) {
     const raw = extractHotfixDateRaw(value);
@@ -303,7 +302,7 @@ export function formatHotfixInstalledOn(value) {
     year: "numeric",
   });
 }
-export function normalizeRecentHotfixes(hotfixes) {
+function normalizeRecentHotfixes(hotfixes) {
   if (!Array.isArray(hotfixes)) return [];
   return hotfixes
     .map((item) => {
@@ -323,7 +322,7 @@ export function normalizeRecentHotfixes(hotfixes) {
     })
     .filter(Boolean);
 }
-export function getLatestHotfixLabel(hotfixes) {
+function getLatestHotfixLabel(hotfixes) {
   const normalized = normalizeRecentHotfixes(hotfixes);
   const latest = normalized[0];
   if (!latest) return null;
@@ -354,7 +353,7 @@ export function getWorstDiskUsage(inventory = {}) {
   }
   return worst;
 }
-export function formatWorstDiskLabel(inventory = {}) {
+function formatWorstDiskLabel(inventory = {}) {
   const worst = getWorstDiskUsage(inventory);
   if (!worst) return null;
   const drive = worst.drive ? `${worst.drive} ` : "";
@@ -395,7 +394,7 @@ export function getWindowsUpdateStatus(inventory = {}) {
     hasPendingScan: false,
   };
 }
-export function formatRmmOsShort(inventory = {}, equipment = null) {
+function formatRmmOsShort(inventory = {}, equipment = null) {
   const editionInfo = getRmmOsEditionInfo(inventory, equipment);
   if (editionInfo.shortLabel) return editionInfo.shortLabel;
   const os = inventory.os || {};
@@ -404,7 +403,7 @@ export function formatRmmOsShort(inventory = {}, equipment = null) {
   if (name && build) return `${name} (${build})`;
   return name || build || null;
 }
-export function formatRmmOsTableLabel(inventory = {}, equipment = null) {
+function formatRmmOsTableLabel(inventory = {}, equipment = null) {
   const info = getRmmOsEditionInfo(inventory, equipment);
   const os = inventory.os || {};
   let base = info.osCaption || os.name || equipment?.systeme || inventory.systeme || null;
@@ -424,7 +423,7 @@ export function formatRmmOsTableLabel(inventory = {}, equipment = null) {
   if (base) return base;
   return info.shortLabel || formatRmmOsShort(inventory, equipment);
 }
-export function formatRmmOsBuildLabel(inventory = {}) {
+function formatRmmOsBuildLabel(inventory = {}) {
   const os = inventory.os || {};
   if (os.patchLabel) {
     return String(os.patchLabel)
@@ -434,29 +433,6 @@ export function formatRmmOsBuildLabel(inventory = {}) {
   if (os.build != null && os.ubr != null) return `${os.build}.${os.ubr}`;
   if (os.build != null) return String(os.build);
   return null;
-}
-export function getRmmAgentOsDisplay(agent) {
-  if (!agent)
-    return {
-      label: null,
-      build: null,
-      iconSource: null,
-    };
-  if (agent.equipment) {
-    const inventory = getRmmInventoryFromEquipment(agent.equipment);
-    const label = formatRmmOsTableLabel(inventory, agent.equipment);
-    const build = formatRmmOsBuildLabel(inventory);
-    return {
-      label,
-      build,
-      iconSource: label || agent.os,
-    };
-  }
-  return {
-    label: agent.os || null,
-    build: agent.os_build != null ? String(agent.os_build) : null,
-    iconSource: agent.os,
-  };
 }
 const WINDOWS_EDITION_ID_LABELS = {
   Professional: "Professionnel",
@@ -503,7 +479,7 @@ function parseEditionFromOsCaption(caption) {
   }
   return null;
 }
-export function formatRmmEditionId(editionId) {
+function formatRmmEditionId(editionId) {
   if (!editionId) return null;
   const key = String(editionId).trim();
   return WINDOWS_EDITION_ID_LABELS[key] || key.replace(/([a-z])([A-Z])/g, "$1 $2");
@@ -549,7 +525,7 @@ export function formatRmmRam(inventory = {}, equipment = null) {
   if (ramGB != null) return `${formatStorageGB(ramGB)} Go`;
   return equipment?.memoire || null;
 }
-export function formatUptime(seconds) {
+function formatUptime(seconds) {
   const total = Math.floor(Number(seconds));
   if (!Number.isFinite(total) || total <= 0) return null;
   if (total < 60) return "< 1 min";
@@ -572,7 +548,7 @@ export function resolveRmmUptimeLabel(inventory = {}) {
   const seconds = Math.max(0, Math.floor((Date.now() - boot.getTime()) / 1000));
   return formatUptime(seconds);
 }
-export function formatTemperatureC(value) {
+function formatTemperatureC(value) {
   const n = Number(value);
   if (!Number.isFinite(n) || n <= 0) return null;
   return `${Math.round(n)} °C`;
@@ -770,60 +746,6 @@ export function getUpdatesDetail(inventory = {}) {
     securityPendingCount,
   };
 }
-export function buildWindowsUpdatesPresentation(
-  updatesDetail = {},
-  { lastFullInventoryAt = null } = {},
-) {
-  const pending = updatesDetail.pendingCount;
-  const installed = updatesDetail.installedHotfixCount || 0;
-  const reboot = updatesDetail.rebootRequired;
-  const scanned = updatesDetail.hasPendingScan;
-  const drivers = updatesDetail.driverCount || 0;
-  const securityPending = updatesDetail.securityPendingCount || 0;
-  let level = "unknown";
-  let title = "Patch status unknown";
-  let hint = "No Windows Update data for this workstation.";
-  let icon = "mdi:shield-search";
-  if (scanned) {
-    if (reboot && pending === 0) {
-      level = "reboot";
-      title = "Restart required";
-      hint = "Updates are installed but a restart is required to apply them.";
-      icon = "mdi:restart-alert";
-    } else if (pending === 0 && !reboot) {
-      level = "ok";
-      title = "System up to date";
-      hint = "Windows Update Agent reports no pending software updates.";
-      icon = "mdi:shield-check";
-    } else if (pending > 0) {
-      level = pending >= 5 || securityPending >= 2 ? "critical" : "attention";
-      title =
-        securityPending > 0
-          ? `${pending} pending update${pending > 1 ? "s" : ""} (${securityPending} security)`
-          : `${pending} pending update${pending > 1 ? "s" : ""}`;
-      hint = "This workstation is not fully patched. Schedule update installation.";
-      icon = "mdi:shield-alert";
-    }
-  } else if (installed > 0) {
-    level = "scan";
-    title = "Incomplete missing-updates analysis";
-    hint = "Installed patches are known. A full agent sync is required to list missing KBs.";
-    icon = "mdi:shield-sync";
-  }
-  return {
-    level,
-    title,
-    hint,
-    icon,
-    pending,
-    installed,
-    reboot,
-    scanned,
-    drivers,
-    securityPending,
-    lastFullInventoryAt,
-  };
-}
 const RMM_INVENTORY_PLACEHOLDER_TEXT = new Set([
   "to be filled by o.e.m.",
   "default string",
@@ -959,7 +881,7 @@ export function resolveRmmSyncRequestState(equipment, override = undefined) {
     requestedAt: pending ? requestedAt : null,
   };
 }
-export function estimateNextRmmCollectionAt(
+function estimateNextRmmCollectionAt(
   lastInventoryAt,
   intervalMinutes = DEFAULT_RMM_HEARTBEAT_INTERVAL_MINUTES,
 ) {
@@ -977,7 +899,7 @@ export function estimateNextRmmCollectionAt(
   }
   return new Date(now + intervalMs);
 }
-export function formatFutureRelativeFrench(date) {
+function formatFutureRelativeFrench(date) {
   if (!date) return null;
   const d = date instanceof Date ? date : new Date(date);
   if (Number.isNaN(d.getTime())) return null;
@@ -1013,14 +935,6 @@ export function formatRmmExpectedCollectionLabel(
   }
   const absolute = formatRmmDateTime(nextAt.toISOString());
   return `${relative} (${absolute})`;
-}
-export function isRmmSyncPending(source = {}) {
-  const syncRequestedAt = getRmmSyncRequestedAt(source);
-  if (!syncRequestedAt) return false;
-  return Number.isFinite(new Date(syncRequestedAt).getTime());
-}
-export function isRmmSyncPendingForEquipment(equipment) {
-  return isRmmSyncPending(equipment);
 }
 export function patchEquipmentRmmSyncRequest(equipment, syncRequestedAt) {
   if (!equipment) return equipment;
@@ -1063,53 +977,4 @@ export function patchEquipmentRmmSyncRequest(equipment, syncRequestedAt) {
     ...equipment,
     rawData: raw,
   };
-}
-export function mergeRmmAgentRows(apiRows = [], equipmentRows = []) {
-  const byKey = new Map();
-  for (const row of equipmentRows) {
-    const key = String(row.id || row.hostname || "").toLowerCase();
-    if (key) byKey.set(key, row);
-  }
-  for (const apiRow of apiRows) {
-    const key = String(apiRow.id || apiRow.hostname || apiRow.machine_id || "").toLowerCase();
-    if (!key) continue;
-    const existing = byKey.get(key);
-    if (existing) {
-      byKey.set(key, {
-        ...existing,
-        online: apiRow.online ?? existing.online,
-        last_seen_at: apiRow.last_seen_at || existing.last_seen_at,
-        agent_version: apiRow.agent_version || existing.agent_version,
-        client_name: apiRow.client_name || existing.client_name,
-        sync_requested_at: apiRow.sync_requested_at ?? null,
-      });
-    } else {
-      byKey.set(key, {
-        id: apiRow.id,
-        hostname: apiRow.hostname || apiRow.machine_id || "Poste",
-        machine_id: apiRow.machine_id || null,
-        client_name: apiRow.client_name || "-",
-        client_id: apiRow.client_id || null,
-        online: apiRow.online ?? false,
-        last_seen_at: apiRow.last_seen_at || null,
-        agent_version: apiRow.agent_version || null,
-        os: null,
-        ip: null,
-        domain: null,
-        ram: null,
-        cpu_pct: null,
-        cpu_label: null,
-        temp_c: null,
-        temp_label: null,
-        disk_label: null,
-        disk_pct: null,
-        updates_label: "-",
-        updates_tone: "neutral",
-        updates_pending: null,
-        sync_requested_at: apiRow.sync_requested_at || null,
-        equipment: null,
-      });
-    }
-  }
-  return [...byKey.values()].sort((a, b) => Number(a.online) - Number(b.online));
 }

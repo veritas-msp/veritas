@@ -661,9 +661,3 @@ export const SUMMARY_HEALTH_META = {
   unsynced: { label: "Non sync.", color: "#64748b", bg: "#f1f5f9", icon: "mdi:sync-off" },
   unmapped: { label: "—", color: "#94a3b8", bg: "#f8fafc", icon: "mdi:minus-circle-outline" },
 };
-
-export const SUMMARY_ALERT_META = {
-  surveillance: { label: "Surveillance", icon: "mdi:radar" },
-  alerte: { label: "Alerte", icon: "mdi:bell-alert-outline" },
-  ticket: { label: "Ticket", icon: "mdi:ticket-outline" },
-};

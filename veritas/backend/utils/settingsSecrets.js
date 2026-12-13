@@ -27,7 +27,7 @@ export function isSecretSettingKey(key) {
  * v_b_settings (setup state, maintenance, branding, RMM, database config, update
  * source...) is owned by dedicated routes and must not be writable here.
  */
-export const WRITABLE_SETTING_KEYS = new Set([
+const WRITABLE_SETTING_KEYS = new Set([
   // SMTP (Admin > General > Email)
   "SMTP_HOST",
   "SMTP_PORT",
@@ -109,7 +109,7 @@ export function maskSettingValue(key, value) {
  * True when a submitted secret means "keep what is stored": the mask itself,
  * or any value made only of bullet characters (a partially edited mask).
  */
-export function isMaskedSecretValue(value) {
+function isMaskedSecretValue(value) {
   if (typeof value !== "string" || !value) return false;
   const trimmed = value.trim();
   return trimmed.length > 0 && [...trimmed].every((ch) => ch === BULLET);

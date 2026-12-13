@@ -33,20 +33,3 @@ export async function toggleMaintenance(enabled, message, options = {}) {
   }
   return await res.json();
 }
-export async function deployApplication() {
-  const res = await fetch(`${BASE_URL}/deploy`, {
-    method: "POST",
-    credentials: "include",
-    headers: {
-      "Content-Type": "application/json",
-    },
-  });
-  if (!res.ok) {
-    if (res.status === 401) {
-      throw new Error("Session expired. Please sign in again.");
-    }
-    const errorData = await res.json().catch(() => ({}));
-    throw new Error(errorData.error || errorData.details || "Error during deployment");
-  }
-  return await res.json();
-}

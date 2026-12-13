@@ -4,19 +4,10 @@ import { fileURLToPath } from "url";
 import { pool } from "../database/db.js";
 import { upsertUserSetting } from "./userSettingsStore.js";
 export const USER_AVATAR_SETTING_KEY = "avatar";
-export const TICKET_HELPDESK_DISPLAY_NAME_KEY = "ticket_helpdesk_display_name";
-export const PRESET_AVATAR_IDS = [
-  "blue",
-  "green",
-  "orange",
-  "purple",
-  "rose",
-  "slate",
-  "teal",
-  "amber",
-];
+const TICKET_HELPDESK_DISPLAY_NAME_KEY = "ticket_helpdesk_display_name";
+const PRESET_AVATAR_IDS = ["blue", "green", "orange", "purple", "rose", "slate", "teal", "amber"];
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-export const AVATAR_UPLOAD_ROOT = path.join(__dirname, "..", "uploads", "avatars");
+const AVATAR_UPLOAD_ROOT = path.join(__dirname, "..", "uploads", "avatars");
 function parseJsonValue(value) {
   if (value == null) return null;
   if (typeof value === "object") return value;
@@ -26,7 +17,7 @@ function parseJsonValue(value) {
     return null;
   }
 }
-export function parseUserAvatarSetting(raw) {
+function parseUserAvatarSetting(raw) {
   const parsed = parseJsonValue(raw);
   if (!parsed || typeof parsed !== "object") return null;
   const type = String(parsed.type || "").toLowerCase();
@@ -76,24 +67,6 @@ export async function upsertUserAvatarSetting(userId, avatar) {
     return;
   }
   await upsertUserSetting(userId, USER_AVATAR_SETTING_KEY, avatar);
-}
-export async function loadAvatarsByUserIds(userIds = []) {
-  const unique = [...new Set(userIds.filter(Boolean).map(String))];
-  const map = new Map();
-  if (!unique.length) return map;
-  const { rows } = await pool.query(
-    `SELECT u.id, av.setting_value AS avatar_setting_raw
-     FROM v_b_users u
-     LEFT JOIN v_b_users_settings av
-       ON av.user_id = u.id AND av.setting_key = $2
-     WHERE u.id::text = ANY($1::text[])`,
-    [unique, USER_AVATAR_SETTING_KEY],
-  );
-  rows.forEach((row) => {
-    const avatar = parseUserAvatarSetting(row.avatar_setting_raw);
-    if (avatar) map.set(String(row.id), avatar);
-  });
-  return map;
 }
 export async function loadAuthorProfilesByUserIds(userIds = []) {
   const unique = [...new Set(userIds.filter(Boolean).map(String))];

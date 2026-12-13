@@ -66,7 +66,7 @@ export function getTicketTypeIcon(type) {
   };
   return icons[key] || "mdi:headset";
 }
-export function serializeTicketReminderDescription(
+function serializeTicketReminderDescription(
   note,
   { ticketId, ticketNumber, ticketType, requesterName, requesterContactId } = {},
 ) {
@@ -84,7 +84,7 @@ export function serializeTicketReminderDescription(
   if (!cleanNote) return `${EVENT_META_MARKER}${encoded}-->`;
   return `${cleanNote}\n\n${EVENT_META_MARKER}${encoded}-->`;
 }
-export function getTicketReminderNote(description) {
+function getTicketReminderNote(description) {
   return parseEventDescriptionMeta(description).text || "";
 }
 export function buildReminderFormDefaults(reminderEvent = null) {
@@ -112,7 +112,7 @@ export function buildReminderFormDefaults(reminderEvent = null) {
     note: "",
   };
 }
-export function buildReminderDateTime(dateStr, timeStr) {
+function buildReminderDateTime(dateStr, timeStr) {
   const [year, month, day] = String(dateStr || "")
     .split("-")
     .map(Number);

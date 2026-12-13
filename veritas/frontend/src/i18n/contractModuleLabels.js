@@ -1,5 +1,5 @@
 import { pickLocaleMessages } from "./translate";
-export const SYSTEM_CONTRACT_MODULE_KEYS = new Set([
+const SYSTEM_CONTRACT_MODULE_KEYS = new Set([
   "Support",
   "Curatif",
   "Preventif",
@@ -55,7 +55,7 @@ const MODULE_LABELS = {
     Videosurveillance: "Videovigilancia",
   },
 };
-export function getContractModuleLabel(moduleKey, locale, fallback) {
+function getContractModuleLabel(moduleKey, locale, fallback) {
   const key = String(moduleKey || "").trim();
   if (!key || !SYSTEM_CONTRACT_MODULE_KEYS.has(key)) {
     return fallback ?? key;
@@ -63,7 +63,7 @@ export function getContractModuleLabel(moduleKey, locale, fallback) {
   const labels = pickLocaleMessages(MODULE_LABELS, locale);
   return labels[key] || MODULE_LABELS.fr[key] || fallback || key;
 }
-export function localizeContractModule(module, locale) {
+function localizeContractModule(module, locale) {
   if (!module) return module;
   const moduleKey = module.moduleKey || module.key;
   return {

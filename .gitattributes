@@ -1,5 +1,7 @@
-# Keep shell scripts LF for Linux containers / CI (even on Windows checkouts)
-*.sh text eol=lf
+# Fins de ligne : LF partout dans le dépôt ET dans les copies de travail, même sous Windows
+# avec core.autocrlf=true (Prettier exige LF : sans ça, « format:check » échoue sur un clone neuf).
+* text=auto eol=lf
 
-# Les hooks git sont des scripts shell : toujours en LF.
-.githooks/* text eol=lf
+# Scripts batch Windows : CRLF obligatoire.
+*.cmd text eol=crlf
+*.bat text eol=crlf

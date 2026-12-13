@@ -182,15 +182,3 @@ export async function addPrestataireMembership(prestataireId, { client_id } = {}
   }
   return await res.json();
 }
-
-export async function removePrestataireMembership(prestataireId, clientId) {
-  const res = await fetch(`${BASE_URL}/${prestataireId}/memberships/${clientId}`, {
-    method: "DELETE",
-    credentials: "include",
-  });
-  if (!res.ok) {
-    const errorData = await res.json().catch(() => ({}));
-    throw new Error(errorData.details || errorData.error || "Error removing company membership");
-  }
-  return await res.json();
-}

@@ -18,7 +18,7 @@ import { UiKitButton, uiKitLayoutsStyles as kit } from "../UiKit";
 import styles from "../EnterprisesPage/EnterpriseFormModal.module.css";
 import flowStyles from "./EquipmentAddFlowModal.module.css";
 import EquipmentCategoryTile from "./EquipmentCategoryTile";
-export const EQUIPMENT_ADD_CATEGORIES = [...HARDWARE_TYPE_ORDER];
+const EQUIPMENT_ADD_CATEGORIES = [...HARDWARE_TYPE_ORDER];
 function getClientLabel(client, clientPrefix = "Client #") {
   if (!client) return "";
   return client.name || `${clientPrefix}${client.id}`;

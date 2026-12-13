@@ -10,7 +10,7 @@ import { hashRmmSecret } from "./rmmCrypto.js";
  * - Legacy 48-char hex tokens keep working (looked up by their own hash).
  */
 export const ENROLLMENT_CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-export const ENROLLMENT_CODE_LENGTH = 12;
+const ENROLLMENT_CODE_LENGTH = 12;
 const GROUP = 4;
 const CODE_RE = new RegExp(`^[${ENROLLMENT_CODE_ALPHABET}]{${ENROLLMENT_CODE_LENGTH}}$`);
 
@@ -19,7 +19,7 @@ if (ENROLLMENT_CODE_ALPHABET.length !== 32) {
   throw new Error("ENROLLMENT_CODE_ALPHABET must contain 32 symbols");
 }
 
-export function formatEnrollmentCode(normalized) {
+function formatEnrollmentCode(normalized) {
   const groups = [];
   for (let i = 0; i < normalized.length; i += GROUP) groups.push(normalized.slice(i, i + GROUP));
   return groups.join("-");

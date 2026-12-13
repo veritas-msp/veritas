@@ -1,4 +1,4 @@
-export const ORGANIZATION_EMPLOYEE_RANGE_VALUES = [
+const ORGANIZATION_EMPLOYEE_RANGE_VALUES = [
   "1-10",
   "11-50",
   "51-200",
@@ -6,7 +6,7 @@ export const ORGANIZATION_EMPLOYEE_RANGE_VALUES = [
   "501-1000",
   "1001+",
 ];
-export const ORGANIZATION_EMPLOYEE_RANGE_LABELS = {
+const ORGANIZATION_EMPLOYEE_RANGE_LABELS = {
   fr: {
     "1-10": "1 – 10 employés",
     "11-50": "11 – 50 employés",
@@ -57,7 +57,4 @@ export function getEmployeeRangeOptions(locale = "fr") {
     value,
     label: labels[value] || value,
   }));
-}
-export function isValidEmployeeRange(value) {
-  return !value || ORGANIZATION_EMPLOYEE_RANGE_VALUES.includes(value);
 }

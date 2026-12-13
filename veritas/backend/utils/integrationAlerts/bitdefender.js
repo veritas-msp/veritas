@@ -19,7 +19,7 @@ import {
   reconcileIntegrationAlerts,
 } from "./reconcile.js";
 
-export const BITDEFENDER_PREFIX = "bd:";
+const BITDEFENDER_PREFIX = "bd:";
 const SOURCE = "bitdefender";
 const FAMILY = "antivirus";
 const DETAILS_PER_RUN = Math.max(
@@ -193,7 +193,7 @@ function solutionsOf(row) {
   );
 }
 
-export async function listBitdefenderTargets() {
+async function listBitdefenderTargets() {
   const { rows } = await pool.query(
     `SELECT a.client_id, a.data, c.name AS client_name
        FROM v_b_clients_m_antivirus a
@@ -267,7 +267,7 @@ async function checkEndpoints(apiUrl, apiKey, companyId, endpoints) {
   return out;
 }
 
-export async function reconcileBitdefenderTarget(target) {
+async function reconcileBitdefenderTarget(target) {
   let open = 0;
   let resolved = 0;
   for (const company of target.companies) {

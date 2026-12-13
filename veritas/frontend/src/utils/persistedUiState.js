@@ -11,7 +11,7 @@ function storageKey(scope, userId) {
   return `${STORAGE_PREFIX}:${scope}:${uid}`;
 }
 
-export function readUiState(scope, userId) {
+function readUiState(scope, userId) {
   try {
     const parsed = JSON.parse(localStorage.getItem(storageKey(scope, userId)) || "null");
     return parsed && typeof parsed === "object" && !Array.isArray(parsed) ? parsed : {};
@@ -20,7 +20,7 @@ export function readUiState(scope, userId) {
   }
 }
 
-export function writeUiState(scope, userId, patch) {
+function writeUiState(scope, userId, patch) {
   try {
     const next = { ...readUiState(scope, userId), ...patch };
     localStorage.setItem(storageKey(scope, userId), JSON.stringify(next));

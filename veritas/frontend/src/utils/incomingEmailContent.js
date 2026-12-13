@@ -1,4 +1,4 @@
-export const INCOMING_EMAIL_HTML_MARKER = "<!--veritas-email-html-->";
+const INCOMING_EMAIL_HTML_MARKER = "<!--veritas-email-html-->";
 
 export function isIncomingEmailContent(content) {
   return /^\s*\[Incoming email\]/i.test(String(content || ""));
@@ -14,7 +14,7 @@ export function contentLooksLikeHtml(content) {
   );
 }
 
-export function parseIncomingEmailContent(content) {
+function parseIncomingEmailContent(content) {
   const raw = String(content || "");
   const markerIdx = raw.indexOf(INCOMING_EMAIL_HTML_MARKER);
   const plainPart = markerIdx >= 0 ? raw.slice(0, markerIdx).trimEnd() : raw;
@@ -73,7 +73,7 @@ export function buildIncomingEmailPreview(content, { maxChars = 420, maxLines = 
   };
 }
 
-export function splitIncomingEmailSender(sender) {
+function splitIncomingEmailSender(sender) {
   const raw = String(sender || "").trim();
   if (!raw) return { name: "", email: "" };
   const angled = raw.match(/^(.*?)\s*<([^>]+@[^>]+)>\s*$/);
@@ -103,7 +103,7 @@ function stripMarkup(value) {
     .trim();
 }
 
-export function excerptCollapsedText(text, maxLength = 180) {
+function excerptCollapsedText(text, maxLength = 180) {
   const clean = stripMarkup(text);
   if (!clean) return "";
   if (clean.length <= maxLength) return clean;

@@ -7,7 +7,7 @@ import { fileURLToPath } from "url";
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const CLIENT_FILES_UPLOAD_DIR = path.join(__dirname, "..", "uploads", "client-files");
 const EQUIPMENT_FILES_UPLOAD_DIR = path.join(__dirname, "..", "uploads", "equipment-files");
-export const CLIENT_DELETION_BLOCKER_DEFS = [
+const CLIENT_DELETION_BLOCKER_DEFS = [
   {
     key: "equipment_infra",
     label: "Infrastructure equipment",

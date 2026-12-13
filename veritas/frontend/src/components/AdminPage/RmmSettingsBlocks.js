@@ -322,7 +322,7 @@ export function RmmCollectorsSection({
     </section>
   );
 }
-export function RmmCollectorsList({
+function RmmCollectorsList({
   copy,
   collectors,
   groups,

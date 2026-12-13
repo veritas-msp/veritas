@@ -9,7 +9,7 @@ import styles from "./ComputerFleetStats.module.css";
 import { cycleSortState } from "../Misc/SortableHeader/cycleSortState";
 
 /** Palette alignée UI-kit (`--msp-accent` / success / warn / danger adoucis). */
-export const STATS_CHART_COLORS = [
+const STATS_CHART_COLORS = [
   "#2b5fab",
   "#5b84c4",
   "#3d8f6a",

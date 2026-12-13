@@ -1,10 +1,4 @@
-import {
-  conditionsMatch,
-  evaluateCondition,
-  fieldIsVisible,
-  filterVisibleFields,
-  normalizeVisibilityRules,
-} from "./salesFormConditions.js";
+import { conditionsMatch } from "./salesFormConditions.js";
 function isLegacyFlatTargets(raw) {
   if (!raw || typeof raw !== "object" || Array.isArray(raw)) return false;
   if (Array.isArray(raw.rules)) return false;
@@ -16,7 +10,7 @@ function isLegacyFlatTargets(raw) {
     Object.prototype.hasOwnProperty.call(raw, "teamIds")
   );
 }
-export function normalizeTicketTargetsConfig(raw = {}) {
+function normalizeTicketTargetsConfig(raw = {}) {
   if (isLegacyFlatTargets(raw)) {
     return {
       version: 2,
@@ -56,7 +50,7 @@ export function normalizeTicketTargetsConfig(raw = {}) {
     rules,
   };
 }
-export function ruleMatches(rule, fieldValues = {}) {
+function ruleMatches(rule, fieldValues = {}) {
   if (!rule || rule.enabled === false) return false;
   if (rule.always || !(rule.conditions || []).length) return true;
   return conditionsMatch(
@@ -83,4 +77,3 @@ export function describeMatchingRulesSummary(matchingRules = []) {
   if (matchingRules.length === 1) return `1 ticket : ${matchingRules[0].label}`;
   return `${matchingRules.length} tickets : ${matchingRules.map((rule) => rule.label).join(", ")}`;
 }
-export { evaluateCondition, fieldIsVisible, filterVisibleFields, normalizeVisibilityRules };

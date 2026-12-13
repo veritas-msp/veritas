@@ -45,11 +45,11 @@ async function hasTicketDeletedColumns() {
     hasIsDeleted: Boolean(result.rows?.[0]?.has_is_deleted),
   };
 }
-export function parseEquipmentActivityId(raw) {
+function parseEquipmentActivityId(raw) {
   const value = String(raw || "").trim();
   return UUID_RE.test(value) ? value : null;
 }
-export function parseActivityDateInput(raw, { endOfDay = false } = {}) {
+function parseActivityDateInput(raw, { endOfDay = false } = {}) {
   const text = String(raw || "").trim();
   if (!text) return null;
   const normalized = text.includes("T") ? text : `${text}${endOfDay ? "T23:59:59" : "T00:00:00"}`;
@@ -57,7 +57,7 @@ export function parseActivityDateInput(raw, { endOfDay = false } = {}) {
   if (Number.isNaN(date.getTime())) return null;
   return date;
 }
-export function resolveActivityDateRange(startDate, endDate) {
+function resolveActivityDateRange(startDate, endDate) {
   const end =
     parseActivityDateInput(endDate, {
       endOfDay: true,

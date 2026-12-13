@@ -55,7 +55,7 @@ export async function listUserProfilesMap(userIds, client = pool) {
   return map;
 }
 
-export async function assertProfilesExist(profileNames, client = pool) {
+async function assertProfilesExist(profileNames, client = pool) {
   const names = normalizeProfileList(profileNames);
   if (!names.length) {
     const err = new Error("At least one profile is required.");

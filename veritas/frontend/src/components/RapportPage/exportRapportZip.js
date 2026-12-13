@@ -265,7 +265,7 @@ function buildFolderLabel(client) {
   return "Rapport de supervision";
 }
 
-export async function buildReportZipBlob(ref, config) {
+async function buildReportZipBlob(ref, config) {
   const { root, clientName, periodLabel, safeName } = resolveExportContext(ref, config);
   const branding = await resolveReportBranding();
   const zip = new JSZip();

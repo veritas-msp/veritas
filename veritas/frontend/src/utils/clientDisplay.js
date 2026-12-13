@@ -1,4 +1,4 @@
-export function extractClientNumberFromName(name) {
+function extractClientNumberFromName(name) {
   const cleaned = (name || "").trim();
   if (!cleaned) return "";
   const parts = cleaned.split(/[\s-]+/).filter(Boolean);
@@ -43,16 +43,6 @@ export function getClientNameWithoutCode(nameOrClient) {
     return parts.slice(1).join(" ").trim();
   }
   return cleaned;
-}
-export function getClientInitials(nameOrClient) {
-  const displayName = getClientNameWithoutCode(nameOrClient);
-  if (!displayName) return "-";
-  const letters = displayName.replace(/[^a-zA-ZÀ-ÿ]/gi, "");
-  if (letters.length >= 3) {
-    return letters.slice(0, 3).toUpperCase();
-  }
-  const compact = displayName.replace(/[\s-]+/g, "");
-  return compact.slice(0, 3).toUpperCase() || "-";
 }
 export function formatClientTabLabel(client) {
   const number = getClientNumber(client);

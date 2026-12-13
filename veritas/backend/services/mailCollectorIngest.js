@@ -60,11 +60,6 @@ import {
   PUSH_COLLECTOR_TYPES,
 } from "./mailCollectorSources.js";
 import { reopenTicketOnClientReply, senderBelongsToTicket } from "./ticketEmailReply.js";
-export {
-  findMatchingExclusionRule,
-  getAllMatchingExclusionRules,
-  normalizeExclusionRule,
-} from "./mailIngestionRules.js";
 const TICKET_UPLOAD_DIR = path.resolve(process.cwd(), "uploads", "tickets");
 fs.mkdirSync(TICKET_UPLOAD_DIR, { recursive: true });
 function normalizeCollectorStats(stats) {
@@ -255,7 +250,7 @@ function stripReplyPrefix(subject = "") {
     .replace(/^((re|fw|fwd)\s*:\s*)+/i, "")
     .trim();
 }
-export function extractTicketNumberFromSubject(subject = "") {
+function extractTicketNumberFromSubject(subject = "") {
   const normalized = stripReplyPrefix(subject);
   const hashMatch = normalized.match(/#\s*(\d{1,12})/);
   if (hashMatch) return Number(hashMatch[1]);
@@ -263,20 +258,11 @@ export function extractTicketNumberFromSubject(subject = "") {
   if (ticketMatch) return Number(ticketMatch[1]);
   return null;
 }
-export function extractEmailBodiesFromRfc822(sourceValue) {
+function extractEmailBodiesFromRfc822(sourceValue) {
   return extractEmailContentFromRfc822(sourceValue);
 }
-export function extractBodyFromRfc822(sourceValue) {
-  return extractEmailBodiesFromRfc822(sourceValue).text;
-}
-export const INCOMING_EMAIL_HTML_MARKER = "<!--veritas-email-html-->";
-export function buildIncomingEmailTicketContent({
-  subject,
-  body,
-  htmlBody = "",
-  fromName,
-  fromAddress,
-}) {
+const INCOMING_EMAIL_HTML_MARKER = "<!--veritas-email-html-->";
+function buildIncomingEmailTicketContent({ subject, body, htmlBody = "", fromName, fromAddress }) {
   const senderLabel = [String(fromName || "").trim(), String(fromAddress || "").trim()]
     .filter(Boolean)
     .join(" ");
@@ -1139,11 +1125,6 @@ export async function appendCollectorLogInConfig(collectorId, level, message) {
     lastCheckedAt: now,
   }));
 }
-export async function touchCollectorLastCheckedAt(collectorId) {
-  await updateCollectorStatus(collectorId, () => ({
-    lastCheckedAt: new Date().toISOString(),
-  }));
-}
 export async function incrementCollectorStats(
   collectorId,
   { inspected = 0, attached = 0, ignored = 0 } = {},
@@ -1167,7 +1148,7 @@ export async function incrementCollectorStats(
  * calls; other sources map them to their own API, or do nothing.
  * Each message: { uid, source (raw RFC 822), envelope? (IMAP envelope, read from source if absent) }.
  */
-export async function ingestRawEmails({
+async function ingestRawEmails({
   collector,
   mailbox,
   messages = [],
@@ -1380,7 +1361,7 @@ const NO_OP_MAILBOX = {
 };
 
 /** Rules and settings that apply to one collector. */
-export async function loadCollectorIngestContext(collectorId) {
+async function loadCollectorIngestContext(collectorId) {
   const rawRules = await loadExclusionRulesRaw();
   const exclusionRules = filterExclusionRulesForCollector(
     (Array.isArray(rawRules) ? rawRules : []).map(normalizeExclusionRule),

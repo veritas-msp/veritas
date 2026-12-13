@@ -113,7 +113,7 @@ function appendLifecycleFilters(where, { viewMode, hasDeletedAt, hasIsDeleted })
     where.push("COALESCE(t.is_deleted, FALSE) = FALSE");
   }
 }
-export function buildTicketListWhere({
+function buildTicketListWhere({
   viewRules = null,
   viewMode = "active",
   status = "",

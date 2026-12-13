@@ -19,7 +19,7 @@ export function createEmptySite(overrides = {}) {
     ...overrides,
   };
 }
-export function normalizeClientSite(site, index = 0) {
+function normalizeClientSite(site, index = 0) {
   if (site == null) return null;
   if (typeof site === "string") {
     const trimmed = site.trim();
@@ -229,15 +229,6 @@ export function serializeSitesForCompare(sites) {
     })),
   );
 }
-export function formatSitesForLog(sites) {
-  return normalizeClientSites(sites)
-    .map((site) => {
-      const address = buildSiteAddress(site);
-      if (site.name && address) return `${site.name} (${address})`;
-      return site.name || address;
-    })
-    .join(", ");
-}
 export async function geocodeSiteAddress(site) {
   const query = buildSiteGeocodeQuery(site);
   if (!query) {
@@ -274,20 +265,6 @@ export function canGeocodeSite(site, { onlyMissing = false } = {}) {
   if (!buildSiteGeocodeQuery(site)) return false;
   if (onlyMissing && siteHasCoordinates(site)) return false;
   return true;
-}
-export function buildStaticMapUrl(
-  latitude,
-  longitude,
-  { width = 280, height = 160, zoom = 14 } = {},
-) {
-  if (!Number.isFinite(latitude) || !Number.isFinite(longitude)) return null;
-  const params = new URLSearchParams({
-    center: `${latitude},${longitude}`,
-    zoom: String(zoom),
-    size: `${width}x${height}`,
-    markers: `${latitude},${longitude},red-pushpin`,
-  });
-  return `https://staticmap.openstreetmap.de/staticmap.php?${params.toString()}`;
 }
 export function buildOsmEmbedUrl(latitude, longitude, { zoom = 15 } = {}) {
   if (!Number.isFinite(latitude) || !Number.isFinite(longitude)) return null;

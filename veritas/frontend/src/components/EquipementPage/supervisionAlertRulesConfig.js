@@ -3,9 +3,9 @@ import { resolveEquipmentFamilyForAlerts } from "../../api/equipmentMonitoringAl
 const SEVERITIES = new Set(["low", "normal", "high", "urgent"]);
 
 /** Critères monitoring du centre (après sync CheckMK). */
-export const CENTRE_MONITORING_CRITERION_KEYS = ["monitor_critical", "monitor_warning", "no_data"];
+const CENTRE_MONITORING_CRITERION_KEYS = ["monitor_critical", "monitor_warning", "no_data"];
 /** Critères contrats / licences du centre. */
-export const CENTRE_CONTRACT_CRITERION_KEYS = [
+const CENTRE_CONTRACT_CRITERION_KEYS = [
   "contract_expired",
   "contract_expiring",
   "contract_suspended",
@@ -13,7 +13,7 @@ export const CENTRE_CONTRACT_CRITERION_KEYS = [
   "license_expiring",
 ];
 /** Garantie, licence de maintenance et batterie (par famille). */
-export const CENTRE_LIFECYCLE_CRITERION_KEYS = [
+const CENTRE_LIFECYCLE_CRITERION_KEYS = [
   "warranty_expired",
   "warranty_soon",
   "maintenance_expired",
@@ -22,7 +22,7 @@ export const CENTRE_LIFECYCLE_CRITERION_KEYS = [
   "battery_soon",
 ];
 /** Tous les critères du panneau « règles du centre ». */
-export const CENTRE_CRITERION_KEYS = [
+const CENTRE_CRITERION_KEYS = [
   ...CENTRE_MONITORING_CRITERION_KEYS,
   ...CENTRE_LIFECYCLE_CRITERION_KEYS,
   ...CENTRE_CONTRACT_CRITERION_KEYS,
@@ -337,23 +337,6 @@ export const SUPERVISION_FAMILIES = [
 
 const criteriaByKey = new Map(SUPERVISION_ALERT_CRITERIA.map((c) => [c.key, c]));
 
-export function getCriteriaForFamily(familyKey, { centreOnly = false } = {}) {
-  const key = String(familyKey || "").toLowerCase();
-  const centreSet = new Set(CENTRE_CRITERION_KEYS);
-  return SUPERVISION_ALERT_CRITERIA.filter((c) => {
-    if (!c.families.includes(key)) return false;
-    if (centreOnly && !centreSet.has(c.key)) return false;
-    return true;
-  });
-}
-
-export function filterCriteriaForScope(criteria = [], scope = "all") {
-  const list = Array.isArray(criteria) ? criteria : [];
-  if (scope !== "centre") return list;
-  const centreSet = new Set(CENTRE_CRITERION_KEYS);
-  return list.filter((c) => centreSet.has(c.key));
-}
-
 function defaultParametersForCriterion(meta) {
   const params = {};
   for (const field of meta?.parameters || []) {
@@ -362,7 +345,7 @@ function defaultParametersForCriterion(meta) {
   return params;
 }
 
-export function buildDefaultRuleValue(criterionKeyOrMeta) {
+function buildDefaultRuleValue(criterionKeyOrMeta) {
   const meta =
     typeof criterionKeyOrMeta === "string"
       ? criteriaByKey.get(criterionKeyOrMeta)
@@ -387,7 +370,7 @@ export function buildDefaultRuleValue(criterionKeyOrMeta) {
   };
 }
 
-export function normalizeRuleValue(raw, criterionKey) {
+function normalizeRuleValue(raw, criterionKey) {
   const meta = criteriaByKey.get(criterionKey);
   const defaults = buildDefaultRuleValue(meta || criterionKey);
   if (typeof raw === "boolean") {
@@ -465,7 +448,7 @@ export function normalizeRulesTree(
 }
 
 /** Clé réservée de l'interrupteur « Surveiller ce type de matériel » (une par famille). */
-export const FAMILY_MONITORED_KEY = "__monitored";
+const FAMILY_MONITORED_KEY = "__monitored";
 
 export function isFamilyMonitored(rules, familyKey) {
   return rules?.[familyKey]?.[FAMILY_MONITORED_KEY] !== false;
@@ -482,53 +465,6 @@ export function buildDefaultMonitoringAlertRules() {
   return normalizeRulesTree(null);
 }
 
-export function countEnabledRulesForFamily(familyKey, rules, { centreOnly = false } = {}) {
-  const criteria = getCriteriaForFamily(familyKey, { centreOnly });
-  const familyRules = rules?.[familyKey] || {};
-  return criteria.filter((c) => isRuleEnabled(familyRules[c.key])).length;
-}
-
-export function isMonitoringCriterionEnabled(familyKey, criterionKey, rules) {
-  const family = String(familyKey || "").toLowerCase();
-  const criterion = String(criterionKey || "");
-  const familyRules = rules?.[family];
-  if (familyRules && familyRules[criterion] !== undefined) {
-    return isRuleEnabled(familyRules[criterion]);
-  }
-  const meta = criteriaByKey.get(criterion);
-  if (!meta) return true;
-  return Boolean(meta.defaultEnabled);
-}
-
-export function resolveCriterionFromMonitorStatus(monitorStatus, source = "checkmk") {
-  const status = String(monitorStatus || "").toLowerCase();
-  if (status === "critical") return "monitor_critical";
-  if (status === "warning") return "monitor_warning";
-  if (status === "offline") return source === "rmm" ? "agent_offline" : "monitor_critical";
-  if (status === "unmapped") return "unmapped";
-  if (status === "no_data") return "no_data";
-  return null;
-}
-
 export function resolveEquipmentFamilyKey(type) {
   return resolveEquipmentFamilyForAlerts(type);
-}
-
-export function isMonitorStatusAlertEnabled(equipment, monitorStatus, rules) {
-  const family = resolveEquipmentFamilyKey(equipment?.type === "NAS" ? "Storage" : equipment?.type);
-  if (!family) return true;
-  const source =
-    equipment?.type === "Ordinateurs" &&
-    (equipment?.agentManaged || equipment?.rawData?.source === "rmm")
-      ? "rmm"
-      : "checkmk";
-  const criterionKey = resolveCriterionFromMonitorStatus(monitorStatus, source);
-  if (!criterionKey) return true;
-  return isMonitoringCriterionEnabled(family, criterionKey, rules);
-}
-
-export function filterMonitoringIssues(issues, equipmentType, rules) {
-  const family = resolveEquipmentFamilyKey(equipmentType === "NAS" ? "Storage" : equipmentType);
-  if (!family || !Array.isArray(issues)) return issues || [];
-  return issues.filter((issue) => isMonitoringCriterionEnabled(family, issue.key, rules));
 }

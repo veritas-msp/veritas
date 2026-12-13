@@ -47,8 +47,3 @@ export function stopBackupScheduler(): void {
   if (timer) clearInterval(timer);
   timer = null;
 }
-
-/** For tests. */
-export function resetBackupScheduler(): void {
-  lastMinute = "";
-}

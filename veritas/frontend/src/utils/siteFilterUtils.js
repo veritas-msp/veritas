@@ -47,33 +47,3 @@ export function filterCustomFamilyMap(families, siteFilter) {
     };
   });
 }
-function normalizeEquipmentFamilyKey(type) {
-  if (type === "NAS") return "Stockage";
-  return type;
-}
-export function countHardwareByFamilyForSite({
-  siteFilter,
-  equipment = [],
-  backupInstances = [],
-  customFamilyMap = [],
-} = {}) {
-  const counts = {};
-  filterBySite(equipment, siteFilter).forEach((item) => {
-    const familyKey = normalizeEquipmentFamilyKey(item?.type);
-    if (!familyKey) return;
-    counts[familyKey] = (counts[familyKey] || 0) + 1;
-  });
-  const backupCount = filterBySite(backupInstances, siteFilter).length;
-  if (backupCount > 0) {
-    counts.Sauvegarde = backupCount;
-  }
-  (Array.isArray(customFamilyMap) ? customFamilyMap : []).forEach((family) => {
-    const familyKey = family?.familyKey;
-    if (!familyKey) return;
-    const itemCount = filterBySite(family.items || [], siteFilter).length;
-    if (itemCount > 0) {
-      counts[familyKey] = itemCount;
-    }
-  });
-  return counts;
-}

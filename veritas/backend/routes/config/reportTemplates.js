@@ -16,7 +16,7 @@ router.use(async (_req, res, next) => {
 
 const requireReportsAdmin = requirePermission("admin_panel.reports");
 
-export const REPORT_FIELD_TYPES = new Set([
+const REPORT_FIELD_TYPES = new Set([
   // Données Veritas
   "client",
   "site",
@@ -156,7 +156,7 @@ function pruneConditions(sections) {
   }));
 }
 
-export function sanitizeTemplateSections(rawSections) {
+function sanitizeTemplateSections(rawSections) {
   return pruneConditions(sanitizeSectionsShape(rawSections));
 }
 

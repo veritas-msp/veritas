@@ -9,14 +9,6 @@ export function customReportTypeId(templateId) {
   return `${CUSTOM_ID_PREFIX}${templateId}`;
 }
 
-export function isCustomReportTypeId(typeId) {
-  return String(typeId || "").startsWith(CUSTOM_ID_PREFIX);
-}
-
-export function templateIdFromTypeId(typeId) {
-  return isCustomReportTypeId(typeId) ? String(typeId).slice(CUSTOM_ID_PREFIX.length) : "";
-}
-
 export const FIELD_GROUPS = ["veritas", "input", "choice", "blocks"];
 
 /**
@@ -88,9 +80,6 @@ export function getFieldTypeDef(type) {
   return DEF_BY_TYPE[type] || { type, group: "input", icon: "mdi:form-textbox", width: "full" };
 }
 
-export const OPERATION_STATUSES = ["ok", "pending", "ko"];
-export const MATERIAL_OPERATIONS = ["depot", "recuperation"];
-
 export function makeId(prefix) {
   const random =
     typeof crypto !== "undefined" && crypto.randomUUID
@@ -151,19 +140,11 @@ export function createSection(title = "") {
 // visibleWhen = { match: "all" | "any", rules: [{ fieldId, operator, value }] } ou null.
 // Un champ ne peut dépendre que d'un champ placé avant lui dans le rapport.
 // ---------------------------------------------------------------------------
-export const CONDITION_OPERATORS = [
-  "equals",
-  "not_equals",
-  "contains",
-  "filled",
-  "empty",
-  "gt",
-  "lt",
-];
+const CONDITION_OPERATORS = ["equals", "not_equals", "contains", "filled", "empty", "gt", "lt"];
 export const VALUELESS_OPERATORS = new Set(["filled", "empty"]);
 
 /** Types de champ utilisables comme source d'une condition. */
-export const CONDITION_SOURCE_TYPES = new Set([
+const CONDITION_SOURCE_TYPES = new Set([
   "site",
   "contact",
   "ticket",
@@ -205,7 +186,7 @@ export function conditionOperatorsFor(type) {
   return ["equals", "not_equals", "contains", "filled", "empty"];
 }
 
-export function normalizeVisibleWhen(raw) {
+function normalizeVisibleWhen(raw) {
   if (!raw || typeof raw !== "object") return null;
   const rules = (Array.isArray(raw.rules) ? raw.rules : [])
     .map((rule) => ({
@@ -267,7 +248,7 @@ function evaluateRule(rule, field, value) {
 }
 
 /** L'élément (champ ou étape) est-il affiché avec les valeurs actuelles ? */
-export function isVisible(visibleWhen, template, values) {
+function isVisible(visibleWhen, template, values) {
   if (!visibleWhen?.rules?.length) return true;
   const byId = Object.fromEntries(templateFields(template).map((f) => [f.id, f]));
   const results = visibleWhen.rules.map((rule) =>
@@ -378,7 +359,7 @@ function nowLocalDateTime() {
   )}:${pad(now.getMinutes())}`;
 }
 
-export const LIST_MODES = ["free", "fixed", "mixed"];
+const LIST_MODES = ["free", "fixed", "mixed"];
 
 /** Mode de liste d'un bloc opérations / check-list (ancien modèle : déduit des éléments). */
 export function listModeOf(field) {
@@ -463,7 +444,7 @@ export function mergeValues(initial, saved) {
   return next;
 }
 
-export function isFieldValueEmpty(field, value) {
+function isFieldValueEmpty(field, value) {
   switch (field.type) {
     case "info":
       return false;

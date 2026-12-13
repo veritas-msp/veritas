@@ -12,7 +12,7 @@ import { ensurePortalTicketRoleSchema } from "../services/ensurePortalTicketRole
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 /** Adresses e-mail déclarées sur la fiche contact (communications + legacy). */
-export function listContactEmails(contact) {
+function listContactEmails(contact) {
   const seen = new Set();
   const out = [];
   const push = (value) => {
@@ -42,7 +42,7 @@ export function listContactEmails(contact) {
   return out;
 }
 
-export function resolvePortalEmailForContact(contact, requestedEmail = null) {
+function resolvePortalEmailForContact(contact, requestedEmail = null) {
   const emails = listContactEmails(contact);
   if (!emails.length) {
     const err = new Error("A valid email address is required to activate the portal.");
@@ -62,7 +62,7 @@ export function resolvePortalEmailForContact(contact, requestedEmail = null) {
   return emails[0];
 }
 
-export function buildPortalUsername(contact) {
+function buildPortalUsername(contact) {
   const parts = [contact.prenom, contact.nom].filter(Boolean).map((s) => String(s).trim());
   if (parts.length) return parts.join(" ").slice(0, 50);
   const email = String(contact.email || "").split("@")[0];

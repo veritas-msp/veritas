@@ -92,9 +92,6 @@ export const MONITORING_MODULE_STEP_ORDER = [
   "NDD",
 ];
 
-/** @deprecated Prefer MONITORING_MODULE_STEP_ORDER; kept for callers that import the old name. */
-export const MONITORING_STEP_ORDER = MONITORING_MODULE_STEP_ORDER;
-
 export const MODULE_LABELS = {
   Internet: "Internet",
   Firewall: "Firewall",
@@ -167,11 +164,6 @@ export const REPORT_TOPIC_GROUPS = [
 ];
 
 export const REPORT_TOPIC_KEYS = REPORT_TOPIC_GROUPS.flatMap((group) => group.topics);
-
-export function getClientMonitoringModules(client) {
-  if (!client) return {};
-  return client.modules_monitoring || {};
-}
 
 function getEquipementList(equipements, key) {
   const list = equipements?.[key];

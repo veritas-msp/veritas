@@ -38,7 +38,7 @@ const ClientKnowledgeArticlePage = lazy(
   () => import("./components/ClientPortal/ClientKnowledgeArticlePage"),
 );
 const PublicKnowledgeArticlePage = lazy(
-  () => import("./components/KnowledgeBasePage/PublicKnowledgeArticlePage"),
+  () => import("./components/KnowledgeBase/PublicKnowledgeArticlePage"),
 );
 const PublicSupportFormPage = lazy(() => import("./components/TicketPage/PublicSupportFormPage"));
 const ClientDevicesPage = lazy(() => import("./components/ClientPortal/ClientDevicesPage"));

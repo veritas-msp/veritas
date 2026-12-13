@@ -84,7 +84,7 @@ export function resolveAntispamProviderImage(providerId, provider) {
   }
   return null;
 }
-export function canonicalizeAntispamMappingMode(solution) {
+function canonicalizeAntispamMappingMode(solution) {
   const raw = String(solution?.mappingMode || "")
     .trim()
     .toLowerCase();
@@ -431,7 +431,7 @@ export function formatAntispamSolutionSummary(solution) {
     meta: metaParts.join(" · "),
   };
 }
-export function isAntispamConfigured(item) {
+function isAntispamConfigured(item) {
   const normalized = normalizeAntispamItem(item);
   if (!normalized) return false;
   if (normalized.customerId) return true;
@@ -495,7 +495,7 @@ function mapMailinblackRawStatus(value) {
     return "expire_bientot";
   return null;
 }
-export function resolveAntispamFleetStatus(solution) {
+function resolveAntispamFleetStatus(solution) {
   const normalized = normalizeAntispamItem(solution);
   const fromExpiration = computeAntispamExpirationStatus(normalized?.expiration);
   if (fromExpiration !== "unknown") return fromExpiration;
@@ -542,7 +542,7 @@ function normalizePaymentLabel(value) {
     return "Perpetual";
   return str;
 }
-export function resolveAntispamPaymentPlan(solution) {
+function resolveAntispamPaymentPlan(solution) {
   const customer = solution?.syncData?.customer;
   const raw = customer?.raw && typeof customer.raw === "object" ? customer.raw : {};
   const subscriptionType =
@@ -591,7 +591,7 @@ function resolveAntispamLicenses(normalized) {
     usagePercent,
   };
 }
-export function buildAntispamFleetRow(client, solution, index = 0) {
+function buildAntispamFleetRow(client, solution, index = 0) {
   const normalized = normalizeAntispamItem(solution);
   const providerId = resolveAntispamProviderId(normalized);
   const provider = getAntispamProvider(providerId);
@@ -644,7 +644,7 @@ export function buildAntispamFleetFromClients(clients = []) {
   });
   return rows;
 }
-export function buildSolutionsFromMailinblackTenants(tenants = []) {
+function buildSolutionsFromMailinblackTenants(tenants = []) {
   return (tenants || []).map((tenant) => ({
     id: tenant.solutionId || `tenant-${tenant.id}`,
     providerId: "mailinblack",
@@ -663,7 +663,7 @@ export function listOverviewAntispamSolutions(solutions = []) {
     .map((solution) => normalizeAntispamItem(solution))
     .filter((solution) => isAntispamConfigured(solution));
 }
-export function extractAntispamSolutionsFromModules(modulesData) {
+function extractAntispamSolutionsFromModules(modulesData) {
   const antispam = modulesData?.equipements?.Antispam;
   if (!antispam) return [];
   if (Array.isArray(antispam)) {
@@ -787,9 +787,6 @@ export function listConfiguredAntispamSolutions(
       (other, otherIndex) => otherIndex !== index && isMailinblackLinkedSolution(other),
     );
   });
-}
-export function isClientAntispamConfigured(client, antispamItems = [], modulesData = null) {
-  return listConfiguredAntispamSolutions(client, antispamItems, modulesData).length > 0;
 }
 export function mergeAntispamSources(apiItems = [], modulesData) {
   const moduleItems = extractAntispamSolutionsFromModules(modulesData);
@@ -1189,74 +1186,6 @@ function antispamItemMatches(entry, item) {
   const right = normalizeAntispamItem(item?.raw || item) || item?.raw || item;
   if (!left || !right) return false;
   return solutionMatches(left, right);
-}
-function applyAntispamBulkFields(entry, fields = {}) {
-  const next = {
-    ...entry,
-  };
-  if (Object.prototype.hasOwnProperty.call(fields, "expiration")) {
-    next.expiration = fields.expiration || "";
-  }
-  if (Object.prototype.hasOwnProperty.call(fields, "licencesTotales")) {
-    next.licencesTotales = fields.licencesTotales;
-    next.totalLicenses = fields.licencesTotales;
-  }
-  if (Object.prototype.hasOwnProperty.call(fields, "utilisateursProteges")) {
-    next.utilisateursProteges = fields.utilisateursProteges;
-  }
-  if (Object.prototype.hasOwnProperty.call(fields, "domainesSurveilles")) {
-    next.domainesSurveilles = fields.domainesSurveilles;
-  }
-  return next;
-}
-export async function bulkPatchAntispamSolutions(items = [], fields = {}) {
-  const groups = groupFleetItemsByClient(items);
-  let updated = 0;
-  const failed = [];
-  for (const [clientId, group] of groups) {
-    try {
-      const modulesData = await fetchClientModules(clientId);
-      const existingEquipements = modulesData?.equipements || {};
-      const antispamEquipement = existingEquipements.Antispam || {};
-      const existingSolutions = Array.isArray(antispamEquipement.solutions)
-        ? antispamEquipement.solutions
-        : [];
-      let matched = 0;
-      const nextSolutions = existingSolutions.map((entry) => {
-        if (!group.some((item) => antispamItemMatches(entry, item))) return entry;
-        matched += 1;
-        return applyAntispamBulkFields(entry, fields);
-      });
-      const unmatched = group.filter(
-        (item) => !existingSolutions.some((entry) => antispamItemMatches(entry, item)),
-      );
-      failed.push(...unmatched);
-      if (matched === 0) continue;
-      await saveClientModules(clientId, {
-        modules: modulesData?.modules || {
-          Monitoring: true,
-        },
-        modules_monitoring: {
-          ...(modulesData?.modules_monitoring || {}),
-          Antispam: nextSolutions.length > 0,
-        },
-        equipements: {
-          ...existingEquipements,
-          Antispam: {
-            ...antispamEquipement,
-            solutions: nextSolutions,
-          },
-        },
-      });
-      updated += matched;
-    } catch {
-      failed.push(...group);
-    }
-  }
-  return {
-    updated,
-    failed,
-  };
 }
 export async function bulkRemoveAntispamSolutions(items = []) {
   const groups = groupFleetItemsByClient(items);

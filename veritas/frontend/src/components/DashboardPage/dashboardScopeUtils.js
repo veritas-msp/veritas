@@ -1,4 +1,4 @@
-export const DASHBOARD_SCOPE_TYPES = ["all", "agent", "client", "contact"];
+const DASHBOARD_SCOPE_TYPES = ["all", "agent", "client", "contact"];
 export const DEFAULT_SCOPE_FILTER = {
   type: "all",
   agentId: null,
@@ -28,7 +28,7 @@ export function isScopeFilterReady(value) {
   if (parsed.type === "contact") return Boolean(parsed.contactId);
   return false;
 }
-export function normalizeScopeFilter(value) {
+function normalizeScopeFilter(value) {
   const parsed = parseScopeFilter(value);
   if (parsed.type === "all")
     return {

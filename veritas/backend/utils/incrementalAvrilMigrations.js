@@ -50,7 +50,7 @@ async function indexExists(client, table, indexName) {
   );
   return rows.length > 0;
 }
-export async function buildIncrementalAvrilMigrationPlan(client = pool) {
+async function buildIncrementalAvrilMigrationPlan(client = pool) {
   const plan = [];
   if (!(await tableExists(client, "v_b_client_tags"))) {
     plan.push("20260616_client_tags_notes.sql", "20260616_client_tags_notes_grants.sql");

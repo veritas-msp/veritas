@@ -102,7 +102,7 @@ function getTimezoneOffsetMinutes(timeZone, date = new Date()) {
     return 0;
   }
 }
-export function formatUtcOffset(minutes) {
+function formatUtcOffset(minutes) {
   const sign = minutes >= 0 ? "+" : "-";
   const abs = Math.abs(minutes);
   const hours = Math.floor(abs / 60);
@@ -113,7 +113,7 @@ function formatTimezonePath(timeZone) {
   if (timeZone === "UTC") return "UTC";
   return timeZone.replace(/_/g, " ");
 }
-export function formatTimezoneOptionLabel(timeZone, date = new Date()) {
+function formatTimezoneOptionLabel(timeZone, date = new Date()) {
   const offset = formatUtcOffset(getTimezoneOffsetMinutes(timeZone, date));
   const name = formatTimezonePath(timeZone);
   return `(${offset}) ${name}`;

@@ -1,19 +1,10 @@
 import { pool } from "../database/db.js";
 import { decryptSetting } from "./settingsHelper.js";
 
-export const TICKET_TABLE_COLUMNS_SECTION = "tickets";
-export const DIRECTORY_TABLE_COLUMNS_SECTION = "clients";
-export const TICKET_TABLE_COLUMNS_PAGE_SCOPES = Object.freeze([
-  "ticket",
-  "ticket_sales",
-  "enterprises",
-  "contacts",
-  "prestataires",
-  "enterprise_vault",
-  "enterprise_logs",
-]);
+const TICKET_TABLE_COLUMNS_SECTION = "tickets";
+const DIRECTORY_TABLE_COLUMNS_SECTION = "clients";
 
-export const TICKET_TABLE_COLUMN_IDS_BY_SCOPE = Object.freeze({
+const TICKET_TABLE_COLUMN_IDS_BY_SCOPE = Object.freeze({
   ticket: Object.freeze([
     "ticket_number",
     "title",
@@ -120,7 +111,7 @@ export const DEFAULT_TICKET_TABLE_COLUMNS_BY_SCOPE = Object.freeze({
   enterprise_logs: Object.freeze([...TICKET_TABLE_COLUMN_IDS_BY_SCOPE.enterprise_logs]),
 });
 
-export const TICKET_TABLE_COLUMNS_PUBLIC_KEYS = Object.freeze({
+const TICKET_TABLE_COLUMNS_PUBLIC_KEYS = Object.freeze({
   ticket: "ticket_table_columns_public",
   ticket_sales: "ticket_sales_table_columns_public",
   enterprises: "enterprises_table_columns_public",
@@ -130,7 +121,7 @@ export const TICKET_TABLE_COLUMNS_PUBLIC_KEYS = Object.freeze({
   enterprise_logs: "enterprise_logs_table_columns_public",
 });
 
-export const TICKET_TABLE_COLUMNS_PRIVATE_KEYS = Object.freeze({
+const TICKET_TABLE_COLUMNS_PRIVATE_KEYS = Object.freeze({
   ticket: "ticket_table_columns_private",
   ticket_sales: "ticket_sales_table_columns_private",
   enterprises: "enterprises_table_columns_private",
@@ -159,15 +150,6 @@ const TABLE_COLUMNS_PUBLIC_LABEL_BY_SCOPE = Object.freeze({
   enterprise_vault: "Enterprise vault table public columns",
   enterprise_logs: "Enterprise logs table public columns",
 });
-
-/** @deprecated Prefer scope-aware helpers. */
-export const TICKET_TABLE_COLUMNS_PUBLIC_KEY = TICKET_TABLE_COLUMNS_PUBLIC_KEYS.ticket;
-/** @deprecated Prefer scope-aware helpers. */
-export const TICKET_TABLE_COLUMNS_PRIVATE_SETTING_KEY = TICKET_TABLE_COLUMNS_PRIVATE_KEYS.ticket;
-/** @deprecated Prefer scope-aware helpers. */
-export const TICKET_TABLE_COLUMN_IDS = TICKET_TABLE_COLUMN_IDS_BY_SCOPE.ticket;
-/** @deprecated Prefer scope-aware helpers. */
-export const DEFAULT_TICKET_TABLE_COLUMNS = DEFAULT_TICKET_TABLE_COLUMNS_BY_SCOPE.ticket;
 
 export function normalizeTicketTableColumnsPageScope(raw) {
   const value = String(raw || "ticket")
@@ -267,7 +249,7 @@ export function normalizeTicketTableColumns(
   return withCompanyStatusColumn(out, pageScope);
 }
 
-export function filterColumnsForEdition(
+function filterColumnsForEdition(
   columns,
   { isCommunityEdition = false, pageScope = "ticket" } = {},
 ) {

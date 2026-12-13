@@ -73,12 +73,12 @@ function normalizeRole(role) {
   if (token === "secondary" || token === "secondaire" || token === "backup") return "Secondary";
   return "";
 }
-export function getEquipmentDisplayName(equipment) {
+function getEquipmentDisplayName(equipment) {
   return String(
     equipment?.name || equipment?.nom || equipment?.rawData?.nom || equipment?.rawData?.name || "",
   ).trim();
 }
-export function getEquipmentHaPartnerName(equipment) {
+function getEquipmentHaPartnerName(equipment) {
   const layer = readHaLayer(equipment);
   return String(layer.storageHAName || layer.serverHAName || layer.firewallHAName || "").trim();
 }
@@ -127,9 +127,6 @@ export function getEquipmentHaPairKey(equipment) {
   const type = getEquipmentType(equipment).toLowerCase() || "ha";
   return `${type}::${names.join("::")}`;
 }
-export function getFirewallHaPairKey(equipment) {
-  return getEquipmentHaPairKey(equipment);
-}
 export function buildHaPairColorMap(equipments) {
   const keys = [];
   const seen = new Set();
@@ -157,10 +154,7 @@ export function getEquipmentHaPairColor(equipment, colorMap) {
   }
   return haPairColorAt(Math.abs(hash) % HA_PAIR_PALETTE.length);
 }
-export function getFirewallHaPairColor(equipment) {
-  return getEquipmentHaPairColor(equipment);
-}
-export function getEquipmentHaSortValue(equipment) {
+function getEquipmentHaSortValue(equipment) {
   const state = getEquipmentHaState(equipment);
   if (!state.active) return "zz-none";
   const pair = getEquipmentHaPairKey(equipment) || "zz";
@@ -170,7 +164,7 @@ export function getEquipmentHaSortValue(equipment) {
 export function getFirewallHaSortValue(equipment) {
   return getEquipmentHaSortValue(equipment);
 }
-export function compareEquipmentHaPairs(a, b) {
+function compareEquipmentHaPairs(a, b) {
   return getEquipmentHaSortValue(a).localeCompare(getEquipmentHaSortValue(b), "fr");
 }
 export function compareFirewallHaPairs(a, b) {

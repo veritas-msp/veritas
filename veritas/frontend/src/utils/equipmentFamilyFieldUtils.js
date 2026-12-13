@@ -12,7 +12,7 @@ export function buildEquipmentFieldOptionsText(options) {
     .join("\n");
 }
 
-export function parseEquipmentFieldOptionsText(text) {
+function parseEquipmentFieldOptionsText(text) {
   return String(text || "")
     .split(/\r?\n/)
     .map((line) => line.trim())
@@ -76,10 +76,6 @@ export function createEmptyEquipmentSectionDraft() {
 export function isEquipmentLayoutField(fieldOrType) {
   const type = typeof fieldOrType === "string" ? fieldOrType : fieldOrType?.fieldType;
   return String(type || "") === "section";
-}
-
-export function isEquipmentInputField(fieldOrType) {
-  return !isEquipmentLayoutField(fieldOrType);
 }
 
 /** Group ordered family fields by section markers (same pattern as sales forms). */

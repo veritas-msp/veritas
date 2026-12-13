@@ -97,9 +97,6 @@ export default function CheckMKMonitoringStatusBadge({
     </SmartTooltip>
   );
 }
-export function getEquipmentDbId(equipment) {
-  return equipment?.rawData?.id || equipment?.id || null;
-}
 
 /** Normalize UI / API / FR aliases to the CheckMK mappable type set. */
 export function normalizeCheckMKEquipmentType(type) {

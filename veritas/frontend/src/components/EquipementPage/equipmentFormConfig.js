@@ -16,12 +16,6 @@ import {
 import { buildBorneWifiSsidFormState, collectEquipmentAssignedSsids } from "./wifiApSsidUtils";
 import { repairRmmTextEncoding } from "../../utils/rmmTextEncoding";
 import { buildSharedEquipmentFormData } from "./sharedEquipmentFields";
-export {
-  OS_OPTION_GROUPS,
-  OS_OPTIONS,
-  RAID_OPTIONS,
-  SERVER_HYPERVISOR_OPTIONS,
-} from "./equipmentFormSelectConstants";
 export const ALIMENTATION_TYPE_OPTIONS = [
   {
     value: "Onduleur",
@@ -100,19 +94,6 @@ export function resolveAlimentationDeploymentType(...candidates) {
   }
   return "";
 }
-export const INTERNET_TYPE_OPTIONS = [
-  "Fibre",
-  "ADSL",
-  "SDSL",
-  "VDSL",
-  "4G",
-  "5G",
-  "Satellite",
-  "Câble",
-  "Radio",
-  "SD-WAN",
-  "Autre",
-];
 export const INTERNET_CATEGORIE_OPTIONS = ["Primary", "Backup"];
 export const SERVER_TYPE_OPTIONS = [
   {
@@ -210,7 +191,7 @@ function mapSmbiosChassisType(code) {
   }
   return normalizeComputerType(code);
 }
-export function normalizeComputerType(value) {
+function normalizeComputerType(value) {
   const raw = String(value || "")
     .trim()
     .toLowerCase()
@@ -467,10 +448,6 @@ export function normalizeRouteurType(value) {
   if (["sd-wan", "sdwan", "sd wan", "overlay"].includes(normalized)) return "SD-WAN";
   if (value === "Routeur" || value === "SD-WAN") return value;
   return normalized;
-}
-export function getRouteurTypeLabel(value) {
-  const key = normalizeRouteurType(value);
-  return ROUTEUR_TYPE_OPTIONS.find((option) => option.value === key)?.label || value || "";
 }
 const ROUTER_FORM_PROFILES = {
   Routeur: {
@@ -733,7 +710,7 @@ function normalizeRoleToken(role) {
     .normalize("NFD")
     .replace(/[\u0300-\u036f]/g, "");
 }
-export function isPhysicalHostServer(server) {
+function isPhysicalHostServer(server) {
   if (!server || readServerTypeValue(server) !== "physique") return false;
   return readServerRoles(server).some((role) => {
     const token = normalizeRoleToken(role);
@@ -1457,13 +1434,6 @@ const SECTION_INTERNET_NOTES = {
   icon: "mdi:note-text-outline",
   description: "Additional information",
 };
-export const INTERNET_DRAFT_FORM_SECTIONS = [
-  SECTION_INTERNET_TYPE,
-  SECTION_INTERNET_LINK,
-  SECTION_INTERNET_NETWORK,
-  SECTION_INTERNET_CONTRACT,
-  SECTION_INTERNET_NOTES,
-];
 const SECTION_HARDWARE = {
   id: "hardware",
   label: "Hardware",
@@ -1537,8 +1507,8 @@ const SECTION_VOIP = {
   description: "Extensions, domaine SIP et version logicielle",
 };
 /** Groupes de nav pour les modales équipement (titre + séparateur). */
-export const EQUIPMENT_FORM_NAV_GROUP_ORDER = ["general", "technical", "notes"];
-export const EQUIPMENT_FORM_NAV_GROUP_BY_SECTION = {
+const EQUIPMENT_FORM_NAV_GROUP_ORDER = ["general", "technical", "notes"];
+const EQUIPMENT_FORM_NAV_GROUP_BY_SECTION = {
   identity: "general",
   common: "general",
   internetType: "general",
@@ -1594,7 +1564,7 @@ export function groupEquipmentFormSections(sections = []) {
   }
   return groups;
 }
-export const EQUIPMENT_FORM_SECTIONS_BY_MODULE = {
+const EQUIPMENT_FORM_SECTIONS_BY_MODULE = {
   Internet: [
     SECTION_IDENTITY,
     SECTION_COMMON,
@@ -1845,34 +1815,7 @@ export const EQUIPMENT_MODULE_ICONS = {
   TOIP: "mdi:phone-voip",
   Ordinateurs: "mdi:laptop",
 };
-const EQUIPMENT_NAME_PLACEHOLDERS = {
-  Internet: "INT-Primary-HQ",
-  Firewalls: "FW-HQ-Bordeaux",
-  Servers: "SRV-AD-01",
-  NAS: "NAS-Backup",
-  Switch: "SW-Core-BA",
-  BorneWifi: "AP-RDC",
-  Alimentation: "PDU-Baie-A",
-  Routeur: "RT-HQ",
-  TOIP: "PBX-HQ",
-  Ordinateurs: "PC-COMPTA-01",
-};
 export const EQUIPMENT_SERIAL_PLACEHOLDER = "ABC123456789";
-export function getEquipmentNamePlaceholder(
-  apiType,
-  { routeurType, serverType, storageType } = {},
-) {
-  if (apiType === "Routeur" && normalizeRouteurType(routeurType) === "SD-WAN") {
-    return "SDWAN-HQ";
-  }
-  if (apiType === "Servers") {
-    return getServerFormProfile(serverType).namePlaceholder || EQUIPMENT_NAME_PLACEHOLDERS.Servers;
-  }
-  if (apiType === "NAS") {
-    return getStorageFormProfile(storageType).namePlaceholder || EQUIPMENT_NAME_PLACEHOLDERS.NAS;
-  }
-  return EQUIPMENT_NAME_PLACEHOLDERS[apiType] || "Equipment name";
-}
 export function getEquipmentFormSections(
   moduleKey,
   { firewallType, routeurType, serverType, storageType, toipType } = {},
@@ -1952,7 +1895,7 @@ export function getEquipmentFormSections(
   }
   return base;
 }
-export function extractEquipmentSite(equipment) {
+function extractEquipmentSite(equipment) {
   if (!equipment) return "";
   const normalize = (value) => {
     if (value == null) return "";
@@ -2048,7 +1991,7 @@ const EQUIPMENT_ACTIVE_FLAGS = new Set([
   "active",
   "enabled",
 ]);
-export function parseEquipmentActiveFlag(...values) {
+function parseEquipmentActiveFlag(...values) {
   for (const value of values) {
     if (value === undefined || value === null || value === "") continue;
     if (typeof value === "boolean") return value;
@@ -2869,79 +2812,4 @@ export function isEquipmentRequiredSectionIncomplete(
     });
   }
   return false;
-}
-export function validateEquipmentForm(form, moduleKey, { setActiveSection, isAddMode }) {
-  if (isAddMode && !form?.name?.trim()) {
-    setActiveSection("identity");
-    return "Name is required";
-  }
-  if (moduleKey === "Firewalls" && isAddMode && !form?.manufacturer?.trim()) {
-    setActiveSection("hardware");
-    return "Brand is required";
-  }
-  if (moduleKey === "Routeur" && isAddMode && !form?.manufacturer?.trim()) {
-    setActiveSection("hardware");
-    return "Brand is required";
-  }
-  if (moduleKey === "Servers" && isAddMode && !form?.typeServer?.trim()) {
-    setActiveSection("identity");
-    return "Server type is required";
-  }
-  if (
-    moduleKey === "Servers" &&
-    isAddMode &&
-    getServerFormProfile(form?.typeServer).showHardware &&
-    !form?.manufacturer?.trim()
-  ) {
-    setActiveSection("hardware");
-    return "Brand is required";
-  }
-  if (moduleKey === "Storage" && isAddMode && !form?.storageType?.trim()) {
-    setActiveSection("identity");
-    return "Storage type is required";
-  }
-  if (
-    moduleKey === "Storage" &&
-    isAddMode &&
-    getStorageFormProfile(form?.storageType).showHardware &&
-    !form?.manufacturer?.trim()
-  ) {
-    setActiveSection("hardware");
-    return "Brand is required";
-  }
-  if (moduleKey === "Switch" && isAddMode && !form?.manufacturer?.trim()) {
-    setActiveSection("hardware");
-    return "Brand is required";
-  }
-  if (moduleKey === "BorneWifi" && isAddMode && !form?.manufacturer?.trim()) {
-    setActiveSection("hardware");
-    return "Brand is required";
-  }
-  if (moduleKey === "Alimentation" && isAddMode && !form?.manufacturer?.trim()) {
-    setActiveSection("hardware");
-    return "Brand is required";
-  }
-  if (moduleKey === "TOIP" && isAddMode && !form?.toipType?.trim()) {
-    setActiveSection("identity");
-    return "Le type d'equipment est required";
-  }
-  if (moduleKey === "TOIP" && isAddMode && !form?.manufacturer?.trim()) {
-    setActiveSection("hardware");
-    return "Brand is required";
-  }
-  if (moduleKey === "Internet") {
-    if (!form?.internetType?.trim()) {
-      setActiveSection("internetType");
-      return "Connection type is required";
-    }
-    if (!form?.fournisseur?.trim()) {
-      setActiveSection("internetLink");
-      return "Provider is required";
-    }
-    if (!form?.ipNonFixe && !form?.ip?.trim()) {
-      setActiveSection("internetNetwork");
-      return "Enter an IP address or select “Non-fixed IP”";
-    }
-  }
-  return null;
 }

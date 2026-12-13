@@ -5,8 +5,8 @@
  */
 import { pool } from "../database/db.js";
 
-export const PRIORITY_REASON_MAX = 120;
-export const PRIORITY_INSTRUCTIONS_MAX = 1000;
+const PRIORITY_REASON_MAX = 120;
+const PRIORITY_INSTRUCTIONS_MAX = 1000;
 
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
 
@@ -22,7 +22,7 @@ function toIsoDate(value) {
 }
 
 /** Date du jour (heure du serveur), au même format. */
-export function todayIsoDate(now = new Date()) {
+function todayIsoDate(now = new Date()) {
   return toIsoDate(now);
 }
 

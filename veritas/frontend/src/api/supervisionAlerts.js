@@ -28,27 +28,6 @@ export async function fetchSupervisionAlertsActive({ signal } = {}) {
   return data?.alerts || [];
 }
 
-export async function fetchSupervisionAlertStates(queueItemIds = [], { signal } = {}) {
-  const ids = [
-    ...new Set(
-      (Array.isArray(queueItemIds) ? queueItemIds : [])
-        .map((id) => String(id || "").trim())
-        .filter(Boolean),
-    ),
-  ];
-  if (!ids.length) return [];
-  const response = await authFetch(
-    withApiQuery(`${API_BASE_URL}/supervision/alerts/states`, {
-      ids: ids.join(","),
-    }),
-    {
-      signal,
-    },
-  );
-  const data = await handleResponse(response);
-  return data?.alerts || [];
-}
-
 export async function fetchSupervisionAlertsHistory(params = {}) {
   const { signal, ...query } = params || {};
   const response = await authFetch(
@@ -102,19 +81,6 @@ async function postAction(queueItemId, action, payload) {
   return handleResponse(response);
 }
 
-export async function linkSupervisionAlert(item, link = {}) {
-  const qid = item.queueItemId || item.id;
-  // Seul le lien est envoyé : l'alerte elle-même appartient à l'outil de supervision.
-  const { linkedTicketId, linkedTicketKind, linkedEventId, note, meta } = link || {};
-  return postAction(qid, "link", {
-    linkedTicketId: linkedTicketId ?? null,
-    linkedTicketKind: linkedTicketKind ?? null,
-    linkedEventId: linkedEventId ?? null,
-    note: note ?? null,
-    linkedTicketNumber: meta?.linkedTicketNumber ?? null,
-  });
-}
-
 export async function fetchSupervisionExclusions(params = {}) {
   const { signal, ...query } = params || {};
   const response = await authFetch(
@@ -143,29 +109,6 @@ export async function fetchSupervisionExclusionHistory(params = {}) {
   );
   const data = await handleResponse(response);
   return data?.exclusions || [];
-}
-
-/** Tendance disponibilité parc (snapshot semaine courante vs semaine précédente). */
-export async function fetchParkAvailabilityTrend({ clientId, signal } = {}) {
-  const response = await authFetch(
-    withApiQuery(`${API_BASE_URL}/supervision/park-snapshots/trend`, {
-      ...(clientId != null && clientId !== "" ? { clientId } : {}),
-    }),
-    { signal },
-  );
-  return handleResponse(response);
-}
-
-export async function fetchParkSnapshots({ clientId, weeks = 12, signal } = {}) {
-  const response = await authFetch(
-    withApiQuery(`${API_BASE_URL}/supervision/park-snapshots`, {
-      weeks,
-      ...(clientId != null && clientId !== "" ? { clientId } : {}),
-    }),
-    { signal },
-  );
-  const data = await handleResponse(response);
-  return data?.snapshots || [];
 }
 
 export async function createSupervisionExclusion(payload = {}) {
@@ -312,26 +255,4 @@ export async function updateSupervisionIntervention(id, patch = {}) {
 
 export async function addSupervisionInterventionEntry(id, entry = {}) {
   return sendJson(`/supervision/interventions/${encodeURIComponent(id)}/entries`, "POST", entry);
-}
-
-export async function fetchSupervisionFollowups(params = {}) {
-  const { signal, ...query } = params || {};
-  const response = await authFetch(withApiQuery(`${API_BASE_URL}/supervision/followups`, query), {
-    signal,
-  });
-  const data = await handleResponse(response);
-  return data?.followups || [];
-}
-
-export async function fetchSupervisionFollowupCounts({ signal } = {}) {
-  const response = await authFetch(`${API_BASE_URL}/supervision/followups/counts`, { signal });
-  return handleResponse(response);
-}
-
-export async function createSupervisionFollowup(payload = {}) {
-  return sendJson(`/supervision/followups`, "POST", payload);
-}
-
-export async function updateSupervisionFollowup(id, patch = {}) {
-  return sendJson(`/supervision/followups/${encodeURIComponent(id)}`, "PATCH", patch);
 }

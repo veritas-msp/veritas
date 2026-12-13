@@ -28,18 +28,6 @@ function resolveInstanceId(instance, fallbackIndex = 0, clientId = null) {
   );
 }
 
-function jobMatches(entry, item) {
-  if (!entry || !item) return false;
-  if (entry.id != null && item.id != null && String(entry.id) === String(item.id)) return true;
-  const entryName = String(entry.nom || entry.name || "")
-    .trim()
-    .toLowerCase();
-  const itemName = String(item.jobName || item.nom || item.raw?.nom || "")
-    .trim()
-    .toLowerCase();
-  return Boolean(entryName && itemName && entryName === itemName);
-}
-
 function instanceMatches(instance, item, clientId, index) {
   const resolvedId = resolveInstanceId(instance, index, clientId);
   return item?.id != null && String(resolvedId) === String(item.id);
@@ -75,7 +63,7 @@ export function isBackupJobSyncable(row) {
   return UUID_RE.test(String(row.id || ""));
 }
 
-export function collectSyncableBackupJobIds(items = []) {
+function collectSyncableBackupJobIds(items = []) {
   const ids = [];
   const seen = new Set();
   for (const item of items) {
@@ -86,59 +74,6 @@ export function collectSyncableBackupJobIds(items = []) {
     ids.push(id);
   }
   return ids;
-}
-
-export async function bulkRemoveBackupJobs(items = []) {
-  const groups = groupFleetItemsByClient(items);
-  let deleted = 0;
-  const failed = [];
-  for (const [clientId, group] of groups) {
-    try {
-      const modulesData = await fetchClientModules(clientId);
-      const instances = listBackupInstances(modulesData?.equipements);
-      let removed = 0;
-      const nextInstances = instances.map((inst) => {
-        const jobs = Array.isArray(inst.jobs) ? inst.jobs : [];
-        const remaining = jobs.filter(
-          (job) =>
-            !group.some((item) => {
-              if (item.instanceId != null) {
-                const instId = inst.id ?? inst.instanceId;
-                if (instId != null && String(instId) !== String(item.instanceId)) return false;
-              }
-              return jobMatches(job, item);
-            }),
-        );
-        removed += jobs.length - remaining.length;
-        return {
-          ...inst,
-          jobs: remaining,
-        };
-      });
-      const unmatched = group.filter((item) => {
-        return !instances.some((inst) => {
-          const jobs = Array.isArray(inst.jobs) ? inst.jobs : [];
-          return jobs.some((job) => {
-            if (item.instanceId != null) {
-              const instId = inst.id ?? inst.instanceId;
-              if (instId != null && String(instId) !== String(item.instanceId)) return false;
-            }
-            return jobMatches(job, item);
-          });
-        });
-      });
-      failed.push(...unmatched);
-      if (removed === 0) continue;
-      await persistBackupInstances(clientId, modulesData, nextInstances);
-      deleted += removed;
-    } catch {
-      failed.push(...group);
-    }
-  }
-  return {
-    deleted,
-    failed,
-  };
 }
 
 export async function bulkRemoveBackupInstances(items = []) {

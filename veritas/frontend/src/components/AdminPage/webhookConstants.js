@@ -19,20 +19,6 @@ export const WEBHOOK_TYPE_PRESETS = [
     icon: "mingcute:link-2-fill",
   },
 ];
-export const WEBHOOK_FORM_SECTIONS = [
-  {
-    id: "type",
-    label: "Type",
-    description: "Destination channel",
-    icon: "mdi:transit-connection-variant",
-  },
-  {
-    id: "config",
-    label: "Configuration",
-    description: "Name, URL and status",
-    icon: "mdi:cog-outline",
-  },
-];
 export function buildDefaultWebhookDraft() {
   return {
     id: `notif-webhook-${Date.now()}-${Math.random().toString(16).slice(2, 8)}`,

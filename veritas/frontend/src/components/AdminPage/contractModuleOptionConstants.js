@@ -1,17 +1,3 @@
-export const CONTRACT_MODULE_OPTION_FORM_SECTIONS = [
-  {
-    id: "identity",
-    label: "Identity",
-    description: "Key and label",
-    icon: "mdi:identifier",
-  },
-  {
-    id: "presentation",
-    label: "Presentation",
-    description: "Icon and visibility",
-    icon: "mdi:palette-outline",
-  },
-];
 export function buildDefaultContractModuleOptionDraft() {
   return {
     moduleKey: "",

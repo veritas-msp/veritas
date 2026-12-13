@@ -1,6 +1,6 @@
 import { toast } from "react-toastify";
 import { PRO_FEATURE_PROMOS } from "./proFeaturePromos";
-export const PRO_FEATURE_PROMO_KEYS = {
+const PRO_FEATURE_PROMO_KEYS = {
   "Carnets de crédits support": "credits",
   "Support credit packs": "credits",
   "SLA support": "sla",

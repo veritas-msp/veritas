@@ -526,5 +526,3 @@ export async function runGlobalSearch(user, rawQuery) {
   const results = settled.flatMap((entry) => (entry.status === "fulfilled" ? entry.value : []));
   return { query, results };
 }
-
-export { MIN_QUERY_LENGTH };

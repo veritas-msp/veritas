@@ -1,5 +1,4 @@
 import {
-  formatStorageGB,
   getPerformanceSummary,
   getRmmInventoryFromEquipment,
   getSensorSummary,
@@ -42,7 +41,7 @@ export function formatMetricPeriodLabel(days) {
   const label = option?.label || `${days} j`;
   return days === 1 ? `${label} · jour en cours` : `${label} · distribution by day`;
 }
-export const ZONE_COLORS = {
+const ZONE_COLORS = {
   normal: "#2b5fab",
   elevated: "#5a82c4",
   critical: "#1a4480",
@@ -65,7 +64,7 @@ function normalizeDriveLabel(drive) {
   const letter = text.match(/^([A-Z])/)?.[1];
   return letter ? `${letter}:` : text;
 }
-export function listInventoryDrives(agent) {
+function listInventoryDrives(agent) {
   const inventory = getRmmInventoryFromEquipment(agent?.equipment || {});
   const disks = inventory.hardware?.disks;
   const seen = new Set();
@@ -147,30 +146,6 @@ export function resolveInstantDiskDrives(snapshot) {
     .filter((drive) => drive.pct != null || drive.sizeGB != null)
     .sort((a, b) => a.label.localeCompare(b.label, "fr"));
 }
-export function formatDiskVolumeTitle(disk) {
-  if (!disk?.label) return "Disque";
-  const label = String(disk.label).trim();
-  if (!label) return "Disque";
-  if (disk.volumeName) return label;
-  return /^[A-Za-z]:/.test(label) ? `Disque ${label}` : label;
-}
-export function formatDiskVolumeSubtitle(disk) {
-  if (!disk?.volumeName) return null;
-  return String(disk.volumeName).trim() || null;
-}
-export function formatDiskVolumeFooter(disk) {
-  if (!disk) return null;
-  if (disk.usedGB != null && disk.sizeGB != null) {
-    return `${formatStorageGB(disk.usedGB)} / ${formatStorageGB(disk.sizeGB)} Go`;
-  }
-  if (disk.freeGB != null && disk.sizeGB != null) {
-    return `${formatStorageGB(disk.freeGB)} Go libres sur ${formatStorageGB(disk.sizeGB)} Go`;
-  }
-  if (disk.sizeGB != null) {
-    return `${formatStorageGB(disk.sizeGB)} Go au total`;
-  }
-  return null;
-}
 export function buildMetricSnapshot(agent) {
   const inventory = getRmmInventoryFromEquipment(agent?.equipment || {});
   const perf = getPerformanceSummary(inventory);
@@ -206,22 +181,6 @@ export function buildUsageDonutSegments(usedPct, { usedLabel = "Used", freeLabel
       name: freeLabel,
       value: free,
       color: ZONE_COLORS.free,
-    },
-  ];
-}
-export function buildDiskDonutSegments(disk) {
-  if (!disk || disk.pct == null) return [];
-  const used = Math.max(0, Math.min(100, disk.pct));
-  return [
-    {
-      name: "Busy",
-      value: used,
-      color: ZONE_COLORS.diskUsed,
-    },
-    {
-      name: "Libre",
-      value: 100 - used,
-      color: ZONE_COLORS.diskFree,
     },
   ];
 }
@@ -273,60 +232,6 @@ export function computeLoadZoneDistribution(points, { warn = 60, critical = 85 }
     },
   ].filter((item) => item.value > 0);
 }
-export function computeUpdatesDayDistribution(points) {
-  const rows = Array.isArray(points) ? points : [];
-  let okDays = 0;
-  let pendingDays = 0;
-  for (const point of rows) {
-    const value = Number(point?.last ?? point?.max ?? 0);
-    if (!Number.isFinite(value)) continue;
-    if (value > 0) pendingDays += 1;
-    else okDays += 1;
-  }
-  if (okDays === 0 && pendingDays === 0) return [];
-  return [
-    {
-      name: "Sans MAJ en attente",
-      value: okDays,
-      color: ZONE_COLORS.updatesOk,
-    },
-    {
-      name: "MAJ en attente",
-      value: pendingDays,
-      color: ZONE_COLORS.updatesPending,
-    },
-  ].filter((item) => item.value > 0);
-}
-export function computeTemperatureZoneDistribution(points) {
-  const rows = Array.isArray(points) ? points : [];
-  let cool = 0;
-  let warm = 0;
-  let hot = 0;
-  for (const point of rows) {
-    const value = Number(point?.max ?? point?.last);
-    if (!Number.isFinite(value) || value <= 0) continue;
-    if (value >= 80) hot += 1;
-    else if (value >= 65) warm += 1;
-    else cool += 1;
-  }
-  return [
-    {
-      name: "< 65 °C",
-      value: cool,
-      color: ZONE_COLORS.tempCool,
-    },
-    {
-      name: "65–79 °C",
-      value: warm,
-      color: ZONE_COLORS.tempWarm,
-    },
-    {
-      name: "≥ 80 °C",
-      value: hot,
-      color: ZONE_COLORS.tempHot,
-    },
-  ].filter((item) => item.value > 0);
-}
 export function summarizeHistoryPoints(points) {
   const values = (Array.isArray(points) ? points : [])
     .map((point) => Number(point?.last))
@@ -340,21 +245,9 @@ export function summarizeHistoryPoints(points) {
     days: values.length,
   };
 }
-export function toneClassForPct(pct, { warn = 60, critical = 85 } = {}) {
-  const value = Number(pct);
-  if (!Number.isFinite(value)) return "neutral";
-  if (value >= critical) return "critical";
-  if (value >= warn) return "warn";
-  return "good";
-}
 export function formatPct(value) {
   const n = Number(value);
   if (!Number.isFinite(n)) return "-";
   return `${Math.round(n)} %`;
-}
-export function formatTemp(value) {
-  const n = Number(value);
-  if (!Number.isFinite(n) || n <= 0) return "N/A";
-  return `${Math.round(n)} °C`;
 }
 export { formatStorageGB } from "./rmmMonitoringUtils";

@@ -1,4 +1,4 @@
-import { interpolate, pickLocaleMessages } from "../../i18n/translate";
+import { pickLocaleMessages } from "../../i18n/translate";
 
 const TENANT_DETAIL_COPY = {
   fr: {
@@ -281,10 +281,4 @@ const TENANT_DETAIL_COPY = {
 
 export function getTenantDetailCopy(locale) {
   return pickLocaleMessages(TENANT_DETAIL_COPY, locale);
-}
-
-export function formatTenantFinding(copy, item) {
-  const template = copy.findings?.[item?.key];
-  if (!template) return item?.key || "";
-  return interpolate(template, item.params || {});
 }

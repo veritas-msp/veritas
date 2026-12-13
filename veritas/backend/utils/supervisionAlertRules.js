@@ -1,12 +1,11 @@
 import { pool } from "../database/db.js";
-import { resolveEquipmentFamilyKey } from "./equipmentMonitoringAlerts.js";
 import { ensureSupervisionAlertRulesSchema } from "../services/ensureSupervisionAlertRulesSchema.js";
 const SINGLETON_ID = 1;
 const SEVERITIES = new Set(["low", "normal", "high", "urgent"]);
 /** Critères monitoring du centre (réconciliation après sync CheckMK). */
-export const CENTRE_MONITORING_CRITERION_KEYS = ["monitor_critical", "monitor_warning", "no_data"];
+const CENTRE_MONITORING_CRITERION_KEYS = ["monitor_critical", "monitor_warning", "no_data"];
 /** Critères contrats / licences du centre. */
-export const CENTRE_CONTRACT_CRITERION_KEYS = [
+const CENTRE_CONTRACT_CRITERION_KEYS = [
   "contract_expired",
   "contract_expiring",
   "contract_suspended",
@@ -23,7 +22,7 @@ export const CENTRE_LIFECYCLE_CRITERION_KEYS = [
   "battery_soon",
 ];
 /** Tous les critères exposés dans le panneau « règles du centre ». */
-export const CENTRE_CRITERION_KEYS = [
+const CENTRE_CRITERION_KEYS = [
   ...CENTRE_MONITORING_CRITERION_KEYS,
   ...CENTRE_LIFECYCLE_CRITERION_KEYS,
   ...CENTRE_CONTRACT_CRITERION_KEYS,
@@ -31,7 +30,7 @@ export const CENTRE_CRITERION_KEYS = [
 /** Critères retirés : plus évalués, plus créés, alertes ouvertes auto-résolues. */
 // « unmapped » : un équipement pas encore relié à Checkmk est une tâche de configuration
 // (assistant de mapping), pas une panne ; il ne crée plus d'alerte ni de ticket.
-export const RETIRED_SUPERVISION_CRITERION_KEYS = ["missing_ip", "unmapped"];
+const RETIRED_SUPERVISION_CRITERION_KEYS = ["missing_ip", "unmapped"];
 const RETIRED_CRITERION_SET = new Set(RETIRED_SUPERVISION_CRITERION_KEYS);
 export function isRetiredSupervisionCriterion(criterionKey) {
   return RETIRED_CRITERION_SET.has(String(criterionKey || "").trim());
@@ -330,7 +329,7 @@ export const SUPERVISION_ALERT_CRITERIA = [
     ],
   },
 ];
-export const SUPERVISION_FAMILIES = [
+const SUPERVISION_FAMILIES = [
   {
     key: "ordinateurs",
     label: "Computers",
@@ -377,7 +376,7 @@ export const SUPERVISION_FAMILIES = [
   },
 ];
 const criteriaByKey = new Map(SUPERVISION_ALERT_CRITERIA.map((c) => [c.key, c]));
-export function getCriteriaForFamily(familyKey) {
+function getCriteriaForFamily(familyKey) {
   const key = String(familyKey || "").toLowerCase();
   return SUPERVISION_ALERT_CRITERIA.filter((c) => c.families.includes(key));
 }
@@ -388,7 +387,7 @@ function defaultParametersForCriterion(meta) {
   }
   return params;
 }
-export function buildDefaultRuleValue(criterionKeyOrMeta) {
+function buildDefaultRuleValue(criterionKeyOrMeta) {
   const meta =
     typeof criterionKeyOrMeta === "string"
       ? criteriaByKey.get(criterionKeyOrMeta)
@@ -420,7 +419,7 @@ function clampNumber(value, field) {
   if (field.max != null) out = Math.min(field.max, out);
   return Math.round(out);
 }
-export function normalizeRuleValue(raw, criterionKey) {
+function normalizeRuleValue(raw, criterionKey) {
   const meta = criteriaByKey.get(criterionKey);
   const defaults = buildDefaultRuleValue(meta || criterionKey);
   if (typeof raw === "boolean") {
@@ -494,14 +493,14 @@ function mergeStoredRules(stored) {
   }
   return merged;
 }
-export function getSupervisionCriterionRule(familyKey, criterionKey, rules) {
+function getSupervisionCriterionRule(familyKey, criterionKey, rules) {
   const family = String(familyKey || "").toLowerCase();
   const criterion = String(criterionKey || "");
   const raw = rules?.[family]?.[criterion];
   return normalizeRuleValue(raw, criterion);
 }
 /** Clé réservée, dans chaque famille, de l'interrupteur « Surveiller ce type de matériel ». */
-export const FAMILY_MONITORED_KEY = "__monitored";
+const FAMILY_MONITORED_KEY = "__monitored";
 export function isSupervisionFamilyMonitored(familyKey, rules) {
   const family = String(familyKey || "").toLowerCase();
   return rules?.[family]?.[FAMILY_MONITORED_KEY] !== false;
@@ -594,7 +593,7 @@ export async function saveSupervisionAlertRules(rules) {
   rulesCacheAt = Date.now();
   return merged;
 }
-export function resolveCriterionFromMonitorStatus(monitorStatus, source = "checkmk") {
+function resolveCriterionFromMonitorStatus(monitorStatus, source = "checkmk") {
   const status = String(monitorStatus || "").toLowerCase();
   if (status === "critical") return "monitor_critical";
   if (status === "warning") return "monitor_warning";
@@ -602,9 +601,6 @@ export function resolveCriterionFromMonitorStatus(monitorStatus, source = "check
   if (status === "unmapped") return "unmapped";
   if (status === "no_data") return "no_data";
   return null;
-}
-export function resolveEquipmentFamilyFromType(type) {
-  return resolveEquipmentFamilyKey(type);
 }
 export async function isSupervisionAlertAllowed({
   equipmentFamily,

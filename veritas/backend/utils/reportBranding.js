@@ -24,7 +24,7 @@ function serifPreset(id, label, family, google) {
   };
 }
 
-export const REPORT_FONT_SANS_PRESETS = {
+const REPORT_FONT_SANS_PRESETS = {
   source_sans: sansPreset(
     "source_sans",
     "Source Sans 3",
@@ -110,7 +110,7 @@ export const REPORT_FONT_SANS_PRESETS = {
   },
 };
 
-export const REPORT_FONT_SERIF_PRESETS = {
+const REPORT_FONT_SERIF_PRESETS = {
   source_serif: serifPreset(
     "source_serif",
     "Source Serif 4",
@@ -225,7 +225,7 @@ export const REPORT_FONT_SERIF_PRESETS = {
 };
 
 /** Liste unique : corps et titres partagent les mêmes choix. */
-export const REPORT_FONT_ALL_PRESETS = {
+const REPORT_FONT_ALL_PRESETS = {
   ...REPORT_FONT_SANS_PRESETS,
   ...REPORT_FONT_SERIF_PRESETS,
 };
@@ -667,7 +667,7 @@ export function normalizeReportBranding(input = {}) {
   };
 }
 
-export function resolveReportStyle(normalized = {}) {
+function resolveReportStyle(normalized = {}) {
   const fontSans =
     REPORT_FONT_ALL_PRESETS[normalized[REPORT_BRANDING_KEYS.fontSans]] ||
     REPORT_FONT_ALL_PRESETS.source_sans;

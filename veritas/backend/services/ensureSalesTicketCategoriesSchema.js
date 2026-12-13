@@ -18,7 +18,7 @@ async function tableExists(client, tableName) {
   return Boolean(result.rows?.[0]?.has_table);
 }
 
-export async function resolveSalesTicketCategoriesSchema(force = false) {
+async function resolveSalesTicketCategoriesSchema(force = false) {
   if (!force && schemaCache) return schemaCache;
   const [hasCategories, hasSections] = await Promise.all([
     tableExists(pool, "v_b_sales_ticket_categories"),

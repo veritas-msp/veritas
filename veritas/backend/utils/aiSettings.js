@@ -14,7 +14,7 @@ export const AI_FEATURE_LIMIT_KEYS = {
 };
 
 /** Maps recorded usage feature → policy/limit key */
-export const AI_USAGE_FEATURE_TO_LIMIT_KEY = {
+const AI_USAGE_FEATURE_TO_LIMIT_KEY = {
   auto_priority: "autoPriority",
   suggest_reply: "suggestReply",
   suggest_internal_note: "suggestReply",
@@ -43,7 +43,7 @@ export const AI_LIMIT_KEY_TO_USAGE_FEATURES = {
   enterpriseSummary: ["enterprise_summary"],
 };
 
-export const AI_SETTING_KEYS = [
+const AI_SETTING_KEYS = [
   "INTEGRATION_AI_ENABLED",
   "AI_PROVIDER",
   "AI_API_KEY",
@@ -60,8 +60,6 @@ export const AI_SETTING_KEYS = [
   "AI_FEATURE_ENTERPRISE_SUMMARY",
   ...Object.values(AI_FEATURE_LIMIT_KEYS),
 ];
-
-export const AI_PROVIDERS = ["openai", "anthropic", "mammouth"];
 
 const DEFAULTS = {
   provider: "openai",

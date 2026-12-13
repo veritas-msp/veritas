@@ -24,23 +24,6 @@ import RmmHardwareOverview from "./RmmHardwareOverview";
 import RmmInventoryOverview from "./RmmInventoryOverview";
 import EquipmentEmptyState from "./EquipmentEmptyState";
 import styles from "./RmmMonitoringPanel.module.css";
-export function hasRmmInventoryExtras(equipment) {
-  const inventory = getRmmInventoryFromEquipment(equipment);
-  const printerItems = Array.isArray(inventory.printers?.items) ? inventory.printers.items : [];
-  const monitors = Array.isArray(inventory.peripherals?.monitors)
-    ? inventory.peripherals.monitors
-    : [];
-  const usbDevices = Array.isArray(inventory.peripherals?.usbDevices)
-    ? inventory.peripherals.usbDevices
-    : [];
-  const softwareItems = Array.isArray(inventory.software?.items) ? inventory.software.items : [];
-  return (
-    printerItems.length > 0 ||
-    monitors.length > 0 ||
-    usbDevices.length > 0 ||
-    softwareItems.length > 0
-  );
-}
 export function RmmSyncPendingNotice({
   equipment = null,
   syncRequestedAt = null,

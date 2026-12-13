@@ -3,7 +3,7 @@ import { interpolate } from "../../i18n/translate";
 import styles from "./RmmAgentUpdateTracker.module.css";
 
 /** Index of the step being worked on, from the update state (see getAgentUpdateState). */
-export function trackerStepIndex(info) {
+function trackerStepIndex(info) {
   if (!info) return -1;
   if (info.state === "queued") return 0;
   if (info.state === "updated") return 5;

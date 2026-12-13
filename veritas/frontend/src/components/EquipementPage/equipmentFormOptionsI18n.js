@@ -1,6 +1,6 @@
 import { createLocaleGetter } from "../../i18n/translate";
 import { SERVER_ROLE_GROUPS, canonicalizeServerRole } from "./constants/serverRoleOptions";
-import { STORAGE_ROLE_GROUPS, canonicalizeStorageRole } from "./constants/storageRoleOptions";
+import { STORAGE_ROLE_GROUPS } from "./constants/storageRoleOptions";
 import {
   OS_OPTION_GROUPS,
   RAID_OPTIONS,
@@ -710,14 +710,6 @@ export function getRoleOptionLabel(locale, value, optionsCopy) {
   const copy = optionsCopy || getEquipmentFormOptionsCopy(locale);
   const canonical = canonicalizeServerRole(value);
   const match = copy.serverRoleOptions.find(
-    (entry) => entry.value === canonical || entry.value === value,
-  );
-  return match?.label ?? canonical ?? value;
-}
-export function getStorageRoleOptionLabel(locale, value, optionsCopy) {
-  const copy = optionsCopy || getEquipmentFormOptionsCopy(locale);
-  const canonical = canonicalizeStorageRole(value);
-  const match = copy.storageRoleOptions.find(
     (entry) => entry.value === canonical || entry.value === value,
   );
   return match?.label ?? canonical ?? value;

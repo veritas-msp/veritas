@@ -1,14 +1,4 @@
-export const TICKET_TABLE_COLUMNS_PRIVATE_SETTING_KEY = "ticket_table_columns_private";
-export const TICKET_SALES_TABLE_COLUMNS_PRIVATE_SETTING_KEY = "ticket_sales_table_columns_private";
-export const ENTERPRISES_TABLE_COLUMNS_PRIVATE_SETTING_KEY = "enterprises_table_columns_private";
-export const CONTACTS_TABLE_COLUMNS_PRIVATE_SETTING_KEY = "contacts_table_columns_private";
-export const PRESTATAIRES_TABLE_COLUMNS_PRIVATE_SETTING_KEY = "prestataires_table_columns_private";
-export const ENTERPRISE_VAULT_TABLE_COLUMNS_PRIVATE_SETTING_KEY =
-  "enterprise_vault_table_columns_private";
-export const ENTERPRISE_LOGS_TABLE_COLUMNS_PRIVATE_SETTING_KEY =
-  "enterprise_logs_table_columns_private";
-
-export const TICKET_TABLE_COLUMN_IDS_BY_SCOPE = Object.freeze({
+const TICKET_TABLE_COLUMN_IDS_BY_SCOPE = Object.freeze({
   ticket: Object.freeze([
     "ticket_number",
     "title",
@@ -75,9 +65,6 @@ export const TICKET_TABLE_COLUMN_IDS_BY_SCOPE = Object.freeze({
   enterprise_vault: Object.freeze(["name", "description", "visibility", "size", "date"]),
   enterprise_logs: Object.freeze(["action", "field", "user", "date"]),
 });
-
-/** Colonnes configurables support (hors checkbox / actions corbeille). */
-export const TICKET_TABLE_COLUMN_IDS = TICKET_TABLE_COLUMN_IDS_BY_SCOPE.ticket;
 
 export const DEFAULT_TICKET_TABLE_COLUMNS_BY_SCOPE = Object.freeze({
   // Support : l'essentiel pour traiter (canal, type, followers, étiquettes et création
@@ -212,17 +199,6 @@ export const TICKET_TABLE_COLUMN_SORT_KEYS = Object.freeze({
   notes: "notes",
 });
 
-export const ENTERPRISES_COLUMN_LABEL_KEYS = Object.freeze({
-  client_number: "clientNumber",
-  company: "company",
-  company_status: "companyStatus",
-  primary_contact: "primaryContact",
-  commercial: "commercial",
-  modules: "modules",
-  expiration: "expiration",
-  tags: "tags",
-});
-
 export const CONTACTS_COLUMN_LABEL_KEYS = Object.freeze({
   contact: "contact",
   gender: "gender",
@@ -305,61 +281,6 @@ export function getConfigurableTicketColumns({ isCommunity = false, pageScope = 
     ...(TICKET_TABLE_COLUMN_IDS_BY_SCOPE[scope] || TICKET_TABLE_COLUMN_IDS_BY_SCOPE.ticket),
   ];
   return filterColumnsForEdition(catalog, { isCommunity, pageScope: scope });
-}
-
-export function resolveEffectiveTicketTableColumns({
-  publicColumns,
-  privateColumns,
-  isCommunity = false,
-  pageScope = "ticket",
-} = {}) {
-  const scope = normalizeTicketTableColumnsPageScope(pageScope);
-  const publicNormalized = filterColumnsForEdition(
-    normalizeTicketTableColumns(publicColumns, {
-      fallback: defaultsForScope(scope),
-      pageScope: scope,
-    }),
-    { isCommunity, pageScope: scope },
-  );
-  const privateNormalized =
-    privateColumns == null
-      ? null
-      : filterColumnsForEdition(
-          normalizeTicketTableColumns(privateColumns, {
-            allowNull: true,
-            fallback: null,
-            pageScope: scope,
-          }),
-          { isCommunity, pageScope: scope },
-        );
-  if (!privateNormalized || privateNormalized.length === 0) {
-    return {
-      public: publicNormalized,
-      private: null,
-      effective: publicNormalized,
-      source: "public",
-      pageScope: scope,
-    };
-  }
-  return {
-    public: publicNormalized,
-    private: privateNormalized,
-    effective: privateNormalized,
-    source: "private",
-    pageScope: scope,
-  };
-}
-
-export function toggleColumnInList(columns, columnId, enabled, pageScope = "ticket") {
-  const allowed = allowedSetForScope(pageScope);
-  const id = String(columnId || "").trim();
-  if (!allowed.has(id)) return Array.isArray(columns) ? [...columns] : [];
-  const current = Array.isArray(columns) ? columns.filter((item) => allowed.has(item)) : [];
-  if (enabled) {
-    if (current.includes(id)) return current;
-    return [...current, id];
-  }
-  return current.filter((item) => item !== id);
 }
 
 /** Ordre d’édition : colonnes visibles (ordre sauvegardé) puis colonnes masquées (catalogue). */

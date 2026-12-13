@@ -42,7 +42,7 @@ function escapeHtml(value) {
 function resolveReportLogoSrc(path) {
   return resolveLoginAssetUrl(path) || "";
 }
-export function formatReportDate(value) {
+function formatReportDate(value) {
   if (!value) return "";
   const d = new Date(value);
   if (Number.isNaN(d.getTime())) return String(value);
@@ -56,7 +56,7 @@ export function buildReportPeriodLabel(client) {
   }
   return "";
 }
-export function buildExportPrintStyles(branding = null) {
+function buildExportPrintStyles(branding = null) {
   const style = branding?.style || {};
   const fontSans =
     style.fontSans || '"Source Sans 3", "Segoe UI", Roboto, Helvetica, Arial, sans-serif';
@@ -490,7 +490,7 @@ export function buildExportHeaderHtml({ clientName, periodLabel, reportType, bra
     </div>
   </header>`;
 }
-export function buildExportFooterHtml(branding = null) {
+function buildExportFooterHtml(branding = null) {
   const brandLabel = String(branding?.brandLabel || "").trim();
   const companyName = String(branding?.companyName || "").trim();
   const supportEmail = String(branding?.supportEmail || "").trim();
@@ -597,16 +597,6 @@ export function buildExportFooterHtml(branding = null) {
       ${noteParts.length ? `<p class="vex-footer-note">${noteParts.join(" · ")}</p>` : ""}
     </div>
   </footer>`;
-}
-export function buildExportCommentsEmptyHtml() {
-  return `
-  <section class="vex-comments" data-export-comments="true">
-    <div class="vex-comments-head">
-      <iconify-icon icon="mdi:comment-text-multiple-outline" width="20" height="20"></iconify-icon>
-      <h2 class="vex-comments-title">Notes du rapport</h2>
-    </div>
-    <div class="vex-comments-empty">Aucune note ajoutée pour cette période.</div>
-  </section>`;
 }
 export function buildReportDocumentHtml({
   documentTitle,

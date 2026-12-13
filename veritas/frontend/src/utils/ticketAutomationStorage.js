@@ -535,8 +535,3 @@ export function subscribeTicketAutomationConfig(onChange) {
   window.addEventListener(UPDATE_EVENT, handler);
   return () => window.removeEventListener(UPDATE_EVENT, handler);
 }
-export async function resetTicketAutomationConfig() {
-  const defaults = getDefaults();
-  await saveTicketAutomationConfig(defaults);
-  return defaults;
-}

@@ -198,59 +198,10 @@ export function buildBackupFleetRow(job) {
     raw: job,
   };
 }
-export function buildBackupFleetFromJobs(jobs = []) {
+function buildBackupFleetFromJobs(jobs = []) {
   return (Array.isArray(jobs) ? jobs : [])
     .filter((job) => job?.type === "job")
     .map((job) => buildBackupFleetRow(job));
-}
-export function buildBackupFleetStats(rows = []) {
-  const list = Array.isArray(rows) ? rows : [];
-  const clientIds = new Set();
-  const providers = new Set();
-  const statusCounts = {
-    ok: 0,
-    warning: 0,
-    critical: 0,
-    unmapped: 0,
-    hycu: 0,
-  };
-  list.forEach((row) => {
-    if (row.clientId != null) clientIds.add(row.clientId);
-    if (row.providerId) providers.add(row.providerId);
-    if (statusCounts[row.status] != null) statusCounts[row.status] += 1;
-  });
-  const issues = statusCounts.critical + statusCounts.warning;
-  const healthScore =
-    list.length === 0
-      ? null
-      : Math.max(0, Math.min(100, Math.round(((list.length - issues) / list.length) * 100)));
-  return {
-    total: list.length,
-    clients: clientIds.size,
-    providers: providers.size,
-    issues,
-    healthScore,
-    statusCounts,
-  };
-}
-export function groupBackupFleetByProvider(rows = []) {
-  const groups = new Map();
-  (Array.isArray(rows) ? rows : []).forEach((row) => {
-    const key = row.providerId || "other";
-    if (!groups.has(key)) {
-      groups.set(key, {
-        providerId: key,
-        providerName: row.providerName,
-        providerIcon: row.providerIcon,
-        providerImage: row.providerImage,
-        list: [],
-      });
-    }
-    groups.get(key).list.push(row);
-  });
-  return Array.from(groups.values()).sort((a, b) =>
-    a.providerName.localeCompare(b.providerName, "fr"),
-  );
 }
 const BACKUP_STATUS_SORT_ORDER = {
   critical: 0,
@@ -368,7 +319,7 @@ function listClientBackupInstances(client) {
 function resolveInstanceName(instance) {
   return String(instance?.nom || instance?.name || instance?.logiciel || "").trim();
 }
-export function buildBackupJobFromInstance(client, instance, job) {
+function buildBackupJobFromInstance(client, instance, job) {
   const clientId = client?.id;
   const instanceId = instance?.id ?? instance?.instanceId;
   const jobId = job?.id || `job-${clientId}-${instanceId}-${job?.nom || ""}`;
@@ -567,22 +518,4 @@ export function findBackupInstanceInClients(
     }
   }
   return null;
-}
-
-export function buildBackupInstanceFleetStats(rows = []) {
-  const list = Array.isArray(rows) ? rows : [];
-  const clientIds = new Set();
-  const providers = new Set();
-  let jobs = 0;
-  list.forEach((row) => {
-    if (row.clientId != null) clientIds.add(row.clientId);
-    if (row.providerId) providers.add(row.providerId);
-    jobs += Number(row.jobsCount) || 0;
-  });
-  return {
-    total: list.length,
-    clients: clientIds.size,
-    providers: providers.size,
-    jobs,
-  };
 }

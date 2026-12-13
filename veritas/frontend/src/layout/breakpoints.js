@@ -1,5 +1,5 @@
 /** Canonical layout breakpoints (CSS px). Keep in sync with theme.css tokens. */
-export const BREAKPOINTS = {
+const BREAKPOINTS = {
   phone: 768,
   tablet: 1024,
   wide: 1440,

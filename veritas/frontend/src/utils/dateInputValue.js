@@ -33,7 +33,7 @@ export function todayDateInputValue(months = 0) {
 export const MAX_DATETIME_LOCAL = "9999-12-31T23:59";
 
 /** Upper bound for <input type="date">, same reason as MAX_DATETIME_LOCAL. */
-export const MAX_DATE = "9999-12-31";
+const MAX_DATE = "9999-12-31";
 
 /**
  * Gives every date / datetime-local field without a `max` the 9999 bound when it gets focus,

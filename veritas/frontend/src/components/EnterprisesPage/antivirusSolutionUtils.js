@@ -131,7 +131,7 @@ export function formatAntivirusSolutionSummary(solution) {
     tenantLabel,
   };
 }
-export function resolveAntivirusProductName(solution) {
+function resolveAntivirusProductName(solution) {
   const normalized = normalizeAntivirusItem(solution);
   if (!normalized) return DEFAULT_SOLUTION_NAME;
   const summary = formatAntivirusSolutionSummary(normalized);
@@ -178,7 +178,7 @@ export function normalizeAntivirusItem(item) {
     bitdefenderTenantId: item.bitdefenderTenantId || null,
   };
 }
-export function isAntivirusConfigured(item) {
+function isAntivirusConfigured(item) {
   const normalized = normalizeAntivirusItem(item);
   if (!normalized) return false;
   if (normalized.companyId) return true;
@@ -222,10 +222,7 @@ export function listConfiguredAntivirusSolutions(client, antivirusItems = [], mo
   }
   return configured;
 }
-export function isClientAntivirusConfigured(client, antivirusItems = [], modulesData = null) {
-  return listConfiguredAntivirusSolutions(client, antivirusItems, modulesData).length > 0;
-}
-export function extractAntivirusSolutionsFromModules(modulesData) {
+function extractAntivirusSolutionsFromModules(modulesData) {
   const list = modulesData?.equipements?.Antivirus?.solutions;
   if (!Array.isArray(list)) return [];
   return list.map((solution) => normalizeAntivirusItem(solution)).filter(Boolean);
@@ -256,19 +253,6 @@ export function mergeAntivirusSources(apiItems = [], modulesData) {
     });
   }
   return [...merged.values()];
-}
-export function resolveAntivirusItemForBrick(
-  brick,
-  antivirusItems = [],
-  client,
-  modulesData = null,
-) {
-  const configured = listConfiguredAntivirusSolutions(
-    client,
-    [...(brick?.items || []), ...(antivirusItems || [])],
-    modulesData,
-  );
-  return configured[0] || null;
 }
 function solutionMatches(a, b) {
   if (a.companyId && b.companyId) {
@@ -604,68 +588,6 @@ function antivirusItemMatches(entry, item) {
   const right = normalizeAntivirusItem(item?.raw || item) || item?.raw || item;
   if (!left || !right) return false;
   return solutionMatches(left, right);
-}
-function applyAntivirusBulkFields(entry, fields = {}) {
-  const next = {
-    ...entry,
-  };
-  if (Object.prototype.hasOwnProperty.call(fields, "expiration")) {
-    next.expiration = fields.expiration || "";
-  }
-  if (Object.prototype.hasOwnProperty.call(fields, "licencesTotales")) {
-    next.licencesTotales = fields.licencesTotales;
-    next.totalLicenses = fields.licencesTotales;
-  }
-  return next;
-}
-export async function bulkPatchAntivirusSolutions(items = [], fields = {}) {
-  const groups = groupFleetItemsByClient(items);
-  let updated = 0;
-  const failed = [];
-  for (const [clientId, group] of groups) {
-    try {
-      const modulesData = await fetchClientModules(clientId);
-      const existingEquipements = modulesData?.equipements || {};
-      const antivirusEquipement = existingEquipements.Antivirus || {};
-      const existingSolutions = Array.isArray(antivirusEquipement.solutions)
-        ? antivirusEquipement.solutions
-        : [];
-      let matched = 0;
-      const nextSolutions = existingSolutions.map((entry) => {
-        if (!group.some((item) => antivirusItemMatches(entry, item))) return entry;
-        matched += 1;
-        return applyAntivirusBulkFields(entry, fields);
-      });
-      const unmatched = group.filter(
-        (item) => !existingSolutions.some((entry) => antivirusItemMatches(entry, item)),
-      );
-      failed.push(...unmatched);
-      if (matched === 0) continue;
-      await saveClientModules(clientId, {
-        modules: modulesData?.modules || {
-          Monitoring: true,
-        },
-        modules_monitoring: {
-          ...(modulesData?.modules_monitoring || {}),
-          Antivirus: nextSolutions.length > 0,
-        },
-        equipements: {
-          ...existingEquipements,
-          Antivirus: {
-            ...antivirusEquipement,
-            solutions: nextSolutions,
-          },
-        },
-      });
-      updated += matched;
-    } catch {
-      failed.push(...group);
-    }
-  }
-  return {
-    updated,
-    failed,
-  };
 }
 export async function bulkRemoveAntivirusSolutions(items = []) {
   const groups = groupFleetItemsByClient(items);

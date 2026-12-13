@@ -78,13 +78,13 @@ export const SERVER_ROLE_GROUPS = [
   },
 ];
 export const SERVER_ROLE_OPTIONS = SERVER_ROLE_GROUPS.flatMap((group) => group.options);
-export const SERVER_ROLE_VALUE_ALIASES = {
+const SERVER_ROLE_VALUE_ALIASES = {
   "Base de data": "Base de données",
   "Bases de data": "Bases de données",
 };
 
 /** Suggestions rapides — rôles les plus courants (valeur = clé catalogue FR). */
-export const SERVER_ROLE_QUICK_PHYSICAL = [
+const SERVER_ROLE_QUICK_PHYSICAL = [
   { value: "Hyperviseur", icon: "mdi:cube-outline" },
   { value: "Hôte", icon: "mdi:server" },
   { value: "Contrôleur de domaine", icon: "mdi:shield-account" },
@@ -97,7 +97,7 @@ export const SERVER_ROLE_QUICK_PHYSICAL = [
   { value: "RDS", icon: "mdi:remote-desktop" },
 ];
 
-export const SERVER_ROLE_QUICK_VIRTUAL = [
+const SERVER_ROLE_QUICK_VIRTUAL = [
   { value: "Active Directory", icon: "mdi:account-group" },
   { value: "SQL Server", icon: "mdi:database" },
   { value: "Web (IIS / Apache)", icon: "mdi:web" },
@@ -118,17 +118,6 @@ export function canonicalizeServerRole(role) {
   return SERVER_ROLE_VALUE_ALIASES[raw] || raw;
 }
 const SERVER_ROLE_LOOKUP = new Set(SERVER_ROLE_OPTIONS.map((role) => role.trim().toLowerCase()));
-export function isKnownServerRole(role) {
-  const canonical = canonicalizeServerRole(role);
-  return (
-    SERVER_ROLE_LOOKUP.has(canonical.toLowerCase()) ||
-    SERVER_ROLE_LOOKUP.has(
-      String(role || "")
-        .trim()
-        .toLowerCase(),
-    )
-  );
-}
 export const normalizeServerRoles = (roles) => {
   const list = Array.isArray(roles) ? roles : roles ? [roles] : [];
   return list.map((role) => canonicalizeServerRole(role)).filter(Boolean);

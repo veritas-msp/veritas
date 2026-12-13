@@ -6,7 +6,7 @@ type BodyLimitKind = "anonymous" | "agent" | "session";
 
 // Body size: anonymous requests are small (login, public forms), signed-in users may send
 // images embedded in tickets, articles and reports, RMM agents send their inventory.
-export const BODY_LIMITS: Record<BodyLimitKind, string> = {
+const BODY_LIMITS: Record<BodyLimitKind, string> = {
   anonymous: "1mb",
   agent: "10mb",
   session: "50mb",
@@ -35,7 +35,7 @@ const bodyParsers: Record<BodyLimitKind, BodyParsers> = {
 };
 
 /** Which limit applies: a session counts only when its token verifies. */
-export function bodyLimitKind(req: Request): BodyLimitKind {
+function bodyLimitKind(req: Request): BodyLimitKind {
   if (/^\/(api\/)?rmm(\/|$)/.test(req.path)) return "agent";
   // Pushed emails and webhooks may carry attachments.
   if (/^\/api\/inbound\//.test(req.path)) return "agent";

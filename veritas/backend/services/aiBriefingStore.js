@@ -4,7 +4,7 @@ function asList(value) {
   return Array.isArray(value) ? value.map((item) => String(item || "").trim()).filter(Boolean) : [];
 }
 
-export function normalizeBriefingPayload(payload = {}) {
+function normalizeBriefingPayload(payload = {}) {
   const source = payload && typeof payload === "object" ? payload : {};
   return {
     summary: String(source.summary || "").trim(),

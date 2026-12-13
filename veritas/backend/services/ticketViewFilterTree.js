@@ -1,37 +1,7 @@
-export const FILTER_CONNECTORS = [
-  {
-    value: "and",
-    label: "ET",
-  },
-  {
-    value: "or",
-    label: "OU",
-  },
-];
-export function createFilterId(prefix = "node") {
+function createFilterId(prefix = "node") {
   return `${prefix}-${Date.now()}-${Math.random().toString(16).slice(2, 8)}`;
 }
-export function buildDefaultRule({ connector = "and", includeConnector = false } = {}) {
-  const rule = {
-    type: "rule",
-    id: createFilterId("rule"),
-    field: "title",
-    operator: "contains",
-    value: "",
-  };
-  if (includeConnector) rule.connector = connector === "or" ? "or" : "and";
-  return rule;
-}
-export function buildDefaultGroup({ connector = "and", includeConnector = false } = {}) {
-  const group = {
-    type: "group",
-    id: createFilterId("group"),
-    children: [buildDefaultRule()],
-  };
-  if (includeConnector) group.connector = connector === "or" ? "or" : "and";
-  return group;
-}
-export function buildEmptyFilterRoot() {
+function buildEmptyFilterRoot() {
   return {
     type: "group",
     id: createFilterId("root"),
@@ -74,7 +44,7 @@ function normalizeGroupNode(raw, { isRoot = false } = {}) {
   if (!isRoot && raw.connector) group.connector = normalizeConnector(raw.connector);
   return group;
 }
-export function legacyRulesToFilterRoot(rules = {}) {
+function legacyRulesToFilterRoot(rules = {}) {
   const criteria = Array.isArray(rules?.criteria) ? rules.criteria : [];
   const connector = rules?.matchMode === "any" ? "or" : "and";
   return {
@@ -101,7 +71,7 @@ export function normalizeFilterRoot(rawRoot, legacyRules = {}) {
   }
   return legacyRulesToFilterRoot(legacyRules);
 }
-export function walkFilterTree(filterRoot, visitor) {
+function walkFilterTree(filterRoot, visitor) {
   if (!filterRoot) return;
   if (filterRoot.type === "group") {
     (filterRoot.children || []).forEach((child) => {
@@ -110,7 +80,7 @@ export function walkFilterTree(filterRoot, visitor) {
     });
   }
 }
-export function evaluateFilterChain(children, ticket, context, evaluateCriterion) {
+function evaluateFilterChain(children, ticket, context, evaluateCriterion) {
   const nodes = (children || []).filter(Boolean);
   if (nodes.length === 0) return true;
   const evalNode = (node) => {

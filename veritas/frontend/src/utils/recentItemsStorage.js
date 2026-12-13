@@ -8,7 +8,7 @@ const MAX_ITEMS = 12;
 const MAX_ENTRY_BYTES = 12000;
 export const RECENT_ITEMS_EVENT = "veritas:recent-items";
 
-export const RECENT_TRACKED_TYPES = new Set([
+const RECENT_TRACKED_TYPES = new Set([
   "ContratDetail",
   "ContactDetail",
   "PrestataireDetail",

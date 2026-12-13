@@ -1,5 +1,5 @@
 import { TICKET_SATISFACTION_CRITERION_KEYS } from "../i18n/ticketSatisfactionCriteriaI18n";
-export const TICKET_SATISFACTION_CRITERIA = TICKET_SATISFACTION_CRITERION_KEYS.map((key) => ({
+const TICKET_SATISFACTION_CRITERIA = TICKET_SATISFACTION_CRITERION_KEYS.map((key) => ({
   key,
 }));
 export function createEmptySatisfactionRatings() {

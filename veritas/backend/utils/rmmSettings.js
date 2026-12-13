@@ -289,7 +289,7 @@ export async function listTokenRmmSettings() {
     updatedAt: row.updated_at,
   }));
 }
-export function sanitizeRmmOverrides(payload = {}) {
+function sanitizeRmmOverrides(payload = {}) {
   const overrides = {};
   if (payload.heartbeatIntervalMinutes !== undefined && payload.heartbeatIntervalMinutes !== null) {
     overrides.heartbeatIntervalMinutes = parseIntSetting(payload.heartbeatIntervalMinutes, null);
@@ -328,8 +328,6 @@ export function sanitizeRmmOverrides(payload = {}) {
   }
   return overrides;
 }
-/** @deprecated use sanitizeRmmOverrides */
-export const sanitizeClientRmmOverrides = sanitizeRmmOverrides;
 export async function saveTokenRmmSettings(enrollmentTokenId, overrides = {}, updatedBy = null) {
   const sanitized = sanitizeRmmOverrides(overrides);
   if (Object.keys(sanitized).length === 0) {

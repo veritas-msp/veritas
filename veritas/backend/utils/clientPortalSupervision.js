@@ -17,7 +17,7 @@ const IPV6 = /\b(?:[0-9a-f]{1,4}:){3,7}[0-9a-f]{1,4}\b/gi;
 const SEVERITY_PREFIX = /^\s*(critical|crit|warning|warn|unknown|info|ok)\s*[-–—:]\s*/i;
 
 /** Retire IP et ponctuation orpheline d'un libellé. */
-export function scrubPortalText(value) {
+function scrubPortalText(value) {
   const text = String(value || "")
     .replace(IPV4, "")
     .replace(IPV6, "")
@@ -42,7 +42,7 @@ function enrichServiceLabel(name) {
  * Libellé client d'une alerte. Pour les alertes de sonde, le titre peut reprendre la sortie
  * brute du plugin : on ne garde alors que le nom du service (ou un type générique).
  */
-export function portalAlertLabel(row) {
+function portalAlertLabel(row) {
   const meta = row?.meta && typeof row.meta === "object" ? row.meta : {};
   const fromProbe = meta.source === "monitoring_reconcile" || meta.source === "monitoring";
   if (fromProbe) {
@@ -62,7 +62,7 @@ function portalEquipmentName(row) {
 }
 
 /** État du traitement vu par le client. */
-export function portalAlertStatus(row) {
+function portalAlertStatus(row) {
   if (row.status === "closed") return "resolved";
   if (row.recovering_since) return "recovering";
   if (row.intervention_status === "waiting") return "waiting";
@@ -78,7 +78,7 @@ function iso(value) {
   return Number.isNaN(date.getTime()) ? null : date.toISOString();
 }
 
-export function mapPortalAlert(row) {
+function mapPortalAlert(row) {
   const meta = row?.meta && typeof row.meta === "object" ? row.meta : {};
   const label = portalAlertLabel(row);
   const status = portalAlertStatus(row);

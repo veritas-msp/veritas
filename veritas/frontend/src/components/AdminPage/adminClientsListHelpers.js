@@ -1,8 +1,8 @@
 import { fetchClientsList } from "../../api/clients";
 export const ADMIN_CLIENTS_LIST_CACHE_KEY = "admin_panel_clients_list_v5";
-export const ADMIN_CLIENTS_LIST_CACHE_SCHEMA = 2;
-export const ADMIN_CLIENTS_LIST_CACHE_TTL_MS = 5 * 60 * 1000;
-export function normalizeAdminClientRow(client) {
+const ADMIN_CLIENTS_LIST_CACHE_SCHEMA = 2;
+const ADMIN_CLIENTS_LIST_CACHE_TTL_MS = 5 * 60 * 1000;
+function normalizeAdminClientRow(client) {
   let modulesSnapshot = client.modules;
   if (typeof modulesSnapshot === "string") {
     try {

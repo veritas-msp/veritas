@@ -1,13 +1,13 @@
 import { pool } from "../database/db.js";
 import { fetchGlobalRmmSettings } from "./rmmSettings.js";
-export const RMM_METRIC_ID = {
+const RMM_METRIC_ID = {
   DISK_USED_PCT: 1,
   UPDATES_PENDING: 2,
   CPU_USAGE_PCT: 3,
   RAM_USAGE_PCT: 4,
   CPU_TEMP_C: 5,
 };
-export const RMM_METRIC_NAMES = {
+const RMM_METRIC_NAMES = {
   disk_used_pct: RMM_METRIC_ID.DISK_USED_PCT,
   updates_pending: RMM_METRIC_ID.UPDATES_PENDING,
   cpu_usage_pct: RMM_METRIC_ID.CPU_USAGE_PCT,
@@ -17,11 +17,11 @@ export const RMM_METRIC_NAMES = {
 const METRIC_ID_TO_NAME = Object.fromEntries(
   Object.entries(RMM_METRIC_NAMES).map(([name, id]) => [String(id), name]),
 );
-export const RMM_METRICS_SAMPLE_INTERVAL_MS_DEFAULT = 60 * 60 * 1000;
-export const RMM_METRICS_RETENTION_DAYS_DEFAULT = 730;
-export const RMM_METRICS_DISK_DELTA_PCT_DEFAULT = 5;
+const RMM_METRICS_SAMPLE_INTERVAL_MS_DEFAULT = 60 * 60 * 1000;
+const RMM_METRICS_RETENTION_DAYS_DEFAULT = 730;
+const RMM_METRICS_DISK_DELTA_PCT_DEFAULT = 5;
 let lastRetentionRunAt = 0;
-export function resolveMetricsRuntimeConfig(settings = {}) {
+function resolveMetricsRuntimeConfig(settings = {}) {
   const metrics = settings?.metrics || {};
   const sampleIntervalMinutes = Number(metrics.sampleIntervalMinutes) || 60;
   const diskDeltaPct = Number(metrics.diskDeltaPct) || RMM_METRICS_DISK_DELTA_PCT_DEFAULT;
@@ -32,7 +32,7 @@ export function resolveMetricsRuntimeConfig(settings = {}) {
     retentionDays: Math.max(30, retentionDays),
   };
 }
-export function driveToDimId(drive) {
+function driveToDimId(drive) {
   const match = String(drive || "")
     .trim()
     .toUpperCase()
@@ -61,7 +61,7 @@ function parseDiskUsedPct(disk) {
   const used = Math.max(0, sizeGB - (freeGB ?? 0));
   return clampSmallInt((used / sizeGB) * 100, 100);
 }
-export function extractRmmMetricSamples(inventory = {}, collectors = {}) {
+function extractRmmMetricSamples(inventory = {}, collectors = {}) {
   const samples = [];
   if (!inventory || typeof inventory !== "object") return samples;
   if (collectors.hardware !== false) {
@@ -159,7 +159,7 @@ function worstDiskPct(samples) {
   }
   return worst;
 }
-export async function upsertRmmMetricSamples(agentId, samples, client = pool) {
+async function upsertRmmMetricSamples(agentId, samples, client = pool) {
   if (!agentId || !samples.length) return 0;
   const metricIds = samples.map((s) => s.metricId);
   const dimIds = samples.map((s) => s.dimId);
@@ -178,12 +178,7 @@ export async function upsertRmmMetricSamples(agentId, samples, client = pool) {
   );
   return samples.length;
 }
-export async function touchAgentMetricsSampleMeta(
-  agentId,
-  agentConfig = {},
-  samples = [],
-  client = pool,
-) {
+async function touchAgentMetricsSampleMeta(agentId, agentConfig = {}, samples = [], client = pool) {
   const patch = {
     metricsLastSampleAt: new Date().toISOString(),
   };
@@ -200,7 +195,7 @@ export async function touchAgentMetricsSampleMeta(
     [agentId, JSON.stringify(nextConfig)],
   );
 }
-export async function maybePurgeOldRmmMetrics(client = pool) {
+async function maybePurgeOldRmmMetrics(client = pool) {
   const now = Date.now();
   if (now - lastRetentionRunAt < 24 * 60 * 60 * 1000) return 0;
   lastRetentionRunAt = now;

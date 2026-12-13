@@ -127,7 +127,3 @@ export function getTicketSatisfactionCriteria(locale) {
     hint: copy[key]?.hint || "",
   }));
 }
-export function getTicketSatisfactionCriterionLabel(locale, key) {
-  const copy = getCriteriaCopy(locale);
-  return copy[key]?.label || key;
-}

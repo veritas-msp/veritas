@@ -48,7 +48,7 @@ function normalizeJobIdsFilter(jobIds) {
   return jobIds.map((id) => String(id).trim()).filter(Boolean);
 }
 
-export async function runHycuSaveJobsSync({ clientId = null, jobIds = null } = {}) {
+async function runHycuSaveJobsSync({ clientId = null, jobIds = null } = {}) {
   const columnsResult = await pool.query(
     `SELECT column_name FROM information_schema.columns
      WHERE table_schema = 'public' AND table_name = $1`,

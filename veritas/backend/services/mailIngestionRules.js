@@ -43,7 +43,7 @@ function normalizeGroupNode(raw, { isRoot = false } = {}) {
   if (!isRoot && raw.connector) group.connector = normalizeConnector(raw.connector);
   return group;
 }
-export function legacyCriteriaToFilterRoot(rule = {}) {
+function legacyCriteriaToFilterRoot(rule = {}) {
   const criteria = Array.isArray(rule?.criteria) ? rule.criteria : [];
   const connector = rule?.matchMode === "any" ? "or" : "and";
   return {
@@ -62,7 +62,7 @@ export function legacyCriteriaToFilterRoot(rule = {}) {
     }),
   };
 }
-export function normalizeExclusionFilterRoot(rule = {}) {
+function normalizeExclusionFilterRoot(rule = {}) {
   if (rule?.filterRoot?.type === "group") {
     return normalizeGroupNode(rule.filterRoot, {
       isRoot: true,
@@ -108,7 +108,7 @@ export function buildMailContextFromEnvelope(message = {}) {
     isReply,
   };
 }
-export function evaluateMailCriterion(criterion = {}, context = {}) {
+function evaluateMailCriterion(criterion = {}, context = {}) {
   const field = String(criterion?.field || "subject");
   const operator = String(criterion?.operator || "contains");
   const rawExpected = criterion?.value ?? "";
@@ -169,14 +169,14 @@ function evaluateFilterChain(children, context) {
   }
   return acc;
 }
-export function mailMatchesFilterRoot(filterRoot, context = {}) {
+function mailMatchesFilterRoot(filterRoot, context = {}) {
   const root = normalizeExclusionFilterRoot({
     filterRoot,
   });
   if (!root.children?.length) return true;
   return evaluateFilterChain(root.children, context);
 }
-export function exclusionRuleMatchesContext(rule = {}, context = {}) {
+function exclusionRuleMatchesContext(rule = {}, context = {}) {
   if (rule?.enabled === false) return false;
   const filterRoot = normalizeExclusionFilterRoot(rule);
   return mailMatchesFilterRoot(filterRoot, context);

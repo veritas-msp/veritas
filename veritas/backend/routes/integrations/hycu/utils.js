@@ -10,7 +10,7 @@ const HYCU_SETTING_KEYS = [
   "HYCU_VERIFY_TLS",
 ];
 
-export function normalizeHycuApiUrl(apiUrl) {
+function normalizeHycuApiUrl(apiUrl) {
   let url = String(apiUrl || "").trim();
   while (url.endsWith("/")) url = url.slice(0, -1);
   // Strip trailing /rest/v1.0 if the operator pasted the full API base.
@@ -18,7 +18,7 @@ export function normalizeHycuApiUrl(apiUrl) {
   return url;
 }
 
-export function parseVerifyTls(value, fallback = false) {
+function parseVerifyTls(value, fallback = false) {
   const raw = `${value ?? ""}`.trim().toLowerCase();
   if (!raw) return fallback;
   if (["1", "true", "yes", "oui", "on"].includes(raw)) return true;
@@ -121,7 +121,7 @@ export async function authenticateHycu(credentials) {
   };
 }
 
-export async function hycuApiGet(auth, path) {
+async function hycuApiGet(auth, path) {
   const url = `${auth.apiUrl}${path.startsWith("/") ? path : `/${path}`}`;
   const response = await hycuFetch(url, {
     method: "GET",
@@ -178,7 +178,7 @@ function durationToString(value) {
   return String(value);
 }
 
-export function normalizeHycuJobEntity(entity = {}) {
+function normalizeHycuJobEntity(entity = {}) {
   const uuid = firstString(
     entity.uuid,
     entity.id,

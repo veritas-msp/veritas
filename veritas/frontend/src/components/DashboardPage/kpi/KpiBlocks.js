@@ -26,7 +26,7 @@ export function fmtNumber(value, locale = "fr-FR") {
 }
 
 /** Évolution vs période précédente ; `invert` quand une baisse est une bonne nouvelle. */
-export function Delta({ value, invert = false, label }) {
+function Delta({ value, invert = false, label }) {
   if (value === null || value === undefined || !Number.isFinite(Number(value))) return null;
   const v = Number(value);
   const better = invert ? v < 0 : v > 0;
@@ -190,7 +190,7 @@ export function FindingList({ findings, domainLabels, emptyLabel, limit }) {
   );
 }
 
-export function bucketLabel(value, bucket, localeTag) {
+function bucketLabel(value, bucket, localeTag) {
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return String(value);
   if (bucket === "month")

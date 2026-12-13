@@ -88,7 +88,7 @@ export function sanitizeTicketCommentHtml(raw) {
   return sanitizeHtml(raw, TICKET_COMMENT_CONFIG);
 }
 /** Detect real HTML markup without treating <user@domain.com> as HTML. */
-export function contentLooksLikeHtml(content) {
+function contentLooksLikeHtml(content) {
   const raw = String(content || "");
   if (!raw.trim()) return false;
   const withoutEmails = raw.replace(/<[^>\s<>]+@[^>\s<>]+>/g, "");
@@ -137,7 +137,7 @@ export function toRichPreviewHtml(raw) {
   const asHtml = contentLooksLikeHtml(normalized) ? normalized : normalized.replace(/\n/g, "<br>");
   return sanitizeTicketCommentHtml(asHtml);
 }
-export const REMEDIATION_HTML_CONFIG = {
+const REMEDIATION_HTML_CONFIG = {
   ALLOWED_TAGS: ["b", "strong", "i", "em", "u", "br", "p", "a", "ul", "ol", "li", "span", "div"],
   ALLOWED_ATTR: ["href", "target", "rel", "class"],
 };
@@ -146,7 +146,7 @@ export function sanitizeRemediationHtml(raw) {
 }
 
 /** Login branding HTML blocks (download buttons, links, light markup). */
-export const LOGIN_BRANDING_HTML_CONFIG = {
+const LOGIN_BRANDING_HTML_CONFIG = {
   ALLOWED_TAGS: [
     "p",
     "br",
@@ -186,11 +186,4 @@ export const LOGIN_BRANDING_HTML_CONFIG = {
 
 export function sanitizeLoginBrandingHtml(raw) {
   return sanitizeHtml(raw, LOGIN_BRANDING_HTML_CONFIG);
-}
-export function authFetchInit(init = {}) {
-  const { credentials, ...rest } = init;
-  return {
-    credentials: credentials ?? "include",
-    ...rest,
-  };
 }

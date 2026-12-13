@@ -24,7 +24,7 @@ export function encryptRmmToken(plainToken) {
   const tag = cipher.getAuthTag();
   return Buffer.concat([iv, tag, encrypted]).toString("base64");
 }
-export function decryptRmmToken(encoded) {
+function decryptRmmToken(encoded) {
   const key = getTokenCipherKey();
   if (!key || !encoded) return null;
   try {

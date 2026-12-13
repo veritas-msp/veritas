@@ -18,14 +18,6 @@ import { readMsiAgentVersion } from "./msiVersion.js";
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const BACKEND_DIR = path.resolve(__dirname, "..");
 const VERITAS_ROOT = path.resolve(BACKEND_DIR, "..");
-
-/**
- * Former label of an MSI shipped without manifest.json. Not used to label packages any more: an MSI
- * without manifest can hold any agent build (e.g. 1.0.13), so its version is read from the MSI itself.
- */
-export const LEGACY_WINDOWS_INSTALLER_VERSION = "1.0.16";
-/** @deprecated use getLatestAgentVersion("windows") */
-export const WINDOWS_INSTALLER_VERSION = LEGACY_WINDOWS_INSTALLER_VERSION;
 const WINDOWS_MSI_FILE = "VeritasAgent-Windows-Setup.msi";
 
 export const AGENT_PLATFORMS = ["windows", "linux", "macos"];
@@ -309,23 +301,18 @@ export function getWindowsInstallerFilenames() {
   return { msi: WINDOWS_MSI_FILE };
 }
 
-export function getWindowsMsiPath() {
+function getWindowsMsiPath() {
   const pkg = getAgentPackage("windows", "x64");
   if (!pkg)
     throw new Error(`Agent MSI not found under ${path.join(resolveAgentsRoot(), "windows/dist")}`);
   return pkg.path;
 }
 
-export function agentMsiAvailable() {
+function agentMsiAvailable() {
   return Boolean(getAgentPackage("windows", "x64"));
 }
 
-/** @deprecated ZIP/CMD installers removed — MSI only */
-export function agentPackageAvailable() {
-  return agentMsiAvailable();
-}
-
-export function ensureWindowsMsiBuilt() {
+function ensureWindowsMsiBuilt() {
   if (agentMsiAvailable()) return getWindowsMsiPath();
   if (process.platform !== "win32") {
     throw new Error(
@@ -356,20 +343,6 @@ export function streamWindowsSetupMsi(res) {
 
 export function streamWindowsAgentUpdateMsi(res) {
   streamAgentPackage(res, getAgentPackage("windows", "x64"), { forAgentUpdate: true });
-}
-
-/** @deprecated */
-export function streamWindowsSetupScript() {
-  throw new Error("CMD installer removed — download the MSI instead");
-}
-
-/** @deprecated */
-export function streamWindowsSetupZip() {
-  throw new Error("ZIP installer removed — download the MSI instead");
-}
-
-export function getAgentSourceRoot() {
-  return path.join(resolveAgentsRoot(), "windows");
 }
 
 /** Shell installer for Linux/macOS (RMM/Agents/unix/packaging/install.sh). */

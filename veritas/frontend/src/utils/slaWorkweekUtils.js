@@ -16,14 +16,14 @@ export function normalizeWeeklyWorkedHours(value, fallback = DEFAULT_WEEKLY_WORK
   );
 }
 
-export function countOpenScheduleDays(weekSchedule = []) {
+function countOpenScheduleDays(weekSchedule = []) {
   return (Array.isArray(weekSchedule) ? weekSchedule : []).filter((row) => row?.enabled).length;
 }
 
 /**
  * @returns {{ hoursPerFullDay: number, dayHours: number[] }}
  */
-export function distributeWeeklyHours(weeklyWorkedHours, openDayCount) {
+function distributeWeeklyHours(weeklyWorkedHours, openDayCount) {
   const days = Math.max(0, Math.floor(Number(openDayCount) || 0));
   const weekly = normalizeWeeklyWorkedHours(weeklyWorkedHours);
   if (days <= 0) {

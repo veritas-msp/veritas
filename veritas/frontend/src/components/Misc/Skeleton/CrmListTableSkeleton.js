@@ -6,7 +6,7 @@ const WIDTH_STEPS = ["42%", "55%", "68%", "78%", "88%", "62%", "48%", "72%"];
 /** Classes des os skeleton (text, num, date, icon…) pour les cellules sur mesure. */
 export const tableSkeletonClasses = sk;
 
-export function boneWidth(rowIndex, columnKey = "") {
+function boneWidth(rowIndex, columnKey = "") {
   const seed = (String(columnKey).length * 3 + rowIndex * 5) % WIDTH_STEPS.length;
   return WIDTH_STEPS[seed];
 }

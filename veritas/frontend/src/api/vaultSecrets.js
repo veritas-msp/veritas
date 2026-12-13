@@ -53,10 +53,3 @@ export async function deleteArchivedVaultSecret(secretId) {
   if (!res.ok) await parseError(res);
   return res.json();
 }
-export const VAULT_SECRET_AVAILABILITY_LABELS = {
-  active: "Actif",
-  expired: "Expired",
-  exhausted: "Views exhausted",
-  revoked: "Revoked",
-  deletion_requested: "Deletion requested",
-};

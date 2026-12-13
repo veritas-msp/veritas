@@ -1,5 +1,5 @@
 import { pickLocaleMessages } from "../i18n/translate";
-export const ACTIVITY_SECTOR_KEYS = [
+const ACTIVITY_SECTOR_KEYS = [
   "agriculture",
   "industry",
   "construction",
@@ -136,11 +136,11 @@ const LABEL_TO_KEY = (() => {
   }
   return map;
 })();
-export const ACTIVITY_SECTORS = ACTIVITY_SECTOR_KEYS.map((key) => SECTOR_LABELS.fr[key]);
+const ACTIVITY_SECTORS = ACTIVITY_SECTOR_KEYS.map((key) => SECTOR_LABELS.fr[key]);
 export function getActivitySectorUiCopy(locale) {
   return pickLocaleMessages(UI_COPY, locale);
 }
-export function resolveActivitySectorKey(value) {
+function resolveActivitySectorKey(value) {
   const trimmed = String(value || "").trim();
   if (!trimmed) return "";
   if (ACTIVITY_SECTOR_KEYS.includes(trimmed)) return trimmed;

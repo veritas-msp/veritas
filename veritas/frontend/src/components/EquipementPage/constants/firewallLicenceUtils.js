@@ -1,6 +1,5 @@
-export const MAINTENANCE_LICENCE_LABEL = "Maintenance license";
-export const EXPIRATION_SOON_DAYS = 30;
-export const EXPIRATION_STATUS_COLORS = {
+const EXPIRATION_SOON_DAYS = 30;
+const EXPIRATION_STATUS_COLORS = {
   expired: "#dc2626",
   soon: "#ea580c",
   ok: "#6b7280",
@@ -79,27 +78,4 @@ export const formatDateFr = (value) => {
   if (!iso) return "";
   const [year, month, day] = iso.split("-");
   return `${day}/${month}/${year}`;
-};
-export const setMaintenanceLicenseExpiration = (licences, expiration) => {
-  const list = Array.isArray(licences) ? [...licences] : [];
-  const index = list.findIndex(isMaintenanceLicense);
-  const trimmed = expiration == null ? "" : String(expiration).trim();
-  if (!trimmed) {
-    if (index >= 0) list.splice(index, 1);
-    return list;
-  }
-  const entry = {
-    nom: MAINTENANCE_LICENCE_LABEL,
-    expiration: trimmed,
-    type: "maintenance",
-  };
-  if (index >= 0) {
-    list[index] = {
-      ...list[index],
-      ...entry,
-    };
-  } else {
-    list.push(entry);
-  }
-  return list;
 };

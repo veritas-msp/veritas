@@ -57,7 +57,7 @@ export const PUBLIC_EMAIL_DOMAINS = new Set([
 const SYSTEM_LOCAL_PART =
   /^(mailer-daemon|postmaster|no-?reply|do-?not-?reply|donotreply|noreply|ne-?pas-?repondre|nepasrepondre|bounces?|notifications?-noreply)([+._-].*)?$/i;
 
-export function normalizeEmailAddress(value) {
+function normalizeEmailAddress(value) {
   const raw = String(value || "")
     .trim()
     .toLowerCase();
@@ -175,7 +175,7 @@ export async function deleteSenderRule(id) {
 }
 
 /** Addresses of the support itself (collector mailboxes, reply addresses, SMTP sender). */
-export async function loadOwnAddresses(collectors = null) {
+async function loadOwnAddresses(collectors = null) {
   const own = new Set();
   let rows = collectors;
   if (!rows) {

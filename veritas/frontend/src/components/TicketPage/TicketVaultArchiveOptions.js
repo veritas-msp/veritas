@@ -9,8 +9,6 @@ import {
 } from "./ticketVaultArchiveI18n";
 import styles from "./TicketVaultArchiveOptions.module.css";
 
-export { TICKET_VAULT_DEFAULT_CATEGORY, TICKET_VAULT_CATEGORY_KEYS };
-
 export function getAttachmentFileKey(file) {
   if (!file) return "";
   return `${file.name}-${file.size}-${file.lastModified || 0}`;

@@ -213,7 +213,7 @@ function hasOffice365Tenant(client) {
   return false;
 }
 
-export function getOffice365SyncPeriod(startDate, endDate) {
+function getOffice365SyncPeriod(startDate, endDate) {
   const start = new Date(startDate);
   const end = new Date(endDate);
   end.setHours(23, 59, 59, 999);
@@ -248,7 +248,7 @@ export async function syncOffice365ForClient(clientId, startDate, endDate, { sig
   return result;
 }
 
-export async function syncBackupJobsForClient(
+async function syncBackupJobsForClient(
   clientId,
   { signal, hostName = null, site = null, jobIds = null } = {},
 ) {
@@ -270,36 +270,7 @@ export async function syncBackupJobsForClient(
   return data;
 }
 
-export async function runMappedBackupJobsSyncForClient(clientId, equipements, { signal } = {}) {
-  const groups = collectMappedBackupJobGroups(equipements || {});
-  if (!groups.length) {
-    return {
-      message: "No mapped job to synchronize",
-      updated: 0,
-      total: 0,
-    };
-  }
-  let updated = 0;
-  let total = 0;
-  for (const group of groups) {
-    throwIfAborted(signal);
-    const data = await syncBackupJobsForClient(clientId, {
-      signal,
-      hostName: group.hostName,
-      site: group.site,
-      jobIds: group.jobIds,
-    });
-    updated += Number(data?.updated) || 0;
-    total += Number(data?.total) || 0;
-  }
-  return {
-    message: "Synchronization completed",
-    updated,
-    total,
-  };
-}
-
-export async function syncNddDomainForClient(clientId, domaine, { signal } = {}) {
+async function syncNddDomainForClient(clientId, domaine, { signal } = {}) {
   const normalized = normalizeDomainItem(domaine);
   const domainName = normalized?.nom || "";
   if (!domainName) throw new Error("Nom de domaine manquant.");

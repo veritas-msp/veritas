@@ -1,5 +1,5 @@
-export const EMOJI_RECENT_STORAGE_KEY = "veritas_ticket_emoji_recent";
-export const EMOJI_RECENT_LIMIT = 24;
+const EMOJI_RECENT_STORAGE_KEY = "veritas_ticket_emoji_recent";
+const EMOJI_RECENT_LIMIT = 24;
 
 export const EMOJI_CATEGORIES = [
   {
@@ -1239,7 +1239,7 @@ export const EMOJI_CATEGORIES = [
   },
 ];
 
-export const ALL_EMOJIS = (() => {
+const ALL_EMOJIS = (() => {
   const seen = new Set();
   const list = [];
   for (const category of EMOJI_CATEGORIES) {
@@ -1252,7 +1252,7 @@ export const ALL_EMOJIS = (() => {
   return list;
 })();
 
-export function normalizeEmojiQuery(value) {
+function normalizeEmojiQuery(value) {
   return String(value || "")
     .toLowerCase()
     .normalize("NFD")

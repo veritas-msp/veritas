@@ -50,11 +50,11 @@ const TOIP_SPECIFIC_ICON_MAP = {
     icon: "mdi:database",
   },
 };
-export const TOIP_BRAND_ICON_MAP = {
+const TOIP_BRAND_ICON_MAP = {
   ...FIREWALL_BRAND_ICON_MAP,
   ...TOIP_SPECIFIC_ICON_MAP,
 };
-export function getToipBrandIconDef(brandId) {
+function getToipBrandIconDef(brandId) {
   return TOIP_BRAND_ICON_MAP[brandId] || getFirewallBrandIconDef(brandId) || null;
 }
 export default function ToipBrandIcon({ brand, className }) {

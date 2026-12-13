@@ -84,18 +84,3 @@ export function persistActiveTabId(tabId, { immediate = false } = {}) {
   pendingActive = tabId;
   schedule(immediate);
 }
-
-export function clearPersistedTabs({ immediate = true } = {}) {
-  ensureUnloadFlush();
-  pendingTabs = [];
-  pendingActive = null;
-  schedule(immediate);
-}
-
-export function flushTabsStorage() {
-  if (timer) {
-    clearTimeout(timer);
-    timer = null;
-  }
-  flush();
-}

@@ -2,12 +2,12 @@ import { ONBOARDING_VERSION } from "./onboardingContent";
 import { updateGeneralSettings } from "../../api/generalSettings";
 
 /** Instance-scoped key (once per deployment / browser). */
-export function getOnboardingStorageKey() {
+function getOnboardingStorageKey() {
   return `veritas_onboarding_${ONBOARDING_VERSION}`;
 }
 
 /** Legacy per-user key — kept for migration only. */
-export function getLegacyOnboardingStorageKey(userId) {
+function getLegacyOnboardingStorageKey(userId) {
   if (!userId) return null;
   return `veritas_onboarding_${ONBOARDING_VERSION}_${userId}`;
 }

@@ -56,27 +56,6 @@ export function buildAntispamFleetStats(rows = []) {
     statusCounts,
   };
 }
-export function groupAntispamFleetByProvider(rows = []) {
-  const groups = new Map();
-  (Array.isArray(rows) ? rows : []).forEach((row) => {
-    const key = row.providerId || "manual";
-    if (!groups.has(key)) {
-      groups.set(key, {
-        providerId: key,
-        providerName: row.providerName,
-        providerIcon: row.providerIcon,
-        providerImage: row.providerImage,
-        list: [],
-      });
-    }
-    groups.get(key).list.push(row);
-  });
-  return Array.from(groups.values()).sort((a, b) => {
-    if (a.providerId === "mailinblack") return -1;
-    if (b.providerId === "mailinblack") return 1;
-    return a.providerName.localeCompare(b.providerName, "fr");
-  });
-}
 export function filterAntispamFleetRows(
   rows,
   { search = "", statusFilter = "all", providerFilter = "all", clientFilter = null } = {},

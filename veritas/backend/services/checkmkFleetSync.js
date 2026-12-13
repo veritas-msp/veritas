@@ -57,14 +57,14 @@ export function isCheckmkFleetSyncRunning() {
   return fleetSyncInFlight;
 }
 
-export function requestCheckmkFleetSyncCancel(runId) {
+function requestCheckmkFleetSyncCancel(runId) {
   const id = runId ? String(runId) : "";
   if (!id) return false;
   cancelledRunIds.add(id);
   return true;
 }
 
-export function isCheckmkFleetSyncCancelRequested(runId) {
+function isCheckmkFleetSyncCancelRequested(runId) {
   return Boolean(runId && cancelledRunIds.has(String(runId)));
 }
 

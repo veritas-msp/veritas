@@ -6,7 +6,7 @@ function countEncodingArtifacts(text) {
   if (typeof text !== "string" || !text) return 0;
   return (text.match(/\uFFFD/g) || []).length + (text.match(/Ã./g) || []).length;
 }
-export function repairRmmTextEncoding(value) {
+function repairRmmTextEncoding(value) {
   if (value == null || value === "") return value;
   if (typeof value !== "string") return value;
   let best = value;

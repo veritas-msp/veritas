@@ -23,7 +23,7 @@ export function getPortalTicketActionRequiredBadge(ticket, copy) {
   }
   return null;
 }
-export function normalizePortalStatusKey(status) {
+function normalizePortalStatusKey(status) {
   const value = String(status || "")
     .trim()
     .toLowerCase();
@@ -37,14 +37,7 @@ export function getPortalPriorityVisual(priority, copy) {
     label: priority || "-",
   };
 }
-export function resolvePortalChannelMeta(channel, copy) {
-  if (copy?.getChannelMeta) return copy.getChannelMeta(channel);
-  return {
-    label: channel || "-",
-    icon: "mdi:help-circle-outline",
-  };
-}
-export function getPortalTypeLabel(type, copy) {
+function getPortalTypeLabel(type, copy) {
   if (copy?.getTicketTypeLabel) return copy.getTicketTypeLabel(type);
   return type || "-";
 }

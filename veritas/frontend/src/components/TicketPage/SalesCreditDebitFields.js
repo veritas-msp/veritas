@@ -8,7 +8,7 @@ import {
 import { interpolate } from "../../i18n/translate";
 import styles from "./SalesCreditDebitFields.module.css";
 
-export function clampCreditAmount(value, max) {
+function clampCreditAmount(value, max) {
   const n = Math.floor(Number(value) || 0);
   if (!Number.isFinite(n) || n < 0) return 0;
   return Math.min(n, Math.max(0, Math.floor(Number(max) || 0)));

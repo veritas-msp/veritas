@@ -1,7 +1,7 @@
-export const SIDEBAR_GUIDE_VERSION = "v1";
+const SIDEBAR_GUIDE_VERSION = "v1";
 
 /** @param {"agent"|"portal"} [scope] */
-export function getSidebarGuideStorageKey(userId, scope = "agent") {
+function getSidebarGuideStorageKey(userId, scope = "agent") {
   const prefix = scope === "portal" ? "veritas_client_portal_guide" : "veritas_sidebar_guide";
   return `${prefix}_${SIDEBAR_GUIDE_VERSION}_${userId}`;
 }

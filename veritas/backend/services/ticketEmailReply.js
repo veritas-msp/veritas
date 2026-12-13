@@ -75,7 +75,7 @@ export async function resolveTicketSenderEmail(ticketId) {
 }
 
 /** Address the reply goes to: the one the client wrote from, else their contact or account. */
-export function resolveRequesterEmail(ticket) {
+function resolveRequesterEmail(ticket) {
   const contactEmails = collectContactEmails({
     email: ticket?.contact_email,
     communications: ticket?.contact_communications,
@@ -127,7 +127,7 @@ async function loadThreadMessageIds(ticketId) {
 }
 
 /** Subject of every email of the ticket: the number is what brings a reply back to it. */
-export function buildTicketReplySubject(ticket) {
+function buildTicketReplySubject(ticket) {
   const title = String(ticket?.title || "").trim() || "Votre demande";
   return `Re: ${title} [Ticket #${ticket?.ticket_number ?? ""}]`;
 }

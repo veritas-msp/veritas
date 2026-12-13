@@ -18,7 +18,7 @@ import MonitoringModuleAntispam from "./Modules/Antispam";
 import MonitoringModuleNDD from "./Modules/NDD";
 import MonitoringModuleO365 from "./Modules/O365";
 import MonitoringModuleFirewallRegles from "./Modules/FirewallRegles";
-import ConfirmationModal from "../Misc/ConfirmationModal/ConfirmationModal";
+import ConfirmModal from "../Misc/ConfirmModal/ConfirmModal";
 import styles from "./MonitoringRenderContent.module.css";
 const MonitoringRenderContent = ({
   onNavigate,
@@ -1365,15 +1365,15 @@ const MonitoringRenderContent = ({
       )}
 
       {}
-      <ConfirmationModal
-        isOpen={showQuitModal}
+      <ConfirmModal
+        open={showQuitModal}
         onConfirm={confirmQuit}
-        onCancel={() => setShowQuitModal(false)}
+        onClose={() => setShowQuitModal(false)}
         title="Leave the report?"
         message="Warning! If you leave now, all unsaved changes will be lost. Are you sure you want to leave?"
         confirmLabel="Yes, leave"
         cancelLabel="Cancel"
-        confirmColor="danger"
+        variant="danger"
       />
 
       {showResetModal && (

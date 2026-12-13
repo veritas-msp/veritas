@@ -1616,5 +1616,3 @@ export default function SalesTasksPanel({
     </div>
   );
 }
-
-export { toDatetimeLocalValue, fromDatetimeLocalValue };

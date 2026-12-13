@@ -8,7 +8,7 @@ import {
 } from "../utils/clientFilesVisibility.js";
 import { repairStoredFilename } from "../utils/multerFilename.js";
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-export const CLIENT_FILES_UPLOAD_DIR = path.join(__dirname, "..", "uploads", "client-files");
+const CLIENT_FILES_UPLOAD_DIR = path.join(__dirname, "..", "uploads", "client-files");
 function mapPortalVaultFile(row) {
   return {
     id: row.id,

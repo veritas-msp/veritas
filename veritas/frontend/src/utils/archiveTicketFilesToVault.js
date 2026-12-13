@@ -3,7 +3,7 @@ import { uploadClientFile } from "../api/clientFiles";
 const VAULT_EXT_RE = /\.(pdf|docx?|xlsx?|txt|csv|zip)$/i;
 
 /** Files accepted by POST /api/client-files (mirrors vault upload accept list). */
-export function isVaultCompatibleFile(file) {
+function isVaultCompatibleFile(file) {
   if (!file) return false;
   const type = String(file.type || "").toLowerCase();
   if (type.startsWith("image/")) return true;

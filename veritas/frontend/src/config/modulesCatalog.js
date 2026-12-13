@@ -1,4 +1,4 @@
-export const MODULE_SECTIONS = [
+const MODULE_SECTIONS = [
   {
     id: "crm",
     label: "CRM",
@@ -104,7 +104,7 @@ export const MODULE_SECTIONS = [
     ],
   },
 ];
-export function getAllCatalogModules() {
+function getAllCatalogModules() {
   return MODULE_SECTIONS.flatMap((section) =>
     section.modules.map((module) => ({
       ...module,
@@ -115,7 +115,4 @@ export function getAllCatalogModules() {
 }
 export function getProOnlySidebarModules() {
   return getAllCatalogModules().filter((module) => module.proOnly);
-}
-export function isModuleLockedForEdition(module, isCommunity) {
-  return Boolean(isCommunity && module.proOnly);
 }

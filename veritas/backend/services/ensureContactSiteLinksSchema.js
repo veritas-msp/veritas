@@ -46,13 +46,3 @@ export async function ensureContactSiteLinksSchema() {
     client.release();
   }
 }
-
-export async function hasContactSiteLinksTableEnsured() {
-  await ensureContactSiteLinksSchema();
-  try {
-    const { rows } = await pool.query(`SELECT to_regclass('public.v_b_contact_site_links') AS reg`);
-    return Boolean(rows[0]?.reg);
-  } catch {
-    return false;
-  }
-}

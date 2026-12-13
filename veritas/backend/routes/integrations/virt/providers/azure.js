@@ -15,7 +15,7 @@ const API = {
   subscription: "2022-12-01",
 };
 
-export function createAzureClient({ tenantId, appId, secret, fetchImpl = fetch }) {
+function createAzureClient({ tenantId, appId, secret, fetchImpl = fetch }) {
   let token = null;
   let tokenExpires = 0;
 

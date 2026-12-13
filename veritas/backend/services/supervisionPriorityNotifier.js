@@ -8,11 +8,11 @@ import { loadActivePrioritiesByClientIds } from "../utils/clientPriority.js";
 import { userHasAnyPermission } from "./permissionService.ts";
 import { loadUserInAppPreferences } from "./userNotificationService.js";
 
-export const PRIORITY_ALERT_NOTIFICATION_TYPE = "supervision_priority_alert";
+const PRIORITY_ALERT_NOTIFICATION_TYPE = "supervision_priority_alert";
 const SUPERVISION_KEYS = ["supervision.view", "supervision.manage"];
 
 /** Utilisateurs internes actifs qui ont accès au centre de supervision. */
-export async function listSupervisionRecipientIds() {
+async function listSupervisionRecipientIds() {
   const result = await pool.query(
     `SELECT id, role, profile
        FROM v_b_users

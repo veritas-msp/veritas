@@ -61,7 +61,7 @@ export const FIREWALL_BRAND_META = {
     label: "Zscaler",
   },
 };
-export const FIREWALL_CATALOG_MATERIEL = {
+const FIREWALL_CATALOG_MATERIEL = {
   Stormshield: [
     "SN160",
     "SN160W",
@@ -218,7 +218,7 @@ export const FIREWALL_CATALOG_MATERIEL = {
     "Aruba 7010 Controller",
   ],
 };
-export const FIREWALL_CATALOG_VIRTUEL = {
+const FIREWALL_CATALOG_VIRTUEL = {
   Stormshield: [
     "Virtual SN210",
     "Virtual SN310",
@@ -261,7 +261,7 @@ export const FIREWALL_CATALOG_VIRTUEL = {
   pfSense: ["VM", "CE VM", "Plus VM"],
   Huawei: ["USG6000V", "Virtual USG"],
 };
-export const FIREWALL_CATALOG_CLOUD = {
+const FIREWALL_CATALOG_CLOUD = {
   PaloAltoNetworks: ["Prisma Access", "Strata Cloud Manager", "NGFW Credits", "Prisma SASE"],
   Fortinet: ["FortiGate Cloud", "FortiSASE", "FortiGate CNF (AWS)", "FortiGate CNF (Azure)"],
   CheckPoint: ["Harmony SASE", "Infinity Portal", "Quantum Spark Cloud", "Check Point CloudGuard"],
@@ -279,20 +279,19 @@ export const FIREWALL_CATALOG_CLOUD = {
   Zscaler: ["ZIA", "ZPA", "Firewall as a Service"],
   Stormshield: ["ESC Cloud"],
 };
-export const FIREWALL_CATALOG_LOGICIEL = {
+const FIREWALL_CATALOG_LOGICIEL = {
   pfSense: ["pfSense CE", "pfSense Plus"],
   OPNsense: ["OPNsense"],
   DynFi: ["DynFi Firewall"],
 };
-export const FIREWALL_CATALOG_AUTRE = {};
-export const FIREWALL_CATALOG = FIREWALL_CATALOG_MATERIEL;
+const FIREWALL_CATALOG_AUTRE = {};
 const ALL_FIREWALL_CATALOG_BRANDS = new Set([
   ...Object.keys(FIREWALL_CATALOG_MATERIEL),
   ...Object.keys(FIREWALL_CATALOG_VIRTUEL),
   ...Object.keys(FIREWALL_CATALOG_CLOUD),
   ...Object.keys(FIREWALL_CATALOG_LOGICIEL),
 ]);
-export function normalizeFirewallDeploymentType(value) {
+function normalizeFirewallDeploymentType(value) {
   const normalized = String(value || "materiel")
     .trim()
     .toLowerCase();
@@ -319,7 +318,7 @@ export function getFirewallCatalogByDeploymentType(deploymentType) {
       return FIREWALL_CATALOG_MATERIEL;
   }
 }
-export function buildEquipmentBrandTiles(catalog, brandMeta = FIREWALL_BRAND_META) {
+function buildEquipmentBrandTiles(catalog, brandMeta = FIREWALL_BRAND_META) {
   return [
     ...Object.keys(catalog || {}).map((id) => ({
       id,
@@ -390,7 +389,7 @@ export const ROUTER_BRAND_META = {
     label: "Huawei",
   },
 };
-export const ROUTER_CATALOG_ROUTEUR = {
+const ROUTER_CATALOG_ROUTEUR = {
   Cisco: ["ISR 4331", "ISR 4451", "C1111-8P", "C9200CX", "Meraki MX68", "Meraki MX75"],
   MikroTik: ["RB4011", "CCR2004-16G-2S+", "hEX", "hAP ax3", "Chateau AX"],
   Ubiquiti: ["EdgeRouter 4", "EdgeRouter 12", "UDM Pro", "UDM SE", "UXG-Pro"],
@@ -401,7 +400,7 @@ export const ROUTER_CATALOG_ROUTEUR = {
   Cradlepoint: ["E3000", "R1900", "W1850"],
   Huawei: ["NetEngine AR6121", "NetEngine AR6280"],
 };
-export const ROUTER_CATALOG_SDWAN = {
+const ROUTER_CATALOG_SDWAN = {
   Cisco: ["Catalyst SD-WAN", "Meraki SD-WAN", "vManage", "Viptela"],
   Fortinet: ["FortiGate SD-WAN", "FortiExtender", "FortiSASE"],
   PaloAltoNetworks: ["Prisma SD-WAN", "CloudGenix", "ION 1200"],
@@ -419,7 +418,7 @@ const ALL_ROUTER_CATALOG_BRANDS = new Set([
   ...Object.keys(ROUTER_CATALOG_ROUTEUR),
   ...Object.keys(ROUTER_CATALOG_SDWAN),
 ]);
-export function normalizeRouteurType(value) {
+function normalizeRouteurType(value) {
   const normalized = String(value || "")
     .trim()
     .toLowerCase();
@@ -619,7 +618,7 @@ export const STORAGE_BRAND_META = {
     label: "OVHcloud",
   },
 };
-export const STORAGE_CATALOG_NAS = {
+const STORAGE_CATALOG_NAS = {
   SYNOLOGY: [
     "DS923+",
     "DS1821+",
@@ -635,7 +634,7 @@ export const STORAGE_CATALOG_NAS = {
   WesternDigital: ["My Cloud Pro Series PR4100", "My Cloud EX2 Ultra"],
   Netgear: ["ReadyNAS 424", "ReadyNAS 626X"],
 };
-export const STORAGE_CATALOG_SAN = {
+const STORAGE_CATALOG_SAN = {
   SYNOLOGY: ["UC3400", "UC3200", "FS6400", "FS3410", "FS2500", "SA3600", "SA3400", "SA3200D"],
   FUJITSU: [
     "ETERNUS DX100 S5",
@@ -650,7 +649,7 @@ export const STORAGE_CATALOG_SAN = {
   PureStorage: ["FlashArray//X70R3", "FlashArray//C60R3"],
   IBM: ["FlashSystem 5200", "FlashSystem 7300"],
 };
-export const STORAGE_CATALOG_VIRTUEL = {
+const STORAGE_CATALOG_VIRTUEL = {
   VMware: ["vSAN OSA", "vSAN ESA", "TrueNAS SCALE VM"],
   MicrosoftAzure: ["Azure Files", "Azure NetApp Files"],
   AWS: ["FSx for NetApp ONTAP", "EFS", "S3"],
@@ -658,26 +657,25 @@ export const STORAGE_CATALOG_VIRTUEL = {
   SYNOLOGY: ["Virtual DSM"],
   QNAP: ["QuTScloud"],
 };
-export const STORAGE_CATALOG_CLOUD = {
+const STORAGE_CATALOG_CLOUD = {
   MicrosoftAzure: ["Azure Files Premium", "Azure Blob Hot", "Azure NetApp Files"],
   AWS: ["S3 Standard", "EFS", "FSx Windows"],
   GoogleCloud: ["Cloud Storage", "Filestore"],
   Wasabi: ["Hot Cloud Storage"],
   OVHcloud: ["Object Storage", "Cloud Archive"],
 };
-export const STORAGE_CATALOG_ROBOT = {
+const STORAGE_CATALOG_ROBOT = {
   Quantum: ["Scalar i3", "Scalar i6"],
   HPE: ["StoreEver MSL6480", "StoreEver MSL3040"],
   Dell: ["PowerVault TL4000", "PowerVault ML3"],
   OverlandTandberg: ["NEOs T48", "NEOs T24"],
   IBM: ["TS4500", "TS4300"],
 };
-export const STORAGE_CATALOG_EXTERNE = {
+const STORAGE_CATALOG_EXTERNE = {
   WesternDigital: ["My Passport", "Elements Desktop"],
   Seagate: ["Expansion Desktop", "Backup Plus"],
   SYNOLOGY: ["BeeStation"],
 };
-export const STORAGE_CATALOG = STORAGE_CATALOG_NAS;
 export function getStorageCatalogByType(storageType) {
   switch (
     String(storageType || "")
@@ -702,7 +700,7 @@ export function getStorageCatalogByType(storageType) {
 export function buildStorageBrandTiles(catalog) {
   return buildEquipmentBrandTiles(catalog, STORAGE_BRAND_META);
 }
-export const SWITCH_BRAND_META = {
+const SWITCH_BRAND_META = {
   Ubiquiti: {
     label: "Ubiquiti",
   },
@@ -751,7 +749,7 @@ export const SWITCH_CATALOG = {
   "TP-Link": ["TL-SG3428", "SG3428XMP", "T1600G-28TS"],
 };
 export const UNIFI_UDM_API_MODELS = ["UDM Pro", "UDM Pro Max"];
-export const WIFI_AP_BRAND_META = {
+const WIFI_AP_BRAND_META = {
   Ubiquiti: {
     label: "Ubiquiti",
   },
@@ -799,7 +797,7 @@ export const WIFI_AP_CATALOG = {
   MikroTik: ["cAP ax", "hAP ax3", "wAP ax", "cAP ac"],
   "TP-Link": ["EAP650", "EAP670", "EAP773", "EAP620 HD"],
 };
-export const ALIMENTATION_BRAND_META = {
+const ALIMENTATION_BRAND_META = {
   APC: {
     label: "APC",
   },
@@ -822,7 +820,7 @@ export const ALIMENTATION_BRAND_META = {
     label: "Raritan",
   },
 };
-export const ALIMENTATION_UPS_CATALOG = {
+const ALIMENTATION_UPS_CATALOG = {
   APC: ["Smart-UPS 750", "Smart-UPS 1500", "Smart-UPS 3000", "Back-UPS Pro 1500", "Symmetra PX"],
   Eaton: ["5P 1550", "5P 3000", "9PX 1500", "9PX 3000", "Ellipse PRO 1600"],
   CyberPower: ["PR1500ELCD", "PR3000ELCD", "CP1500EPFCLCD", "OR2200LCDRT2U"],
@@ -830,7 +828,7 @@ export const ALIMENTATION_UPS_CATALOG = {
   Legrand: ["Keor Multiplug 800", "Keor PDU"],
   Vertiv: ["Liebert GXT5", "Liebert PSI5"],
 };
-export const ALIMENTATION_PDU_CATALOG = {
+const ALIMENTATION_PDU_CATALOG = {
   APC: ["AP7900", "AP7941", "AP8959", "APDU9941", "APDU9953"],
   Eaton: ["ePDU G3 Metered", "ePDU G3 Managed", "ePDU Basic"],
   CyberPower: ["PDU41004", "PDU81005", "PDU20SWHVIEC12ATNET"],
@@ -847,7 +845,7 @@ export function getAlimentationCatalogByType(alimentationType) {
     ? ALIMENTATION_PDU_CATALOG
     : ALIMENTATION_UPS_CATALOG;
 }
-export const TOIP_BRAND_META = {
+const TOIP_BRAND_META = {
   "3CX": {
     label: "3CX",
   },
@@ -885,7 +883,7 @@ export const TOIP_BRAND_META = {
     label: "Fanvil",
   },
 };
-export const TOIP_CATALOG_PBX = {
+const TOIP_CATALOG_PBX = {
   "3CX": ["3CX on-prem", "3CX cluster"],
   Yeastar: ["P-Series", "S-Series", "S50"],
   Avaya: ["IP Office", "Aura"],
@@ -893,20 +891,20 @@ export const TOIP_CATALOG_PBX = {
   Grandstream: ["UCM6301", "UCM6302", "UCM6510"],
   Mitel: ["MiVoice Connect", "MiVoice Business"],
 };
-export const TOIP_CATALOG_GATEWAY = {
+const TOIP_CATALOG_GATEWAY = {
   AudioCodes: ["Mediant 500", "Mediant 1000", "Mediant 800"],
   Patton: ["SmartNode SN2000", "SmartNode SN5500"],
   Cisco: ["VG350", "VG320", "ISR with CUBE"],
   Yeastar: ["TA200", "TA400", "TA800"],
   Grandstream: ["GXW4104", "GXW4216", "HT814"],
 };
-export const TOIP_CATALOG_SBC = {
+const TOIP_CATALOG_SBC = {
   AudioCodes: ["Mediant VE", "Mediant 2600", "Mediant 4000"],
   Ribbon: ["EdgeMarc 4800", "SBC 2000", "SBC 1000"],
   Cisco: ["CUBE on ISR", "Unified Border Element"],
   Oracle: ["Oracle SBC", "Acme Packet"],
 };
-export const TOIP_CATALOG_PHONE = {
+const TOIP_CATALOG_PHONE = {
   Yealink: ["T46U", "T54W", "W73P", "T33G"],
   Poly: ["VVX 350", "Trio 8800", "CCX 400"],
   Cisco: ["CP-8841", "CP-8865", "CP-7841"],
@@ -924,22 +922,6 @@ export function getToipCatalogByType(toipType) {
   if (type === "Autre") return {};
   return TOIP_CATALOG_PBX;
 }
-export const FIREWALL_BRANDS = Object.keys(FIREWALL_CATALOG_MATERIEL);
-export const FIREWALL_BRAND_TILES = buildFirewallBrandTiles(FIREWALL_CATALOG_MATERIEL);
-export const SERVER_BRANDS = Object.keys(SERVER_CATALOG);
-export function buildBrandOptions(catalog, currentBrand = "") {
-  const brands = Object.keys(catalog);
-  const normalized = String(currentBrand || "").trim();
-  if (normalized && !brands.includes(normalized)) {
-    return [...brands, normalized];
-  }
-  return brands;
-}
-export function buildModelOptions(catalog, brand, currentModel = "") {
-  const models = catalog[brand] || [];
-  const normalized = String(currentModel || "").trim();
-  if (normalized && !models.includes(normalized)) {
-    return [...models, normalized];
-  }
-  return models;
-}
+const FIREWALL_BRANDS = Object.keys(FIREWALL_CATALOG_MATERIEL);
+const FIREWALL_BRAND_TILES = buildFirewallBrandTiles(FIREWALL_CATALOG_MATERIEL);
+const SERVER_BRANDS = Object.keys(SERVER_CATALOG);

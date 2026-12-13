@@ -1104,23 +1104,3 @@ export function buildEquipmentDetailSections(equipment, formData, locale, option
   }
   return sections.filter((section) => section.fields.length > 0);
 }
-export function getEquipmentTypeLabel(equipment) {
-  const moduleKey = resolveModuleKey(equipment);
-  if (moduleKey === "Custom") {
-    return (
-      equipment?.customFamily?.label ||
-      parseCustomFamilyType(equipment?.type) ||
-      equipment?.type ||
-      "Custom"
-    );
-  }
-  if (equipment?.type === "Internet" && equipment?.rawData?.type) {
-    return `Internet · ${equipment.rawData.type}`;
-  }
-  if (moduleKey === "Storage") {
-    const storageType = equipment?.rawData?.type || equipment?.type || "NAS";
-    return storageType === "NAS" ? "Storage NAS" : storageType;
-  }
-  return equipment?.type || moduleKey;
-}
-export { EMPTY as DETAIL_EMPTY_VALUE };

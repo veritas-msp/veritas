@@ -32,7 +32,7 @@ export function getPortalSites(dashboardOrClient) {
   return normalizeClientSites(raw);
 }
 
-export function collectPortalEquipmentItems(dashboard) {
+function collectPortalEquipmentItems(dashboard) {
   const items = [];
   if (Array.isArray(dashboard?.computers)) items.push(...dashboard.computers);
   (dashboard?.infrastructure || []).forEach((group) => {
@@ -97,7 +97,7 @@ function parseTicketEquipmentInfo(ticket) {
   }
 }
 
-export function getPortalTicketSiteValue(ticket, equipmentSiteById) {
+function getPortalTicketSiteValue(ticket, equipmentSiteById) {
   const info = parseTicketEquipmentInfo(ticket);
   const fromInfo = String(info?.site || info?.location || "").trim();
   if (fromInfo) return fromInfo;

@@ -37,7 +37,7 @@ async function tableColumns(table) {
 }
 
 /** Every active equipment of the monitored families, mapped or not. */
-export async function loadEquipmentForMapping() {
+async function loadEquipmentForMapping() {
   const out = [];
   for (const [family, table] of Object.entries(FAMILY_TABLES)) {
     try {
@@ -76,7 +76,7 @@ export async function loadEquipmentForMapping() {
 }
 
 /** Host inventory from Checkmk's configuration (name, alias, IP, folder, site). */
-export function normalizeHostConfigItems(items = []) {
+function normalizeHostConfigItems(items = []) {
   return items
     .map((item) => {
       const extensions = item?.extensions || {};

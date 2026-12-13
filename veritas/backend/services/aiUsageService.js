@@ -3,7 +3,7 @@ import { AI_LIMIT_KEY_TO_USAGE_FEATURES, resolveAiLimitKey } from "../utils/aiSe
 
 let schemaReady = false;
 
-export async function ensureAiUsageSchema() {
+async function ensureAiUsageSchema() {
   if (schemaReady) return;
   await pool.query(`
     CREATE TABLE IF NOT EXISTS v_b_ai_usage (
@@ -31,7 +31,7 @@ export async function ensureAiUsageSchema() {
   schemaReady = true;
 }
 
-export async function getAiCallsUsedToday(usageFeatures = []) {
+async function getAiCallsUsedToday(usageFeatures = []) {
   await ensureAiUsageSchema();
   const features = (Array.isArray(usageFeatures) ? usageFeatures : [usageFeatures])
     .map((f) => String(f || "").trim())
@@ -55,11 +55,6 @@ export async function getAiCallsUsedTodayTotal() {
      WHERE success = TRUE
        AND used_at >= date_trunc('day', NOW())`);
   return Number(result.rows[0]?.used || 0);
-}
-
-/** @deprecated kept for compatibility — prefer getAiCallsUsedTodayTotal */
-export async function getAiTokensUsedToday() {
-  return getAiCallsUsedTodayTotal();
 }
 
 export async function assertAiQuotaAvailable(configOrLimit, usageFeatureOrEstimated) {

@@ -2268,11 +2268,4 @@ const EXTRA = {
   },
 };
 export const getAdminPagesExtra = createLocaleGetter(EXTRA);
-export function mergeAdminPageCopy(basePages, locale, pageKey) {
-  const extra = getAdminPagesExtra(locale);
-  return {
-    ...(basePages[pageKey] || {}),
-    ...(extra[pageKey] || {}),
-  };
-}
 export { interpolate };

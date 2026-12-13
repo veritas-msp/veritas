@@ -2,14 +2,14 @@ import crypto from "crypto";
 import { signSessionToken } from "./authSession.js";
 import { getPrimaryFrontendBaseUrl } from "./envFile.js";
 import { sendSystemNotification } from "../services/systemNotificationService.js";
-export function passwordFingerprint(passwordHash) {
+function passwordFingerprint(passwordHash) {
   return crypto
     .createHash("sha256")
     .update(String(passwordHash || ""))
     .digest("hex")
     .slice(0, 16);
 }
-export function buildPortalInviteLink(userId, email, passwordHash) {
+function buildPortalInviteLink(userId, email, passwordHash) {
   const token = signSessionToken(
     {
       id: userId,

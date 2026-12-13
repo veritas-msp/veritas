@@ -9,7 +9,7 @@
  * Les échéances de contrats / licences ne sont pas des pannes : elles n'apparaissent pas ici.
  */
 
-export const SUPERVISION_VIEWS = ["todo", "in_progress", "mine"];
+const SUPERVISION_VIEWS = ["todo", "in_progress", "mine"];
 
 export function isDeadlineItem(item) {
   return String(item?.domain || "").toLowerCase() === "contracts";

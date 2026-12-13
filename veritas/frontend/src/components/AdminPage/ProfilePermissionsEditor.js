@@ -323,5 +323,3 @@ export default function ProfilePermissionsEditor({
     </div>
   );
 }
-
-export { isSuperAdminProtectedProfile as isAdminProtectedProfile };

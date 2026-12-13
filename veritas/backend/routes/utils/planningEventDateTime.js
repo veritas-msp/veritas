@@ -37,9 +37,6 @@ export function normalizePlanningEventDateInput(value) {
   const seconds = secondsPart != null ? secondsPart : "00";
   return `${datePart} ${hourMinute}:${seconds}`;
 }
-export function isValidPlanningEventDateInput(value) {
-  return normalizePlanningEventDateInput(value) != null;
-}
 export function comparePlanningEventDates(left, right) {
   const a = normalizePlanningEventDateInput(left);
   const b = normalizePlanningEventDateInput(right);

@@ -32,13 +32,3 @@ export const saveUserSetting = async (key, value) => {
   }
   return await res.json();
 };
-export const getAllUserSettings = async () => {
-  const res = await fetch(`${BASE_URL}`, {
-    headers: jsonHeaders,
-    credentials: "include",
-  });
-  if (!res.ok) {
-    throw new Error("Error fetching settings");
-  }
-  return await res.json();
-};

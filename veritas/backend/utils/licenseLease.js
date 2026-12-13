@@ -167,7 +167,7 @@ export function extractLeaseTokenFromDocument(raw) {
   return "";
 }
 
-export function readStoredLeaseToken() {
+function readStoredLeaseToken() {
   try {
     if (!fs.existsSync(LEASE_FILE_PATH)) return null;
     const raw = JSON.parse(fs.readFileSync(LEASE_FILE_PATH, "utf8"));
@@ -178,7 +178,7 @@ export function readStoredLeaseToken() {
 }
 
 /** Full lease file record (token + licenseKey + dates), or null. */
-export function readStoredLeaseRecord() {
+function readStoredLeaseRecord() {
   try {
     if (!fs.existsSync(LEASE_FILE_PATH)) return null;
     const raw = JSON.parse(fs.readFileSync(LEASE_FILE_PATH, "utf8"));
@@ -272,7 +272,7 @@ export function storeLicenseSnapshot(snapshot) {
   }
 }
 
-export function clearLicenseSnapshot() {
+function clearLicenseSnapshot() {
   try {
     if (fs.existsSync(SNAPSHOT_FILE_PATH)) fs.unlinkSync(SNAPSHOT_FILE_PATH);
   } catch {

@@ -11,7 +11,7 @@ import { RESULT_TYPE_ICONS, RESULT_TYPE_ORDER } from "./globalSearchI18n";
 
 export const GLOBAL_SEARCH_MIN_QUERY = 2;
 
-export function normalizeSearch(value) {
+function normalizeSearch(value) {
   return String(value || "")
     .normalize("NFD")
     .replace(/[̀-ͯ]/g, "")
@@ -19,7 +19,7 @@ export function normalizeSearch(value) {
     .trim();
 }
 
-export function matchesQuery(haystack, query) {
+function matchesQuery(haystack, query) {
   const q = normalizeSearch(query);
   if (!q) return true;
   const hay = normalizeSearch(haystack);

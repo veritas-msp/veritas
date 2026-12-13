@@ -1,6 +1,6 @@
 import { pool } from "../database/db.js";
-export const RMM_METRICS_BYTES_PER_ROW = 72;
-export function countMetricSeriesPerAgentDay(collectors = {}, avgDisksPerAgent = 3) {
+const RMM_METRICS_BYTES_PER_ROW = 72;
+function countMetricSeriesPerAgentDay(collectors = {}, avgDisksPerAgent = 3) {
   let count = 0;
   if (collectors.hardware !== false) {
     count += Math.max(1, Math.min(8, Math.round(Number(avgDisksPerAgent) || 3)));

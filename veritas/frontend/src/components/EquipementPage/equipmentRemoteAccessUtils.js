@@ -1,21 +1,19 @@
-export const REMOTE_ACCESS_LABEL = "Remote connection";
-export const REMOTE_ACCESS_NOT_CONFIGURED = "Connection remote non configurede";
 export const EQUIPMENT_REMOTE_ACTION_ICON = "mdi:remote-desktop";
 const REMOTE_ACCESS_TYPES = new Set(["Firewalls", "Routeur"]);
 function getRawLayer(equipment) {
   return equipment?.rawData?.data || equipment?.rawData || {};
 }
-export function isSwitchManageable(equipment) {
+function isSwitchManageable(equipment) {
   if (equipment?.type !== "Switch") return false;
   const data = getRawLayer(equipment);
   return Boolean(equipment.manageable ?? data.manageable);
 }
-export function isAlimentationManageable(equipment) {
+function isAlimentationManageable(equipment) {
   if (equipment?.type !== "Alimentation") return false;
   const data = getRawLayer(equipment);
   return Boolean(equipment.manageable ?? data.manageable);
 }
-export function isToipManageable(equipment) {
+function isToipManageable(equipment) {
   if (equipment?.type !== "TOIP") return false;
   const data = getRawLayer(equipment);
   return Boolean(equipment.manageable ?? data.manageable);
@@ -54,9 +52,6 @@ export function getRemoteAccessUrl(equipment) {
   }
   return "";
 }
-export function getRemoteAccessMenuLabel(equipment, configured) {
-  return configured ? REMOTE_ACCESS_LABEL : REMOTE_ACCESS_NOT_CONFIGURED;
-}
 export function getRemoteAccessMenuIcon(equipment) {
   if (
     equipment?.type === "Switch" ||
@@ -70,7 +65,7 @@ export function getRemoteAccessMenuIcon(equipment) {
 export function hasRemoteAccessConfigured(equipment) {
   return Boolean(getRemoteAccessUrl(equipment));
 }
-export function buildRemoteAccessUrl(rawValue) {
+function buildRemoteAccessUrl(rawValue) {
   const normalized = String(rawValue || "").trim();
   if (!normalized) return "";
   return /^https?:\/\//i.test(normalized) ? normalized : `https://${normalized}`;

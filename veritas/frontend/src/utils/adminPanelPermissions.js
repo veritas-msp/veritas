@@ -1,5 +1,5 @@
 /** Maps AdminPanel nav keys → permission keys (`admin_panel.*`). */
-export const ADMIN_NAV_PERMISSION_BY_KEY = {
+const ADMIN_NAV_PERMISSION_BY_KEY = {
   general: "admin_panel.general",
   "login-branding": "admin_panel.login_branding",
   reports: "admin_panel.reports",
@@ -34,9 +34,9 @@ export const ADMIN_NAV_PERMISSION_BY_KEY = {
   smtp: "admin_panel.general",
 };
 
-export const ADMIN_PANEL_PERMISSION_KEYS = [...new Set(Object.values(ADMIN_NAV_PERMISSION_BY_KEY))];
+const ADMIN_PANEL_PERMISSION_KEYS = [...new Set(Object.values(ADMIN_NAV_PERMISSION_BY_KEY))];
 
-export function permissionKeyForAdminNav(navKey) {
+function permissionKeyForAdminNav(navKey) {
   return ADMIN_NAV_PERMISSION_BY_KEY[navKey] || null;
 }
 

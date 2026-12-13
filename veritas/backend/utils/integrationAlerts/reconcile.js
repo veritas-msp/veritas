@@ -8,7 +8,7 @@
  */
 import { pool } from "../../database/db.js";
 
-export function slugKey(value, max = 80) {
+function slugKey(value, max = 80) {
   return (
     String(value ?? "")
       .normalize("NFD")

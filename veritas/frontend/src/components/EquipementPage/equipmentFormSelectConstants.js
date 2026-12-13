@@ -54,7 +54,7 @@ export const OS_OPTION_GROUPS = [
   },
 ];
 
-export const OS_OPTIONS = OS_OPTION_GROUPS.flatMap((group) => group.options);
+const OS_OPTIONS = OS_OPTION_GROUPS.flatMap((group) => group.options);
 
 export const RAID_OPTIONS = ["RAID 0", "RAID 1", "RAID 5", "RAID 6", "RAID 10", "None", "Autre"];
 

@@ -144,7 +144,7 @@ export async function getCheckmkSyncRun(runId) {
 }
 
 /** Sans progrès depuis ce délai, une run « running » est considérée comme morte. */
-export const STALE_RUN_MS = 10 * 60 * 1000;
+const STALE_RUN_MS = 10 * 60 * 1000;
 
 /**
  * Ferme les runs restées « running » sans progrès depuis `olderThanMs` (0 = toutes) :

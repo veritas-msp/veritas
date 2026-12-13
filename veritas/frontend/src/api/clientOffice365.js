@@ -100,18 +100,6 @@ export async function getClientSecretExpiration(clientId, credentialId = null) {
   }
   return await res.json();
 }
-export async function getClientAzureStats(clientId) {
-  const res = await fetch(`${API_BASE_URL}/office365/stats/saved/${clientId}`, {
-    credentials: "include",
-  });
-  if (!res.ok) {
-    const errorData = await res.json().catch(() => ({
-      error: "Unknown error",
-    }));
-    throw new Error(errorData.error || "Error fetching statistics");
-  }
-  return await res.json();
-}
 export async function getClientMfaDetails(clientId, options = {}) {
   const params = new URLSearchParams();
   if (options.refresh) params.set("refresh", "true");

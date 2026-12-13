@@ -1,5 +1,4 @@
 import { getPlanningEventColors } from "./planningAgentColors";
-export { getPlanningEventColors } from "./planningAgentColors";
 export function planningEventStyleGetter(event) {
   const { backgroundColor, borderColor } = getPlanningEventColors(event);
   return {

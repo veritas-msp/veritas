@@ -66,7 +66,7 @@ const REGIONAL_OPTIONS_COPY = {
     },
   },
 };
-export const getRegionalOptionsCopy = createLocaleGetter(REGIONAL_OPTIONS_COPY);
+const getRegionalOptionsCopy = createLocaleGetter(REGIONAL_OPTIONS_COPY);
 export function getLocalizedDateFormatOptions(locale) {
   const copy = getRegionalOptionsCopy(locale);
   return [

@@ -189,7 +189,7 @@ function mapFamilyRow(row, fields = []) {
     itemCount: Number(row.item_count) || 0,
   };
 }
-export async function ensureEquipmentFamilyTables() {
+async function ensureEquipmentFamilyTables() {
   if (tablesReady) return;
   await applyEquipmentFieldOptionsMigration();
   await pool.query(`
@@ -296,7 +296,7 @@ export async function listEquipmentFamilies({
   }
   return result.rows.map((row) => mapFamilyRow(row, fieldsMap.get(row.id) || []));
 }
-export async function getEquipmentFamilyByKey(familyKey) {
+async function getEquipmentFamilyByKey(familyKey) {
   await ensureEquipmentFamilyTables();
   const result = await pool.query(
     `SELECT *
@@ -570,7 +570,7 @@ function resolveCustomIsActive(payload = {}, fallback = true) {
   return parsed !== undefined ? parsed : fallback;
 }
 
-export function mapCustomEquipmentRow(row) {
+function mapCustomEquipmentRow(row) {
   const data = row.data && typeof row.data === "object" ? row.data : {};
   const name = String(data.name || row.name || row.item_key || "").trim();
   const fromJson = parseEquipmentActiveFlag(data.actif, data.is_active, data.active, data.isActive);
@@ -709,7 +709,7 @@ export async function updateClientCustomEquipment(clientId, familyKey, itemId, p
     previous: current,
   };
 }
-export const SYSTEM_FAMILY_KEYS = [
+const SYSTEM_FAMILY_KEYS = [
   "Internet",
   "Firewalls",
   "Routeur",
@@ -762,7 +762,7 @@ function mapExtensionFieldRow(row) {
   };
 }
 
-export async function ensureSystemFamilyExtensionTable() {
+async function ensureSystemFamilyExtensionTable() {
   await applyEquipmentFieldOptionsMigration();
   await pool.query(`
     CREATE TABLE IF NOT EXISTS v_b_equipment_family_extension_fields (
@@ -830,7 +830,7 @@ const RESERVED_SYSTEM_EXTENSION_KEYS = new Set([
   "data",
 ]);
 
-export async function ensureEquipmentMapStyleTable() {
+async function ensureEquipmentMapStyleTable() {
   await pool.query(`
     CREATE TABLE IF NOT EXISTS v_b_equipment_map_style (
       id SMALLINT PRIMARY KEY DEFAULT 1 CHECK (id = 1),
@@ -865,7 +865,7 @@ export async function upsertEquipmentMapStyle(tileShape) {
   return { tileShape: shape };
 }
 
-export async function ensureSystemFamilyLayoutTable() {
+async function ensureSystemFamilyLayoutTable() {
   await pool.query(`
     CREATE TABLE IF NOT EXISTS v_b_equipment_family_layout (
       family_key VARCHAR(80) PRIMARY KEY,
@@ -903,7 +903,7 @@ export async function listSystemFamilyLayouts() {
   return map;
 }
 
-export async function upsertSystemFamilyLayout(familyKey, layout = {}) {
+async function upsertSystemFamilyLayout(familyKey, layout = {}) {
   const canonical = canonicalizeSystemFamilyKey(familyKey);
   if (!canonical) {
     const err = new Error("Unknown built-in family.");

@@ -59,7 +59,7 @@ function pushRename(renames, seenFrom, fromName, toName) {
  * 2) same position when ids differ (legacy sites / frontend UUID assignment)
  * 3) unique disappeared → appeared name pair
  */
-export function detectClientSiteRenames(previousSites, nextSites) {
+function detectClientSiteRenames(previousSites, nextSites) {
   const prev = parseSites(previousSites);
   const next = parseSites(nextSites);
   if (!prev.length || !next.length) return [];

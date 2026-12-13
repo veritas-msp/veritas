@@ -7,7 +7,7 @@ export const BACKUP_BRAND_OTHER = "__other__";
 export const BACKUP_PRODUCT_OTHER = "__other_product__";
 
 /** Marques : privilégier `iconify` (fiable). `icon` PNG optionnel pour les cartes produit. */
-export const BACKUP_BRANDS = [
+const BACKUP_BRANDS = [
   { id: "veeam", label: "Veeam", icon: "veeam.png", iconify: "simple-icons:veeam" },
   { id: "hycu", label: "HYCU", icon: "hycu.png", iconify: "mdi:cloud-sync-outline" },
   { id: "synology", label: "Synology", icon: "hyperbackup.png", iconify: "simple-icons:synology" },
@@ -37,7 +37,7 @@ export const BACKUP_BRANDS = [
  */
 
 /** @type {BackupProduct[]} */
-export const BACKUP_PRODUCTS = [
+const BACKUP_PRODUCTS = [
   {
     id: "Veeam",
     brandId: "veeam",
@@ -296,7 +296,7 @@ export function productSeedDefaultJob(productId) {
   return Boolean(getBackupProduct(productId)?.seedDefaultJob);
 }
 
-export function productFields(productId) {
+function productFields(productId) {
   const product = getBackupProduct(productId);
   if (product?.fields?.length) return product.fields;
   return ["expiration", "server"];

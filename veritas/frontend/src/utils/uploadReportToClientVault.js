@@ -1,13 +1,12 @@
 import {
   bulkDeleteClientFiles,
   createClientFileFolder,
-  deleteClientFile,
   fetchClientFiles,
   getDownloadUrl,
   uploadClientFile,
 } from "../api/clientFiles";
 
-export const VERITAS_BUILDER_STATE_FILENAME = "_veritas-builder-state.json";
+const VERITAS_BUILDER_STATE_FILENAME = "_veritas-builder-state.json";
 
 function toZipFile(blob, fileName) {
   const baseName = String(fileName || "monitoring-report")
@@ -261,37 +260,6 @@ export async function fetchVaultBuilderState({ clientId, folderId, signal } = {}
   return res.json();
 }
 
-/**
- * Upload or replace a single HTML report file in the vault (intervention / audit).
- */
-export async function replaceOrUploadReportHtmlToClientVault({
-  existingFileId = null,
-  blob,
-  fileName,
-  clientId,
-  clientName,
-  description = "",
-  visibleToClient = false,
-  folderId = null,
-}) {
-  if (existingFileId) {
-    try {
-      await deleteClientFile(existingFileId);
-    } catch (err) {
-      console.warn("Impossible de supprimer l’ancien HTML coffre:", err);
-    }
-  }
-  return uploadReportHtmlToClientVault({
-    blob,
-    fileName,
-    clientId,
-    clientName,
-    description,
-    visibleToClient,
-    folderId,
-  });
-}
-
 export async function uploadReportPdfToClientVault({
   blob,
   fileName,
@@ -322,38 +290,3 @@ export async function uploadReportPdfToClientVault({
     folderId,
   });
 }
-
-export async function uploadReportHtmlToClientVault({
-  blob,
-  fileName,
-  clientId,
-  clientName,
-  description = "",
-  visibleToClient = false,
-  folderId = null,
-}) {
-  if (!blob || !clientId) {
-    throw new Error("Données insuffisantes pour archiver le rapport.");
-  }
-  const baseName = String(fileName || "rapport")
-    .replace(/[<>:"/\\|?*]+/g, " ")
-    .trim()
-    .replace(/\s+/g, " ");
-  const htmlName = baseName.toLowerCase().endsWith(".html") ? baseName : `${baseName}.html`;
-  const file = new File([blob], htmlName, {
-    type: "text/html",
-  });
-  return uploadClientFile({
-    clientId,
-    clientName,
-    category: "Rapport",
-    description,
-    file,
-    visibleToClient: Boolean(visibleToClient),
-    folderId,
-  });
-}
-
-/** @deprecated Prefer uploadReportPdfToClientVault */
-export const uploadInterventionPdfToClientVault = uploadReportPdfToClientVault;
-export const uploadInterventionHtmlToClientVault = uploadReportHtmlToClientVault;

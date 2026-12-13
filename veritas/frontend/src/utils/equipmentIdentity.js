@@ -1,4 +1,4 @@
-export function normalizeClientId(value) {
+function normalizeClientId(value) {
   if (value == null || value === "") return null;
   return String(value);
 }
@@ -49,7 +49,7 @@ export function equipmentNeedsHydration(equipment) {
   }
   return true;
 }
-export function normalizeEquipmentType(type) {
+function normalizeEquipmentType(type) {
   if (type === "Stockage") return "NAS";
   return type;
 }
@@ -71,7 +71,7 @@ export function getEquipmentListKey(equipment) {
     "";
   return `${clientId || "0"}-${type}-${name}-${tail}`;
 }
-export function isSameEquipmentItem(a, b) {
+function isSameEquipmentItem(a, b) {
   if (!a || !b) return false;
   const clientA = getEquipmentClientId(a);
   const clientB = getEquipmentClientId(b);

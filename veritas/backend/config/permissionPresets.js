@@ -145,7 +145,7 @@ const PRESET_BUILDERS = {
   readonly: readerKeys,
 };
 
-export function normalizeProfileName(name) {
+function normalizeProfileName(name) {
   return String(name || "")
     .normalize("NFD")
     .replace(/[\u0300-\u036f]/g, "")
@@ -175,9 +175,4 @@ export function isAdminLevelProfile(profileName) {
     key === "administrateur" ||
     key === "administrator"
   );
-}
-
-/** @deprecated Use isSuperAdminPresetProfile — kept for call sites that locked "admin" before. */
-export function isAdminPresetProfile(profileName) {
-  return isSuperAdminPresetProfile(profileName);
 }

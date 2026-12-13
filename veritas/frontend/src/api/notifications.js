@@ -95,20 +95,6 @@ export async function archiveAllNotifications(ticketId = null) {
   });
   return handleJsonResponse(response, "Error archiving notifications");
 }
-export async function sendTestNotification(type = "ticket_commented", locale = "fr") {
-  const response = await fetch(`${API_BASE_URL}/notifications/test`, {
-    method: "POST",
-    credentials: "include",
-    headers: {
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify({
-      type,
-      locale,
-    }),
-  });
-  return handleJsonResponse(response, "Error sending test notification");
-}
 export async function fetchNotificationPreferences() {
   const response = await fetch(`${API_BASE_URL}/notifications/preferences`, {
     method: "GET",

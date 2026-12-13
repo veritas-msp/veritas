@@ -184,7 +184,7 @@ async function callAnthropic({ apiKey, model, system, user, temperature = 0.3, m
     completionTokens: data?.usage?.output_tokens || 0,
   };
 }
-export async function completeAiJson(opts) {
+async function completeAiJson(opts) {
   const config = await getAiConfig();
   if (!config.configured) {
     const err = new Error("AI is not configured or is disabled (Admin → Integrations → AI)");
@@ -254,7 +254,6 @@ export async function completeAiJson(opts) {
     model: config.model,
   };
 }
-export { truncate };
 const TICKET_ENRICH_MODES = {
   enrich: {
     temperature: 0.35,

@@ -13,10 +13,10 @@ const MODULE_LIST_KEYS = {
   Switch: ["Switch"],
   BorneWifi: ["BorneWifi"],
 };
-export function getEquipmentListKeysForModule(moduleKey) {
+function getEquipmentListKeysForModule(moduleKey) {
   return MODULE_LIST_KEYS[moduleKey] || [moduleKey];
 }
-export function isSameEquipmentItem(item, reference, moduleKey) {
+function isSameEquipmentItem(item, reference, moduleKey) {
   if (!item || !reference) return false;
   if (moduleKey === "Internet") return isSameInternetEquipmentItem(item, reference);
   if (reference.id != null && item.id != null && String(item.id) === String(reference.id)) {
@@ -104,7 +104,7 @@ function buildDataPatch(formData, moduleKey) {
   });
   return patch;
 }
-export function patchEquipmentItem(item, formData, moduleKey) {
+function patchEquipmentItem(item, formData, moduleKey) {
   if (!item || !formData) return item;
   if (moduleKey === "Internet") return patchInternetEquipmentItem(item, formData);
   const dataPatch = buildDataPatch(formData, moduleKey);

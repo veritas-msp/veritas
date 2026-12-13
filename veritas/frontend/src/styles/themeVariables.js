@@ -555,7 +555,7 @@ const XP_DARK = {
   "--msp-border-strong": "#5a5a5a",
 };
 
-export const THEME_VARIABLES = {
+const THEME_VARIABLES = {
   classic: {
     light: CLASSIC_LIGHT,
     dark: CLASSIC_DARK,
@@ -589,7 +589,7 @@ export function normalizeSkin(skin) {
   return SKINS.includes(skin) ? skin : "classic";
 }
 
-export function resolveThemePalette(theme, skin = "classic") {
+function resolveThemePalette(theme, skin = "classic") {
   const mode = theme === "dark" ? "dark" : "light";
   const resolvedSkin = normalizeSkin(skin);
   return {

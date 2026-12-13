@@ -15,7 +15,7 @@ import {
   resolveAssignedSsidIds,
 } from "../components/EquipementPage/wifiApSsidUtils";
 
-export const FLEET_FAMILY_CANON = {
+const FLEET_FAMILY_CANON = {
   Ordinateurs: "computers",
   workstations: "computers",
   Internet: "internet",
@@ -41,7 +41,7 @@ export const FLEET_FAMILY_CANON = {
   toip: "toip",
 };
 
-export const FLEET_FAMILY_META = {
+const FLEET_FAMILY_META = {
   computers: { exportType: "Ordinateurs", icon: "mdi:laptop" },
   internet: { exportType: "Internet", icon: "mdi:web" },
   firewalls: { exportType: "Firewalls", icon: "mdi:shield-outline" },
@@ -102,10 +102,6 @@ const WARRANTY_FLEET_FAMILIES = new Set([
 
 export function familyShowsWarrantyStats(type) {
   return WARRANTY_FLEET_FAMILIES.has(canonicalizeFleetFamily(type));
-}
-
-export function getFleetFamilyExportType(type) {
-  return FLEET_FAMILY_META[canonicalizeFleetFamily(type)]?.exportType || String(type || "Servers");
 }
 
 function equipmentBags(item) {
@@ -304,7 +300,7 @@ function vaBucket(va) {
   return "10 kVA+";
 }
 
-export function buildCommonFamilyStats(items) {
+function buildCommonFamilyStats(items) {
   const list = Array.isArray(items) ? items : [];
   const total = list.length;
   const brandCounts = {};

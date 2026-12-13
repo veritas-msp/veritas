@@ -25,7 +25,7 @@ import {
   updateKbDocSettings,
 } from "../../api/knowledgeWorkspace";
 import ConfirmModal from "../Misc/ConfirmModal/ConfirmModal";
-import { KNOWLEDGE_ARTICLE_HTML_CONFIG } from "../KnowledgeBasePage/knowledgeEditorNodes";
+import { KNOWLEDGE_ARTICLE_HTML_CONFIG } from "./knowledgeEditorNodes";
 import KbEditor from "./KbEditor";
 import { KbCollabProvider } from "./kbCollabProvider";
 import {

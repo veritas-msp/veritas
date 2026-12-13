@@ -21,7 +21,7 @@ export async function fetchCheckmkSyncLogs(limit = 40) {
   return handleResponse(response);
 }
 
-export async function fetchCheckmkSyncRun(runId) {
+async function fetchCheckmkSyncRun(runId) {
   const response = await fetch(`${API_BASE_URL}/checkmk/sync-logs/${encodeURIComponent(runId)}`, {
     credentials: "include",
     headers: {

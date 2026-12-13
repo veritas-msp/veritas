@@ -29,8 +29,8 @@ import {
   assertCommunityContactsLimit,
 } from "./communityLimits.js";
 
-export const PORTAL_SIGNUP_PURPOSE = "portal_signup";
-export const PORTAL_SIGNUP_TTL = "7d";
+const PORTAL_SIGNUP_PURPOSE = "portal_signup";
+const PORTAL_SIGNUP_TTL = "7d";
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 /** Erreur métier avec un code lisible par l'interface et un statut HTTP. */
@@ -96,7 +96,7 @@ async function loadClient(clientId) {
 }
 
 /** Contacts de l'entreprise dont une adresse (principale ou secondaire) correspond. */
-export async function findClientContactByEmail(clientId, email) {
+async function findClientContactByEmail(clientId, email) {
   const linked = await sqlContactLinkedToClientAsync("c", 1);
   const { rows } = await pool.query(
     `SELECT c.id, c.nom, c.prenom, c.email, c.communications, c.statut, c.client_id

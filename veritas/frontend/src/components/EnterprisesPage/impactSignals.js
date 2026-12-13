@@ -4,12 +4,7 @@ import { getRmmAgentStatusKey } from "../EquipementPage/rmmMonitoringUtils";
 
 const AGENT_TYPES = new Set(["Servers", "Serveurs", "Ordinateurs"]);
 
-export function isCheckmkMapped(item) {
-  const mapping = item?.checkmkMapping || item?.source?.checkmkMapping;
-  return Boolean(mapping?.checkmk_host_name && mapping?.is_active !== false);
-}
-
-export function summaryLevel(summary) {
+function summaryLevel(summary) {
   if (!summary) return null;
   const crit = Number(summary.critServices) || 0;
   const warn = Number(summary.warnServices) || 0;
@@ -26,7 +21,7 @@ function pickLevel(alertLevel, fromSummary) {
   return "ok";
 }
 
-export function indexSupervisionAlerts(alerts) {
+function indexSupervisionAlerts(alerts) {
   const map = new Map();
   (Array.isArray(alerts) ? alerts : []).forEach((alert) => {
     const equipmentId = String(alert?.equipmentId || "").trim();
@@ -54,7 +49,7 @@ export function indexSupervisionAlerts(alerts) {
   return map;
 }
 
-export function agentStateFor(item) {
+function agentStateFor(item) {
   const type = item?.nodeType || item?.type || "";
   if (!AGENT_TYPES.has(type)) return null;
   const key = getRmmAgentStatusKey(item?.source || item);
@@ -62,7 +57,7 @@ export function agentStateFor(item) {
   return null;
 }
 
-export function backupsForItem(jobs, item) {
+function backupsForItem(jobs, item) {
   const keys = new Set(
     [
       item?.name,

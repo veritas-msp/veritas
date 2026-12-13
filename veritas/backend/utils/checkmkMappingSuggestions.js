@@ -12,10 +12,10 @@
  */
 
 const WEIGHTS = { ip: 40, name: 45, partial: 20, client: 30 };
-export const SUGGESTION_MIN_SCORE = 40;
-export const SUGGESTION_HIGH_SCORE = 70;
+const SUGGESTION_MIN_SCORE = 40;
+const SUGGESTION_HIGH_SCORE = 70;
 
-export function normalizeName(value) {
+function normalizeName(value) {
   return String(value || "")
     .normalize("NFD")
     .replace(/[̀-ͯ]/g, "")
@@ -57,7 +57,7 @@ function clientTokens(clientName) {
 }
 
 /** Score one host against one equipment. */
-export function scorePair(host, equipment) {
+function scorePair(host, equipment) {
   const reasons = [];
   let score = 0;
   const hostIp = normalizeIp(host.ip);
@@ -97,13 +97,13 @@ export function scorePair(host, equipment) {
  * Same threshold everywhere a suggestion is shown (bulk assistant and equipment card).
  * An IP alone is only trusted inside one client: private ranges repeat between clients.
  */
-export function isAcceptedPair(score, reasons, scopedToOneClient = false) {
+function isAcceptedPair(score, reasons, scopedToOneClient = false) {
   if (score < SUGGESTION_MIN_SCORE) return false;
   const ipOnly = reasons.length === 1 && reasons[0] === "ip";
   return scopedToOneClient || !ipOnly;
 }
 
-export function confidenceOf(score) {
+function confidenceOf(score) {
   return score >= SUGGESTION_HIGH_SCORE ? "high" : "medium";
 }
 

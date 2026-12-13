@@ -1,4 +1,4 @@
-export const CONTACT_COMMUNICATION_TYPES = [
+const CONTACT_COMMUNICATION_TYPES = [
   {
     id: "email",
     label: "E-mail",
@@ -217,25 +217,6 @@ export function buildContactApiPayload(fields) {
   if (is_primary != null) payload.is_primary = Boolean(is_primary);
   return payload;
 }
-export function primaryContactFromDraft(draft) {
-  const synced =
-    Array.isArray(draft?.communications) && draft.communications.length > 0
-      ? syncLegacyContactFields(enforcePrimaryCommunications(draft.communications))
-      : syncLegacyContactFields({
-          email: draft?.email,
-          telephone: draft?.telephone,
-        });
-  return {
-    id: draft?.id || null,
-    nom: String(draft?.nom || "").trim(),
-    prenom: String(draft?.prenom || "").trim(),
-    sexe: String(draft?.sexe || "").trim(),
-    email: synced.email || "",
-    telephone: synced.telephone || "",
-    poste: String(draft?.poste || "").trim(),
-    communications: synced.communications,
-  };
-}
 export function primaryContactToFormInitial(primary) {
   if (!primary?.nom?.trim()) return null;
   return {
@@ -262,25 +243,6 @@ export function serializeCommunicationsForCompare(entries) {
       sortOrder: entry.sortOrder,
     })),
   );
-}
-export function validateContactCommunications(entries) {
-  const list = Array.isArray(entries) ? entries : [];
-  for (const entry of list) {
-    const value = String(entry?.value ?? "").trim();
-    if (!value) {
-      if (entry?.type === "telephone") {
-        return "Enter the phone number you added or remove it.";
-      }
-      if (entry?.type === "email") {
-        return "Enter the email address you added or remove it.";
-      }
-      return "Enter the communication method you added or remove it.";
-    }
-    if (entry.type === "email" && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) {
-      return "L'adresse e-mail n'est pas valide";
-    }
-  }
-  return null;
 }
 export function hasIncompleteCommunications(entries) {
   const list = Array.isArray(entries) ? entries : [];

@@ -40,7 +40,7 @@ const BACKUP_SOFTWARE_ICONS = {
   HyperBackup: "hyperbackup.png",
   "Active Backup for Microsoft 365": "active-backup.png",
 };
-export function getEquipmentManufacturer(equipment) {
+function getEquipmentManufacturer(equipment) {
   return String(
     equipment?.manufacturer ||
       equipment?.rawData?.fabricant ||

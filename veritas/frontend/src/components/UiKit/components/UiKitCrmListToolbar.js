@@ -227,37 +227,3 @@ export default function UiKitCrmListToolbar({
     </div>
   );
 }
-
-export function CrmStatusChip({
-  active = false,
-  disabled = false,
-  icon,
-  label,
-  count,
-  onClick,
-  title,
-}) {
-  return (
-    <button
-      type="button"
-      className={`${layout.statusChip}${active ? ` ${layout.statusChipActive}` : ""}${
-        disabled ? ` ${layout.statusChipDisabled}` : ""
-      }`}
-      onClick={onClick}
-      disabled={disabled}
-      title={title}
-    >
-      {icon ? (
-        <span className={layout.statusChipIcon}>
-          <Icon icon={icon} aria-hidden />
-        </span>
-      ) : null}
-      {label ? <span className={layout.statusChipLabel}>{label}</span> : null}
-      {count != null ? <span className={layout.statusChipCount}>{count}</span> : null}
-    </button>
-  );
-}
-
-export function CrmStatusChipSeparator() {
-  return <span className={layout.statusChipSeparator} aria-hidden />;
-}

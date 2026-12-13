@@ -664,4 +664,4 @@ export async function attachInboundMailToSideConversation({
   return mapMessageRow(inserted.rows[0]);
 }
 
-export { extractSideConversationToken, parseAddressList, normalizeEmail, RECIPIENT_TYPES };
+export { RECIPIENT_TYPES };

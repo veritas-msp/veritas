@@ -126,7 +126,7 @@ const TICKET_COMMON_FIELDS = [
 ];
 
 /** @type {Record<string, InjectionFieldRow[]>} */
-export const INJECTION_FIELD_CATALOG = {
+const INJECTION_FIELD_CATALOG = {
   companies: [
     {
       id: "client_number",

@@ -1,4 +1,4 @@
-export const BUILTIN_TICKET_VIEW_IDS = {
+const BUILTIN_TICKET_VIEW_IDS = {
   MINE: "__builtin_mine__",
   NEW: "__builtin_new__",
   UNASSIGNED: "__builtin_unassigned__",
@@ -15,7 +15,7 @@ export const BUILTIN_TICKET_VIEW_IDS = {
 };
 
 /** Sentinel resolved to the authenticated user when evaluating view rules. */
-export const CURRENT_USER_ASSIGNEE_VALUE = "__current_user__";
+const CURRENT_USER_ASSIGNEE_VALUE = "__current_user__";
 
 const OPEN_STATUS = {
   field: "status",
@@ -23,17 +23,17 @@ const OPEN_STATUS = {
   value: "open",
 };
 
-export const BUILTIN_TICKET_VIEW_SECTION_IDS = {
+const BUILTIN_TICKET_VIEW_SECTION_IDS = {
   GENERAL: "general",
   MSP: "msp",
   HISTORY: "history",
 };
 
 /** Support-only MSP surveillance views (hidden on sales). */
-export const BUILTIN_TICKET_MSP_VIEW_IDS = new Set([BUILTIN_TICKET_VIEW_IDS.CRITICAL]);
+const BUILTIN_TICKET_MSP_VIEW_IDS = new Set([BUILTIN_TICKET_VIEW_IDS.CRITICAL]);
 
 /** Former MSP defaults kept for override / deep-link compatibility only. */
-export const BUILTIN_TICKET_RETIRED_VIEW_IDS = new Set([
+const BUILTIN_TICKET_RETIRED_VIEW_IDS = new Set([
   BUILTIN_TICKET_VIEW_IDS.SLA_OVERDUE,
   BUILTIN_TICKET_VIEW_IDS.TO_PLAN,
 ]);

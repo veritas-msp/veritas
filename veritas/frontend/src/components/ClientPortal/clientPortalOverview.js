@@ -86,17 +86,6 @@ export const PORTAL_CLOUD_CATALOG = [
     moduleKeys: ["NDD"],
   },
 ];
-function isModuleEnabled(flags, moduleKeys) {
-  if (!flags || typeof flags !== "object") return false;
-  return moduleKeys.some((key) => flags[key] === true);
-}
-function indexGroups(groups) {
-  const map = {};
-  (groups || []).forEach((group) => {
-    if (group?.type) map[group.type] = group.items || [];
-  });
-  return map;
-}
 function isComputerMonitored(computer) {
   return Boolean(
     computer?.monitored ||
@@ -122,65 +111,5 @@ export function computeWorkstationOverview(computers = [], mappedComputers = [])
     total,
     rmmManaged,
     monitored,
-  };
-}
-function buildWorkstationEntry(flags, stats) {
-  const subscribed = isModuleEnabled(flags, ["Ordinateurs", "Hardware"]) || stats.total > 0;
-  return {
-    ...stats,
-    subscribed,
-  };
-}
-function summarizeCloudItems(type, items) {
-  if (!items?.length) return null;
-  if (type === "o365") {
-    const licenseCount = items.reduce((sum, item) => sum + (item.licenses?.length || 0), 0);
-    if (licenseCount > 0)
-      return {
-        key: "licenseCount",
-        count: licenseCount,
-      };
-    const users = items.reduce((max, item) => Math.max(max, item.details?.userCount || 0), 0);
-    if (users > 0)
-      return {
-        key: "userCount",
-        count: users,
-      };
-    return {
-      key: "serviceCount",
-      count: items.length,
-    };
-  }
-  if (type === "antivirus" || type === "antispam") {
-    const products = items.map((item) => item.product || item.name).filter(Boolean);
-    if (products.length)
-      return {
-        key: "products",
-        products: products.slice(0, 2),
-      };
-    return {
-      key: "serviceCount",
-      count: items.length,
-    };
-  }
-  if (type === "save") {
-    const instances = items.filter((item) => item.details?.kind !== "saveJob").length;
-    const jobs = items.filter((item) => item.details?.kind === "saveJob").length;
-    return {
-      key: "backupSummary",
-      instances,
-      jobs,
-      count: items.length,
-    };
-  }
-  if (type === "ndd") {
-    return {
-      key: "serviceCount",
-      count: items.length,
-    };
-  }
-  return {
-    key: "serviceCount",
-    count: items.length,
   };
 }

@@ -110,7 +110,7 @@ function extractCharset(headers) {
   return normalizeCharset(match?.[1] || "utf-8");
 }
 
-export function decodeQuotedPrintableToBuffer(value) {
+function decodeQuotedPrintableToBuffer(value) {
   const softUnwrapped = String(value || "").replace(/=\n/g, "");
   const bytes = [];
   for (let i = 0; i < softUnwrapped.length; i += 1) {
@@ -281,7 +281,7 @@ function partFilename(headerMap, mimeType) {
   return decodeMimeWords(plainName);
 }
 
-export function normalizeCid(value) {
+function normalizeCid(value) {
   return String(value || "")
     .trim()
     .replace(/^<|>$/g, "")
@@ -338,7 +338,7 @@ function inferExtension(mimeType, filename) {
   return MIME_EXTENSION_MAP[mime] || "";
 }
 
-export function isAllowedMailAttachment(mimeType, filename) {
+function isAllowedMailAttachment(mimeType, filename) {
   if (isSkippedMime(mimeType)) return false;
   if (
     String(mimeType || "")
@@ -455,7 +455,7 @@ export function extractEmailContentFromRfc822(sourceValue) {
 }
 
 /** Splits an address header ("Jane <j@x.com>, \"Doe, J\" <d@x.com>") into name/address pairs. */
-export function parseAddressList(value) {
+function parseAddressList(value) {
   const parts = [];
   let current = "";
   let inQuotes = false;

@@ -1,5 +1,5 @@
-export const CAMPAIGNS_PAGE_CACHE_KEY = "campaigns_page_cache_v2";
-export const CAMPAIGNS_PAGE_CACHE_TTL_MS = 3 * 60 * 1000;
+const CAMPAIGNS_PAGE_CACHE_KEY = "campaigns_page_cache_v2";
+const CAMPAIGNS_PAGE_CACHE_TTL_MS = 3 * 60 * 1000;
 
 export function readCampaignsPageCache(ttlMs = CAMPAIGNS_PAGE_CACHE_TTL_MS) {
   try {

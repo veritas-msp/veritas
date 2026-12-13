@@ -6,7 +6,7 @@ import { isRmmAgentVersionAtLeast } from "../EquipementPage/rmmMonitoringUtils";
  *            → updated (agent reported success) | failed (agent reported an error)
  * upToDate / unknown (no package published for its platform) are the resting states.
  */
-export const UPDATE_STATE_ORDER = [
+const UPDATE_STATE_ORDER = [
   "failed",
   "installing",
   "queued",
@@ -17,16 +17,16 @@ export const UPDATE_STATE_ORDER = [
 ];
 
 /** Order received but no outcome after this long: shown as "no answer". */
-export const UPDATE_STALLED_MS = 30 * 60 * 1000;
+const UPDATE_STALLED_MS = 30 * 60 * 1000;
 /** A successful update stays highlighted this long. */
-export const UPDATE_RECENT_SUCCESS_MS = 24 * 60 * 60 * 1000;
+const UPDATE_RECENT_SUCCESS_MS = 24 * 60 * 60 * 1000;
 
 function time(value) {
   const ms = Date.parse(value || "");
   return Number.isFinite(ms) ? ms : null;
 }
 
-export function isAgentBehind(agent) {
+function isAgentBehind(agent) {
   const latest = agent?.latest_agent_version;
   if (!latest) return false;
   const current = agent?.agent_version;
@@ -35,14 +35,14 @@ export function isAgentBehind(agent) {
 }
 
 /** Live stages sent by agents ≥ 1.2.1 while they update themselves, in order. */
-export const UPDATE_PROGRESS_STAGES = ["downloading", "verifying", "installing", "restarting"];
+const UPDATE_PROGRESS_STAGES = ["downloading", "verifying", "installing", "restarting"];
 
 /**
  * Live stage reported by the agent for the current attempt (ignores leftovers older than
  * the request or the last outcome).
  * @returns {{stage: string, percent: number|null, at: string}|null}
  */
-export function getAgentUpdateProgress(agent, sinceIso = null) {
+function getAgentUpdateProgress(agent, sinceIso = null) {
   const progress = agent?.update_progress;
   if (!progress?.stage || !UPDATE_PROGRESS_STAGES.includes(progress.stage)) return null;
   const atMs = time(progress.at);

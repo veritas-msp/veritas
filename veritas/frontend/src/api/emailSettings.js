@@ -19,7 +19,7 @@ function jsonRequest(path, method, body) {
 }
 
 /** Modèles d'e-mails par défaut, thèmes et variables (source unique : le serveur). */
-export function fetchSystemNotificationCatalog() {
+function fetchSystemNotificationCatalog() {
   return jsonRequest("/notifications/system-catalog", "GET");
 }
 

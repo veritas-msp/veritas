@@ -18,7 +18,7 @@ import {
 } from "../../routes/integrations/unifi/utils.js";
 import { buildIntegrationAlert, reconcileIntegrationAlerts } from "./reconcile.js";
 
-export const UNIFI_PREFIX = "unifi:";
+const UNIFI_PREFIX = "unifi:";
 const SOURCE = "unifi";
 const EQUIPMENT_TABLES = [
   ["switch", "v_b_clients_m_switch"],
@@ -26,7 +26,7 @@ const EQUIPMENT_TABLES = [
   ["routeur", "v_b_clients_m_routeur"],
 ];
 
-export function normalizeMacKey(value) {
+function normalizeMacKey(value) {
   return String(value || "")
     .toLowerCase()
     .replace(/[^0-9a-f]/g, "");
@@ -147,7 +147,7 @@ async function devicesFor(target, keys) {
   return hostCache.get(target.hostId);
 }
 
-export async function listUnifiTargets() {
+async function listUnifiTargets() {
   if (!(await isUnifiIntegrationEnabled().catch(() => false))) return [];
   hostCache = new Map();
   const { rows } = await pool.query(
@@ -170,7 +170,7 @@ export async function listUnifiTargets() {
   }));
 }
 
-export async function reconcileUnifiTarget(target) {
+async function reconcileUnifiTarget(target) {
   const keys = await getUnifiApiKeys();
   const devices = await devicesFor(target, keys);
   // Pas de lecture possible (identifiants absents) : on ne touche à rien.

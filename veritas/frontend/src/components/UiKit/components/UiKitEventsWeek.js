@@ -40,7 +40,7 @@ function eventOverlapsLocalDay(event, dayStart) {
   return start < dayEnd && end > dayStart;
 }
 
-export function buildEventsWeekStrip(events, locale, weekOffset = 0) {
+function buildEventsWeekStrip(events, locale, weekOffset = 0) {
   const localeTag = getLocaleTag(locale);
   const list = Array.isArray(events) ? events : [];
   const today = startOfLocalDay();

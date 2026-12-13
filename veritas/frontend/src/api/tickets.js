@@ -581,34 +581,6 @@ export async function respondTicketValidationRequest(
   );
   return handleJsonResponse(response, "Error responding to validation request");
 }
-export async function fetchDeletedTickets(filters = {}) {
-  const query = buildQuery(filters);
-  const primary = await fetch(`${API_BASE_URL}/tickets/trash${query}`, {
-    method: "GET",
-    credentials: "include",
-    headers: {
-      "Content-Type": "application/json",
-    },
-  });
-  if (primary.ok) return handleJsonResponse(primary, "Error fetching trash");
-  if (primary.status !== 404) {
-    return handleJsonResponse(primary, "Error fetching trash");
-  }
-  const fallback = await fetch(
-    `${API_BASE_URL}/tickets${buildQuery({
-      ...filters,
-      deleted: true,
-    })}`,
-    {
-      method: "GET",
-      credentials: "include",
-      headers: {
-        "Content-Type": "application/json",
-      },
-    },
-  );
-  return handleJsonResponse(fallback, "Error fetching trash");
-}
 export async function addLinkedTicket(ticketId, linkedTicketId, relation = "related") {
   const response = await fetch(`${API_BASE_URL}/tickets/${ticketId}/links`, {
     method: "POST",
@@ -622,16 +594,6 @@ export async function addLinkedTicket(ticketId, linkedTicketId, relation = "rela
     }),
   });
   return handleJsonResponse(response, "Error adding linked ticket");
-}
-export async function removeLinkedTicket(ticketId, linkId) {
-  const response = await fetch(`${API_BASE_URL}/tickets/${ticketId}/links/${linkId}`, {
-    method: "DELETE",
-    credentials: "include",
-    headers: {
-      "Content-Type": "application/json",
-    },
-  });
-  return handleJsonResponse(response, "Error removing linked ticket");
 }
 export async function fetchTicketCategories(options = {}) {
   const response = await fetch(`${API_BASE_URL}/tickets/categories`, {
@@ -869,7 +831,7 @@ export async function fetchTicketViewCounts({
   );
   return handleJsonResponse(response, "Error counting ticket views");
 }
-export function buildTicketSearchPayload({
+function buildTicketSearchPayload({
   viewRules,
   viewMode = "active",
   status = "",

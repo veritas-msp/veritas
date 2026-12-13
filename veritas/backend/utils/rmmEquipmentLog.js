@@ -1,10 +1,10 @@
 import { readRmmInventoryMode } from "./rmmInventory.js";
-export function normalizeRmmAgentVersion(value) {
+function normalizeRmmAgentVersion(value) {
   if (value == null || value === "") return null;
   const normalized = String(value).trim();
   return normalized || null;
 }
-export function buildRmmAgentUpdateAction({ event = "update", previousVersion, newVersion } = {}) {
+function buildRmmAgentUpdateAction({ event = "update", previousVersion, newVersion } = {}) {
   const previous = normalizeRmmAgentVersion(previousVersion);
   const next = normalizeRmmAgentVersion(newVersion);
   if (event === "install") {

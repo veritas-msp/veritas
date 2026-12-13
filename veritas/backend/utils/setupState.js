@@ -44,7 +44,7 @@ export async function persistSetupCompletion() {
     [SETUP_COMPLETED_SETTING, new Date().toISOString()],
   );
 }
-export function clearSetupCompleteMarker() {
+function clearSetupCompleteMarker() {
   try {
     if (fs.existsSync(SETUP_COMPLETE_PATH)) {
       fs.unlinkSync(SETUP_COMPLETE_PATH);
@@ -87,7 +87,7 @@ export async function hasCoreSchema() {
     return false;
   }
 }
-export async function hasReferenceSchemaInstalled() {
+async function hasReferenceSchemaInstalled() {
   try {
     const result = await pool.query(
       "SELECT 1 FROM v_b_schema_migrations WHERE filename = $1 LIMIT 1",
@@ -226,7 +226,7 @@ export async function getSetupStatus() {
     accountsExist,
   };
 }
-export async function isInstallationInProgress() {
+async function isInstallationInProgress() {
   const { needsSetup } = await getSetupStatus();
   return needsSetup;
 }

@@ -2,7 +2,7 @@ import { computeSlaRemainingMs } from "./slaBusinessTime";
 import { DEFAULT_SLA_SETTINGS, normalizeSlaSettings } from "./slaSettingsUtils";
 import { getSlaSettingsForDisplay } from "./slaSettingsCache";
 
-export const DEFAULT_SLA_BY_PRIORITY = {
+const DEFAULT_SLA_BY_PRIORITY = {
   urgent: {
     firstResponseHours: 1,
     resolutionHours: 4,
@@ -165,7 +165,7 @@ function isNewTicketStatusForSla(status) {
   const key = normalizeTicketStatus(status);
   return key === "new" || key === "";
 }
-export function findFirstTakeoverAtFromHistory(statusHistory = []) {
+function findFirstTakeoverAtFromHistory(statusHistory = []) {
   const rows = Array.isArray(statusHistory) ? statusHistory : [];
   const match = rows
     .map((row) => ({
@@ -215,11 +215,7 @@ function slaLabelFallback(ticket) {
     phase,
   };
 }
-export function buildSlaInfoForTicketFromContrat({
-  clientContrat,
-  priority,
-  createdAt = new Date(),
-}) {
+function buildSlaInfoForTicketFromContrat({ clientContrat, priority, createdAt = new Date() }) {
   const hours = getSlaHoursForPriorityFromContrat(clientContrat, priority);
   if (!hours)
     return {
@@ -257,7 +253,7 @@ function resolveTakeoverAt(ticket, statusHistory) {
   const firstResponseAt = parseSlaInfo(ticket?.sla_info).firstResponseAt;
   return firstResponseAt || null;
 }
-export function buildTicketSlaDisplayInput(ticket, { clients, clientContrat, statusHistory } = {}) {
+function buildTicketSlaDisplayInput(ticket, { clients, clientContrat, statusHistory } = {}) {
   let resolvedContrat = clientContrat ?? ticket?.client_contrat ?? null;
   if (!resolvedContrat && ticket?.client_id && clients) {
     const client =
@@ -281,10 +277,7 @@ function isSlaInfoReadyForDisplay(sla, ticket) {
   }
   return Boolean(sla.firstResponseAt && sla.resolutionDueAt);
 }
-export function resolveTicketSlaInfoForDisplay(
-  ticket,
-  { clientContrat, statusHistory, clients } = {},
-) {
+function resolveTicketSlaInfoForDisplay(ticket, { clientContrat, statusHistory, clients } = {}) {
   const slaContext = buildTicketSlaDisplayInput(ticket, {
     clients,
     clientContrat,
@@ -330,7 +323,7 @@ export function resolveTicketSlaInfoForDisplay(
   }
   return sla;
 }
-export function normalizeSlaTone(tone, { label } = {}) {
+function normalizeSlaTone(tone, { label } = {}) {
   if (!label || label === "-") return "neutral";
   const value = String(tone || "").toLowerCase();
   if (value === "breach" || value === "breached") return "breach";
@@ -397,7 +390,7 @@ export function getTicketSlaSortValue(ticket, options = {}) {
   }
   return Number.POSITIVE_INFINITY;
 }
-export function computeSlaDisplay(ticket, now = Date.now(), slaSettingsInput) {
+function computeSlaDisplay(ticket, now = Date.now(), slaSettingsInput) {
   const sla = parseSlaInfo(ticket?.sla_info);
   if (!sla.enabled) {
     return (
@@ -495,21 +488,6 @@ export function computeSlaDisplay(ticket, now = Date.now(), slaSettingsInput) {
       remainingMs: null,
     }
   );
-}
-export function getSlaMeta(ticket, now = Date.now(), slaSettings) {
-  const view = computeSlaDisplay(ticket, now, slaSettings);
-  return {
-    label: view.label,
-    tone: view.tone,
-    status: view.status,
-    phase: view.phase,
-  };
-}
-export function formatClientSlaSummary(contrat) {
-  const sla = parseClientSla(contrat);
-  if (!sla.enabled) return "SLA not configured";
-  const normal = sla.byPriority.normal;
-  return `1st response ${normal.firstResponseHours}h · resolution ${normal.resolutionHours}h`;
 }
 export function formatClientSlaRows(contrat) {
   const sla = parseClientSla(contrat);

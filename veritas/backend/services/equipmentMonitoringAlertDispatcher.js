@@ -353,7 +353,7 @@ async function createCriterionAlertTicket({
   }
   return ticket;
 }
-export async function evaluateEquipmentCriteriaAlerts({
+async function evaluateEquipmentCriteriaAlerts({
   clientId,
   equipmentId,
   equipmentFamily,
@@ -670,4 +670,3 @@ export async function evaluateInventoryItem(
     source: item.source || "checkmk",
   });
 }
-export { evaluateEquipmentSupervisionCriteria };

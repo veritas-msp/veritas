@@ -3,7 +3,6 @@ import { ATTACHMENT_FORMATS_LABEL, assertTicketAttachmentFiles } from "./ticketA
 const TICKET_TYPE_KEYS = ["incident", "demande", "probleme", "changement"];
 const PRIORITY_KEYS = ["low", "normal", "high", "urgent"];
 const CHANNEL_KEYS = ["phone", "email", "web", "chat", "whatsapp"];
-const STATUS_KEYS = ["new", "open", "in_progress", "pending", "resolved", "closed"];
 const TICKET_TYPE_ICONS = {
   incident: "mdi:alert-circle-outline",
   demande: "mdi:hand-extended-outline",
@@ -1876,4 +1875,4 @@ export function getTicketCreateCopy(locale) {
     },
   };
 }
-export { ATTACHMENT_FORMATS_LABEL, STATUS_KEYS };
+export { ATTACHMENT_FORMATS_LABEL };

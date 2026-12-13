@@ -22,7 +22,7 @@ function formatDate(value, withTime = false) {
 }
 
 /** Valeur lisible d'un champ « simple » (une ligne libellé : valeur). */
-export function formatSimpleValue(field, value, copy) {
+function formatSimpleValue(field, value, copy) {
   const empty = copy.common.empty;
   switch (field.type) {
     case "client":

@@ -1,5 +1,5 @@
 import { REFERENCE_SCHEMA_MARKER } from "./schemaFromCsv.js";
-export const VERITAS_CORE_TABLES = [
+const VERITAS_CORE_TABLES = [
   {
     key: "users",
     table: "v_b_users",

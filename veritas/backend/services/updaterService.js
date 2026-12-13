@@ -7,7 +7,7 @@ import fs from "fs/promises";
 import path from "path";
 import crypto from "crypto";
 
-export const UPDATER_DIR = process.env.VERITAS_UPDATER_DIR || "/updater";
+const UPDATER_DIR = process.env.VERITAS_UPDATER_DIR || "/updater";
 /** The updater writes a heartbeat every ~2 s; past this it is considered down. */
 const HEARTBEAT_STALE_MS = 30_000;
 const LOG_TAIL_BYTES = 64 * 1024;
@@ -43,7 +43,7 @@ async function readLogTail() {
 }
 
 /** Compare "2.0.99" and "2.1.0" numerically; NaN parts count as 0. */
-export function compareVersions(a, b) {
+function compareVersions(a, b) {
   const pa = String(a || "")
     .split(".")
     .map((n) => Number.parseInt(n, 10) || 0);
@@ -61,7 +61,7 @@ export function compareVersions(a, b) {
  * Reads the PATCH_NOTES array of frontend/src/constants/patchNotes.js as data, without
  * running it: the object literal is turned into JSON (quoted keys, no trailing commas).
  */
-export function parsePatchNotesSource(source) {
+function parsePatchNotesSource(source) {
   const text = String(source || "");
   const start = text.indexOf("[", text.indexOf("PATCH_NOTES"));
   const end = text.lastIndexOf("]");
@@ -104,7 +104,7 @@ async function readUpcomingReleases(info) {
 }
 
 /** https://github.com/owner/repo from an https or ssh remote URL (credentials dropped). */
-export function toRepoWebUrl(originUrl) {
+function toRepoWebUrl(originUrl) {
   const raw = String(originUrl || "").trim();
   if (!raw) return null;
   const ssh = raw.match(/^git@([^:]+):(.+?)(?:\.git)?$/);

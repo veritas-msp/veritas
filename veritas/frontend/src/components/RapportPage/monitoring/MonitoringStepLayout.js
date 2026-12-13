@@ -174,28 +174,6 @@ export function MonitoringStepHeader({
     </div>
   );
 }
-export function MonitoringStepSyncButton({
-  onClick,
-  disabled = false,
-  loading = false,
-  label = "Synchronize",
-  loadingLabel = "Synchronizing...",
-  title,
-  icon = "mdi:sync",
-}) {
-  return (
-    <button
-      type="button"
-      className={styles.stepSyncButton}
-      onClick={onClick}
-      disabled={disabled || loading}
-      title={title || label}
-    >
-      <Icon icon={icon} width={16} height={16} className={loading ? styles.spinIcon : undefined} />
-      <span>{loading ? loadingLabel : label}</span>
-    </button>
-  );
-}
 export function MonitoringStepToolbarButton({
   onClick,
   disabled = false,

@@ -55,7 +55,7 @@ async function writeProfileMatrix(client, name, grantedSet) {
     params,
   );
 }
-export async function seedProfilePermissions(client, profileRow) {
+async function seedProfilePermissions(client, profileRow) {
   const name = profileRow?.name;
   if (!name) return;
   const { rows } = await client.query(

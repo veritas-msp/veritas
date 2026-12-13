@@ -39,9 +39,6 @@ function resolveModeFromSettings(settings, suspended, alertsEnabled) {
   }
   return alertsEnabled ? "active" : "disabled";
 }
-export function formatAlertStatusLabel(suspended, alertsEnabled, locale) {
-  return getAlertStatusLabel(locale, suspended, alertsEnabled);
-}
 export function useEquipmentAlertSettings(equipment) {
   const locale = useAppLocale();
   const alertCopy = useMemo(() => getEquipmentDetailCopy(locale).alertSettings, [locale]);

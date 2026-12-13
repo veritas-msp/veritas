@@ -72,10 +72,6 @@ export function parseSslTarget(raw, fallbackPort = 443) {
   };
 }
 
-function normalizeHost(raw) {
-  return parseSslTarget(raw).hostname;
-}
-
 export function checkSslCertificate(host, port = 443, timeoutMs = 12000) {
   const parsed = parseSslTarget(host, port);
   const hostname = parsed.hostname;
@@ -146,18 +142,7 @@ export function checkSslCertificate(host, port = 443, timeoutMs = 12000) {
     });
   });
 }
-export function getSslExpiryStatus(expiration, warnDays = 30) {
-  if (!expiration) return "unknown";
-  const expiry = new Date(expiration);
-  if (Number.isNaN(expiry.getTime())) return "unknown";
-  const now = new Date();
-  if (expiry < now) return "expired";
-  const warnDate = new Date(now);
-  warnDate.setDate(warnDate.getDate() + warnDays);
-  if (expiry <= warnDate) return "expiring_soon";
-  return "valid";
-}
-export const DEFAULT_SSL_CHECK_INTERVAL_HOURS = 24;
+const DEFAULT_SSL_CHECK_INTERVAL_HOURS = 24;
 export function resolveSslCheckIntervalHours(data) {
   const hours = Number(data?.checkIntervalHours);
   return Number.isFinite(hours) && hours > 0 ? hours : DEFAULT_SSL_CHECK_INTERVAL_HOURS;
@@ -169,5 +154,3 @@ export function isSslCheckStale(data) {
   const intervalMs = resolveSslCheckIntervalHours(data) * 3600000;
   return Date.now() - last.getTime() >= intervalMs;
 }
-
-export { normalizeHost };

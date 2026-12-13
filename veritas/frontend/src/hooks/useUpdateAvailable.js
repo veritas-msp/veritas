@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { getUpdaterStatus } from "../api/updater";
 
 /** Fired by the « Mise à jour » page whenever it reads a fresh updater state. */
-export const UPDATER_STATE_EVENT = "veritas:updater-state";
+const UPDATER_STATE_EVENT = "veritas:updater-state";
 const POLL_MS = 15 * 60 * 1000;
 
 export function publishUpdaterState(state) {

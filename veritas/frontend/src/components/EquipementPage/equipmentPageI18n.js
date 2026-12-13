@@ -1278,14 +1278,6 @@ const PAGE_COPY = {
   },
 };
 export const getEquipmentPageCopy = createLocaleGetter(PAGE_COPY);
-export function formatEquipmentDeviceCount(locale, count) {
-  const copy = getEquipmentPageCopy(locale);
-  const n = Number(count) || 0;
-  const template = n === 1 ? copy.mspHeader.deviceCountOne : copy.mspHeader.deviceCountMany;
-  return interpolate(template, {
-    count: String(n),
-  });
-}
 export function getEquipmentRemoteAccessLabel(locale, configured) {
   const actions = getEquipmentPageCopy(locale).actions;
   return configured ? actions.remoteAccess : actions.remoteAccessNotConfigured;

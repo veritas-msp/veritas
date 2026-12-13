@@ -154,7 +154,7 @@ for (const side of LOGIN_SIDES) {
 }
 
 const HEX_COLOR = /^#([0-9a-fA-F]{6})$/;
-export function isValidHexColor(value) {
+function isValidHexColor(value) {
   return HEX_COLOR.test(String(value || "").trim());
 }
 function normalizeHexColor(value, fallback = "") {
@@ -205,7 +205,7 @@ function normalizeAssetPath(value) {
   return trimmed;
 }
 /** Strip obvious script/handlers before storage; DOMPurify runs again on render. */
-export function sanitizeLoginHtmlForStorage(raw, maxLen = HTML_MAX_LEN) {
+function sanitizeLoginHtmlForStorage(raw, maxLen = HTML_MAX_LEN) {
   let html = String(raw ?? "");
   if (!html.trim()) return "";
   html = html

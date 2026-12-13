@@ -1,5 +1,5 @@
 const ALLOWED_LOCALES = ["fr", "en", "de", "it", "es"];
-export function normalizeNotificationLocale(locale, fallback = "en") {
+function normalizeNotificationLocale(locale, fallback = "en") {
   const code = String(locale || fallback)
     .trim()
     .toLowerCase()

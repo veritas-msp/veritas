@@ -1,5 +1,5 @@
 const DEFAULT_WEBSITE = "https://veritas-msp.com";
-export function getVeritasCommercialBaseUrl() {
+function getVeritasCommercialBaseUrl() {
   const raw = String(import.meta.env.REACT_APP_VERITAS_WEBSITE_URL || DEFAULT_WEBSITE).trim();
   return raw.replace(/\/+$/, "") || DEFAULT_WEBSITE;
 }

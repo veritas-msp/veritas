@@ -20,7 +20,7 @@ function isoWeekday(date) {
   return day === 0 ? 7 : day;
 }
 
-export function computeNextRun({
+function computeNextRun({
   frequency,
   weekday = 1,
   monthday = 1,

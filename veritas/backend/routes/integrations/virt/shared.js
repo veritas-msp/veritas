@@ -19,7 +19,7 @@ import { pool } from "../../../database/db.js";
 const FAMILY = "servers";
 
 /** Integration blocks a server row may carry; a row linked to one is never re-matched by name. */
-export const INTEGRATION_KEYS = ["proxmox", "hyperv", "aws", "azure"];
+const INTEGRATION_KEYS = ["proxmox", "hyperv", "aws", "azure"];
 
 export function integrationRef(row) {
   for (const key of INTEGRATION_KEYS) {
@@ -29,7 +29,7 @@ export function integrationRef(row) {
   return null;
 }
 
-export function slug(value, max = 60) {
+function slug(value, max = 60) {
   return (
     String(value || "")
       .trim()
@@ -41,13 +41,13 @@ export function slug(value, max = 60) {
 }
 
 /** Size in GiB as the server form stores it ("2", "31.5"): the table adds the unit. */
-export function toGiB(bytes) {
+function toGiB(bytes) {
   const n = Number(bytes);
   if (!Number.isFinite(n) || n <= 0) return null;
   return String(Math.round((n / 1024 ** 3) * 10) / 10);
 }
 
-export function formatAge(ms) {
+function formatAge(ms) {
   const hours = Math.round(ms / 3600_000);
   if (hours < 48) return `${hours} h`;
   return `${Math.round(hours / 24)} days`;
@@ -72,14 +72,14 @@ export function backupStatusOf({
   return now - lastMs > maxAgeHours * 3600_000 ? "stale" : "ok";
 }
 
-export const SPEC_FIELDS = ["ip", "type", "systeme", "processeur", "memoire", "stockage"];
+const SPEC_FIELDS = ["ip", "type", "systeme", "processeur", "memoire", "stockage"];
 
 /**
  * Value to keep for one field: what the operator typed wins. The integration writes a
  * field only when it is empty or still holds the value it wrote last time (recorded in
  * data.<provider>.filled).
  */
-export function mergeField(prev, key, next, block) {
+function mergeField(prev, key, next, block) {
   const current = prev[key];
   const filled = block?.filled || {};
   const empty = current === undefined || current === null || String(current).trim() === "";
@@ -437,17 +437,4 @@ export async function reconcileVirtAlerts(connection, desired) {
       })
     : 0;
   return { open: wanted.length, resolved };
-}
-
-export async function mapLimit(items, limit, fn) {
-  const results = new Array(items.length);
-  let index = 0;
-  async function worker() {
-    while (index < items.length) {
-      const i = index++;
-      results[i] = await fn(items[i], i);
-    }
-  }
-  await Promise.all(Array.from({ length: Math.min(limit, items.length) }, worker));
-  return results;
 }

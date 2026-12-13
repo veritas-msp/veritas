@@ -37,21 +37,3 @@ export const LEGACY_REPORT_TYPE_IDS = new Set([
   REPORT_TYPE_IDS.ACTIVITE_MENSUELLE,
   REPORT_TYPE_IDS.INVENTAIRE_PARC,
 ]);
-
-export function normalizeReportTypeId(rawType) {
-  const value = String(rawType || "")
-    .trim()
-    .toLowerCase();
-  if (!value) return REPORT_TYPE_IDS.SUPERVISION_ETAT;
-  if (value === "monitoring" || value.includes("monitoring")) {
-    return REPORT_TYPE_IDS.SUPERVISION_ETAT;
-  }
-  if (value === REPORT_TYPE_IDS.RAPPORT_PARC) return REPORT_TYPE_IDS.RAPPORT_PARC;
-  if (value.includes("intervention")) return REPORT_TYPE_IDS.INTERVENTION;
-  if (value.includes("recette")) return REPORT_TYPE_IDS.CAHIER_RECETTE;
-  if (value.includes("audit")) return REPORT_TYPE_IDS.AUDIT;
-  if (value.includes("supervision")) {
-    return REPORT_TYPE_IDS.SUPERVISION_ETAT;
-  }
-  return rawType;
-}

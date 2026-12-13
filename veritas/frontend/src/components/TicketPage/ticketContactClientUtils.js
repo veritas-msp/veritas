@@ -84,17 +84,3 @@ export function getContactSiteOptions(contact, clientId, clients = []) {
         name: getSiteDisplayName(site),
       }));
 }
-
-export function resolveSiteLabel(siteId, siteOptions = [], clients = [], clientId = null) {
-  const id = String(siteId || "").trim();
-  if (!id) return "";
-  const fromOptions = (Array.isArray(siteOptions) ? siteOptions : []).find(
-    (s) => String(s.id) === id,
-  );
-  if (fromOptions?.name) return fromOptions.name;
-  const client = (Array.isArray(clients) ? clients : []).find(
-    (c) => String(c.id) === String(clientId),
-  );
-  const match = normalizeClientSites(client?.sites).find((site) => String(getSiteId(site)) === id);
-  return match ? getSiteDisplayName(match) : "";
-}

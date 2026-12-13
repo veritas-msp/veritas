@@ -21,7 +21,6 @@ export const ALLOWED_REACTION_EMOJIS = [
   "😂",
   "🙏",
 ];
-export const QUICK_REACTION_EMOJIS = ["👍", "👀", "🔥", "🛡️", "🚨", "🐛"];
 const streamClients = new Set();
 let tableReady = false;
 export async function ensureTechNewsReactionsTable() {
@@ -110,7 +109,7 @@ export async function getReactionsForArticles(articleIds = [], currentUserId = n
     mine,
   };
 }
-export async function getArticleReactions(articleId, currentUserId = null) {
+async function getArticleReactions(articleId, currentUserId = null) {
   await ensureTechNewsReactionsTable();
   const id = String(articleId || "").trim();
   if (!id)
@@ -192,7 +191,7 @@ export function addReactionStreamClient(res) {
 export function removeReactionStreamClient(res) {
   streamClients.delete(res);
 }
-export function broadcastReactionUpdate(payload) {
+function broadcastReactionUpdate(payload) {
   const data = `data: ${JSON.stringify(payload)}\n\n`;
   for (const client of streamClients) {
     try {

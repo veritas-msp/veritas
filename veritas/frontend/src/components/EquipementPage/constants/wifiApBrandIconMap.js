@@ -18,11 +18,11 @@ const WIFI_AP_SPECIFIC_ICON_MAP = {
     icon: "mdi:wifi",
   },
 };
-export const WIFI_AP_BRAND_ICON_MAP = {
+const WIFI_AP_BRAND_ICON_MAP = {
   ...FIREWALL_BRAND_ICON_MAP,
   ...WIFI_AP_SPECIFIC_ICON_MAP,
 };
-export function getWifiApBrandIconDef(brandId) {
+function getWifiApBrandIconDef(brandId) {
   return WIFI_AP_BRAND_ICON_MAP[brandId] || getFirewallBrandIconDef(brandId) || null;
 }
 export default function WifiApBrandIcon({ brand, className }) {

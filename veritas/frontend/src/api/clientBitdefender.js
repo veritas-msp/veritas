@@ -42,36 +42,6 @@ export async function createClientBitdefenderTenant(clientId, payload) {
   }
   return res.json();
 }
-export async function updateClientBitdefenderTenant(clientId, tenantId, payload) {
-  const res = await fetch(`${BASE_URL}/${clientId}/${tenantId}`, {
-    method: "PUT",
-    headers: {
-      "Content-Type": "application/json",
-    },
-    credentials: "include",
-    body: JSON.stringify(payload),
-  });
-  if (!res.ok) {
-    const errorData = await res.json().catch(() => ({
-      error: "Unknown error",
-    }));
-    throw new Error(errorData.error || "Error updating tenant");
-  }
-  return res.json();
-}
-export async function deleteClientBitdefenderTenant(clientId, tenantId) {
-  const res = await fetch(`${BASE_URL}/${clientId}/${tenantId}`, {
-    method: "DELETE",
-    credentials: "include",
-  });
-  if (!res.ok) {
-    const errorData = await res.json().catch(() => ({
-      error: "Unknown error",
-    }));
-    throw new Error(errorData.error || "Error deleting tenant");
-  }
-  return res.json();
-}
 export async function testBitdefenderCredentials({ apiUrl, apiKey }) {
   const res = await fetch(`${BASE_URL}/test-credentials`, {
     method: "POST",
@@ -105,7 +75,7 @@ export async function testClientBitdefenderTenant(clientId, tenantId) {
   }
   return res.json();
 }
-export function buildBitdefenderQueryParams({ clientId, bitdefenderTenantId, mappingMode } = {}) {
+function buildBitdefenderQueryParams({ clientId, bitdefenderTenantId, mappingMode } = {}) {
   const params = new URLSearchParams();
   if (clientId) params.set("clientId", String(clientId));
   if (mappingMode === "dedicated" && bitdefenderTenantId) {

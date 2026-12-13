@@ -702,7 +702,7 @@ export const INTEGRATIONS_CATALOG = [
 ];
 // Les fiches entreprise ont besoin de tous les éditeurs (listes antivirus, antispam, DNS),
 // mais le catalogue admin ne montre qu'un ou deux connecteurs « bientôt » par section.
-export const CATALOG_COMING_SOON_SHOWCASE = new Set([
+const CATALOG_COMING_SOON_SHOWCASE = new Set([
   "zabbix",
   "prtg",
   "veeam",
@@ -723,9 +723,7 @@ export function isShownInAdminCatalog(integration) {
   if (integration.status !== COMING_SOON) return true;
   return CATALOG_COMING_SOON_SHOWCASE.has(integration.id);
 }
-export const AVAILABLE_INTEGRATIONS = INTEGRATIONS_CATALOG.filter(
-  (item) => item.status === AVAILABLE,
-);
+const AVAILABLE_INTEGRATIONS = INTEGRATIONS_CATALOG.filter((item) => item.status === AVAILABLE);
 export function settingsToMap(settingsList = []) {
   if (!Array.isArray(settingsList)) return settingsList || {};
   return settingsList.reduce(
@@ -757,28 +755,14 @@ export function getDnsIntegrations() {
 export function getIntegrationById(integrationId) {
   return INTEGRATIONS_CATALOG.find((item) => item.id === integrationId) || null;
 }
-export const COMMUNITY_FREE_INTEGRATION_IDS = new Set(["ai", "bitdefender", "mailinblack", "ovh"]);
-export function isIntegrationCommunityFree(integrationId) {
+const COMMUNITY_FREE_INTEGRATION_IDS = new Set(["ai", "bitdefender", "mailinblack", "ovh"]);
+function isIntegrationCommunityFree(integrationId) {
   return COMMUNITY_FREE_INTEGRATION_IDS.has(integrationId);
 }
 export function isIntegrationProLocked(integration, isCommunity) {
   if (!isCommunity || !integration) return false;
   if (integration.proOnly) return true;
   return !isIntegrationCommunityFree(integration.id);
-}
-export function integrationShowsProBadge(integration, isCommunity) {
-  if (!integration) return false;
-  if (integration.proOnly) return true;
-  return isIntegrationProLocked(integration, isCommunity);
-}
-export function getCategoryMeta(categoryId) {
-  return INTEGRATION_CATEGORIES.find((category) => category.id === categoryId);
-}
-export function groupIntegrationsByCategory(items = INTEGRATIONS_CATALOG) {
-  return INTEGRATION_CATEGORIES.map((category) => ({
-    ...category,
-    items: items.filter((item) => item.category === category.id),
-  })).filter((section) => section.items.length > 0);
 }
 export function integrationIconStyle(iconColor) {
   if (!iconColor) return undefined;

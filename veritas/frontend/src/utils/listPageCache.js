@@ -35,19 +35,6 @@ export function setListCache(key, data) {
   });
 }
 
-export function invalidateListCache(key) {
-  const ns = normalizeKey(key);
-  if (!ns) return;
-  entries.delete(ns);
-}
-
-export function patchListCache(key, patcher) {
-  const current = getListCache(key, { ttlMs: 0 });
-  if (current == null || typeof patcher !== "function") return;
-  const next = patcher(current);
-  if (next != null) setListCache(key, next);
-}
-
 export const LIST_CACHE_NS = {
   enterprises: "enterprises",
   contacts: "contacts",

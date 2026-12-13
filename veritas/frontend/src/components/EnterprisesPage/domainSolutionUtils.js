@@ -111,7 +111,7 @@ export function formatDomainSummary(domain) {
     meta: metaParts.join(" · "),
   };
 }
-export function isDomainConfigured(item) {
+function isDomainConfigured(item) {
   const normalized = normalizeDomainItem(item);
   return Boolean(normalized?.nom?.trim());
 }
@@ -162,9 +162,6 @@ export function listConfiguredDomains(client, domainItems = [], modulesData = nu
   }
   if (fromModules.length > 0) return uniqueConfiguredDomains(fromModules);
   return uniqueConfiguredDomains(fromItems);
-}
-export function isClientDomainsConfigured(client, domainItems = [], modulesData = null) {
-  return listConfiguredDomains(client, domainItems, modulesData).length > 0;
 }
 function domainMatches(a, b) {
   const aId = a?.id != null ? String(a.id) : "";

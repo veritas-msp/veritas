@@ -53,7 +53,7 @@ function downscalePhotoDataUrl(dataUrl) {
   });
 }
 
-export function FieldShell({ field, children, block = false }) {
+function FieldShell({ field, children, block = false }) {
   const full = field.width !== "half" || block;
   return (
     <div className={`${formStyles.field} ${full ? formStyles.formGridFull : ""}`.trim()}>

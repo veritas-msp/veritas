@@ -118,18 +118,6 @@ export const createUser = async ({
   }
   return await res.json();
 };
-export const updateUserRole = async (id, role) => {
-  const res = await fetch(`${BASE_URL}/${id}/role`, {
-    method: "PUT",
-    headers: jsonHeaders,
-    body: JSON.stringify({
-      role,
-    }),
-    credentials: "include",
-  });
-  if (!res.ok) throw new Error("Error updating role");
-  return await res.json();
-};
 export const resetPassword = async (id, newPassword) => {
   const res = await fetch(`${BASE_URL}/${id}/password`, {
     method: "PATCH",

@@ -236,12 +236,7 @@ function toLastBackupDate(lastCheck) {
   }
   return null;
 }
-export async function runSaveJobsSync({
-  clientId,
-  hostName = null,
-  site = null,
-  jobIds = null,
-} = {}) {
+async function runSaveJobsSync({ clientId, hostName = null, site = null, jobIds = null } = {}) {
   const columnsResult = await pool.query(
     `SELECT column_name FROM information_schema.columns
      WHERE table_schema = 'public' AND table_name = $1`,

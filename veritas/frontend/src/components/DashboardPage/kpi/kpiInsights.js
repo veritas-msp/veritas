@@ -9,7 +9,7 @@
 
 export const KPI_DOMAINS = ["support", "prestations", "cyber", "parc", "supervision", "reports"];
 
-export const LEVEL_ORDER = { critical: 0, warning: 1, info: 2, good: 3 };
+const LEVEL_ORDER = { critical: 0, warning: 1, info: 2, good: 3 };
 
 const n = (value) => {
   const v = Number(value);

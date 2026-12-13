@@ -6,7 +6,7 @@
  */
 import { decrypt, encrypt } from "../utils/encryption.js";
 
-export const COLLECTOR_SECRET_FIELDS = [
+const COLLECTOR_SECRET_FIELDS = [
   "password",
   "clientSecret",
   "serviceAccountJson",

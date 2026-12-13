@@ -9,7 +9,7 @@ const SHARED_OPTIONAL_KEYS = [
 ];
 const CUSTOM_FIELD_SKIP = new Set(["actif", "active", "is_active", "isActive", "name", "nom"]);
 
-export function uniqueColumnKeys(list) {
+function uniqueColumnKeys(list) {
   const seen = new Set();
   const out = [];
   for (const item of Array.isArray(list) ? list : []) {
@@ -105,7 +105,7 @@ function insertBeforeActions(order, key) {
 }
 
 /** La colonne Actions reste toujours visible, en dernière position. */
-export function pinActionsColumnLast(order, availableSet = null) {
+function pinActionsColumnLast(order, availableSet = null) {
   const keys = uniqueColumnKeys(order).filter((key) => key !== "mapping");
   const canPin = !availableSet || availableSet.has("mapping");
   if (!canPin) return keys;

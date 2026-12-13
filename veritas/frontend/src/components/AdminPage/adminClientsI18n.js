@@ -1,16 +1,4 @@
 import { createLocaleGetter, interpolate } from "../../i18n/translate";
-const BLOCKER_KEYS = [
-  "equipment_infra",
-  "equipment_cyber",
-  "campaigns",
-  "equipment_services",
-  "azure_tenant",
-  "contacts",
-  "tickets",
-  "events_upcoming",
-  "rmm_agents",
-  "client_files",
-];
 const CLIENTS_COPY = {
   fr: {
     bcp47: "fr-FR",
@@ -483,9 +471,4 @@ export function formatSelectedCount(locale, count) {
     count,
   });
 }
-export function formatLinkedElementsLabel(locale, total) {
-  const copy = getAdminClientsCopy(locale);
-  const label = total > 1 ? copy.linked.elements : copy.linked.element;
-  return `${total} ${label}`;
-}
-export { interpolate, BLOCKER_KEYS };
+export { interpolate };

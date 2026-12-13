@@ -193,7 +193,7 @@ router.post("/webhook", async (req, res) => {
 });
 
 /** Corps envoyé par le bouton « Tester » : reconnu et exclu du « dernier appel reçu ». */
-export const WEBHOOK_TEST_BODY = Object.freeze({
+const WEBHOOK_TEST_BODY = Object.freeze({
   host_name: "veritas-webhook-test",
   state: "OK",
   what: "TEST",

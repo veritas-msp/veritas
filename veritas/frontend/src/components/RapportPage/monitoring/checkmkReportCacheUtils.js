@@ -1,17 +1,3 @@
-export function parseCheckMKResponses(servicesResp, eventsResp, availabilityResp) {
-  const services = Array.isArray(servicesResp?.services) ? servicesResp.services : [];
-  const rawEvents = eventsResp?.events ?? eventsResp?.data?.events;
-  const events = Array.isArray(rawEvents) ? rawEvents : [];
-  const availability = availabilityResp?.availability ?? availabilityResp ?? null;
-  const eventsCount =
-    typeof eventsResp?.events_count === "number" ? eventsResp.events_count : events.length;
-  return {
-    services,
-    events,
-    availability,
-    eventsCount,
-  };
-}
 export function buildCheckMKCacheEntry(services, events, availability, period = null) {
   return {
     services,
@@ -198,19 +184,6 @@ export function getCheckMKCachedData(cache, item, equipmentKey) {
   if (equipmentKey != null && cache[String(equipmentKey)]) return cache[String(equipmentKey)];
   return null;
 }
-
-/** Number of CheckMK services monitored on the host, or null if not synced. */
-export function countCheckMKMonitoredServices(cached) {
-  if (!cached || typeof cached !== "object") return null;
-  if (!Array.isArray(cached.services)) return null;
-  return cached.services.length;
-}
-export function isCheckMKCacheValidForPeriod(cachedPeriod, reportStartDate, reportEndDate) {
-  if (!cachedPeriod) return false;
-  return (
-    cachedPeriod.reportStartDate === reportStartDate && cachedPeriod.reportEndDate === reportEndDate
-  );
-}
 export function buildCheckMKReportSnapshot(
   equipmentData,
   equipmentStatus,
@@ -280,7 +253,7 @@ function getCheckMKEventMessage(event) {
     event?.message || event?.plugin_output || event?.text || event?.output || "",
   ).trim();
 }
-export function isCheckMKNoiseEvent(event) {
+function isCheckMKNoiseEvent(event) {
   const service = getCheckMKEventServiceLabel(event);
   const message = getCheckMKEventMessage(event);
   const normalizedService = service.replace(/^\[+|\]+$/g, "").toLowerCase();
@@ -298,11 +271,11 @@ export function isCheckMKNoiseEvent(event) {
   }
   return false;
 }
-export function filterCheckMKNoiseEvents(events = []) {
+function filterCheckMKNoiseEvents(events = []) {
   if (!Array.isArray(events)) return [];
   return events.filter((event) => !isCheckMKNoiseEvent(event));
 }
-export function parseReportPeriodBounds(reportPeriod = {}) {
+function parseReportPeriodBounds(reportPeriod = {}) {
   const startRaw = reportPeriod?.start || reportPeriod?.startTime;
   const endRaw = reportPeriod?.end || reportPeriod?.endTime;
   if (!startRaw || !endRaw) return null;
@@ -350,17 +323,4 @@ export function deriveServicesFromPeriodEvents(events = []) {
     }
   });
   return Array.from(byService.values());
-}
-export function filterCheckMKDisplayData(preLoadedData, reportPeriod) {
-  if (!preLoadedData) return null;
-  const periodEvents = filterCheckMKEventsForReportPeriod(preLoadedData.events, reportPeriod);
-  const events = periodEvents.filter((event) => Number(event?.state) === 2);
-  const cachedServices = Array.isArray(preLoadedData.services) ? preLoadedData.services : [];
-  const services =
-    cachedServices.length > 0 ? cachedServices : deriveServicesFromPeriodEvents(periodEvents);
-  return {
-    ...preLoadedData,
-    events,
-    services,
-  };
 }

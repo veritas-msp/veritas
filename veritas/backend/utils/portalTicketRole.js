@@ -1,5 +1,3 @@
-export const PORTAL_TICKET_ROLES = ["user", "supervisor"];
-
 export function normalizePortalTicketRole(value) {
   return String(value || "")
     .trim()

@@ -5,7 +5,7 @@ import { useCommonCopy } from "../../hooks/useCommonCopy";
 import styles from "./TicketInsertLinkModal.module.css";
 import { CloseIcon } from "../Misc/Icons/AppIcons";
 
-export function normalizeHttpUrl(rawValue) {
+function normalizeHttpUrl(rawValue) {
   const raw = String(rawValue || "").trim();
   if (!raw) return "";
   const candidate = raw.replace(/[<>"']/g, "");

@@ -1,8 +1,8 @@
 import jwt from "jsonwebtoken";
 import { getJwtSecret } from "../middleware/auth.js";
-export const SESSION_MAX_AGE_MS = 24 * 60 * 60 * 1000;
-export const SESSION_JWT_EXPIRES_IN = "1d";
-export function cookieOptions(req) {
+const SESSION_MAX_AGE_MS = 24 * 60 * 60 * 1000;
+const SESSION_JWT_EXPIRES_IN = "1d";
+function cookieOptions(req) {
   const secure =
     req.protocol === "https" || req.headers["x-forwarded-proto"] === "https" || req.secure === true;
   return {

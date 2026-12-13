@@ -1,4 +1,4 @@
-export const RMM_METRICS_BYTES_PER_ROW = 72;
+const RMM_METRICS_BYTES_PER_ROW = 72;
 export const METRICS_FIELDS = [
   {
     key: "sampleIntervalMinutes",
@@ -28,7 +28,7 @@ export const METRICS_FIELDS = [
     icon: "mdi:calendar-clock",
   },
 ];
-export function countMetricSeriesPerAgentDay(collectors = {}, avgDisksPerAgent = 3) {
+function countMetricSeriesPerAgentDay(collectors = {}, avgDisksPerAgent = 3) {
   let count = 0;
   if (collectors.hardware !== false) {
     count += Math.max(1, Math.min(8, Math.round(Number(avgDisksPerAgent) || 3)));

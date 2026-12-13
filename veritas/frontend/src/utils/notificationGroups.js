@@ -1,4 +1,4 @@
-export function getStartOfToday() {
+function getStartOfToday() {
   const start = new Date();
   start.setHours(0, 0, 0, 0);
   return start;

@@ -1,4 +1,4 @@
-export const licenseNameMapping = {
+const licenseNameMapping = {
   SPB: "Microsoft 365 Business Premium",
   SPE_E3: "Microsoft 365 E3",
   SPE_E5: "Microsoft 365 E5",
@@ -79,18 +79,6 @@ export const getLicenseDisplayName = (licenseId) => {
     .join(" ");
   return formatted;
 };
-export const priorityLevelLabelMap = {
-  3: "High",
-  2: "Medium",
-  1: "Low",
-  0: "Unclassified",
-};
-export const priorityColorMap = {
-  High: "#ef4444",
-  Medium: "#f59e0b",
-  Low: "#6b7280",
-  Unclassified: "#9ca3af",
-};
 export const computePriorityLevel = (rec) => {
   const rank = typeof rec?.rank === "number" ? rec.rank : null;
   const maxScore = typeof rec?.maxScore === "number" ? rec.maxScore : 0;
@@ -106,14 +94,4 @@ export const computePriorityLevel = (rec) => {
   if (maxScore >= 8) return 2;
   if (maxScore > 0) return 1;
   return 0;
-};
-export const getPriorityLabelFromLevel = (level) => {
-  return priorityLevelLabelMap[level] || "Unclassified";
-};
-export const getPriorityColorValue = (label) => {
-  return priorityColorMap[label] || priorityColorMap["Unclassified"];
-};
-export const getPriorityLabel = (rec) => {
-  if (rec?.priorityLabel) return rec.priorityLabel;
-  return getPriorityLabelFromLevel(computePriorityLevel(rec));
 };

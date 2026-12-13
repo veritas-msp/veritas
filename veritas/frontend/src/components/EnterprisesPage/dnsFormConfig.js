@@ -3,7 +3,7 @@ import {
   getIntegrationById,
   isIntegrationConfigured,
 } from "../AdminPage/integrationsCatalog";
-export const DNS_MANUAL_PROVIDER = {
+const DNS_MANUAL_PROVIDER = {
   id: "manual",
   integrationId: null,
   label: "Autre registrar",
@@ -13,7 +13,7 @@ export const DNS_MANUAL_PROVIDER = {
   isManual: true,
   supportsGlobal: false,
 };
-export function catalogIntegrationToDnsProvider(integration) {
+function catalogIntegrationToDnsProvider(integration) {
   return {
     id: integration.id,
     integrationId: integration.id,
@@ -58,50 +58,4 @@ export function inferProviderIdFromDomain(domain) {
       registrar.includes(integration.id) || registrar.includes(integration.name.toLowerCase()),
   );
   return match?.id || null;
-}
-export function buildDnsNavSections({
-  selectedProviderId,
-  globalConfigured = false,
-  showProviderGuide = false,
-}) {
-  const sections = [
-    {
-      id: "overview",
-      label: "Solution saved",
-      description: "Pour ce client",
-      icon: "mdi:view-list-outline",
-    },
-    {
-      id: "provider",
-      label: "Configurable solution",
-      description: "Fournisseurs",
-      icon: "mdi:web",
-    },
-  ];
-  const provider = getDnsProvider(selectedProviderId);
-  if (selectedProviderId === "ovh" && provider?.supportsGlobal && globalConfigured) {
-    sections.push({
-      id: "import",
-      label: "Import from OVH",
-      description: "Select the domains to attach",
-      icon: "mdi:cloud-download-outline",
-    });
-  }
-  if (showProviderGuide && selectedProviderId === "ovh") {
-    sections.push({
-      id: "guide",
-      label: "Guide",
-      description: "Get API keys",
-      icon: "mdi:book-open-outline",
-    });
-  }
-  if (selectedProviderId === "manual") {
-    sections.push({
-      id: "manual",
-      label: "Saisie manuelle",
-      description: "Domain name and expiration",
-      icon: "mdi:form-textbox",
-    });
-  }
-  return sections;
 }

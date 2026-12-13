@@ -240,26 +240,6 @@ export const COLLECTOR_PROVIDER_PRESETS = [
     },
   },
 ];
-export const COLLECTOR_FORM_SECTIONS = [
-  {
-    id: "provider",
-    label: "Mailbox type",
-    description: "Choose your email provider",
-    icon: "mdi:email-multiple-outline",
-  },
-  {
-    id: "connection",
-    label: "Connection",
-    description: "Credentials and server",
-    icon: "mdi:server-network",
-  },
-  {
-    id: "ingestion",
-    label: "Ingestion",
-    description: "Folders and frequency",
-    icon: "mdi:inbox-arrow-down-outline",
-  },
-];
 export function findCollectorProviderPreset(collector = {}) {
   const type = collectorType(collector);
   if (type !== "imap") {
@@ -286,7 +266,7 @@ export function findCollectorProviderPreset(collector = {}) {
   );
   return fuzzy || imapPresets[0];
 }
-export function normalizeCollectorStats(stats) {
+function normalizeCollectorStats(stats) {
   return {
     collected: Math.max(0, Number(stats?.collected) || 0),
     validated: Math.max(0, Number(stats?.validated) || 0),
@@ -295,7 +275,7 @@ export function normalizeCollectorStats(stats) {
 }
 const COLLECTOR_VERIFICATION_STATS_REGEX =
   /(\d+) mail\(s\) inspecté\(s\), (\d+) rattaché\(s\), (\d+) ignoré\(s\)/;
-export function parseCollectorStatsFromLogs(logs = []) {
+function parseCollectorStatsFromLogs(logs = []) {
   let collected = 0;
   let validated = 0;
   let ignored = 0;

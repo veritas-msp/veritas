@@ -1,14 +1,14 @@
 const DEFAULT_MAX_BAYS = 4;
 export const ABSOLUTE_MAX_BAYS = 24;
 export const MIN_DISK_BAYS = DEFAULT_MAX_BAYS;
-export function parseDiskCount(value) {
+function parseDiskCount(value) {
   const parsed = parseInt(String(value ?? "").replace(/[^0-9]/g, ""), 10);
   return Number.isFinite(parsed) && parsed >= 0 ? parsed : 0;
 }
 export function sanitizeDiskCapacity(value) {
   return String(value ?? "").replace(/[^0-9]/g, "");
 }
-export function normalizeDiskVolumes(disques, activeCount, maxBays) {
+function normalizeDiskVolumes(disques, activeCount, maxBays) {
   const safeActive = Math.max(0, Math.min(activeCount, maxBays));
   const source = Array.isArray(disques) ? disques : [];
   return Array.from(

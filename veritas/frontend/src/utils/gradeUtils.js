@@ -16,7 +16,7 @@ export const letterToColor = (letter) => {
   if (letter === "E") return "#ef4444";
   return "#ef4444";
 };
-export const letterToLabel = (letter) => {
+const letterToLabel = (letter) => {
   if (!letter) return "N/A";
   switch (letter) {
     case "A":
@@ -64,5 +64,3 @@ export const percentageToLetter = (value, higherIsBetter = true) => {
   const normalized = higherIsBetter ? clamped : 100 - clamped;
   return scoreToLetter(normalized);
 };
-export const percentageToColor = (value, higherIsBetter = true) =>
-  letterToColor(percentageToLetter(value, higherIsBetter));
