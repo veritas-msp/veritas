@@ -1,6 +1,6 @@
-/* Fenêtre « Suivi » : un peu plus large que la pause, le journal peut être long. */
+/* Fenêtre « Suivi » : infos et note à gauche, journal à droite. */
 .shell {
-  width: min(660px, calc(100% - 2rem));
+  width: min(1100px, calc(100% - 2rem));
 }
 
 .content {

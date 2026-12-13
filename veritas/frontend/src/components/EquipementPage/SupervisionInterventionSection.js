@@ -88,6 +88,8 @@ export default function SupervisionInterventionSection({
   autoFocusNote = false,
   /** Lecture seule : ni reprise, ni attente, ni note. */
   readOnly = false,
+  /** Deux colonnes (fenêtre « Suivi ») : infos et note à gauche, journal à droite. */
+  columns = false,
   onChanged,
 }) {
   const w = copy.intervention || {};
@@ -203,7 +205,7 @@ export default function SupervisionInterventionSection({
     </button>
   );
 
-  return (
+  const info = (
     <>
       <section className={`${styles.section} ${styles.statusBar}`}>
         <div className={styles.statusMain}>
@@ -360,70 +362,88 @@ export default function SupervisionInterventionSection({
           </form>
         </section>
       ) : null}
+    </>
+  );
 
-      <section className={styles.section}>
-        <div className={styles.sectionHead}>
-          <h3>{w.journal}</h3>
-          {entries.length ? (
-            <span className={styles.muted}>
-              {interpolate(w.entryCount || "{count}", { count: String(entries.length) })}
-            </span>
-          ) : null}
-        </div>
-        {groups.length ? (
-          <div className={styles.journal}>
-            {groups.map((group) => (
-              <div key={group.key} className={styles.dayGroup}>
-                <p className={styles.dayLabel}>{group.label}</p>
-                <ol className={styles.timeline}>
-                  {group.entries.map((entry) =>
-                    entry.kind === "system" ? (
-                      <li key={entry.id} className={styles.eventRow}>
-                        <span className={styles.eventIcon} aria-hidden>
-                          <Icon icon={systemIcon(entry.body)} />
-                        </span>
-                        <span className={styles.eventText}>
-                          {entry.body}
-                          {entry.authorName ? (
-                            <span className={styles.eventBy}> · {entry.authorName}</span>
+  const journal = (
+    <section className={styles.section}>
+      <div className={styles.sectionHead}>
+        <h3>{w.journal}</h3>
+        {entries.length ? (
+          <span className={styles.muted}>
+            {interpolate(w.entryCount || "{count}", { count: String(entries.length) })}
+          </span>
+        ) : null}
+      </div>
+      {groups.length ? (
+        <div className={styles.journal}>
+          {groups.map((group) => (
+            <div key={group.key} className={styles.dayGroup}>
+              <p className={styles.dayLabel}>{group.label}</p>
+              <ol className={styles.timeline}>
+                {group.entries.map((entry) =>
+                  entry.kind === "system" ? (
+                    <li key={entry.id} className={styles.eventRow}>
+                      <span className={styles.eventIcon} aria-hidden>
+                        <Icon icon={systemIcon(entry.body)} />
+                      </span>
+                      <span className={styles.eventText}>
+                        {entry.body}
+                        {entry.authorName ? (
+                          <span className={styles.eventBy}> · {entry.authorName}</span>
+                        ) : null}
+                      </span>
+                      <time className={styles.eventTime}>
+                        {formatTime(entry.createdAt, localeTag)}
+                      </time>
+                    </li>
+                  ) : (
+                    <li key={entry.id} className={styles.noteRow}>
+                      <span className={styles.avatar} aria-hidden>
+                        {initials(entry.authorName || "?")}
+                      </span>
+                      <div className={styles.noteCard}>
+                        <div className={styles.noteHead}>
+                          <strong>{entry.authorName}</strong>
+                          <time>{formatTime(entry.createdAt, localeTag)}</time>
+                          {entry.minutes ? (
+                            <span className={styles.minutesBadge}>
+                              <Icon icon="mdi:clock-outline" aria-hidden />
+                              {formatMinutes(entry.minutes)}
+                            </span>
                           ) : null}
-                        </span>
-                        <time className={styles.eventTime}>
-                          {formatTime(entry.createdAt, localeTag)}
-                        </time>
-                      </li>
-                    ) : (
-                      <li key={entry.id} className={styles.noteRow}>
-                        <span className={styles.avatar} aria-hidden>
-                          {initials(entry.authorName || "?")}
-                        </span>
-                        <div className={styles.noteCard}>
-                          <div className={styles.noteHead}>
-                            <strong>{entry.authorName}</strong>
-                            <time>{formatTime(entry.createdAt, localeTag)}</time>
-                            {entry.minutes ? (
-                              <span className={styles.minutesBadge}>
-                                <Icon icon="mdi:clock-outline" aria-hidden />
-                                {formatMinutes(entry.minutes)}
-                              </span>
-                            ) : null}
-                          </div>
-                          {entry.body ? <p>{entry.body}</p> : null}
                         </div>
-                      </li>
-                    ),
-                  )}
-                </ol>
-              </div>
-            ))}
-          </div>
-        ) : (
-          <p className={styles.journalEmpty}>
-            <Icon icon="mdi:notebook-outline" aria-hidden />
-            {w.journalEmpty}
-          </p>
-        )}
-      </section>
+                        {entry.body ? <p>{entry.body}</p> : null}
+                      </div>
+                    </li>
+                  ),
+                )}
+              </ol>
+            </div>
+          ))}
+        </div>
+      ) : (
+        <p className={styles.journalEmpty}>
+          <Icon icon="mdi:notebook-outline" aria-hidden />
+          {w.journalEmpty}
+        </p>
+      )}
+    </section>
+  );
+
+  if (columns) {
+    return (
+      <div className={styles.columns}>
+        <div className={styles.columnInfo}>{info}</div>
+        <div className={styles.columnJournal}>{journal}</div>
+      </div>
+    );
+  }
+
+  return (
+    <>
+      {info}
+      {journal}
     </>
   );
 }

@@ -5,6 +5,14 @@
  */
 export const PATCH_NOTES = [
   {
+    version: "2.1.25",
+    date: "2026-12-13",
+    highlights: [
+      "Centre de supervision → fenêtre Suivi sur deux colonnes : infos et note à gauche, journal à droite (chaque colonne défile seule).",
+      "File des alertes : toutes les lignes ont la même hauteur, qu’elles aient un message de supervision ou non.",
+    ],
+  },
+  {
     version: "2.1.24",
     date: "2026-12-13",
     highlights: [

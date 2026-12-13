@@ -84,6 +84,7 @@ export default function SupervisionFollowModal({
               refreshKey={refreshKey}
               autoFocusNote={!readOnly}
               readOnly={readOnly}
+              columns
               onChanged={onChanged}
             />
           </div>
