@@ -5,7 +5,7 @@ import { toast } from "react-toastify";
 import { useAuthContext } from "../../../contexts/AuthContext";
 import { useAppLocale } from "../../../hooks/useAppGeneralSettings";
 import { stopUserImpersonation } from "../../../api/platform/users";
-import { getAdminUsersCopy } from "../../AdminPage/adminUsersI18n";
+import { getAdminUsersCopy } from "../../AdminPage/users/adminUsersI18n";
 import styles from "./AgentImpersonationBanner.module.css";
 
 const BANNER_HEIGHT_PX = 40;

@@ -21,7 +21,7 @@ import { useAppLocale } from "../../hooks/useAppGeneralSettings";
 import { interpolate } from "../../i18n/translate";
 import SmartTooltip from "../SmartTooltip";
 import EquipmentBrandIcon from "../EquipmentPage/constants/EquipmentBrandIcon";
-import { getOsIconName, repairOsLabel } from "../EquipmentPage/osIconUtils";
+import { getOsIconName, repairOsLabel } from "../EquipmentPage/form/osIconUtils";
 import { getClientPortalCopy } from "./clientPortalI18n";
 import {
   formatPortalFieldDisplay,

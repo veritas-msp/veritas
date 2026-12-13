@@ -3,7 +3,7 @@ import {
   canRequestAgentUpdate,
   getAgentUpdateState,
   summarizeUpdateStates,
-} from "../rmmAgentUpdateState";
+} from "../rmm/rmmAgentUpdateState";
 
 const NOW = Date.parse("2026-12-01T10:00:00Z");
 const ago = (minutes: number) => new Date(NOW - minutes * 60000).toISOString();

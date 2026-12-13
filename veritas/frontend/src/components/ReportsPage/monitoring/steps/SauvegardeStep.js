@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Icon } from "@iconify/react";
 import { getIconPath } from "../../../../utils/assetHelper";
-import BackupConfigModal from "../../../EnterprisesPage/BackupConfigModal";
+import BackupConfigModal from "../../../EnterprisesPage/solutions/BackupConfigModal";
 import equipmentStyles from "../../../EquipmentPage/EquipmentPage.module.css";
 import styles from "../RapportMonitoringBuilder.module.css";
 import {
@@ -15,7 +15,7 @@ import {
   formatServeurLieLabel,
   pickBackupJobType,
   pickBackupJobDestination,
-} from "../../../EnterprisesPage/backupJobUtils";
+} from "../../../EnterprisesPage/solutions/backupJobUtils";
 import {
   getBackupJobStatus,
   getBackupJobStatusLabel,

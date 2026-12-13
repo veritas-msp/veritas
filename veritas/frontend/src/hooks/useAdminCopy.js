@@ -2,11 +2,11 @@ import { useMemo } from "react";
 import { getAdminCommonCopy } from "../components/AdminPage/adminCommonI18n";
 import { getAdminPageCopy } from "../components/AdminPage/adminPagesI18n";
 import { getAdminModalCopy } from "../components/AdminPage/adminModalsI18n";
-import { getAdminUsersCopy } from "../components/AdminPage/adminUsersI18n";
-import { getAdminClientsCopy } from "../components/AdminPage/adminClientsI18n";
-import { getAdminClientPortalCopy } from "../components/AdminPage/adminClientPortalI18n";
-import { getAdminSupportCreditsCopy } from "../components/AdminPage/adminSupportCreditsI18n";
-import { getAdminSupportSettingsCopy } from "../components/AdminPage/adminSupportSettingsI18n";
+import { getAdminUsersCopy } from "../components/AdminPage/users/adminUsersI18n";
+import { getAdminClientsCopy } from "../components/AdminPage/clients/adminClientsI18n";
+import { getAdminClientPortalCopy } from "../components/AdminPage/clients/adminClientPortalI18n";
+import { getAdminSupportCreditsCopy } from "../components/AdminPage/tickets/adminSupportCreditsI18n";
+import { getAdminSupportSettingsCopy } from "../components/AdminPage/tickets/adminSupportSettingsI18n";
 import { useAppLocale } from "./useAppGeneralSettings";
 export function useAdminCommonCopy() {
   const locale = useAppLocale();

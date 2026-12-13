@@ -9,17 +9,17 @@ import {
   syncAndPersistAntivirusSolution,
   normalizeAntivirusItem,
   formatAntivirusSolutionLabel,
-} from "../../EnterprisesPage/antivirusSolutionUtils";
+} from "../../EnterprisesPage/solutions/antivirusSolutionUtils";
 import {
   syncAndPersistAntispamSolution,
   normalizeAntispamItem,
   formatAntispamSolutionLabel,
-} from "../../EnterprisesPage/antispamSolutionUtils";
+} from "../../EnterprisesPage/solutions/antispamSolutionUtils";
 import {
   isOvhManagedDomain,
   normalizeDomainItem,
   refreshSingleMonitoredDomainFromOvh,
-} from "../../EnterprisesPage/domainSolutionUtils";
+} from "../../EnterprisesPage/solutions/domainSolutionUtils";
 
 function fill(template, vars = {}) {
   return String(template || "").replace(/\{(\w+)\}/g, (_, key) =>

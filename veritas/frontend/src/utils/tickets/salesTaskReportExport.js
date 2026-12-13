@@ -1,4 +1,4 @@
-import { getTaskCreditBalance } from "../../components/TicketPage/SalesCreditDebitFields";
+import { getTaskCreditBalance } from "../../components/TicketPage/sales/SalesCreditDebitFields";
 import { getEquipmentPickerLabel } from "../../components/TicketPage/ticketEquipmentUtils";
 import { computeSalesTaskStats } from "./salesTicketUtils";
 

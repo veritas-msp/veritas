@@ -1,4 +1,4 @@
-import { getTransporter, isSmtpConfigured, veritasTemplate } from "../../routes/utils/mailer.js";
+import { getTransporter, isSmtpConfigured, veritasTemplate } from "../../routes/mail/mailer.js";
 import { getSettingsMap } from "../platform/settingsHelper.js";
 import { getEmailAppearance } from "./emailAppearance.js";
 

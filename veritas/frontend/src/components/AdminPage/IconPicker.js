@@ -2,8 +2,8 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Icon } from "@iconify/react";
 import styles from "./IconPicker.module.css";
-import { EQUIPMENT_FAMILY_ICON_CHOICES } from "./equipmentFamilyIconChoices";
-import { SALES_FORM_ICON_CHOICES } from "./salesFormIconChoices";
+import { EQUIPMENT_FAMILY_ICON_CHOICES } from "./equipment/equipmentFamilyIconChoices";
+import { SALES_FORM_ICON_CHOICES } from "./tickets/salesFormIconChoices";
 export { EQUIPMENT_FAMILY_ICON_CHOICES, SALES_FORM_ICON_CHOICES };
 export const CONTRACT_MODULE_ICON_CHOICES = [
   "mdi:headset",

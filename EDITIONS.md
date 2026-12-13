@@ -75,7 +75,7 @@
 | **Support tickets** | **Unlimited** | Unlimited |
 | **Windows RMM agents** (`v_b_rmm_agents`, active) | **25 max** | Per plan |
 
-**"MSP agent" definition:** any internal user of the provider (admin, supervisor, technician), excluding contacts with client portal access. Aligned with the existing backend count in `routes/utils/stats.js`.
+**"MSP agent" definition:** any internal user of the provider (admin, supervisor, technician), excluding contacts with client portal access. Aligned with the existing backend count in `routes/reporting/stats.js`.
 
 **Behavior at limit:** HTTP `403` on create or reactivation beyond the cap, with a dedicated error code:
 
@@ -257,7 +257,7 @@ Expected behavior:
 - [x] `utils/platform/communityLimits.js`: MSP, portal, company, contact, RMM quotas + `COMMUNITY_*` codes
 - [x] `utils/tickets/ticketEditionGuard.js`: exclude professional services / deployment tickets
 - [x] Limit routes: `users`, `clients`, `contacts`, `rmm` (create / reactivate)
-- [x] SLA disabled: no `buildSlaInfoForTicket` in Community (`routes/utils/tickets.js`)
+- [x] SLA disabled: no `buildSlaInfoForTicket` in Community (`routes/tickets/tickets.js`)
 - [x] `GET /api/stats/home-kpis` → `403` in Community; lightweight `home-dashboard` (§2.6)
 - [x] Frontend sidebar / admin: `config/edition.js`, `useVeritasEdition`, `AdminPanel`, `AdminTickets`
 - [x] Community home: essential KPIs + quick links to Companies / Contacts / Support

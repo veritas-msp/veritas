@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, lazy, Suspense } from "react";
 import { Icon } from "@iconify/react";
 import styles from "./RapportMonitoringBuilder.module.css";
-import shellStyles from "../RapportBuilderPlaceholder.module.css";
+import shellStyles from "../ReportBuilderPlaceholder.module.css";
 import CheckMKMonitoringModal from "./CheckMKMonitoringModal";
 import EquipmentTicketsModal from "./EquipmentTicketsModal";
 import InternetStep from "./steps/InternetStep";

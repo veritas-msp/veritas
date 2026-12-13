@@ -13,7 +13,7 @@ import SalesFormFieldsRenderer, {
   buildDynamicFieldLines,
   filterVisibleFields,
   validateDynamicFields,
-} from "./SalesFormFieldsRenderer";
+} from "./sales/SalesFormFieldsRenderer";
 import styles from "./PublicSupportFormPage.module.css";
 
 function getCopy(locale) {

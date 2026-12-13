@@ -19,7 +19,7 @@ import {
 } from "../../api/equipment/equipment";
 import CheckMKMonitoringStatusBadge, {
   isCheckMKMappableType,
-} from "./CheckMKMonitoringStatusBadge";
+} from "./integrations/CheckMKMonitoringStatusBadge";
 import styles from "./EquipmentPage.module.css";
 
 import { Icon } from "@iconify/react";
@@ -33,18 +33,18 @@ import {
   uiKitLayoutsStyles as layoutKit,
   useFinderNavIndicator,
 } from "../UiKit";
-import EquipmentDetailPage from "./EquipmentDetailPage";
-import EquipmentAddFlowModal from "./EquipmentAddFlowModal";
+import EquipmentDetailPage from "./detail/EquipmentDetailPage";
+import EquipmentAddFlowModal from "./form/EquipmentAddFlowModal";
 import EquipmentMappingModal from "./EquipmentMappingModal";
-import UnifiApiConfigModal from "./UnifiApiConfigModal";
-import { isUnifiUdmGateway, hasUnifiApiConfigured } from "./unifiEquipmentUtils";
+import UnifiApiConfigModal from "./integrations/UnifiApiConfigModal";
+import { isUnifiUdmGateway, hasUnifiApiConfigured } from "./integrations/unifiEquipmentUtils";
 import {
   supportsRemoteAccess,
   hasRemoteAccessConfigured as hasEquipmentRemoteAccessConfigured,
   getRemoteAccessUrl,
   openRemoteAccess,
   EQUIPMENT_REMOTE_ACTION_ICON,
-} from "./equipmentRemoteAccessUtils";
+} from "./detail/equipmentRemoteAccessUtils";
 import FirewallBrandIcon from "./constants/FirewallBrandIcon";
 import { getEquipmentFirewallBrandId } from "./constants/firewallBrandIconMap";
 import RouterBrandIcon, { getEquipmentRouterBrandId } from "./constants/routerBrandIconMap";
@@ -56,8 +56,8 @@ import {
   storageTypeToLegacyType,
   getComputerTypeLabel,
   readEquipmentIsActive,
-} from "./equipmentFormConfig";
-import { getFormFields } from "./equipmentFormFieldsI18n";
+} from "./form/equipmentFormConfig";
+import { getFormFields } from "./form/equipmentFormFieldsI18n";
 import {
   getServerRemoteAccessIcon,
   getServerRemoteAccessSolutionDef,
@@ -70,10 +70,10 @@ import {
   hasQuickConnectConfigured as hasSynologyQuickConnectConfigured,
   getQuickConnectValue as getSynologyQuickConnectValue,
   openQuickConnectUrl,
-} from "./synologyEquipmentUtils";
-import EquipmentFormModal from "./EquipmentFormModal";
-import { formatInternetDebitDisplay } from "./internetConnectionUtils";
-import { formatServerVcpuLabel } from "./serverSpecUtils";
+} from "./integrations/synologyEquipmentUtils";
+import EquipmentFormModal from "./form/EquipmentFormModal";
+import { formatInternetDebitDisplay } from "./form/internetConnectionUtils";
+import { formatServerVcpuLabel } from "./form/serverSpecUtils";
 import {
   formatDateFr,
   toDateInputValue,
@@ -81,24 +81,24 @@ import {
   getExpirationStatusColor,
   getMaintenanceLicenseExpiration,
 } from "./constants/firewallLicenceUtils";
-import EmbeddedEquipmentActionsMenu from "./EmbeddedEquipmentActionsMenu";
-import SupervisionCenterPage from "./SupervisionCenterPage";
+import EmbeddedEquipmentActionsMenu from "./detail/EmbeddedEquipmentActionsMenu";
+import SupervisionCenterPage from "./supervision/SupervisionCenterPage";
 import {
   serializeAssignedSsidsForPersistence,
   serializeWifiSsidCatalogForPersistence,
-} from "./wifiApSsidUtils";
+} from "./form/wifiApSsidUtils";
 import { getEquipmentClientId, getEquipmentDbId } from "../../utils/equipment/equipmentIdentity";
 import { useCheckMKIntegrationEnabled } from "../../hooks/useCheckMKIntegrationEnabled";
 import { useSupervisionAlertRules } from "../../hooks/useSupervisionAlertRules";
 import { useAuthContext } from "../../contexts/AuthContext";
 import { updateRmmAgentStatus } from "../../api/rmm";
-import { getOsIconName, repairOsLabel } from "./osIconUtils";
+import { getOsIconName, repairOsLabel } from "./form/osIconUtils";
 import {
   getRmmAgentVersion,
   getRmmChassisInfo,
   getRmmInventoryFromEquipment,
   isRmmManagedEquipment,
-} from "./rmmMonitoringUtils";
+} from "./rmm/rmmMonitoringUtils";
 import {
   fetchClientEquipmentAlerts,
   resolveEquipmentFamilyForAlerts,
@@ -115,30 +115,30 @@ import {
   formatEquipmentRemoteAccessTooltip,
 } from "./equipmentPageI18n";
 import { getEquipmentModalsCopy, interpolate } from "./equipmentModalsI18n";
-import { HARDWARE_TYPE_ORDER } from "../EnterprisesPage/infraHoneycombLayout";
+import { HARDWARE_TYPE_ORDER } from "../EnterprisesPage/impactMap/infraHoneycombLayout";
 import {
   EnterpriseFamilyTypeIcon,
   useFamilyIconHover,
 } from "../EnterprisesPage/EnterpriseFinderTabIcon";
-import { getInfraMapCopy } from "../EnterprisesPage/infraMapI18n";
+import { getInfraMapCopy } from "../EnterprisesPage/impactMap/infraMapI18n";
 import {
   mapCustomEquipmentItem,
   parseCustomFamilyType,
 } from "../../api/equipment/equipmentFamilies";
 import { filterBySite } from "../../utils/clients/siteFilterUtils";
 import { equipmentMatchesFleetFamily } from "../../utils/equipment/equipmentFamilyStats";
-import { getEquipmentFormOptionsCopy, getRoleOptionLabel } from "./equipmentFormOptionsI18n";
-import EquipmentHaCell from "./EquipmentHaCell";
+import { getEquipmentFormOptionsCopy, getRoleOptionLabel } from "./form/equipmentFormOptionsI18n";
+import EquipmentHaCell from "./detail/EquipmentHaCell";
 import {
   buildHaPairColorMap,
   compareFirewallHaPairs,
   getFirewallHaSortValue,
   getFirewallHaState,
-} from "./equipmentHaUtils";
+} from "./detail/equipmentHaUtils";
 import {
   readSharedEquipmentFieldValue,
   getSharedEquipmentFieldLabel,
-} from "./sharedEquipmentFields";
+} from "./form/sharedEquipmentFields";
 import EquipmentCsvExportModal from "./EquipmentCsvExportModal";
 import {
   CSV_EXPORT_EXCLUDED_KEYS,

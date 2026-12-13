@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildDefaultMonitoringAlertRules } from "../supervisionAlertRulesConfig";
+import { buildDefaultMonitoringAlertRules } from "../supervision/supervisionAlertRulesConfig";
 import {
   BLOCK_CRITERIA,
   isAnyEnabled,
@@ -8,7 +8,7 @@ import {
   setEnabled,
   setForm,
   setParam,
-} from "../supervisionAlertRulesSimple";
+} from "../supervision/supervisionAlertRulesSimple";
 
 describe("simplified alert rules", () => {
   const base = buildDefaultMonitoringAlertRules();

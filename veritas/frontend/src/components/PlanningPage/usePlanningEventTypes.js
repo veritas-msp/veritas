@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { fetchPlanningEventTypes } from "../../api/planning/planningEventTypes";
-import { mapPlanningEventTypeToUi } from "../AdminPage/planningEventTypeConstants";
+import { mapPlanningEventTypeToUi } from "../AdminPage/planning/planningEventTypeConstants";
 import { setPlanningEventTypesCache } from "./planningEventTypes";
 
 let planningTypesPromise = null;

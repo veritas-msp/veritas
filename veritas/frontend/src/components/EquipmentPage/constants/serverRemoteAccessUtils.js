@@ -1,4 +1,4 @@
-import { EQUIPMENT_REMOTE_ACTION_ICON } from "../equipmentRemoteAccessUtils";
+import { EQUIPMENT_REMOTE_ACTION_ICON } from "../detail/equipmentRemoteAccessUtils";
 import {
   SERVER_REMOTE_ACCESS_SOLUTIONS,
   normalizeRemoteAccessSolution,
@@ -19,7 +19,7 @@ export {
 };
 
 function logRemoteAccessAttempt(equipment, payload) {
-  void import("../equipmentActivityLog")
+  void import("../detail/equipmentActivityLog")
     .then((mod) => mod.logEquipmentRemoteAccessAttempt?.(equipment, payload))
     .catch(() => {});
 }

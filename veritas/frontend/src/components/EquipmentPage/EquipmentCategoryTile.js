@@ -1,7 +1,7 @@
 import { useRef } from "react";
 import { Icon } from "@iconify/react";
 import EquipmentHoverIcon, { CATEGORY_ANIMATED } from "./EquipmentHoverIcon";
-import styles from "./EquipmentAddFlowModal.module.css";
+import styles from "./form/EquipmentAddFlowModal.module.css";
 
 export default function EquipmentCategoryTile({
   category,

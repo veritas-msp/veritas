@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef } from "react";
 import { Icon } from "@iconify/react";
-import styles from "../RapportBuilderPlaceholder.module.css";
+import styles from "../ReportBuilderPlaceholder.module.css";
 
 function formatCommentDate(value) {
   if (!value) return "";

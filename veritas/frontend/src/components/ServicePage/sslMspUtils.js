@@ -2,7 +2,7 @@ import {
   getSslCertStatus,
   getSslHostLabel,
   SSL_STATUS_ORDER,
-} from "../EnterprisesPage/sslCertificateUtils";
+} from "../EnterprisesPage/solutions/sslCertificateUtils";
 function buildSslStatusLabels(statusMeta = {}) {
   return {
     error: statusMeta.error || "Error",

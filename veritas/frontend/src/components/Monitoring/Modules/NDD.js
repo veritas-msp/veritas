@@ -6,7 +6,10 @@ import styles from "./NDD.module.css";
 import commonStyles from "./ModuleCommon.module.css";
 import API_BASE_URL from "../../../config";
 import { fetchOvhDomainDetails } from "../../../api/integrations/clientOvh";
-import { isOvhManagedDomain, normalizeDomainItem } from "../../EnterprisesPage/domainSolutionUtils";
+import {
+  isOvhManagedDomain,
+  normalizeDomainItem,
+} from "../../EnterprisesPage/solutions/domainSolutionUtils";
 import { GlobeIcon, RefreshIcon } from "../../Misc/Icons/AppIcons";
 const toastOptions = {
   position: "bottom-right",

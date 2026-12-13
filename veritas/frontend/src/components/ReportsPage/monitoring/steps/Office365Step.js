@@ -12,7 +12,7 @@ import {
 } from "recharts";
 import API_BASE_URL from "../../../../config";
 import { getClientMfaDetails } from "../../../../api/integrations/clientOffice365";
-import { buildMicrosoftTenantDetailNavigationPayload } from "../../../EnterprisesPage/microsoftTenantSolutionUtils";
+import { buildMicrosoftTenantDetailNavigationPayload } from "../../../EnterprisesPage/solutions/microsoftTenantSolutionUtils";
 import TenantDetailPage from "../../../ServicePage/TenantDetailPage";
 import styles from "../RapportMonitoringBuilder.module.css";
 import {

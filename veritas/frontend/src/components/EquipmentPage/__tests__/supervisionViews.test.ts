@@ -8,8 +8,12 @@ import {
   isHandledBy,
   rootMatchesView,
   syncFreshness,
-} from "../supervisionViews";
-import { buildAlertMenuEntries, initials, primaryAction } from "../supervisionAlertActions";
+} from "../supervision/supervisionViews";
+import {
+  buildAlertMenuEntries,
+  initials,
+  primaryAction,
+} from "../supervision/supervisionAlertActions";
 
 const ME = "user-1";
 const open = { id: "1", alertId: "a1", workflowStatus: "open", domain: "devices" };

@@ -38,9 +38,9 @@ import {
 import { canAccessAdminPanel } from "../utils/auth/adminPanelPermissions";
 import { getEquipmentListKey } from "../utils/equipment/equipmentIdentity";
 import { toast } from "react-toastify";
-import { getAdminInjectionCopy } from "./AdminPage/adminInjectionI18n";
+import { getAdminInjectionCopy } from "./AdminPage/injection/adminInjectionI18n";
 import ConfirmModal from "./Misc/ConfirmModal/ConfirmModal";
-import { getRapportPageCopy } from "./ReportsPage/rapportPageI18n";
+import { getRapportPageCopy } from "./ReportsPage/reportsPageI18n";
 import ProfilePreviewBanner from "./Misc/ProfilePreviewBanner/ProfilePreviewBanner";
 import AgentImpersonationBanner from "./Misc/AgentImpersonationBanner/AgentImpersonationBanner";
 import { boundPageAccessByPermissions } from "../utils/auth/pageAccess";
@@ -48,8 +48,8 @@ import { recordRecentItem } from "../utils/recentItemsStorage";
 
 const HomePage = lazy(() => import("../components/HomePage/HomePage"));
 const EquipmentPage = lazy(() => import("./EquipmentPage/EquipmentPage"));
-const EquipmentDetailPage = lazy(() => import("./EquipmentPage/EquipmentDetailPage"));
-const JobDetailPage = lazy(() => import("./EquipmentPage/JobDetailPage"));
+const EquipmentDetailPage = lazy(() => import("./EquipmentPage/detail/EquipmentDetailPage"));
+const JobDetailPage = lazy(() => import("./EquipmentPage/supervision/JobDetailPage"));
 const CybersecuritePage = lazy(() => import("./CybersecurityPage/CybersecuritePage"));
 const CampaignsPage = lazy(() => import("../components/CampaignsPage/CampaignsPage"));
 const CampaignDetailPage = lazy(() => import("./CybersecurityPage/CampaignDetailPage"));
@@ -60,25 +60,23 @@ const TenantDetailPage = lazy(() => import("../components/ServicePage/TenantDeta
 const ServicePage = lazy(() => import("../components/ServicePage/ServicePage"));
 const PlanningPage = lazy(() => import("../components/PlanningPage/PlanningPage"));
 const TicketPage = lazy(() => import("../components/TicketPage/TicketPage"));
-const TicketCreatePage = lazy(() => import("../components/TicketPage/TicketCreatePage"));
-const TicketSalesPage = lazy(() => import("../components/TicketPage/TicketSalesPage"));
-const TicketSalesCreatePage = lazy(() => import("../components/TicketPage/TicketSalesCreatePage"));
-const TicketSalesDetailPage = lazy(() => import("../components/TicketPage/TicketSalesDetailPage"));
-const TicketDetailPage = lazy(() => import("../components/TicketPage/TicketDetailPage"));
+const TicketCreatePage = lazy(() => import("./TicketPage/create/TicketCreatePage"));
+const TicketSalesPage = lazy(() => import("./TicketPage/sales/TicketSalesPage"));
+const TicketSalesCreatePage = lazy(() => import("./TicketPage/sales/TicketSalesCreatePage"));
+const TicketSalesDetailPage = lazy(() => import("./TicketPage/sales/TicketSalesDetailPage"));
+const TicketDetailPage = lazy(() => import("./TicketPage/detail/TicketDetailPage"));
 const EnterprisesPage = lazy(() => import("../components/EnterprisesPage/EnterprisesPage"));
 const EnterpriseDetailPage = lazy(
   () => import("../components/EnterprisesPage/EnterpriseDetailPage"),
 );
-const ComputerFleetStatsPage = lazy(
-  () => import("../components/EnterprisesPage/ComputerFleetStatsPage"),
-);
+const ComputerFleetStatsPage = lazy(() => import("./EnterprisesPage/stats/ComputerFleetStatsPage"));
 const ContactPage = lazy(() => import("../components/ContactsPage/ContactPage"));
 const ContactDetailPage = lazy(() => import("../components/ContactsPage/ContactDetailPage"));
 const PrestatairePage = lazy(() => import("../components/PrestatairesPage/PrestatairePage"));
 const PrestataireDetailPage = lazy(
   () => import("../components/PrestatairesPage/PrestataireDetailPage"),
 );
-const RapportPage = lazy(() => import("./ReportsPage/RapportPage"));
+const RapportPage = lazy(() => import("./ReportsPage/ReportsPage"));
 const AdminPanel = lazy(() => import("../components/AdminPage/AdminPanel"));
 const ReportBugForm = lazy(() => import("../components/Misc/ReportBugForm/ReportBugForm"));
 const UserProfile = lazy(() => import("../components/Misc/UserProfile/UserProfile"));
@@ -89,7 +87,7 @@ const DashboardPage = lazy(() => import("../components/DashboardPage/DashboardPa
 const DocumentsHubPage = lazy(() => import("../components/DocumentsHubPage/DocumentsHubPage"));
 const KnowledgeBasePage = lazy(() => import("../components/KnowledgeBase/KnowledgeWorkspace"));
 const EquipmentInventoryPage = lazy(
-  () => import("../components/EquipmentInventoryPage/EquipmentInventoryPage"),
+  () => import("./EquipmentPage/inventory/EquipmentInventoryPage"),
 );
 const TabLauncherPage = lazy(() => import("../components/TabLauncher/TabLauncherPage"));
 const MonitoringRenderContent = lazy(

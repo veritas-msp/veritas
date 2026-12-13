@@ -4,14 +4,14 @@ import { toast } from "react-toastify";
 import { correctTicketTextAi, fetchAiStatus } from "../../../../api/ai";
 import { sanitizeTicketCommentHtml } from "../../../../utils/sanitizeHtml";
 import { usePermissions } from "../../../../contexts/PermissionsContext";
-import TicketAiEnrichMenu from "../../../TicketPage/TicketAiEnrichMenu";
+import TicketAiEnrichMenu from "../../../TicketPage/detail/TicketAiEnrichMenu";
 import TicketInsertLinkModal, {
   captureEditorSelection,
   insertLinkHtml,
   restoreEditorSelection,
-} from "../../../TicketPage/TicketInsertLinkModal";
-import { getTicketDetailCopy } from "../../../TicketPage/ticketDetailPageI18n";
-import ticketStyles from "../../../TicketPage/TicketDetailPage.module.css";
+} from "../../../TicketPage/detail/TicketInsertLinkModal";
+import { getTicketDetailCopy } from "../../../TicketPage/detail/ticketDetailPageI18n";
+import ticketStyles from "../../../TicketPage/detail/TicketDetailPage.module.css";
 import styles from "./ReportSynthesisEditor.module.css";
 
 function toEditorHtml(value) {

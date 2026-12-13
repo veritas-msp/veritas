@@ -4,7 +4,7 @@ import {
   normalizeSystemNotifications,
   renderSystemTemplate,
 } from "../services/notifications/systemNotificationCatalog.js";
-import { veritasTemplate } from "../routes/utils/mailer.js";
+import { veritasTemplate } from "../routes/mail/mailer.js";
 import {
   normalizeEmailAppearance,
   resolveEmailAppearance,

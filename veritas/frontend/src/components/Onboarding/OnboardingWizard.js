@@ -18,7 +18,7 @@ import {
 } from "../../api/platform/license";
 import { showError } from "../../utils/toast";
 import { getAdminPagesExtra } from "../AdminPage/adminPagesI18nExtra";
-import { resolveLicenseApiError } from "../AdminPage/licensePageUtils";
+import { resolveLicenseApiError } from "../AdminPage/platform/licensePageUtils";
 import {
   ONBOARDING_SAVE_STEP_KEYS,
   ONBOARDING_WIDE_CARD_KEYS,

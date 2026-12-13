@@ -1,4 +1,4 @@
-import { isBackupJobActive } from "../EnterprisesPage/backupJobUtils";
+import { isBackupJobActive } from "../EnterprisesPage/solutions/backupJobUtils";
 const BACKUP_JOB_H24_MS = 24 * 60 * 60 * 1000;
 const BACKUP_JOB_H48_MS = 48 * 60 * 60 * 1000;
 const STATUS_ORDER = {

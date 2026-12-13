@@ -5,7 +5,7 @@ import API_BASE_URL from "../../config";
 import styles from "./TenantDetailPage.module.css";
 import enterpriseDetailStyles from "../EnterprisesPage/EnterpriseDetailPage.module.css";
 import pageLayout from "../EnterprisesPage/EnterprisesPage.module.css";
-import SolutionDetailPageLayout from "../EnterprisesPage/SolutionDetailPageLayout";
+import SolutionDetailPageLayout from "../EnterprisesPage/solutions/SolutionDetailPageLayout";
 import SmartTooltip from "../SmartTooltip";
 import LicensesTab from "./TenantDetailTabs/LicencesTab";
 import UsersTab from "./TenantDetailTabs/UtilisateursTab";
@@ -22,7 +22,7 @@ import {
 } from "../../api/integrations/clientOffice365";
 import { fetchClientModules, updateClient } from "../../api/clients/clients";
 import { useAppLocale } from "../../hooks/useAppGeneralSettings";
-import { getEnterpriseConfigModalsCopy } from "../EnterprisesPage/enterpriseConfigModalsI18n";
+import { getEnterpriseConfigModalsCopy } from "../EnterprisesPage/solutions/enterpriseConfigModalsI18n";
 import { interpolate } from "../../i18n/translate";
 import { getLicenseDisplayName } from "./TenantDetailTabs/utils";
 import { getTenantDetailCopy } from "./tenantDetailPageI18n";

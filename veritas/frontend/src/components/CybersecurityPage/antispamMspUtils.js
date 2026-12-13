@@ -1,7 +1,7 @@
 import {
   buildAntispamFleetFromClients,
   computeAntispamExpirationStatus,
-} from "../EnterprisesPage/antispamSolutionUtils";
+} from "../EnterprisesPage/solutions/antispamSolutionUtils";
 export { buildAntispamFleetFromClients, computeAntispamExpirationStatus };
 export const ANTISPAM_STATUS_META = {
   actif: {

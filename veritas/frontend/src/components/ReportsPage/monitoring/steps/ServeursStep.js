@@ -6,7 +6,7 @@ import {
   getExpirationStatusColor,
 } from "../../../EquipmentPage/constants/firewallLicenceUtils";
 import { buildHaColumn } from "../reportHaColumn";
-import { formatServerVcpuLabel } from "../../../EquipmentPage/serverSpecUtils";
+import { formatServerVcpuLabel } from "../../../EquipmentPage/form/serverSpecUtils";
 
 function formatDateFr(value) {
   if (!value) return "-";

@@ -10,7 +10,7 @@ import {
   buildAntivirusEndpointRowsForClient,
   getAntivirusSolutionName,
 } from "./reportCyberTableUtils";
-import { formatAntivirusEndpointType } from "../../../EnterprisesPage/antivirusSolutionUtils";
+import { formatAntivirusEndpointType } from "../../../EnterprisesPage/solutions/antivirusSolutionUtils";
 import { ReportTableBlock } from "./ReportSummaryBlocks";
 import ReportSynthesisEditor from "./ReportSynthesisEditor";
 import execStyles from "./ReportSummarySupervision.module.css";

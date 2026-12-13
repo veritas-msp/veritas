@@ -8,13 +8,13 @@ import {
   updateEquipmentCheckMKMapping,
 } from "../../api/equipment/equipment";
 import { fetchCheckmkEquipmentCandidates } from "../../api/supervision/checkmkAssistant";
-import { getCheckmkLot1Copy } from "../AdminPage/checkmkLot1I18n";
+import { getCheckmkLot1Copy } from "../AdminPage/integrations/checkmkLot1I18n";
 import { showError, showSuccess } from "../../utils/toast";
 import { useAppLocale } from "../../hooks/useAppGeneralSettings";
 import { useModalCloseGuard } from "../../hooks/useModalCloseGuard";
 import ModalDiscardConfirm from "../Misc/ModalDiscardConfirm";
 import formStyles from "../EnterprisesPage/EnterpriseFormModal.module.css";
-import checkmkStyles from "../AdminPage/CheckmkIntegrationModal.module.css";
+import checkmkStyles from "../AdminPage/integrations/CheckmkIntegrationModal.module.css";
 import { getEquipmentMappingModalCopy, interpolate } from "./equipmentMappingModalI18n";
 import styles from "./EquipmentMappingModal.module.css";
 import { CloseIcon } from "../Misc/Icons/AppIcons";

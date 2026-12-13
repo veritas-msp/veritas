@@ -1,4 +1,4 @@
-import { getSupervisionCenterCopy } from "../EquipmentPage/supervisionCenterPageI18n";
+import { getSupervisionCenterCopy } from "../EquipmentPage/supervision/supervisionCenterPageI18n";
 
 const STEP_CONFIG = [
   {

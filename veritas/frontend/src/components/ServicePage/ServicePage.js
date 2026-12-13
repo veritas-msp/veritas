@@ -17,7 +17,7 @@ import { fetchOffice365Data } from "../../api/integrations/office365";
 import { getServicePageCopy } from "./servicePageI18n";
 import { listConfiguredDomainIntegrations } from "./servicePageDomainSync";
 import ConfirmModal from "../Misc/ConfirmModal/ConfirmModal";
-import { buildMicrosoftTenantDetailNavigationPayload } from "../EnterprisesPage/microsoftTenantSolutionUtils";
+import { buildMicrosoftTenantDetailNavigationPayload } from "../EnterprisesPage/solutions/microsoftTenantSolutionUtils";
 import { createTrackedAbortController } from "../../utils/pageLoadAbort";
 import { uiKitLayoutsStyles as finderKit, useFinderNavIndicator } from "../UiKit";
 const MODULE_TABS = ["microsoft", "domain", "ssl"];

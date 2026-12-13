@@ -1,5 +1,5 @@
 import { getEquipmentColumnLabel } from "./equipmentPageI18n";
-import { getSharedEquipmentFieldLabel } from "./sharedEquipmentFields";
+import { getSharedEquipmentFieldLabel } from "./form/sharedEquipmentFields";
 
 /** Columns that are UI-only and never belong in a CSV export. */
 export const CSV_EXPORT_EXCLUDED_KEYS = new Set(["brandIcon", "mapping", "checkmkMapping"]);

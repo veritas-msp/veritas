@@ -5,7 +5,7 @@ import {
   formatAlertSettingsDateTime,
   getEquipmentDetailCopy,
   interpolate,
-} from "./equipmentDetailPageI18n";
+} from "./detail/equipmentDetailPageI18n";
 import styles from "./EquipmentAlertSuspensionModal.module.css";
 import { CloseIcon } from "../Misc/Icons/AppIcons";
 export default function EquipmentAlertSuspensionModal({ open, onClose, onNavigate, alert }) {

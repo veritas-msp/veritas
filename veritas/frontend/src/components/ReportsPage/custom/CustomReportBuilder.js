@@ -20,7 +20,7 @@ import cyberStyles from "../../CybersecurityPage/CybersecuritePage.module.css";
 import { exportBrandedReportPdfFromElement } from "../exportBrandedReportPdfFromElement";
 import ReportEmailModal from "../ReportEmailModal";
 import ReportValidationLayout from "../ReportValidationLayout";
-import shellStyles from "../RapportBuilderPlaceholder.module.css";
+import shellStyles from "../ReportBuilderPlaceholder.module.css";
 import formStyles from "../reportBuilderForm.module.css";
 import CustomReportPreview from "./CustomReportPreview";
 import { CustomReportField } from "./CustomReportFields";

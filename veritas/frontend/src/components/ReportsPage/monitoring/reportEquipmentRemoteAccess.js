@@ -10,7 +10,7 @@ import {
   openRemoteAccess,
   getRemoteAccessMenuIcon,
   EQUIPMENT_REMOTE_ACTION_ICON,
-} from "../../EquipmentPage/equipmentRemoteAccessUtils";
+} from "../../EquipmentPage/detail/equipmentRemoteAccessUtils";
 import {
   getServerRemoteAccessSolutionDef,
   getServerRemoteAccessIcon,
@@ -23,7 +23,7 @@ import {
   hasQuickConnectConfigured,
   getQuickConnectValue,
   openQuickConnectUrl,
-} from "../../EquipmentPage/synologyEquipmentUtils";
+} from "../../EquipmentPage/integrations/synologyEquipmentUtils";
 
 const MODULE_KEY_TYPE = {
   Storage: "NAS",

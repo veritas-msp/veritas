@@ -11,7 +11,7 @@ import {
   getAlertDurationOptions,
   getAlertStatusLabel,
   getEquipmentDetailCopy,
-} from "./equipmentDetailPageI18n";
+} from "./detail/equipmentDetailPageI18n";
 
 function toDatetimeLocalValue(date = new Date()) {
   const d = new Date(date.getTime());

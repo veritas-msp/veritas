@@ -1,6 +1,6 @@
 import { pool } from "../../database/db.js";
 import { ensureEventsSchema } from "../schema/ensureEventsSchema.js";
-import { normalizePlanningEventDateInput } from "../../routes/utils/planningEventDateTime.js";
+import { normalizePlanningEventDateInput } from "../../routes/planning/planningEventDateTime.js";
 function formatEventRowForApi(row) {
   if (!row) return row;
   const start = normalizePlanningEventDateInput(row.start);

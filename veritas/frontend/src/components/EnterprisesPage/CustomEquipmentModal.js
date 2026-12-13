@@ -12,16 +12,16 @@ import ModalDiscardConfirm from "../Misc/ModalDiscardConfirm";
 import { useModalCloseGuard } from "../../hooks/useModalCloseGuard";
 import styles from "./EnterpriseFormModal.module.css";
 import { useAppLocale } from "../../hooks/useAppGeneralSettings";
-import { getEnterpriseConfigModalsCopy } from "./enterpriseConfigModalsI18n";
+import { getEnterpriseConfigModalsCopy } from "./solutions/enterpriseConfigModalsI18n";
 import { interpolate } from "../../i18n/translate";
 import {
   getSharedEquipmentFieldDefs,
   getSharedEquipmentFieldLabel,
   mergeCustomEquipmentFamilyFields,
-} from "../EquipmentPage/sharedEquipmentFields";
+} from "../EquipmentPage/form/sharedEquipmentFields";
 import { getFormFields, getEquipmentModalsCopy } from "../EquipmentPage/equipmentModalsI18n";
-import FormNumberStepper from "../EquipmentPage/FormNumberStepper";
-import SiteSuggestInput from "../EquipmentPage/SiteSuggestInput";
+import FormNumberStepper from "../EquipmentPage/form/FormNumberStepper";
+import SiteSuggestInput from "../EquipmentPage/form/SiteSuggestInput";
 import EquipmentSectionNavIcon, {
   useSectionIconHover,
 } from "../EquipmentPage/EquipmentSectionNavIcon";
@@ -34,7 +34,7 @@ import {
   buildAvailableSites,
   groupEquipmentFormSections,
   readEquipmentIsActive,
-} from "../EquipmentPage/equipmentFormConfig";
+} from "../EquipmentPage/form/equipmentFormConfig";
 import { UiKitButton, uiKitLayoutsStyles as kit, useFinderNavIndicator } from "../UiKit";
 import { askConfirm } from "../Misc/PromptDialog/askText";
 

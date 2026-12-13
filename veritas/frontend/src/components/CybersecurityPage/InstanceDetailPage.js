@@ -4,8 +4,8 @@ import { toast } from "react-toastify";
 import { fetchClientModules, fetchCyberPageData } from "../../api/clients/clients";
 import API_BASE_URL from "../../config";
 import { useAppFormatters, useAppLocale } from "../../hooks/useAppGeneralSettings";
-import SolutionDetailPageLayout from "../EnterprisesPage/SolutionDetailPageLayout";
-import SolutionOverviewDataTable from "../EnterprisesPage/SolutionOverviewDataTable";
+import SolutionDetailPageLayout from "../EnterprisesPage/solutions/SolutionDetailPageLayout";
+import SolutionOverviewDataTable from "../EnterprisesPage/solutions/SolutionOverviewDataTable";
 import {
   getBackupJobStatus,
   getBackupJobStatusLabel,
@@ -15,8 +15,8 @@ import {
 import {
   buildBackupInstanceDetailPayload,
   findBackupInstanceInClients,
-} from "../EquipmentPage/backupMspUtils";
-import { isBackupJobActive } from "../EnterprisesPage/backupJobUtils";
+} from "../EquipmentPage/supervision/backupMspUtils";
+import { isBackupJobActive } from "../EnterprisesPage/solutions/backupJobUtils";
 import { bulkSyncBackupJobs, isBackupJobSyncable } from "./backupBulkUtils";
 import { getInstanceDetailCopy } from "./instanceDetailPageI18n";
 import styles from "./InstanceDetailPage.module.css";

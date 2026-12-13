@@ -1,14 +1,14 @@
 import { useEffect, useMemo } from "react";
 import { Icon } from "@iconify/react";
-import { AntivirusOverviewPanel } from "../EnterprisesPage/AntivirusOverviewModal";
-import { getAntivirusProvider } from "../EnterprisesPage/antivirusFormConfig";
+import { AntivirusOverviewPanel } from "../EnterprisesPage/solutions/AntivirusOverviewModal";
+import { getAntivirusProvider } from "../EnterprisesPage/solutions/antivirusFormConfig";
 import {
   buildAntivirusDetailNavigationPayload,
   formatAntivirusSolutionSummary,
   getAntivirusSolutionModeLabel,
   isManualAntivirusSolution,
   normalizeAntivirusItem,
-} from "../EnterprisesPage/antivirusSolutionUtils";
+} from "../EnterprisesPage/solutions/antivirusSolutionUtils";
 import { ANTIVIRUS_STATUS_META, computeAntivirusExpirationStatus } from "./antivirusMspUtils";
 import styles from "./AntivirusDetailPage.module.css";
 function ManualAntivirusSummary({ item, client, onOpenClient }) {

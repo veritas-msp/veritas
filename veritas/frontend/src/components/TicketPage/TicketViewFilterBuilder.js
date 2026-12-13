@@ -5,7 +5,7 @@ import { CSS } from "@dnd-kit/utilities";
 import { useAppLocale } from "../../hooks/useAppGeneralSettings";
 import { getTicketViewConstantsCopy } from "../../i18n/ticketViewConstantsI18n";
 import { getTicketViewModalCopy } from "./ticketViewModalI18n";
-import macroModalStyles from "../AdminPage/MacroFormModal.module.css";
+import macroModalStyles from "../AdminPage/tickets/MacroFormModal.module.css";
 import styles from "./TicketViewModal.module.css";
 function ConnectorToggle({ value, onChange, connectors, ariaLabel }) {
   return (

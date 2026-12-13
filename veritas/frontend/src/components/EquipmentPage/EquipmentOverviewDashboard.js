@@ -23,27 +23,27 @@ import {
   formatEquipmentDetailRelative,
   getEquipmentDetailCopy,
   interpolate,
-} from "./equipmentDetailPageI18n";
-import { getCheckMKAvailabilityUp, getServiceLabel } from "./checkmkMonitoringUtils";
+} from "./detail/equipmentDetailPageI18n";
+import { getCheckMKAvailabilityUp, getServiceLabel } from "./integrations/checkmkMonitoringUtils";
 import {
   buildMetricSnapshot,
   buildUsageDonutSegments,
   formatPct,
   formatStorageGB,
   resolveInstantDiskDrives,
-} from "./rmmMetricDashboardUtils";
+} from "./rmm/rmmMetricDashboardUtils";
 import {
   buildRmmAgentRowFromEquipment,
   getPerformanceSummary,
   getRmmInventoryFromEquipment,
   isRmmManagedEquipment,
-} from "./rmmMonitoringUtils";
+} from "./rmm/rmmMonitoringUtils";
 import {
   normalizeEquipmentOverviewPane,
   readEquipmentDetailUi,
   writeEquipmentDetailUi,
 } from "../../utils/equipment/equipmentDetailUiState";
-import { resolveEquipmentActivityRange } from "./equipmentActivityUtils";
+import { resolveEquipmentActivityRange } from "./detail/equipmentActivityUtils";
 import EquipmentEmptyState from "./EquipmentEmptyState";
 import styles from "./EquipmentOverviewDashboard.module.css";
 
