@@ -106,30 +106,4 @@ router.post("/send-report-pdf", (req, res) => {
   });
 });
 
-router.post("/send-campaign-email", async (req, res) => {
-  const { to, subject, content, stepId, campaignId, clientId } = req.body;
-  if (!to || !subject || !content || !stepId || !campaignId || !clientId) {
-    return res.status(400).json({
-      error: "Required fields missing.",
-    });
-  }
-  try {
-    await sendMail({
-      to: to,
-      subject: subject,
-      title: subject,
-      htmlContent: content.replace(/\n/g, "<br>"),
-    });
-    res.status(200).json({
-      success: true,
-      message: "Email sent successfully",
-    });
-  } catch (err) {
-    console.error("Error sending campaign email:", err);
-    res.status(500).json({
-      error: "Error sending email",
-      details: err.message,
-    });
-  }
-});
 export default router;

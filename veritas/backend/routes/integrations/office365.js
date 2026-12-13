@@ -175,7 +175,7 @@ function parseCSV(csvText) {
   }
   return data;
 }
-function isLikelyServiceAccount(displayName, userPrincipalName, mail) {
+export function isLikelyServiceAccount(displayName, userPrincipalName, mail) {
   const dn = (displayName || "").toString();
   const upn = (userPrincipalName || "").toString();
   const m = (mail || "").toString();
@@ -555,7 +555,7 @@ function extractActionableControlIds(latestSecureScore) {
   });
   return actionableControlIds;
 }
-async function callMicrosoftGraph(endpoint, accessToken, options = {}) {
+export async function callMicrosoftGraph(endpoint, accessToken, options = {}) {
   const { getAllPages = false, isReport = false, maxRetries = 3, useBeta = false } = options;
   const apiVersion = useBeta ? "beta" : "v1.0";
   const graphUrl = `https://graph.microsoft.com/${apiVersion}${endpoint}`;
@@ -715,7 +715,7 @@ function isAdminRoleName(displayName) {
   return /administrator|\badmin\b/i.test(name);
 }
 
-function mapGraphMethodToUiType(raw) {
+export function mapGraphMethodToUiType(raw) {
   const key = String(raw || "")
     .replace(/^#microsoft\.graph\./i, "")
     .toLowerCase()
@@ -726,7 +726,7 @@ function mapGraphMethodToUiType(raw) {
   return null;
 }
 
-function collectUiMfaMethods(rawList) {
+export function collectUiMfaMethods(rawList) {
   const source = Array.isArray(rawList)
     ? rawList
     : typeof rawList === "string"
@@ -747,7 +747,7 @@ function userHasRealMfa(methods) {
   return (methods || []).some((method) => REAL_MFA_METHOD_TYPES.has(method));
 }
 
-async function mapInBatches(items, batchSize, mapper) {
+export async function mapInBatches(items, batchSize, mapper) {
   const results = [];
   for (let i = 0; i < items.length; i += batchSize) {
     const batch = items.slice(i, i + batchSize);
@@ -787,7 +787,7 @@ function upsertAdministrator(list, member, roleName) {
   }
 }
 
-async function fetchUserRegistrationDetails(accessToken) {
+export async function fetchUserRegistrationDetails(accessToken) {
   const queries = [
     {
       endpoint:
@@ -820,7 +820,7 @@ async function fetchUserRegistrationDetails(accessToken) {
   return null;
 }
 
-async function fetchDirectoryAdministrators(accessToken, users = []) {
+export async function fetchDirectoryAdministrators(accessToken, users = []) {
   const administrators = [];
   const usersById = new Map((users || []).map((user) => [user.id, user]));
   const directoryRoles = await callMicrosoftGraph(
@@ -866,7 +866,7 @@ async function fetchDirectoryAdministrators(accessToken, users = []) {
   return administrators;
 }
 
-async function fetchUserAuthenticationMethods(accessToken, userId) {
+export async function fetchUserAuthenticationMethods(accessToken, userId) {
   const methods = await callMicrosoftGraph(
     `/users/${userId}/authentication/methods`,
     accessToken,
@@ -892,11 +892,11 @@ async function fetchUserAuthenticationMethods(accessToken, userId) {
   return { methods: types, lastMfaEnrollmentDate };
 }
 
-function asGraphBool(value) {
+export function asGraphBool(value) {
   return value === true || value === "True" || value === "true" || value === "TRUE";
 }
 
-function collectAdminRolesForUser(userDetail, administrators) {
+export function collectAdminRolesForUser(userDetail, administrators) {
   const roles = [];
   const userUpn = String(userDetail?.userPrincipalName || userDetail?.email || "")
     .toLowerCase()

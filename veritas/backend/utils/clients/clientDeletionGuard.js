@@ -416,6 +416,20 @@ export async function forceDeleteClientWithLinkedItems(clientId) {
       [idText],
       "campaign_steps",
     );
+    purged.campaign_points = await runPurgeSql(
+      db,
+      `DELETE FROM v_b_clients_c_campaign_points
+       WHERE campaign_id IN (SELECT id FROM v_b_clients_c_campaign WHERE client_id::text = $1)`,
+      [idText],
+      "campaign_points",
+    );
+    purged.campaign_events = await runPurgeSql(
+      db,
+      `DELETE FROM v_b_clients_c_campaign_events
+       WHERE campaign_id IN (SELECT id FROM v_b_clients_c_campaign WHERE client_id::text = $1)`,
+      [idText],
+      "campaign_events",
+    );
 
     // Portal: rehome users linked via contacts of this company; delete only if no remaining membership
     purged.portal_users_rehomed = await runPurgeSql(
